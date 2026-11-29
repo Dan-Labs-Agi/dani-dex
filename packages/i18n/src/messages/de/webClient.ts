@@ -38,8 +38,8 @@ export const messages = {
   "webClient.connect.stepInstall": "Installiere und öffne Dani Dex auf deinem Computer.",
   "webClient.connect.stepSignIn": "Melde dich mit deiner E-Mail-Adresse an.",
   "webClient.connect.stepRemote":
-    "Öffne in Dani Dex Servereinstellungen > Mitglieder und aktiviere Server veröffentlichen.",
-  "webClient.notice.download": "Dani Dex herunterladen",
+    "Öffne in dani-dex Servereinstellungen > Mitglieder und aktiviere Server veröffentlichen.",
+  "webClient.notice.download": "dani-dex herunterladen",
   "webClient.notice.createServer": "Gehosteten Server erstellen",
   "webClient.notice.join": "Mit Einladung beitreten",
   "webClient.notice.refreshHosts": "Server aktualisieren",

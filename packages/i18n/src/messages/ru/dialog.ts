@@ -18,9 +18,9 @@ export const messages = {
   "dialog.saveExportSkill": "Сохранить навык экспорта",
   "dialog.saveTransfer": "Сохранение файла переноса",
   "dialog.chooseTransfer": "Выбор файла переноса",
-  "dialog.filter.transfer": "Файлы переноса Dani Dex",
+  "dialog.filter.transfer": "Файлы переноса dani-dex",
   "dialog.saveWorkflow": "Сохранить файл рабочего процесса",
-  "dialog.filter.workflow": "Файлы рабочих процессов Dani Dex",
+  "dialog.filter.workflow": "Файлы рабочих процессов dani-dex",
   "dialog.chooseExternalLinkApp": "Выберите браузер",
   "dialog.filter.applications": "Приложения",
 } as const satisfies PartialTranslation<typeof source>;

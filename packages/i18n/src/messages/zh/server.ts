@@ -20,7 +20,7 @@ export const messages = {
   "server.connection.loadingHint": "加载期间你可以切换到其他服务器。",
   "server.connection.cachedHint": "已加载的内容和草稿会保留，服务器操作将在重新连接后继续。",
   "server.connection.computerOffline":
-    "{name} 已离线。请确认它的电脑已开机并打开了 Dani Dex，且已在服务器设置 > 成员中打开发布该服务器。",
+    "{name} 已离线。请确认它的电脑已开机并打开了 dani-dex，且已在服务器设置 > 成员中打开发布该服务器。",
   "server.connection.conversationFailed": "对话加载失败，请重试。",
   "server.connection.panelsFailed": "部分工作区面板加载失败，请重试。",
   "server.connection.retry": "重试",
@@ -227,6 +227,9 @@ export const messages = {
   "server.rail.delete": "删除服务器",
   "server.rail.hide": "隐藏服务器",
   "server.rail.showLocal": "显示 {name}",
+  "server.rail.hiddenServers": "已隐藏的服务器",
+  "server.rail.hideFailed": "无法隐藏 {name}",
+  "server.rail.showFailed": "无法显示 {name}",
   "server.plan.daysLeft": {
     one: "{count} 天",
     other: "{count} 天",
@@ -347,6 +350,7 @@ export const messages = {
     "向所有者和管理员显示 CRM 页面，允许智能体读取 CRM，并同步 Stripe。关闭后数据仍会保留。",
   "server.settings.agentDefaultsTitle": "助手默认值",
   "server.settings.threadsCard": "话题与时区",
+  "server.settings.creditsCard": "积分",
   "server.settings.memoryTitle": "记忆",
   "server.settings.memoryDescription": "选择该服务器上的助手记住和学习的内容。",
   "server.settings.memoriesCard": "记忆",
@@ -416,6 +420,11 @@ export const messages = {
   "server.settings.agentTaskLimit": "每个助手的并行话题数",
   "server.settings.agentTaskLimitDescription": "没有自身限制的每个助手可以同时运行的话题数。",
   "server.settings.agentTaskLimitDefault": "默认（{count}）",
+  "server.settings.mediaApprovalCredits": "超过此数额时询问",
+  "server.settings.mediaApprovalCreditsUnit": "积分",
+  "server.settings.mediaApprovalCreditsLoadFailed": "无法加载该服务器的积分审批额度。",
+  "server.settings.mediaApprovalAgents": "允许助手使用积分",
+  "server.settings.mediaApprovalAsk": "需要积分时询问",
   "server.settings.memoryLimit": "每个助手的记忆数",
   "server.settings.memoryLimitDescription": "该服务器上每个助手最多可保留多少条记忆。",
   "server.settings.memoryLimitLoadFailed": "无法加载该服务器的记忆上限。",
@@ -678,7 +687,7 @@ export const messages = {
   "server.update.waitingFor": "正在等待{reasons}。",
   "server.update.disabledTitle": "远程更新已关闭",
   "server.update.disabledDescription":
-    "{name} 的用户已关闭来自服务器成员的更新。请联系其更新 Dani Dex，或在那台电脑上打开“设置 > 更新”，开启“允许服务器成员触发更新”。",
+    "{name} 的用户已关闭来自服务器成员的更新。请联系其更新 dani-dex，或在那台电脑上打开“设置 > 更新”，开启“允许服务器成员触发更新”。",
   "server.update.managedTitle": "更新由 Host Manager 控制",
   "server.update.managedDescription": "Dani Dex Host Manager 负责更新 {name}。请联系主机管理员。",
   "server.update.unsupportedTitle": "{name} 无法自我更新",
@@ -783,4 +792,8 @@ export const messages = {
   "server.ownerTransfer.accepted": "你现在是 {server} 的所有者",
   "server.ownerTransfer.acceptFailed": "无法接受所有权转移。",
   "server.ownerTransfer.declineFailed": "无法拒绝所有权转移。",
+  "server.settings.privacyTitle": "隐私",
+  "server.settings.remoteChatContent": "在聊天中加载远程内容",
+  "server.settings.remoteChatContentDescription":
+    "在聊天中显示会从其他网站加载内容的图片、网站图标、图表和页面。关闭时，这些内容只有在点击后才会加载，因此其他网站不会知道聊天何时被打开。此设置适用于此服务器上的所有人。",
 } as const satisfies PartialTranslation<typeof source>;

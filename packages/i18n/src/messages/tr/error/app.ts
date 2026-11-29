@@ -11,4 +11,6 @@ export const messages = {
   "error.app.remoteIdentityUnavailable": "Uzak ana makine kimliği kullanılamıyor.",
   "error.app.iceServersMissing": "Remote Signal henüz ICE sunucularını sağlamadı.",
   "error.app.finishLocalTest": "Ekranları değiştirmeden önce yerel testi bitirin.",
+  "error.app.windowBlockedBySecuritySoftware":
+    "Bu bilgisayardaki güvenlik yazılımı muhtemelen dani-dex penceresini durdurdu. Güvenlik yazılımınızda, örneğin Kaspersky'de, dani-dex.exe dosyasını güvenilir uygulama olarak ekleyin. Ardından dani-dex'u yeniden başlatın.",
 } as const satisfies PartialTranslation<typeof source>;

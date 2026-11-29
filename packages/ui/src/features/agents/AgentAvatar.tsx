@@ -5,22 +5,17 @@ import type { AgentStepActivity, AvatarColor, AvatarHue } from "@openbot/contrac
 import { createEffect, createMemo, createSignal, Show } from "solid-js";
 import type { AvatarMotion, SupportedAvatarSilhouetteId } from "../../bloub-avatar";
 import type { AgentProfile } from "../../data";
-import { characterSpritesFor } from "./character-faces";
+import { documentFocused } from "../../document-focus";
+import { documentStillFaces } from "../../document-rendering";
+import { observeOnScreen } from "../../on-screen";
 
-const MOTION_CLASS = { idle: "agent-avatar-motion-idle", hover: "agent-avatar-motion-hover" } as const;
+const AVATAR_FPS = 80;
+const BACKGROUND_AVATAR_FPS = 30;
 
-function hexHue(color: string): number | null {
-  const match = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(color);
-  if (!match) return null;
-  const [r = 0, g = 0, b = 0] = [match[1], match[2], match[3]].map((part) => Number.parseInt(part ?? "0", 16) / 255);
-  const max = Math.max(r, g, b);
-  const delta = max - Math.min(r, g, b);
-  if (delta < 0.04) return null;
-  let hue = 0;
-  if (max === r) hue = ((g - b) / delta) % 6;
-  else if (max === g) hue = (b - r) / delta + 2;
-  else hue = (r - g) / delta + 4;
-  return (hue * 60 + 360) % 360;
+interface PlushMood {
+  state: PlushState;
+  expression: ExpressionId | null;
+  busy: boolean;
 }
 
 function hashPhase(seed: string): number {
@@ -108,4 +103,298 @@ export function AgentAvatar(props: AgentAvatarProps) {
       </span>
     </Show>
   );
+}
+
+function AvatarImage(props: { url: string | null; onFailed: () => void }) {
+  return <img src={props.url ?? ""} alt="" draggable={false} onError={() => props.onFailed()} />;
+}
+
+function GeneratedAvatar(props: {
+  seed: string;
+  hue: AvatarHue | null;
+  color: AvatarColor | null;
+  motion: AvatarMotion;
+  mood: AvatarMood;
+  animationOffset?: number | undefined;
+  shape?: SupportedAvatarSilhouetteId | undefined;
+  expression?: ExpressionId | undefined;
+  transition: PlushTransition;
+  followPointer: boolean;
+  workingFaces: boolean;
+  activity: AgentStepActivity | null;
+  eyeScale?: number | undefined;
+  class: string;
+  style?: Record<string, string> | undefined;
+}) {
+  let element: HTMLSpanElement | undefined;
+  const [interacting, setInteracting] = createSignal(false);
+  const [prefersReduced, setPrefersReduced] = createSignal(prefersReducedMotion());
+  const [onScreen, setOnScreen] = createSignal(true);
+  const reducedMotion = () => prefersReduced() || documentStillFaces();
+  const ambientMotion = useAmbientMotion();
+  const cyclesFaces = () => props.workingFaces && props.mood === "working";
+  const [workingFace, setWorkingFace] = createSignal<ExpressionId>(nextWorkingFace(null));
+  const requestedActivity = () =>
+    props.mood === "working" && !props.workingFaces && !reducedMotion() ? props.activity : null;
+  const shownActivity = createHeldActivity(requestedActivity, ACTIVITY_HOLD_MS);
+  const activityMood = () => {
+    const activity = shownActivity();
+    return activity ? ACTIVITY_MOODS[activity] : null;
+  };
+  const plushMood = createMemo((): PlushMood => {
+    if (cyclesFaces()) return { state: "idle", expression: reducedMotion() ? "attentif" : workingFace(), busy: true };
+    return activityMood() ?? PLUSH_MOODS[props.mood];
+  });
+  const profile = createMemo(() => bloubAvatarProfile(props.seed, props.hue, props.color));
+  const restingExpression = () => props.expression ?? profile().expression;
+  const hovered = () =>
+    interacting() &&
+    !reducedMotion() &&
+    props.mood === "idle" &&
+    props.shape === undefined &&
+    props.expression === undefined;
+  const [hoverFace, setHoverFace] = createSignal<HoverFace | null>(null);
+  const appearance = createMemo(
+    () => {
+      const hover = hovered() ? hoverFace() : null;
+      return {
+        shape: props.shape ?? profile().shape,
+        color: profile().color,
+        expression: plushMood().expression ?? hover?.expression ?? restingExpression(),
+        state: hover?.state ?? plushMood().state,
+      };
+    },
+    { equals: sameAppearance },
+  );
+  const flat = createMemo(() => avatarStyleForSeed(props.seed) === "flat");
+  const flatAppearance = createMemo(
+    () => {
+      const presentation = avatarMoodPresentation(props.mood);
+      const hover = hovered() ? hoverFace() : null;
+      const stepMood = activityMood();
+      const working = cyclesFaces() ? plushMood().expression : (stepMood?.expression ?? null);
+      const motionState = stepMood?.state === "wide" || stepMood?.state === "wink" ? stepMood.state : null;
+      const state: ShapeSafeStateId = hover?.state === "wink" ? "wink" : (motionState ?? presentation.state);
+      return {
+        shape: props.shape ?? profile().shape,
+        color: profile().color,
+        expression: working ?? presentation.expression ?? hover?.expression ?? restingExpression(),
+        state,
+      };
+    },
+    { equals: sameAppearance },
+  );
+  const flatBreathe = () => {
+    const amount = flat() && ambientMotion() ? avatarMoodPresentation(props.mood).breathe : 0;
+    return amount > 0 ? String(amount) : undefined;
+  };
+  const spanStyle = () => {
+    const amount = flatBreathe();
+    return amount ? { ...props.style, "--agent-avatar-breathe": amount } : props.style;
+  };
+  const animated = () =>
+    (props.followPointer && documentFocused() && onScreen()) ||
+    (plushMood().busy && ambientMotion()) ||
+    (!STATIC_MOTIONS.has(props.motion) && documentFocused()) ||
+    interacting();
+  const frameRate = () =>
+    interacting() || props.followPointer || !STATIC_MOTIONS.has(props.motion) ? AVATAR_FPS : BACKGROUND_AVATAR_FPS;
+
+  createEffect(
+    () => cyclesFaces() && !reducedMotion() && ambientMotion() && onScreen(),
+    (cycling) => {
+      if (!cycling) return;
+      let timer = 0;
+      const schedule = () => {
+        timer = window.setTimeout(
+          () => {
+            setWorkingFace((current) => nextWorkingFace(current));
+            schedule();
+          },
+          WORKING_FACE_MIN_MS + Math.random() * (WORKING_FACE_MAX_MS - WORKING_FACE_MIN_MS),
+        );
+      };
+      schedule();
+      return () => window.clearTimeout(timer);
+    },
+  );
+
+  onSettled(() => {
+    const media = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+    const syncReducedMotion = () => setPrefersReduced(media?.matches ?? false);
+    syncReducedMotion();
+    media?.addEventListener?.("change", syncReducedMotion);
+    const stopObservingVisibility = element ? observeOnScreen(element, setOnScreen) : undefined;
+
+    const group = element?.closest<HTMLElement>(`${HOVER_GROUP}, [tabindex]`);
+    const interactionTarget = group?.matches(HOVER_GROUP) ? group : element;
+    const startInteraction = () => {
+      if (!interacting()) setHoverFace((previous) => randomHoverFace(previous, restingExpression()));
+      setInteracting(true);
+    };
+    const stopInteraction = () => setInteracting(false);
+    const startFocusInteraction = (event: FocusEvent) => {
+      if (event.target instanceof Element && event.target.matches(":focus-visible")) startInteraction();
+    };
+    const stopFocusInteraction = (event: FocusEvent) => {
+      if (!(event.relatedTarget instanceof Node) || !interactionTarget?.contains(event.relatedTarget)) {
+        stopInteraction();
+      }
+    };
+    interactionTarget?.addEventListener("pointerenter", startInteraction);
+    interactionTarget?.addEventListener("pointerleave", stopInteraction);
+    interactionTarget?.addEventListener("focusin", startFocusInteraction);
+    interactionTarget?.addEventListener("focusout", stopFocusInteraction);
+
+    return () => {
+      stopObservingVisibility?.();
+      media?.removeEventListener?.("change", syncReducedMotion);
+      interactionTarget?.removeEventListener("pointerenter", startInteraction);
+      interactionTarget?.removeEventListener("pointerleave", stopInteraction);
+      interactionTarget?.removeEventListener("focusin", startFocusInteraction);
+      interactionTarget?.removeEventListener("focusout", stopFocusInteraction);
+    };
+  });
+
+  const avatar = () => (
+    <PlushBot
+      size={100}
+      shape={appearance().shape}
+      color={appearance().color}
+      expression={appearance().expression}
+      state={appearance().state}
+      transition={props.transition}
+      paused={!animated()}
+      fps={frameRate()}
+      autoPause
+      initialPhase={props.animationOffset ?? avatarAnimationPhase(props.seed)}
+      follow={props.followPointer}
+      eyeScale={props.eyeScale ?? 1}
+      ariaLabel=""
+      class="bloub-avatar-svg"
+      style={PLUSH_BODY_STYLE}
+    />
+  );
+
+  const flatAvatar = () => (
+    <BloubBot
+      size={100}
+      shape={flatAppearance().shape}
+      color={flatAppearance().color}
+      expression={flatAppearance().expression}
+      state={flatAppearance().state}
+      paused={!animated()}
+      fps={frameRate()}
+      autoPause
+      initialPhase={props.animationOffset ?? avatarAnimationPhase(props.seed)}
+      follow={props.followPointer}
+      ariaLabel=""
+      class="bloub-avatar-svg"
+    />
+  );
+
+  const plushAvatar = () => (
+    <Show
+      when={!reducedMotion()}
+      fallback={
+        <Show when={appearance()} keyed>
+          {(frozen) => (
+            <PlushBot
+              size={100}
+              shape={frozen.shape}
+              color={frozen.color}
+              expression={frozen.expression}
+              state={frozen.state}
+              frozenAt={frozenPose(frozen.state)}
+              eyeScale={props.eyeScale ?? 1}
+              ariaLabel=""
+              class="bloub-avatar-svg"
+              style={PLUSH_BODY_STYLE}
+            />
+          )}
+        </Show>
+      }
+    >
+      {avatar()}
+    </Show>
+  );
+
+  return (
+    <span
+      ref={element}
+      class={`${props.class} agent-avatar-bloub`}
+      style={spanStyle()}
+      data-avatar="generated"
+      data-mood={props.mood}
+      data-breathe={flatBreathe()}
+      aria-hidden="true"
+    >
+      <Show when={flat()} fallback={plushAvatar()}>
+        <Show
+          when={!reducedMotion()}
+          fallback={
+            <Show when={flatAppearance()} keyed>
+              {(frozen) => (
+                <BloubBot
+                  size={100}
+                  shape={frozen.shape}
+                  color={frozen.color}
+                  expression={frozen.expression}
+                  state={frozen.state}
+                  frozenAt={POSES[frozen.state]}
+                  ariaLabel=""
+                  class="bloub-avatar-svg"
+                />
+              )}
+            </Show>
+          }
+        >
+          {flatAvatar()}
+        </Show>
+      </Show>
+    </span>
+  );
+}
+
+function randomHoverFace(previous: HoverFace | null, resting: ExpressionId): HoverFace {
+  const choices = HOVER_FACES.filter((face) => face !== previous && face.expression !== resting);
+  return choices[Math.floor(Math.random() * choices.length)] ?? HOVER_WINK;
+}
+
+function nextWorkingFace(current: ExpressionId | null): ExpressionId {
+  const choices = AVATAR_EXPRESSIONS.filter((face) => face !== current);
+  return choices[Math.floor(Math.random() * choices.length)] ?? "attentif";
+}
+
+function createHeldActivity(value: () => AgentStepActivity | null, holdMs: number): () => AgentStepActivity | null {
+  const [shown, setShown] = createSignal<AgentStepActivity | null>(null);
+  let shownAt = 0;
+  createEffect(value, (next) => {
+    const wait = shownAt + holdMs - Date.now();
+    const show = () => {
+      shownAt = Date.now();
+      setShown(next);
+    };
+    if (wait <= 0) {
+      show();
+      return;
+    }
+    const timer = window.setTimeout(show, wait);
+    return () => window.clearTimeout(timer);
+  });
+  return shown;
+}
+
+function sameAppearance<T extends object>(a: T, b: T): boolean {
+  for (const key in a) if (a[key] !== b[key]) return false;
+  return true;
+}
+
+function avatarAnimationPhase(seed: string): number {
+  let hash = 0x811c9dc5;
+  for (let index = 0; index < seed.length; index += 1) {
+    hash ^= seed.charCodeAt(index);
+    hash = Math.imul(hash, 0x01000193);
+  }
+  return ((hash >>> 0) / 0x100000000) * 1.4;
 }

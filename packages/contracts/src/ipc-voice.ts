@@ -1,6 +1,5 @@
 import { isBoundedString } from "./ipc-bounded-values";
 import { isBoolean, isDynamicRecord, isNumber, isOneOf, isString } from "./runtime-values";
-import { type CloudVoiceOptions, DEFAULT_CLOUD_VOICE } from "./voice-providers";
 
 export const VOICE_AUDIO_LIMITS = {
   sampleRate: 16_000,
@@ -276,6 +275,10 @@ export type VoiceLanguage = typeof AUTOMATIC_VOICE_LANGUAGE | WhisperLanguage;
 export interface VoiceSettings {
   modelId: VoiceModelId;
   language: VoiceLanguage;
+}
+
+export interface VoiceSettingsState extends VoiceSettings {
+  saved: boolean;
 }
 
 export const DEFAULT_VOICE_SETTINGS: VoiceSettings = {
@@ -652,16 +655,6 @@ export const SPEECH_LIMITS = {
 export interface SpeechInput {
   text: string;
   language: SpeechLanguage | null;
-}
-
-export const VOICE_CHAT_LIMIT = 2_000;
-
-export interface VoiceChatInput {
-  text: string;
-}
-
-export interface VoiceChatReply {
-  text: string;
 }
 
 export interface SpeechAudio {

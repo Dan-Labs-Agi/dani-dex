@@ -37,9 +37,9 @@ export const messages = {
   "status.messaging.telegramNoAgent":
     "Henüz burada yanıt verebilecek bir ajan yok. Dani Dex'ta Pazar yeri > Uygulamalar > Telegram'ı açın ve Ajan ekle'ye tıklayın.",
   "status.messaging.telegramLinked":
-    "Dani Dex bu sohbete bağlandı. Ajanlara sormak için {bot} adını anın veya Dani Dex'un bir mesajını yanıtlayın.",
+    "dani-dex bu sohbete bağlandı. Ajanlara sormak için {bot} adını anın veya dani-dex'un bir mesajını yanıtlayın.",
   "status.messaging.telegramNotLinked":
-    'Dani Dex bu sohbete bağlı değil. Bağlamak için Dani Dex uygulamasını açın, Pazaryeri → Uygulamalar → Telegram\'a gidin ve "Bir gruba ekle" veya "Doğrudan sohbet aç" seçeneğini seçin.',
+    'dani-dex bu sohbete bağlı değil. Bağlamak için dani-dex uygulamasını açın, Pazaryeri → Uygulamalar → Telegram\'a gidin ve "Bir gruba ekle" veya "Doğrudan sohbet aç" seçeneğini seçin.',
   "status.messaging.telegramOrchestratorName": "Telegram Düzenleyicisi",
   "status.messaging.telegramOrchestratorTitle": "Telegram'da yanıt verir ve ekibe sorar",
   "status.messaging.whatsappNoAgent":
@@ -57,7 +57,10 @@ export const messages = {
   "status.messaging.whatsappOtherOpenBot":
     "Bu WhatsApp numarasına başka bir Dani Dex da bağlı, bu yüzden iki yanıt alabilirsin. Düzeltmek için telefonundaki WhatsApp'ta Bağlı cihazlar'ı aç ve kullanmadığın Dani Dex'tan çıkış yap.",
   "status.messaging.whatsappPaused":
-    "Dani Dex burada 10 dakika yanıt vermeyi durdurdu: kısa sürede çok fazla mesaj geldi. Bu numaraya başka bir Dani Dex da bağlıysa telefonundaki WhatsApp'ta Bağlı cihazlar'ı aç ve kullanmadığın Dani Dex'tan çıkış yap.",
+    "dani-dex burada 10 dakika yanıt vermeyi durdurdu: kısa sürede çok fazla mesaj geldi. Bu numaraya başka bir dani-dex da bağlıysa telefonundaki WhatsApp'ta Bağlı cihazlar'ı aç ve kullanmadığın dani-dex'tan çıkış yap.",
+  "status.messaging.whatsappNotDelivered": "WhatsApp bu yanıtı kabul etmedi, bu yüzden kişi yanıtı almadı.",
+  "status.messaging.whatsappPartlyDelivered":
+    "WhatsApp bu yanıtın tamamını kabul etmedi, bu yüzden kişi yalnızca bir kısmını aldı.",
   "status.messaging.whatsappOrchestratorName": "WhatsApp Düzenleyicisi",
   "status.messaging.whatsappOrchestratorTitle": "WhatsApp'ta yanıt verir ve ekibe sorar",
 } as const satisfies PartialTranslation<typeof source>;

@@ -18,7 +18,7 @@ export const messages = {
   "computerUse.permissions.description": "As permissões são gerenciadas pelo macOS.",
   "computerUse.ready.title": "O Uso do computador está pronto",
   "computerUse.ready.description":
-    "O Dani Dex pode ver e interagir com aplicativos neste computador. Este sistema não pede nenhuma permissão adicional.",
+    "O dani-dex pode ver e interagir com aplicativos neste computador. Este sistema não pede nenhuma permissão adicional.",
   "computerUse.limited.title": "O Uso do computador está limitado nesta área de trabalho",
   "computerUse.openSettingsFailed.title": "Não foi possível abrir os Ajustes do Sistema",
   "computerUse.restartRequired.title": "Reinicialização necessária",

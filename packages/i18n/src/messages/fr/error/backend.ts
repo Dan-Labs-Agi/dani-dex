@@ -3,7 +3,10 @@ import type { messages as source } from "../../en/error/backend";
 
 export const messages = {
   "error.backend.eventsUnavailable": "Les événements ne sont pas disponibles sur cet hôte.",
-  "error.backend.databaseIntegrity": "La base de données Dani Dex a échoué à la vérification d’intégrité.",
+  "error.backend.databaseIntegrity": "La base de données dani-dex a échoué à la vérification d’intégrité.",
+  "error.backend.creditsHoldAdminOnly":
+    "Seul un propriétaire ou un administrateur de ce serveur peut autoriser les agents à utiliser des crédits.",
+  "error.backend.creditsHoldShort": "Il n’y a pas encore assez de crédits.",
   "error.backend.webhookRouteLimit": "Un hôte peut avoir au plus {limit} routines webhook.",
   "error.backend.webhookSettingsInvalid": "Vérifiez les réglages du webhook et réessayez.",
   "error.backend.webhookSenderSecretInvalid":
@@ -56,11 +59,16 @@ export const messages = {
     "Cet hôte distant ne permet pas de prendre le contrôle d’un onglet du navigateur.",
   "error.backend.browserSignInUnsupported":
     "Cet hôte distant ne peut pas recevoir une connexion depuis cet ordinateur.",
-  "error.backend.browserSignInOpenFailed": "Dani Dex n’a pas pu ouvrir la fenêtre de connexion.",
+  "error.backend.browserSignInOpenFailed": "dani-dex n’a pas pu ouvrir la fenêtre de connexion.",
   "error.backend.browserSignInLoadFailed":
-    "Dani Dex n’a pas pu charger la page dans la fenêtre de connexion. Vérifiez la connexion internet, puis rouvrez la fenêtre de connexion.",
-  "error.backend.browserSignInReadFailed": "Dani Dex n’a pas pu lire la connexion dans la fenêtre.",
+    "dani-dex n’a pas pu charger la page dans la fenêtre de connexion. Vérifiez la connexion internet, puis rouvrez la fenêtre de connexion.",
+  "error.backend.browserSignInReadFailed": "dani-dex n’a pas pu lire la connexion dans la fenêtre.",
   "error.backend.browserStopUnsupported": "Cet hôte distant ne peut pas arrêter le chargement d’une page.",
+  "error.backend.browserLocationFailed": "Impossible de définir la position pour la page.",
+  "error.backend.browserPermissionsUnsupported": "Cet hôte distant ne peut pas répondre aux demandes de position.",
+  "error.backend.browserLocationRequired": "Envoyez la position de l’appareil pour autoriser la demande.",
+  "error.backend.browserHttpSignInInactive": "Ce site ne demande plus de connexion. Rechargez la page pour réessayer.",
+  "error.backend.browserHttpSignInUnsupported": "Cet hôte distant ne peut pas recevoir une connexion à un site.",
   "error.backend.sharedDataLocalOnly": "Les données partagées sont gérées sur l’ordinateur qui exécute ces agents.",
   "error.backend.browserUrlProtocol": "Seules les URL de navigateur HTTP(S) sont autorisées.",
   "error.backend.sunshineNotReady": "Sunshine n’est pas devenu prêt.",
@@ -69,7 +77,13 @@ export const messages = {
   "error.backend.contextCompactionIneffective":
     "La compaction ne réduit pas ce chat : après deux compactions, il utilise encore {percent} % de la fenêtre de contexte du modèle, donc Dani Dex arrête de le compacter. Les outils et les instructions occupent la plus grande partie de la fenêtre. Désactive les serveurs MCP ou le contrôle de l'ordinateur dont cet agent n'a pas besoin, ou choisis un modèle avec une fenêtre plus grande. Puis démarre un nouveau chat.",
   "error.backend.contextCompactionStopped":
-    "Deux compactages de suite de cette discussion ont échoué, donc Dani Dex ne la compacte plus automatiquement. Chaque essai envoie toute la discussion au modèle et consomme la limite de votre forfait. Sélectionnez « Compacter » pour réessayer, ou démarrez une nouvelle discussion.",
+    "Deux compactages de suite de cette discussion ont échoué, donc dani-dex ne la compacte plus automatiquement. Chaque essai envoie toute la discussion au modèle et consomme la limite de votre forfait. Sélectionnez « Compacter » pour réessayer, ou démarrez une nouvelle discussion.",
+  "error.backend.contextCompactionRetrying":
+    "Le fournisseur n’a pas pu compacter cette discussion et réessaie. Les nouveaux messages de cette discussion attendent la fin du compactage. S’il ne se termine pas bientôt, dani-dex l’arrête et envoie vos messages.",
+  "error.backend.contextCompactionFailed":
+    "Le compactage de cette discussion a échoué. La discussion n’a pas changé. Les messages en attente partent maintenant vers l’agent.",
+  "error.backend.contextCompactionTimedOut":
+    "Le compactage de cette discussion a pris trop de temps, donc dani-dex l’a arrêté. La discussion n’a pas changé. Les messages en attente partent maintenant vers l’agent.",
   "error.backend.providerModelAtCapacity":
     "Le modèle est saturé. Le fournisseur réessaiera dans quelques minutes. Pour continuer maintenant, arrête le tour et choisis un autre modèle.",
   "error.backend.providerRetrying":
@@ -117,6 +131,30 @@ export const messages = {
     "Le responsable du canal n'a pas répondu à temps. Choisissez un membre ou réessayez.",
   "error.backend.channelLeadFailed":
     "Le responsable du canal n'a pas pu router ce message. Choisissez un membre ou réessayez.",
+  "error.backend.channelLeadBusy":
+    "Le modèle du responsable est occupé. Réessayez dans quelques minutes ou choisissez un membre.",
+  "error.backend.channelLeadOffline":
+    "Le modèle du responsable a perdu la connexion. Réessayez ou choisissez un membre.",
+  "error.backend.channelLeadSignIn":
+    "La connexion au fournisseur du responsable a expiré. Reconnectez-vous ou choisissez un membre.",
+  "error.backend.channelLeadModelGone":
+    "Le modèle du responsable n'est pas disponible. Choisissez un autre modèle pour le responsable ou un membre.",
+  "error.backend.channelLeadRefused":
+    "Le modèle du responsable a refusé cette demande. Choisissez un membre ou un autre modèle pour le responsable.",
+  "error.backend.channelLeadNotPermitted":
+    "Le fournisseur du responsable a refusé l'accès pour ce compte. Vérifiez le compte ou choisissez un membre.",
+  "error.backend.channelLeadBilling":
+    "Le compte du responsable n'a plus de crédit, ou son forfait n'inclut pas ce modèle. Vérifiez le forfait ou choisissez un membre.",
+  "error.backend.channelLeadUsageLimit":
+    "Le modèle du responsable a atteint sa limite d'utilisation. Choisissez un membre ou un autre modèle pour le responsable.",
+  "error.backend.channelLeadBlocked":
+    "Le fournisseur du responsable a bloqué cette demande. Modifiez la demande ou choisissez un membre.",
+  "error.backend.channelLeadNoAnswer":
+    "Le modèle du responsable n'a donné aucune réponse. Réessayez ou choisissez un membre.",
+  "error.backend.channelLeadProviderError":
+    "Le fournisseur du responsable a rencontré une erreur. Réessayez dans quelques minutes ou choisissez un membre.",
+  "error.backend.channelLeadStopped":
+    "Le modèle du responsable s'est arrêté avant de répondre. Réessayez ou choisissez un membre.",
   "error.backend.channelRequestMemberRequired": "Choisissez un membre pour cette demande.",
   "error.backend.channelDeliveryNotCreated": "La distribution dans le canal n’a pas été créée.",
   "error.backend.channelAssignmentStopped": "Cette tâche de canal a été arrêtée ou remplacée.",
@@ -139,7 +177,7 @@ export const messages = {
     "L’exécution s’est arrêtée sur une erreur, sans raison indiquée. Ouvrez l’exécution pour voir ce que l’agent a fait.",
   "error.backend.turnNotStarted": "Le fournisseur n’a pas démarré ce tour.",
   "error.backend.turnStartUnconfirmed":
-    "{provider} n’a pas confirmé à temps qu’il a démarré ce message. Dani Dex ne le renvoie pas, pour que le travail ne s’exécute pas deux fois. Dani Dex attend jusqu’à 5 minutes que l’agent démarre.",
+    "{provider} n’a pas confirmé à temps qu’il a démarré ce message. dani-dex ne le renvoie pas, pour que le travail ne s’exécute pas deux fois. dani-dex attend jusqu’à 5 minutes que l’agent démarre.",
   "error.backend.turnStartAbandoned": "L’agent n’a pas démarré ce message en 5 minutes. Renvoyez le message.",
   "error.backend.routineResultConnectionOff":
     "Cette connexion de messagerie est désactivée ou supprimée. Choisissez un autre emplacement.",
@@ -196,6 +234,8 @@ export const messages = {
   "error.backend.videoGenerationFailed": "La génération de la vidéo a échoué.",
   "error.backend.videoGenerationNoVideo": "La génération de la vidéo n’a renvoyé aucune vidéo.",
   "error.backend.videoGenerationInterrupted": "La génération de la vidéo a été interrompue.",
+  "error.backend.grokVideoNoQuota":
+    "Votre compte Grok ne peut pas créer de vidéos. Générez plutôt la vidéo avec des crédits.",
   "error.backend.attachmentNotRegularFile": "Seuls les fichiers ordinaires peuvent être joints : {name}",
   "error.backend.attachmentCopyFailed": "Dani Dex n’a pas pu copier {name}.",
   "error.backend.routineNameRequired": "Un nom de routine est requis.",
@@ -265,7 +305,7 @@ export const messages = {
   "error.backend.routineFlowHandoffFailed": "La routine n’a pas pu transmettre le travail à cet agent.",
   "error.backend.mcpServerLimit": "Dani Dex garde jusqu’à {limit} serveurs MCP.",
   "error.backend.mcpServerNameTaken": "Un serveur MCP nommé {name} existe déjà.",
-  "error.backend.mcpServerInvalid": "Dani Dex ne peut pas enregistrer cette configuration de serveur MCP.",
+  "error.backend.mcpServerInvalid": "dani-dex ne peut pas enregistrer cette configuration de serveur MCP.",
   "error.backend.mcpHeaderNameInvalid":
     "Les noms d’en-tête ne peuvent pas contenir d’espaces ni de symboles comme : ( ) /. Utilisez un nom comme Authorization et mettez la clé ou le jeton dans Valeur.",
   "error.backend.mcpServerNoAnswer": "Le serveur n’a pas répondu en {seconds} secondes.",
@@ -284,7 +324,9 @@ export const messages = {
   "error.backend.mcpRegistrationRefused":
     "Le serveur de connexion n’accepte pas encore Dani Dex comme application. Votre compte n’en est pas la cause. Utilisez un autre moyen de connexion, par exemple un serveur MCP local.",
   "error.backend.mcpRegistrationUnavailable":
-    "Le serveur de connexion ne peut pas enregistrer Dani Dex comme application. Votre compte n’en est pas la cause. Pour vous connecter, enregistrez ce serveur dans Marketplace, Apps, puis ajoutez-lui une app de connexion.",
+    "Le serveur de connexion ne peut pas enregistrer dani-dex comme application. Votre compte n’en est pas la cause. Pour vous connecter, enregistrez ce serveur dans Marketplace, Apps, puis ajoutez-lui une app de connexion.",
+  "error.backend.mcpSignInAppNeeded":
+    "Le serveur de connexion ne peut pas enregistrer dani-dex comme application. Votre compte n’en est pas la cause. Pour vous connecter, ouvrez ce serveur dans Marketplace, Apps, cliquez sur Tester la connexion, puis ajoutez une app de connexion.",
   "error.backend.mcpSignInAbandonedGeneric": "La connexion a été abandonnée.",
   "error.backend.mcpSignInForgotten": "La connexion MCP a été oubliée pendant son exécution.",
   "error.backend.mcpSignInAbandoned": "La connexion MCP a été abandonnée.",
@@ -295,7 +337,7 @@ export const messages = {
   "error.backend.mcpSignInOnHost":
     "Ce serveur demande une connexion. Connectez-vous-y dans Dani Dex sur l’ordinateur hôte.",
   "error.backend.mcpSignInNeedsHttps":
-    "Ce serveur demande une connexion, et Dani Dex ne se connecte qu’en https. Remplacez l’URL par {url}.",
+    "Ce serveur demande une connexion, et dani-dex ne se connecte qu’en https. Remplacez l’URL par {url}.",
   "error.backend.mcpSignInOtherAddress":
     "Ce serveur ne permet la connexion qu’à {url}. Remplace l’URL par cette adresse, puis connecte-toi à nouveau.",
   "error.backend.mcpSignInCancelled": "La connexion a été annulée.",
@@ -309,7 +351,11 @@ export const messages = {
   "error.backend.mcpServerExited":
     "Le serveur s’est arrêté avant de répondre. Exécutez la commande dans un terminal pour voir son erreur.",
   "error.backend.mcpServerExitedWithOutput": "Le serveur s’est arrêté avant de répondre. Il a écrit : {detail}",
+  "error.backend.mcpServerDownloadFailed":
+    "Le serveur n’a pas démarré, car son téléchargement a échoué. Vérifiez la connexion internet, puis réessayez.",
   "error.backend.mcpServerFailedToStart": "Le serveur n’a pas démarré : {reason}",
+  "error.backend.mcpServerProgramMissing":
+    "dani-dex n’a pas pu démarrer le serveur MCP {name}, car son programme n’est pas installé sur l’ordinateur qui exécute dani-dex. Installez l’application qui fournit {name} sur cet ordinateur, ou désactivez {name} dans Marketplace, Apps.",
   "error.backend.mcpServerStartAbandoned":
     "{provider} a cessé d’attendre avant le démarrage du serveur : ses agents n’ont donc pas les outils de ce serveur.",
   "error.backend.mcpServerStoppedDuringCall": "Le serveur MCP s’est arrêté avant de répondre à cet appel.",
@@ -344,6 +390,7 @@ export const messages = {
     "Cet ordinateur a bloqué la connexion au serveur. Vérifiez votre pare-feu ou votre logiciel de sécurité, puis réessayez.",
   "error.backend.mcpServerIncompatible":
     "Quelque chose a répondu à cette adresse, mais pas comme un serveur MCP en Streamable HTTP. Vérifiez l’URL et mettez à jour l’app qui exécute le serveur.",
+  "error.backend.mcpServerKeyNotAccepted": "Le serveur n’a pas accepté la clé API. Vérifiez la clé, puis réessayez.",
   "error.backend.mcpRemoteBridge":
     "{reason} Cette commande lance la passerelle mcp-remote. Choisissez plutôt Streamable HTTP avec l’URL {url}, et Dani Dex vous connecte.",
   "error.backend.oauthNotHttps":
@@ -406,8 +453,8 @@ export const messages = {
     "Seule l'app Dani Dex du téléphone peut envoyer ce rapport, car elle ajoute la version et le journal d'assistance du téléphone. Ouvre cette discussion sur le téléphone. Si tu y vois ce message, mets à jour l'app du téléphone.",
   "error.backend.takeoverInactive": "Cette prise de contrôle du navigateur n’est plus active.",
   "error.backend.authSubmitting": "L’envoi de l’authentification est déjà en cours.",
-  "error.backend.apiKeyListFailed": "Dani Dex n’a pas pu lire les clés d’API enregistrées.",
-  "error.backend.apiKeySaveFailed": "Dani Dex n’a pas pu enregistrer la clé d’API. Réessayez.",
+  "error.backend.apiKeyListFailed": "dani-dex n’a pas pu lire les clés d’API enregistrées.",
+  "error.backend.apiKeySaveFailed": "dani-dex n’a pas pu enregistrer la clé d’API. Réessayez.",
   "error.backend.apiKeySaving": "La clé d’API est déjà en cours d’enregistrement.",
   "error.backend.apiKeyAnswerUnreadable":
     "Dani Dex n’a pas pu lire la clé d’API. Saisissez une clé de 8 000 caractères au plus, puis choisissez qui peut l’utiliser.",
@@ -432,7 +479,11 @@ export const messages = {
   "error.backend.browserProxySignInRefused":
     "Le proxy {name} a refusé l’identification, la page ne s’est donc pas ouverte.",
   "error.backend.browserSystemProxyFailed":
-    "Le proxy des réglages de l’ordinateur qui exécute Dani Dex ne répond pas ou a refusé la connexion, la page ne s’est donc pas ouverte. Vérifiez les réglages de proxy de cet ordinateur.",
+    "Le proxy des réglages de l’ordinateur qui exécute dani-dex ne répond pas ou a refusé la connexion, la page ne s’est donc pas ouverte. Vérifiez les réglages de proxy de cet ordinateur.",
+  "error.backend.browserSystemProxyOrSiteClosed":
+    "Le site ou le proxy des réglages de l’ordinateur qui exécute dani-dex a fermé la connexion sans réponse, la page ne s’est donc pas ouverte. Si aucun site ne s’ouvre, vérifiez les réglages de proxy de cet ordinateur.",
+  "error.backend.browserProfileProxyOrSiteClosed":
+    "Le site ou le proxy de ce profil de navigateur a fermé la connexion sans réponse, la page ne s’est donc pas ouverte. Si aucun site ne s’ouvre, vérifiez le proxy du profil.",
   "error.backend.browserProxyComputerUnreachable":
     "L’ordinateur de ce profil ne répond pas, la page ne s’est donc pas ouverte.",
   "error.backend.browserProxyComputerLocalAddress":
@@ -441,6 +492,8 @@ export const messages = {
     "Le certificat de sécurité de ce site n’est pas fiable, la page ne s’est donc pas ouverte.",
   "error.backend.browserLowMemory":
     "Ce serveur manque de mémoire : le navigateur ne peut pas ouvrir un autre onglet. Fermez un onglet, ou attendez la fin du travail des autres agents.",
+  "error.backend.browserNoMemory":
+    "Ce serveur n'a presque plus de mémoire : le navigateur ne peut pas ouvrir d'onglet pour le moment. Attendez la fin du travail des autres agents, puis réessayez.",
   "error.backend.browserOpenFailed": "Impossible d’ouvrir {url} : {reason}",
   "error.backend.popupSecureInput":
     "Les fenêtres contextuelles sont bloquées pendant une saisie sécurisée. Terminez ou annulez la saisie sécurisée, puis réessayez depuis la page.",

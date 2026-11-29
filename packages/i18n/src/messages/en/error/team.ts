@@ -106,7 +106,12 @@ export const messages = defineMessages("error.team", {
   "error.team.threadMessageSearchUnsupported": "Searching side threads is not supported by this connection.",
   "error.team.sideQuestionUnsupported": "Side questions are not supported by this connection.",
   "error.team.liveVoiceUnsupported":
-    "This server does not support Codex live voice. Update Dani Dex on the computer that runs it.",
+    "This server does not support Codex live voice. Update dani-dex on the computer that runs it.",
+  "error.team.voiceTranscriptionUnsupported":
+    "This server does not support dictation. Update dani-dex on the computer that runs it.",
+  "error.team.clientBrowserUnsupported":
+    "This server does not support shared Chrome tabs. Update dani-dex on the computer that runs it.",
+  "error.team.clientBrowserCommandUnknown": "The agent no longer waits for this Chrome action.",
   "error.team.routineFlowsUnsupported":
     "This server does not support routine flows. Update Dani Dex on the computer that runs it.",
   "error.team.routineCanvasTooLarge":
@@ -143,6 +148,8 @@ export const messages = defineMessages("error.team", {
   "error.team.claudeCompactWindowUnsupported": "This connection does not support the Claude compaction size.",
   "error.team.cacheExpiryCompactionUnsupported":
     "This connection does not support compaction before the cache expires.",
+  "error.team.mediaApprovalCreditsUnsupported": "This connection does not support the credit approval limit.",
+  "error.team.mediaApprovalCreditsInvalid": "Enter a whole number of credits from 0 to 100,000.",
   "error.team.providerEnvironmentUnsupported": "This connection does not support provider variables.",
   "error.team.modelVisibilityUnsupported": "The model list is not supported by this connection.",
   "error.team.providerDefaultUnsupported": "The default provider is not supported by this connection.",
@@ -212,4 +219,10 @@ export const messages = defineMessages("error.team", {
   "error.team.backgroundProcessesUnsupported": "Background processes are not supported by this connection.",
   "error.team.providerUseUnsupported": "Turning providers on and off is not supported by this connection.",
   "error.team.providerUseInvalid": "This provider does not have an on/off switch.",
+  "error.team.mediaApprovalChoiceUnsupported":
+    "This server does not support a model choice in media approvals. Update dani-dex on the server.",
+  "error.team.mediaApprovalChoiceInvalid": "The media approval choice is not valid.",
+  "error.team.remoteChatContentUnsupported":
+    "The remote content setting is not supported by this connection. Update dani-dex on the server.",
+  "error.team.remoteChatContentRequired": "The remote content setting must be on or off.",
 });

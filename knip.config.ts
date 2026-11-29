@@ -22,6 +22,7 @@ const config: KnipConfig = {
   ignoreBinaries: [
     "xterm",
     "ssh-keygen",
+    "openssl",
     "ssh-keyscan",
     "ssh-add",
     "cmake",
@@ -82,7 +83,13 @@ const config: KnipConfig = {
       project: ["src/**/*.{ts,tsx,css}", "test/**/*.ts", "scripts/**/*.ts", "*.ts"],
       ignoreDependencies: ["cloudflare"],
     },
-    "apps/dani-account": {
+    "apps/browser-extension": {
+      entry: ["src/x-content.ts"],
+    },
+    "apps/site-router": {
+      project: ["src/**/*.ts"],
+    },
+    "apps/mobile-updates": {
       entry: ["scripts/*.ts"],
     },
     "apps/site-router": {

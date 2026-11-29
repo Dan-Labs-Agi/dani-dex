@@ -112,7 +112,8 @@ export const messages = {
   "settings.quitGuard.always": "Altijd",
   "settings.quitGuard.never": "Nooit",
   "settings.externalLinks.title": "Open externe links in",
-  "settings.externalLinks.description": "Links in chats, inlogpagina’s en betaalpagina’s openen hier.",
+  "settings.externalLinks.description":
+    "Links in chats, inlogpagina’s en betaalpagina’s openen hier. Met dani-dex openen alleen links in chats van het hoofdvenster met agents op deze computer in dani-dex. Andere links openen in de standaardbrowser.",
   "settings.externalLinks.defaultBrowser": "Standaardbrowser",
   "settings.externalLinks.openbot": "Dani Dex",
   "settings.externalLinks.defaultBrowserNamed": "Standaard ({name})",
@@ -244,9 +245,8 @@ export const messages = {
     "Toon activiteit van agents en items die aandacht nodig hebben bovenaan elk scherm.",
   "settings.notch.xwayland.title": "Herstart nodig",
   "settings.notch.xwayland.description":
-    "Onder Wayland moet Dani Dex XWayland gebruiken om het Dynamic Island boven andere apps te tonen. Tot dan is het eiland niet te zien.",
-  "settings.notch.xwayland.unsupported":
-    "Onder Wayland zonder XWayland kan het Dynamic Island niet boven andere apps staan.",
+    "Onder Wayland moet dani-dex XWayland gebruiken om het Dynamic Island boven andere apps te tonen. Tot dan is het eiland niet te zien.",
+  "settings.notch.xwayland.unsupported": "Op deze Wayland-desktop kan het Dynamic Island niet boven andere apps staan.",
   "settings.notch.xwayland.restart": "Herstarten",
   "settings.notch.idle.title": "Toon inactief eiland",
   "settings.notch.idle.description": "Toon het dani-dex-logo en een begroeting wanneer er geen status actief is.",
@@ -277,8 +277,11 @@ export const messages = {
   "settings.agentDock.xwayland.description":
     "Onder Wayland moet Dani Dex XWayland gebruiken om het dock boven andere apps te tonen. Tot dan staat het dock in het dani-dex-venster.",
   "settings.agentDock.xwayland.unsupported":
-    "Onder Wayland zonder XWayland kan het dock niet boven andere apps staan. Het staat in het dani-dex-venster.",
+    "Op deze Wayland-desktop kan het dock niet boven andere apps staan. Het staat in het dani-dex-venster.",
   "settings.agentDock.xwayland.restart": "Herstarten",
+  "settings.agentDock.noCompositor.title": "In het dani-dex-venster",
+  "settings.agentDock.noCompositor.description":
+    "Je bureaublad kan geen doorzichtige vensters tonen, dus het dock staat in het dani-dex-venster. Zet bureaubladeffecten (een compositor) aan in je systeeminstellingen en start dani-dex opnieuw om het boven andere apps te tonen.",
   "settings.agentDock.display.title": "Scherm",
   "settings.agentDock.display.description":
     "Als dat scherm niet is aangesloten, gaat het dock naar het scherm van het dani-dex-venster.",

@@ -7,14 +7,14 @@ export const messages = {
   "error.workflow.annotation": "Tekst, notities en vormen kunnen geen verbindingen hebben.",
   "error.workflow.port": "Een stap kan dit type invoer niet aannemen.",
   "error.workflow.unknownValue":
-    "Deze Dani Dex kent een instelling van een stap niet. Werk Dani Dex bij en probeer het opnieuw.",
+    "Deze dani-dex kent een instelling van een stap niet. Werk dani-dex bij en probeer het opnieuw.",
   "error.workflow.branch": "Alleen een voorwaarde kan ja- en nee-verbindingen hebben.",
   "error.workflow.conditionBranch": "Elke verbinding vanuit een voorwaarde moet ja of nee zijn.",
   "error.workflow.duplicateEdge": "Deze twee stappen hebben deze verbinding al.",
   "error.workflow.serverTooOld":
-    "Deze server ondersteunt geen workflows. Werk Dani Dex bij op de computer waarop de server draait.",
+    "Deze server ondersteunt geen workflows. Werk dani-dex bij op de computer waarop de server draait.",
   "error.workflow.newerSteps":
-    "Deze workflow heeft stappen uit een nieuwere Dani Dex. Werk Dani Dex bij om hem te wijzigen.",
+    "Deze workflow heeft stappen uit een nieuwere dani-dex. Werk dani-dex bij om hem te wijzigen.",
   "error.workflow.nodeUnsupported":
     "Deze versie van Dani Dex kan nog geen stappen voor afbeeldingen, bestanden en berichten uitvoeren.",
   "error.workflow.interrupted": "Dani Dex is gestopt terwijl deze stap liep. Voer hem opnieuw uit.",
@@ -48,12 +48,26 @@ export const messages = {
     "Het model van deze stap is niet beschikbaar. Kies een ander model voor deze stap.",
   "error.workflow.providerBusy": "De provider is bezet. Wacht een paar minuten en voer de stap dan opnieuw uit.",
   "error.workflow.providerOffline":
-    "Dani Dex kon de provider niet bereiken. Controleer de internetverbinding en voer de stap dan opnieuw uit.",
+    "dani-dex kon de provider niet bereiken. Controleer de internetverbinding en voer de stap dan opnieuw uit.",
+  "error.workflow.providerBilling":
+    "Het account heeft geen tegoed, of het abonnement bevat dit model niet. Controleer het abonnement, of kies een ander model.",
+  "error.workflow.modelRefused": "De provider staat dit model niet toe voor dit account. Kies een ander model.",
+  "error.workflow.modelRefusedReason":
+    'Kies een ander model. De provider staat dit model niet toe voor dit account: "{reason}"',
+  "error.workflow.contentBlocked":
+    "De provider heeft de invoer geblokkeerd. Wijzig de invoer of de prompt en voer de stap dan opnieuw uit.",
+  "error.workflow.inputTooLong": "De invoer is te lang voor dit model. Maak hem korter, of kies een ander model.",
+  "error.workflow.requestRefused": "De provider heeft deze stap niet geaccepteerd. Kies een ander model.",
+  "error.workflow.requestRefusedReason":
+    'Kies een ander model. De provider heeft deze stap niet geaccepteerd: "{reason}"',
+  "error.workflow.providerRefused": 'Kies een ander model, of voer de stap opnieuw uit. De provider zei: "{reason}"',
   "error.workflow.modelBusy": "Er loopt een ander verzoek aan het model. Voer de stap zo opnieuw uit.",
   "error.workflow.mediaFailed": "Het model kon de afbeelding of video niet maken. Voer de stap opnieuw uit.",
   "error.workflow.mediaNotMade": "Het model heeft de afbeelding of video niet gemaakt. Het antwoordde: {answer}",
   "error.workflow.pictureMissing": "De afbeelding staat niet meer op de server. Stuur hem opnieuw.",
   "error.workflow.pictureType": "Gebruik een PNG-, JPEG- of WebP-afbeelding.",
+  "error.workflow.assetType":
+    "Gebruik een PNG-, JPEG- of WebP-afbeelding, een MP4- of MOV-video, of een MP3-, M4A-, WAV-, AAC-, OGG- of FLAC-audiobestand.",
   "error.workflow.mediaInputMissing":
     "Een afbeelding van een eerdere stap is niet beschikbaar. Voer die stap opnieuw uit.",
   "error.workflow.mediaEmptyRequest":

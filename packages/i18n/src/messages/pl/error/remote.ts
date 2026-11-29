@@ -16,6 +16,8 @@ export const messages = {
   "error.remote.testPanelFailed": "Host nie mógł otworzyć panelu testowego.",
   "error.remote.sessionCapacity": "Host ma już cztery aktywne sesje.",
   "error.remote.linuxNeedsX11": "Zdalny pulpit w systemie Linux wymaga sesji X11. Wayland nie jest obsługiwany.",
+  "error.remote.macosUpdateRequired":
+    "Zdalny pulpit wymaga systemu macOS {version} lub nowszego na hoście. Zaktualizuj macOS na hoście, a następnie spróbuj ponownie.",
   "error.remote.runtimeMissing":
     "Brakuje środowiska Sunshine i Moonlight Web lub nie jest ono obsługiwane na tym hoście. Zainstaluj pełne wydanie Dani Dex na Macu, hoście Windows x64 lub hoście Linux x64, a następnie uruchom ponownie Dani Dex.",
   "error.remote.testActive": "Test zdalnego pulpitu jest aktywny. Spróbuj ponownie po jego zakończeniu.",
@@ -94,10 +96,14 @@ export const messages = {
   "error.remote.hostKeyMissing":
     "Dani Dex nie może zweryfikować tego serwera, ponieważ brakuje jego klucza bezpieczeństwa lub klucz się zmienił. Poproś właściciela serwera o sprawdzenie serwera.",
   "error.remote.connectionNotStarted":
-    "Dani Dex nie mógł nawiązać połączenia z tym serwerem. Jeśli problem się powtarza, zamknij Dani Dex i otwórz go ponownie.",
+    "dani-dex nie mógł nawiązać połączenia z tym serwerem. Jeśli problem się powtarza, zamknij dani-dex i otwórz go ponownie.",
   "error.remote.connectionServiceUnreachable":
-    "Ten komputer nie może połączyć się z usługą połączeń Dani Dex. Sprawdź jego połączenie z internetem. Dani Dex połączy się ponownie automatycznie.",
-  "error.remote.serverAnswerTimeout": "Serwer nie odpowiedział na czas. Dani Dex połączy się ponownie automatycznie.",
+    "Ten komputer nie może połączyć się z usługą połączeń dani-dex. Sprawdź jego połączenie z internetem. dani-dex połączy się ponownie automatycznie.",
+  "error.remote.deviceConnectionServiceUnreachable":
+    "To urządzenie nie może połączyć się z usługą połączeń dani-dex. Sprawdź jego połączenie z internetem i VPN. dani-dex połączy się ponownie automatycznie.",
+  "error.remote.serverAnswerTimeout": "Serwer nie odpowiedział na czas. dani-dex połączy się ponownie automatycznie.",
+  "error.remote.signInConnectionClosed":
+    "Połączenie z serwerem zostało zamknięte podczas logowania. Jeśli to się powtarza, sprawdź datę i godzinę na serwerze i na tym urządzeniu.",
   "error.remote.connectionCancelled": "Zdalne połączenie zostało anulowane.",
   "error.remote.hostDisconnected":
     "Połączenie z serwerem zostało przerwane. Sprawdź, czy działanie się zakończyło, i spróbuj ponownie.",

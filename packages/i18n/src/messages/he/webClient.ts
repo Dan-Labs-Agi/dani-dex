@@ -37,7 +37,7 @@ export const messages = {
   "webClient.connect.stepInstall": "יש להתקין ולפתוח את Dani Dex במחשב.",
   "webClient.connect.stepSignIn": "יש להתחבר באמצעות האימייל.",
   "webClient.connect.stepRemote": "ב-dani-dex יש לפתוח את הגדרות השרת > חברים ולהפעיל את פרסום השרת הזה.",
-  "webClient.notice.download": "הורדת Dani Dex",
+  "webClient.notice.download": "הורדת dani-dex",
   "webClient.notice.createServer": "יצירת שרת מתארח",
   "webClient.notice.join": "הצטרפות באמצעות הזמנה",
   "webClient.notice.refreshHosts": "רענון השרתים",

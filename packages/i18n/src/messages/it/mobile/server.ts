@@ -9,6 +9,11 @@ export const messages = {
   "mobile.server.drawer.leaveFailed": "Impossibile uscire da {name}",
   "mobile.server.drawer.removeFailed": "Impossibile rimuovere {name}",
   "mobile.server.drawer.deleteFailed": "Impossibile eliminare {name}",
+  "mobile.server.drawer.hide": "Nascondi il server",
+  "mobile.server.drawer.show": "Mostra il server",
+  "mobile.server.drawer.hiddenServers": "Server nascosti",
+  "mobile.server.drawer.hideFailed": "Impossibile nascondere {name}",
+  "mobile.server.drawer.showFailed": "Impossibile mostrare {name}",
   "mobile.server.drawer.actionFailed": "dani-dex non ha potuto completare questa azione. Riprova.",
   "mobile.server.drawer.moveUp": "Sposta su",
   "mobile.server.drawer.moveDown": "Sposta giù",
@@ -99,14 +104,17 @@ export const messages = {
   "mobile.server.hosted.intro.description":
     "Un server cloud esegue i tuoi agenti e le tue routine quando il computer è spento. dani-dex lo configura e lo mantiene in funzione.",
   "mobile.server.hosted.planFacts": "{members} · {storage} · {sites} · {speed}",
-  "mobile.server.hosted.computer.title": "Sul tuo computer",
+  "mobile.server.hosted.steps.title": "Aggiungilo sul tuo computer",
+  "mobile.server.hosted.steps.open": "Apri dani-dex sul tuo computer.",
+  "mobile.server.hosted.steps.settings": "Vai in Impostazioni → Server ospitati.",
+  "mobile.server.hosted.steps.add": "Seleziona «Aggiungi server» e scegli un piano.",
+  "mobile.server.hosted.plansToggle": "Cosa include ogni piano",
   "mobile.server.hosted.computer.add": "Aggiungi un server cloud",
   "mobile.server.hosted.computer.addHint":
     "In dani-dex, apri Impostazioni → Server ospitati e seleziona «Aggiungi server».",
   "mobile.server.hosted.computer.change": "Cambia un piano",
   "mobile.server.hosted.computer.changeHint": "In dani-dex, apri Impostazioni → Fatturazione.",
   "mobile.server.hosted.yourServers": "I tuoi server",
-  "mobile.server.hosted.plans": "Piani",
   "mobile.server.hosted.currentPlan": "Il tuo piano",
   "mobile.server.hosted.soldOut": "Esaurito",
   "mobile.server.hosted.serverPlan": "{plan} · {interval}",
@@ -268,6 +276,8 @@ export const messages = {
   "mobile.server.settings.removeBody":
     "Il server verrà rimosso dal servizio account per tutti i membri. I file e le chat sul suo computer restano. Per usarlo di nuovo, registralo da quel computer.",
   "mobile.server.settings.remove": "Rimuovi server",
+  "mobile.server.settings.hide": "Nascondi il server",
+  "mobile.server.settings.show": "Mostra il server",
   "mobile.server.settings.deleteTitle": "Eliminare {name}?",
   "mobile.server.settings.deleteBody":
     "dani-dex arresta il server sul suo computer e sposta agenti, chat e file nel cestino di quel computer. Il server esce dall’elenco dei server su tutti i tuoi dispositivi.",
@@ -515,12 +525,39 @@ export const messages = {
   "mobile.server.settings.keyChangeFailed": "Impossibile cambiare la chiave del server. Riprova.",
   "mobile.server.settings.keyOwnerOnly": "Solo il proprietario può cambiare la chiave del server.",
   "mobile.server.settings.keyUnsupported": "Aggiorna dani-dex su questo server per cambiare qui la sua chiave.",
+  "mobile.server.settings.turnLimit": "Thread contemporanei",
+  "mobile.server.settings.turnLimitDescription":
+    "Quanti thread degli agenti possono essere eseguiti contemporaneamente su questo server. Più thread usano più memoria.",
+  "mobile.server.settings.turnLimitAutomatic": "Automatico ({count})",
+  "mobile.server.settings.turnLimitAutomaticUnlimited": "Automatico (nessun limite)",
+  "mobile.server.settings.turnLimitUnlimited": "Nessun limite",
+  "mobile.server.settings.turnLimitsLoadFailed": "Impossibile caricare i limiti dei thread di questo server.",
+  "mobile.server.settings.turnLimitsSaveFailed": "Impossibile salvare il limite di thread. Riprova.",
+  "mobile.server.settings.turnLimitsUnsupported":
+    "Aggiorna dani-dex su questo server per cambiarne qui il limite di thread.",
+  "mobile.server.settings.agentTaskLimit": "Thread in parallelo per agente",
+  "mobile.server.settings.agentTaskLimitDescription":
+    "Quanti thread può eseguire contemporaneamente ogni agente senza un limite proprio.",
+  "mobile.server.settings.agentTaskLimitDefault": "Predefinito ({count})",
   "mobile.server.settings.memoryLimit": "Memorie per agente",
   "mobile.server.settings.memoryLimitDescription": "Quante memorie può conservare ogni agente su questo server.",
   "mobile.server.settings.memoryLimitLoadFailed": "Impossibile caricare il limite di memorie di questo server.",
   "mobile.server.settings.memoryLimitSaveFailed": "Impossibile salvare il limite di memorie. Riprova.",
   "mobile.server.settings.memoryLimitUnsupported":
     "Aggiorna dani-dex su questo server per cambiarne qui il limite di memorie.",
+  "mobile.server.settings.mediaApprovalCredits": "Chiedi prima di spendere più di",
+  "mobile.server.settings.mediaApprovalCreditsUnit": "crediti",
+  "mobile.server.settings.mediaApprovalCreditsLoadFailed":
+    "Impossibile caricare la soglia di approvazione dei crediti di questo server.",
+  "mobile.server.settings.mediaApprovalCreditsSaveFailed":
+    "Impossibile salvare la soglia di approvazione dei crediti. Riprova.",
+  "mobile.server.settings.mediaApprovalCreditsUnsupported":
+    "Aggiorna dani-dex su questo server per modificarne qui la soglia di approvazione dei crediti.",
+  "mobile.server.settings.mediaApprovalAgents": "Gli agenti possono usare crediti",
+  "mobile.server.settings.mediaApprovalAgentsSaveFailed":
+    "Impossibile modificare l’uso dei crediti da parte degli agenti. Riprova.",
+  "mobile.server.settings.mediaApprovalAsk": "Chiedi quando servono crediti",
+  "mobile.server.settings.mediaApprovalAskSaveFailed": "Impossibile modificare le richieste di crediti. Riprova.",
   "mobile.server.settings.memoryReview": "Revisione delle memorie",
   "mobile.server.settings.memoryReviewDescription":
     "Ogni quanto gli agenti di questo server salvano in background i fatti duraturi delle loro chat.",
@@ -538,6 +575,10 @@ export const messages = {
   "mobile.server.settings.browsingMemoryDescription":
     "Quando controlli il browser di un agente, l'agente impara come funzionano i siti dalle pagine e dai pulsanti che usi. Il testo digitato non viene conservato.",
   "mobile.server.settings.browsingMemoryLoadFailed": "Impossibile caricare l'impostazione di navigazione.",
+  "mobile.server.settings.remoteChatContent": "Carica contenuti esterni nelle chat",
+  "mobile.server.settings.remoteChatContentDescription":
+    "Mostra immagini e icone di altri siti web nelle chat. Se è disattivato, appaiono come link, e diagrammi e pagine si caricano solo quando li tocchi. Vale per tutti su questo server.",
+  "mobile.server.settings.remoteChatContentLoadFailed": "Impossibile caricare l'impostazione dei contenuti esterni.",
   "mobile.server.settings.learningSaveFailed": "Impossibile salvare questa impostazione. Riprova.",
   "mobile.server.settings.learningUnsupported":
     "Aggiorna dani-dex su questo server per cambiare qui questa impostazione.",
@@ -953,7 +994,7 @@ export const messages = {
     "Possono scrivere solo la tua chat «Messaggio a te stesso» e le persone che autorizzi. Le altre non ricevono risposta. Quando è disattivato, dani-dex risponde alle persone sconosciute con un codice.",
   "mobile.server.connectors.whatsapp.workingMessage": "Messaggio «Ci sto lavorando…»",
   "mobile.server.connectors.whatsapp.workingMessageDescription":
-    "dani-dex lo invia mentre l’agente lavora, poi lo sostituisce con la risposta. Una richiesta che attende una richiesta precedente riceve anche un messaggio di attesa. Disattiva per inviare solo la risposta.",
+    "dani-dex lo invia mentre l’agente lavora, poi lo sostituisce con la risposta. Una richiesta che attende una richiesta precedente riceve anche un messaggio di attesa. Con un numero personale, solo la tua chat «Messaggio a te stesso» riceve questi messaggi. Disattiva per inviare solo la risposta.",
   "mobile.server.connectors.whatsapp.statusReactions": "Reazioni di stato",
   "mobile.server.connectors.whatsapp.statusReactionsDescription":
     "dani-dex reagisce con 👀 quando arriva un messaggio e con ✅ quando la risposta è pronta. Disattiva per non inviare reazioni.",
@@ -1017,6 +1058,11 @@ export const messages = {
   "mobile.server.connectors.whatsapp.sendersLimit": "Un numero può autorizzare al massimo {count} contatti e gruppi.",
   "mobile.server.connectors.whatsapp.senderGroup": "Gruppo",
   "mobile.server.connectors.whatsapp.removeSender": "Rimuovi",
+  "mobile.server.connectors.whatsapp.senderReadOnlyRow": "{kind} · Sola lettura",
+  "mobile.server.connectors.whatsapp.makeReadOnly": "Imposta sola lettura",
+  "mobile.server.connectors.whatsapp.allowWork": "Consenti di dare compiti",
+  "mobile.server.connectors.whatsapp.readOnlyDetail":
+    "Sola lettura: gli agenti possono leggere questa chat e dani-dex non vi scrive mai.",
   "mobile.server.connectors.whatsapp.addContact": "Aggiungi contatto",
   "mobile.server.connectors.whatsapp.addGroup": "Aggiungi gruppo",
   "mobile.server.connectors.whatsapp.contactTitle": "Aggiungi un contatto",
@@ -1151,6 +1197,11 @@ export const messages = {
   "mobile.server.providers.pool": "Raggruppa account",
   "mobile.server.providers.poolHint":
     "Gli agenti usano un account finché non si avvicina a un limite di utilizzo, poi l'account il cui limite si azzera per primo.",
+  "mobile.server.providers.poolStrategy": "Usa gli account",
+  "mobile.server.providers.poolFillFirst": "Riempi prima",
+  "mobile.server.providers.poolSpread": "Distribuisci",
+  "mobile.server.providers.poolSpreadHint":
+    "Gli agenti si distribuiscono sugli account con più utilizzo rimasto. Un agente cambia account solo quando un altro account ha molto più margine.",
   "mobile.server.providers.accountsPooledHint":
     "Gli agenti condividono questi account. Un nuovo account accede dalla sua pagina su questo telefono.",
   "mobile.server.providers.accountsPooledOnComputer":
@@ -1356,6 +1407,7 @@ export const messages = {
   "mobile.server.planLimits.windowLeft": "{window}: {percent}% rimanente",
   "mobile.server.planLimits.resetsAt": "Si azzera il {time}",
   "mobile.server.planLimits.empty": "Nessun provider ha ancora indicato i suoi limiti.",
+  "mobile.server.planLimits.notReported": "Nessuna lettura dell'utilizzo",
   "mobile.server.planLimits.more": "+{number}",
   "mobile.server.planLimits.window.limit": "Limite",
   "mobile.server.planLimits.window.weekly": "Settimanale",

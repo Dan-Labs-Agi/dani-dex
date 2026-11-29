@@ -18,7 +18,7 @@ export const messages = {
   "computerUse.permissions.description": "macOS verwaltet die Berechtigungen.",
   "computerUse.ready.title": "Die Computersteuerung ist bereit",
   "computerUse.ready.description":
-    "Dani Dex kann Apps auf diesem Computer sehen und bedienen. Dieses System fordert keine zusätzliche Berechtigung an.",
+    "dani-dex kann Apps auf diesem Computer sehen und bedienen. Dieses System fordert keine zusätzliche Berechtigung an.",
   "computerUse.limited.title": "Die Computersteuerung ist auf diesem Desktop eingeschränkt",
   "computerUse.openSettingsFailed.title": "Systemeinstellungen konnten nicht geöffnet werden",
   "computerUse.restartRequired.title": "Neustart erforderlich",

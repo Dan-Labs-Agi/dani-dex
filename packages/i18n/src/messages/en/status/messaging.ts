@@ -35,9 +35,9 @@ export const messages = defineMessages("status.messaging", {
   "status.messaging.telegramNoAgent":
     "No agent can answer here yet. In Dani Dex, open Marketplace > Apps > Telegram and click Add agent.",
   "status.messaging.telegramLinked":
-    "Dani Dex is connected to this chat. Mention {bot} or reply to a message of Dani Dex to ask the agents.",
+    "dani-dex is connected to this chat. Mention {bot} or reply to a message of dani-dex to ask the agents.",
   "status.messaging.telegramNotLinked":
-    "Dani Dex is not connected to this chat. To connect it, open the Dani Dex app, go to Marketplace → Apps → Telegram, and select Add to a group or Open a direct chat.",
+    "dani-dex is not connected to this chat. To connect it, open the dani-dex app, go to Marketplace → Apps → Telegram, and select Add to a group or Open a direct chat.",
   "status.messaging.telegramOrchestratorName": "Telegram Orchestrator",
   "status.messaging.telegramOrchestratorTitle": "Answers in Telegram and asks the team",
   "status.messaging.whatsappNoAgent": "No agent can answer here yet. Add the WhatsApp Orchestrator in Dani Dex.",
@@ -54,7 +54,10 @@ export const messages = defineMessages("status.messaging", {
   "status.messaging.whatsappOtherOpenBot":
     "Another Dani Dex is linked to this WhatsApp number, so you can get two answers. To fix this, open Linked devices in WhatsApp on your phone and log out the Dani Dex that you do not use.",
   "status.messaging.whatsappPaused":
-    "Dani Dex stopped answering here for 10 minutes: too many messages came in a short time. If another Dani Dex is linked to this number, open Linked devices in WhatsApp on your phone and log out the Dani Dex that you do not use.",
+    "dani-dex stopped answering here for 10 minutes: too many messages came in a short time. If another dani-dex is linked to this number, open Linked devices in WhatsApp on your phone and log out the dani-dex that you do not use.",
+  "status.messaging.whatsappNotDelivered": "WhatsApp did not accept this answer, so the person did not get it.",
+  "status.messaging.whatsappPartlyDelivered":
+    "WhatsApp did not accept all of this answer, so the person got only a part of it.",
   "status.messaging.whatsappOrchestratorName": "WhatsApp Orchestrator",
   "status.messaging.whatsappOrchestratorTitle": "Answers in WhatsApp and asks the team",
 });

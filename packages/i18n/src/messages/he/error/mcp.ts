@@ -4,9 +4,9 @@ import type { messages as source } from "../../en/error/mcp";
 export const messages = {
   "error.mcp.redirectByName": "הכתובת הזו אינה נגישה לפי שם.",
   "error.mcp.redirectNotSignIn": "הכתובת הזו אינה חלק מהתחברות.",
-  "error.mcp.redirectRefused": "ההתחברות נדחתה. יש לחזור אל Dani Dex ולנסות שוב.",
+  "error.mcp.redirectRefused": "ההתחברות נדחתה. יש לחזור אל dani-dex ולנסות שוב.",
   "error.mcp.redirectNoSignIn": "ההתחברות הזו כבר לא פעילה. אפשר לחזור ל-dani-dex ולהתחיל את ההתחברות מחדש.",
-  "error.mcp.redirectSignedIn": "Dani Dex מחובר. אפשר לסגור את החלון הזה.",
+  "error.mcp.redirectSignedIn": "dani-dex מחובר. אפשר לסגור את החלון הזה.",
   "error.mcp.redirectNotSaved": "ההתחברות לא הסתיימה. חזרו ל-dani-dex כדי לראות למה.",
   "error.mcp.signInFileUnreadable": "לא ניתן לקרוא את קובץ ההתחברות של MCP.",
   "error.mcp.signInFileTooLarge": "קובץ ההתחברות של MCP גדול מדי.",

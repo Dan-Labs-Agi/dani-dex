@@ -6,7 +6,7 @@ export const messages = {
   "error.attachment.fileTooLarge": "Bir dosya 100 MB sınırını aşıyor.",
   "error.attachment.namedFileTooLarge": "{name} 100 MB sınırını aşıyor.",
   "error.attachment.emptyFile":
-    "{name} boş veya Dani Dex onu okuyamıyor. Dosyayı yeniden kaydedin, sonra yeniden ekleyin.",
+    "{name} boş veya dani-dex onu okuyamıyor. Dosyayı yeniden kaydedin, sonra yeniden ekleyin.",
   "error.attachment.totalTooLarge": "Ekler 250 MB toplam sınırını aşıyor.",
   "error.attachment.unavailable": "Bu dosya artık kullanılamıyor.",
   "error.attachment.noApp":

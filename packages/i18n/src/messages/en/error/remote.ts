@@ -15,6 +15,8 @@ export const messages = defineMessages("error.remote", {
   "error.remote.testPanelFailed": "The host could not open the test panel.",
   "error.remote.sessionCapacity": "The host already has four active sessions.",
   "error.remote.linuxNeedsX11": "Remote desktop on Linux needs an X11 session. Wayland is not supported.",
+  "error.remote.macosUpdateRequired":
+    "Remote desktop needs macOS {version} or later on the host. Update macOS on the host, then try again.",
   "error.remote.runtimeMissing":
     "The Sunshine and Moonlight Web runtime is missing or is not supported on this host. Install the full Dani Dex release on a Mac, a Windows x64 host or a Linux x64 host, then restart Dani Dex.",
   "error.remote.testActive": "A remote desktop test is active. Try again when it ends.",
@@ -91,10 +93,14 @@ export const messages = defineMessages("error.remote", {
   "error.remote.hostKeyMissing":
     "Dani Dex cannot verify this server because its security key is missing or changed. Ask the server owner to check the server.",
   "error.remote.connectionNotStarted":
-    "Dani Dex could not start the connection to this server. If this continues, quit Dani Dex and open it again.",
+    "dani-dex could not start the connection to this server. If this continues, quit dani-dex and open it again.",
   "error.remote.connectionServiceUnreachable":
-    "This computer cannot reach the Dani Dex connection service. Check its internet connection. Dani Dex connects again automatically.",
-  "error.remote.serverAnswerTimeout": "The server did not answer in time. Dani Dex connects again automatically.",
+    "This computer cannot reach the dani-dex connection service. Check its internet connection. dani-dex connects again automatically.",
+  "error.remote.deviceConnectionServiceUnreachable":
+    "This device cannot reach the dani-dex connection service. Check its internet connection and VPN. dani-dex connects again automatically.",
+  "error.remote.serverAnswerTimeout": "The server did not answer in time. dani-dex connects again automatically.",
+  "error.remote.signInConnectionClosed":
+    "The connection to the server closed during sign-in. If this continues, make sure that the date and time are correct on the server and on this device.",
   "error.remote.connectionCancelled": "The remote connection was cancelled.",
   "error.remote.hostDisconnected":
     "The connection to the server was lost. Check whether the action finished, then try again.",

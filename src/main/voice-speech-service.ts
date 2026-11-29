@@ -7,7 +7,6 @@ import {
   SPEECH_VOICES,
   type SpeechAudio,
   type SpeechInput,
-  type SpeechKeyProvider,
   type SpeechLanguage,
   type SpeechModelStatus,
   type SpeechSettings,

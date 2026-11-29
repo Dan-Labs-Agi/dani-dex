@@ -17,6 +17,8 @@ export const messages = {
   "error.remote.testPanelFailed": "Der Host konnte das Testfenster nicht öffnen.",
   "error.remote.sessionCapacity": "Der Host hat bereits vier aktive Sitzungen.",
   "error.remote.linuxNeedsX11": "Remote-Desktop unter Linux benötigt eine X11-Sitzung. Wayland wird nicht unterstützt.",
+  "error.remote.macosUpdateRequired":
+    "Remote-Desktop benötigt auf dem Host macOS {version} oder neuer. Aktualisiere macOS auf dem Host und versuche es dann erneut.",
   "error.remote.runtimeMissing":
     "Die Sunshine- und Moonlight-Web-Laufzeit fehlt oder wird auf diesem Host nicht unterstützt. Installiere die vollständige dani-dex-Version auf einem Mac, einem Windows-x64-Host oder einem Linux-x64-Host und starte Dani Dex neu.",
   "error.remote.testActive": "Ein Remote-Desktop-Test ist aktiv. Versuche es nach seinem Abschluss erneut.",
@@ -95,11 +97,15 @@ export const messages = {
   "error.remote.hostKeyMissing":
     "Dani Dex kann diesen Server nicht prüfen, weil sein Sicherheitsschlüssel fehlt oder sich geändert hat. Bitte den Serverbesitzer, den Server zu prüfen.",
   "error.remote.connectionNotStarted":
-    "Dani Dex konnte die Verbindung zu diesem Server nicht starten. Wenn das weiter passiert, beende Dani Dex und öffne es erneut.",
+    "dani-dex konnte die Verbindung zu diesem Server nicht starten. Wenn das weiter passiert, beende dani-dex und öffne es erneut.",
   "error.remote.connectionServiceUnreachable":
-    "Dieser Computer erreicht den Verbindungsdienst von Dani Dex nicht. Prüfe seine Internetverbindung. Dani Dex verbindet sich automatisch wieder.",
+    "Dieser Computer erreicht den Verbindungsdienst von dani-dex nicht. Prüfe seine Internetverbindung. dani-dex verbindet sich automatisch wieder.",
+  "error.remote.deviceConnectionServiceUnreachable":
+    "Dieses Gerät erreicht den Verbindungsdienst von dani-dex nicht. Prüfe seine Internetverbindung und das VPN. dani-dex verbindet sich automatisch wieder.",
   "error.remote.serverAnswerTimeout":
-    "Der Server hat nicht rechtzeitig geantwortet. Dani Dex verbindet sich automatisch wieder.",
+    "Der Server hat nicht rechtzeitig geantwortet. dani-dex verbindet sich automatisch wieder.",
+  "error.remote.signInConnectionClosed":
+    "Die Verbindung zum Server wurde bei der Anmeldung getrennt. Wenn das wieder passiert, prüfe Datum und Uhrzeit auf dem Server und auf diesem Gerät.",
   "error.remote.connectionCancelled": "Die entfernte Verbindung wurde abgebrochen.",
   "error.remote.hostDisconnected":
     "Die Verbindung zum Server wurde unterbrochen. Prüfe, ob die Aktion abgeschlossen wurde, und versuche es dann erneut.",

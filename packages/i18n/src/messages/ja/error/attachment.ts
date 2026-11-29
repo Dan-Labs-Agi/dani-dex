@@ -6,7 +6,7 @@ export const messages = {
   "error.attachment.fileTooLarge": "100 MB の上限を超えるファイルがあります。",
   "error.attachment.namedFileTooLarge": "{name} は 100 MB の上限を超えています。",
   "error.attachment.emptyFile":
-    "{name} は空か、Dani Dex が読み取れません。ファイルを保存し直してから、もう一度添付してください。",
+    "{name} は空か、dani-dex が読み取れません。ファイルを保存し直してから、もう一度添付してください。",
   "error.attachment.totalTooLarge": "添付ファイルの合計が 250 MB の上限を超えています。",
   "error.attachment.unavailable": "このファイルはもう利用できません。",
   "error.attachment.noApp":

@@ -37,9 +37,9 @@ export const messages = {
   "status.messaging.telegramNoAgent":
     "Aucun agent ne peut encore répondre ici. Dans Dani Dex, ouvrez Marketplace > Apps > Telegram et cliquez sur Ajouter un agent.",
   "status.messaging.telegramLinked":
-    "Dani Dex est connecté à cette discussion. Mentionnez {bot} ou répondez à un message d’Dani Dex pour solliciter les agents.",
+    "dani-dex est connecté à cette discussion. Mentionnez {bot} ou répondez à un message d’dani-dex pour solliciter les agents.",
   "status.messaging.telegramNotLinked":
-    "Dani Dex n’est pas connecté à cette discussion. Pour le connecter, ouvrez l’app Dani Dex, allez dans Marketplace → Apps → Telegram et sélectionnez « Ajouter à un groupe » ou « Discuter en privé ».",
+    "dani-dex n’est pas connecté à cette discussion. Pour le connecter, ouvrez l’app dani-dex, allez dans Marketplace → Apps → Telegram et sélectionnez « Ajouter à un groupe » ou « Discuter en privé ».",
   "status.messaging.telegramOrchestratorName": "Orchestrateur Telegram",
   "status.messaging.telegramOrchestratorTitle": "Répond dans Telegram et consulte l’équipe",
   "status.messaging.whatsappNoAgent":
@@ -57,7 +57,10 @@ export const messages = {
   "status.messaging.whatsappOtherOpenBot":
     "Un autre Dani Dex est associé à ce numéro WhatsApp, vous pouvez donc recevoir deux réponses. Pour corriger cela, ouvrez Appareils connectés dans WhatsApp sur votre téléphone et déconnectez l’Dani Dex que vous n’utilisez pas.",
   "status.messaging.whatsappPaused":
-    "Dani Dex ne répond plus ici pendant 10 minutes : trop de messages sont arrivés en peu de temps. Si un autre Dani Dex est associé à ce numéro, ouvrez Appareils connectés dans WhatsApp sur votre téléphone et déconnectez l’Dani Dex que vous n’utilisez pas.",
+    "dani-dex ne répond plus ici pendant 10 minutes : trop de messages sont arrivés en peu de temps. Si un autre dani-dex est associé à ce numéro, ouvrez Appareils connectés dans WhatsApp sur votre téléphone et déconnectez l’dani-dex que vous n’utilisez pas.",
+  "status.messaging.whatsappNotDelivered": "WhatsApp n’a pas accepté cette réponse, la personne ne l’a donc pas reçue.",
+  "status.messaging.whatsappPartlyDelivered":
+    "WhatsApp n’a pas accepté toute cette réponse, la personne n’en a donc reçu qu’une partie.",
   "status.messaging.whatsappOrchestratorName": "Orchestrateur WhatsApp",
   "status.messaging.whatsappOrchestratorTitle": "Répond dans WhatsApp et consulte l’équipe",
 } as const satisfies PartialTranslation<typeof source>;

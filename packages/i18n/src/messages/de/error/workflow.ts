@@ -7,14 +7,14 @@ export const messages = {
   "error.workflow.annotation": "Texte, Notizen und Formen können keine Verbindungen haben.",
   "error.workflow.port": "Ein Schritt kann diese Art von Eingabe nicht annehmen.",
   "error.workflow.unknownValue":
-    "Dieses Dani Dex kennt eine Einstellung eines Schritts nicht. Aktualisiere Dani Dex und versuche es dann erneut.",
+    "Dieses dani-dex kennt eine Einstellung eines Schritts nicht. Aktualisiere dani-dex und versuche es dann erneut.",
   "error.workflow.branch": "Nur eine Bedingung kann Ja- und Nein-Verbindungen haben.",
   "error.workflow.conditionBranch": "Jede Verbindung einer Bedingung muss Ja oder Nein sein.",
   "error.workflow.duplicateEdge": "Diese zwei Schritte haben diese Verbindung bereits.",
   "error.workflow.serverTooOld":
-    "Dieser Server unterstützt keine Workflows. Aktualisiere Dani Dex auf dem Computer, auf dem er läuft.",
+    "Dieser Server unterstützt keine Workflows. Aktualisiere dani-dex auf dem Computer, auf dem er läuft.",
   "error.workflow.newerSteps":
-    "Dieser Workflow hat Schritte aus einer neueren dani-dex-Version. Aktualisiere Dani Dex, um ihn zu ändern.",
+    "Dieser Workflow hat Schritte aus einer neueren dani-dex-Version. Aktualisiere dani-dex, um ihn zu ändern.",
   "error.workflow.nodeUnsupported":
     "Diese Version von Dani Dex kann Bild-, Datei- und Nachrichtenschritte noch nicht ausführen.",
   "error.workflow.interrupted": "Dani Dex wurde beendet, während dieser Schritt lief. Führe ihn erneut aus.",
@@ -50,12 +50,27 @@ export const messages = {
   "error.workflow.providerBusy":
     "Der Anbieter ist ausgelastet. Warte einige Minuten und führe den Schritt dann erneut aus.",
   "error.workflow.providerOffline":
-    "Dani Dex konnte den Anbieter nicht erreichen. Prüfe die Internetverbindung und führe den Schritt dann erneut aus.",
+    "dani-dex konnte den Anbieter nicht erreichen. Prüfe die Internetverbindung und führe den Schritt dann erneut aus.",
+  "error.workflow.providerBilling":
+    "Das Konto hat kein Guthaben, oder sein Tarif enthält dieses Modell nicht. Prüfe den Tarif, oder wähle ein anderes Modell.",
+  "error.workflow.modelRefused": "Der Anbieter erlaubt dieses Modell für dieses Konto nicht. Wähle ein anderes Modell.",
+  "error.workflow.modelRefusedReason":
+    'Wähle ein anderes Modell. Der Anbieter erlaubt dieses Modell für dieses Konto nicht: "{reason}"',
+  "error.workflow.contentBlocked":
+    "Der Anbieter hat die Eingabe blockiert. Ändere die Eingabe oder den Prompt und führe den Schritt dann erneut aus.",
+  "error.workflow.inputTooLong": "Die Eingabe ist für dieses Modell zu lang. Kürze sie, oder wähle ein anderes Modell.",
+  "error.workflow.requestRefused": "Der Anbieter hat diesen Schritt nicht angenommen. Wähle ein anderes Modell.",
+  "error.workflow.requestRefusedReason":
+    'Wähle ein anderes Modell. Der Anbieter hat diesen Schritt nicht angenommen: "{reason}"',
+  "error.workflow.providerRefused":
+    'Wähle ein anderes Modell, oder führe den Schritt erneut aus. Der Anbieter sagt: "{reason}"',
   "error.workflow.modelBusy": "Eine andere Modellanfrage läuft. Führe den Schritt bald erneut aus.",
   "error.workflow.mediaFailed": "Das Modell konnte das Bild oder Video nicht erstellen. Führe den Schritt erneut aus.",
   "error.workflow.mediaNotMade": "Das Modell hat das Bild oder Video nicht erstellt. Es schrieb: {answer}",
   "error.workflow.pictureMissing": "Das Bild ist nicht mehr auf dem Server. Sende es erneut.",
   "error.workflow.pictureType": "Verwende ein PNG-, JPEG- oder WebP-Bild.",
+  "error.workflow.assetType":
+    "Verwende ein PNG-, JPEG- oder WebP-Bild, ein MP4- oder MOV-Video oder eine MP3-, M4A-, WAV-, AAC-, OGG- oder FLAC-Audiodatei.",
   "error.workflow.mediaInputMissing":
     "Ein Bild aus einem vorherigen Schritt ist nicht verfügbar. Führe diesen Schritt erneut aus.",
   "error.workflow.mediaEmptyRequest":

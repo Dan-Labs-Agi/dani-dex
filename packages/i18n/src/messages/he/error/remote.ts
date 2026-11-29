@@ -16,6 +16,8 @@ export const messages = {
   "error.remote.testPanelFailed": "המארח לא הצליח לפתוח את חלונית הבדיקה.",
   "error.remote.sessionCapacity": "במארח כבר יש ארבעה סשנים פעילים.",
   "error.remote.linuxNeedsX11": "שולחן עבודה מרוחק ב-Linux דורש סשן X11. Wayland אינו נתמך.",
+  "error.remote.macosUpdateRequired":
+    "שולחן עבודה מרוחק דורש macOS {version} ואילך במארח. עדכן את macOS במארח ונסה שוב.",
   "error.remote.runtimeMissing":
     "סביבת הריצה של Sunshine ו-Moonlight Web חסרה או שאינה נתמכת במארח הזה. יש להתקין את גרסת Dani Dex המלאה ב-Mac, במארח Windows x64 או במארח Linux x64, ואז להפעיל מחדש את Dani Dex.",
   "error.remote.testActive": "בדיקת שולחן עבודה מרוחק פעילה. יש לנסות שוב כשהיא תסתיים.",
@@ -91,10 +93,14 @@ export const messages = {
   "error.remote.hostKeyMissing":
     "Dani Dex לא יכול לאמת את השרת הזה, כי מפתח האבטחה שלו חסר או השתנה. בקשו מבעל השרת לבדוק את השרת.",
   "error.remote.connectionNotStarted":
-    "Dani Dex לא הצליח להתחיל את החיבור לשרת הזה. אם הבעיה נמשכת, צאו מ-dani-dex ופתחו אותו שוב.",
+    "dani-dex לא הצליח להתחיל את החיבור לשרת הזה. אם הבעיה נמשכת, צאו מ-dani-dex ופתחו אותו שוב.",
   "error.remote.connectionServiceUnreachable":
-    "המחשב הזה לא מצליח להגיע לשירות החיבור של Dani Dex. יש לבדוק את החיבור שלו לאינטרנט. Dani Dex יתחבר שוב אוטומטית.",
-  "error.remote.serverAnswerTimeout": "השרת לא ענה בזמן. Dani Dex יתחבר שוב אוטומטית.",
+    "המחשב הזה לא מצליח להגיע לשירות החיבור של dani-dex. יש לבדוק את החיבור שלו לאינטרנט. dani-dex יתחבר שוב אוטומטית.",
+  "error.remote.deviceConnectionServiceUnreachable":
+    "המכשיר הזה לא מצליח להגיע לשירות החיבור של dani-dex. יש לבדוק את החיבור שלו לאינטרנט ואת ה-VPN. dani-dex יתחבר שוב אוטומטית.",
+  "error.remote.serverAnswerTimeout": "השרת לא ענה בזמן. dani-dex יתחבר שוב אוטומטית.",
+  "error.remote.signInConnectionClosed":
+    "החיבור לשרת נסגר במהלך הכניסה. אם זה חוזר, ודאו שהתאריך והשעה נכונים בשרת ובמכשיר הזה.",
   "error.remote.connectionCancelled": "החיבור המרוחק בוטל.",
   "error.remote.hostDisconnected": "החיבור לשרת נותק. יש לבדוק אם הפעולה הושלמה ואז לנסות שוב.",
   "error.remote.eventGap": "ברצף האירועים של המארח יש פער.",
