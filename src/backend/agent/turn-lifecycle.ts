@@ -2034,7 +2034,10 @@ export class TurnLifecycle {
         Effect.catch((error) =>
           Effect.sync(() => {
             if (!this.#dropCapacityHandOff(turnId) || !this.#runningTurns.has(turnId)) return;
-            logger.warn("dani-dex could not stop a turn at capacity, so the provider tries again.", { provider, error });
+            logger.warn("dani-dex could not stop a turn at capacity, so the provider tries again.", {
+              provider,
+              error,
+            });
             this.#hooks.emitError("agent_warning", sourceText("error.backend.providerModelAtCapacity"), agentId, {
               provider,
               model,

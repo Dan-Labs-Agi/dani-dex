@@ -17,7 +17,8 @@ export const messages = {
   "error.connector.nearSignIn": "暗号資産ウォレットを使うには dani-dex にサインインしてください。",
   "error.connector.nearServiceUnavailable":
     "暗号資産ウォレットのサービスを利用できません。しばらくしてからもう一度お試しください。",
-  "error.connector.nearWalletNotFound": "このウォレットは、この dani-dex アカウントまたはサーバーのものではありません。",
+  "error.connector.nearWalletNotFound":
+    "このウォレットは、この dani-dex アカウントまたはサーバーのものではありません。",
   "error.connector.nearWalletLimit": "今日作成された新しいウォレットが多すぎます。明日もう一度お試しください。",
   "error.connector.nearProviderBusy": "NEAR Intents が現在応答しません。数分後にもう一度お試しください。",
   "error.connector.nearNoWallet":

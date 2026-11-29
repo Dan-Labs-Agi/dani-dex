@@ -698,7 +698,12 @@ try {
   await shot(page, "6b-approval-card");
   await always.click();
   await shareFixture.waitForFunction(() => document.body.dataset.clicked !== undefined, null, { timeout: 180_000 });
-  const group = await waitFor(host.page, "the page is in the dani-dex group", fixtureGroup, (value) => value !== "null");
+  const group = await waitFor(
+    host.page,
+    "the page is in the dani-dex group",
+    fixtureGroup,
+    (value) => value !== "null",
+  );
   const inOpenBotGroup = JSON.parse(group).title === "dani-dex";
   const site = new URL(xBase).origin;
   const siteStored = JSON.parse(await readStored(sitesKey))?.[site] === "always";

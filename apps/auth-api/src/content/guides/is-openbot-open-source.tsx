@@ -5,7 +5,8 @@ export function IsOpenBotOpenSource() {
   return (
     <>
       <p>
-        Yes, the source code of dani-dex is public. The full code of the desktop app, the server and the mobile app is on{" "}
+        Yes, the source code of dani-dex is public. The full code of the desktop app, the server and the mobile app is
+        on{" "}
         <a href={OPENBOT_LINKS.repository} target="_blank" rel={EXTERNAL_LINK_REL}>
           GitHub
         </a>
@@ -83,14 +84,14 @@ export function IsOpenBotOpenSource() {
 
       <p>
         Commercial use is use by a company or another legal entity, or by a person in the course of a business. This
-        includes employees who use dani-dex for work, internal business operations, work for clients, and hosting dani-dex
-        for other people.
+        includes employees who use dani-dex for work, internal business operations, work for clients, and hosting
+        dani-dex for other people.
       </p>
 
       <p>
         For this use, you buy seats. One seat is for one person, and AI agents do not count as seats. The full terms are
-        in the <Link to="/commercial-license">dani-dex Commercial License Agreement</Link>, and the current prices are on
-        the <Link to="/pricing">Pricing</Link> page.
+        in the <Link to="/commercial-license">dani-dex Commercial License Agreement</Link>, and the current prices are
+        on the <Link to="/pricing">Pricing</Link> page.
       </p>
 
       <h2>Why the code is public</h2>

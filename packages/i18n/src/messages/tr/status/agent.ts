@@ -33,7 +33,8 @@ export const messages = {
     "Sonuç {channel} kanalında görünür ve bu sunucuda kanalı okuyan her üye onu görebilir.",
   "status.agent.creditsHoldBalance": "Bu işlem {credits} kredi kullanır, bakiye {balance} kredidir.",
   "status.agent.creditsHoldAgentsOff": "Bu sunucudaki ajanlar kredi kullanamaz.",
-  "status.agent.screenCapturePermissionNext": "Ardından macOS, dani-dex için Ekran Kaydı'na izin vermenizi isteyebilir.",
+  "status.agent.screenCapturePermissionNext":
+    "Ardından macOS, dani-dex için Ekran Kaydı'na izin vermenizi isteyebilir.",
   "status.agent.screenCaptureDisplay": "{name} ekranını yakala ve görüntüyü ajanın modeline gönder.",
   "status.agent.screenCaptureWindow": "{name} penceresini yakala ve görüntüyü ajanın modeline gönder.",
   "status.agent.screenCaptureRegion":

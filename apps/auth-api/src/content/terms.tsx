@@ -147,9 +147,10 @@ export function Terms() {
         A paid commercial license also includes free Credits each month: 50 Credits for a Starter license, and 100
         Credits for a Team license plus 50 Credits for each user after the first. The free Credits go to the balance of
         the license owner at the start of each paid month, also during a yearly license. A free trial does not include
-        them. dani-dex uses free Credits before bought Credits. Free Credits that are not used expire at the end of their
-        month. When the owner moves free Credits to a server, they keep the same end date. When a license changes during
-        a month, the free Credits of that month do not change. Free Credits have no cash value and are not refunded.
+        them. dani-dex uses free Credits before bought Credits. Free Credits that are not used expire at the end of
+        their month. When the owner moves free Credits to a server, they keep the same end date. When a license changes
+        during a month, the free Credits of that month do not change. Free Credits have no cash value and are not
+        refunded.
       </p>
       <p>
         You can buy Credits for your own balance or for the balance of a server where you are an active member. The
@@ -168,8 +169,8 @@ export function Terms() {
         withdrawal when the Credits are delivered to the balance.
       </p>
       <p>
-        When a payment for Credits is refunded or a dispute is lost, dani-dex takes the Credits of that payment back from
-        the balance that received them, up to the Credits that remain on it.
+        When a payment for Credits is refunded or a dispute is lost, dani-dex takes the Credits of that payment back
+        from the balance that received them, up to the Credits that remain on it.
       </p>
 
       <h2>Conclusion and Duration of the Agreement</h2>

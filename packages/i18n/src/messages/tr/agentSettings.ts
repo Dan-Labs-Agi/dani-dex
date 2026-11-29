@@ -193,7 +193,8 @@ export const messages = {
   "agentSettings.deleteHistory.confirm": "Geçmişi sil",
   "agentSettings.deleteHistory.failed": "Geçmiş silinemedi.",
   "agentSettings.deleteAgent.title": "Ajanı sil",
-  "agentSettings.deleteAgent.description": "Ajan, sohbeti, bellekleri, rutinleri ve çalışma alanı dani-dex’tan silinir.",
+  "agentSettings.deleteAgent.description":
+    "Ajan, sohbeti, bellekleri, rutinleri ve çalışma alanı dani-dex’tan silinir.",
   "agentSettings.deleteAgent.button": "Sil",
   "agentSettings.fullAccess.title": "Bu ajana tam erişim verilsin mi?",
   "agentSettings.fullAccess.askTitle": "Bu ajan çalışma alanının dışında çalışabilsin mi?",

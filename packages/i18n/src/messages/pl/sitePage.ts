@@ -82,7 +82,8 @@ export const messages = {
     "Ta przeglądarka nie obsługuje kluczy dostępu. Otwórz link w innej przeglądarce.",
   "sitePage.nearSign.failure.wrongSite":
     "To żądanie klucza dostępu dotyczy innej strony. Rozpocznij je ponownie w dani-dex.",
-  "sitePage.nearSign.failure.keyType": "dani-dex nie może użyć tego typu klucza dostępu. Spróbuj innego klucza dostępu.",
+  "sitePage.nearSign.failure.keyType":
+    "dani-dex nie może użyć tego typu klucza dostępu. Spróbuj innego klucza dostępu.",
   "sitePage.nearSign.failure.tooLarge": "Podpis jest za duży, aby wysłać go do dani-dex.",
   "sitePage.nearSign.failure.failed": "Podpisywanie się nie zakończyło. Spróbuj ponownie.",
   "sitePage.report.pageTitle": "Zgłoś hostowaną stronę — dani-dex",

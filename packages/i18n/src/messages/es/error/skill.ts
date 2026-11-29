@@ -46,7 +46,8 @@ export const messages = {
   "error.skill.tooManySkills": "Un agente puede tener hasta {limit} habilidades.",
   "error.skill.ownSkillExists":
     "Este agente ya tiene su propia habilidad llamada {slug}. Pide al agente que cambie el nombre de esa habilidad o la elimine y vuelve a añadir esta habilidad.",
-  "error.skill.managedSlug": "dani-dex da a cada agente su propia habilidad {slug}. Ponle otro nombre a esta habilidad.",
+  "error.skill.managedSlug":
+    "dani-dex da a cada agente su propia habilidad {slug}. Ponle otro nombre a esta habilidad.",
   "error.skill.templateMarkdownTooLarge": "{name}: SKILL.md supera los 64 KB. Acórtalo antes de publicar.",
   "error.skill.localNoRevisions": "La habilidad local no tiene revisiones publicadas.",
   "error.skill.localNotFound": "Esta habilidad local no existe. Comprueba su ID en la lista de habilidades locales.",

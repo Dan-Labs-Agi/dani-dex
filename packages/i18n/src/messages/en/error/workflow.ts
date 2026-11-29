@@ -9,7 +9,8 @@ export const messages = defineMessages("error.workflow", {
   "error.workflow.branch": "Only a condition can have yes and no connections.",
   "error.workflow.conditionBranch": "Each connection from a condition must be yes or no.",
   "error.workflow.duplicateEdge": "These two steps already have this connection.",
-  "error.workflow.serverTooOld": "This server does not support workflows. Update dani-dex on the computer that runs it.",
+  "error.workflow.serverTooOld":
+    "This server does not support workflows. Update dani-dex on the computer that runs it.",
   "error.workflow.newerSteps": "This workflow has steps from a newer dani-dex. Update dani-dex to change it.",
   "error.workflow.nodeUnsupported": "This version of dani-dex cannot run image, file and message steps yet.",
   "error.workflow.interrupted": "dani-dex stopped while this step ran. Run it again.",

@@ -649,7 +649,8 @@ export const messages = {
   "mobile.server.settings.memoryLimitDescription": "כמה זיכרונות כל סוכן בשרת הזה יכול לשמור.",
   "mobile.server.settings.memoryLimitLoadFailed": "לא ניתן לטעון את מגבלת הזיכרונות של השרת הזה.",
   "mobile.server.settings.memoryLimitSaveFailed": "לא ניתן לשמור את מגבלת הזיכרונות. אפשר לנסות שוב.",
-  "mobile.server.settings.memoryLimitUnsupported": "יש לעדכן את dani-dex בשרת הזה כדי לשנות כאן את מגבלת הזיכרונות שלו.",
+  "mobile.server.settings.memoryLimitUnsupported":
+    "יש לעדכן את dani-dex בשרת הזה כדי לשנות כאן את מגבלת הזיכרונות שלו.",
   "mobile.server.settings.mediaApprovalCredits": "לשאול לפני הוצאה של יותר מ־",
   "mobile.server.settings.mediaApprovalCreditsUnit": "קרדיטים",
   "mobile.server.settings.mediaApprovalCreditsLoadFailed": "לא ניתן לטעון את סף אישור הקרדיטים של השרת הזה.",
