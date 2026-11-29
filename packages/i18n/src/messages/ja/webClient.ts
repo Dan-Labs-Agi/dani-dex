@@ -38,8 +38,8 @@ export const messages = {
   "webClient.connect.stepInstall": "コンピューターに Dani Dex をインストールして開きます。",
   "webClient.connect.stepSignIn": "メールアドレスでサインインします。",
   "webClient.connect.stepRemote":
-    "Dani Dex で「サーバーの設定」>「メンバー」を開き、「このサーバーを公開」をオンにします。",
-  "webClient.notice.download": "Dani Dex をダウンロード",
+    "dani-dex で「サーバーの設定」>「メンバー」を開き、「このサーバーを公開」をオンにします。",
+  "webClient.notice.download": "dani-dex をダウンロード",
   "webClient.notice.createServer": "ホスト型サーバーを作成",
   "webClient.notice.join": "招待で参加",
   "webClient.notice.refreshHosts": "サーバーを更新",

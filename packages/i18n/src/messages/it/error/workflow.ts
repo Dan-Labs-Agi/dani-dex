@@ -7,13 +7,13 @@ export const messages = {
   "error.workflow.annotation": "Testi, note e forme non possono avere connessioni.",
   "error.workflow.port": "Un passaggio non può ricevere questo tipo di input.",
   "error.workflow.unknownValue":
-    "Questo Dani Dex non conosce un’impostazione di un passaggio. Aggiorna Dani Dex, poi riprova.",
+    "Questo dani-dex non conosce un’impostazione di un passaggio. Aggiorna dani-dex, poi riprova.",
   "error.workflow.branch": "Solo una condizione può avere connessioni sì e no.",
   "error.workflow.conditionBranch": "Ogni connessione da una condizione deve essere sì o no.",
   "error.workflow.duplicateEdge": "Questi due passaggi hanno già questa connessione.",
-  "error.workflow.serverTooOld": "Questo server non supporta i workflow. Aggiorna Dani Dex sul computer che lo esegue.",
+  "error.workflow.serverTooOld": "Questo server non supporta i workflow. Aggiorna dani-dex sul computer che lo esegue.",
   "error.workflow.newerSteps":
-    "Questo flusso di lavoro ha passaggi di una versione più recente di Dani Dex. Aggiorna Dani Dex per modificarlo.",
+    "Questo flusso di lavoro ha passaggi di una versione più recente di dani-dex. Aggiorna dani-dex per modificarlo.",
   "error.workflow.nodeUnsupported":
     "Questa versione di Dani Dex non può ancora eseguire passaggi di immagine, file e messaggio.",
   "error.workflow.interrupted": "Dani Dex si è fermato durante questo passaggio. Eseguilo di nuovo.",
@@ -48,12 +48,28 @@ export const messages = {
     "Il modello di questo passaggio non è disponibile. Scegli un altro modello per questo passaggio.",
   "error.workflow.providerBusy": "Il provider è occupato. Attendi qualche minuto, poi esegui di nuovo il passaggio.",
   "error.workflow.providerOffline":
-    "Dani Dex non è riuscito a raggiungere il provider. Controlla la connessione a internet, poi esegui di nuovo il passaggio.",
+    "dani-dex non è riuscito a raggiungere il provider. Controlla la connessione a internet, poi esegui di nuovo il passaggio.",
+  "error.workflow.providerBilling":
+    "L’account non ha credito, oppure il suo piano non include questo modello. Controlla il piano, oppure scegli un altro modello.",
+  "error.workflow.modelRefused": "Il provider non permette questo modello per questo account. Scegli un altro modello.",
+  "error.workflow.modelRefusedReason":
+    'Scegli un altro modello. Il provider non permette questo modello per questo account: "{reason}"',
+  "error.workflow.contentBlocked":
+    "Il provider ha bloccato l’input. Modifica l’input o il prompt, poi esegui di nuovo il passaggio.",
+  "error.workflow.inputTooLong":
+    "L’input è troppo lungo per questo modello. Accorcialo, oppure scegli un altro modello.",
+  "error.workflow.requestRefused": "Il provider non ha accettato questo passaggio. Scegli un altro modello.",
+  "error.workflow.requestRefusedReason":
+    'Scegli un altro modello. Il provider non ha accettato questo passaggio: "{reason}"',
+  "error.workflow.providerRefused":
+    'Scegli un altro modello, oppure esegui di nuovo il passaggio. Il provider ha detto: "{reason}"',
   "error.workflow.modelBusy": "È in corso un’altra richiesta al modello. Esegui di nuovo il passaggio tra poco.",
   "error.workflow.mediaFailed": "Il modello non ha potuto creare l’immagine o il video. Esegui di nuovo il passaggio.",
   "error.workflow.mediaNotMade": "Il modello non ha creato l’immagine o il video. Ha risposto: {answer}",
   "error.workflow.pictureMissing": "L’immagine non è più sul server. Inviala di nuovo.",
   "error.workflow.pictureType": "Usa un’immagine PNG, JPEG o WebP.",
+  "error.workflow.assetType":
+    "Usa un’immagine PNG, JPEG o WebP, un video MP4 o MOV, oppure un file audio MP3, M4A, WAV, AAC, OGG o FLAC.",
   "error.workflow.mediaInputMissing":
     "Un’immagine di un passaggio precedente non è disponibile. Esegui di nuovo quel passaggio.",
   "error.workflow.mediaEmptyRequest":

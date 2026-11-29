@@ -18,6 +18,6 @@ export const messages = {
   "error.kind.rateLimit": "Trop de requêtes. Patientez un instant, puis réessayez.",
   "error.kind.service": "Le service est indisponible. Patientez un instant, puis réessayez.",
   "error.kind.clock":
-    "La connexion sécurisée a échoué, car la date ou l’heure de l’ordinateur qui exécute Dani Dex est probablement incorrecte. Corrigez la date et l’heure, puis réessayez.",
+    "La connexion sécurisée a échoué, car la date ou l’heure de l’ordinateur qui exécute dani-dex est probablement incorrecte. Corrigez la date et l’heure, puis réessayez.",
   "error.kind.interrupted": "La connexion s’est fermée avant la fin de la réponse. Renvoyez votre message.",
 } as const satisfies PartialTranslation<typeof source>;

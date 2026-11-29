@@ -241,6 +241,9 @@ export const messages = {
   "server.rail.delete": "מחיקת השרת",
   "server.rail.hide": "הסתרת השרת",
   "server.rail.showLocal": "הצגת {name}",
+  "server.rail.hiddenServers": "שרתים מוסתרים",
+  "server.rail.hideFailed": "לא ניתן להסתיר את {name}",
+  "server.rail.showFailed": "לא ניתן להציג את {name}",
   "server.plan.daysLeft": {
     one: "יום אחד",
     two: "יומיים",
@@ -364,6 +367,7 @@ export const messages = {
     "הצג את דף ה-CRM לבעלים ולמנהלים, אפשר לסוכנים לקרוא את ה-CRM וסנכרן את Stripe. כשמכבים אותו, הנתונים נשארים.",
   "server.settings.agentDefaultsTitle": "ברירות מחדל של סוכנים",
   "server.settings.threadsCard": "שרשורים ואזור זמן",
+  "server.settings.creditsCard": "קרדיטים",
   "server.settings.memoryTitle": "זיכרון",
   "server.settings.memoryDescription": "בחירה מה הסוכנים בשרת הזה זוכרים ולומדים.",
   "server.settings.memoriesCard": "זיכרונות",
@@ -474,6 +478,11 @@ export const messages = {
   "server.settings.agentTaskLimit": "שרשורים במקביל לכל סוכן",
   "server.settings.agentTaskLimitDescription": "כמה שרשורים כל סוכן ללא מגבלה משלו יכול להריץ בו־זמנית.",
   "server.settings.agentTaskLimitDefault": "ברירת מחדל ({count})",
+  "server.settings.mediaApprovalCredits": "לשאול לפני הוצאה של יותר מ־",
+  "server.settings.mediaApprovalCreditsUnit": "קרדיטים",
+  "server.settings.mediaApprovalCreditsLoadFailed": "לא ניתן לטעון את סף אישור הקרדיטים של השרת הזה.",
+  "server.settings.mediaApprovalAgents": "סוכנים יכולים להשתמש בקרדיטים",
+  "server.settings.mediaApprovalAsk": "לשאול כשצריך קרדיטים",
   "server.settings.memoryLimit": "זיכרונות לכל סוכן",
   "server.settings.memoryLimitDescription": "כמה זיכרונות כל סוכן בשרת הזה יכול לשמור.",
   "server.settings.memoryLimitLoadFailed": "לא ניתן לטעון את מגבלת הזיכרונות של השרת הזה.",
@@ -755,7 +764,7 @@ export const messages = {
   "server.update.waitingFor": "ממתין: {reasons}.",
   "server.update.disabledTitle": "עדכונים מרחוק כבויים",
   "server.update.disabledDescription":
-    "המשתמש של {name} כיבה עדכונים מחברי השרת. יש לבקש ממנו לעדכן את Dani Dex, או לפתוח במחשב שלו הגדרות > עדכונים ולהפעיל את ״אישור עדכונים מחברי שרת״.",
+    "המשתמש של {name} כיבה עדכונים מחברי השרת. יש לבקש ממנו לעדכן את dani-dex, או לפתוח במחשב שלו הגדרות > עדכונים ולהפעיל את ״אישור עדכונים מחברי שרת״.",
   "server.update.managedTitle": "Host Manager שולט בעדכונים",
   "server.update.managedDescription": "Dani Dex Host Manager מעדכן את {name}. יש ליצור קשר עם מנהל המארח.",
   "server.update.unsupportedTitle": "{name} אינו יכול לעדכן את עצמו",
@@ -862,4 +871,8 @@ export const messages = {
   "server.ownerTransfer.accepted": "הבעלות על {server} עברה אליך",
   "server.ownerTransfer.acceptFailed": "לא ניתן לאשר את העברת הבעלות.",
   "server.ownerTransfer.declineFailed": "לא ניתן לדחות את העברת הבעלות.",
+  "server.settings.privacyTitle": "פרטיות",
+  "server.settings.remoteChatContent": "טעינת תוכן מרוחק בצ'אטים",
+  "server.settings.remoteChatContentDescription":
+    "הצגת תמונות, סמלי אתרים, תרשימים ודפים שטוענים תוכן מאתרים אחרים בצ'אטים. כשהאפשרות כבויה, התוכן נטען רק אחרי לחיצה, כך שאתרים אחרים לא יודעים מתי צ'אט נפתח. ההגדרה חלה על כל מי שבשרת הזה.",
 } as const satisfies PartialTranslation<typeof source>;

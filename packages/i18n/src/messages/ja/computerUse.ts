@@ -18,7 +18,7 @@ export const messages = {
   "computerUse.permissions.description": "権限は macOS が管理します。",
   "computerUse.ready.title": "Computer Use の準備ができました",
   "computerUse.ready.description":
-    "Dani Dex はこのコンピューターのアプリを見て操作できます。このシステムでは追加の権限は必要ありません。",
+    "dani-dex はこのコンピューターのアプリを見て操作できます。このシステムでは追加の権限は必要ありません。",
   "computerUse.limited.title": "このデスクトップでは Computer Use が制限されています",
   "computerUse.openSettingsFailed.title": "システム設定を開けませんでした",
   "computerUse.restartRequired.title": "再起動が必要です",

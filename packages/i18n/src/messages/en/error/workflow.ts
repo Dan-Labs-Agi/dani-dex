@@ -5,15 +5,14 @@ export const messages = defineMessages("error.workflow", {
   "error.workflow.versionMissing": "This version of the workflow no longer exists.",
   "error.workflow.annotation": "Text, notes and shapes cannot have connections.",
   "error.workflow.port": "A step cannot take this type of input.",
-  "error.workflow.unknownValue": "This Dani Dex does not know a setting of a step. Update Dani Dex, then try again.",
+  "error.workflow.unknownValue": "This dani-dex does not know a setting of a step. Update dani-dex, then try again.",
   "error.workflow.branch": "Only a condition can have yes and no connections.",
   "error.workflow.conditionBranch": "Each connection from a condition must be yes or no.",
   "error.workflow.duplicateEdge": "These two steps already have this connection.",
-  "error.workflow.serverTooOld":
-    "This server does not support workflows. Update Dani Dex on the computer that runs it.",
-  "error.workflow.newerSteps": "This workflow has steps from a newer Dani Dex. Update Dani Dex to change it.",
-  "error.workflow.nodeUnsupported": "This version of Dani Dex cannot run image, file and message steps yet.",
-  "error.workflow.interrupted": "Dani Dex stopped while this step ran. Run it again.",
+  "error.workflow.serverTooOld": "This server does not support workflows. Update dani-dex on the computer that runs it.",
+  "error.workflow.newerSteps": "This workflow has steps from a newer dani-dex. Update dani-dex to change it.",
+  "error.workflow.nodeUnsupported": "This version of dani-dex cannot run image, file and message steps yet.",
+  "error.workflow.interrupted": "dani-dex stopped while this step ran. Run it again.",
   "error.workflow.agentMissing": "Choose an agent for this step.",
   "error.workflow.handoffFailed": "Dani Dex could not send this step to its agent.",
   "error.workflow.agentStepEnded": "The agent's message for this step was removed before it answered.",
@@ -42,12 +41,25 @@ export const messages = defineMessages("error.workflow", {
   "error.workflow.modelUnavailable": "The model of this step is not available. Choose a different model for this step.",
   "error.workflow.providerBusy": "The provider is busy. Wait a few minutes, then run the step again.",
   "error.workflow.providerOffline":
-    "Dani Dex could not reach the provider. Check the internet connection, then run the step again.",
+    "dani-dex could not reach the provider. Check the internet connection, then run the step again.",
+  "error.workflow.providerBilling":
+    "The account has no credit, or its plan does not include this model. Check the plan, or choose a different model.",
+  "error.workflow.modelRefused": "The provider does not permit this model for this account. Choose a different model.",
+  "error.workflow.modelRefusedReason":
+    'Choose a different model. The provider does not permit this model for this account: "{reason}"',
+  "error.workflow.contentBlocked":
+    "The provider blocked the input. Change the input or the prompt, then run the step again.",
+  "error.workflow.inputTooLong": "The input is too long for this model. Make it shorter, or choose a different model.",
+  "error.workflow.requestRefused": "The provider did not accept this step. Choose a different model.",
+  "error.workflow.requestRefusedReason": 'Choose a different model. The provider did not accept this step: "{reason}"',
+  "error.workflow.providerRefused": 'Choose a different model, or run the step again. The provider said: "{reason}"',
   "error.workflow.modelBusy": "Another model request is running. Run the step again soon.",
   "error.workflow.mediaFailed": "The model could not make the image or video. Run the step again.",
   "error.workflow.mediaNotMade": "The model did not make the image or video. It said: {answer}",
   "error.workflow.pictureMissing": "The picture is no longer on the server. Send it again.",
   "error.workflow.pictureType": "Use a PNG, JPEG or WebP picture.",
+  "error.workflow.assetType":
+    "Use a PNG, JPEG or WebP picture, an MP4 or MOV video, or an MP3, M4A, WAV, AAC, OGG or FLAC audio file.",
   "error.workflow.mediaInputMissing": "A picture from a step before this one is not available. Run that step again.",
   "error.workflow.mediaEmptyRequest":
     "Write a description, or run the steps before this one so that a text or a picture comes in.",

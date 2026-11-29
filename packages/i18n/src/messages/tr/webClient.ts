@@ -37,8 +37,8 @@ export const messages = {
   "webClient.connect.stepInstall": "Bilgisayarınıza Dani Dex'u yükleyin ve açın.",
   "webClient.connect.stepSignIn": "E-posta adresinizle oturum açın.",
   "webClient.connect.stepRemote":
-    "Dani Dex'ta Sunucu ayarları > Üyeler bölümünü açın ve Bu sunucuyu yayımla seçeneğini etkinleştirin.",
-  "webClient.notice.download": "Dani Dex'u indir",
+    "dani-dex'ta Sunucu ayarları > Üyeler bölümünü açın ve Bu sunucuyu yayımla seçeneğini etkinleştirin.",
+  "webClient.notice.download": "dani-dex'u indir",
   "webClient.notice.createServer": "Barındırılan sunucu oluştur",
   "webClient.notice.join": "Davet ile katıl",
   "webClient.notice.refreshHosts": "Sunucuları yenile",

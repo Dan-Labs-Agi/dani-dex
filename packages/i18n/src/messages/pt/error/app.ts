@@ -11,4 +11,6 @@ export const messages = {
   "error.app.remoteIdentityUnavailable": "A identidade do computador anfitrião remoto está indisponível.",
   "error.app.iceServersMissing": "O Remote Signal ainda não forneceu servidores ICE.",
   "error.app.finishLocalTest": "Conclua o teste local antes de trocar de tela.",
+  "error.app.windowBlockedBySecuritySoftware":
+    "Um software de segurança neste computador provavelmente parou a janela do dani-dex. No seu software de segurança, por exemplo o Kaspersky, adicione o dani-dex.exe como aplicativo confiável. Depois, abra o dani-dex de novo.",
 } as const satisfies PartialTranslation<typeof source>;

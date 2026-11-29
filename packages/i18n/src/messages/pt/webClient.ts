@@ -37,8 +37,8 @@ export const messages = {
   "webClient.connect.stepInstall": "Instale e abra o Dani Dex no seu computador.",
   "webClient.connect.stepSignIn": "Entre com seu e-mail.",
   "webClient.connect.stepRemote":
-    "No Dani Dex, abra Configurações do servidor > Membros e ative Publicar este servidor.",
-  "webClient.notice.download": "Baixar Dani Dex",
+    "No dani-dex, abra Configurações do servidor > Membros e ative Publicar este servidor.",
+  "webClient.notice.download": "Baixar dani-dex",
   "webClient.notice.createServer": "Criar servidor hospedado",
   "webClient.notice.join": "Entrar com convite",
   "webClient.notice.refreshHosts": "Atualizar servidores",

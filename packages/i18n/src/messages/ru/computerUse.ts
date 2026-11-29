@@ -18,7 +18,7 @@ export const messages = {
   "computerUse.permissions.description": "Разрешениями управляет macOS.",
   "computerUse.ready.title": "Управление компьютером готово",
   "computerUse.ready.description":
-    "Dani Dex может видеть приложения на этом компьютере и работать с ними. Эта система не запрашивает дополнительных разрешений.",
+    "dani-dex может видеть приложения на этом компьютере и работать с ними. Эта система не запрашивает дополнительных разрешений.",
   "computerUse.limited.title": "Управление компьютером на этом рабочем столе ограничено",
   "computerUse.openSettingsFailed.title": "Не удалось открыть «Системные настройки»",
   "computerUse.restartRequired.title": "Нужен перезапуск",

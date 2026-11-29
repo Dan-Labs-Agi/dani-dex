@@ -16,6 +16,8 @@ export const messages = {
   "error.remote.testPanelFailed": "Ana makine test panelini açamadı.",
   "error.remote.sessionCapacity": "Ana makinede zaten dört etkin oturum var.",
   "error.remote.linuxNeedsX11": "Linux'ta uzak masaüstü bir X11 oturumuna ihtiyaç duyar. Wayland desteklenmez.",
+  "error.remote.macosUpdateRequired":
+    "Uzak masaüstü için ana bilgisayarda macOS {version} veya sonrası gerekir. Ana bilgisayarda macOS'i güncelleyin, sonra yeniden deneyin.",
   "error.remote.runtimeMissing":
     "Sunshine ve Moonlight Web çalışma zamanı eksik veya bu ana makinede desteklenmiyor. Mac, Windows x64 veya Linux x64 ana makinesine tam Dani Dex sürümünü yükleyin, ardından Dani Dex'u yeniden başlatın.",
   "error.remote.testActive": "Bir uzak masaüstü testi etkin. Bittiğinde tekrar deneyin.",
@@ -94,10 +96,14 @@ export const messages = {
   "error.remote.hostKeyMissing":
     "Güvenlik anahtarı eksik olduğu veya değiştiği için Dani Dex bu sunucuyu doğrulayamıyor. Sunucu sahibinden sunucuyu kontrol etmesini isteyin.",
   "error.remote.connectionNotStarted":
-    "Dani Dex bu sunucuyla bağlantıyı başlatamadı. Sorun devam ederse Dani Dex'tan çıkın ve yeniden açın.",
+    "dani-dex bu sunucuyla bağlantıyı başlatamadı. Sorun devam ederse dani-dex'tan çıkın ve yeniden açın.",
   "error.remote.connectionServiceUnreachable":
-    "Bu bilgisayar Dani Dex bağlantı hizmetine ulaşamıyor. İnternet bağlantısını kontrol edin. Dani Dex otomatik olarak yeniden bağlanır.",
-  "error.remote.serverAnswerTimeout": "Sunucu zamanında yanıt vermedi. Dani Dex otomatik olarak yeniden bağlanır.",
+    "Bu bilgisayar dani-dex bağlantı hizmetine ulaşamıyor. İnternet bağlantısını kontrol edin. dani-dex otomatik olarak yeniden bağlanır.",
+  "error.remote.deviceConnectionServiceUnreachable":
+    "Bu cihaz dani-dex bağlantı hizmetine ulaşamıyor. İnternet bağlantısını ve VPN'i kontrol edin. dani-dex otomatik olarak yeniden bağlanır.",
+  "error.remote.serverAnswerTimeout": "Sunucu zamanında yanıt vermedi. dani-dex otomatik olarak yeniden bağlanır.",
+  "error.remote.signInConnectionClosed":
+    "Oturum açılırken sunucu bağlantısı kapandı. Bu devam ederse sunucuda ve bu cihazda tarih ve saatin doğru olduğundan emin olun.",
   "error.remote.connectionCancelled": "Uzak bağlantı iptal edildi.",
   "error.remote.hostDisconnected":
     "Sunucuyla bağlantı kesildi. Eylemin tamamlanıp tamamlanmadığını kontrol edin, ardından tekrar deneyin.",

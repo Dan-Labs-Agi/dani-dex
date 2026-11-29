@@ -110,6 +110,11 @@ export const messages = defineMessages("mobile.server", {
   "mobile.server.drawer.leaveFailed": "Could not leave {name}",
   "mobile.server.drawer.removeFailed": "Could not remove {name}",
   "mobile.server.drawer.deleteFailed": "Could not delete {name}",
+  "mobile.server.drawer.hide": "Hide server",
+  "mobile.server.drawer.show": "Show server",
+  "mobile.server.drawer.hiddenServers": "Hidden servers",
+  "mobile.server.drawer.hideFailed": "Could not hide {name}",
+  "mobile.server.drawer.showFailed": "Could not show {name}",
   "mobile.server.drawer.actionFailed": "dani-dex could not complete this action. Try again.",
   "mobile.server.drawer.moveUp": "Move up",
   "mobile.server.drawer.moveDown": "Move down",
@@ -131,6 +136,11 @@ export const messages = defineMessages("mobile.server", {
   "mobile.server.drawer.join": "Join a server",
   "mobile.server.drawer.add": "Add a server",
   "mobile.server.drawer.settings": "Settings",
+  "mobile.server.drawer.credits.yours": "{amount} yours",
+  "mobile.server.drawer.credits.server": "{amount} on this server",
+  "mobile.server.drawer.credits.label": "Credits: {personal} yours, {server} on {name}",
+  "mobile.server.drawer.credits.labelPersonal": "Credits: {personal} yours",
+  "mobile.server.drawer.credits.hint": "Opens your credits and the credits of your servers",
   "mobile.server.drawer.close": "Close server drawer",
   "mobile.server.invite.noExpiry": "{role} · No expiry",
   "mobile.server.invite.expires": "{role} · Expires {date}",
@@ -200,13 +210,16 @@ export const messages = defineMessages("mobile.server", {
   "mobile.server.hosted.intro.description":
     "A cloud server runs your agents and routines when your computer is off. dani-dex sets it up and keeps it running.",
   "mobile.server.hosted.planFacts": "{members} · {storage} · {sites} · {speed}",
-  "mobile.server.hosted.computer.title": "On your computer",
+  "mobile.server.hosted.steps.title": "Add it on your computer",
+  "mobile.server.hosted.steps.open": "Open dani-dex on your computer.",
+  "mobile.server.hosted.steps.settings": "Go to Settings → Hosted servers.",
+  "mobile.server.hosted.steps.add": "Select Add server and choose a plan.",
+  "mobile.server.hosted.plansToggle": "What each plan includes",
   "mobile.server.hosted.computer.add": "Add a cloud server",
   "mobile.server.hosted.computer.addHint": "In dani-dex, open Settings → Hosted servers and select Add server.",
   "mobile.server.hosted.computer.change": "Change a plan",
   "mobile.server.hosted.computer.changeHint": "In dani-dex, open Settings → Billing.",
   "mobile.server.hosted.yourServers": "Your servers",
-  "mobile.server.hosted.plans": "Plans",
   "mobile.server.hosted.currentPlan": "Your plan",
   "mobile.server.hosted.soldOut": "Sold out",
   "mobile.server.hosted.serverPlan": "{plan} · {interval}",
@@ -365,6 +378,8 @@ export const messages = defineMessages("mobile.server", {
   "mobile.server.settings.removeBody":
     "This removes the server from the account service for all members. Files and chats on its computer stay. To use it again, register it from that computer.",
   "mobile.server.settings.remove": "Remove server",
+  "mobile.server.settings.hide": "Hide server",
+  "mobile.server.settings.show": "Show server",
   "mobile.server.settings.deleteTitle": "Delete {name}?",
   "mobile.server.settings.deleteBody":
     "dani-dex stops the server on its computer and moves its agents, chats and files to the Trash of that computer. The server leaves the server list on all your devices.",
@@ -606,11 +621,34 @@ export const messages = defineMessages("mobile.server", {
   "mobile.server.settings.keyChangeFailed": "Could not change the server key. Try again.",
   "mobile.server.settings.keyOwnerOnly": "Only the owner can change the server key.",
   "mobile.server.settings.keyUnsupported": "Update dani-dex on this server to change its key here.",
+  "mobile.server.settings.turnLimit": "Threads at the same time",
+  "mobile.server.settings.turnLimitDescription":
+    "How many agent threads can run at the same time on this server. More threads use more memory.",
+  "mobile.server.settings.turnLimitAutomatic": "Automatic ({count})",
+  "mobile.server.settings.turnLimitAutomaticUnlimited": "Automatic (no limit)",
+  "mobile.server.settings.turnLimitUnlimited": "Unlimited",
+  "mobile.server.settings.turnLimitsLoadFailed": "Could not load the thread limits of this server.",
+  "mobile.server.settings.turnLimitsSaveFailed": "Could not save the thread limit. Try again.",
+  "mobile.server.settings.turnLimitsUnsupported": "Update dani-dex on this server to change its thread limit here.",
+  "mobile.server.settings.agentTaskLimit": "Parallel threads per agent",
+  "mobile.server.settings.agentTaskLimitDescription":
+    "How many threads each agent can run at the same time when the agent has no limit of its own.",
+  "mobile.server.settings.agentTaskLimitDefault": "Default ({count})",
   "mobile.server.settings.memoryLimit": "Memories per agent",
   "mobile.server.settings.memoryLimitDescription": "How many memories each agent on this server can keep.",
   "mobile.server.settings.memoryLimitLoadFailed": "Could not load the memory limit of this server.",
   "mobile.server.settings.memoryLimitSaveFailed": "Could not save the memory limit. Try again.",
   "mobile.server.settings.memoryLimitUnsupported": "Update dani-dex on this server to change its memory limit here.",
+  "mobile.server.settings.mediaApprovalCredits": "Ask before spending more than",
+  "mobile.server.settings.mediaApprovalCreditsUnit": "credits",
+  "mobile.server.settings.mediaApprovalCreditsLoadFailed": "Could not load the credit approval limit of this server.",
+  "mobile.server.settings.mediaApprovalCreditsSaveFailed": "Could not save the credit approval limit. Try again.",
+  "mobile.server.settings.mediaApprovalCreditsUnsupported":
+    "Update dani-dex on this server to change its credit approval limit here.",
+  "mobile.server.settings.mediaApprovalAgents": "Agents can use credits",
+  "mobile.server.settings.mediaApprovalAgentsSaveFailed": "Could not change agent use of credits. Try again.",
+  "mobile.server.settings.mediaApprovalAsk": "Ask when credits are needed",
+  "mobile.server.settings.mediaApprovalAskSaveFailed": "Could not change credit requests. Try again.",
   "mobile.server.settings.memoryReview": "Memory review",
   "mobile.server.settings.memoryReviewDescription":
     "How often agents on this server save lasting facts from their chats in the background.",
@@ -627,6 +665,10 @@ export const messages = defineMessages("mobile.server", {
   "mobile.server.settings.browsingMemoryDescription":
     "When you control an agent's browser, the agent learns how sites work from the pages and buttons you use. Typed text is not kept.",
   "mobile.server.settings.browsingMemoryLoadFailed": "Could not load the browsing setting.",
+  "mobile.server.settings.remoteChatContent": "Load remote content in chats",
+  "mobile.server.settings.remoteChatContentDescription":
+    "Show pictures and site icons from other websites in chats. When this is off, they show as links, and diagrams and pages load only when you tap. This applies to everyone on this server.",
+  "mobile.server.settings.remoteChatContentLoadFailed": "Could not load the remote content setting.",
   "mobile.server.settings.learningSaveFailed": "Could not save this setting. Try again.",
   "mobile.server.settings.learningUnsupported": "Update dani-dex on this server to change this setting here.",
   "mobile.server.settings.responseStyleDescription":
@@ -1180,7 +1222,7 @@ export const messages = defineMessages("mobile.server", {
     "Only your “Message yourself” chat and the people you allow can write. Other people get no reply. When it is off, dani-dex replies to unknown people with a code.",
   "mobile.server.connectors.whatsapp.workingMessage": "“Working on it…” message",
   "mobile.server.connectors.whatsapp.workingMessageDescription":
-    "dani-dex posts it while the agent works, then replaces it with the answer. A request that waits for an earlier request gets a waiting message too. Turn off to post only the answer.",
+    "dani-dex posts it while the agent works, then replaces it with the answer. A request that waits for an earlier request gets a waiting message too. On a personal number, only your “Message yourself” chat gets these messages. Turn off to post only the answer.",
   "mobile.server.connectors.whatsapp.statusReactions": "Status reactions",
   "mobile.server.connectors.whatsapp.statusReactionsDescription":
     "dani-dex reacts with 👀 when a message arrives and with ✅ when the answer is ready. Turn off to send no reactions.",
@@ -1240,6 +1282,11 @@ export const messages = defineMessages("mobile.server", {
   "mobile.server.connectors.whatsapp.sendersLimit": "A number can allow up to {count} contacts and groups.",
   "mobile.server.connectors.whatsapp.senderGroup": "Group",
   "mobile.server.connectors.whatsapp.removeSender": "Remove",
+  "mobile.server.connectors.whatsapp.senderReadOnlyRow": "{kind} · Read only",
+  "mobile.server.connectors.whatsapp.makeReadOnly": "Make read only",
+  "mobile.server.connectors.whatsapp.allowWork": "Let it give work",
+  "mobile.server.connectors.whatsapp.readOnlyDetail":
+    "Read only: agents can read this chat, and dani-dex never writes in it.",
   "mobile.server.connectors.whatsapp.addContact": "Add contact",
   "mobile.server.connectors.whatsapp.addGroup": "Add group",
   "mobile.server.connectors.whatsapp.contactTitle": "Add a contact",
@@ -1385,6 +1432,11 @@ export const messages = defineMessages("mobile.server", {
   "mobile.server.providers.pool": "Pool accounts",
   "mobile.server.providers.poolHint":
     "Agents use one account until it nears a usage limit, then the account whose limit resets first.",
+  "mobile.server.providers.poolStrategy": "Use accounts",
+  "mobile.server.providers.poolFillFirst": "Fill first",
+  "mobile.server.providers.poolSpread": "Spread",
+  "mobile.server.providers.poolSpreadHint":
+    "Agents spread over the accounts with the most usage left. An agent changes accounts only when another account has much more room.",
   "mobile.server.providers.accountsPooledHint":
     "Agents share these accounts. A new account signs in on its page on this phone.",
   "mobile.server.providers.accountsPooledOnComputer":
@@ -1746,6 +1798,7 @@ export const messages = defineMessages("mobile.server", {
   "mobile.server.planLimits.windowLeft": "{window} {percent}% left",
   "mobile.server.planLimits.resetsAt": "Resets {time}",
   "mobile.server.planLimits.empty": "No provider has reported its limits yet.",
+  "mobile.server.planLimits.notReported": "No usage reading",
   "mobile.server.planLimits.more": "+{number}",
   "mobile.server.planLimits.window.limit": "Limit",
   "mobile.server.planLimits.window.weekly": "Weekly",

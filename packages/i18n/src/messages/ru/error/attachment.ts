@@ -6,7 +6,7 @@ export const messages = {
   "error.attachment.fileTooLarge": "Файл превышает лимит 100 МБ.",
   "error.attachment.namedFileTooLarge": "{name} превышает лимит 100 МБ.",
   "error.attachment.emptyFile":
-    "Файл {name} пуст, или Dani Dex не может его прочитать. Сохраните файл заново, затем прикрепите его снова.",
+    "Файл {name} пуст, или dani-dex не может его прочитать. Сохраните файл заново, затем прикрепите его снова.",
   "error.attachment.totalTooLarge": "Вложения превышают общий лимит 250 МБ.",
   "error.attachment.unavailable": "Этот файл больше недоступен.",
   "error.attachment.noApp":

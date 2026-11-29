@@ -188,6 +188,34 @@
   fill: var(--openbot-provider-current);
 }
 
+.window-rail-usage-track {
+  stroke: currentcolor;
+  opacity: 0.15;
+}
+
+.window-rail-usage-arc {
+  stroke: var(--openbot-success);
+}
+
+.window-rail-usage-arc[data-usage-tone="warning"] {
+  stroke: var(--openbot-warning);
+}
+
+.window-rail-usage-arc[data-usage-tone="critical"] {
+  stroke: var(--openbot-danger);
+}
+
+.window-rail-usage-pace {
+  stroke: var(--openbot-text-primary);
+}
+
+.window-rail-usage-more .window-rail-usage-count {
+  color: var(--openbot-text-secondary);
+  font-size: var(--openbot-text-sm);
+  font-weight: var(--openbot-weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
 .window-rail-button.window-rail-credits {
   height: auto;
   flex-direction: column;
@@ -216,28 +244,6 @@
   justify-content: center;
 }
 
-.window-rail-button.credit-rail-icon.window-rail-credits {
-  width: auto;
-  padding-block: 0;
-  background: transparent;
-}
-
-.window-rail-button.credit-rail-icon.window-rail-credits[aria-current="page"]:hover:not(:disabled):not(
-  [data-disabled]
-) {
-  background: transparent;
-}
-
-.window-rail-credits .credit-rail-tile {
-  width: var(--openbot-control-lg);
-  height: var(--openbot-control-lg);
-  border-radius: var(--openbot-radius-lg);
-}
-
-.credit-rail-icon.window-rail-credits[aria-current="page"] .credit-rail-tile {
-  background: var(--openbot-bg-control-active);
-}
-
 .credit-rail-icon .credit-icon {
   transition:
     rotate var(--openbot-duration-overlay) var(--openbot-ease-out),
@@ -249,22 +255,6 @@
     rotate: 90deg;
     scale: 1.12;
   }
-
-  .credit-rail-icon:hover .window-rail-credits-count {
-    color: var(--openbot-text-primary);
-  }
-
-  .window-rail-button.credit-rail-icon.window-rail-credits:hover {
-    background: transparent;
-  }
-
-  .credit-rail-icon.window-rail-credits:hover:not([aria-current="page"]) .credit-rail-tile {
-    background: var(--openbot-bg-control-hover);
-  }
-}
-
-.credit-rail-icon[aria-current="page"] .window-rail-credits-count {
-  color: var(--openbot-text-primary);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -276,10 +266,6 @@
     rotate: none;
     scale: none;
   }
-}
-
-.window-rail-credits-count[data-empty] {
-  color: var(--openbot-text-muted);
 }
 
 .window-rail-credits-count[data-usage-tone="warning"] {

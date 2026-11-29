@@ -8,9 +8,9 @@ export const messages = {
   "error.connector.githubDeviceFlowDisabled": "لا يسمح GitHub App بتسجيل الدخول عبر الجهاز.",
   "error.connector.githubClientUnknown": "لا يعرف GitHub معرّف Client ID لهذا GitHub App.",
   "error.connector.githubUnexpected": "أرسل GitHub إجابة غير متوقعة: {detail}",
-  "error.connector.githubUnreachable": "لا يمكن لـ Dani Dex الوصول إلى GitHub: {detail}",
+  "error.connector.githubUnreachable": "لا يمكن لـ dani-dex الوصول إلى GitHub: {detail}",
   "error.connector.githubOffline":
-    "لا يمكن لـ Dani Dex الوصول إلى GitHub. تحقق من اتصال الإنترنت وإعدادات DNS في الكمبيوتر أو الخادم الذي يشغّل Dani Dex، ثم حاول مرة أخرى.",
+    "لا يمكن لـ dani-dex الوصول إلى GitHub. تحقق من اتصال الإنترنت وإعدادات DNS في الكمبيوتر أو الخادم الذي يشغّل dani-dex، ثم حاول مرة أخرى.",
   "error.connector.githubExpired": "انتهت صلاحية الاتصال بـ GitHub. اتصل بـ GitHub مرة أخرى.",
   "error.connector.githubFileUnreadable": "ملف اتصال GitHub غير قابل للقراءة.",
   "error.connector.githubFileTooLarge": "ملف اتصال GitHub كبير جدًا.",
@@ -23,6 +23,40 @@ export const messages = {
   "error.connector.linkNoCard": "لا يحتوي حساب Link على بطاقة. أضف بطاقة في Link.",
   "error.connector.linkFileUnreadable": "ملف اتصال Link غير قابل للقراءة.",
   "error.connector.linkFileTooLarge": "ملف اتصال Link كبير جدًا.",
+  "error.connector.nearSignIn": "سجّل الدخول إلى dani-dex لاستخدام محفظة العملات المشفرة.",
+  "error.connector.nearServiceUnavailable": "خدمة محفظة العملات المشفرة غير متاحة. حاول مرة أخرى لاحقًا.",
+  "error.connector.nearWalletNotFound": "هذه المحفظة لا تنتمي إلى حساب dani-dex هذا أو إلى هذا الخادم.",
+  "error.connector.nearWalletLimit": "محافظ جديدة كثيرة جدًا اليوم. حاول مرة أخرى غدًا.",
+  "error.connector.nearProviderBusy": "لا يستجيب NEAR Intents حاليًا. حاول مرة أخرى بعد بضع دقائق.",
+  "error.connector.nearNoWallet": "لم يتم إعداد أي محفظة عملات مشفرة. أعدّها في إعدادات الخادم > الخزنة > كريبتو.",
+  "error.connector.nearWalletExists": "تم إعداد محفظة عملات مشفرة بالفعل.",
+  "error.connector.nearFrozen":
+    "الدفعات من محفظة العملات المشفرة متوقفة مؤقتًا. استأنفها في إعدادات الخادم > الخزنة > كريبتو.",
+  "error.connector.nearAgentNotAllowed":
+    "لا يمكن لهذا الوكيل الدفع من محفظة العملات المشفرة. فعّل ذلك في إعدادات الخادم > الخزنة > كريبتو.",
+  "error.connector.nearGrantExpired":
+    "لا يملك dani-dex إذن دفع لمحفظة العملات المشفرة. جدّده في إعدادات الخادم > الخزنة > كريبتو.",
+  "error.connector.nearUnknownAsset": "لا يوجد في محفظة العملات المشفرة أصل {asset}.",
+  "error.connector.nearAmountInvalid": "{amount} ليس مبلغًا صالحًا من {asset}.",
+  "error.connector.nearRecipientInvalid": "{recipient} ليس حساب NEAR ولا chain:address.",
+  "error.connector.nearRefused": "رفضت NEAR Intents Agent API الطلب: {detail}",
+  "error.connector.nearUnexpected": "أرسلت NEAR Intents Agent API إجابة غير متوقعة: {detail}",
+  "error.connector.nearUnreachable": "لا يمكن لـ dani-dex الوصول إلى NEAR Intents Agent API: {detail}",
+  "error.connector.nearFileUnreadable": "ملف محفظة العملات المشفرة غير قابل للقراءة.",
+  "error.connector.nearFileTooLarge": "ملف محفظة العملات المشفرة كبير جدًا.",
+  "error.connector.nearSigningCanceled": "أُلغي التوقيع.",
+  "error.connector.nearSigningExpired": "لم يصل التوقيع في الوقت المحدد. حاول مرة أخرى.",
+  "error.connector.nearSigningInvalid": "التوقيع الوارد من المتصفح غير صالح.",
+  "error.connector.nearSigningBusy": "يوجد توقيع آخر ينتظر في المتصفح. أكمله أو ألغه أولًا.",
+  "error.connector.nearPolicyCooldown": "يمكنك تغيير قواعد المحفظة مرة أخرى في {time}.",
+  "error.connector.nearPolicyPending": "لم يكتمل تغيير السياسة. حاول مرة أخرى بعد بضع دقائق.",
+  "error.connector.nearDeclined": "رفض المالك الدفع.",
+  "error.connector.nearUncertain":
+    "لا يعرف dani-dex إن كان الدفع قد أُرسل. لا تدفع مرة أخرى. يمكن للمالك التحقق من سجل المحفظة.",
+  "error.connector.nearPaymentFailed": "فشل الدفع: {detail}",
+  "error.connector.nearPaymentUnknown": "لم يعد هذا الدفع ينتظر ردًا.",
+  "error.connector.nearRuleFull": "يمكن أن تحتوي قاعدة الدفع على {limit} مستلمين كحد أقصى.",
+  "error.connector.nearRulesFull": "يمكن أن تحتوي المحفظة على {limit} قواعد دفع كحد أقصى.",
   "error.connector.onePasswordCliMissing":
     "لا يمكن لـ Dani Dex العثور على 1Password CLI. ثبّته وفعّل تكامله في تطبيق 1Password، أو استخدم رمز حساب خدمة.",
   "error.connector.onePasswordCliInstallFailed":
@@ -41,7 +75,7 @@ export const messages = {
   "error.connector.onePasswordRateLimited": "تلقّى 1Password طلبات كثيرة جدًا. انتظر بضع دقائق، ثم حاول مرة أخرى.",
   "error.connector.onePasswordNoVault": "لا يمكن لحساب الخدمة قراءة أي خزنة. امنحه الوصول إلى خزنة، ثم حاول مرة أخرى.",
   "error.connector.onePasswordReadFailed":
-    "لا يستطيع Dani Dex قراءة بيانات تسجيل الدخول في 1Password. اقطع اتصال 1Password، ثم اتصل به مرة أخرى.",
+    "لا يستطيع dani-dex قراءة بيانات تسجيل الدخول في 1Password. اقطع اتصال 1Password، ثم اتصل به مرة أخرى.",
   "error.connector.onePasswordFileUnreadable": "ملف اتصال 1Password غير قابل للقراءة.",
   "error.connector.onePasswordFileTooLarge": "ملف اتصال 1Password كبير جدًا.",
   "error.connector.bitwardenFailed":
@@ -53,13 +87,15 @@ export const messages = {
   "error.connector.bitwardenHostInput":
     "أدخل عنوان خادم HTTPS، وclient_id وclient_secret لمفتاح API، وكلمة المرور الرئيسية.",
   "error.connector.bitwardenHostFailed":
-    "تعذّر فتح Bitwarden على هذا الخادم. تحقق من عنوان الخادم ومفتاح API وكلمة المرور الرئيسية، وتأكد من وجود مجلد واحد باسم Shared with Dani Dex. ثم اتصل مرة أخرى.",
+    "تعذّر فتح Bitwarden على هذا الخادم. تحقق من عنوان الخادم ومفتاح API وكلمة المرور الرئيسية، وتأكد من وجود مجلد واحد باسم Shared with dani-dex. ثم اتصل مرة أخرى.",
   "error.connector.bitwardenHostSignInFailed":
     "تعذّر تسجيل الدخول إلى Bitwarden على هذا الخادم. تحقق من عنوان الخادم ومفتاح API، ثم اتصل مرة أخرى.",
   "error.connector.bitwardenHostUnlockFailed":
     "تعذّر فتح قفل Bitwarden على هذا الخادم. تحقق من كلمة المرور الرئيسية، ثم اتصل مرة أخرى.",
   "error.connector.bitwardenCliInstallFailed":
     "تعذّر تثبيت Bitwarden CLI على هذا الخادم. تحقق من اتصاله بالشبكة، ثم اتصل مرة أخرى.",
+  "error.connector.bitwardenCliCannotStart":
+    "لم يبدأ Bitwarden CLI على هذا الخادم. اتصل مرة أخرى. إذا لم يبدأ بعد ذلك، فاختر المساعدة > الإبلاغ عن مشكلة.",
   "error.connector.bitwardenFileUnreadable": "ملف اتصال Bitwarden غير قابل للقراءة.",
   "error.connector.passwordManagerUnknown": "لا يعرف Dani Dex مدير كلمات المرور هذا.",
   "error.connector.passwordManagerMethod": "لا يمكن توصيل مدير كلمات المرور هذا بهذه الطريقة.",

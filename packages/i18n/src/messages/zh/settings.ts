@@ -104,7 +104,8 @@ export const messages = {
   "settings.quitGuard.always": "始终",
   "settings.quitGuard.never": "从不",
   "settings.externalLinks.title": "打开外部链接的方式",
-  "settings.externalLinks.description": "聊天、登录页面和账单页面中的链接在这里打开。",
+  "settings.externalLinks.description":
+    "聊天、登录页面和账单页面中的链接在这里打开。选择 dani-dex 时，只有主窗口中与这台电脑上的助手聊天时的链接在 dani-dex 中打开。其他链接在默认浏览器中打开。",
   "settings.externalLinks.defaultBrowser": "默认浏览器",
   "settings.externalLinks.openbot": "Dani Dex",
   "settings.externalLinks.defaultBrowserNamed": "默认浏览器（{name}）",
@@ -229,8 +230,8 @@ export const messages = {
   "settings.notch.show.description": "在每个屏幕顶部显示助手活动和需要关注的事项。",
   "settings.notch.xwayland.title": "需要重新启动",
   "settings.notch.xwayland.description":
-    "在 Wayland 上，Dani Dex 必须使用 XWayland 才能在其他应用上方显示灵动岛。在此之前，灵动岛不会显示。",
-  "settings.notch.xwayland.unsupported": "在没有 XWayland 的 Wayland 上，灵动岛无法显示在其他应用上方。",
+    "在 Wayland 上，dani-dex 必须使用 XWayland 才能在其他应用上方显示灵动岛。在此之前，灵动岛不会显示。",
+  "settings.notch.xwayland.unsupported": "在此 Wayland 桌面上，灵动岛无法显示在其他应用上方。",
   "settings.notch.xwayland.restart": "重新启动",
   "settings.notch.idle.title": "空闲时显示灵动岛",
   "settings.notch.idle.description": "没有活跃状态时显示 Dani Dex 标志和问候语。",
@@ -259,8 +260,11 @@ export const messages = {
   "settings.agentDock.xwayland.description":
     "在 Wayland 上，Dani Dex 必须使用 XWayland 才能在其他应用上方显示停靠栏。在此之前，停靠栏显示在 Dani Dex 窗口中。",
   "settings.agentDock.xwayland.unsupported":
-    "在没有 XWayland 的 Wayland 上，停靠栏无法显示在其他应用上方。它显示在 Dani Dex 窗口中。",
+    "在此 Wayland 桌面上，停靠栏无法显示在其他应用上方。它显示在 dani-dex 窗口中。",
   "settings.agentDock.xwayland.restart": "重新启动",
+  "settings.agentDock.noCompositor.title": "显示在 dani-dex 窗口中",
+  "settings.agentDock.noCompositor.description":
+    "你的桌面无法显示透明窗口，因此停靠栏显示在 dani-dex 窗口中。要让它显示在其他应用上方，请在系统设置中开启桌面特效（合成器），然后重启 dani-dex。",
   "settings.agentDock.display.title": "显示器",
   "settings.agentDock.display.description": "如果该显示器未连接，停靠栏会移到 Dani Dex 窗口所在的显示器。",
   "settings.agentDock.display.window": "跟随 Dani Dex 窗口",

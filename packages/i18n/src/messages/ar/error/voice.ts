@@ -9,8 +9,8 @@ export const messages = {
   "error.voice.runtimeUnavailable": "التفريغ الصوتي المحلي غير متاح على هذا النظام.",
   "error.voice.modelUnavailable": "نموذج الصوت غير متاح.",
   "error.voice.transcriptionTimedOut": "انتهت مهلة التفريغ الصوتي.",
-  "error.voice.prepareRequired": "التفريغ الصوتي المحلي غير متاح. شغّل `bun run voice:prepare` وأعد تشغيل Dani Dex.",
-  "error.voice.transcriptionFailed": "تعذّر على Dani Dex تفريغ هذا التسجيل.",
+  "error.voice.prepareRequired": "التفريغ الصوتي المحلي غير متاح. شغّل `bun run voice:prepare` وأعد تشغيل dani-dex.",
+  "error.voice.transcriptionFailed": "تعذّر على dani-dex تفريغ هذا التسجيل.",
   "error.voice.videoModelMissing": "لم يتم إعداد نموذج للتعرّف على الكلام في التسجيلات في الإعدادات → الصوت.",
   "error.voice.videoModelMissingServer":
     "لم يتم إعداد نموذج للتعرّف على الكلام على هذا الخادم. يمكن للمالك أو المسؤول إعداد نموذج في إعدادات الخادم، في قسم التعرّف على الكلام.",
@@ -31,6 +31,9 @@ export const messages = {
   "error.voice.live.timedOut": "لم يبدأ صوت Codex المباشر في الوقت المحدد. حاول مرة أخرى.",
   "error.voice.live.failed": "توقف الصوت المباشر: {reason}",
   "error.voice.live.disconnected": "انقطع اتصال الصوت المباشر.",
+  "error.voice.live.connectionLost": "انقطع اتصال الصوت المباشر. ألغِ كتم الميكروفون لبدئه مرة أخرى.",
+  "error.voice.live.startFailed":
+    "تعذّر بدء الصوت المباشر. حدّث Codex وسجّل الدخول باستخدام ChatGPT على الكمبيوتر الذي يشغّل الوكيل، ثم حاول مرة أخرى. السبب: {reason}",
   "error.voice.live.hostFailed":
     "لم يتمكن Codex على الخادم من بدء الصوت المباشر. اطلب من مالكه تحديث Codex على ذلك الكمبيوتر وتسجيل الدخول باستخدام ChatGPT، ثم حاول مرة أخرى.",
   "error.voice.live.signIn": "سجّل الدخول إلى Codex بحساب ChatGPT لاستخدام الصوت المباشر.",
@@ -45,4 +48,6 @@ export const messages = {
   "error.voice.server.invalidAnswer": "لم يرسل {host} ردًا متوافقًا مع OpenAI.",
   "error.voice.server.invalidAudio": "أرسل {host} صوتًا لا يمكن لـ Dani Dex تشغيله. استخدم خادمًا يرسل WAV.",
   "error.voice.server.tooLarge": "الرد من {host} كبير جدًا.",
+  "error.voice.server.modelUnsupported":
+    "لا يستطيع {host} التفريغ النصي باستخدام {model}. في الإعدادات ← الصوت، اختر نموذج إملاء آخر لخادم الصوت.",
 } as const satisfies PartialTranslation<typeof source>;

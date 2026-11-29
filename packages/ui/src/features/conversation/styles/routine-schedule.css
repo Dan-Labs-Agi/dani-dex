@@ -226,7 +226,7 @@
 }
 
 .routine-weekday-strip .routine-day {
-  background: var(--openbot-bg-control-active);
+  background: var(--ui-menu-item-selected);
 }
 
 .routine-day-item:has(:focus-visible) .routine-day {
@@ -260,7 +260,7 @@
   width: 48px;
   height: var(--openbot-control-lg);
   border: 0;
-  background: var(--openbot-bg-control-active);
+  background: var(--ui-menu-item-selected);
   padding: 0;
   font-size: var(--openbot-text-lg);
   font-variant-numeric: tabular-nums;
@@ -275,7 +275,7 @@
   display: flex;
   margin-inline-start: var(--openbot-space-1);
   border-radius: var(--openbot-radius-md);
-  background: var(--openbot-bg-control-active);
+  background: var(--ui-menu-item-selected);
   padding: var(--openbot-space-0-5);
 }
 

@@ -18,6 +18,6 @@ export const messages = {
   "error.kind.rateLimit": "Za dużo żądań. Poczekaj chwilę, a potem spróbuj ponownie.",
   "error.kind.service": "Usługa jest niedostępna. Poczekaj chwilę, a potem spróbuj ponownie.",
   "error.kind.clock":
-    "Nie udało się nawiązać bezpiecznego połączenia, bo data lub godzina na komputerze, na którym działa Dani Dex, jest prawdopodobnie błędna. Popraw datę i godzinę, a potem spróbuj ponownie.",
+    "Nie udało się nawiązać bezpiecznego połączenia, bo data lub godzina na komputerze, na którym działa dani-dex, jest prawdopodobnie błędna. Popraw datę i godzinę, a potem spróbuj ponownie.",
   "error.kind.interrupted": "Połączenie zostało zamknięte, zanim odpowiedź się zakończyła. Wyślij wiadomość ponownie.",
 } as const satisfies PartialTranslation<typeof source>;

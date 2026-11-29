@@ -16,6 +16,8 @@ export const messages = {
   "error.remote.testPanelFailed": "Хосту не удалось открыть панель проверки.",
   "error.remote.sessionCapacity": "На хосте уже четыре активные сессии.",
   "error.remote.linuxNeedsX11": "Для удалённого рабочего стола в Linux нужна сессия X11. Wayland не поддерживается.",
+  "error.remote.macosUpdateRequired":
+    "Для удалённого рабочего стола на хосте нужна macOS {version} или новее. Обновите macOS на хосте и повторите попытку.",
   "error.remote.runtimeMissing":
     "Среда Sunshine и Moonlight Web отсутствует или не поддерживается на этом хосте. Установите полный релиз Dani Dex на Mac, хост Windows x64 или хост Linux x64 и перезапустите Dani Dex.",
   "error.remote.testActive": "Идёт проверка удалённого рабочего стола. Повторите попытку, когда она закончится.",
@@ -94,10 +96,14 @@ export const messages = {
   "error.remote.hostKeyMissing":
     "Dani Dex не может проверить этот сервер: его ключ безопасности отсутствует или изменился. Попросите владельца сервера проверить сервер.",
   "error.remote.connectionNotStarted":
-    "Dani Dex не удалось начать подключение к этому серверу. Если проблема повторяется, закройте Dani Dex и откройте его снова.",
+    "dani-dex не удалось начать подключение к этому серверу. Если проблема повторяется, закройте dani-dex и откройте его снова.",
   "error.remote.connectionServiceUnreachable":
-    "Этот компьютер не может подключиться к сервису соединений Dani Dex. Проверьте его подключение к интернету. Dani Dex подключится снова автоматически.",
-  "error.remote.serverAnswerTimeout": "Сервер не ответил вовремя. Dani Dex подключится снова автоматически.",
+    "Этот компьютер не может подключиться к сервису соединений dani-dex. Проверьте его подключение к интернету. dani-dex подключится снова автоматически.",
+  "error.remote.deviceConnectionServiceUnreachable":
+    "Это устройство не может подключиться к сервису соединений dani-dex. Проверьте его подключение к интернету и VPN. dani-dex подключится снова автоматически.",
+  "error.remote.serverAnswerTimeout": "Сервер не ответил вовремя. dani-dex подключится снова автоматически.",
+  "error.remote.signInConnectionClosed":
+    "Соединение с сервером закрылось при входе. Если это повторяется, проверьте дату и время на сервере и на этом устройстве.",
   "error.remote.connectionCancelled": "Удалённое подключение отменено.",
   "error.remote.hostDisconnected":
     "Соединение с сервером прервано. Проверьте, выполнено ли действие, и повторите попытку.",

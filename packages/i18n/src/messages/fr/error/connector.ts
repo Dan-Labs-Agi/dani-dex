@@ -8,12 +8,50 @@ export const messages = {
   "error.connector.githubDeviceFlowDisabled": "L’application GitHub n’autorise pas la connexion par appareil.",
   "error.connector.githubClientUnknown": "GitHub ne connaît pas le Client ID de cette application GitHub.",
   "error.connector.githubUnexpected": "GitHub a envoyé une réponse inattendue : {detail}",
-  "error.connector.githubUnreachable": "Dani Dex ne peut pas joindre GitHub : {detail}",
+  "error.connector.githubUnreachable": "dani-dex ne peut pas joindre GitHub : {detail}",
   "error.connector.githubOffline":
-    "Dani Dex ne peut pas joindre GitHub. Vérifiez la connexion internet et les réglages DNS de l’ordinateur ou du serveur qui exécute Dani Dex, puis réessayez.",
+    "dani-dex ne peut pas joindre GitHub. Vérifiez la connexion internet et les réglages DNS de l’ordinateur ou du serveur qui exécute dani-dex, puis réessayez.",
   "error.connector.githubExpired": "La connexion GitHub a expiré. Connectez GitHub à nouveau.",
   "error.connector.githubFileUnreadable": "Le fichier de connexion GitHub est illisible.",
   "error.connector.githubFileTooLarge": "Le fichier de connexion GitHub est trop volumineux.",
+  "error.connector.nearSignIn": "Connectez-vous à dani-dex pour utiliser le portefeuille crypto.",
+  "error.connector.nearServiceUnavailable":
+    "Le service du portefeuille crypto n’est pas disponible. Réessayez plus tard.",
+  "error.connector.nearWalletNotFound": "Ce portefeuille n’appartient pas à ce compte ou à ce serveur dani-dex.",
+  "error.connector.nearWalletLimit": "Trop de nouveaux portefeuilles aujourd’hui. Réessayez demain.",
+  "error.connector.nearProviderBusy": "NEAR Intents ne répond pas pour le moment. Réessayez dans quelques minutes.",
+  "error.connector.nearNoWallet":
+    "Aucun portefeuille crypto n’est configuré. Configurez-le dans Réglages du serveur > Vault > Crypto.",
+  "error.connector.nearWalletExists": "Un portefeuille crypto est déjà configuré.",
+  "error.connector.nearFrozen":
+    "Les paiements depuis le portefeuille crypto sont en pause. Reprenez-les dans Réglages du serveur > Vault > Crypto.",
+  "error.connector.nearAgentNotAllowed":
+    "Cet agent ne peut pas payer depuis le portefeuille crypto. Activez-le dans Réglages du serveur > Vault > Crypto.",
+  "error.connector.nearGrantExpired":
+    "dani-dex n’a pas d’autorisation de paiement pour le portefeuille crypto. Renouvelez-la dans Réglages du serveur > Vault > Crypto.",
+  "error.connector.nearUnknownAsset": "Le portefeuille crypto n’a pas d’actif {asset}.",
+  "error.connector.nearAmountInvalid": "{amount} n’est pas un montant valide de {asset}.",
+  "error.connector.nearRecipientInvalid": "{recipient} n’est ni un compte NEAR ni une adresse chain:address.",
+  "error.connector.nearRefused": "La NEAR Intents Agent API a refusé la requête : {detail}",
+  "error.connector.nearUnexpected": "La NEAR Intents Agent API a envoyé une réponse inattendue : {detail}",
+  "error.connector.nearUnreachable": "dani-dex ne peut pas joindre la NEAR Intents Agent API : {detail}",
+  "error.connector.nearFileUnreadable": "Le fichier du portefeuille crypto est illisible.",
+  "error.connector.nearFileTooLarge": "Le fichier du portefeuille crypto est trop volumineux.",
+  "error.connector.nearSigningCanceled": "La signature a été annulée.",
+  "error.connector.nearSigningExpired": "La signature n’est pas arrivée à temps. Réessayez.",
+  "error.connector.nearSigningInvalid": "La signature du navigateur n’est pas valide.",
+  "error.connector.nearSigningBusy":
+    "Une autre signature est en attente dans le navigateur. Terminez-la ou annulez-la d’abord.",
+  "error.connector.nearPolicyCooldown":
+    "Vous pourrez de nouveau modifier les règles du portefeuille à partir de {time}.",
+  "error.connector.nearPolicyPending": "La modification des règles n’a pas abouti. Réessayez dans quelques minutes.",
+  "error.connector.nearDeclined": "Le propriétaire a refusé le paiement.",
+  "error.connector.nearUncertain":
+    "dani-dex ne sait pas si le paiement a été envoyé. Ne payez pas une deuxième fois. Le propriétaire peut consulter l’historique du portefeuille.",
+  "error.connector.nearPaymentFailed": "Le paiement a échoué : {detail}",
+  "error.connector.nearPaymentUnknown": "Ce paiement n’attend plus de réponse.",
+  "error.connector.nearRuleFull": "Une règle de paiement peut avoir au plus {limit} destinataires.",
+  "error.connector.nearRulesFull": "Le portefeuille peut avoir au plus {limit} règles de paiement.",
   "error.connector.onePasswordCliMissing":
     "Dani Dex ne trouve pas la CLI 1Password. Installez-la et activez son intégration dans l’application 1Password, ou utilisez un jeton de compte de service.",
   "error.connector.onePasswordCliInstallFailed":
@@ -34,7 +72,7 @@ export const messages = {
   "error.connector.onePasswordNoVault":
     "Le compte de service ne peut lire aucun coffre. Donnez-lui accès à un coffre, puis réessayez.",
   "error.connector.onePasswordReadFailed":
-    "Dani Dex ne peut pas lire vos identifiants dans 1Password. Déconnectez 1Password, puis reconnectez-le.",
+    "dani-dex ne peut pas lire vos identifiants dans 1Password. Déconnectez 1Password, puis reconnectez-le.",
   "error.connector.onePasswordFileUnreadable": "Le fichier de connexion 1Password est illisible.",
   "error.connector.onePasswordFileTooLarge": "Le fichier de connexion 1Password est trop volumineux.",
   "error.connector.bitwardenFailed":
@@ -46,13 +84,15 @@ export const messages = {
   "error.connector.bitwardenHostInput":
     "Saisissez une adresse de serveur HTTPS, le client_id et le client_secret de la clé d’API et le mot de passe principal.",
   "error.connector.bitwardenHostFailed":
-    "Impossible d’ouvrir Bitwarden sur ce serveur. Vérifiez l’adresse du serveur, la clé d’API et le mot de passe principal, et assurez-vous qu’un dossier se nomme « Shared with Dani Dex ». Puis connectez-vous à nouveau.",
+    "Impossible d’ouvrir Bitwarden sur ce serveur. Vérifiez l’adresse du serveur, la clé d’API et le mot de passe principal, et assurez-vous qu’un dossier se nomme « Shared with dani-dex ». Puis connectez-vous à nouveau.",
   "error.connector.bitwardenHostSignInFailed":
     "Impossible de se connecter à Bitwarden sur ce serveur. Vérifiez l’adresse du serveur et la clé d’API, puis connectez-vous à nouveau.",
   "error.connector.bitwardenHostUnlockFailed":
     "Impossible de déverrouiller Bitwarden sur ce serveur. Vérifiez le mot de passe principal, puis connectez-vous à nouveau.",
   "error.connector.bitwardenCliInstallFailed":
     "Impossible d’installer la CLI Bitwarden sur ce serveur. Vérifiez sa connexion réseau, puis connectez-vous à nouveau.",
+  "error.connector.bitwardenCliCannotStart":
+    "La CLI Bitwarden n’a pas démarré sur ce serveur. Connectez-vous à nouveau. Si elle ne démarre toujours pas, choisissez Aide > Signaler un problème.",
   "error.connector.bitwardenFileUnreadable": "Le fichier de connexion Bitwarden est illisible.",
   "error.connector.passwordManagerUnknown": "Dani Dex ne connaît pas ce gestionnaire de mots de passe.",
   "error.connector.passwordManagerMethod": "Ce gestionnaire de mots de passe ne peut pas se connecter de cette façon.",

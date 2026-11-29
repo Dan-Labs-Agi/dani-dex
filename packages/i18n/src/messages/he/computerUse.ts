@@ -18,7 +18,7 @@ export const messages = {
   "computerUse.permissions.description": "ההרשאות מנוהלות על ידי macOS.",
   "computerUse.ready.title": "שליטה במחשב מוכנה",
   "computerUse.ready.description":
-    "Dani Dex יכול לראות אפליקציות במחשב הזה ולפעול בהן. המערכת הזו אינה דורשת הרשאה נוספת.",
+    "dani-dex יכול לראות אפליקציות במחשב הזה ולפעול בהן. המערכת הזו אינה דורשת הרשאה נוספת.",
   "computerUse.limited.title": "שליטה במחשב מוגבלת בשולחן העבודה הזה",
   "computerUse.openSettingsFailed.title": "לא ניתן היה לפתוח את System Settings",
   "computerUse.restartRequired.title": "נדרשת הפעלה מחדש",

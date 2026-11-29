@@ -22,7 +22,7 @@ export const messages = {
   "server.connection.cachedHint":
     "Yüklenen içerik ve taslaklar korunur. Sunucu işlemleri yeniden bağlandıktan sonra devam eder.",
   "server.connection.computerOffline":
-    "{name} çevrimdışı. Bilgisayarının açık olduğundan, Dani Dex'un açık olduğundan ve Sunucu ayarları > Üyeler bölümünde Bu sunucuyu yayımla seçeneğinin etkin olduğundan emin olun.",
+    "{name} çevrimdışı. Bilgisayarının açık olduğundan, dani-dex'un açık olduğundan ve Sunucu ayarları > Üyeler bölümünde Bu sunucuyu yayımla seçeneğinin etkin olduğundan emin olun.",
   "server.connection.conversationFailed": "Konuşma yüklenemedi. Tekrar deneyin.",
   "server.connection.panelsFailed": "Bazı çalışma alanı panelleri yüklenemedi. Tekrar deneyin.",
   "server.connection.retry": "Tekrar dene",
@@ -229,6 +229,9 @@ export const messages = {
   "server.rail.delete": "Sunucuyu sil",
   "server.rail.hide": "Sunucuyu gizle",
   "server.rail.showLocal": "{name} sunucusunu göster",
+  "server.rail.hiddenServers": "Gizli sunucular",
+  "server.rail.hideFailed": "{name} gizlenemedi",
+  "server.rail.showFailed": "{name} gösterilemedi",
   "server.plan.daysLeft": {
     one: "{count} gün",
     other: "{count} gün",
@@ -351,6 +354,7 @@ export const messages = {
     "CRM sayfasını sahiplere ve yöneticilere gösterin, ajanların CRM'i okumasına izin verin ve Stripe'ı eşitleyin. Kapattığınızda veriler kalır.",
   "server.settings.agentDefaultsTitle": "Ajan varsayılanları",
   "server.settings.threadsCard": "Mesaj dizileri ve saat dilimi",
+  "server.settings.creditsCard": "Krediler",
   "server.settings.memoryTitle": "Bellek",
   "server.settings.memoryDescription": "Bu sunucudaki ajanların neyi hatırlayıp öğreneceğini seçin.",
   "server.settings.memoriesCard": "Anılar",
@@ -425,6 +429,11 @@ export const messages = {
   "server.settings.agentTaskLimitDescription":
     "Kendi sınırı olmayan her ajanın aynı anda kaç mesaj dizisi çalıştırabileceği.",
   "server.settings.agentTaskLimitDefault": "Varsayılan ({count})",
+  "server.settings.mediaApprovalCredits": "Şu miktarı aşınca sor",
+  "server.settings.mediaApprovalCreditsUnit": "kredi",
+  "server.settings.mediaApprovalCreditsLoadFailed": "Bu sunucunun kredi onay sınırı yüklenemedi.",
+  "server.settings.mediaApprovalAgents": "Ajanlar kredi kullanabilir",
+  "server.settings.mediaApprovalAsk": "Kredi gerektiğinde sor",
   "server.settings.memoryLimit": "Ajan başına bellek",
   "server.settings.memoryLimitDescription": "Bu sunucudaki her ajanın tutabileceği bellek sayısı.",
   "server.settings.memoryLimitLoadFailed": "Bu sunucunun bellek sınırı yüklenemedi.",
@@ -659,8 +668,8 @@ export const messages = {
   "server.update.waitingFor": "{reasons} bekleniyor.",
   "server.update.disabledTitle": "Uzaktan güncellemeler kapalı",
   "server.update.disabledDescription":
-    "{name} kullanıcısı sunucu üyelerinin güncelleme yapmasını kapattı. Dani Dex uygulamasını güncellemesini veya o bilgisayarda Ayarlar > Güncellemeler bölümünü açıp “Sunucu üyelerinin güncelleme yapmasına izin ver” seçeneğini açmasını isteyin.",
-  "server.update.managedTitle": "Güncellemeleri Dani Dex Host Manager yönetiyor",
+    "{name} kullanıcısı sunucu üyelerinin güncelleme yapmasını kapattı. dani-dex uygulamasını güncellemesini veya o bilgisayarda Ayarlar > Güncellemeler bölümünü açıp “Sunucu üyelerinin güncelleme yapmasına izin ver” seçeneğini açmasını isteyin.",
+  "server.update.managedTitle": "Güncellemeleri dani-dex Host Manager yönetiyor",
   "server.update.managedDescription":
     "Dani Dex Host Manager, {name} sunucusunu günceller. Ana makine yöneticisiyle iletişime geçin.",
   "server.update.unsupportedTitle": "{name} kendini güncelleyemiyor",
@@ -771,4 +780,8 @@ export const messages = {
   "server.ownerTransfer.accepted": "Artık {server} sunucusunun sahibisiniz",
   "server.ownerTransfer.acceptFailed": "Devir kabul edilemedi.",
   "server.ownerTransfer.declineFailed": "Devir reddedilemedi.",
+  "server.settings.privacyTitle": "Gizlilik",
+  "server.settings.remoteChatContent": "Sohbetlerde uzak içeriği yükle",
+  "server.settings.remoteChatContentDescription":
+    "Sohbetlerde başka sitelerden içerik yükleyen görselleri, site simgelerini, diyagramları ve sayfaları göster. Kapalıyken bu içerik yalnızca bir tıklamadan sonra yüklenir, böylece diğer siteler bir sohbetin ne zaman açıldığını öğrenmez. Bu, bu sunucudaki herkes için geçerlidir.",
 } as const satisfies PartialTranslation<typeof source>;

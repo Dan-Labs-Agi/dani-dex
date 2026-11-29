@@ -19,6 +19,8 @@ export const messages = {
   "error.remote.sessionCapacity": "O computador anfitrião já tem quatro sessões ativas.",
   "error.remote.linuxNeedsX11":
     "A área de trabalho remota no Linux precisa de uma sessão X11. Não há suporte para Wayland.",
+  "error.remote.macosUpdateRequired":
+    "A área de trabalho remota precisa do macOS {version} ou posterior no host. Atualize o macOS no host e tente novamente.",
   "error.remote.runtimeMissing":
     "O ambiente de execução do Sunshine e do Moonlight Web está ausente ou não é compatível com este computador anfitrião. Instale a versão completa do Dani Dex em um Mac, um computador anfitrião Windows x64 ou Linux x64 e reinicie o Dani Dex.",
   "error.remote.testActive": "Um teste de área de trabalho remota está ativo. Tente novamente quando terminar.",
@@ -99,10 +101,14 @@ export const messages = {
   "error.remote.hostKeyMissing":
     "O Dani Dex não pode verificar este servidor porque a chave de segurança dele está ausente ou mudou. Peça ao proprietário do servidor para verificá-lo.",
   "error.remote.connectionNotStarted":
-    "O Dani Dex não conseguiu iniciar a conexão com este servidor. Se isso continuar, feche o Dani Dex e abra-o novamente.",
+    "O dani-dex não conseguiu iniciar a conexão com este servidor. Se isso continuar, feche o dani-dex e abra-o novamente.",
   "error.remote.connectionServiceUnreachable":
-    "Este computador não consegue acessar o serviço de conexão do Dani Dex. Verifique a conexão com a internet. O Dani Dex se reconecta automaticamente.",
-  "error.remote.serverAnswerTimeout": "O servidor não respondeu a tempo. O Dani Dex se reconecta automaticamente.",
+    "Este computador não consegue acessar o serviço de conexão do dani-dex. Verifique a conexão com a internet. O dani-dex se reconecta automaticamente.",
+  "error.remote.deviceConnectionServiceUnreachable":
+    "Este dispositivo não consegue acessar o serviço de conexão do dani-dex. Verifique a conexão com a internet e a VPN. O dani-dex se reconecta automaticamente.",
+  "error.remote.serverAnswerTimeout": "O servidor não respondeu a tempo. O dani-dex se reconecta automaticamente.",
+  "error.remote.signInConnectionClosed":
+    "A conexão com o servidor foi fechada durante o início da sessão. Se isso continuar, verifique se a data e a hora estão corretas no servidor e neste dispositivo.",
   "error.remote.connectionCancelled": "A conexão remota foi cancelada.",
   "error.remote.hostDisconnected":
     "A conexão com o servidor foi perdida. Verifique se a ação foi concluída e tente novamente.",

@@ -36,9 +36,9 @@ export const messages = {
   "status.messaging.telegramNoAgent":
     "עדיין אין סוכן שיכול לענות כאן. ב-dani-dex, יש לפתוח את חנות > אפליקציות > Telegram וללחוץ על הוספת סוכן.",
   "status.messaging.telegramLinked":
-    "Dani Dex מחובר לצ'אט הזה. אפשר לתייג את {bot} או להשיב להודעה של Dani Dex כדי לשאול את הסוכנים.",
+    "dani-dex מחובר לצ'אט הזה. אפשר לתייג את {bot} או להשיב להודעה של dani-dex כדי לשאול את הסוכנים.",
   "status.messaging.telegramNotLinked":
-    "Dani Dex לא מחובר לצ'אט הזה. כדי לחבר אותו, יש לפתוח את אפליקציית Dani Dex, לעבור אל חנות ← אפליקציות ← Telegram ולבחור „הוספה לקבוצה” או „פתיחת צ'אט ישיר”.",
+    "dani-dex לא מחובר לצ'אט הזה. כדי לחבר אותו, יש לפתוח את אפליקציית dani-dex, לעבור אל חנות ← אפליקציות ← Telegram ולבחור „הוספה לקבוצה” או „פתיחת צ'אט ישיר”.",
   "status.messaging.telegramOrchestratorName": "Telegram Orchestrator",
   "status.messaging.telegramOrchestratorTitle": "עונה ב-Telegram ושואל את הצוות",
   "status.messaging.whatsappNoAgent": "עדיין אין סוכן שיכול לענות כאן. יש להוסיף את WhatsApp Orchestrator ב-dani-dex.",
@@ -55,7 +55,9 @@ export const messages = {
   "status.messaging.whatsappOtherOpenBot":
     "Dani Dex נוסף מקושר למספר הוואטסאפ הזה, ולכן ייתכן שיתקבלו שתי תשובות. כדי לתקן זאת, יש לפתוח את 'מכשירים מקושרים' בוואטסאפ בטלפון ולהתנתק מה-dani-dex שאינו בשימוש.",
   "status.messaging.whatsappPaused":
-    "Dani Dex הפסיק לענות כאן למשך 10 דקות: הגיעו יותר מדי הודעות בזמן קצר. אם Dani Dex נוסף מקושר למספר הזה, יש לפתוח את 'מכשירים מקושרים' בוואטסאפ בטלפון ולהתנתק מה-dani-dex שאינו בשימוש.",
+    "dani-dex הפסיק לענות כאן למשך 10 דקות: הגיעו יותר מדי הודעות בזמן קצר. אם dani-dex נוסף מקושר למספר הזה, יש לפתוח את 'מכשירים מקושרים' בוואטסאפ בטלפון ולהתנתק מה-dani-dex שאינו בשימוש.",
+  "status.messaging.whatsappNotDelivered": "וואטסאפ לא קיבל את התשובה הזו, ולכן האדם לא קיבל אותה.",
+  "status.messaging.whatsappPartlyDelivered": "וואטסאפ לא קיבל את כל התשובה הזו, ולכן האדם קיבל רק חלק ממנה.",
   "status.messaging.whatsappOrchestratorName": "WhatsApp Orchestrator",
   "status.messaging.whatsappOrchestratorTitle": "עונה ב-WhatsApp ושואל את הצוות",
 } as const satisfies PartialTranslation<typeof source>;

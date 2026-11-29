@@ -114,7 +114,7 @@ export const messages = {
   "settings.quitGuard.never": "Nunca",
   "settings.externalLinks.title": "Abrir enlaces externos en",
   "settings.externalLinks.description":
-    "Los enlaces de los chats, las páginas de inicio de sesión y las de facturación se abren aquí.",
+    "Los enlaces de los chats, las páginas de inicio de sesión y las de facturación se abren aquí. Con dani-dex, solo los enlaces de los chats de la ventana principal con agentes de este ordenador se abren en dani-dex. Los demás enlaces se abren en el navegador habitual.",
   "settings.externalLinks.defaultBrowser": "Navegador habitual",
   "settings.externalLinks.openbot": "Dani Dex",
   "settings.externalLinks.defaultBrowserNamed": "Navegador habitual ({name})",
@@ -248,7 +248,7 @@ export const messages = {
   "settings.notch.xwayland.description":
     "En Wayland, Dani Dex debe usar XWayland para mostrar la Dynamic Island sobre otras apps. Hasta entonces, la isla no aparece.",
   "settings.notch.xwayland.unsupported":
-    "En Wayland sin XWayland, la Dynamic Island no puede aparecer sobre otras apps.",
+    "En este escritorio Wayland, la Dynamic Island no puede aparecer sobre otras apps.",
   "settings.notch.xwayland.restart": "Reiniciar",
   "settings.notch.idle.title": "Mostrar la isla inactiva",
   "settings.notch.idle.description": "Mostrar el logotipo de Dani Dex y el saludo cuando no hay un estado activo.",
@@ -279,8 +279,11 @@ export const messages = {
   "settings.agentDock.xwayland.description":
     "En Wayland, Dani Dex debe usar XWayland para mostrar el dock sobre otras apps. Hasta entonces, el dock aparece en la ventana de Dani Dex.",
   "settings.agentDock.xwayland.unsupported":
-    "En Wayland sin XWayland, el dock no puede aparecer sobre otras apps. Aparece en la ventana de Dani Dex.",
+    "En este escritorio Wayland, el dock no puede aparecer sobre otras apps. Aparece en la ventana de dani-dex.",
   "settings.agentDock.xwayland.restart": "Reiniciar",
+  "settings.agentDock.noCompositor.title": "En la ventana de dani-dex",
+  "settings.agentDock.noCompositor.description":
+    "Tu escritorio no puede mostrar ventanas transparentes, así que el dock aparece en la ventana de dani-dex. Para verlo sobre otras apps, activa los efectos de escritorio (un compositor) en los ajustes del sistema y reinicia dani-dex.",
   "settings.agentDock.display.title": "Pantalla",
   "settings.agentDock.display.description":
     "Si esa pantalla no está conectada, el dock pasa a la pantalla de la ventana de Dani Dex.",
