@@ -27,6 +27,7 @@ import { useServers } from "../servers/servers-context";
 import { useSettings } from "../settings/settings-context";
 import { useUpdates } from "../updates/updates-context";
 import { useWhatsNew } from "../updates/whats-new-context";
+import { usePlanLimitRows } from "../usage/plan-limit-rows";
 import { useUsage } from "../usage/usage-context";
 import { createWorkflowMediaCredits } from "../workflows/workflow-media-credits";
 import { desktopMediaCredits } from "../workflows/workflows-port";
@@ -38,6 +39,7 @@ export function WorkspacePageRail(props: { hidden: boolean }) {
   const windowPage = useWindowPage();
   const { openAppSettings, setSkillsMarketplaceOpen, setPendingPluginSlug, setPendingPluginConnect } = useSettings();
   const usage = useUsage();
+  const usageRows = usePlanLimitRows();
   const creditModels = useCreditModels();
   const updates = useUpdates();
   const layout = useLayout();
@@ -111,6 +113,7 @@ export function WorkspacePageRail(props: { hidden: boolean }) {
   return (
     <PageRail
       hidden={props.hidden}
+      usageRows={usageRows()}
       current={current()}
       pinned={layout.railPinned()}
       onPinChange={layout.setRailPinned}

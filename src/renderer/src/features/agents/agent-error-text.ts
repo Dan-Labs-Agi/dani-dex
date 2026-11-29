@@ -32,7 +32,6 @@ export function createTurnErrorBanners() {
     },
     clearAfterOutput<Run extends { message: string }>(
       key: string,
-      newerTurnSucceeded: boolean,
       setErrors: BannerUpdate<string>,
       setRuns: BannerUpdate<Run>,
     ): void {

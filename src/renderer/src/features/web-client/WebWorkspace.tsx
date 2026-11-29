@@ -165,6 +165,7 @@ import { classifyFailure } from "@openbot/telemetry";
 import { toast } from "@openbot/ui";
 import type { GlobalSearchRoutine } from "@openbot/ui/components/GlobalSearch";
 import type { AgentMessage, ComposerThreadMessageMatch } from "@openbot/ui/data";
+import { accountUsageProviderRows } from "@openbot/ui/features/account/account-usage-view";
 import { computeAgentAvatarMoods } from "@openbot/ui/features/agents/agent-avatar-mood";
 import {
   createAdditionalAgentDraft,
@@ -1094,6 +1095,7 @@ function WebWorkspaceFrame(props: WebWorkspaceProps) {
   function agentAccountUsage() {
     return agentAccountChoice() ? accountUsage() : undefined;
   }
+  const usageRows = createMemo(() => accountUsageProviderRows(accountUsage(), providerAdmin.status().providers, text));
   createUsageRefreshPoll({
     target: () => (usageReading.usageReady() ? usageReading.usageTargetKey() : null),
     refreshAtStart: false,

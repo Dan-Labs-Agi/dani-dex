@@ -7,6 +7,7 @@ import {
   Button,
   buttonVariants,
   CalendarClock,
+  ChartArea,
   ContextMenu,
   DropdownMenu,
   Ellipsis,
@@ -24,8 +25,8 @@ import {
   toast,
   Waypoints,
 } from "@openbot/ui";
-import { AccountUsageWindowList } from "@openbot/ui/features/account/AccountUsageDetails";
-import type { AccountUsageProviderRow } from "@openbot/ui/features/account/account-usage-view";
+import { AccountUsageDetails, AccountUsageWindowList } from "@openbot/ui/features/account/AccountUsageDetails";
+import { type AccountUsageProviderRow, accountUsageRowKey } from "@openbot/ui/features/account/account-usage-view";
 import { useText } from "@openbot/ui/text";
 import { Dynamic, type JSX } from "@solidjs/web";
 import { createMemo, createSignal, For, onCleanup, onSettled, Show } from "solid-js";
@@ -506,11 +507,11 @@ export const PAGE_RAIL_HIDEABLE_ITEMS = ["credits", "marketplace", "help"] as co
 export type PageRailHideableItem = (typeof PAGE_RAIL_HIDEABLE_ITEMS)[number];
 
 export interface PageRailProps {
-  usageRows?: readonly AccountUsageProviderRow[];
   hidden: boolean;
   current: PageRailPage | null;
   pinned: readonly PageRailPinnablePage[];
   onPinChange: (page: PageRailPinnablePage, pinned: boolean) => void;
+  usageRows: readonly AccountUsageProviderRow[];
   customAgentUsage?: readonly CustomAgentUsageRailRow[] | undefined;
   mediaCredits?: readonly MediaCreditsRailRow[] | undefined;
   onMediaCredits?: ((provider: MediaCreditsRailRow["provider"]) => void) | undefined;
@@ -663,7 +664,7 @@ function RailLogo(props: { variant: AppLogoVariant; href: string | undefined }) 
   const { t } = useText();
   return (
     <div class="window-rail-logo">
-      <Show when={props.href} fallback={<AppLogo variant={props.variant} class="window-rail-app-logo" />}>
+      <Show when={props.href} fallback={<AppLogo variant={props.variant} />}>
         {(href) => (
           <MotionTooltip content={t("app.rail.website")}>
             <a
@@ -673,7 +674,7 @@ function RailLogo(props: { variant: AppLogoVariant; href: string | undefined }) 
               rel="noopener"
               aria-label={t("app.rail.website")}
             >
-              <AppLogo variant={props.variant} class="window-rail-app-logo" />
+              <AppLogo variant={props.variant} />
             </a>
           </MotionTooltip>
         )}
@@ -755,6 +756,7 @@ export function PageRail(props: PageRailProps) {
         open: onSchedule,
       });
     }
+    list.push({ id: "usage", label: t("app.rail.usage"), icon: ChartArea, open: props.onUsage });
     const onLibrary = props.onLibrary;
     if (onLibrary) {
       list.push({ id: "library", label: t("app.rail.library"), icon: GalleryVerticalEnd, open: onLibrary });

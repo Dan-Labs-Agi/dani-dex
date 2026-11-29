@@ -4470,15 +4470,6 @@ export class AcpAgentClient extends EventEmitter<ClientEvents> {
           () => this.options.savedKeyShadowed?.() ?? false,
         ) ??
         detail;
-      const verificationMessage = verification
-        ? null
-        : (this.#flavor.unexplainedFailureVerification?.(error, detail, shown) ?? null);
-      const verifiedLink = verificationMessage ? yield* this.#readVerificationLink() : null;
-      if (verifiedLink) {
-        turn.accountLink = verifiedLink;
-        turn.failureCause = "authentication";
-      }
-      const message = verifiedLink && verificationMessage ? verificationMessage : shown;
       const causeCode = turn.failureCause ?? acpFailureCause(error, this.#flavor, message, answer);
       this.emit("notification", {
         method: "error",

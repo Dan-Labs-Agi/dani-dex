@@ -50,25 +50,6 @@ function pdfResponse(bytes: Uint8Array, name = ""): Response {
   });
 }
 
-function isPdfMimeType(mimeType: string): boolean {
-  return (mimeType.split(";", 1)[0] ?? "").trim().toLowerCase() === "application/pdf";
-}
-
-function pageByteLimit(mimeType: string): number {
-  if (isPdfMimeType(mimeType)) return ATTACHMENT_LIMITS.fileBytes;
-  return isChatVisualMimeType(mimeType) ? CHAT_VISUAL_PAGE_LIMIT : -1;
-}
-
-function pdfResponse(bytes: Uint8Array): Response {
-  return new Response(new Uint8Array(bytes), {
-    headers: {
-      "Content-Type": "application/pdf",
-      "Cache-Control": "no-store",
-      "X-Content-Type-Options": "nosniff",
-    },
-  });
-}
-
 function pageAssetType(path: string): string | undefined {
   if (/[\0\\:]/u.test(path) || path.split("/").some((segment) => !segment || segment.startsWith("."))) return undefined;
   return PAGE_ASSET_TYPES[extname(path).toLowerCase()];

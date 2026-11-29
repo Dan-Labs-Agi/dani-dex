@@ -3734,13 +3734,6 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
     });
   }
 
-  #runnableStartingChoice(): ModelChoice | null {
-    return runnableStartingChoice(this.#endpoints.available(), this.#preference(), this.getStatus().providers ?? [], {
-      developmentDefaults: this.#developmentDefaults,
-      providerAvailable: (provider) => this.#providerAvailable(provider),
-    });
-  }
-
   readonly #landOnStartingChoice = Effect.fn("AgentService.landOnStartingChoice")(function* (
     this: AgentService,
     agent: AgentSummary,

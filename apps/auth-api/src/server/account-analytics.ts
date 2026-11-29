@@ -159,46 +159,6 @@ interface CreditCodeRedeemEvent {
   credits?: number;
 }
 
-const CREDIT_ACTIONS = [
-  "checkout_started",
-  "purchased",
-  "checkout_expired",
-  "reversed",
-  "moved",
-  "granted",
-  "grant_expired",
-  "media_started",
-  "media_charged",
-  "media_released",
-] as const;
-type CreditAction = (typeof CREDIT_ACTIONS)[number];
-const CREDIT_MOVE_DIRECTIONS = ["to_server", "to_personal"] as const satisfies readonly CreditTransferDirection[];
-const CREDIT_HOLD_OUTCOMES = ["completed", "failed", "canceled", "refused", "abandoned", "expired"] as const;
-type CreditHoldAnalyticsOutcome = (typeof CREDIT_HOLD_OUTCOMES)[number];
-const MAX_ANALYTICS_CREDITS = 10_000_000;
-const MAX_ANALYTICS_MEDIA_SECONDS = 3_600;
-const MAX_ANALYTICS_MEDIA_COUNT = 16;
-const MEDIA_RESOLUTION_PATTERN = /^[A-Za-z0-9._:x-]{1,16}$/u;
-
-export interface CreditActionEvent {
-  name: "credit_action";
-  action: CreditAction;
-  wallet: CreditMediaWallet;
-  credits: number;
-  creditsHeld?: number;
-  currency?: BillingCurrency;
-  amount?: number | null;
-  direction?: CreditTransferDirection;
-  earlyStart?: boolean;
-  modelId?: string;
-  kind?: CreditMediaGenerationKind | null;
-  outcome?: CreditHoldAnalyticsOutcome | null;
-  resolution?: string | null;
-  duration?: number | null;
-  count?: number;
-  audio?: boolean;
-}
-
 type AnalyticsProperties = Record<string, string | number | boolean>;
 
 export type AccountAnalyticsEvent =

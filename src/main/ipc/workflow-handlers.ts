@@ -24,10 +24,6 @@ import {
   WORKFLOWS_CREDIT_MEDIA_ROUTES,
 } from "@openbot/contracts/team-protocol/workflows-credit-media-v1";
 import {
-  WORKFLOWS_CREDIT_MEDIA_CAPABILITY,
-  WORKFLOWS_CREDIT_MEDIA_ROUTES,
-} from "@openbot/contracts/team-protocol/workflows-credit-media-v1";
-import {
   WORKFLOWS_GITHUB_CAPABILITY,
   WORKFLOWS_GITHUB_ROUTES,
 } from "@openbot/contracts/team-protocol/workflows-github-v1";
@@ -563,60 +559,6 @@ function workflowSpotWindows(send: (serverId: string, input: WorkflowSpotInput) 
       return newest(spots) === owner.id ? send(serverId, input) : Promise.resolve();
     },
   };
-
-  function creditMedia(serverId: string) {
-    return remoteServers.supportsCapability(serverId, WORKFLOWS_CREDIT_MEDIA_CAPABILITY);
-  }
-
-  async function serviceProviders(serverId: string): Promise<WorkflowMediaProviders> {
-    if (remoteServers.supportsCapability(serverId, WORKFLOWS_MEDIA_SERVICE_ACCOUNT_CAPABILITY)) {
-      const accounts = await remote(
-        serverId,
-        WORKFLOWS_MEDIA_SERVICE_ACCOUNT_ROUTES.accounts,
-        decodeRemoteMediaServiceAccounts,
-        {},
-      );
-      return workflowMediaProvidersOf(accounts);
-    }
-    const [sunra, higgsfield] = await Promise.all([
-      remoteServers.supportsCapability(serverId, WORKFLOWS_SUNRA_CAPABILITY)
-        ? remote(serverId, WORKFLOWS_SUNRA_ROUTES.providers, decodeRemoteWorkflowMediaProviders, {})
-        : { sunra: false },
-      remoteServers.supportsCapability(serverId, WORKFLOWS_HIGGSFIELD_CAPABILITY)
-        ? remote(serverId, WORKFLOWS_HIGGSFIELD_ROUTES.providers, decodeRemoteHiggsfieldProviders, {})
-        : { higgsfield: false },
-    ]);
-    return { ...sunra, ...higgsfield, accounts: null };
-  }
-
-  async function serviceCredits(serverId: string): Promise<WorkflowMediaCredits> {
-    if (remoteServers.supportsCapability(serverId, WORKFLOWS_MEDIA_SERVICE_ACCOUNT_CAPABILITY)) {
-      const accounts = await remote(
-        serverId,
-        WORKFLOWS_MEDIA_SERVICE_ACCOUNT_ROUTES.credits,
-        decodeRemoteMediaServiceCredits,
-        {},
-      );
-      return workflowMediaCreditsOf(accounts);
-    }
-    const [sunra, higgsfield] = await Promise.all([
-      remoteServers.supportsCapability(serverId, WORKFLOWS_SUNRA_CAPABILITY)
-        ? remote(serverId, WORKFLOWS_SUNRA_ROUTES.credits, decodeRemoteWorkflowMediaCredits, {})
-        : { sunra: null },
-      remoteServers.supportsCapability(serverId, WORKFLOWS_HIGGSFIELD_CAPABILITY)
-        ? remote(serverId, WORKFLOWS_HIGGSFIELD_ROUTES.credits, decodeRemoteHiggsfieldCredits, {})
-        : { higgsfield: null },
-    ]);
-    return { ...sunra, ...higgsfield, accounts: null };
-  }
-
-  function serviceCatalog(serverId: string): Promise<WorkflowMediaCatalog> {
-    if (remoteServers.supportsCapability(serverId, WORKFLOWS_MEDIA_CATALOG_V2_CAPABILITY))
-      return remote(serverId, WORKFLOWS_MEDIA_CATALOG_V2_ROUTES.catalog, decodeRemoteWorkflowMediaCatalog, {});
-    if (remoteServers.supportsCapability(serverId, WORKFLOWS_MEDIA_CATALOG_CAPABILITY))
-      return remote(serverId, WORKFLOWS_MEDIA_CATALOG_ROUTES.catalog, decodeRemoteWorkflowMediaCatalog, {});
-    return Promise.resolve({ models: [] });
-  }
 }
 
 function sameSpotInput(current: WorkflowSpotInput, next: WorkflowSpotInput): boolean {

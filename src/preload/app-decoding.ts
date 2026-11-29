@@ -11,12 +11,6 @@ import {
   parseCreditsState,
 } from "@openbot/contracts/credits";
 import {
-  type CreditActivity,
-  type CreditsState,
-  parseCreditActivity,
-  parseCreditsState,
-} from "@openbot/contracts/credits";
-import {
   type CustomServerCheckoutResult,
   parseCustomServerCheckoutResult,
 } from "@openbot/contracts/custom-server-plans";

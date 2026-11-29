@@ -30,8 +30,7 @@ export function WorkspaceAgentSetup() {
     hostAccountLimits,
     developmentCreation,
   } = useAgents();
-  const { createAgent, addTeam } = useAgentActions();
-  const [busyTeamId, setBusyTeamId] = createSignal<string | null>(null);
+  const { createAgent } = useAgentActions();
   const { setupState } = useSetup();
   const { customAgents } = useCustomAgents();
   const { activeServer, activeServerSupportsCapability } = useServers();

@@ -9,10 +9,6 @@ export function isWorkflowFormat(value: unknown): value is number {
   return typeof value === "number" && Number.isSafeInteger(value) && value >= 1;
 }
 
-export function isWorkflowFormat(value: unknown): value is number {
-  return typeof value === "number" && Number.isSafeInteger(value) && value >= 1;
-}
-
 export const WORKFLOW_NODE_KINDS = [
   "text",
   "prompt",

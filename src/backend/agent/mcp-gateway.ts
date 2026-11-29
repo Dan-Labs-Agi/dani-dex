@@ -661,26 +661,6 @@ export class McpGateway {
     );
   }
 
-  reportSignInFailure(provider: AgentProvider, name: string, signInText: string): void {
-    const config = this.#servers.listEnabled().find((row) => row.transport === "http" && row.name === name);
-    const emit = (text: string) => this.#hooks.emitError("mcp_server_not_started", text);
-    if (!config) {
-      emit(signInText);
-      return;
-    }
-    const keyText = sourceText("error.backend.mcpServerKeyForProvider", { provider: providerLabel(provider), name });
-    Effect.runFork(
-      this.inspect(config).pipe(
-        Effect.timeoutOrElse({ duration: SIGN_IN_FAILURE_CHECK_MS, orElse: () => Effect.succeed(null) }),
-        Effect.exit,
-        Effect.flatMap((exit) =>
-          Effect.sync(() => emit(Exit.isSuccess(exit) && exit.value?.needs === "key" ? keyText : signInText)),
-        ),
-        Effect.forkIn(this.#scope),
-      ),
-    );
-  }
-
   redact(text: string): string {
     return redactMcpValues(text, this.#secretValues());
   }
