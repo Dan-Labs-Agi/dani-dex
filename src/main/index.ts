@@ -53,6 +53,7 @@ import {
 import { type BackgroundTray, createBackgroundTray } from "./background-tray";
 import { removeClaudeCodeSessionEnvironment } from "./claude-session-environment";
 import { guardConsoleOutput } from "./console-output";
+import { receiveDaniAccountAuthToken } from "./dani-account";
 import { type DeepLink, findDeepLink, parseDeepLink } from "./deep-link-router";
 import { requestNotificationPermission, showRetainedNotification } from "./desktop-notifications";
 import {
@@ -493,10 +494,7 @@ let systemSessionEnding = false;
 let systemSessionEndFlushStarted = false;
 let relaunchRequested = false;
 let quitStarted = false;
-type RendererDeepLink = Exclude<
-  DeepLink,
-  { kind: "mcp-auth" | "slack-workspace" | "discord-guild" | "near-signature" }
->;
+type RendererDeepLink = Exclude<DeepLink, { kind: "account-auth" | "mcp-auth" | "slack-workspace" | "discord-guild" }>;
 
 let pendingDeepLink: RendererDeepLink | null = takeRendererDeepLink(findDeepLink(process.argv, inviteLinkOptions));
 let deepLinkReceiverReady = false;
@@ -771,8 +769,6 @@ function registerIpcHandlers({
   promptCacheTtl,
   claudeUserSetup,
   cacheExpiryCompaction,
-  mediaApprovalCredits,
-  creditAsks,
   claudeCompactWindow,
   providerEnvironment,
   modelVisibility,
@@ -1057,7 +1053,6 @@ function registerIpcHandlers({
       promptCacheTtl,
       claudeUserSetup,
       cacheExpiryCompaction,
-      mediaApprovalCredits,
       claudeCompactWindow,
       providerEnvironment,
       modelVisibility,
@@ -1396,10 +1391,10 @@ function isDeepLinkKind<Kind extends RendererDeepLink["kind"]>(
 
 function takeRendererDeepLink(link: DeepLink | null): RendererDeepLink | null {
   return link &&
+    link.kind !== "account-auth" &&
     link.kind !== "mcp-auth" &&
     link.kind !== "slack-workspace" &&
-    link.kind !== "discord-guild" &&
-    link.kind !== "near-signature"
+    link.kind !== "discord-guild"
     ? link
     : null;
 }
