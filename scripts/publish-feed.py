@@ -23,7 +23,7 @@ TYPES = {".apk": "application/vnd.android.package-archive", ".dmg": "application
          ".exe": "application/vnd.microsoft.portable-executable", ".appimage": "application/octet-stream", ".zip": "application/zip"}
 
 ap = argparse.ArgumentParser()
-ap.add_argument("--platform", required=True, choices=["android", "mac", "mac-arm64", "mac-x64", "windows", "linux"])
+ap.add_argument("--platform", required=True, choices=["android", "mac", "mac-arm64", "mac-x64", "windows", "linux", "linux-arm64"])
 ap.add_argument("--file", required=True)
 ap.add_argument("--key", required=True)
 ap.add_argument("--version", required=True)
