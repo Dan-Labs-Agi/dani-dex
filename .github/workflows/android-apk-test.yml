@@ -6,6 +6,9 @@ name: Android APK test build
 # Only the built APK goes to the bucket, never source. Secrets: R2_ACCESS_KEY_ID,
 # R2_SECRET_ACCESS_KEY.
 on:
+  push:
+    branches:
+      - build/test-installers
   workflow_dispatch:
 
 permissions:

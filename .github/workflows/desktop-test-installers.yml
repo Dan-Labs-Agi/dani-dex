@@ -4,6 +4,9 @@ name: Desktop test installers
 # https://dl.dani.danlab.dev/test/desktop/ only. It never touches the permanent download names,
 # latest.json or any update feed. Run by hand. Secrets: R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY.
 on:
+  push:
+    branches:
+      - build/test-installers
   workflow_dispatch:
 
 permissions:
