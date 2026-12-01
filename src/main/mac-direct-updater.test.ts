@@ -20,7 +20,7 @@ function updater(currentVersion: string) {
     feedBase: "https://example.test/desktop/",
     arch: "x64",
     quit: () => undefined,
-    fetchImpl: async () => new Response(FEED, { status: 200 }),
+    fetchImpl: (async () => new Response(FEED, { status: 200 })) as unknown as typeof fetch,
   });
 }
 
