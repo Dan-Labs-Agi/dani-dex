@@ -1,0 +1,109 @@
+name: Desktop test installers
+
+# Builds unsigned test installers from the branch it is run on and uploads them under
+# https://dl.dani.danlab.dev/test/desktop/ only. It never touches the permanent download names,
+# latest.json or any update feed. Run by hand. Secrets: R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CI: "1"
+  R2_ACCOUNT_ID: a2f714474bf94011597fd5cd1a92b56b
+  R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+  R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+  CSC_IDENTITY_AUTO_DISCOVERY: "false"
+  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+jobs:
+  mac:
+    name: Mac ${{ matrix.arch }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: arm64
+            runner: macos-15
+            machine: arm64
+          - arch: x64
+            runner: macos-15-intel
+            machine: x86_64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 90
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Bun and Node
+        uses: ./.github/actions/setup-bun
+      - name: Build the app and package the dmg
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = "${{ matrix.machine }}"
+          bun run voice:prepare-runtime
+          bun run prepare:remote-desktop-runtime
+          bun run verify:remote-desktop-runtime
+          bun run prepare:cua-driver
+          bun run build
+          bunx electron-builder --mac dmg --${{ matrix.arch }} --config.mac.identity=null --config.mac.notarize=false --publish never
+          ls -la dist/*.dmg
+      - name: Upload to the test path
+        run: |
+          set -euo pipefail
+          python3 -m pip install --quiet --break-system-packages boto3
+          python3 scripts/publish-test.py --file dist/*.dmg --key "test/desktop/Dani-Dex-v0.81-test-mac-${{ matrix.arch }}-${{ github.run_id }}.dmg"
+
+  windows:
+    name: Windows x64
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Bun and Node
+        uses: ./.github/actions/setup-bun
+      - name: Build the app and package the installer
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PATH="/c/Windows/System32:$PATH"
+          bun run voice:prepare-runtime
+          bun scripts/prepare-remote-desktop-runtime.ts win32 x64
+          bun run verify:remote-desktop-runtime --windows
+          bun scripts/install-cua-driver.ts win32 x64
+          bun run build
+          bunx electron-builder --win nsis --x64 --publish never
+          ls -la dist/*.exe
+      - name: Upload to the test path
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --quiet boto3
+          python scripts/publish-test.py --file dist/*-x64.exe --key "test/desktop/Dani-Dex-v0.81-test-win-x64-${{ github.run_id }}.exe"
+
+  linux:
+    name: Linux x64
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Bun and Node
+        uses: ./.github/actions/setup-bun
+      - name: Build the AppImage
+        run: |
+          set -euo pipefail
+          bun run dist:linux
+          ls -la dist/*.AppImage
+      - name: Upload to the test path
+        run: |
+          set -euo pipefail
+          python3 -m pip install --quiet --break-system-packages boto3
+          python3 scripts/publish-test.py --file dist/*.AppImage --key "test/desktop/Dani-Dex-v0.81-test-linux-x64-${{ github.run_id }}.AppImage"
