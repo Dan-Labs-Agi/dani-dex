@@ -37,7 +37,7 @@ export const messages = {
   "webClient.connect.stepInstall": "컴퓨터에 dani-dex을 설치하고 여세요.",
   "webClient.connect.stepSignIn": "이메일로 로그인하세요.",
   "webClient.connect.stepRemote": "dani-dex에서 서버 설정 > 멤버를 열고 이 서버 게시를 켜세요.",
-  "webClient.notice.download": "Dani Dex 다운로드",
+  "webClient.notice.download": "dani-dex 다운로드",
   "webClient.notice.createServer": "호스팅 서버 만들기",
   "webClient.notice.join": "초대로 참여",
   "webClient.notice.refreshHosts": "서버 새로 고침",

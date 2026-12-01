@@ -22,7 +22,7 @@ export const messages = {
   "server.connection.cachedHint":
     "El contenido cargado y los borradores se conservan. Las acciones del servidor se reanudarán tras la reconexión.",
   "server.connection.computerOffline":
-    "{name} está sin conexión. Comprueba que su equipo esté encendido, que Dani Dex esté abierto y que Publicar este servidor esté activado en Ajustes del servidor > Miembros.",
+    "{name} está sin conexión. Comprueba que su equipo esté encendido, que dani-dex esté abierto y que Publicar este servidor esté activado en Ajustes del servidor > Miembros.",
   "server.connection.conversationFailed": "No se pudo cargar la conversación. Inténtalo de nuevo.",
   "server.connection.panelsFailed": "Algunos paneles del espacio de trabajo no se pudieron cargar. Inténtalo de nuevo.",
   "server.connection.retry": "Reintentar",
@@ -229,6 +229,9 @@ export const messages = {
   "server.rail.delete": "Eliminar servidor",
   "server.rail.hide": "Ocultar servidor",
   "server.rail.showLocal": "Mostrar {name}",
+  "server.rail.hiddenServers": "Servidores ocultos",
+  "server.rail.hideFailed": "No se pudo ocultar {name}",
+  "server.rail.showFailed": "No se pudo mostrar {name}",
   "server.plan.daysLeft": {
     one: "{count} día",
     other: "{count} días",
@@ -355,6 +358,7 @@ export const messages = {
     "Muestra la página del CRM a propietarios y administradores, permite que los agentes lean el CRM y sincroniza Stripe. Al desactivarlo, los datos se conservan.",
   "server.settings.agentDefaultsTitle": "Predeterminados de agentes",
   "server.settings.threadsCard": "Hilos y zona horaria",
+  "server.settings.creditsCard": "Créditos",
   "server.settings.memoryTitle": "Memoria",
   "server.settings.memoryDescription": "Elige qué recuerdan y aprenden los agentes de este servidor.",
   "server.settings.memoriesCard": "Recuerdos",
@@ -430,6 +434,12 @@ export const messages = {
   "server.settings.agentTaskLimitDescription":
     "Cuántos hilos puede ejecutar a la vez cada agente que no tiene un límite propio.",
   "server.settings.agentTaskLimitDefault": "Predeterminado ({count})",
+  "server.settings.mediaApprovalCredits": "Preguntar antes de gastar más de",
+  "server.settings.mediaApprovalCreditsUnit": "créditos",
+  "server.settings.mediaApprovalCreditsLoadFailed":
+    "No se pudo cargar el límite de aprobación de créditos de este servidor.",
+  "server.settings.mediaApprovalAgents": "Los agentes pueden usar créditos",
+  "server.settings.mediaApprovalAsk": "Preguntar cuando se necesiten créditos",
   "server.settings.memoryLimit": "Recuerdos por agente",
   "server.settings.memoryLimitDescription": "Cuántos recuerdos puede guardar cada agente en este servidor.",
   "server.settings.memoryLimitLoadFailed": "No se pudo cargar el límite de recuerdos de este servidor.",
@@ -666,7 +676,7 @@ export const messages = {
   "server.update.waitingFor": "Esperando {reasons}.",
   "server.update.disabledTitle": "Las actualizaciones remotas están desactivadas",
   "server.update.disabledDescription":
-    "El usuario de {name} desactivó las actualizaciones de los miembros del servidor. Pídele que actualice Dani Dex o que abra Ajustes > Actualizaciones en su equipo y active «Permitir actualizaciones de los miembros del servidor».",
+    "El usuario de {name} desactivó las actualizaciones de los miembros del servidor. Pídele que actualice dani-dex o que abra Ajustes > Actualizaciones en su equipo y active «Permitir actualizaciones de los miembros del servidor».",
   "server.update.managedTitle": "Un Host Manager controla las actualizaciones",
   "server.update.managedDescription": "Dani Dex Host Manager actualiza {name}. Contacta con el administrador del host.",
   "server.update.unsupportedTitle": "{name} no puede actualizarse por sí mismo",
@@ -777,4 +787,8 @@ export const messages = {
   "server.ownerTransfer.accepted": "Ahora eres propietario de {server}",
   "server.ownerTransfer.acceptFailed": "No se pudo aceptar la transferencia.",
   "server.ownerTransfer.declineFailed": "No se pudo rechazar la transferencia.",
+  "server.settings.privacyTitle": "Privacidad",
+  "server.settings.remoteChatContent": "Cargar contenido remoto en los chats",
+  "server.settings.remoteChatContentDescription":
+    "Muestra en los chats imágenes, iconos de sitios, diagramas y páginas que cargan contenido de otros sitios web. Si está desactivado, este contenido solo se carga tras un clic, así otros sitios web no saben cuándo se abre un chat. Se aplica a todos en este servidor.",
 } as const satisfies PartialTranslation<typeof source>;

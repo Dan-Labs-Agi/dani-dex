@@ -4,10 +4,10 @@ import type { messages as source } from "../../en/error/mcp";
 export const messages = {
   "error.mcp.redirectByName": "Diese Adresse ist nicht über ihren Namen erreichbar.",
   "error.mcp.redirectNotSignIn": "Diese Adresse gehört nicht zu einer Anmeldung.",
-  "error.mcp.redirectRefused": "Die Anmeldung wurde abgelehnt. Kehre zu Dani Dex zurück und versuche es erneut.",
+  "error.mcp.redirectRefused": "Die Anmeldung wurde abgelehnt. Kehre zu dani-dex zurück und versuche es erneut.",
   "error.mcp.redirectNoSignIn":
-    "Diese Anmeldung ist nicht mehr aktiv. Geh zurück zu Dani Dex und starte die Anmeldung erneut.",
-  "error.mcp.redirectSignedIn": "Dani Dex ist angemeldet. Du kannst dieses Fenster schließen.",
+    "Diese Anmeldung ist nicht mehr aktiv. Geh zurück zu dani-dex und starte die Anmeldung erneut.",
+  "error.mcp.redirectSignedIn": "dani-dex ist angemeldet. Du kannst dieses Fenster schließen.",
   "error.mcp.redirectNotSaved":
     "Die Anmeldung wurde nicht abgeschlossen. Gehe zurück zu Dani Dex, um den Grund zu sehen.",
   "error.mcp.signInFileUnreadable": "Die MCP-Anmeldedatei ist nicht lesbar.",

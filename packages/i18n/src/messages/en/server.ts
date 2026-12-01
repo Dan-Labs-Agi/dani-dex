@@ -19,7 +19,7 @@ export const messages = defineMessages("server", {
   "server.connection.loadingHint": "You can select another server while this one loads.",
   "server.connection.cachedHint": "Loaded content and drafts are kept. Server actions will resume after reconnection.",
   "server.connection.computerOffline":
-    "{name} is offline. Make sure that its computer is on, Dani Dex is open, and Publish this server is on in Server settings > Members.",
+    "{name} is offline. Make sure that its computer is on, dani-dex is open, and Publish this server is on in Server settings > Members.",
   "server.connection.conversationFailed": "The conversation could not load. Try again.",
   "server.connection.panelsFailed": "Some workspace panels could not load. Try again.",
   "server.connection.retry": "Retry",
@@ -242,6 +242,9 @@ export const messages = defineMessages("server", {
   "server.rail.delete": "Delete server",
   "server.rail.hide": "Hide server",
   "server.rail.showLocal": "Show {name}",
+  "server.rail.hiddenServers": "Hidden servers",
+  "server.rail.hideFailed": "Could not hide {name}",
+  "server.rail.showFailed": "Could not show {name}",
   "server.plan.daysLeft": {
     one: "{count} day",
     other: "{count} days",
@@ -365,6 +368,7 @@ export const messages = defineMessages("server", {
     "Show the CRM page to owners and admins, let agents read the CRM, and sync Stripe. When you turn it off, the data stays.",
   "server.settings.agentDefaultsTitle": "Agent defaults",
   "server.settings.threadsCard": "Threads and timezone",
+  "server.settings.creditsCard": "Credits",
   "server.settings.memoryTitle": "Memory",
   "server.settings.memoryDescription": "Choose what agents on this server remember and learn.",
   "server.settings.memoriesCard": "Memories",
@@ -479,6 +483,11 @@ export const messages = defineMessages("server", {
   "server.settings.agentTaskLimitDescription":
     "How many threads each agent can run at the same time when the agent has no limit of its own.",
   "server.settings.agentTaskLimitDefault": "Default ({count})",
+  "server.settings.mediaApprovalCredits": "Ask before spending more than",
+  "server.settings.mediaApprovalCreditsUnit": "credits",
+  "server.settings.mediaApprovalCreditsLoadFailed": "Could not load the credit approval limit of this server.",
+  "server.settings.mediaApprovalAgents": "Agents can use credits",
+  "server.settings.mediaApprovalAsk": "Ask when credits are needed",
   "server.settings.memoryLimit": "Memories per agent",
   "server.settings.memoryLimitDescription": "How many memories each agent on this server can keep.",
   "server.settings.memoryLimitLoadFailed": "Could not load the memory limit of this server.",
@@ -757,7 +766,7 @@ export const messages = defineMessages("server", {
   "server.update.waitingFor": "Waiting for {reasons}.",
   "server.update.disabledTitle": "Remote updates are off",
   "server.update.disabledDescription":
-    "The user of {name} turned off updates from server members. Ask them to update Dani Dex, or to open Settings > Updates on that computer and turn on “Allow updates from server members”.",
+    "The user of {name} turned off updates from server members. Ask them to update dani-dex, or to open Settings > Updates on that computer and turn on “Allow updates from server members”.",
   "server.update.managedTitle": "A Host Manager controls updates",
   "server.update.managedDescription": "Dani Dex Host Manager updates {name}. Contact the host administrator.",
   "server.update.unsupportedTitle": "{name} cannot update itself",
@@ -874,4 +883,8 @@ export const messages = defineMessages("server", {
   "server.ownerTransfer.accepted": "You are now the owner of {server}",
   "server.ownerTransfer.acceptFailed": "Could not accept the ownership transfer.",
   "server.ownerTransfer.declineFailed": "Could not decline the ownership transfer.",
+  "server.settings.privacyTitle": "Privacy",
+  "server.settings.remoteChatContent": "Load remote content in chats",
+  "server.settings.remoteChatContentDescription":
+    "Show pictures, site icons, diagrams and pages that load content from other web sites in chats. When this is off, this content loads only after a click, so other web sites do not learn when a chat opens. This applies to everyone on this server.",
 });

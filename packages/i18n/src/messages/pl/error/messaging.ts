@@ -17,13 +17,16 @@ export const messages = {
   "error.messaging.telegramRelayUnavailable":
     "Dani Dex nie może połączyć się z Telegramem na tym komputerze. Zaloguj się, nadaj temu komputerowi nazwę i spróbuj ponownie.",
   "error.messaging.telegramRelayUnreachable":
-    "Dani Dex nie może połączyć się ze swoją usługą z tego komputera. Sprawdź połączenie z internetem, VPN, serwer proxy lub zaporę sieciową i spróbuj ponownie.",
-  "error.messaging.telegramServiceUnavailable": "Dani Dex nie może teraz połączyć Telegrama. Spróbuj ponownie później.",
+    "dani-dex nie może połączyć się ze swoją usługą z tego komputera. Sprawdź połączenie z internetem, VPN, serwer proxy lub zaporę sieciową i spróbuj ponownie.",
+  "error.messaging.telegramRelayCertificate":
+    "dani-dex nie może nawiązać bezpiecznego połączenia ze swoją usługą z tego komputera. Przyczyną może być oprogramowanie zabezpieczające, które skanuje ruch HTTPS, albo błędna data i godzina na tym komputerze. Sprawdź je i spróbuj ponownie.",
+  "error.messaging.telegramServiceUnavailable": "dani-dex nie może teraz połączyć Telegrama. Spróbuj ponownie później.",
   "error.messaging.whatsappNotConnected": "Ten numer WhatsApp nie jest połączony.",
   "error.messaging.whatsappUnsupported": "Ten komputer nie może połączyć się z WhatsApp.",
   "error.messaging.whatsappTooManySenders": "Numer WhatsApp może dopuścić maksymalnie 200 kontaktów i grup.",
   "error.messaging.whatsappNumberNotFound":
     "Ten numer nie ma konta WhatsApp. Wpisz go z kodem kraju, np. +44 7700 900123.",
+  "error.messaging.whatsappSenderNotFound": "Tego kontaktu lub grupy nie ma już na liście.",
   "error.messaging.whatsappRequestEnded": "Ta prośba wygasła. Poproś tę osobę, aby napisała ponownie po nowy kod.",
   "error.messaging.memoryLimit":
     "Połączony obszar roboczy może mieć maksymalnie {limit} wspomnień. Najpierw usuń jedno.",

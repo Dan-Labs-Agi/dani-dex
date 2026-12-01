@@ -23,7 +23,7 @@ export const messages = {
   "server.connection.cachedHint":
     "Le contenu chargé et les brouillons sont conservés. Les actions du serveur reprendront après la reconnexion.",
   "server.connection.computerOffline":
-    "{name} est hors ligne. Vérifiez que son ordinateur est allumé, qu'Dani Dex est ouvert et que Publier ce serveur est activé dans Réglages du serveur > Membres.",
+    "{name} est hors ligne. Vérifiez que son ordinateur est allumé, qu'dani-dex est ouvert et que Publier ce serveur est activé dans Réglages du serveur > Membres.",
   "server.connection.conversationFailed": "Impossible de charger la conversation. Réessayez.",
   "server.connection.panelsFailed": "Certains panneaux de l’espace de travail n’ont pas pu se charger. Réessayez.",
   "server.connection.retry": "Réessayer",
@@ -230,6 +230,9 @@ export const messages = {
   "server.rail.delete": "Supprimer le serveur",
   "server.rail.hide": "Masquer le serveur",
   "server.rail.showLocal": "Afficher {name}",
+  "server.rail.hiddenServers": "Serveurs masqués",
+  "server.rail.hideFailed": "Impossible de masquer {name}",
+  "server.rail.showFailed": "Impossible d’afficher {name}",
   "server.plan.daysLeft": {
     one: "{count} jour",
     other: "{count} jours",
@@ -357,6 +360,7 @@ export const messages = {
     "Affiche la page CRM aux propriétaires et administrateurs, permet aux agents de lire le CRM et synchronise Stripe. Si vous le désactivez, les données restent.",
   "server.settings.agentDefaultsTitle": "Valeurs par défaut des agents",
   "server.settings.threadsCard": "Fils et fuseau horaire",
+  "server.settings.creditsCard": "Crédits",
   "server.settings.memoryTitle": "Mémoire",
   "server.settings.memoryDescription": "Choisir ce que les agents de ce serveur retiennent et apprennent.",
   "server.settings.memoriesCard": "Souvenirs",
@@ -431,6 +435,12 @@ export const messages = {
   "server.settings.agentTaskLimitDescription":
     "Le nombre de fils que chaque agent sans limite propre peut exécuter en même temps.",
   "server.settings.agentTaskLimitDefault": "Par défaut ({count})",
+  "server.settings.mediaApprovalCredits": "Demander avant de dépenser plus de",
+  "server.settings.mediaApprovalCreditsUnit": "crédits",
+  "server.settings.mediaApprovalCreditsLoadFailed":
+    "Impossible de charger le seuil d’approbation des crédits de ce serveur.",
+  "server.settings.mediaApprovalAgents": "Les agents peuvent utiliser des crédits",
+  "server.settings.mediaApprovalAsk": "Demander quand des crédits sont nécessaires",
   "server.settings.memoryLimit": "Souvenirs par agent",
   "server.settings.memoryLimitDescription": "Nombre de souvenirs que chaque agent de ce serveur peut conserver.",
   "server.settings.memoryLimitLoadFailed": "Impossible de charger la limite de souvenirs de ce serveur.",
@@ -661,7 +671,7 @@ export const messages = {
   "server.update.waitingFor": "En attente : {reasons}.",
   "server.update.disabledTitle": "Les mises à jour à distance sont désactivées",
   "server.update.disabledDescription":
-    "L’utilisateur de {name} a désactivé les mises à jour par les membres du serveur. Demandez-lui de mettre à jour Dani Dex, ou d’ouvrir Réglages > Mises à jour sur son ordinateur et d’activer « Autoriser les mises à jour par les membres du serveur ».",
+    "L’utilisateur de {name} a désactivé les mises à jour par les membres du serveur. Demandez-lui de mettre à jour dani-dex, ou d’ouvrir Réglages > Mises à jour sur son ordinateur et d’activer « Autoriser les mises à jour par les membres du serveur ».",
   "server.update.managedTitle": "Un Host Manager contrôle les mises à jour",
   "server.update.managedDescription": "Dani Dex Host Manager met à jour {name}. Contactez l’administrateur de l’hôte.",
   "server.update.unsupportedTitle": "{name} ne peut pas se mettre à jour",
@@ -772,4 +782,8 @@ export const messages = {
   "server.ownerTransfer.accepted": "Vous êtes maintenant propriétaire de {server}",
   "server.ownerTransfer.acceptFailed": "Impossible d’accepter le transfert.",
   "server.ownerTransfer.declineFailed": "Impossible de refuser le transfert.",
+  "server.settings.privacyTitle": "Confidentialité",
+  "server.settings.remoteChatContent": "Charger le contenu distant dans les discussions",
+  "server.settings.remoteChatContentDescription":
+    "Afficher dans les discussions les images, icônes de sites, diagrammes et pages qui chargent du contenu d'autres sites. Si cette option est désactivée, ce contenu ne se charge qu'après un clic, et les autres sites ne savent donc pas quand une discussion s'ouvre. Cela s'applique à tous sur ce serveur.",
 } as const satisfies PartialTranslation<typeof source>;

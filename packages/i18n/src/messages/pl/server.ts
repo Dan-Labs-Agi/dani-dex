@@ -22,7 +22,7 @@ export const messages = {
   "server.connection.cachedHint":
     "Wczytana zawartość i wersje robocze są zachowane. Działania serwera wznowią się po ponownym połączeniu.",
   "server.connection.computerOffline":
-    "{name} jest offline. Sprawdź, czy jego komputer jest włączony, Dani Dex jest otwarty, a opcja Opublikuj ten serwer jest włączona w Ustawienia serwera > Członkowie.",
+    "{name} jest offline. Sprawdź, czy jego komputer jest włączony, dani-dex jest otwarty, a opcja Opublikuj ten serwer jest włączona w Ustawienia serwera > Członkowie.",
   "server.connection.conversationFailed": "Nie udało się wczytać rozmowy. Spróbuj ponownie.",
   "server.connection.panelsFailed": "Nie udało się wczytać niektórych paneli obszaru roboczego. Spróbuj ponownie.",
   "server.connection.retry": "Ponów",
@@ -235,6 +235,9 @@ export const messages = {
   "server.rail.delete": "Skasuj serwer",
   "server.rail.hide": "Ukryj serwer",
   "server.rail.showLocal": "Pokaż {name}",
+  "server.rail.hiddenServers": "Ukryte serwery",
+  "server.rail.hideFailed": "Nie udało się ukryć {name}",
+  "server.rail.showFailed": "Nie udało się pokazać {name}",
   "server.plan.daysLeft": {
     one: "{count} dzień",
     few: "{count} dni",
@@ -364,6 +367,7 @@ export const messages = {
     "Pokaż stronę CRM właścicielom i administratorom, pozwól agentom czytać CRM i synchronizuj Stripe. Po wyłączeniu dane zostają.",
   "server.settings.agentDefaultsTitle": "Ustawienia domyślne agentów",
   "server.settings.threadsCard": "Wątki i strefa czasowa",
+  "server.settings.creditsCard": "Kredyty",
   "server.settings.memoryTitle": "Pamięć",
   "server.settings.memoryDescription": "Określ, co agenci na tym serwerze zapamiętują i czego się uczą.",
   "server.settings.memoriesCard": "Wspomnienia",
@@ -438,6 +442,11 @@ export const messages = {
   "server.settings.agentTaskLimitDescription":
     "Ile wątków może jednocześnie prowadzić każdy agent, który nie ma własnego limitu.",
   "server.settings.agentTaskLimitDefault": "Domyślnie ({count})",
+  "server.settings.mediaApprovalCredits": "Pytaj przed wydaniem ponad",
+  "server.settings.mediaApprovalCreditsUnit": "kredytów",
+  "server.settings.mediaApprovalCreditsLoadFailed": "Nie udało się wczytać progu zatwierdzania kredytów tego serwera.",
+  "server.settings.mediaApprovalAgents": "Agenci mogą używać kredytów",
+  "server.settings.mediaApprovalAsk": "Pytaj, gdy potrzebne są kredyty",
   "server.settings.memoryLimit": "Wspomnienia na agenta",
   "server.settings.memoryLimitDescription": "Ile wspomnień może przechowywać każdy agent na tym serwerze.",
   "server.settings.memoryLimitLoadFailed": "Nie udało się wczytać limitu wspomnień tego serwera.",
@@ -719,7 +728,7 @@ export const messages = {
   "server.update.waitingFor": "Oczekiwanie na: {reasons}.",
   "server.update.disabledTitle": "Zdalne aktualizacje są wyłączone",
   "server.update.disabledDescription":
-    "Użytkownik serwera {name} wyłączył aktualizacje od członków serwera. Poproś go o zaktualizowanie Dani Dex lub o otwarcie sekcji Ustawienia > Aktualizacje na jego komputerze i włączenie „Zezwalaj członkom serwera na aktualizacje”.",
+    "Użytkownik serwera {name} wyłączył aktualizacje od członków serwera. Poproś go o zaktualizowanie dani-dex lub o otwarcie sekcji Ustawienia > Aktualizacje na jego komputerze i włączenie „Zezwalaj członkom serwera na aktualizacje”.",
   "server.update.managedTitle": "Aktualizacjami zarządza Host Manager",
   "server.update.managedDescription":
     "Dani Dex Host Manager aktualizuje serwer {name}. Skontaktuj się z administratorem hosta.",
@@ -830,4 +839,8 @@ export const messages = {
   "server.ownerTransfer.accepted": "Jesteś teraz właścicielem serwera {server}",
   "server.ownerTransfer.acceptFailed": "Nie udało się zaakceptować przekazania.",
   "server.ownerTransfer.declineFailed": "Nie udało się odrzucić przekazania.",
+  "server.settings.privacyTitle": "Prywatność",
+  "server.settings.remoteChatContent": "Wczytuj treści zdalne w czatach",
+  "server.settings.remoteChatContentDescription":
+    "Pokazuj w czatach obrazy, ikony witryn, diagramy i strony, które wczytują treści z innych witryn. Gdy to jest wyłączone, te treści wczytują się dopiero po kliknięciu, więc inne witryny nie wiedzą, kiedy otwiera się czat. Dotyczy to wszystkich na tym serwerze.",
 } as const satisfies PartialTranslation<typeof source>;

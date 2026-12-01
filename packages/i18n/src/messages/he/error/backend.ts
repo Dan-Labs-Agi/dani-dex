@@ -3,7 +3,9 @@ import type { messages as source } from "../../en/error/backend";
 
 export const messages = {
   "error.backend.eventsUnavailable": "אירועים אינם זמינים במארח הזה.",
-  "error.backend.databaseIntegrity": "מסד הנתונים של Dani Dex נכשל בבדיקת השלמות.",
+  "error.backend.databaseIntegrity": "מסד הנתונים של dani-dex נכשל בבדיקת השלמות.",
+  "error.backend.creditsHoldAdminOnly": "רק בעלים או מנהל של השרת הזה יכולים לאפשר לסוכנים להשתמש בקרדיטים.",
+  "error.backend.creditsHoldShort": "עדיין אין מספיק קרדיטים.",
   "error.backend.webhookRouteLimit": "במארח אחד יכולות להיות לכל היותר {limit} שגרות webhook.",
   "error.backend.webhookSettingsInvalid": "יש לבדוק את הגדרות ה-webhook ולנסות שוב.",
   "error.backend.webhookSenderSecretInvalid":
@@ -50,11 +52,16 @@ export const messages = {
   "error.backend.browserTeachUnsupported": "המארח המרוחק הזה אינו תומך בהקלטת משימה.",
   "error.backend.browserUserControlUnsupported": "המארח המרוחק הזה אינו תומך בשליטה בלשונית דפדפן.",
   "error.backend.browserSignInUnsupported": "המארח המרוחק הזה אינו יכול לקבל התחברות מהמחשב הזה.",
-  "error.backend.browserSignInOpenFailed": "Dani Dex לא הצליח לפתוח את חלון ההתחברות.",
+  "error.backend.browserSignInOpenFailed": "dani-dex לא הצליח לפתוח את חלון ההתחברות.",
   "error.backend.browserSignInLoadFailed":
-    "Dani Dex לא הצליח לטעון את הדף בחלון ההתחברות. בדקו את החיבור לאינטרנט, ואז פתחו שוב את חלון ההתחברות.",
-  "error.backend.browserSignInReadFailed": "Dani Dex לא הצליח לקרוא את ההתחברות מהחלון.",
+    "dani-dex לא הצליח לטעון את הדף בחלון ההתחברות. בדקו את החיבור לאינטרנט, ואז פתחו שוב את חלון ההתחברות.",
+  "error.backend.browserSignInReadFailed": "dani-dex לא הצליח לקרוא את ההתחברות מהחלון.",
   "error.backend.browserStopUnsupported": "המארח המרוחק הזה אינו יכול לעצור טעינת דף.",
+  "error.backend.browserLocationFailed": "לא ניתן להגדיר את המיקום עבור הדף.",
+  "error.backend.browserPermissionsUnsupported": "המארח המרוחק הזה לא יכול להשיב לבקשות מיקום.",
+  "error.backend.browserLocationRequired": "שלח את מיקום המכשיר כדי לאשר את הבקשה.",
+  "error.backend.browserHttpSignInInactive": "האתר הזה כבר לא מבקש התחברות. יש לטעון מחדש את הדף כדי לנסות שוב.",
+  "error.backend.browserHttpSignInUnsupported": "המארח המרוחק הזה אינו יכול לקבל התחברות לאתר.",
   "error.backend.sharedDataLocalOnly": "נתונים משותפים מנוהלים במחשב שמריץ את הסוכנים האלה.",
   "error.backend.browserUrlProtocol": "מותר להשתמש רק בכתובות דפדפן של HTTP(S).",
   "error.backend.sunshineNotReady": "Sunshine לא הפך למוכן.",
@@ -63,7 +70,12 @@ export const messages = {
   "error.backend.contextCompactionIneffective":
     "הדחיסה אינה מקטינה את הצ'אט הזה: אחרי שתי דחיסות הוא עדיין תופס {percent}% מחלון ההקשר של המודל, ולכן Dani Dex מפסיק לדחוס אותו. כלים והנחיות תופסים את רוב החלון. יש לכבות את שרתי ה-MCP או את השליטה במחשב שהסוכן הזה לא צריך, או לבחור מודל עם חלון גדול יותר. אחר כך יש להתחיל צ'אט חדש.",
   "error.backend.contextCompactionStopped":
-    "שתי דחיסות של הצ'אט הזה נכשלו ברצף, ולכן Dani Dex מפסיק לדחוס אותו אוטומטית. כל ניסיון שולח את כל הצ'אט למודל וצורך ממגבלת התוכנית שלך. יש לבחור Compact now כדי לנסות שוב, או להתחיל צ'אט חדש.",
+    "שתי דחיסות של הצ'אט הזה נכשלו ברצף, ולכן dani-dex מפסיק לדחוס אותו אוטומטית. כל ניסיון שולח את כל הצ'אט למודל וצורך ממגבלת התוכנית שלך. יש לבחור Compact now כדי לנסות שוב, או להתחיל צ'אט חדש.",
+  "error.backend.contextCompactionRetrying":
+    "הספק לא הצליח לדחוס את הצ'אט הזה ומנסה שוב. הודעות חדשות בצ'אט הזה ממתינות עד שהדחיסה תסתיים. אם היא לא תסתיים בקרוב, dani-dex יעצור אותה וישלח את ההודעות שלך.",
+  "error.backend.contextCompactionFailed": "דחיסת הצ'אט הזה נכשלה. הצ'אט לא השתנה. הודעות ממתינות נשלחות עכשיו לסוכן.",
+  "error.backend.contextCompactionTimedOut":
+    "דחיסת הצ'אט הזה נמשכה יותר מדי זמן, ולכן dani-dex עצר אותה. הצ'אט לא השתנה. הודעות ממתינות נשלחות עכשיו לסוכן.",
   "error.backend.providerModelAtCapacity":
     "המודל בעומס מלא. הספק ינסה שוב בעוד כמה דקות. כדי להמשיך עכשיו, עצור את התור ובחר מודל אחר.",
   "error.backend.providerRetrying":
@@ -101,6 +113,22 @@ export const messages = {
   "error.backend.channelRoutingFailed": "הניתוב נכשל. יש לבחור חבר או לנסות שוב.",
   "error.backend.channelLeadTimedOut": "מוביל הערוץ לא ענה בזמן. יש לבחור חבר או לנסות שוב.",
   "error.backend.channelLeadFailed": "מוביל הערוץ לא הצליח לנתב את ההודעה הזו. יש לבחור חבר או לנסות שוב.",
+  "error.backend.channelLeadBusy": "המודל של מוביל הערוץ עמוס כרגע. יש לנסות שוב בעוד כמה דקות, או לבחור חבר.",
+  "error.backend.channelLeadOffline": "המודל של מוביל הערוץ איבד את החיבור. יש לנסות שוב, או לבחור חבר.",
+  "error.backend.channelLeadSignIn": "פג תוקף ההתחברות לספק של מוביל הערוץ. יש להתחבר שוב, או לבחור חבר.",
+  "error.backend.channelLeadModelGone": "המודל של מוביל הערוץ לא זמין. יש לבחור מודל אחר למוביל, או לבחור חבר.",
+  "error.backend.channelLeadRefused": "המודל של מוביל הערוץ דחה את הבקשה. יש לבחור חבר, או מודל אחר למוביל.",
+  "error.backend.channelLeadNotPermitted":
+    "הספק של מוביל הערוץ דחה את הגישה לחשבון הזה. יש לבדוק את החשבון, או לבחור חבר.",
+  "error.backend.channelLeadBilling":
+    "בחשבון של מוביל הערוץ אין קרדיט, או שהתוכנית שלו לא כוללת את המודל הזה. יש לבדוק את התוכנית, או לבחור חבר.",
+  "error.backend.channelLeadUsageLimit":
+    "המודל של מוביל הערוץ הגיע למגבלת השימוש. יש לבחור חבר, או לבחור מודל אחר למוביל.",
+  "error.backend.channelLeadBlocked": "הספק של מוביל הערוץ חסם את הבקשה. יש לשנות את הבקשה, או לבחור חבר.",
+  "error.backend.channelLeadNoAnswer": "המודל של מוביל הערוץ לא נתן תשובה. יש לנסות שוב, או לבחור חבר.",
+  "error.backend.channelLeadProviderError":
+    "אירעה שגיאה אצל הספק של מוביל הערוץ. יש לנסות שוב בעוד כמה דקות, או לבחור חבר.",
+  "error.backend.channelLeadStopped": "המודל של מוביל הערוץ נעצר לפני שענה. יש לנסות שוב, או לבחור חבר.",
   "error.backend.channelRequestMemberRequired": "יש לבחור חבר לבקשה הזו.",
   "error.backend.channelDeliveryNotCreated": "מסירת הערוץ לא נוצרה.",
   "error.backend.channelAssignmentStopped": "הקצאת הערוץ הזו נעצרה או הוחלפה.",
@@ -122,7 +150,7 @@ export const messages = {
     "ההרצה נעצרה עם שגיאה, אך לא התקבלה סיבה. פתחו את ההרצה כדי לראות מה הסוכן עשה.",
   "error.backend.turnNotStarted": "הספק לא התחיל את התור הזה.",
   "error.backend.turnStartUnconfirmed":
-    "{provider} לא אישר בזמן שהוא התחיל את ההודעה הזו. Dani Dex לא שולח אותה שוב, כדי שהעבודה לא תרוץ פעמיים. Dani Dex ממתין עד 5 דקות שהסוכן יתחיל.",
+    "{provider} לא אישר בזמן שהוא התחיל את ההודעה הזו. dani-dex לא שולח אותה שוב, כדי שהעבודה לא תרוץ פעמיים. dani-dex ממתין עד 5 דקות שהסוכן יתחיל.",
   "error.backend.turnStartAbandoned": "הסוכן לא התחיל את ההודעה הזו תוך 5 דקות. שלחו את ההודעה שוב.",
   "error.backend.routineResultConnectionOff": "חיבור ההודעות הזה כבוי או הוסר. יש לבחור מקום אחר.",
   "error.backend.routineResultNoDelivery": "להרצה הזו אין תשובה לשלוח שוב.",
@@ -175,6 +203,7 @@ export const messages = {
   "error.backend.videoGenerationFailed": "יצירת הסרטון נכשלה.",
   "error.backend.videoGenerationNoVideo": "יצירת הסרטון לא החזירה סרטון.",
   "error.backend.videoGenerationInterrupted": "יצירת הסרטון הופסקה.",
+  "error.backend.grokVideoNoQuota": "חשבון ה-Grok הזה לא יכול ליצור סרטונים. אפשר ליצור את הסרטון באמצעות קרדיטים.",
   "error.backend.attachmentNotRegularFile": "אפשר לצרף רק קבצים רגילים: {name}",
   "error.backend.attachmentCopyFailed": "Dani Dex לא הצליח להעתיק את {name}.",
   "error.backend.routineNameRequired": "נדרש שם לשגרה.",
@@ -235,7 +264,7 @@ export const messages = {
   "error.backend.routineFlowHandoffFailed": "השגרה לא הצליחה להעביר את העבודה לסוכן הזה.",
   "error.backend.mcpServerLimit": "Dani Dex שומר עד {limit} שרתי MCP.",
   "error.backend.mcpServerNameTaken": "כבר קיים שרת MCP בשם {name}.",
-  "error.backend.mcpServerInvalid": "Dani Dex אינו יכול לשמור את תצורת שרת ה-MCP הזו.",
+  "error.backend.mcpServerInvalid": "dani-dex אינו יכול לשמור את תצורת שרת ה-MCP הזו.",
   "error.backend.mcpHeaderNameInvalid":
     "שמות כותרות לא יכולים להכיל רווחים או סמלים כמו : ( ) /. השתמשו בשם כמו Authorization, והזינו את המפתח או האסימון בשדה ערך.",
   "error.backend.mcpServerNoAnswer": "השרת לא ענה תוך {seconds} שניות.",
@@ -254,7 +283,9 @@ export const messages = {
   "error.backend.mcpRegistrationRefused":
     "שרת ההתחברות עדיין אינו מקבל את Dani Dex כאפליקציה. החשבון שלך אינו הסיבה. יש להשתמש בדרך חיבור אחרת, כמו שרת MCP מקומי.",
   "error.backend.mcpRegistrationUnavailable":
-    "שרת ההתחברות אינו יכול לרשום את Dani Dex כאפליקציה. החשבון שלך אינו הסיבה. כדי להתחבר, יש לשמור את השרת הזה בחנות, אפליקציות, ואחר כך להוסיף לו אפליקציית התחברות.",
+    "שרת ההתחברות אינו יכול לרשום את dani-dex כאפליקציה. החשבון שלך אינו הסיבה. כדי להתחבר, יש לשמור את השרת הזה בחנות, אפליקציות, ואחר כך להוסיף לו אפליקציית התחברות.",
+  "error.backend.mcpSignInAppNeeded":
+    "שרת ההתחברות אינו יכול לרשום את dani-dex כאפליקציה. החשבון שלך אינו הסיבה. כדי להתחבר, יש לפתוח את השרת הזה בחנות, אפליקציות, ללחוץ על בדיקת חיבור, ואחר כך להוסיף אפליקציית התחברות.",
   "error.backend.mcpSignInAbandonedGeneric": "ההתחברות ננטשה.",
   "error.backend.mcpSignInForgotten": "התחברות ה-MCP נשכחה בזמן שהיא רצה.",
   "error.backend.mcpSignInAbandoned": "התחברות ה-MCP ננטשה.",
@@ -275,7 +306,10 @@ export const messages = {
     "שרת ההתחברות שלח תשובה ש-dani-dex לא יכול לקרוא. אם השירות נותן לך מפתח API או טוקן, יש להוסיף אותו להגדרות של השרת הזה ולבדוק שוב את החיבור.",
   "error.backend.mcpServerExited": "השרת נעצר לפני שענה. יש להריץ את הפקודה במסוף כדי לראות את השגיאה שלו.",
   "error.backend.mcpServerExitedWithOutput": "השרת נעצר לפני שענה. הוא כתב: {detail}",
+  "error.backend.mcpServerDownloadFailed": "השרת לא התחיל, כי ההורדה שלו נכשלה. בדקו את החיבור לאינטרנט ונסו שוב.",
   "error.backend.mcpServerFailedToStart": "השרת לא התחיל: {reason}",
+  "error.backend.mcpServerProgramMissing":
+    "dani-dex לא הצליח להפעיל את שרת ה-MCP {name}, כי התוכנה שלו לא מותקנת במחשב שמריץ את dani-dex. יש להתקין את האפליקציה שמספקת את {name} במחשב הזה, או לכבות את {name} בחנות, אפליקציות.",
   "error.backend.mcpServerStartAbandoned":
     "{provider} הפסיק לחכות לפני שהשרת התחיל, ולכן הסוכנים שלו לא מקבלים את הכלים של השרת הזה.",
   "error.backend.mcpServerStoppedDuringCall": "שרת ה-MCP נעצר לפני שענה לקריאה הזו.",
@@ -309,6 +343,7 @@ export const messages = {
     "המחשב הזה חסם את החיבור אל השרת. יש לבדוק את חומת האש או את תוכנת האבטחה ולנסות שוב.",
   "error.backend.mcpServerIncompatible":
     "משהו ענה בכתובת הזו, אבל לא כשרת MCP דרך Streamable HTTP. יש לבדוק את ה-URL ולעדכן את האפליקציה שמריצה את השרת.",
+  "error.backend.mcpServerKeyNotAccepted": "השרת לא קיבל את מפתח ה-API. יש לבדוק את המפתח ולנסות שוב.",
   "error.backend.mcpRemoteBridge":
     "{reason} הפקודה הזו מריצה את הגשר mcp-remote. במקום זאת יש לבחור Streamable HTTP עם ה-URL {url}, ו-dani-dex יתחבר בשבילך.",
   "error.backend.oauthNotHttps": "נקודת הקצה של OAuth {origin} אינה https, ולכן פרטי הגישה לא נשלחו.",
@@ -366,8 +401,8 @@ export const messages = {
     "רק אפליקציית Dani Dex לטלפון יכולה לשלוח את הדיווח הזה, כי היא מוסיפה את גרסת הטלפון ואת יומן התמיכה. יש לפתוח את הצ'אט הזה בטלפון. אם ההודעה הזו מופיעה שם, יש לעדכן את אפליקציית הטלפון.",
   "error.backend.takeoverInactive": "השתלטות הדפדפן הזו אינה פעילה עוד.",
   "error.backend.authSubmitting": "שליחת האימות כבר מתבצעת.",
-  "error.backend.apiKeyListFailed": "Dani Dex לא הצליח לקרוא את מפתחות ה-API השמורים.",
-  "error.backend.apiKeySaveFailed": "Dani Dex לא הצליח לשמור את מפתח ה-API. יש לנסות שוב.",
+  "error.backend.apiKeyListFailed": "dani-dex לא הצליח לקרוא את מפתחות ה-API השמורים.",
+  "error.backend.apiKeySaveFailed": "dani-dex לא הצליח לשמור את מפתח ה-API. יש לנסות שוב.",
   "error.backend.apiKeySaving": "מפתח ה-API כבר נשמר.",
   "error.backend.apiKeyAnswerUnreadable":
     "Dani Dex לא הצליח לקרוא את מפתח ה-API. יש להזין מפתח של עד 8,000 תווים ולבחור מי יכול להשתמש בו.",
@@ -391,13 +426,19 @@ export const messages = {
   "error.backend.browserProxyUnreachable": "הפרוקסי {name} אינו עונה, ולכן הדף לא נפתח.",
   "error.backend.browserProxySignInRefused": "הפרוקסי {name} דחה את ההתחברות, ולכן הדף לא נפתח.",
   "error.backend.browserSystemProxyFailed":
-    "הפרוקסי בהגדרות של המחשב שמריץ את Dani Dex אינו עונה או דחה את החיבור, ולכן הדף לא נפתח. בדקו את הגדרות הפרוקסי של המחשב הזה.",
+    "הפרוקסי בהגדרות של המחשב שמריץ את dani-dex אינו עונה או דחה את החיבור, ולכן הדף לא נפתח. בדקו את הגדרות הפרוקסי של המחשב הזה.",
+  "error.backend.browserSystemProxyOrSiteClosed":
+    "האתר או הפרוקסי בהגדרות של המחשב שמריץ את dani-dex סגרו את החיבור בלי תשובה, ולכן הדף לא נפתח. אם אף אתר לא נפתח, בדקו את הגדרות הפרוקסי של המחשב הזה.",
+  "error.backend.browserProfileProxyOrSiteClosed":
+    "האתר או הפרוקסי של פרופיל הדפדפן הזה סגרו את החיבור בלי תשובה, ולכן הדף לא נפתח. אם אף אתר לא נפתח, בדקו את הפרוקסי של הפרופיל.",
   "error.backend.browserProxyComputerUnreachable": "המחשב שהפרופיל הזה משתמש בו אינו עונה, ולכן הדף לא נפתח.",
   "error.backend.browserProxyComputerLocalAddress":
     "המחשב שהפרופיל הזה משתמש בו פותח רק אתרים ציבוריים. הוא לא פותח כתובות ברשת מקומית, ולכן הדף לא נפתח.",
   "error.backend.browserCertificateUntrusted": "תעודת האבטחה של האתר הזה אינה מהימנה, ולכן הדף לא נפתח.",
   "error.backend.browserLowMemory":
     "בשרת הזה נותר מעט זיכרון, ולכן הדפדפן אינו יכול לפתוח לשונית נוספת. יש לסגור לשונית או להמתין לסיום העבודה של סוכנים אחרים.",
+  "error.backend.browserNoMemory":
+    "הזיכרון בשרת הזה כמעט נגמר, ולכן הדפדפן אינו יכול לפתוח לשונית כרגע. יש להמתין לסיום העבודה של סוכנים אחרים ולנסות שוב.",
   "error.backend.browserOpenFailed": "לא ניתן לפתוח את {url}: {reason}",
   "error.backend.popupSecureInput":
     "חלונות קופצים חסומים בזמן קלט מאובטח. יש לסיים או לבטל את הקלט המאובטח ולנסות שוב מהדף.",

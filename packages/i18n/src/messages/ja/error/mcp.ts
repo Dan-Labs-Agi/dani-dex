@@ -4,11 +4,11 @@ import type { messages as source } from "../../en/error/mcp";
 export const messages = {
   "error.mcp.redirectByName": "このアドレスには名前でアクセスできません。",
   "error.mcp.redirectNotSignIn": "このアドレスはサインインの一部ではありません。",
-  "error.mcp.redirectRefused": "サインインが拒否されました。Dani Dex に戻って、もう一度お試しください。",
+  "error.mcp.redirectRefused": "サインインが拒否されました。dani-dex に戻って、もう一度お試しください。",
   "error.mcp.redirectNoSignIn":
-    "このサインインは有効ではなくなりました。Dani Dex に戻って、もう一度サインインを開始してください。",
-  "error.mcp.redirectSignedIn": "Dani Dex にサインインしました。このウィンドウは閉じてもかまいません。",
-  "error.mcp.redirectNotSaved": "サインインは完了しませんでした。Dani Dex に戻って理由を確認してください。",
+    "このサインインは有効ではなくなりました。dani-dex に戻って、もう一度サインインを開始してください。",
+  "error.mcp.redirectSignedIn": "dani-dex にサインインしました。このウィンドウは閉じてもかまいません。",
+  "error.mcp.redirectNotSaved": "サインインは完了しませんでした。dani-dex に戻って理由を確認してください。",
   "error.mcp.signInFileUnreadable": "MCP のサインインファイルを読み取れません。",
   "error.mcp.signInFileTooLarge": "MCP のサインインファイルが大きすぎます。",
   "error.mcp.unsupported": "このサーバーは MCP サーバーに対応していません。",

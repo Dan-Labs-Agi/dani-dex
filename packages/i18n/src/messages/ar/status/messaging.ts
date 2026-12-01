@@ -34,11 +34,11 @@ export const messages = {
   "status.messaging.signInReceived": "استلم Dani Dex تثبيت Slack. يمكنك إغلاق علامة التبويب هذه.",
   "status.messaging.signInUnknown": "لم يبدأ Dani Dex تثبيت Slack هذا. ابدأه مرة أخرى في Dani Dex.",
   "status.messaging.telegramNoAgent":
-    "لا يوجد وكيل يستطيع الإجابة هنا بعد. في Dani Dex، افتح المتجر > التطبيقات > Telegram وانقر على إضافة وكيل.",
+    "لا يوجد وكيل يستطيع الإجابة هنا بعد. في dani-dex، افتح المتجر > التطبيقات > Telegram وانقر على إضافة وكيل.",
   "status.messaging.telegramLinked":
-    "Dani Dex متصل بهذه الدردشة. اذكر {bot} أو ردّ على رسالة من Dani Dex لسؤال الوكلاء.",
+    "dani-dex متصل بهذه الدردشة. اذكر {bot} أو ردّ على رسالة من dani-dex لسؤال الوكلاء.",
   "status.messaging.telegramNotLinked":
-    "Dani Dex غير متصل بهذه الدردشة. لربطه، افتح تطبيق Dani Dex وانتقل إلى المتجر ← التطبيقات ← Telegram، ثم اختر «إضافة إلى مجموعة» أو «فتح دردشة مباشرة».",
+    "dani-dex غير متصل بهذه الدردشة. لربطه، افتح تطبيق dani-dex وانتقل إلى المتجر ← التطبيقات ← Telegram، ثم اختر «إضافة إلى مجموعة» أو «فتح دردشة مباشرة».",
   "status.messaging.telegramOrchestratorName": "Telegram Orchestrator",
   "status.messaging.telegramOrchestratorTitle": "يجيب في Telegram ويسأل الفريق",
   "status.messaging.whatsappNoAgent": "لا يوجد وكيل يستطيع الإجابة هنا بعد. أضف WhatsApp Orchestrator في Dani Dex.",
@@ -55,7 +55,9 @@ export const messages = {
   "status.messaging.whatsappOtherOpenBot":
     "يوجد Dani Dex آخر مرتبط برقم واتساب هذا، لذلك قد تصلك إجابتان. لإصلاح ذلك، افتح الأجهزة المرتبطة في واتساب على هاتفك وسجّل الخروج من Dani Dex الذي لا تستخدمه.",
   "status.messaging.whatsappPaused":
-    "توقّف Dani Dex عن الرد هنا لمدة 10 دقائق: وصلت رسائل كثيرة جدًا في وقت قصير. إذا كان Dani Dex آخر مرتبطًا بهذا الرقم، فافتح الأجهزة المرتبطة في واتساب على هاتفك وسجّل الخروج من Dani Dex الذي لا تستخدمه.",
+    "توقّف dani-dex عن الرد هنا لمدة 10 دقائق: وصلت رسائل كثيرة جدًا في وقت قصير. إذا كان dani-dex آخر مرتبطًا بهذا الرقم، فافتح الأجهزة المرتبطة في واتساب على هاتفك وسجّل الخروج من dani-dex الذي لا تستخدمه.",
+  "status.messaging.whatsappNotDelivered": "لم يقبل واتساب هذه الإجابة، لذلك لم يستلمها الشخص.",
+  "status.messaging.whatsappPartlyDelivered": "لم يقبل واتساب هذه الإجابة كاملة، لذلك استلم الشخص جزءًا منها فقط.",
   "status.messaging.whatsappOrchestratorName": "WhatsApp Orchestrator",
   "status.messaging.whatsappOrchestratorTitle": "يجيب في WhatsApp ويسأل الفريق",
 } as const satisfies PartialTranslation<typeof source>;

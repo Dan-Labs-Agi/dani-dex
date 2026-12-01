@@ -31,7 +31,8 @@ export const messages = {
   "mobile.auth.signIn.helpTitle": "QR コードはどこにありますか？",
   "mobile.auth.signIn.helpStep1": "1. コンピューターで dani-dex を開きます。",
   "mobile.auth.signIn.helpStep2": "2. 設定 → Mobile Connect に移動します。",
-  "mobile.auth.signIn.helpStep3": "3. 「QR コードを生成」を選択して、ここでスキャンします。",
+  "mobile.auth.signIn.helpStep3":
+    "3. 「スマートフォンを追加」→「はい、サインイン」を選択して、ここでコードをスキャンします。",
   "mobile.auth.signIn.emailButton": "メールで続ける",
   "mobile.auth.signIn.googleButton": "Google で続行",
   "mobile.auth.signIn.googleFailed": "Google でのサインインが完了しませんでした。もう一度お試しください。",

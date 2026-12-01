@@ -18,7 +18,7 @@ export const messages = {
   "computerUse.permissions.description": "Uprawnieniami zarządza macOS.",
   "computerUse.ready.title": "Sterowanie komputerem jest gotowe",
   "computerUse.ready.description":
-    "Dani Dex widzi aplikacje na tym komputerze i może ich używać. Ten system nie wymaga dodatkowych uprawnień.",
+    "dani-dex widzi aplikacje na tym komputerze i może ich używać. Ten system nie wymaga dodatkowych uprawnień.",
   "computerUse.limited.title": "Sterowanie komputerem jest ograniczone na tym pulpicie",
   "computerUse.openSettingsFailed.title": "Nie udało się otworzyć Ustawień systemowych",
   "computerUse.restartRequired.title": "Wymagane ponowne uruchomienie",

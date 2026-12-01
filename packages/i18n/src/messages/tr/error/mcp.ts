@@ -4,11 +4,11 @@ import type { messages as source } from "../../en/error/mcp";
 export const messages = {
   "error.mcp.redirectByName": "Bu adrese adıyla ulaşılamıyor.",
   "error.mcp.redirectNotSignIn": "Bu adres bir oturum açma işleminin parçası değil.",
-  "error.mcp.redirectRefused": "Oturum açma reddedildi. Dani Dex'a geri dönün ve tekrar deneyin.",
+  "error.mcp.redirectRefused": "Oturum açma reddedildi. dani-dex'a geri dönün ve tekrar deneyin.",
   "error.mcp.redirectNoSignIn":
-    "Bu oturum açma işlemi artık etkin değil. Dani Dex'a dönün ve oturum açmayı yeniden başlatın.",
-  "error.mcp.redirectSignedIn": "Dani Dex oturumu açıldı. Bu pencereyi kapatabilirsiniz.",
-  "error.mcp.redirectNotSaved": "Oturum açma tamamlanmadı. Nedenini görmek için Dani Dex'a dönün.",
+    "Bu oturum açma işlemi artık etkin değil. dani-dex'a dönün ve oturum açmayı yeniden başlatın.",
+  "error.mcp.redirectSignedIn": "dani-dex oturumu açıldı. Bu pencereyi kapatabilirsiniz.",
+  "error.mcp.redirectNotSaved": "Oturum açma tamamlanmadı. Nedenini görmek için dani-dex'a dönün.",
   "error.mcp.signInFileUnreadable": "MCP oturum açma dosyası okunamıyor.",
   "error.mcp.signInFileTooLarge": "MCP oturum açma dosyası çok büyük.",
   "error.mcp.unsupported": "MCP sunucuları bu sunucu tarafından desteklenmiyor.",

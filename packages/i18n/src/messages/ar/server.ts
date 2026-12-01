@@ -21,7 +21,7 @@ export const messages = {
   "server.connection.loadingHint": "يمكنك اختيار خادم آخر أثناء تحميل هذا الخادم.",
   "server.connection.cachedHint": "يُحتفظ بالمحتوى المحمّل والمسودات. ستُستأنف إجراءات الخادم بعد إعادة الاتصال.",
   "server.connection.computerOffline":
-    "{name} غير متصل. تأكد من أن حاسوبه يعمل، وأن Dani Dex مفتوح، وأن نشر هذا الخادم مفعّل في إعدادات الخادم > الأعضاء.",
+    "{name} غير متصل. تأكد من أن حاسوبه يعمل، وأن dani-dex مفتوح، وأن نشر هذا الخادم مفعّل في إعدادات الخادم > الأعضاء.",
   "server.connection.conversationFailed": "تعذّر تحميل المحادثة. أعد المحاولة.",
   "server.connection.panelsFailed": "تعذّر تحميل بعض لوحات مساحة العمل. أعد المحاولة.",
   "server.connection.retry": "إعادة المحاولة",
@@ -257,6 +257,9 @@ export const messages = {
   "server.rail.delete": "حذف الخادم",
   "server.rail.hide": "إخفاء الخادم",
   "server.rail.showLocal": "إظهار {name}",
+  "server.rail.hiddenServers": "الخوادم المخفية",
+  "server.rail.hideFailed": "تعذر إخفاء {name}",
+  "server.rail.showFailed": "تعذر إظهار {name}",
   "server.plan.daysLeft": {
     zero: "{count} يوم",
     one: "يوم واحد",
@@ -388,6 +391,7 @@ export const messages = {
     "اعرض صفحة CRM للمالكين والمسؤولين، واسمح للوكلاء بقراءة CRM، وزامن Stripe. عند إيقافه تبقى البيانات.",
   "server.settings.agentDefaultsTitle": "الإعدادات الافتراضية للوكلاء",
   "server.settings.threadsCard": "السلاسل والمنطقة الزمنية",
+  "server.settings.creditsCard": "الأرصدة",
   "server.settings.memoryTitle": "الذاكرة",
   "server.settings.memoryDescription": "اختر ما يتذكره الوكلاء على هذا الخادم وما يتعلمونه.",
   "server.settings.memoriesCard": "الذكريات",
@@ -499,6 +503,11 @@ export const messages = {
   "server.settings.agentTaskLimit": "السلاسل المتوازية لكل وكيل",
   "server.settings.agentTaskLimitDescription": "عدد السلاسل التي يمكن لكل وكيل ليس له حد خاص تشغيلها في الوقت نفسه.",
   "server.settings.agentTaskLimitDefault": "افتراضي ({count})",
+  "server.settings.mediaApprovalCredits": "اسأل قبل إنفاق أكثر من",
+  "server.settings.mediaApprovalCreditsUnit": "رصيد",
+  "server.settings.mediaApprovalCreditsLoadFailed": "تعذّر تحميل حد الموافقة على الأرصدة لهذا الخادم.",
+  "server.settings.mediaApprovalAgents": "يمكن للوكلاء استخدام الأرصدة",
+  "server.settings.mediaApprovalAsk": "اسأل عند الحاجة إلى أرصدة",
   "server.settings.memoryLimit": "الذكريات لكل وكيل",
   "server.settings.memoryLimitDescription": "عدد الذكريات التي يمكن لكل وكيل على هذا الخادم الاحتفاظ بها.",
   "server.settings.memoryLimitLoadFailed": "تعذّر تحميل حد الذاكرة لهذا الخادم.",
@@ -818,7 +827,7 @@ export const messages = {
   "server.update.waitingFor": "بانتظار {reasons}.",
   "server.update.disabledTitle": "التحديثات عن بُعد متوقفة",
   "server.update.disabledDescription":
-    "أوقف مستخدم {name} التحديثات من أعضاء الخادم. اطلب منه تحديث Dani Dex، أو فتح الإعدادات > التحديثات على ذلك الحاسوب وتشغيل «السماح بالتحديثات من أعضاء الخادم».",
+    "أوقف مستخدم {name} التحديثات من أعضاء الخادم. اطلب منه تحديث dani-dex، أو فتح الإعدادات > التحديثات على ذلك الحاسوب وتشغيل «السماح بالتحديثات من أعضاء الخادم».",
   "server.update.managedTitle": "يتحكم Host Manager في التحديثات",
   "server.update.managedDescription": "يحدّث Dani Dex Host Manager الخادم {name}. تواصل مع مسؤول المضيف.",
   "server.update.unsupportedTitle": "لا يستطيع {name} تحديث نفسه",
@@ -927,4 +936,8 @@ export const messages = {
   "server.ownerTransfer.accepted": "أصبحت الآن مالك {server}",
   "server.ownerTransfer.acceptFailed": "تعذّر قبول نقل الملكية.",
   "server.ownerTransfer.declineFailed": "تعذّر رفض نقل الملكية.",
+  "server.settings.privacyTitle": "الخصوصية",
+  "server.settings.remoteChatContent": "تحميل المحتوى البعيد في الدردشات",
+  "server.settings.remoteChatContentDescription":
+    "اعرض في الدردشات الصور وأيقونات المواقع والمخططات والصفحات التي تحمّل محتوى من مواقع أخرى. عند إيقاف هذا الخيار، لا يُحمَّل هذا المحتوى إلا بعد نقرة، فلا تعرف المواقع الأخرى متى تُفتح دردشة. ينطبق هذا على كل من في هذا الخادم.",
 } as const satisfies PartialTranslation<typeof source>;

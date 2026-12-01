@@ -37,8 +37,8 @@ export const messages = {
   "webClient.connect.stepInstall": "Установите и откройте Dani Dex на своём компьютере.",
   "webClient.connect.stepSignIn": "Войдите с помощью адреса электронной почты.",
   "webClient.connect.stepRemote":
-    "В Dani Dex откройте Настройки сервера > Участники и включите Опубликовать этот сервер.",
-  "webClient.notice.download": "Скачать Dani Dex",
+    "В dani-dex откройте Настройки сервера > Участники и включите Опубликовать этот сервер.",
+  "webClient.notice.download": "Скачать dani-dex",
   "webClient.notice.createServer": "Создать облачный сервер",
   "webClient.notice.join": "Войти по приглашению",
   "webClient.notice.refreshHosts": "Обновить серверы",

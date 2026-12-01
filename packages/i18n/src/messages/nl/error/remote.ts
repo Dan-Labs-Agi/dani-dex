@@ -17,6 +17,8 @@ export const messages = {
   "error.remote.sessionCapacity": "De host heeft al vier actieve sessies.",
   "error.remote.linuxNeedsX11":
     "Extern bureaublad op Linux heeft een X11-sessie nodig. Wayland wordt niet ondersteund.",
+  "error.remote.macosUpdateRequired":
+    "Extern bureaublad heeft macOS {version} of nieuwer nodig op de host. Werk macOS op de host bij en probeer het opnieuw.",
   "error.remote.runtimeMissing":
     "De runtime van Sunshine en Moonlight Web ontbreekt of wordt niet ondersteund op deze host. Installeer de volledige release van Dani Dex op een Mac, een Windows x64-host of een Linux x64-host en start Dani Dex opnieuw.",
   "error.remote.testActive": "Er loopt een test van extern bureaublad. Probeer het opnieuw als die klaar is.",
@@ -98,10 +100,14 @@ export const messages = {
   "error.remote.hostKeyMissing":
     "Dani Dex kan deze server niet controleren, omdat de beveiligingssleutel ontbreekt of is gewijzigd. Vraag de eigenaar van de server om de server te controleren.",
   "error.remote.connectionNotStarted":
-    "Dani Dex kon de verbinding met deze server niet starten. Als dit blijft gebeuren, sluit Dani Dex af en open het opnieuw.",
+    "dani-dex kon de verbinding met deze server niet starten. Als dit blijft gebeuren, sluit dani-dex af en open het opnieuw.",
   "error.remote.connectionServiceUnreachable":
-    "Deze computer kan de verbindingsdienst van Dani Dex niet bereiken. Controleer de internetverbinding. Dani Dex verbindt automatisch opnieuw.",
-  "error.remote.serverAnswerTimeout": "De server heeft niet op tijd geantwoord. Dani Dex verbindt automatisch opnieuw.",
+    "Deze computer kan de verbindingsdienst van dani-dex niet bereiken. Controleer de internetverbinding. dani-dex verbindt automatisch opnieuw.",
+  "error.remote.deviceConnectionServiceUnreachable":
+    "Dit apparaat kan de verbindingsdienst van dani-dex niet bereiken. Controleer de internetverbinding en de vpn. dani-dex verbindt automatisch opnieuw.",
+  "error.remote.serverAnswerTimeout": "De server heeft niet op tijd geantwoord. dani-dex verbindt automatisch opnieuw.",
+  "error.remote.signInConnectionClosed":
+    "De verbinding met de server is tijdens het inloggen verbroken. Gebeurt dit vaker, controleer dan de datum en tijd op de server en op dit apparaat.",
   "error.remote.connectionCancelled": "De externe verbinding is geannuleerd.",
   "error.remote.hostDisconnected":
     "De verbinding met de server is verbroken. Controleer of de actie is voltooid en probeer het dan opnieuw.",

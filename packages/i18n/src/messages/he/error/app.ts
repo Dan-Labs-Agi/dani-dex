@@ -11,4 +11,6 @@ export const messages = {
   "error.app.remoteIdentityUnavailable": "זהות המארח המרוחק אינה זמינה.",
   "error.app.iceServersMissing": "Remote Signal עדיין לא סיפק שרתי ICE.",
   "error.app.finishLocalTest": "יש לסיים את הבדיקה המקומית לפני החלפת תצוגות.",
+  "error.app.windowBlockedBySecuritySoftware":
+    "כנראה שתוכנת אבטחה במחשב הזה עצרה את החלון של dani-dex. בתוכנת האבטחה, למשל Kaspersky, יש להוסיף את dani-dex.exe כאפליקציה מהימנה. לאחר מכן יש להפעיל את dani-dex שוב.",
 } as const satisfies PartialTranslation<typeof source>;

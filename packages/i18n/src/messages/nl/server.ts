@@ -22,7 +22,7 @@ export const messages = {
   "server.connection.cachedHint":
     "Geladen inhoud en concepten blijven bewaard. Serveracties gaan verder zodra de verbinding terug is.",
   "server.connection.computerOffline":
-    "{name} is offline. Controleer of de computer aan staat, Dani Dex open is en Publiceer deze server aan staat in Serverinstellingen > Leden.",
+    "{name} is offline. Controleer of de computer aan staat, dani-dex open is en Publiceer deze server aan staat in Serverinstellingen > Leden.",
   "server.connection.conversationFailed": "Het gesprek kon niet laden. Probeer het opnieuw.",
   "server.connection.panelsFailed": "Sommige panelen van de werkruimte konden niet laden. Probeer het opnieuw.",
   "server.connection.retry": "Opnieuw",
@@ -238,6 +238,9 @@ export const messages = {
   "server.rail.delete": "Server wissen",
   "server.rail.hide": "Server verbergen",
   "server.rail.showLocal": "{name} tonen",
+  "server.rail.hiddenServers": "Verborgen servers",
+  "server.rail.hideFailed": "Kan {name} niet verbergen",
+  "server.rail.showFailed": "Kan {name} niet tonen",
   "server.plan.daysLeft": {
     one: "{count} dag",
     other: "{count} dagen",
@@ -368,6 +371,7 @@ export const messages = {
     "Toon de CRM-pagina aan eigenaren en beheerders, laat agents het CRM lezen en synchroniseer Stripe. Als je het uitzet, blijven de gegevens bewaard.",
   "server.settings.agentDefaultsTitle": "Standaarden voor agents",
   "server.settings.threadsCard": "Threads en tijdzone",
+  "server.settings.creditsCard": "Credits",
   "server.settings.memoryTitle": "Geheugen",
   "server.settings.memoryDescription": "Bepaal wat agents op deze server onthouden en leren.",
   "server.settings.memoriesCard": "Herinneringen",
@@ -442,6 +446,11 @@ export const messages = {
   "server.settings.agentTaskLimit": "Parallelle threads per agent",
   "server.settings.agentTaskLimitDescription": "Hoeveel threads elke agent zonder eigen limiet tegelijk kan draaien.",
   "server.settings.agentTaskLimitDefault": "Standaard ({count})",
+  "server.settings.mediaApprovalCredits": "Vragen bij meer dan",
+  "server.settings.mediaApprovalCreditsUnit": "credits",
+  "server.settings.mediaApprovalCreditsLoadFailed": "Kan de creditgoedkeuringsgrens van deze server niet laden.",
+  "server.settings.mediaApprovalAgents": "Agents mogen credits gebruiken",
+  "server.settings.mediaApprovalAsk": "Vragen wanneer credits nodig zijn",
   "server.settings.memoryLimit": "Herinneringen per agent",
   "server.settings.memoryLimitDescription": "Hoeveel herinneringen elke agent op deze server kan bewaren.",
   "server.settings.memoryLimitLoadFailed": "Kan de geheugenlimiet van deze server niet laden.",
@@ -725,7 +734,7 @@ export const messages = {
   "server.update.waitingFor": "Wacht op {reasons}.",
   "server.update.disabledTitle": "Updates op afstand staan uit",
   "server.update.disabledDescription":
-    "De gebruiker van {name} heeft updates van serverleden uitgezet. Vraag diegene om Dani Dex bij te werken, of om op die computer Instellingen > Updates te openen en “Sta updates van serverleden toe” aan te zetten.",
+    "De gebruiker van {name} heeft updates van serverleden uitgezet. Vraag diegene om dani-dex bij te werken, of om op die computer Instellingen > Updates te openen en “Sta updates van serverleden toe” aan te zetten.",
   "server.update.managedTitle": "Een Host Manager regelt updates",
   "server.update.managedDescription":
     "Dani Dex Host Manager werkt {name} bij. Neem contact op met de beheerder van de host.",
@@ -836,4 +845,8 @@ export const messages = {
   "server.ownerTransfer.accepted": "Je bent nu eigenaar van {server}",
   "server.ownerTransfer.acceptFailed": "Kan de overdracht niet accepteren.",
   "server.ownerTransfer.declineFailed": "Kan de overdracht niet weigeren.",
+  "server.settings.privacyTitle": "Privacy",
+  "server.settings.remoteChatContent": "Externe inhoud laden in chats",
+  "server.settings.remoteChatContentDescription":
+    "Toon in chats afbeeldingen, websitepictogrammen, diagrammen en pagina's die inhoud van andere websites laden. Als dit uit staat, laadt deze inhoud pas na een klik, zodat andere websites niet weten wanneer een chat opent. Dit geldt voor iedereen op deze server.",
 } as const satisfies PartialTranslation<typeof source>;

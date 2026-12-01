@@ -18,10 +18,13 @@ const config: KnipConfig = {
     "src/main/dani-account.ts": ["exports"],
     "apps/dani-account/src/remote.ts": ["exports"],
     "package.json": ["catalog"],
+    // The media routes of the first credit design stay for the media gateway work.
+    "apps/auth-api/src/server/media-upstream*.ts": ["files", "exports", "types"],
   },
   ignoreBinaries: [
     "xterm",
     "ssh-keygen",
+    "openssl",
     "ssh-keyscan",
     "ssh-add",
     "cmake",
@@ -84,6 +87,9 @@ const config: KnipConfig = {
     },
     "apps/dani-account": {
       entry: ["scripts/*.ts"],
+    },
+    "apps/browser-extension": {
+      entry: ["src/x-content.ts"],
     },
     "apps/site-router": {
       project: ["src/**/*.ts"],

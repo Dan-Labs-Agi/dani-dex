@@ -7,14 +7,14 @@ export const messages = {
   "error.workflow.annotation": "Los textos, las notas y las formas no pueden tener conexiones.",
   "error.workflow.port": "Un paso no puede recibir este tipo de entrada.",
   "error.workflow.unknownValue":
-    "Este Dani Dex no conoce un ajuste de un paso. Actualiza Dani Dex y vuelve a intentarlo.",
+    "Este dani-dex no conoce un ajuste de un paso. Actualiza dani-dex y vuelve a intentarlo.",
   "error.workflow.branch": "Solo una condición puede tener conexiones de sí y no.",
   "error.workflow.conditionBranch": "Cada conexión de una condición debe ser sí o no.",
   "error.workflow.duplicateEdge": "Estos dos pasos ya tienen esta conexión.",
   "error.workflow.serverTooOld":
-    "Este servidor no admite flujos de trabajo. Actualiza Dani Dex en el ordenador que lo ejecuta.",
+    "Este servidor no admite flujos de trabajo. Actualiza dani-dex en el ordenador que lo ejecuta.",
   "error.workflow.newerSteps":
-    "Este flujo de trabajo tiene pasos de una versión más reciente de Dani Dex. Actualiza Dani Dex para cambiarlo.",
+    "Este flujo de trabajo tiene pasos de una versión más reciente de dani-dex. Actualiza dani-dex para cambiarlo.",
   "error.workflow.nodeUnsupported":
     "Esta versión de Dani Dex aún no puede ejecutar pasos de imagen, archivo ni mensaje.",
   "error.workflow.interrupted": "Dani Dex se detuvo mientras se ejecutaba este paso. Ejecútalo de nuevo.",
@@ -46,12 +46,25 @@ export const messages = {
   "error.workflow.modelUnavailable": "El modelo de este paso no está disponible. Elige otro modelo para este paso.",
   "error.workflow.providerBusy": "El proveedor está ocupado. Espera unos minutos y ejecuta el paso de nuevo.",
   "error.workflow.providerOffline":
-    "Dani Dex no pudo conectar con el proveedor. Comprueba la conexión a internet y ejecuta el paso de nuevo.",
+    "dani-dex no pudo conectar con el proveedor. Comprueba la conexión a internet y ejecuta el paso de nuevo.",
+  "error.workflow.providerBilling":
+    "La cuenta no tiene crédito, o su plan no incluye este modelo. Revisa el plan o elige otro modelo.",
+  "error.workflow.modelRefused": "El proveedor no permite este modelo para esta cuenta. Elige otro modelo.",
+  "error.workflow.modelRefusedReason":
+    'Elige otro modelo. El proveedor no permite este modelo para esta cuenta: "{reason}"',
+  "error.workflow.contentBlocked":
+    "El proveedor bloqueó la entrada. Cambia la entrada o el prompt y ejecuta el paso de nuevo.",
+  "error.workflow.inputTooLong": "La entrada es demasiado larga para este modelo. Acórtala o elige otro modelo.",
+  "error.workflow.requestRefused": "El proveedor no aceptó este paso. Elige otro modelo.",
+  "error.workflow.requestRefusedReason": 'Elige otro modelo. El proveedor no aceptó este paso: "{reason}"',
+  "error.workflow.providerRefused": 'Elige otro modelo o ejecuta el paso de nuevo. El proveedor dijo: "{reason}"',
   "error.workflow.modelBusy": "Hay otra solicitud al modelo en curso. Ejecuta el paso de nuevo en breve.",
   "error.workflow.mediaFailed": "El modelo no pudo crear la imagen o el vídeo. Ejecuta el paso de nuevo.",
   "error.workflow.mediaNotMade": "El modelo no creó la imagen ni el vídeo. Respondió: {answer}",
   "error.workflow.pictureMissing": "La imagen ya no está en el servidor. Envíala de nuevo.",
   "error.workflow.pictureType": "Usa una imagen PNG, JPEG o WebP.",
+  "error.workflow.assetType":
+    "Usa una imagen PNG, JPEG o WebP, un vídeo MP4 o MOV, o un archivo de audio MP3, M4A, WAV, AAC, OGG o FLAC.",
   "error.workflow.mediaInputMissing": "Una imagen de un paso anterior no está disponible. Ejecuta ese paso de nuevo.",
   "error.workflow.mediaEmptyRequest":
     "Escribe una descripción o ejecuta los pasos anteriores para que llegue un texto o una imagen.",

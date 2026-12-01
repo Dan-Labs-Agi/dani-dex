@@ -54,8 +54,14 @@ export function AppAccessGate() {
   const updateRequired = () => updates.status().requiredVersion !== undefined && !requiredUpdateDismissed();
   const languageLoaded = createMemo<boolean>((was) => was === true || i18n.ready());
   const started = () => setup.setupLoaded() && platform.appInfo() !== null && languageLoaded();
-  const [splashShown, setSplashShown] = createSignal(!platform.landingPreview && !startsAfterRestart());
-  const splashPlaysThrough = !startupSplashPlayed && platform.chatWindow === null;
+  const splashShownAtMount = !platform.landingPreview && !startsAfterRestart();
+  if (!splashShownAtMount) startupSplashPlayed = true;
+  const [splashShown, setSplashShown] = createSignal(splashShownAtMount);
+  const splashExit = () => {
+    if (platform.chatWindow !== null) return undefined;
+    if (startupSplashPlayed) return "fade";
+    return setup.setupState()?.completed === true ? "holdThenFade" : "playToEnd";
+  };
   const [splashOpen, setSplashOpen] = createSignal(false);
   const splashMoving = () => splashShown() && !splashOpen();
   const [workspaceReady, setWorkspaceReady] = createSignal(false);
@@ -206,7 +212,7 @@ export function AppAccessGate() {
           title={t("app.loading")}
           scene="quiet"
           ready={splashReady()}
-          quickExit={!splashPlaysThrough}
+          exit={splashExit()}
           onMountViews={() => setSplashOpen(true)}
           onExited={() => {
             startupSplashPlayed = true;

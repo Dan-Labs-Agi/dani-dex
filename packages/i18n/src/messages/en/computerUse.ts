@@ -17,7 +17,7 @@ export const messages = defineMessages("computerUse", {
   "computerUse.permissions.description": "Permissions are managed by macOS.",
   "computerUse.ready.title": "Computer Use is ready",
   "computerUse.ready.description":
-    "Dani Dex can see and interact with apps on this computer. This system asks for no extra permission.",
+    "dani-dex can see and interact with apps on this computer. This system asks for no extra permission.",
   "computerUse.limited.title": "Computer Use is limited on this desktop",
   "computerUse.openSettingsFailed.title": "Couldn’t open System Settings",
   "computerUse.restartRequired.title": "Restart needed",

@@ -18,7 +18,7 @@ export const messages = {
   "computerUse.permissions.description": "macOS beheert de machtigingen.",
   "computerUse.ready.title": "Computerbesturing is klaar",
   "computerUse.ready.description":
-    "Dani Dex kan apps op deze computer zien en bedienen. Dit systeem vraagt geen extra machtiging.",
+    "dani-dex kan apps op deze computer zien en bedienen. Dit systeem vraagt geen extra machtiging.",
   "computerUse.limited.title": "Computerbesturing is beperkt op dit bureaublad",
   "computerUse.openSettingsFailed.title": "Kan Systeeminstellingen niet openen",
   "computerUse.restartRequired.title": "Opnieuw starten nodig",

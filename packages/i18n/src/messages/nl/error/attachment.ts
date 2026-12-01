@@ -6,7 +6,7 @@ export const messages = {
   "error.attachment.fileTooLarge": "Een bestand is groter dan de limiet van 100 MB.",
   "error.attachment.namedFileTooLarge": "{name} is groter dan de limiet van 100 MB.",
   "error.attachment.emptyFile":
-    "{name} is leeg of Dani Dex kan het niet lezen. Sla het bestand opnieuw op en voeg het daarna opnieuw toe.",
+    "{name} is leeg of dani-dex kan het niet lezen. Sla het bestand opnieuw op en voeg het daarna opnieuw toe.",
   "error.attachment.totalTooLarge": "De bijlagen zijn samen groter dan de limiet van 250 MB.",
   "error.attachment.unavailable": "Dit bestand is niet meer beschikbaar.",
   "error.attachment.noApp":
