@@ -22,3 +22,11 @@ ecosystem = "npm"
 vulnerability.ignore = true
 effectiveUntil = 2027-03-01
 reason = "Mobile bundler only (metro); reads repository assets at build time; fix is only in the 2.x major that metro does not allow."
+
+[[PackageOverrides]]
+name = "tar"
+version = "7.5.24"
+ecosystem = "npm"
+vulnerability.ignore = true
+effectiveUntil = 2027-03-01
+reason = "Build tooling only (app-builder-lib, node-gyp); extracts archives that the build downloads from pinned sources; the fix is only in the 8.x major, which those tools do not allow."
