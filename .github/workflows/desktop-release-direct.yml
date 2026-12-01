@@ -274,7 +274,7 @@ jobs:
           python3 -m pip install --quiet --break-system-packages boto3
           VERSION=$(python3 -c 'import json;print(json.load(open("package.json"))["version"])')
           python3 scripts/publish-feed.py --platform linux \
-            --file "linux-files/linux-x64/dani-dex-$VERSION-x64.AppImage" --key "desktop/Dani-Dex.AppImage" --version "$VERSION"
+            --file "linux-files/linux-x64/dani-dex-$VERSION-x86_64.AppImage" --key "desktop/Dani-Dex.AppImage" --version "$VERSION"
           python3 scripts/publish-feed.py --platform linux-arm64 \
             --file "linux-files/linux-arm64/dani-dex-$VERSION-arm64.AppImage" --key "desktop/Dani-Dex-arm64.AppImage" --version "$VERSION"
           # The AppImages go first, the feeds last, so a feed never names a missing file.
