@@ -467,6 +467,7 @@ import { OWNER_PIN_KEY, SidebarPinStore } from "./sidebar-pin-store";
 import { SignInRelayClient } from "./sign-in-relay-client";
 import { agentPrintedLink, SignInRelayHost } from "./sign-in-relay-host";
 import { SignalIngress } from "./signal-ingress";
+import { DirectTelegram, withDirectTelegram } from "./telegram-direct";
 import { SkillLearningPreferenceStore } from "./skill-learning-preference-store";
 import { SkillMarketplaceService } from "./skill-marketplace-service";
 import { SLACK_DEV_CALLBACK_PATH, startSlackDevCallbackServer } from "./slack-dev-callback-server";
@@ -911,6 +912,8 @@ async function createMessagingServices({
     createSocket: (config) => makeWASocket(config),
     makeSignalRepository: makeOpenBotSignalRepository,
   });
+  const directTelegram = new DirectTelegram(join(app.getPath("userData"), "telegram-bot-token"));
+  const messagingIngress = withDirectTelegram(signalIngress, directTelegram);
   const messaging = new MessagingService({
     threads: service.messaging,
     agents: {
@@ -931,12 +934,12 @@ async function createMessagingServices({
     drivers: [
       slackDriver({ ingress: signalIngress }),
       discordDriver({ ingress: signalIngress }),
-      telegramDriver({ ingress: signalIngress, history: service.messaging.history }),
+      telegramDriver({ ingress: messagingIngress, history: service.messaging.history }),
       whatsAppDriver({ runtime: whatsapp }),
     ],
     downloadsRoot: join(app.getPath("userData"), "messaging-downloads"),
     statusPath: join(app.getPath("userData"), "openbot-messaging-status-v1.json"),
-    ingress: signalIngress,
+    ingress: messagingIngress,
     whatsapp,
     sidebar: sidebarLayout,
     slackApp: {
@@ -1004,6 +1007,10 @@ async function createMessagingServices({
     telegramApp: {
       createLink: () =>
         Effect.suspend(() => {
+          if (directTelegram.configured())
+            return directTelegram
+              .createLink()
+              .pipe(Effect.mapError((error) => new MessagingOperationFailed({ cause: error.cause })));
           const hostId = readHostId();
           if (!hostId)
             return Effect.fail(
@@ -1023,7 +1030,7 @@ async function createMessagingServices({
         }),
       unlink: (chatId) =>
         Effect.suspend(() => {
-          const hostId = readHostId();
+          const hostId = directTelegram.configured() ? null : readHostId();
           return hostId
             ? centralAuth
                 .unlinkTelegramChat(hostId, chatId)

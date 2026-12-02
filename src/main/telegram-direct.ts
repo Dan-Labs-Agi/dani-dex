@@ -69,6 +69,7 @@ export class DirectTelegram {
     this.#token = clean || null;
     this.#botId = "";
     this.#abort?.abort();
+    if (this.#token && this.#handler) this.#start();
     for (const listener of this.#listeners) listener();
   }
 
