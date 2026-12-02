@@ -122,7 +122,7 @@ export interface AppLoadingScreenProps {
 export function AppLoadingScreen(props: AppLoadingScreenProps) {
   const { t } = useText();
   const reducedMotion = prefersReducedMotion() || documentStillFaces();
-  const scene = untrack(() => props.scene ?? "pile");
+  const scene = untrack(() => props.scene ?? "quiet");
   const pileScene = scene === "pile";
   const seat = pileScene
     ? takeSeat(
