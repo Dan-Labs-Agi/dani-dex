@@ -1,0 +1,67 @@
+name: Android APK publish permanent
+
+# Puts the verified release-signed APK on the permanent Android links. Runs when this file changes on
+# the build branch. It checks the file hash and that the signer is the release key before it writes,
+# and it first keeps a copy of the current file under test/android/.
+on:
+  push:
+    branches:
+      - build/test-installers
+    paths:
+      - .github/workflows/android-apk-publish-permanent.yml
+
+permissions:
+  contents: read
+
+env:
+  SOURCE_URL: https://dl.dani.danlab.dev/test/android/dani-dex-signed-test-46775929935.apk
+  SOURCE_SHA256: e9bef69e5d7fec95669add7ac5bc2c4289200acc308b14a13581a9cbce5dc824
+  RELEASE_CERT_SHA256: cfa451ead6fa2e181b02fa595da1686d433ad715ce1bb7e217268964e2abdd3a
+  R2_ACCOUNT_ID: a2f714474bf94011597fd5cd1a92b56b
+  R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+  R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+
+jobs:
+  publish:
+    name: Verify and publish the signed APK
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Download and verify
+        run: |
+          set -euo pipefail
+          curl -sSf -o new.apk "$SOURCE_URL"
+          echo "$SOURCE_SHA256  new.apk" | sha256sum -c -
+          AS=$(ls $ANDROID_HOME/build-tools/*/apksigner | sort -V | tail -1)
+          "$AS" verify --print-certs new.apk | tee certs.txt
+          grep -q "$RELEASE_CERT_SHA256" certs.txt
+          curl -sSf -o old.apk https://dl.dani.danlab.dev/android/dani-dex-new.apk
+          sha256sum old.apk
+
+      - name: Keep the current file and publish
+        run: |
+          set -euo pipefail
+          pip3 install --quiet boto3
+          python3 scripts/publish-test.py --file old.apk --key "test/android/dani-dex-previous-permanent-${{ github.run_id }}.apk"
+          python3 - <<'PY'
+          import os, boto3, hashlib
+          s3 = boto3.client("s3", endpoint_url=f"https://{os.environ['R2_ACCOUNT_ID']}.r2.cloudflarestorage.com",
+                            aws_access_key_id=os.environ["R2_ACCESS_KEY_ID"],
+                            aws_secret_access_key=os.environ["R2_SECRET_ACCESS_KEY"], region_name="auto")
+          sha = hashlib.sha256(open("new.apk", "rb").read()).hexdigest()
+          for key in ("android/dani-dex-new.apk", "android/dani-dex.apk"):
+              s3.upload_file("new.apk", "dani-dex-releases", key,
+                             ExtraArgs={"ContentType": "application/vnd.android.package-archive", "CacheControl": "no-cache"})
+              print("published", key, sha)
+          PY
+
+      - name: Verify the public link
+        run: |
+          set -euo pipefail
+          curl -sSf -o check.apk https://dl.dani.danlab.dev/android/dani-dex-new.apk
+          echo "$SOURCE_SHA256  check.apk" | sha256sum -c -
