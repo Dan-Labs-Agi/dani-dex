@@ -16,17 +16,17 @@
   width: 7px;
   height: 7px;
   border-radius: var(--openbot-radius-pill);
-  background: url("../../assets/plush/ball-lilac.webp") center / contain no-repeat;
+  background: var(--openbot-accent);
   transform-origin: 50% 100%;
   animation: none;
 }
 
 .agent-row-agent-status-working .agent-row-thinking-dots i:nth-child(2) {
-  background-image: url("../../assets/plush/ball-mint.webp");
+  background: var(--openbot-success);
 }
 
 .agent-row-agent-status-working .agent-row-thinking-dots i:nth-child(3) {
-  background-image: url("../../assets/plush/ball-pink.webp");
+  background: var(--openbot-warning);
 }
 
 @media (prefers-reduced-motion: no-preference) {
