@@ -14,8 +14,8 @@ permissions:
   contents: read
 
 env:
-  SOURCE_URL: https://dl.dani.danlab.dev/test/android/dani-dex-signed-test-46775929935.apk
-  SOURCE_SHA256: e9bef69e5d7fec95669add7ac5bc2c4289200acc308b14a13581a9cbce5dc824
+  SOURCE_URL: https://dl.dani.danlab.dev/test/android/dani-dex-signed-test-46786656524.apk
+  SOURCE_SHA256: 301013f228a7ad288cec9875a6e44aeb11f50ed0b13f95e8b067e9f6a4bbca7a
   RELEASE_CERT_SHA256: cfa451ead6fa2e181b02fa595da1686d433ad715ce1bb7e217268964e2abdd3a
   R2_ACCOUNT_ID: a2f714474bf94011597fd5cd1a92b56b
   R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
