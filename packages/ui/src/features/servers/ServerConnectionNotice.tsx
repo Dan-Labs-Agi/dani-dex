@@ -297,7 +297,7 @@ export function ServerConnectionNotice(props: ServerConnectionNoticeProps) {
           <AppLoadingScreen
             label={title()}
             title={title()}
-            scene={props.loadingScene ?? "pile"}
+            scene={props.loadingScene ?? "quiet"}
             ready={props.ready}
             onExited={props.onExited}
             onMountViews={props.onMountViews}
