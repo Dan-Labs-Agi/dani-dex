@@ -90,6 +90,19 @@ export function createMacDirectUpdater(options: MacDirectUpdaterOptions): Update
   let pending: { entry: MacFeedEntry; version: string } | null = null;
   let zipPath: string | null = null;
 
+  // The update service downloads only with a token from a check, so every check hands one out.
+  const newToken = () => {
+    let cancelled = false;
+    return {
+      get cancelled() {
+        return cancelled;
+      },
+      cancel: () => {
+        cancelled = true;
+      },
+    };
+  };
+
   const info = (version: string): UpdateInfo => ({
     version,
     files: [],
@@ -113,11 +126,15 @@ export function createMacDirectUpdater(options: MacDirectUpdaterOptions): Update
         const entry = feed ? pickMacZip(feed, options.arch) : null;
         if (!feed || !entry || !isNewerRelease(feed.version, options.currentVersion)) {
           emitter.emit("update-not-available", info(feed?.version ?? options.currentVersion));
-          return { isUpdateAvailable: false, updateInfo: { version: feed?.version ?? options.currentVersion } };
+          return {
+            isUpdateAvailable: false,
+            updateInfo: { version: feed?.version ?? options.currentVersion },
+            cancellationToken: newToken(),
+          };
         }
         pending = { entry, version: feed.version };
         emitter.emit("update-available", info(feed.version));
-        return { isUpdateAvailable: true, updateInfo: { version: feed.version } };
+        return { isUpdateAvailable: true, updateInfo: { version: feed.version }, cancellationToken: newToken() };
       } catch (error) {
         emitter.emit("error", error instanceof Error ? error : new Error(String(error)));
         throw error;
