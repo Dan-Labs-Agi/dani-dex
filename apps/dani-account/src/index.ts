@@ -3,6 +3,7 @@
 // Dani Dex account + sync Worker. One Google account = one user id on mobile and desktop.
 // Secrets and provider tokens are never synced: kinds below are the only accepted ones.
 
+import { CHIEF_PNG_BASE64 } from "./brand-asset";
 import { emailStart, emailVerify } from "./emailcode";
 import { freeAccountState } from "./free-state";
 import { PRIVACY_HTML, TERMS_HTML } from "./legal";
@@ -18,6 +19,7 @@ export interface Env extends REnv {
   STATE_SECRET: string;
   RESEND_API_KEY?: string;
   MAIL_FROM?: string;
+  RESEND_API_URL?: string;
 }
 
 const CALLBACK = "https://auth.dani.danlab.dev/v1/google/callback";
@@ -239,7 +241,12 @@ export default {
     if (p === "/v1/google/start" && req.method === "GET") return googleStart(url, env);
     if (p === "/v1/google/callback" && req.method === "GET") return googleCallback(url, env);
     if (p === "/v1/auth/email/start" && req.method === "POST") return emailStart(req, env, json, apiError);
-    if (p === "/v1/auth/email/verify" && req.method === "POST") return emailVerify(req, env, json, apiError);
+    if ((p === "/v1/auth/email/verify" || p === "/v1/mobile-auth/email/verify") && req.method === "POST")
+      return emailVerify(req, env, json, apiError);
+    if (p === "/brand/chief.png" && req.method === "GET")
+      return new Response(Uint8Array.from(atob(CHIEF_PNG_BASE64), (c) => c.charCodeAt(0)), {
+        headers: { "content-type": "image/png", "cache-control": "public, max-age=86400" },
+      });
     if (p === "/v1/auth/company/start" && req.method === "POST") return companyStart(req, env);
     if (p === "/v1/auth/company/exchange" && req.method === "POST") return companyExchange(req, env);
 

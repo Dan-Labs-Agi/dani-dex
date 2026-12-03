@@ -7,6 +7,7 @@ export interface EmailEnv {
   DB: D1Database;
   RESEND_API_KEY?: string;
   MAIL_FROM?: string;
+  RESEND_API_URL?: string;
   STATE_SECRET: string;
 }
 type Json = (b: unknown, s?: number) => Response;
@@ -46,7 +47,8 @@ function sixDigits(): string {
 const validEmail = (e: string) => e.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e);
 
 function mailHtml(code: string): string {
-  return `<div style="font-family:Arial,sans-serif;max-width:420px;margin:0 auto;padding:24px;color:#101416"><h2 style="margin:0 0 12px">Your Dani Dex code</h2><p style="font-size:34px;letter-spacing:8px;font-weight:700;margin:16px 0;background:#d7ff67;padding:12px 16px;border-radius:8px;display:inline-block">${code}</p><p style="color:#555">It works for 10 minutes. If you did not ask for it, ignore this email.</p></div>`;
+  const logo = "https://auth.dani.danlab.dev/brand/chief.png";
+  return `<div style="background:#0b0b0f;padding:32px 16px"><div style="font-family:Arial,sans-serif;max-width:420px;margin:0 auto;padding:28px;background:#15151c;border-radius:16px;color:#f2f2f2;text-align:center"><img src="${logo}" alt="Dani Dex" width="96" style="display:block;margin:0 auto 16px"><h2 style="margin:0 0 8px;font-size:20px">Your Dani Dex sign-in code</h2><p style="font-size:34px;letter-spacing:8px;font-weight:700;margin:20px 0;background:#f0f0f0;color:#141414;padding:12px 16px;border-radius:10px;display:inline-block">${code}</p><p style="color:#a0a0aa;font-size:14px;margin:0">It works for 10 minutes. If you did not ask for it, ignore this email.</p></div></div>`;
 }
 
 export async function emailStart(req: Request, env: EmailEnv, json: Json, apiError: Err): Promise<Response> {
@@ -70,7 +72,7 @@ export async function emailStart(req: Request, env: EmailEnv, json: Json, apiErr
   await env.DB.prepare("INSERT INTO email_challenges(id,email,code_hash,created_at,expires_at) VALUES(?,?,?,?,?)")
     .bind(id, email, await hashCode(env, id, code), now(), expiresAt)
     .run();
-  const r = await fetch("https://api.resend.com/emails", {
+  const r = await fetch(`${env.RESEND_API_URL || "https://api.resend.com"}/emails`, {
     method: "POST",
     headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, "content-type": "application/json" },
     body: JSON.stringify({
