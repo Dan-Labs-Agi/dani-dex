@@ -244,9 +244,12 @@ export default {
     if ((p === "/v1/auth/email/verify" || p === "/v1/mobile-auth/email/verify") && req.method === "POST")
       return emailVerify(req, env, json, apiError);
     if (p === "/brand/chief.png" && req.method === "GET")
-      return new Response(Uint8Array.from(atob(CHIEF_PNG_BASE64), (c) => c.charCodeAt(0)), {
-        headers: { "content-type": "image/png", "cache-control": "public, max-age=86400" },
-      });
+      return new Response(
+        Uint8Array.from(atob(CHIEF_PNG_BASE64), (c) => c.charCodeAt(0)),
+        {
+          headers: { "content-type": "image/png", "cache-control": "public, max-age=86400" },
+        },
+      );
     if (p === "/v1/auth/company/start" && req.method === "POST") return companyStart(req, env);
     if (p === "/v1/auth/company/exchange" && req.method === "POST") return companyExchange(req, env);
 
