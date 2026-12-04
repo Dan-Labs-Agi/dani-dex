@@ -1,6 +1,6 @@
 # dani-dex team launch catalog
 
-Version v7 contains 58 Skills and 28 Agents. The `pstack` Skill installs 58 skills `pstack-<name>` with it. Four Skills and four Agents are featured on first publication. All entries show the public dani-dex logo as their creator badge, use the publisher **dani-dex**, and start with zero installs. An Agent's `routines` in `catalog.json` use the Marketplace routine shape, and the build checks them as the account service does. The schedules use the installer's timezone.
+Version v7 contains 103 Skills and 28 Agents. The `pstack` Skill installs 58 skills `pstack-<name>` with it. Four Skills and four Agents are featured on first publication. All entries show the public dani-dex logo as their creator badge, use the publisher **dani-dex**, and start with zero installs. An Agent's `routines` in `catalog.json` use the Marketplace routine shape, and the build checks them as the account service does. The schedules use the installer's timezone.
 
 Each Agent has one job and a named result, in its title. Its instructions name two input paths (a tool such as the browser, an installed plugin or the repository; else pasted or uploaded material), one approval gate, the evidence each claim needs, a fixed rubric for judgment work, and the adjacent work that belongs to another Agent. Agents with a routine install it active. A routine first reads its saved setup. With no setup, the first run sends one short setup request and later runs stay quiet; a run with nothing new calls `routine_no_update` and sends no message. The two healthchecks of Dr. Eggbot and of dr eggbot v2 still install paused. State that an Agent keeps, such as a saved site address or a care log, goes in a shared data table named for what it holds, on the user's computer.
 
@@ -133,6 +133,51 @@ Do not use the separate `skills:seed`, `agents:seed`, or `dev:seed` demo scripts
 | `debugging-and-error-recovery` | coding | addyskills |
 | `security-and-hardening` | coding | addyskills |
 | `planning-and-task-breakdown` | productivity | addyskills |
+| `tdd` | coding | pocockskills |
+| `diagnosing-bugs` | coding | pocockskills |
+| `grill-me` | productivity | pocockskills |
+| `make-interfaces-feel-better` | design | interfacefeel |
+| `accessibility-engineering` | coding | addyskills |
+| `api-and-interface-design` | coding | addyskills |
+| `ci-cd-and-automation` | automation | addyskills |
+| `code-simplification` | coding | addyskills |
+| `documentation-and-adrs` | documents | addyskills |
+| `performance-optimization` | coding | addyskills |
+| `frontend-ui-engineering` | design | addyskills |
+| `git-workflow-and-versioning` | coding | addyskills |
+| `incremental-implementation` | coding | addyskills |
+| `shipping-and-launch` | productivity | addyskills |
+| `idea-refine` | productivity | addyskills |
+| `context-engineering` | coding | addyskills |
+| `handoff` | productivity | pocockskills |
+| `teach` | research | pocockskills |
+| `improve-codebase-architecture` | coding | pocockskills |
+| `domain-modeling` | documents | pocockskills |
+| `defuddle` | research | obsidianskills |
+| `transcript` | research | ytskills |
+| `building-incident-response-playbook` | other | cyberskills |
+| `analyzing-sbom-for-supply-chain-vulnerabilities` | other | cyberskills |
+| `conducting-phishing-incident-response` | other | cyberskills |
+| `conducting-api-security-testing` | coding | cyberskills |
+| `auditing-terraform-infrastructure-for-security` | coding | cyberskills |
+| `loopy` | productivity | loopyskills |
+| `agent-reach` | research | agentreach |
+| `browser-harness` | automation | browserharness |
+| `codebase-memory-install` | coding | openbot |
+| `minions-install` | automation | openbot |
+| `skillclaw-install` | automation | openbot |
+| `oh-my-hermes-install` | automation | openbot |
+| `building-vulnerability-scanning-workflow` | other | cyberskills |
+| `building-threat-hunt-hypothesis-framework` | other | cyberskills |
+| `conducting-post-incident-lessons-learned` | documents | cyberskills |
+| `configuring-tls-1-3-for-secure-communications` | coding | cyberskills |
+| `analyzing-threat-actor-ttps-with-mitre-attack` | research | cyberskills |
+| `conducting-cloud-incident-response` | other | cyberskills |
+| `conducting-malware-incident-response` | other | cyberskills |
+| `building-incident-timeline-with-timesketch` | other | cyberskills |
+| `detecting-container-runtime-threats-with-falco` | coding | cyberskills |
+| `building-vulnerability-exception-tracking-system` | other | cyberskills |
+| `openmontage-install` | automation | openbot |
 | `pstack`, with the 58 skills `pstack-<name>` of [bundles/pstack/skills](bundles/pstack/skills) | coding | cursor |
 
 ★ Featured on first publication. Existing Featured settings are preserved on reruns.
@@ -152,3 +197,15 @@ The 35 original dani-dex team Skills use the repository PolyForm Noncommercial 1
 ## Humanizer and agent-skills
 
 `bundles/humanizer/` holds the `humanizer` Skill (its `SKILL.md` only) of [blader/humanizer](https://github.com/blader/humanizer) by Siqi Chen, pinned at commit `a32f24407364c74c812b43c15926d638bee1e072`, under the MIT License (`licenses/MIT-humanizer.txt`). `bundles/addy-skills/` holds six Skills of [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) by Addy Osmani, pinned at commit `57d90c8b288b6d87787e6451f24af6e095ef4488`, under the MIT License (`licenses/MIT-addy-skills.txt`): `spec-driven-development`, `test-driven-development`, `code-review-and-quality`, `debugging-and-error-recovery`, `security-and-hardening` and `planning-and-task-breakdown`. The folders are copied unchanged; the build shortens the frontmatter description to the marketplace limit and adds a short section to `SKILL.md`. To update, copy the new upstream folders, update the pinned commit in `catalog.json` and increase `catalogVersion`.
+
+`bundles/pocock-skills/` holds three Skills (`tdd`, `diagnosing-bugs`, `grill-me`) of [mattpocock/skills](https://github.com/mattpocock/skills) by Matt Pocock, pinned at commit `58af1d77d729302e277e034758973e42561a63f8`, under the MIT License (`licenses/MIT-pocock-skills.txt`). `bundles/interface-feel/` holds `make-interfaces-feel-better` of [jakubkrehel/make-interfaces-feel-better](https://github.com/jakubkrehel/make-interfaces-feel-better) by Jakub Krehel, pinned at commit `7e2fab591128e6d41fa03e04f4a4926136c0b3cf`, under the MIT License (`licenses/MIT-interface-feel.txt`).
+
+## More copied skills
+
+`bundles/addy-skills/` also holds twelve more Skills of addyosmani/agent-skills, and `bundles/pocock-skills/` four more of mattpocock/skills (`handoff`, `teach`, `improve-codebase-architecture`, `domain-modeling`), at the same pinned commits and licenses. `bundles/obsidian-skills/defuddle` is from [kepano/obsidian-skills](https://github.com/kepano/obsidian-skills) by Steph Ango, MIT (`licenses/MIT-obsidian-skills.txt`). It needs the free `defuddle` command line tool, and the Skill offers to install it. `bundles/youtube-skills/transcript` is from [ZeroPointRepo/youtube-skills](https://github.com/ZeroPointRepo/youtube-skills) by TranscriptAPI, MIT (`licenses/MIT-youtube-skills.txt`). It needs a free TranscriptAPI key, and the video link goes to transcriptapi.com; the Skill text says so. `bundles/cybersecurity-skills/` holds five Skills of [mukul975/Anthropic-Cybersecurity-Skills](https://github.com/mukul975/Anthropic-Cybersecurity-Skills) under the Apache License 2.0 (`licenses/Apache-2.0-cybersecurity-skills.txt`), each with LICENSE.txt and NOTICE.txt. Each upstream `LICENSE` file inside a copied folder is replaced by the bundle's LICENSE.txt.
+
+## Install-this-tool Skills
+
+`agent-reach` and `browser-harness` are copies of the Skills of [Panniantong/Agent-Reach](https://github.com/Panniantong/Agent-Reach) and [browser-use/browser-harness](https://github.com/browser-use/browser-harness) (MIT). `loopy` is from [Forward-Future/loopy](https://github.com/Forward-Future/loopy) (MIT). In `agent-reach` the English `SKILL_en.md` is the `SKILL.md`, and its version field holds the pinned commit. `codebase-memory-install`, `minions-install`, `skillclaw-install`, `oh-my-hermes-install` and `openmontage-install` are original dani-dex guides (`"toolGuide": true` in `catalog.json`, so the prompt-only rule about outside commands does not apply to them). Each names the free, open-source tool, its license and the exact install step from that project's README, and tells the agent to ask before installing and to show real output.
+
+Not included: the Composio awesome list (no license in the repository) and Resemble Detect (no public repository found). OpenMontage is AGPL-3.0. The Skill `openmontage-install` is original text that links to the project and names its license; it copies none of the project code, and the license and attribution stay with the project.

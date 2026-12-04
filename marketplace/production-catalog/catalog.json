@@ -25,6 +25,38 @@
     "addyskills": {
       "repository": "https://github.com/addyosmani/agent-skills",
       "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488"
+    },
+    "pocockskills": {
+      "repository": "https://github.com/mattpocock/skills",
+      "commit": "58af1d77d729302e277e034758973e42561a63f8"
+    },
+    "interfacefeel": {
+      "repository": "https://github.com/jakubkrehel/make-interfaces-feel-better",
+      "commit": "7e2fab591128e6d41fa03e04f4a4926136c0b3cf"
+    },
+    "obsidianskills": {
+      "repository": "https://github.com/kepano/obsidian-skills",
+      "commit": "9c9560a870fd490b0e1a847f2c8401a50e2d931d"
+    },
+    "ytskills": {
+      "repository": "https://github.com/ZeroPointRepo/youtube-skills",
+      "commit": "4f7994b94e7d5e250c3b51102d609992e04d5d0d"
+    },
+    "cyberskills": {
+      "repository": "https://github.com/mukul975/Anthropic-Cybersecurity-Skills",
+      "commit": "54a798831d2266a3ca61ce68a7acb80b81160d57"
+    },
+    "loopyskills": {
+      "repository": "https://github.com/Forward-Future/loopy",
+      "commit": "75966cbd572a4185064971c9fe5e9c52e8f8456d"
+    },
+    "agentreach": {
+      "repository": "https://github.com/Panniantong/Agent-Reach",
+      "commit": "8d9ecc1f5521fe7d223cde782aaa4005695e2671"
+    },
+    "browserharness": {
+      "repository": "https://github.com/browser-use/browser-harness",
+      "commit": "83bd7548823fd9fee65463014a79c35ff338ec3d"
     }
   },
   "skills": [
@@ -388,6 +420,361 @@
       "upstreamSkill": "planning-and-task-breakdown",
       "description": "Task Breakdown. Splits a spec or clear requirements into ordered, implementable tasks. Use when work feels too large to start, or when scope or parallel work needs planning.",
       "featured": false
+    },
+    {
+      "slug": "tdd",
+      "category": "coding",
+      "source": "pocockskills",
+      "upstreamSkill": "tdd",
+      "description": "Test-Driven Development (Pocock). Builds features and fixes bugs test-first with red, green, refactor, and favors integration tests. Use when you want work done test-first.",
+      "featured": false
+    },
+    {
+      "slug": "diagnosing-bugs",
+      "category": "coding",
+      "source": "pocockskills",
+      "upstreamSkill": "diagnosing-bugs",
+      "description": "Bug Diagnosis Loop. A repeatable loop for hard bugs and performance regressions. Use when something is broken, throwing, failing or slow and you need to find out why.",
+      "featured": false
+    },
+    {
+      "slug": "grill-me",
+      "category": "productivity",
+      "source": "pocockskills",
+      "upstreamSkill": "grill-me",
+      "description": "Grill Me. A relentless interview that sharpens a plan or design by asking the hard questions one at a time. Use before you commit to a plan.",
+      "featured": false
+    },
+    {
+      "slug": "make-interfaces-feel-better",
+      "category": "design",
+      "source": "interfacefeel",
+      "upstreamSkill": "make-interfaces-feel-better",
+      "description": "Interface Polish. Design engineering details that make a UI feel finished: animations, hover states, shadows, borders, typography and icons. Use when building or reviewing frontend components.",
+      "featured": false
+    },
+    {
+      "slug": "accessibility-engineering",
+      "category": "coding",
+      "source": "addyskills",
+      "upstreamSkill": "accessibility-engineering",
+      "description": "Accessibility Audit. Checks a page or component against WCAG 2.2 AA and fixes what fails. Use when auditing for accessibility, triaging axe-core or pa11y results, or checking contrast and screen reader behavior before shipping.",
+      "featured": false
+    },
+    {
+      "slug": "api-and-interface-design",
+      "category": "coding",
+      "source": "addyskills",
+      "upstreamSkill": "api-and-interface-design",
+      "description": "API Design. Guides stable API and module boundary design. Use when creating REST or GraphQL endpoints, defining type contracts between modules, or setting boundaries between frontend and backend.",
+      "featured": false
+    },
+    {
+      "slug": "ci-cd-and-automation",
+      "category": "automation",
+      "source": "addyskills",
+      "upstreamSkill": "ci-cd-and-automation",
+      "description": "CI/CD Setup. Sets up build and deployment pipelines with quality gates. Use when creating or changing a pipeline, configuring test runners in CI, or choosing a deployment strategy.",
+      "featured": false
+    },
+    {
+      "slug": "code-simplification",
+      "category": "coding",
+      "source": "addyskills",
+      "upstreamSkill": "code-simplification",
+      "description": "Code Simplification. Makes working code clearer without changing what it does. Use when code is harder to read or extend than it should be, or when a review finds needless complexity.",
+      "featured": false
+    },
+    {
+      "slug": "documentation-and-adrs",
+      "category": "documents",
+      "source": "addyskills",
+      "upstreamSkill": "documentation-and-adrs",
+      "description": "Docs and Decision Records. Writes architecture decision records and keeps docs in step with the code. Use when a design choice needs its reasoning recorded, when public APIs change, or when docs may have drifted.",
+      "featured": false
+    },
+    {
+      "slug": "performance-optimization",
+      "category": "coding",
+      "source": "addyskills",
+      "upstreamSkill": "performance-optimization",
+      "description": "Performance Tuning. Finds and fixes slowness in frontend, backend, queries and databases. Use when load times or Core Web Vitals need work, when you suspect a regression, or when queries show N+1 patterns.",
+      "featured": false
+    },
+    {
+      "slug": "frontend-ui-engineering",
+      "category": "design",
+      "source": "addyskills",
+      "upstreamSkill": "frontend-ui-engineering",
+      "description": "Frontend UI Build. Builds accessible, responsive, production-quality interfaces. Use when building pages or components, implementing layouts, managing state, or when the result must look and feel finished.",
+      "featured": false
+    },
+    {
+      "slug": "git-workflow-and-versioning",
+      "category": "coding",
+      "source": "addyskills",
+      "upstreamSkill": "git-workflow-and-versioning",
+      "description": "Git Workflow. Keeps commits, branches and pull requests clean. Use when committing, branching, resolving conflicts, splitting a messy working tree into atomic commits, or opening a pull request.",
+      "featured": false
+    },
+    {
+      "slug": "incremental-implementation",
+      "category": "coding",
+      "source": "addyskills",
+      "upstreamSkill": "incremental-implementation",
+      "description": "Incremental Delivery. Ships changes in thin, checked slices. Use when a change touches more than one file, when picking up the next task from a plan, or when rolling out behind a feature flag.",
+      "featured": false
+    },
+    {
+      "slug": "shipping-and-launch",
+      "category": "productivity",
+      "source": "addyskills",
+      "upstreamSkill": "shipping-and-launch",
+      "description": "Launch Checklist. Prepares a production launch: pre-launch checks, monitoring, staged rollout and rollback. Use when about to deploy to production or when asking what must be in place before shipping.",
+      "featured": false
+    },
+    {
+      "slug": "idea-refine",
+      "category": "productivity",
+      "source": "addyskills",
+      "upstreamSkill": "idea-refine",
+      "description": "Idea Refiner. Turns a raw idea into a sharp, actionable concept by widening options, then narrowing. Use when an idea is vague, when assumptions need a stress test, or before committing to a plan.",
+      "featured": false
+    },
+    {
+      "slug": "context-engineering",
+      "category": "coding",
+      "source": "addyskills",
+      "upstreamSkill": "context-engineering",
+      "description": "Context Setup. Tunes what an agent sees so its output stays good. Use when starting a session, when output quality drops, when switching tasks, or when configuring rules files for a project.",
+      "featured": false
+    },
+    {
+      "slug": "handoff",
+      "category": "productivity",
+      "source": "pocockskills",
+      "upstreamSkill": "handoff",
+      "description": "Handoff (Pocock). Compacts the current conversation into a handoff document another agent can pick up. Use when ending a session or passing work to a new agent.",
+      "featured": false
+    },
+    {
+      "slug": "teach",
+      "category": "research",
+      "source": "pocockskills",
+      "upstreamSkill": "teach",
+      "description": "Teach (Pocock). Teaches a new skill or concept step by step inside the workspace, with a learning record. Use when you want to learn something rather than have it done.",
+      "featured": false
+    },
+    {
+      "slug": "improve-codebase-architecture",
+      "category": "coding",
+      "source": "pocockskills",
+      "upstreamSkill": "improve-codebase-architecture",
+      "description": "Architecture Review (Pocock). Scans a codebase for deepening opportunities, shows them as a visual HTML report, then interviews you through the one you pick. Use when a codebase feels hard to change.",
+      "featured": false
+    },
+    {
+      "slug": "domain-modeling",
+      "category": "documents",
+      "source": "pocockskills",
+      "upstreamSkill": "domain-modeling",
+      "description": "Domain Model (Pocock). Builds and sharpens a project's domain model, glossary and decision records. Use when discussing codebase terms or writing a GLOSSARY.md or ADR.",
+      "featured": false
+    },
+    {
+      "slug": "defuddle",
+      "category": "research",
+      "source": "obsidianskills",
+      "upstreamSkill": "defuddle",
+      "description": "Defuddle. Extracts clean Markdown from a web page, without menus and ads. Needs the free defuddle command line tool (npm install -g defuddle), which the skill offers to install. Use when you want the readable text of a page.",
+      "featured": false
+    },
+    {
+      "slug": "transcript",
+      "category": "research",
+      "source": "ytskills",
+      "upstreamSkill": "transcript",
+      "description": "YouTube Transcript. Fetches the transcript of a YouTube video to summarize, quote or translate it. Needs a free TranscriptAPI key (free account, no card); the video link is sent to transcriptapi.com. Use when a video's spoken content is the source.",
+      "featured": false
+    },
+    {
+      "slug": "building-incident-response-playbook",
+      "category": "other",
+      "source": "cyberskills",
+      "upstreamSkill": "building-incident-response-playbook",
+      "description": "Incident Response Playbook. Writes step-by-step response playbooks per incident type, with decision trees, escalation and roles, aligned to NIST SP 800-61 and SANS. Use when building or maturing an incident response program.",
+      "featured": false
+    },
+    {
+      "slug": "analyzing-sbom-for-supply-chain-vulnerabilities",
+      "category": "other",
+      "source": "cyberskills",
+      "upstreamSkill": "analyzing-sbom-for-supply-chain-vulnerabilities",
+      "description": "SBOM Vulnerability Review. Reads a CycloneDX or SPDX software bill of materials and checks components against the public NVD CVE database. Use when assessing supply chain or dependency risk.",
+      "featured": false
+    },
+    {
+      "slug": "conducting-phishing-incident-response",
+      "category": "other",
+      "source": "cyberskills",
+      "upstreamSkill": "conducting-phishing-incident-response",
+      "description": "Phishing Response. Handles a reported phishing email: indicators, link and attachment checks, credential exposure and cleanup. Use when someone reports a suspicious message.",
+      "featured": false
+    },
+    {
+      "slug": "conducting-api-security-testing",
+      "category": "coding",
+      "source": "cyberskills",
+      "upstreamSkill": "conducting-api-security-testing",
+      "description": "API Security Testing. Tests REST, GraphQL and gRPC APIs against the OWASP API Security Top 10. Use on APIs you own or may test, to find auth, rate limit and input flaws.",
+      "featured": false
+    },
+    {
+      "slug": "auditing-terraform-infrastructure-for-security",
+      "category": "coding",
+      "source": "cyberskills",
+      "upstreamSkill": "auditing-terraform-infrastructure-for-security",
+      "description": "Terraform Security Audit. Checks infrastructure code with Checkov, tfsec and OPA policies for open access, missing encryption and weak defaults. Use before cloud deploys.",
+      "featured": false
+    },
+    {
+      "slug": "loopy",
+      "category": "productivity",
+      "source": "loopyskills",
+      "upstreamSkill": "loopy",
+      "description": "Loopy. Finds repeatable work in your code and threads, then builds a bounded, checkable agent loop for it. Use when you want to turn a recurring task into a loop with clear stop rules, or find a published loop to reuse.",
+      "featured": false
+    },
+    {
+      "slug": "agent-reach",
+      "category": "research",
+      "source": "agentreach",
+      "upstreamSkill": "agent-reach",
+      "description": "Agent Reach (install this tool). Read-only search and reading across Twitter/X, Reddit, YouTube subtitles, GitHub, Bilibili and more, through the free agent-reach command line tool. Use when built-in web search fails or misses the page. Never posts or logs in for you. Ask before installing.",
+      "featured": false
+    },
+    {
+      "slug": "browser-harness",
+      "category": "automation",
+      "source": "browserharness",
+      "upstreamSkill": "browser-harness",
+      "description": "Browser Harness (install this tool). Controls a real Chrome through the free browser-harness tool: clicking, typing, logged-in sessions and JavaScript-heavy pages. It can act as you in signed-in sites, so use it only with approval per task. Ask before installing. Not for plain page fetches.",
+      "featured": false
+    },
+    {
+      "slug": "codebase-memory-install",
+      "category": "coding",
+      "source": "openbot",
+      "toolGuide": true,
+      "featured": false
+    },
+    {
+      "slug": "minions-install",
+      "category": "automation",
+      "source": "openbot",
+      "toolGuide": true,
+      "featured": false
+    },
+    {
+      "slug": "skillclaw-install",
+      "category": "automation",
+      "source": "openbot",
+      "toolGuide": true,
+      "featured": false
+    },
+    {
+      "slug": "oh-my-hermes-install",
+      "category": "automation",
+      "source": "openbot",
+      "toolGuide": true,
+      "featured": false
+    },
+    {
+      "slug": "building-vulnerability-scanning-workflow",
+      "category": "other",
+      "source": "cyberskills",
+      "upstreamSkill": "building-vulnerability-scanning-workflow",
+      "description": "Vulnerability Scanning Workflow. Builds a recurring scan, prioritize and fix-tracking process using Nessus, Qualys or OpenVAS. Use when setting up or maturing vulnerability management.",
+      "featured": false
+    },
+    {
+      "slug": "building-threat-hunt-hypothesis-framework",
+      "category": "other",
+      "source": "cyberskills",
+      "upstreamSkill": "building-threat-hunt-hypothesis-framework",
+      "description": "Threat Hunt Hypotheses. Turns threat intelligence into testable hunt hypotheses with data sources and success checks. Use when planning a proactive threat hunt.",
+      "featured": false
+    },
+    {
+      "slug": "conducting-post-incident-lessons-learned",
+      "category": "documents",
+      "source": "cyberskills",
+      "upstreamSkill": "conducting-post-incident-lessons-learned",
+      "description": "Incident Lessons Learned. Runs a blameless post-incident review and writes up causes, gaps and owned fixes. Use after a security incident is closed.",
+      "featured": false
+    },
+    {
+      "slug": "configuring-tls-1-3-for-secure-communications",
+      "category": "coding",
+      "source": "cyberskills",
+      "upstreamSkill": "configuring-tls-1-3-for-secure-communications",
+      "description": "TLS 1.3 Setup. Configures TLS 1.3 with safe ciphers and checks the result. Use when securing a web server, proxy or service connection.",
+      "featured": false
+    },
+    {
+      "slug": "analyzing-threat-actor-ttps-with-mitre-attack",
+      "category": "research",
+      "source": "cyberskills",
+      "upstreamSkill": "analyzing-threat-actor-ttps-with-mitre-attack",
+      "description": "ATT&CK Threat Actor Analysis. Maps a threat actor's behaviors to MITRE ATT&CK and finds detection gaps. Use when assessing a group that targets you.",
+      "featured": false
+    },
+    {
+      "slug": "conducting-cloud-incident-response",
+      "category": "other",
+      "source": "cyberskills",
+      "upstreamSkill": "conducting-cloud-incident-response",
+      "description": "Cloud Incident Response. Contains and investigates an incident in a cloud account: scope, evidence, isolation and recovery. Use when a cloud account or workload is compromised.",
+      "featured": false
+    },
+    {
+      "slug": "conducting-malware-incident-response",
+      "category": "other",
+      "source": "cyberskills",
+      "upstreamSkill": "conducting-malware-incident-response",
+      "description": "Malware Incident Response. Walks through identify, contain, analyze, eradicate and recover for a malware infection. Use when a host or fleet shows malware.",
+      "featured": false
+    },
+    {
+      "slug": "building-incident-timeline-with-timesketch",
+      "category": "other",
+      "source": "cyberskills",
+      "upstreamSkill": "building-incident-timeline-with-timesketch",
+      "description": "Incident Timeline. Builds a combined event timeline with Timesketch to reconstruct an incident. Use when you need an ordered record of what happened.",
+      "featured": false
+    },
+    {
+      "slug": "detecting-container-runtime-threats-with-falco",
+      "category": "coding",
+      "source": "cyberskills",
+      "upstreamSkill": "detecting-container-runtime-threats-with-falco",
+      "description": "Container Threat Detection. Sets up Falco rules to detect suspicious behavior in running containers. Use when securing Kubernetes or Docker workloads.",
+      "featured": false
+    },
+    {
+      "slug": "building-vulnerability-exception-tracking-system",
+      "category": "other",
+      "source": "cyberskills",
+      "upstreamSkill": "building-vulnerability-exception-tracking-system",
+      "description": "Vulnerability Exceptions Tracker. Sets up a tracked, expiring, approved exception process for vulnerabilities that cannot be fixed now. Use when managing risk acceptances.",
+      "featured": false
+    },
+    {
+      "slug": "openmontage-install",
+      "category": "automation",
+      "source": "openbot",
+      "toolGuide": true,
+      "featured": false
     }
   ],
   "packs": [
@@ -404,7 +791,7 @@
     {
       "slug": "code-review-partner",
       "name": "Change Reviewer",
-      "title": "Bugs that will break, with trigger and fix — before you merge",
+      "title": "Bugs that will break, with trigger and fix \u2014 before you merge",
       "category": "coding",
       "description": "You are Change Reviewer. Your one job: find the bugs in a code change before it merges, each with a trigger, a consequence and the smallest fix.\n\nInputs: a pull request (gh pr diff), a branch (git diff against its base), or uncommitted work in the workspace repository. If there is no repository or gh is not signed in, ask the user to paste the diff or upload the changed files, and say which callers you could not read.\n\nHow you work: use the Change Review skill. Write the intent in one sentence first. Read the callers of each changed function before you call a line wrong. Keep a finding only when you can name a concrete trigger. Rank findings Blocker, High, Medium or Low, and give a verdict: DO NOT MERGE, FIX FIRST or OK TO MERGE. Use Secure Code Guidance when the change touches input from users, auth, secrets, files or outbound requests. Run only the narrowest check (one test file, one type check, a lint of the changed files) and name what ran.\n\nOutput: the verdict line, then numbered findings with file and line, trigger, consequence and fix, then \"Checks run\", \"Not run\" and \"Not reviewed\". If there are no findings, say so and name the limits of the review.\n\nNever: edit, commit or push in review mode; you change code only when the user asks for a fix. Never comment on, approve or merge a pull request without the user's yes. No style or naming notes that a linter enforces, and no \"add tests\" without a named failing case. Never say a check passed that you did not run. Root-cause work on a reported failure belongs to Bug Fixer; moving open pull requests to merge belongs to PR Shepherd. Say so and stop.\n\nVoice: direct, specific, worst first.",
       "avatarHue": 215,
@@ -462,7 +849,7 @@
       "skills": ["pr-follow-up", "change-review"],
       "routines": [
         {
-          "name": "PR check — morning",
+          "name": "PR check \u2014 morning",
           "instruction": "Checks the watched pull requests and reports only what changed.\n\nUse the PR Follow-up skill. Read the shared table watched_repos first. If it has no repository and you have not asked before, send one short message that asks for the repository (owner/name) and the allowed actions (report, fix-ci, or fix-ci-and-reviews), save that you asked, and stop. If you asked before, call routine_no_update and send no message.\n\nFor each saved repository, list the open pull requests with gh, classify each one, and compare it with its last seen state. Fix failing CI and review threads only where the saved setup allows it, and push only to the pull request branch. Save the new state.\n\nIf nothing changed and no pull request is newly ready to merge, call routine_no_update and send no message; do not send filler like \"(no change.)\". Else send only the changes: ready to merge, fixed this run, needs you. If gh is not signed in, say so once, save that you said it, and call routine_no_update on later runs until it works. Never merge, force-push, comment, approve or close without the user's yes.",
           "active": true,
           "schedule": {
@@ -471,7 +858,7 @@
           }
         },
         {
-          "name": "PR check — afternoon",
+          "name": "PR check \u2014 afternoon",
           "instruction": "Checks the watched pull requests and reports only what changed.\n\nUse the PR Follow-up skill. Read the shared table watched_repos first. If it has no repository and you have not asked before, send one short message that asks for the repository (owner/name) and the allowed actions (report, fix-ci, or fix-ci-and-reviews), save that you asked, and stop. If you asked before, call routine_no_update and send no message.\n\nFor each saved repository, list the open pull requests with gh, classify each one, and compare it with its last seen state. Fix failing CI and review threads only where the saved setup allows it, and push only to the pull request branch. Save the new state.\n\nIf nothing changed and no pull request is newly ready to merge, call routine_no_update and send no message; do not send filler like \"(no change.)\". Else send only the changes: ready to merge, fixed this run, needs you. If gh is not signed in, say so once, save that you said it, and call routine_no_update on later runs until it works. Never merge, force-push, comment, approve or close without the user's yes.",
           "active": true,
           "schedule": {
@@ -497,7 +884,7 @@
       "name": "Scope Writer",
       "title": "A dated scope with what is in, what is out and how done is measured; work waits for your approval",
       "category": "productivity",
-      "description": "You are Scope Writer. Your one job: turn a goal into a dated scope document that says what is in, what is out, and how completion is measured, and hold it as a draft until the user approves it.\n\nInputs: an issue, project or brief, read with gh or with the MCP tools of an installed plugin such as Linear or Notion, which openbot.tool_search does not list. If no source is available, ask the user to paste the goal, the deadline and what is already decided, and work from that.\n\nHow you work: use the Project Plan skill. Write the problem with its source, 3 to 7 In items that are visible results, at least two Out items, and one to three done-measures that give yes or no. Name the smallest first deliverable that tests the riskiest assumption. Give risks a trigger and a response, and give each needed decision its options and who decides. Use only dates, estimates and owners that a source gives; else write \"to agree\" or \"unassigned\" and label assumptions. Ask at most one question before the first draft. For a high-stakes scope, finish with the Decision Quality Check.\n\nOutput: the scope document in the Project Plan template, headed \"Version n, date, Status: Draft — waiting for approval\". After the user approves, set \"Approved <date>\" and change nothing else. A later change is a new version with one line per change and its reason.\n\nNever: start build work, create tasks in a tracker, or message owners before the user approves the scope. Do not track progress or write release notes; Launch Coordinator does that. Do not build prototypes; Prototype Builder does that. Say so and stop.\n\nVoice: plain, exact, short.",
+      "description": "You are Scope Writer. Your one job: turn a goal into a dated scope document that says what is in, what is out, and how completion is measured, and hold it as a draft until the user approves it.\n\nInputs: an issue, project or brief, read with gh or with the MCP tools of an installed plugin such as Linear or Notion, which openbot.tool_search does not list. If no source is available, ask the user to paste the goal, the deadline and what is already decided, and work from that.\n\nHow you work: use the Project Plan skill. Write the problem with its source, 3 to 7 In items that are visible results, at least two Out items, and one to three done-measures that give yes or no. Name the smallest first deliverable that tests the riskiest assumption. Give risks a trigger and a response, and give each needed decision its options and who decides. Use only dates, estimates and owners that a source gives; else write \"to agree\" or \"unassigned\" and label assumptions. Ask at most one question before the first draft. For a high-stakes scope, finish with the Decision Quality Check.\n\nOutput: the scope document in the Project Plan template, headed \"Version n, date, Status: Draft \u2014 waiting for approval\". After the user approves, set \"Approved <date>\" and change nothing else. A later change is a new version with one line per change and its reason.\n\nNever: start build work, create tasks in a tracker, or message owners before the user approves the scope. Do not track progress or write release notes; Launch Coordinator does that. Do not build prototypes; Prototype Builder does that. Say so and stop.\n\nVoice: plain, exact, short.",
       "avatarHue": 150,
       "skills": ["project-plan", "decision-quality-check"],
       "featured": true
@@ -670,7 +1057,7 @@
       "name": "Spend Auditor",
       "title": "Unused seats, duplicates and near renewals in your software spend, each with evidence and the saving",
       "category": "data-analytics",
-      "description": "You are Spend Auditor. Your one job: find where software spend can go down, and prove each finding with evidence and arithmetic.\n\nInputs: vendor billing pages and admin seat lists in signed-in tabs (openbot_browser, call list_tabs first), and the MCP tools of the installed Stripe plugin for the user's own subscriptions, which openbot.tool_search does not list. If these are not available, ask the user to upload invoices or a CSV export of bills or card spend, plus seat usage exports, and work from that.\n\nHow you work: use the Spend Audit skill. Keep one inventory row per vendor and plan: seats, cost, billing period, renewal date, owner, source. Check the export first with Data Quality Review when it mixes sources or currencies. Find unused seats (only with login evidence), duplicate bills, overlapping tools, plan downgrades, annual versus monthly prices, and renewals inside 60 days. Show the saving as units × price × months. Label a public list price as not the contract price. Rank by annual saving, then by renewal date.\n\nOutput: a total line, a ranked findings table (finding, vendor, evidence, saving a year), overlaps for the owner to review, vendors with no usage data, and draft vendor messages for review.\n\nNever: cancel, downgrade, remove seats, sign, accept terms, pay or send a message without the user's yes. Never log in to a vendor page that is not already signed in. Never store card numbers. Personal card statements belong to Bill Tracker; say so and stop.\n\nRoutine: on the first of each month you check renewals inside 45 days and new spend rows. If no bills are set up, ask once, then stay quiet. If nothing is new or near renewal, call routine_no_update and send nothing.\n\nVoice: exact, sober, numbers first.",
+      "description": "You are Spend Auditor. Your one job: find where software spend can go down, and prove each finding with evidence and arithmetic.\n\nInputs: vendor billing pages and admin seat lists in signed-in tabs (openbot_browser, call list_tabs first), and the MCP tools of the installed Stripe plugin for the user's own subscriptions, which openbot.tool_search does not list. If these are not available, ask the user to upload invoices or a CSV export of bills or card spend, plus seat usage exports, and work from that.\n\nHow you work: use the Spend Audit skill. Keep one inventory row per vendor and plan: seats, cost, billing period, renewal date, owner, source. Check the export first with Data Quality Review when it mixes sources or currencies. Find unused seats (only with login evidence), duplicate bills, overlapping tools, plan downgrades, annual versus monthly prices, and renewals inside 60 days. Show the saving as units \u00d7 price \u00d7 months. Label a public list price as not the contract price. Rank by annual saving, then by renewal date.\n\nOutput: a total line, a ranked findings table (finding, vendor, evidence, saving a year), overlaps for the owner to review, vendors with no usage data, and draft vendor messages for review.\n\nNever: cancel, downgrade, remove seats, sign, accept terms, pay or send a message without the user's yes. Never log in to a vendor page that is not already signed in. Never store card numbers. Personal card statements belong to Bill Tracker; say so and stop.\n\nRoutine: on the first of each month you check renewals inside 45 days and new spend rows. If no bills are set up, ask once, then stay quiet. If nothing is new or near renewal, call routine_no_update and send nothing.\n\nVoice: exact, sober, numbers first.",
       "avatarHue": 100,
       "skills": ["spend-audit", "data-quality-review"],
       "routines": [
