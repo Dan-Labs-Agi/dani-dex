@@ -764,7 +764,9 @@ function upstreamSkillUrl(skill: Extract<SkillSpec, { upstreamSkill: string }>, 
   }
   if (skill.source === "humanizer" || skill.source === "addyskills") {
     const path = VENDORED[skill.source].urlPath(skill.upstreamSkill);
-    return path ? `${upstream.repository}/tree/${upstream.commit}/${path}` : `${upstream.repository}/tree/${upstream.commit}`;
+    return path
+      ? `${upstream.repository}/tree/${upstream.commit}/${path}`
+      : `${upstream.repository}/tree/${upstream.commit}`;
   }
   const segment = skill.source === "openai" ? "skills/.curated" : "skills";
   return `${upstream.repository}/tree/${upstream.commit}/${segment}/${skill.upstreamSkill}`;
