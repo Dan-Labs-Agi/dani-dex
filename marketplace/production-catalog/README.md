@@ -126,13 +126,13 @@ Do not use the separate `skills:seed`, `agents:seed`, or `dev:seed` demo scripts
 | [routine-healthcheck](skills/routine-healthcheck/SKILL.md) | automation | openbot |
 | [agent-chat-healthcheck](skills/agent-chat-healthcheck/SKILL.md) | automation | openbot |
 | [working-with-teammate-agents](skills/working-with-teammate-agents/SKILL.md) | automation | openbot |
-| [humanizer](skills/humanizer/SKILL.md) | documents | humanizer |
-| [spec-driven-development](skills/spec-driven-development/SKILL.md) | coding | addyskills |
-| [test-driven-development](skills/test-driven-development/SKILL.md) | coding | addyskills |
-| [code-review-and-quality](skills/code-review-and-quality/SKILL.md) | coding | addyskills |
-| [debugging-and-error-recovery](skills/debugging-and-error-recovery/SKILL.md) | coding | addyskills |
-| [security-and-hardening](skills/security-and-hardening/SKILL.md) | coding | addyskills |
-| [planning-and-task-breakdown](skills/planning-and-task-breakdown/SKILL.md) | productivity | addyskills |
+| `humanizer` | documents | humanizer |
+| `spec-driven-development` | coding | addyskills |
+| `test-driven-development` | coding | addyskills |
+| `code-review-and-quality` | coding | addyskills |
+| `debugging-and-error-recovery` | coding | addyskills |
+| `security-and-hardening` | coding | addyskills |
+| `planning-and-task-breakdown` | productivity | addyskills |
 | `pstack`, with the 58 skills `pstack-<name>` of [bundles/pstack/skills](bundles/pstack/skills) | coding | cursor |
 
 ★ Featured on first publication. Existing Featured settings are preserved on reruns.
