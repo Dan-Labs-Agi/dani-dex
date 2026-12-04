@@ -4198,6 +4198,7 @@ export async function createApplicationServices({
   const fishSpeechKeys = await speechKeyStore("fish");
   const gradiumSpeechKeys = await speechKeyStore("gradium");
   const sarvamSpeechKeys = await speechKeyStore("sarvam");
+  const geminiSpeechKeys = await speechKeyStore("gemini");
   const voiceModelFetch = (input: string | URL | Request, init?: RequestInit) =>
     net.fetch(input instanceof URL ? input.href : input, init);
   const voice = new VoiceTranscriptionService({
@@ -4259,6 +4260,7 @@ export async function createApplicationServices({
       fish: fishSpeechKeys,
       gradium: gradiumSpeechKeys,
       sarvam: sarvamSpeechKeys,
+      gemini: geminiSpeechKeys,
     },
     modelFetch: voiceModelFetch,
   });

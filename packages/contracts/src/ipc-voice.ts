@@ -438,7 +438,7 @@ export function modelLanguage(model: VoiceModelInfo, language: VoiceLanguage): V
 export const SPEECH_MODEL_ID = "supertonic-3";
 export type LocalSpeechModelId = typeof SPEECH_MODEL_ID;
 
-export const SPEECH_KEY_PROVIDERS = ["elevenlabs", "xai", "cartesia", "fish", "gradium", "sarvam"] as const;
+export const SPEECH_KEY_PROVIDERS = ["elevenlabs", "xai", "cartesia", "fish", "gradium", "sarvam", "gemini"] as const;
 export type SpeechKeyProvider = (typeof SPEECH_KEY_PROVIDERS)[number];
 
 export const DICTATION_KEY_PROVIDERS = ["elevenlabs", "groq", "cartesia", "fish", "gradium"] as const;
@@ -454,6 +454,7 @@ export const VOICE_KEY_PROVIDER_NAMES: Record<VoiceKeyProvider, string> = {
   fish: "Fish Audio",
   gradium: "Gradium",
   sarvam: "Sarvam",
+  gemini: "Google Gemini",
 };
 
 export const CLOUD_SPEECH_MODEL_IDS = [
@@ -467,6 +468,7 @@ export const CLOUD_SPEECH_MODEL_IDS = [
   "fish-audio",
   "gradium-tts",
   "sarvam-bulbul",
+  "gemini-tts",
 ] as const;
 export type CloudSpeechModelId = (typeof CLOUD_SPEECH_MODEL_IDS)[number];
 
@@ -490,6 +492,7 @@ export const CLOUD_SPEECH_MODELS: readonly CloudSpeechModelInfo[] = [
   { id: "fish-audio", provider: "fish", name: "Fish Audio" },
   { id: "gradium-tts", provider: "gradium", name: "Gradium" },
   { id: "sarvam-bulbul", provider: "sarvam", name: "Bulbul" },
+  { id: "gemini-tts", provider: "gemini", name: "Gemini Voice" },
 ];
 
 export function cloudSpeechModel(id: SpeechModelId): CloudSpeechModelInfo | undefined {

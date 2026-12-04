@@ -737,6 +737,8 @@ export const messages = defineMessages("settings", {
     "Sends the reply text to Gradium. Uses your own API key, and Gradium bills each use.",
   "settings.voice.speech.model.sarvam.description":
     "Sends the reply text to Sarvam. Uses your own API key, and Sarvam bills each use.",
+  "settings.voice.speech.model.gemini.description":
+    "Sends the reply text to Google Gemini. Uses your own API key from Google AI Studio, which has a free tier.",
   "settings.voice.speech.serverSpeaks": "Your voice server reads replies aloud now.",
   "settings.voice.speech.section": "Spoken replies",
   "settings.voice.speech.model.description": "Reads replies aloud on this computer, in 31 languages.",

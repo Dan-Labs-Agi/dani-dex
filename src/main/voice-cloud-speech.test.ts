@@ -65,6 +65,16 @@ describe("bring-your-own-key speech providers", () => {
     expect(seen[0]?.url).toBe("https://api.sarvam.ai/text-to-speech");
     expect(JSON.stringify(seen[0]?.init?.headers)).toContain("test-key");
   });
+  it("sends Gemini its key and reads the inline audio", async () => {
+    const body = JSON.stringify({
+      candidates: [{ content: { parts: [{ inlineData: { data: pcm.toString("base64") } }] } }],
+    });
+    const { audio, seen } = run("gemini-tts", () => new Response(body));
+    const result = await audio;
+    expect(seen[0]?.url).toContain("generativelanguage.googleapis.com");
+    expect(JSON.stringify(seen[0]?.init?.headers)).toContain("test-key");
+    expect(Buffer.from(result.pcm).equals(pcm)).toBe(true);
+  });
 });
 
 describe("wav helpers", () => {
