@@ -17,6 +17,14 @@
     "seedskill": {
       "repository": "https://github.com/Jakeschincariol/seed-skill",
       "commit": "fde88957238bd3bc28e80e1fe0b252a64507b108"
+    },
+    "humanizer": {
+      "repository": "https://github.com/blader/humanizer",
+      "commit": "a32f24407364c74c812b43c15926d638bee1e072"
+    },
+    "addyskills": {
+      "repository": "https://github.com/addyosmani/agent-skills",
+      "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488"
     }
   },
   "skills": [
@@ -323,6 +331,62 @@
       "source": "seedskill",
       "upstreamSkill": "seed-updates",
       "description": "Investor Updates. Writes a monthly investor update from your numbers: a short summary, each metric with its month-over-month change, wins, misses and asks.",
+      "featured": false
+    },
+    {
+      "slug": "humanizer",
+      "category": "documents",
+      "source": "humanizer",
+      "upstreamSkill": "humanizer",
+      "description": "Humanizer. Rewrites AI-sounding text so it reads like the writer, without changing what it says. Use when editing prose for stock AI phrasing, filler, inflated claims or forced contrasts.",
+      "featured": false
+    },
+    {
+      "slug": "spec-driven-development",
+      "category": "coding",
+      "source": "addyskills",
+      "upstreamSkill": "spec-driven-development",
+      "description": "Spec First. Writes the spec before any code: objectives, scope and requirements. Use when starting a feature or change and no specification exists, or when requirements are vague.",
+      "featured": false
+    },
+    {
+      "slug": "test-driven-development",
+      "category": "coding",
+      "source": "addyskills",
+      "upstreamSkill": "test-driven-development",
+      "description": "Test First. Drives work with the red, green, refactor loop and proves code works. Use when implementing logic, fixing a bug or changing behavior.",
+      "featured": false
+    },
+    {
+      "slug": "code-review-and-quality",
+      "category": "coding",
+      "source": "addyskills",
+      "upstreamSkill": "code-review-and-quality",
+      "description": "Multi-Axis Code Review. Reviews a change across several quality dimensions before it merges. Use when reviewing a diff or pull request, your own or someone else's.",
+      "featured": false
+    },
+    {
+      "slug": "debugging-and-error-recovery",
+      "category": "coding",
+      "source": "addyskills",
+      "upstreamSkill": "debugging-and-error-recovery",
+      "description": "Root-Cause Debugging. A systematic way to find what broke and why. Use when tests fail, a build breaks, behavior differs from what you expect, or an error appears.",
+      "featured": false
+    },
+    {
+      "slug": "security-and-hardening",
+      "category": "coding",
+      "source": "addyskills",
+      "upstreamSkill": "security-and-hardening",
+      "description": "Security Hardening. Checks code against common vulnerabilities, including the OWASP Top Ten. Use when handling user input, sign-in, stored data or outside integrations.",
+      "featured": false
+    },
+    {
+      "slug": "planning-and-task-breakdown",
+      "category": "productivity",
+      "source": "addyskills",
+      "upstreamSkill": "planning-and-task-breakdown",
+      "description": "Task Breakdown. Splits a spec or clear requirements into ordered, implementable tasks. Use when work feels too large to start, or when scope or parallel work needs planning.",
       "featured": false
     }
   ],
