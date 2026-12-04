@@ -876,7 +876,7 @@ function upstreamSkillUrl(skill: Extract<SkillSpec, { upstreamSkill: string }>, 
   if (skill.source === "cursor" || skill.source === "seedskill") {
     return `${upstream.repository}/tree/${upstream.commit}/${skill.upstreamSkill}`;
   }
-  if (isVendored(skill.source) && skill.source !== "seedskill") {
+  if (isVendored(skill.source)) {
     const path = VENDORED[skill.source].urlPath(skill.upstreamSkill);
     return path
       ? `${upstream.repository}/tree/${upstream.commit}/${path}`
