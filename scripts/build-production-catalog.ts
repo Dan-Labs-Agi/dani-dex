@@ -33,11 +33,23 @@ interface UpstreamSource {
 }
 
 type PackProvider = "openai" | "anthropic" | "cursor";
-type VendoredProvider = "seedskill" | "humanizer" | "addyskills";
+type VendoredProvider =
+  | "seedskill"
+  | "humanizer"
+  | "addyskills"
+  | "pocockskills"
+  | "interfacefeel"
+  | "obsidianskills"
+  | "ytskills"
+  | "cyberskills"
+  | "loopyskills"
+  | "agentreach"
+  | "browserharness";
 type UpstreamProvider = PackProvider | VendoredProvider;
 
 interface VendoredInfo {
   dir: string;
+  license: "MIT" | "Apache-2.0";
   licenseFile: string;
   author: string;
   copyright: string;
@@ -46,9 +58,16 @@ interface VendoredInfo {
 }
 
 const LICENSE_NOTE = "The license and notice are in `LICENSE.txt` and `NOTICE.txt` in this skill's folder.";
+const AGENT_REACH_PATHS: Record<string, string> = { "agent-reach": "agent_reach/skill" };
+const POCOCK_FOLDERS: Record<string, string> = {
+  "grill-me": "productivity",
+  handoff: "productivity",
+  teach: "productivity",
+};
 const VENDORED: Record<VendoredProvider, VendoredInfo> = {
   seedskill: {
     dir: "seed-skill",
+    license: "MIT",
     licenseFile: "MIT.txt",
     author: "Jake Schincariol",
     copyright: "2026 Jake Schincariol",
@@ -62,6 +81,7 @@ const VENDORED: Record<VendoredProvider, VendoredInfo> = {
   },
   humanizer: {
     dir: "humanizer",
+    license: "MIT",
     licenseFile: "MIT-humanizer.txt",
     author: "Siqi Chen",
     copyright: "2025 Siqi Chen",
@@ -70,11 +90,93 @@ const VENDORED: Record<VendoredProvider, VendoredInfo> = {
   },
   addyskills: {
     dir: "addy-skills",
+    license: "MIT",
     licenseFile: "MIT-addy-skills.txt",
     author: "Addy Osmani",
     copyright: "2025 Addy Osmani",
     urlPath: (skill) => `skills/${skill}`,
     notes: [LICENSE_NOTE],
+  },
+  pocockskills: {
+    dir: "pocock-skills",
+    license: "MIT",
+    licenseFile: "MIT-pocock-skills.txt",
+    author: "Matt Pocock",
+    copyright: "2026 Matt Pocock",
+    urlPath: (skill) => `skills/${POCOCK_FOLDERS[skill] ?? "engineering"}/${skill}`,
+    notes: [LICENSE_NOTE],
+  },
+  interfacefeel: {
+    dir: "interface-feel",
+    license: "MIT",
+    licenseFile: "MIT-interface-feel.txt",
+    author: "Jakub Krehel",
+    copyright: "2026 Jakub Krehel",
+    urlPath: (skill) => `skills/${skill}`,
+    notes: [LICENSE_NOTE],
+  },
+  obsidianskills: {
+    dir: "obsidian-skills",
+    license: "MIT",
+    licenseFile: "MIT-obsidian-skills.txt",
+    author: "Steph Ango",
+    copyright: "2026 Steph Ango (@kepano)",
+    urlPath: (skill) => `plugins/obsidian/skills/${skill}`,
+    notes: [LICENSE_NOTE],
+  },
+  ytskills: {
+    dir: "youtube-skills",
+    license: "MIT",
+    licenseFile: "MIT-youtube-skills.txt",
+    author: "TranscriptAPI",
+    copyright: "2026 TranscriptAPI",
+    urlPath: (skill) => `skills/${skill}`,
+    notes: [
+      "This skill calls the TranscriptAPI.com service. It needs a free TranscriptAPI key (a free account, no card). The video ID or link you ask about is sent to transcriptapi.com. Nothing else leaves the computer.",
+      LICENSE_NOTE,
+    ],
+  },
+  cyberskills: {
+    dir: "cybersecurity-skills",
+    license: "Apache-2.0",
+    licenseFile: "Apache-2.0-cybersecurity-skills.txt",
+    author: "mukul975",
+    copyright: "2026 mukul975",
+    urlPath: (skill) => `skills/${skill}`,
+    notes: ["Use it only on systems and accounts you own or are allowed to test.", LICENSE_NOTE],
+  },
+  loopyskills: {
+    dir: "loopy-skills",
+    license: "MIT",
+    licenseFile: "MIT-loopy-skills.txt",
+    author: "Forward Future",
+    copyright: "2026 Forward Future",
+    urlPath: (skill) => `skills/${skill}`,
+    notes: [LICENSE_NOTE],
+  },
+  agentreach: {
+    dir: "agent-reach-skill",
+    license: "MIT",
+    licenseFile: "MIT-agent-reach.txt",
+    author: "Agent Eyes",
+    copyright: "2025 Agent Eyes",
+    urlPath: (skill) => AGENT_REACH_PATHS[skill] ?? skill,
+    notes: [
+      "This is an install-this-tool skill. It needs the free Agent Reach command line tool, installed from its GitHub repository by the steps in this skill. Ask before installing anything.",
+      LICENSE_NOTE,
+    ],
+  },
+  browserharness: {
+    dir: "browser-harness-skill",
+    license: "MIT",
+    licenseFile: "MIT-browser-harness.txt",
+    author: "Browser Use",
+    copyright: "2026 Browser Use",
+    urlPath: (skill) => `skills/${skill}`,
+    notes: [
+      "This is an install-this-tool skill. It needs the free browser-harness tool and a Chrome you allow it to control. It can act in logged-in sessions, so use it only with your approval for each task. Ask before installing anything.",
+      LICENSE_NOTE,
+    ],
   },
 };
 
@@ -100,7 +202,10 @@ type SkillSpec = {
   slug: string;
   category: SkillCategory;
   featured: boolean;
-} & ({ source: "openbot" } | { source: UpstreamProvider; upstreamSkill: string; pack?: Pack; description?: string });
+} & (
+  | { source: "openbot"; toolGuide?: boolean }
+  | { source: UpstreamProvider; upstreamSkill: string; pack?: Pack; description?: string }
+);
 
 interface AgentSpec {
   category: SkillCategory;
@@ -251,7 +356,9 @@ export function validateSkillMarkdown(slug: string, markdown: string): void {
 
 async function promptArchive(skill: SkillSpec, license: string, sources: CatalogSpec["sources"]): Promise<Uint8Array> {
   const markdown = await readFile(join(sourceRoot, "skills", skill.slug, "SKILL.md"), "utf8");
-  validateSkillMarkdown(skill.slug, markdown);
+  if (skill.source === "openbot" && skill.toolGuide === true) {
+    if (!markdown.startsWith("---\n")) throw new Error(`${skill.slug}/SKILL.md must start with YAML frontmatter.`);
+  } else validateSkillMarkdown(skill.slug, markdown);
   const notice =
     skill.source === "openbot"
       ? "Original Skill instructions by the dani-dex team. Licensed under PolyForm Noncommercial 1.0.0 (LICENSE.txt).\n"
@@ -309,7 +416,7 @@ function vendoredSkillMarkdown(
     if (/^description:/u.test(line)) {
       inDescription = true;
       kept.push(`description: ${JSON.stringify(skill.description)}`);
-    } else if (inDescription && /^\s/u.test(line)) {
+    } else if (inDescription && (/^\s/u.test(line) || line === "")) {
       continue;
     } else {
       inDescription = false;
@@ -329,7 +436,7 @@ function vendoredNotice(
   upstream: UpstreamSource,
   info: VendoredInfo,
 ): string {
-  return `dani-dex production catalog\n\nThis skill is ${skill.upstreamSkill} from ${upstream.repository} at commit ${upstream.commit}, by ${info.author}.\n\nThe files are copied unchanged. The changes are in SKILL.md only: the frontmatter description is shortened to fit the marketplace limit (the full text is kept under "When to use"), and a "${skill.upstreamSkill} in dani-dex" section is added.\n\nUpstream source: ${upstreamSkillUrl(skill, upstream)}\nLicense: MIT License, Copyright (c) ${info.copyright} (included as LICENSE.txt)\n`;
+  return `dani-dex production catalog\n\nThis skill is ${skill.upstreamSkill} from ${upstream.repository} at commit ${upstream.commit}, by ${info.author}.\n\nThe files are copied unchanged. The changes are in SKILL.md only: the frontmatter description is shortened to fit the marketplace limit (the full text is kept under "When to use"), and a "${skill.upstreamSkill} in dani-dex" section is added.\n\nUpstream source: ${upstreamSkillUrl(skill, upstream)}\nLicense: ${info.license === "MIT" ? "MIT License" : "Apache License 2.0"}, Copyright (c) ${info.copyright} (included as LICENSE.txt)\n`;
 }
 
 async function packArchive(pack: Pack, upstream: UpstreamSource): Promise<Uint8Array> {
@@ -489,7 +596,8 @@ function escapeRegExp(value: string): string {
 
 function skillLicense(source: SkillSpec["source"]): BuiltSkill["license"] {
   if (source === "openbot") return "PolyForm-Noncommercial-1.0.0";
-  return source === "cursor" || isVendored(source) ? "MIT" : "Apache-2.0";
+  if (isVendored(source)) return VENDORED[source].license;
+  return source === "cursor" ? "MIT" : "Apache-2.0";
 }
 
 function inspectGeneratedArchive(archive: Uint8Array, vendored: boolean) {
@@ -655,6 +763,14 @@ function parseSources(value: unknown): CatalogSpec["sources"] {
     seedskill: parseSource(value.seedskill, "seedskill"),
     humanizer: parseSource(value.humanizer, "humanizer"),
     addyskills: parseSource(value.addyskills, "addyskills"),
+    pocockskills: parseSource(value.pocockskills, "pocockskills"),
+    interfacefeel: parseSource(value.interfacefeel, "interfacefeel"),
+    obsidianskills: parseSource(value.obsidianskills, "obsidianskills"),
+    ytskills: parseSource(value.ytskills, "ytskills"),
+    cyberskills: parseSource(value.cyberskills, "cyberskills"),
+    loopyskills: parseSource(value.loopyskills, "loopyskills"),
+    agentreach: parseSource(value.agentreach, "agentreach"),
+    browserharness: parseSource(value.browserharness, "browserharness"),
   };
 }
 
@@ -677,14 +793,11 @@ function parseSkillSpec(value: unknown): SkillSpec {
     !isSkillCategory(value.category) ||
     (value.source !== "openai" &&
       value.source !== "anthropic" &&
-      value.source !== "seedskill" &&
-      value.source !== "humanizer" &&
-      value.source !== "addyskills" &&
-      value.source !== "openbot") ||
+      value.source !== "openbot" &&
+      !(isString(value.source) && isVendored(value.source))) ||
     (value.source !== "openbot" && !isString(value.upstreamSkill)) ||
     (value.description !== undefined && !isString(value.description)) ||
-    ((value.source === "seedskill" || value.source === "humanizer" || value.source === "addyskills") &&
-      !isString(value.description)) ||
+    (isString(value.source) && isVendored(value.source) && !isString(value.description)) ||
     (value.featured !== undefined && typeof value.featured !== "boolean")
   ) {
     throw new Error("Production catalog contains an invalid skill.");
@@ -694,7 +807,8 @@ function parseSkillSpec(value: unknown): SkillSpec {
     category: value.category,
     featured: value.featured === true,
   };
-  if (value.source === "openbot") return { ...base, source: "openbot" };
+  if (value.source === "openbot")
+    return { ...base, source: "openbot", ...(value.toolGuide === true ? { toolGuide: true } : {}) };
   if (!isString(value.upstreamSkill)) throw new Error("Upstream skill is required.");
   return {
     ...base,
@@ -750,19 +864,19 @@ function createUpstreamNotices(spec: CatalogSpec, skills: BuiltSkill[]): string 
     skill.source.provider === "openbot"
       ? `- **${skill.slug}** — original dani-dex team instructions; PolyForm Noncommercial 1.0.0.`
       : isVendored(skill.source.provider)
-        ? `- **${skill.slug}** — copy of [${skill.source.upstreamSkill}](${skill.source.url}) from ${VENDORED[skill.source.provider].dir} commit \`${skill.source.commit}\` by ${VENDORED[skill.source.provider].author}, with a shortened description and a dani-dex section added; MIT.`
+        ? `- **${skill.slug}** — copy of [${skill.source.upstreamSkill}](${skill.source.url}) from ${VENDORED[skill.source.provider].dir} commit \`${skill.source.commit}\` by ${VENDORED[skill.source.provider].author}, with a shortened description and a dani-dex section added; ${VENDORED[skill.source.provider].license}.`
         : skill.source.provider === "cursor"
           ? `- **${skill.slug}** — copy of [${skill.source.upstreamSkill}](${skill.source.url}) from cursor commit \`${skill.source.commit}\`, with pstack skill names prefixed; MIT.`
           : `- **${skill.slug}** — derivative of [${skill.source.upstreamSkill}](${skill.source.url}) from ${skill.source.provider} commit \`${skill.source.commit}\`.`,
   );
-  return `# Upstream Notices\n\nThis catalog contains original dani-dex team skills under PolyForm Noncommercial 1.0.0, derivatives from the pinned OpenAI and Anthropic repositories under Apache License 2.0, the skills of the pinned Cursor pstack plugin, with their names prefixed, the seed skills of Jake Schincariol's pinned seed-skill repository, Siqi Chen's pinned humanizer skill, and six skills of Addy Osmani's pinned agent-skills repository, all under the MIT License. Each bundle includes its applicable license and notice.\n\n${entries.join("\n")}\n\nCatalog version: \`${spec.catalogVersion}\`\n`;
+  return `# Upstream Notices\n\nThis catalog contains original dani-dex team skills under PolyForm Noncommercial 1.0.0, derivatives from the pinned OpenAI and Anthropic repositories under Apache License 2.0, the skills of the pinned Cursor pstack plugin, with their names prefixed, the seed skills of Jake Schincariol's pinned seed-skill repository, Siqi Chen's pinned humanizer skill, and skills copied from other pinned open-source repositories (Addy Osmani's agent-skills, Matt Pocock's skills, Jakub Krehel's make-interfaces-feel-better, Steph Ango's defuddle, TranscriptAPI's transcript, Forward Future's loopy, Agent Reach, Browser Use's browser-harness) under the MIT License, and the Anthropic-Cybersecurity-Skills of mukul975 under the Apache License 2.0. Each bundle includes its applicable license and notice.\n\n${entries.join("\n")}\n\nCatalog version: \`${spec.catalogVersion}\`\n`;
 }
 
 function upstreamSkillUrl(skill: Extract<SkillSpec, { upstreamSkill: string }>, upstream: UpstreamSource): string {
   if (skill.source === "cursor" || skill.source === "seedskill") {
     return `${upstream.repository}/tree/${upstream.commit}/${skill.upstreamSkill}`;
   }
-  if (skill.source === "humanizer" || skill.source === "addyskills") {
+  if (isVendored(skill.source) && skill.source !== "seedskill") {
     const path = VENDORED[skill.source].urlPath(skill.upstreamSkill);
     return path
       ? `${upstream.repository}/tree/${upstream.commit}/${path}`
