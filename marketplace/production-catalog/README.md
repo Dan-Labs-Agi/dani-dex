@@ -1,6 +1,6 @@
 # dani-dex team launch catalog
 
-Version v7 contains 51 Skills and 28 Agents. The `pstack` Skill installs 58 skills `pstack-<name>` with it. Four Skills and four Agents are featured on first publication. All entries show the public dani-dex logo as their creator badge, use the publisher **dani-dex**, and start with zero installs. An Agent's `routines` in `catalog.json` use the Marketplace routine shape, and the build checks them as the account service does. The schedules use the installer's timezone.
+Version v7 contains 58 Skills and 28 Agents. The `pstack` Skill installs 58 skills `pstack-<name>` with it. Four Skills and four Agents are featured on first publication. All entries show the public dani-dex logo as their creator badge, use the publisher **dani-dex**, and start with zero installs. An Agent's `routines` in `catalog.json` use the Marketplace routine shape, and the build checks them as the account service does. The schedules use the installer's timezone.
 
 Each Agent has one job and a named result, in its title. Its instructions name two input paths (a tool such as the browser, an installed plugin or the repository; else pasted or uploaded material), one approval gate, the evidence each claim needs, a fixed rubric for judgment work, and the adjacent work that belongs to another Agent. Agents with a routine install it active. A routine first reads its saved setup. With no setup, the first run sends one short setup request and later runs stay quiet; a run with nothing new calls `routine_no_update` and sends no message. The two healthchecks of Dr. Eggbot and of dr eggbot v2 still install paused. State that an Agent keeps, such as a saved site address or a care log, goes in a shared data table named for what it holds, on the user's computer.
 
@@ -126,6 +126,13 @@ Do not use the separate `skills:seed`, `agents:seed`, or `dev:seed` demo scripts
 | [routine-healthcheck](skills/routine-healthcheck/SKILL.md) | automation | openbot |
 | [agent-chat-healthcheck](skills/agent-chat-healthcheck/SKILL.md) | automation | openbot |
 | [working-with-teammate-agents](skills/working-with-teammate-agents/SKILL.md) | automation | openbot |
+| [humanizer](skills/humanizer/SKILL.md) | documents | humanizer |
+| [spec-driven-development](skills/spec-driven-development/SKILL.md) | coding | addyskills |
+| [test-driven-development](skills/test-driven-development/SKILL.md) | coding | addyskills |
+| [code-review-and-quality](skills/code-review-and-quality/SKILL.md) | coding | addyskills |
+| [debugging-and-error-recovery](skills/debugging-and-error-recovery/SKILL.md) | coding | addyskills |
+| [security-and-hardening](skills/security-and-hardening/SKILL.md) | coding | addyskills |
+| [planning-and-task-breakdown](skills/planning-and-task-breakdown/SKILL.md) | productivity | addyskills |
 | `pstack`, with the 58 skills `pstack-<name>` of [bundles/pstack/skills](bundles/pstack/skills) | coding | cursor |
 
 ★ Featured on first publication. Existing Featured settings are preserved on reruns.
@@ -141,3 +148,7 @@ The 35 original dani-dex team Skills use the repository PolyForm Noncommercial 1
 `bundles/seed-skill/` holds ten of the eleven Agent Skills of [seed-skill](https://github.com/Jakeschincariol/seed-skill) by Jake Schincariol, pinned at commit `fde88957238bd3bc28e80e1fe0b252a64507b108`, under the MIT License (`licenses/MIT.txt`). They are `seed-coach`, `seed-dataroom`, `seed-deck`, `seed-investors`, `seed-market`, `seed-model`, `seed-plan`, `seed-scout`, `seed-terms` and `seed-updates`. Each is a vendored archive: the upstream folder unchanged, plus `LICENSE.txt` and `NOTICE.txt`. Only `SKILL.md` changes: the frontmatter description is cut to the 500 character limit (the full text is kept under "When to use") and a closing `seed in dani-dex` section is added. The scripts use the Python standard library. `seed-scout` and `seed-investors` read public App Store and SEC endpoints and send nothing else.
 
 `seed-closer` is not included. It sends outreach email through a connected inbox, and a Skill here must not assume one. To update, copy the new upstream folders, update the pinned commit in `catalog.json` and increase `catalogVersion`.
+
+## Humanizer and agent-skills
+
+`bundles/humanizer/` holds the `humanizer` Skill (its `SKILL.md` only) of [blader/humanizer](https://github.com/blader/humanizer) by Siqi Chen, pinned at commit `a32f24407364c74c812b43c15926d638bee1e072`, under the MIT License (`licenses/MIT-humanizer.txt`). `bundles/addy-skills/` holds six Skills of [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) by Addy Osmani, pinned at commit `57d90c8b288b6d87787e6451f24af6e095ef4488`, under the MIT License (`licenses/MIT-addy-skills.txt`): `spec-driven-development`, `test-driven-development`, `code-review-and-quality`, `debugging-and-error-recovery`, `security-and-hardening` and `planning-and-task-breakdown`. The folders are copied unchanged; the build shortens the frontmatter description to the marketplace limit and adds a short section to `SKILL.md`. To update, copy the new upstream folders, update the pinned commit in `catalog.json` and increase `catalogVersion`.

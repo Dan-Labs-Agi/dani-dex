@@ -33,7 +33,54 @@ interface UpstreamSource {
 }
 
 type PackProvider = "openai" | "anthropic" | "cursor";
-type UpstreamProvider = PackProvider | "seedskill";
+type VendoredProvider = "seedskill" | "humanizer" | "addyskills";
+type UpstreamProvider = PackProvider | VendoredProvider;
+
+interface VendoredInfo {
+  dir: string;
+  licenseFile: string;
+  author: string;
+  copyright: string;
+  urlPath: (upstreamSkill: string) => string;
+  notes: string[];
+}
+
+const LICENSE_NOTE = "The license and notice are in `LICENSE.txt` and `NOTICE.txt` in this skill's folder.";
+const VENDORED: Record<VendoredProvider, VendoredInfo> = {
+  seedskill: {
+    dir: "seed-skill",
+    licenseFile: "MIT.txt",
+    author: "Jake Schincariol",
+    copyright: "2026 Jake Schincariol",
+    urlPath: (skill) => skill,
+    notes: [
+      "`${CLAUDE_SKILL_DIR}` in the commands above is the folder this skill is installed in.",
+      "The scripts use only the Python 3 standard library. Run them with `python3`; installed files are not executable.",
+      "The skill reads and writes files in a `seed/` folder in the working folder. Nothing leaves the computer except the public web requests the skill names (App Store reviews, SEC filings), and nothing is sent to the skill's author.",
+      LICENSE_NOTE,
+    ],
+  },
+  humanizer: {
+    dir: "humanizer",
+    licenseFile: "MIT-humanizer.txt",
+    author: "Siqi Chen",
+    copyright: "2025 Siqi Chen",
+    urlPath: () => "",
+    notes: [LICENSE_NOTE],
+  },
+  addyskills: {
+    dir: "addy-skills",
+    licenseFile: "MIT-addy-skills.txt",
+    author: "Addy Osmani",
+    copyright: "2025 Addy Osmani",
+    urlPath: (skill) => `skills/${skill}`,
+    notes: [LICENSE_NOTE],
+  },
+};
+
+function isVendored(source: string): source is VendoredProvider {
+  return source in VENDORED;
+}
 
 interface PackSpec {
   slug: string;
@@ -118,12 +165,12 @@ export async function buildProductionCatalog(outputArgument?: string): Promise<s
 
     for (const skill of spec.skills) {
       const pack = skill.source === "openbot" ? undefined : skill.pack;
-      const vendored = skill.source === "seedskill";
+      const vendored = skill.source !== "openbot" && isVendored(skill.source);
       const archive =
         skill.source !== "openbot" && pack
           ? await packArchive(pack, spec.sources[skill.source])
-          : skill.source === "seedskill"
-            ? await vendoredArchive(skill, spec.sources.seedskill)
+          : skill.source !== "openbot" && isVendored(skill.source)
+            ? await vendoredArchive(skill, spec.sources[skill.source], VENDORED[skill.source])
             : await promptArchive(skill, skill.source === "openbot" ? openbotLicense : license, spec.sources);
       const preview = inspectGeneratedArchive(archive, pack !== undefined || vendored);
       if (preview.slug !== skill.slug) {
@@ -222,27 +269,32 @@ async function promptArchive(skill: SkillSpec, license: string, sources: Catalog
 async function vendoredArchive(
   skill: Extract<SkillSpec, { upstreamSkill: string }>,
   upstream: UpstreamSource,
+  info: VendoredInfo,
 ): Promise<Uint8Array> {
   if (!skill.description || skill.description.length > 500) {
     throw new Error(`Vendored skill ${skill.slug} needs a description of at most 500 characters.`);
   }
-  const root = join(sourceRoot, "bundles", "seed-skill", skill.upstreamSkill);
-  const license = await readFile(join(sourceRoot, "licenses", "MIT.txt"), "utf8");
+  const root = join(sourceRoot, "bundles", info.dir, skill.upstreamSkill);
+  const license = await readFile(join(sourceRoot, "licenses", info.licenseFile), "utf8");
   const entries: Record<string, [Uint8Array, { mtime: Date }]> = {};
   for (const file of await listRelativeFiles(root)) {
     if (file === "SKILL.md") continue;
     entries[file] = [new Uint8Array(await readFile(join(root, file))), { mtime: zipTimestamp }];
   }
   entries["SKILL.md"] = [
-    utf8Bytes(vendoredSkillMarkdown(skill, await readFile(join(root, "SKILL.md"), "utf8"))),
+    utf8Bytes(vendoredSkillMarkdown(skill, await readFile(join(root, "SKILL.md"), "utf8"), info)),
     { mtime: zipTimestamp },
   ];
   entries["LICENSE.txt"] = [utf8Bytes(license), { mtime: zipTimestamp }];
-  entries["NOTICE.txt"] = [utf8Bytes(vendoredNotice(skill, upstream)), { mtime: zipTimestamp }];
+  entries["NOTICE.txt"] = [utf8Bytes(vendoredNotice(skill, upstream, info)), { mtime: zipTimestamp }];
   return zipSync(entries, { level: 9 });
 }
 
-function vendoredSkillMarkdown(skill: Extract<SkillSpec, { upstreamSkill: string }>, markdown: string): string {
+function vendoredSkillMarkdown(
+  skill: Extract<SkillSpec, { upstreamSkill: string }>,
+  markdown: string,
+  info: VendoredInfo,
+): string {
   const end = markdown.indexOf("\n---", 3);
   if (!markdown.startsWith("---\n") || end < 0)
     throw new Error(`${skill.slug}/SKILL.md must start with YAML frontmatter.`);
@@ -268,17 +320,16 @@ function vendoredSkillMarkdown(skill: Extract<SkillSpec, { upstreamSkill: string
     .slice(end + 4)
     .replace(/^\r?\n/u, "")
     .trimEnd();
-  const notes = [
-    "`${CLAUDE_SKILL_DIR}` in the commands above is the folder this skill is installed in.",
-    "The scripts use only the Python 3 standard library. Run them with `python3`; installed files are not executable.",
-    "The skill reads and writes files in a `seed/` folder in the working folder. Nothing leaves the computer except the public web requests the skill names (App Store reviews, SEC filings), and nothing is sent to the skill's author.",
-    "The license and notice are in `LICENSE.txt` and `NOTICE.txt` in this skill's folder.",
-  ];
+  const notes = info.notes;
   return `---\n${kept.join("\n")}\n---\n\n${body}\n\n## When to use\n\n${fullDescription}\n\n## ${skill.upstreamSkill} in dani-dex\n\n${notes.map((note) => `- ${note}`).join("\n")}\n`;
 }
 
-function vendoredNotice(skill: Extract<SkillSpec, { upstreamSkill: string }>, upstream: UpstreamSource): string {
-  return `dani-dex production catalog\n\nThis skill is ${skill.upstreamSkill} from ${upstream.repository} at commit ${upstream.commit}, by Jake Schincariol.\n\nThe files are copied unchanged. The changes are in SKILL.md only: the frontmatter description is shortened to fit the marketplace limit (the full text is kept under "When to use"), and a "${skill.upstreamSkill} in dani-dex" section is added.\n\nUpstream source: ${upstreamSkillUrl(skill, upstream)}\nLicense: MIT License, Copyright (c) 2026 Jake Schincariol (included as LICENSE.txt)\n`;
+function vendoredNotice(
+  skill: Extract<SkillSpec, { upstreamSkill: string }>,
+  upstream: UpstreamSource,
+  info: VendoredInfo,
+): string {
+  return `dani-dex production catalog\n\nThis skill is ${skill.upstreamSkill} from ${upstream.repository} at commit ${upstream.commit}, by ${info.author}.\n\nThe files are copied unchanged. The changes are in SKILL.md only: the frontmatter description is shortened to fit the marketplace limit (the full text is kept under "When to use"), and a "${skill.upstreamSkill} in dani-dex" section is added.\n\nUpstream source: ${upstreamSkillUrl(skill, upstream)}\nLicense: MIT License, Copyright (c) ${info.copyright} (included as LICENSE.txt)\n`;
 }
 
 async function packArchive(pack: Pack, upstream: UpstreamSource): Promise<Uint8Array> {
@@ -438,7 +489,7 @@ function escapeRegExp(value: string): string {
 
 function skillLicense(source: SkillSpec["source"]): BuiltSkill["license"] {
   if (source === "openbot") return "PolyForm-Noncommercial-1.0.0";
-  return source === "cursor" || source === "seedskill" ? "MIT" : "Apache-2.0";
+  return source === "cursor" || isVendored(source) ? "MIT" : "Apache-2.0";
 }
 
 function inspectGeneratedArchive(archive: Uint8Array, vendored: boolean) {
@@ -602,6 +653,8 @@ function parseSources(value: unknown): CatalogSpec["sources"] {
     anthropic: parseSource(value.anthropic, "anthropic"),
     cursor: parseSource(value.cursor, "cursor"),
     seedskill: parseSource(value.seedskill, "seedskill"),
+    humanizer: parseSource(value.humanizer, "humanizer"),
+    addyskills: parseSource(value.addyskills, "addyskills"),
   };
 }
 
@@ -625,10 +678,13 @@ function parseSkillSpec(value: unknown): SkillSpec {
     (value.source !== "openai" &&
       value.source !== "anthropic" &&
       value.source !== "seedskill" &&
+      value.source !== "humanizer" &&
+      value.source !== "addyskills" &&
       value.source !== "openbot") ||
     (value.source !== "openbot" && !isString(value.upstreamSkill)) ||
     (value.description !== undefined && !isString(value.description)) ||
-    (value.source === "seedskill" && !isString(value.description)) ||
+    ((value.source === "seedskill" || value.source === "humanizer" || value.source === "addyskills") &&
+      !isString(value.description)) ||
     (value.featured !== undefined && typeof value.featured !== "boolean")
   ) {
     throw new Error("Production catalog contains an invalid skill.");
@@ -693,18 +749,22 @@ function createUpstreamNotices(spec: CatalogSpec, skills: BuiltSkill[]): string 
   const entries = skills.map((skill) =>
     skill.source.provider === "openbot"
       ? `- **${skill.slug}** — original dani-dex team instructions; PolyForm Noncommercial 1.0.0.`
-      : skill.source.provider === "seedskill"
-        ? `- **${skill.slug}** — copy of [${skill.source.upstreamSkill}](${skill.source.url}) from seed-skill commit \`${skill.source.commit}\` by Jake Schincariol, with a shortened description and a dani-dex section added; MIT.`
+      : isVendored(skill.source.provider)
+        ? `- **${skill.slug}** — copy of [${skill.source.upstreamSkill}](${skill.source.url}) from ${VENDORED[skill.source.provider].dir} commit \`${skill.source.commit}\` by ${VENDORED[skill.source.provider].author}, with a shortened description and a dani-dex section added; MIT.`
         : skill.source.provider === "cursor"
           ? `- **${skill.slug}** — copy of [${skill.source.upstreamSkill}](${skill.source.url}) from cursor commit \`${skill.source.commit}\`, with pstack skill names prefixed; MIT.`
           : `- **${skill.slug}** — derivative of [${skill.source.upstreamSkill}](${skill.source.url}) from ${skill.source.provider} commit \`${skill.source.commit}\`.`,
   );
-  return `# Upstream Notices\n\nThis catalog contains original dani-dex team skills under PolyForm Noncommercial 1.0.0, derivatives from the pinned OpenAI and Anthropic repositories under Apache License 2.0, the skills of the pinned Cursor pstack plugin, with their names prefixed, and the seed skills of Jake Schincariol's pinned seed-skill repository, both under the MIT License. Each bundle includes its applicable license and notice.\n\n${entries.join("\n")}\n\nCatalog version: \`${spec.catalogVersion}\`\n`;
+  return `# Upstream Notices\n\nThis catalog contains original dani-dex team skills under PolyForm Noncommercial 1.0.0, derivatives from the pinned OpenAI and Anthropic repositories under Apache License 2.0, the skills of the pinned Cursor pstack plugin, with their names prefixed, the seed skills of Jake Schincariol's pinned seed-skill repository, Siqi Chen's pinned humanizer skill, and six skills of Addy Osmani's pinned agent-skills repository, all under the MIT License. Each bundle includes its applicable license and notice.\n\n${entries.join("\n")}\n\nCatalog version: \`${spec.catalogVersion}\`\n`;
 }
 
 function upstreamSkillUrl(skill: Extract<SkillSpec, { upstreamSkill: string }>, upstream: UpstreamSource): string {
   if (skill.source === "cursor" || skill.source === "seedskill") {
     return `${upstream.repository}/tree/${upstream.commit}/${skill.upstreamSkill}`;
+  }
+  if (skill.source === "humanizer" || skill.source === "addyskills") {
+    const path = VENDORED[skill.source].urlPath(skill.upstreamSkill);
+    return path ? `${upstream.repository}/tree/${upstream.commit}/${path}` : `${upstream.repository}/tree/${upstream.commit}`;
   }
   const segment = skill.source === "openai" ? "skills/.curated" : "skills";
   return `${upstream.repository}/tree/${upstream.commit}/${segment}/${skill.upstreamSkill}`;
