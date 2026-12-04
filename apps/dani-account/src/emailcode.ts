@@ -40,9 +40,12 @@ async function hashCode(env: EmailEnv, id: string, code: string): Promise<string
 async function sha256(s: string): Promise<string> {
   return b64url(new Uint8Array(await crypto.subtle.digest("SHA-256", enc.encode(s))));
 }
-function sixDigits(): string {
-  const n = crypto.getRandomValues(new Uint32Array(1))[0] % 1000000;
-  return String(n).padStart(6, "0");
+// The desktop and mobile apps ask for 8 characters from this alphabet (no 0, 1, O or I).
+const CODE_ALPHABET = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
+const CODE_LENGTH = 8;
+function emailCode(): string {
+  const bytes = crypto.getRandomValues(new Uint8Array(CODE_LENGTH));
+  return Array.from(bytes, (byte) => CODE_ALPHABET[byte % CODE_ALPHABET.length]).join("");
 }
 const validEmail = (e: string) => e.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e);
 
@@ -67,7 +70,7 @@ export async function emailStart(req: Request, env: EmailEnv, json: Json, apiErr
   if (rows[0] && now() - rows[0].created_at < RESEND_GAP)
     return apiError(429, "rate_limited", "Wait a moment before asking for another code.");
   const id = crypto.randomUUID();
-  const code = sixDigits();
+  const code = emailCode();
   const expiresAt = now() + CODE_TTL;
   await env.DB.prepare("INSERT INTO email_challenges(id,email,code_hash,created_at,expires_at) VALUES(?,?,?,?,?)")
     .bind(id, email, await hashCode(env, id, code), now(), expiresAt)
@@ -102,7 +105,7 @@ export async function emailVerify(req: Request, env: EmailEnv, json: Json, apiEr
   if (now() > c.expires_at) return apiError(400, "sign_in_code_expired", "That code expired. Ask for a new one.");
   if (c.attempts >= MAX_ATTEMPTS) return apiError(429, "rate_limited", "Too many wrong tries. Ask for a new code.");
   await env.DB.prepare("UPDATE email_challenges SET attempts=attempts+1 WHERE id=?").bind(c.id).run();
-  if ((await hashCode(env, c.id, b.code.trim())) !== c.code_hash) return bad();
+  if ((await hashCode(env, c.id, b.code.trim().toUpperCase())) !== c.code_hash) return bad();
   const used = await env.DB.prepare("UPDATE email_challenges SET used=1 WHERE id=? AND used=0").bind(c.id).run();
   if (!used.meta.changes) return bad();
   let u = await env.DB.prepare("SELECT id,email,name FROM users WHERE lower(email)=? ORDER BY created_at LIMIT 1")
