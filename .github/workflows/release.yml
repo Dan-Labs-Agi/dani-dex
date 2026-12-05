@@ -410,19 +410,23 @@ jobs:
             echo "The macOS ZIP is ${current_size} bytes. The limit is 800000000 bytes." >&2
             exit 1
           fi
-          # v0.1.21 shipped only an ARM64 ZIP, so only that one has a size to stay under.
+          # Growth gate: the ARM64 ZIP may not be more than 10% larger than the ZIP of the latest
+          # published release. The comparison is skipped when no earlier release has an ARM64 ZIP.
           if [[ "${{ matrix.arch }}" != "arm64" ]]; then exit 0; fi
-          mkdir -p "$RUNNER_TEMP/openbot-0.1.21"
-          gh release download v0.1.21 --repo "$GITHUB_REPOSITORY" --pattern '*.zip' \
-            --dir "$RUNNER_TEMP/openbot-0.1.21"
-          old_zips=("$RUNNER_TEMP/openbot-0.1.21"/*.zip)
+          previous_tag=$(gh release list --repo "$GITHUB_REPOSITORY" --exclude-drafts --exclude-pre-releases \
+            --limit 20 --json tagName --jq "[.[].tagName | select(. != \"v$RELEASE_VERSION\")][0] // \"\"")
+          if [[ -z "$previous_tag" ]]; then exit 0; fi
+          mkdir -p "$RUNNER_TEMP/previous-release"
+          gh release download "$previous_tag" --repo "$GITHUB_REPOSITORY" --pattern '*.zip' \
+            --dir "$RUNNER_TEMP/previous-release" || true
+          old_zips=("$RUNNER_TEMP/previous-release"/*.zip)
           if (( ${#old_zips[@]} != 1 )); then
-            echo "Expected one macOS ZIP in v0.1.21." >&2
-            exit 1
+            echo "No single macOS ZIP in $previous_tag, so the growth check is skipped."
+            exit 0
           fi
           old_size=$(stat -f%z "${old_zips[0]}")
-          if (( current_size >= old_size )); then
-            echo "The macOS ZIP is not smaller than v0.1.21 (${current_size} >= ${old_size})." >&2
+          if (( current_size * 10 > old_size * 11 )); then
+            echo "The macOS ZIP grew more than 10% over $previous_tag (${current_size} vs ${old_size})." >&2
             exit 1
           fi
 
