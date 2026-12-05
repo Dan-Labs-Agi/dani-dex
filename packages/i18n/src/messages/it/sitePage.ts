@@ -508,7 +508,7 @@ export const messages = {
   "sitePage.site.footer.localModels": "Ollama e LM Studio",
   "sitePage.site.footer.allProviders": "Tutti i provider",
   "sitePage.site.footer.bestApps": "Migliori app di agenti IA",
-  "sitePage.site.footer.rights": "© {year} Synthetify Labs. Tutti i diritti riservati.",
+  "sitePage.site.footer.rights": "© {year} Dan Lab. Tutti i diritti riservati.",
   "sitePage.site.footer.available": "Disponibile per macOS, Windows, Linux, iOS e Android",
   "sitePage.site.footer.made": "Fatto con {love} in Polonia",
   "sitePage.site.footer.love": "amore",

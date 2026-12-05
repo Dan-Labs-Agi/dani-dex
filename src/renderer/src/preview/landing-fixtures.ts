@@ -30,7 +30,7 @@ import { STORY_AGENT_STATUS, STORY_PRESENCE } from "./fixtures";
 import type { MockChannelSeed } from "./mock-channels";
 import type { MockOpenBotOptions } from "./mock-openbot";
 
-const LANDING_PREVIEW_EMAIL = "norbertbodziony@gmail.com";
+const LANDING_PREVIEW_EMAIL = "dani@example.com";
 const MINUTE_MS = 60_000;
 
 export const LANDING_LEAD_AGENT_ID = "atlas";
@@ -528,7 +528,7 @@ type LandingChannelLine = [author: "member-self" | "atlas" | "pulse" | "scout", 
 
 function landingChannels(at: (minutesAgo: number) => string): MockChannelSeed[] {
   const authors = {
-    "member-self": { kind: "member", id: "member-self", name: "Norbert" },
+    "member-self": { kind: "member", id: "member-self", name: "Dani" },
     atlas: { kind: "agent", id: "atlas", name: "Atlas" },
     pulse: { kind: "agent", id: "pulse", name: "Pulse" },
     scout: { kind: "agent", id: "scout", name: "Scout" },
@@ -631,7 +631,7 @@ export function createLandingPreviewOptions(now: Date): MockOpenBotOptions {
   return {
     authState: {
       status: "signed_in",
-      user: { id: "user-1", email: LANDING_PREVIEW_EMAIL, name: "Norbert", avatarUrl: null },
+      user: { id: "user-1", email: LANDING_PREVIEW_EMAIL, name: "Dani", avatarUrl: null },
     },
     agentStatus: landingAgentStatus(),
     usage: landingUsage(nowMs),

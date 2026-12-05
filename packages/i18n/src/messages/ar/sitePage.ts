@@ -499,7 +499,7 @@ export const messages = {
   "sitePage.site.footer.localModels": "Ollama وLM Studio",
   "sitePage.site.footer.allProviders": "كل المزوّدين",
   "sitePage.site.footer.bestApps": "أفضل تطبيقات وكلاء الذكاء الاصطناعي",
-  "sitePage.site.footer.rights": "© {year} Synthetify Labs، جميع الحقوق محفوظة.",
+  "sitePage.site.footer.rights": "© {year} Dan Lab، جميع الحقوق محفوظة.",
   "sitePage.site.footer.available": "متوفر لأنظمة macOS وWindows وLinux وiOS وAndroid",
   "sitePage.site.footer.made": "صُنع بكل {love} في بولندا",
   "sitePage.site.footer.love": "حب",

@@ -630,7 +630,7 @@ const STORY_OWNER_TRANSFER: OwnerTransfer = {
   hostId: remoteServer.id,
   hostName: remoteServer.name,
   fromEmail: "person@example.com",
-  fromName: "Norbert",
+  fromName: "Dani",
   toEmail: "ada@example.com",
   createdAt: Date.parse("2026-11-19T10:00:00.000Z"),
   expiresAt: Date.parse("2026-11-26T10:00:00.000Z"),

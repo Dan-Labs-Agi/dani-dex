@@ -147,7 +147,7 @@ export const TeamInviteAdminDark: Story = {
   args: {
     scheme: "dark",
     email: renderTeamInviteEmail({
-      inviterEmail: "norbert@example.com",
+      inviterEmail: "dani@example.com",
       serverName: "Nightly Labs Build Server",
       inviteUrl: INVITE_URL,
       role: "admin",
