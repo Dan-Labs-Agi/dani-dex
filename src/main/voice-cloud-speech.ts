@@ -340,7 +340,7 @@ function jsonAudio(body: Buffer): Buffer | null {
   });
 }
 
-export function geminiAudio(body: Buffer): Buffer | null {
+function geminiAudio(body: Buffer): Buffer | null {
   return Option.match(decodeGeminiAudio(body.toString("utf8")), {
     onNone: () => null,
     onSome: ({ candidates }) => {
