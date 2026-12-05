@@ -284,7 +284,8 @@ export function createProviderRuntimeStore(
     void downloadProviderRuntime(provider).catch(() => undefined);
   }
 
-  async function downloadProviderRuntime(provider: AgentProviderId): Promise<void> {
+  async function downloadProviderRuntime(requested: AgentProviderId): Promise<void> {
+    const provider = requested === "openinstinct" ? "pi" : requested;
     if (!isManagedRuntimeProvider(provider) && !isInstallerProvider(provider)) return;
     const source = api();
     if (!source) throw new Error(currentText().t("update.provider.downloadsUnavailable"));
@@ -335,7 +336,8 @@ export function createProviderRuntimeStore(
     }
   }
 
-  async function cancelProviderRuntimeDownload(provider: AgentProviderId): Promise<void> {
+  async function cancelProviderRuntimeDownload(requested: AgentProviderId): Promise<void> {
+    const provider = requested === "openinstinct" ? "pi" : requested;
     if (!isManagedRuntimeProvider(provider) && !isInstallerProvider(provider)) return;
     const source = api();
     if (!source) throw new Error(currentText().t("update.provider.downloadsUnavailable"));
@@ -407,7 +409,10 @@ export function createProviderRuntimeStore(
     };
   });
   return {
-    providerRuntimeStatuses: () => providerRuntimeSnapshot().providers,
+    providerRuntimeStatuses: (): Partial<Record<AgentProviderId, ProviderRuntimeStatus>> => ({
+      ...providerRuntimeSnapshot().providers,
+      openinstinct: providerRuntimeSnapshot().providers.pi,
+    }),
     toolRuntimeStatuses: () => providerRuntimeSnapshot().toolRuntimes,
     providerAvailableVersions: () =>
       Object.fromEntries(PROVIDERS.map((provider) => [provider, providerUpdate(provider).availableVersion])),

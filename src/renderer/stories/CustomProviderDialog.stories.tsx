@@ -101,6 +101,8 @@ export const DialogRunsOn: Story = {
     harnesses: [
       { id: "opencode", ready: true },
       { id: "pi", ready: true },
+      { id: "hermes", ready: true },
+      { id: "openinstinct", ready: true },
     ],
   },
 };

@@ -2705,6 +2705,16 @@ textarea {
   object-fit: cover;
 }
 
+.agent-avatar-king {
+  overflow: visible;
+}
+
+.agent-avatar-king > img {
+  width: 78%;
+  height: 78%;
+  object-fit: contain;
+}
+
 .agent-avatar[data-breathe] {
   animation: agent-avatar-breathe 2.6s ease-in-out infinite;
 }

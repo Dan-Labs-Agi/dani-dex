@@ -87,6 +87,7 @@ export type ProviderLogoVariant =
   | "openrouter"
   | "hermes"
   | "dani"
+  | "openinstinct"
   | "sunra"
   | "higgsfield"
   | "openbot"
@@ -149,6 +150,7 @@ export function providerLogoShape(provider: ProviderLogoVariant): ProviderLogoSh
     case "openbot":
       return { viewBox: "0 0 240 240", paths: [{ d: OPENBOT_PATH, evenOdd: true }] };
     case "acp":
+    case "openinstinct":
     case "pi":
     case "muse":
     case "inception":

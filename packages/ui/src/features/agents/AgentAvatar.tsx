@@ -3,9 +3,10 @@ import type { PlushTransition } from "@norbert_bodziony/bloub/plush";
 import type { AvatarMood } from "@openbot/brand/bloub-avatar-motion";
 import type { AgentStepActivity, AvatarColor, AvatarHue } from "@openbot/contracts/ipc";
 import { createEffect, createMemo, createSignal, Show } from "solid-js";
+import daniChief from "../../assets/plush/dani-chief.webp";
 import type { AvatarMotion, SupportedAvatarSilhouetteId } from "../../bloub-avatar";
 import type { AgentProfile } from "../../data";
-import { characterSpritesFor } from "./character-faces";
+import { CHIEF_SEED, characterSpritesFor } from "./character-faces";
 
 const MOTION_CLASS = { idle: "agent-avatar-motion-idle", hover: "agent-avatar-motion-hover" } as const;
 
@@ -52,10 +53,16 @@ interface AgentAvatarProps {
 export function AgentAvatar(props: AgentAvatarProps) {
   const seed = createMemo(() => props.seed ?? props.agent?.avatarSeed ?? "agent");
   const url = createMemo(() => (props.url !== undefined ? props.url : (props.agent?.avatarUrl ?? null)));
+  const king = createMemo(() => {
+    if (url()) return false;
+    const value = seed();
+    return value === CHIEF_SEED || value === "chief";
+  });
+  const image = createMemo(() => url() ?? (king() ? daniChief : null));
   const mood = (): AvatarMood => props.mood ?? "idle";
   const [imageFailed, setImageFailed] = createSignal(false);
   createEffect(
-    () => url(),
+    () => image(),
     () => {
       setImageFailed(false);
     },
@@ -75,7 +82,7 @@ export function AgentAvatar(props: AgentAvatarProps) {
 
   return (
     <Show
-      when={url() && !imageFailed()}
+      when={image() && !imageFailed()}
       fallback={
         <span class={className()} style={props.style} data-avatar="character" data-mood={mood()} aria-hidden="true">
           <span
@@ -98,13 +105,13 @@ export function AgentAvatar(props: AgentAvatarProps) {
       }
     >
       <span
-        class={`${className()} agent-avatar-custom`}
+        class={`${className()} agent-avatar-custom${king() ? " agent-avatar-king" : ""}`}
         style={props.style}
         data-avatar="image"
         data-mood={mood()}
         aria-hidden="true"
       >
-        <img src={url() ?? ""} alt="" draggable={false} onError={() => setImageFailed(true)} />
+        <img src={image() ?? ""} alt="" draggable={false} onError={() => setImageFailed(true)} />
       </span>
     </Show>
   );

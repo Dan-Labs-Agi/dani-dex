@@ -55,16 +55,13 @@ export const createAgentToolSchema = z
     avatarSeed: profileFields.avatarSeed.optional(),
     avatarHue: profileFields.avatarHue.optional(),
     initialMessage: z.string().trim().min(1).max(INPUT_LIMITS.messageText),
-    provider: z
-      .enum(AGENT_PROVIDERS)
-      .describe("Provider for the new agent. Omit provider and model for yours. See list_models.")
-      .optional(),
+    provider: z.enum(AGENT_PROVIDERS).describe("Provider for the new agent. See list_models.").optional(),
     model: z
       .string()
       .trim()
       .min(1)
       .max(INPUT_LIMITS.modelName)
-      .describe("Model id from list_models. Omit it with a provider to use that provider's default model.")
+      .describe("Model id from list_models. Omit it with a provider to use that provider's default.")
       .optional(),
     reasoningEffort: z
       .enum(AGENT_REASONING_EFFORTS)
@@ -77,7 +74,7 @@ export const createAgentToolSchema = z
 
 export const listModelsToolSchema = z
   .object({
-    provider: z.enum(AGENT_PROVIDERS).describe("Only models of this provider.").optional(),
+    provider: z.enum(AGENT_PROVIDERS).optional(),
     query: z
       .string()
       .trim()
@@ -133,7 +130,7 @@ export const updateProfileToolSchema = z
       .optional(),
     provider: z
       .enum(AGENT_PROVIDERS)
-      .describe("New provider for the agent. Pass a model with it, or omit the model to use the provider's default.")
+      .describe("New provider for the agent. Pass a model with it, or omit the model to use its default.")
       .optional(),
     model: z.string().trim().min(1).max(INPUT_LIMITS.modelName).describe("New model id from list_models.").optional(),
     reasoningEffort: z
