@@ -1,10 +1,10 @@
-import { describe, expect, it } from "vitest";
 import { agentProviderDescriptor } from "@openbot/contracts/agent-providers";
 import {
   CUSTOM_PROVIDER_DEFAULT_INPUTS,
-  CUSTOM_PROVIDER_HARNESSES,
   CUSTOM_PROVIDER_HARNESS_INPUT_KINDS,
+  CUSTOM_PROVIDER_HARNESSES,
 } from "@openbot/contracts/ipc";
+import { describe, expect, it } from "vitest";
 
 describe("custom provider harnesses", () => {
   it("offers opencode, pi, hermes and openinstinct, in that order", () => {
