@@ -89,7 +89,7 @@ export function probeModelRoute(
     (chain, _key, index) =>
       chain.then((probe) => {
         if (probe.live) return probe;
-        const key = keys[(startAt + index) % keys.length];
+        const key = keys[(startAt + index) % keys.length] ?? null;
         return probeWithKey(route, key, timeoutMs);
       }),
     Promise.resolve(DOWN),

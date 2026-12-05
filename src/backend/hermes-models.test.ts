@@ -115,7 +115,7 @@ describe("hermesModelEnvironment", () => {
     folders.push(directory);
     const environment = hermesModelEnvironment({}, directory, route({ baseUrl: "http://127.0.0.1:9/v1" }), "pool-key");
     const folder = environment.HERMES_MANAGED_DIR;
-    expect(folder).toBeTruthy();
+    if (folder === undefined) throw new Error("expected HERMES_MANAGED_DIR in the environment");
     const path = join(folder, "config.yaml");
     const content = readFileSync(path, "utf8");
     expect(content).toContain("provider: custom");
