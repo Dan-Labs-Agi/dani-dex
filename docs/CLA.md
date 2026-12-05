@@ -22,9 +22,8 @@ The text of the agreement follows. It is the same text as the PDF.
 
 ## For Individual and Corporate Contributors
 
-This Contributor License Agreement ("Agreement" or "CLA") is entered into between Synthetify Labs
-sp. z o.o., with its registered address at Trzebunia 513, 32-438 Trzebunia, Poland, operating the
-dani-dex project ("dani-dex"), and the individual or legal entity identified below (the
+This Contributor License Agreement ("Agreement" or "CLA") is entered into between Dan Lab,
+an independent personal project, operating the dani-dex project ("dani-dex"), and the individual or legal entity identified below (the
 "Contributor").
 
 The purpose of this Agreement is to clarify the intellectual property rights granted to dani-dex in

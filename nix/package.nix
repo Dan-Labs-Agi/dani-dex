@@ -22,8 +22,8 @@ let
 
   meta = {
     description = "Local-first multi-agent desktop workspace for Codex, Claude, Grok and other coding agents";
-    homepage = "https://github.com/nightly-labs/openbot";
-    changelog = "https://github.com/nightly-labs/openbot/releases/tag/v${version}";
+    homepage = "https://github.com/Dan-Labs-Agi/dani-dex";
+    changelog = "https://github.com/Dan-Labs-Agi/dani-dex/releases/tag/v${version}";
     license = {
       shortName = "polyform-nc-10";
       fullName = "PolyForm Noncommercial License 1.0.0";

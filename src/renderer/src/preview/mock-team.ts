@@ -271,7 +271,7 @@ export function createMockTeam(
         hostId: serverId,
         hostName: server.name,
         fromEmail: "person@example.com",
-        fromName: "Norbert",
+        fromName: "Dani",
         toEmail: email.trim().toLowerCase(),
         createdAt,
         expiresAt: createdAt + OWNER_TRANSFER_LIFETIME_MS,

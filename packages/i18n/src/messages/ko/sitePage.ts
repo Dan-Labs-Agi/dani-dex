@@ -499,7 +499,7 @@ export const messages = {
   "sitePage.site.footer.localModels": "Ollama와 LM Studio",
   "sitePage.site.footer.allProviders": "모든 제공자",
   "sitePage.site.footer.bestApps": "추천 AI 에이전트 앱",
-  "sitePage.site.footer.rights": "© {year} Synthetify Labs. 모든 권리 보유.",
+  "sitePage.site.footer.rights": "© {year} Dan Lab. 모든 권리 보유.",
   "sitePage.site.footer.available": "macOS, Windows, Linux, iOS, Android 지원",
   "sitePage.site.footer.made": "폴란드에서 {love}을 담아 만들었어요",
   "sitePage.site.footer.love": "사랑",

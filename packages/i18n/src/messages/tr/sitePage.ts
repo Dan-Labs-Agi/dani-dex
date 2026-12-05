@@ -510,7 +510,7 @@ export const messages = {
   "sitePage.site.footer.localModels": "Ollama ve LM Studio",
   "sitePage.site.footer.allProviders": "Tüm sağlayıcılar",
   "sitePage.site.footer.bestApps": "En iyi yapay zekâ ajan uygulamaları",
-  "sitePage.site.footer.rights": "© {year} Synthetify Labs, Tüm hakları saklıdır.",
+  "sitePage.site.footer.rights": "© {year} Dan Lab, Tüm hakları saklıdır.",
   "sitePage.site.footer.available": "macOS, Windows, Linux, iOS ve Android için mevcut",
   "sitePage.site.footer.made": "Polonya'da {love} yapıldı",
   "sitePage.site.footer.love": "sevgiyle",

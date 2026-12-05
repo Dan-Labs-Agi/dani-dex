@@ -3838,7 +3838,7 @@ export function createMockOpenBot(options: MockOpenBotOptions = {}): MockOpenBot
           agent: (id: string) => agents.find((agent) => agent.id === id)?.name ?? id,
         };
         const at = new Date().toISOString();
-        const actor = { id: "member-self", name: "Norbert" };
+        const actor = { id: "member-self", name: "Dani" };
         serverAudit = [
           ...agentAccessAuditChanges(agentAccess, change, names)
             .reverse()

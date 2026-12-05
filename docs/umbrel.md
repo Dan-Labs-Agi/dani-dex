@@ -7,7 +7,7 @@ iPhone app or `dani.danlab.dev/app`, as any other server.
 ## Install
 
 The app is in the dani-dex community app store,
-[nightly-labs/openbot-umbrel-store](https://github.com/Dan-Labs-Agi/dani-dex-umbrel-store). It is not in
+[Dan-Labs-Agi/dani-dex-umbrel-store](https://github.com/Dan-Labs-Agi/dani-dex-umbrel-store). It is not in
 the official Umbrel App Store yet.
 
 1. On your Umbrel, open the **App Store**.

@@ -508,7 +508,7 @@ export const messages = {
   "sitePage.site.footer.localModels": "Ollama と LM Studio",
   "sitePage.site.footer.allProviders": "すべてのプロバイダー",
   "sitePage.site.footer.bestApps": "おすすめの AI エージェントアプリ",
-  "sitePage.site.footer.rights": "© {year} Synthetify Labs. 無断転載を禁じます。",
+  "sitePage.site.footer.rights": "© {year} Dan Lab. 無断転載を禁じます。",
   "sitePage.site.footer.available": "macOS、Windows、Linux、iOS、Android に対応",
   "sitePage.site.footer.made": "ポーランドで{love}を込めて制作",
   "sitePage.site.footer.love": "愛",

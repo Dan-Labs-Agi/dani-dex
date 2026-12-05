@@ -269,7 +269,7 @@ try {
         title: "#general · feedback",
         text,
         sourcePaths: [],
-        origin: { authorId: "author-e2e", authorName: "Norbert", platformMessageId: id },
+        origin: { authorId: "author-e2e", authorName: "Dani", platformMessageId: id },
         idempotencyKey: `messaging:${connection.connectionId}:${id}`,
       }),
     );

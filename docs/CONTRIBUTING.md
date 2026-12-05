@@ -5,7 +5,7 @@ review.
 
 ## What you can send
 
-These rules apply to people outside the `nightly-labs` organization. Organization members and
+These rules apply to people outside the `Dan-Labs-Agi` organization. Organization members and
 users with write access to this repository skip them. So do their agents, which act as
 `openbotgit[bot]` through the dani-dex GitHub App.
 
@@ -183,7 +183,7 @@ reason in the pull request. `bun pm untrusted` shows the blocked scripts.
 
 Each author of a pull request must sign the
 [dani-dex Contributor License Agreement](CLA.md). You keep the copyright in your contributions and
-give Synthetify Labs sp. z o.o. a copyright and patent license to use them. Organization members,
+give Dan Lab a copyright and patent license to use them. Organization members,
 users with write access to this repository and bots do not sign.
 
 To sign, download the agreement as a PDF from [dani.danlab.dev/cla](https://dani.danlab.dev/cla). Fill it
