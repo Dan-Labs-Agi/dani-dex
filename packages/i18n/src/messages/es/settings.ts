@@ -722,6 +722,8 @@ export const messages = {
   "settings.voice.apiKey.remove": "Quitar clave",
   "settings.voice.apiKey.saveFailed": "No se pudo guardar la clave de API. Inténtalo de nuevo.",
   "settings.voice.apiKey.removeFailed": "No se pudo quitar la clave de API. Inténtalo de nuevo.",
+  "settings.voice.speech.model.gemini.description":
+    "Envía el texto de la respuesta a Google Gemini. Usa tu propia clave de API de Google AI Studio, que tiene un nivel gratuito.",
   "settings.voice.speech.section": "Respuestas habladas",
   "settings.voice.speech.model.description": "Lee las respuestas en voz alta en este ordenador, en 31 idiomas.",
   "settings.voice.speech.readReplies.title": "Leer las respuestas en voz alta",

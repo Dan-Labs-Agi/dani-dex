@@ -729,6 +729,8 @@ export const messages = {
   "settings.voice.apiKey.remove": "Schlüssel entfernen",
   "settings.voice.apiKey.saveFailed": "Der API-Schlüssel konnte nicht gespeichert werden. Versuche es erneut.",
   "settings.voice.apiKey.removeFailed": "Der API-Schlüssel konnte nicht entfernt werden. Versuche es erneut.",
+  "settings.voice.speech.model.gemini.description":
+    "Sendet den Antworttext an Google Gemini. Nutzt deinen eigenen API-Schlüssel aus Google AI Studio, der eine kostenlose Stufe hat.",
   "settings.voice.speech.section": "Gesprochene Antworten",
   "settings.voice.speech.model.description": "Liest Antworten auf diesem Computer vor, in 31 Sprachen.",
   "settings.voice.speech.readReplies.title": "Antworten vorlesen",

@@ -711,6 +711,8 @@ export const messages = {
   "settings.voice.apiKey.remove": "Anahtarı kaldır",
   "settings.voice.apiKey.saveFailed": "API anahtarı kaydedilemedi. Tekrar deneyin.",
   "settings.voice.apiKey.removeFailed": "API anahtarı kaldırılamadı. Tekrar deneyin.",
+  "settings.voice.speech.model.gemini.description":
+    "Yanıt metnini Google Gemini'ye gönderir. Ücretsiz katmanı olan Google AI Studio'daki kendi API anahtarını kullanır.",
   "settings.voice.speech.section": "Sesli yanıtlar",
   "settings.voice.speech.model.description": "Yanıtları bu bilgisayarda 31 dilde sesli okur.",
   "settings.voice.speech.readReplies.title": "Yanıtları sesli oku",

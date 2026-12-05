@@ -707,6 +707,8 @@ export const messages = {
   "settings.voice.apiKey.remove": "キーを削除",
   "settings.voice.apiKey.saveFailed": "API キーを保存できませんでした。もう一度お試しください。",
   "settings.voice.apiKey.removeFailed": "API キーを削除できませんでした。もう一度お試しください。",
+  "settings.voice.speech.model.gemini.description":
+    "返信のテキストを Google Gemini に送ります。無料枠のある Google AI Studio の自分の API キーを使います。",
   "settings.voice.speech.section": "音声での返信",
   "settings.voice.speech.model.description": "このコンピューター上で返信を読み上げます。31 言語に対応しています。",
   "settings.voice.speech.readReplies.title": "返信を読み上げる",
