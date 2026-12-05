@@ -4,9 +4,7 @@
 
 export type IceServer = { urls: string[]; username?: string; credential?: string };
 
-export const STUN_SERVERS: IceServer[] = [
-  { urls: ["stun:stun.cloudflare.com:3478", "stun:stun.l.google.com:19302"] },
-];
+export const STUN_SERVERS: IceServer[] = [{ urls: ["stun:stun.cloudflare.com:3478", "stun:stun.l.google.com:19302"] }];
 
 export interface TurnEnv {
   CF_TURN_KEY_ID?: string;
@@ -18,6 +16,23 @@ let cache: { at: number; servers: IceServer[] } | null = null;
 
 export function resetTurnCache(): void {
   cache = null;
+}
+
+function extractTurnServers(data: unknown): IceServer[] {
+  if (typeof data !== "object" || data === null || !("iceServers" in data)) return [];
+  const raw = data.iceServers;
+  const items = Array.isArray(raw) ? raw : [raw];
+  const out: IceServer[] = [];
+  for (const item of items) {
+    if (typeof item !== "object" || item === null || !("urls" in item)) continue;
+    const urls = item.urls;
+    if (!Array.isArray(urls) || !urls.every((u) => typeof u === "string")) continue;
+    const server: IceServer = { urls: [...urls] };
+    if ("username" in item && typeof item.username === "string") server.username = item.username;
+    if ("credential" in item && typeof item.credential === "string") server.credential = item.credential;
+    out.push(server);
+  }
+  return out;
 }
 
 export async function iceServers(
@@ -41,14 +56,9 @@ export async function iceServers(
       },
     );
     if (!res.ok) return fallback;
-    const data = (await res.json()) as { iceServers?: unknown };
-    const raw = Array.isArray(data?.iceServers) ? data.iceServers : data?.iceServers ? [data.iceServers] : [];
-    const turn = raw.filter(
-      (s): s is { urls: string[]; username?: string; credential?: string } =>
-        !!s && typeof s === "object" && Array.isArray((s as { urls?: unknown }).urls),
-    );
+    const turn = extractTurnServers(await res.json());
     if (turn.length === 0) return fallback;
-    const servers: IceServer[] = [...STUN_SERVERS, ...turn.map((s) => ({ ...s, urls: [...s.urls] }))];
+    const servers: IceServer[] = [...STUN_SERVERS, ...turn];
     cache = { at: nowMs(), servers };
     return servers;
   } catch {

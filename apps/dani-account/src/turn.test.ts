@@ -1,4 +1,4 @@
-import { describe, expect, it, beforeEach } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import { iceServers, resetTurnCache, STUN_SERVERS } from "./turn";
 
 const ENV = { CF_TURN_KEY_ID: "key-1", CF_TURN_API_TOKEN: "tok-1" };
@@ -9,8 +9,10 @@ const TURN_PAYLOAD = {
     credential: "c1",
   },
 };
-const okFetch = (payload: unknown = TURN_PAYLOAD) =>
-  (async () => new Response(JSON.stringify(payload), { status: 200 })) as typeof fetch;
+const okFetch =
+  (payload: unknown = TURN_PAYLOAD): typeof fetch =>
+  async () =>
+    new Response(JSON.stringify(payload), { status: 200 });
 
 beforeEach(() => resetTurnCache());
 
@@ -24,7 +26,7 @@ describe("iceServers", () => {
     const servers = await iceServers(ENV, okFetch());
     expect(servers[0]).toEqual(STUN_SERVERS[0]);
     expect(servers[1]).toMatchObject({ username: "u1", credential: "c1" });
-    expect((servers[1].urls as string[]).every((u) => u.startsWith("turn:"))).toBe(true);
+    expect(servers[1].urls.every((u) => u.startsWith("turn:"))).toBe(true);
   });
 
   it("accepts an array-shaped iceServers payload", async () => {
@@ -34,23 +36,23 @@ describe("iceServers", () => {
   });
 
   it("falls back to STUN when the TURN API errors", async () => {
-    const fail = (async () => new Response("nope", { status: 500 })) as typeof fetch;
+    const fail: typeof fetch = async () => new Response("nope", { status: 500 });
     expect(await iceServers(ENV, fail)).toEqual(STUN_SERVERS);
   });
 
   it("falls back to STUN when fetch throws", async () => {
-    const boom = (async () => {
+    const boom: typeof fetch = async () => {
       throw new Error("network down");
-    }) as unknown as typeof fetch;
+    };
     expect(await iceServers(ENV, boom)).toEqual(STUN_SERVERS);
   });
 
   it("caches credentials and reuses them within the TTL", async () => {
     let calls = 0;
-    const counting = (async () => {
+    const counting: typeof fetch = async () => {
       calls += 1;
       return new Response(JSON.stringify(TURN_PAYLOAD), { status: 200 });
-    }) as typeof fetch;
+    };
     let t = 1_000;
     const now = () => t;
     await iceServers(ENV, counting, now);
@@ -65,8 +67,8 @@ describe("iceServers", () => {
     const now = () => t;
     await iceServers(ENV, okFetch(), now);
     t += 13 * 60 * 60 * 1000; // past the 12h cache TTL
-    const fail = (async () => new Response("down", { status: 502 })) as typeof fetch;
+    const fail: typeof fetch = async () => new Response("down", { status: 502 });
     const servers = await iceServers(ENV, fail, now);
-    expect(servers.some((s) => (s.urls as string[])[0]?.startsWith("turn:"))).toBe(true);
+    expect(servers.some((s) => s.urls[0]?.startsWith("turn:"))).toBe(true);
   });
 });
