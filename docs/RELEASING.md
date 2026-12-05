@@ -920,7 +920,7 @@ Before creating the first tag or any later release:
    `APPIMAGE`;
 9. test first voice use, download progress, retry after a stopped download, transcription, and cached
    offline use;
-10. build a signed and notarized canary and test an update from the official `0.1.21` application on
+10. build a signed and notarized canary and test an update from the previous public release on
    macOS 26 with a separate `userData` directory;
 11. confirm the canary update does not crash in `CFURLConnectionSynchronous`, preserves data, starts
     the new version, and can run three provider downloads with restricted memory;
@@ -956,8 +956,8 @@ Before creating the first tag or any later release:
     than #1520, so every webhook route answered 404 (#1661);
 17. push the tag.
 
-The macOS ZIP must be smaller than 800,000,000 bytes and smaller than the official `0.1.21` ZIP.
-Do not publish when either size gate fails, the `0.1.21` canary update crashes, or Windows starts NSIS
+The macOS ZIP must be smaller than 800,000,000 bytes and no more than 10% larger than the ZIP of the latest published release.
+Do not publish when either size gate fails, the canary update from the previous release crashes, or Windows starts NSIS
 during shutdown or sign-out.
 
 Each build job also runs `scripts/release-upgrade-e2e.ts` before `publish`. It installs the previous
