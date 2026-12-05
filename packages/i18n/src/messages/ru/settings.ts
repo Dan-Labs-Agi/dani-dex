@@ -737,6 +737,8 @@ export const messages = {
   "settings.voice.apiKey.remove": "Удалить ключ",
   "settings.voice.apiKey.saveFailed": "Не удалось сохранить API-ключ. Повторите попытку.",
   "settings.voice.apiKey.removeFailed": "Не удалось удалить API-ключ. Повторите попытку.",
+  "settings.voice.speech.model.gemini.description":
+    "Отправляет текст ответа в Google Gemini. Использует ваш ключ API из Google AI Studio, у которого есть бесплатный уровень.",
   "settings.voice.speech.section": "Озвучивание ответов",
   "settings.voice.speech.model.description": "Читает ответы вслух на этом компьютере, на 31 языке.",
   "settings.voice.speech.readReplies.title": "Читать ответы вслух",

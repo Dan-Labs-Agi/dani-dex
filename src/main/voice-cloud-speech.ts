@@ -92,6 +92,24 @@ const SARVAM_LANGUAGES: Partial<Record<SpeechLanguage, string>> = {
 const decodeSarvamAudio = Schema.decodeUnknownOption(
   Schema.fromJsonString(Schema.Struct({ audios: Schema.Array(Schema.String) })),
 );
+const GEMINI_MODEL = "gemini-2.5-flash-preview-tts";
+const GEMINI_VOICE = "Kore";
+
+const decodeGeminiAudio = Schema.decodeUnknownOption(
+  Schema.fromJsonString(
+    Schema.Struct({
+      candidates: Schema.Array(
+        Schema.Struct({
+          content: Schema.Struct({
+            parts: Schema.Array(
+              Schema.Struct({ inlineData: Schema.optionalKey(Schema.Struct({ data: Schema.String })) }),
+            ),
+          }),
+        }),
+      ),
+    }),
+  ),
+);
 const decodeJsonAudio = Schema.decodeUnknownOption(Schema.fromJsonString(Schema.Struct({ audio: Schema.String })));
 
 export type SpeechFetch = (input: string | URL | Request, init?: RequestInit) => Promise<Response>;
@@ -177,6 +195,24 @@ export function speakInCloud(
       },
       decode: sarvamAudio,
     });
+  }
+  if (request.model.provider === "gemini") {
+    return exchange(
+      fetcher,
+      request,
+      `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`,
+      {
+        headers: { "x-goog-api-key": request.key },
+        body: {
+          contents: [{ parts: [{ text: request.text }] }],
+          generationConfig: {
+            responseModalities: ["AUDIO"],
+            speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: GEMINI_VOICE } } },
+          },
+        },
+        decode: geminiAudio,
+      },
+    );
   }
   const model = ELEVENLABS_MODELS[request.model.id];
   if (!model) return Effect.fail(failure(request, "error.voice.speech.providerFailed"));
@@ -301,6 +337,16 @@ function jsonAudio(body: Buffer): Buffer | null {
   return Option.match(decodeJsonAudio(body.toString("utf8")), {
     onNone: () => null,
     onSome: (answer) => Buffer.from(answer.audio, "base64"),
+  });
+}
+
+function geminiAudio(body: Buffer): Buffer | null {
+  return Option.match(decodeGeminiAudio(body.toString("utf8")), {
+    onNone: () => null,
+    onSome: ({ candidates }) => {
+      const data = candidates[0]?.content.parts.find((part) => part.inlineData)?.inlineData?.data;
+      return data ? Buffer.from(data, "base64") : null;
+    },
   });
 }
 

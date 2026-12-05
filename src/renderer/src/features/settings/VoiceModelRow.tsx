@@ -57,6 +57,7 @@ const PLACE_ORDER: readonly ModelPlace[] = [
   "fish",
   "gradium",
   "sarvam",
+  "gemini",
 ];
 
 export interface ModelChoice<Id extends string> {

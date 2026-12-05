@@ -316,6 +316,7 @@ function noSpeechKeys(temporary: string) {
     fish: new VoiceApiKeyStore({ path: join(temporary, "speech-fish-key.json"), cipher: NO_CIPHER }),
     gradium: new VoiceApiKeyStore({ path: join(temporary, "speech-gradium-key.json"), cipher: NO_CIPHER }),
     sarvam: new VoiceApiKeyStore({ path: join(temporary, "speech-sarvam-key.json"), cipher: NO_CIPHER }),
+    gemini: new VoiceApiKeyStore({ path: join(temporary, "speech-gemini-key.json"), cipher: NO_CIPHER }),
   };
 }
 

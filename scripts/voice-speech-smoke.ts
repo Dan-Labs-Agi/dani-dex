@@ -126,6 +126,7 @@ async function main(): Promise<void> {
       fish: new VoiceApiKeyStore({ path: join(preferencesDirectory, "fish-key.json"), cipher: NO_CIPHER }),
       gradium: new VoiceApiKeyStore({ path: join(preferencesDirectory, "gradium-key.json"), cipher: NO_CIPHER }),
       sarvam: new VoiceApiKeyStore({ path: join(preferencesDirectory, "sarvam-key.json"), cipher: NO_CIPHER }),
+      gemini: new VoiceApiKeyStore({ path: join(preferencesDirectory, "gemini-key.json"), cipher: NO_CIPHER }),
     },
   });
   const results: unknown[] = [];

@@ -709,6 +709,8 @@ export const messages = {
   "settings.voice.apiKey.remove": "Sleutel verwijderen",
   "settings.voice.apiKey.saveFailed": "Kan de API-sleutel niet opslaan. Probeer het opnieuw.",
   "settings.voice.apiKey.removeFailed": "Kan de API-sleutel niet verwijderen. Probeer het opnieuw.",
+  "settings.voice.speech.model.gemini.description":
+    "Stuurt de antwoordtekst naar Google Gemini. Gebruikt je eigen API-sleutel van Google AI Studio, met een gratis niveau.",
   "settings.voice.speech.section": "Gesproken antwoorden",
   "settings.voice.speech.model.description": "Leest antwoorden voor op deze computer, in 31 talen.",
   "settings.voice.speech.readReplies.title": "Lees antwoorden voor",

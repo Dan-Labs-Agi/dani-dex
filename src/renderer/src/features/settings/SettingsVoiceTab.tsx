@@ -83,6 +83,7 @@ const SPEECH_MODEL_DESCRIPTION = {
   "fish-audio": "settings.voice.speech.model.fish.description",
   "gradium-tts": "settings.voice.speech.model.gradium.description",
   "sarvam-bulbul": "settings.voice.speech.model.sarvam.description",
+  "gemini-tts": "settings.voice.speech.model.gemini.description",
 } as const satisfies Record<SpeechModelId, AppTextKey>;
 
 const SPEECH_CHOICES: readonly ModelChoice<SpeechModelId>[] = [
@@ -100,6 +101,7 @@ const VOICE_OPTIONS: Record<"local" | SpeechKeyProvider, string[]> = {
   fish: [DEFAULT_PROVIDER_VOICE],
   gradium: [DEFAULT_PROVIDER_VOICE],
   sarvam: [DEFAULT_PROVIDER_VOICE],
+  gemini: [DEFAULT_PROVIDER_VOICE],
 };
 
 const FIXED_LANGUAGE: Partial<Record<VoiceModelInfo["id"], { language: VoiceLanguage; description: AppTextKey }>> = {

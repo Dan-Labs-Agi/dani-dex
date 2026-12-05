@@ -696,6 +696,8 @@ export const messages = {
   "settings.voice.apiKey.remove": "키 삭제",
   "settings.voice.apiKey.saveFailed": "API 키를 저장할 수 없어요. 다시 시도해 주세요.",
   "settings.voice.apiKey.removeFailed": "API 키를 삭제할 수 없어요. 다시 시도해 주세요.",
+  "settings.voice.speech.model.gemini.description":
+    "답변 텍스트를 Google Gemini로 보냅니다. 무료 등급이 있는 Google AI Studio의 본인 API 키를 사용합니다.",
   "settings.voice.speech.section": "음성 답변",
   "settings.voice.speech.model.description": "이 컴퓨터에서 답변을 31개 언어로 소리 내어 읽어줘요.",
   "settings.voice.speech.readReplies.title": "답변 소리 내어 읽기",

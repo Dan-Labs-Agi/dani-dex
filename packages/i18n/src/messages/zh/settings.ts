@@ -663,6 +663,8 @@ export const messages = {
   "settings.voice.apiKey.remove": "移除密钥",
   "settings.voice.apiKey.saveFailed": "无法保存 API 密钥，请重试。",
   "settings.voice.apiKey.removeFailed": "无法移除 API 密钥，请重试。",
+  "settings.voice.speech.model.gemini.description":
+    "将回复文本发送到 Google Gemini。使用你自己的 Google AI Studio API 密钥，该服务有免费额度。",
   "settings.voice.speech.section": "语音回复",
   "settings.voice.speech.model.description": "在这台电脑上朗读回复，支持 31 种语言。",
   "settings.voice.speech.readReplies.title": "朗读回复",

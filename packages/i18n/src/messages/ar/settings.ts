@@ -738,6 +738,8 @@ export const messages = {
   "settings.voice.apiKey.remove": "إزالة المفتاح",
   "settings.voice.apiKey.saveFailed": "تعذّر حفظ مفتاح API. حاول مرة أخرى.",
   "settings.voice.apiKey.removeFailed": "تعذّرت إزالة مفتاح API. حاول مرة أخرى.",
+  "settings.voice.speech.model.gemini.description":
+    "يرسل نص الرد إلى Google Gemini. يستخدم مفتاح API الخاص بك من Google AI Studio، وفيه مستوى مجاني.",
   "settings.voice.speech.section": "الردود المنطوقة",
   "settings.voice.speech.model.description": "يقرأ الردود بصوت عالٍ على هذا الحاسوب، في 31 لغة.",
   "settings.voice.speech.readReplies.title": "قراءة الردود بصوت عالٍ",
