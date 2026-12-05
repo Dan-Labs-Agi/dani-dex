@@ -764,6 +764,7 @@ export class ProviderRuntimeManager extends EventEmitter<ProviderRuntimeManagerE
     return this.#startMissingCli(harness).pipe(Effect.ignore, Effect.forkIn(this.#scope), Effect.asVoid);
   }
   #startMissingCli(provider: CustomProviderHarness): Effect.Effect<boolean, ProviderRuntimeFailure> {
+    if (provider === "openinstinct") return this.#startMissingCli("pi");
     if (provider === "hermes")
       return resolveHermesCli().pipe(
         Effect.as(false),

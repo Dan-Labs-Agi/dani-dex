@@ -265,7 +265,9 @@ export function CustomProviderDialog(props: CustomProviderDialogProps) {
 
   const modelEfforts = (row: ModelRow): readonly CustomProviderReasoningEffort[] => row.reasoningEfforts ?? [];
   const noEfforts = () =>
-    harness() === "pi" ? t("customProvider.model.effortsNone") : t("customProvider.model.effortsDefault");
+    harness() === "pi" || harness() === "openinstinct"
+      ? t("customProvider.model.effortsNone")
+      : t("customProvider.model.effortsDefault");
 
   const modelInputs = (row: ModelRow): readonly CustomProviderInputKind[] =>
     row.inputs ?? CUSTOM_PROVIDER_DEFAULT_INPUTS[harness()];

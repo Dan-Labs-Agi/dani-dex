@@ -584,7 +584,7 @@ export interface BuiltInProviderDriver {
 }
 
 function piClient(
-  provider: "pi" | KeyOnlyProviderId,
+  provider: "pi" | "openinstinct" | KeyOnlyProviderId,
   cli: AgentCliInfo,
   timeout: number,
   context: ProviderClientContext,
@@ -622,10 +622,11 @@ function piCacheEnvironment(context: ProviderClientContext): Readonly<Record<str
   return (context.promptCacheTtl?.() ?? DEFAULT_PROMPT_CACHE_TTL.ttl) === "1h" ? { PI_CACHE_RETENTION: "long" } : {};
 }
 
-function piKeyProvider(provider: "pi" | KeyOnlyProviderId, context: ProviderClientContext) {
-  return provider === "pi"
-    ? { customEndpoints: customProvidersOn(context.customProviders, "pi") }
-    : { keyProvider: { id: provider, apiKey: () => context.apiKey(provider) } };
+function piKeyProvider(provider: "pi" | "openinstinct" | KeyOnlyProviderId, context: ProviderClientContext) {
+  if (provider === "pi") return { customEndpoints: customProvidersOn(context.customProviders, "pi") };
+  if (provider === "openinstinct")
+    return { customEndpoints: customProvidersOn(context.customProviders, "openinstinct") };
+  return { keyProvider: { id: provider, apiKey: () => context.apiKey(provider) } };
 }
 
 const BYOK_HERMES_BASE_URLS: Record<KeyOnlyProviderId, string> = {
@@ -723,7 +724,7 @@ function openCodeEndpointSecrets(context: ProviderClientContext): () => readonly
 }
 
 function piProfileClient(
-  provider: "pi" | KeyOnlyProviderId,
+  provider: "pi" | "openinstinct" | KeyOnlyProviderId,
   cli: AgentCliInfo,
   timeout: number,
   context: ProviderClientContext,
@@ -777,6 +778,17 @@ export const BUILT_IN_PROVIDER_DRIVERS: readonly BuiltInProviderDriver[] = [
     createClient: (cli, timeout, context, confinement) => piClient("pi", cli, timeout, context, confinement),
     createProfileClient: (cli, timeout, context) => piProfileClient("pi", cli, timeout, context),
     authState: (account) => ({ kind: "pi", email: account?.email ?? null }),
+    validateAccount: () => undefined,
+  },
+  {
+    id: "openinstinct",
+    signIn: { kind: "terminal", timeoutMs: CLI_LOGIN_TIMEOUT_MS },
+    signInFiles: () => ["auth.json", "models.json"].map((name) => join(piAgentDirectory(), name)),
+    cliProvider: "pi",
+    resolveCli: resolvePiCli,
+    createClient: (cli, timeout, context, confinement) => piClient("openinstinct", cli, timeout, context, confinement),
+    createProfileClient: (cli, timeout, context) => piProfileClient("openinstinct", cli, timeout, context),
+    authState: (account) => ({ kind: "openinstinct", email: account?.email ?? null }),
     validateAccount: () => undefined,
   },
   {

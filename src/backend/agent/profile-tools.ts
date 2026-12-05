@@ -55,10 +55,7 @@ export const createAgentToolSchema = z
     avatarSeed: profileFields.avatarSeed.optional(),
     avatarHue: profileFields.avatarHue.optional(),
     initialMessage: z.string().trim().min(1).max(INPUT_LIMITS.messageText),
-    provider: z
-      .enum(AGENT_PROVIDERS)
-      .describe("Provider for the new agent. Omit provider and model for yours. See list_models.")
-      .optional(),
+    provider: z.enum(AGENT_PROVIDERS).describe("Provider for the new agent. See list_models.").optional(),
     model: z
       .string()
       .trim()
@@ -77,7 +74,7 @@ export const createAgentToolSchema = z
 
 export const listModelsToolSchema = z
   .object({
-    provider: z.enum(AGENT_PROVIDERS).describe("Only models of this provider.").optional(),
+    provider: z.enum(AGENT_PROVIDERS).optional(),
     query: z
       .string()
       .trim()
