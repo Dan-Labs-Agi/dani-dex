@@ -198,9 +198,6 @@ export const WORKFLOW_SCHEMA_SQL = `
   );
 `;
 
-// The run source line of `WORKFLOW_SCHEMA_SQL`. The latest schema replaces it with the line of migration 53.
-export const V46_WORKFLOW_RUN_SOURCE_SQL = "source TEXT NOT NULL CHECK(source IN ('manual', 'schedule', 'webhook')),";
-
 export const migration: OpenBotMigration = {
   version: 46,
   name: "workflows",
