@@ -98,7 +98,7 @@ jobs:
           test ! -e "$R/cua-driver/darwin/$OTHER"
 
       - name: Keep the files for the publish job
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: mac-${{ matrix.arch }}
           path: |
@@ -241,7 +241,7 @@ jobs:
           ls -la dist/*.AppImage dist/latest-linux*.yml
 
       - name: Keep the files for the publish job
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: linux-${{ matrix.arch }}
           path: |
