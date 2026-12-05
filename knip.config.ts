@@ -22,6 +22,7 @@ const config: KnipConfig = {
     "apps/auth-api/src/server/media-upstream*.ts": ["files", "exports", "types"],
   },
   ignoreBinaries: [
+    "hermes",
     "xterm",
     "ssh-keygen",
     "openssl",
