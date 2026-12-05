@@ -3,10 +3,14 @@
 // Remote pairing + remote desktop control plane for Dani Dex.
 // Implements the contracts the existing client uses (mobile-connect, remote sessions,
 // signal relay). Media and control run peer to peer over WebRTC; this only signals.
+import { iceServers as turnIceServers } from "./turn";
+
 export interface REnv {
   DB: D1Database;
   REMOTE_TICKET_PRIVATE_JWK: string;
   SIGNAL: DurableObjectNamespace;
+  CF_TURN_KEY_ID?: string;
+  CF_TURN_API_TOKEN?: string;
   TELEGRAM_CLAIM_SECRET?: string;
   TELEGRAM_BOT_TOKEN?: string;
   TELEGRAM_WEBHOOK_SECRET?: string;
@@ -549,7 +553,7 @@ export class SignalRoom {
         }
         role = msg.peer;
         const resume = (await signJwt(this.env, { ...c, cid: c.cid }, 600)).jwt;
-        const ice = [{ urls: ["stun:stun.cloudflare.com:3478", "stun:stun.l.google.com:19302"] }];
+        const ice = await turnIceServers(this.env);
         if (role === "host") {
           this.host?.ws.close(1000, "replaced");
           me = { ws: server, connectionId: null, claims: c };
@@ -614,7 +618,7 @@ export class SignalRoom {
             version: 1,
             connectionId: me.connectionId,
             resumeToken: (await signJwt(this.env, { ...me.claims, cid: me.connectionId }, 600)).jwt,
-            iceServers: [{ urls: ["stun:stun.cloudflare.com:3478"] }],
+            iceServers: await turnIceServers(this.env),
           }),
         );
         return;
@@ -664,7 +668,7 @@ export class SignalRoom {
           version: 1,
           connectionId: c.connectionId,
           resumeToken: (await signJwt(this.env, { ...c.claims, cid: c.connectionId }, 600)).jwt,
-          iceServers: [{ urls: ["stun:stun.cloudflare.com:3478"] }],
+          iceServers: await turnIceServers(this.env),
         }),
       );
   }
