@@ -58,7 +58,7 @@ export const createAgentToolSchema = z
     provider: z
       .enum(AGENT_PROVIDERS)
       .describe(
-        "Provider for the new agent. Omit provider and model for your provider, model and account. See list_models.",
+        "Provider for the new agent. Omit provider and model for yours. See list_models.",
       )
       .optional(),
     model: z
@@ -79,7 +79,7 @@ export const createAgentToolSchema = z
 
 export const listModelsToolSchema = z
   .object({
-    provider: z.enum(AGENT_PROVIDERS).describe("Show only the models of this provider.").optional(),
+    provider: z.enum(AGENT_PROVIDERS).describe("Only models of this provider.").optional(),
     query: z
       .string()
       .trim()
