@@ -1341,7 +1341,7 @@ export class CentralAuthManager extends EventEmitter<CentralAuthEvents> {
     function* (
       this: CentralAuthManager,
       hostId: string,
-      input: { role: "admin" | "member"; email?: string; permanent?: boolean },
+      input: { role: "admin" | "member"; email?: string; permanent?: boolean; expiresInSeconds?: number },
     ): Effect.fn.Return<
       { inviteId: string; token: string; expiresAt: number; permanent: boolean; useCount: number },
       CentralAuthOperationError,

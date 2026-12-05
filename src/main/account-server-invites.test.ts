@@ -67,6 +67,17 @@ describe("server invitations", () => {
     expect((await call(env, "carol", "POST", "/v2/remote/invites/accept", { token: invite.token })).status).toBe(404);
   });
 
+  it("honors a requested single-use lifetime", async () => {
+    const env = environment();
+    const made = await call(env, "alice", "POST", "/v2/remote/hosts/host1/invites", {
+      role: "member",
+      expiresInSeconds: 86_400,
+    });
+    const invite = decodeCreatedRemoteInvite(made.body);
+    expect(invite.expiresAt - Date.now()).toBeGreaterThan(23 * 3600_000);
+    expect(invite.expiresAt - Date.now()).toBeLessThan(25 * 3600_000);
+  });
+
   it("keeps a permanent link working for many people until it is revoked", async () => {
     const env = environment();
     const invite = decodeCreatedRemoteInvite(

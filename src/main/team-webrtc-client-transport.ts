@@ -114,7 +114,7 @@ interface TeamWebRtcClientTransportOptions {
   endSession: (sessionId: string) => Effect.Effect<void, CentralAuthOperationError>;
   createInvite: (
     hostId: string,
-    input: { role: "admin" | "member"; email?: string; permanent?: boolean },
+    input: { role: "admin" | "member"; email?: string; permanent?: boolean; expiresInSeconds?: number },
   ) => Effect.Effect<
     { inviteId: string; token: string; expiresAt: number; permanent: boolean; useCount: number },
     CentralAuthOperationError

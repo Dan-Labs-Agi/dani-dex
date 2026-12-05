@@ -439,6 +439,7 @@ export interface CreateTeamInviteInput {
   role: Exclude<TeamRole, "owner">;
   email?: string;
   permanent?: boolean;
+  expiresInSeconds?: number;
 }
 
 export interface TeamSessionSummary {
