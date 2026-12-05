@@ -29,7 +29,7 @@ export interface RemoteControlPlaneTransport {
   listInvites(hostId: string): Effect.Effect<RemoteInviteRecord[], RemoteWorkflowError>;
   createInvite(
     hostId: string,
-    input: { role: "admin" | "member"; email?: string; permanent?: boolean },
+    input: { role: "admin" | "member"; email?: string; permanent?: boolean; expiresInSeconds?: number },
   ): Effect.Effect<
     { inviteId: string; token: string; expiresAt: number; permanent: boolean; useCount: number },
     RemoteWorkflowError
@@ -180,7 +180,7 @@ export class RemoteTeamDirectory {
     function* (
       this: RemoteTeamDirectory,
       serverId: string,
-      input: { role: "admin" | "member"; email?: string; permanent?: boolean },
+      input: { role: "admin" | "member"; email?: string; permanent?: boolean; expiresInSeconds?: number },
     ): Effect.fn.Return<InviteSummary, RemoteWorkflowError, RemoteRequest> {
       const server = yield* remoteDecode(() => this.#servers.require(serverId));
       const transport = yield* remoteDecode(() => this.#controlPlaneFor(serverId));

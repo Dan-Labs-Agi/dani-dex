@@ -134,10 +134,23 @@ export function parseCreateTeamInvite(value: unknown): CreateTeamInviteInput {
   if (value.permanent !== undefined && !isBoolean(value.permanent)) {
     throw new Error("Invalid permanent invitation flag.");
   }
+  if (
+    value.expiresInSeconds !== undefined &&
+    (!isNumber(value.expiresInSeconds) ||
+      !Number.isSafeInteger(value.expiresInSeconds) ||
+      value.expiresInSeconds < 300 ||
+      value.expiresInSeconds > 30 * 24 * 60 * 60)
+  ) {
+    throw new Error("Invalid invitation lifetime.");
+  }
+  if (value.permanent === true && value.expiresInSeconds !== undefined) {
+    throw new Error("A permanent invitation has no lifetime.");
+  }
   return {
     role: value.role,
     ...(value.email?.trim() ? { email: value.email.trim() } : {}),
     ...(value.permanent === true ? { permanent: true as const } : {}),
+    ...(value.expiresInSeconds !== undefined ? { expiresInSeconds: value.expiresInSeconds } : {}),
   };
 }
 

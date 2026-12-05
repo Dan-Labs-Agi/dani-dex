@@ -1900,7 +1900,7 @@ export class RemoteServerManager extends EventEmitter<RemoteServerEvents> {
 
   createInvite(
     serverId: string,
-    input: { role: "admin" | "member"; email?: string; permanent?: boolean },
+    input: { role: "admin" | "member"; email?: string; permanent?: boolean; expiresInSeconds?: number },
   ): Effect.Effect<InviteSummary, RemoteWorkflowError> {
     return this.#owned(this.#team.createInvite(serverId, input));
   }
