@@ -57,9 +57,7 @@ export const createAgentToolSchema = z
     initialMessage: z.string().trim().min(1).max(INPUT_LIMITS.messageText),
     provider: z
       .enum(AGENT_PROVIDERS)
-      .describe(
-        "Provider for the new agent. Omit provider and model for yours. See list_models.",
-      )
+      .describe("Provider for the new agent. Omit provider and model for yours. See list_models.")
       .optional(),
     model: z
       .string()
