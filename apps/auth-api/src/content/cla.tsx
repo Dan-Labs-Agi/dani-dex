@@ -15,9 +15,9 @@ export function Cla() {
 
       <h2>For Individual and Corporate Contributors</h2>
       <p>
-        This Contributor License Agreement ("Agreement" or "CLA") is entered into between Dan Lab,
-        an independent personal project, operating the dani-dex project
-        ("dani-dex"), and the individual or legal entity identified below (the "Contributor").
+        This Contributor License Agreement ("Agreement" or "CLA") is entered into between Dan Lab, an independent
+        personal project, operating the dani-dex project ("dani-dex"), and the individual or legal entity identified
+        below (the "Contributor").
       </p>
       <p>
         The purpose of this Agreement is to clarify the intellectual property rights granted to dani-dex in connection

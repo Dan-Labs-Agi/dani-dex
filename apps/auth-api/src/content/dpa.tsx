@@ -6,8 +6,8 @@ export function Dpa() {
       <p>
         This Data Processing Addendum ("DPA") forms an integral part of the{" "}
         <Link to="/terms">dani-dex Terms &amp; Conditions</Link> or any other applicable agreement (the "Agreement")
-        between Dan Lab, operating as dani-dex (the "Processor"), and the customer accepting the
-        Agreement (the "Controller").
+        between Dan Lab, operating as dani-dex (the "Processor"), and the customer accepting the Agreement (the
+        "Controller").
       </p>
       <p>
         This DPA applies where dani-dex Processes Personal Data on behalf of the Controller in connection with the
@@ -41,8 +41,8 @@ export function Dpa() {
           under this DPA.
         </li>
         <li>
-          <strong>"Processor"</strong> means Dan Lab, operating under the name dani-dex, insofar as
-          it Processes Personal Data on behalf of the Controller pursuant to this DPA.
+          <strong>"Processor"</strong> means Dan Lab, operating under the name dani-dex, insofar as it Processes
+          Personal Data on behalf of the Controller pursuant to this DPA.
         </li>
         <li>
           <strong>"Personal Data"</strong> means any information relating to an identified or identifiable natural

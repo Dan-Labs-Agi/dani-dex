@@ -12,9 +12,7 @@ export function CommercialLicense() {
         1.1 "Software" means the dani-dex software, in source and object code form, in all versions released during the
         Term.
       </p>
-      <p>
-        1.2 "Licensor" means Dan Lab, an independent personal project operating dani-dex.
-      </p>
+      <p>1.2 "Licensor" means Dan Lab, an independent personal project operating dani-dex.</p>
       <p>1.3 "Licensee" means the legal entity or individual identified in the Order.</p>
       <p>
         1.4 "Commercial Use" means any use of the Software by or on behalf of a legal entity, or by any individual

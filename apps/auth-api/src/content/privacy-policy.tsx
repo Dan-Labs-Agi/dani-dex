@@ -14,11 +14,10 @@ export function PrivacyPolicy() {
         processes personal data in connection with the Services.
       </p>
       <p>
-        dani-dex is available to users worldwide. It provides a platform that allows users
-        to create and manage AI agents, assign them tasks, and collaborate with them on a wide range of activities,
-        including research, content creation, software development, project management, and workflow automation. Users
-        can organise agents into teams, enabling them to communicate, share information, and work together on complex
-        tasks.
+        dani-dex is available to users worldwide. It provides a platform that allows users to create and manage AI
+        agents, assign them tasks, and collaborate with them on a wide range of activities, including research, content
+        creation, software development, project management, and workflow automation. Users can organise agents into
+        teams, enabling them to communicate, share information, and work together on complex tasks.
       </p>
       <p>
         This Privacy Policy applies to the dani-dex website at{" "}
