@@ -86,6 +86,7 @@ export type ProviderLogoVariant =
   | "deepseek"
   | "openrouter"
   | "hermes"
+  | "dani"
   | "sunra"
   | "higgsfield"
   | "openbot"
@@ -139,6 +140,8 @@ export function providerLogoShape(provider: ProviderLogoVariant): ProviderLogoSh
       return { viewBox: GRID_24, paths: [{ d: OPENROUTER_PATH }] };
     case "hermes":
       return { viewBox: GRID_24, paths: HERMES_PATHS.map((d) => ({ d, evenOdd: true })) };
+    case "dani":
+      return { viewBox: "0 0 240 240", paths: [{ d: OPENBOT_PATH, evenOdd: true }] };
     case "sunra":
       return { viewBox: "0 0 32 32", paths: SUNRA_PATHS.map((d) => ({ d })) };
     case "higgsfield":

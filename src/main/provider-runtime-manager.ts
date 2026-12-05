@@ -52,6 +52,7 @@ import {
   configuredCliPath,
   isVersion,
   olderVersion,
+  resolveHermesCli,
   resolveOpencodeCli,
   resolvePiCli,
 } from "../backend/cli";
@@ -763,6 +764,11 @@ export class ProviderRuntimeManager extends EventEmitter<ProviderRuntimeManagerE
     return this.#startMissingCli(harness).pipe(Effect.ignore, Effect.forkIn(this.#scope), Effect.asVoid);
   }
   #startMissingCli(provider: CustomProviderHarness): Effect.Effect<boolean, ProviderRuntimeFailure> {
+    if (provider === "hermes")
+      return resolveHermesCli().pipe(
+        Effect.as(false),
+        Effect.catch(() => Effect.succeed(false)),
+      );
     const resolveCli = provider === "pi" ? resolvePiCli : resolveOpencodeCli;
     return Effect.suspend(() => {
       const removal = this.#removals.get(provider);

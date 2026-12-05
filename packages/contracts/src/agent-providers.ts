@@ -5,6 +5,7 @@ import type { ExternalDestination } from "./ipc-app-auth";
 import { isOneOf, isString } from "./runtime-values";
 
 export const AGENT_PROVIDERS = [
+  "dani",
   "codex",
   "claude",
   "grok",
@@ -89,6 +90,29 @@ export interface AgentProviderDescriptor {
 }
 
 const AGENT_PROVIDER_DESCRIPTOR_TABLE = {
+  dani: {
+    id: "dani",
+    displayName: "Dani",
+    cliName: "Hermes Agent",
+    onboardingDescription: "Included with dani-dex",
+    signInMessage: "Dani models are included. No sign-in needed.",
+    installGuideLink: "hermes-install",
+    defaultModel: "dani/auto",
+    legacyModelPrefix: null,
+    authKind: "dani",
+    pickerOrder: 0,
+    localCodeSignIn: null,
+    signInPageEnd: "page",
+    skillFolders: [".agents/skills"],
+    homeSkills: "instructions",
+    workspaceInstructionFiles: ["AGENTS.md"],
+    workspaceEnforcement: "confined-process",
+    steer: "deferred",
+    concurrentTurns: true,
+    reportsUsage: false,
+    approvalsInFullAccess: true,
+    foldersInFullAccess: false,
+  },
   codex: {
     id: "codex",
     displayName: "ChatGPT",
@@ -601,6 +625,7 @@ export function isManagedRuntimeProvider(provider: AgentProviderId): provider is
 }
 
 export const LOCAL_ONLY_PROVIDERS = [
+  "dani",
   "kilocode",
   "antigravity",
   "cursor",
