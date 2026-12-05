@@ -13,8 +13,7 @@ export function CommercialLicense() {
         Term.
       </p>
       <p>
-        1.2 "Licensor" means Synthetify Labs spółka z ograniczoną odpowiedzialnością, with its registered office at
-        Trzebunia 513, 32-438 Trzebunia, Poland, registered in the National Court Register under KRS number 0000895882.
+        1.2 "Licensor" means Dan Lab, an independent personal project operating dani-dex.
       </p>
       <p>1.3 "Licensee" means the legal entity or individual identified in the Order.</p>
       <p>
@@ -378,8 +377,7 @@ export function CommercialLicense() {
         purposes of this license. The Licensor sends all notices to the Licensee by email to the email addresses in the
         Order. The Licensee shall keep those email addresses up to date. A notice sent by email to the Licensee takes
         effect when sent. Notices to the Licensor are sent by email to{" "}
-        <a href={`mailto:${LICENSES_EMAIL}`}>{LICENSES_EMAIL}</a> or by registered mail to Trzebunia 513, 32-438
-        Trzebunia, Poland, and take effect on receipt.
+        <a href={`mailto:${LICENSES_EMAIL}`}>{LICENSES_EMAIL}</a> and take effect on receipt.
       </p>
       <p>
         12.4 Severability. If any provision of this license is held invalid or unenforceable, the remaining provisions

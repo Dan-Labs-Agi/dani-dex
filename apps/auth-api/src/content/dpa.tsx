@@ -6,7 +6,7 @@ export function Dpa() {
       <p>
         This Data Processing Addendum ("DPA") forms an integral part of the{" "}
         <Link to="/terms">dani-dex Terms &amp; Conditions</Link> or any other applicable agreement (the "Agreement")
-        between Synthetify Labs sp. z o.o., operating as dani-dex (the "Processor"), and the customer accepting the
+        between Dan Lab, operating as dani-dex (the "Processor"), and the customer accepting the
         Agreement (the "Controller").
       </p>
       <p>
@@ -41,7 +41,7 @@ export function Dpa() {
           under this DPA.
         </li>
         <li>
-          <strong>"Processor"</strong> means Synthetify Labs sp. z o.o., operating under the name dani-dex, insofar as
+          <strong>"Processor"</strong> means Dan Lab, operating under the name dani-dex, insofar as
           it Processes Personal Data on behalf of the Controller pursuant to this DPA.
         </li>
         <li>

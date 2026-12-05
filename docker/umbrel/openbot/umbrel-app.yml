@@ -31,7 +31,7 @@ description: >-
   - **Teams** - Invite members to the server and work with the same agents.
 releaseNotes: ""
 
-developer: Synthetify Labs
+developer: Dan Lab
 website: https://dani.danlab.dev
 dependencies: []
 repo: https://github.com/Dan-Labs-Agi/dani-dex
@@ -44,5 +44,5 @@ path: ""
 defaultUsername: ""
 defaultPassword: ""
 
-submitter: Synthetify Labs
+submitter: Dan Lab
 submission: ""

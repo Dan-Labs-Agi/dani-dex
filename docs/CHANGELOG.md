@@ -3214,7 +3214,7 @@ All notable changes to dani-dex will be documented here. The project follows
 - When the sidebar shows only avatars, put the pointer on an avatar to see the agent, channel or
   person: its name, its title and its last message. A waiting agent's tooltip also shows its name.
 - A server in the dani-dex Docker image can show a setup page in the browser, with `OPENBOT_SETUP_PAGE_PORT`. The page signs the server in with an email code and shows when it is online. The Umbrel app of dani-dex uses it.
-- You can install dani-dex on an Umbrel home server from the dani-dex community app store, `nightly-labs/openbot-umbrel-store`. The store gets each new release in six hours. See `docs/umbrel.md`.
+- You can install dani-dex on an Umbrel home server from the dani-dex community app store, `Dan-Labs-Agi/dani-dex-umbrel-store`. The store gets each new release in six hours. See `docs/umbrel.md`.
 - Ask an agent to put agents on one browser profile, for example "Put Sales and Support on a new
   profile named Client A". The agent can also move agents to the shared profile or to a profile of
   their own. You approve each change on a card, and their open tabs close. Agents also see which
@@ -10541,9 +10541,7 @@ All notable changes to dani-dex will be documented here. The project follows
 
 ### Changed
 
-- The license names Synthetify Labs spółka z ograniczoną odpowiedzialnością as the licensor. For a
-  commercial license, write to team@danlab.dev. The macOS and Windows app copyright
-  also names Synthetify Labs.
+- For a commercial license, write to team@danlab.dev.
 - The desktop window has a page rail at the left and a darker frame. The sidebar, the chat and the side panel sit in one card. The rail opens Agents, Routines, Schedule, Usage, Marketplace and Settings, and it shows the plan limits of each provider as rings.
 - Settings is now a page of the window, not a dialog, with a search for settings. Server settings is a separate page: open it from the server menu. When you select a different server, the server settings page shows that server.
 - The server menu in the top row is now the default way to switch servers. If you chose the server rail before, it stays. To use the rail, open the server menu and select Server layout.
@@ -10723,9 +10721,6 @@ All notable changes to dani-dex will be documented here. The project follows
 - A Telegram chat that you link while dani-dex connects to Signal again now shows in dani-dex. Before, the link could be lost, and you had to link the chat again.
 - An agent that answers in Discord, Slack or Telegram no longer stops answering after a restart. Before, a restart could make one of its conversations the agent's own chat. Then, after a routine ran there, every new message waited with "dani-dex is working on another request" until dani-dex restarted. A restart no longer does this. An agent that is already in this state keeps its chat and its history, and answers again.
 - The chat of such an agent shows its new messages in the app again.
-- Stop the Windows download page and the dani-dex 101 guide from saying that the installer is not
-  code-signed. They now say that SYNTHETIFY LABS signs it, and tell you how to continue when
-  SmartScreen still warns about a new release.
 - You can name a sidebar section with a Japanese, Chinese or Korean input method. Before, the Enter that confirms a conversion saved the section, and Escape closed the editor and lost the name.
 - Start custom agents that need Node or another tool from your shell when you open dani-dex from
   Finder, the Dock, or a login item. Before, they stopped with exit code 127. Check agent now uses
@@ -11671,7 +11666,6 @@ All notable changes to dani-dex will be documented here. The project follows
 
 ### Security
 
-- The Windows installer and app are now signed by SYNTHETIFY LABS SPÓŁKA Z OGRANICZONĄ ODPOWIEDZIALNOŚCIĄ. Windows no longer shows "Unknown publisher" for them, and later updates install only when they have the same signature. Before, the Windows release was not signed.
 - The account service now checks the skills and agent marketplace admin token in constant time. Before, the check time could show how much of a guessed token was correct.
 - Bitwarden fills require an exact HTTPS origin and a current item in the shared folder. Session keys and login values are not saved by dani-dex, and short authenticator codes are redacted from logs.
 
@@ -11718,7 +11712,6 @@ All notable changes to dani-dex will be documented here. The project follows
 
 - On dani.danlab.dev, News, Guides, Compare and Plugins in the header now open their pages when you
   click them. Hover over them to see the panel.
-- The dani.danlab.dev footer names Synthetify Labs as the owner.
 - A chat now shows consecutive messages to and from other agents as one row, such as "7 messages with 7 agents". Click the agents to see each message.
 - The dani.danlab.dev footer links to the self-hosted server guide.
 - The direct installer links are now `/download/<os>/latest`. An old `/download/<os>` link opens the
@@ -13722,7 +13715,7 @@ contains all changes of 0.21.1.
 
 - Signed GitHub Releases update pipeline with in-app availability, download progress, and restart-to-install controls.
 - Public repository documentation, community health files, CI, and draft release automation.
-- Apache-2.0 licensing and an attribution notice for Norbert Bodziony.
+- Apache-2.0 licensing and an attribution notice.
 - Local Codex App Server lifecycle and ChatGPT subscription authentication.
 - Per-agent context-budget monitoring and proactive App Server thread compaction.
 - Persistent agents with independent threads, workspaces, profiles, models, and reasoning settings.

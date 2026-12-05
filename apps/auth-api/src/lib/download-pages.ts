@@ -212,7 +212,7 @@ export const DOWNLOAD_PAGES: Record<DownloadPagePlatform, DownloadPageContent> =
     installSteps: [
       { text: "Download the installer." },
       {
-        text: "Run the installer. For a new release, Windows can show “Windows protected your PC”. Select More info, make sure that the publisher is SYNTHETIFY LABS, then select Run anyway.",
+        text: "Run the installer. For a new release, Windows can show “Windows protected your PC”. Select More info, then select Run anyway.",
       },
       { text: "The installer installs dani-dex for your user and opens it. Later, open it from the Start menu." },
       CONNECT_STEP,
@@ -229,7 +229,7 @@ export const DOWNLOAD_PAGES: Record<DownloadPagePlatform, DownloadPageContent> =
       {
         question: "Why does Windows warn about the installer?",
         answer:
-          "The installer is code-signed by SYNTHETIFY LABS, but SmartScreen can warn about a new release until enough people download it. Select More info, make sure that the publisher is SYNTHETIFY LABS, then select Run anyway. The source code and every release build are public on GitHub, where you can check the checksum and the build attestation.",
+          "The installer is not code-signed yet, so SmartScreen can warn about a new release. Select More info, then select Run anyway. The source code and every release build are public on GitHub, where you can check the checksum and the build attestation.",
       },
       providersQuestion("Windows"),
     ],

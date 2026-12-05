@@ -10,13 +10,11 @@ export function PrivacyPolicy() {
   return (
     <>
       <p>
-        This Privacy Policy describes how Synthetify Labs sp. z o.o., a limited liability company incorporated under the
-        laws of Poland, with its registered office at Trzebunia 513, 32-438 Trzebunia, Poland, registered in the Polish
-        National Court Register (KRS) under number 0000895882, Tax Identification Number (NIP) 6812085952 ("dani-dex,"
-        "we," "us," or "our"), processes personal data in connection with the Services.
+        This Privacy Policy describes how Dan Lab, an independent personal project ("dani-dex," "we," "us," or "our"),
+        processes personal data in connection with the Services.
       </p>
       <p>
-        dani-dex is operated from Poland and is available to users worldwide. It provides a platform that allows users
+        dani-dex is available to users worldwide. It provides a platform that allows users
         to create and manage AI agents, assign them tasks, and collaborate with them on a wide range of activities,
         including research, content creation, software development, project management, and workflow automation. Users
         can organise agents into teams, enabling them to communicate, share information, and work together on complex

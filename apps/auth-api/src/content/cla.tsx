@@ -15,8 +15,8 @@ export function Cla() {
 
       <h2>For Individual and Corporate Contributors</h2>
       <p>
-        This Contributor License Agreement ("Agreement" or "CLA") is entered into between Synthetify Labs sp. z o.o.,
-        with its registered address at Trzebunia 513, 32-438 Trzebunia, Poland, operating the dani-dex project
+        This Contributor License Agreement ("Agreement" or "CLA") is entered into between Dan Lab,
+        an independent personal project, operating the dani-dex project
         ("dani-dex"), and the individual or legal entity identified below (the "Contributor").
       </p>
       <p>
