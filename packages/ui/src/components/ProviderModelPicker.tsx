@@ -748,7 +748,6 @@ export function ProviderModelPicker(props: ProviderModelPickerProps) {
                         <Tooltip.Portal>
                           <Tooltip.Content class="provider-model-rail-tooltip">
                             <strong>{name()}</strong>
-                            <small>{railSummary(key, status())}</small>
                           </Tooltip.Content>
                         </Tooltip.Portal>
                       </Tooltip.Root>
@@ -1167,7 +1166,29 @@ export function ProviderModelPicker(props: ProviderModelPickerProps) {
                                         : // Meta sends a signed-in Muse account an empty list where Muse is not offered (#5983).
                                           provider === "muse"
                                           ? t("provider.picker.museNoModels")
-                                          : t("provider.picker.noModels", { name: railName(provider, t) })
+                                          : (
+                                            <>
+                                              <span>{t("provider.picker.noModels", { name: railName(provider, t) })}</span>
+                                              <Show when={props.onManageProviders}>
+                                                {(manageProviders) => (
+                                                  <Button
+                                                    type="button"
+                                                    size="xs"
+                                                    variant="outline"
+                                                    onClick={() => {
+                                                      trigger?.focus({ preventScroll: true });
+                                                      setOpen(false);
+                                                      if (trigger) manageProviders()(trigger);
+                                                    }}
+                                                  >
+                                                    {t("provider.picker.openProviderSettings", {
+                                                      name: railName(provider, t),
+                                                    })}
+                                                  </Button>
+                                                )}
+                                              </Show>
+                                            </>
+                                          )
                                     }
                                   >
                                     <span>
