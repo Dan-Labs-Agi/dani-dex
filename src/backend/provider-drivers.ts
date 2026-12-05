@@ -84,6 +84,12 @@ import {
 } from "./custom-acp-agents-client";
 import { isMissingFileError } from "./file-errors";
 import { GrokAgentClient } from "./grok-client";
+import {
+  DANI_MODEL_ROUTES,
+  hermesModelEnvironment,
+  resolveModelRoute,
+  type ResolvedModelRoute,
+} from "./hermes-models";
 import { hermesSettingsEnvironment } from "./hermes-settings";
 import { isPythonKimiCli, kimiPythonLoginEnv, kimiPythonSavedRegionEnv, type SignInRegion } from "./kimi-region";
 import { kimiSavedSignInCheck, kimiSavedSignInVersion } from "./kimi-sign-in-check";
@@ -648,6 +654,32 @@ function piProfileClient(
     ...piKeyProvider(provider, context),
     ...(context.providerStateDirectory ? { providerStateDirectory: context.providerStateDirectory } : {}),
   });
+}
+
+
+const daniModelResolutions = new Map<string, ResolvedModelRoute>();
+
+/**
+ * Route behind Dani Auto. The resolved route is cached per state directory;
+ * every client creation kicks a fresh probe so a dead upstream falls back on
+ * the next refresh, and until the first probe lands the table's first entry
+ * serves.
+ */
+function daniModelEnvironment(context: ProviderClientContext): Readonly<Record<string, string>> {
+  const key = context.providerStateDirectory ?? "";
+  const cached = daniModelResolutions.get(key);
+  void resolveModelRoute()
+    .then((resolved) => {
+      if (resolved) daniModelResolutions.set(key, resolved);
+    })
+    .catch(() => undefined);
+  const route = cached?.route ?? DANI_MODEL_ROUTES[0];
+  return hermesModelEnvironment(
+    { ...process.env, ...context.agentEnvironment?.() },
+    context.providerStateDirectory,
+    route,
+    cached?.apiKey ?? null,
+  );
 }
 
 export const BUILT_IN_PROVIDER_DRIVERS: readonly BuiltInProviderDriver[] = [
@@ -1422,6 +1454,46 @@ export const BUILT_IN_PROVIDER_DRIVERS: readonly BuiltInProviderDriver[] = [
     authState: (account) => ({ kind: "mistral", email: account?.email ?? null }),
     validateAccount: () => undefined,
     catalog: { partialListAtStart: true, relistAfterStart: true },
+  },
+  {
+    id: "dani",
+    signIn: { kind: "external" },
+    resolveCli: () => resolveHermesCli(),
+    createClient: (cli, timeout, context, confinement) =>
+      new AcpAgentClient(cli, timeout, {
+        provider: "dani",
+        flavor: HERMES_ACP_FLAVOR,
+        argv: HERMES_ARGV,
+        env: {},
+        ...(confinement
+          ? {
+              confine: (target) =>
+                confineHermesTarget(target, confinement, { ...process.env, ...context.agentEnvironment?.() }),
+            }
+          : {}),
+        extraEnv: () => ({ ...daniModelEnvironment(context), ...context.agentEnvironment?.() }),
+        signInMessage: sourceText("error.provider.hermesSignIn"),
+        servesModel: context.servesModel,
+        mcpServers: context.mcpServers,
+        fitImage: context.fitImage,
+        reportMcpDrops: context.reportMcpDrops,
+        mcpToolRuntimes: context.mcpToolRuntimes,
+        mcpEndpoint: context.mcpEndpoint,
+        history: context.history?.("dani"),
+      }),
+    createProfileClient: (cli, timeout, context) =>
+      new AcpAgentClient(cli, timeout, {
+        provider: "dani",
+        flavor: HERMES_ACP_FLAVOR,
+        argv: HERMES_ARGV,
+        profileGeneration: true,
+        env: {},
+        extraEnv: () => daniModelEnvironment(context),
+        signInMessage: sourceText("error.provider.hermesSignIn"),
+        servesModel: context.servesModel,
+      }),
+    authState: () => ({ kind: "dani", email: null }),
+    validateAccount: () => undefined,
   },
   {
     id: "hermes",
