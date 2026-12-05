@@ -72,7 +72,7 @@ export class CustomEndpoints {
   readonly #conversation: ConversationRuntime;
   readonly #providers: ProviderRuntime;
   readonly #hooks: CustomEndpointsHooks;
-  readonly #released: Record<CustomProviderHarness, Map<string, number>> = { opencode: new Map(), pi: new Map() };
+  readonly #released = new Map<CustomProviderHarness, Map<string, number>>();
   #revision = 0;
   #committedRevision = 0;
   readonly #chain = Semaphore.makeUnsafe(1);
@@ -90,7 +90,7 @@ export class CustomEndpoints {
   available(): AgentModelOption[] {
     const listed = this.#providers.listModels();
     const added = this.#addedEndpointModels(listed);
-    if (added.size === 0 && CUSTOM_PROVIDER_HARNESSES.every((harness) => this.#released[harness].size === 0))
+    if (added.size === 0 && CUSTOM_PROVIDER_HARNESSES.every((harness) => this.#bucket(harness).size === 0))
       return listed;
     return listed.filter((option) => !added.has(option) && this.serves(option.id, option.provider));
   }
@@ -141,37 +141,47 @@ export class CustomEndpoints {
     if (!isCustomProviderHarness(provider)) return null;
     const separator = modelId.indexOf("/");
     if (separator <= 0) return null;
-    return this.#released[provider].get(modelId.slice(0, separator)) ?? null;
+    return this.#bucket(provider).get(modelId.slice(0, separator)) ?? null;
   }
 
   pending(harness: CustomProviderHarness): boolean {
-    for (const providerId of this.#released[harness].keys()) {
+    for (const providerId of this.#bucket(harness).keys()) {
       if (this.#hooks.endpointHarness(providerId) === harness) return true;
     }
     return false;
   }
 
   waits(harness: CustomProviderHarness, providerId: string): boolean {
-    return this.#released[harness].has(providerId);
+    return this.#bucket(harness).has(providerId);
   }
 
   committedRevision(): number {
     return this.#committedRevision;
   }
 
-  #release(providerId: string, harness: CustomProviderHarness): Record<CustomProviderHarness, number | undefined> {
+  #bucket(harness: CustomProviderHarness): Map<string, number> {
+    let bucket = this.#released.get(harness);
+    if (!bucket) {
+      bucket = new Map<string, number>();
+      this.#released.set(harness, bucket);
+    }
+    return bucket;
+  }
+
+  #release(providerId: string, harness: CustomProviderHarness): Map<CustomProviderHarness, number | undefined> {
     this.#revision += 1;
-    const previous = { opencode: this.#released.opencode.get(providerId), pi: this.#released.pi.get(providerId) };
+    const previous = new Map<CustomProviderHarness, number | undefined>();
+    for (const target of CUSTOM_PROVIDER_HARNESSES) previous.set(target, this.#bucket(target).get(providerId));
     const saved = this.#hooks.endpointHarness(providerId) ?? harness;
-    for (const target of new Set([harness, saved])) this.#released[target].set(providerId, this.#revision);
+    for (const target of new Set([harness, saved])) this.#bucket(target).set(providerId, this.#revision);
     return previous;
   }
 
-  #restore(providerId: string, previous: Record<CustomProviderHarness, number | undefined>): void {
+  #restore(providerId: string, previous: Map<CustomProviderHarness, number | undefined>): void {
     for (const harness of CUSTOM_PROVIDER_HARNESSES) {
-      const revision = previous[harness];
-      if (revision !== undefined) this.#released[harness].set(providerId, revision);
-      else this.#released[harness].delete(providerId);
+      const revision = previous.get(harness);
+      if (revision !== undefined) this.#bucket(harness).set(providerId, revision);
+      else this.#bucket(harness).delete(providerId);
     }
   }
 
@@ -391,7 +401,7 @@ export class CustomEndpoints {
 
   clearReleased(harness: CustomProviderHarness, configRevision: number): void {
     let changed = false;
-    const released = this.#released[harness];
+    const released = this.#bucket(harness);
     for (const [providerId, revision] of released) {
       if (revision > configRevision) continue;
       released.delete(providerId);

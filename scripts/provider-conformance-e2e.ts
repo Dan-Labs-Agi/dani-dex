@@ -38,6 +38,7 @@ const DRIVERS: readonly DriverCase[] = [
   { provider: "mistral", missing: "mistral", modelSet: "mistral" },
   { provider: "grok", missing: "protocol" },
   { provider: "hermes", missing: "hermes" },
+  { provider: "dani", missing: "hermes" },
   {
     provider: "acp",
     missing: "protocol",

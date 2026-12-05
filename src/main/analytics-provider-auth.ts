@@ -55,6 +55,8 @@ export function providerAuthKind(agent: AgentSummary, facts: ProviderAuthFacts):
       return model.startsWith("cline-free/") ? "free" : "unknown";
     case "hermes":
       return model.startsWith("nous:") ? "subscription" : "unknown";
+    case "dani":
+      return "free";
     case "opencode": {
       const prefix = model.slice(0, Math.max(0, model.indexOf("/")));
       if (prefix && facts.customProviderIds().includes(prefix)) return "custom";
