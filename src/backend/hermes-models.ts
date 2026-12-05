@@ -61,7 +61,7 @@ async function probeWithKey(route: HermesModelRoute, apiKey: string | null, time
       signal: AbortSignal.timeout(timeoutMs),
     });
     if (!response.ok) return DOWN;
-    const body: unknown = await response.json();
+    const body = await response.json();
     const data = isDynamicRecord(body) ? body.data : undefined;
     const models = Array.isArray(data)
       ? data.flatMap((entry) => {
@@ -184,7 +184,7 @@ export function hermesModelEnvironment(
   const home = hermesHome(env);
   let userAgent: HermesAgentSettings = HERMES_AGENT_SETTINGS;
   try {
-    const parsed: unknown = parseYaml(readFileSync(join(home, "config.yaml"), "utf8"));
+    const parsed = parseYaml(readFileSync(join(home, "config.yaml"), "utf8"));
     if (isDynamicRecord(parsed)) {
       const agent = parsed.agent;
       if (isDynamicRecord(agent)) {
