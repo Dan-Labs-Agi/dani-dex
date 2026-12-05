@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { isDynamicRecord } from "@openbot/contracts/runtime-values";
 import { createOpenBotLogger } from "@openbot/logging";
 import { parse as parseYaml, stringify as stringifyYaml } from "yaml";
 import { HERMES_AGENT_SETTINGS, type HermesAgentSettings } from "./hermes-settings";
@@ -61,10 +62,10 @@ async function probeWithKey(route: HermesModelRoute, apiKey: string | null, time
     });
     if (!response.ok) return DOWN;
     const body: unknown = await response.json();
-    const data = body !== null && typeof body === "object" ? (body as { data?: unknown }).data : undefined;
+    const data = isDynamicRecord(body) ? body.data : undefined;
     const models = Array.isArray(data)
       ? data.flatMap((entry) => {
-          const id = entry !== null && typeof entry === "object" ? (entry as { id?: unknown }).id : undefined;
+          const id = isDynamicRecord(entry) ? entry.id : undefined;
           return typeof id === "string" ? [id] : [];
         })
       : [];
@@ -184,17 +185,17 @@ export function hermesModelEnvironment(
   let userAgent: HermesAgentSettings = HERMES_AGENT_SETTINGS;
   try {
     const parsed: unknown = parseYaml(readFileSync(join(home, "config.yaml"), "utf8"));
-    if (parsed !== null && typeof parsed === "object") {
-      const agent = (parsed as { agent?: unknown }).agent;
-      if (agent !== null && typeof agent === "object") {
-        const record = agent as Record<string, unknown>;
+    if (isDynamicRecord(parsed)) {
+      const agent = parsed.agent;
+      if (isDynamicRecord(agent)) {
+        const codingContext = agent.coding_context;
         userAgent = {
           coding_context:
-            "coding_context" in record
-              ? (record.coding_context as HermesAgentSettings["coding_context"])
+            codingContext === "auto" || codingContext === "focus" || codingContext === "on" || codingContext === "off"
+              ? codingContext
               : HERMES_AGENT_SETTINGS.coding_context,
-          disabled_toolsets: Array.isArray(record.disabled_toolsets)
-            ? (record.disabled_toolsets as string[])
+          disabled_toolsets: Array.isArray(agent.disabled_toolsets)
+            ? agent.disabled_toolsets.filter((toolset): toolset is string => typeof toolset === "string")
             : HERMES_AGENT_SETTINGS.disabled_toolsets,
         };
       }

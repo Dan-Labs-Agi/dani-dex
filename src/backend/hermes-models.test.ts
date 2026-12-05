@@ -140,7 +140,9 @@ describe("hermesModelEnvironment", () => {
       { name: "corner-shop", baseUrl: "https://models.example.test/v1", apiKey: "ck-1" },
       { name: "open-shelf", baseUrl: "https://free.example.test/v1", apiKey: null },
     ]);
-    const content = readFileSync(join(environment.HERMES_MANAGED_DIR!, "config.yaml"), "utf8");
+    const managedDirectory = environment.HERMES_MANAGED_DIR;
+    if (managedDirectory === undefined) throw new Error("expected HERMES_MANAGED_DIR in the environment");
+    const content = readFileSync(join(managedDirectory, "config.yaml"), "utf8");
     expect(content).toContain("custom_providers:");
     expect(content).toContain("name: corner-shop");
     expect(content).toContain("base_url: https://models.example.test/v1");
