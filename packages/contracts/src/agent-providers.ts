@@ -514,7 +514,7 @@ const AGENT_PROVIDER_DESCRIPTOR_TABLE = {
   },
   openinstinct: {
     id: "openinstinct",
-    displayName: "Open Instinct",
+    displayName: "OpenInstinct",
     cliName: "Pi CLI",
     onboardingDescription: "Included with dani-dex",
     signInMessage: "Use /login in Pi on the host computer. Close Pi when sign-in is complete.",
