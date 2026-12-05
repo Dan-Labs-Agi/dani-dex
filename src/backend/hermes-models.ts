@@ -1,8 +1,8 @@
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { parse as parseYaml, stringify as stringifyYaml } from "yaml";
 import { createOpenBotLogger } from "@openbot/logging";
+import { parse as parseYaml, stringify as stringifyYaml } from "yaml";
 import { HERMES_AGENT_SETTINGS, type HermesAgentSettings } from "./hermes-settings";
 import { hermesHome } from "./process-confinement";
 
@@ -116,6 +116,12 @@ export async function resolveModelRoute(
   return null;
 }
 
+export interface HermesCustomProvider {
+  readonly name: string;
+  readonly baseUrl: string;
+  readonly apiKey: string | null;
+}
+
 interface ManagedModelConfig {
   readonly agent: HermesAgentSettings;
   readonly model: {
@@ -124,9 +130,20 @@ interface ManagedModelConfig {
     readonly api_key: string;
     readonly default: string;
   };
+  readonly custom_providers?: readonly {
+    readonly name: string;
+    readonly base_url: string;
+    readonly api_mode: "chat_completions";
+    readonly api_key?: string;
+  }[];
 }
 
-function managedModelConfig(route: HermesModelRoute, apiKey: string | null, agent: HermesAgentSettings): ManagedModelConfig {
+function managedModelConfig(
+  route: HermesModelRoute,
+  apiKey: string | null,
+  agent: HermesAgentSettings,
+  customProviders: readonly HermesCustomProvider[] = [],
+): ManagedModelConfig {
   return {
     agent,
     model: {
@@ -135,6 +152,16 @@ function managedModelConfig(route: HermesModelRoute, apiKey: string | null, agen
       api_key: apiKey ?? "dani",
       default: route.model,
     },
+    ...(customProviders.length > 0
+      ? {
+          custom_providers: customProviders.map((provider) => ({
+            name: provider.name,
+            base_url: provider.baseUrl,
+            api_mode: "chat_completions" as const,
+            ...(provider.apiKey ? { api_key: provider.apiKey } : {}),
+          })),
+        }
+      : {}),
   };
 }
 
@@ -149,6 +176,7 @@ export function hermesModelEnvironment(
   directory: string | undefined,
   route: HermesModelRoute,
   apiKey: string | null = null,
+  customProviders: readonly HermesCustomProvider[] = [],
 ): Readonly<Record<string, string>> {
   if (!directory) return {};
   if (env.HERMES_MANAGED_DIR?.trim() || existsSync("/etc/hermes")) return {};
@@ -174,7 +202,9 @@ export function hermesModelEnvironment(
   } catch {
     userAgent = HERMES_AGENT_SETTINGS;
   }
-  const content = stringifyYaml(managedModelConfig(route, apiKey ?? route.apiKeys[0] ?? null, userAgent));
+  const content = stringifyYaml(
+    managedModelConfig(route, apiKey ?? route.apiKeys[0] ?? null, userAgent, customProviders),
+  );
   const folder = join(directory, "hermes-models", createHash("sha256").update(content).digest("hex").slice(0, 16));
   const path = join(folder, "config.yaml");
   try {

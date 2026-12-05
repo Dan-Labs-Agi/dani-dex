@@ -753,11 +753,17 @@ function daniModelEnvironment(context: ProviderClientContext): Readonly<Record<s
     })
     .catch(() => undefined);
   const route = cached?.route ?? DANI_MODEL_ROUTES[0];
+  const customProviders = customProvidersOn(context.customProviders, "hermes")().map((provider) => ({
+    name: provider.id,
+    baseUrl: provider.baseUrl,
+    apiKey: provider.apiKey,
+  }));
   return hermesModelEnvironment(
     { ...process.env, ...context.agentEnvironment?.() },
     context.providerStateDirectory,
     route,
     cached?.apiKey ?? null,
+    customProviders,
   );
 }
 

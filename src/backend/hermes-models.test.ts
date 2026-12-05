@@ -1,15 +1,16 @@
 // @vitest-environment node
-import { createServer, type Server } from "node:http";
+
 import { mkdtempSync, readFileSync, rmSync, statSync } from "node:fs";
+import { createServer, type Server } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import {
   DANI_MODEL_ROUTES,
+  type HermesModelRoute,
   hermesModelEnvironment,
   probeModelRoute,
   resolveModelRoute,
-  type HermesModelRoute,
 } from "./hermes-models";
 
 const servers: Server[] = [];
@@ -130,5 +131,22 @@ describe("hermesModelEnvironment", () => {
     folders.push(directory);
     expect(hermesModelEnvironment({ HERMES_MANAGED_DIR: "/elsewhere" }, directory, route({}))).toEqual({});
     expect(hermesModelEnvironment({}, undefined, route({}))).toEqual({});
+  });
+
+  it("writes named custom providers into the managed config", () => {
+    const directory = mkdtempSync(join(tmpdir(), "hermes-models-test-"));
+    folders.push(directory);
+    const environment = hermesModelEnvironment({}, directory, route({}), null, [
+      { name: "corner-shop", baseUrl: "https://models.example.test/v1", apiKey: "ck-1" },
+      { name: "open-shelf", baseUrl: "https://free.example.test/v1", apiKey: null },
+    ]);
+    const content = readFileSync(join(environment.HERMES_MANAGED_DIR!, "config.yaml"), "utf8");
+    expect(content).toContain("custom_providers:");
+    expect(content).toContain("name: corner-shop");
+    expect(content).toContain("base_url: https://models.example.test/v1");
+    expect(content).toContain("api_key: ck-1");
+    expect(content).toContain("api_mode: chat_completions");
+    expect(content).toContain("name: open-shelf");
+    expect(content).not.toContain("api_key: null");
   });
 });
