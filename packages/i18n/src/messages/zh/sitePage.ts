@@ -486,7 +486,7 @@ export const messages = {
   "sitePage.site.footer.localModels": "Ollama 和 LM Studio",
   "sitePage.site.footer.allProviders": "全部服务商",
   "sitePage.site.footer.bestApps": "最佳 AI 助手应用",
-  "sitePage.site.footer.rights": "© {year} Synthetify Labs，保留所有权利。",
+  "sitePage.site.footer.rights": "© {year} Dan Lab，保留所有权利。",
   "sitePage.site.footer.available": "支持 macOS、Windows、Linux、iOS 和 Android",
   "sitePage.site.footer.made": "在波兰用{love}打造",
   "sitePage.site.footer.love": "爱",

@@ -5,8 +5,8 @@
   "version": "0.81.4",
   "description": "A local-first multi-agent desktop workspace for Codex, Claude, and Grok.",
   "author": {
-    "name": "Norbert Bodziony",
-    "url": "https://x.com/norbertbodziony"
+    "name": "Dan Lab",
+    "url": "https://dani.danlab.dev"
   },
   "license": "PolyForm-Noncommercial-1.0.0",
   "repository": {

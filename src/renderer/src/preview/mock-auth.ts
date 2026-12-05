@@ -21,7 +21,7 @@ export function createMockAuth(options: MockAuthOptions, { emit }: MockRuntime) 
     user: {
       id: "user-1",
       email: "person@example.com",
-      name: "Norbert",
+      name: "Dani",
       avatarUrl: null,
     },
   };
@@ -55,7 +55,7 @@ export function createMockAuth(options: MockAuthOptions, { emit }: MockRuntime) 
     },
     {
       sessionId: "11111111-1111-4111-8111-111111111111",
-      name: "Norbert’s iPhone",
+      name: "Dani’s iPhone",
       kind: "mobile",
       current: false,
       connectedAt: Date.now() - 86_400_000,
@@ -95,7 +95,7 @@ export function createMockAuth(options: MockAuthOptions, { emit }: MockRuntime) 
       const user: CentralAuthUser = {
         id: "user-1",
         email,
-        name: "Norbert",
+        name: "Dani",
         avatarUrl: null,
       };
       authState = { status: "signed_in", user };

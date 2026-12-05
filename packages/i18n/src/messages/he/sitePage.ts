@@ -499,7 +499,7 @@ export const messages = {
   "sitePage.site.footer.localModels": "Ollama ו-LM Studio",
   "sitePage.site.footer.allProviders": "כל הספקים",
   "sitePage.site.footer.bestApps": "אפליקציות סוכני ה-AI הטובות ביותר",
-  "sitePage.site.footer.rights": "© {year} Synthetify Labs, כל הזכויות שמורות.",
+  "sitePage.site.footer.rights": "© {year} Dan Lab, כל הזכויות שמורות.",
   "sitePage.site.footer.available": "זמין ל-macOS, Windows, Linux, iOS ול-Android",
   "sitePage.site.footer.made": "נעשה ב{love} בפולין",
   "sitePage.site.footer.love": "אהבה",

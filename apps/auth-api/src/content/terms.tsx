@@ -266,8 +266,8 @@ export function Terms() {
         Agreement.
       </p>
       <p>
-        dani-dex and its associated intellectual property rights belong to Synthetify Labs sp. z o.o., except for
-        third-party components, which remain subject to their respective licences.
+        dani-dex and its associated intellectual property rights belong to Dan Lab, except for third-party components,
+        which remain subject to their respective licences.
       </p>
       <p>
         The dani-dex name, logos, trademarks, and other branding elements are protected by applicable intellectual
@@ -915,17 +915,7 @@ export function Terms() {
 
       <h2>Your Comments and Concerns</h2>
       <p>The Platform is operated by dani-dex:</p>
-      <p>
-        Synthetify Labs sp. z o.o.
-        <br />
-        KRS 0000895882
-        <br />
-        NIP 6812085952.
-        <br />
-        Trzebunia 513, 32-438 Trzebunia, Poland
-        <br />
-        +48 515901078
-      </p>
+      <p>Dan Lab</p>
       <p>
         All inquiries, feedback, comments, requests for technical support, and other communications concerning the
         Platform should be addressed to: <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
