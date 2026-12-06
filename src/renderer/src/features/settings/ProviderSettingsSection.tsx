@@ -4,7 +4,7 @@ import {
   type AgentStatus,
   type AppSetupState,
   agentProviderName,
-  CUSTOM_PROVIDER_HARNESSES,
+  CUSTOM_PROVIDER_HARNESS_ORDER,
   type CustomProviderRestart,
   type CustomProviderSummary,
   customProviderOfModel,
@@ -136,7 +136,7 @@ function ProviderSettingsSection(props: ProviderSettingsSectionProps) {
   };
   const harnesses = () =>
     props.localEndpoints || props.customProviderHarnessChoice
-      ? CUSTOM_PROVIDER_HARNESSES.map((id) => {
+      ? CUSTOM_PROVIDER_HARNESS_ORDER.map((id) => {
           const option = props.store.providerOptions().find((item) => item.id === id);
           return { id, ready: servesCustomProvider(option), runtime: option?.runtimeStatus };
         })

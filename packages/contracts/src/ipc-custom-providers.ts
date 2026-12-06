@@ -26,6 +26,13 @@ export const CUSTOM_PROVIDER_HARNESSES = [
   "openinstinct",
 ] as const satisfies readonly AgentProviderId[];
 export type CustomProviderHarness = (typeof CUSTOM_PROVIDER_HARNESSES)[number];
+/** The order the picker lists harnesses: the two base harnesses first, the older ones after. */
+export const CUSTOM_PROVIDER_HARNESS_ORDER = [
+  "hermes",
+  "openinstinct",
+  "opencode",
+  "pi",
+] as const satisfies readonly CustomProviderHarness[];
 export const DEFAULT_CUSTOM_PROVIDER_HARNESS: CustomProviderHarness = "opencode";
 
 /** The harness a new custom provider starts on: Hermes, then Open Instinct, then the first one that is ready. */
