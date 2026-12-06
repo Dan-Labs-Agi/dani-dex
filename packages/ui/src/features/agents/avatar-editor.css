@@ -269,3 +269,33 @@
   font-weight: 600;
   line-height: 1;
 }
+
+.avatar-face-grid {
+  display: flex;
+  min-width: 0;
+  margin: 0;
+  border: 0;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 4px 10px 8px;
+}
+
+.ui-button.avatar-face-choice {
+  display: grid;
+  box-sizing: border-box;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border: 1px solid transparent;
+  padding: 0;
+  border-radius: var(--openbot-radius-md);
+}
+
+.ui-button.avatar-face-choice:hover:not(:disabled) {
+  background: var(--openbot-hover);
+}
+
+.avatar-face-choice[aria-pressed="true"] {
+  border-color: var(--openbot-accent-text);
+  box-shadow: 0 0 0 2px var(--openbot-accent-soft);
+}
