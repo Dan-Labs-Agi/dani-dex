@@ -954,7 +954,8 @@
       }
     },
     { "tag": "v0.81.2", "newInstall": { "migrations": [[0, 64]], "objects": [[0, 205]] } },
-    { "tag": "v0.81.5", "newInstall": { "migrations": [[0, 64]], "objects": [[0, 205]] } }
+    { "tag": "v0.81.5", "newInstall": { "migrations": [[0, 64]], "objects": [[0, 205]] } },
+    { "tag": "v0.81.6", "newInstall": { "migrations": [[0, 64]], "objects": [[0, 205]] } }
   ],
   "statements": {
     "0053b6f2c79657de": "CREATE INDEX routine_result_deliveries_routine\n    ON routine_result_deliveries(routine_id, created_at DESC)",
