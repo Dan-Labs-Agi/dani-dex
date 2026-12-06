@@ -107,6 +107,15 @@ describe("browser dock handlers", () => {
     expect(published).toEqual([PRESENTATION, null]);
   });
 
+  it("keeps the avatar colour of an agent and refuses a malformed one", async () => {
+    const { published, call } = register();
+    const coloured = { ...PRESENTATION, agent: { ...AGENT, avatarColor: "#aa33cc" } };
+    await call("publishPresentation", MAIN_ID, coloured);
+    expect(published).toEqual([coloured]);
+    const malformed = { ...PRESENTATION, agent: { ...AGENT, avatarColor: "purple" } };
+    expect(() => call("publishPresentation", MAIN_ID, malformed)).toThrow("presentation is invalid");
+  });
+
   it("checks the sender before it decodes the payload", () => {
     const { published, actions, frames, call } = register();
     expect(() => call("publishPresentation", OVERLAY_ID, { agent: "nope" })).toThrow("outside the main renderer");

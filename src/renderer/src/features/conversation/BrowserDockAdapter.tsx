@@ -425,6 +425,7 @@ function dockAgent(agent: ComposerAgent): BrowserDockAgent {
     description: agent.description,
     avatarSeed: agent.avatarSeed,
     avatarHue: agent.avatarHue,
+    avatarColor: agent.avatarColor ?? null,
     avatarUrl: agent.avatarUrl,
   };
 }
