@@ -15,7 +15,7 @@ describe("provider driver registry", () => {
   });
 
   it("refuses a provider that has no driver", () => {
-    expect(() => requireProviderDriver("not-a-provider" as never)).toThrow("Unknown agent provider");
+    expect(() => Reflect.apply(requireProviderDriver, undefined, ["not-a-provider"])).toThrow("Unknown agent provider");
   });
 
   it("gives every driver the calls a runtime makes without branching on its id", () => {
