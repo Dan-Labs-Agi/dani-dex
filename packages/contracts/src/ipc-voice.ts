@@ -490,7 +490,7 @@ export const CLOUD_SPEECH_MODELS: readonly CloudSpeechModelInfo[] = [
   { id: "xai-tts", provider: "xai", name: "Text to Speech" },
   { id: "cartesia-sonic", provider: "cartesia", name: "Sonic" },
   { id: "fish-audio", provider: "fish", name: "Fish Audio" },
-  { id: "gradium-tts", provider: "gradium", name: "Gradium" },
+  { id: "gradium-tts", provider: "gradium", name: "Text to Speech" },
   { id: "sarvam-bulbul", provider: "sarvam", name: "Bulbul" },
   { id: "gemini-tts", provider: "gemini", name: "Gemini Voice" },
 ];
