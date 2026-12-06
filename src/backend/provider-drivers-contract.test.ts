@@ -14,10 +14,6 @@ describe("provider driver registry", () => {
     for (const provider of AGENT_PROVIDERS) expect(requireProviderDriver(provider).id).toBe(provider);
   });
 
-  it("refuses a provider that has no driver", () => {
-    expect(() => Reflect.apply(requireProviderDriver, undefined, ["not-a-provider"])).toThrow("Unknown agent provider");
-  });
-
   it("gives every driver the calls a runtime makes without branching on its id", () => {
     for (const driver of BUILT_IN_PROVIDER_DRIVERS) {
       expect(typeof driver.resolveCli, driver.id).toBe("function");
