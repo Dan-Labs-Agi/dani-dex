@@ -43,7 +43,7 @@ import {
 } from "./channel-conversation-rows";
 import { useChannels } from "./channels-context";
 
-export interface ChannelConversationEnvironment {
+interface ChannelConversationEnvironment {
   channelId: string;
   isOwnSender: (senderId: string) => boolean;
   connectionReady: () => boolean;

@@ -17,7 +17,7 @@ import { createWhatsAppConnector, type WhatsAppPort } from "./whatsapp-connector
 
 export type ConnectorSet = Partial<Record<ConnectorId, ConnectorController>>;
 
-export interface ConnectorTransports {
+interface ConnectorTransports {
   github?: () => GitHubConnectorPort;
   onePassword?: () => OnePasswordConnectorPort;
   bitwarden?: () => BitwardenConnectorPort;

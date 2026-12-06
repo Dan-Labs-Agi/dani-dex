@@ -87,7 +87,7 @@ const TAB_ITEMS = {
   { titleKey: AppTextKey; descriptionKey: AppTextKey; icon: typeof UserRound }
 >;
 
-export interface WebAccountSettingsProps {
+interface WebAccountSettingsProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   page: SettingsPagePlacement | undefined;

@@ -1,6 +1,6 @@
 import type { OpenBotDesktopApi } from "@openbot/contracts/ipc";
 
-export interface SettingsPort {
+interface SettingsPort {
   getAgentDefaults: OpenBotDesktopApi["getAgentDefaults"];
   getAgentMemoryLimitPreference: OpenBotDesktopApi["getAgentMemoryLimitPreference"];
   getAnalyticsPreference: OpenBotDesktopApi["getAnalyticsPreference"];

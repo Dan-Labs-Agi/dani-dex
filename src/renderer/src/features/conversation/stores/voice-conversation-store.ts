@@ -76,7 +76,7 @@ interface VoiceConversationState {
   downloadProgress: number | null;
 }
 
-export interface VoiceConversationDeps {
+interface VoiceConversationDeps {
   agentId: string;
   serverId: string;
   voice: ConversationRuntime["voice"];

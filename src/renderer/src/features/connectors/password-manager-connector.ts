@@ -14,9 +14,9 @@ import {
 } from "./connector-controller";
 import { type PasswordManagerPort, passwordManagerPort } from "./password-manager-port";
 
-export type EnginePasswordManagerId = "protonpass";
+type EnginePasswordManagerId = "protonpass";
 
-export interface PasswordManagerController extends ConnectorController {
+interface PasswordManagerController extends ConnectorController {
   readonly detail: { id: EnginePasswordManagerId; props: ProtonPassConnectorPanelProps };
 }
 

@@ -1,6 +1,6 @@
 import type { OpenBotDesktopApi } from "@openbot/contracts/ipc";
 
-export interface SidebarPort {
+interface SidebarPort {
   agent: Pick<
     OpenBotDesktopApi["agent"],
     "getSidebarLayout" | "mutateSidebarLayout" | "getSidebarPins" | "setSidebarPins" | "seedSidebarPins"

@@ -1,7 +1,7 @@
 import { createEffect, createSignal } from "solid-js";
 import type { CrmHost } from "./crm-port";
 
-export interface CrmEnabled {
+interface CrmEnabled {
   enabled: () => boolean | undefined;
   set: (enabled: boolean) => Promise<void>;
 }

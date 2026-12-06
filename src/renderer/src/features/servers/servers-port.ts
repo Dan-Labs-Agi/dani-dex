@@ -1,6 +1,6 @@
 import type { OpenBotDesktopApi, ServerSummary } from "@openbot/contracts/ipc";
 
-export interface ServersPort {
+interface ServersPort {
   agent: Pick<
     OpenBotDesktopApi["agent"],
     | "getStatus"

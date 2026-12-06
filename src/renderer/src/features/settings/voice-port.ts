@@ -1,6 +1,6 @@
 import type { OpenBotDesktopApi } from "@openbot/contracts/ipc";
 
-export interface VoicePort {
+interface VoicePort {
   voice: OpenBotDesktopApi["voice"];
 }
 

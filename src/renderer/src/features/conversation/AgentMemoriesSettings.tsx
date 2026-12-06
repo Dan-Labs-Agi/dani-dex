@@ -6,6 +6,8 @@ import { useText } from "@openbot/ui/text";
 import { createEffect, createMemo, createSignal, onCleanup, Show, untrack } from "solid-js";
 import { actionToast } from "../../action-toast";
 import { desktopAnalytics } from "../../analytics";
+import { ContextImportPanel } from "./ContextImportPanel";
+import { saveEntriesOnce } from "./context-import-save";
 import type { MemoriesPort } from "./memories-port";
 
 interface AgentMemoriesSettingsProps {
@@ -15,6 +17,9 @@ interface AgentMemoriesSettingsProps {
   onClose: () => void;
   onCountChange: (count: number) => void;
 }
+
+/** The extraction prompt asks for at most 40 lines, so a port with no memory limit still gets a finite room. */
+const IMPORT_UNLIMITED_ROOM = 40;
 
 export function AgentMemoriesSettings(props: AgentMemoriesSettingsProps) {
   const { t, errorMessage } = useText();
@@ -232,6 +237,19 @@ export function AgentMemoriesSettings(props: AgentMemoriesSettingsProps) {
 
   const pageError = () => (clearConfirmation() ? null : error());
 
+  const importLimit = () => props.port.limit ?? IMPORT_UNLIMITED_ROOM;
+  const importRoom = () => Math.max(0, importLimit() - memories().length);
+
+  async function saveImportedMemories(texts: string[]): Promise<string[]> {
+    return saveEntriesOnce(
+      async () => memories().map((memory) => memory.text),
+      async (text) => {
+        if (!(await createMemory(text))) throw new Error("create failed");
+      },
+      texts,
+    );
+  }
+
   return (
     <>
       <Show when={props.open}>
@@ -254,6 +272,7 @@ export function AgentMemoriesSettings(props: AgentMemoriesSettingsProps) {
           onLetAgentDecide={(memory) => void setInclusion(memory, "automatic")}
           onClearAll={() => setClearConfirmation(true)}
         />
+        <ContextImportPanel room={importRoom()} limit={importLimit()} onSave={saveImportedMemories} />
       </Show>
       <ConfirmDialog
         open={clearConfirmation()}

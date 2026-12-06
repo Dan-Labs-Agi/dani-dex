@@ -6,7 +6,7 @@ import type { AddServerResume } from "../servers/AddServerOverlay";
 import { openServerPlanCheckout, refreshEndedPlansOnFocus } from "../servers/ServerPlanReminder";
 import { createWebHostedServerCalls } from "./web-hosted-servers";
 
-export interface WebHostedServersOptions {
+interface WebHostedServersOptions {
   accountFetch: typeof fetch;
   hosts: () => readonly { hostId: string; role: string }[];
   hostingReturn: () => AddServerResume | null | undefined;

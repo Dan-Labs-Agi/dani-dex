@@ -24,7 +24,7 @@ import {
 } from "solid-js";
 import { appPort } from "./app-port";
 
-export interface I18nValue {
+interface I18nValue {
   language: () => AppLanguage;
   locale: () => TranslatedLocale;
   t: AppTranslate;

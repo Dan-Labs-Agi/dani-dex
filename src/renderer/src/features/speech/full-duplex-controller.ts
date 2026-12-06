@@ -1,7 +1,7 @@
 import { DuplexPipeline, type DuplexState, EnergyDetector } from "@openbot/contracts/voice-duplex";
 import { encodePcmWav } from "../../voice-recording";
 
-export interface FullDuplexPorts {
+interface FullDuplexPorts {
   /** Turns one spoken utterance (16 kHz mono WAV) into text. */
   transcribe: (wav: Uint8Array) => Promise<string>;
   /** Asks the chat model for a reply. */

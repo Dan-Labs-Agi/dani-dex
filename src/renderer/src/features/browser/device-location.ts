@@ -27,7 +27,7 @@ function readDeviceLocation(): Promise<BrowserLocation> {
   });
 }
 
-export type LocationAnswerResult = "answered" | "unavailable";
+type LocationAnswerResult = "answered" | "unavailable";
 
 export async function answerLocationRequest(
   browser: Pick<OpenBotDesktopApi["browser"], "answerPermission">,

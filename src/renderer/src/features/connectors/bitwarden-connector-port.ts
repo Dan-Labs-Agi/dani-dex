@@ -20,7 +20,7 @@ export function bitwardenConnectorPort(): BitwardenConnectorPort {
   };
 }
 
-export type HostBitwardenActions = Pick<BitwardenConnectorPort, "status" | "connectHost" | "disconnect">;
+type HostBitwardenActions = Pick<BitwardenConnectorPort, "status" | "connectHost" | "disconnect">;
 
 const HOST_POLL_MS = 2_000;
 const HOST_POLL_LIMIT = 240;

@@ -15,7 +15,7 @@ import { desktopEventRoutinesApi, type EventRoutinesApi } from "../conversation/
 import type { HostTimezoneCalls } from "../servers/ServerTimezoneSetting";
 import { serverCanAdminister } from "../servers/server-capabilities";
 
-export interface RoutineZoneTarget {
+interface RoutineZoneTarget {
   id: string;
   name: string;
   calendar: (input: RoutineCalendarInput) => Promise<RoutineCalendar>;

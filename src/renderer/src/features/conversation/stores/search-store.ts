@@ -6,7 +6,7 @@ import type { ChatSearchMatch } from "../chat-search";
 import { clearChatSearchHighlights, findChatSearchMatches, renderChatSearchHighlights } from "../chat-search";
 import type { ConversationProps } from "../conversation-types";
 
-export interface SearchStoreDeps {
+interface SearchStoreDeps {
   props: Pick<ConversationProps, "onSearchMessages" | "onOpenSearchMessage"> & {
     messages: readonly Pick<AgentMessage, "id" | "body" | "items">[];
   };

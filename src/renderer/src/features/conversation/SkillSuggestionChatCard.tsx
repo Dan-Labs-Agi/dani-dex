@@ -9,7 +9,7 @@ import { useText } from "@openbot/ui/text";
 import { createSignal } from "solid-js";
 import { dismissMarketplaceSuggestion, marketplaceSuggestionDismissed } from "./marketplace-suggestion-dismissals";
 
-export type SkillSuggestionOutcome = "open" | "working" | "saved" | "answered";
+type SkillSuggestionOutcome = "open" | "working" | "saved" | "answered";
 
 export function skillSuggestionOutcome(
   messages: readonly AgentMessage[],
@@ -38,7 +38,7 @@ export function skillSuggestionOutcome(
 
 export type SkillSuggestionSaveResult = "saved" | "sent" | null;
 
-export interface SkillSuggestionChatCardProps {
+interface SkillSuggestionChatCardProps {
   messageId: string;
   suggestion: SkillSuggestionEvent;
   outcome: SkillSuggestionOutcome;

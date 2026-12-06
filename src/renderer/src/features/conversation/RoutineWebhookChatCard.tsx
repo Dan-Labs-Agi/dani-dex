@@ -20,7 +20,7 @@ import { createEffect, createMemo, createStore } from "solid-js";
 import type { EventRoutinesApi } from "./routine-webhooks-api";
 import { agentRoutinesPort } from "./routines-port";
 
-export type ChatWebhookRoutine = EventRoutine & { trigger: RoutineWebhookTrigger };
+type ChatWebhookRoutine = EventRoutine & { trigger: RoutineWebhookTrigger };
 
 function isWebhookRoutine(routine: EventRoutine): routine is ChatWebhookRoutine {
   return routine.trigger.kind === "webhook";
@@ -76,7 +76,7 @@ export function createChatWebhookRoutines(source: () => { api: EventRoutinesApi;
   };
 }
 
-export interface RoutineWebhookChatCardProps {
+interface RoutineWebhookChatCardProps {
   api: EventRoutinesApi;
   action: "created" | "updated";
   routine: ChatWebhookRoutine;

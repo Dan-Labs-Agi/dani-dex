@@ -39,7 +39,7 @@ import { XWaylandRestartRow } from "./XWaylandRestartRow";
 const PREVIEW_NOTCH_SIZE: DynamicIslandNotchSize = { width: 192, height: 32 };
 const PREVIEW_FIT_INSET = 12;
 
-export interface SettingsDynamicIslandTabProps {
+interface SettingsDynamicIslandTabProps {
   value: GeneralSettingsValue;
   variant: AppVariant;
   platform: AppInfo["platform"] | undefined;

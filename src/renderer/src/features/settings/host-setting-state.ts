@@ -1,7 +1,7 @@
 import { useText } from "@openbot/ui/text";
 import { createEffect, createStore, untrack } from "solid-js";
 
-export interface HostSettingState<Value> {
+interface HostSettingState<Value> {
   readonly value: Value | null;
   readonly pending: boolean;
   readonly error: string | null;

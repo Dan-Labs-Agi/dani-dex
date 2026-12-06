@@ -37,11 +37,11 @@ import { conversationOwnerId } from "./composer-store";
 
 const { t, errorMessage } = currentText();
 
-export interface AgentSettingRowRequest extends AgentSettingReveal {
+interface AgentSettingRowRequest extends AgentSettingReveal {
   agentId: string;
 }
 
-export interface RoutineSettingsRequest {
+interface RoutineSettingsRequest {
   agentId: string;
   routineId: string | null;
   routineName: string;
@@ -65,12 +65,12 @@ export interface SidePanelState {
   maximized: boolean;
 }
 
-export interface SideSplitState {
+interface SideSplitState {
   panes: readonly SidePanelPane[];
   selected: SidePanelPane | null;
 }
 
-export type SidePanelTarget = { group: number } | { newGroupAt: number };
+type SidePanelTarget = { group: number } | { newGroupAt: number };
 
 export const MAX_SIDE_SPLITS = 2;
 
@@ -98,7 +98,7 @@ export function isSidePanelMode(mode: RightPanelMode | undefined): boolean {
 const SIDE_PANEL_EMPTY: SidePanelState = { panes: [], selected: null, files: [], file: null, maximized: false };
 const NO_SPLITS: readonly SideSplitState[] = [];
 
-export interface PanelsStoreDeps {
+interface PanelsStoreDeps {
   props: ConversationProps;
   rightPanels: () => Record<string, RightPanelMode>;
   setRightPanels: (update: (current: Record<string, RightPanelMode>) => Record<string, RightPanelMode>) => void;

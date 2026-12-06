@@ -27,7 +27,7 @@ import { createEffect, createMemo, createStore, untrack } from "solid-js";
 import { serverCanAdminister, serverSupportsCapability } from "../servers/server-capabilities";
 import { type AgentsPort, agentsPort } from "./agents-port";
 
-export type RemoteAgentAdminCalls = Pick<
+type RemoteAgentAdminCalls = Pick<
   AgentsPort["agent"],
   | "getAgentAdminSettings"
   | "updateAgentAdminSettings"
@@ -453,7 +453,7 @@ export async function updateRemoteAgent(
   if (Object.keys(fields).length) await updateProfile({ agentId, ...fields });
 }
 
-export type RemoteAgentAdmin = ReturnType<typeof createRemoteAgentAdmin>;
+type RemoteAgentAdmin = ReturnType<typeof createRemoteAgentAdmin>;
 
 function serverHasFastMode(server: Parameters<typeof serverSupportsCapability>[0]): boolean {
   return (

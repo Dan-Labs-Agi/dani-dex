@@ -61,7 +61,7 @@ export function createServerAgents(
   return agents;
 }
 
-export interface StorageTarget {
+interface StorageTarget {
   serverId: string;
   input: GetStorageUsageInput;
 }
@@ -80,7 +80,7 @@ export function clearStorageUsageCache(): void {
   usageCache.clear();
 }
 
-export interface StorageFileHandlers {
+interface StorageFileHandlers {
   onShowInChat: (file: StoredFileRow) => void;
 }
 

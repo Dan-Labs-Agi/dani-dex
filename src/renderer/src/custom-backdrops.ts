@@ -4,9 +4,9 @@ import { customBackdropId } from "@openbot/ui/features/conversation/chat-backdro
 import { createSignal } from "solid-js";
 import { useChatBackdrop } from "./chat-backdrop-preference";
 
-export type CustomBackdropKind = "image" | "video" | "page";
+type CustomBackdropKind = "image" | "video" | "page";
 
-export interface CustomBackdropSummary {
+interface CustomBackdropSummary {
   id: string;
   name: string;
   kind: CustomBackdropKind;
