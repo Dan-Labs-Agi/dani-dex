@@ -261,7 +261,10 @@ export async function routeProviders(
       case CUSTOM_PROVIDER_EDIT_ROUTES.customList:
         return json(200, customProviders.list().map(wireEditCustomProvider));
       case CUSTOM_PROVIDER_HARNESS_CHOICE_ROUTES.customList:
-        return json(200, visibleProviders(url.pathname, customProviders.list(), allHarnesses).map(wireEditCustomProvider));
+        return json(
+          200,
+          visibleProviders(url.pathname, customProviders.list(), allHarnesses).map(wireEditCustomProvider),
+        );
       case CUSTOM_PROVIDER_EDIT_ROUTES.customUpdate: {
         const result = await runCauseEffect(
           customProviders.peerUpdate(parsed(parseUpdateCustomProvider, releasedSaveBody(body))),
