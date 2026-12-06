@@ -5,7 +5,7 @@ import { createMemo, createStore, Loading, onCleanup, onSettled, Show, untrack }
 import { InstallServerDialog } from "../../lazy-views";
 import { retryNewServer } from "./new-server-retry";
 
-export interface InstallServerOverlayProps {
+interface InstallServerOverlayProps {
   open: boolean;
   servers: readonly ServerSummary[];
   createClaim: () => Promise<ServerClaim>;

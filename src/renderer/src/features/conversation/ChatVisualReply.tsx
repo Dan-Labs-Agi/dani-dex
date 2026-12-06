@@ -13,7 +13,7 @@ import { useConversationViewScope } from "./conversation-scope";
 import { useMessageBackdropAction } from "./message-backdrop";
 import { draftWithPageContext, draftWithPageText } from "./stores/message-actions";
 
-export interface ChatVisualPage {
+interface ChatVisualPage {
   attachment: AttachmentSummary;
   height?: number;
 }

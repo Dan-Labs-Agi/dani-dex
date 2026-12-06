@@ -1,6 +1,6 @@
 import type { DeleteSharedTableInput, OpenBotDesktopApi, SharedTable } from "@openbot/contracts/ipc";
 
-export interface ConversationPort {
+interface ConversationPort {
   dynamicIsland: Pick<OpenBotDesktopApi["dynamicIsland"], "openBrowserTakeover">;
   agent: Pick<
     OpenBotDesktopApi["agent"],

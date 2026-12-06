@@ -164,7 +164,7 @@ export function retainedAutoReadState(entry: AgentAutoReadEntry | undefined): Co
   return entry.status === "succeeded" ? entry.state : entry.optimisticState;
 }
 
-export type AgentAutoReadDecision =
+type AgentAutoReadDecision =
   | { readonly kind: "retained"; readonly state: ConversationReadState | null }
   | { readonly kind: "deferred" }
   | {

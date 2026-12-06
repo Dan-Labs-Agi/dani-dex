@@ -23,7 +23,7 @@ export interface AgentLevelsSource {
   onLevelsChanged: (serverId: string, listener: () => void) => () => void;
 }
 
-export interface AgentMessageDeleteAccessSource extends AgentLevelsSource {
+interface AgentMessageDeleteAccessSource extends AgentLevelsSource {
   deletesAny: () => boolean;
 }
 

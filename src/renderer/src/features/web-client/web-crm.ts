@@ -12,7 +12,7 @@ import {
 import type { TeamApiRequest } from "@openbot/team-client/team-api-requests";
 import type { CrmHost } from "../crm/crm-port";
 
-export interface WebCrmHostOptions {
+interface WebCrmHostOptions {
   request: () => TeamApiRequest;
   onHostEvent: (listener: (event: AgentEvent | TeamRealtimeEvent) => void) => () => void;
   syncedCustomers?: () => Promise<CrmCustomer[] | null>;

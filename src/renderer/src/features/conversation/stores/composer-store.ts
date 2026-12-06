@@ -6,7 +6,7 @@ import { composerDraftKey } from "../conversation-keys";
 import type { ComposerDraft, ConversationProps, ConversationTarget } from "../conversation-types";
 import type { PastePreview } from "./composer-actions";
 
-export interface ComposerStoreDeps {
+interface ComposerStoreDeps {
   props: ConversationProps;
   drafts: () => Record<string, ComposerDraft>;
   setDrafts: (update: (current: Record<string, ComposerDraft>) => Record<string, ComposerDraft>) => void;

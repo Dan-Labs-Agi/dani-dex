@@ -4,7 +4,7 @@ import { serverCanManageMcp } from "../../servers/server-capabilities";
 import { conversationRuntime } from "../conversation-runtime";
 import type { ConversationProps } from "../conversation-types";
 
-export interface McpServersStoreDeps {
+interface McpServersStoreDeps {
   props: ConversationProps;
 }
 

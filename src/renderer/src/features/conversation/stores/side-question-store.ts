@@ -21,7 +21,7 @@ export interface SideQuestionState {
 
 const SIDE_QUESTION_EMPTY: SideQuestionState = { draft: "", exchanges: [], error: null, focusRequest: 0 };
 
-export interface SideQuestionStoreDeps {
+interface SideQuestionStoreDeps {
   props: ConversationProps;
   questions: Store<Record<string, SideQuestionState>>;
   setQuestions: StoreSetter<Record<string, SideQuestionState>>;

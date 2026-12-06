@@ -1,6 +1,6 @@
 import type { IdleRestartTarget, OpenBotDesktopApi, UpdateStatus } from "@openbot/contracts/ipc";
 
-export interface UpdatesPort {
+interface UpdatesPort {
   update: Pick<
     OpenBotDesktopApi["update"],
     | "check"

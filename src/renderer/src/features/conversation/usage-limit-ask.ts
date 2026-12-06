@@ -24,7 +24,7 @@ type UsageLimitAgent = Pick<
   "id" | "name" | "provider" | "model" | "providerAccountId" | "reasoningEffort" | "backupModels"
 >;
 
-export interface UsageLimitAskSource {
+interface UsageLimitAskSource {
   available: (agentId: string) => boolean;
   rememberable: Accessor<boolean>;
   usageLimits: Accessor<Record<string, number | null>>;

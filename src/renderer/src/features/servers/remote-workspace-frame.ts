@@ -13,7 +13,7 @@ import {
 } from "@openbot/contracts/ipc";
 import { isDynamicRecord, isNumber, isString } from "@openbot/contracts/runtime-values";
 
-export interface RemoteWorkspaceFrame {
+interface RemoteWorkspaceFrame {
   agents: ClientAgentSummary[];
   models: ClientAgentModelOption[];
   sidebarLayout: SidebarLayoutSnapshot | null;

@@ -23,7 +23,7 @@ import { conversationOwnerId } from "./composer-store";
 
 const { t, errorMessage } = currentText();
 
-export interface MessageActionsDeps {
+interface MessageActionsDeps {
   props: ConversationProps;
   installedSkills: () => InstalledSkill[];
   currentDraft: () => ComposerDraft;

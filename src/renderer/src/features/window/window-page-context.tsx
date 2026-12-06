@@ -23,7 +23,7 @@ export type WindowPage =
   | "credits"
   | "pricing";
 
-export type WindowPageKind = "agents" | "settings" | "titled";
+type WindowPageKind = "agents" | "settings" | "titled";
 
 export function windowPageKind(page: WindowPage): WindowPageKind {
   if (page === "settings" || page === "server-settings") return "settings";

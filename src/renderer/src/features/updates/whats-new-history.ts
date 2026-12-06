@@ -32,7 +32,7 @@ export function selectWhatsNewReleases(
     .sort((a, b) => compareReleaseVersions(b.version, a.version));
 }
 
-export interface VersionStorage {
+interface VersionStorage {
   getItem(key: string): string | null;
   setItem(key: string, value: string): void;
 }

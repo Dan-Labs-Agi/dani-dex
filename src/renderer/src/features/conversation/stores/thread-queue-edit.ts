@@ -24,7 +24,7 @@ const { t, errorMessage } = currentText();
 type Drafts = Record<string, ComposerDraft>;
 type ThreadQueueEdit = Omit<StoredThreadQueueEdit, "draft">;
 
-export interface ThreadQueueDeps {
+interface ThreadQueueDeps {
   props: ConversationProps;
   threadDrafts: () => Drafts;
   setThreadDrafts: (update: (current: Drafts) => Drafts) => void;

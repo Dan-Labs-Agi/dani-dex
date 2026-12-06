@@ -3,15 +3,12 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import {
   DANI_ACCOUNT_ORIGIN,
-  type DaniAccountSyncKind,
   type DaniAccountSyncPage,
   type DaniAccountSyncRecord,
   type DaniAccountUser,
-  daniAccountGoogleStartUrl,
-  isDaniAccountSyncKind,
 } from "@openbot/contracts/dani-account";
 import { createOpenBotLogger } from "@openbot/logging";
-import { app, shell } from "electron";
+import { app } from "electron";
 
 const logger = createOpenBotLogger("dani-account");
 
@@ -67,12 +64,6 @@ async function accountFetch(path: string, init: RequestInit = {}): Promise<Respo
   return response;
 }
 
-// Opens Google sign-in in the system browser. Completion arrives as a
-// dani-dex://auth deep link handled by receiveDaniAccountAuthToken.
-export async function startDaniAccountSignIn(): Promise<void> {
-  await shell.openExternal(daniAccountGoogleStartUrl());
-}
-
 // Handles the sign-in deep link: persists the session and pulls a full
 // restore so a fresh install has everything the backend holds.
 export async function receiveDaniAccountAuthToken(token: string): Promise<void> {
@@ -85,42 +76,9 @@ export async function receiveDaniAccountAuthToken(token: string): Promise<void> 
   logger.info(`Dani account restore pulled ${records.length} record(s).`);
 }
 
-export async function restoreDaniAccount(): Promise<DaniAccountSyncRecord[]> {
+async function restoreDaniAccount(): Promise<DaniAccountSyncRecord[]> {
   const response = await accountFetch("/v1/restore");
   const page = (await response.json()) as DaniAccountSyncPage;
   await writeFile(restorePath(), JSON.stringify(page), "utf8");
   return page.records;
-}
-
-export async function syncDaniAccountSince(since: number): Promise<DaniAccountSyncPage> {
-  const response = await accountFetch(`/v1/sync?since=${Math.floor(since)}`);
-  return (await response.json()) as DaniAccountSyncPage;
-}
-
-export async function putDaniAccountSyncRecord(
-  kind: DaniAccountSyncKind,
-  id: string,
-  data: unknown,
-  version = 0,
-): Promise<number> {
-  if (!isDaniAccountSyncKind(kind)) throw new Error(`Kind ${kind} is not synced.`);
-  const response = await accountFetch(`/v1/sync/${kind}/${encodeURIComponent(id)}`, {
-    method: "PUT",
-    body: JSON.stringify({ data, version }),
-  });
-  return ((await response.json()) as { version: number }).version;
-}
-
-export async function deleteDaniAccountSyncRecord(kind: DaniAccountSyncKind, id: string): Promise<number> {
-  if (!isDaniAccountSyncKind(kind)) throw new Error(`Kind ${kind} is not synced.`);
-  const response = await accountFetch(`/v1/sync/${kind}/${encodeURIComponent(id)}`, { method: "DELETE" });
-  return ((await response.json()) as { version: number }).version;
-}
-
-export async function signOutDaniAccount(): Promise<void> {
-  try {
-    await accountFetch("/v1/logout", { method: "POST" });
-  } finally {
-    await writeSession(null);
-  }
 }

@@ -1,176 +1,76 @@
-<div align="center">
+# Dani-Dex
 
-<a href="https://dl.dani.danlab.dev/latest.json">
-  <img src="docs/assets/readme/hero.webp" width="100%" alt="Dani Dex: your own team of AI agents, on your computer and your phone. Download buttons for Mac, Windows and Android; Linux and iOS coming soon.">
-</a>
+Dani-Dex is a local-first desktop workspace where a team of AI agents works on your own computer.
+Agents run Codex, Claude, Grok, OpenCode and other providers, use your files and a browser with
+your permission, and hand work to each other. A phone app, a browser extension and shared team
+servers connect to the same agents.
 
-<br>
-<br>
+Downloads and release checksums: <https://dl.dani.danlab.dev/latest.json>.
+All releases: <https://github.com/Dan-Labs-Agi/dani-dex/releases>.
 
-<a href="https://dani.danlab.dev/mac-intel"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/btn-mac-dark.png"><source media="(prefers-color-scheme: light)" srcset="docs/assets/readme/btn-mac-light.png"><img src="docs/assets/readme/btn-mac-light.png" width="210" alt="Download for Mac (Intel)"></picture></a>&nbsp;
-<a href="https://dani.danlab.dev/mac-silicon"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/btn-macs-dark.png"><source media="(prefers-color-scheme: light)" srcset="docs/assets/readme/btn-macs-light.png"><img src="docs/assets/readme/btn-macs-light.png" width="210" alt="Download for Mac (Apple silicon, M1 and newer)"></picture></a>&nbsp;
-<a href="https://dani.danlab.dev/windows"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/btn-win-dark.png"><source media="(prefers-color-scheme: light)" srcset="docs/assets/readme/btn-win-light.png"><img src="docs/assets/readme/btn-win-light.png" width="210" alt="Download for Windows (installer)"></picture></a>&nbsp;
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/btn-lin-dark.png"><source media="(prefers-color-scheme: light)" srcset="docs/assets/readme/btn-lin-light.png"><img src="docs/assets/readme/btn-lin-light.png" width="210" alt="Linux, coming soon"></picture>
+## Set up
 
-<a href="https://dl.dani.danlab.dev/android/dani-dex-new.apk"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/btn-and-dark.png"><source media="(prefers-color-scheme: light)" srcset="docs/assets/readme/btn-and-light.png"><img src="docs/assets/readme/btn-and-light.png" width="210" alt="Download for Android (APK)"></picture></a>&nbsp;
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/btn-ios-dark.png"><source media="(prefers-color-scheme: light)" srcset="docs/assets/readme/btn-ios-light.png"><img src="docs/assets/readme/btn-ios-light.png" width="210" alt="iOS, coming soon"></picture>
-
-<sub>Not sure which Mac you have? Apple menu > About This Mac: "Chip Apple M..." means [Apple silicon](https://dani.danlab.dev/mac-silicon), "Intel" means [Intel](https://dani.danlab.dev/mac-intel).</sub>
-
-<sub>Also: [Checksums and versions](https://dl.dani.danlab.dev/latest.json) · [All releases](https://github.com/Dan-Labs-Agi/dani-dex/releases)</sub>
-
-<br>
-
-**[What it does](#what-it-does)** &nbsp;·&nbsp; **[How it works](#how-it-works)** &nbsp;·&nbsp; **[Install](#install)** &nbsp;·&nbsp; **[Platforms](#platform-support)** &nbsp;·&nbsp; **[Contribute](#status-and-contributing)**
-
-</div>
-
-<br>
-
-## One chatbot in one box is the wrong shape for agents.
-
-Dani Dex is a team of agents that works on your own computer. Tell it what you need in plain words. Its agents plan the work, use your apps, files and browser, talk to each other, and come back with the job done.
-
-**Give each agent a job. Watch them work. Approve what matters.**
-
-- **Your work stays where it is.** Your files, apps and logins stay on your computer. Nothing is uploaded to a cloud machine first.
-- **Your choice of AI.** Use ChatGPT (Codex), Claude, Grok or OpenCode, and pick a different one for each agent. OpenCode's free models work with no account at all.
-- **Agents with hands.** With your permission, agents see the screen and click and type in your apps (Computer Use), and read the web in their own browser.
-
-<br>
-
-## What it does
-
-### Hand off the busywork
-
-"Sort these receipts into a spreadsheet." "Rename and file every PDF in Downloads." "Turn my meeting notes into a to-do list." The agent does it on your computer, with your files, and shows you the result.
-
-### Research and write
-
-Ask for a market scan, a competitor comparison, a launch plan or a first draft. Agents read the web, collect sources and hand back a finished document.
-
-### Build things
-
-Agents write and run code, fix bugs, make websites and test their own work, using the coding tools developers already trust.
-
-### A small team, not one chatbot
-
-Give each agent a job: researcher, writer, developer, assistant. The Chief agent splits a big goal into parts, hands them out, and puts the pieces together.
-
-### And the rest
-
-<table>
-<tr>
-<td width="28%"><b>Computer Use</b></td>
-<td>Agents can work in software that has no API. Every use needs your permission.</td>
-</tr>
-<tr>
-<td width="28%"><b>Talk instead of type</b></td>
-<td>Speak a request and Dani Dex turns it into text on your computer.</td>
-</tr>
-<tr>
-<td width="28%"><b>Free models, free of accounts</b></td>
-<td>No Dani Dex account. Download it, open it, start. No subscription.</td>
-</tr>
-<tr>
-<td width="28%"><b>Updates itself</b></td>
-<td>Dani Dex offers each new version inside the app and restarts into it.</td>
-</tr>
-</table>
-
-<br>
-
-## How it works
-
-<img src="docs/assets/readme/architecture.webp" width="100%" alt="Architecture: the desktop and Android apps send commands to a local server and receive live events. The server runs your agents on your AI logins, asks permission, and talks to the account and update services over HTTPS.">
-
-The app talks to a local server on your computer. The server runs your agents, keeps their transcripts and keys on your machine, and asks you before anything that matters. The phone app pairs with your computer and works with the same agents.
-
-<details>
-<summary><b>Where everything lives</b></summary>
-
-<br>
-
-See [ARCHITECTURE.md](docs/ARCHITECTURE.md) for the layers, and the [development guide](docs/DEVELOPMENT.md) for local data paths.
-
-</details>
-
-<br>
-
-## Install
-
-**Download an installer** with the buttons at the top. Downloads come from `dl.dani.danlab.dev`. The apps are not code-signed yet, so the first launch shows a warning.
-
-- **Mac:** pick the Intel or Apple silicon file (see the hint above). Open the file and drag Dani Dex to Applications. The first time, Control-click Dani Dex in Applications and choose **Open**. If macOS still blocks it, go to **System Settings > Privacy & Security** and click **Open Anyway**. Needs macOS 13 or newer.
-- **Windows:** run the installer. If a blue SmartScreen window appears, click **More info**, then **Run anyway**.
-- **Android:** download the APK and open it. Allow installs from your browser or file manager when Android asks. If Play Protect warns, choose **Install anyway**.
-- **Linux and iOS:** coming soon.
-
-Then open Dani Dex and pick an AI. OpenCode's free models work right away. For ChatGPT, Claude or Grok, click Connect and sign in with that service. Tell the Chief agent what you want, like "Turn these release notes into a launch plan."
-
-> [!WARNING]
-> Dani Dex is an early preview. Agents can read and change files, run programs, use the internet and control the browser on your computer without asking before each step. Give them tasks you trust, keep backups, and read [SECURITY.md](docs/SECURITY.md).
-
-<details>
-<summary><b>Install from a terminal</b></summary>
-
-<br>
-
-macOS, Linux or WSL:
+You need Bun 1.4.2 (`packageManager` in `package.json`) and Node 24 (`.nvmrc`).
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/Dan-Labs-Agi/dani-dex/main/scripts/onboard.sh | bash
+bun install --frozen-lockfile
+bun run dev
 ```
 
-Windows (PowerShell):
+`bun install` also installs the Electron binary and the git hooks. `bun run dev` starts the desktop
+app with hot reload (`scripts/dev-services.ts`). `bun run dev:api` starts the account API and
+`bun run dev:all` starts everything.
 
-```powershell
-irm https://raw.githubusercontent.com/Dan-Labs-Agi/dani-dex/main/scripts/onboard.ps1 | iex
-```
+## Everyday commands
 
-The scripts download the current release and check the checksum before they install.
+| Command | What it does |
+| --- | --- |
+| `bun run dev` | Run the desktop app in development |
+| `bun run build` | Build main, preload and renderer (`electron-vite build`) |
+| `bun run test:desktop` | Run the vitest suite (`vitest run`) |
+| `bunx vitest run src/backend/agent` | Run the tests under one path |
+| `bun run test:api` | Run the account API tests |
+| `bun run lint` / `bun run format` | Biome check / Biome check with fixes |
+| `bun run typecheck` | Typecheck every workspace |
+| `bun run check:migrations` | Verify released migrations are unchanged |
+| `bun run check:doc-links` | Verify Markdown links and anchors |
+| `bun run check` | The full local gate: desktop checks, API checks, then tests |
 
-</details>
+CI runs `bun run check:desktop:static` for lint, typecheck, build and preload verification. The
+full CI layout is in [ARCHITECTURE.md](ARCHITECTURE.md#ci-layout).
 
-<details>
-<summary><b>Run from source</b></summary>
+## Where things live
 
-<br>
+[ARCHITECTURE.md](ARCHITECTURE.md) is the map. In short:
 
-Building from source, commands, architecture, local data paths, releases and shared Mac hosts are in the [development guide](docs/DEVELOPMENT.md). See also [RELEASING.md](docs/RELEASING.md) and [the changelog](docs/CHANGELOG.md).
+- `src/main`, `src/preload`, `src/renderer`, `src/backend`: the desktop app.
+- `packages/*`: shared code (contracts, team client, UI, i18n, logging, and more).
+- `apps/*`: the account API, sync Worker, site router, status page, browser extension.
+- `remote/`: the Signal service for WebRTC setup. `docs/`: design notes and runbooks.
 
-</details>
+Each app and package has its own `README.md`.
 
-<br>
+## Contribute
 
-## Platform support
+Read [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md) first. For every pull request, add a note in
+`changelog.d/` (see [changelog.d/README.md](changelog.d/README.md)).
 
-| Capability | macOS | Windows | Android | Linux | iOS |
-| :-- | :-- | :-- | :-- | :-- | :-- |
-| Desktop app with agents | Supported | Supported | n/a | Coming soon | n/a |
-| Phone app (pairs with your computer) | n/a | n/a | Supported (APK) | n/a | Coming soon |
-| Computer Use | Supported | Supported | n/a | Coming soon | n/a |
+**Add a provider.** Add its id in `packages/contracts/src/agent-providers.ts`, wire its driver in
+`src/backend/provider-drivers.ts` (ACP-based providers add a flavor in `src/backend/acp-flavor.ts`),
+and if it ships a CLI, describe the runtime in `src/main/provider-runtime-descriptors.ts`. The
+details and the per-provider notes are in [docs/architecture/providers.md](docs/architecture/providers.md).
 
-macOS 13 or newer (Apple silicon and Intel), Windows 10 or newer (x64), Android 7 or newer (arm64).
+**Add an IPC endpoint.** Declare it in `packages/contracts/src/ipc-endpoints.ts`, implement it in
+`src/main/ipc/`, expose it in `src/preload/index.ts`, and update the renderer preview mock. The
+rules are in `src/main/AGENTS.md`.
 
-<br>
+## Releases
 
-## Privacy
-
-Dani Dex keeps your agents, chats and files on your computer. The AI provider you pick (OpenAI, Anthropic, xAI or OpenCode) receives what the agent sends it, and web pages the agent visits see that visit. Dani Dex never copies your provider passwords. Details are in [PRIVACY.md](docs/PRIVACY.md). Need help? See [Troubleshooting](docs/TROUBLESHOOTING.md) or [SUPPORT.md](docs/SUPPORT.md).
-
-<br>
-
-## Status and contributing
-
-**Early but real.** The loop works end to end: message, agent, reply, tools, approvals, computer use. Expect rough edges. Linux and iOS are still being built.
-
-Contributions welcome. See [CONTRIBUTING.md](docs/CONTRIBUTING.md). Community behavior is governed by the [Code of Conduct](docs/CODE_OF_CONDUCT.md).
-
-<br>
+Notes go in `changelog.d/`. `bun run release:patch|minor|major` prepares the version, and pushing a
+`vX.Y.Z` tag starts the release workflow, which builds and publishes macOS, Windows and Linux
+together. Installed apps update from `https://dl.dani.danlab.dev/desktop/`. See
+[ARCHITECTURE.md](ARCHITECTURE.md#release-and-update-flow) and [docs/RELEASING.md](docs/RELEASING.md).
 
 ## License
 
-The retained upstream license is in [LICENSE](LICENSE). Required attribution and third-party notices are in [NOTICE](NOTICE).
-
-<sub>Dani Dex is an independent source-available project and is not affiliated with, endorsed by, or sponsored by OpenAI. OpenAI, ChatGPT, and Codex are used only to describe compatibility with their respective products and services.</sub>
+PolyForm Noncommercial 1.0.0. See [docs/LICENSE](docs/LICENSE).

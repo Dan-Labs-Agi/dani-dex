@@ -30,7 +30,7 @@ interface RelayWait {
   receive: (query: string) => void;
 }
 
-export interface WebMcpRelay {
+interface WebMcpRelay {
   signIn: (request: TeamApiRequest, config: McpServerConfig) => Promise<McpTestResult | null>;
   signInLink: (request: TeamApiRequest, agentId: string, url: string) => Promise<McpTestResult>;
   page: (url: string) => McpSignInRelayPage | null;

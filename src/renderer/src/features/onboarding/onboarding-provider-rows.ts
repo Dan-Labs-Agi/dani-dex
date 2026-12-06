@@ -5,7 +5,7 @@ const POPULAR_PROVIDERS: readonly AgentProviderId[] = ["codex", "claude", "antig
 export const FREE_PROVIDER: AgentProviderId = "opencode";
 const PLAN_ROWS = 3;
 
-export interface OnboardingProviderRows {
+interface OnboardingProviderRows {
   listed: ProviderPickerOption[];
   hidden: ProviderPickerOption[];
 }
