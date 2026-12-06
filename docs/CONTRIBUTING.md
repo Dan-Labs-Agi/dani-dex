@@ -55,7 +55,7 @@ A maintainer who reopens a closed pull request starts a new 7-day period.
 
 ```bash
 git clone https://github.com/Dan-Labs-Agi/dani-dex.git
-cd openbot
+cd dani-dex
 bun install --frozen-lockfile
 bun run check
 bun run dev
