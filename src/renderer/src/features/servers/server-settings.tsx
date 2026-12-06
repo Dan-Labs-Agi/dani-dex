@@ -284,6 +284,7 @@ const ServerSettings = createSimpleContext({
       role: "admin" | "member";
       email?: string;
       permanent?: boolean;
+      expiresInSeconds?: number;
     }): Promise<InviteSummary> {
       const server = serverSettingsTarget();
       if (!server) throw new Error(currentText().t("server.settings.unavailable"));

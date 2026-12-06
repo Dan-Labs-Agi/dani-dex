@@ -68,6 +68,8 @@ type InviteMode = "link" | "email" | "perma";
 type InviteRole = Exclude<TeamRole, "owner">;
 
 const ROLE_OPTIONS: InviteRole[] = ["member", "admin"];
+
+const SINGLE_USE_INVITE_TTL_SECONDS = 24 * 60 * 60;
 const ROLE_LABELS = {
   owner: "server.role.owner",
   admin: "server.role.admin",
@@ -308,7 +310,11 @@ export function createServerMembersSection(
     const role = panels.invite.role;
     const permanent = panels.invite.mode === "perma";
     const saved = await run("invite", async () => {
-      result = await props.onCreateInvite({ role, ...(email ? { email } : {}), ...(permanent ? { permanent } : {}) });
+      result = await props.onCreateInvite({
+        role,
+        ...(email ? { email } : {}),
+        ...(permanent ? { permanent } : { expiresInSeconds: SINGLE_USE_INVITE_TTL_SECONDS }),
+      });
     });
     if (!saved || !result) return;
     const created = result;
