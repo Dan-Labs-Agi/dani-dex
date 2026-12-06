@@ -706,6 +706,9 @@ function ServerSettings() {
       get customProviderHarnessChoice() {
         return !local && serverSupportsCapability(server, "custom-provider-harness-choice-v1");
       },
+      get customProviderAllHarnesses() {
+        return !local && serverSupportsCapability(server, "custom-provider-harness-choice-v2");
+      },
       get providerKeys() {
         return providerRuntimeDownloadsAvailable() ? providerKeys() : undefined;
       },

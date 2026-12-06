@@ -13,6 +13,7 @@ import {
   type CustomProviderModel,
   type CustomProviderResult,
   type CustomProviderSummary,
+  customProviderHarnessesFor,
   DEFAULT_CUSTOM_PROVIDER_HARNESS,
   type ProviderRuntimeSnapshot,
   type ProviderRuntimeStatus,
@@ -23,6 +24,7 @@ import {
   CUSTOM_PROVIDER_EDIT_ROUTES,
 } from "@openbot/contracts/team-protocol/custom-provider-edit-v1";
 import {
+  CUSTOM_PROVIDER_HARNESS_CHOICE_ALL_CAPABILITY,
   CUSTOM_PROVIDER_HARNESS_CHOICE_CAPABILITY,
   CUSTOM_PROVIDER_HARNESS_CHOICE_ROUTES,
 } from "@openbot/contracts/team-protocol/custom-provider-harness-choice-v1";
@@ -82,6 +84,7 @@ export async function routeProviders(
   const { method, url, capabilities, member, request, json } = context;
   if (method !== "POST" || !isProvidersRoute(url.pathname)) return "unmatched";
   const providers = admin?.providers;
+  const allHarnesses = capabilities.has(CUSTOM_PROVIDER_HARNESS_CHOICE_ALL_CAPABILITY);
   const capability = CHOICE_ROUTES.has(url.pathname)
     ? CUSTOM_PROVIDER_HARNESS_CHOICE_CAPABILITY
     : EDIT_ROUTES.has(url.pathname)
@@ -256,25 +259,26 @@ export async function routeProviders(
       case CUSTOM_PROVIDER_HARNESS_ROUTES.customList:
         return json(200, customProviders.list().map(wireHarnessCustomProvider));
       case CUSTOM_PROVIDER_EDIT_ROUTES.customList:
-      case CUSTOM_PROVIDER_HARNESS_CHOICE_ROUTES.customList:
         return json(200, customProviders.list().map(wireEditCustomProvider));
+      case CUSTOM_PROVIDER_HARNESS_CHOICE_ROUTES.customList:
+        return json(200, visibleProviders(url.pathname, customProviders.list(), allHarnesses).map(wireEditCustomProvider));
       case CUSTOM_PROVIDER_EDIT_ROUTES.customUpdate: {
         const result = await runCauseEffect(
           customProviders.peerUpdate(parsed(parseUpdateCustomProvider, releasedSaveBody(body))),
         );
-        return json(200, wireResult(url.pathname, result));
+        return json(200, wireResult(url.pathname, result, allHarnesses));
       }
       case CUSTOM_PROVIDER_HARNESS_CHOICE_ROUTES.customUpdate: {
-        const { harness, ...input } = parsed(parseUpdateCustomProvider, harnessChoiceBody(body));
+        const { harness, ...input } = parsed(parseUpdateCustomProvider, harnessChoiceBody(body, allHarnesses));
         if (!harness) throw new Error("Unknown harness.");
         const result = await runCauseEffect(customProviders.peerHarnessUpdate(input, harness));
-        return json(200, wireResult(url.pathname, result));
+        return json(200, wireResult(url.pathname, result, allHarnesses));
       }
       case CUSTOM_PROVIDER_HARNESS_CHOICE_ROUTES.customSave: {
         const result = await runCauseEffect(
-          customProviders.save(parsed(parseSaveCustomProvider, harnessChoiceBody(body))),
+          customProviders.save(parsed(parseSaveCustomProvider, harnessChoiceBody(body, allHarnesses))),
         );
-        return json(200, wireResult(url.pathname, result));
+        return json(200, wireResult(url.pathname, result, allHarnesses));
       }
       case PROVIDERS_ADMIN_ROUTES.customSave:
       case CUSTOM_PROVIDER_HARNESS_ROUTES.customSave:
@@ -282,7 +286,7 @@ export async function routeProviders(
         const result = await runCauseEffect(
           customProviders.save(parsed(parseSaveCustomProvider, releasedSaveBody(body))),
         );
-        return json(200, wireResult(url.pathname, result));
+        return json(200, wireResult(url.pathname, result, allHarnesses));
       }
       default:
         return json(
@@ -290,6 +294,7 @@ export async function routeProviders(
           wireResult(
             url.pathname,
             await runCauseEffect(customProviders.remove(parsed(parseDeleteCustomProvider, body).id)),
+            allHarnesses,
           ),
         );
     }
@@ -350,7 +355,9 @@ function releasedSaveBody({ harness: _harness, ...body }: DynamicRecord): Dynami
   };
 }
 
-function harnessChoiceBody(body: DynamicRecord): DynamicRecord {
+function harnessChoiceBody(body: DynamicRecord, allHarnesses: boolean): DynamicRecord {
+  if (!allHarnesses && !customProviderHarnessesFor(false).some((id) => id === body.harness))
+    throw new Error("This host needs the newer harness choice to run an endpoint on that harness.");
   return { ...releasedSaveBody(body), harness: body.harness };
 }
 
@@ -366,14 +373,25 @@ function wireEditCustomProvider(provider: CustomProviderSummary): CustomProvider
   return { ...wireHarnessCustomProvider(provider), headerNames: provider.headerNames ?? [] };
 }
 
-function wireResult(route: string, result: CustomProviderResult): CustomProviderResult {
+function wireResult(route: string, result: CustomProviderResult, allHarnesses: boolean): CustomProviderResult {
   const wire =
     EDIT_ROUTES.has(route) || CHOICE_ROUTES.has(route)
       ? wireEditCustomProvider
       : HARNESS_ROUTES.has(route)
         ? wireHarnessCustomProvider
         : wireCustomProvider;
-  return { ...result, providers: result.providers.map(wire) };
+  return { ...result, providers: visibleProviders(route, result.providers, allHarnesses).map(wire) };
+}
+
+/** A host on the first harness choice protocol only lists the endpoints that run on a harness it knows. */
+function visibleProviders(
+  route: string,
+  providers: readonly CustomProviderSummary[],
+  allHarnesses: boolean,
+): readonly CustomProviderSummary[] {
+  if (!CHOICE_ROUTES.has(route) || allHarnesses) return providers;
+  const known = customProviderHarnessesFor(false);
+  return providers.filter((item) => known.includes(item.harness ?? DEFAULT_CUSTOM_PROVIDER_HARNESS));
 }
 
 const WIRE_PROVIDERS = ["codex", "claude", "grok", "opencode"] as const satisfies readonly ManagedProviderId[];

@@ -4,10 +4,10 @@ import {
   type AgentStatus,
   type AppSetupState,
   agentProviderName,
-  CUSTOM_PROVIDER_HARNESS_ORDER,
   type CustomProviderRestart,
   type CustomProviderSummary,
   customProviderOfModel,
+  customProviderHarnessesFor,
   DEFAULT_CUSTOM_PROVIDER_HARNESS,
   isCustomProviderHarness,
   type ManagedProviderId,
@@ -103,6 +103,7 @@ interface ProviderSettingsSectionProps {
   onUpdateCustomProvider?: ((input: UpdateCustomProviderInput) => Promise<CustomProviderRestart>) | undefined;
   localEndpoints?: boolean | undefined;
   customProviderHarnessChoice?: boolean | undefined;
+  customProviderAllHarnesses?: boolean | undefined;
   onSignInProvider?: ((provider: AgentProviderId) => void | Promise<void>) | undefined;
   accountActions?: ProviderAccountActions | undefined;
   connection?: ProviderConnectionApi | undefined;
@@ -136,7 +137,7 @@ function ProviderSettingsSection(props: ProviderSettingsSectionProps) {
   };
   const harnesses = () =>
     props.localEndpoints || props.customProviderHarnessChoice
-      ? CUSTOM_PROVIDER_HARNESS_ORDER.map((id) => {
+      ? customProviderHarnessesFor(Boolean(props.localEndpoints || props.customProviderAllHarnesses)).map((id) => {
           const option = props.store.providerOptions().find((item) => item.id === id);
           return { id, ready: servesCustomProvider(option), runtime: option?.runtimeStatus };
         })
@@ -507,6 +508,7 @@ export interface HostProviderSettings {
   onDeleteCustomProvider?: ((id: string) => Promise<CustomProviderRestart>) | undefined;
   onUpdateCustomProvider?: ((input: UpdateCustomProviderInput) => Promise<CustomProviderRestart>) | undefined;
   customProviderHarnessChoice?: boolean | undefined;
+  customProviderAllHarnesses?: boolean | undefined;
   providerKeys?: ProviderKeyApi | undefined;
   connection?: ProviderConnectionApi | undefined;
   onCancelProviderSignIn?: ((provider: AgentProviderId) => void | Promise<void>) | undefined;
@@ -616,6 +618,7 @@ export function HostProviderSettingsPanel(
         onUpdateCustomProvider={props.onUpdateCustomProvider}
         localEndpoints={props.hostName === undefined}
         customProviderHarnessChoice={props.customProviderHarnessChoice}
+        customProviderAllHarnesses={props.customProviderAllHarnesses}
         accountActions={props.accountActions}
         providerDetection={props.detectionSettings?.enabled === false ? undefined : props.providerDetection}
         detectedProviderApi={props.detectedProviderApi}

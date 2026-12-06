@@ -3,11 +3,11 @@ import {
   type AgentModelId,
   type AgentProviderId,
   type AgentStatus,
-  CUSTOM_PROVIDER_HARNESSES,
   type CustomProviderHarness,
   type CustomProviderRestart,
   type CustomProviderSummary,
   customProviderOfModel,
+  customProviderHarnessesFor,
   DEFAULT_CUSTOM_PROVIDER_HARNESS,
   isCustomProviderHarness,
   isLocalOnlyProvider,
@@ -48,6 +48,7 @@ export interface SetupProviderProps {
   agentStatus: AgentStatus;
   hostProviders?: boolean | undefined;
   customProviderHarnessChoice?: boolean | undefined;
+  customProviderAllHarnesses?: boolean | undefined;
   refreshingProviders?: boolean | undefined;
   providerRuntimeStatuses?: Partial<Record<AgentProviderId, ProviderRuntimeStatus>> | undefined;
   providerAvailableVersions?: Partial<Record<AgentProviderId, string | null>> | undefined;
@@ -233,7 +234,7 @@ export function createSetupProviders(
   const harnesses = createMemo((): CustomProviderHarnessChoice[] | undefined =>
     props.hostProviders && !props.customProviderHarnessChoice
       ? undefined
-      : CUSTOM_PROVIDER_HARNESSES.map((id) => {
+      : customProviderHarnessesFor(Boolean(!props.hostProviders || props.customProviderAllHarnesses)).map((id) => {
           const option = providerOptions().find((item) => item.id === id);
           return { id, ready: servesCustomProvider(option), runtime: option?.runtimeStatus };
         }),

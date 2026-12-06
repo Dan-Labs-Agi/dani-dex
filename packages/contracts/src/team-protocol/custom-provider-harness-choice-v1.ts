@@ -13,6 +13,9 @@ import {
 
 export const CUSTOM_PROVIDER_HARNESS_CHOICE_CAPABILITY = "custom-provider-harness-choice-v1";
 
+/** The same routes. A host that advertises this accepts and returns all four harnesses, not only opencode and pi. */
+export const CUSTOM_PROVIDER_HARNESS_CHOICE_ALL_CAPABILITY = "custom-provider-harness-choice-v2";
+
 export const CUSTOM_PROVIDER_HARNESS_CHOICE_ROUTES = {
   customList: "/v1/admin/providers/custom-harness-choice/list",
   customSave: "/v1/admin/providers/custom-harness-choice/save",
@@ -20,7 +23,7 @@ export const CUSTOM_PROVIDER_HARNESS_CHOICE_ROUTES = {
   customUpdate: "/v1/admin/providers/custom-harness-choice/update",
 } as const;
 
-const harness = oneOf("opencode", "pi");
+const harness = oneOf("opencode", "pi", "hermes", "openinstinct");
 const model = fields({ id: identifier, name: string(160) });
 const customSummary = fields({
   id: identifier,
