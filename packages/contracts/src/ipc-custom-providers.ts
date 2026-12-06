@@ -28,6 +28,15 @@ export const CUSTOM_PROVIDER_HARNESSES = [
 export type CustomProviderHarness = (typeof CUSTOM_PROVIDER_HARNESSES)[number];
 export const DEFAULT_CUSTOM_PROVIDER_HARNESS: CustomProviderHarness = "opencode";
 
+/** The harness a new custom provider starts on: Hermes, then Open Instinct, then the first one that is ready. */
+export function preferredCustomProviderHarness(ready: readonly CustomProviderHarness[]): CustomProviderHarness {
+  return (
+    ["hermes", "openinstinct"].find((id): id is CustomProviderHarness => ready.some((harness) => harness === id)) ??
+    ready[0] ??
+    DEFAULT_CUSTOM_PROVIDER_HARNESS
+  );
+}
+
 export function isCustomProviderHarness(value: unknown): value is CustomProviderHarness {
   return isOneOf(CUSTOM_PROVIDER_HARNESSES, value);
 }
