@@ -90,4 +90,14 @@ describe("cloud voice options", () => {
     expect(gradium?.url).toBe("https://api.gradium.ai/api/speech/tts");
     expect(gradium?.body).toMatchObject({ voice_id: "So1JQqkLvBzUhTIP", json_config: { padding_bonus: -2 } });
   });
+
+  it("lists each Gradium preset voice once, with an id the settings accept and its language in the label", () => {
+    const voices = CLOUD_VOICE_CATALOG.gradium.voices;
+    expect(new Set(voices.map((voice) => voice.id)).size).toBe(voices.length);
+    expect(voices.map((voice) => voice.id)).toContain(DEFAULT_CLOUD_VOICE.gradium.voice);
+    for (const voice of voices) {
+      expect(normalizeCloudVoice({ gradium: { voice: voice.id } }).gradium.voice).toBe(voice.id);
+      expect(voice.name).toMatch(/ · (English|French|German|Portuguese|Spanish) \(/u);
+    }
+  });
 });
