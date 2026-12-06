@@ -1,6 +1,6 @@
+import type { AvatarColor, AvatarHue } from "@openbot/contracts/ipc";
 import { Button } from "@openbot/ui";
 import { AVATAR_COLOR_CHOICES, type AvatarColorChoice } from "@openbot/ui/bloub-avatar";
-import type { AvatarColor, AvatarHue } from "@openbot/contracts/ipc";
 import { For } from "solid-js";
 import { useText } from "../../text";
 import { AgentAvatar } from "./AgentAvatar";
