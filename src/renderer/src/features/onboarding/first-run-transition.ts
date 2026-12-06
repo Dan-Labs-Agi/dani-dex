@@ -1,6 +1,6 @@
 import { flush } from "solid-js";
 
-export type FirstRunMotion = "step" | "open";
+type FirstRunMotion = "step" | "open";
 
 export async function firstRunTransition(motion: FirstRunMotion, update: () => void | Promise<void>): Promise<void> {
   if (!document.startViewTransition || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {

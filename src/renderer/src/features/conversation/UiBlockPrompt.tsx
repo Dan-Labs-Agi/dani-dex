@@ -21,7 +21,7 @@ import { useText } from "@openbot/ui/text";
 import { createMemo, createSignal, onCleanup, Show } from "solid-js";
 import type { PromptAnswerOptions } from "./conversation-types";
 
-export interface UiBlockPromptProps {
+interface UiBlockPromptProps {
   block: ConversationUiBlock;
   agents: AgentProfile[];
   agentId?: string | undefined;

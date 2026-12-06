@@ -105,7 +105,7 @@ export type MarketplaceAgentRow = Pick<
   marketplaceSource?: ClientAgentSummary["marketplaceSource"];
 };
 
-export type LinkedListing =
+type LinkedListing =
   | { kind: "agent"; detail: MarketplaceAgentDetail }
   | { kind: "skill"; skill: MarketplaceSkillSummary };
 
@@ -142,7 +142,7 @@ export interface MarketplaceControllerProps {
   onMcpSignIns?: ((serverId: string, states: Readonly<Record<string, McpSignInState>>) => void) | undefined;
 }
 
-export interface PendingConnect {
+interface PendingConnect {
   subject: McpConnectSubject;
   flows: readonly [McpConnectFlow, ...McpConnectFlow[]];
   settle: (config: McpServerConfig | null) => void;
@@ -154,13 +154,13 @@ export interface PendingSkillConfirm {
   settle: (confirmed: boolean) => void;
 }
 
-export interface PendingServerReplace {
+interface PendingServerReplace {
   server: string;
   app: string;
   settle: (confirmed: boolean) => void;
 }
 
-export interface PendingAgentUpdate {
+interface PendingAgentUpdate {
   agentName: string;
   changed: readonly { skillId: string; name: string }[];
   othersCount: number;
@@ -214,7 +214,7 @@ const MAC_AUTOMATION_APP_NAME = {
 const SIGN_IN_RELAY_POLL_MS = 1_000;
 const GITHUB_READ_KEPT_MS = 5 * 60_000;
 
-export interface MarketplaceSignInRelayState {
+interface MarketplaceSignInRelayState {
   url: string;
   page: McpSignInRelayPage;
 }

@@ -34,7 +34,7 @@ import {
   normalizeMcpConfig,
 } from "./mcp-servers";
 
-export interface McpServerFormProps {
+interface McpServerFormProps {
   tools: McpServerTools;
   id: string | null;
   onClose: (saved: McpServerConfig | null) => void;

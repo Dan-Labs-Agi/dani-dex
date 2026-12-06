@@ -15,7 +15,7 @@ import { createEffect, createSignal } from "solid-js";
 import { knownTimeZone, localTimeZone, routinePausedByRunLabel, routineTimeZoneLabel } from "./routine-summary";
 import { agentRoutinesPort } from "./routines-port";
 
-export interface RoutineChatCardProps {
+interface RoutineChatCardProps {
   action: "created" | "updated";
   routine: RoutineFields;
   agentId: string;

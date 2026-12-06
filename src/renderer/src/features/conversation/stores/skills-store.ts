@@ -6,7 +6,7 @@ import { installedSkillsRequestKey } from "../installed-skills-source";
 
 const SKILL_AGENT_ID_SEPARATOR = "\u0001";
 
-export interface SkillsStoreDeps {
+interface SkillsStoreDeps {
   props: ConversationProps;
   settingsOpen: () => boolean;
 }

@@ -7,7 +7,7 @@ type CreditsSettingLinkId = "credits.explainer";
 
 export type AppSettingLinkId = Exclude<SettingLinkId, AgentSettingLinkId | CreditsSettingLinkId>;
 
-export interface AppSettingLinkTarget {
+interface AppSettingLinkTarget {
   tab: SettingsTab;
   row: AppTextKey;
 }

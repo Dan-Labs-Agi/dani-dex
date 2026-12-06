@@ -21,7 +21,7 @@ const storedSchema = z.record(
 );
 type Stored = z.infer<typeof storedSchema>;
 
-export interface WebServerNotificationState {
+interface WebServerNotificationState {
   muted: boolean;
   mutedUntil: number | null;
   level: ServerNotificationLevel;

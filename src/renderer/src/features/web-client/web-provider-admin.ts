@@ -373,7 +373,7 @@ function webProviderDetectionCalls(send: TeamApiRequest): ProviderDetectionCalls
   };
 }
 
-export interface WebProviderSettingsOptions {
+interface WebProviderSettingsOptions {
   server: () => ServerSummary | undefined;
   request: (serverId?: string) => TeamApiRequest;
   status: () => AgentStatus;

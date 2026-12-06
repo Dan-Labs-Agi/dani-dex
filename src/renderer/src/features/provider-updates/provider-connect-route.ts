@@ -15,7 +15,7 @@ export type ProviderConnectPlace =
   | { kind: "computer"; platform: string | undefined }
   | { kind: "app-server" | "web-server"; server: ServerSummary | undefined };
 
-export interface ProviderConnectRoute {
+interface ProviderConnectRoute {
   connect: ProviderSignInMethod | null;
   alternative: ProviderSignInMethod | null;
 }

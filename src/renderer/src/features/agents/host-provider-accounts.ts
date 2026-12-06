@@ -69,7 +69,7 @@ function newlyConnected(previous: HostProviderAccounts, next: HostProviderAccoun
   return connected(next).some((key) => !before.has(key));
 }
 
-export interface HostAccountsSource {
+interface HostAccountsSource {
   serverId: Accessor<string | undefined>;
   accounts: (serverId: string) => Promise<HostProviderAccounts>;
   usage: (serverId: string) => Promise<AccountUsage>;

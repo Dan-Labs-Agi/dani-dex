@@ -16,7 +16,7 @@ import { localizedPlugin } from "../settings/marketplace-plugin-text";
 import { useConversationViewScope } from "./conversation-scope";
 import { dismissMarketplaceSuggestion, marketplaceSuggestionDismissed } from "./marketplace-suggestion-dismissals";
 
-export interface MarketplaceSuggestionChatCardProps {
+interface MarketplaceSuggestionChatCardProps {
   messageId: string;
   appId: string;
   connectors?: ConnectorRegistry | undefined;

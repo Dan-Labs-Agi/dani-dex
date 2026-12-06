@@ -1,6 +1,6 @@
 import type { ChannelMessage } from "@openbot/contracts/ipc";
 
-export interface ChannelPageMerge {
+interface ChannelPageMerge {
   messages: ChannelMessage[];
   takeFetchedCursor: boolean;
 }

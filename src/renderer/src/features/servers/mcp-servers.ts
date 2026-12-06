@@ -15,9 +15,9 @@ export type {
 } from "@openbot/contracts/ipc";
 export { isMcpHeaderName, mcpConfigErrors, mcpConfigIsValid, normalizeMcpConfig } from "@openbot/contracts/ipc";
 
-export type McpStatusVariant = "success-light" | "destructive-light" | "warning-light" | "secondary";
+type McpStatusVariant = "success-light" | "destructive-light" | "warning-light" | "secondary";
 
-export type McpFailureKind =
+type McpFailureKind =
   | "sign-in"
   | "sign-in-app"
   | "refused"

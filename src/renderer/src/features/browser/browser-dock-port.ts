@@ -1,6 +1,6 @@
 import type { OpenBotDesktopApi } from "@openbot/contracts/ipc";
 
-export interface BrowserDockPort {
+interface BrowserDockPort {
   agent: Pick<OpenBotDesktopApi["agent"], "respondToBrowserSecret">;
   browserDock: Pick<
     OpenBotDesktopApi["browserDock"],

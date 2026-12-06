@@ -1,7 +1,7 @@
 import type { ComputerUseCoveredArea } from "@openbot/contracts/ipc";
 import { useText } from "@openbot/ui/text";
 
-export interface ComputerUseWindowHighlightProps {
+interface ComputerUseWindowHighlightProps {
   windowTitle: string;
   cornerRadius?: number;
   covered?: readonly ComputerUseCoveredArea[];

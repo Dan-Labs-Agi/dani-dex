@@ -8,7 +8,7 @@ export interface QueueEdit {
   after: ReadonlyMap<string, QueueDelivery>;
 }
 
-export type QueueEditDirection = "apply" | "roll-back";
+type QueueEditDirection = "apply" | "roll-back";
 
 function copyState<K extends keyof QueueDelivery>(target: QueueDelivery, key: K, source: QueueDelivery): void {
   target[key] = source[key];

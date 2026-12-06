@@ -37,7 +37,7 @@ import { webMcpRelay } from "./web-mcp-relay";
 
 const HOST_SIGN_IN_POLL_MS = 1_000;
 
-export interface WebHostSignIn {
+interface WebHostSignIn {
   canAdminister: () => boolean;
   hostTab: () => boolean;
 }

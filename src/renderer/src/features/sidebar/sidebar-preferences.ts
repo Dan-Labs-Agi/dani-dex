@@ -181,7 +181,7 @@ export function createSidebarPreferences(options: { scope: () => string; sync?: 
   };
 }
 
-export interface SidebarPinSync {
+interface SidebarPinSync {
   supports(scope: string): boolean;
   read(scope: string): Promise<SidebarPinsSnapshot>;
   set(scope: string, items: SidebarPin[]): Promise<SidebarPinsSnapshot>;

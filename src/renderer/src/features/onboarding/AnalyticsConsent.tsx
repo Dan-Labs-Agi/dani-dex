@@ -4,7 +4,7 @@ import { useText } from "@openbot/ui/text";
 import { createSignal, createUniqueId, For, Match, onCleanup, Show, Switch } from "solid-js";
 import type { OnboardingAvatarVariant } from "./onboarding-avatars";
 
-export interface AnalyticsConsentRowProps {
+interface AnalyticsConsentRowProps {
   checked: boolean;
   disabled?: boolean;
   agents: readonly OnboardingAvatarVariant[];
@@ -12,7 +12,7 @@ export interface AnalyticsConsentRowProps {
   class?: string;
 }
 
-export interface ConsentNoticeProps {
+interface ConsentNoticeProps {
   onOpenTerms: () => void;
   onOpenPrivacy: () => void;
 }
