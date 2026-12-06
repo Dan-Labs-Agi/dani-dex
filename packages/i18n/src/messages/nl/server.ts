@@ -628,7 +628,8 @@ export const messages = {
   "server.invite.expired": "Uitnodiging verlopen",
   "server.invite.sent": "Uitnodiging verstuurd",
   "server.invite.emailFailed": "Uitnodiging aangemaakt, e-mail niet verzonden",
-  "server.invite.emailFailedDescription": "De uitnodiging blijft actief. Kopieer de link en deel deze direct, of verstuur de uitnodiging opnieuw.",
+  "server.invite.emailFailedDescription":
+    "De uitnodiging blijft actief. Kopieer de link en deel deze direct, of verstuur de uitnodiging opnieuw.",
   "server.invite.linkReady": "Uitnodigingslink klaar",
   "server.invite.acceptedDescription":
     "Het lid is bij deze server gekomen. Maak een nieuwe link om iemand anders uit te nodigen.",

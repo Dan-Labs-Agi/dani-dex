@@ -548,7 +548,8 @@ export const messages = {
   "server.invite.expired": "招待の期限が切れました",
   "server.invite.sent": "招待を送信しました",
   "server.invite.emailFailed": "招待を作成しましたが、メールを送信できませんでした",
-  "server.invite.emailFailedDescription": "招待は有効なままです。リンクをコピーして直接共有するか、招待をもう一度送信してください。",
+  "server.invite.emailFailedDescription":
+    "招待は有効なままです。リンクをコピーして直接共有するか、招待をもう一度送信してください。",
   "server.invite.linkReady": "招待リンクの準備ができました",
   "server.invite.acceptedDescription":
     "メンバーがこのサーバーに参加しました。別のユーザーを招待するには、新しいリンクを作成してください。",

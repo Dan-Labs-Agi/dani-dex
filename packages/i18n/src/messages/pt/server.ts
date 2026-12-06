@@ -562,7 +562,8 @@ export const messages = {
   "server.invite.expired": "Convite expirado",
   "server.invite.sent": "Convite enviado",
   "server.invite.emailFailed": "Convite criado, e-mail não enviado",
-  "server.invite.emailFailedDescription": "O convite continua ativo. Copie o link e partilhe-o diretamente, ou envie o convite novamente.",
+  "server.invite.emailFailedDescription":
+    "O convite continua ativo. Copie o link e partilhe-o diretamente, ou envie o convite novamente.",
   "server.invite.linkReady": "Link de convite pronto",
   "server.invite.acceptedDescription": "O membro entrou neste servidor. Crie um novo link para convidar outra pessoa.",
   "server.invite.expiredDescription": "Crie um novo link para convidar alguém.",

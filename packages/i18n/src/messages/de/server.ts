@@ -574,7 +574,8 @@ export const messages = {
   "server.invite.expired": "Einladung abgelaufen",
   "server.invite.sent": "Einladung gesendet",
   "server.invite.emailFailed": "Einladung erstellt, E-Mail nicht gesendet",
-  "server.invite.emailFailedDescription": "Die Einladung bleibt aktiv. Kopiere den Link und teile ihn direkt, oder sende die Einladung erneut.",
+  "server.invite.emailFailedDescription":
+    "Die Einladung bleibt aktiv. Kopiere den Link und teile ihn direkt, oder sende die Einladung erneut.",
   "server.invite.linkReady": "Einladungslink bereit",
   "server.invite.acceptedDescription":
     "Das Mitglied ist diesem Server beigetreten. Erstelle einen neuen Link, um eine weitere Person einzuladen.",
