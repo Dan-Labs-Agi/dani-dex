@@ -11,6 +11,8 @@ export interface REnv {
   SIGNAL: DurableObjectNamespace;
   CF_TURN_KEY_ID?: string;
   CF_TURN_API_TOKEN?: string;
+  TURN_STATIC_USERNAME?: string;
+  TURN_STATIC_CREDENTIAL?: string;
   TELEGRAM_CLAIM_SECRET?: string;
   TELEGRAM_BOT_TOKEN?: string;
   TELEGRAM_WEBHOOK_SECRET?: string;
