@@ -2752,7 +2752,7 @@ export class TeamApiServer {
     return recipient;
   }
 
-  #json(response: ServerResponse, status: number, value: object | null): RouteOutcome {
+  #json(response: ServerResponse, status: number, value: unknown): RouteOutcome {
     const route = this.#responseRoutes.get(response);
     if (!route) throw new Error("Team API response route is unavailable.");
     const body = this.#encodeBody(route, status, value);
@@ -2770,7 +2770,7 @@ export class TeamApiServer {
       hiddenAgentIds?: ReadonlySet<string>;
     },
     status: number,
-    value: object | null,
+    value: unknown,
   ): string {
     const options = {
       preserveSemanticTags: supportsTeamSemanticTags(route.capabilities),

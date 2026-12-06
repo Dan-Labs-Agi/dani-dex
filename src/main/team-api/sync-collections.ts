@@ -65,7 +65,7 @@ export interface TeamSyncSources {
   sidebarLayout(): Pick<TeamApiSidebarLayout, "getSnapshot">;
   workflows(): Pick<TeamApiWorkflows, "listWithGraphs"> | undefined;
   crm(): Pick<TeamApiCrm, "customers"> | undefined;
-  response(viewer: TeamSyncViewer, method: string, path: string, value: object): unknown;
+  response(viewer: TeamSyncViewer, method: string, path: string, value: unknown): unknown;
 }
 
 export function teamSyncViewerKey(viewer: TeamSyncViewer): string {
@@ -116,7 +116,7 @@ async function allCrmCustomers(crm: Pick<TeamApiCrm, "customers">): Promise<CrmC
 }
 
 export function teamSyncCollections(sources: TeamSyncSources): SyncHostCollection<TeamSyncViewer>[] {
-  const encode = (viewer: TeamSyncViewer, method: string, path: string, value: object) =>
+  const encode = (viewer: TeamSyncViewer, method: string, path: string, value: unknown) =>
     sources.response(viewer, method, path, value);
   return [
     {
