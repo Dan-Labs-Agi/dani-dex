@@ -240,7 +240,9 @@ export function ProviderModelPicker(props: ProviderModelPickerProps) {
       (option) => option.listing !== "kept" || (option.provider === props.provider && option.id === props.value),
     );
     if (rail === CUSTOM_RAIL) return options.filter((option) => isCustomModel(option, customIds()));
-    return options.filter((option) => option.provider === rail && !isCustomModel(option, customIds()));
+    // An endpoint's models are served by its harness, so they show on the harness rail as well as under
+    // Custom. Hiding them here left a harness with an endpoint looking empty.
+    return options.filter((option) => option.provider === rail && option.provider !== "acp");
   }
 
   const agentCount = () => {
