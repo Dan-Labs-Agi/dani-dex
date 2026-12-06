@@ -79,7 +79,7 @@ import {
 } from "@openbot/ui/components/SettingsPanel";
 import type { AgentProfile } from "@openbot/ui/data";
 import { AgentAvatar } from "@openbot/ui/features/agents/AgentAvatar";
-import { OPTIONAL_CHARACTER_SEEDS } from "../agents/character-faces";
+import { AvatarFacePicker } from "../agents/AvatarFacePicker";
 import { InstructionsLimit, instructionsTooLong } from "@openbot/ui/features/agents/InstructionsLimit";
 import {
   type BrowserProfileChoice,
@@ -1045,34 +1045,20 @@ export default function AgentSettingsPanel(props: AgentSettingsPanelProps) {
                       </span>
                     </Button>
                     <div class="avatar-editor-divider" />
-                    <div class="avatar-editor-heading">
-                      <span>{t("agent.setup.face")}</span>
-                    </div>
-                    <fieldset class="avatar-face-grid" aria-label={t("agent.setup.face")}>
-                      <For each={OPTIONAL_CHARACTER_SEEDS}>
-                        {(seed, index) => (
-                          <Button
-                            variant="ghost"
-                            type="button"
-                            class="avatar-face-choice"
-                            aria-label={t("agent.setup.faceOption", { number: index() + 1 })}
-                            aria-pressed={!avatarUrl() && draft.avatar.seed === seed ? "true" : "false"}
-                            data-cuelume-tap="select"
-                            onClick={() => {
-                              void (async () => {
-                                if (avatarUrl() && !(await setCustomAvatar(null))) return;
-                                setDraft((state) => {
-                                  state.avatar.seed = seed;
-                                });
-                                await saveAgentPatch({ avatarSeed: seed });
-                              })();
-                            }}
-                          >
-                            <AgentAvatar seed={seed} hue={draft.avatar.hue} color={draft.avatar.color} motion="idle" />
-                          </Button>
-                        )}
-                      </For>
-                    </fieldset>
+                    <AvatarFacePicker
+                      selectedSeed={avatarUrl() ? null : draft.avatar.seed}
+                      hue={draft.avatar.hue}
+                      color={draft.avatar.color}
+                      onPick={(seed) => {
+                        void (async () => {
+                          if (avatarUrl() && !(await setCustomAvatar(null))) return;
+                          setDraft((state) => {
+                            state.avatar.seed = seed;
+                          });
+                          await saveAgentPatch({ avatarSeed: seed });
+                        })();
+                      }}
+                    />
                     <div class="avatar-editor-divider" />
                     <div class="avatar-editor-heading">
                       <span>{t("agentSettings.avatar.color")}</span>
