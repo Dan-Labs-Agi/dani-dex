@@ -123,7 +123,12 @@ export interface ServerSettingsModalProps {
   onSaveAppearance?: ((appearance: ServerAppearance | null) => Promise<void>) | undefined;
   onSetPublished: (published: boolean) => Promise<void>;
   onRotateHostKey?: (() => Promise<void>) | undefined;
-  onCreateInvite: (input: { role: "admin" | "member"; email?: string; permanent?: boolean; expiresInSeconds?: number }) => Promise<InviteSummary>;
+  onCreateInvite: (input: {
+    role: "admin" | "member";
+    email?: string;
+    permanent?: boolean;
+    expiresInSeconds?: number;
+  }) => Promise<InviteSummary>;
   license?: Pick<LicenseCalls, "getState" | "setUsers" | "changePlan"> | undefined;
   companySignIn?: CompanySignInCalls | undefined;
   ownerTransfer?: OwnerTransferCalls | undefined;
