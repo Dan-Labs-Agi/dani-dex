@@ -215,21 +215,16 @@ export class RemoteTeamDirectory {
         }));
         const email = input.email;
         if (email) {
-          yield* this.#sendInviteEmail({
+          result.emailSent = yield* this.#sendInviteEmail({
             email,
             serverName: server.name,
             inviteUrl: result.inviteUrl,
             role: input.role,
-          })
-            .pipe(toRemoteWorkflowError)
-            .pipe(
-              Effect.tapError(() =>
-                transport
-                  .revokeInvite(invite.inviteId)
-
-                  .pipe(Effect.catch(() => Effect.void)),
-              ),
-            );
+          }).pipe(
+            toRemoteWorkflowError,
+            Effect.as(true),
+            Effect.catch(() => Effect.succeed(false)),
+          );
         }
         return result;
       }

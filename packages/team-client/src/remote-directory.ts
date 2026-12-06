@@ -327,24 +327,20 @@ export class RemoteTeamDirectoryClient {
   sendInviteEmail(
     host: { hostId: string; devicePublicKey: string; name: string },
     input: { role: "admin" | "member"; email: string },
-  ): Effect.Effect<{ inviteId: string; inviteUrl: string; expiresAt: number }, DirectoryFailure> {
+  ): Effect.Effect<{ inviteId: string; inviteUrl: string; expiresAt: number; emailSent: boolean }, DirectoryFailure> {
     return Effect.gen({ self: this }, function* (): Effect.fn.Return<
-      { inviteId: string; inviteUrl: string; expiresAt: number },
+      { inviteId: string; inviteUrl: string; expiresAt: number; emailSent: boolean },
       DirectoryFailure
     > {
       const invite = yield* this.createInvite(host, input);
-      yield* this.#request("/v1/team-invitations/email", {
+      const emailSent = yield* this.#request("/v1/team-invitations/email", {
         method: "POST",
         body: { ...input, serverName: host.name, inviteUrl: invite.inviteUrl },
       }).pipe(
-        Effect.catch((error) =>
-          this.revokeInvite(invite.inviteId).pipe(
-            Effect.catch(() => Effect.void),
-            Effect.andThen(Effect.fail(error)),
-          ),
-        ),
+        Effect.as(true),
+        Effect.catch(() => Effect.succeed(false)),
       );
-      return invite;
+      return { ...invite, emailSent };
     });
   }
 

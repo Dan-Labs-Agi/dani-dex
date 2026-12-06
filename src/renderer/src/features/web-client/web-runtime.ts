@@ -1005,7 +1005,7 @@ export function createWebWorkspaceRuntime(
       },
       async createInvite(input) {
         const host = requireHost();
-        const invite = input.email
+        const invite: { inviteId: string; inviteUrl: string; expiresAt: number; emailSent?: boolean } = input.email
           ? await runTeamEffect(directory.sendInviteEmail(host, { role: input.role, email: input.email }))
           : await runTeamEffect(directory.createInvite(host, input));
         return {
@@ -1017,6 +1017,7 @@ export function createWebWorkspaceRuntime(
           permanent: input.permanent ?? false,
           useCount: 0,
           inviteUrl: invite.inviteUrl,
+          ...(invite.emailSent === undefined ? {} : { emailSent: invite.emailSent }),
         };
       },
       async updateMember(input) {
