@@ -1,9 +1,34 @@
+<div align="center">
+
+<a href="https://dl.dani.danlab.dev/latest.json">
+  <img src="docs/assets/readme/hero.webp" width="100%" alt="Dani Dex: your own team of AI agents, on your computer and your phone. Download buttons for Mac, Windows and Android; Linux and iOS coming soon.">
+</a>
+
+<br>
+<br>
+
+<a href="https://dani.danlab.dev/mac-intel"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/btn-mac-dark.png"><source media="(prefers-color-scheme: light)" srcset="docs/assets/readme/btn-mac-light.png"><img src="docs/assets/readme/btn-mac-light.png" width="210" alt="Download for Mac (Intel)"></picture></a>&nbsp;
+<a href="https://dani.danlab.dev/mac-silicon"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/btn-macs-dark.png"><source media="(prefers-color-scheme: light)" srcset="docs/assets/readme/btn-macs-light.png"><img src="docs/assets/readme/btn-macs-light.png" width="210" alt="Download for Mac (Apple silicon, M1 and newer)"></picture></a>&nbsp;
+<a href="https://dani.danlab.dev/windows"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/btn-win-dark.png"><source media="(prefers-color-scheme: light)" srcset="docs/assets/readme/btn-win-light.png"><img src="docs/assets/readme/btn-win-light.png" width="210" alt="Download for Windows (installer)"></picture></a>&nbsp;
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/btn-lin-dark.png"><source media="(prefers-color-scheme: light)" srcset="docs/assets/readme/btn-lin-light.png"><img src="docs/assets/readme/btn-lin-light.png" width="210" alt="Linux, coming soon"></picture>
+
+<a href="https://dl.dani.danlab.dev/android/dani-dex-new.apk"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/btn-and-dark.png"><source media="(prefers-color-scheme: light)" srcset="docs/assets/readme/btn-and-light.png"><img src="docs/assets/readme/btn-and-light.png" width="210" alt="Download for Android (APK)"></picture></a>&nbsp;
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/btn-ios-dark.png"><source media="(prefers-color-scheme: light)" srcset="docs/assets/readme/btn-ios-light.png"><img src="docs/assets/readme/btn-ios-light.png" width="210" alt="iOS, coming soon"></picture>
+
+<sub>Not sure which Mac you have? Apple menu > About This Mac: "Chip Apple M..." means [Apple silicon](https://dani.danlab.dev/mac-silicon), "Intel" means [Intel](https://dani.danlab.dev/mac-intel).</sub>
+
+<sub>Also: [Checksums and versions](https://dl.dani.danlab.dev/latest.json) · [All releases](https://github.com/Dan-Labs-Agi/dani-dex/releases)</sub>
+
+</div>
+
 # Dani-Dex
 
 Dani-Dex is a local-first desktop workspace where a team of AI agents works on your own computer.
 Agents run Codex, Claude, Grok, OpenCode and other providers, use your files and a browser with
 your permission, and hand work to each other. A phone app, a browser extension and shared team
 servers connect to the same agents.
+
+<img src="docs/assets/readme/architecture.webp" width="100%" alt="Architecture: the desktop and Android apps send commands to a local server and receive live events. The server runs your agents on your AI logins, asks permission, and talks to the account and update services over HTTPS.">
 
 Downloads and release checksums: <https://dl.dani.danlab.dev/latest.json>.
 All releases: <https://github.com/Dan-Labs-Agi/dani-dex/releases>.
