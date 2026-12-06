@@ -3,10 +3,18 @@ import {
   CUSTOM_PROVIDER_DEFAULT_INPUTS,
   CUSTOM_PROVIDER_HARNESS_INPUT_KINDS,
   CUSTOM_PROVIDER_HARNESSES,
+  preferredCustomProviderHarness,
 } from "@openbot/contracts/ipc";
 import { describe, expect, it } from "vitest";
 
 describe("custom provider harnesses", () => {
+  it("starts a new provider on Hermes, then Open Instinct, then the first ready harness", () => {
+    expect(preferredCustomProviderHarness(["opencode", "pi", "hermes", "openinstinct"])).toBe("hermes");
+    expect(preferredCustomProviderHarness(["opencode", "openinstinct"])).toBe("openinstinct");
+    expect(preferredCustomProviderHarness(["pi", "opencode"])).toBe("pi");
+    expect(preferredCustomProviderHarness([])).toBe("opencode");
+  });
+
   it("offers opencode, pi, hermes and openinstinct, in that order", () => {
     expect([...CUSTOM_PROVIDER_HARNESSES]).toEqual(["opencode", "pi", "hermes", "openinstinct"]);
   });

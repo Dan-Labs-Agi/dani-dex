@@ -13,7 +13,7 @@ import {
   CUSTOM_PROVIDER_HARNESS_INPUT_KINDS,
   CUSTOM_PROVIDER_LIMITS,
   CUSTOM_PROVIDER_REASONING_EFFORTS,
-  DEFAULT_CUSTOM_PROVIDER_HARNESS,
+  preferredCustomProviderHarness,
 } from "@openbot/contracts/ipc";
 import type { AppTextKey } from "@openbot/i18n";
 import {
@@ -151,7 +151,8 @@ export function CustomProviderDialog(props: CustomProviderDialogProps) {
   const discovery = (): ModelDiscovery => props.discovery ?? { status: "idle" };
   const [mount, setMount] = createSignal<HTMLElement | undefined>(undefined);
   const harness = (): CustomProviderHarness =>
-    draft.harness ?? props.harnesses?.find((choice) => choice.ready)?.id ?? DEFAULT_CUSTOM_PROVIDER_HARNESS;
+    draft.harness ??
+    preferredCustomProviderHarness(props.harnesses?.filter((choice) => choice.ready).map((choice) => choice.id) ?? []);
   const choiceOf = (id: CustomProviderHarness): CustomProviderHarnessChoice =>
     props.harnesses?.find((choice) => choice.id === id) ?? { id, ready: true };
   const downloading = (id: CustomProviderHarness): ProviderRuntimeStatus["phase"] | null => {
