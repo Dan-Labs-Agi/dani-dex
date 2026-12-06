@@ -266,6 +266,61 @@ if (process.argv.includes("--check")) {
   }
   await rm(WORK, { recursive: true, force: true });
   if (failed) process.exit(1);
+} else if (argumentValue("append")) {
+  // Add one release to the committed fixtures without rebuilding the whole history. The imported
+  // release tags collide with upstream names, so a full rebuild cannot replay every tag; this
+  // computes only the new tag and encodes it against the last committed release.
+  const tag = argumentValue("append") ?? "";
+  if (!releaseTags().includes(tag)) throw new Error(`The tag ${tag} does not exist in this repository.`);
+  const committedRaw = JSON.parse(await readFile(OUTPUT, "utf8"));
+  const committed = committedFileSchema.parse(committedRaw);
+  if (committed.releases.some((release) => release.tag === tag)) throw new Error(`${tag} already has a fixture.`);
+  Object.assign(statements, committedRaw.statements);
+  const empty: ReleasedSchema = { migrations: [], objects: [] };
+  let previous = { newInstall: empty, upgraded: empty };
+  for (const entry of committed.releases) {
+    const newInstall: ReleasedSchema = {
+      migrations: decodeNumbers(previous.newInstall.migrations, entry.newInstall.migrations),
+      objects: decodeStrings(previous.newInstall.objects, entry.newInstall.objects),
+    };
+    const upgraded: ReleasedSchema = entry.upgraded
+      ? {
+          migrations: decodeNumbers(previous.upgraded.migrations, entry.upgraded.migrations),
+          objects: decodeStrings(previous.upgraded.objects, entry.upgraded.objects),
+        }
+      : newInstall;
+    previous = { newInstall, upgraded };
+  }
+  await rm(WORK, { recursive: true, force: true });
+  const schemaModule = await exportTag(tag);
+  const newInstall = releasedSchema(dumpDatabase(schemaModule, join(WORK, `${tag}.db`)));
+  await rm(join(WORK, tag), { recursive: true, force: true });
+  // The upgrade path is only recorded when it differs from a fresh install. The last committed
+  // release has the same schema both ways, so a fresh install of the next tag is also its upgrade.
+  if (JSON.stringify(previous.upgraded) !== JSON.stringify(previous.newInstall)) {
+    throw new Error("The last committed release has a distinct upgrade schema; rebuild the history instead.");
+  }
+  {
+    // Recorded even when the schema is unchanged: the check wants every release tag listed.
+    const entry = {
+      tag,
+      newInstall: {
+        migrations: encode(previous.newInstall.migrations, newInstall.migrations),
+        objects: encode(previous.newInstall.objects, newInstall.objects),
+      },
+    };
+    const sortedStatements = Object.fromEntries(Object.entries(statements).sort(([a], [b]) => a.localeCompare(b)));
+    const text = execFileSync(join(ROOT, "node_modules", ".bin", "biome"), ["format", `--stdin-file-path=${OUTPUT}`], {
+      cwd: ROOT,
+      encoding: "utf8",
+      input: JSON.stringify({ releases: [...committedRaw.releases, entry], statements: sortedStatements }),
+    });
+    await writeFile(OUTPUT, text);
+    process.stderr.write(
+      `${tag}: appended schema ${newInstall.migrations.at(-1)}, ${newInstall.objects.length} objects.\n`,
+    );
+  }
+  await rm(WORK, { recursive: true, force: true });
 } else {
   const releases: object[] = [];
   const empty: ReleasedSchema = { migrations: [], objects: [] };
