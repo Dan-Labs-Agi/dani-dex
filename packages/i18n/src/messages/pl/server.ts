@@ -620,6 +620,8 @@ export const messages = {
   "server.invite.accepted": "Zaproszenie przyjęte",
   "server.invite.expired": "Zaproszenie wygasło",
   "server.invite.sent": "Zaproszenie wysłane",
+  "server.invite.emailFailed": "Zaproszenie utworzone, e-mail nie został wysłany",
+  "server.invite.emailFailedDescription": "Zaproszenie pozostaje aktywne. Skopiuj link i udostępnij go bezpośrednio albo wyślij zaproszenie ponownie.",
   "server.invite.linkReady": "Link z zaproszeniem gotowy",
   "server.invite.acceptedDescription": "Członek dołączył do tego serwera. Utwórz nowy link, aby zaprosić kogoś innego.",
   "server.invite.expiredDescription": "Utwórz nowy link, aby kogoś zaprosić.",

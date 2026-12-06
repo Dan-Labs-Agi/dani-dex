@@ -562,6 +562,8 @@ export const messages = {
   "server.invite.accepted": "Davet kabul edildi",
   "server.invite.expired": "Davetin süresi doldu",
   "server.invite.sent": "Davet gönderildi",
+  "server.invite.emailFailed": "Davet oluşturuldu, e-posta gönderilemedi",
+  "server.invite.emailFailedDescription": "Davet etkin kalır. Bağlantıyı kopyalayıp doğrudan paylaşın veya daveti yeniden gönderin.",
   "server.invite.linkReady": "Davet bağlantısı hazır",
   "server.invite.acceptedDescription":
     "Üye bu sunucuya katıldı. Başka birini davet etmek için yeni bir bağlantı oluşturun.",

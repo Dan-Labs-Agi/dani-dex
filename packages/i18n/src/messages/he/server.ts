@@ -657,6 +657,8 @@ export const messages = {
   "server.invite.accepted": "ההזמנה התקבלה",
   "server.invite.expired": "ההזמנה פגה",
   "server.invite.sent": "ההזמנה נשלחה",
+  "server.invite.emailFailed": "ההזמנה נוצרה, האימייל לא נשלח",
+  "server.invite.emailFailedDescription": "ההזמנה נשארת פעילה. העתיקו את הקישור ושתפו אותו ישירות, או שלחו את ההזמנה שוב.",
   "server.invite.linkReady": "קישור ההזמנה מוכן",
   "server.invite.acceptedDescription": "החבר הצטרף לשרת הזה. יש ליצור קישור חדש כדי להזמין מישהו אחר.",
   "server.invite.expiredDescription": "יש ליצור קישור חדש כדי להזמין מישהו.",

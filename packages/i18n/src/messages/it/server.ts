@@ -559,6 +559,8 @@ export const messages = {
   "server.invite.accepted": "Invito accettato",
   "server.invite.expired": "Invito scaduto",
   "server.invite.sent": "Invito inviato",
+  "server.invite.emailFailed": "Invito creato, email non inviata",
+  "server.invite.emailFailedDescription": "L'invito resta attivo. Copia il link e condividilo direttamente, oppure invia di nuovo l'invito.",
   "server.invite.linkReady": "Link di invito pronto",
   "server.invite.acceptedDescription":
     "Il membro si è unito a questo server. Crea un nuovo link per invitare qualcun altro.",

@@ -591,6 +591,8 @@ export const messages = {
   "server.invite.accepted": "邀请已被接受",
   "server.invite.expired": "邀请已过期",
   "server.invite.sent": "邀请已发送",
+  "server.invite.emailFailed": "邀请已创建，邮件未发送",
+  "server.invite.emailFailedDescription": "邀请仍然有效。请复制链接直接分享，或重新发送邀请。",
   "server.invite.linkReady": "邀请链接已就绪",
   "server.invite.acceptedDescription": "该成员已加入该服务器。如需邀请他人，请创建新链接。",
   "server.invite.expiredDescription": "请创建新链接来邀请他人。",
