@@ -95,8 +95,18 @@ export const CHARACTER_SEEDS: readonly string[] = faces.map((_, index) => {
 export const CHIEF_SEED: string = CHARACTER_SEEDS[0] ?? "character";
 export const OPTIONAL_CHARACTER_SEEDS: readonly string[] = CHARACTER_SEEDS.slice(1);
 
+// Only Chief wears the crown. Any other seed that would hash to the purple king gets one of the other six.
+function spriteIndex(seed: string): number {
+  if (seed === CHIEF_SEED || seed === "chief") return 0;
+  const index = seedIndex(seed);
+  if (index !== 0) return index;
+  let hash = 0;
+  for (const char of seed) hash = (hash * 17 + char.charCodeAt(0)) >>> 0;
+  return 1 + (hash % (faces.length - 1));
+}
+
 function sprites(seed: string): CharacterSprites {
-  const found = faces[seedIndex(seed)] ?? faces[0];
+  const found = faces[spriteIndex(seed)] ?? faces[0];
   if (!found) throw new Error("No characters are registered.");
   return found;
 }
