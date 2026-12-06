@@ -17,8 +17,7 @@ describe("parseSpeechSettings", () => {
   });
 
   it("rejects settings without a duplex chat model", () => {
-    const legacy: Record<string, unknown> = { ...DEFAULT_SPEECH_SETTINGS };
-    delete legacy.duplexChat;
+    const { duplexChat: _dropped, ...legacy } = DEFAULT_SPEECH_SETTINGS;
     expect(() => parseSpeechSettings(legacy)).toThrow("Speech settings need a known model, voice, speed and pause.");
   });
 });

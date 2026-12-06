@@ -20,9 +20,8 @@ afterEach(async () => {
 describe("SpeechPreferenceStore", () => {
   it("defaults the duplex chat model for preference files written before it existed", async () => {
     const path = join(dir, "speech.json");
-    const legacy: Record<string, unknown> = { version: 1, ...DEFAULT_SPEECH_SETTINGS };
-    delete legacy.duplexChat;
-    await writeFile(path, JSON.stringify(legacy));
+    const { duplexChat: _dropped, ...settings } = DEFAULT_SPEECH_SETTINGS;
+    await writeFile(path, JSON.stringify({ version: 1, ...settings }));
 
     const store = new SpeechPreferenceStore(path);
     await Effect.runPromise(store.load());
