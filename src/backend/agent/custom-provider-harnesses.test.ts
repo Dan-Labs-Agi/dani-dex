@@ -4,11 +4,17 @@ import {
   CUSTOM_PROVIDER_HARNESS_INPUT_KINDS,
   CUSTOM_PROVIDER_HARNESS_ORDER,
   CUSTOM_PROVIDER_HARNESSES,
+  customProviderHarnessesFor,
   preferredCustomProviderHarness,
 } from "@openbot/contracts/ipc";
 import { describe, expect, it } from "vitest";
 
 describe("custom provider harnesses", () => {
+  it("offers all four harnesses on a newer host and only the first two on an older one", () => {
+    expect(customProviderHarnessesFor(true)).toEqual(["hermes", "openinstinct", "opencode", "pi"]);
+    expect(customProviderHarnessesFor(false)).toEqual(["opencode", "pi"]);
+  });
+
   it("lists the base harnesses first and every harness exactly once", () => {
     expect(CUSTOM_PROVIDER_HARNESS_ORDER.slice(0, 2)).toEqual(["hermes", "openinstinct"]);
     expect([...CUSTOM_PROVIDER_HARNESS_ORDER].sort()).toEqual([...CUSTOM_PROVIDER_HARNESSES].sort());

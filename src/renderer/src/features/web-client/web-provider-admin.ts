@@ -21,6 +21,7 @@ import {
   CUSTOM_PROVIDER_EDIT_ROUTES,
 } from "@openbot/contracts/team-protocol/custom-provider-edit-v1";
 import {
+  CUSTOM_PROVIDER_HARNESS_CHOICE_ALL_CAPABILITY,
   CUSTOM_PROVIDER_HARNESS_CHOICE_CAPABILITY,
   CUSTOM_PROVIDER_HARNESS_CHOICE_ROUTES,
 } from "@openbot/contracts/team-protocol/custom-provider-harness-choice-v1";
@@ -826,6 +827,9 @@ export function createWebProviderSettings(options: WebProviderSettingsOptions) {
     },
     get customProviderHarnessChoice() {
       return serverSupportsCapability(options.server(), CUSTOM_PROVIDER_HARNESS_CHOICE_CAPABILITY);
+    },
+    get customProviderAllHarnesses() {
+      return serverSupportsCapability(options.server(), CUSTOM_PROVIDER_HARNESS_CHOICE_ALL_CAPABILITY);
     },
     get providerKeys() {
       return providerKeys();

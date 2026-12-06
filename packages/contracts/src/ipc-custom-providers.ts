@@ -33,6 +33,15 @@ export const CUSTOM_PROVIDER_HARNESS_ORDER = [
   "opencode",
   "pi",
 ] as const satisfies readonly CustomProviderHarness[];
+
+/** The harnesses a host on the first harness choice protocol accepts. Newer hosts accept all four. */
+const FIRST_CHOICE_HARNESSES: readonly CustomProviderHarness[] = ["opencode", "pi"];
+
+export function customProviderHarnessesFor(allHarnesses: boolean): readonly CustomProviderHarness[] {
+  return allHarnesses
+    ? CUSTOM_PROVIDER_HARNESS_ORDER
+    : CUSTOM_PROVIDER_HARNESS_ORDER.filter((id) => FIRST_CHOICE_HARNESSES.includes(id));
+}
 export const DEFAULT_CUSTOM_PROVIDER_HARNESS: CustomProviderHarness = "opencode";
 
 /** The harness a new custom provider starts on: Hermes, then Open Instinct, then the first one that is ready. */
