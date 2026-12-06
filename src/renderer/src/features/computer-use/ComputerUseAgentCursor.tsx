@@ -2,7 +2,7 @@ import { prefersReducedMotion } from "@openbot/ui/utils";
 import { createEffect } from "solid-js";
 import { agentCursorPointAt, type CursorMove, type CursorPoint, planAgentCursorMove } from "./agent-cursor-motion";
 
-export interface ComputerUseAgentCursorProps {
+interface ComputerUseAgentCursorProps {
   x: number;
   y: number;
 }

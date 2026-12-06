@@ -72,7 +72,7 @@ export function hostConnection(server: ServerSummary | undefined): number | unde
   return server?.kind === "remote" && server.state === "online" ? (server.connectionSequence ?? 0) : undefined;
 }
 
-export interface ProviderCliOwners {
+interface ProviderCliOwners {
   systemCliVersion?: (provider: AgentProviderId, runtime: ProviderRuntimeStatus) => string | null;
   isLocalServer?: () => boolean;
   managesRuntimes?: () => boolean;

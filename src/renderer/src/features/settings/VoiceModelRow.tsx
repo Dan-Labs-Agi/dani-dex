@@ -46,7 +46,7 @@ export const MODEL_DESCRIPTION = {
   "gradium-stt": "settings.voice.model.gradium.description",
 } as const satisfies Record<VoiceModelInfo["id"], AppTextKey>;
 
-export type ModelPlace = "local" | VoiceKeyProvider;
+type ModelPlace = "local" | VoiceKeyProvider;
 
 const PLACE_ORDER: readonly ModelPlace[] = [
   "local",

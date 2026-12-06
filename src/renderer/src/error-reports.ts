@@ -162,7 +162,7 @@ export function setWebReportsEnabled(value: boolean): boolean {
   return enabled;
 }
 
-export interface WebAccountPending {
+interface WebAccountPending {
   enabled: boolean;
   at: number;
 }

@@ -9,7 +9,7 @@ import type { AttachmentDownloadState, AttachmentDownloads } from "@openbot/ui/f
 import { normalizeMessage } from "@openbot/user-errors/reference";
 import { createStore, onCleanup } from "solid-js";
 
-export interface AttachmentDownloadCalls {
+interface AttachmentDownloadCalls {
   open(input: OpenAttachmentInput): Promise<void>;
   stop?: ((attachmentId: string) => Promise<void>) | undefined;
   subscribe?: ((listener: (progress: AttachmentDownloadProgress) => void) => () => void) | undefined;

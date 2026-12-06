@@ -17,7 +17,7 @@ import {
   type PendingSkillConfirm,
 } from "./marketplace-controller";
 
-export interface MarketplaceModalProps extends MarketplaceControllerProps {
+interface MarketplaceModalProps extends MarketplaceControllerProps {
   initialPluginSlug?: string | undefined;
   initialPluginConnect?: boolean | undefined;
   onInitialPluginSlugConsumed?: (() => void) | undefined;

@@ -25,7 +25,7 @@ export function passwordManagerPort(): PasswordManagerPort {
   };
 }
 
-export type HostPasswordManagerActions = Omit<PasswordManagerPort, "onChanged">;
+type HostPasswordManagerActions = Omit<PasswordManagerPort, "onChanged">;
 
 const HOST_POLL_MS = 2_000;
 const HOST_POLL_LIMIT = 450;

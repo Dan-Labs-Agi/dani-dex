@@ -6,7 +6,7 @@ import type { BrowserProfileCalls } from "../browser-profiles-port";
 
 type BrowserTabLabel = BrowserTabProfile & { proxy?: string | undefined };
 
-export interface BrowserTabProfilesSource {
+interface BrowserTabProfilesSource {
   load: () => Promise<BrowserTabLabel[]>;
   onChanged: (listener: () => void) => () => void;
 }

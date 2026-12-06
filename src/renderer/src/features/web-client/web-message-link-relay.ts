@@ -10,10 +10,7 @@ import type { TeamApiRequest } from "@openbot/team-client/team-api-requests";
 import { openWebLink } from "./web-attachments";
 import { webMcpRelay } from "./web-mcp-relay";
 
-export type WebMessageLinks = Pick<
-  OpenBotDesktopApi["agent"],
-  "openMessageLink" | "pasteMessageLink" | "cancelMessageLink"
->;
+type WebMessageLinks = Pick<OpenBotDesktopApi["agent"], "openMessageLink" | "pasteMessageLink" | "cancelMessageLink">;
 
 export function openWebMessageLink(url: string): Promise<void> {
   return openWebLink(withOpenBotSource(url));

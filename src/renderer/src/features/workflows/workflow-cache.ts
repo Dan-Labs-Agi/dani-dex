@@ -15,7 +15,7 @@ export interface StoredWorkflow {
   github: WorkflowGitHubHistory;
 }
 
-export interface HostCache {
+interface HostCache {
   library: readonly WorkflowSummary[];
   workflows: Map<string, StoredWorkflow>;
   last?: string;

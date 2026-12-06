@@ -1,6 +1,6 @@
 import type { OpenBotDesktopApi } from "@openbot/contracts/ipc";
 
-export interface OnboardingPort {
+interface OnboardingPort {
   getSetupState: OpenBotDesktopApi["getSetupState"];
   saveSetup: OpenBotDesktopApi["saveSetup"];
   onSetupState: OpenBotDesktopApi["onSetupState"];

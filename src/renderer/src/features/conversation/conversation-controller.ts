@@ -52,7 +52,7 @@ import type { SideQuestionState } from "./stores/side-question-store";
 import { createVoiceSessions } from "./stores/voice-session-store";
 import type { VoiceCloudStream } from "./stores/voice-store";
 
-export interface FeedbackFix {
+interface FeedbackFix {
   number: number;
   before: string;
   request: string;

@@ -1,6 +1,6 @@
 import type { OpenBotDesktopApi } from "@openbot/contracts/ipc";
 
-export interface TeamPort {
+interface TeamPort {
   servers: Pick<OpenBotDesktopApi["servers"], "onPresence" | "setTyping">;
 }
 

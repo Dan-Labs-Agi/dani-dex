@@ -71,7 +71,7 @@ import { SettingsVoiceTab } from "./SettingsVoiceTab";
 import { dynamicIslandSettingsShown, navItem, navItems, type SettingsTab, settingsTabShown } from "./settings-tabs";
 import { createSettingsVoiceStore } from "./settings-voice-store";
 
-export interface SettingsModalProps {
+interface SettingsModalProps {
   open: boolean;
   value: GeneralSettingsValue;
   onValueChange: (value: GeneralSettingsValue) => void;

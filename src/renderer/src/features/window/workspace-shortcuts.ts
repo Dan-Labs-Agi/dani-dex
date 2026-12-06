@@ -4,7 +4,7 @@ import { matchesShortcut } from "../../keyboard-shortcut-preference";
 
 type WorkspaceShortcutCommand = Extract<ShortcutCommand, "newAgent" | "toggleSidebar" | "showShortcuts">;
 
-export type WorkspaceShortcutActions = Partial<Record<WorkspaceShortcutCommand, () => boolean>>;
+type WorkspaceShortcutActions = Partial<Record<WorkspaceShortcutCommand, () => boolean>>;
 
 const WORKSPACE_SHORTCUT_COMMANDS: readonly WorkspaceShortcutCommand[] = ["newAgent", "toggleSidebar", "showShortcuts"];
 

@@ -10,7 +10,7 @@ const SCROLL_IDLE_FRAMES = 6;
 const SCROLL_ATTEMPTS = 2;
 const FLASH_ANIMATION = "reply-flash";
 
-export interface ReplyJumpStoreDeps {
+interface ReplyJumpStoreDeps {
   props: ConversationProps;
   scrollElement: () => HTMLDivElement | undefined;
   timelineIndexById: () => ReadonlyMap<VirtualItem["key"], number>;

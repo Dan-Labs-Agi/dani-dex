@@ -5,7 +5,7 @@ import type { AgentTasks } from "../agent-tasks/agent-tasks-state";
 import type { AgentThreadTabsState } from "./agent-thread-tabs";
 import { type ThreadWaits, taskWaitsFor } from "./conversation-threads";
 
-export interface SidebarAgentThreadsInput {
+interface SidebarAgentThreadsInput {
   tasks: AgentTasks;
   tabs: AgentThreadTabsState;
   activeAgentId: () => string;

@@ -14,7 +14,7 @@ import {
 } from "./connector-controller";
 import { type GitHubConnectorPort, githubConnectorPort } from "./github-connector-port";
 
-export interface GitHubConnectorController extends ConnectorController {
+interface GitHubConnectorController extends ConnectorController {
   readonly detail: { id: "github"; props: GitHubConnectorPanelProps };
 }
 

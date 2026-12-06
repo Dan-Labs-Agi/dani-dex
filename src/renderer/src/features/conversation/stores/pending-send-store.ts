@@ -25,7 +25,7 @@ export interface PendingSend {
   starting: boolean;
 }
 
-export type DeliverPendingSend = (send: PendingSend) => Promise<SendMessageResult>;
+type DeliverPendingSend = (send: PendingSend) => Promise<SendMessageResult>;
 
 const RETRY_WINDOW_MS = 12 * 60 * 60 * 1000;
 

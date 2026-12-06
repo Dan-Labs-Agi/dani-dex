@@ -78,7 +78,7 @@ function browserFocused(): boolean {
   return Boolean(record && record.until > Date.now());
 }
 
-export type WebNotificationChat = { agentId: string } | { channelId: string };
+type WebNotificationChat = { agentId: string } | { channelId: string };
 
 const chatNotifications = new Map<string, Set<Notification>>();
 

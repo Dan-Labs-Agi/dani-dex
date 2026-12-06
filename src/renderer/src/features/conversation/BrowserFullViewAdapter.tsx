@@ -11,7 +11,7 @@ import { browserTeachFile, browserTeachSteps } from "./browser-teach-message";
 import { conversationPort } from "./conversation-port";
 import { useConversationViewScope } from "./conversation-scope";
 
-export interface BrowserPaneMode {
+interface BrowserPaneMode {
   open: boolean;
   coveringMenus: readonly (BrowserPageMenu | undefined)[];
 }
