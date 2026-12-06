@@ -719,6 +719,8 @@ export const messages = {
   "server.invite.accepted": "تم قبول الدعوة",
   "server.invite.expired": "انتهت صلاحية الدعوة",
   "server.invite.sent": "تم إرسال الدعوة",
+  "server.invite.emailFailed": "تم إنشاء الدعوة، ولم يُرسَل البريد الإلكتروني",
+  "server.invite.emailFailedDescription": "تظل الدعوة نشطة. انسخ الرابط وشاركه مباشرة، أو أرسل الدعوة مرة أخرى.",
   "server.invite.linkReady": "رابط الدعوة جاهز",
   "server.invite.acceptedDescription": "انضم العضو إلى هذا الخادم. أنشئ رابطًا جديدًا لدعوة شخص آخر.",
   "server.invite.expiredDescription": "أنشئ رابطًا جديدًا لدعوة شخص.",

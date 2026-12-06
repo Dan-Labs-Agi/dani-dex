@@ -421,6 +421,8 @@ export interface InviteSummary {
   usedAt: string | null;
   inviteUrl: string;
   email: string | null;
+  /** Present when the invitation asked for an email delivery: true once it was sent, false when delivery failed and the invitation was kept. */
+  emailSent?: boolean;
   permanent: boolean;
   useCount: number;
 }
@@ -439,6 +441,7 @@ export interface CreateTeamInviteInput {
   role: Exclude<TeamRole, "owner">;
   email?: string;
   permanent?: boolean;
+  expiresInSeconds?: number;
 }
 
 export interface TeamSessionSummary {

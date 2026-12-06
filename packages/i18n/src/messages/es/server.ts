@@ -568,6 +568,9 @@ export const messages = {
   "server.invite.accepted": "Invitación aceptada",
   "server.invite.expired": "Invitación caducada",
   "server.invite.sent": "Invitación enviada",
+  "server.invite.emailFailed": "Invitación creada, correo no enviado",
+  "server.invite.emailFailedDescription":
+    "La invitación sigue activa. Copia el enlace y compártelo directamente, o envía la invitación de nuevo.",
   "server.invite.linkReady": "Enlace de invitación listo",
   "server.invite.acceptedDescription":
     "El miembro se unió a este servidor. Crea un nuevo enlace para invitar a otra persona.",

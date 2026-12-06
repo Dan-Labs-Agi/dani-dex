@@ -560,6 +560,7 @@
     "api:build:check": "CLOUDFLARE_ENV=preview bun run api:build",
     "check:ui": "bun scripts/ui-foundation-check.ts",
     "check:assets": "bun scripts/check-image-assets.ts",
+    "check:brand": "bun scripts/check-brand.ts",
     "check:doc-links": "bun scripts/check-doc-links.ts",
     "check:app-minimum-version": "bun scripts/check-app-minimum-version.ts",
     "check:agent-context": "bun scripts/agent-context-budget.ts",

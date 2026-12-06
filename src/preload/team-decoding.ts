@@ -158,7 +158,11 @@ export function decodeTeamInvites(value: unknown): TeamInviteSummary[] {
 
 export function decodeInviteSummary(value: unknown): InviteSummary {
   const invite = decodeRecord(value, "invite");
-  return { ...teamInvite(invite), inviteUrl: requiredString(invite, "inviteUrl") };
+  return {
+    ...teamInvite(invite),
+    inviteUrl: requiredString(invite, "inviteUrl"),
+    ...(isBoolean(invite.emailSent) ? { emailSent: invite.emailSent } : {}),
+  };
 }
 
 export function decodeDirectThreads(value: unknown): DirectThreadSummary[] {

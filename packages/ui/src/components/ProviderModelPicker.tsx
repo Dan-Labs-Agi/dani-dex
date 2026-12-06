@@ -1173,28 +1173,6 @@ export function ProviderModelPicker(props: ProviderModelPickerProps) {
                                       ) : (
                                         <>
                                           <span>{t("provider.picker.noModels", { name: railName(provider, t) })}</span>
-                                          <Show
-                                            when={
-                                              isCustomProviderHarness(provider) &&
-                                              !props.customProviders?.length &&
-                                              props.onAddCustomProvider
-                                            }
-                                          >
-                                            {(addProvider) => (
-                                              <Button
-                                                type="button"
-                                                size="xs"
-                                                variant="default"
-                                                onClick={() => {
-                                                  setOpen(false);
-                                                  if (trigger) addProvider()(trigger);
-                                                }}
-                                              >
-                                                <Plus />
-                                                {t("provider.picker.addProvider")}
-                                              </Button>
-                                            )}
-                                          </Show>
                                           <Show when={props.onManageProviders}>
                                             {(manageProviders) => (
                                               <Button

@@ -48,6 +48,7 @@ import {
   SwitchField,
   Text,
   Trash2,
+  TriangleAlert,
   UserRound,
 } from "@openbot/ui";
 import { formatMinorMoney } from "@openbot/ui/features/billing/LicenseSection";
@@ -67,6 +68,8 @@ type InviteMode = "link" | "email" | "perma";
 type InviteRole = Exclude<TeamRole, "owner">;
 
 const ROLE_OPTIONS: InviteRole[] = ["member", "admin"];
+
+const SINGLE_USE_INVITE_TTL_SECONDS = 24 * 60 * 60;
 const ROLE_LABELS = {
   owner: "server.role.owner",
   admin: "server.role.admin",
@@ -307,7 +310,11 @@ export function createServerMembersSection(
     const role = panels.invite.role;
     const permanent = panels.invite.mode === "perma";
     const saved = await run("invite", async () => {
-      result = await props.onCreateInvite({ role, ...(email ? { email } : {}), ...(permanent ? { permanent } : {}) });
+      result = await props.onCreateInvite({
+        role,
+        ...(email ? { email } : {}),
+        ...(permanent ? { permanent } : { expiresInSeconds: SINGLE_USE_INVITE_TTL_SECONDS }),
+      });
     });
     if (!saved || !result) return;
     const created = result;
@@ -583,7 +590,10 @@ export function createServerMembersSection(
               </Select>
               <Show
                 when={
-                  panels.invite.mode !== "email" && panels.invite.result && !panels.invite.result.email
+                  panels.invite.result &&
+                  (panels.invite.result.email
+                    ? panels.invite.result.emailSent === false
+                    : panels.invite.mode !== "email")
                     ? panels.invite.result
                     : null
                 }
@@ -675,9 +685,14 @@ export function createServerMembersSection(
             </Show>
             <Show when={panels.invite.result && !panels.invite.result.permanent ? panels.invite.result : null}>
               {(result) => (
-                <Alert class="server-settings-invite-result" tone="success" role="status">
+                <Alert
+                  class="server-settings-invite-result"
+                  tone={result().email && result().emailSent === false ? "warning" : "success"}
+                  report={false}
+                  role="status"
+                >
                   <AlertIcon>
-                    <Check />
+                    {result().email && result().emailSent === false ? <TriangleAlert /> : <Check />}
                   </AlertIcon>
                   <AlertContent>
                     <AlertTitle>
@@ -685,16 +700,20 @@ export function createServerMembersSection(
                         ? t("server.invite.accepted")
                         : inviteExpired()
                           ? t("server.invite.expired")
-                          : result().email
-                            ? t("server.invite.sent")
-                            : t("server.invite.linkReady")}
+                          : result().email && result().emailSent === false
+                            ? t("server.invite.emailFailed")
+                            : result().email
+                              ? t("server.invite.sent")
+                              : t("server.invite.linkReady")}
                     </AlertTitle>
                     <AlertDescription>
                       {inviteUsed()
                         ? t("server.invite.acceptedDescription")
                         : inviteExpired()
                           ? t("server.invite.expiredDescription")
-                          : result().email || t("server.invite.linkReadyDescription")}
+                          : result().email && result().emailSent === false
+                            ? t("server.invite.emailFailedDescription")
+                            : result().email || t("server.invite.linkReadyDescription")}
                     </AlertDescription>
                   </AlertContent>
                 </Alert>

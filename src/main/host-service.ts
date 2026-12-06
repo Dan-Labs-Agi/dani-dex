@@ -271,7 +271,7 @@ interface HostServiceOptions {
   remoteControlPlaneUrl?: string;
   createRemoteInvite?: (
     hostId: string,
-    input: { role: "admin" | "member"; email?: string; permanent?: boolean },
+    input: { role: "admin" | "member"; email?: string; permanent?: boolean; expiresInSeconds?: number },
   ) => Effect.Effect<
     { inviteId: string; token: string; expiresAt: number; permanent: boolean; useCount: number },
     RemoteWorkflowError
@@ -1841,7 +1841,6 @@ export class HostService extends EventEmitter<HostEvents> {
   readonly createInvite = Effect.fn("HostService.createInvite")(
     function* (this: HostService, input: CreateTeamInviteInput): Effect.fn.Return<InviteSummary, RemoteWorkflowError> {
       const optionalCreateRemoteInvite = this.#options.createRemoteInvite;
-      const optionalRevokeRemoteInvite = this.#options.revokeRemoteInvite;
       const identity = this.#options.store.getIdentity();
       if (!identity)
         return yield* new RemoteWorkflowError({ cause: new Error(sourceText("error.host.nameBeforePublish")) });
@@ -1884,12 +1883,9 @@ export class HostService extends EventEmitter<HostEvents> {
               role: input.role,
             });
           }).pipe(Effect.result);
-          if (Result.isFailure(attempt4)) {
-            const error = attempt4.failure.cause;
-            if (this.#isActiveHost(identity.serverId))
-              yield* optionalRevokeRemoteInvite?.(invite.inviteId) ?? Effect.succeed(undefined);
-            return yield* new RemoteWorkflowError({ cause: error });
-          }
+          // A failed email delivery keeps the invitation: the link stays valid and the
+          // caller surfaces the failure so the link can be shared directly instead.
+          result.emailSent = Result.isSuccess(attempt4);
         }
         yield* remoteDecode(() => this.#assertStillActiveHost(identity.serverId));
         return result;
@@ -1931,11 +1927,7 @@ export class HostService extends EventEmitter<HostEvents> {
             role: input.role,
           });
         }).pipe(Effect.result);
-        if (Result.isFailure(attempt3)) {
-          const error = attempt3.failure.cause;
-          yield* this.#options.store.revokeInvite(invite.id);
-          return yield* new RemoteWorkflowError({ cause: error });
-        }
+        result.emailSent = Result.isSuccess(attempt3);
       }
       return result;
     },
