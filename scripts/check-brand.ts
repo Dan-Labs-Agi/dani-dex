@@ -173,8 +173,8 @@ function scanFile(
   return { path: relative(ROOT, path), surfaceId: surface.id, hits };
 }
 
-// biome-ignore lint/nursery/noUnsafeTypeAssertion: the JSON files are repo-owned and read once
 function loadJson<T>(path: string): T {
+  // biome-ignore lint/nursery/noUnsafeTypeAssertion: the JSON files are repo-owned and read once
   return JSON.parse(readFileSync(path, "utf8")) as T;
 }
 
