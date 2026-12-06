@@ -65,7 +65,7 @@ import {
   toast,
 } from "@openbot/ui";
 import { normalizeAvatarFile } from "@openbot/ui/avatar-image";
-import { AVATAR_COLOR_CHOICES, type AvatarColorChoice, isAvatarColorChoice } from "@openbot/ui/bloub-avatar";
+import { type AvatarColorChoice, isAvatarColorChoice } from "@openbot/ui/bloub-avatar";
 import { ProviderModelPicker } from "@openbot/ui/components/ProviderModelPicker";
 import { findModelOption } from "@openbot/ui/components/provider-accounts";
 import { ResizableTextarea } from "@openbot/ui/components/ResizableTextarea";
@@ -79,7 +79,7 @@ import {
 } from "@openbot/ui/components/SettingsPanel";
 import type { AgentProfile } from "@openbot/ui/data";
 import { AgentAvatar } from "@openbot/ui/features/agents/AgentAvatar";
-import { AvatarFacePicker } from "../agents/AvatarFacePicker";
+import { AvatarColorGrid, AvatarFacePicker } from "../agents/AvatarFacePicker";
 import { InstructionsLimit, instructionsTooLong } from "@openbot/ui/features/agents/InstructionsLimit";
 import {
   type BrowserProfileChoice,
@@ -100,7 +100,6 @@ import {
   untrack,
 } from "solid-js";
 import { useText } from "../../text";
-import { avatarColorChoiceLabel } from "../agents/avatar-hue-label";
 import { SERVER_NOTIFICATION_LEVEL_LABELS } from "../servers/ServerActionItems";
 import { AgentChatColorRow } from "../settings/ChatColorSetting";
 import { AgentDeleteDialog } from "./AgentDeleteDialog";
@@ -1060,51 +1059,24 @@ export default function AgentSettingsPanel(props: AgentSettingsPanelProps) {
                       }}
                     />
                     <div class="avatar-editor-divider" />
-                    <div class="avatar-editor-heading">
-                      <span>{t("agentSettings.avatar.color")}</span>
-                    </div>
-                    <fieldset class="avatar-color-grid" aria-label={t("agentSettings.avatar.colorLabel")}>
-                      <Button
-                        variant="ghost"
-                        type="button"
-                        class={["avatar-color-choice", { "avatar-choice-selected": automaticColorSelected() }]}
-                        aria-label={t("agentSettings.avatar.autoColor")}
-                        aria-pressed={automaticColorSelected() ? "true" : "false"}
-                        data-cuelume-tap="select"
-                        onClick={() => {
-                          setDraft((state) => {
-                            state.avatar.hue = null;
-                            state.avatar.color = null;
-                          });
-                          void saveAgentPatch({ avatarHue: null, avatarColor: null });
-                        }}
-                      >
-                        <span class="avatar-color-swatch avatar-color-swatch-auto">
-                          {t("agentSettings.avatar.autoInitial")}
-                        </span>
-                      </Button>
-                      <For each={AVATAR_COLOR_CHOICES}>
-                        {(option) => (
-                          <Button
-                            variant="ghost"
-                            type="button"
-                            class={["avatar-color-choice", { "avatar-choice-selected": avatarColorSelected(option) }]}
-                            aria-label={t("agentSettings.avatar.hueColor", { hue: t(avatarColorChoiceLabel(option)) })}
-                            aria-pressed={avatarColorSelected(option) ? "true" : "false"}
-                            data-cuelume-tap="select"
-                            onClick={() => {
-                              setDraft((state) => {
-                                state.avatar.hue = option.hue;
-                                state.avatar.color = option.color;
-                              });
-                              void saveAgentPatch({ avatarHue: option.hue, avatarColor: option.color });
-                            }}
-                          >
-                            <span class="avatar-color-swatch" style={{ background: option.swatch }} />
-                          </Button>
-                        )}
-                      </For>
-                    </fieldset>
+                    <AvatarColorGrid
+                      automaticSelected={automaticColorSelected()}
+                      isSelected={avatarColorSelected}
+                      onAutomatic={() => {
+                        setDraft((state) => {
+                          state.avatar.hue = null;
+                          state.avatar.color = null;
+                        });
+                        void saveAgentPatch({ avatarHue: null, avatarColor: null });
+                      }}
+                      onChoose={(option) => {
+                        setDraft((state) => {
+                          state.avatar.hue = option.hue;
+                          state.avatar.color = option.color;
+                        });
+                        void saveAgentPatch({ avatarHue: option.hue, avatarColor: option.color });
+                      }}
+                    />
                   </Popover.Content>
                 </Popover.Root>
               </div>
