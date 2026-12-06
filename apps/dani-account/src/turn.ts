@@ -9,6 +9,21 @@ export const STUN_SERVERS: IceServer[] = [{ urls: ["stun:stun.cloudflare.com:347
 export interface TurnEnv {
   CF_TURN_KEY_ID?: string;
   CF_TURN_API_TOKEN?: string;
+  // Free-tier relay with fixed credentials, used when Cloudflare TURN is not configured.
+  TURN_STATIC_USERNAME?: string;
+  TURN_STATIC_CREDENTIAL?: string;
+}
+
+export const STATIC_TURN_URLS: string[] = [
+  "turn:global.relay.metered.ca:80",
+  "turn:global.relay.metered.ca:80?transport=tcp",
+  "turn:global.relay.metered.ca:443",
+  "turns:global.relay.metered.ca:443?transport=tcp",
+];
+
+function staticTurnServers(env: TurnEnv): IceServer[] {
+  if (!env.TURN_STATIC_USERNAME || !env.TURN_STATIC_CREDENTIAL) return [];
+  return [{ urls: [...STATIC_TURN_URLS], username: env.TURN_STATIC_USERNAME, credential: env.TURN_STATIC_CREDENTIAL }];
 }
 
 const CRED_TTL_MS = 12 * 60 * 60 * 1000;
@@ -40,9 +55,10 @@ export async function iceServers(
   fetchImpl: typeof fetch = fetch,
   nowMs: () => number = Date.now,
 ): Promise<IceServer[]> {
-  if (!env.CF_TURN_KEY_ID || !env.CF_TURN_API_TOKEN) return STUN_SERVERS;
+  const staticServers = staticTurnServers(env);
+  if (!env.CF_TURN_KEY_ID || !env.CF_TURN_API_TOKEN) return [...STUN_SERVERS, ...staticServers];
   if (cache && nowMs() - cache.at < CRED_TTL_MS) return cache.servers;
-  const fallback = cache?.servers ?? STUN_SERVERS;
+  const fallback = cache?.servers ?? [...STUN_SERVERS, ...staticServers];
   try {
     const res = await fetchImpl(
       `https://rtc.live.cloudflare.com/v1/turn/keys/${env.CF_TURN_KEY_ID}/credentials/generate`,
@@ -58,7 +74,7 @@ export async function iceServers(
     if (!res.ok) return fallback;
     const turn = extractTurnServers(await res.json());
     if (turn.length === 0) return fallback;
-    const servers: IceServer[] = [...STUN_SERVERS, ...turn];
+    const servers: IceServer[] = [...STUN_SERVERS, ...turn, ...staticServers];
     cache = { at: nowMs(), servers };
     return servers;
   } catch {

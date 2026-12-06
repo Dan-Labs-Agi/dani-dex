@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { iceServers, resetTurnCache, STUN_SERVERS } from "./turn";
+import { iceServers, resetTurnCache, STATIC_TURN_URLS, STUN_SERVERS } from "./turn";
 
 const ENV = { CF_TURN_KEY_ID: "key-1", CF_TURN_API_TOKEN: "tok-1" };
 const TURN_PAYLOAD = {
@@ -70,5 +70,14 @@ describe("iceServers", () => {
     const fail: typeof fetch = async () => new Response("down", { status: 502 });
     const servers = await iceServers(ENV, fail, now);
     expect(servers.some((s) => s.urls[0]?.startsWith("turn:"))).toBe(true);
+  });
+
+  it("hands out fixed-credential TURN when Cloudflare TURN is not configured", async () => {
+    const servers = await iceServers({ TURN_STATIC_USERNAME: "su", TURN_STATIC_CREDENTIAL: "sc" });
+    expect(servers).toEqual([...STUN_SERVERS, { urls: STATIC_TURN_URLS, username: "su", credential: "sc" }]);
+  });
+
+  it("returns STUN only when the fixed credential is half set", async () => {
+    expect(await iceServers({ TURN_STATIC_USERNAME: "su" })).toEqual(STUN_SERVERS);
   });
 });
