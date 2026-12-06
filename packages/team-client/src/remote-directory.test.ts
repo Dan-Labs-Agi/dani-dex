@@ -14,8 +14,7 @@ const HOST = {
 
 function makeClient(emailStatus: number) {
   const calls: { method: string; path: string }[] = [];
-  // biome-ignore lint/nursery/noUnsafeTypeAssertion: test double over fetch
-  const fetchMock = (async (input: RequestInfo | URL, init?: RequestInit) => {
+  const fetchMock: TeamClientFetch = async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = new URL(String(input));
     calls.push({ method: init?.method ?? "GET", path: url.pathname });
     if (url.pathname.endsWith("/invites") && init?.method === "POST")
@@ -23,7 +22,7 @@ function makeClient(emailStatus: number) {
     if (url.pathname.endsWith("/v1/team-invitations/email"))
       return Response.json(emailStatus < 400 ? {} : { message: "The mail service is down." }, { status: emailStatus });
     return Response.json({ message: "Unexpected request." }, { status: 404 });
-  }) as TeamClientFetch;
+  };
   const client = new RemoteTeamDirectoryClient({
     apiUrl: API_URL,
     authentication: { kind: "browser" },
