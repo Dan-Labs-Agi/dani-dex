@@ -17,6 +17,7 @@ import {
 } from "@openbot/ui";
 import { useText } from "@openbot/ui/text";
 import { createSignal, Show } from "solid-js";
+import { type GradiumVoiceList, gradiumLocales, gradiumVoicesFor } from "./gradium-voice-lists";
 
 interface CloudVoiceOptionsProps {
   provider: CloudVoiceProvider;
@@ -35,7 +36,12 @@ export function CloudVoiceOptions(props: CloudVoiceOptionsProps) {
     if (!model) return id;
     return `${model.name} · ${model.free ? t("settings.voice.cloud.free") : t("settings.voice.cloud.paid")}`;
   };
-  const voiceLabel = (id: string) => catalog().voices.find((item) => item.id === id)?.name ?? id;
+  const [full, setFull] = createSignal<GradiumVoiceList | null>(null);
+  if (props.provider === "gradium") void import("./gradium-voices").then((module) => setFull(module.GRADIUM_VOICES));
+  const [pickedLocale, setPickedLocale] = createSignal<string | null>(null);
+  const locale = () => pickedLocale() ?? full()?.find(([id]) => id === props.choice.voice)?.[2] ?? "English (US)";
+  const voiceLabel = (id: string) =>
+    full()?.find(([voiceId]) => voiceId === id)?.[1] ?? catalog().voices.find((item) => item.id === id)?.name ?? id;
   const [custom, setCustom] = createSignal("");
   const saveCustom = () => {
     const id = custom().trim();
@@ -43,7 +49,8 @@ export function CloudVoiceOptions(props: CloudVoiceOptionsProps) {
     setCustom("");
   };
   const voiceIds = () => {
-    const ids = catalog().voices.map((voice) => voice.id);
+    const list = full();
+    const ids = list ? gradiumVoicesFor(list, locale()).map(([id]) => id) : catalog().voices.map((voice) => voice.id);
     return ids.includes(props.choice.voice) ? ids : [props.choice.voice, ...ids];
   };
   return (
@@ -76,6 +83,33 @@ export function CloudVoiceOptions(props: CloudVoiceOptionsProps) {
           </Select>
         </ItemActions>
       </Item>
+      <Show when={full()}>
+        {(list) => (
+          <Item data-provider-option="voice-locale" class="settings-modal-row">
+            <ItemContent>
+              <ItemTitle>{t("settings.voice.language.section")}</ItemTitle>
+            </ItemContent>
+            <ItemActions>
+              <Select<string>
+                class="settings-modal-select"
+                options={gradiumLocales(list())}
+                value={locale()}
+                onChange={(next) => next && setPickedLocale(next)}
+                disabled={props.disabled}
+                placement="bottom-end"
+                itemComponent={(selectProps) => (
+                  <SelectItem item={selectProps.item}>{selectProps.item.rawValue}</SelectItem>
+                )}
+              >
+                <SelectTrigger size="sm" aria-label={t("settings.voice.language.section")}>
+                  <SelectValue<string>>{(state) => state.selectedOption()}</SelectValue>
+                </SelectTrigger>
+                <SelectContent mount={props.mount} />
+              </Select>
+            </ItemActions>
+          </Item>
+        )}
+      </Show>
       <Item data-provider-option="voice" class="settings-modal-row">
         <ItemContent>
           <ItemTitle>{t("settings.voice.speech.voice.title")}</ItemTitle>
