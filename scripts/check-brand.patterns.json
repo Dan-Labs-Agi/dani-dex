@@ -1,0 +1,92 @@
+{
+  "patterns": [
+    {
+      "id": "legacy-product-word",
+      "regex": "(?<![\\w$@/.-])openbot(?![\\w$-])",
+      "flags": "gi"
+    },
+    {
+      "id": "legacy-product-domain",
+      "regex": "(?<![\\w-])([a-z0-9-]+\\.)*openbot\\.run\\b",
+      "flags": "gi"
+    },
+    {
+      "id": "legacy-harness-brand",
+      "regex": "(?<![\\w$-])openinstinct(?![\\w$-])",
+      "flags": "gi"
+    },
+    {
+      "id": "legacy-suite-brand",
+      "regex": "(?<![\\w$-])openmausbot(?![\\w$-])",
+      "flags": "gi"
+    },
+    {
+      "id": "legacy-suite-domain",
+      "regex": "(?<![\\w-])([a-z0-9-]+\\.)*openmausbot\\.com\\b",
+      "flags": "gi"
+    },
+    {
+      "id": "legacy-upstream-org",
+      "regex": "(?<![\\w/-])nightly-labs(?![\\w-])",
+      "flags": "gi"
+    },
+    {
+      "id": "legacy-app-identifier",
+      "regex": "\\bapp\\.openbot\\.[a-z0-9.-]+",
+      "flags": "gi"
+    }
+  ],
+  "surfaces": [
+    {
+      "id": "i18n-values",
+      "include": ["packages/i18n/src/messages/**/*.ts"],
+      "stripMessageKeys": true
+    },
+    {
+      "id": "display-names",
+      "include": [
+        "src/**/*.ts",
+        "src/**/*.tsx",
+        "packages/**/*.ts",
+        "packages/**/*.tsx",
+        "apps/**/*.ts",
+        "apps/**/*.tsx"
+      ],
+      "exclude": ["**/*.test.*", "**/test/**", "**/tests/**", "**/stories/**", "**/*.stories.*", "**/*.d.ts"],
+      "displayFieldsOnly": true
+    },
+    {
+      "id": "app-metadata",
+      "include": ["electron-builder.yml", "package.json", "apps/*/package.json", "packages/*/package.json"]
+    },
+    {
+      "id": "workflows",
+      "include": [".github/workflows/*.yml", ".github/workflows/*.yaml"]
+    },
+    {
+      "id": "docs",
+      "include": [
+        "docs/**/*.md",
+        "*.md",
+        "changelog.d/*.md",
+        "apps/**/README.md",
+        "packages/**/README.md",
+        "src/**/AGENTS.md",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "id": "product-content",
+      "include": [
+        "marketplace/**/*.md",
+        "marketplace/**/*.json",
+        "resources/**/*.md",
+        "resources/**/*.json",
+        "apps/status/src/**",
+        "apps/site-router/**",
+        "apps/auth-api/src/routes/**"
+      ],
+      "exclude": ["**/README.md"]
+    }
+  ]
+}

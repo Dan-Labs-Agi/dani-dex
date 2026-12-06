@@ -178,6 +178,28 @@ jobs:
               git fetch --no-tags --depth=1 origin '+refs/tags/v*:refs/tags/v*'
               bun scripts/released-schema-fixtures.ts --check
 
+  brand:
+    # Greps the strings a person can see - translations, provider display names, app
+    # metadata, workflows, docs and marketplace content - for retired brand names and
+    # domains, and fails the pull request on a new or grown hit. The allowlist is a
+    # ratchet: each known hit is listed with the reason it cannot change yet, and a
+    # cleanup shrinks it. The script uses only the Bun standard library, so the job
+    # installs nothing and runs on every pull request.
+    name: Brand gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Bun
+        uses: ./.github/actions/setup-bun
+        with:
+          install: none
+
+      - name: Check user-visible brand strings
+        run: bun run check:brand
+
   browser:
     # The smoke test starts the real Electron binary and opens windows, so it
     # needs a display. Ubuntu runners have none, so it runs under xvfb, where
@@ -1341,7 +1363,7 @@ jobs:
     # fails this one.
     name: All required checks pass
     if: always()
-    needs: [detect, check, browser, tests-desktop, signal-e2e, automation-cli-e2e, team-api-routes-e2e, reverse-actions-e2e, provider-fakes-e2e, surfaces, api, storybook]
+    needs: [detect, check, brand, browser, tests-desktop, signal-e2e, automation-cli-e2e, team-api-routes-e2e, reverse-actions-e2e, provider-fakes-e2e, surfaces, api, storybook]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

@@ -1,0 +1,552 @@
+{
+  "files": {
+    ".github/workflows/ci.yml": {
+      "allowed": 5,
+      "reason": "Health checks and signing probes pin the live API domain and the load-bearing application identifier; the domain repoint is pending."
+    },
+    ".github/workflows/release-upgrade-history.yml": {
+      "allowed": 1,
+      "reason": "A comment names the on-disk database file, whose name is load-bearing for upgrades."
+    },
+    ".github/workflows/release.yml": {
+      "allowed": 15,
+      "reason": "The release pipeline pins the load-bearing application identifier and internal image and container names; the identifier rename needs an approved migration plan."
+    },
+    ".github/workflows/status-page.yml": {
+      "allowed": 2,
+      "reason": "The status page is still served from the retired domain; repointing it is an infrastructure change pending a decision."
+    },
+    "apps/auth-api/README.md": {
+      "allowed": 9,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "apps/discord-app/README.md": {
+      "allowed": 1,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "apps/site-router/README.md": {
+      "allowed": 3,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "apps/site-router/wrangler.jsonc": {
+      "allowed": 2,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "apps/slack-app/README.md": {
+      "allowed": 2,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "apps/telegram-app/README.md": {
+      "allowed": 1,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "changelog.d/t3-workflow-file-codec.md": {
+      "allowed": 1,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "docs/AGENTS.md": {
+      "allowed": 1,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "docs/ANALYTICS.md": {
+      "allowed": 9,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "docs/architecture/agents.md": {
+      "allowed": 22,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "docs/architecture/analytics.md": {
+      "allowed": 3,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "docs/architecture/browser.md": {
+      "allowed": 4,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "docs/architecture/channels-and-messaging.md": {
+      "allowed": 8,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "docs/architecture/computer-use.md": {
+      "allowed": 1,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "docs/architecture/events.md": {
+      "allowed": 2,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "docs/architecture/integrations.md": {
+      "allowed": 20,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "docs/architecture/providers.md": {
+      "allowed": 9,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "docs/architecture/servers.md": {
+      "allowed": 13,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "docs/architecture/skills-and-plugins.md": {
+      "allowed": 4,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "docs/architecture/structure.md": {
+      "allowed": 3,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "docs/architecture/team-api.md": {
+      "allowed": 4,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "docs/architecture/watch-relay.md": {
+      "allowed": 1,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "docs/automation.md": {
+      "allowed": 4,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "docs/aws-ecs.md": {
+      "allowed": 8,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "docs/CHANGELOG.md": {
+      "allowed": 34,
+      "reason": "Historical release record; released notes are not rewritten."
+    },
+    "docs/CONTRIBUTING.md": {
+      "allowed": 1,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "docs/docker.md": {
+      "allowed": 28,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "docs/glossary.md": {
+      "allowed": 1,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "docs/hosted-servers.md": {
+      "allowed": 55,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "docs/main-process-design-notes.md": {
+      "allowed": 4,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "docs/messaging.md": {
+      "allowed": 8,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "docs/multi-tenant-hosting.md": {
+      "allowed": 1,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "docs/plans/001-central-auth-api-and-host-whitelist.md": {
+      "allowed": 4,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "docs/plans/011-upgrade-robustness.md": {
+      "allowed": 5,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "docs/plans/013-workflows-typed-portable-future-proof.md": {
+      "allowed": 3,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "docs/plugin-distribution.md": {
+      "allowed": 13,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "docs/PRIVACY.md": {
+      "allowed": 15,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "docs/RELEASING.md": {
+      "allowed": 11,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "docs/remote-session-deployment.md": {
+      "allowed": 46,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "docs/self-hosted-server.md": {
+      "allowed": 35,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "docs/self-hosting.md": {
+      "allowed": 3,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "docs/status-webhooks.md": {
+      "allowed": 3,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "docs/TROUBLESHOOTING.md": {
+      "allowed": 6,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "docs/umbrel.md": {
+      "allowed": 9,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "docs/web-client.md": {
+      "allowed": 3,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "docs/webhooks.md": {
+      "allowed": 4,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "electron-builder.yml": {
+      "allowed": 2,
+      "reason": "The application identifier and its derived names are load-bearing (update feed, safeStorage); a rename needs an approved migration plan."
+    },
+    "marketplace/production-catalog/catalog.json": {
+      "allowed": 56,
+      "reason": "Catalog copy carries retired brand mentions; the marketplace content sweep is pending."
+    },
+    "marketplace/production-catalog/skills/account-brief/SKILL.md": {
+      "allowed": 1,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "marketplace/production-catalog/skills/build-spec/SKILL.md": {
+      "allowed": 1,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "marketplace/production-catalog/skills/campaign-analysis/SKILL.md": {
+      "allowed": 1,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "marketplace/production-catalog/skills/care-log/SKILL.md": {
+      "allowed": 3,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "marketplace/production-catalog/skills/competitor-comparison/SKILL.md": {
+      "allowed": 1,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "marketplace/production-catalog/skills/daily-brief/SKILL.md": {
+      "allowed": 2,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "marketplace/production-catalog/skills/data-quality-review/SKILL.md": {
+      "allowed": 3,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "marketplace/production-catalog/skills/evidence-brief/SKILL.md": {
+      "allowed": 1,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "marketplace/production-catalog/skills/hiring-scorecard/SKILL.md": {
+      "allowed": 1,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "marketplace/production-catalog/skills/interface-critique/SKILL.md": {
+      "allowed": 1,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "marketplace/production-catalog/skills/launch-notes/SKILL.md": {
+      "allowed": 1,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "marketplace/production-catalog/skills/meeting-actions/SKILL.md": {
+      "allowed": 2,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "marketplace/production-catalog/skills/project-plan/SKILL.md": {
+      "allowed": 1,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "marketplace/production-catalog/skills/prototype-build/SKILL.md": {
+      "allowed": 4,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "marketplace/production-catalog/skills/recurring-charges/SKILL.md": {
+      "allowed": 3,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "marketplace/production-catalog/skills/request-scoring/SKILL.md": {
+      "allowed": 3,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "marketplace/production-catalog/skills/spend-audit/SKILL.md": {
+      "allowed": 4,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "marketplace/production-catalog/skills/support-reply/SKILL.md": {
+      "allowed": 1,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "marketplace/production-catalog/skills/voice-edit/SKILL.md": {
+      "allowed": 1,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "marketplace/production-catalog/skills/workflow-playbook/SKILL.md": {
+      "allowed": 4,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "package.json": {
+      "allowed": 2,
+      "reason": "The package and desktop-file names feed build and update metadata; a rename needs an approved migration plan."
+    },
+    "packages/contracts/src/agent-providers.ts": {
+      "allowed": 1,
+      "reason": "A provider display name from before the rebrand; the provider-panel rename is being fixed separately."
+    },
+    "packages/i18n/src/messages/ar/error/agent.ts": {
+      "allowed": 6,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "packages/i18n/src/messages/ar/error/backend.ts": {
+      "allowed": 3,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "packages/i18n/src/messages/ar/server.ts": {
+      "allowed": 1,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "packages/i18n/src/messages/ar/sitePage.ts": {
+      "allowed": 1,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "packages/i18n/src/messages/de/error/agent.ts": {
+      "allowed": 6,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "packages/i18n/src/messages/de/error/backend.ts": {
+      "allowed": 3,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "packages/i18n/src/messages/de/server.ts": {
+      "allowed": 1,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "packages/i18n/src/messages/de/sitePage.ts": {
+      "allowed": 1,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "packages/i18n/src/messages/en/error/agent.ts": {
+      "allowed": 6,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "packages/i18n/src/messages/en/error/backend.ts": {
+      "allowed": 3,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "packages/i18n/src/messages/en/extension.ts": {
+      "allowed": 8,
+      "reason": "Extension sign-in copy still points at the retired web domain; the repoint is pending."
+    },
+    "packages/i18n/src/messages/en/server.ts": {
+      "allowed": 2,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "packages/i18n/src/messages/en/sitePage.ts": {
+      "allowed": 1,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "packages/i18n/src/messages/es/error/agent.ts": {
+      "allowed": 6,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "packages/i18n/src/messages/es/error/backend.ts": {
+      "allowed": 3,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "packages/i18n/src/messages/es/server.ts": {
+      "allowed": 1,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "packages/i18n/src/messages/es/sitePage.ts": {
+      "allowed": 1,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "packages/i18n/src/messages/fr/error/agent.ts": {
+      "allowed": 6,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "packages/i18n/src/messages/fr/error/backend.ts": {
+      "allowed": 3,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "packages/i18n/src/messages/fr/server.ts": {
+      "allowed": 1,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "packages/i18n/src/messages/fr/sitePage.ts": {
+      "allowed": 1,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "packages/i18n/src/messages/he/error/agent.ts": {
+      "allowed": 5,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "packages/i18n/src/messages/he/error/backend.ts": {
+      "allowed": 2,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "packages/i18n/src/messages/he/sitePage.ts": {
+      "allowed": 1,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "packages/i18n/src/messages/it/error/agent.ts": {
+      "allowed": 6,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "packages/i18n/src/messages/it/error/backend.ts": {
+      "allowed": 3,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "packages/i18n/src/messages/it/server.ts": {
+      "allowed": 1,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "packages/i18n/src/messages/it/sitePage.ts": {
+      "allowed": 1,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "packages/i18n/src/messages/ja/error/agent.ts": {
+      "allowed": 6,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "packages/i18n/src/messages/ja/error/backend.ts": {
+      "allowed": 3,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "packages/i18n/src/messages/ja/server.ts": {
+      "allowed": 1,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "packages/i18n/src/messages/ja/sitePage.ts": {
+      "allowed": 1,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "packages/i18n/src/messages/ko/error/agent.ts": {
+      "allowed": 6,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "packages/i18n/src/messages/ko/error/backend.ts": {
+      "allowed": 3,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "packages/i18n/src/messages/ko/server.ts": {
+      "allowed": 1,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "packages/i18n/src/messages/ko/sitePage.ts": {
+      "allowed": 1,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "packages/i18n/src/messages/nl/error/agent.ts": {
+      "allowed": 6,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "packages/i18n/src/messages/nl/error/backend.ts": {
+      "allowed": 3,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "packages/i18n/src/messages/nl/server.ts": {
+      "allowed": 1,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "packages/i18n/src/messages/nl/sitePage.ts": {
+      "allowed": 1,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "packages/i18n/src/messages/pl/error/agent.ts": {
+      "allowed": 6,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "packages/i18n/src/messages/pl/error/backend.ts": {
+      "allowed": 3,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "packages/i18n/src/messages/pl/server.ts": {
+      "allowed": 1,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "packages/i18n/src/messages/pl/sitePage.ts": {
+      "allowed": 1,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "packages/i18n/src/messages/pt/error/agent.ts": {
+      "allowed": 6,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "packages/i18n/src/messages/pt/error/backend.ts": {
+      "allowed": 3,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "packages/i18n/src/messages/pt/server.ts": {
+      "allowed": 1,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "packages/i18n/src/messages/pt/sitePage.ts": {
+      "allowed": 1,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "packages/i18n/src/messages/ru/error/agent.ts": {
+      "allowed": 6,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "packages/i18n/src/messages/ru/error/backend.ts": {
+      "allowed": 3,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "packages/i18n/src/messages/ru/server.ts": {
+      "allowed": 1,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "packages/i18n/src/messages/ru/sitePage.ts": {
+      "allowed": 1,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "packages/i18n/src/messages/tr/error/agent.ts": {
+      "allowed": 6,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "packages/i18n/src/messages/tr/error/backend.ts": {
+      "allowed": 3,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "packages/i18n/src/messages/tr/server.ts": {
+      "allowed": 1,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "packages/i18n/src/messages/tr/sitePage.ts": {
+      "allowed": 1,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "packages/i18n/src/messages/zh/error/agent.ts": {
+      "allowed": 6,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "packages/i18n/src/messages/zh/error/backend.ts": {
+      "allowed": 3,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "packages/i18n/src/messages/zh/server.ts": {
+      "allowed": 1,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "packages/i18n/src/messages/zh/sitePage.ts": {
+      "allowed": 1,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "resources/managed-skills/openbot-data/SKILL.md": {
+      "allowed": 4,
+      "reason": "Bundled skill documents reference the retired CLI and skill names; the skills rename is pending."
+    },
+    "resources/managed-skills/openbot-site-hosting/SKILL.md": {
+      "allowed": 5,
+      "reason": "Bundled skill documents reference the retired CLI and skill names; the skills rename is pending."
+    },
+    "src/backend/AGENTS.md": {
+      "allowed": 2,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    }
+  }
+}
