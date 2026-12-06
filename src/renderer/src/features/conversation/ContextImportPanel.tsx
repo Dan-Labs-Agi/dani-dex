@@ -251,9 +251,7 @@ export function ContextImportPanel(props: {
                       disabled={state.saving}
                       onClick={() => setKeep(entry.id, !entry.keep)}
                     >
-                      {entry.keep
-                        ? t("conversation.contextImport.keepYes")
-                        : t("conversation.contextImport.keepNo")}
+                      {entry.keep ? t("conversation.contextImport.keepYes") : t("conversation.contextImport.keepNo")}
                     </Button>
                     <Textarea
                       rows={2}

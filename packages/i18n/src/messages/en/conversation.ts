@@ -242,23 +242,28 @@ export const messages = defineMessages("conversation", {
   "conversation.contextImport.openManually": "Open {provider} yourself and paste the prompt there.",
   "conversation.contextImport.copyPrompt": "Copy prompt",
   "conversation.contextImport.copied": "Copied",
-  "conversation.contextImport.copyFailed": "Could not copy the prompt automatically. Select the prompt below and copy it.",
+  "conversation.contextImport.copyFailed":
+    "Could not copy the prompt automatically. Select the prompt below and copy it.",
   "conversation.contextImport.stepPaste": "2. Paste the answer from {provider} here.",
   "conversation.contextImport.pastePlaceholder": "Paste the list here",
   "conversation.contextImport.pasteAria": "Pasted answer",
   "conversation.contextImport.back": "Back",
   "conversation.contextImport.preview": "Preview",
   "conversation.contextImport.noneFound": "No lines in the requested format were found. Nothing to import.",
-  "conversation.contextImport.found": "{count} entries found. Saving {saving} (room for {room} of {limit}). Untick or edit before saving. Likely credentials were removed automatically.",
+  "conversation.contextImport.found":
+    "{count} entries found. Saving {saving} (room for {room} of {limit}). Untick or edit before saving. Likely credentials were removed automatically.",
   "conversation.contextImport.keepYes": "Keep: yes",
   "conversation.contextImport.keepNo": "Keep: no",
   "conversation.contextImport.entryAria": "Imported entry",
   "conversation.contextImport.tooLong": "Skipped: {length} characters, over the {max} limit. Shorten it to include it.",
   "conversation.contextImport.redactedNote": "Credential-like text was removed from this entry.",
-  "conversation.contextImport.rejected": "{count} lines were not in the requested \"fact | Source | Uncertainty\" format and will not be saved: {sample}",
-  "conversation.contextImport.overCapacity": "Not saved, no room left: {count} entries. Delete older memories or untick others to make room.",
+  "conversation.contextImport.rejected":
+    '{count} lines were not in the requested "fact | Source | Uncertainty" format and will not be saved: {sample}',
+  "conversation.contextImport.overCapacity":
+    "Not saved, no room left: {count} entries. Delete older memories or untick others to make room.",
   "conversation.contextImport.save": "Save {count} memories",
-  "conversation.contextImport.savedPartial": "Saved {saved}. {failed} did not save and are kept here. Press save to retry.",
+  "conversation.contextImport.savedPartial":
+    "Saved {saved}. {failed} did not save and are kept here. Press save to retry.",
   "conversation.contextImport.savedAll": "Saved {count}.",
   "conversation.contextImport.saveFailed": "Could not save.",
   "conversation.contextImport.sectionAria": "Import context",
