@@ -173,9 +173,17 @@ function scanFile(
   return { path: relative(ROOT, path), surfaceId: surface.id, hits };
 }
 
+// biome-ignore lint/nursery/noUnsafeTypeAssertion: the JSON files are repo-owned and read once
 function loadJson<T>(path: string): T {
   return JSON.parse(readFileSync(path, "utf8")) as T;
 }
+
+const out = (line: string): void => {
+  process.stdout.write(`${line}\n`);
+};
+const err = (line: string): void => {
+  process.stderr.write(`${line}\n`);
+};
 
 function main(): void {
   const update = process.argv.includes("--update");
@@ -212,15 +220,11 @@ function main(): void {
       const previous = allowlist.files[result.path];
       next.files[result.path] = {
         allowed: result.hits.length,
-        reason:
-          previous?.reason ??
-          "Existing hits when the gate was added; a cleanup shrinks this count.",
+        reason: previous?.reason ?? "Existing hits when the gate was added; a cleanup shrinks this count.",
       };
     }
     writeFileSync(ALLOWLIST_PATH, `${JSON.stringify(next, null, 2)}\n`);
-    console.log(
-      `check-brand: allowlist rewritten with ${results.length} file(s); review the diff before committing.`,
-    );
+    out(`check-brand: allowlist rewritten with ${results.length} file(s); review the diff before committing.`);
     return;
   }
 
@@ -231,13 +235,9 @@ function main(): void {
     seen.add(result.path);
     const entry = allowlist.files[result.path];
     if (!entry) {
-      failures.push(
-        `new file with ${result.hits.length} hit(s): ${result.path} (surface ${result.surfaceId})`,
-      );
+      failures.push(`new file with ${result.hits.length} hit(s): ${result.path} (surface ${result.surfaceId})`);
     } else if (result.hits.length > entry.allowed) {
-      failures.push(
-        `${result.path}: ${result.hits.length} hit(s), allowlist has ${entry.allowed}`,
-      );
+      failures.push(`${result.path}: ${result.hits.length} hit(s), allowlist has ${entry.allowed}`);
     } else if (result.hits.length < entry.allowed) {
       notes.push(
         `${result.path}: down to ${result.hits.length} hit(s) from ${entry.allowed} - run with --update to ratchet`,
@@ -249,26 +249,24 @@ function main(): void {
   }
 
   if (failures.length > 0) {
-    console.error(`check-brand: ${failures.length} violation(s)`);
-    for (const failure of failures) console.error(`  ${failure}`);
+    err(`check-brand: ${failures.length} violation(s)`);
+    for (const failure of failures) err(`  ${failure}`);
     for (const result of results) {
       const entry = allowlist.files[result.path];
       if (entry && result.hits.length <= entry.allowed) continue;
       const shown = entry ? result.hits.slice(entry.allowed) : result.hits.slice(0, 20);
       for (const hit of shown) {
-        console.error(`  ${result.path}:${hit.line} [${hit.patternId}] ${hit.preview}`);
+        err(`  ${result.path}:${hit.line} [${hit.patternId}] ${hit.preview}`);
       }
     }
-    console.error(
+    err(
       "A retired brand name or domain reached a user-visible string. Rename it, or - only when the string cannot change yet - add the file to scripts/check-brand.allowlist.json with the reason.",
     );
     process.exitCode = 1;
   } else {
-    console.log(
-      `check-brand: clean - ${results.length} allowlisted file(s), no new or grown hits.`,
-    );
+    out(`check-brand: clean - ${results.length} allowlisted file(s), no new or grown hits.`);
   }
-  for (const note of notes) console.log(`check-brand: note: ${note}`);
+  for (const note of notes) out(`check-brand: note: ${note}`);
 }
 
 main();

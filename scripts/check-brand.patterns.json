@@ -52,24 +52,12 @@
         "apps/**/*.ts",
         "apps/**/*.tsx"
       ],
-      "exclude": [
-        "**/*.test.*",
-        "**/test/**",
-        "**/tests/**",
-        "**/stories/**",
-        "**/*.stories.*",
-        "**/*.d.ts"
-      ],
+      "exclude": ["**/*.test.*", "**/test/**", "**/tests/**", "**/stories/**", "**/*.stories.*", "**/*.d.ts"],
       "displayFieldsOnly": true
     },
     {
       "id": "app-metadata",
-      "include": [
-        "electron-builder.yml",
-        "package.json",
-        "apps/*/package.json",
-        "packages/*/package.json"
-      ]
+      "include": ["electron-builder.yml", "package.json", "apps/*/package.json", "packages/*/package.json"]
     },
     {
       "id": "workflows",
