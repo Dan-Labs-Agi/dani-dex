@@ -30,7 +30,7 @@ function createdRemoteInvite(input: { permanent?: boolean }, expiresAt: number) 
   };
 }
 
-function makeHost(overrides: object): HostService {
+function makeHost(overrides: Partial<HostOptions>): HostService {
   const options = {
     appVersion: "0.0.0-test",
     store: {
