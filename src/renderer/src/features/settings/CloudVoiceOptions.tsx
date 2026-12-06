@@ -17,7 +17,7 @@ import {
 } from "@openbot/ui";
 import { useText } from "@openbot/ui/text";
 import { createSignal, Show } from "solid-js";
-import { gradiumLocales, type GradiumVoiceList, gradiumVoicesFor } from "./gradium-voice-lists";
+import { type GradiumVoiceList, gradiumLocales, gradiumVoicesFor } from "./gradium-voice-lists";
 
 interface CloudVoiceOptionsProps {
   provider: CloudVoiceProvider;
