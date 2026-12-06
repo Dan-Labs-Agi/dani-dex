@@ -28,7 +28,8 @@ import { AgentAvatar } from "../agents/AgentAvatar";
 import { SERVER_MUTE_CHOICES, serverMuteDescription } from "../servers/ServerActionItems";
 import { ServerMark } from "../servers/ServerRail";
 
-export interface NotificationMatrixAgent extends Pick<AgentProfile, "avatarSeed" | "avatarHue" | "avatarUrl"> {
+export interface NotificationMatrixAgent
+  extends Pick<AgentProfile, "avatarSeed" | "avatarHue" | "avatarColor" | "avatarUrl"> {
   id: string;
   name: string;
   detail: string;

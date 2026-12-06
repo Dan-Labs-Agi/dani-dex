@@ -118,6 +118,7 @@ export function createNotificationLevelsStore(options: {
         detail: agent.title,
         avatarSeed: agent.avatarSeed,
         avatarHue: agent.avatarHue,
+        ...(agent.avatarColor === undefined ? {} : { avatarColor: agent.avatarColor }),
         avatarUrl: agent.avatarUrl,
         level: own.get(agent.id) ?? null,
       })),
