@@ -102,7 +102,7 @@ function globToRegExp(glob: string): RegExp {
       } else {
         source += "[^/]*";
       }
-    } else if ("\\^$.|?+()[]{}".includes(char)) {
+    } else if (char !== undefined && "\\^$.|?+()[]{}".includes(char)) {
       source += `\\${char}`;
     } else {
       source += char;
@@ -153,7 +153,7 @@ function scanFile(
   const hits: Hit[] = [];
   const lines = text.split("\n");
   for (let lineIndex = 0; lineIndex < lines.length; lineIndex += 1) {
-    let line = lines[lineIndex];
+    let line = lines[lineIndex] ?? "";
     if (surface.stripMessageKeys) line = stripMessageKey(line);
     if (surface.displayFieldsOnly && !DISPLAY_FIELD.test(line)) continue;
     for (const pattern of patterns) {
