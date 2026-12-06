@@ -16,6 +16,13 @@ export const CUSTOM_PROVIDER_HARNESS_CHOICE_CAPABILITY = "custom-provider-harnes
 /** The same routes. A host that advertises this accepts and returns all four harnesses, not only opencode and pi. */
 export const CUSTOM_PROVIDER_HARNESS_CHOICE_ALL_CAPABILITY = "custom-provider-harness-choice-v2";
 
+export function isCustomProviderHarnessChoiceCapability(capability: string): boolean {
+  return (
+    capability === CUSTOM_PROVIDER_HARNESS_CHOICE_CAPABILITY ||
+    capability === CUSTOM_PROVIDER_HARNESS_CHOICE_ALL_CAPABILITY
+  );
+}
+
 export const CUSTOM_PROVIDER_HARNESS_CHOICE_ROUTES = {
   customList: "/v1/admin/providers/custom-harness-choice/list",
   customSave: "/v1/admin/providers/custom-harness-choice/save",
