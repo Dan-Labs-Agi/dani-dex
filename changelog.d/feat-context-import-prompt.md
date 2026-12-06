@@ -1,0 +1,1 @@
+Added a reviewed "Import from ChatGPT or Claude" panel to the memories window. It copies a fact-only extraction prompt, parses the pasted list (source and uncertainty required), removes credential-like text, and saves only the entries the user keeps.
