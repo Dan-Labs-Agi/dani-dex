@@ -17,15 +17,7 @@ export { isMcpHeaderName, mcpConfigErrors, mcpConfigIsValid, normalizeMcpConfig 
 
 type McpStatusVariant = "success-light" | "destructive-light" | "warning-light" | "secondary";
 
-type McpFailureKind =
-  | "sign-in"
-  | "sign-in-app"
-  | "refused"
-  | "url"
-  | "timeout"
-  | "startup"
-  | "unreachable"
-  | "other";
+type McpFailureKind = "sign-in" | "sign-in-app" | "refused" | "url" | "timeout" | "startup" | "unreachable" | "other";
 
 const FAILURE_KINDS: Partial<Record<string, McpFailureKind>> = {
   "error.backend.mcpSignInRequired": "sign-in",
