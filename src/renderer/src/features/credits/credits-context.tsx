@@ -5,7 +5,7 @@ import { createContext, createSignal, type ParentProps, useContext } from "solid
 const CREDIT_MODELS_MAX_AGE_MS = 60 * 60 * 1000;
 const CREDIT_MODELS_RETRY_MS = 60 * 1000;
 
-export type CreditModels = () => readonly CreditMediaModel[] | undefined;
+type CreditModels = () => readonly CreditMediaModel[] | undefined;
 
 const CreditModelsContext = createContext<CreditModels>(() => undefined, { name: "CreditModelsProvider" });
 

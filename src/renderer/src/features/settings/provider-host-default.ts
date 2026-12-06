@@ -14,7 +14,7 @@ export interface HostDefaultProviderSource extends HostDefaultProviderOptions {
   serverId: string;
 }
 
-export interface HostDefaultProviderSetting extends HostDefaultProvider {
+interface HostDefaultProviderSetting extends HostDefaultProvider {
   save: (provider: AgentProviderId, model?: AgentModelId | null) => Promise<void>;
 }
 

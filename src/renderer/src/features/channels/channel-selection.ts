@@ -2,7 +2,7 @@ import { z } from "zod";
 
 const CHANNEL_SELECTION_STORAGE_KEY = "openbot:selected-channel:v1";
 
-export type ChannelSelectionsByAccount = Record<string, Record<string, string>>;
+type ChannelSelectionsByAccount = Record<string, Record<string, string>>;
 
 type ChannelSelectionStorage = Pick<Storage, "getItem" | "setItem">;
 

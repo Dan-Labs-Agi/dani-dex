@@ -21,7 +21,7 @@ import type { ConversationProps } from "../conversation-types";
 const PROVIDER_SILENT_AFTER_MS = 60_000;
 const OFFLINE_SILENT_AFTER_MS = 5_000;
 
-export interface RenderedAgentActivity {
+interface RenderedAgentActivity {
   activityId: string;
   agent: AgentProfile | undefined;
   detail: string | null;
@@ -38,7 +38,7 @@ export interface TurnRuntime {
   providerAccountId?: string | undefined;
 }
 
-export interface ActivityStoreDeps {
+interface ActivityStoreDeps {
   props: ConversationProps;
   activeDeliveries: () => Array<{ id: string; turnId?: string | null }>;
   shownMessages: () => readonly AgentMessage[];

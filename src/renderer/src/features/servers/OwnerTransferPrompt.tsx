@@ -13,7 +13,7 @@ import {
 import { useText } from "@openbot/ui/text";
 import { createEffect, createMemo, createStore, Show } from "solid-js";
 
-export interface OwnerTransferPromptCalls {
+interface OwnerTransferPromptCalls {
   list(): Promise<OwnerTransfer[]>;
   accept(transferId: string): Promise<AcceptedOwnerTransfer>;
   decline(transferId: string): Promise<void>;

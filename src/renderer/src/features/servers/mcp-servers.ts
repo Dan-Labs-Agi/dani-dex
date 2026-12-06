@@ -15,17 +15,9 @@ export type {
 } from "@openbot/contracts/ipc";
 export { isMcpHeaderName, mcpConfigErrors, mcpConfigIsValid, normalizeMcpConfig } from "@openbot/contracts/ipc";
 
-export type McpStatusVariant = "success-light" | "destructive-light" | "warning-light" | "secondary";
+type McpStatusVariant = "success-light" | "destructive-light" | "warning-light" | "secondary";
 
-export type McpFailureKind =
-  | "sign-in"
-  | "sign-in-app"
-  | "refused"
-  | "url"
-  | "timeout"
-  | "startup"
-  | "unreachable"
-  | "other";
+type McpFailureKind = "sign-in" | "sign-in-app" | "refused" | "url" | "timeout" | "startup" | "unreachable" | "other";
 
 const FAILURE_KINDS: Partial<Record<string, McpFailureKind>> = {
   "error.backend.mcpSignInRequired": "sign-in",

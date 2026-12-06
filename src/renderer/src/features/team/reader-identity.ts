@@ -1,6 +1,6 @@
 import { SIGNED_OUT_CHANNEL_MEMBER_ID } from "@openbot/contracts/ipc";
 
-export interface ReaderIdentity {
+interface ReaderIdentity {
   memberId: string | null;
   accountUserId: string | null;
   onOwnComputer: boolean;

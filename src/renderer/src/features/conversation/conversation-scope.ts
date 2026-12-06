@@ -3029,7 +3029,7 @@ export function createConversationViewScope(props: ConversationProps) {
   };
 }
 
-export type ConversationViewScope = ReturnType<typeof createConversationViewScope>;
+type ConversationViewScope = ReturnType<typeof createConversationViewScope>;
 
 export const ConversationViewScopeContext = createContext<ConversationViewScope>();
 

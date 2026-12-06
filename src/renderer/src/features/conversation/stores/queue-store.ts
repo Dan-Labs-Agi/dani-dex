@@ -7,7 +7,7 @@ import { activeQueueDeliveries, presentQueueDeliveries, queuedDeliveriesInOrder 
 import type { ConversationProps } from "../conversation-types";
 import { currentConversationTarget } from "./composer-store";
 
-export interface QueueStoreDeps {
+interface QueueStoreDeps {
   props: ConversationProps;
   hiddenAwaitingReplyIds: Accessor<ReadonlySet<string>>;
   startingDeliveryIds: Accessor<ReadonlySet<string>>;

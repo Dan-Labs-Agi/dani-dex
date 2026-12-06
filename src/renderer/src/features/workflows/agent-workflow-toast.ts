@@ -5,7 +5,7 @@ import { createEffect, onSettled } from "solid-js";
 import { agentAskedHere } from "../../agent-requests";
 import { desktopWorkflowList, onDesktopWorkflowsChanged } from "./workflows-port";
 
-export interface AgentWorkflowToastHost {
+interface AgentWorkflowToastHost {
   activeServer: () => ServerSummary | undefined;
   workflowsOnScreen: () => boolean;
   agentName: (agentId: string) => string | undefined;

@@ -31,7 +31,7 @@ import { desktopAnalytics } from "../../analytics";
 import { idleRestartTarget } from "../updates/updates-port";
 import { computerUsePort } from "./computer-use-port";
 
-export interface ComputerUseSetupProps {
+interface ComputerUseSetupProps {
   variant: "settings" | "compact";
 }
 

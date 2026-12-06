@@ -17,7 +17,7 @@ import { currentText } from "@openbot/ui/text";
 
 const PREVIEW_LIMIT = 160;
 
-export interface AgentAwaitingInput {
+interface AgentAwaitingInput {
   messages: readonly AgentMessage[];
   queue: QueueSnapshot | undefined;
   agents: readonly AgentProfile[];
@@ -121,7 +121,7 @@ function deliveryState(status: QueueDelivery["status"]): Exclude<AwaitingReplySt
   return null;
 }
 
-export interface ChannelAwaitingInput {
+interface ChannelAwaitingInput {
   tasks: readonly ChannelTask[];
   agents: readonly AgentProfile[];
   name: (agentId: string | null) => string;

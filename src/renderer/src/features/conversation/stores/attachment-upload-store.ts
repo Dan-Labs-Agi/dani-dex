@@ -3,7 +3,7 @@ import { createStore } from "solid-js";
 import { composerDraftKey } from "../conversation-keys";
 import type { ConversationTarget } from "../conversation-types";
 
-export interface AttachmentUpload {
+interface AttachmentUpload {
   requestId: string;
   target: ConversationTarget;
   files: AttachmentImportFile[];

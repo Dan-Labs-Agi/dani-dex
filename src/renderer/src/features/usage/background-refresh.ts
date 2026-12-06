@@ -1,6 +1,6 @@
 const BACKGROUND_REFRESH_INTERVAL_MS = 15_000;
 
-export interface BackgroundRefresh {
+interface BackgroundRefresh {
   request(): void;
   dispose(): void;
 }

@@ -20,7 +20,7 @@ const { t, errorMessage } = currentText();
 
 type Drafts = Record<string, ComposerDraft>;
 
-export interface ThreadComposerActionsDeps {
+interface ThreadComposerActionsDeps {
   props: ConversationProps;
   threadDrafts: () => Drafts;
   setThreadDrafts: (update: (current: Drafts) => Drafts) => void;

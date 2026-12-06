@@ -13,7 +13,7 @@ export interface SpeechSource {
   messageId: string | null;
 }
 
-export interface SpeechReading {
+interface SpeechReading {
   serverId: string | null;
   agentId: string | null;
   messageId: string | null;
@@ -237,7 +237,7 @@ function end(own: Reading): void {
   });
 }
 
-export interface ReadAloudResult {
+interface ReadAloudResult {
   completed: boolean;
   firstAudioMs: number | null;
   seconds: number;

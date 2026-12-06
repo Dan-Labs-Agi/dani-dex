@@ -3,7 +3,7 @@ import type { AgentMessage } from "@openbot/ui/data";
 import type { VirtualItem } from "@tanstack/virtual-core";
 import { createEffect, createMemo, createSignal, untrack } from "solid-js";
 
-export interface SubagentDockDeps {
+interface SubagentDockDeps {
   rows: () => readonly AgentMessage[];
   drawnRows: () => readonly VirtualItem[];
   scrollElement: () => HTMLElement | undefined;
