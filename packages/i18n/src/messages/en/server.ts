@@ -662,6 +662,9 @@ export const messages = defineMessages("server", {
   "server.invite.accepted": "Invitation accepted",
   "server.invite.expired": "Invitation expired",
   "server.invite.sent": "Invitation sent",
+  "server.invite.emailFailed": "Invitation created, email not sent",
+  "server.invite.emailFailedDescription":
+    "The invitation stays active. Copy the link and share it directly, or send the invitation again.",
   "server.invite.linkReady": "Invitation link ready",
   "server.invite.acceptedDescription": "The member joined this server. Create a new link to invite someone else.",
   "server.invite.expiredDescription": "Create a new link to invite someone.",

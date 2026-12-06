@@ -585,6 +585,9 @@ export const messages = {
   "server.invite.accepted": "Приглашение принято",
   "server.invite.expired": "Приглашение истекло",
   "server.invite.sent": "Приглашение отправлено",
+  "server.invite.emailFailed": "Приглашение создано, письмо не отправлено",
+  "server.invite.emailFailedDescription":
+    "Приглашение остаётся активным. Скопируйте ссылку и поделитесь ею напрямую или отправьте приглашение ещё раз.",
   "server.invite.linkReady": "Ссылка-приглашение готова",
   "server.invite.acceptedDescription":
     "Участник присоединился к этому серверу. Создайте новую ссылку, чтобы пригласить кого-то ещё.",

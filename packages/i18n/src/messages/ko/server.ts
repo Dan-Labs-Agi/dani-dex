@@ -604,6 +604,8 @@ export const messages = {
   "server.invite.accepted": "초대를 수락했어요",
   "server.invite.expired": "초대가 만료되었어요",
   "server.invite.sent": "초대를 보냈어요",
+  "server.invite.emailFailed": "초대가 생성되었지만 이메일을 보내지 못했습니다",
+  "server.invite.emailFailedDescription": "초대는 계속 유효합니다. 링크를 복사해 직접 공유하거나 초대를 다시 보내세요.",
   "server.invite.linkReady": "초대 링크 준비 완료",
   "server.invite.acceptedDescription": "멤버가 이 서버에 참여했어요. 다른 사람을 초대하려면 새 링크를 만드세요.",
   "server.invite.expiredDescription": "사람을 초대하려면 새 링크를 만드세요.",
