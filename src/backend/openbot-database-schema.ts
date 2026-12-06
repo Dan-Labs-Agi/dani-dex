@@ -13,6 +13,7 @@ export interface OpenBotMigrationOptions {
   warn?: (message: string, error: unknown) => void;
   closedCleanly?: boolean;
   throughVersion?: number;
+  migrations?: readonly OpenBotMigration[];
 }
 
 const logger = createOpenBotLogger("openbot-database-schema");
@@ -26,14 +27,16 @@ export function openBotDatabaseNeedsMigration(db: DatabaseSync): boolean {
 }
 
 export function migrateOpenBotDatabase(db: DatabaseSync, options: OpenBotMigrationOptions = {}): void {
-  validateMigrationRegistry();
+  const registry = options.migrations ?? MIGRATIONS;
+  validateMigrationRegistry(registry);
+  const supportedVersion = registry.at(-1)?.version ?? BASELINE_SCHEMA_VERSION;
   const appliedAt = options.appliedAt ?? new Date().toISOString();
   const isNewDatabase = !hasExistingSchema(db);
   const appliedVersions = readAppliedVersions(db);
-  validateAppliedVersions(appliedVersions);
+  validateAppliedVersions(appliedVersions, supportedVersion);
   const currentVersion = latestAppliedVersion(appliedVersions);
-  const throughVersion = options.throughVersion ?? LATEST_SCHEMA_VERSION;
-  const pending = MIGRATIONS.filter(
+  const throughVersion = options.throughVersion ?? supportedVersion;
+  const pending = registry.filter(
     (migration) => migration.version > currentVersion && migration.version <= throughVersion,
   );
   let violations: Map<string, number> | undefined;
@@ -64,9 +67,9 @@ export function migrateOpenBotDatabase(db: DatabaseSync, options: OpenBotMigrati
   if (pending.length > 0 || !options.closedCleanly) assertQuickCheck(db);
 }
 
-function validateMigrationRegistry(): void {
+function validateMigrationRegistry(registry: readonly OpenBotMigration[]): void {
   let expectedVersion = BASELINE_SCHEMA_VERSION;
-  for (const migration of MIGRATIONS) {
+  for (const migration of registry) {
     if (!Number.isInteger(migration.version) || migration.version !== expectedVersion) {
       throw new Error(
         `dani-dex database migrations must be contiguous from version ${BASELINE_SCHEMA_VERSION}; expected ${expectedVersion}.`,
@@ -106,10 +109,10 @@ export class NewerDatabaseError extends Error {
   }
 }
 
-function validateAppliedVersions(versions: number[]): void {
+function validateAppliedVersions(versions: number[], supportedVersion: number): void {
   const newestVersion = versions.at(-1) ?? 0;
-  if (newestVersion > LATEST_SCHEMA_VERSION) {
-    throw new NewerDatabaseError(newestVersion, LATEST_SCHEMA_VERSION);
+  if (newestVersion > supportedVersion) {
+    throw new NewerDatabaseError(newestVersion, supportedVersion);
   }
 
   const baselineAndLater = versions.filter((version) => version >= BASELINE_SCHEMA_VERSION);

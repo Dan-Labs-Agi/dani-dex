@@ -16,7 +16,7 @@ import {
   parseWorkflowVersion,
 } from "./workflow-inputs";
 
-const node = (id: string, fields: object = {}) => ({ id, kind: "prompt", at: { x: 0, y: 0 }, fields });
+const node = (id: string, fields: unknown = {}) => ({ id, kind: "prompt", at: { x: 0, y: 0 }, fields });
 const save = (graph: unknown) => ({ workflowId: "workflow-1", baseRevision: 0, graph });
 
 describe("workflow payloads from the renderer", () => {

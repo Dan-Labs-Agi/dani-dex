@@ -1,16 +1,14 @@
 // @vitest-environment node
 import { DatabaseSync, type SQLOutputValue } from "node:sqlite";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { releasedDatabaseCases } from "./migration-harness";
 import { migration as syncChangeMigration } from "./migrations/0071-sync-change-sequence";
-import type * as Registry from "./migrations/registry";
+import { MIGRATIONS } from "./migrations/registry";
 import { LATEST_SCHEMA_VERSION, migrateOpenBotDatabase, NewerDatabaseError } from "./openbot-database-schema";
 
 const databases: DatabaseSync[] = [];
 afterEach(() => {
   for (const db of databases.splice(0)) db.close();
-  vi.doUnmock("./migrations/registry");
-  vi.resetModules();
 });
 
 const PREVIOUS = syncChangeMigration.version - 1;
@@ -267,7 +265,7 @@ describe("sync change sequence migration", () => {
     expect(syncObjects(db)).toEqual([]);
   });
 
-  it("makes a release before the change sequence refuse the upgraded database and keep its rows", async () => {
+  it("makes a release before the change sequence refuse the upgraded database and keep its rows", () => {
     const olderNewest = Math.max(
       ...releasedDatabaseCases()
         .filter((release) => !release.migrations.includes(syncChangeMigration.version))
@@ -281,14 +279,8 @@ describe("sync change sequence migration", () => {
     const after = contents(db);
     const recorded = changes(db);
 
-    vi.resetModules();
-    vi.doMock("./migrations/registry", async (importOriginal) => {
-      const registry = await importOriginal<typeof Registry>();
-      return { ...registry, MIGRATIONS: registry.MIGRATIONS.filter((entry) => entry.version <= olderNewest) };
-    });
-    const older = await import("./openbot-database-schema");
-    expect(older.LATEST_SCHEMA_VERSION).toBe(olderNewest);
-    expect(() => older.migrateOpenBotDatabase(db)).toThrow(older.NewerDatabaseError);
+    const olderMigrations = MIGRATIONS.filter((entry) => entry.version <= olderNewest);
+    expect(() => migrateOpenBotDatabase(db, { migrations: olderMigrations })).toThrow(NewerDatabaseError);
     expect(contents(db)).toEqual(after);
     expect(changes(db)).toEqual(recorded);
   });

@@ -16,7 +16,7 @@ export interface TeamApiRequestContext {
   readonly sessionExpiresAt: string;
   readonly fromChrome: boolean;
   readonly agentLevel: (agentId: string) => AgentAccessLevel;
-  readonly json: (status: number, value: object | null) => RouteOutcome;
+  readonly json: (status: number, value: unknown) => RouteOutcome;
   readonly empty: (status: number) => RouteOutcome;
   readonly syncChanged?: (name: string, keys: readonly string[]) => void;
 }

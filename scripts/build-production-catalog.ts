@@ -73,7 +73,7 @@ const VENDORED: Record<VendoredProvider, VendoredInfo> = {
     copyright: "2026 Jake Schincariol",
     urlPath: (skill) => skill,
     notes: [
-      "`${CLAUDE_SKILL_DIR}` in the commands above is the folder this skill is installed in.",
+      `\`\${CLAUDE_SKILL_DIR}\` in the commands above is the folder this skill is installed in.`,
       "The scripts use only the Python 3 standard library. Run them with `python3`; installed files are not executable.",
       "The skill reads and writes files in a `seed/` folder in the working folder. Nothing leaves the computer except the public web requests the skill names (App Store reviews, SEC filings), and nothing is sent to the skill's author.",
       LICENSE_NOTE,
@@ -416,9 +416,7 @@ function vendoredSkillMarkdown(
     if (/^description:/u.test(line)) {
       inDescription = true;
       kept.push(`description: ${JSON.stringify(skill.description)}`);
-    } else if (inDescription && (/^\s/u.test(line) || line === "")) {
-      continue;
-    } else {
+    } else if (!inDescription || (!/^\s/u.test(line) && line !== "")) {
       inDescription = false;
       kept.push(line);
     }
