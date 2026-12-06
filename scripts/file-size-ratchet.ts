@@ -58,7 +58,7 @@ function main(): void {
   }
   const baseline: Record<string, number> = JSON.parse(readFileSync(BASELINE_FILE, "utf8"));
   const problems = ratchetProblems(sizes, baseline);
-  for (const problem of problems) console.error(problem);
+  for (const problem of problems) process.stderr.write(`${problem}\n`);
   if (problems.length > 0) process.exit(1);
 }
 
