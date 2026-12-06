@@ -184,7 +184,7 @@ try {
   }
   await (await browser.newBrowserCDPSession()).send("Browser.setDownloadBehavior", { behavior: "default" });
   process.stdout.write(
-    [
+    `${[
       "",
       signedOut
         ? `Chrome is open with dani-dex (Dev) for ${authApi}. The side panel is not signed in.`
@@ -192,7 +192,7 @@ try {
       `The side panel page is open in a tab. Click the dani-dex icon to open it in the side panel.`,
       `Profile: ${PROFILE} (--fresh starts over). Downloads go to ${downloads}.`,
       "After an extension change, run this again: it rebuilds and reloads the extension in this Chrome.",
-    ].join("\n") + "\n",
+    ].join("\n")}\n`,
   );
 } finally {
   await browser.close();

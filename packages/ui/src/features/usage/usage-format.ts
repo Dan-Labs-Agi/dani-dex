@@ -89,7 +89,7 @@ export function usageSeriesColor(provider: string): string {
   return seriesColors[provider] ?? otherSeriesColor;
 }
 function providerOrder(provider: string): number {
-  const index = AGENT_PROVIDERS.findIndex((candidate) => candidate === provider);
+  const index = AGENT_PROVIDERS.indexOf(provider);
   return index === -1 ? AGENT_PROVIDERS.length : index;
 }
 export function usageSeriesColors(providers: Iterable<string>): (provider: string) => string {

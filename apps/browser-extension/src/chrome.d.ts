@@ -29,11 +29,11 @@ declare namespace chrome {
       url?: string;
       origin?: string;
     }
-    function sendMessage(message: object): Promise<unknown>;
+    function sendMessage(message: unknown): Promise<unknown>;
     type MessageListener = (
       message: unknown,
       sender: MessageSender,
-      sendResponse: (response: object) => void,
+      sendResponse: (response: unknown) => void,
     ) => boolean | undefined;
     const onMessage: {
       addListener(listener: MessageListener): void;
