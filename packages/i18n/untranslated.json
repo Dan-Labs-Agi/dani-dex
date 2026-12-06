@@ -7310,5 +7310,21 @@
     "ru",
     "tr",
     "zh"
+  ],
+  "provider.settings.needsEndpoint": [
+    "ar",
+    "de",
+    "es",
+    "fr",
+    "he",
+    "it",
+    "ja",
+    "ko",
+    "nl",
+    "pl",
+    "pt",
+    "ru",
+    "tr",
+    "zh"
   ]
 }

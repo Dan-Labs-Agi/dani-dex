@@ -295,6 +295,7 @@ export const messages = defineMessages("provider", {
   "provider.settings.status.needsSignIn": "Needs sign-in",
   "provider.settings.status.error": "Error",
   "provider.settings.unused": "No agent uses it",
+  "provider.settings.needsEndpoint": "Add an endpoint below and its models show up here",
   "provider.settings.usedByCount": { one: "1 agent uses it", other: "{count} agents use it" },
   "provider.settings.defaultSubtitle": "Default for new agents · {use}",
   "provider.settings.accounts": "Accounts",

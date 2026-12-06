@@ -13,6 +13,7 @@ import {
   type CustomProviderSummary,
   claudeCompactWindowSizes,
   DEFAULT_CUSTOM_PROVIDER_HARNESS,
+  isCustomProviderHarness,
   DEFAULT_PROVIDER_ACCOUNT_ID,
   isProviderEnvironmentProvider,
   MAX_PROVIDER_ACCOUNTS,
@@ -566,7 +567,14 @@ function ProviderPage(props: PageProps) {
     if (option.lastError) return { status: "attention", label: t("provider.settings.status.error") };
     return { status: "connected", label: t("provider.status.connected") };
   };
+  const needsEndpoint = () =>
+    isCustomProviderHarness(props.option.id) &&
+    Boolean(props.onAddCustomProvider) &&
+    !(props.customProviders ?? []).some(
+      (endpoint) => (endpoint.harness ?? DEFAULT_CUSTOM_PROVIDER_HARNESS) === props.option.id,
+    );
   const subtitle = () => {
+    if (needsEndpoint()) return t("provider.settings.needsEndpoint");
     const use =
       usedBy().length === 0
         ? t("provider.settings.unused")
