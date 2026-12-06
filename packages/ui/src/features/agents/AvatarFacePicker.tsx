@@ -1,6 +1,7 @@
 import { Button } from "@openbot/ui";
 import { AVATAR_COLOR_CHOICES, type AvatarColorChoice } from "@openbot/ui/bloub-avatar";
-import { type ComponentProps, For } from "solid-js";
+import type { AvatarColor, AvatarHue } from "@openbot/contracts/ipc";
+import { For } from "solid-js";
 import { useText } from "../../text";
 import { AgentAvatar } from "./AgentAvatar";
 import { avatarColorChoiceLabel } from "./avatar-hue-label";
@@ -8,8 +9,8 @@ import { OPTIONAL_CHARACTER_SEEDS } from "./character-faces";
 
 export function AvatarFacePicker(props: {
   selectedSeed: string | null;
-  hue: ComponentProps<typeof AgentAvatar>["hue"];
-  color: ComponentProps<typeof AgentAvatar>["color"];
+  hue: AvatarHue | null;
+  color: AvatarColor | null | undefined;
   onPick: (seed: string) => void;
 }) {
   const { t } = useText();
