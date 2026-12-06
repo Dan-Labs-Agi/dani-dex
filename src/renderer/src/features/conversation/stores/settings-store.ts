@@ -19,7 +19,7 @@ function isCompleteRuntimeSettingsPatch(updates: AgentRuntimeSettingsPatch): upd
   return "provider" in updates && "model" in updates;
 }
 
-export interface SettingsStoreDeps {
+interface SettingsStoreDeps {
   props: ConversationProps;
   runtimeSettingsAttempts: Map<
     string,

@@ -3,7 +3,7 @@ import { createEffect, untrack } from "solid-js";
 const USAGE_AUTO_REFRESH_MS = 5 * 60_000;
 const USAGE_AUTO_REFRESH_CHECK_MS = 30_000;
 
-export interface UsageRefreshPollOptions {
+interface UsageRefreshPollOptions {
   target: () => string | null;
   refresh: (target: string) => void;
   refreshAtStart: boolean;

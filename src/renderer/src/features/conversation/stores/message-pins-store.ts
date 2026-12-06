@@ -7,7 +7,7 @@ import { createEffect, createMemo, createStore } from "solid-js";
 import { actionToast } from "../../../action-toast";
 import type { ConversationMessagePins, ConversationProps } from "../conversation-types";
 
-export interface MessagePinsStoreDeps {
+interface MessagePinsStoreDeps {
   props: ConversationProps;
 }
 

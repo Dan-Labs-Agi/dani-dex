@@ -263,7 +263,7 @@ function RouteLines(props: RoutesProps) {
   );
 }
 
-export interface VoiceServerDialogProps {
+interface VoiceServerDialogProps {
   saved: VoiceServerSettings | null;
   probe: (connection: VoiceServerConnection) => Promise<VoiceServerProbe>;
   onSave: (input: VoiceServerInput) => Promise<boolean>;

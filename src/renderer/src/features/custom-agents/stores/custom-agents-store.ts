@@ -16,7 +16,7 @@ interface CustomAgentsState {
   usage: CustomAgentUsage[];
 }
 
-export interface CustomAgentUsageRow {
+interface CustomAgentUsageRow {
   id: string;
   name: string;
   text: string;

@@ -12,7 +12,7 @@ export interface ServerInstallWatch {
 
 const knownServerIds = new Map<string, ReadonlySet<string>>();
 
-export interface ServerInstallChatCardProps {
+interface ServerInstallChatCardProps {
   messageId: string;
   name: string | null;
   expiresAt: number;

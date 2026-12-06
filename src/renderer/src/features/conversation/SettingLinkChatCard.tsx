@@ -35,7 +35,7 @@ const ADMIN_ONLY_REMOTE_AGENT_SETTINGS: ReadonlySet<AgentSettingLinkId> = new Se
   "agent.backup-models",
 ]);
 
-export interface SettingLinkChatCardProps {
+interface SettingLinkChatCardProps {
   settingId: SettingLinkId;
   agent: { id: string; name: string } | null;
   onOpenAgentSetting: (agentId: string, settingId: AgentSettingLinkId) => void;

@@ -8,7 +8,7 @@ import { marketplacePlugins } from "../settings/marketplace-plugin-source";
 import { conversationRuntime } from "./conversation-runtime";
 import { useConversationViewScope } from "./conversation-scope";
 
-export interface McpSignInChatCardProps {
+interface McpSignInChatCardProps {
   config: McpServerConfig;
   signedIn: boolean;
   onSignIn?: ((trigger: HTMLElement | null) => void) | undefined;

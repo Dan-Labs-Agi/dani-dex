@@ -20,7 +20,7 @@ import type { AgentThreadTabsState } from "./agent-thread-tabs";
 
 type PromptEvent = Extract<AgentEvent, { type: "prompt" }>;
 
-export interface ConversationThreadsInput {
+interface ConversationThreadsInput {
   agent: { id: string; updatedAt: string };
   tasks: AgentTasks;
   tabs: AgentThreadTabsState;
