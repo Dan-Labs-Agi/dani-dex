@@ -100,7 +100,7 @@ export function pastePreviewTracker(draftKey: string, setPastePreviews: SetPaste
   };
 }
 
-export interface ComposerActionsDeps {
+interface ComposerActionsDeps {
   props: ConversationProps;
   agentReady: () => boolean;
   attachmentBusy: (target?: ConversationTarget) => boolean;

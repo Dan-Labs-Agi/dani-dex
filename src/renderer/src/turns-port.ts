@@ -1,6 +1,6 @@
 import type { OpenBotDesktopApi } from "@openbot/contracts/ipc";
 
-export interface TurnsPort {
+interface TurnsPort {
   agent: Pick<
     OpenBotDesktopApi["agent"],
     | "cancelQueuedMessage"

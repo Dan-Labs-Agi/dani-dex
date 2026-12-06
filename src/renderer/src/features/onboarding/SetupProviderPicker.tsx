@@ -68,11 +68,11 @@ export interface SetupProviderProps {
   takenAgentIds?: readonly string[] | undefined;
 }
 
-export interface SetupProviderOptions {
+interface SetupProviderOptions {
   includeFree?: () => boolean;
 }
 
-export interface SetupProviderChoice {
+interface SetupProviderChoice {
   provider: AgentProviderId | null;
   customModel: () => AgentModelId | null;
 }
@@ -573,7 +573,7 @@ function planRowIds(listed: readonly ProviderPickerOption[]): AgentProviderId[] 
   return listed.map((option) => option.id).filter((id) => id !== FREE_PROVIDER);
 }
 
-export interface SetupProviderPickerProps {
+interface SetupProviderPickerProps {
   providers: SetupProviders;
   ariaLabel: string;
   label: string;

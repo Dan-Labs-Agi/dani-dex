@@ -23,7 +23,7 @@ const NO_TABS: AgentThreadTabs = { open: [], active: null, side: [] };
 const BEFORE_ANY_THREAD = new Date(0).toISOString();
 const OTHER_WINDOW_DELAY_MS = 5_000;
 
-export interface AgentThreadTabsOptions {
+interface AgentThreadTabsOptions {
   serverId: () => string;
   activeAgentId: () => string | undefined;
   tasks: AgentTasks;
@@ -471,7 +471,7 @@ export function createAgentThreadTabs(options: AgentThreadTabsOptions) {
   };
 }
 
-export interface ThreadMessageFocus {
+interface ThreadMessageFocus {
   taskId: string;
   messageId: string;
   nonce: number;

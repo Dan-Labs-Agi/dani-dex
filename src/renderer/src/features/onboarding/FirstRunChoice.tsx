@@ -6,7 +6,7 @@ import { createUniqueId, For, Show } from "solid-js";
 import { AnalyticsConsentRow, ConsentNotice } from "./AnalyticsConsent";
 import type { OnboardingAvatarVariant } from "./onboarding-avatars";
 
-export interface FirstRunChoiceProps {
+interface FirstRunChoiceProps {
   team: readonly OnboardingAvatarVariant[];
   disabled: boolean;
   loading: boolean;

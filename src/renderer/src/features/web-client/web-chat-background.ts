@@ -4,7 +4,7 @@ import { applyChatBackground } from "../../chat-background";
 
 const STORAGE_KEY = "openbot.web.chat-background";
 
-export interface WebChatBackground {
+interface WebChatBackground {
   chatBackgroundLight: ChatBackgroundColor | null;
   chatBackgroundDark: ChatBackgroundColor | null;
 }

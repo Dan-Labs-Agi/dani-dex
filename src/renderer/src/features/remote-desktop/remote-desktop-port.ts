@@ -1,6 +1,6 @@
 import type { OpenBotDesktopApi } from "@openbot/contracts/ipc";
 
-export interface RemoteDesktopPort {
+interface RemoteDesktopPort {
   remoteDesktop: Pick<
     OpenBotDesktopApi["remoteDesktop"],
     "connect" | "disconnect" | "list" | "onEvent" | "selectDisplay"

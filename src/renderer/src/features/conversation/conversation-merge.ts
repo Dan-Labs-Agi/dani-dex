@@ -1,6 +1,6 @@
 import type { ConversationPage } from "@openbot/contracts/ipc";
 
-export type ConversationPageMerge = "replace" | "older" | "latest";
+type ConversationPageMerge = "replace" | "older" | "latest";
 
 export function mergeConversationPage<Message extends { id: string }>(
   loaded: readonly Message[],

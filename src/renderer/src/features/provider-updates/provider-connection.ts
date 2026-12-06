@@ -79,7 +79,7 @@ function waitForNextPoll(): Promise<void> {
   return new Promise((resolve) => window.setTimeout(resolve, HOST_SIGN_IN_POLL_MS));
 }
 
-export interface ProviderConnectionOptions {
+interface ProviderConnectionOptions {
   agentStatus: () => AgentStatus;
   applyStatus: (status: AgentStatus) => void;
   target: () => ProviderCodeLoginTarget;
@@ -94,7 +94,7 @@ export interface ProviderConnectionOptions {
   };
 }
 
-export interface ProviderConnectionController extends ProviderConnectionApi {
+interface ProviderConnectionController extends ProviderConnectionApi {
   connectAccount: (provider: AgentProviderId, accountId: string | null) => void;
   connectAccountWithCode: (provider: AgentProviderId, accountId: string | null) => void;
 }

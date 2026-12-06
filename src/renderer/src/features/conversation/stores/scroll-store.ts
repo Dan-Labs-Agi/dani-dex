@@ -56,7 +56,7 @@ interface ScrollStickyState {
   followReaderScroll: (element: HTMLDivElement) => void;
 }
 
-export interface ScrollStoreDeps {
+interface ScrollStoreDeps {
   props: ConversationProps;
   markingRead: () => boolean;
   setMarkingRead: (reading: boolean) => void;

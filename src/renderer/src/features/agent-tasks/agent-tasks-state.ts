@@ -16,7 +16,7 @@ import { isQuietSteerRefusal } from "../../quiet-steer-refusal";
 import { createScopeGuard } from "../../scope-lifetime";
 import type { AgentTasksPort } from "./agent-tasks-port";
 
-export type AgentTaskEvent = Extract<
+type AgentTaskEvent = Extract<
   AgentEvent,
   { type: "agent-tasks-changed" | "agent-task-conversation" | "agent-task-conversation-delta" }
 >;

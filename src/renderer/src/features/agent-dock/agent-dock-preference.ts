@@ -12,7 +12,7 @@ import { z } from "zod";
 
 export type AgentDockPlacement = "screen" | "window";
 
-export interface AgentDockPreference {
+interface AgentDockPreference {
   shown: boolean;
   placement: AgentDockPlacement;
   display: AgentDockDisplay;

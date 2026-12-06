@@ -1,7 +1,7 @@
 import { useText } from "@openbot/ui/text";
 import { SetupProviderPicker, type SetupProviders } from "./SetupProviderPicker";
 
-export interface FirstRunPlanStepProps {
+interface FirstRunPlanStepProps {
   providers: SetupProviders;
   disabled: boolean;
   menuMount: HTMLElement | undefined;

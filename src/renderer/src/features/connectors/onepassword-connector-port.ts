@@ -10,7 +10,7 @@ export function onePasswordConnectorPort(): OnePasswordConnectorPort {
   return window.openbot.onePasswordConnector;
 }
 
-export type HostOnePasswordActions = Pick<OnePasswordConnectorPort, "status" | "connectWithToken" | "disconnect">;
+type HostOnePasswordActions = Pick<OnePasswordConnectorPort, "status" | "connectWithToken" | "disconnect">;
 
 const HOST_POLL_MS = 2_000;
 const HOST_POLL_LIMIT = 15;

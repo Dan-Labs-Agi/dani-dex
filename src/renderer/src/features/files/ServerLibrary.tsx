@@ -43,7 +43,7 @@ interface Viewing {
   origin: HTMLElement | undefined;
 }
 
-export interface ServerLibraryProps {
+interface ServerLibraryProps {
   serverId: string;
   server: ServerSummary | undefined;
   calls: () => FilesPort;

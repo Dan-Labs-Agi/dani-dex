@@ -4,7 +4,7 @@ import { createEffect, createStore, untrack } from "solid-js";
 import { actionToast } from "../../action-toast";
 import type { FilesPort } from "./files-port";
 
-export interface ServerBackgroundProcessesTarget {
+interface ServerBackgroundProcessesTarget {
   serverId: string;
   shown: boolean;
 }

@@ -3,7 +3,7 @@ import type { AgentProfile } from "@openbot/ui/data";
 import type { SidebarApproval, SidebarAttention } from "@openbot/ui/features/sidebar/sidebar-agent-states";
 import { attentionAgentId, type PendingAttentionPrompts } from "./agent-runtime-snapshot";
 
-export interface AgentThreadAttentionInput {
+interface AgentThreadAttentionInput {
   agents: readonly Pick<AgentProfile, "id" | "threadId">[];
   pendingPrompts: PendingAttentionPrompts;
   approvals: readonly AgentApproval[];

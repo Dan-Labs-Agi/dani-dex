@@ -1,4 +1,4 @@
-export interface RendererPerfSink {
+interface RendererPerfSink {
   count(key: string, amount: number): void;
 }
 

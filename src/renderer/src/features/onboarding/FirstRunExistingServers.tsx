@@ -7,7 +7,7 @@ import { ConsentNotice } from "./AnalyticsConsent";
 
 export type FirstRunServer = Pick<ServerSummary, "id" | "name" | "state" | "logoUrl" | "appearance">;
 
-export interface FirstRunExistingServersProps {
+interface FirstRunExistingServersProps {
   servers: readonly FirstRunServer[];
   opening: string | null;
   disabled: boolean;

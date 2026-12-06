@@ -36,7 +36,7 @@ function thoughtTitle(text: string): string {
     .slice(0, 120);
 }
 
-export interface TraceLabels {
+interface TraceLabels {
   agent: string;
   thinking: string;
   answer: string;

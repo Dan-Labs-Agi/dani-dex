@@ -133,7 +133,7 @@ import type { GitHubConnectorPort } from "../connectors/github-connector-port";
 import { checkPicture, keptPicture, libraryPictures, type WorkflowHost } from "../workflows/workflows-port";
 import { openWebLink } from "./web-attachments";
 
-export interface WebWorkflowHostOptions {
+interface WebWorkflowHostOptions {
   request: () => TeamApiRequest;
   capabilities: () => readonly string[];
   admin: () => boolean;

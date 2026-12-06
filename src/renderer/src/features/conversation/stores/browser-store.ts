@@ -22,12 +22,12 @@ import { conversationPort } from "../conversation-port";
 import { conversationRuntime } from "../conversation-runtime";
 import type { ConversationProps, ConversationTarget, RightPanelMode } from "../conversation-types";
 
-export interface BrowserTakeoverPreviewState {
+interface BrowserTakeoverPreviewState {
   status: "idle" | "loading" | "ready" | "failed";
   preview: BrowserPreview | null;
 }
 
-export interface BrowserTakeoverResolutionState {
+interface BrowserTakeoverResolutionState {
   decision: "complete" | "cancel";
   tab: BrowserTab | undefined;
   preview: BrowserPreview | null;
@@ -36,7 +36,7 @@ export interface BrowserTakeoverResolutionState {
   signInBlocked?: { server: string; signingIn: boolean } | undefined;
 }
 
-export interface LocalSignIn {
+interface LocalSignIn {
   tabId: string;
   url: string;
   site: string;
@@ -84,7 +84,7 @@ interface BrowserPanels {
   closeBrowserPane: () => void;
 }
 
-export interface BrowserStoreDeps {
+interface BrowserStoreDeps {
   props: ConversationProps;
   browserOpenRequests: Map<
     string,
