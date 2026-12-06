@@ -33,9 +33,9 @@ describe("ACP client contract", () => {
     const tool = { type: "function", name: "open", inputSchema: { type: "object" } };
     expect(isDynamicToolNamespace({ type: "namespace", name: "browser", tools: [tool] })).toBe(true);
     expect(isDynamicToolNamespace({ type: "namespace", name: "browser", tools: [{ ...tool, name: 1 }] })).toBe(false);
-    expect(isDynamicToolNamespace({ type: "namespace", name: "browser", tools: [{ ...tool, inputSchema: null }] })).toBe(
-      false,
-    );
+    expect(
+      isDynamicToolNamespace({ type: "namespace", name: "browser", tools: [{ ...tool, inputSchema: null }] }),
+    ).toBe(false);
     expect(isDynamicToolNamespace({ type: "tool", name: "browser", tools: [] })).toBe(false);
     expect(isDynamicToolNamespace(null)).toBe(false);
   });
