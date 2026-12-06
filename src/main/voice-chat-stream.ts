@@ -1,6 +1,9 @@
 export const OPENCODE_ZEN_URL = "https://opencode.ai/zen/v1/chat/completions";
 export const KILO_GATEWAY_URL = "https://ai-gateway.kilo.ai/api/v1/chat/completions";
 
+export const GROQ_CHAT_URL = "https://api.groq.com/openai/v1/chat/completions";
+export const GEMINI_CHAT_URL = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions";
+
 export type ChatFetch = (input: string, init: RequestInit) => Promise<Response>;
 
 export interface ChatStreamRequest {

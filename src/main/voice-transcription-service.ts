@@ -294,6 +294,11 @@ export class VoiceTranscriptionService extends EventEmitter<VoiceTranscriptionEv
       }).pipe(Effect.forkIn(this.#scope, { startImmediately: true }), Effect.flatMap(Fiber.join)),
   );
 
+  /** The saved key for a provider, or null. Used by chat replies that share the dictation key. */
+  apiKey(provider: DictationKeyProvider): string | null {
+    return this.#apiKeys[provider].get();
+  }
+
   readonly setApiKey = Effect.fn("VoiceTranscription.setApiKey")(function* (
     this: VoiceTranscriptionService,
     provider: DictationKeyProvider,

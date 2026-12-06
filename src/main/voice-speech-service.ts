@@ -94,6 +94,11 @@ export class VoiceSpeechService extends EventEmitter<VoiceSpeechEvents> {
     });
   }
 
+  /** The saved key for a provider, or null. Used by chat replies that share the speech key. */
+  apiKey(provider: SpeechKeyProvider): string | null {
+    return this.#apiKeys[provider].get();
+  }
+
   getSettings(): SpeechSettings {
     return this.#preferences.get();
   }

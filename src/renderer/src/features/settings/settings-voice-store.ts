@@ -1,6 +1,7 @@
 import {
   type CodexLiveVoice,
   type DictationKeyProvider,
+  type DuplexChatModel,
   ELEVENLABS_VOICE_MODEL_ID,
   type ElevenLabsSpeechVoice,
   isSpeechLanguage,
@@ -266,6 +267,10 @@ export function createSettingsVoiceStore(active: () => boolean) {
     void saveSpeech({ turnPauseMs });
   }
 
+  function setDuplexChat(duplexChat: DuplexChatModel): void {
+    void saveSpeech({ duplexChat });
+  }
+
   function supertonicMissing(): boolean {
     const phase = state.speech.status?.phase;
     return state.speech.settings?.modelId === SPEECH_MODEL_ID && (phase === "missing" || phase === "error");
@@ -368,6 +373,7 @@ export function createSettingsVoiceStore(active: () => boolean) {
     setCodexLive,
     setCodexLiveVoice,
     setTurnPause,
+    setDuplexChat,
     setSpeechVoice: (voice: SpeechVoice) =>
       void saveSpeech({ voice }).then((saved) =>
         desktopAnalytics.track("speech_settings_action", {

@@ -745,6 +745,12 @@ export const messages = defineMessages("settings", {
   "settings.voice.duplex.title": "Full-duplex voice (beta)",
   "settings.voice.duplex.description":
     "Talk and listen at the same time. Speak over a reply to cut it off. Uses the free OpenCode chat tier.",
+  "settings.voice.duplexChat.title": "Full-duplex chat model",
+  "settings.voice.duplexChat.description":
+    "The chat model that answers in a full-duplex voice conversation. OpenCode is free. Groq and Gemini use your own API key.",
+  "settings.voice.duplexChat.model.opencode": "OpenCode (free)",
+  "settings.voice.duplexChat.model.groq": "Groq (your key)",
+  "settings.voice.duplexChat.model.gemini": "Gemini (your key)",
   "settings.voice.speech.readReplies.title": "Read replies aloud",
   "settings.voice.speech.readReplies.description":
     "When you dictate a message, the reply is read aloud. Dictate again to stop it.",

@@ -97,6 +97,7 @@ import {
   isDetectedAcpAgent,
   isDetectedModelServer,
   isDiscoverModelsResult,
+  isDuplexChatModel,
   isElevenLabsSpeechVoice,
   isPlanStartAfterMs,
   isProviderDetectionSettings,
@@ -643,7 +644,7 @@ export function decodeSpeechModelStatus(value: unknown): SpeechModelStatus {
 
 export function decodeSpeechSettings(value: unknown): SpeechSettings {
   const settings = decodeRecord(value, "speech settings");
-  const { modelId, voice, elevenLabsVoice, xaiVoice, speed, codexLiveVoice, turnPauseMs } = settings;
+  const { modelId, voice, elevenLabsVoice, xaiVoice, speed, codexLiveVoice, turnPauseMs, duplexChat } = settings;
   if (
     !isSpeechModelId(modelId) ||
     !isSpeechVoice(voice) ||
@@ -651,7 +652,8 @@ export function decodeSpeechSettings(value: unknown): SpeechSettings {
     !isXaiSpeechVoice(xaiVoice) ||
     !isSpeechSpeed(speed) ||
     !(codexLiveVoice === null || isCodexLiveVoice(codexLiveVoice)) ||
-    !isVoiceTurnPause(turnPauseMs)
+    !isVoiceTurnPause(turnPauseMs) ||
+    !isDuplexChatModel(duplexChat)
   )
     throw new Error("Invalid speech settings.");
   return {
@@ -665,6 +667,7 @@ export function decodeSpeechSettings(value: unknown): SpeechSettings {
     codexLive: requiredBoolean(settings, "codexLive"),
     codexLiveVoice,
     turnPauseMs,
+    duplexChat,
   };
 }
 

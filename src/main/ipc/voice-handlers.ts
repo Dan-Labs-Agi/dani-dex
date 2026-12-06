@@ -1,5 +1,6 @@
 import type {
   DraftAttachment,
+  DuplexChatModel,
   SpeechAudio,
   SpeechModelStatus,
   SpeechSettings,
@@ -28,7 +29,7 @@ import { liveVoiceOf } from "../live-voice-choice";
 import { acceptEmpty } from "../remote-host-decoding";
 import type { RemoteServerManager } from "../remote-server-manager";
 import { voiceLiveEventFromWire } from "../team-api/route-live-voice";
-import { OPENCODE_ZEN_URL, streamChat } from "../voice-chat-stream";
+import { GEMINI_CHAT_URL, GROQ_CHAT_URL, OPENCODE_ZEN_URL, streamChat } from "../voice-chat-stream";
 import type { VoiceServerService } from "../voice-server-service";
 import type { VoiceSpeechService } from "../voice-speech-service";
 import type { VoiceTranscriptionService } from "../voice-transcription-service";
@@ -55,6 +56,23 @@ import {
 
 const VOICE_CHAT_MODEL = "mimo-v2.6-flash-free";
 const VOICE_CHAT_SYSTEM = "You are Dani, a voice assistant. Answer in one or two short spoken sentences.";
+
+const DUPLEX_CHAT_TARGETS = {
+  groq: { url: GROQ_CHAT_URL, model: "llama-3.3-70b-versatile", name: "Groq" },
+  gemini: { url: GEMINI_CHAT_URL, model: "gemini-3.5-flash-lite", name: "Google Gemini" },
+} as const;
+
+/** Where a full-duplex reply is generated. OpenCode free needs no key; the others use the key saved for dictation or spoken replies. */
+function duplexChatTarget(
+  choice: DuplexChatModel,
+  keys: Record<"groq" | "gemini", string | null>,
+): { url: string; key: string; model: string } {
+  if (choice === "opencode") return { url: OPENCODE_ZEN_URL, key: "public", model: VOICE_CHAT_MODEL };
+  const target = DUPLEX_CHAT_TARGETS[choice];
+  const key = keys[choice];
+  if (!key) throw new Error(sourceText("error.voice.cloud.keyRequired", { provider: target.name }));
+  return { url: target.url, key, model: target.model };
+}
 
 export interface VoiceIpcDependencies {
   voice: VoiceTranscriptionService;
@@ -198,10 +216,14 @@ export function voiceIpcHandlers({
       warmSpeech: handler((): Promise<void> => (server.speaks() ? Promise.resolve() : runCauseEffect(speech.warm()))),
       chatReply: payloadHandler(parseVoiceChatInput, async ({ text }): Promise<VoiceChatReply> => {
         const pieces: string[] = [];
+        const target = duplexChatTarget(speech.getSettings().duplexChat, {
+          groq: voice.apiKey("groq"),
+          gemini: speech.apiKey("gemini"),
+        });
         for await (const piece of streamChat(fetch, {
-          url: OPENCODE_ZEN_URL,
-          key: "public",
-          model: VOICE_CHAT_MODEL,
+          url: target.url,
+          key: target.key,
+          model: target.model,
           system: VOICE_CHAT_SYSTEM,
           user: text,
           signal: AbortSignal.timeout(30_000),
