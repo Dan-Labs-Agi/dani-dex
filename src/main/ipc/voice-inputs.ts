@@ -1,6 +1,7 @@
 import {
   isCodexLiveVoice,
   isDictationKeyProvider,
+  isDuplexChatModel,
   isElevenLabsSpeechVoice,
   isSpeechKeyProvider,
   isSpeechLanguage,
@@ -142,7 +143,8 @@ export function parseSpeechSettings(input: unknown): SpeechSettings {
     !isSpeechSpeed(input.speed) ||
     typeof input.codexLive !== "boolean" ||
     !(input.codexLiveVoice === null || isCodexLiveVoice(input.codexLiveVoice)) ||
-    !isVoiceTurnPause(input.turnPauseMs)
+    !isVoiceTurnPause(input.turnPauseMs) ||
+    !isDuplexChatModel(input.duplexChat)
   ) {
     throw new Error("Speech settings need a known model, voice, speed and pause.");
   }
@@ -157,6 +159,7 @@ export function parseSpeechSettings(input: unknown): SpeechSettings {
     codexLive: input.codexLive,
     codexLiveVoice: input.codexLiveVoice,
     turnPauseMs: input.turnPauseMs,
+    duplexChat: input.duplexChat,
   };
 }
 

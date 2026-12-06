@@ -5,6 +5,8 @@ import {
   type CodexLiveVoice,
   cloudSpeechModel,
   type DictationKeyProvider,
+  DUPLEX_CHAT_MODELS,
+  type DuplexChatModel,
   ELEVENLABS_SPEECH_VOICES,
   ELEVENLABS_VOICE_MODEL_ID,
   isElevenLabsSpeechVoice,
@@ -258,6 +260,12 @@ export function SettingsVoiceTab(props: SettingsVoiceTabProps) {
   const speech = () => props.store.state.speech;
   const pauseName = (pause: VoiceTurnPause) =>
     t("settings.voice.pause.seconds", { seconds: format.number(pause / 1_000) });
+  const DUPLEX_CHAT_NAMES = {
+    opencode: "settings.voice.duplexChat.model.opencode",
+    groq: "settings.voice.duplexChat.model.groq",
+    gemini: "settings.voice.duplexChat.model.gemini",
+  } as const satisfies Record<DuplexChatModel, AppTextKey>;
+  const duplexChatName = (model: DuplexChatModel) => t(DUPLEX_CHAT_NAMES[model]);
   const voiceName = (voice: SpeechVoice) =>
     t(voice.startsWith("F") ? "settings.voice.speech.voice.female" : "settings.voice.speech.voice.male", {
       number: voice.slice(1),
@@ -540,6 +548,35 @@ export function SettingsVoiceTab(props: SettingsVoiceTabProps) {
             label={t("settings.voice.duplex.title")}
             description={t("settings.voice.duplex.description")}
           />
+          <Item data-settings-row="settings.voice.duplexChat.title" class="settings-modal-row">
+            <ItemContent>
+              <ItemTitle>{t("settings.voice.duplexChat.title")}</ItemTitle>
+              <ItemDescription>{t("settings.voice.duplexChat.description")}</ItemDescription>
+            </ItemContent>
+            <ItemActions>
+              <Select<DuplexChatModel>
+                class="settings-modal-select"
+                options={[...DUPLEX_CHAT_MODELS]}
+                value={speech().settings?.duplexChat ?? null}
+                onChange={(next) => next && props.store.setDuplexChat(next)}
+                disabled={!speech().settings}
+                placement="bottom-end"
+                itemComponent={(selectProps) => (
+                  <SelectItem item={selectProps.item}>{duplexChatName(selectProps.item.rawValue)}</SelectItem>
+                )}
+              >
+                <SelectTrigger size="sm" aria-label={t("settings.voice.duplexChat.title")}>
+                  <SelectValue<DuplexChatModel>>
+                    {(state) => {
+                      const model = state.selectedOption();
+                      return model && duplexChatName(model);
+                    }}
+                  </SelectValue>
+                </SelectTrigger>
+                <SelectContent mount={props.selectMount} />
+              </Select>
+            </ItemActions>
+          </Item>
           <SwitchField
             data-settings-row="settings.voice.speech.readReplies.title"
             checked={speech().settings?.readReplies ?? false}

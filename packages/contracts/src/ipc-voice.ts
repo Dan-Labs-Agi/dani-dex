@@ -566,6 +566,13 @@ export function nextSpeechSpeed(speed: number): SpeechSpeed {
   return SPEECH_SPEED_CYCLE[(index + 1) % SPEECH_SPEED_CYCLE.length] ?? 1;
 }
 
+export const DUPLEX_CHAT_MODELS = ["opencode", "groq", "gemini"] as const;
+export type DuplexChatModel = (typeof DUPLEX_CHAT_MODELS)[number];
+
+export function isDuplexChatModel(value: unknown): value is DuplexChatModel {
+  return isOneOf(DUPLEX_CHAT_MODELS, value);
+}
+
 export interface SpeechSettings {
   readReplies: boolean;
   modelId: SpeechModelId;
@@ -577,6 +584,8 @@ export interface SpeechSettings {
   codexLive: boolean;
   codexLiveVoice: CodexLiveVoice | null;
   turnPauseMs: VoiceTurnPause;
+  /** Which chat model answers in full-duplex voice. */
+  duplexChat: DuplexChatModel;
 }
 
 export const DEFAULT_SPEECH_SETTINGS: SpeechSettings = {
@@ -590,6 +599,7 @@ export const DEFAULT_SPEECH_SETTINGS: SpeechSettings = {
   codexLive: false,
   codexLiveVoice: null,
   turnPauseMs: VOICE_TURN_PAUSES[0],
+  duplexChat: "opencode",
 };
 
 export const CODEX_LIVE_VOICES = [

@@ -1,6 +1,7 @@
 import {
   DEFAULT_SPEECH_SETTINGS,
   isCodexLiveVoice,
+  isDuplexChatModel,
   isElevenLabsSpeechVoice,
   isSpeechModelId,
   isSpeechSpeed,
@@ -44,6 +45,9 @@ export class SpeechPreferenceStore {
                 speed: isSpeechSpeed(parsed.speed) ? parsed.speed : DEFAULT_SPEECH_SETTINGS.speed,
                 codexLive: parsed.codexLive === true,
                 codexLiveVoice: isCodexLiveVoice(parsed.codexLiveVoice) ? parsed.codexLiveVoice : null,
+                duplexChat: isDuplexChatModel(parsed.duplexChat)
+                  ? parsed.duplexChat
+                  : DEFAULT_SPEECH_SETTINGS.duplexChat,
                 turnPauseMs: isVoiceTurnPause(parsed.turnPauseMs)
                   ? parsed.turnPauseMs
                   : DEFAULT_SPEECH_SETTINGS.turnPauseMs,
@@ -74,6 +78,7 @@ export class SpeechPreferenceStore {
       codexLive: input.codexLive,
       codexLiveVoice: input.codexLiveVoice,
       turnPauseMs: input.turnPauseMs,
+      duplexChat: input.duplexChat,
     };
     yield* this.#writes.withPermit(
       Effect.uninterruptible(
