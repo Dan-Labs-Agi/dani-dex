@@ -47,7 +47,8 @@ const readAppearancePreference = Effect.fn("AppearancePreference.read")(function
         return { ...DEFAULT_PREFERENCE, themeChosen: true };
       return {
         appearance: parsed.appearance,
-        transparentWindow: parsed.transparentWindow === true,
+        transparentWindow:
+          typeof parsed.transparentWindow === "boolean" ? parsed.transparentWindow : DEFAULT_TRANSPARENT_WINDOW,
         palette: isAppThemePaletteId(parsed.palette) ? parsed.palette : null,
         chatBackgroundLight: isChatBackgroundColor(parsed.chatBackgroundLight) ? parsed.chatBackgroundLight : null,
         chatBackgroundDark: isChatBackgroundColor(parsed.chatBackgroundDark) ? parsed.chatBackgroundDark : null,
