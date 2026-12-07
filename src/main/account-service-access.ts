@@ -57,6 +57,7 @@ export function createCentralAuthManager(options: {
   return new CentralAuthManager({
     apiUrl,
     mobileConnectApiUrl: readMobileConnectApiUrl(process.env.OPENBOT_MOBILE_AUTH_API_URL, apiUrl),
+    showDevelopmentCode: !app.isPackaged,
     storagePath: join(app.getPath("userData"), CENTRAL_AUTH_FILE),
     fetch: accountServiceFetch,
     ...safeStorageCipher("error.app.macSecureStorageUnavailable"),

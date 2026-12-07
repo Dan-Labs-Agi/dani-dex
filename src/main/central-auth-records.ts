@@ -333,3 +333,8 @@ export function decodeSessionResponse(value: unknown): SessionResponse {
     user: decodeCentralAuthUser(record.user),
   };
 }
+
+/** The development sign-in code is only ever kept for an unpackaged (development) build. */
+export function visibleDevelopmentCode(code: string | undefined, show: boolean): string | undefined {
+  return show && code ? code : undefined;
+}

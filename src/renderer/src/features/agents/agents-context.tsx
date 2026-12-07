@@ -15,6 +15,8 @@ import { PROVIDER_ACCOUNTS_CAPABILITY } from "@openbot/contracts/team-protocol/p
 import type { AgentProfile } from "@openbot/ui/data";
 import type { CreationPreference, DevelopmentCreation } from "@openbot/ui/features/agents/agent-creation-model";
 import { createFirstAgentDraft, type FirstAgentDraft } from "@openbot/ui/features/agents/FirstAgentSetup";
+import { agentMemoriesPort } from "../conversation/memories-port";
+import { flushPendingContext, pendingContextCount } from "../onboarding/pending-context-import";
 import { createEffect, createMemo, createSignal, untrack } from "solid-js";
 import { desktopAnalytics } from "../../analytics";
 import { FALLBACK_STATUS } from "../../app-defaults";
@@ -105,6 +107,14 @@ const Agents = createSimpleContext({
       return { providerAvailable: (provider) => available.has(provider) };
     });
     createEffect(providerStatus, hostAccounts.schedule);
+    // Context imported during first-run is held until the first agent exists, then saved to its memories.
+    createEffect(
+      () => (agentListSettled() ? agentList()[0] : undefined),
+      (first) => {
+        if (!first || pendingContextCount() === 0) return;
+        untrack(() => void flushPendingContext(agentMemoriesPort(first.id, first.name, null)).catch(() => undefined));
+      },
+    );
     let openedAgentChatId: string | null = null;
     const hiddenAgentIds = new Set<string>();
     const [userHiddenAgents, setUserHiddenAgents] = createSignal<HiddenAgent[]>([]);

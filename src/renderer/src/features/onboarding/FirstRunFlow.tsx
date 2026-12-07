@@ -8,6 +8,7 @@ import { ComputerUseSetup } from "../computer-use/ComputerUseSetup";
 import { FirstRunChoice, FirstRunTeam } from "./FirstRunChoice";
 import { FirstRunExistingServers, type FirstRunServer } from "./FirstRunExistingServers";
 import { FirstRunLaunch } from "./FirstRunLaunch";
+import { FirstRunContextStep } from "./FirstRunContextStep";
 import { FirstRunPlanStep } from "./FirstRunPlanStep";
 import { firstRunTransition } from "./first-run-transition";
 import { OnboardingComputerVisual } from "./OnboardingComputerVisual";
@@ -33,7 +34,7 @@ const TEAM_SIZE = 7;
 const TERMS_URL = "https://dani.danlab.dev/terms";
 const PRIVACY_URL = "https://dani.danlab.dev/privacy";
 
-type FirstRunStep = "choose" | "plan" | "computer";
+type FirstRunStep = "choose" | "plan" | "context" | "computer";
 type FirstRunPath = "free" | "plan" | null;
 
 interface FirstRunState {
@@ -80,7 +81,7 @@ export function FirstRunFlow(props: FirstRunFlowProps) {
 
   const stepsFor = (path: FirstRunPath): FirstRunStep[] => {
     const permissions: FirstRunStep[] = props.platform === "darwin" ? ["computer"] : [];
-    return path === "plan" ? ["choose", "plan", ...permissions] : ["choose", ...permissions];
+    return path === "plan" ? ["choose", "plan", "context", ...permissions] : ["choose", "context", ...permissions];
   };
   const steps = () => stepsFor(state.path);
   const stepNumber = () => steps().indexOf(state.step) + 1;
@@ -409,6 +410,10 @@ export function FirstRunFlow(props: FirstRunFlowProps) {
 
               <Match when={state.step === "plan"}>
                 <FirstRunPlanStep providers={providers} disabled={busy()} menuMount={screenElement()} />
+              </Match>
+
+              <Match when={state.step === "context"}>
+                <FirstRunContextStep />
               </Match>
 
               <Match when={state.step === "computer"}>
