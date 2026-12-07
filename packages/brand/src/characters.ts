@@ -55,5 +55,7 @@ export function characterIndex(seed: string): number {
 }
 
 export function characterKitEntry(seed: string): CharacterKitEntry {
-  return CHARACTER_KIT[characterIndex(seed)] ?? CHARACTER_KIT[1] ?? { id: "sprout", name: "Sprout", hue: 181, crown: false };
+  return (
+    CHARACTER_KIT[characterIndex(seed)] ?? CHARACTER_KIT[1] ?? { id: "sprout", name: "Sprout", hue: 181, crown: false }
+  );
 }
