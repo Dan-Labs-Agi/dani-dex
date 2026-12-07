@@ -6,23 +6,10 @@ import { createEffect, createMemo, createSignal, Show } from "solid-js";
 import daniChief from "../../assets/plush/dani-chief.webp";
 import type { AvatarMotion, SupportedAvatarSilhouetteId } from "../../bloub-avatar";
 import type { AgentProfile } from "../../data";
+import { agentTargetHue } from "./agent-colour";
 import { CHIEF_SEED, characterSpritesFor } from "./character-faces";
 
 const MOTION_CLASS = { idle: "agent-avatar-motion-idle", hover: "agent-avatar-motion-hover" } as const;
-
-function hexHue(color: string): number | null {
-  const match = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(color);
-  if (!match) return null;
-  const [r = 0, g = 0, b = 0] = [match[1], match[2], match[3]].map((part) => Number.parseInt(part ?? "0", 16) / 255);
-  const max = Math.max(r, g, b);
-  const delta = max - Math.min(r, g, b);
-  if (delta < 0.04) return null;
-  let hue = 0;
-  if (max === r) hue = ((g - b) / delta) % 6;
-  else if (max === g) hue = (b - r) / delta + 2;
-  else hue = (r - g) / delta + 4;
-  return (hue * 60 + 360) % 360;
-}
 
 function hashPhase(seed: string): number {
   let hash = 0;
@@ -68,13 +55,8 @@ export function AgentAvatar(props: AgentAvatarProps) {
     },
   );
   const sprites = createMemo(() => characterSpritesFor(seed()));
-  const targetHue = (): number | null => {
-    const color = props.color ?? props.agent?.avatarColor ?? null;
-    const fromColor = color ? hexHue(color) : null;
-    if (fromColor !== null) return fromColor;
-    const hue = props.hue ?? props.agent?.avatarHue ?? null;
-    return typeof hue === "number" ? hue : null;
-  };
+  const targetHue = (): number | null =>
+    agentTargetHue(seed(), props.hue ?? props.agent?.avatarHue ?? null, props.color ?? props.agent?.avatarColor ?? null);
   const tint = () => {
     const target = targetHue();
     return target === null ? "none" : `hue-rotate(${Math.round(target - sprites().hue)}deg)`;
