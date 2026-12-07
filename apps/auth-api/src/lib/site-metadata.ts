@@ -6,8 +6,8 @@ export const OPENBOT_SITE_TITLE = "dani-dex: Run a team of AI agents on your com
 export const OPENBOT_SITE_DESCRIPTION =
   "A free desktop app that runs AI agents as a team on your own computer, with the ChatGPT, Claude, Gemini or Grok plan you already pay for, or your own model.";
 export const OPENBOT_SOCIAL_IMAGE_URL = `${OPENBOT_SITE_URL}openbot-social.png`;
-export const OPENBOT_X_HANDLE = "@OpenBot_";
-const OPENBOT_X_URL = "https://x.com/OpenBot_";
+export const OPENBOT_X_HANDLE = "@dan2agi";
+const OPENBOT_X_URL = "https://x.com/dan2agi";
 const OPENBOT_REPOSITORY_URL = "https://github.com/Dan-Labs-Agi/dani-dex";
 const OPENBOT_PRODUCT_HUNT_URL = "https://www.producthunt.com/products/openbot-3";
 const OPENBOT_LICENSE_URL = "https://polyformproject.org/licenses/noncommercial/1.0.0/";
@@ -113,7 +113,7 @@ export function openBotSoftwareApplication(facts: OpenBotApplicationFacts) {
     screenshot: facts.screenshot,
     license: OPENBOT_LICENSE_URL,
     publisher: { "@id": OPENBOT_ORGANIZATION_ID },
-    sameAs: [OPENBOT_REPOSITORY_URL, OPENBOT_PRODUCT_HUNT_URL],
+    sameAs: [OPENBOT_REPOSITORY_URL, OPENBOT_X_URL, OPENBOT_LINKS.linkedin, OPENBOT_PRODUCT_HUNT_URL],
   } as const;
 }
 
@@ -126,17 +126,7 @@ const OPENBOT_ORGANIZATION = {
   name: "dani-dex",
   url: OPENBOT_SITE_URL,
   logo: OPENBOT_LOGO_URL,
-  sameAs: [
-    OPENBOT_REPOSITORY_URL,
-    OPENBOT_X_URL,
-    OPENBOT_LINKS.threads,
-    OPENBOT_LINKS.linkedin,
-    OPENBOT_LINKS.reddit,
-    OPENBOT_LINKS.instagram,
-    OPENBOT_LINKS.tiktok,
-    OPENBOT_LINKS.facebook,
-    OPENBOT_PRODUCT_HUNT_URL,
-  ],
+  sameAs: [OPENBOT_REPOSITORY_URL, OPENBOT_X_URL, OPENBOT_LINKS.linkedin, OPENBOT_PRODUCT_HUNT_URL],
 } as const;
 
 const OPENBOT_WEBSITE = {
