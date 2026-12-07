@@ -389,7 +389,7 @@ function ProviderList(props: ProviderSettingsPageProps & { onOpen: (id: PageId) 
 
 // Dani Dex runs one harness. Other agent harnesses stay out of the provider list.
 const HIDDEN_HARNESS_PROVIDERS: ReadonlySet<string> = new Set([
-  "hermes", "opencode", "kilocode", "pi", "cline", "cursor", "devin", "copilot", "gemini", "kimi", "mistral",
+  "hermes", "openinstinct", "antigravity", "opencode", "kilocode", "pi", "cline", "cursor", "devin", "copilot", "gemini", "kimi", "mistral",
 ]);
 
 function NavRow(props: { logo: JSX.Element; name: string; summary: string; end?: JSX.Element; onOpen: () => void }) {

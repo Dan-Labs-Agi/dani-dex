@@ -2816,7 +2816,17 @@ export async function createApplicationServices({
       providers.find((provider) => provider.id === "dani" && !provider.off) ??
         providers.find((provider) => provider.id === "hermes"),
     );
+    // Dani runs on its own managed Hermes. Install it once, without waiting for a click.
+    if (
+      !daniAutoInstall &&
+      providers.some((provider) => provider.id === "dani" && !provider.off) &&
+      hermesInstaller.status()?.phase === "not-downloaded"
+    ) {
+      daniAutoInstall = true;
+      Effect.runFork(providerRuntimes.download("hermes").pipe(Effect.ignore));
+    }
   };
+  let daniAutoInstall = false;
   trackSystemCliVersions(service.getStatus());
   service.on("event", (event) => {
     if (event.type === "status") trackSystemCliVersions(event.status);
