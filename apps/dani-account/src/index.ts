@@ -254,6 +254,12 @@ export default {
     if (p === "/v1/auth/company/start" && req.method === "POST") return companyStart(req, env);
     if (p === "/v1/auth/company/exchange" && req.method === "POST") return companyExchange(req, env);
 
+    // The Marketplace catalog is public read: the phone app asks for it without a session.
+    if (!p.endsWith("/mine")) {
+      const publicCatalog = await catalogRoute(req, env, p);
+      if (publicCatalog) return publicCatalog;
+    }
+
     const uid = await authUser(req, env);
     const bearer = (req.headers.get("authorization") || "").slice(7);
     const rr = await handleRemote(req, env, url, uid, bearer);
