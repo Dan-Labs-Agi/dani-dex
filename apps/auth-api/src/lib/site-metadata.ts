@@ -113,7 +113,7 @@ export function openBotSoftwareApplication(facts: OpenBotApplicationFacts) {
     screenshot: facts.screenshot,
     license: OPENBOT_LICENSE_URL,
     publisher: { "@id": OPENBOT_ORGANIZATION_ID },
-    sameAs: [OPENBOT_REPOSITORY_URL, OPENBOT_PRODUCT_HUNT_URL],
+    sameAs: [OPENBOT_REPOSITORY_URL, OPENBOT_X_URL, OPENBOT_LINKS.linkedin, OPENBOT_PRODUCT_HUNT_URL],
   } as const;
 }
 
