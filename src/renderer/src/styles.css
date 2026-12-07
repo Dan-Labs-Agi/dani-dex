@@ -199,3 +199,7 @@ section[aria-label] .context-import-cards { display: grid; grid-template-columns
 .onboarding-panel-context { display: flex; flex-direction: column; gap: 12px; max-width: 560px; }
 .onboarding-panel-context h1 { font-size: 40px; line-height: 1.1; font-weight: 650; letter-spacing: -0.02em; margin: 0 0 12px; }
 .onboarding-panel-context > p { font-size: 16px; line-height: 1.5; }
+.settings-voice-advanced { margin-top: 8px; }
+.settings-voice-advanced-summary { cursor: pointer; padding: 10px 2px; font-size: 14px; font-weight: 600; opacity: .75; list-style: none; }
+.settings-voice-advanced-summary::before { content: "\25B8  "; }
+.settings-voice-advanced[open] > .settings-voice-advanced-summary::before { content: "\25BE  "; }

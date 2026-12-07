@@ -423,97 +423,74 @@ export function SettingsVoiceTab(props: SettingsVoiceTabProps) {
 
   return (
     <>
-      <SettingsSection
-        data-settings-row="settings.voice.dictation.section"
-        title={t("settings.voice.dictation.section")}
-      >
+      <SettingsSection title={t("settings.voice.live.section")}>
         <ItemGroup class="settings-modal-card">
-          <VoiceModelRow<VoiceModelId>
-            choices={dictationChoices()}
-            value={settings()?.modelId ?? null}
-            onChoose={(id) => props.store.useModel(id)}
-            description={dictationDescription()}
-            note={dictationNote()}
-            file={dictationFile()}
-            onDownload={() => {
-              const id = settings()?.modelId;
-              if (id) props.store.download(id);
-            }}
-            onRemove={() => {
-              const id = settings()?.modelId;
-              if (id) props.store.remove(id);
-            }}
-            action={dictationAction()}
-            disabled={!settings()}
-            mount={props.selectMount}
-          />
-          <Show when={cloudProvider()} keyed>
-            {(provider) => (
-              <VoiceKeyRow
-                provider={provider}
-                saved={cloudKeySaved()}
-                onSave={(key) => saveCloudKey(provider, key)}
-                onRemove={() => removeCloudKey(provider)}
-              />
-            )}
+          <Show
+            when={props.codexLiveAccess !== "signIn"}
+            fallback={
+              <Item data-settings-row="settings.voice.speech.codexLive.title" class="settings-modal-row">
+                <ItemContent>
+                  <ItemTitle>{t("settings.voice.speech.codexLive.title")}</ItemTitle>
+                  <ItemDescription>{t("settings.voice.live.signIn")}</ItemDescription>
+                </ItemContent>
+                <Show when={props.onConnectCodex}>
+                  {(connect) => (
+                    <ItemActions>
+                      <Button variant="outline" size="sm" type="button" onClick={() => connect()()}>
+                        {t("settings.voice.server.connect")}
+                      </Button>
+                    </ItemActions>
+                  )}
+                </Show>
+              </Item>
+            }
+          >
+            <SwitchField
+              data-settings-row="settings.voice.speech.codexLive.title"
+              checked={speech().settings?.codexLive ?? false}
+              disabled={!speech().settings}
+              onChange={(checked) => props.store.setCodexLive(checked)}
+              label={t("settings.voice.speech.codexLive.title")}
+              description={t("settings.voice.speech.codexLive.description")}
+            />
+            <Item class="settings-modal-row">
+              <ItemContent>
+                <ItemTitle>{t("settings.voice.speech.voice.title")}</ItemTitle>
+              </ItemContent>
+              <ItemActions>
+                <Select<LiveVoiceChoice>
+                  class="settings-modal-select"
+                  options={["automatic", ...CODEX_LIVE_VOICES]}
+                  value={liveVoice()}
+                  onChange={(next) => next && props.store.setCodexLiveVoice(next === "automatic" ? null : next)}
+                  disabled={!speech().settings?.codexLive}
+                  placement="bottom-end"
+                  itemComponent={(selectProps) => (
+                    <SelectItem item={selectProps.item}>{liveVoiceName(selectProps.item.rawValue)}</SelectItem>
+                  )}
+                >
+                  <SelectTrigger size="sm" aria-label={t("settings.voice.speech.voice.title")}>
+                    <SelectValue<LiveVoiceChoice>>
+                      {(state) => {
+                        const voice = state.selectedOption();
+                        return voice && liveVoiceName(voice);
+                      }}
+                    </SelectValue>
+                  </SelectTrigger>
+                  <SelectContent mount={props.selectMount} />
+                </Select>
+              </ItemActions>
+            </Item>
+            <Show when={props.liveVoiceAccount}>
+              {(choice) => (
+                <LiveVoiceAccountRow
+                  choice={choice()}
+                  disabled={!speech().settings?.codexLive}
+                  selectMount={props.selectMount}
+                />
+              )}
+            </Show>
           </Show>
-          <Item data-settings-row="settings.voice.language.section" class="settings-modal-row">
-            <ItemContent>
-              <ItemTitle>{t("settings.voice.language.section")}</ItemTitle>
-              <ItemDescription>{t(languageDescription())}</ItemDescription>
-            </ItemContent>
-            <ItemActions>
-              <Select<VoiceLanguage>
-                class="settings-modal-select"
-                options={languageOptions()}
-                value={shownLanguage()}
-                onChange={(next) => next && next !== shownLanguage() && props.store.setLanguage(next)}
-                disabled={languageLocked()}
-                placement="bottom-end"
-                itemComponent={(selectProps) => (
-                  <SelectItem item={selectProps.item}>
-                    <LanguageLabel language={selectProps.item.rawValue} />
-                  </SelectItem>
-                )}
-              >
-                <SelectTrigger size="sm" aria-label={t("settings.voice.language.section")}>
-                  <SelectValue<VoiceLanguage>>
-                    {(state) => <LanguageLabel language={state.selectedOption()} />}
-                  </SelectValue>
-                </SelectTrigger>
-                <SelectContent mount={props.selectMount} />
-              </Select>
-            </ItemActions>
-          </Item>
-          <Item data-settings-row="settings.voice.pause.title" class="settings-modal-row">
-            <ItemContent>
-              <ItemTitle>{t("settings.voice.pause.title")}</ItemTitle>
-              <ItemDescription>{t("settings.voice.pause.description")}</ItemDescription>
-            </ItemContent>
-            <ItemActions>
-              <Select<VoiceTurnPause>
-                class="settings-modal-select"
-                options={[...VOICE_TURN_PAUSES]}
-                value={speech().settings?.turnPauseMs ?? null}
-                onChange={(next) => next && props.store.setTurnPause(next)}
-                disabled={!speech().settings}
-                placement="bottom-end"
-                itemComponent={(selectProps) => (
-                  <SelectItem item={selectProps.item}>{pauseName(selectProps.item.rawValue)}</SelectItem>
-                )}
-              >
-                <SelectTrigger size="sm" aria-label={t("settings.voice.pause.title")}>
-                  <SelectValue<VoiceTurnPause>>
-                    {(state) => {
-                      const pause = state.selectedOption();
-                      return pause && pauseName(pause);
-                    }}
-                  </SelectValue>
-                </SelectTrigger>
-                <SelectContent mount={props.selectMount} />
-              </Select>
-            </ItemActions>
-          </Item>
         </ItemGroup>
       </SettingsSection>
 
@@ -671,6 +648,102 @@ export function SettingsVoiceTab(props: SettingsVoiceTabProps) {
         </ItemGroup>
       </SettingsSection>
 
+      <details class="settings-voice-advanced">
+        <summary class="settings-voice-advanced-summary">Advanced</summary>
+      <SettingsSection
+        data-settings-row="settings.voice.dictation.section"
+        title={t("settings.voice.dictation.section")}
+      >
+        <ItemGroup class="settings-modal-card">
+          <VoiceModelRow<VoiceModelId>
+            choices={dictationChoices()}
+            value={settings()?.modelId ?? null}
+            onChoose={(id) => props.store.useModel(id)}
+            description={dictationDescription()}
+            note={dictationNote()}
+            file={dictationFile()}
+            onDownload={() => {
+              const id = settings()?.modelId;
+              if (id) props.store.download(id);
+            }}
+            onRemove={() => {
+              const id = settings()?.modelId;
+              if (id) props.store.remove(id);
+            }}
+            action={dictationAction()}
+            disabled={!settings()}
+            mount={props.selectMount}
+          />
+          <Show when={cloudProvider()} keyed>
+            {(provider) => (
+              <VoiceKeyRow
+                provider={provider}
+                saved={cloudKeySaved()}
+                onSave={(key) => saveCloudKey(provider, key)}
+                onRemove={() => removeCloudKey(provider)}
+              />
+            )}
+          </Show>
+          <Item data-settings-row="settings.voice.language.section" class="settings-modal-row">
+            <ItemContent>
+              <ItemTitle>{t("settings.voice.language.section")}</ItemTitle>
+              <ItemDescription>{t(languageDescription())}</ItemDescription>
+            </ItemContent>
+            <ItemActions>
+              <Select<VoiceLanguage>
+                class="settings-modal-select"
+                options={languageOptions()}
+                value={shownLanguage()}
+                onChange={(next) => next && next !== shownLanguage() && props.store.setLanguage(next)}
+                disabled={languageLocked()}
+                placement="bottom-end"
+                itemComponent={(selectProps) => (
+                  <SelectItem item={selectProps.item}>
+                    <LanguageLabel language={selectProps.item.rawValue} />
+                  </SelectItem>
+                )}
+              >
+                <SelectTrigger size="sm" aria-label={t("settings.voice.language.section")}>
+                  <SelectValue<VoiceLanguage>>
+                    {(state) => <LanguageLabel language={state.selectedOption()} />}
+                  </SelectValue>
+                </SelectTrigger>
+                <SelectContent mount={props.selectMount} />
+              </Select>
+            </ItemActions>
+          </Item>
+          <Item data-settings-row="settings.voice.pause.title" class="settings-modal-row">
+            <ItemContent>
+              <ItemTitle>{t("settings.voice.pause.title")}</ItemTitle>
+              <ItemDescription>{t("settings.voice.pause.description")}</ItemDescription>
+            </ItemContent>
+            <ItemActions>
+              <Select<VoiceTurnPause>
+                class="settings-modal-select"
+                options={[...VOICE_TURN_PAUSES]}
+                value={speech().settings?.turnPauseMs ?? null}
+                onChange={(next) => next && props.store.setTurnPause(next)}
+                disabled={!speech().settings}
+                placement="bottom-end"
+                itemComponent={(selectProps) => (
+                  <SelectItem item={selectProps.item}>{pauseName(selectProps.item.rawValue)}</SelectItem>
+                )}
+              >
+                <SelectTrigger size="sm" aria-label={t("settings.voice.pause.title")}>
+                  <SelectValue<VoiceTurnPause>>
+                    {(state) => {
+                      const pause = state.selectedOption();
+                      return pause && pauseName(pause);
+                    }}
+                  </SelectValue>
+                </SelectTrigger>
+                <SelectContent mount={props.selectMount} />
+              </Select>
+            </ItemActions>
+          </Item>
+        </ItemGroup>
+      </SettingsSection>
+
       <SettingsSection title={t("settings.voice.talk.section")}>
         <ItemGroup class="settings-modal-card">
           <Item data-settings-row="settings.voice.talkKey.title" class="settings-modal-row">
@@ -682,77 +755,6 @@ export function SettingsVoiceTab(props: SettingsVoiceTabProps) {
               <TalkKeyRecorder binding={talkKey()} onChange={(key) => setVoiceTalkKey(key, talkKey().platform)} />
             </ItemActions>
           </Item>
-        </ItemGroup>
-      </SettingsSection>
-
-      <SettingsSection title={t("settings.voice.live.section")}>
-        <ItemGroup class="settings-modal-card">
-          <Show
-            when={props.codexLiveAccess !== "signIn"}
-            fallback={
-              <Item data-settings-row="settings.voice.speech.codexLive.title" class="settings-modal-row">
-                <ItemContent>
-                  <ItemTitle>{t("settings.voice.speech.codexLive.title")}</ItemTitle>
-                  <ItemDescription>{t("settings.voice.live.signIn")}</ItemDescription>
-                </ItemContent>
-                <Show when={props.onConnectCodex}>
-                  {(connect) => (
-                    <ItemActions>
-                      <Button variant="outline" size="sm" type="button" onClick={() => connect()()}>
-                        {t("settings.voice.server.connect")}
-                      </Button>
-                    </ItemActions>
-                  )}
-                </Show>
-              </Item>
-            }
-          >
-            <SwitchField
-              data-settings-row="settings.voice.speech.codexLive.title"
-              checked={speech().settings?.codexLive ?? false}
-              disabled={!speech().settings}
-              onChange={(checked) => props.store.setCodexLive(checked)}
-              label={t("settings.voice.speech.codexLive.title")}
-              description={t("settings.voice.speech.codexLive.description")}
-            />
-            <Item class="settings-modal-row">
-              <ItemContent>
-                <ItemTitle>{t("settings.voice.speech.voice.title")}</ItemTitle>
-              </ItemContent>
-              <ItemActions>
-                <Select<LiveVoiceChoice>
-                  class="settings-modal-select"
-                  options={["automatic", ...CODEX_LIVE_VOICES]}
-                  value={liveVoice()}
-                  onChange={(next) => next && props.store.setCodexLiveVoice(next === "automatic" ? null : next)}
-                  disabled={!speech().settings?.codexLive}
-                  placement="bottom-end"
-                  itemComponent={(selectProps) => (
-                    <SelectItem item={selectProps.item}>{liveVoiceName(selectProps.item.rawValue)}</SelectItem>
-                  )}
-                >
-                  <SelectTrigger size="sm" aria-label={t("settings.voice.speech.voice.title")}>
-                    <SelectValue<LiveVoiceChoice>>
-                      {(state) => {
-                        const voice = state.selectedOption();
-                        return voice && liveVoiceName(voice);
-                      }}
-                    </SelectValue>
-                  </SelectTrigger>
-                  <SelectContent mount={props.selectMount} />
-                </Select>
-              </ItemActions>
-            </Item>
-            <Show when={props.liveVoiceAccount}>
-              {(choice) => (
-                <LiveVoiceAccountRow
-                  choice={choice()}
-                  disabled={!speech().settings?.codexLive}
-                  selectMount={props.selectMount}
-                />
-              )}
-            </Show>
-          </Show>
         </ItemGroup>
       </SettingsSection>
 
@@ -810,6 +812,7 @@ export function SettingsVoiceTab(props: SettingsVoiceTabProps) {
           </Show>
         </ItemGroup>
       </SettingsSection>
+      </details>
       <Show when={editingServer()}>
         <VoiceServerDialog
           saved={server()}
