@@ -2,6 +2,7 @@ import { createServer, type IncomingMessage, type Server } from "node:http";
 import type { Socket } from "node:net";
 import type { AppTextKey } from "@openbot/i18n";
 import { createOpenBotLogger } from "@openbot/logging";
+import { callbackPage } from "./callback-page";
 import type { LanguageService } from "./language-service";
 import { listenLoopback, listenLoopbackExact } from "./listen-loopback";
 
@@ -47,7 +48,7 @@ export async function startLoopbackCallbackServer(
           "content-type": "text/html; charset=utf-8",
           "cache-control": "no-store",
         })
-        .end(callbackPage(options.language.locale, options.language.translate(answer.message)));
+        .end(callbackPage(options.language.locale, options.language.translate(answer.message), answer.status < 400));
     const answer = (result: CallbackAnswer | Promise<CallbackAnswer>) => {
       if (!(result instanceof Promise)) return send(result);
       reading.add(socket);
@@ -142,8 +143,4 @@ function isLoopbackHost(host: string | undefined): boolean {
   } catch {
     return false;
   }
-}
-
-function callbackPage(locale: string, message: string): string {
-  return `<!doctype html><html lang="${locale}"><head><meta charset="utf-8"><title>dani-dex</title></head><body style="font-family:system-ui;padding:2rem"><p>${message}</p></body></html>`;
 }
