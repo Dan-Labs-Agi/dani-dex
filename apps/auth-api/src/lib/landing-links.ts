@@ -26,14 +26,8 @@ export const OPENBOT_DOWNLOAD_PAGE_LINKS = {
 
 export const OPENBOT_LINKS = {
   contact: "/contact",
-  x: "https://x.com/OpenBot_",
-  threads: "https://www.threads.com/@dani.danlab.dev",
-  linkedin: "https://www.linkedin.com/company/openbot-si/",
-  reddit: "https://www.reddit.com/r/OpenBot_/",
-  instagram: "https://www.instagram.com/dani.danlab.dev/",
-  tiktok: "https://www.tiktok.com/@dani.danlab.dev",
-  facebook: "https://www.facebook.com/profile.php?id=61595425259628",
-  discord: "https://discord.openbot.run",
+  x: "https://x.com/dan2agi",
+  linkedin: "https://www.linkedin.com/company/dan-lab",
   download: "#download",
   news: "/news",
   guides: "/guides",
@@ -128,7 +122,6 @@ export const FOOTER_COLUMNS: readonly FooterColumn[] = [
       { label: { text: "contributing" }, external: true, href: OPENBOT_LINKS.contributing },
       { label: "Codex", external: true, href: OPENBOT_LINKS.codex },
       { label: "Claude Code", external: true, href: OPENBOT_LINKS.claude },
-      { label: "Discord", external: true, href: OPENBOT_LINKS.discord },
     ],
   },
   {
