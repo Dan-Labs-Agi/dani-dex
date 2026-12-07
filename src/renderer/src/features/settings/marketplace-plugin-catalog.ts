@@ -668,6 +668,46 @@ const FIGMA: MarketplacePluginDetail = {
   shareUrl: "https://dani.danlab.dev/plugins/figma",
 };
 
+const FIGMA_REMOTE: MarketplacePluginDetail = {
+  id: "plugin-figma-remote",
+  slug: "figma-remote",
+  name: "Figma (remote)",
+  tagline: "Designs, no desktop app needed",
+  description:
+    "Sign in with Figma and agents can read your design files, components and variables through Figma's hosted server. Nothing to turn on in the Figma desktop app.",
+  category: "design",
+  creatorName: "Figma",
+  iconUrl: "https://static.figma.com/app/icon/2/icon-256.png",
+  version: "1.0.0",
+  prompts: [
+    { id: "prompt-handoff", text: "Hand off the checkout file: list screens, components, and styles." },
+    { id: "prompt-audit", text: "Audit this file for inconsistent spacing and color use." },
+    { id: "prompt-assets", text: "Extract the marketing icons at 2x for the app bundle." },
+  ],
+  apps: [
+    {
+      id: "app-figma-remote-mcp",
+      name: "Figma (remote)",
+      description: "Design context and screenshots from Figma's hosted server. Sign in with Figma.",
+      iconUrl: "https://static.figma.com/app/icon/2/icon-256.png",
+      server: {
+        name: "figma",
+        transport: "http",
+        url: "https://mcp.figma.com/mcp",
+        auth: [{ id: "figma-oauth", kind: "link", label: "Sign in" }],
+      },
+    },
+  ],
+  websiteUrl: "https://www.figma.com",
+  privacyPolicyUrl: "https://www.figma.com/privacy/",
+  termsUrl: "https://www.figma.com/tos/",
+  skills: [],
+  installs: 0,
+  featured: false,
+  updatedAt: "2026-11-10T00:00:00.000Z",
+  shareUrl: "https://dani.danlab.dev/plugins/figma-remote",
+};
+
 const PAPER: MarketplacePluginDetail = {
   id: "plugin-paper",
   slug: "paper",
@@ -1974,9 +2014,9 @@ const COMPOSIO: MarketplacePluginDetail = {
   id: "plugin-composio",
   slug: "composio",
   name: "Composio",
-  tagline: "Gmail, Slack, GitHub and 1,000+ more apps",
+  tagline: "Sign in with Composio, pick any app",
   description:
-    "Composio connects your agents to Gmail, Slack, GitHub and more than 1,000 other apps through one MCP server. Sign in with your Composio account. When an agent needs an app, it asks you to connect that app.",
+    "Sign in with your own Composio account, then pick any of its 1,800+ apps, including Gmail, Slack and GitHub. When an agent needs an app, it asks you to connect it.",
   category: "automation",
   creatorName: "Composio",
   iconUrl: "https://composio.dev/favicon.ico",
@@ -10791,6 +10831,7 @@ export const MARKETPLACE_PLUGINS: MarketplacePluginDetail[] = [
   HINDSIGHT,
   MEM0,
   FIGMA,
+  FIGMA_REMOTE,
   PAPER,
   HIGGSFIELD,
   SUNRA,
