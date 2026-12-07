@@ -73,7 +73,6 @@ export const messages = {
   "app.help.whatsNew": "Novedades",
   "app.help.changelog": "Registro de cambios completo",
   "app.help.guides": "Guías",
-  "app.help.discord": "Únete a Discord",
   "app.help.reportProblem": "Informar de un problema",
   "app.githubStar.title": "¿Te gusta Dani Dex hasta ahora?",
   "app.githubStar.description": "Una estrella en GitHub ayuda a que más personas encuentren Dani Dex.",

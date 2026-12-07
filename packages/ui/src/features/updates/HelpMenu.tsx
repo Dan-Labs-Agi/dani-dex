@@ -4,7 +4,6 @@ import { createSignal, For, Show } from "solid-js";
 import { useText } from "../../text";
 import { CreditIcon } from "../credits/CreditIcon";
 import { CreditsExplainerDialog } from "../credits/CreditsExplainerDialog";
-import { DiscordMark } from "../settings/brand-marks";
 
 export interface HelpMenuNews {
   headline: string;
@@ -18,7 +17,6 @@ export interface HelpMenuProps {
   onOpenWhatsNew: () => void;
   onOpenChangelog: () => void;
   onOpenGuides: () => void;
-  onOpenDiscord: () => void;
   onReportProblem: () => void;
   onSendFeedback: () => void;
   onOpenCreditsExplainer?: () => void;
@@ -85,10 +83,6 @@ export function HelpMenu(props: HelpMenuProps) {
             <DropdownMenu.Item onSelect={explain}>
               <CreditIcon class="agent-context-icon size-4" />
               <span>{t("billing.credits.explainer.title")}</span>
-            </DropdownMenu.Item>
-            <DropdownMenu.Item onSelect={() => props.onOpenDiscord()}>
-              <DiscordMark class="agent-context-icon size-4" />
-              <span>{t("app.help.discord")}</span>
             </DropdownMenu.Item>
             <DropdownMenu.Item onSelect={() => props.onReportProblem()}>
               <Bug class="agent-context-icon size-4" aria-hidden="true" />

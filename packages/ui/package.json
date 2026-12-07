@@ -394,7 +394,6 @@
     "./features/sidebar/Sidebar": "./src/features/sidebar/Sidebar.tsx",
     "./features/mobile-app/android-play-store": "./src/features/mobile-app/android-play-store.ts",
     "./features/mobile-app/ios-app-store": "./src/features/mobile-app/ios-app-store.ts",
-    "./features/sidebar/SidebarCommunityCard": "./src/features/sidebar/SidebarCommunityCard.tsx",
     "./features/sidebar/SidebarMobileAppCard": "./src/features/sidebar/SidebarMobileAppCard.tsx",
     "./features/sidebar/SidebarChromeExtensionCard": "./src/features/sidebar/SidebarChromeExtensionCard.tsx",
     "./features/sidebar/SidebarPromoDeck": "./src/features/sidebar/SidebarPromoDeck.tsx",

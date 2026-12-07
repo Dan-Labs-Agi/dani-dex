@@ -606,6 +606,7 @@
     "@solidjs/web": "catalog:",
     "async-mutex": "catalog:",
     "effect": "catalog:",
+    "electron-liquid-glass": "1.1.1",
     "electron-updater": "6.8.11",
     "fflate": "catalog:",
     "https-proxy-agent": "7.0.6",
