@@ -14,14 +14,18 @@ const ATTEMPT_MS = 25_000;
 
 type Turn = { role: "user" | "assistant"; content: string };
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
+}
+
 function parseTurns(body: unknown): Turn[] | null {
-  const raw = (body as { messages?: unknown } | null)?.messages;
+  const raw = isRecord(body) ? body.messages : undefined;
   if (!Array.isArray(raw) || raw.length === 0 || raw.length > MAX_MESSAGES) return null;
   const turns: Turn[] = [];
   let chars = 0;
   for (const item of raw) {
-    const role = (item as { role?: unknown })?.role;
-    const content = (item as { content?: unknown })?.content;
+    const role = isRecord(item) ? item.role : undefined;
+    const content = isRecord(item) ? item.content : undefined;
     if ((role !== "user" && role !== "assistant") || typeof content !== "string" || !content.trim()) return null;
     chars += content.length;
     turns.push({ role, content });
@@ -62,8 +66,11 @@ export async function freeChat(
         signal: controller.signal,
       });
       if (!response.ok) continue;
-      const data = (await response.json()) as { choices?: { message?: { content?: unknown } }[] };
-      const text = data.choices?.[0]?.message?.content;
+      const data: unknown = await response.json();
+      const choices = isRecord(data) ? data.choices : undefined;
+      const first: unknown = Array.isArray(choices) ? choices[0] : undefined;
+      const message = isRecord(first) ? first.message : undefined;
+      const text = isRecord(message) ? message.content : undefined;
       if (typeof text === "string" && text.trim()) return json({ text: text.trim() });
     } catch {
       // Try the next free model.
