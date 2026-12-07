@@ -659,7 +659,7 @@ export class SignalRoom {
         userId: c.claims.userId,
         membershipId: c.claims.membershipId,
         role: c.claims.role,
-        sessionExpiresAt: c.claims.sessionExpiresAt * 1000,
+        sessionExpiresAt: c.claims.sessionExpiresAt,
         resumed: false,
       }),
     );
