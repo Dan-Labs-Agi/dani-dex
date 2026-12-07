@@ -55,12 +55,14 @@ export const DANI_IDENTITY = [
 ].join("\n");
 
 const IDENTITY_MARKER = "<!-- managed by Dani Dex -->";
+// The first line the upstream installer writes into a new home. It is not a persona the user chose.
+const INSTALLER_DEFAULT = "You are Hermes Agent";
 
 function writeDaniIdentity(home: string): void {
   const path = join(home, "SOUL.md");
   try {
     const existing = readFileSync(path, "utf8");
-    if (existing.trim() !== "" && !existing.startsWith(IDENTITY_MARKER)) return;
+    if (existing.trim() !== "" && !existing.startsWith(IDENTITY_MARKER) && !existing.startsWith(INSTALLER_DEFAULT)) return;
   } catch {
     // No identity file yet.
   }

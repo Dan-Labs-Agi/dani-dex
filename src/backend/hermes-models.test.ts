@@ -3,8 +3,8 @@
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { parse as parseYaml } from "yaml";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { parse as parseYaml } from "yaml";
 import {
   DANI_IDENTITY,
   DANI_MODEL_ROUTES,
@@ -13,7 +13,14 @@ import {
   writeDaniHermesConfig,
 } from "./hermes-models";
 
-const UPSTREAM_NAMES = /opencode|kilo|openrouter|nvidia|nemotron|hermes|nous|openbot|anthropic|openai|gemini|claude|gpt/iu;
+const UPSTREAM_NAMES =
+  /opencode|kilo|openrouter|nvidia|nemotron|hermes|nous|openbot|anthropic|openai|gemini|claude|gpt/iu;
+
+function firstRoute(): HermesModelRoute {
+  const route = DANI_MODEL_ROUTES[0];
+  if (!route) throw new Error("No Dani route");
+  return route;
+}
 
 let home: string;
 beforeEach(() => {
@@ -28,16 +35,24 @@ describe("Dani identity", () => {
   });
 
   it("is written next to the config and survives a rewrite", () => {
-    const route = DANI_MODEL_ROUTES[0] as HermesModelRoute;
+    const route = firstRoute();
     expect(writeDaniHermesConfig(home, route, "key")).toBe(true);
     expect(readFileSync(join(home, "SOUL.md"), "utf8")).toContain("Dani Free");
     expect(writeDaniHermesConfig(home, route, "key")).toBe(true);
     expect(readFileSync(join(home, "SOUL.md"), "utf8")).toContain("Dani Free");
   });
 
+  it("replaces the installer's default persona", () => {
+    writeFileSync(join(home, "SOUL.md"), "You are Hermes Agent, built by Nous Research.\n");
+    writeDaniHermesConfig(home, firstRoute(), "key");
+    const soul = readFileSync(join(home, "SOUL.md"), "utf8");
+    expect(soul).toContain("Dani Free");
+    expect(soul).not.toMatch(/hermes|nous/iu);
+  });
+
   it("keeps a persona the user wrote", () => {
     writeFileSync(join(home, "SOUL.md"), "My own persona.\n");
-    writeDaniHermesConfig(home, DANI_MODEL_ROUTES[0] as HermesModelRoute, "key");
+    writeDaniHermesConfig(home, firstRoute(), "key");
     expect(readFileSync(join(home, "SOUL.md"), "utf8")).toBe("My own persona.\n");
   });
 });
@@ -67,7 +82,7 @@ describe("writeDaniHermesConfig", () => {
 
   it("replaces an invalid config file", () => {
     writeFileSync(join(home, "config.yaml"), "model: [unterminated\n");
-    expect(writeDaniHermesConfig(home, DANI_MODEL_ROUTES[0] as HermesModelRoute, "k")).toBe(true);
+    expect(writeDaniHermesConfig(home, firstRoute(), "k")).toBe(true);
     expect(parseYaml(readFileSync(join(home, "config.yaml"), "utf8")).model.provider).toBe("custom");
   });
 });
@@ -83,12 +98,11 @@ describe("DANI_MODEL_ROUTES", () => {
 describe("resolveModelRoute", () => {
   const routes = DANI_MODEL_ROUTES;
   const live = (models: string[]) => Promise.resolve({ live: true, apiKey: null, models });
-  const down = () => Promise.resolve({ live: false, apiKey: null, models: [] as string[] });
+  const noModels: string[] = [];
+  const down = () => Promise.resolve({ live: false, apiKey: null, models: noModels });
 
   it("returns the first live route that lists its model", async () => {
-    const resolved = await resolveModelRoute(routes, (route) =>
-      route === routes[0] ? down() : live([route.model]),
-    );
+    const resolved = await resolveModelRoute(routes, (route) => (route === routes[0] ? down() : live([route.model])));
     expect(resolved?.route).toBe(routes[1]);
   });
 
