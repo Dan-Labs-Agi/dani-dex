@@ -14,24 +14,42 @@ const ATTEMPT_MS = 25_000;
 
 type Turn = { role: "user" | "assistant"; content: string };
 
-function field(value: unknown, key: string): unknown {
-  return typeof value === "object" && value !== null ? Reflect.get(value, key) : undefined;
+function isChatBody(value: unknown): value is { messages: unknown[] } {
+  return typeof value === "object" && value !== null && "messages" in value && Array.isArray(value.messages);
+}
+
+function isTurn(value: unknown): value is Turn {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    "role" in value &&
+    "content" in value &&
+    (value.role === "user" || value.role === "assistant") &&
+    typeof value.content === "string" &&
+    value.content.trim().length > 0
+  );
 }
 
 function parseTurns(body: unknown): Turn[] | null {
-  const raw = field(body, "messages");
-  if (!Array.isArray(raw) || raw.length === 0 || raw.length > MAX_MESSAGES) return null;
+  if (!isChatBody(body) || body.messages.length === 0 || body.messages.length > MAX_MESSAGES) return null;
   const turns: Turn[] = [];
   let chars = 0;
-  for (const item of raw) {
-    const role = field(item, "role");
-    const content = field(item, "content");
-    if ((role !== "user" && role !== "assistant") || typeof content !== "string" || !content.trim()) return null;
-    chars += content.length;
-    turns.push({ role, content });
+  for (const item of body.messages) {
+    if (!isTurn(item)) return null;
+    chars += item.content.length;
+    turns.push({ role: item.role, content: item.content });
   }
   if (chars > MAX_CHARS || turns[turns.length - 1]?.role !== "user") return null;
   return turns;
+}
+
+function replyText(data: unknown): string | null {
+  if (typeof data !== "object" || data === null || !("choices" in data) || !Array.isArray(data.choices)) return null;
+  const first = data.choices[0];
+  if (typeof first !== "object" || first === null || !("message" in first)) return null;
+  const message = first.message;
+  if (typeof message !== "object" || message === null || !("content" in message)) return null;
+  return typeof message.content === "string" && message.content.trim() ? message.content.trim() : null;
 }
 
 export async function freeChat(
@@ -66,10 +84,8 @@ export async function freeChat(
         signal: controller.signal,
       });
       if (!response.ok) continue;
-      const data = await response.json();
-      const choices = field(data, "choices");
-      const text = field(field(Array.isArray(choices) ? choices[0] : undefined, "message"), "content");
-      if (typeof text === "string" && text.trim()) return json({ text: text.trim() });
+      const text = replyText(await response.json());
+      if (text) return json({ text });
     } catch {
       // Try the next free model.
     } finally {
