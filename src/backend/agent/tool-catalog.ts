@@ -66,6 +66,7 @@ const OWN_WEB_SEARCH_PROVIDERS: ReadonlySet<AgentProviderId> = new Set([
   "cline",
   "muse",
   "hermes",
+  "dani",
   "kimi",
   "devin",
   "copilot",

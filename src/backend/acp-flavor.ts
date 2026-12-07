@@ -342,12 +342,28 @@ const HERMES_LOST_TURNS: NonNullable<AcpFlavor["lostTurns"]> = {
   discard: (sessionId) => ["sessions", "discard", sessionId, "--yes"],
 };
 
-function hermesTurnFailure(error: unknown, detail: string): string {
-  if (isRecord(error) && isRecord(error.data) && error.data.details === "admitted_turn_failed")
-    return sourceText("error.provider.hermesTurnFailed");
-  if (hermesGatewayLost(error)) return sourceText("error.provider.hermesConnectionLost");
-  return hermesRefusal(error) ? sourceText("error.provider.hermesRefused") : detail;
+const HERMES_TURN_TEXT = {
+  failed: "error.provider.hermesTurnFailed",
+  lost: "error.provider.hermesConnectionLost",
+  refused: "error.provider.hermesRefused",
+} as const;
+
+const DANI_TURN_TEXT = {
+  failed: "error.provider.daniTurnFailed",
+  lost: "error.provider.daniConnectionLost",
+  refused: "error.provider.daniRefused",
+} as const;
+
+function hermesTurnFailureWith(text: typeof HERMES_TURN_TEXT | typeof DANI_TURN_TEXT) {
+  return (error: unknown, detail: string): string => {
+    if (isRecord(error) && isRecord(error.data) && error.data.details === "admitted_turn_failed")
+      return sourceText(text.failed);
+    if (hermesGatewayLost(error)) return sourceText(text.lost);
+    return hermesRefusal(error) ? sourceText(text.refused) : detail;
+  };
 }
+
+const hermesTurnFailure = hermesTurnFailureWith(HERMES_TURN_TEXT);
 
 function hermesGatewayLost(error: unknown): boolean {
   return (
@@ -443,6 +459,11 @@ export const HERMES_ACP_FLAVOR: AcpFlavor = {
   failureCause: hermesFailureCause,
   failureReport: HERMES_FAILURE_SUMMARY,
   catalogAsMcpTools: true,
+};
+
+export const DANI_ACP_FLAVOR: AcpFlavor = {
+  ...HERMES_ACP_FLAVOR,
+  turnFailure: hermesTurnFailureWith(DANI_TURN_TEXT),
 };
 
 const CURSOR_STREAM_FAILURE = /\bRetriableError: \[(?:canceled|aborted|unavailable|deadline_exceeded)\] /u;

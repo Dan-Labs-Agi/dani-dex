@@ -439,6 +439,16 @@ export const messages = {
     "Hermes は開始前にこのメッセージを拒否しました。もう一度送信してください。Hermes がすべてのメッセージを拒否する場合は、このエージェントを実行しているコンピューターで Dani Dex を再起動してください。",
   "error.provider.hermesConnectionLost":
     "このメッセージの処理中に Hermes の接続が切れたため、作業が完了したかどうかわかりません。メッセージをもう一度送信する前に、エージェントが行ったことを確認してください。",
+  "error.provider.daniUnavailable":
+    "Dani はモデルに接続できませんでした。Dani Dex を再起動してから、もう一度お試しください。",
+  "error.provider.daniTurnFailed":
+    "Dani はこのターンを完了できませんでした。返信に理由が書かれている場合は、その指示に従ってください。書かれていない場合は、このエージェントの MCP サーバーが利用できない可能性があります。マーケットプレイス、アプリで確認してから、メッセージをもう一度送信してください。",
+  "error.provider.daniRefused":
+    "Dani は開始前にこのメッセージを拒否しました。もう一度送信してください。Dani がすべてのメッセージを拒否する場合は、このエージェントを実行しているコンピューターで Dani Dex を再起動してください。",
+  "error.provider.daniSettingUp":
+    "このコンピューターでは Dani をまだセットアップしています。セットアップが終わるまで待ってから、もう一度メッセージを送信してください。",
+  "error.provider.daniConnectionLost":
+    "このメッセージの処理中に Dani の接続が切れたため、作業が完了したかどうかわかりません。メッセージをもう一度送信する前に、エージェントが行ったことを確認してください。",
   "error.provider.copilotThinkingRejected":
     "GitHub Copilot はこのモデルを使用できませんでした。モデルが思考の設定を受け付けませんでした。このエージェントに別のモデルを選択してから、メッセージをもう一度送信してください。",
   "error.provider.copilotAnswerIncomplete":

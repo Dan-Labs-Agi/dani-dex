@@ -271,6 +271,8 @@
     "test:provider-conformance": "bun scripts/provider-conformance-e2e.ts",
     "test:provider-cli-canary": "bun scripts/provider-cli-canary.ts",
     "test:provider-live": "bun scripts/provider-live-e2e.ts",
+    "test:dani-auto": "bun scripts/dani-auto-e2e.ts",
+    "test:dani-hermes-install": "bun scripts/dani-hermes-install-e2e.ts",
     "test:hermes-catalog-tools": "bun scripts/hermes-catalog-tools-e2e.ts",
     "test:hermes-server": "bun scripts/hermes-server-e2e.ts",
     "test:hermes-session-processes": "bun scripts/hermes-session-processes-e2e.ts",

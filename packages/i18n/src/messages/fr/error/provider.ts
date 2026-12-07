@@ -442,6 +442,15 @@ export const messages = {
     "Hermes a refusé ce message avant de commencer. Renvoyez-le. Si Hermes refuse chaque message, redémarrez Dani Dex sur l’ordinateur qui exécute cet agent.",
   "error.provider.hermesConnectionLost":
     "Hermes a perdu sa connexion pendant ce message, il ne sait donc pas si le travail est terminé. Vérifiez ce que l’agent a fait avant de renvoyer le message.",
+  "error.provider.daniUnavailable": "Dani n’a pas pu se connecter à ses modèles. Redémarrez Dani Dex, puis réessayez.",
+  "error.provider.daniTurnFailed":
+    "Dani n’a pas pu terminer ce tour. Si sa réponse donne une raison, suivez-la. Sinon, un serveur MCP de cet agent est peut-être indisponible : vérifiez-le dans Marketplace, Apps, puis renvoyez votre message.",
+  "error.provider.daniRefused":
+    "Dani a refusé ce message avant de commencer. Renvoyez-le. Si Dani refuse chaque message, redémarrez Dani Dex sur l’ordinateur qui exécute cet agent.",
+  "error.provider.daniSettingUp":
+    "Dani est encore en cours d'installation sur cet ordinateur. Attendez la fin de l'installation, puis envoyez à nouveau votre message.",
+  "error.provider.daniConnectionLost":
+    "Dani a perdu sa connexion pendant ce message, il ne sait donc pas si le travail est terminé. Vérifiez ce que l’agent a fait avant de renvoyer le message.",
   "error.provider.copilotThinkingRejected":
     "GitHub Copilot n’a pas pu utiliser ce modèle : le modèle n’a pas accepté son réglage de réflexion. Sélectionnez un autre modèle pour cet agent, puis renvoyez votre message.",
   "error.provider.copilotAnswerIncomplete":

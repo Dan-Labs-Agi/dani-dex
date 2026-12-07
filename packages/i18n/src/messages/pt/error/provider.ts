@@ -424,6 +424,16 @@ export const messages = {
     "O Hermes recusou esta mensagem antes de começar. Envie-a de novo. Se o Hermes recusar todas as mensagens, reinicie o Dani Dex no computador que executa este agente.",
   "error.provider.hermesConnectionLost":
     "O Hermes perdeu a conexão durante esta mensagem, então não sabe se o trabalho terminou. Confira o que o agente fez antes de enviar a mensagem de novo.",
+  "error.provider.daniUnavailable":
+    "O Dani não conseguiu se conectar aos modelos dele. Reinicie o Dani Dex e tente de novo.",
+  "error.provider.daniTurnFailed":
+    "O Dani não conseguiu terminar este turno. Se a resposta dele der um motivo, siga o que ela diz. Se não, um servidor MCP deste agente pode estar indisponível: verifique-o na Loja, Apps, e envie sua mensagem de novo.",
+  "error.provider.daniRefused":
+    "O Dani recusou esta mensagem antes de começar. Envie-a de novo. Se o Dani recusar todas as mensagens, reinicie o Dani Dex no computador que executa este agente.",
+  "error.provider.daniSettingUp":
+    "O Dani ainda está a ser configurado neste computador. Aguarde até a configuração terminar e envie a sua mensagem novamente.",
+  "error.provider.daniConnectionLost":
+    "O Dani perdeu a conexão durante esta mensagem, então não sabe se o trabalho terminou. Confira o que o agente fez antes de enviar a mensagem de novo.",
   "error.provider.copilotThinkingRejected":
     "O GitHub Copilot não conseguiu usar este modelo: o modelo não aceitou a configuração de raciocínio. Selecione outro modelo para este agente e envie a mensagem de novo.",
   "error.provider.copilotAnswerIncomplete":

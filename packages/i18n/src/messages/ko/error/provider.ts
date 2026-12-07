@@ -418,6 +418,15 @@ export const messages = {
     "Hermes가 시작하기 전에 이 메시지를 거부했습니다. 다시 보내세요. Hermes가 모든 메시지를 거부하면 이 에이전트를 실행하는 컴퓨터에서 dani-dex을 다시 시작하세요.",
   "error.provider.hermesConnectionLost":
     "이 메시지를 처리하는 중에 Hermes의 연결이 끊겨 작업이 완료되었는지 알 수 없습니다. 메시지를 다시 보내기 전에 에이전트가 한 일을 확인하세요.",
+  "error.provider.daniUnavailable": "Dani가 모델에 연결하지 못했습니다. dani-dex을 다시 시작한 다음 다시 시도하세요.",
+  "error.provider.daniTurnFailed":
+    "Dani가 이번 턴을 완료하지 못했습니다. 응답에 이유가 있으면 그 안내를 따르세요. 없으면 이 에이전트의 MCP 서버를 사용할 수 없는 상태일 수 있습니다. 마켓플레이스, 앱에서 확인한 다음 메시지를 다시 보내세요.",
+  "error.provider.daniRefused":
+    "Dani가 시작하기 전에 이 메시지를 거부했습니다. 다시 보내세요. Dani가 모든 메시지를 거부하면 이 에이전트를 실행하는 컴퓨터에서 dani-dex을 다시 시작하세요.",
+  "error.provider.daniSettingUp":
+    "이 컴퓨터에서 Dani를 아직 설정하는 중입니다. 설정이 끝날 때까지 기다린 다음 메시지를 다시 보내세요.",
+  "error.provider.daniConnectionLost":
+    "이 메시지를 처리하는 중에 Dani의 연결이 끊겨 작업이 완료되었는지 알 수 없습니다. 메시지를 다시 보내기 전에 에이전트가 한 일을 확인하세요.",
   "error.provider.copilotThinkingRejected":
     "GitHub Copilot이 이 모델을 사용할 수 없습니다. 모델이 사고 설정을 받아들이지 않았습니다. 이 에이전트에 다른 모델을 선택한 다음 메시지를 다시 보내세요.",
   "error.provider.copilotAnswerIncomplete":

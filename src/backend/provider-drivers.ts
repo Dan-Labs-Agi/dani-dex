@@ -22,6 +22,7 @@ import {
   COPILOT_ACP_FLAVOR,
   CURSOR_ACP_FLAVOR,
   customAgentFlavor,
+  DANI_ACP_FLAVOR,
   DEVIN_ACP_FLAVOR,
   HERMES_ACP_FLAVOR,
   KIMI_ACP_FLAVOR,
@@ -84,8 +85,14 @@ import {
 } from "./custom-acp-agents-client";
 import { isMissingFileError } from "./file-errors";
 import { GrokAgentClient } from "./grok-client";
-import { DANI_MODEL_ROUTES, hermesModelEnvironment, type ResolvedModelRoute, resolveModelRoute } from "./hermes-models";
-import { hermesSettingsEnvironment } from "./hermes-settings";
+import {
+  DANI_MODEL_ROUTES,
+  daniHermesHome,
+  type ResolvedModelRoute,
+  resolveModelRoute,
+  writeDaniHermesConfig,
+} from "./hermes-models";
+import { type HermesCustomProvider, hermesSettingsEnvironment } from "./hermes-settings";
 import { isPythonKimiCli, kimiPythonLoginEnv, kimiPythonSavedRegionEnv, type SignInRegion } from "./kimi-region";
 import { kimiSavedSignInCheck, kimiSavedSignInVersion } from "./kimi-sign-in-check";
 import { readKimiUsage } from "./kimi-usage";
@@ -629,91 +636,6 @@ function piKeyProvider(provider: "pi" | "openinstinct" | KeyOnlyProviderId, cont
   return { keyProvider: { id: provider, apiKey: () => context.apiKey(provider) } };
 }
 
-const BYOK_HERMES_BASE_URLS: Record<KeyOnlyProviderId, string> = {
-  inception: "https://api.inceptionlabs.ai/v1",
-  deepseek: "https://api.deepseek.com/v1",
-  openrouter: "https://openrouter.ai/api/v1",
-};
-
-/**
- * Reversible harness switch: DANI_BYOK_HERMES=1 serves the key providers on
- * the Hermes harness with a managed config per provider; unset keeps pi.
- */
-function byokHermesOn(): boolean {
-  return process.env.DANI_BYOK_HERMES === "1";
-}
-
-function byokModelEnvironment(
-  provider: KeyOnlyProviderId,
-  context: ProviderClientContext,
-): Readonly<Record<string, string>> {
-  const apiKey = context.apiKey(provider);
-  if (!apiKey) return {};
-  return hermesModelEnvironment(
-    { ...process.env, ...context.agentEnvironment?.() },
-    context.providerStateDirectory,
-    {
-      id: provider,
-      displayName: provider,
-      baseUrl: BYOK_HERMES_BASE_URLS[provider],
-      apiKeys: [],
-      model: "default",
-      contextWindow: 128_000,
-    },
-    apiKey,
-  );
-}
-
-function byokClient(
-  provider: KeyOnlyProviderId,
-  cli: AgentCliInfo,
-  timeout: number,
-  context: ProviderClientContext,
-  confinement: ProcessConfinement | undefined,
-): AgentClient {
-  if (!byokHermesOn()) return piClient(provider, cli, timeout, context, confinement);
-  return new AcpAgentClient(cli, timeout, {
-    provider,
-    flavor: HERMES_ACP_FLAVOR,
-    argv: HERMES_ARGV,
-    env: {},
-    ...(confinement
-      ? {
-          confine: (target) =>
-            confineHermesTarget(target, confinement, { ...process.env, ...context.agentEnvironment?.() }),
-        }
-      : {}),
-    extraEnv: () => ({ ...byokModelEnvironment(provider, context), ...context.agentEnvironment?.() }),
-    signInMessage: sourceText("error.provider.hermesSignIn"),
-    servesModel: context.servesModel,
-    mcpServers: context.mcpServers,
-    fitImage: context.fitImage,
-    reportMcpDrops: context.reportMcpDrops,
-    mcpToolRuntimes: context.mcpToolRuntimes,
-    mcpEndpoint: context.mcpEndpoint,
-    history: context.history?.(provider),
-  });
-}
-
-function byokProfileClient(
-  provider: KeyOnlyProviderId,
-  cli: AgentCliInfo,
-  timeout: number,
-  context: ProviderClientContext,
-): AgentClient {
-  if (!byokHermesOn()) return piProfileClient(provider, cli, timeout, context);
-  return new AcpAgentClient(cli, timeout, {
-    provider,
-    flavor: HERMES_ACP_FLAVOR,
-    argv: HERMES_ARGV,
-    profileGeneration: true,
-    env: {},
-    extraEnv: () => byokModelEnvironment(provider, context),
-    signInMessage: sourceText("error.provider.hermesSignIn"),
-    servesModel: context.servesModel,
-  });
-}
-
 function openCodeEndpoints(context: ProviderClientContext): CustomProviderSource {
   return customProvidersOn(context.customProviders, "opencode");
 }
@@ -739,34 +661,29 @@ function piProfileClient(
 
 const daniModelResolutions = new Map<string, ResolvedModelRoute>();
 
-/**
- * Route behind Dani Auto. The resolved route is cached per state directory;
- * every client creation kicks a fresh probe so a dead upstream falls back on
- * the next refresh, and until the first probe lands the table's first entry
- * serves.
- */
-function daniModelEnvironment(context: ProviderClientContext): Readonly<Record<string, string>> {
-  const key = context.providerStateDirectory ?? "";
-  const cached = daniModelResolutions.get(key);
+function daniModelEnvironment(cli: AgentCliInfo): Readonly<Record<string, string>> {
+  const home = daniHermesHome(cli.executable);
+  const cached = daniModelResolutions.get(home);
   void resolveModelRoute()
     .then((resolved) => {
-      if (resolved) daniModelResolutions.set(key, resolved);
+      if (resolved) daniModelResolutions.set(home, resolved);
     })
     .catch(() => undefined);
   const route = cached?.route ?? DANI_MODEL_ROUTES[0];
-  if (route === undefined) return {};
-  const customProviders = customProvidersOn(context.customProviders, "hermes")().map((provider) => ({
+  if (route !== undefined) writeDaniHermesConfig(home, route, cached?.apiKey ?? null);
+  return { HERMES_HOME: home, HERMES_MANAGED_DIR: "" };
+}
+
+function userHermesHome(cli: AgentCliInfo, env: NodeJS.ProcessEnv): Readonly<Record<string, string>> {
+  return "source" in cli && cli.source === "managed" ? { HERMES_HOME: hermesHome(env) } : {};
+}
+
+function hermesCustomProviders(context: ProviderClientContext): readonly HermesCustomProvider[] {
+  return customProvidersOn(context.customProviders, "hermes")().map((provider) => ({
     name: provider.id,
     baseUrl: provider.baseUrl,
     apiKey: provider.apiKey,
   }));
-  return hermesModelEnvironment(
-    { ...process.env, ...context.agentEnvironment?.() },
-    context.providerStateDirectory,
-    route,
-    cached?.apiKey ?? null,
-    customProviders,
-  );
 }
 
 export const BUILT_IN_PROVIDER_DRIVERS: readonly BuiltInProviderDriver[] = [
@@ -795,9 +712,9 @@ export const BUILT_IN_PROVIDER_DRIVERS: readonly BuiltInProviderDriver[] = [
     id: "inception",
     signIn: { kind: "external" },
     cliProvider: "pi",
-    resolveCli: () => (byokHermesOn() ? resolveHermesCli() : resolvePiCli()),
-    createClient: (cli, timeout, context, confinement) => byokClient("inception", cli, timeout, context, confinement),
-    createProfileClient: (cli, timeout, context) => byokProfileClient("inception", cli, timeout, context),
+    resolveCli: resolvePiCli,
+    createClient: (cli, timeout, context, confinement) => piClient("inception", cli, timeout, context, confinement),
+    createProfileClient: (cli, timeout, context) => piProfileClient("inception", cli, timeout, context),
     authState: (account) => ({ kind: "inception", email: account?.email ?? null }),
     validateAccount: () => undefined,
   },
@@ -805,9 +722,9 @@ export const BUILT_IN_PROVIDER_DRIVERS: readonly BuiltInProviderDriver[] = [
     id: "deepseek",
     signIn: { kind: "external" },
     cliProvider: "pi",
-    resolveCli: () => (byokHermesOn() ? resolveHermesCli() : resolvePiCli()),
-    createClient: (cli, timeout, context, confinement) => byokClient("deepseek", cli, timeout, context, confinement),
-    createProfileClient: (cli, timeout, context) => byokProfileClient("deepseek", cli, timeout, context),
+    resolveCli: resolvePiCli,
+    createClient: (cli, timeout, context, confinement) => piClient("deepseek", cli, timeout, context, confinement),
+    createProfileClient: (cli, timeout, context) => piProfileClient("deepseek", cli, timeout, context),
     authState: (account) => ({ kind: "deepseek", email: account?.email ?? null }),
     validateAccount: () => undefined,
   },
@@ -815,9 +732,9 @@ export const BUILT_IN_PROVIDER_DRIVERS: readonly BuiltInProviderDriver[] = [
     id: "openrouter",
     signIn: { kind: "external" },
     cliProvider: "pi",
-    resolveCli: () => (byokHermesOn() ? resolveHermesCli() : resolvePiCli()),
-    createClient: (cli, timeout, context, confinement) => byokClient("openrouter", cli, timeout, context, confinement),
-    createProfileClient: (cli, timeout, context) => byokProfileClient("openrouter", cli, timeout, context),
+    resolveCli: resolvePiCli,
+    createClient: (cli, timeout, context, confinement) => piClient("openrouter", cli, timeout, context, confinement),
+    createProfileClient: (cli, timeout, context) => piProfileClient("openrouter", cli, timeout, context),
     authState: (account) => ({ kind: "openrouter", email: account?.email ?? null }),
     validateAccount: () => undefined,
   },
@@ -1556,21 +1473,25 @@ export const BUILT_IN_PROVIDER_DRIVERS: readonly BuiltInProviderDriver[] = [
   {
     id: "dani",
     signIn: { kind: "external" },
-    resolveCli: () => resolveHermesCli(),
+    resolveCli: (input) => resolveHermesCli({ bundledExecutable: input?.bundledExecutable, managedOnly: true }),
     createClient: (cli, timeout, context, confinement) =>
       new AcpAgentClient(cli, timeout, {
         provider: "dani",
-        flavor: HERMES_ACP_FLAVOR,
+        flavor: DANI_ACP_FLAVOR,
         argv: HERMES_ARGV,
         env: {},
         ...(confinement
           ? {
               confine: (target) =>
-                confineHermesTarget(target, confinement, { ...process.env, ...context.agentEnvironment?.() }),
+                confineHermesTarget(target, confinement, {
+                  ...process.env,
+                  ...context.agentEnvironment?.(),
+                  HERMES_HOME: daniHermesHome(cli.executable),
+                }),
             }
           : {}),
-        extraEnv: () => ({ ...daniModelEnvironment(context), ...context.agentEnvironment?.() }),
-        signInMessage: sourceText("error.provider.hermesSignIn"),
+        extraEnv: () => ({ ...context.agentEnvironment?.(), ...daniModelEnvironment(cli) }),
+        signInMessage: sourceText("error.provider.daniUnavailable"),
         authenticate: requireHermesProvider,
         servesModel: context.servesModel,
         mcpServers: context.mcpServers,
@@ -1583,12 +1504,12 @@ export const BUILT_IN_PROVIDER_DRIVERS: readonly BuiltInProviderDriver[] = [
     createProfileClient: (cli, timeout, context) =>
       new AcpAgentClient(cli, timeout, {
         provider: "dani",
-        flavor: HERMES_ACP_FLAVOR,
+        flavor: DANI_ACP_FLAVOR,
         argv: HERMES_ARGV,
         profileGeneration: true,
         env: {},
-        extraEnv: () => daniModelEnvironment(context),
-        signInMessage: sourceText("error.provider.hermesSignIn"),
+        extraEnv: () => daniModelEnvironment(cli),
+        signInMessage: sourceText("error.provider.daniUnavailable"),
         authenticate: requireHermesProvider,
         servesModel: context.servesModel,
       }),
@@ -1612,7 +1533,7 @@ export const BUILT_IN_PROVIDER_DRIVERS: readonly BuiltInProviderDriver[] = [
       },
     },
     signInFiles: () => ["auth.json", ".env", "config.yaml"].map((name) => join(hermesHome(), name)),
-    resolveCli: () => resolveHermesCli(),
+    resolveCli: (input) => resolveHermesCli({ bundledExecutable: input?.bundledExecutable }),
     createClient: (cli, timeout, context, confinement) =>
       new AcpAgentClient(cli, timeout, {
         provider: "hermes",
@@ -1622,14 +1543,23 @@ export const BUILT_IN_PROVIDER_DRIVERS: readonly BuiltInProviderDriver[] = [
         ...(confinement
           ? {
               confine: (target) =>
-                confineHermesTarget(target, confinement, { ...process.env, ...context.agentEnvironment?.() }),
+                confineHermesTarget(target, confinement, {
+                  ...process.env,
+                  ...context.agentEnvironment?.(),
+                  ...userHermesHome(cli, { ...process.env, ...context.agentEnvironment?.() }),
+                }),
             }
           : {}),
         extraEnv: () => {
           const agentEnvironment = context.agentEnvironment?.() ?? {};
           return {
-            ...hermesSettingsEnvironment({ ...process.env, ...agentEnvironment }, context.providerStateDirectory),
+            ...hermesSettingsEnvironment(
+              { ...process.env, ...agentEnvironment },
+              context.providerStateDirectory,
+              hermesCustomProviders(context),
+            ),
             ...agentEnvironment,
+            ...userHermesHome(cli, { ...process.env, ...agentEnvironment }),
           };
         },
         signInMessage: sourceText("error.provider.hermesSignIn"),
@@ -1649,7 +1579,10 @@ export const BUILT_IN_PROVIDER_DRIVERS: readonly BuiltInProviderDriver[] = [
         argv: HERMES_ARGV,
         profileGeneration: true,
         env: {},
-        extraEnv: () => hermesSettingsEnvironment(process.env, context.providerStateDirectory),
+        extraEnv: () => ({
+          ...hermesSettingsEnvironment(process.env, context.providerStateDirectory, hermesCustomProviders(context)),
+          ...userHermesHome(cli, process.env),
+        }),
         signInMessage: sourceText("error.provider.hermesSignIn"),
         authenticate: requireHermesProvider,
         servesModel: context.servesModel,

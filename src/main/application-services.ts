@@ -1725,7 +1725,9 @@ export async function createApplicationServices({
   const providerDownloads = join(app.getPath("userData"), "provider-runtimes", ".downloads");
   const hermesInstaller = new HermesInstaller({
     downloadRoot: providerDownloads,
-    refreshProvider: () => service.refreshProvider("hermes"),
+    runtimeRoot: providerRuntimesRoot,
+    refreshProvider: () =>
+      Effect.all([service.refreshProvider("dani"), service.refreshProvider("hermes")], { mode: "result" }),
   });
   const providerRuntimes = new ProviderRuntimeManager({
     isProviderOn: (provider) => !providerUse.off().includes(provider),
@@ -2798,7 +2800,11 @@ export async function createApplicationServices({
   });
   const trackSystemCliVersions = (status: AgentStatus): void => {
     trackSystemCliVersionsOnly(status);
-    hermesInstaller.setProvider(status.providers?.find((provider) => provider.id === "hermes"));
+    const providers = status.providers ?? [];
+    hermesInstaller.setProvider(
+      providers.find((provider) => provider.id === "dani" && !provider.off) ??
+        providers.find((provider) => provider.id === "hermes"),
+    );
   };
   trackSystemCliVersions(service.getStatus());
   service.on("event", (event) => {
