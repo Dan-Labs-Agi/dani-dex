@@ -1,9 +1,20 @@
-import { CONTEXT_EXPORT_PROMPT } from "@openbot/contracts/context-import-prompt";
+import { CONTEXT_IMPORT_PROMPTS, type ContextImportSource } from "@openbot/contracts/context-import-prompts";
 import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
 import { Button, Textarea } from "@openbot/ui";
 import { useText } from "@openbot/ui/text";
 import { createStore, For, onSettled, Show } from "solid-js";
 import { type ImportEntry, type ImportProvider, parseImport, redactImportText } from "./context-import";
+
+const SOURCE_OF: Record<ImportProvider, ContextImportSource> = {
+  Instinct: "instinct",
+  "Grok Bot": "grok-bot",
+  ChatGPT: "chatgpt",
+  Claude: "claude",
+};
+
+function promptFor(provider: ImportProvider | null): string {
+  return CONTEXT_IMPORT_PROMPTS[SOURCE_OF[provider ?? "ChatGPT"]];
+}
 
 export function ContextImportPanel(props: {
   room: number;
@@ -55,7 +66,7 @@ export function ContextImportPanel(props: {
   }
   async function copy(): Promise<boolean> {
     try {
-      await navigator.clipboard.writeText(CONTEXT_EXPORT_PROMPT);
+      await navigator.clipboard.writeText(promptFor(state.provider));
       setState((draft) => {
         draft.copied = true;
       });
@@ -170,7 +181,7 @@ export function ContextImportPanel(props: {
       >
         <Show when={!state.provider}>
           <div class="context-import-cards">
-            <For each={["ChatGPT", "Claude"] as const}>
+            <For each={["Instinct", "Grok Bot", "ChatGPT", "Claude"] as const}>
               {(name) => (
                 <Button
                   type="button"
@@ -203,7 +214,7 @@ export function ContextImportPanel(props: {
         <Show when={state.provider && !state.entries}>
           <p>{t("conversation.contextImport.stepSend", { provider: state.provider ?? "" })}</p>
           <p>{t("conversation.contextImport.openManually", { provider: state.provider ?? "" })}</p>
-          <p class="context-import-prompt">{CONTEXT_EXPORT_PROMPT}</p>
+          <p class="context-import-prompt">{promptFor(state.provider)}</p>
           <div class="agent-memory-composer-actions">
             <Button size="sm" variant="default" onClick={() => void copy()}>
               {state.copied ? t("conversation.contextImport.copied") : t("conversation.contextImport.copyPrompt")}
