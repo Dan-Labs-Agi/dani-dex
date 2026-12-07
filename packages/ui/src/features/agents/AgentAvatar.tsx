@@ -69,9 +69,11 @@ export function AgentAvatar(props: AgentAvatarProps) {
   );
   const sprites = createMemo(() => characterSpritesFor(seed()));
   const targetHue = (): number | null => {
-    const fromColor = props.color ? hexHue(props.color) : null;
+    const color = props.color ?? props.agent?.avatarColor ?? null;
+    const fromColor = color ? hexHue(color) : null;
     if (fromColor !== null) return fromColor;
-    return typeof props.hue === "number" ? props.hue : null;
+    const hue = props.hue ?? props.agent?.avatarHue ?? null;
+    return typeof hue === "number" ? hue : null;
   };
   const tint = () => {
     const target = targetHue();
