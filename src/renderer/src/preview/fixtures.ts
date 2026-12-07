@@ -1092,7 +1092,7 @@ export const STORY_MCP_SERVERS: McpServerConfig[] = [
     name: "Local SQLite",
     transport: "stdio",
     enabled: true,
-    command: "openai-dev-mcp",
+    command: "my-mcp-server",
     args: ["serve-sqlite", "--database", "./openbot.db"],
     env: [{ key: "SQLITE_READONLY", value: "1" }],
     envPassthrough: ["HOME"],

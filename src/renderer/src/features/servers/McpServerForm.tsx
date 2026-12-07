@@ -52,7 +52,7 @@ interface McpFormState {
 
 const STDIO_LABEL = "STDIO";
 const STREAMABLE_HTTP_LABEL = "Streamable HTTP";
-const COMMAND_PLACEHOLDER = "openai-dev-mcp";
+const COMMAND_PLACEHOLDER = "my-mcp-server";
 const WORKING_DIRECTORY_PLACEHOLDER = "~/code";
 const URL_PLACEHOLDER = "https://mcp.example.com/mcp";
 
