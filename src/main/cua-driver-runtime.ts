@@ -387,6 +387,8 @@ export class CuaDriverRuntime {
           ...waylandEnvironment(this.#options.platform),
           ...clickHoldEnvironment(this.#options.platform),
           ...(tapListening ? displayAwakeEnvironment(this.#options.platform) : {}),
+          // Keep this daemon's state apart from any separately installed driver app.
+          CUA_DRIVER_RS_HOME: join(dirname(socketPath), "driver-home"),
         },
         stdio: ["pipe", "pipe", "pipe"],
         windowsHide: true,
