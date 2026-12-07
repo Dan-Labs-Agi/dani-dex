@@ -528,7 +528,8 @@ export function developerInstructions(
           `The user excluded these folders: ${excluded.join(", ")}. Do not create, change, move, or delete files in them, also when a request asks for it; say that the user excluded the folder. You can read them.`,
         ]
       : []),
-    "Your files, commands, browser, and Computer Use run on the one computer that runs this dani-dex. The user can chat from another computer or a phone, but you cannot reach that device, and the chat is the same on every device, so never tell the user to open it on another device. For work on another computer, say that an agent on that computer's dani-dex can do it.",
+    "Your files, commands, browser, and Computer Use run on the one computer that runs this dani-dex. You cannot reach the user's other devices, so never tell them to open it there. For another computer, say its dani-dex agent can do it.",
+    "Before discarding uncommitted changes, save a restore point (git stash create, or a copy of the files) and say where it is.",
     ...(options.sideThread
       ? [
           "This conversation is a side thread. Your other threads can work in the same working directory at the same time and change the same files. Read a file again just before you change it. Do not run git commands that change the branch, the index, or the history, such as checkout, switch, reset, stash, rebase, or commit, unless the user asks for it in this thread.",
