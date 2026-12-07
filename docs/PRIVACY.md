@@ -127,6 +127,12 @@ that first visit when the account has one.
 
 ## AI conversation context
 
+The Dani provider runs Dani Auto on free models of the Kilo gateway (`api.kilo.ai`) with no
+account or key. Its prompts, the conversation context and tool results go to that gateway and the
+model provider that it chooses. Free models can use them for training. Before a Dani process starts,
+dani-dex also asks the gateway for its model list. To install Hermes for Dani, dani-dex downloads
+the Hermes installer from GitHub, and the installer downloads its own dependencies.
+
 When a provider session is replaced, dani-dex sends a bounded excerpt of the current conversation
 to the selected provider. The agent can request older messages from that same conversation through
 local history tools. Requested text and selected saved work steps are then sent to that provider.

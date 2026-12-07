@@ -567,6 +567,11 @@ export class ProviderRuntimeManager extends EventEmitter<ProviderRuntimeManagerE
   bundledExecutables(): BundledProviderExecutables {
     const executables: BundledProviderExecutables = {};
     for (const provider of PROVIDERS) executables[provider] = this.executablePath(provider);
+    const hermes = this.#hermesInstaller?.launcher() ?? null;
+    if (hermes) {
+      executables.dani = hermes;
+      executables.hermes = hermes;
+    }
     return executables;
   }
 
@@ -757,7 +762,15 @@ export class ProviderRuntimeManager extends EventEmitter<ProviderRuntimeManagerE
           return this.download(runtime).pipe(Effect.ignore);
         }),
       { discard: true },
-    ).pipe(Effect.forkIn(this.#scope), Effect.asVoid);
+    ).pipe(Effect.andThen(this.#installDaniHermes()), Effect.forkIn(this.#scope), Effect.asVoid);
+  }
+  #installDaniHermes(): Effect.Effect<void> {
+    return Effect.suspend(() => {
+      const installer = this.#hermesInstaller;
+      if (!installer || !this.#isProviderOn("dani")) return Effect.void;
+      if (installer.status()?.phase !== "not-downloaded") return Effect.void;
+      return installer.install().pipe(Effect.ignore);
+    });
   }
   startCustomProviderHarness(harness: CustomProviderHarness): Effect.Effect<void> {
     if (!this.#isProviderOn(harness)) return Effect.void;

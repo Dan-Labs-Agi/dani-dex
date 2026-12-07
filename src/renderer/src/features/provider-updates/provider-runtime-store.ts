@@ -31,6 +31,11 @@ import {
 const PROVIDERS = MANAGED_RUNTIME_PROVIDERS;
 const DOWNLOADABLE_PROVIDERS = [...MANAGED_RUNTIME_PROVIDERS, ...INSTALLER_PROVIDERS];
 
+function runtimeProviderOf(provider: AgentProviderId): AgentProviderId {
+  if (provider === "openinstinct") return "pi";
+  return provider === "dani" ? "hermes" : provider;
+}
+
 function downloadRuns(status: ProviderRuntimeStatus | undefined): boolean {
   return status?.phase === "downloading" || status?.phase === "finishing";
 }
@@ -115,6 +120,7 @@ export function createProviderRuntimeStore(
     snapshot: ProviderRuntimeSnapshot,
   ): ProviderRuntimeStatus | undefined {
     if (isManagedRuntimeProvider(provider)) return snapshot.providers[provider];
+    if (provider === "dani") return snapshot.providers.hermes;
     return isInstallerProvider(provider) ? snapshot.providers[provider] : undefined;
   }
 
@@ -285,7 +291,7 @@ export function createProviderRuntimeStore(
   }
 
   async function downloadProviderRuntime(requested: AgentProviderId): Promise<void> {
-    const provider = requested === "openinstinct" ? "pi" : requested;
+    const provider = runtimeProviderOf(requested);
     if (!isManagedRuntimeProvider(provider) && !isInstallerProvider(provider)) return;
     const source = api();
     if (!source) throw new Error(currentText().t("update.provider.downloadsUnavailable"));
@@ -337,7 +343,7 @@ export function createProviderRuntimeStore(
   }
 
   async function cancelProviderRuntimeDownload(requested: AgentProviderId): Promise<void> {
-    const provider = requested === "openinstinct" ? "pi" : requested;
+    const provider = runtimeProviderOf(requested);
     if (!isManagedRuntimeProvider(provider) && !isInstallerProvider(provider)) return;
     const source = api();
     if (!source) throw new Error(currentText().t("update.provider.downloadsUnavailable"));
@@ -412,6 +418,7 @@ export function createProviderRuntimeStore(
     providerRuntimeStatuses: (): Partial<Record<AgentProviderId, ProviderRuntimeStatus>> => ({
       ...providerRuntimeSnapshot().providers,
       openinstinct: providerRuntimeSnapshot().providers.pi,
+      dani: providerRuntimeSnapshot().providers.hermes,
     }),
     toolRuntimeStatuses: () => providerRuntimeSnapshot().toolRuntimes,
     providerAvailableVersions: () =>
