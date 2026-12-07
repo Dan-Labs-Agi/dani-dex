@@ -23,7 +23,7 @@ packages/
   team-client/       Shared team connection, recovery, WebRTC framing, Dynamic Island state, and routine schedules
   user-errors/       Shared user-facing error messages for desktop and mobile
   whatsapp/          WhatsApp client: vendored Baileys without its copyleft parts, clean-room Signal code, device store
-remote/
+cloud/remote/
   api/               Bun Signal service for SDP, ICE, ticket checks, TURN credentials, and the Slack, Discord, Telegram and webhook relays
   scripts/           Bun checks and update commands for Signal and coturn
 src/

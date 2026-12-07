@@ -5,7 +5,7 @@ import { Schema } from "effect";
 
 const logger = createOpenBotLogger("umbrel-app");
 const ROOT = resolve(import.meta.dirname, "..");
-const TEMPLATE = join(ROOT, "docker/umbrel/openbot");
+const TEMPLATE = join(ROOT, "cloud/docker/umbrel/openbot");
 const IMAGE = "Dan-Labs-Agi/dani-dex";
 const decodePullToken = Schema.decodeUnknownSync(Schema.fromJsonString(Schema.Struct({ token: Schema.String })));
 const INDEX_TYPES = [
@@ -50,7 +50,7 @@ for (const file of ["umbrel-app.yml", "docker-compose.yml"]) {
 cpSync(join(TEMPLATE, "data"), join(out, "data"), { recursive: true });
 cpSync(join(TEMPLATE, "hooks/pre-start"), join(out, "hooks/pre-start"));
 chmodSync(join(out, "hooks/pre-start"), 0o755);
-cpSync(join(ROOT, "docker/seccomp.json"), join(out, "seccomp.json"));
+cpSync(join(ROOT, "cloud/docker/seccomp.json"), join(out, "seccomp.json"));
 logger.info(`Wrote the Umbrel app ${appId} of ${version} (${digest}) to ${out}.`);
 
 async function indexDigest(tag: string): Promise<string> {

@@ -1,4 +1,4 @@
-# `remote/api`
+# `cloud/remote/api`
 
 The Remote API is the Signal service. It verifies remote tickets, issues resume tokens and TURN
 credentials, and relays WebRTC signalling between peers. It does not carry team chats, files, or
@@ -50,8 +50,8 @@ let a host call Discord in a guild or channel that is not routed to its socket.
   or update body, a bot token, a file or upload token, a TURN credential, or a secret from
   `src/config.ts`. Log only the error
   message, as `src/app.ts` does.
-- This project uses Bun types. Keep them inside `remote/api`; root `scripts/**` and Electron main
-  use Node types. See [check design notes](../../docs/development-checks.md#check-coverage).
-- `remote/scripts/update.ts` recreates the live coturn container. Do not run it as a check.
+- This project uses Bun types. Keep them inside `cloud/remote/api`; root `scripts/**` and Electron main
+  use Node types. See [check design notes](../../../docs/development-checks.md#check-coverage).
+- `cloud/remote/scripts/update.ts` recreates the live coturn container. Do not run it as a check.
 - `bun run test:signal` starts this service with throwaway secrets and checks the secret and
-  authentication rules above over real HTTP and WebSocket. CI runs it when `remote/` changes.
+  authentication rules above over real HTTP and WebSocket. CI runs it when `cloud/remote/` changes.

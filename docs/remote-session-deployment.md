@@ -21,7 +21,7 @@ To repeat the read-only checks, run from this repository:
 
 ```sh
 ssh sui-alexandria 'docker inspect openbot-remote-remote-api-1 --format "{{.Image}} {{.Created}}"'
-ssh sui-alexandria 'docker exec openbot-remote-remote-api-1 sha256sum /app/remote/api/src/signal-service.ts'
+ssh sui-alexandria 'docker exec openbot-remote-remote-api-1 sha256sum /app/cloud/remote/api/src/signal-service.ts'
 bunx wrangler deployments list --cwd apps/auth-api --json
 bunx wrangler d1 execute openbot-auth --cwd apps/auth-api --remote \
   --command "SELECT name, applied_at FROM d1_migrations WHERE name = '0018_remote_device_sessions.sql'" --json
@@ -40,10 +40,10 @@ Stage the approved source on the host without replacing its configuration or key
 release_dir="/opt/openbot/releases/$(git rev-parse HEAD)"
 ssh sui-alexandria "mkdir -p '$release_dir'"
 git archive HEAD | ssh sui-alexandria "tar --exclude='.env*' --exclude='*/.env*' -x -C '$release_dir'"
-ssh sui-alexandria "ln -s /opt/openbot/remote/.env.production '$release_dir/remote/.env.production'"
+ssh sui-alexandria "ln -s /opt/openbot/cloud/remote/.env.production '$release_dir/cloud/remote/.env.production'"
 ssh sui-alexandria "ln -s /opt/openbot/runtime '$release_dir/runtime'"
 ssh sui-alexandria "ln -s /opt/openbot/node_modules '$release_dir/node_modules'"
-ssh sui-alexandria "ln -s /opt/openbot/remote/.env.keys '$release_dir/remote/.env.keys'"
+ssh sui-alexandria "ln -s /opt/openbot/cloud/remote/.env.keys '$release_dir/cloud/remote/.env.keys'"
 ```
 
 The runtime and dependency links let the existing Dotenvx wrapper run. Docker installs Signal
@@ -58,10 +58,10 @@ docker image tag "$signal_previous_image" openbot-remote-api:before-325
 # The release directory is named after the commit. `/health/live` shows it after the start.
 source_commit=$(basename "$PWD")
 printf '%s\n' "$source_commit" | grep -Eqx '[0-9a-f]{40}' || { echo "Not in a release directory." >&2; exit 1; }
-remote/bin/dotenvx run --overload -f remote/.env.production -fk remote/.env.keys -- \
-  docker compose -p openbot-remote -f remote/compose.yaml build --build-arg "OPENBOT_SOURCE_COMMIT=$source_commit" remote-api
-remote/bin/dotenvx run --overload -f remote/.env.production -fk remote/.env.keys -- \
-  docker compose -p openbot-remote -f remote/compose.yaml up -d --no-build --no-deps remote-api
+cloud/remote/bin/dotenvx run --overload -f cloud/remote/.env.production -fk cloud/remote/.env.keys -- \
+  docker compose -p openbot-remote -f cloud/remote/compose.yaml build --build-arg "OPENBOT_SOURCE_COMMIT=$source_commit" remote-api
+cloud/remote/bin/dotenvx run --overload -f cloud/remote/.env.production -fk cloud/remote/.env.keys -- \
+  docker compose -p openbot-remote -f cloud/remote/compose.yaml up -d --no-build --no-deps remote-api
 docker inspect openbot-remote-remote-api-1 --format '{{.Image}} {{.State.Health.Status}}'
 curl --fail --silent --show-error https://signal1.openbot.run/health/ready
 curl --fail --silent --show-error https://signal1.openbot.run/health/live
@@ -88,10 +88,10 @@ on `127.0.0.1:9642`. It needs `OPENPANEL_CLIENT_ID` and `OPENPANEL_CLIENT_SECRET
 and stays stopped. Build and start it after `remote-api`, with the same `--build-arg`:
 
 ```sh
-remote/bin/dotenvx run --overload -f remote/.env.production -fk remote/.env.keys -- \
-  docker compose -p openbot-remote -f remote/compose.yaml build --build-arg "OPENBOT_SOURCE_COMMIT=$source_commit" capacity-report
-remote/bin/dotenvx run --overload -f remote/.env.production -fk remote/.env.keys -- \
-  docker compose -p openbot-remote -f remote/compose.yaml up -d --no-build --no-deps capacity-report
+cloud/remote/bin/dotenvx run --overload -f cloud/remote/.env.production -fk cloud/remote/.env.keys -- \
+  docker compose -p openbot-remote -f cloud/remote/compose.yaml build --build-arg "OPENBOT_SOURCE_COMMIT=$source_commit" capacity-report
+cloud/remote/bin/dotenvx run --overload -f cloud/remote/.env.production -fk cloud/remote/.env.keys -- \
+  docker compose -p openbot-remote -f cloud/remote/compose.yaml up -d --no-build --no-deps capacity-report
 docker logs openbot-remote-capacity-report-1 2>&1 | tail -5
 ```
 
@@ -101,7 +101,7 @@ traffic. When it cannot read them, the event has no traffic values and the sampl
 
 ### coturn configuration update
 
-A change to `remote/coturn/` needs a new coturn container. The restart ends the relay allocations of
+A change to `cloud/remote/coturn/` needs a new coturn container. The restart ends the relay allocations of
 that machine: its clients that use the relay lose their path, get the other relay from Signal, and
 restart ICE. Do it in a quiet hour, one machine at a time, and only with approval.
 
@@ -118,10 +118,10 @@ restart ICE. Do it in a quiet hour, one machine at a time, and only with approva
 
    ```sh
    docker image tag "$(docker inspect openbot-coturn --format '{{.Image}}')" openbot-remote-coturn:before-<sha>
-   remote/bin/dotenvx run --overload -f remote/.env.production -fk remote/.env.keys -- \
-     docker compose -p openbot-remote -f remote/compose.yaml build coturn
-   remote/bin/dotenvx run --overload -f remote/.env.production -fk remote/.env.keys -- \
-     docker compose -p openbot-remote -f remote/compose.yaml up -d --no-build --no-deps --force-recreate coturn
+   cloud/remote/bin/dotenvx run --overload -f cloud/remote/.env.production -fk cloud/remote/.env.keys -- \
+     docker compose -p openbot-remote -f cloud/remote/compose.yaml build coturn
+   cloud/remote/bin/dotenvx run --overload -f cloud/remote/.env.production -fk cloud/remote/.env.keys -- \
+     docker compose -p openbot-remote -f cloud/remote/compose.yaml up -d --no-build --no-deps --force-recreate coturn
    ```
 
    `--no-deps` keeps `acme` as it is. coturn depends on it, and without the option Compose can
@@ -152,8 +152,8 @@ If the new Signal fails, restore the retained image from the same release direct
 
 ```sh
 docker image tag openbot-remote-api:before-325 openbot-remote-remote-api
-remote/bin/dotenvx run --overload -f remote/.env.production -fk remote/.env.keys -- \
-  docker compose -p openbot-remote -f remote/compose.yaml up -d --no-build --no-deps --force-recreate remote-api
+cloud/remote/bin/dotenvx run --overload -f cloud/remote/.env.production -fk cloud/remote/.env.keys -- \
+  docker compose -p openbot-remote -f cloud/remote/compose.yaml up -d --no-build --no-deps --force-recreate remote-api
 ```
 
 Rollback restores the old one-session limit. It does not reverse D1 migrations or revoke device sessions.
@@ -166,14 +166,14 @@ coturn and Nginx in the Compose project `openbot-remote`, next to an IOTA valida
 `sui-alexandria` is home `a` (`signal1.openbot.run`) and this machine is home `b`. The entry name
 `signal.openbot.run` can point to either machine, and the Worker moves it when the entry machine
 fails. To reach one machine, use `signal1.openbot.run` or `signal2.openbot.run`. Its coturn is the
-second TURN relay (see [TURN relays](../remote/README.md#turn-relays)).
+second TURN relay (see [TURN relays](../cloud/remote/README.md#turn-relays)).
 
 - `signal2.openbot.run` and `turn2.openbot.run` point to this machine (DNS only). Check it with
   `curl --fail https://signal2.openbot.run/health/ready`.
 - Its certificate covers `signal.openbot.run`, `turn2.openbot.run` and `signal2.openbot.run`
   (`ACME_EXTRA_DOMAINS=signal2.openbot.run`). The certificate of `sui-alexandria` covers
   `signal.openbot.run`, `signal1.openbot.run` and `turn.openbot.run`.
-- Its `/opt/openbot/remote/.env.production` is a copy of the production file with these changes:
+- Its `/opt/openbot/cloud/remote/.env.production` is a copy of the production file with these changes:
   `TURN_DOMAIN=turn2.openbot.run`, `TURN_PUBLIC_IP=65.109.88.58`, `ACME_EXTRA_DOMAINS`,
   `REMOTE_SIGNAL_PUBLIC_PORT=8091`, `TURN_EXTRA_HOSTS=turn.openbot.run`, `SIGNAL_ID=b` and
   `SIGNAL_PUBLIC_IPV4=65.109.88.58`. `REMOTE_SIGNAL_BIND_ADDRESS=127.0.0.1` comes from the production file;
@@ -182,22 +182,22 @@ second TURN relay (see [TURN relays](../remote/README.md#turn-relays)).
   starts the bots; `openbot_remote_signal_entry` in `/metrics` is 1 there.
 
 - The IOTA node uses ports 8080 and 8081, so Signal listens on `127.0.0.1:8091`. Apache uses port 80.
-- Nginx uses `remote/nginx/signal.openbot.run.conf` with `signal2.openbot.run` added to `server_name`,
-  `proxy_pass` to port 8091, and no port 80 server. The reload units are the ones in `remote/nginx`.
+- Nginx uses `cloud/remote/nginx/signal.openbot.run.conf` with `signal2.openbot.run` added to `server_name`,
+  `proxy_pass` to port 8091, and no port 80 server. The reload units are the ones in `cloud/remote/nginx`.
 - The firewall (ufw) allows 443/tcp, 3478/tcp, 3478/udp, 5349/tcp and the coturn relay range UDP
   16384-65535, as on production (see [coturn configuration update](#coturn-configuration-update)).
 - Nginx has `worker_rlimit_nofile 65535`, `worker_connections 8192` and `reuseport`, as on production
-  ([production requirements](../remote/README.md#production-requirements)). Also apply the
+  ([production requirements](../cloud/remote/README.md#production-requirements)). Also apply the
   port settings of `/etc/sysctl.d/90-openbot-signal.conf` from there. With the Nginx default of
   768 connections, this machine holds only about 12,000 Signal sockets, less than both machines have
   together.
-- Tags before `ACME_EXTRA_DOMAINS` lack it in `remote/acme/renew.sh` and `remote/compose.yaml`. For
+- Tags before `ACME_EXTRA_DOMAINS` lack it in `cloud/remote/acme/renew.sh` and `cloud/remote/compose.yaml`. For
   such a tag, copy these two files from `main` into the release directory before the build.
 
 TURN relays: production sets `TURN_EXTRA_HOSTS=turn2.openbot.run`, so each Signal gives each host
 `turn` or `turn2`. Both coturns must have the same `TURN_SHARED_SECRET`. Compare it by hash on the two
 hosts before you set `TURN_EXTRA_HOSTS`. Deploy a Signal that knows `TURN_EXTRA_HOSTS` (it is in
-`remote/compose.yaml`) before you set it; an older Signal ignores it. To take a relay out, remove it
+`cloud/remote/compose.yaml`) before you set it; an older Signal ignores it. To take a relay out, remove it
 from `TURN_EXTRA_HOSTS` and recreate `remote-api`, or stop its coturn: Signal stops giving it to new
 peers in about a minute.
 
@@ -320,10 +320,10 @@ Setup of each machine (Ubuntu 26.04):
 
 1. Key-only SSH, security-only unattended upgrades with no automatic reboot, `ufw` (22, 443/tcp,
    3478 TCP and UDP, 5349/tcp, 16384-65535/udp), the TURN socket buffers and the Nginx limits of
-   [remote/README.md](../remote/README.md). The Leaseweb 26.04 image has no GRUB package, so a new
+   [cloud/remote/README.md](../cloud/remote/README.md). The Leaseweb 26.04 image has no GRUB package, so a new
    kernel never starts until `grub-pc` is installed.
 2. DNS only, TTL 300: `signal-<home>` and `turn-<home>` → the machine address.
-3. `/opt/openbot/remote/.env.production` is a copy of the `signal2` file with these plain values
+3. `/opt/openbot/cloud/remote/.env.production` is a copy of the `signal2` file with these plain values
    changed: `SIGNAL_ID=<home>`, `SIGNAL_PUBLIC_IPV4`, `TURN_PUBLIC_IP`,
    `TURN_DOMAIN=turn-<home>.openbot.run`, `ACME_EXTRA_DOMAINS=signal-<home>.openbot.run`,
    `REMOTE_SIGNAL_PUBLIC_PORT=8081` and an empty `TURN_EXTRA_HOSTS`, so each machine gives only its

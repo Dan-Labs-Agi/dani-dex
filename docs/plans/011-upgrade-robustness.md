@@ -247,7 +247,7 @@ The copy is already safe without a rename:
 - `swap_in` removes `app` before the copy, so the copy needs about the same free disk space that the
   removal gives back.
 - A container has no `copy_release`: Docker pulls the release as an image, and `staged.ready` is
-  written only after the pull, through a `.new` file and `mv -f` (`docker/instances/openbot-instance`).
+  written only after the pull, through a `.new` file and `mv -f` (`cloud/docker/instances/openbot-instance`).
 
 ### 4. Schema-aware desktop recovery
 

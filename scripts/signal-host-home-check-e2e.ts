@@ -211,8 +211,8 @@ interface Home {
 const serviceOutput: string[] = [];
 
 function spawnHome(id: HomeId, signalPort: number, healthPort: number, controlPlanePort: number, turnPort: number) {
-  const child = spawn("bun", [resolve(ROOT, "remote/api/src/index.ts")], {
-    cwd: resolve(ROOT, "remote/api"),
+  const child = spawn("bun", [resolve(ROOT, "cloud/remote/api/src/index.ts")], {
+    cwd: resolve(ROOT, "cloud/remote/api"),
     env: {
       PATH: process.env.PATH ?? "",
       HOME: process.env.HOME ?? "",

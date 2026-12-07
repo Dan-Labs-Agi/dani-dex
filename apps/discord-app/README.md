@@ -5,7 +5,7 @@ the server (a guild) is linked to the dani-dex server that connected it. People 
 channel, and the Discord Orchestrator agent on that dani-dex server asks the right agent and answers.
 No code runs here: this file lists the settings of the app in the Discord Developer Portal.
 
-Only Signal (`remote/api`) has the bot token. Signal keeps the bot's Gateway connection and makes
+Only Signal (`cloud/remote/api`) has the bot token. Signal keeps the bot's Gateway connection and makes
 each Discord call for the hosts. The account Worker (`apps/auth-api`) has the client secret for the
 install. Hosts have no Discord secret.
 

@@ -35,9 +35,9 @@ validation. `typecheck:remote` now runs in CI. `remote:check:compose` validates 
 Compose files with the Docker CLI; it does not need a daemon. `remote:check` remains the combined
 local command.
 
-`remote/api/tsconfig.json` also covers `remote/scripts/*.ts`. These scripts use Bun, while root
+`cloud/remote/api/tsconfig.json` also covers `cloud/remote/scripts/*.ts`. These scripts use Bun, while root
 `scripts/**` and Electron main use Node types. Keep Bun types within the remote project rather than
-adding Bun globals at the root. `remote/scripts/update.ts` drains and recreates the live coturn
+adding Bun globals at the root. `cloud/remote/scripts/update.ts` drains and recreates the live coturn
 container, so its type coverage matters.
 
 `tsconfig.node.json` and `tsconfig.web.json` set `verbatimModuleSyntax`: a file compiles alone the
@@ -110,7 +110,7 @@ Its main jobs are:
 | Check | `ubuntu-latest` | `bun run knip:check`, `bun run check:assets`, `bun run check:doc-links`, `bun run check:desktop:static`, then `bun run i18n:check`, `bun run types:ratchet`, `bun run check:agent-context`, `bun run check:migrations` and `bun scripts/whats-new-translations.ts` in parallel |
 | Browser smoke | `ubuntu-latest` | `xvfb-run -a bun run test:browser`, then `xvfb-run -a bun run test:browser-agent-session` |
 | Tests (desktop 1/2, 2/2) | `ubuntu-latest` | `bun run test:desktop -- --shard=<n>/2` |
-| Signal E2E | `ubuntu-latest` | `bun run test:signal`, when `remote/` or `scripts/` changes |
+| Signal E2E | `ubuntu-latest` | `bun run test:signal`, when `cloud/remote/` or `scripts/` changes |
 | Local scripts CLI E2E | `ubuntu-latest` | `bun run test:automation-cli` |
 | Team API routes E2E | `ubuntu-latest` | `test:team-api-routes`, `test:watch-relay-host`, `test:crm-team-api`, `test:sync`, `test:sync-log`, `test:remote-sync`, `test:remote-sync-webrtc` and `test:account-activity-reporter`, each with `bun run` in its own step, then `bun scripts/release-version-comparator-e2e.ts`, when desktop code changes |
 | Team API and reverse actions E2E | `ubuntu-latest` | `test:team-legacy-clients`, `test:team-protocol-v10`, `test:team-webrtc-wire-parity`, `test:remote-viewer-proxy`, `test:server-safe-mode`, `test:team-session-revoke`, `test:sign-in-relay-paste`, `test:server-mute`, `test:routine-pause-resume`, `test:agent-hide-restore`, `test:messaging-pause-resume`, `test:messaging-discord-access`, `test:messaging-discord-embeds`, `test:messaging-place-history`, `test:messaging-slack-ping-reply`, `test:turn-input`, `test:provider-update-busy`, `test:provider-update-automatic`, `test:provider-runtime-remove`, `test:provider-exit-session`, `test:acp-subagents`, `test:codex-subagent-steps`, `test:subagent-status`, `test:codex-hung-app-server`, `test:codex-missing-rollout`, `test:codex-idle-thread-release`, `test:zip-attachments`, `test:mp4-attachments`, `test:svg-attachments`, `test:any-file-attachments`, `test:channel-notifications`, `test:memory-review` and `test:skill-revision`, each with `bun run` in its own step, when the `desktop` lane runs |

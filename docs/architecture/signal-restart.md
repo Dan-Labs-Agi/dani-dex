@@ -1,6 +1,6 @@
 # Signal restart
 
-A Signal home (`remote/api`) holds the WebSocket of each host, client and ingress connection. Before
+A Signal home (`cloud/remote/api`) holds the WebSocket of each host, client and ingress connection. Before
 this change, a restart closed all of them at once. On 2026-11-27 a signal1 restart sent 24.5k D1
 queries per minute for 3 minutes (the D1 primary refuses near 23k), and Signal closed 43,877 sockets
 with 1013. This page describes how a home now restarts with no gap, and what it keeps after a crash.
@@ -10,7 +10,7 @@ with 1013. This page describes how a home now restarts with no gap, and what it 
 | Layout | Services | Restart |
 | --- | --- | --- |
 | single (default) | `remote-api` with a Docker port map | Cold. All sockets close. The snapshot keeps the refusals and the trust. |
-| slots | `remote-api-blue` and `remote-api-green`, profile `slots`, `network_mode: host` | Handoff with `remote/scripts/signal-handoff.sh`. No socket closes before the new process listens. |
+| slots | `remote-api-blue` and `remote-api-green`, profile `slots`, `network_mode: host` | Handoff with `cloud/remote/scripts/signal-handoff.sh`. No socket closes before the new process listens. |
 
 The slots layout needs the Nginx proxy (`REMOTE_SIGNAL_BIND_ADDRESS=127.0.0.1`, port 8081). The slots
 run as the image user `bun` and cannot bind port 443. Each slot listens on the same Signal port with

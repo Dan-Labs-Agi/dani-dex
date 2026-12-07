@@ -11,8 +11,8 @@ import {
   DiscordTransportError,
   decodeDiscordApiRequest,
   makeDiscordApi,
-} from "../remote/api/src/discord-api";
-import { DiscordState } from "../remote/api/src/discord-events";
+} from "../cloud/remote/api/src/discord-api";
+import { DiscordState } from "../cloud/remote/api/src/discord-events";
 import type { AgentBrowserHost } from "../src/backend/agent/turn-lifecycle";
 import { AgentService } from "../src/backend/agent-service";
 import { AgentStore } from "../src/backend/agent-store";

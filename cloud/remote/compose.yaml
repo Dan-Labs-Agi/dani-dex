@@ -54,8 +54,8 @@ services:
 
   remote-api:
     build: &remote-api-build
-      context: ..
-      dockerfile: remote/api/Dockerfile
+      context: ../..
+      dockerfile: cloud/remote/api/Dockerfile
       args:
         OPENBOT_SOURCE_COMMIT: ${OPENBOT_SOURCE_COMMIT:-unknown}
     restart: unless-stopped
@@ -119,8 +119,8 @@ services:
 
   coturn:
     build:
-      context: ..
-      dockerfile: remote/coturn/Dockerfile
+      context: ../..
+      dockerfile: cloud/remote/coturn/Dockerfile
     container_name: openbot-coturn
     restart: unless-stopped
     network_mode: host
@@ -150,8 +150,8 @@ services:
 
   capacity-report:
     build:
-      context: ..
-      dockerfile: remote/api/Dockerfile
+      context: ../..
+      dockerfile: cloud/remote/api/Dockerfile
       args:
         OPENBOT_SOURCE_COMMIT: ${OPENBOT_SOURCE_COMMIT:-unknown}
     restart: on-failure

@@ -29,7 +29,7 @@ async function main(): Promise<void> {
     args = ["dev", ...extra];
     cwd = join(projectRoot, "apps/auth-api");
   } else if (mode === "remote") {
-    args = ["run", "--cwd", join(projectRoot, "remote/api"), "dev", ...extra];
+    args = ["run", "--cwd", join(projectRoot, "cloud/remote/api"), "dev", ...extra];
   } else if (mode === "deploy-test") {
     args = [join(projectRoot, "scripts/deploy-auth-api.ts"), "--env", "test", ...extra];
   } else {

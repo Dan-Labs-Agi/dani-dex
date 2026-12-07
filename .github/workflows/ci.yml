@@ -95,12 +95,12 @@ jobs:
           else
             echo "docs=false" >> "$GITHUB_OUTPUT"
           fi
-          lane_unless desktop '^(apps/(auth-api|site-router|status)|docker|remote)/'
+          lane_unless desktop '^(apps/(auth-api|site-router|status)|cloud/(docker|remote))/'
           lane api '^(apps/(auth-api|site-router)|src/renderer|resources)/|^docs/CHANGELOG\.md$'
-          lane remote '^(remote|scripts)/'
+          lane remote '^(cloud/remote|scripts)/'
           lane storybook '^(src|apps/(auth-api|status)|config/storybook|resources|marketplace|build)/'
           lane schema '^(src/backend/|scripts/released-schema-fixtures\.ts$)'
-          lane surfaces '^(apps/(site-router|status)|remote|scripts)/'
+          lane surfaces '^(apps/(site-router|status)|cloud/remote|scripts)/'
           cat "$GITHUB_OUTPUT"
 
   check:
@@ -1226,12 +1226,12 @@ jobs:
 
   surfaces:
     # `desktop:typecheck` covers only the desktop projects, so without this job
-    # `apps/mobile`, `apps/site-router`, `packages/team-client`, `remote/api`,
+    # `apps/mobile`, `apps/site-router`, `packages/team-client`, `cloud/remote/api`,
     # `packages/logging`, `packages/user-errors` and `packages/i18n`
     # first break at release time rather than on the pull request that broke
     # them. Mobile's typecheck generates `expo-env.d.ts` and the uniwind
     # declarations first - both are gitignored, so a fresh checkout cannot
-    # resolve `global.css`. `remote/api` is typechecked through the workspace's
+    # resolve `global.css`. `cloud/remote/api` is typechecked through the workspace's
     # own script; its `include` reaches `../scripts/*.ts`, so the stack scripts
     # come with it. `remote:check:compose` is the rest of
     # `remote:check`: `docker compose config` interpolates client-side and never

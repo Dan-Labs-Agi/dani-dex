@@ -24,7 +24,7 @@ self-hosted account service with its own keys. See
 
 - A Cloudflare account with Workers, D1 and R2, and a domain on Cloudflare.
 - A Linux server with Docker Engine, Docker Compose and a static public IPv4 address. See the
-  [Signal production requirements](../remote/README.md#production-requirements) for ports and DNS.
+  [Signal production requirements](../cloud/remote/README.md#production-requirements) for ports and DNS.
 - An SMTP account that accepts TLS on port 465. Sign-in sends a one-time code by email.
 - A clone of the dani-dex release that you run, and [Bun](https://bun.sh).
 
@@ -103,7 +103,7 @@ Keep the private JWK secret. With it, a person can open each host that uses your
 
 ## 3. Start Signal and TURN
 
-1. Copy `remote/.env.example` to `remote/.env.self-hosted` and set these values:
+1. Copy `cloud/remote/.env.example` to `cloud/remote/.env.self-hosted` and set these values:
    - `SIGNAL_DOMAIN`, `TURN_DOMAIN`, `TURN_PUBLIC_IP`, `ACME_EMAIL`.
    - `CLOUDFLARE_DNS_API_TOKEN`: a token with DNS edit access to your zone, for the certificates.
    - `REMOTE_TICKET_JWKS_URL`: `https://api.example.com/.well-known/jwks.json`.
@@ -113,12 +113,12 @@ Keep the private JWK secret. With it, a person can open each host that uses your
      `TELEGRAM_*` values empty.
 
    If a reverse proxy already uses port 443, also set the values in
-   [the reverse proxy notes](../remote/README.md#production-requirements).
+   [the reverse proxy notes](../cloud/remote/README.md#production-requirements).
 
 2. Start the services and check Signal:
 
    ```sh
-   docker compose -f remote/compose.yaml --env-file remote/.env.self-hosted up -d --build
+   docker compose -f cloud/remote/compose.yaml --env-file cloud/remote/.env.self-hosted up -d --build
    curl -fsS https://signal.example.com/health/ready
    ```
 

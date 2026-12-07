@@ -95,10 +95,10 @@ run the workflow from the Actions tab of the store.
 | File | Use |
 | --- | --- |
 | `umbrel-app.yml` | The manifest. Umbrel opens the app on port 4180. The icon is `dani.danlab.dev/icon-512x512.png`, except with `--official`. |
-| `docker-compose.yml` | The container, with the same options as `docker/compose.yaml`. Umbrel sends the requests of the app to the setup page on port 8080. |
+| `docker-compose.yml` | The container, with the same options as `cloud/docker/compose.yaml`. Umbrel sends the requests of the app to the setup page on port 8080. |
 | `data/.gitkeep` | Keeps the source folder of the `/data` bind mount in the app store. Umbrel's linter needs it. |
 | `hooks/pre-start` | Makes the data folder and gives it to UID 1000, the user of the image. |
-| `seccomp.json` | A copy of `docker/seccomp.json`. The container stops without it, see [Security](docker.md#security). |
+| `seccomp.json` | A copy of `cloud/docker/seccomp.json`. The container stops without it, see [Security](docker.md#security). |
 
 ### The official Umbrel App Store
 

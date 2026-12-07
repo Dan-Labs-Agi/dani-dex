@@ -10,8 +10,8 @@ app or `dani.danlab.dev/app`. The image is `ghcr.io/Dan-Labs-Agi/dani-dex`, for 
 With Docker Compose:
 
 ```sh
-curl -fsSLO https://raw.githubusercontent.com/Dan-Labs-Agi/dani-dex/main/docker/compose.yaml
-curl -fsSLO https://raw.githubusercontent.com/Dan-Labs-Agi/dani-dex/main/docker/seccomp.json
+curl -fsSLO https://raw.githubusercontent.com/Dan-Labs-Agi/dani-dex/main/cloud/docker/compose.yaml
+curl -fsSLO https://raw.githubusercontent.com/Dan-Labs-Agi/dani-dex/main/cloud/docker/seccomp.json
 docker compose up -d
 docker compose exec openbot openbot login
 ```
@@ -19,7 +19,7 @@ docker compose exec openbot openbot login
 With `docker run`:
 
 ```sh
-curl -fsSLO https://raw.githubusercontent.com/Dan-Labs-Agi/dani-dex/main/docker/seccomp.json
+curl -fsSLO https://raw.githubusercontent.com/Dan-Labs-Agi/dani-dex/main/cloud/docker/seccomp.json
 docker run -d --name openbot --restart unless-stopped \
   --security-opt seccomp=seccomp.json --security-opt no-new-privileges:true \
   --shm-size 1g --stop-timeout 60 \
@@ -142,7 +142,7 @@ mkdir openbot-data && sudo chown 1000:1000 openbot-data
 
 The data has your account session, your provider sign-ins and your conversations. Protect it as you
 protect a home folder. To back it up, stop the container and copy the volume. An instance of
-`docker/instances` has commands for this, see [Backups](#backups).
+`cloud/docker/instances` has commands for this, see [Backups](#backups).
 
 ## Commands
 
@@ -158,7 +158,7 @@ In the container, `dani-dex status`, `login`, `mobile-connect`, `logout`, `name`
 
 ## Several instances on one host
 
-`docker/instances/` runs more than one dani-dex container on one Linux host with systemd. Each
+`cloud/docker/instances/` runs more than one dani-dex container on one Linux host with systemd. Each
 instance has its own CPU, memory and disk limit, its own data and its own account. Copy the `docker`
 folder of the repository to the host, for example to `/opt/openbot-docker`, and run as root:
 
@@ -283,7 +283,7 @@ read-only.
 `setup` installs the units. `create`, `up` and `upgrade` make the folders, add the tmpfs of the
 requests to `/etc/fstab` and enable the path unit of the instance. An instance with `OPENBOT_TAG` in
 its env file keeps that tag and offers no update in the app. An instance made before this release gets them with `setup`, then
-`openbot-instance upgrade <name>` once. A container started with `docker/compose.yaml` or
+`openbot-instance upgrade <name>` once. A container started with `cloud/docker/compose.yaml` or
 `docker run` has no request folders, so it offers no update in the app.
 
 ### Backups
@@ -398,7 +398,7 @@ starts it again. A blocked main thread cannot answer `docker stop`, so without t
 container stayed running and did not answer until someone restarted it.
 
 dani-dex does not update itself in a container. A new image replaces it. An instance of
-`docker/instances` can ask the host for that from the app, see
+`cloud/docker/instances` can ask the host for that from the app, see
 [Updates from the app](#updates-from-the-app). Do not go back to an older tag: an older dani-dex cannot
 open a database that a newer one migrated, so it does not start.
 
@@ -421,20 +421,20 @@ Automation can poll that metadata and download an image. Installation needs thes
 1. Read the release notes and check that the candidate is newer than the running version. Stop on
    an API error or an unexpected tag. Do not substitute `latest` for a failed version lookup.
 2. Compare your deployment files with the files at the candidate release tag. Check
-   `docker/compose.yaml` and `docker/seccomp.json`. For an instance of `docker/instances`, check
-   the `docker/instances/` files too. These files can change between releases; there is no promise
+   `cloud/docker/compose.yaml` and `cloud/docker/seccomp.json`. For an instance of `cloud/docker/instances`, check
+   the `cloud/docker/instances/` files too. These files can change between releases; there is no promise
    that an old copy remains sufficient. Stop for operator review when they change. Keep local
    settings.
 3. Pull the exact image tag and check its release version and architecture before replacing the
    container. The release workflow publishes the GitHub release before the image tags, so a new
    release can appear while its image is not available yet. A failed pull leaves installation pending.
 4. Back up the complete `/data` recovery unit, including the keyring and password file. For an
-   instance of `docker/instances`, run `openbot-instance backup <name> --verify`, see
-   [Backups](#backups). For a container from `docker/compose.yaml` or `docker run`, stop the
+   instance of `cloud/docker/instances`, run `openbot-instance backup <name> --verify`, see
+   [Backups](#backups). For a container from `cloud/docker/compose.yaml` or `docker run`, stop the
    container, confirm that it stopped, and copy the volume, see [Data](#data). Keep the previous
    complete backup.
 5. Replace the container with the chosen image and the same volume and runtime options. For an
-   instance of `docker/instances`, set `OPENBOT_TAG` in its env file and run
+   instance of `cloud/docker/instances`, set `OPENBOT_TAG` in its env file and run
    `openbot-instance upgrade <name>`. This command takes the lock of the instance, so no backup,
    restore or update from the app runs at the same time. A manual replacement does not take the
    lock. Check `dani-dex status` and the container log before the upgrade is reported as complete.
@@ -476,7 +476,7 @@ environment of dani-dex, so they can read these values.
 | `OPENBOT_CODEX_PATH`, `OPENBOT_CLAUDE_PATH`, `OPENBOT_GROK_PATH`, `OPENBOT_OPENCODE_PATH`, `OPENBOT_CURSOR_PATH`, `OPENBOT_CLINE_PATH`, `OPENBOT_KIMI_PATH`, `OPENBOT_DEVIN_PATH`, `OPENBOT_COPILOT_PATH`, `OPENBOT_MISTRAL_PATH`, `OPENBOT_ANTIGRAVITY_PATH`, `OPENBOT_PI_PATH`, `OPENBOT_MUSE_PATH`, `OPENBOT_HERMES_PATH` | Another provider executable. Mount it read-only in the container. With `OPENBOT_HERMES_PATH`, dani-dex does not offer the Hermes download. |
 | `OPENBOT_AUTH_API_URL` | Another account server, for example a [self-hosted account service](self-hosting.md). |
 | `OPENBOT_REMOTE_SIGNAL_URL` | The Signal of a [self-hosted account service](self-hosting.md#4-start-the-app), as a `wss:` URL. Set it together with `OPENBOT_AUTH_API_URL`. Without that variable, dani-dex does not start. |
-| `OPENBOT_DISPLAY_SIZE` | The size of the virtual display that computer use reads, as `WIDTHxHEIGHT` from 640x480 to 2576x2576. The default is 1280x800. A value that is not valid writes a warning in `docker logs`, and the container starts with 1280x800. See [Display size](self-hosted-server.md#display-size) for when to use 1920x1080. `docker/instances/compose.yaml` does not pass it, so an instance uses 1280x800. |
+| `OPENBOT_DISPLAY_SIZE` | The size of the virtual display that computer use reads, as `WIDTHxHEIGHT` from 640x480 to 2576x2576. The default is 1280x800. A value that is not valid writes a warning in `docker logs`, and the container starts with 1280x800. See [Display size](self-hosted-server.md#display-size) for when to use 1920x1080. `cloud/docker/instances/compose.yaml` does not pass it, so an instance uses 1280x800. |
 | `OPENBOT_SETUP_PAGE_PORT` | A port from 1024 to 65535 for the [setup page](umbrel.md#the-setup-page), which signs the server in from a browser. The Umbrel app sets it. Publish the port only behind a proxy that asks for a password: any client that reaches it can sign in a server that is signed out. |
 
 ## Security
@@ -509,7 +509,7 @@ environment of dani-dex, so they can read these values.
 
 The release workflow (`.github/workflows/release.yml`) builds the image on a runner of each
 architecture from the AppImage of that release, after it checks the AppImage against the release
-checksums. `docker/Dockerfile` unpacks the AppImage to `/opt/dani-dex/app` and installs the packages
+checksums. `cloud/docker/Dockerfile` unpacks the AppImage to `/opt/dani-dex/app` and installs the packages
 of a self-hosted server from that release. The workflow starts and stops each image once, and pushes
 the images to GHCR only after the GitHub Release is published.
 

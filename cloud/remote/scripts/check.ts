@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import { delimiter, join, resolve } from "node:path";
 
-const root = resolve(import.meta.dir, "../..");
+const root = resolve(import.meta.dir, "../../..");
 const runtimeNodeBin = resolve(root, "runtime/node/bin");
 const environment = {
   ...process.env,
@@ -24,9 +24,9 @@ const environment = {
 
 const composeOnly = process.argv.includes("--compose");
 
-if (!composeOnly) await run(["run", "--cwd", "remote/api", "check"]);
-await composeCheck("remote/compose.yaml");
-await composeCheck("remote/compose.dev.yaml");
+if (!composeOnly) await run(["run", "--cwd", "cloud/remote/api", "check"]);
+await composeCheck("cloud/remote/compose.yaml");
+await composeCheck("cloud/remote/compose.dev.yaml");
 console.log(
   composeOnly ? "Docker Compose configuration is valid." : "Remote API and Docker Compose configuration are valid.",
 );

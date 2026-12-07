@@ -571,7 +571,7 @@ the units it knows. So `openbot.service` runs `openbot-hosted-update trigger` as
 starts; it installs and starts the request units when they are missing. dani-dex offers the controls
 only when `/etc/systemd/system/openbot-update-request.path` is there at its start. Otherwise, and on
 hosts older than this release, the panel checks the release (`host-release-v1`) and shows the
-host-managed update path. A container has no request units. A container of `docker/instances` uses
+host-managed update path. A container has no request units. A container of `cloud/docker/instances` uses
 the same `HostedUpdateAdapter` with folders that the host mounts in `/var/lib/openbot-update`; see
 [Updates from the app](docker.md#updates-from-the-app).
 
@@ -920,7 +920,7 @@ applies to the desktop app.
 
 ## Connector events
 
-All messaging platforms use one path in Signal (`remote/api/src/ingress-queue.ts`). When an event
+All messaging platforms use one path in Signal (`cloud/remote/api/src/ingress-queue.ts`). When an event
 comes for a route (a Slack workspace, a Discord guild or a Telegram chat) and no `ingress` socket
 holds it:
 

@@ -216,7 +216,7 @@ State which surfaces a change touches. Check all affected consumers and reverse 
 
 - Desktop renderer (`src/renderer`), mobile (`apps/mobile`), public web (`apps/auth-api`; no separate
   landing app), hosted-site routing (`apps/site-router`), the mobile update server
-  (`apps/mobile-updates`), and Signal (`remote/api`).
+  (`apps/mobile-updates`), and Signal (`cloud/remote/api`).
 - Joined servers: the desktop with a joined server, the web client (`dani.danlab.dev/app`), and mobile.
   See [Joined servers](#joined-servers).
 - IPC contracts (`packages/contracts`) and their preview implementation
@@ -242,7 +242,7 @@ State which surfaces a change touches. Check all affected consumers and reverse 
 - `.env.keys` stores decryption keys, not service settings. Keep it ignored. Preserve existing
   production key handling and CI/GitHub secrets unless the developer requests a change.
 - The root `.env.keys` holds the only two keys: `DOTENV_PRIVATE_KEY_PRODUCTION` and
-  `DOTENV_PRIVATE_KEY_DEV`. Every encrypted env file, `remote/.env.production` included, uses one of
+  `DOTENV_PRIVATE_KEY_DEV`. Every encrypted env file, `cloud/remote/.env.production` included, uses one of
   them. Never make a new key pair. Pass `-fk` with the root `.env.keys` so Dotenvx does not make one.
 - For direct Cloudflare changes, `apps/auth-api/.env.production` holds `CLOUDFLARE_API_TOKEN`
   (write access to all resources in the dani-dex account) and `CLOUDFLARE_ACCOUNT_ID`. Load them
@@ -321,7 +321,7 @@ Read the instruction file for each directory you change. Use the
 | [packages/ui/AGENTS.md](../packages/ui/AGENTS.md) | Shared SolidJS controls and feature components |
 | [packages/team-client/AGENTS.md](../packages/team-client/AGENTS.md) | Team WebRTC client and framing |
 | [apps/mobile/AGENTS.md](https://github.com/Dan-Labs-Agi/Dani-mobile) | Expo and build/simulator permissions |
-| [remote/api/AGENTS.md](../remote/api/AGENTS.md) | Signal and TURN credentials |
+| [cloud/remote/api/AGENTS.md](../cloud/remote/api/AGENTS.md) | Signal and TURN credentials |
 
 Write release notes in a new `changelog.d/<branch>.md` file, not in `CHANGELOG.md`, as
 [docs/RELEASING.md](RELEASING.md#release-notes) says. Notes for the iPhone app go in

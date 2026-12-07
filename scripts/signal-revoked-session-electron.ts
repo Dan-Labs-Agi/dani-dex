@@ -171,8 +171,8 @@ let signalStartedAt = 0;
 let staleTicket: { sessionId: string; token: string; revokeStatus: number } | null = null;
 
 async function startSignal(): Promise<void> {
-  const child = spawn("bun", [join(projectRoot, "remote/api/src/index.ts")], {
-    cwd: join(projectRoot, "remote/api"),
+  const child = spawn("bun", [join(projectRoot, "cloud/remote/api/src/index.ts")], {
+    cwd: join(projectRoot, "cloud/remote/api"),
     env: {
       PATH: process.env.PATH ?? "",
       HOME: process.env.HOME ?? "",

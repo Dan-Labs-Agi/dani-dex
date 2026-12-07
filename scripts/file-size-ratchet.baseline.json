@@ -19,7 +19,7 @@
   "packages/ui/src/features/vault/VaultPanel.tsx": 1636,
   "packages/ui/src/features/workflows/workflow-board.tsx": 1725,
   "packages/ui/src/features/workflows/WorkflowCanvas.tsx": 4426,
-  "remote/api/src/signal-service.ts": 2581,
+  "cloud/remote/api/src/signal-service.ts": 2581,
   "scripts/backup-model-failover-e2e.ts": 1842,
   "scripts/browser-smoke-electron.ts": 4752,
   "scripts/hosting/leaseweb-pool.ts": 2259,

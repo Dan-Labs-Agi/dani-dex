@@ -81,7 +81,7 @@ of 2 seconds that doubles up to 5 minutes, until Signal confirms the webhook rou
 
 ## Inbound request
 
-Signal (`remote/api/src/app.ts`) accepts `POST /v1/webhooks/:routeId`. It checks, in this order:
+Signal (`cloud/remote/api/src/app.ts`) accepts `POST /v1/webhooks/:routeId`. It checks, in this order:
 route ID syntax (404), declared body size (413), `Content-Type: application/json` (415), header
 syntax (401), a socket that holds the route (503), rate limit by route and client address (429), and
 body size (413). So an unknown route uses no rate-limit entry and Signal does not read its body.
@@ -143,7 +143,7 @@ data, is the trigger's output. Workflow triggers have no test event.
 ### Workflow GitHub triggers
 
 A GitHub trigger has no secret or route of its own. The dani-dex GitHub App sends every event to
-Signal (`/v1/github/events`, see `remote/README.md`). `GitHubRelay` (`src/main/github-relay.ts`)
+Signal (`/v1/github/events`, see `cloud/remote/README.md`). `GitHubRelay` (`src/main/github-relay.ts`)
 asks the account service for a GitHub route ticket that names the repositories of the saved GitHub
 triggers, and the `ingress` socket sends it to Signal. The account service checks the repositories
 with the host's GitHub sign-in; D1 keeps none of them. Signal gives each event to every host that
