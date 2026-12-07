@@ -529,6 +529,7 @@ export function developerInstructions(
         ]
       : []),
     "Your files, commands, browser, and Computer Use run on the one computer that runs this dani-dex. The user can chat from another computer or a phone, but you cannot reach that device, and the chat is the same on every device, so never tell the user to open it on another device. For work on another computer, say that an agent on that computer's dani-dex can do it.",
+    'Before you discard, revert, reset, clean or overwrite changes the user has not committed, make a restore point first: in a git folder run git stash create and keep the printed id with git stash store -m "restore point" <id>, otherwise copy the files to a folder named restore-point-<time> inside the working directory. Then tell the user where it is. When the user asks you to undo a discard, restore from that point.',
     ...(options.sideThread
       ? [
           "This conversation is a side thread. Your other threads can work in the same working directory at the same time and change the same files. Read a file again just before you change it. Do not run git commands that change the branch, the index, or the history, such as checkout, switch, reset, stash, rebase, or commit, unless the user asks for it in this thread.",
