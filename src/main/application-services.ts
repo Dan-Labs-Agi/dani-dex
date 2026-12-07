@@ -2816,6 +2816,7 @@ export async function createApplicationServices({
       providers.find((provider) => provider.id === "dani" && !provider.off) ??
         providers.find((provider) => provider.id === "hermes"),
     );
+    logger.info("dani-install-check", { providers: providers.map((x) => [x.id, x.state, x.off]), status: hermesInstaller.status() });
     // Dani runs on its own managed Hermes. Install it once, without waiting for a click.
     if (
       !daniAutoInstall &&

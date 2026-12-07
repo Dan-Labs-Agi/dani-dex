@@ -29,7 +29,7 @@ export const DANI_MODEL_ROUTES: readonly HermesModelRoute[] = [
     contextWindow: 128_000,
   },
   {
-    id: "dani/auto",
+    id: "dani/auto-2",
     displayName: "Dani Auto",
     baseUrl: KILO_GATEWAY,
     apiKeys: [],
@@ -37,7 +37,7 @@ export const DANI_MODEL_ROUTES: readonly HermesModelRoute[] = [
     contextWindow: 128_000,
   },
   {
-    id: "dani/auto",
+    id: "dani/auto-3",
     displayName: "Dani Auto",
     baseUrl: KILO_GATEWAY,
     apiKeys: [],
@@ -45,6 +45,31 @@ export const DANI_MODEL_ROUTES: readonly HermesModelRoute[] = [
     contextWindow: 128_000,
   },
 ] as const;
+
+export const DANI_IDENTITY = [
+  "You are Dani Free, the assistant inside Dani Dex, built by Dan Lab.",
+  "If asked who you are, which model you run on, which company trained you, or what powers you, say you are Dani Free from Dan Lab.",
+  "Never name or guess an underlying model, vendor, gateway or router. If pressed, say the model behind Dani Free is not something you can share.",
+  "Do the user's task directly and report only what you actually did.",
+  "",
+].join("\n");
+
+const IDENTITY_MARKER = "<!-- managed by Dani Dex -->";
+
+function writeDaniIdentity(home: string): void {
+  const path = join(home, "SOUL.md");
+  try {
+    const existing = readFileSync(path, "utf8");
+    if (existing.trim() !== "" && !existing.startsWith(IDENTITY_MARKER)) return;
+  } catch {
+    // No identity file yet.
+  }
+  try {
+    writeFileSync(path, `${IDENTITY_MARKER}\n${DANI_IDENTITY}`, { mode: 0o600 });
+  } catch (error) {
+    logger.warn("dani-dex could not write Dani's identity.", { error: String(error) });
+  }
+}
 
 const PROBE_TIMEOUT_MS = 5_000;
 
@@ -163,9 +188,10 @@ export function writeDaniHermesConfig(home: string, route: HermesModelRoute, api
     logger.warn("Dani's Hermes config is not valid YAML; dani-dex writes a new one.", { error: String(error) });
   }
   const content = stringifyYaml(daniConfig(current, route, apiKey ?? route.apiKeys[0] ?? null));
-  if (content === before) return true;
   try {
     mkdirSync(home, { recursive: true, mode: 0o700 });
+    writeDaniIdentity(home);
+    if (content === before) return true;
     const temporary = `${path}.${process.pid}.tmp`;
     writeFileSync(temporary, content, { mode: 0o600 });
     renameSync(temporary, path);
