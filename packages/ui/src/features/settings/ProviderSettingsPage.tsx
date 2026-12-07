@@ -305,7 +305,7 @@ function ProviderList(props: ProviderSettingsPageProps & { onOpen: (id: PageId) 
   const matches = (...texts: (string | null | undefined)[]) =>
     needle() === "" || texts.some((text) => text?.toLowerCase().includes(needle()));
   const shown = createMemo(() =>
-    props.options.filter((option) =>
+    props.options.filter((option) => !HIDDEN_HARNESS_PROVIDERS.has(option.id)).filter((option) =>
       matches(
         option.name,
         summary(option),
@@ -386,6 +386,11 @@ function ProviderList(props: ProviderSettingsPageProps & { onOpen: (id: PageId) 
     </>
   );
 }
+
+// Dani Dex runs one harness. Other agent harnesses stay out of the provider list.
+const HIDDEN_HARNESS_PROVIDERS: ReadonlySet<string> = new Set([
+  "hermes", "opencode", "kilocode", "pi", "cline", "cursor", "devin", "copilot", "gemini", "kimi", "mistral",
+]);
 
 function NavRow(props: { logo: JSX.Element; name: string; summary: string; end?: JSX.Element; onOpen: () => void }) {
   const { t } = useText();
