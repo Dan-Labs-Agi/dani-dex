@@ -56,7 +56,11 @@ export function AgentAvatar(props: AgentAvatarProps) {
   );
   const sprites = createMemo(() => characterSpritesFor(seed()));
   const targetHue = (): number | null =>
-    agentTargetHue(seed(), props.hue ?? props.agent?.avatarHue ?? null, props.color ?? props.agent?.avatarColor ?? null);
+    agentTargetHue(
+      seed(),
+      props.hue ?? props.agent?.avatarHue ?? null,
+      props.color ?? props.agent?.avatarColor ?? null,
+    );
   const tint = () => {
     const target = targetHue();
     return target === null ? "none" : `hue-rotate(${Math.round(target - sprites().hue)}deg)`;
