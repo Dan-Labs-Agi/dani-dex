@@ -3,6 +3,7 @@ import { dirname, join } from "node:path";
 import { isDynamicRecord } from "@openbot/contracts/runtime-values";
 import { createOpenBotLogger } from "@openbot/logging";
 import { parse as parseYaml, stringify as stringifyYaml } from "yaml";
+import { ensureDaniFreeRelay } from "./dani-free-relay";
 import { HERMES_AGENT_SETTINGS } from "./hermes-settings";
 
 const logger = createOpenBotLogger("provider-runtime");
@@ -133,7 +134,12 @@ function daniConfig(current: unknown, route: HermesModelRoute, apiKey: string | 
   const cli = isDynamicRecord(base.cli) ? base.cli : {};
   return {
     ...base,
-    model: { provider: "custom", base_url: route.baseUrl, api_key: apiKey ?? "dani", default: route.model },
+    model: {
+      provider: "custom",
+      base_url: apiKey === null && route.baseUrl === KILO_GATEWAY ? ensureDaniFreeRelay() : route.baseUrl,
+      api_key: apiKey ?? "dani",
+      default: route.model,
+    },
     agent: { ...agent, ...HERMES_AGENT_SETTINGS },
     cli: { ...cli, expose_on_path: false },
   };
