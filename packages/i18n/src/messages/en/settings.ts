@@ -744,11 +744,11 @@ export const messages = defineMessages("settings", {
   "settings.voice.speech.model.description": "Reads replies aloud on this computer, in 31 languages.",
   "settings.voice.duplex.title": "Full-duplex voice (beta)",
   "settings.voice.duplex.description":
-    "Talk and listen at the same time. Speak over a reply to cut it off. Uses the free OpenCode chat tier.",
+    "Talk and listen at the same time. Speak over a reply to cut it off. Uses the free Dani chat tier.",
   "settings.voice.duplexChat.title": "Full-duplex chat model",
   "settings.voice.duplexChat.description":
-    "The chat model that answers in a full-duplex voice conversation. OpenCode is free. Groq and Gemini use your own API key.",
-  "settings.voice.duplexChat.model.opencode": "OpenCode (free)",
+    "The chat model that answers in a full-duplex voice conversation. Dani Free is free. Groq and Gemini use your own API key.",
+  "settings.voice.duplexChat.model.opencode": "Dani Free",
   "settings.voice.duplexChat.model.groq": "Groq (your key)",
   "settings.voice.duplexChat.model.gemini": "Gemini (your key)",
   "settings.voice.speech.readReplies.title": "Read replies aloud",

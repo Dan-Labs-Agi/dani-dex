@@ -120,7 +120,7 @@ export const messages = defineMessages("customProvider", {
   "customProvider.preset.title": "Add a provider or an agent",
   "customProvider.preset.description": "Choose a local model server, an endpoint, or an ACP agent.",
   "customProvider.preset.heading": "Add custom",
-  "customProvider.preset.subtitle": "Models for OpenCode or Pi, or an agent of its own.",
+  "customProvider.preset.subtitle": "Models for Dani, or an agent of its own.",
   "customProvider.preset.models": "Models",
   "customProvider.preset.agents": "Agents",
   "customProvider.preset.ollama": "Ollama",

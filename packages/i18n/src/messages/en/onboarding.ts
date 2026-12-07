@@ -44,7 +44,7 @@ export const messages = defineMessages("onboarding", {
   "onboarding.provider.devinAccount": "Many models with a Devin account",
   "onboarding.provider.copilotAccount": "Many models with a Copilot plan",
   "onboarding.provider.mistralAccount": "Mistral models with a Mistral account",
-  "onboarding.provider.hermesNous": "Nous Portal plan or your Hermes setup",
+  "onboarding.provider.hermesNous": "Your own Dani setup on this computer",
   "onboarding.provider.inceptionKey": "Mercury models with an Inception API key",
   "onboarding.provider.deepseekKey": "DeepSeek models with a DeepSeek API key",
   "onboarding.provider.openrouterKey": "Many models with an OpenRouter API key",
@@ -102,7 +102,8 @@ export const messages = defineMessages("onboarding", {
   "onboarding.plan.title": "Connect your plan",
   "onboarding.plan.description": "Sign in once. Your agents use your plan.",
   "onboarding.context.title": "Bring your context",
-  "onboarding.context.subtitle": "Optional. Copy a prompt into another assistant, paste its answer, and review it. Nothing is saved until your first agent exists.",
+  "onboarding.context.subtitle":
+    "Optional. Copy a prompt into another assistant, paste its answer, and review it. Nothing is saved until your first agent exists.",
   "onboarding.context.held": "{count} items held. They will be saved to your first agent's memories.",
   "onboarding.computer.title": "Dani Dex might control your computer",
   "onboarding.opening": "Opening Dani Dex…",
