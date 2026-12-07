@@ -17,7 +17,7 @@ export interface PluginCatalogIndex {
 export const PLUGIN_CATALOG_INDEX: PluginCatalogIndex = {
   schemaVersion: 1,
   catalogVersion: "v1",
-  catalogSha256: "08afd754a53fa7c0d44f155b4b7ddb8e6d9677c80d44ce07664e3eabeddd51f4",
+  catalogSha256: "1208fea3848e0fd0149430a42bd94508412819d8339a6bfd104b2ee6918c5216",
   updatedAt: "2026-11-10T00:00:00.000Z",
   plugins: [
     {
@@ -84,19 +84,19 @@ export const PLUGIN_CATALOG_INDEX: PluginCatalogIndex = {
       slug: "honcho",
       version: "1.0.0",
       featured: false,
-      detailSha256: "644f128f33b1196b2937804d5a44a1174667447881515b235f03a767f03c5ae3",
+      detailSha256: "83d846e515ca8b17103caf7728d0d2572e02c23e8da9466e9c5d56c3d89d5b94",
     },
     {
       slug: "hindsight",
       version: "1.0.0",
       featured: false,
-      detailSha256: "8ecc544dca109f960949c8ae554a61fc49246c4fa61d419b139ecbdae1f95b37",
+      detailSha256: "80f274129e23931fd600442af43fc413f54d1dc3d08f5548edb590385b8f401f",
     },
     {
       slug: "mem0",
       version: "1.0.0",
       featured: false,
-      detailSha256: "1e2cdabd40b600c6853d645cba552d619ce92ab196a3c52ad6493ed6f506e0a9",
+      detailSha256: "cf82f2efa3376545670f4ff3cd9dc4077a445fae2243df8956f2d1f66f9f37ae",
     },
     {
       slug: "figma",
@@ -105,10 +105,16 @@ export const PLUGIN_CATALOG_INDEX: PluginCatalogIndex = {
       detailSha256: "2bf36fe5c123d30a03aed18b660a73e8e4e9abb4644013cca40693039cf8f84c",
     },
     {
+      slug: "figma-remote",
+      version: "1.0.0",
+      featured: false,
+      detailSha256: "e83fa4cf6f0b2546815f9edcf65806d5ba8a61cb62c4bc67ccdaeadfddef926d",
+    },
+    {
       slug: "paper",
       version: "1.0.1",
       featured: false,
-      detailSha256: "d15a140eec6ab0a0a6e79e354ccaba88d035435112bdb7a044528b2a4c7a1548",
+      detailSha256: "d28ce089cbf69ffc3357bcd48087f6a2906a7e7e15fb2d7a32f98a99a0bcdb4a",
     },
     {
       slug: "higgsfield",
@@ -132,7 +138,7 @@ export const PLUGIN_CATALOG_INDEX: PluginCatalogIndex = {
       slug: "apple-apps",
       version: "1.1.1",
       featured: false,
-      detailSha256: "f65b7f2d31d489f42dd45f2b888959bd9d90ff6cf1abd9568ecc5fb58cf81b7b",
+      detailSha256: "bbcf5359b1772c6ab6ae25eb70ac1c00b8bc872b81352fb5aab7c5a121f1140f",
     },
     {
       slug: "sentry",
@@ -282,7 +288,7 @@ export const PLUGIN_CATALOG_INDEX: PluginCatalogIndex = {
       slug: "composio",
       version: "1.2.0",
       featured: false,
-      detailSha256: "26cdd485b5cf08c7ccc54d1bb110e27990cbb02544209c1816151a89c8f4c7b3",
+      detailSha256: "f76d7ba15fe424dafacab704b1ddb770cffb94359dc88d3e2dc8ffa890c32ce9",
     },
     {
       slug: "clickup",
@@ -2164,6 +2170,40 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     termsUrl: "https://www.figma.com/tos/",
     skills: [],
   },
+  "figma-remote": {
+    slug: "figma-remote",
+    name: "Figma (remote)",
+    tagline: "Designs, no desktop app needed",
+    description:
+      "Sign in with Figma and agents can read your design files, components and variables through Figma's hosted server. Nothing to turn on in the Figma desktop app.",
+    category: "design",
+    creatorName: "Figma",
+    iconUrl: "https://static.figma.com/app/icon/2/icon-256.png",
+    version: "1.0.0",
+    prompts: [
+      { id: "prompt-handoff", text: "Hand off the checkout file: list screens, components, and styles." },
+      { id: "prompt-audit", text: "Audit this file for inconsistent spacing and color use." },
+      { id: "prompt-assets", text: "Extract the marketing icons at 2x for the app bundle." },
+    ],
+    apps: [
+      {
+        id: "app-figma-remote-mcp",
+        name: "Figma (remote)",
+        description: "Design context and screenshots from Figma's hosted server. Sign in with Figma.",
+        iconUrl: "https://static.figma.com/app/icon/2/icon-256.png",
+        server: {
+          name: "figma",
+          transport: "http",
+          url: "https://mcp.figma.com/mcp",
+          auth: [{ id: "figma-oauth", kind: "link", label: "Sign in" }],
+        },
+      },
+    ],
+    websiteUrl: "https://www.figma.com",
+    privacyPolicyUrl: "https://www.figma.com/privacy/",
+    termsUrl: "https://www.figma.com/tos/",
+    skills: [],
+  },
   paper: {
     slug: "paper",
     name: "Paper",
@@ -3308,9 +3348,9 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
   composio: {
     slug: "composio",
     name: "Composio",
-    tagline: "Gmail, Slack, GitHub and 1,000+ more apps",
+    tagline: "Sign in with Composio, pick any app",
     description:
-      "Composio connects your agents to Gmail, Slack, GitHub and more than 1,000 other apps through one MCP server. Sign in with your Composio account. When an agent needs an app, it asks you to connect that app.",
+      "Sign in with your own Composio account, then pick any of its 1,800+ apps, including Gmail, Slack and GitHub. When an agent needs an app, it asks you to connect it.",
     category: "automation",
     creatorName: "Composio",
     iconUrl: "https://composio.dev/favicon.ico",
