@@ -255,7 +255,7 @@ export default {
     if (p === "/v1/auth/company/exchange" && req.method === "POST") return companyExchange(req, env);
 
     // The Marketplace catalog is public read: the phone app asks for it without a session.
-    if (!p.endsWith("/mine")) {
+    if (req.method === "GET" && !p.endsWith("/mine")) {
       const publicCatalog = await catalogRoute(req, env, p);
       if (publicCatalog) return publicCatalog;
     }
