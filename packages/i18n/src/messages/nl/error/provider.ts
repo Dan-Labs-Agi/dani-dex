@@ -422,6 +422,16 @@ export const messages = {
     "Hermes heeft dit bericht geweigerd voordat het begon. Stuur het opnieuw. Als Hermes elk bericht weigert, start Dani Dex dan opnieuw op de computer waarop deze agent draait.",
   "error.provider.hermesConnectionLost":
     "Hermes heeft tijdens dit bericht de verbinding verloren en weet dus niet of het werk klaar is. Controleer wat de agent heeft gedaan voordat je het bericht opnieuw stuurt.",
+  "error.provider.daniUnavailable":
+    "Dani kon geen verbinding maken met zijn modellen. Start Dani Dex opnieuw en probeer het dan nog eens.",
+  "error.provider.daniTurnFailed":
+    "Dani kon deze beurt niet afmaken. Als het antwoord een reden geeft, volg die dan. Zo niet, dan is een MCP-server van deze agent misschien niet beschikbaar: controleer hem in Marktplaats, Apps, en stuur je bericht opnieuw.",
+  "error.provider.daniRefused":
+    "Dani heeft dit bericht geweigerd voordat het begon. Stuur het opnieuw. Als Dani elk bericht weigert, start Dani Dex dan opnieuw op de computer waarop deze agent draait.",
+  "error.provider.daniSettingUp":
+    "Dani wordt nog ingesteld op deze computer. Wacht tot de installatie klaar is en stuur je bericht dan opnieuw.",
+  "error.provider.daniConnectionLost":
+    "Dani heeft tijdens dit bericht de verbinding verloren en weet dus niet of het werk klaar is. Controleer wat de agent heeft gedaan voordat je het bericht opnieuw stuurt.",
   "error.provider.copilotThinkingRejected":
     "GitHub Copilot kon dit model niet gebruiken: het model accepteerde de denkinstelling niet. Selecteer een ander model voor deze agent en verstuur je bericht opnieuw.",
   "error.provider.copilotAnswerIncomplete":

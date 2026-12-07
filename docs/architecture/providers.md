@@ -1485,9 +1485,9 @@ closed.
 
 ### Hermes
 
-The Hermes provider (id `hermes`) starts the user's own Hermes Agent with `hermes acp`. dani-dex has
-no managed runtime for it: a newer Hermes moves `state.db` and `config.yaml` in `~/.hermes` forward,
-and the user's own older Hermes then cannot read them. `resolveHermesCli` looks for `hermes` on
+The Hermes provider (id `hermes`) starts the user's own Hermes Agent with `hermes acp`. dani-dex does
+not put a newer Hermes in front of the user's own: a newer Hermes moves `state.db` and `config.yaml`
+in `~/.hermes` forward, and the user's own older Hermes then cannot read them. `resolveHermesCli` looks for `hermes` on
 `PATH` and in `~/.local/bin`, and on Windows also in `bin` of `HERMES_HOME` and of
 `%LOCALAPPDATA%\hermes`, where the Hermes Windows installer puts it. It reads the version from
 `hermes acp --version`, or from `Hermes Agent vX.Y.Z` in `hermes --version` before Hermes 0.14.
@@ -1495,17 +1495,12 @@ On Windows, `where.exe` for each provider CLI also searches the User and Machine
 holds now, after the `PATH` that dani-dex got at start, so a check finds a CLI that was installed or
 repaired while dani-dex was open.
 
-A missing CLI is `not-installed`. On macOS and Linux, with no `OPENBOT_HERMES_PATH`, its row has a
-Download: `HermesInstaller` (`src/main/hermes-installer.ts`) runs the official installer as the
-dani-dex user. The script is pinned to the commit of one release (`HERMES_INSTALLER`), and dani-dex
-checks its SHA-256 before it runs. It runs one `--stage <name> --json` at a time, with no browser,
-computer-use or setup stage, so each stage moves the progress bar and Cancel stops its process
-group. Hermes goes to `~/.hermes` and `~/.local/bin/hermes`, as a terminal install puts it, and
-dani-dex does not update or remove it. The installer status is an optional `providers.hermes` in the
-runtime snapshot: `not-downloaded`, `downloading`, `finishing`, `download-error`, and `ready` when
-Hermes is installed, so that a server's row offers its Connect. Team API protocols below 8 never
-carry it; `providers-v8` adds the row, and an older client drops it. On Windows and with
-`OPENBOT_HERMES_PATH`, the row opens the `hermes-install` guide. The process keeps
+dani-dex installs its own Hermes for Dani (see [Dani](#dani)), and the Hermes provider can use that
+copy too. `resolveHermesCli` tries each system `hermes` first, also an older one, for the reason
+above, and only then the launcher of dani-dex's copy. A missing CLI is `not-installed`, and its row
+has a Download, on macOS, Linux and Windows. When the Hermes provider
+runs the managed copy, dani-dex sets `HERMES_HOME` to the user's Hermes home, because a Hermes
+launcher can pin the home of its own install. The process keeps
 the user's `HERMES_HOME` (or `~/.hermes`, `%LOCALAPPDATA%\hermes` on Windows), so the user's memories,
 skills, sign-ins and `SOUL.md` apply. `hermesStatePaths` lets a confined process write that folder
 and protects the Hermes code, `config.yaml`, `.env`, `SOUL.md`, skills, hooks, cron, plugins and
@@ -1555,6 +1550,15 @@ two limits. Commands that the agent runs keep `HERMES_MANAGED_DIR`, so in them
 `hermes config set` refuses the two keys as "managed by your administrator". dani-dex reads the
 user's file when the Hermes process starts, so a key that the user adds while an agent runs applies
 only after the next start, and a settings save of that process can remove it from the user's file.
+
+A custom provider on the Hermes harness runs as the `hermes` provider. `hermesSettingsEnvironment`
+writes each such endpoint to `custom_providers` in the same managed `config.yaml` (`name` is the
+endpoint id, `api_mode: chat_completions`). By the same rule, it writes them only when the user's
+`config.yaml` has no `custom_providers`. Otherwise it logs a warning and the endpoints do not reach
+Hermes. That Hermes lists their models with the `endpointId/model` ids that dani-dex saves is not
+verified. Each content change makes a new `<hash>` folder. `writeManagedHermesConfig` touches the
+folder that it uses and removes each sibling folder that no process used for 7 days, so old API
+keys do not stay on the disk.
 `bun run bench:hermes-prompt-settings` measures each setting with real
 turns on a free Nous Portal model in a temporary Hermes profile, and writes
 `.openbot-build/hermes-prompt-settings-bench/report.json`. On Hermes 0.21.5 the two settings take a
@@ -1577,6 +1581,59 @@ first browser result (`browserToolsPrimer`), as for the other providers. With th
 the model gets all tools: about 230 KB of schemas with 142 catalog tools. `bun run test:hermes-catalog-tools`
 (`HERMES_REPO`, `HERMES_PYTHON`) gives the tools of the real bridge to the tool search of a Hermes
 checkout and writes `.openbot-build/hermes-catalog-tools-e2e/report.json`.
+
+### Dani
+
+The Dani provider (id `dani`, first in the picker, no sign-in) starts `hermes acp` from dani-dex's
+own Hermes, with `DANI_ACP_FLAVOR`: the Hermes flavor with Dani's turn failure texts. Its sign-in
+message is `error.provider.daniUnavailable`, because a Dani user cannot sign in: Hermes asks for a
+sign-in only when it has no model.
+
+**Install.** `HermesInstaller` (`src/main/hermes-installer.ts`) installs Hermes in
+`<provider runtimes>/hermes` (`daniHermesLayout` in `src/backend/hermes-models.ts`): the Hermes home
+is that folder, the checkout is `hermes-agent` in it, and the launcher is
+`hermes-agent/.hermes/bin/hermes` (`hermes.exe` or `hermes.cmd` on Windows). It runs the official
+installer of one release, pinned by commit and SHA-256: `install.sh` on macOS and Linux,
+`install.ps1` on Windows, which brings its own uv and Git. It runs one stage at a time with
+`--json`, `--hermes-home`, `--dir` and no browser, computer-use or setup stage, so each stage moves
+the progress bar and Cancel stops the process tree. `.hermes-bootstrap-complete` in the checkout
+marks a done install. `ProviderRuntimeManager.installDefaultRuntimes` starts the install at each
+launch when Dani is on and Hermes is missing, on a desktop and on a server, so a new user needs no
+terminal. The status is the optional `providers.hermes` of the runtime snapshot, and the renderer
+shows it on the Dani row too; a Download of Dani installs the same Hermes. Team API protocols below 8
+never carry it; `providers-v8` adds the row, and an older client drops it.
+
+The install does not put Dani's Hermes on the user's `PATH`. Before the first stage, dani-dex writes
+Dani's `config.yaml` with `cli.expose_on_path: false`, so Hermes does not link
+`~/.local/bin/hermes`. On Windows, `install.ps1` always adds `<home>\bin` to the user `PATH`, so
+dani-dex removes that entry after the products stage, also when the stage fails. On macOS and Linux,
+`install.sh` still adds a `~/.local/bin` `PATH` line to the shell profile files when they have none;
+no installer option stops it. On a server the Hermes Node.js needs `libatomic1`, which the server
+packages include. `scripts/hermes-server-e2e.ts` installs Hermes in the release image and runs a
+turn on a mock model; `bun run test:dani-hermes-install` installs it in a temporary folder on this
+computer, checks that the `PATH` and the user's own Hermes config did not change, and runs a Dani
+turn on Dani Auto.
+
+**Home and model.** Dani runs with `HERMES_HOME` set to its own folder, so it never reads or writes
+the user's `~/.hermes` (or `%LOCALAPPDATA%\hermes`): Dani has its own memories, sessions and
+`SOUL.md`. It sets `HERMES_MANAGED_DIR` to empty, so a value in the user's environment does not
+apply; `/etc/hermes` still applies. `daniModelEnvironment` writes the `model` block of the Dani Auto
+route, `HERMES_AGENT_SETTINGS` and `cli.expose_on_path: false` into Dani's `config.yaml`
+(`writeDaniHermesConfig`), and keeps the other keys that Hermes wrote there. Dani uses only the
+managed copy (`managedOnly`), not a system `hermes`, because a system checkout started with another
+home can change its shared launchers. Until the install is done, Dani's error is
+`error.provider.daniSettingUp`.
+
+**Dani Auto.** `DANI_MODEL_ROUTES` are free models of the Kilo gateway
+(`https://api.kilo.ai/api/gateway`, no key): `kilo-auto/free`, then
+`nvidia/nemotron-3-ultra-550b-a55b:free`, then `openrouter/free`. `resolveModelRoute` takes the first
+route whose gateway answers `GET /models` and lists the model; the start of a Dani process uses the
+last result, and the first route before there is one. OpenCode Zen is not a route: its `public` key
+gets `FreeUsageLimitError` (HTTP 429) outside OpenCode. A route that fails in a chat is not replaced
+in that chat. Hermes has `fallback_providers`, but at the pinned commit `hermes acp` does not pass it
+to the agent (`acp_adapter/session.py`). Free models can use the chats for training.
+`bun run test:dani-auto` checks each route, a tool call on the chosen route, and Dani's
+`config.yaml`.
 
 ### Custom agents
 

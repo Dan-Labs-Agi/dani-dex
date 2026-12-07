@@ -441,6 +441,16 @@ export const messages = {
     "Hermes hat diese Nachricht abgelehnt, bevor sie begann. Sende sie erneut. Wenn Hermes jede Nachricht ablehnt, starte Dani Dex auf dem Computer neu, auf dem dieser Agent läuft.",
   "error.provider.hermesConnectionLost":
     "Hermes hat während dieser Nachricht die Verbindung verloren und weiß daher nicht, ob die Arbeit fertig ist. Prüfe, was der Agent getan hat, bevor du die Nachricht erneut sendest.",
+  "error.provider.daniUnavailable":
+    "Dani konnte keine Verbindung zu seinen Modellen herstellen. Starte Dani Dex neu und versuche es dann erneut.",
+  "error.provider.daniTurnFailed":
+    "Dani konnte diesen Durchlauf nicht abschließen. Wenn die Antwort einen Grund nennt, folge ihm. Sonst ist vielleicht ein MCP-Server dieses Agenten nicht erreichbar: Prüfe ihn unter Marketplace, Apps und sende deine Nachricht erneut.",
+  "error.provider.daniRefused":
+    "Dani hat diese Nachricht abgelehnt, bevor sie begann. Sende sie erneut. Wenn Dani jede Nachricht ablehnt, starte Dani Dex auf dem Computer neu, auf dem dieser Agent läuft.",
+  "error.provider.daniSettingUp":
+    "Dani wird auf diesem Computer noch eingerichtet. Warte, bis die Einrichtung fertig ist, und sende deine Nachricht dann noch einmal.",
+  "error.provider.daniConnectionLost":
+    "Dani hat während dieser Nachricht die Verbindung verloren und weiß daher nicht, ob die Arbeit fertig ist. Prüfe, was der Agent getan hat, bevor du die Nachricht erneut sendest.",
   "error.provider.copilotThinkingRejected":
     "GitHub Copilot konnte dieses Modell nicht verwenden: Das Modell hat die Denk-Einstellung nicht akzeptiert. Wähle ein anderes Modell für diesen Agenten und sende deine Nachricht erneut.",
   "error.provider.copilotAnswerIncomplete":

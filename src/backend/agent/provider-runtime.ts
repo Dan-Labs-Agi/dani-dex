@@ -235,6 +235,7 @@ const SPAWN_ENVIRONMENT_PROVIDERS: readonly AgentProvider[] = [
   "copilot",
   "mistral",
   "hermes",
+  "dani",
   "acp",
 ];
 
@@ -3439,7 +3440,9 @@ export class ProviderRuntime implements ProviderPort {
                 ? sourceText("error.provider.openrouterSignIn")
                 : provider === "hermes"
                   ? sourceText("error.provider.hermesSignIn")
-                  : agentProviderDescriptor(provider).signInMessage)
+                  : provider === "dani"
+                    ? sourceText("error.provider.daniUnavailable")
+                    : agentProviderDescriptor(provider).signInMessage)
     );
   }
 
@@ -4035,7 +4038,7 @@ export class ProviderRuntime implements ProviderPort {
         stderrLogger.warn("Grok logged a diagnostic.", { provider: client.provider, message });
         return;
       }
-      if (client.provider === "hermes") {
+      if (client.provider === "hermes" || client.provider === "dani") {
         stderrLogger.warn("Hermes logged a diagnostic.", { provider: client.provider, message });
         return;
       }

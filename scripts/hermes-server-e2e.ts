@@ -12,6 +12,8 @@ const REPLY = "HERMES_SERVER_E2E_OK";
 const MODEL = "mock-model";
 const BUN_VERSION = "1.4.2";
 const PROVIDERS_LOG = "/data/.config/dani-dex/logs/providers/providers.log";
+const RUNTIME_ROOT = "/data/.config/dani-dex/provider-runtimes";
+const LAUNCHER = `${RUNTIME_ROOT}/hermes/hermes-agent/.hermes/bin/hermes`;
 
 if (process.argv.includes("--install")) {
   await install();
@@ -37,8 +39,9 @@ async function install(): Promise<void> {
   const driver = requireProviderDriver("hermes");
   const installer: InstanceType<typeof HermesInstaller> = new HermesInstaller({
     downloadRoot: join(tmpdir(), "hermes-downloads"),
+    runtimeRoot: RUNTIME_ROOT,
     refreshProvider: () =>
-      driver.resolveCli().pipe(
+      driver.resolveCli({ bundledExecutable: LAUNCHER }).pipe(
         Effect.match({
           onFailure: () =>
             installer.setProvider({ id: "hermes", state: "not-installed", version: null, message: null }),
@@ -114,7 +117,7 @@ async function inside(): Promise<void> {
   const { NO_PROVIDER_CREDENTIALS, requireProviderDriver } = await import("../src/backend/provider-drivers");
   const { runTurn, startThread, stopClients } = await import("./provider-fakes/host");
   const driver = requireProviderDriver("hermes");
-  const cli = await runCauseEffect(driver.resolveCli());
+  const cli = await runCauseEffect(driver.resolveCli({ bundledExecutable: LAUNCHER }));
   const clients: Awaited<ReturnType<typeof driver.createClient>>[] = [];
   const open = () => {
     const client = driver.createClient(cli, 60_000, NO_PROVIDER_CREDENTIALS);
@@ -295,7 +298,9 @@ async function host(): Promise<void> {
     const installed = await asOpenBot(
       `curl -fsSL https://bun.sh/install | bash -s bun-v${BUN_VERSION} >/dev/null 2>&1
       cd /src && ~/.bun/bin/bun scripts/hermes-server-e2e.ts --install
-      ~/.local/bin/hermes --version
+      ${LAUNCHER} --version
+      if [ -e ~/.local/bin/hermes ]; then echo "Dani's Hermes is on the PATH" >&2; exit 1; fi
+      mkdir -p ~/.hermes
       printf 'model:\\n  provider: custom\\n  base_url: ${baseUrl}\\n  api_key: e2e-key\\n  default: ${MODEL}\\n' >~/.hermes/config.yaml`,
       ["-v", `${REPO}:/src:ro`],
       2_400_000,
@@ -357,7 +362,7 @@ async function host(): Promise<void> {
     );
     const log = waited.stdout;
     const resolved = log.match(/Resolved a provider CLI\. (\{.*\})/u)?.[1];
-    check("server finds hermes", Boolean(resolved?.includes('"source":"system"')), resolved ?? "no CLI line");
+    check("server finds hermes", Boolean(resolved?.includes('"source":"managed"')), resolved ?? "no CLI line");
     const states = [...log.matchAll(/"from":"([a-z-]+)","to":"([a-z-]+)"/gu)].map(
       (match) => `${match[1]}->${match[2]}`,
     );
@@ -378,11 +383,7 @@ async function host(): Promise<void> {
     if (!line) throw new Error(`The driver run gave no result:\n${driven.stdout}${driven.stderr}`);
     const result = JSON.parse(line);
     const field = (key: keyof InsideResult) => getString(result, key) ?? "";
-    check(
-      "driver resolves hermes",
-      field("executable") === "/data/.local/bin/hermes",
-      `${field("executable")} ${field("version")}`,
-    );
+    check("driver resolves hermes", field("executable") === LAUNCHER, `${field("executable")} ${field("version")}`);
     check(
       "driver turn",
       field("status") === "completed" && field("reply").includes(REPLY),
