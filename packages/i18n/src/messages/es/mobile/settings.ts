@@ -362,7 +362,7 @@ export const messages = {
   "mobile.settings.profile.shareTitle": "Comparte tu actividad",
   "mobile.settings.profile.share.caption": "Mis últimos seis meses con dani-dex",
   "mobile.settings.profile.share.createFailed": "No se pudo crear la imagen.",
-  "mobile.settings.profile.share.fileName": "openbot-activity.png",
+  "mobile.settings.profile.share.fileName": "dani-activity.png",
   "mobile.settings.voice.title": "Voz",
   "mobile.settings.voice.sample": "Hola. Así te leeré mis respuestas.",
   "mobile.settings.voice.voice": "Voz",

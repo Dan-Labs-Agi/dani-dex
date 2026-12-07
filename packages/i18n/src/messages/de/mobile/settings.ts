@@ -364,7 +364,7 @@ export const messages = {
   "mobile.settings.profile.shareTitle": "Deine Aktivität teilen",
   "mobile.settings.profile.share.caption": "Meine letzten sechs Monate mit dani-dex",
   "mobile.settings.profile.share.createFailed": "Das Bild konnte nicht erstellt werden.",
-  "mobile.settings.profile.share.fileName": "openbot-activity.png",
+  "mobile.settings.profile.share.fileName": "dani-activity.png",
   "mobile.settings.voice.title": "Stimme",
   "mobile.settings.voice.sample": "Hallo. So lese ich dir meine Antworten vor.",
   "mobile.settings.voice.voice": "Stimme",

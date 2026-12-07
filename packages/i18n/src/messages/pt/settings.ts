@@ -481,7 +481,7 @@ export const messages = {
   "settings.profile.share.copied": "Imagem copiada",
   "settings.profile.share.copyFailed": "Não foi possível copiar a imagem.",
   "settings.profile.share.createFailed": "Não foi possível criar a imagem.",
-  "settings.profile.share.fileName": "openbot-activity.png",
+  "settings.profile.share.fileName": "dani-activity.png",
   "settings.profile.share.caption": "Meus últimos seis meses com o Dani Dex",
   "settings.profile.activity.title": "Atividade neste computador",
   "settings.profile.activity.activeDays": {
