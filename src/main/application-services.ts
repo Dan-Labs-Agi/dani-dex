@@ -1,4 +1,4 @@
-import { execFile } from "node:child_process";
+import { execFile, spawn } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { EventEmitter } from "node:events";
 import { existsSync } from "node:fs";
@@ -67,7 +67,6 @@ import {
   nativeImage,
   net,
   powerMonitor,
-  powerSaveBlocker,
   screen,
   session,
   shell,
@@ -2050,8 +2049,20 @@ export async function createApplicationServices({
   teardown.push(TEARDOWN_ORDER.cuaDriver, "the Computer Use driver", () => runCauseEffect(cuaDriver.stop()));
   const computerUseDisplayAwake = new ComputerUseDisplayAwake({
     turnRunning: () => service.earliestRunningTurnStartedAt() !== null,
-    start: () => powerSaveBlocker.start("prevent-display-sleep"),
-    stop: (id) => powerSaveBlocker.stop(id),
+    start: () => {
+      const child = spawn("/usr/bin/caffeinate", ["-d", "-w", String(process.pid)], { stdio: "ignore" });
+      child.on("error", () => undefined);
+      child.unref();
+      return child.pid ?? 0;
+    },
+    stop: (pid) => {
+      if (pid <= 0) return;
+      try {
+        process.kill(pid, "SIGTERM");
+      } catch {
+        // already exited
+      }
+    },
   });
   if (process.platform === "darwin") cuaDriver.onToolCall(() => computerUseDisplayAwake.noteToolCall());
   teardown.push(TEARDOWN_ORDER.cuaDriver, "the Computer Use display hold", () => computerUseDisplayAwake.release());
