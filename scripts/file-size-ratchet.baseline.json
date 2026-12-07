@@ -1,6 +1,6 @@
 {
   "apps/auth-api/scripts/credits-e2e.ts": 2183,
-  "apps/auth-api/src/lib/plugin-catalog.generated.ts": 10870,
+  "apps/auth-api/src/lib/plugin-catalog.generated.ts": 10910,
   "apps/auth-api/src/routeTree.gen.ts": 6577,
   "apps/auth-api/src/server/billing-service.ts": 1695,
   "apps/auth-api/src/server/hosted-server-service.ts": 3319,
@@ -69,7 +69,7 @@
   "src/renderer/src/features/conversation/conversation-scope.ts": 3041,
   "src/renderer/src/features/conversation/ConversationTimeline.tsx": 1889,
   "src/renderer/src/features/settings/marketplace-controller.ts": 1870,
-  "src/renderer/src/features/settings/marketplace-plugin-catalog.ts": 11038,
+  "src/renderer/src/features/settings/marketplace-plugin-catalog.ts": 11079,
   "src/renderer/src/features/web-client/web-client-context.tsx": 2823,
   "src/renderer/src/features/web-client/web-runtime.ts": 2255,
   "src/renderer/src/features/web-client/WebWorkspace.tsx": 4376,
