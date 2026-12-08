@@ -31,7 +31,7 @@ function loadNativeGlass(): NativeGlass | null {
   try {
     const mod = createRequire(import.meta.url)("electron-liquid-glass");
     const candidate = isNativeGlass(mod) ? mod : isDefaultNativeGlass(mod) ? mod.default : null;
-    if (candidate !== null && candidate.isGlassSupported()) nativeGlass = candidate;
+    if (candidate?.isGlassSupported()) nativeGlass = candidate;
   } catch {
     nativeGlass = null;
   }
