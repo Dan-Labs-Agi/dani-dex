@@ -205,7 +205,6 @@ import { type HiddenServer, ServerRail } from "@openbot/ui/features/servers/Serv
 import type { SettingsPagePlacement } from "@openbot/ui/features/settings/SettingsDialogShell";
 import { createSettingsHostedServersStore } from "@openbot/ui/features/settings/stores/hosted-servers-store";
 import { Sidebar } from "@openbot/ui/features/sidebar/Sidebar";
-import { SidebarCommunityCard } from "@openbot/ui/features/sidebar/SidebarCommunityCard";
 import { sidebarAgentOrder } from "@openbot/ui/features/sidebar/sidebar-agent-order";
 import {
   computeSidebarAgentStates,
@@ -358,7 +357,6 @@ import type { HostClaudeUserSetupCalls } from "../settings/provider-claude-user-
 import type { HostProviderEnvironmentCalls } from "../settings/provider-environment";
 import type { HostModelVisibilityCalls } from "../settings/provider-model-visibility";
 import type { HostPromptCacheTtlCalls } from "../settings/provider-prompt-cache";
-import { createCommunityCardVisibility } from "../sidebar/community-card";
 import { createSidebarAlertCards, SidebarAlertCards } from "../sidebar/SidebarAlertCards";
 import { ServerUpgradeOffer } from "../sidebar/server-upgrade-offer";
 import { isReaderAuthor } from "../team/reader-identity";
@@ -961,7 +959,6 @@ function WebWorkspaceFrame(props: WebWorkspaceProps) {
       hiddenAgentIds: hiddenAgentIds(),
     }),
   );
-  const communityCard = createCommunityCardVisibility();
   const [messageFocusRequest, setMessageFocusRequest] = createSignal<{
     agentId: string;
     messageId: string;
@@ -3598,21 +3595,12 @@ function WebWorkspaceFrame(props: WebWorkspaceProps) {
                       onOpenSearch={() => setSearchOpen(true)}
                       onOpenMarketplace={openMarketplace}
                       footer={
-                        <>
-                          <SidebarAlertCards
-                            cards={alertCards}
-                            serverName={server()?.name ?? ""}
-                            members={workspace.state.presence?.members ?? []}
-                            onOpenStorage={(serverId) => void openServerSettings(serverId, null, "storage")}
-                          />
-                          <Show when={!alertCards.shown() && !communityCard.dismissed()}>
-                            <SidebarCommunityCard
-                              onJoinDiscord={() => void openWebDestination("discord")}
-                              onFollowX={() => void openWebDestination("x")}
-                              onDismiss={communityCard.dismiss}
-                            />
-                          </Show>
-                        </>
+                        <SidebarAlertCards
+                          cards={alertCards}
+                          serverName={server()?.name ?? ""}
+                          members={workspace.state.presence?.members ?? []}
+                          onOpenStorage={(serverId) => void openServerSettings(serverId, null, "storage")}
+                        />
                       }
                       emptyAction={
                         firstAgent()

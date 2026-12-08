@@ -28,8 +28,15 @@ import {
   showProviderUpdateToast,
 } from "./provider-update-toast";
 
+const INTERNAL_PROVIDERS: ReadonlySet<string> = new Set(["hermes", "openinstinct", "opencode", "kilocode"]);
+
 const PROVIDERS = MANAGED_RUNTIME_PROVIDERS;
 const DOWNLOADABLE_PROVIDERS = [...MANAGED_RUNTIME_PROVIDERS, ...INSTALLER_PROVIDERS];
+
+function runtimeProviderOf(provider: AgentProviderId): AgentProviderId {
+  if (provider === "openinstinct") return "pi";
+  return provider === "dani" ? "hermes" : provider;
+}
 
 function downloadRuns(status: ProviderRuntimeStatus | undefined): boolean {
   return status?.phase === "downloading" || status?.phase === "finishing";
@@ -115,6 +122,7 @@ export function createProviderRuntimeStore(
     snapshot: ProviderRuntimeSnapshot,
   ): ProviderRuntimeStatus | undefined {
     if (isManagedRuntimeProvider(provider)) return snapshot.providers[provider];
+    if (provider === "dani") return snapshot.providers.hermes;
     return isInstallerProvider(provider) ? snapshot.providers[provider] : undefined;
   }
 
@@ -285,7 +293,7 @@ export function createProviderRuntimeStore(
   }
 
   async function downloadProviderRuntime(requested: AgentProviderId): Promise<void> {
-    const provider = requested === "openinstinct" ? "pi" : requested;
+    const provider = runtimeProviderOf(requested);
     if (!isManagedRuntimeProvider(provider) && !isInstallerProvider(provider)) return;
     const source = api();
     if (!source) throw new Error(currentText().t("update.provider.downloadsUnavailable"));
@@ -337,7 +345,7 @@ export function createProviderRuntimeStore(
   }
 
   async function cancelProviderRuntimeDownload(requested: AgentProviderId): Promise<void> {
-    const provider = requested === "openinstinct" ? "pi" : requested;
+    const provider = runtimeProviderOf(requested);
     if (!isManagedRuntimeProvider(provider) && !isInstallerProvider(provider)) return;
     const source = api();
     if (!source) throw new Error(currentText().t("update.provider.downloadsUnavailable"));
@@ -357,14 +365,16 @@ export function createProviderRuntimeStore(
     () => (isLocalServer() ? PROVIDERS.map((provider) => providerUpdate(provider)) : null),
     (next) => {
       if (!next) return;
-      for (const update of next) {
+      // Internal proxies and the harness stay out of the UI, so their update toasts stay silent.
+      const shown = next.filter((update) => !INTERNAL_PROVIDERS.has(update.provider));
+      for (const update of shown) {
         const previous = announced.find((entry) => entry.provider === update.provider);
         if (!previous || !providerUpdateAvailable(previous.runtime, previous.availableVersion)) continue;
         if (update.availableVersion !== null || updating.has(update.provider) || failed.has(update.provider)) continue;
         if (update.runtime.phase === "ready" || update.runtime.phase === "not-downloaded")
           hideProviderUpdateToast(update.provider);
       }
-      for (const update of providerUpdatesToAnnounce(announced, next)) {
+      for (const update of providerUpdatesToAnnounce(announced, shown)) {
         if (providerUpdateOfferClosed(update.provider, update.availableVersion)) continue;
         showProviderUpdateToast(update, () => void startProviderUpdate(update.provider));
       }
@@ -409,10 +419,13 @@ export function createProviderRuntimeStore(
     };
   });
   return {
-    providerRuntimeStatuses: (): Partial<Record<AgentProviderId, ProviderRuntimeStatus>> => ({
-      ...providerRuntimeSnapshot().providers,
-      openinstinct: providerRuntimeSnapshot().providers.pi,
-    }),
+    providerRuntimeStatuses: (): Partial<Record<AgentProviderId, ProviderRuntimeStatus>> => {
+      const providers = providerRuntimeSnapshot().providers;
+      const statuses: Partial<Record<AgentProviderId, ProviderRuntimeStatus>> = { ...providers };
+      statuses.openinstinct = providers.pi;
+      if (providers.hermes) statuses.dani = providers.hermes;
+      return statuses;
+    },
     toolRuntimeStatuses: () => providerRuntimeSnapshot().toolRuntimes,
     providerAvailableVersions: () =>
       Object.fromEntries(PROVIDERS.map((provider) => [provider, providerUpdate(provider).availableVersion])),

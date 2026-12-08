@@ -88,11 +88,11 @@ export const piPrompt = Effect.fn("Pi.prompt")(function* (params: unknown) {
     else if (input.type === "image") {
       const url = getString(input, "url") ?? getString(input, "imageUrl") ?? "";
       const match = /^data:(image\/[a-zA-Z0-9.+-]+);base64,([a-zA-Z0-9+/=\r\n]+)$/u.exec(url);
-      if (!match?.[1] || !match[2]) return yield* providerFailure(new Error("Pi requires an inline image."));
+      if (!match?.[1] || !match[2]) return yield* providerFailure(new Error("Dani requires an inline image."));
       images.push({ type: "image", mimeType: match[1], data: match[2] });
     } else if (input.type === "localImage") {
       const path = getString(input, "path");
-      if (!path) return yield* providerFailure(new Error("Pi image has no path."));
+      if (!path) return yield* providerFailure(new Error("Dani image has no path."));
       const bytes = yield* providerCall(() => readFile(path));
       const mimeType = attachmentMimeTypeForName(path);
       images.push({ type: "image", mimeType, data: bytes.toString("base64") });

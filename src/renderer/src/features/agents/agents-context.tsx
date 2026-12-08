@@ -26,6 +26,8 @@ import { createSimpleContext } from "../../simple-context";
 import { useUiErrors } from "../../ui-errors";
 import type { AgentSettingsRequest } from "../conversation/conversation-types";
 import { useDirectMessages } from "../conversation/direct-messages-context";
+import { agentMemoriesPort } from "../conversation/memories-port";
+import { flushPendingContext, pendingContextCount } from "../onboarding/pending-context-import";
 import { remoteAdminServer } from "../servers/server-capabilities";
 import { useServers } from "../servers/servers-context";
 import { useWindowPage } from "../window/window-page-context";
@@ -105,6 +107,14 @@ const Agents = createSimpleContext({
       return { providerAvailable: (provider) => available.has(provider) };
     });
     createEffect(providerStatus, hostAccounts.schedule);
+    // Context imported during first-run is held until the first agent exists, then saved to its memories.
+    createEffect(
+      () => (agentListSettled() ? agentList()[0] : undefined),
+      (first) => {
+        if (!first || pendingContextCount() === 0) return;
+        untrack(() => void flushPendingContext(agentMemoriesPort(first.id, first.name, null)).catch(() => undefined));
+      },
+    );
     let openedAgentChatId: string | null = null;
     const hiddenAgentIds = new Set<string>();
     const [userHiddenAgents, setUserHiddenAgents] = createSignal<HiddenAgent[]>([]);

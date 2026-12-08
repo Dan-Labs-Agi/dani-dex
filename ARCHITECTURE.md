@@ -88,7 +88,7 @@ Other top-level directories:
 
 | Path | What it is |
 | --- | --- |
-| `remote/` | The Signal service (`remote/api/`), coturn, nginx and compose files. Relays WebRTC setup only; chats and files do not pass through it. See [remote/README.md](remote/README.md). |
+| `remote/` | The Signal service (`remote/api/`), coturn, nginx and compose files. Relays WebRTC setup only; chats and files do not pass through it. See [cloud/remote/README.md](cloud/remote/README.md). |
 | `gateway/` | A standalone chat-bot gateway with its own installer and tests (`gateway/README.md`). |
 | `docker/`, `nix/`, `flake.nix` | Container, hosting and Nix packaging. |
 | `marketplace/` | Plugin and bundle catalogs (`plugin-catalog/`, `production-catalog/`). |

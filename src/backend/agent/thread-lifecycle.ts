@@ -138,6 +138,7 @@ const CODEX_COMPUTER_USE_PLUGINS_OFF = {
 
 const CODEX_BROWSER_PLUGINS_OFF = {
   "plugins.browser@openai-bundled.enabled": false,
+  "plugins.browser@openai-curated-remote.enabled": false,
   "plugins.chrome@openai-bundled.enabled": false,
   "plugins.chrome-dev@openai-bundled.enabled": false,
   "plugins.chrome-internal@openai-bundled.enabled": false,
@@ -859,7 +860,7 @@ export class ThreadLifecycle {
       } & typeof CODEX_FEATURES_CONFIG &
         CodexPromptSettings &
         typeof CODEX_BROWSER_PLUGINS_OFF &
-        Partial<typeof CODEX_COMPUTER_USE_PLUGINS_OFF> &
+        typeof CODEX_COMPUTER_USE_PLUGINS_OFF &
         CodexSandboxConfig;
     },
     ThreadOperationFailed
@@ -879,7 +880,7 @@ export class ThreadLifecycle {
         ...CODEX_FEATURES_CONFIG,
         ...codexPromptSettings(own.read),
         ...CODEX_BROWSER_PLUGINS_OFF,
-        ...(agentComputerUseEnabled(agent) ? {} : CODEX_COMPUTER_USE_PLUGINS_OFF),
+        ...CODEX_COMPUTER_USE_PLUGINS_OFF,
         project_doc_max_bytes: AGENT_INSTRUCTIONS_FILE_BYTES,
         mcp_optional_startup_grace_ms: CODEX_MCP_STARTUP_GRACE_MS,
         "features.code_mode.direct_only_tool_namespaces": [

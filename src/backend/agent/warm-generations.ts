@@ -2,7 +2,7 @@ import type { AgentModelOption } from "@openbot/contracts/ipc";
 import type { DynamicRecord } from "@openbot/contracts/runtime-values";
 import { sourceText } from "@openbot/i18n/source";
 import { Effect, Fiber } from "effect";
-import type { AgentClient, AgentProvider } from "../agent-client";
+import { type AgentClient, AgentProcessExitError, type AgentProvider } from "../agent-client";
 import type { ProfileClients } from "./profile-clients";
 import {
   type GenerationObserver,
@@ -57,9 +57,16 @@ export class WarmGenerations {
       warm = undefined;
     }
     if (!owner || warm?.busy) {
-      const client = this.#options.createClient(provider);
-      return yield* this.#options.profileClients.run(client, (cancelled) =>
-        generateTextWithoutTools(client, model, prompt, cancelled, observe, "text", images, outputSchema),
+      return yield* Effect.gen({ self: this }, function* () {
+        const client = this.#options.createClient(provider);
+        return yield* this.#options.profileClients.run(client, (cancelled) =>
+          generateTextWithoutTools(client, model, prompt, cancelled, observe, "text", images, outputSchema),
+        );
+      }).pipe(
+        Effect.retry({
+          while: (error) => error instanceof AgentProcessExitError,
+          times: 1,
+        }),
       );
     }
     const started = warm !== undefined;

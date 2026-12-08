@@ -95,6 +95,7 @@ import {
   type RemoteInvitePreview,
   type RemoteInviteRecord,
   type RemoteMemberRecord,
+  visibleDevelopmentCode,
 } from "./central-auth-records";
 import { awaitCompanySignIn, type CompanySignInBrowser, CompanySignInBrowserError } from "./company-sign-in-browser";
 import type { NotificationRelayRequest } from "./push-notifications";
@@ -110,6 +111,8 @@ type AuthFetcher = (input: string | URL | Request, init?: RequestInit) => Promis
 interface CentralAuthManagerOptions {
   apiUrl: string;
   mobileConnectApiUrl?: string;
+  /** Show the server-provided development sign-in code. Never true in a packaged app. */
+  showDevelopmentCode?: boolean;
   storagePath: string;
   encrypt: (value: string) => Buffer;
   decrypt: (value: Buffer) => string;
@@ -256,6 +259,7 @@ export class CentralAuthManager extends EventEmitter<CentralAuthEvents> {
     this.#options = {
       ...options,
       mobileConnectApiUrl: options.mobileConnectApiUrl ?? options.apiUrl,
+      showDevelopmentCode: options.showDevelopmentCode ?? false,
       canPersist: options.canPersist ?? (() => true),
       keyringChanged: options.keyringChanged ?? (() => false),
       fetch: fetcher,
@@ -1943,7 +1947,9 @@ export class CentralAuthManager extends EventEmitter<CentralAuthEvents> {
         email: request.email,
         expiresAt: result.expiresAt,
         resendAvailableAt: result.resendAt ?? Math.min(result.expiresAt, Date.now() + RESEND_FALLBACK_DELAY_MS),
-        ...(result.developmentCode ? { developmentCode: result.developmentCode } : {}),
+        ...(visibleDevelopmentCode(result.developmentCode, this.#options.showDevelopmentCode)
+          ? { developmentCode: result.developmentCode }
+          : {}),
       });
     })
       .pipe(

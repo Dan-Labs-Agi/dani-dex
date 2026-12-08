@@ -18,6 +18,7 @@
       "!!out",
       "!!out-*",
       "!!build",
+      "!!harness",
       "!!dist",
       "!!storybook-static",
       "!!**/dist",

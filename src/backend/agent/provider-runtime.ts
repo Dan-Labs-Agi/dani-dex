@@ -235,6 +235,7 @@ const SPAWN_ENVIRONMENT_PROVIDERS: readonly AgentProvider[] = [
   "copilot",
   "mistral",
   "hermes",
+  "dani",
   "acp",
 ];
 
@@ -339,6 +340,11 @@ const INITIAL_STATUS: AgentStatus = {
   message: null,
   fullAccess: true,
 };
+
+function thrownCause(value: unknown): string {
+  const cause = typeof value === "object" && value !== null && "cause" in value ? value.cause : value;
+  return cause instanceof Error ? cause.message : String(cause);
+}
 
 export class ProviderRuntime implements ProviderPort {
   readonly #conversation: ConversationRuntime;
@@ -3439,7 +3445,9 @@ export class ProviderRuntime implements ProviderPort {
                 ? sourceText("error.provider.openrouterSignIn")
                 : provider === "hermes"
                   ? sourceText("error.provider.hermesSignIn")
-                  : agentProviderDescriptor(provider).signInMessage)
+                  : provider === "dani"
+                    ? sourceText("error.provider.daniUnavailable")
+                    : agentProviderDescriptor(provider).signInMessage)
     );
   }
 
@@ -3805,6 +3813,7 @@ export class ProviderRuntime implements ProviderPort {
               logger.warn("A provider did not start.", {
                 provider,
                 stage,
+                cause: thrownCause(thrown).slice(0, 300),
                 durationMs: stageMs(),
                 timeout: isProviderTimeout(error),
                 message: shortenDiagnostic(this.#redactMcp(error instanceof Error ? error.message : String(error))),
@@ -4035,7 +4044,7 @@ export class ProviderRuntime implements ProviderPort {
         stderrLogger.warn("Grok logged a diagnostic.", { provider: client.provider, message });
         return;
       }
-      if (client.provider === "hermes") {
+      if (client.provider === "hermes" || client.provider === "dani") {
         stderrLogger.warn("Hermes logged a diagnostic.", { provider: client.provider, message });
         return;
       }
@@ -4129,7 +4138,7 @@ export class ProviderRuntime implements ProviderPort {
     if (ranFor >= STABLE_RUN_MS) this.#startFailures.delete(client.provider);
     const startStopped = ranFor < STABLE_RUN_MS && this.#countStartFailure(client.provider, error.message);
     const attempts = this.#restartAttempts.get(client.provider) ?? 0;
-    const stopped = startStopped || attempts >= 3;
+    const stopped = startStopped || attempts >= 8;
     const providers = updateProviderStatus(this.#status.providers, client.provider, {
       state: "error",
       version: this.#cli.get(client.provider)?.version ?? null,
@@ -4154,13 +4163,13 @@ export class ProviderRuntime implements ProviderPort {
               capabilities: { ...this.#status.capabilities, chat: "unavailable" },
               message: startStopped
                 ? this.#startStoppedMessage(client.provider, error.message)
-                : `${providerLabel(client.provider)} stopped repeatedly. Restart dani-dex after checking the CLI.`,
+                : `${providerLabel(client.provider)} stopped repeatedly. Open Settings -> Providers and press Restart to try again.`,
             },
       );
       return;
     }
 
-    const delayMs = 500 * 2 ** attempts;
+    const delayMs = Math.min(2_000 * 2 ** attempts, 300_000);
     this.#restartAttempts.set(client.provider, attempts + 1);
     this.#setStatus(
       anotherProviderIsReady
@@ -4196,7 +4205,7 @@ export class ProviderRuntime implements ProviderPort {
   }
 
   #defaultStartTimeoutMs(provider: AgentProvider): number | undefined {
-    if (provider === "codex") return this.#longStartTimeoutMs;
+    if (provider === "codex" || provider === "dani") return this.#longStartTimeoutMs;
     return diskRestoring() ? Math.max(this.#requestTimeoutMs, DISK_RESTORE_WAIT_MS) : undefined;
   }
 
@@ -4362,9 +4371,9 @@ export class ProviderRuntime implements ProviderPort {
 
   #scheduleStartRetry(provider: AgentProvider, schedule: boolean): boolean {
     const attempts = this.#restartAttempts.get(provider) ?? 0;
-    if (!schedule || attempts >= 3) return false;
+    if (!schedule || attempts >= 8) return false;
     this.#restartAttempts.set(provider, attempts + 1);
-    this.#scheduleRestart(provider, 5_000 * 2 ** attempts, true);
+    this.#scheduleRestart(provider, Math.min(5_000 * 2 ** attempts, 600_000), true);
     return true;
   }
 

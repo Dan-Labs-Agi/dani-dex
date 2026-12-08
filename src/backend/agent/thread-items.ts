@@ -175,6 +175,15 @@ function isStuckAcpTurn(provider: AgentProvider, message: string): boolean {
   return (provider === "mistral" || provider === "acp") && /\bA turn is already running\b/.test(message);
 }
 
+// A model switch or a runtime restart drops Hermes' gateway transport mid-turn.
+// The turn produced nothing, so the message is safe to requeue for a fresh turn.
+function isLostHermesGateway(provider: AgentProvider, message: string): boolean {
+  return (
+    (provider === "dani" || provider === "hermes" || provider === "acp") &&
+    /\bGateway disconnected; turn outcome is unknown\b/.test(message)
+  );
+}
+
 function isFailedOpenCodeCompaction(provider: AgentProvider, message: string): boolean {
   return (
     provider === "opencode" &&
@@ -260,6 +269,8 @@ export function refusedSessionFailure(
     return sourceText("error.provider.antigravityHistoryUnreadable");
   if (isStuckAcpTurn(provider, message))
     return sourceText("error.provider.acpTurnStuck", { provider: providerLabel(provider) });
+  if (isLostHermesGateway(provider, message))
+    return sourceText("error.provider.acpServerLost", { provider: providerLabel(provider) });
   if (isFailedOpenCodeCompaction(provider, message)) return openCodeCompactionFailure(contextWindow);
   if (isMuseMcpStartupFault(provider, message)) return sourceText("error.provider.museMcpStartupFault");
   if (isMissingClaudeSession(provider, message)) return sourceText("error.provider.claudeSessionMissing");

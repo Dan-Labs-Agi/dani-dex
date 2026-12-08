@@ -395,6 +395,14 @@ export const messages = {
     "Hermes דחה את ההודעה הזו לפני שהתחילה. שלח אותה שוב. אם Hermes דוחה כל הודעה, הפעל מחדש את Dani Dex במחשב שמריץ את הסוכן הזה.",
   "error.provider.hermesConnectionLost":
     "Hermes איבד את החיבור שלו במהלך ההודעה הזו, ולכן הוא לא יודע אם העבודה הסתיימה. יש לבדוק מה הסוכן עשה לפני שליחת ההודעה שוב.",
+  "error.provider.daniUnavailable": "Dani לא הצליח להתחבר למודלים שלו. הפעל מחדש את Dani Dex ונסה שוב.",
+  "error.provider.daniTurnFailed":
+    "Dani לא הצליח לסיים את התור הזה. אם התשובה שלו מציינת סיבה, פעל לפיה. אם לא, ייתכן ששרת MCP של הסוכן הזה אינו זמין: בדוק אותו בחנות, אפליקציות, ואז שלח את ההודעה שוב.",
+  "error.provider.daniRefused":
+    "Dani דחה את ההודעה הזו לפני שהתחילה. שלח אותה שוב. אם Dani דוחה כל הודעה, הפעל מחדש את Dani Dex במחשב שמריץ את הסוכן הזה.",
+  "error.provider.daniSettingUp": "Dani עדיין בהגדרה במחשב הזה. חכו לסיום ההגדרה ואז שלחו את ההודעה שוב.",
+  "error.provider.daniConnectionLost":
+    "Dani איבד את החיבור שלו במהלך ההודעה הזו, ולכן הוא לא יודע אם העבודה הסתיימה. יש לבדוק מה הסוכן עשה לפני שליחת ההודעה שוב.",
   "error.provider.copilotThinkingRejected":
     "GitHub Copilot לא הצליח להשתמש במודל הזה: המודל לא קיבל את הגדרת החשיבה שלו. בחרו מודל אחר לסוכן הזה ושלחו שוב את ההודעה.",
   "error.provider.copilotAnswerIncomplete":

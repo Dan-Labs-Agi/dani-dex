@@ -13,7 +13,7 @@ export const messages = defineMessages("dialog", {
   "dialog.filter.zipArchive": "ZIP archive",
   "dialog.filter.jsonDocument": "JSON document",
   "dialog.chooseAgentExport": "Choose an agent export",
-  "dialog.chooseHermesFolder": "Choose the Hermes folder",
+  "dialog.chooseHermesFolder": "Choose the folder",
   "dialog.filter.agentExports": "Agent exports",
   "dialog.chooseVaultCsv": "Choose a password export",
   "dialog.filter.csv": "CSV files",

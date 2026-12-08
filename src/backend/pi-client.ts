@@ -261,7 +261,7 @@ export class PiAgentClient extends EventEmitter<ClientEvents> implements AgentCl
         : sourceText("error.provider.modelServiceRefused");
     }
     if (message && isContextTooSmallFailure(message)) return this.#contextTooSmall(message);
-    return this.#redact(message ?? "Pi model request failed.");
+    return this.#redact(message ?? "Dani model request failed.");
   }
 
   readonly #compactionFailure = Effect.fn("PiAgentClient.compactionFailure")(function* (
@@ -285,11 +285,11 @@ export class PiAgentClient extends EventEmitter<ClientEvents> implements AgentCl
     const full = Option.exists(usedShare, (share) => share >= CONTEXT_COMPACTION_THRESHOLD);
     if (full && tooSmall) return yield* providerFailure(new Error(this.#contextTooSmall(message)));
     if (!noOp || full || Option.isNone(usedShare)) return yield* failure;
-    logger.info("Pi has nothing to compact, so the session is already compact.", { provider: this.provider });
+    logger.info("Dani has nothing to compact, so the session is already compact.", { provider: this.provider });
   });
 
   #contextTooSmall(reason: string): string {
-    logger.warn("A Pi request does not fit the model's context window.", {
+    logger.warn("A Dani request does not fit the model's context window.", {
       provider: this.provider,
       reason: this.#redact(reason),
     });
@@ -357,7 +357,7 @@ export class PiAgentClient extends EventEmitter<ClientEvents> implements AgentCl
     thread: PiThread,
     error: Error,
   ) {
-    logger.warn("A Pi process exited. Only its thread ends.", { provider: this.provider, error: error.message });
+    logger.warn("A Dani process exited. Only its thread ends.", { provider: this.provider, error: error.message });
     if (this.#threads.get(thread.id) !== thread) return;
     if (thread.configured) this.#released.set(thread.id, thread.params);
     this.#threads.delete(thread.id);
@@ -496,7 +496,7 @@ export class PiAgentClient extends EventEmitter<ClientEvents> implements AgentCl
         break;
       }
       default:
-        return yield* providerFailure(new Error(`Pi adapter does not implement ${method}.`));
+        return yield* providerFailure(new Error(`Dani adapter does not implement ${method}.`));
     }
     return yield* providerSync(() => decoder(response));
   });
@@ -588,12 +588,12 @@ export class PiAgentClient extends EventEmitter<ClientEvents> implements AgentCl
           ),
           (child) => stopProcessTree(child).pipe(Effect.ignore),
         );
-        yield* waitForSuccessfulProcess(child, PI_CATALOG_REFRESH_TIMEOUT_MS, "Pi model catalog refresh");
+        yield* waitForSuccessfulProcess(child, PI_CATALOG_REFRESH_TIMEOUT_MS, "Dani model catalog refresh");
       }),
     ).pipe(
       Effect.catchCause((cause) =>
         Effect.sync(() =>
-          logger.warn("Pi could not refresh its model catalog.", {
+          logger.warn("Dani could not refresh its model catalog.", {
             provider: this.provider,
             error: this.#redact(String(Cause.squash(cause))),
           }),
@@ -884,7 +884,7 @@ export class PiAgentClient extends EventEmitter<ClientEvents> implements AgentCl
                   Effect.flatMap((state) =>
                     answered || turn.waitingOnUser > 0 || state.isStreaming === true || state.isCompacting === true
                       ? Effect.void
-                      : fail(providerFailure(new RequestTimeoutError("Pi", "prompt"))),
+                      : fail(providerFailure(new RequestTimeoutError("Dani", "prompt"))),
                   ),
                   Effect.catch((failure) => (answered ? Effect.void : fail(failure))),
                 ),
@@ -942,7 +942,7 @@ export class PiAgentClient extends EventEmitter<ClientEvents> implements AgentCl
         yield* Effect.sleep(silentFor < PI_TURN_STALL_MS ? PI_TURN_STALL_MS - silentFor : PI_TURN_STALL_MS);
         continue;
       }
-      this.emit("diagnostic", `Pi sent nothing for ${silentFor} ms; ending turn ${turn.id}.`);
+      this.emit("diagnostic", `Dani sent nothing for ${silentFor} ms; ending turn ${turn.id}.`);
       const failure = sourceText("error.agent.turnStalled", { provider: agentProviderName(this.provider) });
       turn.stalled = failure;
       yield* thread.rpc.request({ type: "clear_queue" }).pipe(Effect.ignore);
@@ -1231,7 +1231,7 @@ export class PiAgentClient extends EventEmitter<ClientEvents> implements AgentCl
       method === "confirm"
         ? [confirm, sourceText("status.provider.confirmCancel")]
         : getArray(record, "options").filter(isString);
-    const question = getString(record, "message") ?? getString(record, "title") ?? "Pi";
+    const question = getString(record, "message") ?? getString(record, "title") ?? "Dani";
     const turn = thread.turn;
     if (turn) turn.waitingOnUser += 1;
     const result = yield* this.#requests
@@ -1241,7 +1241,7 @@ export class PiAgentClient extends EventEmitter<ClientEvents> implements AgentCl
         questions: [
           {
             id,
-            header: "Pi",
+            header: "Dani",
             question: this.#redact(question),
             isSecret: secretElicitationField(question, undefined),
             options: options.length ? options.map((label) => ({ label, description: label })) : null,

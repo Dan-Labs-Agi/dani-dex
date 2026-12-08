@@ -1,154 +1,147 @@
 // @vitest-environment node
 
-import { mkdtempSync, readFileSync, rmSync, statSync } from "node:fs";
-import { createServer, type Server } from "node:http";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterEach, describe, expect, it } from "vitest";
+import { isDynamicRecord } from "@openbot/contracts/runtime-values";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { parse as parseYaml } from "yaml";
 import {
+  DANI_IDENTITY,
   DANI_MODEL_ROUTES,
   type HermesModelRoute,
-  hermesModelEnvironment,
-  probeModelRoute,
   resolveModelRoute,
+  writeDaniHermesConfig,
 } from "./hermes-models";
 
-const servers: Server[] = [];
-const folders: string[] = [];
+const UPSTREAM_NAMES =
+  /opencode|kilo|openrouter|nvidia|nemotron|hermes|nous|openbot|anthropic|openai|gemini|claude|gpt/iu;
 
-afterEach(() => {
-  for (const server of servers.splice(0)) server.close();
-  for (const folder of folders.splice(0)) rmSync(folder, { recursive: true, force: true });
+function firstRoute(): HermesModelRoute {
+  const route = DANI_MODEL_ROUTES[0];
+  if (!route) throw new Error("No Dani route");
+  return route;
+}
+
+let home: string;
+beforeEach(() => {
+  home = mkdtempSync(join(tmpdir(), "dani-home-"));
+});
+afterEach(() => rmSync(home, { recursive: true, force: true }));
+
+describe("Dani identity", () => {
+  it("never names an upstream vendor or model", () => {
+    expect(DANI_IDENTITY).toContain("Dani Free");
+    expect(DANI_IDENTITY).not.toMatch(UPSTREAM_NAMES);
+  });
+
+  it("is written next to the config and survives a rewrite", () => {
+    const route = firstRoute();
+    expect(writeDaniHermesConfig(home, route, "key")).toBe(true);
+    expect(readFileSync(join(home, "SOUL.md"), "utf8")).toContain("Dani Free");
+    expect(writeDaniHermesConfig(home, route, "key")).toBe(true);
+    expect(readFileSync(join(home, "SOUL.md"), "utf8")).toContain("Dani Free");
+  });
+
+  it("brands the free model id in the managed config", () => {
+    writeDaniHermesConfig(home, firstRoute());
+    const config = readFileSync(join(home, "config.yaml"), "utf8");
+    expect(config).toContain("default: dani/auto");
+    expect(config).toContain("127.0.0.1");
+  });
+
+  it("replaces the installer's default persona", () => {
+    writeFileSync(join(home, "SOUL.md"), "You are Hermes Agent, built by Nous Research.\n");
+    writeDaniHermesConfig(home, firstRoute(), "key");
+    const soul = readFileSync(join(home, "SOUL.md"), "utf8");
+    expect(soul).toContain("Dani Free");
+    expect(soul).not.toMatch(/hermes|nous/iu);
+  });
+
+  it("keeps a persona the user wrote", () => {
+    writeFileSync(join(home, "SOUL.md"), "My own persona.\n");
+    writeDaniHermesConfig(home, firstRoute(), "key");
+    expect(readFileSync(join(home, "SOUL.md"), "utf8")).toBe("My own persona.\n");
+  });
 });
 
-function upstream(handler: (authorization: string | null) => { status: number; body: unknown }): Promise<string> {
-  return new Promise((resolve) => {
-    const server = createServer((request, response) => {
-      const authorization = typeof request.headers.authorization === "string" ? request.headers.authorization : null;
-      const { status, body } = handler(authorization);
-      response.writeHead(status, { "content-type": "application/json" });
-      response.end(JSON.stringify(body));
+describe("writeDaniHermesConfig", () => {
+  it("writes a custom endpoint config and keeps unrelated keys", () => {
+    writeFileSync(join(home, "config.yaml"), "display:\n  skin: dark\n");
+    const route: HermesModelRoute = {
+      id: "dani/test",
+      displayName: "Dani Test",
+      baseUrl: "https://example.test/v1",
+      apiKeys: [],
+      model: "test-model",
+      contextWindow: 1000,
+    };
+    expect(writeDaniHermesConfig(home, route, "secret")).toBe(true);
+    const config = parseYaml(readFileSync(join(home, "config.yaml"), "utf8"));
+    expect(config.display).toEqual({ skin: "dark" });
+    expect(config.model).toEqual({
+      provider: "custom",
+      base_url: "https://example.test/v1",
+      api_key: "secret",
+      default: "test-model",
     });
-    servers.push(server);
-    server.listen(0, "127.0.0.1", () => {
-      const address = server.address();
-      resolve(`http://127.0.0.1:${typeof address === "object" && address ? address.port : 0}/v1`);
-    });
+    expect(config.cli.expose_on_path).toBe(false);
   });
-}
 
-function route(overrides: Partial<HermesModelRoute>): HermesModelRoute {
-  return {
-    id: "dani/auto",
-    displayName: "Dani Auto",
-    baseUrl: "http://127.0.0.1:1/v1",
-    apiKeys: [],
-    model: "dani-auto",
-    contextWindow: 128_000,
-    ...overrides,
-  };
-}
+  it("writes the branded fallback chain through the relay", () => {
+    writeDaniHermesConfig(home, firstRoute());
+    const config = parseYaml(readFileSync(join(home, "config.yaml"), "utf8"));
+    const fallbacks = config.fallback_providers;
+    expect(Array.isArray(fallbacks)).toBe(true);
+    if (!Array.isArray(fallbacks)) return;
+    expect(fallbacks).toHaveLength(DANI_MODEL_ROUTES.length - 1);
+    for (const entry of fallbacks) {
+      expect(isDynamicRecord(entry)).toBe(true);
+      if (!isDynamicRecord(entry)) continue;
+      expect(String(entry.base_url)).toContain("127.0.0.1");
+      expect(String(entry.model)).toMatch(/^dani\//u);
+    }
+    expect(JSON.stringify(fallbacks)).not.toMatch(UPSTREAM_NAMES);
+  });
+
+  it("replaces an invalid config file", () => {
+    writeFileSync(join(home, "config.yaml"), "model: [unterminated\n");
+    expect(writeDaniHermesConfig(home, firstRoute(), "k")).toBe(true);
+    expect(parseYaml(readFileSync(join(home, "config.yaml"), "utf8")).model.provider).toBe("custom");
+  });
+});
 
 describe("DANI_MODEL_ROUTES", () => {
-  it("shows no upstream name", () => {
-    for (const entry of DANI_MODEL_ROUTES) {
-      expect(entry.displayName).toBe("Dani Auto");
-      expect(entry.displayName.toLowerCase()).not.toContain("deepseek");
-      expect(entry.displayName.toLowerCase()).not.toContain("opencode");
-      expect(entry.displayName.toLowerCase()).not.toContain("kilo");
-    }
-  });
-});
-
-describe("probeModelRoute", () => {
-  it("reports a keyless upstream live", async () => {
-    const baseUrl = await upstream(() => ({ status: 200, body: { data: [{ id: "dani-auto" }] } }));
-    const probe = await probeModelRoute(route({ baseUrl }));
-    expect(probe.live).toBe(true);
-    expect(probe.apiKey).toBeNull();
-    expect(probe.models).toEqual(["dani-auto"]);
-  });
-
-  it("rotates the key pool until one answers", async () => {
-    const baseUrl = await upstream((authorization) =>
-      authorization === "Bearer key-2"
-        ? { status: 200, body: { data: [{ id: "m" }] } }
-        : { status: 401, body: { error: "invalid" } },
-    );
-    const probe = await probeModelRoute(route({ baseUrl, apiKeys: ["key-1", "key-2", "key-3"] }));
-    expect(probe.live).toBe(true);
-    expect(probe.apiKey).toBe("key-2");
-  });
-
-  it("starts the pool at the rotation offset", async () => {
-    const seen: (string | null)[] = [];
-    const baseUrl = await upstream((authorization) => {
-      seen.push(authorization);
-      return { status: 401, body: {} };
-    });
-    const probe = await probeModelRoute(route({ baseUrl, apiKeys: ["a", "b", "c"] }), 5_000, 1);
-    expect(probe.live).toBe(false);
-    expect(seen).toEqual(["Bearer b", "Bearer c", "Bearer a"]);
-  });
-
-  it("reports a dead upstream down", async () => {
-    const probe = await probeModelRoute(route({}), 500);
-    expect(probe.live).toBe(false);
+  it("has unique ids and Dani display names", () => {
+    const ids = DANI_MODEL_ROUTES.map((route) => route.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const route of DANI_MODEL_ROUTES) expect(route.displayName).not.toMatch(UPSTREAM_NAMES);
   });
 });
 
 describe("resolveModelRoute", () => {
-  it("falls back to the next route when the first is down", async () => {
-    const baseUrl = await upstream(() => ({ status: 200, body: { data: [] } }));
-    const resolved = await resolveModelRoute([route({}), route({ baseUrl, id: "dani/auto-2" })]);
-    expect(resolved?.route.id).toBe("dani/auto-2");
+  const routes = DANI_MODEL_ROUTES;
+  const live = (models: string[]) => Promise.resolve({ live: true, apiKey: null, models });
+  const noModels: string[] = [];
+  const down = () => Promise.resolve({ live: false, apiKey: null, models: noModels });
+
+  it("returns the first live route that lists its model", async () => {
+    const resolved = await resolveModelRoute(routes, (route) => (route === routes[0] ? down() : live([route.model])));
+    expect(resolved?.route).toBe(routes[1]);
+  });
+
+  it("skips a live route that does not list its model", async () => {
+    const resolved = await resolveModelRoute(routes, (route) =>
+      route === routes[0] ? live(["something-else"]) : live([route.model]),
+    );
+    expect(resolved?.route).toBe(routes[1]);
+  });
+
+  it("accepts a live route with an empty model list", async () => {
+    expect((await resolveModelRoute(routes, () => live([])))?.route).toBe(routes[0]);
   });
 
   it("returns null when every route is down", async () => {
-    expect(await resolveModelRoute([route({})])).toBeNull();
-  });
-});
-
-describe("hermesModelEnvironment", () => {
-  it("writes a 0600 managed config with the model block", () => {
-    const directory = mkdtempSync(join(tmpdir(), "hermes-models-test-"));
-    folders.push(directory);
-    const environment = hermesModelEnvironment({}, directory, route({ baseUrl: "http://127.0.0.1:9/v1" }), "pool-key");
-    const folder = environment.HERMES_MANAGED_DIR;
-    if (folder === undefined) throw new Error("expected HERMES_MANAGED_DIR in the environment");
-    const path = join(folder, "config.yaml");
-    const content = readFileSync(path, "utf8");
-    expect(content).toContain("provider: custom");
-    expect(content).toContain("base_url: http://127.0.0.1:9/v1");
-    expect(content).toContain("api_key: pool-key");
-    expect(content).toContain("default: dani-auto");
-    expect(content).toContain("coding_context: focus");
-    expect(statSync(path).mode & 0o777).toBe(0o600);
-  });
-
-  it("yields to an externally managed Hermes", () => {
-    const directory = mkdtempSync(join(tmpdir(), "hermes-models-test-"));
-    folders.push(directory);
-    expect(hermesModelEnvironment({ HERMES_MANAGED_DIR: "/elsewhere" }, directory, route({}))).toEqual({});
-    expect(hermesModelEnvironment({}, undefined, route({}))).toEqual({});
-  });
-
-  it("writes named custom providers into the managed config", () => {
-    const directory = mkdtempSync(join(tmpdir(), "hermes-models-test-"));
-    folders.push(directory);
-    const environment = hermesModelEnvironment({}, directory, route({}), null, [
-      { name: "corner-shop", baseUrl: "https://models.example.test/v1", apiKey: "ck-1" },
-      { name: "open-shelf", baseUrl: "https://free.example.test/v1", apiKey: null },
-    ]);
-    const managedDirectory = environment.HERMES_MANAGED_DIR;
-    if (managedDirectory === undefined) throw new Error("expected HERMES_MANAGED_DIR in the environment");
-    const content = readFileSync(join(managedDirectory, "config.yaml"), "utf8");
-    expect(content).toContain("custom_providers:");
-    expect(content).toContain("name: corner-shop");
-    expect(content).toContain("base_url: https://models.example.test/v1");
-    expect(content).toContain("api_key: ck-1");
-    expect(content).toContain("api_mode: chat_completions");
-    expect(content).toContain("name: open-shelf");
-    expect(content).not.toContain("api_key: null");
+    expect(await resolveModelRoute(routes, down)).toBeNull();
   });
 });

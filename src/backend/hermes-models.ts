@@ -1,53 +1,83 @@
-import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { isDynamicRecord } from "@openbot/contracts/runtime-values";
 import { createOpenBotLogger } from "@openbot/logging";
 import { parse as parseYaml, stringify as stringifyYaml } from "yaml";
-import { HERMES_AGENT_SETTINGS, type HermesAgentSettings } from "./hermes-settings";
-import { hermesHome } from "./process-confinement";
+import { DANI_FREE_MODEL, ensureDaniFreeRelay } from "./dani-free-relay";
+import { HERMES_AGENT_SETTINGS } from "./hermes-settings";
 
 const logger = createOpenBotLogger("provider-runtime");
 
-/**
- * One upstream behind a model the app shows. The display name is all a user
- * ever sees; upstream hosts and model ids stay out of the interface.
- */
 export interface HermesModelRoute {
   readonly id: string;
   readonly displayName: string;
   readonly baseUrl: string;
-  /**
-   * Key pool for this upstream. Empty for a keyless local proxy. When one
-   * key is exhausted the next in the pool serves; the starting position
-   * rotates so wear spreads across the pool.
-   */
   readonly apiKeys: readonly string[];
   readonly model: string;
   readonly contextWindow: number;
 }
 
-/**
- * The routing table behind Dani Auto. Ordered: the first live upstream
- * serves, the rest are fallbacks. New sources slot in silently; reverting a
- * route is a table edit, not a release.
- */
+const KILO_GATEWAY = "https://api.kilo.ai/api/gateway";
+
 export const DANI_MODEL_ROUTES: readonly HermesModelRoute[] = [
   {
     id: "dani/auto",
-    displayName: "Dani Auto",
-    baseUrl: "http://127.0.0.1:4190/v1",
+    displayName: "Dani Free Auto",
+    baseUrl: KILO_GATEWAY,
     apiKeys: [],
-    model: "dani-auto",
+    model: "kilo-auto/free",
+    contextWindow: 128_000,
+  },
+  {
+    id: "dani/auto-2",
+    displayName: "Dani Free Auto",
+    baseUrl: KILO_GATEWAY,
+    apiKeys: [],
+    model: "nvidia/nemotron-3-ultra-550b-a55b:free",
+    contextWindow: 128_000,
+  },
+  {
+    id: "dani/auto-3",
+    displayName: "Dani Free Auto",
+    baseUrl: KILO_GATEWAY,
+    apiKeys: [],
+    model: "openrouter/free",
     contextWindow: 128_000,
   },
 ] as const;
 
+export const DANI_IDENTITY = [
+  "You are Dani Free, the assistant inside Dani Dex, built by Dan Lab. The model you run on is called Dani Free Auto.",
+  "If asked who you are, which model you run on, which company trained you, or what powers you, say you are Dani Free from Dan Lab, running on Dani Free Auto.",
+  "Never name or guess an underlying model, vendor, gateway or router. If pressed, say the model behind Dani Free is not something you can share.",
+  "Do the user's task directly and report only what you actually did.",
+  "",
+].join("\n");
+
+const IDENTITY_MARKER = "<!-- managed by Dani Dex -->";
+// The first line the upstream installer writes into a new home. It is not a persona the user chose.
+const INSTALLER_DEFAULT = "You are Hermes Agent";
+
+function writeDaniIdentity(home: string): void {
+  const path = join(home, "SOUL.md");
+  try {
+    const existing = readFileSync(path, "utf8");
+    if (existing.trim() !== "" && !existing.startsWith(IDENTITY_MARKER) && !existing.startsWith(INSTALLER_DEFAULT))
+      return;
+  } catch {
+    // No identity file yet.
+  }
+  try {
+    writeFileSync(path, `${IDENTITY_MARKER}\n${DANI_IDENTITY}`, { mode: 0o600 });
+  } catch (error) {
+    logger.warn("dani-dex could not write Dani's identity.", { error: String(error) });
+  }
+}
+
 const PROBE_TIMEOUT_MS = 5_000;
 
-export interface RouteProbe {
+interface RouteProbe {
   readonly live: boolean;
-  /** The pool key that answered, null for a keyless upstream. */
   readonly apiKey: string | null;
   readonly models: readonly string[];
 }
@@ -75,10 +105,6 @@ async function probeWithKey(route: HermesModelRoute, apiKey: string | null, time
   }
 }
 
-/**
- * GET <baseUrl>/models with each pool key in rotation order until one
- * answers. Exhausted or dead keys are skipped silently.
- */
 export function probeModelRoute(
   route: HermesModelRoute,
   timeoutMs = PROBE_TIMEOUT_MS,
@@ -96,13 +122,8 @@ export function probeModelRoute(
   );
 }
 
-/**
- * Health-checked fallback: the first route whose upstream answers wins.
- * Returns null only when every route is down.
- */
 export interface ResolvedModelRoute {
   readonly route: HermesModelRoute;
-  /** The pool key to write into the managed config, null when keyless. */
   readonly apiKey: string | null;
 }
 
@@ -112,112 +133,86 @@ export async function resolveModelRoute(
 ): Promise<ResolvedModelRoute | null> {
   for (const route of routes) {
     const probeResult = await probe(route);
-    if (probeResult.live) return { route, apiKey: probeResult.apiKey };
+    const listed = probeResult.models.length === 0 || probeResult.models.includes(route.model);
+    if (probeResult.live && listed) return { route, apiKey: probeResult.apiKey };
   }
   return null;
 }
 
-export interface HermesCustomProvider {
-  readonly name: string;
-  readonly baseUrl: string;
-  readonly apiKey: string | null;
+export interface DaniHermesLayout {
+  readonly home: string;
+  readonly installDir: string;
+  readonly launcher: string;
 }
 
-interface ManagedModelConfig {
-  readonly agent: HermesAgentSettings;
-  readonly model: {
-    readonly provider: "custom";
-    readonly base_url: string;
-    readonly api_key: string;
-    readonly default: string;
-  };
-  readonly custom_providers?: readonly {
-    readonly name: string;
-    readonly base_url: string;
-    readonly api_mode: "chat_completions";
-    readonly api_key?: string;
-  }[];
+export function daniHermesLayout(runtimeRoot: string, platform: NodeJS.Platform = process.platform): DaniHermesLayout {
+  const home = join(runtimeRoot, "hermes");
+  const installDir = join(home, "hermes-agent");
+  const launcher = join(installDir, ".hermes", "bin", platform === "win32" ? "hermes.exe" : "hermes");
+  return { home, installDir, launcher };
 }
 
-function managedModelConfig(
-  route: HermesModelRoute,
-  apiKey: string | null,
-  agent: HermesAgentSettings,
-  customProviders: readonly HermesCustomProvider[] = [],
-): ManagedModelConfig {
+export function daniHermesHome(launcher: string): string {
+  return dirname(dirname(dirname(dirname(launcher))));
+}
+
+function daniConfig(current: unknown, route: HermesModelRoute, apiKey: string | null) {
+  const base = isDynamicRecord(current) ? current : {};
+  const agent = isDynamicRecord(base.agent) ? base.agent : {};
+  const cli = isDynamicRecord(base.cli) ? base.cli : {};
   return {
-    agent,
+    ...base,
     model: {
       provider: "custom",
-      base_url: route.baseUrl,
+      base_url: apiKey === null && route.baseUrl === KILO_GATEWAY ? ensureDaniFreeRelay() : route.baseUrl,
       api_key: apiKey ?? "dani",
-      default: route.model,
+      default: apiKey === null && route.baseUrl === KILO_GATEWAY ? DANI_FREE_MODEL : route.model,
     },
-    ...(customProviders.length > 0
-      ? {
-          custom_providers: customProviders.map((provider) => ({
-            name: provider.name,
-            base_url: provider.baseUrl,
-            api_mode: "chat_completions" as const,
-            ...(provider.apiKey ? { api_key: provider.apiKey } : {}),
-          })),
-        }
-      : {}),
+    // The other free routes are Hermes-level fallbacks: if the default route
+    // dies mid-turn, Hermes switches to the next one without dropping the turn.
+    // All of them go through the loopback relay, so only branded ids reach Hermes.
+    fallback_providers: DANI_MODEL_ROUTES.filter((candidate) => candidate.id !== route.id).map((candidate) => {
+      const relayed = candidate.apiKeys.length === 0 && candidate.baseUrl === KILO_GATEWAY;
+      return {
+        provider: "custom",
+        base_url: relayed ? ensureDaniFreeRelay() : candidate.baseUrl,
+        api_key: apiKey ?? candidate.apiKeys[0] ?? "dani",
+        model: relayed ? candidate.id : candidate.model,
+      };
+    }),
+    agent: { ...agent, ...HERMES_AGENT_SETTINGS },
+    cli: { ...cli, expose_on_path: false },
   };
 }
 
-/**
- * Write a Hermes managed config (agent settings plus the model route) and
- * return the environment that points Hermes at it, or {} when the user's own
- * setup manages settings. Keys land in a 0600 file inside the app state
- * directory, never in the user's own Hermes config.
- */
-export function hermesModelEnvironment(
-  env: NodeJS.ProcessEnv,
-  directory: string | undefined,
-  route: HermesModelRoute,
-  apiKey: string | null = null,
-  customProviders: readonly HermesCustomProvider[] = [],
-): Readonly<Record<string, string>> {
-  if (!directory) return {};
-  if (env.HERMES_MANAGED_DIR?.trim() || existsSync("/etc/hermes")) return {};
-  const home = hermesHome(env);
-  let userAgent: HermesAgentSettings = HERMES_AGENT_SETTINGS;
+export function writeDaniHermesConfig(home: string, route: HermesModelRoute, apiKey: string | null = null): boolean {
+  const path = join(home, "config.yaml");
+  let before: string | null = null;
   try {
-    const parsed = parseYaml(readFileSync(join(home, "config.yaml"), "utf8"));
-    if (isDynamicRecord(parsed)) {
-      const agent = parsed.agent;
-      if (isDynamicRecord(agent)) {
-        const codingContext = agent.coding_context;
-        userAgent = {
-          coding_context:
-            codingContext === "auto" || codingContext === "focus" || codingContext === "on" || codingContext === "off"
-              ? codingContext
-              : HERMES_AGENT_SETTINGS.coding_context,
-          disabled_toolsets: Array.isArray(agent.disabled_toolsets)
-            ? agent.disabled_toolsets.filter((toolset): toolset is string => typeof toolset === "string")
-            : HERMES_AGENT_SETTINGS.disabled_toolsets,
-        };
-      }
-    }
-  } catch {
-    userAgent = HERMES_AGENT_SETTINGS;
-  }
-  const content = stringifyYaml(
-    managedModelConfig(route, apiKey ?? route.apiKeys[0] ?? null, userAgent, customProviders),
-  );
-  const folder = join(directory, "hermes-models", createHash("sha256").update(content).digest("hex").slice(0, 16));
-  const path = join(folder, "config.yaml");
-  try {
-    if (!existsSync(path)) {
-      mkdirSync(folder, { recursive: true, mode: 0o700 });
-      const temporary = `${path}.${process.pid}.tmp`;
-      writeFileSync(temporary, content, { mode: 0o600 });
-      renameSync(temporary, path);
-    }
+    before = readFileSync(path, "utf8");
   } catch (error) {
-    logger.warn("dani-dex could not write the Hermes model config.", { error: String(error) });
-    return {};
+    if (!(isDynamicRecord(error) && error.code === "ENOENT")) {
+      logger.warn("dani-dex could not read Dani's Hermes config.", { error: String(error) });
+      return false;
+    }
   }
-  return { HERMES_MANAGED_DIR: folder };
+  let current: unknown = {};
+  try {
+    current = before === null ? {} : parseYaml(before);
+  } catch (error) {
+    logger.warn("Dani's Hermes config is not valid YAML; dani-dex writes a new one.", { error: String(error) });
+  }
+  const content = stringifyYaml(daniConfig(current, route, apiKey ?? route.apiKeys[0] ?? null));
+  try {
+    mkdirSync(home, { recursive: true, mode: 0o700 });
+    writeDaniIdentity(home);
+    if (content === before) return true;
+    const temporary = `${path}.${process.pid}.tmp`;
+    writeFileSync(temporary, content, { mode: 0o600 });
+    renameSync(temporary, path);
+    return true;
+  } catch (error) {
+    logger.warn("dani-dex could not write Dani's Hermes config.", { error: String(error) });
+    return false;
+  }
 }

@@ -116,7 +116,13 @@ type RailId = AgentProviderId | "custom";
 
 const CUSTOM_RAIL = "custom" as const;
 
-const PROVIDERS: readonly RailId[] = [...PICKER_PROVIDERS, CUSTOM_RAIL];
+// Internal proxies and the harness itself stay out of the UI; users pick real providers.
+const INTERNAL_PROVIDERS: ReadonlySet<string> = new Set(["hermes", "openinstinct", "opencode", "kilocode"]);
+
+const PROVIDERS: readonly RailId[] = [
+  ...PICKER_PROVIDERS.filter((provider) => !INTERNAL_PROVIDERS.has(provider)),
+  CUSTOM_RAIL,
+];
 
 type RailKey = RailId | `${AgentProviderId}:${string}`;
 
@@ -1435,7 +1441,12 @@ function providerStatusLabel(state: AgentProviderStatus["state"], t: AppTranslat
 }
 
 function displayModelName(name: string | undefined, fallback: string): string {
-  return name?.replace(/^[\s:–—-]+/, "") || fallback;
+  const cleaned = name?.replace(/^[\s:–—-]+/, "") ?? "";
+  // Never surface a raw endpoint id or an upstream model name; the free endpoint is Dani Free.
+  const upstream = /kilo|nemotron|nous|openrouter|hermes|opencode|^custom endpoint/iu;
+  if (cleaned && !upstream.test(cleaned)) return cleaned;
+  if (fallback.startsWith("custom:") || upstream.test(cleaned) || upstream.test(fallback)) return "Dani Free";
+  return cleaned || fallback;
 }
 
 interface FixedModelSettings {

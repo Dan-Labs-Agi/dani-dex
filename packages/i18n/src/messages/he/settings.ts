@@ -654,6 +654,7 @@ export const messages = {
   "settings.hostedServers.plan.pro.name": "Pro",
   "settings.hostedServers.plan.pro.summary": "להרבה סוכנים ולעבודת דפדפן כבדה.",
   "settings.voice.dictation.section": "הכתבה",
+  "settings.voice.advanced.summary": "מתקדם",
   "settings.voice.model.parakeet.description": "מהיר. מזהה בעצמו את השפה המדוברת, ב-25 שפות אירופיות.",
   "settings.voice.model.parakeetUnified.description": "מהיר. אנגלית בלבד. כותב פיסוק, עם פחות שגיאות מ-Parakeet TDT.",
   "settings.voice.model.bark.description": "מהיר. אנגלית בלבד. כותב בעיקר באותיות קטנות, עם מעט פיסוק.",

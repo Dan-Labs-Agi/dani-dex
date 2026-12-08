@@ -1,0 +1,5 @@
+name: dani-provider
+kind: model-provider
+version: 1.0.0
+description: Dani Portal
+author: Dani

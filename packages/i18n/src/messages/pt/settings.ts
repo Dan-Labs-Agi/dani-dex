@@ -666,6 +666,7 @@ export const messages = {
   "settings.hostedServers.plan.pro.name": "Pro",
   "settings.hostedServers.plan.pro.summary": "Para muitos agentes e uso intenso do navegador.",
   "settings.voice.dictation.section": "Ditado",
+  "settings.voice.advanced.summary": "Avançado",
   "settings.voice.model.parakeet.description": "Rápido. Detecta sozinho o idioma falado, em 25 idiomas europeus.",
   "settings.voice.model.parakeetUnified.description":
     "Rápido. Só inglês. Coloca pontuação, com menos erros que o Parakeet TDT.",

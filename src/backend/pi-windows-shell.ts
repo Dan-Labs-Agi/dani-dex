@@ -27,7 +27,7 @@ export const piWindowsShellArguments = Effect.fn("PiWindowsShell.arguments")(fun
   if (yield* hasShellSetting(cwd, environment)) return [];
   const bash = yield* piBashPath(cwd, environment);
   if (bash && (!isWslLauncher(bash) || (yield* launcherRuns(bash, cwd, environment)))) return [];
-  logger.info("Pi has no bash that runs commands, so it uses PowerShell.", { wslLauncher: bash !== null });
+  logger.info("Dani has no bash that runs commands, so it uses PowerShell.", { wslLauncher: bash !== null });
   return ["--tools", "-bash,+powershell"];
 });
 

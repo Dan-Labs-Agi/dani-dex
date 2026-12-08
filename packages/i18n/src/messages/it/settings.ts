@@ -668,6 +668,7 @@ export const messages = {
   "settings.hostedServers.plan.pro.name": "Pro",
   "settings.hostedServers.plan.pro.summary": "Per molti agenti e un uso intenso del browser.",
   "settings.voice.dictation.section": "Dettatura",
+  "settings.voice.advanced.summary": "Avanzate",
   "settings.voice.model.parakeet.description": "Veloce. Riconosce da solo la lingua parlata, in 25 lingue europee.",
   "settings.voice.model.parakeetUnified.description":
     "Veloce. Solo inglese. Mette la punteggiatura, con meno errori di Parakeet TDT.",

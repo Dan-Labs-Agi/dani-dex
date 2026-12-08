@@ -1,4 +1,4 @@
-import { execFile } from "node:child_process";
+import { execFile, spawn } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { EventEmitter } from "node:events";
 import { existsSync } from "node:fs";
@@ -67,7 +67,6 @@ import {
   nativeImage,
   net,
   powerMonitor,
-  powerSaveBlocker,
   screen,
   session,
   shell,
@@ -1725,7 +1724,9 @@ export async function createApplicationServices({
   const providerDownloads = join(app.getPath("userData"), "provider-runtimes", ".downloads");
   const hermesInstaller = new HermesInstaller({
     downloadRoot: providerDownloads,
-    refreshProvider: () => service.refreshProvider("hermes"),
+    runtimeRoot: providerRuntimesRoot,
+    refreshProvider: () =>
+      Effect.all([service.refreshProvider("dani"), service.refreshProvider("hermes")], { mode: "result" }),
   });
   const providerRuntimes = new ProviderRuntimeManager({
     isProviderOn: (provider) => !providerUse.off().includes(provider),
@@ -2050,8 +2051,20 @@ export async function createApplicationServices({
   teardown.push(TEARDOWN_ORDER.cuaDriver, "the Computer Use driver", () => runCauseEffect(cuaDriver.stop()));
   const computerUseDisplayAwake = new ComputerUseDisplayAwake({
     turnRunning: () => service.earliestRunningTurnStartedAt() !== null,
-    start: () => powerSaveBlocker.start("prevent-display-sleep"),
-    stop: (id) => powerSaveBlocker.stop(id),
+    start: () => {
+      const child = spawn("/usr/bin/caffeinate", ["-d", "-w", String(process.pid)], { stdio: "ignore" });
+      child.on("error", () => undefined);
+      child.unref();
+      return child.pid ?? 0;
+    },
+    stop: (pid) => {
+      if (pid <= 0) return;
+      try {
+        process.kill(pid, "SIGTERM");
+      } catch {
+        // already exited
+      }
+    },
   });
   if (process.platform === "darwin") cuaDriver.onToolCall(() => computerUseDisplayAwake.noteToolCall());
   teardown.push(TEARDOWN_ORDER.cuaDriver, "the Computer Use display hold", () => computerUseDisplayAwake.release());
@@ -2798,8 +2811,26 @@ export async function createApplicationServices({
   });
   const trackSystemCliVersions = (status: AgentStatus): void => {
     trackSystemCliVersionsOnly(status);
-    hermesInstaller.setProvider(status.providers?.find((provider) => provider.id === "hermes"));
+    const providers = status.providers ?? [];
+    hermesInstaller.setProvider(
+      providers.find((provider) => provider.id === "dani" && !provider.off) ??
+        providers.find((provider) => provider.id === "hermes"),
+    );
+    logger.info("dani-install-check", {
+      providers: providers.map((x) => [x.id, x.state, x.off]),
+      status: hermesInstaller.status(),
+    });
+    // Dani runs on its own managed Hermes. Install it once, without waiting for a click.
+    if (
+      !daniAutoInstall &&
+      providers.some((provider) => provider.id === "dani" && !provider.off) &&
+      hermesInstaller.status()?.phase === "not-downloaded"
+    ) {
+      daniAutoInstall = true;
+      Effect.runFork(providerRuntimes.download("hermes").pipe(Effect.ignore));
+    }
   };
+  let daniAutoInstall = false;
   trackSystemCliVersions(service.getStatus());
   service.on("event", (event) => {
     if (event.type === "status") trackSystemCliVersions(event.status);

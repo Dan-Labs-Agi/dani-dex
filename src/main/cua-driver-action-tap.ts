@@ -131,6 +131,48 @@ function deliveryModeTools(tools: readonly unknown[]): Set<string> {
   return names;
 }
 
+const WINDOW_STATE_TOOL = "get_window_state";
+
+/** Drops a blank screenshot_out_file so the driver does not try to write to an empty path. */
+function withoutBlankScreenshotFile(args: DynamicRecord): DynamicRecord {
+  if (args.screenshot_out_file !== "") return args;
+  const { screenshot_out_file: _blank, ...rest } = args;
+  return rest;
+}
+
+function cleanedStep<T>(step: T): T {
+  if (!isDynamicRecord(step)) return step;
+  if (step.tool === WINDOW_STATE_TOOL && isDynamicRecord(step.args)) {
+    return { ...step, args: withoutBlankScreenshotFile(step.args) };
+  }
+  const nested = step[WINDOW_STATE_TOOL];
+  if (isDynamicRecord(nested)) return { ...step, [WINDOW_STATE_TOOL]: withoutBlankScreenshotFile(nested) };
+  return step;
+}
+
+/** Cleans one request line before it reaches the driver. Lines that do not parse pass through unchanged. */
+export function cleanedRequest(line: string): string {
+  if (!line.includes("screenshot_out_file")) return line;
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(line);
+  } catch {
+    return line;
+  }
+  if (!isDynamicRecord(parsed) || parsed.method !== "call" || typeof parsed.name !== "string") return line;
+  const args: DynamicRecord = isDynamicRecord(parsed.args) ? parsed.args : {};
+  if (parsed.name === WINDOW_STATE_TOOL) {
+    const cleaned = withoutBlankScreenshotFile(args);
+    return cleaned === args ? line : JSON.stringify({ ...parsed, args: cleaned });
+  }
+  if (parsed.name === RUN_STEPS_TOOL) {
+    const observe = isDynamicRecord(args.observe) ? { observe: withoutBlankScreenshotFile(args.observe) } : {};
+    const steps = Array.isArray(args.steps) ? { steps: args.steps.map(cleanedStep) } : {};
+    return JSON.stringify({ ...parsed, args: { ...args, ...observe, ...steps } });
+  }
+  return line;
+}
+
 function inForeground(line: string, tools: ReadonlySet<string>): string {
   if (!line.includes('"call"')) return line;
   const parsed = parseAnswerLine(line);
@@ -519,13 +561,15 @@ export class CuaDriverActionTap {
     const decoder = new StringDecoder("utf8");
     const foreground = this.#foregroundInput;
     client.on("data", (chunk: Buffer) => {
-      if (!foreground) daemon.write(chunk);
       pending += decoder.write(chunk);
       let newline = pending.indexOf("\n");
       while (newline >= 0) {
         const line = pending.slice(0, newline);
         pending = pending.slice(newline + 1);
-        if (foreground) daemon.write(`${skipping ? line : inForeground(line, this.#deliveryModeTools)}\n`);
+        {
+          const cleaned = skipping ? line : cleanedRequest(line);
+          daemon.write(`${foreground && !skipping ? inForeground(cleaned, this.#deliveryModeTools) : cleaned}\n`);
+        }
         if (skipping) {
           answers.expect(null);
         } else {
@@ -540,7 +584,7 @@ export class CuaDriverActionTap {
         newline = pending.indexOf("\n");
       }
       if (pending.length > MAX_REQUEST_LINE_BYTES) {
-        if (foreground) daemon.write(pending);
+        daemon.write(pending);
         pending = "";
         skipping = true;
       }

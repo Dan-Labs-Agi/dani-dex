@@ -176,3 +176,154 @@
   font-synthesis: none;
   text-rendering: geometricPrecision;
 }
+
+section[aria-label] .context-import-cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  width: min(680px, 100%);
+  margin: 16px auto 0;
+}
+.context-import-cards .context-import-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  height: auto;
+  padding: 28px 10px 22px;
+  border: 1px solid var(--openbot-bg-control-active);
+  border-radius: var(--openbot-radius-card);
+  background: var(--openbot-bg-control);
+  font-family: var(--openbot-font-sans);
+}
+.context-import-cards .context-import-card:hover {
+  background: var(--openbot-bg-control-hover);
+  border-color: var(--openbot-bg-control-active);
+}
+.context-import-cards .context-import-card strong {
+  font-size: var(--openbot-text-md);
+  font-weight: 600;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+.context-import-cards .context-import-mark {
+  width: 72px;
+  height: 72px;
+  border-radius: var(--openbot-radius-card);
+}
+.context-import-cards .context-import-mark img {
+  width: 72px;
+  height: 72px;
+}
+.context-import-cards .context-import-mark[data-tile="light"] img {
+  width: 42px;
+  height: 42px;
+}
+.context-import-caption {
+  margin: 16px 0 0;
+  text-align: center;
+  font-size: var(--openbot-text-md);
+  opacity: 0.65;
+}
+.context-import-root:has(.context-import-prompt) {
+  width: min(560px, 100%);
+  margin: 8px auto 0;
+  text-align: left;
+}
+.context-import-root:has(.context-import-prompt) .agent-memory-composer-actions {
+  justify-content: flex-start;
+  gap: 8px;
+  margin: 4px 0 10px;
+}
+.context-import-root textarea {
+  width: 100%;
+  min-height: 110px;
+}
+.context-import-step {
+  margin: 18px 0 6px;
+  font-size: var(--openbot-text-sm);
+  font-weight: 600;
+  text-align: left;
+}
+.context-import-hint {
+  margin: 0 0 8px;
+  font-size: var(--openbot-text-sm);
+  opacity: 0.6;
+  text-align: left;
+}
+.context-import-prompt {
+  max-height: 5.2em;
+  overflow: auto;
+  text-align: left;
+  margin: 0 0 8px;
+  padding: 8px 10px;
+  border-radius: var(--openbot-radius-md);
+  background: var(--openbot-bg-control);
+  font-family: var(--openbot-font-mono);
+  font-size: var(--openbot-text-sm);
+  line-height: 1.45;
+  opacity: 0.8;
+  white-space: pre-wrap;
+}
+.context-import-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.context-import-mark {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--openbot-radius-sm);
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.context-import-mark[data-tile="light"] {
+  background: var(--openbot-surface-light);
+}
+.context-import-mark[data-tile="light"] img {
+  width: 18px;
+  height: 18px;
+}
+.context-import-mark img {
+  width: 28px;
+  height: 28px;
+  object-fit: cover;
+}
+.onboarding-panel-context {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 560px;
+}
+.onboarding-panel-context h1 {
+  font-size: var(--openbot-text-display);
+  line-height: 1.1;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  margin: 0 0 12px;
+}
+.onboarding-panel-context > p {
+  font-size: var(--openbot-text-md);
+  line-height: 1.5;
+}
+.settings-voice-advanced {
+  margin-top: 8px;
+}
+.settings-voice-advanced-summary {
+  cursor: pointer;
+  padding: 10px 2px;
+  font-size: var(--openbot-text-sm);
+  font-weight: 600;
+  opacity: 0.75;
+  list-style: none;
+}
+.settings-voice-advanced-summary::before {
+  content: "\25B8  ";
+}
+.settings-voice-advanced[open] > .settings-voice-advanced-summary::before {
+  content: "\25BE  ";
+}

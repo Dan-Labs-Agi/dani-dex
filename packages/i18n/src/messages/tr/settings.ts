@@ -664,6 +664,7 @@ export const messages = {
   "settings.hostedServers.plan.pro.name": "Pro",
   "settings.hostedServers.plan.pro.summary": "Çok sayıda ajan ve yoğun tarayıcı çalışması için.",
   "settings.voice.dictation.section": "Dikte",
+  "settings.voice.advanced.summary": "Gelişmiş",
   "settings.voice.model.parakeet.description": "Hızlı. Konuşulan dili 25 Avrupa dili arasında kendisi bulur.",
   "settings.voice.model.parakeetUnified.description":
     "Hızlı. Yalnızca İngilizce. Noktalama kullanır ve Parakeet TDT'den daha az hata yapar.",

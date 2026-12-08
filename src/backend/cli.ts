@@ -465,44 +465,56 @@ export const resolveCursorCli: (input?: {
   Effect.catchDefect((cause) => Effect.fail(providerFailure(cause))),
 );
 
-export const resolveHermesCli: (input?: {
+export interface HermesCliInput {
   systemCandidates?: string[];
-}) => Effect.Effect<HermesCliInfo, ProviderClientOperationError> = Effect.fn("Cli.resolveHermesCli")(
-  function* (
-    input: { systemCandidates?: string[] } = {},
-  ): Effect.fn.Return<HermesCliInfo, ProviderClientOperationError> {
-    const candidates = yield* cliCandidates("hermes", input.systemCandidates, null);
-    let found = false;
-    for (const candidate of candidates) {
-      if (!(yield* isExecutable(candidate.executable))) continue;
-      found = true;
-      const read = (args: readonly string[]) =>
-        Effect.gen(function* () {
-          const { stdout, launch } = yield* readCliVersion(candidate, "hermes", args);
-          return {
-            executable: candidate.executable,
-            version: parseHermesVersion(stdout),
-            source: "system" as const,
-            ...launch,
-          };
-        }).pipe(Effect.catchDefect((cause) => Effect.fail(providerFailure(cause))));
-      const quick = yield* Effect.result(read(["acp", "--version"]));
-      const attempt =
-        Result.isSuccess(quick) || isCliTimeout(quick.failure.cause)
-          ? quick
-          : yield* Effect.result(read(["--version"]));
-      if (Result.isSuccess(attempt)) return attempt.success;
-      const error = attempt.failure.cause;
+  bundledExecutable?: string | null | undefined;
+  managedOnly?: boolean;
+}
 
-      if (isCliTimeout(error)) throw error;
-    }
-    throw new CodexCliError(
-      found ? sourceText("error.provider.hermesNotStarted") : sourceText("error.provider.hermesMissing"),
-      found ? "invalid" : "missing",
-    );
-  },
-  Effect.catchDefect((cause) => Effect.fail(providerFailure(cause))),
-);
+function hermesLauncherCandidates(launcher: string): string[] {
+  return process.platform === "win32" && launcher.toLowerCase().endsWith(".exe")
+    ? [launcher, `${launcher.slice(0, -4)}.cmd`]
+    : [launcher];
+}
+
+export const resolveHermesCli: (input?: HermesCliInput) => Effect.Effect<HermesCliInfo, ProviderClientOperationError> =
+  Effect.fn("Cli.resolveHermesCli")(
+    function* (input: HermesCliInput = {}): Effect.fn.Return<HermesCliInfo, ProviderClientOperationError> {
+      const managed = (input.bundledExecutable ? hermesLauncherCandidates(input.bundledExecutable) : []).map(
+        (executable) => ({ executable, source: "managed" as const }),
+      );
+      const system = input.managedOnly ? [] : yield* cliCandidates("hermes", input.systemCandidates, null);
+      const candidates = [...system, ...managed];
+      let found = false;
+      for (const candidate of candidates) {
+        if (!(yield* isExecutable(candidate.executable))) continue;
+        found = true;
+        const read = (args: readonly string[]) =>
+          Effect.gen(function* () {
+            const { stdout, launch } = yield* readCliVersion(candidate, "hermes", args);
+            return {
+              executable: candidate.executable,
+              version: parseHermesVersion(stdout),
+              source: candidate.source,
+              ...launch,
+            };
+          }).pipe(Effect.catchDefect((cause) => Effect.fail(providerFailure(cause))));
+        const quick = yield* Effect.result(read(["acp", "--version"]));
+        const attempt =
+          Result.isSuccess(quick) || isCliTimeout(quick.failure.cause)
+            ? quick
+            : yield* Effect.result(read(["--version"]));
+        if (Result.isSuccess(attempt)) return attempt.success;
+        const error = attempt.failure.cause;
+
+        if (isCliTimeout(error)) throw error;
+      }
+      const missing = input.managedOnly ? "error.provider.daniSettingUp" : "error.provider.hermesMissing";
+      const broken = input.managedOnly ? "error.provider.daniUnavailable" : "error.provider.hermesNotStarted";
+      throw new CodexCliError(sourceText(found ? broken : missing), found ? "invalid" : "missing");
+    },
+    Effect.catchDefect((cause) => Effect.fail(providerFailure(cause))),
+  );
 
 function parseHermesVersion(output: string): string {
   const version = output.match(/^(?:Hermes Agent v)?(\d+\.\d+\.\d+)\b/mu)?.[1];
@@ -858,7 +870,7 @@ export const resolveMistralCli = (input?: {
 function parsePiVersion(output: string): string {
   const match = output.trim().match(/(?:^|\s)v?(\d+\.\d+\.\d+)(?:[-+][\w.-]+)?(?:\s|$)/u);
   if (!match?.[1])
-    throw new CodexCliError(sourceText("error.provider.nativeVersionUnreadable", { provider: "Pi" }), "invalid");
+    throw new CodexCliError(sourceText("error.provider.nativeVersionUnreadable", { provider: "Dani" }), "invalid");
   return match[1];
 }
 function parseMuseVersion(output: string): string {
@@ -1528,7 +1540,10 @@ const readCliVersion = Effect.fn("Cli.readVersion")(function* (
   const slow = slowVersionReads.has(candidate);
   const firstTimeout = provider === "antigravity" ? ANTIGRAVITY_VERSION_TIMEOUT_MS : CLI_VERSION_TIMEOUT_MS;
   const timeout = providerCheckTimeoutMs(slow ? SLOW_CLI_VERSION_TIMEOUT_MS : firstTimeout);
-  const providerEnv = VERSION_READ_ENV[provider] ?? {};
+  // Dani's managed Hermes keeps its dependency record in its own home, four folders above the launcher.
+  const managedHermesEnv: Readonly<Record<string, string>> =
+    provider === "hermes" && source === "managed" ? { HERMES_HOME: dirname(dirname(dirname(dirname(candidate)))) } : {};
+  const providerEnv = { ...(VERSION_READ_ENV[provider] ?? {}), ...managedHermesEnv };
   const output = yield* Effect.tryPromise({
     try: (signal) =>
       target

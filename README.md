@@ -1,7 +1,7 @@
 <div align="center">
 
 <a href="https://dl.dani.danlab.dev/latest.json">
-  <img src="docs/assets/readme/hero.webp" width="100%" alt="Dani Dex: your own team of AI agents, on your computer and your phone. Download buttons for Mac, Windows and Android; Linux and iOS coming soon.">
+  <img src="docs/assets/readme/hero.webp" width="100%" alt="Dani Dex: your own team of AI agents, on your computer and your phone. Download buttons for Mac, Windows, Linux and Android; iOS coming soon.">
 </a>
 
 <br>
@@ -10,9 +10,9 @@
 <a href="https://dani.danlab.dev/mac-intel"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/btn-mac-dark.png"><source media="(prefers-color-scheme: light)" srcset="docs/assets/readme/btn-mac-light.png"><img src="docs/assets/readme/btn-mac-light.png" width="210" alt="Download for Mac (Intel)"></picture></a>&nbsp;
 <a href="https://dani.danlab.dev/mac-silicon"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/btn-macs-dark.png"><source media="(prefers-color-scheme: light)" srcset="docs/assets/readme/btn-macs-light.png"><img src="docs/assets/readme/btn-macs-light.png" width="210" alt="Download for Mac (Apple silicon, M1 and newer)"></picture></a>&nbsp;
 <a href="https://dani.danlab.dev/windows"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/btn-win-dark.png"><source media="(prefers-color-scheme: light)" srcset="docs/assets/readme/btn-win-light.png"><img src="docs/assets/readme/btn-win-light.png" width="210" alt="Download for Windows (installer)"></picture></a>&nbsp;
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/btn-lin-dark.png"><source media="(prefers-color-scheme: light)" srcset="docs/assets/readme/btn-lin-light.png"><img src="docs/assets/readme/btn-lin-light.png" width="210" alt="Linux, coming soon"></picture>
+<a href="https://dl.dani.danlab.dev/desktop/Dani-Dex.AppImage"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/btn-lin-dark.png"><source media="(prefers-color-scheme: light)" srcset="docs/assets/readme/btn-lin-light.png"><img src="docs/assets/readme/btn-lin-light.png" width="210" alt="Download for Linux (AppImage)"></picture></a>
 
-<a href="https://dl.dani.danlab.dev/android/dani-dex-new.apk"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/btn-and-dark.png"><source media="(prefers-color-scheme: light)" srcset="docs/assets/readme/btn-and-light.png"><img src="docs/assets/readme/btn-and-light.png" width="210" alt="Download for Android (APK)"></picture></a>&nbsp;
+<a href="https://dl.dani.danlab.dev/android/dani-dex.apk"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/btn-and-dark.png"><source media="(prefers-color-scheme: light)" srcset="docs/assets/readme/btn-and-light.png"><img src="docs/assets/readme/btn-and-light.png" width="210" alt="Download for Android (APK)"></picture></a>&nbsp;
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/btn-ios-dark.png"><source media="(prefers-color-scheme: light)" srcset="docs/assets/readme/btn-ios-light.png"><img src="docs/assets/readme/btn-ios-light.png" width="210" alt="iOS, coming soon"></picture>
 
 <sub>Not sure which Mac you have? Apple menu > About This Mac: "Chip Apple M..." means [Apple silicon](https://dani.danlab.dev/mac-silicon), "Intel" means [Intel](https://dani.danlab.dev/mac-intel).</sub>
@@ -62,7 +62,7 @@ app with hot reload (`scripts/dev-services.ts`). `bun run dev:api` starts the ac
 | `bun run check` | The full local gate: desktop checks, API checks, then tests |
 
 CI runs `bun run check:desktop:static` for lint, typecheck, build and preload verification. The
-full CI layout is in [ARCHITECTURE.md](docs/ARCHITECTURE.md#ci-layout).
+full CI layout is in [ARCHITECTURE.md](ARCHITECTURE.md#ci-layout).
 
 ## Where things live
 
@@ -94,7 +94,7 @@ rules are in `src/main/AGENTS.md`.
 Notes go in `changelog.d/`. `bun run release:patch|minor|major` prepares the version, and pushing a
 `vX.Y.Z` tag starts the release workflow, which builds and publishes macOS, Windows and Linux
 together. Installed apps update from `https://dl.dani.danlab.dev/desktop/`. See
-[ARCHITECTURE.md](docs/ARCHITECTURE.md#release-and-update-flow) and [docs/RELEASING.md](docs/RELEASING.md).
+[ARCHITECTURE.md](ARCHITECTURE.md#release-and-update-flow) and [docs/RELEASING.md](docs/RELEASING.md).
 
 ## License
 

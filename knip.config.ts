@@ -9,6 +9,9 @@ function compileCss(text: string): string {
 const config: KnipConfig = {
   compilers: { css: compileCss },
   ignoreIssues: {
+    // Vendored harness tree: tests reference the upstream monorepo layout; its packages manage their own deps.
+    "harness/dani-core/**": ["unlisted", "unresolved"],
+
     "packages/contracts/src/team-protocol/v*.ts": ["exports", "types"],
     "packages/contracts/src/team-protocol/*-v*.ts": ["exports", "types"],
     "packages/contracts/src/team-protocol/provider-aware-codec.ts": ["exports", "types"],
@@ -62,6 +65,8 @@ const config: KnipConfig = {
       entry: ["scripts/**/*.ts", "tools/**/*.ts", "src/renderer/stories/prototype-support.tsx"],
       project: ["src/**/*.{ts,tsx,css}", "scripts/**/*.ts", "tools/**/*.ts"],
       ignoreDependencies: [
+        // Loaded via createRequire() as a native macOS addon in src/main/window-appearance.ts.
+        "electron-liquid-glass",
         "@speed-highlight/core",
         "class-variance-authority",
         "marked",

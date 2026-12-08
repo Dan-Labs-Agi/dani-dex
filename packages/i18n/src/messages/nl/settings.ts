@@ -662,6 +662,7 @@ export const messages = {
   "settings.hostedServers.plan.pro.name": "Pro",
   "settings.hostedServers.plan.pro.summary": "Voor veel agents en zwaar browserwerk.",
   "settings.voice.dictation.section": "Dicteren",
+  "settings.voice.advanced.summary": "Geavanceerd",
   "settings.voice.model.parakeet.description": "Snel. Herkent zelf de gesproken taal, in 25 Europese talen.",
   "settings.voice.model.parakeetUnified.description":
     "Snel. Alleen Engels. Zet leestekens, met minder fouten dan Parakeet TDT.",

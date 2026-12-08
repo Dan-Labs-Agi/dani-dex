@@ -40,7 +40,7 @@ describe("custom provider harnesses", () => {
   });
 
   it("runs openinstinct on the Pi runtime", () => {
-    expect(agentProviderDescriptor("openinstinct").cliName).toBe("Pi CLI");
-    expect(agentProviderDescriptor("openinstinct").displayName).toBe("Dani");
+    expect(agentProviderDescriptor("openinstinct").cliName).toBe("Dani Classic");
+    expect(agentProviderDescriptor("openinstinct").displayName).toBe("Dani Classic");
   });
 });

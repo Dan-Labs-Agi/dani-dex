@@ -426,6 +426,15 @@ export const messages = {
     "Hermes bu mesajı başlamadan önce reddetti. Yeniden gönderin. Hermes her mesajı reddediyorsa bu ajanı çalıştıran bilgisayarda Dani Dex'u yeniden başlatın.",
   "error.provider.hermesConnectionLost":
     "Hermes bu mesaj sırasında bağlantısını kaybetti, bu yüzden işin bitip bitmediğini bilmiyor. Mesajı yeniden göndermeden önce ajanın ne yaptığını kontrol edin.",
+  "error.provider.daniUnavailable": "Dani modellerine bağlanamadı. Dani Dex'u yeniden başlatın, sonra yeniden deneyin.",
+  "error.provider.daniTurnFailed":
+    "Dani bu turu bitiremedi. Yanıtı bir neden veriyorsa onu izleyin. Vermiyorsa bu ajanın bir MCP sunucusu kullanılamıyor olabilir: Pazaryeri, Uygulamalar bölümünden kontrol edin, sonra mesajınızı yeniden gönderin.",
+  "error.provider.daniRefused":
+    "Dani bu mesajı başlamadan önce reddetti. Yeniden gönderin. Dani her mesajı reddediyorsa bu ajanı çalıştıran bilgisayarda Dani Dex'u yeniden başlatın.",
+  "error.provider.daniSettingUp":
+    "Dani bu bilgisayarda hâlâ kuruluyor. Kurulum bitene kadar bekleyin, sonra mesajınızı yeniden gönderin.",
+  "error.provider.daniConnectionLost":
+    "Dani bu mesaj sırasında bağlantısını kaybetti, bu yüzden işin bitip bitmediğini bilmiyor. Mesajı yeniden göndermeden önce ajanın ne yaptığını kontrol edin.",
   "error.provider.copilotThinkingRejected":
     "GitHub Copilot bu modeli kullanamadı: model, düşünme ayarını kabul etmedi. Bu ajan için başka bir model seçin, sonra mesajınızı yeniden gönderin.",
   "error.provider.copilotAnswerIncomplete":

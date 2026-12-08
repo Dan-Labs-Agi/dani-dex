@@ -693,6 +693,7 @@ export const messages = {
   "settings.hostedServers.plan.pro.name": "Pro",
   "settings.hostedServers.plan.pro.summary": "لعدد كبير من الوكلاء وعمل مكثف في المتصفح.",
   "settings.voice.dictation.section": "الإملاء",
+  "settings.voice.advanced.summary": "متقدم",
   "settings.voice.model.parakeet.description": "سريع. يتعرّف على اللغة المنطوقة بنفسه، في 25 لغة أوروبية.",
   "settings.voice.model.parakeetUnified.description":
     "سريع. الإنجليزية فقط. يضع علامات الترقيم، مع أخطاء أقل من Parakeet TDT.",

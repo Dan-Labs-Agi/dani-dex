@@ -1,13 +1,36 @@
-import { CONTEXT_EXPORT_PROMPT } from "@openbot/contracts/context-import-prompt";
+import { CONTEXT_IMPORT_PROMPTS, type ContextImportSource } from "@openbot/contracts/context-import-prompts";
 import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
 import { Button, Textarea } from "@openbot/ui";
 import { useText } from "@openbot/ui/text";
 import { createStore, For, onSettled, Show } from "solid-js";
+import { appPort } from "../../app-port";
 import { type ImportEntry, type ImportProvider, parseImport, redactImportText } from "./context-import";
+import { ProviderMark } from "./ProviderMark";
+
+const SOURCE_OF: Record<ImportProvider, ContextImportSource> = {
+  Instinct: "instinct",
+  "Grok Bot": "grok-bot",
+  ChatGPT: "chatgpt",
+  Claude: "claude",
+};
+
+/** Where each source is opened after its prompt is copied. Instinct is reached over WhatsApp. */
+const OPEN_URL: Record<ImportProvider, string> = {
+  Instinct: "https://wa.me/16508702892",
+  "Grok Bot": "https://grok.com/",
+  ChatGPT: "https://chatgpt.com/",
+  Claude: "https://claude.ai/new",
+};
+
+function promptFor(provider: ImportProvider | null): string {
+  return CONTEXT_IMPORT_PROMPTS[SOURCE_OF[provider ?? "ChatGPT"]];
+}
 
 export function ContextImportPanel(props: {
   room: number;
   limit: number;
+  /** Open the provider cards immediately (used inside first-run). */
+  startOpen?: boolean;
   /** Saves the texts and returns the ones that failed. Already-saved texts must be skipped by the caller. */
   onSave: (texts: string[]) => Promise<string[]>;
 }) {
@@ -22,7 +45,7 @@ export function ContextImportPanel(props: {
     status: string | null;
     saving: boolean;
   }>({
-    open: false,
+    open: props.startOpen ?? false,
     provider: null,
     pasted: "",
     entries: null,
@@ -55,7 +78,7 @@ export function ContextImportPanel(props: {
   }
   async function copy(): Promise<boolean> {
     try {
-      await navigator.clipboard.writeText(CONTEXT_EXPORT_PROMPT);
+      await navigator.clipboard.writeText(promptFor(state.provider));
       setState((draft) => {
         draft.copied = true;
       });
@@ -79,6 +102,11 @@ export function ContextImportPanel(props: {
     });
     const problems: string[] = [];
     if (!(await copy())) problems.push(t("conversation.contextImport.copyFailed"));
+    try {
+      await appPort().openUrl(OPEN_URL[name]);
+    } catch {
+      problems.push(t("conversation.contextImport.openManually", { provider: name }));
+    }
     setState((draft) => {
       draft.status = problems.length ? problems.join(" ") : null;
     });
@@ -149,7 +177,7 @@ export function ContextImportPanel(props: {
   }
 
   return (
-    <section class="agent-memory-composer" aria-label={t("conversation.contextImport.sectionAria")}>
+    <section class="agent-memory-composer context-import-root" aria-label={t("conversation.contextImport.sectionAria")}>
       <Show
         when={state.open}
         fallback={
@@ -170,7 +198,7 @@ export function ContextImportPanel(props: {
       >
         <Show when={!state.provider}>
           <div class="context-import-cards">
-            <For each={["ChatGPT", "Claude"] as const}>
+            <For each={["Instinct", "Grok Bot", "ChatGPT", "Claude"] as const}>
               {(name) => (
                 <Button
                   type="button"
@@ -179,12 +207,13 @@ export function ContextImportPanel(props: {
                   aria-label={t("conversation.contextImport.importFrom", { provider: name })}
                   onClick={() => void start(name)}
                 >
+                  <ProviderMark name={name} />
                   <strong>{name}</strong>
-                  <span class="context-import-card-note">{t("conversation.contextImport.cardNote")}</span>
                 </Button>
               )}
             </For>
           </div>
+          <p class="context-import-caption">{t("conversation.contextImport.cardNote")}</p>
           <div class="agent-memory-composer-actions">
             <Button
               size="sm"
@@ -201,15 +230,21 @@ export function ContextImportPanel(props: {
           </div>
         </Show>
         <Show when={state.provider && !state.entries}>
-          <p>{t("conversation.contextImport.stepSend", { provider: state.provider ?? "" })}</p>
-          <p>{t("conversation.contextImport.openManually", { provider: state.provider ?? "" })}</p>
-          <p class="context-import-prompt">{CONTEXT_EXPORT_PROMPT}</p>
+          <p class="context-import-step">
+            {t("conversation.contextImport.stepSend", { provider: state.provider ?? "" })}
+          </p>
+          <p class="context-import-hint">
+            {t("conversation.contextImport.openManually", { provider: state.provider ?? "" })}
+          </p>
+          <p class="context-import-prompt">{promptFor(state.provider)}</p>
           <div class="agent-memory-composer-actions">
             <Button size="sm" variant="default" onClick={() => void copy()}>
               {state.copied ? t("conversation.contextImport.copied") : t("conversation.contextImport.copyPrompt")}
             </Button>
           </div>
-          <p>{t("conversation.contextImport.stepPaste", { provider: state.provider ?? "" })}</p>
+          <p class="context-import-step">
+            {t("conversation.contextImport.stepPaste", { provider: state.provider ?? "" })}
+          </p>
           <Textarea
             rows={6}
             value={state.pasted}

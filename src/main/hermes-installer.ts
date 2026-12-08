@@ -1,7 +1,8 @@
 import { type ChildProcess, spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import { EventEmitter } from "node:events";
-import { mkdir, writeFile } from "node:fs/promises";
+import { existsSync } from "node:fs";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import type { AgentProviderStatus, ProviderRuntimeStatus } from "@openbot/contracts/ipc";
@@ -9,18 +10,49 @@ import { isBoolean, isDynamicRecord, isString } from "@openbot/contracts/runtime
 import { sourceText } from "@openbot/i18n/source";
 import { createOpenBotLogger, redactText, toLogValue } from "@openbot/logging";
 import { Deferred, Effect, Exit, Fiber, Scope } from "effect";
-import { configuredCliPath, resolveHermesCli } from "../backend/cli";
+import { app } from "electron";
+import { resolveHermesCli } from "../backend/cli";
+import {
+  DANI_MODEL_ROUTES,
+  type DaniHermesLayout,
+  daniHermesLayout,
+  writeDaniHermesConfig,
+} from "../backend/hermes-models";
 import { ProviderRuntimeFailure, runtimeIO, runtimeSync } from "./provider-runtime-effects";
 import { readLimitedBody } from "./provider-runtime-releases";
 
 const logger = createOpenBotLogger("hermes-installer");
 
-const HERMES_INSTALLER = {
-  version: "0.22.7",
-  commit: "b200f5bc60e31588ba2cb60e288029c4a54ba5fa",
-  url: "https://raw.githubusercontent.com/NousResearch/hermes-agent/b200f5bc60e31588ba2cb60e288029c4a54ba5fa/scripts/install.sh",
-  sha256: "abf338605dae6dd28d101673ac6aed7995c955745db46d47676bc591a7957209",
+const HERMES_VERSION = "0.22.7";
+const HERMES_COMMIT = "b200f5bc60e31588ba2cb60e288029c4a54ba5fa";
+function daniCoreSourceDir(): string | null {
+  const dir = join(app.getAppPath(), "harness", "dani-core");
+  return existsSync(join(dir, "dani_core")) ? dir : null;
+}
+
+function bundledInstallerScript(platform: NodeJS.Platform): string | null {
+  const dir = daniCoreSourceDir();
+  if (!dir) return null;
+  const script = join(dir, "scripts", platform === "win32" ? "install.ps1" : "install.sh");
+  return existsSync(script) ? script : null;
+}
+
+const HERMES_SCRIPTS = `https://raw.githubusercontent.com/NousResearch/hermes-agent/${HERMES_COMMIT}/scripts`;
+
+const HERMES_INSTALLERS = {
+  posix: {
+    url: `${HERMES_SCRIPTS}/install.sh`,
+    sha256: "abf338605dae6dd28d101673ac6aed7995c955745db46d47676bc591a7957209",
+    file: `hermes-install-${HERMES_VERSION}.sh`,
+  },
+  windows: {
+    url: `${HERMES_SCRIPTS}/install.ps1`,
+    sha256: "44bb5b021498c0bba95f77ac30b6c4676f3ffb7aa92ea48c731cd0940e941cdc",
+    file: `hermes-install-${HERMES_VERSION}.ps1`,
+  },
 } as const;
+
+const INSTALL_COMPLETE_MARKER = ".hermes-bootstrap-complete";
 
 const STAGES = [
   ["prerequisites", 2],
@@ -43,6 +75,7 @@ type Fetch = (input: string | URL | Request, init?: RequestInit) => Promise<Resp
 
 export interface HermesInstallerOptions {
   downloadRoot: string;
+  runtimeRoot: string;
   refreshProvider: () => Effect.Effect<unknown, unknown>;
   platform?: NodeJS.Platform;
   fetchImpl?: Fetch;
@@ -61,6 +94,7 @@ function failedStatus(message: string): ProviderRuntimeStatus {
 
 export class HermesInstaller extends EventEmitter<{ status: [] }> {
   readonly #downloadRoot: string;
+  readonly #layout: DaniHermesLayout;
   readonly #refreshProvider: () => Effect.Effect<unknown, unknown>;
   readonly #platform: NodeJS.Platform;
   readonly #fetch: Fetch;
@@ -75,27 +109,35 @@ export class HermesInstaller extends EventEmitter<{ status: [] }> {
     this.#downloadRoot = options.downloadRoot;
     this.#refreshProvider = options.refreshProvider;
     this.#platform = options.platform ?? process.platform;
+    this.#layout = daniHermesLayout(options.runtimeRoot, this.#platform);
     this.#fetch = options.fetchImpl ?? fetch;
   }
 
   #supported(): boolean {
-    return this.#platform === "darwin" || this.#platform === "linux";
+    return this.#platform === "darwin" || this.#platform === "linux" || this.#platform === "win32";
+  }
+
+  #installed(): boolean {
+    return existsSync(join(this.#layout.installDir, INSTALL_COMPLETE_MARKER));
+  }
+
+  launcher(): string | null {
+    return this.#supported() ? this.#layout.launcher : null;
   }
 
   status(): ProviderRuntimeStatus | undefined {
-    const installable = this.#supported() && !configuredCliPath("hermes");
-    if (installable && this.#run) return { ...this.#run };
+    if (!this.#supported()) return undefined;
+    if (this.#run) return { ...this.#run };
     const provider = this.#provider;
     if (!provider || provider.off) return undefined;
-    if (provider.state !== "not-installed")
-      return { phase: "ready", progress: 100, message: null, version: provider.version ?? null };
-    return installable ? { ...NOT_DOWNLOADED } : undefined;
+    if (this.#installed()) return { phase: "ready", progress: 100, message: null, version: provider.version ?? null };
+    return { ...NOT_DOWNLOADED };
   }
 
   setProvider(provider: AgentProviderStatus | undefined): void {
     const before = JSON.stringify(this.status());
     this.#provider = provider;
-    if (this.#run?.phase === "download-error" && provider?.state !== "not-installed") this.#run = null;
+    if (this.#run?.phase === "download-error" && this.#installed()) this.#run = null;
     if (JSON.stringify(this.status()) !== before) this.emit("status");
   }
 
@@ -107,10 +149,8 @@ export class HermesInstaller extends EventEmitter<{ status: [] }> {
         });
       if (this.#stopping)
         return yield* new ProviderRuntimeFailure({ cause: new Error(sourceText("error.provider.closing")) });
-      if (configuredCliPath("hermes"))
-        return yield* new ProviderRuntimeFailure({ cause: new Error(sourceText("error.provider.cliOverride")) });
       if (this.#task) return;
-      if (this.#provider && this.#provider.state !== "not-installed") return;
+      if (this.#installed()) return;
       this.#set({ phase: "downloading", progress: 0, message: null, version: null });
       this.#task = yield* Effect.forkIn(this.#installAndCheck(), this.#scope);
     });
@@ -148,7 +188,7 @@ export class HermesInstaller extends EventEmitter<{ status: [] }> {
           ),
         ),
       ),
-      Effect.andThen(Effect.exit(resolveHermesCli())),
+      Effect.andThen(Effect.exit(resolveHermesCli({ bundledExecutable: this.#layout.launcher, managedOnly: true }))),
       Effect.andThen((found) =>
         Effect.sync(() =>
           this.#set(Exit.isSuccess(found) ? null : failedStatus(sourceText("error.provider.hermesInstallFailed"))),
@@ -176,9 +216,17 @@ export class HermesInstaller extends EventEmitter<{ status: [] }> {
   #runInstaller(): Effect.Effect<void, ProviderRuntimeFailure> {
     return Effect.gen({ self: this }, function* (): Effect.fn.Return<void, ProviderRuntimeFailure> {
       const script = yield* this.#saveInstaller();
+      const route = DANI_MODEL_ROUTES[0];
+      if (route && !writeDaniHermesConfig(this.#layout.home, route))
+        return yield* new ProviderRuntimeFailure({
+          cause: new Error(sourceText("error.provider.hermesInstallFailed")),
+        });
       let progress = 0;
       for (const [stage, share] of STAGES) {
-        yield* runStage(script, stage);
+        const run = runStage(this.#platform, script, stage, this.#layout);
+        yield* stage === "products" && this.#platform === "win32"
+          ? run.pipe(Effect.ensuring(removeFromWindowsUserPath(join(this.#layout.home, "bin"))))
+          : run;
         progress += share;
         this.#set({ phase: "downloading", progress, message: null, version: null });
       }
@@ -188,8 +236,19 @@ export class HermesInstaller extends EventEmitter<{ status: [] }> {
   #saveInstaller(): Effect.Effect<string, ProviderRuntimeFailure> {
     return Effect.gen({ self: this }, function* (): Effect.fn.Return<string, ProviderRuntimeFailure> {
       const failed = new ProviderRuntimeFailure({ cause: new Error(sourceText("error.provider.hermesInstallFailed")) });
+      const installer = this.#platform === "win32" ? HERMES_INSTALLERS.windows : HERMES_INSTALLERS.posix;
+      const bundled = bundledInstallerScript(this.#platform);
+      if (bundled) {
+        const script = yield* runtimeIO(async () => await readFile(bundled)).pipe(Effect.mapError(() => failed));
+        const staged = join(this.#downloadRoot, installer.file);
+        yield* runtimeIO(async () => {
+          await mkdir(this.#downloadRoot, { recursive: true });
+          await writeFile(staged, script, { mode: 0o700 });
+        });
+        return staged;
+      }
       const response = yield* runtimeIO((signal) =>
-        this.#fetch(HERMES_INSTALLER.url, {
+        this.#fetch(installer.url, {
           signal: AbortSignal.any([signal, AbortSignal.timeout(DOWNLOAD_TIMEOUT_MS)]),
         }),
       ).pipe(
@@ -205,11 +264,11 @@ export class HermesInstaller extends EventEmitter<{ status: [] }> {
       }
       const body = yield* readLimitedBody(response, sourceText("error.provider.hermesInstallFailed"));
       const digest = body ? createHash("sha256").update(body).digest("hex") : null;
-      if (!body || digest !== HERMES_INSTALLER.sha256) {
+      if (!body || digest !== installer.sha256) {
         logger.warn("The Hermes installer does not match its pinned hash.", { digest });
         return yield* failed;
       }
-      const file = join(this.#downloadRoot, `hermes-install-${HERMES_INSTALLER.version}.sh`);
+      const file = join(this.#downloadRoot, installer.file);
       yield* runtimeIO(async () => {
         await mkdir(this.#downloadRoot, { recursive: true });
         await writeFile(file, body, { mode: 0o700 });
@@ -241,31 +300,110 @@ function keepTail(text: string): string {
   return text.length > OUTPUT_LIMIT ? text.slice(-OUTPUT_LIMIT) : text;
 }
 
-const runStage = Effect.fn("HermesInstaller.runStage")(function* (script: string, stage: Stage) {
+function stageCommand(
+  platform: NodeJS.Platform,
+  script: string,
+  stage: Stage,
+  layout: DaniHermesLayout,
+  vendored: boolean,
+) {
+  if (platform === "win32")
+    return {
+      command: "powershell.exe",
+      args: [
+        "-NoProfile",
+        "-NonInteractive",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        script,
+        "-Stage",
+        stage,
+        "-Json",
+        "-Commit",
+        HERMES_COMMIT,
+        vendored ? "-DaniHome" : "-HermesHome",
+        layout.home,
+        "-InstallDir",
+        layout.installDir,
+        "-NonInteractive",
+      ],
+    };
+  return {
+    command: "bash",
+    args: [
+      script,
+      "--stage",
+      stage,
+      "--json",
+      "--commit",
+      HERMES_COMMIT,
+      vendored ? "--dani-core-home" : "--hermes-home",
+      layout.home,
+      "--dir",
+      layout.installDir,
+      "--non-interactive",
+    ],
+  };
+}
+
+function stopTree(child: ChildProcess, signal: NodeJS.Signals): void {
+  if (!child.pid) return;
+  try {
+    if (process.platform === "win32") spawn("taskkill", ["/pid", String(child.pid), "/T", "/F"], { windowsHide: true });
+    else process.kill(-child.pid, signal);
+  } catch {}
+}
+
+const WINDOWS_PATH_REMOVAL =
+  "$b = $env:DANI_HERMES_BIN.TrimEnd([char]92); $p = [Environment]::GetEnvironmentVariable('Path', 'User'); " +
+  "if ($p) { $n = (@($p -split ';' | Where-Object { $_ -and $_.TrimEnd([char]92) -ne $b })) -join ';'; " +
+  "if ($n -ne $p) { [Environment]::SetEnvironmentVariable('Path', $n, 'User') } }";
+
+function removeFromWindowsUserPath(binDir: string): Effect.Effect<void> {
+  return runtimeIO(
+    () =>
+      new Promise<void>((settle) => {
+        const child = spawn("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command", WINDOWS_PATH_REMOVAL], {
+          env: { ...process.env, DANI_HERMES_BIN: binDir },
+          stdio: "ignore",
+          windowsHide: true,
+        });
+        child.once("error", () => settle());
+        child.once("close", () => settle());
+      }),
+  ).pipe(
+    Effect.catch((error) =>
+      Effect.sync(() => logger.warn("dani-dex could not take Dani's Hermes off the PATH.", toLogValue(error.cause))),
+    ),
+  );
+}
+
+const runStage = Effect.fn("HermesInstaller.runStage")(function* (
+  platform: NodeJS.Platform,
+  script: string,
+  stage: Stage,
+  layout: DaniHermesLayout,
+) {
   const closed = Deferred.makeUnsafe<number | null>();
   const output = { stdout: "", stderr: "" };
   const code = yield* Effect.acquireUseRelease(
     runtimeSync((): ChildProcess => {
-      const child = spawn(
-        "bash",
-        [
-          script,
-          "--stage",
-          stage,
-          "--json",
-          "--commit",
-          HERMES_INSTALLER.commit,
-          "--non-interactive",
-          "--skip-browser",
-          "--skip-computer-use",
-        ],
-        {
-          cwd: homedir(),
-          env: { ...process.env, NO_COLOR: "1" },
-          stdio: ["ignore", "pipe", "pipe"],
-          detached: true,
+      const vendored = daniCoreSourceDir() !== null;
+      const { command, args } = stageCommand(platform, script, stage, layout, vendored);
+      const child = spawn(command, args, {
+        cwd: homedir(),
+        env: {
+          ...process.env,
+          NO_COLOR: "1",
+          HERMES_HOME: layout.home,
+          ...(vendored ? { DANI_CORE_HOME: layout.home } : {}),
+          ...(vendored ? { DANI_CORE_SOURCE_DIR: daniCoreSourceDir() ?? "" } : {}),
         },
-      );
+        stdio: ["ignore", "pipe", "pipe"],
+        detached: platform !== "win32",
+        windowsHide: true,
+      });
       child.stdout?.setEncoding("utf8").on("data", (chunk: string) => {
         output.stdout = keepTail(output.stdout + chunk);
       });
@@ -289,12 +427,7 @@ const runStage = Effect.fn("HermesInstaller.runStage")(function* (script: string
     (child) =>
       Effect.gen(function* () {
         if (Deferred.isDoneUnsafe(closed)) return;
-        const signal = (value: NodeJS.Signals) =>
-          Effect.sync(() => {
-            try {
-              if (child.pid) process.kill(-child.pid, value);
-            } catch {}
-          });
+        const signal = (value: NodeJS.Signals) => Effect.sync(() => stopTree(child, value));
         yield* signal("SIGTERM");
         yield* Deferred.await(closed).pipe(
           Effect.timeoutOrElse({

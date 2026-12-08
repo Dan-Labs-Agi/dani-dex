@@ -415,6 +415,16 @@ export const messages = {
     "Hermes odrzucił tę wiadomość, zanim się zaczęła. Wyślij ją ponownie. Jeśli Hermes odrzuca każdą wiadomość, uruchom ponownie Dani Dex na komputerze, na którym działa ten agent.",
   "error.provider.hermesConnectionLost":
     "Hermes utracił połączenie podczas tej wiadomości, więc nie wie, czy praca się zakończyła. Sprawdź, co zrobił agent, zanim wyślesz wiadomość ponownie.",
+  "error.provider.daniUnavailable":
+    "Dani nie mógł połączyć się ze swoimi modelami. Uruchom ponownie Dani Dex, a potem spróbuj jeszcze raz.",
+  "error.provider.daniTurnFailed":
+    "Dani nie mógł dokończyć tej tury. Jeśli odpowiedź podaje powód, postępuj zgodnie z nią. Jeśli nie, serwer MCP tego agenta może być niedostępny: sprawdź go w Marketplace, Aplikacje, a potem wyślij wiadomość ponownie.",
+  "error.provider.daniRefused":
+    "Dani odrzucił tę wiadomość, zanim się zaczęła. Wyślij ją ponownie. Jeśli Dani odrzuca każdą wiadomość, uruchom ponownie Dani Dex na komputerze, na którym działa ten agent.",
+  "error.provider.daniSettingUp":
+    "Dani jest jeszcze konfigurowany na tym komputerze. Poczekaj, aż konfiguracja się zakończy, a potem wyślij wiadomość ponownie.",
+  "error.provider.daniConnectionLost":
+    "Dani utracił połączenie podczas tej wiadomości, więc nie wie, czy praca się zakończyła. Sprawdź, co zrobił agent, zanim wyślesz wiadomość ponownie.",
   "error.provider.copilotThinkingRejected":
     "GitHub Copilot nie mógł użyć tego modelu: model nie przyjął jego ustawienia myślenia. Wybierz inny model dla tego agenta, a potem wyślij wiadomość ponownie.",
   "error.provider.copilotAnswerIncomplete":

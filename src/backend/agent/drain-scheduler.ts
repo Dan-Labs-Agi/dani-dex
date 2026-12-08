@@ -820,12 +820,10 @@ export class DrainScheduler {
       planNote !== undefined || channelDelivery || ownSession || delivery.sender.kind !== "agent"
         ? []
         : this.#mailbox.repliesToStartWith(delivery.id);
-    const laterMessages =
-      planNote !== undefined
-        ? this.#mailbox.planContinuationsToStartWith(delivery.id)
-        : channelDelivery || ownSession || messagingDelivery
-          ? []
-          : this.#mailbox.userMessagesToStartWith(delivery.id);
+    // Every user message gets its own turn: the mailbox holds back-to-back
+    // messages and the drain feeds them one at a time, in send order, so each
+    // one gets its own reply instead of being folded into a starting turn.
+    const laterMessages = planNote !== undefined ? this.#mailbox.planContinuationsToStartWith(delivery.id) : [];
     const companions = [...replies, ...laterMessages];
     let batch =
       planNote !== undefined || delivery.sender.kind === "user" ? [context, ...laterMessages] : [context, ...replies];

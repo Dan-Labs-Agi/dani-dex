@@ -39,7 +39,7 @@ const NAMES: Record<ManagedProviderId, string> = {
   cursor: "Cursor",
   cline: "Cline",
   kimi: "Kimi",
-  pi: "Pi",
+  pi: "Dani Classic Runtime",
   muse: "Muse",
   devin: "Devin",
   copilot: "GitHub Copilot",

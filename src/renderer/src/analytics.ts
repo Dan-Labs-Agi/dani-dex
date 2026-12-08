@@ -364,7 +364,7 @@ interface DesktopAnalyticsEvents {
   analytics_preference_changed: { enabled: false };
 }
 
-type OnboardingStep = "existing" | "choose" | "plan" | "computer" | "language";
+type OnboardingStep = "existing" | "choose" | "plan" | "context" | "computer" | "language";
 type OnboardingPath = "free" | "plan" | "existing";
 type AttachmentKind = "image" | "document" | "spreadsheet" | "zip" | "other";
 const ATTACHMENT_KINDS: readonly AttachmentKind[] = ["image", "document", "spreadsheet", "zip", "other"];
