@@ -1,6 +1,6 @@
 import { ProviderLogo } from "@openbot/brand";
 import type { AgentProviderId } from "@openbot/contracts/ipc";
-import { Button, Progress, TOAST_DURATION, toast } from "@openbot/ui";
+import { Button, Progress, toast } from "@openbot/ui";
 import { createDigitRoll } from "@openbot/ui/digit-roll";
 import {
   type ProviderUpdate,
@@ -23,6 +23,7 @@ import {
 } from "solid-js";
 
 const PERSISTENT = Number.POSITIVE_INFINITY;
+const OFFER_TOAST_TIMEOUT = 2_500;
 
 function toastId(provider: AgentProviderId): string {
   return `provider-update-${provider}`;
@@ -246,6 +247,12 @@ export function showProviderUpdateToast(update: ProviderUpdate, onUpdate: () => 
   live.present(update);
   live.setAct(onUpdate);
   live.setOffer(presentation.updatable ? update.availableVersion : null);
+  if (!presentation.busy && !presentation.failed) {
+    dismissTimers.set(
+      update.provider,
+      window.setTimeout(() => dismissProviderUpdateToast(update.provider), OFFER_TOAST_TIMEOUT),
+    );
+  }
 }
 
 export function providerUpdateOfferClosed(provider: AgentProviderId, availableVersion: string | null): boolean {
@@ -272,7 +279,7 @@ export function reportProviderUpdateToast(update: ProviderUpdate, onRetry: () =>
 
   dismissTimers.set(
     update.provider,
-    window.setTimeout(() => dismissProviderUpdateToast(update.provider), TOAST_DURATION),
+    window.setTimeout(() => dismissProviderUpdateToast(update.provider), OFFER_TOAST_TIMEOUT),
   );
 }
 

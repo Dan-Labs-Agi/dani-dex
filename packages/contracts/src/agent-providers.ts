@@ -399,10 +399,10 @@ const AGENT_PROVIDER_DESCRIPTOR_TABLE = {
   },
   pi: {
     id: "pi",
-    displayName: "Pi",
-    cliName: "Pi CLI",
+    displayName: "Dani Classic Runtime",
+    cliName: "Dani Classic Runtime",
     onboardingDescription: "Included with dani-dex",
-    signInMessage: "Use /login in Pi on the host computer. Close Pi when sign-in is complete.",
+    signInMessage: "Use /login in the Dani Classic runtime on the host computer. Close it when sign-in is complete.",
     installGuideLink: null,
     defaultModel: "",
     legacyModelPrefix: null,
@@ -446,7 +446,7 @@ const AGENT_PROVIDER_DESCRIPTOR_TABLE = {
   inception: {
     id: "inception",
     displayName: "Inception",
-    cliName: "Pi CLI",
+    cliName: "Dani Classic Runtime",
     onboardingDescription: "Mercury models with an Inception API key",
     signInMessage: "Add an Inception API key to continue.",
     installGuideLink: null,
@@ -469,7 +469,7 @@ const AGENT_PROVIDER_DESCRIPTOR_TABLE = {
   deepseek: {
     id: "deepseek",
     displayName: "DeepSeek",
-    cliName: "Pi CLI",
+    cliName: "Dani Classic Runtime",
     onboardingDescription: "DeepSeek models with a DeepSeek API key",
     signInMessage: "Add a DeepSeek API key to continue.",
     installGuideLink: null,
@@ -492,7 +492,7 @@ const AGENT_PROVIDER_DESCRIPTOR_TABLE = {
   openrouter: {
     id: "openrouter",
     displayName: "OpenRouter",
-    cliName: "Pi CLI",
+    cliName: "Dani Classic Runtime",
     onboardingDescription: "Many models with an OpenRouter API key",
     signInMessage: "Add an OpenRouter API key to continue.",
     installGuideLink: null,
