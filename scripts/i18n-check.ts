@@ -16,7 +16,7 @@ const CODE_ROOTS = [
   "apps/mobile/src",
   "apps/auth-api/src",
   "apps/browser-extension/src",
-  "remote/api/src",
+  "cloud/remote/api/src",
   "scripts",
 ];
 const CODE_EXTENSIONS = /\.(?:ts|tsx)$/;

@@ -488,8 +488,8 @@ const processes: SignalProcess[] = [];
 
 function startSignal(name: string, healthPort: number, peerPort: number): SignalProcess {
   const output: string[] = [];
-  const child = spawn("bun", [resolve(ROOT, "remote/api/src/index.ts")], {
-    cwd: resolve(ROOT, "remote/api"),
+  const child = spawn("bun", [resolve(ROOT, "cloud/remote/api/src/index.ts")], {
+    cwd: resolve(ROOT, "cloud/remote/api"),
     env: {
       PATH: process.env.PATH ?? "",
       HOME: process.env.HOME ?? "",

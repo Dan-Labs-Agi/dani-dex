@@ -335,7 +335,7 @@ async function host(): Promise<void> {
       "--add-host",
       "host.docker.internal:host-gateway",
       "--security-opt",
-      `seccomp=${join(REPO, "docker/seccomp.json")}`,
+      `seccomp=${join(REPO, "cloud/docker/seccomp.json")}`,
       "--security-opt",
       "no-new-privileges:true",
       "--shm-size",

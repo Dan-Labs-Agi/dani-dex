@@ -123,7 +123,7 @@ const resetStats = () => shimCall("/__reset");
 const setMode = (mode: ShimRequest) => shimCall("/__mode", mode);
 
 start(
-  resolve(ROOT, "remote/api/src/index.ts"),
+  resolve(ROOT, "cloud/remote/api/src/index.ts"),
   {
     REMOTE_SIGNAL_HOST: "127.0.0.1",
     REMOTE_SIGNAL_PORT: String(signalPort),
@@ -142,7 +142,7 @@ start(
     SLACK_SIGNING_SECRET: `${SLACK_APP_ID}:${SLACK_SIGNING_SECRET}`,
     TELEGRAM_TEST_API_ORIGIN: `http://127.0.0.1:${botApi.port}`,
   },
-  resolve(ROOT, "remote/api"),
+  resolve(ROOT, "cloud/remote/api"),
 );
 await waitFor(
   () =>

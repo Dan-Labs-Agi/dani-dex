@@ -62,16 +62,16 @@ app with hot reload (`scripts/dev-services.ts`). `bun run dev:api` starts the ac
 | `bun run check` | The full local gate: desktop checks, API checks, then tests |
 
 CI runs `bun run check:desktop:static` for lint, typecheck, build and preload verification. The
-full CI layout is in [ARCHITECTURE.md](ARCHITECTURE.md#ci-layout).
+full CI layout is in [ARCHITECTURE.md](docs/ARCHITECTURE.md#ci-layout).
 
 ## Where things live
 
-[ARCHITECTURE.md](ARCHITECTURE.md) is the map. In short:
+[ARCHITECTURE.md](docs/ARCHITECTURE.md) is the map. In short:
 
 - `src/main`, `src/preload`, `src/renderer`, `src/backend`: the desktop app.
 - `packages/*`: shared code (contracts, team client, UI, i18n, logging, and more).
 - `apps/*`: the account API, sync Worker, site router, status page, browser extension.
-- `remote/`: the Signal service for WebRTC setup. `docs/`: design notes and runbooks.
+- `cloud/remote/`: the Signal service for WebRTC setup. `docs/`: design notes and runbooks.
 
 Each app and package has its own `README.md`.
 
@@ -94,7 +94,7 @@ rules are in `src/main/AGENTS.md`.
 Notes go in `changelog.d/`. `bun run release:patch|minor|major` prepares the version, and pushing a
 `vX.Y.Z` tag starts the release workflow, which builds and publishes macOS, Windows and Linux
 together. Installed apps update from `https://dl.dani.danlab.dev/desktop/`. See
-[ARCHITECTURE.md](ARCHITECTURE.md#release-and-update-flow) and [docs/RELEASING.md](docs/RELEASING.md).
+[ARCHITECTURE.md](docs/ARCHITECTURE.md#release-and-update-flow) and [docs/RELEASING.md](docs/RELEASING.md).
 
 ## License
 

@@ -1,8 +1,8 @@
 import { spawn } from "node:child_process";
 import { resolve } from "node:path";
 
-const root = resolve(import.meta.dir, "../..");
-const compose = ["compose", "-f", "remote/compose.yaml"];
+const root = resolve(import.meta.dir, "../../..");
+const compose = ["compose", "-f", "cloud/remote/compose.yaml"];
 
 await run("docker", [...compose, "build", "remote-api", "capacity-report", "coturn"], root);
 await run("docker", [...compose, "up", "-d", "--no-build", "--no-deps", "remote-api", "capacity-report"], root);

@@ -12,8 +12,8 @@ import {
   decodeDiscordHistory,
 } from "@openbot/contracts/signal-protocol/discord-api";
 import { Effect } from "effect";
-import { type DiscordRestRequest, DiscordTransportError, makeDiscordApi } from "../remote/api/src/discord-api";
-import { DiscordState } from "../remote/api/src/discord-events";
+import { type DiscordRestRequest, DiscordTransportError, makeDiscordApi } from "../cloud/remote/api/src/discord-api";
+import { DiscordState } from "../cloud/remote/api/src/discord-events";
 import type { AgentBrowserHost } from "../src/backend/agent/turn-lifecycle";
 import { AgentService } from "../src/backend/agent-service";
 import { AgentStore } from "../src/backend/agent-store";

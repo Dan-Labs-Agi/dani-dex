@@ -4,12 +4,12 @@ set -eu
 project="${SIGNAL_COMPOSE_PROJECT:-openbot-remote}"
 ready_seconds="${SIGNAL_HANDOFF_READY_SECONDS:-120}"
 stop_seconds="${SIGNAL_HANDOFF_STOP_SECONDS:-1080}"
-root="$(cd "$(dirname "$0")/../.." && pwd)"
+root="$(cd "$(dirname "$0")/../../.." && pwd)"
 
 status_probe='const token=process.env.REMOTE_HANDOFF_TOKEN||process.env.REMOTE_METRICS_TOKEN||"";const answer=await fetch("http://127.0.0.1:"+process.env.REMOTE_HEALTH_PORT+"/handoff/status",{method:"POST",headers:{"dani-dex-Handoff-Token":token},signal:AbortSignal.timeout(3000)}).catch(()=>null);if(!answer||!answer.ok)process.exit(1);const body=await answer.json();console.log(JSON.stringify({state:body.state,linked:body.linked,sockets:body.sockets,drain:body.drain??null}))'
 
 compose() {
-  docker compose -p "$project" -f "$root/remote/compose.yaml" --profile slots "$@"
+  docker compose -p "$project" -f "$root/cloud/remote/compose.yaml" --profile slots "$@"
 }
 
 container() {

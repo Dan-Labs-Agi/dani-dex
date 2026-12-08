@@ -134,7 +134,7 @@ export function InstallOpenBotVPS() {
       <pre>
         <code>
           {
-            "mkdir openbot-vps\ncd openbot-vps\ncurl -fsSLO \\\n  https://raw.githubusercontent.com/Dan-Labs-Agi/dani-dex/main/docker/compose.yaml\ncurl -fsSLO \\\n  https://raw.githubusercontent.com/Dan-Labs-Agi/dani-dex/main/docker/seccomp.json\nsudo docker compose up -d"
+            "mkdir openbot-vps\ncd openbot-vps\ncurl -fsSLO \\\n  https://raw.githubusercontent.com/Dan-Labs-Agi/dani-dex/main/cloud/docker/compose.yaml\ncurl -fsSLO \\\n  https://raw.githubusercontent.com/Dan-Labs-Agi/dani-dex/main/cloud/docker/seccomp.json\nsudo docker compose up -d"
           }
         </code>
       </pre>

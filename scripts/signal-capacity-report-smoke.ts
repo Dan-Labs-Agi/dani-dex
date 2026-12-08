@@ -11,7 +11,7 @@ import { exportJWK } from "jose";
 const logger = createOpenBotLogger("signal-capacity-report-smoke");
 const root = resolve(import.meta.dirname, "..");
 const outputDirectory = resolve(root, ".openbot-build/signal-capacity-report");
-const reporterPath = resolve(root, "remote/api/src/capacity-report.ts");
+const reporterPath = resolve(root, "cloud/remote/api/src/capacity-report.ts");
 const metricsToken = randomBytes(24).toString("hex");
 const clientSecret = `sec_${randomBytes(16).toString("hex")}`;
 const OPEN_SOCKETS = 2;
@@ -144,8 +144,8 @@ const [turnPort, capturePort, signalPort, healthPort, controlPlanePort] = await 
 
 const { publicKey } = generateKeyPairSync("ec", { namedCurve: "P-256" });
 const publicJwk = { ...(await exportJWK(publicKey)), kid: "capacity-smoke", alg: "ES256", use: "sig" };
-const signal = spawn("bun", [resolve(root, "remote/api/src/index.ts")], {
-  cwd: resolve(root, "remote/api"),
+const signal = spawn("bun", [resolve(root, "cloud/remote/api/src/index.ts")], {
+  cwd: resolve(root, "cloud/remote/api"),
   env: {
     PATH: process.env.PATH ?? "",
     HOME: process.env.HOME ?? "",

@@ -39,7 +39,7 @@ memberships and invitations. Three defects are in invitation acceptance:
 1. **Any re-accept disconnects the whole host.** When a user who already has a
    membership accepts an invitation, the batch adds 1 to `remote_hosts.auth_epoch`.
    Signal then closes every peer with a lower epoch, which includes the host and
-   all other members (`remote/api/src/signal-service.ts`, `revoke(hostId, authEpoch)`).
+   all other members (`cloud/remote/api/src/signal-service.ts`, `revoke(hostId, authEpoch)`).
    A member who opens a permanent link a second time disconnects everyone.
 2. **A removed member comes back.** An admin removes a member with
    `changeMembership({ revoke: true })`, which sets `status = 'revoked'`. It does
@@ -118,7 +118,7 @@ Do not run `bun run typecheck`, `bun run check:api`, builds or full suites. CI r
 - `changelog.d/<branch>.md` (create; see `changelog.d/README.md`)
 
 **Out of scope**:
-- `changeMembership`, `revokeInvite`, and the Signal service in `remote/`. Their behavior is correct.
+- `changeMembership`, `revokeInvite`, and the Signal service in `cloud/remote/`. Their behavior is correct.
 - `packages/team-client`, `packages/contracts`, `packages/i18n`. No new error code and no wire change.
 - Migrations. No schema change is necessary. If you think one is, STOP.
 - Revoking a member's permanent links on removal. The links are shared by many users; a revoked membership is blocked at acceptance instead.
@@ -263,7 +263,7 @@ disconnects the server, and a removed member cannot rejoin with an old link."
   report back for a scope change.
 - A membership status other than `active` and `revoked` exists.
 - Another caller depends on the epoch bump in `acceptInvite` (search
-  `remote_auth_events` consumers and `remote-auth-changed` in `remote/` and
+  `remote_auth_events` consumers and `remote-auth-changed` in `cloud/remote/` and
   `src/main`). Report the caller.
 - The fix seems to need a migration.
 

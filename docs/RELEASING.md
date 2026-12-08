@@ -602,9 +602,9 @@ The workflow:
    x64 `latest-mac.yml` files with `scripts/merge-mac-update-manifests.ts`: electron-updater selects
    the ZIP whose name contains `arm64` on Apple silicon and the other ZIP on Intel. Then it writes the
    first rollout percentage into the four update manifests (see [Staged rollout](#staged-rollout)).
-10. builds a Docker image (`docker/Dockerfile`) from each Linux AppImage on a runner of that
+10. builds a Docker image (`cloud/docker/Dockerfile`) from each Linux AppImage on a runner of that
     architecture, after it checks the AppImage against its `SHA256SUMS` file. It starts each image
-    with `docker/seccomp.json`, waits for `dani-dex status`, and stops it, which must exit with 0;
+    with `cloud/docker/seccomp.json`, waits for `dani-dex status`, and stops it, which must exit with 0;
 11. after the GitHub Release is published, pushes both images to `ghcr.io/Dan-Labs-Agi/dani-dex`
     with the tags `<version>-amd64` and `<version>-arm64`, joins them under `<version>`, `v<version>`,
     `latest` and `sha-<commit>`, and attests the build provenance of that image. It then checks
@@ -747,7 +747,7 @@ asks for the check. A pause does not stop these:
 - An install that already downloaded the release keeps it ready. It installs the release at its
   next restart: by the user, by an idle restart that the user asked for, or by an update that the
   admin of a joined server asked for.
-- New downloads from the website, Nix, the Docker image, and hosted and self-installed servers.
+- New downloads from the website, the Docker image, and hosted and self-installed servers.
   These do not read `stagingPercentage` (see [Servers and Docker](#servers-and-docker)).
 - The Discord announcement. It says that the release is out when the release is published.
 
@@ -823,7 +823,7 @@ How the apps use it:
 - A signed-in phone below the minimum shows **Update required** with the store link.
 - A failed check never blocks. A failed request (offline, timeout, error status) keeps the last
   confirmed state. An answer with no readable minimum removes the block.
-- An install that cannot update itself (a Linux package, Nix) shows only the download page.
+- An install that cannot update itself (a Linux package) shows only the download page.
 
 ## Browser extension
 

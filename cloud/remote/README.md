@@ -239,19 +239,19 @@ The configuration in `nginx/signal.openbot.run.conf` uses the certificate from t
 well. The unit reloads Nginx after the certificate is renewed:
 
 ```sh
-sudo cp remote/nginx/openbot-remote-nginx-reload.* /etc/systemd/system/
+sudo cp cloud/remote/nginx/openbot-remote-nginx-reload.* /etc/systemd/system/
 sudo systemctl daemon-reload
 sudo systemctl enable --now openbot-remote-nginx-reload.path
 ```
 
 Production secrets are stored in the tracked `.env.production` file as encrypted Dotenvx values.
 They use the same key pair as `apps/auth-api/.env.production`: `DOTENV_PRIVATE_KEY_PRODUCTION` in the
-root `.env.keys`. Do not make a new key pair. On the server, the ignored `remote/.env.keys` holds only a
+root `.env.keys`. Do not make a new key pair. On the server, the ignored `cloud/remote/.env.keys` holds only a
 copy of that key. On a development computer, decrypt with `-fk .env.keys`. Do not pass the encrypted
 file straight to `docker compose --env-file`, because Compose will not decrypt the values.
 The `remote:*` scripts run Compose through Dotenvx and decrypt the values only in process memory.
 The `--overload` option keeps empty host environment variables from overriding the decrypted values.
-The scripts use `remote/bin/dotenvx`. The wrapper picks the pinned Node from the application runtime if the
+The scripts use `cloud/remote/bin/dotenvx`. The wrapper picks the pinned Node from the application runtime if the
 system Node is too old.
 
 Validate the environment and start the services:
@@ -270,8 +270,8 @@ acknowledged offset once the service is back.
 ## Signal restart without a gap
 
 A home can run Signal in two slots (`remote-api-blue`, `remote-api-green`, profile `slots`) and
-restart with `remote/scripts/signal-handoff.sh`. The new process takes the state of the old one, and
-the old one closes its sockets in waves. See [Signal restart](../docs/architecture/signal-restart.md).
+restart with `cloud/remote/scripts/signal-handoff.sh`. The new process takes the state of the old one, and
+the old one closes its sockets in waves. See [Signal restart](../../docs/architecture/signal-restart.md).
 These settings are optional:
 
 | Setting | Default | Use |
@@ -348,7 +348,7 @@ connection that needs a relay fails. The `signal_capacity` analytics event shows
 each relay every 5 minutes.
 
 Production uses `turn2.openbot.run` on the second Signal machine as the second relay; see
-[the deployment procedure](../docs/remote-session-deployment.md#second-signal-machine).
+[the deployment procedure](../../docs/remote-session-deployment.md#second-signal-machine).
 
 Current hosts advertise `multiplex: true` and support independent device sessions at the same time.
 Reconnecting one session replaces only that session's Signal socket. Disconnecting or revoking one device
@@ -365,11 +365,11 @@ on the Signal server: a desktop environment does not change it.
 This also applies when the old client socket waits for its host to reconnect. Token signing finishes
 before Signal admits the new socket, so concurrent reconnects do not hold extra account slots.
 
-Production deployments keep `/opt/openbot/remote/.env.production`. A value in that file overrides
+Production deployments keep `/opt/openbot/cloud/remote/.env.production`. A value in that file overrides
 the default, even when a release changes the repository's environment file. Check the running
 container's effective limit after a configuration change and Signal restart.
 
-See [the issue #325 deployment procedure](../docs/remote-session-deployment.md) for the production evidence,
+See [the issue #325 deployment procedure](../../docs/remote-session-deployment.md) for the production evidence,
 a Signal-only update, rollback commands, and the required desktop/mobile checks.
 
-To run Signal with your own account service, see [Self-hosted remote access](../docs/self-hosting.md).
+To run Signal with your own account service, see [Self-hosted remote access](../../docs/self-hosting.md).

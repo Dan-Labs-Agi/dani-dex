@@ -518,8 +518,8 @@ const botApi = await startBotApi(botApiPort);
 const turnServer = await startTurnServer();
 const serviceOutput: string[] = [];
 const ISSUED_BEFORE_START = Math.floor(Date.now() / 1_000) - 5;
-const child = spawn("bun", [resolve(ROOT, "remote/api/src/index.ts")], {
-  cwd: resolve(ROOT, "remote/api"),
+const child = spawn("bun", [resolve(ROOT, "cloud/remote/api/src/index.ts")], {
+  cwd: resolve(ROOT, "cloud/remote/api"),
   env: {
     PATH: process.env.PATH ?? "",
     HOME: process.env.HOME ?? "",
@@ -1867,8 +1867,8 @@ try {
   const dnsServer = await startEntryDns();
   entryDnsServer = dnsServer;
   const [entrySignalPort, entryHealthPort] = await Promise.all([freePort(), freePort()]);
-  const secondSignal = spawn("bun", [resolve(ROOT, "remote/api/src/index.ts")], {
-    cwd: resolve(ROOT, "remote/api"),
+  const secondSignal = spawn("bun", [resolve(ROOT, "cloud/remote/api/src/index.ts")], {
+    cwd: resolve(ROOT, "cloud/remote/api"),
     env: {
       PATH: process.env.PATH ?? "",
       HOME: process.env.HOME ?? "",
@@ -1989,7 +1989,7 @@ try {
 mkdirSync(OUT, { recursive: true });
 const failed = checks.filter((item) => !item.passed);
 const report = {
-  service: "remote/api",
+  service: "cloud/remote/api",
   checks,
   passed: checks.length - failed.length,
   failed: failed.length,

@@ -3,8 +3,8 @@ name: openbot-remote-dev
 services:
   remote-api:
     build:
-      context: ..
-      dockerfile: remote/api/Dockerfile
+      context: ../..
+      dockerfile: cloud/remote/api/Dockerfile
     environment:
       REMOTE_SIGNAL_HOST: 0.0.0.0
       REMOTE_SIGNAL_PORT: 8081
@@ -32,8 +32,8 @@ services:
 
   coturn:
     build:
-      context: ..
-      dockerfile: remote/coturn/Dockerfile
+      context: ../..
+      dockerfile: cloud/remote/coturn/Dockerfile
     environment:
       TURN_PUBLIC_IP: ${TURN_PUBLIC_IP:-127.0.0.1}
       TURN_REALM: localhost

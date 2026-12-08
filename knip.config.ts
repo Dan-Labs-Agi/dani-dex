@@ -95,7 +95,7 @@ const config: KnipConfig = {
     "apps/site-router": {
       project: ["src/**/*.ts"],
     },
-    "remote/api": {
+    "cloud/remote/api": {
       entry: ["src/capacity-report.ts"],
       project: ["src/**/*.ts"],
     },
