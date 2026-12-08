@@ -18,6 +18,12 @@ const ALLOWED_DIRECTORIES = [
   "apps/auth-api/src/content/guides/media/",
   "scripts/hosting/desktop/",
   "docs/store-assets/",
+  "harness/dani-core/assets/",
+  "harness/dani-core/gateway/assets/",
+  "harness/dani-core/optional-skills/",
+  "harness/dani-core/plugins/",
+  "harness/dani-core/tools/",
+  "src/renderer/src/features/conversation/marks/",
 ] as const;
 
 const IMAGE_FILE = /\.(avif|bmp|gif|heic|icns|ico|jpe?g|mov|mp4|png|svg|tiff?|webm|webp)$/i;
