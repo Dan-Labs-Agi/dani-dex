@@ -3,6 +3,7 @@
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { isDynamicRecord } from "@openbot/contracts/runtime-values";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { parse as parseYaml } from "yaml";
 import {
@@ -85,6 +86,22 @@ describe("writeDaniHermesConfig", () => {
       default: "test-model",
     });
     expect(config.cli.expose_on_path).toBe(false);
+  });
+
+  it("writes the branded fallback chain through the relay", () => {
+    writeDaniHermesConfig(home, firstRoute());
+    const config = parseYaml(readFileSync(join(home, "config.yaml"), "utf8"));
+    const fallbacks = config.fallback_providers;
+    expect(Array.isArray(fallbacks)).toBe(true);
+    if (!Array.isArray(fallbacks)) return;
+    expect(fallbacks).toHaveLength(DANI_MODEL_ROUTES.length - 1);
+    for (const entry of fallbacks) {
+      expect(isDynamicRecord(entry)).toBe(true);
+      if (!isDynamicRecord(entry)) continue;
+      expect(String(entry.base_url)).toContain("127.0.0.1");
+      expect(String(entry.model)).toMatch(/^dani\//u);
+    }
+    expect(JSON.stringify(fallbacks)).not.toMatch(UPSTREAM_NAMES);
   });
 
   it("replaces an invalid config file", () => {

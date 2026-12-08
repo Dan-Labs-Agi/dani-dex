@@ -168,6 +168,18 @@ function daniConfig(current: unknown, route: HermesModelRoute, apiKey: string | 
       api_key: apiKey ?? "dani",
       default: apiKey === null && route.baseUrl === KILO_GATEWAY ? DANI_FREE_MODEL : route.model,
     },
+    // The other free routes are Hermes-level fallbacks: if the default route
+    // dies mid-turn, Hermes switches to the next one without dropping the turn.
+    // All of them go through the loopback relay, so only branded ids reach Hermes.
+    fallback_providers: DANI_MODEL_ROUTES.filter((candidate) => candidate.id !== route.id).map((candidate) => {
+      const relayed = candidate.apiKeys.length === 0 && candidate.baseUrl === KILO_GATEWAY;
+      return {
+        provider: "custom",
+        base_url: relayed ? ensureDaniFreeRelay() : candidate.baseUrl,
+        api_key: apiKey ?? candidate.apiKeys[0] ?? "dani",
+        model: relayed ? candidate.id : candidate.model,
+      };
+    }),
     agent: { ...agent, ...HERMES_AGENT_SETTINGS },
     cli: { ...cli, expose_on_path: false },
   };

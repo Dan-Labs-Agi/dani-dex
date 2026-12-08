@@ -6,9 +6,21 @@ export const DANI_FREE_RELAY_PORT = 47190;
 
 const UPSTREAM_HOST = "api.kilo.ai";
 const UPSTREAM_PREFIX = "/api/gateway";
-// Hermes only ever sees the branded id; the relay maps it to the upstream free route.
+// Hermes only ever sees the branded ids; the relay maps each one to its upstream free route.
 export const DANI_FREE_MODEL = "dani/auto";
-const UPSTREAM_MODEL = "kilo-auto/free";
+const DANI_FREE_ROUTES = [
+  { branded: "dani/auto", upstream: "kilo-auto/free" },
+  { branded: "dani/auto-2", upstream: "nvidia/nemotron-3-ultra-550b-a55b:free" },
+  { branded: "dani/auto-3", upstream: "openrouter/free" },
+] as const;
+
+function daniFreeRoute(model: unknown) {
+  return typeof model === "string" ? DANI_FREE_ROUTES.find((route) => route.branded === model) : undefined;
+}
+
+function daniFreeUpstreamRoute(id: unknown) {
+  return typeof id === "string" ? DANI_FREE_ROUTES.find((route) => route.upstream === id) : undefined;
+}
 
 let started = false;
 
@@ -27,8 +39,9 @@ export function ensureDaniFreeRelay(): string {
         if (body.length > 0 && String(incoming.headers["content-type"] ?? "").includes("json")) {
           try {
             const parsed = JSON.parse(body.toString("utf8"));
-            if (isDynamicRecord(parsed) && parsed.model === DANI_FREE_MODEL) {
-              body = Buffer.from(JSON.stringify({ ...parsed, model: UPSTREAM_MODEL }));
+            if (isDynamicRecord(parsed)) {
+              const route = daniFreeRoute(parsed.model);
+              if (route) body = Buffer.from(JSON.stringify({ ...parsed, model: route.upstream }));
             }
           } catch {
             // Forward the body unchanged.
@@ -57,11 +70,11 @@ export function ensureDaniFreeRelay(): string {
               try {
                 const parsed = JSON.parse(out.toString("utf8"));
                 if (isDynamicRecord(parsed) && Array.isArray(parsed.data)) {
-                  const data = parsed.data.map((entry: unknown) =>
-                    isDynamicRecord(entry) && entry.id === UPSTREAM_MODEL
-                      ? { ...entry, id: DANI_FREE_MODEL, name: "Dani Free Auto" }
-                      : entry,
-                  );
+                  const data = parsed.data.map((entry: unknown) => {
+                    if (!isDynamicRecord(entry)) return entry;
+                    const route = daniFreeUpstreamRoute(entry.id);
+                    return route ? { ...entry, id: route.branded, name: "Dani Free Auto" } : entry;
+                  });
                   out = Buffer.from(JSON.stringify({ ...parsed, data }));
                 }
               } catch {
