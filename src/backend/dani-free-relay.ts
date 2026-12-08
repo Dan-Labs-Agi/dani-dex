@@ -2,7 +2,7 @@ import { createServer } from "node:http";
 import { request as secureRequest } from "node:https";
 import { isDynamicRecord } from "@openbot/contracts/runtime-values";
 
-export const DANI_FREE_RELAY_PORT = 47190;
+const DANI_FREE_RELAY_PORT = 47190;
 
 const UPSTREAM_HOST = "api.kilo.ai";
 const UPSTREAM_PREFIX = "/api/gateway";
