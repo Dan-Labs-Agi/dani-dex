@@ -326,6 +326,21 @@ def admit_durable_turn_lease(
     )
     reload_needed = announced = False
 
+    # An interrupt that outlived the turn it stopped (busy-interrupt queued the follow-up,
+    # or /stop landed while idle) must not fail-close THIS turn's admission: the FIFO is
+    # about to admit the queued message as its own turn, so a stale flag would drop it.
+    # Turns run sequentially in this process, so a set flag at admission entry is always
+    # orphaned - the previous turn's finalizer missed it or it landed after the turn ended.
+    # Interrupts that arrive DURING the acquire wait below still abort as designed.
+    if getattr(agent, "_interrupt_requested", False) and getattr(
+        agent, "_active_session_turn_lease_holder", None
+    ) is None:
+        try:
+            agent.clear_interrupt()
+        except Exception:
+            agent._interrupt_requested = False
+            agent._interrupt_message = None
+
     def _on_contended() -> None:
         # A busy state.db, not a known holder: say nothing, but still reload after admission,
         # since the busy writer may have been the previous holder's final flush (one that fits
