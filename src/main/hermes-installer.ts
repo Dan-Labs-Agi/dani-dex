@@ -298,8 +298,6 @@ function stageCommand(platform: NodeJS.Platform, script: string, stage: Stage, l
         "-InstallDir",
         layout.installDir,
         "-NonInteractive",
-        "-SkipBrowser",
-        "-SkipComputerUse",
       ],
     };
   return {
@@ -316,8 +314,6 @@ function stageCommand(platform: NodeJS.Platform, script: string, stage: Stage, l
       "--dir",
       layout.installDir,
       "--non-interactive",
-      "--skip-browser",
-      "--skip-computer-use",
     ],
   };
 }

@@ -25,7 +25,7 @@ export interface HermesAgentSettings {
 
 export const HERMES_AGENT_SETTINGS = {
   coding_context: "focus",
-  disabled_toolsets: ["browser"],
+  disabled_toolsets: [],
 } as const satisfies HermesAgentSettings;
 
 export interface HermesCustomProvider {
