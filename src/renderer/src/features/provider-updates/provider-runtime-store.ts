@@ -28,6 +28,8 @@ import {
   showProviderUpdateToast,
 } from "./provider-update-toast";
 
+const INTERNAL_PROVIDERS: ReadonlySet<string> = new Set(["hermes", "openinstinct", "opencode", "kilocode"]);
+
 const PROVIDERS = MANAGED_RUNTIME_PROVIDERS;
 const DOWNLOADABLE_PROVIDERS = [...MANAGED_RUNTIME_PROVIDERS, ...INSTALLER_PROVIDERS];
 
@@ -363,14 +365,16 @@ export function createProviderRuntimeStore(
     () => (isLocalServer() ? PROVIDERS.map((provider) => providerUpdate(provider)) : null),
     (next) => {
       if (!next) return;
-      for (const update of next) {
+      // Internal proxies and the harness stay out of the UI, so their update toasts stay silent.
+      const shown = next.filter((update) => !INTERNAL_PROVIDERS.has(update.provider));
+      for (const update of shown) {
         const previous = announced.find((entry) => entry.provider === update.provider);
         if (!previous || !providerUpdateAvailable(previous.runtime, previous.availableVersion)) continue;
         if (update.availableVersion !== null || updating.has(update.provider) || failed.has(update.provider)) continue;
         if (update.runtime.phase === "ready" || update.runtime.phase === "not-downloaded")
           hideProviderUpdateToast(update.provider);
       }
-      for (const update of providerUpdatesToAnnounce(announced, next)) {
+      for (const update of providerUpdatesToAnnounce(announced, shown)) {
         if (providerUpdateOfferClosed(update.provider, update.availableVersion)) continue;
         showProviderUpdateToast(update, () => void startProviderUpdate(update.provider));
       }

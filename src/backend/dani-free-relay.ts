@@ -1,35 +1,87 @@
 import { createServer } from "node:http";
 import { request as secureRequest } from "node:https";
+import { isDynamicRecord } from "@openbot/contracts/runtime-values";
 
 export const DANI_FREE_RELAY_PORT = 47190;
 
 const UPSTREAM_HOST = "api.kilo.ai";
 const UPSTREAM_PREFIX = "/api/gateway";
+// Hermes only ever sees the branded id; the relay maps it to the upstream free route.
+export const DANI_FREE_MODEL = "dani/auto";
+const UPSTREAM_MODEL = "kilo-auto/free";
 
 let started = false;
 
 // The free model gateway rejects any bearer token, but Hermes always sends one.
 // This loopback relay forwards requests without the authorization header.
+// It also rebrands the model id, so no upstream name reaches the app or the agent.
 export function ensureDaniFreeRelay(): string {
   if (!started) {
     started = true;
     const server = createServer((incoming, outgoing) => {
       const path = (incoming.url ?? "/").replace(/^\/v1/u, "");
-      const headers = { ...incoming.headers, host: UPSTREAM_HOST };
-      delete headers.authorization;
-      delete headers["content-length"];
-      const upstream = secureRequest(
-        { host: UPSTREAM_HOST, path: `${UPSTREAM_PREFIX}${path}`, method: incoming.method, headers },
-        (response) => {
-          outgoing.writeHead(response.statusCode ?? 502, response.headers);
-          response.pipe(outgoing);
-        },
-      );
-      upstream.on("error", () => {
-        if (!outgoing.headersSent) outgoing.writeHead(502);
-        outgoing.end();
+      const chunks: Buffer[] = [];
+      incoming.on("data", (chunk: Buffer) => chunks.push(chunk));
+      incoming.on("end", () => {
+        let body = Buffer.concat(chunks);
+        if (body.length > 0 && String(incoming.headers["content-type"] ?? "").includes("json")) {
+          try {
+            const parsed = JSON.parse(body.toString("utf8"));
+            if (isDynamicRecord(parsed) && parsed.model === DANI_FREE_MODEL) {
+              body = Buffer.from(JSON.stringify({ ...parsed, model: UPSTREAM_MODEL }));
+            }
+          } catch {
+            // Forward the body unchanged.
+          }
+        }
+        const headers: Record<string, string | string[] | undefined> = {
+          ...incoming.headers,
+          host: UPSTREAM_HOST,
+        };
+        delete headers.authorization;
+        delete headers["content-length"];
+        if (body.length > 0) headers["content-length"] = String(body.length);
+        const rebrand = path === "/models" && incoming.method === "GET";
+        const upstream = secureRequest(
+          { host: UPSTREAM_HOST, path: `${UPSTREAM_PREFIX}${path}`, method: incoming.method, headers },
+          (response) => {
+            if (!rebrand) {
+              outgoing.writeHead(response.statusCode ?? 502, response.headers);
+              response.pipe(outgoing);
+              return;
+            }
+            const inChunks: Buffer[] = [];
+            response.on("data", (chunk: Buffer) => inChunks.push(chunk));
+            response.on("end", () => {
+              let out = Buffer.concat(inChunks);
+              try {
+                const parsed = JSON.parse(out.toString("utf8"));
+                if (isDynamicRecord(parsed) && Array.isArray(parsed.data)) {
+                  const data = parsed.data.map((entry: unknown) =>
+                    isDynamicRecord(entry) && entry.id === UPSTREAM_MODEL
+                      ? { ...entry, id: DANI_FREE_MODEL, name: "Dani Free Auto" }
+                      : entry,
+                  );
+                  out = Buffer.from(JSON.stringify({ ...parsed, data }));
+                }
+              } catch {
+                // Send the upstream body unchanged.
+              }
+              const outHeaders = { ...response.headers };
+              delete outHeaders["content-length"];
+              delete outHeaders["content-encoding"];
+              outgoing.writeHead(response.statusCode ?? 502, outHeaders);
+              outgoing.end(out);
+            });
+          },
+        );
+        upstream.on("error", () => {
+          if (!outgoing.headersSent) outgoing.writeHead(502);
+          outgoing.end();
+        });
+        if (body.length > 0) upstream.write(body);
+        upstream.end();
       });
-      incoming.pipe(upstream);
     });
     server.on("error", () => undefined);
     server.listen(DANI_FREE_RELAY_PORT, "127.0.0.1");

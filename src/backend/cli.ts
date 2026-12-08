@@ -1542,9 +1542,7 @@ const readCliVersion = Effect.fn("Cli.readVersion")(function* (
   const timeout = providerCheckTimeoutMs(slow ? SLOW_CLI_VERSION_TIMEOUT_MS : firstTimeout);
   // Dani's managed Hermes keeps its dependency record in its own home, four folders above the launcher.
   const managedHermesEnv: Readonly<Record<string, string>> =
-    provider === "hermes" && source === "managed"
-      ? { HERMES_HOME: dirname(dirname(dirname(dirname(candidate)))) }
-      : {};
+    provider === "hermes" && source === "managed" ? { HERMES_HOME: dirname(dirname(dirname(dirname(candidate)))) } : {};
   const providerEnv = { ...(VERSION_READ_ENV[provider] ?? {}), ...managedHermesEnv };
   const output = yield* Effect.tryPromise({
     try: (signal) =>

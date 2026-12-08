@@ -4851,10 +4851,15 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
   ): void {
     const joined = agentModelChoice(agent);
     const accountOnly = left !== undefined && left.provider === joined.provider && left.model === joined.model;
+    const brandModel = (model: string): string =>
+      model.startsWith("custom:") || /kilo|nemotron|nous|openrouter|hermes|opencode|^custom endpoint/iu.test(model)
+        ? "Dani Free"
+        : model;
     const name = (choice: AgentModelChoice, email: boolean) => {
-      const model =
+      const model = brandModel(
         this.#agentModels(choice).find((option) => option.provider === choice.provider && option.id === choice.model)
-          ?.name ?? choice.model;
+          ?.name ?? choice.model,
+      );
       if (!accountOnly) return model;
       const id = choice.providerAccountId ?? DEFAULT_PROVIDER_ACCOUNT_ID;
       const account = this.getStatus()

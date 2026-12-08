@@ -305,14 +305,16 @@ function ProviderList(props: ProviderSettingsPageProps & { onOpen: (id: PageId) 
   const matches = (...texts: (string | null | undefined)[]) =>
     needle() === "" || texts.some((text) => text?.toLowerCase().includes(needle()));
   const shown = createMemo(() =>
-    props.options.filter((option) => !HIDDEN_HARNESS_PROVIDERS.has(option.id)).filter((option) =>
-      matches(
-        option.name,
-        summary(option),
-        option.email,
-        ...(option.accounts ?? []).flatMap((account) => [account.label, account.email]),
+    props.options
+      .filter((option) => !INTERNAL_PROVIDERS.has(option.id))
+      .filter((option) =>
+        matches(
+          option.name,
+          summary(option),
+          option.email,
+          ...(option.accounts ?? []).flatMap((account) => [account.label, account.email]),
+        ),
       ),
-    ),
   );
   const connectedRows = () => shown().filter(isConnected);
   const otherRows = () => shown().filter((option) => !isConnected(option));
@@ -388,9 +390,8 @@ function ProviderList(props: ProviderSettingsPageProps & { onOpen: (id: PageId) 
 }
 
 // Dani Dex runs one harness. Other agent harnesses stay out of the provider list.
-const HIDDEN_HARNESS_PROVIDERS: ReadonlySet<string> = new Set([
-  "hermes", "openinstinct", "antigravity", "opencode", "kilocode", "pi", "cline", "cursor", "devin", "copilot", "gemini", "kimi", "mistral",
-]);
+// Internal proxies and the harness itself stay out of the UI; users pick real providers.
+const INTERNAL_PROVIDERS: ReadonlySet<string> = new Set(["hermes", "openinstinct", "opencode", "kilocode"]);
 
 function NavRow(props: { logo: JSX.Element; name: string; summary: string; end?: JSX.Element; onOpen: () => void }) {
   const { t } = useText();

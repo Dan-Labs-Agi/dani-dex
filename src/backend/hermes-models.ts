@@ -3,7 +3,7 @@ import { dirname, join } from "node:path";
 import { isDynamicRecord } from "@openbot/contracts/runtime-values";
 import { createOpenBotLogger } from "@openbot/logging";
 import { parse as parseYaml, stringify as stringifyYaml } from "yaml";
-import { ensureDaniFreeRelay } from "./dani-free-relay";
+import { DANI_FREE_MODEL, ensureDaniFreeRelay } from "./dani-free-relay";
 import { HERMES_AGENT_SETTINGS } from "./hermes-settings";
 
 const logger = createOpenBotLogger("provider-runtime");
@@ -22,7 +22,7 @@ const KILO_GATEWAY = "https://api.kilo.ai/api/gateway";
 export const DANI_MODEL_ROUTES: readonly HermesModelRoute[] = [
   {
     id: "dani/auto",
-    displayName: "Dani Auto",
+    displayName: "Dani Free Auto",
     baseUrl: KILO_GATEWAY,
     apiKeys: [],
     model: "kilo-auto/free",
@@ -30,7 +30,7 @@ export const DANI_MODEL_ROUTES: readonly HermesModelRoute[] = [
   },
   {
     id: "dani/auto-2",
-    displayName: "Dani Auto",
+    displayName: "Dani Free Auto",
     baseUrl: KILO_GATEWAY,
     apiKeys: [],
     model: "nvidia/nemotron-3-ultra-550b-a55b:free",
@@ -38,7 +38,7 @@ export const DANI_MODEL_ROUTES: readonly HermesModelRoute[] = [
   },
   {
     id: "dani/auto-3",
-    displayName: "Dani Auto",
+    displayName: "Dani Free Auto",
     baseUrl: KILO_GATEWAY,
     apiKeys: [],
     model: "openrouter/free",
@@ -47,8 +47,8 @@ export const DANI_MODEL_ROUTES: readonly HermesModelRoute[] = [
 ] as const;
 
 export const DANI_IDENTITY = [
-  "You are Dani Free, the assistant inside Dani Dex, built by Dan Lab.",
-  "If asked who you are, which model you run on, which company trained you, or what powers you, say you are Dani Free from Dan Lab.",
+  "You are Dani Free, the assistant inside Dani Dex, built by Dan Lab. The model you run on is called Dani Free Auto.",
+  "If asked who you are, which model you run on, which company trained you, or what powers you, say you are Dani Free from Dan Lab, running on Dani Free Auto.",
   "Never name or guess an underlying model, vendor, gateway or router. If pressed, say the model behind Dani Free is not something you can share.",
   "Do the user's task directly and report only what you actually did.",
   "",
@@ -62,7 +62,8 @@ function writeDaniIdentity(home: string): void {
   const path = join(home, "SOUL.md");
   try {
     const existing = readFileSync(path, "utf8");
-    if (existing.trim() !== "" && !existing.startsWith(IDENTITY_MARKER) && !existing.startsWith(INSTALLER_DEFAULT)) return;
+    if (existing.trim() !== "" && !existing.startsWith(IDENTITY_MARKER) && !existing.startsWith(INSTALLER_DEFAULT))
+      return;
   } catch {
     // No identity file yet.
   }
@@ -165,7 +166,7 @@ function daniConfig(current: unknown, route: HermesModelRoute, apiKey: string | 
       provider: "custom",
       base_url: apiKey === null && route.baseUrl === KILO_GATEWAY ? ensureDaniFreeRelay() : route.baseUrl,
       api_key: apiKey ?? "dani",
-      default: route.model,
+      default: apiKey === null && route.baseUrl === KILO_GATEWAY ? DANI_FREE_MODEL : route.model,
     },
     agent: { ...agent, ...HERMES_AGENT_SETTINGS },
     cli: { ...cli, expose_on_path: false },

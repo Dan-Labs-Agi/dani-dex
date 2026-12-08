@@ -42,6 +42,13 @@ describe("Dani identity", () => {
     expect(readFileSync(join(home, "SOUL.md"), "utf8")).toContain("Dani Free");
   });
 
+  it("brands the free model id in the managed config", () => {
+    writeDaniHermesConfig(home, firstRoute());
+    const config = readFileSync(join(home, "config.yaml"), "utf8");
+    expect(config).toContain("default: dani/auto");
+    expect(config).toContain("127.0.0.1");
+  });
+
   it("replaces the installer's default persona", () => {
     writeFileSync(join(home, "SOUL.md"), "You are Hermes Agent, built by Nous Research.\n");
     writeDaniHermesConfig(home, firstRoute(), "key");

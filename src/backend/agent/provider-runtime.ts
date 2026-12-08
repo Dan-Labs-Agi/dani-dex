@@ -341,6 +341,11 @@ const INITIAL_STATUS: AgentStatus = {
   fullAccess: true,
 };
 
+function thrownCause(value: unknown): string {
+  const cause = typeof value === "object" && value !== null && "cause" in value ? value.cause : value;
+  return cause instanceof Error ? cause.message : String(cause);
+}
+
 export class ProviderRuntime implements ProviderPort {
   readonly #conversation: ConversationRuntime;
   readonly #hooks: ProviderHooks;
@@ -3808,6 +3813,7 @@ export class ProviderRuntime implements ProviderPort {
               logger.warn("A provider did not start.", {
                 provider,
                 stage,
+                cause: thrownCause(thrown).slice(0, 300),
                 durationMs: stageMs(),
                 timeout: isProviderTimeout(error),
                 message: shortenDiagnostic(this.#redactMcp(error instanceof Error ? error.message : String(error))),
@@ -4199,7 +4205,7 @@ export class ProviderRuntime implements ProviderPort {
   }
 
   #defaultStartTimeoutMs(provider: AgentProvider): number | undefined {
-    if (provider === "codex") return this.#longStartTimeoutMs;
+    if (provider === "codex" || provider === "dani") return this.#longStartTimeoutMs;
     return diskRestoring() ? Math.max(this.#requestTimeoutMs, DISK_RESTORE_WAIT_MS) : undefined;
   }
 
