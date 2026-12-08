@@ -621,6 +621,7 @@ export const messages = {
   "settings.hostedServers.plan.pro.name": "专业版",
   "settings.hostedServers.plan.pro.summary": "适合多个助手和大量浏览器操作。",
   "settings.voice.dictation.section": "听写",
+  "settings.voice.advanced.summary": "高级",
   "settings.voice.model.parakeet.description": "速度快，可自动识别语言，支持 25 种欧洲语言。",
   "settings.voice.model.parakeetUnified.description": "速度快，仅支持英语。会加标点，错误比 Parakeet TDT 少。",
   "settings.voice.model.bark.description": "速度快，仅支持英语。输出多为小写，标点很少。",

@@ -651,6 +651,7 @@ export const messages = {
   "settings.hostedServers.plan.pro.name": "Pro",
   "settings.hostedServers.plan.pro.summary": "많은 에이전트와 무거운 브라우저 작업을 위한 요금제예요.",
   "settings.voice.dictation.section": "받아쓰기",
+  "settings.voice.advanced.summary": "고급",
   "settings.voice.model.parakeet.description": "빨라요. 유럽 언어 25개에서 말하는 언어를 스스로 찾아내요.",
   "settings.voice.model.parakeetUnified.description":
     "빨라요. 영어만 지원해요. 문장 부호를 쓰고, Parakeet TDT보다 오류가 적어요.",

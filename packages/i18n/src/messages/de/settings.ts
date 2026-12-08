@@ -681,6 +681,7 @@ export const messages = {
   "settings.hostedServers.plan.pro.name": "Pro",
   "settings.hostedServers.plan.pro.summary": "Für viele Agenten und intensive Browserarbeit.",
   "settings.voice.dictation.section": "Diktieren",
+  "settings.voice.advanced.summary": "Erweitert",
   "settings.voice.model.parakeet.description":
     "Schnell. Erkennt die gesprochene Sprache selbst, in 25 europäischen Sprachen.",
   "settings.voice.model.parakeetUnified.description":

@@ -419,11 +419,13 @@ export function createProviderRuntimeStore(
     };
   });
   return {
-    providerRuntimeStatuses: (): Partial<Record<AgentProviderId, ProviderRuntimeStatus>> => ({
-      ...providerRuntimeSnapshot().providers,
-      openinstinct: providerRuntimeSnapshot().providers.pi,
-      dani: providerRuntimeSnapshot().providers.hermes,
-    }),
+    providerRuntimeStatuses: (): Partial<Record<AgentProviderId, ProviderRuntimeStatus>> => {
+      const providers = providerRuntimeSnapshot().providers;
+      const statuses: Partial<Record<AgentProviderId, ProviderRuntimeStatus>> = { ...providers };
+      statuses.openinstinct = providers.pi;
+      if (providers.hermes) statuses.dani = providers.hermes;
+      return statuses;
+    },
     toolRuntimeStatuses: () => providerRuntimeSnapshot().toolRuntimes,
     providerAvailableVersions: () =>
       Object.fromEntries(PROVIDERS.map((provider) => [provider, providerUpdate(provider).availableVersion])),

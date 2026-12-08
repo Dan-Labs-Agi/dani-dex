@@ -690,6 +690,7 @@ export const messages = {
   "settings.hostedServers.plan.pro.name": "Pro",
   "settings.hostedServers.plan.pro.summary": "Для многих агентов и интенсивной работы в браузере.",
   "settings.voice.dictation.section": "Диктовка",
+  "settings.voice.advanced.summary": "Дополнительно",
   "settings.voice.model.parakeet.description": "Быстрая. Сама определяет язык речи, 25 европейских языков.",
   "settings.voice.model.parakeetUnified.description":
     "Быстрая. Только английский. Ставит знаки препинания, ошибок меньше, чем у Parakeet TDT.",

@@ -661,6 +661,7 @@ export const messages = {
   "settings.hostedServers.plan.pro.name": "Pro",
   "settings.hostedServers.plan.pro.summary": "多数のエージェントとブラウザーの多用向け。",
   "settings.voice.dictation.section": "音声入力",
+  "settings.voice.advanced.summary": "詳細設定",
   "settings.voice.model.parakeet.description": "高速です。ヨーロッパの 25 言語で、話している言語を自動で判別します。",
   "settings.voice.model.parakeetUnified.description":
     "高速です。英語のみ。句読点を付け、Parakeet TDT より誤りが少ないです。",
