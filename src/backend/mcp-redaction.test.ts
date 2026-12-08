@@ -179,7 +179,7 @@ describe("mcpSecretValues", () => {
     });
   });
 
-  it("gives Pi each value but only the credentials as secrets", async () => {
+  it("gives Dani each value but only the credentials as secrets", async () => {
     const directory = await mkdtemp(join(tmpdir(), "openbot-pi-mcp-test-"));
     try {
       const local = {

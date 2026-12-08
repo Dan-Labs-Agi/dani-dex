@@ -870,7 +870,7 @@ export const resolveMistralCli = (input?: {
 function parsePiVersion(output: string): string {
   const match = output.trim().match(/(?:^|\s)v?(\d+\.\d+\.\d+)(?:[-+][\w.-]+)?(?:\s|$)/u);
   if (!match?.[1])
-    throw new CodexCliError(sourceText("error.provider.nativeVersionUnreadable", { provider: "Pi" }), "invalid");
+    throw new CodexCliError(sourceText("error.provider.nativeVersionUnreadable", { provider: "Dani" }), "invalid");
   return match[1];
 }
 function parseMuseVersion(output: string): string {

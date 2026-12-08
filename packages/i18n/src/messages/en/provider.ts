@@ -202,21 +202,21 @@ export const messages = defineMessages("provider", {
   "provider.cursorKey.label": "Cursor API key",
   "provider.inceptionKey.title": "Inception API key",
   "provider.inceptionKey.description":
-    "Save an Inception API key on this computer to use the Mercury models. Dani Dex runs them in the Pi CLI that it downloads.",
+    "Save an Inception API key on this computer to use the Mercury models. Dani Dex runs them in the Dani CLI that it downloads.",
   "provider.inceptionKey.descriptionHost":
-    "Save an Inception API key on the host to use the Mercury models. Dani Dex runs them in the Pi CLI that it downloads.",
+    "Save an Inception API key on the host to use the Mercury models. Dani Dex runs them in the Dani CLI that it downloads.",
   "provider.inceptionKey.label": "Inception API key",
   "provider.deepseekKey.title": "DeepSeek API key",
   "provider.deepseekKey.description":
-    "Save a DeepSeek API key on this computer to use the DeepSeek models. Dani Dex runs them in the Pi CLI that it downloads.",
+    "Save a DeepSeek API key on this computer to use the DeepSeek models. Dani Dex runs them in the Dani CLI that it downloads.",
   "provider.deepseekKey.descriptionHost":
-    "Save a DeepSeek API key on the host to use the DeepSeek models. Dani Dex runs them in the Pi CLI that it downloads.",
+    "Save a DeepSeek API key on the host to use the DeepSeek models. Dani Dex runs them in the Dani CLI that it downloads.",
   "provider.deepseekKey.label": "DeepSeek API key",
   "provider.openrouterKey.title": "OpenRouter API key",
   "provider.openrouterKey.description":
-    "Save an OpenRouter API key on this computer to use the models that OpenRouter serves. Dani Dex runs them in the Pi CLI that it downloads.",
+    "Save an OpenRouter API key on this computer to use the models that OpenRouter serves. Dani Dex runs them in the Dani CLI that it downloads.",
   "provider.openrouterKey.descriptionHost":
-    "Save an OpenRouter API key on the host to use the models that OpenRouter serves. Dani Dex runs them in the Pi CLI that it downloads.",
+    "Save an OpenRouter API key on the host to use the models that OpenRouter serves. Dani Dex runs them in the Dani CLI that it downloads.",
   "provider.openrouterKey.label": "OpenRouter API key",
 
   "provider.openCodeKey.title": "Add a model key",

@@ -51,7 +51,7 @@ export class PiRpc extends EventEmitter<{ record: [DynamicRecord]; diagnostic: [
   }
 
   start(target: SpawnTarget, cwd: string, env: NodeJS.ProcessEnv): void {
-    if (this.#child) throw new Error("Pi process is already running.");
+    if (this.#child) throw new Error("Dani process is already running.");
     const child = spawn(target.command, target.args, {
       cwd,
       env,
@@ -99,7 +99,7 @@ export class PiRpc extends EventEmitter<{ record: [DynamicRecord]; diagnostic: [
                 detail: extensionFailure.slice(0, PI_EXTENSION_FAILURE_DETAIL_LIMIT),
               }),
             )
-          : new PiProcessClosedError(`Pi process closed (${signal ?? code ?? "unknown"}).`),
+          : new PiProcessClosedError(`Dani process closed (${signal ?? code ?? "unknown"}).`),
       );
       if (this.#child === child) this.#child = null;
     });
@@ -116,7 +116,7 @@ export class PiRpc extends EventEmitter<{ record: [DynamicRecord]; diagnostic: [
           if (record) this.#record(record);
           else if (line.trim() && !skippedLine) {
             skippedLine = true;
-            logger.warn("Pi wrote a stdout line that is not an RPC record. dani-dex skips such lines.", {
+            logger.warn("Dani wrote a stdout line that is not an RPC record. dani-dex skips such lines.", {
               provider: this.provider,
               length: line.length,
             });
@@ -126,7 +126,7 @@ export class PiRpc extends EventEmitter<{ record: [DynamicRecord]; diagnostic: [
         if (Buffer.byteLength(buffered) > PI_RECORD_LIMIT_BYTES) throw new Error("Pi RPC record is too large.");
       } catch {
         buffered = "";
-        fail(new Error("Pi returned an invalid RPC record."));
+        fail(new Error("Dani returned an invalid RPC record."));
         child.kill("SIGTERM");
       }
     });
@@ -145,7 +145,9 @@ export class PiRpc extends EventEmitter<{ record: [DynamicRecord]; diagnostic: [
     else
       resume(
         Effect.fail(
-          providerFailure(new Error(this.redact(typeof value.error === "string" ? value.error : "Pi request failed."))),
+          providerFailure(
+            new Error(this.redact(typeof value.error === "string" ? value.error : "Dani request failed.")),
+          ),
         ),
       );
   }
@@ -162,7 +164,7 @@ export class PiRpc extends EventEmitter<{ record: [DynamicRecord]; diagnostic: [
           ? undefined
           : setTimeout(() => {
               this.#pending.delete(id);
-              resume(Effect.fail(providerFailure(new RequestTimeoutError("Pi", String(command.type)))));
+              resume(Effect.fail(providerFailure(new RequestTimeoutError("Dani", String(command.type)))));
             }, timeoutMs);
       this.#pending.set(id, (result) => {
         clearTimeout(timer);
@@ -184,7 +186,7 @@ export class PiRpc extends EventEmitter<{ record: [DynamicRecord]; diagnostic: [
 
   send(record: DynamicRecord): void {
     const child = this.#child;
-    if (!child || child.stdin.destroyed || child.stdin.writableEnded) throw new Error("Pi is not running.");
+    if (!child || child.stdin.destroyed || child.stdin.writableEnded) throw new Error("Dani is not running.");
     child.stdin.write(`${JSON.stringify(record)}\n`);
   }
 
