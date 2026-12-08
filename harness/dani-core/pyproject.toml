@@ -585,7 +585,7 @@ build-backend = "setuptools.build_meta"
 
 [project.scripts]
 dani-core = "dani_core.main:main"
-dani-core = "agent.legacy_cli:main"
+dani-core-legacy = "agent.legacy_cli:main"
 dani-core-acp = "acp_adapter.entry:main"
 
 [tool.dani_core]

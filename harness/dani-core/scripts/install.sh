@@ -880,6 +880,9 @@ stage_repository() {
         if [ -e "$INSTALL_DIR" ] || [ -L "$INSTALL_DIR" ]; then
             if [ -d "$INSTALL_DIR" ] && [ ! -L "$INSTALL_DIR" ] && [ -z "$(ls -A "$INSTALL_DIR")" ]; then
                 rmdir "$INSTALL_DIR" || fail "cannot replace empty $INSTALL_DIR" filesystem_error
+            elif [ -n "${DANI_CORE_SOURCE_DIR:-}" ] && [ -d "$INSTALL_DIR" ] && [ -f "$INSTALL_DIR/FORK-POINT.txt" ]; then
+                # A previous bundled-copy install lives here; refresh it in place.
+                rm -rf "$INSTALL_DIR" || fail "cannot refresh $INSTALL_DIR" filesystem_error
             else
                 fail "$INSTALL_DIR exists and is not a Dani git checkout. Move it aside, or install elsewhere with --dir <path>." dir_not_checkout
             fi
@@ -1042,8 +1045,6 @@ bootstrap_pm() {
     # rejects `chromium`, and newer PMs read `agent-browser` as `chromium`.
     [ "$SKIP_BROWSER" = true ] && pm_args+=(--without agent-browser)
     [ "$SKIP_COMPUTER_USE" = true ] && pm_args+=(--without cua-driver)
-    # Dani never schedules or kanbans behind the user (belt-and-suspenders; the trimmed ACP surface already hides these).
-    pm_args+=(--without cron --without kanban)
     bootstrap_python
     # Refresh the sudo ticket cached in prerequisites (never prompts): the
     # clone and downloads can outlast sudo's timestamp_timeout.
