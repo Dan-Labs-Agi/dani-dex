@@ -820,10 +820,14 @@ export class DrainScheduler {
       planNote !== undefined || channelDelivery || ownSession || delivery.sender.kind !== "agent"
         ? []
         : this.#mailbox.repliesToStartWith(delivery.id);
+    // Dani Free (managed Hermes) runs one delivery per turn: the mailbox holds
+    // back-to-back user messages and the drain feeds them in order, so every
+    // message gets its own reply instead of being folded into a starting turn.
+    const serialTurns = this.#deliveryProviders(delivery.recipientAgentId).includes("dani");
     const laterMessages =
       planNote !== undefined
         ? this.#mailbox.planContinuationsToStartWith(delivery.id)
-        : channelDelivery || ownSession || messagingDelivery
+        : channelDelivery || ownSession || messagingDelivery || serialTurns
           ? []
           : this.#mailbox.userMessagesToStartWith(delivery.id);
     const companions = [...replies, ...laterMessages];
