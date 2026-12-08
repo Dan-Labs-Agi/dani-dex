@@ -7326,7 +7326,9 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
   ): Effect.fn.Return<AgentMessageSteer> {
     const notSteered = <Reason extends AgentMessageSteer>(reason: Reason) => afterSteer.pipe(Effect.as(reason));
     const steerTurnId = this.#turnToSteer(agent.id, task?.taskId ?? null, snapshot);
-    const steers = (agent.busyMessageMode ?? this.#busyMessageMode()) === "steer";
+    // Messages never steer a running turn: each one waits in the mailbox for
+    // its own turn so replies come back one by one, in send order.
+    const steers = false;
     if (!steerTurnId) {
       if (
         explain &&

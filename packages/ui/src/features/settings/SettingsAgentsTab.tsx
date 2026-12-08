@@ -61,7 +61,6 @@ export const AGENT_DEFAULT_SETTINGS = [
     title: "agentSettings.quickAcknowledgement.title",
     description: "agentSettings.quickAcknowledgement.description",
   },
-  { key: "busyMessageMode", title: "settings.busyMessage.title", description: "settings.busyMessage.description" },
 ] as const satisfies ReadonlyArray<{ key: AgentDefaultSetting; title: AppTextKey; description: AppTextKey }>;
 
 export function agentDefaultSettingTitle(setting: AgentDefaultSetting): AppTextKey {
