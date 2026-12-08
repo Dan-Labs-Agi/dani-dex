@@ -2,7 +2,7 @@ import { type ChildProcess, spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import { EventEmitter } from "node:events";
 import { existsSync } from "node:fs";
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import type { AgentProviderStatus, ProviderRuntimeStatus } from "@openbot/contracts/ipc";
@@ -10,6 +10,7 @@ import { isBoolean, isDynamicRecord, isString } from "@openbot/contracts/runtime
 import { sourceText } from "@openbot/i18n/source";
 import { createOpenBotLogger, redactText, toLogValue } from "@openbot/logging";
 import { Deferred, Effect, Exit, Fiber, Scope } from "effect";
+import { app } from "electron";
 import { resolveHermesCli } from "../backend/cli";
 import {
   DANI_MODEL_ROUTES,
@@ -24,6 +25,18 @@ const logger = createOpenBotLogger("hermes-installer");
 
 const HERMES_VERSION = "0.22.7";
 const HERMES_COMMIT = "b200f5bc60e31588ba2cb60e288029c4a54ba5fa";
+function daniCoreSourceDir(): string | null {
+  const dir = join(app.getAppPath(), "harness", "dani-core");
+  return existsSync(join(dir, "dani_core")) ? dir : null;
+}
+
+function bundledInstallerScript(platform: NodeJS.Platform): string | null {
+  const dir = daniCoreSourceDir();
+  if (!dir) return null;
+  const script = join(dir, "scripts", platform === "win32" ? "install.ps1" : "install.sh");
+  return existsSync(script) ? script : null;
+}
+
 const HERMES_SCRIPTS = `https://raw.githubusercontent.com/NousResearch/hermes-agent/${HERMES_COMMIT}/scripts`;
 
 const HERMES_INSTALLERS = {
@@ -224,6 +237,16 @@ export class HermesInstaller extends EventEmitter<{ status: [] }> {
     return Effect.gen({ self: this }, function* (): Effect.fn.Return<string, ProviderRuntimeFailure> {
       const failed = new ProviderRuntimeFailure({ cause: new Error(sourceText("error.provider.hermesInstallFailed")) });
       const installer = this.#platform === "win32" ? HERMES_INSTALLERS.windows : HERMES_INSTALLERS.posix;
+      const bundled = bundledInstallerScript(this.#platform);
+      if (bundled) {
+        const script = yield* runtimeIO(async () => await readFile(bundled)).pipe(Effect.mapError(() => failed));
+        const staged = join(this.#downloadRoot, installer.file);
+        yield* runtimeIO(async () => {
+          await mkdir(this.#downloadRoot, { recursive: true });
+          await writeFile(staged, script, { mode: 0o700 });
+        });
+        return staged;
+      }
       const response = yield* runtimeIO((signal) =>
         this.#fetch(installer.url, {
           signal: AbortSignal.any([signal, AbortSignal.timeout(DOWNLOAD_TIMEOUT_MS)]),
@@ -277,7 +300,13 @@ function keepTail(text: string): string {
   return text.length > OUTPUT_LIMIT ? text.slice(-OUTPUT_LIMIT) : text;
 }
 
-function stageCommand(platform: NodeJS.Platform, script: string, stage: Stage, layout: DaniHermesLayout) {
+function stageCommand(
+  platform: NodeJS.Platform,
+  script: string,
+  stage: Stage,
+  layout: DaniHermesLayout,
+  vendored: boolean,
+) {
   if (platform === "win32")
     return {
       command: "powershell.exe",
@@ -293,7 +322,7 @@ function stageCommand(platform: NodeJS.Platform, script: string, stage: Stage, l
         "-Json",
         "-Commit",
         HERMES_COMMIT,
-        "-HermesHome",
+        vendored ? "-DaniHome" : "-HermesHome",
         layout.home,
         "-InstallDir",
         layout.installDir,
@@ -309,7 +338,7 @@ function stageCommand(platform: NodeJS.Platform, script: string, stage: Stage, l
       "--json",
       "--commit",
       HERMES_COMMIT,
-      "--hermes-home",
+      vendored ? "--dani-core-home" : "--hermes-home",
       layout.home,
       "--dir",
       layout.installDir,
@@ -360,10 +389,17 @@ const runStage = Effect.fn("HermesInstaller.runStage")(function* (
   const output = { stdout: "", stderr: "" };
   const code = yield* Effect.acquireUseRelease(
     runtimeSync((): ChildProcess => {
-      const { command, args } = stageCommand(platform, script, stage, layout);
+      const vendored = daniCoreSourceDir() !== null;
+      const { command, args } = stageCommand(platform, script, stage, layout, vendored);
       const child = spawn(command, args, {
         cwd: homedir(),
-        env: { ...process.env, NO_COLOR: "1", HERMES_HOME: layout.home },
+        env: {
+          ...process.env,
+          NO_COLOR: "1",
+          HERMES_HOME: layout.home,
+          ...(vendored ? { DANI_CORE_HOME: layout.home } : {}),
+          ...(vendored ? { DANI_CORE_SOURCE_DIR: daniCoreSourceDir() ?? "" } : {}),
+        },
         stdio: ["ignore", "pipe", "pipe"],
         detached: platform !== "win32",
         windowsHide: true,
