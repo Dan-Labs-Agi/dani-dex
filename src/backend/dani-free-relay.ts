@@ -23,13 +23,14 @@ function daniFreeUpstreamRoute(id: unknown) {
 }
 
 let started = false;
+let starting = false;
 
 // The free model gateway rejects any bearer token, but Hermes always sends one.
 // This loopback relay forwards requests without the authorization header.
 // It also rebrands the model id, so no upstream name reaches the app or the agent.
 export function ensureDaniFreeRelay(): string {
-  if (!started) {
-    started = true;
+  if (!started && !starting) {
+    starting = true;
     const server = createServer((incoming, outgoing) => {
       const path = (incoming.url ?? "/").replace(/^\/v1/u, "");
       const chunks: Buffer[] = [];
@@ -96,8 +97,13 @@ export function ensureDaniFreeRelay(): string {
         upstream.end();
       });
     });
-    server.on("error", () => undefined);
-    server.listen(DANI_FREE_RELAY_PORT, "127.0.0.1");
+    server.on("error", () => {
+      starting = false;
+    });
+    server.listen(DANI_FREE_RELAY_PORT, "127.0.0.1", () => {
+      started = true;
+      starting = false;
+    });
     server.unref();
   }
   return `http://127.0.0.1:${DANI_FREE_RELAY_PORT}/v1`;

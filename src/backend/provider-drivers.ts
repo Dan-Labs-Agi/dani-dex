@@ -659,18 +659,26 @@ function piProfileClient(
   });
 }
 
-const daniModelResolutions = new Map<string, ResolvedModelRoute>();
+const DANI_ROUTE_CACHE_TTL_MS = 5 * 60_000;
+const daniModelResolutions = new Map<string, { resolved: ResolvedModelRoute; readAt: number }>();
+let daniModelInflight: Promise<void> | null = null;
 
 function daniModelEnvironment(cli: AgentCliInfo): Readonly<Record<string, string>> {
   const home = daniHermesHome(cli.executable);
-  const cached = daniModelResolutions.get(home);
-  void resolveModelRoute()
-    .then((resolved) => {
-      if (resolved) daniModelResolutions.set(home, resolved);
-    })
-    .catch(() => undefined);
-  const route = cached?.route ?? DANI_MODEL_ROUTES[0];
-  if (route !== undefined) writeDaniHermesConfig(home, route, cached?.apiKey ?? null);
+  const entry = daniModelResolutions.get(home);
+  const fresh = entry !== undefined && Date.now() - entry.readAt < DANI_ROUTE_CACHE_TTL_MS;
+  if (!fresh && daniModelInflight === null) {
+    daniModelInflight = resolveModelRoute()
+      .then((resolved) => {
+        if (resolved) daniModelResolutions.set(home, { resolved, readAt: Date.now() });
+      })
+      .catch(() => undefined)
+      .finally(() => {
+        daniModelInflight = null;
+      });
+  }
+  const route = (fresh ? entry.resolved.route : undefined) ?? DANI_MODEL_ROUTES[0];
+  if (route !== undefined) writeDaniHermesConfig(home, route, fresh ? entry.resolved.apiKey : null);
   return { HERMES_HOME: home, HERMES_MANAGED_DIR: "" };
 }
 
