@@ -11,7 +11,7 @@
     "tests-js"
   ],
   "scripts": {
-    "postinstall": "echo '✅ Node dependencies installed. Run: python run_agent.py --help'",
+    "postinstall": "echo '\u2705 Node dependencies installed. Run: python run_agent.py --help'",
     "install:root": "npm install --workspaces=false",
     "install:web": "npm install --workspace web",
     "install:tui": "npm install --workspace ui-tui",
@@ -63,11 +63,13 @@
     "undici@^7": "7.30.0",
     "postcss": "8.5.29",
     "postcss-selector-parser": "7.1.6",
-    "tar": "7.5.22",
+    "tar": "^7.5.24",
     "source-map-js": "1.2.2",
     "yaml": "2.9.1",
     "vitest": "4.1.12",
-    "@vitest/mocker": "4.1.12"
+    "@vitest/mocker": "4.1.12",
+    "undici": "^7.30.1",
+    "zod": "^4.6.6"
   },
   "engines": {
     "node": ">=26",
