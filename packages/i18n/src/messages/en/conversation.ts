@@ -239,7 +239,8 @@ export const messages = defineMessages("conversation", {
   "conversation.contextImport.cardNote": "Import what you remember",
   "conversation.contextImport.close": "Close",
   "conversation.contextImport.stepSend": "1. Send this prompt to {provider}. Use Copy prompt if it was not copied.",
-  "conversation.contextImport.openManually": "Paste the prompt into {provider} (Cmd+V on Mac, Ctrl+V on Windows) and send it. If it did not open, open {provider} yourself.",
+  "conversation.contextImport.openManually":
+    "Paste the prompt into {provider} (Cmd+V on Mac, Ctrl+V on Windows) and send it. If it did not open, open {provider} yourself.",
   "conversation.contextImport.copyPrompt": "Copy prompt",
   "conversation.contextImport.copied": "Copied",
   "conversation.contextImport.copyFailed":

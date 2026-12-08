@@ -6,9 +6,9 @@ import { createEffect, createSignal, createStore, createUniqueId, For, Match, Sh
 import { desktopAnalytics } from "../../analytics";
 import { ComputerUseSetup } from "../computer-use/ComputerUseSetup";
 import { FirstRunChoice, FirstRunTeam } from "./FirstRunChoice";
+import { FirstRunContextStep } from "./FirstRunContextStep";
 import { FirstRunExistingServers, type FirstRunServer } from "./FirstRunExistingServers";
 import { FirstRunLaunch } from "./FirstRunLaunch";
-import { FirstRunContextStep } from "./FirstRunContextStep";
 import { FirstRunPlanStep } from "./FirstRunPlanStep";
 import { firstRunTransition } from "./first-run-transition";
 import { OnboardingComputerVisual } from "./OnboardingComputerVisual";

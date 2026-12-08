@@ -1,5 +1,5 @@
-import type { MemoriesPort } from "../conversation/memories-port";
 import { saveEntriesOnce } from "../conversation/context-import-save";
+import type { MemoriesPort } from "../conversation/memories-port";
 
 /**
  * Context the user imported during first-run, before any agent exists. It is held on this
@@ -9,11 +9,13 @@ import { saveEntriesOnce } from "../conversation/context-import-save";
 const KEY = "dani.pendingContextImport.v1";
 const MAX_HELD = 40;
 
+function decodeHeld(value: unknown): string[] {
+  return Array.isArray(value) ? value.filter((item): item is string => typeof item === "string") : [];
+}
+
 function read(): string[] {
   try {
-    const raw = window.localStorage.getItem(KEY);
-    const parsed: unknown = raw ? JSON.parse(raw) : [];
-    return Array.isArray(parsed) ? parsed.filter((item): item is string => typeof item === "string") : [];
+    return decodeHeld(JSON.parse(window.localStorage.getItem(KEY) ?? "null"));
   } catch {
     return [];
   }
@@ -45,11 +47,7 @@ export function addPendingContext(texts: string[]): void {
 export async function flushPendingContext(port: MemoriesPort): Promise<number> {
   const held = read();
   if (held.length === 0) return 0;
-  const failed = await saveEntriesOnce(
-    async () => (await port.list()).map((memory) => memory.text),
-    port.create,
-    held,
-  );
+  const failed = await saveEntriesOnce(async () => (await port.list()).map((memory) => memory.text), port.create, held);
   write(failed);
   return failed.length;
 }

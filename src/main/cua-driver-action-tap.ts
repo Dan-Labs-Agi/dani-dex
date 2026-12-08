@@ -140,7 +140,7 @@ function withoutBlankScreenshotFile(args: DynamicRecord): DynamicRecord {
   return rest;
 }
 
-function cleanedStep(step: unknown): unknown {
+function cleanedStep<T>(step: T): T {
   if (!isDynamicRecord(step)) return step;
   if (step.tool === WINDOW_STATE_TOOL && isDynamicRecord(step.args)) {
     return { ...step, args: withoutBlankScreenshotFile(step.args) };

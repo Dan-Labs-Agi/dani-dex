@@ -1042,6 +1042,8 @@ bootstrap_pm() {
     # rejects `chromium`, and newer PMs read `agent-browser` as `chromium`.
     [ "$SKIP_BROWSER" = true ] && pm_args+=(--without agent-browser)
     [ "$SKIP_COMPUTER_USE" = true ] && pm_args+=(--without cua-driver)
+    # Dani never schedules or kanbans behind the user (belt-and-suspenders; the trimmed ACP surface already hides these).
+    pm_args+=(--without cron --without kanban)
     bootstrap_python
     # Refresh the sudo ticket cached in prerequisites (never prompts): the
     # clone and downloads can outlast sudo's timestamp_timeout.

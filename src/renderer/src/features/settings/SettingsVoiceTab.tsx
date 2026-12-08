@@ -649,169 +649,169 @@ export function SettingsVoiceTab(props: SettingsVoiceTabProps) {
       </SettingsSection>
 
       <details class="settings-voice-advanced">
-        <summary class="settings-voice-advanced-summary">Advanced</summary>
-      <SettingsSection
-        data-settings-row="settings.voice.dictation.section"
-        title={t("settings.voice.dictation.section")}
-      >
-        <ItemGroup class="settings-modal-card">
-          <VoiceModelRow<VoiceModelId>
-            choices={dictationChoices()}
-            value={settings()?.modelId ?? null}
-            onChoose={(id) => props.store.useModel(id)}
-            description={dictationDescription()}
-            note={dictationNote()}
-            file={dictationFile()}
-            onDownload={() => {
-              const id = settings()?.modelId;
-              if (id) props.store.download(id);
-            }}
-            onRemove={() => {
-              const id = settings()?.modelId;
-              if (id) props.store.remove(id);
-            }}
-            action={dictationAction()}
-            disabled={!settings()}
-            mount={props.selectMount}
-          />
-          <Show when={cloudProvider()} keyed>
-            {(provider) => (
-              <VoiceKeyRow
-                provider={provider}
-                saved={cloudKeySaved()}
-                onSave={(key) => saveCloudKey(provider, key)}
-                onRemove={() => removeCloudKey(provider)}
-              />
-            )}
-          </Show>
-          <Item data-settings-row="settings.voice.language.section" class="settings-modal-row">
-            <ItemContent>
-              <ItemTitle>{t("settings.voice.language.section")}</ItemTitle>
-              <ItemDescription>{t(languageDescription())}</ItemDescription>
-            </ItemContent>
-            <ItemActions>
-              <Select<VoiceLanguage>
-                class="settings-modal-select"
-                options={languageOptions()}
-                value={shownLanguage()}
-                onChange={(next) => next && next !== shownLanguage() && props.store.setLanguage(next)}
-                disabled={languageLocked()}
-                placement="bottom-end"
-                itemComponent={(selectProps) => (
-                  <SelectItem item={selectProps.item}>
-                    <LanguageLabel language={selectProps.item.rawValue} />
-                  </SelectItem>
-                )}
-              >
-                <SelectTrigger size="sm" aria-label={t("settings.voice.language.section")}>
-                  <SelectValue<VoiceLanguage>>
-                    {(state) => <LanguageLabel language={state.selectedOption()} />}
-                  </SelectValue>
-                </SelectTrigger>
-                <SelectContent mount={props.selectMount} />
-              </Select>
-            </ItemActions>
-          </Item>
-          <Item data-settings-row="settings.voice.pause.title" class="settings-modal-row">
-            <ItemContent>
-              <ItemTitle>{t("settings.voice.pause.title")}</ItemTitle>
-              <ItemDescription>{t("settings.voice.pause.description")}</ItemDescription>
-            </ItemContent>
-            <ItemActions>
-              <Select<VoiceTurnPause>
-                class="settings-modal-select"
-                options={[...VOICE_TURN_PAUSES]}
-                value={speech().settings?.turnPauseMs ?? null}
-                onChange={(next) => next && props.store.setTurnPause(next)}
-                disabled={!speech().settings}
-                placement="bottom-end"
-                itemComponent={(selectProps) => (
-                  <SelectItem item={selectProps.item}>{pauseName(selectProps.item.rawValue)}</SelectItem>
-                )}
-              >
-                <SelectTrigger size="sm" aria-label={t("settings.voice.pause.title")}>
-                  <SelectValue<VoiceTurnPause>>
-                    {(state) => {
-                      const pause = state.selectedOption();
-                      return pause && pauseName(pause);
-                    }}
-                  </SelectValue>
-                </SelectTrigger>
-                <SelectContent mount={props.selectMount} />
-              </Select>
-            </ItemActions>
-          </Item>
-        </ItemGroup>
-      </SettingsSection>
+        <summary class="settings-voice-advanced-summary">{t("settings.voice.advanced.summary")}</summary>
+        <SettingsSection
+          data-settings-row="settings.voice.dictation.section"
+          title={t("settings.voice.dictation.section")}
+        >
+          <ItemGroup class="settings-modal-card">
+            <VoiceModelRow<VoiceModelId>
+              choices={dictationChoices()}
+              value={settings()?.modelId ?? null}
+              onChoose={(id) => props.store.useModel(id)}
+              description={dictationDescription()}
+              note={dictationNote()}
+              file={dictationFile()}
+              onDownload={() => {
+                const id = settings()?.modelId;
+                if (id) props.store.download(id);
+              }}
+              onRemove={() => {
+                const id = settings()?.modelId;
+                if (id) props.store.remove(id);
+              }}
+              action={dictationAction()}
+              disabled={!settings()}
+              mount={props.selectMount}
+            />
+            <Show when={cloudProvider()} keyed>
+              {(provider) => (
+                <VoiceKeyRow
+                  provider={provider}
+                  saved={cloudKeySaved()}
+                  onSave={(key) => saveCloudKey(provider, key)}
+                  onRemove={() => removeCloudKey(provider)}
+                />
+              )}
+            </Show>
+            <Item data-settings-row="settings.voice.language.section" class="settings-modal-row">
+              <ItemContent>
+                <ItemTitle>{t("settings.voice.language.section")}</ItemTitle>
+                <ItemDescription>{t(languageDescription())}</ItemDescription>
+              </ItemContent>
+              <ItemActions>
+                <Select<VoiceLanguage>
+                  class="settings-modal-select"
+                  options={languageOptions()}
+                  value={shownLanguage()}
+                  onChange={(next) => next && next !== shownLanguage() && props.store.setLanguage(next)}
+                  disabled={languageLocked()}
+                  placement="bottom-end"
+                  itemComponent={(selectProps) => (
+                    <SelectItem item={selectProps.item}>
+                      <LanguageLabel language={selectProps.item.rawValue} />
+                    </SelectItem>
+                  )}
+                >
+                  <SelectTrigger size="sm" aria-label={t("settings.voice.language.section")}>
+                    <SelectValue<VoiceLanguage>>
+                      {(state) => <LanguageLabel language={state.selectedOption()} />}
+                    </SelectValue>
+                  </SelectTrigger>
+                  <SelectContent mount={props.selectMount} />
+                </Select>
+              </ItemActions>
+            </Item>
+            <Item data-settings-row="settings.voice.pause.title" class="settings-modal-row">
+              <ItemContent>
+                <ItemTitle>{t("settings.voice.pause.title")}</ItemTitle>
+                <ItemDescription>{t("settings.voice.pause.description")}</ItemDescription>
+              </ItemContent>
+              <ItemActions>
+                <Select<VoiceTurnPause>
+                  class="settings-modal-select"
+                  options={[...VOICE_TURN_PAUSES]}
+                  value={speech().settings?.turnPauseMs ?? null}
+                  onChange={(next) => next && props.store.setTurnPause(next)}
+                  disabled={!speech().settings}
+                  placement="bottom-end"
+                  itemComponent={(selectProps) => (
+                    <SelectItem item={selectProps.item}>{pauseName(selectProps.item.rawValue)}</SelectItem>
+                  )}
+                >
+                  <SelectTrigger size="sm" aria-label={t("settings.voice.pause.title")}>
+                    <SelectValue<VoiceTurnPause>>
+                      {(state) => {
+                        const pause = state.selectedOption();
+                        return pause && pauseName(pause);
+                      }}
+                    </SelectValue>
+                  </SelectTrigger>
+                  <SelectContent mount={props.selectMount} />
+                </Select>
+              </ItemActions>
+            </Item>
+          </ItemGroup>
+        </SettingsSection>
 
-      <SettingsSection title={t("settings.voice.talk.section")}>
-        <ItemGroup class="settings-modal-card">
-          <Item data-settings-row="settings.voice.talkKey.title" class="settings-modal-row">
-            <ItemContent>
-              <ItemTitle>{t("settings.voice.talkKey.title")}</ItemTitle>
-              <ItemDescription>{t("settings.voice.talkKey.description")}</ItemDescription>
-            </ItemContent>
-            <ItemActions>
-              <TalkKeyRecorder binding={talkKey()} onChange={(key) => setVoiceTalkKey(key, talkKey().platform)} />
-            </ItemActions>
-          </Item>
-        </ItemGroup>
-      </SettingsSection>
+        <SettingsSection title={t("settings.voice.talk.section")}>
+          <ItemGroup class="settings-modal-card">
+            <Item data-settings-row="settings.voice.talkKey.title" class="settings-modal-row">
+              <ItemContent>
+                <ItemTitle>{t("settings.voice.talkKey.title")}</ItemTitle>
+                <ItemDescription>{t("settings.voice.talkKey.description")}</ItemDescription>
+              </ItemContent>
+              <ItemActions>
+                <TalkKeyRecorder binding={talkKey()} onChange={(key) => setVoiceTalkKey(key, talkKey().platform)} />
+              </ItemActions>
+            </Item>
+          </ItemGroup>
+        </SettingsSection>
 
-      <SettingsSection data-settings-row="settings.voice.server.section" title={t("settings.voice.server.section")}>
-        <ItemGroup class="settings-modal-card">
-          <Show
-            when={server()}
-            fallback={
-              <Item class="settings-modal-row">
-                <ItemContent>
-                  <ItemTitle>{t("settings.voice.server.title")}</ItemTitle>
-                  <ItemDescription>{t("settings.voice.server.notSetUp")}</ItemDescription>
-                </ItemContent>
-                <ItemActions>
-                  <Button variant="outline" size="sm" type="button" onClick={() => setEditingServer(true)}>
-                    {t("settings.voice.server.setUp")}
-                  </Button>
-                </ItemActions>
-              </Item>
-            }
-          >
-            {(saved) => (
-              <Item class="settings-modal-row">
-                <ItemContent>
-                  <ItemTitle>{voiceServerHost(saved().address)}</ItemTitle>
-                  <Show when={!serverDictates() && !serverSpeaks()}>
-                    <ItemDescription>{t("settings.voice.server.notInUse")}</ItemDescription>
-                  </Show>
-                  <Show when={serverDictates()}>
-                    <ItemDescription>
-                      {t("settings.voice.server.dictationSummary", {
-                        model: shortVoiceServerModel(saved().routes.transcriptionModel),
-                      })}
-                    </ItemDescription>
-                  </Show>
-                  <Show when={serverSpeaks()}>
-                    <ItemDescription>
-                      {t("settings.voice.server.speechSummary", {
-                        model: shortVoiceServerModel(saved().routes.speechModel),
-                        voice: saved().routes.voice ?? "",
-                      })}
-                    </ItemDescription>
-                  </Show>
-                </ItemContent>
-                <ItemActions>
-                  <Button variant="ghost" size="sm" type="button" onClick={() => setEditingServer(true)}>
-                    {t("common.edit")}
-                  </Button>
-                  <Button variant="ghost" size="sm" type="button" onClick={() => void props.store.saveServer(null)}>
-                    {t("common.remove")}
-                  </Button>
-                </ItemActions>
-              </Item>
-            )}
-          </Show>
-        </ItemGroup>
-      </SettingsSection>
+        <SettingsSection data-settings-row="settings.voice.server.section" title={t("settings.voice.server.section")}>
+          <ItemGroup class="settings-modal-card">
+            <Show
+              when={server()}
+              fallback={
+                <Item class="settings-modal-row">
+                  <ItemContent>
+                    <ItemTitle>{t("settings.voice.server.title")}</ItemTitle>
+                    <ItemDescription>{t("settings.voice.server.notSetUp")}</ItemDescription>
+                  </ItemContent>
+                  <ItemActions>
+                    <Button variant="outline" size="sm" type="button" onClick={() => setEditingServer(true)}>
+                      {t("settings.voice.server.setUp")}
+                    </Button>
+                  </ItemActions>
+                </Item>
+              }
+            >
+              {(saved) => (
+                <Item class="settings-modal-row">
+                  <ItemContent>
+                    <ItemTitle>{voiceServerHost(saved().address)}</ItemTitle>
+                    <Show when={!serverDictates() && !serverSpeaks()}>
+                      <ItemDescription>{t("settings.voice.server.notInUse")}</ItemDescription>
+                    </Show>
+                    <Show when={serverDictates()}>
+                      <ItemDescription>
+                        {t("settings.voice.server.dictationSummary", {
+                          model: shortVoiceServerModel(saved().routes.transcriptionModel),
+                        })}
+                      </ItemDescription>
+                    </Show>
+                    <Show when={serverSpeaks()}>
+                      <ItemDescription>
+                        {t("settings.voice.server.speechSummary", {
+                          model: shortVoiceServerModel(saved().routes.speechModel),
+                          voice: saved().routes.voice ?? "",
+                        })}
+                      </ItemDescription>
+                    </Show>
+                  </ItemContent>
+                  <ItemActions>
+                    <Button variant="ghost" size="sm" type="button" onClick={() => setEditingServer(true)}>
+                      {t("common.edit")}
+                    </Button>
+                    <Button variant="ghost" size="sm" type="button" onClick={() => void props.store.saveServer(null)}>
+                      {t("common.remove")}
+                    </Button>
+                  </ItemActions>
+                </Item>
+              )}
+            </Show>
+          </ItemGroup>
+        </SettingsSection>
       </details>
       <Show when={editingServer()}>
         <VoiceServerDialog

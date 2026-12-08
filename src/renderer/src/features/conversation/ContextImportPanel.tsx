@@ -4,8 +4,8 @@ import { Button, Textarea } from "@openbot/ui";
 import { useText } from "@openbot/ui/text";
 import { createStore, For, onSettled, Show } from "solid-js";
 import { appPort } from "../../app-port";
-import { ProviderMark } from "./ProviderMark";
 import { type ImportEntry, type ImportProvider, parseImport, redactImportText } from "./context-import";
+import { ProviderMark } from "./ProviderMark";
 
 const SOURCE_OF: Record<ImportProvider, ContextImportSource> = {
   Instinct: "instinct",
@@ -230,15 +230,21 @@ export function ContextImportPanel(props: {
           </div>
         </Show>
         <Show when={state.provider && !state.entries}>
-          <p class="context-import-step">{t("conversation.contextImport.stepSend", { provider: state.provider ?? "" })}</p>
-          <p class="context-import-hint">{t("conversation.contextImport.openManually", { provider: state.provider ?? "" })}</p>
+          <p class="context-import-step">
+            {t("conversation.contextImport.stepSend", { provider: state.provider ?? "" })}
+          </p>
+          <p class="context-import-hint">
+            {t("conversation.contextImport.openManually", { provider: state.provider ?? "" })}
+          </p>
           <p class="context-import-prompt">{promptFor(state.provider)}</p>
           <div class="agent-memory-composer-actions">
             <Button size="sm" variant="default" onClick={() => void copy()}>
               {state.copied ? t("conversation.contextImport.copied") : t("conversation.contextImport.copyPrompt")}
             </Button>
           </div>
-          <p class="context-import-step">{t("conversation.contextImport.stepPaste", { provider: state.provider ?? "" })}</p>
+          <p class="context-import-step">
+            {t("conversation.contextImport.stepPaste", { provider: state.provider ?? "" })}
+          </p>
           <Textarea
             rows={6}
             value={state.pasted}

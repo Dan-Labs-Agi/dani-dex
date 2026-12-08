@@ -655,6 +655,7 @@ export const messages = defineMessages("settings", {
   "settings.hostedServers.plan.pro.name": "Pro",
   "settings.hostedServers.plan.pro.summary": "For many agents and heavy browser work.",
   "settings.voice.dictation.section": "Dictation",
+  "settings.voice.advanced.summary": "Advanced",
   "settings.voice.model.parakeet.description": "Fast. Finds the spoken language itself, in 25 European languages.",
   "settings.voice.model.parakeetUnified.description":
     "Fast. English only. Writes punctuation, with fewer errors than Parakeet TDT.",
