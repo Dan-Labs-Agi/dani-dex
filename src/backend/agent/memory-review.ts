@@ -14,7 +14,7 @@ import {
 } from "@openbot/contracts/ipc";
 import { createOpenBotLogger } from "@openbot/logging";
 import { Deferred, Effect, Exit, Fiber, Schema, Scope } from "effect";
-import type { AgentClient } from "../agent-client";
+import { type AgentClient, AgentProcessExitError } from "../agent-client";
 import { extractJsonObject } from "../structured-output";
 import type { UserBrowsingLog, UserBrowsingStep } from "../user-browsing-log";
 import type { AgentMemories } from "./agent-memories";
@@ -395,15 +395,22 @@ export class MemoryReview {
         skillInput ?? undefined,
         browsing.map((step) => redactedStep(step, options.redact)),
       );
-      const client = yield* Effect.try(() => options.createProfileClient(agent));
-      const answer = yield* options.profileClients.run(client, (cancelled) =>
-        generateTextWithoutTools(
-          client,
-          withBackgroundEffort(model),
-          prompt,
-          cancelled,
-          options.usageObserver(agent, model),
-        ),
+      const answer = yield* Effect.gen(function* () {
+        const client = yield* Effect.try(() => options.createProfileClient(agent));
+        return yield* options.profileClients.run(client, (cancelled) =>
+          generateTextWithoutTools(
+            client,
+            withBackgroundEffort(model),
+            prompt,
+            cancelled,
+            options.usageObserver(agent, model),
+          ),
+        );
+      }).pipe(
+        Effect.retry({
+          while: (error) => error instanceof AgentProcessExitError,
+          times: 1,
+        }),
       );
       const json = yield* Effect.try(() => extractJsonObject(answer));
       const result = yield* Schema.decodeUnknownEffect(MemoryReviewResult)(json);
@@ -516,15 +523,22 @@ export class MemoryReview {
         excerpt.map((message) => redactedMessage(message, options.redact)),
         shown,
       );
-      const client = yield* Effect.try(() => options.createProfileClient(agent));
-      const answer = yield* options.profileClients.run(client, (cancelled) =>
-        generateTextWithoutTools(
-          client,
-          withBackgroundEffort(model),
-          prompt,
-          cancelled,
-          options.usageObserver(agent, model),
-        ),
+      const answer = yield* Effect.gen(function* () {
+        const client = yield* Effect.try(() => options.createProfileClient(agent));
+        return yield* options.profileClients.run(client, (cancelled) =>
+          generateTextWithoutTools(
+            client,
+            withBackgroundEffort(model),
+            prompt,
+            cancelled,
+            options.usageObserver(agent, model),
+          ),
+        );
+      }).pipe(
+        Effect.retry({
+          while: (error) => error instanceof AgentProcessExitError,
+          times: 1,
+        }),
       );
       const written = yield* Schema.decodeUnknownEffect(SkillWriterResult)(
         yield* Effect.try(() => extractJsonObject(answer)),
