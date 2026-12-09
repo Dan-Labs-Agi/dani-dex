@@ -630,11 +630,15 @@ export function ProviderModelPicker(props: ProviderModelPickerProps) {
   };
   const foreignModelName = () =>
     props.modelOptions.find((model) => model.provider === props.foreignProvider && model.id === props.value)?.name;
+  const isFreeAutoValue = (): boolean => /dani[-/]auto$/iu.test(props.value);
   const triggerRailName = (): string =>
-    activeProvider() === CUSTOM_RAIL && endpointOfKey(activeKey())
-      ? entryName(activeKey())
-      : railName(activeProvider(), t);
+    isFreeAutoValue()
+      ? "Dani"
+      : activeProvider() === CUSTOM_RAIL && endpointOfKey(activeKey())
+        ? entryName(activeKey())
+        : railName(activeProvider(), t);
   const triggerModelName = () => {
+    if (isFreeAutoValue()) return t("provider.picker.freeProxy");
     const name = props.foreignProvider === undefined ? selectedModel()?.name : foreignModelName();
     return name ? displayModelName(name, props.value) : friendlyModelId(props.value, t("provider.picker.freeProxy"));
   };
