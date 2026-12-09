@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { isDynamicRecord } from "@openbot/contracts/runtime-values";
 import { createOpenBotLogger } from "@openbot/logging";
 import { parse as parseYaml, stringify as stringifyYaml } from "yaml";
+import { homeSkillRoot } from "./home-skills";
 import { hermesHome } from "./process-confinement";
 
 const logger = createOpenBotLogger("provider-runtime");
@@ -11,6 +12,10 @@ const logger = createOpenBotLogger("provider-runtime");
 export interface HermesAgentSettings {
   readonly coding_context?: "auto" | "focus" | "on" | "off";
   readonly disabled_toolsets?: readonly string[];
+}
+
+export interface HermesSkillSettings {
+  readonly external_dirs?: readonly string[];
 }
 
 export const HERMES_AGENT_SETTINGS = {
@@ -26,9 +31,9 @@ export function hermesSettingsEnvironment(
 ): Readonly<Record<string, string>> {
   if (!directory) return {};
   if (env.HERMES_MANAGED_DIR?.trim() || existsSync(HERMES_SYSTEM_MANAGED_DIR)) return {};
-  const agent = unsetAgentSettings(join(hermesHome(env), "config.yaml"));
-  if (agent === null || Object.keys(agent).length === 0) return {};
-  const content = stringifyYaml({ agent });
+  const managed = unsetManagedSettings(join(hermesHome(env), "config.yaml"), homeSkillRoot());
+  if (managed === null || Object.keys(managed).length === 0) return {};
+  const content = stringifyYaml(managed);
   const folder = join(directory, "hermes-settings", createHash("sha256").update(content).digest("hex").slice(0, 16));
   const path = join(folder, "config.yaml");
   try {
@@ -45,7 +50,11 @@ export function hermesSettingsEnvironment(
   return { HERMES_MANAGED_DIR: folder };
 }
 
-function unsetAgentSettings(path: string): HermesAgentSettings | null {
+/** What the user's own config leaves unset. A skills.external_dirs the user filled in stays theirs. */
+export function unsetManagedSettings(
+  path: string,
+  skillsRoot: string,
+): { agent?: HermesAgentSettings; skills?: HermesSkillSettings } | null {
   let user: unknown;
   try {
     user = parseYaml(readFileSync(path, "utf8")) ?? {};
@@ -55,9 +64,16 @@ function unsetAgentSettings(path: string): HermesAgentSettings | null {
   }
   if (!isDynamicRecord(user)) return null;
   const agent = user.agent ?? {};
-  if (!isDynamicRecord(agent)) return null;
-  return {
+  const skills = user.skills ?? {};
+  if (!isDynamicRecord(agent) || !isDynamicRecord(skills)) return null;
+  const agentSettings: HermesAgentSettings = {
     ...("coding_context" in agent ? {} : { coding_context: HERMES_AGENT_SETTINGS.coding_context }),
     ...("disabled_toolsets" in agent ? {} : { disabled_toolsets: HERMES_AGENT_SETTINGS.disabled_toolsets }),
+  };
+  const dirs = skills.external_dirs;
+  const skillsUnset = dirs === undefined || dirs === null || (Array.isArray(dirs) && dirs.length === 0);
+  return {
+    ...(Object.keys(agentSettings).length > 0 ? { agent: agentSettings } : {}),
+    ...(skillsUnset ? { skills: { external_dirs: [skillsRoot] } } : {}),
   };
 }
