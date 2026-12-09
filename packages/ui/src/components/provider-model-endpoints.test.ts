@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { endpointIdOfModel, isCustomEndpointModel } from "./provider-model-options";
+import { endpointIdOfModel, isCustomEndpointModel, isFreeHarnessModel } from "./provider-model-options";
 
 const ids = new Map([
   ["openrouter-ds31", "hermes"],
@@ -19,5 +19,15 @@ describe("endpoint identity in model ids", () => {
     expect(isCustomEndpointModel("dani" as never, "custom:openrouter-ds31:x/y", ids)).toBe(true);
     expect(isCustomEndpointModel("dani" as never, "custom:unknown:x/y", ids)).toBe(false);
     expect(isCustomEndpointModel("dani" as never, "plain-model", ids)).toBe(false);
+  });
+});
+
+describe("isFreeHarnessModel", () => {
+  it("keeps free and Dani Auto, drops paid provider models", () => {
+    expect(isFreeHarnessModel({ id: "google/gemma-3-27b-it:free", name: "Gemma 3" })).toBe(true);
+    expect(isFreeHarnessModel({ id: "dani-auto", name: "Dani Auto" })).toBe(true);
+    expect(isFreeHarnessModel({ id: "x/y", name: "Flash Free" })).toBe(true);
+    expect(isFreeHarnessModel({ id: "mistralai/mistral-large", name: "Mistral Large" })).toBe(false);
+    expect(isFreeHarnessModel({ id: "freedom-1", name: "Freedom" })).toBe(false);
   });
 });
