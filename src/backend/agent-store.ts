@@ -2186,7 +2186,8 @@ function readableFolders(value: unknown, repair: () => void): string[] {
 /** Hermes is the only harness: an agent on a standalone CLI moves to Hermes with Dani's default model. */
 export function moveToHermes(agent: Pick<StoredAgent, "provider" | "model" | "harnessSwitchedFrom">): void {
   if (!isStandaloneBlockedProvider(agent.provider)) return;
-  agent.harnessSwitchedFrom = agentProviderName(agent.provider);
+  // The "hermes" row is this same harness under its upstream id: nothing to tell the user.
+  if (agent.provider !== "hermes") agent.harnessSwitchedFrom = agentProviderName(agent.provider);
   agent.provider = "dani";
   agent.model = defaultProviderModel("dani");
 }
