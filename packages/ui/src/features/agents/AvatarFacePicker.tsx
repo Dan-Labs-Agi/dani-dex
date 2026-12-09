@@ -1,4 +1,4 @@
-import type { AvatarColor, AvatarHue } from "@openbot/contracts/ipc";
+import { type AvatarColor, type AvatarHue, isChiefOnlyAvatarHue } from "@openbot/contracts/ipc";
 import { Button } from "@openbot/ui";
 import { AVATAR_COLOR_CHOICES, type AvatarColorChoice } from "@openbot/ui/bloub-avatar";
 import { For } from "solid-js";
@@ -40,6 +40,9 @@ export function AvatarFacePicker(props: {
   );
 }
 
+// Purple (Indigo and Violet) is Chief of Staff's colour, so agents are not offered it.
+const AGENT_COLOR_CHOICES = AVATAR_COLOR_CHOICES.filter((choice) => !isChiefOnlyAvatarHue(choice.hue));
+
 export function AvatarColorGrid(props: {
   automaticSelected: boolean;
   isSelected: (option: AvatarColorChoice) => boolean;
@@ -64,7 +67,7 @@ export function AvatarColorGrid(props: {
         >
           <span class="avatar-color-swatch avatar-color-swatch-auto">{t("agentSettings.avatar.autoInitial")}</span>
         </Button>
-        <For each={AVATAR_COLOR_CHOICES}>
+        <For each={AGENT_COLOR_CHOICES}>
           {(option) => (
             <Button
               variant="ghost"
