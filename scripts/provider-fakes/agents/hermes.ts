@@ -134,7 +134,7 @@ serveFakeAcpAgent(
     // The app puts its standing instructions in front of the message. Tests read the message alone.
     const message = text.replace(/^[\s\S]*<\/openbot-developer-instructions>/u, "").trim();
     if (inputsLog) appendFileSync(inputsLog, `${JSON.stringify({ text: message })}\n`);
-    else if (!callMark) logEntry({ event: "prompt", sessionId, text: message });
+    else if (!callMark) logEntry({ event: "prompt", sessionId, text: message, raw: text });
     if (holdMark && message.replace(/<<ARGS[\s\S]*?ARGS>>/gu, "").includes(holdMark)) {
       held.set(sessionId, request);
       return;
