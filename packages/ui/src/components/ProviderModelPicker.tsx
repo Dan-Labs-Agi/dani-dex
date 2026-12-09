@@ -360,6 +360,13 @@ export function ProviderModelPicker(props: ProviderModelPickerProps) {
                 isFreeHarnessModel(option) ||
                 (option.provider === props.provider && option.id === props.value)),
           );
+    if (endpoint === FREE_PROXY_ENDPOINT) {
+      // The Dani rail is one fixed model, the free router. It is not a list and has nothing to change.
+      const auto =
+        shared.find((option) => /dani[-/]auto$/iu.test(option.id)) ??
+        shared.find((option) => /(^|[:/_-])auto$/iu.test(option.id));
+      return auto ? [{ ...auto, name: t("provider.picker.freeProxy") }] : [];
+    }
     const own = entryAccount(key)?.account.models ?? [];
     return own.length ? [...shared, ...own] : shared;
   };
@@ -1244,6 +1251,7 @@ export function ProviderModelPicker(props: ProviderModelPickerProps) {
                         {t("provider.picker.customPending")}
                       </div>
                     </Show>
+                    <Show when={endpointOfKey(key) !== FREE_PROXY_ENDPOINT}>
                     <Input
                       class="provider-model-search"
                       aria-label={t("provider.picker.search")}
@@ -1251,6 +1259,7 @@ export function ProviderModelPicker(props: ProviderModelPickerProps) {
                       value={search()}
                       onValueChange={setSearch}
                     />
+                    </Show>
                     <div class={["provider-model-scroll", fades.classes()]} ref={fades.bind} onScroll={fades.measure}>
                       <Show
                         when={groups().length > 0}
