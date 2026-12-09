@@ -62,6 +62,7 @@ export const listHomeFolderSkills = Effect.fn("SkillFolder.listHomeFolderSkills"
         enabled: true,
         origin: "workspace",
         description: skill.description,
+        ...(skill.manualOnly ? { manualOnly: true } : {}),
         location: `~/${HOME_SKILL_FOLDER}/${skill.slug}`,
       }),
     );

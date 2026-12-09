@@ -122,6 +122,8 @@ export interface InstalledSkill {
   enabled?: boolean;
   origin?: InstalledSkillOrigin;
   description?: string;
+  /** Asked not to be chosen by the model, so the skill router leaves it out. */
+  manualOnly?: boolean;
   location?: string;
   problem?: string;
 }

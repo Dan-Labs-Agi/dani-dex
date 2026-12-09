@@ -18,6 +18,7 @@ export function previewSkillRoute(skills: readonly RouterSkillEntry[], prompt: s
       slug: skill.slug,
       name: skill.slug,
       description: skill.description,
+      ...(skill.manualOnly ? { manualOnly: true } : {}),
       source: "installed",
     })),
   );
