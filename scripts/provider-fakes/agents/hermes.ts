@@ -1,4 +1,4 @@
-import { appendFileSync } from "node:fs";
+import { appendFileSync, readFileSync } from "node:fs";
 import { type AcpParams, type AcpPeer, type AcpRequest, logEntry, serveFakeAcpAgent } from "../acp-agent";
 
 // A stand-in for the Hermes executable. `hermes acp --version` and `hermes --version`
@@ -24,7 +24,19 @@ const MODELS = {
   availableModels: [{ modelId: "dani/auto", name: "Dani Auto" }],
   currentModelId: "dani/auto",
 };
-const replyMs = Number(process.env.FAKE_REPLY_MS ?? 20);
+const controlFile = process.env.FAKE_CONTROL;
+/** FAKE_CONTROL names a JSON file whose turnMs is read at every turn, so a test can change the pace. */
+const replyDelay = (): number => {
+  if (controlFile) {
+    try {
+      const control = JSON.parse(readFileSync(controlFile, "utf8")) as { turnMs?: number };
+      if (typeof control.turnMs === "number") return control.turnMs;
+    } catch {
+      // fall back to FAKE_REPLY_MS
+    }
+  }
+  return Number(process.env.FAKE_REPLY_MS ?? 20);
+};
 const callMark = process.env.FAKE_CALL_MARK;
 // The wrapper script written by installFakeAgent keeps a newline in a mark as backslash and n.
 const holdMark = process.env.FAKE_HOLD_MARK?.replaceAll("\\n", "\n");
@@ -148,13 +160,13 @@ serveFakeAcpAgent(
       const calls = callMark && message.includes(callMark) ? [...message.matchAll(/<<ARGS([\s\S]*?)ARGS>>/gu)] : [];
       const match = calls.at(-1);
       if (!match) {
-        setTimeout(() => finish(peer, request, sessionId), replyMs);
+        setTimeout(() => finish(peer, request, sessionId), replyDelay());
         return;
       }
       const parsed = parseArguments(match[1] ?? "{}");
       if (!parsed) {
         process.stderr.write("fake-hermes: the tool call arguments are not JSON\n");
-        setTimeout(() => finish(peer, request, sessionId), replyMs);
+        setTimeout(() => finish(peer, request, sessionId), replyDelay());
         return;
       }
       const { __tool, __direct: _direct, __twice, ...args } = parsed;
