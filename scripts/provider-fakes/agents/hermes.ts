@@ -118,8 +118,10 @@ serveFakeAcpAgent(
       turns += 1;
       const turnId = `turn-${turns}`;
       const text = (request.params.prompt ?? []).map((block) => block.text ?? "").join("\n");
-      if (inputsLog) appendFileSync(inputsLog, `${JSON.stringify({ text })}\n`);
-      else if (!callMark) logEntry({ event: "prompt", sessionId, text });
+      // The app puts its standing instructions in front of the message. Tests read the message alone.
+      const message = text.replace(/^[\s\S]*<\/openbot-developer-instructions>/u, "").trim();
+      if (inputsLog) appendFileSync(inputsLog, `${JSON.stringify({ text: message })}\n`);
+      else if (!callMark) logEntry({ event: "prompt", sessionId, text: message });
       if (holdMark && text.includes(holdMark)) {
         held.set(sessionId, request);
         return;

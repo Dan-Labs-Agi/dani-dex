@@ -33,6 +33,90 @@ const PERSON = { id: "local", name: "Alex" };
 const LIMITED = { id: "member-limited", name: "Rui" };
 let limitedVisibleAgentId = "";
 
+interface ChannelToolArgs {
+  agentId?: string;
+  taskId?: string;
+  recipientAgentId?: string;
+  task?: string;
+  expectedResult?: string;
+  sourceMessageIds?: string[];
+  dependencies?: string[];
+  instructions?: string;
+  routineId?: string;
+  name?: string;
+  instruction?: string;
+  schedule?: { kind: "daily"; time: string } | { kind: "once"; date: string; time: string };
+  active?: boolean;
+}
+
+interface ToolLog {
+  turnId: string;
+  result: { success: boolean; contentItems: { type: string; text: string }[] } | null;
+  error: unknown;
+}
+
+const report: {
+  calls: { name: string; turnId: string; success: boolean | null; text: string }[];
+  notes: string[];
+  checks: { name: string; passed: boolean }[];
+  passed: boolean;
+  error?: string;
+} = { calls: [], notes: [], checks: [], passed: false };
+
+const unused = () => Effect.die(new Error("Not used by this check."));
+const browser: AgentBrowserHost = {
+  listTabs: () => [],
+  toolCanUseTab: () => false,
+  beginTakeover: unused,
+  endTakeover: () => {},
+  resolveUploadTarget: unused,
+  handleDynamicTool: unused,
+  userControlTabFor: () => null,
+  awaitUserControlRelease: unused,
+  onChanged: () => () => {},
+  onControlChanged: () => () => {},
+  onDocumentChanged: () => () => {},
+  clearControls: () => {},
+  endControl: () => {},
+  close: () => Effect.void,
+  clearAgentSession: () => Effect.void,
+  shareTab: () => undefined,
+  unshareThread: () => undefined,
+  agentTab: () => null,
+};
+
+async function waitFor<T>(label: string, read: () => T | null | undefined | false, timeoutMs = 20_000): Promise<T> {
+  const deadline = Date.now() + timeoutMs;
+  for (;;) {
+    const value = read();
+    if (value) return value;
+    if (Date.now() > deadline) throw new Error(`Timed out waiting for ${label}.`);
+    await new Promise((done) => setTimeout(done, 25));
+  }
+}
+
+function jsonLines<T>(path: string): T[] {
+  let text = "";
+  try {
+    text = readFileSync(path, "utf8");
+  } catch {
+    return [];
+  }
+  return text
+    .split("\n")
+    .slice(0, -1)
+    .filter(Boolean)
+    .map((line) => JSON.parse(line));
+}
+
+const toolLogs = () => jsonLines<ToolLog>(fakeLog);
+const turnInputs = () => jsonLines<{ text: string }>(inputLog).map((entry) => entry.text);
+
+function pass(name: string, condition: boolean, detail?: string) {
+  report.checks.push({ name, passed: condition });
+  assert.ok(condition, detail ? `${name}: ${detail}` : name);
+}
+
 const { installFakeAgent } = await import("./provider-fakes/host");
 await installFakeAgent(fakeHermes, "hermes", {
   FAKE_LOG: fakeLog,
