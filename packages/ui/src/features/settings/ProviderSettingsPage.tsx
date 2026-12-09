@@ -2,6 +2,7 @@ import { ProviderLogo } from "@openbot/brand";
 import {
   isInstallerProvider,
   isManagedRuntimeProvider,
+  isStandaloneBlockedProvider,
   type ManagedProviderId,
 } from "@openbot/contracts/agent-providers";
 import {
@@ -305,7 +306,9 @@ function ProviderList(props: ProviderSettingsPageProps & { onOpen: (id: PageId) 
   const matches = (...texts: (string | null | undefined)[]) =>
     needle() === "" || texts.some((text) => text?.toLowerCase().includes(needle()));
   const shown = createMemo(() =>
-    props.options.filter((option) =>
+    props.options
+      .filter((option) => !isStandaloneBlockedProvider(option.id))
+      .filter((option) =>
       matches(
         option.name,
         summary(option),
