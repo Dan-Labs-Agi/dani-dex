@@ -1,3 +1,4 @@
+import { isChiefSeed } from "@openbot/brand/characters";
 import { createHash, randomUUID } from "node:crypto";
 import { type CopyOptions, createReadStream, promises as nodeFsPromises } from "node:fs";
 import {
@@ -333,6 +334,13 @@ export class AgentStore {
     return agent ? { ...agent } : undefined;
   }
 
+  /** The crown belongs to one agent, the Chief of Staff. Any other agent asking for it gets a random face. */
+  #oneCrown(seed: string, agentId: string): string {
+    if (!isChiefSeed(seed)) return seed;
+    const held = this.#state.agents.some((other) => other.id !== agentId && isChiefSeed(other.avatarSeed));
+    return held ? randomUUID() : seed;
+  }
+
   has(id: string): boolean {
     return this.#state.agents.some((agent) => agent.id === id);
   }
@@ -356,7 +364,7 @@ export class AgentStore {
       if (input.avatarHue !== null && !isAvatarHue(input.avatarHue)) throw new Error("Invalid avatar hue.");
       if (input.avatarColor != null && !isAvatarColor(input.avatarColor)) throw new Error("Invalid avatar color.");
       const record = this.#createRecord(`agent-${randomUUID()}`, name, "", description);
-      record.avatarSeed = input.avatarSeed;
+      record.avatarSeed = this.#oneCrown(input.avatarSeed, record.id);
       record.avatarHue = input.avatarHue;
       applyAvatarColor(record, input.avatarHue, input.avatarColor);
       if (profileOperationId) yield* this.#profileCreationRecovery.begin(record.id, profileOperationId);
@@ -427,7 +435,7 @@ export class AgentStore {
         record.browserProfileId = source.browserProfileId;
         record.ownBrowserSession = true;
       }
-      record.avatarSeed = source.avatarSeed;
+      record.avatarSeed = this.#oneCrown(source.avatarSeed, record.id);
       record.avatarHue = source.avatarHue;
       if (source.avatarColor) record.avatarColor = source.avatarColor;
       if (source.chatColor) record.chatColor = source.chatColor;
@@ -604,7 +612,7 @@ export class AgentStore {
       name: draft.name,
       title: draft.title,
       description: draft.description,
-      avatarSeed: draft.avatarSeed,
+      avatarSeed: this.#oneCrown(draft.avatarSeed, agentId),
       avatarHue: draft.avatarHue,
       avatarUrl: null,
       updatedAt: new Date().toISOString(),
@@ -812,7 +820,7 @@ export class AgentStore {
       }
       if (input.avatarSeed !== undefined) {
         if (!isAvatarSeed(input.avatarSeed)) throw new Error("Invalid avatar seed.");
-        next.avatarSeed = input.avatarSeed;
+        next.avatarSeed = this.#oneCrown(input.avatarSeed, agent.id);
       }
       if (input.avatarHue !== undefined && input.avatarHue !== null && !isAvatarHue(input.avatarHue)) {
         throw new Error("Invalid avatar hue.");
