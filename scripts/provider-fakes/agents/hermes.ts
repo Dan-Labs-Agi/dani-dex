@@ -138,7 +138,9 @@ serveFakeAcpAgent(
       const message = text.replace(/^[\s\S]*<\/openbot-developer-instructions>/u, "").trim();
       if (inputsLog) appendFileSync(inputsLog, `${JSON.stringify({ text: message })}\n`);
       else if (!callMark) logEntry({ event: "prompt", sessionId, text: message, raw: text });
-      if (holdMark && message.replace(/<<ARGS[\s\S]*?ARGS>>/gu, "").includes(holdMark)) {
+      // Earlier messages of the chat are replayed after the channel JSON. Only the assignment in front of it holds a turn.
+      const assignment = message.split('{"channel":')[0] ?? message;
+      if (holdMark && assignment.replace(/<<ARGS[\s\S]*?ARGS>>/gu, "").includes(holdMark)) {
         held.set(sessionId, request);
         return;
       }
