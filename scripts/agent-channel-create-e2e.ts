@@ -41,6 +41,87 @@ const PNG = Buffer.from(
   "base64",
 );
 
+
+interface ChannelToolArgs {
+  channelId?: string;
+  name?: string;
+  title?: string;
+  instructions?: string;
+  memberAgentIds?: string[];
+  addMemberAgentIds?: string[];
+  removeMemberAgentIds?: string[];
+  leadAgentId?: string;
+  icon?: { name: string; hue: number };
+  imagePath?: string;
+  archived?: boolean;
+  query?: string;
+  hue?: number;
+  key?: string;
+}
+
+interface ToolLog {
+  turnId: string;
+  result: { success: boolean; contentItems: { type: string; text: string }[] } | null;
+  error: unknown;
+}
+
+const report: {
+  calls: { name: string; turnId: string; success: boolean | null; text: string }[];
+  checks: { name: string; passed: boolean }[];
+  passed: boolean;
+  error?: string;
+} = { calls: [], checks: [], passed: false };
+
+const unused = () => Effect.die(new Error("Not used by this check."));
+const browser: AgentBrowserHost = {
+  listTabs: () => [],
+  toolCanUseTab: () => false,
+  beginTakeover: unused,
+  endTakeover: () => {},
+  resolveUploadTarget: unused,
+  handleDynamicTool: unused,
+  userControlTabFor: () => null,
+  awaitUserControlRelease: unused,
+  onChanged: () => () => {},
+  onControlChanged: () => () => {},
+  onDocumentChanged: () => () => {},
+  clearControls: () => {},
+  endControl: () => {},
+  close: () => Effect.void,
+  clearAgentSession: () => Effect.void,
+  shareTab: () => undefined,
+  unshareThread: () => undefined,
+  agentTab: () => null,
+};
+
+async function waitFor<T>(label: string, read: () => T | null | undefined | false, timeoutMs = 20_000): Promise<T> {
+  const deadline = Date.now() + timeoutMs;
+  for (;;) {
+    const value = read();
+    if (value) return value;
+    if (Date.now() > deadline) throw new Error(`Timed out waiting for ${label}.`);
+    await new Promise((done) => setTimeout(done, 25));
+  }
+}
+
+function toolLogs(): ToolLog[] {
+  let text = "";
+  try {
+    text = readFileSync(fakeLog, "utf8");
+  } catch {
+    return [];
+  }
+  return text
+    .split("\n")
+    .filter(Boolean)
+    .map((line) => JSON.parse(line));
+}
+
+function pass(name: string, condition: boolean, detail?: string) {
+  report.checks.push({ name, passed: condition });
+  assert.ok(condition, detail ? `${name}: ${detail}` : name);
+}
+
 const { installFakeAgent } = await import("./provider-fakes/host");
 await installFakeAgent(fakeHermes, "hermes", { FAKE_LOG: fakeLog, FAKE_CALL_MARK: CALL_MARK });
 const vault = new VaultService({
