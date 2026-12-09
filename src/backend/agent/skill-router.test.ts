@@ -110,4 +110,9 @@ describe("skill router on the launch catalog", () => {
   it("stems plain word forms the same way", () => {
     expect(tokens("auditing audits audited")).toEqual(tokens("audit audit audit"));
   });
+
+  it("routes a trivial prompt to no skill", () => {
+    for (const prompt of ["Reply with just the word ok.", "ok", "reply ok", "say hi"])
+      expect(routeSkill(index, prompt).chosen).toBeNull();
+  });
 });
