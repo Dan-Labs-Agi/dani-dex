@@ -1,5 +1,5 @@
 import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
-import { isAvatarHue, isAvatarSeed } from "@openbot/contracts/ipc-agent-identity";
+import { isAvatarHue, isAvatarSeed } from "@openbot/contracts/ipc";
 import { TEAM_SHARED_RULES } from "@openbot/contracts/team-templates";
 import {
   BLUEPRINT_PROMPT_MAX,
