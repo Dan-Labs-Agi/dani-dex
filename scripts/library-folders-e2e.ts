@@ -110,8 +110,9 @@ function pass(name: string, condition: boolean, detail?: string) {
 
 const attachedSchema = z.object({
   status: z.literal("attached"),
-  messageId: z.string(),
+  messageId: z.string().nullable(),
   attachments: z.array(z.object({ id: z.string(), name: z.string() })),
+  alreadyShown: z.array(z.object({ id: z.string(), name: z.string() })).optional(),
   folder: z
     .union([
       z.object({ path: z.string(), created: z.boolean() }),
@@ -472,19 +473,24 @@ try {
     true,
   );
   const [retryFirst, retrySecond] = twice;
+  // Over MCP every call has its own call id, so the repeat is answered from the files the turn already showed:
+  // no second message, the same file listed as already shown, and still one stored file and one folder.
+  const retryFile = retryFirst?.attached?.attachments[0]?.id;
   pass(
     "A repeated call gives one message, one file and one folder",
     twice.length === 2 &&
       retryFirst?.attached !== null &&
       retrySecond?.attached !== null &&
-      retryFirst?.attached?.messageId === retrySecond?.attached?.messageId &&
-      retryFirst?.attached?.attachments[0]?.id === retrySecond?.attached?.attachments[0]?.id &&
+      typeof retryFirst?.attached?.messageId === "string" &&
+      retryFile !== undefined &&
+      retrySecond?.attached?.attachments.length === 0 &&
+      retrySecond?.attached?.alreadyShown?.some((shown) => shown.id === retryFile) === true &&
       retrySecond?.attached?.folder !== undefined &&
       "path" in retrySecond.attached.folder &&
       retrySecond.attached.folder.path === "Retry" &&
       storedFileIds().size === filesBefore + 1 &&
       host.stored().folders.filter((folder) => folder.name === "Retry").length === 1 &&
-      host.stored().placement[retryFirst?.attached?.attachments[0]?.id ?? ""] === storedFolder(maker.id, "Retry")?.id,
+      host.stored().placement[retryFile] === storedFolder(maker.id, "Retry")?.id,
     twice.map((result) => result.text).join("\n"),
   );
 
