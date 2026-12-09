@@ -1,8 +1,8 @@
-import { mkdtempSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { unsetManagedSettings } from "./hermes-settings";
+import { ensureUserExternalSkillsDir, hermesIsolationEnvironment, unsetManagedSettings } from "./hermes-settings";
 
 function config(text: string | null): string {
   const path = join(mkdtempSync(join(tmpdir(), "hermes-settings-")), "config.yaml");
@@ -31,5 +31,63 @@ describe("unsetManagedSettings", () => {
 
   it("returns null for a config it cannot read as a map", () => {
     expect(unsetManagedSettings(config("- just\n- a list\n"), "/s")).toBeNull();
+  });
+});
+
+describe("ensureUserExternalSkillsDir", () => {
+  it("creates the file when there is none", () => {
+    const path = config(null);
+    expect(ensureUserExternalSkillsDir(path, "/s")).toBe(true);
+    expect(readFileSync(path, "utf8")).toContain("- /s");
+  });
+
+  it("keeps comments, other keys and the user's own folders", () => {
+    const path = config("# mine\nmodel: x\nskills:\n  external_dirs:\n    - /mine\n");
+    expect(ensureUserExternalSkillsDir(path, "/s")).toBe(true);
+    const text = readFileSync(path, "utf8");
+    expect(text).toContain("# mine");
+    expect(text).toContain("model: x");
+    expect(text).toContain("- /mine");
+    expect(text).toContain("- /s");
+  });
+
+  it("changes nothing when the folder is already listed, and again on a second call", () => {
+    const path = config("skills:\n  external_dirs:\n    - /s\n");
+    expect(ensureUserExternalSkillsDir(path, "/s")).toBe(false);
+    const other = config(null);
+    ensureUserExternalSkillsDir(other, "/s");
+    expect(ensureUserExternalSkillsDir(other, "/s")).toBe(false);
+  });
+
+  it("leaves a file it cannot read as a map alone", () => {
+    const list = config("- a\n- b\n");
+    expect(ensureUserExternalSkillsDir(list, "/s")).toBe(false);
+    expect(readFileSync(list, "utf8")).toBe("- a\n- b\n");
+    const broken = config("a: [unclosed\n");
+    expect(ensureUserExternalSkillsDir(broken, "/s")).toBe(false);
+  });
+});
+
+describe("hermesIsolationEnvironment", () => {
+  it("gives the app its own HERMES_HOME with the skills folder listed, and keeps the shared root", () => {
+    const directory = mkdtempSync(join(tmpdir(), "hermes-isolation-"));
+    const result = hermesIsolationEnvironment({}, directory);
+    expect(result.HERMES_HOME).toBe(join(directory, "hermes-home"));
+    expect(result.DANI_HERMES_ROOT).toBeTruthy();
+    expect(result.DANI_HERMES_ROOT).not.toBe(result.HERMES_HOME);
+    expect(readFileSync(join(directory, "hermes-home", "config.yaml"), "utf8")).toContain(".agents/skills");
+  });
+
+  it("never touches the user's own Hermes config", () => {
+    const user = config("model: mine\n");
+    const directory = mkdtempSync(join(tmpdir(), "hermes-isolation-"));
+    hermesIsolationEnvironment({ HERMES_HOME_UNRELATED: "x" }, directory);
+    expect(readFileSync(user, "utf8")).toBe("model: mine\n");
+  });
+
+  it("respects a HERMES_HOME that was set outside the app, and does nothing without a state directory", () => {
+    const directory = mkdtempSync(join(tmpdir(), "hermes-isolation-"));
+    expect(hermesIsolationEnvironment({ HERMES_HOME: "/elsewhere" }, directory)).toEqual({});
+    expect(hermesIsolationEnvironment({}, undefined)).toEqual({});
   });
 });
