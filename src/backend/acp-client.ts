@@ -2781,6 +2781,7 @@ export class AcpAgentClient extends EventEmitter<ClientEvents> {
       const send = () =>
         Effect.suspend(() => {
           sentAt = Date.now();
+          logger.info("An ACP prompt was sent.", { provider: this.provider, turnId: turn.id, sessionId: thread.id });
           return this.#sendPrompt(thread, turn, prompt, params);
         });
       let sent = yield* send();
@@ -4001,6 +4002,12 @@ export class AcpAgentClient extends EventEmitter<ClientEvents> {
         continue;
       }
       this.emit("diagnostic", `${this.#label} sent nothing for ${silentFor} ms; ending turn ${turn.id}.`);
+      logger.warn("An ACP turn went silent and is ended so the queue can move on.", {
+        provider: this.provider,
+        turnId: turn.id,
+        silentMs: silentFor,
+        limitMs: silenceLimit,
+      });
       turn.stallCancel = "waiting";
       yield* providerCall(() => this.#sessionConnection(thread).cancel({ sessionId: thread.id })).pipe(Effect.ignore);
       if (turn.task) yield* Fiber.await(turn.task).pipe(Effect.timeoutOption(Math.min(ACP_STOP_GRACE_MS, limit)));

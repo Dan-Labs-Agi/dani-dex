@@ -429,6 +429,9 @@ const HERMES_MCP_SERVER_LIMIT = 16;
 const HERMES_SESSION_MCP_SINCE = "0.22.3";
 
 /** A second session/prompt while Hermes runs is steered into the run (agent.steer), else it waits in the queue. */
+/** A Hermes turn that sends nothing for this long is ended and failed, so a hung upstream never wedges the queue. */
+const HERMES_TURN_STALL_MS = 120_000;
+
 const HERMES_STEER_SINCE = "0.22.0";
 
 export const HERMES_ACP_FLAVOR: AcpFlavor = {
@@ -440,6 +443,7 @@ export const HERMES_ACP_FLAVOR: AcpFlavor = {
   sessionBusy: hermesSessionBusy,
   steerByPromptSince: HERMES_STEER_SINCE,
   steersBeforeAnswer: true,
+  turnStallMs: HERMES_TURN_STALL_MS,
   configConflict: hermesRevisionConflict,
   mcpServerLimit: HERMES_MCP_SERVER_LIMIT,
   sessionProcessesBefore: HERMES_SESSION_MCP_SINCE,
@@ -604,6 +608,7 @@ const CUSTOM_AGENT_FLAVORS: Readonly<Partial<Record<string, AcpFlavor>>> = {
     sessionBusy: hermesSessionBusy,
     steerByPromptSince: HERMES_STEER_SINCE,
     steersBeforeAnswer: true,
+    turnStallMs: HERMES_TURN_STALL_MS,
     configConflict: hermesRevisionConflict,
     mcpServerLimit: HERMES_MCP_SERVER_LIMIT,
     sessionProcessesBefore: HERMES_SESSION_MCP_SINCE,
