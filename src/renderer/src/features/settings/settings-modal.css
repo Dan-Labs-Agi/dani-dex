@@ -147,12 +147,93 @@
 }
 
 .settings-skill-router-result {
-  margin-top: 10px;
-  padding: 10px 12px;
-  border-radius: 8px;
-  background: color-mix(in srgb, currentColor 6%, transparent);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 12px;
 }
 
-.settings-skill-router-result[data-chosen="true"] {
-  background: color-mix(in srgb, var(--accent, currentColor) 14%, transparent);
+.settings-skill-router-winner {
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 1px solid color-mix(in srgb, #2fb36d 55%, transparent);
+  background: color-mix(in srgb, #2fb36d 12%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, #2fb36d 10%, transparent);
+}
+
+.settings-skill-router-winner-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.settings-skill-router-verdict {
+  font-weight: 600;
+  font-size: 1.05em;
+}
+
+.settings-skill-router-blurb {
+  margin: 8px 0 10px;
+  opacity: 0.8;
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.settings-skill-router-words {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.settings-skill-router-word {
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.85em;
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+
+.settings-skill-router-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.settings-skill-router-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: color-mix(in srgb, currentColor 5%, transparent);
+}
+
+.settings-skill-router-slug {
+  font-weight: 500;
+}
+
+.settings-skill-router-matched {
+  margin-left: auto;
+  opacity: 0.6;
+  font-size: 0.85em;
+  text-align: right;
+}
+
+.settings-skill-router-pill {
+  min-width: 3.2em;
+  padding: 2px 8px;
+  border-radius: 999px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.85em;
+  background: color-mix(in srgb, currentColor 14%, transparent);
+}
+
+.settings-skill-router-pill[data-strong="true"] {
+  background: #2fb36d;
+  color: #04210f;
+  font-weight: 600;
 }

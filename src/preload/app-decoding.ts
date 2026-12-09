@@ -351,7 +351,7 @@ export function decodeLaunchCatalog(value: unknown): LaunchCatalogResult {
 function decodeRouterSkillEntry(value: unknown): RouterSkillEntry {
   const entry = decodeRecord(value, "router skill");
   if (typeof entry.slug !== "string" || typeof entry.description !== "string") throw new Error("Invalid router skill.");
-  return { slug: entry.slug, description: entry.description };
+  return { slug: entry.slug, description: entry.description, ...(entry.manualOnly === true ? { manualOnly: true } : {}) };
 }
 
 export function decodeRouterSkills(value: unknown): RouterSkillEntry[] {

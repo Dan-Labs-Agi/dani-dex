@@ -2,6 +2,8 @@
 export interface RouterSkillEntry {
   slug: string;
   description: string;
+  /** Only the user calls this skill. The router never picks it. */
+  manualOnly?: boolean;
 }
 
 export interface RouterPreviewCandidate extends RouterSkillEntry {

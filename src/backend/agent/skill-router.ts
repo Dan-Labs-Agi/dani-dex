@@ -10,6 +10,8 @@ export interface RouterSkill {
   description: string;
   category?: string;
   tags?: readonly string[];
+  /** Asked not to be picked by the model, so it is never routed. */
+  manualOnly?: boolean;
   /** Where it came from: "marketplace", "installed", "local", "workspace" or "catalog". */
   source: string;
 }
@@ -103,7 +105,7 @@ export function buildRouterIndex(skills: readonly RouterSkill[]): RouterIndex {
   const seen = new Set<string>();
   const docs: Doc[] = [];
   for (const skill of skills) {
-    if (seen.has(skill.id)) continue;
+    if (seen.has(skill.id) || skill.manualOnly) continue;
     seen.add(skill.id);
     const freq = new Map<string, number>();
     const forms = new Map<string, string>();
