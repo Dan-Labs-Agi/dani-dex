@@ -966,9 +966,12 @@ export class ProviderRuntime implements ProviderPort {
   }).bind(this);
 
   listModels(): AgentModelOption[] {
-    return this.#modelCatalog
-      .list()
-      .filter((model) => !this.#off.has(model.provider) && !isStandaloneBlockedProvider(model.provider));
+    return this.listMediaModels().filter((model) => !isStandaloneBlockedProvider(model.provider));
+  }
+
+  /** Media nodes still make images with a ChatGPT account, so they see the standalone CLI's models too. */
+  listMediaModels(): AgentModelOption[] {
+    return this.#modelCatalog.list().filter((model) => !this.#off.has(model.provider));
   }
 
   readonly refreshModels = Effect.fn("ProviderRuntime.refreshModels")(function* (this: ProviderRuntime) {
