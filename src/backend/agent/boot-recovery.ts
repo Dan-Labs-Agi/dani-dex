@@ -542,6 +542,13 @@ export class BootRecovery {
                 logger.warn("A provider history read timed out.", { provider: session.provider, agentId: agent.id });
                 return;
               }
+              if (containsCause(failure, isAcpSessionNotFound)) {
+                logger.info("The agent no longer has this session. Skipping its history.", {
+                  provider: session.provider,
+                  agentId: agent.id,
+                });
+                return;
+              }
               if (containsCause(failure, isAcpInternalError)) {
                 logger.warn("A provider history read failed inside the agent. Retrying on the next boot.", {
                   provider: session.provider,
@@ -635,7 +642,10 @@ class BootRecoveryFailed extends Schema.TaggedError<BootRecoveryFailed>()("BootR
 const { sync: recoveryStep, rewrap: toBootRecoveryFailed } = causeHelpers(BootRecoveryFailed);
 
 function unreadableHistory(failure: unknown): boolean {
-  return containsCause(failure, (cause) => cause instanceof LineTooLongError || missingHistory(cause));
+  return containsCause(
+    failure,
+    (cause) => cause instanceof LineTooLongError || missingHistory(cause) || isAcpSessionNotFound(cause),
+  );
 }
 
 /** The agent answered the history read with the JSON-RPC "Internal error" (-32603): nothing the user can act on. */
@@ -644,6 +654,14 @@ export function isAcpInternalError(cause: unknown): boolean {
   const code = "code" in cause ? cause.code : undefined;
   const message = "message" in cause ? cause.message : undefined;
   return code === -32603 && typeof message === "string" && /^Internal error\b/u.test(message);
+}
+
+/** session/load on an id the agent no longer holds (a previous home): -32002, or the not_found detail. */
+export function isAcpSessionNotFound(cause: unknown): boolean {
+  if (typeof cause !== "object" || cause === null) return false;
+  const code = "code" in cause ? cause.code : undefined;
+  const data = "data" in cause && typeof cause.data === "object" && cause.data !== null ? cause.data : null;
+  return code === -32002 || (data !== null && "details" in data && data.details === "not_found");
 }
 
 function missingHistory(cause: unknown): boolean {

@@ -143,6 +143,13 @@ interface ManagedModelConfig {
     readonly default: string;
   };
   readonly skills: { readonly external_dirs: readonly string[] };
+  /** The v12 dict Hermes merges for session model resolution; the legacy list below alone misses old sessions. */
+  readonly providers?: Readonly<
+    Record<
+      string,
+      { readonly name: string; readonly base_url: string; readonly api: string; readonly api_key?: string }
+    >
+  >;
   readonly custom_providers?: readonly {
     readonly name: string;
     readonly base_url: string;
@@ -169,6 +176,17 @@ function managedModelConfig(
     },
     ...(customProviders.length > 0
       ? {
+          providers: Object.fromEntries(
+            customProviders.map((provider) => [
+              provider.name,
+              {
+                name: provider.name,
+                base_url: provider.baseUrl,
+                api: provider.baseUrl,
+                ...(provider.apiKey ? { api_key: provider.apiKey } : {}),
+              },
+            ]),
+          ),
           custom_providers: customProviders.map((provider) => ({
             name: provider.name,
             base_url: provider.baseUrl,
