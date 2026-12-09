@@ -32,6 +32,11 @@ function standsInForHermes(value: unknown, protocol: number): boolean {
   return known !== undefined && typeof value === "string" && HERMES_PROVIDERS.includes(value) && !known.includes(value);
 }
 
+/** The agent as an older peer will see it, with Dani shown as a provider that peer can render. */
+export function agentForPeer<T extends { provider: string }>(agent: T, protocol: number): T {
+  return standsInForHermes(agent.provider, protocol) ? { ...agent, provider: STAND_IN_PROVIDER } : agent;
+}
+
 export function isPeerHiddenProvider(value: unknown, protocol: number): boolean {
   const known = knownProviders(protocol);
   return (
