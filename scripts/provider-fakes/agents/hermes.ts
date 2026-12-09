@@ -1,20 +1,102 @@
-import { logEntry, serveFakeAcpAgent } from "../acp-agent";
+import { appendFileSync } from "node:fs";
+import { type AcpParams, type AcpPeer, type AcpRequest, logEntry, serveFakeAcpAgent } from "../acp-agent";
 
 // A stand-in for the Hermes executable. `hermes acp --version` and `hermes --version`
 // print a version; every other launch serves ACP on stdio and answers each prompt.
+//
+// Environment:
+//   FAKE_LOG        JSONL log. Each prompt is logged as {event: "prompt", sessionId, text} unless FAKE_INPUTS or FAKE_CALL_MARK is set.
+//                   Each tool call is logged as {turnId, result: {success, contentItems}, error}.
+//   FAKE_INPUTS     optional JSONL log of {text} per prompt, when FAKE_LOG is kept for tool results only.
+//   FAKE_CALL_MARK  a prompt holding this text and <<ARGS{"__tool": "...", ...}ARGS>> calls that tool on the
+//                   app's "openbot" MCP server and answers once the call returns.
+//   FAKE_HOLD_MARK  a prompt holding this text never answers (until cancelled).
+//   FAKE_DEFAULT_TOOL  the tool to call when the ARGS carry no __tool.
+//   FAKE_REPLY_MS   reply delay in ms (default 20).
 if (process.argv.includes("--version")) {
   process.stdout.write("Hermes Agent v0.22.7\n");
   process.exit(0);
 }
+
+type Server = NonNullable<AcpParams["mcpServers"]>[number];
 
 const MODELS = {
   availableModels: [{ modelId: "dani/auto", name: "Dani Auto" }],
   currentModelId: "dani/auto",
 };
 const replyMs = Number(process.env.FAKE_REPLY_MS ?? 20);
-let count = 0;
+const callMark = process.env.FAKE_CALL_MARK;
+const holdMark = process.env.FAKE_HOLD_MARK;
+const inputsLog = process.env.FAKE_INPUTS;
+const logFile = process.env.FAKE_LOG;
+const servers = new Map<string, Server[]>();
+const held = new Map<string, AcpRequest>();
+let peerOf: AcpPeer | undefined;
+let sessions = 0;
+let turns = 0;
 
-serveFakeAcpAgent({
+function logResult(entry: object): void {
+  if (logFile) appendFileSync(logFile, `${JSON.stringify(entry)}\n`);
+}
+
+function parseBody(text: string): { result?: { isError?: boolean; content?: { type: string; text?: string }[] }; error?: unknown } {
+  return JSON.parse(text.startsWith("{") ? text : (/^data: (.*)$/mu.exec(text)?.[1] ?? "{}"));
+}
+
+async function mcp(server: Server, method: string, id: number, params: object): Promise<ReturnType<typeof parseBody>> {
+  const headers: Record<string, string> = {
+    "content-type": "application/json",
+    accept: "application/json, text/event-stream",
+  };
+  for (const header of server.headers ?? []) headers[header.name] = header.value;
+  const response = await fetch(server.url ?? "", {
+    method: "POST",
+    headers,
+    body: JSON.stringify({ jsonrpc: "2.0", id, method, params }),
+  });
+  return parseBody(await response.text());
+}
+
+async function callTool(sessionId: string, name: string, args: object, turnId: string): Promise<void> {
+  const server = (servers.get(sessionId) ?? []).find((entry) => entry.type === "http" && entry.name === "openbot");
+  if (!server) {
+    logResult({ turnId, result: null, error: "The session has no openbot MCP server." });
+    return;
+  }
+  await mcp(server, "initialize", 1, {
+    protocolVersion: "2025-06-18",
+    capabilities: {},
+    clientInfo: { name: "fake-hermes", version: "1" },
+  });
+  let answer = await mcp(server, "tools/call", 2, { name, arguments: args });
+  if (answer.error && !answer.result) answer = await mcp(server, "tools/call", 3, { name: `openbot.${name}`, arguments: args });
+  if (!answer.result) {
+    logResult({ turnId, result: null, error: answer.error ?? "no result" });
+    return;
+  }
+  logResult({
+    turnId,
+    result: {
+      success: answer.result.isError !== true,
+      contentItems: (answer.result.content ?? []).map((item) => ({ type: "inputText", text: item.text ?? "" })),
+    },
+    error: null,
+  });
+}
+
+function finish(peer: AcpPeer, request: AcpRequest, sessionId: string): void {
+  peer.say(sessionId, "Done.");
+  peer.reply(request, { stopReason: "end_turn" });
+}
+
+const open = (request: AcpRequest, peer: AcpPeer, sessionId: string) => {
+  peerOf = peer;
+  servers.set(sessionId, request.params.mcpServers ?? []);
+  peer.reply(request, request.method === "session/new" ? { sessionId, models: MODELS } : { models: MODELS });
+};
+
+serveFakeAcpAgent(
+  {
   initialize: (request, peer) =>
     peer.reply(request, {
       protocolVersion: 1,
@@ -23,16 +105,40 @@ serveFakeAcpAgent({
       authMethods: [],
     }),
   "session/new": (request, peer) => {
-    count += 1;
-    peer.reply(request, { sessionId: `hermes-${process.pid}-${count}`, models: MODELS });
+    sessions += 1;
+    open(request, peer, `hermes-${process.pid}-${sessions}`);
   },
+  "session/load": (request, peer) => open(request, peer, request.params.sessionId ?? ""),
   "session/prompt": (request, peer) => {
     const sessionId = request.params.sessionId ?? "";
+    turns += 1;
+    const turnId = `turn-${turns}`;
     const text = (request.params.prompt ?? []).map((block) => block.text ?? "").join("\n");
-    logEntry({ event: "prompt", sessionId, text });
-    setTimeout(() => {
-      peer.say(sessionId, "Done.");
-      peer.reply(request, { stopReason: "end_turn" });
-    }, replyMs);
+    if (inputsLog) appendFileSync(inputsLog, `${JSON.stringify({ text })}\n`);
+    else if (!callMark) logEntry({ event: "prompt", sessionId, text });
+    if (holdMark && text.includes(holdMark)) {
+      held.set(sessionId, request);
+      return;
+    }
+    const calls = callMark && text.includes(callMark) ? [...text.matchAll(/<<ARGS([\s\S]*?)ARGS>>/gu)] : [];
+    const match = calls.at(-1);
+    if (!match) {
+      setTimeout(() => finish(peer, request, sessionId), replyMs);
+      return;
+    }
+    const { __tool, ...args } = JSON.parse((match[1] ?? "{}").replace(/\\"/gu, '"')) as Record<string, unknown>;
+    if (args.taskId === "$CURRENT_TASK") args.taskId = /"task":\{[^}]*?"id":"([^"]+)"/u.exec(text)?.[1];
+    const tool = typeof __tool === "string" ? __tool : (process.env.FAKE_DEFAULT_TOOL ?? "");
+    void callTool(sessionId, tool, args, turnId).then(() => finish(peer, request, sessionId));
   },
-});
+  },
+  {
+    onNotification: (method, params) => {
+      if (method !== "session/cancel") return;
+      const sessionId = params.sessionId ?? "";
+      const prompt = held.get(sessionId);
+      held.delete(sessionId);
+      if (prompt) peerOf?.reply(prompt, { stopReason: "cancelled" });
+    },
+  },
+);
