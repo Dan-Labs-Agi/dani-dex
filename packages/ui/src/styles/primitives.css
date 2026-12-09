@@ -1805,6 +1805,9 @@ html.ui-textarea-resizing {
 
 .ui-error-reference {
   display: flex;
+  flex-wrap: wrap;
+  min-width: 0;
+  max-width: 100%;
   align-items: center;
   gap: var(--openbot-space-1);
   margin-top: var(--openbot-space-0-5);
@@ -1816,7 +1819,9 @@ html.ui-textarea-resizing {
   font-size: var(--openbot-text-xs);
   line-height: var(--openbot-leading-sm);
   user-select: text;
+  min-width: 0;
   overflow-wrap: anywhere;
+  word-break: break-all;
 }
 
 .ui-toaster [data-sonner-toast][data-type="success"] {
