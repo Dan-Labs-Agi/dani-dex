@@ -9,10 +9,27 @@ describe("endpointBrand", () => {
     expect(endpointBrand({ name: "Kimi", baseUrl: "https://api.moonshot.ai/v1" })).toBe("kimi");
   });
 
-  it("falls back to the model ids when host and name say nothing", () => {
+  it("never takes the logo from the model ids an endpoint serves", () => {
     expect(
       endpointBrand({ name: "Work proxy", baseUrl: "https://llm.internal.example/v1", models: [{ id: "deepseek-chat" }] }),
-    ).toBe("deepseek");
+    ).toBeNull();
+    expect(
+      endpointBrand({
+        name: "NVIDIA NIM",
+        baseUrl: "https://integrate.api.nvidia.com/v1",
+        models: [{ id: "deepseek-ai/deepseek-r1" }, { id: "moonshotai/kimi-k2" }],
+      }),
+    ).toBeNull();
+  });
+
+  it("keeps OpenRouter's own logo when it serves other makers' models", () => {
+    expect(
+      endpointBrand({
+        name: "OpenRouter",
+        baseUrl: "https://openrouter.ai/api/v1",
+        models: [{ id: "deepseek/deepseek-chat" }, { id: "anthropic/claude-sonnet" }],
+      }),
+    ).toBe("openrouter");
   });
 
   it("never returns the app's own marks, and returns null for an unknown brand such as NIM", () => {

@@ -29,14 +29,14 @@ function hostOf(baseUrl: string): string {
 }
 
 /**
- * The logo of the company behind a custom endpoint, from its host and name first, then its model ids.
+ * The logo of the company behind a custom endpoint, from its host and name only, never from its model ids.
  * Null when it is not a brand we have a logo for: the picker then shows a monogram of the endpoint's own name.
  */
 export function endpointBrand(endpoint: EndpointBrandInput): ProviderLogoVariant | null {
   const identity = `${hostOf(endpoint.baseUrl)} ${endpoint.name}`;
   for (const [pattern, brand] of BRANDS) if (pattern.test(identity)) return brand;
-  const models = (endpoint.models ?? []).map((model) => model.id).join(" ");
-  for (const [pattern, brand] of BRANDS) if (pattern.test(models)) return brand;
+  // Model ids say who made a model, not who serves it: NVIDIA NIM and OpenRouter both list deepseek and kimi models.
+  // Showing the model maker's mark for the serving endpoint put a different provider's logo in the picker.
   return null;
 }
 
