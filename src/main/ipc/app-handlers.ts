@@ -73,7 +73,9 @@ function inputTap(): InputTapService {
     helperPath: () =>
       app.isPackaged
         ? join(process.resourcesPath, "input-tap", "dani-input-tap")
-        : resolve(__dirname, "../../resources/input-tap/dani-input-tap"),
+        : process.platform === "linux"
+          ? resolve(__dirname, "../../native/input-tap-linux/dani_input_tap.py")
+          : resolve(__dirname, "../../resources/input-tap/dani-input-tap"),
   });
   return tapService;
 }

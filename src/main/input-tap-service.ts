@@ -8,7 +8,7 @@ type Spawn = (path: string) => ChildProcessWithoutNullStreams;
 
 const READY_TIMEOUT_MS = 5_000;
 
-/** Runs the macOS input tap helper while a Teach recording is open and stores what the user does. */
+/** Runs the input tap helper (macOS Swift, Linux X11 Python) while a Teach recording is open and stores what the user does. */
 export class InputTapService {
   readonly #store: TeachTraceStore;
   readonly #helperPath: () => string;
@@ -36,7 +36,8 @@ export class InputTapService {
   }
 
   async start(traceId: string): Promise<TeachCaptureStatus> {
-    if (this.#platform !== "darwin") return this.#set({ state: "unsupported", steps: 0, reason: "macOS only" });
+    if (this.#platform !== "darwin" && this.#platform !== "linux")
+      return this.#set({ state: "unsupported", steps: 0, reason: "macOS and Linux (X11) only" });
     if (this.#child) await this.stop();
     const trace = await this.#store.get(traceId);
     if (trace.status !== "recording") throw new Error("This recording is finished.");
@@ -60,7 +61,12 @@ export class InputTapService {
         } else if (event.t === "error") {
           clearTimeout(timer);
           this.#set({
-            state: event.reason === "accessibility_denied" ? "accessibility_denied" : "error",
+            state:
+              event.reason === "accessibility_denied"
+                ? "accessibility_denied"
+                : event.reason === "wayland_unsupported"
+                  ? "unsupported"
+                  : "error",
             traceId,
             steps: this.#status.steps,
             reason: event.reason,
