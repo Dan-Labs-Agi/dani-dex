@@ -10,7 +10,6 @@ import {
   type AgentModelId,
   type AgentProviderId,
   type AgentProviderStatus,
-  agentProviderName,
   type ClaudeCompactWindowSetting,
   type CustomProviderSummary,
   claudeCompactWindowSizes,
@@ -2556,10 +2555,6 @@ function CustomEndpointsPage(props: ProviderSettingsPageProps) {
     if (ready() || turnOnOffered() || (!props.onDownloadProvider && !props.onCancelProviderDownload)) return undefined;
     return customEngineDownloadAction(engine());
   };
-  const runsOn = (endpoint: CustomProviderSummary) =>
-    t("customProvider.list.runsOn", {
-      name: agentProviderName(endpoint.harness ?? DEFAULT_CUSTOM_PROVIDER_HARNESS),
-    });
   const [confirming, setConfirming] = createSignal<CustomProviderSummary | null>(null);
   return (
     <>
@@ -2656,7 +2651,6 @@ function CustomEndpointsPage(props: ProviderSettingsPageProps) {
                         count: endpoint().models.length,
                       })}
                       {endpoint().hasApiKey ? ` · ${t("customProvider.list.apiKeySaved")}` : ""}
-                      {props.customProviderHarnesses ? ` · ${runsOn(endpoint())}` : ""}
                     </ItemDescription>
                   </ItemContent>
                   <Show when={props.onEditCustomProvider || props.onRemoveCustomProvider}>

@@ -1,4 +1,4 @@
-import { ProviderLogo } from "@openbot/brand";
+import { endpointBrand, endpointMonogram, ProviderLogo } from "@openbot/brand";
 import type {
   AccountUsage,
   AccountUsageWindow,
@@ -357,6 +357,17 @@ export function ProviderModelPicker(props: ProviderModelPickerProps) {
   };
   const endpointName = (id: string): string =>
     props.customProviders?.find((endpoint) => endpoint.id === id)?.name ?? id;
+  const KeyMark = (markProps: { railKey: RailKey; rail: RailId; large?: boolean }) => {
+    const endpoint = () => {
+      const id = endpointOfKey(markProps.railKey);
+      return id ? props.customProviders?.find((candidate) => candidate.id === id) : undefined;
+    };
+    return (
+      <Show when={endpoint()} fallback={<ProviderMark provider={markProps.rail} large={markProps.large} />}>
+        {(summary) => <EndpointMark endpoint={summary()} large={markProps.large} />}
+      </Show>
+    );
+  };
   const entryName = (key: RailKey): string => {
     const endpoint = endpointOfKey(key);
     if (endpoint) return endpointName(endpoint);
@@ -672,7 +683,7 @@ export function ProviderModelPicker(props: ProviderModelPickerProps) {
                       when={props.foreignProvider === undefined}
                       fallback={<ProviderLogo provider="unknown" class="provider-model-mark" />}
                     >
-                      <ProviderMark provider={provider()} />
+                      <KeyMark railKey={activeKey()} rail={provider()} />
                     </Show>
                   </span>
                 );
@@ -778,7 +789,7 @@ export function ProviderModelPicker(props: ProviderModelPickerProps) {
                               if (next) providerButtons.get(next)?.focus();
                             }}
                           >
-                            <ProviderMark provider={provider} large />
+                            <KeyMark railKey={key} rail={provider} large />
                             <Show when={account()}>
                               {(entry) => (
                                 <span class="provider-model-rail-account" aria-hidden="true">
@@ -1565,6 +1576,24 @@ const CLAUDE_EFFORT_LEVELS: AgentReasoningEffort[] = ["low", "medium", "high", "
 
 export function reasoningLabel(effort: AgentReasoningEffort, t: AppTranslate = currentText().t): string {
   return t(REASONING_LABEL[effort]);
+}
+
+/** A custom endpoint gets the logo of its own brand, or a monogram of its name. Never the app's mark. */
+function EndpointMark(props: { endpoint: CustomProviderSummary; large?: boolean }) {
+  const classes = () => cx("provider-model-mark", props.large && "provider-model-mark-large");
+  const brand = () => endpointBrand(props.endpoint);
+  return (
+    <Show
+      when={brand()}
+      fallback={
+        <span class={cx(classes(), "provider-model-monogram")} aria-hidden="true">
+          {endpointMonogram(props.endpoint.name)}
+        </span>
+      }
+    >
+      {(variant) => <ProviderLogo provider={variant()} class={classes()} />}
+    </Show>
+  );
 }
 
 function ProviderMark(props: { provider: RailId; large?: boolean }) {
