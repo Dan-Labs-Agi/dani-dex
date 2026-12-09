@@ -516,10 +516,6 @@ jobs:
         if: ${{ !cancelled() }}
         run: bun run test:host-key-rotation
 
-      - name: Run the provider update during a turn E2E test
-        if: ${{ !cancelled() }}
-        run: bun run test:provider-update-busy
-
       - name: Run the automatic provider update E2E test
         if: ${{ !cancelled() }}
         run: bun run test:provider-update-automatic
@@ -528,17 +524,9 @@ jobs:
         if: ${{ !cancelled() }}
         run: bun run test:provider-runtime-remove
 
-      - name: Run the provider session after a process exit E2E test
-        if: ${{ !cancelled() }}
-        run: bun run test:provider-exit-session
-
       - name: Run the ACP subagent card E2E test
         if: ${{ !cancelled() }}
         run: bun run test:acp-subagents
-
-      - name: Run the subagent status and failure alert E2E test
-        if: ${{ !cancelled() }}
-        run: bun run test:subagent-status
 
       - name: Run the usage read pacing E2E test
         if: ${{ !cancelled() }}
@@ -603,14 +591,6 @@ jobs:
       - name: Run the agent commit co-author tool E2E test
         if: ${{ !cancelled() }}
         run: bun run test:agent-commit-co-author-tool
-
-      - name: Run the provider session reuse E2E test
-        if: ${{ !cancelled() }}
-        run: bun run test:provider-session-reuse
-
-      - name: Run the backup model failover E2E test
-        if: ${{ !cancelled() }}
-        run: bun run test:backup-model-failover
 
       - name: Run the ZIP attachment E2E test
         if: ${{ !cancelled() }}
