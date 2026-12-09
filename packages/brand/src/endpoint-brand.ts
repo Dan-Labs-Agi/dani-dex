@@ -8,6 +8,7 @@ export interface EndpointBrandInput {
 
 /** Order matters: the first row whose pattern matches the endpoint's host, name or model ids wins. */
 const BRANDS: readonly (readonly [RegExp, ProviderLogoVariant])[] = [
+  [/nvidia/iu, "nvidia"],
   [/openrouter/iu, "openrouter"],
   [/deepseek/iu, "deepseek"],
   [/anthropic|claude/iu, "claude"],
@@ -42,7 +43,10 @@ export function endpointBrand(endpoint: EndpointBrandInput): ProviderLogoVariant
 
 /** One or two capitals from the endpoint's name, e.g. "NVIDIA NIM" gives "NN", "Groq" gives "G". */
 export function endpointMonogram(name: string): string {
-  const words = name.trim().split(/[^\p{L}\p{N}]+/u).filter((word) => word !== "");
+  const words = name
+    .trim()
+    .split(/[^\p{L}\p{N}]+/u)
+    .filter((word) => word !== "");
   const letters = words.length > 1 ? words.slice(0, 2).map((word) => word[0]) : [words[0]?.[0]];
   const text = letters.filter((letter): letter is string => letter !== undefined).join("");
   return text === "" ? "?" : text.toUpperCase();

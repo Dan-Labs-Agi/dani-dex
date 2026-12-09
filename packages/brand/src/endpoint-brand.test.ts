@@ -11,7 +11,11 @@ describe("endpointBrand", () => {
 
   it("never takes the logo from the model ids an endpoint serves", () => {
     expect(
-      endpointBrand({ name: "Work proxy", baseUrl: "https://llm.internal.example/v1", models: [{ id: "deepseek-chat" }] }),
+      endpointBrand({
+        name: "Work proxy",
+        baseUrl: "https://llm.internal.example/v1",
+        models: [{ id: "deepseek-chat" }],
+      }),
     ).toBeNull();
     expect(
       endpointBrand({
@@ -19,7 +23,7 @@ describe("endpointBrand", () => {
         baseUrl: "https://integrate.api.nvidia.com/v1",
         models: [{ id: "deepseek-ai/deepseek-r1" }, { id: "moonshotai/kimi-k2" }],
       }),
-    ).toBeNull();
+    ).toBe("nvidia");
   });
 
   it("keeps OpenRouter's own logo when it serves other makers' models", () => {
@@ -32,9 +36,15 @@ describe("endpointBrand", () => {
     ).toBe("openrouter");
   });
 
-  it("never returns the app's own marks, and returns null for an unknown brand such as NIM", () => {
-    const nim = endpointBrand({ name: "NVIDIA NIM", baseUrl: "https://integrate.api.nvidia.com/v1", models: [] });
-    expect(nim).toBeNull();
+  it("brands NVIDIA NIM from its host and name", () => {
+    expect(endpointBrand({ name: "NVIDIA NIM", baseUrl: "https://integrate.api.nvidia.com/v1", models: [] })).toBe(
+      "nvidia",
+    );
+  });
+
+  it("never returns the app's own marks, and returns null for an unknown brand", () => {
+    const unknown = endpointBrand({ name: "Acme Inference", baseUrl: "https://llm.acme.example/v1", models: [] });
+    expect(unknown).toBeNull();
     for (const endpoint of [
       { name: "Dani Free", baseUrl: "http://127.0.0.1:4187/v1" },
       { name: "x", baseUrl: "not a url" },
