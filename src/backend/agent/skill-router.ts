@@ -165,7 +165,8 @@ export function routeSkill(index: RouterIndex, prompt: string, options: RouterOp
   if (top.score < threshold) return { chosen: null, candidates, declined: "low-score" };
   const next = candidates[1];
   // Two strong matches are both good fits, so the top one stands. The margin guards weak matches only.
-  if (next && top.score < threshold * STRONG && top.score - next.score < top.score * margin) return { chosen: null, candidates, declined: "close-call" };
+  if (next && top.score < threshold * STRONG && top.score - next.score < top.score * margin)
+    return { chosen: null, candidates, declined: "close-call" };
   return { chosen: top, candidates };
 }
 
