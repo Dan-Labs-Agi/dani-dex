@@ -1,5 +1,5 @@
 ---
-name: "Credits Follow-up"
+name: "Credits Followup"
 description: "Keep credit and grant applications moving: a ledger of every program, replies on the vendor's existing thread, a polite nudge every two to three days on pending decisions, and immediate follow-up on broken activations. Drafts the messages and the call prep. It never sends."
 ---
 

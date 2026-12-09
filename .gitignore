@@ -60,3 +60,5 @@ keys
 
 .openbot/
 /resources/input-tap/dani-input-tap
+__pycache__/
+*.pyc

@@ -69,6 +69,7 @@ describe("InputTapService", () => {
     );
     const trace = await store.start("Linux");
     expect((await service.start(trace.id)).state).toBe("capturing");
+    await new Promise((resolve) => setTimeout(resolve, 400));
     await service.stop();
     const saved = await store.get(trace.id);
     expect(saved.steps[0]).toMatchObject({ action: "click", app: "gedit", window: "Untitled", target: { x: 12, y: 34 } });

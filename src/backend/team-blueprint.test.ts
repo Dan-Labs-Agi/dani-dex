@@ -2,11 +2,11 @@
 
 import { readdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
-import type { TeamBlueprint } from "/tmp/dani-dex/packages/contracts/src/team-blueprint";
+import type { TeamBlueprint } from "@openbot/contracts/team-blueprint";
 import { describe, expect, it } from "vitest";
 import { teamBlueprintsTool } from "./team-blueprint-tool";
-import { TEAM_BLUEPRINTS } from "/tmp/dani-dex/src/backend/team-blueprints";
-import { fillInputs, installTeam, roomRules, type TeamInstallPort, validateTeamBlueprint } from "/tmp/dani-dex/src/backend/team-blueprint";
+import { TEAM_BLUEPRINTS } from "./team-blueprints";
+import { fillInputs, installTeam, roomRules, type TeamInstallPort, validateTeamBlueprint } from "./team-blueprint";
 
 const ROOT = resolve(import.meta.dirname, "../../marketplace");
 const CATALOG = join(ROOT, "production-catalog");
