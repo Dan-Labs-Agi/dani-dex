@@ -4874,6 +4874,8 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
     const joined = agentModelChoice(agent);
     const accountOnly = left !== undefined && left.provider === joined.provider && left.model === joined.model;
     const name = (choice: AgentModelChoice, email: boolean) => {
+      // The free route is one fixed row for people: never its endpoint or raw model id.
+      if (/dani[-/]auto$/iu.test(choice.model)) return sourceText("provider.picker.freeProxy");
       const model =
         this.#agentModels(choice).find((option) => option.provider === choice.provider && option.id === choice.model)
           ?.name ?? choice.model;
