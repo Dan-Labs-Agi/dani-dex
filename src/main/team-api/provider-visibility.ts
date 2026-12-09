@@ -37,17 +37,21 @@ export function agentForPeer<T extends { provider: string }>(agent: T, protocol:
   return standsInForHermes(agent.provider, protocol) ? { ...agent, provider: STAND_IN_PROVIDER } : agent;
 }
 
-export function isPeerHiddenProvider(value: unknown, protocol: number): boolean {
+/** True when an older peer has no name for this provider. Status rows, auth kinds and model rows for it are dropped. */
+function isUnknownToPeer(value: unknown, protocol: number): boolean {
   const known = knownProviders(protocol);
-  return (
-    known !== undefined && isAgentProvider(value) && !known.includes(value) && !standsInForHermes(value, protocol)
-  );
+  return known !== undefined && isAgentProvider(value) && !known.includes(value);
+}
+
+/** True when an object carrying this provider must be hidden. Agents on Dani are not: they show a stand-in. */
+export function isPeerHiddenProvider(value: unknown, protocol: number): boolean {
+  return isUnknownToPeer(value, protocol) && !standsInForHermes(value, protocol);
 }
 
 function isPeerHiddenId(value: TeamProtocolV1JsonObject, protocol: number, listKey: string): boolean {
-  if (value.id === "opencode" || value.id === "antigravity") return isPeerHiddenProvider(value.id, protocol);
+  if (value.id === "opencode" || value.id === "antigravity") return isUnknownToPeer(value.id, protocol);
   const statusRow = listKey === "providers" && typeof value.state === "string";
-  return statusRow && isPeerHiddenProvider(value.id, protocol);
+  return statusRow && isUnknownToPeer(value.id, protocol);
 }
 
 export function hiddenProviderAgentIds(agents: readonly AgentSummary[], protocol: number): Set<string> {
@@ -83,23 +87,24 @@ function project(
     });
   }
   if (value === null || typeof value !== "object") return value;
+  const modelRow = "supportedReasoningEfforts" in value;
   if (
-    isPeerHiddenProvider(value.provider, protocol) ||
+    (modelRow ? isUnknownToPeer(value.provider, protocol) : isPeerHiddenProvider(value.provider, protocol)) ||
     isPeerHiddenId(value, protocol, listKey) ||
     (typeof value.id === "string" && hiddenIds.has(value.id)) ||
     (value.kind !== "agent" && typeof value.agentId === "string" && hiddenIds.has(value.agentId))
   )
     return null;
-  if (key === "auth" && isPeerHiddenProvider(value.kind, protocol)) return { kind: "unknown" };
+  if (key === "auth" && isUnknownToPeer(value.kind, protocol)) return { kind: "unknown" };
   const hiddenStatusProvider =
     "cliVersion" in value &&
     typeof value.auth === "object" &&
     value.auth !== null &&
     !Array.isArray(value.auth) &&
-    isPeerHiddenProvider(value.auth.kind, protocol);
+    isUnknownToPeer(value.auth.kind, protocol);
   const result: TeamProtocolV1JsonObject = {};
   for (const [field, child] of Object.entries(value)) {
-    if (field === "provider" && standsInForHermes(child, protocol)) {
+    if (field === "provider" && !modelRow && standsInForHermes(child, protocol)) {
       result[field] = STAND_IN_PROVIDER;
       continue;
     }
