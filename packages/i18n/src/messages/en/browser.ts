@@ -131,7 +131,7 @@ export const messages = defineMessages("browser", {
   "browser.teach.stop": "Stop and save the recording",
   "browser.teach.discard": "Discard the recording",
   "browser.teach.message":
-    "I showed you a task in the browser. Learn it from the recording and save it as a skill. Then tell me in a few plain words what you learned.",
+    "I showed you a task in the browser. Learn it from the recording and save it as a skill that repeats it exactly: every step in order, a check after each step, a named parameter for every value I typed, and a rule to stop and tell me if a step does not match. Then run it once to prove it works, and tell me in a few plain words what you learned.",
   "browser.teach.steps": "The recording has no typed text: ask me for each value that I typed.",
   "browser.teach.step.page": "{number}. Open {page}",
   "browser.teach.step.pageTitled": "{number}. Open {page} (“{title}”)",
