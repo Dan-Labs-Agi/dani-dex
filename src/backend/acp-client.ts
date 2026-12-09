@@ -855,6 +855,10 @@ export class AcpAgentClient extends EventEmitter<ClientEvents> {
   readonly stop = Effect.fn("AcpAgentClient.stop")(function* (
     this: AcpAgentClient,
   ): Effect.fn.Return<void, ProviderClientOperationError> {
+    logger.info("An ACP client is being stopped.", {
+      provider: this.provider,
+      caller: (new Error().stack ?? "").split("\n").slice(2, 8).map((line) => line.trim()).join(" | "),
+    });
     yield* this.#deleteThrowawaySessions();
     const leftovers = this.#leftoverSessionFiles();
     yield* this.#transport
