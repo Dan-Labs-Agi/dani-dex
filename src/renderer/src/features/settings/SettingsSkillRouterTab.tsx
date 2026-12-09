@@ -155,18 +155,44 @@ export function SettingsSkillRouterTab() {
               <Show when={preview()}>
                 {(result) => (
                   <div class="settings-skill-router-result" data-chosen={result().chosen ? "true" : "false"}>
-                    <ItemTitle>
-                      {result().chosen
-                        ? i18n.t("settings.skillRouter.try.chose", { name: result().chosen?.slug ?? "" })
-                        : i18n.t(`settings.skillRouter.try.declined.${result().declined ?? "no-match"}`)}
-                    </ItemTitle>
-                    <For each={result().candidates}>
-                      {(candidate) => (
-                        <ItemDescription>
-                          {`${candidate.score.toFixed(1)}  ${candidate.slug}  (${candidate.matched.join(", ")})`}
-                        </ItemDescription>
+                    <Show
+                      when={result().chosen}
+                      fallback={
+                        <div class="settings-skill-router-verdict">
+                          {i18n.t(`settings.skillRouter.try.declined.${result().declined ?? "no-match"}`)}
+                        </div>
+                      }
+                    >
+                      {(winner) => (
+                        <div class="settings-skill-router-winner">
+                          <div class="settings-skill-router-winner-head">
+                            <span class="settings-skill-router-verdict">
+                              {i18n.t("settings.skillRouter.try.chose", { name: winner().slug })}
+                            </span>
+                            <span class="settings-skill-router-pill" data-strong="true">
+                              {winner().score.toFixed(1)}
+                            </span>
+                          </div>
+                          <p class="settings-skill-router-blurb">{winner().description}</p>
+                          <div class="settings-skill-router-words">
+                            <For each={winner().matched}>
+                              {(word) => <span class="settings-skill-router-word">{word}</span>}
+                            </For>
+                          </div>
+                        </div>
                       )}
-                    </For>
+                    </Show>
+                    <div class="settings-skill-router-rows">
+                      <For each={result().candidates.filter((candidate) => candidate.slug !== result().chosen?.slug)}>
+                        {(candidate) => (
+                          <div class="settings-skill-router-row">
+                            <span class="settings-skill-router-pill">{candidate.score.toFixed(1)}</span>
+                            <span class="settings-skill-router-slug">{candidate.slug}</span>
+                            <span class="settings-skill-router-matched">{candidate.matched.join(", ")}</span>
+                          </div>
+                        )}
+                      </For>
+                    </div>
                   </div>
                 )}
               </Show>

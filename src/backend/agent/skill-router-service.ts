@@ -12,7 +12,7 @@ import {
 /** The skills an agent can use now, as the router scores them. */
 export function routerSkillsOf(installed: readonly InstalledSkill[]): RouterSkill[] {
   return installed.flatMap((skill): RouterSkill[] =>
-    skill.problem || skill.enabled === false || !skill.description
+    skill.problem || skill.enabled === false || skill.manualOnly || !skill.description
       ? []
       : [
           {

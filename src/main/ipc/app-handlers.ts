@@ -72,8 +72,12 @@ function teachTraces(): TeachTraceStore {
   return teachStore;
 }
 
-function routerEntries(skills: readonly { slug: string; description: string }[]) {
-  return skills.map(({ slug, description }) => ({ slug, description }));
+function routerEntries(skills: readonly { slug: string; description: string; manualOnly?: boolean }[]) {
+  return skills.map(({ slug, description, manualOnly }) => ({
+    slug,
+    description,
+    ...(manualOnly ? { manualOnly } : {}),
+  }));
 }
 
 /** The skills that ship in the app, or the repository copy while developing. */
