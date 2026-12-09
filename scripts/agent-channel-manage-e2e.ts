@@ -34,7 +34,12 @@ const LIMITED = { id: "member-limited", name: "Rui" };
 let limitedVisibleAgentId = "";
 
 const { installFakeAgent } = await import("./provider-fakes/host");
-await installFakeAgent(fakeHermes, "hermes", { FAKE_LOG: fakeLog, FAKE_INPUTS: inputLog, FAKE_CALL_MARK: CALL_MARK, FAKE_HOLD_MARK: HOLD_MARK });
+await installFakeAgent(fakeHermes, "hermes", {
+  FAKE_LOG: fakeLog,
+  FAKE_INPUTS: inputLog,
+  FAKE_CALL_MARK: CALL_MARK,
+  FAKE_HOLD_MARK: HOLD_MARK,
+});
 const database = new OpenBotDatabase(userData);
 const store = new AgentStore(userData, home, database);
 const mailbox = new MailboxStore(userData, store.sharedRoot, store.database);

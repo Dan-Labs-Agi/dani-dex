@@ -43,7 +43,11 @@ const RELAY_ORIGIN = "https://signal.example.test";
 const CALL_MARK = "WEBHOOK-CALL";
 
 const { installFakeAgent } = await import("./provider-fakes/host");
-await installFakeAgent(fakeHermes, "hermes", { FAKE_LOG: fakeLog, FAKE_CALL_MARK: CALL_MARK, FAKE_DEFAULT_TOOL: "create_webhook_routine" });
+await installFakeAgent(fakeHermes, "hermes", {
+  FAKE_LOG: fakeLog,
+  FAKE_CALL_MARK: CALL_MARK,
+  FAKE_DEFAULT_TOOL: "create_webhook_routine",
+});
 const vault = new VaultService({
   store: new VaultStore(join(root, "openbot-vault.json"), {
     encrypt: (value: string) => Buffer.from(value, "utf8").reverse(),

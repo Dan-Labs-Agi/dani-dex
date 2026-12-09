@@ -39,7 +39,10 @@ function logResult(entry: object): void {
   if (logFile) appendFileSync(logFile, `${JSON.stringify(entry)}\n`);
 }
 
-function parseBody(text: string): { result?: { isError?: boolean; content?: { type: string; text?: string }[] }; error?: unknown } {
+function parseBody(text: string): {
+  result?: { isError?: boolean; content?: { type: string; text?: string }[] };
+  error?: unknown;
+} {
   return JSON.parse(text.startsWith("{") ? text : (/^data: (.*)$/mu.exec(text)?.[1] ?? "{}"));
 }
 
@@ -69,7 +72,8 @@ async function callTool(sessionId: string, name: string, args: object, turnId: s
     clientInfo: { name: "fake-hermes", version: "1" },
   });
   let answer = await mcp(server, "tools/call", 2, { name, arguments: args });
-  if (answer.error && !answer.result) answer = await mcp(server, "tools/call", 3, { name: `openbot.${name}`, arguments: args });
+  if (answer.error && !answer.result)
+    answer = await mcp(server, "tools/call", 3, { name: `openbot.${name}`, arguments: args });
   if (!answer.result) {
     logResult({ turnId, result: null, error: answer.error ?? "no result" });
     return;
@@ -97,40 +101,40 @@ const open = (request: AcpRequest, peer: AcpPeer, sessionId: string) => {
 
 serveFakeAcpAgent(
   {
-  initialize: (request, peer) =>
-    peer.reply(request, {
-      protocolVersion: 1,
-      agentInfo: { name: "Hermes Agent", version: "0.22.7" },
-      agentCapabilities: { loadSession: true, promptCapabilities: { image: true } },
-      authMethods: [],
-    }),
-  "session/new": (request, peer) => {
-    sessions += 1;
-    open(request, peer, `hermes-${process.pid}-${sessions}`);
-  },
-  "session/load": (request, peer) => open(request, peer, request.params.sessionId ?? ""),
-  "session/prompt": (request, peer) => {
-    const sessionId = request.params.sessionId ?? "";
-    turns += 1;
-    const turnId = `turn-${turns}`;
-    const text = (request.params.prompt ?? []).map((block) => block.text ?? "").join("\n");
-    if (inputsLog) appendFileSync(inputsLog, `${JSON.stringify({ text })}\n`);
-    else if (!callMark) logEntry({ event: "prompt", sessionId, text });
-    if (holdMark && text.includes(holdMark)) {
-      held.set(sessionId, request);
-      return;
-    }
-    const calls = callMark && text.includes(callMark) ? [...text.matchAll(/<<ARGS([\s\S]*?)ARGS>>/gu)] : [];
-    const match = calls.at(-1);
-    if (!match) {
-      setTimeout(() => finish(peer, request, sessionId), replyMs);
-      return;
-    }
-    const { __tool, ...args } = JSON.parse((match[1] ?? "{}").replace(/\\"/gu, '"')) as Record<string, unknown>;
-    if (args.taskId === "$CURRENT_TASK") args.taskId = /"task":\{[^}]*?"id":"([^"]+)"/u.exec(text)?.[1];
-    const tool = typeof __tool === "string" ? __tool : (process.env.FAKE_DEFAULT_TOOL ?? "");
-    void callTool(sessionId, tool, args, turnId).then(() => finish(peer, request, sessionId));
-  },
+    initialize: (request, peer) =>
+      peer.reply(request, {
+        protocolVersion: 1,
+        agentInfo: { name: "Hermes Agent", version: "0.22.7" },
+        agentCapabilities: { loadSession: true, promptCapabilities: { image: true } },
+        authMethods: [],
+      }),
+    "session/new": (request, peer) => {
+      sessions += 1;
+      open(request, peer, `hermes-${process.pid}-${sessions}`);
+    },
+    "session/load": (request, peer) => open(request, peer, request.params.sessionId ?? ""),
+    "session/prompt": (request, peer) => {
+      const sessionId = request.params.sessionId ?? "";
+      turns += 1;
+      const turnId = `turn-${turns}`;
+      const text = (request.params.prompt ?? []).map((block) => block.text ?? "").join("\n");
+      if (inputsLog) appendFileSync(inputsLog, `${JSON.stringify({ text })}\n`);
+      else if (!callMark) logEntry({ event: "prompt", sessionId, text });
+      if (holdMark && text.includes(holdMark)) {
+        held.set(sessionId, request);
+        return;
+      }
+      const calls = callMark && text.includes(callMark) ? [...text.matchAll(/<<ARGS([\s\S]*?)ARGS>>/gu)] : [];
+      const match = calls.at(-1);
+      if (!match) {
+        setTimeout(() => finish(peer, request, sessionId), replyMs);
+        return;
+      }
+      const { __tool, ...args } = JSON.parse((match[1] ?? "{}").replace(/\\"/gu, '"')) as Record<string, unknown>;
+      if (args.taskId === "$CURRENT_TASK") args.taskId = /"task":\{[^}]*?"id":"([^"]+)"/u.exec(text)?.[1];
+      const tool = typeof __tool === "string" ? __tool : (process.env.FAKE_DEFAULT_TOOL ?? "");
+      void callTool(sessionId, tool, args, turnId).then(() => finish(peer, request, sessionId));
+    },
   },
   {
     onNotification: (method, params) => {
