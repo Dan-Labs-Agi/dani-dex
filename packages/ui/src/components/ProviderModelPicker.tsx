@@ -63,6 +63,7 @@ import { createScrollFades } from "./createScrollFades";
 import { findModelOption, isApiKeyAccount, providerAccountName } from "./provider-accounts";
 import {
   customProviderIds,
+  endpointIdOfModel,
   groupPickerModels,
   isCustomEndpointModel,
   isCustomModel,
@@ -1458,8 +1459,7 @@ function endpointOfKey(key: RailKey): string | null {
 }
 
 function endpointOfModel(modelId: string | null | undefined): string | null {
-  const separator = modelId?.indexOf("/") ?? -1;
-  return modelId && separator > 0 ? modelId.slice(0, separator) : null;
+  return endpointIdOfModel(modelId);
 }
 
 function railOf(key: RailKey): RailId {

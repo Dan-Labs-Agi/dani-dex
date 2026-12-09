@@ -1,0 +1,23 @@
+import { describe, expect, it } from "vitest";
+import { endpointIdOfModel, isCustomEndpointModel } from "./provider-model-options";
+
+const ids = new Map([
+  ["openrouter-ds31", "hermes"],
+  ["dani-free", "hermes"],
+]) as never;
+
+describe("endpoint identity in model ids", () => {
+  it("reads the endpoint out of Hermes custom ids and slash ids", () => {
+    expect(endpointIdOfModel("custom:openrouter-ds31:anthropic/claude-sonnet-4")).toBe("openrouter-ds31");
+    expect(endpointIdOfModel("openrouter-ds31/gpt-5")).toBe("openrouter-ds31");
+    expect(endpointIdOfModel("custom:")).toBeNull();
+    expect(endpointIdOfModel("gpt-5")).toBeNull();
+    expect(endpointIdOfModel(null)).toBeNull();
+  });
+
+  it("groups Hermes custom ids under their endpoint even though the runtime reports provider dani", () => {
+    expect(isCustomEndpointModel("dani" as never, "custom:openrouter-ds31:x/y", ids)).toBe(true);
+    expect(isCustomEndpointModel("dani" as never, "custom:unknown:x/y", ids)).toBe(false);
+    expect(isCustomEndpointModel("dani" as never, "plain-model", ids)).toBe(false);
+  });
+});
