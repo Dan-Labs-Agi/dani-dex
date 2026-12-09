@@ -111,7 +111,7 @@ function pass(name: string, condition: boolean, detail?: string) {
 
 const attachedSchema = z.object({
   status: z.literal("attached"),
-  messageId: z.string().nullable(),
+  messageId: z.string().nullish(),
   attachments: z.array(z.object({ id: z.string(), name: z.string() })),
   alreadyShown: z.array(z.object({ id: z.string(), name: z.string() })).optional(),
   folder: z
