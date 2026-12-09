@@ -13,6 +13,7 @@ import {
   CUSTOM_AGENT_DEFAULT_MODEL,
   DEFAULT_CUSTOM_PROVIDER_HARNESS,
   isAgentProvider,
+  isFreeModel,
   isFreeOpencodeModel,
   isFreeOpencodeModelName,
   isKnownAgentProvider,
@@ -239,11 +240,7 @@ export function isCustomEndpointModel(
 
 /** Dani Harness Light lists only models anyone can use: the Dani Auto proxy and ids marked free (":free", "-free", "/free"). */
 export function isFreeHarnessModel(model: { id: string; name: string }): boolean {
-  return (
-    /(^|[:/_-])free($|[:/_-])/iu.test(model.id) ||
-    /\bfree\b/iu.test(model.name) ||
-    /^dani[-/]auto$/iu.test(model.id)
-  );
+  return isFreeModel(model);
 }
 
 export function isCustomModel(
