@@ -1,5 +1,7 @@
 import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
 import type {
+  TeachSkillDraft,
+  TeachTraceSummary,
   CreateLocalSkillInput,
   InstalledSkill,
   LocalSkillRevisionInput,
@@ -35,6 +37,9 @@ const setSkillEnabledSchema = z
   .strict();
 const uninstallSkillSchema = z.object({ agentId: targetAgentId, skillId: installedSkillId }).strict();
 
+const workflowId = z.string().regex(/^[\da-f-]{36}$/u);
+export const draftWorkflowSkillSchema = z.object({ workflowId }).strict();
+
 export interface UnreadableLocalSkill {
   skillId: string;
   error: string;
@@ -58,6 +63,8 @@ export interface LocalSkillTools {
   listInstalled(agentId: string): Effect.Effect<InstalledSkill[], ToolOperationFailed>;
   setEnabled(input: SetEnabledSkillInput): Effect.Effect<InstalledSkill, ToolOperationFailed>;
   uninstall(input: UninstallSkillInput): Effect.Effect<void, ToolOperationFailed>;
+  taughtWorkflows(): Effect.Effect<TeachTraceSummary[], ToolOperationFailed>;
+  draftTaughtWorkflow(id: string): Effect.Effect<TeachSkillDraft, ToolOperationFailed>;
 }
 
 export const LOCAL_SKILL_TOOL_DEFINITIONS = [
@@ -88,6 +95,18 @@ export const LOCAL_SKILL_TOOL_DEFINITIONS = [
     description:
       "Install a selected local skill revision for yourself or another local agent when the user asks to add or update it. Omit agentId for yourself. Preserves disabled state and refuses to overwrite modified files.",
     shape: installLocalSkillSchema.shape,
+  },
+  {
+    name: "list_taught_workflows",
+    description:
+      "List workflows the user demonstrated in Teach mode: id, name, app, status and step count. Use it when the user asks you to learn or repeat something they showed you.",
+    shape: {},
+  },
+  {
+    name: "draft_workflow_skill",
+    description:
+      "Turn a finished taught workflow into a SKILL.md draft: numbered steps, a check after each step, parameters for typed or secret values, and a stop-on-mismatch rule. Returns the slug and markdown. Write it into a workspace folder named after the slug, review it, then call create_skill. Typed text is never recorded, so every value is a parameter.",
+    shape: draftWorkflowSkillSchema.shape,
   },
   {
     name: "set_skill_enabled",
@@ -168,6 +187,12 @@ export const runLocalSkillTool = Effect.fn("SkillTools.run")(function* (
       const { skills, unreadable } = yield* api.list();
       const listed = skills.map(skillToolSummary);
       return unreadable.length ? { skills: listed, unreadable } : listed;
+    }
+    case "list_taught_workflows":
+      return yield* api.taughtWorkflows();
+    case "draft_workflow_skill": {
+      const input = yield* toolStep(() => draftWorkflowSkillSchema.parse(args));
+      return yield* api.draftTaughtWorkflow(input.workflowId);
     }
     case "set_skill_enabled": {
       const input = yield* toolStep(() => setSkillEnabledSchema.parse(args));

@@ -187,6 +187,8 @@ const LOCAL_SKILL_TOOLS: LocalSkillTools = {
   listInstalled: unused,
   setEnabled: unused,
   uninstall: unused,
+  taughtWorkflows: unused,
+  draftTaughtWorkflow: unused,
 };
 
 const LEARNED_SKILL_ID = "local-skill-00000000-0000-4000-8000-000000000002";
