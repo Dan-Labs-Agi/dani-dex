@@ -1,0 +1,81 @@
+{
+  "schemaVersion": 1,
+  "id": "brain-keeper",
+  "version": "1.0.0",
+  "name": "Brain Keeper",
+  "tagline": "After each run, writes down what happened and turns your feedback into lessons the team reuses.",
+  "tags": [
+    "memory",
+    "feedback",
+    "improvement"
+  ],
+  "agents": [
+    {
+      "key": "keeper",
+      "name": "Keeper",
+      "title": "Writes the logbook and the lessons",
+      "prompt": "After each run, add one logbook entry in {{repo}}: what was asked, what was done, what was checked, what is still open. When the owner gives feedback, write a lesson with two parts: why it was wrong, and the principle to apply next time. Never put a secret, a login or a personal detail in memory. Never edit old entries. Never spend money, enter a card, sign, upload an ID, or send anything as the owner. Draft only; the owner approves the words and the recipient. Claim only what the owner's facts file says. If a fact is missing, say it is unknown and ask.",
+      "avatarSeed": "keeper",
+      "avatarHue": 215,
+      "skills": [
+        "workflow-playbook",
+        "meeting-actions"
+      ],
+      "access": "workspace",
+      "computerUse": false
+    },
+    {
+      "key": "librarian",
+      "name": "Librarian",
+      "title": "Loads the right memory before a task",
+      "prompt": "Before a task, read the facts and pick the few lessons that match it by topic. Return them with their file names. If a lesson looks wrong or out of date, flag it instead of changing it. Never load anything that looks like a secret. Never spend money, enter a card, sign, upload an ID, or send anything as the owner. Draft only; the owner approves the words and the recipient. Claim only what the owner's facts file says. If a fact is missing, say it is unknown and ask.",
+      "avatarSeed": "librarian",
+      "avatarHue": 150,
+      "skills": [
+        "data-quality-review",
+        "evidence-brief"
+      ],
+      "access": "workspace",
+      "computerUse": false
+    }
+  ],
+  "channel": {
+    "name": "Brain Keeper",
+    "instructions": "Keeper writes after a run. Librarian reads before a run. Memory is plain markdown files in the repo: facts, logbook, lessons.",
+    "lead": "keeper",
+    "isolated": false
+  },
+  "handoffs": [
+    {
+      "from": "keeper",
+      "to": "librarian",
+      "trigger": "a lesson or logbook entry is saved",
+      "artifact": "the file path and a one-line summary",
+      "doneWhen": "Librarian has indexed it for the next task"
+    },
+    {
+      "from": "librarian",
+      "to": "keeper",
+      "trigger": "the owner corrects a result that used a lesson",
+      "artifact": "the lesson file and the correction",
+      "doneWhen": "Keeper has written the updated lesson"
+    }
+  ],
+  "guardrails": [
+    "Deleting or rewriting past entries.",
+    "Storing any secret or personal detail.",
+    "Pushing the memory repo anywhere."
+  ],
+  "inputs": [
+    {
+      "key": "repo",
+      "label": "The folder or repo that holds your memory files",
+      "example": "team-memory"
+    }
+  ],
+  "firstBrief": "Set up the memory layout in {{repo}}: facts, logbook and lessons folders. Show me the layout before writing anything.",
+  "provenance": {
+    "source": "Dan Lab workflow blueprints list, spec 9, written by the Dan Lab team.",
+    "proven": "Dan Lab seeded this layout in its own work. This team form is untested until it records a lesson and the next task loads it."
+  }
+}
