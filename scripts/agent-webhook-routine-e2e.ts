@@ -42,6 +42,117 @@ const { VaultStore } = await import("../src/main/vault-store");
 const RELAY_ORIGIN = "https://signal.example.test";
 const CALL_MARK = "WEBHOOK-CALL";
 
+
+interface ToolLog {
+  turnId: string;
+  result: { success: boolean; contentItems: { type: string; text: string }[] } | null;
+  error: unknown;
+}
+
+interface WebhookToolArgs {
+  __tool?: "create_webhook_routine" | "update_webhook_routine" | "list_routines" | "delete_routine" | "test_routine";
+  routineId?: string;
+  name?: string;
+  instruction?: string;
+  eventType?: string;
+  filters?: { pointer: string; value: string }[];
+}
+
+interface WebhookToolBody {
+  error?: string;
+  deleted?: boolean;
+  webhookRoutines?: { routineId: string; eventType: string | null; filters: unknown[]; instruction?: string }[];
+  routines?: { id: string; instruction: string; instructionTruncated?: boolean; instructionLength?: number }[];
+  truncatedInstructions?: string;
+  eventType?: string | null;
+  filters?: { pointer: string; value: string }[];
+  routineId?: string;
+  url?: string | null;
+  urlPending?: string;
+  secret?: string;
+  secretKey?: string;
+  request?: { headers: Record<string, string>; standardWebhooks?: string };
+}
+
+const report: {
+  calls: { name: string; turnId: string; success: boolean | null; body: WebhookToolBody | null }[];
+  routines: EventRoutine[];
+  receive?: {
+    signed: number;
+    wrongSecret: number;
+    cardStandard: number;
+    legacyStandard: number;
+    activity: EventActivity[];
+  };
+  standard?: {
+    refusals: { shortSecret: string | null; scheduleRoutine: string | null };
+    statuses: Record<string, number>;
+    activity: EventActivity[];
+  };
+  agentKey?: {
+    name: string;
+    answer: unknown;
+    statuses: Record<string, number>;
+    channelRefusal: string | null;
+    keyAfterDelete: boolean;
+    pendingKeyGiven: boolean;
+    pendingKeyAfterSchedule: boolean;
+  };
+  checks: { name: string; passed: boolean }[];
+  passed: boolean;
+  error?: string;
+} = { calls: [], routines: [], checks: [], passed: false };
+
+const unused = () => Effect.die(new Error("Not used by this check."));
+const browser: AgentBrowserHost = {
+  listTabs: () => [],
+  toolCanUseTab: () => false,
+  beginTakeover: unused,
+  endTakeover: () => {},
+  resolveUploadTarget: unused,
+  handleDynamicTool: unused,
+  userControlTabFor: () => null,
+  awaitUserControlRelease: unused,
+  onChanged: () => () => {},
+  onControlChanged: () => () => {},
+  onDocumentChanged: () => () => {},
+  clearControls: () => {},
+  endControl: () => {},
+  close: () => Effect.void,
+  clearAgentSession: () => Effect.void,
+  shareTab: () => undefined,
+  unshareThread: () => undefined,
+  agentTab: () => null,
+};
+
+async function waitFor<T>(label: string, read: () => T | null | undefined | false, timeoutMs = 20_000): Promise<T> {
+  const deadline = Date.now() + timeoutMs;
+  for (;;) {
+    const value = read();
+    if (value) return value;
+    if (Date.now() > deadline) throw new Error(`Timed out waiting for ${label}.`);
+    await new Promise((done) => setTimeout(done, 25));
+  }
+}
+
+function toolLogs(): ToolLog[] {
+  let text = "";
+  try {
+    text = readFileSync(fakeLog, "utf8");
+  } catch {
+    return [];
+  }
+  return text
+    .split("\n")
+    .filter(Boolean)
+    .map((line) => JSON.parse(line));
+}
+
+function pass(name: string, condition: boolean, detail?: string) {
+  report.checks.push({ name, passed: condition });
+  assert.ok(condition, detail ? `${name}: ${detail}` : name);
+}
+
 const { installFakeAgent } = await import("./provider-fakes/host");
 await installFakeAgent(fakeHermes, "hermes", { FAKE_LOG: fakeLog, FAKE_CALL_MARK: CALL_MARK, FAKE_DEFAULT_TOOL: "create_webhook_routine" });
 const vault = new VaultService({
