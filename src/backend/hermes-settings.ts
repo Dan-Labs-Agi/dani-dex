@@ -3,9 +3,9 @@ import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "
 import { join } from "node:path";
 import { isDynamicRecord } from "@openbot/contracts/runtime-values";
 import { createOpenBotLogger } from "@openbot/logging";
-import { parse as parseYaml, stringify as stringifyYaml } from "yaml";
+import { isMap, parse as parseYaml, parseDocument, stringify as stringifyYaml } from "yaml";
 import { homeSkillRoot } from "./home-skills";
-import { hermesHome } from "./process-confinement";
+import { HERMES_SHARED_ROOT_ENV, hermesHome, hermesSharedRoot } from "./process-confinement";
 
 const logger = createOpenBotLogger("provider-runtime");
 
@@ -24,6 +24,65 @@ export const HERMES_AGENT_SETTINGS = {
 } as const satisfies HermesAgentSettings;
 
 const HERMES_SYSTEM_MANAGED_DIR = "/etc/hermes";
+
+/**
+ * Hermes reads skills.external_dirs from the user's own config.yaml even when a managed config is set,
+ * so the dani-dex skills folder has to be listed there. Adds it once, keeps comments and every other key,
+ * and leaves a file it cannot read as a map untouched. Returns true when the file changed.
+ */
+export function ensureUserExternalSkillsDir(path: string, root: string): boolean {
+  let text = "";
+  try {
+    text = readFileSync(path, "utf8");
+  } catch (error) {
+    if (!(isDynamicRecord(error) && error.code === "ENOENT")) return false;
+  }
+  const doc = parseDocument(text);
+  if (doc.errors.length > 0) return false;
+  if (doc.contents !== null && !isMap(doc.contents)) return false;
+  const current = doc.getIn(["skills", "external_dirs"]);
+  const list = Array.isArray(current)
+    ? current
+    : current !== null && typeof current === "object" && "toJSON" in current
+      ? (current as { toJSON(): unknown }).toJSON()
+      : [];
+  const dirs = Array.isArray(list) ? list.filter((dir): dir is string => typeof dir === "string") : [];
+  if (dirs.includes(root)) return false;
+  if (doc.getIn(["skills"]) !== undefined && !isMap(doc.getIn(["skills"]))) return false;
+  doc.setIn(["skills", "external_dirs"], [...dirs, root]);
+  try {
+    mkdirSync(join(path, ".."), { recursive: true, mode: 0o700 });
+    const temporary = `${path}.${process.pid}.tmp`;
+    writeFileSync(temporary, String(doc), { mode: 0o600 });
+    renameSync(temporary, path);
+    return true;
+  } catch (error) {
+    logger.warn("dani-dex could not add its skills folder to the Hermes config.", { error: String(error) });
+    return false;
+  }
+}
+
+/**
+ * The app runs its own Hermes state, never the Hermes the user installed. HERMES_HOME points at a private
+ * folder under the app state directory; its config.yaml lists the dani-dex skills folder, which is where
+ * Hermes reads skills.external_dirs. A HERMES_HOME the caller set is respected. The shared root rides along
+ * so the confinement still finds the install records of the user's Hermes install.
+ */
+export function hermesIsolationEnvironment(
+  env: NodeJS.ProcessEnv,
+  directory: string | undefined,
+): Readonly<Record<string, string>> {
+  if (!directory || env.HERMES_HOME?.trim()) return {};
+  const home = join(directory, "hermes-home");
+  try {
+    mkdirSync(home, { recursive: true, mode: 0o700 });
+  } catch (error) {
+    logger.warn("dani-dex could not create its own Hermes home.", { error: String(error) });
+    return {};
+  }
+  ensureUserExternalSkillsDir(join(home, "config.yaml"), homeSkillRoot());
+  return { HERMES_HOME: home, [HERMES_SHARED_ROOT_ENV]: hermesSharedRoot(env) };
+}
 
 export function hermesSettingsEnvironment(
   env: NodeJS.ProcessEnv,
