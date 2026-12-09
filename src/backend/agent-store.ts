@@ -323,10 +323,29 @@ export class AgentStore {
         this.deleteAgent(agentId).pipe(Effect.asVoid),
       );
       this.#reconcileUnclaimedThreads();
+      this.#enforceOneChief();
     } catch (cause) {
       return yield* new StoredStateFailure({ cause });
     }
   }, Effect.uninterruptible).bind(this);
+
+  /**
+   * Repairs agents saved before the one-crown rule: only the Chief of Staff keeps Chief's face and purple.
+   * The keeper is the agent named "Chief of Staff" if it holds the face, otherwise the oldest agent that does.
+   */
+  #enforceOneChief(): void {
+    const holders = this.#state.agents.filter((agent) => isChiefSeed(agent.avatarSeed));
+    const keeper = holders.find((agent) => agent.name === "Chief of Staff") ?? holders[holders.length - 1];
+    let changed = false;
+    for (const agent of this.#state.agents) {
+      if (agent === keeper) continue;
+      const before = `${agent.avatarSeed}|${agent.avatarHue}|${agent.avatarColor ?? ""}`;
+      if (isChiefSeed(agent.avatarSeed)) agent.avatarSeed = randomUUID();
+      this.#noPurple(agent);
+      if (before !== `${agent.avatarSeed}|${agent.avatarHue}|${agent.avatarColor ?? ""}`) changed = true;
+    }
+    if (changed) this.#persist("agents.repaired");
+  }
 
   list(): AgentSummary[] {
     return this.#state.agents.map((agent) => ({ ...agent }));
