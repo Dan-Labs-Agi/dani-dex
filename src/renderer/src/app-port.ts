@@ -5,6 +5,8 @@ interface AppPort {
   getAppInfo: OpenBotDesktopApi["getAppInfo"];
   getAppAppearancePreference: OpenBotDesktopApi["getAppAppearancePreference"];
   getAppInterfaceSizePreference: OpenBotDesktopApi["getAppInterfaceSizePreference"];
+  getLaunchCatalog: OpenBotDesktopApi["getLaunchCatalog"];
+  installLaunchCatalog: OpenBotDesktopApi["installLaunchCatalog"];
   getAppLanguagePreference: OpenBotDesktopApi["getAppLanguagePreference"];
   getAppLogoColorPreference: OpenBotDesktopApi["getAppLogoColorPreference"];
   listInstalledFonts: OpenBotDesktopApi["listInstalledFonts"];

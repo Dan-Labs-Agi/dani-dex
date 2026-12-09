@@ -36,6 +36,7 @@ import {
   type AppFontFamily,
   type AppInfo,
   type AppInterfaceSizePreference,
+  type LaunchCatalogResult,
   type AppLanguagePreference,
   type AppLogoColorPreference,
   type ApprovalAutomationPreference,
@@ -323,6 +324,22 @@ export function decodeAppAppearancePreference(value: unknown): AppAppearancePref
     chatBackgroundDark: decodeChatBackground(preference.chatBackgroundDark),
     interfaceFont: decodeFontFamily(preference.interfaceFont),
     codeFont: decodeFontFamily(preference.codeFont),
+  };
+}
+
+export function decodeLaunchCatalog(value: unknown): LaunchCatalogResult {
+  const result = decodeRecord(value, "launch catalog");
+  const count = (field: unknown): number => {
+    if (typeof field !== "number" || !Number.isInteger(field) || field < 0) throw new Error("Invalid launch catalog.");
+    return field;
+  };
+  if (typeof result.folder !== "string") throw new Error("Invalid launch catalog.");
+  return {
+    total: count(result.total),
+    installed: count(result.installed),
+    existing: count(result.existing),
+    skipped: count(result.skipped),
+    folder: result.folder,
   };
 }
 
