@@ -26,6 +26,7 @@ import {
   readDevStackRecords,
   removeDevStackRecord,
 } from "./dev-automation/stack-registry";
+import { groupRunsInProject } from "./dev-automation/process-groups";
 import { type OwnedProcess, stopOwnedProcesses } from "./dev-services";
 
 const logger = createOpenBotLogger("dev-stack", (line) => process.stderr.write(`${line}\n`));
@@ -126,6 +127,11 @@ async function stopDevStack(record: DevStackRecord): Promise<boolean> {
     } else if (state === "unverified") {
       refuse(entry.pid, `the ${entry.name} process`);
     } else if (isProcessGroupAlive(entry.pid)) {
+      if (groupRunsInProject(entry.pid, record.projectRoot)) {
+        logger.info(`The ${entry.name} process group ${entry.pid} outlived its leader but runs in this worktree. Stopping it.`);
+        groups.push(ownedProcess(entry.pid));
+        continue;
+      }
       logger.error(
         `The ${entry.name} process group ${entry.pid} outlived its leader and cannot be attributed to this stack. ` +
           `Find what holds ${record.ports.map((port) => port.port).join(", ")} with ${process.platform === "win32" ? "netstat -ano" : "lsof"}, and stop it yourself.`,
