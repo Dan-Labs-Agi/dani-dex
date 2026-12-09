@@ -37,6 +37,8 @@ import {
   type AppInfo,
   type AppInterfaceSizePreference,
   type LaunchCatalogResult,
+  type TeachTrace,
+  type TeachTraceSummary,
   type RouterPreviewCandidate,
   type RouterSkillEntry,
   type SkillRoutePreview,
@@ -379,6 +381,29 @@ export function decodeSkillRoutePreview(value: unknown): SkillRoutePreview {
     candidates: preview.candidates.map(decodeRouterCandidate),
     ...(declined === undefined ? {} : { declined }),
   };
+}
+
+export function decodeTeachTrace(value: unknown): TeachTrace {
+  const trace = decodeRecord(value, "recording");
+  if (
+    typeof trace.id !== "string" ||
+    typeof trace.name !== "string" ||
+    (trace.status !== "recording" && trace.status !== "ready") ||
+    typeof trace.startedAt !== "number" ||
+    !Array.isArray(trace.steps)
+  )
+    throw new Error("Invalid recording.");
+  return trace as unknown as TeachTrace;
+}
+
+export function decodeTeachTraceList(value: unknown): TeachTraceSummary[] {
+  if (!Array.isArray(value)) throw new Error("Invalid recordings.");
+  return value.map((item) => {
+    const summary = decodeRecord(item, "recording summary");
+    if (typeof summary.id !== "string" || typeof summary.name !== "string" || typeof summary.stepCount !== "number")
+      throw new Error("Invalid recording summary.");
+    return summary as unknown as TeachTraceSummary;
+  });
 }
 
 export function decodeAppInterfaceSizePreference(value: unknown): AppInterfaceSizePreference {
