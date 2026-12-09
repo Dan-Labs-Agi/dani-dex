@@ -478,6 +478,7 @@ try {
     const agent = listed.body.map((value) => record(value, "agent")).find((value) => value.id === source.id);
     assert.ok(agent, "The created agent is not in GET /v1/agents.");
     assert.equal(agent.name, "Research");
+    assert.equal(agent.provider, "codex", "A v1 client cannot name Dani, so it gets a provider it can render.");
     const queue = await wire(port, {
       protocol: TEAM_PROTOCOL_V1,
       method: "GET",
