@@ -5,6 +5,8 @@ interface AppPort {
   getAppInfo: OpenBotDesktopApi["getAppInfo"];
   getAppAppearancePreference: OpenBotDesktopApi["getAppAppearancePreference"];
   getAppInterfaceSizePreference: OpenBotDesktopApi["getAppInterfaceSizePreference"];
+  listRouterSkills: OpenBotDesktopApi["listRouterSkills"];
+  previewSkillRoute: OpenBotDesktopApi["previewSkillRoute"];
   getLaunchCatalog: OpenBotDesktopApi["getLaunchCatalog"];
   installLaunchCatalog: OpenBotDesktopApi["installLaunchCatalog"];
   getAppLanguagePreference: OpenBotDesktopApi["getAppLanguagePreference"];

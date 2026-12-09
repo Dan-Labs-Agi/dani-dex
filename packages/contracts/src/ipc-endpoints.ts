@@ -1,6 +1,7 @@
 import type { AgentProviderRef, DownloadableProviderId, ManagedProviderId } from "./agent-providers";
 import type { AppAppearancePreference, SetAppAppearancePreferenceInput } from "./app-appearance";
 import type { LaunchCatalogResult } from "./launch-catalog";
+import type { PreviewSkillRouteInput, RouterSkillEntry, SkillRoutePreview } from "./skill-router-preview";
 import type { AppInterfaceSizePreference, SetAppInterfaceSizePreferenceInput } from "./app-interface-size";
 import type { AppLanguagePreference, SetAppLanguagePreferenceInput } from "./app-language";
 import type { AppLogoColorPreference, SetAppLogoColorPreferenceInput } from "./app-logo-color";
@@ -845,6 +846,8 @@ export const IPC_ENDPOINTS = {
     appInterfaceSizePreference: event<AppInterfaceSizePreference>()("app:interface-size-preference"),
     getLaunchCatalog: request<undefined, LaunchCatalogResult>()("app:get-launch-catalog"),
     installLaunchCatalog: request<undefined, LaunchCatalogResult>()("app:install-launch-catalog"),
+    listRouterSkills: request<undefined, RouterSkillEntry[]>()("app:list-router-skills"),
+    previewSkillRoute: request<PreviewSkillRouteInput, SkillRoutePreview>()("app:preview-skill-route"),
     openSettings: event<undefined>()("app:open-settings"),
     openUpdateSettings: event<undefined>()("app:open-update-settings"),
     openExternal: request<ExternalDestination, void>()("app:open-external"),
