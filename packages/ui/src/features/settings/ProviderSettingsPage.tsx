@@ -2,6 +2,7 @@ import { ProviderLogo } from "@openbot/brand";
 import {
   isInstallerProvider,
   isManagedRuntimeProvider,
+  isHiddenProvider,
   isStandaloneBlockedProvider,
   type ManagedProviderId,
 } from "@openbot/contracts/agent-providers";
@@ -307,15 +308,15 @@ function ProviderList(props: ProviderSettingsPageProps & { onOpen: (id: PageId) 
     needle() === "" || texts.some((text) => text?.toLowerCase().includes(needle()));
   const shown = createMemo(() =>
     props.options
-      .filter((option) => !isStandaloneBlockedProvider(option.id))
+      .filter((option) => !isStandaloneBlockedProvider(option.id) && !isHiddenProvider(option.id))
       .filter((option) =>
-      matches(
-        option.name,
-        summary(option),
-        option.email,
-        ...(option.accounts ?? []).flatMap((account) => [account.label, account.email]),
+        matches(
+          option.name,
+          summary(option),
+          option.email,
+          ...(option.accounts ?? []).flatMap((account) => [account.label, account.email]),
+        ),
       ),
-    ),
   );
   const connectedRows = () => shown().filter(isConnected);
   const otherRows = () => shown().filter((option) => !isConnected(option));

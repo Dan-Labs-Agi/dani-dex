@@ -35,12 +35,12 @@ export const CUSTOM_PROVIDER_HARNESS_ORDER = [
 ] as const satisfies readonly CustomProviderHarness[];
 
 /** The harnesses a host on the first harness choice protocol accepts. Newer hosts accept all four. */
+
 const FIRST_CHOICE_HARNESSES: readonly CustomProviderHarness[] = ["opencode", "pi"];
 
+/** Custom providers run on the one harness, so a person is never asked to choose. An older host only knows two. */
 export function customProviderHarnessesFor(allHarnesses: boolean): readonly CustomProviderHarness[] {
-  return allHarnesses
-    ? CUSTOM_PROVIDER_HARNESS_ORDER
-    : CUSTOM_PROVIDER_HARNESS_ORDER.filter((id) => FIRST_CHOICE_HARNESSES.includes(id));
+  return allHarnesses ? ["hermes"] : CUSTOM_PROVIDER_HARNESS_ORDER.filter((id) => FIRST_CHOICE_HARNESSES.includes(id));
 }
 export const DEFAULT_CUSTOM_PROVIDER_HARNESS: CustomProviderHarness = "opencode";
 
@@ -49,7 +49,7 @@ export function preferredCustomProviderHarness(ready: readonly CustomProviderHar
   return (
     ["hermes", "openinstinct"].find((id): id is CustomProviderHarness => ready.some((harness) => harness === id)) ??
     ready[0] ??
-    DEFAULT_CUSTOM_PROVIDER_HARNESS
+    "hermes"
   );
 }
 
