@@ -1,7 +1,7 @@
 import { customAgentIdOfModel } from "@openbot/contracts/agent-providers";
 import { developmentStartingModel } from "@openbot/contracts/development-defaults";
 import type { AgentModelId, AgentModelOption, AgentProviderStatus, CreateAgentInput } from "@openbot/contracts/ipc";
-import { defaultProviderModel, PICKER_PROVIDERS } from "@openbot/contracts/ipc";
+import { defaultProviderModel, isFreeModel, PICKER_PROVIDERS } from "@openbot/contracts/ipc";
 import { sourceText } from "@openbot/i18n/source";
 import type { AgentProvider } from "../agent-client";
 import { DEFAULT_AGENT_PROVIDER } from "../agent-store";
@@ -26,8 +26,17 @@ export function startingModel(
 ): AgentModelOption | null {
   const listed = (id: AgentModelId) => models.find((model) => model.provider === provider && model.id === id);
   const chosen = preference.model !== null && provider === preference.provider ? listed(preference.model) : null;
+  // Dani's own harness lists every provider's models: never start on one of those, start on a free one.
+  const free =
+    provider === "dani" || provider === "hermes"
+      ? models.find((model) => model.provider === provider && isFreeModel(model))
+      : undefined;
   return (
-    chosen ?? listed(defaultProviderModel(provider)) ?? models.find((model) => model.provider === provider) ?? null
+    chosen ??
+    listed(defaultProviderModel(provider)) ??
+    free ??
+    models.find((model) => model.provider === provider) ??
+    null
   );
 }
 

@@ -75,6 +75,13 @@ export function defaultProviderModel(provider: AgentProviderId): AgentModelId {
   return agentProviderDescriptor(provider).defaultModel;
 }
 
+/** A model anyone can use: the Dani Auto proxy, or an id or name marked free (":free", "-free", "/free", "Free"). */
+export function isFreeModel(model: { id: string; name: string }): boolean {
+  return (
+    /(^|[:/_-])free($|[:/_-])/iu.test(model.id) || /\bfree\b/iu.test(model.name) || /^dani[-/]auto$/iu.test(model.id)
+  );
+}
+
 export function providerForLegacyModel(model: AgentModelId): AgentProviderId {
   for (const descriptor of AGENT_PROVIDER_DESCRIPTORS) {
     if (descriptor.legacyModelPrefix !== null && model.startsWith(descriptor.legacyModelPrefix)) return descriptor.id;
