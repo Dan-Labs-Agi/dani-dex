@@ -1603,7 +1603,8 @@ export const BUILT_IN_PROVIDER_DRIVERS: readonly BuiltInProviderDriver[] = [
         argv: HERMES_ARGV,
         profileGeneration: true,
         env: {},
-        extraEnv: () => daniModelEnvironment(context),
+        // Same environment as a turn spawn: a check spawn without the managed endpoints fails at initialize.
+        extraEnv: () => ({ ...daniModelEnvironment(context), ...context.agentEnvironment?.() }),
         signInMessage: sourceText("error.provider.hermesSignIn"),
         authenticate: requireHermesProvider,
         servesModel: context.servesModel,
