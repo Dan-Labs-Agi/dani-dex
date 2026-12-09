@@ -48,7 +48,7 @@ export const messages = {
   "onboarding.provider.devinAccount": "Devin hesabıyla birçok model",
   "onboarding.provider.copilotAccount": "Copilot planıyla birçok model",
   "onboarding.provider.mistralAccount": "Mistral hesabıyla Mistral modelleri",
-  "onboarding.provider.hermesNous": "Nous Portal planı veya Dani Harness Light kurulumunuz",
+  "onboarding.provider.hermesNous": "Nous Portal planı veya Dani kurulumunuz",
   "onboarding.provider.inceptionKey": "Inception API anahtarıyla Mercury modelleri",
   "onboarding.provider.deepseekKey": "DeepSeek API anahtarıyla DeepSeek modelleri",
   "onboarding.provider.openrouterKey": "OpenRouter API anahtarıyla birçok model",

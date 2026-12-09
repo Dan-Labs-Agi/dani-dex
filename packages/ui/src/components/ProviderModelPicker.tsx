@@ -355,7 +355,7 @@ export function ProviderModelPicker(props: ProviderModelPickerProps) {
         : all.filter(
             (option) =>
               !isEndpointModel(option) &&
-              // Hermes is automatic inside Dani Harness Light: no dump of every provider's models, only free ones.
+              // Hermes is automatic inside Dani: no dump of every provider's models, only free ones.
               ((option.provider !== "dani" && option.provider !== "hermes") ||
                 isFreeHarnessModel(option) ||
                 (option.provider === props.provider && option.id === props.value)),
