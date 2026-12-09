@@ -23,6 +23,36 @@ export const HERMES_AGENT_SETTINGS = {
   disabled_toolsets: ["browser"],
 } as const satisfies HermesAgentSettings;
 
+export interface HermesEndpoint {
+  readonly name: string;
+  readonly baseUrl: string;
+  readonly apiKey: string | null;
+}
+
+/** The v12 `providers:` dict plus the legacy `custom_providers:` list: Hermes reads each in a different place. */
+export function hermesEndpointSettings(endpoints: readonly HermesEndpoint[]): Record<string, unknown> {
+  if (endpoints.length === 0) return {};
+  return {
+    providers: Object.fromEntries(
+      endpoints.map((endpoint) => [
+        endpoint.name,
+        {
+          name: endpoint.name,
+          base_url: endpoint.baseUrl,
+          api: endpoint.baseUrl,
+          ...(endpoint.apiKey ? { api_key: endpoint.apiKey } : {}),
+        },
+      ]),
+    ),
+    custom_providers: endpoints.map((endpoint) => ({
+      name: endpoint.name,
+      base_url: endpoint.baseUrl,
+      api_mode: "chat_completions" as const,
+      ...(endpoint.apiKey ? { api_key: endpoint.apiKey } : {}),
+    })),
+  };
+}
+
 const HERMES_SYSTEM_MANAGED_DIR = "/etc/hermes";
 
 /**
@@ -87,12 +117,15 @@ export function hermesIsolationEnvironment(
 export function hermesSettingsEnvironment(
   env: NodeJS.ProcessEnv,
   directory: string | undefined,
+  endpoints: readonly HermesEndpoint[] = [],
 ): Readonly<Record<string, string>> {
   if (!directory) return {};
   if (env.HERMES_MANAGED_DIR?.trim() || existsSync(HERMES_SYSTEM_MANAGED_DIR)) return {};
   const managed = unsetManagedSettings(join(hermesHome(env), "config.yaml"), homeSkillRoot());
-  if (managed === null || Object.keys(managed).length === 0) return {};
-  const content = stringifyYaml(managed);
+  if (managed === null) return {};
+  const settings = { ...managed, ...hermesEndpointSettings(endpoints) };
+  if (Object.keys(settings).length === 0) return {};
+  const content = stringifyYaml(settings);
   const folder = join(directory, "hermes-settings", createHash("sha256").update(content).digest("hex").slice(0, 16));
   const path = join(folder, "config.yaml");
   try {

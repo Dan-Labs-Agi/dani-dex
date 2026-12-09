@@ -2,7 +2,7 @@ import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { ensureUserExternalSkillsDir, hermesIsolationEnvironment, unsetManagedSettings } from "./hermes-settings";
+import { ensureUserExternalSkillsDir, hermesIsolationEnvironment, hermesSettingsEnvironment, unsetManagedSettings } from "./hermes-settings";
 
 function config(text: string | null): string {
   const path = join(mkdtempSync(join(tmpdir(), "hermes-settings-")), "config.yaml");
@@ -89,5 +89,22 @@ describe("hermesIsolationEnvironment", () => {
     const directory = mkdtempSync(join(tmpdir(), "hermes-isolation-"));
     expect(hermesIsolationEnvironment({ HERMES_HOME: "/elsewhere" }, directory)).toEqual({});
     expect(hermesIsolationEnvironment({}, undefined)).toEqual({});
+  });
+});
+
+describe("hermesSettingsEnvironment endpoints", () => {
+  it("writes the saved endpoints into the managed config on every launch", () => {
+    const home = mkdtempSync(join(tmpdir(), "hermes-home-"));
+    const state = mkdtempSync(join(tmpdir(), "hermes-state-"));
+    const endpoint = { name: "openrouter-ds31", baseUrl: "https://openrouter.ai/api/v1", apiKey: "k-1" };
+    const environment = hermesSettingsEnvironment({ HERMES_HOME: home }, state, [endpoint]);
+    const folder = environment.HERMES_MANAGED_DIR;
+    if (folder === undefined) throw new Error("expected a managed dir");
+    const content = readFileSync(join(folder, "config.yaml"), "utf8");
+    expect(content).toMatch(/^providers:\n {2}openrouter-ds31:\n/mu);
+    expect(content).toContain("custom_providers:");
+    expect(content).toContain("api_key: k-1");
+    const without = hermesSettingsEnvironment({ HERMES_HOME: home }, state, []);
+    expect(without.HERMES_MANAGED_DIR).not.toBe(folder);
   });
 });

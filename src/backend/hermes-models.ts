@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { isDynamicRecord } from "@openbot/contracts/runtime-values";
 import { createOpenBotLogger } from "@openbot/logging";
 import { parse as parseYaml, stringify as stringifyYaml } from "yaml";
-import { HERMES_AGENT_SETTINGS, type HermesAgentSettings } from "./hermes-settings";
+import { HERMES_AGENT_SETTINGS, type HermesAgentSettings, hermesEndpointSettings } from "./hermes-settings";
 import { homeSkillRoot } from "./home-skills";
 import { hermesHome } from "./process-confinement";
 
@@ -143,19 +143,8 @@ interface ManagedModelConfig {
     readonly default: string;
   };
   readonly skills: { readonly external_dirs: readonly string[] };
-  /** The v12 dict Hermes merges for session model resolution; the legacy list below alone misses old sessions. */
-  readonly providers?: Readonly<
-    Record<
-      string,
-      { readonly name: string; readonly base_url: string; readonly api: string; readonly api_key?: string }
-    >
-  >;
-  readonly custom_providers?: readonly {
-    readonly name: string;
-    readonly base_url: string;
-    readonly api_mode: "chat_completions";
-    readonly api_key?: string;
-  }[];
+  readonly providers?: unknown;
+  readonly custom_providers?: unknown;
 }
 
 function managedModelConfig(
@@ -174,27 +163,7 @@ function managedModelConfig(
       api_key: apiKey ?? "dani",
       default: route.model,
     },
-    ...(customProviders.length > 0
-      ? {
-          providers: Object.fromEntries(
-            customProviders.map((provider) => [
-              provider.name,
-              {
-                name: provider.name,
-                base_url: provider.baseUrl,
-                api: provider.baseUrl,
-                ...(provider.apiKey ? { api_key: provider.apiKey } : {}),
-              },
-            ]),
-          ),
-          custom_providers: customProviders.map((provider) => ({
-            name: provider.name,
-            base_url: provider.baseUrl,
-            api_mode: "chat_completions" as const,
-            ...(provider.apiKey ? { api_key: provider.apiKey } : {}),
-          })),
-        }
-      : {}),
+    ...hermesEndpointSettings(customProviders),
   };
 }
 
