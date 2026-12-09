@@ -93,8 +93,8 @@ export interface AgentProviderDescriptor {
 const AGENT_PROVIDER_DESCRIPTOR_TABLE = {
   dani: {
     id: "dani",
-    displayName: "Dani Harness Light",
-    cliName: "Dani Harness Light",
+    displayName: "Dani",
+    cliName: "Dani",
     onboardingDescription: "Included with dani-dex",
     signInMessage: "Dani models are included. No sign-in needed.",
     installGuideLink: "hermes-install",
@@ -537,8 +537,8 @@ const AGENT_PROVIDER_DESCRIPTOR_TABLE = {
   },
   hermes: {
     id: "hermes",
-    displayName: "Dani Harness Light",
-    cliName: "Dani Harness Light",
+    displayName: "Dani",
+    cliName: "Dani",
     onboardingDescription: "Your own model account",
     signInMessage: "Connect a model in Providers to use Dani Harness Light.",
     installGuideLink: "hermes-install",
