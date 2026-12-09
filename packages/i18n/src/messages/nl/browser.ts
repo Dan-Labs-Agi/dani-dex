@@ -139,6 +139,10 @@ export const messages = {
   "browser.teach.step.page": "{number}. Open {page}",
   "browser.teach.step.pageTitled": "{number}. Open {page} (“{title}”)",
   "browser.teach.step.click": "{number}. Klik op “{name}” ({role})",
+  "browser.teach.step.type": "{number}. Type into “{name}” ({role}). The text was not recorded: ask me for the value.",
+  "browser.teach.step.typeUnnamed":
+    "{number}. Type into a field ({role}) on {page}. The text was not recorded: ask me for the value.",
+  "browser.teach.step.key": "{number}. Press the {name} key",
   "browser.teach.step.clickUnnamed": "{number}. Klik op een element ({role}) op {page}",
   "browser.error.takeControl": "Kan het browsertabblad niet overnemen.",
   "browser.error.releaseControl": "Kan het browsertabblad niet teruggeven aan de agent.",

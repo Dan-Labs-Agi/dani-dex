@@ -129,6 +129,10 @@ export const messages = {
   "browser.teach.step.page": "{number}. {page} 열기",
   "browser.teach.step.pageTitled": "{number}. {page}(“{title}”) 열기",
   "browser.teach.step.click": "{number}. “{name}”({role}) 누르기",
+  "browser.teach.step.type": "{number}. Type into “{name}” ({role}). The text was not recorded: ask me for the value.",
+  "browser.teach.step.typeUnnamed":
+    "{number}. Type into a field ({role}) on {page}. The text was not recorded: ask me for the value.",
+  "browser.teach.step.key": "{number}. Press the {name} key",
   "browser.teach.step.clickUnnamed": "{number}. {page}에서 컨트롤({role}) 누르기",
   "browser.error.takeControl": "브라우저 탭을 직접 제어할 수 없어요.",
   "browser.error.releaseControl": "브라우저 탭을 에이전트에게 돌려줄 수 없어요.",

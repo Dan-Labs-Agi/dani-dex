@@ -54,8 +54,12 @@ export function browserHttpSignInPrompts(
 
 export type BrowserHttpSignInInput = { tabId: string } & ({ username: string; password: string } | { cancel: true });
 
+/**
+ * One thing the user did while teaching a task. "type" means text went into the field named by role and name:
+ * the text itself is never recorded. "key" is Enter, Tab or Escape, in `name`.
+ */
 export interface BrowserTeachStep {
-  kind: "page" | "click";
+  kind: "page" | "click" | "type" | "key";
   host: string;
   path: string;
   title?: string;
