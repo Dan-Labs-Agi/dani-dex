@@ -2,7 +2,12 @@ import type { TeachStep, TeachTrace } from "@openbot/contracts/ipc";
 import { describe, expect, it } from "vitest";
 import { type ReplayExecutor, replayParameters, replayTrace } from "./teach-replay";
 
-const step = (index: number, partial: Partial<TeachStep>): TeachStep => ({ index, at: index, action: "click", ...partial });
+const step = (index: number, partial: Partial<TeachStep>): TeachStep => ({
+  index,
+  at: index,
+  action: "click",
+  ...partial,
+});
 const trace = (steps: TeachStep[]): TeachTrace => ({ id: "t", name: "Check in", status: "ready", startedAt: 0, steps });
 
 const workflow = trace([

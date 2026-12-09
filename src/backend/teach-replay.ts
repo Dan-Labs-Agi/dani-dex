@@ -42,7 +42,13 @@ export async function replayTrace(
   for (const [, name] of names) {
     if (parameters[name] === undefined) {
       const step = [...names].find(([, candidate]) => candidate === name)?.[0] ?? 0;
-      return { status: "stopped", at: step, done: 0, reason: "missing_parameter", detail: `Needs a value for ${name}.` };
+      return {
+        status: "stopped",
+        at: step,
+        done: 0,
+        reason: "missing_parameter",
+        detail: `Needs a value for ${name}.`,
+      };
     }
   }
   let done = 0;

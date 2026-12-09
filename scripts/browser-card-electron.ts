@@ -70,7 +70,7 @@ function checkoutForm(kind: "selects" | "expiry", method = "post"): string {
     <label>Expiry year<select id="year"><option value="">Year</option>${years}</select></label>`
         : '<label>Expiry date<input id="expiry" placeholder="MM / YY"></label>'
     }
-    <button type="button">Pay</button>
+    <button type="submit">Pay</button>
   </form>
   <script>
   document.addEventListener('input', (event) => {

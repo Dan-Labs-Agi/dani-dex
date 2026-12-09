@@ -2,7 +2,12 @@ import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { ensureUserExternalSkillsDir, hermesIsolationEnvironment, hermesSettingsEnvironment, unsetManagedSettings } from "./hermes-settings";
+import {
+  ensureUserExternalSkillsDir,
+  hermesIsolationEnvironment,
+  hermesSettingsEnvironment,
+  unsetManagedSettings,
+} from "./hermes-settings";
 
 function config(text: string | null): string {
   const path = join(mkdtempSync(join(tmpdir(), "hermes-settings-")), "config.yaml");

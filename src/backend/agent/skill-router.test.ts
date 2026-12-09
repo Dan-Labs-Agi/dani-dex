@@ -40,7 +40,13 @@ const index = buildRouterIndex(skills);
 const pick = (prompt: string) => routeSkill(index, prompt).chosen?.skill.slug ?? null;
 
 const skillsForPath: RouterSkill[] = [
-  { id: "bug-triage", slug: "bug-triage", name: "Bug triage", description: "Triage a bug report: reproduce, rank severity, find the owner.", source: "installed" },
+  {
+    id: "bug-triage",
+    slug: "bug-triage",
+    name: "Bug triage",
+    description: "Triage a bug report: reproduce, rank severity, find the owner.",
+    source: "installed",
+  },
 ];
 
 describe("skill router on the launch catalog", () => {

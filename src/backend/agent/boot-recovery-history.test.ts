@@ -5,7 +5,9 @@ describe("isAcpInternalError", () => {
   it("matches the agent's JSON-RPC internal error, also when wrapped", () => {
     const rpc = Object.assign(new Error("Internal error"), { code: -32603 });
     expect(isAcpInternalError(rpc)).toBe(true);
-    expect(isAcpInternalError(Object.assign(new Error("Internal error: Background task failed"), { code: -32603 }))).toBe(true);
+    expect(
+      isAcpInternalError(Object.assign(new Error("Internal error: Background task failed"), { code: -32603 })),
+    ).toBe(true);
   });
 
   it("keeps real failures loud", () => {
@@ -19,7 +21,9 @@ describe("isAcpInternalError", () => {
 describe("isAcpSessionNotFound", () => {
   it("matches an id the agent no longer holds", () => {
     expect(isAcpSessionNotFound(Object.assign(new Error("Resource not found"), { code: -32002 }))).toBe(true);
-    expect(isAcpSessionNotFound(Object.assign(new Error("x"), { code: -32603, data: { details: "not_found" } }))).toBe(true);
+    expect(isAcpSessionNotFound(Object.assign(new Error("x"), { code: -32603, data: { details: "not_found" } }))).toBe(
+      true,
+    );
   });
 
   it("keeps other failures loud", () => {

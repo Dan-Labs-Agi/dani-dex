@@ -1,4 +1,4 @@
-import { ProviderLogo } from "@openbot/brand";
+import { endpointBrand, endpointMonogram, ProviderLogo } from "@openbot/brand";
 import type {
   AccountUsage,
   AccountUsageWindow,
@@ -126,6 +126,8 @@ const PROVIDERS: readonly RailId[] = [PICKER_PROVIDERS[0], CUSTOM_RAIL, ...PICKE
 );
 
 const ENDPOINT_KEY = "custom:";
+/** The endpoint the app adds for the free proxy: it is the first group and is named Dani Free Model Proxy. */
+const FREE_PROXY_ENDPOINT = "dani-free";
 
 type RailKey = RailId | `${AgentProviderId}:${string}` | `custom:${string}`;
 
@@ -219,7 +221,7 @@ export function ProviderModelPicker(props: ProviderModelPickerProps) {
     if (railPool(rail)) return accounts.filter((account) => isApiKeyAccount(account.id, rail));
     return accounts.length > 1 ? accounts : [];
   };
-  const railKeys = createMemo<RailKey[]>(() =>
+  const railKeysUnordered = createMemo<RailKey[]>(() =>
     visibleProviders().flatMap((rail): RailKey[] => {
       if (rail === CUSTOM_RAIL) {
         const endpoints = (props.customProviders ?? []).map((endpoint): RailKey => `${ENDPOINT_KEY}${endpoint.id}`);
@@ -234,6 +236,13 @@ export function ProviderModelPicker(props: ProviderModelPickerProps) {
       return railPool(rail) ? [rail, ...keys] : keys;
     }),
   );
+  const railKeys = createMemo<RailKey[]>(() => {
+    const keys = railKeysUnordered();
+    const proxy: RailKey = `${ENDPOINT_KEY}${FREE_PROXY_ENDPOINT}`;
+    if (!keys.includes(proxy)) return keys;
+    // The proxy endpoint is the free group: it leads, and the bare harness rail would only repeat it.
+    return [proxy, ...keys.filter((key) => key !== proxy && key !== "dani" && key !== "hermes")];
+  });
   const chosenAccount = (provider: AgentProviderId, accountId: string | null): string | null | undefined => {
     if (!railAccounts(provider).length) return undefined;
     const keepsPoolPick = railPool(provider) && accountId === null && currentAccount() === null;
@@ -351,6 +360,13 @@ export function ProviderModelPicker(props: ProviderModelPickerProps) {
                 isFreeHarnessModel(option) ||
                 (option.provider === props.provider && option.id === props.value)),
           );
+    if (endpoint === FREE_PROXY_ENDPOINT) {
+      // The Dani rail is one fixed model, the free router. It is not a list and has nothing to change.
+      const auto =
+        shared.find((option) => /dani[-/]auto$/iu.test(option.id)) ??
+        shared.find((option) => /(^|[:/_-])auto$/iu.test(option.id));
+      return auto ? [{ ...auto, name: t("provider.picker.freeProxy") }] : [];
+    }
     const own = entryAccount(key)?.account.models ?? [];
     return own.length ? [...shared, ...own] : shared;
   };
@@ -369,7 +385,36 @@ export function ProviderModelPicker(props: ProviderModelPickerProps) {
     };
   };
   const endpointName = (id: string): string =>
-    props.customProviders?.find((endpoint) => endpoint.id === id)?.name ?? id;
+    id === FREE_PROXY_ENDPOINT
+      ? t("provider.picker.freeProxy")
+      : (props.customProviders?.find((endpoint) => endpoint.id === id)?.name ?? id);
+  const KeyMark = (markProps: { railKey: RailKey; rail: RailId; large?: boolean }) => {
+    // An endpoint key never falls back to the Custom sliders glyph: it gets its own brand or a monogram of its name.
+    const id = () => endpointOfKey(markProps.railKey);
+    return (
+      <Show when={id()} fallback={<ProviderMark provider={markProps.rail} large={markProps.large} />}>
+        {(endpointId) => (
+          <Show
+            when={endpointId() !== FREE_PROXY_ENDPOINT}
+            fallback={<ProviderMark provider="dani" large={markProps.large} />}
+          >
+            <EndpointMark
+              endpoint={
+                props.customProviders?.find((candidate) => candidate.id === endpointId()) ?? {
+                  id: endpointId(),
+                  name: endpointName(endpointId()),
+                  baseUrl: "",
+                  hasApiKey: false,
+                  models: [],
+                }
+              }
+              large={markProps.large}
+            />
+          </Show>
+        )}
+      </Show>
+    );
+  };
   const entryName = (key: RailKey): string => {
     const endpoint = endpointOfKey(key);
     if (endpoint) return endpointName(endpoint);
@@ -423,7 +468,9 @@ export function ProviderModelPicker(props: ProviderModelPickerProps) {
       : t("provider.picker.modelSourceCatalog", { cli });
   };
   const endpointSummary = (id: string): string =>
-    props.customProviders?.find((endpoint) => endpoint.id === id)?.baseUrl ?? "";
+    id === FREE_PROXY_ENDPOINT
+      ? t("provider.picker.freeProxyReady")
+      : (props.customProviders?.find((endpoint) => endpoint.id === id)?.baseUrl ?? "");
   const railSummary = (key: RailKey, status: AgentProviderStatus): string => {
     const endpoint = endpointOfKey(key);
     if (endpoint) return endpointSummary(endpoint);
@@ -688,7 +735,7 @@ export function ProviderModelPicker(props: ProviderModelPickerProps) {
                       when={props.foreignProvider === undefined}
                       fallback={<ProviderLogo provider="unknown" class="provider-model-mark" />}
                     >
-                      <ProviderMark provider={provider()} />
+                      <KeyMark railKey={activeKey()} rail={provider()} />
                     </Show>
                   </span>
                 );
@@ -794,7 +841,7 @@ export function ProviderModelPicker(props: ProviderModelPickerProps) {
                               if (next) providerButtons.get(next)?.focus();
                             }}
                           >
-                            <ProviderMark provider={provider} large />
+                            <KeyMark railKey={key} rail={provider} large />
                             <Show when={account()}>
                               {(entry) => (
                                 <span class="provider-model-rail-account" aria-hidden="true">
@@ -1205,13 +1252,15 @@ export function ProviderModelPicker(props: ProviderModelPickerProps) {
                         {t("provider.picker.customPending")}
                       </div>
                     </Show>
-                    <Input
-                      class="provider-model-search"
-                      aria-label={t("provider.picker.search")}
-                      placeholder={t("provider.picker.search")}
-                      value={search()}
-                      onValueChange={setSearch}
-                    />
+                    <Show when={endpointOfKey(key) !== FREE_PROXY_ENDPOINT}>
+                      <Input
+                        class="provider-model-search"
+                        aria-label={t("provider.picker.search")}
+                        placeholder={t("provider.picker.search")}
+                        value={search()}
+                        onValueChange={setSearch}
+                      />
+                    </Show>
                     <div class={["provider-model-scroll", fades.classes()]} ref={fades.bind} onScroll={fades.measure}>
                       <Show
                         when={groups().length > 0}
@@ -1491,7 +1540,9 @@ function railDefaultModel(rail: RailId): AgentModelId | null {
 
 function providerSummary(provider: AgentProviderId, status: AgentProviderStatus, text: PickerText): string {
   if (isHarnessRail(provider)) {
-    return status.state === "available" ? text.t("provider.picker.freeProxyReady") : providerStatusLabel(status.state, text.t);
+    return status.state === "available"
+      ? text.t("provider.picker.freeProxyReady")
+      : providerStatusLabel(status.state, text.t);
   }
   if (status.state === "available") {
     return status.version
@@ -1589,6 +1640,24 @@ const CLAUDE_EFFORT_LEVELS: AgentReasoningEffort[] = ["low", "medium", "high", "
 
 export function reasoningLabel(effort: AgentReasoningEffort, t: AppTranslate = currentText().t): string {
   return t(REASONING_LABEL[effort]);
+}
+
+/** A custom endpoint gets the logo of its own brand, or a monogram of its name. Never the app's mark. */
+function EndpointMark(props: { endpoint: CustomProviderSummary; large?: boolean }) {
+  const classes = () => cx("provider-model-mark", props.large && "provider-model-mark-large");
+  const brand = () => endpointBrand(props.endpoint);
+  return (
+    <Show
+      when={brand()}
+      fallback={
+        <span class={cx(classes(), "provider-model-monogram")} aria-hidden="true">
+          {endpointMonogram(props.endpoint.name)}
+        </span>
+      }
+    >
+      {(variant) => <ProviderLogo provider={variant()} class={classes()} />}
+    </Show>
+  );
 }
 
 function ProviderMark(props: { provider: RailId; large?: boolean }) {
