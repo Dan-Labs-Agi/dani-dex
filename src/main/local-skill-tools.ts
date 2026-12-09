@@ -1,10 +1,11 @@
 import { join, posix } from "node:path";
 import { MANAGED_SKILL_FOLDERS } from "@openbot/contracts/agent-providers";
-import type { InstalledSkill } from "@openbot/contracts/ipc";
+import type { InstalledSkill, TeachTrace } from "@openbot/contracts/ipc";
 import { registerPublicValues } from "@openbot/logging";
 import { Effect } from "effect";
 import type { LocalSkillTools } from "../backend/agent/skill-tools";
 import { ToolOperationFailed, toToolOperationFailed } from "../backend/agent/tool-operation";
+import type { ReplayResult } from "../backend/teach-replay";
 import { teachSkillDraft } from "../backend/teach-skill-draft";
 import type { SkillMarketplaceService } from "./skill-marketplace-service";
 import { teachTraces } from "./teach-traces";
@@ -18,7 +19,15 @@ export const keepSkillIdsReadable = (installed: readonly InstalledSkill[]) =>
     ),
   );
 
-export function localSkillTools(skills: SkillMarketplaceService): LocalSkillTools {
+/** Runs a finished trace on one of an agent's browser tabs. */
+export type TeachReplayRunner = (
+  agentId: string,
+  tabId: string,
+  trace: TeachTrace,
+  parameters: Readonly<Record<string, string>>,
+) => Promise<ReplayResult>;
+
+export function localSkillTools(skills: SkillMarketplaceService, replay?: TeachReplayRunner): LocalSkillTools {
   const library = skills.requireLocalLibrary();
   return {
     list: () => library.listWithUnreadable().pipe(toToolOperationFailed),
@@ -70,6 +79,16 @@ export function localSkillTools(skills: SkillMarketplaceService): LocalSkillTool
           const trace = await teachTraces().get(id);
           if (trace.status !== "ready") throw new Error("Finish the recording first.");
           return teachSkillDraft(trace);
+        },
+        catch: (cause) => new ToolOperationFailed({ cause }),
+      }),
+    replayTaughtWorkflow: (input) =>
+      Effect.tryPromise({
+        try: async () => {
+          if (!replay) throw new Error("Replaying a taught workflow is not available here.");
+          const trace = await teachTraces().get(input.workflowId);
+          if (trace.status !== "ready") throw new Error("Finish the recording first.");
+          return replay(input.agentId, input.tabId, trace, input.parameters);
         },
         catch: (cause) => new ToolOperationFailed({ cause }),
       }),

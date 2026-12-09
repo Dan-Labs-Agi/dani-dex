@@ -25,6 +25,7 @@ import type {
   BrowserTeachStep,
   BrowserViewTarget,
   BrowserVisibilityInput,
+  TeachTrace,
 } from "@openbot/contracts/ipc";
 import { isNumber, isString } from "@openbot/contracts/runtime-values";
 import type { BrowserSignInStorage } from "@openbot/contracts/team-protocol/browser-sign-in-storage-v1";
@@ -198,6 +199,9 @@ import {
   parseBrowserToolCall,
 } from "./browser-tools";
 import { runCauseEffect } from "./effect-boundary";
+import { browserReplayExecutor } from "./teach-browser-executor";
+import { engineReplayPort } from "./teach-browser-port";
+import { type ReplayResult, replayTrace } from "./teach-replay";
 import {
   BROWSER_STRING_MORE,
   BROWSER_VALUE_MORE,
@@ -1577,6 +1581,25 @@ export class BrowserHost {
     const place = stepPlace(tab.engine.scrubText(tab.contents.getURL()));
     const title = stepText(tab.engine.scrubText(tab.contents.getTitle()));
     if (place) this.#recordTeachStep(tab, { kind: "page", ...place, ...(title ? { title } : {}) });
+  }).bind(this);
+
+  /** Runs a taught workflow on one of the agent's own tabs. It stops at the first step that does not match. */
+  readonly replayTeach = Effect.fn("BrowserHost.replayTeach")(function* (
+    this: BrowserHost,
+    agentId: string,
+    tabId: string,
+    trace: TeachTrace,
+    parameters: Readonly<Record<string, string>>,
+  ): Effect.fn.Return<ReplayResult, BrowserOperationError> {
+    return yield* this.#enqueue(tabId, (tab) =>
+      Effect.gen(function* () {
+        if (tab.ownerAgentId !== agentId || tab.privateSession)
+          return yield* browserFailure(new Error(sourceText("error.backend.browserTabNotFound")));
+        return yield* Effect.promise(() =>
+          replayTrace(trace, browserReplayExecutor(engineReplayPort(tab.engine)), parameters),
+        );
+      }),
+    );
   }).bind(this);
 
   stopTeach(tabId: string, holder: BrowserUserControlHolder, save: boolean): BrowserTeachStep[] {

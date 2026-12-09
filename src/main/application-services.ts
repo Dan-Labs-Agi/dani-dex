@@ -2379,7 +2379,10 @@ export async function createApplicationServices({
     linkWallet: linkAccount,
     nearWallet,
     agentApiKeys,
-    localSkillTools: () => localSkillTools(skills),
+    localSkillTools: () =>
+      localSkillTools(skills, (agentId, tabId, trace, parameters) =>
+        runCauseEffect(browser.replayTeach(agentId, tabId, trace, parameters)),
+      ),
     browserProfiles: () => agentBrowserProfiles,
     clientBrowser,
     crm: () => crmHandle,

@@ -39,6 +39,19 @@ const uninstallSkillSchema = z.object({ agentId: targetAgentId, skillId: install
 
 const workflowId = z.string().regex(/^[\da-f-]{36}$/u);
 export const draftWorkflowSkillSchema = z.object({ workflowId }).strict();
+export const replayWorkflowSchema = z
+  .object({
+    workflowId,
+    tabId: z.string().min(1).max(200),
+    parameters: z.record(z.string().max(100), z.string().max(4000)).default({}),
+  })
+  .strict();
+export interface ReplayTaughtWorkflowInput {
+  agentId: string;
+  workflowId: string;
+  tabId: string;
+  parameters: Record<string, string>;
+}
 
 export interface UnreadableLocalSkill {
   skillId: string;
@@ -65,6 +78,7 @@ export interface LocalSkillTools {
   uninstall(input: UninstallSkillInput): Effect.Effect<void, ToolOperationFailed>;
   taughtWorkflows(): Effect.Effect<TeachTraceSummary[], ToolOperationFailed>;
   draftTaughtWorkflow(id: string): Effect.Effect<TeachSkillDraft, ToolOperationFailed>;
+  replayTaughtWorkflow(input: ReplayTaughtWorkflowInput): Effect.Effect<unknown, ToolOperationFailed>;
 }
 
 export const LOCAL_SKILL_TOOL_DEFINITIONS = [
@@ -107,6 +121,12 @@ export const LOCAL_SKILL_TOOL_DEFINITIONS = [
     description:
       "Turn a finished taught workflow into a SKILL.md draft: numbered steps, a check after each step, parameters for typed or secret values, and a stop-on-mismatch rule. Returns the slug and markdown. Write it into a workspace folder named after the slug, review it, then call create_skill. Typed text is never recorded, so every value is a parameter.",
     shape: draftWorkflowSkillSchema.shape,
+  },
+  {
+    name: "replay_taught_workflow",
+    description:
+      "Run a taught browser workflow step by step on one of your own browser tabs. Pass the workflowId, your tabId, and parameters keyed by the names draft_workflow_skill shows for typed or secret values. It stops at the first step it cannot do exactly as taught (a missing value, an element that is not on the page, or a failed action) and says which one. It never clicks a look-alike. Returns completed with a step count, or stopped with the step and reason.",
+    shape: replayWorkflowSchema.shape,
   },
   {
     name: "set_skill_enabled",
@@ -193,6 +213,10 @@ export const runLocalSkillTool = Effect.fn("SkillTools.run")(function* (
     case "draft_workflow_skill": {
       const input = yield* toolStep(() => draftWorkflowSkillSchema.parse(args));
       return yield* api.draftTaughtWorkflow(input.workflowId);
+    }
+    case "replay_taught_workflow": {
+      const input = yield* toolStep(() => replayWorkflowSchema.parse(args));
+      return yield* api.replayTaughtWorkflow({ agentId, ...input });
     }
     case "set_skill_enabled": {
       const input = yield* toolStep(() => setSkillEnabledSchema.parse(args));
