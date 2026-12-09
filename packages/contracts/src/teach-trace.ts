@@ -77,3 +77,22 @@ export interface TeachAppendInput {
 export interface TeachIdInput {
   id: string;
 }
+
+export interface TeachCaptureStartInput {
+  /** The recording that receives the steps. */
+  id: string;
+}
+
+/** State of the desktop input capture that feeds a recording. */
+export interface TeachCaptureStatus {
+  state: "idle" | "starting" | "capturing" | "unsupported" | "accessibility_denied" | "error";
+  traceId?: string;
+  /** Steps stored since capture started. */
+  steps: number;
+  reason?: string;
+}
+
+export interface TeachSkillDraft {
+  slug: string;
+  markdown: string;
+}

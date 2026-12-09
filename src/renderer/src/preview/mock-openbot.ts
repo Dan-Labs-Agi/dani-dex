@@ -1467,6 +1467,10 @@ export function createMockOpenBot(options: MockOpenBotOptions = {}): MockOpenBot
     }),
     teachList: async () => [],
     teachDelete: async () => undefined,
+    teachCaptureStart: async () => ({ state: "unsupported", steps: 0 }),
+    teachCaptureStop: async () => ({ state: "idle", steps: 0 }),
+    teachCaptureStatus: async () => ({ state: "idle", steps: 0 }),
+    teachDraftSkill: async () => ({ slug: "preview", markdown: "" }),
     getLaunchCatalog: async () => ({ total: 160, installed: 0, existing: 0, skipped: 0, folder: "~/.agents/skills" }),
     installLaunchCatalog: async () => ({
       total: 160,

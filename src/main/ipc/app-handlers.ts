@@ -72,6 +72,18 @@ function teachTraces(): TeachTraceStore {
   return teachStore;
 }
 
+let tapService: InputTapService | null = null;
+function inputTap(): InputTapService {
+  tapService ??= new InputTapService({
+    store: teachTraces(),
+    helperPath: () =>
+      app.isPackaged
+        ? join(process.resourcesPath, "input-tap", "dani-input-tap")
+        : resolve(__dirname, "../../resources/input-tap/dani-input-tap"),
+  });
+  return tapService;
+}
+
 function routerEntries(skills: readonly { slug: string; description: string; manualOnly?: boolean }[]) {
   return skills.map(({ slug, description, manualOnly }) => ({
     slug,
@@ -135,7 +147,9 @@ import type { ResourceMonitor } from "../resource-monitor";
 import type { StartupTiming } from "../startup-timing";
 import type { TraceFile } from "../trace-file";
 import { previewSkillRoute } from "../../backend/agent/skill-router-preview";
+import { InputTapService } from "../input-tap-service";
 import { homeSkillRoot, listHomeSkills } from "../../backend/home-skills";
+import { teachSkillDraft } from "../../backend/teach-skill-draft";
 import { TeachTraceStore } from "../../backend/teach-trace-store";
 import { installLaunchCatalog } from "../../backend/launch-catalog";
 import { eventPayloadHandler, handler, type IpcGroupHandlers, payloadHandler } from "./define-ipc-group";
@@ -310,6 +324,10 @@ export function appIpcHandlers({
         await teachTraces().remove(id);
         return undefined;
       }),
+      teachCaptureStart: payloadHandler(parseTeachId, ({ id }) => inputTap().start(id)),
+      teachCaptureStop: handler(() => inputTap().stop()),
+      teachCaptureStatus: handler(() => inputTap().status()),
+      teachDraftSkill: payloadHandler(parseTeachId, async ({ id }) => teachSkillDraft(await teachTraces().get(id))),
       listRouterSkills: handler(() => runCauseEffect(listHomeSkills()).then(routerEntries)),
       previewSkillRoute: payloadHandler(parsePreviewSkillRoute, async ({ prompt }) =>
         previewSkillRoute(routerEntries(await runCauseEffect(listHomeSkills())), prompt),
