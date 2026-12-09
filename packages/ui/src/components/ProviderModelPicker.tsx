@@ -4,12 +4,12 @@ import type {
   AccountUsageWindow,
   AgentModelId,
   AgentProviderId,
+  AgentProviderRef,
   AgentProviderStatus,
   AgentReasoningEffort,
   AgentStatus,
   ClientAgentModelOption,
   CustomAgentSummary,
-  CustomProviderHarness,
   CustomProviderSummary,
   ForeignProviderId,
   ProviderAccountStatus,
@@ -64,6 +64,7 @@ import { findModelOption, isApiKeyAccount, providerAccountName } from "./provide
 import {
   customProviderIds,
   endpointIdOfModel,
+  friendlyModelId,
   groupPickerModels,
   isCustomEndpointModel,
   isCustomModel,
@@ -306,8 +307,8 @@ export function ProviderModelPicker(props: ProviderModelPickerProps) {
     });
   };
   const endpointStatus = (): AgentProviderStatus => {
-    const status = (harness: CustomProviderHarness) =>
-      providerAvailability(props.agentStatus, props.modelOptions, harness, t);
+    const status = (harness: AgentProviderRef | string) =>
+      providerAvailability(props.agentStatus, props.modelOptions, harness as AgentProviderId, t);
     // Hermes lists an endpoint's models under its own provider id (dani), not the endpoint's harness name.
     const reported = props.modelOptions
       .filter((option) => option.provider !== "acp" && isCustomEndpointModel(option.provider, option.id, customIds()))
@@ -629,8 +630,14 @@ export function ProviderModelPicker(props: ProviderModelPickerProps) {
   };
   const foreignModelName = () =>
     props.modelOptions.find((model) => model.provider === props.foreignProvider && model.id === props.value)?.name;
-  const triggerModelName = () =>
-    displayModelName(props.foreignProvider === undefined ? selectedModel()?.name : foreignModelName(), props.value);
+  const triggerRailName = (): string =>
+    activeProvider() === CUSTOM_RAIL && endpointOfKey(activeKey())
+      ? entryName(activeKey())
+      : railName(activeProvider(), t);
+  const triggerModelName = () => {
+    const name = props.foreignProvider === undefined ? selectedModel()?.name : foreignModelName();
+    return name ? displayModelName(name, props.value) : friendlyModelId(props.value, t("provider.picker.freeProxy"));
+  };
   const field = () => props.variant === "field";
   const showsReasoningEffort = () => props.reasoningEffort !== undefined && props.onReasoningEffortChange !== undefined;
   const selectedHasVariants = createMemo(
@@ -679,7 +686,7 @@ export function ProviderModelPicker(props: ProviderModelPickerProps) {
     const fullName = triggerModelName();
     const model = splitServiceName(props.provider, fullName).name;
     const name = !field() && activeProvider() === "opencode" && model.trim() ? model : fullName;
-    const prefix = `${railName(activeProvider(), t)} `;
+    const prefix = `${triggerRailName()} `;
     return !field() && triggerAccount() && name.startsWith(prefix) ? name.slice(prefix.length) || name : name;
   };
   const triggerPool = () =>
@@ -712,7 +719,7 @@ export function ProviderModelPicker(props: ProviderModelPickerProps) {
               ? t("provider.picker.updateToUse", { name: foreignProviderName() ?? "" })
               : props.disabled
                 ? props.disabledReason
-                : `${railName(activeProvider(), t)} · ${triggerSummary()}`
+                : `${triggerRailName()} · ${triggerSummary()}`
           }
           onKeyDown={(event: KeyboardEvent) => {
             if (event.key !== "ArrowDown") return;

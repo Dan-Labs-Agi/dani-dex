@@ -28,7 +28,13 @@ describe("agentForPeer", () => {
 describe("status and model rows for older peers", () => {
   it("drops Dani provider rows, auth kinds and model rows instead of rewriting them", () => {
     const status = legacyProviderView(
-      { providers: [{ id: "dani", state: "available" }, { id: "codex", state: "available" }], auth: { kind: "dani" } },
+      {
+        providers: [
+          { id: "dani", state: "available" },
+          { id: "codex", state: "available" },
+        ],
+        auth: { kind: "dani" },
+      },
       new Set(),
     ) as { providers: { id: string }[]; auth: unknown };
     expect(status.providers.map((row) => row.id)).toEqual(["codex"]);

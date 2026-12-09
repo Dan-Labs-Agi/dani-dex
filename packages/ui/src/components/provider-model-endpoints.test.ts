@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { endpointIdOfModel, isCustomEndpointModel, isFreeHarnessModel } from "./provider-model-options";
+import {
+  endpointIdOfModel,
+  isCustomEndpointModel,
+  friendlyModelId,
+  isFreeHarnessModel,
+} from "./provider-model-options";
 
 const ids = new Map([
   ["openrouter-ds31", "hermes"],
@@ -29,5 +34,13 @@ describe("isFreeHarnessModel", () => {
     expect(isFreeHarnessModel({ id: "x/y", name: "Flash Free" })).toBe(true);
     expect(isFreeHarnessModel({ id: "mistralai/mistral-large", name: "Mistral Large" })).toBe(false);
     expect(isFreeHarnessModel({ id: "freedom-1", name: "Freedom" })).toBe(false);
+  });
+});
+
+describe("friendlyModelId", () => {
+  it("never shows the raw custom id", () => {
+    expect(friendlyModelId("custom:dani-auto", "Dani Free Auto")).toBe("Dani Free Auto");
+    expect(friendlyModelId("custom:openrouter-ds31:google/gemma-4", "Dani Free Auto")).toBe("google/gemma-4");
+    expect(friendlyModelId("gpt-5", "Dani Free Auto")).toBe("gpt-5");
   });
 });

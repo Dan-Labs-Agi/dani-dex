@@ -36,7 +36,9 @@ describe("free route endpoint", () => {
 
   it("carries the OpenCode or Kilo Code preference as a header, auto as none", () => {
     expect(freeRouteHeaders("auto")).toEqual([]);
-    expect(freeRouteHeaders("kilocode")).toEqual([{ name: "x-dani-free-source", value: "kilocode" }]);
-    expect(freeRouteEndpoint("opencode", { OPENBOT_DANI_FREE_PROXY_URL: "http://h:1/v1" }).baseUrl).toBe("http://h:1/v1");
+    expect(freeRouteHeaders("kilocode")).toEqual([{ name: "x-dani-free-source-kilocode", value: "1" }]);
+    expect(freeRouteEndpoint("opencode", { OPENBOT_DANI_FREE_PROXY_URL: "http://h:1/v1" }).baseUrl).toBe(
+      "http://h:1/v1",
+    );
   });
 });

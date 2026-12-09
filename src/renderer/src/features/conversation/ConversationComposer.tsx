@@ -173,8 +173,7 @@ export function ConversationComposer() {
   const pickSkill = () => (channel ? undefined : () => setSkillPickerRequest((current) => current + 1));
   const teachTask = () => (channel || !canTeachBrowserTask() ? undefined : () => void openBrowserTeach());
   const [teachDesktopOpen, setTeachDesktopOpen] = createSignal(false);
-  const teachDesktop = () =>
-    channel || props.platform !== "darwin" ? undefined : () => setTeachDesktopOpen(true);
+  const teachDesktop = () => (channel || props.platform !== "darwin" ? undefined : () => setTeachDesktopOpen(true));
   const askSideQuestion = () => {
     if (channel || !sideQuestionAvailable()) return undefined;
     return () => {
