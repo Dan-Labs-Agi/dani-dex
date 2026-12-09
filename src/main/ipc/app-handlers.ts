@@ -66,12 +66,6 @@ import {
 } from "./app-inputs";
 import { stringPayload } from "./validation";
 
-let teachStore: TeachTraceStore | null = null;
-function teachTraces(): TeachTraceStore {
-  teachStore ??= new TeachTraceStore(join(app.getPath("userData"), "teach-traces"));
-  return teachStore;
-}
-
 let tapService: InputTapService | null = null;
 function inputTap(): InputTapService {
   tapService ??= new InputTapService({
@@ -144,9 +138,9 @@ import type { StartupTiming } from "../startup-timing";
 import type { TraceFile } from "../trace-file";
 import { previewSkillRoute } from "../../backend/agent/skill-router-preview";
 import { InputTapService } from "../input-tap-service";
+import { teachTraces } from "../teach-traces";
 import { homeSkillRoot, listHomeSkills } from "../../backend/home-skills";
 import { teachSkillDraft } from "../../backend/teach-skill-draft";
-import { TeachTraceStore } from "../../backend/teach-trace-store";
 import { installLaunchCatalog } from "../../backend/launch-catalog";
 import { eventPayloadHandler, handler, type IpcGroupHandlers, payloadHandler } from "./define-ipc-group";
 
