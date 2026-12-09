@@ -246,6 +246,8 @@ export interface AgentSummary {
   pendingRuntime?: AgentPendingRuntime;
   pinnedAccountId?: string;
   hiddenAt?: string;
+  /** Display name of the standalone provider this agent used before it moved to Hermes. */
+  harnessSwitchedFrom?: string;
   threadId: string | null;
   workspacePath: string;
   preview: string;
@@ -305,6 +307,7 @@ function hasAgentSummaryFields(value: DynamicRecord): boolean {
     (value.pendingRuntime === undefined || isAgentPendingRuntime(value.pendingRuntime)) &&
     (value.pinnedAccountId === undefined || isProviderAccountId(value.pinnedAccountId)) &&
     (value.hiddenAt === undefined || isHiddenAt(value.hiddenAt)) &&
+    (value.harnessSwitchedFrom === undefined || isBoundedString(value.harnessSwitchedFrom, 80)) &&
     (value.threadId === null || isIdentifier(value.threadId)) &&
     isBoundedString(value.workspacePath, INPUT_LIMITS.path) &&
     isBoundedString(value.preview, INPUT_LIMITS.messageText) &&
