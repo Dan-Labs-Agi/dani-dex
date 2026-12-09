@@ -333,6 +333,7 @@ export const messages = {
   "settings.skillRouter.list.title": "Installed skills ({count})",
   "settings.skillRouter.list.heading": "Installed skills",
   "settings.skillRouter.list.filter": "Filter skills",
+  "settings.skillRouter.installedState": "Installed",
   "settings.tab.notifications.title": "התראות",
   "settings.tab.notifications.description": "בחירת האופן ש-dani-dex מתריע.",
   "settings.tab.voice.title": "קול",

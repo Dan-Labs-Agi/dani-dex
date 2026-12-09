@@ -346,6 +346,7 @@ export const messages = {
   "settings.skillRouter.list.title": "Installed skills ({count})",
   "settings.skillRouter.list.heading": "Installed skills",
   "settings.skillRouter.list.filter": "Filter skills",
+  "settings.skillRouter.installedState": "Installed",
   "settings.tab.notifications.title": "Notificações",
   "settings.tab.notifications.description": "Escolha como o Dani Dex avisa você.",
   "settings.tab.voice.title": "Voz",
