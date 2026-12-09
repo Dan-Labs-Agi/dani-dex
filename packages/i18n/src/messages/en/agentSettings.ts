@@ -130,7 +130,7 @@ export const messages = defineMessages("agentSettings", {
   "agentSettings.avatar.colorLabel": "Avatar color",
   "agentSettings.avatar.autoColor": "Automatic avatar color",
   "agentSettings.hermes.switched":
-    "This agent used {provider}, which no longer runs on its own. Everything runs through Dani Harness Light now, so it was moved to Dani Free Auto. Pick another model below if you want one.",
+    "This agent used {provider}, which no longer runs on its own. Everything runs through Dani now, so it was moved to Dani Free Auto. Pick another model below if you want one.",
   "agentSettings.avatar.autoInitial": "A",
   "agentSettings.avatar.hueColor": "{hue} avatar color",
   "agentSettings.avatar.saveFailed": "Could not save the agent avatar.",
