@@ -94,7 +94,7 @@ const AGENT_PROVIDER_DESCRIPTOR_TABLE = {
   dani: {
     id: "dani",
     displayName: "Dani",
-    cliName: "Hermes Agent",
+    cliName: "Dani",
     onboardingDescription: "Included with dani-dex",
     signInMessage: "Dani models are included. No sign-in needed.",
     installGuideLink: "hermes-install",
@@ -589,6 +589,16 @@ export const AGENT_PROVIDER_DESCRIPTORS: readonly AgentProviderDescriptor[] = AG
 
 export function agentProviderDescriptor(provider: AgentProviderId): AgentProviderDescriptor {
   return AGENT_PROVIDER_DESCRIPTOR_TABLE[provider];
+}
+
+/**
+ * Hermes is the only harness. These standalone CLIs are never run on their own: agents that used them move to
+ * Hermes (provider "dani") and their models are not offered.
+ */
+export const STANDALONE_BLOCKED_PROVIDERS: readonly AgentProviderId[] = ["codex", "claude", "opencode", "kilocode"];
+
+export function isStandaloneBlockedProvider(provider: AgentProviderRef): boolean {
+  return STANDALONE_BLOCKED_PROVIDERS.includes(provider as AgentProviderId);
 }
 
 export function providerSteersTurns(provider: AgentProviderRef): boolean {
