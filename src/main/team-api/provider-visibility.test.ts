@@ -1,0 +1,18 @@
+import { describe, expect, it } from "vitest";
+import { isPeerHiddenProvider, legacyProviderView } from "./provider-visibility";
+
+describe("Dani for older peers", () => {
+  it("does not hide Dani or Hermes agents from an older protocol", () => {
+    expect(isPeerHiddenProvider("dani", 1)).toBe(false);
+    expect(isPeerHiddenProvider("hermes", 7)).toBe(false);
+  });
+
+  it("still hides other providers the peer cannot name", () => {
+    expect(isPeerHiddenProvider("cursor", 1)).toBe(true);
+  });
+
+  it("shows an older peer a provider it can render", () => {
+    const view = legacyProviderView({ id: "a1", provider: "dani" }, new Set());
+    expect(view).toEqual({ id: "a1", provider: "codex" });
+  });
+});
