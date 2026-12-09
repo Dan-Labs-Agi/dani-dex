@@ -67,9 +67,14 @@ export function SettingsSkillRouterTab() {
       .finally(() => setBusy(false));
   };
 
+  // Skills the install just copied count too: its result lists them as installed, not existing.
+  const present = () => {
+    const current = catalog();
+    return current === null ? 0 : Math.min(current.total, current.existing + current.installed);
+  };
   const remaining = () => {
     const current = catalog();
-    return current === null ? 0 : current.total - current.existing;
+    return current === null ? 0 : current.total - present();
   };
 
   return (
@@ -96,7 +101,7 @@ export function SettingsSkillRouterTab() {
                 >
                   {(current) =>
                     i18n.t("settings.skillRouter.catalog.status", {
-                      installed: current().existing,
+                      installed: present(),
                       total: current().total,
                     })
                   }
@@ -105,7 +110,13 @@ export function SettingsSkillRouterTab() {
             </ItemContent>
             <ItemActions>
               <Button type="button" size="sm" disabled={busy() || catalog() === null || remaining() === 0} onClick={install}>
-                {i18n.t(busy() ? "settings.skillRouter.installing" : "settings.skillRouter.install")}
+                {i18n.t(
+                  busy()
+                    ? "settings.skillRouter.installing"
+                    : catalog() !== null && remaining() === 0
+                      ? "settings.skillRouter.installedState"
+                      : "settings.skillRouter.install",
+                )}
               </Button>
             </ItemActions>
           </Item>

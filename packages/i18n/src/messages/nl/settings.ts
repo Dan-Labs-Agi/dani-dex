@@ -343,6 +343,7 @@ export const messages = {
   "settings.skillRouter.try.declined.blocked": "The best match is blocked.",
   "settings.skillRouter.list.title": "Installed skills ({count})",
   "settings.skillRouter.list.filter": "Filter skills",
+  "settings.skillRouter.installedState": "Installed",
   "settings.tab.notifications.title": "Meldingen",
   "settings.tab.notifications.description": "Kies hoe Dani Dex je waarschuwt.",
   "settings.tab.voice.title": "Spraak",
