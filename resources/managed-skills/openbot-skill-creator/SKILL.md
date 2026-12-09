@@ -16,3 +16,14 @@ Clarify the skill's purpose and when it should apply from the user's request. As
 7. Call `create_skill` with the workspace-relative folder path, or `revise_skill` with the ID, expectedRevision, and folder path. Report the returned ID and revision.
 
 Creation saves to the shared library and installs for the current agent. Other agents must explicitly add it. Revisions preserve previous versions and do not change installed copies. Use `install_local_skill` with an exact revision only when the user asks to add or update the skill. If a revision conflict occurs, read the latest version and reconcile the changes before retrying. If creation saved successfully but installation failed, retry installation by ID; do not create a duplicate.
+
+## Skills from a recorded or guided workflow
+
+When the user taught a workflow (a browser recording, or steps they walked you through), the skill must let a later run repeat it exactly, in any software:
+
+- Number every step, with the tool call that did it (app, window, element role and name). Do not summarize two steps as one.
+- Add a check line after each step: what you should see when it worked. Use a fresh read of the window, not memory.
+- Turn each typed value into a named parameter and ask the user for it before starting. Never store a password, code, or card number in the skill.
+- Say to stop and report the failed step and what is on screen when a check fails. Never guess a fix or click something similar.
+- Prefer element names to pixel positions. Use positions only when nothing names the element, and say so.
+- After saving, run the skill once on a safe case to prove it replays, then revise it with `revise_skill` for any step that needed a fix. A skill that was never replayed is a draft: say so.
