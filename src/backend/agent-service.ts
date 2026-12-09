@@ -6,6 +6,7 @@ import {
   AGENT_PROVIDERS,
   agentProviderDescriptor,
   agentSteersTurns,
+  providerRedirectsWhenBusy,
   customAgentIdOfModel,
 } from "@openbot/contracts/agent-providers";
 import { sortConversationMessages } from "@openbot/contracts/conversation-order";
@@ -7340,6 +7341,10 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
     const model = this.#drain.modelForTurn(agent.id, steerTurnId) ?? agent.model;
     if (!agentSteersTurns({ provider: providerForAgent(agent), model }, this.#endpoints.available())) {
       if (explain && steers) yield* this.#markSteerFallback(agent.id, deliveryId, "provider-unsupported");
+      if (steers && providerRedirectsWhenBusy(providerForAgent(agent)))
+        yield* this.#interruptTurn(agent.id, steerTurnId, task?.threadId ?? undefined).pipe(
+          Effect.catchCause(() => Effect.void),
+        );
       return yield* notSteered("provider-unsupported");
     }
     if (this.#routineRunsTurn(agent, task?.threadId ?? null, steerTurnId)) {
