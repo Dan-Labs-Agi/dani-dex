@@ -1,4 +1,5 @@
 import { agentSteersTurns } from "@openbot/contracts/agent-providers";
+import { createOpenBotLogger } from "@openbot/logging";
 import type {
   ConversationMessageSender,
   QueueDelivery,
@@ -28,6 +29,8 @@ import type { ProviderRuntime } from "./provider-runtime";
 import { quietTeammateTurnDelivery } from "./routine-quiet-runs";
 import type { RoutineScheduler } from "./routine-scheduler";
 import { providerForAgent } from "./thread-items";
+
+const logger = createOpenBotLogger("queue-controls");
 
 export interface QueueControlsHooks {
   channelAssignment(deliveryId: string): ChannelAssignment | null;
@@ -265,8 +268,15 @@ export class QueueControls {
           : taskThreadId
             ? this.#store.database.activeProviderSession(taskThreadId, agent.provider)?.externalSessionId
             : this.#store.activeProviderSession(agent.id)?.externalSessionId;
-        if (!session || !snapshot.activeTurnId || snapshot.activeTurnId !== input.expectedTurnId)
+        if (!session || !snapshot.activeTurnId || snapshot.activeTurnId !== input.expectedTurnId) {
+          logger.warn("A queued message could not be steered: the active turn differs.", {
+            agentId: agent.id,
+            hasSession: Boolean(session),
+            expected: input.expectedTurnId,
+            active: snapshot.activeTurnId ?? null,
+          });
           throw new Error(sourceText("error.backend.steerTurnChanged"));
+        }
         if (this.#hooks.channelAssignment(input.deliveryId))
           throw new Error(sourceText("error.backend.useChannelTaskControls"));
         const context = this.#mailbox.getDelivery(input.deliveryId);
