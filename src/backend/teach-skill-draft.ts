@@ -22,7 +22,7 @@ function targetText(step: TeachStep): string {
 }
 
 /** One parameter per typed or hidden value, named after its field, so replay asks for it instead of guessing. */
-function parameterName(step: TeachStep, used: Set<string>): string {
+export function parameterName(step: TeachStep, used: Set<string>): string {
   const base = teachSlug(step.target?.label ?? step.target?.text ?? `value-${step.index + 1}`).replace(/-/gu, "_");
   let name = base;
   for (let n = 2; used.has(name); n += 1) name = `${base}_${n}`;
