@@ -186,6 +186,7 @@ export const messages = {
   "chat.marker.skill.created": "Fähigkeit erstellt",
   "chat.marker.skill.revised": "Fähigkeit überarbeitet",
   "chat.marker.skill.installed": "Fähigkeit installiert",
+  "chat.marker.skill.routed": "Skill router chose",
   "chat.marker.messageGroup": {
     one: "{count} Nachricht mit",
     other: "{count} Nachrichten mit",

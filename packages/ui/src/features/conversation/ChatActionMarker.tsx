@@ -1030,6 +1030,7 @@ const SKILL_ACTION_LABELS = {
   created: "chat.marker.skill.created",
   revised: "chat.marker.skill.revised",
   installed: "chat.marker.skill.installed",
+  routed: "chat.marker.skill.routed",
 } as const satisfies Record<Extract<ChatActionMarkerModel, { kind: "skill-lifecycle" }>["action"], AppTextKey>;
 
 function skillInstallCount(marker: SingleChatActionMarkerModel): number | undefined {
