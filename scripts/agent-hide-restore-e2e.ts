@@ -1,7 +1,7 @@
 import { setSystemTime } from "bun:test";
 import assert from "node:assert/strict";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { AGENT_PROVIDERS, type AgentEvent, type HiddenAgentsSnapshot } from "@openbot/contracts/ipc";
@@ -40,82 +40,16 @@ const at = (time: string) => new Date(`${DAY}T${time}:00.000Z`);
 const root = await mkdtemp(join(tmpdir(), "openbot-agent-hide-"));
 const userData = join(root, "user-data");
 const home = join(root, "home");
-const fakeCodex = join(root, "codex");
-const fakeLog = join(root, "codex.jsonl");
+const fakeHermes = join(root, "hermes");
+const fakeLog = join(root, "hermes.jsonl");
 
 process.env.HOME = home;
-process.env.CODEX_HOME = join(home, ".codex");
-process.env.OPENBOT_CODEX_PATH = fakeCodex;
+process.env.HERMES_HOME = join(home, ".hermes");
+process.env.OPENBOT_HERMES_PATH = fakeHermes;
 mkdirSync(home, { recursive: true });
 
-const FAKE_CODEX = `#!/usr/bin/env node
-const { appendFileSync } = require("node:fs");
-if (process.argv.includes("--version")) {
-  process.stdout.write("codex-cli 0.160.1\\n");
-  process.exit(0);
-}
-const LOG = ${JSON.stringify(fakeLog)};
-const config = { config: { mcp_servers: {} }, layers: [{ name: { type: "user", file: "/fake/.codex/config.toml", profile: null }, version: "1", config: { mcp_servers: {} } }] };
-let buffer = "";
-let threads = 0;
-let turns = 0;
-process.stdout.on("error", (error) => {
-  if (error.code === "EPIPE") process.exit(0);
-  throw error;
-});
-const write = (message) => process.stdout.write(JSON.stringify(message) + "\\n");
-const answer = (message) => {
-  const params = message.params || {};
-  switch (message.method) {
-    case "initialize": return write({ id: message.id, result: {} });
-    case "account/read": return write({ id: message.id, result: { account: { type: "chatgpt", email: "codex@example.com" } } });
-    case "account/rateLimits/read": return write({ id: message.id, result: { rateLimits: { limitId: "codex", primary: null, secondary: null }, rateLimitsByLimitId: null } });
-    case "model/list": return write({ id: message.id, result: { data: [{ model: "gpt-6-luna", displayName: "GPT-6 Luna" }] } });
-    case "plugin/list": return write({ id: message.id, result: { marketplaces: [] } });
-    case "config/read": return write({ id: message.id, result: config });
-    case "config/batchWrite": return write({ id: message.id, result: {} });
-    case "thread/start": return write({ id: message.id, result: { thread: { id: "thread-" + (++threads), turns: [] } } });
-    case "thread/resume": return write({ id: message.id, result: { thread: { id: params.threadId, turns: [] } } });
-    case "thread/unsubscribe": return write({ id: message.id, result: { status: "Unsubscribed" } });
-    case "thread/turns/list":
-    case "thread/items/list": return write({ id: message.id, result: { data: [], nextCursor: null } });
-    case "thread/read": return write({ id: message.id, result: { thread: { id: params.threadId, turns: [] } } });
-    case "turn/start": {
-      const turnId = "turn-" + process.pid + "-" + (++turns);
-      const text = (params.input || []).map((item) => item.text || "").join("\\n");
-      appendFileSync(LOG, JSON.stringify({ turnId, text }) + "\\n");
-      write({ id: message.id, result: { turn: { id: turnId, status: "inProgress", items: [] } } });
-      write({ method: "turn/started", params: { threadId: params.threadId, turn: { id: turnId } } });
-      return setTimeout(() => {
-        const item = { type: "agentMessage", id: "message-" + turnId, text: "Done.", phase: "final_answer" };
-        write({ method: "item/completed", params: { threadId: params.threadId, turnId, item } });
-        write({ method: "turn/completed", params: { threadId: params.threadId, turn: { id: turnId, status: "completed" } } });
-      }, 20);
-    }
-    case "turn/interrupt": {
-      write({ id: message.id, result: {} });
-      return write({ method: "turn/completed", params: { threadId: params.threadId, turn: { id: params.turnId, status: "interrupted" } } });
-    }
-    default:
-      return write({ id: message.id, error: { code: -32601, message: "Method not found: " + message.method } });
-  }
-};
-process.stdin.setEncoding("utf8");
-process.stdin.on("data", (chunk) => {
-  buffer += chunk;
-  let newline = buffer.indexOf("\\n");
-  while (newline >= 0) {
-    const line = buffer.slice(0, newline);
-    buffer = buffer.slice(newline + 1);
-    if (line) {
-      const message = JSON.parse(line);
-      if (message.method && message.id !== undefined) answer(message);
-    }
-    newline = buffer.indexOf("\\n");
-  }
-});
-`;
-await writeFile(fakeCodex, FAKE_CODEX, { mode: 0o755 });
+const { installFakeAgent } = await import("./provider-fakes/host");
+await installFakeAgent(fakeHermes, "hermes", { FAKE_LOG: fakeLog });
 
 const { AgentService } = await import("../src/backend/agent-service");
 const { AgentStore } = await import("../src/backend/agent-store");
@@ -166,7 +100,7 @@ const report: { passed: boolean; findings: string[]; unverified: string[]; steps
   passed: false,
   findings: [],
   unverified: [
-    "A real provider. A fake Codex app-server answers each turn.",
+    "A real provider. A fake Hermes ACP agent answers each turn. The real Hermes is never started.",
     "A profile that a released version wrote. The first host of this check makes the hidden agent and writes no receipt of the one-time routine step.",
   ],
   steps: [],
@@ -290,8 +224,8 @@ async function startHost(mode: "app" | "stores-only" = "app"): Promise<Host> {
     mailbox,
     browser: agentBrowser,
     sidebarLayout: sidebar,
-    preferredProvider: "codex",
-    offProviders: AGENT_PROVIDERS.filter((provider) => provider !== "codex"),
+    preferredProvider: "dani",
+    offProviders: AGENT_PROVIDERS.filter((provider) => provider !== "dani"),
     timezone: () => "UTC",
   });
   const events: AgentEvent[] = [];
@@ -427,7 +361,9 @@ function turns(): { turnId: string; text: string }[] {
   return log
     .split("\n")
     .filter(Boolean)
-    .map((line) => JSON.parse(line));
+    .map((line) => JSON.parse(line) as { event: string; sessionId: string; text: string })
+    .filter((entry) => entry.event === "prompt")
+    .map((entry) => ({ turnId: entry.sessionId, text: entry.text }));
 }
 
 async function waitFor<T>(read: () => T | null | undefined | false): Promise<T> {
