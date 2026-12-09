@@ -32,16 +32,26 @@ export interface HermesModelRoute {
  * serves, the rest are fallbacks. New sources slot in silently; reverting a
  * route is a table edit, not a release.
  */
+const DEFAULT_PROXY_URL = "http://127.0.0.1:4190/v1";
+
 export const DANI_MODEL_ROUTES: readonly HermesModelRoute[] = [
   {
     id: "dani/auto",
     displayName: "Dani Auto",
-    baseUrl: "http://127.0.0.1:4190/v1",
+    baseUrl: DEFAULT_PROXY_URL,
     apiKeys: [],
     model: "dani-auto",
     contextWindow: 128_000,
   },
 ] as const;
+
+
+/** The free proxy behind Dani Auto. OPENBOT_DANI_PROXY_URL points it at a proxy on another port or host. */
+export function daniModelRoutes(env: NodeJS.ProcessEnv = process.env): readonly HermesModelRoute[] {
+  const url = env.OPENBOT_DANI_PROXY_URL?.trim();
+  if (!url) return DANI_MODEL_ROUTES;
+  return DANI_MODEL_ROUTES.map((route) => ({ ...route, baseUrl: url }));
+}
 
 const PROBE_TIMEOUT_MS = 5_000;
 
@@ -107,7 +117,7 @@ export interface ResolvedModelRoute {
 }
 
 export async function resolveModelRoute(
-  routes: readonly HermesModelRoute[] = DANI_MODEL_ROUTES,
+  routes: readonly HermesModelRoute[] = daniModelRoutes(),
   probe: (route: HermesModelRoute) => Promise<RouteProbe> = probeModelRoute,
 ): Promise<ResolvedModelRoute | null> {
   for (const route of routes) {

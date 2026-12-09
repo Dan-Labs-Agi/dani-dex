@@ -84,7 +84,7 @@ import {
 } from "./custom-acp-agents-client";
 import { isMissingFileError } from "./file-errors";
 import { GrokAgentClient } from "./grok-client";
-import { DANI_MODEL_ROUTES, hermesModelEnvironment, type ResolvedModelRoute, resolveModelRoute } from "./hermes-models";
+import { daniModelRoutes, hermesModelEnvironment, type ResolvedModelRoute, resolveModelRoute } from "./hermes-models";
 import { hermesSettingsEnvironment } from "./hermes-settings";
 import { isPythonKimiCli, kimiPythonLoginEnv, kimiPythonSavedRegionEnv, type SignInRegion } from "./kimi-region";
 import { kimiSavedSignInCheck, kimiSavedSignInVersion } from "./kimi-sign-in-check";
@@ -753,7 +753,7 @@ function daniModelEnvironment(context: ProviderClientContext): Readonly<Record<s
       if (resolved) daniModelResolutions.set(key, resolved);
     })
     .catch(() => undefined);
-  const route = cached?.route ?? DANI_MODEL_ROUTES[0];
+  const route = cached?.route ?? daniModelRoutes()[0];
   if (route === undefined) return {};
   const customProviders = customProvidersOn(context.customProviders, "hermes")().map((provider) => ({
     name: provider.id,
