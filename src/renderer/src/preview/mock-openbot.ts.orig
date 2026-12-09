@@ -1422,6 +1422,12 @@ export function createMockOpenBot(options: MockOpenBotOptions = {}): MockOpenBot
       appearanceListeners.add(listener);
       return () => appearanceListeners.delete(listener);
     },
+    listRouterSkills: async () => [{ slug: "tdd", description: "Test-driven development: write the failing test first." }],
+    previewSkillRoute: async ({ prompt }) => ({
+      skillCount: 1,
+      chosen: prompt.trim() ? { slug: "tdd", description: "Test-driven development: write the failing test first.", score: 12, matched: ["test"] } : null,
+      candidates: [],
+    }),
     getLaunchCatalog: async () => ({ total: 160, installed: 0, existing: 0, skipped: 0, folder: "~/.agents/skills" }),
     installLaunchCatalog: async () => ({
       total: 160,

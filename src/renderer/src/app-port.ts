@@ -7,6 +7,12 @@ interface AppPort {
   getAppInterfaceSizePreference: OpenBotDesktopApi["getAppInterfaceSizePreference"];
   listRouterSkills: OpenBotDesktopApi["listRouterSkills"];
   previewSkillRoute: OpenBotDesktopApi["previewSkillRoute"];
+  teachStart: OpenBotDesktopApi["teachStart"];
+  teachAppendStep: OpenBotDesktopApi["teachAppendStep"];
+  teachStop: OpenBotDesktopApi["teachStop"];
+  teachGet: OpenBotDesktopApi["teachGet"];
+  teachList: OpenBotDesktopApi["teachList"];
+  teachDelete: OpenBotDesktopApi["teachDelete"];
   getLaunchCatalog: OpenBotDesktopApi["getLaunchCatalog"];
   installLaunchCatalog: OpenBotDesktopApi["installLaunchCatalog"];
   getAppLanguagePreference: OpenBotDesktopApi["getAppLanguagePreference"];

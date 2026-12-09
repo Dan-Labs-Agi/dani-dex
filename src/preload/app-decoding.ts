@@ -37,6 +37,8 @@ import {
   type AppInfo,
   type AppInterfaceSizePreference,
   type LaunchCatalogResult,
+  type TeachTrace,
+  type TeachTraceSummary,
   type RouterPreviewCandidate,
   type RouterSkillEntry,
   type SkillRoutePreview,
@@ -359,7 +361,8 @@ export function decodeRouterSkills(value: unknown): RouterSkillEntry[] {
 
 function decodeRouterCandidate(value: unknown): RouterPreviewCandidate {
   const candidate = decodeRecord(value, "router candidate");
-  if (typeof candidate.score !== "number" || !Array.isArray(candidate.matched)) throw new Error("Invalid router candidate.");
+  if (typeof candidate.score !== "number" || !Array.isArray(candidate.matched))
+    throw new Error("Invalid router candidate.");
   return {
     ...decodeRouterSkillEntry(candidate),
     score: candidate.score,
@@ -371,14 +374,40 @@ const ROUTER_DECLINES: ReadonlySet<unknown> = new Set(["empty", "no-match", "low
 
 export function decodeSkillRoutePreview(value: unknown): SkillRoutePreview {
   const preview = decodeRecord(value, "skill route preview");
-  if (typeof preview.skillCount !== "number" || !Array.isArray(preview.candidates)) throw new Error("Invalid skill route preview.");
-  const declined = ROUTER_DECLINES.has(preview.declined) ? (preview.declined as SkillRoutePreview["declined"]) : undefined;
+  if (typeof preview.skillCount !== "number" || !Array.isArray(preview.candidates))
+    throw new Error("Invalid skill route preview.");
+  const declined = ROUTER_DECLINES.has(preview.declined)
+    ? (preview.declined as SkillRoutePreview["declined"])
+    : undefined;
   return {
     skillCount: preview.skillCount,
     chosen: preview.chosen === null || preview.chosen === undefined ? null : decodeRouterCandidate(preview.chosen),
     candidates: preview.candidates.map(decodeRouterCandidate),
     ...(declined === undefined ? {} : { declined }),
   };
+}
+
+export function decodeTeachTrace(value: unknown): TeachTrace {
+  const trace = decodeRecord(value, "recording");
+  if (
+    typeof trace.id !== "string" ||
+    typeof trace.name !== "string" ||
+    (trace.status !== "recording" && trace.status !== "ready") ||
+    typeof trace.startedAt !== "number" ||
+    !Array.isArray(trace.steps)
+  )
+    throw new Error("Invalid recording.");
+  return trace as unknown as TeachTrace;
+}
+
+export function decodeTeachTraceList(value: unknown): TeachTraceSummary[] {
+  if (!Array.isArray(value)) throw new Error("Invalid recordings.");
+  return value.map((item) => {
+    const summary = decodeRecord(item, "recording summary");
+    if (typeof summary.id !== "string" || typeof summary.name !== "string" || typeof summary.stepCount !== "number")
+      throw new Error("Invalid recording summary.");
+    return summary as unknown as TeachTraceSummary;
+  });
 }
 
 export function decodeAppInterfaceSizePreference(value: unknown): AppInterfaceSizePreference {
