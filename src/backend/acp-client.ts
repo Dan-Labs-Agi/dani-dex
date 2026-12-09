@@ -857,7 +857,13 @@ export class AcpAgentClient extends EventEmitter<ClientEvents> {
   ): Effect.fn.Return<void, ProviderClientOperationError> {
     logger.info("An ACP client is being stopped.", {
       provider: this.provider,
-      caller: (new Error().stack ?? "").split("\n").slice(2, 8).map((line) => line.trim()).join(" | "),
+      caller: (new Error().stack ?? "")
+        .split("\n")
+        .slice(2)
+        .filter((line) => !line.includes("effect/src/internal") && !line.includes("node_modules/effect"))
+        .slice(0, 8)
+        .map((line) => line.trim())
+        .join(" | "),
     });
     yield* this.#deleteThrowawaySessions();
     const leftovers = this.#leftoverSessionFiles();
