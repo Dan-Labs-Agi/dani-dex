@@ -2,7 +2,7 @@
 """dani-input-tap for Linux (X11): a listen-only capture helper for Teach mode.
 
 Prints the same one-JSON-line-per-action protocol as native/input-tap/main.swift.
-It never prints typed characters: a key press is only counted. Needs `xinput` and `xdotool`.
+It never prints typed characters: a key press is only counted. Needs `xinput` and `xdotool`; python3-gi with AT-SPI adds the element role and label.
 Wayland sessions are refused: X11 raw input does not see native Wayland windows.
 """
 import json
@@ -13,6 +13,11 @@ import signal
 import subprocess
 import sys
 import time
+
+try:
+    import atspi_probe
+except ImportError:  # run from another directory
+    atspi_probe = None
 
 NAMED_KEYS = {36: "Enter", 104: "Enter", 23: "Tab", 9: "Escape"}
 # X keycodes for Control, Alt and Super. A shortcut is not text.
@@ -78,6 +83,7 @@ class Tap:
     def __init__(self, describe=focused_window, where=pointer, now=time.monotonic):
         self.describe, self.where, self.now = describe, where, now
         self.held = set()
+        self.secure = False
         self.last_click = None
 
     def handle(self, kind, detail):
@@ -103,7 +109,7 @@ class Tap:
             return []
         if code in NAMED_KEYS:
             return [{"t": "key", "key": NAMED_KEYS[code]}]
-        return [{"t": "text", "secure": False}]
+        return [{"t": "text", "secure": self.secure}]
 
     def click(self, button):
         point = self.where()
@@ -117,6 +123,10 @@ class Tap:
         if point:
             line["x"], line["y"] = point
         line.update(self.describe())
+        if point and atspi_probe is not None:
+            found = atspi_probe.element_at(*point)
+            self.secure = found.pop("secure", False)
+            line.update(found)
         return line
 
 

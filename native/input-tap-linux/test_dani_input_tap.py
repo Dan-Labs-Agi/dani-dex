@@ -1,3 +1,4 @@
+import sys
 import unittest
 from dani_input_tap import Tap, parse_raw_events
 
@@ -42,6 +43,23 @@ class TapTest(unittest.TestCase):
         t.handle("key_up", 37)
         out = t.handle("key", 54)
         self.assertEqual(out, [{"t": "text", "secure": False}])
+
+    def test_typing_after_a_password_click_is_secure(self):
+        import dani_input_tap
+
+        class Fake:
+            @staticmethod
+            def element_at(x, y):
+                return {"role": "password text", "label": "Password", "secure": True}
+
+        dani_input_tap.atspi_probe = Fake
+        try:
+            t = tap()
+            click = t.handle("button", 1)[0]
+            self.assertEqual((click["role"], click["label"]), ("password text", "Password"))
+            self.assertEqual(t.handle("key", 54), [{"t": "text", "secure": True}])
+        finally:
+            dani_input_tap.atspi_probe = None
 
     def test_button_release_is_not_a_click(self):
         self.assertEqual(tap().handle("button_up", 1), [])
