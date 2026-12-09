@@ -7348,6 +7348,17 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
     const notSteered = <Reason extends AgentMessageSteer>(reason: Reason) => afterSteer.pipe(Effect.as(reason));
     const steerTurnId = this.#turnToSteer(agent.id, task?.taskId ?? null, snapshot);
     const steers = (agent.busyMessageMode ?? this.#busyMessageMode()) === "steer";
+    logger.info("A message sent while the agent works is checked for steering.", {
+      agentId: agent.id,
+      provider: providerForAgent(agent),
+      activeTurnId: snapshot.activeTurnId,
+      steerTurnId,
+      mode: agent.busyMessageMode ?? this.#busyMessageMode(),
+      providerSteers: agentSteersTurns(
+        { provider: providerForAgent(agent), model: agent.model },
+        this.#endpoints.available(),
+      ),
+    });
     if (!steerTurnId) {
       if (
         explain &&
