@@ -298,7 +298,11 @@ export function ProviderModelPicker(props: ProviderModelPickerProps) {
   const endpointStatus = (): AgentProviderStatus => {
     const status = (harness: CustomProviderHarness) =>
       providerAvailability(props.agentStatus, props.modelOptions, harness, t);
-    const harnesses = [...new Set(customIds().values())];
+    // Hermes lists an endpoint's models under its own provider id (dani), not the endpoint's harness name.
+    const reported = props.modelOptions
+      .filter((option) => option.provider !== "acp" && isCustomEndpointModel(option.provider, option.id, customIds()))
+      .map((option) => option.provider);
+    const harnesses = [...new Set([...reported, ...customIds().values()])];
     const available = harnesses.find((harness) => status(harness).state === "available");
     return status(available ?? harnesses[0] ?? DEFAULT_CUSTOM_PROVIDER_HARNESS);
   };
