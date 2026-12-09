@@ -637,7 +637,13 @@ export class BootRecovery {
 
 class BootRecoveryFailed extends Schema.TaggedError<BootRecoveryFailed>()("BootRecoveryFailed", {
   cause: Schema.Defect(),
-}) {}
+}) {
+  override get message(): string {
+    const cause: unknown = this.cause;
+    const text = cause instanceof Error ? `${cause.name}: ${cause.message}` : String(cause);
+    return `Boot recovery failed: ${text.slice(0, 500)}`;
+  }
+}
 
 const { sync: recoveryStep, rewrap: toBootRecoveryFailed } = causeHelpers(BootRecoveryFailed);
 

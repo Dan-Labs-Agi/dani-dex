@@ -140,6 +140,8 @@ export interface AcpFlavor {
   cancelLocallyThenResume?: true;
   steerByPromptSince?: string;
   steerByPromptCapability?: string;
+  /** A steer prompt may go out before the turn has produced its first update (Hermes injects it into the run). */
+  steersBeforeAnswer?: true;
   interruptToolsOnStop?: true;
   streamAnswerBeforePromptReturns?: true;
   thoughtsInsideAnswer?: true;
@@ -437,6 +439,7 @@ export const HERMES_ACP_FLAVOR: AcpFlavor = {
   lostServerUntilRestart: hermesGatewayLost,
   sessionBusy: hermesSessionBusy,
   steerByPromptSince: HERMES_STEER_SINCE,
+  steersBeforeAnswer: true,
   configConflict: hermesRevisionConflict,
   mcpServerLimit: HERMES_MCP_SERVER_LIMIT,
   sessionProcessesBefore: HERMES_SESSION_MCP_SINCE,
@@ -600,6 +603,7 @@ const CUSTOM_AGENT_FLAVORS: Readonly<Partial<Record<string, AcpFlavor>>> = {
     lostServerUntilRestart: hermesGatewayLost,
     sessionBusy: hermesSessionBusy,
     steerByPromptSince: HERMES_STEER_SINCE,
+    steersBeforeAnswer: true,
     configConflict: hermesRevisionConflict,
     mcpServerLimit: HERMES_MCP_SERVER_LIMIT,
     sessionProcessesBefore: HERMES_SESSION_MCP_SINCE,
