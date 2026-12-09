@@ -242,6 +242,7 @@ import {
 import { type CustomAgentChanges, createCustomAgentChanges } from "./custom-agent-changes";
 import { CUSTOM_AGENTS_FILE, CustomAgentStore } from "./custom-agent-store";
 import { type CustomProviderChanges, createCustomProviderChanges } from "./custom-provider-changes";
+import { seedFreeRouteEndpoint } from "./free-route-endpoint";
 import { CustomProviderStore } from "./custom-provider-store";
 import { MCP_OAUTH_REDIRECT_URL } from "./deep-link-router";
 import { desktopShowsAgentEvent } from "./desktop-notifications";
@@ -1776,6 +1777,9 @@ export async function createApplicationServices({
     runCauseEffect(customProviders.load()),
     runCauseEffect(customAgents.load()),
   ]);
+  await runCauseEffect(seedFreeRouteEndpoint(customProviders)).catch((error) =>
+    logger.warn("dani-dex could not seed the free route endpoint.", { error: String(error) }),
+  );
   const providerDetectionSettings = new ProviderDetectionSettingsStore(
     join(app.getPath("userData"), PROVIDER_DETECTION_SETTINGS_FILE),
   );
