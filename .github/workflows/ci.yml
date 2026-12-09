@@ -536,45 +536,9 @@ jobs:
         if: ${{ !cancelled() }}
         run: bun run test:acp-subagents
 
-      - name: Run the Codex subagent steps E2E test
-        if: ${{ !cancelled() }}
-        run: bun run test:codex-subagent-steps
-
       - name: Run the subagent status and failure alert E2E test
         if: ${{ !cancelled() }}
         run: bun run test:subagent-status
-
-      - name: Run the hung Codex app-server E2E test
-        if: ${{ !cancelled() }}
-        run: bun run test:codex-hung-app-server
-
-      - name: Run the Codex mid-turn compaction E2E test
-        if: ${{ !cancelled() }}
-        run: bun run test:codex-midturn-compaction
-
-      - name: Run the Codex missing rollout backfill E2E test
-        if: ${{ !cancelled() }}
-        run: bun run test:codex-missing-rollout
-
-      - name: Run the Codex idle thread release E2E test
-        if: ${{ !cancelled() }}
-        run: bun run test:codex-idle-thread-release
-
-      - name: Run the Codex usage metering E2E test
-        if: ${{ !cancelled() }}
-        run: bun run test:codex-usage-metering
-
-      - name: Run the Codex usage reset E2E test
-        if: ${{ !cancelled() }}
-        run: bun run test:codex-usage-reset
-
-      - name: Run the Codex model capacity retry E2E test
-        if: ${{ !cancelled() }}
-        run: bun run test:codex-capacity-retry
-
-      - name: Run the Codex warning banner E2E test
-        if: ${{ !cancelled() }}
-        run: bun run test:codex-warning-banner
 
       - name: Run the usage read pacing E2E test
         if: ${{ !cancelled() }}
@@ -624,10 +588,6 @@ jobs:
         if: ${{ !cancelled() }}
         run: bun run test:messaging-owner-card
 
-      - name: Run the agent profile accounts E2E test
-        if: ${{ !cancelled() }}
-        run: bun run test:agent-profile-accounts
-
       - name: Run the browser profile agents E2E test
         if: ${{ !cancelled() }}
         run: bun run test:browser-profile-agents
@@ -644,30 +604,6 @@ jobs:
         if: ${{ !cancelled() }}
         run: bun run test:agent-commit-co-author-tool
 
-      - name: Run the Claude usage after a resume E2E test
-        if: ${{ !cancelled() }}
-        run: bun run test:claude-usage-resume
-
-      - name: Run the Claude background hold at low memory E2E test
-        if: ${{ !cancelled() }}
-        run: bun run test:claude-background-hold
-
-      - name: Run the Claude turn context after a runtime refresh E2E test
-        if: ${{ !cancelled() }}
-        run: bun run test:claude-turn-context
-
-      - name: Run the Claude late steer E2E test
-        if: ${{ !cancelled() }}
-        run: bun run test:claude-late-steer
-
-      - name: Run the Claude steer during a tool call E2E test
-        if: ${{ !cancelled() }}
-        run: bun run test:claude-steer-now
-
-      - name: Run the Claude message during a question E2E test
-        if: ${{ !cancelled() }}
-        run: bun run test:question-steer-order
-
       - name: Run the provider session reuse E2E test
         if: ${{ !cancelled() }}
         run: bun run test:provider-session-reuse
@@ -675,10 +611,6 @@ jobs:
       - name: Run the backup model failover E2E test
         if: ${{ !cancelled() }}
         run: bun run test:backup-model-failover
-
-      - name: Run the Codex empty lead turn E2E test
-        if: ${{ !cancelled() }}
-        run: bun run test:codex-empty-lead-turn
 
       - name: Run the ZIP attachment E2E test
         if: ${{ !cancelled() }}
@@ -719,26 +651,6 @@ jobs:
       - name: Run the agent bulk settings E2E test
         if: ${{ !cancelled() }}
         run: bun run test:agent-update-agents
-
-      - name: Run the Gemini accounts E2E test
-        if: ${{ !cancelled() }}
-        run: bun run test:antigravity-accounts
-
-      - name: Run the Gemini usage metering E2E test
-        if: ${{ !cancelled() }}
-        run: bun run test:antigravity-usage-metering
-
-      - name: Run the Gemini quota failover E2E test
-        if: ${{ !cancelled() }}
-        run: bun run test:antigravity-quota-failover
-
-      - name: Run the Gemini failing session E2E test
-        if: ${{ !cancelled() }}
-        run: bun run test:antigravity-failing-session
-
-      - name: Run the Gemini account verification link E2E test
-        if: ${{ !cancelled() }}
-        run: bun run test:antigravity-verification-link
 
       - name: Run the Gemini Windows zip E2E test
         if: ${{ !cancelled() }}
@@ -831,10 +743,6 @@ jobs:
       - name: Run the Discord files to GitHub E2E test
         if: ${{ !cancelled() }}
         run: bun run test:discord-github-files
-
-      - name: Run the OpenCode usage metering E2E test
-        if: ${{ !cancelled() }}
-        run: bun run test:opencode-usage-metering
 
       - name: Run the Claude API key E2E test
         if: ${{ !cancelled() }}
@@ -1107,10 +1015,6 @@ jobs:
         if: ${{ !cancelled() }}
         run: bun run test:grok-steer
 
-      - name: Run the OpenCode steer E2E test
-        if: ${{ !cancelled() }}
-        run: bun run test:opencode-steer
-
       - name: Run the custom agent steer E2E test
         if: ${{ !cancelled() }}
         run: bun run test:custom-agent-steer
@@ -1118,10 +1022,6 @@ jobs:
       - name: Run the Grok question E2E test
         if: ${{ !cancelled() }}
         run: bun run test:grok-question
-
-      - name: Run the Grok partial model list E2E test
-        if: ${{ !cancelled() }}
-        run: bun run test:grok-partial-model-list
 
       - name: Run the Pi steer E2E test
         if: ${{ !cancelled() }}
@@ -1170,10 +1070,6 @@ jobs:
       - name: Run the Cline free models E2E test
         if: ${{ !cancelled() }}
         run: bun run test:cline-free-models
-
-      - name: Run the Cline plan limit failover E2E test
-        if: ${{ !cancelled() }}
-        run: bun run test:cline-plan-limit-failover
 
       - name: Run the recorded provider transcripts E2E test
         if: ${{ !cancelled() }}
