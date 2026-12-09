@@ -214,13 +214,27 @@ export function customProviderIds(
   return new Map(providers.map((provider) => [provider.id, provider.harness ?? DEFAULT_CUSTOM_PROVIDER_HARNESS]));
 }
 
+/** The endpoint id inside a model id: "custom:<endpoint>:<model>" (Hermes) or "<endpoint>/<model>". */
+export function endpointIdOfModel(modelId: string | null | undefined): string | null {
+  if (!modelId) return null;
+  if (modelId.startsWith("custom:")) {
+    const end = modelId.indexOf(":", "custom:".length);
+    return end > "custom:".length ? modelId.slice("custom:".length, end) : null;
+  }
+  const separator = modelId.indexOf("/");
+  return separator > 0 ? modelId.slice(0, separator) : null;
+}
+
 export function isCustomEndpointModel(
   provider: ClientAgentModelOption["provider"],
   modelId: string | null | undefined,
   customIds: ReadonlyMap<string, CustomProviderHarness>,
 ): boolean {
-  const separator = modelId?.indexOf("/") ?? -1;
-  return Boolean(modelId) && separator > 0 && customIds.get(modelId?.slice(0, separator) ?? "") === provider;
+  const endpoint = endpointIdOfModel(modelId);
+  if (endpoint === null) return false;
+  // Hermes reports every endpoint's models under its own provider id, so a "custom:" id needs only a known endpoint.
+  if (modelId?.startsWith("custom:")) return customIds.has(endpoint);
+  return customIds.get(endpoint) === provider;
 }
 
 export function isCustomModel(
