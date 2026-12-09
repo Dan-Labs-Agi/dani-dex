@@ -24,3 +24,9 @@ describe("Dani steer timing", () => {
     expect(HERMES_ACP_FLAVOR.steersBeforeAnswer).toBe(true);
   });
 });
+
+describe("Dani hung upstream", () => {
+  it("ends a silent Hermes turn after two minutes so the queue drains", () => {
+    expect(HERMES_ACP_FLAVOR.turnStallMs).toBe(120_000);
+  });
+});
