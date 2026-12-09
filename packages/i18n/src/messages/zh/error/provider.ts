@@ -362,16 +362,16 @@ export const messages = {
   "error.provider.devinSignIn": "请使用 Devin 登录以使用 Devin。",
   "error.provider.copilotSignIn": "请使用 GitHub 登录，或设置 COPILOT_GITHUB_TOKEN 以使用 GitHub Copilot。",
   "error.provider.mistralSignIn": "请使用 Mistral 登录，或设置 MISTRAL_API_KEY 以使用 Mistral。",
-  "error.provider.hermesMissing": "未安装 Hermes Agent。请安装后重试。",
-  "error.provider.hermesNotStarted": "无法启动 Hermes Agent。请在终端中运行 `hermes --version`。",
-  "error.provider.hermesVersionUnreadable": "无法读取 Hermes Agent 的版本。",
-  "error.provider.hermesSignIn": "要使用 Hermes，请使用 Nous Portal 登录，或在终端中运行 `hermes setup`。",
+  "error.provider.hermesMissing": "未安装 Dani Harness Light。请安装后重试。",
+  "error.provider.hermesNotStarted": "无法启动 Dani Harness Light。请在终端中运行 `hermes --version`。",
+  "error.provider.hermesVersionUnreadable": "无法读取 Dani Harness Light 的版本。",
+  "error.provider.hermesSignIn": "要使用 Dani Harness Light，请使用 Nous Portal 登录，或在终端中运行 `hermes setup`。",
   "error.provider.hermesTurnFailed":
-    "Hermes 未能完成本轮。如果它的回复说明了原因，请按回复操作。如果没有，此智能体的某个 MCP 服务器可能不可用：请在 市场、应用 中检查，然后重新发送消息。",
+    "Dani Harness Light 未能完成本轮。如果它的回复说明了原因，请按回复操作。如果没有，此智能体的某个 MCP 服务器可能不可用：请在 市场、应用 中检查，然后重新发送消息。",
   "error.provider.hermesRefused":
-    "Hermes 在开始前拒绝了这条消息。请重新发送。如果 Hermes 拒绝每条消息，请在运行此智能体的计算机上重新启动 Dani Dex。",
+    "Dani Harness Light 在开始前拒绝了这条消息。请重新发送。如果 Dani Harness Light 拒绝每条消息，请在运行此智能体的计算机上重新启动 Dani Dex。",
   "error.provider.hermesConnectionLost":
-    "Hermes 在处理这条消息时连接断开，因此不知道工作是否已完成。重新发送消息前，请先检查智能体做了什么。",
+    "Dani Harness Light 在处理这条消息时连接断开，因此不知道工作是否已完成。重新发送消息前，请先检查智能体做了什么。",
   "error.provider.copilotThinkingRejected":
     "GitHub Copilot 无法使用此模型：模型不接受其思考设置。请为此 Agent 选择其他模型，然后重新发送消息。",
   "error.provider.copilotAnswerIncomplete": "模型在完成回答前停止了。请重新发送消息，或为此 Agent 选择其他模型。",
@@ -584,7 +584,7 @@ export const messages = {
   "error.provider.registryPrerequisite": "请先在主机上安装 {tool}，再安装该助手。",
   "error.provider.registryBindingChanged": "安装期间自定义助手发生了变更，请重试。",
   "error.provider.registryInstallFailed": "助手安装失败，之前的安装保持不变。",
-  "error.provider.hermesInstallFailed": "Hermes Agent 未能安装。请重试，或使用安装指南。",
-  "error.provider.hermesNeedsGitCurl": "Hermes Agent 需要 git 和 curl。请先安装它们，然后重试。",
+  "error.provider.hermesInstallFailed": "Dani Harness Light 未能安装。请重试，或使用安装指南。",
+  "error.provider.hermesNeedsGitCurl": "Dani Harness Light 需要 git 和 curl。请先安装它们，然后重试。",
   "error.provider.registryRemoveBusy": "请等待助手安装与正在进行的 ACP 工作结束，再移除它。",
 } as const satisfies PartialTranslation<typeof source>;

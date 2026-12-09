@@ -24,6 +24,8 @@ import {
   defaultProviderModel,
   isCustomProviderHarness,
   isReasoningEffort,
+  CONNECTED_ACCOUNT_PROVIDERS,
+  isHiddenProvider,
   PICKER_PROVIDERS,
   providerDisplayName,
 } from "@openbot/contracts/ipc";
@@ -171,8 +173,19 @@ export function ProviderModelPicker(props: ProviderModelPickerProps) {
   let root: HTMLDivElement | undefined;
   let popover: HTMLElement | undefined;
 
+  // ChatGPT and Claude show only while connected and offering models. The harness is always there.
+  const connectedWithModels = (provider: AgentProviderId) =>
+    props.provider === provider ||
+    (props.modelOptions.some((option) => option.provider === provider) &&
+      providerAvailability(props.agentStatus, props.modelOptions, provider, t).state === "available");
   const visibleProviders = createMemo(() =>
-    PROVIDERS.filter((provider) => provider === CUSTOM_RAIL || !providerTurnedOff(props.agentStatus, provider)),
+    PROVIDERS.filter(
+      (provider) =>
+        provider === CUSTOM_RAIL ||
+        (!providerTurnedOff(props.agentStatus, provider) &&
+          !isHiddenProvider(provider) &&
+          (!CONNECTED_ACCOUNT_PROVIDERS.includes(provider) || connectedWithModels(provider))),
+    ),
   );
   const railPool = (rail: RailId) => {
     if (rail === CUSTOM_RAIL) return null;

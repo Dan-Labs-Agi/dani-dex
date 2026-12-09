@@ -10,8 +10,8 @@ import {
 import { describe, expect, it } from "vitest";
 
 describe("custom provider harnesses", () => {
-  it("offers all four harnesses on a newer host and only the first two on an older one", () => {
-    expect(customProviderHarnessesFor(true)).toEqual(["hermes", "openinstinct", "opencode", "pi"]);
+  it("offers only the one harness on a newer host and the first two on an older one", () => {
+    expect(customProviderHarnessesFor(true)).toEqual(["hermes"]);
     expect(customProviderHarnessesFor(false)).toEqual(["opencode", "pi"]);
   });
 
@@ -24,7 +24,7 @@ describe("custom provider harnesses", () => {
     expect(preferredCustomProviderHarness(["opencode", "pi", "hermes", "openinstinct"])).toBe("hermes");
     expect(preferredCustomProviderHarness(["opencode", "openinstinct"])).toBe("openinstinct");
     expect(preferredCustomProviderHarness(["pi", "opencode"])).toBe("pi");
-    expect(preferredCustomProviderHarness([])).toBe("opencode");
+    expect(preferredCustomProviderHarness([])).toBe("hermes");
   });
 
   it("offers opencode, pi, hermes and openinstinct, in that order", () => {

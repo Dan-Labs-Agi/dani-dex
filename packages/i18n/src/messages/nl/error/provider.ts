@@ -411,17 +411,17 @@ export const messages = {
   "error.provider.devinSignIn": "Log in met Devin om Devin te gebruiken.",
   "error.provider.copilotSignIn": "Log in met GitHub of stel COPILOT_GITHUB_TOKEN in om GitHub Copilot te gebruiken.",
   "error.provider.mistralSignIn": "Log in met Mistral of stel MISTRAL_API_KEY in om Mistral te gebruiken.",
-  "error.provider.hermesMissing": "Hermes Agent is niet geïnstalleerd. Installeer het en probeer het opnieuw.",
-  "error.provider.hermesNotStarted": "Hermes Agent kon niet starten. Voer `hermes --version` uit in een terminal.",
-  "error.provider.hermesVersionUnreadable": "De versie van Hermes Agent kan niet worden gelezen.",
+  "error.provider.hermesMissing": "Dani Harness Light is niet geïnstalleerd. Installeer het en probeer het opnieuw.",
+  "error.provider.hermesNotStarted": "Dani Harness Light kon niet starten. Voer `hermes --version` uit in een terminal.",
+  "error.provider.hermesVersionUnreadable": "De versie van Dani Harness Light kan niet worden gelezen.",
   "error.provider.hermesSignIn":
-    "Log in met Nous Portal of voer `hermes setup` uit in een terminal om Hermes te gebruiken.",
+    "Log in met Nous Portal of voer `hermes setup` uit in een terminal om Dani Harness Light te gebruiken.",
   "error.provider.hermesTurnFailed":
-    "Hermes kon deze beurt niet afmaken. Als het antwoord een reden geeft, volg die dan. Zo niet, dan is een MCP-server van deze agent misschien niet beschikbaar: controleer hem in Marktplaats, Apps, en stuur je bericht opnieuw.",
+    "Dani Harness Light kon deze beurt niet afmaken. Als het antwoord een reden geeft, volg die dan. Zo niet, dan is een MCP-server van deze agent misschien niet beschikbaar: controleer hem in Marktplaats, Apps, en stuur je bericht opnieuw.",
   "error.provider.hermesRefused":
-    "Hermes heeft dit bericht geweigerd voordat het begon. Stuur het opnieuw. Als Hermes elk bericht weigert, start Dani Dex dan opnieuw op de computer waarop deze agent draait.",
+    "Dani Harness Light heeft dit bericht geweigerd voordat het begon. Stuur het opnieuw. Als Dani Harness Light elk bericht weigert, start Dani Dex dan opnieuw op de computer waarop deze agent draait.",
   "error.provider.hermesConnectionLost":
-    "Hermes heeft tijdens dit bericht de verbinding verloren en weet dus niet of het werk klaar is. Controleer wat de agent heeft gedaan voordat je het bericht opnieuw stuurt.",
+    "Dani Harness Light heeft tijdens dit bericht de verbinding verloren en weet dus niet of het werk klaar is. Controleer wat de agent heeft gedaan voordat je het bericht opnieuw stuurt.",
   "error.provider.copilotThinkingRejected":
     "GitHub Copilot kon dit model niet gebruiken: het model accepteerde de denkinstelling niet. Selecteer een ander model voor deze agent en verstuur je bericht opnieuw.",
   "error.provider.copilotAnswerIncomplete":
@@ -671,8 +671,8 @@ export const messages = {
   "error.provider.registryInstallFailed":
     "De installatie van de agent is mislukt. De vorige installatie is ongewijzigd.",
   "error.provider.hermesInstallFailed":
-    "Hermes Agent is niet geïnstalleerd. Probeer het opnieuw, of gebruik de installatiegids.",
-  "error.provider.hermesNeedsGitCurl": "Hermes Agent heeft git en curl nodig. Installeer ze en probeer het opnieuw.",
+    "Dani Harness Light is niet geïnstalleerd. Probeer het opnieuw, of gebruik de installatiegids.",
+  "error.provider.hermesNeedsGitCurl": "Dani Harness Light heeft git en curl nodig. Installeer ze en probeer het opnieuw.",
   "error.provider.registryRemoveBusy":
     "Wacht tot de installatie van de agent en het actieve ACP-werk klaar zijn voordat je de agent verwijdert.",
 } as const satisfies PartialTranslation<typeof source>;
