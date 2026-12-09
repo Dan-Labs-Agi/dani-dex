@@ -18,3 +18,9 @@ describe("Dani follow-up gate", () => {
       expect(agentSteersTurns({ provider, model: "custom:dani-auto" }, [])).toBe(true);
   });
 });
+
+describe("Dani steer timing", () => {
+  it("lets a steer go out before the turn's first update", () => {
+    expect(HERMES_ACP_FLAVOR.steersBeforeAnswer).toBe(true);
+  });
+});

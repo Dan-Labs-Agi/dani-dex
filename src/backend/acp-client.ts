@@ -1371,12 +1371,13 @@ export class AcpAgentClient extends EventEmitter<ClientEvents> {
           });
           return yield* providerFailure(new Error(sourceText("error.backend.steerTurnChanged")));
         }
-        if (!steer && !turn.answered)
+        const waitsForAnswer = !steer && this.#flavor.steersBeforeAnswer !== true;
+        if (waitsForAnswer && !turn.answered)
           yield* Effect.raceFirst(
             Deferred.await(turn.answer),
             Effect.sleep(Math.min(this.options.firstUpdateMs ?? ACP_FIRST_UPDATE_MS, ACP_STEER_FIRST_UPDATE_WAIT_MS)),
           );
-        if (turnChanged() || (!steer && !turn.answered)) {
+        if (turnChanged() || (waitsForAnswer && !turn.answered)) {
           logger.warn("A steer gave up before the turn answered.", {
             provider: this.provider,
             changed: turnChanged(),
