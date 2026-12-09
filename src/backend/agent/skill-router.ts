@@ -68,7 +68,8 @@ const STOP = new Set(
     "them then there these they this to up us use using want we what when where which who will with would you your " +
     "please help need make get give just some any all new one also about should could has have had been being not " +
     "than too very more most other such own same like skill skills agent task tasks request requests user users " +
-    "used uses work works working when before after over each both between through during only"
+    "used uses work works working when before after over each both between through during only " +
+    "word words number numbers per line lines count text ok okay say hi"
   ).split(" "),
 );
 
@@ -86,7 +87,7 @@ export function stem(word: string): string {
 export function tokens(text: string): string[] {
   const out: string[] = [];
   for (const raw of text.toLowerCase().split(/[^a-z0-9]+/u)) {
-    if (raw.length < 2 || STOP.has(raw)) continue;
+    if (raw.length < 2 || STOP.has(raw) || /^[0-9]+$/u.test(raw)) continue;
     out.push(stem(raw));
   }
   return out;
