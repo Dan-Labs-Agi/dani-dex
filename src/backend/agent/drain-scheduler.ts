@@ -6,6 +6,8 @@ import {
   type AgentModelOption,
   type AgentSummary,
   CHANNEL_RESUME_ITEM_TYPE,
+  type ConversationMessage,
+  skillConversationEventItemType,
 } from "@openbot/contracts/ipc";
 import { isFixedSourceText, matchingSourceKeys, sourceText } from "@openbot/i18n/source";
 import { createOpenBotLogger } from "@openbot/logging";
@@ -94,6 +96,14 @@ interface SessionRetry {
   resumeTimeouts: Map<string, number>;
 }
 
+export interface SkillRouteNote {
+  /** The line added to the turn. */
+  line: string;
+  /** Id the chip opens: the skill id, or its slug when the id cannot ride in a marker. */
+  skillId: string;
+  name: string;
+}
+
 export interface DrainHooks {
   emitError(code: string, error: unknown, agentId?: string): void;
   isStopping(): boolean;
@@ -104,7 +114,7 @@ export interface DrainHooks {
   liveVoiceRelayed(deliveryId: string): LiveVoiceRelayed | null;
   fromChrome(deliveryId: string): boolean;
   /** One line naming the skill that fits a user message, or null. Never fails. */
-  skillRoute?(agentId: string, text: string): Effect.Effect<string | null>;
+  skillRoute?(agentId: string, text: string): Effect.Effect<SkillRouteNote | null>;
   requeueChannelDelivery(deliveryId: string, continueWork?: boolean): Effect.Effect<boolean>;
   mayContinueOnBackup(agentId: string): boolean;
   mayFailOver(agentId: string): boolean;
@@ -963,10 +973,13 @@ export class DrainScheduler {
           .filter((recipientId) => !stillWorking.has(recipientId)),
       );
       const skillRoutes = new Map<string, string>();
+      const skillNotes = new Map<string, SkillRouteNote>();
       for (const item of batch) {
         if (item.delivery.sender.kind !== "user" || !this.#hooks.skillRoute) continue;
-        const line = yield* this.#hooks.skillRoute(agent.id, item.delivery.text);
-        if (line) skillRoutes.set(item.delivery.id, line);
+        const note = yield* this.#hooks.skillRoute(agent.id, item.delivery.text);
+        if (!note) continue;
+        skillRoutes.set(item.delivery.id, note.line);
+        skillNotes.set(item.delivery.id, note);
       }
       const promptInput = (executionText: string | undefined) => {
         const continued = new Set<string>();
@@ -1072,6 +1085,28 @@ export class DrainScheduler {
                 },
               }
             : {}),
+        });
+      }
+      // Show which skill the router chose, right under the message that it answers.
+      for (const [deliveryId, note] of skillNotes) {
+        const chip: ConversationMessage = {
+          id: `${deliveryId}:skill-route`,
+          author: "system",
+          source: "system",
+          status: "completed",
+          createdAt: new Date().toISOString(),
+          itemType: skillConversationEventItemType({ action: "routed", skillId: note.skillId, revision: 1 }),
+          text: note.name,
+        };
+        if (snapshot.messages.some((message) => message.id === chip.id)) continue;
+        snapshot.messages.push(chip);
+        snapshot.revision = this.#store.database.persistConversationChanges({
+          agentId: agent.id,
+          threadId: this.#conversation.publicThreadId(agent.id, threadId),
+          activeTurnId: snapshot.activeTurnId,
+          changedMessages: [chip],
+          eventType: "skill.routed",
+          detail: { action: "routed", skillId: note.skillId, revision: 1, skillName: note.name },
         });
       }
       this.#conversation.emitConversation(snapshot);

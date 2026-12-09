@@ -182,6 +182,7 @@ export const messages = {
   "chat.marker.skill.created": "יצר מיומנות",
   "chat.marker.skill.revised": "עדכן מיומנות",
   "chat.marker.skill.installed": "התקין מיומנות",
+  "chat.marker.skill.routed": "Skill router chose",
   "chat.marker.messageGroup": { one: "הודעה אחת עם", two: "שתי הודעות עם", other: "{count} הודעות עם" },
   "chat.marker.showMessages": {
     one: "הצגת הודעה אחת עם {agents}",
