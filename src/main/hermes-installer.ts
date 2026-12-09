@@ -1,7 +1,7 @@
 import { type ChildProcess, spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import { EventEmitter } from "node:events";
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import type { AgentProviderStatus, ProviderRuntimeStatus } from "@openbot/contracts/ipc";
@@ -307,11 +307,18 @@ const runStage = Effect.fn("HermesInstaller.runStage")(function* (script: string
   );
   const frame = stageFrame(output.stdout, stage);
   if (code === 0 && frame?.ok) return;
+  // The install script keeps the real error in its own log, not on stderr.
+  const installLog = yield* Effect.promise(() =>
+    readFile(join(process.env.HERMES_HOME?.trim() || join(homedir(), ".hermes"), "logs", "install.log"), "utf8").catch(
+      () => "",
+    ),
+  );
   logger.warn("A Hermes installer stage failed.", {
     stage,
     code: code === null ? null : String(code),
     reason: frame?.reason ? forLog(frame.reason) : null,
     output: forLog(output.stderr || output.stdout),
+    installLog: forLog(installLog),
   });
   return yield* new ProviderRuntimeFailure({
     cause: new Error(
