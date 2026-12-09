@@ -24,3 +24,19 @@ describe("agentForPeer", () => {
     expect(agentForPeer({ provider: "dani" }, 10)).toEqual({ provider: "dani" });
   });
 });
+
+describe("status and model rows for older peers", () => {
+  it("drops Dani provider rows, auth kinds and model rows instead of rewriting them", () => {
+    const status = legacyProviderView(
+      { providers: [{ id: "dani", state: "available" }, { id: "codex", state: "available" }], auth: { kind: "dani" } },
+      new Set(),
+    ) as { providers: { id: string }[]; auth: unknown };
+    expect(status.providers.map((row) => row.id)).toEqual(["codex"]);
+    expect(status.auth).toEqual({ kind: "unknown" });
+    const models = legacyProviderView(
+      [{ provider: "dani", id: "dani/auto", supportedReasoningEfforts: [] }],
+      new Set(),
+    );
+    expect(models).toEqual([]);
+  });
+});
