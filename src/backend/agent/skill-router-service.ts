@@ -35,7 +35,7 @@ export class SkillRouter {
   ) {}
 
   route(agentId: string, prompt: string): Effect.Effect<RouterDecision | null> {
-    return Effect.gen(this, function* () {
+    return Effect.gen({ self: this }, function* (): Effect.fn.Return<RouterDecision | null, unknown> {
       if (!this.settings.enabled()) return null;
       const skills = yield* this.skills(agentId);
       const signature = skills.map((skill) => `${skill.id}\u0000${skill.description.length}`).join("\u0001");
@@ -46,6 +46,6 @@ export class SkillRouter {
       }
       const installed = new Set(skills.map((skill) => skill.id));
       return routeSkill(entry.index, prompt, { ...this.settings.options(agentId), installed });
-    }).pipe(Effect.catchAll(() => Effect.succeed(null)));
+    }).pipe(Effect.catch(() => Effect.succeed(null)));
   }
 }
