@@ -37,6 +37,9 @@ import {
   type AppInfo,
   type AppInterfaceSizePreference,
   type LaunchCatalogResult,
+  type RouterPreviewCandidate,
+  type RouterSkillEntry,
+  type SkillRoutePreview,
   type AppLanguagePreference,
   type AppLogoColorPreference,
   type ApprovalAutomationPreference,
@@ -340,6 +343,41 @@ export function decodeLaunchCatalog(value: unknown): LaunchCatalogResult {
     existing: count(result.existing),
     skipped: count(result.skipped),
     folder: result.folder,
+  };
+}
+
+function decodeRouterSkillEntry(value: unknown): RouterSkillEntry {
+  const entry = decodeRecord(value, "router skill");
+  if (typeof entry.slug !== "string" || typeof entry.description !== "string") throw new Error("Invalid router skill.");
+  return { slug: entry.slug, description: entry.description };
+}
+
+export function decodeRouterSkills(value: unknown): RouterSkillEntry[] {
+  if (!Array.isArray(value)) throw new Error("Invalid router skills.");
+  return value.map(decodeRouterSkillEntry);
+}
+
+function decodeRouterCandidate(value: unknown): RouterPreviewCandidate {
+  const candidate = decodeRecord(value, "router candidate");
+  if (typeof candidate.score !== "number" || !Array.isArray(candidate.matched)) throw new Error("Invalid router candidate.");
+  return {
+    ...decodeRouterSkillEntry(candidate),
+    score: candidate.score,
+    matched: candidate.matched.filter((word): word is string => typeof word === "string"),
+  };
+}
+
+const ROUTER_DECLINES: ReadonlySet<unknown> = new Set(["empty", "no-match", "low-score", "close-call", "blocked"]);
+
+export function decodeSkillRoutePreview(value: unknown): SkillRoutePreview {
+  const preview = decodeRecord(value, "skill route preview");
+  if (typeof preview.skillCount !== "number" || !Array.isArray(preview.candidates)) throw new Error("Invalid skill route preview.");
+  const declined = ROUTER_DECLINES.has(preview.declined) ? (preview.declined as SkillRoutePreview["declined"]) : undefined;
+  return {
+    skillCount: preview.skillCount,
+    chosen: preview.chosen === null || preview.chosen === undefined ? null : decodeRouterCandidate(preview.chosen),
+    candidates: preview.candidates.map(decodeRouterCandidate),
+    ...(declined === undefined ? {} : { declined }),
   };
 }
 

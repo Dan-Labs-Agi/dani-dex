@@ -50,6 +50,7 @@ import {
   parseAppAppearancePreference,
   parseAppBehaviorPreferenceChange,
   parseAppInterfaceSizePreference,
+  parsePreviewSkillRoute,
   parseAppLanguagePreference,
   parseAppLogoColorPreference,
   parseChatWindowTarget,
@@ -61,6 +62,10 @@ import {
   parseSetup,
 } from "./app-inputs";
 import { stringPayload } from "./validation";
+
+function routerEntries(skills: readonly { slug: string; description: string }[]) {
+  return skills.map(({ slug, description }) => ({ slug, description }));
+}
 
 /** The skills that ship in the app, or the repository copy while developing. */
 function launchCatalogRoot(): string {
@@ -116,7 +121,8 @@ import { openHttpLink } from "../message-link-relay";
 import type { ResourceMonitor } from "../resource-monitor";
 import type { StartupTiming } from "../startup-timing";
 import type { TraceFile } from "../trace-file";
-import { homeSkillRoot } from "../../backend/home-skills";
+import { previewSkillRoute } from "../../backend/agent/skill-router-preview";
+import { homeSkillRoot, listHomeSkills } from "../../backend/home-skills";
 import { installLaunchCatalog } from "../../backend/launch-catalog";
 import { eventPayloadHandler, handler, type IpcGroupHandlers, payloadHandler } from "./define-ipc-group";
 
@@ -280,6 +286,10 @@ export function appIpcHandlers({
       getAppInterfaceSizePreference: handler(() => interfaceSize.preference),
       setAppInterfaceSizePreference: payloadHandler(parseAppInterfaceSizePreference, (parsed) =>
         runCauseEffect(interfaceSize.set(parsed)),
+      ),
+      listRouterSkills: handler(() => runCauseEffect(listHomeSkills()).then(routerEntries)),
+      previewSkillRoute: payloadHandler(parsePreviewSkillRoute, async ({ prompt }) =>
+        previewSkillRoute(routerEntries(await runCauseEffect(listHomeSkills())), prompt),
       ),
       getLaunchCatalog: handler(() => installLaunchCatalog(launchCatalogRoot(), homeSkillRoot(), false)),
       installLaunchCatalog: handler(() => installLaunchCatalog(launchCatalogRoot(), homeSkillRoot(), true)),
