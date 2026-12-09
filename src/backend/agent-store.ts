@@ -42,6 +42,7 @@ import {
   type DuplicateAgentResult,
   decodeAgentProfileDraft,
   decodeSaveAgentProfileResult,
+  agentProviderName,
   defaultProviderModel,
   isStandaloneBlockedProvider,
   isAgentAccess,
@@ -110,6 +111,7 @@ type PersistedStoredAgent = Omit<StoredAgent, "avatarUrl" | "provider" | "access
   pendingRuntime?: AgentPendingRuntime;
   pinnedAccountId?: string;
   hiddenAt?: string;
+  harnessSwitchedFrom?: string;
 };
 type StoredAgentBase = Omit<PersistedStoredAgent, "avatarSeed" | "avatarHue"> & DynamicRecord;
 
@@ -728,6 +730,8 @@ export class AgentStore {
         if (!isAgentModel(input.model)) throw new Error("Invalid agent model.");
         next.model = input.model;
       }
+      // The note shows until the user chooses a provider or model themselves.
+      if (input.provider !== undefined || input.model !== undefined) delete next.harnessSwitchedFrom;
       moveToHermes(next);
       if (input.reasoningEffort !== undefined) {
         if (!isReasoningEffort(input.reasoningEffort)) throw new Error("Invalid reasoning effort.");
@@ -2173,19 +2177,25 @@ function readableFolders(value: unknown, repair: () => void): string[] {
 }
 
 /** Hermes is the only harness: an agent on a standalone CLI moves to Hermes with Dani's default model. */
-function moveToHermes(agent: Pick<StoredAgent, "provider" | "model">): void {
+function moveToHermes(agent: Pick<StoredAgent, "provider" | "model" | "harnessSwitchedFrom">): void {
   if (!isStandaloneBlockedProvider(agent.provider)) return;
+  agent.harnessSwitchedFrom = agentProviderName(agent.provider);
   agent.provider = "dani";
   agent.model = defaultProviderModel("dani");
 }
 
 function normalizeStoredAgent(agent: PersistedStoredAgent): StoredAgent {
-  const moved = { provider: agent.provider ?? providerForLegacyModel(agent.model), model: agent.model };
+  const moved: Pick<StoredAgent, "provider" | "model" | "harnessSwitchedFrom"> = {
+    provider: agent.provider ?? providerForLegacyModel(agent.model),
+    model: agent.model,
+    ...(agent.harnessSwitchedFrom === undefined ? {} : { harnessSwitchedFrom: agent.harnessSwitchedFrom }),
+  };
   moveToHermes(moved);
   return {
     ...agent,
     provider: moved.provider,
     model: moved.model,
+    ...(moved.harnessSwitchedFrom === undefined ? {} : { harnessSwitchedFrom: moved.harnessSwitchedFrom }),
     access: agent.access ?? DEFAULT_AGENT_ACCESS,
     computerUse: agent.computerUse ?? true,
     avatarUrl: isString(agent.avatarUrl) && parseAgentAvatarUrl(agent.avatarUrl, agent.id) ? agent.avatarUrl : null,
