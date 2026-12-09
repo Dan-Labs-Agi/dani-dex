@@ -111,8 +111,19 @@ describe("skill router on the launch catalog", () => {
     expect(tokens("auditing audits audited")).toEqual(tokens("audit audit audit"));
   });
 
+  it("ignores bare numbers and generic words like number, line and count", () => {
+    expect(tokens("Count from 1 to 40, one number per line")).toEqual([]);
+  });
+
   it("routes a trivial prompt to no skill", () => {
-    for (const prompt of ["Reply with just the word ok.", "ok", "reply ok", "say hi"])
+    for (const prompt of [
+      "Reply with just the word ok.",
+      "ok",
+      "reply ok",
+      "say hi",
+      "Count from 1 to 40, one number per line",
+      "count to 10",
+    ])
       expect(routeSkill(index, prompt).chosen).toBeNull();
   });
 });
