@@ -67,6 +67,7 @@ import { SettingsDynamicIslandTab } from "./SettingsDynamicIslandTab";
 import { SettingsGeneralTab } from "./SettingsGeneralTab";
 import { SettingsKeyboardTab } from "./SettingsKeyboardTab";
 import { SettingsNotificationsTab } from "./SettingsNotificationsTab";
+import { SettingsSkillRouterTab } from "./SettingsSkillRouterTab";
 import { SettingsVoiceTab } from "./SettingsVoiceTab";
 import { dynamicIslandSettingsShown, navItem, navItems, type SettingsTab, settingsTabShown } from "./settings-tabs";
 import { createSettingsVoiceStore } from "./settings-voice-store";
@@ -215,6 +216,7 @@ export function SettingsModal(props: SettingsModalProps) {
         value === "app-behavior" ||
         value === "notifications" ||
         value === "voice" ||
+        value === "skill-router" ||
         value === "keyboard" ||
         (value === "dynamic-island" && dynamicIslandShown()) ||
         (value === "agent-dock" && agentDockShown()) ||
@@ -446,6 +448,10 @@ export function SettingsModal(props: SettingsModalProps) {
 
         <Tabs.Content value="referral" class="settings-modal-tab-panel" data-tab="referral">
           <ReferralPanel store={referral} available={props.referralApi !== undefined} />
+        </Tabs.Content>
+
+        <Tabs.Content value="skill-router" class="settings-modal-tab-panel" data-tab="skill-router">
+          <SettingsSkillRouterTab />
         </Tabs.Content>
 
         <Tabs.Content value="mobile-connect" class="settings-modal-tab-panel" data-tab="mobile-connect">
