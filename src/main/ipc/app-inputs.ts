@@ -45,6 +45,7 @@ import type {
   SetAgentDockXWaylandInput,
   SetAnalyticsPreferenceInput,
   SetAppAppearancePreferenceInput,
+  PreviewSkillRouteInput,
   SetAppInterfaceSizePreferenceInput,
   SetAppLanguagePreferenceInput,
   SetAppLogoColorPreferenceInput,
@@ -246,6 +247,11 @@ export function parseAppAppearancePreference(input: unknown): SetAppAppearancePr
     ...(interfaceFont === undefined ? {} : { interfaceFont: parseFontFamily(interfaceFont) }),
     ...(codeFont === undefined ? {} : { codeFont: parseFontFamily(codeFont) }),
   };
+}
+
+export function parsePreviewSkillRoute(input: unknown): PreviewSkillRouteInput {
+  if (!isDynamicRecord(input)) throw new Error("A prompt is required.");
+  return { prompt: requireString(input.prompt, "prompt", 4000) };
 }
 
 export function parseAppInterfaceSizePreference(input: unknown): SetAppInterfaceSizePreferenceInput {

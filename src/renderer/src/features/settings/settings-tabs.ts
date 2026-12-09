@@ -122,6 +122,8 @@ export const navItems: ReadonlyArray<SettingsNavItem> = [
     rows: [
       { titleKey: "settings.skillRouter.how.title", descriptionKey: "settings.skillRouter.how.description" },
       { titleKey: "settings.skillRouter.catalog.title" },
+      { titleKey: "settings.skillRouter.try.title", descriptionKey: "settings.skillRouter.try.description" },
+      { titleKey: "settings.skillRouter.list.title" },
     ],
   },
   {
