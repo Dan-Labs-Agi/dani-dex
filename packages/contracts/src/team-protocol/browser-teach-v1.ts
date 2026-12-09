@@ -1,4 +1,4 @@
-import { isDynamicRecord, isString } from "../runtime-values";
+import { isDynamicRecord, isOneOf, isString } from "../runtime-values";
 import {
   type AdminDecoder,
   adminRoute,
@@ -19,6 +19,7 @@ export const BROWSER_TEACH_ROUTES = {
 } as const;
 
 export const BROWSER_TEACH_MAX_STEPS = 200;
+const TEACH_KINDS = ["page", "click", "type", "key"] as const;
 
 const exactFields =
   (decode: AdminDecoder, ...keys: string[]): AdminDecoder =>
@@ -28,7 +29,7 @@ const exactFields =
     return decode(input);
   };
 const text = string(120);
-const step = fields({ kind: oneOf("page", "click"), host: text, path: text }, { title: text, role: text, name: text });
+const step = fields({ kind: oneOf("page", "click", "type", "key"), host: text, path: text }, { title: text, role: text, name: text });
 const steps = fields({ steps: list(step, BROWSER_TEACH_MAX_STEPS) });
 
 export const BROWSER_TEACH_CODECS: ReadonlyMap<string, OptionalRouteCodec> = new Map([
@@ -40,7 +41,7 @@ export const BROWSER_TEACH_CODECS: ReadonlyMap<string, OptionalRouteCodec> = new
 ]);
 
 export interface BrowserTeachWireStep {
-  kind: "page" | "click";
+  kind: "page" | "click" | "type" | "key";
   host: string;
   path: string;
   title?: string;
@@ -55,7 +56,7 @@ export function decodeBrowserTeachSteps(input: unknown): BrowserTeachWireStep[] 
     if (!isDynamicRecord(value) || !isString(value.host) || !isString(value.path)) return [];
     return [
       {
-        kind: value.kind === "click" ? ("click" as const) : ("page" as const),
+        kind: isOneOf(TEACH_KINDS, value.kind) ? value.kind : ("page" as const),
         host: value.host,
         path: value.path,
         ...(isString(value.title) ? { title: value.title } : {}),

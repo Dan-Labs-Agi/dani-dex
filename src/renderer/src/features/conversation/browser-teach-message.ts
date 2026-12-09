@@ -17,6 +17,11 @@ export function browserTeachSteps(t: AppTranslate, steps: readonly BrowserTeachS
         : t("browser.teach.step.page", { number, page });
     }
     const role = step.role ?? "";
+    if (step.kind === "key") return t("browser.teach.step.key", { number, name: step.name ?? "" });
+    if (step.kind === "type")
+      return step.name
+        ? t("browser.teach.step.type", { number, role, name: step.name })
+        : t("browser.teach.step.typeUnnamed", { number, role, page });
     return step.name
       ? t("browser.teach.step.click", { number, role, name: step.name })
       : t("browser.teach.step.clickUnnamed", { number, role, page });
