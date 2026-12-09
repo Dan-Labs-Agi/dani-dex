@@ -50,6 +50,8 @@ export interface RouterDecision {
 export const DEFAULT_THRESHOLD = 4;
 export const DEFAULT_MARGIN = 0.15;
 const DEFAULT_LIMIT = 5;
+/** A skill is routed only when at least this many distinct prompt words match it. */
+const MIN_MATCHED_WORDS = 2;
 const NAME_WEIGHT = 3;
 const TAG_WEIGHT = 2;
 const K1 = 1.4;
@@ -167,6 +169,8 @@ export function routeSkill(index: RouterIndex, prompt: string, options: RouterOp
   if (!top) return { chosen: null, candidates, declined: "no-match" };
   if (options.blocked?.has(top.skill.id)) return { chosen: null, candidates, declined: "blocked" };
   if (top.score < threshold) return { chosen: null, candidates, declined: "low-score" };
+  // One shared word is not intent: "Reply with just the word ok" must not pick a reply skill.
+  if (top.matched.length < MIN_MATCHED_WORDS) return { chosen: null, candidates, declined: "low-score" };
   const next = candidates[1];
   // Two strong matches are both good fits, so the top one stands. The margin guards weak matches only.
   if (next && top.score < threshold * STRONG && top.score - next.score < top.score * margin) return { chosen: null, candidates, declined: "close-call" };
