@@ -212,10 +212,11 @@ try {
     turns.map((turn) => [turn.guidance, turn.savedFacts]),
     [
       [true, true],
-      [false, false],
+      [true, true],
       [true, true],
     ],
-    "the guidance and saved facts did not go once per session and change",
+    // Hermes reports no context compaction, so the app cannot know the guidance is still in context and sends it whole each turn.
+    "the guidance and saved facts were not sent whole with every Hermes turn",
   );
   assert.ok(
     turns.every((turn) => turn.externalFraming),
