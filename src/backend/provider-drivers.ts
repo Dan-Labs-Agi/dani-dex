@@ -745,6 +745,15 @@ const daniModelResolutions = new Map<string, ResolvedModelRoute>();
  * the next refresh, and until the first probe lands the table's first entry
  * serves.
  */
+/** The user's saved endpoints, re-read on every launch so a changed managed config always carries them. */
+function hermesEndpoints(context: ProviderClientContext) {
+  return customProvidersOn(context.customProviders, "hermes")().map((provider) => ({
+    name: provider.id,
+    baseUrl: provider.baseUrl,
+    apiKey: provider.apiKey,
+  }));
+}
+
 function daniModelEnvironment(context: ProviderClientContext): Readonly<Record<string, string>> {
   const key = context.providerStateDirectory ?? "";
   const cached = daniModelResolutions.get(key);
@@ -1635,7 +1644,11 @@ export const BUILT_IN_PROVIDER_DRIVERS: readonly BuiltInProviderDriver[] = [
         extraEnv: () => {
           const agentEnvironment = context.agentEnvironment?.() ?? {};
           return {
-            ...hermesSettingsEnvironment({ ...process.env, ...agentEnvironment }, context.providerStateDirectory),
+            ...hermesSettingsEnvironment(
+              { ...process.env, ...agentEnvironment },
+              context.providerStateDirectory,
+              hermesEndpoints(context),
+            ),
             ...hermesIsolationEnvironment({ ...process.env, ...agentEnvironment }, context.providerStateDirectory),
             ...agentEnvironment,
           };
@@ -1658,7 +1671,7 @@ export const BUILT_IN_PROVIDER_DRIVERS: readonly BuiltInProviderDriver[] = [
         profileGeneration: true,
         env: {},
         extraEnv: () => ({
-          ...hermesSettingsEnvironment(process.env, context.providerStateDirectory),
+          ...hermesSettingsEnvironment(process.env, context.providerStateDirectory, hermesEndpoints(context)),
           ...hermesIsolationEnvironment(process.env, context.providerStateDirectory),
         }),
         signInMessage: sourceText("error.provider.hermesSignIn"),
