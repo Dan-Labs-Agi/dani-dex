@@ -15,6 +15,7 @@ import {
   Server,
   Settings,
   Smartphone,
+  Sparkles,
   UserRound,
 } from "@openbot/ui";
 import { SHORTCUT_COMMANDS, SHORTCUT_TITLES } from "@openbot/ui/features/settings/keyboard-shortcuts";
@@ -25,6 +26,7 @@ export type SettingsTab =
   | "app-behavior"
   | "notifications"
   | "voice"
+  | "skill-router"
   | "keyboard"
   | "dynamic-island"
   | "agent-dock"
@@ -110,6 +112,16 @@ export const navItems: ReadonlyArray<SettingsNavItem> = [
       { titleKey: "settings.testNotification.title", descriptionKey: "settings.testNotification.description" },
       { titleKey: "settings.taskSound.title", descriptionKey: "settings.taskSound.description" },
       { titleKey: "settings.soundFeedback.title", descriptionKey: "settings.soundFeedback.description" },
+    ],
+  },
+  {
+    value: "skill-router",
+    titleKey: "settings.tab.skillRouter.title",
+    descriptionKey: "settings.tab.skillRouter.description",
+    icon: Sparkles,
+    rows: [
+      { titleKey: "settings.skillRouter.how.title", descriptionKey: "settings.skillRouter.how.description" },
+      { titleKey: "settings.skillRouter.catalog.title" },
     ],
   },
   {
