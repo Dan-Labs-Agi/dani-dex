@@ -8,6 +8,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import {
   DANI_MODEL_ROUTES,
   type HermesModelRoute,
+  externalSkillDirsFor,
   hermesModelEnvironment,
   probeModelRoute,
   resolveModelRoute,
@@ -109,6 +110,15 @@ describe("resolveModelRoute", () => {
   });
 });
 
+describe("externalSkillDirsFor", () => {
+  it("adds the dani-dex folder after the user's own folders, once", () => {
+    expect(externalSkillDirsFor(undefined, "/r")).toEqual(["/r"]);
+    expect(externalSkillDirsFor(["/mine"], "/r")).toEqual(["/mine", "/r"]);
+    expect(externalSkillDirsFor(["/r", "/mine"], "/r")).toEqual(["/r", "/mine"]);
+    expect(externalSkillDirsFor("nope", "/r")).toEqual(["/r"]);
+  });
+});
+
 describe("hermesModelEnvironment", () => {
   it("writes a 0600 managed config with the model block", () => {
     const directory = mkdtempSync(join(tmpdir(), "hermes-models-test-"));
@@ -123,6 +133,8 @@ describe("hermesModelEnvironment", () => {
     expect(content).toContain("api_key: pool-key");
     expect(content).toContain("default: dani-auto");
     expect(content).toContain("coding_context: focus");
+    expect(content).toContain("external_dirs:");
+    expect(content).toContain(".agents/skills");
     expect(statSync(path).mode & 0o777).toBe(0o600);
   });
 
