@@ -2,9 +2,11 @@
 
 import { readdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
-import type { TeamBlueprint } from "@openbot/contracts/team-blueprint";
+import type { TeamBlueprint } from "/tmp/dani-dex/packages/contracts/src/team-blueprint";
 import { describe, expect, it } from "vitest";
-import { fillInputs, installTeam, roomRules, type TeamInstallPort, validateTeamBlueprint } from "./team-blueprint";
+import { teamBlueprintsTool } from "./team-blueprint-tool";
+import { TEAM_BLUEPRINTS } from "/tmp/dani-dex/src/backend/team-blueprints";
+import { fillInputs, installTeam, roomRules, type TeamInstallPort, validateTeamBlueprint } from "/tmp/dani-dex/src/backend/team-blueprint";
 
 const ROOT = resolve(import.meta.dirname, "../../marketplace");
 const CATALOG = join(ROOT, "production-catalog");
@@ -157,5 +159,22 @@ describe("fillInputs", () => {
   it("fills every placeholder and refuses an empty value", () => {
     expect(fillInputs("a {{x}} b {{ x }}", { x: "1" })).toBe("a 1 b 1");
     expect(() => fillInputs("{{y}}", {})).toThrow('The input "y" is empty');
+  });
+});
+
+describe("team_blueprints tool", () => {
+  it("lists the shipped blueprints and holds each to the validator and the real catalog", () => {
+    const listed = teamBlueprintsTool({});
+    expect(listed.ok).toBe(true);
+    expect(TEAM_BLUEPRINTS.length).toBeGreaterThan(0);
+    for (const blueprint of TEAM_BLUEPRINTS) expect(validateTeamBlueprint(blueprint, skills).errors, blueprint.id).toEqual([]);
+  });
+
+  it("returns the calls for a blueprint, and refuses a missing input or an unknown id", () => {
+    const plan = teamBlueprintsTool({ id: "money-hungry-dog", inputs: { product: "a coding agent", focus: "GPU credits" } });
+    expect(plan.ok).toBe(true);
+    expect(JSON.stringify(plan)).toContain("a coding agent");
+    expect(teamBlueprintsTool({ id: "money-hungry-dog", inputs: { product: "x" } }).ok).toBe(false);
+    expect(teamBlueprintsTool({ id: "nope" }).ok).toBe(false);
   });
 });

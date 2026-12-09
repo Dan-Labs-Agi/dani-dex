@@ -152,7 +152,7 @@ export interface InstalledTeam {
 }
 
 /** One member's description: its job filled with the inputs, then the rules every teammate follows. */
-function memberDescription(job: string, skills: readonly string[], template: TeamBlueprint): string {
+export function memberDescription(job: string, skills: readonly string[], template: TeamBlueprint): string {
   // Every agent already sees the shared skills folder, so the description only names the skills to reach for.
   const lines = [job, "", `Skills to use from your skills folder: ${skills.join(", ")}.`, "", `You are part of the team "${template.name}". Work happens in its channel.`, "", "Rules every teammate follows:"];
   lines.push(...TEAM_SHARED_RULES.map((rule) => `- ${rule}`));
