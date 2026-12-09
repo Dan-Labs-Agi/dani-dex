@@ -156,6 +156,8 @@ describe("hermesModelEnvironment", () => {
     if (managedDirectory === undefined) throw new Error("expected HERMES_MANAGED_DIR in the environment");
     const content = readFileSync(join(managedDirectory, "config.yaml"), "utf8");
     expect(content).toContain("custom_providers:");
+    // The v12 dict is what Hermes merges when it resolves a session created before the endpoint existed.
+    expect(content).toMatch(/^providers:\n {2}corner-shop:\n/mu);
     expect(content).toContain("name: corner-shop");
     expect(content).toContain("base_url: https://models.example.test/v1");
     expect(content).toContain("api_key: ck-1");
