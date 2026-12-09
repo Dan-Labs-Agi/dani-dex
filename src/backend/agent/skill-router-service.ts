@@ -21,6 +21,7 @@ export function routerSkillsOf(installed: readonly InstalledSkill[]): RouterSkil
             name: skill.name,
             description: skill.description,
             source: "installed",
+            ...(skill.location ? { location: skill.location } : {}),
           },
         ],
   );
