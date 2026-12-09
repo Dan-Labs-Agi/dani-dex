@@ -67,6 +67,7 @@ import {
   groupPickerModels,
   isCustomEndpointModel,
   isCustomModel,
+  isFreeHarnessModel,
   type PickerModel,
   type PickerModelGroup,
   pickerModels,
@@ -342,7 +343,14 @@ export function ProviderModelPicker(props: ProviderModelPickerProps) {
       ? all.filter((option) => isEndpointModel(option) && endpointOfModel(option.id) === endpoint)
       : railOf(key) === CUSTOM_RAIL
         ? all.filter((option) => option.provider === "acp")
-        : all.filter((option) => !isEndpointModel(option));
+        : all.filter(
+            (option) =>
+              !isEndpointModel(option) &&
+              // Hermes is automatic inside Dani Harness Light: no dump of every provider's models, only free ones.
+              ((option.provider !== "dani" && option.provider !== "hermes") ||
+                isFreeHarnessModel(option) ||
+                (option.provider === props.provider && option.id === props.value)),
+          );
     const own = entryAccount(key)?.account.models ?? [];
     return own.length ? [...shared, ...own] : shared;
   };
