@@ -310,6 +310,7 @@ import { buildRuntimeSnapshot } from "./agent/runtime-snapshot";
 import type { ScreenCaptureHost } from "./agent/screen-capture";
 import { SessionSettings } from "./agent/session-settings";
 import { SIDE_QUESTION_CHAT_MESSAGES, sideQuestionPrompt } from "./agent/side-question";
+import { threadToSteerAfterStart } from "./agent/steer-after-start";
 import type { AgentSidebar } from "./agent/sidebar-tools";
 import type { SkillLearner } from "./agent/skill-learning";
 import { routedSkillLine } from "./agent/skill-router";
@@ -7360,17 +7361,24 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
       ),
     });
     if (!steerTurnId) {
-      if (
-        explain &&
-        steers &&
-        snapshot.activeTurnId === null &&
-        snapshot.threadId &&
-        this.#mailbox.laneActive(agent.id, task?.taskId ?? null)
-      )
+      const waitThreadId = threadToSteerAfterStart({
+        explain,
+        steers,
+        activeTurnId: snapshot.activeTurnId,
+        snapshotThreadId: snapshot.threadId,
+        agentThreadId: agent.threadId,
+        laneActive: this.#mailbox.laneActive(agent.id, task?.taskId ?? null),
+      });
+      logger.info("A follow-up arrived before the turn id existed.", {
+        agentId: agent.id,
+        deliveryId,
+        waitsForTurnStart: waitThreadId !== null,
+      });
+      if (waitThreadId)
         this.#steersAfterTurnStart.set(deliveryId, {
           agentId: agent.id,
           taskId: task?.taskId ?? null,
-          threadId: snapshot.threadId,
+          threadId: waitThreadId,
         });
       return yield* notSteered(null);
     }
