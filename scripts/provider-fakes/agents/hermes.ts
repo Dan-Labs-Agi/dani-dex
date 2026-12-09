@@ -154,11 +154,12 @@ serveFakeAcpAgent(
       setTimeout(() => finish(peer, request, sessionId), replyMs);
       return;
     }
-    const { __tool, ...args } = parsed;
+    const { __tool, __direct: _direct, __twice, ...args } = parsed;
     if (args.taskId === "$CURRENT_TASK") args.taskId = /"task":\{[^}]*?"id":"([^"]+)"/u.exec(text)?.[1];
     const tool = typeof __tool === "string" ? __tool : (process.env.FAKE_DEFAULT_TOOL ?? "");
     process.stderr.write(`fake-hermes: ${sessionId} calls ${tool}\n`);
     void callTool(sessionId, tool, args, turnId)
+      .then(() => (__twice ? callTool(sessionId, tool, args, turnId) : undefined))
       .catch((error: unknown) => logResult({ turnId, result: null, error: String(error) }))
       .then(() => finish(peer, request, sessionId));
   },
