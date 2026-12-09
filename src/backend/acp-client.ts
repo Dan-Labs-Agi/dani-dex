@@ -1346,7 +1346,10 @@ export class AcpAgentClient extends EventEmitter<ClientEvents> {
         const blocks = yield* promptBlocksEffect(params, this.#promptMedia);
         const thread = this.#threads.get(threadId);
         const turn = thread?.activeTurn;
-        if (!thread || !turn) return yield* providerFailure(new Error(sourceText("error.backend.steerTurnChanged")));
+        if (!thread || !turn) {
+          logger.warn("A steer found no active turn.", { provider: this.provider, hasThread: Boolean(thread) });
+          return yield* providerFailure(new Error(sourceText("error.backend.steerTurnChanged")));
+        }
         const turnChanged = () =>
           thread.activeTurn !== turn ||
           turn.id !== getString(params, "expectedTurnId") ||
@@ -1354,14 +1357,33 @@ export class AcpAgentClient extends EventEmitter<ClientEvents> {
           turn.completing ||
           turn.stallCancel !== null ||
           (!steer && (turn.unprompted || turn.waitingOnUser > 0));
-        if (turnChanged()) return yield* providerFailure(new Error(sourceText("error.backend.steerTurnChanged")));
+        if (turnChanged()) {
+          logger.warn("A steer found the turn changed.", {
+            provider: this.provider,
+            expected: getString(params, "expectedTurnId"),
+            actual: turn.id,
+            sameTurn: thread.activeTurn === turn,
+            stopped: turn.stopped,
+            completing: turn.completing,
+            stalled: turn.stallCancel !== null,
+            unprompted: turn.unprompted,
+            waitingOnUser: turn.waitingOnUser,
+          });
+          return yield* providerFailure(new Error(sourceText("error.backend.steerTurnChanged")));
+        }
         if (!steer && !turn.answered)
           yield* Effect.raceFirst(
             Deferred.await(turn.answer),
             Effect.sleep(Math.min(this.options.firstUpdateMs ?? ACP_FIRST_UPDATE_MS, ACP_STEER_FIRST_UPDATE_WAIT_MS)),
           );
-        if (turnChanged() || (!steer && !turn.answered))
+        if (turnChanged() || (!steer && !turn.answered)) {
+          logger.warn("A steer gave up before the turn answered.", {
+            provider: this.provider,
+            changed: turnChanged(),
+            answered: turn.answered,
+          });
           return yield* providerFailure(new Error(sourceText("error.backend.steerTurnChanged")));
+        }
         if (steer) yield* this.#steerSession(steer, thread, turn, getString(params, "clientUserMessageId"), blocks);
         else yield* turn.steerLock.withPermit(this.#steerByPrompt(thread, turn, blocks));
         turn.lastActivityAt = Date.now();
