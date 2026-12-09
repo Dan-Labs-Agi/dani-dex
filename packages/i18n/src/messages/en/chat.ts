@@ -181,6 +181,7 @@ export const messages = defineMessages("chat", {
   "chat.marker.skill.created": "Created skill",
   "chat.marker.skill.revised": "Revised skill",
   "chat.marker.skill.installed": "Installed skill",
+  "chat.marker.skill.routed": "Skill router chose",
   "chat.marker.messageGroup": { one: "{count} message with", other: "{count} messages with" },
   "chat.marker.showMessages": {
     one: "Show {count} message with {agents}",

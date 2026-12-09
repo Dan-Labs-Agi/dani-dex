@@ -1879,10 +1879,19 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
         ...(options.skillRouter
           ? {
               skillRoute: (agentId: string, text: string) =>
-                options.skillRouter
-                  ?.route(agentId, text)
-                  .pipe(Effect.map((decision) => (decision?.chosen ? routedSkillLine(decision.chosen) : null))) ??
-                Effect.succeed(null),
+                options.skillRouter?.route(agentId, text).pipe(
+                  Effect.map((decision) =>
+                    decision?.chosen
+                      ? {
+                          line: routedSkillLine(decision.chosen),
+                          skillId: decision.chosen.skill.id.includes(":")
+                            ? decision.chosen.skill.slug
+                            : decision.chosen.skill.id,
+                          name: decision.chosen.skill.name,
+                        }
+                      : null,
+                  ),
+                ) ?? Effect.succeed(null),
             }
           : {}),
         isStopping: () => this.#stopping,

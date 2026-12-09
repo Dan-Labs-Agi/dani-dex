@@ -627,7 +627,9 @@ function earlierSkillLines(messages: readonly ConversationMessage[]): string[] {
   return messages.flatMap((message) => {
     if (suggestions.has(message)) return [message.text];
     const event = skillConversationEvent(message);
-    return event && event.action !== "installed" ? [`Saved a change to the skill "${event.skillName}".`] : [];
+    return event && (event.action === "created" || event.action === "revised")
+      ? [`Saved a change to the skill "${event.skillName}".`]
+      : [];
   });
 }
 
