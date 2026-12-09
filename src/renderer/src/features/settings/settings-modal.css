@@ -138,8 +138,8 @@
   width: 100%;
   margin-top: 8px;
   padding: 8px 10px;
-  border: 1px solid var(--border, rgba(127, 127, 127, 0.3));
-  border-radius: 8px;
+  border: 1px solid var(--openbot-border-strong);
+  border-radius: var(--openbot-radius-md);
   background: transparent;
   color: inherit;
   font: inherit;
@@ -155,10 +155,10 @@
 
 .settings-skill-router-winner {
   padding: 14px 16px;
-  border-radius: 12px;
-  border: 1px solid color-mix(in srgb, #2fb36d 55%, transparent);
-  background: color-mix(in srgb, #2fb36d 12%, transparent);
-  box-shadow: 0 0 0 3px color-mix(in srgb, #2fb36d 10%, transparent);
+  border-radius: var(--openbot-radius-lg);
+  border: 1px solid color-mix(in srgb, var(--openbot-success) 55%, transparent);
+  background: color-mix(in srgb, var(--openbot-success) 12%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--openbot-success) 10%, transparent);
 }
 
 .settings-skill-router-winner-head {
@@ -170,7 +170,7 @@
 
 .settings-skill-router-verdict {
   font-weight: 600;
-  font-size: 1.05em;
+  font-size: var(--openbot-text-md);
 }
 
 .settings-skill-router-blurb {
@@ -191,8 +191,8 @@
 
 .settings-skill-router-word {
   padding: 2px 8px;
-  border-radius: 999px;
-  font-size: 0.85em;
+  border-radius: var(--openbot-radius-pill);
+  font-size: var(--openbot-text-sm);
   background: color-mix(in srgb, currentColor 10%, transparent);
 }
 
@@ -207,7 +207,7 @@
   align-items: center;
   gap: 10px;
   padding: 8px 10px;
-  border-radius: 8px;
+  border-radius: var(--openbot-radius-md);
   background: color-mix(in srgb, currentColor 5%, transparent);
 }
 
@@ -218,22 +218,22 @@
 .settings-skill-router-matched {
   margin-left: auto;
   opacity: 0.6;
-  font-size: 0.85em;
+  font-size: var(--openbot-text-sm);
   text-align: right;
 }
 
 .settings-skill-router-pill {
   min-width: 3.2em;
   padding: 2px 8px;
-  border-radius: 999px;
+  border-radius: var(--openbot-radius-pill);
   text-align: center;
   font-variant-numeric: tabular-nums;
-  font-size: 0.85em;
+  font-size: var(--openbot-text-sm);
   background: color-mix(in srgb, currentColor 14%, transparent);
 }
 
 .settings-skill-router-pill[data-strong="true"] {
-  background: #2fb36d;
-  color: #04210f;
+  background: var(--openbot-success);
+  color: var(--openbot-text-on-accent);
   font-weight: 600;
 }

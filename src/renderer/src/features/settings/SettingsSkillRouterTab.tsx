@@ -1,5 +1,5 @@
 import type { LaunchCatalogResult, RouterSkillEntry, SkillRoutePreview } from "@openbot/contracts/ipc";
-import { Button, Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemTitle, SettingsSection, toast } from "@openbot/ui";
+import { Button, Input, Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemTitle, SettingsSection, Textarea, toast } from "@openbot/ui";
 import { createSignal, For, onMount, Show } from "solid-js";
 import { appPort } from "../../app-port";
 import { useI18n } from "../../i18n-context";
@@ -127,12 +127,12 @@ export function SettingsSkillRouterTab() {
           <Item data-settings-row="settings.skillRouter.try.title">
             <ItemContent>
               <ItemDescription>{i18n.t("settings.skillRouter.try.description")}</ItemDescription>
-              <textarea
+              <Textarea
                 class="settings-skill-router-input"
                 rows={3}
                 value={prompt()}
                 placeholder={i18n.t("settings.skillRouter.try.placeholder")}
-                onInput={(event) => tryPrompt(event.currentTarget.value)}
+                onValueChange={tryPrompt}
               />
               <Show when={preview()}>
                 {(result) => (
@@ -184,12 +184,12 @@ export function SettingsSkillRouterTab() {
         <ItemGroup class="settings-modal-card">
           <Item data-settings-row="settings.skillRouter.list.title">
             <ItemContent>
-              <input
+              <Input
                 class="settings-skill-router-input"
                 type="search"
                 value={filter()}
                 placeholder={i18n.t("settings.skillRouter.list.filter")}
-                onInput={(event) => setFilter(event.currentTarget.value)}
+                onValueChange={setFilter}
               />
             </ItemContent>
           </Item>
