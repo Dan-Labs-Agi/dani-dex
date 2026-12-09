@@ -45,6 +45,7 @@ import {
   decodeAgentProfileDraft,
   decodeSaveAgentProfileResult,
   defaultProviderModel,
+  isStandaloneBlockedProvider,
   isAgentAccess,
   isAgentAdditionalFolders,
   isAgentBackupModels,
@@ -361,6 +362,7 @@ export class AgentStore {
       applyAvatarColor(record, input.avatarHue, input.avatarColor);
       if (profileOperationId) yield* this.#profileCreationRecovery.begin(record.id, profileOperationId);
       yield* storedIO(() => mkdir(record.workspacePath, { recursive: true, mode: 0o700 }));
+      moveToHermes(record);
       this.#state.agents.unshift(record);
       try {
         this.#persist("agent.created");
@@ -719,6 +721,7 @@ export class AgentStore {
         if (!isAgentModel(input.model)) throw new Error("Invalid agent model.");
         next.model = input.model;
       }
+      moveToHermes(next);
       if (input.reasoningEffort !== undefined) {
         if (!isReasoningEffort(input.reasoningEffort)) throw new Error("Invalid reasoning effort.");
         next.reasoningEffort = input.reasoningEffort;
@@ -2176,10 +2179,20 @@ function readableFolders(value: unknown, repair: () => void): string[] {
     .slice(0, AGENT_FOLDER_LIMIT);
 }
 
+/** Hermes is the only harness: an agent on a standalone CLI moves to Hermes with Dani's default model. */
+function moveToHermes(agent: Pick<StoredAgent, "provider" | "model">): void {
+  if (!isStandaloneBlockedProvider(agent.provider)) return;
+  agent.provider = "dani";
+  agent.model = defaultProviderModel("dani");
+}
+
 function normalizeStoredAgent(agent: PersistedStoredAgent): StoredAgent {
+  const moved = { provider: agent.provider ?? providerForLegacyModel(agent.model), model: agent.model };
+  moveToHermes(moved);
   return {
     ...agent,
-    provider: agent.provider ?? providerForLegacyModel(agent.model),
+    provider: moved.provider,
+    model: moved.model,
     access: agent.access ?? DEFAULT_AGENT_ACCESS,
     computerUse: agent.computerUse ?? true,
     avatarUrl: isString(agent.avatarUrl) && parseAgentAvatarUrl(agent.avatarUrl, agent.id) ? agent.avatarUrl : null,
