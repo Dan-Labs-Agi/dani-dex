@@ -337,6 +337,7 @@ export const messages = defineMessages("settings", {
   "settings.skillRouter.try.declined.blocked": "The best match is blocked.",
   "settings.skillRouter.list.title": "Installed skills ({count})",
   "settings.skillRouter.list.filter": "Filter skills",
+  "settings.skillRouter.installedState": "Installed",
   "settings.tab.notifications.title": "Notifications",
   "settings.tab.notifications.description": "Choose how Dani Dex alerts you.",
   "settings.tab.voice.title": "Voice",

@@ -339,6 +339,7 @@ export const messages = {
   "settings.skillRouter.try.declined.blocked": "The best match is blocked.",
   "settings.skillRouter.list.title": "Installed skills ({count})",
   "settings.skillRouter.list.filter": "Filter skills",
+  "settings.skillRouter.installedState": "Installed",
   "settings.tab.notifications.title": "알림",
   "settings.tab.notifications.description": "dani-dex이 알려주는 방식을 선택해요.",
   "settings.tab.voice.title": "음성",

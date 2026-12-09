@@ -341,6 +341,7 @@ export const messages = {
   "settings.skillRouter.try.declined.blocked": "The best match is blocked.",
   "settings.skillRouter.list.title": "Installed skills ({count})",
   "settings.skillRouter.list.filter": "Filter skills",
+  "settings.skillRouter.installedState": "Installed",
   "settings.tab.notifications.title": "الإشعارات",
   "settings.tab.notifications.description": "اختر كيف ينبّهك Dani Dex.",
   "settings.tab.voice.title": "الصوت",
