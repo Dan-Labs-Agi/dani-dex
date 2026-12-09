@@ -2315,7 +2315,7 @@ export async function createApplicationServices({
               ),
             )
         : Effect.void,
-    preferredProvider: setupState.preferredProvider ?? "codex",
+    preferredProvider: "dani",
     bundledExecutables: providerRuntimes.bundledExecutables(),
     prepareAgentWorkspace: (agent) =>
       Effect.gen(function* () {
@@ -3555,15 +3555,16 @@ export async function createApplicationServices({
         get: () =>
           readSetupState(setupFile).pipe(
             Effect.map((state) => ({
-              provider: service.preferredProvider(),
-              model: state.preferredProvider === service.preferredProvider() ? state.preferredModel : null,
+              provider: "dani" as const,
+              model: state.preferredProvider === "dani" ? state.preferredModel : null,
             })),
           ),
         set: (input) =>
           readSetupState(setupFile).pipe(
             Effect.flatMap((before) => saveAnalyticsDefault(analyticsPreferenceFile, before.completed)),
-            Effect.flatMap(() => writeSetupState(setupFile, input)),
-            Effect.tap(() => service.setPreferredProvider(input.preferredProvider, input.preferredModel)),
+            // New agents always start on the one harness, whatever the caller asks for.
+            Effect.flatMap(() => writeSetupState(setupFile, { ...input, preferredProvider: "dani" })),
+            Effect.tap(() => service.setPreferredProvider("dani", input.preferredProvider === "dani" ? input.preferredModel : null)),
             Effect.tap((state) =>
               Effect.sync(() => {
                 for (const window of BrowserWindow.getAllWindows())
