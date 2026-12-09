@@ -125,6 +125,7 @@ export * from "./mcp-sign-in-events";
 export * from "./message-link-source";
 export * from "./mobile-connect";
 export * from "./setting-links";
+export * from "./launch-catalog";
 export * from "./skill-conversation-events";
 export * from "./skill-suggestion-events";
 export * from "./ui-blocks";
