@@ -4872,6 +4872,8 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
     spent: boolean,
   ): void {
     const joined = agentModelChoice(agent);
+    // Free route to free route changes nothing the person can see, so there is nothing to announce.
+    if (left !== undefined && /dani[-/]auto$/iu.test(left.model) && /dani[-/]auto$/iu.test(joined.model)) return;
     const accountOnly = left !== undefined && left.provider === joined.provider && left.model === joined.model;
     const name = (choice: AgentModelChoice, email: boolean) => {
       // The free route is one fixed row for people: never its endpoint or raw model id.
