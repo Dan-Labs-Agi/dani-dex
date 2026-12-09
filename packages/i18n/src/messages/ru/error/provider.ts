@@ -404,18 +404,18 @@ export const messages = {
   "error.provider.copilotSignIn":
     "Войдите через GitHub или задайте COPILOT_GITHUB_TOKEN, чтобы использовать GitHub Copilot.",
   "error.provider.mistralSignIn": "Войдите через Mistral или задайте MISTRAL_API_KEY, чтобы использовать Mistral.",
-  "error.provider.hermesMissing": "Dani Harness Light не установлен. Установите его и повторите попытку.",
+  "error.provider.hermesMissing": "Dani не установлен. Установите его и повторите попытку.",
   "error.provider.hermesNotStarted":
-    "Не удалось запустить Dani Harness Light. Выполните `hermes --version` в терминале.",
-  "error.provider.hermesVersionUnreadable": "Не удаётся прочитать версию Dani Harness Light.",
+    "Не удалось запустить Dani. Выполните `hermes --version` в терминале.",
+  "error.provider.hermesVersionUnreadable": "Не удаётся прочитать версию Dani.",
   "error.provider.hermesSignIn":
-    "Войдите через Nous Portal или выполните `hermes setup` в терминале, чтобы использовать Dani Harness Light.",
+    "Войдите через Nous Portal или выполните `hermes setup` в терминале, чтобы использовать Dani.",
   "error.provider.hermesTurnFailed":
-    "Dani Harness Light не смог завершить этот ход. Если в его ответе указана причина, следуйте ему. Если нет, возможно, MCP-сервер этого агента недоступен: проверьте его в разделе Каталог, Приложения и отправьте сообщение ещё раз.",
+    "Dani не смог завершить этот ход. Если в его ответе указана причина, следуйте ему. Если нет, возможно, MCP-сервер этого агента недоступен: проверьте его в разделе Каталог, Приложения и отправьте сообщение ещё раз.",
   "error.provider.hermesRefused":
-    "Dani Harness Light отклонил это сообщение до начала работы. Отправьте его ещё раз. Если Dani Harness Light отклоняет каждое сообщение, перезапустите Dani Dex на компьютере, где работает этот агент.",
+    "Dani отклонил это сообщение до начала работы. Отправьте его ещё раз. Если Dani отклоняет каждое сообщение, перезапустите Dani Dex на компьютере, где работает этот агент.",
   "error.provider.hermesConnectionLost":
-    "Dani Harness Light потерял соединение во время этого сообщения, поэтому не знает, завершена ли работа. Проверьте, что сделал агент, прежде чем отправить сообщение ещё раз.",
+    "Dani потерял соединение во время этого сообщения, поэтому не знает, завершена ли работа. Проверьте, что сделал агент, прежде чем отправить сообщение ещё раз.",
   "error.provider.copilotThinkingRejected":
     "GitHub Copilot не смог использовать эту модель: модель не приняла его настройку размышлений. Выберите другую модель для этого агента и отправьте сообщение ещё раз.",
   "error.provider.copilotAnswerIncomplete":
@@ -661,8 +661,8 @@ export const messages = {
   "error.provider.registryBindingChanged": "Пользовательский агент изменился во время установки. Повторите попытку.",
   "error.provider.registryInstallFailed": "Не удалось установить агента. Предыдущая установка не изменена.",
   "error.provider.hermesInstallFailed":
-    "Dani Harness Light не установлен. Попробуйте ещё раз или воспользуйтесь инструкцией по установке.",
-  "error.provider.hermesNeedsGitCurl": "Dani Harness Light нужны git и curl. Установите их и попробуйте ещё раз.",
+    "Dani не установлен. Попробуйте ещё раз или воспользуйтесь инструкцией по установке.",
+  "error.provider.hermesNeedsGitCurl": "Dani нужны git и curl. Установите их и попробуйте ещё раз.",
   "error.provider.registryRemoveBusy":
     "Дождитесь окончания установки агента и активной работы ACP, прежде чем удалять его.",
 } as const satisfies PartialTranslation<typeof source>;

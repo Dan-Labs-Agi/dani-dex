@@ -414,18 +414,18 @@ export const messages = {
     "GitHub Copilot'ı kullanmak için GitHub ile oturum açın veya COPILOT_GITHUB_TOKEN ayarlayın.",
   "error.provider.mistralSignIn":
     "Mistral'ı kullanmak için Mistral ile oturum açın veya MISTRAL_API_KEY değişkenini ayarlayın.",
-  "error.provider.hermesMissing": "Dani Harness Light yüklü değil. Yükleyin ve yeniden deneyin.",
+  "error.provider.hermesMissing": "Dani yüklü değil. Yükleyin ve yeniden deneyin.",
   "error.provider.hermesNotStarted":
-    "Dani Harness Light başlatılamadı. Bir terminalde `hermes --version` komutunu çalıştırın.",
-  "error.provider.hermesVersionUnreadable": "Dani Harness Light sürümü okunamıyor.",
+    "Dani başlatılamadı. Bir terminalde `hermes --version` komutunu çalıştırın.",
+  "error.provider.hermesVersionUnreadable": "Dani sürümü okunamıyor.",
   "error.provider.hermesSignIn":
-    "Dani Harness Light'i kullanmak için Nous Portal ile oturum açın veya bir terminalde `hermes setup` komutunu çalıştırın.",
+    "Dani'i kullanmak için Nous Portal ile oturum açın veya bir terminalde `hermes setup` komutunu çalıştırın.",
   "error.provider.hermesTurnFailed":
-    "Dani Harness Light bu turu bitiremedi. Yanıtı bir neden veriyorsa onu izleyin. Vermiyorsa bu ajanın bir MCP sunucusu kullanılamıyor olabilir: Pazaryeri, Uygulamalar bölümünden kontrol edin, sonra mesajınızı yeniden gönderin.",
+    "Dani bu turu bitiremedi. Yanıtı bir neden veriyorsa onu izleyin. Vermiyorsa bu ajanın bir MCP sunucusu kullanılamıyor olabilir: Pazaryeri, Uygulamalar bölümünden kontrol edin, sonra mesajınızı yeniden gönderin.",
   "error.provider.hermesRefused":
-    "Dani Harness Light bu mesajı başlamadan önce reddetti. Yeniden gönderin. Dani Harness Light her mesajı reddediyorsa bu ajanı çalıştıran bilgisayarda Dani Dex'u yeniden başlatın.",
+    "Dani bu mesajı başlamadan önce reddetti. Yeniden gönderin. Dani her mesajı reddediyorsa bu ajanı çalıştıran bilgisayarda Dani Dex'u yeniden başlatın.",
   "error.provider.hermesConnectionLost":
-    "Dani Harness Light bu mesaj sırasında bağlantısını kaybetti, bu yüzden işin bitip bitmediğini bilmiyor. Mesajı yeniden göndermeden önce ajanın ne yaptığını kontrol edin.",
+    "Dani bu mesaj sırasında bağlantısını kaybetti, bu yüzden işin bitip bitmediğini bilmiyor. Mesajı yeniden göndermeden önce ajanın ne yaptığını kontrol edin.",
   "error.provider.copilotThinkingRejected":
     "GitHub Copilot bu modeli kullanamadı: model, düşünme ayarını kabul etmedi. Bu ajan için başka bir model seçin, sonra mesajınızı yeniden gönderin.",
   "error.provider.copilotAnswerIncomplete":
@@ -667,9 +667,9 @@ export const messages = {
   "error.provider.registryBindingChanged": "Özel ajan kurulum sırasında değişti. Tekrar deneyin.",
   "error.provider.registryInstallFailed": "Ajan kurulumu başarısız oldu. Önceki kurulum değişmedi.",
   "error.provider.hermesInstallFailed":
-    "Dani Harness Light kurulmadı. Yeniden deneyin veya kurulum kılavuzunu kullanın.",
+    "Dani kurulmadı. Yeniden deneyin veya kurulum kılavuzunu kullanın.",
   "error.provider.hermesNeedsGitCurl":
-    "Dani Harness Light için git ve curl gerekir. Bunları kurun, sonra yeniden deneyin.",
+    "Dani için git ve curl gerekir. Bunları kurun, sonra yeniden deneyin.",
   "error.provider.registryRemoveBusy":
     "Kaldırmadan önce ajan kurulumunun ve etkin ACP çalışmasının bitmesini bekleyin.",
 } as const satisfies PartialTranslation<typeof source>;
