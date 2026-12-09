@@ -37,6 +37,7 @@ import {
   isAgentProvider,
   isCustomProviderHarness,
   isKeyOnlyProvider,
+  isStandaloneBlockedProvider,
   usageQuotaForModel,
   workspaceAccessEnforced,
 } from "@openbot/contracts/ipc";
@@ -965,7 +966,9 @@ export class ProviderRuntime implements ProviderPort {
   }).bind(this);
 
   listModels(): AgentModelOption[] {
-    return this.#modelCatalog.list().filter((model) => !this.#off.has(model.provider));
+    return this.#modelCatalog
+      .list()
+      .filter((model) => !this.#off.has(model.provider) && !isStandaloneBlockedProvider(model.provider));
   }
 
   readonly refreshModels = Effect.fn("ProviderRuntime.refreshModels")(function* (this: ProviderRuntime) {
