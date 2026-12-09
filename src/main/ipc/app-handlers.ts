@@ -274,8 +274,10 @@ export function appIpcHandlers({
       saveSetup: payloadHandler(parseSetup, async (input): Promise<AppSetupState> => {
         const before = await runCauseEffect(readSetupState(setupFile));
         await runCauseEffect(analyticsPreferences.saveDefault(before.completed));
-        const state = await runCauseEffect(writeSetupState(setupFile, input));
-        await runCauseEffect(service.setPreferredProvider(input.preferredProvider, input.preferredModel));
+        const state = await runCauseEffect(writeSetupState(setupFile, { ...input, preferredProvider: "dani" }));
+        await runCauseEffect(
+          service.setPreferredProvider("dani", input.preferredProvider === "dani" ? input.preferredModel : null),
+        );
         await initializeAgent();
         return state;
       }),
