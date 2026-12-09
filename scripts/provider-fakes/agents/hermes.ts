@@ -63,7 +63,7 @@ async function mcp(server: Server, method: string, id: number, params: object): 
 async function callTool(sessionId: string, name: string, args: object, turnId: string): Promise<void> {
   const server = (servers.get(sessionId) ?? []).find((entry) => entry.type === "http" && entry.name === "openbot");
   if (!server) {
-    logResult({ turnId, result: null, error: "The session has no openbot MCP server." });
+    logResult({ turnId, tool: name, args, result: null, error: "The session has no openbot MCP server." });
     return;
   }
   await mcp(server, "initialize", 1, {
@@ -75,17 +75,32 @@ async function callTool(sessionId: string, name: string, args: object, turnId: s
   if (answer.error && !answer.result)
     answer = await mcp(server, "tools/call", 3, { name: `openbot.${name}`, arguments: args });
   if (!answer.result) {
-    logResult({ turnId, result: null, error: answer.error ?? "no result" });
+    logResult({ turnId, tool: name, args, result: null, error: answer.error ?? "no result" });
     return;
   }
   logResult({
     turnId,
+    tool: name,
+    args,
     result: {
       success: answer.result.isError !== true,
       contentItems: (answer.result.content ?? []).map((item) => ({ type: "inputText", text: item.text ?? "" })),
     },
     error: null,
   });
+}
+
+/** The message may carry the arguments as plain JSON, with raw newlines inside strings, or with escaped quotes. */
+function parseArguments(raw: string): Record<string, unknown> | null {
+  const escapeControls = (value: string) => value.replace(/\n/gu, "\\n").replace(/\r/gu, "\\r").replace(/\t/gu, "\\t");
+  for (const candidate of [raw, escapeControls(raw), escapeControls(raw.replace(/\\"/gu, '"'))]) {
+    try {
+      return JSON.parse(candidate) as Record<string, unknown>;
+    } catch {
+      // try the next form
+    }
+  }
+  return null;
 }
 
 function finish(peer: AcpPeer, request: AcpRequest, sessionId: string): void {
@@ -123,7 +138,7 @@ serveFakeAcpAgent(
       const message = text.replace(/^[\s\S]*<\/openbot-developer-instructions>/u, "").trim();
       if (inputsLog) appendFileSync(inputsLog, `${JSON.stringify({ text: message })}\n`);
       else if (!callMark) logEntry({ event: "prompt", sessionId, text: message });
-      if (holdMark && text.includes(holdMark)) {
+      if (holdMark && text.replace(/<<ARGS[\s\S]*?ARGS>>/gu, "").includes(holdMark)) {
         held.set(sessionId, request);
         return;
       }
@@ -133,18 +148,11 @@ serveFakeAcpAgent(
         setTimeout(() => finish(peer, request, sessionId), replyMs);
         return;
       }
-      let parsed: Record<string, unknown>;
-      try {
-        const raw = match[1] ?? "{}";
-        parsed = JSON.parse(raw) as Record<string, unknown>;
-      } catch {
-        try {
-          parsed = JSON.parse((match[1] ?? "{}").replace(/\\"/gu, '"')) as Record<string, unknown>;
-        } catch (error) {
-          process.stderr.write(`fake-hermes: the tool call arguments are not JSON: ${String(error)}\n`);
-          setTimeout(() => finish(peer, request, sessionId), replyMs);
-          return;
-        }
+      const parsed = parseArguments(match[1] ?? "{}");
+      if (!parsed) {
+        process.stderr.write("fake-hermes: the tool call arguments are not JSON\n");
+        setTimeout(() => finish(peer, request, sessionId), replyMs);
+        return;
       }
       const { __tool, ...args } = parsed;
       if (args.taskId === "$CURRENT_TASK") args.taskId = /"task":\{[^}]*?"id":"([^"]+)"/u.exec(text)?.[1];

@@ -44,6 +44,8 @@ const CALL_MARK = "WEBHOOK-CALL";
 
 interface ToolLog {
   turnId: string;
+  tool: string;
+  args: unknown;
   result: { success: boolean; contentItems: { type: string; text: string }[] } | null;
   error: unknown;
 }
@@ -206,13 +208,18 @@ agents.on("event", (event) => agentEvents.push(event));
 
 async function callTool(name: string, agentId: string, args: WebhookToolArgs) {
   const logged = toolLogs().length;
+  const { __tool: wanted = "create_webhook_routine", ...rest } = args;
   const receipt = await runCauseEffect(
     agents.sendMessage({ agentId, text: `${CALL_MARK} <<ARGS${JSON.stringify(args)}ARGS>>` }),
   );
   const deliveryId = receipt.deliveries[0]?.id;
   assert.ok(deliveryId, `${name}: no delivery`);
   await waitFor(`${name} turn`, () => mailbox.getDelivery(deliveryId)?.delivery.turnId);
-  const entry = await waitFor(`${name} tool result`, () => toolLogs()[logged]);
+  const entry = await waitFor(`${name} tool result`, () =>
+    toolLogs()
+      .slice(logged)
+      .find((log) => log.tool === wanted && JSON.stringify(log.args) === JSON.stringify(rest)),
+  );
   await waitFor(`${name} turn end`, () => {
     const status = mailbox.getDelivery(deliveryId)?.delivery.status;
     return status === "completed" || status === "failed" || status === "interrupted";
