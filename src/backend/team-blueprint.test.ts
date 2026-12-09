@@ -105,7 +105,6 @@ describe("installTeam", () => {
         calls.push(`agent:${input.name}`);
         return `a${++n}`;
       },
-      installSkill: async (id, slug) => void calls.push(`skill:${id}:${slug}`),
       createChannel: async (input) => {
         calls.push(`channel:${input.leadAgentId}:${input.memberAgentIds.join(",")}`);
         return "c1";
@@ -119,9 +118,21 @@ describe("installTeam", () => {
     const { fake, calls } = port();
     const team = await installTeam(fixture(), { niche: "pet shops" }, skills, fake);
     expect(calls).toEqual([
-      "agent:Lead", "skill:a1:project-plan", "agent:Doer", "skill:a2:outreach-draft", "channel:a1:a1,a2", "post:c1:a1:Start with pet shops.",
+      "agent:Lead", "agent:Doer", "channel:a1:a1,a2", "post:c1:a1:Start with pet shops.",
     ]);
     expect(team).toMatchObject({ channelId: "c1", agentIds: { lead: "a1", doer: "a2" } });
+  });
+
+  it("names each member's skills in its description, since every agent sees the shared skills folder", async () => {
+    const descriptions: string[] = [];
+    const fake: TeamInstallPort = {
+      createAgent: async (input) => (descriptions.push(input.description), `a${descriptions.length}`),
+      createChannel: async () => "c1",
+      post: async () => undefined,
+    };
+    await installTeam(fixture(), { niche: "pet shops" }, skills, fake);
+    expect(descriptions[0]).toContain("Skills to use from your skills folder: project-plan.");
+    expect(descriptions[1]).toContain("outreach-draft");
   });
 
   it("creates nothing when an input is empty", async () => {

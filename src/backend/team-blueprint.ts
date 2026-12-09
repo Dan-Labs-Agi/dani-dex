@@ -140,7 +140,6 @@ export interface TeamInstallPort {
     access: "workspace" | "full";
     computerUse: boolean;
   }): Promise<string>;
-  installSkill(agentId: string, slug: string): Promise<void>;
   createChannel(input: { name: string; instructions: string; memberAgentIds: string[]; leadAgentId: string; isolated: boolean }): Promise<string>;
   post(channelId: string, leadAgentId: string, message: string): Promise<void>;
 }
@@ -153,8 +152,9 @@ export interface InstalledTeam {
 }
 
 /** One member's description: its job filled with the inputs, then the rules every teammate follows. */
-function memberDescription(job: string, template: TeamBlueprint): string {
-  const lines = [job, "", `You are part of the team "${template.name}". Work happens in its channel.`, "", "Rules every teammate follows:"];
+function memberDescription(job: string, skills: readonly string[], template: TeamBlueprint): string {
+  // Every agent already sees the shared skills folder, so the description only names the skills to reach for.
+  const lines = [job, "", `Skills to use from your skills folder: ${skills.join(", ")}.`, "", `You are part of the team "${template.name}". Work happens in its channel.`, "", "Rules every teammate follows:"];
   lines.push(...TEAM_SHARED_RULES.map((rule) => `- ${rule}`));
   const description = lines.join("\n");
   if (description.length > INPUT_LIMITS.agentDescription) throw new Error("A member's description is too long once inputs are filled.");
@@ -191,7 +191,7 @@ export async function installTeam(
       const id = await port.createAgent({
         name: agent.name,
         title: agent.title,
-        description: memberDescription(prompts.get(agent.key) ?? "", template),
+        description: memberDescription(prompts.get(agent.key) ?? "", agent.skills, template),
         avatarSeed: agent.avatarSeed,
         avatarHue: agent.avatarHue,
         initialMessage: `You are ${agent.name}, ${agent.title}, on the team "${template.name}". Read your role and wait in the channel for work. Do not start anything yet.`,
@@ -199,7 +199,6 @@ export async function installTeam(
         computerUse: agent.computerUse,
       });
       agentIds[agent.key] = id;
-      for (const skill of agent.skills) await port.installSkill(id, skill);
     }
     const lead = agentIds[template.channel.lead] as string;
     const channelId = await port.createChannel({
