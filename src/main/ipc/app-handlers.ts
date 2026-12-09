@@ -51,6 +51,9 @@ import {
   parseAppBehaviorPreferenceChange,
   parseAppInterfaceSizePreference,
   parsePreviewSkillRoute,
+  parseTeachAppend,
+  parseTeachId,
+  parseTeachStart,
   parseAppLanguagePreference,
   parseAppLogoColorPreference,
   parseChatWindowTarget,
@@ -62,6 +65,12 @@ import {
   parseSetup,
 } from "./app-inputs";
 import { stringPayload } from "./validation";
+
+let teachStore: TeachTraceStore | null = null;
+function teachTraces(): TeachTraceStore {
+  teachStore ??= new TeachTraceStore(join(app.getPath("userData"), "teach-traces"));
+  return teachStore;
+}
 
 function routerEntries(skills: readonly { slug: string; description: string }[]) {
   return skills.map(({ slug, description }) => ({ slug, description }));
@@ -123,6 +132,7 @@ import type { StartupTiming } from "../startup-timing";
 import type { TraceFile } from "../trace-file";
 import { previewSkillRoute } from "../../backend/agent/skill-router-preview";
 import { homeSkillRoot, listHomeSkills } from "../../backend/home-skills";
+import { TeachTraceStore } from "../../backend/teach-trace-store";
 import { installLaunchCatalog } from "../../backend/launch-catalog";
 import { eventPayloadHandler, handler, type IpcGroupHandlers, payloadHandler } from "./define-ipc-group";
 
@@ -287,6 +297,14 @@ export function appIpcHandlers({
       setAppInterfaceSizePreference: payloadHandler(parseAppInterfaceSizePreference, (parsed) =>
         runCauseEffect(interfaceSize.set(parsed)),
       ),
+      teachStart: payloadHandler(parseTeachStart, ({ name, app: appName }) => teachTraces().start(name, appName)),
+      teachAppendStep: payloadHandler(parseTeachAppend, ({ id, step }) => teachTraces().append(id, step)),
+      teachStop: payloadHandler(parseTeachId, ({ id }) => teachTraces().stop(id)),
+      teachGet: payloadHandler(parseTeachId, ({ id }) => teachTraces().get(id)),
+      teachList: handler(() => teachTraces().list()),
+      teachDelete: payloadHandler(parseTeachId, async ({ id }) => {
+        await teachTraces().remove(id);
+      }),
       listRouterSkills: handler(() => runCauseEffect(listHomeSkills()).then(routerEntries)),
       previewSkillRoute: payloadHandler(parsePreviewSkillRoute, async ({ prompt }) =>
         previewSkillRoute(routerEntries(await runCauseEffect(listHomeSkills())), prompt),

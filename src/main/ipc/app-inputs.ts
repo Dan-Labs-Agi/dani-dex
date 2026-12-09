@@ -46,6 +46,10 @@ import type {
   SetAnalyticsPreferenceInput,
   SetAppAppearancePreferenceInput,
   PreviewSkillRouteInput,
+  TeachAppendInput,
+  TeachIdInput,
+  TeachStartInput,
+  TeachStepInput,
   SetAppInterfaceSizePreferenceInput,
   SetAppLanguagePreferenceInput,
   SetAppLogoColorPreferenceInput,
@@ -247,6 +251,56 @@ export function parseAppAppearancePreference(input: unknown): SetAppAppearancePr
     ...(interfaceFont === undefined ? {} : { interfaceFont: parseFontFamily(interfaceFont) }),
     ...(codeFont === undefined ? {} : { codeFont: parseFontFamily(codeFont) }),
   };
+}
+
+const TEACH_ACTIONS: readonly string[] = [
+  "click",
+  "double_click",
+  "type",
+  "key",
+  "scroll",
+  "select",
+  "navigate",
+  "wait",
+  "note",
+];
+
+export function parseTeachStart(input: unknown): TeachStartInput {
+  if (!isDynamicRecord(input)) throw new Error("A name is required.");
+  const app = typeof input.app === "string" && input.app.trim() !== "" ? input.app : undefined;
+  return { name: requireString(input.name, "name", 120), ...(app === undefined ? {} : { app }) };
+}
+
+export function parseTeachId(input: unknown): TeachIdInput {
+  if (!isDynamicRecord(input)) throw new Error("A recording id is required.");
+  return { id: requireString(input.id, "id", 64) };
+}
+
+export function parseTeachAppend(input: unknown): TeachAppendInput {
+  if (!isDynamicRecord(input) || !isDynamicRecord(input.step)) throw new Error("A step is required.");
+  const step = input.step;
+  if (typeof step.action !== "string" || !TEACH_ACTIONS.includes(step.action)) throw new Error("Unknown step action.");
+  const text = (value: unknown): string | undefined => (typeof value === "string" ? value : undefined);
+  const target = isDynamicRecord(step.target) ? step.target : undefined;
+  const number = (value: unknown): number | undefined => (typeof value === "number" ? value : undefined);
+  const parsed: TeachStepInput = { action: step.action as TeachStepInput["action"] };
+  for (const key of ["app", "window", "value", "note", "screenshot"] as const) {
+    const value = text(step[key]);
+    if (value !== undefined) parsed[key] = value;
+  }
+  if (target) {
+    const picked: NonNullable<TeachStepInput["target"]> = {};
+    for (const key of ["role", "label", "text", "selector"] as const) {
+      const value = text(target[key]);
+      if (value !== undefined) picked[key] = value;
+    }
+    const x = number(target.x);
+    const y = number(target.y);
+    if (x !== undefined) picked.x = x;
+    if (y !== undefined) picked.y = y;
+    parsed.target = picked;
+  }
+  return { id: requireString(input.id, "id", 64), step: parsed };
 }
 
 export function parsePreviewSkillRoute(input: unknown): PreviewSkillRouteInput {
