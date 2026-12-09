@@ -1422,6 +1422,8 @@ export function createMockOpenBot(options: MockOpenBotOptions = {}): MockOpenBot
       appearanceListeners.add(listener);
       return () => appearanceListeners.delete(listener);
     },
+    getLaunchCatalog: async () => ({ total: 160, installed: 0, existing: 0, skipped: 0, folder: "~/.agents/skills" }),
+    installLaunchCatalog: async () => ({ total: 160, installed: 160, existing: 0, skipped: 0, folder: "~/.agents/skills" }),
     getAppInterfaceSizePreference: async () => clone(interfaceSizePreference),
     setAppInterfaceSizePreference: async ({ percent }) => {
       interfaceSizePreference = { percent };

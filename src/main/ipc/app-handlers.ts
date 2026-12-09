@@ -16,6 +16,7 @@ import {
 import type { AppTranslate } from "@openbot/i18n";
 import { analyticsOnByDefault } from "@openbot/telemetry";
 import { Effect } from "effect";
+import { join, resolve } from "node:path";
 import { app, type BrowserWindow, dialog, type OpenDialogOptions, type WebContents } from "electron";
 import { version as developmentVersion } from "../../../package.json";
 import type { AgentService } from "../../backend/agent-service";
@@ -60,6 +61,13 @@ import {
   parseSetup,
 } from "./app-inputs";
 import { stringPayload } from "./validation";
+
+/** The skills that ship in the app, or the repository copy while developing. */
+function launchCatalogRoot(): string {
+  return app.isPackaged
+    ? join(process.resourcesPath, "launch-catalog")
+    : resolve(__dirname, "../../marketplace/production-catalog");
+}
 
 const OPENBOT_SITE = "https://dani.danlab.dev";
 
@@ -108,6 +116,8 @@ import { openHttpLink } from "../message-link-relay";
 import type { ResourceMonitor } from "../resource-monitor";
 import type { StartupTiming } from "../startup-timing";
 import type { TraceFile } from "../trace-file";
+import { homeSkillRoot } from "../../backend/home-skills";
+import { installLaunchCatalog } from "../../backend/launch-catalog";
 import { eventPayloadHandler, handler, type IpcGroupHandlers, payloadHandler } from "./define-ipc-group";
 
 export interface AppIpcDependencies {
@@ -271,6 +281,8 @@ export function appIpcHandlers({
       setAppInterfaceSizePreference: payloadHandler(parseAppInterfaceSizePreference, (parsed) =>
         runCauseEffect(interfaceSize.set(parsed)),
       ),
+      getLaunchCatalog: handler(() => installLaunchCatalog(launchCatalogRoot(), homeSkillRoot(), false)),
+      installLaunchCatalog: handler(() => installLaunchCatalog(launchCatalogRoot(), homeSkillRoot(), true)),
       saveSetup: payloadHandler(parseSetup, async (input): Promise<AppSetupState> => {
         const before = await runCauseEffect(readSetupState(setupFile));
         await runCauseEffect(analyticsPreferences.saveDefault(before.completed));
