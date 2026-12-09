@@ -19,9 +19,24 @@ const FROZEN_PROVIDERS: ReadonlyMap<number, readonly string[]> = (() => {
   ]);
 })();
 
+/** Hermes is the only harness, so every agent is on "dani". A peer on an older protocol cannot name it, so it sees a provider it can render. */
+const HERMES_PROVIDERS: readonly string[] = ["dani", "hermes"];
+const STAND_IN_PROVIDER = "codex";
+
+function knownProviders(protocol: number): readonly string[] | undefined {
+  return FROZEN_PROVIDERS.get(Math.max(1, Math.min(protocol, 8)));
+}
+
+function standsInForHermes(value: unknown, protocol: number): boolean {
+  const known = knownProviders(protocol);
+  return known !== undefined && typeof value === "string" && HERMES_PROVIDERS.includes(value) && !known.includes(value);
+}
+
 export function isPeerHiddenProvider(value: unknown, protocol: number): boolean {
-  const known = FROZEN_PROVIDERS.get(Math.max(1, Math.min(protocol, 8)));
-  return known !== undefined && isAgentProvider(value) && !known.includes(value);
+  const known = knownProviders(protocol);
+  return (
+    known !== undefined && isAgentProvider(value) && !known.includes(value) && !standsInForHermes(value, protocol)
+  );
 }
 
 function isPeerHiddenId(value: TeamProtocolV1JsonObject, protocol: number, listKey: string): boolean {
@@ -79,6 +94,10 @@ function project(
     isPeerHiddenProvider(value.auth.kind, protocol);
   const result: TeamProtocolV1JsonObject = {};
   for (const [field, child] of Object.entries(value)) {
+    if (field === "provider" && standsInForHermes(child, protocol)) {
+      result[field] = STAND_IN_PROVIDER;
+      continue;
+    }
     if ((key === "agentAssignments" || key === "agents") && hiddenIds.has(field)) continue;
     if (hiddenStatusProvider && (field === "cliVersion" || field === "message")) {
       result[field] = null;
