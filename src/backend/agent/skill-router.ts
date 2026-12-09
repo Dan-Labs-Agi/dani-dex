@@ -12,6 +12,8 @@ export interface RouterSkill {
   tags?: readonly string[];
   /** Asked not to be picked by the model, so it is never routed. */
   manualOnly?: boolean;
+  /** Folder or SKILL.md path on disk, so the harness can read it without its own skill index. */
+  location?: string;
   /** Where it came from: "marketplace", "installed", "local", "workspace" or "catalog". */
   source: string;
 }
@@ -173,5 +175,11 @@ export function routeSkill(index: RouterIndex, prompt: string, options: RouterOp
 
 /** The line added to the turn when a skill was chosen. */
 export function routedSkillLine(candidate: RouterCandidate): string {
-  return `Skill router: use the "${candidate.skill.slug}" skill for this request (matched: ${candidate.matched.join(", ")}). Read its SKILL.md first.`;
+  const { slug, location } = candidate.skill;
+  const matched = candidate.matched.join(", ");
+  if (!location) {
+    return `Skill router: use the "${slug}" skill for this request (matched: ${matched}). Read its SKILL.md first.`;
+  }
+  const file = /SKILL\.md$/i.test(location) ? location : `${location.replace(/[\\/]+$/, "")}/SKILL.md`;
+  return `Skill router: use the "${slug}" skill for this request (matched: ${matched}). Read ${file} with the file-read tool first. Do not use skill_view for it; the harness does not index this folder.`;
 }

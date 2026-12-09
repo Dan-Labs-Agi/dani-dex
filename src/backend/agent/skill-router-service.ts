@@ -14,7 +14,7 @@ export function routerSkillsOf(installed: readonly InstalledSkill[]): RouterSkil
   return installed.flatMap((skill): RouterSkill[] =>
     skill.problem || skill.enabled === false || skill.manualOnly || !skill.description
       ? []
-      : [{ id: skill.skillId, slug: skill.slug, name: skill.name, description: skill.description, source: "installed" }],
+      : [{ id: skill.skillId, slug: skill.slug, name: skill.name, description: skill.description, source: "installed", ...(skill.location ? { location: skill.location } : {}) }],
   );
 }
 
