@@ -701,5 +701,6 @@ export function providerForAgent(agent: { provider: AgentProvider }): AgentProvi
 }
 
 export function providerLabel(provider: AgentProvider): string {
-  return agentProviderName(provider);
+  // The harness is not named to the user: errors read "Dani error".
+  return provider === "dani" || provider === "hermes" ? "Dani" : agentProviderName(provider);
 }

@@ -126,6 +126,8 @@ const PROVIDERS: readonly RailId[] = [PICKER_PROVIDERS[0], CUSTOM_RAIL, ...PICKE
 );
 
 const ENDPOINT_KEY = "custom:";
+/** The endpoint the app adds for the free proxy: it is the first group and is named Dani Free Model Proxy. */
+const FREE_PROXY_ENDPOINT = "dani-free";
 
 type RailKey = RailId | `${AgentProviderId}:${string}` | `custom:${string}`;
 
@@ -219,7 +221,7 @@ export function ProviderModelPicker(props: ProviderModelPickerProps) {
     if (railPool(rail)) return accounts.filter((account) => isApiKeyAccount(account.id, rail));
     return accounts.length > 1 ? accounts : [];
   };
-  const railKeys = createMemo<RailKey[]>(() =>
+  const railKeysUnordered = createMemo<RailKey[]>(() =>
     visibleProviders().flatMap((rail): RailKey[] => {
       if (rail === CUSTOM_RAIL) {
         const endpoints = (props.customProviders ?? []).map((endpoint): RailKey => `${ENDPOINT_KEY}${endpoint.id}`);
@@ -234,6 +236,13 @@ export function ProviderModelPicker(props: ProviderModelPickerProps) {
       return railPool(rail) ? [rail, ...keys] : keys;
     }),
   );
+  const railKeys = createMemo<RailKey[]>(() => {
+    const keys = railKeysUnordered();
+    const proxy: RailKey = `${ENDPOINT_KEY}${FREE_PROXY_ENDPOINT}`;
+    if (!keys.includes(proxy)) return keys;
+    // The proxy endpoint is the free group: it leads, and the bare harness rail would only repeat it.
+    return [proxy, ...keys.filter((key) => key !== proxy && key !== "dani" && key !== "hermes")];
+  });
   const chosenAccount = (provider: AgentProviderId, accountId: string | null): string | null | undefined => {
     if (!railAccounts(provider).length) return undefined;
     const keepsPoolPick = railPool(provider) && accountId === null && currentAccount() === null;
@@ -369,15 +378,33 @@ export function ProviderModelPicker(props: ProviderModelPickerProps) {
     };
   };
   const endpointName = (id: string): string =>
-    props.customProviders?.find((endpoint) => endpoint.id === id)?.name ?? id;
+    id === FREE_PROXY_ENDPOINT
+      ? t("provider.picker.freeProxy")
+      : (props.customProviders?.find((endpoint) => endpoint.id === id)?.name ?? id);
   const KeyMark = (markProps: { railKey: RailKey; rail: RailId; large?: boolean }) => {
-    const endpoint = () => {
-      const id = endpointOfKey(markProps.railKey);
-      return id ? props.customProviders?.find((candidate) => candidate.id === id) : undefined;
-    };
+    // An endpoint key never falls back to the Custom sliders glyph: it gets its own brand or a monogram of its name.
+    const id = () => endpointOfKey(markProps.railKey);
     return (
-      <Show when={endpoint()} fallback={<ProviderMark provider={markProps.rail} large={markProps.large} />}>
-        {(summary) => <EndpointMark endpoint={summary()} large={markProps.large} />}
+      <Show when={id()} fallback={<ProviderMark provider={markProps.rail} large={markProps.large} />}>
+        {(endpointId) => (
+          <Show
+            when={endpointId() !== FREE_PROXY_ENDPOINT}
+            fallback={<ProviderMark provider="dani" large={markProps.large} />}
+          >
+            <EndpointMark
+              endpoint={
+                props.customProviders?.find((candidate) => candidate.id === endpointId()) ?? {
+                  id: endpointId(),
+                  name: endpointName(endpointId()),
+                  baseUrl: "",
+                  hasApiKey: false,
+                  models: [],
+                }
+              }
+              large={markProps.large}
+            />
+          </Show>
+        )}
       </Show>
     );
   };
@@ -434,7 +461,9 @@ export function ProviderModelPicker(props: ProviderModelPickerProps) {
       : t("provider.picker.modelSourceCatalog", { cli });
   };
   const endpointSummary = (id: string): string =>
-    props.customProviders?.find((endpoint) => endpoint.id === id)?.baseUrl ?? "";
+    id === FREE_PROXY_ENDPOINT
+      ? t("provider.picker.freeProxyReady")
+      : props.customProviders?.find((endpoint) => endpoint.id === id)?.baseUrl ?? "";
   const railSummary = (key: RailKey, status: AgentProviderStatus): string => {
     const endpoint = endpointOfKey(key);
     if (endpoint) return endpointSummary(endpoint);
