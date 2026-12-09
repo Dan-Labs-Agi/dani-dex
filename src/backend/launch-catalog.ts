@@ -52,7 +52,7 @@ export function withSlugName(text: string, slug: string): string {
   return `${open}${edited}${close}${text.slice(whole.length)}`;
 }
 
-async function skillFolderCount(folder: string): Promise<number> {
+async function skillFolderCount(folder: string) {
   const names = await readdir(folder).catch(() => []);
   let count = 0;
   for (const name of names) {
@@ -68,13 +68,17 @@ async function skillFolderCount(folder: string): Promise<number> {
   return count;
 }
 
-/** Copies the catalog's skills into the shared skills folder when `install` is true. Never replaces a folder it did not write. */
+/**
+ * Copies the catalog's skills into the shared skills folder when `install` is true. Never replaces a folder it did
+ * not write. With `only`, just those slugs are considered, so a team can bring in the skills it needs.
+ */
 export async function installLaunchCatalog(
   root: string,
   folder: string,
   install: boolean,
+  only?: ReadonlySet<string>,
 ): Promise<LaunchCatalogResult> {
-  const skills = await listLaunchCatalog(root);
+  const skills = (await listLaunchCatalog(root)).filter((skill) => only === undefined || only.has(skill.slug));
   const result: LaunchCatalogResult = { total: 0, installed: 0, existing: 0, skipped: 0, folder };
   let folders = await skillFolderCount(folder);
   for (const skill of skills) {

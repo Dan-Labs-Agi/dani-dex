@@ -1,3 +1,4 @@
+import { join, resolve } from "node:path";
 import { CHROME_EXTENSION_URL } from "@openbot/contracts/browser-extension";
 import { bugReportFormUrl } from "@openbot/contracts/feedback";
 import { HOSTED_SERVER_CONTACT_URL } from "@openbot/contracts/hosted-servers";
@@ -16,7 +17,6 @@ import {
 import type { AppTranslate } from "@openbot/i18n";
 import { analyticsOnByDefault } from "@openbot/telemetry";
 import { Effect } from "effect";
-import { join, resolve } from "node:path";
 import { app, type BrowserWindow, dialog, type OpenDialogOptions, type WebContents } from "electron";
 import { version as developmentVersion } from "../../../package.json";
 import type { AgentService } from "../../backend/agent-service";
@@ -50,19 +50,19 @@ import {
   parseAppAppearancePreference,
   parseAppBehaviorPreferenceChange,
   parseAppInterfaceSizePreference,
-  parsePreviewSkillRoute,
-  parseTeachAppend,
-  parseTeachId,
-  parseTeachStart,
   parseAppLanguagePreference,
   parseAppLogoColorPreference,
   parseChatWindowTarget,
   parseExternalDestination,
   parseExternalLinkPreference,
+  parsePreviewSkillRoute,
   parseRemoteNetworkRoutePreference,
   parseRemoteSessionReusePreference,
   parseRendererTimingReport,
   parseSetup,
+  parseTeachAppend,
+  parseTeachId,
+  parseTeachStart,
 } from "./app-inputs";
 import { stringPayload } from "./validation";
 
@@ -73,7 +73,9 @@ function inputTap(): InputTapService {
     helperPath: () =>
       app.isPackaged
         ? join(process.resourcesPath, "input-tap", "dani-input-tap")
-        : resolve(__dirname, "../../resources/input-tap/dani-input-tap"),
+        : process.platform === "linux"
+          ? resolve(__dirname, "../../native/input-tap-linux/dani_input_tap.py")
+          : resolve(__dirname, "../../resources/input-tap/dani-input-tap"),
   });
   return tapService;
 }
@@ -92,6 +94,12 @@ function launchCatalogRoot(): string {
     ? join(process.resourcesPath, "launch-catalog")
     : resolve(__dirname, "../../marketplace/production-catalog");
 }
+
+// A team blueprint brings the skills it needs into the shared skills folder, the same way the launch catalog does.
+setTeamSkillInstaller(async (slugs) => {
+  const result = await installLaunchCatalog(launchCatalogRoot(), homeSkillRoot(), true, new Set(slugs));
+  return { installed: result.installed, existing: result.existing };
+});
 
 const OPENBOT_SITE = "https://dani.danlab.dev";
 
@@ -134,18 +142,19 @@ const EXTERNAL_DESTINATIONS: Record<ExternalDestination, string | ((translate: A
   "mac-screen-recording": MAC_PERMISSION_URLS["screen-recording"],
 };
 
+import { previewSkillRoute } from "../../backend/agent/skill-router-preview";
 import { runCauseEffect } from "../../backend/effect-boundary";
+import { homeSkillRoot, listHomeSkills } from "../../backend/home-skills";
+import { installLaunchCatalog } from "../../backend/launch-catalog";
+import { teachSkillDraft } from "../../backend/teach-skill-draft";
+import { setTeamSkillInstaller } from "../../backend/team-blueprint-tool";
 import { DOWNLOAD_URL } from "../download-url";
+import { InputTapService } from "../input-tap-service";
 import { openHttpLink } from "../message-link-relay";
 import type { ResourceMonitor } from "../resource-monitor";
 import type { StartupTiming } from "../startup-timing";
-import type { TraceFile } from "../trace-file";
-import { previewSkillRoute } from "../../backend/agent/skill-router-preview";
-import { InputTapService } from "../input-tap-service";
 import { teachTraces } from "../teach-traces";
-import { homeSkillRoot, listHomeSkills } from "../../backend/home-skills";
-import { teachSkillDraft } from "../../backend/teach-skill-draft";
-import { installLaunchCatalog } from "../../backend/launch-catalog";
+import type { TraceFile } from "../trace-file";
 import { eventPayloadHandler, handler, type IpcGroupHandlers, payloadHandler } from "./define-ipc-group";
 
 export interface AppIpcDependencies {
