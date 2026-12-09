@@ -237,6 +237,15 @@ export function isCustomEndpointModel(
   return customIds.get(endpoint) === provider;
 }
 
+/** Dani Harness Light lists only models anyone can use: the Dani Auto proxy and ids marked free (":free", "-free", "/free"). */
+export function isFreeHarnessModel(model: { id: string; name: string }): boolean {
+  return (
+    /(^|[:/_-])free($|[:/_-])/iu.test(model.id) ||
+    /\bfree\b/iu.test(model.name) ||
+    /^dani[-/]auto$/iu.test(model.id)
+  );
+}
+
 export function isCustomModel(
   model: ClientAgentModelOption,
   customIds: ReadonlyMap<string, CustomProviderHarness>,
