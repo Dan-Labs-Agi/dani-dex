@@ -5,7 +5,9 @@ import { registerPublicValues } from "@openbot/logging";
 import { Effect } from "effect";
 import type { LocalSkillTools } from "../backend/agent/skill-tools";
 import { ToolOperationFailed, toToolOperationFailed } from "../backend/agent/tool-operation";
+import { teachSkillDraft } from "../backend/teach-skill-draft";
 import type { SkillMarketplaceService } from "./skill-marketplace-service";
+import { teachTraces } from "./teach-traces";
 
 export const keepSkillIdsReadable = (installed: readonly InstalledSkill[]) =>
   Effect.sync(() =>
@@ -57,6 +59,20 @@ export function localSkillTools(skills: SkillMarketplaceService): LocalSkillTool
         toToolOperationFailed,
       ),
     uninstall: (input) => skills.uninstall(input).pipe(toToolOperationFailed),
+    taughtWorkflows: () =>
+      Effect.tryPromise({
+        try: () => teachTraces().list(),
+        catch: (cause) => new ToolOperationFailed({ cause }),
+      }),
+    draftTaughtWorkflow: (id) =>
+      Effect.tryPromise({
+        try: async () => {
+          const trace = await teachTraces().get(id);
+          if (trace.status !== "ready") throw new Error("Finish the recording first.");
+          return teachSkillDraft(trace);
+        },
+        catch: (cause) => new ToolOperationFailed({ cause }),
+      }),
     create: (input) =>
       Effect.gen(function* () {
         const skill = yield* library.create(input.agentId, input.sourcePath).pipe(toToolOperationFailed);
