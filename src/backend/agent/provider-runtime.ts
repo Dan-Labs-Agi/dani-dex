@@ -2191,6 +2191,13 @@ export class ProviderRuntime implements ProviderPort {
     this: ProviderRuntime,
     harness: CustomProviderHarness,
   ): Effect.fn.Return<CustomProviderRestart> {
+    // Endpoints on the "hermes" harness are served by the running "dani" client, so that one restarts.
+    if (harness === "hermes") {
+      const running = this.#clients.has("dani");
+      const busy = running && this.#hooks.isProviderBusy("dani");
+      yield* this.#reloadAgentEnvironment("dani");
+      if (running) return busy ? "skipped-busy" : "restarted";
+    }
     this.#environmentReloadPending.delete(harness);
     this.#environmentReloadWaitsSince.delete(harness);
     if (!this.#clients.has(harness)) {
