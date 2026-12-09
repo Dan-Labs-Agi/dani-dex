@@ -254,7 +254,7 @@ function avatarHue(value: unknown): AvatarHue | null {
 export function decodeBrowserTeachSteps(value: unknown): BrowserTeachStep[] {
   return decodeList(value, "browser teach steps", (entry) => {
     const step = decodeRecord(entry, "browser teach step");
-    if (step.kind !== "page" && step.kind !== "click") throw new Error("Invalid browser teach step kind.");
+    if (!isOneOf(["page", "click", "type", "key"] as const, step.kind)) throw new Error("Invalid browser teach step kind.");
     const { title, role, name } = step;
     return {
       kind: step.kind,
