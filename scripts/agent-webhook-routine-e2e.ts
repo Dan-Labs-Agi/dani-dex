@@ -202,13 +202,14 @@ const agentEvents: AgentEvent[] = [];
 agents.on("event", (event) => agentEvents.push(event));
 
 async function callTool(name: string, agentId: string, args: WebhookToolArgs) {
+  const logged = toolLogs().length;
   const receipt = await runCauseEffect(
     agents.sendMessage({ agentId, text: `${CALL_MARK} <<ARGS${JSON.stringify(args)}ARGS>>` }),
   );
   const deliveryId = receipt.deliveries[0]?.id;
   assert.ok(deliveryId, `${name}: no delivery`);
-  const turnId = await waitFor(`${name} turn`, () => mailbox.getDelivery(deliveryId)?.delivery.turnId);
-  const entry = await waitFor(`${name} tool result`, () => toolLogs().find((log) => log.turnId === turnId));
+  await waitFor(`${name} turn`, () => mailbox.getDelivery(deliveryId)?.delivery.turnId);
+  const entry = await waitFor(`${name} tool result`, () => toolLogs()[logged]);
   await waitFor(`${name} turn end`, () => {
     const status = mailbox.getDelivery(deliveryId)?.delivery.status;
     return status === "completed" || status === "failed" || status === "interrupted";

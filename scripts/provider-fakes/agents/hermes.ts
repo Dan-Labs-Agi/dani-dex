@@ -112,6 +112,7 @@ serveFakeAcpAgent(
   "session/prompt": (request, peer) => {
     const sessionId = request.params.sessionId ?? "";
     turns += 1;
+    process.stderr.write(`fake-hermes: ${sessionId} prompt ${turns}\n`);
     const turnId = `turn-${turns}`;
     const text = (request.params.prompt ?? []).map((block) => block.text ?? "").join("\n");
     // The app puts its standing instructions in front of the message. Tests read the message alone.
@@ -128,11 +129,26 @@ serveFakeAcpAgent(
       setTimeout(() => finish(peer, request, sessionId), replyMs);
       return;
     }
-    const { __tool, ...args } = JSON.parse((match[1] ?? "{}").replace(/\\"/gu, '"')) as Record<string, unknown>;
+    let parsed: Record<string, unknown>;
+    try {
+      const raw = match[1] ?? "{}";
+      parsed = JSON.parse(raw) as Record<string, unknown>;
+    } catch {
+      try {
+        parsed = JSON.parse((match[1] ?? "{}").replace(/\\"/gu, '"')) as Record<string, unknown>;
+      } catch (error) {
+        process.stderr.write(`fake-hermes: the tool call arguments are not JSON: ${String(error)}\n`);
+        setTimeout(() => finish(peer, request, sessionId), replyMs);
+        return;
+      }
+    }
+    const { __tool, ...args } = parsed;
     if (args.taskId === "$CURRENT_TASK") args.taskId = /"task":\{[^}]*?"id":"([^"]+)"/u.exec(text)?.[1];
     const tool = typeof __tool === "string" ? __tool : (process.env.FAKE_DEFAULT_TOOL ?? "");
-    void callTool(sessionId, tool, args, turnId).then(() => finish(peer, request, sessionId));
-  },
+    process.stderr.write(`fake-hermes: ${sessionId} calls ${tool}\n`);
+    void callTool(sessionId, tool, args, turnId)
+      .catch((error: unknown) => logResult({ turnId, result: null, error: String(error) }))
+      .then(() => finish(peer, request, sessionId));
   },
   {
     onNotification: (method, params) => {
