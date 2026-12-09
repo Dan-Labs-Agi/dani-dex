@@ -85,7 +85,7 @@ import {
 import { isMissingFileError } from "./file-errors";
 import { GrokAgentClient } from "./grok-client";
 import { daniModelRoutes, hermesModelEnvironment, type ResolvedModelRoute, resolveModelRoute } from "./hermes-models";
-import { hermesSettingsEnvironment } from "./hermes-settings";
+import { hermesIsolationEnvironment, hermesSettingsEnvironment } from "./hermes-settings";
 import { isPythonKimiCli, kimiPythonLoginEnv, kimiPythonSavedRegionEnv, type SignInRegion } from "./kimi-region";
 import { kimiSavedSignInCheck, kimiSavedSignInVersion } from "./kimi-sign-in-check";
 import { readKimiUsage } from "./kimi-usage";
@@ -1566,7 +1566,14 @@ export const BUILT_IN_PROVIDER_DRIVERS: readonly BuiltInProviderDriver[] = [
         ...(confinement
           ? {
               confine: (target) =>
-                confineHermesTarget(target, confinement, { ...process.env, ...context.agentEnvironment?.() }),
+                confineHermesTarget(target, confinement, {
+                  ...process.env,
+                  ...context.agentEnvironment?.(),
+                  ...hermesIsolationEnvironment(
+                    { ...process.env, ...context.agentEnvironment?.() },
+                    context.providerStateDirectory,
+                  ),
+                }),
             }
           : {}),
         extraEnv: () => ({ ...daniModelEnvironment(context), ...context.agentEnvironment?.() }),
@@ -1629,6 +1636,7 @@ export const BUILT_IN_PROVIDER_DRIVERS: readonly BuiltInProviderDriver[] = [
           const agentEnvironment = context.agentEnvironment?.() ?? {};
           return {
             ...hermesSettingsEnvironment({ ...process.env, ...agentEnvironment }, context.providerStateDirectory),
+            ...hermesIsolationEnvironment({ ...process.env, ...agentEnvironment }, context.providerStateDirectory),
             ...agentEnvironment,
           };
         },
@@ -1649,7 +1657,10 @@ export const BUILT_IN_PROVIDER_DRIVERS: readonly BuiltInProviderDriver[] = [
         argv: HERMES_ARGV,
         profileGeneration: true,
         env: {},
-        extraEnv: () => hermesSettingsEnvironment(process.env, context.providerStateDirectory),
+        extraEnv: () => ({
+          ...hermesSettingsEnvironment(process.env, context.providerStateDirectory),
+          ...hermesIsolationEnvironment(process.env, context.providerStateDirectory),
+        }),
         signInMessage: sourceText("error.provider.hermesSignIn"),
         authenticate: requireHermesProvider,
         servesModel: context.servesModel,
