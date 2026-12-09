@@ -592,13 +592,14 @@ export function agentProviderDescriptor(provider: AgentProviderId): AgentProvide
 }
 
 /**
- * Hermes is the only harness. These standalone CLIs are never run on their own: agents that used them move to
- * Hermes (provider "dani") and their models are not offered.
+ * Hermes is the only harness. Every other built-in provider is a standalone CLI or API harness that is never run
+ * on its own: agents that used one move to Hermes (provider "dani") and its models are not offered.
+ * Custom ACP agents ("acp") and "openinstinct" are left as they are.
  */
-export const STANDALONE_BLOCKED_PROVIDERS: readonly AgentProviderId[] = ["codex", "claude", "opencode", "kilocode"];
+export const HERMES_HARNESS_PROVIDERS: readonly AgentProviderId[] = ["dani", "hermes", "openinstinct", "acp"];
 
 export function isStandaloneBlockedProvider(provider: AgentProviderRef): boolean {
-  return STANDALONE_BLOCKED_PROVIDERS.includes(provider as AgentProviderId);
+  return isAgentProvider(provider) && !HERMES_HARNESS_PROVIDERS.includes(provider);
 }
 
 export function providerSteersTurns(provider: AgentProviderRef): boolean {
