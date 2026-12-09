@@ -16,3 +16,11 @@ describe("Dani for older peers", () => {
     expect(view).toEqual({ id: "a1", provider: "codex" });
   });
 });
+
+describe("agentForPeer", () => {
+  it("swaps Dani for a provider an older peer can render and leaves current peers alone", async () => {
+    const { agentForPeer } = await import("./provider-visibility");
+    expect(agentForPeer({ provider: "dani" }, 1)).toEqual({ provider: "codex" });
+    expect(agentForPeer({ provider: "dani" }, 10)).toEqual({ provider: "dani" });
+  });
+});
