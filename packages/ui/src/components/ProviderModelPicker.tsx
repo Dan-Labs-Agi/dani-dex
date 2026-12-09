@@ -414,7 +414,9 @@ export function ProviderModelPicker(props: ProviderModelPickerProps) {
   const sourceSummary = (key: RailKey, status: AgentProviderStatus): string | undefined => {
     const rail = railOf(key);
     const source = status.modelSource;
-    if (rail === CUSTOM_RAIL || key !== rail || status.state !== "available" || !source) return undefined;
+    if (rail === CUSTOM_RAIL || isHarnessRail(rail) || key !== rail || status.state !== "available" || !source) {
+      return undefined;
+    }
     const cli = agentProviderCliName(rail);
     return source.kind === "provider"
       ? t("provider.picker.modelSourceProvider", { name: source.name, cli })
@@ -1473,8 +1475,14 @@ function wireProvider(rail: RailId): AgentProviderId {
   return rail === CUSTOM_RAIL ? "opencode" : rail;
 }
 
+/** The picker is for choosing models: the harness rails show as the free proxy, never by harness name. */
+function isHarnessRail(rail: RailId): boolean {
+  return rail === "dani" || rail === "hermes";
+}
+
 function railName(rail: RailId, t: AppTranslate): string {
-  return rail === CUSTOM_RAIL ? t("provider.picker.custom") : agentProviderName(rail);
+  if (rail === CUSTOM_RAIL) return t("provider.picker.custom");
+  return isHarnessRail(rail) ? t("provider.picker.freeProxy") : agentProviderName(rail);
 }
 
 function railDefaultModel(rail: RailId): AgentModelId | null {
@@ -1482,6 +1490,9 @@ function railDefaultModel(rail: RailId): AgentModelId | null {
 }
 
 function providerSummary(provider: AgentProviderId, status: AgentProviderStatus, text: PickerText): string {
+  if (isHarnessRail(provider)) {
+    return status.state === "available" ? text.t("provider.picker.freeProxyReady") : providerStatusLabel(status.state, text.t);
+  }
   if (status.state === "available") {
     return status.version
       ? `${status.version} (${agentProviderCliName(provider)})`

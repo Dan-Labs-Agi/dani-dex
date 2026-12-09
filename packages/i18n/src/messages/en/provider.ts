@@ -159,6 +159,8 @@ export const messages = defineMessages("provider", {
   "provider.picker.ultrafastText": "The fastest responses, much higher usage",
   "provider.picker.selectEffort": "Select effort",
   "provider.picker.custom": "Custom",
+  "provider.picker.freeProxy": "Dani Free Model Proxy",
+  "provider.picker.freeProxyReady": "Free models, no key needed",
   "provider.picker.cliReady": "{cli} ready",
   "provider.picker.modelSourceProvider": "Uses {name} from your {cli} settings",
   "provider.picker.modelSourceCatalog": "Uses a model list from your {cli} settings",
