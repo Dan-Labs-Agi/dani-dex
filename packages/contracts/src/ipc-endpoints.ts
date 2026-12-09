@@ -3,6 +3,9 @@ import type { AppAppearancePreference, SetAppAppearancePreferenceInput } from ".
 import type { LaunchCatalogResult } from "./launch-catalog";
 import type {
   TeachAppendInput,
+  TeachCaptureStartInput,
+  TeachCaptureStatus,
+  TeachSkillDraft,
   TeachIdInput,
   TeachStartInput,
   TeachTrace,
@@ -861,6 +864,10 @@ export const IPC_ENDPOINTS = {
     teachGet: request<TeachIdInput, TeachTrace>()("app:teach-get"),
     teachList: request<undefined, TeachTraceSummary[]>()("app:teach-list"),
     teachDelete: request<TeachIdInput, undefined>()("app:teach-delete"),
+    teachCaptureStart: request<TeachCaptureStartInput, TeachCaptureStatus>()("app:teach-capture-start"),
+    teachCaptureStop: request<undefined, TeachCaptureStatus>()("app:teach-capture-stop"),
+    teachCaptureStatus: request<undefined, TeachCaptureStatus>()("app:teach-capture-status"),
+    teachDraftSkill: request<TeachIdInput, TeachSkillDraft>()("app:teach-draft-skill"),
     openSettings: event<undefined>()("app:open-settings"),
     openUpdateSettings: event<undefined>()("app:open-update-settings"),
     openExternal: request<ExternalDestination, void>()("app:open-external"),

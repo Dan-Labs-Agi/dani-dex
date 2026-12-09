@@ -37,6 +37,8 @@ import {
   type AppInfo,
   type AppInterfaceSizePreference,
   type LaunchCatalogResult,
+  type TeachCaptureStatus,
+  type TeachSkillDraft,
   type TeachTrace,
   type TeachTraceSummary,
   type RouterPreviewCandidate,
@@ -404,6 +406,32 @@ export function decodeTeachTraceList(value: unknown): TeachTraceSummary[] {
       throw new Error("Invalid recording summary.");
     return summary as unknown as TeachTraceSummary;
   });
+}
+
+const CAPTURE_STATES: readonly unknown[] = [
+  "idle",
+  "starting",
+  "capturing",
+  "unsupported",
+  "accessibility_denied",
+  "error",
+];
+
+export function decodeTeachCaptureStatus(value: unknown): TeachCaptureStatus {
+  const status = decodeRecord(value, "capture status");
+  if (!CAPTURE_STATES.includes(status.state) || typeof status.steps !== "number") throw new Error("Invalid capture status.");
+  return {
+    state: status.state as TeachCaptureStatus["state"],
+    steps: status.steps,
+    ...(typeof status.traceId === "string" ? { traceId: status.traceId } : {}),
+    ...(typeof status.reason === "string" ? { reason: status.reason } : {}),
+  };
+}
+
+export function decodeTeachSkillDraft(value: unknown): TeachSkillDraft {
+  const draft = decodeRecord(value, "skill draft");
+  if (typeof draft.slug !== "string" || typeof draft.markdown !== "string") throw new Error("Invalid skill draft.");
+  return { slug: draft.slug, markdown: draft.markdown };
 }
 
 export function decodeAppInterfaceSizePreference(value: unknown): AppInterfaceSizePreference {

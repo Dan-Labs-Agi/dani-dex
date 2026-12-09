@@ -44,6 +44,8 @@ extraResources:
     to: managed-skills
   - from: marketplace/production-catalog
     to: launch-catalog
+  - from: resources/input-tap
+    to: input-tap
   - from: resources/plugin-catalog
     to: plugin-catalog
   - from: resources/agent-import

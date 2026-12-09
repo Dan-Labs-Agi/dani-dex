@@ -13,6 +13,10 @@ interface AppPort {
   teachGet: OpenBotDesktopApi["teachGet"];
   teachList: OpenBotDesktopApi["teachList"];
   teachDelete: OpenBotDesktopApi["teachDelete"];
+  teachCaptureStart: OpenBotDesktopApi["teachCaptureStart"];
+  teachCaptureStop: OpenBotDesktopApi["teachCaptureStop"];
+  teachCaptureStatus: OpenBotDesktopApi["teachCaptureStatus"];
+  teachDraftSkill: OpenBotDesktopApi["teachDraftSkill"];
   getLaunchCatalog: OpenBotDesktopApi["getLaunchCatalog"];
   installLaunchCatalog: OpenBotDesktopApi["installLaunchCatalog"];
   getAppLanguagePreference: OpenBotDesktopApi["getAppLanguagePreference"];
