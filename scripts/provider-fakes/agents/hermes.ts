@@ -138,11 +138,11 @@ serveFakeAcpAgent(
       const message = text.replace(/^[\s\S]*<\/openbot-developer-instructions>/u, "").trim();
       if (inputsLog) appendFileSync(inputsLog, `${JSON.stringify({ text: message })}\n`);
       else if (!callMark) logEntry({ event: "prompt", sessionId, text: message });
-      if (holdMark && text.replace(/<<ARGS[\s\S]*?ARGS>>/gu, "").includes(holdMark)) {
+      if (holdMark && message.replace(/<<ARGS[\s\S]*?ARGS>>/gu, "").includes(holdMark)) {
         held.set(sessionId, request);
         return;
       }
-      const calls = callMark && text.includes(callMark) ? [...text.matchAll(/<<ARGS([\s\S]*?)ARGS>>/gu)] : [];
+      const calls = callMark && message.includes(callMark) ? [...message.matchAll(/<<ARGS([\s\S]*?)ARGS>>/gu)] : [];
       const match = calls.at(-1);
       if (!match) {
         setTimeout(() => finish(peer, request, sessionId), replyMs);
