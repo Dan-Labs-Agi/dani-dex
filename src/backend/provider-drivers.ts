@@ -1645,6 +1645,8 @@ export const BUILT_IN_PROVIDER_DRIVERS: readonly BuiltInProviderDriver[] = [
         extraEnv: () => {
           const agentEnvironment = context.agentEnvironment?.() ?? {};
           return {
+            // The same managed model route Dani uses: without a configured provider Hermes offers only its setup method.
+            ...daniModelEnvironment(context),
             ...hermesSettingsEnvironment(
               { ...process.env, ...agentEnvironment },
               context.providerStateDirectory,
@@ -1672,6 +1674,7 @@ export const BUILT_IN_PROVIDER_DRIVERS: readonly BuiltInProviderDriver[] = [
         profileGeneration: true,
         env: {},
         extraEnv: () => ({
+          ...daniModelEnvironment(context),
           ...hermesSettingsEnvironment(process.env, context.providerStateDirectory, hermesEndpoints(context)),
           ...hermesIsolationEnvironment(process.env, context.providerStateDirectory),
         }),
