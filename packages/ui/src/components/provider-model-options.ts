@@ -243,6 +243,15 @@ export function isFreeHarnessModel(model: { id: string; name: string }): boolean
   return isFreeModel(model);
 }
 
+/** A readable name for a model id the catalog does not list: never the raw "custom:endpoint:model" form. */
+export function friendlyModelId(id: string, freeAutoLabel: string): string {
+  if (/dani[-/]auto$/iu.test(id)) return freeAutoLabel;
+  if (!id.startsWith("custom:")) return id;
+  const rest = id.slice("custom:".length);
+  const separator = rest.indexOf(":");
+  return separator > 0 ? rest.slice(separator + 1) : rest;
+}
+
 export function isCustomModel(
   model: ClientAgentModelOption,
   customIds: ReadonlyMap<string, CustomProviderHarness>,
