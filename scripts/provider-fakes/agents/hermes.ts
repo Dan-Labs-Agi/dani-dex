@@ -26,7 +26,8 @@ const MODELS = {
 };
 const replyMs = Number(process.env.FAKE_REPLY_MS ?? 20);
 const callMark = process.env.FAKE_CALL_MARK;
-const holdMark = process.env.FAKE_HOLD_MARK;
+// The wrapper script written by installFakeAgent keeps a newline in a mark as backslash and n.
+const holdMark = process.env.FAKE_HOLD_MARK?.replaceAll("\\n", "\n");
 const inputsLog = process.env.FAKE_INPUTS;
 const logFile = process.env.FAKE_LOG;
 const servers = new Map<string, Server[]>();
