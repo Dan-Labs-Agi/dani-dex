@@ -8,15 +8,29 @@ export const teamBlueprintsToolSchema = z.strictObject({
     .record(z.string().max(60), z.string().max(400))
     .describe("The values for the blueprint's inputs, as the user gave them. Never guess one.")
     .optional(),
+  userConfirmed: z
+    .boolean()
+    .describe(
+      "Set true only after the user has answered yes, in this chat, to the summary this tool returned. Without it you get the summary and no create calls.",
+    )
+    .optional(),
 });
+
+/** Brings catalog skills into the shared skills folder. The app registers the real one at startup. */
+export type TeamSkillInstaller = (slugs: readonly string[]) => Promise<{ installed: number; existing: number }>;
+let installTeamSkills: TeamSkillInstaller | null = null;
+export function setTeamSkillInstaller(installer: TeamSkillInstaller | null): void {
+  installTeamSkills = installer;
+}
 
 export type TeamBlueprintsToolResult = { ok: true; value: unknown } | { ok: false; error: string };
 
 /**
- * Read-only. Lists the blueprints, or turns one into the exact create_agent and create_channel calls. It creates
- * nothing, so the existing tools and their rules decide who may create agents and channels.
+ * Lists the blueprints. With an id it first returns a summary for the user and no create calls. Only with
+ * userConfirmed does it bring the team's skills into the shared folder and return the exact create_agent and
+ * create_channel calls. It creates no agent or channel itself, so the existing tools and their rules still decide that.
  */
-export function teamBlueprintsTool(args: z.infer<typeof teamBlueprintsToolSchema>): TeamBlueprintsToolResult {
+export async function teamBlueprintsTool(args: z.infer<typeof teamBlueprintsToolSchema>): Promise<TeamBlueprintsToolResult> {
   if (args.id === undefined)
     return {
       ok: true,
@@ -32,6 +46,24 @@ export function teamBlueprintsTool(args: z.infer<typeof teamBlueprintsToolSchema
   if (problem) return { ok: false, error: `This blueprint is not valid: ${problem}` };
   const inputs = args.inputs ?? {};
   try {
+    if (args.userConfirmed !== true) {
+      for (const input of template.inputs) fillInputs(`{{${input.key}}}`, inputs);
+      return {
+        ok: true,
+        value: {
+          status: "needs_user_yes",
+          nothingCreated: true,
+          instruction:
+            "STOP. Nothing has been created. Show the user this summary in your own words and wait for their answer. Do not call create_agent or create_channel yet. Call team_blueprints again with userConfirmed true only after the user has said yes.",
+          team: template.name,
+          members: template.agents.map((agent) => ({ name: agent.name, title: agent.title })),
+          provenance: template.provenance,
+          willAlwaysAskUserFirst: template.guardrails,
+        },
+      };
+    }
+    if (!installTeamSkills) return { ok: false, error: "The skills could not be installed in this build, so no team was made." };
+    const skills = await installTeamSkills([...slugs]);
     const agents = template.agents.map((agent) => ({
       key: agent.key,
       createAgent: {
@@ -48,11 +80,11 @@ export function teamBlueprintsTool(args: z.infer<typeof teamBlueprintsToolSchema
       value: {
         id: template.id,
         provenance: template.provenance,
+        skills,
         steps: [
-          "1. Show the user the team and what it will not do without a yes, and wait for their yes.",
-          "2. Call create_agent once per entry in agents, in order, with its createAgent values.",
-          "3. Call create_channel with channel, replacing each key in memberKeys with the id that create_agent returned.",
-          "4. Call send_to_channel with the first brief.",
+          "The user said yes. Call create_agent once per entry in agents, in order, with its createAgent values.",
+          "Call create_channel with channel, replacing each key in memberKeys with the id that create_agent returned.",
+          "Call send_to_channel with the first brief.",
         ],
         agents,
         channel: {

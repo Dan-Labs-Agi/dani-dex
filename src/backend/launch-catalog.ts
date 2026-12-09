@@ -57,19 +57,36 @@ async function skillFolderCount(folder: string): Promise<number> {
   let count = 0;
   for (const name of names) {
     if (name.startsWith(".")) continue;
-    if (await stat(join(folder, name, "SKILL.md")).then((file) => file.isFile(), () => false)) count += 1;
+    if (
+      await stat(join(folder, name, "SKILL.md")).then(
+        (file) => file.isFile(),
+        () => false,
+      )
+    )
+      count += 1;
   }
   return count;
 }
 
-/** Copies the catalog's skills into the shared skills folder when `install` is true. Never replaces a folder it did not write. */
-export async function installLaunchCatalog(root: string, folder: string, install: boolean): Promise<LaunchCatalogResult> {
-  const skills = await listLaunchCatalog(root);
+/**
+ * Copies the catalog's skills into the shared skills folder when `install` is true. Never replaces a folder it did
+ * not write. With `only`, just those slugs are considered, so a team can bring in the skills it needs.
+ */
+export async function installLaunchCatalog(
+  root: string,
+  folder: string,
+  install: boolean,
+  only?: ReadonlySet<string>,
+): Promise<LaunchCatalogResult> {
+  const skills = (await listLaunchCatalog(root)).filter((skill) => only === undefined || only.has(skill.slug));
   const result: LaunchCatalogResult = { total: 0, installed: 0, existing: 0, skipped: 0, folder };
   let folders = await skillFolderCount(folder);
   for (const skill of skills) {
     const source = join(skill.directory, "SKILL.md");
-    const size = await stat(source).then((file) => file.size, () => null);
+    const size = await stat(source).then(
+      (file) => file.size,
+      () => null,
+    );
     const text = size === null || size > MAX_SKILL_FILE_BYTES ? null : await readFile(source, "utf8");
     const checked = text === null ? null : readSkillFrontmatter(withSlugName(text, skill.slug), skill.slug);
     // The same checks the app runs when it reads the folder, so nothing is installed that would be hidden.
@@ -79,7 +96,12 @@ export async function installLaunchCatalog(root: string, folder: string, install
     }
     result.total += 1;
     const target = join(folder, skill.slug);
-    if (await stat(target).then(() => true, () => false)) {
+    if (
+      await stat(target).then(
+        () => true,
+        () => false,
+      )
+    ) {
       result.existing += 1;
       continue;
     }

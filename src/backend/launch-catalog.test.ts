@@ -47,6 +47,15 @@ describe("launch catalog", () => {
     expect(second.existing).toBe(first.installed);
   });
 
+  it("installs only the slugs it is asked for", async () => {
+    const folder = await temporary();
+    const result = await installLaunchCatalog(CATALOG, folder, true, new Set(["credits-triage", "outreach-draft"]));
+    expect(result.installed).toBe(2);
+    expect((await readdir(folder)).sort()).toEqual(["credits-triage", "outreach-draft"]);
+    const again = await installLaunchCatalog(CATALOG, folder, true, new Set(["credits-triage"]));
+    expect(again).toMatchObject({ installed: 0, existing: 1 });
+  });
+
   it("sets the name to the slug and keeps the rest", () => {
     const text = '---\nname: "Accessibility Audit"\ndescription: "Audit a page."\n---\n\n# Body\n';
     const edited = withSlugName(text, "accessibility-audit");

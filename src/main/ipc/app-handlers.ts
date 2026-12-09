@@ -91,6 +91,12 @@ function launchCatalogRoot(): string {
     : resolve(__dirname, "../../marketplace/production-catalog");
 }
 
+// A team blueprint brings the skills it needs into the shared skills folder, the same way the launch catalog does.
+setTeamSkillInstaller(async (slugs) => {
+  const result = await installLaunchCatalog(launchCatalogRoot(), homeSkillRoot(), true, new Set(slugs));
+  return { installed: result.installed, existing: result.existing };
+});
+
 const OPENBOT_SITE = "https://dani.danlab.dev";
 
 function draftPost(translate: AppTranslate): string {
@@ -144,6 +150,7 @@ import { teachTraces } from "../teach-traces";
 import { homeSkillRoot, listHomeSkills } from "../../backend/home-skills";
 import { teachSkillDraft } from "../../backend/teach-skill-draft";
 import { installLaunchCatalog } from "../../backend/launch-catalog";
+import { setTeamSkillInstaller } from "../../backend/team-blueprint-tool";
 import { eventPayloadHandler, handler, type IpcGroupHandlers, payloadHandler } from "./define-ipc-group";
 
 export interface AppIpcDependencies {

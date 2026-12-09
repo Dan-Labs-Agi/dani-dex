@@ -3,8 +3,8 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import type { TeamBlueprint } from "@openbot/contracts/team-blueprint";
-import { describe, expect, it } from "vitest";
-import { teamBlueprintsTool } from "./team-blueprint-tool";
+import { afterEach, describe, expect, it } from "vitest";
+import { setTeamSkillInstaller, teamBlueprintsTool } from "./team-blueprint-tool";
 import { TEAM_BLUEPRINTS } from "./team-blueprints";
 import { fillInputs, installTeam, roomRules, type TeamInstallPort, validateTeamBlueprint } from "./team-blueprint";
 
@@ -163,18 +163,48 @@ describe("fillInputs", () => {
 });
 
 describe("team_blueprints tool", () => {
-  it("lists the shipped blueprints and holds each to the validator and the real catalog", () => {
-    const listed = teamBlueprintsTool({});
-    expect(listed.ok).toBe(true);
+  const inputs = { product: "a coding agent", focus: "GPU credits" };
+  afterEach(() => setTeamSkillInstaller(null));
+
+  it("lists the shipped blueprints and holds each to the validator and the real catalog", async () => {
+    expect((await teamBlueprintsTool({})).ok).toBe(true);
     expect(TEAM_BLUEPRINTS.length).toBeGreaterThan(0);
-    for (const blueprint of TEAM_BLUEPRINTS) expect(validateTeamBlueprint(blueprint, skills).errors, blueprint.id).toEqual([]);
+    for (const blueprint of TEAM_BLUEPRINTS)
+      expect(validateTeamBlueprint(blueprint, skills).errors, blueprint.id).toEqual([]);
   });
 
-  it("returns the calls for a blueprint, and refuses a missing input or an unknown id", () => {
-    const plan = teamBlueprintsTool({ id: "money-hungry-dog", inputs: { product: "a coding agent", focus: "GPU credits" } });
-    expect(plan.ok).toBe(true);
-    expect(JSON.stringify(plan)).toContain("a coding agent");
-    expect(teamBlueprintsTool({ id: "money-hungry-dog", inputs: { product: "x" } }).ok).toBe(false);
-    expect(teamBlueprintsTool({ id: "nope" }).ok).toBe(false);
+  it("without the user's yes it returns a summary, installs nothing and gives no create calls", async () => {
+    const calls: string[][] = [];
+    setTeamSkillInstaller(async (slugs) => (calls.push([...slugs]), { installed: slugs.length, existing: 0 }));
+    const result = await teamBlueprintsTool({ id: "money-hungry-dog", inputs });
+    expect(result.ok).toBe(true);
+    const text = JSON.stringify(result);
+    expect(text).toContain("needs_user_yes");
+    expect(text).not.toContain("createAgent");
+    expect(calls).toEqual([]);
+  });
+
+  it("with the yes it installs exactly the team's skills, then returns the create calls", async () => {
+    const calls: string[][] = [];
+    setTeamSkillInstaller(async (slugs) => (calls.push([...slugs]), { installed: slugs.length, existing: 0 }));
+    const result = await teamBlueprintsTool({ id: "money-hungry-dog", inputs, userConfirmed: true });
+    expect(result.ok).toBe(true);
+    expect(JSON.stringify(result)).toContain("a coding agent");
+    expect(calls).toHaveLength(1);
+    expect(calls[0]).toContain("credits-triage");
+    for (const slug of calls[0] ?? []) expect(skills.has(slug)).toBe(true);
+  });
+
+  it("makes no team when the skills cannot be installed", async () => {
+    expect((await teamBlueprintsTool({ id: "money-hungry-dog", inputs, userConfirmed: true })).ok).toBe(false);
+    setTeamSkillInstaller(async () => {
+      throw new Error("disk full");
+    });
+    expect((await teamBlueprintsTool({ id: "money-hungry-dog", inputs, userConfirmed: true })).ok).toBe(false);
+  });
+
+  it("refuses a missing input and an unknown id", async () => {
+    expect((await teamBlueprintsTool({ id: "money-hungry-dog", inputs: { product: "x" } })).ok).toBe(false);
+    expect((await teamBlueprintsTool({ id: "nope" })).ok).toBe(false);
   });
 });
