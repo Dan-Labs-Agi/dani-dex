@@ -1,3 +1,4 @@
+import { isChiefSeed } from "@openbot/brand/characters";
 import { createHash, randomUUID } from "node:crypto";
 import { type CopyOptions, createReadStream, promises as nodeFsPromises } from "node:fs";
 import {
@@ -63,7 +64,10 @@ import {
   isProviderAccountId,
   isReasoningEffort,
   isSidebarLayoutSnapshot,
+  isChiefOnlyAvatarColor,
+  isChiefOnlyAvatarHue,
   nearestAvatarHue,
+  OTHER_AGENT_AVATAR_HUES,
   providerForLegacyModel,
   type SaveAgentProfileResult,
   type SidebarLayoutSnapshot,
@@ -319,10 +323,29 @@ export class AgentStore {
         this.deleteAgent(agentId).pipe(Effect.asVoid),
       );
       this.#reconcileUnclaimedThreads();
+      this.#enforceOneChief();
     } catch (cause) {
       return yield* new StoredStateFailure({ cause });
     }
   }, Effect.uninterruptible).bind(this);
+
+  /**
+   * Repairs agents saved before the one-crown rule: only the Chief of Staff keeps Chief's face and purple.
+   * The keeper is the agent named "Chief of Staff" if it holds the face, otherwise the oldest agent that does.
+   */
+  #enforceOneChief(): void {
+    const holders = this.#state.agents.filter((agent) => isChiefSeed(agent.avatarSeed));
+    const keeper = holders.find((agent) => agent.name === "Chief of Staff") ?? holders[holders.length - 1];
+    let changed = false;
+    for (const agent of this.#state.agents) {
+      if (agent === keeper) continue;
+      const before = `${agent.avatarSeed}|${agent.avatarHue}|${agent.avatarColor ?? ""}`;
+      if (isChiefSeed(agent.avatarSeed)) agent.avatarSeed = randomUUID();
+      this.#noPurple(agent);
+      if (before !== `${agent.avatarSeed}|${agent.avatarHue}|${agent.avatarColor ?? ""}`) changed = true;
+    }
+    if (changed) this.#persist("agents.repaired");
+  }
 
   list(): AgentSummary[] {
     return this.#state.agents.map((agent) => ({ ...agent }));
@@ -331,6 +354,24 @@ export class AgentStore {
   get(id: string): AgentSummary | undefined {
     const agent = this.#state.agents.find((candidate) => candidate.id === id);
     return agent ? { ...agent } : undefined;
+  }
+
+  /** The crown belongs to one agent, the Chief of Staff. Any other agent asking for it gets a random face. */
+  #oneCrown(seed: string, agentId: string): string {
+    if (!isChiefSeed(seed)) return seed;
+    const held = this.#state.agents.some((other) => other.id !== agentId && isChiefSeed(other.avatarSeed));
+    return held ? randomUUID() : seed;
+  }
+
+  /** Purple is Chief's colour. Any other agent that ends up with it gets a random non-purple hue. */
+  #noPurple(agent: Pick<StoredAgent, "avatarSeed" | "avatarHue" | "avatarColor">): void {
+    if (isChiefSeed(agent.avatarSeed)) return;
+    const purple =
+      isChiefOnlyAvatarHue(agent.avatarHue) ||
+      (agent.avatarColor !== undefined && isChiefOnlyAvatarColor(agent.avatarColor));
+    if (!purple) return;
+    delete agent.avatarColor;
+    agent.avatarHue = OTHER_AGENT_AVATAR_HUES[Math.floor(Math.random() * OTHER_AGENT_AVATAR_HUES.length)] ?? 0;
   }
 
   has(id: string): boolean {
@@ -356,9 +397,10 @@ export class AgentStore {
       if (input.avatarHue !== null && !isAvatarHue(input.avatarHue)) throw new Error("Invalid avatar hue.");
       if (input.avatarColor != null && !isAvatarColor(input.avatarColor)) throw new Error("Invalid avatar color.");
       const record = this.#createRecord(`agent-${randomUUID()}`, name, "", description);
-      record.avatarSeed = input.avatarSeed;
+      record.avatarSeed = this.#oneCrown(input.avatarSeed, record.id);
       record.avatarHue = input.avatarHue;
       applyAvatarColor(record, input.avatarHue, input.avatarColor);
+      this.#noPurple(record);
       if (profileOperationId) yield* this.#profileCreationRecovery.begin(record.id, profileOperationId);
       yield* storedIO(() => mkdir(record.workspacePath, { recursive: true, mode: 0o700 }));
       this.#state.agents.unshift(record);
@@ -427,9 +469,10 @@ export class AgentStore {
         record.browserProfileId = source.browserProfileId;
         record.ownBrowserSession = true;
       }
-      record.avatarSeed = source.avatarSeed;
+      record.avatarSeed = this.#oneCrown(source.avatarSeed, record.id);
       record.avatarHue = source.avatarHue;
       if (source.avatarColor) record.avatarColor = source.avatarColor;
+      this.#noPurple(record);
       if (source.chatColor) record.chatColor = source.chatColor;
 
       const stagedWorkspace = `${record.workspacePath}.openbot-stage`;
@@ -604,12 +647,13 @@ export class AgentStore {
       name: draft.name,
       title: draft.title,
       description: draft.description,
-      avatarSeed: draft.avatarSeed,
+      avatarSeed: this.#oneCrown(draft.avatarSeed, agentId),
       avatarHue: draft.avatarHue,
       avatarUrl: null,
       updatedAt: new Date().toISOString(),
     });
     if (draft.avatarHue !== previous.avatarHue) delete agent.avatarColor;
+    this.#noPurple(agent);
     try {
       this.#persist("agent.updated");
     } catch (error) {
@@ -812,7 +856,7 @@ export class AgentStore {
       }
       if (input.avatarSeed !== undefined) {
         if (!isAvatarSeed(input.avatarSeed)) throw new Error("Invalid avatar seed.");
-        next.avatarSeed = input.avatarSeed;
+        next.avatarSeed = this.#oneCrown(input.avatarSeed, agent.id);
       }
       if (input.avatarHue !== undefined && input.avatarHue !== null && !isAvatarHue(input.avatarHue)) {
         throw new Error("Invalid avatar hue.");
@@ -822,6 +866,7 @@ export class AgentStore {
         const hue = input.avatarHue === undefined ? next.avatarHue : input.avatarHue;
         applyAvatarColor(next, hue, input.avatarColor, hue !== next.avatarHue);
       }
+      this.#noPurple(next);
       if (input.chatColor === null) delete next.chatColor;
       else if (input.chatColor !== undefined) {
         if (!isAvatarColor(input.chatColor)) throw new Error("Invalid chat color.");

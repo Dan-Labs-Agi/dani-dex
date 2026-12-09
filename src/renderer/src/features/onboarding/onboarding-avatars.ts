@@ -1,6 +1,7 @@
 import type { AvatarHue } from "@openbot/contracts/ipc";
 
-const ONBOARDING_AVATAR_HUES: readonly AvatarHue[] = [0, 30, 55, 100, 150, 185, 215, 245, 280, 320];
+// No purple: it belongs to Chief of Staff alone.
+const ONBOARDING_AVATAR_HUES: readonly AvatarHue[] = [0, 30, 55, 100, 150, 185, 215, 320];
 
 export type OnboardingAvatarVariant = {
   seed: string;
