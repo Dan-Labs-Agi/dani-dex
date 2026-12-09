@@ -404,17 +404,17 @@ export const messages = {
   "error.provider.devinSignIn": "Zaloguj się do Devin, aby z niego korzystać.",
   "error.provider.copilotSignIn": "Zaloguj się przez GitHub lub ustaw COPILOT_GITHUB_TOKEN, aby używać GitHub Copilot.",
   "error.provider.mistralSignIn": "Zaloguj się przez Mistral lub ustaw MISTRAL_API_KEY, aby używać Mistral.",
-  "error.provider.hermesMissing": "Dani Harness Light nie jest zainstalowany. Zainstaluj go i spróbuj ponownie.",
-  "error.provider.hermesNotStarted": "Nie udało się uruchomić Dani Harness Light. Uruchom `hermes --version` w terminalu.",
-  "error.provider.hermesVersionUnreadable": "Nie można odczytać wersji Dani Harness Light.",
+  "error.provider.hermesMissing": "Dani nie jest zainstalowany. Zainstaluj go i spróbuj ponownie.",
+  "error.provider.hermesNotStarted": "Nie udało się uruchomić Dani. Uruchom `hermes --version` w terminalu.",
+  "error.provider.hermesVersionUnreadable": "Nie można odczytać wersji Dani.",
   "error.provider.hermesSignIn":
-    "Zaloguj się przez Nous Portal lub uruchom `hermes setup` w terminalu, aby używać Dani Harness Light.",
+    "Zaloguj się przez Nous Portal lub uruchom `hermes setup` w terminalu, aby używać Dani.",
   "error.provider.hermesTurnFailed":
-    "Dani Harness Light nie mógł dokończyć tej tury. Jeśli odpowiedź podaje powód, postępuj zgodnie z nią. Jeśli nie, serwer MCP tego agenta może być niedostępny: sprawdź go w Marketplace, Aplikacje, a potem wyślij wiadomość ponownie.",
+    "Dani nie mógł dokończyć tej tury. Jeśli odpowiedź podaje powód, postępuj zgodnie z nią. Jeśli nie, serwer MCP tego agenta może być niedostępny: sprawdź go w Marketplace, Aplikacje, a potem wyślij wiadomość ponownie.",
   "error.provider.hermesRefused":
-    "Dani Harness Light odrzucił tę wiadomość, zanim się zaczęła. Wyślij ją ponownie. Jeśli Dani Harness Light odrzuca każdą wiadomość, uruchom ponownie Dani Dex na komputerze, na którym działa ten agent.",
+    "Dani odrzucił tę wiadomość, zanim się zaczęła. Wyślij ją ponownie. Jeśli Dani odrzuca każdą wiadomość, uruchom ponownie Dani Dex na komputerze, na którym działa ten agent.",
   "error.provider.hermesConnectionLost":
-    "Dani Harness Light utracił połączenie podczas tej wiadomości, więc nie wie, czy praca się zakończyła. Sprawdź, co zrobił agent, zanim wyślesz wiadomość ponownie.",
+    "Dani utracił połączenie podczas tej wiadomości, więc nie wie, czy praca się zakończyła. Sprawdź, co zrobił agent, zanim wyślesz wiadomość ponownie.",
   "error.provider.copilotThinkingRejected":
     "GitHub Copilot nie mógł użyć tego modelu: model nie przyjął jego ustawienia myślenia. Wybierz inny model dla tego agenta, a potem wyślij wiadomość ponownie.",
   "error.provider.copilotAnswerIncomplete":
@@ -660,8 +660,8 @@ export const messages = {
   "error.provider.registryInstallFailed":
     "Instalacja agenta nie powiodła się. Poprzednia instalacja pozostała bez zmian.",
   "error.provider.hermesInstallFailed":
-    "Nie udało się zainstalować Dani Harness Light. Spróbuj ponownie albo użyj przewodnika instalacji.",
-  "error.provider.hermesNeedsGitCurl": "Dani Harness Light wymaga git i curl. Zainstaluj je, a potem spróbuj ponownie.",
+    "Nie udało się zainstalować Dani. Spróbuj ponownie albo użyj przewodnika instalacji.",
+  "error.provider.hermesNeedsGitCurl": "Dani wymaga git i curl. Zainstaluj je, a potem spróbuj ponownie.",
   "error.provider.registryRemoveBusy":
     "Zaczekaj na zakończenie instalacji agenta i aktywnej pracy ACP, zanim go usuniesz.",
 } as const satisfies PartialTranslation<typeof source>;

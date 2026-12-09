@@ -407,17 +407,17 @@ export const messages = {
   "error.provider.copilotSignIn":
     "GitHub Copilot을 사용하려면 GitHub로 로그인하거나 COPILOT_GITHUB_TOKEN을 설정하세요.",
   "error.provider.mistralSignIn": "Mistral을 사용하려면 Mistral로 로그인하거나 MISTRAL_API_KEY를 설정하세요.",
-  "error.provider.hermesMissing": "Dani Harness Light가 설치되어 있지 않습니다. 설치한 후 다시 시도하세요.",
-  "error.provider.hermesNotStarted": "Dani Harness Light를 시작할 수 없습니다. 터미널에서 `hermes --version`을 실행하세요.",
-  "error.provider.hermesVersionUnreadable": "Dani Harness Light 버전을 읽을 수 없습니다.",
+  "error.provider.hermesMissing": "Dani가 설치되어 있지 않습니다. 설치한 후 다시 시도하세요.",
+  "error.provider.hermesNotStarted": "Dani를 시작할 수 없습니다. 터미널에서 `hermes --version`을 실행하세요.",
+  "error.provider.hermesVersionUnreadable": "Dani 버전을 읽을 수 없습니다.",
   "error.provider.hermesSignIn":
-    "Dani Harness Light를 사용하려면 Nous Portal로 로그인하거나 터미널에서 `hermes setup`을 실행하세요.",
+    "Dani를 사용하려면 Nous Portal로 로그인하거나 터미널에서 `hermes setup`을 실행하세요.",
   "error.provider.hermesTurnFailed":
-    "Dani Harness Light가 이번 턴을 완료하지 못했습니다. 응답에 이유가 있으면 그 안내를 따르세요. 없으면 이 에이전트의 MCP 서버를 사용할 수 없는 상태일 수 있습니다. 마켓플레이스, 앱에서 확인한 다음 메시지를 다시 보내세요.",
+    "Dani가 이번 턴을 완료하지 못했습니다. 응답에 이유가 있으면 그 안내를 따르세요. 없으면 이 에이전트의 MCP 서버를 사용할 수 없는 상태일 수 있습니다. 마켓플레이스, 앱에서 확인한 다음 메시지를 다시 보내세요.",
   "error.provider.hermesRefused":
-    "Dani Harness Light가 시작하기 전에 이 메시지를 거부했습니다. 다시 보내세요. Dani Harness Light가 모든 메시지를 거부하면 이 에이전트를 실행하는 컴퓨터에서 dani-dex을 다시 시작하세요.",
+    "Dani가 시작하기 전에 이 메시지를 거부했습니다. 다시 보내세요. Dani가 모든 메시지를 거부하면 이 에이전트를 실행하는 컴퓨터에서 dani-dex을 다시 시작하세요.",
   "error.provider.hermesConnectionLost":
-    "이 메시지를 처리하는 중에 Dani Harness Light의 연결이 끊겨 작업이 완료되었는지 알 수 없습니다. 메시지를 다시 보내기 전에 에이전트가 한 일을 확인하세요.",
+    "이 메시지를 처리하는 중에 Dani의 연결이 끊겨 작업이 완료되었는지 알 수 없습니다. 메시지를 다시 보내기 전에 에이전트가 한 일을 확인하세요.",
   "error.provider.copilotThinkingRejected":
     "GitHub Copilot이 이 모델을 사용할 수 없습니다. 모델이 사고 설정을 받아들이지 않았습니다. 이 에이전트에 다른 모델을 선택한 다음 메시지를 다시 보내세요.",
   "error.provider.copilotAnswerIncomplete":
@@ -658,8 +658,8 @@ export const messages = {
   "error.provider.registryBindingChanged": "설치 중에 사용자 지정 에이전트가 변경되었어요. 다시 시도해 주세요.",
   "error.provider.registryInstallFailed": "에이전트 설치에 실패했어요. 이전 설치는 변경되지 않았어요.",
   "error.provider.hermesInstallFailed":
-    "Dani Harness Light를 설치하지 못했어요. 다시 시도하거나 설치 가이드를 이용해 주세요.",
-  "error.provider.hermesNeedsGitCurl": "Dani Harness Light에는 git과 curl이 필요해요. 설치한 뒤 다시 시도해 주세요.",
+    "Dani를 설치하지 못했어요. 다시 시도하거나 설치 가이드를 이용해 주세요.",
+  "error.provider.hermesNeedsGitCurl": "Dani에는 git과 curl이 필요해요. 설치한 뒤 다시 시도해 주세요.",
   "error.provider.registryRemoveBusy":
     "에이전트를 제거하기 전에 에이전트 설치와 진행 중인 ACP 작업이 끝날 때까지 기다려 주세요.",
 } as const satisfies PartialTranslation<typeof source>;

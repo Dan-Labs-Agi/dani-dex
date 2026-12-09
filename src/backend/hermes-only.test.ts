@@ -28,7 +28,7 @@ describe("Hermes is the only harness", () => {
     expect(isHiddenProvider("hermes")).toBe(true);
     expect(isHiddenProvider("openinstinct")).toBe(true);
     expect(isHiddenProvider("dani")).toBe(false);
-    expect(agentProviderName("dani")).toBe("Dani Harness Light");
+    expect(agentProviderName("dani")).toBe("Dani");
   });
 
   it("leaves a Hermes agent alone", () => {

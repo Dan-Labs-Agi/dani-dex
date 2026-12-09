@@ -385,16 +385,16 @@ export const messages = {
   "error.provider.devinSignIn": "יש להתחבר עם Devin כדי להשתמש ב-Devin.",
   "error.provider.copilotSignIn": "יש להתחבר עם GitHub או להגדיר COPILOT_GITHUB_TOKEN כדי להשתמש ב-GitHub Copilot.",
   "error.provider.mistralSignIn": "יש להתחבר עם Mistral או להגדיר MISTRAL_API_KEY כדי להשתמש ב-Mistral.",
-  "error.provider.hermesMissing": "Dani Harness Light אינו מותקן. יש להתקין אותו ואז לנסות שוב.",
-  "error.provider.hermesNotStarted": "Dani Harness Light לא הצליח לפעול. יש להריץ `hermes --version` בטרמינל.",
-  "error.provider.hermesVersionUnreadable": "לא ניתן לקרוא את הגרסה של Dani Harness Light.",
-  "error.provider.hermesSignIn": "יש להתחבר עם Nous Portal, או להריץ `hermes setup` בטרמינל, כדי להשתמש ב-Dani Harness Light.",
+  "error.provider.hermesMissing": "Dani אינו מותקן. יש להתקין אותו ואז לנסות שוב.",
+  "error.provider.hermesNotStarted": "Dani לא הצליח לפעול. יש להריץ `hermes --version` בטרמינל.",
+  "error.provider.hermesVersionUnreadable": "לא ניתן לקרוא את הגרסה של Dani.",
+  "error.provider.hermesSignIn": "יש להתחבר עם Nous Portal, או להריץ `hermes setup` בטרמינל, כדי להשתמש ב-Dani.",
   "error.provider.hermesTurnFailed":
-    "Dani Harness Light לא הצליח לסיים את התור הזה. אם התשובה שלו מציינת סיבה, פעל לפיה. אם לא, ייתכן ששרת MCP של הסוכן הזה אינו זמין: בדוק אותו בחנות, אפליקציות, ואז שלח את ההודעה שוב.",
+    "Dani לא הצליח לסיים את התור הזה. אם התשובה שלו מציינת סיבה, פעל לפיה. אם לא, ייתכן ששרת MCP של הסוכן הזה אינו זמין: בדוק אותו בחנות, אפליקציות, ואז שלח את ההודעה שוב.",
   "error.provider.hermesRefused":
-    "Dani Harness Light דחה את ההודעה הזו לפני שהתחילה. שלח אותה שוב. אם Dani Harness Light דוחה כל הודעה, הפעל מחדש את Dani Dex במחשב שמריץ את הסוכן הזה.",
+    "Dani דחה את ההודעה הזו לפני שהתחילה. שלח אותה שוב. אם Dani דוחה כל הודעה, הפעל מחדש את Dani Dex במחשב שמריץ את הסוכן הזה.",
   "error.provider.hermesConnectionLost":
-    "Dani Harness Light איבד את החיבור שלו במהלך ההודעה הזו, ולכן הוא לא יודע אם העבודה הסתיימה. יש לבדוק מה הסוכן עשה לפני שליחת ההודעה שוב.",
+    "Dani איבד את החיבור שלו במהלך ההודעה הזו, ולכן הוא לא יודע אם העבודה הסתיימה. יש לבדוק מה הסוכן עשה לפני שליחת ההודעה שוב.",
   "error.provider.copilotThinkingRejected":
     "GitHub Copilot לא הצליח להשתמש במודל הזה: המודל לא קיבל את הגדרת החשיבה שלו. בחרו מודל אחר לסוכן הזה ושלחו שוב את ההודעה.",
   "error.provider.copilotAnswerIncomplete":
@@ -622,7 +622,7 @@ export const messages = {
   "error.provider.registryPrerequisite": "יש להתקין את {tool} במארח לפני התקנת הסוכן הזה.",
   "error.provider.registryBindingChanged": "הסוכן המותאם השתנה במהלך ההתקנה. יש לנסות שוב.",
   "error.provider.registryInstallFailed": "התקנת הסוכן נכשלה. ההתקנה הקודמת לא השתנתה.",
-  "error.provider.hermesInstallFailed": "Dani Harness Light לא הותקן. יש לנסות שוב, או להשתמש במדריך ההתקנה.",
-  "error.provider.hermesNeedsGitCurl": "Dani Harness Light צריך את git ואת curl. יש להתקין אותם ואז לנסות שוב.",
+  "error.provider.hermesInstallFailed": "Dani לא הותקן. יש לנסות שוב, או להשתמש במדריך ההתקנה.",
+  "error.provider.hermesNeedsGitCurl": "Dani צריך את git ואת curl. יש להתקין אותם ואז לנסות שוב.",
   "error.provider.registryRemoveBusy": "יש להמתין לסיום התקנת הסוכן והעבודה הפעילה של ACP לפני הסרתו.",
 } as const satisfies PartialTranslation<typeof source>;

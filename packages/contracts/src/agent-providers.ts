@@ -93,8 +93,8 @@ export interface AgentProviderDescriptor {
 const AGENT_PROVIDER_DESCRIPTOR_TABLE = {
   dani: {
     id: "dani",
-    displayName: "Dani Harness Light",
-    cliName: "Dani Harness Light",
+    displayName: "Dani",
+    cliName: "Dani",
     onboardingDescription: "Included with dani-dex",
     signInMessage: "Dani models are included. No sign-in needed.",
     installGuideLink: "hermes-install",
@@ -537,10 +537,10 @@ const AGENT_PROVIDER_DESCRIPTOR_TABLE = {
   },
   hermes: {
     id: "hermes",
-    displayName: "Dani Harness Light",
-    cliName: "Dani Harness Light",
+    displayName: "Dani",
+    cliName: "Dani",
     onboardingDescription: "Your own model account",
-    signInMessage: "Connect a model in Providers to use Dani Harness Light.",
+    signInMessage: "Connect a model in Providers to use Dani.",
     installGuideLink: "hermes-install",
     defaultModel: "",
     legacyModelPrefix: null,
@@ -595,7 +595,7 @@ export function agentProviderDescriptor(provider: AgentProviderId): AgentProvide
 export const OPEN_INSTINCT_ENABLED = false;
 
 /**
- * Dani Harness Light is the only harness. Every other built-in provider is a standalone CLI or API harness that is
+ * Dani is the only harness. Every other built-in provider is a standalone CLI or API harness that is
  * never run on its own: agents that used one move to it (provider "dani") and its models are not offered.
  * Custom ACP agents ("acp") are left as they are. The "hermes" row is the same harness under its upstream id, so it
  * is not a second choice. "openinstinct" is blocked while OPEN_INSTINCT_ENABLED is off.
