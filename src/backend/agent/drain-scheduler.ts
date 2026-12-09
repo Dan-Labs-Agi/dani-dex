@@ -103,6 +103,8 @@ export interface DrainHooks {
   tagReferences(agentId: string, threadId: string | null): TagReferenceSource;
   liveVoiceRelayed(deliveryId: string): LiveVoiceRelayed | null;
   fromChrome(deliveryId: string): boolean;
+  /** One line naming the skill that fits a user message, or null. Never fails. */
+  skillRoute?(agentId: string, text: string): Effect.Effect<string | null>;
   requeueChannelDelivery(deliveryId: string, continueWork?: boolean): Effect.Effect<boolean>;
   mayContinueOnBackup(agentId: string): boolean;
   mayFailOver(agentId: string): boolean;
@@ -960,6 +962,12 @@ export class DrainScheduler {
           .flatMap((requestId) => this.#mailbox.unansweredRecipients(requestId))
           .filter((recipientId) => !stillWorking.has(recipientId)),
       );
+      const skillRoutes = new Map<string, string>();
+      for (const item of batch) {
+        if (item.delivery.sender.kind !== "user" || !this.#hooks.skillRoute) continue;
+        const line = yield* this.#hooks.skillRoute(agent.id, item.delivery.text);
+        if (line) skillRoutes.set(item.delivery.id, line);
+      }
       const promptInput = (executionText: string | undefined) => {
         const continued = new Set<string>();
         const input = combinedPromptInput(
@@ -989,6 +997,7 @@ export class DrainScheduler {
               tags,
               liveVoice: this.#hooks.liveVoiceRelayed(item.delivery.id),
               fromChrome: this.#hooks.fromChrome(item.delivery.id),
+              skillRoute: skillRoutes.get(item.delivery.id),
               externalChat: this.#messaging?.ownsDelivery(item.delivery.id) === true,
               ...(executionText === undefined ? {} : { executionText }),
             });

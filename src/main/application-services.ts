@@ -77,6 +77,7 @@ import {
 import { toAgentRemovalFailed } from "../backend/agent/agent-removal";
 import { pasteCodeLoginSupported } from "../backend/agent/cli-code-login";
 import { toHostedSiteOperationFailed } from "../backend/agent/hosted-site-coordinator";
+import { routerSkillsOf, SkillRouter } from "../backend/agent/skill-router-service";
 import { toMcpGatewayFailed } from "../backend/agent/mcp-gateway";
 import { ProviderAccountStore } from "../backend/agent/provider-account-store";
 import { toToolOperationFailed } from "../backend/agent/tool-operation";
@@ -2389,6 +2390,9 @@ export async function createApplicationServices({
         mcpServerOwners.remove(mcpServerId).pipe(Effect.andThen(mcpAccessStore.remove(mcpServerId))),
     },
     reviewSkills: (agentId) => skills.listInstalledForChatTags(agentId),
+    skillRouter: new SkillRouter((agentId) =>
+      skills.listInstalledForChatTags(agentId).pipe(Effect.map((installed) => routerSkillsOf(installed))),
+    ),
     reviewSkillsFull: (agentId) =>
       skills.lockedSkillIds(agentId).pipe(Effect.map((ids) => ids.length >= INPUT_LIMITS.agentSkills)),
     routineFlowTools: () => routineFlowRuntime,

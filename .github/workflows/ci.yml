@@ -508,6 +508,10 @@ jobs:
         if: ${{ !cancelled() }}
         run: bun run test:turn-input
 
+      - name: Run the skill router E2E test
+        if: ${{ !cancelled() }}
+        run: bun run test:skill-router
+
       - name: Run the zero-filled settings file E2E test
         if: ${{ !cancelled() }}
         run: bun run test:zero-filled-settings
