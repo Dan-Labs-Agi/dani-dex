@@ -15,6 +15,8 @@ const profile = mkdtempSync(join(tmpdir(), "dani-shots-"));
 const app = await _electron.launch({
   executablePath: electronPath as unknown as string,
   args: ["--no-sandbox", "--disable-gpu", `--user-data-dir=${profile}`, "."],
+  // The app's own dev account bootstrap, so the settings UI is reachable without a real sign-in.
+  env: { ...process.env, OPENBOT_DEV_REMOTE_ROLE: "host" } as Record<string, string>,
   timeout: 120_000,
 });
 
@@ -149,6 +151,13 @@ try {
     })
     .catch((error) => `menu failed: ${String(error).slice(0, 120)}`);
   console.log("menu settings:", clicked);
+  await sleep(2_000);
+  for (const w of app.windows()) {
+    const dump = await w
+      .evaluate(() => (document.body?.innerText ?? "").replace(/\s+/g, " ").slice(0, 600))
+      .catch(() => "");
+    console.log("WINDOW", w.url().slice(0, 70), "=>", JSON.stringify(dump));
+  }
 
   // The settings modal renders only the active tab, so find the window that holds the
   // Dynamic Island tab, open that tab, and only then look for the switch rows.
