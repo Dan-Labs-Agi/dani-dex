@@ -121,14 +121,32 @@ export function createComputerUsePipeline({ call: rawCall, log = () => {}, flags
   const refusalCode = (e) => {
     try { return JSON.parse(String(e?.stdout ?? "")).code; } catch { return undefined; }
   };
+  // A refusal is an answer, not a crash. The driver exits non-zero and puts its reason on stdout as
+  // {code, hint}; when that was rethrown, a harness died on element_bounds_unavailable instead of
+  // being told to read the window again. Every action now gets the refusal back as an error result
+  // that names the code, except background_unavailable, which is escalated first.
+  const refusalOf = (e) => {
+    try {
+      const parsed = JSON.parse(String(e?.stdout ?? ""));
+      return parsed && typeof parsed.code === "string" ? parsed : null;
+    } catch {
+      return null;
+    }
+  };
   const call = async (name, args) => {
     try {
       return await rawCall(name, { session: sessionId, ...(args ?? {}) });
     } catch (e) {
-      if (refusalCode(e) !== "background_unavailable" || args?.delivery_mode) throw e;
-      session.counters.foregroundEscalations = (session.counters.foregroundEscalations ?? 0) + 1;
-      session.delivery = "foreground";
-      return rawCall(name, { session: sessionId, ...(args ?? {}), delivery_mode: "foreground" });
+      if (refusalCode(e) === "background_unavailable" && !args?.delivery_mode) {
+        session.counters.foregroundEscalations = (session.counters.foregroundEscalations ?? 0) + 1;
+        session.delivery = "foreground";
+        // The escalation path keeps its existing contract: when both routes refuse, the refusal is
+        // thrown, because that is what the caller already handles for a window that will not take input.
+        return await rawCall(name, { session: sessionId, ...(args ?? {}), delivery_mode: "foreground" });
+      }
+      const refusal = refusalOf(e);
+      if (!refusal) throw e;
+      return refused(`The driver refused ${name}: ${refusal.code}${refusal.hint ? ` - ${String(refusal.hint).slice(0, 200)}` : ""}`);
     }
   };
 
