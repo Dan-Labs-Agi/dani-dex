@@ -65,28 +65,59 @@ async function desktopCall(a) {
   }
 }
 // The model reads a window through a 6,000-character window into the driver's JSON, and a page with
-// many fields overruns it: on a 60-field fixture, 0 of the 60 fields were in the clipped text, so no
-// field could be addressed at all. What fills the string is frames, action lists and depth, none of
-// which the model needs in order to act; it needs the index, role, label and token. So elements are
-// compacted before the clip, and a query narrows the read to what the caller asked for.
-const COMPACT_KEYS = ["element_index", "role", "label", "element_token", "focused", "value", "enabled", "in_web_content"];
+// many fields overruns it: on a 60-field fixture, 0 of the 60 fields survived the clip before this.
+// Frames, action lists and depth are what fill the string and the model needs none of them to act.
+// So elements are compacted to what an action needs, a label that only repeats its role is dropped,
+// and a query narrows the read to what the caller asked for. When the tree still does not fit, the
+// answer stays valid JSON with the tail omitted and counted, rather than a string cut mid-object.
+// Container labels in this tree are mostly runs of U+FFFC object-replacement characters, one per
+// child, which carry no text at all and cost three bytes each. Stripping them and collapsing the
+// whitespace is what makes room for the fields that do have a name.
+const cleanLabel = (raw) => String(raw ?? "").replace(/\uFFFC/g, "").replace(/\s+/g, " ").trim();
+const compactElement = (e) => {
+  // The element index is the token's own suffix and a bare index is refused, so it is dropped: the
+  // token is the only address the caller can act on, and this saves about a fifth of the string.
+  const out = { role: e.role };
+  const label = cleanLabel(e.label);
+  if (label && label !== e.role) out.label = label;
+  if (typeof e.element_token === "string") out.element_token = e.element_token;
+  if (e.focused === true) out.focused = true;
+  if (typeof e.value === "string" && e.value) out.value = e.value;
+  if (e.enabled === false) out.enabled = false;
+  if (e.in_web_content === false) out.in_web_content = false;
+  return out;
+};
+const WINDOW_CLIP = 6000;
 const compactWindow = (raw, query) => {
   let parsed; try { parsed = JSON.parse(raw); } catch { return raw; }
   if (!Array.isArray(parsed?.elements)) return raw;
   let elements = parsed.elements;
-  if (typeof query === "string" && query.trim()) {
+  const narrowed = typeof query === "string" && query.trim();
+  if (narrowed) {
     const q = query.trim().toLowerCase();
-    const hits = elements.filter((e) => `${e.role ?? ""} ${e.label ?? ""}`.toLowerCase().includes(q));
+    const hits = elements.filter((e) => `${e.role ?? ""} ${cleanLabel(e.label)}`.toLowerCase().includes(q));
     if (hits.length) elements = hits;
   }
-  const kept = elements.map((e) => {
-    const out = {};
-    for (const k of COMPACT_KEYS) if (e[k] !== undefined) out[k] = e[k];
-    return out;
-  });
-  const head = { window_title: parsed.window_title, element_count: parsed.elements.length, elements: kept };
-  if (typeof query === "string" && query.trim()) head.query = query;
-  return JSON.stringify(head);
+  // Only what an action can use, plus anything with a name worth reading. A page tree is mostly
+  // unnamed panels and frames, and every one of them costs a token the caller never acts on.
+  const ACTABLE = new Set(["entry", "button", "link", "checkbox", "radio", "combobox", "tab", "menuitem", "slider", "spinbutton", "switch", "option", "list item", "tree item"]);
+  const CONTAINER = new Set(["panel", "frame", "tool bar", "section", "group", "generic", "scroll pane", "separator", "application", "root pane", "layered pane", "content pane", "filler", "menu bar", "status bar"]);
+  const kept = elements
+    .map(compactElement)
+    .filter((e) => ACTABLE.has(String(e.role)) || (e.label && !CONTAINER.has(String(e.role))));
+  const head = { window_title: parsed.window_title, element_count: parsed.elements.length };
+  if (narrowed) head.query = query.trim();
+  let text = JSON.stringify({ ...head, elements: kept });
+  if (text.length > WINDOW_CLIP) {
+    let lo = 0, hi = kept.length;
+    while (lo < hi) {
+      const mid = Math.ceil((lo + hi) / 2);
+      const probe = JSON.stringify({ ...head, elements: kept.slice(0, mid), omitted: kept.length - mid });
+      if (probe.length <= WINDOW_CLIP) lo = mid; else hi = mid - 1;
+    }
+    text = JSON.stringify({ ...head, elements: kept.slice(0, lo), omitted: kept.length - lo });
+  }
+  return text;
 };
 
 async function desktopCallRaw(a) {
@@ -95,7 +126,7 @@ async function desktopCallRaw(a) {
   if (a.tool === "launch_app" && !LAUNCH_OK.includes(String(args.name ?? ""))) throw new Error("launch_app name must be one of: " + LAUNCH_OK.join(", "));
   if (a.tool === "read_text") return await readTextCall(args);
   const { execFile } = await import("node:child_process"); const { homedir } = await import("node:os");
-  return await new Promise((res, rej) => execFile(homedir() + "/.dani/bin/cua-driver", ["call", a.tool, JSON.stringify(args)], { timeout: 20000, maxBuffer: 4e6, env: { PATH: process.env.PATH, HOME: process.env.HOME, DISPLAY: process.env.DANI_DISPLAY || ":99" } }, (e, o, er) => e ? rej(new Error((er || e.message).slice(0, 300))) : res((a.tool === "get_window_state" ? compactWindow(o, args.query) : o).slice(0, 6000))));
+  return await new Promise((res, rej) => execFile(homedir() + "/.dani/bin/cua-driver", ["call", a.tool, JSON.stringify(args)], { timeout: 20000, maxBuffer: 4e6, env: { PATH: process.env.PATH, HOME: process.env.HOME, DISPLAY: process.env.DANI_DISPLAY || ":99" } }, (e, o, er) => e ? rej(new Error((er || e.message).slice(0, 300))) : res(a.tool === "get_window_state" ? compactWindow(o, args.query) : o.slice(0, 6000))));
 }
 // Reading a value off the screen. The driver has no read for a widget's current value: Chromium
 // keeps an entry's value out of the accessibility tree, so "what is in this field" had no answer at
