@@ -17,12 +17,22 @@ function fake(lines: object[]): () => ChildProcessWithoutNullStreams {
   return () => spawn(process.execPath, ["-e", script], { stdio: ["pipe", "pipe", "pipe"] });
 }
 
-async function setup(lines: object[], platform: NodeJS.Platform = "darwin") {
+async function setup(
+  lines: object[],
+  platform: NodeJS.Platform = "darwin",
+  frame?: (traceId: string, step: { action: string; index: number }) => Promise<void>,
+) {
   const root = await mkdtemp(join(tmpdir(), "tap-"));
   roots.push(root);
   const store = new TeachTraceStore(join(root, "traces"));
   const spawnFake = fake(lines);
-  const service = new InputTapService({ store, helperPath: () => "fake", platform, spawn: () => spawnFake() });
+  const service = new InputTapService({
+    store,
+    helperPath: () => "fake",
+    platform,
+    spawn: () => spawnFake(),
+    ...(frame ? { frame: frame as never } : {}),
+  });
   return { store, service, root: join(root, "traces") };
 }
 
@@ -46,6 +56,26 @@ describe("InputTapService", () => {
     expect(saved.steps.map((step) => step.action)).toEqual(["click", "type", "click", "type", "key"]);
     expect(saved.steps[3]?.masked).toBe(true);
     expect(await readFile(join(root, `${trace.id}.json`), "utf8")).not.toMatch(/hunter|password123/u);
+  });
+
+  it("hands each recorded step to the frame recorder, in order", async () => {
+    const seen: string[] = [];
+    const { store, service } = await setup(
+      [
+        { t: "ready" },
+        { t: "click", button: "left", double: false, role: "AXButton", label: "Send", app: "Any PMS" },
+        { t: "key", key: "Enter" },
+      ],
+      "darwin",
+      async (_traceId, step) => {
+        seen.push(`${step.index}:${step.action}`);
+      },
+    );
+    const trace = await store.start("File it", "Any PMS");
+    await service.start(trace.id);
+    await new Promise((resolve) => setTimeout(resolve, 400));
+    await service.stop();
+    expect(seen).toEqual(["0:click", "1:key"]);
   });
 
   it("reports a missing Accessibility permission", async () => {

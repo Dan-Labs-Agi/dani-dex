@@ -11,7 +11,7 @@ import {
   windowAddress,
   windowId,
 } from "./teach-desktop-port";
-import { TeachFrameStore, recordStepFrame } from "./teach-frames";
+import { TeachFrameStore, recordStepFrame, stepFrameRecorder } from "./teach-frames";
 import { TeachTraceStore } from "./teach-trace-store";
 import { desktopReplayExecutor, isDesktopTrace, matchElement } from "./teach-desktop-executor";
 
@@ -298,5 +298,48 @@ describe("isDesktopTrace", () => {
         ],
       }),
     ).toBe(false);
+  });
+});
+
+describe("stepFrameRecorder", () => {
+  it("finds the step's window and puts its picture on the step", async () => {
+    const base64 = PNG.toString("base64");
+    const dir = await scratch();
+    const store = new TeachTraceStore(join(dir, "traces"));
+    const frames = new TeachFrameStore(join(dir, "frames"));
+    const trace = await store.start("File the invoices");
+    const saved = await store.append(trace.id, {
+      action: "click",
+      app: "Firefox",
+      window: "Inbox - Mozilla Firefox",
+      target: { label: "Send" },
+    });
+    const { call, calls } = recorder({ list_windows: windows, get_window_state: answer({}, [base64]) });
+    await stepFrameRecorder({ call, frames, store })(trace.id, saved.steps[0] as never);
+    expect(calls.map((one) => one.tool)).toEqual(["list_windows", "get_window_state"]);
+    expect((await store.get(trace.id)).steps[0]?.screenshot).toBe(join(dir, "frames", `${trace.id}-0.png`));
+  });
+
+  it("keeps no frame for a step with no window, and asks the driver nothing", async () => {
+    const dir = await scratch();
+    const store = new TeachTraceStore(join(dir, "traces"));
+    const frames = new TeachFrameStore(join(dir, "frames"));
+    const trace = await store.start("Keys only");
+    const saved = await store.append(trace.id, { action: "key", value: "Return" });
+    const { call, calls } = recorder({});
+    await stepFrameRecorder({ call, frames, store })(trace.id, saved.steps[0] as never);
+    expect(calls).toHaveLength(0);
+    expect((await store.get(trace.id)).steps[0]?.screenshot).toBeUndefined();
+  });
+
+  it("keeps no frame when the window is gone", async () => {
+    const dir = await scratch();
+    const store = new TeachTraceStore(join(dir, "traces"));
+    const frames = new TeachFrameStore(join(dir, "frames"));
+    const trace = await store.start("Gone");
+    const saved = await store.append(trace.id, { action: "click", app: "Firefox", window: "Drafts", target: { label: "Send" } });
+    const { call } = recorder({ list_windows: windows });
+    await stepFrameRecorder({ call, frames, store })(trace.id, saved.steps[0] as never);
+    expect((await store.get(trace.id)).steps[0]?.screenshot).toBeUndefined();
   });
 });
