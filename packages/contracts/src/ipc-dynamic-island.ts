@@ -7,6 +7,8 @@ export interface DynamicIslandPreference {
   enabled: boolean;
   hapticsEnabled: boolean;
   idleVisible: boolean;
+  /** Slides the island into the top edge when it is not in use; the pointer brings it back. */
+  autoHide: boolean;
   additionalDisplaysEnabled: boolean;
   widthPercent: number;
   heightPercent: number;
@@ -36,6 +38,7 @@ export const DEFAULT_DYNAMIC_ISLAND_PREFERENCE = {
   enabled: true,
   hapticsEnabled: true,
   idleVisible: true,
+  autoHide: false,
   additionalDisplaysEnabled: true,
   widthPercent: 100,
   heightPercent: 100,
@@ -193,6 +196,7 @@ export function isDynamicIslandPreference(value: unknown): value is DynamicIslan
     isBoolean(value.enabled) &&
     isBoolean(value.hapticsEnabled) &&
     isBoolean(value.idleVisible) &&
+    isBoolean(value.autoHide) &&
     isBoolean(value.additionalDisplaysEnabled) &&
     isDynamicIslandSizePercent(value.widthPercent, DYNAMIC_ISLAND_SIZE_LIMITS.widthPercent) &&
     isDynamicIslandSizePercent(value.heightPercent, DYNAMIC_ISLAND_SIZE_LIMITS.heightPercent) &&

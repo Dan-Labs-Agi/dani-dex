@@ -33,6 +33,7 @@ export interface GeneralSettingsValue {
   macBookNotch: boolean;
   macBookNotchHaptics: boolean;
   macBookNotchIdle: boolean;
+  macBookNotchAutoHide: boolean;
   macBookNotchAdditionalDisplays: boolean;
   macBookNotchWidthPercent: number;
   macBookNotchHeightPercent: number;
@@ -67,6 +68,7 @@ export const DEFAULT_GENERAL_SETTINGS: GeneralSettingsValue = {
   macBookNotch: true,
   macBookNotchHaptics: true,
   macBookNotchIdle: true,
+  macBookNotchAutoHide: false,
   macBookNotchAdditionalDisplays: true,
   macBookNotchWidthPercent: 100,
   macBookNotchHeightPercent: 100,

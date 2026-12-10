@@ -946,3 +946,23 @@ div.dynamic-island-surface-context-line span {
     transform: translateY(0) scale(1);
   }
 }
+
+/* The sliver the island leaves at the top edge while it is hidden. It has to stay in the window's
+   input shape, or the pointer can never reach it to bring the island back. */
+.dynamic-island-tuck {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 120px;
+  height: 6px;
+  translate: -50% 0;
+  border-radius: 0 0 var(--openbot-radius-pill) var(--openbot-radius-pill);
+  background: var(--openbot-bg-elevated);
+  opacity: 0.55;
+  pointer-events: auto;
+  transition: opacity var(--openbot-duration-fast) var(--openbot-ease-out);
+}
+
+.dynamic-island-tuck:hover {
+  opacity: 1;
+}

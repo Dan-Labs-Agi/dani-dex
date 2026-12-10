@@ -18,7 +18,7 @@ import { dynamicIslandPort } from "./dynamic-island-port";
 const DEFAULT_NOTCH_WIDTH = 192;
 const DEFAULT_NOTCH_HEIGHT = 32;
 const SHAPED_WINDOW = currentDevicePlatform() === "linux";
-const SHAPE_PARTS = ".dynamic-island-shell, .dynamic-island-hover-zone";
+const SHAPE_PARTS = ".dynamic-island-shell, .dynamic-island-hover-zone, .dynamic-island-tuck";
 const SHAPE_TARGET = ".dynamic-island-shell .dynamic-island-size-target";
 const MOTION_ROOM = 2;
 
@@ -64,6 +64,9 @@ export function DynamicIslandSurface() {
   let shapeStopped = false;
   const shapeObserver = SHAPED_WINDOW ? new MutationObserver(() => followShape()) : undefined;
   const visible = () => presentation().mode !== "idle" || preference().idleVisible;
+  /** Hidden into the top edge until the pointer comes near, when the user turned that on. */
+  const tucked = () =>
+    preference().autoHide && !pointerInside && !focusInside && !keyboardInside && viewState() !== "expanded";
 
   function sendShape(parts: readonly ShapeBox[]): void {
     const shape = windowShape(parts);
@@ -298,6 +301,17 @@ export function DynamicIslandSurface() {
       aria-label={notchSize() ? t("island.surface.label") : t("island.surface.labelIsland")}
     >
       <Show when={visible()}>
+        <Show
+          when={!tucked()}
+          fallback={
+            <div
+              class="dynamic-island-tuck"
+              aria-hidden="true"
+              onMouseOver={enterInteraction}
+              onMouseOut={leaveInteraction}
+            />
+          }
+        >
         <fieldset
           ref={observeShape}
           class="dynamic-island-surface-anchor"
@@ -327,6 +341,7 @@ export function DynamicIslandSurface() {
             onHaptic={performHaptic}
           />
         </fieldset>
+        </Show>
       </Show>
     </main>
   );

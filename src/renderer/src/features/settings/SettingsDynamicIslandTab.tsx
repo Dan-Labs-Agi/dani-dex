@@ -120,6 +120,14 @@ export function SettingsDynamicIslandTab(props: SettingsDynamicIslandTabProps) {
             description={i18n.t("settings.notch.idle.description")}
           />
           <SwitchField
+            data-settings-row="settings.notch.autoHide.title"
+            checked={props.value.macBookNotchAutoHide}
+            disabled={!props.value.macBookNotch}
+            onChange={(checked) => props.onUpdateSetting("macBookNotchAutoHide", checked)}
+            label={i18n.t("settings.notch.autoHide.title")}
+            description={i18n.t("settings.notch.autoHide.description")}
+          />
+          <SwitchField
             data-settings-row="settings.notch.displays.title"
             checked={props.value.macBookNotchAdditionalDisplays}
             disabled={!props.value.macBookNotch}
