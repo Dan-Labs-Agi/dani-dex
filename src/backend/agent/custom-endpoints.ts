@@ -513,6 +513,14 @@ export class CustomEndpoints {
   ): AgentSummary[] {
     return this.#store.list().filter((agent) => {
       if (providerForAgent(agent) !== provider || (agentIds !== undefined && !agentIds.has(agent.id))) return false;
+      // A pass that runs before a custom endpoint has listed its models makes that endpoint's model look unlisted,
+      // and moving the agent then drops its saved selection for good. An endpoint's own change names its agents,
+      // so it is still free to move them.
+      if (
+        agentIds === undefined &&
+        this.#hooks.endpointHarness(agent.model.slice(0, agent.model.indexOf("/"))) !== null
+      )
+        return false;
       const listed = this.#agentModels(provider, agent, models);
       return listed !== null && !listed.some((model) => model.id === agent.model) && this.#pendingMove(agent) === null;
     });
