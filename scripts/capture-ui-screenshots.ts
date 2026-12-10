@@ -1,95 +1,210 @@
 // biome-ignore-all lint/nursery/noUnsafeTypeAssertion: untyped account service payloads, typed contracts pending
-// biome-ignore-all lint/suspicious/noConsole: untyped account service payloads, typed contracts pending
-// Launches the built desktop app under xvfb on CI and captures real screenshots of
-// the screens it can reach without signing in. Run: xvfb-run -a bun scripts/capture-ui-screenshots.ts
-import { mkdirSync } from "node:fs";
+// biome-ignore-all lint/suspicious/noConsole: proof capture logs
+// Launches the built desktop app under xvfb on CI and captures real screenshots:
+// first the Dynamic Island settings + overlay proof, then the reachable app screens.
+// Run: xvfb-run -a bun scripts/capture-ui-screenshots.ts
+import { execFileSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import electronPath from "electron";
 import { _electron, type Page } from "playwright-core";
 
 mkdirSync("shots", { recursive: true });
+const profile = mkdtempSync(join(tmpdir(), "dani-shots-"));
 
 const app = await _electron.launch({
   executablePath: electronPath as unknown as string,
-  args: ["--no-sandbox", "--disable-gpu", "."],
+  args: ["--no-sandbox", "--disable-gpu", `--user-data-dir=${profile}`, "."],
   timeout: 120_000,
 });
 
-// The app opens a main window (app/index.html) plus small helper windows
-// (dynamic island, overlay). Only the main window carries the UI.
-const mainWindow = async (): Promise<Page> => {
-  for (let i = 0; i < 30; i++) {
+const waitForWindow = async (matches: (url: URL) => boolean, tries = 60): Promise<Page | undefined> => {
+  for (let i = 0; i < tries; i++) {
     for (const w of app.windows()) {
-      const url = w.url();
-      console.log("window:", url.slice(0, 120));
-      if (url.includes("index.html")) return w;
+      try {
+        if (matches(new URL(w.url() || "about:blank"))) return w;
+      } catch {
+        /* url not parsable yet */
+      }
     }
-    await new Promise((r) => setTimeout(r, 2_000));
+    await new Promise((r) => setTimeout(r, 1_000));
   }
-  return app.firstWindow();
-};
-const win = await mainWindow();
-win.on("console", (m) => console.log("[renderer]", m.type(), m.text().slice(0, 300)));
-win.on("pageerror", (e) => console.log("[pageerror]", String(e).slice(0, 300)));
-await win.setViewportSize({ width: 1440, height: 900 });
-await win.bringToFront().catch(() => {});
-
-// Wait up to 90s for the app UI to mount (body grows beyond the splash markup).
-let mounted = false;
-for (let i = 0; i < 18; i++) {
-  await win.waitForTimeout(5_000);
-  const size = await win.evaluate(() => document.body?.innerText?.length ?? 0).catch(() => 0);
-  const buttons = await win
-    .getByRole("button")
-    .count()
-    .catch(() => 0);
-  console.log(`t+${(i + 1) * 5}s text=${size} buttons=${buttons} url=${win.url().slice(0, 100)}`);
-  if (buttons > 2 || size > 400) {
-    mounted = true;
-    break;
-  }
-}
-await win.screenshot({ path: "shots/01-first-screen.png" });
-console.log("mounted:", mounted);
-console.log(
-  "body text:",
-  (await win.evaluate(() => document.body?.innerText?.slice(0, 500)).catch(() => "")) as string,
-);
-
-let n = 2;
-const snap = async (label: string) => {
-  const file = `shots/${String(n).padStart(2, "0")}-${label}.png`;
-  n += 1;
-  await win.waitForTimeout(2_500);
-  await win.screenshot({ path: file });
-  console.log("captured", file);
+  return undefined;
 };
 
-for (const label of [
-  "New agent",
-  "Agents",
-  "Chats",
-  "Library",
-  "Workflows",
-  "Skills",
-  "Settings",
-  "Sign in",
-  "Get started",
-  "Continue",
-]) {
+const captureDesktop = async (name: string): Promise<boolean> => {
+  const file = `shots/${name}.png`;
   try {
-    const target = win.getByRole("button", { name: new RegExp(`^${label}`, "i") }).first();
-    if ((await target.count()) > 0 && (await target.isVisible())) {
-      await target.click();
-      await snap(label.toLowerCase().replace(/\s+/g, "-"));
+    const b64 = await app.evaluate(async ({ desktopCapturer }) => {
+      const sources = await desktopCapturer.getSources({
+        types: ["screen"],
+        thumbnailSize: { width: 1440, height: 900 },
+      });
+      const best = sources.find((s) => s.thumbnail && !s.thumbnail.isEmpty());
+      return best ? best.thumbnail.toPNG().toString("base64") : "";
+    });
+    if (b64) {
+      writeFileSync(file, Buffer.from(b64, "base64"));
+      console.log("desktop captured via desktopCapturer:", file, b64.length);
+      return true;
     }
+    console.log("desktopCapturer returned no thumbnail");
   } catch (error) {
-    console.log("skip", label, String(error).slice(0, 120));
+    console.log("desktopCapturer failed:", String(error).slice(0, 300));
   }
+  try {
+    execFileSync("ffmpeg", [
+      "-loglevel", "error", "-f", "x11grab", "-video_size", "1440x900",
+      "-i", process.env.DISPLAY || ":99", "-frames:v", "1", "-y", file,
+    ]);
+    console.log("desktop captured via ffmpeg:", file);
+    return true;
+  } catch (error) {
+    console.log("ffmpeg capture failed:", String(error).slice(0, 300));
+    return false;
+  }
+};
+
+const shellState = async (overlay: Page | undefined) => {
+  if (!overlay) return "no-overlay-window";
+  try {
+    return JSON.stringify(
+      await overlay.evaluate(() => {
+        const shell = document.querySelector<HTMLElement>(".dynamic-island-shell");
+        if (!shell) return { shell: null };
+        const cs = getComputedStyle(shell);
+        const r = shell.getBoundingClientRect();
+        return {
+          dataState: shell.getAttribute("data-state"),
+          rect: { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height) },
+          opacity: cs.opacity,
+          visibility: cs.visibility,
+          transform: cs.transform,
+        };
+      }),
+    );
+  } catch (error) {
+    return `state read failed: ${String(error).slice(0, 200)}`;
+  }
+};
+
+let islandFailure = "";
+
+try {
+  const main = await waitForWindow((url) => url.pathname.endsWith("/index.html"));
+  if (!main) throw new Error("main window (index.html) never opened");
+  main.on("console", (m) => console.log("[renderer]", m.type(), m.text().slice(0, 300)));
+  main.on("pageerror", (e) => console.log("[pageerror]", String(e).slice(0, 300)));
+  await main.setViewportSize({ width: 1440, height: 900 }).catch(() => {});
+  await main.bringToFront().catch(() => {});
+
+  let mounted = false;
+  for (let i = 0; i < 18; i++) {
+    await main.waitForTimeout(5_000);
+    const size = await main.evaluate(() => document.body?.innerText?.length ?? 0).catch(() => 0);
+    const buttons = await main.getByRole("button").count().catch(() => 0);
+    console.log(`t+${(i + 1) * 5}s text=${size} buttons=${buttons} url=${main.url().slice(0, 100)}`);
+    if (buttons > 2 || size > 400) {
+      mounted = true;
+      break;
+    }
+  }
+  console.log("mounted:", mounted);
+
+  try {
+    const settingsButton = main.getByRole("button", { name: /^Settings/i }).first();
+    if ((await settingsButton.count()) > 0 && (await settingsButton.isVisible())) {
+      await settingsButton.click();
+    } else {
+      await main.keyboard.press("Control+Comma");
+    }
+    const tab = main.getByRole("tab", { name: "Dynamic Island", exact: true }).first();
+    if (await tab.isVisible().catch(() => false)) {
+      await tab.click();
+    } else {
+      const alt = main.getByText("Dynamic Island", { exact: true }).first();
+      if (await alt.count()) await alt.click();
+    }
+    await main.waitForTimeout(2_000);
+
+    const setRow = async (key: string, want: boolean) => {
+      const row = main.locator(`[data-settings-row="${key}"]`).first();
+      await row.waitFor({ state: "visible", timeout: 30_000 });
+      const sw = row.getByRole("switch").first();
+      const control = (await sw.count()) > 0 ? sw : row.locator('input[type="checkbox"]').first();
+      const isOn = async () => {
+        const aria = await control.getAttribute("aria-checked").catch(() => null);
+        if (aria !== null) return aria === "true";
+        return await control.isChecked().catch(() => false);
+      };
+      const before = await isOn();
+      if (before !== want) {
+        await control.click({ force: true });
+        await main.waitForTimeout(1_200);
+      }
+      const after = await isOn();
+      console.log(`row ${key}: ${before} -> ${after} (want ${want})`);
+      return after;
+    };
+
+    await setRow("settings.notch.show.titleTopOfScreen", true);
+    await setRow("settings.notch.idle.title", true);
+    await setRow("settings.notch.autoHide.title", false);
+    await main.waitForTimeout(1_500);
+    await main.screenshot({ path: "shots/01-dynamic-island-settings.png" });
+    console.log("captured shots/01-dynamic-island-settings.png");
+
+    const overlay = await waitForWindow((url) => url.searchParams.get("surface") === "dynamic-island", 30);
+    console.log("overlay window:", overlay ? overlay.url().slice(0, 120) : "not found");
+    await main.waitForTimeout(3_000);
+    console.log("shell autoHide=off:", await shellState(overlay));
+    await main.screenshot({ path: "shots/02-island-on-main-window.png" });
+    await captureDesktop("02b-desktop-island-shown");
+
+    await setRow("settings.notch.autoHide.title", true);
+    await main.waitForTimeout(4_000);
+    console.log("shell autoHide=on:", await shellState(overlay));
+    await main.screenshot({ path: "shots/03-island-tucked-main-window.png" });
+    await captureDesktop("03b-desktop-island-tucked");
+
+    const bounds = await app.evaluate(({ BrowserWindow }) =>
+      BrowserWindow.getAllWindows().map((w) => ({ title: w.getTitle().slice(0, 60), bounds: w.getBounds(), visible: w.isVisible() })),
+    );
+    console.log("windows:", JSON.stringify(bounds));
+  } catch (error) {
+    islandFailure = String(error).slice(0, 400);
+    console.log("ISLAND CAPTURE FAILED:", islandFailure);
+    await main.screenshot({ path: "shots/00-island-failure-state.png" }).catch(() => {});
+  }
+
+  await main.bringToFront().catch(() => {});
+  let n = 4;
+  const snap = async (label: string) => {
+    const file = `shots/${String(n).padStart(2, "0")}-${label}.png`;
+    n += 1;
+    await main.waitForTimeout(2_500);
+    await main.screenshot({ path: file });
+    console.log("captured", file);
+  };
+  for (const label of ["New agent", "Agents", "Chats", "Library", "Workflows", "Skills", "Settings"]) {
+    try {
+      const target = main.getByRole("button", { name: new RegExp(`^${label}`, "i") }).first();
+      if ((await target.count()) > 0 && (await target.isVisible())) {
+        await target.click();
+        await snap(label.toLowerCase().replace(/\s+/g, "-"));
+      }
+    } catch (error) {
+      console.log("skip", label, String(error).slice(0, 120));
+    }
+  }
+} finally {
+  await app.close().catch(() => {});
+  rmSync(profile, { recursive: true, force: true });
 }
-const labels = await win
-  .getByRole("button")
-  .allInnerTexts()
-  .catch(() => [] as string[]);
-console.log("buttons seen:", JSON.stringify(labels.slice(0, 60)));
-await snap("final-state");
-await app.close();
+
+if (islandFailure) {
+  console.error("ISLAND PROOF INCOMPLETE:", islandFailure);
+  process.exit(1);
+}
+console.log("DONE: island proof captured");
