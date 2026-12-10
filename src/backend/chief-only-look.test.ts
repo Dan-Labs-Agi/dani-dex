@@ -10,8 +10,8 @@ import { describe, expect, it } from "vitest";
 
 describe("purple and the crown belong to Chief of Staff", () => {
   it("keeps only non-purple hues for other agents", () => {
-    expect(CHIEF_ONLY_AVATAR_HUES).toEqual([245, 280]);
-    expect(OTHER_AGENT_AVATAR_HUES).toHaveLength(AVATAR_HUES.length - 2);
+    expect(CHIEF_ONLY_AVATAR_HUES).toEqual([245, 280, 320]);
+    expect(OTHER_AGENT_AVATAR_HUES).toHaveLength(AVATAR_HUES.length - 3);
     for (const hue of OTHER_AGENT_AVATAR_HUES) expect(isChiefOnlyAvatarHue(hue)).toBe(false);
     expect(isChiefOnlyAvatarHue(null)).toBe(false);
   });

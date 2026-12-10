@@ -93,7 +93,7 @@ export function isAvatarSeed(value: unknown): value is string {
 }
 
 /** Purple belongs to Chief of Staff alone. These two palette hues sit on either side of Chief's purple (268). */
-export const CHIEF_ONLY_AVATAR_HUES: readonly AvatarHue[] = [245, 280];
+export const CHIEF_ONLY_AVATAR_HUES: readonly AvatarHue[] = [245, 280, 320];
 export const OTHER_AGENT_AVATAR_HUES: readonly AvatarHue[] = AVATAR_HUES.filter(
   (hue) => !CHIEF_ONLY_AVATAR_HUES.includes(hue),
 );
