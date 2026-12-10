@@ -51,7 +51,7 @@ async function leaseFor(app) {
 
 const S = (props, req) => ({ type: "object", properties: props, required: req, additionalProperties: false });
 const APP = { type: "string", description: "Short name of the application you are working on (one per application)" };
-const DESKTOP_OK = ["get_accessibility_tree", "get_window_state", "list_windows", "list_apps", "get_screen_size", "bring_to_front", "launch_app", "click", "double_click", "drag", "type_text", "press_key", "hotkey", "scroll", "invoke_menu"];
+const DESKTOP_OK = ["get_accessibility_tree", "get_window_state", "list_windows", "list_apps", "get_screen_size", "bring_to_front", "launch_app", "click", "double_click", "drag", "type_text", "press_key", "hotkey", "scroll", "invoke_menu", "read_text"];
 const LAUNCH_OK = (process.env.DANI_LAUNCH_ALLOW ?? "google-chrome,zenity,nautilus,xmessage,gedit,libreoffice").split(",");
 const deskFails = new Map();
 async function desktopCall(a) {
@@ -68,9 +68,28 @@ async function desktopCallRaw(a) {
   if (!DESKTOP_OK.includes(a.tool)) throw new Error("tool not allowed");
   let args = {}; try { args = a.args ? JSON.parse(a.args) : {}; } catch { throw new Error("args must be a JSON object string"); }
   if (a.tool === "launch_app" && !LAUNCH_OK.includes(String(args.name ?? ""))) throw new Error("launch_app name must be one of: " + LAUNCH_OK.join(", "));
+  if (a.tool === "read_text") return await readTextCall(args);
   const { execFile } = await import("node:child_process"); const { homedir } = await import("node:os");
   return await new Promise((res, rej) => execFile(homedir() + "/.dani/bin/cua-driver", ["call", a.tool, JSON.stringify(args)], { timeout: 20000, maxBuffer: 4e6, env: { PATH: process.env.PATH, HOME: process.env.HOME, DISPLAY: process.env.DANI_DISPLAY || ":99" } }, (e, o, er) => e ? rej(new Error((er || e.message).slice(0, 300))) : res(o.slice(0, 6000))));
 }
+// Reading a value off the screen. The driver has no read for a widget's current value: Chromium
+// keeps an entry's value out of the accessibility tree, so "what is in this field" had no answer at
+// all, and that is the shared cause under date entry, choose-date, autocomplete and spinner. The
+// pipeline's read_text does what a person does (focus the element, select all, copy, read the
+// clipboard) and answers "unknown" rather than a stale value when the copy did not land.
+async function readTextCall(args) {
+  const { execFile } = await import("node:child_process"); const { homedir } = await import("node:os");
+  const { createComputerUsePipeline } = await import("./computer-use-pipeline.mjs");
+  const call = (name, a) => new Promise((res, rej) =>
+    execFile(homedir() + "/.dani/bin/cua-driver", ["call", name, JSON.stringify(a ?? {})], { timeout: 20000, maxBuffer: 4e6, env: { PATH: process.env.PATH, HOME: process.env.HOME, DISPLAY: process.env.DANI_DISPLAY || ":99" } },
+      (e, o, er) => e ? rej(Object.assign(new Error((er || o || e.message).slice(0, 300)), { stdout: o ?? "" })) : res({ content: [], structuredContent: JSON.parse(o) })));
+  const p = createComputerUsePipeline({ call });
+  const r = await p.run("read_text", args);
+  const text = (r?.content ?? []).map((c) => c?.text ?? "").filter(Boolean).join(" ");
+  if (r?.isError === true) throw new Error(text || "read_text refused");
+  return text;
+}
+
 const TOOLS = [
   { name: "browser_open", description: "Open a URL in the logged-in cloud browser and return the page as an accessibility tree with [ref=nX] markers.", inputSchema: S({ app: APP, url: { type: "string" } }, ["app", "url"]) },
   { name: "browser_read", description: "Re-read the current page (fresh refs).", inputSchema: S({ app: APP }, ["app"]) },
@@ -86,7 +105,7 @@ const TOOLS = [
       : "Save a PNG of the page for the human operator (you cannot view it). Use browser_read to see the page.",
     inputSchema: S(SHOT_IMAGE ? { app: APP, view: { type: "boolean", description: "Return the PNG to you as an image to look at" } } : { app: APP }, ["app"]) },
   { name: "browser_captcha_checkbox", description: "Click a plain 'I am not a robot' checkbox like a normal user (real mouse click, then wait). Never use for image or puzzle challenges: if one appears this reports a wall and you must stop.", inputSchema: S({ app: APP }, ["app"]) },
-  { name: "desktop_call", description: "Fallback for what the page tools cannot do (native file pickers, OS dialogs, non-browser windows). Text-only, no screenshots. Flow: list_windows, then get_window_state {pid,window_id} to get elements, then click/type_text with the element_token from that result (bare element_index is refused). Also launch_app {name}, bring_to_front, double_click, drag, press_key, hotkey, scroll, invoke_menu, get_screen_size, list_apps. args is a JSON object string.", inputSchema: S({ app: APP, tool: { type: "string", enum: DESKTOP_OK }, args: { type: "string" } }, ["app", "tool"]) },
+  { name: "desktop_call", description: "Fallback for what the page tools cannot do (native file pickers, OS dialogs, non-browser windows). Text-only, no screenshots. Flow: list_windows, then get_window_state {pid,window_id} to get elements, then click/type_text with the element_token from that result (bare element_index is refused). read_text {pid,window_id,element_token} returns the value a field or widget holds now, read the way a person reads it (select all, copy, clipboard), because the accessibility tree does not expose it. Also launch_app {name}, bring_to_front, double_click, drag, press_key, hotkey, scroll, invoke_menu, get_screen_size, list_apps. args is a JSON object string.", inputSchema: S({ app: APP, tool: { type: "string", enum: DESKTOP_OK }, args: { type: "string" } }, ["app", "tool"]) },
   { name: "browser_release", description: "Release the browser for this application when it is finished.", inputSchema: S({ app: APP }, ["app"]) },
 ];
 

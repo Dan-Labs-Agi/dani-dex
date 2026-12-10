@@ -321,6 +321,81 @@ export function createComputerUsePipeline({ call: rawCall, log = () => {}, flags
       `Only continue if the person asked for exactly this, and say in your answer what was committed.`;
   }
 
+  // Reading a value off the screen. Chromium does not put an entry's value in the accessibility
+  // tree, so the tree cannot answer "what is in this field", and that gap is the shared cause under
+  // the tasks that fail on a page rather than on a click: a date, a chosen option, an autocomplete
+  // value, a spinner. The route that works for any widget is the clipboard: focus the element,
+  // select all, copy, read the clipboard.
+  //
+  // A copy that silently does nothing leaves the clipboard holding whatever was there before, and
+  // that reads back as a confident wrong answer: on a 20-episode probe the last 3 episodes all
+  // returned the same earlier episode's value. So the clipboard is seeded with a sentinel first.
+  // If the read comes back as the sentinel, no copy happened and the answer is "unknown", never a
+  // stale value. The person's own clipboard text goes back afterwards.
+  const clipboardText = async () => {
+    try {
+      const r = await call("clipboard_read", { include_text: true });
+      const text = r?.structuredContent?.text;
+      return typeof text === "string" ? text : null;
+    } catch {
+      return null;
+    }
+  };
+
+  async function readText(args) {
+    const target = { pid: args?.pid, window_id: args?.window_id };
+    if (typeof target.pid !== "number" || typeof target.window_id !== "number") {
+      return refused("read_text needs the pid and window_id of the window to read.");
+    }
+    let addressed = typeof args?.element_token === "string" || typeof args?.element_index === "number";
+    // A caller that has a window but no element token can name the field by its label. The tree is
+    // read here, in this pipeline's own session, because a token from someone else's read is refused.
+    if (!addressed && typeof args?.label === "string" && args.label) {
+      // A window that has never been activated exposes only its chrome to the accessibility tree, so
+      // the page's own fields are not in it yet. Activating the window first is what makes them appear.
+      try { await call("bring_to_front", target); } catch {}
+      const snap = await call("get_window_state", { ...target, tree_format: "elements" });
+      const hit = (snap?.structuredContent?.elements ?? []).find((e) => (e.label ?? "") === args.label) ??
+        (snap?.structuredContent?.elements ?? []).find((e) => (e.label ?? "").includes(args.label));
+      if (!hit) return refused(`No element labelled "${args.label.slice(0, 60)}" is in this window now. Read the window and name the field as it is shown.`);
+      args = { ...args, element_token: hit.element_token };
+      addressed = true;
+    }
+    const previous = await clipboardText();
+    try {
+      const focus = addressed
+        ? await call("click", { ...target, element_token: args.element_token, element_index: args.element_index })
+        : await call("bring_to_front", target);
+      if (focus?.isError === true) return focus;
+    } catch (e) {
+      // The driver refuses a click it cannot place (element_bounds_unavailable when the element has
+      // no frame in the current read, for one). That is a refusal to report, not a crash.
+      return refused(`The field could not be focused: ${String(e.message).slice(0, 160)}. Read the window and choose the field again.`);
+    }
+    const sentinel = `dani-read-${Math.random().toString(36).slice(2, 10)}`;
+    const seed = await call("clipboard_write", { text: sentinel });
+    if (seed?.isError === true) {
+      return refused("The clipboard could not be set, so a copy could not be told from a stale clipboard. The value on the screen is unknown.");
+    }
+    await call("press_key", { ...target, key: "ctrl+a" });
+    await call("press_key", { ...target, key: "ctrl+c" });
+    const copied = await clipboardText();
+    if (previous !== null && copied !== null && previous !== copied) await call("clipboard_write", { text: previous });
+    if (copied === null) return refused("The clipboard could not be read, so the value on the screen is unknown.");
+    if (copied === sentinel) {
+      return refused("The copy did not reach the clipboard, so the value on the screen is unknown. The field may not have had focus: read the window, choose the field again, and retry.");
+    }
+    const value = copied.replace(/\r/g, "");
+    const result = { content: [{ type: "text", text: value }], structuredContent: { text: value, source: "clipboard" } };
+    if (!value.trim()) {
+      return withNote(result, "Nothing was on the clipboard after the copy: either the field is empty or the focus was not in it. Read the window and try again.");
+    }
+    if (value.includes("\n")) {
+      return withNote(result, "The copy came back as several lines, so the selection was probably the page rather than the field. The value is in the answer, but check it before relying on it.");
+    }
+    return withNote(result, `Copied from the focused element: ${JSON.stringify(value.length > 80 ? value.slice(0, 80) + "\u2026" : value)}.`);
+  }
+
   function summary() {
     const c = session.counters;
     const held = Object.values(c.refusals).reduce((s, n) => s + n, 0);
@@ -353,6 +428,7 @@ export function createComputerUsePipeline({ call: rawCall, log = () => {}, flags
     const loop = loopRefusal(call_);
     if (identity?.token && call_.arguments) call_.arguments = { ...call_.arguments, element_token: identity.token };
     if (loop) return loop;
+    if (name === "read_text") return readText(call_.arguments);
     const acting = ACTION_TOOLS.has(name);
     if (acting) { session.actions += 1; session.counters.actions += 1; }
     let result;
