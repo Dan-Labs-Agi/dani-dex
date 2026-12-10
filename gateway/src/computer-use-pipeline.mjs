@@ -91,7 +91,24 @@ export function createComputerUsePipeline({ call: rawCall, log = () => {}, flags
   // the next, which turns every read-then-act element click into "older read". One stable session
   // per pipeline keeps the tokens the agent was given usable for the actions it takes with them.
   const sessionId = driverSession ?? `dani-${Math.random().toString(36).slice(2, 10)}`;
-  const call = (name, args) => rawCall(name, { session: sessionId, ...(args ?? {}) });
+  // Delivery ladder. Chromium and Electron refuse synthetic input sent to a window that does not
+  // have the input focus: the background route resolves the accessible and fires its action first,
+  // falls back to the virtual pointer, and answers background_unavailable when neither can reach
+  // the window. The driver's escalation is a foreground click, which takes focus for the duration,
+  // so it is taken only after the background rung is refused, and the fact is recorded.
+  const refusalCode = (e) => {
+    try { return JSON.parse(String(e?.stdout ?? "")).code; } catch { return undefined; }
+  };
+  const call = async (name, args) => {
+    try {
+      return await rawCall(name, { session: sessionId, ...(args ?? {}) });
+    } catch (e) {
+      if (refusalCode(e) !== "background_unavailable" || args?.delivery_mode) throw e;
+      session.counters.foregroundEscalations = (session.counters.foregroundEscalations ?? 0) + 1;
+      session.delivery = "foreground";
+      return rawCall(name, { session: sessionId, ...(args ?? {}), delivery_mode: "foreground" });
+    }
+  };
 
   const on = { stale: true, identity: true, loop: true, effect: true, typing: true, scroll: true, risk: true, evidence: true, ...flags };
   const session = {
@@ -99,7 +116,7 @@ export function createComputerUsePipeline({ call: rawCall, log = () => {}, flags
     staleWindows: new Set(),
     snapshots: new Map(),
     actions: 0,
-    counters: { actions: 0, changed: 0, unchanged: 0, unobserved: 0, refusals: {}, readBacks: 0, addedMs: 0 },
+    counters: { actions: 0, changed: 0, unchanged: 0, unobserved: 0, refusals: {}, readBacks: 0, addedMs: 0, foregroundEscalations: 0 },
     lastUnchanged: null,
     unchangedCount: 0,
   };
@@ -310,9 +327,17 @@ export function createComputerUsePipeline({ call: rawCall, log = () => {}, flags
     else if (on.scroll && name === "scroll") result = await verifiedScroll(call_);
     else if (on.typing && (name === "type_text" || name === "set_value")) result = await verifiedTyping(call_);
     else result = await call(name, args);
+    const delivery = session.delivery ?? "background";
+    session.delivery = null;
     const risk = acting ? riskNote(call_) : null;
-    if (identity?.note) return withNote(risk ? withNote(result, risk) : result, identity.note);
-    return risk ? withNote(result, risk) : result;
+    const deliveryNote = delivery === "foreground"
+      ? "This action was delivered in the foreground: the window refused background input, so it was activated for the duration and the window that had focus was restored afterwards."
+      : null;
+    let out = result;
+    if (risk) out = withNote(out, risk);
+    if (identity?.note) out = withNote(out, identity.note);
+    if (deliveryNote) out = withNote(out, deliveryNote);
+    return out;
   }
 
   return { run, summary, counters: () => ({ ...session.counters, refusals: { ...session.counters.refusals } }), text: (r) => textOf(r) };
