@@ -157,6 +157,30 @@
       "featured": false
     },
     {
+      "slug": "credits-triage",
+      "category": "research",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "credits-application",
+      "category": "documents",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "credits-followup",
+      "category": "productivity",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "credits-activation",
+      "category": "productivity",
+      "source": "openbot",
+      "featured": false
+    },
+    {
       "slug": "campaign-analysis",
       "category": "data-analytics",
       "source": "openbot",

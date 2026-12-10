@@ -169,6 +169,10 @@ linux:
       to: remote-desktop-runtime
     - from: build/cua-driver/linux/${arch}
       to: cua-driver/linux/${arch}
+    - from: native/input-tap-linux/dani_input_tap.py
+      to: input-tap/dani-input-tap
+    - from: native/input-tap-linux/atspi_probe.py
+      to: input-tap/atspi_probe.py
   syncDesktopName: true
   target:
     - target: AppImage

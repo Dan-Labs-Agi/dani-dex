@@ -6,7 +6,7 @@ export const messages = defineMessages("status.provider", {
   "status.provider.updateWaiting": "The update starts when the current turn ends.",
   "status.provider.confirmContinue": "Continue",
   "status.provider.confirmCancel": "Cancel",
-  "status.provider.freeRouteName": "Dani Free Auto",
+  "status.provider.freeRouteName": "Dani Proxy",
   "status.provider.retryUnreachable": "{provider} cannot connect to its server. Retry {attempt} of {maxAttempts}.",
   "status.provider.retryServerError":
     "The {provider} server is busy or has an error. Retry {attempt} of {maxAttempts}.",

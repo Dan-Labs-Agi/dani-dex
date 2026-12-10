@@ -1,3 +1,4 @@
+import type { AgentSlackIdentity } from "@openbot/contracts/agent-slack-identity";
 import {
   type AgentBrowserProfile,
   agentAutomationAllowed,
@@ -29,6 +30,7 @@ import SharedAgentSettingsPanel, {
   type AgentNotificationLevelOptions,
   type AgentSettingsPanelProps as SharedAgentSettingsPanelProps,
 } from "@openbot/ui/features/conversation/AgentSettingsPanel";
+import { AgentSlackSettings } from "@openbot/ui/features/conversation/AgentSlackSettings";
 import type { AgentSettingLinkId, AgentSettingReveal } from "@openbot/ui/features/conversation/agent-setting-links";
 import { agentFilesLinkValue } from "@openbot/ui/features/files/AgentFilesView";
 import { useText } from "@openbot/ui/text";
@@ -78,6 +80,8 @@ interface AgentSettingsPanelProps
   memoryLimit?: number | undefined;
   adminCalls?: ConversationRuntime["admin"] | undefined;
   onPublish?: (() => void) | undefined;
+  /** The agent's own Slack bot. Absent when the host has no relay, and then the section is not shown. */
+  slack?: { identity: AgentSlackIdentity; busy?: boolean; onAdd: () => void; onRemove: () => void } | undefined;
   onOpenUsage?: ((trigger: HTMLButtonElement) => void) | undefined;
   onOpenApps?: (() => void) | undefined;
   onWidthChange: (width: number) => void;
@@ -612,6 +616,16 @@ export default function AgentSettingsPanel(props: AgentSettingsPanelProps) {
                 />
               </Show>
             </SettingsLinkGroup>
+          </Show>
+          <Show when={props.slack}>
+            {(slack) => (
+              <AgentSlackSettings
+                identity={slack().identity}
+                busy={slack().busy ?? false}
+                onAdd={slack().onAdd}
+                onRemove={slack().onRemove}
+              />
+            )}
           </Show>
         </>
       }

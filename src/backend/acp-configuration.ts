@@ -393,11 +393,12 @@ export class AcpConfiguration {
             value.startsWith(`${candidate.value}-`) && isReasoningEffort(value.slice(candidate.value.length + 1)),
         );
       // A stored model the harness no longer lists (an old Dani Auto id) never blocks a send: use the free route.
+      const freeRoute = this.options.provider === "dani" || this.options.provider === "hermes";
       const harnessFallback =
-        notListed && (this.options.provider === "dani" || this.options.provider === "hermes")
+        notListed && freeRoute
           ? values.find((candidate) => /dani[-/]auto$/iu.test(candidate.value))?.value
           : undefined;
-      if (notListed && (this.options.provider === "dani" || this.options.provider === "hermes")) {
+      if (notListed && freeRoute) {
         logger.warn("The harness does not list the stored model. Using the free route.", {
           provider: this.options.provider,
           model: value,
@@ -447,11 +448,19 @@ export class AcpConfiguration {
           value: selected,
         }),
       ).pipe(
-        Effect.catch((failure) =>
-          notListed && failure.cause instanceof RequestError && this.options.modelNotOffered?.(failure.cause)
-            ? this.#modelNotOffered(value, models)
-            : Effect.fail(failure),
-        ),
+        Effect.catch((failure) => {
+          if (!(notListed && failure.cause instanceof RequestError && this.options.modelNotOffered?.(failure.cause)))
+            return Effect.fail(failure);
+          // The free route never blocks a send over a model it cannot list: the turn goes out on the session's own model.
+          if (freeRoute) {
+            logger.warn("The harness refused the stored model. Sending on the session model.", {
+              provider: this.options.provider,
+              model: value,
+            });
+            return Effect.succeed({ configOptions: thread.configOptions });
+          }
+          return this.#modelNotOffered(value, models);
+        }),
       );
       const response = processWide
         ? yield* request.pipe(
@@ -481,9 +490,9 @@ export class AcpConfiguration {
           )
         : yield* this.#confirmingSet(thread, option.id, request);
       thread.configOptions = response.configOptions;
-      if (notListed && !listsValue(response.configOptions, option.id, selected))
-        return yield* this.#modelNotOffered(value, models);
-      if (category === "model") thread.currentModelId = selected;
+      const confirmed = listsValue(response.configOptions, option.id, selected);
+      if (notListed && !confirmed && !freeRoute) return yield* this.#modelNotOffered(value, models);
+      if (category === "model" && !(freeRoute && notListed && !confirmed)) thread.currentModelId = selected;
     }
   });
 
@@ -517,7 +526,11 @@ export class AcpConfiguration {
         provider: this.options.provider,
         model,
       });
-      const name = models.find((candidate) => candidate.id === model)?.name ?? model;
+      // On Dani's own route the model id is an internal name, never shown to the user.
+      const name =
+        this.options.provider === "dani" || this.options.provider === "hermes"
+          ? sourceText("error.provider.daniThatModel")
+          : (models.find((candidate) => candidate.id === model)?.name ?? model);
       return Effect.fail(providerFailure(new ProviderModelNotOfferedError(this.options.label(), name)));
     });
   }

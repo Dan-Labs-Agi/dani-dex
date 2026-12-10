@@ -778,6 +778,14 @@ function daniModelEnvironment(context: ProviderClientContext): Readonly<Record<s
   );
 }
 
+/** The profile check spawn: the same single managed config as a turn spawn. */
+function profileModelEnvironment(context: ProviderClientContext): Readonly<Record<string, string>> {
+  const model = daniModelEnvironment(context);
+  return model.HERMES_MANAGED_DIR
+    ? model
+    : hermesSettingsEnvironment(process.env, context.providerStateDirectory, hermesEndpoints(context));
+}
+
 export const BUILT_IN_PROVIDER_DRIVERS: readonly BuiltInProviderDriver[] = [
   {
     id: "pi",
@@ -1585,7 +1593,13 @@ export const BUILT_IN_PROVIDER_DRIVERS: readonly BuiltInProviderDriver[] = [
                 }),
             }
           : {}),
-        extraEnv: () => ({ ...daniModelEnvironment(context), ...context.agentEnvironment?.() }),
+        // The app's own Hermes home, so this instance gets its own gateway. Without it the turn goes to the shared
+        // home's gateway, which belongs to whichever instance started first and carries that instance's endpoints.
+        extraEnv: () => ({
+          ...daniModelEnvironment(context),
+          ...hermesIsolationEnvironment({ ...process.env, ...context.agentEnvironment?.() }, context.providerStateDirectory),
+          ...context.agentEnvironment?.(),
+        }),
         signInMessage: sourceText("error.provider.hermesSignIn"),
         authenticate: requireHermesProvider,
         servesModel: context.servesModel,
@@ -1604,7 +1618,11 @@ export const BUILT_IN_PROVIDER_DRIVERS: readonly BuiltInProviderDriver[] = [
         profileGeneration: true,
         env: {},
         // Same environment as a turn spawn: a check spawn without the managed endpoints fails at initialize.
-        extraEnv: () => ({ ...daniModelEnvironment(context), ...context.agentEnvironment?.() }),
+        extraEnv: () => ({
+          ...daniModelEnvironment(context),
+          ...hermesIsolationEnvironment({ ...process.env, ...context.agentEnvironment?.() }, context.providerStateDirectory),
+          ...context.agentEnvironment?.(),
+        }),
         signInMessage: sourceText("error.provider.hermesSignIn"),
         authenticate: requireHermesProvider,
         servesModel: context.servesModel,
@@ -1644,14 +1662,18 @@ export const BUILT_IN_PROVIDER_DRIVERS: readonly BuiltInProviderDriver[] = [
           : {}),
         extraEnv: () => {
           const agentEnvironment = context.agentEnvironment?.() ?? {};
+          // One managed config: the model route carries the endpoints too. A second HERMES_MANAGED_DIR would replace it.
+          const model = daniModelEnvironment(context);
           return {
             // The same managed model route Dani uses: without a configured provider Hermes offers only its setup method.
-            ...daniModelEnvironment(context),
-            ...hermesSettingsEnvironment(
-              { ...process.env, ...agentEnvironment },
-              context.providerStateDirectory,
-              hermesEndpoints(context),
-            ),
+            ...model,
+            ...(model.HERMES_MANAGED_DIR
+              ? {}
+              : hermesSettingsEnvironment(
+                  { ...process.env, ...agentEnvironment },
+                  context.providerStateDirectory,
+                  hermesEndpoints(context),
+                )),
             ...hermesIsolationEnvironment({ ...process.env, ...agentEnvironment }, context.providerStateDirectory),
             ...agentEnvironment,
           };
@@ -1674,8 +1696,7 @@ export const BUILT_IN_PROVIDER_DRIVERS: readonly BuiltInProviderDriver[] = [
         profileGeneration: true,
         env: {},
         extraEnv: () => ({
-          ...daniModelEnvironment(context),
-          ...hermesSettingsEnvironment(process.env, context.providerStateDirectory, hermesEndpoints(context)),
+          ...profileModelEnvironment(context),
           ...hermesIsolationEnvironment(process.env, context.providerStateDirectory),
         }),
         signInMessage: sourceText("error.provider.hermesSignIn"),

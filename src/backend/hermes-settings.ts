@@ -5,6 +5,8 @@ import { isDynamicRecord } from "@openbot/contracts/runtime-values";
 import { createOpenBotLogger } from "@openbot/logging";
 import { isMap, parse as parseYaml, parseDocument, stringify as stringifyYaml } from "yaml";
 import { homeSkillRoot } from "./home-skills";
+import { syncSharedHermesAuth } from "./hermes-auth-sync";
+import { ensureModelDefault } from "./hermes-model-default";
 import { HERMES_SHARED_ROOT_ENV, hermesHome, hermesSharedRoot } from "./process-confinement";
 
 const logger = createOpenBotLogger("provider-runtime");
@@ -111,6 +113,8 @@ export function hermesIsolationEnvironment(
     return {};
   }
   ensureUserExternalSkillsDir(join(home, "config.yaml"), homeSkillRoot());
+  ensureModelDefault(join(home, "config.yaml"));
+  syncSharedHermesAuth(hermesSharedRoot(env), home);
   return { HERMES_HOME: home, [HERMES_SHARED_ROOT_ENV]: hermesSharedRoot(env) };
 }
 

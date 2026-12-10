@@ -153,7 +153,7 @@ export const messages = defineMessages("customProvider", {
   "customProvider.detected.hide": "Hide {name}",
   "customProvider.detected.showHidden": "Show hidden ({count})",
 
-  "customProvider.freeRoute.title": "Dani Free Auto",
+  "customProvider.freeRoute.title": "Dani Proxy",
   "customProvider.freeRoute.description": "The free route picks the model for you. Choose which free service it uses first.",
   "customProvider.freeRoute.auto": "Automatic",
   "customProvider.freeRoute.opencode": "OpenCode",

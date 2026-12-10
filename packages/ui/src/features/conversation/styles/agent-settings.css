@@ -1530,3 +1530,21 @@
 .agent-settings-page [data-search-match] {
   background: var(--openbot-bg-control-active);
 }
+
+.agent-slack-settings {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--openbot-space-1);
+  padding: 8px 12px 12px;
+}
+
+.agent-slack-title {
+  margin: 0;
+}
+
+.agent-slack-name,
+.agent-slack-hint,
+.agent-slack-status {
+  margin: 0;
+}

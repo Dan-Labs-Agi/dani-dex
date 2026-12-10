@@ -1,6 +1,5 @@
 import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
 import { isAvatarHue, isAvatarSeed } from "@openbot/contracts/ipc";
-import { TEAM_SHARED_RULES } from "@openbot/contracts/team-templates";
 import {
   BLUEPRINT_PROMPT_MAX,
   TEAM_BLUEPRINT_SCHEMA_VERSION,
@@ -9,6 +8,7 @@ import {
   type TeamBlueprintHandoff,
   type TeamBlueprintInput,
 } from "@openbot/contracts/team-blueprint";
+import { TEAM_SHARED_RULES } from "@openbot/contracts/team-templates";
 
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/u;
 const VERSION = /^\d+\.\d+\.\d+$/u;
@@ -49,12 +49,14 @@ export function validateTeamBlueprint(value: unknown, knownSkills: ReadonlySet<s
   const errors: string[] = [];
   const fail = (message: string) => void errors.push(message);
   if (!isRecord(value)) return { errors: ["The template is not an object."] };
-  if (value.schemaVersion !== TEAM_BLUEPRINT_SCHEMA_VERSION) fail(`schemaVersion must be ${TEAM_BLUEPRINT_SCHEMA_VERSION}.`);
+  if (value.schemaVersion !== TEAM_BLUEPRINT_SCHEMA_VERSION)
+    fail(`schemaVersion must be ${TEAM_BLUEPRINT_SCHEMA_VERSION}.`);
   if (!text(value.id) || !SLUG.test(value.id)) fail("id must be a lowercase slug.");
   if (!text(value.version) || !VERSION.test(value.version)) fail("version must look like 1.0.0.");
   for (const key of ["name", "tagline", "firstBrief"] as const) if (!text(value[key])) fail(`${key} is required.`);
   if (!textList(value.tags)) fail("tags must be a list of text.");
-  if (!textList(value.guardrails) || value.guardrails.length === 0) fail("guardrails must list what needs the user's yes.");
+  if (!textList(value.guardrails) || value.guardrails.length === 0)
+    fail("guardrails must list what needs the user's yes.");
   const provenance = value.provenance;
   if (!isRecord(provenance) || !text(provenance.source) || !text(provenance.proven))
     fail("provenance needs source and proven: who ran this workflow and what it produced.");
@@ -63,7 +65,8 @@ export function validateTeamBlueprint(value: unknown, knownSkills: ReadonlySet<s
   if (!Array.isArray(value.inputs)) fail("inputs must be a list.");
   else
     for (const input of value.inputs as TeamBlueprintInput[]) {
-      if (!isRecord(input) || !text(input.key) || !SLUG.test(input.key) || !text(input.label)) fail("Each input needs a slug key and a label.");
+      if (!isRecord(input) || !text(input.key) || !SLUG.test(input.key) || !text(input.label))
+        fail("Each input needs a slug key and a label.");
       else if (inputKeys.has(input.key)) fail(`Input ${input.key} is listed twice.`);
       else inputKeys.add(input.key);
     }
@@ -79,13 +82,17 @@ export function validateTeamBlueprint(value: unknown, knownSkills: ReadonlySet<s
       }
       if (agentKeys.has(agent.key)) fail(`Agent ${agent.key} is listed twice.`);
       agentKeys.add(agent.key);
-      for (const key of ["name", "title", "prompt"] as const) if (!text(agent[key])) fail(`Agent ${agent.key}: ${key} is required.`);
+      for (const key of ["name", "title", "prompt"] as const)
+        if (!text(agent[key])) fail(`Agent ${agent.key}: ${key} is required.`);
       if (text(agent.prompt) && agent.prompt.length > BLUEPRINT_PROMPT_MAX)
         fail(`Agent ${agent.key}: prompt is over ${BLUEPRINT_PROMPT_MAX} characters.`);
       if (text(agent.name) && agent.name.length > INPUT_LIMITS.agentName) fail(`Agent ${agent.key}: name is too long.`);
-      if (text(agent.title) && agent.title.length > INPUT_LIMITS.agentTitle) fail(`Agent ${agent.key}: title is too long.`);
-      if (!isAvatarSeed(agent.avatarSeed) || !isAvatarHue(agent.avatarHue)) fail(`Agent ${agent.key}: avatarSeed or avatarHue is not valid.`);
-      if (agent.access !== "workspace" && agent.access !== "full") fail(`Agent ${agent.key}: access must be workspace or full.`);
+      if (text(agent.title) && agent.title.length > INPUT_LIMITS.agentTitle)
+        fail(`Agent ${agent.key}: title is too long.`);
+      if (!isAvatarSeed(agent.avatarSeed) || !isAvatarHue(agent.avatarHue))
+        fail(`Agent ${agent.key}: avatarSeed or avatarHue is not valid.`);
+      if (agent.access !== "workspace" && agent.access !== "full")
+        fail(`Agent ${agent.key}: access must be workspace or full.`);
       if (typeof agent.computerUse !== "boolean") fail(`Agent ${agent.key}: computerUse must be true or false.`);
       if (!textList(agent.skills)) fail(`Agent ${agent.key}: skills must be a list of slugs.`);
       else
@@ -107,7 +114,9 @@ export function validateTeamBlueprint(value: unknown, knownSkills: ReadonlySet<s
       if (!isRecord(handoff) || !agentKeys.has(String(handoff.from)) || !agentKeys.has(String(handoff.to)))
         fail("Each handoff must run between two agent keys.");
       else if (handoff.from === handoff.to) fail(`Handoff ${handoff.from} -> ${handoff.to} hands work to itself.`);
-      else for (const key of ["trigger", "artifact", "doneWhen"] as const) if (!text(handoff[key])) fail(`Handoff ${handoff.from} -> ${handoff.to}: ${key} is required.`);
+      else
+        for (const key of ["trigger", "artifact", "doneWhen"] as const)
+          if (!text(handoff[key])) fail(`Handoff ${handoff.from} -> ${handoff.to}: ${key} is required.`);
     }
 
   if (errors.length === 0) {
@@ -140,7 +149,13 @@ export interface TeamInstallPort {
     access: "workspace" | "full";
     computerUse: boolean;
   }): Promise<string>;
-  createChannel(input: { name: string; instructions: string; memberAgentIds: string[]; leadAgentId: string; isolated: boolean }): Promise<string>;
+  createChannel(input: {
+    name: string;
+    instructions: string;
+    memberAgentIds: string[];
+    leadAgentId: string;
+    isolated: boolean;
+  }): Promise<string>;
   post(channelId: string, leadAgentId: string, message: string): Promise<void>;
 }
 
@@ -154,10 +169,19 @@ export interface InstalledTeam {
 /** One member's description: its job filled with the inputs, then the rules every teammate follows. */
 export function memberDescription(job: string, skills: readonly string[], template: TeamBlueprint): string {
   // Every agent already sees the shared skills folder, so the description only names the skills to reach for.
-  const lines = [job, "", `Skills to use from your skills folder: ${skills.join(", ")}.`, "", `You are part of the team "${template.name}". Work happens in its channel.`, "", "Rules every teammate follows:"];
+  const lines = [
+    job,
+    "",
+    `Skills to use from your skills folder: ${skills.join(", ")}.`,
+    "",
+    `You are part of the team "${template.name}". Work happens in its channel.`,
+    "",
+    "Rules every teammate follows:",
+  ];
   lines.push(...TEAM_SHARED_RULES.map((rule) => `- ${rule}`));
   const description = lines.join("\n");
-  if (description.length > INPUT_LIMITS.agentDescription) throw new Error("A member's description is too long once inputs are filled.");
+  if (description.length > INPUT_LIMITS.agentDescription)
+    throw new Error("A member's description is too long once inputs are filled.");
   return description;
 }
 
@@ -165,7 +189,10 @@ export function memberDescription(job: string, skills: readonly string[], templa
 export function roomRules(template: TeamBlueprint): string {
   const names = new Map(template.agents.map((agent) => [agent.key, agent.name]));
   const handoffs = template.handoffs
-    .map((h) => `- ${names.get(h.from)} -> ${names.get(h.to)}: when ${h.trigger}. Pass: ${h.artifact}. Done when: ${h.doneWhen}.`)
+    .map(
+      (h) =>
+        `- ${names.get(h.from)} -> ${names.get(h.to)}: when ${h.trigger}. Pass: ${h.artifact}. Done when: ${h.doneWhen}.`,
+    )
     .join("\n");
   const guardrails = template.guardrails.map((line) => `- ${line}`).join("\n");
   return `${template.channel.instructions}\n\nHandoffs:\n${handoffs}\n\nAlways ask the user first:\n${guardrails}`;
@@ -212,6 +239,9 @@ export async function installTeam(
     return { templateId: template.id, version: template.version, channelId, agentIds };
   } catch (error) {
     const made = Object.keys(agentIds).join(", ") || "nothing";
-    throw new Error(`The team was not finished. Already created: ${made}. ${error instanceof Error ? error.message : String(error)}`, { cause: error });
+    throw new Error(
+      `The team was not finished. Already created: ${made}. ${error instanceof Error ? error.message : String(error)}`,
+      { cause: error },
+    );
   }
 }

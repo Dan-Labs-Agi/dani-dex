@@ -1,4 +1,4 @@
-import { buttonVariants, ItemGroup, SettingsSection, Text } from "@openbot/ui";
+import { Button, ItemGroup, SettingsSection, Text } from "@openbot/ui";
 import { For, Show } from "solid-js";
 import { useText } from "../../text";
 
@@ -41,16 +41,17 @@ export function FreeRouteSourceSetting(props: FreeRouteSourceSettingProps) {
         <div role="radiogroup" aria-label={t("customProvider.freeRoute.title")}>
           <For each={FREE_ROUTE_SOURCE_CHOICES}>
             {(choice) => (
-              <button
+              <Button
                 type="button"
-                class={buttonVariants({ variant: props.value === choice ? "default" : "outline", size: "xs" })}
+                variant={props.value === choice ? "default" : "outline"}
+                size="xs"
                 role="radio"
                 aria-checked={props.value === choice ? "true" : "false"}
                 disabled={props.busy === true}
                 onClick={() => props.value !== choice && props.onChange(choice)}
               >
                 {label(choice)}
-              </button>
+              </Button>
             )}
           </For>
         </div>

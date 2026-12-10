@@ -56,9 +56,35 @@ describe("InputTapService", () => {
     await service.stop();
   });
 
-  it("is unsupported off macOS", async () => {
-    const { store, service } = await setup([], "linux");
-    const trace = await store.start("Linux");
+  it("is unsupported on Windows for now", async () => {
+    const { store, service } = await setup([], "win32");
+    const trace = await store.start("Windows");
     expect((await service.start(trace.id)).state).toBe("unsupported");
+  });
+
+  it("captures on Linux with the same line protocol", async () => {
+    const { store, service } = await setup(
+      [{ t: "ready" }, { t: "click", button: "left", double: false, x: 12, y: 34, app: "gedit", window: "Untitled" }],
+      "linux",
+    );
+    const trace = await store.start("Linux");
+    expect((await service.start(trace.id)).state).toBe("capturing");
+    await new Promise((resolve) => setTimeout(resolve, 400));
+    await service.stop();
+    const saved = await store.get(trace.id);
+    expect(saved.steps[0]).toMatchObject({
+      action: "click",
+      app: "gedit",
+      window: "Untitled",
+      target: { x: 12, y: 34 },
+    });
+  });
+
+  it("reports a Wayland session as unsupported with the reason", async () => {
+    const { store, service } = await setup([{ t: "error", reason: "wayland_unsupported" }], "linux");
+    const trace = await store.start("Wayland");
+    const status = await service.start(trace.id);
+    expect(status).toMatchObject({ state: "unsupported", reason: "wayland_unsupported" });
+    await service.stop();
   });
 });

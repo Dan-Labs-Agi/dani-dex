@@ -232,6 +232,7 @@ import { CreditsDesktopService } from "./credits-service";
 import { createCrmPreferenceStore, crmSettingsStore } from "./crm-preference-store";
 import { CuaDriverActionTap } from "./cua-driver-action-tap";
 import { isSupportedCuaDriverTarget, resolveCuaDriver } from "./cua-driver-artifact";
+import { replayDesktopTeach } from "../backend/teach-desktop-replay";
 import { CuaDriverDaemonClient } from "./cua-driver-daemon-client";
 import {
   CuaDriverRuntime,
@@ -2380,8 +2381,11 @@ export async function createApplicationServices({
     nearWallet,
     agentApiKeys,
     localSkillTools: () =>
-      localSkillTools(skills, (agentId, tabId, trace, parameters) =>
-        runCauseEffect(browser.replayTeach(agentId, tabId, trace, parameters)),
+      localSkillTools(
+        skills,
+        (agentId, tabId, trace, parameters) => runCauseEffect(browser.replayTeach(agentId, tabId, trace, parameters)),
+        (trace, parameters) =>
+          replayDesktopTeach(trace, parameters, (name, args) => Effect.runPromise(computerUseReads.callTool(name, args))),
       ),
     browserProfiles: () => agentBrowserProfiles,
     clientBrowser,
