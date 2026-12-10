@@ -170,6 +170,8 @@ export const messages = defineMessages("provider", {
   "provider.picker.groupProvider": "Dani Provider",
   "provider.picker.modelOne": "Model 1",
   "provider.picker.modelTwo": "Model 2",
+  "provider.picker.routeOne": "Dani Auto, OpenCode + Kilocode",
+  "provider.picker.routeTwo": "Free AI, 5 APIs as fallback, cloud",
   "provider.picker.noModelsYet": "Nothing is set up here yet.",
   "provider.picker.proxyOne": "Dani One",
   "provider.picker.proxyTwo": "Dani Two",

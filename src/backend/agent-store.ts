@@ -36,6 +36,7 @@ import {
   type AvatarColor,
   type AvatarHue,
   type AvatarImageInput,
+  agentProviderName,
   type BusyMessageMode,
   type CreateAgentInput,
   DEFAULT_AGENT_ACCESS,
@@ -44,9 +45,6 @@ import {
   type DuplicateAgentResult,
   decodeAgentProfileDraft,
   decodeSaveAgentProfileResult,
-  agentProviderName,
-  defaultProviderModel,
-  isStandaloneBlockedProvider,
   isAgentAccess,
   isAgentAdditionalFolders,
   isAgentBackupModels,
@@ -65,6 +63,7 @@ import {
   isProviderAccountId,
   isReasoningEffort,
   isSidebarLayoutSnapshot,
+  isStandaloneBlockedProvider,
   nearestAvatarHue,
   providerForLegacyModel,
   type SaveAgentProfileResult,
@@ -76,6 +75,7 @@ import { isGeneratedAgentId, isUuidV4, legacyAgentId } from "@openbot/contracts/
 import { sourceText } from "@openbot/i18n/source";
 import { createOpenBotLogger, toLogValue } from "@openbot/logging";
 import { Effect, Result, Semaphore, Stream } from "effect";
+import { defaultModelFor } from "./agent/default-model";
 import { ProfileCreationRecovery } from "./agent/profile-creation-recovery";
 import { isEmptyStoredFile, isHeldTargetError, parseStoredJson, writeFileAtomically } from "./atomic-json-file";
 import { automationRoot } from "./automation-command";
@@ -1965,7 +1965,12 @@ function readStoredAgent(value: unknown): ReadStoredAgent | UnreadableStoredAgen
       : reset("provider", undefined);
   const model = isAgentModel(value.model)
     ? value.model
-    : reset("model", provider === undefined ? DEFAULT_AGENT_MODEL : defaultProviderModel(provider));
+    : reset(
+        "model",
+        provider === undefined
+          ? DEFAULT_AGENT_MODEL
+          : defaultModelFor(provider, typeof value.model === "string" ? value.model : null),
+      );
   const access =
     value.access === undefined || isAgentAccess(value.access) ? value.access : reset("access", DEFAULT_AGENT_ACCESS);
   const additionalFolders =
@@ -2189,7 +2194,7 @@ export function moveToHermes(agent: Pick<StoredAgent, "provider" | "model" | "ha
   // The "hermes" row is this same harness under its upstream id: nothing to tell the user.
   if (agent.provider !== "hermes") agent.harnessSwitchedFrom = agentProviderName(agent.provider);
   agent.provider = "dani";
-  agent.model = defaultProviderModel("dani");
+  agent.model = defaultModelFor("dani", agent.model);
 }
 
 function normalizeStoredAgent(agent: PersistedStoredAgent): StoredAgent {
