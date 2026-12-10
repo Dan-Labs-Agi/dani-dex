@@ -8,12 +8,34 @@
 // Shape of a call:  call(name, args) -> { content: [{type:"text",text}], structuredContent?: {...}, isError?: true }
 import { createHash } from "node:crypto";
 
+/**
+ * Rule: a payload that does not carry what the code assumes reads as a confident negative, never as
+ * an error. Before trusting any verdict built from a payload, assert the field you depend on is
+ * there, and when it is not, say "could not check" rather than "no".
+ *
+ * Three times in one night, in three different places, the same mistake:
+ *  - A window read asked for the default tree and got compact Markdown, which carries no elements
+ *    array. The effect check compared two empty fingerprints and reported "unobserved" for actions
+ *    that had plainly worked.
+ *  - A harness handed the pipeline the driver's payload without the MCP envelope it expects, so
+ *    structuredContent was undefined and a window with four addressable elements read as empty.
+ *  - Chromium exposes no value for an entry, so the typing check compared a string that was never
+ *    there and reported the field unreadable for text that had landed.
+ *
+ * The habit that catches all three: print the payload, check the field exists, and never let a
+ * missing field become a negative answer. The same rule applies to any capability the platform
+ * does not have: verify_state answers "unknown" rather than "unsatisfied" for the same reason, and
+ * an unknown is not a pass.
+ */
+
+
 const ACTION_TOOLS = new Set(["click", "double_click", "right_click", "type_text", "set_value", "press_key", "hotkey", "scroll", "drag", "move_cursor", "launch_app", "bring_to_front"]);
 const CLICK_TOOLS = new Set(["click", "double_click", "right_click"]);
 // Typing is checked by reading the field, not the window: a window fingerprint leaves out what a field holds.
 const VERIFIED_ACTIONS = new Set(["click", "double_click", "right_click", "press_key", "hotkey"]);
 const ADDRESSING = new Set(["pid", "window_id", "element_token", "element_index", "snapshot_id", "session"]);
 const ACTION_LIMIT = Number(process.env.DANI_CUA_ACTION_LIMIT ?? 120);
+
 const READ_TIMEOUT_MS = Number(process.env.DANI_CUA_READ_TIMEOUT_MS ?? 8000);
 
 const FINAL_WORDS = /\b(delete|remove|pay|payment|purchase|buy now|place order|confirm|submit|send|publish|transfer|unsubscribe|cancel (my|the) (plan|subscription)|book now|apply now|sign now|agree and continue)\b/i;

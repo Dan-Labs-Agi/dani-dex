@@ -1,0 +1,18 @@
+<!doctype html>
+<title>CUA-FLOW</title>
+<h2>Browser flow fixture</h2>
+<div id="log" style="font-size:20px;font-family:monospace">LOG</div>
+<script>
+  function add(s) {
+    var log = document.getElementById('log');
+    log.textContent = log.textContent + ' | ' + s;
+  }
+</script>
+<p>
+  <input id="name" aria-label="Name field" oninput="add('typed ' + this.value)" style="font-size:22px;padding:8px">
+</p>
+<p>
+  <button aria-label="One" onclick="add('clicked One')" style="font-size:22px;padding:14px 28px">One</button>
+  <button aria-label="Two" onclick="add('clicked Two')" style="font-size:22px;padding:14px 28px">Two</button>
+  <button aria-label="Three" onclick="add('clicked Three')" style="font-size:22px;padding:14px 28px">Three</button>
+</p>
