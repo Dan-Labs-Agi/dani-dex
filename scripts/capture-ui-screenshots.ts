@@ -112,41 +112,83 @@ try {
   }
   console.log("mounted:", mounted);
 
+  const dumpUi = async (label: string) => {
+    const info = await main
+      .evaluate(() => ({
+        text: (document.body?.innerText ?? "").slice(0, 1200),
+        buttons: Array.from(document.querySelectorAll("button,[role=button]"))
+          .map((b) => (b.textContent ?? "").trim().slice(0, 40))
+          .filter(Boolean)
+          .slice(0, 40),
+        tabs: Array.from(document.querySelectorAll("[role=tab]"))
+          .map((t) => (t.textContent ?? "").trim().slice(0, 40))
+          .filter(Boolean),
+      }))
+      .catch(() => ({ text: "", buttons: [], tabs: [] }));
+    console.log(`UI[${label}] text=${JSON.stringify(info.text.slice(0, 700))}`);
+    console.log(`UI[${label}] buttons=${JSON.stringify(info.buttons)}`);
+    console.log(`UI[${label}] tabs=${JSON.stringify(info.tabs)}`);
+  };
+
   try {
-    const settingsButton = main.getByRole("button", { name: /^Settings/i }).first();
-    if ((await settingsButton.count()) > 0 && (await settingsButton.isVisible())) {
-      await settingsButton.click();
-    } else {
-      await main.keyboard.press("Control+Comma");
+    for (let step = 0; step < 8; step += 1) {
+      const advanced = await main
+        .evaluate(() => {
+          const labels = [/^Continue$/i, /^Get started$/i, /^Skip$/i, /^Not now$/i, /^Maybe later$/i, /^Continue without/i];
+          const nodes = Array.from(document.querySelectorAll<HTMLElement>("button,[role=button]"));
+          const target = nodes.find((n) => labels.some((re) => re.test((n.textContent ?? "").trim())) && n.offsetParent !== null);
+          if (!target) return false;
+          target.click();
+          return true;
+        })
+        .catch(() => false);
+      if (!advanced) break;
+      console.log(`onboarding step ${step + 1} advanced`);
+      await main.waitForTimeout(2_500);
     }
+    await main.waitForTimeout(2_000);
+    await dumpUi("after-onboarding");
+    await main.screenshot({ path: "shots/00-after-onboarding.png" });
+
+    let opened = false;
+    for (const attempt of ["Control+Comma", "button", "menu"] as const) {
+      if (attempt === "Control+Comma") {
+        await main.keyboard.press("Control+Comma");
+      } else if (attempt === "button") {
+        const b = main.getByRole("button", { name: /^Settings/i }).first();
+        if ((await b.count()) > 0 && (await b.isVisible().catch(() => false))) await b.click();
+      } else {
+        await main.evaluate(() => {
+          const nodes = Array.from(document.querySelectorAll<HTMLElement>("button,[role=button],[role=menuitem]"));
+          const target = nodes.find((n) => /settings/i.test(n.textContent ?? "") && n.offsetParent !== null);
+          if (target) target.click();
+        });
+      }
+      await main.waitForTimeout(2_500);
+      if ((await main.locator('[data-settings-row="settings.notch.idle.title"]').count()) > 0) {
+        opened = true;
+        console.log("settings panel open via", attempt);
+        break;
+      }
+      await dumpUi(`settings-attempt-${attempt}`);
+    }
+    if (!opened) {
+      await main.screenshot({ path: "shots/00-settings-unreachable.png" });
+      throw new Error("settings panel never opened; see UI dumps");
+    }
+
     const tab = main.getByRole("tab", { name: "Dynamic Island", exact: true }).first();
     if (await tab.isVisible().catch(() => false)) {
       await tab.click();
     } else {
-      const alt = main.getByText("Dynamic Island", { exact: true }).first();
-      if (await alt.count()) await alt.click();
+      await main.evaluate(() => {
+        const nodes = Array.from(document.querySelectorAll<HTMLElement>('[role=tab],button,a'));
+        const target = nodes.find((n) => /dynamic island/i.test(n.textContent ?? "") && n.offsetParent !== null);
+        if (target) target.click();
+      });
     }
-    await main.waitForTimeout(2_000);
-
-    const setRow = async (key: string, want: boolean) => {
-      const row = main.locator(`[data-settings-row="${key}"]`).first();
-      await row.waitFor({ state: "visible", timeout: 30_000 });
-      const sw = row.getByRole("switch").first();
-      const control = (await sw.count()) > 0 ? sw : row.locator('input[type="checkbox"]').first();
-      const isOn = async () => {
-        const aria = await control.getAttribute("aria-checked").catch(() => null);
-        if (aria !== null) return aria === "true";
-        return await control.isChecked().catch(() => false);
-      };
-      const before = await isOn();
-      if (before !== want) {
-        await control.click({ force: true });
-        await main.waitForTimeout(1_200);
-      }
-      const after = await isOn();
-      console.log(`row ${key}: ${before} -> ${after} (want ${want})`);
-      return after;
-    };
+    await main.waitForTimeout(2_500);
+    await dumpUi("island-tab");
 
     await setRow("settings.notch.show.titleTopOfScreen", true);
     await setRow("settings.notch.idle.title", true);
