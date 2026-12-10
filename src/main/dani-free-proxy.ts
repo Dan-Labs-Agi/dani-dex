@@ -104,7 +104,7 @@ let pending: Promise<DaniFreeProxy | null> | null = null;
  */
 export function startDaniFreeProxy(input: DaniFreeProxyInput): Promise<DaniFreeProxy | null> {
   if (pending) return pending;
-  pending = (async () => {
+  const started = (async (): Promise<DaniFreeProxy | null> => {
     const env = input.env ?? process.env;
     const binary = resolveDaniFreeBinary(input);
     if (!binary) {
@@ -124,5 +124,6 @@ export function startDaniFreeProxy(input: DaniFreeProxyInput): Promise<DaniFreeP
   })().finally(() => {
     pending = null;
   });
-  return pending;
+  pending = started;
+  return started;
 }
