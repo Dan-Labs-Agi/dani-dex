@@ -153,6 +153,16 @@ const UNCLAIMED_MCP_FAILURE_LIMIT = 50;
 
 const ACP_HISTORY_REPLAY_QUEUE_LIMIT = 256;
 
+/** A prompt that fails this way is worth one more try on the same session and model. */
+const TRANSIENT_PROMPT_CAUSES: ReadonlySet<CauseCode> = new Set([
+  "provider_unavailable",
+  "network",
+  "timeout",
+  "provider_internal_error",
+  "provider_exited",
+]);
+const PROMPT_RETRY_DELAY_MS = 500;
+
 const ACP_PROMPT_AUDIO_BASE64_BYTES = 19 * 1024 * 1024;
 
 const ACP_PROMPT_MEDIA_BASE64_BYTES = 24 * 1024 * 1024;
@@ -3136,9 +3146,32 @@ export class AcpAgentClient extends EventEmitter<ClientEvents> {
     return Effect.suspend(() => {
       const answered = Deferred.makeUnsafe<void>();
       turn.lastPrompt = answered;
-      return providerCall(() =>
+      const send = providerCall(() =>
         this.#trackedPrompt(thread, this.#sessionConnection(thread).prompt({ sessionId: thread.id, prompt })),
-      ).pipe(Effect.result, Effect.ensuring(Deferred.succeed(answered, undefined)));
+      ).pipe(Effect.result);
+      const worthAnotherTry = (result: Result.Result<PromptResponse, ProviderClientOperationError>) => {
+        if (Result.isSuccess(result)) return false;
+        const cause = classifyFailure(result.failure.cause);
+        const causeText = cause === "unknown" ? classifyFailure(failureText(result.failure.cause)) : cause;
+        return (
+        TRANSIENT_PROMPT_CAUSES.has(causeText) &&
+        thread.activeTurn === turn &&
+        !turn.stopped &&
+        !turn.completing &&
+        !turn.receivedOutput
+        );
+      };
+      return send.pipe(
+        Effect.flatMap((first) => {
+          if (!worthAnotherTry(first)) return Effect.succeed(first);
+          logger.warn("A prompt failed with a temporary error, so dani-dex sends it again to the same model.", {
+            provider: this.provider,
+            cause: this.#redact(failureText((first as { failure: { cause: unknown } }).failure.cause)),
+          });
+          return Effect.sleep(PROMPT_RETRY_DELAY_MS).pipe(Effect.flatMap(() => send));
+        }),
+        Effect.ensuring(Deferred.succeed(answered, undefined)),
+      );
     });
   }
 

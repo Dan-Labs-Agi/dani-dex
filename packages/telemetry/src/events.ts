@@ -254,9 +254,10 @@ export function classifyFailure(error: unknown): CauseCode {
   if (/\b(?:ENOSPC|SQLITE_FULL|disk full)\b/iu.test(message)) return "storage";
   if (/\b(?:EACCES|permission denied|403 forbidden)\b/iu.test(message)) return "permission";
   if (
-    /\b(?:service unavailable|bad gateway|internal server error|overloaded(?:_error)?|server_error|api_error|server had an error|high demand|temporarily unavailable|upstream connect error)\b/iu.test(
+    /\b(?:service unavailable|bad gateway|internal server error|overloaded(?:_error)?|server_error|api_error|server had an error|high demand|temporarily unavailable|upstream (?:connect error|unavailable))\b/iu.test(
       message,
     ) ||
+    /(?:^|\W)5(?:02|03|04)(?:\W|$)/u.test(message) ||
     /\bUNAVAILABLE\b/u.test(message) ||
     /\b(?:API Error|status(?: code)?|HTTP(?:\/[\d.]+)?)\W{0,4}5\d\d\b/iu.test(message)
   )
@@ -280,6 +281,8 @@ export function classifyFailure(error: unknown): CauseCode {
     return "model_not_found";
   if (/\b(?:empty response|no visible content|reasoning_only)\b/iu.test(message)) return "empty_answer";
   if (/\b(?:turn|request|operation) (?:was )?cancell?ed\b/iu.test(message)) return "cancelled";
+  if (/\b(?:stopped before it answered|provider process (?:exited|ended)|agent process (?:exited|ended))\b/iu.test(message))
+    return "provider_exited";
   const status = /\b(?:API Error|status(?: code)?|HTTP(?:\/[\d.]+)?)\W{0,4}([1-4]\d\d)\b/iu.exec(message)?.[1];
   const statusCause = status === undefined ? null : httpStatusCause(Number(status));
   if (statusCause) return statusCause;
