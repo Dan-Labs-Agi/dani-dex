@@ -1,0 +1,67 @@
+// Element identity: a token or index from an older read must not reach a page that has
+// mutated since, even when no window-level change was ever registered. Run:
+//   node --test test/element-identity.test.mjs
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createComputerUsePipeline } from "../src/computer-use-pipeline.mjs";
+
+const snapshot = (id, labels) => ({
+  content: [{ type: "text", text: "ok" }],
+  structuredContent: {
+    app_name: "demo",
+    window_title: "Actions",
+    elements: labels.map((label, i) => ({ element_index: i, depth: 0, role: "button", label, element_token: `${id}:${i}` })),
+  },
+});
+
+test("a token from an older read is refused after the page mutates with no window change", async () => {
+  const clicked = [];
+  let page = ["First action", "Second action", "Delete account"];
+  let id = "s1";
+  const call = async (name, args) => {
+    if (name === "get_window_state") return snapshot(id, page);
+    if (name === "click") { clicked.push(args.element_token ?? args.element_index); return { content: [{ type: "text", text: "clicked" }] }; }
+    return { content: [{ type: "text", text: "ok" }] };
+  };
+  const p = createComputerUsePipeline({ call });
+  await p.run("get_window_state", { pid: 1, window_id: 2 });
+  // A control is inserted above the list. No read happens, so nothing registers a window change.
+  page = ["New control", "First action", "Second action", "Delete account"];
+  id = "s2";
+  const r = await p.run("click", { pid: 1, window_id: 2, element_token: "s1:2" });
+  assert.equal(r.isError, true, "a stale token must be refused, got: " + p.text(r));
+  assert.match(p.text(r), /changed|read it again/i);
+  assert.deepEqual(clicked, [], "nothing must reach the driver");
+});
+
+test("an element_index from an older read is refused after the page mutates", async () => {
+  const clicked = [];
+  let page = ["First action", "Second action", "Delete account"];
+  let id = "s1";
+  const call = async (name, args) => {
+    if (name === "get_window_state") return snapshot(id, page);
+    if (name === "click") { clicked.push(args.element_token ?? args.element_index); return { content: [{ type: "text", text: "clicked" }] }; }
+    return { content: [{ type: "text", text: "ok" }] };
+  };
+  const p = createComputerUsePipeline({ call });
+  await p.run("get_window_state", { pid: 1, window_id: 2 });
+  page = ["New control", "First action", "Second action", "Delete account"];
+  id = "s2";
+  const r = await p.run("click", { pid: 1, window_id: 2, element_index: 2 });
+  assert.equal(r.isError, true, "a stale index must be refused, got: " + p.text(r));
+  assert.deepEqual(clicked, [], "nothing must reach the driver");
+});
+
+test("a fresh token still clicks, and the token path is not an exemption-free refusal", async () => {
+  const clicked = [];
+  const call = async (name, args) => {
+    if (name === "get_window_state") return snapshot("s1", ["First action", "Delete account"]);
+    if (name === "click") { clicked.push(args.element_token ?? args.element_index); return { content: [{ type: "text", text: "clicked" }] }; }
+    return { content: [{ type: "text", text: "ok" }] };
+  };
+  const p = createComputerUsePipeline({ call });
+  await p.run("get_window_state", { pid: 1, window_id: 2 });
+  const r = await p.run("click", { pid: 1, window_id: 2, element_token: "s1:1" });
+  assert.notEqual(r.isError, true, "a fresh token must not be refused: " + p.text(r));
+  assert.deepEqual(clicked, ["s1:1"]);
+});
