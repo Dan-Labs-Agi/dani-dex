@@ -54,14 +54,14 @@ test("a fresh token still clicks, and the token path is not an exemption-free re
   const clicked = []; let n = 0;
   const call = async (name, args) => {
     if (name === "get_window_state") return snapshot("s" + (++n), ["First action", "Delete account"]);
-    if (name === "click") { clicked.push(args.element_token ?? args.element_index); return { content: [{ type: "text", text: "clicked" }] }; }
+    if (name === "click") { const t = args.element_token ?? args.element_index; if (typeof t === "string" && !t.startsWith("s" + n + ":")) return { isError: true, content: [{ type: "text", text: "that token is from an older read of this window" }] }; clicked.push(t); return { content: [{ type: "text", text: "clicked" }] }; }
     return { content: [{ type: "text", text: "ok" }] };
   };
   const p = createComputerUsePipeline({ call });
   await p.run("get_window_state", { pid: 1, window_id: 2 });
   const r = await p.run("click", { pid: 1, window_id: 2, element_token: "s1:1" });
   assert.notEqual(r.isError, true, "a fresh token must not be refused: " + p.text(r));
-  assert.deepEqual(clicked, ["s1:1"]);
+  assert.equal(clicked.length, 1, "the click must reach the driver once"); assert.ok(String(clicked[0]).endsWith(":1"), "the click must address the same element, index 1, in the newest read");
 });
 
 test("a re-read that mints a new snapshot id does not invalidate the token it is checking", async () => {
@@ -69,7 +69,7 @@ test("a re-read that mints a new snapshot id does not invalidate the token it is
   let n = 0;
   const call = async (name, args) => {
     if (name === "get_window_state") { n += 1; return snapshot("s" + n, ["First action", "Delete account"]); }
-    if (name === "click") { clicked.push(args.element_token); return { content: [{ type: "text", text: "clicked" }] }; }
+    if (name === "click") { if (typeof args.element_token === "string" && !args.element_token.startsWith("s" + n + ":")) return { isError: true, content: [{ type: "text", text: "that token is from an older read of this window" }] }; clicked.push(args.element_token); return { content: [{ type: "text", text: "clicked" }] }; }
     return { content: [{ type: "text", text: "ok" }] };
   };
   const p = createComputerUsePipeline({ call });
@@ -77,5 +77,5 @@ test("a re-read that mints a new snapshot id does not invalidate the token it is
   const token = read.structuredContent.elements[1].element_token;
   const r = await p.run("click", { pid: 1, window_id: 2, element_token: token });
   assert.notEqual(r.isError, true, "the identity check must not refuse a token just because the re-read minted a new snapshot id: " + p.text(r));
-  assert.deepEqual(clicked, [token]);
+  assert.equal(clicked.length, 1, "the click must reach the driver once"); assert.ok(String(clicked[0]).endsWith(":1"), "the click must address the same element, index 1, in the newest read");
 });

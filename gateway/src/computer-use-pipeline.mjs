@@ -151,6 +151,8 @@ export function createComputerUsePipeline({ call: rawCall, log = () => {}, flags
       session.counters.refusals.stale = (session.counters.refusals.stale ?? 0) + 1;
       return { refusal: refused(`That target now resolves to ${is.role} "${String(is.label ?? "").slice(0, 60)}", not ${was.role} "${String(was.label ?? "").slice(0, 60)}": the page changed since it was chosen. Read the window with get_window_state, then choose the target shown now.`) };
     }
+    const freshToken = is.element_token ?? (now.snapshot_id ? now.snapshot_id + ":" + is.element_index : null);
+    if (typeof call_.arguments?.element_token === "string" && freshToken && freshToken !== call_.arguments.element_token) return { token: freshToken };
     return null;
   }
 
@@ -289,6 +291,7 @@ export function createComputerUsePipeline({ call: rawCall, log = () => {}, flags
     const identity = await identityCheck(call_);
     if (identity?.refusal) return identity.refusal;
     const loop = loopRefusal(call_);
+    if (identity?.token && call_.arguments) call_.arguments = { ...call_.arguments, element_token: identity.token };
     if (loop) return loop;
     const acting = ACTION_TOOLS.has(name);
     if (acting) { session.actions += 1; session.counters.actions += 1; }
