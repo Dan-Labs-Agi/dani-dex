@@ -150,6 +150,44 @@ try {
     await dumpUi("after-onboarding");
     await main.screenshot({ path: "shots/00-after-onboarding.png" });
 
+    // Settings is behind the sign-in gate, but the app's own menu can open it.
+    // This uses the product's real menu action, no faked state.
+    const menuLabels = await app
+      .evaluate(({ Menu }) => {
+        const walk = (items: { label: string; submenu?: { items: unknown[] } }[]): string[] =>
+          items.flatMap((i) => [i.label, ...(i.submenu ? walk(i.submenu.items as never[]) : [])]);
+        const menu = Menu.getApplicationMenu();
+        return menu ? walk(menu.items as never[]) : [];
+      })
+      .catch(() => [] as string[]);
+    console.log("menu labels:", JSON.stringify(menuLabels));
+
+    const clickMenuSettings = async () =>
+      app
+        .evaluate(({ Menu }) => {
+          const menu = Menu.getApplicationMenu();
+          if (!menu) return "no-menu";
+          const walk = (items: never[]): unknown => {
+            for (const raw of items) {
+              const item = raw as { label?: string; click?: () => void; submenu?: { items: never[] } };
+              if (item.label && /settings|preferences/i.test(item.label) && typeof item.click === "function") {
+                item.click();
+                return item.label;
+              }
+              if (item.submenu) {
+                const hit = walk(item.submenu.items);
+                if (hit) return hit;
+              }
+            }
+            return null;
+          };
+          return walk(menu.items as never[]) ?? "not-found";
+        })
+        .catch((error) => `menu failed: ${String(error).slice(0, 150)}`);
+
+    console.log("menu settings click:", await clickMenuSettings());
+    await main.waitForTimeout(3_000);
+
     let opened = false;
     for (const attempt of ["Control+Comma", "button", "menu"] as const) {
       if (attempt === "Control+Comma") {
