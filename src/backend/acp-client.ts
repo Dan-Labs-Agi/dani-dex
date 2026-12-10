@@ -40,7 +40,6 @@ import {
   modelsFromSessionSetup,
 } from "./acp-configuration";
 import { AcpConnection, type AcpConnectionOptions } from "./acp-connection";
-import { plainDaniFailure } from "./dani-failure-text";
 import type { AcpCustomEndpoint, AcpFlavor, AcpMcpServerFailure, AcpReplyEvent, AcpRetryCause } from "./acp-flavor";
 import {
   foldAcpSubagentTool,
@@ -85,6 +84,7 @@ import {
   ProviderTurnActiveError,
 } from "./agent-client";
 import { type AgentCliInfo, cliPathEnvironment, compareReleases, isVersion, olderVersion } from "./cli";
+import { plainDaniFailure } from "./dani-failure-text";
 import { runCauseEffect } from "./effect-boundary";
 import { encodedModelId, providerModelValue } from "./encoded-model-id";
 import { IdleThreadPool } from "./idle-thread-pool";
@@ -282,6 +282,8 @@ interface AcpTurn {
   lastPrompt: Deferred.Deferred<void> | null;
   readonly steerLock: Semaphore.Semaphore;
   readonly unreadSteers: Map<string, boolean>;
+  /** Set when a steered message lands mid-turn: the next answer chunk starts its own paragraph. */
+  steerBoundary: boolean;
   lastActivityAt: number;
   modelRetries: number;
   answered: boolean;
@@ -1398,6 +1400,7 @@ export class AcpAgentClient extends EventEmitter<ClientEvents> {
         }
         if (steer) yield* this.#steerSession(steer, thread, turn, getString(params, "clientUserMessageId"), blocks);
         else yield* turn.steerLock.withPermit(this.#steerByPrompt(thread, turn, blocks));
+        turn.steerBoundary = true;
         turn.lastActivityAt = Date.now();
         turn.modelRetries = 0;
         return yield* providerSync(() => decoder({ turnId: turn.id }));
@@ -2733,6 +2736,7 @@ export class AcpAgentClient extends EventEmitter<ClientEvents> {
       lastPrompt: null,
       steerLock: Semaphore.makeUnsafe(1),
       unreadSteers: new Map(),
+      steerBoundary: false,
       lastActivityAt: Date.now(),
       modelRetries: 0,
       answered: false,
@@ -3701,6 +3705,12 @@ export class AcpAgentClient extends EventEmitter<ClientEvents> {
       ) {
         text = `${turn.text.endsWith("\n\n") ? "" : turn.text.endsWith("\n") ? "\n" : "\n\n"}${text}`;
         turn.textMessageStart = turn.text.length + text.length - update.content.text.length;
+      }
+      if (turn.steerBoundary && text) {
+        // A steered message starts its own paragraph: the pre-steer answer never runs into the steer reply.
+        if (turn.text.trim() && !/^\s/u.test(text))
+          text = `${turn.text.endsWith("\n\n") ? "" : turn.text.endsWith("\n") ? "\n" : "\n\n"}${text}`;
+        turn.steerBoundary = false;
       }
       if (this.#flavor.resendsAnswer && text) {
         turn.messageChunks = turn.text && messageId && messageId === turn.textMessageId ? turn.messageChunks + 1 : 1;

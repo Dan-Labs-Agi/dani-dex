@@ -398,16 +398,6 @@
   animation: ui-menu-out var(--ui-menu-duration) var(--ui-menu-ease) both;
 }
 
-.provider-model-groups {
-  margin: 0;
-  min-inline-size: 0;
-  border: 0;
-  display: flex;
-  gap: var(--openbot-space-1);
-  border-block-end: 1px solid var(--ui-menu-edge);
-  padding: 8px 10px;
-}
-
 .provider-model-fixed {
   margin: 0;
   min-inline-size: 0;
