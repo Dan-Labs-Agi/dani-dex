@@ -203,6 +203,37 @@ async function main(): Promise<void> {
     await sleep(1500);
     check(replayed.trim() === TYPED, `the replayed app printed the parameter value (${JSON.stringify(replayed.trim())})`);
 
+    // ---- pixel path: a click taught by position, replayed as a click at that point.
+    const clickApp = spawn("zenity", ["--info", "--title=TeachE2E-Click", "--text=click me"], { stdio: ["pipe", "pipe", "pipe"] });
+    let clickExited = false;
+    clickApp.on("exit", () => {
+      clickExited = true;
+    });
+    const clickWindow = await waitWindow("TeachE2E-Click");
+    check(clickWindow !== null, "click window opened");
+    if (clickWindow !== null && found) {
+      const target = await port.findWindow("Zenity", "TeachE2E-Click");
+      const answer = await call("get_window_state", { pid: Number(target?.id.split(":")[0]), window_id: Number(target?.id.split(":")[1]), tree_format: "elements" });
+      const rows = (answer?.result as { structuredContent?: { elements?: Array<{ label?: string; screenshot_frame?: { x: number; y: number; w: number; h: number } }> } })?.structuredContent?.elements ?? [];
+      const button = rows.find((row) => row.label === "OK" && row.screenshot_frame);
+      check(button !== undefined, "the driver reported the OK button's position");
+      if (target && button?.screenshot_frame) {
+        const point = { x: Math.round(button.screenshot_frame.x + button.screenshot_frame.w / 2), y: Math.round(button.screenshot_frame.y + button.screenshot_frame.h / 2) };
+        const clickTrace: TeachTrace = {
+          id: "live-e2e-click",
+          name: "click a button by position",
+          app: "Zenity",
+          status: "ready",
+          startedAt: Date.now(),
+          steps: [{ index: 0, at: 0, action: "click", app: "Zenity", window: "TeachE2E-Click", target: point }],
+        };
+        const clickResult = await replayTrace(clickTrace, desktopReplayExecutor(port), {});
+        check(clickResult.status === "completed", "the pixel click replay completed");
+        await sleep(1200);
+        check(clickExited, "the window closed, so the click landed on the button");
+      }
+    }
+
     await rm(scratch, { recursive: true, force: true });
     void readFile; // keep the import list honest if a check is skipped later
   } finally {

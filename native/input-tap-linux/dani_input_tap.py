@@ -50,6 +50,21 @@ def pointer():
         return None
 
 
+def window_origin(title):
+    """Top-left of a window on screen, so a recorded click is stored in the space replay clicks in."""
+    if not title:
+        return None
+    window = run(["xdotool", "search", "--name", title])
+    if not window:
+        return None
+    geometry = run(["xdotool", "getwindowgeometry", "--shell", window.splitlines()[0]])
+    values = dict(line.split("=", 1) for line in geometry.splitlines() if "=" in line)
+    try:
+        return int(values["X"]), int(values["Y"])
+    except (KeyError, ValueError):
+        return None
+
+
 def focused_window():
     """App (WM_CLASS) and title of the focused top-level window."""
     window_id = run(["xdotool", "getactivewindow"])
@@ -120,13 +135,22 @@ class Tap:
             double = lb == button and t - lt <= DOUBLE_CLICK_S and abs(point[0] - lx) + abs(point[1] - ly) <= DOUBLE_CLICK_PX
         self.last_click = (point, t, button) if point and not double else None
         line = {"t": "click", "button": "left" if button == 1 else "right", "double": double}
-        if point:
-            line["x"], line["y"] = point
         line.update(self.describe())
         if point and atspi_probe is not None:
             found = atspi_probe.element_at(*point)
             self.secure = found.pop("secure", False)
             line.update(found)
+        if point:
+            # Replay clicks window-local screenshot pixels. The pointer is read in screen pixels, so the window's
+            # own origin is subtracted here, once, at the boundary: a click recorded in one space and replayed in
+            # another lands on the wrong control, which is worse than a click with no coordinates at all.
+            origin = window_origin(line.get("window"))
+            line["x"], line["y"] = (point[0] - origin[0], point[1] - origin[1]) if origin else point
+            line["x"], line["y"] = max(0, line["x"]), max(0, line["y"])
+        if "x" not in line and not (line.get("role") or line.get("label")):
+            # A step nobody can replay is worse than a recorder that says it missed.
+            emit({"t": "error", "reason": "click_without_target"})
+            return []
         return line
 
 

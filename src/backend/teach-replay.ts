@@ -60,7 +60,13 @@ export async function replayTrace(
           at: step.index,
           done,
           reason: "missing_target",
-          detail: `Step ${step.index + 1}: the ${step.target?.role ?? "element"} "${step.target?.label ?? step.target?.text ?? ""}" is not on screen.`,
+          detail: (() => {
+            const name = step.target?.label ?? step.target?.text;
+            const role = step.target?.role;
+            if (name === undefined && role === undefined)
+              return `Step ${step.index + 1}: this step was recorded without a target, so it cannot be replayed.`;
+            return `Step ${step.index + 1}: the ${role ?? "element"} "${name ?? ""}" is not on screen.`;
+          })(),
         };
       }
     }
