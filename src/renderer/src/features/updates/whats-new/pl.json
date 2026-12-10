@@ -1,5 +1,24 @@
 [
   {
+    "version": "0.82.0",
+    "date": "2026-12-10",
+    "notices": [],
+    "groups": [
+      {
+        "type": "added",
+        "items": [
+          "Ukryj wyspę dynamiczną, gdy jej nie używasz. Włącz tę opcję w sekcji Wyspa dynamiczna w ustawieniach."
+        ]
+      },
+      {
+        "type": "changed",
+        "items": [
+          "Fioletowa korona jest zarezerwowana dla szefa sztabu."
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.81.2",
     "date": "2026-11-29",
     "notices": [

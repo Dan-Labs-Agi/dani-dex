@@ -1,5 +1,24 @@
 [
   {
+    "version": "0.82.0",
+    "date": "2026-12-10",
+    "notices": [],
+    "groups": [
+      {
+        "type": "added",
+        "items": [
+          "Dinamik Ada’yı kullanmadığınızda gizleyin. Bu seçeneği ayarlardaki Dinamik Ada bölümünden açın."
+        ]
+      },
+      {
+        "type": "changed",
+        "items": [
+          "Mor taç yalnızca genel sekretere ayrılmıştır."
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.81.2",
     "date": "2026-11-29",
     "notices": [

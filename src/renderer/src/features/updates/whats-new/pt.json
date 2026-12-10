@@ -1,5 +1,24 @@
 [
   {
+    "version": "0.82.0",
+    "date": "2026-12-10",
+    "notices": [],
+    "groups": [
+      {
+        "type": "added",
+        "items": [
+          "Oculte a Ilha Dinâmica quando não estiver em uso. Ative a opção na seção Ilha Dinâmica das configurações."
+        ]
+      },
+      {
+        "type": "changed",
+        "items": [
+          "A coroa roxa é reservada para o chefe de gabinete."
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.81.2",
     "date": "2026-11-29",
     "notices": [

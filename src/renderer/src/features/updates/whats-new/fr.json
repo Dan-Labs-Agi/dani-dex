@@ -1,5 +1,24 @@
 [
   {
+    "version": "0.82.0",
+    "date": "2026-12-10",
+    "notices": [],
+    "groups": [
+      {
+        "type": "added",
+        "items": [
+          "Masquez l’île dynamique lorsqu’elle n’est pas utilisée. Activez l’option dans la section Île dynamique des réglages."
+        ]
+      },
+      {
+        "type": "changed",
+        "items": [
+          "La couronne violette est réservée au chef de cabinet."
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.81.2",
     "date": "2026-11-29",
     "notices": [

@@ -1,5 +1,24 @@
 [
   {
+    "version": "0.82.0",
+    "date": "2026-12-10",
+    "notices": [],
+    "groups": [
+      {
+        "type": "added",
+        "items": [
+          "Nascondi la Dynamic Island quando non è in uso. Attiva l’opzione nella sezione Dynamic Island delle impostazioni."
+        ]
+      },
+      {
+        "type": "changed",
+        "items": [
+          "La corona viola è riservata al capo dello staff."
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.81.2",
     "date": "2026-11-29",
     "notices": [
