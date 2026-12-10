@@ -2,6 +2,7 @@ import { type ChildProcessWithoutNullStreams, spawn } from "node:child_process";
 import { createInterface } from "node:readline";
 import type { TeachCaptureStatus } from "@openbot/contracts/ipc";
 import { InputTapSteps, parseInputTapLine } from "../backend/input-tap-parser";
+import type { TeachStep } from "@openbot/contracts/ipc";
 import type { TeachTraceStore } from "../backend/teach-trace-store";
 
 type Spawn = (path: string) => ChildProcessWithoutNullStreams;
@@ -14,6 +15,7 @@ export class InputTapService {
   readonly #helperPath: () => string;
   readonly #platform: NodeJS.Platform;
   readonly #spawn: Spawn;
+  readonly #frame: ((traceId: string, step: TeachStep) => Promise<void>) | null;
   #child: ChildProcessWithoutNullStreams | null = null;
   #status: TeachCaptureStatus = { state: "idle", steps: 0 };
   #queue: Promise<unknown> = Promise.resolve();
@@ -24,11 +26,13 @@ export class InputTapService {
     helperPath: () => string;
     platform?: NodeJS.Platform;
     spawn?: Spawn;
+    frame?: (traceId: string, step: TeachStep) => Promise<void>;
   }) {
     this.#store = options.store;
     this.#helperPath = options.helperPath;
     this.#platform = options.platform ?? process.platform;
     this.#spawn = options.spawn ?? ((path) => spawn(path, [], { stdio: ["pipe", "pipe", "pipe"] }));
+    this.#frame = options.frame ?? null;
   }
 
   status(): TeachCaptureStatus {
@@ -103,8 +107,10 @@ export class InputTapService {
     for (const step of steps) {
       this.#queue = this.#queue
         .then(() => this.#store.append(traceId, step))
-        .then(() => {
+        .then(async (trace) => {
           this.#status = { ...this.#status, steps: this.#status.steps + 1 };
+          const recorded = trace.steps[trace.steps.length - 1];
+          if (this.#frame && recorded) await this.#frame(traceId, recorded);
         })
         .catch(() => undefined);
     }

@@ -2,6 +2,8 @@ import { CHROME_EXTENSION_URL } from "@openbot/contracts/browser-extension";
 import { bugReportFormUrl } from "@openbot/contracts/feedback";
 import { HOSTED_SERVER_CONTACT_URL } from "@openbot/contracts/hosted-servers";
 import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
+import type { DynamicRecord } from "@openbot/contracts/runtime-values";
+import type { TeachStep } from "@openbot/contracts/ipc";
 import {
   type AnalyticsPreference,
   type AppInfo,
@@ -67,9 +69,11 @@ import {
 import { stringPayload } from "./validation";
 
 let tapService: InputTapService | null = null;
+let tapFrame: ((traceId: string, step: TeachStep) => Promise<void>) | null = null;
 function inputTap(): InputTapService {
   tapService ??= new InputTapService({
     store: teachTraces(),
+    ...(tapFrame ? { frame: tapFrame } : {}),
     helperPath: () =>
       app.isPackaged
         ? join(process.resourcesPath, "input-tap", "dani-input-tap")
@@ -146,7 +150,8 @@ import type { StartupTiming } from "../startup-timing";
 import type { TraceFile } from "../trace-file";
 import { previewSkillRoute } from "../../backend/agent/skill-router-preview";
 import { InputTapService } from "../input-tap-service";
-import { teachTraces } from "../teach-traces";
+import { stepFrameRecorder } from "../../backend/teach-frames";
+import { teachFrames, teachTraces } from "../teach-traces";
 import { homeSkillRoot, listHomeSkills } from "../../backend/home-skills";
 import { teachSkillDraft } from "../../backend/teach-skill-draft";
 import { installLaunchCatalog } from "../../backend/launch-catalog";
@@ -188,6 +193,7 @@ export interface AppIpcDependencies {
   trace: TraceFile;
   resources: ResourceMonitor;
   startup: StartupTiming | null;
+  computerUseCall?: (tool: string, args: DynamicRecord) => Promise<DynamicRecord | null>;
 }
 
 export function appIpcHandlers({
@@ -225,7 +231,13 @@ export function appIpcHandlers({
   trace,
   resources,
   startup,
+  computerUseCall,
 }: AppIpcDependencies): Pick<IpcGroupHandlers, "app" | "maintenance"> {
+  // Every recorded step gets its window's picture, taken right after the step through the Computer Use driver.
+  tapFrame = computerUseCall
+    ? stepFrameRecorder({ call: computerUseCall, frames: teachFrames(), store: teachTraces() })
+    : null;
+  tapService = null;
   return {
     app: {
       getAppInfo: handler((): AppInfo => {

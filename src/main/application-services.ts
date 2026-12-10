@@ -216,6 +216,7 @@ import {
 } from "./claude-user-setup-preference-store";
 import { ClientBrowserHub } from "./client-browser-hub";
 import { createComputerIdle } from "./computer-idle";
+import type { DynamicRecord } from "@openbot/contracts/runtime-values";
 import { ComputerUseDisplayAwake } from "./computer-use-display-awake";
 import { ComputerUseHighlightController } from "./computer-use-highlight-window";
 import { applicationBundlePath, applicationIconName } from "./computer-use-permission-app";
@@ -825,6 +826,8 @@ export interface ApplicationServices {
   agentDock: AgentDockWindowController;
   cuaDriver: CuaDriverRuntime;
   computerUseHighlight: ComputerUseHighlightController;
+  /** Any Computer Use driver tool, for work that is not a read. Null while the driver is not running. */
+  computerUseCall: (tool: string, args: DynamicRecord) => Promise<DynamicRecord | null>;
   computerUsePermissionHelp: ComputerUsePermissionHelpWindowController;
   analytics: HostAnalytics;
   prewarmAgentDatabase: Effect.Effect<void>;
@@ -2365,6 +2368,10 @@ export async function createApplicationServices({
       }),
     },
     computerUseMcpServer: () => cuaDriver.mcpServerForProviders(),
+    computerUseCall: async (tool, args) =>
+      cuaDriver.mcpServerForProviders()
+        ? Effect.runPromise(computerUseReads.callTool(tool, args).pipe(Effect.catchAll(() => Effect.succeed(null))))
+        : null,
     githubConnector: {
       mcpServer: () => githubConnector.mcpServer(),
       mcpAuthorization: () => githubConnector.mcpAuthorization().pipe(toMcpGatewayFailed),

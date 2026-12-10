@@ -1,7 +1,8 @@
 import { mkdir, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import type { TeachStep } from "@openbot/contracts/ipc";
 import type { TeachTraceStore } from "./teach-trace-store";
-import { type DriverCall, captureWindowFrame } from "./teach-desktop-port";
+import { type DriverCall, captureWindowFrame, driverReplayPort } from "./teach-desktop-port";
 import type { DesktopWindow } from "./teach-desktop-executor";
 
 /** A frame is a small picture of the window. Anything larger than this is not a frame. */
@@ -66,4 +67,18 @@ export async function recordStepFrame(
   if (!path) return null;
   await options.store.attachScreenshot(traceId, step.index, path);
   return path;
+}
+
+/**
+ * The recorder the capture path calls after each step: it finds the window the step was taught in and puts that
+ * window's picture on the step. A step with no window, or a window the driver cannot find, keeps no frame.
+ */
+export function stepFrameRecorder(options: FrameRecorderOptions): (traceId: string, step: TeachStep) => Promise<void> {
+  const port = driverReplayPort(options.call);
+  return async (traceId, step) => {
+    if (!step.app && !step.window) return;
+    const window = await port.findWindow(step.app, step.window).catch(() => null);
+    if (!window) return;
+    await recordStepFrame(options, traceId, window).catch(() => null);
+  };
 }
