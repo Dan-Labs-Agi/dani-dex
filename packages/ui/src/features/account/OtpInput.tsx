@@ -178,7 +178,14 @@ export function OtpInput(props: OtpInputProps) {
       insert(value, 0);
       return;
     }
-    if (value !== slots().join("")) applyCode(value);
+    const current = slots().join("");
+    if (value === current) return;
+    // The field also echoes the value it held before the last keystroke, so a
+    // shorter value here is that echo and not a deletion. Applying it wiped the
+    // character the keydown had already placed, which is how a fast typist lost
+    // characters and then got blamed by the code service's attempt limit.
+    if (value.length < current.length) return;
+    applyCode(value);
   }
 
   function handleCompositionEnd(event: CompositionEvent & { currentTarget: HTMLInputElement }): void {
