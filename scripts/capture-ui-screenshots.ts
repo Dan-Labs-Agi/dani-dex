@@ -150,9 +150,36 @@ try {
     .catch((error) => `menu failed: ${String(error).slice(0, 120)}`);
   console.log("menu settings:", clicked);
 
-  const settings = await pageWith('[data-settings-row="settings.notch.idle.title"]', 25);
+  // The settings modal renders only the active tab, so find the window that holds the
+  // Dynamic Island tab, open that tab, and only then look for the switch rows.
+  let settings: Page | undefined;
+  for (let attempt = 0; attempt < 25 && !settings; attempt++) {
+    for (const w of app.windows()) {
+      const hasTab = await w
+        .evaluate(() => document.body?.innerText?.includes("Dynamic Island") ?? false)
+        .catch(() => false);
+      if (!hasTab) continue;
+      const clickedTab = await w
+        .evaluate(() => {
+          const nodes = Array.from(document.querySelectorAll<HTMLElement>('[role="tab"],button,a'));
+          const target = nodes.find((n) => (n.textContent ?? "").trim() === "Dynamic Island" && n.offsetParent !== null);
+          if (!target) return false;
+          target.click();
+          return true;
+        })
+        .catch(() => false);
+      console.log("dynamic island tab clicked:", clickedTab, w.url().slice(0, 80));
+      if (!clickedTab) continue;
+      await sleep(2_000);
+      if ((await w.locator('[data-settings-row="settings.notch.idle.title"]').count().catch(() => 0)) > 0) {
+        settings = w;
+        break;
+      }
+    }
+    if (!settings) await sleep(1_000);
+  }
   console.log("windows:", JSON.stringify(await windowList()));
-  if (!settings) throw new Error("settings window with Dynamic Island rows never appeared");
+  if (!settings) throw new Error("Dynamic Island settings tab never rendered its rows");
   console.log("settings page url:", settings.url().slice(0, 100));
 
   const setRow = async (key: string, want: boolean) => {
@@ -173,11 +200,6 @@ try {
     console.log(`row ${key}: ${before} -> ${await isOn()} (want ${want})`);
   };
 
-  const islandTab = settings.getByRole("tab", { name: "Dynamic Island", exact: true }).first();
-  if (await islandTab.isVisible().catch(() => false)) {
-    await islandTab.click();
-    await sleep(1_500);
-  }
   await setRow("settings.notch.show.titleTopOfScreen", true);
   await setRow("settings.notch.idle.title", true);
   await setRow("settings.notch.autoHide.title", false);
