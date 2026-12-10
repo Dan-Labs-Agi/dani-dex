@@ -82,6 +82,16 @@ export class TeachTraceStore {
     return trace;
   }
 
+  /** Puts the path of a step's frame on that step. The frame itself is written by the frame store. */
+  async attachScreenshot(id: string, index: number, path: string): Promise<TeachTrace> {
+    const trace = await this.get(id);
+    const step = trace.steps.find((candidate) => candidate.index === index);
+    if (!step) throw new Error("That step does not exist.");
+    step.screenshot = path.slice(0, MAX_TEXT_CHARS * 4);
+    await this.#write(trace);
+    return trace;
+  }
+
   async stop(id: string): Promise<TeachTrace> {
     const trace = await this.get(id);
     if (trace.status === "recording") {
