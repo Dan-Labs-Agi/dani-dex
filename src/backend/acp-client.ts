@@ -1,4 +1,7 @@
 import { randomUUID } from "node:crypto";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { EventEmitter } from "node:events";
 import { readFile, rm, stat } from "node:fs/promises";
 import { resolve } from "node:path";
@@ -670,12 +673,12 @@ export class AcpAgentClient extends EventEmitter<ClientEvents> {
     });
   }
 
-  #newTransport(exit: (error: Error) => void): AcpConnection {
+  #newTransport(exit: (error: Error) => void, sessionEnv: Record<string, string> = {}): AcpConnection {
     return new AcpConnection({
       provider: this.options.provider,
       cli: this.#cli,
       argv: this.options.argv,
-      env: this.options.env,
+      env: Object.keys(sessionEnv).length > 0 ? { ...this.options.env, ...sessionEnv } : this.options.env,
       extraEnv: this.options.extraEnv,
       confine: this.options.confine,
       causeLine: this.options.causeLine,
@@ -1576,11 +1579,12 @@ export class AcpAgentClient extends EventEmitter<ClientEvents> {
   readonly #startSessionProcess = Effect.fn("AcpAgentClient.startSessionProcess")(function* (
     this: AcpAgentClient,
     owner: () => AcpThread | null,
+    sessionEnv: Record<string, string> = {},
   ): Effect.fn.Return<AcpConnection, ProviderClientOperationError> {
     const transport: AcpConnection = this.#newTransport(() => {
       const thread = owner();
       if (thread?.transport === transport) thread.needsResume = true;
-    });
+    }, sessionEnv);
     this.#openingSessionProcesses.add(transport);
     const startTimeout = this.#startTimeout(
       Math.max(this.#startTimeoutMs ?? this.#requestTimeoutMs, ACP_SESSION_PROCESS_START_TIMEOUT_MS),
@@ -1919,8 +1923,9 @@ export class AcpAgentClient extends EventEmitter<ClientEvents> {
       (mcp) =>
         Effect.gen({ self: this }, function* () {
           try {
+            const configEnv = this.#flavor.mcpServersInConfig ? this.#mcpConfigEnv(mcp.servers) : {};
             if (this.#sessionProcesses)
-              transport = providerResult(yield* Effect.result(this.#startSessionProcess(() => threadRef)));
+              transport = providerResult(yield* Effect.result(this.#startSessionProcess(() => threadRef, configEnv)));
             const sessionTransport = transport;
             const connection = () =>
               sessionTransport ? sessionTransport.requireConnection() : this.#requireConnection();
@@ -2132,6 +2137,44 @@ export class AcpAgentClient extends EventEmitter<ClientEvents> {
         }),
     );
   });
+
+  /** OpenCode reads MCP servers from its config file, so the bridge is written there for this session. */
+  #mcpConfigEnv(servers: readonly AcpMcpServer[]): Record<string, string> {
+    const http = servers.filter(
+      (server) => "type" in server && server.type === "http" && typeof server.url === "string",
+    );
+    if (http.length === 0) return {};
+    const file = this.options.env?.OPENCODE_CONFIG ?? process.env.OPENCODE_CONFIG;
+    let base: Record<string, unknown> = {};
+    try {
+      const parsed: unknown = file ? JSON.parse(readFileSync(file, "utf8")) : {};
+      base = isRecord(parsed) ? parsed : {};
+    } catch {
+      base = {};
+    }
+    const mcp: Record<string, unknown> = isRecord(base.mcp) ? { ...base.mcp } : {};
+    for (const server of http) {
+      if (!("type" in server)) continue;
+      const headers = "headers" in server && Array.isArray(server.headers) ? server.headers : [];
+      mcp[server.name] = {
+        type: "remote",
+        url: server.url,
+        ...(headers.length > 0
+          ? { headers: Object.fromEntries(headers.map(({ name, value }) => [name, value])) }
+          : {}),
+      };
+    }
+    const folder = join(tmpdir(), "dani-dex-opencode-config");
+    try {
+      mkdirSync(folder, { recursive: true });
+      const path = join(folder, `config-${process.pid}-${randomUUID().slice(0, 8)}.json`);
+      writeFileSync(path, `${JSON.stringify({ ...base, mcp }, null, 2)}\n`);
+      return { OPENCODE_CONFIG: path };
+    } catch (cause) {
+      logger.warn("dani-dex could not write the OpenCode MCP config.", { cause: this.#redact(failureText(cause)) });
+      return {};
+    }
+  }
 
   readonly #relayStdioMcpServers = Effect.fn("AcpAgentClient.relayStdioMcpServers")(function* (
     this: AcpAgentClient,
