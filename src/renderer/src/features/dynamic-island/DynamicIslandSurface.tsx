@@ -18,7 +18,7 @@ import { dynamicIslandPort } from "./dynamic-island-port";
 const DEFAULT_NOTCH_WIDTH = 192;
 const DEFAULT_NOTCH_HEIGHT = 32;
 const SHAPED_WINDOW = currentDevicePlatform() === "linux";
-const SHAPE_PARTS = ".dynamic-island-shell, .dynamic-island-hover-zone";
+const SHAPE_PARTS = ".dynamic-island-shell, .dynamic-island-hover-zone, .dynamic-island-tuck";
 const SHAPE_TARGET = ".dynamic-island-shell .dynamic-island-size-target";
 const MOTION_ROOM = 2;
 
@@ -56,6 +56,11 @@ export function DynamicIslandSurface() {
   let pointerInside = false;
   let focusInside = false;
   let keyboardInside = false;
+  const [interactionInside, setInteractionInside] = createSignal(false);
+
+  function syncTuckInteraction(): void {
+    setInteractionInside(pointerInside || focusInside || keyboardInside);
+  }
   let queuedPresentation: DynamicIslandPresentation | undefined;
   let anchor: HTMLFieldSetElement | undefined;
   let sentShape: string | undefined;
@@ -64,6 +69,8 @@ export function DynamicIslandSurface() {
   let shapeStopped = false;
   const shapeObserver = SHAPED_WINDOW ? new MutationObserver(() => followShape()) : undefined;
   const visible = () => presentation().mode !== "idle" || preference().idleVisible;
+  /** Hidden into the top edge until the pointer comes near, when the user turned that on. */
+  const tucked = () => preference().autoHide && !interactionInside() && viewState() !== "expanded";
 
   function sendShape(parts: readonly ShapeBox[]): void {
     const shape = windowShape(parts);
@@ -155,6 +162,7 @@ export function DynamicIslandSurface() {
     setViewState(next);
     if (next === "compact" && keyboardInside) {
       keyboardInside = false;
+      syncTuckInteraction();
       void syncInteractive();
     }
     if (next === "compact") clearActionError();
@@ -174,22 +182,26 @@ export function DynamicIslandSurface() {
 
   function beginPointerInteraction(): void {
     pointerInside = true;
+    syncTuckInteraction();
     void syncInteractive();
   }
 
   function endPointerInteraction(): void {
     pointerInside = false;
+    syncTuckInteraction();
     if (viewState() === "compact" && !focusInside) applyQueuedPresentation();
     void syncInteractive();
   }
 
   function beginFocusInteraction(): void {
     focusInside = true;
+    syncTuckInteraction();
     void syncInteractive();
   }
 
   function endFocusInteraction(): void {
     focusInside = false;
+    syncTuckInteraction();
     if (viewState() === "compact" && !pointerInside) applyQueuedPresentation();
     void syncInteractive();
   }
@@ -198,6 +210,7 @@ export function DynamicIslandSurface() {
     pointerInside = false;
     focusInside = false;
     keyboardInside = false;
+    syncTuckInteraction();
     if (viewState() === "compact") applyQueuedPresentation();
     void syncInteractive();
   }
@@ -216,6 +229,7 @@ export function DynamicIslandSurface() {
   function leaveFocusInteraction(event: FocusEvent & { currentTarget: HTMLFieldSetElement }): void {
     if (event.relatedTarget instanceof Node && event.currentTarget.contains(event.relatedTarget)) return;
     keyboardInside = false;
+    syncTuckInteraction();
     endFocusInteraction();
   }
 
@@ -224,6 +238,7 @@ export function DynamicIslandSurface() {
     if (!isTextField(field)) return;
     if (!keyboardInside) {
       keyboardInside = true;
+      syncTuckInteraction();
       await syncInteractive();
     }
     if (keyboardInside && document.activeElement !== field) field.focus();
@@ -247,6 +262,7 @@ export function DynamicIslandSurface() {
     pointerInside = false;
     focusInside = false;
     keyboardInside = false;
+    syncTuckInteraction();
     setViewState("compact");
     applyQueuedPresentation();
     await dynamicIslandPort().dynamicIsland.setInteractive({ interactive: false });
@@ -275,6 +291,7 @@ export function DynamicIslandSurface() {
       pointerInside = false;
       focusInside = false;
       keyboardInside = false;
+      syncTuckInteraction();
       setViewState("compact");
       clearActionError();
       applyQueuedPresentation();
@@ -310,22 +327,24 @@ export function DynamicIslandSurface() {
           onFocusOut={leaveFocusInteraction}
           onPointerDown={(event) => void requestKeyboard(event)}
         >
-          <OpenBotDynamicIsland
-            presentation={presentation()}
-            state={viewState()}
-            displayMode={displayMode}
-            variant={variant}
-            notchSize={displayMode === "notch" ? notchSize() : undefined}
-            widthPercent={preference().widthPercent}
-            heightPercent={preference().heightPercent}
-            extendedHoverArea
-            idleInsideNotch
-            inlineReply
-            onStateChange={changeViewState}
-            onAction={perform}
-            actionError={actionError()}
-            onHaptic={performHaptic}
-          />
+          <Show when={!tucked()} fallback={<div class="dynamic-island-tuck" aria-hidden="true" />}>
+            <OpenBotDynamicIsland
+              presentation={presentation()}
+              state={viewState()}
+              displayMode={displayMode}
+              variant={variant}
+              notchSize={displayMode === "notch" ? notchSize() : undefined}
+              widthPercent={preference().widthPercent}
+              heightPercent={preference().heightPercent}
+              extendedHoverArea
+              idleInsideNotch
+              inlineReply
+              onStateChange={changeViewState}
+              onAction={perform}
+              actionError={actionError()}
+              onHaptic={performHaptic}
+            />
+          </Show>
         </fieldset>
       </Show>
     </main>

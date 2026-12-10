@@ -212,6 +212,7 @@ export const navItems: ReadonlyArray<SettingsNavItem> = [
     group: "settings.sections.group.thisComputer",
     rows: [
       { titleKey: "settings.notch.show.title", descriptionKey: "settings.notch.show.description", macOS: true },
+      { titleKey: "settings.notch.autoHide.title", descriptionKey: "settings.notch.autoHide.description" },
       {
         titleKey: "settings.notch.show.titleTopOfScreen",
         descriptionKey: "settings.notch.show.description",

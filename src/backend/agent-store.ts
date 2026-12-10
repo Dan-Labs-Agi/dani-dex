@@ -33,8 +33,6 @@ import {
   type AgentSessionSettingOverrides,
   type AgentSummary,
   type AgentUsageLimitReturn,
-  type AvatarColor,
-  type AvatarHue,
   type AvatarImageInput,
   type BusyMessageMode,
   type CreateAgentInput,
@@ -63,7 +61,6 @@ import {
   isProviderAccountId,
   isReasoningEffort,
   isSidebarLayoutSnapshot,
-  nearestAvatarHue,
   providerForLegacyModel,
   type SaveAgentProfileResult,
   type SidebarLayoutSnapshot,
@@ -74,6 +71,12 @@ import { isGeneratedAgentId, isUuidV4, legacyAgentId } from "@openbot/contracts/
 import { sourceText } from "@openbot/i18n/source";
 import { createOpenBotLogger, toLogValue } from "@openbot/logging";
 import { Effect, Result, Semaphore, Stream } from "effect";
+import {
+  applyAvatarColor,
+  removeReservedPurple,
+  repairChiefAppearance,
+  uniqueChiefSeed,
+} from "./agent/avatar-appearance";
 import { ProfileCreationRecovery } from "./agent/profile-creation-recovery";
 import { isEmptyStoredFile, isHeldTargetError, parseStoredJson, writeFileAtomically } from "./atomic-json-file";
 import { automationRoot } from "./automation-command";
@@ -319,6 +322,7 @@ export class AgentStore {
         this.deleteAgent(agentId).pipe(Effect.asVoid),
       );
       this.#reconcileUnclaimedThreads();
+      if (repairChiefAppearance(this.#state.agents)) this.#persist("agents.repaired");
     } catch (cause) {
       return yield* new StoredStateFailure({ cause });
     }
@@ -356,9 +360,10 @@ export class AgentStore {
       if (input.avatarHue !== null && !isAvatarHue(input.avatarHue)) throw new Error("Invalid avatar hue.");
       if (input.avatarColor != null && !isAvatarColor(input.avatarColor)) throw new Error("Invalid avatar color.");
       const record = this.#createRecord(`agent-${randomUUID()}`, name, "", description);
-      record.avatarSeed = input.avatarSeed;
+      record.avatarSeed = uniqueChiefSeed(this.#state.agents, input.avatarSeed, record.id);
       record.avatarHue = input.avatarHue;
       applyAvatarColor(record, input.avatarHue, input.avatarColor);
+      removeReservedPurple(record);
       if (profileOperationId) yield* this.#profileCreationRecovery.begin(record.id, profileOperationId);
       yield* storedIO(() => mkdir(record.workspacePath, { recursive: true, mode: 0o700 }));
       this.#state.agents.unshift(record);
@@ -427,9 +432,10 @@ export class AgentStore {
         record.browserProfileId = source.browserProfileId;
         record.ownBrowserSession = true;
       }
-      record.avatarSeed = source.avatarSeed;
+      record.avatarSeed = uniqueChiefSeed(this.#state.agents, source.avatarSeed, record.id);
       record.avatarHue = source.avatarHue;
       if (source.avatarColor) record.avatarColor = source.avatarColor;
+      removeReservedPurple(record);
       if (source.chatColor) record.chatColor = source.chatColor;
 
       const stagedWorkspace = `${record.workspacePath}.openbot-stage`;
@@ -604,12 +610,13 @@ export class AgentStore {
       name: draft.name,
       title: draft.title,
       description: draft.description,
-      avatarSeed: draft.avatarSeed,
+      avatarSeed: uniqueChiefSeed(this.#state.agents, draft.avatarSeed, agentId),
       avatarHue: draft.avatarHue,
       avatarUrl: null,
       updatedAt: new Date().toISOString(),
     });
     if (draft.avatarHue !== previous.avatarHue) delete agent.avatarColor;
+    removeReservedPurple(agent);
     try {
       this.#persist("agent.updated");
     } catch (error) {
@@ -812,7 +819,7 @@ export class AgentStore {
       }
       if (input.avatarSeed !== undefined) {
         if (!isAvatarSeed(input.avatarSeed)) throw new Error("Invalid avatar seed.");
-        next.avatarSeed = input.avatarSeed;
+        next.avatarSeed = uniqueChiefSeed(this.#state.agents, input.avatarSeed, agent.id);
       }
       if (input.avatarHue !== undefined && input.avatarHue !== null && !isAvatarHue(input.avatarHue)) {
         throw new Error("Invalid avatar hue.");
@@ -822,6 +829,7 @@ export class AgentStore {
         const hue = input.avatarHue === undefined ? next.avatarHue : input.avatarHue;
         applyAvatarColor(next, hue, input.avatarColor, hue !== next.avatarHue);
       }
+      removeReservedPurple(next);
       if (input.chatColor === null) delete next.chatColor;
       else if (input.chatColor !== undefined) {
         if (!isAvatarColor(input.chatColor)) throw new Error("Invalid chat color.");
@@ -2129,21 +2137,6 @@ function isLegacyStoredAgent(value: unknown): value is LegacyStoredAgent {
     isString(record.avatarColor) &&
     isOneOf(LEGACY_AVATAR_COLORS, record.avatarColor)
   );
-}
-
-function applyAvatarColor(
-  agent: Pick<StoredAgent, "avatarHue" | "avatarColor">,
-  hue: AvatarHue | null,
-  color: AvatarColor | null | undefined,
-  hueChanged = true,
-): void {
-  if (color) {
-    agent.avatarColor = color;
-    agent.avatarHue = nearestAvatarHue(color);
-    return;
-  }
-  agent.avatarHue = hue;
-  if (color === null || hueChanged) delete agent.avatarColor;
 }
 
 function migrateLegacyAgent(agent: LegacyStoredAgent): StoredAgent {

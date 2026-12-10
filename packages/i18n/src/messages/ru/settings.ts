@@ -253,6 +253,9 @@ export const messages = {
   "settings.notch.xwayland.restart": "Перезапустить",
   "settings.notch.idle.title": "Показывать панель в режиме ожидания",
   "settings.notch.idle.description": "Показывать логотип Dani Dex и приветствие, когда нет активного статуса.",
+  "settings.notch.autoHide.title": "Скрывать, когда не используется",
+  "settings.notch.autoHide.description":
+    "Островок скрывается у верхнего края. Наведите указатель на край, чтобы показать его.",
   "settings.notch.displays.title": "Показывать на дополнительных дисплеях",
   "settings.notch.displays.description": "Показывать Dynamic Island на подключённых внешних дисплеях.",
   "settings.notch.haptics.title": "Тактильный отклик",

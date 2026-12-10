@@ -24,8 +24,10 @@ export const readDynamicIslandPreference = Effect.fn("readDynamicIslandPreferenc
           hapticsEnabled: parsed.hapticsEnabled,
         };
       }
+      if (parsed.version !== 3 && parsed.version !== 4) {
+        return { ...defaults };
+      }
       if (
-        parsed.version !== 3 ||
         !isBoolean(parsed.hapticsEnabled) ||
         !isBoolean(parsed.idleVisible) ||
         !isBoolean(parsed.additionalDisplaysEnabled)
@@ -36,6 +38,7 @@ export const readDynamicIslandPreference = Effect.fn("readDynamicIslandPreferenc
         enabled: parsed.enabled,
         hapticsEnabled: parsed.hapticsEnabled,
         idleVisible: parsed.idleVisible,
+        autoHide: parsed.version === 4 && isBoolean(parsed.autoHide) ? parsed.autoHide : defaults.autoHide,
         additionalDisplaysEnabled: parsed.additionalDisplaysEnabled,
         widthPercent: isDynamicIslandSizePercent(parsed.widthPercent, DYNAMIC_ISLAND_SIZE_LIMITS.widthPercent)
           ? parsed.widthPercent
@@ -61,7 +64,7 @@ export function writeDynamicIslandPreference(
   preference: DynamicIslandPreference,
 ): Effect.Effect<DynamicIslandPreference, PreferenceFileFailure> {
   return Effect.gen(function* () {
-    yield* writePreferenceFile(path, { version: 3, ...preference });
+    yield* writePreferenceFile(path, { version: 4, ...preference });
     return { ...preference };
   });
 }

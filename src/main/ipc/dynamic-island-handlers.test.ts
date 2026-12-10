@@ -31,6 +31,7 @@ const PREFERENCE: DynamicIslandPreference = {
   enabled: true,
   hapticsEnabled: true,
   idleVisible: true,
+  autoHide: false,
   additionalDisplaysEnabled: false,
   widthPercent: 100,
   heightPercent: 100,

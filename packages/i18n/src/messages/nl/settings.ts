@@ -250,6 +250,9 @@ export const messages = {
   "settings.notch.xwayland.restart": "Herstarten",
   "settings.notch.idle.title": "Toon inactief eiland",
   "settings.notch.idle.description": "Toon het dani-dex-logo en een begroeting wanneer er geen status actief is.",
+  "settings.notch.autoHide.title": "Verbergen wanneer niet in gebruik",
+  "settings.notch.autoHide.description":
+    "Het eiland trekt zich terug naar de bovenrand. Beweeg de aanwijzer naar de rand om het te tonen.",
   "settings.notch.displays.title": "Toon op extra schermen",
   "settings.notch.displays.description": "Toon het Dynamic Island op aangesloten externe schermen.",
   "settings.notch.haptics.title": "Haptische feedback",

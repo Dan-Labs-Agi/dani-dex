@@ -30,6 +30,8 @@ const DYNAMIC_ISLAND_WINDOW_SIZE = { width: 614, height: 380 } as const;
 const DYNAMIC_ISLAND_COMPACT_WINDOW_HEIGHT = 50;
 const DYNAMIC_ISLAND_COMPACT_WINDOW_HOVER_ROOM = 18;
 const DYNAMIC_ISLAND_COLLAPSE_SETTLE_MS = 700;
+/** The sliver left at the top edge while the island is hidden: enough to hover, not enough to cover tabs. */
+const DYNAMIC_ISLAND_TUCKED_HEIGHT = 10;
 
 const MACBOOK_NOTCH_REFERENCE = {
   displayWidth: 1512,
@@ -178,7 +180,7 @@ export class DynamicIslandWindowController {
     this.#cancelCollapse(displayId);
     if (interactive && bounds) window.setBounds(bounds, false);
     if (this.#options.windowKind === "x11") this.#applyShape(displayId, window);
-    else letPointerThrough(this.#options.pointerForwarding, window, !interactive);
+    else letPointerThrough(this.#options.pointerForwarding, window, !interactive && !this.#preference.autoHide);
     const wantsKeyboard = interactive && keyboard;
     if (wantsKeyboard && this.#options.windowKind === "panel" && !this.#keyboardReturn.has(displayId)) {
       const focused = this.#options.getFocusedWindow();
@@ -248,6 +250,7 @@ export class DynamicIslandWindowController {
 
   #windowBounds(display: Pick<Display, "bounds" | "internal">, bounds: Rectangle, interactive: boolean): Rectangle {
     if (interactive || this.#options.windowKind === "x11") return bounds;
+    if (this.#preference.autoHide) return { ...bounds, height: DYNAMIC_ISLAND_TUCKED_HEIGHT };
     const compactHeight = dynamicIslandCompactHeight(this.#notchSize(display)?.height, this.#preference.heightPercent);
     return {
       ...bounds,

@@ -49,6 +49,7 @@ function islandSettings(preference: DynamicIslandPreference) {
     macBookNotch: preference.enabled,
     macBookNotchHaptics: preference.hapticsEnabled,
     macBookNotchIdle: preference.idleVisible,
+    macBookNotchAutoHide: preference.autoHide,
     macBookNotchAdditionalDisplays: preference.additionalDisplaysEnabled,
     macBookNotchWidthPercent: preference.widthPercent,
     macBookNotchHeightPercent: preference.heightPercent,
@@ -385,6 +386,7 @@ const Settings = createSimpleContext({
         previous.macBookNotch !== value.macBookNotch ||
         previous.macBookNotchHaptics !== value.macBookNotchHaptics ||
         previous.macBookNotchIdle !== value.macBookNotchIdle ||
+        previous.macBookNotchAutoHide !== value.macBookNotchAutoHide ||
         previous.macBookNotchAdditionalDisplays !== value.macBookNotchAdditionalDisplays ||
         previous.macBookNotchWidthPercent !== value.macBookNotchWidthPercent ||
         previous.macBookNotchHeightPercent !== value.macBookNotchHeightPercent ||
@@ -397,6 +399,7 @@ const Settings = createSimpleContext({
             enabled: value.macBookNotch,
             hapticsEnabled: value.macBookNotchHaptics,
             idleVisible: value.macBookNotchIdle,
+            autoHide: value.macBookNotchAutoHide,
             additionalDisplaysEnabled: value.macBookNotchAdditionalDisplays,
             widthPercent: value.macBookNotchWidthPercent,
             heightPercent: value.macBookNotchHeightPercent,
@@ -418,6 +421,7 @@ const Settings = createSimpleContext({
               macBookNotch: previous.macBookNotch,
               macBookNotchHaptics: previous.macBookNotchHaptics,
               macBookNotchIdle: previous.macBookNotchIdle,
+              macBookNotchAutoHide: previous.macBookNotchAutoHide,
               macBookNotchAdditionalDisplays: previous.macBookNotchAdditionalDisplays,
               macBookNotchWidthPercent: previous.macBookNotchWidthPercent,
               macBookNotchHeightPercent: previous.macBookNotchHeightPercent,

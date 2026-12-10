@@ -249,6 +249,8 @@ export const messages = {
   "settings.notch.xwayland.restart": "再起動",
   "settings.notch.idle.title": "待機中のアイランドを表示する",
   "settings.notch.idle.description": "表示する状況がないときに Dani Dex のロゴとあいさつを表示します。",
+  "settings.notch.autoHide.title": "使っていないときは非表示",
+  "settings.notch.autoHide.description": "アイランドは画面の上端に隠れます。ポインターを上端に移動すると表示されます。",
   "settings.notch.displays.title": "追加のディスプレイにも表示する",
   "settings.notch.displays.description": "接続された外部ディスプレイにも Dynamic Island を表示します。",
   "settings.notch.haptics.title": "触覚フィードバック",

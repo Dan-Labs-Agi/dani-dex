@@ -69,6 +69,7 @@ import {
   providerRuntimeDescriptor,
   type RuntimeSpec,
   type RuntimeTarget,
+  runtimeTarget,
 } from "./provider-runtime-descriptors";
 import { ProviderRuntimeFailure, runtimeIO, runtimeSync } from "./provider-runtime-effects";
 import {
@@ -77,6 +78,8 @@ import {
   latestRelease,
   readLimitedBody,
 } from "./provider-runtime-releases";
+
+export { runtimeTarget } from "./provider-runtime-descriptors";
 
 const execFileAsync = promisify(execFile);
 const logger = createOpenBotLogger("provider-runtimes");
@@ -1520,15 +1523,6 @@ export class ProviderRuntimeManager extends EventEmitter<ProviderRuntimeManagerE
 
 /** Free runtimes every install gets without a manual download. */
 export const AUTO_INSTALLED_RUNTIMES = ["opencode", "kilocode"] as const satisfies readonly ManagedProviderId[];
-
-export function runtimeTarget(platform: NodeJS.Platform, architecture: string): RuntimeTarget | null {
-  if (platform === "darwin" && architecture === "arm64") return "darwin-arm64";
-  if (platform === "darwin" && architecture === "x64") return "darwin-x64";
-  if (platform === "linux" && architecture === "x64") return "linux-x64";
-  if (platform === "linux" && architecture === "arm64") return "linux-arm64";
-  if (platform === "win32" && architecture === "x64") return "win32-x64";
-  return null;
-}
 
 function runtimeSpec(runtime: ManagedRuntimeId, target: RuntimeTarget, lock: AgentRuntimeLock): RuntimeSpec {
   return providerRuntimeDescriptor(runtime).spec(target, lock);

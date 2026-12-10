@@ -235,6 +235,8 @@ export const messages = {
   "settings.notch.xwayland.restart": "重新启动",
   "settings.notch.idle.title": "空闲时显示灵动岛",
   "settings.notch.idle.description": "没有活跃状态时显示 Dani Dex 标志和问候语。",
+  "settings.notch.autoHide.title": "闲置时隐藏",
+  "settings.notch.autoHide.description": "灵动岛会收起到屏幕顶部。将指针移到顶部边缘即可显示。",
   "settings.notch.displays.title": "在其他显示器上显示",
   "settings.notch.displays.description": "在已连接的外接显示器上显示灵动岛。",
   "settings.notch.haptics.title": "触觉反馈",

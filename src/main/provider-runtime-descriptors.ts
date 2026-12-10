@@ -37,6 +37,15 @@ import { ProviderRuntimeFailure, runtimeIO, runtimeSync } from "./provider-runti
 
 export type RuntimeTarget = "darwin-arm64" | "darwin-x64" | "linux-x64" | "linux-arm64" | "win32-x64";
 
+export function runtimeTarget(platform: NodeJS.Platform, architecture: string): RuntimeTarget | null {
+  if (platform === "darwin" && architecture === "arm64") return "darwin-arm64";
+  if (platform === "darwin" && architecture === "x64") return "darwin-x64";
+  if (platform === "linux" && architecture === "x64") return "linux-x64";
+  if (platform === "linux" && architecture === "arm64") return "linux-arm64";
+  if (platform === "win32" && architecture === "x64") return "win32-x64";
+  return null;
+}
+
 export interface ArchiveDigest {
   algorithm: "sha256" | "sha512";
   hex: string;
