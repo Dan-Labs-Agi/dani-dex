@@ -44,9 +44,9 @@ function recorder(replies: Record<string, DynamicRecord | null>): Recorder {
 
 const windows = answer({
   windows: [
-    { pid: 42, window_id: 7, app: "Firefox", title: "Inbox - Mozilla Firefox" },
-    { pid: 42, window_id: 9, app: "Firefox", title: "New Tab" },
-    { pid: 77, window_id: 3, app: "Terminal", title: "Terminal" },
+    { pid: 42, window_id: 7, app_name: "Firefox", title: "Inbox - Mozilla Firefox" },
+    { pid: 42, window_id: 9, app_name: "Firefox", title: "New Tab" },
+    { pid: 77, window_id: 3, app_name: "Terminal", title: "Terminal" },
   ],
 });
 
@@ -88,6 +88,15 @@ describe("driverReplayPort", () => {
     expect(found).toEqual({ id: "42:7", app: "Firefox", title: "Inbox - Mozilla Firefox" });
   });
 
+  it("finds a window whose app the driver names as a plain app field", async () => {
+    const { call } = recorder({ list_windows: answer({ windows: [{ pid: 5, window_id: 2, app: "Gedit", title: "notes.txt" }] }) });
+    expect(await driverReplayPort(call).findWindow("Gedit", "notes.txt")).toEqual({
+      id: "5:2",
+      app: "Gedit",
+      title: "notes.txt",
+    });
+  });
+
   it("does not pick a window when two match", async () => {
     const { call } = recorder({
       list_windows: answer({
@@ -112,7 +121,29 @@ describe("driverReplayPort", () => {
       { id: "tok-1", role: "AXButton", name: "Send" },
       { id: "tok-2", role: "AXTextField", name: "Search" },
     ]);
-    expect(calls[0]?.args).toEqual({ pid: 42, window_id: 7, tree_format: "elements" });
+    expect(calls[0]?.args).toEqual({
+      pid: 42,
+      window_id: 7,
+      tree_format: "elements",
+      max_elements: 2000,
+      timeout_ms: 5000,
+    });
+  });
+
+  it("stops when the driver cut the read short instead of calling the element gone", async () => {
+    const cut = answer({ elements: [{ element_token: "tok-1", role: "AXButton", label: "Send" }], elements_complete: false });
+    const { call } = recorder({ get_window_state: cut });
+    await expect(driverReplayPort(call).elements({ id: "42:7", app: "Firefox", title: "Inbox" })).rejects.toThrow(
+      /stopped reading this window before the end/u,
+    );
+  });
+
+  it("stops when the driver ran out of its walk budget", async () => {
+    const cut = answer({ elements: [], truncated: true, truncation_reason: "time_budget" });
+    const { call } = recorder({ get_window_state: cut });
+    await expect(driverReplayPort(call).elements({ id: "42:7", app: "Firefox", title: "Inbox" })).rejects.toThrow(
+      /stopped reading this window before the end/u,
+    );
   });
 
   it("clicks the element token the read handed out", async () => {
@@ -142,15 +173,59 @@ describe("driverReplayPort", () => {
     ]);
   });
 
-  it("presses a key in the foreground and scrolls the window", async () => {
+  it("presses a key in the background and scrolls the window", async () => {
     const { call, calls } = recorder({ press_key: answer({}), scroll: answer({}) });
     const port = driverReplayPort(call);
     const window = { id: "42:7", app: "Firefox", title: "Inbox" };
     await port.press(window, "Return");
     await port.scroll(window, "down");
     expect(calls).toEqual([
-      { tool: "press_key", args: { pid: 42, window_id: 7, key: "Return", delivery_mode: "foreground" } },
+      { tool: "press_key", args: { pid: 42, window_id: 7, key: "Return" } },
       { tool: "scroll", args: { pid: 42, window_id: 7, direction: "down" } },
+    ]);
+  });
+
+  it("retries the same key in the foreground when the background route is refused", async () => {
+    const refused = {
+      ok: true,
+      result: {
+        isError: true,
+        structuredContent: { code: "background_unavailable", suggestion: 'Retry with delivery_mode:"foreground".' },
+        content: [{ type: "text", text: "Background delivery is not available" }],
+      },
+    };
+    const calls: Array<{ tool: string; args: DynamicRecord }> = [];
+    const call: DriverCall = async (tool, args) => {
+      calls.push({ tool, args });
+      return calls.length === 1 ? refused : answer({});
+    };
+    await driverReplayPort(call).press({ id: "42:7", app: "Firefox", title: "Inbox" }, "Return");
+    expect(calls).toEqual([
+      { tool: "press_key", args: { pid: 42, window_id: 7, key: "Return" } },
+      { tool: "press_key", args: { pid: 42, window_id: 7, key: "Return", delivery_mode: "foreground" } },
+    ]);
+  });
+
+  it("does not retry a key the driver accepted", async () => {
+    const { call, calls } = recorder({ press_key: answer({}) });
+    await driverReplayPort(call).press({ id: "42:7", app: "Firefox", title: "Inbox" }, "Tab");
+    expect(calls).toHaveLength(1);
+  });
+
+  it("retries typing in the foreground when the background route is refused", async () => {
+    const refused = {
+      ok: true,
+      result: { isError: true, structuredContent: { code: "background_unavailable" }, content: [] },
+    };
+    const calls: Array<{ tool: string; args: DynamicRecord }> = [];
+    const call: DriverCall = async (tool, args) => {
+      calls.push({ tool, args });
+      return calls.length === 1 ? refused : answer({});
+    };
+    await driverReplayPort(call).type({ id: "42:7", app: "Firefox", title: "Inbox" }, null, "plain");
+    expect(calls.map((one) => one.args)).toEqual([
+      { pid: 42, window_id: 7, text: "plain" },
+      { pid: 42, window_id: 7, text: "plain", delivery_mode: "foreground" },
     ]);
   });
 });

@@ -29,6 +29,23 @@ export function structuredIn(answer: DynamicRecord | null): DynamicRecord | null
   return answer;
 }
 
+/** A read the driver cuts at its own cap would hide a taught control, so ask well above its default of 250. */
+const MAX_ELEMENTS = 2000;
+
+/** The driver's own walk budget for a big window. Its default of one second is what large apps blow through. */
+const READ_BUDGET_MS = 5000;
+
+/**
+ * The driver's own name for a surface with no focus-free input route. Its guide says to retry only the refused
+ * action in the foreground, so the port reads the refusal instead of guessing from a message.
+ */
+export function backgroundUnavailable(answer: DynamicRecord | null): boolean {
+  const result = answer && isDynamicRecord(answer.result) ? answer.result : null;
+  if (!result || result.isError !== true) return false;
+  const structured = isDynamicRecord(result.structuredContent) ? result.structuredContent : null;
+  return structured?.code === "background_unavailable";
+}
+
 function sameText(a: string | undefined, b: string | undefined): boolean {
   if (a === undefined || b === undefined) return false;
   const normalize = (value: string) => value.trim().replace(/\s+/gu, " ").toLowerCase();
@@ -59,8 +76,15 @@ function windowsIn(answer: DynamicRecord | null): DriverWindow[] {
 }
 
 function elementsIn(answer: DynamicRecord | null): DesktopElement[] {
-  const list = structuredIn(answer)?.elements;
+  const structured = structuredIn(answer);
+  const list = structured?.elements;
   if (!Array.isArray(list)) return [];
+  // A read the driver cut short is not the whole window: an element missing from it may still be there. Replay
+  // stops and says the read was short, so a truncated list never reads as a control that has gone away.
+  if (structured?.elements_complete === false || structured?.truncated === true)
+    throw new Error(
+      "The desktop driver stopped reading this window before the end, so a control missing from the read cannot be called gone. Nothing was clicked.",
+    );
   const elements: DesktopElement[] = [];
   for (const entry of list) {
     if (!isDynamicRecord(entry)) continue;
@@ -83,6 +107,13 @@ export function driverReplayPort(call: DriverCall): DesktopReplayPort {
     if (!found) throw new Error("That window did not come from the desktop driver.");
     return found;
   };
+  // The driver delivers in the background and names the surfaces that cannot take it. Its guide says to retry
+  // only the refused action in the foreground, so the keyboard follows that ladder instead of pinning it.
+  const keyboard = async (tool: string, args: DynamicRecord, window: DesktopWindow): Promise<void> => {
+    const { pid, windowId: id } = address(window);
+    const answer = await call(tool, { pid, window_id: id, ...args });
+    if (backgroundUnavailable(answer)) await call(tool, { pid, window_id: id, ...args, delivery_mode: "foreground" });
+  };
   return {
     async findWindow(app: string | undefined, title: string | undefined): Promise<DesktopWindow | null> {
       const found = windowsIn(await call("list_windows", {}));
@@ -98,7 +129,15 @@ export function driverReplayPort(call: DriverCall): DesktopReplayPort {
     },
     async elements(window: DesktopWindow): Promise<readonly DesktopElement[]> {
       const { pid, windowId: id } = address(window);
-      return elementsIn(await call("get_window_state", { pid, window_id: id, tree_format: "elements" }));
+      return elementsIn(
+        await call("get_window_state", {
+          pid,
+          window_id: id,
+          tree_format: "elements",
+          max_elements: MAX_ELEMENTS,
+          timeout_ms: READ_BUDGET_MS,
+        }),
+      );
     },
     async click(window: DesktopWindow, at: DesktopElement | { x: number; y: number }, clickCount: number): Promise<void> {
       const { pid, windowId: id } = address(window);
@@ -106,12 +145,10 @@ export function driverReplayPort(call: DriverCall): DesktopReplayPort {
       await call(clickCount > 1 ? "double_click" : "click", { pid, window_id: id, ...target });
     },
     async type(window: DesktopWindow, into: DesktopElement | null, value: string): Promise<void> {
-      const { pid, windowId: id } = address(window);
-      await call("type_text", { pid, window_id: id, ...(into ? { element_token: into.id } : {}), text: value });
+      await keyboard("type_text", { ...(into ? { element_token: into.id } : {}), text: value }, window);
     },
     async press(window: DesktopWindow, key: string): Promise<void> {
-      const { pid, windowId: id } = address(window);
-      await call("press_key", { pid, window_id: id, key, delivery_mode: "foreground" });
+      await keyboard("press_key", { key }, window);
     },
     async scroll(window: DesktopWindow, direction: "up" | "down"): Promise<void> {
       const { pid, windowId: id } = address(window);
