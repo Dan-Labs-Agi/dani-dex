@@ -48,6 +48,8 @@ extraResources:
     to: agent-import
   - from: resources/cli
     to: cli
+  - from: resources/dani-free
+    to: dani-free
   - from: resources/agent-runtime
     to: agent-runtime
   - from: build/icon-production.png

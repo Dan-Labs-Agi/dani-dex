@@ -117,6 +117,7 @@ import { notificationIpcHandlers } from "./ipc/notification-handlers";
 import { onePasswordConnectorIpcHandlers } from "./ipc/onepassword-connector-handlers";
 import { passwordManagersIpcHandlers } from "./ipc/password-managers-handlers";
 import { pluginIpcHandlers } from "./ipc/plugin-handlers";
+import { startDaniFreeProxy } from "./dani-free-proxy";
 import { providerAdminIpcHandlers } from "./ipc/provider-admin-handlers";
 import { providerDetectionIpcHandlers } from "./ipc/provider-detection-handlers";
 import { providerIpcHandlers } from "./ipc/provider-handlers";
@@ -437,6 +438,14 @@ const appIconPath = resolveAppIconPath({
   resourcesPath: process.resourcesPath,
   sourceRoot: resolve(__dirname, "../.."),
 });
+// The Dani Auto route is a local router the app ships. Start it once, early,
+// and hand the backend the client key it minted, so a fresh install answers
+// without a manual step.
+void startDaniFreeProxy({ resourcesPath: process.resourcesPath, sourceRoot: resolve(__dirname, "../..") })
+  .then((proxy) => {
+    if (proxy) process.env.DANI_FREE_API_KEY_FILE = proxy.apiKeyFile;
+  })
+  .catch(() => undefined);
 protocol.registerSchemesAsPrivileged([
   {
     scheme: "openbot-app",

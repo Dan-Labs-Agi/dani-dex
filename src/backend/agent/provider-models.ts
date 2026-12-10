@@ -113,15 +113,14 @@ export function claudeModelName(id: string): string | null {
   return variant ? `${name} (${variant.toUpperCase()} context)` : name;
 }
 
+/**
+ * Only free models that answered a real prompt with the pinned OpenCode CLI.
+ * The upstream catalog drifts: `beam-free`, `glm-5.3-flash-free`,
+ * `flint-40b-free`, `iceman-free`, `inkling-2-small-free`, `longcat-2.5-free`
+ * and `minimax-m3.1-flash-free` all answer "Model unavailable" today, so
+ * offering them is offering a dead route.
+ */
 export const OPENCODE_FREE_MODEL_FALLBACKS: AgentModelOption[] = [
-  {
-    provider: "opencode",
-    id: "opencode/beam-free",
-    name: "Beam Free",
-    description: "Free OpenCode model.",
-    defaultReasoningEffort: "medium",
-    supportedReasoningEfforts: ["low", "medium", "high", "xhigh", "max"],
-  },
   {
     provider: "opencode",
     id: "opencode/big-pickle",
@@ -133,11 +132,11 @@ export const OPENCODE_FREE_MODEL_FALLBACKS: AgentModelOption[] = [
   },
   {
     provider: "opencode",
-    id: "opencode/glm-5.3-flash-free",
-    name: "GLM-5.3-Flash Free",
+    id: "opencode/nemotron-3.5-lightning-free",
+    name: "Nemotron 3.5 Lightning Free",
     description: "Free OpenCode model.",
-    defaultReasoningEffort: "low",
-    supportedReasoningEfforts: ["low", "high", "max"],
+    defaultReasoningEffort: "medium",
+    supportedReasoningEfforts: ["none", "minimal", "low", "medium", "high", "xhigh"],
   },
   {
     provider: "opencode",
@@ -149,59 +148,8 @@ export const OPENCODE_FREE_MODEL_FALLBACKS: AgentModelOption[] = [
   },
   {
     provider: "opencode",
-    id: "opencode/flint-40b-free",
-    name: "Flint 40B Free",
-    description: "Free OpenCode model.",
-    defaultReasoningEffort: "medium",
-    supportedReasoningEfforts: ["low", "medium", "high", "xhigh", "max"],
-  },
-  {
-    provider: "opencode",
-    id: "opencode/iceman-free",
-    name: "Iceman Free",
-    description: "Free OpenCode model.",
-    defaultReasoningEffort: "medium",
-    supportedReasoningEfforts: ["medium"],
-    reasoningEffortConfigurable: false,
-  },
-  {
-    provider: "opencode",
-    id: "opencode/inkling-2-small-free",
-    name: "Inkling 2 Small Free",
-    description: "Free OpenCode model.",
-    defaultReasoningEffort: "medium",
-    supportedReasoningEfforts: ["none", "minimal", "low", "medium", "high", "max"],
-  },
-  {
-    provider: "opencode",
-    id: "opencode/longcat-2.5-free",
-    name: "LongCat 2.5 Free",
-    description: "Free OpenCode model.",
-    defaultReasoningEffort: "medium",
-    supportedReasoningEfforts: ["medium"],
-    reasoningEffortConfigurable: false,
-  },
-  {
-    provider: "opencode",
     id: "opencode/mimo-v2.6-flash-free",
-    name: "MiMo-V2.6-Flash Free",
-    description: "Free OpenCode model.",
-    defaultReasoningEffort: "medium",
-    supportedReasoningEfforts: ["medium"],
-    reasoningEffortConfigurable: false,
-  },
-  {
-    provider: "opencode",
-    id: "opencode/minimax-m3.1-flash-free",
-    name: "MiniMax M3.1 Flash Free",
-    description: "Free OpenCode model.",
-    defaultReasoningEffort: "medium",
-    supportedReasoningEfforts: ["low", "medium", "high", "xhigh", "max"],
-  },
-  {
-    provider: "opencode",
-    id: "opencode/nemotron-3.5-lightning-free",
-    name: "Nemotron 3.5 Lightning Free",
+    name: "MiMo V2.6 Flash Free",
     description: "Free OpenCode model.",
     defaultReasoningEffort: "medium",
     supportedReasoningEfforts: ["medium"],

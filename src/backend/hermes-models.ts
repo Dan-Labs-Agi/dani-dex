@@ -23,6 +23,12 @@ export interface HermesModelRoute {
    * rotates so wear spreads across the pool.
    */
   readonly apiKeys: readonly string[];
+  /**
+   * Environment variable naming a file that holds this route's local client
+   * key. A local proxy mints that key itself on first start, so the app reads
+   * it instead of carrying one.
+   */
+  readonly apiKeyFileEnv?: string;
   readonly model: string;
   readonly contextWindow: number;
 }
@@ -38,10 +44,29 @@ export const DANI_MODEL_ROUTES: readonly HermesModelRoute[] = [
     displayName: "Dani Auto",
     baseUrl: "http://127.0.0.1:4190/v1",
     apiKeys: [],
+    apiKeyFileEnv: "DANI_FREE_API_KEY_FILE",
     model: "dani-auto",
     contextWindow: 128_000,
   },
 ] as const;
+
+/**
+ * Keys to try for a route: the pool when it has one, otherwise the client key
+ * the local proxy wrote to the file this route names. A route with neither is
+ * probed keyless, which is how a proxy that asks for no key is reached.
+ */
+function routeKeys(route: HermesModelRoute, env: NodeJS.ProcessEnv = process.env): readonly (string | null)[] {
+  if (route.apiKeys.length > 0) return route.apiKeys;
+  const name = route.apiKeyFileEnv;
+  const path = name ? env[name]?.trim() : undefined;
+  if (!path) return [null];
+  try {
+    const key = readFileSync(path, "utf8").trim();
+    return key ? [key] : [null];
+  } catch {
+    return [null];
+  }
+}
 
 const PROBE_TIMEOUT_MS = 5_000;
 
@@ -84,7 +109,7 @@ export function probeModelRoute(
   timeoutMs = PROBE_TIMEOUT_MS,
   startAt = 0,
 ): Promise<RouteProbe> {
-  const keys = route.apiKeys.length > 0 ? route.apiKeys : [null];
+  const keys = routeKeys(route);
   return keys.reduce<Promise<RouteProbe>>(
     (chain, _key, index) =>
       chain.then((probe) => {
@@ -204,7 +229,7 @@ export function hermesModelEnvironment(
     userAgent = HERMES_AGENT_SETTINGS;
   }
   const content = stringifyYaml(
-    managedModelConfig(route, apiKey ?? route.apiKeys[0] ?? null, userAgent, customProviders),
+    managedModelConfig(route, apiKey ?? routeKeys(route)[0] ?? null, userAgent, customProviders),
   );
   const folder = join(directory, "hermes-models", createHash("sha256").update(content).digest("hex").slice(0, 16));
   const path = join(folder, "config.yaml");

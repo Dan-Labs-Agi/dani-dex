@@ -736,12 +736,17 @@ export function isFreeOpencodeModelName(name: string): boolean {
 
 const FREE_TIER_MODEL_IDS = new Set(["opencode/big-pickle"]);
 
-export const OPENCODE_DEFAULT_FREE_MODEL: AgentModelId = "opencode/beam-free";
+/**
+ * Verified free models only. Every id here answered a real prompt with the
+ * pinned OpenCode CLI; `opencode/beam-free`, `opencode/glm-5.3-flash-free`
+ * and `opencode/flint-40b-free` come back "Model unavailable" and are gone.
+ */
+export const OPENCODE_DEFAULT_FREE_MODEL: AgentModelId = "opencode/big-pickle";
 
 export const OPENCODE_RECOMMENDED_FREE_MODELS: readonly AgentModelId[] = [
   OPENCODE_DEFAULT_FREE_MODEL,
-  "opencode/big-pickle",
-  "opencode/glm-5.3-flash-free",
+  "opencode/nemotron-3.5-lightning-free",
+  "opencode/deepseek-v4.1-flash-free",
 ];
 
 export function isFreeOpencodeModel(id: string, name: string): boolean {

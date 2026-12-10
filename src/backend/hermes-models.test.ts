@@ -1,6 +1,6 @@
 // @vitest-environment node
 
-import { mkdtempSync, readFileSync, rmSync, statSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { createServer, type Server } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -89,6 +89,47 @@ describe("probeModelRoute", () => {
     const probe = await probeModelRoute(route({ baseUrl, apiKeys: ["a", "b", "c"] }), 5_000, 1);
     expect(probe.live).toBe(false);
     expect(seen).toEqual(["Bearer b", "Bearer c", "Bearer a"]);
+  });
+
+  it("sends the local client key the route's key file holds", async () => {
+    const seen: (string | null)[] = [];
+    const baseUrl = await upstream((authorization) => {
+      seen.push(authorization);
+      return authorization === "Bearer local-key"
+        ? { status: 200, body: { data: [{ id: "dani-free-auto" }] } }
+        : { status: 401, body: { error: "invalid_api_key" } };
+    });
+    const directory = mkdtempSync(join(tmpdir(), "hermes-models-test-"));
+    folders.push(directory);
+    const keyFile = join(directory, "api-key");
+    writeFileSync(keyFile, "local-key\n");
+    const name = "DANI_FREE_API_KEY_FILE_TEST";
+    process.env[name] = keyFile;
+    try {
+      const probe = await probeModelRoute(route({ baseUrl, apiKeyFileEnv: name }));
+      expect(probe.live).toBe(true);
+      expect(probe.apiKey).toBe("local-key");
+      expect(seen).toEqual(["Bearer local-key"]);
+    } finally {
+      delete process.env[name];
+    }
+  });
+
+  it("probes keyless when the key file is missing", async () => {
+    const seen: (string | null)[] = [];
+    const baseUrl = await upstream((authorization) => {
+      seen.push(authorization);
+      return { status: 200, body: { data: [] } };
+    });
+    const name = "DANI_FREE_API_KEY_FILE_MISSING_TEST";
+    process.env[name] = join(tmpdir(), "no-such-dani-free-key-file");
+    try {
+      const probe = await probeModelRoute(route({ baseUrl, apiKeyFileEnv: name }));
+      expect(probe.live).toBe(true);
+      expect(seen).toEqual([null]);
+    } finally {
+      delete process.env[name];
+    }
   });
 
   it("reports a dead upstream down", async () => {
