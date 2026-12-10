@@ -250,6 +250,8 @@ export const messages = {
   "settings.notch.xwayland.restart": "إعادة التشغيل",
   "settings.notch.idle.title": "عرض الجزيرة في وضع الخمول",
   "settings.notch.idle.description": "عرض شعار Dani Dex والتحية عند عدم وجود حالة نشطة.",
+  "settings.notch.autoHide.title": "إخفاء عند عدم الاستخدام",
+  "settings.notch.autoHide.description": "تنسحب الجزيرة إلى الحافة العلوية. حرّك المؤشر إلى الحافة لإظهارها.",
   "settings.notch.displays.title": "العرض على شاشات إضافية",
   "settings.notch.displays.description": "عرض Dynamic Island على الشاشات الخارجية المتصلة.",
   "settings.notch.haptics.title": "الاستجابة اللمسية",

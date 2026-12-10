@@ -256,6 +256,9 @@ export const messages = {
   "settings.notch.xwayland.restart": "Redémarrer",
   "settings.notch.idle.title": "Afficher l’îlot au repos",
   "settings.notch.idle.description": "Afficher le logo Dani Dex et un message d’accueil lorsqu’aucun état n’est actif.",
+  "settings.notch.autoHide.title": "Masquer hors utilisation",
+  "settings.notch.autoHide.description":
+    "L’île se rétracte vers le bord supérieur. Déplacez le pointeur vers ce bord pour l’afficher.",
   "settings.notch.displays.title": "Afficher sur les écrans supplémentaires",
   "settings.notch.displays.description": "Afficher l’îlot dynamique sur les écrans externes connectés.",
   "settings.notch.haptics.title": "Retour haptique",

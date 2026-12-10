@@ -251,6 +251,9 @@ export const messages = {
   "settings.notch.xwayland.restart": "Reiniciar",
   "settings.notch.idle.title": "Mostrar ilha ociosa",
   "settings.notch.idle.description": "Mostre o logotipo do Dani Dex e a saudação quando não houver status ativo.",
+  "settings.notch.autoHide.title": "Ocultar quando não estiver em uso",
+  "settings.notch.autoHide.description":
+    "A ilha se recolhe na borda superior. Mova o ponteiro até a borda para exibi-la.",
   "settings.notch.displays.title": "Mostrar em telas adicionais",
   "settings.notch.displays.description": "Mostre a Dynamic Island nas telas externas conectadas.",
   "settings.notch.haptics.title": "Resposta tátil",

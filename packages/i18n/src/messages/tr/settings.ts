@@ -247,6 +247,9 @@ export const messages = {
   "settings.notch.xwayland.restart": "Yeniden başlat",
   "settings.notch.idle.title": "Boştaki adayı göster",
   "settings.notch.idle.description": "Hiçbir durum etkin olmadığında Dani Dex logosunu ve selamlamasını gösterin.",
+  "settings.notch.autoHide.title": "Kullanılmadığında gizle",
+  "settings.notch.autoHide.description":
+    "Ada üst kenara doğru çekilir. Adayı göstermek için işaretçiyi üst kenara götürün.",
   "settings.notch.displays.title": "Ek ekranlarda göster",
   "settings.notch.displays.description": "Bağlı harici ekranlarda Dynamic Island'ı gösterin.",
   "settings.notch.haptics.title": "Dokunsal geri bildirim",

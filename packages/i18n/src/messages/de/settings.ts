@@ -255,6 +255,9 @@ export const messages = {
   "settings.notch.xwayland.restart": "Neu starten",
   "settings.notch.idle.title": "Insel im Ruhezustand anzeigen",
   "settings.notch.idle.description": "dani-dex-Logo und Begrüßung anzeigen, wenn kein Status aktiv ist.",
+  "settings.notch.autoHide.title": "Bei Nichtbenutzung ausblenden",
+  "settings.notch.autoHide.description":
+    "Die Insel zieht sich an den oberen Bildschirmrand zurück. Bewege den Mauszeiger dorthin, um sie einzublenden.",
   "settings.notch.displays.title": "Auf weiteren Displays anzeigen",
   "settings.notch.displays.description": "Dynamic Island auf angeschlossenen externen Displays anzeigen.",
   "settings.notch.haptics.title": "Haptisches Feedback",

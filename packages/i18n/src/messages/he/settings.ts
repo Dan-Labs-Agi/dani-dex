@@ -242,6 +242,8 @@ export const messages = {
   "settings.notch.xwayland.restart": "הפעלה מחדש",
   "settings.notch.idle.title": "הצגת האי במצב סרק",
   "settings.notch.idle.description": "הצגת הלוגו של Dani Dex וברכה כשאין סטטוס פעיל.",
+  "settings.notch.autoHide.title": "הסתרה כשלא בשימוש",
+  "settings.notch.autoHide.description": "האי נסוג לקצה העליון. הזיזו את הסמן לקצה כדי להציג אותו.",
   "settings.notch.displays.title": "הצגה בתצוגות נוספות",
   "settings.notch.displays.description": "הצגת Dynamic Island בתצוגות חיצוניות מחוברות.",
   "settings.notch.haptics.title": "משוב haptic",
