@@ -1040,7 +1040,7 @@ const openbotApi: OpenBotDesktopApi = {
     revokeMobileConnectedDevice: decodeVoid,
     logout: decodeCentralAuthState,
     openCompanySignIn: decodeCentralAuthState,
-    getCompanySignIn: decodeCompanySignInSettings,
+    getCompanySignIn: (value) => (value === null ? null : decodeCompanySignInSettings(value)),
     testCompanySignIn: decodeTestCompanySignInResult,
     cancelCompanySignInTest: decodeVoid,
     setCompanySignInEnabled: decodeCompanySignInSettings,

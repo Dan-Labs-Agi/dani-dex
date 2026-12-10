@@ -55,6 +55,9 @@ interface CompanySignInForm {
 
 interface CompanySignInPanel {
   settings: CompanySignInSettings | null;
+  // The account service has no company sign-in endpoint: hide the row rather than offer a
+  // control that can only fail. The probe is the settings GET itself - a 404 comes back as null.
+  unavailable: boolean;
   loadError: string | null;
   dialogOpen: boolean;
   confirm: "remove" | "revoke" | null;
@@ -90,6 +93,7 @@ export function createServerCompanySignInSection(
   const { props, published, configured, actionsAvailable, busy, run } = host;
   const [panel, setPanel] = createStore<CompanySignInPanel>({
     settings: null,
+    unavailable: false,
     loadError: null,
     dialogOpen: false,
     confirm: null,
@@ -117,11 +121,13 @@ export function createServerCompanySignInSection(
       if (serverId() !== id) return;
       setPanel((state) => {
         state.settings = settings;
+        state.unavailable = settings === null;
         state.loadError = null;
       });
     } catch (error) {
       if (serverId() !== id) return;
       setPanel((state) => {
+        state.unavailable = false;
         state.loadError = errorMessage(error, t("server.companySignIn.loadFailed"));
       });
     }
@@ -300,6 +306,7 @@ export function createServerCompanySignInSection(
   }
 
   function Panel() {
+    if (panel.unavailable) return null;
     return (
       <Show when={available() && (panel.settings || panel.loadError)} fallback={<DesktopOnlyPanel />}>
         <SettingsSection title={t("server.companySignIn.title")}>

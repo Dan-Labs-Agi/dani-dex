@@ -2132,6 +2132,14 @@ export class CentralAuthManager extends EventEmitter<CentralAuthEvents> {
         companySignInPath(hostId),
         { method: "GET" },
         decodeCompanySignInSettings,
+      ).pipe(
+        // Not every account service deployment serves company sign-in. A missing endpoint is a
+        // capability answer, not a failure: null tells the renderer to hide the row instead of
+        // showing a control that can only error.
+        Effect.catchIf(
+          (error) => error.cause instanceof AuthApiError && error.cause.status === 404,
+          () => Effect.succeed(null),
+        ),
       );
     },
     (operation) => this.#owned(operation),
