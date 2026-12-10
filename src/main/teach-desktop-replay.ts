@@ -29,3 +29,9 @@ export function replayTaughtDesktopWorkflow(
 ): Promise<ReplayResult> {
   return replayTrace(trace, desktopReplayExecutor(driverReplayPort(desktopDriverCall(driver))), parameters);
 }
+
+/** The tab a browser replay runs in. A browser workflow without one is not a workflow that can run. */
+export function requiredTab(tabId: string | undefined): string {
+  if (!tabId) throw new Error("This workflow was taught in a browser, so it needs the tabId of one of your tabs.");
+  return tabId;
+}

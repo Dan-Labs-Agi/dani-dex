@@ -19,10 +19,10 @@ export const keepSkillIdsReadable = (installed: readonly InstalledSkill[]) =>
     ),
   );
 
-/** Runs a finished trace on one of an agent's browser tabs. */
+/** Runs a finished trace where it was taught: on one of an agent's browser tabs, or on the whole desktop. */
 export type TeachReplayRunner = (
   agentId: string,
-  tabId: string,
+  tabId: string | undefined,
   trace: TeachTrace,
   parameters: Readonly<Record<string, string>>,
 ) => Promise<ReplayResult>;

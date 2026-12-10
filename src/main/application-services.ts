@@ -235,6 +235,7 @@ import { CuaDriverActionTap } from "./cua-driver-action-tap";
 import { isSupportedCuaDriverTarget, resolveCuaDriver } from "./cua-driver-artifact";
 import { CuaDriverDaemonClient } from "./cua-driver-daemon-client";
 import { replayTaughtDesktopWorkflow } from "./teach-desktop-replay";
+import { requiredTab } from "./teach-desktop-replay";
 import { isDesktopTrace } from "../backend/teach-desktop-executor";
 import {
   CuaDriverRuntime,
@@ -2403,7 +2404,7 @@ export async function createApplicationServices({
               trace,
               parameters,
             )
-          : runCauseEffect(browser.replayTeach(agentId, tabId, trace, parameters)),
+          : runCauseEffect(browser.replayTeach(agentId, requiredTab(tabId), trace, parameters)),
       ),
     browserProfiles: () => agentBrowserProfiles,
     clientBrowser,

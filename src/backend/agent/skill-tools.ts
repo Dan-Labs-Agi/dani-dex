@@ -42,14 +42,15 @@ export const draftWorkflowSkillSchema = z.object({ workflowId }).strict();
 export const replayWorkflowSchema = z
   .object({
     workflowId,
-    tabId: z.string().min(1).max(200),
+    // A desktop workflow runs on the desktop and needs no tab. A browser one needs the tab to run in.
+    tabId: z.string().min(1).max(200).optional(),
     parameters: z.record(z.string().max(100), z.string().max(4000)).default({}),
   })
   .strict();
 export interface ReplayTaughtWorkflowInput {
   agentId: string;
   workflowId: string;
-  tabId: string;
+  tabId?: string;
   parameters: Record<string, string>;
 }
 
@@ -125,7 +126,7 @@ export const LOCAL_SKILL_TOOL_DEFINITIONS = [
   {
     name: "replay_taught_workflow",
     description:
-      "Run a taught browser workflow step by step on one of your own browser tabs. Pass the workflowId, your tabId, and parameters keyed by the names draft_workflow_skill shows for typed or secret values. It stops at the first step it cannot do exactly as taught (a missing value, an element that is not on the page, or a failed action) and says which one. It never clicks a look-alike. Returns completed with a step count, or stopped with the step and reason.",
+      "Run a taught workflow step by step, where it was taught. Pass the workflowId and parameters keyed by the names draft_workflow_skill shows for typed or secret values. A browser workflow also needs the tabId of one of your own browser tabs; a workflow recorded on the whole desktop runs on the desktop and needs no tab. It stops at the first step it cannot do exactly as taught (a missing value, an element that is not on the page, or a failed action) and says which one. It never clicks a look-alike. Returns completed with a step count, or stopped with the step and reason.",
     shape: replayWorkflowSchema.shape,
   },
   {
