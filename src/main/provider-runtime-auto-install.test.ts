@@ -24,6 +24,7 @@ describe("default runtime install", () => {
     const started = new Set<string>();
     const manager = new ProviderRuntimeManager({
       root,
+      autoInstallDefaults: true,
       platform: "linux",
       architecture: "x64",
       isProviderOn: (provider) => provider !== "opencode",

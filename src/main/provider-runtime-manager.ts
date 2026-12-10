@@ -116,6 +116,8 @@ export interface ProviderRuntimeManagerOptions {
   heldStageWaitMs?: number;
   hermesInstaller?: HermesInstaller;
   heldSourceWaitsMs?: readonly number[];
+  /** Off by default: a runtime downloads only when the user asks for it. */
+  autoInstallDefaults?: boolean;
   updateRuntime?: (
     runtime: ManagedRuntimeId,
     install: () => Effect.Effect<string, ProviderRuntimeFailure>,
@@ -132,6 +134,7 @@ export function providerRuntimeRoot(input: { appData: string; userDataOverride: 
 
 export class ProviderRuntimeManager extends EventEmitter<ProviderRuntimeManagerEvents> {
   readonly #isProviderOn: (provider: AgentProviderId) => boolean;
+  readonly #autoInstallDefaults: boolean;
   readonly #root: string;
   readonly #downloads: string;
   readonly #target: RuntimeTarget | null;
@@ -175,6 +178,7 @@ export class ProviderRuntimeManager extends EventEmitter<ProviderRuntimeManagerE
   constructor(options: ProviderRuntimeManagerOptions) {
     super();
     this.#isProviderOn = options.isProviderOn ?? (() => true);
+    this.#autoInstallDefaults = options.autoInstallDefaults ?? false;
     this.#root = options.root;
     this.#downloads = options.downloadRoot ?? join(options.root, ".downloads");
     this.#updateRuntime = options.updateRuntime ?? ((_runtime, install) => install().pipe(Effect.asVoid));
@@ -747,6 +751,7 @@ export class ProviderRuntimeManager extends EventEmitter<ProviderRuntimeManagerE
   }
   /** Downloads the free default runtimes in the background when they are missing. Safe to call every launch. */
   installDefaultRuntimes(): Effect.Effect<void> {
+    if (!this.#autoInstallDefaults) return Effect.void;
     return Effect.forEach(
       AUTO_INSTALLED_RUNTIMES,
       (runtime) =>
