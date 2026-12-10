@@ -203,6 +203,8 @@ All notable changes to dani-dex will be documented here. The project follows
 - When the browser comes back from a sign-in page that is no longer active, the page now tells you to
   go back to dani-dex and start the sign-in again. Before, it said only "No sign-in is waiting for
   this. It may have ended."
+- Long page reads in the browser bridge now return up to 40,000 characters instead of 12,000, and a cut-off read says what is missing and how to reach it.
+- Browser screenshots can optionally come back as an image the model can see. Off by default.
 
 ### Removed
 
