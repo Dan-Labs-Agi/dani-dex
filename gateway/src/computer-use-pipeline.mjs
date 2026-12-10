@@ -76,7 +76,13 @@ const targetIdentity = (call, snapshot) => {
   return [call.name, withoutAddressing(call.arguments), found ? [found.role, found.label ?? null] : null];
 };
 
-export function createComputerUsePipeline({ call, log = () => {}, flags = {} } = {}) {
+export function createComputerUsePipeline({ call: rawCall, log = () => {}, flags = {}, driverSession } = {}) {
+  // Element tokens are session-scoped in the driver: a token minted in one session is refused by
+  // the next, which turns every read-then-act element click into "older read". One stable session
+  // per pipeline keeps the tokens the agent was given usable for the actions it takes with them.
+  const sessionId = driverSession ?? `dani-${Math.random().toString(36).slice(2, 10)}`;
+  const call = (name, args) => rawCall(name, { session: sessionId, ...(args ?? {}) });
+
   const on = { stale: true, identity: true, loop: true, effect: true, typing: true, scroll: true, risk: true, evidence: true, ...flags };
   const session = {
     lastWindow: new Map(),
