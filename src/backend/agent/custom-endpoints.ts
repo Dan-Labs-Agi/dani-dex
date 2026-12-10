@@ -578,6 +578,8 @@ export class CustomEndpoints {
     if (!providerFallback) return;
     for (const agent of this.#agentsOffList(provider, models, agentIds)) {
       const listed = this.#agentModels(provider, agent, models) ?? models;
+      const endpointId = endpointOfModel(agent.model);
+      const onEndpoint = endpointId !== null && this.#hooks.endpointHarness(endpointId) !== null;
       const variant = provider === "acp" ? null : effortVariant(listed, agent.model);
       const family = provider === "acp" || variant ? null : newestOfFamily(listed, agent.model);
       const nearest =
@@ -586,6 +588,10 @@ export class CustomEndpoints {
         (provider === "acp"
           ? listed.find((model) => sameCustomAgent(model.id, agent.model) && !isCustomAgentDefaultModel(model.id))
           : undefined);
+      // An agent on a saved endpoint never jumps to a model outside that endpoint. A route that is briefly
+      // unavailable, or a model it stopped listing, leaves the agent where it is: the turn then fails visibly
+      // and can be retried, instead of the answer quietly coming from another provider.
+      if (onEndpoint && movesOutsideEndpoint(endpointId, nearest?.id ?? null)) continue;
       const backup = nearest || provider === "acp" ? null : this.#hooks.removedModelBackup(agent);
       const fallback = nearest ?? (provider === "acp" ? undefined : providerFallback);
       const keptEffort =
@@ -680,3 +686,13 @@ export class EndpointChangeFailed extends Schema.TaggedError<EndpointChangeFaile
 }) {}
 
 export const { rewrap: toEndpointChangeFailed } = causeHelpers(EndpointChangeFailed);
+
+/**
+ * Whether a replacement would take an agent off the endpoint its stored model belongs to. An endpoint agent that
+ * has no replacement on its own endpoint stays put rather than being moved to another provider.
+ */
+export function movesOutsideEndpoint(endpointId: string | null, replacement: string | null): boolean {
+  if (endpointId === null) return false;
+  if (replacement === null) return true;
+  return endpointOfModel(replacement) !== endpointId;
+}
