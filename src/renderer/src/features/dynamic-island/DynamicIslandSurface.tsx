@@ -53,9 +53,9 @@ export function DynamicIslandSurface() {
   const [viewState, setViewState] = createSignal<DynamicIslandViewState>("compact");
   const [actionError, setActionError] = createSignal<UserErrorDetails>();
   let actionGeneration = 0;
-  let pointerInside = false;
-  let focusInside = false;
-  let keyboardInside = false;
+  const [pointerInside, setPointerInside] = createSignal(false);
+  const [focusInside, setFocusInside] = createSignal(false);
+  const [keyboardInside, setKeyboardInside] = createSignal(false);
   let queuedPresentation: DynamicIslandPresentation | undefined;
   let anchor: HTMLFieldSetElement | undefined;
   let sentShape: string | undefined;
@@ -66,7 +66,7 @@ export function DynamicIslandSurface() {
   const visible = () => presentation().mode !== "idle" || preference().idleVisible;
   /** Hidden into the top edge until the pointer comes near, when the user turned that on. */
   const tucked = () =>
-    preference().autoHide && !pointerInside && !focusInside && !keyboardInside && viewState() !== "expanded";
+    preference().autoHide && !pointerInside() && !focusInside() && !keyboardInside() && viewState() !== "expanded";
 
   function sendShape(parts: readonly ShapeBox[]): void {
     const shape = windowShape(parts);
@@ -124,8 +124,8 @@ export function DynamicIslandSurface() {
       interactionLocksPresentation(
         presentation(),
         next,
-        pointerInside || focusInside || viewState() === "expanded",
-        keyboardInside,
+        pointerInside() || focusInside() || viewState() === "expanded",
+        keyboardInside(),
       )
     ) {
       queuedPresentation = next;
@@ -153,15 +153,15 @@ export function DynamicIslandSurface() {
   }
 
   function changeViewState(next: DynamicIslandViewState, reason: DynamicIslandStateChangeReason): void {
-    if (reason === "hover-exit" && keyboardInside && isTextField(document.activeElement)) return;
+    if (reason === "hover-exit" && keyboardInside() && isTextField(document.activeElement)) return;
     if (reason === "pointer" || reason === "keyboard" || reason === "escape") performHaptic();
     setViewState(next);
-    if (next === "compact" && keyboardInside) {
-      keyboardInside = false;
+    if (next === "compact" && keyboardInside()) {
+      setKeyboardInside(false);
       void syncInteractive();
     }
     if (next === "compact") clearActionError();
-    if (next === "compact" && !pointerInside && !focusInside) applyQueuedPresentation();
+    if (next === "compact" && !pointerInside() && !focusInside()) applyQueuedPresentation();
   }
 
   function applyQueuedPresentation(): void {
@@ -171,43 +171,43 @@ export function DynamicIslandSurface() {
   }
 
   function syncInteractive(): Promise<void> {
-    const interactive = pointerInside || focusInside;
-    return dynamicIslandPort().dynamicIsland.setInteractive({ interactive, keyboard: interactive && keyboardInside });
+    const interactive = pointerInside() || focusInside();
+    return dynamicIslandPort().dynamicIsland.setInteractive({ interactive, keyboard: interactive && keyboardInside() });
   }
 
   function beginPointerInteraction(): void {
-    pointerInside = true;
+    setPointerInside(true);
     void syncInteractive();
   }
 
   function endPointerInteraction(): void {
-    pointerInside = false;
-    if (viewState() === "compact" && !focusInside) applyQueuedPresentation();
+    setPointerInside(false);
+    if (viewState() === "compact" && !focusInside()) applyQueuedPresentation();
     void syncInteractive();
   }
 
   function beginFocusInteraction(): void {
-    focusInside = true;
+    setFocusInside(true);
     void syncInteractive();
   }
 
   function endFocusInteraction(): void {
-    focusInside = false;
-    if (viewState() === "compact" && !pointerInside) applyQueuedPresentation();
+    setFocusInside(false);
+    if (viewState() === "compact" && !pointerInside()) applyQueuedPresentation();
     void syncInteractive();
   }
 
   function closeInteraction(): void {
-    pointerInside = false;
-    focusInside = false;
-    keyboardInside = false;
+    setPointerInside(false);
+    setFocusInside(false);
+    setKeyboardInside(false);
     if (viewState() === "compact") applyQueuedPresentation();
     void syncInteractive();
   }
 
   function enterInteraction(event: MouseEvent & { currentTarget: HTMLFieldSetElement }): void {
     if (event.relatedTarget instanceof Node && event.currentTarget.contains(event.relatedTarget)) return;
-    if (!pointerInside) performHaptic();
+    if (!pointerInside()) performHaptic();
     beginPointerInteraction();
   }
 
@@ -218,18 +218,18 @@ export function DynamicIslandSurface() {
 
   function leaveFocusInteraction(event: FocusEvent & { currentTarget: HTMLFieldSetElement }): void {
     if (event.relatedTarget instanceof Node && event.currentTarget.contains(event.relatedTarget)) return;
-    keyboardInside = false;
+    setKeyboardInside(false);
     endFocusInteraction();
   }
 
   async function requestKeyboard(event: PointerEvent): Promise<void> {
     const field = event.target;
     if (!isTextField(field)) return;
-    if (!keyboardInside) {
-      keyboardInside = true;
+    if (!keyboardInside()) {
+      setKeyboardInside(true);
       await syncInteractive();
     }
-    if (keyboardInside && document.activeElement !== field) field.focus();
+    if (keyboardInside() && document.activeElement !== field) field.focus();
   }
 
   function clearActionError(): number {
@@ -247,9 +247,9 @@ export function DynamicIslandSurface() {
         setActionError({ message: t("island.action.failed"), reference: errorReference(error) });
       return false;
     }
-    pointerInside = false;
-    focusInside = false;
-    keyboardInside = false;
+    setPointerInside(false);
+    setFocusInside(false);
+    setKeyboardInside(false);
     setViewState("compact");
     applyQueuedPresentation();
     await dynamicIslandPort().dynamicIsland.setInteractive({ interactive: false });
@@ -275,9 +275,9 @@ export function DynamicIslandSurface() {
     const stopPresentation = dynamicIslandPort().dynamicIsland.onPresentation(applyPresentation);
     const stopGeometry = dynamicIslandPort().dynamicIsland.onGeometry((next) => setNotchSize(next ?? undefined));
     const close = () => {
-      pointerInside = false;
-      focusInside = false;
-      keyboardInside = false;
+      setPointerInside(false);
+      setFocusInside(false);
+      setKeyboardInside(false);
       setViewState("compact");
       clearActionError();
       applyQueuedPresentation();
@@ -301,17 +301,6 @@ export function DynamicIslandSurface() {
       aria-label={notchSize() ? t("island.surface.label") : t("island.surface.labelIsland")}
     >
       <Show when={visible()}>
-        <Show
-          when={!tucked()}
-          fallback={
-            <div
-              class="dynamic-island-tuck"
-              aria-hidden="true"
-              onMouseOver={enterInteraction}
-              onMouseOut={leaveInteraction}
-            />
-          }
-        >
         <fieldset
           ref={observeShape}
           class="dynamic-island-surface-anchor"
@@ -324,24 +313,25 @@ export function DynamicIslandSurface() {
           onFocusOut={leaveFocusInteraction}
           onPointerDown={(event) => void requestKeyboard(event)}
         >
-          <OpenBotDynamicIsland
-            presentation={presentation()}
-            state={viewState()}
-            displayMode={displayMode}
-            variant={variant}
-            notchSize={displayMode === "notch" ? notchSize() : undefined}
-            widthPercent={preference().widthPercent}
-            heightPercent={preference().heightPercent}
-            extendedHoverArea
-            idleInsideNotch
-            inlineReply
-            onStateChange={changeViewState}
-            onAction={perform}
-            actionError={actionError()}
-            onHaptic={performHaptic}
-          />
+          <Show when={!tucked()} fallback={<div class="dynamic-island-tuck" aria-hidden="true" />}>
+            <OpenBotDynamicIsland
+              presentation={presentation()}
+              state={viewState()}
+              displayMode={displayMode}
+              variant={variant}
+              notchSize={displayMode === "notch" ? notchSize() : undefined}
+              widthPercent={preference().widthPercent}
+              heightPercent={preference().heightPercent}
+              extendedHoverArea
+              idleInsideNotch
+              inlineReply
+              onStateChange={changeViewState}
+              onAction={perform}
+              actionError={actionError()}
+              onHaptic={performHaptic}
+            />
+          </Show>
         </fieldset>
-        </Show>
       </Show>
     </main>
   );
