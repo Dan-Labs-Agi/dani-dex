@@ -53,7 +53,7 @@ const check = checkCases.map((testCase) => {
   return { versions: testCase.versions, problems };
 });
 const real = {
-  desktop: parseChangelog(readFileSync(resolve(ROOT, "CHANGELOG.md"), "utf8")),
+  desktop: parseChangelog(readFileSync(resolve(ROOT, "docs/CHANGELOG.md"), "utf8")),
   mobile: parseChangelog(readFileSync(resolve(ROOT, "apps/mobile/CHANGELOG.md"), "utf8"), { stores: true }),
 };
 assert.deepEqual(appMinimumVersionProblems(APP_MINIMUM_VERSIONS, real, new Date().toISOString().slice(0, 10)), []);

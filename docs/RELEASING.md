@@ -391,11 +391,11 @@ dani-dex release. One reviewed commit per release.
 
 ## Release notes
 
-`CHANGELOG.md` is the text of the `/changelog` page on the public site. Each pull request writes its
+`docs/CHANGELOG.md` is the text of the `/changelog` page on the public site. Each pull request writes its
 notes in its own file, `changelog.d/<branch>.md` with `-` for `/`, so two pull requests never change
-the same lines. The version bump moves the items of every file into `CHANGELOG.md`, in the order
+the same lines. The version bump moves the items of every file into `docs/CHANGELOG.md`, in the order
 that the pull requests merged, and deletes the files. Items that are still under `## [Unreleased]`
-in `CHANGELOG.md` go first.
+in `docs/CHANGELOG.md` go first.
 
 - Put each change that a user can see in the file, in one of these groups:
   `### Added`, `### Changed`, `### Deprecated`, `### Removed`, `### Fixed`, `### Security`.
@@ -445,15 +445,15 @@ group, a placeholder such as `TODO`, or a heading with no real date. These steps
 - `bun run release:patch`, `release:minor` and `release:major` check the new section before they
   write it. They stop, and delete no file, when a line is not in an item.
 - The pre-commit hook checks each staged `changelog.d` file with `--fragments`, and the staged
-  `CHANGELOG.md` when a commit changes the `package.json` version.
+  `docs/CHANGELOG.md` when a commit changes the `package.json` version.
 - The `Changelog` workflow checks each `changelog.d` file. It fails a pull request that adds no
-  `changelog.d` file and does not change `CHANGELOG.md`, unless the pull request has the
+  `changelog.d` file and does not change `docs/CHANGELOG.md`, unless the pull request has the
   `no-changelog` label. Use the label when a user sees no change.
 - `bun run release:preflight` and the tag workflow check the section of the `package.json` version.
 
 ### Post-update notes
 
-The desktop dialog uses edited excerpts of the published `CHANGELOG.md` in
+The desktop dialog uses edited excerpts of the published `docs/CHANGELOG.md` in
 `src/renderer/src/features/updates/whats-new-releases.json`. Before publishing a desktop release,
 add its version, date, and selected notes there. Keep earlier entries for users who skip releases.
 Use short, plain sentences that explain what the user can do. Put required upgrade steps in
@@ -496,7 +496,7 @@ public web, Signal, database schemas, or Team API contracts.
 ### Discord announcement
 
 Each desktop release posts a message in the dani-dex Discord. Before publishing a desktop release,
-select the 3 to 5 changes in its `CHANGELOG.md` section that have the largest effect on users, and
+select the 3 to 5 changes in its `docs/CHANGELOG.md` section that have the largest effect on users, and
 write them with the version in `.github/release-announcement.json`:
 
 ```json
@@ -535,7 +535,7 @@ version. See [the mobile Discord announcement](https://github.com/Dan-Labs-Agi/D
 ## Publish a version
 
 Start from a clean, up-to-date `main` branch. For the first release, `package.json` and
-`CHANGELOG.md` are already prepared as `0.1.0`; after CI passes, create its annotated tag directly:
+`docs/CHANGELOG.md` are already prepared as `0.1.0`; after CI passes, create its annotated tag directly:
 
 ```bash
 git tag -a v0.1.0 -m "dani-dex v0.1.0"
@@ -556,7 +556,7 @@ under the new dated version heading, and deletes the `changelog.d` files. Review
 preparation before creating the tag:
 
 ```bash
-git add package.json CHANGELOG.md changelog.d .github/release-announcement.json
+git add package.json docs/CHANGELOG.md changelog.d .github/release-announcement.json
 git commit -m "release: prepare vX.Y.Z"
 git push origin main
 bun run release:preflight
@@ -803,7 +803,7 @@ To raise a minimum:
 
 1. Raise it only in a PR that deletes old code or needs the newer client. The support window is 2
    months (see [Team API support window](AGENTS.md#non-negotiable)).
-2. Set the value to a released version that is 60 days old or older: the date in `CHANGELOG.md` for
+2. Set the value to a released version that is 60 days old or older: the date in `docs/CHANGELOG.md` for
    `desktop` and `host`, the store date in `apps/mobile/CHANGELOG.md` for `ios` and `android`.
    Over-the-air versions do not count.
 3. `bun run check:app-minimum-version` (in the CI `Check` job) fails for a newer or unknown version.
@@ -940,7 +940,7 @@ Before creating the first tag or any later release:
     confirm the AppImage starts with the sandbox on, that `xdg-open 'openbot://join?...'` focuses the
     running application, that a provider downloads in-app, that the page rail is drawn, and that the
     microphone control is absent;
-14. confirm `CHANGELOG.md` and `.github/release-announcement.json` describe the version and the
+14. confirm `docs/CHANGELOG.md` and `.github/release-announcement.json` describe the version and the
     working tree is clean;
 15. create and push the version commit, and create the tag locally, only after CI passes on `main`;
 16. read the running Signal commit of both machines from `curl -fsS https://signal1.openbot.run/health/live`

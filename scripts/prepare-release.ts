@@ -29,11 +29,11 @@ interface ReleaseTarget {
 
 const DESKTOP: ReleaseTarget = {
   name: "dani-dex",
-  changelog: "CHANGELOG.md",
+  changelog: "docs/CHANGELOG.md",
   fragmentDir: FRAGMENT_DIR,
   versionFiles: ["package.json"],
   inReview: false,
-  next: "write the Discord highlights in .github/release-announcement.json (docs/RELEASING.md#discord-announcement), commit package.json, CHANGELOG.md, changelog.d and the announcement, push, run preflight, then tag it",
+  next: "write the Discord highlights in .github/release-announcement.json (docs/RELEASING.md#discord-announcement), commit package.json, docs/CHANGELOG.md, changelog.d and the announcement, push, run preflight, then tag it",
 };
 
 const MOBILE: ReleaseTarget = {

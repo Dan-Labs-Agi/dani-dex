@@ -14,7 +14,7 @@ const packageJson = JSON.parse(await readFile("package.json", "utf8"));
 if (!isDynamicRecord(packageJson) || !isString(packageJson.version)) {
   throw new Error("package.json has no valid version.");
 }
-const changelog = await readFile("CHANGELOG.md", "utf8");
+const changelog = await readFile("docs/CHANGELOG.md", "utf8");
 const failures: string[] = [];
 
 if (!/^\d+\.\d+\.\d+$/.test(packageJson.version)) failures.push("package version is not semver");
