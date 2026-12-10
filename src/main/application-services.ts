@@ -234,6 +234,8 @@ import { createCrmPreferenceStore, crmSettingsStore } from "./crm-preference-sto
 import { CuaDriverActionTap } from "./cua-driver-action-tap";
 import { isSupportedCuaDriverTarget, resolveCuaDriver } from "./cua-driver-artifact";
 import { CuaDriverDaemonClient } from "./cua-driver-daemon-client";
+import { replayTaughtDesktopWorkflow } from "./teach-desktop-replay";
+import { isDesktopTrace } from "../backend/teach-desktop-executor";
 import {
   CuaDriverRuntime,
   cuaDriverCommandAlias,
@@ -2388,7 +2390,20 @@ export async function createApplicationServices({
     agentApiKeys,
     localSkillTools: () =>
       localSkillTools(skills, (agentId, tabId, trace, parameters) =>
-        runCauseEffect(browser.replayTeach(agentId, tabId, trace, parameters)),
+        // A desktop trace names windows and apps; a browser trace names selectors and pages. Each replay runs
+        // where it was taught, and a desktop one never needs a tab.
+        isDesktopTrace(trace)
+          ? replayTaughtDesktopWorkflow(
+              {
+                callTool: (tool, args) =>
+                  cuaDriver.mcpServerForProviders()
+                    ? computerUseReads.callTool(tool, args)
+                    : Effect.fail(new Error("The Computer Use driver is not running.")),
+              },
+              trace,
+              parameters,
+            )
+          : runCauseEffect(browser.replayTeach(agentId, tabId, trace, parameters)),
       ),
     browserProfiles: () => agentBrowserProfiles,
     clientBrowser,

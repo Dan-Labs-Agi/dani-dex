@@ -13,7 +13,7 @@ import {
 } from "./teach-desktop-port";
 import { TeachFrameStore, recordStepFrame } from "./teach-frames";
 import { TeachTraceStore } from "./teach-trace-store";
-import { desktopReplayExecutor, matchElement } from "./teach-desktop-executor";
+import { desktopReplayExecutor, isDesktopTrace, matchElement } from "./teach-desktop-executor";
 
 const PNG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13, 1, 2, 3]);
 
@@ -272,5 +272,31 @@ describe("matchElement stays strict", () => {
         { role: "AXButton", label: "send" },
       ),
     ).toEqual({ id: "a", role: "AXButton", name: "Send" });
+  });
+});
+
+describe("isDesktopTrace", () => {
+  it("is true when the steps name apps and windows and never a page", () => {
+    expect(
+      isDesktopTrace({
+        steps: [
+          { index: 0, at: 0, action: "click", app: "Firefox", window: "Inbox", target: { label: "Send" } },
+          { index: 1, at: 10, action: "key", value: "Return" },
+        ],
+      }),
+    ).toBe(true);
+  });
+
+  it("is false for a browser trace, an empty trace, and a mix", () => {
+    expect(isDesktopTrace({ steps: [{ index: 0, at: 0, action: "click", target: { selector: "#send" } }] })).toBe(false);
+    expect(isDesktopTrace({ steps: [] })).toBe(false);
+    expect(
+      isDesktopTrace({
+        steps: [
+          { index: 0, at: 0, action: "navigate", value: "https://example.com" },
+          { index: 1, at: 10, action: "click", app: "Firefox", target: { label: "Send" } },
+        ],
+      }),
+    ).toBe(false);
   });
 });

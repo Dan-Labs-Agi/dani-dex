@@ -104,3 +104,10 @@ export function desktopReplayExecutor(port: DesktopReplayPort): ReplayExecutor {
     },
   };
 }
+
+/** True when a trace was taught on the desktop: its steps name an app or a window and never a page selector. */
+export function isDesktopTrace(trace: { steps: readonly TeachStep[] }): boolean {
+  if (trace.steps.length === 0) return false;
+  return trace.steps.every((step) => step.target?.selector === undefined && step.action !== "navigate") &&
+    trace.steps.some((step) => step.app !== undefined || step.window !== undefined);
+}
