@@ -5,17 +5,21 @@
 // values. Passwords never pass through here: browser_fill_saved asks the vault to
 // type them straight into the page, and cards and SSNs are refused.
 import { execFile } from "node:child_process";
-import { appendFileSync, mkdirSync } from "node:fs";
+import { appendFileSync, mkdirSync, readFileSync as readBytes, existsSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import readline from "node:readline";
 import { localCall, closeAllLocal } from "./browser-local.mjs";
 const LOCAL = process.env.BRIDGE_LOCAL === "1";
+// Screen visibility: off unless the operator turns it on, either with the env
+// flag or by dropping a marker file in ~/.dani. A look costs real tokens, so it
+// is opt-in per call as well (the model must pass view:true).
+const SHOT_IMAGE = process.env.BRIDGE_SHOT_IMAGE === "1" || existsSync(join(homedir(), ".dani", "shot-image.on"));
 
 const MAX_LEASES = Number(process.env.BRIDGE_MAX_LEASES ?? 3);
 const LOG = process.env.BRIDGE_LOG ?? join(homedir(), ".dani", "logs", "browser-bridge.log");
 const CONFIG = process.env.BRIDGE_CONFIG ?? "";
-const MAX_OUT = 12000;
+const MAX_OUT = Number(process.env.BRIDGE_MAX_OUT ?? 40000);
 mkdirSync(join(LOG, ".."), { recursive: true });
 const leases = new Map(); // app -> { lease, tab }
 
@@ -24,7 +28,12 @@ const run = (args) => new Promise((res, rej) =>
   execFile("tools", args, { timeout: 120000, maxBuffer: 16 * 1024 * 1024 }, (e, so, se) =>
     e ? rej(new Error((se || e.message).trim().slice(0, 600))) : res(so)));
 const json = async (args) => JSON.parse(await run([...args, "--json"]));
-const clip = (s) => { s = typeof s === "string" ? s : JSON.stringify(s); return s.length > MAX_OUT ? s.slice(0, MAX_OUT) + "\n[truncated]" : s; };
+const clip = (s) => {
+  s = typeof s === "string" ? s : JSON.stringify(s);
+  if (s.length <= MAX_OUT) return s;
+  return s.slice(0, MAX_OUT) +
+    `\n[truncated: this result is longer than ${MAX_OUT} characters, so the rest of it is not shown here. It is not missing from the page: use browser_find with words from the part you need to jump straight to it, or browser_scroll and read again.]`;
+};
 
 async function leaseFor(app) {
   if (!app || !/^[\w .:-]{1,60}$/.test(app)) throw new Error("app is required: a short name for the application, e.g. 'google-for-startups'");
@@ -72,13 +81,54 @@ const TOOLS = [
   { name: "browser_press", description: "Press a key: enter, tab, escape, up, down, pageup, pagedown, home, end.", inputSchema: S({ app: APP, key: { type: "string" } }, ["app", "key"]) },
   { name: "browser_upload", description: "Upload a local file into a file input by ref.", inputSchema: S({ app: APP, ref: { type: "string" }, file_path: { type: "string" } }, ["app", "ref", "file_path"]) },
   { name: "browser_fill_saved", description: "Have the vault type a saved login password or username, address or phone into a field. You never see the value. Cards and SSNs are refused.", inputSchema: S({ app: APP, ref: { type: "string" }, kind: { type: "string", enum: ["login", "address", "phone"] }, name: { type: "string", description: "Vault item name" }, key: { type: "string", description: "password, username, line1, city, state, zip, country, number" } }, ["app", "ref", "kind", "name", "key"]) },
-  { name: "browser_screenshot", description: "Save a PNG of the page for the human operator (you cannot view it). Use browser_read to see the page.", inputSchema: S({ app: APP }, ["app"]) },
+  { name: "browser_screenshot", description: SHOT_IMAGE
+      ? "Save a PNG of the page for the human operator, or set view:true to get the page back as an image you can look at. A look costs about 2,500 tokens, so ask for it only when the text read cannot answer: layout, colour, charts, icons, canvas."
+      : "Save a PNG of the page for the human operator (you cannot view it). Use browser_read to see the page.",
+    inputSchema: S(SHOT_IMAGE ? { app: APP, view: { type: "boolean", description: "Return the PNG to you as an image to look at" } } : { app: APP }, ["app"]) },
   { name: "browser_captcha_checkbox", description: "Click a plain 'I am not a robot' checkbox like a normal user (real mouse click, then wait). Never use for image or puzzle challenges: if one appears this reports a wall and you must stop.", inputSchema: S({ app: APP }, ["app"]) },
   { name: "desktop_call", description: "Fallback for what the page tools cannot do (native file pickers, OS dialogs, non-browser windows). Text-only, no screenshots. Flow: list_windows, then get_window_state {pid,window_id} to get elements, then click/type_text with the element_token from that result (bare element_index is refused). Also launch_app {name}, bring_to_front, double_click, drag, press_key, hotkey, scroll, invoke_menu, get_screen_size, list_apps. args is a JSON object string.", inputSchema: S({ app: APP, tool: { type: "string", enum: DESKTOP_OK }, args: { type: "string" } }, ["app", "tool"]) },
   { name: "browser_release", description: "Release the browser for this application when it is finished.", inputSchema: S({ app: APP }, ["app"]) },
 ];
 
+const shotPathIn = (r) => {
+  const seen = new Set();
+  const walk = (v) => {
+    if (v == null || seen.has(v)) return null;
+    if (typeof v === "string") {
+      const m = v.match(/(\/[^\s"()]+\.png)/);
+      if (m) return m[1];
+      try { return walk(JSON.parse(v)); } catch { return null; }
+    }
+    if (typeof v !== "object") return null;
+    seen.add(v);
+    if (typeof v.path === "string" && /\.png$/.test(v.path)) return v.path;
+    for (const k of Object.keys(v)) { const hit = walk(v[k]); if (hit) return hit; }
+    return null;
+  };
+  return walk(r);
+};
+
+// One look: capture the page, hand the PNG back as an image block the model can
+// actually see, and log what it cost.
+async function shotImage(a) {
+  const t0 = Date.now();
+  let path;
+  if (LOCAL) {
+    path = shotPathIn(String(await localCall("browser_screenshot", a)));
+  } else {
+    const l = await leaseFor(a.app);
+    path = shotPathIn(await json(["cloud_browser", "screenshot", "--lease-id", l.lease, "--tab-id", String(l.tab), "--save"]));
+  }
+  if (!path) throw new Error("screenshot saved but its path was not in the result");
+  const bytes = readBytes(path);
+  const ms = Date.now() - t0;
+  log({ ev: "shot_image", app: a.app, bytes: bytes.length, b64: Math.ceil(bytes.length / 3) * 4, ms });
+  return { __image: true, mimeType: "image/png", data: bytes.toString("base64"),
+    text: `Page image attached (PNG, ${Math.round(bytes.length / 1024)} KB, ${ms} ms). Look at it for layout, colour, charts and anything the text read cannot express; use browser_read for exact text and refs.` };
+}
+
 async function call(name, a) {
+  if (SHOT_IMAGE && name === "browser_screenshot" && a?.view) return shotImage(a);
   const app = a.app;
   if (name === "desktop_call") return clip(await desktopCall(a));
   if (LOCAL) { if (!app || !/^[\w .:-]{1,60}$/.test(app)) throw new Error("app is required"); return clip(await localCall(name, a)); }
@@ -120,9 +170,12 @@ async function handle(m) {
     const { name, arguments: a = {} } = params ?? {};
     const t0 = Date.now();
     try {
-      const text = await call(name, a);
+      const out = await call(name, a);
+      const text = typeof out === "string" ? out : out.text;
       log({ ev: "call", tool: name, app: a.app, ref: a.ref, valueLen: a.value?.length, ms: Date.now() - t0, ok: true });
-      return { jsonrpc: "2.0", id, result: { content: [{ type: "text", text }] } };
+      const content = [{ type: "text", text }];
+      if (out && out.__image) content.push({ type: "image", data: out.data, mimeType: out.mimeType });
+      return { jsonrpc: "2.0", id, result: { content } };
     } catch (e) {
       log({ ev: "call", tool: name, app: a.app, ms: Date.now() - t0, ok: false, err: String(e.message).slice(0, 200) });
       return { jsonrpc: "2.0", id, result: { isError: true, content: [{ type: "text", text: String(e.message) }] } };
