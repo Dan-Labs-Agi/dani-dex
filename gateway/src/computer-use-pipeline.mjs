@@ -373,5 +373,13 @@ export function createComputerUsePipeline({ call: rawCall, log = () => {}, flags
     return out;
   }
 
-  return { run, summary, counters: () => ({ ...session.counters, refusals: { ...session.counters.refusals } }), text: (r) => textOf(r) };
+  // A caller that reads a window through its own path can hand the tree back here, so the identity
+  // check has the snapshot a token was minted in and can rewrite it onto the one it re-reads.
+  function rememberWindow(args, snapshot) {
+    const key = windowKey(args);
+    if (key && snapshot?.elements) session.snapshots.set(key, snapshot);
+    return Boolean(key);
+  }
+
+  return { run, rememberWindow, summary, counters: () => ({ ...session.counters, refusals: { ...session.counters.refusals } }), text: (r) => textOf(r) };
 }
