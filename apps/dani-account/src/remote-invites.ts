@@ -288,7 +288,7 @@ export async function handleRemoteInvites(
         html: inviteMail(String(b.serverName ?? "a server").slice(0, 80), link.toString()),
       }),
     });
-    return sent.ok ? json({ ok: true }) : json({ error: "email_failed" }, 502);
+    return sent.ok ? new Response(null, { status: 204 }) : json({ error: "email_failed" }, 502);
   }
   return null;
 }

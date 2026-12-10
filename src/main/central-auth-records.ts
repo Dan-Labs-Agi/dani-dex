@@ -86,6 +86,14 @@ export function decodeVoid(value: unknown): undefined {
   return undefined;
 }
 
+// Some account-service endpoints answer with a JSON acknowledgement body ({ ok: true }) instead of
+// an empty one. Treating that body as an error made a delivered invite email look undelivered.
+export function decodeAcknowledgement(value: unknown): undefined {
+  if (value === undefined || value === null) return undefined;
+  if (typeof value !== "object") throw new Error("The account service returned an unexpected response.");
+  return undefined;
+}
+
 export function decodeRecordHealth(value: unknown): DynamicRecord {
   return decodeRecord(value, "health response");
 }
