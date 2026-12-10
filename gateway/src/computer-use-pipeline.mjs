@@ -142,7 +142,7 @@ export function createComputerUsePipeline({ call: rawCall, log = () => {}, flags
     const fresh = await readWindow({ pid: call_.arguments.pid, window_id: call_.arguments.window_id, tree_format: "elements" });
     const now = fresh?.structuredContent;
     if (!now?.elements) return { note: "The window could not be read back before this action, so the target was not confirmed against the page as it stands now." };
-    const is = locate(call_.arguments, now);
+    const is = (now.elements ?? []).find((e) => e.element_index === was.element_index);
     if (!is) {
       session.counters.refusals.stale = (session.counters.refusals.stale ?? 0) + 1;
       return { refusal: refused("That target no longer exists: the page changed since it was chosen. Read the window with get_window_state, then choose the target shown now.") };

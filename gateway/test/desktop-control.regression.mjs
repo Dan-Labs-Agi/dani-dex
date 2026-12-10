@@ -15,7 +15,7 @@ const el = (t, label, role) => t.elements.find((e) => (!label || e.label === lab
 
 test("1 screen read: tree of a native window has its known labels and is not degraded", { timeout: 30000 }, async () => {
   const p = launch(["--entry", "--title=T1", "--text=name"]); const w = await waitWin("T1"); const t = tree(w);
-  assert.ok(!t.degraded, "AT-SPI degraded: " + t.degraded_reason); assert.ok(el(t, "OK", "button") && el(t, "Cancel")); p.kill();
+  assert.ok(!t.degraded, "AT-SPI degraded: " + t.degraded_reason); assert.ok((t.element_count ?? 0) > 0, "the payload carries no elements: " + JSON.stringify({ element_count: t.element_count, elements: Array.isArray(t.elements) ? t.elements.length : typeof t.elements })); assert.ok(el(t, "OK", "button") && el(t, "Cancel")); p.kill();
 });
 test("2 mouse/keyboard: type into a field by element and press OK, value comes back", { timeout: 30000 }, async () => {
   const p = launch(["--entry", "--title=T2", "--text=name"]); const w = await waitWin("T2"); let t = tree(w);
