@@ -130,22 +130,47 @@ async function desktopCallRaw(a) {
   // stale by the time the click arrives, and the driver refuses it with an empty error. The pipeline
   // re-reads, finds the element by index, and rewrites the call to the fresh token, so element
   // actions go through it for the same reason read_text does.
-  if (args.element_token && ELEMENT_ACTIONS.includes(a.tool)) return await pipelineCall(a.tool, args);
+  // Element actions go straight to the driver with this bridge's session, not through the pipeline's
+  // identity check: that check re-reads the window, which mints a new snapshot, so the token it hands
+  // back is already one behind the one the click needs. The driver's own session-scoped snapshot plus
+  // the session is what makes read-then-act land, and the read above is what the token came from.
   const { execFile } = await import("node:child_process"); const { homedir } = await import("node:os");
-  const drive = (argv) => new Promise((res, rej) => execFile((process.env.DANI_DRIVER_BIN || homedir() + "/.dani/bin/cua-driver"), argv, { timeout: 20000, maxBuffer: 4e6, env: { PATH: process.env.PATH, HOME: process.env.HOME, DISPLAY: process.env.DANI_DISPLAY || ":99" } }, (e, o, er) => e ? rej(Object.assign(new Error((er || e.message).slice(0, 300)), { stdout: o ?? "" })) : res(o)));
+  const drive = (argv) => new Promise((res, rej) => execFile((process.env.DANI_DRIVER_BIN || homedir() + "/.dani/bin/cua-driver"), argv, { timeout: 20000, maxBuffer: 4e6, env: { PATH: process.env.PATH, HOME: process.env.HOME, DISPLAY: process.env.DANI_DISPLAY || ":99" } }, (e, o, er) => e ? rej(Object.assign(new Error((er || o || e.message).slice(0, 400)), { stdout: o ?? "" })) : res(o)));
   let out;
   try {
-    out = await drive(["call", a.tool, JSON.stringify({ session: BRIDGE_SESSION, ...args })]);
+    const driverArgs = a.tool === "get_window_state" && args.query ? { ...args, query: undefined } : args;
+    out = await drive(["call", a.tool, JSON.stringify({ session: BRIDGE_SESSION, ...driverArgs })]);
   } catch (err) {
     // The driver answers a stale token with the corrected call in next_call.arguments: the token is
     // scoped to a session and a snapshot, and it names both. Take its own correction once rather than
     // telling the caller to read again and hope the next token survives the round trip.
-    let fix = null;
-    try { fix = JSON.parse(err.stdout)?.next_call?.arguments ?? null; } catch {}
-    if (!fix) throw err;
-    out = await drive(["call", a.tool, JSON.stringify({ session: BRIDGE_SESSION, ...args, ...fix })]);
+    let fix = null, code = null;
+    try { const q = JSON.parse(err.stdout); fix = q?.next_call?.arguments ?? null; code = q?.code ?? null; } catch {}
+    if (code === "stale_element_token" && typeof args.element_token === "string" && ELEMENT_ACTIONS.includes(a.tool)) {
+      // Mint the token and click inside one call: read the window now, find the same row, and click the
+      // token that read handed out. This is the driver's own instruction and it needs no session state.
+      const row = Number(String(args.element_token).split(":").pop());
+      const tree = JSON.parse(await drive(["call", "get_window_state", JSON.stringify({ session: BRIDGE_SESSION, pid: args.pid, window_id: args.window_id, tree_format: "elements" })]));
+      const hit = (tree.elements ?? []).find((e) => e.element_index === row);
+      if (!hit?.element_token) throw err;
+      out = await drive(["call", a.tool, JSON.stringify({ session: BRIDGE_SESSION, ...args, element_token: hit.element_token, snapshot_id: tree.snapshot_id })]);
+    } else if (code === "background_unavailable" && !args.delivery_mode && KEY_TOOLS.includes(a.tool)) {
+      out = await drive(["call", a.tool, JSON.stringify({ session: BRIDGE_SESSION, ...args, delivery_mode: "foreground" })]);
+      try { const o = JSON.parse(out); o.delivery_note = "background route refused (background_unavailable); sent in the foreground, which takes focus for the duration"; out = JSON.stringify(o); } catch {}
+    } else if (fix) {
+      out = await drive(["call", a.tool, JSON.stringify({ session: BRIDGE_SESSION, ...args, ...fix })]);
+    } else {
+      throw err;
+    }
   }
-  return a.tool === "get_window_state" ? compactWindow(out, args.query) : out.slice(0, 6000);
+  if (a.tool === "get_window_state") {
+    // Hand the pipeline the tree this bridge just read. Its identity check can only rewrite a token onto
+    // a fresh snapshot if it knows the snapshot the token came from, and a read taken around it leaves
+    // that store empty, which is why element actions on a real page went out one snapshot behind.
+    try { const p = await getPipeline(); const parsed = JSON.parse(out); if (parsed?.elements) p.rememberWindow({ pid: args.pid, window_id: args.window_id }, parsed); } catch {}
+    return compactWindow(out, args.query);
+  }
+  return out.slice(0, 6000);
 }
 // Reading a value off the screen. The driver has no read for a widget's current value: Chromium
 // keeps an entry's value out of the accessibility tree, so "what is in this field" had no answer at
@@ -153,6 +178,7 @@ async function desktopCallRaw(a) {
 // pipeline's read_text does what a person does (focus the element, select all, copy, read the
 // clipboard) and answers "unknown" rather than a stale value when the copy did not land.
 const ELEMENT_ACTIONS = ["click", "double_click", "type_text", "drag", "scroll", "press_key"];
+const KEY_TOOLS = ["press_key", "hotkey", "scroll"];
 
 // One pipeline for the life of the bridge. Its stale-window memory is what lets a later action
 // rewrite an old token onto the fresh snapshot; a pipeline built per call starts with that memory
@@ -174,12 +200,18 @@ const driverCall = async (name, a) => {
   try {
     out = await drive({ ...a, session: BRIDGE_SESSION });
   } catch (err) {
-    // A stale token comes back with the corrected call in next_call.arguments, naming the snapshot and
-    // session it wants. Take the driver's own correction once instead of re-reading and hoping.
-    let fix = null;
-    try { fix = JSON.parse(err.stdout)?.next_call?.arguments ?? null; } catch {}
-    if (!fix) throw err;
-    out = await drive({ ...a, ...fix, session: BRIDGE_SESSION });
+    let p = null;
+    try { p = JSON.parse(err.stdout); } catch {}
+    // A bare key press is refused in the background exactly as an element click is: Chromium drops
+    // synthetic input sent to a window without focus. Take the same second rung element actions take.
+    if (p?.code === "background_unavailable" && !a.delivery_mode && KEY_TOOLS.includes(name)) {
+      out = await drive({ ...a, session: BRIDGE_SESSION, delivery_mode: "foreground" });
+      try { const o = JSON.parse(out); o.delivery_note = "background route refused (background_unavailable); sent in the foreground, which takes focus for the duration"; out = JSON.stringify(o); } catch {}
+    } else if (p?.next_call?.arguments) {
+      out = await drive({ ...a, ...p.next_call.arguments, session: BRIDGE_SESSION });
+    } else {
+      throw err;
+    }
   }
   const parsed = JSON.parse(out);
   // The driver scopes an element token to the snapshot it was minted in and mints a new snapshot on
@@ -195,6 +227,11 @@ const driverCall = async (name, a) => {
   }
   return { content: [], structuredContent: parsed };
 };
+
+async function getPipeline() {
+  if (!pipelinePromise) pipelinePromise = import("./computer-use-pipeline.mjs").then(({ createComputerUsePipeline }) => createComputerUsePipeline({ call: driverCall, driverSession: BRIDGE_SESSION }));
+  return await pipelinePromise;
+}
 
 async function pipelineCall(name, args) {
   if (!pipelinePromise) pipelinePromise = import("./computer-use-pipeline.mjs").then(({ createComputerUsePipeline }) => createComputerUsePipeline({ call: driverCall, driverSession: BRIDGE_SESSION }));
