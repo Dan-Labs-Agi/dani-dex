@@ -239,7 +239,18 @@ export function createComputerUsePipeline({ call: rawCall, log = () => {}, flags
     const elements = elementsOf(fresh) ?? [];
     const alike = elements.filter((e) => e.role === old.role && e.label === old.label);
     const now = alike.find((e) => e.element_index === old.element_index) ?? (alike.length === 1 ? alike[0] : null);
-    if (typeof expected !== "string" || typeof now?.value !== "string") return withNote(result, "Text entered, but this field could not be read back.");
+    if (typeof expected !== "string") return withNote(result, "Text entered, but this field could not be read back.");
+    if (typeof now?.value !== "string") {
+      // Chromium does not expose an entry's value in its accessibility tree, so a field's own value
+      // cannot be compared there. Fall back to what the window does report: the typed text has to
+      // appear in the tree somewhere, which catches text that went nowhere. It cannot tell a field
+      // from the address bar, so a caller that cares which element took the text has to assert that
+      // against the page's own report.
+      const shown = elements.map((e) => `${e.label ?? ""} ${e.value ?? ""}`).join(" ");
+      return withNote(result, shown.includes(expected)
+        ? "Text entered; the window now reports the typed text, though this platform does not expose the field's own value."
+        : "The text was sent, but the window does not report it anywhere. Read the window before deciding what to do next.");
+    }
     return withNote(result, now.value === expected ? "Text entered; the field read-back matched." : "Text entered, but the field read-back differed. Read the field before deciding what to do next.");
   }
 
