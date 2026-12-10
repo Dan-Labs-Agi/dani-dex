@@ -42,8 +42,7 @@ export function uniqueChiefSeed(agents: readonly AgentAppearance[], seed: string
 export function removeReservedPurple(agent: AvatarFields): void {
   if (isChiefSeed(agent.avatarSeed)) return;
   const purple =
-    isChiefOnlyAvatarHue(agent.avatarHue) ||
-    (agent.avatarColor != null && isChiefOnlyAvatarColor(agent.avatarColor));
+    isChiefOnlyAvatarHue(agent.avatarHue) || (agent.avatarColor != null && isChiefOnlyAvatarColor(agent.avatarColor));
   if (!purple) return;
   delete agent.avatarColor;
   agent.avatarHue = OTHER_AGENT_AVATAR_HUES[Math.floor(Math.random() * OTHER_AGENT_AVATAR_HUES.length)] ?? 0;

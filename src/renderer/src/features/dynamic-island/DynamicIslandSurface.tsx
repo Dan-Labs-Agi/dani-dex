@@ -70,8 +70,7 @@ export function DynamicIslandSurface() {
   const shapeObserver = SHAPED_WINDOW ? new MutationObserver(() => followShape()) : undefined;
   const visible = () => presentation().mode !== "idle" || preference().idleVisible;
   /** Hidden into the top edge until the pointer comes near, when the user turned that on. */
-  const tucked = () =>
-    preference().autoHide && !interactionInside() && viewState() !== "expanded";
+  const tucked = () => preference().autoHide && !interactionInside() && viewState() !== "expanded";
 
   function sendShape(parts: readonly ShapeBox[]): void {
     const shape = windowShape(parts);

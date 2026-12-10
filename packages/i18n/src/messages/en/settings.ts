@@ -244,7 +244,8 @@ export const messages = defineMessages("settings", {
   "settings.notch.idle.title": "Show idle island",
   "settings.notch.idle.description": "Show the Dani Dex logo and greeting when no status is active.",
   "settings.notch.autoHide.title": "Hide when not in use",
-  "settings.notch.autoHide.description": "The island slides into the top edge. Move the pointer to the edge to show it.",
+  "settings.notch.autoHide.description":
+    "The island slides into the top edge. Move the pointer to the edge to show it.",
   "settings.notch.displays.title": "Show on additional displays",
   "settings.notch.displays.description": "Show Dynamic Island on connected external displays.",
   "settings.notch.haptics.title": "Haptic feedback",

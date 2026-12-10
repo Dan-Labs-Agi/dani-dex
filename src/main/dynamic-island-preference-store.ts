@@ -24,10 +24,7 @@ export const readDynamicIslandPreference = Effect.fn("readDynamicIslandPreferenc
           hapticsEnabled: parsed.hapticsEnabled,
         };
       }
-      if (
-        parsed.version !== 3 &&
-        parsed.version !== 4
-      ) {
+      if (parsed.version !== 3 && parsed.version !== 4) {
         return { ...defaults };
       }
       if (
