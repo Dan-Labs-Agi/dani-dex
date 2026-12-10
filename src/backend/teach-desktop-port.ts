@@ -1,0 +1,150 @@
+import { type DynamicRecord, isDynamicRecord } from "@openbot/contracts/runtime-values";
+import type { DesktopElement, DesktopReplayPort, DesktopWindow } from "./teach-desktop-executor";
+
+/** One driver tool call: the tool name and its arguments, answering with the driver's whole reply. */
+export type DriverCall = (tool: string, args: DynamicRecord) => Promise<DynamicRecord | null>;
+
+/** A window id the driver understands, carried as one string: "pid:window_id". */
+export function windowId(window: { pid: number; windowId: number }): string {
+  return `${window.pid}:${window.windowId}`;
+}
+
+/** The pid and window_id behind a taught window id. Null when the id did not come from this port. */
+export function windowAddress(id: string): { pid: number; windowId: number } | null {
+  const parts = id.split(":");
+  const pid = parts[0];
+  const window = parts[1];
+  if (parts.length !== 2 || !/^\d+$/u.test(pid ?? "") || !/^\d+$/u.test(window ?? "")) return null;
+  return { pid: Number(pid), windowId: Number(window) };
+}
+
+const text = (value: unknown): string | undefined => (typeof value === "string" ? value : undefined);
+
+/** The driver's structured answer: the record it put beside the human-readable content. */
+export function structuredIn(answer: DynamicRecord | null): DynamicRecord | null {
+  if (!answer) return null;
+  if (answer.ok !== true) return null;
+  const result = isDynamicRecord(answer.result) ? answer.result : null;
+  if (result) return isDynamicRecord(result.structuredContent) ? result.structuredContent : null;
+  return answer;
+}
+
+function sameText(a: string | undefined, b: string | undefined): boolean {
+  if (a === undefined || b === undefined) return false;
+  const normalize = (value: string) => value.trim().replace(/\s+/gu, " ").toLowerCase();
+  return normalize(a) === normalize(b);
+}
+
+interface DriverWindow {
+  pid: number;
+  windowId: number;
+  app?: string;
+  title?: string;
+}
+
+function windowsIn(answer: DynamicRecord | null): DriverWindow[] {
+  const list = structuredIn(answer)?.windows;
+  if (!Array.isArray(list)) return [];
+  const windows: DriverWindow[] = [];
+  for (const entry of list) {
+    if (!isDynamicRecord(entry)) continue;
+    const pid = entry.pid;
+    const id = entry.window_id;
+    if (typeof pid !== "number" || typeof id !== "number") continue;
+    const app = text(entry.app) ?? text(entry.app_name) ?? text(entry.process_name);
+    const title = text(entry.title) ?? text(entry.window_title);
+    windows.push({ pid, windowId: id, ...(app ? { app } : {}), ...(title ? { title } : {}) });
+  }
+  return windows;
+}
+
+function elementsIn(answer: DynamicRecord | null): DesktopElement[] {
+  const list = structuredIn(answer)?.elements;
+  if (!Array.isArray(list)) return [];
+  const elements: DesktopElement[] = [];
+  for (const entry of list) {
+    if (!isDynamicRecord(entry)) continue;
+    const id = text(entry.element_token);
+    if (!id) continue;
+    const role = text(entry.role) ?? "";
+    const name = text(entry.label) ?? text(entry.name) ?? text(entry.text) ?? "";
+    elements.push({ id, role, name });
+  }
+  return elements;
+}
+
+/**
+ * The replay port on the real desktop driver. Every read is fresh: the driver's element tokens belong to the
+ * read that handed them out, so a step never acts on a token from an earlier step.
+ */
+export function driverReplayPort(call: DriverCall): DesktopReplayPort {
+  const address = (window: DesktopWindow) => {
+    const found = windowAddress(window.id);
+    if (!found) throw new Error("That window did not come from the desktop driver.");
+    return found;
+  };
+  return {
+    async findWindow(app: string | undefined, title: string | undefined): Promise<DesktopWindow | null> {
+      const found = windowsIn(await call("list_windows", {}));
+      // A window is the one whose app and title both match what was taught. Two matches is not a choice this
+      // port may make: replay never picks between look-alikes, and never takes another window for the right one.
+      const matches = found.filter(
+        (candidate) =>
+          (app === undefined || sameText(candidate.app, app)) && (title === undefined || sameText(candidate.title, title)),
+      );
+      const one = matches.length === 1 ? matches[0] : undefined;
+      if (!one) return null;
+      return { id: windowId(one), app: one.app ?? app ?? "", title: one.title ?? title ?? "" };
+    },
+    async elements(window: DesktopWindow): Promise<readonly DesktopElement[]> {
+      const { pid, windowId: id } = address(window);
+      return elementsIn(await call("get_window_state", { pid, window_id: id, tree_format: "elements" }));
+    },
+    async click(window: DesktopWindow, at: DesktopElement | { x: number; y: number }, clickCount: number): Promise<void> {
+      const { pid, windowId: id } = address(window);
+      const target = "id" in at ? { element_token: at.id } : { x: at.x, y: at.y };
+      await call(clickCount > 1 ? "double_click" : "click", { pid, window_id: id, ...target });
+    },
+    async type(window: DesktopWindow, into: DesktopElement | null, value: string): Promise<void> {
+      const { pid, windowId: id } = address(window);
+      await call("type_text", { pid, window_id: id, ...(into ? { element_token: into.id } : {}), text: value });
+    },
+    async press(window: DesktopWindow, key: string): Promise<void> {
+      const { pid, windowId: id } = address(window);
+      await call("press_key", { pid, window_id: id, key, delivery_mode: "foreground" });
+    },
+    async scroll(window: DesktopWindow, direction: "up" | "down"): Promise<void> {
+      const { pid, windowId: id } = address(window);
+      await call("scroll", { pid, window_id: id, direction });
+    },
+  };
+}
+
+/** The PNG the driver returned in an answer, as base64. Null when this answer carried no screenshot. */
+export function screenshotIn(answer: DynamicRecord | null): string | null {
+  const result = answer && isDynamicRecord(answer.result) ? answer.result : null;
+  const content = result?.content;
+  if (!Array.isArray(content)) return null;
+  for (const item of content) {
+    if (!isDynamicRecord(item) || item.type !== "image") continue;
+    const data = item.data;
+    if (typeof data === "string" && data.length > 0) return data;
+  }
+  return null;
+}
+
+/**
+ * Reads the window for a frame and nothing else. A screenshot-only read has no accessibility tree to fail on,
+ * so a window whose tree the driver cannot resolve still gives its picture.
+ */
+export async function captureWindowFrame(call: DriverCall, window: DesktopWindow): Promise<string | null> {
+  const found = windowAddress(window.id);
+  if (!found) return null;
+  const answer = await call("get_window_state", {
+    pid: found.pid,
+    window_id: found.windowId,
+    include_accessibility_tree: false,
+    include_screenshot: true,
+  });
+  return screenshotIn(answer);
+}
