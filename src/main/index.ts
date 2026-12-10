@@ -827,6 +827,7 @@ function registerIpcHandlers({
   dynamicIsland,
   agentDock,
   cuaDriver,
+  computerUseCall,
   computerUsePermissionHelp,
   storageUsage,
   libraryFoldersService,
@@ -882,6 +883,7 @@ function registerIpcHandlers({
       trace,
       resources: resourceMonitor,
       startup,
+      computerUseCall,
     }),
     ...dynamicIslandIpcHandlers({
       dynamicIsland,

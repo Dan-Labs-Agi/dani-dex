@@ -216,6 +216,7 @@ import {
 } from "./claude-user-setup-preference-store";
 import { ClientBrowserHub } from "./client-browser-hub";
 import { createComputerIdle } from "./computer-idle";
+import type { DynamicRecord } from "@openbot/contracts/runtime-values";
 import { ComputerUseDisplayAwake } from "./computer-use-display-awake";
 import { ComputerUseHighlightController } from "./computer-use-highlight-window";
 import { applicationBundlePath, applicationIconName } from "./computer-use-permission-app";
@@ -233,6 +234,8 @@ import { createCrmPreferenceStore, crmSettingsStore } from "./crm-preference-sto
 import { CuaDriverActionTap } from "./cua-driver-action-tap";
 import { isSupportedCuaDriverTarget, resolveCuaDriver } from "./cua-driver-artifact";
 import { CuaDriverDaemonClient } from "./cua-driver-daemon-client";
+import { replayTaughtDesktopWorkflow } from "./teach-desktop-replay";
+import { isDesktopTrace } from "../backend/teach-desktop-executor";
 import {
   CuaDriverRuntime,
   cuaDriverCommandAlias,
@@ -825,6 +828,8 @@ export interface ApplicationServices {
   agentDock: AgentDockWindowController;
   cuaDriver: CuaDriverRuntime;
   computerUseHighlight: ComputerUseHighlightController;
+  /** Any Computer Use driver tool, for work that is not a read. Null while the driver is not running. */
+  computerUseCall: (tool: string, args: DynamicRecord) => Promise<DynamicRecord | null>;
   computerUsePermissionHelp: ComputerUsePermissionHelpWindowController;
   analytics: HostAnalytics;
   prewarmAgentDatabase: Effect.Effect<void>;
@@ -2365,6 +2370,10 @@ export async function createApplicationServices({
       }),
     },
     computerUseMcpServer: () => cuaDriver.mcpServerForProviders(),
+    computerUseCall: async (tool, args) =>
+      cuaDriver.mcpServerForProviders()
+        ? Effect.runPromise(computerUseReads.callTool(tool, args).pipe(Effect.catchAll(() => Effect.succeed(null))))
+        : null,
     githubConnector: {
       mcpServer: () => githubConnector.mcpServer(),
       mcpAuthorization: () => githubConnector.mcpAuthorization().pipe(toMcpGatewayFailed),
@@ -2381,7 +2390,20 @@ export async function createApplicationServices({
     agentApiKeys,
     localSkillTools: () =>
       localSkillTools(skills, (agentId, tabId, trace, parameters) =>
-        runCauseEffect(browser.replayTeach(agentId, tabId, trace, parameters)),
+        // A desktop trace names windows and apps; a browser trace names selectors and pages. Each replay runs
+        // where it was taught, and a desktop one never needs a tab.
+        isDesktopTrace(trace)
+          ? replayTaughtDesktopWorkflow(
+              {
+                callTool: (tool, args) =>
+                  cuaDriver.mcpServerForProviders()
+                    ? computerUseReads.callTool(tool, args)
+                    : Effect.fail(new Error("The Computer Use driver is not running.")),
+              },
+              trace,
+              parameters,
+            )
+          : runCauseEffect(browser.replayTeach(agentId, tabId, trace, parameters)),
       ),
     browserProfiles: () => agentBrowserProfiles,
     clientBrowser,
