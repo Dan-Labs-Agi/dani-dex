@@ -51,7 +51,7 @@ async function leaseFor(app) {
 
 const S = (props, req) => ({ type: "object", properties: props, required: req, additionalProperties: false });
 const APP = { type: "string", description: "Short name of the application you are working on (one per application)" };
-const DESKTOP_OK = ["get_accessibility_tree", "get_window_state", "list_windows", "list_apps", "get_screen_size", "bring_to_front", "launch_app", "click", "double_click", "drag", "type_text", "press_key", "hotkey", "scroll", "invoke_menu"];
+const DESKTOP_OK = ["get_accessibility_tree", "get_window_state", "list_windows", "list_apps", "get_screen_size", "bring_to_front", "launch_app", "click", "double_click", "drag", "type_text", "press_key", "hotkey", "scroll", "invoke_menu", "read_text"];
 const LAUNCH_OK = (process.env.DANI_LAUNCH_ALLOW ?? "google-chrome,zenity,nautilus,xmessage,gedit,libreoffice").split(",");
 const deskFails = new Map();
 async function desktopCall(a) {
@@ -64,13 +64,147 @@ async function desktopCall(a) {
     throw new Error(`${e.message}\n[RECOVERY: ${n} failures in a row for ${a.tool}. Windows now: ${wins || "unknown"}. Re-run get_window_state on the right window for fresh element tokens, call bring_to_front on it, or press_key Escape (foreground) to close a stray dialog. Do not repeat the same call.]`);
   }
 }
+// The model reads a window through a 6,000-character window into the driver's JSON, and a page with
+// many fields overruns it: on a 60-field fixture, 0 of the 60 fields survived the clip before this.
+// Frames, action lists and depth are what fill the string and the model needs none of them to act.
+// So elements are compacted to what an action needs, a label that only repeats its role is dropped,
+// and a query narrows the read to what the caller asked for. When the tree still does not fit, the
+// answer stays valid JSON with the tail omitted and counted, rather than a string cut mid-object.
+// Container labels in this tree are mostly runs of U+FFFC object-replacement characters, one per
+// child, which carry no text at all and cost three bytes each. Stripping them and collapsing the
+// whitespace is what makes room for the fields that do have a name.
+const cleanLabel = (raw) => String(raw ?? "").replace(/\uFFFC/g, "").replace(/\s+/g, " ").trim();
+const compactElement = (e) => {
+  // The element index is the token's own suffix and a bare index is refused, so it is dropped: the
+  // token is the only address the caller can act on, and this saves about a fifth of the string.
+  const out = { role: e.role };
+  const label = cleanLabel(e.label);
+  if (label && label !== e.role) out.label = label;
+  if (typeof e.element_token === "string") out.element_token = e.element_token;
+  if (e.focused === true) out.focused = true;
+  if (typeof e.value === "string" && e.value) out.value = e.value;
+  if (e.enabled === false) out.enabled = false;
+  if (e.in_web_content === false) out.in_web_content = false;
+  return out;
+};
+const WINDOW_CLIP = 6000;
+const compactWindow = (raw, query) => {
+  let parsed; try { parsed = JSON.parse(raw); } catch { return raw; }
+  if (!Array.isArray(parsed?.elements)) return raw;
+  let elements = parsed.elements;
+  const narrowed = typeof query === "string" && query.trim();
+  if (narrowed) {
+    const q = query.trim().toLowerCase();
+    const hits = elements.filter((e) => `${e.role ?? ""} ${cleanLabel(e.label)}`.toLowerCase().includes(q));
+    if (hits.length) elements = hits;
+  }
+  // Only what an action can use, plus anything with a name worth reading. A page tree is mostly
+  // unnamed panels and frames, and every one of them costs a token the caller never acts on.
+  const ACTABLE = new Set(["entry", "button", "link", "checkbox", "radio", "combobox", "tab", "menuitem", "slider", "spinbutton", "switch", "option", "list item", "tree item"]);
+  const CONTAINER = new Set(["panel", "frame", "tool bar", "section", "group", "generic", "scroll pane", "separator", "application", "root pane", "layered pane", "content pane", "filler", "menu bar", "status bar"]);
+  const kept = elements
+    .map(compactElement)
+    .filter((e) => ACTABLE.has(String(e.role)) || (e.label && !CONTAINER.has(String(e.role))));
+  const head = { window_title: parsed.window_title, element_count: parsed.elements.length };
+  if (narrowed) head.query = query.trim();
+  let text = JSON.stringify({ ...head, elements: kept });
+  if (text.length > WINDOW_CLIP) {
+    let lo = 0, hi = kept.length;
+    while (lo < hi) {
+      const mid = Math.ceil((lo + hi) / 2);
+      const probe = JSON.stringify({ ...head, elements: kept.slice(0, mid), omitted: kept.length - mid });
+      if (probe.length <= WINDOW_CLIP) lo = mid; else hi = mid - 1;
+    }
+    text = JSON.stringify({ ...head, elements: kept.slice(0, lo), omitted: kept.length - lo });
+  }
+  return text;
+};
+
 async function desktopCallRaw(a) {
   if (!DESKTOP_OK.includes(a.tool)) throw new Error("tool not allowed");
   let args = {}; try { args = a.args ? JSON.parse(a.args) : {}; } catch { throw new Error("args must be a JSON object string"); }
   if (a.tool === "launch_app" && !LAUNCH_OK.includes(String(args.name ?? ""))) throw new Error("launch_app name must be one of: " + LAUNCH_OK.join(", "));
+  if (a.tool === "read_text") return await pipelineCall("read_text", args);
+  // An element action needs its token to be minted against the snapshot the driver will verify it
+  // against. The driver mints a new snapshot on every read, so a token from the agent's last read is
+  // stale by the time the click arrives, and the driver refuses it with an empty error. The pipeline
+  // re-reads, finds the element by index, and rewrites the call to the fresh token, so element
+  // actions go through it for the same reason read_text does.
+  if (args.element_token && ELEMENT_ACTIONS.includes(a.tool)) return await pipelineCall(a.tool, args);
   const { execFile } = await import("node:child_process"); const { homedir } = await import("node:os");
-  return await new Promise((res, rej) => execFile(homedir() + "/.dani/bin/cua-driver", ["call", a.tool, JSON.stringify(args)], { timeout: 20000, maxBuffer: 4e6, env: { PATH: process.env.PATH, HOME: process.env.HOME, DISPLAY: process.env.DANI_DISPLAY || ":99" } }, (e, o, er) => e ? rej(new Error((er || e.message).slice(0, 300))) : res(o.slice(0, 6000))));
+  const drive = (argv) => new Promise((res, rej) => execFile((process.env.DANI_DRIVER_BIN || homedir() + "/.dani/bin/cua-driver"), argv, { timeout: 20000, maxBuffer: 4e6, env: { PATH: process.env.PATH, HOME: process.env.HOME, DISPLAY: process.env.DANI_DISPLAY || ":99" } }, (e, o, er) => e ? rej(Object.assign(new Error((er || e.message).slice(0, 300)), { stdout: o ?? "" })) : res(o)));
+  let out;
+  try {
+    out = await drive(["call", a.tool, JSON.stringify({ session: BRIDGE_SESSION, ...args })]);
+  } catch (err) {
+    // The driver answers a stale token with the corrected call in next_call.arguments: the token is
+    // scoped to a session and a snapshot, and it names both. Take its own correction once rather than
+    // telling the caller to read again and hope the next token survives the round trip.
+    let fix = null;
+    try { fix = JSON.parse(err.stdout)?.next_call?.arguments ?? null; } catch {}
+    if (!fix) throw err;
+    out = await drive(["call", a.tool, JSON.stringify({ session: BRIDGE_SESSION, ...args, ...fix })]);
+  }
+  return a.tool === "get_window_state" ? compactWindow(out, args.query) : out.slice(0, 6000);
 }
+// Reading a value off the screen. The driver has no read for a widget's current value: Chromium
+// keeps an entry's value out of the accessibility tree, so "what is in this field" had no answer at
+// all, and that is the shared cause under date entry, choose-date, autocomplete and spinner. The
+// pipeline's read_text does what a person does (focus the element, select all, copy, read the
+// clipboard) and answers "unknown" rather than a stale value when the copy did not land.
+const ELEMENT_ACTIONS = ["click", "double_click", "type_text", "drag", "scroll", "press_key"];
+
+// One pipeline for the life of the bridge. Its stale-window memory is what lets a later action
+// rewrite an old token onto the fresh snapshot; a pipeline built per call starts with that memory
+// empty, so every element action after a read is refused as coming from an older read.
+let pipelinePromise = null;
+const freshSnapshots = new Map();
+// The driver keeps its snapshot store per session. Each `cua-driver call` without a session is its own
+// session, so a token minted by one read can never be current for the click that follows it: the driver
+// answers "pid N has no current snapshot" and the action never lands. One session for the life of the
+// bridge is what makes read-then-act work at all.
+const BRIDGE_SESSION = process.env.DANI_DRIVER_SESSION || `dani-bridge-${process.pid}`;
+const driverCall = async (name, a) => {
+  const { execFile } = await import("node:child_process");
+  const { homedir } = await import("node:os");
+  const drive = (args) => new Promise((res, rej) =>
+    execFile((process.env.DANI_DRIVER_BIN || homedir() + "/.dani/bin/cua-driver"), ["call", name, JSON.stringify(args ?? {})], { timeout: 20000, maxBuffer: 4e6, env: { PATH: process.env.PATH, HOME: process.env.HOME, DISPLAY: process.env.DANI_DISPLAY || ":99" } },
+      (e, o, er) => e ? rej(Object.assign(new Error((er || o || e.message).slice(0, 300)), { stdout: o ?? "" })) : res(o)));
+  let out;
+  try {
+    out = await drive({ ...a, session: BRIDGE_SESSION });
+  } catch (err) {
+    // A stale token comes back with the corrected call in next_call.arguments, naming the snapshot and
+    // session it wants. Take the driver's own correction once instead of re-reading and hoping.
+    let fix = null;
+    try { fix = JSON.parse(err.stdout)?.next_call?.arguments ?? null; } catch {}
+    if (!fix) throw err;
+    out = await drive({ ...a, ...fix, session: BRIDGE_SESSION });
+  }
+  const parsed = JSON.parse(out);
+  // The driver scopes an element token to the snapshot it was minted in and mints a new snapshot on
+  // every read, so a token from the agent's last read is one snapshot behind by the time an action
+  // arrives. Remember the newest snapshot per window and move a stale token onto it, which is the same
+  // element by index and the only token the driver will accept.
+  const key = `${a?.pid}:${a?.window_id}`;
+  if (name === "get_window_state" && parsed?.snapshot_id) freshSnapshots.set(key, parsed.snapshot_id);
+  if (ELEMENT_ACTIONS.includes(name) && typeof a?.element_token === "string") {
+    const idx = a.element_token.split(":").pop();
+    const fresh = freshSnapshots.get(key);
+    if (fresh && !String(a.element_token).startsWith(fresh + ":")) a = { ...a, element_token: `${fresh}:${idx}`, snapshot_id: fresh };
+  }
+  return { content: [], structuredContent: parsed };
+};
+
+async function pipelineCall(name, args) {
+  if (!pipelinePromise) pipelinePromise = import("./computer-use-pipeline.mjs").then(({ createComputerUsePipeline }) => createComputerUsePipeline({ call: driverCall, driverSession: BRIDGE_SESSION }));
+  const p = await pipelinePromise;
+  const r = await p.run(name, args);
+  const text = (r?.content ?? []).map((c) => c?.text ?? "").filter(Boolean).join(" ");
+  if (r?.isError === true) throw new Error(text || `${name} refused`);
+  return text;
+}
+
 const TOOLS = [
   { name: "browser_open", description: "Open a URL in the logged-in cloud browser and return the page as an accessibility tree with [ref=nX] markers.", inputSchema: S({ app: APP, url: { type: "string" } }, ["app", "url"]) },
   { name: "browser_read", description: "Re-read the current page (fresh refs).", inputSchema: S({ app: APP }, ["app"]) },
@@ -86,7 +220,7 @@ const TOOLS = [
       : "Save a PNG of the page for the human operator (you cannot view it). Use browser_read to see the page.",
     inputSchema: S(SHOT_IMAGE ? { app: APP, view: { type: "boolean", description: "Return the PNG to you as an image to look at" } } : { app: APP }, ["app"]) },
   { name: "browser_captcha_checkbox", description: "Click a plain 'I am not a robot' checkbox like a normal user (real mouse click, then wait). Never use for image or puzzle challenges: if one appears this reports a wall and you must stop.", inputSchema: S({ app: APP }, ["app"]) },
-  { name: "desktop_call", description: "Fallback for what the page tools cannot do (native file pickers, OS dialogs, non-browser windows). Text-only, no screenshots. Flow: list_windows, then get_window_state {pid,window_id} to get elements, then click/type_text with the element_token from that result (bare element_index is refused). Also launch_app {name}, bring_to_front, double_click, drag, press_key, hotkey, scroll, invoke_menu, get_screen_size, list_apps. args is a JSON object string.", inputSchema: S({ app: APP, tool: { type: "string", enum: DESKTOP_OK }, args: { type: "string" } }, ["app", "tool"]) },
+  { name: "desktop_call", description: "Fallback for what the page tools cannot do (native file pickers, OS dialogs, non-browser windows). Text-only, no screenshots. Flow: list_windows, then get_window_state {pid,window_id} to get elements, then click/type_text with the element_token from that result (bare element_index is refused). Pass a query to get_window_state to narrow a big page to the elements whose role or label match. read_text {pid,window_id,element_token} returns the value a field or widget holds now, read the way a person reads it (select all, copy, clipboard), because the accessibility tree does not expose it. Also launch_app {name}, bring_to_front, double_click, drag, press_key, hotkey, scroll, invoke_menu, get_screen_size, list_apps. args is a JSON object string.", inputSchema: S({ app: APP, tool: { type: "string", enum: DESKTOP_OK }, args: { type: "string" } }, ["app", "tool"]) },
   { name: "browser_release", description: "Release the browser for this application when it is finished.", inputSchema: S({ app: APP }, ["app"]) },
 ];
 
