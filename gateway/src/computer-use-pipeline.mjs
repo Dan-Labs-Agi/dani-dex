@@ -125,7 +125,7 @@ export function createComputerUsePipeline({ call: rawCall, log = () => {}, flags
     const started = Date.now();
     try {
       const result = await Promise.race([
-        call("get_window_state", target),
+        call("get_window_state", { tree_format: "elements", ...target }),
         new Promise((_, rej) => setTimeout(() => rej(new Error("read-back timed out")), READ_TIMEOUT_MS)),
       ]);
       session.counters.readBacks += 1;
