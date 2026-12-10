@@ -109,11 +109,11 @@ export function releaseNotesProblems(
 ): string[] {
   const lines = changelog.split(/\r?\n/);
   const start = lines.findIndex((line) => line.startsWith(`## [${version}]`));
-  if (start === -1) return [`CHANGELOG.md has no "## [${version}]" section.`];
+  if (start === -1) return [`docs/CHANGELOG.md has no "## [${version}]" section.`];
 
   const problems: string[] = [];
   if (lines.filter((line) => line.startsWith(`## [${version}]`)).length > 1) {
-    problems.push(`CHANGELOG.md has more than one "## [${version}]" section.`);
+    problems.push(`docs/CHANGELOG.md has more than one "## [${version}]" section.`);
   }
   const heading = lines[start] ?? "";
   const date = /^## \[[^\]]+\] - (\d{4}-\d{2}-\d{2})$/.exec(heading)?.[1];

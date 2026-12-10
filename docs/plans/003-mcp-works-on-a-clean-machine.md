@@ -122,7 +122,7 @@ silently at the next turn, which is the failure this plan exists to remove, so
 the limit is stated in the panel instead.
 
 The upgrade is user-visible and has no opt-out: a server declared outside dani-dex
-stops reaching agents. `CHANGELOG.md` says so.
+stops reaching agents. `docs/CHANGELOG.md` says so.
 
 ## Stage 4 - Native MCP OAuth, and delete `mcp-remote` (DONE)
 

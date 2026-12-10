@@ -323,7 +323,7 @@ Read the instruction file for each directory you change. Use the
 | [apps/mobile/AGENTS.md](https://github.com/Dan-Labs-Agi/Dani-mobile) | Expo and build/simulator permissions |
 | [cloud/remote/api/AGENTS.md](../cloud/remote/api/AGENTS.md) | Signal and TURN credentials |
 
-Write release notes in a new `changelog.d/<branch>.md` file, not in `CHANGELOG.md`, as
+Write release notes in a new `changelog.d/<branch>.md` file, not in `docs/CHANGELOG.md`, as
 [docs/RELEASING.md](RELEASING.md#release-notes) says. Notes for the iPhone app go in
 `apps/mobile/changelog.d/<branch>.md`. CI fails a PR with no notes unless it
 has the `no-changelog` label. A version bump with no notes fails.
