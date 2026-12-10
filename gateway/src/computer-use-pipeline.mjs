@@ -68,7 +68,17 @@ const locate = (args, snapshot) => {
   const token = typeof args?.element_token === "string" ? args.element_token : undefined;
   const index = typeof args?.element_index === "number" ? args.element_index : undefined;
   if (token === undefined && index === undefined) return undefined;
-  return (snapshot?.elements ?? []).find((e) => (token !== undefined ? e.element_token === token : e.element_index === index));
+  const els = snapshot?.elements ?? [];
+  if (token !== undefined) {
+    const exact = els.find((e) => e.element_token === token);
+    if (exact) return exact;
+    // A token from an earlier read still names the same element by position, so an unchanged page
+    // does not cost the agent every token it was given. Role and label are still compared before
+    // anything is sent, so a mutated page is refused exactly as before.
+    const pos = Number(token.slice(token.lastIndexOf(":") + 1));
+    return Number.isInteger(pos) ? els.find((e) => e.element_index === pos) : undefined;
+  }
+  return els.find((e) => e.element_index === index);
 };
 
 const targetIdentity = (call, snapshot) => {
