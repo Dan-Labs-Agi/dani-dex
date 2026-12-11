@@ -1,5 +1,6 @@
 // @vitest-environment node
 
+import { routeCarriesTools } from "@openbot/contracts/ipc";
 import { describe, expect, it } from "vitest";
 import {
   askHostedFreeChat,
@@ -381,5 +382,15 @@ describe("tools on the hosted route", () => {
     } finally {
       await proxy.close();
     }
+  });
+});
+
+describe("the route the app answers itself", () => {
+  it("carries tools, because the proxy in front of it forwards them", () => {
+    // The check above proves the proxy sends tools and the endpoint receives them. The app has to agree, or every
+    // turn on the free route is told the route carries no tools and answers in prose with no tool call.
+    expect(routeCarriesTools("dani")).toBe(true);
+    expect(routeCarriesTools("hermes")).toBe(true);
+    expect(routeCarriesTools("codex")).toBe(true);
   });
 });
