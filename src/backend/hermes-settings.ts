@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { DatabaseSync } from "node:sqlite";
 import { isDynamicRecord } from "@openbot/contracts/runtime-values";
 import { createOpenBotLogger } from "@openbot/logging";
 import { isMap, parse as parseYaml, parseDocument, stringify as stringifyYaml } from "yaml";
@@ -129,6 +130,56 @@ export function ensureDaniSoul(path: string): boolean {
   }
 }
 
+/** Where the persona hash that the provider's cached prompts were built from is recorded. */
+const SOUL_HASH_FILE = ".dani-soul-hash";
+
+function soulHash(text: string): string {
+  return createHash("sha256").update(text).digest("hex");
+}
+
+/**
+ * Clears the provider's cached assembled prompt when the persona it was built from has
+ * changed, so a thread that existed before an update answers in the new voice without
+ * anyone being told to start a new chat. The provider stores one assembled prompt per
+ * session and reuses it, which is why a rewritten SOUL.md alone changes nothing in an
+ * old thread.
+ *
+ * Keyed on the persona's own content hash rather than a version number: a persona the
+ * person wrote is rebuilt once when they change it, and a release of ours never
+ * invalidates it, because our hash only moves when the text actually moves.
+ *
+ * Returns true when cached prompts were cleared.
+ */
+export function refreshCachedPersona(home: string): boolean {
+  try {
+    const soulPath = join(home, "SOUL.md");
+    if (!existsSync(soulPath)) return false;
+    const hash = soulHash(readFileSync(soulPath, "utf8"));
+    const markerPath = join(home, SOUL_HASH_FILE);
+    const recorded = existsSync(markerPath) ? readFileSync(markerPath, "utf8").trim() : "";
+    if (recorded === hash) return false;
+    // Nothing recorded yet means prompts were cached before this build could track them,
+    // so they are rebuilt once from whatever persona is in place now.
+    const database = join(home, "state.db");
+    if (existsSync(database)) {
+      const db = new DatabaseSync(database);
+      try {
+        db.exec("UPDATE sessions SET system_prompt_hash = NULL WHERE system_prompt_hash IS NOT NULL");
+        db.exec(
+          "DELETE FROM system_prompts WHERE NOT EXISTS (SELECT 1 FROM sessions WHERE sessions.system_prompt_hash = system_prompts.hash)",
+        );
+      } finally {
+        db.close();
+      }
+    }
+    writeFileSync(markerPath, hash, { mode: 0o600 });
+    return true;
+  } catch (error) {
+    logger.warn("dani-dex could not refresh the provider's cached persona.", { error: String(error) });
+    return false;
+  }
+}
+
 /**
  * The app runs its own Hermes state, never the Hermes the user installed. HERMES_HOME points at a private
  * folder under the app state directory; its config.yaml lists the dani-dex skills folder, which is where
@@ -148,6 +199,7 @@ export function hermesIsolationEnvironment(
     return {};
   }
   ensureDaniSoul(join(home, "SOUL.md"));
+  refreshCachedPersona(home);
   ensureUserExternalSkillsDir(join(home, "config.yaml"), homeSkillRoot());
   ensureModelDefault(join(home, "config.yaml"));
   syncSharedHermesAuth(hermesSharedRoot(env), home);
