@@ -1,4 +1,6 @@
 import { execFile } from "node:child_process";
+import { startDaniHostedProxy } from "./dani-hosted-proxy";
+import { freeRouteUrl } from "./free-route-endpoint";
 import { randomBytes } from "node:crypto";
 import { EventEmitter } from "node:events";
 import { existsSync } from "node:fs";
@@ -1257,6 +1259,22 @@ export async function createApplicationServices({
     confirmSessionAtStart: hostedServer !== null && hostedServer !== undefined,
   });
   teardown.push(TEARDOWN_ORDER.centralAuth, "the account runtime", () => Effect.runPromise(centralAuth.dispose()));
+  // The app's Dani model routes read the session token per request, so the loopback route starts here,
+  // where the account runtime lives, and it must bind the port the routes declare or every Dani turn fails.
+  void startDaniHostedProxy({ token: () => centralAuth.hostedFreeChatToken() })
+    .then((proxy) => {
+      if (proxy === null) {
+        logger.error("The Dani model route has no listener: every Dani model will fail.");
+        return;
+      }
+      const bound = new URL(proxy.baseUrl).port;
+      const declared = new URL(freeRouteUrl()).port;
+      if (bound !== declared) {
+        logger.error("The Dani model route bound a port the app does not declare.", { bound, declared });
+      }
+      teardown.push(TEARDOWN_ORDER.centralAuth, "the Dani model route", () => proxy.close());
+    })
+    .catch((error: unknown) => logger.error("The Dani model route did not start.", toLogValue(error)));
   centralAuth.on("changed", forwardCentralAuth);
   const centralAuthInitialization = Effect.runSync(Effect.cached(centralAuth.initialize().pipe(toRemoteWorkflowError)));
   void Effect.runPromise(centralAuthInitialization).catch((error) =>

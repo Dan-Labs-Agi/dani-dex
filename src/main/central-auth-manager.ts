@@ -2250,6 +2250,11 @@ export class CentralAuthManager extends EventEmitter<CentralAuthEvents> {
     return this.#options.canPersist();
   }
 
+  /** The signed-in account's session token, for the loopback model route. Null when signed out. */
+  hostedFreeChatToken(): string | null {
+    return this.#state.status === "signed_in" ? this.#sessionToken : null;
+  }
+
   readonly redeemHostedServerClaim = Effect.fn("CentralAuth.redeemHostedServerClaim")(
     function* (
       this: CentralAuthManager,

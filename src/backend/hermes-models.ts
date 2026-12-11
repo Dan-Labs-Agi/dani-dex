@@ -33,7 +33,8 @@ export interface HermesModelRoute {
  * serves, the rest are fallbacks. New sources slot in silently; reverting a
  * route is a table edit, not a release.
  */
-const DEFAULT_PROXY_URL = "http://127.0.0.1:4190/v1";
+/** The port src/main/dani-hosted-proxy.ts binds, so the probe and the listener agree. */
+const DEFAULT_PROXY_URL = "http://127.0.0.1:4191/v1";
 
 export const DANI_MODEL_ROUTES: readonly HermesModelRoute[] = [
   {
@@ -148,6 +149,25 @@ interface ManagedModelConfig {
   readonly custom_providers?: unknown;
 }
 
+/**
+ * The model parts of the ids the app sends, not the endpoint ids. Every Dani route reaches Hermes as
+ * provider `custom` (it splits `custom:<endpoint>:<model>` on the first colon), so this one entry has to
+ * front both picker rows: the proxy behind it routes by the model name it receives.
+ */
+export const DANI_ROUTE_MODELS = ["dani-auto", "dani-free", "dani-free-fast", "dani-free-auto", "dani-auto-cloud"] as const;
+
+/** The provider entry Hermes needs for `custom:<...>` to resolve: one name, one front door, no key. */
+function customProviderEntry(route: HermesModelRoute, apiKey: string | null): Record<string, unknown> {
+  const key = apiKey ?? "dani";
+  return {
+    name: "custom",
+    base_url: route.baseUrl,
+    api: route.baseUrl,
+    api_key: key,
+    models: [...DANI_ROUTE_MODELS],
+  };
+}
+
 function managedModelConfig(
   route: HermesModelRoute,
   apiKey: string | null,
@@ -155,6 +175,8 @@ function managedModelConfig(
   customProviders: readonly HermesCustomProvider[] = [],
   externalSkillDirs: readonly string[] = [homeSkillRoot()],
 ): ManagedModelConfig {
+  const endpoints = hermesEndpointSettings(customProviders) as Record<string, unknown>;
+  const providers = { ...(endpoints.providers as Record<string, unknown> | undefined) };
   return {
     agent,
     skills: { external_dirs: externalSkillDirs },
@@ -164,7 +186,18 @@ function managedModelConfig(
       api_key: apiKey ?? "dani",
       default: route.model,
     },
-    ...hermesEndpointSettings(customProviders),
+    ...endpoints,
+    providers: { ...providers, custom: customProviderEntry(route, apiKey) },
+    custom_providers: [
+      ...((endpoints.custom_providers as unknown[] | undefined) ?? []),
+      {
+        name: "custom",
+        base_url: route.baseUrl,
+        api_mode: "chat_completions",
+        api_key: apiKey ?? "dani",
+        models: [...DANI_ROUTE_MODELS],
+      },
+    ],
   };
 }
 

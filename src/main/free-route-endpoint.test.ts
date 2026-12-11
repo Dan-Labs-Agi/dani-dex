@@ -78,7 +78,7 @@ describe("free route endpoint", () => {
     expect(await Effect.runPromise(seedFreeRouteEndpoint(store, "auto", {}))).toBe(true);
     expect(store.saved[0]).toMatchObject({
       id: "dani-free",
-      baseUrl: "http://127.0.0.1:4187/v1",
+      baseUrl: "http://127.0.0.1:4191/v1",
       models: [{ id: "dani-free-auto" }],
       harness: "hermes",
       headers: [],
@@ -131,7 +131,7 @@ describe("free route endpoint", () => {
     expect(freeRouteUrl({ OPENBOT_DANI_PROXY_URL: "http://a/v1", OPENBOT_DANI_FREE_PROXY_URL: "http://b/v1" })).toBe(
       "http://b/v1",
     );
-    expect(freeRouteUrl({})).toBe("http://127.0.0.1:4187/v1");
+    expect(freeRouteUrl({})).toBe("http://127.0.0.1:4191/v1");
   });
 
   it("carries the OpenCode or Kilo Code preference as a header, auto as none", () => {

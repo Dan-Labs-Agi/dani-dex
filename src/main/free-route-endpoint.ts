@@ -12,7 +12,8 @@ export type FreeRouteSource = (typeof FREE_ROUTE_SOURCES)[number];
 /** The summary shows header names, not values, so the choice is carried by the name: x-dani-free-source-opencode. */
 export const FREE_ROUTE_SOURCE_HEADER_PREFIX = "x-dani-free-source-";
 
-const DEFAULT_FREE_ROUTE_URL = "http://127.0.0.1:4187/v1";
+/** The port src/main/dani-hosted-proxy.ts binds: the endpoint and the listener are one address. */
+const DEFAULT_FREE_ROUTE_URL = "http://127.0.0.1:4191/v1";
 /** Dani Two is the cloud pool: the keyed freeai accounts live behind the gateway, never on this machine. */
 const DEFAULT_FREE_ROUTE_CLOUD_URL = "https://auth.dani.danlab.dev/v1/free-pool";
 
@@ -51,7 +52,8 @@ export function freeRouteCloudEndpoint(env: NodeJS.ProcessEnv = process.env): Sa
     ...freeRouteEndpoint("freeai", env),
     id: FREE_ROUTE_CLOUD_ENDPOINT_ID,
     name: "Dani Two",
-    baseUrl: freeRouteCloudUrl(env),
+    // One front door: Dani Two goes to the proxy too, and the source header asks it for the cloud pool.
+    baseUrl: freeRouteUrl(env),
     models: [{ id: FREE_ROUTE_CLOUD_MODEL_ID, name: "Dani Two" }],
   };
 }
