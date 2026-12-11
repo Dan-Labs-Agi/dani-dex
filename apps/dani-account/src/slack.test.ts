@@ -1,4 +1,4 @@
-import { createHmac, webcrypto } from "node:crypto";
+import { createHash, createHmac, webcrypto } from "node:crypto";
 import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { isDynamicRecord } from "@openbot/contracts/runtime-values";
@@ -7,7 +7,6 @@ import { createSlackWorkspaceKeyPair, openSlackWorkspaceGrant } from "@openbot/c
 import { build } from "esbuild";
 import { convertV4MiniflareOptions, Miniflare, Response } from "miniflare";
 import { afterAll, beforeAll, expect, it } from "vitest";
-import { sha256 } from "./remote";
 
 const ORIGIN = "https://auth.dani.danlab.dev";
 const HOST = "host-one";
@@ -20,6 +19,8 @@ const grant = { botToken: "xoxb-fake", botUserId: "UBOT", workspaceId: TEAM, wor
 let worker: Miniflare;
 let oauthCalls = 0;
 
+const sha256 = (value: string) => createHash("sha256").update(value).digest("base64url");
+
 beforeAll(async () => {
   const output = await build({
     entryPoints: [new URL("index.ts", import.meta.url).pathname],
@@ -27,12 +28,14 @@ beforeAll(async () => {
     format: "esm",
     write: false,
   });
+  const [bundle] = output.outputFiles;
+  if (!bundle) throw new Error("Missing Worker bundle.");
   const signing = await webcrypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]);
   worker = new Miniflare(
     convertV4MiniflareOptions({
       workers: [
         {
-          modules: [{ type: "ESModule", path: "worker.mjs", contents: output.outputFiles[0].text }],
+          modules: [{ type: "ESModule", path: "worker.mjs", contents: bundle.text }],
           name: "dani-account",
           compatibilityDate: "2024-11-01",
           d1Databases: { DB: "local-account" },
@@ -85,13 +88,13 @@ beforeAll(async () => {
       .run();
     await db
       .prepare("INSERT INTO sessions (token_hash, user_id, created_at, expires_at) VALUES (?, ?, 1, ?)")
-      .bind(await sha256(user), user, Math.floor(Date.now() / 1000) + 600)
+      .bind(sha256(user), user, Math.floor(Date.now() / 1000) + 600)
       .run();
     await db
       .prepare(
         "INSERT INTO remote_hosts (host_id, user_id, name, membership_id, machine_token_hash, created_at) VALUES (?, ?, ?, ?, ?, 1)",
       )
-      .bind(host, user, host, `membership-${host}`, await sha256(`machine-${host}`))
+      .bind(host, user, host, `membership-${host}`, sha256(`machine-${host}`))
       .run();
   }
 }, 30_000);
