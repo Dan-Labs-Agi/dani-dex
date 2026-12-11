@@ -1,0 +1,47 @@
+# Run the OSWorld-Verified benchmark
+
+Use a Linux host with Docker and KVM access. Run on a private network or block inbound access
+to the guest ports published by Docker. Clone [OSWorld](https://github.com/xlang-ai/OSWorld)
+and check out `10f830d8af0557c72c4a43b7a8a9e49fce09e3cd`. Create a Python virtual environment
+in that checkout and install its `requirements.txt`. The Docker provider downloads the Ubuntu
+disk and container on first use. Allow for the compressed disk, extracted disk, and guest storage.
+
+From the dani-dex checkout, run the three-task deterministic smoke test:
+
+```sh
+/path/to/OSWorld/.venv/bin/python scripts/osworld_bench.py --osworld /path/to/OSWorld --smoke --output .openbot-build/osworld-smoke
+```
+
+The replay sends a fixed action sequence to the benchmark guest. It tests guest reset, screenshot
+capture, action execution, and the official OSWorld evaluator. It does not test model quality.
+
+Use `--model 1` instead of `--smoke` for Dani Free. Start the local Dani Free runtime on port
+4190 and make sure its upstream configuration has vision access and available quota. Set
+`OSWORLD_MODEL_1_KEY_FILE` if its local client key is not in `~/.config/dani-free/api-key`.
+`OSWORLD_MODEL_1_URL` can override the loopback base URL (`http://127.0.0.1:4190/v1`).
+`OSWORLD_MODEL_1_ID` can request a different vision model from the local runtime.
+The adapter waits up to 120 seconds for a Model 1 response. If the local runtime returns
+HTTP 504 before the model responds, start the runtime with
+`DANI_FREE_REQUEST_TIMEOUT_MS=100000` and `DANI_FREE_ATTEMPT_TIMEOUT_MS=85000`.
+
+Use `--model 2` for the FreeAI account pool or another OpenAI-compatible vision endpoint. Set
+`OSWORLD_MODEL_2_URL` to its base URL (for FreeAI, `https://www.freeai.com/api/v1`),
+`OSWORLD_MODEL_2_ID` to its vision model identifier,
+and `OSWORLD_MODEL_2_KEY_1` through `OSWORLD_MODEL_2_KEY_5` to its API keys. Set only the keys you
+have. The client tries the next key on authentication, quota, rate-limit, or server errors.
+For a single key you can also use `OSWORLD_MODEL_2_KEY`. The benchmark sends task instructions
+and guest screenshot pixels to the selected model endpoint; do not use private guests or data.
+
+Each run uses a new output directory. Repeat `--task DOMAIN/UUID` to select tasks from the pinned
+`evaluation_examples/test_all.json` manifest. The default is the same three tasks as the smoke
+test. Use `--max-steps` to change the per-task step limit (default 15).
+
+Run the adapter logic tests with `python3 -B -m unittest discover -s scripts -p osworld_bench_test.py`.
+
+`score.json` records the mean official evaluator score for the selected tasks. A rejected
+action counts as a step. The adapter sends feedback to the model without executing the action.
+After three consecutive rejections or the step limit, the evaluator scores the current guest state.
+A run that stops on an endpoint or guest error has no aggregate score. Keep `trajectory.jsonl` local: it records the model label,
+the effective backend if the endpoint reports it, action types, and screenshot hashes. It does
+not store API keys, screenshot pixels, or typed text. These results are for the listed subset
+and action space, not a full OSWorld leaderboard score.
