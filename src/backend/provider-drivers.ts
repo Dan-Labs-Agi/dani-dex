@@ -1,6 +1,4 @@
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
-import { createOpenBotLogger } from "@openbot/logging";
-import { tmpdir } from "node:os";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import { type ClientSideConnection, type InitializeResponse, RequestError } from "@agentclientprotocol/sdk";
 import {
@@ -16,13 +14,13 @@ import {
   type ProviderModelSource,
 } from "@openbot/contracts/ipc";
 import { sourceText } from "@openbot/i18n/source";
+import { createOpenBotLogger } from "@openbot/logging";
 import { Effect } from "effect";
 import { AcpAgentClient, type AcpHistoryPersistence } from "./acp-client";
 import {
   CLINE_ACP_FLAVOR,
   COPILOT_ACP_FLAVOR,
   CURSOR_ACP_FLAVOR,
-  customAgentFlavor,
   DEVIN_ACP_FLAVOR,
   HERMES_ACP_FLAVOR,
   KIMI_ACP_FLAVOR,
@@ -77,12 +75,8 @@ import {
 } from "./cli";
 import { clineFreeModels } from "./cline-free-models";
 import { checkCursorApiKey, readCursorUsage } from "./cursor-usage";
-import {
-  CustomAcpAgentsClient,
-  type CustomAgentConfig,
-  type CustomAgentSource,
-  isDeniedWriteLine,
-} from "./custom-acp-agents-client";
+import { customAgentChild, savedCustomAgents } from "./custom-acp-agent-child";
+import { CustomAcpAgentsClient, type CustomAgentSource } from "./custom-acp-agents-client";
 import { isMissingFileError } from "./file-errors";
 import { GrokAgentClient } from "./grok-client";
 import { daniModelRoutes, hermesModelEnvironment, type ResolvedModelRoute, resolveModelRoute } from "./hermes-models";
@@ -128,7 +122,6 @@ import {
   copilotStatePaths,
   cursorConfinedEnv,
   cursorStatePaths,
-  customAgentStatePaths,
   devinDataDirectory,
   devinStatePaths,
   grokHomeDirectory,
@@ -151,6 +144,7 @@ import {
 import type { ProcessLaunch } from "./process-launch";
 import { type AccountReadResult, isCodexLoginType, type ModelListResponse } from "./protocol";
 import { type ProviderClientOperationError, providerCall, providerFailure } from "./provider-client-effects";
+import { discoveryFolder } from "./provider-discovery-folder";
 
 interface ProviderCliCommand {
   readonly argv: readonly string[];
@@ -1606,7 +1600,10 @@ export const BUILT_IN_PROVIDER_DRIVERS: readonly BuiltInProviderDriver[] = [
         // home's gateway, which belongs to whichever instance started first and carries that instance's endpoints.
         extraEnv: () => ({
           ...daniModelEnvironment(context),
-          ...hermesIsolationEnvironment({ ...process.env, ...context.agentEnvironment?.() }, context.providerStateDirectory),
+          ...hermesIsolationEnvironment(
+            { ...process.env, ...context.agentEnvironment?.() },
+            context.providerStateDirectory,
+          ),
           ...context.agentEnvironment?.(),
         }),
         signInMessage: sourceText("error.provider.hermesSignIn"),
@@ -1629,7 +1626,10 @@ export const BUILT_IN_PROVIDER_DRIVERS: readonly BuiltInProviderDriver[] = [
         // Same environment as a turn spawn: a check spawn without the managed endpoints fails at initialize.
         extraEnv: () => ({
           ...daniModelEnvironment(context),
-          ...hermesIsolationEnvironment({ ...process.env, ...context.agentEnvironment?.() }, context.providerStateDirectory),
+          ...hermesIsolationEnvironment(
+            { ...process.env, ...context.agentEnvironment?.() },
+            context.providerStateDirectory,
+          ),
           ...context.agentEnvironment?.(),
         }),
         signInMessage: sourceText("error.provider.hermesSignIn"),
@@ -1746,76 +1746,6 @@ export const BUILT_IN_PROVIDER_DRIVERS: readonly BuiltInProviderDriver[] = [
     validateAccount: () => undefined,
   },
 ] as const;
-
-function customAgentChild(
-  config: CustomAgentConfig,
-  executable: string,
-  folder: string | null,
-  timeout: number,
-  context: ProviderClientContext,
-  confinement: ProcessConfinement | undefined,
-  profileGeneration: boolean,
-  history?: AcpHistoryPersistence,
-  launchPath?: string | null,
-): AgentClient {
-  const env = {
-    ...(launchPath ? { PATH: launchPath } : {}),
-    ...Object.fromEntries(config.env.map((entry) => [entry.name, entry.value])),
-  };
-  const values = config.env.map((entry) => entry.value);
-  return new AcpAgentClient({ executable, version: "", source: "system" }, timeout, {
-    provider: "acp",
-    flavor: customAgentFlavor(config.command),
-    label: config.name,
-    allowNoModels: true,
-    discoveryCwd: () => folder ?? discoveryFolder(config.id),
-    redactValues: () => values,
-    argv: config.args,
-    env,
-    ...(profileGeneration ? { profileGeneration: true } : {}),
-    history: profileGeneration ? undefined : history,
-    ...(confinement
-      ? {
-          confine: (target) => confineSpawnTarget(target, confinement, customAgentStatePaths()),
-          causeLine: isDeniedWriteLine,
-        }
-      : {}),
-    signInMessage: sourceText("error.provider.customAgentSignIn"),
-    servesModel: () => savedCustomAgents(context).some((saved) => saved.id === config.id),
-    steer: steerAcpSession,
-    steers: acpSessionSteers,
-    ...(profileGeneration
-      ? {}
-      : {
-          extraEnv: () =>
-            Object.fromEntries(
-              Object.entries(context.agentEnvironment?.({ ...process.env, ...env }) ?? {}).filter(
-                ([name]) =>
-                  name.startsWith("GIT_CONFIG_") ||
-                  !(name in env || (name === "SSL_CERT_FILE" && "SSL_CERT_DIR" in env)),
-              ),
-            ),
-          mcpServers: context.mcpServers,
-          fitImage: context.fitImage,
-          reportMcpDrops: context.reportMcpDrops,
-          mcpToolRuntimes: context.mcpToolRuntimes,
-          mcpEndpoint: context.mcpEndpoint,
-        }),
-  });
-}
-
-export function savedCustomAgents(context: ProviderClientContext): readonly CustomAgentConfig[] {
-  return context.customAgents?.() ?? [];
-}
-
-let customAgentDiscoveryRoot: string | undefined;
-
-function discoveryFolder(agentId: string): string {
-  customAgentDiscoveryRoot ??= mkdtempSync(join(tmpdir(), "openbot-custom-agents-"));
-  const folder = join(customAgentDiscoveryRoot, agentId);
-  mkdirSync(folder, { recursive: true, mode: 0o700 });
-  return folder;
-}
 
 const CUSTOM_AGENTS_CLI: AgentCliInfo = { executable: "", version: "", source: "system" };
 

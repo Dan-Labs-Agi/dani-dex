@@ -1,4 +1,3 @@
-import { type ChildProcess, spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { statSync } from "node:fs";
 import { basename } from "node:path";
@@ -62,10 +61,10 @@ import {
   CodexCliError,
   chooseInstalledFirst,
   cliPathEnvironment,
-  cliSpawnTarget,
   forgetWindowsLookups,
 } from "./../cli";
 import { readCursorUsage } from "./../cursor-usage";
+import { savedCustomAgents } from "../custom-acp-agent-child";
 import { CUSTOM_AGENT_MODELS_LISTED } from "./../custom-acp-agents-client";
 import { DISK_RESTORE_WAIT_MS, diskRestoring, providerCheckTimeoutMs } from "../disk-restore";
 import { causeHelpers } from "../effect-boundary";
@@ -96,27 +95,26 @@ import {
   isKeyAccountSupport,
   type ProviderClientContext,
   requireProviderDriver,
-  savedCustomAgents,
 } from "./../provider-drivers";
 import { ProviderTempDiskSpaceError } from "../provider-temp";
 import { startProviderTerminalLogin } from "../provider-terminal-login";
 import { recordRestartActivity } from "../restart-activity";
 import { shortenDiagnostic } from "./../stderr-diagnostics";
-import { stopProcessTree } from "../windows-process-tree";
 import { normalizeAccountUsage, usageWindowHasReset, usageWindowResetSince } from "./account-usage";
 import { captureBrowser, signInPageByOpenBot } from "./browser-capture";
-import { CliCodeLoginFailed, type CliCodePrompt, PROMPT_TIMEOUT_MS, startCliCodeLogin } from "./cli-code-login";
-import { CliLoginFailed, CliLoginFlow, type CliLoginProcess, toCliLoginFailed } from "./cli-login-flow";
+import { startCliCodeLogin } from "./cli-code-login";
+import { CliLoginFlow, toCliLoginFailed } from "./cli-login-flow";
 import { CodexLoginFlow, toCodexLoginFailed } from "./codex-login";
 import { readCodexRoutesToOpenai } from "./codex-model-source";
 import type { ConversationRuntime } from "./conversation-runtime";
 import type { FailureContext } from "./failure-signal";
-import { ModelCatalog } from "./model-catalog";
 import { BLOCKED_RETRY_MS, exitIsIdleRelease } from "./idle-exit";
+import { ModelCatalog } from "./model-catalog";
 import { startMuseDeviceLogin } from "./muse-login";
 import type { PoolCandidate } from "./provider-account-pool";
 import type { ProviderAccountStore, StoredProviderAccount } from "./provider-account-store";
 import { defaultUsageModel, ownApiKeyNotice, ProviderAccountFailed, ProviderAccounts } from "./provider-accounts";
+import { capturedLinkSignIn, linkSignIn, spawnCliSignIn, startCapturedLinkSignIn } from "./provider-cli-sign-in";
 import {
   createAcpRequestEchoReader,
   isAcpHandlerDiagnostic,
@@ -135,15 +133,7 @@ import {
   MCP_PROVIDER_FAILURE_TEXT,
   mcpProviderFailureKind,
 } from "./provider-diagnostics";
-import {
-  isProviderTimeout,
-  orNewSavedSignIn,
-  providerFailureStatus,
-  setProviderStatus,
-  updateProviderStatus,
-  waitForSignInProcess,
-  watchSavedSignIn,
-} from "./provider-status";
+import { isProviderTimeout, providerFailureStatus, setProviderStatus, updateProviderStatus } from "./provider-status";
 import { hasZeroRealtimeLimit } from "./realtime-limit";
 import { providerForAgent, providerLabel } from "./thread-items";
 import { UsageReadGate } from "./usage-read-gate";
@@ -4664,76 +4654,6 @@ export class ProviderOperationFailed extends Schema.TaggedError<ProviderOperatio
   cause: Schema.Defect(),
 }) {}
 const { sync: providerStep, rewrap: toProviderOperationFailed } = causeHelpers(ProviderOperationFailed);
-
-type CliSignInCommand = Extract<ReturnType<typeof requireProviderDriver>["signIn"], { kind: "cli-command" }>["command"];
-
-const spawnCliSignIn = Effect.fnUntraced(function* (
-  cli: AgentCliInfo,
-  command: CliSignInCommand,
-  region: SignInRegion,
-  browser: Readonly<Record<string, string>>,
-) {
-  const { argv, savedSignIn } = command;
-  const target = cliSpawnTarget(cli.executable, typeof argv === "function" ? yield* argv(cli, region) : argv);
-  const env = { ...process.env, ...command.env(cli, region), ...browser };
-  const watch = yield* watchSavedSignIn(savedSignIn?.(cli, env));
-  const child = yield* Effect.acquireRelease(
-    Effect.try({
-      try: () =>
-        spawn(target.command, target.args, {
-          cwd: process.cwd(),
-          env,
-          stdio: command.failureText ? ["ignore", "pipe", "pipe"] : "ignore",
-          shell: false,
-          windowsHide: process.platform === "win32",
-          windowsVerbatimArguments: target.windowsVerbatimArguments,
-        }),
-      catch: (cause) => new CliLoginFailed({ cause }),
-    }),
-    (child) => stopProcessTree(child).pipe(Effect.orDie),
-  );
-  return { child, done: orNewSavedSignIn(waitForSignInProcess(child, command), watch, undefined) };
-});
-
-function capturedLinkSignIn(provider: AgentProvider): boolean {
-  return process.platform === "win32" && agentProviderDescriptor(provider).windowsCodeSignIn === "link";
-}
-
-const startCapturedLinkSignIn = Effect.fnUntraced(function* (cli: AgentCliInfo, command: CliSignInCommand) {
-  const page = Deferred.makeUnsafe<string>();
-  const browser = yield* captureBrowser((url) => {
-    Deferred.doneUnsafe(page, Effect.succeed(url));
-    return Promise.resolve();
-  });
-  const { child, done } = yield* spawnCliSignIn(cli, command, "global", browser);
-  const waiting = yield* Effect.forkScoped(done);
-  return linkSignIn(page, child, Fiber.join(waiting));
-});
-
-function linkSignIn(
-  page: Deferred.Deferred<string>,
-  child: ChildProcess,
-  done: CliLoginProcess["done"],
-): CliLoginProcess {
-  const noLink = () => new CliCodeLoginFailed({ cause: new Error(sourceText("error.provider.codeLoginNoLink")) });
-  return {
-    child,
-    done,
-    prompt: Effect.raceFirst(
-      Deferred.await(page).pipe(Effect.map((verificationUrl): CliCodePrompt => ({ flow: "link", verificationUrl }))),
-      done.pipe(
-        Effect.as(null),
-        Effect.mapError((cause) => new CliCodeLoginFailed({ cause })),
-      ),
-    ).pipe(
-      Effect.timeoutOrElse({ duration: PROMPT_TIMEOUT_MS, orElse: () => Effect.fail(noLink()) }),
-      Effect.tapError(() => stopProcessTree(child).pipe(Effect.ignore)),
-    ),
-    submit() {
-      throw new Error(sourceText("error.provider.codeLoginNotWaiting"));
-    },
-  };
-}
 
 function readFailedLimit(provider: AgentProvider): AccountUsageLimit {
   return { id: provider, primary: null, secondary: null, readFailed: true };
