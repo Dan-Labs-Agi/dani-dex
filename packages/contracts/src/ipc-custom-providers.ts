@@ -283,6 +283,9 @@ export function savedCustomModelId(
     : composedCustomModelId(endpointId, modelId);
 }
 
+/** The provider the free routes answer under in the app: the endpoint rows and the form's default both name it. */
+export const FREE_ROUTE_PROVIDER = "dani";
+
 /** The endpoint the first-run free path registers, and the model id it serves: the picker's Model 1 row. */
 export const FREE_ROUTE_ENDPOINT = "dani-free";
 export const FREE_ROUTE_MODEL = "dani-free-auto";

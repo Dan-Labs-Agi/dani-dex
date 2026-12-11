@@ -2,6 +2,7 @@ import {
   type ClientAgentModelOption,
   FREE_ROUTE_ENDPOINT,
   FREE_ROUTE_MODEL_ID,
+  FREE_ROUTE_PROVIDER,
   isKnownAgentProvider,
 } from "@openbot/contracts/ipc";
 import { TEAM_AGENT_CREATE_MODEL_CAPABILITY } from "@openbot/contracts/team-protocol/current";
@@ -30,6 +31,10 @@ import { withHostAccountUsage } from "./host-provider-accounts";
  * created through the free path runs on whichever model the provider happened to list first. Held in memory for the
  * life of the form and never written to onboarding state.
  */
+function namesAnotherProvider(modelId: string): boolean {
+  return /^[a-z][a-z0-9-]*:/u.test(modelId) && !modelId.startsWith("custom:");
+}
+
 function freeRouteChoice(options: readonly ClientAgentModelOption[]): CreationModelChoice {
   const listed = options.find((option) => option.id === FREE_ROUTE_MODEL_ID);
   return {
@@ -98,13 +103,15 @@ export function WorkspaceAgentSetup() {
     ({ touched, setup, options, status, development, draft, free }) => {
       if (touched) return;
       const unset = !setup?.preferredProvider && !setup?.preferredModel;
-      // The free path records the onboarding free row as its preferred provider and no model, so "nothing recorded"
-      // is false on exactly the profile this default is for. A recorded model is always kept, and any other recorded
-      // provider is a paid route the user chose, which leaves the resolution below untouched.
+      // A free-path profile records the provider its routes answer under and no model, so "nothing recorded" is false
+      // on exactly the profile this default is for. A recorded model is always kept, and any other recorded provider
+      // is a paid route the user chose, which leaves the resolution below untouched.
       const freePath =
         free &&
         !setup?.preferredModel &&
-        (!setup?.preferredProvider || setup.preferredProvider === FREE_PROVIDER);
+        (!setup?.preferredProvider ||
+          setup.preferredProvider === FREE_PROVIDER ||
+          setup.preferredProvider === FREE_ROUTE_PROVIDER);
       const resolved = freePath ? freeRouteChoice(options) : resolveCreationModel(setup, options, status, development);
       // Which inputs the free-path default saw and which path it took. A warning, not an info line, because the main
       // logger forwards renderer warnings into the app log; a packaged build has no terminal on the page.
@@ -121,6 +128,16 @@ export function WorkspaceAgentSetup() {
           resolved: resolved ? `${resolved.provider} ${resolved.model}` : null,
         })}`,
       );
+      // The provider lists its own models, and some of them name another provider inside the id. Nothing under this
+      // provider resolves one of those, so a default that lands on one is refused here, where the reason is visible,
+      // instead of failing later as a resolution error with no cause attached. A model the user picked is not
+      // touched: this runs only while the model is untouched.
+      if (resolved && resolved.provider === FREE_ROUTE_PROVIDER && namesAnotherProvider(resolved.model)) {
+        console.warn(
+          `agent-setup refused a default model that names another provider: ${resolved.model} under ${resolved.provider}`,
+        );
+        return;
+      }
       if (!resolved) return;
       if (
         draft.provider === resolved.provider &&
