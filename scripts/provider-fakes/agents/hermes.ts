@@ -14,6 +14,8 @@ import { type AcpParams, type AcpPeer, type AcpRequest, logEntry, serveFakeAcpAg
 //   FAKE_HOLD_MARK  a prompt holding this text never answers (until cancelled).
 //   FAKE_DEFAULT_TOOL  the tool to call when the ARGS carry no __tool.
 //   FAKE_REPLY_MS   reply delay in ms (default 20).
+//   FAKE_PLANNER    optional module whose default export maps a prompt message to a TurnPlan, or null for the
+//                   default answer. Prompts are then logged with their turnId, and cancels as {event: "cancel", sessionId, turnId}.
 if (process.argv.includes("--version")) {
   process.stdout.write("Hermes Agent v0.22.7\n");
   process.exit(0);
@@ -47,6 +49,41 @@ const fixture: { baseTokens: number; scenarios: Scenario[] } | null = scenarioFi
 const usage = new Map<string, { characters: number; inputTokens: number; outputTokens: number }>();
 const reports = new Map<string, number>();
 
+type Json = string | number | boolean | null | Json[] | { [key: string]: Json };
+
+interface TurnPlan {
+  thought?: string;
+  commentary?: string;
+  commands?: string[];
+  toolItems?: string[];
+  calls?: { tool: string; arguments?: { [key: string]: Json } }[];
+  repeatLastCall?: boolean;
+  hang?: boolean;
+  failure?: string;
+  failureData?: { details: string; message?: string };
+  stopReason?: string;
+  answer?: string;
+}
+
+interface PlannedTurn {
+  request: AcpRequest;
+  sessionId: string;
+  turnId: string;
+  stopped: boolean;
+}
+
+type Planner = (message: string) => TurnPlan | null;
+
+function isPlanner(value: unknown): value is Planner {
+  return typeof value === "function";
+}
+
+async function loadPlanner(path: string): Promise<Planner> {
+  const { default: planner }: { default: unknown } = await import(path);
+  if (!isPlanner(planner)) throw new Error(`${path} exports no planner.`);
+  return planner;
+}
+
 const controlFile = process.env.FAKE_CONTROL;
 const scriptedRepliesFile = process.env.FAKE_SCRIPTED_REPLIES;
 
@@ -75,6 +112,8 @@ const steerReply = process.env.FAKE_STEER_REPLY;
 const holdMark = process.env.FAKE_HOLD_MARK?.replaceAll("\\n", "\n");
 const inputsLog = process.env.FAKE_INPUTS;
 const logFile = process.env.FAKE_LOG;
+const planned = new Map<string, PlannedTurn>();
+const planner = process.env.FAKE_PLANNER ? await loadPlanner(process.env.FAKE_PLANNER) : null;
 const servers = new Map<string, Server[]>();
 const sessionModels = new Map<string, string>();
 const held = new Map<string, AcpRequest>();
@@ -230,6 +269,53 @@ function finish(peer: AcpPeer, request: AcpRequest, sessionId: string, answer = 
   peer.reply(request, { stopReason: "end_turn" });
 }
 
+async function runPlan(peer: AcpPeer, turn: PlannedTurn, plan: TurnPlan): Promise<void> {
+  const { sessionId, turnId } = turn;
+  let items = 0;
+  const toolItem = async (
+    title: string,
+    kind: "execute" | "other",
+    run: () => Promise<unknown>,
+    rawInput?: { [key: string]: Json },
+  ) => {
+    items += 1;
+    const toolCallId = `${turnId}-tool-${items}`;
+    peer.update(sessionId, { sessionUpdate: "tool_call", toolCallId, title, kind, status: "in_progress", rawInput });
+    const rawOutput = await run();
+    peer.update(sessionId, { sessionUpdate: "tool_call_update", toolCallId, status: "completed", rawOutput });
+  };
+  if (plan.thought)
+    peer.update(sessionId, { sessionUpdate: "agent_thought_chunk", content: { type: "text", text: plan.thought } });
+  if (plan.commentary) peer.say(sessionId, plan.commentary);
+  for (const command of plan.commands ?? [])
+    await toolItem(command, "execute", async () => ({ output: "" }), { command });
+  for (const title of plan.toolItems ?? []) await toolItem(title, "other", async () => ({ content: [] }));
+  const calls = [...(plan.calls ?? [])];
+  for (let call = calls.shift(); call && !turn.stopped; call = calls.shift()) {
+    const { tool, arguments: args = {} } = call;
+    await toolItem(`mcp__openbot__${tool}`, "other", () => callTool(sessionId, tool, args, turnId), args);
+    if (plan.repeatLastCall && calls.length === 0) {
+      calls.push(call);
+      await new Promise((done) => setTimeout(done, 200));
+    }
+  }
+  if (turn.stopped) return;
+  if (plan.hang) return;
+  planned.delete(sessionId);
+  if (plan.failure !== undefined) {
+    peer.fail(turn.request, {
+      code: -32603,
+      message: plan.failure,
+      ...(plan.failureData ? { data: plan.failureData } : {}),
+    });
+    return;
+  }
+  setTimeout(() => {
+    if (plan.answer) peer.say(sessionId, plan.answer);
+    peer.reply(turn.request, { stopReason: plan.stopReason ?? "end_turn" });
+  }, replyDelay());
+}
+
 const open = (request: AcpRequest, peer: AcpPeer, sessionId: string) => {
   peerOf = peer;
   servers.set(sessionId, request.params.mcpServers ?? []);
@@ -300,10 +386,20 @@ serveFakeAcpAgent(
           raw: text,
           model: sessionModels.get(sessionId) ?? defaultModel,
           ...(waiting ? { duringTurn: true } : {}),
+          ...(planner ? { turnId } : {}),
         });
       }
       if (scripted) {
         setTimeout(() => finish(peer, request, sessionId, scripted.answer), scripted.delayMs);
+        return;
+      }
+      const plan = planner?.(message) ?? null;
+      if (plan) {
+        const turn = { request, sessionId, turnId, stopped: false };
+        planned.set(sessionId, turn);
+        void runPlan(peer, turn, plan).catch((error: unknown) =>
+          logResult({ turnId, result: null, error: String(error) }),
+        );
         return;
       }
       // Only the assignment holds a turn: the text before the channel JSON. Replayed chat and other sections never do.
@@ -369,6 +465,13 @@ serveFakeAcpAgent(
         questionTurns.delete(sessionId);
         questionTurn.receiveSteer(null);
         peerOf?.reply(questionTurn.prompt, { stopReason: "cancelled" });
+      }
+      const turn = planned.get(sessionId);
+      if (turn) {
+        planned.delete(sessionId);
+        turn.stopped = true;
+        logEntry({ event: "cancel", sessionId, turnId: turn.turnId });
+        peerOf?.reply(turn.request, { stopReason: "cancelled" });
       }
       const prompt = held.get(sessionId);
       held.delete(sessionId);

@@ -13,19 +13,22 @@ import {
   routineRunConversationEvent,
 } from "@openbot/contracts/ipc";
 import { sourceText } from "@openbot/i18n/source";
+import { teeLogLines } from "@openbot/logging";
 import { Effect } from "effect";
 import type { AgentBrowserHost } from "../src/backend/agent/turn-lifecycle";
+import { installFakeAgent } from "./provider-fakes/host";
 
 const OUT = resolve(import.meta.dirname, "../.openbot-build/routine-report-failure-e2e");
 const root = await mkdtemp(join(tmpdir(), "openbot-routine-failure-"));
 const userData = join(root, "user-data");
 const home = join(root, "home");
-const fakeCodex = join(root, "codex");
-const fakeLog = join(root, "codex.jsonl");
+const fakeHermes = join(root, "hermes");
+const fakeLog = join(root, "hermes.jsonl");
+const fakePlanner = join(root, "planner.mjs");
 
 process.env.HOME = home;
-process.env.CODEX_HOME = join(home, ".codex");
-process.env.OPENBOT_CODEX_PATH = fakeCodex;
+process.env.HERMES_HOME = join(home, ".hermes");
+process.env.OPENBOT_HERMES_PATH = fakeHermes;
 mkdirSync(home, { recursive: true });
 
 const { AgentService } = await import("../src/backend/agent-service");
@@ -46,6 +49,7 @@ const PROVIDER_ERROR = "The fake provider stopped.";
 const NO_ANSWER_ERROR = "The fake provider sent no answer.";
 const NOTICE_TEXT = "Before the check: I run one harmless command and report the result to my teammate.";
 const LINK_REASON = "The mirror is down.";
+const THOUGHT_TEXT = "Thinking about the check.";
 
 interface FakeCall {
   tool: "routine_report_failure" | "routine_no_update" | "list_routines" | "send_message" | "update_routine";
@@ -70,144 +74,43 @@ const pauseRoutine = (routineId: string): FakeCall => ({
 });
 const replyCalls = (...items: FakeCall[]) => `<<REPLY${JSON.stringify(items)}REPLY>>`;
 
-const FAKE_CODEX = `#!/usr/bin/env node
-const { appendFileSync } = require("node:fs");
-if (process.argv.includes("--version")) {
-  process.stdout.write("codex-cli 0.160.1\\n");
-  process.exit(0);
-}
-const LOG = ${JSON.stringify(fakeLog)};
-const config = { config: { mcp_servers: {} }, layers: [{ name: { type: "user", file: "/fake/.codex/config.toml", profile: null }, version: "1", config: { mcp_servers: {} } }] };
-let buffer = "";
-let threads = 0;
-let turns = 0;
-const waiting = new Map();
-const looping = new Map();
-process.stdout.on("error", (error) => {
-  if (error.code === "EPIPE") process.exit(0);
-  throw error;
-});
-const log = (entry) => appendFileSync(LOG, JSON.stringify(entry) + "\\n");
-const write = (message) => process.stdout.write(JSON.stringify(message) + "\\n");
-const finish = (turn) => {
-  const { threadId, turnId } = turn;
-  if (turn.providerFail) {
-    write({ method: "error", params: { threadId, turnId, error: { message: ${JSON.stringify(PROVIDER_ERROR)} }, willRetry: false } });
-    return write({ method: "turn/completed", params: { threadId, turn: { id: turnId, status: "failed" } } });
-  }
-  if (turn.silentFail) return write({ method: "turn/completed", params: { threadId, turn: { id: turnId, status: "failed" } } });
-  if (turn.quietHang) return;
-  if (turn.noFinal) return write({ method: "turn/completed", params: { threadId, turn: { id: turnId, status: "completed" } } });
-  if (turn.emptyAnswer) {
-    write({ method: "error", params: { threadId, turnId, message: ${JSON.stringify(NO_ANSWER_ERROR)}, causeCode: "empty_answer" } });
-    return write({ method: "turn/completed", params: { threadId, turn: { id: turnId, status: "failed" } } });
-  }
-  const item = { type: "agentMessage", id: "message-" + turnId, text: turn.reply, phase: "final_answer" };
-  write({ method: "item/completed", params: { threadId, turnId, item } });
-  write({ method: "turn/completed", params: { threadId, turn: { id: turnId, status: "completed" } } });
+const FAKE_PLANNER = `export default (text) => {
+  const start = text.lastIndexOf("--- routine task ---");
+  const task = start >= 0 ? text.slice(start) : text;
+  const answered = text.includes("This replies to message:") ? /<<REPLY([\\s\\S]*?)REPLY>>/.exec(task) : null;
+  const named = answered || /<<CALLS([\\s\\S]*?)CALLS>>/.exec(task);
+  const next = /<<NEXT([\\s\\S]*?)NEXT>>/.exec(task);
+  const request = !named && task.includes("TEAMMATE-REQUEST") ? /Message from dani-dex teammate .*? \\(([^()\\s]+)\\)\\.\\nMessage ID: (\\S+)/.exec(task) : null;
+  const requestReply = request && { tool: "send_message", arguments: { recipientAgentIds: [request[1]], replyToMessageId: request[2], text: "Status: done\\nResult: The build passed.\\nEvidence: none", expectsReply: false } };
+  const textOnly = task.includes("TEAMMATE-REQUEST-TEXT");
+  const quietLoop = task.includes("QUIET-LOOP");
+  const turnCalls = named ? JSON.parse(named[1]) : quietLoop ? [{ tool: "routine_no_update", arguments: {} }] : task.includes("TEAMMATE-REQUEST-NOREPLY") ? [] : textOnly ? [requestReply] : requestReply ? [{ tool: "routine_no_update", arguments: {} }, requestReply, { tool: "routine_no_update", arguments: {} }] : task.includes("TEAMMATE-QUIET") ? [{ tool: "routine_no_update", arguments: {} }] : [];
+  const reply = next ? "Relay report <<CALLS" + next[1] + "CALLS>>" : textOnly ? "The result went to the teammate." : turnCalls.length ? ${JSON.stringify(FAILED_ANSWER)} : "All good.";
+  const notice = task.includes("NOTICE");
+  return {
+    ...(notice ? { thought: ${JSON.stringify(THOUGHT_TEXT)}, commentary: ${JSON.stringify(NOTICE_TEXT)} } : {}),
+    commands: task.includes("RUN-STEP") ? ["ls"] : [],
+    toolItems: task.includes("NO-UPDATE-ITEM") ? ["mcp__openbot__routine_no_update"] : [],
+    calls: turnCalls,
+    repeatLastCall: quietLoop,
+    hang: task.includes("QUIET-HANG"),
+    ...(task.includes("PROVIDER-FAIL") ? { failure: ${JSON.stringify(PROVIDER_ERROR)} } : task.includes("SILENT-FAIL") ? { stopReason: "refusal" } : task.includes("EMPTY-ANSWER") && !turnCalls.length ? { failure: "Internal error", failureData: { details: "admitted_turn_failed", message: ${JSON.stringify(NO_ANSWER_ERROR)} } } : {}),
+    ...(task.includes("NO-FINAL") || task.includes("EMPTY-ANSWER") ? {} : { answer: reply }),
+  };
 };
-const callNext = (turn) => {
-  if (turn.stopped) return;
-  if (turn.quietLoop && turn.calls.length === 0) {
-    looping.set(turn.turnId, turn);
-    turn.calls.push({ tool: "routine_no_update", arguments: {} });
-    if (turn.loops++ > 0) return setTimeout(() => callNext(turn), 200);
-  }
-  const call = turn.calls.shift();
-  if (!call) return setTimeout(() => finish(turn), 20);
-  const id = "tool-" + turn.turnId + "-" + turn.calls.length;
-  waiting.set(id, { turn, tool: call.tool });
-  write({
-    id,
-    method: "item/tool/call",
-    params: { threadId: turn.threadId, turnId: turn.turnId, callId: "call-" + id, namespace: "openbot", tool: call.tool, arguments: call.arguments || {} },
-  });
-};
-const answer = (message) => {
-  const params = message.params || {};
-  switch (message.method) {
-    case "initialize": return write({ id: message.id, result: {} });
-    case "account/read": return write({ id: message.id, result: { account: { type: "chatgpt", email: "codex@example.com" } } });
-    case "account/rateLimits/read": return write({ id: message.id, result: { rateLimits: { limitId: "codex", primary: null, secondary: null }, rateLimitsByLimitId: null } });
-    case "model/list": return write({ id: message.id, result: { data: [{ model: "gpt-6-luna", displayName: "GPT-6 Luna" }] } });
-    case "plugin/list": return write({ id: message.id, result: { marketplaces: [] } });
-    case "config/read": return write({ id: message.id, result: config });
-    case "config/batchWrite": return write({ id: message.id, result: {} });
-    case "thread/start": return write({ id: message.id, result: { thread: { id: "thread-" + (++threads), turns: [] } } });
-    case "thread/resume": return write({ id: message.id, result: { thread: { id: params.threadId, turns: [] } } });
-    case "thread/unsubscribe": return write({ id: message.id, result: { status: "Unsubscribed" } });
-    case "thread/turns/list":
-    case "thread/items/list": return write({ id: message.id, result: { data: [], nextCursor: null } });
-    case "thread/read": return write({ id: message.id, result: { thread: { id: params.threadId, turns: [] } } });
-    case "turn/start": {
-      const turnId = "turn-" + (++turns);
-      const text = (params.input || []).map((item) => item.text || "").join("\\n");
-      log({ method: "turn/start", threadId: params.threadId, turnId, text });
-      write({ id: message.id, result: { turn: { id: turnId, status: "inProgress", items: [] } } });
-      write({ method: "turn/started", params: { threadId: params.threadId, turn: { id: turnId } } });
-      const start = text.lastIndexOf("--- routine task ---");
-      const task = start >= 0 ? text.slice(start) : text;
-      const answered = text.includes("This replies to message:") ? /<<REPLY([\\s\\S]*?)REPLY>>/.exec(task) : null;
-      const named = answered || /<<CALLS([\\s\\S]*?)CALLS>>/.exec(task);
-      const next = /<<NEXT([\\s\\S]*?)NEXT>>/.exec(task);
-      const request = !named && task.includes("TEAMMATE-REQUEST") ? /Message from dani-dex teammate .*? \\(([^()\\s]+)\\)\\.\\nMessage ID: (\\S+)/.exec(task) : null;
-      const requestReply = request && { tool: "send_message", arguments: { recipientAgentIds: [request[1]], replyToMessageId: request[2], text: "Status: done\\nResult: The build passed.\\nEvidence: none", expectsReply: false } };
-      const textOnly = task.includes("TEAMMATE-REQUEST-TEXT");
-      const turnCalls = named ? JSON.parse(named[1]) : task.includes("TEAMMATE-REQUEST-NOREPLY") ? [] : textOnly ? [requestReply] : requestReply ? [{ tool: "routine_no_update", arguments: {} }, requestReply, { tool: "routine_no_update", arguments: {} }] : task.includes("TEAMMATE-QUIET") ? [{ tool: "routine_no_update", arguments: {} }] : [];
-      if (task.includes("NOTICE")) {
-        const hex = (0xa000 + turns).toString(16);
-        for (const [id, noteText] of [["msg_" + hex, ${JSON.stringify(NOTICE_TEXT)}], ["rs_" + hex, "Thinking about the check."]])
-          write({ method: "item/completed", params: { threadId: params.threadId, turnId, item: { type: "agentMessage", id, text: noteText, phase: "commentary" } } });
-      }
-      if (task.includes("RUN-STEP")) {
-        const command = { type: "commandExecution", id: "command-" + turnId, command: "ls", cwd: "/tmp", status: "inProgress" };
-        write({ method: "item/started", params: { threadId: params.threadId, turnId, item: command } });
-        write({ method: "item/completed", params: { threadId: params.threadId, turnId, item: { ...command, status: "completed", aggregatedOutput: "", exitCode: 0 } } });
-      }
-      if (task.includes("NO-UPDATE-ITEM")) {
-        const call = { type: "dynamicToolCall", id: "no-update-" + turnId, namespace: "openbot", tool: "routine_no_update", arguments: {}, status: "inProgress" };
-        write({ method: "item/started", params: { threadId: params.threadId, turnId, item: call } });
-        write({ method: "item/completed", params: { threadId: params.threadId, turnId, item: { ...call, status: "completed", success: true, contentItems: [] } } });
-      }
-      const reply = next ? "Relay report <<CALLS" + next[1] + "CALLS>>" : textOnly ? "The result went to the teammate." : turnCalls.length ? ${JSON.stringify(FAILED_ANSWER)} : "All good.";
-      return callNext({ threadId: params.threadId, turnId, calls: turnCalls, reply, providerFail: task.includes("PROVIDER-FAIL"), silentFail: task.includes("SILENT-FAIL"), emptyAnswer: task.includes("EMPTY-ANSWER"), quietHang: task.includes("QUIET-HANG"), quietLoop: task.includes("QUIET-LOOP"), noFinal: task.includes("NO-FINAL"), loops: 0 });
-    }
-    case "turn/interrupt": {
-      log({ method: "turn/interrupt", threadId: params.threadId, turnId: params.turnId });
-      const loop = looping.get(params.turnId);
-      if (loop) loop.stopped = true;
-      write({ id: message.id, result: {} });
-      return write({ method: "turn/completed", params: { threadId: params.threadId, turn: { id: params.turnId, status: "interrupted" } } });
-    }
-    default:
-      return write({ id: message.id, error: { code: -32601, message: "Method not found: " + message.method } });
-  }
-};
-process.stdin.setEncoding("utf8");
-process.stdin.on("data", (chunk) => {
-  buffer += chunk;
-  let newline = buffer.indexOf("\\n");
-  while (newline >= 0) {
-    const line = buffer.slice(0, newline);
-    buffer = buffer.slice(newline + 1);
-    if (line) {
-      const message = JSON.parse(line);
-      if (message.method && message.id !== undefined) answer(message);
-      else if (!message.method && waiting.has(message.id)) {
-        const { turn, tool } = waiting.get(message.id);
-        waiting.delete(message.id);
-        log({ method: "tool-result", turnId: turn.turnId, tool, result: message.result ?? null, error: message.error ?? null });
-        callNext(turn);
-      }
-    }
-    newline = buffer.indexOf("\\n");
-  }
-});
 `;
+
+interface FakeLine {
+  event?: string;
+  sessionId?: string;
+  turnId?: string;
+  text?: string;
+  tool?: string;
+  result?: LogEntry["result"];
+}
 
 interface LogEntry {
   method: string;
-  threadId?: string;
   turnId: string;
   text?: string;
   tool?: string;
@@ -263,18 +166,42 @@ function fakeEntries(): LogEntry[] {
   } catch {
     return [];
   }
-  return text
+  const lines = text
     .split("\n")
     .filter(Boolean)
-    .map((line) => JSON.parse(line));
+    .map((line): FakeLine => JSON.parse(line));
+  const turnOf = new Map<string, string>();
+  const prompts = new Map<string, number>();
+  for (const line of lines) {
+    if (line.event !== "prompt" || !line.sessionId || !line.turnId) continue;
+    const index = prompts.get(line.sessionId) ?? 0;
+    prompts.set(line.sessionId, index + 1);
+    const sent = sentPrompts.filter((prompt) => prompt.sessionId === line.sessionId)[index];
+    if (sent) turnOf.set(line.turnId, sent.turnId);
+  }
+  const appTurn = (turnId: string | undefined) => turnOf.get(turnId ?? "") ?? `fake:${turnId}`;
+  return lines.flatMap((line): LogEntry[] => {
+    if (line.event === "prompt") return [{ method: "turn/start", turnId: appTurn(line.turnId), text: line.text }];
+    if (line.event === "cancel") return [{ method: "turn/interrupt", turnId: appTurn(line.turnId) }];
+    if (line.event || !line.tool) return [];
+    return [{ method: "tool-result", turnId: appTurn(line.turnId), tool: line.tool, result: line.result ?? null }];
+  });
 }
+
+const sentPrompts: { sessionId: string; turnId: string }[] = [];
+const stopTee = teeLogLines(["acp-client"], (line) => {
+  if (!line.includes("An ACP prompt was sent.")) return;
+  const { sessionId, turnId }: { sessionId: string; turnId: string } = JSON.parse(line.slice(line.indexOf("{")));
+  sentPrompts.push({ sessionId, turnId });
+});
 
 function pass(name: string, condition: boolean, detail?: unknown) {
   report.checks.push({ name, passed: condition });
   assert.ok(condition, detail === undefined ? name : `${name}: ${JSON.stringify(detail)}`);
 }
 
-await writeFile(fakeCodex, FAKE_CODEX, { mode: 0o755 });
+await writeFile(fakePlanner, FAKE_PLANNER);
+await installFakeAgent(fakeHermes, "hermes", { FAKE_LOG: fakeLog, FAKE_PLANNER: fakePlanner });
 const database = new OpenBotDatabase(userData);
 const store = new AgentStore(userData, home, database);
 const mailbox = new MailboxStore(userData, store.sharedRoot, store.database);
@@ -282,8 +209,8 @@ const agents = new AgentService({
   store,
   mailbox,
   browser,
-  preferredProvider: "codex",
-  offProviders: AGENT_PROVIDERS.filter((provider) => provider !== "codex"),
+  preferredProvider: "dani",
+  offProviders: AGENT_PROVIDERS.filter((provider) => provider !== "dani"),
 });
 const turnAnswer = (agentId: string, turnId: string): string | null =>
   latestTurnAnswer(store.database.readTurnAssistantMessages(agentId, turnId), turnId)?.text ?? null;
@@ -310,6 +237,9 @@ agents.on("event", (event) => {
   events.push(event);
   Effect.runFork(flows.notice(event));
 });
+
+const isThought = (message: { id: string; text: string }) =>
+  message.id.endsWith(":thought") || message.text.includes(THOUGHT_TEXT);
 
 const ended = (status: string | undefined) =>
   status === "completed" || status === "failed" || status === "interrupted" || status === "cancelled";
@@ -576,7 +506,7 @@ try {
     textRequest,
   );
   const noticeRequest = await requestTurnOf("Check the notice build. TEAMMATE-REQUEST-TEXT NOTICE NO-FINAL");
-  const notices = noticeRequest.answers.filter((message) => message.id.startsWith("msg_"));
+  const notices = noticeRequest.answers.filter((message) => !isThought(message));
   pass(
     "A quiet teammate request keeps the notice that the agent wrote before its step",
     noticeRequest.event.type === "turn-completed" &&
@@ -585,7 +515,7 @@ try {
       notices.length === 1 &&
       notices[0]?.text === NOTICE_TEXT &&
       notices[0]?.itemType === ROUTINE_QUIET_ANSWER_ITEM_TYPE &&
-      noticeRequest.answers.every((message) => !message.id.startsWith("rs_")) &&
+      noticeRequest.answers.every((message) => !isThought(message)) &&
       latestTurnAnswer(noticeRequest.answers, noticeRequest.turn.turnId) === undefined,
     noticeRequest,
   );
@@ -705,17 +635,19 @@ try {
     "A provider failure fails the delivery and the run with its own error",
     brokenRun.delivery.status === "failed" &&
       brokenRun.run.status === "failed" &&
-      brokenRun.run.error === PROVIDER_ERROR,
+      brokenRun.run.error === `RequestError: ${PROVIDER_ERROR}`,
     brokenRun.run,
   );
   const silentRun = await settledRun(
     "Silent check",
     await runCauseEffect(agents.testRoutine({ agentId: checker.id, routineId: silent.id })),
   );
-  const NO_REASON = sourceText("error.backend.routineRunFailedNoReason");
+  const SILENT_REASON = "refusal";
   pass(
-    "A turn that fails with no error fails the run with a reason that says so",
-    silentRun.delivery.status === "failed" && silentRun.run.status === "failed" && silentRun.run.error === NO_REASON,
+    "A turn that stops with no error message fails the run with its stop reason",
+    silentRun.delivery.status === "failed" &&
+      silentRun.run.status === "failed" &&
+      silentRun.run.error === SILENT_REASON,
     silentRun.run,
   );
 
@@ -734,7 +666,7 @@ try {
   const silentListed = listed.routines?.find((routine: { name: string }) => routine.name === "Silent check");
   pass(
     "list_routines gives the newest run with its reason",
-    silentListed?.lastRun?.status === "failed" && silentListed.lastRun.reason === NO_REASON,
+    silentListed?.lastRun?.status === "failed" && silentListed.lastRun.reason === SILENT_REASON,
     silentListed?.lastRun ?? laterList,
   );
   const olderRun = new AgentRoutineStore(store.database).updateRunStatus(silentRun.run.id, "failed", null);
@@ -746,8 +678,11 @@ try {
     .listRoutineRuns({ agentId: checker.id, routineId: silent.id })
     .find((run) => run.id === silentRun.run.id);
   pass(
-    "An older failed run with no reason stays as it was",
-    olderAfter?.status === "failed" && olderAfter.error === null && olderAfter.updatedAt === olderRun.updatedAt,
+    "A later queue change gives an older failed run with no reason the reason of its delivery",
+    olderRun.error === null &&
+      olderAfter?.status === "failed" &&
+      olderAfter.error === SILENT_REASON &&
+      olderAfter.error === mailbox.getDelivery(silentRun.delivery.id)?.delivery.error,
     olderAfter,
   );
   const healthAfter = agents
@@ -818,7 +753,7 @@ try {
   );
   pass(
     "A script run with no answer and no routine_no_update still fails with its error",
-    emptyRun.run.status === "failed" && emptyRun.run.error === NO_ANSWER_ERROR,
+    emptyRun.run.status === "failed" && emptyRun.run.error === sourceText("error.provider.hermesTurnFailed"),
     emptyRun.run,
   );
   const quietFailedRun = await settledRun(
@@ -877,14 +812,10 @@ try {
   pass(
     "A quiet script run keeps the notice that the agent wrote before its step",
     quietOkNotes.some(
-      (message) =>
-        message.id.startsWith("msg_") &&
-        message.text === NOTICE_TEXT &&
-        message.itemType === ROUTINE_QUIET_ANSWER_ITEM_TYPE,
+      (message) => message.text === NOTICE_TEXT && message.itemType === ROUTINE_QUIET_ANSWER_ITEM_TYPE,
     ) &&
       quietOkNotes.every(
-        (message) =>
-          !message.id.startsWith("rs_") && message.id !== routineQuietStepsItemId(quietOkRun.delivery.turnId ?? ""),
+        (message) => !isThought(message) && message.id !== routineQuietStepsItemId(quietOkRun.delivery.turnId ?? ""),
       ),
     quietOkNotes,
   );
@@ -910,7 +841,9 @@ try {
       quietStepsCarrier?.id === routineQuietStepsItemId(quietStepsTurn) &&
       quietStepsCarrier.itemType === "commentary" &&
       quietStepsCarrier.text === "" &&
-      quietStepsCarrier.trace?.steps.some((step) => step.kind === "tool" && step.command === "ls") === true &&
+      quietStepsCarrier.trace?.steps.some(
+        (step) => step.kind === "tool" && step.text === sourceText("status.agent.filesLooking"),
+      ) === true &&
       latestTurnAnswer(quietStepsRows, quietStepsTurn) === undefined,
     { run: quietStepsRun.run, rows: quietStepsRows },
   );
@@ -1262,6 +1195,7 @@ try {
   process.exitCode = 1;
 } finally {
   await Effect.runPromise(flows.close()).catch(() => {});
+  stopTee();
   await runCauseEffect(agents.stop()).catch(() => {});
   database.close();
   mkdirSync(OUT, { recursive: true });
