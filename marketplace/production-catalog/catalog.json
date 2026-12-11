@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "catalogVersion": "v8",
+  "catalogVersion": "v9",
   "sources": {
     "openai": {
       "repository": "https://github.com/openai/skills",
@@ -839,6 +839,42 @@
     {
       "slug": "multichannel-lead-follow-up",
       "category": "productivity",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "reddit-community-research",
+      "category": "research",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "reddit-posts-and-replies",
+      "category": "documents",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "x-posts-and-threads",
+      "category": "documents",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "x-conversation-replies",
+      "category": "documents",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "linkedin-expert-posts",
+      "category": "documents",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "linkedin-conversation-drafts",
+      "category": "documents",
       "source": "openbot",
       "featured": false
     }

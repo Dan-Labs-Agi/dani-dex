@@ -1,6 +1,6 @@
 # dani-dex team launch catalog
 
-Version v8 adds seven GTM Skills to the v7 set of 103 Skills and 28 Agents: market research, buyer selection, evidence-backed messaging, test design, and three outreach plays. The `pstack` Skill installs 58 skills `pstack-<name>` with it. Four Skills and four Agents are featured on first publication. All entries show the public dani-dex logo as their creator badge, use the publisher **dani-dex**, and start with zero installs. An Agent's `routines` in `catalog.json` use the Marketplace routine shape, and the build checks them as the account service does. The schedules use the installer's timezone.
+Version v9 adds six social distribution Skills for Reddit, X, and LinkedIn. Version v8 added seven GTM Skills to the v7 set of 103 Skills and 28 Agents: market research, buyer selection, evidence-backed messaging, test design, and three outreach plays. The `pstack` Skill installs 58 skills `pstack-<name>` with it. Four Skills and four Agents are featured on first publication. All entries show the public dani-dex logo as their creator badge, use the publisher **dani-dex**, and start with zero installs. An Agent's `routines` in `catalog.json` use the Marketplace routine shape, and the build checks them as the account service does. The schedules use the installer's timezone.
 
 Each Agent has one job and a named result, in its title. Its instructions name two input paths (a tool such as the browser, an installed plugin or the repository; else pasted or uploaded material), one approval gate, the evidence each claim needs, a fixed rubric for judgment work, and the adjacent work that belongs to another Agent. Agents with a routine install it active. A routine first reads its saved setup. With no setup, the first run sends one short setup request and later runs stay quiet; a run with nothing new calls `routine_no_update` and sends no message. The two healthchecks of Dr. Eggbot and of dr eggbot v2 still install paused. State that an Agent keeps, such as a saved site address or a care log, goes in a shared data table named for what it holds, on the user's computer.
 
@@ -23,7 +23,7 @@ bun run marketplace:build
 bun run marketplace:publish:production
 ```
 
-The build writes deterministic ZIP bundles, one SVG icon per Skill, manifests, notices, and checksums to `out/marketplace-production/v7`. A Skill icon is the artwork of its category, so a listing reads as a set; the mark uses paths, not emoji, because a reader's computer may not carry the font. The publish command without flags is an offline dry run. Review the catalog and ensure the account database has migrations through `0019_marketplace_presentation.sql` before production publication.
+The build writes deterministic ZIP bundles, one SVG icon per Skill, manifests, notices, and checksums to `out/marketplace-production/<catalogVersion>`. A Skill icon is the artwork of its category, so a listing reads as a set; the mark uses paths, not emoji, because a reader's computer may not carry the font. The publish command without flags is an offline dry run. Review the catalog and ensure the account database has migrations through `0019_marketplace_presentation.sql` before production publication.
 
 To publish after review, authenticate Wrangler for the production account and provide `SKILLS_ADMIN_TOKEN` through the environment, then run:
 
@@ -178,13 +178,29 @@ Do not use the separate `skills:seed`, `agents:seed`, or `dev:seed` demo scripts
 | `detecting-container-runtime-threats-with-falco` | coding | cyberskills |
 | `building-vulnerability-exception-tracking-system` | other | cyberskills |
 | `openmontage-install` | automation | openbot |
+| [reddit-community-research](skills/reddit-community-research/SKILL.md) | research | openbot |
+| [reddit-posts-and-replies](skills/reddit-posts-and-replies/SKILL.md) | documents | openbot |
+| [x-posts-and-threads](skills/x-posts-and-threads/SKILL.md) | documents | openbot |
+| [x-conversation-replies](skills/x-conversation-replies/SKILL.md) | documents | openbot |
+| [linkedin-expert-posts](skills/linkedin-expert-posts/SKILL.md) | documents | openbot |
+| [linkedin-conversation-drafts](skills/linkedin-conversation-drafts/SKILL.md) | documents | openbot |
 | `pstack`, with the 58 skills `pstack-<name>` of [bundles/pstack/skills](bundles/pstack/skills) | coding | cursor |
 
 ★ Featured on first publication. Existing Featured settings are preserved on reruns.
 
+## Social distribution research
+
+These six original Skills use public material or excerpts supplied by the user. They prepare recommendations and drafts, not posts, messages, scheduled actions, or account changes. Research examples show writing choices, not a promise of reach or permission to post.
+
+| Platform | Sources and policy links | Design choice |
+| --- | --- | --- |
+| Reddit | [Reddit spam policy](https://support.reddithelp.com/hc/en-us/articles/360043504051-Spam), [r/SideProject's live rules](https://www.reddit.com/r/SideProject/about/rules/) and a [community guide](https://www.upvotecast.app/r/sideproject), the [GitHub card launch](https://www.reddit.com/r/SideProject/comments/1uljgxc/) ([archived thread](https://reddit.sentinel-team.org/posts/1uljgxc/snapshots/2026-07-03T04%3A25%3A02.942174Z)), the [hamster-wheel tracker post](https://laughingsquid.com/hamster-wheel-strava/), and [Tristan Manchester's Reddit skill](https://github.com/tristanmanchester/agent-skills/tree/main/reddit) | Separate read-only discovery from contribution. Show a specific artifact and ask a focused question, but check thread fit, disclosure, and live community rules first. |
+| X | Patrick McKenzie's threads on [Stripe Identity](https://threadreaderapp.com/thread/1404592089493426180.html) and [developer experience](https://threadreaderapp.com/thread/1100175045593321472.html), [X automation rules](https://help.x.com/en/rules-and-policies/x-automation), [published ranking code](https://github.com/twitter/the-algorithm), and [OpenClaw's xurl skill](https://github.com/openclaw/openclaw/tree/main/skills/xurl) | Explain the problem before the implementation detail, keep proof next to the claim, and separate reading and drafting from account actions. Do not assume published ranking code describes live weights. |
+| LinkedIn | [April Dunford on differentiation](https://www.linkedin.com/posts/aprildunford_one-of-the-most-common-questions-i-get-is-activity-7242555636188676097-b937), [Corey Haines's skill announcement](https://www.linkedin.com/posts/corey-haines_i-built-a-skill-for-claude-code-that-plans-activity-7449584991530901504-O9q0), [LinkedIn's guidance on authentic conversations](https://news.linkedin.com/2026/authentic-content-and-conversations), and [Marketing Skills' social playbook](https://github.com/coreyhaines31/marketingskills/tree/main/skills/social) | State a professional decision, show a usable method or example, and keep comments and outreach contextual and manual. |
+
 ## Attribution
 
-The 35 original dani-dex team Skills use the repository PolyForm Noncommercial 1.0.0 license. The five existing adapted Skills retain their pinned OpenAI or Anthropic source attribution and Apache-2.0 license. Each generated bundle contains the applicable LICENSE.txt and NOTICE.txt; the build also produces UPSTREAM_NOTICES.md.
+The original dani-dex team Skills use the repository PolyForm Noncommercial 1.0.0 license. The five existing adapted Skills retain their pinned OpenAI or Anthropic source attribution and Apache-2.0 license. Each generated bundle contains the applicable LICENSE.txt and NOTICE.txt; the build also produces UPSTREAM_NOTICES.md.
 
 `bundles/pstack/` is an unchanged copy of the `skills/` and `agents/` of the pstack plugin by Lauren Tan from the pinned `cursor/plugins` commit, under the MIT License, without `skills/statechart/scripts/test/`. The app and the account service refuse a skill archive with more than 200 files, and that test suite alone has 377. It is a pack in `catalog.json`: the build publishes it as the one Skill `pstack`. Its archive holds an index `SKILL.md`, the `LICENSE`, a `NOTICE.md`, and each folder of `skills/` as `skills/pstack-<folder>/`. The app installs each of those as a skill folder of its own, beside `pstack`, under one lock entry: one download and one install receipt. In Markdown, the build renames links, `/<name>` commands and `<name>` mentions of other pstack skills to `pstack-<name>`, removes `disable-model-invocation` so `$pstack-<name>` works with every provider, copies `agents/` into each skill that names a subagent, and adds a closing `pstack in dani-dex` section. Links to files that no skill installs go to the pinned commit. To update it, copy the new upstream `skills/` and `agents/`, remove `skills/statechart/scripts/test/`, update the pinned commit in `catalog.json` and `NOTICE.md`, and increase `catalogVersion`.
 
