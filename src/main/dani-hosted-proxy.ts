@@ -54,8 +54,15 @@ const MAX_TOTAL_CHARS = 8_000;
  * The endpoint's deeper model measured 10s to 35s against 2s to 3s for the
  * fast one, so the wait here has to sit above the slow end or the default
  * entry looks broken on a slow day.
+ *
+ * It also has to leave room for an answer before the app gives up. The hosted
+ * worker tries up to four models at 25s each, so a busy day can hold a request
+ * for 100s, and the app ends a turn that produced nothing after 120s: a 90s
+ * wait here could spend almost the whole turn and then answer too late to be
+ * read, which looks exactly like a model that stopped responding. 45s covers
+ * the slow end of the measurement and leaves room for a second attempt.
  */
-const ATTEMPT_MS = 90_000;
+const ATTEMPT_MS = 45_000;
 
 export interface HostedTurn {
   readonly role: "user" | "assistant";
@@ -235,6 +242,22 @@ export async function startDaniHostedProxy(
       }
       const record = typeof body === "object" && body !== null ? (body as Record<string, unknown>) : {};
       const asked = typeof record.model === "string" ? record.model : undefined;
+      const started = Date.now();
+      // Without this line the app's log cannot say whether a stalled turn ever reached the route, which is
+      // the first thing to know when a turn produces nothing: not asked, or asked and never answered.
+      const answered = (status: number, outcome: string) =>
+        logger.info("A model route request was answered.", {
+          model: asked ?? ROUTER_MODEL_ID,
+          stream: record.stream === true,
+          status,
+          outcome,
+          ms: Date.now() - started,
+        });
+      logger.info("A model route request arrived.", {
+        model: asked ?? ROUTER_MODEL_ID,
+        stream: record.stream === true,
+        messages: Array.isArray(record.messages) ? record.messages.length : null,
+      });
       // Only a pinned model is passed on: the router entry leaves the choice to
       // the endpoint, and an unknown id is answered by the endpoint's own pick.
       const pinned =
@@ -251,18 +274,22 @@ export async function startDaniHostedProxy(
         ...(pinned ? { model: pinned } : {}),
       });
       if ("signedOut" in result) {
+        answered(401, "signed out");
         reply(401, { error: { message: "Sign in to dani-dex to use this model." } });
         return;
       }
       if ("authFailed" in result) {
+        answered(401, "the account session was rejected");
         reply(401, { error: { message: "Your Dani sign-in has expired. Sign in again to use this model." } });
         return;
       }
       if ("busy" in result) {
+        answered(503, "no answer from the hosted free chat");
         reply(503, { error: { message: "Free chat is busy right now. Try again in a minute." } });
         return;
       }
       const model = pinned ?? ROUTER_MODEL_ID;
+      answered(200, "answered");
       const created = Math.floor(Date.now() / 1000);
       const id = `chatcmpl-${Date.now()}`;
       if (record.stream === true) {
