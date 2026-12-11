@@ -7,6 +7,7 @@ import {
   type AgentSummary,
   CHANNEL_RESUME_ITEM_TYPE,
   type ConversationMessage,
+  routeCarriesTools,
   skillConversationEventItemType,
 } from "@openbot/contracts/ipc";
 import { isFixedSourceText, matchingSourceKeys, sourceText } from "@openbot/i18n/source";
@@ -982,7 +983,11 @@ export class DrainScheduler {
       );
       const skillRoutes = new Map<string, string>();
       const skillNotes = new Map<string, SkillRouteNote>();
+      // The router's line tells the model to read a skill file with a tool. On a route that cannot carry tools that
+      // instruction cannot be carried out, and the model answers by saying it is reading the file instead.
+      const routeTools = routeCarriesTools(providerForAgent(agent));
       for (const item of batch) {
+        if (!routeTools) continue;
         if (item.delivery.sender.kind !== "user" || !this.#hooks.skillRoute) continue;
         const note = yield* this.#hooks.skillRoute(agent.id, item.delivery.text);
         if (!note) continue;
