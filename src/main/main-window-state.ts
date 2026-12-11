@@ -188,6 +188,20 @@ export function createMainWindowBoundsRecorder({
   };
 }
 
+/**
+ * A window's minimum size must never be larger than the space it was given. Electron enforces
+ * the minimum on top of the size we ask for, so on a display shorter than the minimum the window
+ * grew past the bottom of the screen and took the composer with it. Clamping the minimum to the
+ * resolved bounds keeps the whole window on screen on a small laptop, where the person would
+ * otherwise be looking at an app with nowhere to type.
+ */
+export function clampMinimumSize(minimum: WindowSize, bounds: WindowSize): WindowSize {
+  return {
+    minWidth: Math.min(minimum.minWidth, bounds.width),
+    minHeight: Math.min(minimum.minHeight, bounds.height),
+  };
+}
+
 export function resolveMainWindowBounds(
   stored: Rectangle | null,
   workAreas: Rectangle[],
