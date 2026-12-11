@@ -7,6 +7,7 @@ import { CHIEF_PNG_BASE64 } from "./brand-asset";
 import { emailStart, emailVerify } from "./emailcode";
 import { freeAccountState } from "./free-state";
 import { freeChat } from "./freechat";
+import { reserveFreeChat, withQuotaHeaders } from "./freechat-quota";
 import { PRIVACY_HTML, TERMS_HTML } from "./legal";
 import { recordReferral, referralState } from "./referrals";
 import { handleRemote, type REnv, SignalRoom } from "./remote";
@@ -268,7 +269,18 @@ export default {
     if (invites) return invites;
     if (!uid) return apiError(401, "unauthorized", "Sign in to continue.");
 
-    if (p === "/v1/free-chat" && req.method === "POST") return freeChat(req, json, apiError);
+    if (p === "/v1/free-chat" && req.method === "POST") {
+      // 300 free messages per account per day, enforced: the free pool serves
+      // every login, so one account must not be able to spend it.
+      const quota = await reserveFreeChat(env.DB, uid);
+      if (!quota.allowed) {
+        return withQuotaHeaders(
+          apiError(429, "free_chat_limit", "You have used today's 300 free messages. Try again tomorrow."),
+          quota,
+        );
+      }
+      return withQuotaHeaders(await freeChat(req, json, apiError), quota);
+    }
 
     if (p === "/v1/me") {
       const u = await env.DB.prepare("SELECT id,email,name FROM users WHERE id=?").bind(uid).first<any>();
