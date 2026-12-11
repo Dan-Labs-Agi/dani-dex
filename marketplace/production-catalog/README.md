@@ -1,10 +1,22 @@
 # dani-dex team launch catalog
 
-Version v8 adds seven GTM Skills to the v7 set of 103 Skills and 28 Agents: market research, buyer selection, evidence-backed messaging, test design, and three outreach plays. The `pstack` Skill installs 58 skills `pstack-<name>` with it. Four Skills and four Agents are featured on first publication. All entries show the public dani-dex logo as their creator badge, use the publisher **dani-dex**, and start with zero installs. An Agent's `routines` in `catalog.json` use the Marketplace routine shape, and the build checks them as the account service does. The schedules use the installer's timezone.
+Version v34 adds 17 data and analytics Skills. They cover business queries, KPI dashboards and definitions, product analytics, experiment results, forecasts, spreadsheet models, data cleaning, and business reviews. They do not add or change Agents.
+
+Version v8 added seven GTM Skills to the v7 set of 103 Skills and 28 Agents: market research, buyer selection, evidence-backed messaging, test design, and three outreach plays. The `pstack` Skill installs 58 skills `pstack-<name>` with it. Four Skills and four Agents are featured on first publication. All entries show the public dani-dex logo as their creator badge, use the publisher **dani-dex**, and start with zero installs. An Agent's `routines` in `catalog.json` use the Marketplace routine shape, and the build checks them as the account service does. The schedules use the installer's timezone.
 
 Each Agent has one job and a named result, in its title. Its instructions name two input paths (a tool such as the browser, an installed plugin or the repository; else pasted or uploaded material), one approval gate, the evidence each claim needs, a fixed rubric for judgment work, and the adjacent work that belongs to another Agent. Agents with a routine install it active. A routine first reads its saved setup. With no setup, the first run sends one short setup request and later runs stay quiet; a run with nothing new calls `routine_no_update` and sends no message. The two healthchecks of Dr. Eggbot and of dr eggbot v2 still install paused. State that an Agent keeps, such as a saved site address or a care log, goes in a shared data table named for what it holds, on the user's computer.
 
 The Skills work from supplied material and available tools; they do not assume a connected inbox, CRM, ad account, or phone service. The `pstack` Skill is the exception: it is the upstream text, unchanged in substance, and some of its skills use MCP servers, connectors or web links when the agent has them.
+
+## v34 research
+
+- [Anthropic Data skills](https://github.com/anthropics/knowledge-work-plugins/tree/main/data/skills): discover the SQL dialect and schema before writing queries, and design dashboards for a defined audience.
+- [Reddit dashboard critique, archived copy](https://reddit.sentinel-team.org/posts/1vmacz8/snapshots/2026-08-13T14%3A37%3A11.074739Z): put the decision on the first page and keep operational detail in drilldowns.
+- [Andrew Chen's cohort playbook](https://andrewchen.com/how-to-measure-if-users-love-your-product-using-cohorts-and-revisit-rates/) and [Lenny Rachitsky's X thread, archived copy](https://threadreaderapp.com/thread/1277620704146423809.html): compare retention at the same age and do not apply benchmarks across unlike products.
+- [Amplitude funnel documentation](https://amplitude.com/docs/analytics/charts/funnel-analysis/funnel-analysis-how-amplitude-computes): set counting and segmentation rules before looking for a drop.
+- [Microsoft Research on sample ratio mismatch](https://www.microsoft.com/en-us/research/articles/diagnosing-sample-ratio-mismatch-in-a-b-testing/): check assignment integrity before interpreting lift.
+- [Forecasting: Principles and Practice](https://otexts.com/fpptr/tscv.html): backtest at rolling origins and match the error measure to the planning horizon.
+- [ICAEW spreadsheet principles](https://www.icaew.com/technical/technology/excel-community/20-principles-for-good-spreadsheet-practice-2024-edition) and [AAPOR survey practices](https://aapor.org/standards-and-ethics/best-practices/): separate spreadsheet inputs from outputs and state survey response limits.
 
 ## Review locally
 
@@ -23,7 +35,7 @@ bun run marketplace:build
 bun run marketplace:publish:production
 ```
 
-The build writes deterministic ZIP bundles, one SVG icon per Skill, manifests, notices, and checksums to `out/marketplace-production/v7`. A Skill icon is the artwork of its category, so a listing reads as a set; the mark uses paths, not emoji, because a reader's computer may not carry the font. The publish command without flags is an offline dry run. Review the catalog and ensure the account database has migrations through `0019_marketplace_presentation.sql` before production publication.
+The build writes deterministic ZIP bundles, one SVG icon per Skill, manifests, notices, and checksums to `out/marketplace-production/v34`. A Skill icon is the artwork of its category, so a listing reads as a set; the mark uses paths, not emoji, because a reader's computer may not carry the font. The publish command without flags is an offline dry run. Review the catalog and ensure the account database has migrations through `0019_marketplace_presentation.sql` before production publication.
 
 To publish after review, authenticate Wrangler for the production account and provide `SKILLS_ADMIN_TOKEN` through the environment, then run:
 
@@ -104,6 +116,23 @@ Do not use the separate `skills:seed`, `agents:seed`, or `dev:seed` demo scripts
 | [outreach-draft](skills/outreach-draft/SKILL.md) | documents | openbot |
 | [campaign-analysis](skills/campaign-analysis/SKILL.md) | data-analytics | openbot |
 | [data-quality-review](skills/data-quality-review/SKILL.md) | data-analytics | openbot |
+| [sql-for-business-questions](skills/sql-for-business-questions/SKILL.md) | data-analytics | openbot |
+| [kpi-dashboard](skills/kpi-dashboard/SKILL.md) | data-analytics | openbot |
+| [cohort-retention-analysis](skills/cohort-retention-analysis/SKILL.md) | data-analytics | openbot |
+| [funnel-analysis](skills/funnel-analysis/SKILL.md) | data-analytics | openbot |
+| [a-b-test-readout](skills/a-b-test-readout/SKILL.md) | data-analytics | openbot |
+| [business-forecast](skills/business-forecast/SKILL.md) | data-analytics | openbot |
+| [spreadsheet-scenario-model](skills/spreadsheet-scenario-model/SKILL.md) | data-analytics | openbot |
+| [analysis-data-cleaning](skills/analysis-data-cleaning/SKILL.md) | data-analytics | openbot |
+| [weekly-business-review](skills/weekly-business-review/SKILL.md) | data-analytics | openbot |
+| [metric-definition-and-driver-tree](skills/metric-definition-and-driver-tree/SKILL.md) | data-analytics | openbot |
+| [churn-driver-analysis](skills/churn-driver-analysis/SKILL.md) | data-analytics | openbot |
+| [metric-anomaly-investigation](skills/metric-anomaly-investigation/SKILL.md) | data-analytics | openbot |
+| [unit-economics-analysis](skills/unit-economics-analysis/SKILL.md) | data-analytics | openbot |
+| [pricing-impact-analysis](skills/pricing-impact-analysis/SKILL.md) | data-analytics | openbot |
+| [survey-response-analysis](skills/survey-response-analysis/SKILL.md) | data-analytics | openbot |
+| [analytics-decision-brief](skills/analytics-decision-brief/SKILL.md) | data-analytics | openbot |
+| [event-tracking-plan](skills/event-tracking-plan/SKILL.md) | data-analytics | openbot |
 | [workflow-playbook](skills/workflow-playbook/SKILL.md) | automation | openbot |
 | [hiring-scorecard](skills/hiring-scorecard/SKILL.md) | other | openbot |
 | [acceptance-check](skills/acceptance-check/SKILL.md) | coding | openbot |
