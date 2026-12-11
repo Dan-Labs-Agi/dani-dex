@@ -43,7 +43,7 @@ import { LATEST_SCHEMA_VERSION, NewerDatabaseError } from "../backend/openbot-da
 import { perfTime } from "../backend/perf-probe-hooks";
 import { OWNER_NOTIFICATION_KEY } from "./agent-notification-level-store";
 import { watchAppArchive } from "./app-archive-watch";
-import { readAppVariant, resolveAppIconPath, resolveLogoColorIconPath, resolveMenuBarIconPath } from "./app-icon";
+import { readAppVariant, resolveAppIconPath, resolveLogoColorIconPath } from "./app-icon";
 import { readSavedTransparentWindow } from "./appearance-service";
 import {
   APPEARANCE_PREFERENCE_FILE,
@@ -90,13 +90,13 @@ import { browserIpcHandlers } from "./ipc/browser-handlers";
 import { channelFolderIpcHandlers } from "./ipc/channel-folder-handlers";
 import { channelMemoryIpcHandlers } from "./ipc/channel-memory-handlers";
 import { channelRoutineIpcHandlers } from "./ipc/channel-routine-handlers";
-import { desktopTeachIpcHandlers } from "./ipc/desktop-teach-handlers";
 import { computerUseIpcHandlers } from "./ipc/computer-use-handlers";
 import { creditsIpcHandlers } from "./ipc/credits-handlers";
 import { crmIpcHandlers } from "./ipc/crm-handlers";
 import { customAgentIpcHandlers } from "./ipc/custom-agent-handlers";
 import { customProviderIpcHandlers } from "./ipc/custom-provider-handlers";
 import { registerIpcGroups } from "./ipc/define-ipc-group";
+import { desktopTeachIpcHandlers } from "./ipc/desktop-teach-handlers";
 import { dynamicIslandIpcHandlers } from "./ipc/dynamic-island-handlers";
 import { eventsIpcHandlers } from "./ipc/events-handlers";
 import { githubConnectorIpcHandlers } from "./ipc/github-connector-handlers";
@@ -160,6 +160,7 @@ import {
   windowsOpenInBackground,
 } from "./main-window";
 import { ensureMacApplicationPresence, secondLaunchResponse } from "./main-window-state";
+import { loadMenuBarIcon } from "./menu-bar-icon";
 import { MessageLinkRelay, openMessageLink } from "./message-link-relay";
 import { recoverFromNewerDatabase } from "./newer-database-recovery";
 import { removeOrcaPaneEnvironment } from "./orca-pane-environment";
@@ -1799,7 +1800,7 @@ if (!hasSingleInstanceLock) {
       );
       backgroundTray = createBackgroundTray({
         icon: appIconColorImage ?? nativeImage.createFromPath(appIconPath),
-        menuBarIcon: loadMenuBarIcon(),
+        menuBarIcon: loadMenuBarIcon(resolve(__dirname, "../.."), logger),
         translate: language.translate,
         open: reopenMainWindow,
         quit: () => quitFor("tray"),
@@ -2040,20 +2041,6 @@ app.on("before-quit", (event) => {
   if (shutdownStarted) return;
   void prepareForShutdown().finally(() => (startHaltExitCode === null ? app.quit() : exitAfterLogFlush()));
 });
-
-function loadMenuBarIcon(): NativeImage | null {
-  if (process.platform !== "darwin") return null;
-  const icon = nativeImage.createFromPath(
-    resolveMenuBarIconPath({
-      isPackaged: app.isPackaged,
-      resourcesPath: process.resourcesPath,
-      sourceRoot: resolve(__dirname, "../.."),
-    }),
-  );
-  if (!icon.isEmpty()) return icon;
-  logger.warn("The menu bar icon is missing.");
-  return null;
-}
 
 function reopenMainWindow(): void {
   void windows
