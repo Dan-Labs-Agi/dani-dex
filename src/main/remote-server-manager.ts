@@ -244,6 +244,7 @@ interface CentralAccountSession {
 
 interface RemoteServerManagerOptions {
   allowLocalDevelopmentInvites?: boolean;
+  accountApiUrl?: string;
   selfHostedApiOrigin?: string | undefined;
   appVersion?: string;
   webrtcTransport?: TeamWebRtcClientTransport;
@@ -453,6 +454,7 @@ export class RemoteServerManager extends EventEmitter<RemoteServerEvents> {
       transport: this.#webrtcTransport,
       isRegisteredThisComputer: (serverId) => this.#registeredThisComputerServers.has(serverId),
       allowLocalDevelopmentApiUrl: this.#allowLocalDevelopmentInvites,
+      accountApiUrl: options.accountApiUrl ?? "",
       sendInviteEmail: (input) => {
         if (!this.#centralAccount.sendTeamInviteEmail)
           throw new Error(sourceText("error.remote.emailDeliveryUnavailable"));
