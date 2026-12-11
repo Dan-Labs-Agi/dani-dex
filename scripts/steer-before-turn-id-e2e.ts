@@ -76,7 +76,7 @@ let failNextInterrupt = false;
 
 class HermesStandIn extends EventEmitter<ClientEvents> implements AgentClient {
   readonly provider = "dani";
-  readonly contextCompaction: AgentClient["contextCompaction"];
+  readonly contextCompaction?: AgentClient["contextCompaction"];
   readonly #real: InstanceType<typeof AcpAgentClient>;
   readonly readHistory: ReadProviderHistory | undefined;
 
