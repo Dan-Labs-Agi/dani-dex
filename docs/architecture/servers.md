@@ -85,7 +85,7 @@ before any request. The instance transfer does not carry the folders.
 The optional `machine-resources-v1` capability (`team-protocol/machine-resources-v1.ts`) adds the
 machine part at the top of Server settings › Storage, for an owner or admin only. `POST
 /v1/admin/host/machine/metrics` answers the disk, memory and CPU use of the machine that runs the
-host (`src/main/machine-metrics.ts`), as the server can use it. The disk is the one that holds the
+host (`src/main/lifecycle/machine-metrics.ts`), as the server can use it. The disk is the one that holds the
 data folder, counted as `df` counts it: space that ext4 keeps for root is neither used nor free. In
 a Docker container that is the disk of the Docker host, which all its containers share; Docker sets
 no disk limit per container. Memory counts what programs can still use: `MemAvailable` and the
@@ -95,7 +95,7 @@ such as `docker run --cpus`), it is the cgroup's `usage_usec` against that limit
 is the limit; otherwise it is the use of all cores of the machine. The panel reads it each minute
 while it is open; the read routes are passive. `.../machine/alerts` and `.../alerts/update` read and
 set one level per metric (50–99%) and the owner or admin who gets the alert, in
-`openbot-machine-alerts-v1.json` (`src/main/machine-alerts.ts`). With no member set, or when that
+`openbot-machine-alerts-v1.json` (`src/main/lifecycle/machine-alerts.ts`). With no member set, or when that
 member is no longer an admin, the owner gets it. The host checks the machine once a minute. A metric
 at or above its level alerts once, and again each day while it stays there; CPU must stay above for
 five readings. The alert ends when the use goes 5 points below the level. The host sends the
@@ -735,7 +735,7 @@ adds `POST /v1/workflow-folders` and `POST /v1/workflow-folders/actions` for the
 Workflows page. The folders are one flat list for the server, and a workflow is in one folder or in
 none. The folders are a layout only: a change moves, copies and deletes no workflow. The host keeps
 them in `openbot-workflow-folders-v1.json` in its user data (`src/backend/stores/workflow-folders-store.ts`,
-a versioned JSON file), and `src/main/workflow-folders-service.ts` applies each action (create,
+a versioned JSON file), and `src/main/workflows/workflow-folders-service.ts` applies each action (create,
 rename, delete, place) for the `workflows:folders` and `workflows:folder-action` IPC of this computer
 and for the route, so a joined server uses the same rules (`applyWorkflowFolderAction` in
 `@openbot/contracts/ipc-workflow-folders`). The placement shows only the workflows that the member
@@ -1027,7 +1027,7 @@ before.
 `browser-sign-in-v1` adds `POST /v1/browser/sign-in` with `{ tabId, cookies }`, up to 150 cookies,
 and answers with `{ cookies }`, the count that the host set. Some sites refuse a sign-in from a
 data-center address, but accept the session that the member's own computer made. The desktop opens a
-window on this computer (`src/main/local-sign-in-window.ts`) with its own session in memory, the
+window on this computer (`src/main/browser/local-sign-in-window.ts`) with its own session in memory, the
 sandbox of the embedded browser, and no downloads or permissions other than a clipboard write. When
 the member selects Done, it sends only the cookies of the tab's site: the tab's host, a parent domain
 that is not a top-level one, or a subdomain (`browserSignInCookieFitsHost`, which both sides apply).
@@ -1041,7 +1041,7 @@ the `browser-takeover-requested` event and in `pendingBrowserTakeovers`, only fo
 the desktop app shows the button for a web tab. With the reason, the card asks only for the sign-in
 on this computer and has no "I'm done" button. A sign-in that sets cookies completes the takeover of
 that tab.
-The window also sends by itself (`src/main/browser-sign-in-page.ts`): after a page with a sign-in
+The window also sends by itself (`src/main/browser/browser-sign-in-page.ts`): after a page with a sign-in
 address or a visible password field, a new `HttpOnly` cookie of the site, and then a page of the site
 that is not a sign-in step. For the pages only, the site also includes the other subdomains of the
 same registrable domain (`tldts`, private suffixes kept apart), because some sites sign in on one
@@ -1305,7 +1305,7 @@ setup file of this computer. A member, the local server, and a host without `pro
 form directly.
 
 `host-voice-model-v1` gives the dictation model of the host to a remote admin
-(`HostVoiceModelService`, `src/main/host-voice-model.ts`). `read_video` transcribes the sound of a
+(`HostVoiceModelService`, `src/main/hosting/host-voice-model.ts`). `read_video` transcribes the sound of a
 video without captions with this model, and it never starts a download. Only the models that the host
 downloads can be selected; a cloud model gets 400. The download route answers when the first status
 of the download arrives, and the download continues on the host; a client reads the route again each
@@ -1313,7 +1313,7 @@ second while a model downloads. The desktop and web clients show it in Server se
 defaults for a joined server; mobile shows it in Server settings > Agents.
 
 `host-signal-home-v1` gives the Signal server (Signal home) of the host to an owner or an admin
-(`HostSignalHomeService`, `src/main/host-signal-home.ts`). The host asks the account service for the
+(`HostSignalHomeService`, `src/main/hosting/host-signal-home.ts`). The host asks the account service for the
 homes (`POST /v2/remote/hosts/:hostId/signal-homes`, machine token) and measures the latency of each
 one: one `GET /health/ready` to open the connection, then the median of three more. A home that does
 not answer in 3 seconds has no latency. The host uses a measurement again for 60 seconds, because any
@@ -2067,7 +2067,7 @@ The desktop can run more servers on the same computer. Each one is a separate wo
 preferences and the account sign-in stay with the desktop. The first server, "Local", does not
 change.
 
-Each extra server is a headless child process of the same binary (`src/main/local-server-child.ts`).
+Each extra server is a headless child process of the same binary (`src/main/hosting/local-server-child.ts`).
 `LocalServers` (`src/main/local-servers/local-servers.ts`) starts it with its own `--user-data-dir`
 (`<userData>/local-servers/<id>`) and its own agent root (`~/dani-dex/Servers/<id>`). The child
 sets up a password host whose one member is the owner, starts the Team API on loopback only, and
@@ -2172,10 +2172,10 @@ payload manifest. Package installation preserves host registration and state; on
 is automatically updated. A Host Manager upgrade requires an administrator-installed signed PKG.
 
 The optional standalone root helper (`scripts/hosting/host-manager.ts`) uses the lifecycle in
-`src/main/host-manager.ts` and fixed macOS operations in `scripts/hosting/host-manager-macos.ts`.
-`src/main/host-update-coordinator.ts` is the unprivileged tenant client, not an update leader.
+`src/main/hosting/host-manager.ts` and fixed macOS operations in `scripts/hosting/host-manager-macos.ts`.
+`src/main/updates/host-update-coordinator.ts` is the unprivileged tenant client, not an update leader.
 The local protocol types live in `packages/contracts/src/host-manager.ts`; bounded file parsing
-and owner checks live in `src/main/host-update-files.ts`. Only the helper publishes host control
+and owner checks live in `src/main/updates/host-update-files.ts`. Only the helper publishes host control
 state or replaces the shared application. It has no dependency on tenant storage services.
 The tenant process owns an in-memory activity generation in `src/backend/restart-activity.ts`.
 Backend work and main-process sessions advance it, so work between status polls resets the idle
@@ -2330,7 +2330,7 @@ and replaces it when the host answers (`src/renderer/src/features/servers/remote
 - The frame names each picture by a host URL, which only the host can answer. Each client thus keeps
   a copy of the pictures that it loaded, and shows the agent pictures while the host is offline. The
   frame keeps no channel picture URL, so a channel copy only saves a download while the host is online. Desktop keeps agent
-  and channel pictures on disk in the main process (`src/main/remote-picture-cache.ts`, folder
+  and channel pictures on disk in the main process (`src/main/remote-servers/remote-picture-cache.ts`, folder
   `remote-pictures` in `userData`, one account, 400 pictures for each server). Web keeps agent
   pictures in the browser's Cache storage
   (`src/renderer/src/features/web-client/web-agent-pictures.ts`). A picture URL names a version, so

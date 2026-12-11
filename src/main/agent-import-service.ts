@@ -46,9 +46,9 @@ import {
 } from "./agent-import-manifest";
 import { validTimezone } from "./agent-marketplace-service";
 import { type ArchiveOperationError, archiveCall, archiveFailure, archiveSync } from "./archive-effects";
-import type { LocalSkillLibrary } from "./local-skill-library";
-import type { SkillMarketplaceFailure } from "./skill-marketplace-service";
-import { inspectArchive, SKILL_FRONTMATTER } from "./skill-package";
+import type { LocalSkillLibrary } from "./skills/local-skill-library";
+import type { SkillMarketplaceFailure } from "./skills/skill-marketplace-service";
+import { inspectArchive, SKILL_FRONTMATTER } from "./skills/skill-package";
 
 const SKILL_STAGING = ".openbot/import-skills";
 const IMPORTED_FILES = "imported";

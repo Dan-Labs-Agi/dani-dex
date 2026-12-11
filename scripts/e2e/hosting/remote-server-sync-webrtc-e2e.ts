@@ -106,8 +106,10 @@ globalThis.fetch = Object.assign(
   { preconnect: realFetch.preconnect },
 );
 
-const { RemoteServerManager } = await import("../../../src/main/remote-server-manager");
-const { REMOTE_SYNC_CONVERSATION_ROWS, syncedOrRequest } = await import("../../../src/main/remote-server-sync");
+const { RemoteServerManager } = await import("../../../src/main/remote-servers/remote-server-manager");
+const { REMOTE_SYNC_CONVERSATION_ROWS, syncedOrRequest } = await import(
+  "../../../src/main/remote-servers/remote-server-sync"
+);
 const { RemoteWorkflowError } = await import("../../../src/main/remote-service-effects");
 const { TeamApiServer } = await import("../../../src/main/team-api-server");
 const { TeamStore } = await import("../../../src/main/team-store");

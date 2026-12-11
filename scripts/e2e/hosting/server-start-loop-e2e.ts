@@ -18,7 +18,7 @@ import { join, resolve } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { createOpenBotLogger } from "@openbot/logging";
 import { Option, Schema } from "effect";
-import { developmentUserDataName } from "../../../src/main/development-profile";
+import { developmentUserDataName } from "../../../src/main/development/development-profile";
 import { START_HALT_FILE, START_LOOP_EXIT_CODE } from "../../../src/main/server-start-halt";
 import { START_ATTEMPTS_FILE } from "../../../src/main/start-attempts";
 import { resolveDevelopmentAppDataRoot } from "../../dev/development-state-paths";

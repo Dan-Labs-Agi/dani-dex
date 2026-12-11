@@ -12,14 +12,17 @@ import { olderVersion } from "../../../src/backend/process/cli";
 import { decodeModelListResponse } from "../../../src/backend/protocol";
 import type { AgentClient } from "../../../src/backend/providers/agent-client";
 import { NO_PROVIDER_CREDENTIALS, requireProviderDriver } from "../../../src/backend/providers/provider-drivers";
-import { providerRuntimeDescriptor, type RuntimeTarget } from "../../../src/main/provider-runtime-descriptors";
-import { ProviderRuntimeManager, runtimeTarget } from "../../../src/main/provider-runtime-manager";
+import {
+  providerRuntimeDescriptor,
+  type RuntimeTarget,
+} from "../../../src/main/providers/provider-runtime-descriptors";
+import { ProviderRuntimeManager, runtimeTarget } from "../../../src/main/providers/provider-runtime-manager";
 import {
   type BlockedVersions,
   fetchBlockedVersions,
   type LatestReleaseContext,
   latestRelease,
-} from "../../../src/main/provider-runtime-releases";
+} from "../../../src/main/providers/provider-runtime-releases";
 import { parseAgentRuntimeLock } from "../../build/agent-runtime-lock";
 import { runTurn, startThread, stopClients } from "../../provider-fakes/host";
 

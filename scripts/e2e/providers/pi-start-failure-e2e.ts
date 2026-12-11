@@ -8,8 +8,8 @@ import { sourceText } from "@openbot/i18n/source";
 import { teeLogLines } from "@openbot/logging";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
 import { resolvePiCli } from "../../../src/backend/process/cli";
-import { INSTALL_RECORD } from "../../../src/main/provider-runtime-descriptors";
-import { ProviderRuntimeManager } from "../../../src/main/provider-runtime-manager";
+import { INSTALL_RECORD } from "../../../src/main/providers/provider-runtime-descriptors";
+import { ProviderRuntimeManager } from "../../../src/main/providers/provider-runtime-manager";
 
 const OUT = resolve(import.meta.dirname, "../../../.openbot-build/pi-start-failure-e2e");
 const PRINTED = "openbot-e2e-printed-text";

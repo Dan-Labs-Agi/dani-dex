@@ -94,7 +94,7 @@ const { TeamStore } = await import("../../../src/main/team-store");
 const { TeamWebRtcBridge } = await import("../../../src/main/team-webrtc-bridge");
 const { TeamWebRtcHostPeer } = await import("../../../src/main/team-webrtc-host-peer");
 const { RemoteWorkflowError } = await import("../../../src/main/remote-service-effects");
-const { RemoteServerClient } = await import("../../../src/main/remote-server-client");
+const { RemoteServerClient } = await import("../../../src/main/remote-servers/remote-server-client");
 const { AGENT_ACCESS_FILE, AgentAccessStore } = await import("../../../src/main/agent-access-store");
 
 interface Step {

@@ -5,8 +5,8 @@ import { promisify } from "node:util";
 import { isNewerRelease as isNewerSharedRelease } from "@openbot/contracts/release-version";
 import { z } from "zod";
 import { runCauseEffect } from "../../src/backend/effect-boundary";
-import type { HostManagerOperations } from "../../src/main/host-manager";
-import { HOST_MANAGER_DIRECTORY, verifyHostDirectory } from "../../src/main/host-update-files";
+import type { HostManagerOperations } from "../../src/main/hosting/host-manager";
+import { HOST_MANAGER_DIRECTORY, verifyHostDirectory } from "../../src/main/updates/host-update-files";
 
 const exec = promisify(execFile);
 export const SHARED_APP = "/Applications/dani-dex.app";

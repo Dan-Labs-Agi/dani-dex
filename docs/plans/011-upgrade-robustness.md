@@ -50,7 +50,7 @@ most 64 capabilities (v0.20 to v0.34.1) stay in the window until about 2026-12-0
 ## Database size data (for item 15)
 
 No central source has the database size of users: analytics and the account service do not report
-it (checked `ANALYTICS.md`, `apps/auth-api/src`, `src/main/machine-metrics.ts`). Measured on one real
+it (checked `ANALYTICS.md`, `apps/auth-api/src`, `src/main/lifecycle/machine-metrics.ts`). Measured on one real
 desktop profile (the developer's), 2026-11-17:
 
 | Measure | Result |
@@ -226,7 +226,7 @@ fix. No "skip failed version" rule. The safe mode opens no `openbot.db`.
 
 Done in #12185 (`af09bea47a`, stacked on protocol 10):
 
-- `src/main/server-safe-mode.ts` and `src/main/team-api/server-safe-mode-api.ts`: auth (read-only
+- `src/main/server-safe-mode.ts` and `src/main/team-api/hosting/server-safe-mode-api.ts`: auth (read-only
   `TeamStore`), compatibility and `GET /v1/server/safe-mode` only, through loopback HTTP and the
   WebRTC gateway. Protocols 1-9 get `client_update_required`. The reason is a word, the app version
   and a time.
@@ -251,7 +251,7 @@ The copy is already safe without a rename:
 
 ### 4. Schema-aware desktop recovery
 
-Evidence: `src/main/start-recovery-window.ts` `previousVersionUrl` links to `lastGoodVersion`
+Evidence: `src/main/windows/start-recovery-window.ts` `previousVersionUrl` links to `lastGoodVersion`
 without a schema check; `src/main/newer-database-recovery.ts` installs the latest release.
 
 Change: the recovery window offers a previous release only when that release can open the

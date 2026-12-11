@@ -11,7 +11,7 @@ import {
   INSTANCE_TRANSFER_FORMAT,
   INSTANCE_TRANSFER_MANIFEST,
   INSTANCE_TRANSFER_VERSION,
-} from "../../../src/main/instance-transfer-manifest";
+} from "../../../src/main/files/instance-transfer-manifest";
 import { emptyInstanceTransferService as service } from "../hosting/instance-transfer-e2e-fixture";
 
 const run = Effect.runPromise;

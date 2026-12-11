@@ -3,8 +3,8 @@ import { join } from "node:path";
 import { isDynamicRecord, isString } from "@openbot/contracts/runtime-values";
 import { SIGNAL_PROTOCOL_VERSION } from "@openbot/contracts/signal-protocol/messages";
 import { Effect } from "effect";
+import { SignalIngress } from "../../../src/main/hosting/signal-ingress";
 import { RemoteWorkflowError } from "../../../src/main/remote-service-effects";
-import { SignalIngress } from "../../../src/main/signal-ingress";
 
 const HOSTS = 8;
 const CYCLES = 3;

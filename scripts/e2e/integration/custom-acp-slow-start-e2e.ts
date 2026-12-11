@@ -7,7 +7,7 @@ import { decodeModelListResponse } from "../../../src/backend/protocol";
 import { CUSTOM_AGENT_MODELS_LISTED } from "../../../src/backend/providers/acp/custom-acp-agents-client";
 import type { AgentClient } from "../../../src/backend/providers/agent-client";
 import { requireProviderDriver } from "../../../src/backend/providers/provider-drivers";
-import { CustomAgentStore } from "../../../src/main/custom-agent-store";
+import { CustomAgentStore } from "../../../src/main/providers/custom-agent-store";
 import { installFakeAgent, readJsonl, stopClients, xorCipher } from "../../provider-fakes/host";
 
 const OUT = resolve(import.meta.dirname, "../../../.openbot-build/custom-acp-slow-start-e2e");

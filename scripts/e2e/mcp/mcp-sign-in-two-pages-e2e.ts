@@ -10,7 +10,7 @@ import { AgentLifecycleFailed } from "../../../src/backend/agent/agent-service";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
 import { McpOAuth, type McpOAuthRecord } from "../../../src/backend/mcp/mcp-oauth-provider";
 import { testMcpServer } from "../../../src/backend/mcp/mcp-probe";
-import { McpHostSignIns } from "../../../src/main/mcp-host-sign-ins";
+import { McpHostSignIns } from "../../../src/main/mcp/mcp-host-sign-ins";
 import { SignInRelayClient, type SignInRelayRemote } from "../../../src/main/sign-in-relay-client";
 import { SignInRelayHost } from "../../../src/main/sign-in-relay-host";
 

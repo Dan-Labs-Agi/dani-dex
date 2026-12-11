@@ -28,7 +28,7 @@ import { WorkflowRunStore } from "../../../src/backend/workflows/workflow-run-st
 import { WorkflowStore } from "../../../src/backend/workflows/workflow-store";
 import { workflowScheduleDueAt } from "../../../src/backend/workflows/workflow-triggers";
 import { createWorkflows, type WorkflowsHandle } from "../../../src/backend/workflows/workflows";
-import { exportWorkflows, importWorkflows } from "../../../src/main/instance-transfer-workflows";
+import { exportWorkflows, importWorkflows } from "../../../src/main/files/instance-transfer-workflows";
 
 const OUT = resolve(import.meta.dirname, "../../../.openbot-build/workflow-format-e2e");
 const APP_VERSION = String(

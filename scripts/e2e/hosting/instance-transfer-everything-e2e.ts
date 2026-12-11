@@ -47,14 +47,14 @@ const { runCauseEffect } = await import("../../../src/backend/effect-boundary");
 const { MailboxStore } = await import("../../../src/backend/stores/mailbox-store");
 const { OpenBotDatabase } = await import("../../../src/backend/openbot-database");
 const { HISTORY_IMPORTED_EVENT } = await import("../../../src/backend/agent/agent-history-transfer");
-const { InstanceTransferService } = await import("../../../src/main/instance-transfer-service");
-type MemberPreferences<Id> = import("../../../src/main/instance-transfer-service").MemberPreferences<Id>;
-const { INSTANCE_TRANSFER_MANIFEST } = await import("../../../src/main/instance-transfer-manifest");
-const { LocalSkillLibrary } = await import("../../../src/main/local-skill-library");
+const { InstanceTransferService } = await import("../../../src/main/files/instance-transfer-service");
+type MemberPreferences<Id> = import("../../../src/main/files/instance-transfer-service").MemberPreferences<Id>;
+const { INSTANCE_TRANSFER_MANIFEST } = await import("../../../src/main/files/instance-transfer-manifest");
+const { LocalSkillLibrary } = await import("../../../src/main/skills/local-skill-library");
 const { WorkflowStore } = await import("../../../src/backend/workflows/workflow-store");
 const { workflowScheduleDueAt } = await import("../../../src/backend/workflows/workflow-triggers");
 const { telegramTriggerMatches } = await import("../../../src/backend/workflows/telegram-matching");
-const { HostEventsService } = await import("../../../src/main/host-events-service");
+const { HostEventsService } = await import("../../../src/main/hosting/host-events-service");
 
 const HISTORY_MARK = "the blue notebook is on the second shelf";
 

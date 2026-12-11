@@ -84,7 +84,7 @@ The invitation-page funnel is separate: `join_page_action` with `action=view` fo
 
 ## Resource sampling
 
-`ResourceMonitor` (`src/main/resource-monitor.ts`) samples once a minute while the computer is awake.
+`ResourceMonitor` (`src/main/lifecycle/resource-monitor.ts`) samples once a minute while the computer is awake.
 It reads `app.getAppMetrics()` for the Electron processes and groups them by type: the utility process
 `name` separates the database and voice hosts, and `BrowserHost.tabProcessIds()` separates browser
 tabs from windows. On macOS and Linux one `ps` call lists all processes. The descendants of the main
@@ -178,7 +178,7 @@ App windows (`src/renderer/src/renderer-timing.ts`) count long tasks and input d
 `PerformanceObserver` and send the counts at most once a minute over `app:report-renderer-timing`.
 The main handler decodes bounded counts only; `ResourceMonitor` buffers them and adds them to the day
 at the next sample. The same channel carries the main window's `workspaceReady` flag:
-`StartupTiming` (`src/main/startup-timing.ts`) reads the time on the main clock and sends one
+`StartupTiming` (`src/main/lifecycle/startup-timing.ts`) reads the time on the main clock and sends one
 `system_startup` per main process from the `openbot:*` startup marks. It keeps the last start in
 `startup-history.json` to tell a cold start from a warm one. Turn timing comes from the drain
 scheduler and `TurnLifecycle`, which keep the queue pick, the provider start and the first output of

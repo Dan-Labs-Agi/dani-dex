@@ -12,10 +12,10 @@ import type { AgentService } from "../backend/agent/agent-service";
 import type { BrowserHost } from "../backend/browser/browser-host";
 import type { MailboxStore } from "../backend/stores/mailbox-store";
 import { type ArchiveOperationError, archiveCall, archiveFailure, archiveSync } from "./archive-effects";
-import type { ResourceMonitor } from "./resource-monitor";
+import type { ResourceMonitor } from "./lifecycle/resource-monitor";
+import { TraceFile } from "./lifecycle/trace-file";
 import type { StartAttemptsSummary } from "./start-attempts";
-import { TraceFile } from "./trace-file";
-import type { UpdateService } from "./update-service";
+import type { UpdateService } from "./updates/update-service";
 
 const execFileAsync = promisify(execFile);
 

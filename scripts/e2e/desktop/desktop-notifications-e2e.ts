@@ -116,7 +116,7 @@ plugin({
     }));
   },
 });
-const { RemoteServerManager } = await import("../../../src/main/remote-server-manager");
+const { RemoteServerManager } = await import("../../../src/main/remote-servers/remote-server-manager");
 const { createRendererForwarders } = await import("../../../src/main/renderer-forwarders");
 const { desktopShowsAgentEvent } = await import("../../../src/main/desktop-notifications");
 const { PushNotificationService } = await import("../../../src/main/push-notifications");

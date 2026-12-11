@@ -6,8 +6,8 @@ import { basename, dirname, join, resolve } from "node:path";
 import type { AgentProviderId, ManagedProviderId } from "@openbot/contracts/agent-providers";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
 import { chooseInstalledFirst, resolveCodexCli } from "../../../src/backend/process/cli";
-import { INSTALL_RECORD } from "../../../src/main/provider-runtime-descriptors";
-import { ProviderRuntimeManager } from "../../../src/main/provider-runtime-manager";
+import { INSTALL_RECORD } from "../../../src/main/providers/provider-runtime-descriptors";
+import { ProviderRuntimeManager } from "../../../src/main/providers/provider-runtime-manager";
 
 const OUT = resolve(import.meta.dirname, "../../../.openbot-build/provider-runtime-remove-e2e");
 const DAY_MS = 24 * 60 * 60 * 1000;

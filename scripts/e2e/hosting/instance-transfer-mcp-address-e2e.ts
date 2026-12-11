@@ -7,8 +7,8 @@ import { sourceText } from "@openbot/i18n/source";
 import { Effect } from "effect";
 import { unzipSync } from "fflate";
 import { loadCatalogPluginServers } from "../../../src/main/analytics-plugin-catalog";
-import { INSTANCE_TRANSFER_MANIFEST } from "../../../src/main/instance-transfer-manifest";
-import type { InstanceTransferOptions } from "../../../src/main/instance-transfer-service";
+import { INSTANCE_TRANSFER_MANIFEST } from "../../../src/main/files/instance-transfer-manifest";
+import type { InstanceTransferOptions } from "../../../src/main/files/instance-transfer-service";
 import { emptyInstanceTransferService } from "./instance-transfer-e2e-fixture";
 
 const run = Effect.runPromise;

@@ -184,7 +184,7 @@ An agent routine runs in the agent's own chat, unless its `runIn` is `thread` (m
 routines got `chat`, the place of runs before 0.61). Then it runs in its own side thread, the routine
 thread. The routine settings show a switch for it on this computer's host, and on a joined host with
 the optional `routine-run-place-v1` capability (`packages/contracts/src/team-protocol/routine-run-place-v1.ts`,
-host route `routeRoutineRunPlace` in `src/main/team-api/route-routine-run-place.ts`). The released
+host route `routeRoutineRunPlace` in `src/main/team-api/workflows/route-routine-run-place.ts`). The released
 routine routes and the `events-v1` and `routine-recovery-v1` routes do not carry `runIn`, so the remote
 adapters (main IPC for desktop, `@openbot/team-client` for `/app`) read the places on their own list
 route and send a change to the set route after the save. Any member reads the places of an agent that
@@ -202,7 +202,7 @@ Routines list and the routine chat card show "Paused by its 8:00 AM run" (#10048
 that pauses its routine and then reports a failure turns it on again, and that change clears the reason.
 A joined host serves the reasons on the optional `routine-pause-reasons-v1` capability
 (`packages/contracts/src/team-protocol/routine-pause-reasons-v1.ts`, host route `routeRoutinePauseReasons`
-in `src/main/team-api/route-routine-pause-reasons.ts`), which the remote adapters merge into their lists
+in `src/main/team-api/workflows/route-routine-pause-reasons.ts`), which the remote adapters merge into their lists
 as they merge the run places. A client of an older host shows only "Paused".
 `AgentTasks.routineThread` makes the thread on the first run in a thread, with the routine's name as its title and `routine_id` set
 (migration 54; a unique index keeps one thread for each routine of an agent, also when it is
@@ -264,8 +264,8 @@ the chat. A restart during a run marks the run interrupted: the session is not s
 
 ## Routine calendar feed
 
-`src/main/routine-feed-server.ts` is a loopback HTTP listener that serves the routines of this
-computer as an iCalendar feed (`src/main/routine-feed-ics.ts`) for Server Settings > Routines. It
+`src/main/routines/routine-feed-server.ts` is a loopback HTTP listener that serves the routines of this
+computer as an iCalendar feed (`src/main/routines/routine-feed-ics.ts`) for Server Settings > Routines. It
 runs only after the user makes a feed URL, and binds `127.0.0.1`. The URL is
 `/routines/<token>.ics`, with an optional `?agent=<id>`: a calendar app cannot send a header, so the
 token is in the path. `<userData>/openbot-routine-feed-v1.json` keeps the token, encrypted with the
@@ -636,7 +636,7 @@ colour. A hue change without a colour removes the colour too.
 
 The released Team API codecs remove `avatarColor`. A joined desktop and the web client use the
 optional `agent-colors-v1` capability (`packages/contracts/src/team-protocol/agent-colors-v1.ts`,
-protocol 9 only). Host route `routeAgentColors` (`src/main/team-api/route-agent-colors.ts`):
+protocol 9 only). Host route `routeAgentColors` (`src/main/team-api/agents/route-agent-colors.ts`):
 
 - `POST /v1/agent-colors` gives `{agents: [{agentId, color}]}` for the agents that the member can
   see. An agent that is not in the list draws its hue.
@@ -666,7 +666,7 @@ has an optional `chatColor` that comes from the member's account.
 The released Team API codecs remove `chatColor` from agents, `/v1/members` and presence. A joined
 desktop and the web client use the optional `chat-colors-v1` capability
 (`packages/contracts/src/team-protocol/chat-colors-v1.ts`, protocol 9 only). Host route
-`routeChatColors` (`src/main/team-api/route-chat-colors.ts`):
+`routeChatColors` (`src/main/team-api/conversation/route-chat-colors.ts`):
 
 - `POST /v1/chat-colors` gives `{agents: [{agentId, color}], members: [{memberId, color}]}`: the
   agents that the member can see, and all members (at most 100).
@@ -807,7 +807,7 @@ that task's own transcript, as the main chat does; channel threads still get non
 
 A joined desktop, the web client and the mobile app reach the tasks of a server through the optional `agent-tasks-v1`
 capability (`packages/contracts/src/team-protocol/agent-tasks-v1.ts`, host route
-`src/main/team-api/route-agent-tasks.ts`). Its routes are `POST /v1/agent-tasks/{list,read,start,send,stop,close,reopen}`
+`src/main/team-api/agents/route-agent-tasks.ts`). Its routes are `POST /v1/agent-tasks/{list,read,start,send,stop,close,reopen}`
 with the ids in the body. A member who can send a message to the agent can use them; no role is
 checked, and the member is the sender of a start and of a message. A hidden agent, or one that the
 peer cannot see, answers 404. A start and a message carry text only, and "Run in new thread" stays local.
@@ -816,11 +816,11 @@ The host sends the task events (`agent-tasks-changed`, `agent-task-conversation`
 `agent-task-conversation-delta`) in their local shape, only to a peer with the capability, and not
 for a hidden agent. The optional `agent-threads-v1` capability
 (`packages/contracts/src/team-protocol/agent-threads-v1.ts`, host route
-`src/main/team-api/route-agent-threads.ts`) adds `POST /v1/agent-threads/{rename,delete}` with the
+`src/main/team-api/agents/route-agent-threads.ts`) adds `POST /v1/agent-threads/{rename,delete}` with the
 agent and task ids in the body. They need the `chat` agent level; a hidden agent answers 404. A server
 with only `agent-tasks-v1` shows threads with no rename or delete. The optional `agent-thread-reads-v1`
 capability (`packages/contracts/src/team-protocol/agent-thread-reads-v1.ts`, host route
-`routeAgentThreadReads` in `src/main/team-api/route-agent-threads.ts`) adds `POST /v1/agent-threads/{reads,read}`: the member's read
+`routeAgentThreadReads` in `src/main/team-api/agents/route-agent-threads.ts`) adds `POST /v1/agent-threads/{reads,read}`: the member's read
 mark of each open side thread, and a move of one. The marks are rows of `projection_thread_reads`
 under the side thread's own `threadId`, so the member's devices share them and no migration was
 needed. A desktop marks the open thread read while its window has focus (`markTaskRead` over IPC, or
@@ -842,14 +842,14 @@ a mark moves; a client reads the marks again when `agent-tasks-changed` arrives 
 last change moved (not for a progress line), or a screen that
 shows them opens. The optional `agent-thread-files-v1` capability
 (`packages/contracts/src/team-protocol/agent-thread-files-v1.ts`, host route `routeAgentThreadFiles` in
-`src/main/team-api/route-agent-threads.ts`) adds `POST /v1/agent-threads/{start-with-files,send-with-files}`:
+`src/main/team-api/agents/route-agent-threads.ts`) adds `POST /v1/agent-threads/{start-with-files,send-with-files}`:
 a start or a message with up to 10 attachment drafts that the member uploaded with `POST /v1/attachments`,
 and text that can be empty. The answers are the frozen `agent-tasks-v1` task and receipt. The team client
 uses these routes only for a message with files, so a message without files still works on an older host.
 A joined desktop refuses files for a server without the capability with `error.backend.threadRemoteUnsupported`,
 and the phone shows the plus in the thread composer only on a server that has it. The optional
 `agent-thread-replies-v1` capability (`packages/contracts/src/team-protocol/agent-thread-replies-v1.ts`, host
-route `routeAgentThreadReplies` in `src/main/team-api/route-agent-threads.ts`) adds
+route `routeAgentThreadReplies` in `src/main/team-api/agents/route-agent-threads.ts`) adds
 `POST /v1/agent-threads/send-reply`: a message to a side thread with `replyToMessageId`, text, and up to 10
 attachment drafts. The answer is the frozen `agent-tasks-v1` receipt. The host keeps the reply on the delivery,
 as for the main chat; the agent's prompt and the thread quote the message when the thread has it, and the host
@@ -857,7 +857,7 @@ does not refuse an id that the thread does not have. The team client and a joine
 a reply. Desktop and the web show Reply on a side thread message only on this computer or on a server with the
 capability; the phone does not reply in a thread. The optional
 `agent-thread-branches-v1` capability (`packages/contracts/src/team-protocol/agent-thread-branches-v1.ts`, host
-route `routeAgentThreadBranches` in `src/main/team-api/route-agent-threads.ts`) adds
+route `routeAgentThreadBranches` in `src/main/team-api/agents/route-agent-threads.ts`) adds
 `POST /v1/agent-threads/{branch,branches}`. `branch` takes `{agentId, taskId|null, messageId, requestId}`, needs
 the `chat` agent level as a start does, and answers the frozen `agent-tasks-v1` task with its `branch` link. The
 member is the reader of the copy. A source or message that is not there is 404; a running source or the open-thread
@@ -869,7 +869,7 @@ that they do not know. A server without the capability does not show "Branch fro
 refuses a branch with `error.backend.branchRemoteUnsupported`. The phone does not branch. A thread read has the
 newest 100 messages of the thread. The optional `agent-thread-pages-v1` capability
 (`packages/contracts/src/team-protocol/agent-thread-pages-v1.ts`, host route `routeAgentThreadPages` in
-`src/main/team-api/route-agent-threads.ts`) adds `POST /v1/agent-threads/read-older` with
+`src/main/team-api/agents/route-agent-threads.ts`) adds `POST /v1/agent-threads/read-older` with
 `{agentId, taskId, beforeMessageId, limit}`. It answers `{conversation, hasOlder}`: the messages from before that message, oldest first, in the
 frozen `agent-tasks-v1` conversation shape. The page has whole turns: the host adds turns until it has
 `limit` (0 to 100) messages or the next turn does not fit, so it can have more or fewer than `limit`, and
@@ -881,7 +881,7 @@ messages" when the thread has more; a new conversation of the thread keeps the p
 newest messages. The Tasks rail page and the phone do not read older pages. The `agent-tasks-v1` list has at most
 50 tasks, the open ones first, then the newest archived ones. The optional `agent-archived-threads-v1` capability
 (protocol 10 only) (`packages/contracts/src/team-protocol/agent-archived-threads-v1.ts`, host route `routeAgentArchivedThreads` in
-`src/main/team-api/route-agent-threads.ts`) adds `POST /v1/agent-threads/list-archived` with
+`src/main/team-api/agents/route-agent-threads.ts`) adds `POST /v1/agent-threads/list-archived` with
 `{agentId, before: {updatedAt, threadId} | null}`. It answers `{tasks, hasMore}`: up to 50 archived tasks after
 `before`, in the order of the list (the latest `updatedAt` first, then `threadId`), in the frozen `agent-tasks-v1`
 task shape, each with `state: "closed"` (#7204). `before: null` starts at the newest archived task. A member who can
@@ -1539,7 +1539,7 @@ the providers that are off belong to the app, not to a server, so they are not i
 The file has `openbot-transfer.json` at its root, `agents/<key>/` folders (`avatar.<ext>`,
 `skills/<slug>/` and `workspace/`), and `shared/` for `~/dani-dex/Shared`. The manifest is
 `{ format: "openbot-instance-transfer", version: 1, source, agents, settings, shared, signedIn }`.
-`src/main/instance-transfer-manifest.ts` writes and reads it with Effect `Schema`; it is a contract
+`src/main/files/instance-transfer-manifest.ts` writes and reads it with Effect `Schema`; it is a contract
 between app versions, so add only optional fields and raise `version` for a change of meaning. A file
 with a higher `version` is refused. An invalid agent is left out with a warning and the others are
 offered; invalid settings are left out the same way.
@@ -1570,7 +1570,7 @@ chat history.
 
 Fields added after version 1 shipped are optional, so an older app ignores them:
 
-- `agents[].preferences` (`src/main/instance-transfer-preferences.ts`): access, Computer Use, the agent
+- `agents[].preferences` (`src/main/files/instance-transfer-preferences.ts`): access, Computer Use, the agent
   defaults, fast mode, backup models, hidden state (`hidden`, with `hiddenWorks` from an app that keeps
   a hidden agent at work), and the owner's notification level, pin and
   approval choice, plus the names of the agent's API keys and the count of its outside folders. A file
@@ -1586,7 +1586,7 @@ Fields added after version 1 shipped are optional, so an older app ignores them:
 - `agents[].webhookRoutines`, `channels[].webhookRoutines`: routines that a webhook starts, with their
   event type and filters. The import saves each one through `HostEventsService`, which gives it a new
   address and secret, and a warning tells the user to give them to the sender.
-- `settings.workflows` (`src/main/instance-transfer-workflows.ts`): each workflow's graph, with an
+- `settings.workflows` (`src/main/files/instance-transfer-workflows.ts`): each workflow's graph, with an
   agent step and a channel output named by key. A messaging connection is left empty and the
   workflow is marked `relink`; a webhook trigger needs a new address, which the user makes in the
   workflow, because its secret shows only once.
@@ -1595,7 +1595,7 @@ Fields added after version 1 shipped are optional, so an older app ignores them:
 - With "Include chat history" (`includeHistory`, this computer's server only; `instance-transfer-v1`
   does not carry it), `agents[].history` names `agents/<key>/history/index.json`, which lists the
   agent's own chat and side threads (title, title source, origin, archived state, routine key) and the
-  files of their messages. Messages are in JSON parts of 200 (`src/main/instance-transfer-history.ts`)
+  files of their messages. Messages are in JSON parts of 200 (`src/main/files/instance-transfer-history.ts`)
   without queue state or reactions; a sender agent is named by its key. `channels[].messages` names
   the parts of a channel's shown messages; their file cards stay behind.
 
@@ -1609,7 +1609,7 @@ messages go through `ChannelStore.update`, so their `channel.changed` events kee
 id and no task, and the person who exported becomes the person who imports. Imported chats and
 channels are marked read for the importing person.
 
-`InstanceTransferService` (`src/main/instance-transfer-service.ts`) writes the archive one file at a
+`InstanceTransferService` (`src/main/files/instance-transfer-service.ts`) writes the archive one file at a
 time, stored and not compressed, to `<name>.zip.part`, and renames it when it is complete. Import uses
 the same reader and checks as the agent import (`src/main/agent-archive.ts`): the file stays under a
 single-use token with the SHA-256 of its central directory, under 2 GB and 50,000 files, because the

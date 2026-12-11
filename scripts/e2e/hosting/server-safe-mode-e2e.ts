@@ -92,14 +92,16 @@ plugin({
 
 const { TEAM_STORE_FILE, TeamStore } = await import("../../../src/main/team-store");
 const { handleServerSafeModeRequest, refuseServerSafeModeUpgrade } = await import(
-  "../../../src/main/team-api/server-safe-mode-api"
+  "../../../src/main/team-api/hosting/server-safe-mode-api"
 );
 const { TeamWebRtcBridge } = await import("../../../src/main/team-webrtc-bridge");
 const { TeamWebRtcHostPeer } = await import("../../../src/main/team-webrtc-host-peer");
 const { RemoteWorkflowError } = await import("../../../src/main/remote-service-effects");
-const { RemoteServerClient } = await import("../../../src/main/remote-server-client");
-const { RemoteProtocolError } = await import("../../../src/main/remote-server-errors");
-const { classifyRemoteConnectionError } = await import("../../../src/main/remote-server-connection-status");
+const { RemoteServerClient } = await import("../../../src/main/remote-servers/remote-server-client");
+const { RemoteProtocolError } = await import("../../../src/main/remote-servers/remote-server-errors");
+const { classifyRemoteConnectionError } = await import(
+  "../../../src/main/remote-servers/remote-server-connection-status"
+);
 
 interface Step {
   name: string;

@@ -12,8 +12,8 @@ import type { PreparedBrowserSecret } from "../../../src/backend/browser/browser
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
 import type { RequestId } from "../../../src/backend/protocol";
 import { CodexAppServerClient } from "../../../src/backend/providers/app-server-client";
-import { VaultService } from "../../../src/main/vault-service";
-import { VaultStore } from "../../../src/main/vault-store";
+import { VaultService } from "../../../src/main/vault/vault-service";
+import { VaultStore } from "../../../src/main/vault/vault-store";
 
 const OUT = resolve(import.meta.dirname, "../../../.openbot-build/browser-takeover-deadline-e2e");
 const AGENT = "agent-1";

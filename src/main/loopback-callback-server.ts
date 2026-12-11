@@ -2,7 +2,7 @@ import { createServer, type IncomingMessage, type Server } from "node:http";
 import type { Socket } from "node:net";
 import type { AppTextKey } from "@openbot/i18n";
 import { createOpenBotLogger } from "@openbot/logging";
-import { callbackPage } from "./callback-page";
+import { callbackPage } from "./account/callback-page";
 import type { LanguageService } from "./language-service";
 import { listenLoopback, listenLoopbackExact } from "./listen-loopback";
 

@@ -4,8 +4,8 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
 import { writeJsonFileAtomically } from "../../../src/backend/lib/atomic-json-file";
-import { RemoteServerStore } from "../../../src/main/remote-server-store";
-import { emptyStoredRemoteServers } from "../../../src/main/remote-server-stored-shape";
+import { RemoteServerStore } from "../../../src/main/remote-servers/remote-server-store";
+import { emptyStoredRemoteServers } from "../../../src/main/remote-servers/remote-server-stored-shape";
 import { TeamStore } from "../../../src/main/team-store";
 
 const ROOT = resolve(import.meta.dirname, "../../..");

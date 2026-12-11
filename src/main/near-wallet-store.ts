@@ -5,7 +5,7 @@ import { Effect, Result, Semaphore } from "effect";
 import { z } from "zod";
 import { writeJsonFileAtomically } from "../backend/lib/atomic-json-file";
 import { NearOperationError, nearCall, nearDecode, nearFailure, toNearOperationError } from "./near-wallet-effects";
-import type { SecretCipher } from "./provider-credential-store";
+import type { SecretCipher } from "./providers/provider-credential-store";
 
 const ownerSchema = z.object({
   type: z.literal("passkey"),

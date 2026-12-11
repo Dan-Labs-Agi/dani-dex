@@ -614,7 +614,7 @@ import { resolveSharedFile as resolveSharedFileOnDisk } from "../../../src/backe
 import { LIBRARY_FOLDERS_FILE, LibraryFoldersStore } from "../../../src/backend/stores/library-folders-store";
 import { MailboxStore } from "../../../src/backend/stores/mailbox-store";
 import { TeamChatStore } from "../../../src/backend/stores/team-chat-store";
-import { HostAccountActivity } from "../../../src/main/account-activity-reporter";
+import { HostAccountActivity } from "../../../src/main/account/account-activity-reporter";
 import type { AgentAccessState } from "../../../src/main/agent-access-store";
 import { createAgentDefaultsPreferenceStore } from "../../../src/main/agent-defaults-preference-store";
 import { createAgentDefaultsSettings } from "../../../src/main/agent-defaults-settings";
@@ -623,13 +623,8 @@ import { createAgentHostSettings } from "../../../src/main/agent-host-settings";
 import { AgentImportService } from "../../../src/main/agent-import-service";
 import { createAgentInstructionsFiles } from "../../../src/main/agent-instructions-files";
 import { AgentNotificationLevelStore } from "../../../src/main/agent-notification-level-store";
-import {
-  type BitwardenCliRunner,
-  BitwardenConnectorService,
-  BitwardenKeyIdBackfillError,
-} from "../../../src/main/bitwarden-connector-service";
-import { BitwardenConnectorStore } from "../../../src/main/bitwarden-connector-store";
-import { createBrowserProfileService } from "../../../src/main/browser-profile-service";
+import { SidebarPinStore } from "../../../src/main/appearance/sidebar-pin-store";
+import { createBrowserProfileService } from "../../../src/main/browser/browser-profile-service";
 import { BrowsingMemoryPreferenceStore } from "../../../src/main/browsing-memory-preference-store";
 import { BusyMessageModePreferenceStore } from "../../../src/main/busy-message-mode-preference-store";
 import {
@@ -637,29 +632,21 @@ import {
   createCacheExpiryCompactionPreferenceStore,
 } from "../../../src/main/cache-expiry-compaction-preference-store";
 import { createChannelFolders } from "../../../src/main/channel-folders";
-import {
-  claudeCompactWindowControl,
-  createClaudeCompactWindowPreferenceStore,
-} from "../../../src/main/claude-compact-window-preference-store";
-import {
-  claudeUserSetupControl,
-  createClaudeUserSetupPreferenceStore,
-} from "../../../src/main/claude-user-setup-preference-store";
 import { ClientBrowserHub } from "../../../src/main/client-browser-hub";
 import { createCustomProviderChanges } from "../../../src/main/custom-provider-changes";
 import { CustomProviderStore } from "../../../src/main/custom-provider-store";
-import { githubSkillSource } from "../../../src/main/github-skill-source";
-import type { HostEventsApi } from "../../../src/main/host-events-api";
-import { HostSignalHomeService, SIGNAL_HOME_PREFERENCE_FILE } from "../../../src/main/host-signal-home";
-import { HostTurnLimitsPreferenceStore } from "../../../src/main/host-turn-limits-preference-store";
-import { HostVoiceModelService, type VoiceModels } from "../../../src/main/host-voice-model";
 import {
   INSTANCE_TRANSFER_FORMAT,
   INSTANCE_TRANSFER_MANIFEST,
   INSTANCE_TRANSFER_VERSION,
-} from "../../../src/main/instance-transfer-manifest";
+} from "../../../src/main/files/instance-transfer-manifest";
+import { githubSkillSource } from "../../../src/main/github-skill-source";
+import type { HostEventsApi } from "../../../src/main/hosting/host-events-api";
+import { HostSignalHomeService, SIGNAL_HOME_PREFERENCE_FILE } from "../../../src/main/hosting/host-signal-home";
+import { HostTurnLimitsPreferenceStore } from "../../../src/main/hosting/host-turn-limits-preference-store";
+import { HostVoiceModelService, type VoiceModels } from "../../../src/main/hosting/host-voice-model";
 import { LibraryFoldersService, type LibraryFoldersSources } from "../../../src/main/library-folders-service";
-import { MachineAlertMonitor, MachineAlertPreferenceStore } from "../../../src/main/machine-alerts";
+import { MachineAlertMonitor, MachineAlertPreferenceStore } from "../../../src/main/lifecycle/machine-alerts";
 import {
   createMediaApprovalCreditsPreferenceStore,
   mediaApprovalCreditsControl,
@@ -668,20 +655,27 @@ import { MemoryReviewPreferenceStore } from "../../../src/main/memory-review-pre
 import { ModelReleaseCatalog, ModelVisibility } from "../../../src/main/model-visibility";
 import type { PasswordManagerDriver } from "../../../src/main/password-managers/driver";
 import { PasswordManagersService } from "../../../src/main/password-managers/password-managers-service";
-import { ProviderAccountsHost } from "../../../src/main/provider-accounts-host";
-import { ProviderCredentialStore } from "../../../src/main/provider-credential-store";
+import {
+  claudeCompactWindowControl,
+  createClaudeCompactWindowPreferenceStore,
+} from "../../../src/main/providers/claude-compact-window-preference-store";
+import {
+  claudeUserSetupControl,
+  createClaudeUserSetupPreferenceStore,
+} from "../../../src/main/providers/claude-user-setup-preference-store";
+import { ProviderAccountsHost } from "../../../src/main/providers/provider-accounts-host";
+import { ProviderCredentialStore } from "../../../src/main/providers/provider-credential-store";
 import {
   createProviderEnvironmentPreferenceStore,
   providerEnvironmentControl,
   providerEnvironmentSecret,
-} from "../../../src/main/provider-environment-store";
+} from "../../../src/main/providers/provider-environment-store";
 import { RemoteChatContentPreferenceStore } from "../../../src/main/remote-chat-content-preference-store";
 import { downloadTransferInParts, uploadTransferInParts } from "../../../src/main/remote-instance-transfer-chunks";
-import { RemoteRequestError } from "../../../src/main/remote-server-errors";
+import { RemoteRequestError } from "../../../src/main/remote-servers/remote-server-errors";
 import { RemoteWorkflowError } from "../../../src/main/remote-service-effects";
-import { SidebarPinStore } from "../../../src/main/sidebar-pin-store";
-import { SkillLearningPreferenceStore } from "../../../src/main/skill-learning-preference-store";
-import { SkillMarketplaceFailure, SkillMarketplaceService } from "../../../src/main/skill-marketplace-service";
+import { SkillLearningPreferenceStore } from "../../../src/main/skills/skill-learning-preference-store";
+import { SkillMarketplaceFailure, SkillMarketplaceService } from "../../../src/main/skills/skill-marketplace-service";
 import type {
   TeamApiAgentAccess,
   TeamApiAgents,
@@ -694,13 +688,19 @@ import type {
   TeamApiRoutineRunPlaces,
   TeamApiVoiceTranscription,
 } from "../../../src/main/team-api/dependencies";
-import { isPeerHiddenProvider } from "../../../src/main/team-api/provider-visibility";
+import { isPeerHiddenProvider } from "../../../src/main/team-api/providers/provider-visibility";
 import { WEBRTC_FRAME_BODY_BUDGET } from "../../../src/main/team-api/request-helpers";
 import { TeamApiServer } from "../../../src/main/team-api-server";
 import { TeamStore } from "../../../src/main/team-store";
-import { VaultService } from "../../../src/main/vault-service";
-import { VaultStore } from "../../../src/main/vault-store";
-import { VoiceOperationError } from "../../../src/main/voice-model-service";
+import {
+  type BitwardenCliRunner,
+  BitwardenConnectorService,
+  BitwardenKeyIdBackfillError,
+} from "../../../src/main/vault/bitwarden-connector-service";
+import { BitwardenConnectorStore } from "../../../src/main/vault/bitwarden-connector-store";
+import { VaultService } from "../../../src/main/vault/vault-service";
+import { VaultStore } from "../../../src/main/vault/vault-store";
+import { VoiceOperationError } from "../../../src/main/voice/voice-model-service";
 import { emptyInstanceTransferService } from "./instance-transfer-e2e-fixture";
 import { field, type Json, list, objectKeys, parseJson } from "./team-api-routes-json";
 

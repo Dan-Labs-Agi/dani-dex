@@ -11,8 +11,8 @@ import {
   developmentInstanceIdForWorktree,
   developmentUserDataName,
   readDevelopmentInstanceId,
-} from "../../src/main/development-profile";
-import { developmentRemoteConnectionPath } from "../../src/main/development-runtime-directory";
+} from "../../src/main/development/development-profile";
+import { developmentRemoteConnectionPath } from "../../src/main/development/development-runtime-directory";
 import { resolvePackageBin } from "../build/package-bin";
 import {
   type DevInstanceRecord,

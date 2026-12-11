@@ -61,10 +61,10 @@ import {
   releaseWhenNotificationGone,
   showRetainedNotification,
 } from "./desktop-notifications";
-import type { HostService } from "./host-service";
+import type { HostService } from "./hosting/host-service";
 import { withLocalHostSummary } from "./ipc/team-handlers";
-import { decodeAgentSummaries, decodeHiddenAgentsFromHost } from "./remote-agent-decoding";
-import type { RemoteServerManager } from "./remote-server-manager";
+import { decodeAgentSummaries, decodeHiddenAgentsFromHost } from "./remote-servers/remote-agent-decoding";
+import type { RemoteServerManager } from "./remote-servers/remote-server-manager";
 import { sendToRenderer } from "./renderer-ipc";
 
 type NotifyLevel = (

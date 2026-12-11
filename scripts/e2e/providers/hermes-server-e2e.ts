@@ -33,7 +33,7 @@ async function install(): Promise<void> {
   const { Effect } = await import("effect");
   const { runCauseEffect } = await import("../../../src/backend/effect-boundary");
   const { requireProviderDriver } = await import("../../../src/backend/providers/provider-drivers");
-  const { HermesInstaller } = await import("../../../src/main/hermes-installer");
+  const { HermesInstaller } = await import("../../../src/main/providers/hermes-installer");
   const driver = requireProviderDriver("hermes");
   const installer: InstanceType<typeof HermesInstaller> = new HermesInstaller({
     downloadRoot: join(tmpdir(), "hermes-downloads"),

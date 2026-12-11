@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { Effect } from "effect";
 import { z } from "zod";
-import { MessagingCredentialStore } from "../../../src/main/messaging-credential-store";
+import { MessagingCredentialStore } from "../../../src/main/integrations/messaging-credential-store";
 
 const OUT = resolve(import.meta.dirname, "../../../.openbot-build/messaging-unreadable-credentials-e2e");
 const root = await mkdtemp(join(tmpdir(), "openbot-messaging-unreadable-"));

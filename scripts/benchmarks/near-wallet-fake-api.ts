@@ -15,7 +15,7 @@ import { createServer, type IncomingMessage, type Server, type ServerResponse } 
 import { z } from "zod";
 import type { NearGatewayOwner, NearIntentsGateway } from "../../src/main/near-intents-gateway";
 import { NEAR_SIGNING_PATH } from "../../src/main/near-wallet-signing";
-import type { SecretCipher } from "../../src/main/provider-credential-store";
+import type { SecretCipher } from "../../src/main/providers/provider-credential-store";
 
 export const PAGE_ORIGIN = "https://accounts.e2e.invalid";
 export const PARTNER_KEY = `nia_e2e_${randomBytes(24).toString("hex")}`;

@@ -54,7 +54,7 @@ import { OpenBotDatabase } from "../../../src/backend/openbot-database";
 import { AgentStore } from "../../../src/backend/stores/agent-store";
 import { MailboxStore } from "../../../src/backend/stores/mailbox-store";
 import { SidebarLayoutStore } from "../../../src/backend/stores/sidebar-layout-store";
-import { SidebarPinStore } from "../../../src/main/sidebar-pin-store";
+import { SidebarPinStore } from "../../../src/main/appearance/sidebar-pin-store";
 import type { TeamApiBrowser } from "../../../src/main/team-api/dependencies";
 
 const OUT = resolve(import.meta.dirname, "../../../.openbot-build/watch-relay-host-e2e");
@@ -106,11 +106,17 @@ plugin({
 });
 const { TeamApiServer } = await import("../../../src/main/team-api-server");
 const { TeamStore } = await import("../../../src/main/team-store");
-const { CentralAuthManager } = await import("../../../src/main/central-auth-manager");
-const { WatchRelayService } = await import("../../../src/main/watch-relay-service");
-const { visibleWatchChannels, WatchRelayCommands } = await import("../../../src/main/watch-relay-commands");
-const { createWatchRelayWantedStore, loadWatchRelayKey } = await import("../../../src/main/watch-relay-key");
-const { WatchWidgetPushFailure, WatchWidgetPushService } = await import("../../../src/main/watch-widget-push");
+const { CentralAuthManager } = await import("../../../src/main/account/central-auth-manager");
+const { WatchRelayService } = await import("../../../src/main/integrations/watch-relay-service");
+const { visibleWatchChannels, WatchRelayCommands } = await import(
+  "../../../src/main/integrations/watch-relay-commands"
+);
+const { createWatchRelayWantedStore, loadWatchRelayKey } = await import(
+  "../../../src/main/integrations/watch-relay-key"
+);
+const { WatchWidgetPushFailure, WatchWidgetPushService } = await import(
+  "../../../src/main/integrations/watch-widget-push"
+);
 
 interface Step {
   name: string;

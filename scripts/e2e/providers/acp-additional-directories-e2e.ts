@@ -5,7 +5,7 @@ import { join, resolve } from "node:path";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
 import type { AgentClient } from "../../../src/backend/providers/agent-client";
 import { requireProviderDriver } from "../../../src/backend/providers/provider-drivers";
-import { CustomAgentStore } from "../../../src/main/custom-agent-store";
+import { CustomAgentStore } from "../../../src/main/providers/custom-agent-store";
 import { installFakeAgent, readJsonl, runTurn, startThread, stopClients, xorCipher } from "../../provider-fakes/host";
 
 const OUT = resolve(import.meta.dirname, "../../../.openbot-build/acp-additional-directories-e2e");

@@ -149,7 +149,7 @@ import { workflowScheduleDueAt } from "../../../src/backend/workflows/workflow-t
 import { createWorkflows, type WorkflowsHandle } from "../../../src/backend/workflows/workflows";
 import { LibraryFoldersService } from "../../../src/main/library-folders-service";
 import type { TeamApiBrowser } from "../../../src/main/team-api/dependencies";
-import { createWorkflowFileExporter } from "../../../src/main/workflow-file-export";
+import { createWorkflowFileExporter } from "../../../src/main/workflows/workflow-file-export";
 
 const OUT = resolve(import.meta.dirname, "../../../.openbot-build/workflow-team-api-e2e");
 let sunraSignedIn = false;

@@ -9,7 +9,10 @@ import { type AgentAnalytics, analyticsRange } from "@openbot/contracts/ipc";
 import { type DynamicRecord, isDynamicRecord } from "@openbot/contracts/runtime-values";
 import { createOpenBotLogger, toLogValue } from "@openbot/logging";
 import { type Browser, chromium, type Page } from "playwright-core";
-import { developmentInstanceIdForWorktree, developmentUserDataName } from "../../../src/main/development-profile";
+import {
+  developmentInstanceIdForWorktree,
+  developmentUserDataName,
+} from "../../../src/main/development/development-profile";
 import { resolveDevelopmentAppDataRoot } from "../../dev/development-state-paths";
 import { NO_SCALE } from "../../dev/seed-dev-scale";
 import { seedDevelopmentState } from "../../dev/seed-dev-state";

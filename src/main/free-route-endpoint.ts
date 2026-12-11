@@ -12,7 +12,7 @@ export type FreeRouteSource = (typeof FREE_ROUTE_SOURCES)[number];
 /** The summary shows header names, not values, so the choice is carried by the name: x-dani-free-source-opencode. */
 const FREE_ROUTE_SOURCE_HEADER_PREFIX = "x-dani-free-source-";
 
-/** The port src/main/dani-hosted-proxy.ts binds: the endpoint and the listener are one address. */
+/** The port src/main/providers/dani-hosted-proxy.ts binds: the endpoint and the listener are one address. */
 const DEFAULT_FREE_ROUTE_URL = "http://127.0.0.1:4191/v1";
 /** Dani Two is the cloud pool: the keyed freeai accounts live behind the gateway, never on this machine. */
 const DEFAULT_FREE_ROUTE_CLOUD_URL = "https://auth.dani.danlab.dev/v1/free-pool";

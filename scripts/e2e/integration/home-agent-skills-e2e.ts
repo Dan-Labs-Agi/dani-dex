@@ -9,7 +9,7 @@ import { developerInstructions } from "../../../src/backend/agent/instructions/d
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
 import { ClaudeAgentClient } from "../../../src/backend/providers/claude/claude-client";
 import { listHomeSkills } from "../../../src/backend/skills/home-skills";
-import { listHomeFolderSkills } from "../../../src/main/skill-folder-discovery";
+import { listHomeFolderSkills } from "../../../src/main/skills/skill-folder-discovery";
 
 const SIGN_IN_TOKEN = "e2e-sign-in-token";
 const OUT = resolve(import.meta.dirname, "../../../.openbot-build/home-agent-skills-e2e");

@@ -153,9 +153,9 @@ plugin({
     }));
   },
 });
-const { RemoteServerManager } = await import("../../../src/main/remote-server-manager");
+const { RemoteServerManager } = await import("../../../src/main/remote-servers/remote-server-manager");
 const { createRendererForwarders } = await import("../../../src/main/renderer-forwarders");
-const { HostService } = await import("../../../src/main/host-service");
+const { HostService } = await import("../../../src/main/hosting/host-service");
 const { TeamApiServer } = await import("../../../src/main/team-api-server");
 const { TeamStore } = await import("../../../src/main/team-store");
 const { BrowserWindow } = await import("electron");

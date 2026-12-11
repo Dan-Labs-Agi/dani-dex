@@ -17,8 +17,8 @@ import type {
   FeedbackWithdrawResult,
 } from "../backend/agent/tools/openbot-tool-router";
 import { type ToolOperationFailed, toToolOperationFailed } from "../backend/agent/tools/tool-operation";
-import type { CentralAuthOperationError } from "./central-auth-effects";
-import { authApiErrorCode, authApiRateLimit } from "./central-auth-manager";
+import type { CentralAuthOperationError } from "./account/central-auth-effects";
+import { authApiErrorCode, authApiRateLimit } from "./account/central-auth-manager";
 
 const logger = createOpenBotLogger("feedback");
 

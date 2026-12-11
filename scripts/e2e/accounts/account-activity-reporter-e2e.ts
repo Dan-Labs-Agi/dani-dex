@@ -1,7 +1,7 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { Effect } from "effect";
-import { AccountActivityReporter, HostAccountActivity } from "../../../src/main/account-activity-reporter";
+import { AccountActivityReporter, HostAccountActivity } from "../../../src/main/account/account-activity-reporter";
 
 const ROOT = resolve(import.meta.dirname, "../../..");
 const OUT = join(ROOT, ".openbot-build", "account-activity-reporter-e2e");

@@ -3,10 +3,10 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Effect } from "effect";
 import { app } from "electron";
+import { type MainLoopStallProfile, ResourceMonitor } from "../../../src/main/lifecycle/resource-monitor";
+import { StatementTimings } from "../../../src/main/lifecycle/resource-summary";
+import { TraceFile } from "../../../src/main/lifecycle/trace-file";
 import { MainLoopProfiler, summarizeCpuProfile } from "../../../src/main/main-loop-profile";
-import { type MainLoopStallProfile, ResourceMonitor } from "../../../src/main/resource-monitor";
-import { StatementTimings } from "../../../src/main/resource-summary";
-import { TraceFile } from "../../../src/main/trace-file";
 
 function argument(name: string): string {
   const value = process.argv.find((item) => item.startsWith(`--${name}=`));

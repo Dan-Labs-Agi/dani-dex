@@ -9,7 +9,7 @@ import type { AgentSummary } from "@openbot/contracts/ipc";
 import { sourceText } from "@openbot/i18n/source";
 import { Effect } from "effect";
 import { type AgentImportAgents, AgentImportService } from "../../../src/main/agent-import-service";
-import { LocalSkillLibrary } from "../../../src/main/local-skill-library";
+import { LocalSkillLibrary } from "../../../src/main/skills/local-skill-library";
 
 const run = Effect.runPromise;
 const root = await mkdtemp(join(tmpdir(), "openbot-import-large-"));

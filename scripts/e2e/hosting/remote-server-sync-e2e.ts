@@ -67,15 +67,15 @@ import { WorkflowRunStore } from "../../../src/backend/workflows/workflow-run-st
 import { WorkflowStore } from "../../../src/backend/workflows/workflow-store";
 import { workflowScheduleDueAt } from "../../../src/backend/workflows/workflow-triggers";
 import { createWorkflows, type WorkflowsHandle } from "../../../src/backend/workflows/workflows";
+import { SidebarPinStore } from "../../../src/main/appearance/sidebar-pin-store";
 import {
   decodeAgentSummaries,
   decodeQueueSnapshot,
   decodeRoutines,
   decodeSidebarPinsFromHost,
-} from "../../../src/main/remote-agent-decoding";
-import { addRemotePreviewUrls, parseRemoteAvatarUrl } from "../../../src/main/remote-server-urls";
+} from "../../../src/main/remote-servers/remote-agent-decoding";
+import { addRemotePreviewUrls, parseRemoteAvatarUrl } from "../../../src/main/remote-servers/remote-server-urls";
 import type { RemoteWorkflowError } from "../../../src/main/remote-service-effects";
-import { SidebarPinStore } from "../../../src/main/sidebar-pin-store";
 import type { TeamApiBrowser } from "../../../src/main/team-api/dependencies";
 
 const OUT = resolve(import.meta.dirname, "../../../.openbot-build/remote-server-sync-e2e");
@@ -186,8 +186,10 @@ globalThis.fetch = Object.assign(
   { preconnect: realFetch.preconnect },
 );
 
-const { RemoteServerManager } = await import("../../../src/main/remote-server-manager");
-const { REMOTE_SYNC_CONVERSATION_ROWS, syncedOrRequest } = await import("../../../src/main/remote-server-sync");
+const { RemoteServerManager } = await import("../../../src/main/remote-servers/remote-server-manager");
+const { REMOTE_SYNC_CONVERSATION_ROWS, syncedOrRequest } = await import(
+  "../../../src/main/remote-servers/remote-server-sync"
+);
 const { TeamApiServer } = await import("../../../src/main/team-api-server");
 const { TeamStore } = await import("../../../src/main/team-store");
 const { createRendererForwarders } = await import("../../../src/main/renderer-forwarders");

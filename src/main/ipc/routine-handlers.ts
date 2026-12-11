@@ -53,10 +53,10 @@ import {
   decodeRoutineRun,
   decodeRoutineRuns,
   decodeRoutines,
-} from "../remote-agent-decoding";
-import { decodeVoid } from "../remote-host-decoding";
-import type { RemoteServerManager } from "../remote-server-manager";
-import { syncedOrRequest } from "../remote-server-sync";
+} from "../remote-servers/remote-agent-decoding";
+import { decodeVoid } from "../remote-servers/remote-host-decoding";
+import type { RemoteServerManager } from "../remote-servers/remote-server-manager";
+import { syncedOrRequest } from "../remote-servers/remote-server-sync";
 import type { RemoteWorkflowError } from "../remote-service-effects";
 import {
   parseAgentId,

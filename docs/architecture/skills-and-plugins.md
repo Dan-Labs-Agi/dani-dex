@@ -30,7 +30,7 @@ does not make links. `.openbot/skills-lock.json` in the workspace records the fi
 `.openbot/skills-disabled/` holds disabled skills. A bundled skill has an `.openbot-managed.json`
 marker.
 
-`src/main/skill-folder-discovery.ts` lists all other skills in the seven workspace folders as
+`src/main/skills/skill-folder-discovery.ts` lists all other skills in the seven workspace folders as
 `workspace` skills. The list is read-only: dani-dex never writes, moves or deletes these folders, and
 they do not count toward the agent's skill limit. A folder without `SKILL.md` is not a skill. A
 skill gets a `problem` when its `SKILL.md` does not follow the specification, or when it is in a
@@ -79,11 +79,11 @@ and its user settings (see `docs/plans/003-mcp-works-on-a-clean-machine.md`). Th
 environment values, `src/backend/mcp/mcp-redaction.ts` removes them from logs, and OAuth tokens are in
 `safeStorage`.
 
-The 1Password connector is built in and has no SQLite row. `src/main/onepassword-connector-service.ts`
+The 1Password connector is built in and has no SQLite row. `src/main/vault/onepassword-connector-service.ts`
 runs the user's `op` CLI once to create the vault "Shared with dani-dex" and a `read_items` service
 account, or takes a pasted service account token. Before Connect, the page shows three setup steps
 that `checkSetup()` reads: a CLI of 2.18 or later (the user's own on `PATH`, else the copy that
-`src/main/onepassword-cli-installer.ts` downloads, with a SHA-256 pinned per target, into
+`src/main/vault/onepassword-cli-installer.ts` downloads, with a SHA-256 pinned per target, into
 `<userData>/provider-state/1password-cli`), the 1Password app's CLI integration (`op account list`
 answers at least one account), and Connect. The service keeps only the token in
 `openbot-onepassword-connector-v1.json`, encrypted with `safeStorage`. It reads the vault with
@@ -190,7 +190,7 @@ the personal API key (`client_id`, `client_secret`) and the master password in t
 client. The host keeps them in `openbot-bitwarden-connector-v1.json`, encrypted with `safeStorage`,
 and its CLI data in `<userData>/provider-state/bitwarden-host` (`BITWARDENCLI_APPDATA_DIR`), apart from
 any `bw` configuration of the user. Without `bw` on `PATH`, it downloads the release that
-`src/main/bitwarden-cli-installer.ts` pins, with a SHA-256 per target, into
+`src/main/vault/bitwarden-cli-installer.ts` pins, with a SHA-256 per target, into
 `<userData>/provider-state/bitwarden-cli`. It runs `bw config server`, `bw login --apikey` and
 `bw unlock --passwordenv`; the secrets go to `bw` only in its environment. After a restart or eight
 idle hours, the next vault call unlocks again from the stored record. Disconnect removes the record and
@@ -242,7 +242,7 @@ person.
 
 ## Local skill library
 
-`src/main/local-skill-library.ts` owns immutable revisions under the application's user-data directory, in `local-skills/<local-skill-uuid>/<revision>/bundle.zip`. A staging directory is renamed only after the bundle is written; reads ignore unpublished staging directories. Revisions are serialized and checked against the caller's expected revision. No SQLite migration is required.
+`src/main/skills/local-skill-library.ts` owns immutable revisions under the application's user-data directory, in `local-skills/<local-skill-uuid>/<revision>/bundle.zip`. A staging directory is renamed only after the bundle is written; reads ignore unpublished staging directories. Revisions are serialized and checked against the caller's expected revision. No SQLite migration is required.
 
 `create_skill` and `revise_skill` publish a folder of the agent's workspace. An agent often writes a plain frontmatter value with a colon, such as `description: Use when: ...`, which YAML refuses. When the frontmatter does not parse, the library quotes each top-level plain value that has a colon and tries again. When that parses, the bundle gets the quoted `SKILL.md`; the folder in the workspace does not change. Otherwise the publish fails as before.
 

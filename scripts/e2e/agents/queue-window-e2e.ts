@@ -31,10 +31,10 @@ import { Effect } from "effect";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
 import { OpenBotDatabase } from "../../../src/backend/openbot-database";
 import { MailboxStore } from "../../../src/backend/stores/mailbox-store";
+import { type AgentQueueRouteDependencies, routeAgentQueue } from "../../../src/main/team-api/agents/route-agent-queue";
 import { HttpError } from "../../../src/main/team-api/http-error";
 import type { TeamApiRequestContext } from "../../../src/main/team-api/request-context";
 import { requestCapabilities, requestProtocol } from "../../../src/main/team-api/request-helpers";
-import { type AgentQueueRouteDependencies, routeAgentQueue } from "../../../src/main/team-api/route-agent-queue";
 
 const OUT = resolve(import.meta.dirname, "../../../.openbot-build/queue-window-e2e");
 const HISTORY_AGENT = "agent-history";

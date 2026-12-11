@@ -54,7 +54,7 @@ On 2026-11-22 the developer accepted the defaults below ("do all as you see fit"
 
 ### 1. A cleared chat link does not match every chat
 
-Evidence: `src/main/instance-transfer-workflows.ts:72` sets `fields.connectionId = ""`.
+Evidence: `src/main/files/instance-transfer-workflows.ts:72` sets `fields.connectionId = ""`.
 `src/backend/workflows/telegram-matching.ts:31` reads `""` as "any linked chat"
 (`if (connectionId && connectionId !== mention.connectionId) return false;`). Slack and Discord
 outputs fall back to the trigger's workspace (`slack-matching.ts:103-104`, from the audit).
@@ -275,7 +275,7 @@ STOP: none.
 
 ### 16. The `openbot.workflow` file
 
-Evidence: no per-workflow file. Patterns to reuse: `src/main/instance-transfer-manifest.ts:22-23`
+Evidence: no per-workflow file. Patterns to reuse: `src/main/files/instance-transfer-manifest.ts:22-23`
 (`format`, `version`, Effect `Schema`, "newer" error at `:229`), `packages/contracts/src/ipc-agent-templates.ts`
 (1 MB cap, `Problem` type), `src/main/agent-template-service.ts:400-417` (`assertNoSecrets`).
 `redactText` catches only known patterns (`packages/logging/src/index.ts:14-33`).

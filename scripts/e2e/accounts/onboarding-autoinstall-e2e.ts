@@ -15,8 +15,8 @@ import { savedCustomModelId } from "@openbot/contracts/ipc";
 import { Effect } from "effect";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
 import { freeRouteCloudEndpoint, freeRouteEndpoint } from "../../../src/main/free-route-endpoint";
-import { HermesInstaller } from "../../../src/main/hermes-installer";
-import { ProviderRuntimeManager } from "../../../src/main/provider-runtime-manager";
+import { HermesInstaller } from "../../../src/main/providers/hermes-installer";
+import { ProviderRuntimeManager } from "../../../src/main/providers/provider-runtime-manager";
 
 const OUT = resolve(import.meta.dirname, "../../../.openbot-build/onboarding-autoinstall-e2e");
 const ALL_RUNTIMES = ["opencode", "kilocode", "hermes"] as const;

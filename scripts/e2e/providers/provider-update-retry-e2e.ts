@@ -8,8 +8,8 @@ import type { ProviderRuntimeSnapshot } from "@openbot/contracts/ipc";
 import { Effect } from "effect";
 import lockValue from "../../../native-runtime.lock.json";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
-import { ProviderRuntimeFailure } from "../../../src/main/provider-runtime-effects";
-import { ProviderRuntimeManager } from "../../../src/main/provider-runtime-manager";
+import { ProviderRuntimeFailure } from "../../../src/main/providers/provider-runtime-effects";
+import { ProviderRuntimeManager } from "../../../src/main/providers/provider-runtime-manager";
 import { parseAgentRuntimeLock } from "../../build/agent-runtime-lock";
 
 const OUT = resolve(import.meta.dirname, "../../../.openbot-build/provider-update-retry-e2e");

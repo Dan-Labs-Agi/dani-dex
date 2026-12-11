@@ -46,13 +46,13 @@ settings are shared; the adapters and the runtime download logic are separate.
 | --- | --- |
 | Provider ids, display names, model ids | `packages/contracts/src/agent-providers.ts` (`AGENT_PROVIDERS`) |
 | Custom (user-added) providers: wire types | `packages/contracts/src/ipc-custom-providers.ts`, `packages/contracts/src/team-protocol/custom-provider-harness-v1.ts` |
-| Custom providers: storage and change events | `src/main/custom-provider-store.ts`, `src/main/custom-provider-changes.ts`, `src/main/custom-agent-store.ts` |
+| Custom providers: storage and change events | `src/main/custom-provider-store.ts`, `src/main/custom-provider-changes.ts`, `src/main/providers/custom-agent-store.ts` |
 | Custom providers: IPC | `src/main/ipc/custom-provider-handlers.ts`, `src/main/ipc/custom-agent-handlers.ts` |
 | Provider drivers (one per provider, chosen at runtime) | `src/backend/providers/provider-drivers.ts` |
 | Per-provider clients | `src/backend/providers/claude/claude-client.ts`, `src/backend/providers/grok/grok-client.ts`, `src/backend/providers/pi/pi-client.ts`, `src/backend/agent/codex-*.ts` |
 | Agent Client Protocol (ACP) providers and "flavors" | `src/backend/providers/acp/acp-client.ts`, `src/backend/providers/acp/acp-flavor.ts`, `src/backend/acp-flavor-*.ts` |
 | Custom endpoints and per-provider accounts | `src/backend/agent/providers/custom-endpoints.ts`, `src/backend/agent/providers/provider-accounts.ts`, `src/backend/agent/providers/provider-account-pool.ts` |
-| Provider CLI downloads, checksums, installs, updates | `src/main/provider-runtime-manager.ts`, `src/main/provider-runtime-descriptors.ts`, `src/main/provider-runtime-releases.ts` |
+| Provider CLI downloads, checksums, installs, updates | `src/main/providers/provider-runtime-manager.ts`, `src/main/providers/provider-runtime-descriptors.ts`, `src/main/providers/provider-runtime-releases.ts` |
 | Blocking a bad upstream CLI version | `provider-runtime-blocklist.json` (read by installed apps) |
 | Pinned runtime versions | `native-runtime.lock.json`, `scripts/install-*-runtime.ts`, `scripts/pin-*.ts` |
 
@@ -131,7 +131,7 @@ apps and `src/` depend on packages; packages do not depend on apps. Biome reject
 5. `.github/workflows/release-rollout.yml` sets the share of installs that get a release (staged
    rollout, pause, release to all). `.github/workflows/release-health.yml` checks published
    releases every two hours.
-6. In the app, the updater is `src/main/update-service.ts` (macOS direct path:
+6. In the app, the updater is `src/main/updates/update-service.ts` (macOS direct path:
    `src/main/mac-direct-updater.ts`; forced updates: `src/main/required-update.ts`).
 
 Full runbook: [docs/RELEASING.md](docs/RELEASING.md).

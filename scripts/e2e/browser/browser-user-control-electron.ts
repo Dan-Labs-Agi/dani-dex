@@ -12,7 +12,7 @@ import { BrowserHost } from "../../../src/backend/browser/browser-host";
 import type { UserBrowsingStep } from "../../../src/backend/browser/user-browsing-log";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
 import type { DynamicToolCallParams, DynamicToolResult } from "../../../src/backend/protocol";
-import { RemoteEventRefresh } from "../../../src/main/remote-server-event-refresh";
+import { RemoteEventRefresh } from "../../../src/main/remote-servers/remote-server-event-refresh";
 
 const argument = (name: string) => {
   const value = process.argv.find((item) => item.startsWith(`--${name}=`))?.slice(name.length + 3);

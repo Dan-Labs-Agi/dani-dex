@@ -57,7 +57,7 @@ continue without the user.
    limits `WATCH_REPLY_LIMIT`, `WATCH_APPROVAL_LIMIT`, `WATCH_AGENT_LIMIT`).
    The iPhone builds the snapshot in
    `apps/mobile/src/features/watch/model/watch-snapshot.ts`, and the host builds
-   it in `src/main/watch-relay-snapshot.ts`. A design can show only data that
+   it in `src/main/integrations/watch-relay-snapshot.ts`. A design can show only data that
    the contract has, or data that you add to the contract in Step 7 on both
    builders. Write each new field that a variant needs in your assumptions.
 5. Read the minimum watchOS version: `deploymentTarget` in

@@ -26,7 +26,7 @@ import type { AgentDefaultsPreferenceStore } from "../agent-defaults-preference-
 import type { AgentMemoryLimitSetting } from "../agent-memory-limit-preference-store";
 import type { AnalyticsPreferenceService } from "../analytics-preference-service";
 import type { AppBehaviorService } from "../app-behavior-service";
-import type { AppearanceService } from "../appearance-service";
+import type { AppearanceService } from "../appearance/appearance-service";
 import type { ApprovalAutomation } from "../approval-automation-store";
 import type { BusyMessageModePreferenceStore } from "../busy-message-mode-preference-store";
 import type { ExternalLinkOpener, ExternalLinkPreferenceStore } from "../external-link-opener";
@@ -44,7 +44,7 @@ import type { RemoteSessionCache } from "../remote-session-cache";
 import type { RemoteSessionReusePreferenceStore } from "../remote-session-reuse-preference-store";
 import { readSetupState, writeSetupState } from "../setup-store";
 import { systemHourCycle } from "../system-hour-cycle";
-import type { UpdateService } from "../update-service";
+import type { UpdateService } from "../updates/update-service";
 import {
   parseAnalyticsPreference,
   parseAppAppearancePreference,
@@ -134,13 +134,13 @@ import { installLaunchCatalog } from "../../backend/providers/launch-catalog";
 import { homeSkillRoot, listHomeSkills } from "../../backend/skills/home-skills";
 import { teachSkillDraft } from "../../backend/teach/teach-skill-draft";
 import { setTeamSkillInstaller } from "../../backend/team/team-blueprint-tool";
+import type { InputTapService } from "../computer-use/input-tap-service";
 import { DOWNLOAD_URL } from "../download-url";
-import type { InputTapService } from "../input-tap-service";
+import type { ResourceMonitor } from "../lifecycle/resource-monitor";
+import type { StartupTiming } from "../lifecycle/startup-timing";
+import type { TraceFile } from "../lifecycle/trace-file";
 import { openHttpLink } from "../message-link-relay";
-import type { ResourceMonitor } from "../resource-monitor";
-import type { StartupTiming } from "../startup-timing";
 import { teachTraces } from "../teach-traces";
-import type { TraceFile } from "../trace-file";
 import { eventPayloadHandler, handler, type IpcGroupHandlers, payloadHandler } from "./define-ipc-group";
 
 export interface AppIpcDependencies {

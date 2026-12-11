@@ -7,7 +7,7 @@ import type { HostRestartState } from "@openbot/contracts/team-protocol/host-upd
 import { createOpenBotLogger } from "@openbot/logging";
 import { Effect } from "effect";
 import { RequestedUpdate } from "../../../src/main/requested-update";
-import { checkRestartReadiness, type RestartReadinessInput } from "../../../src/main/update-readiness";
+import { checkRestartReadiness, type RestartReadinessInput } from "../../../src/main/updates/update-readiness";
 
 const logger = createOpenBotLogger("hosted-update-idle-wait-e2e");
 const OUT = resolve(import.meta.dirname, "../../../.openbot-build/hosted-update-idle-wait-e2e");

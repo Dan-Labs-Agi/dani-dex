@@ -11,25 +11,25 @@ import {
 } from "@openbot/contracts/ipc";
 import { createOpenBotLogger } from "@openbot/logging";
 import { Effect } from "effect";
-import { VoiceApiKeyStore } from "../../../src/main/voice-api-key-store";
-import { openScribeSocket } from "../../../src/main/voice-cloud-stream";
+import { VoiceApiKeyStore } from "../../../src/main/voice/voice-api-key-store";
+import { openScribeSocket } from "../../../src/main/voice/voice-cloud-stream";
 import {
   BARK_PLUS_MODEL_DIRECTORY,
   COHERE_TRANSCRIBE_MODEL_DIRECTORY,
   PARAKEET_UNIFIED_MODEL_DIRECTORY,
   WHISPER_TURBO_MODEL_DIRECTORY,
-} from "../../../src/main/voice-model-service";
-import { VoicePreferenceStore } from "../../../src/main/voice-preference-store";
+} from "../../../src/main/voice/voice-model-service";
+import { VoicePreferenceStore } from "../../../src/main/voice/voice-preference-store";
 import type {
   VoiceTranscriptionFailure,
   VoiceTranscriptionHostProcess,
   VoiceTranscriptionResponse,
-} from "../../../src/main/voice-transcription-protocol";
-import { VoiceTranscriptionService } from "../../../src/main/voice-transcription-service";
+} from "../../../src/main/voice/voice-transcription-protocol";
+import { VoiceTranscriptionService } from "../../../src/main/voice/voice-transcription-service";
 
 const RESOURCES_ROOT = resolve(".openbot-build/voice");
 const OUTPUT = resolve(".openbot-build/voice-transcription-smoke");
-const HOST = resolve("src/main/voice-transcription-host.ts");
+const HOST = resolve("src/main/voice/voice-transcription-host.ts");
 const ELECTRON = resolve("node_modules/electron/dist/Electron.app/Contents/MacOS/Electron");
 const MODEL_DIRECTORIES: Record<LocalVoiceModelId, string> = {
   "parakeet-tdt-0.6b-v3": join(RESOURCES_ROOT, "model"),

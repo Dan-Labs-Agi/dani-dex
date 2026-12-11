@@ -79,7 +79,7 @@ cursor (enough for the HTTP conversation page cursor).
 
 ## Host
 
-`src/main/team-api/sync-hub.ts` (`SyncHub`) is generic. A host collection or log is registered by
+`src/main/team-api/sync/sync-hub.ts` (`SyncHub`) is generic. A host collection or log is registered by
 its base.
 
 ```ts
@@ -169,7 +169,7 @@ a malformed message (close 1003).
 The specs, with the released row decoders, are in
 `packages/contracts/src/team-protocol/sync-collections.ts` and, for the logs,
 `packages/contracts/src/team-protocol/sync-logs.ts`. The host readers are in
-`src/main/team-api/sync-collections.ts` and `src/main/team-api/sync-logs.ts`. Each reader applies
+`src/main/team-api/sync/sync-collections.ts` and `src/main/team-api/sync/sync-logs.ts`. Each reader applies
 the same visibility as its HTTP route and shares the function with it:
 
 - `visibleConversationReads` (`route-agents.ts`) removes each agent that the viewer cannot see,
@@ -291,7 +291,7 @@ Limits:
 | Client | Owner of the sync client | Exposure |
 | --- | --- | --- |
 | Web client | `src/renderer/src/features/web-client/web-runtime.ts` | The runtime reads a handle when it is `synced`, and uses HTTP for each other status. |
-| Desktop with a joined server | `src/main/remote-server-sync.ts`, one per server, next to `RemoteServerManager` | The `remote` branch of each IPC read returns the synced copy. The event `agent:sync-changed {serverId, name}` tells the renderer to read again. |
+| Desktop with a joined server | `src/main/remote-servers/remote-server-sync.ts`, one per server, next to `RemoteServerManager` | The `remote` branch of each IPC read returns the synced copy. The event `agent:sync-changed {serverId, name}` tells the renderer to read again. |
 | Mobile | `apps/mobile/src/features/workspace/sync/`, one per server in `MobileWorkspaceProvider` | The stores read a handle when it is `synced`. The encrypted workspace cache shows the old copy until the handle is `synced`. |
 | Browser extension | `apps/browser-extension/src/workspace.ts`, one per open server | The side panel reads a handle when it is `synced`, and uses HTTP for each other status. The X agent lookup uses the synced agents. |
 

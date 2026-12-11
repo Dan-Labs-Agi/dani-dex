@@ -48,9 +48,9 @@ import type { MailboxStore } from "../../backend/stores/mailbox-store";
 import { openWithXdg } from "../external-link-opener";
 import { filePreviewFromBytes, localFilePreview, mimeTypeForName } from "../file-preview";
 import { filePreviewPages } from "../file-preview-pages";
-import { AttachmentDownloadStopped } from "../remote-attachment-cache";
-import { decodeVoid } from "../remote-host-decoding";
-import type { RemoteServerManager } from "../remote-server-manager";
+import { AttachmentDownloadStopped } from "../remote-servers/remote-attachment-cache";
+import { decodeVoid } from "../remote-servers/remote-host-decoding";
+import type { RemoteServerManager } from "../remote-servers/remote-server-manager";
 import { remoteCall, remoteDecode } from "../remote-service-effects";
 import {
   agentRequest,

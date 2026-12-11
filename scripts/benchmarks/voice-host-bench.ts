@@ -5,9 +5,9 @@ import { join, resolve } from "node:path";
 import { isLocalVoiceModelId, type LocalVoiceModelId } from "@openbot/contracts/ipc";
 import { createOpenBotLogger } from "@openbot/logging";
 import { Effect } from "effect";
-import { SpeechPreferenceStore } from "../../src/main/speech-preference-store";
-import { VoiceApiKeyStore } from "../../src/main/voice-api-key-store";
-import { openScribeSocket } from "../../src/main/voice-cloud-stream";
+import { SpeechPreferenceStore } from "../../src/main/voice/speech-preference-store";
+import { VoiceApiKeyStore } from "../../src/main/voice/voice-api-key-store";
+import { openScribeSocket } from "../../src/main/voice/voice-cloud-stream";
 import {
   BARK_PLUS_MODEL_DIRECTORY,
   COHERE_TRANSCRIBE_MODEL_DIRECTORY,
@@ -21,26 +21,26 @@ import {
   VOICE_SPEECH_DETECTOR,
   type VoiceSessionConfig,
   WHISPER_TURBO_MODEL_DIRECTORY,
-} from "../../src/main/voice-model-service";
-import { VoicePreferenceStore } from "../../src/main/voice-preference-store";
+} from "../../src/main/voice/voice-model-service";
+import { VoicePreferenceStore } from "../../src/main/voice/voice-preference-store";
 import type {
   VoiceSpeechHostProcess,
   VoiceSpeechRequest,
   VoiceSpeechResponse,
-} from "../../src/main/voice-speech-protocol";
-import { VoiceSpeechService } from "../../src/main/voice-speech-service";
+} from "../../src/main/voice/voice-speech-protocol";
+import { VoiceSpeechService } from "../../src/main/voice/voice-speech-service";
 import type {
   VoiceTranscriptionHostProcess,
   VoiceTranscriptionRequest,
   VoiceTranscriptionResponse,
-} from "../../src/main/voice-transcription-protocol";
-import { MODEL_ENGINES, VoiceTranscriptionService } from "../../src/main/voice-transcription-service";
+} from "../../src/main/voice/voice-transcription-protocol";
+import { MODEL_ENGINES, VoiceTranscriptionService } from "../../src/main/voice/voice-transcription-service";
 
 const RESOURCES_ROOT = resolve(".openbot-build/voice");
 const RUNTIME = join(RESOURCES_ROOT, "runtime");
 const OUTPUT = resolve(".openbot-build/voice-host-bench");
-const TRANSCRIPTION_HOST = resolve("src/main/voice-transcription-host.ts");
-const SPEECH_HOST = resolve("src/main/voice-speech-host.ts");
+const TRANSCRIPTION_HOST = resolve("src/main/voice/voice-transcription-host.ts");
+const SPEECH_HOST = resolve("src/main/voice/voice-speech-host.ts");
 const ELECTRON = resolve("node_modules/electron/dist/Electron.app/Contents/MacOS/Electron");
 const MODEL_DIRECTORIES: Record<LocalVoiceModelId, string> = {
   "parakeet-tdt-0.6b-v3": join(RESOURCES_ROOT, "model"),

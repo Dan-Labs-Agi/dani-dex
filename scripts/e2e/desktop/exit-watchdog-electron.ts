@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { createInterface } from "node:readline";
 import { app } from "electron";
 import { stopStuckExitAfterLimit } from "../../../src/main/exit-watchdog";
-import { startMainLog } from "../../../src/main/provider-log";
+import { startMainLog } from "../../../src/main/providers/provider-log";
 
 const LIBUV_THREADS = 4;
 

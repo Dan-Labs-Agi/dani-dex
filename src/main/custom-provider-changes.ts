@@ -10,8 +10,12 @@ import {
 import { Effect, Semaphore } from "effect";
 import { AgentLifecycleFailed, type AgentService } from "../backend/agent/agent-service";
 import type { CustomProviderStore } from "./custom-provider-store";
-import { type ProviderRuntimeFailure, runtimeSync, toProviderRuntimeFailure } from "./provider-runtime-effects";
-import type { ProviderRuntimeManager } from "./provider-runtime-manager";
+import {
+  type ProviderRuntimeFailure,
+  runtimeSync,
+  toProviderRuntimeFailure,
+} from "./providers/provider-runtime-effects";
+import type { ProviderRuntimeManager } from "./providers/provider-runtime-manager";
 
 export interface CustomProviderChangeDependencies {
   service: Pick<

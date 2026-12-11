@@ -13,7 +13,10 @@ import { runCauseEffect } from "../../../src/backend/effect-boundary";
 import { OpenBotDatabase } from "../../../src/backend/openbot-database";
 import { AgentStore } from "../../../src/backend/stores/agent-store";
 import { MailboxStore } from "../../../src/backend/stores/mailbox-store";
-import { type BrowserProfileService, createBrowserProfileService } from "../../../src/main/browser-profile-service";
+import {
+  type BrowserProfileService,
+  createBrowserProfileService,
+} from "../../../src/main/browser/browser-profile-service";
 
 const OUT = resolve(import.meta.dirname, "../../../.openbot-build/browser-profile-agents-e2e");
 const root = await mkdtemp(join(tmpdir(), "openbot-browser-profile-agents-"));

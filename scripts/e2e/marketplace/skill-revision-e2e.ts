@@ -7,9 +7,9 @@ import type { AgentSummary, SkillConversationEvent } from "@openbot/contracts/ip
 import { Effect, Exit, Schema } from "effect";
 import { runLocalSkillTool } from "../../../src/backend/agent/skills/skill-tools";
 import { isMissingFileError } from "../../../src/backend/files/file-errors";
-import { LocalSkillLibrary } from "../../../src/main/local-skill-library";
-import { localSkillTools } from "../../../src/main/local-skill-tools";
-import { SkillMarketplaceService } from "../../../src/main/skill-marketplace-service";
+import { localSkillTools } from "../../../src/main/computer-use/local-skill-tools";
+import { LocalSkillLibrary } from "../../../src/main/skills/local-skill-library";
+import { SkillMarketplaceService } from "../../../src/main/skills/skill-marketplace-service";
 
 interface CaseReport {
   name: string;

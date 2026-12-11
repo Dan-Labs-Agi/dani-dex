@@ -16,7 +16,7 @@ import { RoutineTimer } from "../../../src/backend/routines/routine-timer";
 import { AgentRoutineStore } from "../../../src/backend/stores/agent-routine-store";
 import { AgentStore } from "../../../src/backend/stores/agent-store";
 import { MailboxStore } from "../../../src/backend/stores/mailbox-store";
-import { parseSaveEventRoutine } from "../../../src/main/host-events-inputs";
+import { parseSaveEventRoutine } from "../../../src/main/hosting/host-events-inputs";
 
 const ROOT = resolve(import.meta.dirname, "../../..");
 const OUT = join(ROOT, ".openbot-build", "routine-timezone-move-e2e");

@@ -8,7 +8,7 @@ import { ACCOUNT_ACCESS_TOKEN_PATH } from "@openbot/team-client/account-access-t
 import { accountBookmarkHeaders, rememberAccountBookmark } from "@openbot/team-client/account-bookmark";
 import { RemoteTeamDirectoryClient } from "@openbot/team-client/remote-directory";
 import { Effect, Schema } from "effect";
-import { CentralAuthTransport } from "../../../src/main/central-auth-effects";
+import { CentralAuthTransport } from "../../../src/main/account/central-auth-effects";
 import { D1AuthRepository } from "../src/server/d1-auth-repository";
 import { runApiEffect } from "../src/server/effect-runtime";
 import { observedD1 } from "../src/server/observed-d1";

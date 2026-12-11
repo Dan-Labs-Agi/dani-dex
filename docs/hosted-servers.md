@@ -45,9 +45,9 @@ does not depend on the machine. Developer decision, 2026-11-20. `leaseweb-pool.t
 | --- | --- | --- |
 | Account Worker | `apps/auth-api/src/server/hosted-server-service.ts`, `boat-client.ts` | Creates, restarts and deletes sandboxes. Stores state in D1 (`0023_hosted_servers.sql`, `0028_hosted_server_lifecycle.sql`). |
 | Server template | `scripts/hosting/` | Builds the boat named snapshot that each server starts from. |
-| Server bootstrap | `src/main/hosted-server-bootstrap.ts` | On the first start, redeems the claim, signs in, and publishes the host. |
-| Start retry | `src/main/hosted-server-start-retry.ts` | Publishes the host again after a failed start. |
-| Activity report | `src/main/hosted-server-activity.ts` | Tells the Worker that the server is in use, and when its next routine runs. |
+| Server bootstrap | `src/main/hosting/hosted-server-bootstrap.ts` | On the first start, redeems the claim, signs in, and publishes the host. |
+| Start retry | `src/main/hosting/hosted-server-start-retry.ts` | Publishes the host again after a failed start. |
+| Activity report | `src/main/hosting/hosted-server-activity.ts` | Tells the Worker that the server is in use, and when its next routine runs. |
 | Memory guard | `src/main/server-memory.ts`, `src/backend/agent/memory/memory-hold.ts`, `turn-slots.ts` | Reads the memory of the server, holds new turns when it is low, and limits the turns that run at the same time. See [Memory](#memory). |
 | Billing link | `apps/auth-api/src/server/hosted-billing.ts`, `billing-service.ts` | Opens Stripe Checkout for a new server. Tells the hosting service when a subscription changes. |
 | Desktop and web clients | `AddServerOverlay`, `SettingsHostedServersTab`, `hosted-server-service.ts`, `web-hosted-servers.ts`, `web-hosted-server-wake.ts` | Pick a plan, pay, list, start, renew and delete. The web app shows the list in Billing. Start a stopped server when a connection fails. |
@@ -556,7 +556,7 @@ from a removed snapshot keep running.
 Server Settings > Updates has the same controls as on a computer that updates itself: download,
 **Update when idle**, **Restart now**, automatic updates, and the switch that lets members update.
 dani-dex runs as the service user from a release that root owns, so it asks root to do the work
-(`src/main/hosted-update-adapter.ts`). It makes an empty file in its runtime directory:
+(`src/main/hosting/hosted-update-adapter.ts`). It makes an empty file in its runtime directory:
 `/run/openbot/update-stage` to download, and `/run/openbot/update-install` to install.
 `openbot-update-request.path` then starts `openbot-update-request.service`, which runs
 `openbot-hosted-update request` as root. That removes the file without reading it and runs `stage`.

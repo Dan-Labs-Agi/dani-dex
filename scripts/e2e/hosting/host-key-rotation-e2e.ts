@@ -14,7 +14,7 @@ import {
   remoteHostFingerprint,
 } from "@openbot/team-client/host-key-handover";
 import { Effect } from "effect";
-import { verifyHostKeySignature } from "../../../src/main/remote-server-host-directory";
+import { verifyHostKeySignature } from "../../../src/main/remote-servers/remote-server-host-directory";
 
 const OUT = resolve(import.meta.dirname, "../../../.openbot-build/host-key-rotation-e2e");
 const HOST_LINE = "host-key-rotation ";

@@ -33,7 +33,7 @@ so the cost of a change is paid by code you cannot edit, for as long as the supp
 - A new value in an open field is not a protocol change. From protocol 8, provider ids and auth
   kinds are open (`OPEN_PROVIDER_ID`): a new provider needs no new version. Peers below 8 keep their
   frozen lists, and the host hides each provider outside them (`FROZEN_PROVIDERS` in
-  `src/main/team-api/provider-visibility.ts`). A client keeps an agent of a provider it does not know.
+  `src/main/team-api/providers/provider-visibility.ts`). A client keeps an agent of a provider it does not know.
 - When no release in the support window speaks a protocol, raise the minimum protocol and delete its
   codec, adapter, fixtures and capabilities in the same change. A peer below the minimum gets
   `client_update_required` or `host_update_required` with clear UI text, never a silent failure. The

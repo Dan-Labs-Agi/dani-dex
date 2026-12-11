@@ -19,7 +19,7 @@ import { z } from "zod";
 import { NearWalletService } from "../../../src/main/near-wallet-service";
 import { NEAR_SIGNING_PATH, NearOwnerSigning } from "../../../src/main/near-wallet-signing";
 import { NearWalletStore } from "../../../src/main/near-wallet-store";
-import type { SecretCipher } from "../../../src/main/provider-credential-store";
+import type { SecretCipher } from "../../../src/main/providers/provider-credential-store";
 import { KeyedNearGateway } from "../../benchmarks/near-wallet-fake-api";
 
 const OUT = resolve(import.meta.dirname, "../../../.openbot-build/near-wallet-live");

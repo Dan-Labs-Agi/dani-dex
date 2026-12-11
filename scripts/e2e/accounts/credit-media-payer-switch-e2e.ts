@@ -9,7 +9,7 @@ import {
 } from "@openbot/contracts/credit-media";
 import { Effect, Result } from "effect";
 import { CreditMediaWorkflows } from "../../../src/backend/workflows/credit-media";
-import { CentralAuthOperationError } from "../../../src/main/central-auth-effects";
+import { CentralAuthOperationError } from "../../../src/main/account/central-auth-effects";
 import { createCreditMediaGateway } from "../../../src/main/credit-media-gateway";
 
 const OUT = resolve(import.meta.dirname, "../../../.openbot-build/credit-media-payer-switch-e2e");

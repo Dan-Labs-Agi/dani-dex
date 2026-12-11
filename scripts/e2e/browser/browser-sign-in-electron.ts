@@ -7,7 +7,7 @@ import { redactText } from "@openbot/logging";
 import { app, BrowserWindow, session, type WebContents, webContents } from "electron";
 import { BrowserHost } from "../../../src/backend/browser/browser-host";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
-import { LocalSignInWindows } from "../../../src/main/local-sign-in-window";
+import { LocalSignInWindows } from "../../../src/main/browser/local-sign-in-window";
 
 function assertSandboxed(contents: WebContents, name: string): void {
   if (process.platform === "linux") return;

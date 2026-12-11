@@ -28,8 +28,8 @@ import { sourceText } from "@openbot/i18n/source";
 import { Effect, Result, Schema } from "effect";
 import type { AgentLifecycleFailed } from "../backend/agent/agent-service";
 import { causeHelpers } from "../backend/effect-boundary";
-import type { CentralAuthOperationError } from "./central-auth-effects";
-import type { SkillMarketplaceFailure } from "./skill-marketplace-service";
+import type { CentralAuthOperationError } from "./account/central-auth-effects";
+import type { SkillMarketplaceFailure } from "./skills/skill-marketplace-service";
 
 interface AgentMarketplaceAuth {
   requestAuthorized<T>(

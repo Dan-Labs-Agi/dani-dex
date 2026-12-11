@@ -7,7 +7,7 @@ import { crc32 } from "node:zlib";
 import { sourceText } from "@openbot/i18n/source";
 import { Effect, Exit } from "effect";
 import lockValue from "../../../native-runtime.lock.json";
-import { providerRuntimeDescriptor } from "../../../src/main/provider-runtime-descriptors";
+import { providerRuntimeDescriptor } from "../../../src/main/providers/provider-runtime-descriptors";
 import { parseAgentRuntimeLock } from "../../build/agent-runtime-lock";
 
 const REPORT = join(".openbot-build", "antigravity-windows-zip-e2e.json");

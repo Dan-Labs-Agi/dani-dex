@@ -38,7 +38,7 @@ export interface HermesModelRoute {
  * serves, the rest are fallbacks. New sources slot in silently; reverting a
  * route is a table edit, not a release.
  */
-/** The port src/main/dani-hosted-proxy.ts binds, so the probe and the listener agree. */
+/** The port src/main/providers/dani-hosted-proxy.ts binds, so the probe and the listener agree. */
 const DEFAULT_PROXY_URL = "http://127.0.0.1:4191/v1";
 
 export const DANI_MODEL_ROUTES: readonly HermesModelRoute[] = [

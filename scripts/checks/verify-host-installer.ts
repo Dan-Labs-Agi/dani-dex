@@ -3,7 +3,7 @@ import { lstat, mkdtemp, readdir, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { promisify } from "node:util";
-import { HOST_MANAGER_DIRECTORY } from "../../src/main/host-update-files";
+import { HOST_MANAGER_DIRECTORY } from "../../src/main/updates/host-update-files";
 import {
   HOST_EXECUTABLES,
   HOST_FILES,

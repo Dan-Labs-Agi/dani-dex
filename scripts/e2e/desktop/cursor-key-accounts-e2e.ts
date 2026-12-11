@@ -13,7 +13,7 @@ import { runCauseEffect } from "../../../src/backend/effect-boundary";
 import { OpenBotDatabase } from "../../../src/backend/openbot-database";
 import { BUILT_IN_PROVIDER_DRIVERS, NO_PROVIDER_CREDENTIALS } from "../../../src/backend/providers/provider-drivers";
 import { AgentStore } from "../../../src/backend/stores/agent-store";
-import { ProviderCredentialStore } from "../../../src/main/provider-credential-store";
+import { ProviderCredentialStore } from "../../../src/main/providers/provider-credential-store";
 import { installFakeAgent, readJsonl } from "../../provider-fakes/host";
 
 const OUT = resolve(import.meta.dirname, "../../../.openbot-build/cursor-key-accounts-e2e");

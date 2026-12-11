@@ -17,7 +17,7 @@ import { TRANSLATED_LOCALES, translateFor } from "@openbot/i18n";
 import { createOpenBotLogger } from "@openbot/logging";
 import { Option, Schema } from "effect";
 import { LATEST_SCHEMA_VERSION } from "../../../src/backend/openbot-database-schema";
-import { developmentUserDataName } from "../../../src/main/development-profile";
+import { developmentUserDataName } from "../../../src/main/development/development-profile";
 import { START_ATTEMPTS_FILE } from "../../../src/main/start-attempts";
 import { resolveDevelopmentAppDataRoot } from "../../dev/development-state-paths";
 

@@ -6,7 +6,7 @@ import { basename, dirname, join, resolve } from "node:path";
 import type { ProviderRuntimeSnapshot } from "@openbot/contracts/ipc";
 import lockValue from "../../../native-runtime.lock.json";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
-import { ProviderRuntimeManager } from "../../../src/main/provider-runtime-manager";
+import { ProviderRuntimeManager } from "../../../src/main/providers/provider-runtime-manager";
 import { parseAgentRuntimeLock } from "../../build/agent-runtime-lock";
 
 const OUT = resolve(import.meta.dirname, "../../../.openbot-build/provider-runtime-blocked-e2e");

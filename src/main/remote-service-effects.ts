@@ -1,7 +1,7 @@
 import { Context, type Effect, Layer, Schema } from "effect";
 import { causeHelpers } from "../backend/effect-boundary";
-import type { ResponseDecoder } from "./remote-host-decoding";
-import type { RemoteRequestFn, RemoteRequestInit } from "./remote-server-client";
+import type { ResponseDecoder } from "./remote-servers/remote-host-decoding";
+import type { RemoteRequestFn, RemoteRequestInit } from "./remote-servers/remote-server-client";
 
 export class RemoteWorkflowError extends Schema.TaggedError<RemoteWorkflowError>()("RemoteWorkflowError", {
   cause: Schema.Defect(),

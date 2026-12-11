@@ -8,11 +8,14 @@ import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
 import type { AgentSummary, MarketplaceSkillDetail } from "@openbot/contracts/ipc";
 import { Effect, Schema } from "effect";
 import { zipSync } from "fflate";
-import { CentralAuthOperationError } from "../../../src/main/central-auth-effects";
-import { CentralAuthManager } from "../../../src/main/central-auth-manager";
-import { type InstanceTransferOptions, InstanceTransferService } from "../../../src/main/instance-transfer-service";
-import { LocalSkillLibrary } from "../../../src/main/local-skill-library";
-import { SkillMarketplaceService } from "../../../src/main/skill-marketplace-service";
+import { CentralAuthOperationError } from "../../../src/main/account/central-auth-effects";
+import { CentralAuthManager } from "../../../src/main/account/central-auth-manager";
+import {
+  type InstanceTransferOptions,
+  InstanceTransferService,
+} from "../../../src/main/files/instance-transfer-service";
+import { LocalSkillLibrary } from "../../../src/main/skills/local-skill-library";
+import { SkillMarketplaceService } from "../../../src/main/skills/skill-marketplace-service";
 
 const run = Effect.runPromise;
 const root = await mkdtemp(join(tmpdir(), "openbot-transfer-pack-"));

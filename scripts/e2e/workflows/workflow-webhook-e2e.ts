@@ -25,7 +25,7 @@ const { WorkflowRunStore } = await import("../../../src/backend/workflows/workfl
 const { WorkflowStore } = await import("../../../src/backend/workflows/workflow-store");
 const { workflowScheduleDueAt } = await import("../../../src/backend/workflows/workflow-triggers");
 const { createWorkflows } = await import("../../../src/backend/workflows/workflows");
-const { HostEventsService } = await import("../../../src/main/host-events-service");
+const { HostEventsService } = await import("../../../src/main/hosting/host-events-service");
 const { signWebhookBody } = await import("../../../src/main/webhook-security");
 
 const RELAY_ORIGIN = "https://signal.example.test";

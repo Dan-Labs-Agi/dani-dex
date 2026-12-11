@@ -11,7 +11,7 @@ import {
   type UpdateCancellationToken,
   type UpdateCheckOutcome,
   UpdateService,
-} from "../../../src/main/update-service";
+} from "../../../src/main/updates/update-service";
 
 const logger = createOpenBotLogger("update-host-takeover-e2e");
 const OUT = resolve(import.meta.dirname, "../../../.openbot-build/update-host-takeover-e2e");

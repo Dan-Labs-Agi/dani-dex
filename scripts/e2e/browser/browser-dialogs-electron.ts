@@ -24,7 +24,7 @@ import { z } from "zod";
 import { BrowserHost } from "../../../src/backend/browser/browser-host";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
 import type { DynamicToolCallParams, DynamicToolResult } from "../../../src/backend/protocol";
-import { BrowserViewGateway } from "../../../src/main/browser-view-gateway";
+import { BrowserViewGateway } from "../../../src/main/browser/browser-view-gateway";
 
 const argument = (name: string) => {
   const value = process.argv.find((item) => item.startsWith(`--${name}=`))?.slice(name.length + 3);

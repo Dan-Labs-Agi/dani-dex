@@ -17,8 +17,8 @@ import {
 import { runCauseEffect } from "../backend/effect-boundary";
 import { agentLaunchPath } from "../backend/process/cli";
 import { fileResponse } from "./file-response";
-import { downloadArchive } from "./onepassword-cli-installer";
-import type { RuntimeTarget } from "./provider-runtime-descriptors";
+import type { RuntimeTarget } from "./providers/provider-runtime-descriptors";
+import { downloadArchive } from "./vault/onepassword-cli-installer";
 
 const logger = createOpenBotLogger("video-reader");
 const execFileAsync = promisify(execFile);

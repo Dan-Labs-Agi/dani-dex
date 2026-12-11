@@ -11,7 +11,7 @@ import { AppUpdater } from "electron-updater/out/AppUpdater";
 import { parseUpdateInfo } from "electron-updater/out/providers/Provider";
 import { parse, stringify } from "yaml";
 import { z } from "zod";
-import { UpdateService } from "../../../src/main/update-service";
+import { UpdateService } from "../../../src/main/updates/update-service";
 import { readScriptArguments } from "../../lib/script-arguments";
 import { mergeMacUpdateManifests } from "../../release/merge-mac-update-manifests";
 import {

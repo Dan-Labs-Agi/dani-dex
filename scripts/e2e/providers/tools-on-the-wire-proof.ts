@@ -20,7 +20,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { type DynamicRecord, isDynamicRecord } from "@openbot/contracts/runtime-values";
 import { freeChat } from "../../../apps/dani-account/src/freechat";
-import { type HostedTurn, startDaniHostedProxy } from "../../../src/main/dani-hosted-proxy";
+import { type HostedTurn, startDaniHostedProxy } from "../../../src/main/providers/dani-hosted-proxy";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "../../..");
 const TOKEN = "proof-session-token";

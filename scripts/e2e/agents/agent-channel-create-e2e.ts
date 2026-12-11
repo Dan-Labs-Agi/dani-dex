@@ -32,8 +32,8 @@ const { API_KEY_FIELD_ID, API_KEY_SCOPE_FIELD_ID, apiKeyFormSpec } = await impor
   "../../../src/backend/agent/instructions/prompts"
 );
 const { AgentApiKeys } = await import("../../../src/backend/agent/agent-api-keys");
-const { VaultService } = await import("../../../src/main/vault-service");
-const { VaultStore } = await import("../../../src/main/vault-store");
+const { VaultService } = await import("../../../src/main/vault/vault-service");
+const { VaultStore } = await import("../../../src/main/vault/vault-store");
 
 const CALL_MARK = "CHANNEL-CALL";
 const PERSON = { id: "local", name: "Alex" };

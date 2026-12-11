@@ -5,8 +5,8 @@ import { join, resolve } from "node:path";
 import type { TeamMemberSummary, TeamSessionSummary } from "@openbot/contracts/ipc";
 import { TEAM_API_ROUTES } from "@openbot/contracts/team-api-routes";
 import { Effect } from "effect";
+import { routeTeam, type TeamRouteDependencies } from "../../../src/main/team-api/hosting/route-team";
 import type { TeamApiRequestContext } from "../../../src/main/team-api/request-context";
-import { routeTeam, type TeamRouteDependencies } from "../../../src/main/team-api/route-team";
 
 const OUT = resolve(import.meta.dirname, "../../../.openbot-build/team-session-end-e2e");
 const ORIGIN = "https://host.test";

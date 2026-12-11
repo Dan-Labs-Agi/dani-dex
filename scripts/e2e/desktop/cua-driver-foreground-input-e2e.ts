@@ -8,8 +8,8 @@ import { join, resolve } from "node:path";
 import { Readable } from "node:stream";
 import { type DynamicRecord, isDynamicRecord } from "@openbot/contracts/runtime-values";
 import { Effect } from "effect";
-import { CuaDriverActionTap } from "../../../src/main/cua-driver-action-tap";
-import { parseAnswerLine } from "../../../src/main/cua-driver-structured-text";
+import { CuaDriverActionTap } from "../../../src/main/computer-use/cua-driver-action-tap";
+import { parseAnswerLine } from "../../../src/main/computer-use/cua-driver-structured-text";
 
 const ROOT = resolve(import.meta.dirname, "../../..");
 const OUT = join(ROOT, ".openbot-build/cua-driver-foreground-input-e2e");

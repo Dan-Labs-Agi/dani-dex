@@ -74,10 +74,10 @@ Keep `index.ts` as the dispatcher and lifecycle module. Do not move these respon
 | File | Owner of |
 | --- | --- |
 | `application-services.ts` | Service construction in dependency order |
-| `main-window.ts` | Every `BrowserWindow`, renderer URLs, menu, bounds recorder |
-| `main-window-state.ts` | Reading, resolving and debounce-writing saved window position |
-| `teardown-registry.ts` | Shutdown sequence |
-| `development-remote-bootstrap.ts` | Dev-only `OPENBOT_DEV_REMOTE_ROLE` account and connection |
+| `windows/main-window.ts` | Every `BrowserWindow`, renderer URLs, menu, bounds recorder |
+| `windows/main-window-state.ts` | Reading, resolving and debounce-writing saved window position |
+| `lifecycle/teardown-registry.ts` | Shutdown sequence |
+| `development/development-remote-bootstrap.ts` | Dev-only `OPENBOT_DEV_REMOTE_ROLE` account and connection |
 | `session-configuration.ts` | Renderer CSP, bundle protocol, permissions, attachment/avatar/logo protocols |
 | `renderer-forwarders.ts` | Service events sent to the renderer |
 | `ipc/*-handlers.ts` | IPC endpoints by domain |
@@ -117,10 +117,10 @@ return type enforces this without a test.
 | Concern | Files in `team-api/` |
 | --- | --- |
 | Shared error, dependencies, parsing, context | `http-error.ts`, `dependencies.ts`, `request-helpers.ts`, `request-context.ts` |
-| Members, invitations, sessions, presence, authenticated account routes | `route-team.ts` |
-| Screen, direct requests, browser, files | `route-remote-screen.ts`, `route-direct.ts`, `route-browser.ts`, `route-files.ts` |
-| Agent collection and the only `/v1/agents/:agentId` route regex | `route-agents.ts` |
-| Agent sub-resources, owned by `route-agents.ts` | `route-agent-memories.ts`, `route-agent-routines.ts`, `route-agent-conversation.ts`, `route-agent-queue.ts` |
+| Members, invitations, sessions, presence, authenticated account routes | `hosting/route-team.ts` |
+| Screen, direct requests, browser, files | `computer-use/route-remote-screen.ts`, `route-direct.ts`, `computer-use/route-browser.ts`, `files/route-files.ts` |
+| Agent collection and the only `/v1/agents/:agentId` route regex | `agents/route-agents.ts` |
+| Agent sub-resources, owned by `agents/route-agents.ts` | `agents/route-agent-memories.ts`, `agents/route-agent-routines.ts`, `agents/route-agent-conversation.ts`, `agents/route-agent-queue.ts` |
 
 Preserve these released wire rules:
 

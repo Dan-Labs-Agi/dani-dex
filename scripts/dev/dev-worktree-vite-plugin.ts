@@ -1,7 +1,7 @@
 import { type FSWatcher, readFileSync, statSync, watch } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import type { Plugin } from "vite";
-import { developmentWorktreeColor } from "../../src/main/development-profile";
+import { developmentWorktreeColor } from "../../src/main/development/development-profile";
 
 const REQUEST_EVENT = "openbot:dev-worktree-request";
 const WORKTREE_EVENT = "openbot:dev-worktree";

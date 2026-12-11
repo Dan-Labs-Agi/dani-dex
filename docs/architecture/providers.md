@@ -757,7 +757,7 @@ only while that provider has no key, so a refused key there failed every free mo
 `session/new` returns, not from a credential, and a keyless OpenCode reports `available`.
 `AcpProviderOptions.extraEnv` is read at every spawn, which is what lets a key saved in Settings
 reach the next process with no other plumbing, and what carries `OPENCODE_DISABLE_AUTOUPDATE` to a
-managed install so the CLI cannot update past the pin. `src/main/provider-credential-store.ts` holds
+managed install so the CLI cannot update past the pin. `src/main/providers/provider-credential-store.ts` holds
 that optional key, encrypted by `safeStorage` in a `0o600` envelope under `userData`.
 
 OpenCode uses its own key before that config key: the newest active `credential` row (OpenCode 2.4
@@ -1156,7 +1156,7 @@ routes let an owner or admin start that sign-in and see the page through the liv
 
 The Cursor provider (id `cursor`) starts the Cursor CLI with `cursor-agent acp`. Cursor's terms do
 not allow redistribution, so the runtime manager downloads the archive on the user's computer.
-`extractZipTree` in `src/main/provider-runtime-archive.ts` extracts the Windows zip and accepts only
+`extractZipTree` in `src/main/providers/provider-runtime-archive.ts` extracts the Windows zip and accepts only
 entries in its `dist-package` folder; staging renames that folder to `bin`. The CLI's `--version`
 is not usable on Windows, where the launcher is a `.cmd` file, so staging writes
 `cursor-package.json` and `verifyInstalledRuntime` reads the version from it. A lock install also
@@ -1468,7 +1468,7 @@ provider added after v8 needs no new protocol version. The `providers-v8` routes
 (`/v1/admin/providers/v8/*`) carry the runtimes as a keyed list, not as one fixed object.
 
 The host hides a provider from a peer below v8 when that protocol's frozen list does not have it
-(`FROZEN_PROVIDERS` in `src/main/team-api/provider-visibility.ts`). So a new provider is hidden
+(`FROZEN_PROVIDERS` in `src/main/team-api/providers/provider-visibility.ts`). So a new provider is hidden
 from old peers with no change there. Do not edit those lists. A key-only provider
 (`KEY_ONLY_PROVIDERS`, now Inception, DeepSeek and OpenRouter) is not in any frozen list, so a v8
 peer is the first to see it. The `providers-v8` key routes read, set and clear its key. A key set
@@ -1496,7 +1496,7 @@ holds now, after the `PATH` that dani-dex got at start, so a check finds a CLI t
 repaired while dani-dex was open.
 
 A missing CLI is `not-installed`. On macOS and Linux, with no `OPENBOT_HERMES_PATH`, its row has a
-Download: `HermesInstaller` (`src/main/hermes-installer.ts`) runs the official installer as the
+Download: `HermesInstaller` (`src/main/providers/hermes-installer.ts`) runs the official installer as the
 dani-dex user. The script is pinned to the commit of one release (`HERMES_INSTALLER`), and dani-dex
 checks its SHA-256 before it runs. It runs one `--stage <name> --json` at a time, with no browser,
 computer-use or setup stage, so each stage moves the progress bar and Cancel stops its process
@@ -1596,7 +1596,7 @@ runtime hands the conversation over as for a provider switch. When a process tha
 exits, the router exits, and every custom agent restarts. When a model list process exits, the
 next list starts another.
 
-`src/main/custom-agent-store.ts` keeps `custom-agents.json`: env names in plain text and all env
+`src/main/providers/custom-agent-store.ts` keeps `custom-agents.json`: env names in plain text and all env
 values in one `safeStorage` ciphertext. `list()` returns summaries; only the backend gets the
 values. `customAgents.check` starts the program in a temporary folder, sends `initialize`, opens one
 `session/new` there with no MCP servers to read the model names, and stops its process group. A
@@ -1630,7 +1630,7 @@ saves a custom agent.
 
 The `providerDetection` IPC group scans local model servers and custom agents, loads the models of
 an address, and reads and writes the Local detection settings
-(`src/main/provider-detection-settings-store.ts`). `customProviders.update` edits a saved endpoint:
+(`src/main/providers/provider-detection-settings-store.ts`). `customProviders.update` edits a saved endpoint:
 a key or headers that the renderer does not send stay as stored, and a new origin with a kept key is
 refused. Both are local only: `providerAdmin` and the Team API take `PeerCustomProviderChanges`
 (`list`, `save` and `remove`), so a peer cannot reach them. The renderer
@@ -1656,7 +1656,7 @@ clients receive the host's filtered model list.
 
 Each provider page in Settings → Providers has an Environment section: variables that each process of
 the provider starts with, such as API keys and base URLs (`provider-environment-v1`,
-`src/main/provider-environment-store.ts`). Claude, Codex and Gemini take them. Names and plain values
+`src/main/providers/provider-environment-store.ts`). Claude, Codex and Gemini take them. Names and plain values
 are in `openbot-provider-environment-v1.json`. A sensitive value is in the encrypted provider key file
 under `openbot:provider-env:<provider>:<NAME>`; a read gives `stored: true` and never the value. The
 host refuses an invalid or repeated name, and a name that dani-dex sets for each process
@@ -1823,7 +1823,7 @@ peer from its capabilities.
 | --- | --- |
 | Client with `provider-many-accounts-v2` | Reads and sends lists of up to 100 accounts of one provider. Settings allows 100 accounts. |
 | Client with only `provider-many-accounts-v1` | Works while each provider has 20 accounts or fewer. When a list would hold more, or an add would make the 21st account, the host refuses it with 409 `error.team.providerAccountListNeedsUpdate` before it changes anything. |
-| Client with neither | Works while each provider has 10 accounts or fewer. When a list would hold more, or a sign-in, a code sign-in, a key, a saved Claude API key or a relay sign-in would add the 11th account, the host refuses it with 409 `error.team.providerAccountListNeedsUpdate` before it changes anything (`requireProviderAccountsFit` in [`route-provider-accounts.ts`](../../src/main/team-api/route-provider-accounts.ts)). |
+| Client with neither | Works while each provider has 10 accounts or fewer. When a list would hold more, or a sign-in, a code sign-in, a key, a saved Claude API key or a relay sign-in would add the 11th account, the host refuses it with 409 `error.team.providerAccountListNeedsUpdate` before it changes anything (`requireProviderAccountsFit` in [`route-provider-accounts.ts`](../../src/main/team-api/providers/route-provider-accounts.ts)). |
 | Current client, host without `provider-many-accounts-v2` | Settings allows 20 accounts when the host has `provider-many-accounts-v1`, and 10 when it has neither. The host keeps its own limit. |
 | Older app on the same computer | Does not delete or change an account file with more accounts than its limit: its store reads the `accounts` list without a limit, and opens the file read-only if a pool leaves out more accounts than its limit (10 or 20). But its preload decoder refuses an agent status with more accounts of one provider than its limit ("Invalid agent status response."), so that app cannot show agent status until it is updated again. |
 

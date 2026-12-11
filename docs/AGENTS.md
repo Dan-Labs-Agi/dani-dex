@@ -56,7 +56,7 @@ adding a module or moving ownership between workspaces.
   (`apps/mobile/src/features/settings/model/chat-backdrop.ts`); sign-out, session expiry and server
   removal delete it too.
   A desktop or browser client also keeps a copy of the agent and channel pictures that it loaded from a
-  joined server (`src/main/remote-picture-cache.ts`,
+  joined server (`src/main/remote-servers/remote-picture-cache.ts`,
   `src/renderer/src/features/web-client/web-agent-pictures.ts`), so the saved workspace shows the agent
   pictures while the host is offline. Sign-out, server removal and the end of access delete it.
 - Cloudflare holds accounts, avatars, host configuration, memberships, invitations, and logical
@@ -142,7 +142,7 @@ are designed for a computer screen only.
 
 - Do not design, style, write stories or take screenshots for these surfaces at a phone width, and
   do not list phone gaps in reports. A narrow desktop window and the compact sidebar stay in scope.
-  The narrowest window is the `minWidth` in `src/main/main-window.ts`: 960 px for the main window
+  The narrowest window is the `minWidth` in `src/main/windows/main-window.ts`: 960 px for the main window
   and 380 px for a separate chat window. Design the web client for 960 px and wider too.
   On a tiling Linux desktop (`src/main/linux-tiling-desktop.ts`) the compositor sets the size and
   the windows have no minimum. Below 721 px the main window zooms out, so its layout stays at

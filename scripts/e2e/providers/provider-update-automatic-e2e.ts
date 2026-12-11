@@ -5,7 +5,7 @@ import { basename, dirname, join, resolve } from "node:path";
 import type { ManagedProviderId } from "@openbot/contracts/agent-providers";
 import type { ProviderRuntimeSnapshot } from "@openbot/contracts/ipc";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
-import { ProviderRuntimeManager } from "../../../src/main/provider-runtime-manager";
+import { ProviderRuntimeManager } from "../../../src/main/providers/provider-runtime-manager";
 
 const OUT = resolve(import.meta.dirname, "../../../.openbot-build/provider-update-automatic-e2e");
 const WAIT_MS = 15_000;

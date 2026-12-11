@@ -11,11 +11,11 @@ import {
 } from "@openbot/contracts/ipc";
 import { Effect, Schema } from "effect";
 import { app, BrowserWindow, ipcMain, screen } from "electron";
-import { DynamicIslandWindowController } from "../../../src/main/dynamic-island-window";
 import { registerIpcGroup } from "../../../src/main/ipc/define-ipc-group";
 import { dynamicIslandIpcHandlers } from "../../../src/main/ipc/dynamic-island-handlers";
 import { aboveAppsWindowKind, usesX11Windows } from "../../../src/main/linux-wayland-output";
-import { createDynamicIslandWindow, loadDynamicIslandRenderer } from "../../../src/main/main-window";
+import { DynamicIslandWindowController } from "../../../src/main/windows/dynamic-island-window";
+import { createDynamicIslandWindow, loadDynamicIslandRenderer } from "../../../src/main/windows/main-window";
 
 process.stdout.on("error", () => undefined);
 process.stderr.on("error", () => undefined);

@@ -8,7 +8,7 @@ import { registerSecretValue } from "@openbot/logging";
 import { Effect } from "effect";
 import { z } from "zod";
 import { writeFileAtomically } from "../backend/lib/atomic-json-file";
-import type { SecretCipher } from "./provider-credential-store";
+import type { SecretCipher } from "./providers/provider-credential-store";
 
 const fileSchema = z.object({ version: z.literal(1), publicKey: z.string(), privateKey: z.string() });
 

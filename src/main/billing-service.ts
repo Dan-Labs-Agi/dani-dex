@@ -16,7 +16,7 @@ import {
   type AccountRequestClient,
   type AccountServiceFailure,
   AccountServicePlatform,
-} from "./account-service-platform";
+} from "./account/account-service-platform";
 
 export type BillingAuthClient = AccountRequestClient;
 

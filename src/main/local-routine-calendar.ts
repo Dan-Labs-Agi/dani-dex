@@ -3,8 +3,8 @@ import type { AppTranslate } from "@openbot/i18n";
 import { buildRoutineCalendar, type RoutineCalendarSource } from "@openbot/team-client/routine-calendar";
 import { Effect } from "effect";
 import type { AgentService } from "../backend/agent/agent-service";
-import { routineFeedIcs } from "./routine-feed-ics";
-import { RoutineFeedAgentNotFound } from "./routine-feed-server";
+import { routineFeedIcs } from "./routines/routine-feed-ics";
+import { RoutineFeedAgentNotFound } from "./routines/routine-feed-server";
 
 const FEED_DAYS = 30;
 

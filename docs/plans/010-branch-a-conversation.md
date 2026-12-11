@@ -222,7 +222,7 @@ Released protocols are frozen (`packages/contracts/AGENTS.md`). New optional cap
 - `chat` agent level; a hidden agent answers 404; no capability answers 400.
 - Add it to `TEAM_CURRENT_CAPABILITIES` and `TEAM_PROTOCOL_V9_ONLY_CAPABILITIES` (protocols 7 and 8
   have full 128-entry lists), with frozen fixtures.
-- Host route in `src/main/team-api/route-agent-threads.ts`; team client call in
+- Host route in `src/main/team-api/agents/route-agent-threads.ts`; team client call in
   `packages/team-client/src/team-api-requests.ts`.
 
 ### Surfaces

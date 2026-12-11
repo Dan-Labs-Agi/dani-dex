@@ -45,7 +45,7 @@ import { WorkflowStore } from "../../../src/backend/workflows/workflow-store";
 import { workflowScheduleDueAt } from "../../../src/backend/workflows/workflow-triggers";
 import { createWorkflows, type WorkflowsHandle } from "../../../src/backend/workflows/workflows";
 import type { TeamApiBrowser } from "../../../src/main/team-api/dependencies";
-import { WorkflowFoldersService } from "../../../src/main/workflow-folders-service";
+import { WorkflowFoldersService } from "../../../src/main/workflows/workflow-folders-service";
 
 const OUT = resolve(import.meta.dirname, "../../../.openbot-build/workflow-folders-e2e");
 const HOST_VERSION = "0.0.0-e2e";

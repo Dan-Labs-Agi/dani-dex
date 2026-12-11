@@ -21,7 +21,7 @@
 > ```
 >
 > The plan was written at commit `8229759`, but the working tree was dirty. The
-> files `src/main/host-service.ts`, `src/main/remote-server-manager.ts`,
+> files `src/main/hosting/host-service.ts`, `src/main/remote-servers/remote-server-manager.ts`,
 > `src/main/team-api-server.ts`, `src/main/team-store.ts` and the new UI
 > components were uncommitted. `git diff 8229759..HEAD` alone will not detect
 > changes in those files. Compare the "Current state" section against the live
@@ -189,7 +189,7 @@ The relevant files and the existing problem:
   signs in and changes the password.
 - `src/main/team-api-server.ts:82-132` exposes `/v1/join`,
   `/v1/auth/login`, logout and a local password change.
-- `src/main/remote-server-manager.ts:105-172` sends a username and a password to
+- `src/main/remote-servers/remote-server-manager.ts:105-172` sends a username and a password to
   the host, then stores the encrypted host token.
 - `packages/contracts/src/ipc.ts:85-116` has `JoinServerInput`, `LoginServerInput` and
   `ConfigureHostInput` with username/password fields.
@@ -368,12 +368,12 @@ this table before writing code. Do not skip the equivalents of these checks.
 - `apps/auth-api/test/**` — unit and integration tests.
 - `apps/auth-api/Dockerfile`, `apps/auth-api/.env.example`,
   `apps/auth-api/README.md` — deployment.
-- `src/main/central-auth-manager.ts` and its test — the central session in
+- `src/main/account/central-auth-manager.ts` and its test — the central session in
   Electron main.
 - `src/main/team-store.ts` and its test — the v2 whitelist schema.
 - `src/main/team-api-server.ts` and its test — token validation and roles.
-- `src/main/host-service.ts` and its test — the owner from the central identity.
-- `src/main/remote-server-manager.ts` and its test — a host-scoped token instead
+- `src/main/hosting/host-service.ts` and its test — the owner from the central identity.
+- `src/main/remote-servers/remote-server-manager.ts` and its test — a host-scoped token instead
   of signing in to the host.
 - `src/main/index.ts` — lifecycle and IPC.
 - `src/preload/index.ts` — the typed central auth API.
@@ -563,7 +563,7 @@ and key rotation pass.
 
 ### Step 5: Add the central session to Electron main
 
-Create `src/main/central-auth-manager.ts`. The manager is responsible for:
+Create `src/main/account/central-auth-manager.ts`. The manager is responsible for:
 
 - register, verify email, login, logout, `me`, list/revoke session;
 - password reset;
@@ -640,8 +640,8 @@ setup ends with an actionable error.
 **Check**:
 
 ```bash
-bun run test -- src/main/team-store.test.ts src/main/host-service.test.ts
-rg -n "passwordHash|passwordSalt|nickname|username" src/main/team-store.ts src/main/host-service.ts
+bun run test -- src/main/team-store.test.ts src/main/hosting/host-service.test.ts
+rg -n "passwordHash|passwordSalt|nickname|username" src/main/team-store.ts src/main/hosting/host-service.ts
 ```
 
 Expected result: the tests pass; `rg` finds no forbidden fields in the production
@@ -678,7 +678,7 @@ email, a missing whitelist entry, a disabled entry and the first bind pass.
 
 ### Step 8: Move the remote client to the host-scoped token
 
-In `src/main/remote-server-manager.ts` remove the direct sign-in to the host and
+In `src/main/remote-servers/remote-server-manager.ts` remove the direct sign-in to the host and
 the locally stored host session token. A stored server carries:
 
 ```ts
@@ -707,7 +707,7 @@ no email.
 
 ```bash
 bun run test -- src/main/remote-server-manager.test.ts
-rg -n "LoginServerInput|/v1/auth/login|encryptedSessionToken|sessionToken" src/main/remote-server-manager.ts packages/contracts/src/ipc.ts src/preload/index.ts
+rg -n "LoginServerInput|/v1/auth/login|encryptedSessionToken|sessionToken" src/main/remote-servers/remote-server-manager.ts packages/contracts/src/ipc.ts src/preload/index.ts
 ```
 
 Expected result: the tests pass; `rg` finds neither the removed host-login nor a
@@ -884,7 +884,7 @@ Every condition must hold:
 - [ ] `rg -n "passwordHash|passwordSalt" src/main/team-store.ts` returns nothing.
 - [ ] `rg -n "LoginServerInput|/v1/join|/v1/auth/login|/v1/auth/password" src`
       returns nothing for production host auth.
-- [ ] `rg -n "username|nickname" src/main/team-store.ts src/main/host-service.ts`
+- [ ] `rg -n "username|nickname" src/main/team-store.ts src/main/hosting/host-service.ts`
       returns nothing.
 - [ ] The central session token never reaches a renderer payload.
 - [ ] The host ticket is not written into the server configuration or to disk.

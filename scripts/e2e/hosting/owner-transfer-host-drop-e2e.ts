@@ -56,10 +56,10 @@ plugin({
 });
 
 const { runCauseEffect } = await import("../../../src/backend/effect-boundary");
-const { CentralAuthManager } = await import("../../../src/main/central-auth-manager");
+const { CentralAuthManager } = await import("../../../src/main/account/central-auth-manager");
 const { forwardOwnerTransferReloads } = await import("../../../src/main/owner-transfer-reloads");
-const { watchServerClaims } = await import("../../../src/main/remote-server-host-directory");
-const { RemoteServerManager } = await import("../../../src/main/remote-server-manager");
+const { watchServerClaims } = await import("../../../src/main/remote-servers/remote-server-host-directory");
+const { RemoteServerManager } = await import("../../../src/main/remote-servers/remote-server-manager");
 const { RemoteWorkflowError } = await import("../../../src/main/remote-service-effects");
 const { TeamWebRtcBridge } = await import("../../../src/main/team-webrtc-bridge");
 const { TeamWebRtcClientTransport } = await import("../../../src/main/team-webrtc-client-transport");

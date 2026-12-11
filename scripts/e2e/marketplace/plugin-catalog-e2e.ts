@@ -22,7 +22,7 @@ import {
   pluginCatalogResponse,
 } from "../../../apps/auth-api/src/lib/plugin-catalog-response";
 import { catalogPluginSlug, loadCatalogPluginServers } from "../../../src/main/analytics-plugin-catalog";
-import { PluginCatalogService } from "../../../src/main/plugin-catalog-service";
+import { PluginCatalogService } from "../../../src/main/skills/plugin-catalog-service";
 import { buildPluginCatalog, defaultPluginCatalogPaths } from "../../build/build-plugin-catalog";
 
 const ROOT = resolve(import.meta.dirname, "../../..");

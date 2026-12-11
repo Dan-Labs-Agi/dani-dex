@@ -37,7 +37,20 @@ import type { TurnModelUsage } from "../backend/database/agent-usage";
 import type { WorkflowRunEnd } from "../backend/workflows/workflows";
 import { type AnalyticsOperationFailure, analyticsIO, analyticsSync } from "./analytics-effects";
 import { PROVIDER_AUTH_KINDS, type ProviderAuthKind } from "./analytics-provider-auth";
-import type { WebhookDeliveryReport } from "./host-events-service";
+import type { WebhookDeliveryReport } from "./hosting/host-events-service";
+import type { MainLoopStallProfile } from "./lifecycle/resource-monitor";
+import {
+  localDay,
+  RESOURCE_ENUMS,
+  RESOURCE_PROPERTY_NAMES,
+  type ResourceProperties,
+} from "./lifecycle/resource-summary";
+import {
+  SERVICE_STEP_PROPERTY_NAMES,
+  SERVICE_STEPS,
+  START_KINDS,
+  type StartupProperties,
+} from "./lifecycle/startup-timing";
 import { isProfileFrame, isProfileStack } from "./main-loop-profile";
 import {
   isSignalHomeName,
@@ -45,10 +58,7 @@ import {
   type RemoteConnectPhase,
   type RemoteConnectSummary,
 } from "./remote-connect-trace";
-import type { MainLoopStallProfile } from "./resource-monitor";
-import { localDay, RESOURCE_ENUMS, RESOURCE_PROPERTY_NAMES, type ResourceProperties } from "./resource-summary";
 import { UNCLEAN_EXIT_ENUMS, type UncleanExitProperties } from "./run-marker";
-import { SERVICE_STEP_PROPERTY_NAMES, SERVICE_STEPS, START_KINDS, type StartupProperties } from "./startup-timing";
 
 const OPENPANEL_API_URL = "https://auth.dani.danlab.dev/analytics/api";
 const OPENPANEL_CLIENT_ID = "6c989975-87ef-4f0c-857e-ab449a65b5c2";

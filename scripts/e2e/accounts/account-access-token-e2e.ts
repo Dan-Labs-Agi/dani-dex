@@ -12,7 +12,7 @@ import { AccountAccessTokens, requiresAccountSessionToken } from "@openbot/team-
 import { RemoteTeamDirectoryClient } from "@openbot/team-client/remote-directory";
 import { Effect } from "effect";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
-import { CentralAuthManager } from "../../../src/main/central-auth-manager";
+import { CentralAuthManager } from "../../../src/main/account/central-auth-manager";
 
 const ROOT = resolve(import.meta.dirname, "../../..");
 const OUT = join(ROOT, ".openbot-build", "account-access-token");

@@ -6,10 +6,10 @@ import type { AgentSummary } from "@openbot/contracts/ipc";
 import { sourceText } from "@openbot/i18n/source";
 import { Effect, Result } from "effect";
 import { zipSync } from "fflate";
-import { CentralAuthManager } from "../../../src/main/central-auth-manager";
-import { LocalSkillLibrary } from "../../../src/main/local-skill-library";
-import { localSkillTools } from "../../../src/main/local-skill-tools";
-import { SkillMarketplaceService } from "../../../src/main/skill-marketplace-service";
+import { CentralAuthManager } from "../../../src/main/account/central-auth-manager";
+import { localSkillTools } from "../../../src/main/computer-use/local-skill-tools";
+import { LocalSkillLibrary } from "../../../src/main/skills/local-skill-library";
+import { SkillMarketplaceService } from "../../../src/main/skills/skill-marketplace-service";
 
 const AGENT_ID = "agent-7072";
 const REFUSED = sourceText("error.skill.replaceModified");

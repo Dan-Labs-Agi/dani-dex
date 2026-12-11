@@ -9,7 +9,7 @@ import {
   VOICE_RUNTIME_ADDON,
   VOICE_SESSION_CONFIGS,
   VOICE_SPEECH_DETECTOR,
-} from "../../src/main/voice-model-service";
+} from "../../src/main/voice/voice-model-service";
 import { elfSearchPaths, ORIGIN_SEARCH_PATH } from "./elf-search-paths";
 
 const logger = createOpenBotLogger("prepare-voice");

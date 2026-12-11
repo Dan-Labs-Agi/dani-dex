@@ -15,8 +15,8 @@ import { Effect, Exit, Schema, Scope } from "effect";
 import { runCauseEffect } from "../backend/effect-boundary";
 import type { PreferenceFileFailure } from "./preference-file";
 import { RemoteWorkflowError, remoteDecode } from "./remote-service-effects";
-import { blockersAfterMaximumWait, type RestartReadiness } from "./update-readiness";
-import type { UpdateOperationFailure } from "./update-service";
+import { blockersAfterMaximumWait, type RestartReadiness } from "./updates/update-readiness";
+import type { UpdateOperationFailure } from "./updates/update-service";
 
 export type RequestedUpdateRefusalReason = "disabled" | "managed" | "unsupported" | "restarting";
 

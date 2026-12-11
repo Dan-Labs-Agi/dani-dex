@@ -35,6 +35,11 @@ src/
     stores/          Persistent agent and workspace state
     migrations/      Frozen migration files; keep their paths and contents unchanged
   main/              Electron lifecycle, trusted IPC, host server, and operating-system adapters
+    ipc/             Trusted IPC handlers grouped by contract domain
+    computer-use/    Desktop teaching, native input, and Computer Use services
+    providers/       Desktop provider configuration, discovery, and sign-in
+    remote-servers/  Joined-server adapters and state
+    team-api/        HTTP and WebSocket transport, with routes grouped by domain
   preload/           Narrow typed bridge from Electron main to the renderer
   renderer/          SolidJS user interface
 scripts/             Repository commands and proof scripts

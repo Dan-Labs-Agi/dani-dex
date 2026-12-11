@@ -2,8 +2,8 @@ import { isManagedRuntimeProvider, type ManagedProviderId } from "@openbot/contr
 import type { AgentProviderStatus, AgentStatus } from "@openbot/contracts/ipc";
 import { Effect } from "effect";
 import { CodexCliError, resolveClaudeCli, resolveCodexCli } from "../backend/process/cli";
-import type { ProviderRuntimeManager } from "./provider-runtime-manager";
-import type { ProviderUseSettingsStore } from "./provider-use-settings-store";
+import type { ProviderRuntimeManager } from "./providers/provider-runtime-manager";
+import type { ProviderUseSettingsStore } from "./providers/provider-use-settings-store";
 
 export interface SystemCliTrackerDependencies {
   runtimes: Pick<

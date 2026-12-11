@@ -36,8 +36,8 @@ import { AgentRoutineStore } from "../../src/backend/stores/agent-routine-store"
 import { AgentStore, DEFAULT_AGENT_PROVIDER } from "../../src/backend/stores/agent-store";
 import { MailboxStore } from "../../src/backend/stores/mailbox-store";
 import { TeamChatStore } from "../../src/backend/stores/team-chat-store";
-import { developmentUserDataName, readDevelopmentInstanceId } from "../../src/main/development-profile";
-import { ProviderRuntimeManager, providerRuntimeRoot } from "../../src/main/provider-runtime-manager";
+import { developmentUserDataName, readDevelopmentInstanceId } from "../../src/main/development/development-profile";
+import { ProviderRuntimeManager, providerRuntimeRoot } from "../../src/main/providers/provider-runtime-manager";
 import { writeSetupState } from "../../src/main/setup-store";
 import { TeamStore } from "../../src/main/team-store";
 import { readScriptArguments } from "../lib/script-arguments";

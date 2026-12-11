@@ -1,5 +1,5 @@
 import { runCauseEffect } from "../../backend/effect-boundary";
-import type { RoutineFeedServer } from "../routine-feed-server";
+import type { RoutineFeedServer } from "../routines/routine-feed-server";
 import { handler, type IpcGroupHandlers } from "./define-ipc-group";
 
 export interface RoutineFeedIpcDependencies {

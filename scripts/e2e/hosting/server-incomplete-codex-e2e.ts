@@ -9,8 +9,8 @@ import { Effect } from "effect";
 import lockValue from "../../../native-runtime.lock.json";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
 import { chooseInstalledFirst, resolveCodexCli } from "../../../src/backend/process/cli";
-import { ProviderRuntimeManager } from "../../../src/main/provider-runtime-manager";
-import { ProviderUseSettingsStore } from "../../../src/main/provider-use-settings-store";
+import { ProviderRuntimeManager } from "../../../src/main/providers/provider-runtime-manager";
+import { ProviderUseSettingsStore } from "../../../src/main/providers/provider-use-settings-store";
 import { createSystemCliTracker } from "../../../src/main/system-cli-tracker";
 import { parseAgentRuntimeLock } from "../../build/agent-runtime-lock";
 

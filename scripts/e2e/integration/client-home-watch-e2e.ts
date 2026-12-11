@@ -149,7 +149,7 @@ async function until<T>(read: () => T | null | undefined, label: string): Promis
   throw new Error(`No result for: ${label}`);
 }
 
-const { RemoteServerManager } = await import("../../../src/main/remote-server-manager");
+const { RemoteServerManager } = await import("../../../src/main/remote-servers/remote-server-manager");
 const { RemoteWorkflowError } = await import("../../../src/main/remote-service-effects");
 const { TeamWebRtcBridge } = await import("../../../src/main/team-webrtc-bridge");
 const { TeamWebRtcClientTransport } = await import("../../../src/main/team-webrtc-client-transport");
