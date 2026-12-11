@@ -121,7 +121,6 @@ import {
   CLAUDE_API_KEY_ACCOUNT_TYPE,
   CLAUDE_CLI_API_KEY_ACCOUNT_TYPE,
   getArray,
-  getRecord,
   getString,
   isRecord,
   type RequestId,
@@ -151,6 +150,7 @@ import {
 } from "../provider-client-effects";
 import type { ReadProviderHistory } from "../provider-history";
 import { endProcessGroupOnExit, PROVIDER_PROCESS_GROUP } from "../provider-process-group";
+import { claudeCacheWriteTtlMs } from "./claude-cache-write-ttl";
 import { claudeContextCategories } from "./claude-context-categories";
 import {
   CLAUDE_NO_RESPONSE_TEXT,
@@ -467,8 +467,6 @@ const CLAUDE_BACKGROUND_QUIET_RELEASE_MS = 30 * 60_000;
 const CLAUDE_STOP_CONFIRM_MS = 10_000;
 
 const CLAUDE_COMPACT_COMMAND = "/compact";
-
-const CLAUDE_CACHE_TTL_MS = { short: 5 * 60_000, long: 60 * 60_000 } as const;
 
 const CLAUDE_TURN_STALL_MS = 15 * 60_000;
 
@@ -3808,17 +3806,6 @@ function normalizeClaudeEffort(effort: string): ClaudeEffort {
 function promptUuid(runtime: ThreadRuntime, requested: string | null | undefined): UUID {
   const run = requested && isUuid(requested) ? untakenRunId(requested, runtime.promptIds) : null;
   return run && isUuid(run) ? run : randomUUID();
-}
-
-function claudeCacheWriteTtlMs(message: unknown): number | null {
-  const written = getRecord(getRecord(message, "usage"), "cache_creation");
-  const tokens = (key: string) => {
-    const value = written?.[key];
-    return typeof value === "number" && Number.isFinite(value) ? value : 0;
-  };
-  if (tokens("ephemeral_5m_input_tokens") > 0) return CLAUDE_CACHE_TTL_MS.short;
-  if (tokens("ephemeral_1h_input_tokens") > 0) return CLAUDE_CACHE_TTL_MS.long;
-  return null;
 }
 
 function takePrompt(runtime: ThreadRuntime, uuid: string): void {

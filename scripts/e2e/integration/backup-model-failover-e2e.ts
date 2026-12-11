@@ -526,14 +526,7 @@ async function waitFor<T>(label: string, read: () => T | null | undefined | fals
 }
 
 function turns(): { model: string; failed: boolean; input: string; pid: number }[] {
-  try {
-    return readFileSync(turnLog, "utf8")
-      .split("\n")
-      .filter(Boolean)
-      .map((line) => JSON.parse(line));
-  } catch {
-    return [];
-  }
+  return readLog(turnLog);
 }
 
 const failing = (models: string[]) => writeFileSync(failingFile, JSON.stringify(models));

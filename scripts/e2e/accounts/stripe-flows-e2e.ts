@@ -1325,19 +1325,14 @@ const creditInvoiceSchema = z.object({
   customer_address: z.object({ country: z.string().nullable() }).nullable(),
 });
 
-function creditSession(url: string) {
-  return stripe("GET", `/v1/checkout/sessions/${checkoutSessionId(url)}`, creditSessionSchema, {
+function checkoutSessionWithLines<T>(url: string, schema: z.ZodType<T>) {
+  return stripe("GET", `/v1/checkout/sessions/${checkoutSessionId(url)}`, schema, {
     "expand[0]": "line_items",
     "expand[1]": "line_items.data.price",
   });
 }
-
-function licenseSession(url: string) {
-  return stripe("GET", `/v1/checkout/sessions/${checkoutSessionId(url)}`, checkoutLinesSchema, {
-    "expand[0]": "line_items",
-    "expand[1]": "line_items.data.price",
-  });
-}
+const creditSession = (url: string) => checkoutSessionWithLines(url, creditSessionSchema);
+const licenseSession = (url: string) => checkoutSessionWithLines(url, checkoutLinesSchema);
 
 async function promotionView(url: string) {
   if (!url) return null;

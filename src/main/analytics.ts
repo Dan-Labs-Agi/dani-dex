@@ -27,7 +27,6 @@ import {
 } from "@openbot/telemetry";
 import { OpenPanelBase, type OpenPanelOptions } from "@openpanel/web";
 import { Effect, Exit, Scope } from "effect";
-import { parse as parseDomain } from "tldts";
 import type { ToolUsageSignal } from "../backend/agent/conversation/thread-items";
 import type { FailureSignal } from "../backend/agent/failure-signal";
 import type { CreditMediaReport } from "../backend/agent/tools/credit-media-tools";
@@ -35,6 +34,7 @@ import type { TurnTiming } from "../backend/agent/turns/turn-lifecycle";
 import type { BrowserSiteVisit } from "../backend/browser/browser-host";
 import type { TurnModelUsage } from "../backend/database/agent-usage";
 import type { WorkflowRunEnd } from "../backend/workflows/workflows";
+import { analyticsDomain } from "./analytics-domain";
 import { type AnalyticsOperationFailure, analyticsIO, analyticsSync } from "./analytics-effects";
 import { PROVIDER_AUTH_KINDS, type ProviderAuthKind } from "./analytics-provider-auth";
 import type { WebhookDeliveryReport } from "./hosting/host-events-service";
@@ -1560,18 +1560,6 @@ function sanitizeHostProperty(name: HostEventName, key: string, value: unknown):
   }
   if (key === "has_secret_prompt") return isBoolean(value) ? value : undefined;
   return undefined;
-}
-
-function analyticsDomain(hostname: string): string | undefined {
-  const host = hostname.trim().toLowerCase().replace(/\.$/u, "");
-  if (!host || host.length > 253) return undefined;
-  const parsed = parseDomain(host, { allowPrivateDomains: false, extractHostname: false });
-  if (parsed.isIp || !parsed.isIcann || !parsed.domain || isHomeNetwork(parsed.domain)) return undefined;
-  return parsed.domain;
-}
-
-function isHomeNetwork(domain: string): boolean {
-  return domain === "home.arpa" || domain.endsWith(".home.arpa");
 }
 
 function optionalProperty(property: HostPropertyName, value: HostPropertyValue | null): HostProperties {

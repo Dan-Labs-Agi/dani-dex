@@ -648,9 +648,7 @@ const BYOK_HERMES_BASE_URLS: Record<KeyOnlyProviderId, string> = {
  * Reversible harness switch: DANI_BYOK_HERMES=1 serves the key providers on
  * the Hermes harness with a managed config per provider; unset keeps pi.
  */
-function byokHermesOn(): boolean {
-  return process.env.DANI_BYOK_HERMES === "1";
-}
+const byokHermesOn = () => process.env.DANI_BYOK_HERMES === "1";
 
 function byokModelEnvironment(
   provider: KeyOnlyProviderId,
