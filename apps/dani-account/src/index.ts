@@ -7,7 +7,7 @@ import { CHIEF_PNG_BASE64 } from "./brand-asset";
 import { emailStart, emailVerify } from "./emailcode";
 import { freeAccountState } from "./free-state";
 import { freeChat } from "./freechat";
-import { freePoolCatalog, freePoolRoute } from "./free-pool-route";
+import { freePoolRoute } from "./free-pool-route";
 import { PRIVACY_HTML, TERMS_HTML } from "./legal";
 import { recordReferral, referralState } from "./referrals";
 import { handleRemote, type REnv, SignalRoom } from "./remote";
@@ -283,13 +283,13 @@ export default {
     const invites = await handleRemoteInvites(req, env, url, uid);
     if (invites) return invites;
 
+    // Model 2: the cloud pool. The app's loopback proxy posts the chat here itself,
+    // with the session bearer it already has, and reads `text` back.
+    if (p === "/v1/free-pool" && req.method === "POST") return freePoolRoute(req, env, uid, json, apiError);
+
     if (!uid) return apiError(401, "unauthorized", "Sign in to continue.");
 
     if (p === "/v1/free-chat" && req.method === "POST") return freeChat(req, json, apiError);
-    // Model 2: the cloud pool. The app points a custom endpoint at /v1/free-pool.
-    if (p === "/v1/free-pool/chat/completions" && req.method === "POST")
-      return freePoolRoute(req, env, uid, json, apiError);
-    if (p === "/v1/free-pool/models" && req.method === "GET") return json(freePoolCatalog(env));
 
     if (p === "/v1/me") {
       const u = await env.DB.prepare("SELECT id,email,name FROM users WHERE id=?").bind(uid).first<any>();

@@ -1,20 +1,15 @@
 /**
- * The signed-in route Model 2 points at: POST /v1/free-pool/chat/completions.
+ * The signed-in route Model 2 points at: POST /v1/free-pool.
  *
- * A request needs a session, as the phone app's free chat already does. Each user
- * gets a daily allowance so one client cannot spend the whole pool, and the pool
- * itself keeps every free.ai key in Worker secrets.
+ * The app's loopback proxy makes this call itself, with the body it was handed
+ * ({messages, model}) and the session bearer it already has. It reads `text` from
+ * the answer, so that is what this returns; a completion object never leaves here.
+ *
+ * Each user gets a daily allowance so one client cannot spend the whole pool, and
+ * the pool itself keeps every free.ai key in Worker secrets.
  */
 
-import {
-  DANI_FREE_MODEL,
-  POOL_LIMITS,
-  type PoolEnv,
-  poolMembers,
-  poolReadiness,
-  readTurns,
-  runPool,
-} from "./free-pool";
+import { DANI_FREE_MODEL, POOL_LIMITS, type PoolEnv, poolMembers, readTurns, runPool } from "./free-pool";
 
 export interface FreePoolEnv extends PoolEnv {
   readonly DB: D1Database;
@@ -48,13 +43,38 @@ async function spendOne(env: FreePoolEnv, userId: string): Promise<number | null
   }
 }
 
+/** The words of a pooled completion, whether it came back as a message or as text. */
+export function textOfCompletion(value: unknown): string | null {
+  if (typeof value !== "object" || value === null) return null;
+  const choices = (value as { choices?: unknown }).choices;
+  if (!Array.isArray(choices) || choices.length === 0) return null;
+  const first = choices[0] as { message?: { content?: unknown }; text?: unknown };
+  const content = first?.message?.content ?? first?.text;
+  if (typeof content !== "string") return null;
+  return content.trim().length > 0 ? content : null;
+}
+
+export interface FreePoolDeps {
+  readonly fetchImpl?: typeof fetch;
+  readonly now?: () => number;
+  /** A caller-supplied cooldown table, so one request's failures cannot leak into another's. */
+  readonly cooldowns?: Map<string, number>;
+}
+
+/**
+ * POST /v1/free-pool. The body is the proxy's {messages, model}; the answer is
+ * {text, model}, and a failure is an error the proxy can show without naming a route.
+ */
 export async function freePoolRoute(
   req: Request,
   env: FreePoolEnv,
-  userId: string,
+  userId: string | null,
   json: (body: unknown, status?: number) => Response,
   apiError: (status: number, code: string, message: string) => Response,
+  deps: FreePoolDeps = {},
 ): Promise<Response> {
+  if (!userId) return apiError(401, "unauthorized", "Sign in to continue.");
+
   const raw = await req.text();
   if (raw.length > POOL_LIMITS.MAX_BODY_BYTES) return apiError(413, "too_large", "Send a shorter chat.");
   let body: unknown;
@@ -83,33 +103,28 @@ export async function freePoolRoute(
     );
   }
 
-  const { messages, stream } = turns;
+  // The proxy sends no stream flag and reads one string back, so the pool always
+  // answers in one piece here even though the engine can stream.
   const run = await runPool(
     {
       members,
-      body: { ...(body as Record<string, unknown>), messages },
-      stream,
-      cooldowns,
+      body: { ...(body as Record<string, unknown>), messages: turns.messages, stream: false },
+      stream: false,
+      cooldowns: deps.cooldowns ?? cooldowns,
+      fetchImpl: deps.fetchImpl,
+      now: deps.now,
     },
     json,
   );
-  return run.response;
-}
+  if (run.response.status !== 200) return run.response;
 
-/** What the picker and the app read to know Model 2 is up, without naming a route. */
-export function freePoolCatalog(env: FreePoolEnv): unknown {
-  const readiness = poolReadiness(env);
-  return {
-    object: "list",
-    data: [
-      {
-        id: DANI_FREE_MODEL,
-        object: "model",
-        owned_by: "dani",
-        name: "Dani Model 2",
-        free: true,
-      },
-    ],
-    routes_ready: readiness.routes > 0,
-  };
+  let completion: unknown;
+  try {
+    completion = await run.response.json();
+  } catch {
+    return apiError(502, "free_pool_empty", "Dani Model 2 could not answer just now.");
+  }
+  const text = textOfCompletion(completion);
+  if (!text) return apiError(502, "free_pool_empty", "Dani Model 2 could not answer just now.");
+  return json({ text, model: DANI_FREE_MODEL });
 }
