@@ -1,5 +1,7 @@
 # dani-dex team launch catalog
 
+Version v18 adds 17 Skills for operating a social presence: editorial planning, repurposing, launches, incident response, paid pilots, community stewardship, and platform-specific publishing formats and measurement. Together with the six v9 Skills, this set plans and drafts the work without assuming account access or publishing on a user's behalf.
+
 Version v9 adds six social distribution Skills for Reddit, X, and LinkedIn. Version v8 added seven GTM Skills to the v7 set of 103 Skills and 28 Agents: market research, buyer selection, evidence-backed messaging, test design, and three outreach plays. The `pstack` Skill installs 58 skills `pstack-<name>` with it. Four Skills and four Agents are featured on first publication. All entries show the public dani-dex logo as their creator badge, use the publisher **dani-dex**, and start with zero installs. An Agent's `routines` in `catalog.json` use the Marketplace routine shape, and the build checks them as the account service does. The schedules use the installer's timezone.
 
 Each Agent has one job and a named result, in its title. Its instructions name two input paths (a tool such as the browser, an installed plugin or the repository; else pasted or uploaded material), one approval gate, the evidence each claim needs, a fixed rubric for judgment work, and the adjacent work that belongs to another Agent. Agents with a routine install it active. A routine first reads its saved setup. With no setup, the first run sends one short setup request and later runs stay quiet; a run with nothing new calls `routine_no_update` and sends no message. The two healthchecks of Dr. Eggbot and of dr eggbot v2 still install paused. State that an Agent keeps, such as a saved site address or a care log, goes in a shared data table named for what it holds, on the user's computer.
@@ -184,6 +186,23 @@ Do not use the separate `skills:seed`, `agents:seed`, or `dev:seed` demo scripts
 | [x-conversation-replies](skills/x-conversation-replies/SKILL.md) | documents | openbot |
 | [linkedin-expert-posts](skills/linkedin-expert-posts/SKILL.md) | documents | openbot |
 | [linkedin-conversation-drafts](skills/linkedin-conversation-drafts/SKILL.md) | documents | openbot |
+| [social-editorial-calendar](skills/social-editorial-calendar/SKILL.md) | productivity | openbot |
+| [social-content-repurposing](skills/social-content-repurposing/SKILL.md) | documents | openbot |
+| [social-launch-runbook](skills/social-launch-runbook/SKILL.md) | productivity | openbot |
+| [social-incident-response](skills/social-incident-response/SKILL.md) | productivity | openbot |
+| [social-paid-pilot](skills/social-paid-pilot/SKILL.md) | data-analytics | openbot |
+| [reddit-ama-runbook](skills/reddit-ama-runbook/SKILL.md) | productivity | openbot |
+| [reddit-community-stewardship](skills/reddit-community-stewardship/SKILL.md) | productivity | openbot |
+| [reddit-voice-of-customer](skills/reddit-voice-of-customer/SKILL.md) | research | openbot |
+| [reddit-performance-review](skills/reddit-performance-review/SKILL.md) | data-analytics | openbot |
+| [x-account-voice](skills/x-account-voice/SKILL.md) | documents | openbot |
+| [x-live-coverage](skills/x-live-coverage/SKILL.md) | productivity | openbot |
+| [x-performance-review](skills/x-performance-review/SKILL.md) | data-analytics | openbot |
+| [linkedin-company-page](skills/linkedin-company-page/SKILL.md) | productivity | openbot |
+| [linkedin-newsletters](skills/linkedin-newsletters/SKILL.md) | documents | openbot |
+| [linkedin-document-posts](skills/linkedin-document-posts/SKILL.md) | documents | openbot |
+| [linkedin-video-brief](skills/linkedin-video-brief/SKILL.md) | documents | openbot |
+| [linkedin-performance-review](skills/linkedin-performance-review/SKILL.md) | data-analytics | openbot |
 | `pstack`, with the 58 skills `pstack-<name>` of [bundles/pstack/skills](bundles/pstack/skills) | coding | cursor |
 
 ★ Featured on first publication. Existing Featured settings are preserved on reruns.
@@ -197,6 +216,18 @@ These six original Skills use public material or excerpts supplied by the user. 
 | Reddit | [Reddit spam policy](https://support.reddithelp.com/hc/en-us/articles/360043504051-Spam), [r/SideProject's live rules](https://www.reddit.com/r/SideProject/about/rules/) and a [community guide](https://www.upvotecast.app/r/sideproject), the [GitHub card launch](https://www.reddit.com/r/SideProject/comments/1uljgxc/) ([archived thread](https://reddit.sentinel-team.org/posts/1uljgxc/snapshots/2026-07-03T04%3A25%3A02.942174Z)), the [hamster-wheel tracker post](https://laughingsquid.com/hamster-wheel-strava/), and [Tristan Manchester's Reddit skill](https://github.com/tristanmanchester/agent-skills/tree/main/reddit) | Separate read-only discovery from contribution. Show a specific artifact and ask a focused question, but check thread fit, disclosure, and live community rules first. |
 | X | Patrick McKenzie's threads on [Stripe Identity](https://threadreaderapp.com/thread/1404592089493426180.html) and [developer experience](https://threadreaderapp.com/thread/1100175045593321472.html), [X automation rules](https://help.x.com/en/rules-and-policies/x-automation), [published ranking code](https://github.com/twitter/the-algorithm), and [OpenClaw's xurl skill](https://github.com/openclaw/openclaw/tree/main/skills/xurl) | Explain the problem before the implementation detail, keep proof next to the claim, and separate reading and drafting from account actions. Do not assume published ranking code describes live weights. |
 | LinkedIn | [April Dunford on differentiation](https://www.linkedin.com/posts/aprildunford_one-of-the-most-common-questions-i-get-is-activity-7242555636188676097-b937), [Corey Haines's skill announcement](https://www.linkedin.com/posts/corey-haines_i-built-a-skill-for-claude-code-that-plans-activity-7449584991530901504-O9q0), [LinkedIn's guidance on authentic conversations](https://news.linkedin.com/2026/authentic-content-and-conversations), and [Marketing Skills' social playbook](https://github.com/coreyhaines31/marketingskills/tree/main/skills/social) | State a professional decision, show a usable method or example, and keep comments and outreach contextual and manual. |
+
+### Operating a social presence
+
+The v18 Skills use these additional examples and references. Public counts and third-party snapshots are descriptive. They do not establish a cause or a benchmark for another account.
+
+| Work | Sources and observed patterns | Skill design |
+| --- | --- | --- |
+| Editorial planning and launches | The [OpenClaudia content calendar skill](https://github.com/openclaudia/openclaudia-skills/blob/main/skills/content-calendar/SKILL.md) and [Marketing Skills' launch skill](https://github.com/coreyhaines31/marketingskills/blob/HEAD/skills/launch/SKILL.md) separate planning from publication. [Figma's Config recap](https://www.linkedin.com/posts/figma_config2025-activity-7325938409338818560-aB6k) had 657 comments in the indexed post; its [marketing lead's recap](https://www.linkedin.com/posts/sheilavashee_config2025-activity-7325944798450765825-dqRQ) framed the event from a different account and perspective. | Plan by reader and approved proof, reserve time for replies, and give the company and individual accounts distinct jobs. |
+| Reddit community operations | Coverage of [NASA Curiosity's Reddit AMA](https://dailydot.com/nasa-mars-rover-curiosity-reddit-ama) identified it as the week's most popular AMA and records the team answering concrete technical questions. [Reddit's moderator AMA checklist](https://support.reddithelp.com/hc/en-us/articles/26342824868756-AMA-checklist-for-moderators) and [post and comment insights guide](https://support.reddithelp.com/hc/en-us/articles/35363096996500-Post-Comment-Insights) cover moderation preparation and the data owners can see. | Prepare the guest, moderation and question queue separately. Count useful answers and keep public signals separate from private analytics. |
+| X launches and measurement | [Linear's Agent announcement](https://x.com/linear/status/2036825558084878467) opens with the new product and shows it in use. [Ark Media's analysis](https://www.arkmedia.io/directory/linear-linear-agent) reports 6.3 million post views but 105 thousand media views for that launch. [Social Media Skills](https://github.com/social-media-skills/skills) provides additional examples of platform-specific skills. | Use a clear proof moment, distinguish post exposure from viewing the media, and compare similar formats at the same age. |
+| LinkedIn formats and measurement | [Creator Playbooks' analysis of Chris Walker](https://creatorplaybooks.ai/p/chris-walker) reports 1,830 reactions and comments on his reader-focused Series A post and notes that topic and cadence changed together. LinkedIn documents [Page practices](https://business.linkedin.com/advertise/linkedin-pages/best-practices), [Page post metrics](https://www.linkedin.com/help/lms/answer/a564051), [newsletter analytics](https://www.linkedin.com/help/linkedin/answer/a1658525), [documents](https://www.linkedin.com/help/linkedin/answer/a518909), and [video captions](https://www.linkedin.com/help/linkedin/answer/a1327025). | Choose useful account and format roles. Require legible documents and captioned video, then review each format with its own metrics. |
+| Incident response and paid pilots | [Southwest's disruption update](https://www.linkedin.com/posts/southwest-airlines_an-update-from-ryan-green-activity-7014068610360909824-kdwD) acknowledges the impact and names customer next steps. [Reddit attribution guidance](https://business.reddithelp.com/articles/Knowledge/Web-Attribution-Overview) and [LinkedIn conversion tracking guidance](https://www.linkedin.com/help/linkedin/answer/a420536) describe platform attribution rather than a shared measure of incrementality. | Separate verified incident facts from speculation and keep updates reviewable. Confirm tracking and predefine limits before any ad spend. |
 
 ## Attribution
 
