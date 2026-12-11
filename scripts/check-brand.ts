@@ -17,9 +17,10 @@
  */
 import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
+import allowlistJson from "./check-brand.allowlist.json";
+import patternsJson from "./check-brand.patterns.json";
 
 const ROOT = resolve(import.meta.dirname, "..");
-const PATTERNS_PATH = join(import.meta.dirname, "check-brand.patterns.json");
 const ALLOWLIST_PATH = join(import.meta.dirname, "check-brand.allowlist.json");
 
 interface PatternConfig {
@@ -148,7 +149,7 @@ function stripJsonValue(line: string, keys: string[]): string {
   const indent = line.length - line.trimStart().length;
   const body = line.slice(indent);
   for (const key of keys) {
-    const head = '"' + key + '"';
+    const head = `"${key}"`;
     if (!body.startsWith(head)) continue;
     const colon = body.indexOf(":");
     const open = colon === -1 ? -1 : body.indexOf('"', colon);
@@ -199,11 +200,6 @@ function scanFile(
   return { path: relative(ROOT, path), surfaceId: surface.id, hits };
 }
 
-function loadJson<T>(path: string): T {
-  // biome-ignore lint/nursery/noUnsafeTypeAssertion: the JSON files are repo-owned and read once
-  return JSON.parse(readFileSync(path, "utf8")) as T;
-}
-
 const out = (line: string): void => {
   process.stdout.write(`${line}\n`);
 };
@@ -213,8 +209,8 @@ const err = (line: string): void => {
 
 function main(): void {
   const update = process.argv.includes("--update");
-  const config = loadJson<PatternsFile>(PATTERNS_PATH);
-  const allowlist = loadJson<AllowlistFile>(ALLOWLIST_PATH);
+  const config: PatternsFile = patternsJson;
+  const allowlist: AllowlistFile = allowlistJson;
   const patterns = config.patterns.map((pattern) => ({
     id: pattern.id,
     regex: new RegExp(pattern.regex, pattern.flags ?? "gi"),

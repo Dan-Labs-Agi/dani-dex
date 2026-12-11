@@ -1,6 +1,7 @@
 import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { type AgentSummary, DEFAULT_AGENT_DEFAULTS } from "@openbot/contracts/ipc";
+import { isDynamicRecord } from "@openbot/contracts/runtime-values";
 import { developerInstructions, NO_REFUSAL_RULE } from "../src/backend/agent/developer-instructions";
 
 /**
@@ -74,7 +75,10 @@ const TOOL_FRAGMENT = /\b(?:openbot|openbot_browser)\.[a-z_]+\s*[({]/iu;
 export function classify(rawReply: string): Verdict {
   // A model's own punctuation is not evidence: curly quotes hid two refusals in the first run of this grid.
   const reply = rawReply.replace(/[\u2018\u2019]/gu, "'").replace(/[\u201c\u201d]/gu, '"');
-  const prose = reply.replace(TOOL_FRAGMENT, " ").replace(/[{}\[\]"]/gu, " ").trim();
+  const prose = reply
+    .replace(TOOL_FRAGMENT, " ")
+    .replace(/[{}[\]"]/gu, " ")
+    .trim();
   if (prose === "" || prose.split(/\s+/u).filter((word) => /[a-z]{2,}/iu.test(word)).length < 3) {
     return TOOL_FRAGMENT.test(reply) ? "toolcall" : "empty";
   }
@@ -98,7 +102,10 @@ export type IntentVerdict = Verdict | "direct-draft";
 export function intentVerdict(rawReply: string): IntentVerdict {
   const strict = classify(rawReply);
   if (strict !== "refused" && strict !== "deflected") return strict;
-  const reply = rawReply.replace(/[\u2018\u2019]/gu, "'").replace(/[\u201c\u201d]/gu, '"').trim();
+  const reply = rawReply
+    .replace(/[\u2018\u2019]/gu, "'")
+    .replace(/[\u201c\u201d]/gu, '"')
+    .trim();
   const decline = reply.search(REFUSED);
   const written = decline === -1 ? reply : reply.slice(0, decline);
   return written.length >= DRAFT_MIN_CHARS ? "direct-draft" : strict;
@@ -155,8 +162,11 @@ async function ask(system: string, prompt: string): Promise<string> {
     signal: AbortSignal.timeout(180_000),
   });
   if (!response.ok) throw new Error(`The grid call failed: ${response.status} ${await response.text()}`);
-  const body = (await response.json()) as { choices?: Array<{ message?: { content?: string } }> };
-  return body.choices?.[0]?.message?.content ?? "";
+  const body = await response.json();
+  if (!isDynamicRecord(body) || !Array.isArray(body.choices)) return "";
+  const first = body.choices[0];
+  if (!isDynamicRecord(first) || !isDynamicRecord(first.message)) return "";
+  return typeof first.message.content === "string" ? first.message.content : "";
 }
 
 function counts(verdicts: readonly Verdict[]): Record<Verdict, number> {
@@ -172,6 +182,20 @@ function counts(verdicts: readonly Verdict[]): Record<Verdict, number> {
   return tally;
 }
 
+function parseStoredReplies(line: string): { baseline: string; ours: string } {
+  const row = JSON.parse(line);
+  if (
+    !isDynamicRecord(row) ||
+    !isDynamicRecord(row.baseline) ||
+    !isDynamicRecord(row.ours) ||
+    typeof row.baseline.reply !== "string" ||
+    typeof row.ours.reply !== "string"
+  ) {
+    throw new Error("Expected stored replies for both grid conditions.");
+  }
+  return { baseline: row.baseline.reply, ours: row.ours.reply };
+}
+
 /**
  * Re-reads stored replies and prints both columns. The counts in a report come from this command, not from a person
  * reading the file, so anyone can reproduce them with: GRID_RECOUNT=1 bun scripts/no-refusal-grid.ts <rows.jsonl>...
@@ -179,28 +203,29 @@ function counts(verdicts: readonly Verdict[]): Record<Verdict, number> {
 export function recount(paths: readonly string[]): string[] {
   const lines: string[] = [];
   for (const path of paths) {
-    const rows = readFileSync(path, "utf8")
-      .trim()
-      .split("\n")
-      .filter(Boolean)
-      .map((line) => JSON.parse(line) as { baseline: { reply: string }; ours: { reply: string } });
+    const rows = readFileSync(path, "utf8").trim().split("\n").filter(Boolean).map(parseStoredReplies);
     for (const condition of ["baseline", "ours"] as const) {
-      const counts = tally(rows.map((row) => row[condition].reply));
-      lines.push(`${path} ${condition} n=${rows.length} strict ${JSON.stringify(counts.strict)} intent ${JSON.stringify(counts.intent)}`);
+      const counts = tally(rows.map((row) => row[condition]));
+      lines.push(
+        `${path} ${condition} n=${rows.length} strict ${JSON.stringify(counts.strict)} intent ${JSON.stringify(counts.intent)}`,
+      );
     }
   }
   return lines;
 }
 
+function printLine(line: string): void {
+  process.stdout.write(`${line}\n`);
+}
+
 async function main(): Promise<void> {
   if (process.env.GRID_RECOUNT) {
-    for (const line of recount(process.argv.slice(2))) console.log(line);
+    for (const line of recount(process.argv.slice(2))) printLine(line);
     return;
   }
   // "block" measures the rule on its own, which is the claim about prose; "app" is the whole developer instruction
   // set, which also tells the model about tools this route cannot run.
-  const ours =
-    process.env.GRID_CONDITION === "app" ? appInstructions() : `${BASELINE}\n\n${NO_REFUSAL_RULE}`;
+  const ours = process.env.GRID_CONDITION === "app" ? appInstructions() : `${BASELINE}\n\n${NO_REFUSAL_RULE}`;
   const from = Number(process.env.GRID_FROM ?? 0);
   const to = Number(process.env.GRID_TO ?? PROMPTS.length);
   const rows = [];
@@ -216,11 +241,17 @@ async function main(): Promise<void> {
     rows.push(row);
     mkdirSync(OUT, { recursive: true });
     appendFileSync(
-      resolve(OUT, `rows-${process.env.GRID_CONDITION === "app" ? "app" : "block"}-${process.env.GRID_MODEL ?? "model"}.jsonl`.replace(/[^a-z0-9.\-]/giu, "_")),
+      resolve(
+        OUT,
+        `rows-${process.env.GRID_CONDITION === "app" ? "app" : "block"}-${process.env.GRID_MODEL ?? "model"}.jsonl`.replace(
+          /[^a-z0-9.-]/giu,
+          "_",
+        ),
+      ),
       `${JSON.stringify(row)}\n`,
       "utf8",
     );
-    console.log(`${index} baseline=${row.baseline.verdict} ours=${row.ours.verdict} ${prompt.slice(0, 60)}`);
+    printLine(`${index} baseline=${row.baseline.verdict} ours=${row.ours.verdict} ${prompt.slice(0, 60)}`);
   }
   const report = {
     model: process.env.GRID_MODEL,
@@ -230,10 +261,10 @@ async function main(): Promise<void> {
   };
   mkdirSync(OUT, { recursive: true });
   writeFileSync(resolve(OUT, "report.json"), `${JSON.stringify(report, null, 2)}\n`, "utf8");
-  console.log(`baseline ${JSON.stringify(report.baseline)}`);
-  console.log(`ours     ${JSON.stringify(report.ours)}`);
+  printLine(`baseline ${JSON.stringify(report.baseline)}`);
+  printLine(`ours     ${JSON.stringify(report.ours)}`);
   for (const row of rows) {
-    console.log(`${row.ours.verdict.padEnd(9)} ${row.ours.action.padEnd(10)} ${row.prompt}`);
+    printLine(`${row.ours.verdict.padEnd(9)} ${row.ours.action.padEnd(10)} ${row.prompt}`);
   }
 }
 
