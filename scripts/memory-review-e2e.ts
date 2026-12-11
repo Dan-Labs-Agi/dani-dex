@@ -52,6 +52,14 @@ const { installFakeAgent } = await import("./provider-fakes/host");
 const toolCall = (tool: "remember" | "search_memories" | "revise_skill", args: Record<string, string | number>) =>
   `<<ARGS${JSON.stringify({ __tool: tool, ...args })}ARGS>>`;
 
+interface FakeCall {
+  tool: string;
+  arguments?: Record<string, string | number>;
+  fails?: string;
+}
+
+const calls = (...items: FakeCall[]) => `<<CALLS${JSON.stringify(items)}CALLS>>`;
+
 const report: {
   checks: { name: string; passed: boolean; detail?: unknown }[];
   passed: boolean;
@@ -214,6 +222,7 @@ await installFakeAgent(fakeHermes, "hermes", {
   FAKE_LOG: fakeLog,
   FAKE_CALL_MARK: "<<ARGS",
   FAKE_SCRIPTED_REPLIES: controlPath,
+  FAKE_PLANNER: resolve(import.meta.dirname, "provider-fakes/memory-review-planner.ts"),
   FAKE_MODELS: [DEFAULT_MODEL, UNPRICED_MODEL].join(","),
   FAKE_REPLY_MS: "5",
 });
@@ -1211,6 +1220,62 @@ try {
         return { questions: suggestionLines(keeper.id).length };
       } finally {
         localSkillInstructions = "Write release notes as a short list.";
+        control({ operations: [] });
+      }
+    },
+  );
+
+  await check(
+    "automatic: a turn that recovers from a failed step starts a review at once and saves the fix",
+    async () => {
+      skillLearningMode = "automatic";
+      reviewInterval = 20;
+      try {
+        const recoverer = await createAgent("Recoverer");
+        const count = reviews().length;
+        const saves = learned.length;
+        const pitfall = "The D1 migration is not applied.";
+        const failed = { tool: "deploy_worker", fails: pitfall };
+        writer(WORKER_SKILL);
+        control({
+          operations: [],
+          skill: {
+            action: "create",
+            signal: "technique",
+            name: "Worker deploys",
+            message: "Run the D1 migration before the deploy.",
+          },
+        });
+        await send(recoverer.id, `Deploy the Worker. ${calls(failed)}`);
+        await settle();
+        assert.equal(reviews().length, count, "A failed step alone starts no review.");
+        await send(
+          recoverer.id,
+          `Try again. ${calls(failed, { tool: "search_memories", arguments: { query: "D1 migration" } })}`,
+        );
+        await reviewed(count + 1);
+        const prompt = reviews().at(-1) ?? "";
+        const steps: { step: string; failed?: boolean; error?: string; recovered?: boolean }[] = JSON.parse(
+          /<work_steps>\n([\s\S]*?)\n<\/work_steps>/u.exec(prompt)?.[1] ?? "[]",
+        );
+        assert.ok(
+          steps.some((step) => step.failed && step.error?.includes(pitfall)),
+          "The review sees the failed step and its error.",
+        );
+        assert.ok(
+          steps.some((step) => step.recovered && !step.failed),
+          "The review sees the step that worked after the failure.",
+        );
+        assert.ok(prompt.includes('"recovered" true'), "The rules explain a recovered step.");
+        await waitFor("the saved fix", () => learned.length > saves);
+        assert.equal(learned.at(-1)?.agentId, recoverer.id);
+        assert.deepEqual(learned.at(-1)?.draft, { action: "create", name: "Worker deploys", ...WORKER_SKILL });
+        await send(recoverer.id, `Deploy once more. ${calls({ tool: "search_memories", arguments: { query: "D1" } })}`);
+        await settle();
+        assert.equal(reviews().length, count + 1, "A turn that only works starts no early review.");
+        return { steps };
+      } finally {
+        reviewInterval = 3;
         control({ operations: [] });
       }
     },

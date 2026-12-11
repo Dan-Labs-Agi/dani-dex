@@ -44,22 +44,28 @@ export interface WorkStep {
   step: string;
   failed?: true;
   error?: string;
+  recovered?: true;
 }
 
 export function workSteps(messages: readonly ConversationMessage[]): WorkStep[] {
-  const all = messages.flatMap((message) =>
-    (message.trace?.steps ?? []).flatMap((step): WorkStep[] => {
-      const text = (step.command ?? step.text)?.trim();
-      if (step.kind !== "tool" || !text) return [];
-      return [
-        {
-          step: text.slice(0, WORK_STEP_CHARACTERS),
-          ...(step.failed ? { failed: true as const } : {}),
-          ...(step.error ? { error: step.error.slice(0, WORK_STEP_CHARACTERS) } : {}),
-        },
-      ];
-    }),
-  );
+  const all = messages
+    .flatMap((message) =>
+      (message.trace?.steps ?? []).flatMap((step): WorkStep[] => {
+        const text = (step.command ?? step.text)?.trim();
+        if (step.kind !== "tool" || !text) return [];
+        return [
+          {
+            step: text.slice(0, WORK_STEP_CHARACTERS),
+            ...(step.failed ? { failed: true as const } : {}),
+            ...(step.error ? { error: step.error.slice(0, WORK_STEP_CHARACTERS) } : {}),
+          },
+        ];
+      }),
+    )
+    .map(
+      (step, index, steps): WorkStep =>
+        !step.failed && steps[index - 1]?.failed ? { ...step, recovered: true } : step,
+    );
   if (all.length <= WORK_STEP_LIMIT) return all;
   const kept = new Set<number>();
   all.forEach((step, index) => {
@@ -69,6 +75,10 @@ export function workSteps(messages: readonly ConversationMessage[]): WorkStep[] 
   });
   for (let index = all.length - 1; index >= 0 && kept.size < WORK_STEP_LIMIT; index -= 1) kept.add(index);
   return all.filter((_, index) => kept.has(index));
+}
+
+export function recoveredFromFailure(messages: readonly ConversationMessage[]): boolean {
+  return workSteps(messages).some((step) => step.recovered);
 }
 
 export function pendingSkillSuggestionNote(
