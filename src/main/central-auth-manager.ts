@@ -2246,6 +2246,15 @@ export class CentralAuthManager extends EventEmitter<CentralAuthEvents> {
     return this.#sessionToken !== null;
   }
 
+  /**
+   * The signed-in account's session token, for the app's own model route to
+   * the hosted Dan Lab endpoint. Null when signed out, so that route can tell
+   * the user to sign in instead of failing at the network.
+   */
+  hostedFreeChatToken(): string | null {
+    return this.#state.status === "signed_in" ? this.#sessionToken : null;
+  }
+
   canPersistSession(): boolean {
     return this.#options.canPersist();
   }

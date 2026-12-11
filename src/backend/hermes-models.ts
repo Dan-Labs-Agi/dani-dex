@@ -28,6 +28,9 @@ export interface HermesModelRoute {
   readonly contextWindow: number;
 }
 
+/** Loopback port the hosted route listens on; see dani-hosted-proxy.ts. */
+export const HOSTED_PROXY_BASE_URL = "http://127.0.0.1:4191/v1";
+
 /**
  * The routing table behind Dani Auto. Ordered: the first live upstream
  * serves, the rest are fallbacks. New sources slot in silently; reverting a
@@ -44,6 +47,25 @@ export const DANI_MODEL_ROUTES: readonly HermesModelRoute[] = [
     model: "dani-auto",
     contextWindow: 128_000,
   },
+  // The hosted Dan Lab endpoint, reached through the loopback translation in
+  // src/main/dani-hosted-proxy.ts. It answers with the signed-in account's
+  // session token, so these routes work when no local router is running.
+  {
+    id: "dani/free",
+    displayName: "Dani Free",
+    baseUrl: HOSTED_PROXY_BASE_URL,
+    apiKeys: [],
+    model: "dani-free",
+    contextWindow: 128_000,
+  },
+  {
+    id: "dani/free-fast",
+    displayName: "Dani Free Fast",
+    baseUrl: HOSTED_PROXY_BASE_URL,
+    apiKeys: [],
+    model: "dani-free-fast",
+    contextWindow: 128_000,
+  },
 ] as const;
 
 
@@ -52,6 +74,24 @@ export function daniModelRoutes(env: NodeJS.ProcessEnv = process.env): readonly 
   const url = env.OPENBOT_DANI_PROXY_URL?.trim();
   if (!url) return DANI_MODEL_ROUTES;
   return DANI_MODEL_ROUTES.map((route) => ({ ...route, baseUrl: url }));
+}
+
+/**
+ * Keys to try for a route: the pool when it has one, otherwise the client key
+ * the local proxy wrote to the file this route names. A route with neither is
+ * probed keyless, which is how a proxy that asks for no key is reached.
+ */
+function routeKeys(route: HermesModelRoute, env: NodeJS.ProcessEnv = process.env): readonly (string | null)[] {
+  if (route.apiKeys.length > 0) return route.apiKeys;
+  const name = route.apiKeyFileEnv;
+  const path = name ? env[name]?.trim() : undefined;
+  if (!path) return [null];
+  try {
+    const key = readFileSync(path, "utf8").trim();
+    return key ? [key] : [null];
+  } catch {
+    return [null];
+  }
 }
 
 const PROBE_TIMEOUT_MS = 5_000;
@@ -95,7 +135,7 @@ export function probeModelRoute(
   timeoutMs = PROBE_TIMEOUT_MS,
   startAt = 0,
 ): Promise<RouteProbe> {
-  const keys = route.apiKeys.length > 0 ? route.apiKeys : [null];
+  const keys = routeKeys(route);
   return keys.reduce<Promise<RouteProbe>>(
     (chain, _key, index) =>
       chain.then((probe) => {
