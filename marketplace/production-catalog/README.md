@@ -1,10 +1,38 @@
 # dani-dex team launch catalog
 
+Version v33 adds 19 original ecommerce Skills for Shopify and Amazon listings and search, product photography, feed checks, inventory, paid acquisition, email and SMS, reviews, returns, compliance, and unit economics. Each Skill names its research sources and can work from exports or supplied material without a connected account.
+
 Version v8 adds seven GTM Skills to the v7 set of 103 Skills and 28 Agents: market research, buyer selection, evidence-backed messaging, test design, and three outreach plays. The `pstack` Skill installs 58 skills `pstack-<name>` with it. Four Skills and four Agents are featured on first publication. All entries show the public dani-dex logo as their creator badge, use the publisher **dani-dex**, and start with zero installs. An Agent's `routines` in `catalog.json` use the Marketplace routine shape, and the build checks them as the account service does. The schedules use the installer's timezone.
 
 Each Agent has one job and a named result, in its title. Its instructions name two input paths (a tool such as the browser, an installed plugin or the repository; else pasted or uploaded material), one approval gate, the evidence each claim needs, a fixed rubric for judgment work, and the adjacent work that belongs to another Agent. Agents with a routine install it active. A routine first reads its saved setup. With no setup, the first run sends one short setup request and later runs stay quiet; a run with nothing new calls `routine_no_update` and sends no message. The two healthchecks of Dr. Eggbot and of dr eggbot v2 still install paused. State that an Agent keeps, such as a saved site address or a care log, goes in a shared data table named for what it holds, on the user's computer.
 
 The Skills work from supplied material and available tools; they do not assume a connected inbox, CRM, ad account, or phone service. The `pstack` Skill is the exception: it is the upstream text, unchanged in substance, and some of its skills use MCP servers, connectors or web links when the agent has them.
+
+## Ecommerce research sources
+
+These sources informed the original instructions. The sources are not required to run a Skill. Check current platform rules before a live change.
+
+| Skill | Research |
+| --- | --- |
+| `amazon-listing-build` | [Amazon listing guide](https://sell.amazon.co.uk/learn/create-listing); [Kelly Listing review and export design](https://github.com/mr-kelly/skills/blob/main/skills/kelly-listing/SKILL.md) |
+| `amazon-search-optimization` | [Amazon Seller Central](https://sell.amazon.com/tools/seller-central); [Nexscope product description skill](https://github.com/nexscope-ai/ecommerce-skills/blob/main/product-description-generator/SKILL.md) |
+| `amazon-sponsored-products-audit` | [Amazon Sponsored Products](https://advertising.amazon.com/solutions/products/sponsored-products); [Amazon fee and fulfillment estimates](https://sell.amazon.com/pricing/estimate) |
+| `ecommerce-cart-recovery-flow` | [Klaviyo abandoned cart SMS](https://help.klaviyo.com/hc/en-us/articles/9352115400219) |
+| `ecommerce-paid-acquisition` | [Common Thread acquisition efficiency](https://commonthreadco.com/blogs/coachs-corner/marketing-efficiency-ratio-mer-ecommerce-rating); [Collin Schmelebeck's profit-based bidding thread on X](https://x.com/SchmelebeckPPC/status/1682480686307893248); [transcript](https://en.rattibha.com/thread/1682480686307893248) |
+| `ecommerce-post-purchase-flow` | [Klaviyo replenishment flows](https://help.klaviyo.com/hc/en-us/articles/360003195232) |
+| `ecommerce-returns-operations` | [Shopify return rules](https://help.shopify.com/en/manual/fulfillment/managing-orders/returns/return-rules); [self-serve returns](https://help.shopify.com/en/manual/fulfillment/managing-orders/returns/self-serve-returns) |
+| `ecommerce-review-operations` | [Amazon Customer Reviews tool](https://sell.amazon.com/tools/customer-reviews) |
+| `ecommerce-roas-reconciliation` | [Common Thread contribution margin](https://commonthreadco.com/blogs/coachs-corner/the-complete-guide-to-ecommerce-contribution-margin); [Shopify operator discussion on Reddit](https://www.reddit.com/comments/1u81q7r/); [archived discussion](https://reddit.sentinel-team.org/posts/1u81q7r/snapshots/2026-06-18T13%3A12%3A49.025107Z) |
+| `ecommerce-unit-economics` | [Common Thread contribution margin](https://commonthreadco.com/blogs/coachs-corner/the-complete-guide-to-ecommerce-contribution-margin); [Amazon fulfillment fee estimator](https://sell.amazon.com/pricing/estimate) |
+| `ecommerce-welcome-flow` | [Klaviyo welcome series](https://help.klaviyo.com/hc/en-us/articles/115002775172) |
+| `fba-inventory-health` | [eComEngine FBA Inventory guide](https://www.ecomengine.com/blog/manage-inventory-health) |
+| `inventory-reorder-plan` | [FBA stockout prevention operator playbook](https://www.inventoryhero.ai/blog/amazon-fba-stockout-prevention); [Shopify ABC inventory analysis](https://help.shopify.com/en/manual/inventory-and-locations/fundamentals/abc-analysis) |
+| `marketplace-compliance-review` | [Amazon selling policies](https://sell.amazon.com/blog/selling-policies); [Seller Central Account Health](https://sell.amazon.com/tools/seller-central) |
+| `merchant-feed-audit` | [Google Merchant Center product data specification](https://support.google.com/merchants/answer/7052112) |
+| `product-photography-brief` | [Shopify photography workflow](https://www.shopify.com/blog/streamline-product-photography-workflow) |
+| `shopify-product-listing` | [Shopify SKU guidance](https://help.shopify.com/en/manual/products/details/sku); [Kelly Listing](https://github.com/mr-kelly/skills/blob/main/skills/kelly-listing/SKILL.md) |
+| `shopify-product-seo` | [Shopify product page SEO](https://www.shopify.com/blog/ecommerce-product-page-seo) |
+| `sku-demand-forecast` | [Shopify inventory reports](https://help.shopify.com/en/manual/reports-and-analytics/shopify-reports/report-types/default-reports/inventory-reports) |
 
 ## Review locally
 
@@ -23,7 +51,9 @@ bun run marketplace:build
 bun run marketplace:publish:production
 ```
 
-The build writes deterministic ZIP bundles, one SVG icon per Skill, manifests, notices, and checksums to `out/marketplace-production/v7`. A Skill icon is the artwork of its category, so a listing reads as a set; the mark uses paths, not emoji, because a reader's computer may not carry the font. The publish command without flags is an offline dry run. Review the catalog and ensure the account database has migrations through `0019_marketplace_presentation.sql` before production publication.
+The build writes deterministic ZIP bundles, one SVG icon per Skill, manifests, notices, and checksums to `out/marketplace-production/<catalogVersion>`. A Skill icon is the artwork of its category, so a listing reads as a set; the mark uses paths, not emoji, because a reader's computer may not carry the font. The publish command without flags is an offline dry run. Review the catalog and ensure the account database has migrations through `0019_marketplace_presentation.sql` before production publication.
+
+Run `bun scripts/marketplace-ecommerce-smoke.ts` to verify the ecommerce entries in the built manifest and ZIP files without publishing. The report is at `.openbot-build/marketplace-ecommerce/report.json`.
 
 To publish after review, authenticate Wrangler for the production account and provide `SKILLS_ADMIN_TOKEN` through the environment, then run:
 
