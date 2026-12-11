@@ -83,6 +83,12 @@ export function hostedFreeChatTurns(messages: unknown): HostedTurn[] {
 export interface HostedFreeChatOptions {
   /** The signed-in account's session token, read per request. */
   readonly token: () => string | null;
+  /**
+   * The model the app's route asked for. The hosted endpoint pins the model
+   * that answers, so the two entries in the picker are two models rather than
+   * one route under two names. Ours, never an upstream name.
+   */
+  readonly model?: string;
   readonly url?: string;
   readonly fetchImpl?: typeof fetch;
   readonly timeoutMs?: number;
@@ -106,7 +112,7 @@ export async function askHostedFreeChat(
     const response = await send(options.url ?? HOSTED_FREE_CHAT_URL, {
       method: "POST",
       headers: { "content-type": "application/json", authorization: `Bearer ${token}` },
-      body: JSON.stringify({ messages: turns }),
+      body: JSON.stringify(options.model ? { messages: turns, model: options.model } : { messages: turns }),
       signal: AbortSignal.timeout(options.timeoutMs ?? ATTEMPT_MS),
     });
     if (!response.ok) {
@@ -171,7 +177,8 @@ export async function startDaniHostedProxy(
         return;
       }
       const record = typeof body === "object" && body !== null ? (body as Record<string, unknown>) : {};
-      const result = await askHostedFreeChat(record.messages, options);
+      const asked = typeof record.model === "string" ? record.model : undefined;
+      const result = await askHostedFreeChat(record.messages, { ...options, ...(asked ? { model: asked } : {}) });
       if ("signedOut" in result) {
         reply(401, { error: { message: "Sign in to dani-dex to use this model." } });
         return;

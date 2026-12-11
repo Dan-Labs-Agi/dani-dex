@@ -34,10 +34,11 @@ describe("hostedFreeChatTurns", () => {
 });
 
 describe("askHostedFreeChat", () => {
-  it("answers with the hosted endpoint's text and sends the session token", async () => {
+  it("answers with the hosted endpoint's text, sends the session token and the pinned model", async () => {
     let seen: { url: string; authorization: string; body: unknown } | null = null;
     const result = await askHostedFreeChat([{ role: "user", content: "Say OK." }], {
       token: () => "session-token",
+      model: "dani-free",
       fetchImpl: (async (url: string, init: RequestInit) => {
         seen = {
           url,
@@ -50,7 +51,7 @@ describe("askHostedFreeChat", () => {
     expect(result).toEqual({ text: "OK" });
     expect(seen?.url).toBe("https://auth.dani.danlab.dev/v1/free-chat");
     expect(seen?.authorization).toBe("Bearer session-token");
-    expect(seen?.body).toEqual({ messages: [{ role: "user", content: "Say OK." }] });
+    expect(seen?.body).toEqual({ messages: [{ role: "user", content: "Say OK." }], model: "dani-free" });
   });
 
   it("reports a signed-out account instead of calling the endpoint", async () => {
