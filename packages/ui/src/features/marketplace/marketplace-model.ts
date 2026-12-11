@@ -145,7 +145,8 @@ export interface MarketplacePersonas {
   /** Loads the catalog once, when the personas tab is first opened. */
   read: () => void;
   busy: (personaId: string) => boolean;
-  resolve: (request: string) => Promise<PersonaResolutionView>;
+  /** null when the lookup itself failed; the reason is already in the marketplace error line. */
+  resolve: (request: string) => Promise<PersonaResolutionView | null>;
   /** Starts the persona's agent, or null when it could not be started. */
   start: (personaId: string) => Promise<PersonaStartResult | null>;
   openAgent: (agent: { id: string; name: string }) => void;

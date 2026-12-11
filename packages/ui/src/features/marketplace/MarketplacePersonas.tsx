@@ -152,6 +152,7 @@ export function PersonaLibrary(props: { scope: MarketplaceScope }) {
   const [asking, setAsking] = createSignal(false);
   const [answer, setAnswer] = createSignal<PersonaResolutionView | null>(null);
   const [started, setStarted] = createSignal<PersonaStartResult | null>(null);
+  const problemCount = () => personas()?.problems().length ?? 0;
 
   personas()?.read();
   const ask = (event: SubmitEvent) => {
@@ -162,7 +163,9 @@ export function PersonaLibrary(props: { scope: MarketplaceScope }) {
     setStarted(null);
     void personas()
       ?.resolve(request)
-      .then((resolution) => setAnswer(resolution))
+      .then((resolution) => {
+        if (resolution) setAnswer(resolution);
+      })
       .finally(() => setAsking(false));
   };
   const onStarted = (result: PersonaStartResult) => setStarted(result);
@@ -197,9 +200,9 @@ export function PersonaLibrary(props: { scope: MarketplaceScope }) {
         <Show when={started()}>{(result) => <StartedNotice scope={props.scope} result={result()} />}</Show>
       </header>
       <div class="marketplace-stack">
-        <Show when={personas() && personas()?.problems().length > 0}>
+        <Show when={problemCount() > 0}>
           <Text as="p" variant="body-sm" tone="muted">
-            {t("marketplace.personas.problems", { count: String(personas()?.problems().length ?? 0) })}
+            {t("marketplace.personas.problems", { count: String(problemCount()) })}
           </Text>
         </Show>
         <Show

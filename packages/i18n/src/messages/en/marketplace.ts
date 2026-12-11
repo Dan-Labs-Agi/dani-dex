@@ -43,15 +43,12 @@ export const messages = defineMessages("marketplace", {
   "marketplace.personas.tools": "Tools",
   "marketplace.personas.route": "Model route",
   "marketplace.personas.route.appDefault": "App default",
-  "marketplace.personas.capabilities": "Capabilities",
   "marketplace.personas.computerUse": "Computer Use",
   "marketplace.personas.memory": "Memory",
   "marketplace.personas.on": "On",
   "marketplace.personas.off": "Off",
   "marketplace.personas.problems": "Some personas could not be loaded ({count}).",
   "marketplace.personas.instructions": "Instructions",
-  "marketplace.personas.loading": "Loading personas",
-  "marketplace.personas.retry": "Try again",
 
   "marketplace.plugins.missing": "This plugin is not in the Dani Dex catalog.",
 
