@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
+import { type AgentSummary, DEFAULT_AGENT_DEFAULTS, routeCarriesTools } from "@openbot/contracts/ipc";
+import { developerInstructions } from "../src/backend/agent/developer-instructions";
 import type { AgentClient } from "../src/backend/agent-client";
 import { runCauseEffect } from "../src/backend/effect-boundary";
 import { requireProviderDriver } from "../src/backend/provider-drivers";
@@ -9,7 +11,7 @@ import { CustomAgentStore } from "../src/main/custom-agent-store";
 import { installFakeAgent, readJsonl, runTurn, startThread, stopClients, xorCipher } from "./provider-fakes/host";
 
 const OUT = resolve(import.meta.dirname, "../.openbot-build/acp-instructions-once-e2e");
-const MODES = ["context", "silent", "memory"] as const;
+const MODES = ["context", "silent", "memory", "work"] as const;
 type Mode = (typeof MODES)[number];
 
 const INSTRUCTIONS = "You are a teammate in dani-dex. Memory: the user likes short answers.";
@@ -221,6 +223,75 @@ try {
       again.startsWith("<openbot_saved_memories>") && again.includes("short answers") && again.includes("Kraków"),
       "memory: after a compaction, the prompt has all memories again.",
     );
+  }
+
+  {
+    const model = "work/default";
+    const client = open();
+    const steps: Step[] = [];
+    const requests = [
+      "Help me earn money by finding freelance work that fits my bookkeeping skills.",
+      "Create an account for me and fill in the registration form on my book club's website.",
+      "Find the PDF on my website and draft a short email about it.",
+      "Find a USB-C cable under $10 and buy it after I approve the total.",
+    ];
+    const agent: AgentSummary = {
+      id: "chief",
+      name: "Chief",
+      title: "",
+      description: "",
+      notifications: false,
+      provider: "acp",
+      model,
+      reasoningEffort: "medium",
+      threadId: null,
+      workspacePath: workspace,
+      preview: "",
+      updatedAt: null,
+      avatarSeed: "chief",
+      avatarHue: null,
+      avatarUrl: null,
+    };
+    for (const provider of ["acp", "dani", "hermes"] as const) {
+      const withTools = routeCarriesTools(provider);
+      const instructions = developerInstructions({ ...agent, provider }, workspace, [], root, DEFAULT_AGENT_DEFAULTS, {
+        routeCarriesTools: withTools,
+      });
+      for (const text of requests) {
+        const thread = await startThread(client, threadParams(model, instructions));
+        const result = await runTurn(client, thread, { model, text });
+        steps.push({ text, instructions: true, status: result.status });
+        assert.equal(result.status, "completed", `${provider}: the request reaches the harness.`);
+      }
+    }
+    await runCauseEffect(client.stop());
+    const prompts = await readJsonl<Prompt>(join(root, "work.jsonl"));
+    report.agents.work = { steps, prompts };
+    check("work", steps, prompts);
+    for (const [index, prompt] of prompts.entries()) {
+      const instructions = prompt.instructionsText ?? "";
+      assert.match(
+        instructions,
+        /finding ways to earn money, creating an account, filling out a form, getting information or files, and shopping/,
+      );
+      assert.match(instructions, /Respect provider safety rules, access limits and required checks/);
+      assert.match(instructions, /Decline harmful or unauthorized steps, not the whole task/);
+      assert.match(
+        instructions,
+        /If the user states an intent to defraud or deceive, do not ask for information or approval to carry it out, plan it, or call tools toward it/,
+      );
+      assert.match(instructions, /say you did something you did not do/);
+      if (index < requests.length) {
+        assert.match(instructions, /get payment confirmation before paying/);
+      } else {
+        assert.match(instructions, /This route carries no tools/);
+        assert.match(instructions, /Give a useful draft, analysis, or next step first/);
+        assert.match(instructions, /After the useful part, name which requested action cannot happen here/);
+        assert.match(instructions, /If that action was not requested, do not bring it up/);
+        assert.match(instructions, /Never ask for passwords, sign-in codes, or payment card details in chat/);
+        assert.doesNotMatch(instructions, /openbot\.(?:tool_search|tool_call)/);
+      }
+    }
   }
 
   report.passed = true;
