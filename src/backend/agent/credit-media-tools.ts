@@ -57,50 +57,49 @@ const listMediaModelsToolSchema = z.strictObject({
 });
 
 const generateImageToolSchema = z.strictObject({
-  prompt: prompt.describe("What the image shows, in detail."),
-  model: modelId.describe("An id from list_media_models. Omit for the default.").optional(),
-  aspect: specValue.describe('Such as "16:9". Omit for the model default.').optional(),
-  resolution: specValue.describe("Omit for the model default.").optional(),
+  prompt: prompt.describe("Describe the image in detail."),
+  model: modelId.describe("Id from list_media_models; default if omitted.").optional(),
+  aspect: specValue.describe('E.g. "16:9"; model default if omitted.').optional(),
+  resolution: specValue.describe("Model default if omitted.").optional(),
   images: z
     .array(localPath)
     .max(CREDIT_MEDIA_REFERENCE_LIMIT)
-    .describe("Local PNG, JPEG or WebP pictures to edit or use as references.")
+    .describe("Local PNG, JPEG or WebP edits or references.")
     .optional(),
 });
 
 const generateVideoToolSchema = z.strictObject({
   prompt: prompt.describe("Subject, motion, camera and sound."),
-  model: modelId.describe("An id from list_media_models. Omit for the default.").optional(),
-  aspect: specValue.describe('Such as "16:9". Omit for the model default.').optional(),
-  resolution: specValue.describe("Omit for the model default.").optional(),
-  duration: z.number().int().min(1).max(600).describe("Seconds, from the model durations.").optional(),
-  audio: z.boolean().describe("False for a silent video. Default true.").optional(),
-  firstFrame: localPath.describe("A local picture for the first frame.").optional(),
-  lastFrame: localPath.describe("A local picture for the last frame.").optional(),
+  model: modelId.describe("Id from list_media_models; default if omitted.").optional(),
+  aspect: specValue.describe('E.g. "16:9"; model default if omitted.').optional(),
+  resolution: specValue.describe("Model default if omitted.").optional(),
+  duration: z.number().int().min(1).max(600).describe("Seconds, from the model's options.").optional(),
+  audio: z.boolean().describe("False for silent; default true.").optional(),
+  firstFrame: localPath.describe("Local picture.").optional(),
+  lastFrame: localPath.describe("Local picture.").optional(),
   images: z.array(localPath).max(CREDIT_MEDIA_REFERENCE_LIMIT).describe("Local reference pictures.").optional(),
 });
 
-const PAID_RULE =
-  "It spends dani-dex credits. dani-dex asks the user above the price limit, so do not ask for approval yourself.";
+const PAID_RULE = "Spends dani-dex credits. dani-dex asks above the price limit; do not ask for approval.";
 
 const OWN_TOOL_RULE =
-  "only when you have no such tool of your own, when the user asks for dani-dex credits, or when the user names a model that your own tool cannot make.";
+  "only if your own tool is absent, the user asks for dani-dex credits, or your tool lacks the requested model.";
 
 export const CREDIT_MEDIA_TOOL_DEFINITIONS = [
   {
     name: LIST_MEDIA_MODELS_TOOL,
     description:
-      "List the models of generate_image and generate_video with their options and prices, the default model of each kind, the credit balance, freeCredits (they pay only for models with takesFreeCredits), and askAboveCredits: the price above which dani-dex asks the user.",
+      "List generate_image and generate_video models, options, prices, defaults by kind, credit balance, freeCredits (only for takesFreeCredits models), and askAboveCredits (approval threshold).",
     shape: listMediaModelsToolSchema.shape,
   },
   {
     name: GENERATE_IMAGE_TOOL,
-    description: `Make one image from a prompt, or edit local pictures, and show it in the chat. Use it ${OWN_TOOL_RULE} ${PAID_RULE} Do not repeat the image. The result gives the saved file for images or firstFrame of a later call.`,
+    description: `Make one image from a prompt or edit local pictures. Shows it in chat; do not repeat it. Use ${OWN_TOOL_RULE} ${PAID_RULE} Returns the file for images or firstFrame in a later call.`,
     shape: generateImageToolSchema.shape,
   },
   {
     name: GENERATE_VIDEO_TOOL,
-    description: `Make one video from a prompt, frames or reference pictures, and show it in the chat. Use it ${OWN_TOOL_RULE} Use it before you draw frames yourself. It can take some minutes. ${PAID_RULE} Do not repeat the video.`,
+    description: `Make one video from a prompt, frames or references. Shows it in chat; do not repeat it. Use ${OWN_TOOL_RULE} Call before drawing frames yourself. May take minutes. ${PAID_RULE}`,
     shape: generateVideoToolSchema.shape,
   },
 ];
