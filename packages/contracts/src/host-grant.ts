@@ -17,16 +17,28 @@ export function isRawP256PublicKey(value: string): boolean {
 }
 
 export async function createHostGrantKeyPair(): Promise<{ privateKey: CryptoKey; publicKey: string }> {
-  const pair = await crypto.subtle.generateKey({ name: "ECDH", namedCurve: "P-256" }, false, ["deriveBits"]);
-  const raw = new Uint8Array(await crypto.subtle.exportKey("raw", pair.publicKey));
+  const pair = await generateHostGrantKeyPair(false);
+  const raw = await exportHostGrantKey("raw", pair.publicKey);
   return { privateKey: pair.privateKey, publicKey: toBase64Url(raw) };
 }
 
 export async function createStoredHostGrantKeyPair(): Promise<{ privateKey: string; publicKey: string }> {
-  const pair = await crypto.subtle.generateKey({ name: "ECDH", namedCurve: "P-256" }, true, ["deriveBits"]);
-  const raw = new Uint8Array(await crypto.subtle.exportKey("raw", pair.publicKey));
-  const pkcs8 = new Uint8Array(await crypto.subtle.exportKey("pkcs8", pair.privateKey));
+  const pair = await generateHostGrantKeyPair(true);
+  const raw = await exportHostGrantKey("raw", pair.publicKey);
+  const pkcs8 = await exportHostGrantKey("pkcs8", pair.privateKey);
   return { privateKey: toBase64Url(pkcs8), publicKey: toBase64Url(raw) };
+}
+
+async function generateHostGrantKeyPair(extractable: boolean): Promise<CryptoKeyPair> {
+  const key = await crypto.subtle.generateKey({ name: "ECDH", namedCurve: "P-256" }, extractable, ["deriveBits"]);
+  if (!("privateKey" in key)) throw new Error("The host grant key pair is invalid.");
+  return key;
+}
+
+async function exportHostGrantKey(format: "raw" | "pkcs8", key: CryptoKey): Promise<Uint8Array<ArrayBuffer>> {
+  const bytes = await crypto.subtle.exportKey(format, key);
+  if (!(bytes instanceof ArrayBuffer)) throw new Error("The host grant key bytes are invalid.");
+  return new Uint8Array(bytes);
 }
 
 export function importHostGrantPrivateKey(privateKey: string): Promise<CryptoKey> {
@@ -48,8 +60,8 @@ export async function sealHostGrant(
     false,
     [],
   );
-  const ephemeral = await crypto.subtle.generateKey({ name: "ECDH", namedCurve: "P-256" }, false, ["deriveBits"]);
-  const ephemeralPublic = new Uint8Array(await crypto.subtle.exportKey("raw", ephemeral.publicKey));
+  const ephemeral = await generateHostGrantKeyPair(false);
+  const ephemeralPublic = await exportHostGrantKey("raw", ephemeral.publicKey);
   const key = await contentKey(kind, ephemeral.privateKey, recipient, ephemeralPublic);
   const iv = crypto.getRandomValues(new Uint8Array(12));
   const plaintext = new TextEncoder().encode(JSON.stringify(grant));
@@ -112,7 +124,8 @@ async function contentKey(
   publicKey: CryptoKey,
   salt: Uint8Array<ArrayBuffer>,
 ): Promise<CryptoKey> {
-  const shared = await crypto.subtle.deriveBits({ name: "ECDH", public: publicKey }, privateKey, 256);
+  const algorithm = { name: "ECDH", public: publicKey };
+  const shared = await crypto.subtle.deriveBits(algorithm, privateKey, 256);
   const material = await crypto.subtle.importKey("raw", shared, "HKDF", false, ["deriveKey"]);
   return crypto.subtle.deriveKey(
     { name: "HKDF", hash: "SHA-256", salt, info: new TextEncoder().encode(kind.info) },
