@@ -16,5 +16,5 @@ export const messages = {
   "teachDesktop.unsupported": "لا يتوفر تسجيل النقرات والكتابة إلا في تطبيق Mac.",
   "teachDesktop.error": "تعذر التسجيل. حاول مرة أخرى.",
   "teachDesktop.request":
-    "أنشئ مهارة من سير العمل الذي علّمته لك للتو، واسمه «{name}». استخدم list_taught_workflows ثم draft_workflow_skill مع معرّف سير العمل.",
+    "أنشئ مهارة من سير العمل الذي علّمته لك للتو، واسمه «{name}». استخدم list_taught_workflows ثم draft_workflow_skill مع معرّف سير العمل. (workflowId: {id}).",
 } as const satisfies PartialTranslation<typeof source>;

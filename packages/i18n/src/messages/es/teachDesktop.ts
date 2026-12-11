@@ -17,5 +17,5 @@ export const messages = {
   "teachDesktop.unsupported": "Solo la app para Mac puede grabar los clics y las pulsaciones de teclas.",
   "teachDesktop.error": "No se pudo grabar. Inténtalo de nuevo.",
   "teachDesktop.request":
-    "Crea una habilidad a partir del flujo de trabajo que acabo de enseñar, con el nombre «{name}». Usa list_taught_workflows y después draft_workflow_skill con el ID del flujo.",
+    "Crea una habilidad a partir del flujo de trabajo que acabo de enseñar, con el nombre «{name}». Usa list_taught_workflows y después draft_workflow_skill con el ID del flujo. (workflowId: {id}).",
 } as const satisfies PartialTranslation<typeof source>;

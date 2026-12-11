@@ -21,6 +21,8 @@ type CuaToolArgs = {
   y?: number;
   text?: string;
   delivery_mode?: "foreground";
+  coordinate_frame?: "desktop";
+  button?: "right";
   key?: string;
   direction?: "up" | "down";
 };
@@ -89,10 +91,7 @@ export function cuaDesktopPort(call: CuaCall): DesktopReplayPort {
     async findWindow(app, title) {
       const filtered = app ? parseWindows((await run("list_windows", { app })).text) : [];
       const all = filtered.length > 0 ? filtered : parseWindows((await run("list_windows", {})).text);
-      const byApp = app
-        ? all.filter((window) => same(window.app, app) || window.app.toLowerCase().includes(app.toLowerCase()))
-        : all;
-      const pool = byApp.length > 0 ? byApp : all;
+      const pool = app ? all.filter((window) => same(window.app, app)) : all;
       if (title) {
         const exact = pool.filter((window) => same(window.title, title));
         return exact.length === 1 ? (exact[0] ?? null) : null;
@@ -103,13 +102,14 @@ export function cuaDesktopPort(call: CuaCall): DesktopReplayPort {
     async elements(window) {
       return parseElements((await read(window, true)).text);
     },
-    async click(window, at, clickCount) {
+    async click(window, at, clickCount, button) {
+      const args = { ...ids(window), count: clickCount, ...(button === "right" ? { button } : {}) };
       if ("id" in at) {
-        await run("click", { element_token: at.id, count: clickCount });
+        await run("click", { ...args, element_token: at.id });
         return;
       }
       await read(window, false); // a pixel click is only accepted against a screenshot this session has read
-      await run("click", { ...ids(window), x: at.x, y: at.y, count: clickCount });
+      await run("click", { ...args, x: at.x, y: at.y, coordinate_frame: "desktop", delivery_mode: "foreground" });
     },
     async type(window, into, text) {
       await run("type_text", {

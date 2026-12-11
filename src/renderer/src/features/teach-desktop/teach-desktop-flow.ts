@@ -22,7 +22,10 @@ export type TeachDesktopStart =
  */
 export async function startTeachDesktop(calls: TeachDesktopCalls, name: string): Promise<TeachDesktopStart> {
   const trace = await calls.teachStart({ name });
-  const capture = await calls.teachCaptureStart({ id: trace.id });
+  const capture = await calls.teachCaptureStart({ id: trace.id }).catch(async (error: unknown) => {
+    await calls.teachDelete({ id: trace.id }).catch(() => undefined);
+    throw error;
+  });
   if (capture.state === "capturing" || capture.state === "starting") {
     return { kind: "recording", id: trace.id, name: trace.name };
   }
@@ -37,9 +40,12 @@ export interface TeachDesktopStop {
   steps: number;
 }
 
-/** Stops the capture first so the last events land, then closes the recording. */
 export async function stopTeachDesktop(calls: TeachDesktopCalls, id: string): Promise<TeachDesktopStop> {
-  await calls.teachCaptureStop();
   const trace = await calls.teachStop({ id });
   return { id: trace.id, steps: trace.steps.length };
+}
+
+export async function discardTeachDesktop(calls: TeachDesktopCalls, id: string): Promise<void> {
+  await calls.teachCaptureStop();
+  await calls.teachDelete({ id });
 }

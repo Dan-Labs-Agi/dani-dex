@@ -829,6 +829,7 @@ function registerIpcHandlers({
   dynamicIsland,
   agentDock,
   cuaDriver,
+  inputTap,
   desktopTeach,
   computerUsePermissionHelp,
   storageUsage,
@@ -848,6 +849,7 @@ function registerIpcHandlers({
 
   registerIpcGroups({
     ...appIpcHandlers({
+      inputTap,
       service,
       mailbox,
       browser,

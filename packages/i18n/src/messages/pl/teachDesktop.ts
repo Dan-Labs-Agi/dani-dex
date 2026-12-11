@@ -17,5 +17,5 @@ export const messages = {
   "teachDesktop.unsupported": "Kliknięcia i wpisywanie można nagrywać tylko w aplikacji na Maca.",
   "teachDesktop.error": "Nie udało się nagrać. Spróbuj ponownie.",
   "teachDesktop.request":
-    "Utwórz umiejętność o nazwie „{name}” z przepływu pracy, który przed chwilą Ci pokazałem. Użyj list_taught_workflows, a następnie draft_workflow_skill z identyfikatorem przepływu.",
+    "Utwórz umiejętność o nazwie „{name}” z przepływu pracy, który przed chwilą Ci pokazałem. Użyj list_taught_workflows, a następnie draft_workflow_skill z identyfikatorem przepływu. (workflowId: {id}).",
 } as const satisfies PartialTranslation<typeof source>;

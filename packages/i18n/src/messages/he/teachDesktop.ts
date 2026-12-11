@@ -16,5 +16,5 @@ export const messages = {
   "teachDesktop.unsupported": "אפשר להקליט לחיצות והקלדה רק באפליקציה ל-Mac.",
   "teachDesktop.error": "לא ניתן היה להקליט. אפשר לנסות שוב.",
   "teachDesktop.request":
-    "יש ליצור מיומנות בשם ״{name}״ מתהליך העבודה שהדגמתי. יש להשתמש ב-list_taught_workflows ואז ב-draft_workflow_skill עם המזהה של תהליך העבודה.",
+    "יש ליצור מיומנות בשם ״{name}״ מתהליך העבודה שהדגמתי. יש להשתמש ב-list_taught_workflows ואז ב-draft_workflow_skill עם המזהה של תהליך העבודה. (workflowId: {id}).",
 } as const satisfies PartialTranslation<typeof source>;

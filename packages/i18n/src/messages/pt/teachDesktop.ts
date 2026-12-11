@@ -17,5 +17,5 @@ export const messages = {
   "teachDesktop.unsupported": "Só o app para Mac pode gravar cliques e digitação.",
   "teachDesktop.error": "Não foi possível gravar. Tente de novo.",
   "teachDesktop.request":
-    "Crie uma habilidade chamada “{name}” a partir do fluxo de trabalho que acabei de ensinar. Use list_taught_workflows e depois draft_workflow_skill com o ID do fluxo.",
+    "Crie uma habilidade chamada “{name}” a partir do fluxo de trabalho que acabei de ensinar. Use list_taught_workflows e depois draft_workflow_skill com o ID do fluxo. (workflowId: {id}).",
 } as const satisfies PartialTranslation<typeof source>;

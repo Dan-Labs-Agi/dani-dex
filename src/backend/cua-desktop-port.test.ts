@@ -74,7 +74,10 @@ describe("cua desktop port calls", () => {
       { id: "s00000001:5", role: "button", name: "Cancel" },
       1,
     );
-    expect(driver.calls[0]).toEqual({ tool: "click", args: { element_token: "s00000001:5", count: 1 } });
+    expect(driver.calls[0]).toEqual({
+      tool: "click",
+      args: { pid: 123821, window_id: 54525957, element_token: "s00000001:5", count: 1 },
+    });
   });
   it("reads the window before a pixel click", async () => {
     const driver = fake({
@@ -83,7 +86,15 @@ describe("cua desktop port calls", () => {
     });
     await cuaDesktopPort(driver.call).click({ id: "2:1", app: "x", title: "t" }, { x: 10, y: 20 }, 2);
     expect(driver.calls.map((c) => c.tool)).toEqual(["get_window_state", "click"]);
-    expect(driver.calls[1]?.args).toEqual({ pid: 2, window_id: 1, x: 10, y: 20, count: 2 });
+    expect(driver.calls[1]?.args).toEqual({
+      pid: 2,
+      window_id: 1,
+      x: 10,
+      y: 20,
+      count: 2,
+      coordinate_frame: "desktop",
+      delivery_mode: "foreground",
+    });
   });
   it("types and presses in the foreground, scrolls with pid", async () => {
     const driver = fake({ type_text: () => ok("typed"), press_key: () => ok("pressed"), scroll: () => ok("scrolled") });
@@ -143,7 +154,10 @@ describe("cua port under the replay executor", () => {
     const handle = await executor.locate(step);
     expect(handle).not.toBeNull();
     await executor.perform(step, handle, undefined);
-    expect(driver.calls.at(-1)).toEqual({ tool: "click", args: { element_token: "s00000001:5", count: 1 } });
+    expect(driver.calls.at(-1)).toEqual({
+      tool: "click",
+      args: { pid: 123821, window_id: 54525957, element_token: "s00000001:5", count: 1 },
+    });
   });
   it("stops when the taught element is not in the tree", async () => {
     const driver = fake({ list_windows: () => ok(ZENITY_LIST), get_window_state: () => ok(ZENITY_STATE) });

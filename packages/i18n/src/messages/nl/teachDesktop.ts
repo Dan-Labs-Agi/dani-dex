@@ -17,5 +17,5 @@ export const messages = {
   "teachDesktop.unsupported": "Klikken en typen opnemen kan alleen in de Mac-app.",
   "teachDesktop.error": "Opnemen is niet gelukt. Probeer het opnieuw.",
   "teachDesktop.request":
-    "Maak een vaardigheid met de naam ‘{name}’ van de workflow die ik zojuist heb voorgedaan. Gebruik list_taught_workflows en daarna draft_workflow_skill met de ID van de workflow.",
+    "Maak een vaardigheid met de naam ‘{name}’ van de workflow die ik zojuist heb voorgedaan. Gebruik list_taught_workflows en daarna draft_workflow_skill met de ID van de workflow. (workflowId: {id}).",
 } as const satisfies PartialTranslation<typeof source>;

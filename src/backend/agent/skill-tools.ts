@@ -42,14 +42,14 @@ const draftWorkflowSkillSchema = z.object({ workflowId }).strict();
 const replayWorkflowSchema = z
   .object({
     workflowId,
-    tabId: z.string().min(1).max(200),
+    tabId: z.string().min(1).max(200).optional(),
     parameters: z.record(z.string().max(100), z.string().max(4000)).default({}),
   })
   .strict();
 interface ReplayTaughtWorkflowInput {
   agentId: string;
   workflowId: string;
-  tabId: string;
+  tabId?: string | undefined;
   parameters: Record<string, string>;
 }
 
@@ -124,7 +124,7 @@ export const LOCAL_SKILL_TOOL_DEFINITIONS = [
   {
     name: "replay_taught_workflow",
     description:
-      "Replay a taught browser workflow on your own tab. Pass workflowId, tabId, and typed or secret parameters named by draft_workflow_skill. Stops at the first step it cannot match exactly (missing value or element, failed action); never clicks look-alikes. Returns completed with step count, or stopped with step and reason.",
+      "Run a taught browser or desktop workflow step by step when the user asks. Pass the workflowId and parameters keyed by the names draft_workflow_skill shows for typed or secret values. For a browser workflow, also pass the tabId of one of your own browser tabs. For a desktop workflow, open the taught app at the starting screen and omit tabId. It stops when a value or target is missing or an action fails. Returns completed with a step count, or stopped with the step and reason.",
     shape: replayWorkflowSchema.shape,
   },
   {

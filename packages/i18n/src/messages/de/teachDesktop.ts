@@ -17,5 +17,5 @@ export const messages = {
   "teachDesktop.unsupported": "Nur die Mac-App kann Klicks und Tastatureingaben aufzeichnen.",
   "teachDesktop.error": "Die Aufnahme war nicht möglich. Versuche es erneut.",
   "teachDesktop.request":
-    "Erstelle aus dem soeben gezeigten Workflow eine Fähigkeit mit dem Namen „{name}“. Nutze list_taught_workflows und dann draft_workflow_skill mit der ID des Workflows.",
+    "Erstelle aus dem soeben gezeigten Workflow eine Fähigkeit mit dem Namen „{name}“. Nutze list_taught_workflows und dann draft_workflow_skill mit der ID des Workflows. (workflowId: {id}).",
 } as const satisfies PartialTranslation<typeof source>;

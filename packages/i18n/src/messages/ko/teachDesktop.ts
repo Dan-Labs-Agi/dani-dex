@@ -16,5 +16,5 @@ export const messages = {
   "teachDesktop.unsupported": "클릭과 키보드 입력은 Mac 앱에서만 기록할 수 있어요.",
   "teachDesktop.error": "기록할 수 없었어요. 다시 시도해 주세요.",
   "teachDesktop.request":
-    "방금 가르친 워크플로로 이름이 ‘{name}’인 스킬을 만들어 주세요. list_taught_workflows를 사용한 다음 워크플로 ID로 draft_workflow_skill을 사용해 주세요.",
+    "방금 가르친 워크플로로 이름이 ‘{name}’인 스킬을 만들어 주세요. list_taught_workflows를 사용한 다음 워크플로 ID로 draft_workflow_skill을 사용해 주세요. (workflowId: {id}).",
 } as const satisfies PartialTranslation<typeof source>;

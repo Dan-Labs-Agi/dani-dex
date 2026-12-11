@@ -194,6 +194,7 @@ import {
   isString,
 } from "@openbot/contracts/runtime-values";
 import { normalizeCloudVoice } from "@openbot/contracts/voice-providers";
+import { decodeDesktopTeachScreens } from "./desktop-teach-decoding";
 
 export function decodeAppInfo(value: unknown): AppInfo {
   const info = decodeRecord(value, "app info");
@@ -395,7 +396,8 @@ export function decodeSkillRoutePreview(value: unknown): SkillRoutePreview {
 
 export function decodeTeachTrace(value: unknown): TeachTrace {
   if (!isTeachTrace(value)) throw new Error("Invalid recording.");
-  return value;
+  const { screens, ...trace } = value;
+  return screens === undefined ? trace : { ...trace, screens: decodeDesktopTeachScreens(screens) };
 }
 
 export function decodeTeachTraceList(value: unknown): TeachTraceSummary[] {

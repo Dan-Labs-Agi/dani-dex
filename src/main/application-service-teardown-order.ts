@@ -59,6 +59,7 @@ export const TEARDOWN_ORDER = {
   storageUsage: 109,
   service: 110,
   processLauncher: 110.25,
+  desktopTeach: 110.4,
   cuaDriver: 110.5,
   mcpOAuth: 111,
   analytics: 112,

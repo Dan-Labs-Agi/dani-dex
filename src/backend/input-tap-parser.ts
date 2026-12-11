@@ -18,7 +18,7 @@ export type InputTapEvent =
     }
   | { t: "key"; key: "Enter" | "Tab" | "Escape" }
   | { t: "text"; secure: boolean }
-  | { t: "scroll"; dy: number };
+  | { t: "scroll"; dy: number; app?: string; window?: string };
 
 const text = (value: unknown): string | undefined => (typeof value === "string" ? value : undefined);
 
@@ -56,7 +56,14 @@ export function parseInputTapLine(line: string): InputTapEvent | null {
     case "text":
       return { t: "text", secure: record.secure === true };
     case "scroll":
-      return typeof record.dy === "number" ? { t: "scroll", dy: record.dy } : null;
+      return typeof record.dy === "number"
+        ? {
+            t: "scroll",
+            dy: record.dy,
+            ...(typeof record.app === "string" ? { app: record.app } : {}),
+            ...(typeof record.window === "string" ? { window: record.window } : {}),
+          }
+        : null;
     default:
       return null;
   }
@@ -71,7 +78,7 @@ const SCROLL_QUIET_MS = 600;
 export class InputTapSteps {
   #lastClick: Extract<InputTapEvent, { t: "click" }> | null = null;
   #typed = false;
-  #scroll: { dy: number; at: number } | null = null;
+  #scroll: (Extract<InputTapEvent, { t: "scroll" }> & { at: number }) | null = null;
 
   /** Steps ready to store for one event. Scroll steps are held until a different event or `flush`. */
   push(event: InputTapEvent, now: number): TeachStepInput[] {
@@ -112,15 +119,25 @@ export class InputTapSteps {
         break;
       }
       case "key":
-        steps.push({ action: "key", value: event.key, ...(this.#lastClick?.app ? { app: this.#lastClick.app } : {}) });
+        steps.push({
+          action: "key",
+          value: event.key,
+          ...(this.#lastClick?.app ? { app: this.#lastClick.app } : {}),
+          ...(this.#lastClick?.window ? { window: this.#lastClick.window } : {}),
+        });
         this.#typed = false;
         break;
       case "scroll":
-        if (this.#scroll && now - this.#scroll.at <= SCROLL_QUIET_MS) {
-          this.#scroll = { dy: this.#scroll.dy + event.dy, at: now };
+        if (
+          this.#scroll &&
+          now - this.#scroll.at <= SCROLL_QUIET_MS &&
+          this.#scroll.app === event.app &&
+          this.#scroll.window === event.window
+        ) {
+          this.#scroll = { ...event, dy: this.#scroll.dy + event.dy, at: now };
         } else {
           steps.push(...this.flush());
-          this.#scroll = { dy: event.dy, at: now };
+          this.#scroll = { ...event, at: now };
         }
         break;
       default:
@@ -134,6 +151,13 @@ export class InputTapSteps {
     const held = this.#scroll;
     this.#scroll = null;
     if (!held || held.dy === 0) return [];
-    return [{ action: "scroll", value: held.dy < 0 ? "down" : "up" }];
+    return [
+      {
+        action: "scroll",
+        value: held.dy < 0 ? "down" : "up",
+        ...(held.app ? { app: held.app } : {}),
+        ...(held.window ? { window: held.window } : {}),
+      },
+    ];
   }
 }

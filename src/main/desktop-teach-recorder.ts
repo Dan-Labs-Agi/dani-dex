@@ -1,3 +1,5 @@
+import { execFile } from "node:child_process";
+import { promisify } from "node:util";
 import {
   DESKTOP_TEACH_MAX_ROWS,
   DESKTOP_TEACH_MAX_SCREENS,
@@ -26,6 +28,7 @@ export type DesktopTeachCall = (tool: string, args: DynamicRecord) => Promise<un
 export interface DesktopTeachRecorderOptions {
   call: DesktopTeachCall;
   ownPid: number;
+  activeWindowId?: (() => Promise<number | null>) | undefined;
   now?: (() => number) | undefined;
   pollMs?: number | undefined;
   maxScreens?: number | undefined;
@@ -49,6 +52,7 @@ interface FrontWindow {
 export class DesktopTeachRecorder {
   readonly #call: DesktopTeachCall;
   readonly #ownPid: number;
+  readonly #activeWindowId: DesktopTeachRecorderOptions["activeWindowId"];
   readonly #now: () => number;
   readonly #pollMs: number;
   readonly #maxScreens: number;
@@ -63,6 +67,7 @@ export class DesktopTeachRecorder {
   constructor(options: DesktopTeachRecorderOptions) {
     this.#call = options.call;
     this.#ownPid = options.ownPid;
+    this.#activeWindowId = options.activeWindowId;
     this.#now = options.now ?? Date.now;
     this.#pollMs = options.pollMs ?? POLL_MS;
     this.#maxScreens = options.maxScreens ?? DESKTOP_TEACH_MAX_SCREENS;
@@ -97,7 +102,8 @@ export class DesktopTeachRecorder {
   }
 
   async #poll(): Promise<void> {
-    if (!this.#timer || this.#reading) return;
+    const timer = this.#timer;
+    if (!timer || this.#reading) return;
     if (this.#now() - this.#startedAt > this.#maxDurationMs) {
       this.#halt();
       return;
@@ -105,9 +111,9 @@ export class DesktopTeachRecorder {
     this.#reading = true;
     try {
       const front = await this.#frontWindow();
-      if (!front || !this.#timer) return;
+      if (!front || this.#timer !== timer) return;
       const rows = await this.#rows(front);
-      if (rows === null || !this.#timer) return;
+      if (rows === null || this.#timer !== timer) return;
       const fingerprint = [String(front.windowId), front.title, ...rows.map(rowKey)].join("\u001e");
       if (fingerprint === this.#fingerprint) return;
       this.#fingerprint = fingerprint;
@@ -125,7 +131,9 @@ export class DesktopTeachRecorder {
 
   /** The window the user is working in: the highest stacking order that this app does not own. */
   async #frontWindow(): Promise<FrontWindow | null> {
-    const payload = await this.#call("list_windows", { on_screen_only: true });
+    const activeId = await this.#activeWindowId?.();
+    if (activeId === null) return null;
+    const payload = structured(await this.#call("list_windows", { on_screen_only: true }));
     if (!isDynamicRecord(payload) || !Array.isArray(payload.windows)) return null;
     const candidates: FrontWindow[] = [];
     for (const entry of payload.windows) {
@@ -143,6 +151,7 @@ export class DesktopTeachRecorder {
         zIndex: typeof zIndex === "number" ? zIndex : null,
       });
     }
+    if (activeId !== undefined) return candidates.find((candidate) => candidate.windowId === activeId) ?? null;
     const ordered = candidates.filter(
       (candidate): candidate is FrontWindow & { zIndex: number } => candidate.zIndex !== null,
     );
@@ -158,15 +167,17 @@ export class DesktopTeachRecorder {
    * recording cannot carry what the user typed.
    */
   async #rows(front: FrontWindow): Promise<DesktopTeachRow[] | null> {
-    const payload = await this.#call("get_window_state", {
-      window_id: front.windowId,
-      pid: front.pid,
-      tree_format: "elements",
-      include_screenshot: false,
-      max_elements: DESKTOP_TEACH_MAX_ROWS,
-      max_depth: READ_DEPTH,
-      timeout_ms: READ_TIMEOUT_MS,
-    });
+    const payload = structured(
+      await this.#call("get_window_state", {
+        window_id: front.windowId,
+        pid: front.pid,
+        tree_format: "elements",
+        include_screenshot: false,
+        max_elements: DESKTOP_TEACH_MAX_ROWS,
+        max_depth: READ_DEPTH,
+        timeout_ms: READ_TIMEOUT_MS,
+      }),
+    );
     if (!isDynamicRecord(payload) || !Array.isArray(payload.elements)) return null;
     // A walk that ran out of its budget leaves a partial tree, and recording it would tell the agent
     // that elements had gone. The next poll reads the whole screen again. A window whose app has no
@@ -188,6 +199,19 @@ export class DesktopTeachRecorder {
     }
     return rows;
   }
+}
+
+export async function x11ActiveWindowId(): Promise<number | null> {
+  const { stdout } = await promisify(execFile)("xdotool", ["getactivewindow"], { timeout: READ_TIMEOUT_MS }).catch(
+    () => ({ stdout: "" }),
+  );
+  const id = Number(stdout.trim());
+  return Number.isSafeInteger(id) && id > 0 ? id : null;
+}
+
+function structured(result: unknown): DynamicRecord | null {
+  if (!isDynamicRecord(result) || result.isError) return null;
+  return isDynamicRecord(result.structuredContent) ? result.structuredContent : null;
 }
 
 function rowKey(row: DesktopTeachRow): string {

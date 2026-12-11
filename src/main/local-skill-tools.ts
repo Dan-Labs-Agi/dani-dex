@@ -28,15 +28,14 @@ export type TeachReplayRunner = (
 
 /** Runs a finished trace on the desktop, with no tab. */
 export type DesktopTeachReplayRunner = (
+  agentId: string,
   trace: TeachTrace,
   parameters: Readonly<Record<string, string>>,
 ) => Promise<ReplayResult>;
 
 const teachTraces = async () => (await import("./teach-traces")).teachTraces();
 
-/** A trace taught in a desktop app names the app on every step. A browser recording never does. */
-const isDesktopTrace = (trace: TeachTrace): boolean =>
-  trace.steps.length > 0 && trace.steps.every((step) => typeof step.app === "string" && step.app.trim() !== "");
+const isDesktopTrace = (trace: TeachTrace): boolean => trace.steps.some((step) => Boolean(step.app?.trim()));
 
 export function localSkillTools(
   skills: SkillMarketplaceService,
@@ -104,9 +103,10 @@ export function localSkillTools(
           if (trace.status !== "ready") throw new Error("Finish the recording first.");
           if (isDesktopTrace(trace)) {
             if (!replayDesktop) throw new Error("Replaying a taught workflow on the desktop is not available here.");
-            return replayDesktop(trace, input.parameters);
+            return replayDesktop(input.agentId, trace, input.parameters);
           }
           if (!replay) throw new Error("Replaying a taught workflow is not available here.");
+          if (!input.tabId) throw new Error("A browser workflow needs a tabId.");
           return replay(input.agentId, input.tabId, trace, input.parameters);
         },
         catch: (cause) => new ToolOperationFailed({ cause }),

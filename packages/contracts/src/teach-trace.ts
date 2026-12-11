@@ -1,3 +1,4 @@
+import type { DesktopTeachScreen } from "./ipc-desktop-teach";
 import { type DynamicRecord, isBoolean, isDynamicRecord, isNumber, isOneOf, isString } from "./runtime-values";
 
 /** One thing the user did while teaching a workflow, in terms any app can answer to. */
@@ -55,6 +56,7 @@ export interface TeachTrace {
   startedAt: number;
   stoppedAt?: number;
   steps: TeachStep[];
+  screens?: DesktopTeachScreen[];
 }
 
 export interface TeachTraceSummary {
@@ -145,7 +147,7 @@ function hasTeachTraceHeader(
   );
 }
 
-export function isTeachTrace(value: unknown): value is TeachTrace {
+export function isTeachTrace(value: unknown): value is Omit<TeachTrace, "screens"> & { screens?: unknown } {
   return (
     isDynamicRecord(value) &&
     hasTeachTraceHeader(value) &&

@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import solidPlugin from "@solidjs/vite-plugin";
@@ -27,6 +28,7 @@ export default defineConfig({
     define: perfProbesDefine,
     plugins: [
       benchBuildMarker(),
+      ...(process.platform === "darwin" ? [buildTeachInputTap()] : []),
       externalizeDepsPlugin({
         exclude: [
           "@openbot/brand",
@@ -109,6 +111,16 @@ export default defineConfig({
     },
   },
 });
+
+function buildTeachInputTap(): Plugin {
+  return {
+    name: "openbot-build-teach-input-tap",
+    buildStart() {
+      this.addWatchFile(resolve("native/input-tap/main.swift"));
+      execFileSync("sh", [resolve("scripts/build-input-tap.sh")], { stdio: "inherit" });
+    },
+  };
+}
 
 function benchBuildMarker(): Plugin {
   return {

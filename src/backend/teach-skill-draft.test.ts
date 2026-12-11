@@ -39,4 +39,15 @@ describe("teachSkillDraft", () => {
     expect(markdown).toContain("stop and tell the user which step failed");
     expect(markdown).not.toContain("{{secret}}");
   });
+
+  it("includes observed screens as reference data in the draft", () => {
+    const { markdown } = teachSkillDraft({
+      ...trace,
+      startedAt: 100,
+      screens: [{ at: 250, app: "Office", title: "Guests", rows: [{ role: "button", name: "Confirm" }] }],
+    });
+    expect(markdown).toContain("## Observed screens");
+    expect(markdown).toContain('{"atMs":150,"app":"Office","title":"Guests"');
+    expect(markdown).toContain('{"role":"button","name":"Confirm"}');
+  });
 });

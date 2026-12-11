@@ -16,5 +16,5 @@ export const messages = {
   "teachDesktop.unsupported": "只有 Mac 应用支持录制点击和键入操作。",
   "teachDesktop.error": "无法录制。请重试。",
   "teachDesktop.request":
-    "根据我刚演示的工作流创建名为“{name}”的技能。先使用 list_taught_workflows，再用该工作流的 ID 调用 draft_workflow_skill。",
+    "根据我刚演示的工作流创建名为“{name}”的技能。先使用 list_taught_workflows，再用该工作流的 ID 调用 draft_workflow_skill。 (workflowId: {id}).",
 } as const satisfies PartialTranslation<typeof source>;

@@ -109,6 +109,16 @@ describe("teach and skill route payloads", () => {
   });
 });
 
+it("accepts older teach traces but rejects malformed screen snapshots", () => {
+  const trace = { id: "trace", name: "Checklist", startedAt: 0, status: "ready", steps: [] };
+  expect(decodeTeachTrace(trace)).toEqual(trace);
+  const screens = [{ at: 0, app: "Notes", title: "Checklist", rows: [{ role: "button", name: "Save" }] }];
+  expect(decodeTeachTrace({ ...trace, screens })).toEqual({ ...trace, screens });
+  expect(() =>
+    decodeTeachTrace({ ...trace, screens: [{ at: 0, app: "Notes", title: "Checklist", rows: null }] }),
+  ).toThrow();
+});
+
 const omarchyPalette = {
   id: "omarchy",
   name: "Omarchy",

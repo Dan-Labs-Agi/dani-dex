@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { mkdir, readdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import type { TeachStep, TeachStepInput, TeachTrace, TeachTraceSummary } from "@openbot/contracts/ipc";
+import type { DesktopTeachScreen, TeachStep, TeachStepInput, TeachTrace, TeachTraceSummary } from "@openbot/contracts/ipc";
 import { z } from "zod";
 
 export const MAX_TEACH_STEPS = 500;
@@ -22,6 +22,16 @@ const storedTrace = z.looseObject({
   status: z.enum(["recording", "ready"]),
   startedAt: z.number(),
   stoppedAt: optionalNumber,
+  screens: z
+    .array(
+      z.object({
+        at: z.number(),
+        app: z.string(),
+        title: z.string(),
+        rows: z.array(z.object({ role: z.string(), name: z.string() })),
+      }),
+    )
+    .exactOptional(),
   steps: z.array(
     z.looseObject({
       index: z.number(),
@@ -118,11 +128,12 @@ export class TeachTraceStore {
     return trace;
   }
 
-  async stop(id: string): Promise<TeachTrace> {
+  async stop(id: string, screens?: DesktopTeachScreen[]): Promise<TeachTrace> {
     const trace = await this.get(id);
     if (trace.status === "recording") {
       trace.status = "ready";
       trace.stoppedAt = Date.now();
+      if (screens?.length && trace.steps.length) trace.screens = screens;
       await this.#write(trace);
     }
     return trace;

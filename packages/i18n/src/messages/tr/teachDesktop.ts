@@ -17,5 +17,5 @@ export const messages = {
   "teachDesktop.unsupported": "Tıklamalar ve yazma işlemleri yalnızca Mac uygulamasında kaydedilebilir.",
   "teachDesktop.error": "Kayıt yapılamadı. Tekrar dene.",
   "teachDesktop.request":
-    "Az önce öğrettiğim iş akışından «{name}» adlı bir beceri oluştur. Önce list_taught_workflows, ardından iş akışının kimliğiyle draft_workflow_skill aracını kullan.",
+    "Az önce öğrettiğim iş akışından «{name}» adlı bir beceri oluştur. Önce list_taught_workflows, ardından iş akışının kimliğiyle draft_workflow_skill aracını kullan. (workflowId: {id}).",
 } as const satisfies PartialTranslation<typeof source>;

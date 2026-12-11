@@ -17,5 +17,5 @@ export const messages = {
   "teachDesktop.unsupported": "Запись щелчков и ввода доступна только в приложении для Mac.",
   "teachDesktop.error": "Не удалось выполнить запись. Попробуйте ещё раз.",
   "teachDesktop.request":
-    "Создайте навык «{name}» из рабочего процесса, показанного только что. Используйте list_taught_workflows, а затем draft_workflow_skill с идентификатором процесса.",
+    "Создайте навык «{name}» из рабочего процесса, показанного только что. Используйте list_taught_workflows, а затем draft_workflow_skill с идентификатором процесса. (workflowId: {id}).",
 } as const satisfies PartialTranslation<typeof source>;

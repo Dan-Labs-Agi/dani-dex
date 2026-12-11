@@ -17,16 +17,46 @@ function fake(lines: object[]): () => ChildProcessWithoutNullStreams {
   return () => spawn(process.execPath, ["-e", script], { stdio: ["pipe", "pipe", "pipe"] });
 }
 
-async function setup(lines: object[], platform: NodeJS.Platform = "darwin") {
+async function setup(
+  lines: object[],
+  platform: NodeJS.Platform = "darwin",
+  screens?: NonNullable<ConstructorParameters<typeof InputTapService>[0]["screens"]>,
+) {
   const root = await mkdtemp(join(tmpdir(), "tap-"));
   roots.push(root);
   const store = new TeachTraceStore(join(root, "traces"));
   const spawnFake = fake(lines);
-  const service = new InputTapService({ store, helperPath: () => "fake", platform, spawn: () => spawnFake() });
+  const service = new InputTapService({
+    store,
+    helperPath: () => "fake",
+    platform,
+    spawn: () => spawnFake(),
+    ...(screens ? { screens } : {}),
+  });
   return { store, service, root: join(root, "traces") };
 }
 
 describe("InputTapService", () => {
+  it("saves observed screens alongside the action trace when it finishes", async () => {
+    const screens = {
+      start: vi.fn(),
+      stop: vi.fn(() => [{ at: Date.now(), app: "Notes", title: "Checklist", rows: [] }]),
+    };
+    const { store, service } = await setup(
+      [{ t: "ready" }, { t: "click", button: "left", x: 20, y: 30, app: "Notes" }],
+      "linux",
+      screens,
+    );
+    const trace = await store.start("Check off an item");
+    expect((await service.start(trace.id)).state).toBe("capturing");
+    await vi.waitFor(() => expect(service.status().steps).toBe(1));
+    const saved = await service.finish(trace.id);
+    expect(screens.start).toHaveBeenCalledOnce();
+    expect(screens.stop).toHaveBeenCalledWith(true);
+    expect(saved).toMatchObject({ status: "ready", steps: [{ action: "click" }], screens: [{ title: "Checklist" }] });
+    expect(await store.get(trace.id)).toEqual(saved);
+  });
+
   it("stores steps from the helper and never the typed text", async () => {
     const { store, service, root } = await setup([
       { t: "ready" },
