@@ -54,6 +54,8 @@ extraResources:
     to: cli
   - from: resources/agent-runtime
     to: agent-runtime
+  - from: resources/hermes-prebuilt
+    to: hermes-prebuilt
   - from: build/icon-production.png
     to: icons/icon-production.png
   - from: build/icon-dev.png

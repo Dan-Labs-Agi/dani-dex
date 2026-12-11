@@ -1747,6 +1747,7 @@ export async function createApplicationServices({
   const hermesInstaller = new HermesInstaller({
     downloadRoot: providerDownloads,
     refreshProvider: () => service.refreshProvider("hermes"),
+    resourcesPath: process.resourcesPath,
   });
   const providerRuntimes = new ProviderRuntimeManager({
     isProviderOn: (provider) => !providerUse.off().includes(provider),

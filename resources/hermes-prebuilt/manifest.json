@@ -1,0 +1,18 @@
+{
+  "commit": "b200f5bc60e31588ba2cb60e288029c4a54ba5fa",
+  "node": "26.12.1",
+  "builtAt": "2026-12-11T09:47:00Z",
+  "checkoutRoot": "/tmp/openbot-autoinstall-Am40a8/home/.hermes/hermes-agent",
+  "products": [
+    {
+      "product": "web",
+      "from": "web_dist",
+      "to": "hermes_cli/web_dist"
+    },
+    {
+      "product": "tui",
+      "from": "ui-tui-dist",
+      "to": "ui-tui/dist"
+    }
+  ]
+}
