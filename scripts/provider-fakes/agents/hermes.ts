@@ -181,6 +181,7 @@ serveFakeAcpAgent(
       // The app puts its standing instructions in front of the message. Tests read the message alone.
       const message = text.replace(/^[\s\S]*<\/openbot-developer-instructions>/u, "").trim();
       const scripted = scriptedReply(message);
+      const waiting = held.get(sessionId);
       if (inputsLog) appendFileSync(inputsLog, `${JSON.stringify({ text: message })}\n`);
       else if (!callMark || scriptedRepliesFile) {
         logEntry({
@@ -189,6 +190,7 @@ serveFakeAcpAgent(
           text: message,
           raw: text,
           model: sessionModels.get(sessionId) ?? defaultModel,
+          ...(waiting ? { duringTurn: true } : {}),
         });
       }
       if (scripted) {
@@ -199,6 +201,15 @@ serveFakeAcpAgent(
       const assignment = (message.split('{"channel":')[0] ?? message).replace(/<<ARGS[\s\S]*?ARGS>>/gu, "");
       if (holdMark && assignment.includes(holdMark)) {
         held.set(sessionId, request);
+        return;
+      }
+      if (waiting && steerReply !== undefined) {
+        held.delete(sessionId);
+        peer.reply(waiting, { stopReason: "end_turn" });
+        setTimeout(() => {
+          peer.say(sessionId, steerReply);
+          peer.reply(request, { stopReason: "end_turn" });
+        }, replyDelay());
         return;
       }
       const current = scriptedRepliesFile ? (message.split("--- current message ---").at(-1) ?? message) : message;
