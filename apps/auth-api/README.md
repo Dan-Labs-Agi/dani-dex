@@ -89,7 +89,7 @@ checks the service against a fake gateway.
 The optional Worker variable `VIES_REQUESTER_VAT_ID` is the seller's EU VAT ID (for example
 `PL1234567890`). With it, the EU VIES check of a buyer's VAT ID returns a consultation number, which the
 Stripe customer keeps as proof of the check. Without it, the check works and has no number.
-`bun scripts/stripe-vat-migrate.ts` moves the subscriptions that used Stripe Tax to the Tax Rate; it is
+`bun scripts/operations/stripe-vat-migrate.ts` moves the subscriptions that used Stripe Tax to the Tax Rate; it is
 a dry run unless you give `--apply`.
 The Worker variable `BILLING_COUNTRY_REQUIRED=true` refuses a Checkout of an account with no billing
 country (409 `billing_country_required`). `wrangler.jsonc` sets it, so production and local development
@@ -109,7 +109,7 @@ set in the shell. Then run `bun run api:deploy:test`. It
 also sets the allow list from `HOSTED_SERVERS_TEST_ALLOW_LIST` and the developer key
 `HOSTED_SERVERS_DEVELOPER_KEY` from `.env.dev`.
 
-`scripts/stripe-flows-e2e.ts` checks the plan flows against the sandbox and a local Worker: renewal,
+`scripts/e2e/accounts/stripe-flows-e2e.ts` checks the plan flows against the sandbox and a local Worker: renewal,
 failed renewal, cancel at the period end, plan change, renew, delete, another account's server, a
 deleted customer, a refund, a dispute, the welcome email of a first plan, and the storage tiers
 (`storage-tier`, which needs the storage Prices of the bootstrap). The `license-*`
@@ -119,14 +119,14 @@ scenario buys the smallest credit pack and checks the invoice: Polish VAT for PL
 for US. Each scenario uses a Stripe
 test clock and deletes it at the end. Start the Worker
 with `HOSTED_SERVERS_ENABLED=true`, `HOSTED_SERVERS_ALLOWED_USER_IDS` set to the output of
-`bun scripts/stripe-flows-e2e.ts --print-user-ids`, `HOSTED_SERVER_TEMPLATE=e2e-template`, and
+`bun scripts/e2e/accounts/stripe-flows-e2e.ts --print-user-ids`, `HOSTED_SERVER_TEMPLATE=e2e-template`, and
 `BOAT_API_KEY=e2e-invalid-key`, and forward the webhooks to it. Without a template, hosting is off and
 each server scenario fails with `hosting_unavailable`. A value in the shell overrides `.env.dev`; without the fake key, each paid
 scenario creates a real boat VM. Then, from the
 repository root:
 
 ```bash
-bun scripts/stripe-flows-e2e.ts --api http://127.0.0.1:<port> [scenario ...]
+bun scripts/e2e/accounts/stripe-flows-e2e.ts --api http://127.0.0.1:<port> [scenario ...]
 ```
 
 The `promotion-link` scenario makes a coupon with two promotion codes in the sandbox and checks the
@@ -310,7 +310,7 @@ set, an admin request needs a valid `Cf-Access-Jwt-Assertion` as well as the adm
 one of them set, every admin request is refused. They are not secrets: set them in `wrangler.jsonc`
 `vars` only after the Access application exists. Development keeps them empty. The Access policy
 allows only a service token; there is no interactive sign-in. Scripts send an Access service token when `CF_ACCESS_CLIENT_ID` and
-`CF_ACCESS_CLIENT_SECRET` are in the environment (`scripts/cloudflare-access-headers.ts`).
+`CF_ACCESS_CLIENT_SECRET` are in the environment (`scripts/hosting/cloudflare-access-headers.ts`).
 
 `COMPANY_SIGN_IN_SECRET` (at least 32 random bytes) turns on company sign-in (OpenID Connect and
 SCIM). It encrypts each company's client secret in D1, so never change or lose it: with another
@@ -354,7 +354,7 @@ inbox. A sign-in that starts with this one email sends no email, and its code is
 same, and every other email works as before. Set both or neither: a value that is not a valid email or
 code turns the sign-in off. The account must be a member of the review server only, because each person
 who has the code can sign in to it. Change the code after a review. The encrypted `.env.production`
-has both values, and `scripts/deploy-auth-api.ts` puts them. The CI deploy keeps the values that the
+has both values, and `scripts/release/deploy-auth-api.ts` puts them. The CI deploy keeps the values that the
 Worker has.
 
 Use `bun run api:deploy:test` for the isolated `openbot-auth-api-test` Worker

@@ -2,7 +2,7 @@ import { MANAGED_RUNTIME_PROVIDERS, type ManagedProviderId } from "@openbot/cont
 import { type DynamicRecord, isDynamicRecord, isNumber, isString } from "@openbot/contracts/runtime-values";
 import { sourceText } from "@openbot/i18n/source";
 import { Effect } from "effect";
-import type { AgentRuntimeLock } from "../../scripts/agent-runtime-lock";
+import type { AgentRuntimeLock } from "../../scripts/build/agent-runtime-lock";
 import {
   codexTag,
   cursorPackageUrl,

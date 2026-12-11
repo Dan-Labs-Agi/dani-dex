@@ -321,10 +321,10 @@ STOP: none.
 
 ### 19. Compatibility and round-trip E2E
 
-Change: `scripts/workflow-format-e2e.ts`. A fixture graph for each format change in the history
+Change: `scripts/e2e/workflows/workflow-format-e2e.ts`. A fixture graph for each format change in the history
 table opens, saves and runs on the current host with no loss. A newer graph round-trips through an
 older-format client with no loss. Export, import on a second dev host, export again: same file.
-Extend `scripts/workflow-answers-e2e.ts` with branches, joins, loops, skipped sources, retries after
+Extend `scripts/e2e/workflows/workflow-answers-e2e.ts` with branches, joins, loops, skipped sources, retries after
 a spec change, one-step runs, number and list edges, and the Team API path. Writes a JSON report
 under `.openbot-build/`.
 

@@ -80,16 +80,16 @@ jobs:
             echo "Tag $GITHUB_REF_NAME does not match package.json version $package_version." >&2
             exit 1
           fi
-          bun scripts/check-release-notes.ts
+          bun scripts/checks/check-release-notes.ts
           # The start recovery reads which schema each release before this check can open.
-          bun scripts/released-schema-versions.ts
+          bun scripts/checks/released-schema-versions.ts
           # The `discord-announce` job of a tag push needs the role, so stop before the release.
           if [[ "$GITHUB_EVENT_NAME" == "push" && -z "$DISCORD_RELEASE_ROLE_ID" ]]; then
             echo "DISCORD_RELEASE_ROLE_ID is not set. See docs/RELEASING.md#discord-announcement." >&2
             exit 1
           fi
-          bun scripts/discord-release-announcement.ts check "$package_version"
-          bun scripts/whats-new-translations.ts "$package_version"
+          bun scripts/release/discord-release-announcement.ts check "$package_version"
+          bun scripts/checks/whats-new-translations.ts "$package_version"
           echo "version=$package_version" >> "$GITHUB_OUTPUT"
           echo "tag=v$package_version" >> "$GITHUB_OUTPUT"
 
@@ -160,7 +160,7 @@ jobs:
           CSC_INSTALLER_LINK: ${{ secrets.CSC_INSTALLER_LINK }}
         run: |
           set -euo pipefail
-          source scripts/host-signing-keychain.sh
+          source scripts/release/host-signing-keychain.sh
           echo "Application identity: $HOST_APPLICATION_IDENTITY"
           echo "Installer identity: $HOST_INSTALLER_IDENTITY"
           # Signs a throwaway package with the installer identity and holds the real
@@ -434,12 +434,12 @@ jobs:
       - name: Upgrade from the previous release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: bun scripts/release-upgrade-e2e.ts macos
+        run: bun scripts/e2e/releases/release-upgrade-e2e.ts macos
 
       - name: Test native tenant setup
         if: matrix.arch == 'arm64'
         run: |
-          xcrun swiftc -parse-as-library -D TENANT_SETUP_TESTS scripts/macos-tenant-setup.swift scripts/macos-tenant-setup-tests.swift -o "$RUNNER_TEMP/openbot-tenant-setup-tests"
+          xcrun swiftc -parse-as-library -D TENANT_SETUP_TESTS scripts/hosting/macos-tenant-setup.swift scripts/hosting/macos-tenant-setup-tests.swift -o "$RUNNER_TEMP/openbot-tenant-setup-tests"
           "$RUNNER_TEMP/openbot-tenant-setup-tests"
 
       - name: Build, sign, notarize, and verify Host installer
@@ -455,8 +455,8 @@ jobs:
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
         run: |
           set -euo pipefail
-          source scripts/host-signing-keychain.sh
-          bun scripts/build-host-installer.ts
+          source scripts/release/host-signing-keychain.sh
+          bun scripts/build/build-host-installer.ts
           host_pkg="dist/dani-dex-Host-$RELEASE_VERSION-arm64.pkg"
           xcrun notarytool store-credentials openbot-host-release --keychain "$HOST_SIGNING_KEYCHAIN" \
             --apple-id "$APPLE_ID" --password "$APPLE_APP_SPECIFIC_PASSWORD" --team-id "$APPLE_TEAM_ID"
@@ -470,7 +470,7 @@ jobs:
             echo "::warning::stapler could not staple the Host installer (attempt $attempt of 5)."
             sleep 30
           done
-          bun scripts/verify-host-installer.ts "$host_pkg" "$RELEASE_VERSION"
+          bun scripts/checks/verify-host-installer.ts "$host_pkg" "$RELEASE_VERSION"
           # Host infrastructure is never an Electron auto-update target.
           if grep -F '.pkg' dist/latest-mac.yml; then exit 1; fi
 
@@ -561,13 +561,13 @@ jobs:
       - name: Install and verify remote desktop runtime
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        run: bun scripts/install-remote-desktop-runtime.ts win32 x64 && bun run verify:remote-desktop-runtime --windows
+        run: bun scripts/build/install-remote-desktop-runtime.ts win32 x64 && bun run verify:remote-desktop-runtime --windows
 
       - name: Install and verify provider control artifacts
         run: |
-          bun scripts/install-codex-runtime.ts win32 x64
-          bun scripts/install-claude-runtime.ts win32 x64
-          bun scripts/install-grok-runtime.ts win32 x64
+          bun scripts/build/install-codex-runtime.ts win32 x64
+          bun scripts/build/install-claude-runtime.ts win32 x64
+          bun scripts/build/install-grok-runtime.ts win32 x64
 
       - name: Build NSIS installer
         shell: pwsh
@@ -635,7 +635,7 @@ jobs:
       - name: Upgrade from the previous release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: bun scripts/release-upgrade-e2e.ts windows
+        run: bun scripts/e2e/releases/release-upgrade-e2e.ts windows
 
       - name: Generate checksums
         shell: pwsh
@@ -723,9 +723,9 @@ jobs:
 
       - name: Install and verify provider control artifacts
         run: |
-          bun scripts/install-codex-runtime.ts linux ${{ matrix.arch }}
-          bun scripts/install-claude-runtime.ts linux ${{ matrix.arch }}
-          bun scripts/install-grok-runtime.ts linux ${{ matrix.arch }}
+          bun scripts/build/install-codex-runtime.ts linux ${{ matrix.arch }}
+          bun scripts/build/install-claude-runtime.ts linux ${{ matrix.arch }}
+          bun scripts/build/install-grok-runtime.ts linux ${{ matrix.arch }}
 
       - name: Build AppImage
         run: bun run ${{ matrix.arch == 'arm64' && 'dist:linux:arm64' || 'dist:linux' }}
@@ -813,7 +813,7 @@ jobs:
           sudo install -m 0644 build/linux/openbot.apparmor /etc/apparmor.d/openbot
           sudo apparmor_parser -r /etc/apparmor.d/openbot
           sudo install -d -o "$(id -u)" -g "$(id -g)" /opt/dani-dex
-          xvfb-run -a bun scripts/release-upgrade-e2e.ts "$SUFFIX"
+          xvfb-run -a bun scripts/e2e/releases/release-upgrade-e2e.ts "$SUFFIX"
         env:
           GH_TOKEN: ${{ github.token }}
           SUFFIX: ${{ matrix.suffix }}
@@ -1006,7 +1006,7 @@ jobs:
       - name: Merge macOS update manifests
         shell: bash
         run: |
-          bun scripts/merge-mac-update-manifests.ts \
+          bun scripts/release/merge-mac-update-manifests.ts \
             release-assets/macos/latest-mac.yml \
             release-assets/macos-x64/latest-mac.yml \
             release-assets/latest-mac.yml
@@ -1039,7 +1039,7 @@ jobs:
           RELEASE_VERSION: ${{ needs.validate.outputs.release_version }}
           STAGING_PERCENTAGE: ${{ needs.validate.outputs.staging_percentage }}
         run: |
-          bun scripts/update-rollout.ts \
+          bun scripts/release/update-rollout.ts \
             --version "$RELEASE_VERSION" \
             --percentage "$STAGING_PERCENTAGE" \
             release-assets/latest-mac.yml \
@@ -1107,7 +1107,7 @@ jobs:
           DISCORD_RELEASE_WEBHOOK_URL: ${{ secrets.DISCORD_RELEASE_WEBHOOK_URL }}
           DISCORD_RELEASE_ROLE_ID: ${{ vars.DISCORD_RELEASE_ROLE_ID }}
           RELEASE_VERSION: ${{ needs.validate.outputs.release_version }}
-        run: bun scripts/discord-release-announcement.ts send "$RELEASE_VERSION"
+        run: bun scripts/release/discord-release-announcement.ts send "$RELEASE_VERSION"
 
   hosted-release:
     name: Publish boat server snapshot

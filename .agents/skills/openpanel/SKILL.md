@@ -5,7 +5,7 @@ description: Query dani-dex product analytics (events, sessions, profiles, funne
 
 # OpenPanel analytics
 
-`scripts/openpanel.ts` calls the OpenPanel MCP server at `https://analytics.openbot.run/api/mcp`.
+`scripts/operations/openpanel.ts` calls the OpenPanel MCP server at `https://analytics.openbot.run/api/mcp`.
 The token is a `root` client. It reads analytics and makes, changes and deletes dashboards and
 reports (`create_dashboard`, `create_report`, `update_report_layout`, `delete_dashboard` and others).
 `apps/auth-api/.env.dev` and `apps/auth-api/.env.production` hold the same token as
@@ -16,16 +16,16 @@ reports (`create_dashboard`, `create_report`, `update_report_layout`, `delete_da
 When `DOTENV_PRIVATE_KEY_DEV` is in the shell:
 
 ```sh
-bun scripts/openpanel.ts tools                       # list the tools
-bun scripts/openpanel.ts tools <tool>                # show the input schema of one tool
-bun scripts/openpanel.ts call <tool> '<json args>'   # call a tool; the result is JSON
+bun scripts/operations/openpanel.ts tools                       # list the tools
+bun scripts/operations/openpanel.ts tools <tool>                # show the input schema of one tool
+bun scripts/operations/openpanel.ts call <tool> '<json args>'   # call a tool; the result is JSON
 ```
 
 When the key is not in the shell, use the root `.env.keys` of the main checkout. A worktree has none:
 
 ```sh
 MAIN="$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")"
-./node_modules/.bin/dotenvx run -q -f apps/auth-api/.env.dev -fk "$MAIN/.env.keys" -- bun scripts/openpanel.ts call list_event_names '{"projectId":"openbot"}'
+./node_modules/.bin/dotenvx run -q -f apps/auth-api/.env.dev -fk "$MAIN/.env.keys" -- bun scripts/operations/openpanel.ts call list_event_names '{"projectId":"openbot"}'
 ```
 
 If no key is available, stop and ask the developer. Never print the token, a key, or `.env.keys`.
@@ -48,7 +48,7 @@ If no key is available, stop and ask the developer. Never print the token, a key
 ## SQL and percentiles
 
 The MCP tools have no percentiles, and `query_events` returns about 12 rows. For p50, p90, p99 and
-other aggregations, use `scripts/openpanel-sql.ts`. It runs read-only SQL on the OpenPanel ClickHouse
+other aggregations, use `scripts/operations/openpanel-sql.ts`. It runs read-only SQL on the OpenPanel ClickHouse
 through an SSH tunnel to `sui-alexandria` (your SSH key must work there). The ClickHouse user
 `openbot_readonly` can only `SELECT` from `events`: the `openpanel.events` rows of project `openbot`.
 Other products and the other tables are not visible. The server stops a query after 120 s, 4 GiB of
@@ -57,7 +57,7 @@ memory or 100,000 result rows, gives it 4 threads, and allows 300 queries per ho
 
 ```sh
 MAIN="$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")"
-SQL() { ./node_modules/.bin/dotenvx run -q -f apps/auth-api/.env.dev -fk "$MAIN/.env.keys" -- bun scripts/openpanel-sql.ts "$@"; }
+SQL() { ./node_modules/.bin/dotenvx run -q -f apps/auth-api/.env.dev -fk "$MAIN/.env.keys" -- bun scripts/operations/openpanel-sql.ts "$@"; }
 SQL presets                                          # list the presets
 SQL preset turn-duration                             # completed turns, duration_ms by provider, 30 days
 SQL preset resources --by platform,app_version --min-n 200
@@ -87,7 +87,7 @@ SQL query "SELECT properties['model'] AS model, count() AS n FROM events
 
 ## Release regression report
 
-`.github/workflows/release-regression.yml` runs `scripts/release-regression-report.ts` every day.
+`.github/workflows/release-regression.yml` runs `scripts/release/release-regression-report.ts` every day.
 The report compares the two newest releases and goes to a private Discord channel: turn time and
 first output, startup, failed turns, error codes per 1,000 turns, update failures, and resources
 (event loop, stalls, database, memory, renderer crashes, crash loops). Startup and first output show
@@ -129,7 +129,7 @@ the two units and the script.
 
 ## Release health check
 
-`scripts/release-health.ts <version | latest>` compares a new release with the release before it over
+`scripts/release/release-health.ts <version | latest>` compares a new release with the release before it over
 the same hours after each GitHub Release: finished starts, crashes, startup crashes, quit hangs and
 update arrivals, per platform and for servers. It is the check before a staged rollout goes to 100%
 (`docs/RELEASING.md`). Exit code 1 means a metric is clearly worse, and 3 means not enough data yet.

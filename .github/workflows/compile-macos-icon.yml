@@ -19,7 +19,7 @@ jobs:
         with:
           bun-version: "1.4.2"
       - run: bun install --frozen-lockfile
-      - run: bun run scripts/compile-macos-icon.ts
+      - run: bun run scripts/build/compile-macos-icon.ts
       - name: Commit generated assets
         run: |
           git config user.name "somdipto"

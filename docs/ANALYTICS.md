@@ -297,7 +297,7 @@ and only a loopback `http:` origin is accepted.
     (`desktop_host` generation 15 and later) average `total_ms`, `wait_ms` and
     `hosted_start_wait_ms`, the average time of each step, and the `failed` share by `last_phase`;
     `system_startup` `workspace_ready_ms` by `host_kind`. Percentiles come from
-    `scripts/openpanel-sql.ts`.
+    `scripts/operations/openpanel-sql.ts`.
 13. Ops, "Server pool": `hosted_pool_snapshot` (`account_api` generation 16 and later). `free`,
     `free_in_7d` and `free_in_30d`, and the machines taken, by `product` and by `location` and
     `product`. `ready` (generation 17 and later) is not on the dashboard yet. The Worker sends one snapshot each 5 minutes. Each report is a bar with the `max`

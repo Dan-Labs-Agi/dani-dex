@@ -1,7 +1,7 @@
 name: Release regression report
 
 # Once a day, compares the newest desktop release with the release before it, from production
-# analytics (scripts/release-regression-report.ts), and sends the table to a private Discord channel.
+# analytics (scripts/release/release-regression-report.ts), and sends the table to a private Discord channel.
 # This repository is public, so the log of this workflow must show no data: the script runs with
 # --quiet, the report is not uploaded, and errors go only to Discord. The secrets are in the
 # `analytics` environment, which only `main` can use.
@@ -86,7 +86,7 @@ jobs:
           always=""
           if [ "$EVENT_NAME" = workflow_dispatch ]; then always="--always"; fi
           set +e
-          bun scripts/release-regression-report.ts --quiet --discord --state "$STATE_FILE" $always
+          bun scripts/release/release-regression-report.ts --quiet --discord --state "$STATE_FILE" $always
           code=$?
           # Exit code 1: the script cleared the state and sent its own notice.
           if [ "$code" -eq 1 ]; then : > "$RUNNER_TEMP/release-regression-notified"; fi

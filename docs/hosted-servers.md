@@ -398,7 +398,7 @@ value that you set by hand for these four is replaced. Set `DOTENV_PRIVATE_KEY_D
 | `HOSTED_SERVERS_ALLOWED_USER_IDS` | Comma-separated account IDs or emails that can create servers. `api:deploy:test` sets it from `HOSTED_SERVERS_TEST_ALLOW_LIST` and refuses `*`: the test Worker is public, and it shares its boat account with production. |
 
 The `BOAT_API_KEY` in `.env.dev` is the development key of the boat test account. It also has
-command access, because the e2e script (`scripts/stripe-flows-e2e.ts`) reads the VM with it. Use it
+command access, because the e2e script (`scripts/e2e/accounts/stripe-flows-e2e.ts`) reads the VM with it. Use it
 only with test data. The production key must be a boat key limited to sandbox create, get, list,
 update, stop, resume and delete. The Worker uses update (`PATCH`) for the lease and the name. Do not
 give it file, command, prompt or desktop access: this key must not read user data.
@@ -431,7 +431,7 @@ bun run api:deploy:test
 ```
 
 `HOSTED_SERVERS_TEST_ALLOW_LIST` has the account IDs of
-`bun scripts/stripe-flows-e2e.ts --print-user-ids`, so the e2e scenarios, which send no key, can
+`bun scripts/e2e/accounts/stripe-flows-e2e.ts --print-user-ids`, so the e2e scenarios, which send no key, can
 create servers. The test and production Workers use one paid boat account (plan `box_20`), so
 they share its limits: 100 active sandboxes, 200 starts each day, and 2,000,000 compute seconds
 each month (about 555 hours).
@@ -464,7 +464,7 @@ servers, their webhooks and the cron continue.
    webhook. It writes the two keys and the two webhook signing secrets to the `cloudflare-production` GitHub Environment. Run it again at any time: it keeps
    a secret that the Environment has. `--replace-webhooks` makes new signing secrets.
    Run it again after a deploy that adds an event to `BILLING_WEBHOOK_EVENTS`
-   (`scripts/stripe-bootstrap.ts`), not before: an older Worker records an event that it does not
+   (`scripts/operations/stripe-bootstrap.ts`), not before: an older Worker records an event that it does not
    know as received, and Stripe does not send it again.
 4. **Stripe Dashboard.** In live mode, in the failed-payment settings for subscriptions (Revenue
    recovery → Retries), set "If all retries for a payment fail" to cancel the subscription or to
@@ -826,7 +826,7 @@ main crashed it. The main thread then stopped in a blocking read of a Unix socke
 (`unix_seqpacket_recvmsg`, probably the reply of the zygote) and never returned. Main wrote no log
 line and used no CPU, and the host stayed off Signal for 24 hours until a restart. The Chromium call
 that blocked is not confirmed: the processes were gone after the restart.
-`scripts/hosted-watchdog-e2e.ts` (`bun run test:hosted-watchdog`) runs the watchdog with a 1 s
+`scripts/e2e/hosting/hosted-watchdog-e2e.ts` (`bun run test:hosted-watchdog`) runs the watchdog with a 1 s
 interval against fake apps that write, stop writing or never write the file, that did not finish
 their start, that quit, or that are not `openbot`.
 
@@ -977,7 +977,7 @@ without the `webhook` route answers 400, and Signal then starts nothing, as befo
 
 ## Tested on boat
 
-The `boat` scenario of `scripts/stripe-flows-e2e.ts` (see `apps/auth-api/README.md`) passed on
+The `boat` scenario of `scripts/e2e/accounts/stripe-flows-e2e.ts` (see `apps/auth-api/README.md`) passed on
 2026-09-28 with a local Worker, the Stripe sandbox and a boat trial account. It confirmed:
 
 - the builder user has passwordless `sudo`, and AppArmor is enabled in the boat VM;
@@ -1895,7 +1895,7 @@ times 6.
 - **Revenue.** MRR, the sales facts and the snapshots count each item that is not a license as server
   revenue, so the add-on is in them.
 
-The bootstrap of the storage Prices and the `storage-tier` scenario of `scripts/stripe-flows-e2e.ts`
+The bootstrap of the storage Prices and the `storage-tier` scenario of `scripts/e2e/accounts/stripe-flows-e2e.ts`
 ran against a local Worker and Stripe test mode. That the Portal sets a new payment method on the subscription, which
 gives a retry a new idempotency key at once, is not confirmed.
 

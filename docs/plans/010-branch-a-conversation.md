@@ -312,7 +312,7 @@ Open:
 ## Verification (for the implementation)
 
 - Migration Vitest as in section 3.
-- E2E `scripts/agent-threads-branch-e2e.ts`, modelled on `scripts/agent-threads-e2e.ts`: branch from
+- E2E `scripts/e2e/agents/agent-threads-branch-e2e.ts`, modelled on `scripts/e2e/agents/agent-threads-e2e.ts`: branch from
   the main chat and from a side thread, check copied rows and attachments, delete the source and open
   the branch attachment, send a message and check the provider got the history. JSON report in
   `.openbot-build/`.

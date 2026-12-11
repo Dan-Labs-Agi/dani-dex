@@ -69,7 +69,7 @@ There are 161 migration files in three places, each with its own rule:
 | `apps/dani-account/migrations/` | 6 | The sync Worker's D1 database. |
 
 Released desktop schemas are kept in `src/backend/released-schemas/` and checked by
-`bun run check:migrations` (`scripts/check-frozen-migrations.ts`). Never edit a released
+`bun run check:migrations` (`scripts/checks/check-frozen-migrations.ts`). Never edit a released
 migration; add a new one.
 
 ## Apps
@@ -121,7 +121,7 @@ apps and `src/` depend on packages; packages do not depend on apps. Biome reject
 ## Release and update flow
 
 1. Each pull request writes its notes in `changelog.d/` (see [changelog.d/README.md](changelog.d/README.md)).
-2. `bun run release:patch|minor|major` (`scripts/prepare-release.ts`) bumps `package.json`, moves the
+2. `bun run release:patch|minor|major` (`scripts/release/prepare-release.ts`) bumps `package.json`, moves the
    notes into `docs/CHANGELOG.md` and deletes the fragments. Commit it, run
    `bun run release:preflight`, then push an annotated `vX.Y.Z` tag.
 3. The tag starts `.github/workflows/release.yml`: validate, then macOS, Windows, Linux and Docker

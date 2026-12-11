@@ -90,10 +90,10 @@ close it. This plan makes the two HTTPS routes do the same.
 | Purpose | Command | Expected on success |
 |---------|---------|---------------------|
 | Install (fresh worktree only) | `bun install --frozen-lockfile` | exit 0 |
-| New E2E | `bun scripts/team-session-end-e2e.ts` | `PASS`, exit 0 |
+| New E2E | `bun scripts/e2e/hosting/team-session-end-e2e.ts` | `PASS`, exit 0 |
 | Related tests | `bun run test:related -- src/main/team-api/route-team.ts` | exit 0 |
 | Typecheck | `bun run typecheck:node` | exit 0 |
-| Lint changed files | `biome check --write --max-diagnostics=none src/main/team-api/route-team.ts src/main/team-api-server.ts scripts/team-session-end-e2e.ts` | exit 0 |
+| Lint changed files | `biome check --write --max-diagnostics=none src/main/team-api/route-team.ts src/main/team-api-server.ts scripts/e2e/hosting/team-session-end-e2e.ts` | exit 0 |
 
 Do not run `bun run typecheck`, builds or full suites.
 
@@ -102,7 +102,7 @@ Do not run `bun run typecheck`, builds or full suites.
 **In scope**:
 - `src/main/team-api/route-team.ts`
 - `src/main/team-api-server.ts` (only `#routeTeam`)
-- `scripts/team-session-end-e2e.ts` (create)
+- `scripts/e2e/hosting/team-session-end-e2e.ts` (create)
 - `changelog.d/<branch>.md` (create)
 
 **Out of scope**:
@@ -124,9 +124,9 @@ Do not run `bun run typecheck`, builds or full suites.
 
 ### Step 1: Write the E2E (it fails first)
 
-Create `scripts/team-session-end-e2e.ts`. Header comment: what it proves and
-`Run: bun scripts/team-session-end-e2e.ts`. Follow the shape of
-`scripts/mailbox-queue-scale-e2e.ts` (a `report` object, `try/finally`, write
+Create `scripts/e2e/hosting/team-session-end-e2e.ts`. Header comment: what it proves and
+`Run: bun scripts/e2e/hosting/team-session-end-e2e.ts`. Follow the shape of
+`scripts/e2e/messaging/mailbox-queue-scale-e2e.ts` (a `report` object, `try/finally`, write
 `.openbot-build/team-session-end-e2e/report.json`, `process.exitCode = 1` on failure).
 
 The script calls the real `routeTeam` from `src/main/team-api/route-team.ts`
@@ -162,7 +162,7 @@ reject the unknown field. If so, build the dependencies as a separate variable
 typed with `Parameters<typeof routeTeam>[1]` widened by `& { browserView?: unknown }`
 only for the first run, and remove that after Step 2.
 
-**Verify**: `bun scripts/team-session-end-e2e.ts` → exits 1, and only the
+**Verify**: `bun scripts/e2e/hosting/team-session-end-e2e.ts` → exits 1, and only the
 `browserView` checks of scenarios 1 and 2 fail. If the import of `route-team.ts`
 fails because it loads Electron, STOP and report.
 
@@ -181,25 +181,25 @@ fails because it loads Electron, STOP and report.
 
 **Verify**:
 - `bun run typecheck:node` → exit 0.
-- `bun scripts/team-session-end-e2e.ts` → `PASS`, exit 0.
+- `bun scripts/e2e/hosting/team-session-end-e2e.ts` → `PASS`, exit 0.
 - `bun run test:related -- src/main/team-api/route-team.ts` → exit 0.
 
 ### Step 3: Lint and release note
 
-`biome check --write --max-diagnostics=none src/main/team-api/route-team.ts src/main/team-api-server.ts scripts/team-session-end-e2e.ts` → exit 0.
+`biome check --write --max-diagnostics=none src/main/team-api/route-team.ts src/main/team-api-server.ts scripts/e2e/hosting/team-session-end-e2e.ts` → exit 0.
 Create `changelog.d/<branch>.md` with one `### Fixed` item, for example:
 "Signing out, or ending a session from a phone or the web, now also closes that session's live browser view."
 
 ## Test plan
 
-- `scripts/team-session-end-e2e.ts` runs the real `routeTeam` handler and checks
+- `scripts/e2e/hosting/team-session-end-e2e.ts` runs the real `routeTeam` handler and checks
   which session parts each route closes. It writes a JSON report.
 - No Vitest file. This is the Team API route layer, not the renderer-to-main
   trust boundary that `AGENTS.md` protects with Vitest.
 
 ## Done criteria
 
-- [ ] `bun scripts/team-session-end-e2e.ts` exits 0 and the report has `"passed": true`
+- [ ] `bun scripts/e2e/hosting/team-session-end-e2e.ts` exits 0 and the report has `"passed": true`
 - [ ] `bun run typecheck:node` exits 0
 - [ ] `grep -n "browserView.revokeTeamSession" src/main/team-api/route-team.ts` shows 2 lines
 - [ ] `grep -n "browserView: this.#options.browserView" src/main/team-api-server.ts` shows the `#routeTeam` line

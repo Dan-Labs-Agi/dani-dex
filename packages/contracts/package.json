@@ -412,7 +412,7 @@
     "./dani-turn-budget": "./src/dani-turn-budget.ts"
   },
   "scripts": {
-    "typecheck": "bun ../../scripts/type-checker.ts --noEmit -p tsconfig.json"
+    "typecheck": "bun ../../scripts/checks/type-checker.ts --noEmit -p tsconfig.json"
   },
   "dependencies": {
     "emoji-regex": "10.6.0",

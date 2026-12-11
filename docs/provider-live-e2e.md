@@ -9,7 +9,7 @@ The runner is the [e2e](https://e2e.com/docs) framework. The files are in `scrip
 
 ## What a run does
 
-1. `scripts/provider-live-e2e.ts` starts the local account service when this worktree has none,
+1. `scripts/e2e/providers/provider-live-e2e.ts` starts the local account service when this worktree has none,
    builds the desktop app, and runs `e2e run`.
 2. e2e starts one app for each provider (`start-app.ts`), all at the same time. Each app has its own
    profile in `.openbot-build/provider-live/<provider>/profile` and its own DevTools port.

@@ -161,12 +161,12 @@ Prerequisite steps 2 and 3 (branch `t3/plan-011-item-2-steps-2-3`, 2026-11-18):
   `packages/contracts/src/team-protocol/webrtc-framing.ts`; `v2.ts` only re-exports it. The bodyless
   request frame (GET, DELETE, the routine test POST, the remote viewer routes) that protocols 4 to 10
   sent through the v3 WebRTC codec is in `webrtc-bodyless-requests.ts`. The v4 to v8 WebRTC adapters
-  no longer import the v3 WebRTC codec. `scripts/team-webrtc-wire-parity-e2e.ts --before=<ref>`
+  no longer import the v3 WebRTC codec. `scripts/e2e/hosting/team-webrtc-wire-parity-e2e.ts --before=<ref>`
   compares each codec, framing and transcript output of protocols 1 to 10 with the base commit:
   38904 cases against `6ea0807f6a`, 0 differences.
 - Step 3. `TeamWebRtcHostPeer` refuses an `http.request` with no protocol marker with status 426,
   `client_update_required` and `error.team.clientUpdateRequired`, as the HTTP gate refuses a request
-  with no protocol header. `scripts/team-api-legacy-clients-e2e.ts` proves that an unmarked request
+  with no protocol header. `scripts/e2e/hosting/team-api-legacy-clients-e2e.ts` proves that an unmarked request
   is refused and that a protocol 4 request still works.
 
 Step 3 evidence: the last release that sends an unmarked WebRTC request.
@@ -235,7 +235,7 @@ Done in #12185 (`af09bea47a`, stacked on protocol 10):
 - `/run/openbot/server-safe-mode` marker. The hourly `check` of `openbot-hosted-update` stops the
   safe mode, stages, applies and starts. Without the marker directory (Docker), the safe mode ends
   after 1 h with exit 78.
-- `scripts/server-safe-mode-e2e.ts`.
+- `scripts/e2e/hosting/server-safe-mode-e2e.ts`.
 
 Not changed: `copy_release` stays a copy (decision, 2026-11-18). A rename of a release directory is
 not safe on boat: a directory moved with `mv` into `/opt` is empty after the next stop and resume.
@@ -346,7 +346,7 @@ Audited on 2026-11-18: the desktop `UpdateService`, the hosted and container upd
 macOS Host Manager. Each claim below was checked in the code.
 
 - **Fixed.** When a Host Manager takes over the updates, the tenant cancels its own check and
-  download and shows no busy phase (`setManagedByHost`, `scripts/update-host-takeover-e2e.ts`).
+  download and shows no busy phase (`setManagedByHost`, `scripts/e2e/releases/update-host-takeover-e2e.ts`).
   Before, a running download continued, and its events replaced the host state until the next poll.
 - **Not a defect.** A torn `staged.ready` reads as "not staged", and the next `stage` removes the
   copy and stages it again, so an atomic write changes nothing. After a newer download replaces a
@@ -373,7 +373,7 @@ macOS Host Manager. Each claim below was checked in the code.
 | 20 | Tables that can be rebuilt move to a separate database | DROPPED: audit of 2026-11-18 (see below); item 23 removed most of the size |
 | 21 | Effect Schema for new codecs | NOT PLANNED (2026-11-18): `AGENTS.md` (Effect) already requires it for new code; no separate work |
 | 26 | Give free pages back to the disk after the item 23 compaction | MEASURED at 1.5 GB (see below); the change needs a decision; not measured at 17 GB |
-| 22 | Split `scripts/team-api-routes-e2e.ts` | NOT DONE: audit of 2026-11-18 (see below); new route areas go in their own script |
+| 22 | Split `scripts/e2e/hosting/team-api-routes-e2e.ts` | NOT DONE: audit of 2026-11-18 (see below); new route areas go in their own script |
 
 ### 20. Separate database for tables that can be rebuilt (dropped)
 
@@ -402,7 +402,7 @@ servers after v0.73.0 were not measured.
 
 ### 26. Free pages after the compaction (measured)
 
-`bun scripts/thread-event-compaction-large-e2e.ts` (default 1.5 GB, 2026-11-18, Apple silicon) now
+`bun scripts/e2e/agents/thread-event-compaction-large-e2e.ts` (default 1.5 GB, 2026-11-18, Apple silicon) now
 also runs one `VACUUM` after the compaction and checks the rows and the replays again. Report:
 `.openbot-build/thread-event-compaction-large/report.json`. All acceptance checks pass.
 
@@ -440,6 +440,6 @@ Measured on 2026-11-18 (`main` at `641fc1e429`):
   checks read stand-in state that earlier checks wrote. Separate scripts would each need the 2,300
   lines of stand-ins, or a shared context module that only moves the code.
 
-Do instead: give a new route area its own script, as `scripts/crm-team-api-e2e.ts` does for `crm-v1`.
+Do instead: give a new route area its own script, as `scripts/e2e/integration/crm-team-api-e2e.ts` does for `crm-v1`.
 Open this item again when the job time is on the critical path, or when conflicts in the file are
 frequent.

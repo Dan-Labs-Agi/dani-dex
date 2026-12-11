@@ -1,7 +1,7 @@
 {
   "packages/logging/src/redaction.test.ts": 0.08,
-  "scripts/anti-slop-rules.test.ts": 1.44,
-  "scripts/ui-foundation-check.test.ts": 0.02,
+  "scripts/checks/anti-slop-rules.test.ts": 1.44,
+  "scripts/checks/ui-foundation-check.test.ts": 0.02,
   "src/backend/browser-diagnostics.test.ts": 0,
   "src/backend/openbot-database-schema-parity.test.ts": 0.16,
   "src/backend/openbot-database.test.ts": 1.81,

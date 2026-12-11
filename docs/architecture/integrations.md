@@ -80,7 +80,7 @@ message tags the account with `@<row name>`.
 | Catalog | `isPluginAppConfig` gives each row with an account fragment to the catalog app, whatever its name. A row with no fragment needs the catalog name, so it has no Rename. Disconnect removes all accounts of the app. |
 | Joined server | The client offers Add account only when the host sends `mcp-accounts-v1`. An older host keys sign-ins by the address without the fragment, so two accounts would share one sign-in. |
 
-Run `bun scripts/mcp-oauth-store-e2e.ts` to check that two accounts keep separate sign-ins, and
+Run `bun scripts/e2e/mcp/mcp-oauth-store-e2e.ts` to check that two accounts keep separate sign-ins, and
 `bun run test:mcp-own-sign-in` to check that a new row on a used address gets its own account.
 
 ### Members and the MCP servers of a joined server
@@ -326,7 +326,7 @@ other places.
    `src/backend/process-confinement.ts`, `providerLabel` in `src/backend/agent/thread-items.ts` and
    `src/backend/agent/provider-diagnostics.ts`.
 4. **Managed runtime** (when dani-dex installs the CLI): `native-runtime.lock.json`,
-   `scripts/agent-runtime-lock.ts`, and `src/main/provider-runtime-descriptors.ts`,
+   `scripts/build/agent-runtime-lock.ts`, and `src/main/provider-runtime-descriptors.ts`,
    `provider-runtime-releases.ts` and `provider-runtime-manager.ts`.
 5. **Contracts and preload.** The `AgentAuthState` arm in `ipc-agent-status.ts`, then
    `src/preload/agent-decoding.ts`. A managed runtime also needs its line in
@@ -380,7 +380,7 @@ is one folder per plugin in [`marketplace/plugin-catalog/`](../../marketplace/pl
 1. Add `marketplace/plugin-catalog/plugins/<slug>/plugin.json`, and add the slug to `order` in
    `catalog.json`. The fields are `slug`, `name`, `tagline`, `description`, `category`,
    `creatorName`, `iconUrl`, `version`, `prompts`, `apps`, `skills` (`[]` for now) and the policy
-   URLs. The types are in [`scripts/build-plugin-catalog.ts`](../../scripts/build-plugin-catalog.ts).
+   URLs. The types are in [`scripts/build/build-plugin-catalog.ts`](../../scripts/build/build-plugin-catalog.ts).
 2. Each app has a `server`: `http` with a `url`, or `stdio` with a `command` and `args`. Its `auth`
    names how the user connects:
    - `link`: a browser sign-in. dani-dex is the OAuth client (`McpOAuth` in
@@ -406,7 +406,7 @@ is one folder per plugin in [`marketplace/plugin-catalog/`](../../marketplace/pl
    `resources/plugin-catalog/`. Do not edit them by hand. The mobile copy states its own types and
    leaves out the vendor icon addresses: the phone loads icons from `/plugins/icon/<slug>?app=<id>`.
 5. For an `http` server, run `bun run test:mcp-catalog`
-   ([`mcp-catalog-smoke.ts`](../../scripts/mcp-catalog-smoke.ts)). It connects to the live servers
+   ([`mcp-catalog-smoke.ts`](../../scripts/e2e/mcp/mcp-catalog-smoke.ts)). It connects to the live servers
    with no account and writes `.openbot-build/mcp-catalog-smoke/report.json`. It needs the network,
    so it is a manual run and not a CI gate.
 
@@ -827,7 +827,7 @@ There are three parts:
   closes after 10 minutes with no work. Two panels in two windows still take the session from each
   other.
 
-The E2E (`scripts/browser-extension-e2e.ts`, step 7) uses a local copy of an X post page whose reply
+The E2E (`scripts/e2e/interface/browser-extension-e2e.ts`, step 7) uses a local copy of an X post page whose reply
 button has a test id that only the served selectors know, then a local page in the markup of the new X
 web app that only the new selectors find.
 
@@ -913,7 +913,7 @@ a screenshot. Styles go through the CSSOM and motion through the Web Animations 
 CSP and Trusted Types allow. It is removed when the debugger detaches, and fades out by itself 36 s
 after the last command, also when Chrome's Cancel bar detached the debugger first.
 
-The extension E2E (`scripts/browser-extension-e2e.ts`, step 6b) shares a local page and lets the agent
+The extension E2E (`scripts/e2e/interface/browser-extension-e2e.ts`, step 6b) shares a local page and lets the agent
 click its button through the card.
 
 Chrome Web Store permission notes (for the store listing):
@@ -925,6 +925,6 @@ Chrome Web Store permission notes (for the store listing):
 | `tabGroups` | Puts the tabs that an agent works in into the "dani-dex" tab group, so the user sees them. |
 | `downloads` | Holds a download that starts on a site where the user's agent works until the user allows it in the side panel, and cancels it when the user denies it. The extension does not read, open or list the user's files. |
 
-The Team API E2E (`scripts/team-api-routes-e2e.ts`, "A member's shared Chrome tabs") checks the
+The Team API E2E (`scripts/e2e/hosting/team-api-routes-e2e.ts`, "A member's shared Chrome tabs") checks the
 capability, presence, delivery to one session, foreign and late answers, denial, timeout, refusals,
 and the end of a presence.

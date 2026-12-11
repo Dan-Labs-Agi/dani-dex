@@ -17,7 +17,7 @@ import type { ManagedRuntimeId } from "@openbot/contracts/ipc";
 import { isDynamicRecord } from "@openbot/contracts/runtime-values";
 import { sourceText } from "@openbot/i18n/source";
 import { Effect } from "effect";
-import type { AgentRuntimeLock } from "../../scripts/agent-runtime-lock";
+import type { AgentRuntimeLock } from "../../scripts/build/agent-runtime-lock";
 import {
   CURSOR_MANIFEST,
   parseBunVersion,

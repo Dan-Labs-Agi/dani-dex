@@ -88,7 +88,7 @@ jobs:
         run: |
           flags=()
           if [[ "$ALLOW_NEW_PERMISSIONS" == "true" ]]; then flags+=(--allow-new-permissions); fi
-          bun scripts/chrome-web-store-release.ts check "$PACKAGE_PATH" "${flags[@]}"
+          bun scripts/release/chrome-web-store-release.ts check "$PACKAGE_PATH" "${flags[@]}"
 
   publish:
     name: Publish to the Chrome Web Store
@@ -134,4 +134,4 @@ jobs:
             echo "The downloaded artifact has no $PACKAGE_NAME." >&2
             exit 1
           fi
-          bun scripts/chrome-web-store-release.ts publish "$package_path" "${flags[@]}"
+          bun scripts/release/chrome-web-store-release.ts publish "$package_path" "${flags[@]}"

@@ -115,7 +115,7 @@ Preserve the following boundaries, and their tests where they exist:
 - Queue serialization, idempotency, crash reconciliation, and atomic persistence.
 - The browser tabs' page preload (`src/preload/browser-page.ts`): it only changes page values in the
   page world. It has no IPC and exposes no world, so a page gets no `window.openbot` and no path to
-  main. `scripts/verify-preload-bundle.ts` checks this.
+  main. `scripts/checks/verify-preload-bundle.ts` checks this.
 - Secret redaction and agent child-process cleanup.
 
 Full agent access is intentional today, but new privileges or network surfaces still require an
@@ -149,9 +149,9 @@ To sign, download the agreement as a PDF from [dani.danlab.dev/cla](https://dani
 in, sign it, and send it to team@danlab.dev with your GitHub login and the link to your pull
 request. A coding agent never signs or sends the agreement for you. You sign one time. When you
 must sign, the `CLA` workflow adds a comment to your pull request and sets the `CLA` status to
-failed. A maintainer records your signature with `bun scripts/cla.ts record <login> <pull request>`,
+failed. A maintainer records your signature with `bun scripts/dev/cla.ts record <login> <pull request>`,
 which adds it to the `cla-signatures` branch and sets the status again. If you signed the dani-dex
-Contributor Assignment Agreement 1.0, you do not sign again. The rules are in `scripts/cla.ts`. Each
+Contributor Assignment Agreement 1.0, you do not sign again. The rules are in `scripts/dev/cla.ts`. Each
 commit author email must be linked to a GitHub account, so that the workflow can find who must sign.
 
 A contribution must be your original work, or you must identify the source and the license of the

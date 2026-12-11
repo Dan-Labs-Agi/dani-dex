@@ -150,13 +150,13 @@ version identifiers. Thus the install reuses `installVersion` in
 
 ### 2.4 How the catalog is published
 
-A new `scripts/build-plugin-catalog.ts` reads `marketplace/plugin-catalog/`. It follows
-`scripts/build-production-catalog.ts`. It hashes the icons and the details, and it writes:
+A new `scripts/build/build-plugin-catalog.ts` reads `marketplace/plugin-catalog/`. It follows
+`scripts/build/build-production-catalog.ts`. It hashes the icons and the details, and it writes:
 
 - a generated module in `apps/auth-api`, which the routes import. The module is committed;
 - the offline snapshot in `resources/plugin-catalog/`.
 
-The existing `scripts/deploy-auth-api.ts` then ships the catalog with the Worker. There is no D1
+The existing `scripts/release/deploy-auth-api.ts` then ships the catalog with the Worker. There is no D1
 step, no R2 step and no admin token. This is the reason for the static route.
 
 The build script refuses:
@@ -173,7 +173,7 @@ The build script refuses:
 A `--check` mode fails when the generated module is not the same as a fresh build. No CI job runs it
 now, so CI does not stop a hand-edited generated file.
 
-Publish order: publish the skills first with `scripts/publish-production-catalog.ts`, then deploy the
+Publish order: publish the skills first with `scripts/release/publish-production-catalog.ts`, then deploy the
 Worker. The build script tests that each pinned skill version exists.
 
 ### 2.5 Integrity
@@ -467,7 +467,7 @@ Ordered by cost.
 
 1. ~~Correct the fixture host to `dani.danlab.dev`, and build the share URL from the slug.~~ Done:
    `createPluginShareUrl` in `packages/contracts/src/plugin-links.ts`.
-2. ~~`marketplace/plugin-catalog/` and `scripts/build-plugin-catalog.ts`, with fixtures and `--check`.~~ Done:
+2. ~~`marketplace/plugin-catalog/` and `scripts/build/build-plugin-catalog.ts`, with fixtures and `--check`.~~ Done:
    the source holds 17 listings (no-auth, header key, stdio env key, and OAuth
    over HTTP, which the main process signs in to itself), and the build writes the renderer literal,
    the Worker module, and the offline snapshot. CI checks catalog freshness with

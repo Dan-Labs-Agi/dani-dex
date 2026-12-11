@@ -113,7 +113,7 @@ safe to replay. Keep domain retry and recovery rules at their existing owners.
     identity: an instance record is stored under its pid, so the app that recycles one writes over
     the record of the app that had it. Each record dates itself, so the worktree and the recorded
     start time decide whose it is, and a live instance is never a dead stack's. `bun run dev:status` and `bun run dev:stop`
-    (`scripts/dev-stack.ts`) read those pids instead of matching a process name, which is what makes
+    (`scripts/dev/dev-stack.ts`) read those pids instead of matching a process name, which is what makes
     stopping one worktree's stack leave the others alone. Every dev window stays
     reachable: `pages` lists the targets and `--page=<target-id|url-substring>` drives any of them, so
     the app window is the default rather than a limit. Page URLs reach the diagnostics and the

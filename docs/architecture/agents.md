@@ -508,7 +508,7 @@ changed, on this computer and on a joined host.
 - `delete_workflow` also waits for the person's approval card (`awaitToolApproval` with `alwaysAsk`),
   also for an agent with Full access: a delete loses the runs and versions. A decline is a tool
   failure that tells the agent not to try again. The guidance tells the agent not to ask in chat
-  first, so the person answers once. `scripts/agent-workflow-gate-e2e.ts` checks both rules.
+  first, so the person answers once. `scripts/e2e/agents/agent-workflow-gate-e2e.ts` checks both rules.
 
 ## CRM
 
@@ -611,7 +611,7 @@ owner or an admin hides or restores an agent on a host. `/v1/agents` and the rel
 do not carry `hiddenAt`. A host that keeps a hidden agent at work also advertises the optional
 marker capability `agent-hidden-work` on protocol 9. It adds no route. Without it, a client shows a
 hidden agent as paused ("Paused since"), keeps it out of "Needs you" and the mention picker, and does
-not lower its notifications, because that host stops the agent. `scripts/agent-hide-restore-e2e.ts` checks the
+not lower its notifications, because that host stops the agent. `scripts/e2e/agents/agent-hide-restore-e2e.ts` checks the
 routes, a message and a routine run of a hidden agent, and the one-time step.
 
 ## New agent welcome
@@ -1085,7 +1085,7 @@ ends as before: its output can be a file or an image, or teammates or subagents 
 teammate's such turn sends the note of its work (#8214). A channel turn keeps the rule above, since
 text after `channel_result` is a step there. Voice on the desktop does not read the answer again when
 it read that narration as a progress update.
-`scripts/codex-empty-lead-turn-e2e.ts` checks these paths.
+`scripts/e2e/providers/codex-empty-lead-turn-e2e.ts` checks these paths.
 
 A message to an agent that runs a turn follows the busy-message mode: "steer" takes it into the
 running turn, "queue" starts it after the turn. The default is "steer" (`DEFAULT_BUSY_MESSAGE_MODE`).
@@ -1099,7 +1099,7 @@ and the copy that dani-dex installs can be older (2.3.0-2.3.2 are blocked, #1364
 descriptor has `steer: "reported"`: the catalog keeps the `steersTurns` of the `model/list` answer on
 each OpenCode model, and `agentSteersTurns` reads it for the whole OpenCode process. An OpenCode
 without the extension shows the agent settings warning and "Send now", and its messages wait in the
-queue (#14488). `scripts/opencode-steer-e2e.ts` checks both. OpenCode answers `injected` also when
+queue (#14488). `scripts/e2e/providers/opencode-steer-e2e.ts` checks both. OpenCode answers `injected` also when
 its session went idle after its busy check, and it then keeps the steer for later instead of reading
 it. So the ACP client counts a steer as read only when the agent writes, thinks or calls a tool
 after the steer was accepted. A steer that the turn did not read, or that was still in flight when
@@ -1107,7 +1107,7 @@ the prompt ended, is listed in `unreadSteers` of `turn/completed` (not after a s
 puts those deliveries back in the queue with `restoreUnsteered`, so they run in the next turn and
 the sender gets no "blocked" note (#15062). A channel steer sends a channel message id, not a
 delivery id, so this does not cover it. OpenCode can still give its kept copy to a later prompt, as
-it does after a manual resend; over ACP, dani-dex cannot take that copy back. `scripts/opencode-late-steer-e2e.ts` checks both orders
+it does after a manual resend; over ACP, dani-dex cannot take that copy back. `scripts/e2e/providers/opencode-late-steer-e2e.ts` checks both orders
 of the race and that a read steer does not run again. Antigravity and Devin steer with
 a second `session/prompt` (`AcpFlavor.steerByPromptSince` for Antigravity 1.5.0 and later,
 `steerByPromptCapability` for a Devin CLI that reports `cognition.ai/midTurnPrompts`, because Devin
@@ -1117,8 +1117,8 @@ so `AcpFlavor.promptRun` reports it once. A steer that comes before the first up
 prompt waits for that update, or for the turn end or a stop, up to `ACP_STEER_FIRST_UPDATE_WAIT_MS`
 (10 s). A teammate message and a channel post wait for the steer result, so the limit is short. After
 the limit, the message waits in the queue. Before, it failed at once and the message waited for the end
-of the whole turn. `scripts/antigravity-steer-e2e.ts` and
-`scripts/devin-steer-e2e.ts` check these paths.
+of the whole turn. `scripts/e2e/providers/antigravity-steer-e2e.ts` and
+`scripts/e2e/integration/devin-steer-e2e.ts` check these paths.
 
 Antigravity ends its prompt while a command that it moved to the background still runs
 (`AcpFlavor.wakesAfterPromptEnds`), and dani-dex keeps the turn open. When the command ends, a current
@@ -1130,7 +1130,7 @@ dani-dex sends the background wake prompt only when the session changed and no u
 `ACP_OWN_REPLY_WAIT_MS` (30 s), as an older CLI needs, or when the CLI reported the command end but did
 not reply within `ACP_OWN_REPLY_QUIET_MS`. Before, it always sent the prompt, and the CLI answered it
 again, so the chat showed the same answer twice in one message (#16149).
-`scripts/antigravity-steer-e2e.ts` checks a CLI that replies, a silent CLI, and a reply that starts a
+`scripts/e2e/providers/antigravity-steer-e2e.ts` checks a CLI that replies, a silent CLI, and a reply that starts a
 new command.
 
 A message that comes while a turn starts, before the provider gave the turn id, cannot steer yet and
@@ -1140,7 +1140,7 @@ same thread if it is still queued. Before, it ran only after the whole turn. A m
 agent with a held queue is not kept, so it does not join the next turn. A Stop of a chat or task turn
 that fails or that does not stop the turn records the turn in `#failedStops`. The steers that follow
 then join the running turn. The stop mark stays, so a late interrupted end still counts as a stop.
-`scripts/steer-before-turn-id-e2e.ts` checks both.
+`scripts/e2e/agents/steer-before-turn-id-e2e.ts` checks both.
 
 A custom agent (`acp`) uses the same extension (#4977). Its descriptor has `steer: "reported"`: each
 agent process reports at `initialize` whether it steers, so the provider alone does not tell.
@@ -1152,7 +1152,7 @@ saved model that the list no longer has, or that model visibility hides, still c
 A custom agent that does not steer keeps "Send now", and a steer stays in the queue with the reason.
 A remote client reads the steering models from `model-steering-v1`, because the released model list
 does not carry the flag. The route leaves out a model that the server's model picker hides.
-A host before it does not advertise the capability, so the client keeps "Send now" and the host queues the message. `scripts/custom-agent-steer-e2e.ts` checks the catalog,
+A host before it does not advertise the capability, so the client keeps "Send now" and the host queues the message. `scripts/e2e/integration/custom-agent-steer-e2e.ts` checks the catalog,
 a steer, a `promptRequired` answer and an agent without the extension.
 
 A steered message joins work that the model already does, and a model that gets it as plain user
@@ -1173,7 +1173,7 @@ delivery, so the tool can end that turn quiet. Without that tool, a turn that en
 Claude Code prompt for visible output, and the agent writes a filler line. In a request, routine or
 external chat turn the rule is left out: there the turn's answer is still due. The steer's uuid is the delivery
 ID, so the history import finds the delivery without `teammatePrompts`. A routine run gets no block. A slash command from the person gets none, as at the
-start of a turn, so the command stays at the start of the input. `scripts/pi-steer-e2e.ts` checks the
+start of a turn, so the command stays at the start of the input. `scripts/e2e/providers/pi-steer-e2e.ts` checks the
 block.
 
 Claude Code holds a plain steer until the running tool call ends, and a subagent is one tool call. An
@@ -1193,9 +1193,9 @@ from another agent or a routine that the busy-message mode steers has no priorit
 (`waitsForRunningTools`, #15730): it waits until the running tool call ends, and does not stop the
 tools or subagents. A message that the person sends or steers from the queue still stops them. A shell
 command that runs one script cannot change its plan: the steer reaches the model when the script is
-done. `scripts/claude-steer-now-e2e.ts` checks the turn with a stand-in CLI, and with
-`--held=takeover` it checks that a sign-in card stays open, `scripts/question-steer-order-e2e.ts` checks the order during a question, and
-`scripts/steer-framing-bench.ts` measures the real CLIs.
+done. `scripts/e2e/providers/claude-steer-now-e2e.ts` checks the turn with a stand-in CLI, and with
+`--held=takeover` it checks that a sign-in card stays open, `scripts/e2e/integration/question-steer-order-e2e.ts` checks the order during a question, and
+`scripts/benchmarks/steer-framing-bench.ts` measures the real CLIs.
 
 A message from another agent follows the recipient's busy-message mode, as a message from the person
 does: a request, an answer, a requested result, or a notice. When the mode is "steer", the provider
@@ -1210,7 +1210,7 @@ limit does not close the thread before Claude answers it (#16361). A result that
 stop, clears the list. When the thread closes with a steer that is still unread, `restoreUnsteered` puts
 the message back in the queue: through `unreadSteers` of `turn/completed` when the closing turn holds the
 steer, so the failed turn does not mark it failed, otherwise through `openbot/unread-steers`.
-`scripts/claude-steer-idle-release-e2e.ts` checks both paths. When the turn ends as interrupted before a reply (a
+`scripts/e2e/providers/claude-steer-idle-release-e2e.ts` checks both paths. When the turn ends as interrupted before a reply (a
 stop, or an exit of the provider process), the sender gets an dani-dex note (`MailboxStore.answerFailedRequest`), and does not wait for a result that
 never comes. Routine runs, channel work and messages from Slack, Telegram or
 WhatsApp do not steer automatically: each starts a turn of its own. A question back (a reply that
@@ -1314,7 +1314,7 @@ unknown id. Before the card it checks that each agent is idle; when one is not, 
 agent and shows no card. The card adds the id to a name that another agent also has. After an
 accept it deletes the agents one after the other and reports `ok` or the error for each id. When
 the sidebar or Library cleanup fails after an agent is deleted, the tool logs it and reports the
-agent as deleted; the next start removes the places of agents that are gone. `scripts/agent-delete-tool-e2e.ts`
+agent as deleted; the next start removes the places of agents that are gone. `scripts/e2e/agents/agent-delete-tool-e2e.ts`
 checks these rules.
 `openbot.set_commit_co_author` turns off, or on again, the `commitCoAuthor` agent default: the
 dani-dex co-author trailer that the developer instructions tell each agent to add to its git commits.
@@ -1324,7 +1324,7 @@ so the tool asks the owner on one owner-only card, also when the agent has Full 
 person's message can start it, as for `delete_agent`. A request for the current value shows no card.
 While the trailer is on, the instructions name the tool, so that an agent does not
 tell the user that the trailer cannot be turned off (#7579).
-`scripts/agent-commit-co-author-tool-e2e.ts` checks these rules.
+`scripts/e2e/agents/agent-commit-co-author-tool-e2e.ts` checks these rules.
 An agent can only restrict access and Computer Use, for itself or a teammate. The router writes
 only a restriction, so a user change between its check and the write is never undone. Only the
 user widens them again, and only the user moves an agent between Ask first and Full access, and changes local script runs. An agent changes MCP servers only with the MCP server tools, after the user's request and approval. A new agent gets

@@ -31,7 +31,16 @@ src/
   main/              Electron lifecycle, trusted IPC, host server, and operating-system adapters
   preload/           Narrow typed bridge from Electron main to the renderer
   renderer/          SolidJS user interface
-scripts/             Development, smoke, release, and package verification entry points
+scripts/             Repository commands and proof scripts
+  e2e/<domain>/      End-to-end proofs and their domain-specific launchers and fixtures
+  build/             Build and package tools
+  checks/            Static checks, their tests, and their baselines
+  dev/               Worktree, preview, and development commands
+  release/           Release preparation, publication, and rollout
+  hosting/           Host installation and management tools
+  operations/        Service maintenance commands
+  benchmarks/        Performance probes
+  lib/               Shared script helpers
 tools/               Biome GritQL rules, the UI foundation check, the vitest sequencer and setup, and the type baseline
 .agents/skills/      Task instructions for coding agents, such as release and smoke checks
 ```
@@ -39,6 +48,9 @@ tools/               Biome GritQL rules, the UI foundation check, the vitest seq
 The desktop application stays at the repository root. Its package metadata is also the release
 metadata used by Electron Builder and GitHub releases. Moving it into `apps/desktop` would create a
 second version source and add package-signing risk without adding a useful runtime boundary.
+
+`scripts/install-server.sh` stays at its published download URL. Run the other repository commands
+through their existing package script names.
 
 ## Dependency direction
 
@@ -188,7 +200,7 @@ which it supplies as content slots. `ConversationHeader` owns the header control
 adapter owns context reads, capabilities, translations, and action error handling. Both shared
 components receive typed props and callbacks. The shared-package Biome override rejects
 application imports and direct desktop preload access. Boundary fixtures run with the focused
-`scripts/ui-foundation-check.test.ts` test.
+`scripts/checks/ui-foundation-check.test.ts` test.
 
 Desktop sidebar persistence stays in `sidebar-pins-storage.ts` and `sidebar-sections-storage.ts`.
 The main conversation controller, application contexts, and platform adapters stay in the

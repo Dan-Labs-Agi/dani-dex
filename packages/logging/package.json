@@ -7,7 +7,7 @@
     ".": "./src/index.ts"
   },
   "scripts": {
-    "typecheck": "bun ../../scripts/type-checker.ts --noEmit -p tsconfig.json",
+    "typecheck": "bun ../../scripts/checks/type-checker.ts --noEmit -p tsconfig.json",
     "test": "vitest run --config vitest.config.ts src"
   },
   "dependencies": {

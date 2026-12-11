@@ -1,7 +1,7 @@
 # Gate F — The updater itself — `electron-builder.yml`, `src/main/update-service.ts`, `package.json`
 
 Triggered by a change to any of those, to `package.json` dependencies, or to the two files that
-enforce this gate at release time: `scripts/verify-update-artifacts.ts` and
+enforce this gate at release time: `scripts/checks/verify-update-artifacts.ts` and
 `.github/workflows/release.yml`. A change that relaxes a size limit, drops a manifest or blockmap
 check, or alters what gets published is exactly the change this gate should stop, and neither file
 lives under the paths above — so without them listed, weakening the safeguard reads as "not
@@ -18,7 +18,7 @@ triggered". Diff the thresholds and the checks themselves, not only the code the
   that doc comment. No test checks these behaviours. If you change that version without
   re-verifying, you get the failure of issue #152.
 - New `extraResources` or a bundled model breaks the size gates:
-  `scripts/verify-update-artifacts.ts` rejects an update artifact over 700 MiB and a DMG over
+  `scripts/checks/verify-update-artifacts.ts` rejects an update artifact over 700 MiB and a DMG over
   750 MiB, and `.github/workflows/release.yml` additionally rejects a macOS ZIP that is not smaller
   than the `v0.1.21` ZIP it downloads to compare against.
 

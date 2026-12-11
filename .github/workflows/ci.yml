@@ -163,7 +163,7 @@ jobs:
 
           - name: Check translated What's new notes
             if: env.CODE == 'true'
-            run: bun scripts/whats-new-translations.ts
+            run: bun scripts/checks/whats-new-translations.ts
 
           - name: Check minimum app versions
             if: env.CODE == 'true'
@@ -176,7 +176,7 @@ jobs:
             if: needs.detect.result != 'success' || needs.detect.outputs.schema == 'true'
             run: |
               git fetch --no-tags --depth=1 origin '+refs/tags/v*:refs/tags/v*'
-              bun scripts/released-schema-fixtures.ts --check
+              bun scripts/e2e/releases/released-schema-fixtures.ts --check
 
   brand:
     # Greps the strings a person can see - translations, provider display names, app
@@ -357,7 +357,7 @@ jobs:
 
       - name: Run the release version comparator E2E test
         if: ${{ !cancelled() }}
-        run: bun scripts/release-version-comparator-e2e.ts
+        run: bun scripts/e2e/releases/release-version-comparator-e2e.ts
 
       - name: Upload the Team API routes E2E report
         if: always()

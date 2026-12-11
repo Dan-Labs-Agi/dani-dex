@@ -54,7 +54,7 @@
     "./crm-decoding": "./src/crm-decoding.ts"
   },
   "scripts": {
-    "typecheck": "bun ../../scripts/type-checker.ts --noEmit -p tsconfig.json"
+    "typecheck": "bun ../../scripts/checks/type-checker.ts --noEmit -p tsconfig.json"
   },
   "dependencies": {
     "@noble/ed25519": "3.2.0",

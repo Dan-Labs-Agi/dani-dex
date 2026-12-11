@@ -12,7 +12,7 @@
     "./signal-repository": "./src/signal-repository.ts"
   },
   "scripts": {
-    "typecheck": "bun ../../scripts/type-checker.ts --noEmit -p tsconfig.json && bun ../../scripts/type-checker.ts --noEmit -p vendor/tsconfig.json",
+    "typecheck": "bun ../../scripts/checks/type-checker.ts --noEmit -p tsconfig.json && bun ../../scripts/checks/type-checker.ts --noEmit -p vendor/tsconfig.json",
     "vendor:types": "bun scripts/build-vendor-types.ts"
   },
   "dependencies": {

@@ -170,7 +170,7 @@ Linux server with no GPU, WebGL runs on SwiftShader, which bot checks read as he
 the WebGL vendor and renderer names in each tab are those of a common Intel laptop GPU; the
 rendering, the limits and the extensions stay those of SwiftShader. The preload does not run in a
 worker, so WebGL on an `OffscreenCanvas` in a worker still names SwiftShader. A computer with a GPU
-keeps its real names. The check is `bun scripts/browser-fingerprint-e2e.ts`; on Linux it uses the server GPU
+keeps its real names. The check is `bun scripts/e2e/browser/browser-fingerprint-e2e.ts`; on Linux it uses the server GPU
 switches, so CI checks the SwiftShader case. Its report is
 `.openbot-build/browser-fingerprint-e2e/report.json`.
 Website popups are adopted into managed `WebContentsView` tabs through Electron's window creation
@@ -288,7 +288,7 @@ agent reads all of them in a `<user_browsing>` block, with secrets redacted, and
 that it read after its result decodes. A step that no review read goes after 30 days (at start and at
 each change). Turning the setting off deletes the file, and deleting an agent deletes its steps. Only
 the review reads the steps; the agent has no tool to search them. Browsing alone does not start a
-review: the steps wait for the next review of that chat. `bun scripts/browser-user-control-e2e.ts`
+review: the steps wait for the next review of that chat. `bun scripts/e2e/browser/browser-user-control-e2e.ts`
 covers the capture rules in Electron, and `bun run test:memory-review` covers the review.
 
 "Teach a task" (composer `+` menu, `browser-teach-v1`) uses the same step recorder for a task that a
@@ -306,7 +306,7 @@ the chat shows. The request is in the message, not in the file: an agent does no
 recording with no step after its first page sends nothing and shows a toast. When the chat cannot
 send, the steps go to the draft as text. The host stores no step. The
 menu item is not in a channel and not on mobile: a task of many steps on a web page does not fit a
-phone. `bun scripts/browser-user-control-e2e.ts` covers the recording, and
+phone. `bun scripts/e2e/browser/browser-user-control-e2e.ts` covers the recording, and
 `bun run test:team-api-routes` covers the routes.
 
 When the first read of a snapshot finds a loading marker that a person can see (`aria-busy="true"`,
@@ -447,7 +447,7 @@ that owned work. An external debugger that the host cannot cancel must drain its
 engine releases retained handles and its lease at completion. Known failures use fixed reason
 codes; page exceptions do not enter the new progress result or diagnostic action.
 
-`bun scripts/browser-fill-fields-e2e.ts` compiles only its native fixture and uses an owned hidden
+`bun scripts/e2e/browser/browser-fill-fields-e2e.ts` compiles only its native fixture and uses an owned hidden
 Electron process with a temporary profile and synthetic loopback forms. It must not make a window
 visible or request native focus to obtain a passing result. It is a local check, not a CI step; on
 Linux, run it under `xvfb-run -a`. The report is `.openbot-build/browser-fill-fields-e2e/report.json`.
@@ -719,7 +719,7 @@ agent gets a dialog only when the engine owns the debugger and Electron has a `-
 listener. Otherwise, for example under an external debugger, the result says that a person must answer.
 For a page's own `alert` with no watch, the engine calls the reply callback of Electron's internal
 `-run-dialog` event with OK, then emits `-cancel-dialogs`, so it needs no debugger.
-`scripts/browser-dialogs-e2e.ts` fails if an Electron upgrade changes these internal events.
+`scripts/e2e/browser/browser-dialogs-e2e.ts` fails if an Electron upgrade changes these internal events.
 
 | Event | Dialog |
 | --- | --- |

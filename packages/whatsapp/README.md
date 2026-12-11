@@ -11,7 +11,7 @@ own Signal-protocol code, and the encrypted store of one linked device. The conn
 | `src/signal/`, `src/signal-repository.ts` | Signal sessions and sender keys, clean-room | PolyForm Noncommercial 1.0.0 |
 | `src/auth-store.ts` | The device's encrypted SQLite store | PolyForm Noncommercial 1.0.0 |
 | `docs/signal-protocol-notes.md` | The protocol facts that the Signal code is written from | PolyForm Noncommercial 1.0.0 |
-| `test-vectors/` | Known-answer data for `scripts/whatsapp-signal-e2e.ts` | Data |
+| `test-vectors/` | Known-answer data for `scripts/e2e/messaging/whatsapp-signal-e2e.ts` | Data |
 
 ## Why a fork
 
@@ -44,9 +44,9 @@ notes first. This is not legal advice: get a legal review before a release that 
 - `bun run --cwd packages/whatsapp typecheck`: this package under the repository's options, and the
   vendor under its own (`vendor/tsconfig.json`). The repository's type checks read the vendor only
   through `vendor/baileys/types/`.
-- `bun scripts/whatsapp-signal-e2e.ts`: the vectors, conversations between in-process parties, and,
+- `bun scripts/e2e/messaging/whatsapp-signal-e2e.ts`: the vectors, conversations between in-process parties, and,
   when `OPENBOT_WA_ORACLE` names the black-box oracle of the spec author, conversations with it.
-- `bun scripts/messaging-whatsapp-e2e.ts`: the connector against a fake WhatsApp socket.
+- `bun scripts/e2e/messaging/messaging-whatsapp-e2e.ts`: the connector against a fake WhatsApp socket.
 
 Only a live test with real phones proves that the Signal code works with WhatsApp. Run one before a
 release that changes `src/signal/` or updates the vendor.

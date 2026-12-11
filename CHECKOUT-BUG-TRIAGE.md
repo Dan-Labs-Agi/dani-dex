@@ -6,7 +6,7 @@
 
 ## Root Cause
 
-In `scripts/browser-card-electron.ts:73`, the checkout submit button is:
+In `scripts/e2e/browser/browser-card-electron.ts:73`, the checkout submit button is:
 
 ```html
 <button type="button">Pay</button>

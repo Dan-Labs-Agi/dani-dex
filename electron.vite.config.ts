@@ -6,7 +6,7 @@ import tailwindcss from "@tailwindcss/vite";
 import { defineConfig, externalizeDepsPlugin } from "electron-vite";
 import type { Plugin } from "vite";
 import { lazyLanguageCatalogs } from "./packages/i18n/src/vite-plugin";
-import { devWorktree } from "./scripts/dev-worktree-vite-plugin";
+import { devWorktree } from "./scripts/dev/dev-worktree-vite-plugin";
 
 const rendererPort = readRendererPort(process.env.OPENBOT_DEV_RENDERER_PORT);
 
@@ -117,7 +117,7 @@ function buildTeachInputTap(): Plugin {
     name: "openbot-build-teach-input-tap",
     buildStart() {
       this.addWatchFile(resolve("native/input-tap/main.swift"));
-      execFileSync("sh", [resolve("scripts/build-input-tap.sh")], { stdio: "inherit" });
+      execFileSync("sh", [resolve("scripts/build/build-input-tap.sh")], { stdio: "inherit" });
     },
   };
 }

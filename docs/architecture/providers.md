@@ -372,7 +372,7 @@ dani-dex unloads a session that has no turn, keeps its identity, and resumes it 
   running. Windows stops the tree with `taskkill /T`.
 
 `bun run test:codex-idle-thread-release` checks the Codex release with a fake app server.
-`scripts/provider-session-reuse-e2e.ts` checks that the group ends with the Claude and Codex CLIs.
+`scripts/e2e/providers/provider-session-reuse-e2e.ts` checks that the group ends with the Claude and Codex CLIs.
 ACP agents get no group: some leave their shell commands in the agent's group, and the group stop
 would end a server that the user started from the agent.
 
@@ -832,7 +832,7 @@ key of `auth.json` with no self-hosted `metadata.server` (#16230). OpenCode 1 ke
 there; OpenCode 2 copies it into the `credential` table once. A 401 or 403 tries the next key, and Go
 answers 403 for a key with no Go subscription. The
 database is opened read-only with a 100 ms busy timeout, because Effect cannot interrupt a blocked
-SQLite call. `scripts/opencode-go-usage-e2e.ts` covers it.
+SQLite call. `scripts/e2e/providers/opencode-go-usage-e2e.ts` covers it.
 
 `PREFERRED_MODEL_ORDER` (in the same file) reorders that catalog, because a provider with no
 `defaultProviderModel` runs the first model of its list and OpenCode reports the third-party
@@ -1216,7 +1216,7 @@ does not. That merged total is the Grok plan quota, so the reading sets `sharedQ
 (not sent on the Team API): the page rail then shows the Grok ring alone when Grok has one. Its
 hover card lists the Cursor reading too, and the ring draws the reading with the least left. A failed `GetPlanInfo` keeps the split. No token, a 401 or 403, or no percentage gives no reading. The dock poll calls
 `readCursorUsage` directly, as it does for OpenCode, so it does not start the CLI for a reading.
-`scripts/cursor-usage-e2e.ts` covers it.
+`scripts/e2e/desktop/cursor-usage-e2e.ts` covers it.
 
 Team API v1–v5 do not know `cursor`. The host hides Cursor agents, models, status, and sign-in
 state from peers on those versions, and the `providers-v1` to `providers-v3` routes omit it. A route
@@ -1511,7 +1511,7 @@ skills, sign-ins and `SOUL.md` apply. `hermesStatePaths` lets a confined process
 and protects the Hermes code, `config.yaml`, `.env`, `SOUL.md`, skills, hooks, cron, plugins and
 profiles in it. On a server, that is the Hermes of the service user (`/var/lib/openbot`, or `/data` in
 Docker); the server packages include `libatomic1`, which the Node.js of the Hermes installer needs.
-`scripts/hermes-server-e2e.ts` installs Hermes in the release image with `HermesInstaller` and runs a
+`scripts/e2e/providers/hermes-server-e2e.ts` installs Hermes in the release image with `HermesInstaller` and runs a
 turn on a mock model.
 
 Sign in runs `hermes auth add nous --type oauth`, the Nous Portal device-code login. Its first
@@ -1761,7 +1761,7 @@ account after the first also counts as a read.
 The values follow t3code (one refresh in five minutes for each host, one at a time) and openusage (5
 minutes, doubling up to an hour). CodexBar and openusage first wait for `Retry-After`; the Claude Agent
 SDK and the Codex app-server do not give dani-dex that header, so the gate uses only the doubling.
-`scripts/usage-read-pacing-e2e.ts` checks the gate with a fake Codex.
+`scripts/e2e/accounts/usage-read-pacing-e2e.ts` checks the gate with a fake Codex.
 
 ### Usage reset credits
 

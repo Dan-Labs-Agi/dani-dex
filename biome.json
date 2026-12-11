@@ -126,11 +126,11 @@
         "src/**/*.tsx",
         "scripts/**/*.ts",
         "packages/**/*.ts",
-        "!scripts/build-remote-desktop-runtime.ts",
-        "!scripts/create-remote-desktop-release-manifest.ts",
-        "!scripts/native-runtime-lock.ts",
-        "!scripts/package-remote-desktop-runtime.ts",
-        "!scripts/remote-desktop-runtime-release.ts"
+        "!scripts/build/build-remote-desktop-runtime.ts",
+        "!scripts/release/create-remote-desktop-release-manifest.ts",
+        "!scripts/build/native-runtime-lock.ts",
+        "!scripts/build/package-remote-desktop-runtime.ts",
+        "!scripts/release/remote-desktop-runtime-release.ts"
       ],
       "linter": {
         "rules": {

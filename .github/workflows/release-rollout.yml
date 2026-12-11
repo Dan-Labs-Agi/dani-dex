@@ -90,7 +90,7 @@ jobs:
       - name: Change the rollout percentage
         shell: bash
         run: |
-          bun scripts/update-rollout.ts --version "${RELEASE_TAG#v}" --percentage "$PERCENTAGE" manifests/*.yml
+          bun scripts/release/update-rollout.ts --version "${RELEASE_TAG#v}" --percentage "$PERCENTAGE" manifests/*.yml
           {
             echo "### $RELEASE_TAG: $PERCENTAGE%"
             echo
@@ -122,4 +122,4 @@ jobs:
       - name: Check the published manifests
         if: inputs.dry-run != true
         shell: bash
-        run: bun scripts/update-rollout.ts --check --version "${RELEASE_TAG#v}" --percentage "$PERCENTAGE" published/*.yml
+        run: bun scripts/release/update-rollout.ts --check --version "${RELEASE_TAG#v}" --percentage "$PERCENTAGE" published/*.yml

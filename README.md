@@ -43,7 +43,7 @@ bun run dev
 ```
 
 `bun install` also installs the Electron binary and the git hooks. `bun run dev` starts the desktop
-app with hot reload (`scripts/dev-services.ts`). `bun run dev:api` starts the account API and
+app with hot reload (`scripts/dev/dev-services.ts`). `bun run dev:api` starts the account API and
 `bun run dev:all` starts everything.
 
 ## Everyday commands
