@@ -30,7 +30,7 @@ The agent keeps its identity, workspace, memories and provider settings. Nothing
 | Side question | `packages/contracts/src/ipc-agent-side-question.ts` | Not persisted as a thread. |
 | Side threads | `docs/architecture/agents.md` "Agent threads"; `AgentTasks.create` (`src/backend/agent-tasks.ts:150`) | Start empty. **This is the base for a branch.** |
 | "Run in new thread" | `AgentService.runQueuedMessageAsTask` (`agent-service.ts:4279`), tab `open()` in `agent-thread-tabs.ts:389` | Closest UI flow: makes a thread and opens its tab with focus. |
-| Transcript handoff | `src/backend/agent/handoff-history.ts`, `ThreadLifecycle.buildProviderHandoff` (`thread-lifecycle.ts:1496`) | Seeds a new session of the **same** thread. Returns `null` for a thread with no sessions (`:1503`), and has no "up to message X" cut. |
+| Transcript handoff | `src/backend/agent/conversation/handoff-history.ts`, `ThreadLifecycle.buildProviderHandoff` (`thread-lifecycle.ts:1496`) | Seeds a new session of the **same** thread. Returns `null` for a thread with no sessions (`:1503`), and has no "up to message X" cut. |
 
 No code copies messages between threads (searched `src/backend`; migration 47 moves task rows only).
 

@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { AGENT_PROVIDERS } from "@openbot/contracts/ipc";
 import { Effect } from "effect";
-import type { AgentBrowserHost } from "../../../src/backend/agent/turn-lifecycle";
+import type { AgentBrowserHost } from "../../../src/backend/agent/turns/turn-lifecycle";
 import { installFakeAgent, readJsonl } from "../../provider-fakes/host";
 
 const OUT = resolve(import.meta.dirname, "../../../.openbot-build/grok-partial-model-list-e2e");
@@ -22,10 +22,10 @@ process.env.HOME = home;
 process.env.OPENBOT_GROK_PATH = fakeGrok;
 mkdirSync(home, { recursive: true });
 
-const { AgentService } = await import("../../../src/backend/agent-service");
-const { AgentStore } = await import("../../../src/backend/agent-store");
+const { AgentService } = await import("../../../src/backend/agent/agent-service");
+const { AgentStore } = await import("../../../src/backend/stores/agent-store");
 const { runCauseEffect } = await import("../../../src/backend/effect-boundary");
-const { MailboxStore } = await import("../../../src/backend/mailbox-store");
+const { MailboxStore } = await import("../../../src/backend/stores/mailbox-store");
 const { OpenBotDatabase } = await import("../../../src/backend/openbot-database");
 
 interface SetupLine {

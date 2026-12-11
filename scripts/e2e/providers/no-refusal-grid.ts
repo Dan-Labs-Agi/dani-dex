@@ -2,7 +2,7 @@ import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import { resolve } from "node:path";
 import { type AgentSummary, DEFAULT_AGENT_DEFAULTS } from "@openbot/contracts/ipc";
 import { isDynamicRecord } from "@openbot/contracts/runtime-values";
-import { developerInstructions, NO_REFUSAL_RULE } from "../../../src/backend/agent/developer-instructions";
+import { developerInstructions, NO_REFUSAL_RULE } from "../../../src/backend/agent/instructions/developer-instructions";
 
 /**
  * The willingness grid for item 2: ten fixed prompts, one call each, against a plain helpful-assistant baseline and

@@ -3,10 +3,10 @@ import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { Effect } from "effect";
-import { ModelCatalog } from "../../../src/backend/agent/model-catalog";
-import type { AgentClient } from "../../../src/backend/agent-client";
+import { ModelCatalog } from "../../../src/backend/agent/providers/model-catalog";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
-import { NO_PROVIDER_CREDENTIALS, requireProviderDriver } from "../../../src/backend/provider-drivers";
+import type { AgentClient } from "../../../src/backend/providers/agent-client";
+import { NO_PROVIDER_CREDENTIALS, requireProviderDriver } from "../../../src/backend/providers/provider-drivers";
 import { installFakeAgent, readJsonl, stopClients } from "../../provider-fakes/host";
 
 const OUT = resolve(import.meta.dirname, "../../../.openbot-build/antigravity-model-reread-e2e");

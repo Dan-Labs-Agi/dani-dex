@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { Effect } from "effect";
 import type { AppServerRequest, RequestId, RpcError } from "./protocol";
-import { ProviderClientOperationError } from "./provider-client-effects";
+import { ProviderClientOperationError } from "./providers/provider-client-effects";
 
 interface PendingServerRequest {
   resolve: (value: unknown) => void;

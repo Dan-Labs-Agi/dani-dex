@@ -4,11 +4,11 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { sourceText } from "@openbot/i18n/source";
-import type { AgentClient } from "../../../src/backend/agent-client";
-import type { AgentCliInfo } from "../../../src/backend/cli";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
-import type { CustomProviderConfig } from "../../../src/backend/opencode-config";
-import { NO_PROVIDER_CREDENTIALS, requireProviderDriver } from "../../../src/backend/provider-drivers";
+import type { AgentCliInfo } from "../../../src/backend/process/cli";
+import type { AgentClient } from "../../../src/backend/providers/agent-client";
+import type { CustomProviderConfig } from "../../../src/backend/providers/opencode/opencode-config";
+import { NO_PROVIDER_CREDENTIALS, requireProviderDriver } from "../../../src/backend/providers/provider-drivers";
 import { installFakeAgent, readJsonl, runTurn, startThread, stopClients } from "../../provider-fakes/host";
 
 const OUT = resolve(import.meta.dirname, "../../../.openbot-build/opencode-expired-key-e2e");

@@ -26,11 +26,9 @@ import {
 } from "@openbot/whatsapp/baileys";
 import { gc } from "bun";
 import { Effect, Scope } from "effect";
-import type { AgentBrowserHost } from "../../../src/backend/agent/turn-lifecycle";
-import { AgentService } from "../../../src/backend/agent-service";
-import { AgentStore } from "../../../src/backend/agent-store";
+import { AgentService } from "../../../src/backend/agent/agent-service";
+import type { AgentBrowserHost } from "../../../src/backend/agent/turns/turn-lifecycle";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
-import { MailboxStore } from "../../../src/backend/mailbox-store";
 import { type MessagingCredentials, MessagingService } from "../../../src/backend/messaging/messaging-service";
 import { WhatsAppRefusedError } from "../../../src/backend/messaging/messaging-types";
 import { WhatsAppChatState } from "../../../src/backend/messaging/whatsapp/whatsapp-chats";
@@ -48,7 +46,9 @@ import {
   type WhatsAppSocket,
 } from "../../../src/backend/messaging/whatsapp/whatsapp-session";
 import { OpenBotDatabase } from "../../../src/backend/openbot-database";
-import { SidebarLayoutStore } from "../../../src/backend/sidebar-layout-store";
+import { AgentStore } from "../../../src/backend/stores/agent-store";
+import { MailboxStore } from "../../../src/backend/stores/mailbox-store";
+import { SidebarLayoutStore } from "../../../src/backend/stores/sidebar-layout-store";
 import { parseStartWhatsAppLinkInput, parseWhatsAppSenderInput } from "../../../src/main/ipc/messaging-inputs";
 
 const OUT = resolve(import.meta.dirname, "../../../.openbot-build/messaging-whatsapp-e2e");

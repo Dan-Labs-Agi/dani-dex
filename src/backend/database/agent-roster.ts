@@ -1,6 +1,6 @@
 import type { DatabaseSync } from "node:sqlite";
 import type { AgentSummary } from "@openbot/contracts/ipc";
-import { revokeRoutineWebhooks } from "../webhook-route-store";
+import { revokeRoutineWebhooks } from "../routines/webhook-route-store";
 import { type DatabaseCore, deleteReceiptsOf } from "./database-core";
 import { databaseRow, databaseRows, requiredNumberColumn, requiredStringColumn } from "./database-rows";
 import { cachedStatement } from "./statement-cache";

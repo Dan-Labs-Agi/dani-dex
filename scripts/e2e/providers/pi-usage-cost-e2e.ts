@@ -4,13 +4,13 @@ import { createServer, type IncomingMessage, type ServerResponse } from "node:ht
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { collectProviderUsage } from "../../../src/backend/agent/usage-collection";
-import type { AgentClient } from "../../../src/backend/agent-client";
-import { resolvePiCli } from "../../../src/backend/cli";
+import { collectProviderUsage } from "../../../src/backend/agent/usage/usage-collection";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
 import { OpenBotDatabase } from "../../../src/backend/openbot-database";
+import { resolvePiCli } from "../../../src/backend/process/cli";
 import { type AppServerNotification, getString, isRecord } from "../../../src/backend/protocol";
-import { requireProviderDriver } from "../../../src/backend/provider-drivers";
+import type { AgentClient } from "../../../src/backend/providers/agent-client";
+import { requireProviderDriver } from "../../../src/backend/providers/provider-drivers";
 import { runTurn, startThread, stopClients } from "../../provider-fakes/host";
 
 const OUT = resolve(import.meta.dirname, "../../../.openbot-build/pi-usage-cost-e2e");

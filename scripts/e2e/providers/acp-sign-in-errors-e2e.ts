@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { sourceText } from "@openbot/i18n/source";
 import { Effect } from "effect";
-import { startAcpAuthentication } from "../../../src/backend/acp-sign-in";
+import { startAcpAuthentication } from "../../../src/backend/providers/acp/acp-sign-in";
 
 const OUT = resolve(import.meta.dirname, "../../../.openbot-build/acp-sign-in-errors-e2e");
 const TIMEOUT_MS = 1_500;

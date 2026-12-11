@@ -2,10 +2,10 @@ import assert from "node:assert/strict";
 import { chmod, mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import type { AgentClient } from "../../../src/backend/agent-client";
-import type { AgentCliInfo } from "../../../src/backend/cli";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
-import { NO_PROVIDER_CREDENTIALS, requireProviderDriver } from "../../../src/backend/provider-drivers";
+import type { AgentCliInfo } from "../../../src/backend/process/cli";
+import type { AgentClient } from "../../../src/backend/providers/agent-client";
+import { NO_PROVIDER_CREDENTIALS, requireProviderDriver } from "../../../src/backend/providers/provider-drivers";
 import { readJsonl, startThread, stopClients } from "../../provider-fakes/host";
 
 const OUT = resolve(import.meta.dirname, "../../../.openbot-build/antigravity-tool-filter-e2e");

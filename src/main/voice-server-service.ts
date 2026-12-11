@@ -27,7 +27,7 @@ import {
 import { sourceText } from "@openbot/i18n/source";
 import { createOpenBotLogger, registerSecretValue } from "@openbot/logging";
 import { Effect, Schema } from "effect";
-import { readLimitedBody } from "../backend/limited-body";
+import { readLimitedBody } from "../backend/lib/limited-body";
 import { PreferenceStore } from "./preference-file";
 import type { VoiceApiKeyStore } from "./voice-api-key-store";
 import { VoiceOperationError } from "./voice-model-service";

@@ -22,11 +22,11 @@ import { TEAM_PROTOCOL_V10 } from "@openbot/contracts/team-protocol/v10";
 import { sourceText } from "@openbot/i18n/source";
 import { plugin } from "bun";
 import { Effect } from "effect";
-import type { AgentBrowserHost } from "../../../src/backend/agent/turn-lifecycle";
-import type { AgentService as AgentServiceType } from "../../../src/backend/agent-service";
-import type { MailboxStore as MailboxStoreType } from "../../../src/backend/mailbox-store";
+import type { AgentService as AgentServiceType } from "../../../src/backend/agent/agent-service";
+import type { AgentBrowserHost } from "../../../src/backend/agent/turns/turn-lifecycle";
 import type { OpenBotDatabase as OpenBotDatabaseType } from "../../../src/backend/openbot-database";
 import { getString } from "../../../src/backend/protocol";
+import type { MailboxStore as MailboxStoreType } from "../../../src/backend/stores/mailbox-store";
 import type { TeamApiBrowser } from "../../../src/main/team-api/dependencies";
 
 const OUT = resolve(import.meta.dirname, "../../../.openbot-build/agent-hide-restore-e2e");
@@ -51,12 +51,12 @@ mkdirSync(home, { recursive: true });
 const { installFakeAgent } = await import("../../provider-fakes/host");
 await installFakeAgent(fakeHermes, "hermes", { FAKE_LOG: fakeLog });
 
-const { AgentService } = await import("../../../src/backend/agent-service");
-const { AgentStore } = await import("../../../src/backend/agent-store");
+const { AgentService } = await import("../../../src/backend/agent/agent-service");
+const { AgentStore } = await import("../../../src/backend/stores/agent-store");
 const { runCauseEffect } = await import("../../../src/backend/effect-boundary");
-const { MailboxStore } = await import("../../../src/backend/mailbox-store");
+const { MailboxStore } = await import("../../../src/backend/stores/mailbox-store");
 const { OpenBotDatabase } = await import("../../../src/backend/openbot-database");
-const { SidebarLayoutStore } = await import("../../../src/backend/sidebar-layout-store");
+const { SidebarLayoutStore } = await import("../../../src/backend/stores/sidebar-layout-store");
 
 plugin({
   name: "agent-hide-electron-boundary",

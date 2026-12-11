@@ -9,8 +9,8 @@ import {
 import { type AgentSummary, type InstalledSkill, SKILL_DESCRIPTION_MAX_LENGTH } from "@openbot/contracts/ipc";
 import { sourceText } from "@openbot/i18n/source";
 import { Effect } from "effect";
-import { HOME_SKILL_FOLDER, homeSkillTagId, listHomeSkills } from "../backend/home-skills";
-import { readSkillFrontmatter } from "../backend/skill-frontmatter";
+import { HOME_SKILL_FOLDER, homeSkillTagId, listHomeSkills } from "../backend/skills/home-skills";
+import { readSkillFrontmatter } from "../backend/skills/skill-frontmatter";
 import { type ArchiveOperationError, archiveCall, archiveResult } from "./archive-effects";
 import { OWNERSHIP_MARKER } from "./managed-skill-service";
 

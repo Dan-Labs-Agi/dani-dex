@@ -29,13 +29,13 @@ import { createOpenBotLogger } from "@openbot/logging";
 import { encodeLiveActivityBytes, LIVE_ACTIVITY_SECRET_BYTES } from "@openbot/team-client/live-activity-seal";
 import { plugin } from "bun";
 import { Effect } from "effect";
-import type { AgentBrowserHost } from "../../../src/backend/agent/turn-lifecycle";
-import { AgentService } from "../../../src/backend/agent-service";
-import { AgentStore } from "../../../src/backend/agent-store";
+import { AgentService } from "../../../src/backend/agent/agent-service";
+import type { AgentBrowserHost } from "../../../src/backend/agent/turns/turn-lifecycle";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
-import { MailboxStore } from "../../../src/backend/mailbox-store";
 import { OpenBotDatabase } from "../../../src/backend/openbot-database";
-import { SidebarLayoutStore } from "../../../src/backend/sidebar-layout-store";
+import { AgentStore } from "../../../src/backend/stores/agent-store";
+import { MailboxStore } from "../../../src/backend/stores/mailbox-store";
+import { SidebarLayoutStore } from "../../../src/backend/stores/sidebar-layout-store";
 import type { NotificationRelayRequest } from "../../../src/main/push-notifications";
 import type { TeamApiBrowser } from "../../../src/main/team-api/dependencies";
 

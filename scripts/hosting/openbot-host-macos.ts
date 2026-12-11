@@ -5,7 +5,7 @@ import { dirname, join } from "node:path";
 import { promisify } from "node:util";
 import { z } from "zod";
 import { runCauseEffect } from "../../src/backend/effect-boundary";
-import { isMissingFileError } from "../../src/backend/file-errors";
+import { isMissingFileError } from "../../src/backend/files/file-errors";
 import {
   hostStateSchema,
   HOST_MANAGER_DIRECTORY as ROOT,

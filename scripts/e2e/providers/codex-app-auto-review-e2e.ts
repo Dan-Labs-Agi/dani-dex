@@ -6,7 +6,7 @@ import { join, resolve } from "node:path";
 import { AGENT_PROVIDERS } from "@openbot/contracts/ipc";
 import { sourceText } from "@openbot/i18n/source";
 import { Effect } from "effect";
-import type { AgentBrowserHost } from "../../../src/backend/agent/turn-lifecycle";
+import type { AgentBrowserHost } from "../../../src/backend/agent/turns/turn-lifecycle";
 
 const OUT = resolve(import.meta.dirname, "../../../.openbot-build/codex-app-auto-review-e2e");
 const root = await mkdtemp(join(tmpdir(), "openbot-app-auto-review-"));
@@ -20,13 +20,13 @@ process.env.CODEX_HOME = join(home, ".codex");
 process.env.OPENBOT_CODEX_PATH = fakeCodex;
 mkdirSync(home, { recursive: true });
 
-const { AgentService } = await import("../../../src/backend/agent-service");
-const { AgentStore } = await import("../../../src/backend/agent-store");
+const { AgentService } = await import("../../../src/backend/agent/agent-service");
+const { AgentStore } = await import("../../../src/backend/stores/agent-store");
 const { runCauseEffect } = await import("../../../src/backend/effect-boundary");
-const { MailboxStore } = await import("../../../src/backend/mailbox-store");
+const { MailboxStore } = await import("../../../src/backend/stores/mailbox-store");
 const { OpenBotDatabase } = await import("../../../src/backend/openbot-database");
-const { SidebarLayoutStore } = await import("../../../src/backend/sidebar-layout-store");
-const { LibraryFoldersStore } = await import("../../../src/backend/library-folders-store");
+const { SidebarLayoutStore } = await import("../../../src/backend/stores/sidebar-layout-store");
+const { LibraryFoldersStore } = await import("../../../src/backend/stores/library-folders-store");
 
 const CASE_MARK = "APP-CASE";
 const NOTICE_CODE = "mcp_app_auto_review";

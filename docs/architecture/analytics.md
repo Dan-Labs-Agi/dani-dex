@@ -89,7 +89,7 @@ It reads `app.getAppMetrics()` for the Electron processes and groups them by typ
 `name` separates the database and voice hosts, and `BrowserHost.tabProcessIds()` separates browser
 tabs from windows. On macOS and Linux one `ps` call lists all processes. The descendants of the main
 process that are not Electron processes form the provider trees: a PID that a spawn site registered
-in `src/backend/provider-processes.ts` names its provider, its children inherit it, an unregistered
+in `src/backend/providers/provider-processes.ts` names its provider, its children inherit it, an unregistered
 `claude`, `codex`, `opencode` or `grok` executable names itself, and every other process is `other`.
 Windows reports `provider_tree_supported: false`. A sample with a failed `ps` records no total. CPU
 comes from the change in each process's CPU time between two listings, so a command that starts

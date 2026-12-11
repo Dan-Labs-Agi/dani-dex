@@ -18,10 +18,10 @@ process.env.XDG_DATA_HOME = join(home, ".local/share");
 process.env.XDG_CACHE_HOME = join(home, ".cache");
 process.env.XDG_STATE_HOME = join(home, ".local/state");
 
-const { requireProviderDriver } = await import("../../../src/backend/provider-drivers");
+const { requireProviderDriver } = await import("../../../src/backend/providers/provider-drivers");
 const { runTurn, startThread, stopClients } = await import("../../provider-fakes/host");
 const { getString, isRecord } = await import("../../../src/backend/protocol");
-type AgentClient = import("../../../src/backend/agent-client").AgentClient;
+type AgentClient = import("../../../src/backend/providers/agent-client").AgentClient;
 
 const MODEL = "token-model";
 const PROVIDER = "token-endpoint";

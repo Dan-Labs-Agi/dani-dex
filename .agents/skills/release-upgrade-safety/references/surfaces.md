@@ -17,8 +17,8 @@ any of them before an upgrade. A renamed constant means the old file is never re
 | `openbot-update-preference-v1.json` | `UPDATE_PREFERENCE_FILE`, `src/main/application-services.ts` | `src/main/update-preference-store.ts` |
 | `openbot-dynamic-island-preference-v1.json` | `DYNAMIC_ISLAND_PREFERENCE_FILE`, `src/main/application-services.ts` | `src/main/dynamic-island-preference-store.ts` reads `version` 1 and 2 forward into 3 |
 | `openbot-main-window-state-v1.json` | `MAIN_WINDOW_STATE_FILE`, `src/main/index.ts` | `src/main/main-window-state.ts` accepts only `version === 1` |
-| `openbot-browser-state-v1.json` | `BROWSER_STATE_FILE`, `src/main/application-services.ts` | `readBrowserState` in `src/backend/browser-state.ts` reads `version` 1 and 2 forward into 2 |
-| `openbot-sidebar-layout-v1.json` | `SIDEBAR_LAYOUT_FILE`, `src/main/application-services.ts` | `src/backend/sidebar-layout-store.ts` |
+| `openbot-browser-state-v1.json` | `BROWSER_STATE_FILE`, `src/main/application-services.ts` | `readBrowserState` in `src/backend/browser/browser-state.ts` reads `version` 1 and 2 forward into 2 |
+| `openbot-sidebar-layout-v1.json` | `SIDEBAR_LAYOUT_FILE`, `src/main/application-services.ts` | `src/backend/stores/sidebar-layout-store.ts` |
 | `openbot-team-server-v1.json` | `TEAM_FILE`, `src/main/application-services.ts` | frozen as the last pre-accounts build left it |
 | `openbot-team-server-v2.json` | `TEAM_FILE_V2`, `src/main/application-services.ts` | `src/main/team-store.ts`; both files coexist so a downgrade still finds its host |
 | `openbot-remote-servers-v1.json` | `REMOTE_SERVERS_FILE`, `src/main/application-services.ts` | `src/main/remote-server-stored-shape.ts` reads v1/v2 as v3, preserves unreadable entries, refuses unknown versions |
@@ -26,10 +26,10 @@ any of them before an upgrade. A renamed constant means the old file is never re
 | `openbot-remote-desktop-credential-v1.json` | `LEGACY_REMOTE_DESKTOP_CREDENTIAL_FILE`, `src/main/application-services.ts` | legacy, still read |
 | `openbot-remote-desktop-runtime-v1.json` | no owner since #10248 | legacy, not read; the runtime login is made in memory for each process |
 | `remote/connection-<stack pid>.json` in the dev runtime directory | `developmentRemoteConnectionPath`, `src/main/development-runtime-directory.ts` | development only |
-| `bots.json` | `LEGACY_AGENTS_STATE_FILE`, `src/backend/agent-store.ts` | permanent name; imported once under command id `legacy-import:bots:v1` |
-| `mailbox.json` | `src/backend/mailbox-store.ts` | permanent name |
+| `bots.json` | `LEGACY_AGENTS_STATE_FILE`, `src/backend/stores/agent-store.ts` | permanent name; imported once under command id `legacy-import:bots:v1` |
+| `mailbox.json` | `src/backend/stores/mailbox-store.ts` | permanent name |
 | `sunshine-credentials.json`, `sunshine-state.json`, `sunshine-apps.json`, `moonlight-config.json`, `moonlight-data.json` | `src/main/sunshine-moonlight-runtime.ts` | written by the vendored runtimes, not by dani-dex |
-| `avatars/agents/`, `agent-duplications/` | `src/backend/agent-store.ts` | directories under `userData` |
+| `avatars/agents/`, `agent-duplications/` | `src/backend/stores/agent-store.ts` | directories under `userData` |
 | `legacy-backup-v1/` | `DatabaseCore.backupLegacyFile` | one copy per named legacy file, `COPYFILE_EXCL`; **not** a general backup |
 
 `openbot-data.json` in `src/main/maintenance-service.ts` is the user-initiated export manifest, not
@@ -90,7 +90,7 @@ the user to re-pair. Gate B is what should catch the next one before gate G has 
 
 ## `~/dani-dex`
 
-Built in the `AgentStore` constructor, `src/backend/agent-store.ts`:
+Built in the `AgentStore` constructor, `src/backend/stores/agent-store.ts`:
 
 | Directory | Note |
 | --- | --- |
@@ -99,7 +99,7 @@ Built in the `AgentStore` constructor, `src/backend/agent-store.ts`:
 | `~/dani-dex/Shared` | |
 | `~/dani-dex/Downloads` | |
 
-`src/backend/workspace-paths.ts` resolves four permanent prefixes — `~/dani-dex/Agents/<id>/`,
+`src/backend/skills/workspace-paths.ts` resolves four permanent prefixes — `~/dani-dex/Agents/<id>/`,
 `dani-dex/Agents/<id>/`, `~/dani-dex/Bots/<legacy-id>/`, `dani-dex/Bots/<legacy-id>/` — and
 `rebaseLegacyWorkspacePath` rebases in both directions, because migration v13's directory move gives
 up on `EXDEV` or a permission error while the message paths have already been rewritten.

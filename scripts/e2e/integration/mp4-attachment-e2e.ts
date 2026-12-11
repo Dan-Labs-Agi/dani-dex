@@ -18,7 +18,7 @@ import {
   teamCapabilitiesForProtocol,
 } from "@openbot/contracts/team-protocol/current";
 import { Effect } from "effect";
-import { AttachmentFiles } from "../../../src/backend/attachment-files";
+import { AttachmentFiles } from "../../../src/backend/files/attachment-files";
 
 const workspace = dirname(dirname(import.meta.filename));
 const artifactPath = join(workspace, ".openbot-build", "mp4-attachment-e2e", "report.json");

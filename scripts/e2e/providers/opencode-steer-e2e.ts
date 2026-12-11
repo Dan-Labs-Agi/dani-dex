@@ -4,11 +4,11 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { agentSteersTurns } from "@openbot/contracts/agent-providers";
 import { Effect } from "effect";
-import { ModelCatalog } from "../../../src/backend/agent/model-catalog";
-import type { AgentClient } from "../../../src/backend/agent-client";
+import { ModelCatalog } from "../../../src/backend/agent/providers/model-catalog";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
 import { type AppServerNotification, getRecord, getString, isRecord } from "../../../src/backend/protocol";
-import { NO_PROVIDER_CREDENTIALS, requireProviderDriver } from "../../../src/backend/provider-drivers";
+import type { AgentClient } from "../../../src/backend/providers/agent-client";
+import { NO_PROVIDER_CREDENTIALS, requireProviderDriver } from "../../../src/backend/providers/provider-drivers";
 import { installFakeAgent, readJsonl, startThread, stopClients } from "../../provider-fakes/host";
 
 const OUT = resolve(import.meta.dirname, "../../../.openbot-build/opencode-steer-e2e");

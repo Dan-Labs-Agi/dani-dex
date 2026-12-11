@@ -63,7 +63,7 @@ and is read as a Test run. The agent calls the
 for an answer of only `[[no-update]]`. An answer of only `[SILENT]`, the Hermes Agent cron token
 that the Hermes import copies, is also the marker. Models often write a short sentence instead of an exact
 token, so the tool is the main path. There is no setting. The tool and the marker do not
-depend on the language of the answer (`src/backend/agent/routine-quiet-runs.ts`). The tool call is
+depend on the language of the answer (`src/backend/agent/routines/routine-quiet-runs.ts`). The tool call is
 held in memory until the turn completes; the history import finds it again by the tool name, as
 it finds the marker by its text. When a turn that ran only quiet routine runs completes and every
 answer is the marker, or the agent called the tool and the turn gave no file, image or question, the
@@ -174,7 +174,7 @@ answer and sends nothing. Outside a routine run the tool returns the same error 
 
 A routine run whose last answer is only the marker, also a Test run that shows it in the chat, does
 not put the marker in the preview either. The provider history import
-(`src/backend/provider-history-import.ts`) decides from the staged items alone: in a turn that a
+(`src/backend/providers/provider-history-import.ts`) decides from the staged items alone: in a turn that a
 routine delivery started, it skips each answer that is only the marker, and when every answer is
 the marker it skips the turn's thinking too, so a later import does not bring a quiet turn back.
 
@@ -766,7 +766,7 @@ messages and deletes the thread with its conversation, attachments, event histor
 session. It refuses a thread with a running turn. The main thread has no archive, rename or delete.
 
 An agent reads its other conversations with `openbot.history_search` and `openbot.history_read`
-(`src/backend/agent/history-tools.ts`). Memory keeps facts, not a log of work, so these tools answer
+(`src/backend/agent/tools/history-tools.ts`). Memory keeps facts, not a log of work, so these tools answer
 "what did we do today?". `history_search` without `query` lists the own chat (`taskId` `main`) and the
 side threads, open and archived, with activity since `after` (`24h`, `7d`, a date or an ISO time),
 the newest first, each with its last request and reply as redacted excerpts. With `query` and no
@@ -941,7 +941,7 @@ preferences keep the host turn limits.
 
 ## Deleted chat messages
 
-`AgentService.deleteConversationMessage` (`src/backend/agent/message-deletion.ts`) deletes one shown
+`AgentService.deleteConversationMessage` (`src/backend/agent/conversation/message-deletion.ts`) deletes one shown
 message from an agent's own chat or, with `taskId`, from a side thread. Without `deleteAny`, a person
 can delete only a user message that they sent: its `senderMember.id` is their member id, or it has no
 `senderMember` for the user of this computer. A message of the running turn, a streaming message and
@@ -986,7 +986,7 @@ servers. The sentence names both actions because `read_agent` and the agent's to
 servers, so an agent cannot tell a disabled plugin from a missing one.
 
 When the user asks for it, an agent adds, changes, turns on or off, tests and removes MCP servers with
-the MCP server tools (`src/backend/agent/mcp-tools.ts`, issue #2673). Each change waits for the
+the MCP server tools (`src/backend/agent/tools/mcp-tools.ts`, issue #2673). Each change waits for the
 approval of `AttentionRegistry.awaitToolApproval`, which states that every agent on the server gets
 the tools. Full access answers it, as for other built-in tool approvals. `save_mcp_server` connects
 before it saves (`inspectMcpServer`, the silent Test): a server that does not answer is not saved; a
@@ -1012,7 +1012,7 @@ When its own tools fail, the agent checks its teammates. When a teammate reports
 or waits for the user, the requester does not repeat that work or send the same request again; it
 gives the user the blocker and the unblock action. A blocked task reply adds a fourth line,
 `Unblock:`, after Status, Result and Evidence. The delivery text of that reply
-(`src/backend/agent/delivery-content.ts`) repeats the report rules, because the requester reads it
+(`src/backend/agent/delivery/delivery-content.ts`) repeats the report rules, because the requester reads it
 at the moment it answers. An earlier failure does not stop the agent from asking that teammate for
 a new request. It never sends a task back to the teammate that gave it. The answer that gives a
 delegated result starts with the teammate's name, and the agent does not say that a service was
@@ -1030,7 +1030,7 @@ turn of the agent, such as a channel turn, can still work. A detached question h
 does not count. `turnStartedAt` and `lastActivityAt` come from the provider
 notifications that `TurnLifecycle` sees; they are in memory only, so after a restart
 `lastActivityAt` falls back to the newest message for the agent. dani-dex does not record which
-files a turn changed. `openbot.interrupt_agent` (`src/backend/agent/agent-interrupt-tool.ts`)
+files a turn changed. `openbot.interrupt_agent` (`src/backend/agent/tools/agent-interrupt-tool.ts`)
 refuses the caller itself, a channel turn, and a turn that any delivery other than the caller's
 started, so an agent cannot stop work from the user, a routine, or another agent. It cancels the
 caller's queued requests to the target before it sends `turn/interrupt`, because the interrupted
@@ -1094,7 +1094,7 @@ exists only after the user changes the setting, so a stored "queue" stays "queue
 reads the host's default from `agent-host-settings-v1`, so a host on an older version keeps its
 "queue" default. A provider that cannot steer natively (an ACP agent with no steer request of its
 own) queues the message in both modes. OpenCode steers through its `_session/steering` ACP extension
-(`steerAcpSession` in `src/backend/acp-session-steering.ts`). Only OpenCode 2.3.0 and later have it,
+(`steerAcpSession` in `src/backend/providers/acp/acp-session-steering.ts`). Only OpenCode 2.3.0 and later have it,
 and the copy that dani-dex installs can be older (2.3.0-2.3.2 are blocked, #13640). So the `opencode`
 descriptor has `steer: "reported"`: the catalog keeps the `steersTurns` of the `model/list` answer on
 each OpenCode model, and `agentSteersTurns` reads it for the whole OpenCode process. An OpenCode
@@ -1157,7 +1157,7 @@ a steer, a `promptRequired` answer and an agent without the extension.
 
 A steered message joins work that the model already does, and a model that gets it as plain user
 text can drop that work. `QueueControls.steer` therefore puts the `<openbot_steer>` block
-(`steerNote` in `src/backend/agent/developer-instructions.ts`) in front of a message from the person
+(`steerNote` in `src/backend/agent/instructions/developer-instructions.ts`) in front of a message from the person
 or a teammate: the message adds to the current work, a question gets a short answer first, a
 correction applies from this point, and the unfinished work continues unless the message stops it.
 The block is a text item of its own, as the turn context blocks are, so the history readers remove
@@ -1227,7 +1227,7 @@ The person can steer any queued answer into the running turn from the waiting bl
 web and mobile; it has no other queue action. That is the person's choice, so it can take one answer
 of a group before the others.
 
-This policy lives in `src/backend/agent/developer-instructions.ts` and is supplied on both thread
+This policy lives in `src/backend/agent/instructions/developer-instructions.ts` and is supplied on both thread
 start and resume. Codex receives `developerInstructions`; Claude and Pi append them to the system
 prompt; Grok and the other ACP agents receive them as a tagged instruction block in normal turn
 input; Muse puts them first in the turn input. ACP and Muse send them only when the session lacks
@@ -1436,7 +1436,7 @@ are retired before the write, so a turn that starts during it keeps its new sess
 provider instead. The file is
 deleted and reconciled with the other session files, and a file that does not parse counts as no
 capture. The handoff does not read a provider. A session without a capture, such as one that no
-client held, gives no steps. `readCapturedSteps` (`src/backend/agent/handoff-tool-steps.ts`) renders
+client held, gives no steps. `readCapturedSteps` (`src/backend/agent/conversation/handoff-tool-steps.ts`) renders
 the work log: commands with exit code and output tail, changed file paths, tool
 calls, searches and progress notes. The handoff adds the steps of each turn that matches a
 transcript message. Each field is redacted before it is cut, and each turn has a
@@ -1467,7 +1467,7 @@ An agent keeps its standing rules (persona, style, steps) in one file at the roo
 `AGENTS.md`, or `CLAUDE.md` when only that file exists. The profile description is a short summary
 for teammates and the Team API; it keeps its meaning and its 2,000-character limit.
 
-- `src/backend/agent/workspace-instructions.ts` finds, reads and saves the file. A link that goes
+- `src/backend/agent/instructions/workspace-instructions.ts` finds, reads and saves the file. A link that goes
   outside the workspace is refused. A save writes the first file that exists, else it creates
   `AGENTS.md` with mode 0600. An existing file keeps its mode; a hard link to it is replaced by a
   new file. A save never deletes the file.
@@ -1480,7 +1480,7 @@ for teammates and the Team API; it keeps its meaning and its 2,000-character lim
   the file as Markdown. Edit puts the whole file in a field on the page that saves only on Save.
   Show in Finder sends only the agent id; main finds the file, or the workspace when it has none.
   The Team API does not carry the file.
-- `InstructionsChanges` (`src/backend/agent/instructions-changes.ts`) reads the file when the first
+- `InstructionsChanges` (`src/backend/agent/instructions/instructions-changes.ts`) reads the file when the first
   turn of an agent starts and again when a turn ends. When the text changed, the turn ends with an
   `instructions-change` system line, "Updated its instructions". The baseline is one per agent, so
   two turns at the same time show the change once. A save in the editor moves the baseline, so
@@ -1600,7 +1600,7 @@ Fields added after version 1 shipped are optional, so an older app ignores them:
   the parts of a channel's shown messages; their file cards stay behind.
 
 The import writes chats after every agent and routine exists (`AgentHistoryTransfer`,
-`src/backend/agent-history-transfer.ts`). Each batch of 200 messages is one `thread.history-imported`
+`src/backend/agent/agent-history-transfer.ts`). Each batch of 200 messages is one `thread.history-imported`
 event through `persistConversationChanges`, with its files copied as generated attachments of the chat
 in the same transaction, as a branch copies them. Messages get new ids; a reply, a sender agent and a
 routine card point to the copies. `ThreadLifecycle.buildProviderHandoff` gives the first session of a

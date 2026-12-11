@@ -1,7 +1,7 @@
 import type { UpdatePreference, UpdatePreferenceChange } from "@openbot/contracts/ipc";
 import { isBoolean, isDynamicRecord } from "@openbot/contracts/runtime-values";
 import { Effect, Semaphore } from "effect";
-import { isMissingFileError } from "../backend/file-errors";
+import { isMissingFileError } from "../backend/files/file-errors";
 import { readPreferenceFile, writePreferenceFile } from "./preference-file";
 
 export const UPDATE_PREFERENCE_FILE = "openbot-update-preference-v1.json";

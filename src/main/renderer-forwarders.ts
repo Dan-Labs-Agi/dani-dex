@@ -48,8 +48,8 @@ import {
   newChannelReplies,
 } from "@openbot/team-client/channel-notifications";
 import { BrowserWindow, Notification } from "electron";
-import { isNoUpdateAnswer } from "../backend/agent/routine-quiet-runs";
-import type { AgentService } from "../backend/agent-service";
+import type { AgentService } from "../backend/agent/agent-service";
+import { isNoUpdateAnswer } from "../backend/agent/routines/routine-quiet-runs";
 import { runCauseEffect } from "../backend/effect-boundary";
 import type { WorkflowNotice } from "../backend/workflows/workflows";
 import type { HostAnalytics } from "./analytics";

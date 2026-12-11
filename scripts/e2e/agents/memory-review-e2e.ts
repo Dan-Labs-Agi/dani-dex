@@ -12,10 +12,10 @@ import {
   type SkillLearningMode,
 } from "@openbot/contracts/ipc";
 import { Effect } from "effect";
-import { backgroundModel } from "../../../src/backend/agent/background-model";
-import type { LearnedSkillDraft, SkillLearner } from "../../../src/backend/agent/skill-learning";
-import type { LocalSkillTools } from "../../../src/backend/agent/skill-tools";
-import type { AgentBrowserHost } from "../../../src/backend/agent/turn-lifecycle";
+import { backgroundModel } from "../../../src/backend/agent/providers/background-model";
+import type { LearnedSkillDraft, SkillLearner } from "../../../src/backend/agent/skills/skill-learning";
+import type { LocalSkillTools } from "../../../src/backend/agent/skills/skill-tools";
+import type { AgentBrowserHost } from "../../../src/backend/agent/turns/turn-lifecycle";
 
 const OUT = resolve(import.meta.dirname, "../../../.openbot-build/memory-review-e2e");
 const root = await mkdtemp(join(tmpdir(), "openbot-memory-review-"));
@@ -41,11 +41,11 @@ process.env.HERMES_HOME = join(home, ".hermes");
 process.env.OPENBOT_HERMES_PATH = fakeHermes;
 mkdirSync(home, { recursive: true });
 
-const { AgentService } = await import("../../../src/backend/agent-service");
-const { AgentStore } = await import("../../../src/backend/agent-store");
+const { AgentService } = await import("../../../src/backend/agent/agent-service");
+const { AgentStore } = await import("../../../src/backend/stores/agent-store");
 const { runCauseEffect } = await import("../../../src/backend/effect-boundary");
-const { MailboxStore } = await import("../../../src/backend/mailbox-store");
-const { USER_BROWSING_RETENTION_MS, UserBrowsingLog } = await import("../../../src/backend/user-browsing-log");
+const { MailboxStore } = await import("../../../src/backend/stores/mailbox-store");
+const { USER_BROWSING_RETENTION_MS, UserBrowsingLog } = await import("../../../src/backend/browser/user-browsing-log");
 const { OpenBotDatabase } = await import("../../../src/backend/openbot-database");
 const { installFakeAgent } = await import("../../provider-fakes/host");
 

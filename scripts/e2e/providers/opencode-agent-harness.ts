@@ -5,12 +5,12 @@ import { createServer as createTcpServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
-import type { AgentClient } from "../../../src/backend/agent-client";
-import { type AgentCliInfo, resolveOpencodeCli } from "../../../src/backend/cli";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
-import type { CustomProviderConfig } from "../../../src/backend/opencode-config";
+import { type AgentCliInfo, resolveOpencodeCli } from "../../../src/backend/process/cli";
 import { getArray, getString, isRecord } from "../../../src/backend/protocol";
-import { requireProviderDriver } from "../../../src/backend/provider-drivers";
+import type { AgentClient } from "../../../src/backend/providers/agent-client";
+import type { CustomProviderConfig } from "../../../src/backend/providers/opencode/opencode-config";
+import { requireProviderDriver } from "../../../src/backend/providers/provider-drivers";
 import { stopClients } from "../../provider-fakes/host";
 
 const NL = "\n";

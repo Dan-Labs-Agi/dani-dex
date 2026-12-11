@@ -3,8 +3,8 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import type { RoutineSchedule } from "@openbot/contracts/ipc";
 import { Effect } from "effect";
-import { AgentRoutineStore } from "../../../src/backend/agent-routine-store";
 import { OpenBotDatabase } from "../../../src/backend/openbot-database";
+import { AgentRoutineStore } from "../../../src/backend/stores/agent-routine-store";
 
 interface ScheduleCase {
   name: string;

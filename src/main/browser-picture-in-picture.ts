@@ -1,7 +1,7 @@
 import type { BrowserBounds, BrowserPictureInPictureEvent } from "@openbot/contracts/ipc";
 import { Effect, Schema } from "effect";
 import { BrowserWindow, screen, WebContentsView } from "electron";
-import type { BrowserHost } from "../backend/browser-host";
+import type { BrowserHost } from "../backend/browser/browser-host";
 import { causeHelpers } from "../backend/effect-boundary";
 import {
   BROWSER_PIP_MIN_HEIGHT,

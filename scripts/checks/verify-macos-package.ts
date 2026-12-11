@@ -7,7 +7,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import { FuseV1Options, getCurrentFuseWire } from "@electron/fuses";
 import { isDynamicRecord } from "@openbot/contracts/runtime-values";
 import { createOpenBotLogger } from "@openbot/logging";
-import { isMissingFileError } from "../../src/backend/file-errors";
+import { isMissingFileError } from "../../src/backend/files/file-errors";
 
 const logger = createOpenBotLogger("verify-macos-package");
 

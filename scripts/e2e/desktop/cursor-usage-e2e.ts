@@ -3,12 +3,12 @@ import { chmod, mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { createServer, type IncomingMessage } from "node:http";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
-import { normalizeAccountUsage } from "../../../src/backend/agent/account-usage";
-import type { AgentClient } from "../../../src/backend/agent-client";
-import { cursorAuthFile } from "../../../src/backend/cursor-usage";
+import { normalizeAccountUsage } from "../../../src/backend/agent/usage/account-usage";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
 import { type AccountRateLimitsReadResult, decodeAccountRateLimitsReadResult } from "../../../src/backend/protocol";
-import { NO_PROVIDER_CREDENTIALS, requireProviderDriver } from "../../../src/backend/provider-drivers";
+import type { AgentClient } from "../../../src/backend/providers/agent-client";
+import { cursorAuthFile } from "../../../src/backend/providers/cursor/cursor-usage";
+import { NO_PROVIDER_CREDENTIALS, requireProviderDriver } from "../../../src/backend/providers/provider-drivers";
 
 const OUT = resolve(import.meta.dirname, "../../../.openbot-build/cursor-usage-e2e");
 const FAKE_TOKEN = "fake-cursor-access-token";

@@ -14,7 +14,7 @@ import {
   mcpOAuthAccountKey,
   mcpOAuthRecordSchema,
   normalizeResource,
-} from "../../../src/backend/mcp-oauth-provider";
+} from "../../../src/backend/mcp/mcp-oauth-provider";
 import { McpOAuthStore } from "../../../src/main/mcp-oauth-store";
 import type { SecretCipher } from "../../../src/main/provider-credential-store";
 

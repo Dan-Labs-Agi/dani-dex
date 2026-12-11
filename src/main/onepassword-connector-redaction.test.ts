@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { redactText } from "@openbot/logging";
 import { Effect } from "effect";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { BrowserDiagnostics } from "../backend/browser-diagnostics";
+import { BrowserDiagnostics } from "../backend/browser/browser-diagnostics";
 import { type OnePasswordClient, OnePasswordConnectorService } from "./onepassword-connector-service";
 import { OnePasswordConnectorStore } from "./onepassword-connector-store";
 

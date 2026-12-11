@@ -6,7 +6,7 @@ import { type NetworkInterfaceInfo, networkInterfaces } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createOpenBotLogger, toLogValue } from "@openbot/logging";
-import { cliSpawnTarget } from "../../src/backend/cli";
+import { cliSpawnTarget } from "../../src/backend/process/cli";
 import {
   developmentInstanceIdForWorktree,
   developmentUserDataName,

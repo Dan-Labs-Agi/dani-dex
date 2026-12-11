@@ -8,7 +8,7 @@ import { AGENT_PROVIDERS, type AgentEvent } from "@openbot/contracts/ipc";
 import { uiBlockAnswersFromResponse } from "@openbot/contracts/ui-blocks";
 import { Effect } from "effect";
 import { z } from "zod";
-import type { AgentBrowserHost } from "../../../src/backend/agent/turn-lifecycle";
+import type { AgentBrowserHost } from "../../../src/backend/agent/turns/turn-lifecycle";
 
 const OUT = resolve(import.meta.dirname, "../../../.openbot-build/agent-channel-create-e2e");
 const root = await mkdtemp(join(tmpdir(), "openbot-channel-create-"));
@@ -22,14 +22,16 @@ process.env.HERMES_HOME = join(home, ".hermes");
 process.env.OPENBOT_HERMES_PATH = fakeHermes;
 mkdirSync(home, { recursive: true });
 
-const { AgentService } = await import("../../../src/backend/agent-service");
-const { AgentStore } = await import("../../../src/backend/agent-store");
-const { handleChannelAgentTool } = await import("../../../src/backend/agent/channel-agent-tools");
+const { AgentService } = await import("../../../src/backend/agent/agent-service");
+const { AgentStore } = await import("../../../src/backend/stores/agent-store");
+const { handleChannelAgentTool } = await import("../../../src/backend/agent/tools/channel-agent-tools");
 const { runCauseEffect } = await import("../../../src/backend/effect-boundary");
-const { MailboxStore } = await import("../../../src/backend/mailbox-store");
+const { MailboxStore } = await import("../../../src/backend/stores/mailbox-store");
 const { OpenBotDatabase } = await import("../../../src/backend/openbot-database");
-const { API_KEY_FIELD_ID, API_KEY_SCOPE_FIELD_ID, apiKeyFormSpec } = await import("../../../src/backend/agent/prompts");
-const { AgentApiKeys } = await import("../../../src/backend/agent-api-keys");
+const { API_KEY_FIELD_ID, API_KEY_SCOPE_FIELD_ID, apiKeyFormSpec } = await import(
+  "../../../src/backend/agent/instructions/prompts"
+);
+const { AgentApiKeys } = await import("../../../src/backend/agent/agent-api-keys");
 const { VaultService } = await import("../../../src/main/vault-service");
 const { VaultStore } = await import("../../../src/main/vault-store");
 

@@ -2,11 +2,11 @@ import assert from "node:assert/strict";
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import type { AgentClient } from "../../../src/backend/agent-client";
-import { CUSTOM_AGENT_MODELS_LISTED } from "../../../src/backend/custom-acp-agents-client";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
 import { decodeModelListResponse } from "../../../src/backend/protocol";
-import { requireProviderDriver } from "../../../src/backend/provider-drivers";
+import { CUSTOM_AGENT_MODELS_LISTED } from "../../../src/backend/providers/acp/custom-acp-agents-client";
+import type { AgentClient } from "../../../src/backend/providers/agent-client";
+import { requireProviderDriver } from "../../../src/backend/providers/provider-drivers";
 import { CustomAgentStore } from "../../../src/main/custom-agent-store";
 import { installFakeAgent, readJsonl, stopClients, xorCipher } from "../../provider-fakes/host";
 

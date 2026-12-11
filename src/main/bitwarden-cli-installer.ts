@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { sourceText } from "@openbot/i18n/source";
 import { Effect } from "effect";
 import { causeHelpers } from "../backend/effect-boundary";
-import { PasswordVaultError } from "../backend/password-vault";
+import { PasswordVaultError } from "../backend/vault/password-vault";
 import { runBitwardenCli } from "./bitwarden-connector-service";
 import { downloadArchive } from "./onepassword-cli-installer";
 import { extractZipFiles } from "./provider-runtime-archive";

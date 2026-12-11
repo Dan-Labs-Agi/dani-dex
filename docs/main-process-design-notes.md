@@ -76,7 +76,7 @@ There is no configuration for a developer or for a packaged build:
   server must ignore the port of a loopback redirect, and the registration is dynamic, so no port
   is registered anywhere by hand.
 - A stored registration that names a different address is replaced, but only for the attempt that
-  needs the browser. `clientInformation()` in `src/backend/mcp-oauth-provider.ts` answers
+  needs the browser. `clientInformation()` in `src/backend/mcp/mcp-oauth-provider.ts` answers
   `undefined` when the stored `redirect_uris` do not hold this run's address, which makes the SDK
   register again. Two attempts never replace the registration: a silent refresh, and the exchange
   of a grant already in hand, which must use the `client_id` that grant was issued to.
@@ -93,7 +93,7 @@ There is no configuration for a developer or for a packaged build:
   `invalid_client_metadata` gets one more registration with the `localhost` form of the same
   address (#5584). The MCP authorization specification names `localhost` redirects, and some
   servers accept only that name. The listener answers both names. A stored registration that names
-  the `localhost` form keeps it: `redirectUrl` in `src/backend/mcp-oauth-provider.ts` sends that
+  the `localhost` form keeps it: `redirectUrl` in `src/backend/mcp/mcp-oauth-provider.ts` sends that
   form at `/authorize` and at `/token`.
 - A firewall can refuse an authorization page that names `127.0.0.1`, in the browser, where the
   app cannot see it (#6149). So when a sign-in opened the browser and no grant came back (a timeout

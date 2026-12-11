@@ -6,16 +6,21 @@ import type { BitwardenConnectorStatus, BitwardenHostConnectInput } from "@openb
 import { sourceText } from "@openbot/i18n/source";
 import { createOpenBotLogger, registerSecretValue, toLogValue } from "@openbot/logging";
 import { Effect, Exit, Schema, Scope, Semaphore } from "effect";
-import { cliPathEnvironment, cliSpawnTarget, loginSearchPath, windowsRegistryPathFolders } from "../backend/cli";
 import { causeHelpers } from "../backend/effect-boundary";
+import {
+  cliPathEnvironment,
+  cliSpawnTarget,
+  loginSearchPath,
+  windowsRegistryPathFolders,
+} from "../backend/process/cli";
+import { stopWindowsProcessTree } from "../backend/process/windows-process-tree";
 import {
   type PasswordVault,
   PasswordVaultError,
   type VaultLogin,
   websiteMatchesOrigin,
   websiteUrl,
-} from "../backend/password-vault";
-import { stopWindowsProcessTree } from "../backend/windows-process-tree";
+} from "../backend/vault/password-vault";
 import type { BitwardenConnectorRecord, BitwardenConnectorStore } from "./bitwarden-connector-store";
 
 const logger = createOpenBotLogger("bitwarden-connector");

@@ -5,19 +5,19 @@ import { join, resolve, sep } from "node:path";
 import { sourceText } from "@openbot/i18n/source";
 import { teeLogLines } from "@openbot/logging";
 import { Effect, Result } from "effect";
-import { ConversationRuntime } from "../../../src/backend/agent/conversation-runtime";
-import { ProviderRuntime } from "../../../src/backend/agent/provider-runtime";
-import type { AgentClient, AgentProvider } from "../../../src/backend/agent-client";
-import { AgentStore } from "../../../src/backend/agent-store";
-import type { AgentCliInfo } from "../../../src/backend/cli";
+import { ConversationRuntime } from "../../../src/backend/agent/conversation/conversation-runtime";
+import { ProviderRuntime } from "../../../src/backend/agent/providers/provider-runtime";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
 import { OpenBotDatabase } from "../../../src/backend/openbot-database";
+import type { AgentCliInfo } from "../../../src/backend/process/cli";
+import type { AgentClient, AgentProvider } from "../../../src/backend/providers/agent-client";
 import {
   BUILT_IN_PROVIDER_DRIVERS,
   NO_PROVIDER_CREDENTIALS,
   requireProviderDriver,
-} from "../../../src/backend/provider-drivers";
-import { sweepProviderTemp } from "../../../src/backend/provider-temp";
+} from "../../../src/backend/providers/provider-drivers";
+import { sweepProviderTemp } from "../../../src/backend/providers/provider-temp";
+import { AgentStore } from "../../../src/backend/stores/agent-store";
 
 const OUT = resolve(import.meta.dirname, "../../../.openbot-build/antigravity-start-e2e");
 const WAIT_MS = 15_000;

@@ -5,7 +5,7 @@ import {
 } from "@openbot/contracts/team-protocol/workspace-directory-v1";
 import { sourceText } from "@openbot/i18n/source";
 import { runCauseEffect } from "../../backend/effect-boundary";
-import { WorkspacePathRefused } from "../../backend/workspace-paths";
+import { WorkspacePathRefused } from "../../backend/skills/workspace-paths";
 import type { TeamApiAgents } from "./dependencies";
 import { HttpError } from "./http-error";
 import type { RouteOutcome, TeamApiRequestContext } from "./request-context";

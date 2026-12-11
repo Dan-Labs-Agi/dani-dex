@@ -3,10 +3,10 @@ import { mkdir, mkdtemp, realpath, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import type { McpServerConfig } from "@openbot/contracts/ipc";
-import { refusedSessionFailure } from "../../../src/backend/agent/thread-items";
+import { refusedSessionFailure } from "../../../src/backend/agent/conversation/thread-items";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
-import { MuseAgentClient } from "../../../src/backend/muse-client";
 import { type AppServerNotification, getString, isRecord } from "../../../src/backend/protocol";
+import { MuseAgentClient } from "../../../src/backend/providers/muse/muse-client";
 
 const museArg = process.argv.slice(2).find((arg) => arg.startsWith("--muse="));
 const executable = museArg ? museArg.slice(7) : join(process.env.HOME ?? "", ".local/bin/muse");

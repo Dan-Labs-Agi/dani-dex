@@ -338,7 +338,7 @@ A loaded provider session holds processes: the CLI, its MCP servers and its back
 dani-dex unloads a session that has no turn, keeps its identity, and resumes it at the next turn.
 
 - Claude closes the `claude` process of an idle thread, and each ACP client closes an idle session
-  (`IdleThreadPool` in `src/backend/idle-thread-pool.ts`). The client opens it again from the session.
+  (`IdleThreadPool` in `src/backend/conversations/idle-thread-pool.ts`). The client opens it again from the session.
   An Antigravity turn that ends while one of its tool calls still runs, such as a daemon command, holds
   the session's process (`AcpThread.workHold`, #9551). No idle release closes it, and the provider
   process stays, until the session does not change for 30 minutes, or for 4 hours at most. When memory
@@ -348,7 +348,7 @@ dani-dex unloads a session that has no turn, keeps its identity, and resumes it 
   with no turn and no held work, the next prompt to that session starts with a note
   (`SESSION_RELOAD_NOTE`): no server restarted, and the agent's teammates and dani-dex tasks still run.
 - One Codex app server holds every thread of its account, and stops the MCP servers of a thread only
-  when it unloads that thread. `CodexIdleSessions` (`src/backend/agent/codex-idle-sessions.ts`)
+  when it unloads that thread. `CodexIdleSessions` (`src/backend/agent/providers/codex-idle-sessions.ts`)
   releases an agent session 5 minutes after its last turn ends. When a turn ends, it releases at once
   each idle session of the same app server except the newest one. `ThreadLifecycle.releaseIdleSession`
   keeps a session whose agent has a running, starting or compacting turn, a pending approval,
@@ -366,7 +366,7 @@ dani-dex unloads a session that has no turn, keeps its identity, and resumes it 
 - When the memory of a server is critical, `MemoryHold` releases every idle session of each kind at once.
 - A routine session is ephemeral and is not released.
 - Outside Windows, the Claude, Codex and Pi CLIs start as the leaders of their own process groups
-  (`src/backend/provider-process-group.ts`). When the CLI exits, dani-dex sends SIGTERM to what is
+  (`src/backend/providers/provider-process-group.ts`). When the CLI exits, dani-dex sends SIGTERM to what is
   left of the group, then SIGKILL after 2 seconds. A child of an MCP server outlived the Claude CLI
   without this. Shell commands run in groups of their own, so a server that the agent started keeps
   running. Windows stops the tree with `taskkill /T`.
@@ -399,9 +399,9 @@ history recall as references. dani-dex retains each native provider's session an
 
 ## Model catalog
 
-`ModelCatalog.refresh` (`src/backend/agent/model-catalog.ts`) reads `model/list` from each running
+`ModelCatalog.refresh` (`src/backend/agent/providers/model-catalog.ts`) reads `model/list` from each running
 CLI the same way. It has no provider branch. A provider whose list differs sets `catalog` on its
-driver in `src/backend/provider-drivers.ts`: Codex pages its list and reports a Fast tier, Claude
+driver in `src/backend/providers/provider-drivers.ts`: Codex pages its list and reports a Fast tier, Claude
 Code names its models itself, OpenCode drops models that the stored key cannot use and keeps its
 free tier when discovery fails, and a custom agent gets the full request timeout. A new provider
 adds its rule there, not in the catalog.
@@ -451,13 +451,13 @@ in use. Download status stays `finishing` until activation succeeds.
 
 CLI resolution prefers an explicit `OPENBOT_*_PATH`, then the installed managed copy, then an
 automatically discovered system CLI. When the managed copy wins, `resolveInstalledFirst` in
-`src/backend/cli.ts` also resolves with no managed copy, at the same time, and a system CLI of the same or a newer
+`src/backend/process/cli.ts` also resolves with no managed copy, at the same time, and a system CLI of the same or a newer
 version runs instead: the user's CLI on `PATH` replaces a copy that is not newer. A version that
 cannot be compared, such as two Cursor builds of one date, keeps the managed copy. Antigravity has
 no `PATH` discovery, so it always runs the managed copy. Updates never run the system CLI's updater. An explicit path
 suppresses managed update offers. Startup uses the same selection and reads the executable's version.
 On macOS and Linux, discovery looks in the folders of the login-shell `PATH` (`loginSearchPath` in
-`src/backend/cli.ts`, shared with ACP and custom agents and cached for 60 s), then in fixed user
+`src/backend/process/cli.ts`, shared with ACP and custom agents and cached for 60 s), then in fixed user
 folders: `~/.local/bin`, `~/.npm-global/bin`, `~/.volta/bin`, `~/.bun/bin`, the pnpm home, Homebrew
 and the system folders. nvm folders are not searched, because only nvm's shell setup selects a
 version. The login shell is `$SHELL` when it is a known POSIX shell or fish; otherwise macOS uses
@@ -672,8 +672,8 @@ failure as well as after a success.
 
 ## OpenCode and ACP
 
-`src/backend/acp-connection.ts` owns ACP process transport. `acp-configuration.ts` owns
-configuration and model discovery. `src/backend/acp-client.ts` owns session start/load,
+`src/backend/providers/acp/acp-connection.ts` owns ACP process transport. `acp-configuration.ts` owns
+configuration and model discovery. `src/backend/providers/acp/acp-client.ts` owns session start/load,
 streamed messages, permissions, tool bridging, and cancellation. `grok-client.ts` supplies xAI
 login and billing hooks. The OpenCode driver starts `opencode acp` on the runtime dani-dex pins and
 downloads, or on a CLI the user installed. Profile clients deny tool permissions.
@@ -821,7 +821,7 @@ error, so dani-dex sends the model and lets OpenCode decide. That refusal fails 
 OpenCode 1.15 sets any model with no check. Other ACP agents keep the check before the send, because Antigravity
 kept its own model and gave no error for a model that it did not list (#11797).
 
-The CLI reports no Go quota over ACP. `readOpenCodeGoUsage` (`src/backend/opencode-usage.ts`)
+The CLI reports no Go quota over ACP. `readOpenCodeGoUsage` (`src/backend/providers/opencode/opencode-usage.ts`)
 sends `opencode.ai/zen/go/v1/usage` the key the CLI uses. A saved key is the only key: the CLI
 applies config `options.apiKey` last. With no saved key, it reads the CLI's own keys in the order
 T3 Code uses: the active OpenCode Console row (`integration_id = 'opencode'`, `type: "key"`, no
@@ -844,7 +844,7 @@ tier the newest version comes first. The sort is stable, so the CLI's order stay
 one version.
 
 When a fresh catalog no longer lists an agent's model, `moveAgentsOffUnlistedModels`
-(`src/backend/agent/custom-endpoints.ts`) moves the agent on the same provider: to the listed model
+(`src/backend/agent/providers/custom-endpoints.ts`) moves the agent on the same provider: to the listed model
 whose effort the saved id names (`effortVariant`), else to the newest listed model of the same family
 (`newestOfFamily`: the id without versions, dates and effort words, so `claude-opus-4-6` goes to
 `claude-opus-5-5`), else to the default or the first model. Between two models of one version, the one
@@ -997,7 +997,7 @@ servers too. On Linux the CLI still opens the sign-in page with `xdg-open` (chec
 1.5.4). `SSH_CONNECTION` also selects the file, but then the CLI refuses a browser sign-in. A confined process also cannot write the Keychain (#2988).
 
 1.4 kept the token in `acp_token.json`, which 1.5 does not read. Before each start,
-`importAntigravityToken` (`src/backend/antigravity-token-import.ts`) copies the old refresh token into
+`importAntigravityToken` (`src/backend/providers/antigravity/antigravity-token-import.ts`) copies the old refresh token into
 a new `antigravity-oauth-token` once, with an expired access token that the CLI refreshes, and writes
 the marker `openbot-token-imported`. An account whose `settings.json` names another sign-in method gets
 no copy. The old file stays, and after a sign-out the marker stops a second copy.
@@ -1010,7 +1010,7 @@ sign-in, quit the other apps that use Gemini and open dani-dex again. The row is
 and keeps that message after the start limit, because a refresh cannot repair it (`#startStoppedMessage`).
 
 Sign in is an ACP `authenticate` call with `oauth-personal`, in a separate process
-(`src/backend/acp-sign-in.ts`). The CLI writes no sign-in link; it runs `open` (macOS) or `xdg-open`
+(`src/backend/providers/acp/acp-sign-in.ts`). The CLI writes no sign-in link; it runs `open` (macOS) or `xdg-open`
 (Linux) from `PATH`. So the sign-in process gets a private folder first on `PATH` with an `open` and an
 `xdg-open` script that write the link to a file. dani-dex accepts only an `accounts.google.com` OAuth
 page, registers it as a secret, and opens it in the desktop browser or in the host's private tab. A
@@ -1115,7 +1115,7 @@ key gives back the plan (`savedKeyLimitMessage`, `geminiSavedKeyLimitFailure`). 
 model, such as a free-tier key on Gemini 4 Argon (`limit: 0`), does not say to wait (#9517).
 
 A limit failure stays a turn error, because Gemini has no usage reading to explain it. `GEMINI_REQUEST_FAILURES` in
-`src/backend/acp-flavor-antigravity.ts` names a rate limit or quota, an unavailable model, and a
+`src/backend/providers/acp/acp-flavor-antigravity.ts` names a rate limit or quota, an unavailable model, and a
 service failure from Google's status text. Antigravity does not document these texts.
 
 Antigravity reports a spent per-user quota as answer text, `Usage Limit Reached` and Google's
@@ -1131,7 +1131,7 @@ Gemini agent shows no context reading until the CLI sends it again.
 
 Antigravity 1.4.3 also returns `usage` from `session/prompt`: the tokens of that prompt only, measured
 from the session's total at the turn's start. A restored session starts from its saved total.
-`src/backend/agent/usage-collection.ts` books each prompt result as its own counter (`promptId`, because
+`src/backend/agent/usage/usage-collection.ts` books each prompt result as its own counter (`promptId`, because
 a delivery that runs again keeps its turn ID) and adds `thoughtTokens` to the output. 1.4.1 and earlier return no `usage`.
 
 Antigravity 1.3.0 keeps `session/prompt` open until its harness reports
@@ -1187,7 +1187,7 @@ after the first (`supports` of the driver). A key account has no browser sign-in
 sign-out and no usage reading, and it is not in an account pool. A joined server adds one through
 `provider-account-keys-v1`; the released sign-in routes of `provider-accounts-v1` refuse it.
 
-The CLI reports no usage over ACP. The driver's `readRateLimits` (`src/backend/cursor-usage.ts`)
+The CLI reports no usage over ACP. The driver's `readRateLimits` (`src/backend/providers/cursor/cursor-usage.ts`)
 sends the request that the CLI sends itself, `aiserver.v1.DashboardService/GetCurrentPeriodUsage`
 as Connect JSON to `https://api2.cursor.sh` or `CURSOR_API_ENDPOINT`, with the CLI's access token.
 The token comes from where the CLI keeps it: on macOS the login Keychain item `cursor-access-token`
@@ -1419,7 +1419,7 @@ and the path in `data.details`. `AcpFlavor.modelSetUnsaved` reads that failure a
 that applied. A Full access Kimi agent saves the model, so it becomes the default model of each new
 Kimi session, also in a terminal.
 
-The CLI reports no usage over ACP. The driver's `readRateLimits` (`src/backend/kimi-usage.ts`)
+The CLI reports no usage over ACP. The driver's `readRateLimits` (`src/backend/providers/kimi/kimi-usage.ts`)
 sends the request of the CLI's `/usage` command, `GET <base_url>/usages`, with the CLI's access
 token. The CLI's version selects the folder: `KIMI_SHARE_DIR` or `~/.kimi` for the Python CLI 1.x,
 `KIMI_CODE_HOME` or `~/.kimi-code` for Kimi Code 2.x. Both write `base_url` and the token key into
@@ -1543,7 +1543,7 @@ with an exception in Hermes ends as answer text `Error: …`, not as a failed tu
 protocols below 8 hide Hermes; protocol 8 and newer carry it as any other provider id.
 
 dani-dex gives its Hermes agents two `agent` settings, `HERMES_AGENT_SETTINGS` in
-`src/backend/hermes-settings.ts`: `coding_context: focus` shows the skills of non-coding categories
+`src/backend/providers/hermes/hermes-settings.ts`: `coding_context: focus` shows the skills of non-coding categories
 by name only, and `disabled_toolsets: [browser]` removes the Hermes browser tools, because each agent
 has `openbot_browser`. `hermesSettingsEnvironment` writes them to a `config.yaml` in
 `<provider state>/hermes-settings/<hash>/` and sets `HERMES_MANAGED_DIR` to that folder. Hermes
@@ -1583,7 +1583,7 @@ checkout and writes `.openbot-build/hermes-catalog-tools-e2e/report.json`.
 The provider `acp` runs ACP programs that the user saves. The model id names the agent:
 `<agentId>/<model>`, or `<agentId>/default` for an agent that lists no models. So `agent_json` does
 not change, and the agent id pattern (`CUSTOM_AGENT_ID_PATTERN`) has no `_`, which `isAgentModel`
-refuses. `src/backend/custom-acp-agents-client.ts` is one `AgentClient` over one `AcpAgentClient`
+refuses. `src/backend/providers/acp/custom-acp-agents-client.ts` is one `AgentClient` over one `AcpAgentClient`
 for each agent and working folder, which it starts when a thread first needs it: an agent can serve
 one folder for each process (Command Code refuses a session in a second folder). `model/list` uses
 one more process for each agent, in a private temporary folder, so the probe session never opens on
@@ -1601,7 +1601,7 @@ values in one `safeStorage` ciphertext. `list()` returns summaries; only the bac
 values. `customAgents.check` starts the program in a temporary folder, sends `initialize`, opens one
 `session/new` there with no MCP servers to read the model names, and stops its process group. A
 failed `session/new` (an agent that needs sign-in first) gives no models and does not fail the
-check. The registry install check (`acp-registry-install.ts`) sends `initialize` only. The scan (`src/backend/acp-agent-scan.ts`) looks up the preset names on the
+check. The registry install check (`acp-registry-install.ts`) sends `initialize` only. The scan (`src/backend/providers/acp/acp-agent-scan.ts`) looks up the preset names on the
 login-shell `PATH` and in the user's folders, and never starts a file. An agent and its check start
 with the `PATH` that its command was looked up in (`agentLaunchPath`): the absolute folders of the
 login-shell `PATH`, then those of dani-dex's own, so an app that Finder starts can still run a
@@ -1740,7 +1740,7 @@ failure; the check for a ready backup runs again when the turn ends.
 Each desktop window, web tab and phone polls the plan usage every five minutes, and each poll reaches
 the host. A usage endpoint allows few requests an hour for each login: Claude's is shared with Claude
 Code and answers HTTP 429 for an hour or more when a client asks too often. So `UsageReadGate`
-(`src/backend/agent/usage-read-gate.ts`) paces the reads of each provider's own sign-in in
+(`src/backend/agent/usage/usage-read-gate.ts`) paces the reads of each provider's own sign-in in
 `ProviderRuntime.usage`, and of each account after the first in `ProviderAccounts.usage`. One read runs
 at a time; a request that comes during it waits and takes its reading. A reading answers for four
 minutes, a little less than the poll, so one view still gets a new reading at each poll. After a failed
@@ -1833,7 +1833,7 @@ Run `bun run test:provider-many-accounts` to check the limits through the Team A
 
 A provider with a pool (`pools[provider]` in `provider-accounts.json`) gives each agent turn an account
 from the pool. `ProviderAccountPool.strategy` selects how
-([`provider-account-pool.ts`](../../src/backend/agent/provider-account-pool.ts)):
+([`provider-account-pool.ts`](../../src/backend/agent/providers/provider-account-pool.ts)):
 
 - **Fill first** (`fillFirst`, the default, not written to the file): `pickPoolAccount` keeps all
   agents on the open account whose longest window resets first. The next account starts only when the

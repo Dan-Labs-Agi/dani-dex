@@ -12,8 +12,8 @@ import {
 } from "@openbot/contracts/ipc";
 import { isDynamicRecord, isNumber } from "@openbot/contracts/runtime-values";
 import { Effect, Result, Schema, Semaphore } from "effect";
-import type { AgentLifecycleFailed } from "../backend/agent-service";
-import { isMissingFileError } from "../backend/file-errors";
+import type { AgentLifecycleFailed } from "../backend/agent/agent-service";
+import { isMissingFileError } from "../backend/files/file-errors";
 import { type PreferenceFileFailure, readPreferenceFile, writePreferenceFile } from "./preference-file";
 
 export const MCP_ACCESS_FILE = "openbot-mcp-access-v1.json";

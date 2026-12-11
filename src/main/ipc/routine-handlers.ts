@@ -44,7 +44,7 @@ import {
 } from "@openbot/team-client/routines-once";
 import { withRoutinePauseReasons, withRoutineRunPlaces } from "@openbot/team-client/team-api-requests";
 import { Effect } from "effect";
-import type { AgentService } from "../../backend/agent-service";
+import type { AgentService } from "../../backend/agent/agent-service";
 import { runCauseEffect } from "../../backend/effect-boundary";
 import { localRoutineCalendarSource } from "../local-routine-calendar";
 import {

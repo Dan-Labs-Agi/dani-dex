@@ -5,7 +5,7 @@ import { dirname, join } from "node:path";
 import { redactText } from "@openbot/logging";
 import { Effect } from "effect";
 import { app, BrowserWindow, type WebContents, webContents } from "electron";
-import { BrowserHost } from "../../../src/backend/browser-host";
+import { BrowserHost } from "../../../src/backend/browser/browser-host";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
 import type { DynamicToolCallParams, DynamicToolResult } from "../../../src/backend/protocol";
 import { LESSONS, LessonCalendar, TARGET_LESSON } from "./browser-lesson-calendar-fixture";

@@ -3,11 +3,15 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import type { Options, SDKMessage } from "@anthropic-ai/claude-agent-sdk";
 import { type AgentModelOption, isReasoningEffort, parseWorkflowAnswerSpec } from "@openbot/contracts/ipc";
-import { generateTextWithoutTools, startToolless, stopToolless } from "../../../src/backend/agent/profile-generation";
-import { ClaudeAgentClient } from "../../../src/backend/claude-client";
-import { resolveClaudeCli } from "../../../src/backend/cli";
+import {
+  generateTextWithoutTools,
+  startToolless,
+  stopToolless,
+} from "../../../src/backend/agent/profiles/profile-generation";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
+import { resolveClaudeCli } from "../../../src/backend/process/cli";
 import { getArray, getString } from "../../../src/backend/protocol";
+import { ClaudeAgentClient } from "../../../src/backend/providers/claude/claude-client";
 import { readAnswer, workflowAnswerJsonSchema } from "../../../src/backend/workflows/workflow-answers";
 import { modelStepPrompt } from "../../../src/backend/workflows/workflow-walk";
 import { observedQuery } from "../providers/claude-agent-harness";

@@ -5,7 +5,7 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { openCodeConfigEnv } from "../../../src/backend/opencode-config";
+import { openCodeConfigEnv } from "../../../src/backend/providers/opencode/opencode-config";
 
 const OUT = resolve(import.meta.dirname, "../../../.openbot-build/opencode-azure-responses-e2e");
 const binaryArgument = process.argv[2] ?? process.env.OPENBOT_OPENCODE_PATH;

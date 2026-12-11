@@ -4,11 +4,11 @@ import { chmod, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { type AgentModelOption, isAgentModel } from "@openbot/contracts/ipc";
-import { generateTextWithoutTools } from "../../../src/backend/agent/profile-generation";
-import type { AgentClient } from "../../../src/backend/agent-client";
-import { resolveAntigravityCli } from "../../../src/backend/cli";
+import { generateTextWithoutTools } from "../../../src/backend/agent/profiles/profile-generation";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
-import { NO_PROVIDER_CREDENTIALS, requireProviderDriver } from "../../../src/backend/provider-drivers";
+import { resolveAntigravityCli } from "../../../src/backend/process/cli";
+import type { AgentClient } from "../../../src/backend/providers/agent-client";
+import { NO_PROVIDER_CREDENTIALS, requireProviderDriver } from "../../../src/backend/providers/provider-drivers";
 import { runTurn, startThread, stopClients } from "../../provider-fakes/host";
 
 const OUT = resolve(import.meta.dirname, "../../../.openbot-build/antigravity-session-files-e2e");

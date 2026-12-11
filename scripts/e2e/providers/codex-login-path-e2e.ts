@@ -5,11 +5,11 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { sourceText } from "@openbot/i18n/source";
 import { Effect } from "effect";
-import { providerFailureStatus } from "../../../src/backend/agent/provider-status";
-import type { AgentClient } from "../../../src/backend/agent-client";
-import { type CodexCliInfo, resolveCodexCli } from "../../../src/backend/cli";
+import { providerFailureStatus } from "../../../src/backend/agent/providers/provider-status";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
-import { NO_PROVIDER_CREDENTIALS, requireProviderDriver } from "../../../src/backend/provider-drivers";
+import { type CodexCliInfo, resolveCodexCli } from "../../../src/backend/process/cli";
+import type { AgentClient } from "../../../src/backend/providers/agent-client";
+import { NO_PROVIDER_CREDENTIALS, requireProviderDriver } from "../../../src/backend/providers/provider-drivers";
 
 const OUT = resolve(import.meta.dirname, "../../../.openbot-build/codex-login-path-e2e");
 const ROOT_VARIABLE = "OPENBOT_CODEX_LOGIN_PATH_E2E_ROOT";

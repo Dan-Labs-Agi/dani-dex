@@ -18,8 +18,8 @@ import { sourceText } from "@openbot/i18n/source";
 import { createOpenBotLogger } from "@openbot/logging";
 import { nextValidRoutineOccurrence, routineOnceInstant } from "@openbot/team-client/routine-schedule";
 import { Context, Effect, Exit, Layer, ManagedRuntime, Schema, Scope, Semaphore } from "effect";
-import { quietRoutineRun } from "../agent/routine-quiet-runs";
-import { coalescedPasses } from "../coalesced-passes";
+import { quietRoutineRun } from "../agent/routines/routine-quiet-runs";
+import { coalescedPasses } from "../lib/coalesced-passes";
 import { routineFlowDepths } from "./routine-flow-graph";
 import { RoutineFlowError, type RoutineFlowRun, type RoutineFlowStore } from "./routine-flow-store";
 

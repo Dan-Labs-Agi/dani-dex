@@ -1,5 +1,5 @@
 import type { MessagingPlatform } from "@openbot/contracts/ipc";
-import { memoryPromptLine } from "../memory-store";
+import { memoryPromptLine } from "../stores/memory-store";
 
 export interface MessagingContextMessage {
   id?: string;

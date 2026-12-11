@@ -7,7 +7,7 @@ import { translateFor } from "@openbot/i18n";
 import { redactText } from "@openbot/logging";
 import { notificationForAgentEvent } from "@openbot/team-client/agent-notifications";
 import { Effect } from "effect";
-import type { AgentBrowserHost } from "../../../src/backend/agent/turn-lifecycle";
+import type { AgentBrowserHost } from "../../../src/backend/agent/turns/turn-lifecycle";
 import { desktopAgentEventLevel } from "../../../src/main/desktop-notifications";
 
 const OUT = resolve(import.meta.dirname, "../../../.openbot-build/subagent-status-e2e");
@@ -26,10 +26,10 @@ process.env.OPENBOT_OPENCODE_PATH = fakeOpenCode;
 mkdirSync(join(root, "bin"), { recursive: true });
 mkdirSync(home, { recursive: true });
 
-const { AgentService } = await import("../../../src/backend/agent-service");
-const { AgentStore } = await import("../../../src/backend/agent-store");
+const { AgentService } = await import("../../../src/backend/agent/agent-service");
+const { AgentStore } = await import("../../../src/backend/stores/agent-store");
 const { runCauseEffect } = await import("../../../src/backend/effect-boundary");
-const { MailboxStore } = await import("../../../src/backend/mailbox-store");
+const { MailboxStore } = await import("../../../src/backend/stores/mailbox-store");
 const { OpenBotDatabase } = await import("../../../src/backend/openbot-database");
 
 interface Report {

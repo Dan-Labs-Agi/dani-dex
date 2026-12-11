@@ -7,7 +7,7 @@ import {
 } from "@openbot/contracts/ipc";
 import { isBoolean, isDynamicRecord } from "@openbot/contracts/runtime-values";
 import { Effect } from "effect";
-import { isMissingFileError } from "../backend/file-errors";
+import { isMissingFileError } from "../backend/files/file-errors";
 import { type PreferenceFileFailure, readPreferenceFile, writePreferenceFile } from "./preference-file";
 
 export const readDynamicIslandPreference = Effect.fn("readDynamicIslandPreference")(

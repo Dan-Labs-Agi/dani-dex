@@ -6,7 +6,7 @@ import { Effect, Schema } from "effect";
 import { z } from "zod";
 import type { HostManagerConfig, HostTenantStatus, HostUpdateState } from "../../packages/contracts/src/host-manager";
 import { causeHelpers } from "../backend/effect-boundary";
-import { isMissingFileError } from "../backend/file-errors";
+import { isMissingFileError } from "../backend/files/file-errors";
 
 export const HOST_MANAGER_DIRECTORY = "/Library/Application Support/dani-dex/HostManager";
 export const HOST_POLL_MS = 5_000;

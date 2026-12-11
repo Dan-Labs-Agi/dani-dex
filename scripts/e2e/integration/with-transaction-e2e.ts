@@ -3,7 +3,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { withDatabaseTransaction } from "../../../src/backend/agent/conversation-runtime";
+import { withDatabaseTransaction } from "../../../src/backend/agent/conversation/conversation-runtime";
 import { databaseRows, requiredNumberColumn, requiredStringColumn } from "../../../src/backend/database/database-rows";
 import { withTransaction, withTransactionAsync } from "../../../src/backend/database/sqlite-transaction";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";

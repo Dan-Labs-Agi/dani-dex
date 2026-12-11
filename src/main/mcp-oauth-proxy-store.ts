@@ -1,8 +1,8 @@
 import { registerSecretValue } from "@openbot/logging";
 import { Effect, Result } from "effect";
 import { z } from "zod";
-import { McpOperationError } from "../backend/mcp-effects";
-import type { McpOAuthProxySettings, McpOAuthProxySettingsStore } from "../backend/mcp-oauth-proxy";
+import { McpOperationError } from "../backend/mcp/mcp-effects";
+import type { McpOAuthProxySettings, McpOAuthProxySettingsStore } from "../backend/mcp/mcp-oauth-proxy";
 import { readPreferenceFile, writePreferenceFile } from "./preference-file";
 import type { SecretCipher } from "./provider-credential-store";
 

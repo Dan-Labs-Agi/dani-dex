@@ -19,27 +19,27 @@ import type { McpServerConfig } from "@openbot/contracts/ipc";
 import { sourceText } from "@openbot/i18n/source";
 import { createOpenBotLogger, redactText } from "@openbot/logging";
 import { Effect } from "effect";
-import { McpGateway } from "../../../src/backend/agent/mcp-gateway";
+import { McpGateway } from "../../../src/backend/agent/tools/mcp-gateway";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
-import { toMcpOperationError } from "../../../src/backend/mcp-effects";
+import { AddressLookupError, isPublicAddress } from "../../../src/backend/lib/network-address";
+import { toMcpOperationError } from "../../../src/backend/mcp/mcp-effects";
 import {
   McpOAuth,
   type McpOAuthRecord,
   mcpOAuthRecordSchema,
   normalizeResource,
   secureOAuthFetch,
-} from "../../../src/backend/mcp-oauth-provider";
-import type { McpOAuthProxySettings } from "../../../src/backend/mcp-oauth-proxy";
+} from "../../../src/backend/mcp/mcp-oauth-provider";
+import type { McpOAuthProxySettings } from "../../../src/backend/mcp/mcp-oauth-proxy";
 import {
   claudeMcpServers,
   codexMcpServerKey,
   codexMcpServers,
   usableMcpServers,
-} from "../../../src/backend/mcp-provider-shapes";
-import { McpServerStore } from "../../../src/backend/mcp-server-store";
-import { AddressLookupError, isPublicAddress } from "../../../src/backend/network-address";
+} from "../../../src/backend/mcp/mcp-provider-shapes";
+import { McpServerStore } from "../../../src/backend/mcp/mcp-server-store";
 import { OpenBotDatabase } from "../../../src/backend/openbot-database";
-import { NO_PROVIDER_CREDENTIALS } from "../../../src/backend/provider-drivers";
+import { NO_PROVIDER_CREDENTIALS } from "../../../src/backend/providers/provider-drivers";
 
 const OUT = resolve(import.meta.dirname, "../../../.openbot-build/mcp-oauth-e2e");
 const REDIRECT_URL = "http://127.0.0.1:28417/mcp-auth";

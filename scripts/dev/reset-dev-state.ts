@@ -3,7 +3,7 @@ import { homedir } from "node:os";
 import { dirname, parse, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { createOpenBotLogger, toLogValue } from "@openbot/logging";
-import { isMissingFileError } from "../../src/backend/file-errors";
+import { isMissingFileError } from "../../src/backend/files/file-errors";
 import { type DevelopmentProfile, developmentUserDataName } from "../../src/main/development-profile";
 import { readScriptArguments } from "../lib/script-arguments";
 import { resolveDevelopmentAppDataRoot } from "./development-state-paths";

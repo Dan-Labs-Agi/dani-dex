@@ -1,7 +1,7 @@
 import type { ImageSize } from "@openbot/contracts/image-size";
 import type { AttachmentSizeLookup } from "@openbot/contracts/team-protocol/attachment-dimensions-v1";
 import { Effect, Semaphore } from "effect";
-import { IMAGE_HEADER_READ_CONCURRENCY, readImageHeaderSize } from "../../backend/image-header-size";
+import { IMAGE_HEADER_READ_CONCURRENCY, readImageHeaderSize } from "../../backend/files/image-header-size";
 
 const CACHE_LIMIT = 4_096;
 const MISS_RETRY_MS = 30_000;

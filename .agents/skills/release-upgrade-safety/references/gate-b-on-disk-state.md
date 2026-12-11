@@ -1,6 +1,6 @@
 # Gate B — On-disk state outside SQLite — every decoder of a versioned file
 
-Triggered by a change to `src/main/index.ts`, `src/backend/workspace-paths.ts`,
+Triggered by a change to `src/main/index.ts`, `src/backend/skills/workspace-paths.ts`,
 `src/main/sunshine-moonlight-runtime.ts`, `electron-builder.yml`, or **any file that decodes a
 versioned payload**. Derive that last set instead of trusting a list — a serialization owner is not
 always a `*-store.ts`, and `central-auth-manager.ts`, `main-window-state.ts` and
@@ -123,8 +123,8 @@ open the inventory for the file-by-file detail.
     shape *throws*, and `#initialize` catches that into `#clearStoredSession()`. The user is signed
     out, and because the file is `safeStorage`-encrypted there is nothing to recover by hand.
 - **The permanent names are permanent.** The four legacy path prefixes in
-  `src/backend/workspace-paths.ts`, `bots.json` (`LEGACY_AGENTS_STATE_FILE` in
-  `src/backend/agent-store.ts`), `mailbox.json`, and the `legacy-import:bots:v1` command id are
+  `src/backend/skills/workspace-paths.ts`, `bots.json` (`LEGACY_AGENTS_STATE_FILE` in
+  `src/backend/stores/agent-store.ts`), `mailbox.json`, and the `legacy-import:bots:v1` command id are
   spellings a shipped release already wrote to the user's disk. A database restored from the user's
   own file copy never ran migration v13, so `bot-<uuid>` ids and `~/dani-dex/Bots` paths are still
   live values.

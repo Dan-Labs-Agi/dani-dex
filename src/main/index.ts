@@ -35,8 +35,8 @@ import {
   shell,
   systemPreferences,
 } from "electron";
-import { localTimezone } from "../backend/agent/routine-tools";
-import { replaceInvalidLinuxSystemLanguages } from "../backend/browser-policy";
+import { localTimezone } from "../backend/agent/routines/routine-tools";
+import { replaceInvalidLinuxSystemLanguages } from "../backend/browser/browser-policy";
 import { setDiskRestoreProbe } from "../backend/disk-restore";
 import { runCauseEffect } from "../backend/effect-boundary";
 import { LATEST_SCHEMA_VERSION, NewerDatabaseError } from "../backend/openbot-database-schema";

@@ -15,7 +15,7 @@ import {
   type RenderProcessGoneDetails,
   type WebContents,
 } from "electron";
-import { providerProcessIds } from "../backend/provider-processes";
+import { providerProcessIds } from "../backend/providers/provider-processes";
 import type { AnalyticsResourceSource } from "./analytics";
 import { AnalyticsOperationFailure, toAnalyticsOperationFailure } from "./analytics-effects";
 import {

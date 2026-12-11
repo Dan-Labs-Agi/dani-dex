@@ -6,7 +6,11 @@ import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/
 import type { Transport } from "@modelcontextprotocol/sdk/shared/transport.js";
 import { Effect } from "effect";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
-import { type DynamicToolNamespace, LocalMcpBridge, type LocalMcpSession } from "../../../src/backend/local-mcp-bridge";
+import {
+  type DynamicToolNamespace,
+  LocalMcpBridge,
+  type LocalMcpSession,
+} from "../../../src/backend/mcp/local-mcp-bridge";
 import { isRecord } from "../../../src/backend/protocol";
 
 const OUT = resolve(import.meta.dirname, "../../../.openbot-build/acp-mcp-shared-token-e2e");

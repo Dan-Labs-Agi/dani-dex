@@ -14,18 +14,18 @@ import {
   type McpServerConfig,
 } from "@openbot/contracts/ipc";
 import { Effect } from "effect";
-import type { AgentClientFactory } from "../../../src/backend/agent/provider-runtime";
-import type { AgentBrowserHost } from "../../../src/backend/agent/turn-lifecycle";
-import type { AgentClient, DiagnosticOrigin } from "../../../src/backend/agent-client";
-import type { ClaudeCliInfo } from "../../../src/backend/cli";
+import type { AgentClientFactory } from "../../../src/backend/agent/providers/provider-runtime";
+import type { AgentBrowserHost } from "../../../src/backend/agent/turns/turn-lifecycle";
+import type { ClaudeCliInfo } from "../../../src/backend/process/cli";
 import type {
   AppServerNotification,
   AppServerRequest,
   RequestId,
   ResponseDecoder,
 } from "../../../src/backend/protocol";
-import { providerSync } from "../../../src/backend/provider-client-effects";
-import type { ReadProviderHistory } from "../../../src/backend/provider-history";
+import type { AgentClient, DiagnosticOrigin } from "../../../src/backend/providers/agent-client";
+import { providerSync } from "../../../src/backend/providers/provider-client-effects";
+import type { ReadProviderHistory } from "../../../src/backend/providers/provider-history";
 
 const OUT = resolve(import.meta.dirname, "../../../.openbot-build/provider-session-reuse-e2e");
 const root = await mkdtemp(join(tmpdir(), "openbot-session-reuse-"));
@@ -51,14 +51,16 @@ process.env.OPENBOT_CODEX_PATH = fakeCodex;
 process.env.OPENBOT_ANTIGRAVITY_PATH = fakeAgy;
 mkdirSync(home, { recursive: true });
 
-const { AgentService } = await import("../../../src/backend/agent-service");
-const { AgentStore } = await import("../../../src/backend/agent-store");
-const { ClaudeAgentClient } = await import("../../../src/backend/claude-client");
+const { AgentService } = await import("../../../src/backend/agent/agent-service");
+const { AgentStore } = await import("../../../src/backend/stores/agent-store");
+const { ClaudeAgentClient } = await import("../../../src/backend/providers/claude/claude-client");
 const { runCauseEffect } = await import("../../../src/backend/effect-boundary");
-const { MailboxStore } = await import("../../../src/backend/mailbox-store");
+const { MailboxStore } = await import("../../../src/backend/stores/mailbox-store");
 const { OpenBotDatabase } = await import("../../../src/backend/openbot-database");
-const { CODEX_PLACEHOLDER_COMMAND, codexMcpServerKey } = await import("../../../src/backend/mcp-provider-shapes");
-const { CURRENT_MESSAGE_SEPARATOR, HANDOFF_START } = await import("../../../src/backend/agent/delivery-content");
+const { CODEX_PLACEHOLDER_COMMAND, codexMcpServerKey } = await import("../../../src/backend/mcp/mcp-provider-shapes");
+const { CURRENT_MESSAGE_SEPARATOR, HANDOFF_START } = await import(
+  "../../../src/backend/agent/delivery/delivery-content"
+);
 
 const GROUP_CHILD = `const socket = require("node:net").connect(${JSON.stringify(groupSocket)});
 socket.on("error", () => process.exit(1));

@@ -13,7 +13,7 @@ import {
 import { dirname } from "node:path";
 import { createOpenBotLogger } from "@openbot/logging";
 import { app, safeStorage } from "electron";
-import { isMissingFileError } from "../backend/file-errors";
+import { isMissingFileError } from "../backend/files/file-errors";
 
 export const SECRET_STORAGE_KEY_FILE = "secret-storage.key";
 

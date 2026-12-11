@@ -11,12 +11,12 @@ import {
 } from "@openbot/contracts/ipc";
 import { teeLogLines } from "@openbot/logging";
 import { Effect } from "effect";
-import type { AgentBrowserHost } from "../../src/backend/agent/turn-lifecycle";
-import { AgentService } from "../../src/backend/agent-service";
-import { AgentStore } from "../../src/backend/agent-store";
+import { AgentService } from "../../src/backend/agent/agent-service";
+import type { AgentBrowserHost } from "../../src/backend/agent/turns/turn-lifecycle";
 import { runCauseEffect } from "../../src/backend/effect-boundary";
-import { MailboxStore } from "../../src/backend/mailbox-store";
 import { OpenBotDatabase } from "../../src/backend/openbot-database";
+import { AgentStore } from "../../src/backend/stores/agent-store";
+import { MailboxStore } from "../../src/backend/stores/mailbox-store";
 
 const OUT = resolve(import.meta.dirname, "../../.openbot-build/finish-check-live-bench");
 const REQUEST_TIMEOUT_MS = 15 * 60_000;

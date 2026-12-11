@@ -8,7 +8,7 @@ import { FuseV1Options, getCurrentFuseWire } from "@electron/fuses";
 import { isDynamicRecord, isString } from "@openbot/contracts/runtime-values";
 import { createOpenBotLogger, toLogValue } from "@openbot/logging";
 import { parse as parseYaml } from "yaml";
-import { isMissingFileError } from "../../src/backend/file-errors";
+import { isMissingFileError } from "../../src/backend/files/file-errors";
 
 const logger = createOpenBotLogger("verify-windows-package");
 

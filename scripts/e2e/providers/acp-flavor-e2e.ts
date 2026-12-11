@@ -2,10 +2,10 @@ import assert from "node:assert/strict";
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { isMissingProviderSessionError } from "../../../src/backend/agent/thread-items";
-import type { AgentClient } from "../../../src/backend/agent-client";
+import { isMissingProviderSessionError } from "../../../src/backend/agent/conversation/thread-items";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
-import { requireProviderDriver } from "../../../src/backend/provider-drivers";
+import type { AgentClient } from "../../../src/backend/providers/agent-client";
+import { requireProviderDriver } from "../../../src/backend/providers/provider-drivers";
 import { CustomAgentStore } from "../../../src/main/custom-agent-store";
 import { installFakeAgent, readJsonl, startThread, stopClients, xorCipher } from "../../provider-fakes/host";
 

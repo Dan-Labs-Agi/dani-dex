@@ -6,12 +6,12 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { type AgentSummary, CHANNEL_PARALLEL_LIMIT, type ChannelTask } from "@openbot/contracts/ipc";
 import { Effect } from "effect";
-import { ChannelImages } from "../../../src/backend/channel-images";
-import { ChannelService } from "../../../src/backend/channel-service";
-import type { ChannelAssignment } from "../../../src/backend/channel-store";
+import { ChannelImages } from "../../../src/backend/channels/channel-images";
+import { ChannelService } from "../../../src/backend/channels/channel-service";
+import type { ChannelAssignment } from "../../../src/backend/channels/channel-store";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
-import { MailboxStore } from "../../../src/backend/mailbox-store";
 import { OpenBotDatabase } from "../../../src/backend/openbot-database";
+import { MailboxStore } from "../../../src/backend/stores/mailbox-store";
 
 const OUT = resolve(import.meta.dirname, "../../../.openbot-build/channel-person-first-e2e");
 const PERSON = { id: "member-e2e", name: "Owner" };

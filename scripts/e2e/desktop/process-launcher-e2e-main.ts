@@ -2,7 +2,7 @@ import { spawn } from "node:child_process";
 import { writeFileSync } from "node:fs";
 import { performance } from "node:perf_hooks";
 import { app } from "electron";
-import type { LaunchedProcess, ProcessLaunchOptions } from "../../../src/backend/process-launch";
+import type { LaunchedProcess, ProcessLaunchOptions } from "../../../src/backend/process/process-launch";
 import { forkProcessLauncherHost, ProcessLauncher, type ProcessLauncherHost } from "../../../src/main/process-launcher";
 
 const reportPath = process.env.PROCESS_LAUNCHER_E2E_REPORT ?? "";

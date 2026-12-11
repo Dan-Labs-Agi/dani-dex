@@ -6,14 +6,14 @@ import { join, resolve } from "node:path";
 import type { SidebarLayoutAction, SidebarLayoutSnapshot } from "@openbot/contracts/ipc";
 import { duplicateSection } from "@openbot/ui/features/sidebar/duplicate-section";
 import { Effect } from "effect";
+import { AgentService } from "../../../src/backend/agent/agent-service";
 import { duplicateAgentIntoLayout } from "../../../src/backend/agent/duplication-gate";
-import type { AgentBrowserHost } from "../../../src/backend/agent/turn-lifecycle";
-import { AgentService } from "../../../src/backend/agent-service";
-import { AgentStore } from "../../../src/backend/agent-store";
+import type { AgentBrowserHost } from "../../../src/backend/agent/turns/turn-lifecycle";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
-import { MailboxStore } from "../../../src/backend/mailbox-store";
 import { OpenBotDatabase } from "../../../src/backend/openbot-database";
-import { SidebarLayoutStore } from "../../../src/backend/sidebar-layout-store";
+import { AgentStore } from "../../../src/backend/stores/agent-store";
+import { MailboxStore } from "../../../src/backend/stores/mailbox-store";
+import { SidebarLayoutStore } from "../../../src/backend/stores/sidebar-layout-store";
 
 const OUT = resolve(import.meta.dirname, "../../../.openbot-build/section-duplicate-e2e");
 

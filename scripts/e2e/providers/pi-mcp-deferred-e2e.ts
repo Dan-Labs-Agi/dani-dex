@@ -4,12 +4,12 @@ import { createServer, type IncomingMessage, type ServerResponse } from "node:ht
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import type { McpServerConfig } from "@openbot/contracts/ipc";
-import { visibleDynamicTools } from "../../../src/backend/agent/tool-catalog";
-import type { AgentClient } from "../../../src/backend/agent-client";
-import { resolvePiCli } from "../../../src/backend/cli";
+import { visibleDynamicTools } from "../../../src/backend/agent/tools/tool-catalog";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
-import type { CustomProviderConfig } from "../../../src/backend/opencode-config";
-import { requireProviderDriver } from "../../../src/backend/provider-drivers";
+import { resolvePiCli } from "../../../src/backend/process/cli";
+import type { AgentClient } from "../../../src/backend/providers/agent-client";
+import type { CustomProviderConfig } from "../../../src/backend/providers/opencode/opencode-config";
+import { requireProviderDriver } from "../../../src/backend/providers/provider-drivers";
 import { runTurn, stopClients } from "../../provider-fakes/host";
 
 const OUT = resolve(import.meta.dirname, "../../../.openbot-build/pi-mcp-deferred-e2e");

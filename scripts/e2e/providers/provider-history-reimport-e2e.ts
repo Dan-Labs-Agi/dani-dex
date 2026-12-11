@@ -4,20 +4,20 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { type AgentProviderId, type QueueDelivery, ROUTINE_QUIET_ANSWER_ITEM_TYPE } from "@openbot/contracts/ipc";
 import { Duration, Effect } from "effect";
-import { AgentStore } from "../../../src/backend/agent-store";
 import { compactedItemJson } from "../../../src/backend/database/provider-history-store";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
-import type { DeliveryContext } from "../../../src/backend/mailbox-store";
 import { OpenBotDatabase } from "../../../src/backend/openbot-database";
 import { isRecord } from "../../../src/backend/protocol";
-import type { ProviderHistoryFragment, ReadProviderHistory } from "../../../src/backend/provider-history";
+import type { ProviderHistoryFragment, ReadProviderHistory } from "../../../src/backend/providers/provider-history";
 import {
   compactImportedProviderHistory,
   importProviderHistory,
   type ProviderHistoryCompactionResult,
   type ProviderHistoryImportResult,
   retiredSessionNeedsHistoryRead,
-} from "../../../src/backend/provider-history-import";
+} from "../../../src/backend/providers/provider-history-import";
+import { AgentStore } from "../../../src/backend/stores/agent-store";
+import type { DeliveryContext } from "../../../src/backend/stores/mailbox-store";
 
 const REPORT_NAME = "provider-history-reimport-report.json";
 const SENTINEL_TIME = "1970-01-01T00:00:00.000Z";

@@ -30,15 +30,15 @@ import { TEAM_PROTOCOL_V10 } from "@openbot/contracts/team-protocol/v10";
 import { sourceText } from "@openbot/i18n/source";
 import { plugin } from "bun";
 import { Effect } from "effect";
-import { ProviderAccountStore } from "../../../src/backend/agent/provider-account-store";
-import { providerLabel } from "../../../src/backend/agent/thread-items";
-import type { AgentBrowserHost } from "../../../src/backend/agent/turn-lifecycle";
-import { AgentLifecycleFailed, AgentService } from "../../../src/backend/agent-service";
-import { AgentStore } from "../../../src/backend/agent-store";
+import { AgentLifecycleFailed, AgentService } from "../../../src/backend/agent/agent-service";
+import { providerLabel } from "../../../src/backend/agent/conversation/thread-items";
+import { ProviderAccountStore } from "../../../src/backend/agent/providers/provider-account-store";
+import type { AgentBrowserHost } from "../../../src/backend/agent/turns/turn-lifecycle";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
-import { MailboxStore } from "../../../src/backend/mailbox-store";
 import { OpenBotDatabase } from "../../../src/backend/openbot-database";
-import { SidebarLayoutStore } from "../../../src/backend/sidebar-layout-store";
+import { AgentStore } from "../../../src/backend/stores/agent-store";
+import { MailboxStore } from "../../../src/backend/stores/mailbox-store";
+import { SidebarLayoutStore } from "../../../src/backend/stores/sidebar-layout-store";
 import type {
   TeamApiAdmin,
   TeamApiBrowser,

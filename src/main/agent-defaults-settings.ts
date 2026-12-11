@@ -7,7 +7,7 @@ import {
 } from "@openbot/contracts/ipc";
 import { sourceText } from "@openbot/i18n/source";
 import { Effect, Schema, Semaphore } from "effect";
-import type { AgentService } from "../backend/agent-service";
+import type { AgentService } from "../backend/agent/agent-service";
 import { causeHelpers } from "../backend/effect-boundary";
 import { AgentNotFoundError } from "./agent-admin-settings";
 import type { AgentDefaultsPreferenceStore } from "./agent-defaults-preference-store";

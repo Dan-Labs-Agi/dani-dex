@@ -27,7 +27,7 @@ import {
 } from "@openbot/contracts/ipc";
 import { copiedTransferUpload } from "@openbot/team-client/team-api-requests";
 import { Effect } from "effect";
-import type { AgentBrowserHost } from "../../../src/backend/agent/turn-lifecycle";
+import type { AgentBrowserHost } from "../../../src/backend/agent/turns/turn-lifecycle";
 import { getString } from "../../../src/backend/protocol";
 
 const OUT = resolve(import.meta.dirname, "../../../.openbot-build/instance-transfer-everything-e2e");
@@ -41,12 +41,12 @@ process.env.HERMES_HOME = join(home, ".hermes");
 process.env.OPENBOT_HERMES_PATH = fakeHermes;
 mkdirSync(home, { recursive: true });
 
-const { AgentService } = await import("../../../src/backend/agent-service");
-const { AgentStore } = await import("../../../src/backend/agent-store");
+const { AgentService } = await import("../../../src/backend/agent/agent-service");
+const { AgentStore } = await import("../../../src/backend/stores/agent-store");
 const { runCauseEffect } = await import("../../../src/backend/effect-boundary");
-const { MailboxStore } = await import("../../../src/backend/mailbox-store");
+const { MailboxStore } = await import("../../../src/backend/stores/mailbox-store");
 const { OpenBotDatabase } = await import("../../../src/backend/openbot-database");
-const { HISTORY_IMPORTED_EVENT } = await import("../../../src/backend/agent-history-transfer");
+const { HISTORY_IMPORTED_EVENT } = await import("../../../src/backend/agent/agent-history-transfer");
 const { InstanceTransferService } = await import("../../../src/main/instance-transfer-service");
 type MemberPreferences<Id> = import("../../../src/main/instance-transfer-service").MemberPreferences<Id>;
 const { INSTANCE_TRANSFER_MANIFEST } = await import("../../../src/main/instance-transfer-manifest");

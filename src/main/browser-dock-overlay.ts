@@ -10,7 +10,7 @@ import { BROWSER_DOCK_LIMITS, BROWSER_DOCK_OVERLAY_WIDTH, IPC_ENDPOINTS } from "
 import { createOpenBotLogger } from "@openbot/logging";
 import { Effect, Schema, Semaphore } from "effect";
 import { type BrowserWindow, type Input, type Rectangle, View, type WebContents, WebContentsView } from "electron";
-import type { BrowserMainPage } from "../backend/browser-host";
+import type { BrowserMainPage } from "../backend/browser/browser-host";
 import { causeHelpers } from "../backend/effect-boundary";
 import { onTilingLinuxDesktop } from "./linux-tiling-desktop";
 import { sendToRenderer } from "./renderer-ipc";

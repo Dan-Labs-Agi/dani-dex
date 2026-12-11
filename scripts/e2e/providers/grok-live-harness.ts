@@ -5,7 +5,7 @@ import { createServer, type IncomingMessage, type ServerResponse } from "node:ht
 import { homedir } from "node:os";
 import { dirname, join, relative } from "node:path";
 import { brotliDecompressSync, gunzipSync, inflateSync, zstdDecompressSync } from "node:zlib";
-import { grokHomeDirectory } from "../../../src/backend/process-confinement";
+import { grokHomeDirectory } from "../../../src/backend/process/process-confinement";
 import { isRecord } from "../../../src/backend/protocol";
 
 const UPSTREAM = "https://cli-chat-proxy.grok.com/v1";

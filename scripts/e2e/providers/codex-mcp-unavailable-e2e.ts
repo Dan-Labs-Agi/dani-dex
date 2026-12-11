@@ -4,12 +4,15 @@ import { createServer, type IncomingMessage, type ServerResponse } from "node:ht
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { sourceText } from "@openbot/i18n/source";
-import { MCP_PROVIDER_FAILURE_TEXT, mcpProviderFailureKind } from "../../../src/backend/agent/provider-diagnostics";
-import type { AgentClient } from "../../../src/backend/agent-client";
-import { resolveCodexCli } from "../../../src/backend/cli";
+import {
+  MCP_PROVIDER_FAILURE_TEXT,
+  mcpProviderFailureKind,
+} from "../../../src/backend/agent/providers/provider-diagnostics";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
+import { resolveCodexCli } from "../../../src/backend/process/cli";
 import { getString } from "../../../src/backend/protocol";
-import { NO_PROVIDER_CREDENTIALS, requireProviderDriver } from "../../../src/backend/provider-drivers";
+import type { AgentClient } from "../../../src/backend/providers/agent-client";
+import { NO_PROVIDER_CREDENTIALS, requireProviderDriver } from "../../../src/backend/providers/provider-drivers";
 import { startThread, stopClients } from "../../provider-fakes/host";
 
 const OUT = resolve(import.meta.dirname, "../../../.openbot-build/codex-mcp-unavailable-e2e");

@@ -1,9 +1,9 @@
 import { isFixedSourceText, sourceText } from "@openbot/i18n/source";
 import { redactText } from "@openbot/logging";
 import { type CauseCode, classifyFailure } from "@openbot/telemetry";
-import type { AgentProvider } from "../agent-client";
-import { isSpentBalanceDiagnostic } from "./provider-diagnostics";
-import { providerLabel } from "./thread-items";
+import type { AgentProvider } from "../providers/agent-client";
+import { providerLabel } from "./conversation/thread-items";
+import { isSpentBalanceDiagnostic } from "./providers/provider-diagnostics";
 
 const PROVIDER_REASON_LIMIT = 300;
 

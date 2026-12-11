@@ -4,8 +4,8 @@ import { chmod, mkdir, mkdtemp, readFile, rm, stat, utimes, writeFile } from "no
 import { tmpdir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
 import type { AgentProviderId, ManagedProviderId } from "@openbot/contracts/agent-providers";
-import { chooseInstalledFirst, resolveCodexCli } from "../../../src/backend/cli";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
+import { chooseInstalledFirst, resolveCodexCli } from "../../../src/backend/process/cli";
 import { INSTALL_RECORD } from "../../../src/main/provider-runtime-descriptors";
 import { ProviderRuntimeManager } from "../../../src/main/provider-runtime-manager";
 

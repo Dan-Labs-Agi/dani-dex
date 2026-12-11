@@ -12,8 +12,8 @@ import type {
   listModelsToolSchema,
   updateAgentsToolSchema,
   updateProfileToolSchema,
-} from "../../../src/backend/agent/profile-tools";
-import type { AgentBrowserHost } from "../../../src/backend/agent/turn-lifecycle";
+} from "../../../src/backend/agent/profiles/profile-tools";
+import type { AgentBrowserHost } from "../../../src/backend/agent/turns/turn-lifecycle";
 import { isProcessAlive } from "../../dev-automation/registry-files";
 
 type ProfileToolArgs = z.input<typeof updateProfileToolSchema> &
@@ -34,13 +34,13 @@ process.env.CODEX_HOME = join(home, ".codex");
 process.env.OPENBOT_CODEX_PATH = fakeCodex;
 mkdirSync(home, { recursive: true });
 
-const { AgentService } = await import("../../../src/backend/agent-service");
-const { AgentStore } = await import("../../../src/backend/agent-store");
-const { ProviderAccountStore } = await import("../../../src/backend/agent/provider-account-store");
+const { AgentService } = await import("../../../src/backend/agent/agent-service");
+const { AgentStore } = await import("../../../src/backend/stores/agent-store");
+const { ProviderAccountStore } = await import("../../../src/backend/agent/providers/provider-account-store");
 const { runCauseEffect } = await import("../../../src/backend/effect-boundary");
-const { MailboxStore } = await import("../../../src/backend/mailbox-store");
+const { MailboxStore } = await import("../../../src/backend/stores/mailbox-store");
 const { OpenBotDatabase } = await import("../../../src/backend/openbot-database");
-const { NO_PROVIDER_CREDENTIALS } = await import("../../../src/backend/provider-drivers");
+const { NO_PROVIDER_CREDENTIALS } = await import("../../../src/backend/providers/provider-drivers");
 
 const CALL_MARK = "PROFILE-CALL";
 const MODEL = "gpt-6-luna";

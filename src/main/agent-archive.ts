@@ -9,7 +9,7 @@ import { AGENT_IMPORT_LIMITS, type AvatarImageInput } from "@openbot/contracts/i
 import { sourceText } from "@openbot/i18n/source";
 import { Effect, Exit, Schema } from "effect";
 import { strFromU8, zipSync } from "fflate";
-import { isPathInside } from "../backend/path-containment";
+import { isPathInside } from "../backend/lib/path-containment";
 import { type ArchiveOperationError, archiveCall, archiveFailure, archiveResult, archiveSync } from "./archive-effects";
 import { inspectArchive, isUnsafeArchivePath, MAX_BYTES as SKILL_MAX_BYTES } from "./skill-package";
 

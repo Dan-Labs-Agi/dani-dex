@@ -7,19 +7,19 @@ import type { ChannelRoutine, Routine } from "@openbot/contracts/ipc";
 import { redactText } from "@openbot/logging";
 import { RoutineInputError } from "@openbot/team-client/routine-schedule";
 import { Effect } from "effect";
-import { ConversationRuntime } from "../../../src/backend/agent/conversation-runtime";
-import { RoutineScheduler } from "../../../src/backend/agent/routine-scheduler";
-import { AgentRoutineStore } from "../../../src/backend/agent-routine-store";
-import { AgentStore } from "../../../src/backend/agent-store";
+import { ConversationRuntime } from "../../../src/backend/agent/conversation/conversation-runtime";
+import { RoutineScheduler } from "../../../src/backend/agent/routines/routine-scheduler";
 import { AgentWaitStore } from "../../../src/backend/agent-waits/agent-wait-store";
 import { AgentWaits } from "../../../src/backend/agent-waits/agent-waits";
-import { ChannelRoutineStore } from "../../../src/backend/channel-routine-store";
-import { ChannelStore } from "../../../src/backend/channel-store";
+import { ChannelRoutineStore } from "../../../src/backend/channels/channel-routine-store";
+import { ChannelStore } from "../../../src/backend/channels/channel-store";
 import { databaseRows, requiredStringColumn } from "../../../src/backend/database/database-rows";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
-import { MailboxStore } from "../../../src/backend/mailbox-store";
 import { OpenBotDatabase } from "../../../src/backend/openbot-database";
-import { RoutineTimer } from "../../../src/backend/routine-timer";
+import { RoutineTimer } from "../../../src/backend/routines/routine-timer";
+import { AgentRoutineStore } from "../../../src/backend/stores/agent-routine-store";
+import { AgentStore } from "../../../src/backend/stores/agent-store";
+import { MailboxStore } from "../../../src/backend/stores/mailbox-store";
 
 const ROOT = resolve(import.meta.dirname, "../../..");
 const NOW = new Date("2035-01-01T00:01:00.000Z");
@@ -43,15 +43,15 @@ const VALID = ["*/10 * * * *", "0,10 * * * *", "0-50/10 * * * *", "00-50/010 * *
 const SOURCES = [
   "scripts/e2e/workflows/routine-cron-syntax-e2e.ts",
   "scripts/e2e/workflows/routine-due-revalidation-e2e.ts",
-  "src/backend/routine-store.ts",
-  "src/backend/agent-routine-store.ts",
-  "src/backend/channel-routine-store.ts",
-  "src/backend/channel-store.ts",
-  "src/backend/routine-tables.ts",
+  "src/backend/routines/routine-store.ts",
+  "src/backend/stores/agent-routine-store.ts",
+  "src/backend/channels/channel-routine-store.ts",
+  "src/backend/channels/channel-store.ts",
+  "src/backend/routines/routine-tables.ts",
   "packages/contracts/src/ipc-channel-routines.ts",
   "packages/contracts/src/ipc-chat-channels.ts",
-  "src/backend/agent/routine-scheduler.ts",
-  "src/backend/mailbox-store.ts",
+  "src/backend/agent/routines/routine-scheduler.ts",
+  "src/backend/stores/mailbox-store.ts",
   "src/backend/openbot-database.ts",
   "packages/team-client/src/routine-schedule.ts",
 ];

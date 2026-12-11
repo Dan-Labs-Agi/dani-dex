@@ -13,11 +13,9 @@ import {
   makeDiscordApi,
 } from "../../../cloud/remote/api/src/discord-api";
 import { DiscordState } from "../../../cloud/remote/api/src/discord-events";
-import type { AgentBrowserHost } from "../../../src/backend/agent/turn-lifecycle";
-import { AgentService } from "../../../src/backend/agent-service";
-import { AgentStore } from "../../../src/backend/agent-store";
+import { AgentService } from "../../../src/backend/agent/agent-service";
+import type { AgentBrowserHost } from "../../../src/backend/agent/turns/turn-lifecycle";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
-import { MailboxStore } from "../../../src/backend/mailbox-store";
 import { discordDriver } from "../../../src/backend/messaging/discord/discord-driver";
 import { type MessagingCredentials, MessagingService } from "../../../src/backend/messaging/messaging-service";
 import { MessagingThreads } from "../../../src/backend/messaging/messaging-threads";
@@ -27,7 +25,9 @@ import {
   type MessagingIngress,
 } from "../../../src/backend/messaging/messaging-types";
 import { OpenBotDatabase } from "../../../src/backend/openbot-database";
-import { SidebarLayoutStore } from "../../../src/backend/sidebar-layout-store";
+import { AgentStore } from "../../../src/backend/stores/agent-store";
+import { MailboxStore } from "../../../src/backend/stores/mailbox-store";
+import { SidebarLayoutStore } from "../../../src/backend/stores/sidebar-layout-store";
 
 const OUT = resolve(import.meta.dirname, "../../../.openbot-build/messaging-place-history-e2e");
 const REPORT = join(OUT, "report.json");

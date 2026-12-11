@@ -3,8 +3,8 @@ import { resolve } from "node:path";
 import type { McpServerConfig } from "@openbot/contracts/ipc";
 import { Effect } from "effect";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
-import { McpOAuth, type McpOAuthRecord } from "../../../src/backend/mcp-oauth-provider";
-import { testMcpServer } from "../../../src/backend/mcp-probe";
+import { McpOAuth, type McpOAuthRecord } from "../../../src/backend/mcp/mcp-oauth-provider";
+import { testMcpServer } from "../../../src/backend/mcp/mcp-probe";
 
 const out = resolve(import.meta.dirname, "../../../.openbot-build/mcp-google-offline-access-e2e");
 const SERVER_URL = "https://calendarmcp.googleapis.com/mcp/v1";

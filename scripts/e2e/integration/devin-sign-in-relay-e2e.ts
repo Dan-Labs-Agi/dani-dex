@@ -16,7 +16,7 @@ import { providerSignInRelay } from "@openbot/contracts/team-protocol/provider-s
 import { SIGN_IN_RELAY_CAPABILITY, SIGN_IN_RELAY_ROUTES } from "@openbot/contracts/team-protocol/sign-in-relay-v1";
 import { sourceText } from "@openbot/i18n/source";
 import { Effect } from "effect";
-import { startAcpAuthentication } from "../../../src/backend/acp-sign-in";
+import { startAcpAuthentication } from "../../../src/backend/providers/acp/acp-sign-in";
 import { SignInRelayHost } from "../../../src/main/sign-in-relay-host";
 
 const OUT = resolve(import.meta.dirname, "../../../.openbot-build/devin-sign-in-relay-e2e");

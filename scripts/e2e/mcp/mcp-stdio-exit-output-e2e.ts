@@ -6,7 +6,7 @@ import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
 import type { McpServerConfig } from "@openbot/contracts/ipc";
 import { matchingSourceKeys, sourceText } from "@openbot/i18n/source";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
-import { testMcpServer } from "../../../src/backend/mcp-probe";
+import { testMcpServer } from "../../../src/backend/mcp/mcp-probe";
 
 const SECRET = "wp-secret-7f3a9c1e5b";
 

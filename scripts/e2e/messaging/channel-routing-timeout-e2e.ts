@@ -7,12 +7,12 @@ import { join, resolve } from "node:path";
 import type { AgentSummary } from "@openbot/contracts/ipc";
 import { sourceText } from "@openbot/i18n/source";
 import { Effect } from "effect";
-import { ChannelOperationError } from "../../../src/backend/channel-effects";
-import { ChannelImages } from "../../../src/backend/channel-images";
-import { ChannelService } from "../../../src/backend/channel-service";
+import { ChannelOperationError } from "../../../src/backend/channels/channel-effects";
+import { ChannelImages } from "../../../src/backend/channels/channel-images";
+import { ChannelService } from "../../../src/backend/channels/channel-service";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
-import { MailboxStore } from "../../../src/backend/mailbox-store";
 import { OpenBotDatabase } from "../../../src/backend/openbot-database";
+import { MailboxStore } from "../../../src/backend/stores/mailbox-store";
 
 const OUT = resolve(import.meta.dirname, "../../../.openbot-build/channel-routing-timeout-e2e");
 const PERSON = { id: "member-e2e", name: "Owner" };

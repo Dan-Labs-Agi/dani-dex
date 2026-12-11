@@ -4,8 +4,8 @@ import { sourceText } from "@openbot/i18n/source";
 import { registerSecretValue } from "@openbot/logging";
 import { Effect, Result, Semaphore } from "effect";
 import { z } from "zod";
-import { writeFileAtomically } from "../backend/atomic-json-file";
 import { causeHelpers } from "../backend/effect-boundary";
+import { writeFileAtomically } from "../backend/lib/atomic-json-file";
 import { type MessagingCredentials, MessagingOperationFailed } from "../backend/messaging/messaging-service";
 import type { SecretCipher } from "./provider-credential-store";
 

@@ -20,7 +20,7 @@ import {
   type VaultLogin,
   type VaultWebsite,
   websiteMatchesOrigin,
-} from "../backend/password-vault";
+} from "../backend/vault/password-vault";
 import { installedManagedCli, installOnePasswordCli } from "./onepassword-cli-installer";
 import type { OnePasswordConnectorRecord, OnePasswordConnectorStore } from "./onepassword-connector-store";
 import { OnePasswordOperationError, onePasswordCall, onePasswordDecode } from "./onepassword-effects";

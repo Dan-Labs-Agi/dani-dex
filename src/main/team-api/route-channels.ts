@@ -30,7 +30,7 @@ import {
 } from "@openbot/contracts/team-protocol/current";
 import { SETTING_LINK_MARKERS_CAPABILITY } from "@openbot/contracts/team-protocol/setting-link-markers-v1";
 import { sourceText } from "@openbot/i18n/source";
-import type { ChannelService } from "../../backend/channel-service";
+import type { ChannelService } from "../../backend/channels/channel-service";
 import { runCauseEffect } from "../../backend/effect-boundary";
 import {
   parseCreateChannelMemory,

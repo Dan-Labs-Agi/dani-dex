@@ -19,7 +19,7 @@ Electron, three processes plus a backend library. Build config: `electron.vite.c
 | `src/main/` | Electron lifecycle, windows, trusted IPC, host server, OS adapters, updater. The trust boundary: assume the renderer can be compromised. | `src/main/index.ts` |
 | `src/preload/` | Narrow typed bridge from main to the renderer, plus decoders for every payload. | `src/preload/index.ts` |
 | `src/renderer/` | SolidJS user interface. | `src/renderer/index.html`, `src/renderer/src/App.tsx` |
-| `src/backend/` | Agent runtime, provider clients, event storage, queues, browser host, messaging connectors. Plain TypeScript, imported by main. | `src/backend/agent-service.ts` |
+| `src/backend/` | Agent runtime, provider clients, event storage, queues, browser host, messaging connectors. Plain TypeScript, imported by main. | `src/backend/agent/agent-service.ts` |
 
 Rules for each area are in the `AGENTS.md` next to the code (`src/main/AGENTS.md`,
 `src/preload/AGENTS.md`, `src/renderer/AGENTS.md`, `src/backend/AGENTS.md`).
@@ -48,10 +48,10 @@ settings are shared; the adapters and the runtime download logic are separate.
 | Custom (user-added) providers: wire types | `packages/contracts/src/ipc-custom-providers.ts`, `packages/contracts/src/team-protocol/custom-provider-harness-v1.ts` |
 | Custom providers: storage and change events | `src/main/custom-provider-store.ts`, `src/main/custom-provider-changes.ts`, `src/main/custom-agent-store.ts` |
 | Custom providers: IPC | `src/main/ipc/custom-provider-handlers.ts`, `src/main/ipc/custom-agent-handlers.ts` |
-| Provider drivers (one per provider, chosen at runtime) | `src/backend/provider-drivers.ts` |
-| Per-provider clients | `src/backend/claude-client.ts`, `src/backend/grok-client.ts`, `src/backend/pi-client.ts`, `src/backend/agent/codex-*.ts` |
-| Agent Client Protocol (ACP) providers and "flavors" | `src/backend/acp-client.ts`, `src/backend/acp-flavor.ts`, `src/backend/acp-flavor-*.ts` |
-| Custom endpoints and per-provider accounts | `src/backend/agent/custom-endpoints.ts`, `src/backend/agent/provider-accounts.ts`, `src/backend/agent/provider-account-pool.ts` |
+| Provider drivers (one per provider, chosen at runtime) | `src/backend/providers/provider-drivers.ts` |
+| Per-provider clients | `src/backend/providers/claude/claude-client.ts`, `src/backend/providers/grok/grok-client.ts`, `src/backend/providers/pi/pi-client.ts`, `src/backend/agent/codex-*.ts` |
+| Agent Client Protocol (ACP) providers and "flavors" | `src/backend/providers/acp/acp-client.ts`, `src/backend/providers/acp/acp-flavor.ts`, `src/backend/acp-flavor-*.ts` |
+| Custom endpoints and per-provider accounts | `src/backend/agent/providers/custom-endpoints.ts`, `src/backend/agent/providers/provider-accounts.ts`, `src/backend/agent/providers/provider-account-pool.ts` |
 | Provider CLI downloads, checksums, installs, updates | `src/main/provider-runtime-manager.ts`, `src/main/provider-runtime-descriptors.ts`, `src/main/provider-runtime-releases.ts` |
 | Blocking a bad upstream CLI version | `provider-runtime-blocklist.json` (read by installed apps) |
 | Pinned runtime versions | `native-runtime.lock.json`, `scripts/install-*-runtime.ts`, `scripts/pin-*.ts` |

@@ -45,7 +45,9 @@ import { createOpenBotLogger, type LogValue, redactText, toLogValue } from "@ope
 import { Deferred, Effect, Exit, Fiber, Result, Scope, Stream } from "effect";
 import lockValue from "../../native-runtime.lock.json";
 import { type AgentRuntimeLock, parseAgentRuntimeLock } from "../../scripts/build/agent-runtime-lock";
-import { reportsMissingProcessorFeature, unsupportedKernelReason } from "../backend/agent-client";
+import { runCauseEffect } from "../backend/effect-boundary";
+import { sha256File } from "../backend/files/file-hash";
+import { type McpToolRuntimes, NO_MCP_TOOL_RUNTIMES } from "../backend/mcp/mcp-provider-shapes";
 import {
   type BundledProviderExecutables,
   compareReleases,
@@ -55,10 +57,8 @@ import {
   resolveHermesCli,
   resolveOpencodeCli,
   resolvePiCli,
-} from "../backend/cli";
-import { runCauseEffect } from "../backend/effect-boundary";
-import { sha256File } from "../backend/file-hash";
-import { type McpToolRuntimes, NO_MCP_TOOL_RUNTIMES } from "../backend/mcp-provider-shapes";
+} from "../backend/process/cli";
+import { reportsMissingProcessorFeature, unsupportedKernelReason } from "../backend/providers/agent-client";
 import { measureTree } from "../backend/storage-usage";
 import type { HermesInstaller } from "./hermes-installer";
 import { isSafeLinkTarget } from "./provider-runtime-archive";

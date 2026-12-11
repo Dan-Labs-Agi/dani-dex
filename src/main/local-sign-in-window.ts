@@ -20,13 +20,13 @@ import {
   type WebContents,
   type WebPreferences,
 } from "electron";
-import { sessionBrowserUserAgent } from "../backend/browser-identity";
+import { sessionBrowserUserAgent } from "../backend/browser/browser-identity";
 import {
   browserRequestHeaders,
   isAllowedBrowserPermission,
   normalizeBrowserUrl,
   preferredBrowserLanguageCodes,
-} from "../backend/browser-policy";
+} from "../backend/browser/browser-policy";
 import { isBrowserSignInAddress, isBrowserSignInSite } from "./browser-sign-in-page";
 
 const COOKIE_LIMIT = 150;

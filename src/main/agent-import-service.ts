@@ -22,8 +22,8 @@ import { sourceText } from "@openbot/i18n/source";
 import { Deferred, Effect, Exit, Result } from "effect";
 import { zipSync } from "fflate";
 import { parseDocument } from "yaml";
-import type { AgentService } from "../backend/agent-service";
-import type { ChannelService } from "../backend/channel-service";
+import type { AgentService } from "../backend/agent/agent-service";
+import type { ChannelService } from "../backend/channels/channel-service";
 import { runCauseEffect } from "../backend/effect-boundary";
 import { diskSpace } from "../backend/storage-usage";
 import {

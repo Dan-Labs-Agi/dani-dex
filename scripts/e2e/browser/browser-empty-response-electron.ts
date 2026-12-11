@@ -5,7 +5,7 @@ import { dirname, join } from "node:path";
 import { sourceText } from "@openbot/i18n/source";
 import { redactText } from "@openbot/logging";
 import { app, BrowserWindow, session } from "electron";
-import { BrowserHost } from "../../../src/backend/browser-host";
+import { BrowserHost } from "../../../src/backend/browser/browser-host";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
 
 const argument = (name: string) => {

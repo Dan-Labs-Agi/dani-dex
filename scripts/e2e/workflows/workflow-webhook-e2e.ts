@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { AGENT_PROVIDERS, type WorkflowGraph, type WorkflowNode } from "@openbot/contracts/ipc";
 import { Effect } from "effect";
-import type { AgentBrowserHost } from "../../../src/backend/agent/turn-lifecycle";
+import type { AgentBrowserHost } from "../../../src/backend/agent/turns/turn-lifecycle";
 
 const OUT = resolve(import.meta.dirname, "../../../.openbot-build/workflow-webhook-e2e");
 const root = await mkdtemp(join(tmpdir(), "openbot-workflow-webhook-"));
@@ -15,10 +15,10 @@ process.env.HOME = home;
 process.env.CODEX_HOME = join(home, ".codex");
 mkdirSync(home, { recursive: true });
 
-const { AgentService } = await import("../../../src/backend/agent-service");
-const { AgentStore } = await import("../../../src/backend/agent-store");
+const { AgentService } = await import("../../../src/backend/agent/agent-service");
+const { AgentStore } = await import("../../../src/backend/stores/agent-store");
 const { runCauseEffect } = await import("../../../src/backend/effect-boundary");
-const { MailboxStore } = await import("../../../src/backend/mailbox-store");
+const { MailboxStore } = await import("../../../src/backend/stores/mailbox-store");
 const { OpenBotDatabase } = await import("../../../src/backend/openbot-database");
 const { WorkflowGitHubStore } = await import("../../../src/backend/workflows/workflow-github-store");
 const { WorkflowRunStore } = await import("../../../src/backend/workflows/workflow-run-store");

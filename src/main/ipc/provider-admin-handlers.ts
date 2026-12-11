@@ -103,8 +103,8 @@ import { PROVIDERS_V5_CAPABILITY, PROVIDERS_V5_ROUTES } from "@openbot/contracts
 import { PROVIDERS_V8_CAPABILITY, PROVIDERS_V8_ROUTES } from "@openbot/contracts/team-protocol/providers-v8";
 import { sourceText } from "@openbot/i18n/source";
 import { Cause, Effect, Exit, Fiber } from "effect";
-import { normalizePastedCode } from "../../backend/agent/cli-code-login";
-import { AgentLifecycleFailed, type AgentService } from "../../backend/agent-service";
+import { AgentLifecycleFailed, type AgentService } from "../../backend/agent/agent-service";
+import { normalizePastedCode } from "../../backend/agent/providers/cli-code-login";
 import { runCauseEffect } from "../../backend/effect-boundary";
 import type { CustomProviderChanges, PeerCustomProviderChanges } from "../custom-provider-changes";
 import type { LocalSignInPages } from "../local-sign-in-pages";

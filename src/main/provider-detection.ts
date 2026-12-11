@@ -13,8 +13,8 @@ import {
   sameCustomProviderOrigin,
 } from "@openbot/contracts/ipc";
 import { Context, Effect, Exit, Fiber, Layer, ManagedRuntime, Scope } from "effect";
-import { scanAcpAgents } from "../backend/acp-agent-scan";
-import type { CustomProviderConfig } from "../backend/opencode-config";
+import { scanAcpAgents } from "../backend/providers/acp/acp-agent-scan";
+import type { CustomProviderConfig } from "../backend/providers/opencode/opencode-config";
 import { ModelServerProbe, type ProbeError } from "./model-server-probe";
 import type { ModelReleaseCatalog } from "./model-visibility";
 

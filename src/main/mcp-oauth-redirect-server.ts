@@ -1,4 +1,4 @@
-import { MCP_OAUTH_CALLBACK_PATH } from "../backend/mcp-oauth-provider";
+import { MCP_OAUTH_CALLBACK_PATH } from "../backend/mcp/mcp-oauth-provider";
 import type { LanguageService } from "./language-service";
 import { type CallbackAnswer, startLoopbackCallbackServer } from "./loopback-callback-server";
 

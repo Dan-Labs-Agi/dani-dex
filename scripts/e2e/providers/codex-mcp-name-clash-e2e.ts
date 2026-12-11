@@ -9,9 +9,7 @@ import { CallToolRequestSchema, ListToolsRequestSchema } from "@modelcontextprot
 import type { McpServerConfig } from "@openbot/contracts/ipc";
 import type { DynamicRecord } from "@openbot/contracts/runtime-values";
 import { Effect, Result } from "effect";
-import { readCodexMcpConfig } from "../../../src/backend/agent/codex-mcp-config";
-import { CodexAppServerClient } from "../../../src/backend/app-server-client";
-import { resolveCodexCli } from "../../../src/backend/cli";
+import { readCodexMcpConfig } from "../../../src/backend/agent/providers/codex-mcp-config";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
 import {
   type CodexMcpServer,
@@ -21,8 +19,10 @@ import {
   codexThreadMcpServers,
   toMcpShapeFailed,
   usableMcpServers,
-} from "../../../src/backend/mcp-provider-shapes";
+} from "../../../src/backend/mcp/mcp-provider-shapes";
+import { resolveCodexCli } from "../../../src/backend/process/cli";
 import { decodeRecordResponse, getRecord, getString } from "../../../src/backend/protocol";
+import { CodexAppServerClient } from "../../../src/backend/providers/app-server-client";
 
 const OUT = resolve(import.meta.dirname, "../../../.openbot-build/codex-mcp-name-clash-e2e");
 const NL = String.fromCharCode(10);

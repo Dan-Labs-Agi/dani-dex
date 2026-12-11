@@ -50,13 +50,13 @@ import { TEAM_ABSENT_CAPABILITIES_HEADER, TEAM_PROTOCOL_V10 } from "@openbot/con
 import { createSyncClient, type SyncClient, type SyncLog } from "@openbot/team-client/sync-client";
 import { channelPageFromSync, conversationPageFromSync } from "@openbot/team-client/sync-pages";
 import { Effect } from "effect";
-import type { AgentBrowserHost } from "../../../src/backend/agent/turn-lifecycle";
-import { AgentService } from "../../../src/backend/agent-service";
-import { AgentStore } from "../../../src/backend/agent-store";
+import { AgentService } from "../../../src/backend/agent/agent-service";
+import type { AgentBrowserHost } from "../../../src/backend/agent/turns/turn-lifecycle";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
-import { MailboxStore } from "../../../src/backend/mailbox-store";
 import { OpenBotDatabase } from "../../../src/backend/openbot-database";
-import { SidebarLayoutStore } from "../../../src/backend/sidebar-layout-store";
+import { AgentStore } from "../../../src/backend/stores/agent-store";
+import { MailboxStore } from "../../../src/backend/stores/mailbox-store";
+import { SidebarLayoutStore } from "../../../src/backend/stores/sidebar-layout-store";
 import type { AgentAccessState } from "../../../src/main/agent-access-store";
 import type { TeamApiAgentAccess, TeamApiBrowser, TeamApiOptions } from "../../../src/main/team-api/dependencies";
 import { TeamApiServer } from "../../../src/main/team-api-server";

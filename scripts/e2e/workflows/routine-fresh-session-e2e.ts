@@ -16,7 +16,7 @@ import {
 } from "@openbot/contracts/ipc";
 import type { DynamicRecord } from "@openbot/contracts/runtime-values";
 import { Effect } from "effect";
-import type { AgentBrowserHost } from "../../../src/backend/agent/turn-lifecycle";
+import type { AgentBrowserHost } from "../../../src/backend/agent/turns/turn-lifecycle";
 import { getRecord, getString } from "../../../src/backend/protocol";
 
 const OUT = resolve(import.meta.dirname, "../../../.openbot-build/routine-fresh-session-e2e");
@@ -34,12 +34,12 @@ process.env.HERMES_HOME = join(home, ".hermes");
 process.env.OPENBOT_HERMES_PATH = fakeHermes;
 mkdirSync(home, { recursive: true });
 
-const { AgentService } = await import("../../../src/backend/agent-service");
-const { AgentStore } = await import("../../../src/backend/agent-store");
+const { AgentService } = await import("../../../src/backend/agent/agent-service");
+const { AgentStore } = await import("../../../src/backend/stores/agent-store");
 const { runCauseEffect } = await import("../../../src/backend/effect-boundary");
-const { MailboxStore } = await import("../../../src/backend/mailbox-store");
+const { MailboxStore } = await import("../../../src/backend/stores/mailbox-store");
 const { OpenBotDatabase } = await import("../../../src/backend/openbot-database");
-const { NO_PROVIDER_CREDENTIALS } = await import("../../../src/backend/provider-drivers");
+const { NO_PROVIDER_CREDENTIALS } = await import("../../../src/backend/providers/provider-drivers");
 const { installFakeAgent } = await import("../../provider-fakes/host");
 
 const BASE_TOKENS = 3_000;

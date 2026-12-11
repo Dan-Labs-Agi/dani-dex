@@ -20,8 +20,8 @@ import {
 } from "@openbot/contracts/ipc";
 import { isDynamicRecord, isString } from "@openbot/contracts/runtime-values";
 import { Clock, Effect, Result, Semaphore } from "effect";
-import { isMissingFileError } from "../backend/file-errors";
-import { OPENCODE_CONFINED_ENV } from "../backend/process-confinement";
+import { isMissingFileError } from "../backend/files/file-errors";
+import { OPENCODE_CONFINED_ENV } from "../backend/process/process-confinement";
 import { type PreferenceFileFailure, readPreferenceFile, writePreferenceFile } from "./preference-file";
 
 const SHORT_LIST = 12;

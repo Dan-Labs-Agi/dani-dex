@@ -6,8 +6,8 @@ import { join, resolve } from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import type { MailboxProjectionState } from "../../../src/backend/database/mailbox-projection";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
-import { MailboxStore } from "../../../src/backend/mailbox-store";
 import { OpenBotDatabase } from "../../../src/backend/openbot-database";
+import { MailboxStore } from "../../../src/backend/stores/mailbox-store";
 
 const OUT = resolve(import.meta.dirname, "../../../.openbot-build/mailbox-history-scale-e2e");
 const SIZES = (process.env.HISTORY_SIZES ?? "10000,70000").split(",").map(Number);

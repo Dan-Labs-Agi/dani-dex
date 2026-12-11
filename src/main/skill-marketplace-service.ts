@@ -34,9 +34,9 @@ import { isBoolean, isDynamicRecord, isNumber, isOneOf, isString } from "@openbo
 import { sourceText } from "@openbot/i18n/source";
 import { Cache, Effect, Exit, Result, Schema, Semaphore } from "effect";
 import { parse as parseYaml } from "yaml";
-import type { AgentLifecycleFailed } from "../backend/agent-service";
-import { isHeldTargetError, writeFileAtomically } from "../backend/atomic-json-file";
+import type { AgentLifecycleFailed } from "../backend/agent/agent-service";
 import { causeHelpers } from "../backend/effect-boundary";
+import { isHeldTargetError, writeFileAtomically } from "../backend/lib/atomic-json-file";
 import { toArrayBuffer } from "./agent-marketplace-service";
 import type { CentralAuthManager } from "./central-auth-manager";
 import type { GithubSkillSourceReader } from "./github-skill-source";

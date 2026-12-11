@@ -6,7 +6,7 @@ import { copyFile, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node
 import { tmpdir } from "node:os";
 import { basename, dirname, join } from "node:path";
 import { Effect } from "effect";
-import { AttachmentFiles } from "../../../src/backend/attachment-files";
+import { AttachmentFiles } from "../../../src/backend/files/attachment-files";
 
 const workspace = dirname(dirname(import.meta.filename));
 const artifactPath = join(workspace, ".openbot-build", "attachment-collision-e2e.json");
@@ -152,7 +152,7 @@ try {
       {
         ...report,
         head: execFileSync("git", ["rev-parse", "HEAD"], { cwd: workspace, encoding: "utf8" }).trim(),
-        implementationSha256: digest(await readFile(join(workspace, "src/backend/attachment-files.ts"))),
+        implementationSha256: digest(await readFile(join(workspace, "src/backend/files/attachment-files.ts"))),
       },
       null,
       2,

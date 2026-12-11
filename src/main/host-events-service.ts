@@ -26,18 +26,18 @@ import { sourceText } from "@openbot/i18n/source";
 import { createOpenBotLogger, registerSecretValue } from "@openbot/logging";
 import { RoutineInputError } from "@openbot/team-client/routine-schedule";
 import { Effect, Semaphore } from "effect";
-import { RoutineOperationFailed } from "../backend/agent/routine-scheduler";
+import type { AgentApiKeys } from "../backend/agent/agent-api-keys";
+import { RoutineOperationFailed } from "../backend/agent/routines/routine-scheduler";
 import {
   removeWebhookSecretKey,
   type WebhookRoutineWriter,
   webhookSecretKeyName,
-} from "../backend/agent/webhook-routine-tool";
-import type { AgentApiKeys } from "../backend/agent-api-keys";
+} from "../backend/agent/routines/webhook-routine-tool";
 import { causeHelpers } from "../backend/effect-boundary";
-import type { RoutineRecords } from "../backend/routine-records";
-import type { OwnedRoutineRecord, RoutineRecordInput, WebhookReceiveResult } from "../backend/routine-store";
-import type { WebhookRouteOwner } from "../backend/webhook-route-store";
-import { WEBHOOK_EVENT_TYPE_MAX_LENGTH } from "../backend/webhook-trigger";
+import type { RoutineRecords } from "../backend/routines/routine-records";
+import type { OwnedRoutineRecord, RoutineRecordInput, WebhookReceiveResult } from "../backend/routines/routine-store";
+import type { WebhookRouteOwner } from "../backend/routines/webhook-route-store";
+import { WEBHOOK_EVENT_TYPE_MAX_LENGTH } from "../backend/routines/webhook-trigger";
 import type { WorkflowWebhookDelivery, WorkflowWebhookResult } from "../backend/workflows/workflows";
 import {
   type HostEventsApi,

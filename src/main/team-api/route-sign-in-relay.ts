@@ -14,8 +14,8 @@ import {
   SIGN_IN_RELAY_ROUTES,
 } from "@openbot/contracts/team-protocol/sign-in-relay-v1";
 import { sourceText } from "@openbot/i18n/source";
-import { devinSignInPageRelayed } from "../../backend/acp-sign-in";
 import { runCauseEffect } from "../../backend/effect-boundary";
+import { devinSignInPageRelayed } from "../../backend/providers/acp/acp-sign-in";
 import { MCP_OAUTH_REDIRECT_URL } from "../deep-link-router";
 import { parseTestMcpServer } from "../ipc/mcp-inputs";
 import type {

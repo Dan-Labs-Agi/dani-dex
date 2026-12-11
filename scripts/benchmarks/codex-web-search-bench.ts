@@ -3,8 +3,8 @@ import { mkdtemp, realpath } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import type { DynamicRecord } from "@openbot/contracts/runtime-values";
-import { resolveCodexCli } from "../../src/backend/cli";
 import { runCauseEffect } from "../../src/backend/effect-boundary";
+import { resolveCodexCli } from "../../src/backend/process/cli";
 import { getRecord, getString, isRecord } from "../../src/backend/protocol";
 import {
   answerCatalogTool,

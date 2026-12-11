@@ -7,10 +7,10 @@ import { DatabaseSync } from "node:sqlite";
 import type { ConversationMessage } from "@openbot/contracts/ipc";
 import { type DynamicRecord, isDynamicRecord, isNumber } from "@openbot/contracts/runtime-values";
 import { Duration, Effect } from "effect";
-import { AgentStore } from "../../../src/backend/agent-store";
+import { compactThreadEvents } from "../../../src/backend/database/thread-event-compaction-run";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
 import { OpenBotDatabase, type ThreadEventCompactionBatch } from "../../../src/backend/openbot-database";
-import { compactThreadEvents } from "../../../src/backend/thread-event-compaction-run";
+import { AgentStore } from "../../../src/backend/stores/agent-store";
 
 const OUT = resolve(import.meta.dirname, "../../../.openbot-build/thread-event-compaction-large");
 const GIB = 1024 ** 3;

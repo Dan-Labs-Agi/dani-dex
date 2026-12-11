@@ -46,7 +46,7 @@
   !insertmacro openBotRemoveAppAboveInstallDirectory
 !macroend
 
-; dani-dex keeps the agent workspaces in %USERPROFILE%\dani-dex (`src/backend/agent-store.ts`) and its
+; dani-dex keeps the agent workspaces in %USERPROFILE%\dani-dex (`src/backend/stores/agent-store.ts`) and its
 ; user data in %APPDATA%\dani-dex (`app.setName` in `src/main/index.ts`). The uninstaller deletes the
 ; installation folder, and an update moves each file in it to a temporary folder that it then
 ; deletes. An installation folder must not be one of these folders or a folder that holds one.

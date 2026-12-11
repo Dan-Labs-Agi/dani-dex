@@ -2,10 +2,10 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { Effect, Result } from "effect";
 import { webContents } from "electron";
-import type { BrowserHost } from "../../../src/backend/browser-host";
+import type { BrowserHost } from "../../../src/backend/browser/browser-host";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
-import type { VaultLogin } from "../../../src/backend/password-vault";
-import { passwordVaultRouter } from "../../../src/backend/password-vault-router";
+import type { VaultLogin } from "../../../src/backend/vault/password-vault";
+import { passwordVaultRouter } from "../../../src/backend/vault/password-vault-router";
 import { BitwardenConnectorService } from "../../../src/main/bitwarden-connector-service";
 import { waitForPresentedFrame } from "../browser/browser-smoke-frames";
 

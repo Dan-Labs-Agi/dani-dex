@@ -72,9 +72,9 @@ import {
   Schema,
   Semaphore,
 } from "effect";
-import type { AgentService } from "../backend/agent-service";
-import type { ChannelService } from "../backend/channel-service";
-import type { TeamChatStore } from "../backend/team-chat-store";
+import type { AgentService } from "../backend/agent/agent-service";
+import type { ChannelService } from "../backend/channels/channel-service";
+import type { TeamChatStore } from "../backend/stores/team-chat-store";
 import type { AgentAccessStore } from "./agent-access-store";
 import { type AgentNotificationLevelStore, OWNER_NOTIFICATION_KEY } from "./agent-notification-level-store";
 import { BrowserViewGateway } from "./browser-view-gateway";

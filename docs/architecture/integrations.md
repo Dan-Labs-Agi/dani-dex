@@ -25,16 +25,16 @@ computer of the user who signs in. A sign-in uses one of these kinds:
 | Pasted code | Claude on Linux (`cli` / `paste`), Cursor (`cli` / `link`) | The page shows a code, and the user pastes it into dani-dex. | The host starts it and the client takes the code (`providers-v3` to `providers-v5`). |
 | CLI-owned browser login | Claude (`auth login`), Codex, Gemini (`acp-authenticate`) | The provider's CLI opens the browser and takes its own callback. | The relay (`provider/start`): the host captures the page, and the client sends the callback query to the CLI's listener on the host. Grok, Cursor and Cline: a code kind. Mistral: the host takes the page from Vibe (`acp-delegated`) and the client shows it as a link (`providers-v8` with `mistral-code-sign-in-v1`). |
 | Deep link | Slack, Discord (`openbot://slack-workspace`, `openbot://discord-guild`), MCP fallback (`openbot://mcp-auth`) | A hosted page ends in an `openbot://` link, which reaches only the computer that opened it. | Slack and Discord: `connectors-v1`. The client sends the sealed grant on to the host that started the install. The browser client gets the grant from a return page of its own origin (`web-messaging-install.ts`). |
-| Terminal | Pi | dani-dex opens the CLI in a terminal on the host ([`provider-terminal-login.ts`](../../src/backend/provider-terminal-login.ts)). | Sign in on the host. |
+| Terminal | Pi | dani-dex opens the CLI in a terminal on the host ([`provider-terminal-login.ts`](../../src/backend/providers/provider-terminal-login.ts)). | Sign in on the host. |
 | Key or local session | API keys, 1Password, Bitwarden, Proton Pass | The user types a key or gives a CLI session. Proton Pass also signs in on Proton's web page. | Keys go to the host over the encrypted channel. Vault approval stays on the host. A Bitwarden session key works only on the computer that made it; a joined server gets an API key and the master password. Proton Pass: `password-managers-v1`; the client opens the host's sign-in page. |
 
 The sign-in kinds of providers are in `ProviderSignIn` and `ProviderCodeSignIn` in
-[`provider-drivers.ts`](../../src/backend/provider-drivers.ts). The kinds of applications are the
+[`provider-drivers.ts`](../../src/backend/providers/provider-drivers.ts). The kinds of applications are the
 `auth` kinds of a catalog entry: `link`, `key` and `local`.
 
 ### How an MCP sign-in renews and ends
 
-`McpOAuth` ([`mcp-oauth-provider.ts`](../../src/backend/mcp-oauth-provider.ts)) renews a token
+`McpOAuth` ([`mcp-oauth-provider.ts`](../../src/backend/mcp/mcp-oauth-provider.ts)) renews a token
 before a thread start or a test, with no browser. The renewal calls `refreshAuthorization` of the
 SDK, not `auth()`, so it never registers a new client. The answer of the token endpoint sets what
 stays:
@@ -139,7 +139,7 @@ list hold 100 rows when both peers send it. The rows and the requests keep their
 ### How an agent reaches a signed-in MCP server
 
 An agent never gets an OAuth token. `McpGateway.endpoint` gives a provider a route of
-`McpOAuthProxy` ([`mcp-oauth-proxy.ts`](../../src/backend/mcp-oauth-proxy.ts)) for each http row
+`McpOAuthProxy` ([`mcp-oauth-proxy.ts`](../../src/backend/mcp/mcp-oauth-proxy.ts)) for each http row
 that has a sign-in on this computer, or a sign-in that the server ended, and no `Authorization`
 header that the user typed. The GitHub row keeps its own proxy. Other rows, stdio rows and the Test
 probe are not changed.
@@ -227,7 +227,7 @@ POST complete {flowId, query} ----------------> check state, give code to McpOAu
 | Paste dialog | `McpSignInRelayDialog` in [`packages/ui/src/features/settings/McpSignInPage.tsx`](../../packages/ui/src/features/settings/McpSignInPage.tsx) |
 | Browser client (paste only) | [`src/renderer/src/features/web-client/web-server-settings.ts`](../../src/renderer/src/features/web-client/web-server-settings.ts) |
 | Marketplace | [`src/renderer/src/features/settings/marketplace-controller.ts`](../../src/renderer/src/features/settings/marketplace-controller.ts), [`web-marketplace.ts`](../../src/renderer/src/features/web-client/web-marketplace.ts) |
-| Provider page capture on the host (`BROWSER` command, ACP link) | [`src/backend/agent/browser-capture.ts`](../../src/backend/agent/browser-capture.ts), [`src/main/provider-host-sign-ins.ts`](../../src/main/provider-host-sign-ins.ts) |
+| Provider page capture on the host (`BROWSER` command, ACP link) | [`src/backend/agent/browser/browser-capture.ts`](../../src/backend/agent/browser/browser-capture.ts), [`src/main/provider-host-sign-ins.ts`](../../src/main/provider-host-sign-ins.ts) |
 | Provider Connect on a joined server | [`src/main/ipc/provider-admin-handlers.ts`](../../src/main/ipc/provider-admin-handlers.ts), [`web-provider-relay.ts`](../../src/renderer/src/features/web-client/web-provider-relay.ts) |
 | Agent links (`agent:open-message-link`, `agent:paste-message-link`, `agent:cancel-message-link`) | [`src/main/message-link-relay.ts`](../../src/main/message-link-relay.ts), [`web-message-link-relay.ts`](../../src/renderer/src/features/web-client/web-message-link-relay.ts) |
 
@@ -312,19 +312,19 @@ other places.
    other fields. The table uses `satisfies Record<AgentProviderId, ...>`, so a missing row does not
    compile. Do not add to `AGENT_IDS_RESERVED_AT_RELEASE`: it is frozen.
 2. **Driver.** Add a row to `BUILT_IN_PROVIDER_DRIVERS` in
-   [`src/backend/provider-drivers.ts`](../../src/backend/provider-drivers.ts). Choose the sign-in:
+   [`src/backend/providers/provider-drivers.ts`](../../src/backend/providers/provider-drivers.ts). Choose the sign-in:
    - `signIn`: `browser`, `cli-command`, `external`, `terminal`, `muse-device` or `acp-authenticate`.
    - `codeSignIn` (optional): `codex-device`, `muse-device`, or `cli` with flow `device`, `paste`
      or `link`. A code sign-in is what lets a joined server sign in today.
    The dispatch is `#signIn` and `#startProviderCode` in
-   [`provider-runtime.ts`](../../src/backend/agent/provider-runtime.ts). Reuse the helpers:
-   [`acp-sign-in.ts`](../../src/backend/acp-sign-in.ts),
-   [`cli-code-login.ts`](../../src/backend/agent/cli-code-login.ts),
-   [`codex-login.ts`](../../src/backend/agent/codex-login.ts) and
-   [`provider-terminal-login.ts`](../../src/backend/provider-terminal-login.ts).
-3. **Backend.** `resolve<X>Cli` in `src/backend/cli.ts`, the state paths in
-   `src/backend/process-confinement.ts`, `providerLabel` in `src/backend/agent/thread-items.ts` and
-   `src/backend/agent/provider-diagnostics.ts`.
+   [`provider-runtime.ts`](../../src/backend/agent/providers/provider-runtime.ts). Reuse the helpers:
+   [`acp-sign-in.ts`](../../src/backend/providers/acp/acp-sign-in.ts),
+   [`cli-code-login.ts`](../../src/backend/agent/providers/cli-code-login.ts),
+   [`codex-login.ts`](../../src/backend/agent/providers/codex-login.ts) and
+   [`provider-terminal-login.ts`](../../src/backend/providers/provider-terminal-login.ts).
+3. **Backend.** `resolve<X>Cli` in `src/backend/process/cli.ts`, the state paths in
+   `src/backend/process/process-confinement.ts`, `providerLabel` in `src/backend/agent/conversation/thread-items.ts` and
+   `src/backend/agent/providers/provider-diagnostics.ts`.
 4. **Managed runtime** (when dani-dex installs the CLI): `native-runtime.lock.json`,
    `scripts/build/agent-runtime-lock.ts`, and `src/main/provider-runtime-descriptors.ts`,
    `provider-runtime-releases.ts` and `provider-runtime-manager.ts`.
@@ -352,7 +352,7 @@ other places.
    `changelog.d/<branch>.md` file.
 
 **Worked example: Codex browser sign-in.** The driver row uses `signIn: { kind: "browser" }`.
-`CodexLoginFlow.startBrowser` in [`codex-login.ts`](../../src/backend/agent/codex-login.ts) asks the
+`CodexLoginFlow.startBrowser` in [`codex-login.ts`](../../src/backend/agent/providers/codex-login.ts) asks the
 Codex app-server for `account/login/start`, gets `authUrl`, and opens it with `openExternal`. The
 Codex CLI takes the loopback callback by itself. For another computer, the row also has
 `codeSignIn: { kind: "codex-device" }`: the host starts a device code, and the client shows it.
@@ -366,7 +366,7 @@ To relay a new provider, add it to `SIGN_IN_RELAY_PROVIDERS` before the capabili
 the host its page:
 
 - A CLI that honors `BROWSER`: run it with `captureBrowser` from
-  [`browser-capture.ts`](../../src/backend/agent/browser-capture.ts). Claude does this.
+  [`browser-capture.ts`](../../src/backend/agent/browser/browser-capture.ts). Claude does this.
 - An ACP agent that prints its link: the `acp-authenticate` capture. Gemini does this.
 - A CLI that returns the page address, such as the Codex app-server: give it to `openPage`.
 
@@ -384,7 +384,7 @@ is one folder per plugin in [`marketplace/plugin-catalog/`](../../marketplace/pl
 2. Each app has a `server`: `http` with a `url`, or `stdio` with a `command` and `args`. Its `auth`
    names how the user connects:
    - `link`: a browser sign-in. dani-dex is the OAuth client (`McpOAuth` in
-     [`mcp-oauth-provider.ts`](../../src/backend/mcp-oauth-provider.ts)): discovery, dynamic
+     [`mcp-oauth-provider.ts`](../../src/backend/mcp/mcp-oauth-provider.ts)): discovery, dynamic
      registration or a client metadata document, PKCE and refresh. The tokens stay in encrypted
      storage. No bridge program.
    - `key`: one or two fields that go into a `header` (http) or an `env` value (stdio).
@@ -434,7 +434,7 @@ loopback address has another port, and a server that compares ports refuses it.
 
 A server that registers only the clients it approved, and that approved dani-dex's own app, gets a
 **built-in client** (`BUILT_IN_MCP_CLIENTS` in
-[`mcp-oauth-provider.ts`](../../src/backend/mcp-oauth-provider.ts)), chosen by the MCP server
+[`mcp-oauth-provider.ts`](../../src/backend/mcp/mcp-oauth-provider.ts)), chosen by the MCP server
 address and the issuer that discovery finds. Both must match: any server can name an issuer in its
 metadata, and the token goes to the server that asked for it. Meta Ads (`https://www.facebook.com/ads`) is one: its registration endpoint answers
 "Dynamic registration is not available for this client", and it refuses every `http` redirect,
@@ -848,7 +848,7 @@ The extension is a remote client, so no new data channel is necessary:
   session, waits at most 120 s (the person's approval included), and stops waiting when the tool call
   is cancelled. A command that the contract decoder refuses never leaves the host, because the client
   closes its event stream on a malformed event.
-- **Tools** (`src/backend/agent/client-browser-tools.ts`). A shared tab has the id
+- **Tools** (`src/backend/agent/browser/client-browser-tools.ts`). A shared tab has the id
   `chrome:<member key>:<Chrome key>:<tab id>`; the member key is a short hash of the member id, and the
   Chrome key a short hash of the session that shares the tab, so a command reaches only the Chrome that
   listed the tab (else `not-found`). Only a turn with a message from a session that shares Chrome tabs

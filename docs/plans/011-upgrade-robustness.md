@@ -259,7 +259,7 @@ database.
 
 ### 5. Versioned JSON stores and agent-data database version
 
-Evidence: `src/backend/sidebar-layout-store.ts` renames an unknown version to `.corrupt-<time>` and
+Evidence: `src/backend/stores/sidebar-layout-store.ts` renames an unknown version to `.corrupt-<time>` and
 uses the default layout, so a downgrade loses the layout. `src/backend/agent-data/agent-tables.ts`
 creates `openbot_metadata` with no schema version.
 
@@ -269,7 +269,7 @@ the agent-data database.
 
 ### 6. Database instances and version comparison
 
-Evidence: `src/backend/mailbox-store.ts` and `src/backend/agent-store.ts` default to
+Evidence: `src/backend/stores/mailbox-store.ts` and `src/backend/stores/agent-store.ts` default to
 `new OpenBotDatabase(userDataPath)`. Four release comparators differ: `update-service.ts`
 `isNewerRelease`, `host-release-service.ts` `newerRelease`, `packages/contracts/src/mobile-features.ts`
 `isNewerMobileVersion`, and `newer()` in `scripts/hosting/openbot-hosted-update`.

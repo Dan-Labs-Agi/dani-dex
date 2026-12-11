@@ -8,18 +8,18 @@ import {
   checkAgentFolders,
   codexSandboxConfig,
   workspaceWritableRoots,
-} from "../../../src/backend/agent/workspace-sandbox";
-import type { AgentClient } from "../../../src/backend/agent-client";
-import { ClaudeAgentClient } from "../../../src/backend/claude-client";
-import { claudeWorkspaceSandbox } from "../../../src/backend/claude-workspace-sandbox";
-import { resolveClaudeCli, resolveCodexCli } from "../../../src/backend/cli";
+} from "../../../src/backend/agent/instructions/workspace-sandbox";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
+import { resolveClaudeCli, resolveCodexCli } from "../../../src/backend/process/cli";
 import {
   decodeRecordResponse,
   decodeThreadResponse,
   decodeTurnResponse,
   isRecord,
 } from "../../../src/backend/protocol";
+import type { AgentClient } from "../../../src/backend/providers/agent-client";
+import { ClaudeAgentClient } from "../../../src/backend/providers/claude/claude-client";
+import { claudeWorkspaceSandbox } from "../../../src/backend/providers/claude/claude-workspace-sandbox";
 
 type WriteResult = { tool: string; target: Target; path: string; written: boolean; output: string };
 type Expectation = { name: string; expected: boolean; actual: boolean };

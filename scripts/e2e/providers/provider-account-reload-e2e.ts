@@ -6,15 +6,15 @@ import { join, resolve } from "node:path";
 import { agentProviderName, type ProviderAccountState, type ProviderAccountStatus } from "@openbot/contracts/ipc";
 import { sourceText } from "@openbot/i18n/source";
 import { Effect } from "effect";
-import { ConversationRuntime } from "../../../src/backend/agent/conversation-runtime";
-import { ProviderAccountStore } from "../../../src/backend/agent/provider-account-store";
-import { ProviderRuntime } from "../../../src/backend/agent/provider-runtime";
-import { AgentStore } from "../../../src/backend/agent-store";
-import { CodexAppServerClient } from "../../../src/backend/app-server-client";
-import { ClaudeAgentClient } from "../../../src/backend/claude-client";
+import { ConversationRuntime } from "../../../src/backend/agent/conversation/conversation-runtime";
+import { ProviderAccountStore } from "../../../src/backend/agent/providers/provider-account-store";
+import { ProviderRuntime } from "../../../src/backend/agent/providers/provider-runtime";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
 import { OpenBotDatabase } from "../../../src/backend/openbot-database";
-import { BUILT_IN_PROVIDER_DRIVERS, NO_PROVIDER_CREDENTIALS } from "../../../src/backend/provider-drivers";
+import { CodexAppServerClient } from "../../../src/backend/providers/app-server-client";
+import { ClaudeAgentClient } from "../../../src/backend/providers/claude/claude-client";
+import { BUILT_IN_PROVIDER_DRIVERS, NO_PROVIDER_CREDENTIALS } from "../../../src/backend/providers/provider-drivers";
+import { AgentStore } from "../../../src/backend/stores/agent-store";
 
 export async function checkProviderAccountReload(): Promise<void> {
   const OUT = resolve(import.meta.dirname, "../../../.openbot-build/provider-update-busy-e2e");

@@ -2,7 +2,7 @@ import { spawn } from "node:child_process";
 import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createOpenBotLogger } from "@openbot/logging";
-import { cliSpawnTarget } from "../../src/backend/cli";
+import { cliSpawnTarget } from "../../src/backend/process/cli";
 import { resolvePackageBin } from "../build/package-bin";
 import { withoutElectronRuntimeFlags } from "../lib/electron-spawn-env";
 

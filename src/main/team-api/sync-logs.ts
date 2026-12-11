@@ -23,7 +23,7 @@ import {
   type ConversationPageMeta,
 } from "@openbot/contracts/team-protocol/sync-logs";
 import { SYNC_LIMITS, type SyncLogReference, type SyncLogRow } from "@openbot/contracts/team-protocol/sync-v1";
-import type { ChannelService } from "../../backend/channel-service";
+import type { ChannelService } from "../../backend/channels/channel-service";
 import { conversationMarkerSqlFilter } from "../../backend/database/conversation-queries";
 import {
   databaseRow,

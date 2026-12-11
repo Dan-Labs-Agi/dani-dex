@@ -29,8 +29,8 @@ import {
 } from "@openbot/contracts/team-protocol/v7-webrtc-adapter";
 import { Effect } from "effect";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
-import { MailboxStore } from "../../../src/backend/mailbox-store";
 import { OpenBotDatabase } from "../../../src/backend/openbot-database";
+import { MailboxStore } from "../../../src/backend/stores/mailbox-store";
 import { HttpError } from "../../../src/main/team-api/http-error";
 import type { TeamApiRequestContext } from "../../../src/main/team-api/request-context";
 import { requestCapabilities, requestProtocol } from "../../../src/main/team-api/request-helpers";

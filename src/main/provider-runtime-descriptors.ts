@@ -18,6 +18,7 @@ import { isDynamicRecord } from "@openbot/contracts/runtime-values";
 import { sourceText } from "@openbot/i18n/source";
 import { Effect } from "effect";
 import type { AgentRuntimeLock } from "../../scripts/build/agent-runtime-lock";
+import { sha256File } from "../backend/files/file-hash";
 import {
   CURSOR_MANIFEST,
   parseBunVersion,
@@ -29,8 +30,7 @@ import {
   parseKilocodeVersion,
   parseKimiVersion,
   parseOpencodeVersion,
-} from "../backend/cli";
-import { sha256File } from "../backend/file-hash";
+} from "../backend/process/cli";
 import { nativeProviderRuntime } from "./native-provider-runtime";
 import { assertSafeArchive, extractArchive, extractZipTree, rejectNonRegularFiles } from "./provider-runtime-archive";
 import { ProviderRuntimeFailure, runtimeIO, runtimeSync } from "./provider-runtime-effects";

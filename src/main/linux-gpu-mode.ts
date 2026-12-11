@@ -3,7 +3,7 @@ import { dirname, join } from "node:path";
 import { isDynamicRecord, isString } from "@openbot/contracts/runtime-values";
 import { createOpenBotLogger, toLogValue } from "@openbot/logging";
 import { app, type Details, powerMonitor } from "electron";
-import { isMissingFileError } from "../backend/file-errors";
+import { isMissingFileError } from "../backend/files/file-errors";
 import { countCrashDumps } from "./run-marker";
 
 const GPU_START_FILE = "gpu-start.json";

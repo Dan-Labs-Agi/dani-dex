@@ -1,7 +1,7 @@
 import { connect, isIP, type Socket } from "node:net";
 import type { BrowserEgressRefusal } from "@openbot/contracts/team-protocol/browser-egress-v1";
 import { Effect } from "effect";
-import { isPublicAddress, systemAddressLookup } from "../backend/network-address";
+import { isPublicAddress, systemAddressLookup } from "../backend/lib/network-address";
 import { BrowserEgressMux, type BrowserEgressRequest } from "./browser-egress-mux";
 import type { TeamWebRtcBridge } from "./team-webrtc-bridge";
 

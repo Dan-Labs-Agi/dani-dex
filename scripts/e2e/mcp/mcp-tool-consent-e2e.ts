@@ -5,9 +5,8 @@ import { join, resolve } from "node:path";
 import type { AgentEvent, AgentPromptQuestion, ConversationSnapshot } from "@openbot/contracts/ipc";
 import { Effect } from "effect";
 import { AttentionRegistry } from "../../../src/backend/agent/attention-registry";
-import { CodexAppServerClient } from "../../../src/backend/app-server-client";
-import { resolveCodexCli } from "../../../src/backend/cli";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
+import { resolveCodexCli } from "../../../src/backend/process/cli";
 import {
   type AppServerNotification,
   decodeRecordResponse,
@@ -16,6 +15,7 @@ import {
   getString,
   type RequestId,
 } from "../../../src/backend/protocol";
+import { CodexAppServerClient } from "../../../src/backend/providers/app-server-client";
 import { ApprovalAutomation } from "../../../src/main/approval-automation-store";
 
 const OUT = resolve(import.meta.dirname, "../../../.openbot-build/mcp-tool-consent-e2e");

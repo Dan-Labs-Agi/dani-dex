@@ -12,8 +12,8 @@ import {
 } from "@openbot/contracts/ipc";
 import { isOneOf, isString } from "@openbot/contracts/runtime-values";
 import { sourceText } from "@openbot/i18n/source";
+import { EXTERNAL_EVENT_END, EXTERNAL_EVENT_START } from "../routines/webhook-trigger";
 import { extractJsonObject, StructuredOutputError } from "../structured-output";
-import { EXTERNAL_EVENT_END, EXTERNAL_EVENT_START } from "../webhook-trigger";
 import { githubObjectKey, githubTriggerRepositories } from "./github-matching";
 import {
   GITHUB_BODY_LIMIT,

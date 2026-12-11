@@ -493,7 +493,7 @@ done and the agent must not start again from the wrong page. When the final snap
 the last step, the result keeps the script's value and log. It has `snapshotError`, or the
 `user_control` status when a person took the tab.
 
-The script runs in a QuickJS WebAssembly sandbox (`src/backend/browser-script.ts`), not in
+The script runs in a QuickJS WebAssembly sandbox (`src/backend/browser/browser-script.ts`), not in
 `node:vm`, because the backend process holds the vault. The sandbox has no modules, network, files,
 timers, or process. Its limits are 64 MiB of memory, a 1 MiB stack, 200 steps, and a total deadline
 of `timeoutMs` (default 60 seconds, at most 120 seconds). An interrupt handler stops a script that
@@ -668,7 +668,7 @@ again, because a reload could send a form again or lose the work of the person.
 ### Location requests
 
 A page that asks for the location (`geolocation`) waits for a person. `BrowserLocationRequests`
-(`src/backend/browser-location.ts`) keeps one pending request for each tab, and `BrowserTab`
+(`src/backend/browser/browser-location.ts`) keeps one pending request for each tab, and `BrowserTab`
 carries it as `permissionRequest` (`{ id, origin, permission: "geolocation" }`). The chat of the
 agent that owns the tab, and the phone (browser screen and chat), show "<site> wants to know your
 location" with Block, Allow always and Allow. The browser panel and the detached browser window do not show it, and

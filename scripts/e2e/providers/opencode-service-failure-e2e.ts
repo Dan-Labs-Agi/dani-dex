@@ -4,18 +4,18 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { sourceText } from "@openbot/i18n/source";
 import { Effect } from "effect";
-import { ConversationRuntime } from "../../../src/backend/agent/conversation-runtime";
-import { ProviderRuntime } from "../../../src/backend/agent/provider-runtime";
-import type { AgentClient } from "../../../src/backend/agent-client";
-import { AgentStore } from "../../../src/backend/agent-store";
-import type { AgentCliInfo } from "../../../src/backend/cli";
+import { ConversationRuntime } from "../../../src/backend/agent/conversation/conversation-runtime";
+import { ProviderRuntime } from "../../../src/backend/agent/providers/provider-runtime";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
 import { OpenBotDatabase } from "../../../src/backend/openbot-database";
+import type { AgentCliInfo } from "../../../src/backend/process/cli";
+import type { AgentClient } from "../../../src/backend/providers/agent-client";
 import {
   BUILT_IN_PROVIDER_DRIVERS,
   NO_PROVIDER_CREDENTIALS,
   requireProviderDriver,
-} from "../../../src/backend/provider-drivers";
+} from "../../../src/backend/providers/provider-drivers";
+import { AgentStore } from "../../../src/backend/stores/agent-store";
 import { installFakeAgent, readJsonl, runTurn, startThread, stopClients } from "../../provider-fakes/host";
 
 const OUT = resolve(import.meta.dirname, "../../../.openbot-build/opencode-service-failure-e2e");

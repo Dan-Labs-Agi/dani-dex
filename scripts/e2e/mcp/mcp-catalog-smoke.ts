@@ -11,8 +11,8 @@ import type { FetchLike, Transport } from "@modelcontextprotocol/sdk/shared/tran
 import { LATEST_PROTOCOL_VERSION } from "@modelcontextprotocol/sdk/types.js";
 import { createOpenBotLogger, toLogValue } from "@openbot/logging";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
-import { secureOAuthFetch } from "../../../src/backend/mcp-oauth-provider";
-import { hostAddresses, isPublicAddress, systemAddressLookup } from "../../../src/backend/network-address";
+import { hostAddresses, isPublicAddress, systemAddressLookup } from "../../../src/backend/lib/network-address";
+import { secureOAuthFetch } from "../../../src/backend/mcp/mcp-oauth-provider";
 import { defaultPluginCatalogPaths, loadPluginCatalog, type PluginApp } from "../../build/build-plugin-catalog";
 
 const OUT = resolve(import.meta.dirname, "../../../.openbot-build/mcp-catalog-smoke");

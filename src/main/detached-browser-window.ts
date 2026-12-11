@@ -6,7 +6,7 @@ import type {
 } from "@openbot/contracts/ipc";
 import { Effect, Schema } from "effect";
 import { BrowserWindow, screen } from "electron";
-import type { BrowserHost } from "../backend/browser-host";
+import type { BrowserHost } from "../backend/browser/browser-host";
 import { causeHelpers } from "../backend/effect-boundary";
 import {
   DETACHED_BROWSER_MIN_HEIGHT,

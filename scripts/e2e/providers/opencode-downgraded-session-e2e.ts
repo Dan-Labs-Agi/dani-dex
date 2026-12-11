@@ -3,11 +3,11 @@ import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { sourceText } from "@openbot/i18n/source";
-import { isMissingProviderSessionError } from "../../../src/backend/agent/thread-items";
-import type { AgentClient } from "../../../src/backend/agent-client";
-import type { AgentCliInfo } from "../../../src/backend/cli";
+import { isMissingProviderSessionError } from "../../../src/backend/agent/conversation/thread-items";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
-import { NO_PROVIDER_CREDENTIALS, requireProviderDriver } from "../../../src/backend/provider-drivers";
+import type { AgentCliInfo } from "../../../src/backend/process/cli";
+import type { AgentClient } from "../../../src/backend/providers/agent-client";
+import { NO_PROVIDER_CREDENTIALS, requireProviderDriver } from "../../../src/backend/providers/provider-drivers";
 import { installFakeAgent, readJsonl, stopClients } from "../../provider-fakes/host";
 
 const OUT = resolve(import.meta.dirname, "../../../.openbot-build/opencode-downgraded-session-e2e");

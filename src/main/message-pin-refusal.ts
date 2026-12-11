@@ -1,7 +1,7 @@
 import type { PinnedMessagesSnapshot } from "@openbot/contracts/ipc";
 import { sourceText } from "@openbot/i18n/source";
 import { Effect, Result } from "effect";
-import { MessagePinRefused } from "../backend/message-pins";
+import { MessagePinRefused } from "../backend/conversations/message-pins";
 
 type MessagePinRefusal = MessagePinRefused["reason"];
 

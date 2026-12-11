@@ -26,10 +26,10 @@ import { sourceText } from "@openbot/i18n/source";
 import { createOpenBotLogger } from "@openbot/logging";
 import { Deferred, Effect, Schema, Semaphore } from "effect";
 import { z } from "zod";
-import type { ConversationRuntime } from "../agent/conversation-runtime";
-import { TASK_REPORT_CUT_MARK, type TaskReportState, visualReplyMessageId } from "../agent/delivery-content";
-import type { TaskLanes } from "../agent/drain-lane-activity";
-import { type OpenBotToolResponse, openBotToolFailure, openBotToolResult } from "../agent/routine-tools";
+import type { ConversationRuntime } from "../agent/conversation/conversation-runtime";
+import { TASK_REPORT_CUT_MARK, type TaskReportState, visualReplyMessageId } from "../agent/delivery/delivery-content";
+import type { TaskLanes } from "../agent/delivery/drain-lane-activity";
+import { type OpenBotToolResponse, openBotToolFailure, openBotToolResult } from "../agent/routines/routine-tools";
 import {
   type AgentThreadOrigin,
   type AgentThreadRecord,
@@ -37,9 +37,9 @@ import {
   copyBranchMessages,
   type ThreadListPosition,
 } from "../agent-threads/agent-thread-store";
-import type { MailboxStore, TaskWork } from "../mailbox-store";
+import { storedSync } from "../database/stored-state-effects";
 import type { DynamicToolCallParams } from "../protocol";
-import { storedSync } from "../stored-state-effects";
+import type { MailboxStore, TaskWork } from "../stores/mailbox-store";
 
 const logger = createOpenBotLogger("agent-tasks");
 

@@ -3,10 +3,10 @@ import { readdir, rm, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { basename, join } from "node:path";
 import { type Options, query, type SDKMessage } from "@anthropic-ai/claude-agent-sdk";
-import { ClaudeAgentClient } from "../../../src/backend/claude-client";
-import type { ClaudeCliInfo } from "../../../src/backend/cli";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
+import type { ClaudeCliInfo } from "../../../src/backend/process/cli";
 import { type AppServerNotification, getRecord, getString } from "../../../src/backend/protocol";
+import { ClaudeAgentClient } from "../../../src/backend/providers/claude/claude-client";
 
 export function observedQuery(
   onMessage: (message: SDKMessage) => void,

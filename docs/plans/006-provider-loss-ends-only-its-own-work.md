@@ -6,7 +6,7 @@
 > improvise. When done, set the state of this plan in `docs/plans/README.md`.
 >
 > **Drift check (run first)**:
-> `git diff --stat ac4880d86..HEAD -- src/backend/agent-service.ts src/backend/agent/context-compaction.ts src/backend/agent/turn-lifecycle.ts src/backend/agent/provider-runtime.ts src/backend/browser-control-sessions.ts`
+> `git diff --stat ac4880d86..HEAD -- src/backend/agent/agent-service.ts src/backend/agent/instructions/context-compaction.ts src/backend/agent/turns/turn-lifecycle.ts src/backend/agent/providers/provider-runtime.ts src/backend/browser/browser-control-sessions.ts`
 > If one of these files changed, compare the "Current state" excerpts with the
 > live code. On a mismatch, STOP.
 
@@ -42,7 +42,7 @@ scoped work with `this.#compaction.clientEnded(client)`. This plan makes
 
 ## Current state
 
-- `src/backend/agent-service.ts:588-600` — the hook:
+- `src/backend/agent/agent-service.ts:588-600` — the hook:
   ```ts
   onProviderLost: (client) => {
     this.#boot.orphanDeliveriesOf(client.provider, (agentId) => this.#providers.runsOnOwnProcess(agentId));
@@ -58,16 +58,16 @@ scoped work with `this.#compaction.clientEnded(client)`. This plan makes
     );
   },
   ```
-- `src/backend/agent-service.ts:601-616` — the sibling hooks call
+- `src/backend/agent/agent-service.ts:601-616` — the sibling hooks call
   `this.#compaction.clientEnded(client)` and `yield* this.#turn.interruptTurnsOf(client, ...)`.
   They do not call `clearControls`.
-- `src/backend/agent-service.ts:3114` — `stop()` calls `this.#browser.clearControls()`.
+- `src/backend/agent/agent-service.ts:3114` — `stop()` calls `this.#browser.clearControls()`.
   That call is correct (shutdown). Do not change it. `dispose()` of the compaction
   on shutdown (near line 3092) is also correct.
-- `src/backend/agent/provider-runtime.ts:2937-2944` — `#handleExit(client, error)` is
+- `src/backend/agent/providers/provider-runtime.ts:2937-2944` — `#handleExit(client, error)` is
   the only caller of `onProviderLost`. It runs only for the shared client of a
   provider (`this.#clients.get(client.provider) === client`).
-- `src/backend/agent/context-compaction.ts:377-386` — the scoped release:
+- `src/backend/agent/instructions/context-compaction.ts:377-386` — the scoped release:
   ```ts
   /** The client stopped or exited, so the compactions and refusals it held end with it. */
   clientEnded(client: AgentClient): void {
@@ -82,13 +82,13 @@ scoped work with `this.#compaction.clientEnded(client)`. This plan makes
   ```
   `dispose()` at lines 388-400 clears every map and sends no event.
   `mayDrain(agentId)` at line 185 is `!this.#compactingAgents.has(agentId) && !this.#refusals.has(agentId)`.
-- `src/backend/agent/turn-lifecycle.ts:283-307` — `interruptTurnsOf(client, { keepRecoverable })`.
+- `src/backend/agent/turns/turn-lifecycle.ts:283-307` — `interruptTurnsOf(client, { keepRecoverable })`.
   For each running turn of `client` it either skips the turn (`continue`) when a
   delivery of the turn is `starting` or `running` and `keepRecoverable` is set,
   or completes the turn as `interrupted`. A completed turn calls
   `this.#browser.endControl(this.#conversation.publicThreadId(agentId, threadId), turnId)`
   (line 696). A skipped turn does not, so its control session stays.
-- `src/backend/browser-control-sessions.ts:30-46` — `end(threadId, turnId)` removes one
+- `src/backend/browser/browser-control-sessions.ts:30-46` — `end(threadId, turnId)` removes one
   session; `clear()` removes all. Sessions are keyed by public thread and turn,
   not by client.
 - Test exemplar: `scripts/e2e/providers/codex-compaction-queue-e2e.ts` (320 lines). It sets
@@ -108,7 +108,7 @@ scoped work with `this.#compaction.clientEnded(client)`. This plan makes
 | Install (fresh worktree only) | `bun install --frozen-lockfile` | exit 0 |
 | New E2E | `bun scripts/e2e/providers/provider-loss-scope-e2e.ts` | exit 0, report `"passed": true` |
 | Existing E2E | `bun scripts/e2e/providers/codex-compaction-queue-e2e.ts` | exit 0 |
-| Related tests | `bun run test:related -- src/backend/agent-service.ts` | exit 0 |
+| Related tests | `bun run test:related -- src/backend/agent/agent-service.ts` | exit 0 |
 | Typecheck | `bun run typecheck:node` | exit 0 |
 | Lint changed files | `biome check --write --max-diagnostics=none <changed paths>` | exit 0 |
 
@@ -117,8 +117,8 @@ Do not run `bun run typecheck`, builds or full suites.
 ## Scope
 
 **In scope**:
-- `src/backend/agent-service.ts` (`onProviderLost` only)
-- `src/backend/agent/turn-lifecycle.ts` (`interruptTurnsOf` only)
+- `src/backend/agent/agent-service.ts` (`onProviderLost` only)
+- `src/backend/agent/turns/turn-lifecycle.ts` (`interruptTurnsOf` only)
 - `scripts/e2e/providers/provider-loss-scope-e2e.ts` (create)
 - `changelog.d/<branch>.md` (create; see `changelog.d/README.md`)
 
@@ -199,9 +199,9 @@ In `onProviderLost`, replace `this.#compaction.dispose();` with
 
 **Verify**:
 - `bun scripts/e2e/providers/codex-compaction-queue-e2e.ts` → exit 0.
-- `bun run test:related -- src/backend/agent-service.ts` → exit 0. If it selects
+- `bun run test:related -- src/backend/agent/agent-service.ts` → exit 0. If it selects
   no test file, write that in the PR body.
-- `biome check --write --max-diagnostics=none src/backend/agent-service.ts src/backend/agent/turn-lifecycle.ts scripts/e2e/providers/provider-loss-scope-e2e.ts` → exit 0.
+- `biome check --write --max-diagnostics=none src/backend/agent/agent-service.ts src/backend/agent/turns/turn-lifecycle.ts scripts/e2e/providers/provider-loss-scope-e2e.ts` → exit 0.
 
 Create `changelog.d/<branch>.md` with one `### Fixed` item, for example: "When
 one provider process stops, the other agents keep their compaction state and
@@ -223,7 +223,7 @@ their browser controls."
 - [ ] `bun scripts/e2e/providers/provider-loss-scope-e2e.ts` exits 0; report has `"passed": true`
 - [ ] `bun scripts/e2e/providers/codex-compaction-queue-e2e.ts` exits 0
 - [ ] `bun run typecheck:node` exits 0
-- [ ] `grep -n "compaction.dispose()\|clearControls()" src/backend/agent-service.ts` shows only the lines in `stop()`/`dispose()` (shutdown), not in `onProviderLost`
+- [ ] `grep -n "compaction.dispose()\|clearControls()" src/backend/agent/agent-service.ts` shows only the lines in `stop()`/`dispose()` (shutdown), not in `onProviderLost`
 - [ ] `git status` shows only the in-scope files
 - [ ] `docs/plans/README.md` state for 006 is updated
 

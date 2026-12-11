@@ -4,8 +4,8 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
-import { readOpenCodeGoUsage } from "../../../src/backend/opencode-usage";
 import type { AccountRateLimitsReadResult } from "../../../src/backend/protocol";
+import { readOpenCodeGoUsage } from "../../../src/backend/providers/opencode/opencode-usage";
 
 const OUT = resolve(import.meta.dirname, "../../../.openbot-build/opencode-go-usage-e2e");
 const USAGE_URL = "https://opencode.ai/zen/go/v1/usage";

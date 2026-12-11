@@ -12,7 +12,7 @@ import {
   type UsageTokens,
 } from "@openbot/contracts/ipc";
 import type { DynamicRecord } from "@openbot/contracts/runtime-values";
-import { estimateUsageCost } from "../agent/usage-pricing";
+import { estimateUsageCost } from "../agent/usage/usage-pricing";
 import { databaseRow, databaseRows, optionalNumberColumn, requiredStringColumn } from "./database-rows";
 
 export const TOKEN_KEYS = ["uncachedInput", "cachedInput", "cacheCreation", "output"] as const;

@@ -18,7 +18,7 @@ import {
 } from "@openbot/contracts/team-protocol/current";
 import { TEAM_PROTOCOL_V9_CAPABILITY_LIMIT } from "@openbot/contracts/team-protocol/v9";
 import { Effect } from "effect";
-import { AttachmentFiles } from "../../../src/backend/attachment-files";
+import { AttachmentFiles } from "../../../src/backend/files/attachment-files";
 
 const workspace = dirname(dirname(import.meta.filename));
 const artifactPath = join(workspace, ".openbot-build", "any-file-attachment-e2e", "report.json");

@@ -18,9 +18,9 @@ import type {
   HistoryFile,
   HistoryThread,
   ImportHistoryThreadInput,
-} from "../backend/agent-history-transfer";
-import { messageFiles, withRoutineCopies } from "../backend/agent-history-transfer";
-import type { MailboxStore } from "../backend/mailbox-store";
+} from "../backend/agent/agent-history-transfer";
+import { messageFiles, withRoutineCopies } from "../backend/agent/agent-history-transfer";
+import type { MailboxStore } from "../backend/stores/mailbox-store";
 import { type ArchiveFile, extractEntryEffect, readEntriesEffect, withArchive } from "./agent-archive";
 import { type ArchiveOperationError, archiveCall, archiveFailure } from "./archive-effects";
 

@@ -6,18 +6,18 @@ import type { AgentEvent, ConversationSnapshot } from "@openbot/contracts/ipc";
 import { type UiBlockSpec, uiBlockAnswersFromResponse } from "@openbot/contracts/ui-blocks";
 import { redactText } from "@openbot/logging";
 import { Effect } from "effect";
+import { AgentApiKeys } from "../../../src/backend/agent/agent-api-keys";
 import { AttentionRegistry, type PromptResponder } from "../../../src/backend/agent/attention-registry";
 import {
   API_KEY_FIELD_ID,
   API_KEY_SCOPE_AGENT,
   API_KEY_SCOPE_FIELD_ID,
   apiKeyFormSpec,
-} from "../../../src/backend/agent/prompts";
-import { AgentApiKeys } from "../../../src/backend/agent-api-keys";
-import { CodexAppServerClient } from "../../../src/backend/app-server-client";
+} from "../../../src/backend/agent/instructions/prompts";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
 import { requestApiKeyToolSchema } from "../../../src/backend/openbot-tools";
 import type { RequestId } from "../../../src/backend/protocol";
+import { CodexAppServerClient } from "../../../src/backend/providers/app-server-client";
 import { decodeVaultSaveInput } from "../../../src/main/vault-inputs";
 import { VaultService } from "../../../src/main/vault-service";
 import { VaultStore } from "../../../src/main/vault-store";

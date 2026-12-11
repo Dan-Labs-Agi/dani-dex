@@ -55,7 +55,7 @@ The optional `storage-user-files-v1` capability (`team-protocol/storage-user-fil
 only) adds `POST /v1/storage/user-files`. It answers the same free and total bytes, plus `userBytes`:
 the bytes that the home folder and the temporary folders of the server's user use on that disk. The
 frozen `storage-disk-v1` reply cannot get a new field, so this is a new route. Only a hosted server
-measures it (`src/backend/user-files-bytes.ts`, `nice -n 19 du -s -x -c`), at most each 10 minutes,
+measures it (`src/backend/files/user-files-bytes.ts`, `nice -n 19 du -s -x -c`), at most each 10 minutes,
 in the background after the first value. It is null on another host, and on a machine with Docker,
 because `du` cannot read the Docker folder. The clients count the plan storage that is left
 (`hostedPlanDisk` in `@openbot/contracts/hosted-servers`) from `userBytes`. When it is null or the
@@ -68,7 +68,7 @@ adds `POST /v1/library-folders` and `POST /v1/library-folders/actions` for the f
 page. Each agent has folders for its files, five levels in all, and a file is in one folder of its
 agent or in none. The folders are a layout over the stored files: a change moves, copies and deletes
 no file. The host keeps them in `openbot-library-folders-v1.json` in its user data
-(`src/backend/library-folders-store.ts`), and `src/main/library-folders-service.ts` applies each change
+(`src/backend/stores/library-folders-store.ts`), and `src/main/library-folders-service.ts` applies each change
 for the `storage:getLibraryFolders` and `storage:changeLibraryFolders` IPC of this computer and for the
 route, so a joined server uses the same rules. The service reads the agent of a file from the `host`
 scan, and scans one more time when the kept scan result does not have the file. Every member reads
@@ -734,7 +734,7 @@ The optional `workflow-folders-v1` capability (`team-protocol/workflow-folders-v
 adds `POST /v1/workflow-folders` and `POST /v1/workflow-folders/actions` for the folders of the
 Workflows page. The folders are one flat list for the server, and a workflow is in one folder or in
 none. The folders are a layout only: a change moves, copies and deletes no workflow. The host keeps
-them in `openbot-workflow-folders-v1.json` in its user data (`src/backend/workflow-folders-store.ts`,
+them in `openbot-workflow-folders-v1.json` in its user data (`src/backend/stores/workflow-folders-store.ts`,
 a versioned JSON file), and `src/main/workflow-folders-service.ts` applies each action (create,
 rename, delete, place) for the `workflows:folders` and `workflows:folder-action` IPC of this computer
 and for the route, so a joined server uses the same rules (`applyWorkflowFolderAction` in
@@ -1067,7 +1067,7 @@ cookies only for an older server. The host never sends the values back or record
 `browser-http-sign-in` (protocol 10) is for a site that asks for its sign-in in its own prompt (HTTP
 Basic or Digest), not in a page field (#8462). Before it, Electron cancelled such a prompt, and the
 tab and the takeover showed only the empty 401 page. The host records a prompt only for a page load
-over HTTPS that is not for a proxy (`#siteSignIn` in `src/backend/browser-host.ts`). Electron still
+over HTTPS that is not for a proxy (`#siteSignIn` in `src/backend/browser/browser-host.ts`). Electron still
 cancels it, so the page load and the agent do not wait. The tab shows the prompt as
 `httpSignIn: { origin, refused? }`, and a snapshot gives the agent a `needs-user` challenge that tells
 it to call `request_takeover`. `POST /v1/browser/http-sign-in` (empty body) and
@@ -1277,7 +1277,7 @@ sign-in and folder import stay on the host.
 
 `providers-v1` signs in Codex only, with a device code. A host that serves `providers-v3` also signs
 in Grok (`grok login --device-auth`) and Claude (`claude auth login`), for a host with no visible
-browser, such as a hosted server. `src/backend/agent/cli-code-login.ts` reads the link, and for Grok
+browser, such as a hosted server. `src/backend/agent/providers/cli-code-login.ts` reads the link, and for Grok
 the code, from the CLI output. The Claude CLI shows its paste prompt only on a terminal, so the host
 runs it under the util-linux `script`, and the admin sends back the code that the Claude page shows
 (`code-login/submit`). This flow runs only on a Linux host: the macOS `script` refuses a socket for

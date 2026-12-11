@@ -1,7 +1,7 @@
 import { readFileSync, rmSync, writeFileSync } from "node:fs";
 import { isDynamicRecord, isString } from "@openbot/contracts/runtime-values";
-import { isMissingFileError } from "../backend/file-errors";
-import type { RoutineHoldWindow } from "../backend/routine-store";
+import { isMissingFileError } from "../backend/files/file-errors";
+import type { RoutineHoldWindow } from "../backend/routines/routine-store";
 
 export const ROUTINE_HOLD_FILE = "routine-hold.json";
 

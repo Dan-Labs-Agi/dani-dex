@@ -3,12 +3,12 @@ import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
-import type { AgentClient } from "../../../src/backend/agent-client";
-import { resolvePiCli } from "../../../src/backend/cli";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
-import { confineSpawnTarget, piStatePaths } from "../../../src/backend/process-confinement";
+import { resolvePiCli } from "../../../src/backend/process/cli";
+import { confineSpawnTarget, piStatePaths } from "../../../src/backend/process/process-confinement";
 import { getArray, getString } from "../../../src/backend/protocol";
-import { requireProviderDriver } from "../../../src/backend/provider-drivers";
+import type { AgentClient } from "../../../src/backend/providers/agent-client";
+import { requireProviderDriver } from "../../../src/backend/providers/provider-drivers";
 import { runTurn, startThread, stopClients } from "../../provider-fakes/host";
 
 const OUT = resolve(import.meta.dirname, "../../../.openbot-build/pi-workspace-only-smoke");

@@ -6,12 +6,12 @@ import type { McpServerConfig } from "@openbot/contracts/ipc";
 import { mcpAccountFragment, withOwnMcpAccount } from "@openbot/contracts/mcp-accounts";
 import { createOpenBotLogger } from "@openbot/logging";
 import { Effect } from "effect";
-import { McpGateway } from "../../../src/backend/agent/mcp-gateway";
+import { McpGateway } from "../../../src/backend/agent/tools/mcp-gateway";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
-import { mcpOAuthAccountKey } from "../../../src/backend/mcp-oauth-provider";
-import { McpServerStore } from "../../../src/backend/mcp-server-store";
+import { mcpOAuthAccountKey } from "../../../src/backend/mcp/mcp-oauth-provider";
+import { McpServerStore } from "../../../src/backend/mcp/mcp-server-store";
 import { OpenBotDatabase } from "../../../src/backend/openbot-database";
-import { NO_PROVIDER_CREDENTIALS } from "../../../src/backend/provider-drivers";
+import { NO_PROVIDER_CREDENTIALS } from "../../../src/backend/providers/provider-drivers";
 
 const OUTPUT = resolve(import.meta.dirname, "../../../.openbot-build/mcp-own-sign-in-e2e");
 const SHARED = "https://mcp.example.com/mcp";

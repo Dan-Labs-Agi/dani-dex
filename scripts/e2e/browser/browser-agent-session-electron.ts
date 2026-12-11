@@ -7,8 +7,8 @@ import type { AgentBrowserProfile } from "@openbot/contracts/ipc";
 import { redactText } from "@openbot/logging";
 import { app, BrowserWindow, session, type WebContents, webContents } from "electron";
 import { z } from "zod";
-import { BrowserHost } from "../../../src/backend/browser-host";
-import { agentBrowserSessionKey } from "../../../src/backend/browser-state";
+import { BrowserHost } from "../../../src/backend/browser/browser-host";
+import { agentBrowserSessionKey } from "../../../src/backend/browser/browser-state";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
 
 const argument = (name: string) => {

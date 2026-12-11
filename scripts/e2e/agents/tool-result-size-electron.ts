@@ -5,7 +5,7 @@ import { dirname, join } from "node:path";
 import { redactText } from "@openbot/logging";
 import { app, BrowserWindow, nativeImage, screen, webContents } from "electron";
 import { z } from "zod";
-import { BrowserHost } from "../../../src/backend/browser-host";
+import { BrowserHost } from "../../../src/backend/browser/browser-host";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
 import type { DynamicToolCallParams, DynamicToolResult } from "../../../src/backend/protocol";
 import { parseBrowserToolText } from "../browser/browser-snapshot-text";

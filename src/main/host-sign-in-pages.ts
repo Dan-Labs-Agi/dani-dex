@@ -1,6 +1,6 @@
 import { createOpenBotLogger, toLogValue } from "@openbot/logging";
 import { Duration, Effect, Exit, Fiber, Scope } from "effect";
-import type { BrowserHost } from "../backend/browser-host";
+import type { BrowserHost } from "../backend/browser/browser-host";
 import { runCauseEffect } from "../backend/effect-boundary";
 
 const logger = createOpenBotLogger("host-sign-in-pages");

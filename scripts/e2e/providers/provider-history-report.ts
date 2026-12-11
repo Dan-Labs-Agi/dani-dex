@@ -8,8 +8,7 @@ import {
   CONVERSATION_CACHE_BYTES_LIMIT,
   CONVERSATION_CACHE_TOTAL_BYTES_LIMIT,
   ConversationRuntime,
-} from "../../../src/backend/agent/conversation-runtime";
-import { AgentStore } from "../../../src/backend/agent-store";
+} from "../../../src/backend/agent/conversation/conversation-runtime";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
 import { OpenBotDatabase } from "../../../src/backend/openbot-database";
 import { isRecord, type ThreadItem } from "../../../src/backend/protocol";
@@ -17,8 +16,9 @@ import {
   PROVIDER_HISTORY_PAGE_SIZE,
   type ProviderHistoryFragment,
   type ReadProviderHistory,
-} from "../../../src/backend/provider-history";
-import { importProviderHistory } from "../../../src/backend/provider-history-import";
+} from "../../../src/backend/providers/provider-history";
+import { importProviderHistory } from "../../../src/backend/providers/provider-history-import";
+import { AgentStore } from "../../../src/backend/stores/agent-store";
 
 const BYTES_PER_MIB = 1024 * 1024;
 const PER_MESSAGE_BYTES_LIMIT = 256 * BYTES_PER_MIB;

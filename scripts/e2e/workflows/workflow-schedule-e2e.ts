@@ -7,7 +7,7 @@ import type { RoutineSchedule, WorkflowGraph, WorkflowNode } from "@openbot/cont
 import { Effect } from "effect";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
 import { OpenBotDatabase } from "../../../src/backend/openbot-database";
-import { RoutineTimer } from "../../../src/backend/routine-timer";
+import { RoutineTimer } from "../../../src/backend/routines/routine-timer";
 import { WorkflowGitHubStore } from "../../../src/backend/workflows/workflow-github-store";
 import { WorkflowRunStore } from "../../../src/backend/workflows/workflow-run-store";
 import { WorkflowStore } from "../../../src/backend/workflows/workflow-store";

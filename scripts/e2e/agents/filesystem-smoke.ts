@@ -2,27 +2,25 @@ import { access, mkdir, mkdtemp, readFile, rm, stat, writeFile } from "node:fs/p
 import { tmpdir } from "node:os";
 import { basename, join, resolve } from "node:path";
 import { isString } from "@openbot/contracts/runtime-values";
-import { AcpAgentClient } from "../../../src/backend/acp-client";
-import { OPENCODE_ACP_FLAVOR } from "../../../src/backend/acp-flavor-opencode";
-import { codexSandboxConfig, codexSandboxMode, codexSandboxPolicy } from "../../../src/backend/agent/workspace-sandbox";
-import type { AgentClient, AgentProvider } from "../../../src/backend/agent-client";
-import { CodexAppServerClient } from "../../../src/backend/app-server-client";
-import { ClaudeAgentClient } from "../../../src/backend/claude-client";
+import {
+  codexSandboxConfig,
+  codexSandboxMode,
+  codexSandboxPolicy,
+} from "../../../src/backend/agent/instructions/workspace-sandbox";
+import { runCauseEffect } from "../../../src/backend/effect-boundary";
 import {
   resolveClaudeCli,
   resolveCodexCli,
   resolveCursorCli,
   resolveGrokCli,
   resolveOpencodeCli,
-} from "../../../src/backend/cli";
-import { runCauseEffect } from "../../../src/backend/effect-boundary";
-import { GrokAgentClient } from "../../../src/backend/grok-client";
+} from "../../../src/backend/process/cli";
 import {
   confineSpawnTarget,
   OPENCODE_CONFINED_ENV,
   openCodeStatePaths,
   type ProcessConfinement,
-} from "../../../src/backend/process-confinement";
+} from "../../../src/backend/process/process-confinement";
 import {
   decodeModelListResponse,
   decodeRecordResponse,
@@ -32,7 +30,13 @@ import {
   isRecord,
   type RequestId,
 } from "../../../src/backend/protocol";
-import { NO_PROVIDER_CREDENTIALS, requireProviderDriver } from "../../../src/backend/provider-drivers";
+import { AcpAgentClient } from "../../../src/backend/providers/acp/acp-client";
+import { OPENCODE_ACP_FLAVOR } from "../../../src/backend/providers/acp/acp-flavor-opencode";
+import type { AgentClient, AgentProvider } from "../../../src/backend/providers/agent-client";
+import { CodexAppServerClient } from "../../../src/backend/providers/app-server-client";
+import { ClaudeAgentClient } from "../../../src/backend/providers/claude/claude-client";
+import { GrokAgentClient } from "../../../src/backend/providers/grok/grok-client";
+import { NO_PROVIDER_CREDENTIALS, requireProviderDriver } from "../../../src/backend/providers/provider-drivers";
 
 const temporaryRoot = await mkdtemp(join(tmpdir(), "openbot-filesystem-smoke-"));
 const sharedRoot = join(temporaryRoot, "shared");

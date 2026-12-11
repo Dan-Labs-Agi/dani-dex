@@ -4,12 +4,12 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { CUSTOM_AGENT_DEFAULT_MODEL, isAgentModel } from "@openbot/contracts/ipc";
 import { Effect } from "effect";
-import { checkAcpAgent } from "../../../src/backend/acp-agent-check";
-import { isMissingProviderSessionError } from "../../../src/backend/agent/thread-items";
-import type { AgentClient } from "../../../src/backend/agent-client";
+import { isMissingProviderSessionError } from "../../../src/backend/agent/conversation/thread-items";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
 import { decodeModelListResponse } from "../../../src/backend/protocol";
-import { requireProviderDriver } from "../../../src/backend/provider-drivers";
+import { checkAcpAgent } from "../../../src/backend/providers/acp/acp-agent-check";
+import type { AgentClient } from "../../../src/backend/providers/agent-client";
+import { requireProviderDriver } from "../../../src/backend/providers/provider-drivers";
 import { CustomAgentStore } from "../../../src/main/custom-agent-store";
 import { installFakeAgent, readJsonl, runTurn, startThread, stopClients, xorCipher } from "../../provider-fakes/host";
 

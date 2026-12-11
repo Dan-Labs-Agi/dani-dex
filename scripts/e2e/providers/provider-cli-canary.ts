@@ -6,12 +6,12 @@ import { join, resolve } from "node:path";
 import { MANAGED_RUNTIME_PROVIDERS, type ManagedProviderId } from "@openbot/contracts/ipc";
 import { Effect, Option, Schema } from "effect";
 import lockValue from "../../../native-runtime.lock.json";
-import { isMissingProviderSessionError } from "../../../src/backend/agent/thread-items";
-import type { AgentClient } from "../../../src/backend/agent-client";
-import { olderVersion } from "../../../src/backend/cli";
+import { isMissingProviderSessionError } from "../../../src/backend/agent/conversation/thread-items";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
+import { olderVersion } from "../../../src/backend/process/cli";
 import { decodeModelListResponse } from "../../../src/backend/protocol";
-import { NO_PROVIDER_CREDENTIALS, requireProviderDriver } from "../../../src/backend/provider-drivers";
+import type { AgentClient } from "../../../src/backend/providers/agent-client";
+import { NO_PROVIDER_CREDENTIALS, requireProviderDriver } from "../../../src/backend/providers/provider-drivers";
 import { providerRuntimeDescriptor, type RuntimeTarget } from "../../../src/main/provider-runtime-descriptors";
 import { ProviderRuntimeManager, runtimeTarget } from "../../../src/main/provider-runtime-manager";
 import {

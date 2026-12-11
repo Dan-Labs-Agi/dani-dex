@@ -12,7 +12,7 @@ import {
 } from "@openbot/contracts/attachment-files";
 import { Effect } from "effect";
 import { unzipSync, zipSync } from "fflate";
-import { AttachmentFiles } from "../../../src/backend/attachment-files";
+import { AttachmentFiles } from "../../../src/backend/files/attachment-files";
 
 const workspace = dirname(dirname(import.meta.filename));
 const artifactPath = join(workspace, ".openbot-build", "zip-attachment-e2e", "report.json");

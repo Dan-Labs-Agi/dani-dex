@@ -5,11 +5,11 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { CLAUDE_API_KEY_ACCOUNT_ID } from "@openbot/contracts/team-protocol/claude-api-key-v1";
 import { Effect } from "effect";
-import { ProviderAccountStore } from "../../../src/backend/agent/provider-account-store";
-import { ProviderAccounts, type ProviderAccountsHost } from "../../../src/backend/agent/provider-accounts";
+import { ProviderAccountStore } from "../../../src/backend/agent/providers/provider-account-store";
+import { ProviderAccounts, type ProviderAccountsHost } from "../../../src/backend/agent/providers/provider-accounts";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
 import { CLAUDE_API_KEY_ACCOUNT_TYPE } from "../../../src/backend/protocol";
-import { BUILT_IN_PROVIDER_DRIVERS, NO_PROVIDER_CREDENTIALS } from "../../../src/backend/provider-drivers";
+import { BUILT_IN_PROVIDER_DRIVERS, NO_PROVIDER_CREDENTIALS } from "../../../src/backend/providers/provider-drivers";
 import { ProviderAccountsHost as PeerAccountsHost } from "../../../src/main/provider-accounts-host";
 
 const OUT = resolve(import.meta.dirname, "../../../.openbot-build/claude-api-key-e2e");

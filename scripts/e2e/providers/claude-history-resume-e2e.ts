@@ -5,11 +5,11 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { performance } from "node:perf_hooks";
 import { Effect } from "effect";
-import { AgentStore } from "../../../src/backend/agent-store";
-import { claudeHistoryReader } from "../../../src/backend/claude-history";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
 import { OpenBotDatabase } from "../../../src/backend/openbot-database";
-import { importProviderHistory } from "../../../src/backend/provider-history-import";
+import { claudeHistoryReader } from "../../../src/backend/providers/claude/claude-history";
+import { importProviderHistory } from "../../../src/backend/providers/provider-history-import";
+import { AgentStore } from "../../../src/backend/stores/agent-store";
 
 const OUT = resolve(import.meta.dirname, "../../../.openbot-build/claude-history-resume-e2e");
 const TURNS = 200;

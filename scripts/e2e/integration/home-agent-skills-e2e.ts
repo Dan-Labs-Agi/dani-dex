@@ -4,11 +4,11 @@ import { chmod, mkdir, mkdtemp, readdir, readFile, readlink, rm, stat, symlink, 
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { type AgentSummary, DEFAULT_AGENT_DEFAULTS } from "@openbot/contracts/ipc";
-import { displayMessageReferences } from "../../../src/backend/agent/delivery-content";
-import { developerInstructions } from "../../../src/backend/agent/developer-instructions";
-import { ClaudeAgentClient } from "../../../src/backend/claude-client";
+import { displayMessageReferences } from "../../../src/backend/agent/delivery/delivery-content";
+import { developerInstructions } from "../../../src/backend/agent/instructions/developer-instructions";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
-import { listHomeSkills } from "../../../src/backend/home-skills";
+import { ClaudeAgentClient } from "../../../src/backend/providers/claude/claude-client";
+import { listHomeSkills } from "../../../src/backend/skills/home-skills";
 import { listHomeFolderSkills } from "../../../src/main/skill-folder-discovery";
 
 const SIGN_IN_TOKEN = "e2e-sign-in-token";

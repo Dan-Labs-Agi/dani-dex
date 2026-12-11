@@ -5,10 +5,10 @@ import { join, resolve } from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import type { ConversationMessage } from "@openbot/contracts/ipc";
 import type { DynamicRecord } from "@openbot/contracts/runtime-values";
-import { AgentStore } from "../../../src/backend/agent-store";
 import { databaseRows } from "../../../src/backend/database/database-rows";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
 import { OpenBotDatabase } from "../../../src/backend/openbot-database";
+import { AgentStore } from "../../../src/backend/stores/agent-store";
 
 const OUT = resolve(import.meta.dirname, "../../../.openbot-build/thread-event-compaction-e2e");
 const UPDATED = "conversation.snapshot-updated";

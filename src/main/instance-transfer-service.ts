@@ -82,9 +82,9 @@ import { createOpenBotLogger, toLogValue } from "@openbot/logging";
 import { copyManifestBytes, copyTail, ZIP_TAIL_BYTES, zipDirectory } from "@openbot/team-client/instance-transfer-copy";
 import { Cause, Deferred, Effect, Exit, Result } from "effect";
 import { Zip, ZipPassThrough, zipSync } from "fflate";
-import { isMissingFileError } from "../backend/file-errors";
-import { isPathInside } from "../backend/path-containment";
-import type { ImportedRoutineRun } from "../backend/routine-store";
+import { isMissingFileError } from "../backend/files/file-errors";
+import { isPathInside } from "../backend/lib/path-containment";
+import type { ImportedRoutineRun } from "../backend/routines/routine-store";
 import {
   type ArchiveFile,
   type ArchiveLimits,

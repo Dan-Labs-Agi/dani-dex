@@ -6,12 +6,12 @@ import { redactText } from "@openbot/logging";
 import { Effect } from "effect";
 import { app, BrowserWindow, type WebContents, type WebFrameMain, webContents } from "electron";
 import { z } from "zod";
-import { BrowserHost } from "../../../src/backend/browser-host";
-import type { BrowserCardVault } from "../../../src/backend/browser-tool-actions";
-import { BROWSER_DYNAMIC_TOOLS } from "../../../src/backend/browser-tools";
+import { BrowserHost } from "../../../src/backend/browser/browser-host";
+import type { BrowserCardVault } from "../../../src/backend/browser/browser-tool-actions";
+import { BROWSER_DYNAMIC_TOOLS } from "../../../src/backend/browser/browser-tools";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
 import type { DynamicToolCallParams, DynamicToolResult } from "../../../src/backend/protocol";
-import type { VaultCardSecret } from "../../../src/backend/vault-items";
+import type { VaultCardSecret } from "../../../src/backend/vault/vault-items";
 import { parseBrowserToolText } from "./browser-snapshot-text";
 
 const argument = (name: string) => {

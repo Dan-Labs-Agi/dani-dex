@@ -15,7 +15,7 @@ import {
 import { sourceText } from "@openbot/i18n/source";
 import { teeLogLines } from "@openbot/logging";
 import { Effect } from "effect";
-import type { AgentBrowserHost } from "../../../src/backend/agent/turn-lifecycle";
+import type { AgentBrowserHost } from "../../../src/backend/agent/turns/turn-lifecycle";
 import { installFakeAgent } from "../../provider-fakes/host";
 
 const OUT = resolve(import.meta.dirname, "../../../.openbot-build/routine-report-failure-e2e");
@@ -31,11 +31,11 @@ process.env.HERMES_HOME = join(home, ".hermes");
 process.env.OPENBOT_HERMES_PATH = fakeHermes;
 mkdirSync(home, { recursive: true });
 
-const { AgentService } = await import("../../../src/backend/agent-service");
-const { AgentRoutineStore } = await import("../../../src/backend/agent-routine-store");
-const { AgentStore } = await import("../../../src/backend/agent-store");
+const { AgentService } = await import("../../../src/backend/agent/agent-service");
+const { AgentRoutineStore } = await import("../../../src/backend/stores/agent-routine-store");
+const { AgentStore } = await import("../../../src/backend/stores/agent-store");
 const { runCauseEffect } = await import("../../../src/backend/effect-boundary");
-const { MailboxStore } = await import("../../../src/backend/mailbox-store");
+const { MailboxStore } = await import("../../../src/backend/stores/mailbox-store");
 const { OpenBotDatabase } = await import("../../../src/backend/openbot-database");
 const { routineFlowRoutines } = await import("../../../src/backend/routine-flows/routine-flow-routines");
 const { RoutineFlowStore } = await import("../../../src/backend/routine-flows/routine-flow-store");

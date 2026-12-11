@@ -2,9 +2,9 @@ import type { AgentProviderId, ProviderHostSignInStatus } from "@openbot/contrac
 import { PROVIDER_HOST_SIGN_IN_ERROR_LIMIT } from "@openbot/contracts/team-protocol/provider-host-sign-in-v1";
 import { sourceText } from "@openbot/i18n/source";
 import { Cause, Effect, Exit, Option } from "effect";
-import { providerLabel } from "../backend/agent/thread-items";
-import type { AgentService } from "../backend/agent-service";
-import type { BrowserHost } from "../backend/browser-host";
+import type { AgentService } from "../backend/agent/agent-service";
+import { providerLabel } from "../backend/agent/conversation/thread-items";
+import type { BrowserHost } from "../backend/browser/browser-host";
 import { HostSignInPages } from "./host-sign-in-pages";
 
 export interface ProviderHostSignInDependencies {

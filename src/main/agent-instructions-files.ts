@@ -1,14 +1,14 @@
 import type { AgentInstructionsFile, SaveAgentInstructionsInput } from "@openbot/contracts/ipc";
 import { sourceText } from "@openbot/i18n/source";
 import { Effect, Result } from "effect";
+import type { AgentService } from "../backend/agent/agent-service";
 import {
   type AgentInstructionsFileFailed,
   type AgentInstructionsFileRefused,
   agentInstructionsRevealPath,
   readAgentInstructionsFile,
   saveAgentInstructionsFile,
-} from "../backend/agent/workspace-instructions";
-import type { AgentService } from "../backend/agent-service";
+} from "../backend/agent/instructions/workspace-instructions";
 import { oneAtATimePerKey } from "./ipc/one-at-a-time";
 
 export class AgentInstructionsRefusedError extends Error {}

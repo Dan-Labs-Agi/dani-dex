@@ -44,9 +44,9 @@ import {
   sealPushNotification,
 } from "@openbot/team-client/push-notification-seal";
 import { Effect, Exit, Fiber, Result, Schema, Scope } from "effect";
-import type { ProviderSignInWait, ProviderSignInWaits } from "../backend/agent/provider-sign-in-waits";
-import { isNoUpdateAnswer } from "../backend/agent/routine-quiet-runs";
-import type { AgentService } from "../backend/agent-service";
+import type { AgentService } from "../backend/agent/agent-service";
+import type { ProviderSignInWait, ProviderSignInWaits } from "../backend/agent/providers/provider-sign-in-waits";
+import { isNoUpdateAnswer } from "../backend/agent/routines/routine-quiet-runs";
 import type { WorkflowNotice } from "../backend/workflows/workflows";
 import type { PushNotificationStore, PushTarget, StoredPushRegistration } from "./push-notification-store";
 import type { TeamApiAgents } from "./team-api/dependencies";

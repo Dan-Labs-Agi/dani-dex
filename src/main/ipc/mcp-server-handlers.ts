@@ -31,10 +31,10 @@ import {
 import { SIGN_IN_RELAY_CAPABILITY, SIGN_IN_RELAY_ROUTES } from "@openbot/contracts/team-protocol/sign-in-relay-v1";
 import { sourceText } from "@openbot/i18n/source";
 import { Duration, Effect, Result, Schema } from "effect";
-import type { AgentService } from "../../backend/agent-service";
+import type { AgentService } from "../../backend/agent/agent-service";
 import { runCauseEffect } from "../../backend/effect-boundary";
-import { MCP_STDIO_PROBE_TIMEOUT_MS } from "../../backend/mcp-probe";
-import { type McpToolRuntimes, needsManagedRuntime } from "../../backend/mcp-provider-shapes";
+import { MCP_STDIO_PROBE_TIMEOUT_MS } from "../../backend/mcp/mcp-probe";
+import { type McpToolRuntimes, needsManagedRuntime } from "../../backend/mcp/mcp-provider-shapes";
 import { type McpAccessControl, mcpAccessSnapshot } from "../mcp-access-store";
 import type { ProviderRuntimeManager } from "../provider-runtime-manager";
 import type { ResponseDecoder } from "../remote-host-decoding";

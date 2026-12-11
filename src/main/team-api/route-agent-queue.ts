@@ -13,7 +13,7 @@ import {
   TEAM_QUEUE_EDIT_CAPABILITY,
 } from "@openbot/contracts/team-protocol/queue-edit-v1";
 import { sourceText } from "@openbot/i18n/source";
-import { SteerUnsupportedError } from "../../backend/agent/queue-controls";
+import { SteerUnsupportedError } from "../../backend/agent/delivery/queue-controls";
 import { runCauseEffect } from "../../backend/effect-boundary";
 import type { TeamApiAgents } from "./dependencies";
 import { HttpError } from "./http-error";

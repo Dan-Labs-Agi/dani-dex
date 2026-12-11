@@ -5,16 +5,15 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 import type { AgentProviderId } from "@openbot/contracts/agent-providers";
 import type { DynamicRecord } from "@openbot/contracts/runtime-values";
-import { readCodexMcpConfig } from "../../../src/backend/agent/codex-mcp-config";
-import { codexPromptSettings } from "../../../src/backend/agent/codex-prompt-settings";
-import { generateTextWithoutTools } from "../../../src/backend/agent/profile-generation";
-import { CODEX_FEATURES_CONFIG } from "../../../src/backend/agent/thread-lifecycle";
-import { discoverTools, resolveDeferredTool, visibleDynamicTools } from "../../../src/backend/agent/tool-catalog";
-import { CodexAppServerClient } from "../../../src/backend/app-server-client";
-import type { CodexCliInfo } from "../../../src/backend/cli";
+import { CODEX_FEATURES_CONFIG } from "../../../src/backend/agent/conversation/thread-lifecycle";
+import { generateTextWithoutTools } from "../../../src/backend/agent/profiles/profile-generation";
+import { readCodexMcpConfig } from "../../../src/backend/agent/providers/codex-mcp-config";
+import { codexPromptSettings } from "../../../src/backend/agent/providers/codex-prompt-settings";
+import { discoverTools, resolveDeferredTool, visibleDynamicTools } from "../../../src/backend/agent/tools/tool-catalog";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
-import { codexDisabledServers, toMcpShapeFailed } from "../../../src/backend/mcp-provider-shapes";
+import { codexDisabledServers, toMcpShapeFailed } from "../../../src/backend/mcp/mcp-provider-shapes";
 import { webSearchToolSchema } from "../../../src/backend/openbot-tools";
+import type { CodexCliInfo } from "../../../src/backend/process/cli";
 import {
   type DynamicToolCallParams,
   decodeRecordResponse,
@@ -22,6 +21,7 @@ import {
   getString,
   isRecord,
 } from "../../../src/backend/protocol";
+import { CodexAppServerClient } from "../../../src/backend/providers/app-server-client";
 
 export const DEVELOPER_INSTRUCTIONS = "You are Ada, a careful assistant in an end-to-end benchmark.";
 

@@ -5,12 +5,12 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { EXPECTED_SCHEMA_FINGERPRINT } from "@muse-code/sdk";
 import { sourceText } from "@openbot/i18n/source";
-import type { AgentClient } from "../../../src/backend/agent-client";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
-import { MuseAgentClient } from "../../../src/backend/muse-client";
-import { PiAgentClient } from "../../../src/backend/pi-client";
 import { type AppServerNotification, getString, isRecord } from "../../../src/backend/protocol";
-import { requireProviderDriver } from "../../../src/backend/provider-drivers";
+import type { AgentClient } from "../../../src/backend/providers/agent-client";
+import { MuseAgentClient } from "../../../src/backend/providers/muse/muse-client";
+import { PiAgentClient } from "../../../src/backend/providers/pi/pi-client";
+import { requireProviderDriver } from "../../../src/backend/providers/provider-drivers";
 
 const out = resolve(import.meta.dirname, "../../../.openbot-build/provider-image-mime-e2e");
 const root = await mkdtemp(join(tmpdir(), "openbot-image-mime-"));
@@ -304,14 +304,14 @@ try {
   await writeFile(join(root, "fixture.cjs"), childSource);
   for (const path of [
     "scripts/e2e/providers/provider-image-mime-e2e.ts",
-    "src/backend/acp-client.ts",
-    "src/backend/acp-connection.ts",
-    "src/backend/custom-acp-agents-client.ts",
-    "src/backend/provider-drivers.ts",
-    "src/backend/muse-client.ts",
-    "src/backend/pi-client.ts",
-    "src/backend/pi-messages.ts",
-    "src/backend/pi-rpc.ts",
+    "src/backend/providers/acp/acp-client.ts",
+    "src/backend/providers/acp/acp-connection.ts",
+    "src/backend/providers/acp/custom-acp-agents-client.ts",
+    "src/backend/providers/provider-drivers.ts",
+    "src/backend/providers/muse/muse-client.ts",
+    "src/backend/providers/pi/pi-client.ts",
+    "src/backend/providers/pi/pi-messages.ts",
+    "src/backend/providers/pi/pi-rpc.ts",
     "node_modules/@agentclientprotocol/sdk/dist/acp.js",
     "node_modules/@agentclientprotocol/sdk/dist/stream.js",
     "node_modules/@muse-code/sdk/dist/src/connection/spawn.js",

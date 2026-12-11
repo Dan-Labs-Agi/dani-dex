@@ -4,8 +4,8 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { isAgentProvider } from "@openbot/contracts/agent-providers";
-import type { AgentClient } from "../../../src/backend/agent-client";
-import { NO_PROVIDER_CREDENTIALS, requireProviderDriver } from "../../../src/backend/provider-drivers";
+import type { AgentClient } from "../../../src/backend/providers/agent-client";
+import { NO_PROVIDER_CREDENTIALS, requireProviderDriver } from "../../../src/backend/providers/provider-drivers";
 import { runTurn, startThread, stopClients } from "../../provider-fakes/host";
 
 const { values } = parseArgs({

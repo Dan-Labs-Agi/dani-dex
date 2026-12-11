@@ -1,8 +1,8 @@
 import { spawn } from "node:child_process";
 import { sourceText } from "@openbot/i18n/source";
 import { Deferred, Effect } from "effect";
-import { cliSpawnTarget } from "../backend/cli";
-import { stopWindowsProcessTree } from "../backend/windows-process-tree";
+import { cliSpawnTarget } from "../backend/process/cli";
+import { stopWindowsProcessTree } from "../backend/process/windows-process-tree";
 import { ProviderRuntimeFailure, runtimeSync, toProviderRuntimeFailure } from "./provider-runtime-effects";
 
 export const runRegistryInstaller = Effect.fn("AcpRegistry.runInstaller")(function* (

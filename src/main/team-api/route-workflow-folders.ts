@@ -12,7 +12,7 @@ import {
 } from "@openbot/contracts/team-protocol/workflow-folders-v1";
 import { WORKFLOWS_CAPABILITY } from "@openbot/contracts/team-protocol/workflows-v1";
 import { sourceText } from "@openbot/i18n/source";
-import { WorkflowFolderChangeRefused } from "../../backend/workflow-folders-store";
+import { WorkflowFolderChangeRefused } from "../../backend/stores/workflow-folders-store";
 import type { TeamApiAgents, TeamApiWorkflowFolders, TeamApiWorkflows } from "./dependencies";
 import { HttpError } from "./http-error";
 import type { RouteOutcome, TeamApiRequestContext } from "./request-context";

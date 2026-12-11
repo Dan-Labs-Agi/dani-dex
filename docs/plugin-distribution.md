@@ -7,7 +7,7 @@ uninstall, the public pages and the deep link exist. The served catalog does not
 The catalog has no GitHub plugin. The built-in GitHub connector is the GitHub app, in
 Marketplace › Apps. An MCP row that the retired plugin saved stays,
 and the Marketplace shows it as a server that the user added. While that row is named `github`, it
-hides the connector's MCP server from agents (`src/backend/agent/mcp-gateway.ts`), so the user must
+hides the connector's MCP server from agents (`src/backend/agent/tools/mcp-gateway.ts`), so the user must
 remove it.
 
 ## Why this document exists
@@ -164,7 +164,7 @@ The build script refuses:
 | Condition | Reason |
 | --- | --- |
 | A value that looks like a secret | A public file must hold no secret. |
-| `workingDirectory` in a server | ACP drops a server that has one (`src/backend/mcp-provider-shapes.ts`). |
+| `workingDirectory` in a server | ACP drops a server that has one (`src/backend/mcp/mcp-provider-shapes.ts`). |
 | A name in `RESERVED_MCP_SERVER_NAMES` | The machine keeps those names. |
 | A config that `mcpConfigErrors(normalizeMcpConfig(config))` rejects | The catalog must not describe a server that the settings form refuses. |
 | A skill `versionId` that is not published | The install would fail for all users. |
@@ -232,8 +232,8 @@ the first agent. The app page has no agent picker.
    name or a name that another plugin uses.
 3. Install each pinned skill into the chosen agent with
    `installVersion({ agentId, skillId, versionId })` in `src/main/skill-marketplace-service.ts`.
-4. Save the MCP server with `saveMcpServer` in `src/backend/agent-service.ts`, which writes through
-   `src/backend/mcp-server-store.ts` and then refreshes each agent runtime. The server is saved with
+4. Save the MCP server with `saveMcpServer` in `src/backend/agent/agent-service.ts`, which writes through
+   `src/backend/mcp/mcp-server-store.ts` and then refreshes each agent runtime. The server is saved with
    `enabled: false` when it needs credentials. A server that cannot connect must not go to each agent
    on the machine.
 5. Write a receipt in `userData/plugin-installs.json`.

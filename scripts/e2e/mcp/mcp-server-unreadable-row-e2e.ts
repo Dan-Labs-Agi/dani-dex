@@ -6,11 +6,11 @@ import { decodeMcpServerConfigs, type McpServerConfig } from "@openbot/contracts
 import { sourceText } from "@openbot/i18n/source";
 import { createOpenBotLogger } from "@openbot/logging";
 import { Effect } from "effect";
-import { McpGateway } from "../../../src/backend/agent/mcp-gateway";
+import { McpGateway } from "../../../src/backend/agent/tools/mcp-gateway";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
-import { McpServerError, McpServerStore } from "../../../src/backend/mcp-server-store";
+import { McpServerError, McpServerStore } from "../../../src/backend/mcp/mcp-server-store";
 import { OpenBotDatabase } from "../../../src/backend/openbot-database";
-import { NO_PROVIDER_CREDENTIALS } from "../../../src/backend/provider-drivers";
+import { NO_PROVIDER_CREDENTIALS } from "../../../src/backend/providers/provider-drivers";
 
 const OUT = resolve(import.meta.dirname, "../../../.openbot-build/mcp-server-unreadable-row-e2e");
 const HEADER_SECRET = "header-secret-5e19c3";

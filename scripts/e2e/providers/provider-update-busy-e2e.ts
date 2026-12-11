@@ -3,12 +3,12 @@ import { chmod, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { Effect, Result } from "effect";
-import { ConversationRuntime } from "../../../src/backend/agent/conversation-runtime";
-import { ProviderRuntime } from "../../../src/backend/agent/provider-runtime";
-import { AgentStore } from "../../../src/backend/agent-store";
+import { ConversationRuntime } from "../../../src/backend/agent/conversation/conversation-runtime";
+import { ProviderRuntime } from "../../../src/backend/agent/providers/provider-runtime";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
 import { OpenBotDatabase } from "../../../src/backend/openbot-database";
-import { BUILT_IN_PROVIDER_DRIVERS, NO_PROVIDER_CREDENTIALS } from "../../../src/backend/provider-drivers";
+import { BUILT_IN_PROVIDER_DRIVERS, NO_PROVIDER_CREDENTIALS } from "../../../src/backend/providers/provider-drivers";
+import { AgentStore } from "../../../src/backend/stores/agent-store";
 import { checkProviderAccountReload } from "./provider-account-reload-e2e";
 
 const OUT = resolve(import.meta.dirname, "../../../.openbot-build/provider-update-busy-e2e");

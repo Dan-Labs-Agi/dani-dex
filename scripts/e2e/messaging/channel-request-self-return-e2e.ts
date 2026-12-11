@@ -6,13 +6,13 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import type { AgentSummary, ChannelTask, ChannelTaskState } from "@openbot/contracts/ipc";
 import { Effect } from "effect";
-import { deliveryPromptInput } from "../../../src/backend/agent/delivery-content";
-import { ChannelImages } from "../../../src/backend/channel-images";
-import { ChannelRequestReturns } from "../../../src/backend/channel-request-returns";
-import { ChannelService } from "../../../src/backend/channel-service";
+import { deliveryPromptInput } from "../../../src/backend/agent/delivery/delivery-content";
+import { ChannelImages } from "../../../src/backend/channels/channel-images";
+import { ChannelRequestReturns } from "../../../src/backend/channels/channel-request-returns";
+import { ChannelService } from "../../../src/backend/channels/channel-service";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
-import { MailboxStore } from "../../../src/backend/mailbox-store";
 import { OpenBotDatabase } from "../../../src/backend/openbot-database";
+import { MailboxStore } from "../../../src/backend/stores/mailbox-store";
 
 const OUT = resolve(import.meta.dirname, "../../../.openbot-build/channel-request-self-return-e2e");
 const PERSON = { id: "member-e2e", name: "Owner" };

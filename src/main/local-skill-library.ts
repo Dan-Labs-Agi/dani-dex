@@ -8,7 +8,7 @@ import { createOpenBotLogger } from "@openbot/logging";
 import { Effect, Result, Schema, Semaphore } from "effect";
 import { zipSync } from "fflate";
 import { parse as parseYaml } from "yaml";
-import type { LocalSkillListing, UnreadableLocalSkill } from "../backend/agent/skill-tools";
+import type { LocalSkillListing, UnreadableLocalSkill } from "../backend/agent/skills/skill-tools";
 import { causeHelpers } from "../backend/effect-boundary";
 import { MANAGED_SKILL_SLUGS } from "./managed-skill-service";
 import {

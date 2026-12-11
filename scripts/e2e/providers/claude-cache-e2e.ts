@@ -4,10 +4,10 @@ import { mkdtemp, readdir, readFile, realpath, rm, writeFile } from "node:fs/pro
 import { homedir, tmpdir } from "node:os";
 import { basename, join, resolve } from "node:path";
 import { type Options, query } from "@anthropic-ai/claude-agent-sdk";
-import { ClaudeAgentClient } from "../../../src/backend/claude-client";
-import { resolveClaudeCli } from "../../../src/backend/cli";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
+import { resolveClaudeCli } from "../../../src/backend/process/cli";
 import { type AppServerNotification, getRecord, getString } from "../../../src/backend/protocol";
+import { ClaudeAgentClient } from "../../../src/backend/providers/claude/claude-client";
 
 const OUT = resolve(import.meta.dirname, "../../../.openbot-build/claude-cache-e2e");
 const MODEL = "claude-haiku-5-5";

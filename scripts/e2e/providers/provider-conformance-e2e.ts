@@ -4,16 +4,16 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { AGENT_PROVIDERS } from "@openbot/contracts/agent-providers";
 import type { AgentProviderId } from "@openbot/contracts/ipc";
-import { isMissingProviderSessionError } from "../../../src/backend/agent/thread-items";
-import type { AgentClient } from "../../../src/backend/agent-client";
-import type { AgentCliInfo } from "../../../src/backend/cli";
+import { isMissingProviderSessionError } from "../../../src/backend/agent/conversation/thread-items";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
+import type { AgentCliInfo } from "../../../src/backend/process/cli";
 import { decodeAccountReadResult, decodeModelListResponse } from "../../../src/backend/protocol";
+import type { AgentClient } from "../../../src/backend/providers/agent-client";
 import {
   NO_PROVIDER_CREDENTIALS,
   type ProviderClientContext,
   requireProviderDriver,
-} from "../../../src/backend/provider-drivers";
+} from "../../../src/backend/providers/provider-drivers";
 import { CustomAgentStore } from "../../../src/main/custom-agent-store";
 import { installFakeAgent, readJsonl, runTurn, startThread, stopClients, xorCipher } from "../../provider-fakes/host";
 

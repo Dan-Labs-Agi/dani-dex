@@ -25,16 +25,16 @@ import {
 } from "@openbot/team-client/crm-decoding";
 import { plugin } from "bun";
 import { Effect } from "effect";
-import type { AgentBrowserHost } from "../../../src/backend/agent/turn-lifecycle";
-import { AgentService } from "../../../src/backend/agent-service";
-import { AgentStore } from "../../../src/backend/agent-store";
+import { AgentService } from "../../../src/backend/agent/agent-service";
+import type { AgentBrowserHost } from "../../../src/backend/agent/turns/turn-lifecycle";
 import { type CrmHandle, createCrm } from "../../../src/backend/crm/crm";
 import { CrmError } from "../../../src/backend/crm/crm-handle";
 import { stripeSource } from "../../../src/backend/crm/crm-stripe";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
-import { MailboxStore } from "../../../src/backend/mailbox-store";
 import { OpenBotDatabase } from "../../../src/backend/openbot-database";
-import { SidebarLayoutStore } from "../../../src/backend/sidebar-layout-store";
+import { AgentStore } from "../../../src/backend/stores/agent-store";
+import { MailboxStore } from "../../../src/backend/stores/mailbox-store";
+import { SidebarLayoutStore } from "../../../src/backend/stores/sidebar-layout-store";
 import type { TeamApiBrowser } from "../../../src/main/team-api/dependencies";
 
 const OUT = resolve(import.meta.dirname, "../../../.openbot-build/crm-stripe-sync-e2e");

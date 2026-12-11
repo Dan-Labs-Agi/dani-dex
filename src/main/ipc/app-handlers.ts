@@ -19,9 +19,9 @@ import { analyticsOnByDefault } from "@openbot/telemetry";
 import { Effect } from "effect";
 import { app, type BrowserWindow, dialog, type OpenDialogOptions, type WebContents } from "electron";
 import { version as developmentVersion } from "../../../package.json";
-import type { AgentService } from "../../backend/agent-service";
-import type { BrowserHost } from "../../backend/browser-host";
-import type { MailboxStore } from "../../backend/mailbox-store";
+import type { AgentService } from "../../backend/agent/agent-service";
+import type { BrowserHost } from "../../backend/browser/browser-host";
+import type { MailboxStore } from "../../backend/stores/mailbox-store";
 import type { AgentDefaultsPreferenceStore } from "../agent-defaults-preference-store";
 import type { AgentMemoryLimitSetting } from "../agent-memory-limit-preference-store";
 import type { AnalyticsPreferenceService } from "../analytics-preference-service";
@@ -128,12 +128,12 @@ const EXTERNAL_DESTINATIONS: Record<ExternalDestination, string | ((translate: A
   "mac-screen-recording": MAC_PERMISSION_URLS["screen-recording"],
 };
 
-import { previewSkillRoute } from "../../backend/agent/skill-router-preview";
+import { previewSkillRoute } from "../../backend/agent/skills/skill-router-preview";
 import { runCauseEffect } from "../../backend/effect-boundary";
-import { homeSkillRoot, listHomeSkills } from "../../backend/home-skills";
-import { installLaunchCatalog } from "../../backend/launch-catalog";
-import { teachSkillDraft } from "../../backend/teach-skill-draft";
-import { setTeamSkillInstaller } from "../../backend/team-blueprint-tool";
+import { installLaunchCatalog } from "../../backend/providers/launch-catalog";
+import { homeSkillRoot, listHomeSkills } from "../../backend/skills/home-skills";
+import { teachSkillDraft } from "../../backend/teach/teach-skill-draft";
+import { setTeamSkillInstaller } from "../../backend/team/team-blueprint-tool";
 import { DOWNLOAD_URL } from "../download-url";
 import type { InputTapService } from "../input-tap-service";
 import { openHttpLink } from "../message-link-relay";

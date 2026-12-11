@@ -5,7 +5,7 @@ import { dirname, join } from "node:path";
 import type { BrowserSignInCookie } from "@openbot/contracts/team-protocol/browser-sign-in-v1";
 import { redactText } from "@openbot/logging";
 import { app, BrowserWindow, session, type WebContents, webContents } from "electron";
-import { BrowserHost } from "../../../src/backend/browser-host";
+import { BrowserHost } from "../../../src/backend/browser/browser-host";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
 import { LocalSignInWindows } from "../../../src/main/local-sign-in-window";
 

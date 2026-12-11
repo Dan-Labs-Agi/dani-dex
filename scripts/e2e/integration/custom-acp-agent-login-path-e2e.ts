@@ -3,10 +3,10 @@ import { chmod, mkdir, mkdtemp, rm, symlink, writeFile } from "node:fs/promises"
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { Effect } from "effect";
-import type { AgentClient } from "../../../src/backend/agent-client";
-import { runInLoginShell } from "../../../src/backend/cli";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
-import { requireProviderDriver } from "../../../src/backend/provider-drivers";
+import { runInLoginShell } from "../../../src/backend/process/cli";
+import type { AgentClient } from "../../../src/backend/providers/agent-client";
+import { requireProviderDriver } from "../../../src/backend/providers/provider-drivers";
 import { createCustomAgentChanges } from "../../../src/main/custom-agent-changes";
 import { CustomAgentStore } from "../../../src/main/custom-agent-store";
 import { stopClients, xorCipher } from "../../provider-fakes/host";

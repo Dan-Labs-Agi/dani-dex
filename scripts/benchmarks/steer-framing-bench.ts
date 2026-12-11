@@ -5,9 +5,9 @@ import { homedir, tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { createInterface } from "node:readline";
 import type { AgentProviderId } from "@openbot/contracts/ipc";
-import { steerNoteFor } from "../../src/backend/agent/queue-controls";
-import { resolveClaudeCli } from "../../src/backend/cli";
+import { steerNoteFor } from "../../src/backend/agent/delivery/queue-controls";
 import { runCauseEffect } from "../../src/backend/effect-boundary";
+import { resolveClaudeCli } from "../../src/backend/process/cli";
 import { getRecord, getString } from "../../src/backend/protocol";
 import { observedQuery, startClaudeAgent } from "../e2e/providers/claude-agent-harness";
 

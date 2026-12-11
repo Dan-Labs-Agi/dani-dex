@@ -8,9 +8,9 @@ import { PROVIDER_ACCOUNT_MODELS_LIMIT } from "@openbot/contracts/team-protocol/
 import { PROVIDER_ACCOUNTS_MESSAGE_LIMIT } from "@openbot/contracts/team-protocol/provider-accounts-v1";
 import { sourceText } from "@openbot/i18n/source";
 import { Cause, Effect, Exit, Option, Semaphore } from "effect";
-import { providerLabel } from "../backend/agent/thread-items";
-import { AgentLifecycleFailed, type AgentService } from "../backend/agent-service";
-import type { BrowserHost } from "../backend/browser-host";
+import { AgentLifecycleFailed, type AgentService } from "../backend/agent/agent-service";
+import { providerLabel } from "../backend/agent/conversation/thread-items";
+import type { BrowserHost } from "../backend/browser/browser-host";
 import { type HostSignInPageMode, HostSignInPages } from "./host-sign-in-pages";
 
 export interface ProviderAccountsHostDependencies {

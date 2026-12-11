@@ -3,10 +3,10 @@ import { MANAGED_SKILL_FOLDERS } from "@openbot/contracts/agent-providers";
 import type { InstalledSkill, TeachTrace } from "@openbot/contracts/ipc";
 import { registerPublicValues } from "@openbot/logging";
 import { Effect } from "effect";
-import type { LocalSkillTools } from "../backend/agent/skill-tools";
-import { ToolOperationFailed, toToolOperationFailed } from "../backend/agent/tool-operation";
-import type { ReplayResult } from "../backend/teach-replay";
-import { teachSkillDraft } from "../backend/teach-skill-draft";
+import type { LocalSkillTools } from "../backend/agent/skills/skill-tools";
+import { ToolOperationFailed, toToolOperationFailed } from "../backend/agent/tools/tool-operation";
+import type { ReplayResult } from "../backend/teach/teach-replay";
+import { teachSkillDraft } from "../backend/teach/teach-skill-draft";
 import type { SkillMarketplaceService } from "./skill-marketplace-service";
 
 export const keepSkillIdsReadable = (installed: readonly InstalledSkill[]) =>

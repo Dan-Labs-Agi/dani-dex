@@ -5,11 +5,11 @@ import { join, resolve } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { isDynamicRecord, isNumber, isString } from "@openbot/contracts/runtime-values";
 import { Duration, Effect } from "effect";
-import { AgentStore } from "../../../src/backend/agent-store";
 import { compactedItemJson } from "../../../src/backend/database/provider-history-store";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
 import { OpenBotDatabase, type ProviderHistoryCompactionBatch } from "../../../src/backend/openbot-database";
-import { compactImportedProviderHistory } from "../../../src/backend/provider-history-import";
+import { compactImportedProviderHistory } from "../../../src/backend/providers/provider-history-import";
+import { AgentStore } from "../../../src/backend/stores/agent-store";
 
 const OUT = resolve(import.meta.dirname, "../../../.openbot-build/provider-history-compaction-large");
 const GIB = 1024 ** 3;

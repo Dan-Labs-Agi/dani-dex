@@ -14,7 +14,7 @@ import {
 } from "@openbot/contracts/ipc";
 import { createOpenBotLogger } from "@openbot/logging";
 import { Effect } from "effect";
-import { McpGateway } from "../../../src/backend/agent/mcp-gateway";
+import { McpGateway } from "../../../src/backend/agent/tools/mcp-gateway";
 import {
   agentFallbackMcpServers,
   findAgentMcpTool,
@@ -25,12 +25,12 @@ import {
   mcpFallbackRunsServer,
   mcpServersFromGateway,
   mcpToolCallResponse,
-} from "../../../src/backend/agent/mcp-tools";
+} from "../../../src/backend/agent/tools/mcp-tools";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
-import { CATALOG_PIN_MOVES, McpServerStore } from "../../../src/backend/mcp-server-store";
-import { startStdioMcpRelay } from "../../../src/backend/mcp-stdio-relay";
+import { CATALOG_PIN_MOVES, McpServerStore } from "../../../src/backend/mcp/mcp-server-store";
+import { startStdioMcpRelay } from "../../../src/backend/mcp/mcp-stdio-relay";
 import { OpenBotDatabase } from "../../../src/backend/openbot-database";
-import { NO_PROVIDER_CREDENTIALS } from "../../../src/backend/provider-drivers";
+import { NO_PROVIDER_CREDENTIALS } from "../../../src/backend/providers/provider-drivers";
 import { catalogPluginSlug, loadCatalogPluginServers } from "../../../src/main/analytics-plugin-catalog";
 
 const OUT = resolve(import.meta.dirname, "../../../.openbot-build/agent-mcp-tools-e2e");

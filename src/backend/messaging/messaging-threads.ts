@@ -18,11 +18,11 @@ import type { DiscordEmbed } from "@openbot/contracts/signal-protocol/discord-ap
 import { sourceText } from "@openbot/i18n/source";
 import { createOpenBotLogger } from "@openbot/logging";
 import { Deferred, Effect, Result, Schema, type Scope } from "effect";
-import { type OpenBotToolResponse, openBotToolFailure, openBotToolResult } from "../agent/routine-tools";
-import type { AttachmentOperationError } from "../attachment-effects";
+import { type OpenBotToolResponse, openBotToolFailure, openBotToolResult } from "../agent/routines/routine-tools";
 import { causeHelpers } from "../effect-boundary";
-import type { DeliveryContext, MailboxStore, MessagingOrigin } from "../mailbox-store";
+import type { AttachmentOperationError } from "../files/attachment-effects";
 import type { OpenBotDatabase } from "../openbot-database";
+import type { DeliveryContext, MailboxStore, MessagingOrigin } from "../stores/mailbox-store";
 import { MessagingHistoryStore } from "./messaging-history-store";
 import { MessagingMemoryStore } from "./messaging-memory-store";
 import { type MessagingContextMessage, messagingPromptText, REPLY_CHARACTERS } from "./messaging-prompt";

@@ -2,8 +2,8 @@ import { readFile } from "node:fs/promises";
 import { isDynamicRecord, isNumber } from "@openbot/contracts/runtime-values";
 import { Deferred, Effect } from "effect";
 import type { Rectangle } from "electron";
-import { writeJsonFileAtomically } from "../backend/atomic-json-file";
-import { isMissingFileError } from "../backend/file-errors";
+import { isMissingFileError } from "../backend/files/file-errors";
+import { writeJsonFileAtomically } from "../backend/lib/atomic-json-file";
 import { type RemoteWorkflowError, remoteCall, remoteDecode, toRemoteWorkflowError } from "./remote-service-effects";
 
 interface WindowSize {

@@ -5,8 +5,8 @@ import { tmpdir } from "node:os";
 import { join, resolve, toNamespacedPath } from "node:path";
 import { EXPECTED_SCHEMA_FINGERPRINT } from "@muse-code/sdk";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
-import { MuseAgentClient } from "../../../src/backend/muse-client";
 import { type AppServerNotification, getString, isRecord } from "../../../src/backend/protocol";
+import { MuseAgentClient } from "../../../src/backend/providers/muse/muse-client";
 
 const phase = process.argv.slice(2)[0];
 assert.ok(
@@ -184,7 +184,7 @@ const report: Report = {
 let root: string | undefined;
 
 try {
-  for (const file of ["../src/backend/muse-client.ts", "muse-workspace-roots-e2e.ts"]) {
+  for (const file of ["../src/backend/providers/muse/muse-client.ts", "muse-workspace-roots-e2e.ts"]) {
     report.sourceSha256[file] = createHash("sha256")
       .update(await readFile(resolve(import.meta.dirname, file)))
       .digest("hex");

@@ -7,7 +7,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import { FuseV1Options, getCurrentFuseWire } from "@electron/fuses";
 import { isDynamicRecord, isNumber, isString } from "@openbot/contracts/runtime-values";
 import { createOpenBotLogger, toLogValue } from "@openbot/logging";
-import { isMissingFileError } from "../../src/backend/file-errors";
+import { isMissingFileError } from "../../src/backend/files/file-errors";
 import { elfSearchPaths, ORIGIN_SEARCH_PATH } from "../build/elf-search-paths";
 
 const logger = createOpenBotLogger("verify-linux-package");

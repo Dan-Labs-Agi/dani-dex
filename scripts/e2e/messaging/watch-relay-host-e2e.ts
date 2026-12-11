@@ -44,16 +44,16 @@ import type { WatchCommand, WatchResult, WatchSnapshot } from "@openbot/contract
 import { plugin } from "bun";
 import { Effect } from "effect";
 import { exportJWK, generateKeyPair, SignJWT } from "jose";
+import { AgentService } from "../../../src/backend/agent/agent-service";
 import type { ApprovalResponder, PromptResponder } from "../../../src/backend/agent/attention-registry";
-import type { AgentBrowserHost } from "../../../src/backend/agent/turn-lifecycle";
-import { AgentService } from "../../../src/backend/agent-service";
-import { AgentStore } from "../../../src/backend/agent-store";
-import { ChannelImages } from "../../../src/backend/channel-images";
-import { ChannelService } from "../../../src/backend/channel-service";
+import type { AgentBrowserHost } from "../../../src/backend/agent/turns/turn-lifecycle";
+import { ChannelImages } from "../../../src/backend/channels/channel-images";
+import { ChannelService } from "../../../src/backend/channels/channel-service";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
-import { MailboxStore } from "../../../src/backend/mailbox-store";
 import { OpenBotDatabase } from "../../../src/backend/openbot-database";
-import { SidebarLayoutStore } from "../../../src/backend/sidebar-layout-store";
+import { AgentStore } from "../../../src/backend/stores/agent-store";
+import { MailboxStore } from "../../../src/backend/stores/mailbox-store";
+import { SidebarLayoutStore } from "../../../src/backend/stores/sidebar-layout-store";
 import { SidebarPinStore } from "../../../src/main/sidebar-pin-store";
 import type { TeamApiBrowser } from "../../../src/main/team-api/dependencies";
 

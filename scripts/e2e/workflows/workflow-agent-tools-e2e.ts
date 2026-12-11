@@ -9,7 +9,7 @@ import {
   deferredCallArgumentsError,
   discoverTools,
   resolveDeferredTool,
-} from "../../../src/backend/agent/tool-catalog";
+} from "../../../src/backend/agent/tools/tool-catalog";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
 import { OpenBotDatabase } from "../../../src/backend/openbot-database";
 import type { DynamicToolCallParams } from "../../../src/backend/protocol";

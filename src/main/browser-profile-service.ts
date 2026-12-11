@@ -22,8 +22,9 @@ import {
 } from "@openbot/contracts/ipc";
 import { sourceText } from "@openbot/i18n/source";
 import { Effect, Schema, Semaphore } from "effect";
-import type { AgentService } from "../backend/agent-service";
-import type { BrowserHost } from "../backend/browser-host";
+import type { AgentService } from "../backend/agent/agent-service";
+import type { BrowserHost } from "../backend/browser/browser-host";
+import { agentBrowserSessionKey, type BrowserTabSession } from "../backend/browser/browser-state";
 import type { BrowserProfileRecord, BrowserProfileStore } from "../backend/browser-profiles/browser-profile-store";
 import type {
   BrowserProxyAddressRecord,
@@ -32,7 +33,6 @@ import type {
   BrowserProxyRecord,
   BrowserProxyStore,
 } from "../backend/browser-profiles/browser-proxy-store";
-import { agentBrowserSessionKey, type BrowserTabSession } from "../backend/browser-state";
 import { causeHelpers } from "../backend/effect-boundary";
 import { AgentNotFoundError } from "./agent-admin-settings";
 import type { SecretStorageCipher } from "./secret-storage-cipher";

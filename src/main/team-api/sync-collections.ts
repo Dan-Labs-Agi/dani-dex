@@ -29,7 +29,7 @@ import {
 } from "@openbot/contracts/team-protocol/sync-collections";
 import { SYNC_LIMITS } from "@openbot/contracts/team-protocol/sync-v1";
 import { WORKFLOWS_CAPABILITY, WORKFLOWS_ROUTES } from "@openbot/contracts/team-protocol/workflows-v1";
-import type { ChannelService } from "../../backend/channel-service";
+import type { ChannelService } from "../../backend/channels/channel-service";
 import type {
   TeamApiAgentNotificationLevels,
   TeamApiAgents,

@@ -8,17 +8,17 @@ import { agentWelcomeMessage } from "@openbot/contracts/agent-welcome";
 import { sortConversationMessages } from "@openbot/contracts/conversation-order";
 import { AGENT_PROVIDERS, AGENT_WELCOME_ITEM_TYPE, defaultProviderModel } from "@openbot/contracts/ipc";
 import { Effect } from "effect";
-import type { AgentBrowserHost } from "../../../src/backend/agent/turn-lifecycle";
-import type { AgentClient, DiagnosticOrigin } from "../../../src/backend/agent-client";
-import type { ClaudeCliInfo } from "../../../src/backend/cli";
+import type { AgentBrowserHost } from "../../../src/backend/agent/turns/turn-lifecycle";
+import type { ClaudeCliInfo } from "../../../src/backend/process/cli";
 import type {
   AppServerNotification,
   AppServerRequest,
   RequestId,
   ResponseDecoder,
 } from "../../../src/backend/protocol";
-import { providerSync } from "../../../src/backend/provider-client-effects";
-import type { ReadProviderHistory } from "../../../src/backend/provider-history";
+import type { AgentClient, DiagnosticOrigin } from "../../../src/backend/providers/agent-client";
+import { providerSync } from "../../../src/backend/providers/provider-client-effects";
+import type { ReadProviderHistory } from "../../../src/backend/providers/provider-history";
 
 const OUT = resolve(import.meta.dirname, "../../../.openbot-build/welcome-answer-order-e2e");
 const root = await mkdtemp(join(tmpdir(), "openbot-welcome-answer-order-"));
@@ -38,11 +38,11 @@ process.env.OPENBOT_CLAUDE_PATH = claudeExecutable;
 process.env.CLAUDE_CONFIG_DIR = claudeConfig;
 mkdirSync(claudeConfig, { recursive: true });
 
-const { AgentService } = await import("../../../src/backend/agent-service");
-const { AgentStore } = await import("../../../src/backend/agent-store");
-const { ClaudeAgentClient } = await import("../../../src/backend/claude-client");
+const { AgentService } = await import("../../../src/backend/agent/agent-service");
+const { AgentStore } = await import("../../../src/backend/stores/agent-store");
+const { ClaudeAgentClient } = await import("../../../src/backend/providers/claude/claude-client");
 const { runCauseEffect } = await import("../../../src/backend/effect-boundary");
-const { MailboxStore } = await import("../../../src/backend/mailbox-store");
+const { MailboxStore } = await import("../../../src/backend/stores/mailbox-store");
 const { OpenBotDatabase } = await import("../../../src/backend/openbot-database");
 
 const STAND_IN_CLAUDE = `#!${process.execPath}

@@ -7,12 +7,12 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { promisify } from "node:util";
 import { Server } from "@modelcontextprotocol/sdk/server/index.js";
-import type { AgentClient } from "../../../src/backend/agent-client";
-import { resolveOpencodeCli } from "../../../src/backend/cli";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
-import type { CustomProviderConfig } from "../../../src/backend/opencode-config";
+import { resolveOpencodeCli } from "../../../src/backend/process/cli";
 import { getArray, getRecord, getString, isRecord } from "../../../src/backend/protocol";
-import { requireProviderDriver } from "../../../src/backend/provider-drivers";
+import type { AgentClient } from "../../../src/backend/providers/agent-client";
+import type { CustomProviderConfig } from "../../../src/backend/providers/opencode/opencode-config";
+import { requireProviderDriver } from "../../../src/backend/providers/provider-drivers";
 import { runTurn, stopClients } from "../../provider-fakes/host";
 
 const OUT = resolve(import.meta.dirname, "../../../.openbot-build/opencode-tools-lost");

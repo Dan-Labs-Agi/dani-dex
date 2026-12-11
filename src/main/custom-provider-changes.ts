@@ -8,7 +8,7 @@ import {
   type UpdateCustomProviderInput,
 } from "@openbot/contracts/ipc";
 import { Effect, Semaphore } from "effect";
-import { AgentLifecycleFailed, type AgentService } from "../backend/agent-service";
+import { AgentLifecycleFailed, type AgentService } from "../backend/agent/agent-service";
 import type { CustomProviderStore } from "./custom-provider-store";
 import { type ProviderRuntimeFailure, runtimeSync, toProviderRuntimeFailure } from "./provider-runtime-effects";
 import type { ProviderRuntimeManager } from "./provider-runtime-manager";

@@ -6,9 +6,8 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { AGENT_PROVIDERS } from "@openbot/contracts/ipc";
 import { Effect } from "effect";
-import type { AgentBrowserHost } from "../../../src/backend/agent/turn-lifecycle";
-import type { AgentClient, DiagnosticOrigin } from "../../../src/backend/agent-client";
-import type { AgentCliInfo } from "../../../src/backend/cli";
+import type { AgentBrowserHost } from "../../../src/backend/agent/turns/turn-lifecycle";
+import type { AgentCliInfo } from "../../../src/backend/process/cli";
 import {
   type AppServerNotification,
   type AppServerRequest,
@@ -17,8 +16,9 @@ import {
   type RequestId,
   type ResponseDecoder,
 } from "../../../src/backend/protocol";
-import { providerSync } from "../../../src/backend/provider-client-effects";
-import type { ReadProviderHistory } from "../../../src/backend/provider-history";
+import type { AgentClient, DiagnosticOrigin } from "../../../src/backend/providers/agent-client";
+import { providerSync } from "../../../src/backend/providers/provider-client-effects";
+import type { ReadProviderHistory } from "../../../src/backend/providers/provider-history";
 
 const OUT = resolve(import.meta.dirname, "../../../.openbot-build/steer-before-turn-id-e2e");
 const root = await mkdtemp(join(tmpdir(), "openbot-steer-before-turn-id-"));
@@ -35,13 +35,13 @@ process.env.HERMES_HOME = join(home, ".hermes");
 process.env.OPENBOT_HERMES_PATH = fakeHermes;
 mkdirSync(home, { recursive: true });
 
-const { AcpAgentClient } = await import("../../../src/backend/acp-client");
-const { HERMES_ACP_FLAVOR } = await import("../../../src/backend/acp-flavor");
+const { AcpAgentClient } = await import("../../../src/backend/providers/acp/acp-client");
+const { HERMES_ACP_FLAVOR } = await import("../../../src/backend/providers/acp/acp-flavor");
 const { installFakeAgent } = await import("../../provider-fakes/host");
-const { AgentService } = await import("../../../src/backend/agent-service");
-const { AgentStore } = await import("../../../src/backend/agent-store");
+const { AgentService } = await import("../../../src/backend/agent/agent-service");
+const { AgentStore } = await import("../../../src/backend/stores/agent-store");
 const { runCauseEffect } = await import("../../../src/backend/effect-boundary");
-const { MailboxStore } = await import("../../../src/backend/mailbox-store");
+const { MailboxStore } = await import("../../../src/backend/stores/mailbox-store");
 const { OpenBotDatabase } = await import("../../../src/backend/openbot-database");
 
 interface ClientEvents {

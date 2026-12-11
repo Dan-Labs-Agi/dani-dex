@@ -4,9 +4,9 @@ import { mkdtemp, realpath } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import type { DynamicRecord } from "@openbot/contracts/runtime-values";
-import { CODEX_UNFIT_SKILLS, codexPromptSettings } from "../../src/backend/agent/codex-prompt-settings";
-import { resolveCodexCli } from "../../src/backend/cli";
+import { CODEX_UNFIT_SKILLS, codexPromptSettings } from "../../src/backend/agent/providers/codex-prompt-settings";
 import { runCauseEffect } from "../../src/backend/effect-boundary";
+import { resolveCodexCli } from "../../src/backend/process/cli";
 import {
   type CodexAgent,
   listsSkill,

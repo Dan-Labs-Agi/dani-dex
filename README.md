@@ -81,7 +81,7 @@ Read [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md) first. For every pull request,
 `changelog.d/` (see [changelog.d/README.md](changelog.d/README.md)).
 
 **Add a provider.** Add its id in `packages/contracts/src/agent-providers.ts`, wire its driver in
-`src/backend/provider-drivers.ts` (ACP-based providers add a flavor in `src/backend/acp-flavor.ts`),
+`src/backend/providers/provider-drivers.ts` (ACP-based providers add a flavor in `src/backend/providers/acp/acp-flavor.ts`),
 and if it ships a CLI, describe the runtime in `src/main/provider-runtime-descriptors.ts`. The
 details and the per-provider notes are in [docs/architecture/providers.md](docs/architecture/providers.md).
 

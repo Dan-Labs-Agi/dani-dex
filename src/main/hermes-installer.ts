@@ -9,7 +9,7 @@ import { isBoolean, isDynamicRecord, isString } from "@openbot/contracts/runtime
 import { sourceText } from "@openbot/i18n/source";
 import { createOpenBotLogger, redactText, toLogValue } from "@openbot/logging";
 import { Deferred, Effect, Exit, Fiber, Scope } from "effect";
-import { configuredCliPath, resolveHermesCli } from "../backend/cli";
+import { configuredCliPath, resolveHermesCli } from "../backend/process/cli";
 import { ProviderRuntimeFailure, runtimeIO, runtimeSync } from "./provider-runtime-effects";
 import { readLimitedBody } from "./provider-runtime-releases";
 

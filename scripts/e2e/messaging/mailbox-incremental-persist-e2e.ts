@@ -3,15 +3,15 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { withDatabaseTransaction } from "../../../src/backend/agent/conversation-runtime";
+import { withDatabaseTransaction } from "../../../src/backend/agent/conversation/conversation-runtime";
 import { databaseRows } from "../../../src/backend/database/database-rows";
 import type {
   MailboxProjectionChanges,
   MailboxProjectionState,
 } from "../../../src/backend/database/mailbox-projection";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
-import { MailboxStore } from "../../../src/backend/mailbox-store";
 import { OpenBotDatabase } from "../../../src/backend/openbot-database";
+import { MailboxStore } from "../../../src/backend/stores/mailbox-store";
 
 const OUT = resolve(import.meta.dirname, "../../../.openbot-build/mailbox-incremental-persist-e2e");
 const AGENT = "agent-a";

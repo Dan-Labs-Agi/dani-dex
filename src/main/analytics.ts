@@ -28,11 +28,11 @@ import {
 import { OpenPanelBase, type OpenPanelOptions } from "@openpanel/web";
 import { Effect, Exit, Scope } from "effect";
 import { parse as parseDomain } from "tldts";
-import type { CreditMediaReport } from "../backend/agent/credit-media-tools";
+import type { ToolUsageSignal } from "../backend/agent/conversation/thread-items";
 import type { FailureSignal } from "../backend/agent/failure-signal";
-import type { ToolUsageSignal } from "../backend/agent/thread-items";
-import type { TurnTiming } from "../backend/agent/turn-lifecycle";
-import type { BrowserSiteVisit } from "../backend/browser-host";
+import type { CreditMediaReport } from "../backend/agent/tools/credit-media-tools";
+import type { TurnTiming } from "../backend/agent/turns/turn-lifecycle";
+import type { BrowserSiteVisit } from "../backend/browser/browser-host";
 import type { TurnModelUsage } from "../backend/database/agent-usage";
 import type { WorkflowRunEnd } from "../backend/workflows/workflows";
 import { type AnalyticsOperationFailure, analyticsIO, analyticsSync } from "./analytics-effects";

@@ -5,11 +5,11 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { AGENT_REASONING_EFFORTS, type AgentSummary } from "@openbot/contracts/ipc";
-import { AgentStore } from "../../../src/backend/agent-store";
 import type { AgentModelChange } from "../../../src/backend/database/agent-roster";
 import { databaseRows, requiredStringColumn } from "../../../src/backend/database/database-rows";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
 import { OpenBotDatabase } from "../../../src/backend/openbot-database";
+import { AgentStore } from "../../../src/backend/stores/agent-store";
 
 const OUT = resolve(import.meta.dirname, "../../../.openbot-build/roster-event-prune-e2e");
 const LEGACY_WRITES = 50;

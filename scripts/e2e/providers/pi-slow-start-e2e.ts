@@ -3,19 +3,19 @@ import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { Effect } from "effect";
-import { ConversationRuntime } from "../../../src/backend/agent/conversation-runtime";
-import { ModelCatalog } from "../../../src/backend/agent/model-catalog";
-import { ProviderRuntime } from "../../../src/backend/agent/provider-runtime";
-import type { AgentClient, AgentProvider } from "../../../src/backend/agent-client";
-import { AgentStore } from "../../../src/backend/agent-store";
+import { ConversationRuntime } from "../../../src/backend/agent/conversation/conversation-runtime";
+import { ModelCatalog } from "../../../src/backend/agent/providers/model-catalog";
+import { ProviderRuntime } from "../../../src/backend/agent/providers/provider-runtime";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
 import { OpenBotDatabase } from "../../../src/backend/openbot-database";
 import { getRecord, getString } from "../../../src/backend/protocol";
+import type { AgentClient, AgentProvider } from "../../../src/backend/providers/agent-client";
 import {
   BUILT_IN_PROVIDER_DRIVERS,
   NO_PROVIDER_CREDENTIALS,
   requireProviderDriver,
-} from "../../../src/backend/provider-drivers";
+} from "../../../src/backend/providers/provider-drivers";
+import { AgentStore } from "../../../src/backend/stores/agent-store";
 import { installFakeAgent, stopClients } from "../../provider-fakes/host";
 
 const OUT = resolve(import.meta.dirname, "../../../.openbot-build/pi-slow-start-e2e");

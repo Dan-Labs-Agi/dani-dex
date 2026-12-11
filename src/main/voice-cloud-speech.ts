@@ -11,7 +11,7 @@ import { type CloudVoiceOptions, DEFAULT_CLOUD_VOICE, gradiumPaddingBonus } from
 import { sourceText } from "@openbot/i18n/source";
 import { createOpenBotLogger } from "@openbot/logging";
 import { Effect, Option, Schema } from "effect";
-import { readLimitedBody } from "../backend/limited-body";
+import { readLimitedBody } from "../backend/lib/limited-body";
 import { VoiceOperationError } from "./voice-model-service";
 
 const logger = createOpenBotLogger("voice-cloud-speech");

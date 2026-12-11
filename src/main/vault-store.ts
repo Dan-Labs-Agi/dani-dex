@@ -2,9 +2,9 @@ import { readFile, rm } from "node:fs/promises";
 import { sourceText } from "@openbot/i18n/source";
 import { createOpenBotLogger } from "@openbot/logging";
 import { Effect, Result, Schema, Semaphore } from "effect";
-import { writeJsonFileAtomically } from "../backend/atomic-json-file";
 import { causeHelpers } from "../backend/effect-boundary";
-import { PasswordVaultError } from "../backend/password-vault";
+import { writeJsonFileAtomically } from "../backend/lib/atomic-json-file";
+import { PasswordVaultError } from "../backend/vault/password-vault";
 import type { SecretCipher } from "./provider-credential-store";
 
 const { io: vaultCall, sync: vaultDecode } = causeHelpers(PasswordVaultError);

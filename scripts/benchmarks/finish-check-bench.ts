@@ -9,20 +9,24 @@ import {
   isReasoningEffort,
 } from "@openbot/contracts/ipc";
 import { Schema } from "effect";
-import { withBackgroundEffort } from "../../src/backend/agent/background-model";
 import {
   type FinishCheckInput,
   FinishCheckResult,
   finishCheckGap,
   finishCheckPrompt,
 } from "../../src/backend/agent/finish-check";
-import { generateTextWithoutTools, startToolless, stopToolless } from "../../src/backend/agent/profile-generation";
-import type { AgentClient } from "../../src/backend/agent-client";
-import { CodexAppServerClient } from "../../src/backend/app-server-client";
-import { ClaudeAgentClient } from "../../src/backend/claude-client";
-import { cliPathEnvironment, resolveClaudeCli, resolveCodexCli } from "../../src/backend/cli";
+import {
+  generateTextWithoutTools,
+  startToolless,
+  stopToolless,
+} from "../../src/backend/agent/profiles/profile-generation";
+import { withBackgroundEffort } from "../../src/backend/agent/providers/background-model";
 import { runCauseEffect } from "../../src/backend/effect-boundary";
+import { cliPathEnvironment, resolveClaudeCli, resolveCodexCli } from "../../src/backend/process/cli";
 import { type AppServerNotification, getArray, getRecord, getString, isRecord } from "../../src/backend/protocol";
+import type { AgentClient } from "../../src/backend/providers/agent-client";
+import { CodexAppServerClient } from "../../src/backend/providers/app-server-client";
+import { ClaudeAgentClient } from "../../src/backend/providers/claude/claude-client";
 import { extractJsonObject } from "../../src/backend/structured-output";
 import { observedQuery } from "../e2e/providers/claude-agent-harness";
 

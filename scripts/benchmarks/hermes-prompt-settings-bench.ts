@@ -14,13 +14,13 @@ import {
 import { tmpdir } from "node:os";
 import { basename, delimiter, dirname, join, resolve } from "node:path";
 import { stringify as stringifyYaml } from "yaml";
-import { visibleDynamicTools } from "../../src/backend/agent/tool-catalog";
-import type { AgentClient } from "../../src/backend/agent-client";
+import { visibleDynamicTools } from "../../src/backend/agent/tools/tool-catalog";
 import { runCauseEffect } from "../../src/backend/effect-boundary";
-import { HERMES_AGENT_SETTINGS, type HermesAgentSettings } from "../../src/backend/hermes-settings";
-import { hermesHome } from "../../src/backend/process-confinement";
+import { hermesHome } from "../../src/backend/process/process-confinement";
 import { getRecord, getString, isRecord } from "../../src/backend/protocol";
-import { NO_PROVIDER_CREDENTIALS, requireProviderDriver } from "../../src/backend/provider-drivers";
+import type { AgentClient } from "../../src/backend/providers/agent-client";
+import { HERMES_AGENT_SETTINGS, type HermesAgentSettings } from "../../src/backend/providers/hermes/hermes-settings";
+import { NO_PROVIDER_CREDENTIALS, requireProviderDriver } from "../../src/backend/providers/provider-drivers";
 import { median } from "../dev-automation/bench-stats";
 import { runTurn, stopClients } from "../provider-fakes/host";
 

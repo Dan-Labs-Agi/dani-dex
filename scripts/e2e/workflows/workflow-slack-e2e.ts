@@ -9,7 +9,7 @@ import { Effect } from "effect";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
 import type { MessagingSlackMention, MessagingSlackSend } from "../../../src/backend/messaging/messaging-threads";
 import { OpenBotDatabase } from "../../../src/backend/openbot-database";
-import { EXTERNAL_EVENT_START } from "../../../src/backend/webhook-trigger";
+import { EXTERNAL_EVENT_START } from "../../../src/backend/routines/webhook-trigger";
 import { WorkflowGitHubStore } from "../../../src/backend/workflows/workflow-github-store";
 import { WorkflowRunStore } from "../../../src/backend/workflows/workflow-run-store";
 import { WorkflowStore } from "../../../src/backend/workflows/workflow-store";

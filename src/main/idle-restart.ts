@@ -1,7 +1,7 @@
 import type { IdleRestart as IdleRestartStatus, IdleRestartTarget, UpdateStatus } from "@openbot/contracts/ipc";
 import { sourceText } from "@openbot/i18n/source";
 import { Effect, Result } from "effect";
-import type { RoutineHoldWindow } from "../backend/routine-store";
+import type { RoutineHoldWindow } from "../backend/routines/routine-store";
 import type { RestartReadiness } from "./update-readiness";
 import type { UpdateService } from "./update-service";
 

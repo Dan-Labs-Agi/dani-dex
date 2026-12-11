@@ -31,7 +31,7 @@ import { isDynamicRecord, isString } from "@openbot/contracts/runtime-values";
 import { sourceText } from "@openbot/i18n/source";
 import { containsSecret } from "@openbot/logging";
 import { Effect, Result, Schema } from "effect";
-import type { AgentLifecycleFailed } from "../backend/agent-service";
+import type { AgentLifecycleFailed } from "../backend/agent/agent-service";
 import { causeHelpers } from "../backend/effect-boundary";
 import { imageMimeType, localSchedule, toArrayBuffer, validTimezone } from "./agent-marketplace-service";
 import type { CentralAuthOperationError } from "./central-auth-effects";

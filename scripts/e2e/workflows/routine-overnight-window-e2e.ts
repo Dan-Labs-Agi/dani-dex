@@ -13,8 +13,8 @@ import {
   routineScheduleToDraft,
 } from "@openbot/team-client/routine-schedule-draft";
 import { Effect } from "effect";
-import { AgentRoutineStore } from "../../../src/backend/agent-routine-store";
 import { OpenBotDatabase } from "../../../src/backend/openbot-database";
+import { AgentRoutineStore } from "../../../src/backend/stores/agent-routine-store";
 
 type HourlyDraft = Extract<RoutineScheduleDraft, { kind: "hourly" }>;
 

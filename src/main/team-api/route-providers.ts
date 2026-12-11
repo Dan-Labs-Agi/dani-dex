@@ -57,8 +57,8 @@ import { PROVIDERS_V8_CAPABILITY, PROVIDERS_V8_ROUTES } from "@openbot/contracts
 import { sourceText } from "@openbot/i18n/source";
 import { redactText, registerSecretValue } from "@openbot/logging";
 import { Effect } from "effect";
-import { normalizePastedCode } from "../../backend/agent/cli-code-login";
-import { AgentLifecycleFailed } from "../../backend/agent-service";
+import { AgentLifecycleFailed } from "../../backend/agent/agent-service";
+import { normalizePastedCode } from "../../backend/agent/providers/cli-code-login";
 import { runCauseEffect } from "../../backend/effect-boundary";
 import { parseProviderId } from "../ipc/app-inputs";
 import {

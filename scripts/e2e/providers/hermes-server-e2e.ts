@@ -32,7 +32,7 @@ interface InstallResult {
 async function install(): Promise<void> {
   const { Effect } = await import("effect");
   const { runCauseEffect } = await import("../../../src/backend/effect-boundary");
-  const { requireProviderDriver } = await import("../../../src/backend/provider-drivers");
+  const { requireProviderDriver } = await import("../../../src/backend/providers/provider-drivers");
   const { HermesInstaller } = await import("../../../src/main/hermes-installer");
   const driver = requireProviderDriver("hermes");
   const installer: InstanceType<typeof HermesInstaller> = new HermesInstaller({
@@ -111,7 +111,9 @@ interface InsideResult {
 async function inside(): Promise<void> {
   const { runCauseEffect } = await import("../../../src/backend/effect-boundary");
   const { decodeModelListResponse } = await import("../../../src/backend/protocol");
-  const { NO_PROVIDER_CREDENTIALS, requireProviderDriver } = await import("../../../src/backend/provider-drivers");
+  const { NO_PROVIDER_CREDENTIALS, requireProviderDriver } = await import(
+    "../../../src/backend/providers/provider-drivers"
+  );
   const { runTurn, startThread, stopClients } = await import("../../provider-fakes/host");
   const driver = requireProviderDriver("hermes");
   const cli = await runCauseEffect(driver.resolveCli());

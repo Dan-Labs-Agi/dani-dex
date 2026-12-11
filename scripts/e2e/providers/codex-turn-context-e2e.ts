@@ -5,17 +5,17 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { type AgentMemory, type AgentSummary, DEFAULT_AGENT_DEFAULTS } from "@openbot/contracts/ipc";
 import { Effect } from "effect";
+import { CODEX_FEATURES_CONFIG } from "../../../src/backend/agent/conversation/thread-lifecycle";
 import {
   developerInstructions,
   isTurnContextBlock,
   memoryContext,
   type SectionTeammates,
-} from "../../../src/backend/agent/developer-instructions";
-import { CODEX_FEATURES_CONFIG } from "../../../src/backend/agent/thread-lifecycle";
-import { CodexAppServerClient } from "../../../src/backend/app-server-client";
-import { resolveCodexCli } from "../../../src/backend/cli";
+} from "../../../src/backend/agent/instructions/developer-instructions";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
+import { resolveCodexCli } from "../../../src/backend/process/cli";
 import { decodeRecordResponse, getRecord, getString } from "../../../src/backend/protocol";
+import { CodexAppServerClient } from "../../../src/backend/providers/app-server-client";
 
 const OUT = resolve(import.meta.dirname, "../../../.openbot-build/codex-turn-context-e2e");
 const NL = String.fromCharCode(10);

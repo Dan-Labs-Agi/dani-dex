@@ -4,17 +4,17 @@ import { createServer, type IncomingMessage, type ServerResponse } from "node:ht
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { isAgentModel, savedCustomModelId } from "@openbot/contracts/ipc";
-import type { AgentClient } from "../../../src/backend/agent-client";
-import { resolvePiCli } from "../../../src/backend/cli";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
+import { resolvePiCli } from "../../../src/backend/process/cli";
+import { getArray, getRecord, getString, isRecord } from "../../../src/backend/protocol";
+import type { AgentClient } from "../../../src/backend/providers/agent-client";
 import {
   type CustomProviderConfig,
   customProvidersOn,
   OPENCODE_PROFILE_CONFIG,
   openCodeConfigEnv,
-} from "../../../src/backend/opencode-config";
-import { getArray, getRecord, getString, isRecord } from "../../../src/backend/protocol";
-import { requireProviderDriver } from "../../../src/backend/provider-drivers";
+} from "../../../src/backend/providers/opencode/opencode-config";
+import { requireProviderDriver } from "../../../src/backend/providers/provider-drivers";
 import { runTurn, startThread, stopClients } from "../../provider-fakes/host";
 
 const OUT = resolve(import.meta.dirname, "../../../.openbot-build/custom-provider-pi-harness");

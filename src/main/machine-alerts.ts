@@ -13,7 +13,7 @@ import {
 import { isDynamicRecord } from "@openbot/contracts/runtime-values";
 import { MACHINE_ALERT_EVENT, type MachineAlertEvent } from "@openbot/contracts/team-protocol/machine-resources-v1";
 import { Effect, Result, Semaphore } from "effect";
-import { isMissingFileError } from "../backend/file-errors";
+import { isMissingFileError } from "../backend/files/file-errors";
 import { type PreferenceFileFailure, readPreferenceFile, writePreferenceFile } from "./preference-file";
 
 export const MACHINE_ALERTS_PREFERENCE_FILE = "openbot-machine-alerts-v1.json";

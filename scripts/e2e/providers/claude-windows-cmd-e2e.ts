@@ -4,8 +4,8 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { isDynamicRecord, isNumber, isString } from "@openbot/contracts/runtime-values";
-import { ClaudeAgentClient } from "../../../src/backend/claude-client";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
+import { ClaudeAgentClient } from "../../../src/backend/providers/claude/claude-client";
 
 const OUT = resolve(import.meta.dirname, "../../../.openbot-build/claude-windows-cmd-e2e");
 

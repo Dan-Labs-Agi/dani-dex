@@ -5,14 +5,14 @@ import { join, resolve } from "node:path";
 import type { McpServerConfig } from "@openbot/contracts/ipc";
 import { sourceText } from "@openbot/i18n/source";
 import { isCauseCode } from "@openbot/telemetry";
-import { visibleDynamicTools } from "../../../src/backend/agent/tool-catalog";
-import { FAILOVER_CAUSES } from "../../../src/backend/agent/turn-lifecycle";
-import type { AgentClient } from "../../../src/backend/agent-client";
-import type { AgentCliInfo } from "../../../src/backend/cli";
+import { visibleDynamicTools } from "../../../src/backend/agent/tools/tool-catalog";
+import { FAILOVER_CAUSES } from "../../../src/backend/agent/turns/turn-lifecycle";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
-import type { McpServerDrop } from "../../../src/backend/mcp-provider-shapes";
+import type { McpServerDrop } from "../../../src/backend/mcp/mcp-provider-shapes";
+import type { AgentCliInfo } from "../../../src/backend/process/cli";
 import { type AppServerRequest, getRecord, getString } from "../../../src/backend/protocol";
-import { requireProviderDriver } from "../../../src/backend/provider-drivers";
+import type { AgentClient } from "../../../src/backend/providers/agent-client";
+import { requireProviderDriver } from "../../../src/backend/providers/provider-drivers";
 import {
   installFakeAgent,
   readJsonl,

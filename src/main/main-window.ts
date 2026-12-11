@@ -33,16 +33,16 @@ import {
   type WebContents,
   webContents,
 } from "electron";
-import type { AgentService } from "../backend/agent-service";
-import type { BrowserHost } from "../backend/browser-host";
+import type { AgentService } from "../backend/agent/agent-service";
+import type { BrowserHost } from "../backend/browser/browser-host";
 import {
   type ChatEditAction,
   chatContextMenuItems,
   isCloseBrowserTabShortcut,
   isSelectAllShortcut,
   isToggleDevToolsShortcut,
-} from "../backend/browser-shortcuts";
-import { allowPinchZoom } from "../backend/pinch-zoom";
+} from "../backend/browser/browser-shortcuts";
+import { allowPinchZoom } from "../backend/browser/pinch-zoom";
 import type { HighlightDisplay } from "./computer-use-highlight-window";
 import { shouldShowDevelopmentWindow } from "./development-profile";
 import { dynamicIslandNotchSizeForDisplay } from "./dynamic-island-window";

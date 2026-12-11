@@ -4,11 +4,11 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import type { ConversationMessage, ConversationSnapshot } from "@openbot/contracts/ipc";
-import { ConversationRuntime } from "../../../src/backend/agent/conversation-runtime";
-import { AgentStore } from "../../../src/backend/agent-store";
+import { ConversationRuntime } from "../../../src/backend/agent/conversation/conversation-runtime";
 import { AgentThreadStore } from "../../../src/backend/agent-threads/agent-thread-store";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
 import { OpenBotDatabase } from "../../../src/backend/openbot-database";
+import { AgentStore } from "../../../src/backend/stores/agent-store";
 
 const OUT = resolve(import.meta.dirname, "../../../.openbot-build/side-thread-cache-eviction-e2e");
 const SIDE_THREAD_MESSAGES = 20;

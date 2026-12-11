@@ -2,9 +2,9 @@ import { copyFileSync, existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { mkdtemp, realpath } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { decodeGeneratedImage, generatedImageName } from "../../../src/backend/agent/image-generation";
-import { resolveCodexCli } from "../../../src/backend/cli";
+import { decodeGeneratedImage, generatedImageName } from "../../../src/backend/agent/media/image-generation";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
+import { resolveCodexCli } from "../../../src/backend/process/cli";
 import { getRecord, getString, isRecord } from "../../../src/backend/protocol";
 import { makeCodexHome, makeGitWorkspace, openbotConfig, removeRun, startCodexAgent } from "./codex-agent-harness";
 

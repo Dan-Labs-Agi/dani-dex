@@ -4,7 +4,7 @@ import { redactText } from "@openbot/logging";
 import { Effect } from "effect";
 import { app, BrowserWindow, type WebContents } from "electron";
 import { z } from "zod";
-import { BrowserHost } from "../../../src/backend/browser-host";
+import { BrowserHost } from "../../../src/backend/browser/browser-host";
 import type { DynamicToolCallParams } from "../../../src/backend/protocol";
 import { parseBrowserToolText } from "./browser-snapshot-text";
 

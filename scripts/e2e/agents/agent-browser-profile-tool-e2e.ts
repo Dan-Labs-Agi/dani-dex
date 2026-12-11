@@ -6,18 +6,21 @@ import { join, resolve } from "node:path";
 import { type DynamicRecord, isDynamicRecord } from "@openbot/contracts/runtime-values";
 import { sourceText } from "@openbot/i18n/source";
 import { Effect } from "effect";
+import { AgentService } from "../../../src/backend/agent/agent-service";
 import type { ToolApprovalDecision } from "../../../src/backend/agent/attention-registry";
-import { agentBrowserProfileView, handleSetBrowserProfileTool } from "../../../src/backend/agent/browser-profile-tool";
-import { profileToolErrorMessage } from "../../../src/backend/agent/profile-tools";
-import { openBotToolFailure } from "../../../src/backend/agent/routine-tools";
-import type { AgentBrowserHost } from "../../../src/backend/agent/turn-lifecycle";
-import { AgentService } from "../../../src/backend/agent-service";
-import { AgentStore } from "../../../src/backend/agent-store";
+import {
+  agentBrowserProfileView,
+  handleSetBrowserProfileTool,
+} from "../../../src/backend/agent/browser/browser-profile-tool";
+import { profileToolErrorMessage } from "../../../src/backend/agent/profiles/profile-tools";
+import { openBotToolFailure } from "../../../src/backend/agent/routines/routine-tools";
+import type { AgentBrowserHost } from "../../../src/backend/agent/turns/turn-lifecycle";
 import { BrowserProfileStore } from "../../../src/backend/browser-profiles/browser-profile-store";
 import { BrowserProxyStore } from "../../../src/backend/browser-profiles/browser-proxy-store";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
-import { MailboxStore } from "../../../src/backend/mailbox-store";
 import { OpenBotDatabase } from "../../../src/backend/openbot-database";
+import { AgentStore } from "../../../src/backend/stores/agent-store";
+import { MailboxStore } from "../../../src/backend/stores/mailbox-store";
 import { createBrowserProfileService } from "../../../src/main/browser-profile-service";
 
 const OUT = resolve(import.meta.dirname, "../../../.openbot-build/agent-browser-profile-tool-e2e");

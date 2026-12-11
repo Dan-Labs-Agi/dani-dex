@@ -1,7 +1,7 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { webContents } from "electron";
 import { z } from "zod";
-import type { BrowserHost } from "../../../src/backend/browser-host";
+import type { BrowserHost } from "../../../src/backend/browser/browser-host";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
 import type { DynamicToolCallParams } from "../../../src/backend/protocol";
 import { bitwardenLoginFixture, runBitwardenBrowserSmoke } from "../integration/bitwarden-browser-smoke";

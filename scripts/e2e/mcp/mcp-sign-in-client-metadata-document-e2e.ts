@@ -7,8 +7,8 @@ import { sourceText } from "@openbot/i18n/source";
 import { Effect } from "effect";
 import { z } from "zod";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
-import { McpOAuth, type McpOAuthRecord, mcpOAuthRecordSchema } from "../../../src/backend/mcp-oauth-provider";
-import { testMcpServer } from "../../../src/backend/mcp-probe";
+import { McpOAuth, type McpOAuthRecord, mcpOAuthRecordSchema } from "../../../src/backend/mcp/mcp-oauth-provider";
+import { testMcpServer } from "../../../src/backend/mcp/mcp-probe";
 
 const out = resolve(import.meta.dirname, "../../../.openbot-build/mcp-sign-in-client-metadata-document-e2e");
 const CLIENT_METADATA_URL = "https://dani.danlab.dev/oauth/mcp-client.json";

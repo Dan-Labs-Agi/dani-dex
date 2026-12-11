@@ -2,16 +2,12 @@ import assert from "node:assert/strict";
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { AcpAgentClient } from "../../../src/backend/acp-client";
 import {
-  type AcpFlavor,
-  customAgentFlavor,
-  DEFAULT_ACP_FLAVOR,
-  MISTRAL_ACP_FLAVOR,
-} from "../../../src/backend/acp-flavor";
-import { ANTIGRAVITY_ACP_FLAVOR } from "../../../src/backend/acp-flavor-antigravity";
-import { openBotTool, toolActivity, toolUsage, toThreadItem } from "../../../src/backend/agent/thread-items";
-import type { AgentClient } from "../../../src/backend/agent-client";
+  openBotTool,
+  toolActivity,
+  toolUsage,
+  toThreadItem,
+} from "../../../src/backend/agent/conversation/thread-items";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
 import {
   type AppServerNotification,
@@ -20,6 +16,15 @@ import {
   getString,
   type ThreadItem,
 } from "../../../src/backend/protocol";
+import { AcpAgentClient } from "../../../src/backend/providers/acp/acp-client";
+import {
+  type AcpFlavor,
+  customAgentFlavor,
+  DEFAULT_ACP_FLAVOR,
+  MISTRAL_ACP_FLAVOR,
+} from "../../../src/backend/providers/acp/acp-flavor";
+import { ANTIGRAVITY_ACP_FLAVOR } from "../../../src/backend/providers/acp/acp-flavor-antigravity";
+import type { AgentClient } from "../../../src/backend/providers/agent-client";
 import { installFakeAgent, readJsonl, runTurn, stopClients } from "../../provider-fakes/host";
 
 const OUT = resolve(import.meta.dirname, "../../../.openbot-build/acp-workspace-bridge-tools-e2e");

@@ -3,8 +3,8 @@ import type { HostTimezoneSettings } from "@openbot/contracts/ipc";
 import { isDynamicRecord, isString } from "@openbot/contracts/runtime-values";
 import { sourceText } from "@openbot/i18n/source";
 import { Effect, Result, Semaphore } from "effect";
-import { localTimezone } from "../backend/agent/routine-tools";
-import { isMissingFileError } from "../backend/file-errors";
+import { localTimezone } from "../backend/agent/routines/routine-tools";
+import { isMissingFileError } from "../backend/files/file-errors";
 import { validTimezone } from "./agent-marketplace-service";
 import { type PreferenceFileFailure, readPreferenceFile, writePreferenceFile } from "./preference-file";
 

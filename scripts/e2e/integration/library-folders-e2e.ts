@@ -7,7 +7,7 @@ import { join, resolve } from "node:path";
 import { AGENT_PROVIDERS, LIBRARY_FOLDER_LIMITS, libraryFolderPath, STORAGE_LIMITS } from "@openbot/contracts/ipc";
 import { Effect } from "effect";
 import { z } from "zod";
-import type { AgentBrowserHost } from "../../../src/backend/agent/turn-lifecycle";
+import type { AgentBrowserHost } from "../../../src/backend/agent/turns/turn-lifecycle";
 
 const OUT = resolve(import.meta.dirname, "../../../.openbot-build/library-folders-e2e");
 const root = await mkdtemp(join(tmpdir(), "openbot-library-folders-"));
@@ -22,11 +22,11 @@ process.env.OPENBOT_HERMES_PATH = fakeHermes;
 mkdirSync(home, { recursive: true });
 
 const { installFakeAgent } = await import("../../provider-fakes/host");
-const { AgentService } = await import("../../../src/backend/agent-service");
-const { AgentStore } = await import("../../../src/backend/agent-store");
+const { AgentService } = await import("../../../src/backend/agent/agent-service");
+const { AgentStore } = await import("../../../src/backend/stores/agent-store");
 const { runCauseEffect } = await import("../../../src/backend/effect-boundary");
-const { LIBRARY_FOLDERS_FILE, LibraryFoldersStore } = await import("../../../src/backend/library-folders-store");
-const { MailboxStore } = await import("../../../src/backend/mailbox-store");
+const { LIBRARY_FOLDERS_FILE, LibraryFoldersStore } = await import("../../../src/backend/stores/library-folders-store");
+const { MailboxStore } = await import("../../../src/backend/stores/mailbox-store");
 const { OpenBotDatabase } = await import("../../../src/backend/openbot-database");
 const { StorageUsageScanner, StorageUsageService } = await import("../../../src/backend/storage-usage");
 const { LibraryFoldersService } = await import("../../../src/main/library-folders-service");

@@ -6,12 +6,12 @@ import { createServer, type IncomingMessage, type ServerResponse } from "node:ht
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { composedCustomModelId } from "@openbot/contracts/ipc";
+import { getArray, getString, isRecord } from "../../../src/backend/protocol";
 import {
   CUSTOM_ENDPOINT_SILENCE_MS,
   type CustomProviderConfig,
   openCodeConfigEnv,
-} from "../../../src/backend/opencode-config";
-import { getArray, getString, isRecord } from "../../../src/backend/protocol";
+} from "../../../src/backend/providers/opencode/opencode-config";
 
 const OUT = resolve(import.meta.dirname, "../../../.openbot-build/opencode-mistral-reasoning-e2e");
 const binaryArgument = process.argv[2] ?? process.env.OPENBOT_OPENCODE_PATH;

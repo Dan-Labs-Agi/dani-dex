@@ -3,8 +3,8 @@ import { mkdtemp, realpath } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import type { Options } from "@anthropic-ai/claude-agent-sdk";
-import { resolveClaudeCli } from "../../src/backend/cli";
 import { runCauseEffect } from "../../src/backend/effect-boundary";
+import { resolveClaudeCli } from "../../src/backend/process/cli";
 import { getString } from "../../src/backend/protocol";
 import { makeGitWorkspace, observedQuery, removeRun, startClaudeAgent } from "../e2e/providers/claude-agent-harness";
 

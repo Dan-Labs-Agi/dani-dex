@@ -6,15 +6,15 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { AGENT_PROVIDERS } from "@openbot/contracts/ipc";
 import { Effect } from "effect";
-import type { AgentBrowserHost } from "../../../src/backend/agent/turn-lifecycle";
-import type { AgentClient, DiagnosticOrigin } from "../../../src/backend/agent-client";
-import type { AgentCliInfo } from "../../../src/backend/cli";
+import type { AgentBrowserHost } from "../../../src/backend/agent/turns/turn-lifecycle";
+import type { AgentCliInfo } from "../../../src/backend/process/cli";
 import type {
   AppServerNotification,
   AppServerRequest,
   RequestId,
   ResponseDecoder,
 } from "../../../src/backend/protocol";
+import type { AgentClient, DiagnosticOrigin } from "../../../src/backend/providers/agent-client";
 
 const OUT = resolve(import.meta.dirname, "../../../.openbot-build/acp-stale-turn-stop-e2e");
 const root = await mkdtemp(join(tmpdir(), "openbot-acp-stale-stop-"));
@@ -28,12 +28,14 @@ process.env.GEMINI_HOME = join(home, ".gemini");
 process.env.OPENBOT_ANTIGRAVITY_PATH = fakeAgy;
 mkdirSync(home, { recursive: true });
 
-const { AgentService } = await import("../../../src/backend/agent-service");
-const { AgentStore } = await import("../../../src/backend/agent-store");
+const { AgentService } = await import("../../../src/backend/agent/agent-service");
+const { AgentStore } = await import("../../../src/backend/stores/agent-store");
 const { runCauseEffect } = await import("../../../src/backend/effect-boundary");
-const { MailboxStore } = await import("../../../src/backend/mailbox-store");
+const { MailboxStore } = await import("../../../src/backend/stores/mailbox-store");
 const { OpenBotDatabase } = await import("../../../src/backend/openbot-database");
-const { NO_PROVIDER_CREDENTIALS, requireProviderDriver } = await import("../../../src/backend/provider-drivers");
+const { NO_PROVIDER_CREDENTIALS, requireProviderDriver } = await import(
+  "../../../src/backend/providers/provider-drivers"
+);
 
 const FAKE_AGY = `#!/usr/bin/env node
 const NL = String.fromCharCode(10);

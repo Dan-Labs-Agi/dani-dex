@@ -3,7 +3,7 @@ import { type DynamicRecord, isDynamicRecord, isString } from "@openbot/contract
 import { ROUTINES_ONCE_CAPABILITY, ROUTINES_ONCE_ROUTES } from "@openbot/contracts/team-protocol/routines-once-v1";
 import { sourceText } from "@openbot/i18n/source";
 import { RoutineInputError } from "@openbot/team-client/routine-schedule";
-import type { ChannelService } from "../../backend/channel-service";
+import type { ChannelService } from "../../backend/channels/channel-service";
 import {
   parseCreateChannelRoutine,
   parseCreateRoutine,

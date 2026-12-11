@@ -6,7 +6,7 @@ import { join, resolve } from "node:path";
 import { AGENT_PROVIDERS } from "@openbot/contracts/ipc";
 import { sourceText } from "@openbot/i18n/source";
 import { Effect } from "effect";
-import type { AgentBrowserHost } from "../../../src/backend/agent/turn-lifecycle";
+import type { AgentBrowserHost } from "../../../src/backend/agent/turns/turn-lifecycle";
 
 const OUT = resolve(import.meta.dirname, "../../../.openbot-build/agent-delete-tool-e2e");
 const root = await mkdtemp(join(tmpdir(), "openbot-delete-tool-"));
@@ -20,13 +20,13 @@ process.env.HERMES_HOME = join(home, ".hermes");
 process.env.OPENBOT_HERMES_PATH = fakeHermes;
 mkdirSync(home, { recursive: true });
 
-const { AgentService } = await import("../../../src/backend/agent-service");
-const { AgentStore } = await import("../../../src/backend/agent-store");
+const { AgentService } = await import("../../../src/backend/agent/agent-service");
+const { AgentStore } = await import("../../../src/backend/stores/agent-store");
 const { runCauseEffect } = await import("../../../src/backend/effect-boundary");
-const { MailboxStore } = await import("../../../src/backend/mailbox-store");
+const { MailboxStore } = await import("../../../src/backend/stores/mailbox-store");
 const { OpenBotDatabase } = await import("../../../src/backend/openbot-database");
-const { SidebarLayoutStore } = await import("../../../src/backend/sidebar-layout-store");
-const { LibraryFoldersStore } = await import("../../../src/backend/library-folders-store");
+const { SidebarLayoutStore } = await import("../../../src/backend/stores/sidebar-layout-store");
+const { LibraryFoldersStore } = await import("../../../src/backend/stores/library-folders-store");
 
 const CALL_MARK = "DELETE-CALL";
 const PERSON = { id: "local", name: "Alex" };

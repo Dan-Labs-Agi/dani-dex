@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { AGENT_PROVIDERS, type AgentEvent } from "@openbot/contracts/ipc";
 import { Effect } from "effect";
-import type { AgentBrowserHost } from "../../../src/backend/agent/turn-lifecycle";
+import type { AgentBrowserHost } from "../../../src/backend/agent/turns/turn-lifecycle";
 import { getRecord, getString, isRecord } from "../../../src/backend/protocol";
 
 const OUT = resolve(import.meta.dirname, "../../../.openbot-build/stuck-running-deliveries-e2e");
@@ -24,13 +24,13 @@ process.env.OPENBOT_FAKE_CODEX_LOG = logPath;
 process.env.OPENBOT_FAKE_CODEX_CONTROL = controlPath;
 mkdirSync(home, { recursive: true });
 
-const { AgentService } = await import("../../../src/backend/agent-service");
+const { AgentService } = await import("../../../src/backend/agent/agent-service");
 const { AgentThreadStore } = await import("../../../src/backend/agent-threads/agent-thread-store");
-const { AgentStore } = await import("../../../src/backend/agent-store");
+const { AgentStore } = await import("../../../src/backend/stores/agent-store");
 const { runCauseEffect } = await import("../../../src/backend/effect-boundary");
-const { MailboxStore } = await import("../../../src/backend/mailbox-store");
+const { MailboxStore } = await import("../../../src/backend/stores/mailbox-store");
 const { OpenBotDatabase } = await import("../../../src/backend/openbot-database");
-const { StoredStateFailure } = await import("../../../src/backend/stored-state-effects");
+const { StoredStateFailure } = await import("../../../src/backend/database/stored-state-effects");
 
 const FAKE_CODEX = `#!/usr/bin/env node
 const fs = require("node:fs");

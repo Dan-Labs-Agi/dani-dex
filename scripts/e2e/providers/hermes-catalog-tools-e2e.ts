@@ -8,12 +8,12 @@ import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/
 import type { Transport } from "@modelcontextprotocol/sdk/shared/transport.js";
 import { Effect } from "effect";
 import { z } from "zod";
-import { isDynamicToolNamespace } from "../../../src/backend/acp-client";
-import { customAgentFlavor, HERMES_ACP_FLAVOR } from "../../../src/backend/acp-flavor";
-import { visibleDynamicTools, withCatalogTools } from "../../../src/backend/agent/tool-catalog";
+import { visibleDynamicTools, withCatalogTools } from "../../../src/backend/agent/tools/tool-catalog";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
-import { LocalMcpBridge, type LocalMcpSession } from "../../../src/backend/local-mcp-bridge";
+import { LocalMcpBridge, type LocalMcpSession } from "../../../src/backend/mcp/local-mcp-bridge";
 import type { DynamicToolCallParams } from "../../../src/backend/protocol";
+import { isDynamicToolNamespace } from "../../../src/backend/providers/acp/acp-client";
+import { customAgentFlavor, HERMES_ACP_FLAVOR } from "../../../src/backend/providers/acp/acp-flavor";
 
 const OUT = resolve(import.meta.dirname, "../../../.openbot-build/hermes-catalog-tools-e2e");
 const HERMES_REPO = process.env.HERMES_REPO;

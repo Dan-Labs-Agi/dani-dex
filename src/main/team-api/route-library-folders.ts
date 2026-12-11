@@ -11,7 +11,7 @@ import {
 } from "@openbot/contracts/team-protocol/library-folders-v1";
 import { sourceText } from "@openbot/i18n/source";
 import { runCauseEffect } from "../../backend/effect-boundary";
-import { LibraryFolderChangeRefused } from "../../backend/library-folders-store";
+import { LibraryFolderChangeRefused } from "../../backend/stores/library-folders-store";
 import type { LibraryFolderActionAgents } from "../library-folders-service";
 import type { TeamApiLibraryFolders } from "./dependencies";
 import { HttpError } from "./http-error";

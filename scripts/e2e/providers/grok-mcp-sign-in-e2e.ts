@@ -5,12 +5,12 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import type { McpServerConfig } from "@openbot/contracts/ipc";
 import { sourceText } from "@openbot/i18n/source";
-import { mcpProviderFailureKind } from "../../../src/backend/agent/provider-diagnostics";
-import type { AgentClient } from "../../../src/backend/agent-client";
-import { resolveGrokCli } from "../../../src/backend/cli";
+import { mcpProviderFailureKind } from "../../../src/backend/agent/providers/provider-diagnostics";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
-import type { McpServerDrop } from "../../../src/backend/mcp-provider-shapes";
-import { requireProviderDriver } from "../../../src/backend/provider-drivers";
+import type { McpServerDrop } from "../../../src/backend/mcp/mcp-provider-shapes";
+import { resolveGrokCli } from "../../../src/backend/process/cli";
+import type { AgentClient } from "../../../src/backend/providers/agent-client";
+import { requireProviderDriver } from "../../../src/backend/providers/provider-drivers";
 import { startThread, stopClients } from "../../provider-fakes/host";
 
 const OUT = resolve(import.meta.dirname, "../../../.openbot-build/grok-mcp-sign-in-e2e");

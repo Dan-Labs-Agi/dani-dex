@@ -5,15 +5,15 @@ import { join, resolve } from "node:path";
 import { type AgentModelOption, analyticsRange, isAgentModel, WORKFLOWS_USAGE_ID } from "@openbot/contracts/ipc";
 import { sourceText } from "@openbot/i18n/source";
 import { Effect } from "effect";
-import { ProfileClients } from "../../../src/backend/agent/profile-clients";
-import { workflowUsageObserver } from "../../../src/backend/agent/usage-collection";
-import { WarmGenerations } from "../../../src/backend/agent/warm-generations";
+import { ProfileClients } from "../../../src/backend/agent/profiles/profile-clients";
+import { WarmGenerations } from "../../../src/backend/agent/turns/warm-generations";
+import { workflowUsageObserver } from "../../../src/backend/agent/usage/usage-collection";
 import { workflowGenerationError } from "../../../src/backend/agent/workflow-generation-error";
-import type { AgentClient } from "../../../src/backend/agent-client";
-import type { AgentCliInfo } from "../../../src/backend/cli";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
 import { OpenBotDatabase } from "../../../src/backend/openbot-database";
-import { NO_PROVIDER_CREDENTIALS, requireProviderDriver } from "../../../src/backend/provider-drivers";
+import type { AgentCliInfo } from "../../../src/backend/process/cli";
+import type { AgentClient } from "../../../src/backend/providers/agent-client";
+import { NO_PROVIDER_CREDENTIALS, requireProviderDriver } from "../../../src/backend/providers/provider-drivers";
 
 const OUT = resolve(import.meta.dirname, "../../../.openbot-build/workflow-model-steps-e2e");
 

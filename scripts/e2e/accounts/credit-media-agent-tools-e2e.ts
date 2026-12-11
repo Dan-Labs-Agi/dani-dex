@@ -22,7 +22,7 @@ import {
   CreditMediaToolInputFailed,
   CreditMediaTools,
   DEFAULT_MEDIA_APPROVAL_CREDITS,
-} from "../../../src/backend/agent/credit-media-tools";
+} from "../../../src/backend/agent/tools/credit-media-tools";
 import { OPENBOT_TOOL_DEFINITIONS } from "../../../src/backend/openbot-tools";
 import type { DynamicToolResult } from "../../../src/backend/protocol";
 import {

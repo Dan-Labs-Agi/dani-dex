@@ -63,11 +63,11 @@ import {
 } from "@openbot/contracts/ui-blocks";
 import { Effect } from "effect";
 import { AttentionRegistry, type PromptResponder } from "../../../src/backend/agent/attention-registry";
-import { ForbiddenAttentionAnswer } from "../../../src/backend/agent/inactive-attention-request";
-import { locationFormSpec } from "../../../src/backend/agent/prompts";
-import { CodexAppServerClient } from "../../../src/backend/app-server-client";
+import { ForbiddenAttentionAnswer } from "../../../src/backend/agent/delivery/inactive-attention-request";
+import { locationFormSpec } from "../../../src/backend/agent/instructions/prompts";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
 import type { RequestId } from "../../../src/backend/protocol";
+import { CodexAppServerClient } from "../../../src/backend/providers/app-server-client";
 
 const OUT = resolve(import.meta.dirname, "../../../.openbot-build/ui-blocks-e2e");
 const PAGE_PATH = "/v1/agents/agent-1/conversation-page";

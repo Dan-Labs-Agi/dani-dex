@@ -13,7 +13,7 @@ import {
 import { ContextResetBusyError } from "@openbot/contracts/team-protocol/context-reset-v1";
 import { registerSecretValue } from "@openbot/logging";
 import { Effect } from "effect";
-import { AgentSettingsRefused } from "../../../src/backend/agent/agent-settings-refused";
+import { AgentSettingsRefused } from "../../../src/backend/agent/profiles/agent-settings-refused";
 import { AutomationServer, type UpdatedAgent } from "../../../src/main/automation-server";
 
 const OUT = resolve(import.meta.dirname, "../../../.openbot-build/automation-cli-e2e");

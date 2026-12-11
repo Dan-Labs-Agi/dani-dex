@@ -6,8 +6,8 @@ import { basename, dirname, join, resolve } from "node:path";
 import type { AgentProviderId } from "@openbot/contracts/agent-providers";
 import { sourceText } from "@openbot/i18n/source";
 import { teeLogLines } from "@openbot/logging";
-import { resolvePiCli } from "../../../src/backend/cli";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
+import { resolvePiCli } from "../../../src/backend/process/cli";
 import { INSTALL_RECORD } from "../../../src/main/provider-runtime-descriptors";
 import { ProviderRuntimeManager } from "../../../src/main/provider-runtime-manager";
 

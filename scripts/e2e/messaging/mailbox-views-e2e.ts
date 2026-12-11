@@ -4,11 +4,11 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import { Effect } from "effect";
-import { withDatabaseTransaction } from "../../../src/backend/agent/conversation-runtime";
+import { withDatabaseTransaction } from "../../../src/backend/agent/conversation/conversation-runtime";
 import type { MailboxProjectionState } from "../../../src/backend/database/mailbox-projection";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
-import { MailboxStore } from "../../../src/backend/mailbox-store";
 import { OpenBotDatabase } from "../../../src/backend/openbot-database";
+import { MailboxStore } from "../../../src/backend/stores/mailbox-store";
 
 const OUT = resolve(import.meta.dirname, "../../../.openbot-build/mailbox-views-e2e");
 const AGENTS = 85;

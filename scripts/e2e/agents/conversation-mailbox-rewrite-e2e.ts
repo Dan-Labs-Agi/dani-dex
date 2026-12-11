@@ -9,16 +9,16 @@ import {
   CONVERSATION_CACHE_BYTES_LIMIT,
   CONVERSATION_CACHE_TOTAL_BYTES_LIMIT,
   ConversationRuntime,
-} from "../../../src/backend/agent/conversation-runtime";
-import { MailboxSync } from "../../../src/backend/agent/mailbox-sync";
-import { RoutineScheduler } from "../../../src/backend/agent/routine-scheduler";
-import { AgentStore } from "../../../src/backend/agent-store";
+} from "../../../src/backend/agent/conversation/conversation-runtime";
+import { MailboxSync } from "../../../src/backend/agent/delivery/mailbox-sync";
+import { RoutineScheduler } from "../../../src/backend/agent/routines/routine-scheduler";
 import { AgentWaitStore } from "../../../src/backend/agent-waits/agent-wait-store";
 import { AgentWaits } from "../../../src/backend/agent-waits/agent-waits";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
-import { MAILBOX_CONVERSATION_MESSAGE_LIMIT, MailboxStore } from "../../../src/backend/mailbox-store";
 import { OpenBotDatabase } from "../../../src/backend/openbot-database";
-import { RoutineTimer } from "../../../src/backend/routine-timer";
+import { RoutineTimer } from "../../../src/backend/routines/routine-timer";
+import { AgentStore } from "../../../src/backend/stores/agent-store";
+import { MAILBOX_CONVERSATION_MESSAGE_LIMIT, MailboxStore } from "../../../src/backend/stores/mailbox-store";
 
 const OUT = resolve(import.meta.dirname, "../../../.openbot-build/conversation-mailbox-rewrite-e2e");
 const SEEDED_TURNS = 120;

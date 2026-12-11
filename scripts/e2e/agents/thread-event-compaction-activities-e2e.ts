@@ -4,10 +4,10 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import type { ConversationMessage } from "@openbot/contracts/ipc";
-import { AgentStore } from "../../../src/backend/agent-store";
 import { databaseRows } from "../../../src/backend/database/database-rows";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
 import { OpenBotDatabase } from "../../../src/backend/openbot-database";
+import { AgentStore } from "../../../src/backend/stores/agent-store";
 
 const OUT = resolve(import.meta.dirname, "../../../.openbot-build/thread-event-compaction-activities");
 const UPDATED = "conversation.snapshot-updated";

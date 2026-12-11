@@ -4,7 +4,7 @@ import {
   ROUTINE_PAUSE_REASONS_ROUTES,
 } from "@openbot/contracts/team-protocol/routine-pause-reasons-v1";
 import { sourceText } from "@openbot/i18n/source";
-import type { OwnedRoutineRecord } from "../../backend/routine-store";
+import type { OwnedRoutineRecord } from "../../backend/routines/routine-store";
 import type { TeamApiAgents, TeamApiRoutineRunPlaces } from "./dependencies";
 import { HttpError } from "./http-error";
 import type { RouteOutcome, TeamApiRequestContext } from "./request-context";

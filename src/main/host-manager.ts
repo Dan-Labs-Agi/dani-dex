@@ -4,7 +4,7 @@ import { sourceText } from "@openbot/i18n/source";
 import { Context, Deferred, Effect, Result, Schema } from "effect";
 import type { HostManagerConfig, HostTenantStatus, HostUpdateState } from "../../packages/contracts/src/host-manager";
 import { causeHelpers } from "../backend/effect-boundary";
-import { isMissingFileError } from "../backend/file-errors";
+import { isMissingFileError } from "../backend/files/file-errors";
 import {
   HOST_HEARTBEAT_TIMEOUT_MS,
   HOST_IDLE_GRACE_MS,

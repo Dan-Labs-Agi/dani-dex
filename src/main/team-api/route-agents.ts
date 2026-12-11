@@ -35,8 +35,11 @@ import { V6_AGENT_MODEL } from "@openbot/contracts/team-protocol/v6-adapter";
 import { WORKFLOWS_CAPABILITY } from "@openbot/contracts/team-protocol/workflows-v1";
 import { sourceText } from "@openbot/i18n/source";
 import type { Effect } from "effect";
+import {
+  ForbiddenAttentionAnswer,
+  InactiveAttentionRequest,
+} from "../../backend/agent/delivery/inactive-attention-request";
 import type { AgentDuplicationFailed } from "../../backend/agent/duplication-gate";
-import { ForbiddenAttentionAnswer, InactiveAttentionRequest } from "../../backend/agent/inactive-attention-request";
 import { runCauseEffect } from "../../backend/effect-boundary";
 import { parseSidebarLayoutAction } from "../ipc/agent-inputs";
 import type { ModelVisibility } from "../model-visibility";

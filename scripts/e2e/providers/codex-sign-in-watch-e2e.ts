@@ -20,12 +20,14 @@ process.env.OPENBOT_FAKE_CODEX_LOG = logPath;
 delete process.env.OPENBOT_CODEX_PATH;
 mkdirSync(codexHome, { recursive: true });
 
-const { ConversationRuntime } = await import("../../../src/backend/agent/conversation-runtime");
-const { ProviderRuntime } = await import("../../../src/backend/agent/provider-runtime");
-const { AgentStore } = await import("../../../src/backend/agent-store");
+const { ConversationRuntime } = await import("../../../src/backend/agent/conversation/conversation-runtime");
+const { ProviderRuntime } = await import("../../../src/backend/agent/providers/provider-runtime");
+const { AgentStore } = await import("../../../src/backend/stores/agent-store");
 const { runCauseEffect } = await import("../../../src/backend/effect-boundary");
 const { OpenBotDatabase } = await import("../../../src/backend/openbot-database");
-const { BUILT_IN_PROVIDER_DRIVERS, NO_PROVIDER_CREDENTIALS } = await import("../../../src/backend/provider-drivers");
+const { BUILT_IN_PROVIDER_DRIVERS, NO_PROVIDER_CREDENTIALS } = await import(
+  "../../../src/backend/providers/provider-drivers"
+);
 
 const FAKE_CODEX = `#!/usr/bin/env node
 const fs = require("node:fs");

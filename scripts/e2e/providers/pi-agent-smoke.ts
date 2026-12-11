@@ -3,10 +3,10 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { chmod, mkdir, mkdtemp, readFile, realpath, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { openBotToolFailure, openBotToolResult } from "../../../src/backend/agent/routine-tools";
-import { discoverTools, resolveDeferredTool, visibleDynamicTools } from "../../../src/backend/agent/tool-catalog";
-import { resolvePiCli } from "../../../src/backend/cli";
+import { openBotToolFailure, openBotToolResult } from "../../../src/backend/agent/routines/routine-tools";
+import { discoverTools, resolveDeferredTool, visibleDynamicTools } from "../../../src/backend/agent/tools/tool-catalog";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
+import { resolvePiCli } from "../../../src/backend/process/cli";
 import {
   type AppServerNotification,
   type DynamicToolCallParams,
@@ -14,7 +14,7 @@ import {
   getString,
   isRecord,
 } from "../../../src/backend/protocol";
-import { requireProviderDriver } from "../../../src/backend/provider-drivers";
+import { requireProviderDriver } from "../../../src/backend/providers/provider-drivers";
 import { stopClients } from "../../provider-fakes/host";
 
 const OUT = resolve(import.meta.dirname, "../../../.openbot-build/pi-agent-smoke");

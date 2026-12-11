@@ -5,14 +5,14 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import type { AgentBrowserProfile } from "@openbot/contracts/ipc";
 import { Effect } from "effect";
-import type { AgentBrowserHost } from "../../../src/backend/agent/turn-lifecycle";
-import { AgentService } from "../../../src/backend/agent-service";
-import { AgentStore } from "../../../src/backend/agent-store";
+import { AgentService } from "../../../src/backend/agent/agent-service";
+import type { AgentBrowserHost } from "../../../src/backend/agent/turns/turn-lifecycle";
 import { BrowserProfileStore } from "../../../src/backend/browser-profiles/browser-profile-store";
 import { BrowserProxyStore } from "../../../src/backend/browser-profiles/browser-proxy-store";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
-import { MailboxStore } from "../../../src/backend/mailbox-store";
 import { OpenBotDatabase } from "../../../src/backend/openbot-database";
+import { AgentStore } from "../../../src/backend/stores/agent-store";
+import { MailboxStore } from "../../../src/backend/stores/mailbox-store";
 import { type BrowserProfileService, createBrowserProfileService } from "../../../src/main/browser-profile-service";
 
 const OUT = resolve(import.meta.dirname, "../../../.openbot-build/browser-profile-agents-e2e");

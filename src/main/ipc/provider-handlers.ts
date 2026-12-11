@@ -26,9 +26,9 @@ import { decodeLiveVoiceAccount } from "@openbot/contracts/team-protocol/live-vo
 import { sourceText } from "@openbot/i18n/source";
 import { registerSecretValue } from "@openbot/logging";
 import { Effect } from "effect";
-import { AgentLifecycleFailed, type AgentService } from "../../backend/agent-service";
+import { AgentLifecycleFailed, type AgentService } from "../../backend/agent/agent-service";
 import { runCauseEffect } from "../../backend/effect-boundary";
-import type { SignInRegion } from "../../backend/kimi-region";
+import type { SignInRegion } from "../../backend/providers/kimi/kimi-region";
 import type { LocalSignInPages } from "../local-sign-in-pages";
 import type { ProviderCredentialStore } from "../provider-credential-store";
 import type { ProviderRuntimeManager } from "../provider-runtime-manager";

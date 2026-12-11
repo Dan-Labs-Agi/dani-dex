@@ -7,13 +7,13 @@ import type { AgentModelOption, UpdateAgentInput } from "@openbot/contracts/ipc"
 import { type DynamicRecord, isDynamicRecord } from "@openbot/contracts/runtime-values";
 import { sourceText } from "@openbot/i18n/source";
 import { Effect } from "effect";
-import { profileAgentToolErrorMessage } from "../../../src/backend/agent/profile-tools";
-import { openBotToolFailure } from "../../../src/backend/agent/routine-tools";
-import { ToolOperationFailed } from "../../../src/backend/agent/tool-operation";
-import { handleUpdateAgentsTool } from "../../../src/backend/agent/update-agents-tool";
-import { AgentStore } from "../../../src/backend/agent-store";
+import { profileAgentToolErrorMessage } from "../../../src/backend/agent/profiles/profile-tools";
+import { openBotToolFailure } from "../../../src/backend/agent/routines/routine-tools";
+import { ToolOperationFailed } from "../../../src/backend/agent/tools/tool-operation";
+import { handleUpdateAgentsTool } from "../../../src/backend/agent/tools/update-agents-tool";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
 import { OpenBotDatabase } from "../../../src/backend/openbot-database";
+import { AgentStore } from "../../../src/backend/stores/agent-store";
 
 const ROOT = resolve(import.meta.dirname, "../../..");
 const OUT = join(ROOT, ".openbot-build", "agent-update-agents-e2e");

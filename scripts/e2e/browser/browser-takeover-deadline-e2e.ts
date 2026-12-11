@@ -6,12 +6,12 @@ import type { AgentEvent, BrowserTab, ConversationSnapshot } from "@openbot/cont
 import { type UiBlockSpec, uiBlockAnswersFromResponse } from "@openbot/contracts/ui-blocks";
 import { Effect } from "effect";
 import { AttentionRegistry } from "../../../src/backend/agent/attention-registry";
-import { vaultRequestFormSpec } from "../../../src/backend/agent/prompts";
-import { CodexAppServerClient } from "../../../src/backend/app-server-client";
-import { browserFailure } from "../../../src/backend/browser-effects";
-import type { PreparedBrowserSecret } from "../../../src/backend/browser-host";
+import { vaultRequestFormSpec } from "../../../src/backend/agent/instructions/prompts";
+import { browserFailure } from "../../../src/backend/browser/browser-effects";
+import type { PreparedBrowserSecret } from "../../../src/backend/browser/browser-host";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
 import type { RequestId } from "../../../src/backend/protocol";
+import { CodexAppServerClient } from "../../../src/backend/providers/app-server-client";
 import { VaultService } from "../../../src/main/vault-service";
 import { VaultStore } from "../../../src/main/vault-store";
 

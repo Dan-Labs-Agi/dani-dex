@@ -3,10 +3,10 @@ import { createHash, randomBytes } from "node:crypto";
 import { chmod, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import type { AgentClient } from "../../../src/backend/agent-client";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
 import { type AppServerNotification, getString, isRecord } from "../../../src/backend/protocol";
-import { requireProviderDriver } from "../../../src/backend/provider-drivers";
+import type { AgentClient } from "../../../src/backend/providers/agent-client";
+import { requireProviderDriver } from "../../../src/backend/providers/provider-drivers";
 
 const out = resolve(import.meta.dirname, "../../../.openbot-build/acp-audio-input-e2e");
 const root = await mkdtemp(join(tmpdir(), "openbot-acp-audio-"));
@@ -151,7 +151,7 @@ const logs = { audio: join(root, "audio.jsonl"), plain: join(root, "plain.jsonl"
 let client: AgentClient | undefined;
 try {
   await writeFile(join(root, "fixture.cjs"), childSource);
-  for (const path of ["scripts/e2e/providers/acp-audio-input-e2e.ts", "src/backend/acp-client.ts"])
+  for (const path of ["scripts/e2e/providers/acp-audio-input-e2e.ts", "src/backend/providers/acp/acp-client.ts"])
     report.sourceHashes[path] = hash(await readFile(resolve(import.meta.dirname, "../../..", path)));
   const agents = (["audio", "plain"] as const).map((agent) => ({
     id: `${agent}-fixture`,

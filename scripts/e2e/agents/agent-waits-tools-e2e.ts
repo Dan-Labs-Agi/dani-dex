@@ -6,9 +6,8 @@ import { join, resolve } from "node:path";
 import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
 import type { AgentEvent } from "@openbot/contracts/ipc";
 import { type DynamicRecord, isDynamicRecord } from "@openbot/contracts/runtime-values";
-import { ConversationRuntime } from "../../../src/backend/agent/conversation-runtime";
-import type { OpenBotToolResponse } from "../../../src/backend/agent/routine-tools";
-import { AgentStore } from "../../../src/backend/agent-store";
+import { ConversationRuntime } from "../../../src/backend/agent/conversation/conversation-runtime";
+import type { OpenBotToolResponse } from "../../../src/backend/agent/routines/routine-tools";
 import { AgentWaitStore } from "../../../src/backend/agent-waits/agent-wait-store";
 import {
   AgentWaits,
@@ -17,8 +16,9 @@ import {
   LIST_WAITS_TOOL,
 } from "../../../src/backend/agent-waits/agent-waits";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
-import { MailboxStore } from "../../../src/backend/mailbox-store";
 import { OpenBotDatabase } from "../../../src/backend/openbot-database";
+import { AgentStore } from "../../../src/backend/stores/agent-store";
+import { MailboxStore } from "../../../src/backend/stores/mailbox-store";
 
 const ROOT = resolve(import.meta.dirname, "../../..");
 const OUT = join(ROOT, ".openbot-build", "agent-waits-tools-e2e");
