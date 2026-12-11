@@ -1,3 +1,3 @@
 ### Added
 
-- Every harness and model Dani Dex supports now ships in one install, so you can switch between them from the picker without a separate download. Providers whose runtime is not installed say so, with a button to install it.
+- Every provider driver ships in one build, so the picker lists them all without a separate download. A runtime that is not installed says so, with a button to install it. The runtimes themselves are not bundled.
