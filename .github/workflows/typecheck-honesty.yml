@@ -1,0 +1,36 @@
+name: Typecheck only
+
+# Temporary: the desktop typecheck the CI Check job runs is skipped whenever knip is red, and knip is red on the base
+# branch. This runs the two desktop typecheck projects directly so a branch can be typechecked without touching knip
+# and without building an installer. Delete this workflow with the branch.
+
+on:
+  push:
+    branches:
+      - tmp/typecheck-goal
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  typecheck:
+    name: Typecheck desktop projects
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Bun and Node
+        uses: ./.github/actions/setup-bun
+        with:
+          install: ignore-scripts
+
+      - name: Typecheck the node projects
+        run: bun run typecheck:node
+
+      - name: Typecheck the renderer
+        run: bun run typecheck:renderer
