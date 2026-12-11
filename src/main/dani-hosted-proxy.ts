@@ -515,9 +515,7 @@ export async function startDaniHostedProxy(
       const mapped = asked === undefined ? undefined : UPSTREAM_MODEL_IDS[asked];
       // The app's Dani Two endpoint sends the same model id with this header, so honour it as well. A translated
       // id always goes to the free backend: the cloud pool has no route there.
-      const cloud =
-        mapped === undefined &&
-        (isCloudModel(asked) || request.headers[CLOUD_SOURCE_HEADER] !== undefined);
+      const cloud = mapped === undefined && (isCloudModel(asked) || request.headers[CLOUD_SOURCE_HEADER] !== undefined);
       const upstream = mapped ?? (cloud && asked !== undefined ? asked : undefined);
       const result = await askHostedFreeChat(record.messages, {
         ...options,
@@ -577,7 +575,12 @@ export async function startDaniHostedProxy(
             chunk(
               {
                 tool_calls: [
-                  { index, id: call.id, type: "function", function: { name: call.function.name, arguments: call.function.arguments } },
+                  {
+                    index,
+                    id: call.id,
+                    type: "function",
+                    function: { name: call.function.name, arguments: call.function.arguments },
+                  },
                 ],
               },
               null,
