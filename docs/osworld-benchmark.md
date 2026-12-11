@@ -20,6 +20,9 @@ Use `--model 1` instead of `--smoke` for Dani Free. Start the local Dani Free ru
 `OSWORLD_MODEL_1_KEY_FILE` if its local client key is not in `~/.config/dani-free/api-key`.
 `OSWORLD_MODEL_1_URL` can override the loopback base URL (`http://127.0.0.1:4190/v1`).
 `OSWORLD_MODEL_1_ID` can request a different vision model from the local runtime.
+The adapter waits up to 120 seconds for a Model 1 response. If the local runtime returns
+HTTP 504 before the model responds, start the runtime with
+`DANI_FREE_REQUEST_TIMEOUT_MS=100000` and `DANI_FREE_ATTEMPT_TIMEOUT_MS=85000`.
 
 Use `--model 2` for the FreeAI account pool or another OpenAI-compatible vision endpoint. Set
 `OSWORLD_MODEL_2_URL` to its base URL (for FreeAI, `https://www.freeai.com/api/v1`),

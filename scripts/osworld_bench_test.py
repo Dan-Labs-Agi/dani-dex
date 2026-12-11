@@ -6,7 +6,9 @@ import unittest
 from contextlib import redirect_stdout
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-from osworld_bench import BenchError, LiveModel, ReplayModel, action, live_model, parse_action, run_task, validate_action
+from osworld_bench import (
+    BenchError, LiveModel, ReplayModel, action, live_model, parse_action, parse_model_1_action, run_task, validate_action,
+)
 
 PNG = b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x80\x00\x00\x00\x80"
 
@@ -74,6 +76,23 @@ class AdapterTests(unittest.TestCase):
             live_model("2", {})
         with self.assertRaisesRegex(BenchError, "set OSWORLD_MODEL_1_KEY_FILE"):
             live_model("1", {"OSWORLD_MODEL_1_KEY_FILE": "/dev/null"})
+
+    def test_model_1_converts_normalized_actions_to_guest_pixels(self):
+        for content in (
+            '<action>RIGHT_CLICK<parameter=x>1.0</parameter><parameter=y>0.0</parameter></action></tool_call>',
+            'Open the context menu.\n```json\n{"action_type":"RIGHT_CLICK","x":1.0,"y":0.0}\n```',
+            'Open the context menu.\n{"action_type":"RIGHT_CLICK","x":1.0,"y":0.0}',
+        ):
+            self.assertEqual(parse_model_1_action(content, PNG), action("RIGHT_CLICK", x=127, y=0))
+        for content in (
+            '<action>CLICK<parameter=x>1.01</parameter><parameter=y>0</parameter></action>',
+            '<action>CLICK<parameter=x>0</parameter><parameter=y>0</parameter></action>' * 2,
+            'Choose an action.\n{"action_type":"DONE"}\n{"action_type":"FAIL"}',
+            '{"parameters":{}}',
+            '{"action_type":"CLICK"}',
+        ):
+            with self.subTest(content=content), self.assertRaises(BenchError):
+                validate_action(parse_model_1_action(content, PNG), 128, 128)
 
     def test_openai_client_sends_pixels_and_redacts_provider_errors(self):
         observed = []

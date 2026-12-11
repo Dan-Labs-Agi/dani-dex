@@ -20,6 +20,7 @@ REVISION = "10f830d8af0557c72c4a43b7a8a9e49fce09e3cd"
 MANIFEST = "evaluation_examples/test_all.json"
 SCREEN = (1280, 720)
 MODEL_TIMEOUT = 55
+MODEL_1_TIMEOUT = 120
 DEFAULT_STEPS = 15
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 TASK_ID = re.compile(r"[a-z_]+/[0-9a-f-]{36}")
@@ -72,6 +73,33 @@ def parse_action(content):
             if isinstance(parameters.get("keys"), list):
                 parameters["keys"] = [key.lower() if isinstance(key, str) else key for key in parameters["keys"]]
         return {"action_type": kind, "parameters": parameters}
+    return value
+
+
+def parse_model_1_action(content, screenshot):
+    value = parse_action(content)
+    if value is None and isinstance(content, str):
+        suffix = re.fullmatch(
+            r"[^{}`]*\n((?:```json\s*\{.*?\}\s*```|\{.*\}))\s*", content, re.DOTALL | re.IGNORECASE,
+        )
+        click = re.fullmatch(
+            r"\s*<action>\s*(CLICK|DOUBLE_CLICK|RIGHT_CLICK|MOVE_TO|DRAG_TO)\s*"
+            r"<parameter=x>\s*([01](?:\.\d+)?)\s*</parameter>\s*"
+            r"<parameter=y>\s*([01](?:\.\d+)?)\s*</parameter>\s*</action>\s*(?:</tool_call>\s*)?",
+            content,
+        )
+        if suffix:
+            value = parse_action(suffix[1])
+        elif click:
+            value = action(click[1], x=float(click[2]), y=float(click[3]))
+    kind = value.get("action_type") if isinstance(value, dict) else None
+    if isinstance(kind, str) and kind in {"CLICK", "DOUBLE_CLICK", "RIGHT_CLICK", "MOVE_TO", "DRAG_TO"}:
+        parameters = value["parameters"]
+        if isinstance(parameters, dict) and set(parameters) == {"x", "y"} and all(
+            type(v) is float and 0 <= v <= 1 for v in parameters.values()
+        ):
+            width, height = screenshot_size(screenshot)
+            return action(kind, x=round(parameters["x"] * (width - 1)), y=round(parameters["y"] * (height - 1)))
     return value
 
 
@@ -146,13 +174,16 @@ class LiveModel:
 
     def predict(self, _task, step, instruction, screenshot, history):
         payload = json.dumps(image_request(self.model_id, instruction, screenshot, history)).encode()
-        deadline = time.monotonic() + MODEL_TIMEOUT
+        deadline = time.monotonic() + (MODEL_1_TIMEOUT if self.label == "1" else MODEL_TIMEOUT)
         for index, key in enumerate(self.api_keys):
             remaining = deadline - time.monotonic()
             if remaining <= 0:
                 raise BenchError(f"Model {self.label} timed out; check backend availability and quota.")
             try:
-                return self.complete(payload, key, step, index + 1, remaining)
+                content, backend = self.complete(payload, key, step, index + 1, remaining)
+                if self.label == "1":
+                    return parse_model_1_action(content, screenshot), backend
+                return parse_action(content), backend
             except ModelUnavailable as error:
                 if not error.retryable or index + 1 == len(self.api_keys):
                     raise
@@ -199,7 +230,7 @@ class LiveModel:
                 backend = f"account-{account}/{backend}" if backend else f"account-{account}"
         except (KeyError, IndexError, TypeError):
             raise BenchError(f"Model {self.label} returned an invalid completion at step {step}.") from None
-        return parse_action(content), backend
+        return content, backend
 
 
 def live_model(label, env):
