@@ -1,3 +1,4 @@
+import type { AgentWelcomeUser } from "@openbot/contracts/agent-welcome";
 import type { CreateAgentInput } from "@openbot/contracts/ipc";
 import { createAgentInitialMessage } from "@openbot/ui/features/agents/agent-initial-message";
 import type { FirstAgentDraft } from "@openbot/ui/features/agents/FirstAgentSetup";
@@ -9,6 +10,7 @@ export function newAgentInput(
   draft: NewAgentDraft,
   createModelSupported: boolean,
   welcomeSupported: boolean,
+  user?: AgentWelcomeUser | null,
 ): CreateAgentInput {
   return {
     name: draft.name.trim(),
@@ -24,6 +26,6 @@ export function newAgentInput(
           ...(draft.providerAccountId ? { providerAccountId: draft.providerAccountId } : {}),
         }
       : {}),
-    initialMessage: createAgentInitialMessage(draft, welcomeSupported),
+    initialMessage: createAgentInitialMessage(draft, welcomeSupported, user),
   };
 }

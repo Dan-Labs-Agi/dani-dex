@@ -53,6 +53,22 @@ type Story = StoryObj<typeof meta>;
 
 export const Choice: Story = {};
 
+export const PrefilledFromGoogle: Story = {
+  args: {
+    account: {
+      id: "user-google-1",
+      email: "alex.rivera@acme.io",
+      name: "Alex Rivera",
+      avatarUrl: null,
+      givenName: "Alex",
+      familyName: "Rivera",
+      locale: "en-US",
+      organizationDomain: "acme.io",
+    },
+    onUpdateAccountName: fn(async () => undefined),
+  },
+};
+
 export const ChoiceNarrow: Story = {
   globals: { viewport: "onboardingNarrow" },
 };

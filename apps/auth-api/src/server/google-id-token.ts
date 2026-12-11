@@ -7,6 +7,8 @@
  * email claim are validated.
  */
 
+import { extractGoogleLoginProfile, type GoogleLoginProfile } from "@openbot/contracts/google-profile";
+
 const GOOGLE_JWKS_URL = "https://www.googleapis.com/oauth2/v3/certs";
 const GOOGLE_ISSUERS = new Set(["accounts.google.com", "https://accounts.google.com"]);
 const JWKS_MAX_AGE_FALLBACK_MS = 60 * 60 * 1000;
@@ -73,11 +75,12 @@ async function googleSigningKeys(): Promise<JwksKey[]> {
   return body.keys;
 }
 
-/**
- * Verifies the token and returns the verified Google account email.
- * `clientIds` lists the OAuth client IDs accepted as the token audience.
- */
-export async function verifyGoogleIdToken(token: string, clientIds: string[]): Promise<string> {
+export interface VerifiedGoogleIdentity {
+  email: string;
+  profile: GoogleLoginProfile;
+}
+
+export async function verifyGoogleIdTokenProfile(token: string, clientIds: string[]): Promise<VerifiedGoogleIdentity> {
   const parts = token.split(".");
   if (parts.length !== 3 || clientIds.length === 0) throw new GoogleIdTokenError("invalid_google_token");
   const [encodedHeader, encodedPayload, encodedSignature] = parts as [string, string, string];
@@ -114,5 +117,10 @@ export async function verifyGoogleIdToken(token: string, clientIds: string[]): P
   const email = claims.email;
   const verified = claims.email_verified === true || claims.email_verified === "true";
   if (typeof email !== "string" || !verified) throw new GoogleIdTokenError("google_email_unverified");
-  return email;
+  return { email, profile: extractGoogleLoginProfile(claims, email) };
+}
+
+export async function verifyGoogleIdToken(token: string, clientIds: string[]): Promise<string> {
+  const verified = await verifyGoogleIdTokenProfile(token, clientIds);
+  return verified.email;
 }

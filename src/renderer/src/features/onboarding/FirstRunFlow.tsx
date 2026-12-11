@@ -1,5 +1,11 @@
 import type { AppLogoVariant } from "@openbot/brand";
-import type { AgentModelId, AgentProviderId, AppSetupState, DesktopPlatform } from "@openbot/contracts/ipc";
+import type {
+  AgentModelId,
+  AgentProviderId,
+  AppSetupState,
+  CentralAuthUser,
+  DesktopPlatform,
+} from "@openbot/contracts/ipc";
 import { Button, ErrorReference } from "@openbot/ui";
 import { useText } from "@openbot/ui/text";
 import { createEffect, createSignal, createStore, createUniqueId, For, Match, Show, Switch, untrack } from "solid-js";
@@ -21,6 +27,8 @@ import { createSetupNext } from "./setup-next";
 export interface FirstRunFlowProps extends SetupProviderProps {
   state: AppSetupState;
   platform: DesktopPlatform;
+  account?: CentralAuthUser | null;
+  onUpdateAccountName?: (name: string) => Promise<void>;
   onSave: (provider: AgentProviderId, model: AgentModelId | null, journey: OnboardingJourney) => Promise<void>;
   onAnalyticsChoice: (enabled: boolean, chosen: boolean) => void;
   onProviderStepShown?: () => void;
@@ -404,6 +412,8 @@ export function FirstRunFlow(props: FirstRunFlowProps) {
                     fallback={
                       <FirstRunChoice
                         team={team}
+                        account={props.account}
+                        onUpdateAccountName={props.onUpdateAccountName}
                         disabled={busy()}
                         loading={busy()}
                         reason={blockedReason()}

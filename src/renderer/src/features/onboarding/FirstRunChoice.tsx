@@ -1,13 +1,18 @@
 import { ProviderLogo, type ProviderLogoVariant } from "@openbot/brand";
+import { onboardingGreetingName } from "@openbot/contracts/google-profile";
+import type { CentralAuthUser } from "@openbot/contracts/ipc";
 import { Button, ChevronRight, Spinner } from "@openbot/ui";
 import { AgentAvatar } from "@openbot/ui/features/agents/AgentAvatar";
 import { useText } from "@openbot/ui/text";
-import { createUniqueId, For, Show } from "solid-js";
+import { createMemo, createUniqueId, For, Show } from "solid-js";
 import { AnalyticsConsentRow, ConsentNotice } from "./AnalyticsConsent";
+import { OnboardingProfileCard } from "./OnboardingProfileCard";
 import type { OnboardingAvatarVariant } from "./onboarding-avatars";
 
 interface FirstRunChoiceProps {
   team: readonly OnboardingAvatarVariant[];
+  account?: CentralAuthUser | null;
+  onUpdateAccountName?: (name: string) => Promise<void>;
   disabled: boolean;
   loading: boolean;
   reason: string;
@@ -27,12 +32,26 @@ export function FirstRunChoice(props: FirstRunChoiceProps) {
   const freeDetailId = createUniqueId();
   const planDetailId = createUniqueId();
   const freeDescribedBy = () => (props.reason ? `${freeDetailId} ${reasonId}` : freeDetailId);
+  const greetingName = createMemo(() => (props.account ? onboardingGreetingName(props.account) : null));
+  const titleText = () => {
+    const name = greetingName();
+    return name ? t("onboarding.choice.welcomeTitle", { name }) : t("onboarding.choice.title");
+  };
   return (
     <>
       <h1 id="onboarding-title" class="first-run-choice-title">
-        {t("onboarding.choice.title")}
+        {titleText()}
       </h1>
       <p class="onboarding-description">{t("onboarding.choice.description")}</p>
+      <Show when={props.account}>
+        {(account) => (
+          <OnboardingProfileCard
+            account={account()}
+            disabled={props.disabled}
+            onUpdateName={props.onUpdateAccountName}
+          />
+        )}
+      </Show>
       <div class="first-run-choice-rows">
         <Button
           type="button"
