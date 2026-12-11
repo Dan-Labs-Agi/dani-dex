@@ -97,8 +97,23 @@ export function WorkspaceAgentSetup() {
     ({ touched, setup, options, status, development, draft, free }) => {
       if (touched) return;
       const unset = !setup?.preferredProvider && !setup?.preferredModel;
-      const resolved =
-        free && unset ? freeRouteChoice(options) : resolveCreationModel(setup, options, status, development);
+      const freePath = free && unset;
+      const resolved = freePath ? freeRouteChoice(options) : resolveCreationModel(setup, options, status, development);
+      // Which inputs the free-path default saw and which path it took. A warning, not an info line, because the main
+      // logger forwards renderer warnings into the app log; a packaged build has no terminal on the page.
+      console.warn(
+        `agent-setup model resolution ${JSON.stringify({
+          touched,
+          free,
+          unset,
+          preferredProvider: setup?.preferredProvider ?? null,
+          preferredModel: setup?.preferredModel ?? null,
+          endpoints: (activeCustomProviders() ?? []).map((provider) => provider.id),
+          optionProviders: [...new Set(options.map((option) => option.provider))],
+          path: freePath ? "free-route" : "resolve",
+          resolved: resolved ? `${resolved.provider} ${resolved.model}` : null,
+        })}`,
+      );
       if (!resolved) return;
       if (
         draft.provider === resolved.provider &&

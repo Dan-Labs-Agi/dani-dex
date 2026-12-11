@@ -321,6 +321,12 @@ export function createMainWindowController({
     });
     hideMenuBar(window);
     followWindowGlass(window, MAIN_WINDOW_DARK_BACKGROUND);
+    // A packaged build has no terminal attached to the page, so a renderer warning would otherwise never reach the log
+    // the app writes. Forward the page's warnings and errors through the main logger, under their own prefix.
+    window.webContents.on("console-message", (event) => {
+      if (event.level === "info" || event.level === "debug") return;
+      (event.level === "error" ? logger.error : logger.warn)(`renderer ${event.message}`);
+    });
 
     window.once("ready-to-show", () => {
       performance.mark("openbot:window-ready");
