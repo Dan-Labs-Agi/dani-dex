@@ -20,6 +20,7 @@ import type {
 import { slackInboundMessage } from "../src/backend/messaging/slack/slack-events";
 import { OpenBotDatabase } from "../src/backend/openbot-database";
 import { SidebarLayoutStore } from "../src/backend/sidebar-layout-store";
+import { checkSlackConversations } from "./messaging-slack-conversation-check";
 
 const OUT = resolve(import.meta.dirname, "../.openbot-build/messaging-slack-ping-reply-e2e");
 const REPORT = join(OUT, "report.json");
@@ -43,8 +44,8 @@ const report: { steps: Step[]; passed: boolean; unverified: string[] } = {
   steps: [],
   passed: false,
   unverified: [
-    "The real Slack Web API and the Signal relay: a fake Slack adapter and transport stand in for them.",
-    "The quiet answer (NO_REPLY) of a real turn: a turn needs a signed-in provider, so no turn runs here.",
+    "The live Slack workspace, Signal relay and OAuth installation are not used.",
+    "The quiet answer (NO_REPLY) of a real model: a fake Hermes ACP agent sends the final answer.",
   ],
 };
 
@@ -348,6 +349,10 @@ try {
     assert.ok(event("message", PINGED, thread, "<!here> also make it bigger"), "A room mention dropped a reply.");
     return { leadingMention: null, laterMention: "kept", roomMention: "kept" };
   });
+
+  await step("signed Slack messages reach a running agent and get threaded updates", () =>
+    checkSlackConversations(join(root, "conversations"), browser, memoryCredentials(), ingress),
+  );
 
   report.passed = true;
 } finally {

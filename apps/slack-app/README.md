@@ -43,3 +43,15 @@ The manifest cannot set these. Use `slack app settings --app <id>`:
   See `LAUNCH.md` for when to do this.
 
 Do not install the app in its home team from the settings page. Workspaces install it through dani-dex.
+
+## Check the connection
+
+Follow [Connect Slack](../../docs/messaging.md#connect-slack) to install the app and add the Slack
+Orchestrator. Keep the host online and select an available model. Send the app a direct message,
+then mention it in a channel it has joined. Each message starts its own Slack thread: check for
+the working status and the answer there. Reply in either thread without a mention to continue
+that conversation.
+
+Run `bun run test:messaging-slack-ping-reply` to check the host path without Slack credentials.
+The check uses signed local HTTP requests, the Slack driver, a fake Slack Web API and a fake
+Hermes agent. It does not install the Slack app, use a live Slack workspace, or connect to Signal.

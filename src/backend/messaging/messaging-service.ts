@@ -1161,7 +1161,12 @@ export class MessagingService {
         if (state === "connected") live.retryAt = null;
         this.#dispatch(this.#setState(live, state));
       },
-      message: (message) => this.#dispatch(this.#receive(live, message)),
+      message: (message) => {
+        const receive = this.#receive(live, message);
+        if (record.platform !== "slack") return this.#dispatch(receive);
+        const key = `slack-inbound:${JSON.stringify([record.connectionId, message.platformChannelId, message.threadKey])}`;
+        this.#dispatch(this.#serial(key, receive));
+      },
       action: (action) => this.#dispatch(this.#action(live, action)),
       renamed: (workspaceName) => this.#dispatch(this.#renamed(live, workspaceName)),
       placeCreated: (platformChannelId) => {
@@ -1269,7 +1274,7 @@ export class MessagingService {
     live: LiveConnection,
     message: InboundMessage,
   ) {
-    if (!live.identity) return;
+    if (!live.identity || this.#live.get(live.record.connectionId) !== live) return;
     if (!this.#authorAllowed(live.record.connectionId, message)) return;
     const store = this.#threads.store;
     const existing = store.linkByKey(live.record.connectionId, message.platformChannelId, message.threadKey);
