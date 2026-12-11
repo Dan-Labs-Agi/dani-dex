@@ -266,6 +266,7 @@ import type { ReviewSkill } from "./agent/memory-review-prompt";
 import { MessageDeletion } from "./agent/message-deletion";
 import { MessagePins } from "./agent/message-pins";
 import {
+  creationChoice,
   creationModel,
   developmentDefaultsApply,
   type ModelChoice,
@@ -3690,7 +3691,10 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
       .runExclusive(() =>
         Effect.gen({ self: this }, function* () {
           const requested = yield* lifecycleStep("select requested model", () =>
-            creationModel(input, this.#endpoints.available(), this.#providers.status().providers),
+            creationChoice(input, this.#endpoints.available(), this.#providers.status().providers, this.#preference(), {
+              developmentDefaults: this.#developmentDefaults,
+              providerAvailable: (provider) => this.#providerAvailable(provider),
+            }),
           );
           if (requested) {
             yield* lifecycleStep("check provider switch", () => this.#providers.requireProviderOn(requested.provider));

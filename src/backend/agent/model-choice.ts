@@ -93,6 +93,26 @@ export function creationModel(
   return { provider, model };
 }
 
+/**
+ * The model a new agent is created on. When nobody chose one - the input still carries the built-in default
+ * provider and its model - a provider that cannot run must not be the answer: on a fresh profile that made
+ * the very first create fail with "ChatGPT is not connected" before the person ever opened the picker. In
+ * that case the runnable starting choice wins, which after the first-run installs is a Dani model.
+ */
+export function creationChoice(
+  input: Pick<CreateAgentInput, "provider" | "model">,
+  models: AgentModelOption[],
+  providers: readonly AgentProviderStatus[],
+  preference: ProviderPreference,
+  context: { developmentDefaults: boolean; providerAvailable: (provider: AgentProvider) => boolean },
+): ModelChoice | null {
+  const requested = creationModel(input, models, providers);
+  if (requested === null || requested.provider !== DEFAULT_AGENT_PROVIDER) return requested;
+  if (requested.model.id !== defaultProviderModel(DEFAULT_AGENT_PROVIDER)) return requested;
+  if (providerCanRun(requested.provider, providers)) return requested;
+  return runnableStartingChoice(models, preference, providers, context) ?? requested;
+}
+
 export function developmentDefaultsApply(preference: ProviderPreference, developmentDefaults: boolean): boolean {
   return developmentDefaults && builtInDefault(preference);
 }
