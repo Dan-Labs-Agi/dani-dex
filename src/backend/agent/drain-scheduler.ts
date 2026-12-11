@@ -31,6 +31,16 @@ import { channelLane, type DeliveryContext, laneChannelId, type MailboxStore, ME
 import type { MessagingThreads } from "../messaging/messaging-threads";
 import { decodeTurnResponse } from "../protocol";
 import { ProviderSignInError } from "../provider-client-effects";
+import {
+  clearAgentGoal,
+  clearedGoalAnswerText,
+  clearedGoalNote,
+  goalAnswerText,
+  goalPromptBlock,
+  parseGoalCommand,
+  readAgentGoal,
+  writeAgentGoal,
+} from "./agent-goal";
 import type { ContextCompaction } from "./context-compaction";
 import type { ConversationRuntime } from "./conversation-runtime";
 import {
@@ -994,6 +1004,73 @@ export class DrainScheduler {
         skillRoutes.set(item.delivery.id, note.line);
         skillNotes.set(item.delivery.id, note);
       }
+      // /goal: a standing goal the person sets once and the agent carries across turns. The block below is what
+      // makes it survive the turn boundary; the file in the agent's workspace is what makes it survive a reload.
+      const goalBlocks = new Map<string, string>();
+      const goalTexts = new Map<string, string>();
+      // A "/goal" or "/goal clear" needs no model: the app answers it itself, so it costs no turn.
+      const goalAnswers = new Map<string, string>();
+      const goalNow = new Date();
+      let standingGoal = yield* Effect.tryPromise(() => readAgentGoal(agent.workspacePath)).pipe(
+        Effect.catch(() => Effect.succeed(null)),
+      );
+      for (const item of batch) {
+        if (item.delivery.sender.kind !== "user") continue;
+        const command = parseGoalCommand(item.delivery.text);
+        if (command?.kind === "set") {
+          standingGoal = yield* Effect.tryPromise(() =>
+            writeAgentGoal(agent.workspacePath, command.text, goalNow),
+          ).pipe(Effect.catch(() => Effect.succeed(null)));
+          goalTexts.set(item.delivery.id, command.text);
+        } else if (command?.kind === "clear") {
+          const had = standingGoal !== null;
+          yield* Effect.tryPromise(() => clearAgentGoal(agent.workspacePath)).pipe(
+            Effect.catch(() => Effect.succeed(false)),
+          );
+          standingGoal = null;
+          goalBlocks.set(item.delivery.id, clearedGoalNote());
+          goalAnswers.set(item.delivery.id, clearedGoalAnswerText(had));
+          continue;
+        } else if (command?.kind === "show") {
+          goalAnswers.set(item.delivery.id, goalAnswerText(standingGoal, goalNow));
+          continue;
+        }
+        if (!standingGoal) continue;
+        goalBlocks.set(item.delivery.id, goalPromptBlock(standingGoal, { carriesTools: routeTools, now: goalNow }));
+      }
+      const goalOnlyBatch =
+        goalAnswers.size > 0 &&
+        batch.every((item) => item.delivery.sender.kind !== "user" || goalAnswers.has(item.delivery.id));
+      if (goalOnlyBatch) {
+        const answered: ConversationMessage[] = [];
+        for (const [deliveryId, text] of goalAnswers) {
+          const message: ConversationMessage = {
+            id: `${deliveryId}:goal`,
+            author: "system",
+            source: "system",
+            status: "completed",
+            createdAt: new Date().toISOString(),
+            text,
+          };
+          if (snapshot.messages.some((existing) => existing.id === message.id)) continue;
+          snapshot.messages.push(message);
+          answered.push(message);
+          yield* this.#mailbox.markTerminal(deliveryId, "completed").pipe(toDeliveryStartFailed);
+          this.#mailboxSync.syncDeliveryMessage(snapshot, deliveryId);
+        }
+        if (answered.length > 0) {
+          snapshot.revision = this.#store.database.persistConversationChanges({
+            agentId: agent.id,
+            threadId: this.#conversation.publicThreadId(agent.id, threadId),
+            activeTurnId: snapshot.activeTurnId,
+            changedMessages: answered,
+            eventType: "goal.answered",
+          });
+        }
+        this.#conversation.emitConversation(snapshot);
+        this.#mailboxSync.emitQueue(agent.id);
+        return;
+      }
       const promptInput = (executionText: string | undefined) => {
         const continued = new Set<string>();
         const input = combinedPromptInput(
@@ -1024,6 +1101,8 @@ export class DrainScheduler {
               liveVoice: this.#hooks.liveVoiceRelayed(item.delivery.id),
               fromChrome: this.#hooks.fromChrome(item.delivery.id),
               skillRoute: skillRoutes.get(item.delivery.id),
+              goalBlock: goalBlocks.get(item.delivery.id),
+              goalText: goalTexts.get(item.delivery.id),
               externalChat: this.#messaging?.ownsDelivery(item.delivery.id) === true,
               ...(executionText === undefined ? {} : { executionText }),
             });

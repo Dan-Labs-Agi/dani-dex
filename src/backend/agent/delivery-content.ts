@@ -126,6 +126,10 @@ export interface DeliveryPromptSources {
   taskReportWaiting?: readonly string[];
   /** The skill router picked a skill for this message: one line that names it. */
   skillRoute?: string | undefined;
+  /** The person's standing goal, as a block that names it and how long it has been standing. */
+  goalBlock?: string | undefined;
+  /** A "/goal <text>" message, with the command removed: the goal itself is what the turn should act on. */
+  goalText?: string | undefined;
 }
 
 export interface SkippedRoutineRuns {
@@ -410,7 +414,7 @@ export function deliveryPromptInput(context: DeliveryContext, sources: DeliveryP
   const { agentNames, snapshot } = sources;
   const fromTeammate = delivery.sender.kind === "agent" && delivery.sender.agentId !== delivery.recipientAgentId;
   const answersRequest = Boolean(delivery.replyToMessageId) && sources.followsUpOwnAnswer !== true;
-  const displayText = displayMessageReferences(delivery.text, delivery.attachments, agentNames, {
+  const displayText = displayMessageReferences(sources.goalText ?? delivery.text, delivery.attachments, agentNames, {
     fileHeadings: true,
     tags: fromTeammate ? undefined : sources.tags,
   });
@@ -588,12 +592,9 @@ export function deliveryPromptInput(context: DeliveryContext, sources: DeliveryP
     const note = taggedAgentsNote(delivery.text, delivery.recipientAgentId, agentNames);
     if (note) text += `\n\n${note}`;
   }
-  // The routed skill's "read its SKILL.md first" line is deliberately not added to the person's
-  // own turn. With tools on the wire the model spent the reply acknowledging that instruction
-  // instead of answering what was asked, which is what a canned reply looked like in front of a
-  // demo: a misrouted skill such as launch-notes on a release question turned an answer into
-  // "Understood. Rules noted. Ready for your first task." The router still records its choice, so
-  // the app can show which skill it picked; it no longer rewrites the question.
+  // Deliberately not appended: see the note in the app history about the routed-skill line turning
+  // an answer into an acknowledgement. The router still records its choice for the UI.
+  if (delivery.sender.kind === "user" && sources.goalBlock) text += `\n\n${sources.goalBlock}`;
   const skillSuggestion = pendingSkillSuggestionNote(
     delivery,
     snapshot.messages,
