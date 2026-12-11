@@ -326,6 +326,7 @@ export class QueueControls {
           threadId: session,
           expectedTurnId: turnId,
           clientUserMessageId: input.deliveryId,
+          ...(client.provider === "dani" || client.provider === "hermes" ? { requeueRejectedSteer: true } : {}),
           ...(busyModeSteer && providerForAgent(agent) === "claude" && context.delivery.sender.kind !== "user"
             ? { waitsForRunningTools: true }
             : {}),

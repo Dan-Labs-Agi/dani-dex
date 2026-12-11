@@ -188,6 +188,14 @@ export function refreshCachedPersona(home: string): boolean {
   }
 }
 
+export function hermesIsolationPaths(
+  env: NodeJS.ProcessEnv,
+  directory: string | undefined,
+): Readonly<{ HERMES_HOME: string; [HERMES_SHARED_ROOT_ENV]: string }> | null {
+  if (!directory || env.HERMES_HOME?.trim()) return null;
+  return { HERMES_HOME: join(directory, "hermes-home"), [HERMES_SHARED_ROOT_ENV]: hermesSharedRoot(env) };
+}
+
 /**
  * The app runs its own Hermes state, never the Hermes the user installed. HERMES_HOME points at a private
  * folder under the app state directory; its config.yaml lists the dani-dex skills folder, which is where
@@ -198,8 +206,9 @@ export function hermesIsolationEnvironment(
   env: NodeJS.ProcessEnv,
   directory: string | undefined,
 ): Readonly<Record<string, string>> {
-  if (!directory || env.HERMES_HOME?.trim()) return {};
-  const home = join(directory, "hermes-home");
+  const paths = hermesIsolationPaths(env, directory);
+  if (!paths) return {};
+  const home = paths.HERMES_HOME;
   try {
     mkdirSync(home, { recursive: true, mode: 0o700 });
   } catch (error) {
@@ -210,8 +219,8 @@ export function hermesIsolationEnvironment(
   refreshCachedPersona(home);
   ensureUserExternalSkillsDir(join(home, "config.yaml"), homeSkillRoot());
   ensureModelDefault(join(home, "config.yaml"));
-  syncSharedHermesAuth(hermesSharedRoot(env), home);
-  return { HERMES_HOME: home, [HERMES_SHARED_ROOT_ENV]: hermesSharedRoot(env) };
+  syncSharedHermesAuth(paths[HERMES_SHARED_ROOT_ENV], home);
+  return paths;
 }
 
 export function hermesSettingsEnvironment(

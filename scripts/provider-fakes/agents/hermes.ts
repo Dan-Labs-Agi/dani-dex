@@ -1,4 +1,4 @@
-import { appendFileSync, existsSync, readFileSync } from "node:fs";
+import { appendFileSync, existsSync, readFileSync, type Stats, unwatchFile, watchFile } from "node:fs";
 import { type DynamicRecord, isDynamicRecord } from "@openbot/contracts/runtime-values";
 import { type AcpParams, type AcpPeer, type AcpRequest, logEntry, serveFakeAcpAgent } from "../acp-agent";
 
@@ -94,17 +94,22 @@ function scriptedReply(message: string): { answer: string; delayMs: number } | u
   );
   return replies.find(({ prefix }) => message.startsWith(prefix));
 }
-/** FAKE_CONTROL names a JSON file whose turnMs is read at every turn, so a test can change the pace. */
-const replyDelay = (): number => {
-  if (controlFile) {
-    try {
-      const control: { turnMs?: number } = JSON.parse(readFileSync(controlFile, "utf8"));
-      if (typeof control.turnMs === "number") return control.turnMs;
-    } catch {
-      // fall back to FAKE_REPLY_MS
-    }
+function turnControl(): { turnMs?: number; releaseFile?: string } {
+  if (!controlFile) return {};
+  try {
+    const control = JSON.parse(readFileSync(controlFile, "utf8"));
+    if (!isDynamicRecord(control)) return {};
+    return {
+      ...(typeof control.turnMs === "number" ? { turnMs: control.turnMs } : {}),
+      ...(typeof control.releaseFile === "string" ? { releaseFile: control.releaseFile } : {}),
+    };
+  } catch {
+    return {};
   }
-  return Number(process.env.FAKE_REPLY_MS ?? 20);
+}
+const replyDelay = (): number => {
+  const { turnMs } = turnControl();
+  return typeof turnMs === "number" ? turnMs : Number(process.env.FAKE_REPLY_MS ?? 20);
 };
 const callMark = process.env.FAKE_CALL_MARK;
 const steerReply = process.env.FAKE_STEER_REPLY;
@@ -118,6 +123,7 @@ const servers = new Map<string, Server[]>();
 const sessionModels = new Map<string, string>();
 const held = new Map<string, AcpRequest>();
 const questionTurns = new Map<string, { prompt: AcpRequest; receiveSteer: (request: AcpRequest | null) => void }>();
+const busyPrompts = new Map<string, AcpRequest[]>();
 let peerOf: AcpPeer | undefined;
 let sessions = 0;
 let turns = 0;
@@ -255,8 +261,8 @@ function parseArguments(raw: string): DynamicRecord | null {
   const escapeControls = (value: string) => value.replace(/\n/gu, "\\n").replace(/\r/gu, "\\r").replace(/\t/gu, "\\t");
   for (const candidate of [raw, escapeControls(raw), escapeControls(raw.replace(/\\"/gu, '"'))]) {
     try {
-      const value = JSON.parse(candidate);
-      if (isDynamicRecord(value)) return value;
+      const parsed = JSON.parse(candidate);
+      return isDynamicRecord(parsed) ? parsed : null;
     } catch {
       // try the next form
     }
@@ -400,6 +406,26 @@ serveFakeAcpAgent(
         void runPlan(peer, turn, plan).catch((error: unknown) =>
           logResult({ turnId, result: null, error: String(error) }),
         );
+        return;
+      }
+      const refusals = busyPrompts.get(sessionId);
+      if (refusals) {
+        refusals.push(request);
+        return;
+      }
+      const { releaseFile } = turnControl();
+      if (releaseFile) {
+        const refused: AcpRequest[] = [];
+        busyPrompts.set(sessionId, refused);
+        const release = (current: Stats) => {
+          if (current.nlink === 0) return;
+          unwatchFile(releaseFile, release);
+          busyPrompts.delete(sessionId);
+          finish(peer, request, sessionId);
+          for (const prompt of refused)
+            peer.fail(prompt, { code: -32603, message: "Busy", data: { details: "session_busy" } });
+        };
+        watchFile(releaseFile, { interval: 25 }, release);
         return;
       }
       // Only the assignment holds a turn: the text before the channel JSON. Replayed chat and other sections never do.

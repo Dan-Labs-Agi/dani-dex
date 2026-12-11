@@ -285,7 +285,7 @@ interface AcpTurn {
   readonly stop: AbortController;
   completing: boolean;
   task: Fiber.Fiber<void, ProviderClientOperationError> | null;
-  readonly steerReplies: Deferred.Deferred<Result.Result<PromptResponse, ProviderClientOperationError>>[];
+  readonly steerReplies: Deferred.Deferred<Result.Result<PromptResponse, ProviderClientOperationError> | null>[];
   lastPrompt: Deferred.Deferred<void> | null;
   readonly steerLock: Semaphore.Semaphore;
   readonly unreadSteers: Map<string, boolean>;
@@ -1407,8 +1407,12 @@ export class AcpAgentClient extends EventEmitter<ClientEvents> {
         }
         // The steer prompt alone, never the ordinary prompt path: a steered message is the only one that lands inside
         // an answer already in progress.
-        if (steer) yield* this.#steerSession(steer, thread, turn, getString(params, "clientUserMessageId"), blocks);
-        else yield* turn.steerLock.withPermit(this.#steerByPrompt(thread, turn, blocks));
+        const messageId = getString(params, "clientUserMessageId");
+        if (steer) yield* this.#steerSession(steer, thread, turn, messageId, blocks);
+        else {
+          const retryId = isRecord(params) && params.requeueRejectedSteer === true ? messageId : null;
+          yield* turn.steerLock.withPermit(this.#steerByPrompt(thread, turn, blocks, retryId));
+        }
         turn.steerBoundary = true;
         turn.lastActivityAt = Date.now();
         turn.modelRetries = 0;
@@ -1763,7 +1767,12 @@ export class AcpAgentClient extends EventEmitter<ClientEvents> {
   get #sessionProcesses(): boolean {
     if (this.#flavor.sessionProcesses) return true;
     const before = this.#flavor.sessionProcessesBefore;
-    const version = this.#initialization?.agentInfo?.version;
+    const info = this.#initialization?.agentInfo;
+    const placeholder =
+      info?.name === "hermes-agent" &&
+      info.version === "0.0.0" &&
+      (this.provider === "dani" || this.provider === "hermes");
+    const version = placeholder && isVersion(this.#cli.version) ? this.#cli.version : info?.version;
     return before !== undefined && typeof version === "string" && olderVersion(version, before);
   }
 
@@ -2861,13 +2870,14 @@ export class AcpAgentClient extends EventEmitter<ClientEvents> {
       let staleWake = false;
       for (;;) {
         for (let steer = turn.steerReplies.shift(); steer; steer = turn.steerReplies.shift()) {
+          const reply = yield* Deferred.await(steer);
+          if (thread.activeTurn !== turn || turn.completing) return;
+          if (reply === null) continue;
           promptedAgain = true;
           const run = this.#flavor.promptRun?.(response);
           if (run === undefined) this.#reportPromptUsage(thread, turn, response);
-          const reply = yield* Deferred.await(steer);
           if (run !== undefined && !(Result.isSuccess(reply) && this.#flavor.promptRun?.(reply.success) === run))
             this.#reportPromptUsage(thread, turn, response);
-          if (thread.activeTurn !== turn || turn.completing) return;
           response = providerResult(reply);
         }
         const running: string = response.stopReason === "end_turn" && !staleWake ? this.#backgroundCommands(turn) : "";
@@ -3149,14 +3159,23 @@ export class AcpAgentClient extends EventEmitter<ClientEvents> {
     thread: AcpThread,
     turn: AcpTurn,
     prompt: ContentBlock[],
+    retryId: string | null,
   ): Effect.fn.Return<void, ProviderClientOperationError> {
     if (thread.activeTurn !== turn || turn.stopped || turn.completing || turn.waitingOnUser > 0)
       return yield* providerFailure(new Error(sourceText("error.backend.steerTurnChanged")));
     const open = turn.lastPrompt;
-    const reply = Deferred.makeUnsafe<Result.Result<PromptResponse, ProviderClientOperationError>>();
+    const reply = Deferred.makeUnsafe<Result.Result<PromptResponse, ProviderClientOperationError> | null>();
     turn.steerReplies.push(reply);
     yield* Effect.forkIn(
-      this.#turnPrompt(thread, turn, prompt).pipe(Effect.flatMap((result) => Deferred.succeed(reply, result))),
+      this.#turnPrompt(thread, turn, prompt).pipe(
+        Effect.flatMap((result) => {
+          if (retryId !== null && Result.isFailure(result) && this.#flavor.sessionBusy?.(result.failure.cause)) {
+            turn.unreadSteers.set(retryId, false);
+            return Deferred.succeed(reply, null);
+          }
+          return Deferred.succeed(reply, result);
+        }),
+      ),
       this.#scope,
       { startImmediately: true },
     );

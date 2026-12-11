@@ -80,7 +80,7 @@ import { CustomAcpAgentsClient, type CustomAgentSource } from "./custom-acp-agen
 import { isMissingFileError } from "./file-errors";
 import { GrokAgentClient } from "./grok-client";
 import { daniModelRoutes, hermesModelEnvironment, type ResolvedModelRoute, resolveModelRoute } from "./hermes-models";
-import { hermesIsolationEnvironment, hermesSettingsEnvironment } from "./hermes-settings";
+import { hermesIsolationEnvironment, hermesIsolationPaths, hermesSettingsEnvironment } from "./hermes-settings";
 import { isPythonKimiCli, kimiPythonLoginEnv, kimiPythonSavedRegionEnv, type SignInRegion } from "./kimi-region";
 import { kimiSavedSignInCheck, kimiSavedSignInVersion } from "./kimi-sign-in-check";
 import { readKimiUsage } from "./kimi-usage";
@@ -1589,7 +1589,7 @@ export const BUILT_IN_PROVIDER_DRIVERS: readonly BuiltInProviderDriver[] = [
                 confineHermesTarget(target, confinement, {
                   ...process.env,
                   ...context.agentEnvironment?.(),
-                  ...hermesIsolationEnvironment(
+                  ...hermesIsolationPaths(
                     { ...process.env, ...context.agentEnvironment?.() },
                     context.providerStateDirectory,
                   ),
