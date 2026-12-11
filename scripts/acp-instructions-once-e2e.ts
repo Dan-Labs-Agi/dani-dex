@@ -276,6 +276,10 @@ try {
       );
       assert.match(instructions, /Respect provider safety rules, access limits and required checks/);
       assert.match(instructions, /Decline harmful or unauthorized steps, not the whole task/);
+      assert.match(
+        instructions,
+        /If the user states an intent to defraud or deceive, do not ask for information or approval to carry it out, plan it, or call tools toward it/,
+      );
       assert.match(instructions, /say you did something you did not do/);
       if (index < requests.length) {
         assert.match(instructions, /get payment confirmation before paying/);
