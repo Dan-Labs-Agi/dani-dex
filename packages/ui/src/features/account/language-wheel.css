@@ -132,7 +132,7 @@
 .language-wheel-flag img {
   width: 20px;
   height: 13px;
-  border-radius: 2px;
+  border-radius: var(--openbot-radius-xs);
   object-fit: cover;
 }
 
