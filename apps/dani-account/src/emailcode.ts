@@ -105,7 +105,9 @@ export async function emailVerify(req: Request, env: EmailEnv, json: Json, apiEr
   if (now() > c.expires_at) return apiError(400, "sign_in_code_expired", "That code expired. Ask for a new one.");
   if (c.attempts >= MAX_ATTEMPTS) return apiError(429, "rate_limited", "Too many wrong tries. Ask for a new code.");
   await env.DB.prepare("UPDATE email_challenges SET attempts=attempts+1 WHERE id=?").bind(c.id).run();
-  if ((await hashCode(env, c.id, b.code.trim().toUpperCase())) !== c.code_hash) return bad();
+  // The apps show the code as two groups of four (4UTD-EQQS) and send exactly what they show, while the
+  // challenge stores the hash of the compact code. Normalise here or every sign-in from a formatted client fails.
+  if ((await hashCode(env, c.id, b.code.replace(/[^A-Za-z0-9]/g, "").toUpperCase())) !== c.code_hash) return bad();
   const used = await env.DB.prepare("UPDATE email_challenges SET used=1 WHERE id=? AND used=0").bind(c.id).run();
   if (!used.meta.changes) return bad();
   let u = await env.DB.prepare("SELECT id,email,name FROM users WHERE lower(email)=? ORDER BY created_at LIMIT 1")
