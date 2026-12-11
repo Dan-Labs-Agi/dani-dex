@@ -1772,7 +1772,12 @@ export class AcpAgentClient extends EventEmitter<ClientEvents> {
   get #sessionProcesses(): boolean {
     if (this.#flavor.sessionProcesses) return true;
     const before = this.#flavor.sessionProcessesBefore;
-    const version = this.#initialization?.agentInfo?.version;
+    const info = this.#initialization?.agentInfo;
+    const placeholder =
+      info?.name === "hermes-agent" &&
+      info.version === "0.0.0" &&
+      (this.provider === "dani" || this.provider === "hermes");
+    const version = placeholder && isVersion(this.#cli.version) ? this.#cli.version : info?.version;
     return before !== undefined && typeof version === "string" && olderVersion(version, before);
   }
 

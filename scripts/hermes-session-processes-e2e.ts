@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import type { AgentClient } from "../src/backend/agent-client";
 import { runCauseEffect } from "../src/backend/effect-boundary";
 import { type AppServerNotification, type AppServerRequest, getString, isRecord } from "../src/backend/protocol";
-import { requireProviderDriver } from "../src/backend/provider-drivers";
+import { NO_PROVIDER_CREDENTIALS, requireProviderDriver } from "../src/backend/provider-drivers";
 
 const out = resolve(import.meta.dirname, "../.openbot-build/hermes-session-processes-e2e");
 const root = await mkdtemp(join(tmpdir(), "openbot-hermes-processes-"));
@@ -48,7 +48,10 @@ async function handle(message) {
     sessions.set(sessionId, servers);
     for (const server of servers) if (!processServers.has(server.name)) processServers.set(server.name, server);
     log({ event: "session", sessionId });
-    return reply(message.method === "session/new" ? { sessionId } : {});
+    const models = version === "0.0.0"
+      ? { currentModelId: "default", availableModels: [{ modelId: "default", name: "Default" }] }
+      : undefined;
+    return reply(message.method === "session/new" ? { sessionId, models } : {});
   }
   if (message.method === "session/prompt") {
     const sessionId = message.params.sessionId;
@@ -157,13 +160,43 @@ async function turn(client: AgentClient, threadId: string, model: string): Promi
 }
 
 const cases = [
-  { agent: "hermes-old", version: "0.21.3", sharing: "process" as const, ownProcessPerSession: true },
-  { agent: "hermes-rebuilt", version: "0.22.2", sharing: "process" as const, ownProcessPerSession: true },
-  { agent: "hermes-new", version: "0.22.3", sharing: "session" as const, ownProcessPerSession: false },
+  { agent: "hermes-old", version: "0.21.3", sharing: "process" as const, ownProcessPerSession: true, cliVersion: null },
+  {
+    agent: "hermes-rebuilt",
+    version: "0.22.2",
+    sharing: "process" as const,
+    ownProcessPerSession: true,
+    cliVersion: null,
+  },
+  {
+    agent: "hermes-new",
+    version: "0.22.3",
+    sharing: "session" as const,
+    ownProcessPerSession: false,
+    cliVersion: null,
+  },
+  {
+    agent: "hermes-source",
+    version: "0.0.0",
+    sharing: "session" as const,
+    ownProcessPerSession: false,
+    cliVersion: "0.22.7",
+  },
 ];
 const logs = Object.fromEntries(cases.map((item) => [item.agent, join(root, `${item.agent}.jsonl`)]));
 const toolCallThreads: string[] = [];
-let client: AgentClient | undefined;
+const clients: AgentClient[] = [];
+function start(client: AgentClient): AgentClient {
+  clients.push(client);
+  client.on("request", (request: AppServerRequest) => {
+    if (request.method !== "item/tool/call") return;
+    const threadId = getString(request.params, "threadId") ?? "";
+    toolCallThreads.push(threadId);
+    client.respond(request.id, { success: true, contentItems: [{ type: "inputText", text: threadId }] });
+  });
+  client.start();
+  return client;
+}
 try {
   await writeFile(join(root, "fixture.cjs"), fixtureSource);
   const clientPath = fileURLToPath(import.meta.resolve("@modelcontextprotocol/sdk/client/index.js"));
@@ -187,23 +220,26 @@ try {
       return { id: item.agent, name: item.agent, command, args: [], env: [], usagePrompt: null };
     }),
   );
-  client = requireProviderDriver("acp").createClient(
-    { executable: "acp", version: "fixture" },
-    20_000,
-    { apiKey: () => null, customProviders: () => [], mcpServers: () => [], customAgents: () => agents },
-    undefined,
+  const customClient = start(
+    requireProviderDriver("acp").createClient({ executable: "acp", version: "fixture" }, 20_000, {
+      ...NO_PROVIDER_CREDENTIALS,
+      customAgents: () => agents,
+    }),
   );
-  const agentClient = client;
-  agentClient.on("request", (request: AppServerRequest) => {
-    if (request.method !== "item/tool/call") return;
-    const threadId = getString(request.params, "threadId") ?? "";
-    toolCallThreads.push(threadId);
-    agentClient.respond(request.id, { success: true, contentItems: [{ type: "inputText", text: threadId }] });
-  });
-  agentClient.start();
 
   for (const item of cases) {
-    const model = `${item.agent}/default`;
+    const executable = agents.find((agent) => agent.id === item.agent)?.command;
+    assert.ok(executable);
+    const agentClient = item.cliVersion
+      ? start(
+          requireProviderDriver("dani").createClient(
+            { executable, version: item.cliVersion },
+            20_000,
+            NO_PROVIDER_CREDENTIALS,
+          ),
+        )
+      : customClient;
+    const model = item.cliVersion ? "default" : `${item.agent}/default`;
     const threads: string[] = [];
     for (let index = 0; index < 2; index += 1) {
       const opened = await runCauseEffect(
@@ -219,7 +255,12 @@ try {
     const entries = await readLog(logs[item.agent] ?? "");
     const sessionPids = threads.map(
       (threadId) =>
-        entries.find((entry) => entry.event === "session" && threadId.endsWith(`:${entry.sessionId}`))?.pid ?? 0,
+        entries.find(
+          (entry) =>
+            entry.event === "session" &&
+            entry.sessionId &&
+            (threadId === entry.sessionId || threadId.endsWith(`:${entry.sessionId}`)),
+        )?.pid ?? 0,
     );
     const ownProcessPerSession = new Set(sessionPids).size === threads.length;
     report.cases.push({
@@ -240,7 +281,7 @@ try {
   report.errors.push(error instanceof Error ? error.message : String(error));
 } finally {
   try {
-    if (client) await runCauseEffect(client.stop());
+    for (const client of clients) await runCauseEffect(client.stop());
   } catch (error) {
     report.errors.push(`Client shutdown failed: ${String(error)}`);
   }
