@@ -2,6 +2,7 @@ import { mkdtemp, readdir, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
+import productionCatalog from "../../marketplace/production-catalog/catalog.json";
 import { installLaunchCatalog, listLaunchCatalog, withSlugName } from "./launch-catalog";
 import { readSkillFrontmatter } from "./skill-frontmatter";
 
@@ -54,6 +55,37 @@ describe("launch catalog", () => {
     expect((await readdir(folder)).sort()).toEqual(["credits-triage", "outreach-draft"]);
     const again = await installLaunchCatalog(CATALOG, folder, true, new Set(["credits-triage"]));
     expect(again).toMatchObject({ installed: 0, existing: 1 });
+  });
+
+  it("lists and installs the registered marketing skills", async () => {
+    const slugs = [
+      "customer-segment-research",
+      "product-positioning",
+      "go-to-market-launch",
+      "pricing-and-packaging",
+      "competitive-intelligence",
+      "organic-search-audit",
+      "editorial-content-strategy",
+      "marketing-copywriting",
+      "landing-page-conversion",
+      "paid-acquisition-plan",
+      "lifecycle-email",
+      "activation-and-retention",
+      "growth-experiment-review",
+      "marketing-funnel-measurement",
+      "creative-campaign-direction",
+      "creator-content-brief",
+      "community-growth-plan",
+    ];
+    const entries = new Map(productionCatalog.skills.map((skill) => [skill.slug, skill]));
+    for (const slug of slugs) {
+      expect(entries.get(slug)).toMatchObject({ source: "openbot", featured: false });
+    }
+
+    const folder = await temporary();
+    const result = await installLaunchCatalog(CATALOG, folder, true, new Set(slugs));
+    expect(result).toMatchObject({ installed: slugs.length, skipped: 0 });
+    expect((await readdir(folder)).sort()).toEqual([...slugs].sort());
   });
 
   it("sets the name to the slug and keeps the rest", () => {
