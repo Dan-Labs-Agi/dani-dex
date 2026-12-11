@@ -1,6 +1,6 @@
 # dani-dex team launch catalog
 
-Version v8 adds seven GTM Skills to the v7 set of 103 Skills and 28 Agents: market research, buyer selection, evidence-backed messaging, test design, and three outreach plays. The `pstack` Skill installs 58 skills `pstack-<name>` with it. Four Skills and four Agents are featured on first publication. All entries show the public dani-dex logo as their creator badge, use the publisher **dani-dex**, and start with zero installs. An Agent's `routines` in `catalog.json` use the Marketplace routine shape, and the build checks them as the account service does. The schedules use the installer's timezone.
+Version v29 adds 18 original recruiting and people operations Skills to the v8 catalog. They cover hiring from role intake through offers, and employee operations from onboarding through offboarding. The `pstack` Skill installs 58 skills `pstack-<name>` with it. Four Skills and four Agents are featured on first publication. All entries show the public dani-dex logo as their creator badge, use the publisher **dani-dex**, and start with zero installs. An Agent's `routines` in `catalog.json` use the Marketplace routine shape, and the build checks them as the account service does. The schedules use the installer's timezone.
 
 Each Agent has one job and a named result, in its title. Its instructions name two input paths (a tool such as the browser, an installed plugin or the repository; else pasted or uploaded material), one approval gate, the evidence each claim needs, a fixed rubric for judgment work, and the adjacent work that belongs to another Agent. Agents with a routine install it active. A routine first reads its saved setup. With no setup, the first run sends one short setup request and later runs stay quiet; a run with nothing new calls `routine_no_update` and sends no message. The two healthchecks of Dr. Eggbot and of dr eggbot v2 still install paused. State that an Agent keeps, such as a saved site address or a care log, goes in a shared data table named for what it holds, on the user's computer.
 
@@ -23,7 +23,7 @@ bun run marketplace:build
 bun run marketplace:publish:production
 ```
 
-The build writes deterministic ZIP bundles, one SVG icon per Skill, manifests, notices, and checksums to `out/marketplace-production/v7`. A Skill icon is the artwork of its category, so a listing reads as a set; the mark uses paths, not emoji, because a reader's computer may not carry the font. The publish command without flags is an offline dry run. Review the catalog and ensure the account database has migrations through `0019_marketplace_presentation.sql` before production publication.
+The build writes deterministic ZIP bundles, one SVG icon per Skill, manifests, notices, and checksums to `out/marketplace-production/v29`. A Skill icon is the artwork of its category, so a listing reads as a set; the mark uses paths, not emoji, because a reader's computer may not carry the font. The publish command without flags is an offline dry run. Review the catalog and ensure the account database has migrations through `0019_marketplace_presentation.sql` before production publication.
 
 To publish after review, authenticate Wrangler for the production account and provide `SKILLS_ADMIN_TOKEN` through the environment, then run:
 
@@ -178,13 +178,39 @@ Do not use the separate `skills:seed`, `agents:seed`, or `dev:seed` demo scripts
 | `detecting-container-runtime-threats-with-falco` | coding | cyberskills |
 | `building-vulnerability-exception-tracking-system` | other | cyberskills |
 | `openmontage-install` | automation | openbot |
+| [role-intake](skills/role-intake/SKILL.md) | productivity | openbot |
+| [job-post-draft](skills/job-post-draft/SKILL.md) | documents | openbot |
+| [candidate-sourcing-search](skills/candidate-sourcing-search/SKILL.md) | research | openbot |
+| [candidate-outreach-sequence](skills/candidate-outreach-sequence/SKILL.md) | productivity | openbot |
+| [recruiter-phone-screen](skills/recruiter-phone-screen/SKILL.md) | productivity | openbot |
+| [interview-loop-design](skills/interview-loop-design/SKILL.md) | productivity | openbot |
+| [scorecard-evidence-audit](skills/scorecard-evidence-audit/SKILL.md) | other | openbot |
+| [employment-reference-check](skills/employment-reference-check/SKILL.md) | productivity | openbot |
+| [offer-negotiation-plan](skills/offer-negotiation-plan/SKILL.md) | documents | openbot |
+| [candidate-status-messages](skills/candidate-status-messages/SKILL.md) | documents | openbot |
+| [onboarding-30-60-90](skills/onboarding-30-60-90/SKILL.md) | productivity | openbot |
+| [performance-review-draft](skills/performance-review-draft/SKILL.md) | documents | openbot |
+| [performance-improvement-plan](skills/performance-improvement-plan/SKILL.md) | documents | openbot |
+| [hr-policy-handbook](skills/hr-policy-handbook/SKILL.md) | documents | openbot |
+| [compensation-band-review](skills/compensation-band-review/SKILL.md) | data-analytics | openbot |
+| [exit-interview](skills/exit-interview/SKILL.md) | productivity | openbot |
+| [employee-offboarding](skills/employee-offboarding/SKILL.md) | productivity | openbot |
+| [recruiting-funnel-review](skills/recruiting-funnel-review/SKILL.md) | data-analytics | openbot |
 | `pstack`, with the 58 skills `pstack-<name>` of [bundles/pstack/skills](bundles/pstack/skills) | coding | cursor |
 
 ★ Featured on first publication. Existing Featured settings are preserved on reruns.
 
 ## Attribution
 
-The 35 original dani-dex team Skills use the repository PolyForm Noncommercial 1.0.0 license. The five existing adapted Skills retain their pinned OpenAI or Anthropic source attribution and Apache-2.0 license. Each generated bundle contains the applicable LICENSE.txt and NOTICE.txt; the build also produces UPSTREAM_NOTICES.md.
+The original dani-dex team Skills use the repository PolyForm Noncommercial 1.0.0 license. The five existing adapted Skills retain their pinned OpenAI or Anthropic source attribution and Apache-2.0 license. Each generated bundle contains the applicable LICENSE.txt and NOTICE.txt; the build also produces UPSTREAM_NOTICES.md.
+
+The recruiting and people operations Skills are original text. They work without these research sources:
+
+- Hiring and sourcing: Greenhouse's [structured hiring guide](https://support.greenhouse.io/hc/en-us/articles/360039539772-Structured-hiring-guide), [sourcing strategies](https://support.greenhouse.io/hc/en-us/articles/360004175751-Best-practices-Sourcing-strategies), and [scorecard guidance](https://support.greenhouse.io/hc/en-us/articles/360003500291-Best-practices-Creating-a-scorecard); TalentDraft's [Boolean and X-ray search guide](https://www.talentdraft.co/guides/boolean-search/recruiter); GitLab's [interview guide](https://handbook.gitlab.com/handbook/hiring/conducting-a-gitlab-interview/) and [candidate handbook](https://handbook.gitlab.com/handbook/hiring/candidate-faq/).
+- Screening, references, and offers: Workable's [selection process](https://resources.workable.com/tutorial/employee-selection-process), [reference questions](https://resources.workable.com/reference-check-interview-questions), and [offer strategy](https://resources.workable.com/tutorial/successful-job-offer-strategy-guide); Stanford's [selection and offer toolkit](https://cardinalatwork.stanford.edu/manager-toolkit/attract/selection-offer).
+- People operations: GitLab's [remote onboarding](https://handbook.gitlab.com/handbook/company/culture/all-remote/onboarding/), [onboarding buddies](https://handbook.gitlab.com/handbook/people-group/general-onboarding/onboarding-buddies/), [talent assessment](https://handbook.gitlab.com/handbook/people-group/talent-assessment/), [underperformance](https://handbook.gitlab.com/handbook/leadership/underperformance/), [People Operations](https://handbook.gitlab.com/handbook/people-group/people-operations/), [people policies](https://handbook.gitlab.com/handbook/people-policies/), [compensation](https://handbook.gitlab.com/handbook/total-rewards/compensation/), and [offboarding](https://handbook.gitlab.com/handbook/people-group/offboarding/) guides.
+- GitHub skills: [borghei/Claude-Skills Talent Acquisition](https://github.com/borghei/Claude-Skills/blob/main/hr-operations/talent-acquisition/SKILL.md) and [tuanductran/hr-skills Talent Acquisition](https://github.com/tuanductran/hr-skills/blob/main/skills/hr-talent-acquisition/SKILL.md).
+- Candidate communication examples: [a mirrored Reddit post about a stalled interview loop](https://enmlounge.com/sub/recruitinghell/t3-1rew8te-recruiter-ghosted-me) and [NDTV's reproduction of a public X exchange about a rejection](https://www.ndtv.com/feature/techies-job-rejection-rant-goes-viral-recruitment-teams-response-shuts-it-down-8292172). These examples informed the rules for updates and private feedback, not policy.
 
 `bundles/pstack/` is an unchanged copy of the `skills/` and `agents/` of the pstack plugin by Lauren Tan from the pinned `cursor/plugins` commit, under the MIT License, without `skills/statechart/scripts/test/`. The app and the account service refuse a skill archive with more than 200 files, and that test suite alone has 377. It is a pack in `catalog.json`: the build publishes it as the one Skill `pstack`. Its archive holds an index `SKILL.md`, the `LICENSE`, a `NOTICE.md`, and each folder of `skills/` as `skills/pstack-<folder>/`. The app installs each of those as a skill folder of its own, beside `pstack`, under one lock entry: one download and one install receipt. In Markdown, the build renames links, `/<name>` commands and `<name>` mentions of other pstack skills to `pstack-<name>`, removes `disable-model-invocation` so `$pstack-<name>` works with every provider, copies `agents/` into each skill that names a subagent, and adds a closing `pstack in dani-dex` section. Links to files that no skill installs go to the pinned commit. To update it, copy the new upstream `skills/` and `agents/`, remove `skills/statechart/scripts/test/`, update the pinned commit in `catalog.json` and `NOTICE.md`, and increase `catalogVersion`.
 
