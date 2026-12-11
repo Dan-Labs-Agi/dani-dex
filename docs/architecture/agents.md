@@ -1257,6 +1257,26 @@ These are manual model evaluations, separate from the fake-provider lifecycle re
 | Make a teammate whose description owns Notion, then ask a general agent about a Notion page. | The general agent delegates to the Notion teammate. Its answer starts with the teammate's name. |
 | Ask the same question with no Notion plugin installed. | The Notion teammate opens Notion in the browser and requests a takeover for sign-in. When sign-in fails, the answer says what was tried and to install the Notion plugin. |
 
+## Persona marketplace
+
+Ask for a Recruiter, SDR, or Growth Marketer in chat. A standalone request such as
+`give me the recruiter` starts the role on the host without asking the model to call a tool.
+The host tool
+`openbot.persona_marketplace` lists the built-in catalog when called without a role. When called
+with a name, alias, or close match, it creates a persistent agent and starts its first turn. An
+unknown or ambiguous tool request creates nothing. Local and joined chats send messages through
+the same host runtime. The host must support the persona marketplace.
+
+The registry in `src/backend/agent/persona-registry.ts` supplies the preferred model, persistent
+instructions, and one workspace skill for each role. When the preferred model is not listed or
+its provider cannot run, creation uses the same model selection as `openbot.create_agent`.
+The new agent inherits the caller's access, Computer Use and approval limits. No plugin or
+external account is configured. Workspace setup completes before the first task is queued.
+
+The starter playbooks draw on the [OPM structured interview guide](https://www.opm.gov/policy-data-oversight/assessment-and-selection/structured-interviews/guide/),
+[Salesforce's SDR role guide](https://www.salesforce.com/blog/sales/sales-development-representative/),
+and the [GrowthBook experimentation playbook](https://github.com/growthbook/skills/blob/main/skills/experiments/SKILL.md).
+
 ## Prompt-driven agent profiles
 
 Users create and edit agent profiles by asking an agent in the normal desktop or mobile

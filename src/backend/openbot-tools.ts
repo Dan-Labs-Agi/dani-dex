@@ -38,6 +38,7 @@ import { MEMORY_RECALL_TOOL_DEFINITIONS } from "./agent/memory-tool-inputs";
 import {
   createAgentToolSchema,
   listModelsToolSchema,
+  personaToolSchema,
   readAgentToolSchema,
   updateAgentsToolSchema,
   updateProfileToolSchema,
@@ -482,9 +483,15 @@ export const OPENBOT_TOOL_DEFINITIONS: readonly OpenBotToolDefinition[] = [
     shape: readAgentToolSchema.shape,
   },
   {
+    name: "persona_marketplace",
+    description:
+      "List built-in job-role personas without a role. When the user asks to get or create a persona, pass the role they asked for, such as Recruiter or SDR. It creates and starts a persistent agent with its own instructions, skill and model route. Pass the user's first task if they gave one. Do not also call create_agent.",
+    shape: personaToolSchema.shape,
+  },
+  {
     name: "create_agent",
     description:
-      "Create a persistent local dani-dex agent when the user asks for a new teammate. Choose its profile from the user's request and supply its first task. The new agent gets your provider, model, effort and account. Set provider, model, or reasoningEffort only when the user asks for different ones; call list_models first. Use update_profile for an existing agent. After it exists, add skills with install_local_skill and routines with create_routine as needed. A new agent gets your own access and Computer Use limits.",
+      "Create a custom persistent local dani-dex agent when the user asks for a new teammate. For a marketplace role such as Recruiter, SDR, or Growth Marketer, use persona_marketplace instead. Choose the custom profile from the user's request and supply its first task. The new agent gets your provider, model, effort and account. Set provider, model, or reasoningEffort only when the user asks for different ones; call list_models first. Use update_profile for an existing agent. After it exists, add skills with install_local_skill and routines with create_routine as needed. A new agent gets your own access and Computer Use limits.",
     shape: createAgentToolSchema.shape,
   },
   {

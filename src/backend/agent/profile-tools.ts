@@ -72,6 +72,17 @@ export const createAgentToolSchema = z
   })
   .strict();
 
+export const personaToolSchema = z.strictObject({
+  role: z.string().trim().min(1).max(120).optional().describe("Role to create. Omit to list available personas."),
+  task: z
+    .string()
+    .trim()
+    .min(1)
+    .max(INPUT_LIMITS.messageText)
+    .optional()
+    .describe("The first task, if the user gave one. Omit to start with a role introduction."),
+});
+
 export const listModelsToolSchema = z
   .object({
     provider: z.enum(AGENT_PROVIDERS).optional(),
@@ -199,6 +210,7 @@ export const readAgentToolSchema = z
 export const PROFILE_TOOL_NAMES: ReadonlySet<string> = new Set([
   "list_models",
   "read_agent",
+  "persona_marketplace",
   "create_agent",
   "update_profile",
   "update_agents",
@@ -243,6 +255,7 @@ export function profileToolErrorMessage(
 }
 
 const PROFILE_TOOL_FIELDS: ReadonlyMap<string, readonly string[]> = new Map([
+  ["persona_marketplace", Object.keys(personaToolSchema.shape)],
   ["create_agent", Object.keys(createAgentToolSchema.shape)],
   ["update_profile", Object.keys(updateProfileToolSchema.shape)],
   ["update_agents", Object.keys(updateAgentsToolSchema.shape)],
