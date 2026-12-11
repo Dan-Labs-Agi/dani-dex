@@ -3896,7 +3896,17 @@ function WebWorkspaceFrame(props: WebWorkspaceProps) {
                     blocked={serverSettings.state.open || billingOpen() || accountSettingsOpen()}
                     onFreeUpSpace={(serverId) => void openServerSettings(serverId, null, "storage")}
                   />
-                  <ChannelCreateOverlay />
+                  <ChannelCreateOverlay
+                    distribution={{
+                      server,
+                      readConnections: marketplaceCalls.mcp,
+                      createAgent: (input) => workspace.runtime.createAgent(input),
+                      connect: () => {
+                        setSuggestedApp({ appId: "postiz", connect: true });
+                        openMarketplace();
+                      },
+                    }}
+                  />
                   <GlobalSearchOverlay
                     open={searchOpen()}
                     agents={searchAgents()}
