@@ -49,6 +49,8 @@ export interface PersonaSummary {
   role: string;
   summary: string;
   aliases: readonly string[];
+  /** The persona's system prompt, so a person can read exactly what the agent will be told. */
+  instructions: string;
   tools: readonly string[];
   modelRoute: PersonaModelRoute | null;
   capabilities: PersonaCapabilities;
@@ -72,6 +74,7 @@ export function personaSummary(persona: PersonaDefinition): PersonaSummary {
     role: persona.role,
     summary: persona.summary,
     aliases: persona.aliases,
+    instructions: persona.instructions,
     tools: persona.tools,
     modelRoute: persona.modelRoute,
     capabilities: persona.capabilities,
@@ -199,6 +202,7 @@ export function isPersonaSummary(value: unknown): value is PersonaSummary {
     isString(value.id) &&
     isString(value.role) &&
     isString(value.summary) &&
+    isString(value.instructions) &&
     Array.isArray(value.aliases) &&
     value.aliases.every((alias) => isString(alias)) &&
     Array.isArray(value.tools) &&
