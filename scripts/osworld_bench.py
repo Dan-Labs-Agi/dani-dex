@@ -22,6 +22,7 @@ SCREEN = (1280, 720)
 MODEL_TIMEOUT = 55
 MODEL_1_TIMEOUT = 120
 DEFAULT_STEPS = 15
+MAX_CONSECUTIVE_INVALID_ACTIONS = 3
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 TASK_ID = re.compile(r"[a-z_]+/[0-9a-f-]{36}")
 BACKEND_ID = re.compile(r"[a-zA-Z0-9][a-zA-Z0-9._:/-]{0,127}")
@@ -104,12 +105,11 @@ def parse_model_1_action(content, screenshot):
 
 
 def validate_action(value, width, height):
-    invalid = InvalidAction("The model returned an invalid desktop action.")
     if not isinstance(value, dict) or set(value) != {"action_type", "parameters"}:
-        raise invalid
+        raise InvalidAction("Return one JSON object with action_type and parameters.")
     kind, p = value["action_type"], value["parameters"]
     if not isinstance(kind, str) or not isinstance(p, dict):
-        raise invalid
+        raise InvalidAction("Use a string for action_type and a JSON object for parameters.")
     if kind in {"CLICK", "DOUBLE_CLICK", "RIGHT_CLICK", "MOVE_TO", "DRAG_TO"}:
         valid = set(p) == {"x", "y"} and all(
             type(p[k]) is int and 0 <= p[k] < bound for k, bound in (("x", width), ("y", height))
@@ -129,7 +129,7 @@ def validate_action(value, width, height):
     else:
         valid = kind in {"WAIT", "DONE", "FAIL"} and not p
     if not valid:
-        raise invalid
+        raise InvalidAction("Use an allowed action and its listed parameters. Keep coordinates inside the screenshot.")
     return value
 
 
@@ -147,7 +147,7 @@ def image_request(model, instruction, screenshot, history):
         "messages": [
             {"role": "system", "content": PROMPT},
             {"role": "user", "content": [
-                {"type": "text", "text": f"Task: {instruction}\nPrevious actions: {', '.join(history) or 'none'}"},
+                {"type": "text", "text": f"Task: {instruction}\nPrevious actions and feedback: {', '.join(history) or 'none'}"},
                 {"type": "image_url", "image_url": {"url": f"data:image/png;base64,{encoded}"}},
             ]},
         ],
@@ -319,6 +319,7 @@ def load_tasks(root, selected):
 def run_task(env, model, task, spec, max_steps, trajectory):
     observation = env.reset(task_config=spec)
     history = []
+    consecutive_invalid_actions = 0
     outcome = "step_limit"
     for step in range(1, max_steps + 1):
         screenshot = observation["screenshot"]
@@ -336,18 +337,23 @@ def run_task(env, model, task, spec, max_steps, trajectory):
             observation, _, done, _ = env.step(chosen)
             history.append(kind if kind == "TYPING" else json.dumps(chosen, separators=(",", ":")))
             entry["status"] = "executed"
-        except InvalidAction:
+        except InvalidAction as error:
+            consecutive_invalid_actions += 1
+            history.append(f"Step {step} rejected and not executed: {error}")
             entry["status"] = "invalid_action"
-            outcome = "invalid_action"
         except Exception:
             entry["status"] = "error"
             raise
         finally:
             entry["elapsed_ms"] = round((time.monotonic() - start) * 1000)
             print(json.dumps(entry), file=trajectory, flush=True)
-        if outcome == "invalid_action":
+        if entry["status"] == "invalid_action":
             print(f"{model.label} {task} step {step}: invalid action", flush=True)
-            break
+            if consecutive_invalid_actions == MAX_CONSECUTIVE_INVALID_ACTIONS:
+                outcome = "invalid_action"
+                break
+            continue
+        consecutive_invalid_actions = 0
         print(f"{model.label} {task} step {step}: {kind}", flush=True)
         if done:
             outcome = kind.lower()

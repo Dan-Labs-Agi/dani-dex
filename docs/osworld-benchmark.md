@@ -38,9 +38,10 @@ test. Use `--max-steps` to change the per-task step limit (default 15).
 
 Run the adapter logic tests with `python3 -B -m unittest discover -s scripts -p osworld_bench_test.py`.
 
-`score.json` records the mean official evaluator score for the selected tasks. An unusable
-action ends that task and the evaluator scores the current guest state. A run that stops
-on an endpoint or guest error has no aggregate score. Keep `trajectory.jsonl` local: it records the model label,
+`score.json` records the mean official evaluator score for the selected tasks. A rejected
+action counts as a step. The adapter sends feedback to the model without executing the action.
+After three consecutive rejections or the step limit, the evaluator scores the current guest state.
+A run that stops on an endpoint or guest error has no aggregate score. Keep `trajectory.jsonl` local: it records the model label,
 the effective backend if the endpoint reports it, action types, and screenshot hashes. It does
 not store API keys, screenshot pixels, or typed text. These results are for the listed subset
 and action space, not a full OSWorld leaderboard score.
