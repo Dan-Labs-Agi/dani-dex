@@ -1,6 +1,6 @@
 # dani-dex team launch catalog
 
-Version v8 adds seven GTM Skills to the v7 set of 103 Skills and 28 Agents: market research, buyer selection, evidence-backed messaging, test design, and three outreach plays. The `pstack` Skill installs 58 skills `pstack-<name>` with it. Four Skills and four Agents are featured on first publication. All entries show the public dani-dex logo as their creator badge, use the publisher **dani-dex**, and start with zero installs. An Agent's `routines` in `catalog.json` use the Marketplace routine shape, and the build checks them as the account service does. The schedules use the installer's timezone.
+Version v11 adds 12 handcrafted B2B sales Skills (prospecting, signal hooks, BANT/MEDDPICC qualification, account navigation, cold email sequences, LinkedIn outreach, startup selling, offer and closing, objection handling, discovery calls, demos, and deal negotiation/MAP) to the catalog. Version v8 added seven GTM Skills to the v7 set of 103 Skills and 28 Agents: market research, buyer selection, evidence-backed messaging, test design, and three outreach plays. The `pstack` Skill installs 58 skills `pstack-<name>` with it. Four Skills and four Agents are featured on first publication. All entries show the public dani-dex logo as their creator badge, use the publisher **dani-dex**, and start with zero installs. An Agent's `routines` in `catalog.json` use the Marketplace routine shape, and the build checks them as the account service does. The schedules use the installer's timezone.
 
 Each Agent has one job and a named result, in its title. Its instructions name two input paths (a tool such as the browser, an installed plugin or the repository; else pasted or uploaded material), one approval gate, the evidence each claim needs, a fixed rubric for judgment work, and the adjacent work that belongs to another Agent. Agents with a routine install it active. A routine first reads its saved setup. With no setup, the first run sends one short setup request and later runs stay quiet; a run with nothing new calls `routine_no_update` and sends no message. The two healthchecks of Dr. Eggbot and of dr eggbot v2 still install paused. State that an Agent keeps, such as a saved site address or a care log, goes in a shared data table named for what it holds, on the user's computer.
 
@@ -177,7 +177,19 @@ Do not use the separate `skills:seed`, `agents:seed`, or `dev:seed` demo scripts
 | `building-incident-timeline-with-timesketch` | other | cyberskills |
 | `detecting-container-runtime-threats-with-falco` | coding | cyberskills |
 | `building-vulnerability-exception-tracking-system` | other | cyberskills |
-| `openmontage-install` | automation | openbot |
+| [openmontage-install](skills/openmontage-install/SKILL.md) | automation | openbot |
+| [sales-prospecting-playbook](skills/sales-prospecting-playbook/SKILL.md) | research | openbot |
+| [sales-signal-playbook](skills/sales-signal-playbook/SKILL.md) | research | openbot |
+| [sales-lead-qualification](skills/sales-lead-qualification/SKILL.md) | research | openbot |
+| [sales-account-navigation](skills/sales-account-navigation/SKILL.md) | productivity | openbot |
+| [sales-cold-email-sequence](skills/sales-cold-email-sequence/SKILL.md) | documents | openbot |
+| [sales-linkedin-outreach](skills/sales-linkedin-outreach/SKILL.md) | productivity | openbot |
+| [sales-selling-to-startups](skills/sales-selling-to-startups/SKILL.md) | documents | openbot |
+| [sales-offer-and-closing](skills/sales-offer-and-closing/SKILL.md) | productivity | openbot |
+| [sales-objection-handling](skills/sales-objection-handling/SKILL.md) | documents | openbot |
+| [sales-discovery-call](skills/sales-discovery-call/SKILL.md) | productivity | openbot |
+| [sales-demo-playbook](skills/sales-demo-playbook/SKILL.md) | productivity | openbot |
+| [sales-deal-negotiation-and-map](skills/sales-deal-negotiation-and-map/SKILL.md) | documents | openbot |
 | `pstack`, with the 58 skills `pstack-<name>` of [bundles/pstack/skills](bundles/pstack/skills) | coding | cursor |
 
 ★ Featured on first publication. Existing Featured settings are preserved on reruns.
