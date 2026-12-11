@@ -1,6 +1,6 @@
 import type { LaunchCatalogResult, RouterSkillEntry, SkillRoutePreview } from "@openbot/contracts/ipc";
 import { Button, Input, Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemTitle, SettingsSection, Textarea, toast } from "@openbot/ui";
-import { createSignal, For, onMount, Show } from "solid-js";
+import { createSignal, For, onSettled, Show } from "solid-js";
 import { appPort } from "../../app-port";
 import { useI18n } from "../../i18n-context";
 
@@ -11,7 +11,7 @@ export function SettingsSkillRouterTab() {
   const [busy, setBusy] = createSignal(false);
   const [failed, setFailed] = createSignal(false);
 
-  onMount(() => {
+  onSettled(() => {
     appPort()
       .getLaunchCatalog()
       .then(setCatalog)
@@ -28,7 +28,7 @@ export function SettingsSkillRouterTab() {
       .then(setSkills)
       .catch(() => setFailed(true));
   };
-  onMount(loadSkills);
+  onSettled(loadSkills);
   const shown = () => {
     const needle = filter().trim().toLowerCase();
     return needle === ""
