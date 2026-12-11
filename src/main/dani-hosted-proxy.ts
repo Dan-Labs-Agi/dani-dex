@@ -42,6 +42,20 @@ const MODEL_CONTEXT_LENGTH = 128_000;
 /** The app's Dani Two endpoint carries this header to ask the proxy for the keyed cloud pool. */
 const CLOUD_SOURCE_HEADER = "x-dani-free-source-freeai";
 
+/**
+ * The ids the hosted endpoint actually serves, measured against it with a signed-in session on 11 December:
+ * dani-free-fast answered in 2.44s and 2.40s, dani-auto in 45.4s, 32.4s and 38.5s, dani-free in 28s, while
+ * dani-free-auto was refused with a 400 and dani-two answered with dani-auto's body. The picker's ids are ours;
+ * these are the endpoint's. The proxy is the one place that knows both vocabularies.
+ */
+const UPSTREAM_MODEL_IDS: Record<string, string> = {
+  // Model 1: the fast row, and the default one, because a 2.4s answer is the difference between a demo that
+  // looks broken and one that looks fast.
+  "dani-free-auto": "dani-free-fast",
+  // Model 2: the deep row. It is the same model the router entry reaches, and the only slow one that answers.
+  "dani-auto-cloud": "dani-auto",
+};
+
 /** A cloud model id is answered by the pool; everything else by the local free backend. */
 function isCloudModel(model: string | undefined): boolean {
   return model !== undefined && model.includes("-cloud");
@@ -147,8 +161,9 @@ export async function askHostedFreeChat(
   try {
     const cloud = options.cloud === true || isCloudModel(options.model);
     const url = options.url ?? (cloud ? hostedCloudUrl() : HOSTED_FREE_CHAT_URL);
-    // Only the cloud pool takes a model id. The free endpoint pins its own and refuses an id it does not serve.
-    const payload = cloud && options.model ? { messages: turns, model: options.model } : { messages: turns };
+    // The caller has already translated a picker id into one the endpoint serves; an id it would refuse never
+    // reaches here, because that is the difference between a 400 in a fifth of a second and a 120s stall.
+    const payload = options.model ? { messages: turns, model: options.model } : { messages: turns };
     const response = await send(url, {
       method: "POST",
       headers: { "content-type": "application/json", authorization: `Bearer ${token}` },
@@ -260,16 +275,19 @@ export async function startDaniHostedProxy(
         stream: record.stream === true,
         messages: Array.isArray(record.messages) ? record.messages.length : null,
       });
-      // The hosted free endpoint pins the model that answers and refuses an id it does not serve: asking it for
-      // "dani-free-auto" came back 400 while "dani-auto" answered in 32 to 45 seconds. So no free id is sent at
-      // all, and the picker's Model 1 id answers exactly as the router entry does. Only the cloud pool takes an id.
-      const pinned = isCloudModel(asked) ? asked : undefined;
-      // The app's Dani Two endpoint sends the same model id with this header, so honour it as well.
-      const cloud = isCloudModel(asked) || request.headers[CLOUD_SOURCE_HEADER] !== undefined;
+      // The endpoint refuses an id it does not serve, so the picker's ids are translated here: Model 1 reaches
+      // the fast model and Model 2 the deep one. The router entry sends no id and takes the endpoint's own pick.
+      const mapped = asked === undefined ? undefined : UPSTREAM_MODEL_IDS[asked];
+      // The app's Dani Two endpoint sends the same model id with this header, so honour it as well. A translated
+      // id always goes to the free backend: the cloud pool has no route there.
+      const cloud =
+        mapped === undefined &&
+        (isCloudModel(asked) || request.headers[CLOUD_SOURCE_HEADER] !== undefined);
+      const upstream = mapped ?? (cloud && asked !== undefined ? asked : undefined);
       const result = await askHostedFreeChat(record.messages, {
         ...options,
         cloud,
-        ...(pinned ? { model: pinned } : {}),
+        ...(upstream ? { model: upstream } : {}),
       });
       if ("signedOut" in result) {
         answered(401, "signed out");

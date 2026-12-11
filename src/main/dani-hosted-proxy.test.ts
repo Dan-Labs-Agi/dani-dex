@@ -34,7 +34,7 @@ describe("hostedFreeChatTurns", () => {
 });
 
 describe("askHostedFreeChat", () => {
-  it("answers with the hosted endpoint's text and sends the session token, and no free model id", async () => {
+  it("answers with the hosted endpoint's text and sends the session token and the id it was given", async () => {
     // Assigned inside the mock, so it is read back untyped: the control-flow type of a closure-assigned local is null.
     let seen: any = null;
     const result = await askHostedFreeChat([{ role: "user", content: "Say OK." }], {
@@ -53,11 +53,11 @@ describe("askHostedFreeChat", () => {
     expect(result).toEqual({ text: "OK" });
     expect(seen?.url).toBe("https://auth.dani.danlab.dev/v1/free-chat");
     expect(seen?.authorization).toBe("Bearer session-token");
-    // The endpoint pins its own model and refuses an id it does not serve, so none is sent.
-    expect(seen?.body).toEqual({ messages: [{ role: "user", content: "Say OK." }] });
+    // Translation happens in the handler; this function sends exactly the id it is handed.
+    expect(seen?.body).toEqual({ messages: [{ role: "user", content: "Say OK." }], model: "dani-free" });
   });
 
-  it("sends the id only to the cloud pool, which needs one", async () => {
+  it("sends a cloud id to the pool, which needs one", async () => {
     let seen: any = null;
     const result = await askHostedFreeChat([{ role: "user", content: "Say OK." }], {
       token: () => "session-token",
@@ -147,7 +147,7 @@ describe("startDaniHostedProxy", () => {
   });
 
 
-  it("answers the picker's Model 1 id instead of passing it upstream", async () => {
+  it("sends Model 1 to the fast model the endpoint serves", async () => {
     const sent: Array<Record<string, unknown>> = [];
     const proxy = await startDaniHostedProxy({
       token: () => "session-token",
@@ -166,7 +166,7 @@ describe("startDaniHostedProxy", () => {
         body: JSON.stringify({ model: "dani-free-auto", messages: [{ role: "user", content: "ping" }] }),
       });
       expect(response.status).toBe(200);
-      expect(sent[0]).not.toHaveProperty("model");
+      expect(sent[0]).toMatchObject({ model: "dani-free-fast" });
       const answer = (await response.json()) as { model: string; choices: { message: { content: string } }[] };
       expect(answer.model).toBe("dani-free-auto");
       expect(answer.choices[0]?.message.content).toBe("pong");
@@ -197,6 +197,32 @@ describe("startDaniHostedProxy", () => {
     }
   });
 
+  it("sends Model 2 to the deep model the endpoint serves, not to the missing pool route", async () => {
+    const sent: Array<{ url: string; body: Record<string, unknown> }> = [];
+    const proxy = await startDaniHostedProxy({
+      token: () => "session-token",
+      port: 0,
+      fetchImpl: (async (url: string, init: { body?: string }) => {
+        sent.push({ url, body: JSON.parse(String(init.body)) as Record<string, unknown> });
+        return new Response(JSON.stringify({ text: "Paris" }), { status: 200 });
+      }) as unknown as typeof fetch,
+    });
+    expect(proxy).not.toBeNull();
+    if (!proxy) return;
+    try {
+      const response = await fetch(`${proxy.baseUrl}/chat/completions`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ model: "dani-auto-cloud", messages: [{ role: "user", content: "Capital?" }] }),
+      });
+      expect(response.status).toBe(200);
+      expect(sent[0]?.url).toBe("https://auth.dani.danlab.dev/v1/free-chat");
+      expect(sent[0]?.body).toMatchObject({ model: "dani-auto" });
+    } finally {
+      await proxy.close();
+    }
+  });
+
   it("answers a missing cloud route with 404 rather than busy", async () => {
     const proxy = await startDaniHostedProxy({
       token: () => "session-token",
@@ -209,7 +235,7 @@ describe("startDaniHostedProxy", () => {
       const response = await fetch(`${proxy.baseUrl}/chat/completions`, {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ model: "dani-auto-cloud", messages: [{ role: "user", content: "ping" }] }),
+        body: JSON.stringify({ model: "dani-free-cloud", messages: [{ role: "user", content: "ping" }] }),
       });
       expect(response.status).toBe(404);
       const body = (await response.json()) as { error: { message: string } };
