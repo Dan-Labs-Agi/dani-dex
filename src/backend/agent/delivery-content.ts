@@ -588,7 +588,12 @@ export function deliveryPromptInput(context: DeliveryContext, sources: DeliveryP
     const note = taggedAgentsNote(delivery.text, delivery.recipientAgentId, agentNames);
     if (note) text += `\n\n${note}`;
   }
-  if (delivery.sender.kind === "user" && sources.skillRoute) text += `\n\n${sources.skillRoute}`;
+  // The routed skill's "read its SKILL.md first" line is deliberately not added to the person's
+  // own turn. With tools on the wire the model spent the reply acknowledging that instruction
+  // instead of answering what was asked, which is what a canned reply looked like in front of a
+  // demo: a misrouted skill such as launch-notes on a release question turned an answer into
+  // "Understood. Rules noted. Ready for your first task." The router still records its choice, so
+  // the app can show which skill it picked; it no longer rewrites the question.
   const skillSuggestion = pendingSkillSuggestionNote(
     delivery,
     snapshot.messages,
