@@ -122,7 +122,8 @@ describe("the Model 2 pool", () => {
     expect(payload.system_fingerprint).toBeUndefined();
     expect(payload.billing).toBeUndefined();
     expect(payload.usage.cost).toBeUndefined();
-    expect(JSON.stringify(payload)).not.toMatch(/muse-ember|fp_/);
+    expect(payload.provider).toBeUndefined();
+    expect(JSON.stringify(payload)).not.toMatch(/muse-ember|fp_|nvidia/i);
   });
 
   it("abandons a stream that says nothing before the client sees a byte", async () => {
@@ -197,6 +198,7 @@ describe("reading a reply", () => {
   it("strips reasoning blobs from a completion", () => {
     const cleaned = sanitizeCompletion({
       model: "muse-ember-1.1",
+      provider: "Nvidia",
       choices: [{ message: { content: "x", reasoning_details: [{ type: "reasoning.encrypted" }] } }],
     }) as { choices: { message: Record<string, unknown> }[] };
     expect(cleaned.choices[0].message.reasoning_details).toBeUndefined();

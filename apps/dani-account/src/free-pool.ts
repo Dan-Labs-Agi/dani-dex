@@ -200,7 +200,13 @@ export function advanceKind(status: number): CooldownKind | "client" | null {
  */
 export function sanitizeCompletion(value: unknown): unknown {
   if (!isRecord(value)) return value;
-  const { system_fingerprint: _fingerprint, billing: _billing, request_id: _request, ...rest } = value;
+  const {
+    system_fingerprint: _fingerprint,
+    billing: _billing,
+    request_id: _request,
+    provider: _provider,
+    ...rest
+  } = value;
   const cleaned: Record<string, unknown> = { ...rest, model: DANI_FREE_MODEL };
   if (isRecord(cleaned.usage)) {
     const { cost: _cost, cost_details: _costDetails, ...usage } = cleaned.usage;
@@ -210,7 +216,8 @@ export function sanitizeCompletion(value: unknown): unknown {
     cleaned.choices = cleaned.choices.map((choice) => {
       if (!isRecord(choice) || !isRecord(choice.message)) return choice;
       const { reasoning_details: _reasoning, ...message } = choice.message;
-      return { ...choice, message };
+      const { provider: _choiceProvider, ...choiceRest } = choice;
+      return { ...choiceRest, message };
     });
   }
   return cleaned;
@@ -219,13 +226,20 @@ export function sanitizeCompletion(value: unknown): unknown {
 /** The same strip, for one server-sent chunk. */
 export function sanitizeChunk(value: unknown): unknown {
   if (!isRecord(value)) return value;
-  const { system_fingerprint: _fingerprint, billing: _billing, request_id: _request, ...rest } = value;
+  const {
+    system_fingerprint: _fingerprint,
+    billing: _billing,
+    request_id: _request,
+    provider: _provider,
+    ...rest
+  } = value;
   const cleaned: Record<string, unknown> = { ...rest, model: DANI_FREE_MODEL };
   if (Array.isArray(cleaned.choices)) {
     cleaned.choices = cleaned.choices.map((choice) => {
       if (!isRecord(choice) || !isRecord(choice.delta)) return choice;
       const { reasoning_details: _reasoning, ...delta } = choice.delta;
-      return { ...choice, delta };
+      const { provider: _choiceProvider, ...choiceRest } = choice;
+      return { ...choiceRest, delta };
     });
   }
   return cleaned;
