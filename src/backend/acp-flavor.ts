@@ -1,4 +1,3 @@
-import { TURN_STALL_MS } from "@openbot/contracts/dani-turn-budget";
 import { win32 } from "node:path";
 import {
   type LoadSessionResponse,
@@ -8,6 +7,7 @@ import {
   type SessionUpdate,
 } from "@agentclientprotocol/sdk";
 import { agentProviderName } from "@openbot/contracts/agent-providers";
+import { TURN_STALL_MS } from "@openbot/contracts/dani-turn-budget";
 import type { DynamicRecord } from "@openbot/contracts/runtime-values";
 import { sourceText } from "@openbot/i18n/source";
 import { type CauseCode, classifyFailure } from "@openbot/telemetry";

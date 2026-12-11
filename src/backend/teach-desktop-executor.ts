@@ -1,4 +1,5 @@
 import type { TeachStep, TeachTarget } from "@openbot/contracts/ipc";
+import { isDynamicRecord } from "@openbot/contracts/runtime-values";
 import type { ReplayExecutor } from "./teach-replay";
 
 /** One element of a window's accessibility tree, as the desktop driver reads it. */
@@ -32,6 +33,23 @@ type DesktopHandle = {
   element: DesktopElement | null;
   point: { x: number; y: number } | null;
 };
+
+function isDesktopHandle(value: unknown): value is DesktopHandle {
+  if (!isDynamicRecord(value)) return false;
+  const { window, element, point } = value;
+  return (
+    isDynamicRecord(window) &&
+    typeof window.id === "string" &&
+    typeof window.app === "string" &&
+    typeof window.title === "string" &&
+    (element === null ||
+      (isDynamicRecord(element) &&
+        typeof element.id === "string" &&
+        typeof element.role === "string" &&
+        typeof element.name === "string")) &&
+    (point === null || (isDynamicRecord(point) && typeof point.x === "number" && typeof point.y === "number"))
+  );
+}
 
 /** "AXButton", "push button" and "PushButton" are the same role on three desktops. */
 export function normalRole(role: string): string {
@@ -83,7 +101,8 @@ export function desktopReplayExecutor(port: DesktopReplayPort): ReplayExecutor {
         : null;
     },
     async perform(step: TeachStep, handle: unknown, value: string | undefined) {
-      const given = handle as DesktopHandle | null;
+      if (handle != null && !isDesktopHandle(handle)) throw new Error("Invalid desktop replay target.");
+      const given = handle ?? null;
       const window = given?.window ?? (await port.findWindow(step.app, step.window)) ?? lastWindow;
       if (!window) throw new Error("There is no window to act in.");
       lastWindow = window;

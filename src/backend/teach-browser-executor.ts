@@ -1,4 +1,5 @@
 import type { BrowserTarget, TeachStep, TeachTarget } from "@openbot/contracts/ipc";
+import { isDynamicRecord } from "@openbot/contracts/runtime-values";
 import type { ReplayExecutor } from "./teach-replay";
 
 /** What the browser replay needs from the embedded browser. The wiring supplies it from the browser engine. */
@@ -27,6 +28,27 @@ export function browserTargetOf(target: TeachTarget | undefined): BrowserTarget 
   return null;
 }
 
+function isBrowserTarget(value: unknown): value is BrowserTarget {
+  if (!isDynamicRecord(value)) return false;
+  const { kind, ref, revision, role, name, exact, nth, text, selector, x, y } = value;
+  const validNth = nth === undefined || typeof nth === "number";
+  const validExact = exact === undefined || typeof exact === "boolean";
+  switch (kind) {
+    case "ref":
+      return typeof ref === "string" && typeof revision === "number";
+    case "role":
+      return typeof role === "string" && (name === undefined || typeof name === "string") && validExact && validNth;
+    case "text":
+      return typeof text === "string" && validExact && validNth;
+    case "css":
+      return typeof selector === "string" && validNth;
+    case "point":
+      return typeof x === "number" && typeof y === "number";
+    default:
+      return false;
+  }
+}
+
 /** A replay executor over the embedded browser. It never retargets: a target that is not found stays missing. */
 export function browserReplayExecutor(port: BrowserReplayPort): ReplayExecutor {
   return {
@@ -36,7 +58,8 @@ export function browserReplayExecutor(port: BrowserReplayPort): ReplayExecutor {
       return (await port.exists(target)) ? target : null;
     },
     async perform(step: TeachStep, handle: unknown, value: string | undefined) {
-      const target = handle === null || handle === undefined ? null : (handle as BrowserTarget);
+      if (handle != null && !isBrowserTarget(handle)) throw new Error("Invalid browser replay target.");
+      const target = handle ?? null;
       switch (step.action) {
         case "click":
         case "double_click":

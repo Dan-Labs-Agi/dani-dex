@@ -4,7 +4,12 @@ import { join } from "node:path";
 import { isDynamicRecord } from "@openbot/contracts/runtime-values";
 import { createOpenBotLogger } from "@openbot/logging";
 import { parse as parseYaml, stringify as stringifyYaml } from "yaml";
-import { HERMES_AGENT_SETTINGS, type HermesAgentSettings, hermesEndpointSettings } from "./hermes-settings";
+import {
+  HERMES_AGENT_SETTINGS,
+  type HermesAgentSettings,
+  type HermesEndpointSettings,
+  hermesEndpointSettings,
+} from "./hermes-settings";
 import { homeSkillRoot } from "./home-skills";
 import { hermesHome } from "./process-confinement";
 
@@ -136,7 +141,7 @@ export interface HermesCustomProvider {
   readonly models?: readonly string[];
 }
 
-interface ManagedModelConfig {
+interface ManagedModelConfig extends HermesEndpointSettings {
   readonly agent: HermesAgentSettings;
   readonly model: {
     readonly provider: "custom";
@@ -145,8 +150,6 @@ interface ManagedModelConfig {
     readonly default: string;
   };
   readonly skills: { readonly external_dirs: readonly string[] };
-  readonly providers?: unknown;
-  readonly custom_providers?: unknown;
 }
 
 /**
@@ -157,7 +160,7 @@ interface ManagedModelConfig {
 const DANI_ROUTE_MODELS = ["dani-auto", "dani-free", "dani-free-fast", "dani-free-auto", "dani-auto-cloud"] as const;
 
 /** The provider entry Hermes needs for `custom:<...>` to resolve: one name, one front door, no key. */
-function customProviderEntry(route: HermesModelRoute, apiKey: string | null): Record<string, unknown> {
+function customProviderEntry(route: HermesModelRoute, apiKey: string | null) {
   const key = apiKey ?? "dani";
   return {
     name: "custom",
@@ -175,8 +178,7 @@ function managedModelConfig(
   customProviders: readonly HermesCustomProvider[] = [],
   externalSkillDirs: readonly string[] = [homeSkillRoot()],
 ): ManagedModelConfig {
-  const endpoints = hermesEndpointSettings(customProviders) as Record<string, unknown>;
-  const providers = { ...(endpoints.providers as Record<string, unknown> | undefined) };
+  const endpoints = hermesEndpointSettings(customProviders);
   return {
     agent,
     skills: { external_dirs: externalSkillDirs },
@@ -186,10 +188,9 @@ function managedModelConfig(
       api_key: apiKey ?? "dani",
       default: route.model,
     },
-    ...endpoints,
-    providers: { ...providers, custom: customProviderEntry(route, apiKey) },
+    providers: { ...endpoints.providers, custom: customProviderEntry(route, apiKey) },
     custom_providers: [
-      ...((endpoints.custom_providers as unknown[] | undefined) ?? []),
+      ...(endpoints.custom_providers ?? []),
       {
         name: "custom",
         base_url: route.baseUrl,

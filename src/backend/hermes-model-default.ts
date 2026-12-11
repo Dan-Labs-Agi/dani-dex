@@ -1,5 +1,6 @@
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
+import { isDynamicRecord } from "@openbot/contracts/runtime-values";
 import { isMap, parseDocument } from "yaml";
 
 /**
@@ -14,7 +15,7 @@ export function ensureModelDefault(path: string, model: string = HERMES_PLACEHOL
   try {
     text = readFileSync(path, "utf8");
   } catch (error) {
-    if ((error as NodeJS.ErrnoException).code !== "ENOENT") return false;
+    if (!isDynamicRecord(error) || error.code !== "ENOENT") return false;
   }
   const doc = parseDocument(text);
   if (doc.errors.length > 0) return false;

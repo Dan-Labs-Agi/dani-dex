@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { mkdir, readdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { TeachStep, TeachStepInput, TeachTrace, TeachTraceSummary } from "@openbot/contracts/ipc";
+import { z } from "zod";
 
 export const MAX_TEACH_STEPS = 500;
 const MAX_TEACH_TRACES = 100;
@@ -11,6 +12,44 @@ export const SECRET_PLACEHOLDER = "{{secret}}";
 
 const SECRET_WORDS =
   /pass(word|code|phrase)?|\bpin\b|cvv|cvc|security.?code|card.?number|\bssn\b|social.?security|secret|token|api.?key|otp|one.?time|2fa|verification.?code/iu;
+
+const optionalText = z.string().exactOptional();
+const optionalNumber = z.number().exactOptional();
+const storedTrace = z.looseObject({
+  id: z.string(),
+  name: z.string(),
+  app: optionalText,
+  status: z.enum(["recording", "ready"]),
+  startedAt: z.number(),
+  stoppedAt: optionalNumber,
+  steps: z.array(
+    z.looseObject({
+      index: z.number(),
+      at: z.number(),
+      action: z.enum(["click", "double_click", "type", "key", "scroll", "select", "navigate", "wait", "note"]),
+      app: optionalText,
+      window: optionalText,
+      target: z
+        .looseObject({
+          role: optionalText,
+          label: optionalText,
+          text: optionalText,
+          selector: optionalText,
+          x: optionalNumber,
+          y: optionalNumber,
+        })
+        .exactOptional(),
+      value: optionalText,
+      masked: z.boolean().exactOptional(),
+      note: optionalText,
+      screenshot: optionalText,
+    }),
+  ),
+});
+
+function parseTrace(text: string): TeachTrace {
+  return storedTrace.parse(JSON.parse(text));
+}
 
 /** The value of a step is hidden when the field looks like a secret, or the text looks like a card number. */
 export function looksSecret(step: TeachStepInput): boolean {
@@ -22,30 +61,25 @@ export function looksSecret(step: TeachStepInput): boolean {
   return /^\d{13,19}$/u.test(digits);
 }
 
-function clip(text: string | undefined, max: number): string | undefined {
-  return text === undefined ? undefined : text.slice(0, max);
-}
-
 function clean(input: TeachStepInput, index: number, at: number): TeachStep {
   const masked = looksSecret(input);
   const target = input.target;
   const step: TeachStep = { index, at, action: input.action };
-  if (input.app) step.app = clip(input.app, MAX_TEXT_CHARS) as string;
-  if (input.window) step.window = clip(input.window, MAX_TEXT_CHARS) as string;
+  if (input.app) step.app = input.app.slice(0, MAX_TEXT_CHARS);
+  if (input.window) step.window = input.window.slice(0, MAX_TEXT_CHARS);
   if (target) {
     step.target = {
-      ...(target.role ? { role: clip(target.role, 60) as string } : {}),
-      ...(target.label ? { label: clip(target.label, MAX_TEXT_CHARS) as string } : {}),
-      ...(target.text && !masked ? { text: clip(target.text, MAX_TEXT_CHARS) as string } : {}),
-      ...(target.selector ? { selector: clip(target.selector, MAX_TEXT_CHARS) as string } : {}),
-      ...(Number.isFinite(target.x) ? { x: target.x as number } : {}),
-      ...(Number.isFinite(target.y) ? { y: target.y as number } : {}),
+      ...(target.role ? { role: target.role.slice(0, 60) } : {}),
+      ...(target.label ? { label: target.label.slice(0, MAX_TEXT_CHARS) } : {}),
+      ...(target.text && !masked ? { text: target.text.slice(0, MAX_TEXT_CHARS) } : {}),
+      ...(target.selector ? { selector: target.selector.slice(0, MAX_TEXT_CHARS) } : {}),
+      ...(target.x !== undefined && Number.isFinite(target.x) ? { x: target.x } : {}),
+      ...(target.y !== undefined && Number.isFinite(target.y) ? { y: target.y } : {}),
     };
   }
-  if (input.value !== undefined)
-    step.value = masked ? SECRET_PLACEHOLDER : (clip(input.value, MAX_VALUE_CHARS) as string);
+  if (input.value !== undefined) step.value = masked ? SECRET_PLACEHOLDER : input.value.slice(0, MAX_VALUE_CHARS);
   if (masked) step.masked = true;
-  if (input.note) step.note = clip(input.note, MAX_VALUE_CHARS) as string;
+  if (input.note) step.note = input.note.slice(0, MAX_VALUE_CHARS);
   if (input.screenshot) step.screenshot = input.screenshot;
   return step;
 }
@@ -102,16 +136,16 @@ export class TeachTraceStore {
     } catch {
       throw new Error("That recording does not exist.");
     }
-    return JSON.parse(text) as TeachTrace;
+    return parseTrace(text);
   }
 
   async list(): Promise<TeachTraceSummary[]> {
-    const names = await readdir(this.#directory).catch(() => [] as string[]);
+    const names = await readdir(this.#directory).catch((): string[] => []);
     const summaries: TeachTraceSummary[] = [];
     for (const name of names) {
       if (!name.endsWith(".json")) continue;
       try {
-        const trace = JSON.parse(await readFile(join(this.#directory, name), "utf8")) as TeachTrace;
+        const trace = parseTrace(await readFile(join(this.#directory, name), "utf8"));
         summaries.push({
           id: trace.id,
           name: trace.name,

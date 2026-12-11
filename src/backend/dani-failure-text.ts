@@ -7,8 +7,9 @@ const SUMMARY = /^\s*([^\n]+)\n\nProvider said: ([^\n]+)/u;
 const ROUTE_ID = /\bcustom:[\w.-]+(?::[\w./-]+)?/gu;
 const BRAND_ID = /\bdani-free-[\w-]+/gu;
 
-function advice(status: number | null): string {
-  if (status === 401 || status === 403) return "Dani's model key was rejected, so it could not answer. Check the key in Providers.";
+function advice(status: number | null) {
+  if (status === 401 || status === 403)
+    return "Dani's model key was rejected, so it could not answer. Check the key in Providers.";
   if (status === 422 || status === 400 || status === 404)
     return "Dani could not answer this request. Start a new chat, or choose another model.";
   if (status === 429) return "Dani is busy right now. Wait a moment and send your message again.";

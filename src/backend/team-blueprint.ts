@@ -1,12 +1,10 @@
 import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
 import { isAvatarHue, isAvatarSeed } from "@openbot/contracts/ipc";
+import { isDynamicRecord } from "@openbot/contracts/runtime-values";
 import {
   BLUEPRINT_PROMPT_MAX,
   TEAM_BLUEPRINT_SCHEMA_VERSION,
   type TeamBlueprint,
-  type TeamBlueprintAgent,
-  type TeamBlueprintHandoff,
-  type TeamBlueprintInput,
 } from "@openbot/contracts/team-blueprint";
 import { TEAM_SHARED_RULES } from "@openbot/contracts/team-templates";
 
@@ -28,18 +26,7 @@ export interface TeamBlueprintReport {
 }
 
 const text = (value: unknown): value is string => typeof value === "string" && value.trim() !== "";
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === "object" && value !== null && !Array.isArray(value);
 const textList = (value: unknown): value is string[] => Array.isArray(value) && value.every(text);
-
-function strings(template: TeamBlueprint): string[] {
-  const out: string[] = [template.name, template.tagline, template.channel.instructions, template.firstBrief];
-  out.push(template.provenance.source, template.provenance.proven, ...template.guardrails, ...template.tags);
-  for (const agent of template.agents) out.push(agent.name, agent.title, agent.prompt);
-  for (const handoff of template.handoffs) out.push(handoff.trigger, handoff.artifact, handoff.doneWhen);
-  for (const input of template.inputs) out.push(input.label, input.example ?? "");
-  return out;
-}
 
 /**
  * Checks a template file. `knownSkills` is every skill slug in the launch catalog: a template may attach only those,
@@ -48,7 +35,7 @@ function strings(template: TeamBlueprint): string[] {
 export function validateTeamBlueprint(value: unknown, knownSkills: ReadonlySet<string>): TeamBlueprintReport {
   const errors: string[] = [];
   const fail = (message: string) => void errors.push(message);
-  if (!isRecord(value)) return { errors: ["The template is not an object."] };
+  if (!isDynamicRecord(value)) return { errors: ["The template is not an object."] };
   if (value.schemaVersion !== TEAM_BLUEPRINT_SCHEMA_VERSION)
     fail(`schemaVersion must be ${TEAM_BLUEPRINT_SCHEMA_VERSION}.`);
   if (!text(value.id) || !SLUG.test(value.id)) fail("id must be a lowercase slug.");
@@ -57,33 +44,41 @@ export function validateTeamBlueprint(value: unknown, knownSkills: ReadonlySet<s
   if (!textList(value.tags)) fail("tags must be a list of text.");
   if (!textList(value.guardrails) || value.guardrails.length === 0)
     fail("guardrails must list what needs the user's yes.");
-  const provenance = value.provenance;
-  if (!isRecord(provenance) || !text(provenance.source) || !text(provenance.proven))
+  const provenance = isDynamicRecord(value.provenance) ? value.provenance : undefined;
+  if (!provenance || !text(provenance.source) || !text(provenance.proven))
     fail("provenance needs source and proven: who ran this workflow and what it produced.");
 
   const inputKeys = new Set<string>();
+  const inputText: unknown[] = [];
   if (!Array.isArray(value.inputs)) fail("inputs must be a list.");
   else
-    for (const input of value.inputs as TeamBlueprintInput[]) {
-      if (!isRecord(input) || !text(input.key) || !SLUG.test(input.key) || !text(input.label))
+    for (const input of value.inputs) {
+      if (!isDynamicRecord(input) || !text(input.key) || !SLUG.test(input.key) || !text(input.label))
         fail("Each input needs a slug key and a label.");
       else if (inputKeys.has(input.key)) fail(`Input ${input.key} is listed twice.`);
-      else inputKeys.add(input.key);
+      else {
+        inputKeys.add(input.key);
+        inputText.push(input.label, input.example ?? "");
+      }
     }
 
   const agentKeys = new Set<string>();
+  const agentText: string[] = [];
   if (!Array.isArray(value.agents) || value.agents.length === 0 || value.agents.length > MAX_AGENTS)
     fail(`agents must hold 1 to ${MAX_AGENTS} agents.`);
   else
-    for (const agent of value.agents as TeamBlueprintAgent[]) {
-      if (!isRecord(agent) || !text(agent.key) || !SLUG.test(agent.key)) {
+    for (const agent of value.agents) {
+      if (!isDynamicRecord(agent) || !text(agent.key) || !SLUG.test(agent.key)) {
         fail("Each agent needs a slug key.");
         continue;
       }
       if (agentKeys.has(agent.key)) fail(`Agent ${agent.key} is listed twice.`);
       agentKeys.add(agent.key);
-      for (const key of ["name", "title", "prompt"] as const)
-        if (!text(agent[key])) fail(`Agent ${agent.key}: ${key} is required.`);
+      for (const key of ["name", "title", "prompt"] as const) {
+        const field = agent[key];
+        if (!text(field)) fail(`Agent ${agent.key}: ${key} is required.`);
+        else agentText.push(field);
+      }
       if (text(agent.prompt) && agent.prompt.length > BLUEPRINT_PROMPT_MAX)
         fail(`Agent ${agent.key}: prompt is over ${BLUEPRINT_PROMPT_MAX} characters.`);
       if (text(agent.name) && agent.name.length > INPUT_LIMITS.agentName) fail(`Agent ${agent.key}: name is too long.`);
@@ -103,25 +98,42 @@ export function validateTeamBlueprint(value: unknown, knownSkills: ReadonlySet<s
           if (name && !inputKeys.has(name)) fail(`Agent ${agent.key}: {{${name}}} is not a declared input.`);
     }
 
-  const channel = value.channel;
-  if (!isRecord(channel) || !text(channel.name) || !text(channel.instructions) || typeof channel.isolated !== "boolean")
+  const channel = isDynamicRecord(value.channel) ? value.channel : undefined;
+  if (!channel || !text(channel.name) || !text(channel.instructions) || typeof channel.isolated !== "boolean")
     fail("channel needs name, instructions and isolated.");
   else if (!text(channel.lead) || !agentKeys.has(channel.lead)) fail("channel.lead must be an agent key.");
 
+  const handoffText: string[] = [];
   if (!Array.isArray(value.handoffs) || value.handoffs.length === 0) fail("handoffs must describe how work moves.");
   else
-    for (const handoff of value.handoffs as TeamBlueprintHandoff[]) {
-      if (!isRecord(handoff) || !agentKeys.has(String(handoff.from)) || !agentKeys.has(String(handoff.to)))
+    for (const handoff of value.handoffs) {
+      if (!isDynamicRecord(handoff) || !agentKeys.has(String(handoff.from)) || !agentKeys.has(String(handoff.to)))
         fail("Each handoff must run between two agent keys.");
       else if (handoff.from === handoff.to) fail(`Handoff ${handoff.from} -> ${handoff.to} hands work to itself.`);
-      else
-        for (const key of ["trigger", "artifact", "doneWhen"] as const)
-          if (!text(handoff[key])) fail(`Handoff ${handoff.from} -> ${handoff.to}: ${key} is required.`);
+      else {
+        for (const key of ["trigger", "artifact", "doneWhen"] as const) {
+          const field = handoff[key];
+          if (!text(field)) fail(`Handoff ${handoff.from} -> ${handoff.to}: ${key} is required.`);
+          else handoffText.push(field);
+        }
+      }
     }
 
   if (errors.length === 0) {
-    const template = value as unknown as TeamBlueprint;
-    for (const content of strings(template))
+    const contents = [
+      value.name,
+      value.tagline,
+      channel?.instructions,
+      value.firstBrief,
+      provenance?.source,
+      provenance?.proven,
+      ...(textList(value.guardrails) ? value.guardrails : []),
+      ...(textList(value.tags) ? value.tags : []),
+      ...agentText,
+      ...handoffText,
+      ...inputText.map(String),
+    ];
+    for (const content of contents.filter(text))
       for (const [what, pattern] of PRIVATE_PATTERNS)
         if (pattern.test(content)) fail(`The template contains ${what}: "${content.slice(0, 40)}..."`);
   }
@@ -227,7 +239,8 @@ export async function installTeam(
       });
       agentIds[agent.key] = id;
     }
-    const lead = agentIds[template.channel.lead] as string;
+    const lead = agentIds[template.channel.lead];
+    if (lead === undefined) throw new Error("The channel lead was not created.");
     const channelId = await port.createChannel({
       name: template.channel.name,
       instructions: roomRules(template),

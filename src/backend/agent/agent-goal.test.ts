@@ -6,8 +6,8 @@ import {
   clearAgentGoal,
   clearedGoalNote,
   goalAge,
-  goalLine,
   goalFilePath,
+  goalLine,
   goalPromptBlock,
   parseGoalCommand,
   readAgentGoal,
@@ -132,8 +132,8 @@ describe("goalFilePath", () => {
       const path = goalFilePath(workspace);
       expect(path.startsWith(workspace)).toBe(true);
       await writeAgentGoal(workspace, "ship the release notes", NOW);
-      const written = JSON.parse(await readFile(path, "utf8")) as { text: string };
-      expect(written.text).toBe("ship the release notes");
+      const written = JSON.parse(await readFile(path, "utf8"));
+      expect(written).toHaveProperty("text", "ship the release notes");
       expect((await readAgentGoal(workspace))?.text).toBe("ship the release notes");
     } finally {
       await rm(workspace, { recursive: true, force: true });
