@@ -377,6 +377,32 @@ describe("tools on the hosted route", () => {
     expect(() => assertHostedTools(kept)).not.toThrow();
   });
 
+  it.each([
+    ["editor_computer_use_dcbc9922 tools (62):\nmcp__editor_computer_use_dcbc9922__list_apps", true],
+    ["editor_computer_use_dcbc9922 (62 tools — names not listed; discover via tool_search)", true],
+    ["github tools (12):\nmcp__github__list_apps", false],
+  ])("advertises Computer Use only when the deferred catalog exposes it: %s", async (description, available) => {
+    const tools = ["tool_search", "tool_describe", "tool_call"].map((name) => ({
+      type: "function",
+      function: { name, description: name === "tool_search" ? description : "", parameters: {} },
+    }));
+    const content = "Open a text editor and type hello";
+    const bodies: string[] = [];
+    await askHostedFreeChat([{ role: "user", content }], {
+      token: () => "session-token",
+      tools,
+      fetchImpl: Object.assign(
+        async (_url: URL | RequestInfo, init?: RequestInit) => {
+          bodies.push(String(init?.body));
+          return Response.json({ text: "Test response" });
+        },
+        { preconnect: () => undefined },
+      ),
+    });
+    const expected = available ? expect.stringContaining("Computer Use is available on this desktop") : content;
+    expect(JSON.parse(bodies.join(""))).toMatchObject({ tools, messages: [{ role: "user", content: expected }] });
+  });
+
   it("refuses a tool set it cannot forward instead of sending half of it", async () => {
     const proxy = await startDaniHostedProxy({ token: () => "session-token", port: 0 });
     expect(proxy).not.toBeNull();

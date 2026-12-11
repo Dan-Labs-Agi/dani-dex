@@ -287,6 +287,30 @@ function toolName(item: unknown): string {
   return typeof name === "string" ? name : "";
 }
 
+function deferredDesktopInstructions(tools: readonly unknown[]): string | null {
+  const names = new Set(tools.map(toolName));
+  if (!names.has("tool_describe") || !names.has("tool_call")) return null;
+  const search = tools.find((tool) => toolName(tool) === "tool_search");
+  if (!isRecord(search) || !isRecord(search.function)) return null;
+  const description = search.function.description;
+  if (
+    typeof description !== "string" ||
+    !/^editor_computer_use_[a-f0-9]{8} (?:tools \(|\(\d+ tools)|\bmcp__editor_computer_use_[a-f0-9]{8}__/mu.test(
+      description,
+    )
+  ) {
+    return null;
+  }
+  return (
+    "Computer Use is available on this desktop through deferred tools. For desktop requests, use tool_search to find " +
+    "the desktop tools before answering, tool_describe to read their schemas, and tool_call to run them. " +
+    "For opening and typing in an app, search for list_apps, launch_app, list_windows, get_window_state, and type_text. " +
+    "Find the app and window in the tool results, then read the window with tree_format set to elements. " +
+    "Choose the target from the returned structured elements and use its element token, not guessed coordinates. " +
+    "Use the desktop tools, not the shell."
+  );
+}
+
 /** Core tools first, then the route's own order. Stable, so ties keep their place. */
 function byToolPriority(tools: readonly unknown[]): unknown[] {
   return tools
@@ -387,7 +411,9 @@ export async function askHostedFreeChat(
   const turns = hostedFreeChatTurns(messages);
   if (turns.length === 0) return { busy: true };
   const tools = options.tools && options.tools.length > 0 ? options.tools : null;
-  const system = tools ? (options.system ?? hostedSystemPrompt(messages)) : null;
+  const system = tools
+    ? [options.system ?? hostedSystemPrompt(messages), deferredDesktopInstructions(tools)].filter(Boolean).join("\n\n")
+    : null;
   const toolChoice = tools ? hostedToolChoice(options.toolChoice) : undefined;
   const body: Record<string, unknown> = {
     messages: withRouteInstructions(turns, system, tools !== null),

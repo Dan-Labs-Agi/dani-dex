@@ -2,4 +2,5 @@
 
 - Connect gateway desktop tools to the running Computer Use driver and keep window element tokens valid between calls.
 - Keep tool discovery available on the Dani free model when the tool list exceeds its size limit.
+- Tell the Dani free model how to find desktop tools and use text-based window elements when Computer Use is available.
 - Show and clear an agent's goal without starting its model. Keep new goal instructions out of a running model turn.
