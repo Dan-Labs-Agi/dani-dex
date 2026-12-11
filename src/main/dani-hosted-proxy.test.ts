@@ -34,7 +34,7 @@ describe("hostedFreeChatTurns", () => {
 });
 
 describe("askHostedFreeChat", () => {
-  it("answers with the hosted endpoint's text, sends the session token and the pinned model", async () => {
+  it("answers with the hosted endpoint's text and sends the session token, and no free model id", async () => {
     // Assigned inside the mock, so it is read back untyped: the control-flow type of a closure-assigned local is null.
     let seen: any = null;
     const result = await askHostedFreeChat([{ role: "user", content: "Say OK." }], {
@@ -53,7 +53,23 @@ describe("askHostedFreeChat", () => {
     expect(result).toEqual({ text: "OK" });
     expect(seen?.url).toBe("https://auth.dani.danlab.dev/v1/free-chat");
     expect(seen?.authorization).toBe("Bearer session-token");
-    expect(seen?.body).toEqual({ messages: [{ role: "user", content: "Say OK." }], model: "dani-free" });
+    // The endpoint pins its own model and refuses an id it does not serve, so none is sent.
+    expect(seen?.body).toEqual({ messages: [{ role: "user", content: "Say OK." }] });
+  });
+
+  it("sends the id only to the cloud pool, which needs one", async () => {
+    let seen: any = null;
+    const result = await askHostedFreeChat([{ role: "user", content: "Say OK." }], {
+      token: () => "session-token",
+      model: "dani-auto-cloud",
+      fetchImpl: (async (address: string, init: { body?: string }) => {
+        seen = { url: address, body: JSON.parse(String(init.body)) };
+        return new Response(JSON.stringify({ choices: [{ message: { content: "OK" } }] }), { status: 200 });
+      }) as unknown as typeof fetch,
+    });
+    expect(result).toEqual({ text: "OK" });
+    expect(seen?.url).toBe("https://auth.dani.danlab.dev/v1/free-pool");
+    expect(seen?.body).toEqual({ messages: [{ role: "user", content: "Say OK." }], model: "dani-auto-cloud" });
   });
 
   it("reports a signed-out account instead of calling the endpoint", async () => {
@@ -125,6 +141,79 @@ describe("startDaniHostedProxy", () => {
       expect(sent[0]).not.toHaveProperty("model");
       expect(answer.model).toBe("dani-auto");
       expect(answer.choices[0].message.content).toBe("Tokyo.");
+    } finally {
+      await proxy.close();
+    }
+  });
+
+
+  it("answers the picker's Model 1 id instead of passing it upstream", async () => {
+    const sent: Array<Record<string, unknown>> = [];
+    const proxy = await startDaniHostedProxy({
+      token: () => "session-token",
+      port: 0,
+      fetchImpl: (async (_url: string, init: { body?: string }) => {
+        sent.push(JSON.parse(String(init.body)) as Record<string, unknown>);
+        return new Response(JSON.stringify({ text: "pong" }), { status: 200 });
+      }) as unknown as typeof fetch,
+    });
+    expect(proxy).not.toBeNull();
+    if (!proxy) return;
+    try {
+      const response = await fetch(`${proxy.baseUrl}/chat/completions`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ model: "dani-free-auto", messages: [{ role: "user", content: "ping" }] }),
+      });
+      expect(response.status).toBe(200);
+      expect(sent[0]).not.toHaveProperty("model");
+      const answer = (await response.json()) as { model: string; choices: { message: { content: string } }[] };
+      expect(answer.model).toBe("dani-free-auto");
+      expect(answer.choices[0]?.message.content).toBe("pong");
+    } finally {
+      await proxy.close();
+    }
+  });
+
+  it("keeps an upstream refusal as itself instead of calling it busy", async () => {
+    const proxy = await startDaniHostedProxy({
+      token: () => "session-token",
+      port: 0,
+      fetchImpl: (async () => new Response("{}", { status: 400 })) as unknown as typeof fetch,
+    });
+    expect(proxy).not.toBeNull();
+    if (!proxy) return;
+    try {
+      const response = await fetch(`${proxy.baseUrl}/chat/completions`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ model: "dani-free", messages: [{ role: "user", content: "ping" }] }),
+      });
+      expect(response.status).toBe(400);
+      const body = (await response.json()) as { error: { message: string } };
+      expect(body.error.message).not.toContain("busy");
+    } finally {
+      await proxy.close();
+    }
+  });
+
+  it("answers a missing cloud route with 404 rather than busy", async () => {
+    const proxy = await startDaniHostedProxy({
+      token: () => "session-token",
+      port: 0,
+      fetchImpl: (async () => new Response("{}", { status: 404 })) as unknown as typeof fetch,
+    });
+    expect(proxy).not.toBeNull();
+    if (!proxy) return;
+    try {
+      const response = await fetch(`${proxy.baseUrl}/chat/completions`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ model: "dani-auto-cloud", messages: [{ role: "user", content: "ping" }] }),
+      });
+      expect(response.status).toBe(404);
+      const body = (await response.json()) as { error: { message: string } };
+      expect(body.error.message).not.toContain("busy");
     } finally {
       await proxy.close();
     }

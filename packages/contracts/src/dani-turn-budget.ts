@@ -15,8 +15,12 @@
 /** The app ends a turn that has produced nothing for this long. */
 export const TURN_STALL_MS = 120_000;
 
-/** One wait for the hosted endpoint: half a turn, less a margin, so a second attempt still fits inside one. */
-export const HOSTED_ATTEMPT_MS = TURN_STALL_MS / 2 - 15_000; // 45,000
+/**
+ * One wait for the hosted endpoint. Measured against the real endpoint with a signed-in session: a one-word
+ * answer took 45.4s, 32.4s and 38.5s, so this has to sit above 45.4s or a working request is cut off, and two
+ * of them have to fit inside one turn: 2 x 55,000 is 110,000, inside 120,000 with room.
+ */
+export const HOSTED_ATTEMPT_MS = 55_000;
 
 /** The worker's whole chain of free models: the proxy's wait, less a margin to send what it found. */
-export const WORKER_CHAIN_MS = HOSTED_ATTEMPT_MS - 5_000; // 40,000
+export const WORKER_CHAIN_MS = HOSTED_ATTEMPT_MS - 5_000; // 50,000

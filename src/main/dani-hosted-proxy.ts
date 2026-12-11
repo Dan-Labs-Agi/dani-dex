@@ -138,19 +138,21 @@ export interface HostedFreeChatOptions {
 export async function askHostedFreeChat(
   messages: unknown,
   options: HostedFreeChatOptions,
-): Promise<{ text: string } | { signedOut: true } | { authFailed: true } | { busy: true }> {
+): Promise<{ text: string } | { signedOut: true } | { authFailed: true } | { busy: true } | { refused: number }> {
   const token = options.token();
   if (!token) return { signedOut: true };
   const turns = hostedFreeChatTurns(messages);
   if (turns.length === 0) return { busy: true };
   const send = options.fetchImpl ?? fetch;
   try {
-    const url =
-      options.url ?? (options.cloud || isCloudModel(options.model) ? hostedCloudUrl() : HOSTED_FREE_CHAT_URL);
+    const cloud = options.cloud === true || isCloudModel(options.model);
+    const url = options.url ?? (cloud ? hostedCloudUrl() : HOSTED_FREE_CHAT_URL);
+    // Only the cloud pool takes a model id. The free endpoint pins its own and refuses an id it does not serve.
+    const payload = cloud && options.model ? { messages: turns, model: options.model } : { messages: turns };
     const response = await send(url, {
       method: "POST",
       headers: { "content-type": "application/json", authorization: `Bearer ${token}` },
-      body: JSON.stringify(options.model ? { messages: turns, model: options.model } : { messages: turns }),
+      body: JSON.stringify(payload),
       signal: AbortSignal.timeout(options.timeoutMs ?? ATTEMPT_MS),
     });
     if (response.status === 401 || response.status === 403) {
@@ -161,6 +163,11 @@ export async function askHostedFreeChat(
     }
     if (!response.ok) {
       logger.warn("The hosted free chat did not answer.", { status: response.status });
+      // A refusal is not congestion. A 400 for an id the endpoint does not serve and a 404 for a route it does
+      // not have both have to reach the caller as themselves; collapsing them into "busy" is how a fifth of a
+      // second became a 120 second stall.
+      if (response.status >= 400 && response.status < 500 && response.status !== 429)
+        return { refused: response.status };
       return { busy: true };
     }
     const body: unknown = await response.json();
@@ -253,14 +260,10 @@ export async function startDaniHostedProxy(
         stream: record.stream === true,
         messages: Array.isArray(record.messages) ? record.messages.length : null,
       });
-      // Only a pinned model is passed on: the router entry leaves the choice to
-      // the endpoint, and an unknown id is answered by the endpoint's own pick.
-      const pinned =
-        asked !== undefined && asked !== ROUTER_MODEL_ID && HOSTED_FREE_MODELS.some((model) => model.id === asked)
-          ? asked
-          : isCloudModel(asked)
-            ? asked
-            : undefined;
+      // The hosted free endpoint pins the model that answers and refuses an id it does not serve: asking it for
+      // "dani-free-auto" came back 400 while "dani-auto" answered in 32 to 45 seconds. So no free id is sent at
+      // all, and the picker's Model 1 id answers exactly as the router entry does. Only the cloud pool takes an id.
+      const pinned = isCloudModel(asked) ? asked : undefined;
       // The app's Dani Two endpoint sends the same model id with this header, so honour it as well.
       const cloud = isCloudModel(asked) || request.headers[CLOUD_SOURCE_HEADER] !== undefined;
       const result = await askHostedFreeChat(record.messages, {
@@ -278,12 +281,24 @@ export async function startDaniHostedProxy(
         reply(401, { error: { message: "Your Dani sign-in has expired. Sign in again to use this model." } });
         return;
       }
+      if ("refused" in result) {
+        answered(result.refused, "the hosted route refused the request");
+        reply(result.refused, {
+          error: {
+            message:
+              result.refused === 404
+                ? "This model is not available on the hosted route. Choose another model."
+                : "The hosted route refused this request. Choose another model.",
+          },
+        });
+        return;
+      }
       if ("busy" in result) {
         answered(503, "no answer from the hosted free chat");
         reply(503, { error: { message: "Free chat is busy right now. Try again in a minute." } });
         return;
       }
-      const model = pinned ?? ROUTER_MODEL_ID;
+      const model = asked ?? ROUTER_MODEL_ID;
       answered(200, "answered");
       const created = Math.floor(Date.now() / 1000);
       const id = `chatcmpl-${Date.now()}`;
