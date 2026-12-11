@@ -33,10 +33,7 @@ const AVATAR_HUE_NAMES = {
 const profileFields = {
   name: z.string().trim().min(1).max(INPUT_LIMITS.agentName),
   title: z.string().max(INPUT_LIMITS.agentTitle),
-  description: z
-    .string()
-    .max(INPUT_LIMITS.agentDescription)
-    .describe(`A short summary of the agent's work, at most ${INPUT_LIMITS.agentDescription} characters.`),
+  description: z.string().max(INPUT_LIMITS.agentDescription).describe("Brief summary of the agent's work."),
   avatarSeed: z.string().regex(AVATAR_SEED_PATTERN, "Invalid avatar seed."),
   avatarHue: z
     .number()
@@ -44,7 +41,7 @@ const profileFields = {
     .refine(isAvatarHue, "Invalid avatar hue.")
     .nullable()
     .describe(
-      `Color, only ${AVATAR_HUES.map((hue) => `${hue} ${AVATAR_HUE_NAMES[hue]}`).join(", ")}, or null for automatic. Else use the nearest.`,
+      `Nearest allowed color: ${AVATAR_HUES.map((hue) => `${hue} ${AVATAR_HUE_NAMES[hue]}`).join(", ")}. Null is automatic.`,
     ),
 };
 
@@ -55,32 +52,24 @@ export const createAgentToolSchema = z
     avatarSeed: profileFields.avatarSeed.optional(),
     avatarHue: profileFields.avatarHue.optional(),
     initialMessage: z.string().trim().min(1).max(INPUT_LIMITS.messageText),
-    provider: z.enum(AGENT_PROVIDERS).describe("Provider for the new agent. See list_models.").optional(),
+    provider: z.enum(AGENT_PROVIDERS).describe("Provider from list_models.").optional(),
     model: z
       .string()
       .trim()
       .min(1)
       .max(INPUT_LIMITS.modelName)
-      .describe("Model id from list_models. Omit it with a provider to use that provider's default.")
+      .describe("Model id from list_models; omit for provider default.")
       .optional(),
     reasoningEffort: z
       .enum(AGENT_REASONING_EFFORTS)
-      .describe(
-        "An effort of the model from list_models. Omit for your own effort when the new agent gets your model, else the model's default.",
-      )
+      .describe("Effort from list_models; omit for inherited effort or model default.")
       .optional(),
   })
   .strict();
 
 export const personaToolSchema = z.strictObject({
-  role: z.string().trim().min(1).max(120).optional().describe("Role to create. Omit to list available personas."),
-  task: z
-    .string()
-    .trim()
-    .min(1)
-    .max(INPUT_LIMITS.messageText)
-    .optional()
-    .describe("The first task, if the user gave one. Omit to start with a role introduction."),
+  role: z.string().trim().min(1).max(120).optional(),
+  task: z.string().trim().min(1).max(INPUT_LIMITS.messageText).optional(),
 });
 
 export const listModelsToolSchema = z
