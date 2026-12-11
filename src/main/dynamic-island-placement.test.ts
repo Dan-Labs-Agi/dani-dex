@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { dynamicIslandFocusedBounds, MAIN_WINDOW_TOP_ROW_HEIGHT } from "./dynamic-island-placement";
+import {
+  dynamicIslandFocusedBounds,
+  islandTucksAway,
+  MAIN_WINDOW_TOP_ROW_HEIGHT,
+} from "./dynamic-island-placement";
 
 const island = { x: 653, y: 0, width: 614, height: 380 };
 
@@ -25,5 +29,19 @@ describe("dynamicIslandFocusedBounds", () => {
   it("never lifts the island above the display top", () => {
     const placed = dynamicIslandFocusedBounds(island, { x: 0, y: -600, width: 1920, height: 1080 });
     expect(placed).toEqual(island);
+  });
+});
+
+describe("islandTucksAway", () => {
+  it("tucks while another app holds focus", () => {
+    expect(islandTucksAway({ focused: false })).toBe(true);
+  });
+
+  it("stays a full pill while Dani has focus", () => {
+    expect(islandTucksAway({ focused: true })).toBe(false);
+  });
+
+  it("does not tuck before there is a main window", () => {
+    expect(islandTucksAway(null)).toBe(false);
   });
 });
