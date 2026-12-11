@@ -26,9 +26,15 @@ const MODEL_ALIASES: Record<string, string> = {
 const MAX_MESSAGES = 32;
 /** Tool results are part of the conversation, so the budget has to hold a few of them. */
 const MAX_CHARS = 24_000;
-const MAX_TOOLS = 64;
+const MAX_TOOLS = 100;
 const MAX_TOOLS_CHARS = 32_000;
 const MAX_SYSTEM_CHARS = 4_000;
+/**
+ * The fast model reasons before it answers, and its reasoning counts against this budget: at 1024 a long answer
+ * spent every token thinking and came back empty with finish_reason "length", so Model 1 fell through to the slow
+ * model or to busy. 8192 measured a full answer in 38s, inside the chain's wait.
+ */
+const MAX_COMPLETION_TOKENS = 8_192;
 const DEFAULT_SYSTEM = "You are Dani, a helpful assistant. Keep answers clear and short.";
 
 /** A tool call as the client receives it: the model's own id, name and arguments. */
@@ -217,7 +223,7 @@ export async function freeChat(
   if (!isObject(body)) return apiError(400, "invalid_body", "Send a JSON body.");
   const tools = readTools(body.tools);
   if (tools === "invalid") {
-    return apiError(400, "invalid_tools", 'Send up to 64 tools as {type:"function",function:{name,parameters}}.');
+    return apiError(400, "invalid_tools", 'Send up to 100 tools as {type:"function",function:{name,parameters}}.');
   }
   const toolChoice = readToolChoice(body.tool_choice);
   if (toolChoice === "invalid") {
@@ -238,7 +244,7 @@ export async function freeChat(
       const payload: Record<string, unknown> = {
         model,
         stream: false,
-        max_tokens: 1024,
+        max_tokens: MAX_COMPLETION_TOKENS,
         messages: [{ role: "system", content: system }, ...turns],
       };
       if (tools) {
