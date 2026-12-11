@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "catalogVersion": "v8",
+  "catalogVersion": "v30",
   "sources": {
     "openai": {
       "repository": "https://github.com/openai/skills",
@@ -839,6 +839,114 @@
     {
       "slug": "multichannel-lead-follow-up",
       "category": "productivity",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "support-ticket-triage",
+      "category": "productivity",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "support-queue-routing",
+      "category": "productivity",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "support-sla-queue-review",
+      "category": "data-analytics",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "support-macro-library",
+      "category": "documents",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "support-tone-review",
+      "category": "documents",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "support-public-to-private-handoff",
+      "category": "documents",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "support-escalation-handoff",
+      "category": "productivity",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "support-incident-intake",
+      "category": "productivity",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "support-incident-updates",
+      "category": "documents",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "support-incident-ticket-recovery",
+      "category": "productivity",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "support-refund-review",
+      "category": "productivity",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "support-payment-dispute-file",
+      "category": "documents",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "support-help-center-article",
+      "category": "documents",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "support-help-center-gap-review",
+      "category": "data-analytics",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "support-csat-review",
+      "category": "data-analytics",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "support-churn-signal-handoff",
+      "category": "productivity",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "support-voice-of-customer-report",
+      "category": "data-analytics",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "support-ticket-taxonomy",
+      "category": "data-analytics",
       "source": "openbot",
       "featured": false
     }
