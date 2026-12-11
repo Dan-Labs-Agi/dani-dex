@@ -592,8 +592,7 @@ export function deliveryPromptInput(context: DeliveryContext, sources: DeliveryP
     const note = taggedAgentsNote(delivery.text, delivery.recipientAgentId, agentNames);
     if (note) text += `\n\n${note}`;
   }
-  // Deliberately not appended: see the note in the app history about the routed-skill line turning
-  // an answer into an acknowledgement. The router still records its choice for the UI.
+  if (delivery.sender.kind === "user" && sources.skillRoute) text += `\n\n${sources.skillRoute}`;
   if (delivery.sender.kind === "user" && sources.goalBlock) text += `\n\n${sources.goalBlock}`;
   const skillSuggestion = pendingSkillSuggestionNote(
     delivery,
