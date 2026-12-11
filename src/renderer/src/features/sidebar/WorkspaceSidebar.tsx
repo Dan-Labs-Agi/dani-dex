@@ -191,7 +191,9 @@ export function WorkspaceSidebar(props: { peopleEnabled: boolean }) {
     () => centralAuth().status === "signed_in" && !chromeExtensionDismissed(),
   );
   const promoCards = createMemo(() => [
-    ...(chromeExtensionCardShown() ? [chromeExtensionCard] : []),
+    // The Chrome extension promo is not shown: it sits in the sidebar on every screen and reads as an
+    // advertisement next to the agent list. The card, its dismissal state and its strings stay in place
+    // so it can be turned back on deliberately rather than re-implemented.
     ...(mobileAppDismissed() ? [] : [mobileAppPromoCard]),
   ]);
   const alertCards = createSidebarAlertCards(activeServer);
