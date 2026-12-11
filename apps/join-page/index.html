@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex, nofollow, noarchive" />
+<meta name="referrer" content="no-referrer" />
+<title>Join a server on Dani Dex</title>
+<style>
+  :root { color-scheme: dark; --bg:#101416; --card:#15191c; --line:#242a2e; --text:#f2f5f3; --muted:#8b9691; --accent:#d7ff67; }
+  * { box-sizing: border-box; }
+  body { margin:0; min-height:100vh; background:var(--bg); color:var(--text); font:16px/1.6 Geist,system-ui,-apple-system,"Segoe UI",sans-serif; display:flex; align-items:center; justify-content:center; padding:32px 20px; }
+  main { width:100%; max-width:460px; }
+  .brand { display:flex; align-items:center; gap:10px; margin-bottom:22px; }
+  .brand img { width:36px; height:36px; border-radius:10px; }
+  .brand span { font-weight:700; letter-spacing:-0.01em; font-size:18px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:28px; }
+  .eyebrow { color:var(--muted); font-size:12px; letter-spacing:.12em; text-transform:uppercase; margin:0 0 10px; }
+  h1 { margin:0 0 8px; font-size:26px; line-height:1.25; letter-spacing:-0.02em; }
+  p { margin:0 0 16px; color:#c8d0cc; }
+  p.muted { color:var(--muted); font-size:14px; }
+  label { display:block; font-size:13px; color:var(--muted); margin:18px 0 6px; }
+  input { width:100%; padding:13px 14px; border-radius:11px; border:1px solid var(--line); background:#0d1113; color:var(--text); font-size:15px; }
+  input:focus { outline:2px solid var(--accent); outline-offset:1px; }
+  button { width:100%; margin-top:16px; padding:13px 16px; border:0; border-radius:11px; background:var(--accent); color:#101416; font-weight:700; font-size:15px; cursor:pointer; }
+  button:disabled { opacity:.55; cursor:default; }
+  button.quiet { background:transparent; color:var(--muted); font-weight:500; }
+  .error { margin-top:16px; padding:12px 14px; border-radius:11px; background:#2a1414; border:1px solid #4a2020; color:#ffb4b4; font-size:14px; }
+  .meta { margin-top:20px; padding-top:16px; border-top:1px solid var(--line); font-size:13px; color:var(--muted); }
+  .hidden { display:none; }
+</style>
+</head>
+<body>
+<main>
+  <div class="brand">
+    <img src="https://auth.dani.danlab.dev/brand/chief.png" alt="" width="36" height="36" />
+    <span>Dani Dex</span>
+  </div>
+  <div class="card">
+    <p class="eyebrow">Private invitation</p>
+    <h1 id="title">Checking this invitation</h1>
+    <p id="subtitle" class="muted">One moment.</p>
+
+    <form id="signin" class="hidden">
+      <label for="email">Your email</label>
+      <input id="email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com" required />
+      <button id="send" type="submit">Send sign-in code</button>
+    </form>
+
+    <form id="code" class="hidden">
+      <label for="otp">The 8-character code we emailed you</label>
+      <input id="otp" name="otp" inputmode="latin" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" maxlength="8" placeholder="ABCD2345" required />
+      <button id="verify" type="submit">Sign in and join</button>
+      <button id="resend" type="button" class="quiet">Send a new code</button>
+    </form>
+
+    <div id="done" class="hidden">
+      <p>You are a member of <strong id="doneHost"></strong>.</p>
+      <p class="muted">Open Dani Dex and the server appears in your list. The server has to be online for it to open.</p>
+      <button id="openApp" type="button">Open Dani Dex</button>
+    </div>
+
+    <div id="error" class="error hidden"></div>
+    <div class="meta" id="meta"></div>
+  </div>
+</main>
+<script>
+(() => {
+  const q = new URLSearchParams(location.search);
+  // The API origin is fixed. ?api= is carried in invite links for the desktop app, which validates it
+  // against its own trust store; a web page cannot, so honouring it here would let a crafted link point
+  // the sign-in code and the session at someone else's server. Anything but our own origin is ignored.
+  const API_ORIGIN = "https://auth.dani.danlab.dev";
+  const base = API_ORIGIN + "/";
+  const token = q.get("invite") || "";
+  const $ = (id) => document.getElementById(id);
+  const show = (el) => el.classList.remove("hidden");
+  const hide = (el) => el.classList.add("hidden");
+  let preview = null;
+  let challengeId = null;
+  let email = "";
+  let sessionToken = sessionStorage.getItem("dani.join.session") || "";
+
+  const fail = (message) => { $("error").textContent = message; show($("error")); };
+  const clearFail = () => hide($("error"));
+
+  async function call(path, body, auth) {
+    let res;
+    try {
+      res = await fetch(base + path, {
+        method: "POST",
+        headers: { "content-type": "application/json", ...(auth ? { authorization: "Bearer " + auth } : {}) },
+        body: JSON.stringify(body),
+      });
+    } catch {
+      // Offline, DNS failure, blocked request: status 0 so callers can say so instead of waiting forever.
+      return { ok: false, status: 0, data: null };
+    }
+    let data = null;
+    try { data = await res.json(); } catch {}
+    return { ok: res.ok, status: res.status, data };
+  }
+
+  const roleLabel = (role) => (role === "admin" ? "admin" : "member");
+
+  async function start() {
+    if (!token) {
+      $("title").textContent = "This link is incomplete";
+      $("subtitle").textContent = "Ask for a new invitation, the link is missing its invitation code.";
+      return;
+    }
+    const res = await call("v2/remote/invites/preview", { token });
+    if (!res.ok || !res.data) {
+      if (res.status === 0) {
+        $("title").textContent = "We cannot reach Dani right now";
+        $("subtitle").textContent = "Check your connection and reload this page.";
+        return;
+      }
+      $("title").textContent = "This invitation is no longer valid";
+      $("subtitle").textContent = res.status === 404
+        ? "It may have been used already, revoked, or expired after 24 hours. Ask for a new one."
+        : "We could not check this invitation. Try again in a moment.";
+      return;
+    }
+    preview = res.data;
+    $("title").textContent = "Join " + preview.hostName;
+    $("subtitle").textContent = "You are invited as " + roleLabel(preview.role) + ". Sign in with the email this invitation was sent to.";
+    $("meta").textContent = preview.expiresAt && !preview.permanent
+      ? "This invitation expires " + new Date(preview.expiresAt).toLocaleString() + "."
+      : "This invitation does not expire.";
+    if (sessionToken) return accept(sessionToken);
+    show($("signin"));
+    $("email").focus();
+  }
+
+  async function accept(tokenToUse) {
+    const res = await call("v2/remote/invites/accept", { token }, tokenToUse);
+    if (res.ok) {
+      hide($("signin")); hide($("code")); clearFail();
+      $("title").textContent = "You are in";
+      $("subtitle").textContent = "Welcome to " + (preview ? preview.hostName : "the server") + ".";
+      $("doneHost").textContent = preview ? preview.hostName : "the server";
+      show($("done"));
+      $("meta").textContent = "";
+      return;
+    }
+    sessionStorage.removeItem("dani.join.session");
+    sessionToken = "";
+    if (res.status === 403 && res.data && res.data.error === "invitation_email_mismatch") {
+      fail("This invitation is for a different email address. Sign in with the address that received it.");
+    } else if (res.status === 404) {
+      fail("This invitation is no longer valid. Ask for a new one.");
+      hide($("signin")); hide($("code"));
+      return;
+    } else if (res.status === 401) {
+      show($("signin"));
+      return;
+    } else {
+      fail("We could not join you to the server. Try again.");
+    }
+    show($("signin"));
+  }
+
+  $("signin").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    clearFail();
+    email = $("email").value.trim();
+    $("send").disabled = true;
+    const res = await call("v1/auth/email/start", { email });
+    $("send").disabled = false;
+    if (!res.ok) {
+      fail(res.status === 429 ? "A code was sent a moment ago. Wait a minute before asking for another." : "We could not send a code to that address.");
+      return;
+    }
+    challengeId = res.data.challengeId;
+    hide($("signin"));
+    show($("code"));
+    $("otp").focus();
+  });
+
+  async function verify() {
+    const code = ($("otp").value || "").trim().toUpperCase();
+    if (code.length !== 8) return fail("The code is 8 characters.");
+    clearFail();
+    $("verify").disabled = true;
+    const res = await call("v1/auth/email/verify", { challengeId, code });
+    $("verify").disabled = false;
+    if (!res.ok) {
+      fail(res.data && res.data.error && res.data.error.code === "invalid_code" ? "That code is not right. Check it and try again." : "That code did not work. Ask for a new one.");
+      return;
+    }
+    sessionToken = res.data.sessionToken;
+    sessionStorage.setItem("dani.join.session", sessionToken);
+    await accept(sessionToken);
+  }
+
+  $("code").addEventListener("submit", (event) => { event.preventDefault(); void verify(); });
+  $("resend").addEventListener("click", async () => {
+    clearFail();
+    const res = await call("v1/auth/email/start", { email });
+    if (!res.ok) return fail("We could not send another code yet.");
+    challengeId = res.data.challengeId;
+    $("otp").value = "";
+    $("otp").focus();
+  });
+  $("openApp").addEventListener("click", () => {
+    // Same shape the desktop app writes (contracts invite-links.ts createOpenBotInviteUrl), so the
+    // app can verify the host key against the fingerprint before joining.
+    const deep = new URL("openbot://join");
+    for (const field of ["api", "fingerprint", "invite", "server"]) {
+      const value = field === "api" ? base : field === "invite" ? token : q.get(field);
+      if (value) deep.searchParams.set(field, value);
+    }
+    location.href = deep.toString();
+  });
+
+  void start();
+})();
+</script>
+</body>
+</html>
