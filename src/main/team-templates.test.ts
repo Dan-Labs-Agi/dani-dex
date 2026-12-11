@@ -2,7 +2,10 @@
 
 import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
 import {
+  DEFAULT_STARTER_TEAM_ID,
+  personalizeTeamTemplate,
   STARTER_TEAMS,
+  starterTeamById,
   TEAM_SHARED_RULES,
   teamInstallPlan,
   teamTemplateProblem,
@@ -41,5 +44,19 @@ describe("starter teams", () => {
       name: "chief",
     });
     expect(teamTemplateProblem({ ...team, members: [second, head] })).toEqual({ kind: "head" });
+  });
+
+  it("defaults to business-crew and personalizes member instructions with Gmail business context", () => {
+    const team = starterTeamById(null);
+    expect(team.id).toBe(DEFAULT_STARTER_TEAM_ID);
+    expect(team.members.map((member) => member.name)).toEqual(["Chief", "Growth", "Sales", "Ops"]);
+    const personalized = personalizeTeamTemplate(team, {
+      userName: "Alex Rivera",
+      organizationDomain: "acme.io",
+    });
+    expect(teamTemplateProblem(personalized)).toBeNull();
+    const plan = teamInstallPlan(personalized);
+    expect(plan[0]?.description).toContain("You work directly for Alex Rivera at acme.io.");
+    expect(plan[1]?.description).toContain("You work directly for Alex Rivera at acme.io.");
   });
 });

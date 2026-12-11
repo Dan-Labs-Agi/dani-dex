@@ -81,6 +81,15 @@ export const messages = {
   "onboarding.progress": "Étape {step} sur {total} de la prise en main",
   "onboarding.choice.title": "Créez votre équipe d’IA.",
   "onboarding.choice.welcomeTitle": "Bienvenue, {name}.",
+  "onboarding.choice.businessDescription": "Votre équipe de démarrage {org} est prête. Lancez-la en un clic.",
+  "onboarding.choice.teamDescription":
+    "Votre équipe de démarrage est prête. Choisissez une équipe et lancez-la en un clic.",
+  "onboarding.choice.launchOrgTeam": "Lancer l’équipe {org}",
+  "onboarding.choice.launchTeam": "Lancer {team}",
+  "onboarding.choice.launchNote":
+    "Démarre avec des modèles gratuits sans configuration supplémentaire. Modifiable à tout moment.",
+  "onboarding.team.label": "Équipe d’agents de démarrage",
+  "onboarding.team.choose": "Choisir une équipe de démarrage",
   "onboarding.profile.label": "Votre profil de compte Google",
   "onboarding.profile.nameLabel": "Votre nom",
   "onboarding.profile.namePlaceholder": "Saisissez votre nom",

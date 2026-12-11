@@ -1,3 +1,4 @@
+import { resolveAppLanguageFromLocale } from "@openbot/contracts/google-profile";
 import { AppLoadingScreen } from "@openbot/ui/features/account/AppLoadingScreen";
 import { UpdateRequiredScreen } from "@openbot/ui/features/updates/UpdateRequiredScreen";
 import { useText } from "@openbot/ui/text";
@@ -70,12 +71,19 @@ export function AppAccessGate() {
   const splashReady = () =>
     started() && auth.centralAuth().status !== "loading" && (!workspaceShown() || workspaceReady() || updateRequired());
   const languageStep = createLanguageStep();
-  const languageStepShown = () =>
-    !languageStep.done() && (languageStep.reopened() || auth.centralAuth().status === "signed_out");
+  const languageStepShown = () => languageStep.reopened();
   createEffect(
-    () => auth.centralAuth().status === "signed_in",
-    (signedIn) => {
+    () => ({
+      signedIn: auth.centralAuth().status === "signed_in",
+      locale: auth.visibleSignedInAccount()?.locale ?? null,
+      currentLanguage: i18n.language(),
+    }),
+    ({ signedIn, locale, currentLanguage }) => {
       if (signedIn && !languageStep.done()) languageStep.complete();
+      if (signedIn && locale && currentLanguage === "system") {
+        const matched = resolveAppLanguageFromLocale(locale);
+        if (matched && matched !== "system") i18n.changeLanguage(matched);
+      }
     },
   );
   createEffect(started, (ready) => {
