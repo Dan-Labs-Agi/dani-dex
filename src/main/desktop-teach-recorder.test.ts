@@ -51,6 +51,21 @@ describe("desktop teach recorder", () => {
     expect(recorder.stop(true)[0]?.title).toBe("Notes");
   });
 
+  it("matches the active Wayland window by process and title without an X11 window ID", async () => {
+    vi.useFakeTimers();
+    const other = { ...WINDOW, window_id: 8, title: "Another document", z_index: 10 };
+    const { call, calls } = driver([rows("Done")], [WINDOW, other]);
+    const recorder = new DesktopTeachRecorder({
+      call,
+      ownPid: 1,
+      activeWindow: async () => ({ pid: WINDOW.pid, title: WINDOW.title }),
+    });
+    recorder.start();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(calls.find(({ tool }) => tool === "get_window_state")?.args.window_id).toBe(WINDOW.window_id);
+    expect(recorder.stop(true).map((screen) => screen.title)).toEqual([WINDOW.title]);
+  });
+
   it("keeps one screen per change and nothing for a poll that saw the same screen", async () => {
     vi.useFakeTimers();
     const { call } = driver([rows("Compose"), rows("Compose"), rows("Send")]);

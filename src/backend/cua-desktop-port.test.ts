@@ -137,6 +137,35 @@ describe("cua desktop port calls", () => {
 });
 
 describe("cua port under the replay executor", () => {
+  it("replays a Wayland element using structured window names and element tokens", async () => {
+    const driver = fake({
+      list_windows: () =>
+        ok("", {
+          structured: {
+            windows: [{ pid: 4566, window_id: 299237377, title: "Backup settings", app_name: "Wayland Backup Demo" }],
+          },
+        }),
+      get_window_state: () =>
+        ok("", {
+          structured: { elements: [{ role: "check box", label: "Enable daily backup", element_token: "s00000002:1" }] },
+        }),
+      click: () => UNVERIFIABLE,
+    });
+    const executor = desktopReplayExecutor(cuaDesktopPort(driver.call));
+    const step = {
+      index: 0,
+      at: 0,
+      action: "click" as const,
+      app: "Wayland Backup Demo",
+      window: "Backup settings",
+      target: { role: "check box", label: "Enable daily backup" },
+    };
+    const handle = await executor.locate(step);
+    expect(handle).not.toBeNull();
+    await executor.perform(step, handle, undefined);
+    expect(driver.calls.at(-1)?.args.element_token).toBe("s00000002:1");
+  });
+
   it("finds Cancel on the real zenity tree by role and name, then clicks its token", async () => {
     const driver = fake({
       list_windows: () => ok(ZENITY_LIST),

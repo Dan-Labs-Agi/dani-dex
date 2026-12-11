@@ -1,4 +1,4 @@
-import type { DynamicRecord } from "@openbot/contracts/runtime-values";
+import { type DynamicRecord, isDynamicRecord } from "@openbot/contracts/runtime-values";
 import type { DesktopElement, DesktopReplayPort, DesktopWindow } from "./teach-desktop-executor";
 
 /** What one cua-driver tool call returns, reduced to what replay needs. The wiring maps the MCP result onto it. */
@@ -7,7 +7,15 @@ export interface CuaCallResult {
   text: string;
   isError?: boolean;
   structured?:
-    | { status?: string; refusal?: { code?: string; message?: string }; hint?: string; code?: string }
+    | {
+        status?: string;
+        refusal?: { code?: string; message?: string };
+        hint?: string;
+        code?: string;
+        windows?: unknown;
+        elements?: unknown;
+        truncated?: boolean;
+      }
     | undefined;
 }
 
@@ -33,6 +41,17 @@ export function parseWindows(text: string): DesktopWindow[] {
   return found;
 }
 
+function readWindows(result: CuaCallResult): DesktopWindow[] {
+  const windows = result.structured?.windows;
+  if (!Array.isArray(windows)) return parseWindows(result.text);
+  return windows.flatMap((window): DesktopWindow[] => {
+    if (!isDynamicRecord(window)) return [];
+    const { pid, window_id: id, title, app_name: app } = window;
+    if (typeof pid !== "number" || typeof id !== "number" || typeof title !== "string") return [];
+    return [{ id: windowId(String(pid), String(id)), title, app: typeof app === "string" ? app : "" }];
+  });
+}
+
 /** Rows look like `- [5] button "Cancel" [actions=[click]]`. Label-only lines carry no row number and are skipped. */
 export function parseElements(text: string): DesktopElement[] {
   const snapshot = SNAPSHOT.exec(text)?.[1];
@@ -43,6 +62,18 @@ export function parseElements(text: string): DesktopElement[] {
     if (index && role && name !== undefined) rows.push({ id: `${snapshot}:${index}`, role, name });
   }
   return rows;
+}
+
+function readElements(result: CuaCallResult): DesktopElement[] {
+  if (result.structured?.truncated === true) return [];
+  const elements = result.structured?.elements;
+  if (!Array.isArray(elements)) return parseElements(result.text);
+  return elements.flatMap((element): DesktopElement[] => {
+    if (!isDynamicRecord(element)) return [];
+    const { element_token: id, role, label: name } = element;
+    if (typeof id !== "string" || typeof role !== "string" || typeof name !== "string") return [];
+    return [{ id, role, name }];
+  });
 }
 
 function failure(tool: string, result: CuaCallResult): Error {
@@ -67,13 +98,10 @@ export function cuaDesktopPort(call: CuaCall): DesktopReplayPort {
     if (result.isError || result.structured?.status === "refused") throw failure(tool, result);
     return result;
   };
-  const read = (window: DesktopWindow, tree: boolean) =>
-    run("get_window_state", { ...ids(window), include_accessibility_tree: tree });
-
   return {
     async findWindow(app, title) {
-      const filtered = app ? parseWindows((await run("list_windows", { app })).text) : [];
-      const all = filtered.length > 0 ? filtered : parseWindows((await run("list_windows", {})).text);
+      const filtered = app ? readWindows(await run("list_windows", { app })) : [];
+      const all = filtered.length > 0 ? filtered : readWindows(await run("list_windows", {}));
       const pool = app ? all.filter((window) => same(window.app, app)) : all;
       if (title) {
         const exact = pool.filter((window) => same(window.title, title));
@@ -83,7 +111,9 @@ export function cuaDesktopPort(call: CuaCall): DesktopReplayPort {
       return pool.length === 1 ? (pool[0] ?? null) : null;
     },
     async elements(window) {
-      return parseElements((await read(window, true)).text);
+      return readElements(
+        await run("get_window_state", { ...ids(window), tree_format: "elements", include_screenshot: false }),
+      );
     },
     async click(window, at, clickCount, button) {
       const args = { ...ids(window), count: clickCount, ...(button === "right" ? { button } : {}) };
@@ -91,7 +121,7 @@ export function cuaDesktopPort(call: CuaCall): DesktopReplayPort {
         await run("click", { ...args, element_token: at.id });
         return;
       }
-      await read(window, false); // a pixel click is only accepted against a screenshot this session has read
+      await run("get_window_state", { ...ids(window), include_accessibility_tree: false });
       await run("click", { ...args, x: at.x, y: at.y, coordinate_frame: "desktop", delivery_mode: "foreground" });
     },
     async type(window, into, text) {
