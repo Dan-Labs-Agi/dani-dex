@@ -1,7 +1,7 @@
 import { type ChildProcess, spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import { EventEmitter } from "node:events";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import type { AgentProviderStatus, ProviderRuntimeStatus } from "@openbot/contracts/ipc";
@@ -36,8 +36,63 @@ type Stage = (typeof STAGES)[number][0];
 const DOWNLOAD_TIMEOUT_MS = 60_000;
 const STAGE_TIMEOUT_MS = 20 * 60_000;
 const OUTPUT_LIMIT = 64 * 1024;
-const LOGGED_OUTPUT = 2_000;
+/**
+ * How much of a failed stage's output and of the installer's own log is kept in the warning. A build failure's
+ * traceback sits at the end of install.log, and 2,000 characters cut it off, which turned one diagnosable
+ * failure into a night of guessing.
+ */
+const LOGGED_OUTPUT = 16_000;
 const EXIT_PIPE_WAIT_MS = 2_000;
+/**
+ * Where the stage currently running keeps its process-group id. A stage runs in its own process group, so it
+ * outlives an app that is killed or restarted; the next run then builds against a tree another process is
+ * still writing. The id is recorded before the stage does any work and reaped before the next one starts.
+ */
+const STAGE_RECORD = "install-stage.pid";
+
+function hermesHomeDirectory(): string {
+  return process.env.HERMES_HOME?.trim() || join(homedir(), ".hermes");
+}
+
+function stageRecordPath(): string {
+  return join(hermesHomeDirectory(), STAGE_RECORD);
+}
+
+function recordRunningStage(pid: number | undefined): void {
+  if (!pid) return;
+  void mkdir(hermesHomeDirectory(), { recursive: true })
+    .then(() => writeFile(stageRecordPath(), `${pid}`))
+    .catch(() => undefined);
+}
+
+function forgetRunningStage(): Effect.Effect<void> {
+  return Effect.promise(async () => {
+    await rm(stageRecordPath(), { force: true }).catch(() => undefined);
+  });
+}
+
+/**
+ * Ends a stage left behind by an earlier run of the app and forgets it. A stage that survived a restart keeps
+ * writing the runtime tree, and the next run's products stage then fails on whatever it half-wrote.
+ */
+function reapInterruptedStage(): Effect.Effect<void> {
+  return Effect.promise(async () => {
+    const recorded = await readFile(stageRecordPath(), "utf8").catch(() => "");
+    const pid = Number.parseInt(recorded.trim(), 10);
+    if (Number.isInteger(pid) && pid > 1) {
+      logger.info("Ending a Hermes installer stage left running by an earlier run.", { pid });
+      for (const signal of ["SIGTERM", "SIGKILL"] as const) {
+        try {
+          process.kill(-pid, signal);
+        } catch {
+          break; // The group is already gone.
+        }
+        await new Promise((resolve) => setTimeout(resolve, 1_000));
+      }
+    }
+    await rm(stageRecordPath(), { force: true }).catch(() => undefined);
+  });
+}
 
 type Fetch = (input: string | URL | Request, init?: RequestInit) => Promise<Response>;
 
@@ -175,6 +230,7 @@ export class HermesInstaller extends EventEmitter<{ status: [] }> {
 
   #runInstaller(): Effect.Effect<void, ProviderRuntimeFailure> {
     return Effect.gen({ self: this }, function* (): Effect.fn.Return<void, ProviderRuntimeFailure> {
+      yield* reapInterruptedStage();
       const script = yield* this.#saveInstaller();
       let progress = 0;
       for (const [stage, share] of STAGES) {
@@ -182,6 +238,7 @@ export class HermesInstaller extends EventEmitter<{ status: [] }> {
         progress += share;
         this.#set({ phase: "downloading", progress, message: null, version: null });
       }
+      yield* forgetRunningStage();
     });
   }
 
@@ -280,6 +337,7 @@ const runStage = Effect.fn("HermesInstaller.runStage")(function* (script: string
       child.once("exit", (exitCode) => {
         setTimeout(() => Deferred.doneUnsafe(closed, Effect.succeed(exitCode)), EXIT_PIPE_WAIT_MS).unref();
       });
+      recordRunningStage(child.pid);
       return child;
     }),
     () =>
@@ -305,6 +363,7 @@ const runStage = Effect.fn("HermesInstaller.runStage")(function* (script: string
         yield* signal("SIGKILL");
       }),
   );
+  yield* forgetRunningStage();
   const frame = stageFrame(output.stdout, stage);
   if (code === 0 && frame?.ok) return;
   // The install script keeps the real error in its own log, not on stderr.
