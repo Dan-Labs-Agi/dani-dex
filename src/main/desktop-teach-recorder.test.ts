@@ -1,0 +1,111 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { DesktopTeachRecorder } from "./desktop-teach-recorder";
+
+const WINDOW = {
+  window_id: 7,
+  pid: 4242,
+  z_index: 0,
+  is_on_screen: true,
+  app_name: "Notes",
+  title: "Notes",
+};
+
+interface Read {
+  elements: { role: string; label: string }[];
+  truncated?: boolean;
+}
+
+/** A driver that answers list_windows once per screen, and get_window_state from the given script. */
+function driver(script: Read[]) {
+  let read = 0;
+  const calls: { tool: string; args: Record<string, unknown> }[] = [];
+  const call = async (tool: string, args: Record<string, unknown>): Promise<unknown> => {
+    calls.push({ tool, args });
+    if (tool === "list_windows") return { windows: [WINDOW] };
+    if (tool === "get_window_state") {
+      const next = script[Math.min(read, script.length - 1)];
+      read += 1;
+      return next;
+    }
+    throw new Error(`unexpected tool ${tool}`);
+  };
+  return { call, calls, reads: () => read };
+}
+
+const rows = (...names: string[]): Read => ({ elements: names.map((name) => ({ role: "push button", label: name })) });
+
+afterEach(() => {
+  vi.useRealTimers();
+});
+
+describe("desktop teach recorder", () => {
+  it("keeps one screen per change and nothing for a poll that saw the same screen", async () => {
+    vi.useFakeTimers();
+    const { call } = driver([rows("Compose"), rows("Compose"), rows("Send")]);
+    const recorder = new DesktopTeachRecorder({ call, ownPid: 1, pollMs: 1_000, now: () => 5_000 });
+
+    recorder.start();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(recorder.isRecording()).toBe(true);
+
+    await vi.advanceTimersByTimeAsync(1_000);
+    await vi.advanceTimersByTimeAsync(1_000);
+
+    const screens = recorder.stop(true);
+    expect(screens.map((screen) => screen.rows.map((row) => row.name))).toEqual([["Compose"], ["Send"]]);
+    expect(screens[0]).toMatchObject({ app: "Notes", title: "Notes", at: 5_000 });
+  });
+
+  it("drops a partial accessibility walk instead of recording elements as gone", async () => {
+    vi.useFakeTimers();
+    const { call } = driver([{ elements: [], truncated: true }, rows("Send")]);
+    const recorder = new DesktopTeachRecorder({ call, ownPid: 1, pollMs: 1_000, now: () => 5_000 });
+
+    recorder.start();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(recorder.isRecording()).toBe(true);
+
+    await vi.advanceTimersByTimeAsync(1_000);
+    expect(recorder.stop(true).map((screen) => screen.rows.map((row) => row.name))).toEqual([["Send"]]);
+  });
+
+  it("gives the screens only to a save, and starts empty after a stop", async () => {
+    vi.useFakeTimers();
+    const { call } = driver([rows("Compose")]);
+    const recorder = new DesktopTeachRecorder({ call, ownPid: 1, pollMs: 1_000, now: () => 5_000 });
+
+    recorder.start();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(recorder.stop(false)).toEqual([]);
+    expect(recorder.isRecording()).toBe(false);
+    expect(recorder.stop(true)).toEqual([]);
+
+    recorder.start();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(recorder.stop(true).map((screen) => screen.rows.map((row) => row.name))).toEqual([["Compose"]]);
+  });
+
+  it("reads a field's label and never its value", async () => {
+    vi.useFakeTimers();
+    const { call, calls } = driver([
+      {
+        elements: [
+          { role: "entry", label: "To" },
+          { role: "push button", label: "Send" },
+        ],
+      },
+    ]);
+    const recorder = new DesktopTeachRecorder({ call, ownPid: 1, pollMs: 1_000, now: () => 5_000 });
+
+    recorder.start();
+    await vi.advanceTimersByTimeAsync(0);
+    const screens = recorder.stop(true);
+
+    expect(screens[0]?.rows).toEqual([
+      { role: "entry", name: "To" },
+      { role: "push button", name: "Send" },
+    ]);
+    const read = calls.find((entry) => entry.tool === "get_window_state");
+    expect(read?.args).toMatchObject({ tree_format: "elements", include_screenshot: false });
+  });
+});
