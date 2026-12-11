@@ -431,7 +431,7 @@ export function createComputerUsePipeline({ call: rawCall, log = () => {}, flags
   async function run(name, args) {
     const call_ = { name, arguments: args ?? {} };
     if (name === "get_window_state") {
-      const result = await call(name, args);
+      const result = await call(name, { tree_format: "elements", ...args });
       const key = windowKey(args);
       const snapshot = result?.structuredContent;
       if (key && snapshot?.elements) session.snapshots.set(key, snapshot);
@@ -453,7 +453,7 @@ export function createComputerUsePipeline({ call: rawCall, log = () => {}, flags
     if (on.effect && VERIFIED_ACTIONS.has(name)) result = await verifiedEffect(call_);
     else if (on.scroll && name === "scroll") result = await verifiedScroll(call_);
     else if (on.typing && (name === "type_text" || name === "set_value")) result = await verifiedTyping(call_);
-    else result = await call(name, args);
+    else result = await call(name, call_.arguments);
     const delivery = session.delivery ?? "background";
     session.delivery = null;
     const risk = acting ? riskNote(call_) : null;
