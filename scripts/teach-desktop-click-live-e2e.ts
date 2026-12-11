@@ -121,7 +121,9 @@ async function main(): Promise<void> {
     });
     await sleep(2200);
     const box = geometry(recordWindow);
-    // Aim at the real control: the driver reports the OK button's window-local frame, so the gesture lands on it.
+    // The driver reports the control in two spaces: `frame` in screen pixels, and `screenshot_frame` in the
+    // window-local pixels replay clicks in. The gesture is aimed with the screen one, because that is where a real
+    // pointer lives; the local one is what the recording has to reproduce.
     const port0 = driverReplayPort(call);
     const found0 = await port0.findWindow("Zenity", recordTitle);
     const state = await call("get_window_state", {
@@ -129,14 +131,22 @@ async function main(): Promise<void> {
       window_id: Number(found0?.id.split(":")[1]),
       tree_format: "elements",
     });
+    interface Frame {
+      x: number;
+      y: number;
+      w: number;
+      h: number;
+    }
     const rows =
-      (state?.result as { structuredContent?: { elements?: Array<{ label?: string; screenshot_frame?: { x: number; y: number; w: number; h: number } }> } })
+      (state?.result as { structuredContent?: { elements?: Array<{ label?: string; frame?: Frame; screenshot_frame?: Frame }> } })
         ?.structuredContent?.elements ?? [];
-    const button = rows.find((row) => row.label === "OK" && row.screenshot_frame);
+    const button = rows.find((row) => row.label === "OK" && row.frame && row.screenshot_frame);
     check(button !== undefined, "the driver reported the OK button's position");
-    const clickX = Math.round(box.x + (button?.screenshot_frame?.x ?? box.w / 2) + (button?.screenshot_frame?.w ?? 0) / 2);
-    const clickY = Math.round(box.y + (button?.screenshot_frame?.y ?? box.h - 30) + (button?.screenshot_frame?.h ?? 0) / 2);
-    console.log(`recorded click at screen ${clickX},${clickY} in window at ${box.x},${box.y}`);
+    const aim = button?.frame;
+    const local = button?.screenshot_frame;
+    const clickX = Math.round((aim?.x ?? 0) + (aim?.w ?? 0) / 2);
+    const clickY = Math.round((aim?.y ?? 0) + (aim?.h ?? 0) / 2);
+    console.log(`aiming at screen ${clickX},${clickY}, the driver's frame for the button; window client at ${box.x},${box.y}`);
     xdo(["mousemove", String(clickX), String(clickY), "click", "1"]);
     await sleep(1200);
     tap.kill("SIGTERM");
@@ -146,10 +156,18 @@ async function main(): Promise<void> {
     check(clickStep !== undefined, "the tap recorded a click");
     check(recordClosed, "the recorded click closed the window");
     if (!clickStep) throw new Error("no click step");
+    const taughtX = Number(clickStep.target?.x);
+    const taughtY = Number(clickStep.target?.y);
+    const wantX = Math.round((local?.x ?? 0) + (local?.w ?? 0) / 2);
+    const wantY = Math.round((local?.y ?? 0) + (local?.h ?? 0) / 2);
+    // The direct assertion: the point the tap stored is the driver's own window-local point for that button. A tap
+    // that subtracts the client corner instead of the frame corner misses this by the title bar, and then a replay
+    // clicks whatever sits there.
     check(
-      clickStep.target?.x !== undefined && (clickStep.target.x as number) < box.w && (clickStep.target.y as number) < box.h,
-      `the recorded point is window-local (${JSON.stringify({ x: clickStep.target?.x, y: clickStep.target?.y })})`,
+      Math.abs(taughtX - wantX) <= 2 && Math.abs(taughtY - wantY) <= 2,
+      `the recorded point is in the space replay clicks in (recorded ${taughtX},${taughtY}; the driver's window-local ${wantX},${wantY})`,
     );
+    check(taughtX < box.w && taughtY < box.h, `the recorded point is window-local (${taughtX},${taughtY})`);
 
     // ---- replay that click onto a fresh window somewhere else on screen
     const replayTitle = "ClickE2E-Replay";
@@ -167,7 +185,11 @@ async function main(): Promise<void> {
     console.log(`replay window moved to ${moved.x},${moved.y}`);
     check(Math.abs(moved.x - box.x) > 40 || Math.abs(moved.y - box.y) > 40, "the replay window sits somewhere else on screen");
 
-    const trace: TeachTrace = { id: "click-live", name: "click OK", app: "Zenity", status: "ready", startedAt: Date.now(), steps: [clickStep] };
+    // The recorded click also carries the accessible label the tap read, and replay would find the control by that
+    // label instead of by the recorded pixels. This test replays the pixel path on purpose, so the step goes in as
+    // the point alone, onto the window that is now open.
+    const taughtStep: TeachStep = { ...clickStep, window: replayTitle, target: { x: taughtX, y: taughtY } };
+    const trace: TeachTrace = { id: "click-live", name: "click OK", app: "Zenity", status: "ready", startedAt: Date.now(), steps: [taughtStep] };
     const result = await replayTrace(trace, desktopReplayExecutor(driverReplayPort(call)), {});
     console.log(`replay: ${JSON.stringify(result)}`);
     check(result.status === "completed", "the replay completed");

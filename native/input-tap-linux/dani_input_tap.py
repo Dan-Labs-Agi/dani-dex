@@ -25,6 +25,9 @@ MODIFIER_KEYS = {37, 105, 64, 108, 133, 134}
 SCROLL_STEP = 40
 DOUBLE_CLICK_S = 0.4
 DOUBLE_CLICK_PX = 6
+# How often the focused window is re-read while input is arriving. Frequent enough that a click on a window that
+# closes itself still has a fresh origin, rare enough to stay out of the way.
+LOOK_INTERVAL_S = 0.3
 
 
 def emit(obj):
@@ -50,19 +53,36 @@ def pointer():
         return None
 
 
+def frame_inset(window):
+    """How far a window's client area sits inside its frame: the window manager's own left and top extents."""
+    extents = run(["xprop", "-id", window, "_NET_FRAME_EXTENTS"])
+    match = re.search(r"=\s*(\d+),\s*(\d+),\s*(\d+),\s*(\d+)", extents)
+    if not match:
+        return 0, 0
+    left, _right, top, _bottom = (int(value) for value in match.groups())
+    return left, top
+
+
 def window_origin(title):
-    """Top-left of a window on screen, so a recorded click is stored in the space replay clicks in."""
+    """Top-left of a window in the pixels replay clicks in, which start at the frame, not the client area."""
     if not title:
         return None
     window = run(["xdotool", "search", "--name", title])
     if not window:
         return None
-    geometry = run(["xdotool", "getwindowgeometry", "--shell", window.splitlines()[0]])
+    window = window.splitlines()[0]
+    geometry = run(["xdotool", "getwindowgeometry", "--shell", window])
     values = dict(line.split("=", 1) for line in geometry.splitlines() if "=" in line)
     try:
-        return int(values["X"]), int(values["Y"])
+        x, y = int(values["X"]), int(values["Y"])
     except (KeyError, ValueError):
         return None
+    # xdotool answers with the client area's corner. Replay clicks window-local pixels of the driver's screenshot
+    # frame, and that frame starts at the frame corner with the title bar included, so the frame's own inset comes
+    # off here. Left on, every recorded click is a title bar's height from where it was made, and lands on whatever
+    # sits there instead: a wrong click that looks like a right one.
+    left, top = frame_inset(window)
+    return x - left, y - top
 
 
 def focused_window():
@@ -95,23 +115,42 @@ def parse_raw_events(lines):
 
 
 class Tap:
-    def __init__(self, describe=focused_window, where=pointer, now=time.monotonic):
+    def __init__(self, describe=focused_window, where=pointer, now=time.monotonic, origin_for=window_origin):
         self.describe, self.where, self.now = describe, where, now
+        self.origin_for = origin_for
         self.held = set()
         self.secure = False
         self.last_click = None
+        # The window that had focus a moment ago. A click that closes its window takes the window with it before the
+        # tap can ask which one it was, so the answer is kept here while it is still there to be read.
+        self.focused = None
+        self.looked_at = None
+
+    def observe(self):
+        """Remembers the focused window and where it sits, at most a few times a second."""
+        moment = self.now()
+        if self.looked_at is not None and moment - self.looked_at < LOOK_INTERVAL_S:
+            return
+        self.looked_at = moment
+        found = self.describe() or {}
+        title = found.get("window")
+        if not title:
+            return
+        self.focused = {**found, "origin": self.origin_for(title)}
 
     def handle(self, kind, detail):
         """Returns the protocol objects for one raw event."""
         if kind == "key_up":
             self.held.discard(detail)
             return []
+        self.observe()
         if kind == "key":
             return self.key(detail)
         if kind != "button":
             return []
         if detail in (1, 3):
-            return [self.click(detail)]
+            clicked = self.click(detail)
+            return [clicked] if clicked else []
         if detail in (4, 5):
             return [{"t": "scroll", "dy": SCROLL_STEP if detail == 4 else -SCROLL_STEP}]
         return []
@@ -135,18 +174,25 @@ class Tap:
             double = lb == button and t - lt <= DOUBLE_CLICK_S and abs(point[0] - lx) + abs(point[1] - ly) <= DOUBLE_CLICK_PX
         self.last_click = (point, t, button) if point and not double else None
         line = {"t": "click", "button": "left" if button == 1 else "right", "double": double}
-        line.update(self.describe())
+        # A live read first: it is the window the click just gave focus to. When the click closed its window there is
+        # nothing left to read, and the window remembered a moment ago is the one the click was made on.
+        live = self.describe() or {}
+        if live.get("window"):
+            origin = self.origin_for(live["window"])
+            line.update(live)
+        else:
+            remembered = self.focused or {}
+            line.update({key: remembered[key] for key in ("app", "window") if key in remembered})
+            origin = remembered.get("origin")
         if point and atspi_probe is not None:
             found = atspi_probe.element_at(*point)
             self.secure = found.pop("secure", False)
             line.update(found)
-        if point:
+        if point and origin:
             # Replay clicks window-local screenshot pixels. The pointer is read in screen pixels, so the window's
             # own origin is subtracted here, once, at the boundary: a click recorded in one space and replayed in
             # another lands on the wrong control, which is worse than a click with no coordinates at all.
-            origin = window_origin(line.get("window"))
-            line["x"], line["y"] = (point[0] - origin[0], point[1] - origin[1]) if origin else point
-            line["x"], line["y"] = max(0, line["x"]), max(0, line["y"])
+            line["x"], line["y"] = max(0, point[0] - origin[0]), max(0, point[1] - origin[1])
         if "x" not in line and not (line.get("role") or line.get("label")):
             # A step nobody can replay is worse than a recorder that says it missed.
             emit({"t": "error", "reason": "click_without_target"})
@@ -175,6 +221,8 @@ def main():
         return 3
     emit({"t": "ready"})
     tap = Tap()
+    # One look before any input arrives: the first click of a session can be the one that closes its window.
+    tap.observe()
     for kind, detail in parse_raw_events(child.stdout):
         for obj in tap.handle(kind, detail):
             emit(obj)

@@ -158,7 +158,41 @@ describe("driverReplayPort", () => {
   it("double-clicks a point as a double click", async () => {
     const { call, calls } = recorder({ double_click: answer({}) });
     await driverReplayPort(call).click({ id: "42:7", app: "Firefox", title: "Inbox" }, { x: 12, y: 34 }, 2);
-    expect(calls[0]).toEqual({ tool: "double_click", args: { pid: 42, window_id: 7, x: 12, y: 34 } });
+    expect(calls[1]).toEqual({ tool: "double_click", args: { pid: 42, window_id: 7, x: 12, y: 34 } });
+  });
+
+  it("reads the window before a pixel click and names the capture it was measured on", async () => {
+    const { call, calls } = recorder({ get_window_state: answer({ capture_id: "cap-9" }), click: answer({}) });
+    await driverReplayPort(call).click({ id: "42:7", app: "Zenity", title: "Dialog" }, { x: 115, y: 96 }, 1);
+    expect(calls.map((one) => one.tool)).toEqual(["get_window_state", "click"]);
+    expect(calls[0]?.args).toEqual({ pid: 42, window_id: 7, include_accessibility_tree: false, include_screenshot: true });
+    expect(calls[1]?.args).toEqual({ pid: 42, window_id: 7, x: 115, y: 96, capture_id: "cap-9" });
+  });
+
+  it("does not report a click the driver refused as done", async () => {
+    const refused = {
+      ok: true,
+      result: {
+        isError: true,
+        structuredContent: { code: "point_outside_window" },
+        content: [{ type: "text", text: "point_outside_window: 838,565 is outside the 164x120 window" }],
+      },
+    };
+    const { call } = recorder({ click: refused });
+    await expect(
+      driverReplayPort(call).click({ id: "42:7", app: "Zenity", title: "Dialog" }, { x: 838, y: 565 }, 1),
+    ).rejects.toThrow("outside the 164x120 window");
+  });
+
+  it("stops when the foreground retry is refused too", async () => {
+    const refused = {
+      ok: true,
+      result: { isError: true, structuredContent: { code: "background_unavailable" }, content: [] },
+    };
+    const call: DriverCall = async () => refused;
+    await expect(driverReplayPort(call).press({ id: "42:7", app: "Firefox", title: "Inbox" }, "Return")).rejects.toThrow(
+      "background_unavailable",
+    );
   });
 
   it("types into the element when there is one, and into the window when there is not", async () => {

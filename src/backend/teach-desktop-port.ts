@@ -46,6 +46,23 @@ export function backgroundUnavailable(answer: DynamicRecord | null): boolean {
   return structured?.code === "background_unavailable";
 }
 
+/**
+ * What the driver said when it refused an action. Null when it did not refuse. A refused click is not a click: read
+ * as done, it turns a step that never happened into a replay that claims it did.
+ */
+export function driverRefusal(answer: DynamicRecord | null): string | null {
+  const result = answer && isDynamicRecord(answer.result) ? answer.result : null;
+  if (!result || result.isError !== true) return null;
+  const content = result.content;
+  if (Array.isArray(content)) {
+    for (const item of content) {
+      if (isDynamicRecord(item) && typeof item.text === "string" && item.text.trim() !== "") return item.text.trim();
+    }
+  }
+  const structured = isDynamicRecord(result.structuredContent) ? result.structuredContent : null;
+  return typeof structured?.code === "string" ? structured.code : "The desktop driver refused the action.";
+}
+
 function sameText(a: string | undefined, b: string | undefined): boolean {
   if (a === undefined || b === undefined) return false;
   const normalize = (value: string) => value.trim().replace(/\s+/gu, " ").toLowerCase();
@@ -112,7 +129,14 @@ export function driverReplayPort(call: DriverCall): DesktopReplayPort {
   const keyboard = async (tool: string, args: DynamicRecord, window: DesktopWindow): Promise<void> => {
     const { pid, windowId: id } = address(window);
     const answer = await call(tool, { pid, window_id: id, ...args });
-    if (backgroundUnavailable(answer)) await call(tool, { pid, window_id: id, ...args, delivery_mode: "foreground" });
+    if (backgroundUnavailable(answer)) {
+      const foreground = await call(tool, { pid, window_id: id, ...args, delivery_mode: "foreground" });
+      const refusal = driverRefusal(foreground);
+      if (refusal) throw new Error(`The desktop driver refused to ${tool}: ${refusal}`);
+      return;
+    }
+    const refusal = driverRefusal(answer);
+    if (refusal) throw new Error(`The desktop driver refused to ${tool}: ${refusal}`);
   };
   return {
     async findWindow(app: string | undefined, title: string | undefined): Promise<DesktopWindow | null> {
@@ -141,8 +165,32 @@ export function driverReplayPort(call: DriverCall): DesktopReplayPort {
     },
     async click(window: DesktopWindow, at: DesktopElement | { x: number; y: number }, clickCount: number): Promise<void> {
       const { pid, windowId: id } = address(window);
-      const target = "id" in at ? { element_token: at.id } : { x: at.x, y: at.y };
-      await call(clickCount > 1 ? "double_click" : "click", { pid, window_id: id, ...target });
+      const tool = clickCount > 1 ? "double_click" : "click";
+      if ("id" in at) {
+        const answer = await call(tool, { pid, window_id: id, element_token: at.id });
+        const refusal = driverRefusal(answer);
+        if (refusal) throw new Error(`The desktop driver refused the click: ${refusal}`);
+        return;
+      }
+      // A pixel click means nothing to the driver without a screenshot of that window to read the pixels on: it
+      // refuses the point otherwise. So the window is read first, and the click names the capture it was measured
+      // against, which is also what keeps it from being applied to a picture of some other window.
+      const capture = await call("get_window_state", {
+        pid,
+        window_id: id,
+        include_accessibility_tree: false,
+        include_screenshot: true,
+      });
+      const captureId = structuredIn(capture)?.capture_id;
+      const answer = await call(tool, {
+        pid,
+        window_id: id,
+        x: at.x,
+        y: at.y,
+        ...(typeof captureId === "string" ? { capture_id: captureId } : {}),
+      });
+      const refusal = driverRefusal(answer);
+      if (refusal) throw new Error(`The desktop driver refused the click: ${refusal}`);
     },
     async type(window: DesktopWindow, into: DesktopElement | null, value: string): Promise<void> {
       await keyboard("type_text", { ...(into ? { element_token: into.id } : {}), text: value }, window);
@@ -152,7 +200,9 @@ export function driverReplayPort(call: DriverCall): DesktopReplayPort {
     },
     async scroll(window: DesktopWindow, direction: "up" | "down"): Promise<void> {
       const { pid, windowId: id } = address(window);
-      await call("scroll", { pid, window_id: id, direction });
+      const answer = await call("scroll", { pid, window_id: id, direction });
+      const refusal = driverRefusal(answer);
+      if (refusal) throw new Error(`The desktop driver refused to scroll: ${refusal}`);
     },
   };
 }
