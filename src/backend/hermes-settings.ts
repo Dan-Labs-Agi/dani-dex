@@ -4,10 +4,10 @@ import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { isDynamicRecord } from "@openbot/contracts/runtime-values";
 import { createOpenBotLogger } from "@openbot/logging";
-import { isMap, parse as parseYaml, parseDocument, stringify as stringifyYaml } from "yaml";
-import { homeSkillRoot } from "./home-skills";
+import { isMap, parseDocument, parse as parseYaml, stringify as stringifyYaml } from "yaml";
 import { syncSharedHermesAuth } from "./hermes-auth-sync";
 import { ensureModelDefault } from "./hermes-model-default";
+import { homeSkillRoot } from "./home-skills";
 import { HERMES_SHARED_ROOT_ENV, hermesHome, hermesSharedRoot } from "./process-confinement";
 
 const logger = createOpenBotLogger("provider-runtime");
@@ -35,7 +35,7 @@ export interface HermesEndpoint {
 }
 
 /** The v12 `providers:` dict plus the legacy `custom_providers:` list: Hermes reads each in a different place. */
-export function hermesEndpointSettings(endpoints: readonly HermesEndpoint[]): Record<string, unknown> {
+export function hermesEndpointSettings(endpoints: readonly HermesEndpoint[]) {
   if (endpoints.length === 0) return {};
   return {
     // A declared endpoint goes in one shape only: writing both makes Hermes list the same model twice, and the
@@ -83,8 +83,8 @@ export function ensureUserExternalSkillsDir(path: string, root: string): boolean
   const current = doc.getIn(["skills", "external_dirs"]);
   const list = Array.isArray(current)
     ? current
-    : current !== null && typeof current === "object" && "toJSON" in current
-      ? (current as { toJSON(): unknown }).toJSON()
+    : current !== null && typeof current === "object" && "toJSON" in current && typeof current.toJSON === "function"
+      ? current.toJSON()
       : [];
   const dirs = Array.isArray(list) ? list.filter((dir): dir is string => typeof dir === "string") : [];
   if (dirs.includes(root)) return false;
@@ -180,6 +180,14 @@ export function refreshCachedPersona(home: string): boolean {
   }
 }
 
+export function hermesIsolationPaths(
+  env: NodeJS.ProcessEnv,
+  directory: string | undefined,
+): Readonly<{ HERMES_HOME: string; [HERMES_SHARED_ROOT_ENV]: string }> | null {
+  if (!directory || env.HERMES_HOME?.trim()) return null;
+  return { HERMES_HOME: join(directory, "hermes-home"), [HERMES_SHARED_ROOT_ENV]: hermesSharedRoot(env) };
+}
+
 /**
  * The app runs its own Hermes state, never the Hermes the user installed. HERMES_HOME points at a private
  * folder under the app state directory; its config.yaml lists the dani-dex skills folder, which is where
@@ -190,8 +198,9 @@ export function hermesIsolationEnvironment(
   env: NodeJS.ProcessEnv,
   directory: string | undefined,
 ): Readonly<Record<string, string>> {
-  if (!directory || env.HERMES_HOME?.trim()) return {};
-  const home = join(directory, "hermes-home");
+  const paths = hermesIsolationPaths(env, directory);
+  if (!paths) return {};
+  const home = paths.HERMES_HOME;
   try {
     mkdirSync(home, { recursive: true, mode: 0o700 });
   } catch (error) {
@@ -202,8 +211,8 @@ export function hermesIsolationEnvironment(
   refreshCachedPersona(home);
   ensureUserExternalSkillsDir(join(home, "config.yaml"), homeSkillRoot());
   ensureModelDefault(join(home, "config.yaml"));
-  syncSharedHermesAuth(hermesSharedRoot(env), home);
-  return { HERMES_HOME: home, [HERMES_SHARED_ROOT_ENV]: hermesSharedRoot(env) };
+  syncSharedHermesAuth(paths[HERMES_SHARED_ROOT_ENV], home);
+  return paths;
 }
 
 export function hermesSettingsEnvironment(

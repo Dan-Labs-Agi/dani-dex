@@ -545,14 +545,6 @@ export class DrainScheduler {
     });
   }
 
-  /** Dani (Hermes) answers every queued user message in its own turn: merging six sends would give one answer. */
-  #answersEachMessage(agentId: string): boolean {
-    const agent = this.#store.get(agentId);
-    if (!agent) return false;
-    const provider = providerForAgent(agent);
-    return provider === "dani" || provider === "hermes";
-  }
-
   #retryBusySession(agentId: string): Effect.Effect<void> {
     const entry = this.#busyRetryEntry(agentId);
     if (entry.waiting) return Effect.void;
@@ -854,7 +846,7 @@ export class DrainScheduler {
     const laterMessages =
       planNote !== undefined
         ? this.#mailbox.planContinuationsToStartWith(delivery.id)
-        : channelDelivery || ownSession || messagingDelivery || this.#answersEachMessage(delivery.recipientAgentId)
+        : channelDelivery || ownSession || messagingDelivery
           ? []
           : this.#mailbox.userMessagesToStartWith(delivery.id);
     const companions = [...replies, ...laterMessages];

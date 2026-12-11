@@ -1,4 +1,5 @@
-import { appendFileSync, readFileSync } from "node:fs";
+import { appendFileSync, readFileSync, type Stats, unwatchFile, watchFile } from "node:fs";
+import { type DynamicRecord, isDynamicRecord } from "@openbot/contracts/runtime-values";
 import { type AcpParams, type AcpPeer, type AcpRequest, logEntry, serveFakeAcpAgent } from "../acp-agent";
 
 // A stand-in for the Hermes executable. `hermes acp --version` and `hermes --version`
@@ -25,17 +26,22 @@ const MODELS = {
   currentModelId: "dani/auto",
 };
 const controlFile = process.env.FAKE_CONTROL;
-/** FAKE_CONTROL names a JSON file whose turnMs is read at every turn, so a test can change the pace. */
-const replyDelay = (): number => {
-  if (controlFile) {
-    try {
-      const control = JSON.parse(readFileSync(controlFile, "utf8")) as { turnMs?: number };
-      if (typeof control.turnMs === "number") return control.turnMs;
-    } catch {
-      // fall back to FAKE_REPLY_MS
-    }
+function turnControl(): { turnMs?: number; releaseFile?: string } {
+  if (!controlFile) return {};
+  try {
+    const control = JSON.parse(readFileSync(controlFile, "utf8"));
+    if (!isDynamicRecord(control)) return {};
+    return {
+      ...(typeof control.turnMs === "number" ? { turnMs: control.turnMs } : {}),
+      ...(typeof control.releaseFile === "string" ? { releaseFile: control.releaseFile } : {}),
+    };
+  } catch {
+    return {};
   }
-  return Number(process.env.FAKE_REPLY_MS ?? 20);
+}
+const replyDelay = (): number => {
+  const { turnMs } = turnControl();
+  return typeof turnMs === "number" ? turnMs : Number(process.env.FAKE_REPLY_MS ?? 20);
 };
 const callMark = process.env.FAKE_CALL_MARK;
 // The wrapper script written by installFakeAgent keeps a newline in a mark as backslash and n.
@@ -44,6 +50,7 @@ const inputsLog = process.env.FAKE_INPUTS;
 const logFile = process.env.FAKE_LOG;
 const servers = new Map<string, Server[]>();
 const held = new Map<string, AcpRequest>();
+const busyPrompts = new Map<string, AcpRequest[]>();
 let peerOf: AcpPeer | undefined;
 let sessions = 0;
 let turns = 0;
@@ -104,11 +111,12 @@ async function callTool(sessionId: string, name: string, args: object, turnId: s
 }
 
 /** The message may carry the arguments as plain JSON, with raw newlines inside strings, or with escaped quotes. */
-function parseArguments(raw: string): Record<string, unknown> | null {
+function parseArguments(raw: string): DynamicRecord | null {
   const escapeControls = (value: string) => value.replace(/\n/gu, "\\n").replace(/\r/gu, "\\r").replace(/\t/gu, "\\t");
   for (const candidate of [raw, escapeControls(raw), escapeControls(raw.replace(/\\"/gu, '"'))]) {
     try {
-      return JSON.parse(candidate) as Record<string, unknown>;
+      const parsed = JSON.parse(candidate);
+      return isDynamicRecord(parsed) ? parsed : null;
     } catch {
       // try the next form
     }
@@ -151,6 +159,26 @@ serveFakeAcpAgent(
       const message = text.replace(/^[\s\S]*<\/openbot-developer-instructions>/u, "").trim();
       if (inputsLog) appendFileSync(inputsLog, `${JSON.stringify({ text: message })}\n`);
       else if (!callMark) logEntry({ event: "prompt", sessionId, text: message, raw: text });
+      const refusals = busyPrompts.get(sessionId);
+      if (refusals) {
+        refusals.push(request);
+        return;
+      }
+      const { releaseFile } = turnControl();
+      if (releaseFile) {
+        const refused: AcpRequest[] = [];
+        busyPrompts.set(sessionId, refused);
+        const release = (current: Stats) => {
+          if (current.nlink === 0) return;
+          unwatchFile(releaseFile, release);
+          busyPrompts.delete(sessionId);
+          finish(peer, request, sessionId);
+          for (const prompt of refused)
+            peer.fail(prompt, { code: -32603, message: "Busy", data: { details: "session_busy" } });
+        };
+        watchFile(releaseFile, { interval: 25 }, release);
+        return;
+      }
       // Only the assignment holds a turn: the text before the channel JSON. Replayed chat and other sections never do.
       const assignment = (message.split('{"channel":')[0] ?? message).replace(/<<ARGS[\s\S]*?ARGS>>/gu, "");
       if (holdMark && assignment.includes(holdMark)) {
@@ -170,11 +198,12 @@ serveFakeAcpAgent(
         return;
       }
       const { __tool, __direct: _direct, __twice, ...args } = parsed;
-      if (args.taskId === "$CURRENT_TASK") args.taskId = /"task":\{[^}]*?"id":"([^"]+)"/u.exec(text)?.[1];
+      const toolArgs =
+        args.taskId === "$CURRENT_TASK" ? { ...args, taskId: /"task":\{[^}]*?"id":"([^"]+)"/u.exec(text)?.[1] } : args;
       const tool = typeof __tool === "string" ? __tool : (process.env.FAKE_DEFAULT_TOOL ?? "");
       process.stderr.write(`fake-hermes: ${sessionId} calls ${tool}\n`);
-      void callTool(sessionId, tool, args, turnId)
-        .then(() => (__twice ? callTool(sessionId, tool, args, turnId) : undefined))
+      void callTool(sessionId, tool, toolArgs, turnId)
+        .then(() => (__twice ? callTool(sessionId, tool, toolArgs, turnId) : undefined))
         .catch((error: unknown) => logResult({ turnId, result: null, error: String(error) }))
         .then(() => finish(peer, request, sessionId));
     },

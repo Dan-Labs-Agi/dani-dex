@@ -1,5 +1,4 @@
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
-import { createOpenBotLogger } from "@openbot/logging";
 import { tmpdir } from "node:os";
 import { basename, dirname, join } from "node:path";
 import { type ClientSideConnection, type InitializeResponse, RequestError } from "@agentclientprotocol/sdk";
@@ -16,6 +15,7 @@ import {
   type ProviderModelSource,
 } from "@openbot/contracts/ipc";
 import { sourceText } from "@openbot/i18n/source";
+import { createOpenBotLogger } from "@openbot/logging";
 import { Effect } from "effect";
 import { AcpAgentClient, type AcpHistoryPersistence } from "./acp-client";
 import {
@@ -86,7 +86,7 @@ import {
 import { isMissingFileError } from "./file-errors";
 import { GrokAgentClient } from "./grok-client";
 import { daniModelRoutes, hermesModelEnvironment, type ResolvedModelRoute, resolveModelRoute } from "./hermes-models";
-import { hermesIsolationEnvironment, hermesSettingsEnvironment } from "./hermes-settings";
+import { hermesIsolationEnvironment, hermesIsolationPaths, hermesSettingsEnvironment } from "./hermes-settings";
 import { isPythonKimiCli, kimiPythonLoginEnv, kimiPythonSavedRegionEnv, type SignInRegion } from "./kimi-region";
 import { kimiSavedSignInCheck, kimiSavedSignInVersion } from "./kimi-sign-in-check";
 import { readKimiUsage } from "./kimi-usage";
@@ -1595,7 +1595,7 @@ export const BUILT_IN_PROVIDER_DRIVERS: readonly BuiltInProviderDriver[] = [
                 confineHermesTarget(target, confinement, {
                   ...process.env,
                   ...context.agentEnvironment?.(),
-                  ...hermesIsolationEnvironment(
+                  ...hermesIsolationPaths(
                     { ...process.env, ...context.agentEnvironment?.() },
                     context.providerStateDirectory,
                   ),
@@ -1606,7 +1606,10 @@ export const BUILT_IN_PROVIDER_DRIVERS: readonly BuiltInProviderDriver[] = [
         // home's gateway, which belongs to whichever instance started first and carries that instance's endpoints.
         extraEnv: () => ({
           ...daniModelEnvironment(context),
-          ...hermesIsolationEnvironment({ ...process.env, ...context.agentEnvironment?.() }, context.providerStateDirectory),
+          ...hermesIsolationEnvironment(
+            { ...process.env, ...context.agentEnvironment?.() },
+            context.providerStateDirectory,
+          ),
           ...context.agentEnvironment?.(),
         }),
         signInMessage: sourceText("error.provider.hermesSignIn"),
@@ -1629,7 +1632,10 @@ export const BUILT_IN_PROVIDER_DRIVERS: readonly BuiltInProviderDriver[] = [
         // Same environment as a turn spawn: a check spawn without the managed endpoints fails at initialize.
         extraEnv: () => ({
           ...daniModelEnvironment(context),
-          ...hermesIsolationEnvironment({ ...process.env, ...context.agentEnvironment?.() }, context.providerStateDirectory),
+          ...hermesIsolationEnvironment(
+            { ...process.env, ...context.agentEnvironment?.() },
+            context.providerStateDirectory,
+          ),
           ...context.agentEnvironment?.(),
         }),
         signInMessage: sourceText("error.provider.hermesSignIn"),
