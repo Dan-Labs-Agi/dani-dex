@@ -60,6 +60,11 @@ it as `--incumbent` with a new `--output` directory for another iteration. A fai
 a tie, or a missing or different reported backend cannot replace the incumbent. Backend identity
 comes from the model endpoint; the loop does not verify model weights.
 
+After a transient endpoint error, pass `--resume` with the same output directory, input overlay,
+model configuration, tasks, and step cap. Verify the endpoint again before resuming. The loop
+reuses a validated, completed incumbent measurement but restarts an incomplete arm on fresh
+guests. It keeps earlier incomplete results in numbered attempt directories.
+
 An overlay is JSON with `"version": 1` and optional `prompt_guidance`, `skill_text`,
 `emphasize_actions`, `history_window` and `recovery` fields. Recovery can be `default` or
 `format_reminder`. Guidance is model input only; it cannot change which actions the adapter

@@ -74,9 +74,15 @@ def read_result(directory, model, tasks, max_steps, overlay):
 
 
 def evaluate(args, output, label, overlay):
+    directory = output / label
+    if directory.exists():
+        for attempt in range(1, sys.maxsize):
+            archive = output / f"{label}-attempt-{attempt}"
+            if not archive.exists():
+                directory.rename(archive)
+                break
     path = output / f"{label}.json"
     path.write_text(overlay.serialize())
-    directory = output / label
     command = [
         sys.executable, "-B", str(BENCH), "--model", args.model, "--osworld", str(args.osworld),
         "--max-steps", str(args.max_steps), "--overlay", str(path), "--output", str(directory),
@@ -105,14 +111,40 @@ def decision(incumbent, candidate, initial_backends, candidate_backends):
     return "strict_gain"
 
 
+def resume_baseline(output, expected, args, incumbent):
+    try:
+        prior = json.loads((output / "ledger.json").read_text())
+        baseline = prior["baseline"]
+        if (any(prior[key] != expected[key] for key in ("version", "osworld_revision", "model", "tasks", "max_steps"))
+            or baseline["overlay_sha256"] != incumbent.digest()):
+            raise ValueError("Resume requires the same model, tasks, step cap, and input overlay.")
+        if prior["decision"] == "incumbent_incomplete" and baseline["status"] == "incomplete":
+            return None
+        if prior["decision"] != "candidate_incomplete" or baseline["status"] != "complete":
+            raise ValueError("Only an incomplete iteration can resume.")
+        score, backends = read_result(output / "baseline", args.model, args.task, args.max_steps, incumbent)
+        candidate, reason = propose(
+            incumbent, Counter(score["statuses"]), Counter(row["outcome"] for row in score["tasks"]),
+        )
+        if candidate is None or reason != prior["proposal"] or candidate.digest() != prior["candidate"]["overlay_sha256"]:
+            raise ValueError("The candidate overlay changed. Use a new output directory.")
+    except (OSError, KeyError, TypeError, AttributeError) as error:
+        raise ValueError("Could not read the previous evaluation for resume.") from error
+    return baseline | score, backends
+
+
 def run(args, incumbent):
     output = args.output.resolve()
-    output.mkdir(parents=True, mode=0o700)
     ledger = {
         "version": 1, "osworld_revision": REVISION, "model": args.model, "tasks": args.task,
         "max_steps": args.max_steps, "decision": "incumbent_incomplete", "winner": "incumbent",
     }
-    baseline, initial_backends = evaluate(args, output, "baseline", incumbent)
+    saved = None
+    if args.resume:
+        saved = resume_baseline(output, ledger, args, incumbent)
+    else:
+        output.mkdir(parents=True, mode=0o700)
+    baseline, initial_backends = saved or evaluate(args, output, "baseline", incumbent)
     ledger["baseline"] = baseline
     winner = incumbent
     if baseline["status"] == "complete":
@@ -143,6 +175,7 @@ def main():
     parser.add_argument("--task", action="append", metavar="DOMAIN/UUID")
     parser.add_argument("--max-steps", type=int, default=8)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--resume", action="store_true", help="Retry an incomplete arm in an existing output directory.")
     args = parser.parse_args()
     args.task = list(dict.fromkeys(args.task or REPLAY))
     if not 1 <= args.max_steps <= 100 or any(not TASK_ID.fullmatch(task) for task in args.task):

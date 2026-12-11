@@ -19,6 +19,7 @@ class RsiTest(unittest.TestCase):
         self.root = Path(temporary.name)
         self.task = next(iter(REPLAY))
         self.args = Namespace(task=[self.task], max_steps=8, model="1", osworld=self.root, output=self.root / "run")
+        self.args.resume = False
 
     def fake_evaluator(self, candidate_score, candidate_backend, candidate_complete=True):
         def execute(command, check):
@@ -87,6 +88,43 @@ class RsiTest(unittest.TestCase):
         path.write_text(path.read_text().replace('"step": 1', '"step": 2'))
         with self.assertRaisesRegex(ValueError, "Unexpected evaluation trajectory"):
             read_result(self.root, "1", [self.task], 8, Overlay())
+
+    def test_resume_retries_only_candidate_and_keeps_failed_attempt(self):
+        execute = self.fake_evaluator(1, "frozen-model", candidate_complete=False)
+
+        def fail_candidate(command, check):
+            directory = Path(command[command.index("--output") + 1])
+            if directory.name == "candidate":
+                directory.mkdir()
+                (directory / "score.json").write_text('{"status":"incomplete"}')
+            return execute(command, check)
+
+        with patch("osworld_rsi.subprocess.run", side_effect=fail_candidate):
+            self.assertFalse(run(self.args, Overlay()))
+        self.args.resume = True
+        with patch("osworld_rsi.subprocess.run", side_effect=self.fake_evaluator(1, "frozen-model")) as launch:
+            self.assertTrue(run(self.args, Overlay()))
+        launch.assert_called_once()
+        self.assertEqual(Path(launch.call_args.args[0][-3]).name, "candidate")
+        ledger = json.loads((self.args.output / "ledger.json").read_text())
+        self.assertEqual((ledger["baseline"]["score"], ledger["candidate"]["score"]), (0, 1))
+        self.assertEqual(ledger["decision"], "strict_gain")
+        self.assertEqual(json.loads((self.args.output / "candidate-attempt-1" / "score.json").read_text()),
+                         {"status": "incomplete"})
+
+    def test_resume_retries_incomplete_baseline_only_with_original_settings(self):
+        with patch("osworld_rsi.subprocess.run", return_value=Namespace(returncode=1)):
+            self.assertFalse(run(self.args, Overlay()))
+        self.args.resume = True
+        self.args.max_steps = 7
+        with patch("osworld_rsi.subprocess.run") as launch:
+            with self.assertRaisesRegex(ValueError, "Resume requires the same"):
+                run(self.args, Overlay())
+        launch.assert_not_called()
+        self.args.max_steps = 8
+        with patch("osworld_rsi.subprocess.run", side_effect=self.fake_evaluator(0, "frozen-model")) as launch:
+            self.assertTrue(run(self.args, Overlay()))
+        self.assertEqual(launch.call_count, 2)
 
     def test_proposals_can_change_one_scope_at_a_time(self):
         initial = Overlay(prompt_guidance=FORMAT_GUIDANCE)
