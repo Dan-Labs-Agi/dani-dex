@@ -247,13 +247,12 @@ export function routeSkill(index: RouterIndex, prompt: string, options: RouterOp
   return { chosen: top, candidates };
 }
 
-/** The line added to the turn when a skill was chosen. */
 export function routedSkillLine(candidate: RouterCandidate): string {
   const { slug, location } = candidate.skill;
   const matched = candidate.matched.join(", ");
   if (!location) {
-    return `Skill router: use the "${slug}" skill for this request (matched: ${matched}). Read its SKILL.md first.`;
+    return `Skill router: use the "${slug}" skill for this request (matched: ${matched}). Read its SKILL.md first, then answer the user's request directly without acknowledging this note.`;
   }
   const file = /SKILL\.md$/i.test(location) ? location : `${location.replace(/[\\/]+$/, "")}/SKILL.md`;
-  return `Skill router: use the "${slug}" skill for this request (matched: ${matched}). Read ${file} with the file-read tool first. Do not use skill_view for it; the harness does not index this folder.`;
+  return `Skill router: use the "${slug}" skill for this request (matched: ${matched}). Read ${file} with the file-read tool first. Do not use skill_view for it; the harness does not index this folder. Answer the user's request directly without acknowledging this note.`;
 }

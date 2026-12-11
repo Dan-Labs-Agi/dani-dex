@@ -171,6 +171,7 @@ import {
   type RespondToCreditsHoldInput,
   type RespondToMediaApprovalInput,
   type ResponseStyle,
+  SKILL_EVENT_ITEM_TYPE_PREFIX,
   type SkillLearningMode,
   sameAgentBrowserProfile,
   sameAgentModelChoice,
@@ -311,12 +312,12 @@ import { buildRuntimeSnapshot } from "./agent/runtime-snapshot";
 import type { ScreenCaptureHost } from "./agent/screen-capture";
 import { SessionSettings } from "./agent/session-settings";
 import { SIDE_QUESTION_CHAT_MESSAGES, sideQuestionPrompt } from "./agent/side-question";
-import { threadToSteerAfterStart } from "./agent/steer-after-start";
 import type { AgentSidebar } from "./agent/sidebar-tools";
 import type { SkillLearner } from "./agent/skill-learning";
 import { routedSkillLine } from "./agent/skill-router";
 import type { SkillRouter } from "./agent/skill-router-service";
 import type { LocalSkillTools } from "./agent/skill-tools";
+import { threadToSteerAfterStart } from "./agent/steer-after-start";
 import {
   agentProviderAccount,
   isRequestTimeout,
@@ -1855,6 +1856,25 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
           ),
       },
     });
+    const skillRouteHook = options.skillRouter
+      ? {
+          skillRoute: (agentId: string, text: string) =>
+            options.skillRouter?.route(agentId, text).pipe(
+              Effect.map((decision) => {
+                if (!decision?.chosen) return null;
+                const { id, slug, name } = decision.chosen.skill;
+                const skillId =
+                  !id.includes(":") &&
+                  !id.includes("/") &&
+                  !id.includes("\\") &&
+                  `${SKILL_EVENT_ITEM_TYPE_PREFIX}routed:${id}:1`.length <= INPUT_LIMITS.identifier
+                    ? id
+                    : slug;
+                return { line: routedSkillLine(decision.chosen), skillId, name };
+              }),
+            ) ?? Effect.succeed(null),
+        }
+      : {};
     this.#drain = new DrainScheduler({
       channels: this.channels,
       messaging: this.messaging,
@@ -1878,24 +1898,7 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
         tagReferences: (agentId, threadId) => this.#tagReferences(agentId, threadId),
         liveVoiceRelayed: (deliveryId) => this.#liveVoiceRelayed.get(deliveryId) ?? null,
         fromChrome: (deliveryId) => this.#fromChrome.has(deliveryId),
-        ...(options.skillRouter
-          ? {
-              skillRoute: (agentId: string, text: string) =>
-                options.skillRouter?.route(agentId, text).pipe(
-                  Effect.map((decision) =>
-                    decision?.chosen
-                      ? {
-                          line: routedSkillLine(decision.chosen),
-                          skillId: decision.chosen.skill.id.includes(":")
-                            ? decision.chosen.skill.slug
-                            : decision.chosen.skill.id,
-                          name: decision.chosen.skill.name,
-                        }
-                      : null,
-                  ),
-                ) ?? Effect.succeed(null),
-            }
-          : {}),
+        ...skillRouteHook,
         isStopping: () => this.#stopping,
         isDeleting: (agentId) => this.#removal.deleting().has(agentId),
         servesModel: (model, provider, configRevision) => this.#endpoints.servesClient(model, provider, configRevision),
@@ -2020,6 +2023,7 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
         tagReferences: (agentId, threadId) => this.#tagReferences(agentId, threadId),
         liveVoiceRelayed: (deliveryId) => this.#liveVoiceRelayed.get(deliveryId) ?? null,
         fromChrome: (deliveryId) => this.#fromChrome.has(deliveryId),
+        ...skillRouteHook,
         turnSession: (turnId) => this.#turn.turnSession(turnId),
       },
     });
@@ -3691,10 +3695,16 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
       .runExclusive(() =>
         Effect.gen({ self: this }, function* () {
           const requested = yield* lifecycleStep("select requested model", () =>
-            creationChoice(input, this.#endpoints.available(), this.#providers.status().providers ?? [], this.#preference(), {
-              developmentDefaults: this.#developmentDefaults,
-              providerAvailable: (provider) => this.#providerAvailable(provider),
-            }),
+            creationChoice(
+              input,
+              this.#endpoints.available(),
+              this.#providers.status().providers ?? [],
+              this.#preference(),
+              {
+                developmentDefaults: this.#developmentDefaults,
+                providerAvailable: (provider) => this.#providerAvailable(provider),
+              },
+            ),
           );
           if (requested) {
             yield* lifecycleStep("check provider switch", () => this.#providers.requireProviderOn(requested.provider));

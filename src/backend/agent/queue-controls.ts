@@ -1,15 +1,18 @@
 import { agentSteersTurns } from "@openbot/contracts/agent-providers";
-import { createOpenBotLogger } from "@openbot/logging";
-import type {
-  ConversationMessageSender,
-  QueueDelivery,
-  QueueSnapshot,
-  ReorderQueueInput,
-  SteerQueuedMessageInput,
-  UpdateQueuedMessageInput,
+import {
+  type ConversationMessage,
+  type ConversationMessageSender,
+  type QueueDelivery,
+  type QueueSnapshot,
+  type ReorderQueueInput,
+  routeCarriesTools,
+  type SteerQueuedMessageInput,
+  skillConversationEventItemType,
+  type UpdateQueuedMessageInput,
 } from "@openbot/contracts/ipc";
 import { QueueEditRejectedError, type QueueEditRequest } from "@openbot/contracts/team-protocol/queue-edit-v1";
 import { sourceText } from "@openbot/i18n/source";
+import { createOpenBotLogger } from "@openbot/logging";
 import { Effect, Schema } from "effect";
 import type { AgentProvider } from "../agent-client";
 import type { AgentStore } from "../agent-store";
@@ -22,7 +25,7 @@ import type { ConversationRuntime } from "./conversation-runtime";
 import type { CustomEndpoints } from "./custom-endpoints";
 import { agentNamesById, deliveryPromptInput, type TagReferenceSource } from "./delivery-content";
 import { steerNote } from "./developer-instructions";
-import { type DrainScheduler, REMOVED_ENDPOINT_MESSAGE } from "./drain-scheduler";
+import { type DrainScheduler, REMOVED_ENDPOINT_MESSAGE, type SkillRouteNote } from "./drain-scheduler";
 import type { LiveVoiceRelayed } from "./live-voice";
 import type { MailboxSync } from "./mailbox-sync";
 import type { ProviderRuntime } from "./provider-runtime";
@@ -38,6 +41,7 @@ export interface QueueControlsHooks {
   tagReferences(agentId: string, threadId: string | null): TagReferenceSource;
   liveVoiceRelayed(deliveryId: string): LiveVoiceRelayed | null;
   fromChrome(deliveryId: string): boolean;
+  skillRoute?(agentId: string, text: string): Effect.Effect<SkillRouteNote | null>;
   turnSession(turnId: string): string | undefined;
 }
 
@@ -319,6 +323,10 @@ export class QueueControls {
           (follow) => this.#mailbox.followsUpOwnAnswer(follow),
         ),
       );
+    const skillNote =
+      routeCarriesTools(providerForAgent(agent)) && context.delivery.sender.kind === "user" && this.#hooks.skillRoute
+        ? yield* this.#hooks.skillRoute(agent.id, context.delivery.text)
+        : null;
     yield* client
       .request(
         "turn/steer",
@@ -352,6 +360,7 @@ export class QueueControls {
               tags: this.#hooks.tagReferences(agent.id, publicThreadId),
               liveVoice: this.#hooks.liveVoiceRelayed(input.deliveryId),
               fromChrome: this.#hooks.fromChrome(input.deliveryId),
+              skillRoute: skillNote?.line,
               steerFramedAsUser: providerForAgent(agent) === "claude",
               steersQuietTurn,
             }),
@@ -386,6 +395,30 @@ export class QueueControls {
       ) {
         current.messages.push({ ...promptMessage(context, { ...context.delivery, turnId }), steered: true });
         this.#mailboxSync.syncDeliveryMessage(current, input.deliveryId);
+        if (
+          skillNote &&
+          publicThreadId &&
+          !current.messages.some((message) => message.id === `${input.deliveryId}:skill-route`)
+        ) {
+          const chip: ConversationMessage = {
+            id: `${input.deliveryId}:skill-route`,
+            author: "system",
+            source: "system",
+            status: "completed",
+            createdAt: new Date().toISOString(),
+            itemType: skillConversationEventItemType({ action: "routed", skillId: skillNote.skillId, revision: 1 }),
+            text: skillNote.name,
+          };
+          current.messages.push(chip);
+          current.revision = this.#store.database.persistConversationChanges({
+            agentId: agent.id,
+            threadId: publicThreadId,
+            activeTurnId: current.activeTurnId,
+            changedMessages: [chip],
+            eventType: "skill.routed",
+            detail: { action: "routed", skillId: skillNote.skillId, revision: 1, skillName: skillNote.name },
+          });
+        }
       }
       this.#mailboxSync.syncMailboxMessages(current);
       this.#mailboxSync.emitQueue(agent.id);

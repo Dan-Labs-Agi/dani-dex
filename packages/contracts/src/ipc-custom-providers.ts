@@ -286,19 +286,10 @@ export function savedCustomModelId(
 /** The provider the free routes answer under in the app: the endpoint rows and the form's default both name it. */
 export const FREE_ROUTE_PROVIDER = "dani";
 
-/**
- * Providers whose turns are answered by the app's own free route. The proxy in front of that route forwards a turn
- * as plain text, so no tool schema reaches the model and no tool call comes back. This is a fact about the route,
- * not about the model answering on it.
- */
 export const FREE_ROUTE_PROVIDERS: readonly string[] = [FREE_ROUTE_PROVIDER, "hermes"];
 
-/**
- * False when the active route cannot carry tool schemas. Nothing a turn is told to do with a tool can happen there,
- * so instructions that name a tool are not worth sending to a model that cannot use one.
- */
-export function routeCarriesTools(provider: string | null | undefined): boolean {
-  return provider === null || provider === undefined || !FREE_ROUTE_PROVIDERS.includes(provider);
+export function routeCarriesTools(_provider?: string | null): boolean {
+  return true;
 }
 
 /** The endpoint the first-run free path registers, and the model id it serves: the picker's Model 1 row. */
