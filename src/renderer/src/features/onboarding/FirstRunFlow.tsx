@@ -102,7 +102,10 @@ export function FirstRunFlow(props: FirstRunFlowProps) {
 
   createEffect(
     () => {
-      const free = option(FREE_PROVIDER);
+      // Lazy start: the free runtimes are a 619 MB download into the user profile. Only fetch
+      // them once the user has actually chosen the free path; a person who never picks a free
+      // model, or never finishes onboarding, must not pay for it.
+      const free = state.path === "free" ? option(FREE_PROVIDER) : undefined;
       return free?.state === "not-installed" && free.runtimeStatus?.phase === "not-downloaded";
     },
     (missing) => {

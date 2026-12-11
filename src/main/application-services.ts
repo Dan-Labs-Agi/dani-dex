@@ -2817,7 +2817,9 @@ export async function createApplicationServices({
     if (event.type === "turn-started") startComputerUseHighlight();
     if (event.type === "turn-completed" && !event.continues) computerUseDisplayAwake.turnEnded();
   });
-  if (!setupState.completed || service.enabledMcpServers().length > 0)
+  // Lazy start: bun is a tool runtime for npx-based MCP servers, not something first launch
+  // needs. Only fetch it when the user actually has an MCP server enabled.
+  if (service.enabledMcpServers().length > 0)
     Effect.runFork(providerRuntimes.ensureToolRuntimes());
   performance.mark("openbot:services.messaging");
   await runCauseEffect(sidebarLayout.reconcileAgents(service.sidebarChatIds()));
