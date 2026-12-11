@@ -1796,13 +1796,9 @@ export async function createApplicationServices({
     runCauseEffect(customProviders.load()),
     runCauseEffect(customAgents.load()),
   ]);
-  const seeded = await runCauseEffect(seedFreeRouteEndpoint(customProviders))
-    .then((changed) => changed)
-    .catch((error) => {
-      logger.warn("dani-dex could not seed the free route endpoint.", { error: String(error) });
-      return null;
-    });
-  logger.info("The Dani endpoints are seeded.", { changed: seeded });
+  await runCauseEffect(seedFreeRouteEndpoint(customProviders)).catch((error) =>
+    logger.warn("dani-dex could not seed the free route endpoint.", { error: String(error) }),
+  );
   const providerDetectionSettings = new ProviderDetectionSettingsStore(
     join(app.getPath("userData"), PROVIDER_DETECTION_SETTINGS_FILE),
   );
