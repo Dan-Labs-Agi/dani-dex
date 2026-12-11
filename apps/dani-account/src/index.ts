@@ -21,6 +21,8 @@ export interface Env extends REnv {
   RESEND_API_KEY?: string;
   MAIL_FROM?: string;
   RESEND_API_URL?: string;
+  /** Extra origins allowed to call this worker from a browser, comma separated. */
+  ALLOWED_ORIGINS?: string;
 }
 
 const CALLBACK = "https://auth.dani.danlab.dev/v1/google/callback";
@@ -215,6 +217,47 @@ async function googleCallback(url: URL, env: Env): Promise<Response> {
 
 export default {
   async fetch(req: Request, env: Env): Promise<Response> {
+    // The invitation page is served from dani.danlab.dev and calls this worker cross-origin, so the
+    // browser needs an explicit allow. Requests without an Origin header are unaffected.
+    const origin = joinPageOrigin(req, env);
+    if (req.method === "OPTIONS" && origin) {
+      return new Response(null, {
+        status: 204,
+        headers: {
+          "access-control-allow-origin": origin,
+          "access-control-allow-methods": "GET, POST, PUT, DELETE, OPTIONS",
+          "access-control-allow-headers": "authorization, content-type",
+          "access-control-max-age": "86400",
+          vary: "origin",
+        },
+      });
+    }
+    return withJoinPageCors(await handleRequest(req, env), origin);
+  },
+};
+
+const JOIN_PAGE_ORIGINS = ["https://dani.danlab.dev"];
+
+function joinPageOrigin(req: Request, env: Env): string | null {
+  const origin = req.headers.get("origin");
+  if (!origin) return null;
+  const allowed = new Set(JOIN_PAGE_ORIGINS);
+  for (const extra of (env.ALLOWED_ORIGINS ?? "").split(",")) {
+    const value = extra.trim();
+    if (value) allowed.add(value);
+  }
+  return allowed.has(origin) ? origin : null;
+}
+
+function withJoinPageCors(res: Response, origin: string | null): Response {
+  if (!origin) return res;
+  const headers = new Headers(res.headers);
+  headers.set("access-control-allow-origin", origin);
+  headers.set("vary", "origin");
+  return new Response(res.body, { status: res.status, statusText: res.statusText, headers });
+}
+
+async function handleRequest(req: Request, env: Env): Promise<Response> {
     const url = new URL(req.url);
     const p = url.pathname;
     if (p === "/healthz") return json({ ok: true });
@@ -333,8 +376,7 @@ export default {
     const catalog = await catalogRoute(req, env, p);
     if (catalog) return catalog;
     return json({ error: "not_found" }, 404);
-  },
-};
+}
 
 type CatalogRow = {
   id: string;
