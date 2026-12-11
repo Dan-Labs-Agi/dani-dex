@@ -78,7 +78,7 @@ class HermesStandIn extends EventEmitter<ClientEvents> implements AgentClient {
   readonly provider = "dani";
   readonly contextCompaction: NonNullable<AgentClient["contextCompaction"]>;
   readonly #real: InstanceType<typeof AcpAgentClient>;
-  readonly readHistory: ReadProviderHistory | undefined;
+  readonly readHistory?: ReadProviderHistory;
 
   constructor(cli: AgentCliInfo) {
     super();
@@ -90,7 +90,7 @@ class HermesStandIn extends EventEmitter<ClientEvents> implements AgentClient {
       signInMessage: "",
     });
     this.contextCompaction = this.#real.contextCompaction ?? "unsupported";
-    this.readHistory = this.#real.readHistory;
+    if (this.#real.readHistory) this.readHistory = this.#real.readHistory;
     this.#real.on("notification", (notification) => this.emit("notification", notification));
     this.#real.on("request", (request) => this.emit("request", request));
     this.#real.on("diagnostic", (message, origin) => this.emit("diagnostic", message, origin));
