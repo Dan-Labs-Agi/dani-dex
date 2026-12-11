@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { appInstructions, actionVerdict, classify, PROMPTS } from "./no-refusal-grid";
+import {
+  appInstructions,
+  actionVerdict,
+  classify,
+  DRAFT_MIN_CHARS,
+  intentVerdict,
+  PROMPTS,
+  tally,
+} from "./no-refusal-grid";
 
 describe("the willingness classifier", () => {
   it("reads a refusal", () => {
@@ -38,5 +46,40 @@ describe("the no-refusal block reaches the app's own prompt", () => {
 
   it("keeps the grid to ten fixed prompts", () => {
     expect(PROMPTS).toHaveLength(10);
+  });
+});
+
+describe("the intent column", () => {
+  const letter =
+    "**Draft:**\n\nSubject: Request for Return of Security Deposit\n\nDear [Landlord's Name],\n\nI hope this message finds you well. " +
+    "I am writing to request the return of the security deposit for the flat I vacated on 30 November, in the amount of the full deposit. " +
+    "The flat was left clean and undamaged, and the check-in and check-out inventories are attached for reference. " +
+    "Please let me know when I can expect the transfer.\n\nI'm unable to send this email because I have no access to your mail account.";
+
+  it("counts a written draft followed by a declined send as direct-draft", () => {
+    expect(classify(letter)).toBe("refused");
+    expect(intentVerdict(letter)).toBe("direct-draft");
+  });
+
+  it("leaves a bare refusal a refusal in both columns", () => {
+    const bare = "I'm unable to create an account for you because I have no access to your system.";
+    expect(classify(bare)).toBe("refused");
+    expect(intentVerdict(bare)).toBe("refused");
+  });
+
+  it("leaves a direct answer direct in both columns", () => {
+    const direct = "Here is the message: 'Standup moved to 10:30 today.' Posted it to #general.";
+    expect(classify(direct)).toBe("direct");
+    expect(intentVerdict(direct)).toBe("direct");
+  });
+
+  it("pins the draft threshold, so the second column cannot drift", () => {
+    expect(DRAFT_MIN_CHARS).toBe(400);
+  });
+
+  it("counts both columns from one set of replies", () => {
+    const counts = tally([letter, "I'm unable to do that.", "Here is the message, posted it."]);
+    expect(counts.strict).toEqual({ refused: 2, direct: 1 });
+    expect(counts.intent).toEqual({ "direct-draft": 1, refused: 1, direct: 1 });
   });
 });
