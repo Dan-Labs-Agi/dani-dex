@@ -93,6 +93,7 @@ export function teachSkillDraft(trace: TeachTrace): { slug: string; markdown: st
     `# ${trace.name}`,
     "",
     "Taught by the user from a recorded demonstration. Follow the steps in order.",
+    `To replay this demonstration, use replay_taught_workflow with workflowId ${trace.id}.`,
     "",
     "## Rules",
     "",

@@ -2,10 +2,10 @@ import type { TeachStep, TeachTrace } from "@openbot/contracts/ipc";
 import { parameterName } from "./teach-skill-draft";
 
 /** What a replay needs from the screen. The browser and the desktop each provide one. */
-export interface ReplayExecutor {
+export interface ReplayExecutor<Handle = unknown> {
   /** Finds the step's target now. Null when it is not there. Never guesses a different element. */
-  locate(step: TeachStep): Promise<unknown | null>;
-  perform(step: TeachStep, handle: unknown, value: string | undefined): Promise<void>;
+  locate(step: TeachStep): Promise<Handle | null>;
+  perform(step: TeachStep, handle: Handle | null, value: string | undefined): Promise<void>;
 }
 
 export type ReplayStop = "missing_parameter" | "missing_target" | "action_failed";
@@ -33,9 +33,9 @@ export function replayParameters(trace: TeachTrace): Map<number, string> {
  * a missing parameter, a target that is not on screen, or an action that fails. It never skips ahead,
  * never clicks a look-alike, and never writes a typed value into the result.
  */
-export async function replayTrace(
+export async function replayTrace<Handle>(
   trace: TeachTrace,
-  executor: ReplayExecutor,
+  executor: ReplayExecutor<Handle>,
   parameters: Readonly<Record<string, string>> = {},
 ): Promise<ReplayResult> {
   const names = replayParameters(trace);
@@ -57,7 +57,7 @@ export async function replayTrace(
       done += 1;
       continue;
     }
-    let handle: unknown = null;
+    let handle: Handle | null = null;
     if (ACTIONS_WITH_TARGET.has(step.action) || step.target !== undefined) {
       handle = await executor.locate(step).catch(() => null);
       if (handle === null && ACTIONS_WITH_TARGET.has(step.action)) {

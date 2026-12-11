@@ -1,6 +1,4 @@
 import { execFile } from "node:child_process";
-import { startDaniHostedProxy } from "./dani-hosted-proxy";
-import { freeRouteUrl } from "./free-route-endpoint";
 import { randomBytes } from "node:crypto";
 import { EventEmitter } from "node:events";
 import { existsSync } from "node:fs";
@@ -21,6 +19,8 @@ import type {
   CentralAuthState,
   CentralAuthUser,
   ComputerUseState,
+  DesktopTeachScreen,
+  DesktopTeachStopInput,
   HostVoiceModelChange,
   ProviderRuntimeSnapshot,
   SpeechModelStatus,
@@ -28,9 +28,9 @@ import type {
   VoiceServerSettings,
   VoiceStreamTranscript,
 } from "@openbot/contracts/ipc";
-import type { DesktopTeachScreen, DesktopTeachStopInput } from "@openbot/contracts/ipc";
 import {
   agentBrowserProfile,
+  agentComputerUseEnabled,
   agentMemoryEnabled,
   type ChannelCommand,
   DEFAULT_APP_LANGUAGE,
@@ -80,9 +80,9 @@ import {
 import { toAgentRemovalFailed } from "../backend/agent/agent-removal";
 import { pasteCodeLoginSupported } from "../backend/agent/cli-code-login";
 import { toHostedSiteOperationFailed } from "../backend/agent/hosted-site-coordinator";
-import { routerSkillsOf, SkillRouter } from "../backend/agent/skill-router-service";
 import { toMcpGatewayFailed } from "../backend/agent/mcp-gateway";
 import { ProviderAccountStore } from "../backend/agent/provider-account-store";
+import { routerSkillsOf, SkillRouter } from "../backend/agent/skill-router-service";
 import { toToolOperationFailed } from "../backend/agent/tool-operation";
 import { AgentApiKeys } from "../backend/agent-api-keys";
 import { AgentDatabaseSupervisor } from "../backend/agent-data/agent-database-supervisor";
@@ -127,6 +127,7 @@ import {
 } from "../backend/routine-results/routine-results";
 import { SidebarLayoutStore } from "../backend/sidebar-layout-store";
 import { StorageUsageScanner, StorageUsageService } from "../backend/storage-usage";
+import { replayDesktopTeach } from "../backend/teach-desktop-replay";
 import { TeamChatStore } from "../backend/team-chat-store";
 import { UserBrowsingLog } from "../backend/user-browsing-log";
 import { UserFilesBytes } from "../backend/user-files-bytes";
@@ -235,9 +236,7 @@ import { CreditsDesktopService } from "./credits-service";
 import { createCrmPreferenceStore, crmSettingsStore } from "./crm-preference-store";
 import { CuaDriverActionTap } from "./cua-driver-action-tap";
 import { isSupportedCuaDriverTarget, resolveCuaDriver } from "./cua-driver-artifact";
-import { replayDesktopTeach } from "../backend/teach-desktop-replay";
 import { CuaDriverDaemonClient } from "./cua-driver-daemon-client";
-import { DesktopTeachRecorder } from "./desktop-teach-recorder";
 import {
   CuaDriverRuntime,
   cuaDriverCommandAlias,
@@ -247,10 +246,11 @@ import {
 import { type CustomAgentChanges, createCustomAgentChanges } from "./custom-agent-changes";
 import { CUSTOM_AGENTS_FILE, CustomAgentStore } from "./custom-agent-store";
 import { type CustomProviderChanges, createCustomProviderChanges } from "./custom-provider-changes";
-import { seedFreeRouteEndpoint } from "./free-route-endpoint";
 import { CustomProviderStore } from "./custom-provider-store";
+import { startDaniHostedProxy } from "./dani-hosted-proxy";
 import { MCP_OAUTH_REDIRECT_URL } from "./deep-link-router";
 import { desktopShowsAgentEvent } from "./desktop-notifications";
+import { DesktopTeachRecorder } from "./desktop-teach-recorder";
 import { DetachedBrowserWindow } from "./detached-browser-window";
 import { shouldAutoStartHost } from "./development-profile";
 import {
@@ -268,6 +268,7 @@ import {
   type ExternalLinkPreferenceStore,
 } from "./external-link-opener";
 import { feedbackFacts, feedbackSender } from "./feedback";
+import { freeRouteUrl, seedFreeRouteEndpoint } from "./free-route-endpoint";
 import { githubAppConfig } from "./github-connector-config";
 import { GitHubConnectorService } from "./github-connector-service";
 import { GitHubConnectorStore } from "./github-connector-store";
@@ -2428,8 +2429,13 @@ export async function createApplicationServices({
       localSkillTools(
         skills,
         (agentId, tabId, trace, parameters) => runCauseEffect(browser.replayTeach(agentId, tabId, trace, parameters)),
-        (trace, parameters) =>
-          replayDesktopTeach(trace, parameters, (name, args) => Effect.runPromise(computerUseReads.callTool(name, args))),
+        async (agentId, trace, parameters) => {
+          const agent = service.listAgents().find((candidate) => candidate.id === agentId);
+          if (!agent || !agentComputerUseEnabled(agent)) throw new Error(sourceText("error.agent.screenCaptureOff"));
+          return replayDesktopTeach(trace, parameters, (name, args) =>
+            Effect.runPromise(computerUseReads.callTool(name, args)),
+          );
+        },
       ),
     browserProfiles: () => agentBrowserProfiles,
     clientBrowser,
@@ -2837,8 +2843,7 @@ export async function createApplicationServices({
   });
   // Lazy start: bun is a tool runtime for npx-based MCP servers, not something first launch
   // needs. Only fetch it when the user actually has an MCP server enabled.
-  if (service.enabledMcpServers().length > 0)
-    Effect.runFork(providerRuntimes.ensureToolRuntimes());
+  if (service.enabledMcpServers().length > 0) Effect.runFork(providerRuntimes.ensureToolRuntimes());
   performance.mark("openbot:services.messaging");
   await runCauseEffect(sidebarLayout.reconcileAgents(service.sidebarChatIds()));
   libraryFolders.onChanged(() => service.notifyLibraryFoldersChanged());
