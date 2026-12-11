@@ -243,6 +243,29 @@ export function hostedSystemPrompt(messages: unknown): string | null {
   return null;
 }
 
+/**
+ * The route refuses a request that carries a system message and tools at once:
+ * measured on the free route, a system message plus one tool is a 400 in a
+ * quarter of a second, either of them alone answers, and a hundred tools with
+ * no system message answers too. So when tools go with the request the agent's
+ * own instructions ride in the first user turn instead of a system message, and
+ * without tools they stay a system message the way the endpoint expects.
+ */
+export function withRouteInstructions(
+  turns: readonly unknown[],
+  system: string | null,
+  withTools: boolean,
+): readonly unknown[] {
+  if (!system) return turns;
+  if (!withTools) return [{ role: "system", content: system }, ...turns];
+  const index = turns.findIndex((turn) => isRecord(turn) && turn.role === "user");
+  if (index < 0) return turns;
+  const turn = turns[index];
+  if (!isRecord(turn)) return turns;
+  const content = typeof turn.content === "string" ? turn.content : textOf(turn.content);
+  return [...turns.slice(0, index), { ...turn, content: `${system}\n\n${content}` }, ...turns.slice(index + 1)];
+}
+
 function usableTool(item: unknown): boolean {
   if (!isRecord(item) || !isRecord(item.function)) return false;
   const name = item.function.name;
@@ -355,12 +378,10 @@ export async function askHostedFreeChat(
   const turns = hostedFreeChatTurns(messages);
   if (turns.length === 0) return { busy: true };
   const tools = options.tools && options.tools.length > 0 ? options.tools : null;
-  // A route that carries tools speaks for its agent, so its own system prompt
-  // goes with them. Without tools the endpoint's house prompt stands.
   const system = tools ? (options.system ?? hostedSystemPrompt(messages)) : null;
   const toolChoice = tools ? hostedToolChoice(options.toolChoice) : undefined;
   const body: Record<string, unknown> = {
-    messages: system ? [{ role: "system", content: system }, ...turns] : turns,
+    messages: withRouteInstructions(turns, system, tools !== null),
   };
   if (options.model) body.model = options.model;
   if (tools) {

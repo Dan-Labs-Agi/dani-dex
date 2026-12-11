@@ -304,10 +304,12 @@ describe("tools on the hosted route", () => {
     );
     expect(sent[0]?.tools).toEqual(TOOLS);
     expect(sent[0]?.tool_choice).toBe("auto");
-    expect((sent[0]?.messages as { role: string }[])[0]).toEqual({
-      role: "system",
-      content: "You are Dani, a desktop agent.",
-    });
+    // The route refuses a system message next to tools, so the instructions ride in the user turn.
+    const firstTurn = (sent[0]?.messages as { role: string; content: string }[])[0];
+    expect(firstTurn?.role).toBe("user");
+    expect(firstTurn?.content).toContain("You are Dani, a desktop agent.");
+    expect(firstTurn?.content).toContain("Which version is installed?");
+    expect((sent[0]?.messages as { role: string }[]).some((m) => m.role === "system")).toBe(false);
     expect(result).toEqual({ text: "", toolCalls: [CALL] });
   });
 
