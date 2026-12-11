@@ -1,6 +1,6 @@
 # dani-dex team launch catalog
 
-Version v8 adds seven GTM Skills to the v7 set of 103 Skills and 28 Agents: market research, buyer selection, evidence-backed messaging, test design, and three outreach plays. The `pstack` Skill installs 58 skills `pstack-<name>` with it. Four Skills and four Agents are featured on first publication. All entries show the public dani-dex logo as their creator badge, use the publisher **dani-dex**, and start with zero installs. An Agent's `routines` in `catalog.json` use the Marketplace routine shape, and the build checks them as the account service does. The schedules use the installer's timezone.
+Version v30 adds 18 frontline customer support Skills to the SOM catalog, for 132 Skills and 29 Agents. Use them for intake, routing, replies, escalations, incident communications, payments, help center articles, and support reporting. They do not cover renewals, expansion, or account success plans. The `pstack` Skill installs 58 skills `pstack-<name>` with it. Four Skills and four Agents are featured on first publication. All entries show the public dani-dex logo as their creator badge, use the publisher **dani-dex**, and start with zero installs. An Agent's `routines` in `catalog.json` use the Marketplace routine shape, and the build checks them as the account service does. The schedules use the installer's timezone.
 
 Each Agent has one job and a named result, in its title. Its instructions name two input paths (a tool such as the browser, an installed plugin or the repository; else pasted or uploaded material), one approval gate, the evidence each claim needs, a fixed rubric for judgment work, and the adjacent work that belongs to another Agent. Agents with a routine install it active. A routine first reads its saved setup. With no setup, the first run sends one short setup request and later runs stay quiet; a run with nothing new calls `routine_no_update` and sends no message. The two healthchecks of Dr. Eggbot and of dr eggbot v2 still install paused. State that an Agent keeps, such as a saved site address or a care log, goes in a shared data table named for what it holds, on the user's computer.
 
@@ -23,7 +23,7 @@ bun run marketplace:build
 bun run marketplace:publish:production
 ```
 
-The build writes deterministic ZIP bundles, one SVG icon per Skill, manifests, notices, and checksums to `out/marketplace-production/v7`. A Skill icon is the artwork of its category, so a listing reads as a set; the mark uses paths, not emoji, because a reader's computer may not carry the font. The publish command without flags is an offline dry run. Review the catalog and ensure the account database has migrations through `0019_marketplace_presentation.sql` before production publication.
+The build writes deterministic ZIP bundles, one SVG icon per Skill, manifests, notices, and checksums to `out/marketplace-production/v30`. A Skill icon is the artwork of its category, so a listing reads as a set; the mark uses paths, not emoji, because a reader's computer may not carry the font. The publish command without flags is an offline dry run. Review the catalog and ensure the account database has migrations through `0019_marketplace_presentation.sql` before production publication.
 
 To publish after review, authenticate Wrangler for the production account and provide `SKILLS_ADMIN_TOKEN` through the environment, then run:
 
@@ -178,13 +178,42 @@ Do not use the separate `skills:seed`, `agents:seed`, or `dev:seed` demo scripts
 | `detecting-container-runtime-threats-with-falco` | coding | cyberskills |
 | `building-vulnerability-exception-tracking-system` | other | cyberskills |
 | `openmontage-install` | automation | openbot |
+| [support-ticket-triage](skills/support-ticket-triage/SKILL.md) | productivity | openbot |
+| [support-queue-routing](skills/support-queue-routing/SKILL.md) | productivity | openbot |
+| [support-sla-queue-review](skills/support-sla-queue-review/SKILL.md) | data-analytics | openbot |
+| [support-macro-library](skills/support-macro-library/SKILL.md) | documents | openbot |
+| [support-tone-review](skills/support-tone-review/SKILL.md) | documents | openbot |
+| [support-public-to-private-handoff](skills/support-public-to-private-handoff/SKILL.md) | documents | openbot |
+| [support-escalation-handoff](skills/support-escalation-handoff/SKILL.md) | productivity | openbot |
+| [support-incident-intake](skills/support-incident-intake/SKILL.md) | productivity | openbot |
+| [support-incident-updates](skills/support-incident-updates/SKILL.md) | documents | openbot |
+| [support-incident-ticket-recovery](skills/support-incident-ticket-recovery/SKILL.md) | productivity | openbot |
+| [support-refund-review](skills/support-refund-review/SKILL.md) | productivity | openbot |
+| [support-payment-dispute-file](skills/support-payment-dispute-file/SKILL.md) | documents | openbot |
+| [support-help-center-article](skills/support-help-center-article/SKILL.md) | documents | openbot |
+| [support-help-center-gap-review](skills/support-help-center-gap-review/SKILL.md) | data-analytics | openbot |
+| [support-csat-review](skills/support-csat-review/SKILL.md) | data-analytics | openbot |
+| [support-churn-signal-handoff](skills/support-churn-signal-handoff/SKILL.md) | productivity | openbot |
+| [support-voice-of-customer-report](skills/support-voice-of-customer-report/SKILL.md) | data-analytics | openbot |
+| [support-ticket-taxonomy](skills/support-ticket-taxonomy/SKILL.md) | data-analytics | openbot |
 | `pstack`, with the 58 skills `pstack-<name>` of [bundles/pstack/skills](bundles/pstack/skills) | coding | cursor |
 
 ★ Featured on first publication. Existing Featured settings are preserved on reruns.
 
 ## Attribution
 
-The 35 original dani-dex team Skills use the repository PolyForm Noncommercial 1.0.0 license. The five existing adapted Skills retain their pinned OpenAI or Anthropic source attribution and Apache-2.0 license. Each generated bundle contains the applicable LICENSE.txt and NOTICE.txt; the build also produces UPSTREAM_NOTICES.md.
+The 69 original dani-dex team Skills use the repository PolyForm Noncommercial 1.0.0 license. The five existing adapted Skills retain their pinned OpenAI or Anthropic source attribution and Apache-2.0 license. Each generated bundle contains the applicable LICENSE.txt and NOTICE.txt; the build also produces UPSTREAM_NOTICES.md.
+
+### Frontline support research
+
+The v30 support Skills are original instructions. They do not need these sources to run.
+
+- Zendesk's [SLA policies](https://support.zendesk.com/hc/en-us/articles/4408829459866-Defining-SLA-policies), [routing queues](https://support.zendesk.com/hc/en-us/articles/6712096584090-Understanding-how-omnichannel-routing-uses-queues-to-route-work-to-agents), and [macros](https://support.zendesk.com/hc/en-us/articles/4408887656602-Using-macros-to-update-tickets) informed clock checks, queue precedence, and macro actions.
+- Atlassian's [incident communication templates](https://www.atlassian.com/incident-management/tutorials/incident-communication) and [postmortem guide](https://www.atlassian.com/incident-management/postmortem) informed incident intake, status updates, and case recovery.
+- Stripe's [refund](https://docs.stripe.com/refunds) and [dispute](https://docs.stripe.com/disputes/responding) guides informed payment state checks and evidence by dispute reason.
+- Help Scout's [knowledge base article guide](https://www.helpscout.com/helpu/knowledge-base-article/), the [KCS v6 Practices Guide](https://library.serviceinnovation.org/KCS/KCS_v6/KCS_v6_Practices_Guide), and Intercom's [customer service metrics guide](https://www.intercom.com/learning-center/customer-service-metrics) informed article writing, gap analysis, and reporting.
+- The [codex-mcp customer-support-ops Skill](https://github.com/anhnguyen0905/codex-mcp/blob/main/skills/customer-support-ops/SKILL.md) informed the impact matrix, escalation checklist, and review of response rates.
+- Public support posts from [ClassPass](https://x.com/classpass/status/971478333711142912) and [Adobe Care](https://x.com/AdobeCare/status/973281099458777088), preserved in [HubSpot's examples](https://blog.hubspot.com/service/customer-service-tweets), informed public replies and private handoffs. A [Reddit helpdesk discussion](https://reddit.sentinel-team.org/posts/1ssq9yv/snapshots/2026-04-22T23%3A42%3A40.06077Z) informed the checks for repeat demand and self-service gaps. These examples do not set policy or SLA targets.
 
 `bundles/pstack/` is an unchanged copy of the `skills/` and `agents/` of the pstack plugin by Lauren Tan from the pinned `cursor/plugins` commit, under the MIT License, without `skills/statechart/scripts/test/`. The app and the account service refuse a skill archive with more than 200 files, and that test suite alone has 377. It is a pack in `catalog.json`: the build publishes it as the one Skill `pstack`. Its archive holds an index `SKILL.md`, the `LICENSE`, a `NOTICE.md`, and each folder of `skills/` as `skills/pstack-<folder>/`. The app installs each of those as a skill folder of its own, beside `pstack`, under one lock entry: one download and one install receipt. In Markdown, the build renames links, `/<name>` commands and `<name>` mentions of other pstack skills to `pstack-<name>`, removes `disable-model-invocation` so `$pstack-<name>` works with every provider, copies `agents/` into each skill that names a subagent, and adds a closing `pstack in dani-dex` section. Links to files that no skill installs go to the pinned commit. To update it, copy the new upstream `skills/` and `agents/`, remove `skills/statechart/scripts/test/`, update the pinned commit in `catalog.json` and `NOTICE.md`, and increase `catalogVersion`.
 

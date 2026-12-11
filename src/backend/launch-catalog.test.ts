@@ -54,6 +54,11 @@ describe("launch catalog", () => {
     expect((await readdir(folder)).sort()).toEqual(["credits-triage", "outreach-draft"]);
     const again = await installLaunchCatalog(CATALOG, folder, true, new Set(["credits-triage"]));
     expect(again).toMatchObject({ installed: 0, existing: 1 });
+    const supportSlug = "support-payment-dispute-file";
+    const support = await installLaunchCatalog(CATALOG, folder, true, new Set([supportSlug]));
+    expect(support).toMatchObject({ installed: 1, existing: 0, skipped: 0 });
+    const supportText = await readFile(join(folder, supportSlug, "SKILL.md"), "utf8");
+    expect(readSkillFrontmatter(supportText, supportSlug).description).toContain("formal payment dispute");
   });
 
   it("sets the name to the slug and keeps the rest", () => {
