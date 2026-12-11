@@ -128,6 +128,8 @@ export interface DeliveryPromptSources {
   skillRoute?: string | undefined;
   /** The person's standing goal, as a block that names it and how long it has been standing. */
   goalBlock?: string | undefined;
+  /** A "/goal <text>" message, with the command removed: the goal itself is what the turn should act on. */
+  goalText?: string | undefined;
 }
 
 export interface SkippedRoutineRuns {
@@ -412,7 +414,7 @@ export function deliveryPromptInput(context: DeliveryContext, sources: DeliveryP
   const { agentNames, snapshot } = sources;
   const fromTeammate = delivery.sender.kind === "agent" && delivery.sender.agentId !== delivery.recipientAgentId;
   const answersRequest = Boolean(delivery.replyToMessageId) && sources.followsUpOwnAnswer !== true;
-  const displayText = displayMessageReferences(delivery.text, delivery.attachments, agentNames, {
+  const displayText = displayMessageReferences(sources.goalText ?? delivery.text, delivery.attachments, agentNames, {
     fileHeadings: true,
     tags: fromTeammate ? undefined : sources.tags,
   });

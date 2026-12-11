@@ -115,3 +115,13 @@ export function clearedGoalNote(): string {
     "</openbot_goal>",
   ].join("\n");
 }
+
+/** What the app shows when the person asks to see the goal, without spending a model turn on it. */
+export function goalAnswerText(goal: AgentGoal | null, now: Date): string {
+  return goal ? goalLine(goal, now) : "No goal is set. Set one with /goal <what you want done>.";
+}
+
+/** What the app shows when the person clears the goal. */
+export function clearedGoalAnswerText(had: boolean): string {
+  return had ? "Goal cleared." : "No goal was set.";
+}

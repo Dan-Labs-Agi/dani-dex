@@ -6,7 +6,9 @@ import { describe, expect, it } from "vitest";
 import type { DeliveryContext } from "../mailbox-store";
 import {
   clearAgentGoal,
+  clearedGoalAnswerText,
   clearedGoalNote,
+  goalAnswerText,
   goalPromptBlock,
   parseGoalCommand,
   readAgentGoal,
@@ -42,6 +44,7 @@ function delivery(id: string, text: string): QueueDelivery {
  */
 async function turn(workspacePath: string, id: string, text: string, carriesTools: boolean): Promise<string> {
   const command = parseGoalCommand(text);
+  const goalText = command?.kind === "set" ? command.text : undefined;
   let goalBlock: string | undefined;
   if (command?.kind === "clear") {
     await clearAgentGoal(workspacePath);
@@ -56,6 +59,7 @@ async function turn(workspacePath: string, id: string, text: string, carriesTool
     snapshot,
     routineRun: null,
     goalBlock,
+    goalText,
   });
   return items
     .filter((item): item is { type: "text"; text: string } => item.type === "text")
@@ -74,6 +78,8 @@ describe("a goal across a turn boundary", () => {
       const first = await turn(dir, "delivery-1", "/goal ship the release notes by Friday", false);
       expect(first).toContain("<openbot_goal>");
       expect(first).toContain("ship the release notes by Friday");
+      // The command itself is not handed to the model as a request.
+      expect(first).not.toContain("/goal");
 
       // Turn two is a different delivery, and it reads the goal back from the file.
       const second = await turn(dir, "delivery-2", "what should I do next?", false);
@@ -124,5 +130,22 @@ describe("a goal across a turn boundary", () => {
     } finally {
       await rm(dir, { recursive: true, force: true });
     }
+  });
+});
+
+describe("answers the app gives without a model turn", () => {
+  const goal = { text: "ship the release notes", setAt: new Date(NOW.getTime() - 135 * 60_000).toISOString() };
+
+  it("shows the goal and its age", () => {
+    expect(goalAnswerText(goal, NOW)).toBe("Goal: ship the release notes (standing 2 h 15 m)");
+  });
+
+  it("says plainly when there is no goal to show", () => {
+    expect(goalAnswerText(null, NOW)).toContain("No goal is set.");
+  });
+
+  it("confirms a clear only when there was a goal", () => {
+    expect(clearedGoalAnswerText(true)).toBe("Goal cleared.");
+    expect(clearedGoalAnswerText(false)).toBe("No goal was set.");
   });
 });
