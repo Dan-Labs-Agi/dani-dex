@@ -595,6 +595,16 @@ export function providerSteersTurns(provider: AgentProviderRef): boolean {
   return !isKnownAgentProvider(provider) || agentProviderDescriptor(provider).steer === "native";
 }
 
+/**
+ * Hermes-based providers refuse a second prompt on a running session ("session_busy"),
+ * so they cannot steer. When the busy-message mode is "steer", the app stops the running
+ * turn and lets the new message start the next one, instead of making it wait for the
+ * long reply to finish.
+ */
+export function providerRedirectsWhenBusy(provider: AgentProviderRef): boolean {
+  return provider === "dani" || provider === "hermes";
+}
+
 export function agentSteersTurns(
   runtime: { provider: AgentProviderRef; model: string },
   models: readonly { provider: string; id: string; steersTurns?: boolean | undefined }[],
