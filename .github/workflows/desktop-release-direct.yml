@@ -76,9 +76,13 @@ jobs:
         uses: ./.github/actions/setup-bun
 
       # Vite builds without typechecking, so a name that does not exist ships as a ReferenceError at
-      # runtime. This gate runs before anything is packaged: a type error must fail the release.
+      # runtime. This gate runs before anything is packaged: a type error must fail the release, in the
+      # renderer as well as in the main and backend projects.
       - name: Typecheck before packaging
-        run: bun run typecheck:node
+        run: |
+          set -euo pipefail
+          bun run typecheck:node
+          bun run typecheck:renderer
 
       - name: Build the app and package the dmg
         run: |
@@ -178,6 +182,15 @@ jobs:
       - name: Set up Bun and Node
         uses: ./.github/actions/setup-bun
 
+      # The renderer is where a Vite build says nothing and a bad name ships as a ReferenceError, so the
+      # typecheck has to gate every platform that publishes, not only the Mac.
+      - name: Typecheck before packaging
+        shell: bash
+        run: |
+          set -euo pipefail
+          bun run typecheck:node
+          bun run typecheck:renderer
+
       - name: Build the app and package the installer
         shell: bash
         run: |
@@ -238,6 +251,13 @@ jobs:
 
       - name: Set up Bun and Node
         uses: ./.github/actions/setup-bun
+
+      # A type error must fail the release before anything is packaged, on every platform that publishes.
+      - name: Typecheck before packaging
+        run: |
+          set -euo pipefail
+          bun run typecheck:node
+          bun run typecheck:renderer
 
       - name: Build the app and package the AppImage
         run: |
