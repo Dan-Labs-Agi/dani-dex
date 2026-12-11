@@ -89,6 +89,7 @@
     "./signal-protocol/telegram-route": "./src/signal-protocol/telegram-route.ts",
     "./signal-protocol/ticket": "./src/signal-protocol/ticket.ts",
     "./signal-protocol/webhook-route": "./src/signal-protocol/webhook-route.ts",
+    "./agent-slack-identity": "./src/agent-slack-identity.ts",
     "./slack-app": "./src/slack-app.ts",
     "./spreadsheet-workbook": "./src/spreadsheet-workbook.ts",
     "./office-zip": "./src/office-zip.ts",
@@ -405,8 +406,10 @@
     "./team-protocol/watch-relay-v1": "./src/team-protocol/watch-relay-v1.ts",
     "./voice-providers": "./src/voice-providers.ts",
     "./dani-account": "./src/dani-account.ts",
+    "./team-blueprint": "./src/team-blueprint.ts",
     "./team-templates": "./src/team-templates.ts",
-    "./voice-duplex": "./src/voice-duplex.ts"
+    "./voice-duplex": "./src/voice-duplex.ts",
+    "./dani-turn-budget": "./src/dani-turn-budget.ts"
   },
   "scripts": {
     "typecheck": "bun ../../scripts/type-checker.ts --noEmit -p tsconfig.json"

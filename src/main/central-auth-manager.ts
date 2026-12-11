@@ -159,7 +159,8 @@ interface EmailCodeRequest {
 
 const TELEGRAM_BOT_USERNAME = /^[A-Za-z0-9_]{5,32}$/u;
 
-const STARTUP_RETRY_WINDOW_MS = 30_000;
+/** The app starts its own auth backend; a slow boot can take a couple of minutes, so the first sign-in check keeps retrying. */
+const STARTUP_RETRY_WINDOW_MS = 150_000;
 const STARTUP_REQUEST_TIMEOUT_MS = 3_000;
 const STARTUP_RETRY_DELAYS_MS = [250, 500, 1_000, 2_000] as const;
 const UNAVAILABLE_RETRY_DELAYS_MS = [5_000, 10_000, 20_000, 30_000, 60_000] as const;
@@ -2247,6 +2248,11 @@ export class CentralAuthManager extends EventEmitter<CentralAuthEvents> {
 
   canPersistSession(): boolean {
     return this.#options.canPersist();
+  }
+
+  /** The signed-in account's session token, for the loopback model route. Null when signed out. */
+  hostedFreeChatToken(): string | null {
+    return this.#state.status === "signed_in" ? this.#sessionToken : null;
   }
 
   readonly redeemHostedServerClaim = Effect.fn("CentralAuth.redeemHostedServerClaim")(

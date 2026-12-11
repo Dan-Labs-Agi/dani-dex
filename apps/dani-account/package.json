@@ -10,5 +10,8 @@
     "wrangler": "catalog:",
     "@cloudflare/workers-types": "^4.20241112.0",
     "typescript": "^5.6.0"
+  },
+  "dependencies": {
+    "@openbot/contracts": "workspace:*"
   }
 }

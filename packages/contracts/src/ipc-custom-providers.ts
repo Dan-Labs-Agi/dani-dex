@@ -35,12 +35,12 @@ export const CUSTOM_PROVIDER_HARNESS_ORDER = [
 ] as const satisfies readonly CustomProviderHarness[];
 
 /** The harnesses a host on the first harness choice protocol accepts. Newer hosts accept all four. */
+
 const FIRST_CHOICE_HARNESSES: readonly CustomProviderHarness[] = ["opencode", "pi"];
 
+/** Custom providers run on the one harness, so a person is never asked to choose. An older host only knows two. */
 export function customProviderHarnessesFor(allHarnesses: boolean): readonly CustomProviderHarness[] {
-  return allHarnesses
-    ? CUSTOM_PROVIDER_HARNESS_ORDER
-    : CUSTOM_PROVIDER_HARNESS_ORDER.filter((id) => FIRST_CHOICE_HARNESSES.includes(id));
+  return allHarnesses ? ["hermes"] : CUSTOM_PROVIDER_HARNESS_ORDER.filter((id) => FIRST_CHOICE_HARNESSES.includes(id));
 }
 export const DEFAULT_CUSTOM_PROVIDER_HARNESS: CustomProviderHarness = "opencode";
 
@@ -49,7 +49,7 @@ export function preferredCustomProviderHarness(ready: readonly CustomProviderHar
   return (
     ["hermes", "openinstinct"].find((id): id is CustomProviderHarness => ready.some((harness) => harness === id)) ??
     ready[0] ??
-    DEFAULT_CUSTOM_PROVIDER_HARNESS
+    "hermes"
   );
 }
 
@@ -281,6 +281,57 @@ export function savedCustomModelId(
   return (harness ?? DEFAULT_CUSTOM_PROVIDER_HARNESS) === "pi"
     ? encodedModelId(`${endpointId}/`, modelId)
     : composedCustomModelId(endpointId, modelId);
+}
+
+/** The provider the free routes answer under in the app: the endpoint rows and the form's default both name it. */
+export const FREE_ROUTE_PROVIDER = "dani";
+
+/**
+ * Providers whose turns are answered by the app's own free route. The proxy in front of that route forwards a turn
+ * as plain text, so no tool schema reaches the model and no tool call comes back. This is a fact about the route,
+ * not about the model answering on it.
+ */
+export const FREE_ROUTE_PROVIDERS: readonly string[] = [FREE_ROUTE_PROVIDER, "hermes"];
+
+/**
+ * False when the active route cannot carry tool schemas. Nothing a turn is told to do with a tool can happen there,
+ * so instructions that name a tool are not worth sending to a model that cannot use one.
+ */
+export function routeCarriesTools(provider: string | null | undefined): boolean {
+  return provider === null || provider === undefined || !FREE_ROUTE_PROVIDERS.includes(provider);
+}
+
+/** The endpoint the first-run free path registers, and the model id it serves: the picker's Model 1 row. */
+export const FREE_ROUTE_ENDPOINT = "dani-free";
+export const FREE_ROUTE_MODEL = "dani-free-auto";
+
+/** The cloud route behind the same endpoint: the picker's Model 2 row. */
+export const FREE_ROUTE_CLOUD_ENDPOINT = "dani-free-cloud";
+export const FREE_ROUTE_CLOUD_MODEL = "dani-auto-cloud";
+
+/** The model id each Dani free route serves now. */
+const FREE_ROUTE_ENDPOINT_MODEL: Readonly<Record<string, string>> = {
+  [FREE_ROUTE_ENDPOINT]: FREE_ROUTE_MODEL,
+  [FREE_ROUTE_CLOUD_ENDPOINT]: FREE_ROUTE_CLOUD_MODEL,
+};
+
+/**
+ * Model 1 as the app stores it. A row for a free route is a route rather than a listed model, so the form can
+ * name it before the harness has listed anything: the endpoint the free path registers, and the model it serves.
+ */
+export const FREE_ROUTE_MODEL_ID = `custom:${FREE_ROUTE_ENDPOINT}:${FREE_ROUTE_MODEL}`;
+
+/** Model ids earlier builds stored for those routes. */
+const FREE_ROUTE_LEGACY_MODEL_IDS: ReadonlySet<string> = new Set(["dani-auto", "dani-free-auto", "dani-auto-cloud"]);
+
+/**
+ * The id a stored Dani selection should be rewritten to. A selection saved before the two routes had distinct ids
+ * carries a legacy id; without this it reads as unlisted and the agent is moved to another provider.
+ */
+export function migratedFreeRouteModelId(endpointId: string, modelId: string): string | null {
+  const current = FREE_ROUTE_ENDPOINT_MODEL[endpointId];
+  if (!current || modelId === current || !FREE_ROUTE_LEGACY_MODEL_IDS.has(modelId)) return null;
+  return current;
 }
 
 export function isCustomProviderModelId(modelId: string, providerIds: ReadonlySet<string>): boolean {

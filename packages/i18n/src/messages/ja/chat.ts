@@ -183,6 +183,7 @@ export const messages = {
   "chat.marker.skill.created": "スキルを作成しました",
   "chat.marker.skill.revised": "スキルを改訂しました",
   "chat.marker.skill.installed": "スキルをインストールしました",
+  "chat.marker.skill.routed": "Skill router chose",
   "chat.marker.messageGroup": { other: "メッセージ {count} 件:" },
   "chat.marker.showMessages": { other: "{agents} とのメッセージ {count} 件を表示" },
   "chat.marker.hideMessages": { other: "{agents} とのメッセージ {count} 件を非表示" },

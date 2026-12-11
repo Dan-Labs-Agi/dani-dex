@@ -5,6 +5,7 @@ import {
   isInstallerProvider,
   isManagedRuntimeProvider,
   MANAGED_RUNTIME_PROVIDERS,
+  runtimeProviderOf,
   type ProviderRuntimeSnapshot,
   type ProviderRuntimeStatus,
   type ProviderRuntimesDesktopApi,
@@ -114,8 +115,9 @@ export function createProviderRuntimeStore(
     provider: AgentProviderId,
     snapshot: ProviderRuntimeSnapshot,
   ): ProviderRuntimeStatus | undefined {
-    if (isManagedRuntimeProvider(provider)) return snapshot.providers[provider];
-    return isInstallerProvider(provider) ? snapshot.providers[provider] : undefined;
+    const runtime = runtimeProviderOf(provider);
+    if (isManagedRuntimeProvider(runtime)) return snapshot.providers[runtime];
+    return isInstallerProvider(runtime) ? snapshot.providers[runtime] : undefined;
   }
 
   function downloadUpdate(provider: AgentProviderId, snapshot = providerRuntimeSnapshot()): ProviderUpdate | null {
@@ -285,7 +287,7 @@ export function createProviderRuntimeStore(
   }
 
   async function downloadProviderRuntime(requested: AgentProviderId): Promise<void> {
-    const provider = requested === "openinstinct" ? "pi" : requested;
+    const provider = runtimeProviderOf(requested);
     if (!isManagedRuntimeProvider(provider) && !isInstallerProvider(provider)) return;
     const source = api();
     if (!source) throw new Error(currentText().t("update.provider.downloadsUnavailable"));
@@ -337,7 +339,7 @@ export function createProviderRuntimeStore(
   }
 
   async function cancelProviderRuntimeDownload(requested: AgentProviderId): Promise<void> {
-    const provider = requested === "openinstinct" ? "pi" : requested;
+    const provider = runtimeProviderOf(requested);
     if (!isManagedRuntimeProvider(provider) && !isInstallerProvider(provider)) return;
     const source = api();
     if (!source) throw new Error(currentText().t("update.provider.downloadsUnavailable"));

@@ -51,13 +51,7 @@ import { withLocalHostSummary } from "./ipc/team-handlers";
 import { desktopLayoutZoomFactor, onTilingLinuxDesktop, windowMinimumSize } from "./linux-tiling-desktop";
 import { usesX11Windows } from "./linux-wayland-output";
 import { hidePanelFromWindowSwitchers, keepPanelThroughAppHide, preventPanelActivation } from "./mac-panel-activation";
-import {
-  createMainWindowBoundsRecorder,
-  presentMainWindow,
-  readMainWindowBounds,
-  resolveMainWindowBounds,
-  writeMainWindowBounds,
-} from "./main-window-state";
+import { clampMinimumSize, createMainWindowBoundsRecorder, presentMainWindow, readMainWindowBounds, resolveMainWindowBounds, writeMainWindowBounds } from "./main-window-state";
 import { createQuitShortcut, isQuitGuarded, type QuitShortcut } from "./quit-shortcut";
 import type { RemoteServerManager } from "./remote-server-manager";
 import type { RemoteWorkflowError } from "./remote-service-effects";
@@ -298,7 +292,7 @@ export function createMainWindowController({
     );
     const window = new BrowserWindow({
       ...bounds,
-      ...minimumSize,
+      ...clampMinimumSize(minimumSize, bounds),
       show: false,
       ...glassWindowOptions(MAIN_WINDOW_DARK_BACKGROUND),
       title:
@@ -321,6 +315,12 @@ export function createMainWindowController({
     });
     hideMenuBar(window);
     followWindowGlass(window, MAIN_WINDOW_DARK_BACKGROUND);
+    // A packaged build has no terminal attached to the page, so a renderer warning would otherwise never reach the log
+    // the app writes. Forward the page's warnings and errors through the main logger, under their own prefix.
+    window.webContents.on("console-message", (event) => {
+      if (event.level === "info" || event.level === "debug") return;
+      (event.level === "error" ? logger.error : logger.warn)(`renderer ${event.message}`);
+    });
 
     window.once("ready-to-show", () => {
       performance.mark("openbot:window-ready");

@@ -7,8 +7,7 @@
   width: 168px;
 }
 
-.provider-settings-select .ui-select-value,
-.provider-settings-select-option {
+.provider-settings-select .ui-select-value {
   display: flex;
   align-items: center;
   gap: var(--openbot-space-2);

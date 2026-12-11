@@ -1,3 +1,4 @@
+import { TURN_STALL_MS } from "@openbot/contracts/dani-turn-budget";
 import { win32 } from "node:path";
 import {
   type LoadSessionResponse,
@@ -140,6 +141,8 @@ export interface AcpFlavor {
   cancelLocallyThenResume?: true;
   steerByPromptSince?: string;
   steerByPromptCapability?: string;
+  /** A steer prompt may go out before the turn has produced its first update (Hermes injects it into the run). */
+  steersBeforeAnswer?: true;
   interruptToolsOnStop?: true;
   streamAnswerBeforePromptReturns?: true;
   thoughtsInsideAnswer?: true;
@@ -426,6 +429,12 @@ const HERMES_MCP_SERVER_LIMIT = 16;
 
 const HERMES_SESSION_MCP_SINCE = "0.22.3";
 
+/** A second session/prompt while Hermes runs is steered into the run (agent.steer), else it waits in the queue. */
+/** A Hermes turn that sends nothing for this long is ended and failed, so a hung upstream never wedges the queue. */
+const HERMES_TURN_STALL_MS = TURN_STALL_MS;
+
+const HERMES_STEER_SINCE = "0.22.0";
+
 export const HERMES_ACP_FLAVOR: AcpFlavor = {
   loadInsteadOfResume: { missing: (response) => response.modes == null },
   sessionNotFound: hermesSessionNotFound,
@@ -433,6 +442,9 @@ export const HERMES_ACP_FLAVOR: AcpFlavor = {
   refusesUntilRestart: hermesRefusal,
   lostServerUntilRestart: hermesGatewayLost,
   sessionBusy: hermesSessionBusy,
+  steerByPromptSince: HERMES_STEER_SINCE,
+  steersBeforeAnswer: true,
+  turnStallMs: HERMES_TURN_STALL_MS,
   configConflict: hermesRevisionConflict,
   mcpServerLimit: HERMES_MCP_SERVER_LIMIT,
   sessionProcessesBefore: HERMES_SESSION_MCP_SINCE,
@@ -595,6 +607,9 @@ const CUSTOM_AGENT_FLAVORS: Readonly<Partial<Record<string, AcpFlavor>>> = {
     refusesUntilRestart: hermesRefusal,
     lostServerUntilRestart: hermesGatewayLost,
     sessionBusy: hermesSessionBusy,
+    steerByPromptSince: HERMES_STEER_SINCE,
+    steersBeforeAnswer: true,
+    turnStallMs: HERMES_TURN_STALL_MS,
     configConflict: hermesRevisionConflict,
     mcpServerLimit: HERMES_MCP_SERVER_LIMIT,
     sessionProcessesBefore: HERMES_SESSION_MCP_SINCE,

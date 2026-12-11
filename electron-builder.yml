@@ -42,6 +42,10 @@ asarUnpack:
 extraResources:
   - from: resources/managed-skills
     to: managed-skills
+  - from: marketplace/production-catalog
+    to: launch-catalog
+  - from: resources/input-tap
+    to: input-tap
   - from: resources/plugin-catalog
     to: plugin-catalog
   - from: resources/agent-import
@@ -50,6 +54,8 @@ extraResources:
     to: cli
   - from: resources/agent-runtime
     to: agent-runtime
+  - from: resources/hermes-prebuilt
+    to: hermes-prebuilt
   - from: build/icon-production.png
     to: icons/icon-production.png
   - from: build/icon-dev.png
@@ -165,6 +171,10 @@ linux:
       to: remote-desktop-runtime
     - from: build/cua-driver/linux/${arch}
       to: cua-driver/linux/${arch}
+    - from: native/input-tap-linux/dani_input_tap.py
+      to: input-tap/dani-input-tap
+    - from: native/input-tap-linux/atspi_probe.py
+      to: input-tap/atspi_probe.py
   syncDesktopName: true
   target:
     - target: AppImage

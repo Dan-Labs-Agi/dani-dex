@@ -1119,6 +1119,13 @@ export default function AgentSettingsPanel(props: AgentSettingsPanelProps) {
                 />
                 <InstructionsLimit text={draft.fields.description} tooLong="agent.description.tooLong" />
               </SettingsField>
+              <Show when={props.agent.harnessSwitchedFrom}>
+                {(from) => (
+                  <Text as="p" class="agent-settings-runtime-note" variant="caption" tone="muted">
+                    {t("agentSettings.hermes.switched", { provider: from() })}
+                  </Text>
+                )}
+              </Show>
               <SettingsLinkGroup inset class="agent-settings-runtime-rows" title={t("agentSettings.groups.brain")}>
                 <ProviderModelPicker
                   variant="field"

@@ -8,6 +8,7 @@ import {
   type ProviderUsageResetOutcome,
   type ProviderUsageResets,
 } from "@openbot/contracts/ipc";
+import { sameModelRoute } from "./provider-model-options";
 import { CLAUDE_API_KEY_ACCOUNT_ID } from "@openbot/contracts/team-protocol/claude-api-key-v1";
 import type { AppTranslate } from "@openbot/i18n";
 
@@ -109,11 +110,15 @@ export function findModelOption(
   provider: string,
   model: string,
 ): ClientAgentModelOption | undefined {
+  const accountModels = providers
+    ?.find((status) => status.id === provider)
+    ?.accounts?.flatMap((account) => account.models ?? []);
   return (
     options.find((option) => option.provider === provider && option.id === model) ??
-    providers
-      ?.find((status) => status.id === provider)
-      ?.accounts?.flatMap((account) => account.models ?? [])
-      .find((option) => option.id === model)
+    // A bare id still names a route: match it on the model part so a limit or a stored value that
+    // carries no endpoint resolves to the row the picker shows instead of to nothing.
+    options.find((option) => option.provider === provider && sameModelRoute(option.id, model)) ??
+    accountModels?.find((option) => option.id === model) ??
+    accountModels?.find((option) => sameModelRoute(option.id, model))
   );
 }

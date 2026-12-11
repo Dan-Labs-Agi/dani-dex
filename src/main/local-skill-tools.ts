@@ -1,11 +1,14 @@
 import { join, posix } from "node:path";
 import { MANAGED_SKILL_FOLDERS } from "@openbot/contracts/agent-providers";
-import type { InstalledSkill } from "@openbot/contracts/ipc";
+import type { InstalledSkill, TeachTrace } from "@openbot/contracts/ipc";
 import { registerPublicValues } from "@openbot/logging";
 import { Effect } from "effect";
 import type { LocalSkillTools } from "../backend/agent/skill-tools";
 import { ToolOperationFailed, toToolOperationFailed } from "../backend/agent/tool-operation";
+import type { ReplayResult } from "../backend/teach-replay";
+import { teachSkillDraft } from "../backend/teach-skill-draft";
 import type { SkillMarketplaceService } from "./skill-marketplace-service";
+import { teachTraces } from "./teach-traces";
 
 export const keepSkillIdsReadable = (installed: readonly InstalledSkill[]) =>
   Effect.sync(() =>
@@ -16,7 +19,29 @@ export const keepSkillIdsReadable = (installed: readonly InstalledSkill[]) =>
     ),
   );
 
-export function localSkillTools(skills: SkillMarketplaceService): LocalSkillTools {
+/** Runs a finished trace on one of an agent's browser tabs. */
+export type TeachReplayRunner = (
+  agentId: string,
+  tabId: string,
+  trace: TeachTrace,
+  parameters: Readonly<Record<string, string>>,
+) => Promise<ReplayResult>;
+
+/** Runs a finished trace on the desktop, with no tab. */
+export type DesktopTeachReplayRunner = (
+  trace: TeachTrace,
+  parameters: Readonly<Record<string, string>>,
+) => Promise<ReplayResult>;
+
+/** A trace taught in a desktop app names the app on every step. A browser recording never does. */
+export const isDesktopTrace = (trace: TeachTrace): boolean =>
+  trace.steps.length > 0 && trace.steps.every((step) => typeof step.app === "string" && step.app.trim() !== "");
+
+export function localSkillTools(
+  skills: SkillMarketplaceService,
+  replay?: TeachReplayRunner,
+  replayDesktop?: DesktopTeachReplayRunner,
+): LocalSkillTools {
   const library = skills.requireLocalLibrary();
   return {
     list: () => library.listWithUnreadable().pipe(toToolOperationFailed),
@@ -57,6 +82,34 @@ export function localSkillTools(skills: SkillMarketplaceService): LocalSkillTool
         toToolOperationFailed,
       ),
     uninstall: (input) => skills.uninstall(input).pipe(toToolOperationFailed),
+    taughtWorkflows: () =>
+      Effect.tryPromise({
+        try: () => teachTraces().list(),
+        catch: (cause) => new ToolOperationFailed({ cause }),
+      }),
+    draftTaughtWorkflow: (id) =>
+      Effect.tryPromise({
+        try: async () => {
+          const trace = await teachTraces().get(id);
+          if (trace.status !== "ready") throw new Error("Finish the recording first.");
+          return teachSkillDraft(trace);
+        },
+        catch: (cause) => new ToolOperationFailed({ cause }),
+      }),
+    replayTaughtWorkflow: (input) =>
+      Effect.tryPromise({
+        try: async () => {
+          const trace = await teachTraces().get(input.workflowId);
+          if (trace.status !== "ready") throw new Error("Finish the recording first.");
+          if (isDesktopTrace(trace)) {
+            if (!replayDesktop) throw new Error("Replaying a taught workflow on the desktop is not available here.");
+            return replayDesktop(trace, input.parameters);
+          }
+          if (!replay) throw new Error("Replaying a taught workflow is not available here.");
+          return replay(input.agentId, input.tabId, trace, input.parameters);
+        },
+        catch: (cause) => new ToolOperationFailed({ cause }),
+      }),
     create: (input) =>
       Effect.gen(function* () {
         const skill = yield* library.create(input.agentId, input.sourcePath).pipe(toToolOperationFailed);

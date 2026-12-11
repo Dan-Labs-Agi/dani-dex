@@ -210,8 +210,16 @@ function isHermesProfile(path: string): boolean {
   return basename(dirname(path)) === "profiles";
 }
 
+/** The Hermes root a user's own Hermes would use, ignoring the app's private HERMES_HOME. */
+export const HERMES_SHARED_ROOT_ENV = "DANI_HERMES_ROOT";
+
+export function hermesSharedRoot(env: NodeJS.ProcessEnv = process.env, home = homedir()): string {
+  return hermesConfiguredHome(env, home, process.platform);
+}
+
 function hermesInstallStates(env: NodeJS.ProcessEnv, home: string): string {
-  const configured = hermesConfiguredHome(env, home, process.platform);
+  const shared = env[HERMES_SHARED_ROOT_ENV]?.trim();
+  const configured = shared ? shared : hermesConfiguredHome(env, home, process.platform);
   return join(isHermesProfile(configured) ? dirname(dirname(configured)) : configured, "installs");
 }
 

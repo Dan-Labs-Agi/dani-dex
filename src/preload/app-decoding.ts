@@ -36,6 +36,14 @@ import {
   type AppFontFamily,
   type AppInfo,
   type AppInterfaceSizePreference,
+  type LaunchCatalogResult,
+  type TeachCaptureStatus,
+  type TeachSkillDraft,
+  type TeachTrace,
+  type TeachTraceSummary,
+  type RouterPreviewCandidate,
+  type RouterSkillEntry,
+  type SkillRoutePreview,
   type AppLanguagePreference,
   type AppLogoColorPreference,
   type ApprovalAutomationPreference,
@@ -324,6 +332,115 @@ export function decodeAppAppearancePreference(value: unknown): AppAppearancePref
     interfaceFont: decodeFontFamily(preference.interfaceFont),
     codeFont: decodeFontFamily(preference.codeFont),
   };
+}
+
+export function decodeLaunchCatalog(value: unknown): LaunchCatalogResult {
+  const result = decodeRecord(value, "launch catalog");
+  const count = (field: unknown): number => {
+    if (typeof field !== "number" || !Number.isInteger(field) || field < 0) throw new Error("Invalid launch catalog.");
+    return field;
+  };
+  if (typeof result.folder !== "string") throw new Error("Invalid launch catalog.");
+  return {
+    total: count(result.total),
+    installed: count(result.installed),
+    existing: count(result.existing),
+    skipped: count(result.skipped),
+    folder: result.folder,
+  };
+}
+
+function decodeRouterSkillEntry(value: unknown): RouterSkillEntry {
+  const entry = decodeRecord(value, "router skill");
+  if (typeof entry.slug !== "string" || typeof entry.description !== "string") throw new Error("Invalid router skill.");
+  return {
+    slug: entry.slug,
+    description: entry.description,
+    ...(entry.manualOnly === true ? { manualOnly: true } : {}),
+  };
+}
+
+export function decodeRouterSkills(value: unknown): RouterSkillEntry[] {
+  if (!Array.isArray(value)) throw new Error("Invalid router skills.");
+  return value.map(decodeRouterSkillEntry);
+}
+
+function decodeRouterCandidate(value: unknown): RouterPreviewCandidate {
+  const candidate = decodeRecord(value, "router candidate");
+  if (typeof candidate.score !== "number" || !Array.isArray(candidate.matched))
+    throw new Error("Invalid router candidate.");
+  return {
+    ...decodeRouterSkillEntry(candidate),
+    score: candidate.score,
+    matched: candidate.matched.filter((word): word is string => typeof word === "string"),
+  };
+}
+
+const ROUTER_DECLINES: ReadonlySet<unknown> = new Set(["empty", "no-match", "low-score", "close-call", "blocked"]);
+
+export function decodeSkillRoutePreview(value: unknown): SkillRoutePreview {
+  const preview = decodeRecord(value, "skill route preview");
+  if (typeof preview.skillCount !== "number" || !Array.isArray(preview.candidates))
+    throw new Error("Invalid skill route preview.");
+  const declined = ROUTER_DECLINES.has(preview.declined)
+    ? (preview.declined as SkillRoutePreview["declined"])
+    : undefined;
+  return {
+    skillCount: preview.skillCount,
+    chosen: preview.chosen === null || preview.chosen === undefined ? null : decodeRouterCandidate(preview.chosen),
+    candidates: preview.candidates.map(decodeRouterCandidate),
+    ...(declined === undefined ? {} : { declined }),
+  };
+}
+
+export function decodeTeachTrace(value: unknown): TeachTrace {
+  const trace = decodeRecord(value, "recording");
+  if (
+    typeof trace.id !== "string" ||
+    typeof trace.name !== "string" ||
+    (trace.status !== "recording" && trace.status !== "ready") ||
+    typeof trace.startedAt !== "number" ||
+    !Array.isArray(trace.steps)
+  )
+    throw new Error("Invalid recording.");
+  return trace as unknown as TeachTrace;
+}
+
+export function decodeTeachTraceList(value: unknown): TeachTraceSummary[] {
+  if (!Array.isArray(value)) throw new Error("Invalid recordings.");
+  return value.map((item) => {
+    const summary = decodeRecord(item, "recording summary");
+    if (typeof summary.id !== "string" || typeof summary.name !== "string" || typeof summary.stepCount !== "number")
+      throw new Error("Invalid recording summary.");
+    return summary as unknown as TeachTraceSummary;
+  });
+}
+
+const CAPTURE_STATES: readonly unknown[] = [
+  "idle",
+  "starting",
+  "capturing",
+  "unsupported",
+  "accessibility_denied",
+  "error",
+];
+
+export function decodeTeachCaptureStatus(value: unknown): TeachCaptureStatus {
+  const status = decodeRecord(value, "capture status");
+  if (!CAPTURE_STATES.includes(status.state) || typeof status.steps !== "number")
+    throw new Error("Invalid capture status.");
+  return {
+    state: status.state as TeachCaptureStatus["state"],
+    steps: status.steps,
+    ...(typeof status.traceId === "string" ? { traceId: status.traceId } : {}),
+    ...(typeof status.reason === "string" ? { reason: status.reason } : {}),
+  };
+}
+
+export function decodeTeachSkillDraft(value: unknown): TeachSkillDraft {
+  const draft = decodeRecord(value, "skill draft");
+  if (typeof draft.slug !== "string" || typeof draft.markdown !== "string") throw new Error("Invalid skill draft.");
+  return { slug: draft.slug, markdown: draft.markdown };
 }
 
 export function decodeAppInterfaceSizePreference(value: unknown): AppInterfaceSizePreference {

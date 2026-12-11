@@ -34,6 +34,7 @@ import {
   type AgentSummary,
   type AgentUsageLimitReturn,
   type AvatarImageInput,
+  agentProviderName,
   type BusyMessageMode,
   type CreateAgentInput,
   DEFAULT_AGENT_ACCESS,
@@ -42,7 +43,6 @@ import {
   type DuplicateAgentResult,
   decodeAgentProfileDraft,
   decodeSaveAgentProfileResult,
-  defaultProviderModel,
   isAgentAccess,
   isAgentAdditionalFolders,
   isAgentBackupModels,
@@ -61,6 +61,8 @@ import {
   isProviderAccountId,
   isReasoningEffort,
   isSidebarLayoutSnapshot,
+  isStandaloneBlockedProvider,
+  nearestAvatarHue,
   providerForLegacyModel,
   type SaveAgentProfileResult,
   type SidebarLayoutSnapshot,
@@ -77,6 +79,7 @@ import {
   repairChiefAppearance,
   uniqueChiefSeed,
 } from "./agent/avatar-appearance";
+import { defaultModelFor } from "./agent/default-model";
 import { ProfileCreationRecovery } from "./agent/profile-creation-recovery";
 import { isEmptyStoredFile, isHeldTargetError, parseStoredJson, writeFileAtomically } from "./atomic-json-file";
 import { automationRoot } from "./automation-command";
@@ -109,6 +112,7 @@ type PersistedStoredAgent = Omit<StoredAgent, "avatarUrl" | "provider" | "access
   pendingRuntime?: AgentPendingRuntime;
   pinnedAccountId?: string;
   hiddenAt?: string;
+  harnessSwitchedFrom?: string;
 };
 type StoredAgentBase = Omit<PersistedStoredAgent, "avatarSeed" | "avatarHue"> & DynamicRecord;
 
@@ -366,6 +370,7 @@ export class AgentStore {
       removeReservedPurple(record);
       if (profileOperationId) yield* this.#profileCreationRecovery.begin(record.id, profileOperationId);
       yield* storedIO(() => mkdir(record.workspacePath, { recursive: true, mode: 0o700 }));
+      moveToHermes(record);
       this.#state.agents.unshift(record);
       try {
         this.#persist("agent.created");
@@ -726,6 +731,9 @@ export class AgentStore {
         if (!isAgentModel(input.model)) throw new Error("Invalid agent model.");
         next.model = input.model;
       }
+      // The note shows until the user chooses a provider or model themselves.
+      if (input.provider !== undefined || input.model !== undefined) delete next.harnessSwitchedFrom;
+      moveToHermes(next);
       if (input.reasoningEffort !== undefined) {
         if (!isReasoningEffort(input.reasoningEffort)) throw new Error("Invalid reasoning effort.");
         next.reasoningEffort = input.reasoningEffort;
@@ -1966,7 +1974,12 @@ function readStoredAgent(value: unknown): ReadStoredAgent | UnreadableStoredAgen
       : reset("provider", undefined);
   const model = isAgentModel(value.model)
     ? value.model
-    : reset("model", provider === undefined ? DEFAULT_AGENT_MODEL : defaultProviderModel(provider));
+    : reset(
+        "model",
+        provider === undefined
+          ? DEFAULT_AGENT_MODEL
+          : defaultModelFor(provider, typeof value.model === "string" ? value.model : null),
+      );
   const access =
     value.access === undefined || isAgentAccess(value.access) ? value.access : reset("access", DEFAULT_AGENT_ACCESS);
   const additionalFolders =
@@ -2169,10 +2182,27 @@ function readableFolders(value: unknown, repair: () => void): string[] {
     .slice(0, AGENT_FOLDER_LIMIT);
 }
 
+/** Hermes is the only harness: an agent on a standalone CLI moves to Hermes with Dani's default model. */
+export function moveToHermes(agent: Pick<StoredAgent, "provider" | "model" | "harnessSwitchedFrom">): void {
+  if (!isStandaloneBlockedProvider(agent.provider)) return;
+  // The "hermes" row is this same harness under its upstream id: nothing to tell the user.
+  if (agent.provider !== "hermes") agent.harnessSwitchedFrom = agentProviderName(agent.provider);
+  agent.provider = "dani";
+  agent.model = defaultModelFor("dani", agent.model);
+}
+
 function normalizeStoredAgent(agent: PersistedStoredAgent): StoredAgent {
+  const moved: Pick<StoredAgent, "provider" | "model" | "harnessSwitchedFrom"> = {
+    provider: agent.provider ?? providerForLegacyModel(agent.model),
+    model: agent.model,
+    ...(agent.harnessSwitchedFrom === undefined ? {} : { harnessSwitchedFrom: agent.harnessSwitchedFrom }),
+  };
+  moveToHermes(moved);
   return {
     ...agent,
-    provider: agent.provider ?? providerForLegacyModel(agent.model),
+    provider: moved.provider,
+    model: moved.model,
+    ...(moved.harnessSwitchedFrom === undefined ? {} : { harnessSwitchedFrom: moved.harnessSwitchedFrom }),
     access: agent.access ?? DEFAULT_AGENT_ACCESS,
     computerUse: agent.computerUse ?? true,
     avatarUrl: isString(agent.avatarUrl) && parseAgentAvatarUrl(agent.avatarUrl, agent.id) ? agent.avatarUrl : null,

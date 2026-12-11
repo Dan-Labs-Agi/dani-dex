@@ -83,9 +83,14 @@ export function remoteAgentError(message: string): string {
     : message;
 }
 
+/** A raw exception class or stack line, such as "acp.exceptions.RequestError: Internal error". Never user text. */
+export const RAW_EXCEPTION = /\b(?:[a-z_][\w]*\.)+[A-Z]\w*(?:Error|Exception)\b|\b[A-Z]\w*(?:Error|Exception):|^\s*Traceback\b/mu;
+
 export function readableAgentError(message: string): string {
   const { t, errorMessage } = currentText();
-  const readable = errorMessage(message, t("agent.error.continueFailed"));
+  const readable = RAW_EXCEPTION.test(message)
+    ? t("agent.error.internal")
+    : errorMessage(message, t("agent.error.continueFailed"));
   if (readable.length <= ERROR_DESCRIPTION_LIMIT) return readable;
   return `${readable.slice(0, ERROR_DESCRIPTION_LIMIT - 1).trimEnd()}…`;
 }

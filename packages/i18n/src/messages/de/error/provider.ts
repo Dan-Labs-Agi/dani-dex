@@ -429,18 +429,18 @@ export const messages = {
   "error.provider.copilotSignIn":
     "Melde dich mit GitHub an oder setze COPILOT_GITHUB_TOKEN, um GitHub Copilot zu verwenden.",
   "error.provider.mistralSignIn": "Melde dich mit Mistral an oder setze MISTRAL_API_KEY, um Mistral zu verwenden.",
-  "error.provider.hermesMissing": "Hermes Agent ist nicht installiert. Installiere ihn und versuche es erneut.",
+  "error.provider.hermesMissing": "Dani ist nicht installiert. Installiere ihn und versuche es erneut.",
   "error.provider.hermesNotStarted":
-    "Hermes Agent konnte nicht starten. Führe `hermes --version` in einem Terminal aus.",
-  "error.provider.hermesVersionUnreadable": "Die Version von Hermes Agent kann nicht gelesen werden.",
+    "Dani konnte nicht starten. Führe `hermes --version` in einem Terminal aus.",
+  "error.provider.hermesVersionUnreadable": "Die Version von Dani kann nicht gelesen werden.",
   "error.provider.hermesSignIn":
-    "Melde dich mit Nous Portal an oder führe `hermes setup` in einem Terminal aus, um Hermes zu verwenden.",
+    "Melde dich mit Nous Portal an oder führe `hermes setup` in einem Terminal aus, um Dani zu verwenden.",
   "error.provider.hermesTurnFailed":
-    "Hermes konnte diesen Durchlauf nicht abschließen. Wenn die Antwort einen Grund nennt, folge ihm. Sonst ist vielleicht ein MCP-Server dieses Agenten nicht erreichbar: Prüfe ihn unter Marketplace, Apps und sende deine Nachricht erneut.",
+    "Dani konnte diesen Durchlauf nicht abschließen. Wenn die Antwort einen Grund nennt, folge ihm. Sonst ist vielleicht ein MCP-Server dieses Agenten nicht erreichbar: Prüfe ihn unter Marketplace, Apps und sende deine Nachricht erneut.",
   "error.provider.hermesRefused":
-    "Hermes hat diese Nachricht abgelehnt, bevor sie begann. Sende sie erneut. Wenn Hermes jede Nachricht ablehnt, starte Dani Dex auf dem Computer neu, auf dem dieser Agent läuft.",
+    "Dani hat diese Nachricht abgelehnt, bevor sie begann. Sende sie erneut. Wenn Dani jede Nachricht ablehnt, starte Dani Dex auf dem Computer neu, auf dem dieser Agent läuft.",
   "error.provider.hermesConnectionLost":
-    "Hermes hat während dieser Nachricht die Verbindung verloren und weiß daher nicht, ob die Arbeit fertig ist. Prüfe, was der Agent getan hat, bevor du die Nachricht erneut sendest.",
+    "Dani hat während dieser Nachricht die Verbindung verloren und weiß daher nicht, ob die Arbeit fertig ist. Prüfe, was der Agent getan hat, bevor du die Nachricht erneut sendest.",
   "error.provider.copilotThinkingRejected":
     "GitHub Copilot konnte dieses Modell nicht verwenden: Das Modell hat die Denk-Einstellung nicht akzeptiert. Wähle ein anderes Modell für diesen Agenten und sende deine Nachricht erneut.",
   "error.provider.copilotAnswerIncomplete":
@@ -698,9 +698,9 @@ export const messages = {
   "error.provider.registryInstallFailed":
     "Die Installation des Agenten ist fehlgeschlagen. Die vorherige Installation ist unverändert.",
   "error.provider.hermesInstallFailed":
-    "Hermes Agent wurde nicht installiert. Versuche es erneut oder nutze die Installationsanleitung.",
+    "Dani wurde nicht installiert. Versuche es erneut oder nutze die Installationsanleitung.",
   "error.provider.hermesNeedsGitCurl":
-    "Hermes Agent braucht git und curl. Installiere sie und versuche es dann erneut.",
+    "Dani braucht git und curl. Installiere sie und versuche es dann erneut.",
   "error.provider.registryRemoveBusy":
     "Warte, bis die Installation des Agenten und laufende ACP-Arbeit abgeschlossen sind, bevor du ihn entfernst.",
 } as const satisfies PartialTranslation<typeof source>;

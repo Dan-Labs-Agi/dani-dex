@@ -18,6 +18,7 @@ import {
   savedCustomModelId,
 } from "@openbot/contracts/ipc";
 import { sourceText } from "@openbot/i18n/source";
+import { endpointOfAgentModel } from "./default-model";
 import { Effect, Exit, Schema, Semaphore } from "effect";
 import type { AgentProvider } from "../agent-client";
 import { type AgentStore, DEFAULT_AGENT_PROVIDER } from "../agent-store";
@@ -513,6 +514,14 @@ export class CustomEndpoints {
   ): AgentSummary[] {
     return this.#store.list().filter((agent) => {
       if (providerForAgent(agent) !== provider || (agentIds !== undefined && !agentIds.has(agent.id))) return false;
+      // A pass that runs before a custom endpoint has listed its models makes that endpoint's model look unlisted,
+      // and moving the agent then drops its saved selection for good. An endpoint's own change names its agents,
+      // so it is still free to move them.
+      if (
+        agentIds === undefined &&
+        this.#hooks.endpointHarness(agent.model.slice(0, agent.model.indexOf("/"))) !== null
+      )
+        return false;
       const listed = this.#agentModels(provider, agent, models);
       return listed !== null && !listed.some((model) => model.id === agent.model) && this.#pendingMove(agent) === null;
     });
@@ -570,6 +579,8 @@ export class CustomEndpoints {
     if (!providerFallback) return;
     for (const agent of this.#agentsOffList(provider, models, agentIds)) {
       const listed = this.#agentModels(provider, agent, models) ?? models;
+      const endpointId = endpointOfModel(agent.model);
+      const onEndpoint = endpointId !== null && this.#hooks.endpointHarness(endpointId) !== null;
       const variant = provider === "acp" ? null : effortVariant(listed, agent.model);
       const family = provider === "acp" || variant ? null : newestOfFamily(listed, agent.model);
       const nearest =
@@ -578,6 +589,10 @@ export class CustomEndpoints {
         (provider === "acp"
           ? listed.find((model) => sameCustomAgent(model.id, agent.model) && !isCustomAgentDefaultModel(model.id))
           : undefined);
+      // An agent on a saved endpoint never jumps to a model outside that endpoint. A route that is briefly
+      // unavailable, or a model it stopped listing, leaves the agent where it is: the turn then fails visibly
+      // and can be retried, instead of the answer quietly coming from another provider.
+      if (onEndpoint && movesOutsideEndpoint(endpointId, nearest?.id ?? null)) continue;
       const backup = nearest || provider === "acp" ? null : this.#hooks.removedModelBackup(agent);
       const fallback = nearest ?? (provider === "acp" ? undefined : providerFallback);
       const keptEffort =
@@ -631,8 +646,10 @@ function listedModelIds(endpointId: string, harness: CustomProviderHarness, mode
 }
 
 function endpointOfModel(model: string): string | null {
-  const separator = model.indexOf("/");
-  return separator > 0 ? model.slice(0, separator) : null;
+  // Two forms reach here: the agent stores "custom:<endpoint>:<model>" and a catalog lists
+  // "<endpoint>/<model>". Reading only the slash form left the endpoint unknown, so the guard below
+  // never fired and an unavailable Dani route was replaced by a model from another provider.
+  return endpointOfAgentModel(model);
 }
 
 function isCustomAgentDefaultModel(model: string): boolean {
@@ -672,3 +689,13 @@ export class EndpointChangeFailed extends Schema.TaggedError<EndpointChangeFaile
 }) {}
 
 export const { rewrap: toEndpointChangeFailed } = causeHelpers(EndpointChangeFailed);
+
+/**
+ * Whether a replacement would take an agent off the endpoint its stored model belongs to. An endpoint agent that
+ * has no replacement on its own endpoint stays put rather than being moved to another provider.
+ */
+export function movesOutsideEndpoint(endpointId: string | null, replacement: string | null): boolean {
+  if (endpointId === null) return false;
+  if (replacement === null) return true;
+  return endpointOfModel(replacement) !== endpointId;
+}

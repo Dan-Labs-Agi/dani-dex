@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { createHmac, randomBytes, randomUUID } from "node:crypto";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { AGENT_PROVIDERS, type AgentEvent, routineConversationEvent } from "@openbot/contracts/ipc";
@@ -19,12 +19,12 @@ const OUT = resolve(import.meta.dirname, "../.openbot-build/agent-webhook-routin
 const root = await mkdtemp(join(tmpdir(), "openbot-webhook-tool-"));
 const userData = join(root, "user-data");
 const home = join(root, "home");
-const fakeCodex = join(root, "codex");
-const fakeLog = join(root, "codex.jsonl");
+const fakeHermes = join(root, "hermes");
+const fakeLog = join(root, "hermes.jsonl");
 
 process.env.HOME = home;
-process.env.CODEX_HOME = join(home, ".codex");
-process.env.OPENBOT_CODEX_PATH = fakeCodex;
+process.env.HERMES_HOME = join(home, ".hermes");
+process.env.OPENBOT_HERMES_PATH = fakeHermes;
 mkdirSync(home, { recursive: true });
 
 const { AgentService } = await import("../src/backend/agent-service");
@@ -42,102 +42,10 @@ const { VaultStore } = await import("../src/main/vault-store");
 const RELAY_ORIGIN = "https://signal.example.test";
 const CALL_MARK = "WEBHOOK-CALL";
 
-const FAKE_CODEX = `#!/usr/bin/env node
-const { appendFileSync } = require("node:fs");
-if (process.argv.includes("--version")) {
-  process.stdout.write("codex-cli 0.160.1\\n");
-  process.exit(0);
-}
-const LOG = ${JSON.stringify(fakeLog)};
-const config = { config: { mcp_servers: {} }, layers: [{ name: { type: "user", file: "/fake/.codex/config.toml", profile: null }, version: "1", config: { mcp_servers: {} } }] };
-let buffer = "";
-let threads = 0;
-let turns = 0;
-const waiting = new Map();
-process.stdout.on("error", (error) => {
-  if (error.code === "EPIPE") process.exit(0);
-  throw error;
-});
-const log = (entry) => appendFileSync(LOG, JSON.stringify(entry) + "\\n");
-const write = (message) => process.stdout.write(JSON.stringify(message) + "\\n");
-const finish = (threadId, turnId) => {
-  const item = { type: "agentMessage", id: "message-" + turnId, text: "Done.", phase: "final_answer" };
-  write({ method: "item/completed", params: { threadId, turnId, item } });
-  write({ method: "turn/completed", params: { threadId, turn: { id: turnId, status: "completed" } } });
-};
-const answer = (message) => {
-  const params = message.params || {};
-  switch (message.method) {
-    case "initialize": return write({ id: message.id, result: {} });
-    case "account/read": return write({ id: message.id, result: { account: { type: "chatgpt", email: "codex@example.com" } } });
-    case "account/rateLimits/read": return write({ id: message.id, result: { rateLimits: { limitId: "codex", primary: null, secondary: null }, rateLimitsByLimitId: null } });
-    case "model/list": return write({ id: message.id, result: { data: [{ model: "gpt-6-luna", displayName: "GPT-6 Luna" }] } });
-    case "plugin/list": return write({ id: message.id, result: { marketplaces: [] } });
-    case "config/read": return write({ id: message.id, result: config });
-    case "config/batchWrite": return write({ id: message.id, result: {} });
-    case "thread/start": return write({ id: message.id, result: { thread: { id: "thread-" + (++threads), turns: [] } } });
-    case "thread/resume": return write({ id: message.id, result: { thread: { id: params.threadId, turns: [] } } });
-    case "thread/unsubscribe": return write({ id: message.id, result: { status: "Unsubscribed" } });
-    case "thread/turns/list":
-    case "thread/items/list": return write({ id: message.id, result: { data: [], nextCursor: null } });
-    case "thread/read": return write({ id: message.id, result: { thread: { id: params.threadId, turns: [] } } });
-    case "turn/start": {
-      const turnId = "turn-" + (++turns);
-      const text = (params.input || []).map((item) => item.text || "").join("\\n");
-      write({ id: message.id, result: { turn: { id: turnId, status: "inProgress", items: [] } } });
-      write({ method: "turn/started", params: { threadId: params.threadId, turn: { id: turnId } } });
-      const match = text.includes(${JSON.stringify(CALL_MARK)}) ? /<<ARGS([\\s\\S]*?)ARGS>>/.exec(text) : null;
-      if (!match) return setTimeout(() => finish(params.threadId, turnId), 20);
-      const id = "tool-" + turnId;
-      waiting.set(id, { threadId: params.threadId, turnId });
-      return write({
-        id,
-        method: "item/tool/call",
-        params: {
-          threadId: params.threadId,
-          turnId,
-          callId: "call-" + turnId,
-          namespace: "openbot",
-          tool: "tool_call",
-          arguments: (() => {
-            const { __tool = "create_webhook_routine", ...args } = JSON.parse(match[1]);
-            return { name: "openbot." + __tool, arguments: args };
-          })(),
-        },
-      });
-    }
-    case "turn/interrupt": {
-      write({ id: message.id, result: {} });
-      return write({ method: "turn/completed", params: { threadId: params.threadId, turn: { id: params.turnId, status: "interrupted" } } });
-    }
-    default:
-      return write({ id: message.id, error: { code: -32601, message: "Method not found: " + message.method } });
-  }
-};
-process.stdin.setEncoding("utf8");
-process.stdin.on("data", (chunk) => {
-  buffer += chunk;
-  let newline = buffer.indexOf("\\n");
-  while (newline >= 0) {
-    const line = buffer.slice(0, newline);
-    buffer = buffer.slice(newline + 1);
-    if (line) {
-      const message = JSON.parse(line);
-      if (message.method && message.id !== undefined) answer(message);
-      else if (!message.method && waiting.has(message.id)) {
-        const turn = waiting.get(message.id);
-        waiting.delete(message.id);
-        log({ turnId: turn.turnId, result: message.result ?? null, error: message.error ?? null });
-        finish(turn.threadId, turn.turnId);
-      }
-    }
-    newline = buffer.indexOf("\\n");
-  }
-});
-`;
-
 interface ToolLog {
   turnId: string;
+  tool: string;
+  args: unknown;
   result: { success: boolean; contentItems: { type: string; text: string }[] } | null;
   error: unknown;
 }
@@ -246,7 +154,12 @@ function pass(name: string, condition: boolean, detail?: string) {
   assert.ok(condition, detail ? `${name}: ${detail}` : name);
 }
 
-await writeFile(fakeCodex, FAKE_CODEX, { mode: 0o755 });
+const { installFakeAgent } = await import("./provider-fakes/host");
+await installFakeAgent(fakeHermes, "hermes", {
+  FAKE_LOG: fakeLog,
+  FAKE_CALL_MARK: CALL_MARK,
+  FAKE_DEFAULT_TOOL: "create_webhook_routine",
+});
 const vault = new VaultService({
   store: new VaultStore(join(root, "openbot-vault.json"), {
     encrypt: (value: string) => Buffer.from(value, "utf8").reverse(),
@@ -264,8 +177,8 @@ const agents = new AgentService({
   store,
   mailbox,
   browser,
-  preferredProvider: "codex",
-  offProviders: AGENT_PROVIDERS.filter((provider) => provider !== "codex"),
+  preferredProvider: "dani",
+  offProviders: AGENT_PROVIDERS.filter((provider) => provider !== "dani"),
   agentApiKeys: apiKeys,
   webhookRoutines: () => agentWebhookRoutineWriter(events),
 });
@@ -294,13 +207,19 @@ const agentEvents: AgentEvent[] = [];
 agents.on("event", (event) => agentEvents.push(event));
 
 async function callTool(name: string, agentId: string, args: WebhookToolArgs) {
+  const logged = toolLogs().length;
+  const { __tool: wanted = "create_webhook_routine", ...rest } = args;
   const receipt = await runCauseEffect(
     agents.sendMessage({ agentId, text: `${CALL_MARK} <<ARGS${JSON.stringify(args)}ARGS>>` }),
   );
   const deliveryId = receipt.deliveries[0]?.id;
   assert.ok(deliveryId, `${name}: no delivery`);
-  const turnId = await waitFor(`${name} turn`, () => mailbox.getDelivery(deliveryId)?.delivery.turnId);
-  const entry = await waitFor(`${name} tool result`, () => toolLogs().find((log) => log.turnId === turnId));
+  await waitFor(`${name} turn`, () => mailbox.getDelivery(deliveryId)?.delivery.turnId);
+  const entry = await waitFor(`${name} tool result`, () =>
+    toolLogs()
+      .slice(logged)
+      .find((log) => log.tool === wanted && JSON.stringify(log.args) === JSON.stringify(rest)),
+  );
   await waitFor(`${name} turn end`, () => {
     const status = mailbox.getDelivery(deliveryId)?.delivery.status;
     return status === "completed" || status === "failed" || status === "interrupted";

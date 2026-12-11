@@ -62,6 +62,7 @@ import { ConversationBrowserTabNotice } from "./ConversationBrowserTabNotice";
 import { copyComposerSelection, readComposerCopy } from "./composer-clipboard";
 import { createComposerResize } from "./composer-resize";
 import { useConversationController } from "./conversation-controller-context";
+import { TeachDesktopBar } from "../teach-desktop/TeachDesktopBar";
 import { composerDraftKey } from "./conversation-keys";
 import { useConversationViewScope } from "./conversation-scope";
 import { conversationOwnerId, currentConversationTarget } from "./stores/composer-store";
@@ -171,6 +172,8 @@ export function ConversationComposer() {
   const [skillPickerRequest, setSkillPickerRequest] = createSignal(0);
   const pickSkill = () => (channel ? undefined : () => setSkillPickerRequest((current) => current + 1));
   const teachTask = () => (channel || !canTeachBrowserTask() ? undefined : () => void openBrowserTeach());
+  const [teachDesktopOpen, setTeachDesktopOpen] = createSignal(false);
+  const teachDesktop = () => (channel || props.platform !== "darwin" ? undefined : () => setTeachDesktopOpen(true));
   const askSideQuestion = () => {
     if (channel || !sideQuestionAvailable()) return undefined;
     return () => {
@@ -896,6 +899,12 @@ export function ConversationComposer() {
                   void props.runtime.importFiles(Array.from(event.currentTarget.files ?? []));
               }}
             />
+            <Show when={teachDesktopOpen()}>
+              <TeachDesktopBar
+                onClose={() => setTeachDesktopOpen(false)}
+                onRequest={(text) => updateCurrentDraft({ text })}
+              />
+            </Show>
             <ComposerAddMenu
               open={showComposerActions()}
               onOpenChange={setShowComposerActions}
@@ -906,6 +915,7 @@ export function ConversationComposer() {
               onAttach={openAttachmentPicker}
               onPickSkill={pickSkill()}
               onTeach={teachTask()}
+              onTeachDesktop={teachDesktop()}
               onSideQuestion={askSideQuestion()}
               onVoice={openVoiceConversation()}
               newChat={newChatMenuItem()}

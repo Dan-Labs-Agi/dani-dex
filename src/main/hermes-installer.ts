@@ -1,8 +1,8 @@
 import { type ChildProcess, spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import { EventEmitter } from "node:events";
-import { mkdir, writeFile } from "node:fs/promises";
-import { homedir } from "node:os";
+import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { homedir, totalmem } from "node:os";
 import { join } from "node:path";
 import type { AgentProviderStatus, ProviderRuntimeStatus } from "@openbot/contracts/ipc";
 import { isBoolean, isDynamicRecord, isString } from "@openbot/contracts/runtime-values";
@@ -36,13 +36,117 @@ type Stage = (typeof STAGES)[number][0];
 const DOWNLOAD_TIMEOUT_MS = 60_000;
 const STAGE_TIMEOUT_MS = 20 * 60_000;
 const OUTPUT_LIMIT = 64 * 1024;
-const LOGGED_OUTPUT = 2_000;
+/**
+ * How much of a failed stage's output and of the installer's own log is kept in the warning. A build failure's
+ * traceback sits at the end of install.log, and 2,000 characters cut it off, which turned one diagnosable
+ * failure into a night of guessing.
+ */
+const LOGGED_OUTPUT = 16_000;
 const EXIT_PIPE_WAIT_MS = 2_000;
+/**
+ * Where the stage currently running keeps its process-group id. A stage runs in its own process group, so it
+ * outlives an app that is killed or restarted; the next run then builds against a tree another process is
+ * still writing. The id is recorded before the stage does any work and reaped before the next one starts.
+ */
+const STAGE_RECORD = "install-stage.pid";
+
+function hermesHomeDirectory(): string {
+  return process.env.HERMES_HOME?.trim() || join(homedir(), ".hermes");
+}
+
+function stageRecordPath(): string {
+  return join(hermesHomeDirectory(), STAGE_RECORD);
+}
+
+function recordRunningStage(pid: number | undefined): void {
+  if (!pid) return;
+  void mkdir(hermesHomeDirectory(), { recursive: true })
+    .then(() => writeFile(stageRecordPath(), `${pid}`))
+    .catch(() => undefined);
+}
+
+function forgetRunningStage(): Effect.Effect<void> {
+  return Effect.promise(async () => {
+    await rm(stageRecordPath(), { force: true }).catch(() => undefined);
+  });
+}
+
+/**
+ * Ends a stage left behind by an earlier run of the app and forgets it, so no stage ever builds against a tree
+ * another process is still writing. This is a guard against that shape of failure; it is not the cause of the
+ * products stage failure seen on 11 December, which was the kernel out-of-memory killer.
+ */
+function reapInterruptedStage(): Effect.Effect<void> {
+  return Effect.promise(async () => {
+    const recorded = await readFile(stageRecordPath(), "utf8").catch(() => "");
+    const pid = Number.parseInt(recorded.trim(), 10);
+    if (Number.isInteger(pid) && pid > 1) {
+      logger.info("Ending a Hermes installer stage left running by an earlier run.", { pid });
+      for (const signal of ["SIGTERM", "SIGKILL"] as const) {
+        try {
+          process.kill(-pid, signal);
+        } catch {
+          break; // The group is already gone.
+        }
+        await new Promise((resolve) => setTimeout(resolve, 1_000));
+      }
+    }
+    await rm(stageRecordPath(), { force: true }).catch(() => undefined);
+  });
+}
+
+const PREBUILT_DIRECTORY = "hermes-prebuilt";
+
+/**
+ * Memory a machine needs before the products stage may build without the installer's light caps. The web UI
+ * build was measured at 1.39 GB in a single node process on a 1.9 GB host, before the app itself (about
+ * 0.6 GB) and the system (about 0.7 GB). Below 6 GB the user with a browser open is the one whose first
+ * launch ends on the failure screen.
+ */
+const LIGHT_BUILD_BELOW_BYTES = 6 * 1024 ** 3;
+
+/** What the app ships so the products stage has nothing to build: the commit it was built from, where. */
+interface PrebuiltManifest {
+  commit: string;
+  node: string;
+  checkoutRoot: string;
+  products: { product: string; from: string; to: string }[];
+}
+
+/**
+ * A prebuilt product's receipt names the machine that built it: the platform, the architecture, and the
+ * absolute path of every prepared input. Rewrite those for the machine installing it, so the checkout's own
+ * freshness check recognises the shipped output. Anything that still does not match makes the stage build
+ * as it does today, which is the whole safety property of seeding.
+ */
+export function rewritePrebuiltReceipt(
+  text: string,
+  checkoutRoot: string,
+  target: string,
+  platform: NodeJS.Platform,
+  arch: string,
+): string {
+  const receipt = JSON.parse(text) as {
+    platform?: string;
+    arch?: string;
+    inputs?: { prepared?: { path?: string }[] };
+  };
+  const prepared = receipt.inputs?.prepared ?? [];
+  for (const entry of prepared) {
+    if (typeof entry.path !== "string") continue;
+    if (entry.path === checkoutRoot || entry.path.startsWith(`${checkoutRoot}/`))
+      entry.path = `${target}${entry.path.slice(checkoutRoot.length)}`;
+  }
+  receipt.platform = platform;
+  receipt.arch = arch;
+  return `${JSON.stringify(receipt)}\n`;
+}
 
 type Fetch = (input: string | URL | Request, init?: RequestInit) => Promise<Response>;
 
 export interface HermesInstallerOptions {
   downloadRoot: string;
+  resourcesPath?: string;
   refreshProvider: () => Effect.Effect<unknown, unknown>;
   platform?: NodeJS.Platform;
   fetchImpl?: Fetch;
@@ -64,6 +168,7 @@ export class HermesInstaller extends EventEmitter<{ status: [] }> {
   readonly #refreshProvider: () => Effect.Effect<unknown, unknown>;
   readonly #platform: NodeJS.Platform;
   readonly #fetch: Fetch;
+  readonly #resourcesPath: string | null;
   readonly #scope = Scope.makeUnsafe();
   #provider: AgentProviderStatus | undefined;
   #run: ProviderRuntimeStatus | null = null;
@@ -76,6 +181,7 @@ export class HermesInstaller extends EventEmitter<{ status: [] }> {
     this.#refreshProvider = options.refreshProvider;
     this.#platform = options.platform ?? process.platform;
     this.#fetch = options.fetchImpl ?? fetch;
+    this.#resourcesPath = options.resourcesPath ?? (process.resourcesPath as string | undefined) ?? null;
   }
 
   #supported(): boolean {
@@ -175,14 +281,60 @@ export class HermesInstaller extends EventEmitter<{ status: [] }> {
 
   #runInstaller(): Effect.Effect<void, ProviderRuntimeFailure> {
     return Effect.gen({ self: this }, function* (): Effect.fn.Return<void, ProviderRuntimeFailure> {
+      yield* reapInterruptedStage();
       const script = yield* this.#saveInstaller();
       let progress = 0;
       for (const [stage, share] of STAGES) {
+        if (stage === "products") yield* this.#seedPrebuiltProducts();
         yield* runStage(script, stage);
         progress += share;
         this.#set({ phase: "downloading", progress, message: null, version: null });
       }
+      yield* forgetRunningStage();
     });
+  }
+
+  /**
+   * Copies the prebuilt web UI and TUI into the checkout before the products stage, so that stage finds its
+   * outputs current and builds nothing. A build that does not happen cannot be out-of-memory killed, and it
+   * is the difference between an install that works on a small laptop and one that fails on first launch.
+   * Every failure here is a warning: an install that cannot seed builds exactly as it did before.
+   */
+  #seedPrebuiltProducts(): Effect.Effect<void> {
+    return Effect.promise(async () => {
+      if (!this.#resourcesPath) return;
+      const root = join(this.#resourcesPath, PREBUILT_DIRECTORY);
+      const manifest = JSON.parse(await readFile(join(root, "manifest.json"), "utf8")) as PrebuiltManifest;
+      if (manifest.commit !== HERMES_INSTALLER.commit) {
+        logger.warn("The prebuilt Hermes products are for another commit and were not used.", {
+          commit: manifest.commit,
+        });
+        return;
+      }
+      const checkout = join(hermesHomeDirectory(), "hermes-agent");
+      for (const product of manifest.products) {
+        const target = join(checkout, product.to);
+        await cp(join(root, product.from), target, { recursive: true, force: true });
+        const receipt = join(target, "hermes-build.json");
+        await writeFile(
+          receipt,
+          rewritePrebuiltReceipt(
+            await readFile(receipt, "utf8"),
+            manifest.checkoutRoot,
+            checkout,
+            this.#platform,
+            process.arch,
+          ),
+        );
+      }
+      logger.info("Seeded the prebuilt Hermes products.", { commit: manifest.commit });
+    }).pipe(
+      Effect.catch((error) =>
+        Effect.sync(() => {
+          logger.warn("The prebuilt Hermes products were not used.", toLogValue(error));
+        }),
+      ),
+    );
   }
 
   #saveInstaller(): Effect.Effect<string, ProviderRuntimeFailure> {
@@ -241,6 +393,13 @@ function keepTail(text: string): string {
   return text.length > OUTPUT_LIMIT ? text.slice(-OUTPUT_LIMIT) : text;
 }
 
+/** The installer's own caps size themselves from a cgroup limit, which a plain desktop machine does not have. */
+function stageEnvironment(): NodeJS.ProcessEnv {
+  const env: NodeJS.ProcessEnv = { ...process.env, NO_COLOR: "1" };
+  if (totalmem() < LIGHT_BUILD_BELOW_BYTES) env.HERMES_WEB_BUILD_LIGHT = "1";
+  return env;
+}
+
 const runStage = Effect.fn("HermesInstaller.runStage")(function* (script: string, stage: Stage) {
   const closed = Deferred.makeUnsafe<number | null>();
   const output = { stdout: "", stderr: "" };
@@ -261,7 +420,7 @@ const runStage = Effect.fn("HermesInstaller.runStage")(function* (script: string
         ],
         {
           cwd: homedir(),
-          env: { ...process.env, NO_COLOR: "1" },
+          env: stageEnvironment(),
           stdio: ["ignore", "pipe", "pipe"],
           detached: true,
         },
@@ -280,6 +439,7 @@ const runStage = Effect.fn("HermesInstaller.runStage")(function* (script: string
       child.once("exit", (exitCode) => {
         setTimeout(() => Deferred.doneUnsafe(closed, Effect.succeed(exitCode)), EXIT_PIPE_WAIT_MS).unref();
       });
+      recordRunningStage(child.pid);
       return child;
     }),
     () =>
@@ -305,13 +465,24 @@ const runStage = Effect.fn("HermesInstaller.runStage")(function* (script: string
         yield* signal("SIGKILL");
       }),
   );
+  yield* forgetRunningStage();
   const frame = stageFrame(output.stdout, stage);
   if (code === 0 && frame?.ok) return;
+  // The installer writes install.log only in its quiet branch, and quiet_output() there is true only when
+  // stdout is a terminal. The app always spawns a stage with pipes, so this file is empty on every real
+  // failure: the traceback is in the captured output above, which is why LOGGED_OUTPUT is large. The read
+  // stays as a bonus for a script that starts writing it, and nothing may rely on it.
+  const installLog = yield* Effect.promise(() =>
+    readFile(join(process.env.HERMES_HOME?.trim() || join(homedir(), ".hermes"), "logs", "install.log"), "utf8").catch(
+      () => "",
+    ),
+  );
   logger.warn("A Hermes installer stage failed.", {
     stage,
     code: code === null ? null : String(code),
     reason: frame?.reason ? forLog(frame.reason) : null,
     output: forLog(output.stderr || output.stdout),
+    installLog: forLog(installLog),
   });
   return yield* new ProviderRuntimeFailure({
     cause: new Error(

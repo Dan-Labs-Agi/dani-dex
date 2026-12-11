@@ -15,6 +15,7 @@ import {
   GITHUB_CONNECTOR_MCP_SERVER_ID,
   type McpServerConfig,
   type ResponseStyle,
+  routeCarriesTools,
   workspaceAccessEnforced,
 } from "@openbot/contracts/ipc";
 import { type DynamicRecord, isDynamicRecord } from "@openbot/contracts/runtime-values";
@@ -1243,6 +1244,7 @@ export class ThreadLifecycle {
               : [],
       catalogAsMcpTools: client.catalogAsMcpTools?.(agent.model) === true,
       ...(client.provider === "antigravity" ? { toolCatalog: toolCatalogNames(client.provider) } : {}),
+      routeCarriesTools: routeCarriesTools(client.provider),
       instructionsFileName: instructionsFile.fileName,
       instructionsFile: instructionsFile.file,
     };

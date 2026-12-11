@@ -132,6 +132,7 @@ import {
 } from "../protocol";
 import { handleRoutineFlowTool, type RoutineFlowTools } from "../routine-flows/routine-flow-tools";
 import type { StoredStateFailure } from "../stored-state-effects";
+import { teamBlueprintsTool, teamBlueprintsToolSchema } from "../team-blueprint-tool";
 import { type VaultItems, vaultClosedText } from "../vault-items";
 import { WORKFLOW_ANSWER_TOOL } from "../workflows/workflow-answers";
 import {
@@ -1068,6 +1069,7 @@ export class OpenBotToolRouter {
               SIDEBAR_TOOL_NAMES.has(tool) ||
               tool.startsWith("channel_") ||
               tool === "list_channels" ||
+              tool === "team_blueprints" ||
               tool === "attach_files_to_response" ||
               tool === "read_image" ||
               tool === "list_library_folders" ||
@@ -2202,6 +2204,12 @@ export class OpenBotToolRouter {
         };
       });
       return openBotToolResult({ agents });
+    }
+
+    if (params.tool === "team_blueprints") {
+      const args = teamBlueprintsToolSchema.parse(params.arguments ?? {}, { reportInput: true });
+      const result = yield* Effect.promise(() => teamBlueprintsTool(args));
+      return result.ok ? openBotToolResult(result.value) : openBotToolFailure(result.error);
     }
 
     if (params.tool === "list_models") {

@@ -12,6 +12,8 @@ const MAX_SKILL_FILE_BYTES = 256 * 1024;
 
 export interface HomeSkill {
   slug: string;
+  /** The skill asked not to be picked by the model: only the user calls it. */
+  manualOnly?: boolean;
   description: string;
   directory: string;
   file: string;
@@ -74,7 +76,14 @@ export const listHomeSkills = Effect.fn("HomeSkills.list")(function* () {
     const text = yield* optionalRead(() => readFile(file, "utf8"));
     if (Option.isNone(text)) continue;
     const checked = readSkillFrontmatter(text.value, slug);
-    if (checked.problem === undefined) skills.push({ slug, description: checked.description, directory, file });
+    if (checked.problem === undefined)
+      skills.push({
+        slug,
+        description: checked.description,
+        ...(checked.manualOnly ? { manualOnly: true } : {}),
+        directory,
+        file,
+      });
   }
   return skills;
 });

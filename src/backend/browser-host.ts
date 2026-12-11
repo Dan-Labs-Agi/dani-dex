@@ -25,6 +25,7 @@ import type {
   BrowserTeachStep,
   BrowserViewTarget,
   BrowserVisibilityInput,
+  TeachTrace,
 } from "@openbot/contracts/ipc";
 import { isNumber, isString } from "@openbot/contracts/runtime-values";
 import type { BrowserSignInStorage } from "@openbot/contracts/team-protocol/browser-sign-in-storage-v1";
@@ -198,6 +199,9 @@ import {
   parseBrowserToolCall,
 } from "./browser-tools";
 import { runCauseEffect } from "./effect-boundary";
+import { browserReplayExecutor } from "./teach-browser-executor";
+import { engineReplayPort } from "./teach-browser-port";
+import { type ReplayResult, replayTrace } from "./teach-replay";
 import {
   BROWSER_STRING_MORE,
   BROWSER_VALUE_MORE,
@@ -594,6 +598,7 @@ export class BrowserHost {
   readonly #takeoverSignInTabIds = new Set<string>();
   readonly #userControlTabIds = new Map<string, BrowserUserControlHolder>();
   readonly #teachRecordings = new Map<string, BrowserTeachRecording>();
+  readonly #teachObservers = new Map<string, (step: BrowserTeachStep) => void>();
   readonly #userControlWaiters = new Map<string, Set<Deferred.Deferred<void>>>();
   readonly #cacheTaintedOrigins = new WeakMap<Session, Set<string>>();
   readonly #originPurges = new WeakMap<Session, Map<string, Promise<boolean>>>();
@@ -1578,6 +1583,25 @@ export class BrowserHost {
     if (place) this.#recordTeachStep(tab, { kind: "page", ...place, ...(title ? { title } : {}) });
   }).bind(this);
 
+  /** Runs a taught workflow on one of the agent's own tabs. It stops at the first step that does not match. */
+  readonly replayTeach = Effect.fn("BrowserHost.replayTeach")(function* (
+    this: BrowserHost,
+    agentId: string,
+    tabId: string,
+    trace: TeachTrace,
+    parameters: Readonly<Record<string, string>>,
+  ): Effect.fn.Return<ReplayResult, BrowserOperationError> {
+    return yield* this.#enqueue(tabId, (tab) =>
+      Effect.gen(function* () {
+        if (tab.ownerAgentId !== agentId || tab.privateSession)
+          return yield* browserFailure(new Error(sourceText("error.backend.browserTabNotFound")));
+        return yield* Effect.promise(() =>
+          replayTrace(trace, browserReplayExecutor(engineReplayPort(tab.engine)), parameters),
+        );
+      }),
+    );
+  }).bind(this);
+
   stopTeach(tabId: string, holder: BrowserUserControlHolder, save: boolean): BrowserTeachStep[] {
     const recording = this.#teachRecordings.get(tabId);
     if (!recording || !sameUserControlHolder(recording.holder, holder)) return [];
@@ -1592,6 +1616,7 @@ export class BrowserHost {
     if (tab.secret || tab.privateSession || tab.contents.isDestroyed()) return true;
     if (recording.steps.length >= TEACH_MAX_STEPS || Date.now() - recording.startedAt > TEACH_MAX_DURATION_MS)
       return true;
+    this.#teachObservers.get(tab.id)?.(step);
     const last = recording.steps.at(-1);
     if (step.kind === "page" && last?.kind === "page" && last.host === step.host && last.path === step.path) {
       if (step.title !== undefined) recording.steps[recording.steps.length - 1] = step;
@@ -4871,8 +4896,18 @@ export class BrowserHost {
 
   #recordUserStep(tab: BrowserHostTab, step: BrowserTeachStep): void {
     if (this.#recordTeachStep(tab, step)) return;
+    // Typing and keys are for teaching only: the passive browsing log keeps pages and clicks.
+    if (step.kind === "type" || step.kind === "key") return;
     const agentId = this.#userBrowsingAgent(tab);
-    if (agentId !== null) this.#userBrowsing?.record(agentId, step);
+    if (agentId !== null)
+      this.#userBrowsing?.record(agentId, {
+        kind: step.kind,
+        host: step.host,
+        path: step.path,
+        title: step.title,
+        role: step.role,
+        name: step.name,
+      });
   }
 
   #bindUserBrowsing(tab: BrowserHostTab): void {
@@ -4905,6 +4940,36 @@ export class BrowserHost {
     });
     contents.on("input-event", (_event, input) => {
       if (input.type === "mouseDown" && press) press.inPage = true;
+    });
+    // While teaching: note which field got text and which of Enter, Tab and Escape was pressed. Never the text.
+    let lastClick: BrowserTeachStep | null = null;
+    let typedInto: BrowserTeachStep | null = null;
+    const inClicks = (step: BrowserTeachStep) => {
+      if (step.kind === "click") {
+        lastClick = step;
+        typedInto = null;
+      } else if (step.kind === "page") lastClick = null;
+    };
+    this.#teachObservers.set(tab.id, inClicks);
+    contents.on("before-input-event", (_event, input) => {
+      if (input.type !== "keyDown" || !this.#teachRecordings.has(tab.id)) return;
+      const place = stepPlace(tab.engine.scrubText(contents.getURL()));
+      if (!place) return;
+      if (input.key === "Enter" || input.key === "Tab" || input.key === "Escape") {
+        this.#recordTeachStep(tab, { kind: "key", ...place, name: input.key });
+        typedInto = null;
+        return;
+      }
+      if (input.key.length !== 1 || input.control || input.meta) return;
+      const field = lastClick;
+      if (!field || typedInto === field) return;
+      typedInto = field;
+      this.#recordTeachStep(tab, {
+        kind: "type",
+        ...place,
+        ...(field.role === undefined ? {} : { role: field.role }),
+        ...(field.name === undefined ? {} : { name: field.name }),
+      });
     });
   }
 

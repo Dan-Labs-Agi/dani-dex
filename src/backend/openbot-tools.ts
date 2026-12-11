@@ -83,6 +83,7 @@ import {
   webhookEventTypeZodSchema,
   webhookFiltersZodSchema,
 } from "./routine-tool-schema";
+import { teamBlueprintsToolSchema } from "./team-blueprint-tool";
 import { WORKFLOW_ANSWER_TOOL_DEFINITION, WORKFLOW_TOOL_DEFINITIONS } from "./workflows/workflow-tools";
 
 interface OpenBotToolDefinition {
@@ -443,6 +444,12 @@ export const OPENBOT_TOOL_DEFINITIONS: readonly OpenBotToolDefinition[] = [
     description:
       "Create a channel: a shared chat where member agents take requests and work together, with an optional picture. Returns the channel.",
     shape: createChannelToolSchema.shape,
+  },
+  {
+    name: "team_blueprints",
+    description:
+      "List the ready-made agent teams, or turn one into the exact create_agent and create_channel calls. Read-only: it creates nothing. Ask the user for each input first. The first call with an id returns only a summary and creates nothing: show it and wait for the user to say yes in this chat. Only then call again with userConfirmed true, which installs the skills and returns the create calls.",
+    shape: teamBlueprintsToolSchema.shape,
   },
   {
     name: "update_channel",

@@ -180,6 +180,7 @@ export const messages = {
   "chat.marker.skill.created": "创建了技能",
   "chat.marker.skill.revised": "修改了技能",
   "chat.marker.skill.installed": "安装了技能",
+  "chat.marker.skill.routed": "Skill router chose",
   "chat.marker.messageGroup": { one: "与助手互发了 {count} 条消息", other: "与助手互发了 {count} 条消息" },
   "chat.marker.showMessages": {
     one: "显示与 {agents} 的 {count} 条消息",

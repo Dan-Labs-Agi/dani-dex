@@ -84,6 +84,7 @@ import {
   ProviderTurnActiveError,
 } from "./agent-client";
 import { type AgentCliInfo, cliPathEnvironment, compareReleases, isVersion, olderVersion } from "./cli";
+import { plainDaniFailure } from "./dani-failure-text";
 import { runCauseEffect } from "./effect-boundary";
 import { encodedModelId, providerModelValue } from "./encoded-model-id";
 import { IdleThreadPool } from "./idle-thread-pool";
@@ -281,6 +282,8 @@ interface AcpTurn {
   lastPrompt: Deferred.Deferred<void> | null;
   readonly steerLock: Semaphore.Semaphore;
   readonly unreadSteers: Map<string, boolean>;
+  /** Set when a steered message lands mid-turn: the next answer chunk starts its own paragraph. */
+  steerBoundary: boolean;
   lastActivityAt: number;
   modelRetries: number;
   answered: boolean;
@@ -388,6 +391,17 @@ const ACP_INSTRUCTIONS_REFRESH_PROMPTS = 10;
 const SLASH_COMMAND = /^\/[^\s/]+(?:\s|$)/u;
 
 const ACP_COMPACTION_CONTEXT_RATIO = 0.6;
+
+/**
+ * A steered message is injected into the generation already running, so the harness can hand back one answer with the
+ * steer reply run into it. The steer carries this instruction so the model keeps the two apart in its own output.
+ */
+const STEER_SEPARATION =
+  "This message arrived while you were working. Keep the two answers apart: finish the work in hand and give that answer first, then answer the message below in its own paragraph, separated by one blank line. If this message changes what you should do, follow it and say so in that second paragraph.";
+
+function steerWithSeparation(blocks: ContentBlock[]): ContentBlock[] {
+  return [{ type: "text", text: STEER_SEPARATION }, ...blocks];
+}
 
 const ACP_IDLE_SESSION_LIMIT = 1;
 
@@ -855,6 +869,16 @@ export class AcpAgentClient extends EventEmitter<ClientEvents> {
   readonly stop = Effect.fn("AcpAgentClient.stop")(function* (
     this: AcpAgentClient,
   ): Effect.fn.Return<void, ProviderClientOperationError> {
+    logger.info("An ACP client is being stopped.", {
+      provider: this.provider,
+      caller: (new Error().stack ?? "")
+        .split("\n")
+        .slice(2)
+        .filter((line) => !line.includes("effect/src/internal") && !line.includes("node_modules/effect"))
+        .slice(0, 8)
+        .map((line) => line.trim())
+        .join(" | "),
+    });
     yield* this.#deleteThrowawaySessions();
     const leftovers = this.#leftoverSessionFiles();
     yield* this.#transport
@@ -1346,7 +1370,10 @@ export class AcpAgentClient extends EventEmitter<ClientEvents> {
         const blocks = yield* promptBlocksEffect(params, this.#promptMedia);
         const thread = this.#threads.get(threadId);
         const turn = thread?.activeTurn;
-        if (!thread || !turn) return yield* providerFailure(new Error(sourceText("error.backend.steerTurnChanged")));
+        if (!thread || !turn) {
+          logger.warn("A steer found no active turn.", { provider: this.provider, hasThread: Boolean(thread) });
+          return yield* providerFailure(new Error(sourceText("error.backend.steerTurnChanged")));
+        }
         const turnChanged = () =>
           thread.activeTurn !== turn ||
           turn.id !== getString(params, "expectedTurnId") ||
@@ -1354,16 +1381,41 @@ export class AcpAgentClient extends EventEmitter<ClientEvents> {
           turn.completing ||
           turn.stallCancel !== null ||
           (!steer && (turn.unprompted || turn.waitingOnUser > 0));
-        if (turnChanged()) return yield* providerFailure(new Error(sourceText("error.backend.steerTurnChanged")));
-        if (!steer && !turn.answered)
+        if (turnChanged()) {
+          logger.warn("A steer found the turn changed.", {
+            provider: this.provider,
+            expected: getString(params, "expectedTurnId"),
+            actual: turn.id,
+            sameTurn: thread.activeTurn === turn,
+            stopped: turn.stopped,
+            completing: turn.completing,
+            stalled: turn.stallCancel !== null,
+            unprompted: turn.unprompted,
+            waitingOnUser: turn.waitingOnUser,
+          });
+          return yield* providerFailure(new Error(sourceText("error.backend.steerTurnChanged")));
+        }
+        const waitsForAnswer = !steer && this.#flavor.steersBeforeAnswer !== true;
+        if (waitsForAnswer && !turn.answered)
           yield* Effect.raceFirst(
             Deferred.await(turn.answer),
             Effect.sleep(Math.min(this.options.firstUpdateMs ?? ACP_FIRST_UPDATE_MS, ACP_STEER_FIRST_UPDATE_WAIT_MS)),
           );
-        if (turnChanged() || (!steer && !turn.answered))
+        if (turnChanged() || (waitsForAnswer && !turn.answered)) {
+          logger.warn("A steer gave up before the turn answered.", {
+            provider: this.provider,
+            changed: turnChanged(),
+            answered: turn.answered,
+          });
           return yield* providerFailure(new Error(sourceText("error.backend.steerTurnChanged")));
-        if (steer) yield* this.#steerSession(steer, thread, turn, getString(params, "clientUserMessageId"), blocks);
-        else yield* turn.steerLock.withPermit(this.#steerByPrompt(thread, turn, blocks));
+        }
+        // The steer prompt alone, never the ordinary prompt path: a steered message is the only one that lands inside
+        // an answer already in progress.
+        const steerPrompt = steerWithSeparation(blocks);
+        if (steer)
+          yield* this.#steerSession(steer, thread, turn, getString(params, "clientUserMessageId"), steerPrompt);
+        else yield* turn.steerLock.withPermit(this.#steerByPrompt(thread, turn, steerPrompt));
+        turn.steerBoundary = true;
         turn.lastActivityAt = Date.now();
         turn.modelRetries = 0;
         return yield* providerSync(() => decoder({ turnId: turn.id }));
@@ -2699,6 +2751,7 @@ export class AcpAgentClient extends EventEmitter<ClientEvents> {
       lastPrompt: null,
       steerLock: Semaphore.makeUnsafe(1),
       unreadSteers: new Map(),
+      steerBoundary: false,
       lastActivityAt: Date.now(),
       modelRetries: 0,
       answered: false,
@@ -2758,6 +2811,7 @@ export class AcpAgentClient extends EventEmitter<ClientEvents> {
       const send = () =>
         Effect.suspend(() => {
           sentAt = Date.now();
+          logger.info("An ACP prompt was sent.", { provider: this.provider, turnId: turn.id, sessionId: thread.id });
           return this.#sendPrompt(thread, turn, prompt, params);
         });
       let sent = yield* send();
@@ -3667,6 +3721,12 @@ export class AcpAgentClient extends EventEmitter<ClientEvents> {
         text = `${turn.text.endsWith("\n\n") ? "" : turn.text.endsWith("\n") ? "\n" : "\n\n"}${text}`;
         turn.textMessageStart = turn.text.length + text.length - update.content.text.length;
       }
+      if (turn.steerBoundary && text) {
+        // A steered message starts its own paragraph: the pre-steer answer never runs into the steer reply.
+        if (turn.text.trim() && !/^\s/u.test(text))
+          text = `${turn.text.endsWith("\n\n") ? "" : turn.text.endsWith("\n") ? "\n" : "\n\n"}${text}`;
+        turn.steerBoundary = false;
+      }
       if (this.#flavor.resendsAnswer && text) {
         turn.messageChunks = turn.text && messageId && messageId === turn.textMessageId ? turn.messageChunks + 1 : 1;
         turn.lastChunkAt = turn.messageChunks > 2 ? turn.text.length : null;
@@ -3978,6 +4038,12 @@ export class AcpAgentClient extends EventEmitter<ClientEvents> {
         continue;
       }
       this.emit("diagnostic", `${this.#label} sent nothing for ${silentFor} ms; ending turn ${turn.id}.`);
+      logger.warn("An ACP turn went silent and is ended so the queue can move on.", {
+        provider: this.provider,
+        turnId: turn.id,
+        silentMs: silentFor,
+        limitMs: silenceLimit,
+      });
       turn.stallCancel = "waiting";
       yield* providerCall(() => this.#sessionConnection(thread).cancel({ sessionId: thread.id })).pipe(Effect.ignore);
       if (turn.task) yield* Fiber.await(turn.task).pipe(Effect.timeoutOption(Math.min(ACP_STOP_GRACE_MS, limit)));
@@ -4446,6 +4512,7 @@ export class AcpAgentClient extends EventEmitter<ClientEvents> {
     this.#emitSubagents(endSubagentTurn(this.#subagents, turn.id, new Date().toISOString()));
     if (!this.#subagents.turns.has(turn.id)) this.#subagentThreads.delete(turn.id);
     this.#dropStreamedCopy(turn);
+    if (status === "failed" && this.options.provider === "dani") turn.text = plainDaniFailure(turn.text);
     const answer = turn.text;
     const failureReport = status === "failed" && this.#flavor.failureReport?.test(answer) === true;
     this.#completeMessage(thread, turn, "final_answer", failureReport);

@@ -134,6 +134,10 @@ export const messages = {
   "browser.teach.step.page": "{number}. Otwórz {page}",
   "browser.teach.step.pageTitled": "{number}. Otwórz {page} („{title}”)",
   "browser.teach.step.click": "{number}. Naciśnij „{name}” ({role})",
+  "browser.teach.step.type": "{number}. Type into “{name}” ({role}). The text was not recorded: ask me for the value.",
+  "browser.teach.step.typeUnnamed":
+    "{number}. Type into a field ({role}) on {page}. The text was not recorded: ask me for the value.",
+  "browser.teach.step.key": "{number}. Press the {name} key",
   "browser.teach.step.clickUnnamed": "{number}. Naciśnij element ({role}) na {page}",
   "browser.error.takeControl": "Nie udało się przejąć kontroli nad kartą przeglądarki.",
   "browser.error.releaseControl": "Nie udało się oddać karty przeglądarki agentowi.",

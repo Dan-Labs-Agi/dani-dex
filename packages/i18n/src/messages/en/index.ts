@@ -10,6 +10,7 @@ import { messages as browser } from "./browser";
 import { messages as channel } from "./channel";
 import { messages as chat } from "./chat";
 import { messages as composer } from "./composer";
+import { messages as teachDesktop } from "./teachDesktop";
 import { messages as computerUse } from "./computerUse";
 import { messages as connector } from "./connector";
 import { messages as conversation } from "./conversation";
@@ -65,6 +66,7 @@ export const en = {
   ...provider,
   ...app,
   ...composer,
+  ...teachDesktop,
   ...attachment,
   ...chat,
   ...queue,

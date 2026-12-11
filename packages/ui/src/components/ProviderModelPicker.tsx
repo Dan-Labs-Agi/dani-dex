@@ -1,4 +1,4 @@
-import { ProviderLogo } from "@openbot/brand";
+import { endpointBrand, endpointMonogram, ProviderLogo } from "@openbot/brand";
 import type {
   AccountUsage,
   AccountUsageWindow,
@@ -18,11 +18,14 @@ import type {
 import {
   agentProviderCliName,
   agentProviderName,
+  CONNECTED_ACCOUNT_PROVIDERS,
   customAgentIdOfModel,
   DEFAULT_CUSTOM_PROVIDER_HARNESS,
   DEFAULT_PROVIDER_ACCOUNT_ID,
   defaultProviderModel,
   isCustomProviderHarness,
+  isHiddenProvider,
+  isKnownAgentProvider,
   isReasoningEffort,
   PICKER_PROVIDERS,
   providerDisplayName,
@@ -61,9 +64,12 @@ import { createScrollFades } from "./createScrollFades";
 import { findModelOption, isApiKeyAccount, providerAccountName } from "./provider-accounts";
 import {
   customProviderIds,
+  endpointIdOfModel,
+  friendlyModelId,
   groupPickerModels,
   isCustomEndpointModel,
   isCustomModel,
+  isFreeHarnessModel,
   type PickerModel,
   type PickerModelGroup,
   pickerModels,
@@ -116,9 +122,50 @@ type RailId = AgentProviderId | "custom";
 
 const CUSTOM_RAIL = "custom" as const;
 
-const PROVIDERS: readonly RailId[] = [...PICKER_PROVIDERS, CUSTOM_RAIL];
+// The harness first, then each endpoint the user added as its own entry, then connected accounts.
+const PROVIDERS: readonly RailId[] = [
+  PICKER_PROVIDERS[0],
+  CUSTOM_RAIL,
+  ...PICKER_PROVIDERS.slice(1),
+  "openrouter",
+].filter((rail): rail is RailId => rail !== undefined);
 
-type RailKey = RailId | `${AgentProviderId}:${string}`;
+const ENDPOINT_KEY = "custom:";
+/** The endpoint the app adds for the free proxy: Dani One, the local sources. */
+const FREE_PROXY_ENDPOINT = "dani-free";
+/** Dani Two: the same proxy asked for the keyed cloud route. */
+const FREE_PROXY_CLOUD_ENDPOINT = "dani-free-cloud";
+const PROXY_ENDPOINTS: readonly string[] = [FREE_PROXY_ENDPOINT, FREE_PROXY_CLOUD_ENDPOINT];
+/** The rail is fixed: Dani Model, then these three in this order, then the add button. Status never hides them. */
+const RAIL_PROVIDERS: readonly RailId[] = ["claude", "codex", "openrouter"];
+/** The model id both routes answer with. Only used when the store has not listed one yet. */
+const FREE_AUTO_MODEL_ID = "dani-free-auto";
+/** The one tab that holds both Dani Model routes: the group paints once, never once per route. */
+const GROUP_KEY = "custom:dani-model" as const;
+
+function isProxyEndpoint(id: string | null | undefined): boolean {
+  return id !== null && id !== undefined && PROXY_ENDPOINTS.includes(id);
+}
+
+/** A leftover proxy test endpoint (a "dani-free-…" id that is not one of the two routes) never shows in the picker. */
+function isRetiredProxyEndpoint(id: string | null | undefined): boolean {
+  return id !== null && id !== undefined && !isProxyEndpoint(id) && /^dani-free[-_]/iu.test(id);
+}
+
+/** A stored name that is really an address or a port never reaches the trigger or the heading. */
+function displaySafe(text: string, fallback: string): string {
+  return /:\/\//u.test(text) || /:\d{2,5}(?:$|[\s/?#])/u.test(text) ? fallback : text;
+}
+
+/** The model id an endpoint entry stores: "custom:<endpoint>:<model>". A listed id already carrying an endpoint is reduced to its model. */
+function wireModelId(modelId: string): string {
+  if (!modelId.startsWith(ENDPOINT_KEY)) return modelId;
+  const rest = modelId.slice(ENDPOINT_KEY.length);
+  const separator = rest.indexOf(":");
+  return separator > 0 ? rest.slice(separator + 1) : rest;
+}
+
+type RailKey = RailId | `${AgentProviderId}:${string}` | `custom:${string}`;
 
 const RAIL_TOOLTIP = {
   placement: "left",
@@ -171,8 +218,20 @@ export function ProviderModelPicker(props: ProviderModelPickerProps) {
   let root: HTMLDivElement | undefined;
   let popover: HTMLElement | undefined;
 
+  // ChatGPT and Claude show only while connected and offering models. The harness is always there.
+  const connectedWithModels = (provider: AgentProviderId) =>
+    props.provider === provider ||
+    (props.modelOptions.some((option) => option.provider === provider) &&
+      providerAvailability(props.agentStatus, props.modelOptions, provider, t).state === "available");
   const visibleProviders = createMemo(() =>
-    PROVIDERS.filter((provider) => provider === CUSTOM_RAIL || !providerTurnedOff(props.agentStatus, provider)),
+    PROVIDERS.filter(
+      (provider) =>
+        provider === CUSTOM_RAIL ||
+        RAIL_PROVIDERS.includes(provider) ||
+        (!providerTurnedOff(props.agentStatus, provider) &&
+          !isHiddenProvider(provider) &&
+          (!CONNECTED_ACCOUNT_PROVIDERS.includes(provider) || connectedWithModels(provider))),
+    ),
   );
   const railPool = (rail: RailId) => {
     if (rail === CUSTOM_RAIL) return null;
@@ -199,16 +258,39 @@ export function ProviderModelPicker(props: ProviderModelPickerProps) {
     if (railPool(rail)) return accounts.filter((account) => isApiKeyAccount(account.id, rail));
     return accounts.length > 1 ? accounts : [];
   };
-  const railKeys = createMemo<RailKey[]>(() =>
+  const railEntryKeys = (rail: RailId): RailKey[] => {
+    const accounts = railAccounts(rail);
+    if (!accounts.length) return [rail];
+    const keys = accounts.map((account) =>
+      account.id === DEFAULT_PROVIDER_ACCOUNT_ID ? rail : (`${rail}:${account.id}` as const),
+    );
+    return railPool(rail) ? [rail, ...keys] : keys;
+  };
+  const railKeysUnordered = createMemo<RailKey[]>(() =>
     visibleProviders().flatMap((rail): RailKey[] => {
-      const accounts = railAccounts(rail);
-      if (!accounts.length || rail === CUSTOM_RAIL) return [rail];
-      const keys = accounts.map((account) =>
-        account.id === DEFAULT_PROVIDER_ACCOUNT_ID ? rail : (`${rail}:${account.id}` as const),
-      );
-      return railPool(rail) ? [rail, ...keys] : keys;
+      if (rail === CUSTOM_RAIL) {
+        const endpoints = (props.customProviders ?? [])
+          .filter((endpoint) => !isRetiredProxyEndpoint(endpoint.id))
+          .map((endpoint): RailKey => `${ENDPOINT_KEY}${endpoint.id}`);
+        // The plain Custom entry stays for custom agents, and as the way to add the first endpoint.
+        return agentCount() > 0 || endpoints.length === 0 ? [...endpoints, rail] : endpoints;
+      }
+      return railEntryKeys(rail);
     }),
   );
+  const railKeys = createMemo<RailKey[]>(() => {
+    const keys = railKeysUnordered();
+    const proxies = PROXY_ENDPOINTS.map((id): RailKey => `${ENDPOINT_KEY}${id}`).filter((key) => keys.includes(key));
+    // The two routes are one Dani Model tab, and the bare harness rail would only repeat them.
+    const group = proxies.length ? [GROUP_KEY] : [];
+    const rest = proxies.length
+      ? keys.filter((key) => !proxies.includes(key) && railOf(key) !== "dani" && railOf(key) !== "hermes")
+      : keys;
+    const named = RAIL_PROVIDERS.flatMap((rail) => railEntryKeys(rail));
+    const others = rest.filter((key) => !named.includes(key) && railOf(key) !== CUSTOM_RAIL);
+    const custom = rest.filter((key) => railOf(key) === CUSTOM_RAIL);
+    return [...group, ...named, ...others, ...custom];
+  });
   const chosenAccount = (provider: AgentProviderId, accountId: string | null): string | null | undefined => {
     if (!railAccounts(provider).length) return undefined;
     const keepsPoolPick = railPool(provider) && accountId === null && currentAccount() === null;
@@ -223,14 +305,34 @@ export function ProviderModelPicker(props: ProviderModelPickerProps) {
     findModelOption(props.modelOptions, props.agentStatus?.providers, provider, id);
   const selectedModel = createMemo(() => modelOption(props.provider, props.value));
   const selectedFixed = createMemo(() => fixedModelSettings(selectedModel()));
+  // The route the current selection belongs to, even when the harness reports the bare auto id.
+  const proxyRouteOfValue = (): string | null => {
+    const endpoint = endpointOfModel(props.value);
+    if (isProxyEndpoint(endpoint) || isRetiredProxyEndpoint(endpoint)) return endpoint;
+    return /dani[-/](?:free[-/])?auto$/iu.test(props.value) ? FREE_PROXY_ENDPOINT : null;
+  };
+  const activeRouteKey = (): RailKey | null => {
+    const route = proxyRouteOfValue();
+    return route ? `${ENDPOINT_KEY}${route}` : null;
+  };
   const activeProvider = (): RailId =>
-    props.provider === "acp" || isCustomEndpointModel(props.provider, props.value, customIds())
+    proxyRouteOfValue() !== null ||
+    props.provider === "acp" ||
+    isCustomEndpointModel(props.provider, props.value, customIds())
       ? CUSTOM_RAIL
       : props.provider;
   const activeKey = (): RailKey => {
+    const route = proxyRouteOfValue();
+    if (route) return `${ENDPOINT_KEY}${route}`;
     const account = currentAccount();
     const rail = activeProvider();
-    return account && rail !== CUSTOM_RAIL ? `${rail}:${account}` : rail;
+    if (rail === CUSTOM_RAIL) {
+      const endpoint = endpointOfModel(props.value);
+      return endpoint && isCustomEndpointModel(props.provider, props.value, customIds())
+        ? `${ENDPOINT_KEY}${endpoint}`
+        : rail;
+    }
+    return account ? `${rail}:${account}` : rail;
   };
   const [railProvider, setRailProvider] = createSignal<RailKey>(untrack(activeKey));
   let shownProvider = untrack(activeProvider);
@@ -245,14 +347,14 @@ export function ProviderModelPicker(props: ProviderModelPickerProps) {
     return options.filter((option) => option.provider === rail && option.provider !== "acp");
   }
 
-  const agentCount = () => {
+  function agentCount(): number {
     if (!props.agentStatus.providers?.some((item) => item.id === "acp")) return 0;
     if (props.customAgents) return props.customAgents.length;
     const ids = props.modelOptions.flatMap((option) =>
       option.provider === "acp" ? [customAgentIdOfModel(option.id) ?? option.id] : [],
     );
     return new Set(ids).size;
-  };
+  }
   const customSummary = () => {
     const endpoints = props.customProviders?.length ?? 0;
     const agents = agentCount();
@@ -268,7 +370,11 @@ export function ProviderModelPicker(props: ProviderModelPickerProps) {
   const endpointStatus = (): AgentProviderStatus => {
     const status = (harness: CustomProviderHarness) =>
       providerAvailability(props.agentStatus, props.modelOptions, harness, t);
-    const harnesses = [...new Set(customIds().values())];
+    // Hermes lists an endpoint's models under its own provider id (dani), not the endpoint's harness name.
+    const reported = props.modelOptions
+      .filter((option) => option.provider !== "acp" && isCustomEndpointModel(option.provider, option.id, customIds()))
+      .map((option) => option.provider);
+    const harnesses = [...new Set([...reported, ...customIds().values()])].filter(isCustomProviderHarness);
     const available = harnesses.find((harness) => status(harness).state === "available");
     return status(available ?? harnesses[0] ?? DEFAULT_CUSTOM_PROVIDER_HARNESS);
   };
@@ -298,10 +404,49 @@ export function ProviderModelPicker(props: ProviderModelPickerProps) {
     const account = accounts[index];
     return account ? { account, number: index + 1, name: providerAccountName(t, accounts, id) } : null;
   };
-  const entryModelOptions = (key: RailKey): ClientAgentModelOption[] => {
-    const shared = railModelOptions(railOf(key));
+  /** A Dani Model row is a route, not a model: it exists whether or not the harness has listed anything. */
+  const routeRow = (endpoint: string): PickerModel => {
+    const name = proxyEntryName(endpoint);
+    const stored = props.customProviders?.find((entry) => entry.id === endpoint);
+    const listed = props.modelOptions.find(
+      (option) =>
+        isCustomEndpointModel(option.provider, option.id, customIds()) && endpointOfModel(option.id) === endpoint,
+    );
+    const modelId = stored?.models[0]?.id ?? (listed ? wireModelId(listed.id) : FREE_AUTO_MODEL_ID);
+    const provider: AgentProviderId = listed && isKnownAgentProvider(listed.provider) ? listed.provider : "dani";
+    return {
+      id: `${ENDPOINT_KEY}${endpoint}:${modelId}`,
+      provider,
+      name,
+      service: name,
+      free: true,
+      variants: [],
+    };
+  };
+  const entryModelOptions = (key: RailKey): PickerModel[] => {
+    const all = railModelOptions(railOf(key));
+    const endpoint = endpointOfKey(key);
+    const isEndpointModel = (option: ClientAgentModelOption) =>
+      isCustomEndpointModel(option.provider, option.id, customIds());
+    // Each endpoint lists only its own models. The harness rail never lists them: it holds the free proxy models.
+    const shared = endpoint
+      ? all.filter((option) => isEndpointModel(option) && endpointOfModel(option.id) === endpoint)
+      : railOf(key) === CUSTOM_RAIL
+        ? all.filter((option) => option.provider === "acp")
+        : all.filter(
+            (option) =>
+              !isEndpointModel(option) &&
+              // Hermes is automatic inside Dani: no dump of every provider's models, only free ones.
+              ((option.provider !== "dani" && option.provider !== "hermes") ||
+                isFreeHarnessModel(option) ||
+                (option.provider === props.provider && option.id === props.value)),
+          );
+    // Each Dani Model entry is one fixed route. The row is built from the store, never from a loaded model list, so a
+    // cold or URL-keyed model cache cannot empty it.
+    if (isProxyEndpoint(endpoint) && endpoint !== null) return [routeRow(endpoint)];
     const own = entryAccount(key)?.account.models ?? [];
-    return own.length ? [...shared, ...own] : shared;
+    const sharedRows = pickerModels(shared, props.customProviders);
+    return own.length ? [...sharedRows, ...pickerModels(own, props.customProviders)] : sharedRows;
   };
   const entryStatus = (key: RailKey): AgentProviderStatus => {
     const status = railStatus(railOf(key));
@@ -317,10 +462,51 @@ export function ProviderModelPicker(props: ProviderModelPickerProps) {
       message: entry.account.message,
     };
   };
+  const inProxyGroup = (key: RailKey): boolean => key === GROUP_KEY || isProxyEndpoint(endpointOfKey(key));
+  const proxyEntryName = (id: string | null): string =>
+    id === FREE_PROXY_CLOUD_ENDPOINT ? t("provider.picker.modelTwo") : t("provider.picker.modelOne");
+  const endpointName = (id: string): string =>
+    isProxyEndpoint(id) || isRetiredProxyEndpoint(id)
+      ? proxyEntryName(id)
+      : displaySafe(
+          props.customProviders?.find((endpoint) => endpoint.id === id)?.name ?? id,
+          t("provider.picker.customEndpoint"),
+        );
+  const KeyMark = (markProps: { railKey: RailKey; rail: RailId; large?: boolean }) => {
+    // An endpoint key never falls back to the Custom sliders glyph: it gets its own brand or a monogram of its name.
+    const id = () => endpointOfKey(markProps.railKey);
+    return (
+      <Show when={id()} fallback={<ProviderMark provider={markProps.rail} large={markProps.large} />}>
+        {(endpointId) => (
+          <Show
+            when={!isProxyEndpoint(endpointId())}
+            fallback={<ProviderMark provider="dani" large={markProps.large} />}
+          >
+            <EndpointMark
+              endpoint={
+                props.customProviders?.find((candidate) => candidate.id === endpointId()) ?? {
+                  id: endpointId(),
+                  name: endpointName(endpointId()),
+                  baseUrl: "",
+                  hasApiKey: false,
+                  models: [],
+                }
+              }
+              large={markProps.large}
+            />
+          </Show>
+        )}
+      </Show>
+    );
+  };
   const entryName = (key: RailKey): string => {
+    const endpoint = endpointOfKey(key);
+    if (endpoint) return endpointName(endpoint);
     const entry = entryAccount(key);
     return entry ? `${railName(railOf(key), t)} · ${entry.name}` : railName(railOf(key), t);
   };
+  /** The panel title: the group name for the Dani Model routes, the entry name otherwise. */
+  const panelName = (key: RailKey): string => (inProxyGroup(key) ? t("provider.picker.groupModel") : entryName(key));
   const entryUsable = (key: RailKey): boolean => {
     if (key === activeKey()) return true;
     if (
@@ -335,10 +521,21 @@ export function ProviderModelPicker(props: ProviderModelPickerProps) {
     return providerUsable(status, props.runtimeStatuses?.[status.id]);
   };
   const [openedKeys, setOpenedKeys] = createSignal<readonly RailKey[]>([]);
+  // Dani Model is one rail entry holding the two fixed routes, Model 1 and Model 2.
+  const modelKeys = (): RailKey[] => {
+    const ids = new Set((props.customProviders ?? []).map((endpoint) => endpoint.id));
+    return PROXY_ENDPOINTS.filter((id) => ids.has(id)).map((id): RailKey => `${ENDPOINT_KEY}${id}`);
+  };
+  const flatRowOption = (key: RailKey): PickerModel | undefined => {
+    const endpoint = endpointOfKey(key);
+    return isProxyEndpoint(endpoint) && endpoint ? routeRow(endpoint) : entryModelOptions(key)[0];
+  };
   const visibleKeys = createMemo<RailKey[]>(
     () => {
       const listed = open() ? openedKeys() : [];
-      const usable = railKeys().filter((key) => entryUsable(key) || listed.includes(key));
+      const usable = railKeys().filter(
+        (key) => inProxyGroup(key) || RAIL_PROVIDERS.includes(railOf(key)) || entryUsable(key) || listed.includes(key),
+      );
       return usable.length ? usable : railKeys();
     },
     { equals: (previous, next) => previous.length === next.length && previous.every((key, i) => key === next[i]) },
@@ -359,19 +556,33 @@ export function ProviderModelPicker(props: ProviderModelPickerProps) {
   const sourceSummary = (key: RailKey, status: AgentProviderStatus): string | undefined => {
     const rail = railOf(key);
     const source = status.modelSource;
-    if (rail === CUSTOM_RAIL || key !== rail || status.state !== "available" || !source) return undefined;
+    if (rail === CUSTOM_RAIL || isHarnessRail(rail) || key !== rail || status.state !== "available" || !source) {
+      return undefined;
+    }
     const cli = agentProviderCliName(rail);
     return source.kind === "provider"
       ? t("provider.picker.modelSourceProvider", { name: source.name, cli })
       : t("provider.picker.modelSourceCatalog", { cli });
   };
+  // Never the address: the heading names the route and how many models it lists.
+  const endpointSummary = (id: string): string =>
+    isProxyEndpoint(id)
+      ? t("provider.picker.freeProxyReady")
+      : t("provider.picker.endpointModels", {
+          count: props.customProviders?.find((endpoint) => endpoint.id === id)?.models.length ?? 0,
+        });
   const railSummary = (key: RailKey, status: AgentProviderStatus): string => {
+    const endpoint = endpointOfKey(key);
+    if (endpoint) return endpointSummary(endpoint);
     const rail = railOf(key);
     return rail === CUSTOM_RAIL
       ? customSummary()
       : (sourceSummary(key, status) ?? poolSummary(key, status) ?? providerSummary(rail, status, text));
   };
   const railHeadingSummary = (key: RailKey, status: AgentProviderStatus): string => {
+    const endpoint = endpointOfKey(key);
+    if (endpoint)
+      return status.state === "available" ? endpointSummary(endpoint) : providerStatusLabel(status.state, t);
     const rail = railOf(key);
     if (rail !== CUSTOM_RAIL)
       return sourceSummary(key, status) ?? poolSummary(key, status) ?? providerHeadingSummary(rail, status, text);
@@ -473,7 +684,8 @@ export function ProviderModelPicker(props: ProviderModelPickerProps) {
       setNow(Date.now());
       setOpenedKeys(untrack(() => railKeys().filter(entryUsable)));
       const key = activeKey();
-      setRailProvider(visibleKeys().includes(key) ? key : (visibleKeys()[0] ?? CUSTOM_RAIL));
+      const openOn = inProxyGroup(key) && visibleKeys().includes(GROUP_KEY) ? GROUP_KEY : key;
+      setRailProvider(visibleKeys().includes(openOn) ? openOn : (visibleKeys()[0] ?? CUSTOM_RAIL));
       setSearch("");
       setQueuedEffort(undefined);
     }
@@ -481,7 +693,8 @@ export function ProviderModelPicker(props: ProviderModelPickerProps) {
   }
 
   function selectModel(option: PickerModel, accountId: string | null, key: RailKey): void {
-    if (props.disabled || !modelAvailable(option) || workspaceOnlyBlocked(option)) return;
+    const isRoute = isProxyEndpoint(endpointOfModel(option.id));
+    if (props.disabled || (!isRoute && !modelAvailable(option)) || workspaceOnlyBlocked(option)) return;
     if (!showsReasoningEffort() && !option.variants.length) setOpen(false);
     const queued = queuedEffort();
     setQueuedEffort(undefined);
@@ -502,6 +715,10 @@ export function ProviderModelPicker(props: ProviderModelPickerProps) {
     props.onChange(option.id, option.provider, account, effort);
   }
 
+  function selectDaniModel(): void {
+    if (modelKeys().length > 0) selectRailProvider(GROUP_KEY);
+  }
+
   function selectRailProvider(provider: RailKey): void {
     setRailProvider(provider);
     setSearch("");
@@ -518,8 +735,23 @@ export function ProviderModelPicker(props: ProviderModelPickerProps) {
   };
   const foreignModelName = () =>
     props.modelOptions.find((model) => model.provider === props.foreignProvider && model.id === props.value)?.name;
-  const triggerModelName = () =>
-    displayModelName(props.foreignProvider === undefined ? selectedModel()?.name : foreignModelName(), props.value);
+  const isFreeAutoValue = (): boolean => proxyRouteOfValue() !== null;
+  const triggerRailName = (): string =>
+    isFreeAutoValue()
+      ? t("provider.picker.groupModel")
+      : activeProvider() === CUSTOM_RAIL && endpointOfKey(activeKey())
+        ? entryName(activeKey())
+        : railName(activeProvider(), t);
+  const triggerModelName = () => {
+    const route = proxyRouteOfValue();
+    const endpoint = endpointOfModel(props.value);
+    if (route) return proxyEntryName(route);
+    const name = props.foreignProvider === undefined ? selectedModel()?.name : foreignModelName();
+    const shown = name
+      ? displayModelName(name, props.value)
+      : friendlyModelId(props.value, t("provider.picker.freeProxy"));
+    return displaySafe(shown, endpoint ? entryName(`${ENDPOINT_KEY}${endpoint}`) : t("provider.picker.freeProxy"));
+  };
   const field = () => props.variant === "field";
   const showsReasoningEffort = () => props.reasoningEffort !== undefined && props.onReasoningEffortChange !== undefined;
   const selectedHasVariants = createMemo(
@@ -567,9 +799,14 @@ export function ProviderModelPicker(props: ProviderModelPickerProps) {
   const triggerShownName = () => {
     const fullName = triggerModelName();
     const model = splitServiceName(props.provider, fullName).name;
-    const name = !field() && activeProvider() === "opencode" && model.trim() ? model : fullName;
-    const prefix = `${railName(activeProvider(), t)} `;
-    return !field() && triggerAccount() && name.startsWith(prefix) ? name.slice(prefix.length) || name : name;
+    const name = !field() && model.trim() ? model : fullName;
+    // The trigger names the model, never the provider: a stored name that leads with the rail is trimmed either way.
+    const rail = triggerRailName();
+    const withoutRail = name.startsWith(`${rail} · `) ? name.slice(rail.length + 3) : name;
+    const prefix = `${rail} `;
+    return !field() && triggerAccount() && withoutRail.startsWith(prefix)
+      ? withoutRail.slice(prefix.length) || withoutRail
+      : withoutRail;
   };
   const triggerPool = () =>
     props.foreignProvider === undefined && railPool(props.provider) !== null && currentAccount() === null;
@@ -601,7 +838,7 @@ export function ProviderModelPicker(props: ProviderModelPickerProps) {
               ? t("provider.picker.updateToUse", { name: foreignProviderName() ?? "" })
               : props.disabled
                 ? props.disabledReason
-                : `${railName(activeProvider(), t)} · ${triggerSummary()}`
+                : `${triggerRailName()} · ${triggerSummary()}`
           }
           onKeyDown={(event: KeyboardEvent) => {
             if (event.key !== "ArrowDown") return;
@@ -624,7 +861,7 @@ export function ProviderModelPicker(props: ProviderModelPickerProps) {
                       when={props.foreignProvider === undefined}
                       fallback={<ProviderLogo provider="unknown" class="provider-model-mark" />}
                     >
-                      <ProviderMark provider={provider()} />
+                      <KeyMark railKey={activeKey()} rail={provider()} />
                     </Show>
                   </span>
                 );
@@ -687,7 +924,30 @@ export function ProviderModelPicker(props: ProviderModelPickerProps) {
           >
             <div class="provider-model-rail">
               <Tabs.List class="provider-model-rail-tabs" aria-label={t("provider.picker.providers")}>
-                <For each={visibleKeys()}>
+                <Show when={modelKeys().length > 0}>
+                  <Tooltip.Root {...RAIL_TOOLTIP}>
+                    <Tooltip.Trigger as="div" class="provider-model-rail-tooltip-trigger">
+                      <Tabs.Trigger
+                        ref={(element) => providerButtons.set(GROUP_KEY, element)}
+                        value={GROUP_KEY}
+                        class={[
+                          "provider-model-rail-button",
+                          { "provider-model-rail-button-selected": inProxyGroup(railProvider()) },
+                        ]}
+                        aria-label={t("provider.picker.groupModel")}
+                        onClick={() => selectDaniModel()}
+                      >
+                        <ProviderMark provider="dani" large />
+                      </Tabs.Trigger>
+                    </Tooltip.Trigger>
+                    <Tooltip.Portal>
+                      <Tooltip.Content class="provider-model-rail-tooltip">
+                        <strong>{t("provider.picker.groupModel")}</strong>
+                      </Tooltip.Content>
+                    </Tooltip.Portal>
+                  </Tooltip.Root>
+                </Show>
+                <For each={visibleKeys().filter((candidate) => !inProxyGroup(candidate))}>
                   {(key) => {
                     const provider = railOf(key);
                     const account = () => entryAccount(key);
@@ -730,7 +990,7 @@ export function ProviderModelPicker(props: ProviderModelPickerProps) {
                               if (next) providerButtons.get(next)?.focus();
                             }}
                           >
-                            <ProviderMark provider={provider} large />
+                            <KeyMark railKey={key} rail={provider} large />
                             <Show when={account()}>
                               {(entry) => (
                                 <span class="provider-model-rail-account" aria-hidden="true">
@@ -787,7 +1047,11 @@ export function ProviderModelPicker(props: ProviderModelPickerProps) {
             </div>
 
             <For each={visibleKeys()}>
-              {(key) => {
+              {(tabKey) => {
+                // The group tab paints once; everything inside it works on the route the current value points at.
+                const key = inProxyGroup(tabKey)
+                  ? (activeRouteKey() ?? `${ENDPOINT_KEY}${FREE_PROXY_ENDPOINT}`)
+                  : tabKey;
                 const provider = railOf(key);
                 const account = () => entryAccount(key);
                 const accountId = () => {
@@ -795,10 +1059,9 @@ export function ProviderModelPicker(props: ProviderModelPickerProps) {
                   return id && id !== DEFAULT_PROVIDER_ACCOUNT_ID ? id : null;
                 };
                 const status = () => entryStatus(key);
-                const models = createMemo(() => pickerModels(entryModelOptions(key), props.customProviders));
-                const endpointModelsElsewhere = () =>
-                  provider !== CUSTOM_RAIL &&
-                  railModelOptions(CUSTOM_RAIL).some((option) => option.provider === provider);
+                const models = createMemo(() => entryModelOptions(key));
+                // Endpoint models have their own entries, so a harness rail never points to Custom.
+                const endpointModelsElsewhere = () => false;
                 const [showOlder, setShowOlder] = createSignal(false);
                 const olderExpanded = () => (showOlder() ? "true" : "false");
                 const selected = createMemo(() =>
@@ -903,7 +1166,8 @@ export function ProviderModelPicker(props: ProviderModelPickerProps) {
                   () => ({ groups: groups(), older: olderGroups(), active: railProvider(), open: open() }),
                   () => fades.remeasure(),
                 );
-                const available = () => status().state === "available";
+                // A Dani Model route is usable on its own: it does not wait on the provider listing anything.
+                const available = () => inProxyGroup(key) || status().state === "available";
                 const modelEnabled = (model: PickerModel) =>
                   modelAvailable(model) && (accountId() === null || available()) && !workspaceOnlyBlocked(model);
                 const effortLocked = () => !available();
@@ -1038,9 +1302,9 @@ export function ProviderModelPicker(props: ProviderModelPickerProps) {
                 };
                 return (
                   <Tabs.Content
-                    value={key}
+                    value={tabKey}
                     class="provider-model-panel"
-                    aria-label={t("provider.picker.models", { name: entryName(key) })}
+                    aria-label={t("provider.picker.models", { name: panelName(tabKey) })}
                   >
                     <div class="provider-model-heading">
                       <div
@@ -1049,7 +1313,7 @@ export function ProviderModelPicker(props: ProviderModelPickerProps) {
                           { "provider-model-heading-limited": Boolean(headingSpent()) },
                         ]}
                       >
-                        <strong>{entryName(key)}</strong>
+                        <strong>{panelName(key)}</strong>
                         <Show when={headingSpent()}>
                           {(window) => (
                             <Badge as="small" variant="destructive-light" class="provider-model-limit">
@@ -1063,7 +1327,14 @@ export function ProviderModelPicker(props: ProviderModelPickerProps) {
                             : railHeadingSummary(key, status())}
                         </span>
                       </div>
-                      <Show when={provider === CUSTOM_RAIL && !props.onManageProviders && props.onAddCustomProvider}>
+                      <Show
+                        when={
+                          !inProxyGroup(key) &&
+                          provider === CUSTOM_RAIL &&
+                          !props.onManageProviders &&
+                          props.onAddCustomProvider
+                        }
+                      >
                         <Button
                           type="button"
                           size="xs"
@@ -1078,6 +1349,30 @@ export function ProviderModelPicker(props: ProviderModelPickerProps) {
                         </Button>
                       </Show>
                     </div>
+                    <Show when={inProxyGroup(key)}>
+                      <fieldset
+                        class="provider-model-fixed"
+                        aria-label={t("provider.picker.models", { name: t("provider.picker.groupModel") })}
+                      >
+                        <For each={modelKeys()}>
+                          {(rowKey) => (
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              class="provider-model-fixed-row"
+                              aria-pressed={rowKey === key ? "true" : "false"}
+                              disabled={props.disabled || !flatRowOption(rowKey)}
+                              onClick={() => {
+                                const choice = flatRowOption(rowKey);
+                                if (choice) selectModel(choice, null, rowKey);
+                              }}
+                            >
+                              <span class="provider-model-fixed-name">{entryName(rowKey)}</span>
+                            </Button>
+                          )}
+                        </For>
+                      </fieldset>
+                    </Show>
                     <Show when={usageWindows().length > 0}>
                       <section class="provider-model-usage" aria-label={t("account.usage.title")}>
                         <strong>{t("account.usage.title")}</strong>
@@ -1137,145 +1432,148 @@ export function ProviderModelPicker(props: ProviderModelPickerProps) {
                         {t("provider.picker.workspaceOnlyUnavailable")}
                       </div>
                     </Show>
-                    <Show when={provider === CUSTOM_RAIL && groups().length > 0 && endpointsWaiting()}>
-                      <div class="provider-model-empty" role="status">
-                        {t("provider.picker.customPending")}
-                      </div>
+                    <Show when={!isProxyEndpoint(endpointOfKey(key))}>
+                      <Input
+                        class="provider-model-search"
+                        aria-label={t("provider.picker.search")}
+                        placeholder={t("provider.picker.search")}
+                        value={search()}
+                        onValueChange={setSearch}
+                      />
                     </Show>
-                    <Input
-                      class="provider-model-search"
-                      aria-label={t("provider.picker.search")}
-                      placeholder={t("provider.picker.search")}
-                      value={search()}
-                      onValueChange={setSearch}
-                    />
-                    <div class={["provider-model-scroll", fades.classes()]} ref={fades.bind} onScroll={fades.measure}>
-                      <Show
-                        when={groups().length > 0}
-                        fallback={
-                          <Show when={available()}>
-                            <div class="provider-model-empty" role="status">
-                              <Show
-                                when={provider === CUSTOM_RAIL && (!search().trim() || endpointsWaiting())}
-                                fallback={
-                                  <Show
-                                    when={!search().trim() && endpointModelsElsewhere()}
-                                    fallback={
-                                      search().trim() ? (
-                                        provider === "openrouter" ? (
-                                          t("provider.picker.openrouterNoMatches")
-                                        ) : (
-                                          t("provider.picker.noMatches")
-                                        )
-                                      ) : // Meta sends a signed-in Muse account an empty list where Muse is not offered (#5983).
-                                      provider === "muse" ? (
-                                        t("provider.picker.museNoModels")
-                                      ) : (
-                                        <>
-                                          <span>{t("provider.picker.noModels", { name: railName(provider, t) })}</span>
-                                          <Show when={props.onManageProviders}>
-                                            {(manageProviders) => (
-                                              <Button
-                                                type="button"
-                                                size="xs"
-                                                variant="outline"
-                                                onClick={() => {
-                                                  trigger?.focus({ preventScroll: true });
-                                                  setOpen(false);
-                                                  if (trigger) manageProviders()(trigger);
-                                                }}
-                                              >
-                                                {t("provider.picker.openProviderSettings", {
-                                                  name: railName(provider, t),
-                                                })}
-                                              </Button>
-                                            )}
-                                          </Show>
-                                        </>
-                                      )
-                                    }
-                                  >
-                                    <span>
-                                      {t("provider.picker.endpointModelsInCustom", { name: railName(provider, t) })}
-                                    </span>
-                                    <Button
-                                      type="button"
-                                      size="xs"
-                                      variant="outline"
-                                      onClick={() => {
-                                        const custom = providerButtons.get(CUSTOM_RAIL);
-                                        selectRailProvider(CUSTOM_RAIL);
-                                        custom?.focus({ preventScroll: true });
-                                        queueMicrotask(() => custom?.focus({ preventScroll: true }));
-                                      }}
-                                    >
-                                      {t("provider.picker.showCustomModels")}
-                                    </Button>
-                                  </Show>
-                                }
-                              >
+                    <Show when={!inProxyGroup(key)}>
+                      <div class={["provider-model-scroll", fades.classes()]} ref={fades.bind} onScroll={fades.measure}>
+                        <Show
+                          when={groups().length > 0}
+                          fallback={
+                            <Show when={available()}>
+                              <div class="provider-model-empty" role="status">
                                 <Show
-                                  when={props.customProviders?.length && endpointsRead()}
+                                  when={provider === CUSTOM_RAIL && (!search().trim() || endpointsWaiting())}
                                   fallback={
-                                    <span>
-                                      {props.customProviders?.length
-                                        ? t("provider.picker.customPending")
-                                        : t("provider.picker.customEmpty")}
-                                    </span>
-                                  }
-                                >
-                                  <span>
-                                    {t("provider.picker.customUnlisted", { name: railName(endpointStatus().id, t) })}
-                                  </span>
-                                  <Show when={props.onManageProviders}>
-                                    {(manageProviders) => (
+                                    <Show
+                                      when={!search().trim() && endpointModelsElsewhere()}
+                                      fallback={
+                                        search().trim() ? (
+                                          provider === "openrouter" ? (
+                                            t("provider.picker.openrouterNoMatches")
+                                          ) : (
+                                            t("provider.picker.noMatches")
+                                          )
+                                        ) : // Meta sends a signed-in Muse account an empty list where Muse is not offered (#5983).
+                                        provider === "muse" ? (
+                                          t("provider.picker.museNoModels")
+                                        ) : (
+                                          <>
+                                            <span>
+                                              {t("provider.picker.noModels", { name: railName(provider, t) })}
+                                            </span>
+                                            <Show when={props.onManageProviders}>
+                                              {(manageProviders) => (
+                                                <Button
+                                                  type="button"
+                                                  size="xs"
+                                                  variant="outline"
+                                                  onClick={() => {
+                                                    trigger?.focus({ preventScroll: true });
+                                                    setOpen(false);
+                                                    if (trigger) manageProviders()(trigger);
+                                                  }}
+                                                >
+                                                  {t("provider.picker.openProviderSettings", {
+                                                    name: railName(provider, t),
+                                                  })}
+                                                </Button>
+                                              )}
+                                            </Show>
+                                          </>
+                                        )
+                                      }
+                                    >
+                                      <span>
+                                        {t("provider.picker.endpointModelsInCustom", { name: railName(provider, t) })}
+                                      </span>
                                       <Button
                                         type="button"
                                         size="xs"
                                         variant="outline"
                                         onClick={() => {
-                                          trigger?.focus({ preventScroll: true });
-                                          setOpen(false);
-                                          if (trigger) manageProviders()(trigger);
+                                          const custom = providerButtons.get(CUSTOM_RAIL);
+                                          selectRailProvider(CUSTOM_RAIL);
+                                          custom?.focus({ preventScroll: true });
+                                          queueMicrotask(() => custom?.focus({ preventScroll: true }));
                                         }}
                                       >
-                                        {t("provider.picker.editEndpoints")}
+                                        {t("provider.picker.showCustomModels")}
                                       </Button>
-                                    )}
+                                    </Show>
+                                  }
+                                >
+                                  <Show
+                                    when={props.customProviders?.length && endpointsRead()}
+                                    fallback={
+                                      <Show when={!props.customProviders?.length}>
+                                        <span>{t("provider.picker.customEmpty")}</span>
+                                      </Show>
+                                    }
+                                  >
+                                    <span>
+                                      {props.customProviders?.some((endpoint) => !endpoint.hasApiKey)
+                                        ? t("provider.picker.customNoKey")
+                                        : t("provider.picker.customUnlisted", {
+                                            name: railName(endpointStatus().id, t),
+                                          })}
+                                    </span>
+                                    <Show when={props.onManageProviders}>
+                                      {(manageProviders) => (
+                                        <Button
+                                          type="button"
+                                          size="xs"
+                                          variant="outline"
+                                          onClick={() => {
+                                            trigger?.focus({ preventScroll: true });
+                                            setOpen(false);
+                                            if (trigger) manageProviders()(trigger);
+                                          }}
+                                        >
+                                          {t("provider.picker.editEndpoints")}
+                                        </Button>
+                                      )}
+                                    </Show>
                                   </Show>
                                 </Show>
-                              </Show>
-                            </div>
-                          </Show>
-                        }
-                      >
-                        {modelList({
-                          label: t("provider.picker.models", { name: railName(provider, t) }),
-                          groups: groups(),
-                        })}
-                        <Show when={folds()}>
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            class="provider-model-option provider-model-older"
-                            aria-expanded={olderExpanded()}
-                            onClick={() => setShowOlder((shown) => !shown)}
-                          >
-                            <span class="provider-model-option-name">
-                              <span>{t("provider.picker.olderModels")}</span>
-                              <small>{older().length}</small>
-                            </span>
-                            <ChevronDownIcon />
-                          </Button>
-                        </Show>
-                        <Show when={olderGroups().length > 0}>
+                              </div>
+                            </Show>
+                          }
+                        >
                           {modelList({
-                            label: t("provider.picker.olderModelsList", { name: railName(provider, t) }),
-                            groups: olderGroups(),
+                            label: t("provider.picker.models", { name: railName(provider, t) }),
+                            groups: groups(),
                           })}
+                          <Show when={folds()}>
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              class="provider-model-option provider-model-older"
+                              aria-expanded={olderExpanded()}
+                              onClick={() => setShowOlder((shown) => !shown)}
+                            >
+                              <span class="provider-model-option-name">
+                                <span>{t("provider.picker.olderModels")}</span>
+                                <small>{older().length}</small>
+                              </span>
+                              <ChevronDownIcon />
+                            </Button>
+                          </Show>
+                          <Show when={olderGroups().length > 0}>
+                            {modelList({
+                              label: t("provider.picker.olderModelsList", { name: railName(provider, t) }),
+                              groups: olderGroups(),
+                            })}
+                          </Show>
                         </Show>
-                      </Show>
-                    </div>
+                      </div>
+                    </Show>
                     <Show when={effortOptions().length > 0}>
                       <div class="provider-model-effort">
                         <span>{t("provider.picker.effort")}</span>
@@ -1395,6 +1693,14 @@ function pickerModelKey(model: PickerModel): string {
   return `${model.provider}:${model.id}`;
 }
 
+function endpointOfKey(key: RailKey): string | null {
+  return key.startsWith(ENDPOINT_KEY) ? key.slice(ENDPOINT_KEY.length) : null;
+}
+
+function endpointOfModel(modelId: string | null | undefined): string | null {
+  return endpointIdOfModel(modelId);
+}
+
 function railOf(key: RailKey): RailId {
   const rail = key.split(":", 1)[0];
   return PROVIDERS.find((candidate) => candidate === rail) ?? CUSTOM_RAIL;
@@ -1404,8 +1710,15 @@ function wireProvider(rail: RailId): AgentProviderId {
   return rail === CUSTOM_RAIL ? "opencode" : rail;
 }
 
+/** The picker is for choosing models: the harness rails show as the free proxy, never by harness name. */
+function isHarnessRail(rail: RailId): boolean {
+  return rail === "dani" || rail === "hermes";
+}
+
 function railName(rail: RailId, t: AppTranslate): string {
-  return rail === CUSTOM_RAIL ? t("provider.picker.custom") : agentProviderName(rail);
+  if (rail === CUSTOM_RAIL) return t("provider.picker.custom");
+  if (rail === "codex") return t("provider.picker.railCodex");
+  return isHarnessRail(rail) ? t("provider.picker.freeProxy") : agentProviderName(rail);
 }
 
 function railDefaultModel(rail: RailId): AgentModelId | null {
@@ -1413,6 +1726,11 @@ function railDefaultModel(rail: RailId): AgentModelId | null {
 }
 
 function providerSummary(provider: AgentProviderId, status: AgentProviderStatus, text: PickerText): string {
+  if (isHarnessRail(provider)) {
+    return status.state === "available"
+      ? text.t("provider.picker.freeProxyReady")
+      : providerStatusLabel(status.state, text.t);
+  }
   if (status.state === "available") {
     return status.version
       ? `${status.version} (${agentProviderCliName(provider)})`
@@ -1509,6 +1827,24 @@ const CLAUDE_EFFORT_LEVELS: AgentReasoningEffort[] = ["low", "medium", "high", "
 
 export function reasoningLabel(effort: AgentReasoningEffort, t: AppTranslate = currentText().t): string {
   return t(REASONING_LABEL[effort]);
+}
+
+/** A custom endpoint gets the logo of its own brand, or a monogram of its name. Never the app's mark. */
+function EndpointMark(props: { endpoint: CustomProviderSummary; large?: boolean }) {
+  const classes = () => cx("provider-model-mark", props.large && "provider-model-mark-large");
+  const brand = () => endpointBrand(props.endpoint);
+  return (
+    <Show
+      when={brand()}
+      fallback={
+        <span class={cx(classes(), "provider-model-monogram")} aria-hidden="true">
+          {endpointMonogram(props.endpoint.name)}
+        </span>
+      }
+    >
+      {(variant) => <ProviderLogo provider={variant()} class={classes()} />}
+    </Show>
+  );
 }
 
 function ProviderMark(props: { provider: RailId; large?: boolean }) {

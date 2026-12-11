@@ -47,7 +47,7 @@ export const messages = {
   "onboarding.provider.devinAccount": "De nombreux modèles avec un compte Devin",
   "onboarding.provider.copilotAccount": "De nombreux modèles avec un forfait Copilot",
   "onboarding.provider.mistralAccount": "Les modèles Mistral avec un compte Mistral",
-  "onboarding.provider.hermesNous": "Forfait Nous Portal ou votre configuration Hermes",
+  "onboarding.provider.hermesNous": "Forfait Nous Portal ou votre configuration Dani",
   "onboarding.provider.inceptionKey": "Modèles Mercury avec une clé d’API Inception",
   "onboarding.provider.deepseekKey": "Modèles DeepSeek avec une clé d’API DeepSeek",
   "onboarding.provider.openrouterKey": "De nombreux modèles avec une clé d’API OpenRouter",

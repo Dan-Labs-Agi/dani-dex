@@ -266,6 +266,7 @@ import type { ReviewSkill } from "./agent/memory-review-prompt";
 import { MessageDeletion } from "./agent/message-deletion";
 import { MessagePins } from "./agent/message-pins";
 import {
+  creationChoice,
   creationModel,
   developmentDefaultsApply,
   type ModelChoice,
@@ -310,8 +311,11 @@ import { buildRuntimeSnapshot } from "./agent/runtime-snapshot";
 import type { ScreenCaptureHost } from "./agent/screen-capture";
 import { SessionSettings } from "./agent/session-settings";
 import { SIDE_QUESTION_CHAT_MESSAGES, sideQuestionPrompt } from "./agent/side-question";
+import { threadToSteerAfterStart } from "./agent/steer-after-start";
 import type { AgentSidebar } from "./agent/sidebar-tools";
 import type { SkillLearner } from "./agent/skill-learning";
+import { routedSkillLine } from "./agent/skill-router";
+import type { SkillRouter } from "./agent/skill-router-service";
 import type { LocalSkillTools } from "./agent/skill-tools";
 import {
   agentProviderAccount,
@@ -493,6 +497,8 @@ export interface AgentServiceOptions {
   saveInstalledCliChoice?: (provider: AgentProvider, installed: boolean) => Effect.Effect<void, AgentLifecycleFailed>;
   localSkillTools?: (() => LocalSkillTools) | undefined;
   reviewSkills?: ((agentId: string) => Effect.Effect<readonly ReviewSkill[], unknown>) | undefined;
+  /** Picks the skill that fits a user message. Without it, no skill is routed. */
+  skillRouter?: SkillRouter | undefined;
   reviewSkillsFull?: ((agentId: string) => Effect.Effect<boolean, unknown>) | undefined;
   skillLearning?: (() => SkillLearningMode) | undefined;
   userBrowsing?: Pick<UserBrowsingLog, "pending" | "reviewed" | "forgetAgent"> | undefined;
@@ -1872,6 +1878,24 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
         tagReferences: (agentId, threadId) => this.#tagReferences(agentId, threadId),
         liveVoiceRelayed: (deliveryId) => this.#liveVoiceRelayed.get(deliveryId) ?? null,
         fromChrome: (deliveryId) => this.#fromChrome.has(deliveryId),
+        ...(options.skillRouter
+          ? {
+              skillRoute: (agentId: string, text: string) =>
+                options.skillRouter?.route(agentId, text).pipe(
+                  Effect.map((decision) =>
+                    decision?.chosen
+                      ? {
+                          line: routedSkillLine(decision.chosen),
+                          skillId: decision.chosen.skill.id.includes(":")
+                            ? decision.chosen.skill.slug
+                            : decision.chosen.skill.id,
+                          name: decision.chosen.skill.name,
+                        }
+                      : null,
+                  ),
+                ) ?? Effect.succeed(null),
+            }
+          : {}),
         isStopping: () => this.#stopping,
         isDeleting: (agentId) => this.#removal.deleting().has(agentId),
         servesModel: (model, provider, configRevision) => this.#endpoints.servesClient(model, provider, configRevision),
@@ -3430,7 +3454,7 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
       yield* this.#providers.ensureProvider(provider);
       if (this.#stopping) return yield* failed(sourceText("error.backend.shuttingDown"));
       if (this.#profileClients.busy()) return yield* failed(sourceText("error.workflow.modelBusy"));
-      const models = this.#endpoints.available().filter((model) => model.provider === provider);
+      const models = this.#providers.listMediaModels().filter((model) => model.provider === provider);
       const model =
         models.find((candidate) => candidate.id === agentProviderDescriptor(provider).defaultModel) ??
         startingModel(provider, models, this.#preference());
@@ -3667,7 +3691,10 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
       .runExclusive(() =>
         Effect.gen({ self: this }, function* () {
           const requested = yield* lifecycleStep("select requested model", () =>
-            creationModel(input, this.#endpoints.available(), this.#providers.status().providers),
+            creationChoice(input, this.#endpoints.available(), this.#providers.status().providers ?? [], this.#preference(), {
+              developmentDefaults: this.#developmentDefaults,
+              providerAvailable: (provider) => this.#providerAvailable(provider),
+            }),
           );
           if (requested) {
             yield* lifecycleStep("check provider switch", () => this.#providers.requireProviderOn(requested.provider));
@@ -4639,6 +4666,10 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
   #usageLimitBackup(agentId: string, startedWork = false): AgentModelChoice | undefined {
     const agent = this.#store.get(agentId);
     if (!agent?.backupModels || (!agent.backupModels.automatic && !startedWork)) return undefined;
+    // A Dani free route never fails over on its own. A backup model is written into the agent record, so one
+    // failed turn used to convert the agent to another provider's model for good, and every later turn answered
+    // as that model with nothing on screen saying so. The turn fails instead and the agent keeps its own model.
+    if (isDaniRouteModel(agent.model)) return undefined;
     return this.#readyBackup(agent);
   }
 
@@ -4850,8 +4881,12 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
     spent: boolean,
   ): void {
     const joined = agentModelChoice(agent);
+    // Free route to free route changes nothing the person can see, so there is nothing to announce.
+    if (left !== undefined && /dani[-/]auto$/iu.test(left.model) && /dani[-/]auto$/iu.test(joined.model)) return;
     const accountOnly = left !== undefined && left.provider === joined.provider && left.model === joined.model;
     const name = (choice: AgentModelChoice, email: boolean) => {
+      // The free route is one fixed row for people: never its endpoint or raw model id.
+      if (/dani[-/]auto$/iu.test(choice.model)) return sourceText("status.provider.freeRouteName");
       const model =
         this.#agentModels(choice).find((option) => option.provider === choice.provider && option.id === choice.model)
           ?.name ?? choice.model;
@@ -7322,18 +7357,36 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
     const notSteered = <Reason extends AgentMessageSteer>(reason: Reason) => afterSteer.pipe(Effect.as(reason));
     const steerTurnId = this.#turnToSteer(agent.id, task?.taskId ?? null, snapshot);
     const steers = (agent.busyMessageMode ?? this.#busyMessageMode()) === "steer";
+    logger.info("A message sent while the agent works is checked for steering.", {
+      agentId: agent.id,
+      provider: providerForAgent(agent),
+      activeTurnId: snapshot.activeTurnId,
+      steerTurnId,
+      mode: agent.busyMessageMode ?? this.#busyMessageMode(),
+      providerSteers: agentSteersTurns(
+        { provider: providerForAgent(agent), model: agent.model },
+        this.#endpoints.available(),
+      ),
+    });
     if (!steerTurnId) {
-      if (
-        explain &&
-        steers &&
-        snapshot.activeTurnId === null &&
-        snapshot.threadId &&
-        this.#mailbox.laneActive(agent.id, task?.taskId ?? null)
-      )
+      const waitThreadId = threadToSteerAfterStart({
+        explain,
+        steers,
+        activeTurnId: snapshot.activeTurnId,
+        snapshotThreadId: snapshot.threadId,
+        agentThreadId: agent.threadId,
+        laneActive: this.#mailbox.laneActive(agent.id, task?.taskId ?? null),
+      });
+      logger.info("A follow-up arrived before the turn id existed.", {
+        agentId: agent.id,
+        deliveryId,
+        waitsForTurnStart: waitThreadId !== null,
+      });
+      if (waitThreadId)
         this.#steersAfterTurnStart.set(deliveryId, {
           agentId: agent.id,
           taskId: task?.taskId ?? null,
-          threadId: snapshot.threadId,
+          threadId: waitThreadId,
         });
       return yield* notSteered(null);
     }
@@ -7985,6 +8038,11 @@ const MODEL_SWITCH_TEXT = {
   "provider-error": "status.agent.modelSwitchedForError",
   "provider-error-ended": "status.agent.modelReturnedAfterError",
 } as const;
+
+/** A model id on one of the Dani free routes: "custom:dani-free:<model>", "custom:dani-auto", "dani-free/...". */
+export function isDaniRouteModel(model: string | null | undefined): boolean {
+  return typeof model === "string" && /dani[-/:](?:free|auto)/iu.test(model);
+}
 
 function agentModelChoice(agent: AgentSummary): AgentModelChoice {
   return {

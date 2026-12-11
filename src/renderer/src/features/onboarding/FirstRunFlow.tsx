@@ -29,6 +29,8 @@ export interface FirstRunFlowProps extends SetupProviderProps {
   onOpenServer?: (serverId: string, provider: AgentProviderId) => Promise<boolean>;
 }
 
+const FIRST_RUN_RUNTIMES: readonly AgentProviderId[] = ["opencode", "kilocode", "hermes"];
+
 const TEAM_SIZE = 7;
 const TERMS_URL = "https://dani.danlab.dev/terms";
 const PRIVACY_URL = "https://dani.danlab.dev/privacy";
@@ -76,6 +78,9 @@ export function FirstRunFlow(props: FirstRunFlowProps) {
   const computerAvatar = createOnboardingAvatarVariant(onboardingSessionSeed(), "computer");
   const team = createOnboardingTeam(onboardingSessionSeed(), TEAM_SIZE);
   let freeDownloadRequested = false;
+  // Runtimes a first-run user needs before any model can answer: the free route's two engines and Dani's
+  // own harness. A new user should never meet a download list or a "not installed" refusal for these.
+  const warmRequested = new Set<AgentProviderId>();
   let freeStartRequested = false;
 
   const stepsFor = (path: FirstRunPath): FirstRunStep[] => {
@@ -104,6 +109,25 @@ export function FirstRunFlow(props: FirstRunFlowProps) {
       if (!missing || freeDownloadRequested) return;
       freeDownloadRequested = true;
       untrack(() => void Promise.resolve(props.onDownloadProvider?.(FREE_PROVIDER)).catch(() => undefined));
+    },
+  );
+
+  // A runtime with no status at all is missing, not ready: the Dani runtime reports nothing until something
+  // asks for it, and reading that silence as "ready" is why the one install that mattered was never started.
+  const runtimeMissing = (id: AgentProviderId) => {
+    const phase = option(id)?.runtimeStatus?.phase ?? props.providerRuntimeStatuses?.[id]?.phase;
+    return phase === undefined || phase === "not-downloaded";
+  };
+
+  createEffect(
+    () => FIRST_RUN_RUNTIMES.map((id) => [id, runtimeMissing(id)] as const),
+    (missing) => {
+      for (const [id, absent] of missing) {
+        // A failed install is not retried in a loop here: the row keeps its own error and its own Retry.
+        if (!absent || warmRequested.has(id)) continue;
+        warmRequested.add(id);
+        untrack(() => void Promise.resolve(props.onDownloadProvider?.(id)).catch(() => undefined));
+      }
     },
   );
 

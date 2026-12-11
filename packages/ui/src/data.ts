@@ -264,6 +264,7 @@ export interface AgentProfile {
   excludedFolders?: ClientAgentSummary["excludedFolders"];
   usageLimitReturn?: ClientAgentSummary["usageLimitReturn"];
   pendingRuntime?: ClientAgentSummary["pendingRuntime"];
+  harnessSwitchedFrom?: ClientAgentSummary["harnessSwitchedFrom"];
   threadId: string | null;
   workspacePath?: string;
   avatarSeed: string;

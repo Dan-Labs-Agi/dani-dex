@@ -399,16 +399,16 @@ export const messages = defineMessages("error.provider", {
   "error.provider.devinSignIn": "Sign in with Devin to use Devin.",
   "error.provider.copilotSignIn": "Sign in with GitHub or set COPILOT_GITHUB_TOKEN to use GitHub Copilot.",
   "error.provider.mistralSignIn": "Sign in with Mistral or set MISTRAL_API_KEY to use Mistral.",
-  "error.provider.hermesMissing": "Hermes Agent is not installed. Install it, then try again.",
-  "error.provider.hermesNotStarted": "Hermes Agent could not start. Run `hermes --version` in a terminal.",
-  "error.provider.hermesVersionUnreadable": "Unable to read the Hermes Agent version.",
-  "error.provider.hermesSignIn": "Sign in with Nous Portal, or run `hermes setup` in a terminal, to use Hermes.",
+  "error.provider.hermesMissing": "Dani is not installed yet. Open Providers, set it up, then try again.",
+  "error.provider.hermesNotStarted": "Dani could not start. Restart Dani Dex and try again.",
+  "error.provider.hermesVersionUnreadable": "Unable to read the Dani version.",
+  "error.provider.hermesSignIn": "Connect a model in Providers to use Dani.",
   "error.provider.hermesTurnFailed":
-    "Hermes could not finish this turn. If its reply gives a reason, do what it says. If not, an MCP server of this agent can be unavailable: check it in Marketplace, Apps, then send your message again.",
+    "Dani could not finish this turn. If its reply gives a reason, do what it says. If not, an MCP server of this agent can be unavailable: check it in Marketplace, Apps, then send your message again.",
   "error.provider.hermesRefused":
-    "Hermes refused this message before it started. Send it again. If Hermes refuses each message, restart Dani Dex on the computer that runs this agent.",
+    "Dani refused this message before it started. Send it again. If Dani refuses each message, restart Dani Dex on the computer that runs this agent.",
   "error.provider.hermesConnectionLost":
-    "Hermes lost its connection during this message, so it does not know if the work finished. Check what the agent did before you send the message again.",
+    "Dani lost its connection during this message, so it does not know if the work finished. Check what the agent did before you send the message again.",
   "error.provider.copilotThinkingRejected":
     "GitHub Copilot could not use this model: the model did not accept its thinking setting. Select a different model for this agent, then send your message again.",
   "error.provider.copilotAnswerIncomplete":
@@ -582,6 +582,7 @@ export const messages = defineMessages("error.provider", {
     "{provider} could not load the latest version of this chat. Send your message again.",
   "error.provider.acpModelNotOffered":
     "{provider} does not offer {model} now. Choose another model for this agent, then try again.",
+  "error.provider.daniThatModel": "that model",
   "error.provider.piStopped": "Pi is not running. Connect Pi and try again.",
   "error.provider.piSessionMissing": "The Pi session file is not available on this computer.",
   "error.provider.piResumeCancelled": "Pi cancelled the session resume. Try again.",
@@ -645,8 +646,8 @@ export const messages = defineMessages("error.provider", {
   "error.provider.registryPrerequisite": "Install {tool} on the host before you install this agent.",
   "error.provider.registryBindingChanged": "The custom agent changed during installation. Try again.",
   "error.provider.registryInstallFailed": "The agent installation failed. The previous installation is unchanged.",
-  "error.provider.hermesInstallFailed": "Hermes Agent did not install. Try again, or use the install guide.",
-  "error.provider.hermesNeedsGitCurl": "Hermes Agent needs git and curl. Install them, then try again.",
+  "error.provider.hermesInstallFailed": "Dani did not install. Try again, or use the install guide.",
+  "error.provider.hermesNeedsGitCurl": "Dani needs git and curl. Install them, then try again.",
   "error.provider.registryRemoveBusy":
     "Wait for the agent installation and active ACP work to finish before you remove it.",
 });

@@ -185,6 +185,7 @@ export const messages = {
   "chat.marker.skill.created": "Beceri oluşturuldu",
   "chat.marker.skill.revised": "Beceri revize edildi",
   "chat.marker.skill.installed": "Beceri yüklendi",
+  "chat.marker.skill.routed": "Skill router chose",
   "chat.marker.messageGroup": { one: "{count} mesaj:", other: "{count} mesaj:" },
   "chat.marker.showMessages": {
     one: "{agents} ile {count} mesajı göster",

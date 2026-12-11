@@ -1,7 +1,7 @@
 import { customAgentIdOfModel } from "@openbot/contracts/agent-providers";
 import { developmentStartingModel } from "@openbot/contracts/development-defaults";
 import type { AgentModelId, AgentModelOption, AgentProviderStatus, CreateAgentInput } from "@openbot/contracts/ipc";
-import { defaultProviderModel, PICKER_PROVIDERS } from "@openbot/contracts/ipc";
+import { defaultProviderModel, isFreeModel, PICKER_PROVIDERS } from "@openbot/contracts/ipc";
 import { sourceText } from "@openbot/i18n/source";
 import type { AgentProvider } from "../agent-client";
 import { DEFAULT_AGENT_PROVIDER } from "../agent-store";
@@ -26,8 +26,17 @@ export function startingModel(
 ): AgentModelOption | null {
   const listed = (id: AgentModelId) => models.find((model) => model.provider === provider && model.id === id);
   const chosen = preference.model !== null && provider === preference.provider ? listed(preference.model) : null;
+  // Dani's own harness lists every provider's models: never start on one of those, start on a free one.
+  const free =
+    provider === "dani" || provider === "hermes"
+      ? models.find((model) => model.provider === provider && isFreeModel(model))
+      : undefined;
   return (
-    chosen ?? listed(defaultProviderModel(provider)) ?? models.find((model) => model.provider === provider) ?? null
+    chosen ??
+    listed(defaultProviderModel(provider)) ??
+    free ??
+    models.find((model) => model.provider === provider) ??
+    null
   );
 }
 
@@ -42,7 +51,7 @@ export function modelUnavailableError(
   const name = customAgentId ?? providerLabel(provider);
   const row = providers.find((candidate) => candidate.id === provider);
   if (row?.state !== "available") {
-    return new AgentSettingsRefused(providerNotReadyText(model, name, row));
+    return new AgentSettingsRefused(providerNotReadyText(model, name, row, provider));
   }
   const listed = models.some(
     (candidate) =>
@@ -82,6 +91,26 @@ export function creationModel(
     null;
   if (!model) throw new Error(sourceText("error.provider.noModelNamed", { provider: providerLabel(provider) }));
   return { provider, model };
+}
+
+/**
+ * The model a new agent is created on. When nobody chose one - the input still carries the built-in default
+ * provider and its model - a provider that cannot run must not be the answer: on a fresh profile that made
+ * the very first create fail with "ChatGPT is not connected" before the person ever opened the picker. In
+ * that case the runnable starting choice wins, which after the first-run installs is a Dani model.
+ */
+export function creationChoice(
+  input: Pick<CreateAgentInput, "provider" | "model">,
+  models: AgentModelOption[],
+  providers: readonly AgentProviderStatus[],
+  preference: ProviderPreference,
+  context: { developmentDefaults: boolean; providerAvailable: (provider: AgentProvider) => boolean },
+): ModelChoice | null {
+  const requested = creationModel(input, models, providers);
+  if (requested === null || requested.provider !== DEFAULT_AGENT_PROVIDER) return requested;
+  if (requested.model.id !== defaultProviderModel(DEFAULT_AGENT_PROVIDER)) return requested;
+  if (providerCanRun(requested.provider, providers)) return requested;
+  return runnableStartingChoice(models, preference, providers, context) ?? requested;
 }
 
 export function developmentDefaultsApply(preference: ProviderPreference, developmentDefaults: boolean): boolean {

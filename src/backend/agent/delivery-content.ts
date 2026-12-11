@@ -124,6 +124,12 @@ export interface DeliveryPromptSources {
   externalChat?: boolean;
   taskReport?: TaskReportState | null;
   taskReportWaiting?: readonly string[];
+  /** The skill router picked a skill for this message: one line that names it. */
+  skillRoute?: string | undefined;
+  /** The person's standing goal, as a block that names it and how long it has been standing. */
+  goalBlock?: string | undefined;
+  /** A "/goal <text>" message, with the command removed: the goal itself is what the turn should act on. */
+  goalText?: string | undefined;
 }
 
 export interface SkippedRoutineRuns {
@@ -408,7 +414,7 @@ export function deliveryPromptInput(context: DeliveryContext, sources: DeliveryP
   const { agentNames, snapshot } = sources;
   const fromTeammate = delivery.sender.kind === "agent" && delivery.sender.agentId !== delivery.recipientAgentId;
   const answersRequest = Boolean(delivery.replyToMessageId) && sources.followsUpOwnAnswer !== true;
-  const displayText = displayMessageReferences(delivery.text, delivery.attachments, agentNames, {
+  const displayText = displayMessageReferences(sources.goalText ?? delivery.text, delivery.attachments, agentNames, {
     fileHeadings: true,
     tags: fromTeammate ? undefined : sources.tags,
   });
@@ -586,6 +592,9 @@ export function deliveryPromptInput(context: DeliveryContext, sources: DeliveryP
     const note = taggedAgentsNote(delivery.text, delivery.recipientAgentId, agentNames);
     if (note) text += `\n\n${note}`;
   }
+  // Deliberately not appended: see the note in the app history about the routed-skill line turning
+  // an answer into an acknowledgement. The router still records its choice for the UI.
+  if (delivery.sender.kind === "user" && sources.goalBlock) text += `\n\n${sources.goalBlock}`;
   const skillSuggestion = pendingSkillSuggestionNote(
     delivery,
     snapshot.messages,

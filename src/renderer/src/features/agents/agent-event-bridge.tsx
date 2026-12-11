@@ -497,7 +497,9 @@ export function AgentEventBridge() {
           setConversationErrors((current) => ({ ...current, [key]: message }));
           const provider = event.provider ? providerDisplayName(event.provider) : null;
           const run =
-            provider && event.model ? currentText().t("agent.error.run", { provider, model: event.model }) : provider;
+            provider && event.model && event.provider !== "dani"
+              ? currentText().t("agent.error.run", { provider, model: event.model })
+              : provider;
           const link = event.link;
           const details = agentErrorDetails(event.message, message);
           const notice = isRetryNotice(event.message);
