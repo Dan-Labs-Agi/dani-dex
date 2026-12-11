@@ -56,7 +56,13 @@ export function hermesEndpointSettings(endpoints: readonly HermesEndpoint[]): Re
       name: endpoint.name,
       base_url: endpoint.baseUrl,
       api_mode: "chat_completions" as const,
-      ...(endpoint.apiKey ? { api_key: endpoint.apiKey } : {}),
+      // A declared endpoint carries the app's own placeholder key when it has none: Hermes lists a custom
+      // provider only when the entry has a key line, and neither the local proxy nor the pool reads it.
+      ...(endpoint.apiKey
+        ? { api_key: endpoint.apiKey }
+        : endpoint.models?.length
+          ? { api_key: "dani" }
+          : {}),
       ...(endpoint.models?.length ? { models: [...endpoint.models] } : {}),
     })),
   };
