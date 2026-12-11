@@ -348,3 +348,6 @@ export function createActivityStore(deps: ActivityStoreDeps) {
     providerOffline,
   };
 }
+
+/** Temporary: a deliberate renderer type error, used to prove the release path fails on one. */
+export const releaseTypecheckProof: number = "a renderer type error must fail the release";
