@@ -11,6 +11,12 @@ interface WindowSize {
   height: number;
 }
 
+/** The smallest the window may be dragged: a floor per axis, not a size to open at. */
+interface WindowMinimum {
+  minWidth: number;
+  minHeight: number;
+}
+
 interface MainWindowPresentationTarget {
   isMinimized(): boolean;
   restore(): void;
@@ -195,7 +201,7 @@ export function createMainWindowBoundsRecorder({
  * resolved bounds keeps the whole window on screen on a small laptop, where the person would
  * otherwise be looking at an app with nowhere to type.
  */
-export function clampMinimumSize(minimum: WindowSize, bounds: WindowSize): WindowSize {
+export function clampMinimumSize(minimum: WindowMinimum, bounds: WindowSize): WindowMinimum {
   return {
     minWidth: Math.min(minimum.minWidth, bounds.width),
     minHeight: Math.min(minimum.minHeight, bounds.height),

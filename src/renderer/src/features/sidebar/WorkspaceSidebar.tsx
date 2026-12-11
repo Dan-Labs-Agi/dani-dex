@@ -141,7 +141,7 @@ export function WorkspaceSidebar(props: { peopleEnabled: boolean }) {
     reorderPinnedSidebarItems,
     reorderSidebarPeople,
   } = useSidebar();
-  const [mobileAppDismissed, setMobileAppDismissed] = createSignal(
+  const [, setMobileAppDismissed] = createSignal(
     window.localStorage.getItem(MOBILE_APP_DISMISSED_STORAGE_KEY) === "true",
   );
   const mobileAppCrew = createMemo(() =>
@@ -190,13 +190,13 @@ export function WorkspaceSidebar(props: { peopleEnabled: boolean }) {
   const chromeExtensionCardShown = createMemo(
     () => centralAuth().status === "signed_in" && !chromeExtensionDismissed(),
   );
-  const promoCards = createMemo(() => [
-    // The Chrome extension promo is not shown: it sits in the sidebar on every screen and reads as an
-    // advertisement next to the agent list. The card, its dismissal state and its strings stay in place
-    // so it can be turned back on deliberately rather than re-implemented.
-    // The mobile-app promo is not shown either: with the Chrome card gone it simply took its place, and
-    // the sidebar next to the agent list is not the place for an advertisement on a demo screen.
-  ]);
+  // The Chrome extension promo and the mobile-app promo are off: they sit in the sidebar on every screen and
+  // read as advertisements next to the agent list. The cards, their dismissal state and their strings stay
+  // wired, so turning one back on is this flag rather than re-implementing it.
+  const SIDEBAR_PROMOS = false;
+  const promoCards = createMemo<SidebarPromoCard[]>(() =>
+    SIDEBAR_PROMOS && chromeExtensionCardShown() ? [chromeExtensionCard, mobileAppPromoCard] : [],
+  );
   const alertCards = createSidebarAlertCards(activeServer);
   createEffect(serverSettingsOpen, (open, wasOpen) => {
     if (!open && wasOpen) alertCards.refresh();

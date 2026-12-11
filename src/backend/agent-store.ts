@@ -62,7 +62,6 @@ import {
   isReasoningEffort,
   isSidebarLayoutSnapshot,
   isStandaloneBlockedProvider,
-  nearestAvatarHue,
   providerForLegacyModel,
   type SaveAgentProfileResult,
   type SidebarLayoutSnapshot,

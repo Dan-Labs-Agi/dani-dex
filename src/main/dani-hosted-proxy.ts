@@ -401,7 +401,6 @@ export async function askHostedFreeChat(
     const url = options.url ?? (cloud ? hostedCloudUrl() : HOSTED_FREE_CHAT_URL);
     // The caller has already translated a picker id into one the endpoint serves; an id it would refuse never
     // reaches here, because that is the difference between a 400 in a fifth of a second and a 120s stall.
-    const payload = options.model ? { messages: turns, model: options.model } : { messages: turns };
     const response = await send(url, {
       method: "POST",
       headers: { "content-type": "application/json", authorization: `Bearer ${token}` },

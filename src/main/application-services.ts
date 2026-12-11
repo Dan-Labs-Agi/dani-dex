@@ -28,6 +28,7 @@ import type {
   VoiceServerSettings,
   VoiceStreamTranscript,
 } from "@openbot/contracts/ipc";
+import type { DesktopTeachScreen, DesktopTeachStopInput } from "@openbot/contracts/ipc";
 import {
   agentBrowserProfile,
   agentMemoryEnabled,
@@ -236,6 +237,7 @@ import { CuaDriverActionTap } from "./cua-driver-action-tap";
 import { isSupportedCuaDriverTarget, resolveCuaDriver } from "./cua-driver-artifact";
 import { replayDesktopTeach } from "../backend/teach-desktop-replay";
 import { CuaDriverDaemonClient } from "./cua-driver-daemon-client";
+import { DesktopTeachRecorder } from "./desktop-teach-recorder";
 import {
   CuaDriverRuntime,
   cuaDriverCommandAlias,
@@ -827,6 +829,10 @@ export interface ApplicationServices {
   dynamicIsland: DynamicIslandWindowController;
   agentDock: AgentDockWindowController;
   cuaDriver: CuaDriverRuntime;
+  desktopTeach: {
+    start(): Promise<void>;
+    stop(input: DesktopTeachStopInput): Promise<DesktopTeachScreen[]>;
+  };
   computerUseHighlight: ComputerUseHighlightController;
   computerUsePermissionHelp: ComputerUsePermissionHelpWindowController;
   analytics: HostAnalytics;
@@ -2090,6 +2096,18 @@ export async function createApplicationServices({
   const computerUseReads = new CuaDriverDaemonClient(() =>
     cuaDriver.mcpServerForProviders() ? cuaDriver.socketPath() : null,
   );
+  // The desktop teach recorder looks at the screen through the same driver the Computer Use tools use, so the
+  // IPC handlers in ipc/desktop-teach-handlers.ts have something to start and stop.
+  const desktopTeachRecorder = new DesktopTeachRecorder({
+    call: (tool, args) => runCauseEffect(computerUseReads.callTool(tool, args)),
+    ownPid: process.pid,
+  });
+  const desktopTeach = {
+    start: async (): Promise<void> => {
+      desktopTeachRecorder.start();
+    },
+    stop: async (input: { save: boolean }): Promise<DesktopTeachScreen[]> => desktopTeachRecorder.stop(input.save),
+  };
   let computerUseWindows: unknown = null;
   const computerUseHighlight = new ComputerUseHighlightController({
     createWindow: createComputerUseHighlightWindow,
@@ -4757,6 +4775,7 @@ export async function createApplicationServices({
     dynamicIsland,
     agentDock,
     cuaDriver,
+    desktopTeach,
     computerUseHighlight,
     computerUsePermissionHelp,
     analytics,
