@@ -150,7 +150,7 @@ function stripJsonValue(line: string, keys: string[]): string {
   for (const key of keys) {
     const head = '"' + key + '"';
     if (!body.startsWith(head)) continue;
-    const colon = body.indexOf(':');
+    const colon = body.indexOf(":");
     const open = colon === -1 ? -1 : body.indexOf('"', colon);
     if (open === -1) continue;
     const close = body.indexOf('"', open + 1);
