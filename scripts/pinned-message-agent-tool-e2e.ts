@@ -30,7 +30,6 @@ const PERSON = { id: "local", name: "Alex" };
 const DECISION = "We decided: ship on Friday.";
 const QUOTE = "ship on Friday";
 
-
 const unused = () => Effect.die(new Error("Not used by this check."));
 const browser: AgentBrowserHost = {
   listTabs: () => [],

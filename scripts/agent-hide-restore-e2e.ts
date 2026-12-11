@@ -26,6 +26,7 @@ import type { AgentBrowserHost } from "../src/backend/agent/turn-lifecycle";
 import type { AgentService as AgentServiceType } from "../src/backend/agent-service";
 import type { MailboxStore as MailboxStoreType } from "../src/backend/mailbox-store";
 import type { OpenBotDatabase as OpenBotDatabaseType } from "../src/backend/openbot-database";
+import { getString } from "../src/backend/protocol";
 import type { TeamApiBrowser } from "../src/main/team-api/dependencies";
 
 const OUT = resolve(import.meta.dirname, "../.openbot-build/agent-hide-restore-e2e");
@@ -360,9 +361,9 @@ function turns(): { turnId: string; text: string }[] {
   return log
     .split("\n")
     .filter(Boolean)
-    .map((line) => JSON.parse(line) as { event: string; sessionId: string; text: string })
-    .filter((entry) => entry.event === "prompt")
-    .map((entry) => ({ turnId: entry.sessionId, text: entry.text }));
+    .map((line): unknown => JSON.parse(line))
+    .filter((entry) => getString(entry, "event") === "prompt")
+    .map((entry) => ({ turnId: getString(entry, "sessionId") ?? "", text: getString(entry, "text") ?? "" }));
 }
 
 async function waitFor<T>(read: () => T | null | undefined | false): Promise<T> {

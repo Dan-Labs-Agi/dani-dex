@@ -103,7 +103,8 @@ function skillFiles(dir: string): string[] {
 // The skills are the real ones from the team's launch catalog in this repository.
 const catalog = skillFiles(CATALOG).flatMap((file) => {
   const frontmatter = /^\uFEFF?---\r?\n([\s\S]*?)\r?\n---/u.exec(readFileSync(file, "utf8"))?.[1];
-  const meta = frontmatter ? (parseYaml(frontmatter) as Record<string, unknown>) : null;
+  const parsed = frontmatter ? parseYaml(frontmatter) : null;
+  const meta = isRecord(parsed) ? parsed : null;
   if (!meta || typeof meta.description !== "string") return [];
   const slug = file.split("/").at(-2) ?? "";
   return [
