@@ -17,6 +17,8 @@ export type AgentTemplatesDesktopApi = GroupApi<IpcEndpoints["agentTemplates"]>;
 
 export type MarketplaceAgentsDesktopApi = GroupApi<IpcEndpoints["marketplaceAgents"]>;
 
+export type PersonasDesktopApi = GroupApi<IpcEndpoints["personas"]>;
+
 export interface BrowserDesktopApi extends GroupApi<IpcEndpoints["browser"]> {
   sendLiveViewInput: (input: BrowserLiveViewInput) => Promise<void>;
 }

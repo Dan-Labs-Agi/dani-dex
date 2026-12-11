@@ -19,6 +19,10 @@ import type {
   McpSignInAppState,
   McpSignInRelayPage,
   McpSignInState,
+  PersonaCatalogProblem,
+  PersonaResolutionView,
+  PersonaStartResult,
+  PersonaSummary,
   SaveMcpSignInAppInput,
 } from "@openbot/contracts/ipc";
 import {
@@ -57,6 +61,7 @@ import type {
   MarketplaceMacAutomation,
   MarketplaceMcpAccess,
   MarketplaceModel,
+  MarketplacePersonas,
   MarketplaceServerSlots,
   MarketplaceSkillChange,
   MarketplaceSkillRef,
@@ -1735,7 +1740,72 @@ export function createMarketplaceController(
     untrack(agentUpdate)?.settle(null);
   });
 
+  const [personasState, setPersonasState] = createStore<{
+    items: PersonaSummary[];
+    problems: PersonaCatalogProblem[];
+    read: boolean;
+  }>({ items: [], problems: [], read: false });
+  let personasLoading = false;
+
+  function readPersonas() {
+    if (personasState.read || personasLoading) return;
+    personasLoading = true;
+    void calls()
+      .personas.list()
+      .then((catalog) => {
+        setPersonasState((draft) => {
+          draft.items = catalog.personas;
+          draft.problems = catalog.problems;
+          draft.read = true;
+        });
+      })
+      .catch((cause) => setError(t("marketplace.loadFailed"), cause))
+      .finally(() => {
+        personasLoading = false;
+      });
+  }
+
+  async function resolvePersonaRequest(request: string): Promise<PersonaResolutionView | null> {
+    setError(null);
+    try {
+      return await calls().personas.resolve(request);
+    } catch (cause) {
+      setError(t("marketplace.error.personaResolve"), cause);
+      return null;
+    }
+  }
+
+  async function startPersona(personaId: string): Promise<PersonaStartResult | null> {
+    const key = `persona:${personaId}`;
+    mark(key, true);
+    setError(null);
+    try {
+      const result = await calls().personas.start(personaId);
+      setNotice(t("marketplace.personas.started", { name: result.name }));
+      return result;
+    } catch (cause) {
+      setError(t("marketplace.error.personaStart"), cause);
+      return null;
+    } finally {
+      mark(key, false);
+    }
+  }
+
+  const personas: MarketplacePersonas = {
+    items: () => personasState.items,
+    problems: () => personasState.problems,
+    read: readPersonas,
+    busy: (personaId) => Boolean(busy[`persona:${personaId}`]),
+    resolve: resolvePersonaRequest,
+    start: startPersona,
+    openAgent: (agent) => {
+      props.onOpenChange(false);
+      void props.onAgentInstalled?.(agent);
+    },
+  };
+
   const model: MarketplaceModel = {
+    personas,
     listAgents: async (query) => {
       const page = await calls().agents.list(agentQuery(query));
       return { items: page.agents.filter((agent) => agent.id !== X_AGENT_LISTING_ID), nextCursor: page.nextCursor };
