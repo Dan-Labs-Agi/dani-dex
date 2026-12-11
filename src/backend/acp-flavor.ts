@@ -164,6 +164,8 @@ export interface AcpFlavor {
   subagentTools?: readonly string[];
   mcpServersPerDirectory?: true;
   mcpServersLoadWithSession?: true;
+  /** The provider reads MCP servers from its own config file, so the client writes them there instead of session/new. */
+  mcpServersInConfig?: true;
   mcpConnectLimitMs?: number;
   mcpListLimit?: { ms: number; since: string };
   relayStdioMcpServers?: true | "unconfined";

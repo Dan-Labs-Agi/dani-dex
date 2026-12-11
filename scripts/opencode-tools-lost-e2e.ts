@@ -19,7 +19,7 @@ const OUT = resolve(import.meta.dirname, "../.openbot-build/opencode-tools-lost"
 const ENDPOINT = "spark";
 const MODEL = "agent-model";
 const LONG_TURN_MS = 31_000;
-const TOOLS_NOT_LOADED = "ran this message without dani-dex's tools";
+const TOOLS_NOT_LOADED = "ran this message without Dani Dex's tools";
 const run = promisify(execFile);
 
 interface Report {

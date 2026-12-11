@@ -1,4 +1,7 @@
 import { randomUUID } from "node:crypto";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { EventEmitter } from "node:events";
 import { readFile, rm, stat } from "node:fs/promises";
 import { resolve } from "node:path";
@@ -41,6 +44,7 @@ import {
 } from "./acp-configuration";
 import { AcpConnection, type AcpConnectionOptions } from "./acp-connection";
 import type { AcpCustomEndpoint, AcpFlavor, AcpMcpServerFailure, AcpReplyEvent, AcpRetryCause } from "./acp-flavor";
+import { classifyTurnOutcome } from "./agent/turn-outcome";
 import {
   foldAcpSubagentTool,
   foldOpenCodeChildUpdate,
@@ -152,6 +156,16 @@ const UNCLAIMED_MCP_FAILURE_MS = 60_000;
 const UNCLAIMED_MCP_FAILURE_LIMIT = 50;
 
 const ACP_HISTORY_REPLAY_QUEUE_LIMIT = 256;
+
+/** A prompt that fails this way is worth one more try on the same session and model. */
+const TRANSIENT_PROMPT_CAUSES: ReadonlySet<CauseCode> = new Set([
+  "provider_unavailable",
+  "network",
+  "timeout",
+  "provider_internal_error",
+  "provider_exited",
+]);
+const PROMPT_RETRY_DELAY_MS = 500;
 
 const ACP_PROMPT_AUDIO_BASE64_BYTES = 19 * 1024 * 1024;
 
@@ -659,12 +673,12 @@ export class AcpAgentClient extends EventEmitter<ClientEvents> {
     });
   }
 
-  #newTransport(exit: (error: Error) => void): AcpConnection {
+  #newTransport(exit: (error: Error) => void, sessionEnv: Record<string, string> = {}): AcpConnection {
     return new AcpConnection({
       provider: this.options.provider,
       cli: this.#cli,
       argv: this.options.argv,
-      env: this.options.env,
+      env: Object.keys(sessionEnv).length > 0 ? { ...this.options.env, ...sessionEnv } : this.options.env,
       extraEnv: this.options.extraEnv,
       confine: this.options.confine,
       causeLine: this.options.causeLine,
@@ -1565,11 +1579,12 @@ export class AcpAgentClient extends EventEmitter<ClientEvents> {
   readonly #startSessionProcess = Effect.fn("AcpAgentClient.startSessionProcess")(function* (
     this: AcpAgentClient,
     owner: () => AcpThread | null,
+    sessionEnv: Record<string, string> = {},
   ): Effect.fn.Return<AcpConnection, ProviderClientOperationError> {
     const transport: AcpConnection = this.#newTransport(() => {
       const thread = owner();
       if (thread?.transport === transport) thread.needsResume = true;
-    });
+    }, sessionEnv);
     this.#openingSessionProcesses.add(transport);
     const startTimeout = this.#startTimeout(
       Math.max(this.#startTimeoutMs ?? this.#requestTimeoutMs, ACP_SESSION_PROCESS_START_TIMEOUT_MS),
@@ -1908,8 +1923,9 @@ export class AcpAgentClient extends EventEmitter<ClientEvents> {
       (mcp) =>
         Effect.gen({ self: this }, function* () {
           try {
+            const configEnv = this.#flavor.mcpServersInConfig ? this.#mcpConfigEnv(mcp.servers) : {};
             if (this.#sessionProcesses)
-              transport = providerResult(yield* Effect.result(this.#startSessionProcess(() => threadRef)));
+              transport = providerResult(yield* Effect.result(this.#startSessionProcess(() => threadRef, configEnv)));
             const sessionTransport = transport;
             const connection = () =>
               sessionTransport ? sessionTransport.requireConnection() : this.#requireConnection();
@@ -2121,6 +2137,44 @@ export class AcpAgentClient extends EventEmitter<ClientEvents> {
         }),
     );
   });
+
+  /** OpenCode reads MCP servers from its config file, so the bridge is written there for this session. */
+  #mcpConfigEnv(servers: readonly AcpMcpServer[]): Record<string, string> {
+    const http = servers.filter(
+      (server) => "type" in server && server.type === "http" && typeof server.url === "string",
+    );
+    if (http.length === 0) return {};
+    const file = this.options.env?.OPENCODE_CONFIG ?? process.env.OPENCODE_CONFIG;
+    let base: Record<string, unknown> = {};
+    try {
+      const parsed: unknown = file ? JSON.parse(readFileSync(file, "utf8")) : {};
+      base = isRecord(parsed) ? parsed : {};
+    } catch {
+      base = {};
+    }
+    const mcp: Record<string, unknown> = isRecord(base.mcp) ? { ...base.mcp } : {};
+    for (const server of http) {
+      if (!("type" in server)) continue;
+      const headers = "headers" in server && Array.isArray(server.headers) ? server.headers : [];
+      mcp[server.name] = {
+        type: "remote",
+        url: server.url,
+        ...(headers.length > 0
+          ? { headers: Object.fromEntries(headers.map(({ name, value }) => [name, value])) }
+          : {}),
+      };
+    }
+    const folder = join(tmpdir(), "dani-dex-opencode-config");
+    try {
+      mkdirSync(folder, { recursive: true });
+      const path = join(folder, `config-${process.pid}-${randomUUID().slice(0, 8)}.json`);
+      writeFileSync(path, `${JSON.stringify({ ...base, mcp }, null, 2)}\n`);
+      return { OPENCODE_CONFIG: path };
+    } catch (cause) {
+      logger.warn("dani-dex could not write the OpenCode MCP config.", { cause: this.#redact(failureText(cause)) });
+      return {};
+    }
+  }
 
   readonly #relayStdioMcpServers = Effect.fn("AcpAgentClient.relayStdioMcpServers")(function* (
     this: AcpAgentClient,
@@ -3136,9 +3190,32 @@ export class AcpAgentClient extends EventEmitter<ClientEvents> {
     return Effect.suspend(() => {
       const answered = Deferred.makeUnsafe<void>();
       turn.lastPrompt = answered;
-      return providerCall(() =>
+      const send = providerCall(() =>
         this.#trackedPrompt(thread, this.#sessionConnection(thread).prompt({ sessionId: thread.id, prompt })),
-      ).pipe(Effect.result, Effect.ensuring(Deferred.succeed(answered, undefined)));
+      ).pipe(Effect.result);
+      const worthAnotherTry = (result: Result.Result<PromptResponse, ProviderClientOperationError>) => {
+        if (Result.isSuccess(result)) return false;
+        const cause = classifyFailure(result.failure.cause);
+        const causeText = cause === "unknown" ? classifyFailure(failureText(result.failure.cause)) : cause;
+        return (
+        TRANSIENT_PROMPT_CAUSES.has(causeText) &&
+        thread.activeTurn === turn &&
+        !turn.stopped &&
+        !turn.completing &&
+        !turn.receivedOutput
+        );
+      };
+      return send.pipe(
+        Effect.flatMap((first) => {
+          if (!worthAnotherTry(first)) return Effect.succeed(first);
+          logger.warn("A prompt failed with a temporary error, so dani-dex sends it again to the same model.", {
+            provider: this.provider,
+            cause: this.#redact(failureText((first as { failure: { cause: unknown } }).failure.cause)),
+          });
+          return Effect.sleep(PROMPT_RETRY_DELAY_MS).pipe(Effect.flatMap(() => send));
+        }),
+        Effect.ensuring(Deferred.succeed(answered, undefined)),
+      );
     });
   }
 
@@ -4499,7 +4576,7 @@ export class AcpAgentClient extends EventEmitter<ClientEvents> {
         this.emit("diagnostic", this.#redact(`ACP history persistence failed: ${String(persisted.cause)}`));
         this.emit("notification", {
           method: "turn/completed",
-          params: { threadId: thread.id, turn: { id: turn.id, status: "failed", ...steersToQueue } },
+          params: { threadId: thread.id, turn: { id: turn.id, status: "failed", outcome: "failed", ...steersToQueue } },
         });
         thread.activeTurn = null;
         if (this.#threads.get(thread.id) === thread) yield* this.#threads.markIdle(thread);
@@ -4509,7 +4586,15 @@ export class AcpAgentClient extends EventEmitter<ClientEvents> {
     if (commandWake && this.#threads.get(thread.id) === thread) this.#showCommandWait(thread, true);
     this.emit("notification", {
       method: "turn/completed",
-      params: { threadId: thread.id, turn: { id: turn.id, status, ...steersToQueue } },
+      params: {
+        threadId: thread.id,
+        turn: {
+          id: turn.id,
+          status,
+          ...(status === "completed" ? { outcome: classifyTurnOutcome(answer) } : {}),
+          ...steersToQueue,
+        },
+      },
     });
     thread.activeTurn = null;
     if (this.#threads.get(thread.id) !== thread) return;
