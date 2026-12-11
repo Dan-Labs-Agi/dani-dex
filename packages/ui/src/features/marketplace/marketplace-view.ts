@@ -28,14 +28,13 @@ export type SkillGroup = "yours" | SkillCategory;
 
 export type SkillSource = "verified" | "public";
 
-export type MarketplaceTab = "apps" | "agents" | "personas" | "skills";
+export type MarketplaceTab = "apps" | "agents" | "skills";
 
-export const MARKETPLACE_TABS: readonly MarketplaceTab[] = ["apps", "agents", "personas", "skills"];
+export const MARKETPLACE_TABS: readonly MarketplaceTab[] = ["apps", "agents", "skills"];
 
 export const MARKETPLACE_TAB_LABEL = {
   agents: "marketplace.tab.agents",
   apps: "marketplace.tab.apps",
-  personas: "marketplace.tab.personas",
   skills: "marketplace.tab.skills",
 } as const satisfies Record<MarketplaceTab, string>;
 
@@ -119,7 +118,7 @@ export function createMarketplaceNavigation(): MarketplaceNavigation {
 }
 
 export function isMarketplaceTab(value: string): value is MarketplaceTab {
-  return value === "apps" || value === "agents" || value === "personas" || value === "skills";
+  return value === "apps" || value === "agents" || value === "skills";
 }
 
 export function serverAddress(server: McpServerConfig): string {

@@ -5,7 +5,6 @@ import { createEffect, For, Match, Show, Switch, untrack } from "solid-js";
 import { AgentLibrary, agentFromSource } from "./MarketplaceAgents";
 import { AppRow } from "./MarketplaceCards";
 import { MarketplaceNoMatchPlush } from "./MarketplaceNoMatchPlush";
-import { PersonaLibrary } from "./MarketplacePersonas";
 import { MissingNotice } from "./MarketplaceParts";
 import { GroupHead, MarketplaceSearch, SkillLibrary } from "./MarketplaceSkills";
 import { CATEGORY_LABELS } from "./marketplace-listing";
@@ -23,21 +22,18 @@ const APP_GROUP_LIMIT = 6;
 const NO_MATCH = {
   agents: "marketplace.noMatch.agents",
   apps: "marketplace.noMatch.apps",
-  personas: "marketplace.noMatch.personas",
   skills: "marketplace.noMatch.skills",
 } as const;
 
 const EMPTY = {
   agents: "marketplace.empty.agents",
   apps: "marketplace.empty.apps",
-  personas: "marketplace.empty.personas",
   skills: "marketplace.empty.skills",
 } as const;
 
 const SHOW_TAB = {
   agents: "marketplace.noMatch.showAgents",
   apps: "marketplace.noMatch.showApps",
-  personas: "marketplace.noMatch.showPersonas",
   skills: "marketplace.noMatch.showSkills",
 } as const;
 
@@ -105,7 +101,6 @@ export function createBrowseLists(scope: MarketplaceScope) {
   const counts = (): Record<MarketplaceTab, number> => ({
     agents: agents().length,
     apps: apps().length,
-    personas: model().personas?.items().length ?? 0,
     skills: skills().length,
   });
   return {
@@ -242,9 +237,6 @@ export function MarketplaceBrowse(props: { scope: MarketplaceScope; lists: Brows
             />
           }
         />
-      </Match>
-      <Match when={state().tab === "personas"}>
-        <PersonaLibrary scope={props.scope} />
       </Match>
       <Match when={state().tab === "agents"}>
         <AgentLibrary

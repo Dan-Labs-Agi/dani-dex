@@ -1339,13 +1339,6 @@ export function createMockOpenBot(options: MockOpenBotOptions = {}): MockOpenBot
   }
 
   const api: OpenBotDesktopApi = {
-    personas: {
-      list: async () => ({ personas: [], problems: [] }),
-      resolve: async (request) => ({ kind: "none", request, knownRoles: [] }),
-      start: async () => {
-        throw new Error("The preview has no personas.");
-      },
-    },
     getAppInfo: async () => clone(appInfo),
     getSetupState: async () => clone(setupState),
     saveSetup: async ({ preferredProvider, preferredModel }) => {

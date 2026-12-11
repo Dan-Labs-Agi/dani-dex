@@ -76,14 +76,6 @@ export function createWebMarketplaceCalls(
     }
   }
   return {
-    // Personas live in the desktop app's registry; the web client has none to offer.
-    personas: {
-      list: async () => ({ personas: [], problems: [] }),
-      resolve: async (request: string) => ({ kind: "none" as const, request, knownRoles: [] }),
-      start: async (personaId: string) => {
-        throw new Error(sourceText("error.persona.unknown", { id: personaId }));
-      },
-    },
     skills: {
       list: (query) => runTeamEffect(catalog.skills.list(query)),
       get: (id) => runTeamEffect(catalog.skills.get(id)),
