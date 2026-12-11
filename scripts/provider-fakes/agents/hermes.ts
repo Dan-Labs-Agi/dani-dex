@@ -175,6 +175,7 @@ serveFakeAcpAgent(
       .catch((error: unknown) => logResult({ turnId, result: null, error: String(error) }))
       .then(() => finish(peer, request, sessionId));
   },
+  },
   {
     onNotification: (method, params) => {
       if (method !== "session/cancel") return;
