@@ -767,13 +767,21 @@ function daniModelEnvironment(context: ProviderClientContext): Readonly<Record<s
   if (route === undefined) return {};
   // The same list the settings path builds, so the declared model ids reach the managed config here too.
   const customProviders = hermesEndpoints(context);
-  return hermesModelEnvironment(
+  const environment = hermesModelEnvironment(
     { ...process.env, ...context.agentEnvironment?.() },
     context.providerStateDirectory,
     route,
     cached?.apiKey ?? null,
     customProviders,
   );
+  // One line per spawn so a missing managed config is visible in the log instead of inferred from a profile.
+  logger.info("Dani model route config for this turn.", {
+    managedDir: environment.HERMES_MANAGED_DIR ?? null,
+    hermesHome: environment.HERMES_HOME ?? null,
+    stateDirectory: key || null,
+    endpoints: customProviders.length,
+  });
+  return environment;
 }
 
 /** The profile check spawn: the same single managed config as a turn spawn. */
