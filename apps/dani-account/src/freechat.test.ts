@@ -87,3 +87,79 @@ describe("freeChat pinning", () => {
     expect(calls.length).toBeGreaterThan(0);
   });
 });
+
+describe("freeChat with tools", () => {
+  const TOOLS = [
+    {
+      type: "function",
+      function: {
+        name: "get_app_version",
+        description: "Read the installed app's version.",
+        parameters: { type: "object", properties: {} },
+      },
+    },
+  ];
+  const CALL = { id: "call-1", type: "function", function: { name: "get_app_version", arguments: "{}" } };
+
+  function toolGateway(): Record<string, unknown>[] {
+    const calls: Record<string, unknown>[] = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (_url: string, init: RequestInit) => {
+        calls.push(JSON.parse(String(init.body)) as Record<string, unknown>);
+        return new Response(
+          JSON.stringify({
+            choices: [
+              { index: 0, message: { role: "assistant", content: null, tool_calls: [CALL] }, finish_reason: "tool_calls" },
+            ],
+          }),
+          { status: 200 },
+        );
+      }),
+    );
+    return calls;
+  }
+
+  it("sends the schema upstream and answers with the call, under our model id", async () => {
+    const calls = toolGateway();
+    const body = await (
+      await ask({
+        model: "dani-free",
+        messages: [
+          { role: "system", content: "You are Dani, a desktop agent." },
+          { role: "user", content: "Which version is installed?" },
+        ],
+        tools: TOOLS,
+      })
+    ).json();
+    expect(calls[0]?.tools).toEqual(TOOLS);
+    expect((calls[0]?.messages as { role: string }[])[0]).toEqual({ role: "system", content: "You are Dani, a desktop agent." });
+    expect(body).toEqual({ text: "", model: "dani-free", finish_reason: "tool_calls", tool_calls: [CALL] });
+  });
+
+  it("takes a tool result as the turn to answer", async () => {
+    const calls = toolGateway();
+    const response = await ask({
+      model: "dani-free",
+      messages: [
+        { role: "user", content: "Which version is installed?" },
+        { role: "assistant", content: null, tool_calls: [CALL] },
+        { role: "tool", tool_call_id: "call-1", content: '{"version":"0.81.9"}' },
+      ],
+      tools: TOOLS,
+    });
+    expect(response.status).toBe(200);
+    expect((calls[0]?.messages as { role: string }[]).at(-1)).toEqual({
+      role: "tool",
+      content: '{"version":"0.81.9"}',
+      tool_call_id: "call-1",
+    });
+  });
+
+  it("refuses a tool set it cannot forward", async () => {
+    const calls = toolGateway();
+    const response = await ask({ messages: [{ role: "user", content: "hi" }], tools: [{ type: "function" }] });
+    expect(response.status).toBe(400);
+    expect(calls).toHaveLength(0);
+  });
+});
