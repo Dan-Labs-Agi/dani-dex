@@ -16,3 +16,11 @@ export function dynamicIslandFocusedBounds(island: Rectangle, mainWindow: Rectan
     y,
   };
 }
+
+/**
+ * Whether the island leaves only its sliver at the display top: true while Dani is running and some
+ * other app holds focus, false when Dani has focus or there is no main window yet.
+ */
+export function islandTucksAway(mainWindow: { focused: boolean } | null): boolean {
+  return mainWindow !== null && !mainWindow.focused;
+}

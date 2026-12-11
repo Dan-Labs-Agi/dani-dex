@@ -19,7 +19,7 @@ import type { BrowserWindow, Display, Rectangle } from "electron";
 import { causeHelpers } from "../backend/effect-boundary";
 import type { CriticalAction } from "./dynamic-island-actions";
 import { readDynamicIslandPreference, writeDynamicIslandPreference } from "./dynamic-island-preference-store";
-import { dynamicIslandFocusedBounds } from "./dynamic-island-placement";
+import { dynamicIslandFocusedBounds, islandTucksAway } from "./dynamic-island-placement";
 import { forceActivateX11Window } from "./linux-x11-activation";
 import { letPointerThrough, type PointerForwardingGate } from "./pointer-forwarding-gate";
 import { sendToRenderer } from "./renderer-ipc";
@@ -271,8 +271,21 @@ export class DynamicIslandWindowController {
     }
   }
 
+  /**
+   * While Dani runs and another app holds focus, the island leaves only the sliver at the display top
+   * so it stops covering the tab strip of whatever the person is actually working in. Hovering the
+   * sliver makes the island interactive, which restores the full pill until it loses focus again.
+   */
+  #tucksAwayFromOtherApps(): boolean {
+    const main = this.#options.getMainWindow();
+    if (!main || main.isDestroyed()) return false;
+    return islandTucksAway({ focused: main.isFocused() });
+  }
+
   #windowBounds(display: Pick<Display, "bounds" | "internal">, bounds: Rectangle, interactive: boolean): Rectangle {
-    if (interactive || this.#options.windowKind === "x11") return bounds;
+    if (interactive) return bounds;
+    if (this.#tucksAwayFromOtherApps()) return { ...bounds, height: DYNAMIC_ISLAND_TUCKED_HEIGHT };
+    if (this.#options.windowKind === "x11") return bounds;
     if (this.#preference.autoHide) return { ...bounds, height: DYNAMIC_ISLAND_TUCKED_HEIGHT };
     const compactHeight = dynamicIslandCompactHeight(this.#notchSize(display)?.height, this.#preference.heightPercent);
     return {
