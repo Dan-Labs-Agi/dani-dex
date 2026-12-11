@@ -4666,6 +4666,10 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
   #usageLimitBackup(agentId: string, startedWork = false): AgentModelChoice | undefined {
     const agent = this.#store.get(agentId);
     if (!agent?.backupModels || (!agent.backupModels.automatic && !startedWork)) return undefined;
+    // A Dani free route never fails over on its own. A backup model is written into the agent record, so one
+    // failed turn used to convert the agent to another provider's model for good, and every later turn answered
+    // as that model with nothing on screen saying so. The turn fails instead and the agent keeps its own model.
+    if (isDaniRouteModel(agent.model)) return undefined;
     return this.#readyBackup(agent);
   }
 
@@ -8034,6 +8038,11 @@ const MODEL_SWITCH_TEXT = {
   "provider-error": "status.agent.modelSwitchedForError",
   "provider-error-ended": "status.agent.modelReturnedAfterError",
 } as const;
+
+/** A model id on one of the Dani free routes: "custom:dani-free:<model>", "custom:dani-auto", "dani-free/...". */
+export function isDaniRouteModel(model: string | null | undefined): boolean {
+  return typeof model === "string" && /dani[-/:](?:free|auto)/iu.test(model);
+}
 
 function agentModelChoice(agent: AgentSummary): AgentModelChoice {
   return {
