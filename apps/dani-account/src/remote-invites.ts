@@ -30,6 +30,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 const PERMANENT_EXPIRES_AT = 8_640_000_000_000_000;
 const json = (b: unknown, status = 200) =>
   new Response(JSON.stringify(b), { status, headers: { "content-type": "application/json" } });
+const inviteError = (status: number, code: string, message: string) => json({ error: { code, message } }, status);
 const b64u = (b: Uint8Array) =>
   btoa(String.fromCharCode(...b))
     .replace(/\+/g, "-")
@@ -99,16 +100,26 @@ export async function handleRemoteInvites(
   if (p === "/v2/remote/invites/preview" && m === "POST") {
     await ensureTables(env.DB);
     const b = await body();
-    if (typeof b.token !== "string" || b.token.length < 16) return json({ error: "invalid_invitation" }, 400);
+    if (typeof b.token !== "string" || b.token.length < 16)
+      return inviteError(400, "invalid_invitation", "The invitation is invalid.");
     const inv = await env.DB.prepare("SELECT * FROM remote_invites WHERE token_hash=?")
       .bind(await sha256(b.token))
       .first<any>();
     if (!inv || inv.revoked_at || (!inv.permanent && (inv.used_at || inv.expires_at < Date.now())))
-      return json({ error: "invitation_unavailable" }, 404);
+      return inviteError(
+        404,
+        "invitation_unavailable",
+        "This invitation has expired, was revoked, or was already used.",
+      );
     const host = await env.DB.prepare("SELECT name, device_public_key FROM remote_hosts WHERE host_id=?")
       .bind(inv.host_id)
       .first<any>();
-    if (!host) return json({ error: "invitation_unavailable" }, 404);
+    if (!host)
+      return inviteError(
+        404,
+        "invitation_unavailable",
+        "This invitation has expired, was revoked, or was already used.",
+      );
     return json({
       inviteId: inv.invite_id,
       hostId: inv.host_id,
@@ -121,24 +132,37 @@ export async function handleRemoteInvites(
     });
   }
 
-  if (!uid) return json({ error: "unauthorized" }, 401);
+  if (!uid) return inviteError(401, "unauthorized", "Sign in to continue.");
   await ensureTables(env.DB);
 
   if (p === "/v2/remote/invites/accept" && m === "POST") {
     const b = await body();
-    if (typeof b.token !== "string") return json({ error: "invalid_invitation" }, 400);
+    if (typeof b.token !== "string") return inviteError(400, "invalid_invitation", "The invitation is invalid.");
     const inv = await env.DB.prepare("SELECT * FROM remote_invites WHERE token_hash=?")
       .bind(await sha256(b.token))
       .first<any>();
     if (!inv || inv.revoked_at || (!inv.permanent && (inv.used_at || inv.expires_at < Date.now())))
-      return json({ error: "invitation_unavailable" }, 404);
+      return inviteError(
+        404,
+        "invitation_unavailable",
+        "This invitation has expired, was revoked, or was already used.",
+      );
     const user = await env.DB.prepare("SELECT email FROM users WHERE id=?").bind(uid).first<any>();
     if (inv.email && String(user?.email ?? "").toLowerCase() !== String(inv.email).toLowerCase())
-      return json({ error: "invitation_email_mismatch" }, 403);
+      return inviteError(
+        403,
+        "invitation_email_mismatch",
+        "This invitation was sent to a different email address. Sign in with that email to accept it.",
+      );
     const host = await env.DB.prepare("SELECT user_id, membership_id FROM remote_hosts WHERE host_id=?")
       .bind(inv.host_id)
       .first<any>();
-    if (!host) return json({ error: "invitation_unavailable" }, 404);
+    if (!host)
+      return inviteError(
+        404,
+        "invitation_unavailable",
+        "This invitation has expired, was revoked, or was already used.",
+      );
     if (host.user_id === uid) return json({ hostId: inv.host_id, membershipId: host.membership_id, role: "admin" });
     const existing = await env.DB.prepare(
       "SELECT membership_id, role, status FROM remote_members WHERE host_id=? AND user_id=?",
@@ -173,7 +197,7 @@ export async function handleRemoteInvites(
   if (del && m === "DELETE") {
     const inv = await env.DB.prepare("SELECT host_id FROM remote_invites WHERE invite_id=?").bind(del[1]).first<any>();
     const role = inv ? await roleOnHost(env.DB, inv.host_id, uid) : null;
-    if (role !== "owner" && role !== "admin") return json({ error: "not_found" }, 404);
+    if (role !== "owner" && role !== "admin") return inviteError(404, "not_found", "The server was not found.");
     await env.DB.prepare("UPDATE remote_invites SET revoked_at=? WHERE invite_id=? AND revoked_at IS NULL")
       .bind(Date.now(), del[1])
       .run();
@@ -184,7 +208,7 @@ export async function handleRemoteInvites(
   if (inv) {
     const hostId = decodeURIComponent(inv[1] ?? "").toLowerCase();
     const role = await roleOnHost(env.DB, hostId, uid);
-    if (role !== "owner" && role !== "admin") return json({ error: "not_found" }, 404);
+    if (role !== "owner" && role !== "admin") return inviteError(404, "not_found", "The server was not found.");
     if (m === "GET") {
       const rs = await env.DB.prepare("SELECT * FROM remote_invites WHERE host_id=? ORDER BY created_at DESC LIMIT 200")
         .bind(hostId)
@@ -194,10 +218,11 @@ export async function handleRemoteInvites(
     if (m === "POST") {
       const b = await body();
       const inviteRole = roleOf(b.role);
-      if (!inviteRole) return json({ error: "invalid_role" }, 400);
-      if (inviteRole === "admin" && role !== "owner") return json({ error: "forbidden" }, 403);
+      if (!inviteRole) return inviteError(400, "invalid_role", "The role is invalid.");
+      if (inviteRole === "admin" && role !== "owner")
+        return inviteError(403, "forbidden", "Only the server owner or an admin can do this.");
       const email = typeof b.email === "string" && b.email.trim() ? b.email.trim().toLowerCase() : null;
-      if (email && !validEmail(email)) return json({ error: "invalid_email" }, 400);
+      if (email && !validEmail(email)) return inviteError(400, "invalid_email", "Enter a valid email address.");
       const permanent = b.permanent === true && !email;
       const raw = token();
       const id = crypto.randomUUID();
@@ -215,7 +240,7 @@ export async function handleRemoteInvites(
   if (members) {
     const hostId = decodeURIComponent(members[1] ?? "").toLowerCase();
     const role = await roleOnHost(env.DB, hostId, uid);
-    if (!role) return json({ error: "not_found" }, 404);
+    if (!role) return inviteError(404, "not_found", "The server was not found.");
     if (m === "GET" && !members[2]) {
       const host = await env.DB.prepare(
         "SELECT h.membership_id, h.created_at, u.email, u.name FROM remote_hosts h JOIN users u ON u.id=h.user_id WHERE h.host_id=?",
@@ -243,20 +268,23 @@ export async function handleRemoteInvites(
         ],
       });
     }
-    if (role !== "owner" && role !== "admin") return json({ error: "forbidden" }, 403);
+    if (role !== "owner" && role !== "admin")
+      return inviteError(403, "forbidden", "Only the server owner or an admin can do this.");
     if (members[2] && (m === "PATCH" || m === "DELETE")) {
       const target = await env.DB.prepare("SELECT role FROM remote_members WHERE membership_id=? AND host_id=?")
         .bind(members[2], hostId)
         .first<any>();
-      if (!target) return json({ error: "not_found" }, 404);
-      if (target.role === "admin" && role !== "owner") return json({ error: "forbidden" }, 403);
+      if (!target) return inviteError(404, "not_found", "The server was not found.");
+      if (target.role === "admin" && role !== "owner")
+        return inviteError(403, "forbidden", "Only the server owner or an admin can do this.");
       if (m === "DELETE") {
         await env.DB.prepare("UPDATE remote_members SET status='revoked' WHERE membership_id=?").bind(members[2]).run();
         return json({ ok: true });
       }
       const b = await body();
       const next = roleOf(b.role);
-      if (!next || (next === "admin" && role !== "owner")) return json({ error: "invalid_role" }, 400);
+      if (!next || (next === "admin" && role !== "owner"))
+        return inviteError(400, "invalid_role", "The role is invalid.");
       await env.DB.prepare(
         "UPDATE remote_members SET role=?, status=CASE WHEN ? THEN 'active' ELSE status END WHERE membership_id=?",
       )
@@ -276,8 +304,8 @@ export async function handleRemoteInvites(
       link = null;
     }
     if (!validEmail(email) || !link || link.protocol !== "https:" || !link.hostname.endsWith("danlab.dev"))
-      return json({ error: "invalid_request" }, 400);
-    if (!env.RESEND_API_KEY) return json({ error: "email_unavailable" }, 503);
+      return inviteError(400, "invalid_request", "The invitation email request is invalid.");
+    if (!env.RESEND_API_KEY) return inviteError(503, "email_unavailable", "Invitation emails are not configured.");
     const sent = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, "content-type": "application/json" },
@@ -288,7 +316,7 @@ export async function handleRemoteInvites(
         html: inviteMail(String(b.serverName ?? "a server").slice(0, 80), link.toString()),
       }),
     });
-    return sent.ok ? json({ ok: true }) : json({ error: "email_failed" }, 502);
+    return sent.ok ? json({ ok: true }) : inviteError(502, "email_failed", "The invitation email could not be sent.");
   }
   return null;
 }
