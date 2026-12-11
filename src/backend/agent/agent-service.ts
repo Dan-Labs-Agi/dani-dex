@@ -262,6 +262,7 @@ import {
   type HistoryThread,
   type ImportHistoryThreadInput,
 } from "./agent-history-transfer";
+import { AgentLifecycleFailed, failureMessages, lifecycleStep, settleLifecycleTasks } from "./agent-service-lifecycle";
 import type { AgentServiceOptions } from "./agent-service-options";
 import {
   type ApprovalResponder,
@@ -372,6 +373,8 @@ import { WarmGenerations } from "./turns/warm-generations";
 import { sideSessionUsageObserver, workflowUsageObserver } from "./usage/usage-collection";
 import { toUsageReadFailed, UsageLimitGate, type UsageLimitKey } from "./usage/usage-limit-gate";
 import { workflowGenerationError, workflowMediaAnswerError, workflowMediaError } from "./workflow-generation-error";
+
+export { AgentLifecycleFailed } from "./agent-service-lifecycle";
 
 const logger = createOpenBotLogger("agent-service");
 
@@ -7872,11 +7875,6 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
   }, Effect.uninterruptible);
 }
 
-export class AgentLifecycleFailed extends Schema.TaggedError<AgentLifecycleFailed>()("AgentLifecycleFailed", {
-  operation: Schema.String,
-  cause: Schema.Defect(),
-}) {}
-
 const POOL_READ_INTERVAL_MS = 4 * 60_000;
 const PROVIDER_ACCOUNT_REMOVAL_POLL_MS = 1_000;
 
@@ -7949,36 +7947,6 @@ function usageLimitOf(choice: AgentModelChoice): UsageLimitKey {
 
 function stopKey(agentId: string, taskId: string | null): string {
   return taskId === null ? agentId : `${agentId}\u0000${taskId}`;
-}
-
-function lifecycleStep<A>(operation: string, run: () => A): Effect.Effect<A, AgentLifecycleFailed> {
-  return Effect.try({ try: run, catch: (cause) => new AgentLifecycleFailed({ operation, cause }) });
-}
-
-function settleLifecycleTasks<A>(
-  operation: string,
-  tasks: readonly Effect.Effect<A, { readonly cause: unknown }>[],
-): Effect.Effect<void> {
-  return Effect.forEach(
-    tasks,
-    (task) =>
-      task
-        .pipe(Effect.mapError((failure) => new AgentLifecycleFailed({ operation: operation, cause: failure.cause })))
-        .pipe(Effect.result),
-    {
-      concurrency: "unbounded",
-      discard: true,
-    },
-  );
-}
-
-function failureMessages(error: unknown): string[] {
-  const messages: string[] = [];
-  for (let cause = error; cause !== undefined && cause !== null && messages.length < 4; ) {
-    messages.push(cause instanceof Error ? cause.message : String(cause));
-    cause = cause instanceof Error ? cause.cause : undefined;
-  }
-  return messages;
 }
 
 function localWorkspaceAccess(agent: AgentSummary): { allowOutside: boolean; allowedRoots: readonly string[] } {
