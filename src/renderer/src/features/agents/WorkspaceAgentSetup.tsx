@@ -15,6 +15,7 @@ import { createEffect, createMemo } from "solid-js";
 import { useProviders } from "../../providers";
 import { useAuth } from "../account/account-context";
 import { useCustomAgents } from "../custom-agents/custom-agents-context";
+import { FREE_PROVIDER } from "../onboarding/onboarding-provider-rows";
 import { useSetup } from "../onboarding/onboarding-context";
 import { serverCanAdminister } from "../servers/server-capabilities";
 import { useServerSettings } from "../servers/server-settings";
@@ -97,7 +98,13 @@ export function WorkspaceAgentSetup() {
     ({ touched, setup, options, status, development, draft, free }) => {
       if (touched) return;
       const unset = !setup?.preferredProvider && !setup?.preferredModel;
-      const freePath = free && unset;
+      // The free path records the onboarding free row as its preferred provider and no model, so "nothing recorded"
+      // is false on exactly the profile this default is for. A recorded model is always kept, and any other recorded
+      // provider is a paid route the user chose, which leaves the resolution below untouched.
+      const freePath =
+        free &&
+        !setup?.preferredModel &&
+        (!setup?.preferredProvider || setup.preferredProvider === FREE_PROVIDER);
       const resolved = freePath ? freeRouteChoice(options) : resolveCreationModel(setup, options, status, development);
       // Which inputs the free-path default saw and which path it took. A warning, not an info line, because the main
       // logger forwards renderer warnings into the app log; a packaged build has no terminal on the page.
