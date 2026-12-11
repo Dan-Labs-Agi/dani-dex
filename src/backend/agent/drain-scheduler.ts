@@ -31,6 +31,7 @@ import { channelLane, type DeliveryContext, laneChannelId, type MailboxStore, ME
 import type { MessagingThreads } from "../messaging/messaging-threads";
 import { decodeTurnResponse } from "../protocol";
 import { ProviderSignInError } from "../provider-client-effects";
+import { clearAgentGoal, clearedGoalNote, goalPromptBlock, parseGoalCommand, readAgentGoal, writeAgentGoal } from "./agent-goal";
 import type { ContextCompaction } from "./context-compaction";
 import type { ConversationRuntime } from "./conversation-runtime";
 import {
@@ -994,6 +995,34 @@ export class DrainScheduler {
         skillRoutes.set(item.delivery.id, note.line);
         skillNotes.set(item.delivery.id, note);
       }
+      // /goal: a standing goal the person sets once and the agent carries across turns. The block below is what
+      // makes it survive the turn boundary; the file in the agent's workspace is what makes it survive a reload.
+      const goalBlocks = new Map<string, string>();
+      const goalNow = new Date();
+      let standingGoal = yield* Effect.tryPromise(() => readAgentGoal(agent.workspacePath)).pipe(
+        Effect.catch(() => Effect.succeed(null)),
+      );
+      for (const item of batch) {
+        if (item.delivery.sender.kind !== "user") continue;
+        const command = parseGoalCommand(item.delivery.text);
+        if (command?.kind === "set") {
+          standingGoal = yield* Effect.tryPromise(() =>
+            writeAgentGoal(agent.workspacePath, command.text, goalNow),
+          ).pipe(Effect.catch(() => Effect.succeed(null)));
+        } else if (command?.kind === "clear") {
+          yield* Effect.tryPromise(() => clearAgentGoal(agent.workspacePath)).pipe(
+            Effect.catch(() => Effect.succeed(false)),
+          );
+          standingGoal = null;
+          goalBlocks.set(item.delivery.id, clearedGoalNote());
+          continue;
+        }
+        if (!standingGoal) continue;
+        goalBlocks.set(
+          item.delivery.id,
+          goalPromptBlock(standingGoal, { carriesTools: routeTools, now: goalNow, showing: command?.kind === "show" }),
+        );
+      }
       const promptInput = (executionText: string | undefined) => {
         const continued = new Set<string>();
         const input = combinedPromptInput(
@@ -1024,6 +1053,7 @@ export class DrainScheduler {
               liveVoice: this.#hooks.liveVoiceRelayed(item.delivery.id),
               fromChrome: this.#hooks.fromChrome(item.delivery.id),
               skillRoute: skillRoutes.get(item.delivery.id),
+              goalBlock: goalBlocks.get(item.delivery.id),
               externalChat: this.#messaging?.ownsDelivery(item.delivery.id) === true,
               ...(executionText === undefined ? {} : { executionText }),
             });

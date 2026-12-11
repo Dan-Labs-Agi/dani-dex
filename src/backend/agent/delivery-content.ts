@@ -126,6 +126,8 @@ export interface DeliveryPromptSources {
   taskReportWaiting?: readonly string[];
   /** The skill router picked a skill for this message: one line that names it. */
   skillRoute?: string | undefined;
+  /** The person's standing goal, as a block that names it and how long it has been standing. */
+  goalBlock?: string | undefined;
 }
 
 export interface SkippedRoutineRuns {
@@ -589,6 +591,7 @@ export function deliveryPromptInput(context: DeliveryContext, sources: DeliveryP
     if (note) text += `\n\n${note}`;
   }
   if (delivery.sender.kind === "user" && sources.skillRoute) text += `\n\n${sources.skillRoute}`;
+  if (delivery.sender.kind === "user" && sources.goalBlock) text += `\n\n${sources.goalBlock}`;
   const skillSuggestion = pendingSkillSuggestionNote(
     delivery,
     snapshot.messages,
