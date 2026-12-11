@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "catalogVersion": "v8",
+  "catalogVersion": "v31",
   "sources": {
     "openai": {
       "repository": "https://github.com/openai/skills",
@@ -839,6 +839,114 @@
     {
       "slug": "multichannel-lead-follow-up",
       "category": "productivity",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "contract-risk-review",
+      "category": "documents",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "contract-redline-draft",
+      "category": "documents",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "nda-triage",
+      "category": "documents",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "msa-review",
+      "category": "documents",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "sow-acceptance-review",
+      "category": "documents",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "privacy-notice-draft",
+      "category": "documents",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "gdpr-readiness",
+      "category": "research",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "california-privacy-rights",
+      "category": "research",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "data-rights-request",
+      "category": "productivity",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "soc-2-readiness",
+      "category": "research",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "terms-of-service-draft",
+      "category": "documents",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "ip-ownership-audit",
+      "category": "research",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "trademark-clearance",
+      "category": "research",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "trademark-filing-prep",
+      "category": "documents",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "entity-records-check",
+      "category": "productivity",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "cap-table-reconciliation",
+      "category": "data-analytics",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "vendor-risk-review",
+      "category": "research",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "dpa-review",
+      "category": "documents",
       "source": "openbot",
       "featured": false
     }

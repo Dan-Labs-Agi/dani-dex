@@ -5,9 +5,11 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { AGENT_PROVIDERS } from "@openbot/contracts/ipc";
 import { Effect } from "effect";
+import { strFromU8, unzipSync } from "fflate";
 import { parse as parseYaml } from "yaml";
 import type { AgentBrowserHost } from "../src/backend/agent/turn-lifecycle";
 import { getString, isRecord } from "../src/backend/protocol";
+import { buildProductionCatalog } from "./build-production-catalog";
 
 const OUT = resolve(import.meta.dirname, "../.openbot-build/skill-router-e2e");
 const root = await mkdtemp(join(tmpdir(), "openbot-skill-router-"));
@@ -39,6 +41,8 @@ interface TurnStart {
 }
 
 const report: {
+  bundledLegalSkills?: string[];
+  catalogVersion?: string;
   routes?: { prompt: string; routed: string | null }[];
   passed: boolean;
   error?: string;
@@ -93,6 +97,51 @@ async function waitFor<T>(label: string, read: () => T | null | undefined | fals
 }
 
 const CATALOG = resolve(import.meta.dirname, "../marketplace/production-catalog");
+const legalSlugs = [
+  "contract-risk-review",
+  "contract-redline-draft",
+  "nda-triage",
+  "msa-review",
+  "sow-acceptance-review",
+  "privacy-notice-draft",
+  "gdpr-readiness",
+  "california-privacy-rights",
+  "data-rights-request",
+  "soc-2-readiness",
+  "terms-of-service-draft",
+  "ip-ownership-audit",
+  "trademark-clearance",
+  "trademark-filing-prep",
+  "entity-records-check",
+  "cap-table-reconciliation",
+  "vendor-risk-review",
+  "dpa-review",
+];
+
+async function verifyLegalBundles() {
+  const output = await buildProductionCatalog(join(root, "production-catalog"));
+  const manifest = JSON.parse(readFileSync(join(output, "catalog.json"), "utf8"));
+  assert.ok(isRecord(manifest));
+  const catalogVersion = getString(manifest, "catalogVersion");
+  const version = Number(/^v(\d+)$/u.exec(catalogVersion ?? "")?.[1]);
+  assert.ok(catalogVersion && version >= 31, `Unexpected catalog version: ${catalogVersion}`);
+  assert.ok(Array.isArray(manifest.skills));
+  const entries = manifest.skills.filter(isRecord);
+
+  for (const slug of legalSlugs) {
+    const entry = entries.find((skill) => skill.slug === slug);
+    assert.ok(entry, `Missing ${slug} from the production catalog.`);
+    assert.equal(entry.version, version);
+    const bundle = `skills/${slug}.zip`;
+    assert.equal(entry.bundle, bundle);
+    const markdown = unzipSync(readFileSync(join(output, bundle)))["SKILL.md"];
+    assert.ok(markdown, `Missing SKILL.md in ${bundle}.`);
+    assert.equal(strFromU8(markdown), readFileSync(join(CATALOG, "skills", slug, "SKILL.md"), "utf8"));
+  }
+  report.catalogVersion = catalogVersion;
+  report.bundledLegalSkills = legalSlugs;
+}
+
 function skillFiles(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     const path = join(dir, entry.name);
@@ -103,8 +152,8 @@ function skillFiles(dir: string): string[] {
 // The skills are the real ones from the team's launch catalog in this repository.
 const catalog = skillFiles(CATALOG).flatMap((file) => {
   const frontmatter = /^\uFEFF?---\r?\n([\s\S]*?)\r?\n---/u.exec(readFileSync(file, "utf8"))?.[1];
-  const meta = frontmatter ? (parseYaml(frontmatter) as Record<string, unknown>) : null;
-  if (!meta || typeof meta.description !== "string") return [];
+  const meta = frontmatter ? parseYaml(frontmatter) : null;
+  if (!isRecord(meta) || typeof meta.description !== "string") return [];
   const slug = file.split("/").at(-2) ?? "";
   return [
     {
@@ -147,6 +196,7 @@ async function ask(agentId: string, text: string): Promise<string> {
 }
 
 try {
+  await verifyLegalBundles();
   await runCauseEffect(agents.initialize());
   const agent = await runCauseEffect(
     agents.createAgent({
