@@ -3,7 +3,12 @@ import { describe, expect, it } from "vitest";
 import { type BrowserReplayPort, browserReplayExecutor, browserTargetOf } from "./teach-browser-executor";
 import { replayTrace } from "./teach-replay";
 
-const step = (index: number, partial: Partial<TeachStep>): TeachStep => ({ index, at: index, action: "click", ...partial });
+const step = (index: number, partial: Partial<TeachStep>): TeachStep => ({
+  index,
+  at: index,
+  action: "click",
+  ...partial,
+});
 const trace = (steps: TeachStep[]): TeachTrace => ({ id: "t", name: "Sign in", status: "ready", startedAt: 0, steps });
 
 function port(present: (target: BrowserTarget) => boolean) {

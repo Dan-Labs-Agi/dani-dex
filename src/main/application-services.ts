@@ -1,6 +1,4 @@
 import { execFile } from "node:child_process";
-import { startDaniHostedProxy } from "./dani-hosted-proxy";
-import { freeRouteUrl } from "./free-route-endpoint";
 import { randomBytes } from "node:crypto";
 import { EventEmitter } from "node:events";
 import { existsSync } from "node:fs";
@@ -21,6 +19,8 @@ import type {
   CentralAuthState,
   CentralAuthUser,
   ComputerUseState,
+  DesktopTeachScreen,
+  DesktopTeachStopInput,
   HostVoiceModelChange,
   ProviderRuntimeSnapshot,
   SpeechModelStatus,
@@ -28,7 +28,6 @@ import type {
   VoiceServerSettings,
   VoiceStreamTranscript,
 } from "@openbot/contracts/ipc";
-import type { DesktopTeachScreen, DesktopTeachStopInput } from "@openbot/contracts/ipc";
 import {
   agentBrowserProfile,
   agentMemoryEnabled,
@@ -80,9 +79,9 @@ import {
 import { toAgentRemovalFailed } from "../backend/agent/agent-removal";
 import { pasteCodeLoginSupported } from "../backend/agent/cli-code-login";
 import { toHostedSiteOperationFailed } from "../backend/agent/hosted-site-coordinator";
-import { routerSkillsOf, SkillRouter } from "../backend/agent/skill-router-service";
 import { toMcpGatewayFailed } from "../backend/agent/mcp-gateway";
 import { ProviderAccountStore } from "../backend/agent/provider-account-store";
+import { routerSkillsOf, SkillRouter } from "../backend/agent/skill-router-service";
 import { toToolOperationFailed } from "../backend/agent/tool-operation";
 import { AgentApiKeys } from "../backend/agent-api-keys";
 import { AgentDatabaseSupervisor } from "../backend/agent-data/agent-database-supervisor";
@@ -127,6 +126,7 @@ import {
 } from "../backend/routine-results/routine-results";
 import { SidebarLayoutStore } from "../backend/sidebar-layout-store";
 import { StorageUsageScanner, StorageUsageService } from "../backend/storage-usage";
+import { replayDesktopTeach } from "../backend/teach-desktop-replay";
 import { TeamChatStore } from "../backend/team-chat-store";
 import { UserBrowsingLog } from "../backend/user-browsing-log";
 import { UserFilesBytes } from "../backend/user-files-bytes";
@@ -179,6 +179,7 @@ import { readAnalyticsPreference, saveAnalyticsDefault } from "./analytics-prefe
 import { providerAuthKind } from "./analytics-provider-auth";
 import { AppBehaviorService } from "./app-behavior-service";
 import { AppearanceService } from "./appearance-service";
+import { TEARDOWN_ORDER } from "./application-service-teardown-order";
 import { ApprovalAutomation, readApprovalAutomation } from "./approval-automation-store";
 import { AttachmentPreviews } from "./attachment-previews";
 import { AutomationServer } from "./automation-server";
@@ -235,9 +236,7 @@ import { CreditsDesktopService } from "./credits-service";
 import { createCrmPreferenceStore, crmSettingsStore } from "./crm-preference-store";
 import { CuaDriverActionTap } from "./cua-driver-action-tap";
 import { isSupportedCuaDriverTarget, resolveCuaDriver } from "./cua-driver-artifact";
-import { replayDesktopTeach } from "../backend/teach-desktop-replay";
 import { CuaDriverDaemonClient } from "./cua-driver-daemon-client";
-import { DesktopTeachRecorder } from "./desktop-teach-recorder";
 import {
   CuaDriverRuntime,
   cuaDriverCommandAlias,
@@ -247,10 +246,11 @@ import {
 import { type CustomAgentChanges, createCustomAgentChanges } from "./custom-agent-changes";
 import { CUSTOM_AGENTS_FILE, CustomAgentStore } from "./custom-agent-store";
 import { type CustomProviderChanges, createCustomProviderChanges } from "./custom-provider-changes";
-import { seedFreeRouteEndpoint } from "./free-route-endpoint";
 import { CustomProviderStore } from "./custom-provider-store";
+import { startDaniHostedProxy } from "./dani-hosted-proxy";
 import { MCP_OAUTH_REDIRECT_URL } from "./deep-link-router";
 import { desktopShowsAgentEvent } from "./desktop-notifications";
+import { DesktopTeachRecorder } from "./desktop-teach-recorder";
 import { DetachedBrowserWindow } from "./detached-browser-window";
 import { shouldAutoStartHost } from "./development-profile";
 import {
@@ -268,6 +268,7 @@ import {
   type ExternalLinkPreferenceStore,
 } from "./external-link-opener";
 import { feedbackFacts, feedbackSender } from "./feedback";
+import { freeRouteUrl, seedFreeRouteEndpoint } from "./free-route-endpoint";
 import { githubAppConfig } from "./github-connector-config";
 import { GitHubConnectorService } from "./github-connector-service";
 import { GitHubConnectorStore } from "./github-connector-store";
@@ -603,78 +604,6 @@ const HERMES_IMPORT_LINKS_FILE = "openbot-hermes-imports-v1.json";
 
 const PACKAGED_BUNDLE_IDENTIFIER = "app.openbot.desktop";
 const DEVELOPMENT_BUNDLE_IDENTIFIER = "com.github.Electron";
-
-const TEARDOWN_ORDER = {
-  resourceMonitor: 9,
-  startupTiming: 9.5,
-  requiredUpdate: 9.8,
-  updater: 10,
-  idleRestart: 11,
-  hostUpdateCoordinator: 12,
-  requestedUpdate: 13,
-  hostedServerStartRetry: 14,
-  launchPublishRetry: 14.5,
-  hostedServerActivity: 15,
-  serverMemory: 16,
-  serverMode: 17,
-  computerUseHighlight: 18,
-  computerUsePermissionHelp: 19,
-  dynamicIsland: 20,
-  agentDock: 20.5,
-  machineAlerts: 21,
-  themePalettes: 22,
-  providerAccountsHost: 27,
-  providerHostSignIns: 28,
-  mcpHostSignIns: 29,
-  browser: 30,
-  browserPictureInPicture: 40,
-  detachedBrowserWindow: 40.5,
-  localSignIn: 41,
-  browserDock: 42,
-  browserView: 45,
-  providerDetection: 48,
-  providerRuntimes: 50,
-  pluginCatalog: 56,
-  localServers: 57,
-  remoteServers: 60,
-  voice: 70,
-  speech: 71,
-  remoteDesktop: 80,
-  routineResults: 84,
-  messaging: 85,
-  hostEvents: 85.5,
-  watchWidgetPush: 85.7,
-  watchRelay: 85.75,
-  signalIngress: 86,
-  host: 90,
-  clientBrowser: 98,
-  browserEgress: 99,
-  teamWebRtcBridge: 100,
-  routineFlows: 103,
-  workflows: 103.5,
-  crm: 103.75,
-  routineFeed: 104,
-  mcpOAuthRedirect: 105,
-  onePasswordConnector: 106,
-  bitwardenConnector: 106.5,
-  passwordManagers: 106.75,
-  githubConnector: 107,
-  linkAccount: 107.5,
-  nearWallet: 107.6,
-  automation: 108,
-  storageUsage: 109,
-  service: 110,
-  processLauncher: 110.25,
-  cuaDriver: 110.5,
-  mcpOAuth: 111,
-  analytics: 112,
-  centralAuth: 115,
-  trace: 120,
-  providerLog: 121,
-  agentLog: 122,
-  accountLog: 123,
-  database: 130,
-} as const;
 
 export interface ApplicationServiceContext {
   mainWindow: BrowserWindow;
@@ -2429,7 +2358,9 @@ export async function createApplicationServices({
         skills,
         (agentId, tabId, trace, parameters) => runCauseEffect(browser.replayTeach(agentId, tabId, trace, parameters)),
         (trace, parameters) =>
-          replayDesktopTeach(trace, parameters, (name, args) => Effect.runPromise(computerUseReads.callTool(name, args))),
+          replayDesktopTeach(trace, parameters, (name, args) =>
+            Effect.runPromise(computerUseReads.callTool(name, args)),
+          ),
       ),
     browserProfiles: () => agentBrowserProfiles,
     clientBrowser,
@@ -2837,8 +2768,7 @@ export async function createApplicationServices({
   });
   // Lazy start: bun is a tool runtime for npx-based MCP servers, not something first launch
   // needs. Only fetch it when the user actually has an MCP server enabled.
-  if (service.enabledMcpServers().length > 0)
-    Effect.runFork(providerRuntimes.ensureToolRuntimes());
+  if (service.enabledMcpServers().length > 0) Effect.runFork(providerRuntimes.ensureToolRuntimes());
   performance.mark("openbot:services.messaging");
   await runCauseEffect(sidebarLayout.reconcileAgents(service.sidebarChatIds()));
   libraryFolders.onChanged(() => service.notifyLibraryFoldersChanged());

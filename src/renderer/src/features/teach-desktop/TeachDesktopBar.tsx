@@ -80,7 +80,7 @@ export function TeachDesktopBar(props: { onClose: () => void; onRequest: (text: 
   };
 
   return (
-    <div class="teach-desktop-bar" role="group" aria-label={i18n.t("teachDesktop.title")}>
+    <fieldset class="teach-desktop-bar" aria-label={i18n.t("teachDesktop.title")}>
       <Switch>
         <Match when={phase() === "name" || phase() === "starting"}>
           <Input
@@ -124,6 +124,6 @@ export function TeachDesktopBar(props: { onClose: () => void; onRequest: (text: 
           {i18n.t("teachDesktop.cancel")}
         </Button>
       </Show>
-    </div>
+    </fieldset>
   );
 }

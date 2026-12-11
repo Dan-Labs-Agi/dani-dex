@@ -44,7 +44,7 @@ interface TurnReport {
 }
 
 const report: {
-  queuedMessages?: { turnStarts: number; mergedTurnCharacters: number; sharedTurnId: boolean; passed: boolean };
+  queuedMessages?: { turnStarts: number; ownTurnIds: boolean; passed: boolean };
   messaging?: { turns: TurnReport[]; passed: boolean };
   passed: boolean;
   error?: string;
@@ -108,6 +108,7 @@ const agents = new AgentService({
   browser,
   preferredProvider: "dani",
   offProviders: AGENT_PROVIDERS.filter((provider) => provider !== "dani"),
+  busyMessageMode: () => "queue",
 });
 
 const settled = (deliveryId: string) => {
@@ -145,19 +146,23 @@ try {
     assert.equal(status, "completed", mailbox.getDelivery(deliveryId)?.delivery.error ?? status);
   }
   const chatStarts = turnStarts().filter((start) => start.threadId === chatThread);
-  const merged = chatStarts[1]?.text ?? "";
+  const queuedTexts = ["Second message.", "Third message.", "Fourth message."];
   const turnIds = new Set(queued.map((deliveryId) => mailbox.getDelivery(deliveryId)?.delivery.turnId));
   report.queuedMessages = {
     turnStarts: chatStarts.length,
-    mergedTurnCharacters: merged.length,
-    sharedTurnId: turnIds.size === 1,
+    ownTurnIds: turnIds.size === queued.length,
     passed: false,
   };
-  assert.equal(chatStarts.length, 2, "the queued messages did not start one turn");
-  assert.ok(merged.startsWith("This turn starts with 3 messages."), merged);
-  const order = ["Second message.", "Third message.", "Fourth message."].map((text) => merged.indexOf(text));
-  assert.ok(order.every((index, position) => index >= 0 && (position === 0 || index > (order[position - 1] ?? -1))));
-  assert.ok(report.queuedMessages.sharedTurnId, "the queued messages ran in different turns");
+  assert.equal(chatStarts.length, 1 + queuedTexts.length, "each queued message did not start its own turn");
+  queuedTexts.forEach((text, index) => {
+    const start = chatStarts[index + 1]?.text ?? "";
+    assert.ok(start.includes(text), `turn ${index + 2} does not answer "${text}": ${start}`);
+    assert.ok(
+      queuedTexts.every((other) => other === text || !start.includes(other)),
+      `turn ${index + 2} carries more than one queued message: ${start}`,
+    );
+  });
+  assert.ok(report.queuedMessages.ownTurnIds, "two queued messages ran in one turn");
   report.queuedMessages.passed = true;
 
   const threads = agents.messaging;

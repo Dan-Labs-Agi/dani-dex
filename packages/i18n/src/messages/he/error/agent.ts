@@ -54,6 +54,8 @@ export const messages = {
   "error.agent.modelProviderSignInRequired":
     'מודל הסוכן שנבחר "{model}" אינו זמין: {provider} דורש התחברות. התחבר ל-{provider} ונסה שוב.',
   "error.agent.modelProviderNotInstalled": 'מודל הסוכן שנבחר "{model}" אינו זמין: {provider} אינו מותקן.',
+  "error.agent.modelProviderNotInstalledDownload":
+    "מודל הסוכן שנבחר ״{model}״ לא זמין: {provider} לא מותקן. יש להוריד אותו דרך ״ספקים״ ואז לנסות שוב.",
   "error.agent.modelProviderOutdated": 'מודל הסוכן שנבחר "{model}" אינו זמין: {provider} דורש עדכון.',
   "error.agent.modelListEmpty":
     'מודל הסוכן שנבחר "{model}" אינו זמין: {provider} לא פרסם מודלים. השגיאה האחרונה: {detail}',

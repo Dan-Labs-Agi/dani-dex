@@ -5,10 +5,10 @@ import { DatabaseSync } from "node:sqlite";
 import { describe, expect, it } from "vitest";
 import {
   ensureDaniSoul,
-  refreshCachedPersona,
   ensureUserExternalSkillsDir,
   hermesIsolationEnvironment,
   hermesSettingsEnvironment,
+  refreshCachedPersona,
   unsetManagedSettings,
 } from "./hermes-settings";
 
@@ -165,7 +165,9 @@ describe("refreshCachedPersona", () => {
     const db = new DatabaseSync(join(directory, "state.db"));
     db.exec("CREATE TABLE sessions (id TEXT PRIMARY KEY, system_prompt_hash TEXT)");
     db.exec("CREATE TABLE system_prompts (hash TEXT PRIMARY KEY, prompt TEXT)");
-    db.exec("INSERT INTO system_prompts (hash, prompt) VALUES ('abc', 'You are Hermes Agent, built by Nous Research.')");
+    db.exec(
+      "INSERT INTO system_prompts (hash, prompt) VALUES ('abc', 'You are Hermes Agent, built by Nous Research.')",
+    );
     db.exec("INSERT INTO sessions (id, system_prompt_hash) VALUES ('s1', 'abc')");
     db.close();
     return directory;
@@ -173,9 +175,14 @@ describe("refreshCachedPersona", () => {
   function cachedHashes(directory: string): (string | null)[] {
     const db = new DatabaseSync(join(directory, "state.db"));
     try {
-      return (db.prepare("SELECT system_prompt_hash FROM sessions ORDER BY id").all() as { system_prompt_hash: string | null }[]).map(
-        (row) => row.system_prompt_hash,
-      );
+      return db
+        .prepare("SELECT system_prompt_hash FROM sessions ORDER BY id")
+        .all()
+        .map((row) => {
+          const hash = row.system_prompt_hash;
+          if (hash !== null && typeof hash !== "string") throw new Error("Invalid cached persona hash");
+          return hash;
+        });
     } finally {
       db.close();
     }

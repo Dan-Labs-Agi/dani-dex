@@ -62,6 +62,8 @@ export const messages = {
     "選択したエージェントのモデル「{model}」を使用できません: {provider} へのサインインが必要です。{provider} にサインインしてから、もう一度お試しください。",
   "error.agent.modelProviderNotInstalled":
     "選択したエージェントのモデル「{model}」を使用できません: {provider} がインストールされていません。",
+  "error.agent.modelProviderNotInstalledDownload":
+    "選択したエージェントモデル「{model}」は利用できません。{provider} がインストールされていません。「プロバイダー」でダウンロードしてから、もう一度お試しください。",
   "error.agent.modelProviderOutdated":
     "選択したエージェントのモデル「{model}」を使用できません: {provider} の更新が必要です。",
   "error.agent.modelListEmpty":

@@ -8,9 +8,9 @@ import {
   type ProviderUsageResetOutcome,
   type ProviderUsageResets,
 } from "@openbot/contracts/ipc";
-import { sameModelRoute } from "./provider-model-options";
 import { CLAUDE_API_KEY_ACCOUNT_ID } from "@openbot/contracts/team-protocol/claude-api-key-v1";
 import type { AppTranslate } from "@openbot/i18n";
+import { sameModelRoute } from "./provider-model-options";
 
 export interface ProviderPickerAccount extends ProviderAccountStatus {
   usedBy?: readonly string[] | undefined;

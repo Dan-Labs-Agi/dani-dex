@@ -358,13 +358,9 @@ import {
   encodeTeamProtocolV1CurrentEvent,
 } from "@openbot/contracts/team-protocol/v1-adapter";
 import { encodeTeamProtocolV4BaseCurrentEvent } from "@openbot/contracts/team-protocol/v4-base-adapter";
-import { TEAM_LOCAL_PROVIDERS_CAPABILITY } from "@openbot/contracts/team-protocol/v5";
 import { encodeTeamProtocolV5BaseCurrentEvent } from "@openbot/contracts/team-protocol/v5-base-adapter";
-import { TEAM_CURSOR_CLINE_CAPABILITY } from "@openbot/contracts/team-protocol/v6";
 import { encodeTeamProtocolV6BaseCurrentEvent } from "@openbot/contracts/team-protocol/v6-base-adapter";
-import { TEAM_PI_MUSE_CAPABILITY } from "@openbot/contracts/team-protocol/v7";
 import { encodeTeamProtocolV7BaseCurrentEvent } from "@openbot/contracts/team-protocol/v7-base-adapter";
-import { TEAM_OPEN_PROVIDERS_CAPABILITY } from "@openbot/contracts/team-protocol/v8";
 import { encodeTeamProtocolV8BaseCurrentEvent } from "@openbot/contracts/team-protocol/v8-base-adapter";
 import { TEAM_PROTOCOL_V10, type TeamProtocolSupportV10 } from "@openbot/contracts/team-protocol/v10";
 import { VOICE_TRANSCRIPTION_CAPABILITY } from "@openbot/contracts/team-protocol/voice-transcription-v1";
@@ -591,6 +587,7 @@ import { SyncHub } from "./team-api/sync-hub";
 import { type TeamSyncLogBody, type TeamSyncLogSources, teamSyncLogs, teamSyncPageMetas } from "./team-api/sync-logs";
 import { WorkflowPresenceRelay, type WorkflowPresenceSeat } from "./team-api/workflow-presence-relay";
 import { visibleWorkflowIds, workflowVisibleTo } from "./team-api/workflow-visibility";
+import { eventEncodingKey, eventProtocol } from "./team-event-encoding";
 import { TeamStoreError } from "./team-store";
 import type { WatchRelayTeamApi } from "./watch-relay-commands";
 
@@ -3616,47 +3613,6 @@ function syncChanges(event: AgentEvent): readonly SyncChange[] {
     default:
       return [];
   }
-}
-
-function eventProtocol(capabilities: ReadonlySet<string>): 1 | 4 | 5 | 6 | 7 | 8 {
-  if (capabilities.has(TEAM_OPEN_PROVIDERS_CAPABILITY)) return 8;
-  if (capabilities.has(TEAM_PI_MUSE_CAPABILITY)) return 7;
-  if (capabilities.has(TEAM_CURSOR_CLINE_CAPABILITY)) return 6;
-  return capabilities.has(TEAM_LOCAL_PROVIDERS_CAPABILITY) ? 5 : capabilities.has("opencode") ? 4 : 1;
-}
-
-const EVENT_ENCODING_CAPABILITIES = [
-  TEAM_REASONING_EFFORTS_CAPABILITY,
-  "browser-secret-handoff",
-  BROWSER_SIGN_IN_CAPABILITY,
-  BROWSER_VAULT_SKIP_CAPABILITY,
-  TEAM_CONTEXT_USAGE_CAPABILITY,
-  AGENT_BACKGROUND_WORK_CAPABILITY,
-  TEAM_USAGE_GROUPS_CAPABILITY,
-  TEAM_USAGE_READ_FAILED_CAPABILITY,
-  TEAM_USAGE_TERTIARY_CAPABILITY,
-  AGENT_PENDING_RUNTIME_CAPABILITY,
-  TEAM_UI_BLOCKS_CAPABILITY,
-  TEAM_SUBAGENTS_CAPABILITY,
-  TEAM_PROMPT_MULTI_SELECT_CAPABILITY,
-  TEAM_VIDEO_GENERATION_CAPABILITY,
-  TEAM_MEMORY_CHANGES_CAPABILITY,
-  TEAM_UI_BLOCK_AUTO_ANSWER_CAPABILITY,
-  TEAM_UI_BLOCK_VAULT_CAPABILITY,
-  TEAM_UI_BLOCK_LOCATION_CAPABILITY,
-  TEAM_NEAR_PAYMENT_CAPABILITY,
-  SKILL_LEARNING_CAPABILITY,
-  TEAM_PROMPT_DETAIL_CAPABILITY,
-  QUEUE_HOLD_CAPABILITY,
-  QUEUE_HOLD_SIGN_IN_CAPABILITY,
-  AGENT_ERROR_LINK_CAPABILITY,
-  TEAM_ATTACHMENT_DIMENSIONS_CAPABILITY,
-];
-
-function eventEncodingKey(capabilities: ReadonlySet<string>, options: { preserveSemanticTags?: boolean }): string {
-  let key = `${eventProtocol(capabilities)}:${options.preserveSemanticTags === true}:`;
-  for (const capability of EVENT_ENCODING_CAPABILITIES) key += capabilities.has(capability) ? "1" : "0";
-  return key;
 }
 
 function isLegacyConversationClient(connection: EventClientState): boolean {

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { generateKeyPairSync, randomBytes, randomUUID, sign, verify } from "node:crypto";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -86,9 +86,9 @@ import { OpenBotDatabase } from "../src/backend/openbot-database";
 import { SidebarLayoutStore } from "../src/backend/sidebar-layout-store";
 import type { TeamApiBrowser } from "../src/main/team-api/dependencies";
 import type { TeamWebRtcChannel } from "../src/main/team-webrtc-bridge";
+import { fixture, isRecord, type Json, type JsonObject, record, text } from "./team-api-legacy-fixtures";
 
 const OUT = resolve(import.meta.dirname, "../.openbot-build/team-api-legacy-clients-e2e");
-const FIXTURES = resolve(import.meta.dirname, "../packages/contracts/src/team-protocol/fixtures");
 const HOST_VERSION = "0.0.0-e2e";
 const STEP_DEADLINE_MS = 30_000;
 const CLIENT_VERSION = "0.3.5";
@@ -160,27 +160,6 @@ async function step<T>(name: string, run: () => Promise<T>, summarize: (value: T
   } finally {
     clearTimeout(deadline);
   }
-}
-
-function fixture(path: string): Json {
-  return JSON.parse(readFileSync(join(FIXTURES, path), "utf8"));
-}
-
-type Json = string | number | boolean | null | Json[] | { [key: string]: Json };
-type JsonObject = { [key: string]: Json };
-
-function isRecord(value: unknown): value is JsonObject {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
-function record(value: unknown, label: string): JsonObject {
-  assert.ok(isRecord(value), `${label} is not an object.`);
-  return value;
-}
-
-function text(value: unknown, label: string): string {
-  assert.equal(typeof value, "string", `${label} is not text.`);
-  return String(value);
 }
 
 const unused = () => Effect.die(new Error("Not used by this check."));
@@ -1554,7 +1533,11 @@ try {
       const unmarked = record(fixture("v2/client-scope.json"), "fixture").capabilities;
       assert.ok(Array.isArray(unmarked));
       // A client that lists the protocol 9 marker is a protocol 9 client and may be told "dani". This one is a released protocol 4 client.
-      const newerMarkers = new Set<string>([TEAM_LONG_CAPABILITY_LISTS_CAPABILITY, "open-providers-v1", "capability-baseline-v1"]);
+      const newerMarkers = new Set<string>([
+        TEAM_LONG_CAPABILITY_LISTS_CAPABILITY,
+        "open-providers-v1",
+        "capability-baseline-v1",
+      ]);
       const marked = teamCapabilitiesForProtocol(4).filter((capability) => !newerMarkers.has(capability));
       const call = async (
         method: "GET" | "POST",

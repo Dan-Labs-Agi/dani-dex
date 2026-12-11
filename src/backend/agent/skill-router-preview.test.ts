@@ -1,9 +1,10 @@
+import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { isDynamicRecord } from "@openbot/contracts/runtime-values";
 import { describe, expect, it } from "vitest";
+import { parse as parseYaml } from "yaml";
 import { listLaunchCatalog } from "../launch-catalog";
 import { previewSkillRoute } from "./skill-router-preview";
-import { readFileSync } from "node:fs";
-import { parse as parseYaml } from "yaml";
 
 const CATALOG = resolve(import.meta.dirname, "../../../marketplace/production-catalog");
 
@@ -11,8 +12,10 @@ async function realSkills() {
   const listed = await listLaunchCatalog(CATALOG);
   return listed.flatMap((skill) => {
     const front = /^\uFEFF?---\r?\n([\s\S]*?)\r?\n---/u.exec(readFileSync(`${skill.directory}/SKILL.md`, "utf8"))?.[1];
-    const meta = front ? (parseYaml(front) as Record<string, unknown>) : null;
-    return typeof meta?.description === "string" ? [{ slug: skill.slug, description: meta.description.trim() }] : [];
+    const meta = front ? parseYaml(front) : null;
+    return isDynamicRecord(meta) && typeof meta.description === "string"
+      ? [{ slug: skill.slug, description: meta.description.trim() }]
+      : [];
   });
 }
 

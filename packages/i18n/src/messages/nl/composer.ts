@@ -103,6 +103,7 @@ export const messages = {
   "composer.add.label": "Toevoegen aan prompt",
   "composer.add.files": "Bestanden bijvoegen",
   "composer.add.teach": "Een taak aanleren",
+  "composer.add.teachDesktop": "Voordoen op deze computer",
   "composer.add.skill": "Vaardigheid gebruiken",
   "composer.upload.cancel": "Uploaden annuleren",
   "composer.upload.uploading": "{name} wordt geüpload",

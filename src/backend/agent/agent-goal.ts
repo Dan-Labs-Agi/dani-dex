@@ -1,5 +1,6 @@
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
+import { isDynamicRecord } from "@openbot/contracts/runtime-values";
 
 /** A standing goal the person set with /goal. It stays until they clear it. */
 export interface AgentGoal {
@@ -32,9 +33,9 @@ export function parseGoalCommand(text: string): GoalCommand | null {
 
 export async function readAgentGoal(workspacePath: string): Promise<AgentGoal | null> {
   try {
-    const parsed: unknown = JSON.parse(await readFile(goalFilePath(workspacePath), "utf8"));
-    if (typeof parsed !== "object" || parsed === null) return null;
-    const { text, setAt } = parsed as Partial<AgentGoal>;
+    const parsed = JSON.parse(await readFile(goalFilePath(workspacePath), "utf8"));
+    if (!isDynamicRecord(parsed)) return null;
+    const { text, setAt } = parsed;
     if (typeof text !== "string" || text.trim() === "" || typeof setAt !== "string") return null;
     if (Number.isNaN(Date.parse(setAt))) return null;
     return { text, setAt };
@@ -122,6 +123,6 @@ export function goalAnswerText(goal: AgentGoal | null, now: Date): string {
 }
 
 /** What the app shows when the person clears the goal. */
-export function clearedGoalAnswerText(had: boolean): string {
+export function clearedGoalAnswerText(had: boolean) {
   return had ? "Goal cleared." : "No goal was set.";
 }

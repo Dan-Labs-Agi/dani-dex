@@ -63,6 +63,8 @@ export const messages = {
     "Le modèle d’agent sélectionné « {model} » est indisponible : {provider} demande une connexion. Connectez-vous à {provider}, puis réessayez.",
   "error.agent.modelProviderNotInstalled":
     "Le modèle d’agent sélectionné « {model} » est indisponible : {provider} n’est pas installé.",
+  "error.agent.modelProviderNotInstalledDownload":
+    "Le modèle d’agent « {model} » est indisponible : {provider} n’est pas installé. Téléchargez-le dans Fournisseurs, puis réessayez.",
   "error.agent.modelProviderOutdated":
     "Le modèle d’agent sélectionné « {model} » est indisponible : {provider} doit être mis à jour.",
   "error.agent.modelListEmpty":

@@ -3,22 +3,14 @@ import { fillInputs, memberDescription, roomRules, validateTeamBlueprint } from 
 import { TEAM_BLUEPRINTS } from "./team-blueprints";
 
 export const teamBlueprintsToolSchema = z.strictObject({
-  id: z
-    .string()
-    .trim()
-    .min(1)
-    .max(80)
-    .describe("A blueprint id from the list. Omit it to list the blueprints.")
-    .optional(),
+  id: z.string().trim().min(1).max(80).describe("Blueprint id from the list; omit to list blueprints.").optional(),
   inputs: z
     .record(z.string().max(60), z.string().max(400))
-    .describe("The values for the blueprint's inputs, as the user gave them. Never guess one.")
+    .describe("User-provided input values; never guess.")
     .optional(),
   userConfirmed: z
     .boolean()
-    .describe(
-      "Set true only after the user has answered yes, in this chat, to the summary this tool returned. Without it you get the summary and no create calls.",
-    )
+    .describe("True only after the user approves the returned summary in this chat; otherwise summary only.")
     .optional(),
 });
 

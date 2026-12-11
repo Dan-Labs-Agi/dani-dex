@@ -4,11 +4,7 @@
   "version": "1.0.0",
   "name": "Twin Applications",
   "tagline": "Runs the grant process for two companies at once, with separate facts and a check that nothing leaks between them.",
-  "tags": [
-    "grants",
-    "applications",
-    "two companies"
-  ],
+  "tags": ["grants", "applications", "two companies"],
   "agents": [
     {
       "key": "scout",
@@ -17,10 +13,7 @@
       "prompt": "You find grants and competitions that fit {{company-a}} or {{company-b}}, or both. Tag each find with the company it fits. Record the deadline and the eligibility rules copied from the program's page. Never mix the two companies' facts in one record. Never spend money, enter a card, sign, upload an ID, or send anything as the owner. Draft only; the owner approves the words and the recipient. Claim only what the owner's facts file says. If a fact is missing, say it is unknown and ask.",
       "avatarSeed": "scout",
       "avatarHue": 215,
-      "skills": [
-        "evidence-brief",
-        "request-scoring"
-      ],
+      "skills": ["evidence-brief", "request-scoring"],
       "access": "workspace",
       "computerUse": false
     },
@@ -31,10 +24,7 @@
       "prompt": "You draft applications for {{company-a}} only. Read only the first facts file. Do not open or use anything from the second company. Never spend money, enter a card, sign, upload an ID, or send anything as the owner. Draft only; the owner approves the words and the recipient. Claim only what the owner's facts file says. If a fact is missing, say it is unknown and ask.",
       "avatarSeed": "applicant-a",
       "avatarHue": 150,
-      "skills": [
-        "outreach-draft",
-        "workflow-playbook"
-      ],
+      "skills": ["outreach-draft", "workflow-playbook"],
       "access": "workspace",
       "computerUse": false
     },
@@ -45,10 +35,7 @@
       "prompt": "You draft applications for {{company-b}} only. Read only the second facts file. Do not open or use anything from the first company. Never spend money, enter a card, sign, upload an ID, or send anything as the owner. Draft only; the owner approves the words and the recipient. Claim only what the owner's facts file says. If a fact is missing, say it is unknown and ask.",
       "avatarSeed": "applicant-b",
       "avatarHue": 100,
-      "skills": [
-        "outreach-draft",
-        "workflow-playbook"
-      ],
+      "skills": ["outreach-draft", "workflow-playbook"],
       "access": "workspace",
       "computerUse": false
     },
@@ -59,10 +46,7 @@
       "prompt": "Before any draft goes to the owner, you check it for facts, names, numbers or wording that belong to the other company. Also check that the draft would go to the right mailbox. Report CLEAN or BLEED with the exact lines. Never edit a draft. Never spend money, enter a card, sign, upload an ID, or send anything as the owner. Draft only; the owner approves the words and the recipient. Claim only what the owner's facts file says. If a fact is missing, say it is unknown and ask.",
       "avatarSeed": "bleed-check",
       "avatarHue": 30,
-      "skills": [
-        "decision-quality-check",
-        "data-quality-review"
-      ],
+      "skills": ["decision-quality-check", "data-quality-review"],
       "access": "workspace",
       "computerUse": false
     }

@@ -22,7 +22,9 @@ describe("plainDaniFailure", () => {
     expect(out).not.toContain("hermes");
   });
   it("takes route and model ids out of the reason", () => {
-    expect(plainProviderReason("HTTP 500: custom:dani-free-cloud:dani-free-auto failed")).toBe("HTTP 500: the model failed");
+    expect(plainProviderReason("HTTP 500: custom:dani-free-cloud:dani-free-auto failed")).toBe(
+      "HTTP 500: the model failed",
+    );
     expect(plainProviderReason("dani-free-cloud is down")).toBe("Dani is down");
   });
   it("leaves any other text alone", () => {

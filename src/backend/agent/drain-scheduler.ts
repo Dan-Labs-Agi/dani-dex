@@ -27,7 +27,7 @@ import type { AgentStore } from "../agent-store";
 import type { ChannelService } from "../channel-service";
 import { incomingAgentExchange } from "../conversation-snapshots";
 import { causeHelpers } from "../effect-boundary";
-import { channelLane, type DeliveryContext, laneChannelId, type MailboxStore, MESSAGING_LANE } from "../mailbox-store";
+import { type DeliveryContext, laneChannelId, type MailboxStore, MESSAGING_LANE } from "../mailbox-store";
 import type { MessagingThreads } from "../messaging/messaging-threads";
 import { decodeTurnResponse } from "../protocol";
 import { ProviderSignInError } from "../provider-client-effects";
@@ -54,6 +54,15 @@ import {
   type TagReferenceSource,
   type TaskReportState,
 } from "./delivery-content";
+import {
+  DrainLaneActivity,
+  type Lane,
+  laneKey,
+  laneOf,
+  laneTaskId,
+  mainLane,
+  type TaskLanes,
+} from "./drain-lane-activity";
 import type { DuplicationGate } from "./duplication-gate";
 import { handoffHasHistory } from "./handoff-history";
 import type { LiveVoiceRelayed } from "./live-voice";
@@ -66,6 +75,7 @@ import type { ProviderRuntime } from "./provider-runtime";
 import type { RoutineScheduler } from "./routine-scheduler";
 import { RoutineStartRetry } from "./routine-start-retry";
 import { sessionSettingsOverrides } from "./session-settings";
+import { SessionStartRetry } from "./session-start-retry";
 import {
   isCodexCompactionRefusal,
   isCodexThreadInUse,
@@ -97,17 +107,7 @@ const PROVIDER_MISSING_KEYS: ReadonlySet<string> = new Set([
   "error.provider.nativeMissing",
 ]);
 const TURN_START_GRACE_MS = 5 * 60_000;
-const PROVIDER_SESSION_BUSY_RETRY_MS = 15_000;
-const PROVIDER_SESSION_BUSY_RETRY_MAX_MS = 2 * 60_000;
-const SESSION_RESUME_TIMEOUT_RETRIES = 3;
-
-interface SessionRetry {
-  refusals: number;
-  waiting: boolean;
-  resumeTimeouts: Map<string, number>;
-}
-
-export interface SkillRouteNote {
+interface SkillRouteNote {
   /** The line added to the turn. */
   line: string;
   /** Id the chip opens: the skill id, or its slug when the id cannot ride in a marker. */
@@ -147,40 +147,6 @@ export interface DrainHooks {
   dropRequestedNewChat(agentId: string): void;
   signInWait(agentId: string, provider: AgentProvider): void;
 }
-
-export interface TaskLanes {
-  threadId(taskId: string): string | null;
-  openTaskIds(agentId: string): readonly string[];
-  limit(agentId: string): number;
-  oneTurnAtATime(agentId: string): boolean;
-  isRoutineThread(taskId: string): boolean;
-  taskReport(taskId: string): TaskReportState | null;
-}
-
-interface Lane {
-  readonly agentId: string;
-  readonly taskId: string | null;
-}
-
-function laneTaskId(lane: Lane): string | null {
-  return lane.taskId !== null && lane.taskId !== MESSAGING_LANE && laneChannelId(lane.taskId) === null
-    ? lane.taskId
-    : null;
-}
-
-function laneKey(lane: Lane): string {
-  return lane.taskId === null ? lane.agentId : `${lane.agentId}\u0000${lane.taskId}`;
-}
-
-function laneOf(key: string): Lane {
-  const separator = key.indexOf("\u0000");
-  return separator < 0
-    ? { agentId: key, taskId: null }
-    : { agentId: key.slice(0, separator), taskId: key.slice(separator + 1) };
-}
-
-const mainLane = (agentId: string): Lane => ({ agentId, taskId: null });
-const messagingLane = (agentId: string): Lane => ({ agentId, taskId: MESSAGING_LANE });
 
 export interface DrainSchedulerOptions {
   store: AgentStore;
@@ -227,14 +193,13 @@ export class DrainScheduler {
   readonly #requeuedAtLimit = new Set<string>();
   readonly #settingsHolds = new Map<string, number>();
   readonly #providerTurnHolds = new Set<string>();
-  readonly #busyRetries = new Map<string, SessionRetry>();
+  readonly #sessionStartRetry = new SessionStartRetry({ scheduleDrain: (agentId) => this.scheduleDrain(agentId) });
   readonly #drainCalls = new Map<string, number>();
   readonly #reportedHolds = new Map<string, string>();
   readonly #turnModels = new Map<string, { turnId: string; model: string }>();
   readonly #startingDeliveries = new Map<AgentProvider, number>();
   readonly #scheduledDrains = new Set<string>();
-  readonly #settlingTurns = new Set<string>();
-  readonly #recoveringAgents = new Set<string>();
+  readonly #laneActivity: DrainLaneActivity;
   readonly #drainTasks = new Map<string, Deferred.Deferred<void, DeliveryStartFailed>>();
   readonly #unconfirmedStarts = new Map<string, Deferred.Deferred<void>>();
   readonly #startRetry = new RoutineStartRetry({
@@ -259,16 +224,25 @@ export class DrainScheduler {
     this.#hooks = options.hooks;
     this.#channels = options.channels;
     this.#messaging = options.messaging;
+    this.#laneActivity = new DrainLaneActivity({
+      mailbox: this.#mailbox,
+      conversation: this.#conversation,
+      tasks: this.#tasks,
+      messaging: this.#messaging,
+      isDraining: (key) => this.#drainingLanes.has(key),
+      staleTurnSettlement: (...args) => this.#hooks.staleTurnSettlement(...args),
+      orphanedDeliveryRecovery: (agentId) => this.#hooks.orphanedDeliveryRecovery(agentId),
+    });
     this.#slots = new TurnSlots({
       limit: () => this.#memory.turnLimit(),
       lanes: () =>
         this.#store
           .list()
-          .flatMap((agent) => this.#lanesOf(agent.id))
+          .flatMap((agent) => this.#laneActivity.lanesOf(agent.id))
           .map(laneKey),
       isRunning: (key) => {
         const lane = laneOf(key);
-        return this.#laneRunning(lane) || this.#compactionHolds(lane);
+        return this.#laneActivity.laneRunning(lane) || this.#compactionHolds(lane);
       },
       isWaiting: (key) => {
         const lane = laneOf(key);
@@ -289,102 +263,6 @@ export class DrainScheduler {
     return this.#heldBy(mainLane(agentId)) === null;
   }
 
-  #lanesOf(agentId: string): Lane[] {
-    const channels = new Set(this.#mailbox.channelLanes(agentId));
-    for (const snapshot of this.#conversation.workingChannelSnapshots(agentId)) {
-      const channelId = this.#conversation.channelForThread(snapshot.threadId);
-      if (channelId) channels.add(channelLane(channelId));
-    }
-    return [
-      mainLane(agentId),
-      messagingLane(agentId),
-      ...this.#tasks.openTaskIds(agentId).map((taskId) => ({ agentId, taskId })),
-      ...[...channels].map((taskId) => ({ agentId, taskId })),
-    ];
-  }
-
-  #runningChannelTurns(agentId: string, exceptLaneId: string | null): number {
-    return this.#lanesOf(agentId).filter(
-      (other) => other.taskId !== exceptLaneId && laneChannelId(other.taskId) !== null && this.#laneRunning(other),
-    ).length;
-  }
-
-  #runningTasks(agentId: string, exceptTaskId: string | null): number {
-    return this.#tasks
-      .openTaskIds(agentId)
-      .filter((other) => other !== exceptTaskId && this.#laneRunning({ agentId, taskId: other })).length;
-  }
-
-  #laneRunning(lane: Lane): boolean {
-    return (
-      this.#drainingLanes.has(laneKey(lane)) ||
-      this.#laneTurnActive(lane) ||
-      this.#mailbox.laneActive(lane.agentId, lane.taskId)
-    );
-  }
-
-  #laneTurnActive(lane: Lane): boolean {
-    if (lane.taskId === null || lane.taskId === MESSAGING_LANE || laneChannelId(lane.taskId) !== null)
-      return this.#heldTurnSnapshot(lane) !== undefined;
-    const threadId = this.#tasks.threadId(lane.taskId);
-    return this.#conversation
-      .workingTaskSnapshots(lane.agentId)
-      .some((snapshot) => snapshot.threadId === threadId && snapshot.activeTurnId);
-  }
-
-  #ownThreadTurnActive(agentId: string, messaging: boolean): boolean {
-    return this.#ownThreadTurn(agentId, messaging) !== undefined;
-  }
-
-  #ownThreadTurn(agentId: string, messaging: boolean) {
-    return [...this.#conversation.activeSnapshots()].find(
-      ([id, snapshot]) =>
-        id === agentId &&
-        Boolean(snapshot.activeTurnId) &&
-        !this.#conversation.isSideThread(snapshot.threadId) &&
-        messaging ===
-          (snapshot.threadId !== null &&
-            this.#conversation.isExecutionThread(snapshot.threadId) &&
-            this.#messaging?.inMessagingLane(agentId, snapshot.threadId) === true),
-    )?.[1];
-  }
-
-  #heldTurnSnapshot(lane: Lane) {
-    if (lane.taskId === null || lane.taskId === MESSAGING_LANE)
-      return this.#ownThreadTurn(lane.agentId, lane.taskId === MESSAGING_LANE);
-    const channelId = laneChannelId(lane.taskId);
-    if (channelId === null) return undefined;
-    return this.#conversation
-      .workingChannelSnapshots(lane.agentId)
-      .find((snapshot) => this.#conversation.channelForThread(snapshot.threadId) === channelId);
-  }
-
-  #settleStaleTurn(lane: Lane): void {
-    const snapshot = this.#heldTurnSnapshot(lane);
-    const turnId = snapshot?.activeTurnId;
-    if (!snapshot?.threadId || !turnId || this.#settlingTurns.has(turnId)) return;
-    const channelLaneId = lane.taskId !== null && laneChannelId(lane.taskId) !== null ? lane.taskId : undefined;
-    const settlement = this.#hooks.staleTurnSettlement(lane.agentId, snapshot.threadId, turnId, channelLaneId);
-    if (!settlement) return;
-    this.#settlingTurns.add(turnId);
-    Effect.runFork(settlement.pipe(Effect.ensuring(Effect.sync(() => this.#settlingTurns.delete(turnId)))));
-  }
-
-  #recoverIdleLane(lane: Lane): void {
-    const { agentId, taskId } = lane;
-    if (
-      taskId !== null ||
-      this.#recoveringAgents.has(agentId) ||
-      this.#laneTurnActive(lane) ||
-      !this.#mailbox.laneActive(agentId, taskId)
-    )
-      return;
-    const recovery = this.#hooks.orphanedDeliveryRecovery(agentId);
-    if (!recovery) return;
-    this.#recoveringAgents.add(agentId);
-    Effect.runFork(recovery.pipe(Effect.ensuring(Effect.sync(() => this.#recoveringAgents.delete(agentId)))));
-  }
-
   #compactionHolds(lane: Lane): boolean {
     const taskId = laneTaskId(lane);
     const channelId = laneChannelId(lane.taskId);
@@ -403,27 +281,32 @@ export class DrainScheduler {
     const { agentId, taskId } = lane;
     if (this.#hooks.isDeleting(agentId)) return "deleting";
     if (this.#settingsHolds.has(agentId)) return "session-settings";
-    if (this.#laneTurnActive(lane)) return "active-turn";
+    if (this.#laneActivity.laneTurnActive(lane)) return "active-turn";
     if (this.#providerTurnHolds.has(laneKey(lane))) return "provider-turn";
     if (
       this.#tasks.oneTurnAtATime(agentId) &&
-      this.#lanesOf(agentId).some((other) => other.taskId !== taskId && this.#laneRunning(other))
+      this.#laneActivity
+        .lanesOf(agentId)
+        .some((other) => other.taskId !== taskId && this.#laneActivity.laneRunning(other))
     )
       return "one-turn";
     const channelId = laneChannelId(taskId);
-    if (channelId !== null && this.#runningChannelTurns(agentId, taskId) >= this.channelTurnLimit(agentId))
+    if (channelId !== null && this.#laneActivity.runningChannelTurns(agentId, taskId) >= this.channelTurnLimit(agentId))
       return "channel-turn";
     const ownTaskId = laneTaskId(lane);
     if (ownTaskId !== null) {
       if (this.#tasks.threadId(ownTaskId) === null) return "task-closed";
-      const extraChannelTurns = Math.max(0, this.#runningChannelTurns(agentId, null) - 1);
-      if (this.#runningTasks(agentId, ownTaskId) + extraChannelTurns >= this.#tasks.limit(agentId)) return "task-limit";
+      const extraChannelTurns = Math.max(0, this.#laneActivity.runningChannelTurns(agentId, null) - 1);
+      if (this.#laneActivity.runningTasks(agentId, ownTaskId) + extraChannelTurns >= this.#tasks.limit(agentId))
+        return "task-limit";
     }
     const agent = this.#store.list().find((candidate) => candidate.id === agentId);
     if (
       agent &&
       !this.#providers.agentClientCurrent(agent) &&
-      this.#lanesOf(agentId).some((other) => other.taskId !== taskId && this.#laneRunning(other))
+      this.#laneActivity
+        .lanesOf(agentId)
+        .some((other) => other.taskId !== taskId && this.#laneActivity.laneRunning(other))
     )
       return "agent-client-changing";
     if (agent && this.#startRetry.agentWaits(agentId)) {
@@ -483,20 +366,15 @@ export class DrainScheduler {
   }
 
   messagingTurnActive(agentId: string): boolean {
-    return this.#ownThreadTurnActive(agentId, true);
+    return this.#laneActivity.messagingTurnActive(agentId);
   }
 
   channelTurnLimit(agentId: string): number {
-    return Math.max(1, this.#tasks.limit(agentId) - this.#runningTasks(agentId, null));
+    return this.#laneActivity.channelTurnLimit(agentId);
   }
 
   channelTurnFull(agentId: string, channelId: string): boolean {
-    const channelLanes = this.#lanesOf(agentId).filter((lane) => laneChannelId(lane.taskId) !== null);
-    for (const lane of channelLanes) if (!this.#mailbox.laneActive(agentId, lane.taskId)) this.#settleStaleTurn(lane);
-    return (
-      channelLanes.some((lane) => laneChannelId(lane.taskId) === channelId) ||
-      channelLanes.length >= this.channelTurnLimit(agentId)
-    );
+    return this.#laneActivity.channelTurnFull(agentId, channelId);
   }
 
   ownChatHold(agentId: string): string | null {
@@ -553,41 +431,6 @@ export class DrainScheduler {
     return provider === "dani" || provider === "hermes";
   }
 
-  #retryBusySession(agentId: string): Effect.Effect<void> {
-    const entry = this.#busyRetryEntry(agentId);
-    if (entry.waiting) return Effect.void;
-    entry.waiting = true;
-    entry.refusals += 1;
-    const delay = Math.min(
-      PROVIDER_SESSION_BUSY_RETRY_MS * 2 ** (entry.refusals - 1),
-      PROVIDER_SESSION_BUSY_RETRY_MAX_MS,
-    );
-    const retry = Effect.sync(() => {
-      if (this.#busyRetries.get(agentId) !== entry) return;
-      entry.waiting = false;
-      this.scheduleDrain(agentId);
-    });
-    return Effect.asVoid(Effect.forkDetach(retry.pipe(Effect.delay(delay))));
-  }
-
-  #mayRetryResume(agentId: string, lane: string): boolean {
-    const entry = this.#busyRetryEntry(agentId);
-    const tries = entry.resumeTimeouts.get(lane) ?? 0;
-    if (tries >= SESSION_RESUME_TIMEOUT_RETRIES) {
-      entry.resumeTimeouts.delete(lane);
-      if (entry.resumeTimeouts.size === 0 && !entry.waiting) this.#busyRetries.delete(agentId);
-      return false;
-    }
-    entry.resumeTimeouts.set(lane, tries + 1);
-    return true;
-  }
-
-  #busyRetryEntry(agentId: string): SessionRetry {
-    const entry = this.#busyRetries.get(agentId) ?? { refusals: 0, waiting: false, resumeTimeouts: new Map() };
-    this.#busyRetries.set(agentId, entry);
-    return entry;
-  }
-
   retrySlotWaiters(): void {
     if (this.#wakingSlotWaiters || this.#slotWaiters.size === 0) return;
     this.#wakingSlotWaiters = true;
@@ -621,9 +464,9 @@ export class DrainScheduler {
       this.#heldBy(lane) ||
       (this.#heldByMachine(lane) && "machine");
     if (hold) this.#reportHold(lane, hold);
-    if (hold === "active-turn") this.#settleStaleTurn(lane);
+    if (hold === "active-turn") this.#laneActivity.settleStaleTurn(lane);
     if (hold === "pending-runtime") this.#hooks.settleStaleTaskTurns(lane.agentId);
-    if (hold === "machine") this.#recoverIdleLane(lane);
+    if (hold === "machine") this.#laneActivity.recoverIdleLane(lane);
     if (followUsageLimit && hold === "sign-in" && this.#hooks.followPendingRuntime(lane.agentId)) return true;
     if (followUsageLimit && (!hold || hold === "usage-limit") && this.#hooks.followUsageLimit(lane.agentId))
       return true;
@@ -685,13 +528,13 @@ export class DrainScheduler {
     this.#requeuedAtLimit.delete(agentId);
     this.#drainCalls.delete(agentId);
     this.#startRetry.forgetAgent(agentId);
-    this.#busyRetries.delete(agentId);
+    this.#sessionStartRetry.forget(agentId);
     this.retrySlotWaiters();
   }
 
   dispose(): void {
     this.#startRetry.dispose();
-    this.#busyRetries.clear();
+    this.#sessionStartRetry.clear();
     this.#drainingLanes.clear();
     this.#scheduledDrains.clear();
     this.#slotWaiters.clear();
@@ -734,18 +577,18 @@ export class DrainScheduler {
       (this.#heldByMachine(lane) && "machine");
     if (hold) {
       this.#reportHold(lane, hold);
-      if (hold === "active-turn") this.#settleStaleTurn(lane);
+      if (hold === "active-turn") this.#laneActivity.settleStaleTurn(lane);
       if (hold === "pending-runtime") this.#hooks.settleStaleTaskTurns(agentId);
-      if (hold === "machine") this.#recoverIdleLane(lane);
+      if (hold === "machine") this.#laneActivity.recoverIdleLane(lane);
       return;
     }
     this.#reportedHolds.delete(key);
     this.#drainingLanes.add(key);
     yield* Effect.gen({ self: this }, function* () {
-      if (this.#laneTurnActive(lane)) return;
+      if (this.#laneActivity.laneTurnActive(lane)) return;
       const context = this.#mailbox.nextQueued(agentId, taskId);
       if (!context) {
-        this.#recoverIdleLane(lane);
+        this.#laneActivity.recoverIdleLane(lane);
         if (taskId === null) yield* this.#hooks.startRequestedNewChat(agentId);
         return;
       }
@@ -1276,7 +1119,7 @@ export class DrainScheduler {
       }
       if (!this.#hooks.turnEnded(response.turn.id)) snapshot.activeTurnId = response.turn.id;
       confirmedTurnId = response.turn.id;
-      this.#busyRetries.delete(agent.id);
+      this.#sessionStartRetry.forget(agent.id);
       this.#turnModels.set(laneKey({ agentId: agent.id, taskId: laneId }), {
         turnId: response.turn.id,
         model: agent.model,
@@ -1336,7 +1179,7 @@ export class DrainScheduler {
           const settingsConflict = error instanceof ProviderSettingsConflictError;
           const resumeTimedOut =
             (providerStopped || settingsConflict || isRequestTimeout(error, "thread/resume")) &&
-            this.#mayRetryResume(
+            this.#sessionStartRetry.mayRetryResume(
               delivery.recipientAgentId,
               laneKey({ agentId: delivery.recipientAgentId, taskId: laneId }),
             );
@@ -1362,7 +1205,7 @@ export class DrainScheduler {
                 { agentId: delivery.recipientAgentId, provider: error.providerName },
               );
             if (error instanceof ProviderSessionBusyError || resumeTimedOut)
-              yield* this.#retryBusySession(delivery.recipientAgentId);
+              yield* this.#sessionStartRetry.retryBusySession(delivery.recipientAgentId);
             return;
           }
           const modelLimited = error instanceof ProviderModelLimitedError;

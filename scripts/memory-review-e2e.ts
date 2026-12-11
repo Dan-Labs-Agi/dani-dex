@@ -1,16 +1,18 @@
 import assert from "node:assert/strict";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import {
   AGENT_PROVIDERS,
   type AgentEvent,
+  type AgentModelOption,
   CONVERSATION_MEMORY_CHANGES_ITEM_TYPE,
   type SkillConversationEvent,
   type SkillLearningMode,
 } from "@openbot/contracts/ipc";
 import { Effect } from "effect";
+import { backgroundModel } from "../src/backend/agent/background-model";
 import type { LearnedSkillDraft, SkillLearner } from "../src/backend/agent/skill-learning";
 import type { LocalSkillTools } from "../src/backend/agent/skill-tools";
 import type { AgentBrowserHost } from "../src/backend/agent/turn-lifecycle";
@@ -19,12 +21,13 @@ const OUT = resolve(import.meta.dirname, "../.openbot-build/memory-review-e2e");
 const root = await mkdtemp(join(tmpdir(), "openbot-memory-review-"));
 const userData = join(root, "user-data");
 const home = join(root, "home");
-const fakeCodex = join(root, "codex");
-const fakeLog = join(root, "codex.jsonl");
+const fakeHermes = join(root, "hermes");
+const fakeLog = join(root, "hermes.jsonl");
 const controlPath = join(root, "control.json");
 const REVIEW_MARKER = "You keep the long-term memory of the agent";
 const WRITER_MARKER = "You keep the skills of the agent";
-const writerPath = join(root, "writer.json");
+const DEFAULT_MODEL = "dani/auto";
+const UNPRICED_MODEL = "test/unpriced";
 const SECRET = "sk-ant-api03-abcdefghijklmnopqrstuvwxyz0123456789";
 const IDLE_MS = 1_500;
 const LOCAL_SKILL_ID = "local-skill-00000000-0000-4000-8000-000000000001";
@@ -34,8 +37,8 @@ const REVIEW_SKILLS = [
 ];
 
 process.env.HOME = home;
-process.env.CODEX_HOME = join(home, ".codex");
-process.env.OPENBOT_CODEX_PATH = fakeCodex;
+process.env.HERMES_HOME = join(home, ".hermes");
+process.env.OPENBOT_HERMES_PATH = fakeHermes;
 mkdirSync(home, { recursive: true });
 
 const { AgentService } = await import("../src/backend/agent-service");
@@ -44,114 +47,10 @@ const { runCauseEffect } = await import("../src/backend/effect-boundary");
 const { MailboxStore } = await import("../src/backend/mailbox-store");
 const { USER_BROWSING_RETENTION_MS, UserBrowsingLog } = await import("../src/backend/user-browsing-log");
 const { OpenBotDatabase } = await import("../src/backend/openbot-database");
+const { installFakeAgent } = await import("./provider-fakes/host");
 
-interface FakeCall {
-  tool: "remember" | "search_memories" | "revise_skill";
-  arguments: Record<string, string | number>;
-}
-
-const calls = (...items: FakeCall[]) => `<<CALLS${JSON.stringify(items)}CALLS>>`;
-
-const FAKE_CODEX = `#!/usr/bin/env node
-const fs = require("node:fs");
-if (process.argv.includes("--version")) {
-  process.stdout.write("codex-cli 0.160.1\\n");
-  process.exit(0);
-}
-const LOG = ${JSON.stringify(fakeLog)};
-const CONTROL = ${JSON.stringify(controlPath)};
-const config = { config: { mcp_servers: {} }, layers: [{ name: { type: "user", file: "/fake/.codex/config.toml", profile: null }, version: "1", config: { mcp_servers: {} } }] };
-let buffer = "";
-let threads = 0;
-let turns = 0;
-const waiting = new Map();
-process.stdout.on("error", (error) => {
-  if (error.code === "EPIPE") process.exit(0);
-  throw error;
-});
-const log = (entry) => fs.appendFileSync(LOG, JSON.stringify(entry) + "\\n");
-const write = (message) => process.stdout.write(JSON.stringify(message) + "\\n");
-const finish = (turn, text) => {
-  const item = { type: "agentMessage", id: "message-" + turn.turnId, text, phase: "final_answer" };
-  write({ method: "item/completed", params: { threadId: turn.threadId, turnId: turn.turnId, item } });
-  write({ method: "turn/completed", params: { threadId: turn.threadId, turn: { id: turn.turnId, status: "completed" } } });
-};
-const callNext = (turn) => {
-  const call = turn.calls.shift();
-  if (!call) return setTimeout(() => finish(turn, "Done."), 5);
-  const id = "tool-" + turn.turnId + "-" + turn.calls.length;
-  waiting.set(id, turn);
-  write({ id, method: "item/tool/call", params: { threadId: turn.threadId, turnId: turn.turnId, callId: "call-" + id, namespace: "openbot", tool: call.tool, arguments: call.arguments } });
-};
-const answer = (message) => {
-  const params = message.params || {};
-  switch (message.method) {
-    case "initialize": return write({ id: message.id, result: {} });
-    case "account/read": return write({ id: message.id, result: { account: { type: "chatgpt", email: "codex@example.com" } } });
-    case "account/rateLimits/read": return write({ id: message.id, result: { rateLimits: { limitId: "codex", primary: null, secondary: null }, rateLimitsByLimitId: null } });
-    case "model/list": return write({ id: message.id, result: { data: [
-      { model: "gpt-6-luna", displayName: "GPT-6 Luna" },
-      { model: "gpt-6-astra", displayName: "GPT-6 Astra" },
-      { model: "gpt-6-unpriced", displayName: "GPT-6 Unpriced" },
-    ] } });
-    case "plugin/list": return write({ id: message.id, result: { marketplaces: [] } });
-    case "config/read": return write({ id: message.id, result: config });
-    case "config/batchWrite": return write({ id: message.id, result: {} });
-    case "thread/start": return write({ id: message.id, result: { thread: { id: "thread-" + process.pid + "-" + (++threads), turns: [] } } });
-    case "thread/resume": return write({ id: message.id, result: { thread: { id: params.threadId, turns: [] } } });
-    case "thread/unsubscribe": return write({ id: message.id, result: { status: "Unsubscribed" } });
-    case "thread/turns/list":
-    case "thread/items/list": return write({ id: message.id, result: { data: [], nextCursor: null } });
-    case "thread/read": return write({ id: message.id, result: { thread: { id: params.threadId, turns: [] } } });
-    case "turn/start": {
-      const turnId = "turn-" + process.pid + "-" + (++turns);
-      const text = (params.input || []).map((item) => item.text || "").join("\\n");
-      write({ id: message.id, result: { turn: { id: turnId, status: "inProgress", items: [] } } });
-      write({ method: "turn/started", params: { threadId: params.threadId, turn: { id: turnId } } });
-      const turn = { threadId: params.threadId, turnId, calls: [] };
-      if (text.includes(${JSON.stringify(WRITER_MARKER)})) {
-        log({ method: "writer", text, model: params.model });
-        return setTimeout(() => finish(turn, JSON.parse(fs.readFileSync(${JSON.stringify(writerPath)}, "utf8")).answer), 5);
-      }
-      if (text.includes(${JSON.stringify(REVIEW_MARKER)})) {
-        const control = JSON.parse(fs.readFileSync(CONTROL, "utf8"));
-        log({ method: "review", text, model: params.model });
-        return setTimeout(() => finish(turn, control.answer), control.delayMs || 5);
-      }
-      const named = /<<CALLS([\\s\\S]*?)CALLS>>/.exec(text.split("--- current message ---").at(-1));
-      turn.calls = named ? JSON.parse(named[1]) : [];
-      log({ method: "turn", text });
-      return callNext(turn);
-    }
-    case "turn/interrupt": {
-      write({ id: message.id, result: {} });
-      return write({ method: "turn/completed", params: { threadId: params.threadId, turn: { id: params.turnId, status: "interrupted" } } });
-    }
-    default:
-      return write({ id: message.id, error: { code: -32601, message: "Method not found: " + message.method } });
-  }
-};
-process.stdin.setEncoding("utf8");
-process.stdin.on("data", (chunk) => {
-  buffer += chunk;
-  let newline = buffer.indexOf("\\n");
-  while (newline >= 0) {
-    const line = buffer.slice(0, newline);
-    buffer = buffer.slice(newline + 1);
-    if (line) {
-      const message = JSON.parse(line);
-      if (message.method && message.id !== undefined) answer(message);
-      else if (!message.method && waiting.has(message.id)) {
-        const turn = waiting.get(message.id);
-        waiting.delete(message.id);
-        log({ method: "toolResult", result: message.result });
-        callNext(turn);
-      }
-    }
-    newline = buffer.indexOf("\\n");
-  }
-});
-`;
+const toolCall = (tool: "remember" | "search_memories" | "revise_skill", args: Record<string, string | number>) =>
+  `<<ARGS${JSON.stringify({ __tool: tool, ...args })}ARGS>>`;
 
 const report: {
   checks: { name: string; passed: boolean; detail?: unknown }[];
@@ -247,7 +146,12 @@ async function waitFor<T>(label: string, read: () => T | null | undefined | fals
   }
 }
 
-function logged(method: string): { text: string; model: string; result: unknown }[] {
+type FakePrompt = { event: "prompt"; text: string; raw: string; model: string };
+type FakeLogEntry =
+  | FakePrompt
+  | { event?: undefined; tool?: string; result: { success: boolean; contentItems: { text: string }[] } | null };
+
+function logged(): FakeLogEntry[] {
   let text = "";
   try {
     text = readFileSync(fakeLog, "utf8");
@@ -258,27 +162,47 @@ function logged(method: string): { text: string; model: string; result: unknown 
     .split("\n")
     .slice(0, -1)
     .filter(Boolean)
-    .map((line): { method: string; text: string; model: string; result: unknown } => JSON.parse(line))
-    .filter((entry) => entry.method === method);
+    .map((line): FakeLogEntry => JSON.parse(line));
+}
+
+function prompts(prefix?: string) {
+  return logged().filter(
+    (entry): entry is FakePrompt =>
+      entry.event === "prompt" &&
+      (prefix
+        ? entry.text.startsWith(prefix)
+        : ![WRITER_MARKER, REVIEW_MARKER].some((mark) => entry.text.startsWith(mark))),
+  );
 }
 
 function writers(): string[] {
-  return logged("writer").map((entry) => entry.text);
+  return prompts(WRITER_MARKER).map((entry) => entry.raw);
+}
+
+const scriptedReplies = {
+  review: { prefix: REVIEW_MARKER, answer: "", delayMs: 5 },
+  writer: { prefix: WRITER_MARKER, answer: "", delayMs: 5 },
+};
+
+function writeScriptedReplies() {
+  const next = `${controlPath}.next`;
+  writeFileSync(next, JSON.stringify(Object.values(scriptedReplies)));
+  renameSync(next, controlPath);
 }
 
 function writer(answer: unknown) {
-  writeFileSync(writerPath, JSON.stringify({ answer: typeof answer === "string" ? answer : JSON.stringify(answer) }));
+  scriptedReplies.writer.answer = typeof answer === "string" ? answer : JSON.stringify(answer);
+  writeScriptedReplies();
 }
 
 function reviews(): string[] {
-  return logged("review").map((entry) => entry.text);
+  return prompts(REVIEW_MARKER).map((entry) => entry.raw);
 }
 
 function control(answer: unknown, delayMs = 5) {
-  writeFileSync(
-    controlPath,
-    JSON.stringify({ answer: typeof answer === "string" ? answer : JSON.stringify(answer), delayMs }),
-  );
+  scriptedReplies.review.answer = typeof answer === "string" ? answer : JSON.stringify(answer);
+  scriptedReplies.review.delayMs = delayMs;
+  writeScriptedReplies();
 }
 
 async function check(name: string, run: () => Promise<unknown>) {
@@ -286,7 +210,13 @@ async function check(name: string, run: () => Promise<unknown>) {
   report.checks.push({ name, passed: true, detail });
 }
 
-await writeFile(fakeCodex, FAKE_CODEX, { mode: 0o755 });
+await installFakeAgent(fakeHermes, "hermes", {
+  FAKE_LOG: fakeLog,
+  FAKE_CALL_MARK: "<<ARGS",
+  FAKE_SCRIPTED_REPLIES: controlPath,
+  FAKE_MODELS: [DEFAULT_MODEL, UNPRICED_MODEL].join(","),
+  FAKE_REPLY_MS: "5",
+});
 control({ operations: [] });
 writer("Not JSON.");
 let reviewInterval = 20;
@@ -305,7 +235,7 @@ function open() {
     store,
     mailbox,
     browser,
-    preferredProvider: "codex",
+    preferredProvider: "dani",
     memoryReviewIdleMs: IDLE_MS,
     memoryReviewInterval: () => reviewInterval,
     reviewSkills: () => Effect.succeed(REVIEW_SKILLS),
@@ -314,7 +244,7 @@ function open() {
     skillLearning: () => skillLearningMode,
     skillLearner: () => SKILL_LEARNER,
     userBrowsing,
-    offProviders: AGENT_PROVIDERS.filter((provider) => provider !== "codex"),
+    offProviders: AGENT_PROVIDERS.filter((provider) => provider !== "dani"),
   });
   service.on("event", (event) => events.push(event));
   return { database, store, mailbox, service };
@@ -338,7 +268,7 @@ async function createAgent(name: string, model?: string) {
       description: "Checks the background memory review.",
       avatarSeed: name.toLowerCase(),
       avatarHue: null,
-      ...(model ? { provider: "codex" as const, model } : {}),
+      ...(model ? { provider: "dani" as const, model } : {}),
       initialMessage: "Hello.",
     }),
   );
@@ -410,7 +340,9 @@ function learnedLines(agentId: string) {
 }
 
 function turnPrompt(text: string) {
-  return logged("turn").find((entry) => entry.text.includes(text))?.text ?? "";
+  const prompt = prompts().findLast((entry) => entry.text.split("--- current message ---").at(-1)?.includes(text));
+  assert.ok(prompt, `Hermes received "${text}".`);
+  return prompt.text;
 }
 
 function errorsFor(agentId: string, since: number) {
@@ -475,8 +407,8 @@ try {
   let chosen = "";
   await check("a memory that the agent saves itself starts the count again", async () => {
     await chat(second.id, 17, "Keeper");
-    await send(second.id, `Save it. ${calls({ tool: "remember", arguments: { text: "The user works in Berlin." } })}`);
-    await send(second.id, `Save this too. ${calls({ tool: "remember", arguments: { text: "The user likes jazz." } })}`);
+    await send(second.id, `Save it. ${toolCall("remember", { text: "The user works in Berlin." })}`);
+    await send(second.id, `Save this too. ${toolCall("remember", { text: "The user likes jazz." })}`);
     const memories = service.listMemories(second.id);
     own = memories.find((memory) => memory.text === "The user works in Berlin.")?.id ?? "";
     chosen = memories.find((memory) => memory.text === "The user likes jazz.")?.id ?? "";
@@ -599,28 +531,47 @@ try {
     return { reviews: reviews().length };
   });
 
-  await check("a review runs on the provider's default model when that costs less", async () => {
+  await check("reviews use a cheaper default when priced and keep the ACP model when unpriced", async () => {
     control({ operations: [] });
-    const large = await createAgent("Large", "gpt-6-astra");
-    await send(large.id, "I use a large model.");
-    await runCauseEffect(service.clearAgentContext(large.id));
+    const pricedModels = ["gpt-6-luna", "gpt-6-astra", "gpt-6-unpriced"].map(
+      (id): AgentModelOption => ({
+        id,
+        provider: "codex",
+        name: id,
+        description: "",
+        defaultReasoningEffort: "none",
+        supportedReasoningEfforts: [],
+      }),
+    );
+    const priceChoices = pricedModels.map(
+      ({ id: model, provider }) => backgroundModel({ ...first, provider, model }, pricedModels)?.id,
+    );
+    assert.deepEqual(priceChoices, ["gpt-6-luna", "gpt-6-luna", "gpt-6-unpriced"]);
+
+    const standard = await createAgent("Default", DEFAULT_MODEL);
+    await send(standard.id, "I use the default model.");
+    await runCauseEffect(service.clearAgentContext(standard.id));
     await reviewed(10);
-    const unpriced = await createAgent("Unpriced", "gpt-6-unpriced");
+    const unpriced = await createAgent("Unpriced", UNPRICED_MODEL);
     await send(unpriced.id, "My model has no known price.");
     await runCauseEffect(service.clearAgentContext(unpriced.id));
     await reviewed(11);
-    const models = logged("review").map((entry) => entry.model);
-    assert.equal(models[0], "gpt-6-luna", "An agent on the default model is reviewed on it.");
-    assert.deepEqual(models.slice(9), ["gpt-6-luna", "gpt-6-unpriced"]);
-    return { models: models.slice(9) };
+    const models = prompts(REVIEW_MARKER).map((entry) => entry.model);
+    assert.equal(models[0], DEFAULT_MODEL, "An agent on the default model is reviewed on it.");
+    assert.deepEqual(models.slice(9), [DEFAULT_MODEL, UNPRICED_MODEL]);
+    return { models: models.slice(9), priceChoices };
   });
 
   await check("memory search finds another form of a word", async () => {
     const searcher = await createAgent("Searcher");
     const fact = "The bakery closes on Tuesdays.";
-    await send(searcher.id, `Save it. ${calls({ tool: "remember", arguments: { text: fact } })}`);
-    await send(searcher.id, `Find it. ${calls({ tool: "search_memories", arguments: { query: "closing day" } })}`);
-    const result = JSON.stringify(logged("toolResult").at(-1)?.result ?? null);
+    await send(searcher.id, `Save it. ${toolCall("remember", { text: fact })}`);
+    await send(searcher.id, `Find it. ${toolCall("search_memories", { query: "closing day" })}`);
+    const search = logged()
+      .filter((entry) => entry.event !== "prompt" && entry.tool === "search_memories")
+      .at(-1);
+    assert.ok(search?.event !== "prompt" && search?.result?.success, "The MCP memory search completes.");
+    const result = JSON.stringify(search.result);
     assert.ok(result.includes(fact), "The search finds the memory.");
     assert.equal(reviews().length, 11, "No review started.");
     return { result: result.slice(0, 200) };
@@ -681,7 +632,7 @@ try {
   await check("a review does not forget a memory it sees redacted, or add the text of a saved one", async () => {
     const guarded = await createAgent("Guarded");
     const secretText = `The user's key is ${SECRET}.`;
-    await send(guarded.id, `Save it. ${calls({ tool: "remember", arguments: { text: secretText } })}`);
+    await send(guarded.id, `Save it. ${toolCall("remember", { text: secretText })}`);
     const hidden = service.listMemories(guarded.id).find((memory) => memory.text.includes(SECRET))?.id;
     assert.ok(hidden, "The agent saved the memory.");
     const manualText = "The user's dog is called Rex.";
@@ -957,7 +908,7 @@ try {
     });
     await send(
       reviser.id,
-      `Fix the tag rule. ${calls({ tool: "revise_skill", arguments: { skillId: LOCAL_SKILL_ID, expectedRevision: 1, sourcePath: "notes" } })}`,
+      `Fix the tag rule. ${toolCall("revise_skill", { skillId: LOCAL_SKILL_ID, expectedRevision: 1, sourcePath: "notes" })}`,
     );
     await chat(reviser.id, 1, "Reviser notes");
     await reviewed(count + 1);
@@ -989,7 +940,7 @@ try {
     await reviewed(count + 1);
     const question = await waitFor("the skill question", () => suggestionLines(asker.id)[0]);
     control({ operations: [] });
-    const turns = logged("turn").length;
+    const turns = prompts().length;
     const writes = writers().length;
     const saves = learned.length;
     writer(WORKER_SKILL);
@@ -1004,7 +955,7 @@ try {
       agentId: asker.id,
       draft: { action: "create", name: "Worker deploys", ...WORKER_SKILL },
     });
-    assert.equal(logged("turn").length, turns, "No agent turn ran.");
+    assert.equal(prompts().length, turns, "No agent turn ran.");
     const prompt = writers().at(-1) ?? "";
     assert.ok(prompt.includes(JSON.stringify(lesson)), "The writer reads the question.");
     assert.ok(prompt.includes("Asker deploy message 1."), "The writer reads the chat.");
@@ -1035,7 +986,7 @@ try {
       instructions: "Write release notes as a short list.\nTag each release first.",
     };
     writer(revised);
-    const turnsBeforeUpdate = logged("turn").length;
+    const turnsBeforeUpdate = prompts().length;
     assert.deepEqual(await save(update.id), { saved: true });
     const revisedLine = await waitFor("the revised skill line", () => learnedLines(asker.id)[1]);
     assert.equal(revisedLine.itemType, `skill-event:revised:${LOCAL_SKILL_ID}:2`);
@@ -1046,7 +997,7 @@ try {
       ...revised,
     });
     assert.ok((writers().at(-1) ?? "").includes("<current_skill>"), "The writer reads the current skill.");
-    assert.equal(logged("turn").length, turnsBeforeUpdate, "No agent turn ran for the update.");
+    assert.equal(prompts().length, turnsBeforeUpdate, "No agent turn ran for the update.");
 
     count = reviews().length;
     control({
@@ -1300,7 +1251,7 @@ try {
     control({ operations: [] });
     await send(
       saver.id,
-      `Run the D1 step before the deploy. ${calls({ tool: "remember", arguments: { text: "The user deploys Workers." } })}`,
+      `Run the D1 step before the deploy. ${toolCall("remember", { text: "The user deploys Workers." })}`,
     );
     await chat(saver.id, 3, "Saver");
     await reviewed(count + 1);
@@ -1328,7 +1279,7 @@ try {
     });
     await send(
       browsing.id,
-      `Log in to example.com. ${calls({ tool: "remember", arguments: { text: "Docs search is in the top bar.", site: "docs.example.org" } })}`,
+      `Log in to example.com. ${toolCall("remember", { text: "Docs search is in the top bar.", site: "docs.example.org" })}`,
     );
     await chat(browsing.id, 3, "Browsing");
     await reviewed(count + 1);

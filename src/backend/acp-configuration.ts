@@ -395,9 +395,7 @@ export class AcpConfiguration {
       // A stored model the harness no longer lists (an old Dani Auto id) never blocks a send: use the free route.
       const freeRoute = this.options.provider === "dani" || this.options.provider === "hermes";
       const harnessFallback =
-        notListed && freeRoute
-          ? values.find((candidate) => /dani[-/]auto$/iu.test(candidate.value))?.value
-          : undefined;
+        notListed && freeRoute ? values.find((candidate) => /dani[-/]auto$/iu.test(candidate.value))?.value : undefined;
       if (notListed && freeRoute) {
         logger.warn("The harness does not list the stored model. Using the free route.", {
           provider: this.options.provider,

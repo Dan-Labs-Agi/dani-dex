@@ -123,6 +123,9 @@ export const messages = {
   "provider.picker.unavailable": "{name} ist nicht verfügbar.",
   "provider.picker.updateToUse": "Aktualisieren Sie Dani Dex, um {name} zu verwenden",
   "provider.picker.models": "Modelle von {name}",
+  "provider.picker.customEndpoint": "Eigener Endpunkt",
+  "provider.picker.railCodex": "Codex",
+  "provider.picker.endpointModels": { one: "1 Modell", other: "{count} Modelle" },
   "provider.picker.addProvider": "Anbieter hinzufügen",
   "provider.picker.download": "Download von {name}",
   "provider.picker.search": "Modelle suchen",
@@ -142,9 +145,9 @@ export const messages = {
     "Muse hat für dieses Konto keine Modelle gesendet. Muse ist im Land, in dem dieser Agent läuft, möglicherweise nicht verfügbar. Wähle ein Modell eines anderen Anbieters.",
   "provider.picker.customEmpty":
     "Füge einen OpenAI-kompatiblen Endpunkt hinzu: einen Modellserver auf diesem Computer oder einen Dienst mit Basis-URL und Schlüssel.",
-  "provider.picker.customPending":
-    "Die Modelle deiner Endpunkte sind noch nicht geladen. Der Anbieter liest sie, sobald seine aktuelle Aufgabe beendet ist.",
   "provider.picker.customUnlisted": "{name} listet die Modelle deiner Endpunkte nicht auf.",
+  "provider.picker.customNoKey":
+    "Es sind noch keine Modelle aufgelistet. Ein Endpunkt hat keinen Schlüssel. Wenn er einen benötigt, füge ihn über „Endpunkte bearbeiten“ hinzu.",
   "provider.picker.editEndpoints": "Endpunkte bearbeiten",
   "provider.picker.defaultModelLabel": "{name}, Standard",
   "provider.picker.usageLimit": "Nutzungslimit erreicht",
@@ -166,6 +169,11 @@ export const messages = {
   "provider.picker.ultrafastText": "Die schnellsten Antworten, viel höhere Nutzung",
   "provider.picker.selectEffort": "Aufwand auswählen",
   "provider.picker.custom": "Benutzerdefiniert",
+  "provider.picker.freeProxy": "Dani Proxy",
+  "provider.picker.groupModel": "Dani-Modell",
+  "provider.picker.modelOne": "Modell 1",
+  "provider.picker.modelTwo": "Modell 2",
+  "provider.picker.freeProxyReady": "Kostenlos, ohne Schlüssel",
   "provider.picker.cliReady": "{cli} bereit",
   "provider.picker.modelSourceProvider": "Nutzt {name} aus deinen {cli}-Einstellungen",
   "provider.picker.modelSourceCatalog": "Nutzt eine Modellliste aus deinen {cli}-Einstellungen",

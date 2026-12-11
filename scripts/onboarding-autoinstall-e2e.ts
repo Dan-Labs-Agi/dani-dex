@@ -14,22 +14,19 @@ import { join, resolve } from "node:path";
 import { savedCustomModelId } from "@openbot/contracts/ipc";
 import { Effect } from "effect";
 import { runCauseEffect } from "../src/backend/effect-boundary";
-import { HermesInstaller } from "../src/main/hermes-installer";
 import { freeRouteCloudEndpoint, freeRouteEndpoint } from "../src/main/free-route-endpoint";
+import { HermesInstaller } from "../src/main/hermes-installer";
 import { ProviderRuntimeManager } from "../src/main/provider-runtime-manager";
 
 const OUT = resolve(import.meta.dirname, "../.openbot-build/onboarding-autoinstall-e2e");
-const RUNTIMES = (process.env.OPENBOT_E2E_RUNTIMES?.split(",").filter(Boolean) ?? [
-  "opencode",
-  "kilocode",
-  "hermes",
-]) as readonly (typeof ALL_RUNTIMES)[number][];
+const ALL_RUNTIMES = ["opencode", "kilocode", "hermes"] as const;
+const RUNTIMES = ALL_RUNTIMES.filter(
+  (runtime) => process.env.OPENBOT_E2E_RUNTIMES?.split(",").includes(runtime) ?? true,
+);
 // The ids this branch's picker stores for the two Dani rows. The shipped build shows them with a
 // "custom:" prefix; that form comes from another line, so the assertion follows the code it runs.
 const EXPECTED_MODEL_IDS = ["dani-free/dani-free-auto", "dani-free-cloud/dani-auto-cloud"];
 const INSTALL_TIMEOUT_MS = 15 * 60_000;
-const ALL_RUNTIMES = ["opencode", "kilocode", "hermes"] as const;
-
 interface Check {
   check: string;
   pass: boolean;
@@ -39,7 +36,7 @@ interface Check {
 const checks: Check[] = [];
 function record(check: string, pass: boolean, detail: string): void {
   checks.push({ check, pass, detail });
-  console.log(`${pass ? "ok  " : "FAIL"} ${check}: ${detail}`);
+  process.stdout.write(`${pass ? "ok  " : "FAIL"} ${check}: ${detail}\n`);
 }
 
 const root = await mkdtemp(join(tmpdir(), "openbot-autoinstall-"));
@@ -78,7 +75,7 @@ try {
       await runCauseEffect(manager.download(runtime));
     } catch (error) {
       failure = String(error);
-      console.log(`${runtime}: install failed: ${failure}`);
+      process.stdout.write(`${runtime}: install failed: ${failure}\n`);
     }
     // download() starts the work and returns: the state that matters is the one it reaches.
     const deadline = Date.now() + INSTALL_TIMEOUT_MS;

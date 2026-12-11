@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
-  appInstructions,
   actionVerdict,
+  appInstructions,
   classify,
   DRAFT_MIN_CHARS,
   intentVerdict,

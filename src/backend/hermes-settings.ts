@@ -4,10 +4,10 @@ import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { isDynamicRecord } from "@openbot/contracts/runtime-values";
 import { createOpenBotLogger } from "@openbot/logging";
-import { isMap, parse as parseYaml, parseDocument, stringify as stringifyYaml } from "yaml";
-import { homeSkillRoot } from "./home-skills";
+import { isMap, isSeq, parseDocument, parse as parseYaml, stringify as stringifyYaml } from "yaml";
 import { syncSharedHermesAuth } from "./hermes-auth-sync";
 import { ensureModelDefault } from "./hermes-model-default";
+import { homeSkillRoot } from "./home-skills";
 import { HERMES_SHARED_ROOT_ENV, hermesHome, hermesSharedRoot } from "./process-confinement";
 
 const logger = createOpenBotLogger("provider-runtime");
@@ -34,8 +34,20 @@ export interface HermesEndpoint {
   readonly models?: readonly string[];
 }
 
+interface HermesEndpointEntry {
+  readonly name: string;
+  readonly base_url: string;
+  readonly api_key?: string;
+  readonly models?: readonly string[];
+}
+
+export interface HermesEndpointSettings {
+  readonly providers?: Readonly<Record<string, HermesEndpointEntry & { readonly api: string }>>;
+  readonly custom_providers?: readonly (HermesEndpointEntry & { readonly api_mode: "chat_completions" })[];
+}
+
 /** The v12 `providers:` dict plus the legacy `custom_providers:` list: Hermes reads each in a different place. */
-export function hermesEndpointSettings(endpoints: readonly HermesEndpoint[]): Record<string, unknown> {
+export function hermesEndpointSettings(endpoints: readonly HermesEndpoint[]): HermesEndpointSettings {
   if (endpoints.length === 0) return {};
   return {
     // A declared endpoint goes in one shape only: writing both makes Hermes list the same model twice, and the
@@ -81,12 +93,8 @@ export function ensureUserExternalSkillsDir(path: string, root: string): boolean
   if (doc.errors.length > 0) return false;
   if (doc.contents !== null && !isMap(doc.contents)) return false;
   const current = doc.getIn(["skills", "external_dirs"]);
-  const list = Array.isArray(current)
-    ? current
-    : current !== null && typeof current === "object" && "toJSON" in current
-      ? (current as { toJSON(): unknown }).toJSON()
-      : [];
-  const dirs = Array.isArray(list) ? list.filter((dir): dir is string => typeof dir === "string") : [];
+  const list: readonly unknown[] = Array.isArray(current) ? current : isSeq(current) ? current.toJSON() : [];
+  const dirs = list.filter((dir): dir is string => typeof dir === "string");
   if (dirs.includes(root)) return false;
   if (doc.getIn(["skills"]) !== undefined && !isMap(doc.getIn(["skills"]))) return false;
   doc.setIn(["skills", "external_dirs"], [...dirs, root]);

@@ -60,7 +60,11 @@ export function slackBotKey(source: AgentSlackSource, taken: readonly string[] =
     .replace(/^-+|-+$/gu, "")
     .slice(0, 24);
   const stem = /^[a-z]/u.test(base) ? base : `bot-${base}`.replace(/-+$/u, "");
-  const tail = source.id.toLowerCase().replace(/[^a-z0-9]/gu, "").slice(-5) || "x";
+  const tail =
+    source.id
+      .toLowerCase()
+      .replace(/[^a-z0-9]/gu, "")
+      .slice(-5) || "x";
   const plain = stem.length >= 2 ? stem : `bot-${tail}`;
   return taken.includes(plain) ? `${plain.slice(0, 24)}-${tail}` : plain;
 }

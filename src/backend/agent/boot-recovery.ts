@@ -639,7 +639,7 @@ class BootRecoveryFailed extends Schema.TaggedError<BootRecoveryFailed>()("BootR
   cause: Schema.Defect(),
 }) {
   override get message(): string {
-    const cause: unknown = this.cause;
+    const cause = this.cause;
     const text = cause instanceof Error ? `${cause.name}: ${cause.message}` : String(cause);
     return `Boot recovery failed: ${text.slice(0, 500)}`;
   }

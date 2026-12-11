@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
+import { isDynamicRecord } from "@openbot/contracts/runtime-values";
 import { describe, expect, it } from "vitest";
 import { parse as parseYaml } from "yaml";
 import { buildRouterIndex, type RouterSkill, routedSkillLine, routeSkill, tokens } from "./skill-router";
@@ -18,8 +19,8 @@ function skillFiles(dir: string): string[] {
 function catalogSkills(): RouterSkill[] {
   return skillFiles(CATALOG).flatMap((file): RouterSkill[] => {
     const frontmatter = /^\uFEFF?---\r?\n([\s\S]*?)\r?\n---/u.exec(readFileSync(file, "utf8"))?.[1];
-    const meta = frontmatter ? (parseYaml(frontmatter) as Record<string, unknown>) : null;
-    if (!meta || typeof meta.description !== "string") return [];
+    const meta = frontmatter ? parseYaml(frontmatter) : null;
+    if (!isDynamicRecord(meta) || typeof meta.description !== "string") return [];
     const slug = file.split("/").at(-2) ?? "";
     return [
       {
@@ -39,15 +40,13 @@ const skills = catalogSkills();
 const index = buildRouterIndex(skills);
 const pick = (prompt: string) => routeSkill(index, prompt).chosen?.skill.slug ?? null;
 
-const skillsForPath: RouterSkill[] = [
-  {
-    id: "bug-triage",
-    slug: "bug-triage",
-    name: "Bug triage",
-    description: "Triage a bug report: reproduce, rank severity, find the owner.",
-    source: "installed",
-  },
-];
+const skillForPath: RouterSkill = {
+  id: "bug-triage",
+  slug: "bug-triage",
+  name: "Bug triage",
+  description: "Triage a bug report: reproduce, rank severity, find the owner.",
+  source: "installed",
+};
 
 describe("skill router on the launch catalog", () => {
   it("indexes the real catalog", () => {
@@ -94,15 +93,15 @@ describe("skill router on the launch catalog", () => {
   it("returns the words that matched and names the skill in the turn line", () => {
     const chosen = routeSkill(index, "find recurring charges in my bank statement").chosen;
     expect(chosen?.matched).toContain("recurring");
-    expect(routedSkillLine(chosen as NonNullable<typeof chosen>)).toContain('"recurring-charges"');
+    if (!chosen) throw new Error("Expected a recurring charges skill");
+    expect(routedSkillLine(chosen)).toContain('"recurring-charges"');
   });
 
   it("points the harness at the SKILL.md on disk instead of its own skill index", () => {
-    const withPath = buildRouterIndex([
-      { ...skillsForPath[0], location: "~/.agents/skills/bug-triage/" } as RouterSkill,
-    ]);
+    const withPath = buildRouterIndex([{ ...skillForPath, location: "~/.agents/skills/bug-triage/" }]);
     const chosen = routeSkill(withPath, "triage this bug report", { threshold: 0.5 }).chosen;
-    const line = routedSkillLine(chosen as NonNullable<typeof chosen>);
+    if (!chosen) throw new Error("Expected an installed bug triage skill");
+    const line = routedSkillLine(chosen);
     expect(line).toContain("~/.agents/skills/bug-triage/SKILL.md");
     expect(line).toContain("Do not use skill_view");
   });

@@ -3,6 +3,7 @@ import { createOpenBotLogger } from "@openbot/logging";
 
 const ALLOWED_DIRECTORIES = [
   "build/",
+  "resources/hermes-prebuilt/web_dist/",
   "gateway/docs/demo/",
   "docs/readme/",
   "docs/assets/readme/",

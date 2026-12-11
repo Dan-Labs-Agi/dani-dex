@@ -3595,14 +3595,12 @@ function WebWorkspaceFrame(props: WebWorkspaceProps) {
                       onOpenSearch={() => setSearchOpen(true)}
                       onOpenMarketplace={openMarketplace}
                       footer={
-                        <>
-                          <SidebarAlertCards
-                            cards={alertCards}
-                            serverName={server()?.name ?? ""}
-                            members={workspace.state.presence?.members ?? []}
-                            onOpenStorage={(serverId) => void openServerSettings(serverId, null, "storage")}
-                          />
-                        </>
+                        <SidebarAlertCards
+                          cards={alertCards}
+                          serverName={server()?.name ?? ""}
+                          members={workspace.state.presence?.members ?? []}
+                          onOpenStorage={(serverId) => void openServerSettings(serverId, null, "storage")}
+                        />
                       }
                       emptyAction={
                         firstAgent()

@@ -95,6 +95,7 @@ export const messages = {
   "composer.add.label": "프롬프트에 추가",
   "composer.add.files": "파일 첨부",
   "composer.add.teach": "작업 가르치기",
+  "composer.add.teachDesktop": "이 컴퓨터에서 가르치기",
   "composer.add.skill": "스킬 사용",
   "composer.upload.cancel": "업로드 취소",
   "composer.upload.uploading": "{name} 업로드 중",

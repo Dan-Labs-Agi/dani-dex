@@ -403,28 +403,28 @@ export const BROWSER_TOOL_DEFINITIONS = [
   browserTool({
     name: "request_near_payment",
     description:
-      "Pay with the user's NEAR Intents wallet, for a site or service that takes crypto. The owner approves the payment in the chat, unless a rule of the owner allows this recipient for this domain; the call waits for the answer. Call it once per payment. Never call it again after status uncertain: dani-dex finishes that payment.",
+      "Pay a site or service in crypto with the user's NEAR Intents wallet. Waits for owner approval in chat unless their rule allows the recipient for this domain. Call once per payment; never retry status uncertain: dani-dex finishes it.",
     shape: {
       domain: z
         .string()
         .refine(isNearRuleDomain, { message: "Use the lowercase host name of the site, such as api.example.com." })
-        .describe("The host name of the site or service that asks for the payment."),
+        .describe("Requesting site's or service's host name."),
       recipient: z
         .string()
         .refine(isNearRecipient, { message: "Use a NEAR account id, or chain:address." })
-        .describe("The NEAR account that the site gives, or chain:address for another chain, such as base:0xab…"),
-      asset: requiredString(NEAR_WALLET_LIMITS.asset).describe("The token symbol, such as USDC, or its asset id."),
+        .describe("Site-provided NEAR account or chain:address (e.g. base:0xab…)."),
+      asset: requiredString(NEAR_WALLET_LIMITS.asset).describe("Token symbol (e.g. USDC) or asset id."),
       amount: z
         .string()
         .max(NEAR_WALLET_LIMITS.amount)
         .regex(/^(0|[1-9]\d*)(\.\d+)?$/u)
-        .describe("The amount in whole tokens, as decimal text, such as 1.5."),
+        .describe("Decimal text in whole-token units (e.g. 1.5)."),
       reason: z
         .string()
         .trim()
         .min(10)
         .max(NEAR_WALLET_LIMITS.reason)
-        .describe("What the payment buys. The owner reads it."),
+        .describe("What the payment buys, for the owner."),
     },
   }),
   browserTool({

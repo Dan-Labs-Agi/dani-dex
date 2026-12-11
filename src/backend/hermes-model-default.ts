@@ -1,5 +1,6 @@
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
+import { isDynamicRecord } from "@openbot/contracts/runtime-values";
 import { isMap, parseDocument } from "yaml";
 
 /**
@@ -7,14 +8,14 @@ import { isMap, parseDocument } from "yaml";
  * cannot open a session at all. The managed model route, when there is one, overrides this value; it only
  * has to exist. A model the user already set stays theirs.
  */
-export const HERMES_PLACEHOLDER_MODEL = "dani-auto";
+const HERMES_PLACEHOLDER_MODEL = "dani-auto";
 
 export function ensureModelDefault(path: string, model: string = HERMES_PLACEHOLDER_MODEL): boolean {
   let text = "";
   try {
     text = readFileSync(path, "utf8");
   } catch (error) {
-    if ((error as NodeJS.ErrnoException).code !== "ENOENT") return false;
+    if (!isDynamicRecord(error) || error.code !== "ENOENT") return false;
   }
   const doc = parseDocument(text);
   if (doc.errors.length > 0) return false;
