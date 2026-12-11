@@ -3019,9 +3019,21 @@ function isInterceptedTlsError(error: unknown): boolean {
   return isDynamicRecord(cause) && isString(cause.code) && INTERCEPTED_TLS_CODES.has(cause.code);
 }
 
+/**
+ * The account service's own answer, when the failure wrapped one. A rate limit and a wrong code are
+ * different sentences to a person, and the service already writes both: losing them behind a generic
+ * "that code is not right" is how someone concludes the product is broken when it is only locked out.
+ */
+function apiFailureOf(error: unknown): AuthApiError | null {
+  if (error instanceof AuthApiError) return error;
+  if (error instanceof CentralAuthOperationError && error.cause instanceof AuthApiError) return error.cause;
+  return null;
+}
+
 function centralAuthIssue(error: unknown, fallbackCode: string, fallbackMessage: string): CentralAuthIssue {
   if (error instanceof NetworkBlockedError) return { code: "network_blocked", message: error.message };
-  if (error instanceof AuthApiError) return authApiIssue(error);
+  const api = apiFailureOf(error);
+  if (api) return authApiIssue(api);
   return { code: fallbackCode, message: errorMessage(error, fallbackMessage) };
 }
 
