@@ -9,7 +9,16 @@
  * the pool itself keeps every free.ai key in Worker secrets.
  */
 
-import { DANI_FREE_MODEL, POOL_LIMITS, type PoolEnv, poolMembers, readTurns, runPool } from "./free-pool";
+import {
+  DANI_FREE_MODEL,
+  POOL_LIMITS,
+  type PoolEnv,
+  poolMembers,
+  rankMembers,
+  readTurns,
+  recordLatency,
+  runPool,
+} from "./free-pool";
 
 export interface FreePoolEnv extends PoolEnv {
   readonly DB: D1Database;
@@ -86,7 +95,7 @@ export async function freePoolRoute(
   const turns = readTurns(body);
   if (!turns) return apiError(400, "invalid_messages", "Send up to 48 short chat turns that end with a user message.");
 
-  const members = poolMembers(env);
+  const members = rankMembers(poolMembers(env));
   if (members.length === 0) return apiError(503, "free_pool_unconfigured", "Dani Model 2 is not available yet.");
 
   const used = await spendOne(env, userId);
@@ -116,6 +125,11 @@ export async function freePoolRoute(
     },
     json,
   );
+  // Feed what the pool just measured back into the order, so the next request starts
+  // from the route that has been answering fastest rather than a hardcoded head.
+  for (const attempt of run.attempts) {
+    if (attempt.outcome === "answered") recordLatency(attempt.memberId, attempt.ms);
+  }
   if (run.response.status !== 200) return run.response;
 
   let completion: unknown;

@@ -5,7 +5,9 @@ import {
   MIN_COMPLETION_TOKENS,
   type PoolMember,
   poolMembers,
+  rankMembers,
   readTurns,
+  recordLatency,
   replyHasContent,
   runPool,
   sanitizeCompletion,
@@ -252,5 +254,36 @@ describe("the completion budget", () => {
       json,
     );
     expect(sent?.max_tokens).toBe(4096);
+  });
+});
+
+describe("the order the pool tries members in", () => {
+  const members = () => [member("kilo-1"), member("freeai-1"), member("freeai-2")];
+
+  it("keeps the configured order until something has been measured", () => {
+    expect(rankMembers(members(), new Map()).map((entry) => entry.id)).toEqual(["kilo-1", "freeai-1", "freeai-2"]);
+  });
+
+  it("puts timed members in measured order, fastest first", () => {
+    const table = new Map([
+      ["kilo-1", 21_000],
+      ["freeai-2", 1_400],
+    ]);
+    expect(rankMembers(members(), table).map((entry) => entry.id)).toEqual(["freeai-1", "freeai-2", "kilo-1"]);
+  });
+
+  it("does not demote a member nobody has timed yet", () => {
+    const table = new Map([["freeai-1", 1_500]]);
+    expect(rankMembers(members(), table).map((entry) => entry.id)).toEqual(["kilo-1", "freeai-2", "freeai-1"]);
+  });
+
+  it("smooths a measurement instead of jumping to the latest one", () => {
+    const table = new Map([["freeai-1", 1_000]]);
+    recordLatency("freeai-1", 3_000, table);
+    expect(table.get("freeai-1")).toBe(2_000);
+    recordLatency("freeai-1", 2_000, table);
+    expect(table.get("freeai-1")).toBe(2_000);
+    recordLatency("freeai-9", 800, table);
+    expect(table.get("freeai-9")).toBe(800);
   });
 });

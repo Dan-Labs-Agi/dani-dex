@@ -93,11 +93,49 @@ const GATEWAY_MODELS = [
 /** How many free.ai accounts the pool reads from the environment. */
 const FREEAI_ACCOUNTS = 5;
 
+/** What each member has actually been costing us, smoothed, kept per Worker isolate. */
+const observedLatency = new Map<string, number>();
+
+/** Fold one answered call into a member's measured latency: half the old value, half the new. */
+export function recordLatency(memberId: string, ms: number, table: Map<string, number> = observedLatency): void {
+  const previous = table.get(memberId);
+  table.set(memberId, previous === undefined ? ms : Math.round(previous / 2 + ms / 2));
+}
+
+/**
+ * The configured order, corrected by what has been measured.
+ *
+ * Members nobody has timed yet keep their configured place ahead of timed ones: a
+ * route the pool has never seen answer should not be demoted by one it happened to
+ * time, and this way the first request after a cold start still follows the operator's
+ * order. Once a member has been timed, the timed ones go in measured order, fastest
+ * first, which is what stops a 21-second head from staying at the head.
+ */
+export function rankMembers(
+  members: readonly PoolMember[],
+  table: Map<string, number> = observedLatency,
+): PoolMember[] {
+  const timed = members.filter((member) => table.has(member.id));
+  const untimed = members.filter((member) => !table.has(member.id));
+  timed.sort((a, b) => (table.get(a.id) ?? 0) - (table.get(b.id) ?? 0));
+  return [...untimed, ...timed];
+}
+
 /**
  * The pool, in the order it is tried. The gateway goes first so a demo never depends
  * on a free.ai account staying alive; the five free.ai accounts follow it and are
  * what carries the traffic when the gateway is busy. FREE_POOL_ORDER overrides the
  * order with comma-separated member ids, e.g. "freeai-1,freeai-2,kilo-1".
+ *
+ * Why the order is worth a comment: the gateway's first answer was measured at 21.0s
+ * against 1.4-1.9s for a free.ai account, so a pool led by the gateway puts twenty
+ * seconds in front of every call, and every call after it inherits that head. That is
+ * why production sets FREE_POOL_ORDER=freeai-1,freeai-2,freeai-3,freeai-4,freeai-5 and
+ * keeps the gateway out of the list. Do not reorder that variable casually.
+ *
+ * A hardcoded order cannot stay right, so rankMembers() below corrects it with what
+ * the pool has actually measured. Reordering the variable is then a starting point,
+ * not the final word.
  */
 export function poolMembers(env: PoolEnv): PoolMember[] {
   const gateway: PoolMember[] = GATEWAY_MODELS.map((model, index) => ({
