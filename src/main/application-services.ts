@@ -1302,11 +1302,18 @@ export async function createApplicationServices({
   if (mainWindow.isFocused()) startProfileTimer();
   mainWindow.on("focus", startProfileTimer);
   mainWindow.on("blur", stopProfileTimer);
+  const repositionIsland = () => dynamicIsland.reposition();
+  mainWindow.on("focus", repositionIsland);
+  mainWindow.on("blur", repositionIsland);
+  mainWindow.on("resize", repositionIsland);
   teardown.push(TEARDOWN_ORDER.updater, "account profile refresh", () => {
     profileRefreshActive = false;
     stopProfileTimer();
     mainWindow.removeListener("focus", startProfileTimer);
     mainWindow.removeListener("blur", stopProfileTimer);
+    mainWindow.removeListener("focus", repositionIsland);
+    mainWindow.removeListener("blur", repositionIsland);
+    mainWindow.removeListener("resize", repositionIsland);
     centralAuth.stopProfileRefresh();
   });
   const agentDefaults = createAgentDefaultsPreferenceStore(
