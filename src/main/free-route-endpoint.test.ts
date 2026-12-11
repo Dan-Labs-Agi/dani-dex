@@ -57,7 +57,7 @@ const OLD_ONE: CustomProviderSummary = {
 };
 
 function summary(over: Partial<CustomProviderSummary> & { id: string }): CustomProviderSummary {
-  return { name: over.id, baseUrl: "http://127.0.0.1:4187/v1", hasApiKey: false, models: [], ...over };
+  return { name: over.id, baseUrl: "http://127.0.0.1:4191/v1", hasApiKey: false, models: [], ...over };
 }
 
 function fakeStore(initial: CustomProviderSummary[] = []) {
@@ -66,6 +66,10 @@ function fakeStore(initial: CustomProviderSummary[] = []) {
     saved,
     list: () => initial,
     save: (input: SaveCustomProviderInput) => {
+      saved.push(input);
+      return Effect.succeed(initial);
+    },
+    update: (input: SaveCustomProviderInput) => {
       saved.push(input);
       return Effect.succeed(initial);
     },
@@ -82,6 +86,14 @@ describe("free route endpoint", () => {
       models: [{ id: "dani-free-auto" }],
       harness: "hermes",
       headers: [],
+    });
+  });
+
+  it("moves a saved endpoint left on the old port onto the port the proxy binds", async () => {
+    const store = fakeStore([summary({ id: "dani-free", baseUrl: "http://127.0.0.1:4187/v1" })]);
+    expect(await Effect.runPromise(seedFreeRouteEndpoint(store, "auto", {}))).toBe(true);
+    expect(store.saved.find((entry) => entry.id === "dani-free")).toMatchObject({
+      baseUrl: "http://127.0.0.1:4191/v1",
     });
   });
 

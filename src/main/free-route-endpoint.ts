@@ -85,7 +85,10 @@ function newModelName(endpointId: string) {
  * Renames stored Dani entries that still carry an earlier default name. A name or model name the user changed is left
  * alone. Address, key and headers are not sent, so the store keeps them. Safe to run on every start.
  */
-export function migrateFreeRouteNames(store: EndpointSaver): Effect.Effect<boolean, unknown> {
+export function migrateFreeRouteNames(
+  store: EndpointSaver,
+  env: NodeJS.ProcessEnv = process.env,
+): Effect.Effect<boolean, unknown> {
   const update = store.update?.bind(store);
   if (!update) return Effect.succeed(false);
   return Effect.gen(function* () {
@@ -104,11 +107,15 @@ export function migrateFreeRouteNames(store: EndpointSaver): Effect.Effect<boole
       const renameModel = models.some(
         (model, index) => model.name !== entry.models[index]?.name || model.id !== entry.models[index]?.id,
       );
-      if (!renameEndpoint && !renameModel) continue;
+      // The saved address is what a turn actually dials, so an entry left on an old port keeps dialing a dead
+      // one however correct the managed config is. Both Dani endpoints front the same loopback proxy.
+      const baseUrl = freeRouteUrl(env);
+      const rebase = entry.baseUrl !== baseUrl;
+      if (!renameEndpoint && !renameModel && !rebase) continue;
       yield* update({
         id: entryId,
         name: renameEndpoint ? newModelName(entryId) : entry.name,
-        baseUrl: entry.baseUrl,
+        baseUrl,
         models,
         ...(entry.harness ? { harness: entry.harness } : {}),
       });
@@ -137,7 +144,7 @@ export function seedFreeRouteEndpoint(
   return Effect.gen(function* () {
     const a = yield* local;
     const b = yield* cloud;
-    const c = yield* migrateFreeRouteNames(store);
+    const c = yield* migrateFreeRouteNames(store, env);
     return a || b || c;
   }).pipe(Effect.mapError((cause) => ({ cause }) as { readonly cause: unknown }));
 }

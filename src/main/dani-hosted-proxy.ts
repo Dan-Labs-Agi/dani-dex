@@ -13,6 +13,11 @@ const logger = createOpenBotLogger("dani-hosted-proxy");
  */
 const HOSTED_FREE_CHAT_URL = "https://auth.dani.danlab.dev/v1/free-chat";
 const HOSTED_PROXY_PORT = 4191;
+/**
+ * Ports earlier builds declared or probed. A saved endpoint or a chat's frozen policy can still name one of
+ * them, and a chat with gateway history cannot be deleted, so the same handler answers on those too.
+ */
+const LEGACY_PROXY_PORTS = [4187, 4190] as const;
 /** Dani Two: the keyed cloud pool behind the same signed-in account, one address with the endpoint. */
 const hostedCloudUrl = (): string => freeRouteCloudUrl();
 
@@ -197,7 +202,7 @@ function readBody(request: import("node:http").IncomingMessage): Promise<string>
 export async function startDaniHostedProxy(
   options: HostedFreeChatOptions & { readonly port?: number },
 ): Promise<DaniHostedProxy | null> {
-  const server: Server = createServer((request, response) => {
+  const handler = (request: import("node:http").IncomingMessage, response: import("node:http").ServerResponse) => {
     const url = (request.url ?? "").split("?")[0];
     const reply = (status: number, value: unknown) => {
       response.writeHead(status, { "content-type": "application/json" });
@@ -280,24 +285,45 @@ export async function startDaniHostedProxy(
         usage: { prompt_tokens: 0, completion_tokens: 0, total_tokens: 0 },
       });
     })();
-  });
-  const port = options.port ?? HOSTED_PROXY_PORT;
-  const listening = await new Promise<boolean>((resolve) => {
-    server.once("error", (error) => {
-      logger.warn("The hosted free chat route could not take its port.", { port, error: String(error) });
-      resolve(false);
+  };
+  const ports = options.port !== undefined ? [options.port] : [HOSTED_PROXY_PORT, ...LEGACY_PROXY_PORTS];
+  const servers: Server[] = [];
+  const closeAll = () =>
+    Promise.all(
+      servers.map(
+        (server) =>
+          new Promise<void>((resolve) => {
+            server.close(() => resolve());
+          }),
+      ),
+    ).then(() => undefined);
+  for (const port of ports) {
+    const server = createServer(handler);
+    const listening = await new Promise<boolean>((resolve) => {
+      server.once("error", (error) => {
+        logger.warn("The hosted free chat route could not take its port.", { port, error: String(error) });
+        resolve(false);
+      });
+      server.listen(port, "127.0.0.1", () => resolve(true));
     });
-    server.listen(port, "127.0.0.1", () => resolve(true));
-  });
-  if (!listening) return null;
-  const address = server.address();
-  const boundPort = typeof address === "object" && address !== null ? address.port : port;
-  logger.info("The hosted free chat route is listening.", { port: boundPort });
+    if (listening) {
+      const address = server.address();
+      const bound = typeof address === "object" && address !== null ? address.port : port;
+      logger.info("The hosted free chat route is listening.", { port: bound });
+      servers.push(server);
+      continue;
+    }
+    // The declared port has to answer; the older ones are best effort.
+    if (port === ports[0] || options.port !== undefined) {
+      await closeAll();
+      return null;
+    }
+  }
+  if (servers.length === 0) return null;
+  const first = servers[0]?.address();
+  const boundPort = typeof first === "object" && first !== null ? first.port : ports[0];
   return {
     baseUrl: `http://127.0.0.1:${boundPort}/v1`,
-    close: () =>
-      new Promise<void>((resolve) => {
-        server.close(() => resolve());
-      }),
+    close: closeAll,
   };
 }
