@@ -98,7 +98,7 @@ function launchCatalogRoot(): string {
 // A team blueprint brings the skills it needs into the shared skills folder, the same way the launch catalog does.
 setTeamSkillInstaller(async (slugs) => {
   const result = await installLaunchCatalog(launchCatalogRoot(), homeSkillRoot(), true, new Set(slugs));
-  return { installed: result.installed, existing: result.existing };
+  return { installed: result.installed, existing: result.existing, issues: result.issues };
 });
 
 const OPENBOT_SITE = "https://dani.danlab.dev";

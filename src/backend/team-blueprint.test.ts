@@ -221,7 +221,7 @@ describe("team_blueprints tool", () => {
     const calls: string[][] = [];
     setTeamSkillInstaller(async (slugs) => {
       calls.push([...slugs]);
-      return { installed: slugs.length, existing: 0 };
+      return { installed: slugs.length, existing: 0, issues: [] };
     });
     const result = await teamBlueprintsTool({ id: "money-hungry-dog", inputs });
     expect(result.ok).toBe(true);
@@ -235,7 +235,7 @@ describe("team_blueprints tool", () => {
     const calls: string[][] = [];
     setTeamSkillInstaller(async (slugs) => {
       calls.push([...slugs]);
-      return { installed: slugs.length, existing: 0 };
+      return { installed: slugs.length, existing: 0, issues: [] };
     });
     const result = await teamBlueprintsTool({ id: "money-hungry-dog", inputs, userConfirmed: true });
     expect(result.ok).toBe(true);
@@ -256,5 +256,15 @@ describe("team_blueprints tool", () => {
   it("refuses a missing input and an unknown id", async () => {
     expect((await teamBlueprintsTool({ id: "money-hungry-dog", inputs: { product: "x" } })).ok).toBe(false);
     expect((await teamBlueprintsTool({ id: "nope" })).ok).toBe(false);
+  });
+
+  it("reports missing required skills without returning team creation calls", async () => {
+    setTeamSkillInstaller(async (slugs) => ({
+      installed: slugs.length - 1,
+      existing: 0,
+      issues: [{ entry: "credits-triage", reason: "missing" }],
+    }));
+    const result = await teamBlueprintsTool({ id: "money-hungry-dog", inputs, userConfirmed: true });
+    expect(result).toEqual({ ok: false, error: expect.stringContaining("credits-triage") });
   });
 });

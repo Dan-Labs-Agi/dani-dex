@@ -38,6 +38,7 @@ export const messages = defineMessages("error.skill", {
   "error.skill.localLibraryUnavailable": "Local skill library is unavailable.",
   "error.skill.lockInvalid": "The installed skill record is invalid. It was left unchanged.",
   "error.skill.installPathSymlink": "Skill installation paths cannot contain symbolic links.",
+  "error.skill.teamInstallIncomplete": "No team was created because required skills could not be installed: {entries}.",
   "error.skill.duplicateSlug": 'Two skills are named "{slug}". Rename one of them before publishing.',
   "error.skill.publishNeedsRepair": "{name} has local changes or needs repair before publishing.",
   "error.skill.publishUntracked":

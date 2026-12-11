@@ -17,7 +17,6 @@ import { OWNERSHIP_MARKER } from "./managed-skill-service";
 const WORKSPACE_SKILL_FOLDERS = [
   ...new Set(AGENT_PROVIDER_DESCRIPTORS.flatMap((descriptor) => descriptor.skillFolders)),
 ];
-const MAX_SKILLS_PER_FOLDER = 200;
 const MAX_SKILL_FILE_BYTES = 256 * 1024;
 
 export const listFolderSkills = Effect.fn("SkillFolder.listFolderSkills")(function* (
@@ -85,8 +84,7 @@ const skillFoldersEffect = Effect.fn("SkillFolder.skillFolders")(function* (
     const names = entries
       .map((entry) => entry.name)
       .filter((name) => !name.startsWith(".") && !name.includes(".openbot-") && !exclude.has(name))
-      .sort()
-      .slice(0, MAX_SKILLS_PER_FOLDER);
+      .sort();
     for (const name of names) {
       const directory = join(root, folder, name);
       try {

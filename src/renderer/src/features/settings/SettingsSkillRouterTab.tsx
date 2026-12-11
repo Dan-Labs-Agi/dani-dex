@@ -16,6 +16,15 @@ import { createEffect, createSignal, For, Show } from "solid-js";
 import { appPort } from "../../app-port";
 import { useI18n } from "../../i18n-context";
 
+const ISSUE_TEXT = {
+  duplicate: "settings.skillRouter.catalog.issue.duplicate",
+  invalid: "settings.skillRouter.catalog.issue.invalid",
+  unreadable: "settings.skillRouter.catalog.issue.unreadable",
+  conflict: "settings.skillRouter.catalog.issue.conflict",
+  copyFailed: "settings.skillRouter.catalog.issue.copyFailed",
+  missing: "settings.skillRouter.catalog.issue.missing",
+} as const satisfies Record<LaunchCatalogResult["issues"][number]["reason"], string>;
+
 /** Settings > Skill router: how Dani picks a skill for each message, and the one-click launch catalog. */
 export function SettingsSkillRouterTab() {
   const i18n = useI18n();
@@ -71,7 +80,8 @@ export function SettingsSkillRouterTab() {
         setFailed(false);
         loadSkills();
         tryPrompt(prompt());
-        toast.success(i18n.t("settings.skillRouter.installed", { count: result.installed }));
+        if (result.skipped === 0) toast.success(i18n.t("settings.skillRouter.installed", { count: result.installed }));
+        else toast.warning(i18n.t("settings.skillRouter.catalog.skipped", { count: result.skipped }));
       })
       .catch(() => {
         setFailed(true);
@@ -140,6 +150,22 @@ export function SettingsSkillRouterTab() {
               </Button>
             </ItemActions>
           </Item>
+          <Show when={catalog()?.issues.length}>
+            <Item>
+              <ItemContent>
+                <ItemTitle>
+                  {i18n.t("settings.skillRouter.catalog.skipped", { count: catalog()?.skipped ?? 0 })}
+                </ItemTitle>
+                <For each={catalog()?.issues}>
+                  {(issue) => (
+                    <ItemDescription>
+                      {issue.entry}: {i18n.t(ISSUE_TEXT[issue.reason])}
+                    </ItemDescription>
+                  )}
+                </For>
+              </ItemContent>
+            </Item>
+          </Show>
         </ItemGroup>
       </SettingsSection>
       <SettingsSection title={i18n.t("settings.skillRouter.try.title")}>
