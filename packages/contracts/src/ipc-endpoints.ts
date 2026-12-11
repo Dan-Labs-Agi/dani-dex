@@ -14,6 +14,7 @@ import type {
   CreditsState,
   CreditTransferRequest,
 } from "./credits";
+import type { DesktopTeachScreen, DesktopTeachStopInput } from "./ipc-desktop-teach";
 import type { CustomServerCheckoutRequest, CustomServerCheckoutResult } from "./custom-server-plans";
 import type {
   CreateHostedServerInput,
@@ -992,6 +993,10 @@ export const IPC_ENDPOINTS = {
     startPermissionAppDrag: request<undefined, void>()("computer-use:start-permission-app-drag"),
     revealPermissionApp: request<undefined, void>()("computer-use:reveal-permission-app"),
     highlightPlacement: event<ComputerUseHighlightPlacement>()("computer-use:highlight-placement"),
+  },
+  desktopTeach: {
+    start: request<undefined, void>()("desktop-teach:start"),
+    stop: request<DesktopTeachStopInput, DesktopTeachScreen[]>()("desktop-teach:stop"),
   },
   macAutomation: {
     request: request<readonly MacAutomationTarget[], MacAutomationResult[]>()("mac-automation:request"),
@@ -2199,6 +2204,7 @@ export const IPC_GROUP_PATHS = {
   host: "host",
   events: "events",
   remoteDesktop: "remoteDesktop",
+  desktopTeach: "desktopTeach",
 } as const satisfies { readonly [Group in keyof IpcEndpoints]: string | null };
 
 export type IpcGroupName = keyof IpcEndpoints;

@@ -41,6 +41,17 @@ export class CuaDriverDaemonClient {
     }).pipe(Effect.map((result) => (isDynamicRecord(result) ? result.structuredContent : null)));
   }
 
+  /** Calls one driver tool on this connection, for the reads that answer like list_windows. */
+  callTool(name: string, args: DynamicRecord): Effect.Effect<unknown, CuaDriverFailure> {
+    return this.#request({
+      method: "call",
+      name,
+      args,
+      session_id: SESSION_ID,
+      client_kind: "cli",
+    }).pipe(Effect.map((result) => (isDynamicRecord(result) ? result.structuredContent : null)));
+  }
+
   sessions(): Effect.Effect<unknown, CuaDriverFailure> {
     return this.#request({ method: "sessions_list", client_kind: "cli" });
   }

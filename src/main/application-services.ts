@@ -19,6 +19,7 @@ import type {
   CentralAuthState,
   CentralAuthUser,
   ComputerUseState,
+  DesktopTeachScreen,
   HostVoiceModelChange,
   ProviderRuntimeSnapshot,
   SpeechModelStatus,
@@ -231,6 +232,7 @@ import { CreditsDesktopService } from "./credits-service";
 import { createCrmPreferenceStore, crmSettingsStore } from "./crm-preference-store";
 import { CuaDriverActionTap } from "./cua-driver-action-tap";
 import { isSupportedCuaDriverTarget, resolveCuaDriver } from "./cua-driver-artifact";
+import { DesktopTeachRecorder } from "./desktop-teach-recorder";
 import { CuaDriverDaemonClient } from "./cua-driver-daemon-client";
 import {
   CuaDriverRuntime,
@@ -824,6 +826,10 @@ export interface ApplicationServices {
   cuaDriver: CuaDriverRuntime;
   computerUseHighlight: ComputerUseHighlightController;
   computerUsePermissionHelp: ComputerUsePermissionHelpWindowController;
+  desktopTeach: {
+    start(): Promise<void>;
+    stop(input: { save: boolean }): Promise<DesktopTeachScreen[]>;
+  };
   analytics: HostAnalytics;
   prewarmAgentDatabase: Effect.Effect<void>;
   trace: TraceFile;
@@ -2058,6 +2064,18 @@ export async function createApplicationServices({
   const computerUseReads = new CuaDriverDaemonClient(() =>
     cuaDriver.mcpServerForProviders() ? cuaDriver.socketPath() : null,
   );
+  const desktopTeachRecorder = new DesktopTeachRecorder({
+    ownPid: process.pid,
+    call: (tool, args) => Effect.runPromise(computerUseReads.callTool(tool, args)),
+  });
+  const desktopTeach = {
+    start: async () => {
+      if (!cuaDriver.mcpServerForProviders())
+        throw new Error("Computer Use is not ready on this computer, so a desktop task cannot be recorded.");
+      desktopTeachRecorder.start();
+    },
+    stop: async (input: { save: boolean }) => desktopTeachRecorder.stop(input.save),
+  };
   let computerUseWindows: unknown = null;
   const computerUseHighlight = new ComputerUseHighlightController({
     createWindow: createComputerUseHighlightWindow,
@@ -4710,6 +4728,7 @@ export async function createApplicationServices({
     dynamicIsland,
     agentDock,
     cuaDriver,
+    desktopTeach,
     computerUseHighlight,
     computerUsePermissionHelp,
     analytics,
