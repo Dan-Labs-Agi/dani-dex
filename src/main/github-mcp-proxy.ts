@@ -18,8 +18,8 @@ import { isDynamicRecord, isString } from "@openbot/contracts/runtime-values";
 import { createOpenBotLogger, toLogValue } from "@openbot/logging";
 import { Effect } from "effect";
 import { runCauseEffect } from "../backend/effect-boundary";
-import { readJsonBody } from "../backend/local-mcp-bridge";
-import { cutModelText, MCP_RESULT_MORE, MCP_RESULT_TEXT_LIMIT } from "../backend/model-text-limit";
+import { readJsonBody } from "../backend/mcp/local-mcp-bridge";
+import { cutModelText, MCP_RESULT_MORE, MCP_RESULT_TEXT_LIMIT } from "../backend/providers/model-text-limit";
 import { GitHubOperationError, githubCall, toGitHubOperationError } from "./github-effects";
 
 const logger = createOpenBotLogger("github-mcp-proxy");

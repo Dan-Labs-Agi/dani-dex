@@ -94,7 +94,7 @@ describe("dani-dex database migrations of large tables", () => {
     }
     expect(
       changes,
-      "A migration changes a large table. Run `bun scripts/migration-large-db-e2e.ts --from=<last shipped version>`, " +
+      "A migration changes a large table. Run `bun scripts/e2e/integration/migration-large-db-e2e.ts --from=<last shipped version>`, " +
         "put the numbers in the PR, then add the version to MEASURED_LARGE_TABLE_CHANGES.",
     ).toEqual(MEASURED_LARGE_TABLE_CHANGES);
   });

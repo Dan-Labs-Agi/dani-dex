@@ -1,7 +1,7 @@
 import { readFile, rm } from "node:fs/promises";
 import { isDynamicRecord, isNumber, isString } from "@openbot/contracts/runtime-values";
 import { Effect, Semaphore } from "effect";
-import { writeFileAtomically } from "../backend/atomic-json-file";
+import { writeFileAtomically } from "../backend/lib/atomic-json-file";
 
 export interface CachedRemoteSession {
   readonly sessionId: string;

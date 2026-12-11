@@ -59,6 +59,8 @@ export const messages = {
     "Wybrany model agenta „{model}” jest niedostępny: {provider} wymaga zalogowania. Zaloguj się do {provider} i spróbuj ponownie.",
   "error.agent.modelProviderNotInstalled":
     "Wybrany model agenta „{model}” jest niedostępny: {provider} nie jest zainstalowany.",
+  "error.agent.modelProviderNotInstalledDownload":
+    "Wybrany model agenta „{model}” jest niedostępny: nie zainstalowano {provider}. Pobierz go w sekcji „Dostawcy” i spróbuj ponownie.",
   "error.agent.modelProviderOutdated":
     "Wybrany model agenta „{model}” jest niedostępny: {provider} wymaga aktualizacji.",
   "error.agent.modelListEmpty":

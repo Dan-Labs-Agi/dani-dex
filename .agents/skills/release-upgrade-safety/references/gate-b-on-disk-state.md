@@ -1,6 +1,6 @@
 # Gate B — On-disk state outside SQLite — every decoder of a versioned file
 
-Triggered by a change to `src/main/index.ts`, `src/backend/workspace-paths.ts`,
+Triggered by a change to `src/main/index.ts`, `src/backend/skills/workspace-paths.ts`,
 `src/main/sunshine-moonlight-runtime.ts`, `electron-builder.yml`, or **any file that decodes a
 versioned payload**. Derive that last set instead of trusting a list — a serialization owner is not
 always a `*-store.ts`, and `central-auth-manager.ts`, `main-window-state.ts` and
@@ -99,12 +99,12 @@ open the inventory for the file-by-file detail.
   setup, servers or window state are simply gone.
 - **Did a stored payload `version` bump?** Every shipped previous shape needs a read path. Three
   working precedents to copy, in descending order of care:
-  - `src/main/remote-server-stored-shape.ts` — reads v1 and v2 as a re-tag of v3, preserves entries
+  - `src/main/remote-servers/remote-server-stored-shape.ts` — reads v1 and v2 as a re-tag of v3, preserves entries
     it cannot parse rather than dropping them, and **refuses an unknown version outright** so it
     never overwrites a file a newer build can still read.
   - `src/main/team-store.ts` — keeps `openbot-team-server-v1.json` and `-v2.json` on disk together,
     so a user who downgrades still finds their host.
-  - `src/main/dynamic-island-preference-store.ts` — reads `version === 1` and `=== 2` into 3.
+  - `src/main/windows/dynamic-island-preference-store.ts` — reads `version === 1` and `=== 2` into 3.
   - Known gap, re-check every release: `src/main/setup-store.ts` accepts only `version === 2` and
     falls back to defaults on anything else, silently. Bumping it to 3 without a read path re-runs
     setup for every installed user.
@@ -112,19 +112,19 @@ open the inventory for the file-by-file detail.
   every old shape says nothing about the old build reading the *new* one, and every file here is
   rewritten in place by whichever build opens it last. A user who rolls back to the previous
   release, or runs an older install beside the new one, hands the file to a reader that predates
-  the bump. `src/main/dynamic-island-preference-store.ts` treats an unknown version as defaults and
+  the bump. `src/main/windows/dynamic-island-preference-store.ts` treats an unknown version as defaults and
   then rewrites the file at its own version, so shipping a `version: 4` under that filename means
   the older build silently discards the user's setting rather than leaving it alone. Before reusing
   a filename, read the reader **at the release tag** and confirm it refuses an unknown version
-  instead of defaulting — `src/main/remote-server-stored-shape.ts` does, which is what makes it safe
+  instead of defaulting — `src/main/remote-servers/remote-server-stored-shape.ts` does, which is what makes it safe
   to bump. If it does not, keep the old file and write the new version beside it under a new name,
   the way `src/main/team-store.ts` keeps `-v1.json` and `-v2.json`.
   - The same asymmetry applies to `central-auth-manager.ts`, which is stricter still: an unknown
     shape *throws*, and `#initialize` catches that into `#clearStoredSession()`. The user is signed
     out, and because the file is `safeStorage`-encrypted there is nothing to recover by hand.
 - **The permanent names are permanent.** The four legacy path prefixes in
-  `src/backend/workspace-paths.ts`, `bots.json` (`LEGACY_AGENTS_STATE_FILE` in
-  `src/backend/agent-store.ts`), `mailbox.json`, and the `legacy-import:bots:v1` command id are
+  `src/backend/skills/workspace-paths.ts`, `bots.json` (`LEGACY_AGENTS_STATE_FILE` in
+  `src/backend/stores/agent-store.ts`), `mailbox.json`, and the `legacy-import:bots:v1` command id are
   spellings a shipped release already wrote to the user's disk. A database restored from the user's
   own file copy never ran migration v13, so `bot-<uuid>` ids and `~/dani-dex/Bots` paths are still
   live values.

@@ -1,7 +1,7 @@
 import type { Effect } from "effect";
 import type { IpcMainInvokeEvent } from "electron";
 import { runCauseEffect } from "../../backend/effect-boundary";
-import { type AgentDockWindowController, requireAgentDockSender } from "../agent-dock-window";
+import { type AgentDockWindowController, requireAgentDockSender } from "../windows/agent-dock-window";
 import {
   parseAgentDockAction,
   parseAgentDockDragPhase,

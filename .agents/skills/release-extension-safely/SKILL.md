@@ -199,7 +199,7 @@ call, and `PRIVACY.md`.
 
 Always triggered. The fakes do not prove that the zip works in Chrome.
 
-Run `bun scripts/browser-extension-e2e.ts --agent=<agent id> --auth-api=<url>` against this
+Run `bun scripts/e2e/interface/browser-extension-e2e.ts --agent=<agent id> --auth-api=<url>` against this
 worktree's `bun run dev` stack (the `smoke` skill starts it). It writes its report under
 `.openbot-build/`. Then load `apps/browser-extension/dist` from the production build with
 **Load unpacked** in a Chrome profile of its own, and check that the side panel opens and shows the
@@ -229,7 +229,7 @@ gh workflow run release-extension.yml --ref v<new> -f publish=true \
 ```
 
 To check a zip without the store, run the workflow on a branch with no inputs, or run
-`bun scripts/chrome-web-store-release.ts check <zip>` locally.
+`bun scripts/release/chrome-web-store-release.ts check <zip>` locally.
 
 ## Step 4 — report and hand off
 

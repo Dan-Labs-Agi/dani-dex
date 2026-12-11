@@ -13,7 +13,11 @@ import {
   clientBrowserCommandEvent,
 } from "@openbot/contracts/team-protocol/client-browser-v1";
 import { Effect } from "effect";
-import { type ClientBrowser, ClientBrowserFailed, type SharedChrome } from "../backend/agent/client-browser-tools";
+import {
+  type ClientBrowser,
+  ClientBrowserFailed,
+  type SharedChrome,
+} from "../backend/agent/browser/client-browser-tools";
 
 type Deliver = (memberId: string, sessionId: string, event: ClientBrowserCommandEvent) => boolean;
 

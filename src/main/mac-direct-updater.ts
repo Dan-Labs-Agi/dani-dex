@@ -9,7 +9,7 @@ import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { isNewerRelease } from "@openbot/contracts/release-version";
 import type { ProgressInfo, UpdateInfo } from "electron-updater";
-import type { UpdateAdapter, UpdateCancellationToken, UpdateCheckOutcome } from "./update-service";
+import type { UpdateAdapter, UpdateCancellationToken, UpdateCheckOutcome } from "./updates/update-service";
 
 /**
  * The stock Mac updater only accepts an update that is signed by the same Apple Developer ID as the

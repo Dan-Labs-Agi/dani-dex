@@ -12,7 +12,7 @@ import { runCauseEffect } from "../../backend/effect-boundary";
 import { WorkflowStoreError } from "../../backend/workflows/workflow-store";
 import type { TeamApiAgents, TeamApiWorkflows } from "./dependencies";
 import { HttpError } from "./http-error";
-import { isPeerHiddenProvider } from "./provider-visibility";
+import { isPeerHiddenProvider } from "./providers/provider-visibility";
 import type { TeamApiRequestContext } from "./request-context";
 import { requireAgentLevel } from "./request-helpers";
 

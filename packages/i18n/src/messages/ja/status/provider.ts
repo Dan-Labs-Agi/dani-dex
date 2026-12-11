@@ -7,6 +7,7 @@ export const messages = {
   "status.provider.updateWaiting": "現在のターンが終わるとアップデートが始まります。",
   "status.provider.confirmContinue": "続行",
   "status.provider.confirmCancel": "キャンセル",
+  "status.provider.freeRouteName": "Dani Proxy",
   "status.provider.retryUnreachable": "{provider} がサーバーに接続できません。再試行 {attempt}/{maxAttempts}。",
   "status.provider.retryServerError":
     "{provider} のサーバーが混雑しているか、エラーが発生しています。再試行 {attempt}/{maxAttempts}。",

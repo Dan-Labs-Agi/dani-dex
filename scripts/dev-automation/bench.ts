@@ -5,10 +5,13 @@ import { fileURLToPath } from "node:url";
 import { isDynamicRecord, isString } from "@openbot/contracts/runtime-values";
 import { createOpenBotLogger, toLogValue } from "@openbot/logging";
 import { type Browser, chromium, type Page } from "playwright-core";
-import { developmentInstanceIdForWorktree, developmentUserDataName } from "../../src/main/development-profile";
-import { resolveDevelopmentAppDataRoot } from "../development-state-paths";
-import { readScriptArguments } from "../script-arguments";
-import { cleanupSeedOwnedTransfers, seedDevelopmentState } from "../seed-dev-state";
+import {
+  developmentInstanceIdForWorktree,
+  developmentUserDataName,
+} from "../../src/main/development/development-profile";
+import { resolveDevelopmentAppDataRoot } from "../dev/development-state-paths";
+import { cleanupSeedOwnedTransfers, seedDevelopmentState } from "../dev/seed-dev-state";
+import { readScriptArguments } from "../lib/script-arguments";
 import { ensureBenchAuthApi, signInBenchAccount } from "./bench-auth";
 import { checkBudget, parseBudget } from "./bench-budget";
 import { type BenchApp, launchBenchApp } from "./bench-launch";

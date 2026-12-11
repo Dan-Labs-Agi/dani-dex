@@ -1,4 +1,5 @@
 import { WORKER_CHAIN_MS } from "@openbot/contracts/dani-turn-budget";
+import type { DynamicRecord } from "@openbot/contracts/runtime-values";
 
 // Hosted free chat for the phone app when the computer is off. Signed-in users only.
 // Uses free models only. Model names never leave the worker.
@@ -10,25 +11,31 @@ const GATEWAY = "https://api.kilo.ai/api/gateway/chat/completions";
  * how a turn ended at 120 seconds with nothing to show for it. The deep model keeps the first attempt because
  * it is the better answer; the fast one takes whatever time is left.
  */
-const MODELS = ["nvidia/nemotron-3-ultra-550b-a55b:free", "nvidia/nemotron-3.5-lightning:free"];
+const MODELS = ["nvidia/nemotron-3-ultra-550b-a55b:free", "nvidia/nemotron-3.5-lightning:free"] as const;
 /**
  * The ids a client may pin, mapped onto the two models above. The proxy translates its picker ids into these
  * before a request arrives, so a pinned turn reaches the model the picker named instead of whichever answers
  * first. An id that is not here is ignored, which is how this worker has always treated the field.
  */
 const MODEL_ALIASES: Record<string, string> = {
-  "dani-auto": MODELS[0] as string,
-  "dani-free": MODELS[0] as string,
-  "dani-free-fast": MODELS[1] as string,
-  [MODELS[0] as string]: MODELS[0] as string,
-  [MODELS[1] as string]: MODELS[1] as string,
+  "dani-auto": MODELS[0],
+  "dani-free": MODELS[0],
+  "dani-free-fast": MODELS[1],
+  [MODELS[0]]: MODELS[0],
+  [MODELS[1]]: MODELS[1],
 };
 const MAX_MESSAGES = 32;
 /** Tool results are part of the conversation, so the budget has to hold a few of them. */
 const MAX_CHARS = 24_000;
-const MAX_TOOLS = 64;
+const MAX_TOOLS = 100;
 const MAX_TOOLS_CHARS = 32_000;
 const MAX_SYSTEM_CHARS = 4_000;
+/**
+ * The fast model reasons before it answers, and its reasoning counts against this budget: at 1024 a long answer
+ * spent every token thinking and came back empty with finish_reason "length", so Model 1 fell through to the slow
+ * model or to busy. 8192 measured a full answer in 38s, inside the chain's wait.
+ */
+const MAX_COMPLETION_TOKENS = 8_192;
 const DEFAULT_SYSTEM = "You are Dani, a helpful assistant. Keep answers clear and short.";
 
 /** A tool call as the client receives it: the model's own id, name and arguments. */
@@ -36,17 +43,27 @@ type ToolCall = { id: string; type: "function"; function: { name: string; argume
 
 /** A tool definition in the OpenAI shape, the only shape a client may send. */
 type ToolDefinition = { type: "function"; function: { name: string; description?: string; parameters: unknown } };
+type ToolChoice = "auto" | "none" | "required" | { type: "function"; function: { name: string } };
+
+interface GatewayChatPayload {
+  model: string;
+  stream: false;
+  max_tokens: number;
+  messages: ({ role: "system"; content: string } | Turn)[];
+  tools?: ToolDefinition[];
+  tool_choice?: ToolChoice;
+}
 
 type Turn =
   | { role: "user"; content: string }
   | { role: "assistant"; content: string; tool_calls?: ToolCall[] }
   | { role: "tool"; content: string; tool_call_id: string };
 
-function isObject(value: unknown): value is Record<string, unknown> {
+function isObject(value: unknown): value is DynamicRecord {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-function isChatBody(value: unknown): value is Record<string, unknown> & { messages: unknown[] } {
+function isChatBody(value: unknown): value is DynamicRecord & { messages: unknown[] } {
   return isObject(value) && Array.isArray(value.messages) && value.messages.length > 0;
 }
 
@@ -123,7 +140,7 @@ function parseTurns(body: unknown): Turn[] | null {
 }
 
 /** The client's own system prompt. Only the first one, and only when it sends tools. */
-function parseSystem(body: Record<string, unknown>): string | null {
+function parseSystem(body: DynamicRecord): string | null {
   if (!isChatBody(body)) return null;
   const first = body.messages[0];
   if (!isObject(first) || first.role !== "system" || typeof first.content !== "string") return null;
@@ -132,7 +149,7 @@ function parseSystem(body: Record<string, unknown>): string | null {
 }
 
 /** The client's messages, minus the system prompt that parseSystem took. */
-function withoutSystem(body: Record<string, unknown>): unknown[] {
+function withoutSystem(body: DynamicRecord): unknown[] {
   if (!isChatBody(body)) return [];
   const first = body.messages[0];
   return isObject(first) && first.role === "system" ? body.messages.slice(1) : body.messages;
@@ -169,7 +186,7 @@ function readTools(value: unknown): ToolDefinition[] | null | "invalid" {
 }
 
 /** `auto`, `none`, `required`, or one named function. Anything else is refused. */
-function readToolChoice(value: unknown): unknown | "invalid" {
+function readToolChoice(value: unknown): ToolChoice | undefined | "invalid" {
   if (value === undefined || value === null) return undefined;
   if (value === "auto" || value === "none" || value === "required") return value;
   if (isObject(value) && value.type === "function" && isObject(value.function)) {
@@ -180,7 +197,7 @@ function readToolChoice(value: unknown): unknown | "invalid" {
 }
 
 /** The models to try, in order: the pinned one first, then the rest. */
-function modelOrder(body: Record<string, unknown>): readonly string[] {
+function modelOrder(body: DynamicRecord): readonly string[] {
   const asked = typeof body.model === "string" ? body.model : undefined;
   const pinned = asked === undefined ? undefined : MODEL_ALIASES[asked];
   if (pinned === undefined) return MODELS;
@@ -217,7 +234,7 @@ export async function freeChat(
   if (!isObject(body)) return apiError(400, "invalid_body", "Send a JSON body.");
   const tools = readTools(body.tools);
   if (tools === "invalid") {
-    return apiError(400, "invalid_tools", 'Send up to 64 tools as {type:"function",function:{name,parameters}}.');
+    return apiError(400, "invalid_tools", 'Send up to 100 tools as {type:"function",function:{name,parameters}}.');
   }
   const toolChoice = readToolChoice(body.tool_choice);
   if (toolChoice === "invalid") {
@@ -235,10 +252,10 @@ export async function freeChat(
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), remaining);
     try {
-      const payload: Record<string, unknown> = {
+      const payload: GatewayChatPayload = {
         model,
         stream: false,
-        max_tokens: 1024,
+        max_tokens: MAX_COMPLETION_TOKENS,
         messages: [{ role: "system", content: system }, ...turns],
       };
       if (tools) {

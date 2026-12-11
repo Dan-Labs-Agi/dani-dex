@@ -1,18 +1,18 @@
 import type { CustomProviderSummary, SaveCustomProviderInput, UpdateCustomProviderInput } from "@openbot/contracts/ipc";
 import { Effect } from "effect";
 
-export const FREE_ROUTE_ENDPOINT_ID = "dani-free";
-export const FREE_ROUTE_MODEL_ID = "dani-free-auto";
+const FREE_ROUTE_ENDPOINT_ID = "dani-free";
+const FREE_ROUTE_MODEL_ID = "dani-free-auto";
 /** Dani Two answers under its own id: a model id identifies one model, so the two routes never share one. */
-export const FREE_ROUTE_CLOUD_MODEL_ID = "dani-auto-cloud";
+const FREE_ROUTE_CLOUD_MODEL_ID = "dani-auto-cloud";
 /** The cloud endpoint is "Dani Two": the keyed cloud API. The first endpoint, "Dani One", is the local proxy. */
-export const FREE_ROUTE_CLOUD_ENDPOINT_ID = "dani-free-cloud";
-export const FREE_ROUTE_SOURCES = ["auto", "opencode", "kilocode", "freeai"] as const;
+const FREE_ROUTE_CLOUD_ENDPOINT_ID = "dani-free-cloud";
+const FREE_ROUTE_SOURCES = ["auto", "opencode", "kilocode", "freeai"] as const;
 export type FreeRouteSource = (typeof FREE_ROUTE_SOURCES)[number];
 /** The summary shows header names, not values, so the choice is carried by the name: x-dani-free-source-opencode. */
-export const FREE_ROUTE_SOURCE_HEADER_PREFIX = "x-dani-free-source-";
+const FREE_ROUTE_SOURCE_HEADER_PREFIX = "x-dani-free-source-";
 
-/** The port src/main/dani-hosted-proxy.ts binds: the endpoint and the listener are one address. */
+/** The port src/main/providers/dani-hosted-proxy.ts binds: the endpoint and the listener are one address. */
 const DEFAULT_FREE_ROUTE_URL = "http://127.0.0.1:4191/v1";
 /** Dani Two is the cloud pool: the keyed freeai accounts live behind the gateway, never on this machine. */
 const DEFAULT_FREE_ROUTE_CLOUD_URL = "https://auth.dani.danlab.dev/v1/free-pool";
@@ -85,7 +85,7 @@ function newModelName(endpointId: string) {
  * Renames stored Dani entries that still carry an earlier default name. A name or model name the user changed is left
  * alone. Address, key and headers are not sent, so the store keeps them. Safe to run on every start.
  */
-export function migrateFreeRouteNames(
+function migrateFreeRouteNames(
   store: EndpointSaver,
   env: NodeJS.ProcessEnv = process.env,
 ): Effect.Effect<boolean, unknown> {
@@ -146,5 +146,5 @@ export function seedFreeRouteEndpoint(
     const b = yield* cloud;
     const c = yield* migrateFreeRouteNames(store, env);
     return a || b || c;
-  }).pipe(Effect.mapError((cause) => ({ cause }) as { readonly cause: unknown }));
+  }).pipe(Effect.mapError((cause) => ({ cause })));
 }

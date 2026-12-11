@@ -1,4 +1,3 @@
-import { describe, expect, it } from "vitest";
 import {
   agentSlackIdentity,
   relayBotRow,
@@ -8,6 +7,7 @@ import {
   slackIdentityProblems,
   slackSessionKey,
 } from "@openbot/contracts/agent-slack-identity";
+import { describe, expect, it } from "vitest";
 
 describe("agent slack identity", () => {
   it("keeps the app name exactly", () => {

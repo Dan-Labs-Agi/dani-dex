@@ -184,7 +184,7 @@ operation. Ordinary read acknowledgements remain monotonic; explicit unread rese
 host's SQLite and emit the same invalidation. Older hosts disable only this optional action.
 That route marks the whole chat. The optional `conversation-unread-from-v1` capability (protocol 9
 only, `packages/contracts/src/team-protocol/conversation-unread-from-v1.ts`, host route
-`src/main/team-api/route-conversation-unread-from.ts`) adds `POST /v1/conversations/unread-from` with
+`src/main/team-api/conversation/route-conversation-unread-from.ts`) adds `POST /v1/conversations/unread-from` with
 `{ agentId, fromMessageId }`: the member's read mark moves to the message shown before it, and the
 answer is the new read state. It needs `view` on the agent, as the other read routes do. A message
 the chat does not show is not found. The phone's message sheet and the desktop message menu on a
@@ -402,7 +402,7 @@ All WebRTC frames of protocols 1 to 10 use one framing (`webrtc-framing.ts`; the
 `V2` spelling, and `v2.ts` only re-exports it). The bodyless request frame of protocols 4 to 10 (a
 GET, a DELETE, the routine test POST and the remote viewer routes) is in
 `webrtc-bodyless-requests.ts`. Both are current code: deleting an old protocol does not delete them.
-`scripts/team-webrtc-wire-parity-e2e.ts --before=<ref>` compares their bytes with a base commit. On
+`scripts/e2e/hosting/team-webrtc-wire-parity-e2e.ts --before=<ref>` compares their bytes with a base commit. On
 WebRTC, the host reads the protocol of an `http.request` from the capability markers. A request
 with no marker comes from a release before v0.7.0, and the host refuses it with status 426 and
 `client_update_required`, as the HTTP gate refuses a request with no protocol header.
@@ -411,7 +411,7 @@ with no marker comes from a release before v0.7.0, and the host refuses it with 
 
 A server that stopped its start loop (see [hosted servers](../hosted-servers.md#start-loop)) keeps a
 minimal Team API up: `src/main/server-safe-mode.ts`, with the routes in
-`src/main/team-api/server-safe-mode-api.ts`. It opens no `openbot.db` and starts no service. It reads
+`src/main/team-api/hosting/server-safe-mode-api.ts`. It opens no `openbot.db` and starts no service. It reads
 the team file without a write, so members sign in with their sessions and the WebRTC peer
 (`TeamWebRtcHostGateway`) works as before. It answers:
 
@@ -427,7 +427,7 @@ The normal `TeamApiServer` never serves `server-safe-mode-v1`. A client that rea
 reason once and shows it with a translated sentence: the desktop as the `server_safe_mode` issue on
 `RemoteCompatibilityScreen`, the web client on its incompatible-host screen, and mobile as the
 connection error. There is no action: a newer release fixes it, through the normal update path of
-the server. `scripts/server-safe-mode-e2e.ts` checks the routes, the roles, the WebRTC peer, the
+the server. `scripts/e2e/hosting/server-safe-mode-e2e.ts` checks the routes, the roles, the WebRTC peer, the
 refusal of protocols 1-9 and that no file of the profile changes.
 
 Capabilities describe additive behavior. The client sends its capability list when it sets the event scope. The host sends optional events only when the client declared the related capability. A missing capability disables only that feature. An unknown optional event is ignored. A malformed known event closes the connection as `protocol_error` because the client cannot safely apply it.
@@ -471,7 +471,7 @@ The optional `message-delete-v1` capability (protocol 9 only) adds three POST ro
 message and return an empty acknowledgement: `/v1/messages/delete` (`agentId`, `messageId`),
 `/v1/messages/delete-task` (`agentId`, `taskId`, `messageId`) and `/v1/channels/messages/delete`
 (`channelId`, `messageId`). The host always advertises it to a protocol 9 peer, because every host
-that has the routes can delete. `src/main/team-api/route-message-delete.ts` owns the authorization.
+that has the routes can delete. `src/main/team-api/conversation/route-message-delete.ts` owns the authorization.
 In an agent chat, the agent must be visible to the member (else 404), and the member needs `chat` on
 the agent to delete their own messages; `manage` lets them delete any message. In a channel, each
 member deletes their own messages, and owners and admins delete any message. A host without channels
@@ -486,7 +486,7 @@ acknowledgement: `/v1/agent-history/delete` (`agentId`), `/v1/channels/context/c
 `/v1/channels/context/compact` and `/v1/channels/history/delete` (each `channelId`). They do on a
 joined server what "Delete history" of an agent chat, and "New conversation", "Compact now" and
 "Delete history" of a channel do on this computer. The host always advertises it to a protocol 9
-peer. `src/main/team-api/route-chat-history.ts` owns the authorization. An agent history delete needs
+peer. `src/main/team-api/conversation/route-chat-history.ts` owns the authorization. An agent history delete needs
 a visible agent (else 404) and `manage` on it (else 403). A member who sees a channel starts a new
 conversation or compacts it; only owners and admins delete its history (else 403
 `membersCannotDeleteChannelHistory`). A host without channels answers the channel routes with 400
@@ -527,11 +527,11 @@ view does not hold the message, `POST /v1/message-pins/read-thread` (`agentId`, 
 not hold gives no messages. While the view holds a part with `hasNewer`, it skips live deltas and
 read marks, and shows the way to the latest message; a send reads the latest messages first. A host
 without the capability gets no part read: the client opens the newest messages. Channels have no
-pins. `src/main/team-api/route-message-pins.ts` owns the routes.
+pins. `src/main/team-api/conversation/route-message-pins.ts` owns the routes.
 
 The optional `agent-waits-v1` capability (protocol 9 only) adds `POST /v1/agent-waits/list`
 (`agentId`) and `POST /v1/agent-waits/cancel` (`agentId`, `waitId`). They show the open waits of an
-agent in the composer of a joined server, with Cancel. `src/main/team-api/route-agent-waits.ts` owns
+agent in the composer of a joined server, with Cancel. `src/main/team-api/agents/route-agent-waits.ts` owns
 the authorization. A hidden or missing agent gets 404; a cancel needs `chat` on the agent (else 403).
 The host cuts each request text to 2,000 characters. A wait that is already closed gets 409 with the
 host's sentence. The host sends no event when a wait changes, so a client reads the list again after a
@@ -544,7 +544,7 @@ characters and sets `truncated`, so a client that did not get the event (a phone
 later, a desktop after a restart) reads the whole copy here before it offers Allow. Each client keeps
 the whole copy when the next snapshot comes (`keepWholeApprovals` in
 `packages/team-client/src/runtime-attention.ts`), and shows a cut copy with Deny only.
-`src/main/team-api/route-pending-approval.ts` owns the authorization: a hidden or missing agent gets
+`src/main/team-api/conversation/route-pending-approval.ts` owns the authorization: a hidden or missing agent gets
 404, a member needs `chat` on the agent (else 403), and a request that no longer waits, or a request of
 another agent, gets 409.
 
@@ -556,7 +556,7 @@ browser takeovers of all agents together, and sets `attentionComplete: false` wh
 A client that gets such a snapshot reads this list. It shows each listed question in its chat, in
 place of an older question that the list does not confirm, and keeps the listed questions until a
 complete snapshot comes. Without the read, a question that came while the client was away had no card after a restart, a
-reload or a reconnect, and the agent waited (#13486). `src/main/team-api/route-pending-prompts.ts`
+reload or a reconnect, and the agent waited (#13486). `src/main/team-api/conversation/route-pending-prompts.ts`
 leaves out the questions of a hidden or missing agent and of an agent that the member cannot see.
 The phone draws a question card from the chat messages, so it does not read this list.
 
@@ -580,7 +580,7 @@ The optional `agent-queue-task-v1` capability (protocol 9 only) adds
 `POST /v1/agent-tasks/from-queued-message` (`agentId`, `deliveryId`, no other keys). It is "Run as a
 new thread" on a message that waits in the queue of the agent's own chat. The host advertises it only
 when it has `agent-tasks-v1`, and the answer is the frozen task of an `agent-tasks-v1` start.
-`src/main/team-api/route-agent-queue-task.ts` owns the authorization: a visible agent (else 404) and
+`src/main/team-api/agents/route-agent-queue-task.ts` owns the authorization: a visible agent (else 404) and
 `chat` on it (else 403). A message that left the queue, or a message of a channel, gets 409 with the
 host's sentence. The host then sends `agent-tasks-changed` and the queue change.
 
@@ -610,7 +610,7 @@ frozen routine, channel, event and run-place codecs cannot carry. Those routes s
 released list. The update changes any schedule routine of the owner, so a client with the capability
 sends each routine update of an agent or a channel there. An agent routine carries `runIn` on these
 routes. Run, test and delete stay on the released routes, which take the id of a `once` routine.
-`src/main/team-api/route-routines-once.ts` owns the authorization, which is that of the released
+`src/main/team-api/workflows/route-routines-once.ts` owns the authorization, which is that of the released
 routes: a visible agent (else 404), and `manage` on it for a save (else 403); a channel that the member
 sees, on a host with `channel-chats-v1`. An unknown routine or a date that has passed gets 400.
 Without the capability the routes answer 400, and a client hides the `once` option for that host.
@@ -622,7 +622,7 @@ Only owners and admins can use it (else 403): the same people who turn on Local 
 A member gets no shell access. The command reads the address and the token of the host's automation
 server from their files when it runs, so the token is not in the answer, and the command works only
 in a shell on the host. The host refuses an agent without Local scripts and a routine that is gone
-with 409 and the host's message. `src/main/team-api/route-routine-run-command.ts` owns it. Without the
+with 409 and the host's message. `src/main/team-api/workflows/route-routine-run-command.ts` owns it. Without the
 capability a client hides Copy run command for that host.
 
 The optional `claude-user-setup-v1` capability (protocol 9 only) adds
@@ -632,7 +632,7 @@ Providers. On, the Claude agents of the server load the Claude Code setup of the
 (`~/.claude` and `~/.agents/skills` on the host). Only owners and admins can use them (else 403). The
 routes carry only the switch, never a file of that setup. A change applies to the Claude processes
 that start after it, and the host sends the provider status event, so open settings pages read it
-again. `src/main/team-api/route-claude-user-setup.ts` owns them. Without the capability a client hides
+again. `src/main/team-api/providers/route-claude-user-setup.ts` owns them. Without the capability a client hides
 the switch for that host.
 
 The optional `provider-account-models-v1` capability (protocol 9 only) adds
@@ -641,7 +641,7 @@ after the first that serve models the provider's own sign-in does not, with thos
 for each account; no credential, usage or agent). `provider-accounts-v1` carries no model list, so a
 client reads both and puts the models on their account: the model picker of that account then shows
 them, as on the host. Only owners and admins can use it (else 403). A client that fails to read it
-keeps the accounts without these models. `src/main/team-api/route-provider-accounts.ts` owns it.
+keeps the accounts without these models. `src/main/team-api/providers/route-provider-accounts.ts` owns it.
 
 The optional `provider-model-source-v1` capability (protocol 9 only) adds
 `POST /v1/providers/model-sources` (empty request). It lists, for each provider whose own settings give
@@ -651,7 +651,7 @@ reports it, from `model_provider` and `model_catalog_json` in `config/read` (#99
 and key of the source stay on the host. Every member reads it: it says no more than the model list. The
 released status routes carry no source, so the desktop remote branch and the web client read both and
 put the source on its status row. A client that fails to read it shows no source.
-`src/main/team-api/route-agents.ts` owns it.
+`src/main/team-api/agents/route-agents.ts` owns it.
 
 The optional `claude-compact-window-v1` capability (protocol 9 only) adds
 `POST /v1/admin/host/claude-compact-window` and `POST /v1/admin/host/claude-compact-window/update`
@@ -659,7 +659,7 @@ The optional `claude-compact-window-v1` capability (protocol 9 only) adds
 "Compact chats at" of the host on the Claude page of Server Settings > Providers. Only owners and
 admins can use them (else 403); the wire codec refuses a size outside the range with 400. A change
 applies to the Claude processes that start after it, and the host sends the provider status event, so
-open settings pages read it again. `src/main/team-api/route-claude-compact-window.ts` owns them.
+open settings pages read it again. `src/main/team-api/providers/route-claude-compact-window.ts` owns them.
 Without the capability a client hides the row for that host.
 
 The optional `media-approval-credits-v1` capability (protocol 10 only) adds
@@ -718,7 +718,7 @@ The optional `provider-environment-v1` capability (protocol 9 only) adds
 sensitive value. A response has the variables with `stored`, and an empty `value` for a sensitive one.
 Only owners and admins can use them (else 403). The host refuses an invalid, reserved or repeated name,
 and a kept value that it does not have, with 400 and the reason.
-`src/main/team-api/route-provider-environment.ts` owns them. Without the capability a client hides the
+`src/main/team-api/providers/route-provider-environment.ts` owns them. Without the capability a client hides the
 Environment section for that host.
 
 The optional `agent-thread-queue-v1` capability (protocol 9 only) adds
@@ -731,7 +731,7 @@ by delivery id. A member who can send the agent a message can use them: a visibl
 and `chat` on it (else 403). The host sends no preview URL of a file, because it is an address on the
 host. A stale order and an order with channel work get 409 and the host's message. A change sends the
 released `agent-tasks-changed` event. That event has no full queue, so a client reads the list again
-when the waiting messages of a thread change. `src/main/team-api/route-agent-thread-queue.ts` owns
+when the waiting messages of a thread change. `src/main/team-api/agents/route-agent-thread-queue.ts` owns
 them. Without the capability a client shows the waiting messages of a thread without their actions.
 
 The optional `agent-thread-requests-v1` capability (protocol 9 only) adds
@@ -743,7 +743,7 @@ agent a message can use it: a visible agent (else 404) and `chat` on it (else 40
 `agent-tasks-changed` event has no requests, so a client reads the list again when a thread becomes
 idle (a turn can have sent a request), when a thread with requests changes its state (an answer or a
 note for a failed request starts the thread), and on each event while a request is `queued` (it can
-start or be cancelled with no change of the thread's state). `src/main/team-api/route-agent-thread-requests.ts` owns it. Without the
+start or be cancelled with no change of the thread's state). `src/main/team-api/agents/route-agent-thread-requests.ts` owns it. Without the
 capability a thread shows no requests.
 
 The optional `agent-usage-limit-v1` capability (protocol 9 only) adds `POST /v1/agent-usage-limit/list`
@@ -757,7 +757,7 @@ the usage-limit card on the host's computer does. It needs a visible agent (else
 (else 403). A move to a named provider account that is not the agent's account needs an owner or admin
 (else 403). A change of a hold sends the released `runtime-snapshot` event, and the client then reads
 the list again; the desktop main process adds the list to the snapshot that it forwards.
-`src/main/team-api/route-agent-usage-limit.ts` owns them. Without the capability a client does not show
+`src/main/team-api/agents/route-agent-usage-limit.ts` owns them. Without the capability a client does not show
 the usage-limit card for that host. Only an owner or admin sees "Next time, switch without asking" on
 the card, because the backup models use `agent-backup-models-v1`.
 
@@ -770,7 +770,7 @@ refuses a provider change. It needs a visible agent (else 404) and `manage` on i
 account needs an owner or admin (else 403), except the new provider's own sign-in on a provider change. For a peer with the
 capability, the host also adds `pendingRuntime` to each agent of `GET /v1/agents` and of the
 `bots-changed` event, so the "After this turn" badge shows on the client.
-`src/main/team-api/route-agent-pending-runtime.ts` owns the route. The desktop with a joined server and
+`src/main/team-api/agents/route-agent-pending-runtime.ts` owns the route. The desktop with a joined server and
 the web client send a runtime change alone on it when the host has the capability; mobile still uses the
 released route. Without the capability a provider change during work is refused as before.
 
@@ -783,7 +783,7 @@ profiles under a token, or `null` when the host has no Hermes profiles; a new re
 one. The answer shows the home folder of the host as `~` and carries no value from `.env` or
 `auth.json`. Only owners and admins can use the routes (else 403), because an import adds agents,
 skills and MCP servers to the whole server. A stale token gets 409 and the host's message.
-`src/main/team-api/route-hermes-import.ts` owns them. Without the capability a client shows no Hermes
+`src/main/team-api/providers/route-hermes-import.ts` owns them. Without the capability a client shows no Hermes
 source for that host. The folder dialog stays on this computer: it shows the files of this computer,
 and the host cannot read them; to import Hermes from this computer to a server, export a `.zip` file.
 
@@ -798,7 +798,7 @@ for the same origin. No answer carries a key or a header value. Only owners and 
 routes (else 403), because a model list request makes the host connect to an address that the client
 names, as a custom endpoint does. A refused entry gets 400. The client adds a found row with the
 released custom endpoint and custom agent routes, so it shows the rows only when it also manages
-those on the host. `src/main/team-api/route-provider-detection.ts` owns them. Without the capability a
+those on the host. `src/main/team-api/providers/route-provider-detection.ts` owns them. Without the capability a
 client shows no found rows for that host.
 
 The optional `channel-picture-v1` capability (protocol 9 only) adds `icon` and `imageUrl` to the
@@ -806,7 +806,7 @@ channel side routes, `icon` to a `save` draft, and `/v1/channels/image?channelId
 `GET` with `&v=<version>` answers the image bytes of the current version (else 404), `PUT` with a raw
 PNG, JPEG, GIF or WebP body of at most 512 KiB sets the image, and `DELETE` removes it. `PUT` and
 `DELETE` answer the channel. Each request needs `channel-chats-v1` and a channel that the member sees
-(else 404); owners and admins see all channels. `src/main/team-api/route-channels.ts` owns the route.
+(else 404); owners and admins see all channels. `src/main/team-api/integrations/route-channels.ts` owns the route.
 The host adds and reads these keys only for a request that advertises the capability, so released
 peers see the same `channels-v1` wire. The host's `imageUrl` is an
 `openbot-avatar://channel/<id>?v=&type=` URL. The desktop changes it to

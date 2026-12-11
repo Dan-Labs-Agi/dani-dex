@@ -139,8 +139,6 @@ export const messages = defineMessages("provider", {
     "Muse sent no models for this account. Muse may not be available in the country where this agent runs. Choose a model from another provider.",
   "provider.picker.customEmpty":
     "Add an OpenAI-compatible endpoint — a model server on this computer, or any service with a base URL and a key.",
-  "provider.picker.customPending":
-    "The models of your endpoints are not loaded yet. The provider reads them after its current task stops.",
   "provider.picker.customUnlisted": "{name} does not list the models of your endpoints.",
   "provider.picker.customNoKey":
     "No models are listed yet. An endpoint here has no key. If it needs one, add it with Edit endpoints.",
@@ -166,13 +164,8 @@ export const messages = defineMessages("provider", {
   "provider.picker.custom": "Custom",
   "provider.picker.freeProxy": "Dani Proxy",
   "provider.picker.groupModel": "Dani Model",
-  "provider.picker.groupProxy": "Dani Proxy",
-  "provider.picker.groupProvider": "Dani Provider",
   "provider.picker.modelOne": "Model 1",
   "provider.picker.modelTwo": "Model 2",
-  "provider.picker.noModelsYet": "Nothing is set up here yet.",
-  "provider.picker.proxyOne": "Dani One",
-  "provider.picker.proxyTwo": "Dani Two",
   "provider.picker.freeProxyReady": "Free, no key needed",
   "provider.picker.cliReady": "{cli} ready",
   "provider.picker.modelSourceProvider": "Uses {name} from your {cli} settings",
@@ -300,7 +293,6 @@ export const messages = defineMessages("provider", {
   "provider.settings.noneConnected": "No provider is connected.",
   "provider.settings.noMatch": 'No provider matches "{query}".',
   "provider.settings.noConnectedMatch": 'No connected provider matches "{query}".',
-  "provider.settings.defaultHint": "New agents start with this provider.",
   "provider.settings.accountsWaiting": {
     one: "{accounts} · {count} needs sign-in",
     other: "{accounts} · {count} need sign-in",

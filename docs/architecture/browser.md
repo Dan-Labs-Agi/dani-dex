@@ -170,7 +170,7 @@ Linux server with no GPU, WebGL runs on SwiftShader, which bot checks read as he
 the WebGL vendor and renderer names in each tab are those of a common Intel laptop GPU; the
 rendering, the limits and the extensions stay those of SwiftShader. The preload does not run in a
 worker, so WebGL on an `OffscreenCanvas` in a worker still names SwiftShader. A computer with a GPU
-keeps its real names. The check is `bun scripts/browser-fingerprint-e2e.ts`; on Linux it uses the server GPU
+keeps its real names. The check is `bun scripts/e2e/browser/browser-fingerprint-e2e.ts`; on Linux it uses the server GPU
 switches, so CI checks the SwiftShader case. Its report is
 `.openbot-build/browser-fingerprint-e2e/report.json`.
 Website popups are adopted into managed `WebContentsView` tabs through Electron's window creation
@@ -288,7 +288,7 @@ agent reads all of them in a `<user_browsing>` block, with secrets redacted, and
 that it read after its result decodes. A step that no review read goes after 30 days (at start and at
 each change). Turning the setting off deletes the file, and deleting an agent deletes its steps. Only
 the review reads the steps; the agent has no tool to search them. Browsing alone does not start a
-review: the steps wait for the next review of that chat. `bun scripts/browser-user-control-e2e.ts`
+review: the steps wait for the next review of that chat. `bun scripts/e2e/browser/browser-user-control-e2e.ts`
 covers the capture rules in Electron, and `bun run test:memory-review` covers the review.
 
 "Teach a task" (composer `+` menu, `browser-teach-v1`) uses the same step recorder for a task that a
@@ -306,7 +306,7 @@ the chat shows. The request is in the message, not in the file: an agent does no
 recording with no step after its first page sends nothing and shows a toast. When the chat cannot
 send, the steps go to the draft as text. The host stores no step. The
 menu item is not in a channel and not on mobile: a task of many steps on a web page does not fit a
-phone. `bun scripts/browser-user-control-e2e.ts` covers the recording, and
+phone. `bun scripts/e2e/browser/browser-user-control-e2e.ts` covers the recording, and
 `bun run test:team-api-routes` covers the routes.
 
 When the first read of a snapshot finds a loading marker that a person can see (`aria-busy="true"`,
@@ -447,7 +447,7 @@ that owned work. An external debugger that the host cannot cancel must drain its
 engine releases retained handles and its lease at completion. Known failures use fixed reason
 codes; page exceptions do not enter the new progress result or diagnostic action.
 
-`bun scripts/browser-fill-fields-e2e.ts` compiles only its native fixture and uses an owned hidden
+`bun scripts/e2e/browser/browser-fill-fields-e2e.ts` compiles only its native fixture and uses an owned hidden
 Electron process with a temporary profile and synthetic loopback forms. It must not make a window
 visible or request native focus to obtain a passing result. It is a local check, not a CI step; on
 Linux, run it under `xvfb-run -a`. The report is `.openbot-build/browser-fill-fields-e2e/report.json`.
@@ -493,7 +493,7 @@ done and the agent must not start again from the wrong page. When the final snap
 the last step, the result keeps the script's value and log. It has `snapshotError`, or the
 `user_control` status when a person took the tab.
 
-The script runs in a QuickJS WebAssembly sandbox (`src/backend/browser-script.ts`), not in
+The script runs in a QuickJS WebAssembly sandbox (`src/backend/browser/browser-script.ts`), not in
 `node:vm`, because the backend process holds the vault. The sandbox has no modules, network, files,
 timers, or process. Its limits are 64 MiB of memory, a 1 MiB stack, 200 steps, and a total deadline
 of `timeoutMs` (default 60 seconds, at most 120 seconds). An interrupt handler stops a script that
@@ -542,7 +542,7 @@ A reload, by the person or by an agent, uses `reloadIgnoringCache`: it gets the 
 from the site again. A site can send a bad file that the browser keeps for hours, and a normal
 reload used that file again (#7772). Opening an address keeps the saved files.
 
-`src/main/browser-profile-service.ts` owns the operations: list, create (name of 1 to 60
+`src/main/browser/browser-profile-service.ts` owns the operations: list, create (name of 1 to 60
 characters, unique, at most 100 profiles), update (name or color), clear data, delete, and assign.
 Clear and delete close the tabs in the partition before they clear its storage and cache. Delete also
 moves the profile's agents to Shared. Each named profile has a color (`hue`), one of the agent avatar
@@ -668,7 +668,7 @@ again, because a reload could send a form again or lose the work of the person.
 ### Location requests
 
 A page that asks for the location (`geolocation`) waits for a person. `BrowserLocationRequests`
-(`src/backend/browser-location.ts`) keeps one pending request for each tab, and `BrowserTab`
+(`src/backend/browser/browser-location.ts`) keeps one pending request for each tab, and `BrowserTab`
 carries it as `permissionRequest` (`{ id, origin, permission: "geolocation" }`). The chat of the
 agent that owns the tab, and the phone (browser screen and chat), show "<site> wants to know your
 location" with Block, Allow always and Allow. The browser panel and the detached browser window do not show it, and
@@ -719,7 +719,7 @@ agent gets a dialog only when the engine owns the debugger and Electron has a `-
 listener. Otherwise, for example under an external debugger, the result says that a person must answer.
 For a page's own `alert` with no watch, the engine calls the reply callback of Electron's internal
 `-run-dialog` event with OK, then emits `-cancel-dialogs`, so it needs no debugger.
-`scripts/browser-dialogs-e2e.ts` fails if an Electron upgrade changes these internal events.
+`scripts/e2e/browser/browser-dialogs-e2e.ts` fails if an Electron upgrade changes these internal events.
 
 | Event | Dialog |
 | --- | --- |

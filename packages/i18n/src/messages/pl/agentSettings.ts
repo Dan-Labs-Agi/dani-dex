@@ -121,6 +121,14 @@ export const messages = {
   "agentSettings.backupModels.withProvider": "{model} · {provider}",
   "agentSettings.backupModels.note":
     "Gdy limit użycia zatrzyma agenta {name} po rozpoczęciu pracy, {name} kontynuuje tę samą pracę na pierwszym dostępnym modelu z kolejności. Wraca do modelu {model}, gdy limit się skończy, lub 10 minut po błędzie dostawcy.",
+  "agentSettings.slack.title": "Slack",
+  "agentSettings.slack.name": "Nazwa w Slack: {name}",
+  "agentSettings.slack.sameName": "Ten agent jest widoczny w Slack pod taką samą nazwą jak tutaj.",
+  "agentSettings.slack.state.off": "Jeszcze nie dodano do Slack.",
+  "agentSettings.slack.state.pending": "Oczekiwanie na dokończenie dodawania w Slack.",
+  "agentSettings.slack.state.connected": "Dodano do Slack.",
+  "agentSettings.slack.add": "Dodaj do Slack",
+  "agentSettings.slack.remove": "Usuń ze Slack",
   "agentSettings.groups.brain": "Mózg",
   "agentSettings.groups.knows": "Wie",
   "agentSettings.groups.does": "Robi",
@@ -152,6 +160,8 @@ export const messages = {
   "agentSettings.avatar.color": "Kolor",
   "agentSettings.avatar.colorLabel": "Kolor awatara",
   "agentSettings.avatar.autoColor": "Automatyczny kolor awatara",
+  "agentSettings.hermes.switched":
+    "Ten agent korzystał z {provider}, który nie działa już samodzielnie. Teraz wszystko działa przez Dani, więc agent został przeniesiony do Dani Proxy. Jeśli chcesz, wybierz niżej inny model.",
   "agentSettings.avatar.autoInitial": "A",
   "agentSettings.avatar.hueColor": "Kolor awatara: {hue}",
   "agentSettings.avatar.saveFailed": "Nie udało się zapisać awatara agenta.",

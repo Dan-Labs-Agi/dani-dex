@@ -12,11 +12,11 @@ on:
     paths:
       - ".github/workflows/cua-driver.yml"
       - "native-runtime.lock.json"
-      - "scripts/cua-driver-archive.ts"
-      - "scripts/cua-driver-lock.ts"
-      - "scripts/install-cua-driver.ts"
-      - "scripts/pin-cua-driver.ts"
-      - "scripts/runtime-install.ts"
+      - "scripts/build/cua-driver-archive.ts"
+      - "scripts/build/cua-driver-lock.ts"
+      - "scripts/build/install-cua-driver.ts"
+      - "scripts/build/pin-cua-driver.ts"
+      - "scripts/build/runtime-install.ts"
   schedule:
     - cron: "0 6 * * 1"
   workflow_dispatch:
@@ -65,4 +65,4 @@ jobs:
           install: ignore-scripts
 
       - name: Install and verify the pinned driver
-        run: bun scripts/install-cua-driver.ts ${{ matrix.platform }} ${{ matrix.architecture }}
+        run: bun scripts/build/install-cua-driver.ts ${{ matrix.platform }} ${{ matrix.architecture }}

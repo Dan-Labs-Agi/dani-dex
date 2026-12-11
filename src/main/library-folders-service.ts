@@ -5,10 +5,10 @@ import type {
   StoredFileWorkflow,
 } from "@openbot/contracts/ipc";
 import { Effect } from "effect";
-import type { AgentLibraryFolders, LibraryFileStamp } from "../backend/agent/library-folder-tools";
-import type { LibraryFoldersStore } from "../backend/library-folders-store";
+import type { AgentLibraryFolders, LibraryFileStamp } from "../backend/agent/skills/library-folder-tools";
+import { storedSync } from "../backend/database/stored-state-effects";
 import type { StorageUsageService } from "../backend/storage-usage";
-import { storedSync } from "../backend/stored-state-effects";
+import type { LibraryFoldersStore } from "../backend/stores/library-folders-store";
 
 export interface LibraryFoldersSources {
   store: Pick<LibraryFoldersStore, "getSnapshot" | "mutate" | "placeInPath" | "removeAgent" | "removeFiles">;

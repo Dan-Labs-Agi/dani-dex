@@ -2,14 +2,14 @@ name: Windows installer E2E
 
 # PR CI does not build the NSIS installer. This job builds the installer of the pull request from the
 # app of a released installer, then updates the real installers on a Windows runner with
-# `scripts/windows-home-install-update-e2e.ts`. It runs only when the installer script or this test
+# `scripts/e2e/desktop/windows-home-install-update-e2e.ts`. It runs only when the installer script or this test
 # changes.
 on:
   pull_request:
     branches: [main]
     paths:
       - build/installer.nsh
-      - scripts/windows-home-install-update-e2e.ts
+      - scripts/e2e/desktop/windows-home-install-update-e2e.ts
       - .github/workflows/windows-installer-e2e.yml
   workflow_dispatch:
 
@@ -64,7 +64,7 @@ jobs:
         shell: bash
         run: |
           installer=$(ls .openbot-build/installer/dani-dex-*-x64.exe)
-          bun scripts/windows-home-install-update-e2e.ts ".openbot-build/installers/dani-dex-$EARLIER_VERSION-x64.exe" "$installer"
+          bun scripts/e2e/desktop/windows-home-install-update-e2e.ts ".openbot-build/installers/dani-dex-$EARLIER_VERSION-x64.exe" "$installer"
 
       - name: Upload report
         if: always()

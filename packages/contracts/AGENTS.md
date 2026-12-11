@@ -33,7 +33,7 @@ so the cost of a change is paid by code you cannot edit, for as long as the supp
 - A new value in an open field is not a protocol change. From protocol 8, provider ids and auth
   kinds are open (`OPEN_PROVIDER_ID`): a new provider needs no new version. Peers below 8 keep their
   frozen lists, and the host hides each provider outside them (`FROZEN_PROVIDERS` in
-  `src/main/team-api/provider-visibility.ts`). A client keeps an agent of a provider it does not know.
+  `src/main/team-api/providers/provider-visibility.ts`). A client keeps an agent of a provider it does not know.
 - When no release in the support window speaks a protocol, raise the minimum protocol and delete its
   codec, adapter, fixtures and capabilities in the same change. A peer below the minimum gets
   `client_update_required` or `host_update_required` with clear UI text, never a silent failure. The
@@ -46,7 +46,7 @@ so the cost of a change is paid by code you cannot edit, for as long as the supp
   (`src/ipc-workflow-format.ts`). Put new step data in `fields`, not in a new node, edge or stroke
   property. A client sends content of a newer format only when the host's `hostFormat` is at least
   that format. The format needs no new capability. Add a fixture with the new data to
-  `scripts/workflow-format-e2e.ts`: it opens, saves, runs, exports and transfers each fixture.
+  `scripts/e2e/workflows/workflow-format-e2e.ts`: it opens, saves, runs, exports and transfers each fixture.
 
 ## One channel list, two mirrors
 

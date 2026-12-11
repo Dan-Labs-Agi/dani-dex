@@ -26,7 +26,7 @@ import {
   MAX_BYTES,
   SKILL_FRONTMATTER,
   skillZippable,
-} from "./skill-package";
+} from "./skills/skill-package";
 
 const API = "https://api.github.com";
 const RAW = "https://raw.githubusercontent.com";

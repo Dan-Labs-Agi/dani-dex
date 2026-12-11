@@ -1,6 +1,6 @@
 import solidPlugin from "@solidjs/vite-plugin";
 import { configDefaults, defineConfig } from "vitest/config";
-import { TEST_TIMEOUT_MS } from "./src/backend/test-deadlines";
+import { TEST_TIMEOUT_MS } from "./src/backend/lib/test-deadlines";
 import BalancedSequencer from "./tools/vitest/balanced-sequencer";
 
 export default defineConfig({

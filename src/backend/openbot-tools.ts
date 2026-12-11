@@ -17,42 +17,46 @@ import { API_KEY_NAME_PATTERN, CONNECTOR_IDS, VAULT_API_KEY_LIMIT, VAULT_NOTES_L
 import { isUiBlockId, UI_BLOCK_LIMITS } from "@openbot/contracts/ui-blocks";
 import { z } from "zod";
 import pluginCatalog from "../../resources/plugin-catalog/catalog.json";
-import { advertisedJsonSchema } from "./agent/advertised-json-schema";
-import { interruptAgentToolSchema } from "./agent/agent-interrupt-tool";
-import { setBrowserProfileToolSchema } from "./agent/browser-profile-tool";
-import { createChannelToolSchema, listChannelsToolSchema, updateChannelToolSchema } from "./agent/channel-agent-tools";
-import { setCommitCoAuthorToolSchema } from "./agent/commit-co-author-tool";
-import { CREDIT_MEDIA_TOOL_DEFINITIONS } from "./agent/credit-media-tools";
-import { CRM_TOOL_DEFINITIONS } from "./agent/crm-tool";
-import { DATA_TOOL_DEFINITIONS } from "./agent/data-tools";
-import { deleteAgentToolSchema } from "./agent/delete-agent-tool";
-import { HISTORY_TOOL_DEFINITIONS } from "./agent/history-tools";
-import { readImageToolShape } from "./agent/image-reader";
-import {
-  libraryFolderArgument,
-  listLibraryFoldersToolSchema,
-  organizeLibraryToolSchema,
-} from "./agent/library-folder-tools";
-import { MCP_SERVER_TOOL_DEFINITIONS } from "./agent/mcp-tools";
-import { MEMORY_RECALL_TOOL_DEFINITIONS } from "./agent/memory-tool-inputs";
+import { setBrowserProfileToolSchema } from "./agent/browser/browser-profile-tool";
+import { captureScreenToolShape } from "./agent/browser/screen-capture";
+import { readImageToolShape } from "./agent/media/image-reader";
+import { readVideoToolShape } from "./agent/media/video-reader";
+import { MEMORY_RECALL_TOOL_DEFINITIONS } from "./agent/memory/memory-tool-inputs";
 import {
   createAgentToolSchema,
   listModelsToolSchema,
   readAgentToolSchema,
   updateAgentsToolSchema,
   updateProfileToolSchema,
-} from "./agent/profile-tools";
-import { ROUTINE_NO_UPDATE_TOOL, ROUTINE_REPORT_FAILURE_TOOL } from "./agent/routine-quiet-runs";
-import { captureScreenToolShape } from "./agent/screen-capture";
+} from "./agent/profiles/profile-tools";
+import { ROUTINE_NO_UPDATE_TOOL, ROUTINE_REPORT_FAILURE_TOOL } from "./agent/routines/routine-quiet-runs";
+import { CREATE_WEBHOOK_ROUTINE_TOOL, UPDATE_WEBHOOK_ROUTINE_TOOL } from "./agent/routines/webhook-routine-tool";
+import {
+  libraryFolderArgument,
+  listLibraryFoldersToolSchema,
+  organizeLibraryToolSchema,
+} from "./agent/skills/library-folder-tools";
+import { LOCAL_SKILL_TOOL_DEFINITIONS } from "./agent/skills/skill-tools";
+import { advertisedJsonSchema } from "./agent/tools/advertised-json-schema";
+import { interruptAgentToolSchema } from "./agent/tools/agent-interrupt-tool";
+import {
+  createChannelToolSchema,
+  listChannelsToolSchema,
+  updateChannelToolSchema,
+} from "./agent/tools/channel-agent-tools";
+import { setCommitCoAuthorToolSchema } from "./agent/tools/commit-co-author-tool";
+import { CREDIT_MEDIA_TOOL_DEFINITIONS } from "./agent/tools/credit-media-tools";
+import { CRM_TOOL_DEFINITIONS } from "./agent/tools/crm-tool";
+import { DATA_TOOL_DEFINITIONS } from "./agent/tools/data-tools";
+import { deleteAgentToolSchema } from "./agent/tools/delete-agent-tool";
+import { HISTORY_TOOL_DEFINITIONS } from "./agent/tools/history-tools";
+import { MCP_SERVER_TOOL_DEFINITIONS } from "./agent/tools/mcp-tools";
 import {
   assignAgentSectionToolSchema,
   createSectionToolSchema,
   deleteSectionToolSchema,
   renameSectionToolSchema,
-} from "./agent/sidebar-tools";
-import { LOCAL_SKILL_TOOL_DEFINITIONS } from "./agent/skill-tools";
-import { readVideoToolShape } from "./agent/video-reader";
-import { CREATE_WEBHOOK_ROUTINE_TOOL, UPDATE_WEBHOOK_ROUTINE_TOOL } from "./agent/webhook-routine-tool";
+} from "./agent/tools/sidebar-tools";
 import {
   CLOSE_TASK_TOOL,
   closeTaskToolSchema,
@@ -69,7 +73,7 @@ import {
   LIST_WAITS_TOOL,
   listWaitsToolSchema,
 } from "./agent-waits/agent-waits";
-import { CHANNEL_TOOL_DEFINITIONS } from "./channel-tools";
+import { CHANNEL_TOOL_DEFINITIONS } from "./channels/channel-tools";
 import { MESSAGING_TOOL_DEFINITIONS } from "./messaging/messaging-tools";
 import { ROUTINE_FLOW_TOOL_DEFINITIONS } from "./routine-flows/routine-flow-tools";
 import {
@@ -82,8 +86,8 @@ import {
   routineScheduleZodSchema,
   webhookEventTypeZodSchema,
   webhookFiltersZodSchema,
-} from "./routine-tool-schema";
-import { teamBlueprintsToolSchema } from "./team-blueprint-tool";
+} from "./routines/routine-tool-schema";
+import { teamBlueprintsToolSchema } from "./team/team-blueprint-tool";
 import { WORKFLOW_ANSWER_TOOL_DEFINITION, WORKFLOW_TOOL_DEFINITIONS } from "./workflows/workflow-tools";
 
 interface OpenBotToolDefinition {
@@ -93,11 +97,11 @@ interface OpenBotToolDefinition {
 }
 
 const VISUAL_PAGE_RULES = [
-  "Write one self-contained HTML document with inline <style> and <script>. Remote http(s) files, such as a chart library from a CDN, load as they are; local file paths do not load.",
-  "The page runs in a sandbox: it cannot use cookies, storage or pop-up windows. A click on an http(s) link opens the link in the user's browser.",
-  "The frame has no border and sits on the chat background, as wide as the reply column (about 360px on phones). Leave html and body with no background, use a fluid width and no outer card or banner title: the page is part of your reply.",
-  "Give charts fixed pixel heights. Let the content set the page height; do not use 100vh or height:100% on html or body. The frame cuts what is outside the page box, so highlight a box with its border, not an outline or an outer shadow.",
-  "dani-dex sets these CSS variables on :root from the app theme, which is dark on the desktop: --background (transparent), --foreground, --muted-foreground, --muted, --card, --card-foreground, --border, --accent, --destructive, --success, --chart-1 to --chart-6, --radius, --font-sans, --font-mono. The base style sets the body font and color from them.",
+  "Write one self-contained HTML document with inline <style> and <script>. Remote http(s) files (e.g. CDN chart libraries) load; local paths do not.",
+  "The sandbox blocks cookies, storage, and pop-ups. Clicked http(s) links open in the user's browser.",
+  "The borderless frame sits on the chat background at reply width (~360px on phones). Keep html and body transparent and fluid; no outer card or banner title.",
+  "Use fixed pixel heights for charts and natural content height for the page. No 100vh or height:100% on html or body. The frame clips overflow: highlight boxes with borders, not outlines or outer shadows.",
+  "App theme variables on :root (dark on desktop): --background (transparent), --foreground, --muted-foreground, --muted, --card, --card-foreground, --border, --accent, --destructive, --success, --chart-1 to --chart-6, --radius, --font-sans, --font-mono. Base styles use them for body font and color.",
 ].join(" ");
 
 const VISUAL_PAGE_ACTIONS = [
@@ -448,7 +452,7 @@ export const OPENBOT_TOOL_DEFINITIONS: readonly OpenBotToolDefinition[] = [
   {
     name: "team_blueprints",
     description:
-      "List the ready-made agent teams, or turn one into the exact create_agent and create_channel calls. Read-only: it creates nothing. Ask the user for each input first. The first call with an id returns only a summary and creates nothing: show it and wait for the user to say yes in this chat. Only then call again with userConfirmed true, which installs the skills and returns the create calls.",
+      "List team blueprints or get exact create_agent and create_channel calls without creating either. Ask for each input first. The first call with an id only returns a summary. Show it and wait for yes in this chat, then call again with userConfirmed true to install skills and get the calls.",
     shape: teamBlueprintsToolSchema.shape,
   },
   {

@@ -2,14 +2,14 @@ import { randomUUID } from "node:crypto";
 import type { AgentEvent, AgentSummary, SidebarLayoutSnapshot } from "@openbot/contracts/ipc";
 import { sourceText } from "@openbot/i18n/source";
 import { Deferred, Effect, Result, Schema } from "effect";
-import type { AgentService } from "../agent-service";
-import { type AgentStore, duplicationProfileSignature } from "../agent-store";
 import { causeHelpers } from "../effect-boundary";
-import type { MailboxStore } from "../mailbox-store";
-import type { SidebarLayoutStore } from "../sidebar-layout-store";
-import type { AgentMemories } from "./agent-memories";
-import type { ConversationRuntime } from "./conversation-runtime";
-import type { RoutineScheduler } from "./routine-scheduler";
+import { type AgentStore, duplicationProfileSignature } from "../stores/agent-store";
+import type { MailboxStore } from "../stores/mailbox-store";
+import type { SidebarLayoutStore } from "../stores/sidebar-layout-store";
+import type { AgentService } from "./agent-service";
+import type { ConversationRuntime } from "./conversation/conversation-runtime";
+import type { AgentMemories } from "./memory/agent-memories";
+import type { RoutineScheduler } from "./routines/routine-scheduler";
 
 export interface DuplicationHooks {
   emit(event: AgentEvent): void;

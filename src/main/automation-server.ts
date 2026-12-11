@@ -23,18 +23,21 @@ import { sourceText } from "@openbot/i18n/source";
 import { createOpenBotLogger, type LogValue, registerSecretValue, toLogValue } from "@openbot/logging";
 import { RoutineInputError } from "@openbot/team-client/routine-schedule";
 import { Effect, Exit, Schema, Scope, Semaphore } from "effect";
-import { AgentSettingsRefused } from "../backend/agent/agent-settings-refused";
-import { ForbiddenAttentionAnswer, InactiveAttentionRequest } from "../backend/agent/inactive-attention-request";
+import type { AgentLifecycleFailed, AgentService } from "../backend/agent/agent-service";
+import {
+  ForbiddenAttentionAnswer,
+  InactiveAttentionRequest,
+} from "../backend/agent/delivery/inactive-attention-request";
+import { AgentSettingsRefused } from "../backend/agent/profiles/agent-settings-refused";
 import {
   type ModelRequest,
   type ProviderStatusRow,
   requestedRuntime,
   requireRunnableChange,
-} from "../backend/agent/model-tools";
-import type { AgentLifecycleFailed, AgentService } from "../backend/agent-service";
-import { writeFileAtomically } from "../backend/atomic-json-file";
+} from "../backend/agent/providers/model-tools";
 import { AUTOMATION_HEADERS_FILE, AUTOMATION_TOKEN_FILE, AUTOMATION_URL_FILE } from "../backend/automation-command";
 import { causeHelpers, runCauseEffect } from "../backend/effect-boundary";
+import { writeFileAtomically } from "../backend/lib/atomic-json-file";
 import { readBodyWithin } from "./http-body";
 import { listenLoopback } from "./listen-loopback";
 import { HttpError } from "./team-api/http-error";

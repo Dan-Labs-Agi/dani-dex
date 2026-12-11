@@ -142,7 +142,7 @@ import { createOpenBotLogger } from "@openbot/logging";
 import { Cause, Context, Deferred, Effect, Exit, Fiber, Layer, ManagedRuntime } from "effect";
 import type * as Ws from "ws";
 import { reportOriginalFailure } from "../backend/effect-boundary";
-import type { VerifiedRemoteSessionTicket } from "./central-auth-manager";
+import type { VerifiedRemoteSessionTicket } from "./account/central-auth-manager";
 import { contentDispositionFileName } from "./content-disposition";
 import {
   decodeRemoteDesktopSignalBinary,

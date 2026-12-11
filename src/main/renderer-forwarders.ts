@@ -48,8 +48,8 @@ import {
   newChannelReplies,
 } from "@openbot/team-client/channel-notifications";
 import { BrowserWindow, Notification } from "electron";
-import { isNoUpdateAnswer } from "../backend/agent/routine-quiet-runs";
-import type { AgentService } from "../backend/agent-service";
+import type { AgentService } from "../backend/agent/agent-service";
+import { isNoUpdateAnswer } from "../backend/agent/routines/routine-quiet-runs";
 import { runCauseEffect } from "../backend/effect-boundary";
 import type { WorkflowNotice } from "../backend/workflows/workflows";
 import type { HostAnalytics } from "./analytics";
@@ -61,10 +61,10 @@ import {
   releaseWhenNotificationGone,
   showRetainedNotification,
 } from "./desktop-notifications";
-import type { HostService } from "./host-service";
+import type { HostService } from "./hosting/host-service";
 import { withLocalHostSummary } from "./ipc/team-handlers";
-import { decodeAgentSummaries, decodeHiddenAgentsFromHost } from "./remote-agent-decoding";
-import type { RemoteServerManager } from "./remote-server-manager";
+import { decodeAgentSummaries, decodeHiddenAgentsFromHost } from "./remote-servers/remote-agent-decoding";
+import type { RemoteServerManager } from "./remote-servers/remote-server-manager";
 import { sendToRenderer } from "./renderer-ipc";
 
 type NotifyLevel = (

@@ -2,9 +2,9 @@ import { readFile, rm } from "node:fs/promises";
 import { sourceText } from "@openbot/i18n/source";
 import { Effect, Result, Semaphore } from "effect";
 import { z } from "zod";
-import { writeJsonFileAtomically } from "../backend/atomic-json-file";
+import { writeJsonFileAtomically } from "../backend/lib/atomic-json-file";
 import { LinkOperationError, linkCall, linkDecode, toLinkOperationError } from "./link-effects";
-import type { SecretCipher } from "./provider-credential-store";
+import type { SecretCipher } from "./providers/provider-credential-store";
 
 const linkAccountRecordSchema = z.object({
   accessToken: z.string().min(1),

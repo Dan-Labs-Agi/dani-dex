@@ -45,7 +45,7 @@ What the workflows do, checked on 2026-10-01:
   applies the D1 migrations, then deploys with `--secrets-file`. The file holds only GitHub Actions
   secrets of the `cloudflare-production` environment, and it has no Slack secret. Wrangler adds those
   secrets to the existing ones and deletes none, so the Slack secrets that `bun run deploy`
-  (`scripts/deploy-auth-api.ts`, from the Dotenvx `.env.production`) uploads stay.
+  (`scripts/release/deploy-auth-api.ts`, from the Dotenvx `.env.production`) uploads stay.
 - **But** `REMOTE_TICKET_PUBLIC_JWKS` is in that file. Each CI deploy writes the GitHub secret's value,
   which was last changed on 2026-08-31 and does not have the Slack route key. Signal then refuses every
   route ticket.

@@ -4,7 +4,7 @@ name: Cloudflare preview
 # request's Worker without secrets. This workflow runs the `main` version of this file and of every
 # script it calls, with the preview deploy token, after that CI run completes. It never installs or
 # runs pull request code: it reads only the built files and the generated wrangler.json, and
-# `scripts/check-preview-worker-config.ts` requires that config to match the one `main` builds.
+# `scripts/checks/check-preview-worker-config.ts` requires that config to match the one `main` builds.
 #
 # GitHub runs a `workflow_run` workflow only from the default branch, so a change to this file
 # takes effect after it merges.
@@ -105,7 +105,7 @@ jobs:
           github-token: ${{ github.token }}
 
       - name: Require the main Worker config
-        run: bun scripts/check-preview-worker-config.ts "$RUNNER_TEMP/main-dist/server/wrangler.json" apps/auth-api/dist/server/wrangler.json
+        run: bun scripts/checks/check-preview-worker-config.ts "$RUNNER_TEMP/main-dist/server/wrangler.json" apps/auth-api/dist/server/wrangler.json
 
       # Wrangler from main's lockfile. Its output goes to a file: it lists every module of the
       # Worker, and is longer than Linux lets one environment variable or argument be.

@@ -116,6 +116,9 @@ export const messages = {
   "provider.picker.unavailable": "{name} לא זמין.",
   "provider.picker.updateToUse": "יש לעדכן את Dani Dex כדי להשתמש ב-{name}",
   "provider.picker.models": "מודלים של {name}",
+  "provider.picker.customEndpoint": "נקודת קצה מותאמת",
+  "provider.picker.railCodex": "Codex",
+  "provider.picker.endpointModels": { one: "מודל אחד", two: "שני מודלים", other: "{count} מודלים" },
   "provider.picker.addProvider": "הוספת ספק",
   "provider.picker.download": "הורדת {name}",
   "provider.picker.search": "חיפוש מודלים",
@@ -135,9 +138,9 @@ export const messages = {
     "Muse לא שלח מודלים עבור החשבון הזה. ייתכן ש-Muse אינו זמין במדינה שבה הסוכן הזה פועל. בחר מודל מספק אחר.",
   "provider.picker.customEmpty":
     "אפשר להוסיף נקודת קצה תואמת OpenAI — שרת מודלים במחשב הזה, או כל שירות עם כתובת בסיס ומפתח.",
-  "provider.picker.customPending":
-    "המודלים של נקודות הקצה שלך עדיין לא נטענו. הספק קורא אותם אחרי שהמשימה הנוכחית שלו נעצרת.",
   "provider.picker.customUnlisted": "{name} לא מציג את המודלים של נקודות הקצה שלך.",
+  "provider.picker.customNoKey":
+    "עדיין אין מודלים ברשימה. לאחת מנקודות הקצה אין מפתח. אם נדרש מפתח, אפשר להוסיף אותו דרך ״עריכת נקודות קצה״.",
   "provider.picker.editEndpoints": "עריכת נקודות קצה",
   "provider.picker.defaultModelLabel": "{name}, ברירת מחדל",
   "provider.picker.usageLimit": "הגעת למגבלת השימוש",
@@ -158,6 +161,11 @@ export const messages = {
   "provider.picker.ultrafastText": "התשובות המהירות ביותר, שימוש גבוה בהרבה",
   "provider.picker.selectEffort": "בחירת מאמץ",
   "provider.picker.custom": "מותאם אישית",
+  "provider.picker.freeProxy": "Dani Proxy",
+  "provider.picker.groupModel": "מודל Dani",
+  "provider.picker.modelOne": "מודל 1",
+  "provider.picker.modelTwo": "מודל 2",
+  "provider.picker.freeProxyReady": "חינם, בלי מפתח",
   "provider.picker.cliReady": "{cli} מוכן",
   "provider.picker.modelSourceProvider": "משתמש ב-{name} מהגדרות {cli}",
   "provider.picker.modelSourceCatalog": "משתמש ברשימת מודלים מהגדרות {cli}",
@@ -282,7 +290,6 @@ export const messages = {
   "provider.settings.noneConnected": "אין ספק מחובר.",
   "provider.settings.noMatch": "אין ספק שתואם ל-״{query}״.",
   "provider.settings.noConnectedMatch": "אין ספק מחובר שתואם ל-״{query}״.",
-  "provider.settings.defaultHint": "סוכנים חדשים מתחילים עם הספק הזה.",
   "provider.settings.accountsWaiting": {
     one: "{accounts} · אחד דורש התחברות",
     two: "{accounts} · שניים דורשים התחברות",

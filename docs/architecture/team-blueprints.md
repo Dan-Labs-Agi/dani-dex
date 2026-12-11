@@ -4,7 +4,7 @@ A blueprint is one JSON file in `marketplace/team-blueprints/` that describes a 
 catalog skills each member gets, the shared channel, who hands work to whom, and what needs the user's yes.
 It extends the starter teams in `packages/contracts/src/team-templates.ts`, which carry members only.
 
-Format: `packages/contracts/src/team-blueprint.ts`. Checks and install: `src/backend/team-blueprint.ts`.
+Format: `packages/contracts/src/team-blueprint.ts`. Checks and install: `src/backend/team/team-blueprint.ts`.
 
 ## Rules the validator enforces
 - Every skill slug exists in `marketplace/production-catalog`.

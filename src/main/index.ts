@@ -35,23 +35,23 @@ import {
   shell,
   systemPreferences,
 } from "electron";
-import { localTimezone } from "../backend/agent/routine-tools";
-import { replaceInvalidLinuxSystemLanguages } from "../backend/browser-policy";
+import { localTimezone } from "../backend/agent/routines/routine-tools";
+import { replaceInvalidLinuxSystemLanguages } from "../backend/browser/browser-policy";
 import { setDiskRestoreProbe } from "../backend/disk-restore";
 import { runCauseEffect } from "../backend/effect-boundary";
 import { LATEST_SCHEMA_VERSION, NewerDatabaseError } from "../backend/openbot-database-schema";
 import { perfTime } from "../backend/perf-probe-hooks";
 import { OWNER_NOTIFICATION_KEY } from "./agent-notification-level-store";
 import { watchAppArchive } from "./app-archive-watch";
-import { readAppVariant, resolveAppIconPath, resolveLogoColorIconPath, resolveMenuBarIconPath } from "./app-icon";
-import { readSavedTransparentWindow } from "./appearance-service";
+import { readAppVariant, resolveAppIconPath, resolveLogoColorIconPath } from "./app-icon";
+import { readSavedTransparentWindow } from "./appearance/appearance-service";
+import { OWNER_PIN_KEY } from "./appearance/sidebar-pin-store";
 import {
   APPEARANCE_PREFERENCE_FILE,
   type ApplicationServices,
   createApplicationServices,
 } from "./application-services";
 import { type BackgroundTray, createBackgroundTray } from "./background-tray";
-import { removeClaudeCodeSessionEnvironment } from "./claude-session-environment";
 import { guardConsoleOutput } from "./console-output";
 import { receiveDaniAccountAuthToken } from "./dani-account";
 import { type DeepLink, findDeepLink, parseDeepLink } from "./deep-link-router";
@@ -64,13 +64,13 @@ import {
   readDevelopmentProfile,
   readDevelopmentRemoteDebuggingPort,
   shouldAutoStartHost,
-} from "./development-profile";
-import { tintDevelopmentIcon } from "./development-worktree-icon";
+} from "./development/development-profile";
+import { tintDevelopmentIcon } from "./development/development-worktree-icon";
 import { stopStuckExitAfterLimit } from "./exit-watchdog";
 import { filePreviewPages } from "./file-preview-pages";
-import { hostAllowsTenantLaunch } from "./host-update-coordinator";
-import { hostedDiskRestoreProbe, takeHostedServerEnvironment } from "./hosted-server-bootstrap";
-import { takeHostingDeveloperKey } from "./hosted-server-service";
+import { hostedDiskRestoreProbe, takeHostedServerEnvironment } from "./hosting/hosted-server-bootstrap";
+import { takeHostingDeveloperKey } from "./hosting/hosted-server-service";
+import { openLocalServerControl, takeLocalServerChildEnvironment } from "./hosting/local-server-child";
 import { accountIpcHandlers } from "./ipc/account-handlers";
 import { acpRegistryIpcHandlers } from "./ipc/acp-registry-handlers";
 import { agentAdminIpcHandlers } from "./ipc/agent-admin-handlers";
@@ -90,13 +90,13 @@ import { browserIpcHandlers } from "./ipc/browser-handlers";
 import { channelFolderIpcHandlers } from "./ipc/channel-folder-handlers";
 import { channelMemoryIpcHandlers } from "./ipc/channel-memory-handlers";
 import { channelRoutineIpcHandlers } from "./ipc/channel-routine-handlers";
-import { desktopTeachIpcHandlers } from "./ipc/desktop-teach-handlers";
 import { computerUseIpcHandlers } from "./ipc/computer-use-handlers";
 import { creditsIpcHandlers } from "./ipc/credits-handlers";
 import { crmIpcHandlers } from "./ipc/crm-handlers";
 import { customAgentIpcHandlers } from "./ipc/custom-agent-handlers";
 import { customProviderIpcHandlers } from "./ipc/custom-provider-handlers";
 import { registerIpcGroups } from "./ipc/define-ipc-group";
+import { desktopTeachIpcHandlers } from "./ipc/desktop-teach-handlers";
 import { dynamicIslandIpcHandlers } from "./ipc/dynamic-island-handlers";
 import { eventsIpcHandlers } from "./ipc/events-handlers";
 import { githubConnectorIpcHandlers } from "./ipc/github-connector-handlers";
@@ -134,6 +134,8 @@ import { vaultIpcHandlers } from "./ipc/vault-handlers";
 import { voiceIpcHandlers } from "./ipc/voice-handlers";
 import { workflowIpcHandlers } from "./ipc/workflow-handlers";
 import { KeepAwake } from "./keep-awake";
+import { TeardownRegistry } from "./lifecycle/teardown-registry";
+import type { TraceFile } from "./lifecycle/trace-file";
 import { stopAppImageCrashpadHandlerAtExit } from "./linux-appimage-crashpad";
 import { relaunchApp } from "./linux-appimage-relaunch";
 import { installLinuxDesktopEntry } from "./linux-desktop-entry";
@@ -147,29 +149,19 @@ import {
   setAboveAppsXWayland,
   takeXWaylandRestartMarker,
 } from "./linux-wayland-output";
-import { openLocalServerControl, takeLocalServerChildEnvironment } from "./local-server-child";
 import { MacHapticFeedback } from "./mac-haptic-feedback";
-import {
-  configureApplicationMenu,
-  createMainWindowController,
-  createMainWindowHolder,
-  hideWindowsForQuit,
-  keepWindowsHidden,
-  openWindowsInBackground,
-  showMainWindow,
-  windowsOpenInBackground,
-} from "./main-window";
-import { ensureMacApplicationPresence, secondLaunchResponse } from "./main-window-state";
+import { loadMenuBarIcon } from "./menu-bar-icon";
 import { MessageLinkRelay, openMessageLink } from "./message-link-relay";
 import { recoverFromNewerDatabase } from "./newer-database-recovery";
 import { removeOrcaPaneEnvironment } from "./orca-pane-environment";
 import { forwardOwnerTransferReloads } from "./owner-transfer-reloads";
-import { flushMainLog, startMainLog } from "./provider-log";
+import { removeClaudeCodeSessionEnvironment } from "./providers/claude-session-environment";
+import { flushMainLog, startMainLog } from "./providers/provider-log";
 import { notifyRemoteControlStarted } from "./remote-control-question";
-import { watchRemoteHostDirectory } from "./remote-server-host-directory";
+import { watchRemoteHostDirectory } from "./remote-servers/remote-server-host-directory";
 import { createRendererForwarders } from "./renderer-forwarders";
 import { sendToRenderer } from "./renderer-ipc";
-import { RoutineWake } from "./routine-wake";
+import { RoutineWake } from "./routines/routine-wake";
 import { RunMarker, type UncleanExitProperties } from "./run-marker";
 import { memberAuditName } from "./server-audit-store";
 import { takeServerModeEnvironment } from "./server-mode";
@@ -185,20 +177,29 @@ import {
 } from "./server-start-halt";
 import { applyServerTimezone, SERVER_TIMEZONE_PREFERENCE_FILE } from "./server-timezone-preference-store";
 import { configureContentSecurityPolicy, configureRendererPermissions } from "./session-configuration";
-import { OWNER_PIN_KEY } from "./sidebar-pin-store";
 import { singleInstanceExitMessage, singleInstanceOwner } from "./single-instance-owner";
 import { StartAttempts, takeForcedRendererStop, takeForcedStartFailure } from "./start-attempts";
 import { compatiblePreviousRelease, readDatabaseSchemaVersion } from "./start-recovery-release";
-import { openStartRecoveryWindow, type StartRecovery } from "./start-recovery-window";
 import { trustSystemCertificates } from "./system-certificates";
 import { systemHourCycle } from "./system-hour-cycle";
-import { TeardownRegistry } from "./teardown-registry";
-import type { TraceFile } from "./trace-file";
 import { setIpcCallObserver } from "./trusted-ipc";
-import { macShipItDirectory, shipItInstallInProgress } from "./update-install-guard";
-import { UPDATE_INSTALL_TIMEOUT_MS } from "./update-service";
-import { setInitialWindowGlass, setWindowAppearance } from "./window-appearance";
-import { placeWindowButtons } from "./window-buttons";
+import { hostAllowsTenantLaunch } from "./updates/host-update-coordinator";
+import { macShipItDirectory, shipItInstallInProgress } from "./updates/update-install-guard";
+import { UPDATE_INSTALL_TIMEOUT_MS } from "./updates/update-service";
+import {
+  configureApplicationMenu,
+  createMainWindowController,
+  createMainWindowHolder,
+  hideWindowsForQuit,
+  keepWindowsHidden,
+  openWindowsInBackground,
+  showMainWindow,
+  windowsOpenInBackground,
+} from "./windows/main-window";
+import { ensureMacApplicationPresence, secondLaunchResponse } from "./windows/main-window-state";
+import { openStartRecoveryWindow, type StartRecovery } from "./windows/start-recovery-window";
+import { setInitialWindowGlass, setWindowAppearance } from "./windows/window-appearance";
+import { placeWindowButtons } from "./windows/window-buttons";
 import { clearEarlierWindowsNotifications } from "./windows-notification-history";
 import { restartOutsideWindowsPackage } from "./windows-package-restart";
 
@@ -828,6 +829,7 @@ function registerIpcHandlers({
   dynamicIsland,
   agentDock,
   cuaDriver,
+  inputTap,
   desktopTeach,
   computerUsePermissionHelp,
   storageUsage,
@@ -847,6 +849,7 @@ function registerIpcHandlers({
 
   registerIpcGroups({
     ...appIpcHandlers({
+      inputTap,
       service,
       mailbox,
       browser,
@@ -1799,7 +1802,7 @@ if (!hasSingleInstanceLock) {
       );
       backgroundTray = createBackgroundTray({
         icon: appIconColorImage ?? nativeImage.createFromPath(appIconPath),
-        menuBarIcon: loadMenuBarIcon(),
+        menuBarIcon: loadMenuBarIcon(resolve(__dirname, "../.."), logger),
         translate: language.translate,
         open: reopenMainWindow,
         quit: () => quitFor("tray"),
@@ -2040,20 +2043,6 @@ app.on("before-quit", (event) => {
   if (shutdownStarted) return;
   void prepareForShutdown().finally(() => (startHaltExitCode === null ? app.quit() : exitAfterLogFlush()));
 });
-
-function loadMenuBarIcon(): NativeImage | null {
-  if (process.platform !== "darwin") return null;
-  const icon = nativeImage.createFromPath(
-    resolveMenuBarIconPath({
-      isPackaged: app.isPackaged,
-      resourcesPath: process.resourcesPath,
-      sourceRoot: resolve(__dirname, "../.."),
-    }),
-  );
-  if (!icon.isEmpty()) return icon;
-  logger.warn("The menu bar icon is missing.");
-  return null;
-}
 
 function reopenMainWindow(): void {
   void windows

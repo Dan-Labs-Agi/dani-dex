@@ -1,6 +1,6 @@
 import { sourceText } from "@openbot/i18n/source";
 import { Effect, Result } from "effect";
-import { MessageDeleteRefused } from "../backend/message-delete";
+import { MessageDeleteRefused } from "../backend/conversations/message-delete";
 
 type MessageDeleteRefusal = MessageDeleteRefused["reason"];
 

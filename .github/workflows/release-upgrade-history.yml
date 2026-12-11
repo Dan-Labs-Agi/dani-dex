@@ -6,14 +6,14 @@ name: Release upgrade history
 # releases must still upgrade. The release workflow tests only the release before it; these runs take
 # time that a release must not wait for, so they are here.
 #
-# Each run checks out the newest release tag, so that `scripts/release-upgrade-e2e.ts` and its
+# Each run checks out the newest release tag, so that `scripts/e2e/releases/release-upgrade-e2e.ts` and its
 # migrations are the ones of the build that it installs, and runs the signed macOS ARM64 ZIPs from
 # GitHub Releases: v0.1.14 shipped only that artifact. `--history` seeds only what the old release
-# has (`scripts/release-upgrade-e2e.ts` says what). The script must have `--history` at that tag, so
+# has (`scripts/e2e/releases/release-upgrade-e2e.ts` says what). The script must have `--history` at that tag, so
 # the first run that can pass is on the first release that has it.
 #
 # The `large-database` job upgrades a generated database shaped like the largest user database
-# (`scripts/migration-large-db-e2e.ts`) from the source of the default branch, and uploads the time,
+# (`scripts/e2e/integration/migration-large-db-e2e.ts`) from the source of the default branch, and uploads the time,
 # disk and memory of each migration. The full 17 GB size needs about 85 GB of free disk, which a
 # hosted runner does not have.
 on:
@@ -91,7 +91,7 @@ jobs:
       - name: Upgrade from the old release
         env:
           NEW_ZIP: ${{ steps.download.outputs.zip }}
-        run: bun scripts/release-upgrade-e2e.ts macos --history "--new=$NEW_ZIP" "$PREVIOUS"
+        run: bun scripts/e2e/releases/release-upgrade-e2e.ts macos --history "--new=$NEW_ZIP" "$PREVIOUS"
 
       # Versions and counts only, no user text.
       - name: Upload the report
@@ -123,7 +123,7 @@ jobs:
       - name: Upgrade the generated database
         env:
           SIZE_GB: ${{ inputs.size_gb || '1.5' }}
-        run: bun scripts/migration-large-db-e2e.ts "--size-gb=$SIZE_GB"
+        run: bun scripts/e2e/integration/migration-large-db-e2e.ts "--size-gb=$SIZE_GB"
 
       # Generated rows only, no user data.
       - name: Upload the report

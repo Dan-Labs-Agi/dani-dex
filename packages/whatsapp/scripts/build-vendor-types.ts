@@ -2,7 +2,7 @@ import { spawnSync } from "node:child_process";
 import { cpSync, existsSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { typeCheckerScript } from "../../../scripts/type-checker";
+import { typeCheckerScript } from "../../../scripts/checks/type-checker";
 
 const PACKAGE = resolve(import.meta.dirname, "..");
 const TYPES = join(PACKAGE, "vendor/baileys/types");

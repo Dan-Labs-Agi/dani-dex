@@ -12,9 +12,9 @@ import {
 import { Effect } from "effect";
 import type { CrmPeopleOperations } from "../../backend/crm/crm-handle";
 import { runCauseEffect } from "../../backend/effect-boundary";
-import type { ResponseDecoder } from "../remote-host-decoding";
-import type { RemoteRequestInit } from "../remote-server-client";
-import type { RemoteServerSync } from "../remote-server-sync";
+import type { ResponseDecoder } from "../remote-servers/remote-host-decoding";
+import type { RemoteRequestInit } from "../remote-servers/remote-server-client";
+import type { RemoteServerSync } from "../remote-servers/remote-server-sync";
 import type { RemoteWorkflowError } from "../remote-service-effects";
 import {
   parseCrmActivityPage,

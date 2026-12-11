@@ -2,11 +2,16 @@ import { chmod, copyFile, mkdir, rename } from "node:fs/promises";
 import { join } from "node:path";
 import { sourceText } from "@openbot/i18n/source";
 import { Effect } from "effect";
-import { ANTIGRAVITY_UPDATE_ENV, COPILOT_ENV, NATIVE_VERSION_PARSERS } from "../backend/cli";
-import { sha256File } from "../backend/file-hash";
-import { assertSafeArchive, extractArchive, extractZipTree, rejectNonRegularFiles } from "./provider-runtime-archive";
-import type { ProviderRuntimeDescriptor, ProviderStageContext } from "./provider-runtime-descriptors";
-import { ProviderRuntimeFailure, runtimeIO } from "./provider-runtime-effects";
+import { sha256File } from "../backend/files/file-hash";
+import { ANTIGRAVITY_UPDATE_ENV, COPILOT_ENV, NATIVE_VERSION_PARSERS } from "../backend/process/cli";
+import {
+  assertSafeArchive,
+  extractArchive,
+  extractZipTree,
+  rejectNonRegularFiles,
+} from "./providers/provider-runtime-archive";
+import type { ProviderRuntimeDescriptor, ProviderStageContext } from "./providers/provider-runtime-descriptors";
+import { ProviderRuntimeFailure, runtimeIO } from "./providers/provider-runtime-effects";
 
 export function nativeProviderRuntime(
   runtime: "pi" | "muse" | "devin" | "copilot" | "mistral" | "antigravity",

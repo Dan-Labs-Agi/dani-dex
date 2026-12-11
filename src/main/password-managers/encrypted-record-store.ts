@@ -1,8 +1,8 @@
 import { readFile, rm } from "node:fs/promises";
 import { Effect, Result, Schema, Semaphore } from "effect";
-import { writeJsonFileAtomically } from "../../backend/atomic-json-file";
 import { causeHelpers } from "../../backend/effect-boundary";
-import type { SecretCipher } from "../provider-credential-store";
+import { writeJsonFileAtomically } from "../../backend/lib/atomic-json-file";
+import type { SecretCipher } from "../providers/provider-credential-store";
 import { PasswordManagerError, passwordManagerFailure } from "./driver";
 
 const { io, sync } = causeHelpers(PasswordManagerError);

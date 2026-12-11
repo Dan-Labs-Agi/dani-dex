@@ -63,7 +63,7 @@ and is read as a Test run. The agent calls the
 for an answer of only `[[no-update]]`. An answer of only `[SILENT]`, the Hermes Agent cron token
 that the Hermes import copies, is also the marker. Models often write a short sentence instead of an exact
 token, so the tool is the main path. There is no setting. The tool and the marker do not
-depend on the language of the answer (`src/backend/agent/routine-quiet-runs.ts`). The tool call is
+depend on the language of the answer (`src/backend/agent/routines/routine-quiet-runs.ts`). The tool call is
 held in memory until the turn completes; the history import finds it again by the tool name, as
 it finds the marker by its text. When a turn that ran only quiet routine runs completes and every
 answer is the marker, or the agent called the tool and the turn gave no file, image or question, the
@@ -174,7 +174,7 @@ answer and sends nothing. Outside a routine run the tool returns the same error 
 
 A routine run whose last answer is only the marker, also a Test run that shows it in the chat, does
 not put the marker in the preview either. The provider history import
-(`src/backend/provider-history-import.ts`) decides from the staged items alone: in a turn that a
+(`src/backend/providers/provider-history-import.ts`) decides from the staged items alone: in a turn that a
 routine delivery started, it skips each answer that is only the marker, and when every answer is
 the marker it skips the turn's thinking too, so a later import does not bring a quiet turn back.
 
@@ -184,7 +184,7 @@ An agent routine runs in the agent's own chat, unless its `runIn` is `thread` (m
 routines got `chat`, the place of runs before 0.61). Then it runs in its own side thread, the routine
 thread. The routine settings show a switch for it on this computer's host, and on a joined host with
 the optional `routine-run-place-v1` capability (`packages/contracts/src/team-protocol/routine-run-place-v1.ts`,
-host route `routeRoutineRunPlace` in `src/main/team-api/route-routine-run-place.ts`). The released
+host route `routeRoutineRunPlace` in `src/main/team-api/workflows/route-routine-run-place.ts`). The released
 routine routes and the `events-v1` and `routine-recovery-v1` routes do not carry `runIn`, so the remote
 adapters (main IPC for desktop, `@openbot/team-client` for `/app`) read the places on their own list
 route and send a change to the set route after the save. Any member reads the places of an agent that
@@ -202,7 +202,7 @@ Routines list and the routine chat card show "Paused by its 8:00 AM run" (#10048
 that pauses its routine and then reports a failure turns it on again, and that change clears the reason.
 A joined host serves the reasons on the optional `routine-pause-reasons-v1` capability
 (`packages/contracts/src/team-protocol/routine-pause-reasons-v1.ts`, host route `routeRoutinePauseReasons`
-in `src/main/team-api/route-routine-pause-reasons.ts`), which the remote adapters merge into their lists
+in `src/main/team-api/workflows/route-routine-pause-reasons.ts`), which the remote adapters merge into their lists
 as they merge the run places. A client of an older host shows only "Paused".
 `AgentTasks.routineThread` makes the thread on the first run in a thread, with the routine's name as its title and `routine_id` set
 (migration 54; a unique index keeps one thread for each routine of an agent, also when it is
@@ -264,8 +264,8 @@ the chat. A restart during a run marks the run interrupted: the session is not s
 
 ## Routine calendar feed
 
-`src/main/routine-feed-server.ts` is a loopback HTTP listener that serves the routines of this
-computer as an iCalendar feed (`src/main/routine-feed-ics.ts`) for Server Settings > Routines. It
+`src/main/routines/routine-feed-server.ts` is a loopback HTTP listener that serves the routines of this
+computer as an iCalendar feed (`src/main/routines/routine-feed-ics.ts`) for Server Settings > Routines. It
 runs only after the user makes a feed URL, and binds `127.0.0.1`. The URL is
 `/routines/<token>.ics`, with an optional `?agent=<id>`: a calendar app cannot send a header, so the
 token is in the path. `<userData>/openbot-routine-feed-v1.json` keeps the token, encrypted with the
@@ -508,7 +508,7 @@ changed, on this computer and on a joined host.
 - `delete_workflow` also waits for the person's approval card (`awaitToolApproval` with `alwaysAsk`),
   also for an agent with Full access: a delete loses the runs and versions. A decline is a tool
   failure that tells the agent not to try again. The guidance tells the agent not to ask in chat
-  first, so the person answers once. `scripts/agent-workflow-gate-e2e.ts` checks both rules.
+  first, so the person answers once. `scripts/e2e/agents/agent-workflow-gate-e2e.ts` checks both rules.
 
 ## CRM
 
@@ -611,7 +611,7 @@ owner or an admin hides or restores an agent on a host. `/v1/agents` and the rel
 do not carry `hiddenAt`. A host that keeps a hidden agent at work also advertises the optional
 marker capability `agent-hidden-work` on protocol 9. It adds no route. Without it, a client shows a
 hidden agent as paused ("Paused since"), keeps it out of "Needs you" and the mention picker, and does
-not lower its notifications, because that host stops the agent. `scripts/agent-hide-restore-e2e.ts` checks the
+not lower its notifications, because that host stops the agent. `scripts/e2e/agents/agent-hide-restore-e2e.ts` checks the
 routes, a message and a routine run of a hidden agent, and the one-time step.
 
 ## New agent welcome
@@ -636,7 +636,7 @@ colour. A hue change without a colour removes the colour too.
 
 The released Team API codecs remove `avatarColor`. A joined desktop and the web client use the
 optional `agent-colors-v1` capability (`packages/contracts/src/team-protocol/agent-colors-v1.ts`,
-protocol 9 only). Host route `routeAgentColors` (`src/main/team-api/route-agent-colors.ts`):
+protocol 9 only). Host route `routeAgentColors` (`src/main/team-api/agents/route-agent-colors.ts`):
 
 - `POST /v1/agent-colors` gives `{agents: [{agentId, color}]}` for the agents that the member can
   see. An agent that is not in the list draws its hue.
@@ -666,7 +666,7 @@ has an optional `chatColor` that comes from the member's account.
 The released Team API codecs remove `chatColor` from agents, `/v1/members` and presence. A joined
 desktop and the web client use the optional `chat-colors-v1` capability
 (`packages/contracts/src/team-protocol/chat-colors-v1.ts`, protocol 9 only). Host route
-`routeChatColors` (`src/main/team-api/route-chat-colors.ts`):
+`routeChatColors` (`src/main/team-api/conversation/route-chat-colors.ts`):
 
 - `POST /v1/chat-colors` gives `{agents: [{agentId, color}], members: [{memberId, color}]}`: the
   agents that the member can see, and all members (at most 100).
@@ -766,7 +766,7 @@ messages and deletes the thread with its conversation, attachments, event histor
 session. It refuses a thread with a running turn. The main thread has no archive, rename or delete.
 
 An agent reads its other conversations with `openbot.history_search` and `openbot.history_read`
-(`src/backend/agent/history-tools.ts`). Memory keeps facts, not a log of work, so these tools answer
+(`src/backend/agent/tools/history-tools.ts`). Memory keeps facts, not a log of work, so these tools answer
 "what did we do today?". `history_search` without `query` lists the own chat (`taskId` `main`) and the
 side threads, open and archived, with activity since `after` (`24h`, `7d`, a date or an ISO time),
 the newest first, each with its last request and reply as redacted excerpts. With `query` and no
@@ -807,7 +807,7 @@ that task's own transcript, as the main chat does; channel threads still get non
 
 A joined desktop, the web client and the mobile app reach the tasks of a server through the optional `agent-tasks-v1`
 capability (`packages/contracts/src/team-protocol/agent-tasks-v1.ts`, host route
-`src/main/team-api/route-agent-tasks.ts`). Its routes are `POST /v1/agent-tasks/{list,read,start,send,stop,close,reopen}`
+`src/main/team-api/agents/route-agent-tasks.ts`). Its routes are `POST /v1/agent-tasks/{list,read,start,send,stop,close,reopen}`
 with the ids in the body. A member who can send a message to the agent can use them; no role is
 checked, and the member is the sender of a start and of a message. A hidden agent, or one that the
 peer cannot see, answers 404. A start and a message carry text only, and "Run in new thread" stays local.
@@ -816,11 +816,11 @@ The host sends the task events (`agent-tasks-changed`, `agent-task-conversation`
 `agent-task-conversation-delta`) in their local shape, only to a peer with the capability, and not
 for a hidden agent. The optional `agent-threads-v1` capability
 (`packages/contracts/src/team-protocol/agent-threads-v1.ts`, host route
-`src/main/team-api/route-agent-threads.ts`) adds `POST /v1/agent-threads/{rename,delete}` with the
+`src/main/team-api/agents/route-agent-threads.ts`) adds `POST /v1/agent-threads/{rename,delete}` with the
 agent and task ids in the body. They need the `chat` agent level; a hidden agent answers 404. A server
 with only `agent-tasks-v1` shows threads with no rename or delete. The optional `agent-thread-reads-v1`
 capability (`packages/contracts/src/team-protocol/agent-thread-reads-v1.ts`, host route
-`routeAgentThreadReads` in `src/main/team-api/route-agent-threads.ts`) adds `POST /v1/agent-threads/{reads,read}`: the member's read
+`routeAgentThreadReads` in `src/main/team-api/agents/route-agent-threads.ts`) adds `POST /v1/agent-threads/{reads,read}`: the member's read
 mark of each open side thread, and a move of one. The marks are rows of `projection_thread_reads`
 under the side thread's own `threadId`, so the member's devices share them and no migration was
 needed. A desktop marks the open thread read while its window has focus (`markTaskRead` over IPC, or
@@ -842,14 +842,14 @@ a mark moves; a client reads the marks again when `agent-tasks-changed` arrives 
 last change moved (not for a progress line), or a screen that
 shows them opens. The optional `agent-thread-files-v1` capability
 (`packages/contracts/src/team-protocol/agent-thread-files-v1.ts`, host route `routeAgentThreadFiles` in
-`src/main/team-api/route-agent-threads.ts`) adds `POST /v1/agent-threads/{start-with-files,send-with-files}`:
+`src/main/team-api/agents/route-agent-threads.ts`) adds `POST /v1/agent-threads/{start-with-files,send-with-files}`:
 a start or a message with up to 10 attachment drafts that the member uploaded with `POST /v1/attachments`,
 and text that can be empty. The answers are the frozen `agent-tasks-v1` task and receipt. The team client
 uses these routes only for a message with files, so a message without files still works on an older host.
 A joined desktop refuses files for a server without the capability with `error.backend.threadRemoteUnsupported`,
 and the phone shows the plus in the thread composer only on a server that has it. The optional
 `agent-thread-replies-v1` capability (`packages/contracts/src/team-protocol/agent-thread-replies-v1.ts`, host
-route `routeAgentThreadReplies` in `src/main/team-api/route-agent-threads.ts`) adds
+route `routeAgentThreadReplies` in `src/main/team-api/agents/route-agent-threads.ts`) adds
 `POST /v1/agent-threads/send-reply`: a message to a side thread with `replyToMessageId`, text, and up to 10
 attachment drafts. The answer is the frozen `agent-tasks-v1` receipt. The host keeps the reply on the delivery,
 as for the main chat; the agent's prompt and the thread quote the message when the thread has it, and the host
@@ -857,7 +857,7 @@ does not refuse an id that the thread does not have. The team client and a joine
 a reply. Desktop and the web show Reply on a side thread message only on this computer or on a server with the
 capability; the phone does not reply in a thread. The optional
 `agent-thread-branches-v1` capability (`packages/contracts/src/team-protocol/agent-thread-branches-v1.ts`, host
-route `routeAgentThreadBranches` in `src/main/team-api/route-agent-threads.ts`) adds
+route `routeAgentThreadBranches` in `src/main/team-api/agents/route-agent-threads.ts`) adds
 `POST /v1/agent-threads/{branch,branches}`. `branch` takes `{agentId, taskId|null, messageId, requestId}`, needs
 the `chat` agent level as a start does, and answers the frozen `agent-tasks-v1` task with its `branch` link. The
 member is the reader of the copy. A source or message that is not there is 404; a running source or the open-thread
@@ -869,7 +869,7 @@ that they do not know. A server without the capability does not show "Branch fro
 refuses a branch with `error.backend.branchRemoteUnsupported`. The phone does not branch. A thread read has the
 newest 100 messages of the thread. The optional `agent-thread-pages-v1` capability
 (`packages/contracts/src/team-protocol/agent-thread-pages-v1.ts`, host route `routeAgentThreadPages` in
-`src/main/team-api/route-agent-threads.ts`) adds `POST /v1/agent-threads/read-older` with
+`src/main/team-api/agents/route-agent-threads.ts`) adds `POST /v1/agent-threads/read-older` with
 `{agentId, taskId, beforeMessageId, limit}`. It answers `{conversation, hasOlder}`: the messages from before that message, oldest first, in the
 frozen `agent-tasks-v1` conversation shape. The page has whole turns: the host adds turns until it has
 `limit` (0 to 100) messages or the next turn does not fit, so it can have more or fewer than `limit`, and
@@ -881,7 +881,7 @@ messages" when the thread has more; a new conversation of the thread keeps the p
 newest messages. The Tasks rail page and the phone do not read older pages. The `agent-tasks-v1` list has at most
 50 tasks, the open ones first, then the newest archived ones. The optional `agent-archived-threads-v1` capability
 (protocol 10 only) (`packages/contracts/src/team-protocol/agent-archived-threads-v1.ts`, host route `routeAgentArchivedThreads` in
-`src/main/team-api/route-agent-threads.ts`) adds `POST /v1/agent-threads/list-archived` with
+`src/main/team-api/agents/route-agent-threads.ts`) adds `POST /v1/agent-threads/list-archived` with
 `{agentId, before: {updatedAt, threadId} | null}`. It answers `{tasks, hasMore}`: up to 50 archived tasks after
 `before`, in the order of the list (the latest `updatedAt` first, then `threadId`), in the frozen `agent-tasks-v1`
 task shape, each with `state: "closed"` (#7204). `before: null` starts at the newest archived task. A member who can
@@ -941,7 +941,7 @@ preferences keep the host turn limits.
 
 ## Deleted chat messages
 
-`AgentService.deleteConversationMessage` (`src/backend/agent/message-deletion.ts`) deletes one shown
+`AgentService.deleteConversationMessage` (`src/backend/agent/conversation/message-deletion.ts`) deletes one shown
 message from an agent's own chat or, with `taskId`, from a side thread. Without `deleteAny`, a person
 can delete only a user message that they sent: its `senderMember.id` is their member id, or it has no
 `senderMember` for the user of this computer. A message of the running turn, a streaming message and
@@ -986,7 +986,7 @@ servers. The sentence names both actions because `read_agent` and the agent's to
 servers, so an agent cannot tell a disabled plugin from a missing one.
 
 When the user asks for it, an agent adds, changes, turns on or off, tests and removes MCP servers with
-the MCP server tools (`src/backend/agent/mcp-tools.ts`, issue #2673). Each change waits for the
+the MCP server tools (`src/backend/agent/tools/mcp-tools.ts`, issue #2673). Each change waits for the
 approval of `AttentionRegistry.awaitToolApproval`, which states that every agent on the server gets
 the tools. Full access answers it, as for other built-in tool approvals. `save_mcp_server` connects
 before it saves (`inspectMcpServer`, the silent Test): a server that does not answer is not saved; a
@@ -1012,7 +1012,7 @@ When its own tools fail, the agent checks its teammates. When a teammate reports
 or waits for the user, the requester does not repeat that work or send the same request again; it
 gives the user the blocker and the unblock action. A blocked task reply adds a fourth line,
 `Unblock:`, after Status, Result and Evidence. The delivery text of that reply
-(`src/backend/agent/delivery-content.ts`) repeats the report rules, because the requester reads it
+(`src/backend/agent/delivery/delivery-content.ts`) repeats the report rules, because the requester reads it
 at the moment it answers. An earlier failure does not stop the agent from asking that teammate for
 a new request. It never sends a task back to the teammate that gave it. The answer that gives a
 delegated result starts with the teammate's name, and the agent does not say that a service was
@@ -1030,7 +1030,7 @@ turn of the agent, such as a channel turn, can still work. A detached question h
 does not count. `turnStartedAt` and `lastActivityAt` come from the provider
 notifications that `TurnLifecycle` sees; they are in memory only, so after a restart
 `lastActivityAt` falls back to the newest message for the agent. dani-dex does not record which
-files a turn changed. `openbot.interrupt_agent` (`src/backend/agent/agent-interrupt-tool.ts`)
+files a turn changed. `openbot.interrupt_agent` (`src/backend/agent/tools/agent-interrupt-tool.ts`)
 refuses the caller itself, a channel turn, and a turn that any delivery other than the caller's
 started, so an agent cannot stop work from the user, a routine, or another agent. It cancels the
 caller's queued requests to the target before it sends `turn/interrupt`, because the interrupted
@@ -1085,7 +1085,7 @@ ends as before: its output can be a file or an image, or teammates or subagents 
 teammate's such turn sends the note of its work (#8214). A channel turn keeps the rule above, since
 text after `channel_result` is a step there. Voice on the desktop does not read the answer again when
 it read that narration as a progress update.
-`scripts/codex-empty-lead-turn-e2e.ts` checks these paths.
+`scripts/e2e/providers/codex-empty-lead-turn-e2e.ts` checks these paths.
 
 A message to an agent that runs a turn follows the busy-message mode: "steer" takes it into the
 running turn, "queue" starts it after the turn. The default is "steer" (`DEFAULT_BUSY_MESSAGE_MODE`).
@@ -1094,12 +1094,12 @@ exists only after the user changes the setting, so a stored "queue" stays "queue
 reads the host's default from `agent-host-settings-v1`, so a host on an older version keeps its
 "queue" default. A provider that cannot steer natively (an ACP agent with no steer request of its
 own) queues the message in both modes. OpenCode steers through its `_session/steering` ACP extension
-(`steerAcpSession` in `src/backend/acp-session-steering.ts`). Only OpenCode 2.3.0 and later have it,
+(`steerAcpSession` in `src/backend/providers/acp/acp-session-steering.ts`). Only OpenCode 2.3.0 and later have it,
 and the copy that dani-dex installs can be older (2.3.0-2.3.2 are blocked, #13640). So the `opencode`
 descriptor has `steer: "reported"`: the catalog keeps the `steersTurns` of the `model/list` answer on
 each OpenCode model, and `agentSteersTurns` reads it for the whole OpenCode process. An OpenCode
 without the extension shows the agent settings warning and "Send now", and its messages wait in the
-queue (#14488). `scripts/opencode-steer-e2e.ts` checks both. OpenCode answers `injected` also when
+queue (#14488). `scripts/e2e/providers/opencode-steer-e2e.ts` checks both. OpenCode answers `injected` also when
 its session went idle after its busy check, and it then keeps the steer for later instead of reading
 it. So the ACP client counts a steer as read only when the agent writes, thinks or calls a tool
 after the steer was accepted. A steer that the turn did not read, or that was still in flight when
@@ -1107,7 +1107,7 @@ the prompt ended, is listed in `unreadSteers` of `turn/completed` (not after a s
 puts those deliveries back in the queue with `restoreUnsteered`, so they run in the next turn and
 the sender gets no "blocked" note (#15062). A channel steer sends a channel message id, not a
 delivery id, so this does not cover it. OpenCode can still give its kept copy to a later prompt, as
-it does after a manual resend; over ACP, dani-dex cannot take that copy back. `scripts/opencode-late-steer-e2e.ts` checks both orders
+it does after a manual resend; over ACP, dani-dex cannot take that copy back. `scripts/e2e/providers/opencode-late-steer-e2e.ts` checks both orders
 of the race and that a read steer does not run again. Antigravity and Devin steer with
 a second `session/prompt` (`AcpFlavor.steerByPromptSince` for Antigravity 1.5.0 and later,
 `steerByPromptCapability` for a Devin CLI that reports `cognition.ai/midTurnPrompts`, because Devin
@@ -1117,8 +1117,8 @@ so `AcpFlavor.promptRun` reports it once. A steer that comes before the first up
 prompt waits for that update, or for the turn end or a stop, up to `ACP_STEER_FIRST_UPDATE_WAIT_MS`
 (10 s). A teammate message and a channel post wait for the steer result, so the limit is short. After
 the limit, the message waits in the queue. Before, it failed at once and the message waited for the end
-of the whole turn. `scripts/antigravity-steer-e2e.ts` and
-`scripts/devin-steer-e2e.ts` check these paths.
+of the whole turn. `scripts/e2e/providers/antigravity-steer-e2e.ts` and
+`scripts/e2e/integration/devin-steer-e2e.ts` check these paths.
 
 Antigravity ends its prompt while a command that it moved to the background still runs
 (`AcpFlavor.wakesAfterPromptEnds`), and dani-dex keeps the turn open. When the command ends, a current
@@ -1130,7 +1130,7 @@ dani-dex sends the background wake prompt only when the session changed and no u
 `ACP_OWN_REPLY_WAIT_MS` (30 s), as an older CLI needs, or when the CLI reported the command end but did
 not reply within `ACP_OWN_REPLY_QUIET_MS`. Before, it always sent the prompt, and the CLI answered it
 again, so the chat showed the same answer twice in one message (#16149).
-`scripts/antigravity-steer-e2e.ts` checks a CLI that replies, a silent CLI, and a reply that starts a
+`scripts/e2e/providers/antigravity-steer-e2e.ts` checks a CLI that replies, a silent CLI, and a reply that starts a
 new command.
 
 A message that comes while a turn starts, before the provider gave the turn id, cannot steer yet and
@@ -1140,7 +1140,7 @@ same thread if it is still queued. Before, it ran only after the whole turn. A m
 agent with a held queue is not kept, so it does not join the next turn. A Stop of a chat or task turn
 that fails or that does not stop the turn records the turn in `#failedStops`. The steers that follow
 then join the running turn. The stop mark stays, so a late interrupted end still counts as a stop.
-`scripts/steer-before-turn-id-e2e.ts` checks both.
+`scripts/e2e/agents/steer-before-turn-id-e2e.ts` checks both.
 
 A custom agent (`acp`) uses the same extension (#4977). Its descriptor has `steer: "reported"`: each
 agent process reports at `initialize` whether it steers, so the provider alone does not tell.
@@ -1152,12 +1152,12 @@ saved model that the list no longer has, or that model visibility hides, still c
 A custom agent that does not steer keeps "Send now", and a steer stays in the queue with the reason.
 A remote client reads the steering models from `model-steering-v1`, because the released model list
 does not carry the flag. The route leaves out a model that the server's model picker hides.
-A host before it does not advertise the capability, so the client keeps "Send now" and the host queues the message. `scripts/custom-agent-steer-e2e.ts` checks the catalog,
+A host before it does not advertise the capability, so the client keeps "Send now" and the host queues the message. `scripts/e2e/integration/custom-agent-steer-e2e.ts` checks the catalog,
 a steer, a `promptRequired` answer and an agent without the extension.
 
 A steered message joins work that the model already does, and a model that gets it as plain user
 text can drop that work. `QueueControls.steer` therefore puts the `<openbot_steer>` block
-(`steerNote` in `src/backend/agent/developer-instructions.ts`) in front of a message from the person
+(`steerNote` in `src/backend/agent/instructions/developer-instructions.ts`) in front of a message from the person
 or a teammate: the message adds to the current work, a question gets a short answer first, a
 correction applies from this point, and the unfinished work continues unless the message stops it.
 The block is a text item of its own, as the turn context blocks are, so the history readers remove
@@ -1173,7 +1173,7 @@ delivery, so the tool can end that turn quiet. Without that tool, a turn that en
 Claude Code prompt for visible output, and the agent writes a filler line. In a request, routine or
 external chat turn the rule is left out: there the turn's answer is still due. The steer's uuid is the delivery
 ID, so the history import finds the delivery without `teammatePrompts`. A routine run gets no block. A slash command from the person gets none, as at the
-start of a turn, so the command stays at the start of the input. `scripts/pi-steer-e2e.ts` checks the
+start of a turn, so the command stays at the start of the input. `scripts/e2e/providers/pi-steer-e2e.ts` checks the
 block.
 
 Claude Code holds a plain steer until the running tool call ends, and a subagent is one tool call. An
@@ -1193,9 +1193,9 @@ from another agent or a routine that the busy-message mode steers has no priorit
 (`waitsForRunningTools`, #15730): it waits until the running tool call ends, and does not stop the
 tools or subagents. A message that the person sends or steers from the queue still stops them. A shell
 command that runs one script cannot change its plan: the steer reaches the model when the script is
-done. `scripts/claude-steer-now-e2e.ts` checks the turn with a stand-in CLI, and with
-`--held=takeover` it checks that a sign-in card stays open, `scripts/question-steer-order-e2e.ts` checks the order during a question, and
-`scripts/steer-framing-bench.ts` measures the real CLIs.
+done. `scripts/e2e/providers/claude-steer-now-e2e.ts` checks the turn with a stand-in CLI, and with
+`--held=takeover` it checks that a sign-in card stays open, `scripts/e2e/integration/question-steer-order-e2e.ts` checks the order during a question, and
+`scripts/benchmarks/steer-framing-bench.ts` measures the real CLIs.
 
 A message from another agent follows the recipient's busy-message mode, as a message from the person
 does: a request, an answer, a requested result, or a notice. When the mode is "steer", the provider
@@ -1210,7 +1210,7 @@ limit does not close the thread before Claude answers it (#16361). A result that
 stop, clears the list. When the thread closes with a steer that is still unread, `restoreUnsteered` puts
 the message back in the queue: through `unreadSteers` of `turn/completed` when the closing turn holds the
 steer, so the failed turn does not mark it failed, otherwise through `openbot/unread-steers`.
-`scripts/claude-steer-idle-release-e2e.ts` checks both paths. When the turn ends as interrupted before a reply (a
+`scripts/e2e/providers/claude-steer-idle-release-e2e.ts` checks both paths. When the turn ends as interrupted before a reply (a
 stop, or an exit of the provider process), the sender gets an dani-dex note (`MailboxStore.answerFailedRequest`), and does not wait for a result that
 never comes. Routine runs, channel work and messages from Slack, Telegram or
 WhatsApp do not steer automatically: each starts a turn of its own. A question back (a reply that
@@ -1227,7 +1227,7 @@ The person can steer any queued answer into the running turn from the waiting bl
 web and mobile; it has no other queue action. That is the person's choice, so it can take one answer
 of a group before the others.
 
-This policy lives in `src/backend/agent/developer-instructions.ts` and is supplied on both thread
+This policy lives in `src/backend/agent/instructions/developer-instructions.ts` and is supplied on both thread
 start and resume. Codex receives `developerInstructions`; Claude and Pi append them to the system
 prompt; Grok and the other ACP agents receive them as a tagged instruction block in normal turn
 input; Muse puts them first in the turn input. ACP and Muse send them only when the session lacks
@@ -1314,7 +1314,7 @@ unknown id. Before the card it checks that each agent is idle; when one is not, 
 agent and shows no card. The card adds the id to a name that another agent also has. After an
 accept it deletes the agents one after the other and reports `ok` or the error for each id. When
 the sidebar or Library cleanup fails after an agent is deleted, the tool logs it and reports the
-agent as deleted; the next start removes the places of agents that are gone. `scripts/agent-delete-tool-e2e.ts`
+agent as deleted; the next start removes the places of agents that are gone. `scripts/e2e/agents/agent-delete-tool-e2e.ts`
 checks these rules.
 `openbot.set_commit_co_author` turns off, or on again, the `commitCoAuthor` agent default: the
 dani-dex co-author trailer that the developer instructions tell each agent to add to its git commits.
@@ -1324,7 +1324,7 @@ so the tool asks the owner on one owner-only card, also when the agent has Full 
 person's message can start it, as for `delete_agent`. A request for the current value shows no card.
 While the trailer is on, the instructions name the tool, so that an agent does not
 tell the user that the trailer cannot be turned off (#7579).
-`scripts/agent-commit-co-author-tool-e2e.ts` checks these rules.
+`scripts/e2e/agents/agent-commit-co-author-tool-e2e.ts` checks these rules.
 An agent can only restrict access and Computer Use, for itself or a teammate. The router writes
 only a restriction, so a user change between its check and the write is never undone. Only the
 user widens them again, and only the user moves an agent between Ask first and Full access, and changes local script runs. An agent changes MCP servers only with the MCP server tools, after the user's request and approval. A new agent gets
@@ -1436,7 +1436,7 @@ are retired before the write, so a turn that starts during it keeps its new sess
 provider instead. The file is
 deleted and reconciled with the other session files, and a file that does not parse counts as no
 capture. The handoff does not read a provider. A session without a capture, such as one that no
-client held, gives no steps. `readCapturedSteps` (`src/backend/agent/handoff-tool-steps.ts`) renders
+client held, gives no steps. `readCapturedSteps` (`src/backend/agent/conversation/handoff-tool-steps.ts`) renders
 the work log: commands with exit code and output tail, changed file paths, tool
 calls, searches and progress notes. The handoff adds the steps of each turn that matches a
 transcript message. Each field is redacted before it is cut, and each turn has a
@@ -1467,7 +1467,7 @@ An agent keeps its standing rules (persona, style, steps) in one file at the roo
 `AGENTS.md`, or `CLAUDE.md` when only that file exists. The profile description is a short summary
 for teammates and the Team API; it keeps its meaning and its 2,000-character limit.
 
-- `src/backend/agent/workspace-instructions.ts` finds, reads and saves the file. A link that goes
+- `src/backend/agent/instructions/workspace-instructions.ts` finds, reads and saves the file. A link that goes
   outside the workspace is refused. A save writes the first file that exists, else it creates
   `AGENTS.md` with mode 0600. An existing file keeps its mode; a hard link to it is replaced by a
   new file. A save never deletes the file.
@@ -1480,7 +1480,7 @@ for teammates and the Team API; it keeps its meaning and its 2,000-character lim
   the file as Markdown. Edit puts the whole file in a field on the page that saves only on Save.
   Show in Finder sends only the agent id; main finds the file, or the workspace when it has none.
   The Team API does not carry the file.
-- `InstructionsChanges` (`src/backend/agent/instructions-changes.ts`) reads the file when the first
+- `InstructionsChanges` (`src/backend/agent/instructions/instructions-changes.ts`) reads the file when the first
   turn of an agent starts and again when a turn ends. When the text changed, the turn ends with an
   `instructions-change` system line, "Updated its instructions". The baseline is one per agent, so
   two turns at the same time show the change once. A save in the editor moves the baseline, so
@@ -1539,7 +1539,7 @@ the providers that are off belong to the app, not to a server, so they are not i
 The file has `openbot-transfer.json` at its root, `agents/<key>/` folders (`avatar.<ext>`,
 `skills/<slug>/` and `workspace/`), and `shared/` for `~/dani-dex/Shared`. The manifest is
 `{ format: "openbot-instance-transfer", version: 1, source, agents, settings, shared, signedIn }`.
-`src/main/instance-transfer-manifest.ts` writes and reads it with Effect `Schema`; it is a contract
+`src/main/files/instance-transfer-manifest.ts` writes and reads it with Effect `Schema`; it is a contract
 between app versions, so add only optional fields and raise `version` for a change of meaning. A file
 with a higher `version` is refused. An invalid agent is left out with a warning and the others are
 offered; invalid settings are left out the same way.
@@ -1570,7 +1570,7 @@ chat history.
 
 Fields added after version 1 shipped are optional, so an older app ignores them:
 
-- `agents[].preferences` (`src/main/instance-transfer-preferences.ts`): access, Computer Use, the agent
+- `agents[].preferences` (`src/main/files/instance-transfer-preferences.ts`): access, Computer Use, the agent
   defaults, fast mode, backup models, hidden state (`hidden`, with `hiddenWorks` from an app that keeps
   a hidden agent at work), and the owner's notification level, pin and
   approval choice, plus the names of the agent's API keys and the count of its outside folders. A file
@@ -1586,7 +1586,7 @@ Fields added after version 1 shipped are optional, so an older app ignores them:
 - `agents[].webhookRoutines`, `channels[].webhookRoutines`: routines that a webhook starts, with their
   event type and filters. The import saves each one through `HostEventsService`, which gives it a new
   address and secret, and a warning tells the user to give them to the sender.
-- `settings.workflows` (`src/main/instance-transfer-workflows.ts`): each workflow's graph, with an
+- `settings.workflows` (`src/main/files/instance-transfer-workflows.ts`): each workflow's graph, with an
   agent step and a channel output named by key. A messaging connection is left empty and the
   workflow is marked `relink`; a webhook trigger needs a new address, which the user makes in the
   workflow, because its secret shows only once.
@@ -1595,12 +1595,12 @@ Fields added after version 1 shipped are optional, so an older app ignores them:
 - With "Include chat history" (`includeHistory`, this computer's server only; `instance-transfer-v1`
   does not carry it), `agents[].history` names `agents/<key>/history/index.json`, which lists the
   agent's own chat and side threads (title, title source, origin, archived state, routine key) and the
-  files of their messages. Messages are in JSON parts of 200 (`src/main/instance-transfer-history.ts`)
+  files of their messages. Messages are in JSON parts of 200 (`src/main/files/instance-transfer-history.ts`)
   without queue state or reactions; a sender agent is named by its key. `channels[].messages` names
   the parts of a channel's shown messages; their file cards stay behind.
 
 The import writes chats after every agent and routine exists (`AgentHistoryTransfer`,
-`src/backend/agent-history-transfer.ts`). Each batch of 200 messages is one `thread.history-imported`
+`src/backend/agent/agent-history-transfer.ts`). Each batch of 200 messages is one `thread.history-imported`
 event through `persistConversationChanges`, with its files copied as generated attachments of the chat
 in the same transaction, as a branch copies them. Messages get new ids; a reply, a sender agent and a
 routine card point to the copies. `ThreadLifecycle.buildProviderHandoff` gives the first session of a
@@ -1609,7 +1609,7 @@ messages go through `ChannelStore.update`, so their `channel.changed` events kee
 id and no task, and the person who exported becomes the person who imports. Imported chats and
 channels are marked read for the importing person.
 
-`InstanceTransferService` (`src/main/instance-transfer-service.ts`) writes the archive one file at a
+`InstanceTransferService` (`src/main/files/instance-transfer-service.ts`) writes the archive one file at a
 time, stored and not compressed, to `<name>.zip.part`, and renames it when it is complete. Import uses
 the same reader and checks as the agent import (`src/main/agent-archive.ts`): the file stays under a
 single-use token with the SHA-256 of its central directory, under 2 GB and 50,000 files, because the

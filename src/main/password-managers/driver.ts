@@ -1,6 +1,6 @@
 import type { PasswordManagerConnectMethod, PasswordManagerId, PasswordManagerStatus } from "@openbot/contracts/ipc";
 import { type Effect, Schema } from "effect";
-import type { PasswordVault } from "../../backend/password-vault";
+import type { PasswordVault } from "../../backend/vault/password-vault";
 
 export class PasswordManagerError extends Schema.TaggedError<PasswordManagerError>()("PasswordManagerError", {
   cause: Schema.Defect(),

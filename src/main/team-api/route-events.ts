@@ -15,7 +15,7 @@ import {
 import { WEBHOOK_TESTS_CAPABILITY, WEBHOOK_TESTS_ROUTES } from "@openbot/contracts/team-protocol/webhook-tests-v1";
 import { sourceText } from "@openbot/i18n/source";
 import { Effect } from "effect";
-import { type HostEventsApi, HostEventsFailure, hostEventsFailureMessage } from "../host-events-api";
+import { type HostEventsApi, HostEventsFailure, hostEventsFailureMessage } from "../hosting/host-events-api";
 import {
   parseEventRoutineRef,
   parseListEventActivity,
@@ -23,7 +23,7 @@ import {
   parseListEventRoutines,
   parseSaveEventRoutine,
   parseSetWebhookSecret,
-} from "../host-events-inputs";
+} from "../hosting/host-events-inputs";
 import { HttpError } from "./http-error";
 import type { RouteOutcome, TeamApiRequestContext } from "./request-context";
 import { readJson, requireAdmin, requireReleasedSchedule } from "./request-helpers";

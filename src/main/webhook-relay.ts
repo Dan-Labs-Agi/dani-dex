@@ -1,10 +1,10 @@
 import { WEBHOOK_EVENTS_PATH } from "@openbot/contracts/signal-protocol/webhook-route";
 import { sourceText } from "@openbot/i18n/source";
 import { Effect } from "effect";
-import type { CentralAuthOperationError } from "./central-auth-effects";
-import { HostEventsFailure, WebhookRouteConflict } from "./host-events-api";
-import type { HostWebhookRelay } from "./host-events-service";
-import type { SignalIngress } from "./signal-ingress";
+import type { CentralAuthOperationError } from "./account/central-auth-effects";
+import { HostEventsFailure, WebhookRouteConflict } from "./hosting/host-events-api";
+import type { HostWebhookRelay } from "./hosting/host-events-service";
+import type { SignalIngress } from "./hosting/signal-ingress";
 
 interface WebhookRelayAccount {
   registerWebhookRoute(hostId: string, routeId: string): Effect.Effect<void, CentralAuthOperationError>;

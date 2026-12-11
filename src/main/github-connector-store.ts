@@ -2,9 +2,9 @@ import { readFile, rm } from "node:fs/promises";
 import { sourceText } from "@openbot/i18n/source";
 import { Effect, Result, Semaphore } from "effect";
 import { z } from "zod";
-import { writeJsonFileAtomically } from "../backend/atomic-json-file";
+import { writeJsonFileAtomically } from "../backend/lib/atomic-json-file";
 import { GitHubOperationError, githubCall, githubDecode, toGitHubOperationError } from "./github-effects";
-import type { SecretCipher } from "./provider-credential-store";
+import type { SecretCipher } from "./providers/provider-credential-store";
 
 const githubConnectorRecordSchema = z.object({
   accessToken: z.string().min(1),

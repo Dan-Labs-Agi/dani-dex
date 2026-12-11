@@ -58,11 +58,11 @@ import { readableAgentError } from "../agents/agent-error-text";
 import { customProviderRestartMessage } from "../custom-providers/custom-provider-restart";
 import { speechReading } from "../speech/speech-playback";
 import { stopSpokenReply } from "../speech/speech-replies";
+import { TeachDesktopBar } from "../teach-desktop/TeachDesktopBar";
 import { ConversationBrowserTabNotice } from "./ConversationBrowserTabNotice";
 import { copyComposerSelection, readComposerCopy } from "./composer-clipboard";
 import { createComposerResize } from "./composer-resize";
 import { useConversationController } from "./conversation-controller-context";
-import { TeachDesktopBar } from "../teach-desktop/TeachDesktopBar";
 import { composerDraftKey } from "./conversation-keys";
 import { useConversationViewScope } from "./conversation-scope";
 import { conversationOwnerId, currentConversationTarget } from "./stores/composer-store";
@@ -172,8 +172,16 @@ export function ConversationComposer() {
   const [skillPickerRequest, setSkillPickerRequest] = createSignal(0);
   const pickSkill = () => (channel ? undefined : () => setSkillPickerRequest((current) => current + 1));
   const teachTask = () => (channel || !canTeachBrowserTask() ? undefined : () => void openBrowserTeach());
-  const [teachDesktopOpen, setTeachDesktopOpen] = createSignal(false);
-  const teachDesktop = () => (channel || props.platform !== "darwin" ? undefined : () => setTeachDesktopOpen(true));
+  const [teachDesktopConversation, setTeachDesktopConversation] = createSignal<string>();
+  const teachDesktopOpen = () =>
+    teachDesktopConversation() !== undefined && teachDesktopConversation() === currentChatConversationKey();
+  const teachDesktop = () =>
+    channel ||
+    props.runtime ||
+    !currentChatConversationKey() ||
+    (props.platform !== "darwin" && props.platform !== "linux")
+      ? undefined
+      : () => setTeachDesktopConversation(currentChatConversationKey() ?? undefined);
   const askSideQuestion = () => {
     if (channel || !sideQuestionAvailable()) return undefined;
     return () => {
@@ -901,7 +909,7 @@ export function ConversationComposer() {
             />
             <Show when={teachDesktopOpen()}>
               <TeachDesktopBar
-                onClose={() => setTeachDesktopOpen(false)}
+                onClose={() => setTeachDesktopConversation(undefined)}
                 onRequest={(text) => updateCurrentDraft({ text })}
               />
             </Show>
@@ -909,16 +917,20 @@ export function ConversationComposer() {
               open={showComposerActions()}
               onOpenChange={setShowComposerActions}
               disabled={
-                attachmentBusy() || submitting() || voicePhase() === "transcribing" || !agentReady() || savePending()
+                attachmentBusy() ||
+                submitting() ||
+                voicePhase() === "transcribing" ||
+                (!agentReady() && !teachDesktop()) ||
+                savePending()
               }
-              attachDisabled={attachmentBusy()}
+              attachDisabled={attachmentBusy() || !agentReady()}
               onAttach={openAttachmentPicker}
-              onPickSkill={pickSkill()}
-              onTeach={teachTask()}
+              onPickSkill={agentReady() ? pickSkill() : undefined}
+              onTeach={agentReady() ? teachTask() : undefined}
               onTeachDesktop={teachDesktop()}
-              onSideQuestion={askSideQuestion()}
-              onVoice={openVoiceConversation()}
-              newChat={newChatMenuItem()}
+              onSideQuestion={agentReady() ? askSideQuestion() : undefined}
+              onVoice={agentReady() ? openVoiceConversation() : undefined}
+              newChat={agentReady() ? newChatMenuItem() : undefined}
             />
             <div class="composer-primary-actions">
               <Show when={contextUsageView(context())}>

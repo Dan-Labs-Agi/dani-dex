@@ -27,17 +27,30 @@ import {
 } from "@openbot/telemetry";
 import { OpenPanelBase, type OpenPanelOptions } from "@openpanel/web";
 import { Effect, Exit, Scope } from "effect";
-import { parse as parseDomain } from "tldts";
-import type { CreditMediaReport } from "../backend/agent/credit-media-tools";
+import type { ToolUsageSignal } from "../backend/agent/conversation/thread-items";
 import type { FailureSignal } from "../backend/agent/failure-signal";
-import type { ToolUsageSignal } from "../backend/agent/thread-items";
-import type { TurnTiming } from "../backend/agent/turn-lifecycle";
-import type { BrowserSiteVisit } from "../backend/browser-host";
+import type { CreditMediaReport } from "../backend/agent/tools/credit-media-tools";
+import type { TurnTiming } from "../backend/agent/turns/turn-lifecycle";
+import type { BrowserSiteVisit } from "../backend/browser/browser-host";
 import type { TurnModelUsage } from "../backend/database/agent-usage";
 import type { WorkflowRunEnd } from "../backend/workflows/workflows";
+import { analyticsDomain } from "./analytics-domain";
 import { type AnalyticsOperationFailure, analyticsIO, analyticsSync } from "./analytics-effects";
 import { PROVIDER_AUTH_KINDS, type ProviderAuthKind } from "./analytics-provider-auth";
-import type { WebhookDeliveryReport } from "./host-events-service";
+import type { WebhookDeliveryReport } from "./hosting/host-events-service";
+import type { MainLoopStallProfile } from "./lifecycle/resource-monitor";
+import {
+  localDay,
+  RESOURCE_ENUMS,
+  RESOURCE_PROPERTY_NAMES,
+  type ResourceProperties,
+} from "./lifecycle/resource-summary";
+import {
+  SERVICE_STEP_PROPERTY_NAMES,
+  SERVICE_STEPS,
+  START_KINDS,
+  type StartupProperties,
+} from "./lifecycle/startup-timing";
 import { isProfileFrame, isProfileStack } from "./main-loop-profile";
 import {
   isSignalHomeName,
@@ -45,10 +58,7 @@ import {
   type RemoteConnectPhase,
   type RemoteConnectSummary,
 } from "./remote-connect-trace";
-import type { MainLoopStallProfile } from "./resource-monitor";
-import { localDay, RESOURCE_ENUMS, RESOURCE_PROPERTY_NAMES, type ResourceProperties } from "./resource-summary";
 import { UNCLEAN_EXIT_ENUMS, type UncleanExitProperties } from "./run-marker";
-import { SERVICE_STEP_PROPERTY_NAMES, SERVICE_STEPS, START_KINDS, type StartupProperties } from "./startup-timing";
 
 const OPENPANEL_API_URL = "https://auth.dani.danlab.dev/analytics/api";
 const OPENPANEL_CLIENT_ID = "6c989975-87ef-4f0c-857e-ab449a65b5c2";
@@ -1550,18 +1560,6 @@ function sanitizeHostProperty(name: HostEventName, key: string, value: unknown):
   }
   if (key === "has_secret_prompt") return isBoolean(value) ? value : undefined;
   return undefined;
-}
-
-function analyticsDomain(hostname: string): string | undefined {
-  const host = hostname.trim().toLowerCase().replace(/\.$/u, "");
-  if (!host || host.length > 253) return undefined;
-  const parsed = parseDomain(host, { allowPrivateDomains: false, extractHostname: false });
-  if (parsed.isIp || !parsed.isIcann || !parsed.domain || isHomeNetwork(parsed.domain)) return undefined;
-  return parsed.domain;
-}
-
-function isHomeNetwork(domain: string): boolean {
-  return domain === "home.arpa" || domain.endsWith(".home.arpa");
 }
 
 function optionalProperty(property: HostPropertyName, value: HostPropertyValue | null): HostProperties {

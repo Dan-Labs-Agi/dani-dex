@@ -2,9 +2,9 @@ import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
 import type { AgentEvent, AgentWait, AgentWaitsSnapshot } from "@openbot/contracts/ipc";
 import { sourceText } from "@openbot/i18n/source";
 import { z } from "zod";
-import { type OpenBotToolResponse, openBotToolFailure, openBotToolResult } from "../agent/routine-tools";
-import type { MailboxStore } from "../mailbox-store";
+import { type OpenBotToolResponse, openBotToolFailure, openBotToolResult } from "../agent/routines/routine-tools";
 import type { DynamicToolCallParams } from "../protocol";
+import type { MailboxStore } from "../stores/mailbox-store";
 import { AgentWaitError, AgentWaitLimitError, type AgentWaitStore } from "./agent-wait-store";
 
 export const AWAIT_EVENT_TOOL = "await_event";

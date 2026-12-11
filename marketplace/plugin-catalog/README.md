@@ -5,7 +5,7 @@ For a worked example and the sign-in on a joined server, read
 
 One developer bundle per directory: `plugins/<slug>/plugin.json`.
 `catalog.json` sets the order and the featured flags.
-`scripts/build-plugin-catalog.ts` validates the source and writes three
+`scripts/build/build-plugin-catalog.ts` validates the source and writes three
 generated outputs; never edit those by hand:
 
 - `src/renderer/src/features/settings/marketplace-plugin-catalog.ts` (Apps tab)
@@ -274,7 +274,7 @@ grant (checked 2026-11-13). A user whose Adobe ID is in more than one organizati
 sign-in.
 
 The metadata does not list `offline_access` in `scopes_supported`, so dani-dex does not ask for it
-(`withOfflineAccess` in `src/backend/mcp-oauth-provider.ts`). Adobe's authorize endpoint accepts the
+(`withOfflineAccess` in `src/backend/mcp/mcp-oauth-provider.ts`). Adobe's authorize endpoint accepts the
 request with or without that scope. Not confirmed with an Adobe account: whether the token answer
 then has a refresh token. Without one, the user signs in again when the access token expires.
 
@@ -371,7 +371,7 @@ To delete an application or a deployment profile, or to add a cloud, Cloud 66 se
 over the open session. The agent shows a one-time Cloud 66 link, and the user confirms on that page
 in the browser (with 2FA for a delete). Cloud 66 does not document the elicitation mode. dani-dex
 shows a `form` request as a question card in the chat and declines a `url` request
-(`mcpElicitationQuestions` in `src/backend/agent/prompts.ts`). Cloud 66 supports only MCP
+(`mcpElicitationQuestions` in `src/backend/agent/instructions/prompts.ts`). Cloud 66 supports only MCP
 `2025-06-18`, which has no `url` mode, so the request is probably a `form`. Not confirmed with a
 Cloud 66 account. A chat in Slack, Discord or Telegram cancels the request. When the request fails,
 the tool fails with "this tool requires an MCP client with elicitation support" or a decline; do

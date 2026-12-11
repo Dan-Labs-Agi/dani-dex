@@ -9,7 +9,7 @@ import { sourceText } from "@openbot/i18n/source";
 import { registerSecretValue } from "@openbot/logging";
 import { Deferred, Duration, Effect, Exit, Schema, Scope, Semaphore } from "effect";
 import { causeHelpers } from "../../backend/effect-boundary";
-import type { RemoteMemberRecord } from "../central-auth-records";
+import type { RemoteMemberRecord } from "../account/central-auth-records";
 import {
   formatLocalServerCommand,
   LOCAL_SERVER_CONTROL_FD,
@@ -22,10 +22,10 @@ import {
   type LocalServerMarketplaceRequest,
   type LocalServerReady,
   parseLocalServerMarketplaceRequest,
-} from "../local-server-child";
-import type { LocalServerAttachInput, RemoteServerManager } from "../remote-server-manager";
-import type { TokenCipher } from "../remote-server-store";
-import { isLocalDevelopmentApi } from "../remote-server-urls";
+} from "../hosting/local-server-child";
+import type { LocalServerAttachInput, RemoteServerManager } from "../remote-servers/remote-server-manager";
+import type { TokenCipher } from "../remote-servers/remote-server-store";
+import { isLocalDevelopmentApi } from "../remote-servers/remote-server-urls";
 import type { RemoteWorkflowError } from "../remote-service-effects";
 import { validateServerName } from "../team-store";
 import { LocalServerRegistry, type StoredLocalServer } from "./local-server-registry";

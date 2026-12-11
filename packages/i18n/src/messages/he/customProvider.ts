@@ -153,6 +153,12 @@ export const messages = {
   "customProvider.detected.editLabel": "עריכת {name}",
   "customProvider.detected.hide": "הסתרת {name}",
   "customProvider.detected.showHidden": "הצגת מוסתרים ({count})",
+  "customProvider.freeRoute.title": "Dani Proxy",
+  "customProvider.freeRoute.description":
+    "המסלול החינמי בוחר את המודל עבורך. אפשר לבחור באיזה שירות חינמי הוא ישתמש תחילה.",
+  "customProvider.freeRoute.auto": "אוטומטי",
+  "customProvider.freeRoute.opencode": "OpenCode",
+  "customProvider.freeRoute.kilocode": "KiloCode",
   "customProvider.detection.title": "זיהוי מקומי",
   "customProvider.detection.saveFailed": "לא ניתן לשמור את הגדרות הזיהוי.",
   "customProvider.detection.description": "המקומות שבהם Dani Dex מחפש שרתי מודלים וסוכני ACP מקומיים.",

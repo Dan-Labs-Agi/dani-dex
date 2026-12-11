@@ -14,7 +14,7 @@ import { HOSTED_PLAN_SIZE, HOSTED_SERVER_SIZE_NAMES } from "@openbot/contracts/h
 import { isOneOf } from "@openbot/contracts/runtime-values";
 import { createOpenBotLogger, toLogValue } from "@openbot/logging";
 import { z } from "zod";
-import { cloudflareAccessHeaders } from "../cloudflare-access-headers";
+import { cloudflareAccessHeaders } from "./cloudflare-access-headers";
 import {
   ARCHIVE_REGION,
   abortUpload,

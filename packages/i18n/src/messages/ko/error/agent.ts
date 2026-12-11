@@ -58,6 +58,8 @@ export const messages = {
     '선택한 에이전트 모델 "{model}"을(를) 사용할 수 없어요: {provider}에 로그인해야 해요. {provider}에 로그인한 후 다시 시도하세요.',
   "error.agent.modelProviderNotInstalled":
     '선택한 에이전트 모델 "{model}"을(를) 사용할 수 없어요: {provider}이(가) 설치되어 있지 않아요.',
+  "error.agent.modelProviderNotInstalledDownload":
+    "선택한 에이전트 모델 ‘{model}’을(를) 사용할 수 없어요. {provider}이(가) 설치되지 않았어요. 제공자에서 다운로드한 뒤 다시 시도해 주세요.",
   "error.agent.modelProviderOutdated":
     '선택한 에이전트 모델 "{model}"을(를) 사용할 수 없어요: {provider}을(를) 업데이트해야 해요.',
   "error.agent.modelListEmpty":

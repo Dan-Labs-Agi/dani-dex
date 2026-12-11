@@ -1,5 +1,5 @@
 import { type Effect, Schema } from "effect";
-import type { VaultCardSecret } from "./vault-items";
+import type { VaultCardSecret } from "./vault/vault-items";
 
 export const LINK_CARD_ID_PREFIX = "link:";
 

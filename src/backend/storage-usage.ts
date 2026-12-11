@@ -25,9 +25,9 @@ import {
   storageThreadSize,
   storageThreads,
 } from "./database/storage-usage-queries";
-import type { MailboxStore, MailboxStoredFile } from "./mailbox-store";
-import { StoredStateFailure, storedIO, storedSync } from "./stored-state-effects";
-import type { UserFilesBytes } from "./user-files-bytes";
+import { StoredStateFailure, storedIO, storedSync } from "./database/stored-state-effects";
+import type { UserFilesBytes } from "./files/user-files-bytes";
+import type { MailboxStore, MailboxStoredFile } from "./stores/mailbox-store";
 import type { WorkflowFileOwner } from "./workflows/workflow-file-owners";
 
 interface StorageRoots {

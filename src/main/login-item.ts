@@ -4,8 +4,8 @@ import { isAbsolute, join } from "node:path";
 import type { AppVariant } from "@openbot/contracts/ipc";
 import { Effect, Schema } from "effect";
 import { app } from "electron";
-import { writeFileAtomically } from "../backend/atomic-json-file";
-import { isMissingFileError } from "../backend/file-errors";
+import { isMissingFileError } from "../backend/files/file-errors";
+import { writeFileAtomically } from "../backend/lib/atomic-json-file";
 
 export class LoginItemFailure extends Schema.TaggedError<LoginItemFailure>()("LoginItemFailure", {
   cause: Schema.Defect(),

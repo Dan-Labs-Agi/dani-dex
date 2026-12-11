@@ -23,9 +23,9 @@ import { sourceText } from "@openbot/i18n/source";
 import { replaceSecretValueGroup } from "@openbot/logging";
 import { Effect, Schema, Semaphore } from "effect";
 import { z } from "zod";
-import { writeFileAtomically } from "../backend/atomic-json-file";
 import { causeHelpers } from "../backend/effect-boundary";
-import { type CustomProviderConfig, customProviderSecretValues } from "../backend/opencode-config";
+import { writeFileAtomically } from "../backend/lib/atomic-json-file";
+import { type CustomProviderConfig, customProviderSecretValues } from "../backend/providers/opencode/opencode-config";
 
 export class CustomProviderFailure extends Schema.TaggedError<CustomProviderFailure>()("CustomProviderFailure", {
   cause: Schema.Defect(),

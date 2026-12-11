@@ -36,14 +36,6 @@ import {
   type AppFontFamily,
   type AppInfo,
   type AppInterfaceSizePreference,
-  type LaunchCatalogResult,
-  type TeachCaptureStatus,
-  type TeachSkillDraft,
-  type TeachTrace,
-  type TeachTraceSummary,
-  type RouterPreviewCandidate,
-  type RouterSkillEntry,
-  type SkillRoutePreview,
   type AppLanguagePreference,
   type AppLogoColorPreference,
   type ApprovalAutomationPreference,
@@ -115,12 +107,15 @@ import {
   isSpeechModelId,
   isSpeechSpeed,
   isSpeechVoice,
+  isTeachTrace,
+  isTeachTraceSummary,
   isVoiceLanguage,
   isVoiceModelId,
   isVoiceServerProbe,
   isVoiceServerSettings,
   isVoiceTurnPause,
   isXaiSpeechVoice,
+  type LaunchCatalogResult,
   type LinkAccountStatus,
   type MobileConnectedDevice,
   type MobileConnectLink,
@@ -142,10 +137,17 @@ import {
   type RemoteDesktopTestStatus,
   type RemoteNetworkRouteState,
   type RemoteSessionReusePreference,
+  type RouterPreviewCandidate,
+  type RouterSkillEntry,
   type SentMessageStats,
+  type SkillRoutePreview,
   type SpeechAudio,
   type SpeechModelStatus,
   type SpeechSettings,
+  type TeachCaptureStatus,
+  type TeachSkillDraft,
+  type TeachTrace,
+  type TeachTraceSummary,
   UPDATE_PHASES,
   type UpdatePreference,
   type UpdateStatus,
@@ -192,6 +194,7 @@ import {
   isString,
 } from "@openbot/contracts/runtime-values";
 import { normalizeCloudVoice } from "@openbot/contracts/voice-providers";
+import { decodeDesktopTeachScreens } from "./desktop-teach-decoding";
 
 export function decodeAppInfo(value: unknown): AppInfo {
   const info = decodeRecord(value, "app info");
@@ -376,15 +379,13 @@ function decodeRouterCandidate(value: unknown): RouterPreviewCandidate {
   };
 }
 
-const ROUTER_DECLINES: ReadonlySet<unknown> = new Set(["empty", "no-match", "low-score", "close-call", "blocked"]);
+const ROUTER_DECLINES = ["empty", "no-match", "low-score", "close-call", "blocked"] as const;
 
 export function decodeSkillRoutePreview(value: unknown): SkillRoutePreview {
   const preview = decodeRecord(value, "skill route preview");
   if (typeof preview.skillCount !== "number" || !Array.isArray(preview.candidates))
     throw new Error("Invalid skill route preview.");
-  const declined = ROUTER_DECLINES.has(preview.declined)
-    ? (preview.declined as SkillRoutePreview["declined"])
-    : undefined;
+  const declined = isOneOf(ROUTER_DECLINES, preview.declined) ? preview.declined : undefined;
   return {
     skillCount: preview.skillCount,
     chosen: preview.chosen === null || preview.chosen === undefined ? null : decodeRouterCandidate(preview.chosen),
@@ -394,43 +395,27 @@ export function decodeSkillRoutePreview(value: unknown): SkillRoutePreview {
 }
 
 export function decodeTeachTrace(value: unknown): TeachTrace {
-  const trace = decodeRecord(value, "recording");
-  if (
-    typeof trace.id !== "string" ||
-    typeof trace.name !== "string" ||
-    (trace.status !== "recording" && trace.status !== "ready") ||
-    typeof trace.startedAt !== "number" ||
-    !Array.isArray(trace.steps)
-  )
-    throw new Error("Invalid recording.");
-  return trace as unknown as TeachTrace;
+  if (!isTeachTrace(value)) throw new Error("Invalid recording.");
+  const { screens, ...trace } = value;
+  return screens === undefined ? trace : { ...trace, screens: decodeDesktopTeachScreens(screens) };
 }
 
 export function decodeTeachTraceList(value: unknown): TeachTraceSummary[] {
   if (!Array.isArray(value)) throw new Error("Invalid recordings.");
   return value.map((item) => {
-    const summary = decodeRecord(item, "recording summary");
-    if (typeof summary.id !== "string" || typeof summary.name !== "string" || typeof summary.stepCount !== "number")
-      throw new Error("Invalid recording summary.");
-    return summary as unknown as TeachTraceSummary;
+    if (!isTeachTraceSummary(item)) throw new Error("Invalid recording summary.");
+    return item;
   });
 }
 
-const CAPTURE_STATES: readonly unknown[] = [
-  "idle",
-  "starting",
-  "capturing",
-  "unsupported",
-  "accessibility_denied",
-  "error",
-];
+const CAPTURE_STATES = ["idle", "starting", "capturing", "unsupported", "accessibility_denied", "error"] as const;
 
 export function decodeTeachCaptureStatus(value: unknown): TeachCaptureStatus {
   const status = decodeRecord(value, "capture status");
-  if (!CAPTURE_STATES.includes(status.state) || typeof status.steps !== "number")
+  if (!isOneOf(CAPTURE_STATES, status.state) || typeof status.steps !== "number")
     throw new Error("Invalid capture status.");
   return {
-    state: status.state as TeachCaptureStatus["state"],
+    state: status.state,
     steps: status.steps,
     ...(typeof status.traceId === "string" ? { traceId: status.traceId } : {}),
     ...(typeof status.reason === "string" ? { reason: status.reason } : {}),

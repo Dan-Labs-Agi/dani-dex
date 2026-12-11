@@ -2,7 +2,7 @@
 
 Triggered by **any** addition, modification, deletion or rename under `apps/auth-api/migrations/`,
 a change to any non-UI file under `apps/auth-api/src/`, or a change to any of the four files that
-decide the deploy order: `.github/workflows/ci.yml`, `scripts/deploy-auth-api.ts`,
+decide the deploy order: `.github/workflows/ci.yml`, `scripts/release/deploy-auth-api.ts`,
 `apps/auth-api/package.json` and `apps/auth-api/wrangler.jsonc`.
 
 The `src/` half is wider than `routes/` and `server/` on purpose: `worker-entry.ts` is the deployed
@@ -15,7 +15,7 @@ hold:**
 
 - `.github/workflows/ci.yml` — "Apply production D1 migrations" runs before the Worker deploy in
   the same job.
-- `scripts/deploy-auth-api.ts` — applies remote D1 migrations, then builds, then runs
+- `scripts/release/deploy-auth-api.ts` — applies remote D1 migrations, then builds, then runs
   `wrangler deploy`. `apps/auth-api/package.json` `deploy` and `deploy:test` are its entrypoints,
   so a change to either can redirect or reorder the whole sequence.
 

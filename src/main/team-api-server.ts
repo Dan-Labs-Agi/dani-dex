@@ -358,13 +358,9 @@ import {
   encodeTeamProtocolV1CurrentEvent,
 } from "@openbot/contracts/team-protocol/v1-adapter";
 import { encodeTeamProtocolV4BaseCurrentEvent } from "@openbot/contracts/team-protocol/v4-base-adapter";
-import { TEAM_LOCAL_PROVIDERS_CAPABILITY } from "@openbot/contracts/team-protocol/v5";
 import { encodeTeamProtocolV5BaseCurrentEvent } from "@openbot/contracts/team-protocol/v5-base-adapter";
-import { TEAM_CURSOR_CLINE_CAPABILITY } from "@openbot/contracts/team-protocol/v6";
 import { encodeTeamProtocolV6BaseCurrentEvent } from "@openbot/contracts/team-protocol/v6-base-adapter";
-import { TEAM_PI_MUSE_CAPABILITY } from "@openbot/contracts/team-protocol/v7";
 import { encodeTeamProtocolV7BaseCurrentEvent } from "@openbot/contracts/team-protocol/v7-base-adapter";
-import { TEAM_OPEN_PROVIDERS_CAPABILITY } from "@openbot/contracts/team-protocol/v8";
 import { encodeTeamProtocolV8BaseCurrentEvent } from "@openbot/contracts/team-protocol/v8-base-adapter";
 import { TEAM_PROTOCOL_V10, type TeamProtocolSupportV10 } from "@openbot/contracts/team-protocol/v10";
 import { VOICE_TRANSCRIPTION_CAPABILITY } from "@openbot/contracts/team-protocol/voice-transcription-v1";
@@ -381,39 +377,181 @@ import { isFixedSourceText, sourceText } from "@openbot/i18n/source";
 import { createOpenBotLogger, toLogValue } from "@openbot/logging";
 import { Cause, Deferred, Effect, Exit, Scope } from "effect";
 import type * as Ws from "ws";
-import { devinSignInPageRelayed } from "../backend/acp-sign-in";
-import { AgentSettingsRefused } from "../backend/agent/agent-settings-refused";
 import { AgentDuplicationFailed, duplicateAgentIntoLayout } from "../backend/agent/duplication-gate";
-import { AgentMemorySelectionError } from "../backend/agent-memory-store";
+import { AgentSettingsRefused } from "../backend/agent/profiles/agent-settings-refused";
 import { AgentThreadLimitError } from "../backend/agent-tasks/agent-tasks";
+import { StoredStateFailure } from "../backend/database/stored-state-effects";
 import { runCauseEffect } from "../backend/effect-boundary";
-import { McpServerError } from "../backend/mcp-server-store";
+import { McpServerError } from "../backend/mcp/mcp-server-store";
 import { perfCount } from "../backend/perf-probe-hooks";
-import { canConfineProcesses } from "../backend/process-confinement";
-import { StoredStateFailure } from "../backend/stored-state-effects";
-import type { TeamChatStore } from "../backend/team-chat-store";
+import { canConfineProcesses } from "../backend/process/process-confinement";
+import { devinSignInPageRelayed } from "../backend/providers/acp/acp-sign-in";
+import { AgentMemorySelectionError } from "../backend/stores/agent-memory-store";
+import type { TeamChatStore } from "../backend/stores/team-chat-store";
 import { agentAccessLevel } from "./agent-access-store";
+import type { WatchRelayTeamApi } from "./integrations/watch-relay-commands";
 import { LifecycleGate } from "./lifecycle-gate";
 import { listenLoopback } from "./listen-loopback";
-import { mcpAccessLevel } from "./mcp-access-store";
+import { mcpAccessLevel } from "./mcp/mcp-access-store";
 import { RemoteScreenError } from "./remote-screen-gateway";
 import { RemoteWorkflowError, remoteCall, toRemoteWorkflowError } from "./remote-service-effects";
-import { createAttachmentSizeCache } from "./team-api/attachment-sizes";
+import { routeAgentAccess } from "./team-api/agents/route-agent-access";
+import { routeAgentActiveQueues } from "./team-api/agents/route-agent-active-queues";
+import {
+  routeAgentAdmin,
+  routeAgentBackupModels,
+  routeAgentBuiltinMemory,
+  routeAgentDefaults,
+  routeAgentFastMode,
+  routeAgentHostSettings,
+  routeAgentNewChat,
+  routeAgentPlanCard,
+  routeAgentSpeed,
+  routeAgentTaskLimit,
+  routeModelSteering,
+} from "./team-api/agents/route-agent-admin";
+import { agentColorsOf, routeAgentColors, visibleAgentColors } from "./team-api/agents/route-agent-colors";
+import { routeAgentFolders } from "./team-api/agents/route-agent-folders";
+import { routeAgentHidden, visibleSnapshot } from "./team-api/agents/route-agent-hidden";
+import { routeAgentImport } from "./team-api/agents/route-agent-import";
+import { routeAgentInstall } from "./team-api/agents/route-agent-install";
+import { routeAgentInstructions } from "./team-api/agents/route-agent-instructions";
+import { routeAgentMemoryPage } from "./team-api/agents/route-agent-memories";
+import { routeAgentMemoryLimit } from "./team-api/agents/route-agent-memory-limit";
+import { routeAgentNotificationLevels } from "./team-api/agents/route-agent-notification-levels";
+import { routeAgentPendingRuntime } from "./team-api/agents/route-agent-pending-runtime";
+import { routeAgentPublish } from "./team-api/agents/route-agent-publish";
+import { routeAgentQueueTask } from "./team-api/agents/route-agent-queue-task";
+import { routeAgentSessionSettings } from "./team-api/agents/route-agent-session-settings";
+import { agentTasksWireSnapshot, routeAgentTasks } from "./team-api/agents/route-agent-tasks";
+import { routeAgentThreadQueue } from "./team-api/agents/route-agent-thread-queue";
+import { routeAgentThreadRequests } from "./team-api/agents/route-agent-thread-requests";
+import {
+  routeAgentArchivedThreads,
+  routeAgentThreadBranches,
+  routeAgentThreadFiles,
+  routeAgentThreadPages,
+  routeAgentThreadReads,
+  routeAgentThreadReplies,
+  routeAgentThreads,
+} from "./team-api/agents/route-agent-threads";
+import { routeAgentUsageLimit } from "./team-api/agents/route-agent-usage-limit";
+import { routeAgentWaits } from "./team-api/agents/route-agent-waits";
+import { routeAgents } from "./team-api/agents/route-agents";
+import { routeLibraryFolders } from "./team-api/agents/route-library-folders";
+import { routeSharedTables } from "./team-api/agents/route-shared-tables";
+import { routeSkillLearning } from "./team-api/agents/route-skill-learning";
+import { routeSkillSuggestionSave } from "./team-api/agents/route-skill-suggestion-save";
+import { routeSkillsAdmin } from "./team-api/agents/route-skills-admin";
+import { routeWorkspaceDirectory } from "./team-api/agents/route-workspace-directory";
 import { isClientUse } from "./team-api/client-use";
+import { hiddenTabTest, routeBrowser, visibleControlState } from "./team-api/computer-use/route-browser";
+import { routeBrowserProfiles } from "./team-api/computer-use/route-browser-profiles";
+import { routeBrowserProxies } from "./team-api/computer-use/route-browser-proxies";
+import { routeBrowsingMemory } from "./team-api/computer-use/route-browsing-memory";
+import { routeClientBrowser } from "./team-api/computer-use/route-client-browser";
+import { routeComputerActivity } from "./team-api/computer-use/route-computer-activity";
+import { routeFocusUse } from "./team-api/computer-use/route-focus-use";
+import { routeRemoteScreen } from "./team-api/computer-use/route-remote-screen";
+import { routeBitwardenConnector } from "./team-api/connectors/route-bitwarden-connector";
+import { routeConnectors } from "./team-api/connectors/route-connectors";
+import { routeGithubSkills } from "./team-api/connectors/route-github-skills";
+import { routeMcpServers } from "./team-api/connectors/route-mcp";
+import { routeMcpAccess } from "./team-api/connectors/route-mcp-access";
+import { routeMcpSignIn } from "./team-api/connectors/route-mcp-sign-in";
+import { routeMcpSignInApp } from "./team-api/connectors/route-mcp-sign-in-app";
+import { routeOnePasswordConnector } from "./team-api/connectors/route-onepassword-connector";
+import { routePasswordManagers } from "./team-api/connectors/route-password-managers";
+import { routeSignInRelay } from "./team-api/connectors/route-sign-in-relay";
+import { routeVault } from "./team-api/connectors/route-vault";
+import { routeVaultImport } from "./team-api/connectors/route-vault-import";
+import { chatColorsOf, routeChatColors, visibleChatColors } from "./team-api/conversation/route-chat-colors";
+import { routeChannelCompactAvailability, routeChatHistory } from "./team-api/conversation/route-chat-history";
+import { routeContextCompact } from "./team-api/conversation/route-context-compact";
+import { routeContextReset } from "./team-api/conversation/route-context-reset";
+import { routeConversationFiles } from "./team-api/conversation/route-conversation-files";
+import { routeConversationUnreadFrom } from "./team-api/conversation/route-conversation-unread-from";
+import { routeFeedbackWithdraw } from "./team-api/conversation/route-feedback-withdraw";
+import { routeMemoryReview } from "./team-api/conversation/route-memory-review";
+import { routeMessageDelete } from "./team-api/conversation/route-message-delete";
+import { routeMessagePins } from "./team-api/conversation/route-message-pins";
+import { routePendingApproval } from "./team-api/conversation/route-pending-approval";
+import { routePendingPrompts } from "./team-api/conversation/route-pending-prompts";
+import { routeRemoteChatContent } from "./team-api/conversation/route-remote-chat-content";
+import { routeSideQuestion } from "./team-api/conversation/route-side-question";
+import { routeSidebarFolders } from "./team-api/conversation/route-sidebar-folders";
+import { routeSidebarPins } from "./team-api/conversation/route-sidebar-pins";
+import { routeThreadMessageSearch } from "./team-api/conversation/route-thread-message-search";
 import type {
   TeamApiMcpNewServerScope,
   TeamApiMcpServerOwners,
   TeamApiOptions,
   TeamApiSidebarLayout,
 } from "./team-api/dependencies";
+import { createAttachmentSizeCache } from "./team-api/files/attachment-sizes";
+import { routeFiles } from "./team-api/files/route-files";
+import { routeStorage } from "./team-api/files/route-storage";
+import { routeHostAdmin } from "./team-api/hosting/route-host-admin";
+import { routeHostAppearance } from "./team-api/hosting/route-host-appearance";
+import { routeHostKeyRotation } from "./team-api/hosting/route-host-key-rotation";
+import { routeHostPersonality } from "./team-api/hosting/route-host-personality";
+import { routeHostRestart } from "./team-api/hosting/route-host-restart";
+import { routeHostSignalHome } from "./team-api/hosting/route-host-signal-home";
+import { routeHostTimezone } from "./team-api/hosting/route-host-timezone";
+import { routeHostTurnLimits } from "./team-api/hosting/route-host-turn-limits";
+import { routeHostUpdate } from "./team-api/hosting/route-host-update";
+import { routeHostVoiceModel } from "./team-api/hosting/route-host-voice-model";
+import { routeHostedSites } from "./team-api/hosting/route-hosted-sites";
+import { routeInstanceTransfer } from "./team-api/hosting/route-instance-transfer";
+import { routeInstanceTransferChunks } from "./team-api/hosting/route-instance-transfer-chunks";
+import { routeLiveActivityPush } from "./team-api/hosting/route-live-activity-push";
+import { routeLocalServers } from "./team-api/hosting/route-local-servers";
+import { routeMachineResources } from "./team-api/hosting/route-machine-resources";
+import { routePushNotifications } from "./team-api/hosting/route-push-notifications";
+import { routeServerAudit } from "./team-api/hosting/route-server-audit";
+import { routeTeam } from "./team-api/hosting/route-team";
+import { routeUsageCredits } from "./team-api/hosting/route-usage-credits";
 import { HttpError } from "./team-api/http-error";
+import { routeChannelFolders } from "./team-api/integrations/route-channel-folders";
+import { routeChannels } from "./team-api/integrations/route-channels";
+import { routeDiscordAccess } from "./team-api/integrations/route-discord-access";
+import { routeWatchRelay } from "./team-api/integrations/route-watch-relay";
+import { routeWhatsAppConnector } from "./team-api/integrations/route-whatsapp-connector";
+import { routeWhatsAppReadOnly } from "./team-api/integrations/route-whatsapp-read-only";
+import { routeWhatsAppStatusReactions } from "./team-api/integrations/route-whatsapp-status-reactions";
+import { routeWhatsAppWorkingMessage } from "./team-api/integrations/route-whatsapp-working-message";
 import {
   agentForPeer,
   hiddenAgentView,
   hiddenProviderAgentIds,
   isPeerHiddenProvider,
   legacyProviderView,
-} from "./team-api/provider-visibility";
+} from "./team-api/providers/provider-visibility";
+import { routeAcpRegistry } from "./team-api/providers/route-acp-registry";
+import { routeCacheExpiryCompaction } from "./team-api/providers/route-cache-expiry-compaction";
+import { routeClaudeCompactWindow } from "./team-api/providers/route-claude-compact-window";
+import { routeClaudeUserSetup } from "./team-api/providers/route-claude-user-setup";
+import { routeCustomAgents } from "./team-api/providers/route-custom-agents";
+import { routeHermesImport } from "./team-api/providers/route-hermes-import";
+import { routeModelVisibility } from "./team-api/providers/route-model-visibility";
+import { routePromptCacheTtl } from "./team-api/providers/route-prompt-cache-ttl";
+import {
+  routeLiveVoiceAccount,
+  routeProviderAccountCode,
+  routeProviderAccountKeys,
+  routeProviderAccountModels,
+  routeProviderAccountPool,
+  routeProviderAccountPoolStrategy,
+  routeProviderAccounts,
+} from "./team-api/providers/route-provider-accounts";
+import { routeProviderDefault } from "./team-api/providers/route-provider-default";
+import { routeProviderDetection } from "./team-api/providers/route-provider-detection";
+import { routeProviderEnvironment } from "./team-api/providers/route-provider-environment";
+import { routeProviderHostSignIn } from "./team-api/providers/route-provider-host-sign-in";
+import { routeProviderSignOut } from "./team-api/providers/route-provider-sign-out";
+import { routeProviderUsageReset } from "./team-api/providers/route-provider-usage-reset";
+import { routeProviderUse } from "./team-api/providers/route-provider-use";
+import { routeProviders } from "./team-api/providers/route-providers";
 import type { RouteOutcome, TeamApiRequestContext } from "./team-api/request-context";
 import {
   bearerToken,
@@ -428,171 +566,35 @@ import {
   requestProtocol,
   stringField,
 } from "./team-api/request-helpers";
-import { routeAcpRegistry } from "./team-api/route-acp-registry";
-import { routeAgentAccess } from "./team-api/route-agent-access";
-import { routeAgentActiveQueues } from "./team-api/route-agent-active-queues";
-import {
-  routeAgentAdmin,
-  routeAgentBackupModels,
-  routeAgentBuiltinMemory,
-  routeAgentDefaults,
-  routeAgentFastMode,
-  routeAgentHostSettings,
-  routeAgentNewChat,
-  routeAgentPlanCard,
-  routeAgentSpeed,
-  routeAgentTaskLimit,
-  routeModelSteering,
-} from "./team-api/route-agent-admin";
-import { agentColorsOf, routeAgentColors, visibleAgentColors } from "./team-api/route-agent-colors";
-import { routeAgentFolders } from "./team-api/route-agent-folders";
-import { routeAgentHidden, visibleSnapshot } from "./team-api/route-agent-hidden";
-import { routeAgentImport } from "./team-api/route-agent-import";
-import { routeAgentInstall } from "./team-api/route-agent-install";
-import { routeAgentInstructions } from "./team-api/route-agent-instructions";
-import { routeAgentMemoryPage } from "./team-api/route-agent-memories";
-import { routeAgentMemoryLimit } from "./team-api/route-agent-memory-limit";
-import { routeAgentNotificationLevels } from "./team-api/route-agent-notification-levels";
-import { routeAgentPendingRuntime } from "./team-api/route-agent-pending-runtime";
-import { routeAgentPublish } from "./team-api/route-agent-publish";
-import { routeAgentQueueTask } from "./team-api/route-agent-queue-task";
-import { routeAgentSessionSettings } from "./team-api/route-agent-session-settings";
-import { agentTasksWireSnapshot, routeAgentTasks } from "./team-api/route-agent-tasks";
-import { routeAgentThreadQueue } from "./team-api/route-agent-thread-queue";
-import { routeAgentThreadRequests } from "./team-api/route-agent-thread-requests";
-import {
-  routeAgentArchivedThreads,
-  routeAgentThreadBranches,
-  routeAgentThreadFiles,
-  routeAgentThreadPages,
-  routeAgentThreadReads,
-  routeAgentThreadReplies,
-  routeAgentThreads,
-} from "./team-api/route-agent-threads";
-import { routeAgentUsageLimit } from "./team-api/route-agent-usage-limit";
-import { routeAgentWaits } from "./team-api/route-agent-waits";
-import { routeAgents } from "./team-api/route-agents";
 import { routeBackgroundProcesses } from "./team-api/route-background-processes";
-import { routeBitwardenConnector } from "./team-api/route-bitwarden-connector";
-import { hiddenTabTest, routeBrowser, visibleControlState } from "./team-api/route-browser";
-import { routeBrowserProfiles } from "./team-api/route-browser-profiles";
-import { routeBrowserProxies } from "./team-api/route-browser-proxies";
-import { routeBrowsingMemory } from "./team-api/route-browsing-memory";
-import { routeCacheExpiryCompaction } from "./team-api/route-cache-expiry-compaction";
-import { routeChannelFolders } from "./team-api/route-channel-folders";
-import { routeChannels } from "./team-api/route-channels";
-import { chatColorsOf, routeChatColors, visibleChatColors } from "./team-api/route-chat-colors";
-import { routeChannelCompactAvailability, routeChatHistory } from "./team-api/route-chat-history";
-import { routeClaudeCompactWindow } from "./team-api/route-claude-compact-window";
-import { routeClaudeUserSetup } from "./team-api/route-claude-user-setup";
-import { routeClientBrowser } from "./team-api/route-client-browser";
-import { routeComputerActivity } from "./team-api/route-computer-activity";
-import { routeConnectors } from "./team-api/route-connectors";
-import { routeContextCompact } from "./team-api/route-context-compact";
-import { routeContextReset } from "./team-api/route-context-reset";
-import { routeConversationFiles } from "./team-api/route-conversation-files";
-import { routeConversationUnreadFrom } from "./team-api/route-conversation-unread-from";
 import { routeCrm } from "./team-api/route-crm";
-import { routeCustomAgents } from "./team-api/route-custom-agents";
 import { routeDirect } from "./team-api/route-direct";
-import { routeDiscordAccess } from "./team-api/route-discord-access";
 import { routeEvents } from "./team-api/route-events";
-import { routeFeedbackWithdraw } from "./team-api/route-feedback-withdraw";
-import { routeFiles } from "./team-api/route-files";
-import { routeFocusUse } from "./team-api/route-focus-use";
-import { routeGithubSkills } from "./team-api/route-github-skills";
-import { routeHermesImport } from "./team-api/route-hermes-import";
-import { routeHostAdmin } from "./team-api/route-host-admin";
-import { routeHostAppearance } from "./team-api/route-host-appearance";
-import { routeHostKeyRotation } from "./team-api/route-host-key-rotation";
-import { routeHostPersonality } from "./team-api/route-host-personality";
-import { routeHostRestart } from "./team-api/route-host-restart";
-import { routeHostSignalHome } from "./team-api/route-host-signal-home";
-import { routeHostTimezone } from "./team-api/route-host-timezone";
-import { routeHostTurnLimits } from "./team-api/route-host-turn-limits";
-import { routeHostUpdate } from "./team-api/route-host-update";
-import { routeHostVoiceModel } from "./team-api/route-host-voice-model";
-import { routeHostedSites } from "./team-api/route-hosted-sites";
-import { routeInstanceTransfer } from "./team-api/route-instance-transfer";
-import { routeInstanceTransferChunks } from "./team-api/route-instance-transfer-chunks";
-import { routeLibraryFolders } from "./team-api/route-library-folders";
-import { routeLiveActivityPush } from "./team-api/route-live-activity-push";
 import { liveVoiceWireEvent, routeLiveVoice, TeamLiveVoiceSessions } from "./team-api/route-live-voice";
-import { routeLocalServers } from "./team-api/route-local-servers";
-import { routeMachineResources } from "./team-api/route-machine-resources";
-import { routeMcpServers } from "./team-api/route-mcp";
-import { routeMcpAccess } from "./team-api/route-mcp-access";
-import { routeMcpSignIn } from "./team-api/route-mcp-sign-in";
-import { routeMcpSignInApp } from "./team-api/route-mcp-sign-in-app";
 import { routeMediaApprovalChoice } from "./team-api/route-media-approval-choice";
 import { routeMediaApprovalCredits } from "./team-api/route-media-approval-credits";
-import { routeMemoryReview } from "./team-api/route-memory-review";
-import { routeMessageDelete } from "./team-api/route-message-delete";
-import { routeMessagePins } from "./team-api/route-message-pins";
-import { routeModelVisibility } from "./team-api/route-model-visibility";
-import { routeOnePasswordConnector } from "./team-api/route-onepassword-connector";
-import { routePasswordManagers } from "./team-api/route-password-managers";
-import { routePendingApproval } from "./team-api/route-pending-approval";
-import { routePendingPrompts } from "./team-api/route-pending-prompts";
 import { routePhoneFeedback } from "./team-api/route-phone-feedback";
-import { routePromptCacheTtl } from "./team-api/route-prompt-cache-ttl";
-import {
-  routeLiveVoiceAccount,
-  routeProviderAccountCode,
-  routeProviderAccountKeys,
-  routeProviderAccountModels,
-  routeProviderAccountPool,
-  routeProviderAccountPoolStrategy,
-  routeProviderAccounts,
-} from "./team-api/route-provider-accounts";
-import { routeProviderDefault } from "./team-api/route-provider-default";
-import { routeProviderDetection } from "./team-api/route-provider-detection";
-import { routeProviderEnvironment } from "./team-api/route-provider-environment";
-import { routeProviderHostSignIn } from "./team-api/route-provider-host-sign-in";
-import { routeProviderSignOut } from "./team-api/route-provider-sign-out";
-import { routeProviderUsageReset } from "./team-api/route-provider-usage-reset";
-import { routeProviderUse } from "./team-api/route-provider-use";
-import { routeProviders } from "./team-api/route-providers";
-import { routePushNotifications } from "./team-api/route-push-notifications";
-import { routeRemoteChatContent } from "./team-api/route-remote-chat-content";
-import { routeRemoteScreen } from "./team-api/route-remote-screen";
-import { routeRoutineFlows } from "./team-api/route-routine-flows";
-import { routeRoutinePauseReasons } from "./team-api/route-routine-pause-reasons";
-import { routeRoutineResults } from "./team-api/route-routine-results";
-import { routeRoutineRunCommand } from "./team-api/route-routine-run-command";
-import { routeRoutineRunPlace } from "./team-api/route-routine-run-place";
-import { routeRoutinesOnce } from "./team-api/route-routines-once";
-import { routeServerAudit } from "./team-api/route-server-audit";
-import { routeSharedTables } from "./team-api/route-shared-tables";
-import { routeSideQuestion } from "./team-api/route-side-question";
-import { routeSidebarFolders } from "./team-api/route-sidebar-folders";
-import { routeSidebarPins } from "./team-api/route-sidebar-pins";
-import { routeSignInRelay } from "./team-api/route-sign-in-relay";
-import { routeSkillLearning } from "./team-api/route-skill-learning";
-import { routeSkillSuggestionSave } from "./team-api/route-skill-suggestion-save";
-import { routeSkillsAdmin } from "./team-api/route-skills-admin";
-import { routeStorage } from "./team-api/route-storage";
-import { routeTeam } from "./team-api/route-team";
-import { routeThreadMessageSearch } from "./team-api/route-thread-message-search";
-import { routeUsageCredits } from "./team-api/route-usage-credits";
-import { routeVault } from "./team-api/route-vault";
-import { routeVaultImport } from "./team-api/route-vault-import";
 import { routeVoiceTranscription } from "./team-api/route-voice-transcription";
-import { routeWatchRelay } from "./team-api/route-watch-relay";
-import { routeWhatsAppConnector } from "./team-api/route-whatsapp-connector";
-import { routeWhatsAppReadOnly } from "./team-api/route-whatsapp-read-only";
-import { routeWhatsAppStatusReactions } from "./team-api/route-whatsapp-status-reactions";
-import { routeWhatsAppWorkingMessage } from "./team-api/route-whatsapp-working-message";
-import { routeWorkflowFolders } from "./team-api/route-workflow-folders";
-import { routeWorkflows } from "./team-api/route-workflows";
-import { routeWorkspaceDirectory } from "./team-api/route-workspace-directory";
-import { type TeamSyncViewer, teamSyncCollections, teamSyncViewerKey } from "./team-api/sync-collections";
-import { SyncHub } from "./team-api/sync-hub";
-import { type TeamSyncLogBody, type TeamSyncLogSources, teamSyncLogs, teamSyncPageMetas } from "./team-api/sync-logs";
+import { type TeamSyncViewer, teamSyncCollections, teamSyncViewerKey } from "./team-api/sync/sync-collections";
+import { SyncHub } from "./team-api/sync/sync-hub";
+import {
+  type TeamSyncLogBody,
+  type TeamSyncLogSources,
+  teamSyncLogs,
+  teamSyncPageMetas,
+} from "./team-api/sync/sync-logs";
 import { WorkflowPresenceRelay, type WorkflowPresenceSeat } from "./team-api/workflow-presence-relay";
 import { visibleWorkflowIds, workflowVisibleTo } from "./team-api/workflow-visibility";
+import { routeRoutineFlows } from "./team-api/workflows/route-routine-flows";
+import { routeRoutinePauseReasons } from "./team-api/workflows/route-routine-pause-reasons";
+import { routeRoutineResults } from "./team-api/workflows/route-routine-results";
+import { routeRoutineRunCommand } from "./team-api/workflows/route-routine-run-command";
+import { routeRoutineRunPlace } from "./team-api/workflows/route-routine-run-place";
+import { routeRoutinesOnce } from "./team-api/workflows/route-routines-once";
+import { routeWorkflowFolders } from "./team-api/workflows/route-workflow-folders";
+import { routeWorkflows } from "./team-api/workflows/route-workflows";
+import { eventEncodingKey, eventProtocol } from "./team-event-encoding";
 import { TeamStoreError } from "./team-store";
-import type { WatchRelayTeamApi } from "./watch-relay-commands";
 
 const EVENT_PAYLOAD_LIMIT = 256 * 1_024;
 const TYPING_TIMEOUT_MS = 5_000;
@@ -3616,47 +3618,6 @@ function syncChanges(event: AgentEvent): readonly SyncChange[] {
     default:
       return [];
   }
-}
-
-function eventProtocol(capabilities: ReadonlySet<string>): 1 | 4 | 5 | 6 | 7 | 8 {
-  if (capabilities.has(TEAM_OPEN_PROVIDERS_CAPABILITY)) return 8;
-  if (capabilities.has(TEAM_PI_MUSE_CAPABILITY)) return 7;
-  if (capabilities.has(TEAM_CURSOR_CLINE_CAPABILITY)) return 6;
-  return capabilities.has(TEAM_LOCAL_PROVIDERS_CAPABILITY) ? 5 : capabilities.has("opencode") ? 4 : 1;
-}
-
-const EVENT_ENCODING_CAPABILITIES = [
-  TEAM_REASONING_EFFORTS_CAPABILITY,
-  "browser-secret-handoff",
-  BROWSER_SIGN_IN_CAPABILITY,
-  BROWSER_VAULT_SKIP_CAPABILITY,
-  TEAM_CONTEXT_USAGE_CAPABILITY,
-  AGENT_BACKGROUND_WORK_CAPABILITY,
-  TEAM_USAGE_GROUPS_CAPABILITY,
-  TEAM_USAGE_READ_FAILED_CAPABILITY,
-  TEAM_USAGE_TERTIARY_CAPABILITY,
-  AGENT_PENDING_RUNTIME_CAPABILITY,
-  TEAM_UI_BLOCKS_CAPABILITY,
-  TEAM_SUBAGENTS_CAPABILITY,
-  TEAM_PROMPT_MULTI_SELECT_CAPABILITY,
-  TEAM_VIDEO_GENERATION_CAPABILITY,
-  TEAM_MEMORY_CHANGES_CAPABILITY,
-  TEAM_UI_BLOCK_AUTO_ANSWER_CAPABILITY,
-  TEAM_UI_BLOCK_VAULT_CAPABILITY,
-  TEAM_UI_BLOCK_LOCATION_CAPABILITY,
-  TEAM_NEAR_PAYMENT_CAPABILITY,
-  SKILL_LEARNING_CAPABILITY,
-  TEAM_PROMPT_DETAIL_CAPABILITY,
-  QUEUE_HOLD_CAPABILITY,
-  QUEUE_HOLD_SIGN_IN_CAPABILITY,
-  AGENT_ERROR_LINK_CAPABILITY,
-  TEAM_ATTACHMENT_DIMENSIONS_CAPABILITY,
-];
-
-function eventEncodingKey(capabilities: ReadonlySet<string>, options: { preserveSemanticTags?: boolean }): string {
-  let key = `${eventProtocol(capabilities)}:${options.preserveSemanticTags === true}:`;
-  for (const capability of EVENT_ENCODING_CAPABILITIES) key += capabilities.has(capability) ? "1" : "0";
-  return key;
 }
 
 function isLegacyConversationClient(connection: EventClientState): boolean {

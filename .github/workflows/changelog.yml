@@ -52,4 +52,4 @@ jobs:
         shell: bash
         run: |
           find changelog.d -name '*.md' ! -path changelog.d/README.md -print0 |
-            xargs -0 -r bun scripts/check-release-notes.ts --fragments
+            xargs -0 -r bun scripts/checks/check-release-notes.ts --fragments

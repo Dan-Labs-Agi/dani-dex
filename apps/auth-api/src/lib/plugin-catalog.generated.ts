@@ -1,7 +1,7 @@
 /**
  * Plugin catalog served by the Account Worker.
  *
- * Generated from marketplace/plugin-catalog/ by scripts/build-plugin-catalog.ts.
+ * Generated from marketplace/plugin-catalog/ by scripts/build/build-plugin-catalog.ts.
  * Do not edit by hand.
  */
 

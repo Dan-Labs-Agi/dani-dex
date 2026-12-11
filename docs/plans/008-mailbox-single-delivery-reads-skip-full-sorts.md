@@ -6,7 +6,7 @@
 > improvise. When done, set the state of this plan in `docs/plans/README.md`.
 >
 > **Drift check (run first)**:
-> `git diff --stat ac4880d86..HEAD -- src/backend/mailbox-store.ts scripts/mailbox-queue-scale-e2e.ts`
+> `git diff --stat ac4880d86..HEAD -- src/backend/stores/mailbox-store.ts scripts/e2e/messaging/mailbox-queue-scale-e2e.ts`
 > If a file changed, compare the "Current state" excerpts with the live code.
 > On a mismatch, STOP.
 
@@ -21,7 +21,7 @@
 
 ## Why this matters
 
-`MailboxStore` (`src/backend/mailbox-store.ts`) keeps every message and every
+`MailboxStore` (`src/backend/stores/mailbox-store.ts`) keeps every message and every
 delivery of the profile in two arrays, and never removes completed rows. A
 profile with a long history has thousands of each. PR #2266 made the queue list
 (`listQueue`) index the messages once per read. The reads of **one** delivery
@@ -50,7 +50,7 @@ There is no persistent index, so the 18 places that assign
 
 ## Current state
 
-`src/backend/mailbox-store.ts` (2699 lines):
+`src/backend/stores/mailbox-store.ts` (2699 lines):
 
 - Lines 2241-2250:
   ```ts
@@ -94,7 +94,7 @@ There is no persistent index, so the 18 places that assign
   ...
   .map((delivery) => this.#publicDelivery(delivery, positions, this.#requireMessage(delivery.messageId, messages)))
   ```
-- `scripts/mailbox-queue-scale-e2e.ts` (153 lines): seeds 10,000 messages
+- `scripts/e2e/messaging/mailbox-queue-scale-e2e.ts` (153 lines): seeds 10,000 messages
   through the real `MailboxStore` and `OpenBotDatabase` on a temporary profile;
   2,000 deliveries go to `agent-a`, the first 1,000 are completed. It checks
   `listQueue` positions and times `listQueue` + `senderAgentIdsForRecipient`
@@ -105,19 +105,19 @@ There is no persistent index, so the 18 places that assign
 | Purpose | Command | Expected on success |
 |---------|---------|---------------------|
 | Install (fresh worktree only) | `bun install --frozen-lockfile` | exit 0 |
-| Scale E2E | `bun scripts/mailbox-queue-scale-e2e.ts` | `PASS: ...`, exit 0 |
-| Incremental persist E2E (neighbor) | `bun scripts/mailbox-incremental-persist-e2e.ts` | exit 0 |
-| Related tests | `bun run test:related -- src/backend/mailbox-store.ts` | exit 0 |
+| Scale E2E | `bun scripts/e2e/messaging/mailbox-queue-scale-e2e.ts` | `PASS: ...`, exit 0 |
+| Incremental persist E2E (neighbor) | `bun scripts/e2e/messaging/mailbox-incremental-persist-e2e.ts` | exit 0 |
+| Related tests | `bun run test:related -- src/backend/stores/mailbox-store.ts` | exit 0 |
 | Typecheck | `bun run typecheck:node` | exit 0 |
-| Lint changed files | `biome check --write --max-diagnostics=none src/backend/mailbox-store.ts scripts/mailbox-queue-scale-e2e.ts` | exit 0 |
+| Lint changed files | `biome check --write --max-diagnostics=none src/backend/stores/mailbox-store.ts scripts/e2e/messaging/mailbox-queue-scale-e2e.ts` | exit 0 |
 
 Do not run `bun run typecheck`, builds or full suites.
 
 ## Scope
 
 **In scope**:
-- `src/backend/mailbox-store.ts` (private helpers and the read methods named above)
-- `scripts/mailbox-queue-scale-e2e.ts` (new checks and timings)
+- `src/backend/stores/mailbox-store.ts` (private helpers and the read methods named above)
+- `scripts/e2e/messaging/mailbox-queue-scale-e2e.ts` (new checks and timings)
 - `changelog.d/<branch>.md` (create)
 
 **Out of scope**:
@@ -140,7 +140,7 @@ Do not run `bun run typecheck`, builds or full suites.
 
 ### Step 1: Add checks and timings to the scale E2E
 
-In `scripts/mailbox-queue-scale-e2e.ts`:
+In `scripts/e2e/messaging/mailbox-queue-scale-e2e.ts`:
 
 1. Add a function `checkDeliveryReads(mailbox, seeded)`:
    - For 5 queued deliveries (indexes `COMPLETED`, `COMPLETED + 1`,
@@ -164,7 +164,7 @@ In `scripts/mailbox-queue-scale-e2e.ts`:
    `timing.findDeliveriesByTurnMs`.
 3. Update the header comment to name the new reads.
 
-**Verify**: `bun scripts/mailbox-queue-scale-e2e.ts` → `PASS`, exit 0. Copy the
+**Verify**: `bun scripts/e2e/messaging/mailbox-queue-scale-e2e.ts` → `PASS`, exit 0. Copy the
 report to `/tmp/mailbox-scale-before.json` (outside the repository) as the baseline.
 If a correctness check fails before Step 2, STOP: that is a real bug to report.
 
@@ -194,7 +194,7 @@ In `mailbox-store.ts`:
    `this.#requireMessage(delivery.messageId, messages)` and pass `positions` and
    the message to `#publicDelivery`.
 
-**Verify**: `bun run typecheck:node` → exit 0. `bun scripts/mailbox-queue-scale-e2e.ts` → `PASS`.
+**Verify**: `bun run typecheck:node` → exit 0. `bun scripts/e2e/messaging/mailbox-queue-scale-e2e.ts` → `PASS`.
 
 ### Step 3: Index once in the list reads
 
@@ -213,21 +213,21 @@ In `mailbox-store.ts`:
 
 **Verify**:
 - `bun run typecheck:node` → exit 0.
-- `bun scripts/mailbox-queue-scale-e2e.ts` → `PASS`. Compare with
+- `bun scripts/e2e/messaging/mailbox-queue-scale-e2e.ts` → `PASS`. Compare with
   `/tmp/mailbox-scale-before.json`: `getDeliveryMs` and `findDeliveriesByTurnMs`
   must be lower. Record both reports' numbers for the PR body.
-- `bun scripts/mailbox-incremental-persist-e2e.ts` → exit 0.
-- `bun run test:related -- src/backend/mailbox-store.ts` → exit 0.
+- `bun scripts/e2e/messaging/mailbox-incremental-persist-e2e.ts` → exit 0.
+- `bun run test:related -- src/backend/stores/mailbox-store.ts` → exit 0.
 
 ### Step 4: Lint and release note
 
-`biome check --write --max-diagnostics=none src/backend/mailbox-store.ts scripts/mailbox-queue-scale-e2e.ts` → exit 0.
+`biome check --write --max-diagnostics=none src/backend/stores/mailbox-store.ts scripts/e2e/messaging/mailbox-queue-scale-e2e.ts` → exit 0.
 Create `changelog.d/<branch>.md` with one `### Changed` item, for example:
 "Agents with a long message history start queued work faster."
 
 ## Test plan
 
-- `scripts/mailbox-queue-scale-e2e.ts` runs the real store and SQLite on a
+- `scripts/e2e/messaging/mailbox-queue-scale-e2e.ts` runs the real store and SQLite on a
   temporary profile. New checks prove that one-delivery reads give the same
   position as the queue list, that completed deliveries have no position, and
   that the turn and unresolved reads return the right rows. New timings show
@@ -236,10 +236,10 @@ Create `changelog.d/<branch>.md` with one `### Changed` item, for example:
 
 ## Done criteria
 
-- [ ] `bun scripts/mailbox-queue-scale-e2e.ts` exits 0, and the report has the three new timings
+- [ ] `bun scripts/e2e/messaging/mailbox-queue-scale-e2e.ts` exits 0, and the report has the three new timings
 - [ ] The new `getDeliveryMs` is lower than in the Step 1 baseline
 - [ ] `bun run typecheck:node` exits 0
-- [ ] `grep -n "positions = this.#queuedPositions()" src/backend/mailbox-store.ts` shows no default argument in `#publicDelivery`
+- [ ] `grep -n "positions = this.#queuedPositions()" src/backend/stores/mailbox-store.ts` shows no default argument in `#publicDelivery`
 - [ ] `git status` shows only the in-scope files
 - [ ] `docs/plans/README.md` state for 008 is updated
 

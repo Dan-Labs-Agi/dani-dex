@@ -3,12 +3,15 @@
 // Remote pairing + remote desktop control plane for Dani Dex.
 // Implements the contracts the existing client uses (mobile-connect, remote sessions,
 // signal relay). Media and control run peer to peer over WebRTC; this only signals.
+import { type DynamicRecord, isDynamicRecord } from "@openbot/contracts/runtime-values";
+import { SIGNAL_PROTOCOL_VERSION, type SignalServerMessage } from "@openbot/contracts/signal-protocol/messages";
+import { SLACK_ROUTE_AUDIENCE, SLACK_ROUTE_TTL_SECONDS } from "@openbot/contracts/signal-protocol/slack-route";
+import { handleSlack, listSlackTeams, type SlackEnv, slackError, slackUnavailable } from "./slack";
+import { SlackRelay } from "./slack-relay";
 import { iceServers as turnIceServers } from "./turn";
 
-export interface REnv {
-  DB: D1Database;
+export interface REnv extends SlackEnv {
   REMOTE_TICKET_PRIVATE_JWK: string;
-  SIGNAL: DurableObjectNamespace;
   CF_TURN_KEY_ID?: string;
   CF_TURN_API_TOKEN?: string;
   TURN_STATIC_USERNAME?: string;
@@ -82,11 +85,12 @@ export async function signJwt(
   env: REnv,
   claims: { [key: string]: unknown },
   ttlSec: number,
+  audience = TICKET_AUD,
 ): Promise<{ jwt: string; exp: number }> {
   const iat = now();
   const exp = iat + ttlSec;
   const head = b64u(enc.encode(JSON.stringify({ alg: "ES256", typ: "JWT", kid: KID })));
-  const body = b64u(enc.encode(JSON.stringify({ ...claims, aud: TICKET_AUD, jti: crypto.randomUUID(), iat, exp })));
+  const body = b64u(enc.encode(JSON.stringify({ ...claims, aud: audience, jti: crypto.randomUUID(), iat, exp })));
   const sig = await crypto.subtle.sign(
     { name: "ECDSA", hash: "SHA-256" },
     await privKey(env),
@@ -97,9 +101,10 @@ export async function signJwt(
 export async function verifyJwt(
   env: { REMOTE_TICKET_PRIVATE_JWK: string },
   token: string,
+  audience = TICKET_AUD,
 ): Promise<Record<string, any> | null> {
-  const [h, b, s] = token.split(".");
-  if (!h || !b || !s) return null;
+  const [h, b, s, extra] = token.split(".");
+  if (!h || !b || !s || extra !== undefined) return null;
   try {
     const ok = await crypto.subtle.verify(
       { name: "ECDSA", hash: "SHA-256" },
@@ -109,7 +114,7 @@ export async function verifyJwt(
     );
     if (!ok) return null;
     const c = JSON.parse(new TextDecoder().decode(unb64u(b)));
-    if (c.aud !== TICKET_AUD || c.exp < now()) return null;
+    if (c.aud !== audience || typeof c.exp !== "number" || c.exp <= now()) return null;
     return c;
   } catch {
     return null;
@@ -134,6 +139,28 @@ async function hostByMachineToken(env: REnv, hostId: string, token: unknown) {
   if (!h?.machine_token_hash || h.machine_token_hash !== (await sha256(token))) return null;
   return h;
 }
+const remoteError = (status: number, code: string, message: string) => json({ error: { code, message } }, status);
+
+export async function sessionAccess(
+  env: { DB: D1Database },
+  hostId: string,
+  uid: string,
+): Promise<{ membershipId: string; role: "owner" | "admin" | "member" } | null> {
+  const host = await env.DB.prepare("SELECT user_id, membership_id FROM remote_hosts WHERE host_id=?")
+    .bind(hostId)
+    .first<any>();
+  if (!host) return null;
+  if (host.user_id === uid) return { membershipId: host.membership_id, role: "owner" };
+  const member = await env.DB.prepare(
+    "SELECT membership_id, role FROM remote_members WHERE host_id=? AND user_id=? AND status='active'",
+  )
+    .bind(hostId, uid)
+    .first<any>()
+    .catch(() => null);
+  if (!member || (member.role !== "admin" && member.role !== "member")) return null;
+  return { membershipId: member.membership_id, role: member.role };
+}
+
 const signalUrl = (hostId: string) =>
   `wss://auth.dani.danlab.dev/v1/signal?host=${encodeURIComponent(hostId.toLowerCase())}`;
 
@@ -145,6 +172,8 @@ export async function handleRemote(
   uid: string | null,
   bearer: string,
 ): Promise<Response | null> {
+  const slackResponse = await handleSlack(req, env, url, uid);
+  if (slackResponse) return slackResponse;
   const p = url.pathname;
   const m = req.method;
   const body = async (): Promise<any> => {
@@ -161,6 +190,34 @@ export async function handleRemote(
     const host = (url.searchParams.get("host") || "").toLowerCase();
     if (!HOST_ID.test(host)) return json({ error: "bad_host" }, 400);
     return env.SIGNAL.get(env.SIGNAL.idFromName(host)).fetch(req);
+  }
+
+  if (m === "POST" && /^\/v2\/remote\/hosts\/[A-Za-z0-9-]{1,128}\/ingress-tickets\/?$/u.test(p))
+    return new Response(null, { status: 405 });
+
+  const slack = p.match(/^\/v2\/remote\/hosts\/([a-zA-Z0-9-]{1,128})\/(slack-route|slack-disconnect)\/?$/u);
+  if (slack && m === "POST") {
+    try {
+      const input = await req.json().catch(() => null);
+      if (!isDynamicRecord(input)) return slackError(400, "invalid_slack_request", "The Slack request is invalid.");
+      const host = await hostByMachineToken(env, slack[1], input.machineToken);
+      if (!host) return slackError(401, "unauthorized", "The server credential is not valid.");
+      const hostId = host.host_id;
+      if (typeof hostId !== "string") return slackUnavailable();
+      if (slack[2] === "slack-route") {
+        const teams = await listSlackTeams(env.DB, hostId);
+        const { jwt } = await signJwt(env, { hid: hostId, teams }, SLACK_ROUTE_TTL_SECONDS, SLACK_ROUTE_AUDIENCE);
+        return json({ ticket: jwt, teams: teams.map(({ id }) => id) });
+      }
+      if (typeof input.teamId !== "string" || !/^[A-Z0-9]{1,32}$/u.test(input.teamId))
+        return slackError(400, "invalid_slack_request", "The Slack workspace is not valid.");
+      await env.DB.prepare("DELETE FROM slack_workspace_routes WHERE host_id = ? AND team_id = ?")
+        .bind(hostId, input.teamId)
+        .run();
+      return new Response(null, { status: 204 });
+    } catch {
+      return slackUnavailable();
+    }
   }
 
   // Unauthenticated, ticket based.
@@ -472,41 +529,43 @@ export async function handleRemote(
 
   if ((p === "/v2/remote/sessions" || p === "/v2/remote/sessions/") && m === "POST") {
     const b = await body();
-    const h = await env.DB.prepare("SELECT host_id FROM remote_hosts WHERE host_id=? AND user_id=?")
-      .bind(String(b.hostId || "").toLowerCase(), uid)
-      .first<any>();
-    if (!h) return json({ error: "host_not_found" }, 404);
+    const hostId = String(b.hostId || "").toLowerCase();
+    if (!(await sessionAccess(env, hostId, uid)))
+      return remoteError(404, "host_not_found", "This server is not available to you.");
     const id = crypto.randomUUID();
     const exp = Date.now() + SESSION_MS;
     await env.DB.prepare("INSERT INTO remote_sessions(id,host_id,user_id,expires_at) VALUES(?,?,?,?)")
-      .bind(id, h.host_id, uid, exp)
+      .bind(id, hostId, uid, exp)
       .run();
-    return json({ sessionId: id, hostId: h.host_id, expiresAt: exp });
+    return json({ sessionId: id, hostId, expiresAt: exp });
   }
   r = p.match(/^\/v2\/remote\/sessions\/([^/]+)\/(ticket|end)\/?$/);
   if (r && m === "POST") {
     const s = await env.DB.prepare(
-      "SELECT rs.*,h.membership_id,h.auth_epoch FROM remote_sessions rs JOIN remote_hosts h ON h.host_id=rs.host_id WHERE rs.id=? AND rs.user_id=?",
+      "SELECT rs.*,h.auth_epoch FROM remote_sessions rs JOIN remote_hosts h ON h.host_id=rs.host_id WHERE rs.id=? AND rs.user_id=?",
     )
       .bind(r[1], uid)
       .first<any>();
-    if (!s) return json({ error: "session_not_found" }, 404);
+    if (!s) return remoteError(404, "session_not_found", "The remote session was not found.");
     if (r[2] === "end") {
       await env.DB.prepare("UPDATE remote_sessions SET ended=1 WHERE id=?").bind(s.id).run();
       return json({ ok: true });
     }
-    if (s.ended || s.expires_at < Date.now()) return json({ error: "session_ended" }, 410);
+    if (s.ended || s.expires_at < Date.now())
+      return remoteError(403, "session_inactive", "The remote session is not active.");
+    const access = await sessionAccess(env, s.host_id, uid);
+    if (!access) return remoteError(403, "membership_inactive", "You no longer have access to this server.");
     const b = await body();
     if (typeof b.clientPublicKey !== "string" || !b.clientPublicKey)
-      return json({ error: "client_public_key_required" }, 400);
+      return remoteError(400, "client_public_key_required", "The client public key is required.");
     const { jwt, exp } = await signJwt(
       env,
       {
         sessionId: s.id,
         hostId: s.host_id,
         userId: uid,
-        membershipId: s.membership_id,
-        role: "owner",
+        membershipId: access.membershipId,
+        role: access.role,
         authEpoch: s.auth_epoch,
         protocolMinimum: 2,
         protocolMaximum: 2,
@@ -526,18 +585,22 @@ export class SignalRoom {
   host: Peer | null = null;
   clients = new Map<string, Peer>();
   waiting = new Set<Peer>();
+  readonly #slack = new SlackRelay();
   constructor(
     _s: DurableObjectState,
     readonly env: REnv,
   ) {}
 
   async fetch(req: Request): Promise<Response> {
+    const url = new URL(req.url);
+    if (url.pathname === "/internal/slack" && req.method === "POST") return this.#slack.deliver(req, url);
     if (req.headers.get("upgrade") !== "websocket") return new Response("expected websocket", { status: 426 });
     const pair = new WebSocketPair();
     const [client, server] = [pair[0], pair[1]];
     server.accept();
     let me: Peer | null = null;
-    let role: "host" | "client" | null = null;
+    let role: "host" | "client" | "ingress" | null = null;
+    let authenticating = false;
     server.addEventListener("message", async (ev) => {
       if (typeof ev.data !== "string" || ev.data.length > 64 * 1024) return;
       let msg: any;
@@ -546,7 +609,40 @@ export class SignalRoom {
       } catch {
         return;
       }
+      if (!isDynamicRecord(msg)) return;
+      if (role === "ingress") {
+        this.#slack.receive(server, msg);
+        return;
+      }
+      if (msg.type === "hello" && msg.peer === "ingress") {
+        if (role || authenticating) return;
+        authenticating = true;
+        try {
+          const ready = await this.#authenticateSlackIngress(url, msg);
+          if (!ready || server.readyState !== 1) {
+            server.close(1008, "auth");
+            return;
+          }
+          role = "ingress";
+          this.#slack.connect({ socket: server, hostId: ready.hostId, epoch: ready.epoch, teams: ready.teams });
+          const frame: SignalServerMessage = {
+            type: "ready",
+            version: SIGNAL_PROTOCOL_VERSION,
+            connectionId: null,
+            resumeToken: ready.resumeToken,
+            iceServers: [],
+            capabilities: [],
+          };
+          server.send(JSON.stringify(frame));
+        } catch {
+          this.#slack.disconnect(server);
+          server.close(1011, "unavailable");
+        }
+        return;
+      }
+      if (authenticating) return;
       if (msg.type === "hello") {
+        if (msg.peer !== "host" && msg.peer !== "client") return;
         const c = await verifyJwt(this.env, String(msg.token || ""));
         if (!c || (msg.peer === "host") !== (c.role === "host")) {
           this.err(server, "authentication_required", "Invalid or expired ticket.");
@@ -626,14 +722,15 @@ export class SignalRoom {
         return;
       }
       const relay = ["offer", "answer", "ice-candidate", "ice-restart", "disconnect"];
-      if (!relay.includes(msg.type)) return;
+      if (typeof msg.type !== "string" || !relay.includes(msg.type)) return;
       if (role === "client") this.host?.ws.send(JSON.stringify({ ...msg, connectionId: me.connectionId }));
-      else {
+      else if (typeof msg.connectionId === "string") {
         const t = this.clients.get(msg.connectionId);
         t?.ws.send(JSON.stringify(msg));
       }
     });
     const gone = () => {
+      this.#slack.disconnect(server);
       if (!me) return;
       if (role === "host" && this.host === me) this.host = null;
       if (role === "client" && me.connectionId) {
@@ -645,6 +742,36 @@ export class SignalRoom {
     server.addEventListener("close", gone);
     server.addEventListener("error", gone);
     return new Response(null, { status: 101, webSocket: client });
+  }
+  async #authenticateSlackIngress(url: URL, hello: DynamicRecord) {
+    const hostId = url.searchParams.get("host")?.toLowerCase();
+    if (
+      !hostId ||
+      hello.version !== SIGNAL_PROTOCOL_VERSION ||
+      typeof hello.token !== "string" ||
+      typeof hello.slackRoute !== "string"
+    )
+      return null;
+    const host = await verifyJwt(this.env, hello.token);
+    if (host?.role !== "host" || host.hostId !== hostId) return null;
+    const route = await verifyJwt(this.env, hello.slackRoute, SLACK_ROUTE_AUDIENCE);
+    if (!route || route.hid !== hostId || !Array.isArray(route.teams)) return null;
+    const current = await this.env.DB.prepare("SELECT user_id, auth_epoch FROM remote_hosts WHERE host_id = ?")
+      .bind(hostId)
+      .first<{ user_id: string; auth_epoch: number }>();
+    if (!current || current.user_id !== host.userId || current.auth_epoch !== host.authEpoch) return null;
+    const linkedTeams: unknown[] = route.teams;
+    const teams = (await listSlackTeams(this.env.DB, hostId)).filter((team) =>
+      linkedTeams.some(
+        (linked) =>
+          isDynamicRecord(linked) &&
+          linked.id === team.id &&
+          linked.appId === team.appId &&
+          linked.linkedAt === team.linkedAt,
+      ),
+    );
+    const { jwt: resumeToken } = await signJwt(this.env, host, 600);
+    return { hostId, epoch: current.auth_epoch, teams, resumeToken };
   }
   err(ws: WebSocket, code: string, message: string) {
     ws.send(JSON.stringify({ type: "error", version: 1, code, message }));

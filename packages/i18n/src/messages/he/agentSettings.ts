@@ -104,6 +104,14 @@ export const messages = {
   "agentSettings.backupModels.withProvider": "{model} · {provider}",
   "agentSettings.backupModels.note":
     "כשמגבלת שימוש עוצרת את {name} אחרי שהתחיל לעבוד, {name} ממשיך באותה עבודה במודל הזמין הראשון לפי הסדר. הוא חוזר ל-{model} כשהמגבלה מסתיימת, או 10 דקות אחרי שגיאת ספק.",
+  "agentSettings.slack.title": "Slack",
+  "agentSettings.slack.name": "שם ב-Slack: {name}",
+  "agentSettings.slack.sameName": "הסוכן מופיע ב-Slack באותו שם כמו כאן.",
+  "agentSettings.slack.state.off": "עדיין לא נוסף ל-Slack.",
+  "agentSettings.slack.state.pending": "ממתין להשלמת ההוספה ב-Slack.",
+  "agentSettings.slack.state.connected": "נוסף ל-Slack.",
+  "agentSettings.slack.add": "הוספה ל-Slack",
+  "agentSettings.slack.remove": "הסרה מ-Slack",
   "agentSettings.groups.brain": "מוח",
   "agentSettings.groups.knows": "יודע",
   "agentSettings.groups.does": "עושה",
@@ -137,6 +145,8 @@ export const messages = {
   "agentSettings.avatar.color": "צבע",
   "agentSettings.avatar.colorLabel": "צבע האווטאר",
   "agentSettings.avatar.autoColor": "צבע אווטאר אוטומטי",
+  "agentSettings.hermes.switched":
+    "הסוכן הזה השתמש ב-{provider}, שכבר לא פועל באופן עצמאי. כעת הכול פועל דרך Dani, ולכן הסוכן הועבר ל-Dani Proxy. אפשר לבחור מודל אחר למטה.",
   "agentSettings.avatar.autoInitial": "א",
   "agentSettings.avatar.hueColor": "צבע אווטאר {hue}",
   "agentSettings.avatar.saveFailed": "לא ניתן לשמור את האווטאר של הסוכן.",

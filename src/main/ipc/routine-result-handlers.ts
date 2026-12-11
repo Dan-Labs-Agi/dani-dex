@@ -7,8 +7,8 @@ import { sourceText } from "@openbot/i18n/source";
 import { Effect } from "effect";
 import { runCauseEffect } from "../../backend/effect-boundary";
 import type { RoutineResultsHandle } from "../../backend/routine-results/routine-results";
-import type { ResponseDecoder } from "../remote-host-decoding";
-import type { RemoteServerManager } from "../remote-server-manager";
+import type { ResponseDecoder } from "../remote-servers/remote-host-decoding";
+import type { RemoteServerManager } from "../remote-servers/remote-server-manager";
 import { type IpcGroupHandlers, payloadHandler } from "./define-ipc-group";
 import {
   parseResendRoutineResult,

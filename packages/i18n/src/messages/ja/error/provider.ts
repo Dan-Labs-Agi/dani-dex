@@ -426,8 +426,7 @@ export const messages = {
     "GitHub Copilot を使うには GitHub でサインインするか、COPILOT_GITHUB_TOKEN を設定してください。",
   "error.provider.mistralSignIn":
     "Mistral を使うには、Mistral でサインインするか、MISTRAL_API_KEY を設定してください。",
-  "error.provider.hermesMissing":
-    "Dani がインストールされていません。インストールしてから、もう一度お試しください。",
+  "error.provider.hermesMissing": "Dani がインストールされていません。インストールしてから、もう一度お試しください。",
   "error.provider.hermesNotStarted":
     "Dani を起動できませんでした。ターミナルで `hermes --version` を実行してください。",
   "error.provider.hermesVersionUnreadable": "Dani のバージョンを読み取れません。",
@@ -626,6 +625,7 @@ export const messages = {
     "{provider} はこのチャットの最新の状態を読み込めませんでした。もう一度メッセージを送信してください。",
   "error.provider.acpModelNotOffered":
     "{provider} は現在 {model} を提供していません。このエージェントに別のモデルを選んでから、もう一度お試しください。",
+  "error.provider.daniThatModel": "そのモデル",
   "error.provider.piStopped": "Pi が実行されていません。Pi を接続してもう一度お試しください。",
   "error.provider.piSessionMissing": "Pi のセッションファイルがこのコンピューターにありません。",
   "error.provider.piResumeCancelled": "Pi がセッションの再開をキャンセルしました。もう一度お試しください。",

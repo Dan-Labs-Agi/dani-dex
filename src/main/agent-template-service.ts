@@ -31,14 +31,14 @@ import { isDynamicRecord, isString } from "@openbot/contracts/runtime-values";
 import { sourceText } from "@openbot/i18n/source";
 import { containsSecret } from "@openbot/logging";
 import { Effect, Result, Schema } from "effect";
-import type { AgentLifecycleFailed } from "../backend/agent-service";
+import type { AgentLifecycleFailed } from "../backend/agent/agent-service";
 import { causeHelpers } from "../backend/effect-boundary";
+import type { CentralAuthOperationError } from "./account/central-auth-effects";
 import { imageMimeType, localSchedule, toArrayBuffer, validTimezone } from "./agent-marketplace-service";
-import type { CentralAuthOperationError } from "./central-auth-effects";
-import type { LocalSkillLibrary } from "./local-skill-library";
 import { MANAGED_SKILL_SLUGS } from "./managed-skill-service";
-import type { SkillMarketplaceFailure } from "./skill-marketplace-service";
-import { inspectSkillMarkdown, normalizedFiles } from "./skill-package";
+import type { LocalSkillLibrary } from "./skills/local-skill-library";
+import type { SkillMarketplaceFailure } from "./skills/skill-marketplace-service";
+import { inspectSkillMarkdown, normalizedFiles } from "./skills/skill-package";
 
 function snapshotProblemText(problem: AgentTemplateSnapshotProblem): string {
   switch (problem.kind) {

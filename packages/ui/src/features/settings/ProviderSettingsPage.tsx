@@ -1,8 +1,8 @@
 import { ProviderLogo } from "@openbot/brand";
 import {
+  isHiddenProvider,
   isInstallerProvider,
   isManagedRuntimeProvider,
-  isHiddenProvider,
   isStandaloneBlockedProvider,
   type ManagedProviderId,
 } from "@openbot/contracts/agent-providers";

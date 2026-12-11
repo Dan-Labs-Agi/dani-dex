@@ -1,8 +1,8 @@
 name: CLA
 
-# Checks that each author of a pull request signed CLA.md. The rules are in `scripts/cla.ts`. The
+# Checks that each author of a pull request signed CLA.md. The rules are in `scripts/dev/cla.ts`. The
 # signatures are recorded in `signatures.json` on the `cla-signatures` branch. An author signs by
-# email; a maintainer then records the signature with `bun scripts/cla.ts record`, which also sets
+# email; a maintainer then records the signature with `bun scripts/dev/cla.ts record`, which also sets
 # the status. This workflow only reads the record.
 #
 # `pull_request_target` gives a fork's pull request a token that can comment and set a status. It is
@@ -44,4 +44,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
-        run: bun scripts/cla.ts pr "$PR_NUMBER"
+        run: bun scripts/dev/cla.ts pr "$PR_NUMBER"

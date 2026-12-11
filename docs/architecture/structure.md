@@ -27,11 +27,31 @@ cloud/remote/
   api/               Bun Signal service for SDP, ICE, ticket checks, TURN credentials, and the Slack, Discord, Telegram and webhook relays
   scripts/           Bun checks and update commands for Signal and coturn
 src/
-  backend/           Agent runtime, provider adapters, event storage, queues, and browser host
+  backend/           Agent runtime, providers, and persistent services
+    agent/           Agent orchestration, with modules grouped by concern
+    providers/       Provider drivers and provider-specific adapters
+    browser/         Browser host, CDP, and browser tools
+    teach/           Workflow capture, replay, and trace storage
+    stores/          Persistent agent and workspace state
+    migrations/      Frozen migration files; keep their paths and contents unchanged
   main/              Electron lifecycle, trusted IPC, host server, and operating-system adapters
+    ipc/             Trusted IPC handlers grouped by contract domain
+    computer-use/    Desktop teaching, native input, and Computer Use services
+    providers/       Desktop provider configuration, discovery, and sign-in
+    remote-servers/  Joined-server adapters and state
+    team-api/        HTTP and WebSocket transport, with routes grouped by domain
   preload/           Narrow typed bridge from Electron main to the renderer
   renderer/          SolidJS user interface
-scripts/             Development, smoke, release, and package verification entry points
+scripts/             Repository commands and proof scripts
+  e2e/<domain>/      End-to-end proofs and their domain-specific launchers and fixtures
+  build/             Build and package tools
+  checks/            Static checks, their tests, and their baselines
+  dev/               Worktree, preview, and development commands
+  release/           Release preparation, publication, and rollout
+  hosting/           Host installation and management tools
+  operations/        Service maintenance commands
+  benchmarks/        Performance probes
+  lib/               Shared script helpers
 tools/               Biome GritQL rules, the UI foundation check, the vitest sequencer and setup, and the type baseline
 .agents/skills/      Task instructions for coding agents, such as release and smoke checks
 ```
@@ -39,6 +59,9 @@ tools/               Biome GritQL rules, the UI foundation check, the vitest seq
 The desktop application stays at the repository root. Its package metadata is also the release
 metadata used by Electron Builder and GitHub releases. Moving it into `apps/desktop` would create a
 second version source and add package-signing risk without adding a useful runtime boundary.
+
+`scripts/install-server.sh` stays at its published download URL. Run the other repository commands
+through their existing package script names.
 
 ## Dependency direction
 
@@ -81,7 +104,7 @@ SolidJS, provider, Cloudflare, and application code; and the account server to d
   Generated response attachments become visible only after the conversation and mailbox commit
   succeeds. Agent deletion and queue edits record file removals in the mailbox transaction; the
   deletion outbox retries failed removals.
-- `src/backend/provider-history.ts` defines the internal fragment reader. Provider adapters own
+- `src/backend/providers/provider-history.ts` defines the internal fragment reader. Provider adapters own
   pagination and decoding. `provider-history-import.ts` commits normalized message pages without
   deleting messages absent from a page. SQLite stores incomplete turns and import progress.
   ACP replay records without stable dani-dex message IDs remain provider records for handoff and
@@ -124,10 +147,10 @@ SolidJS, provider, Cloudflare, and application code; and the account server to d
   migration runner. It is versioned in the file (`v1` predates the per-tab `BrowserEnvironment`, `v2`
   carries it) and always rewritten as the current version. A downgrade that finds a newer version keeps
   that file unchanged and saves its tabs in `<file>.v2` (`openbot-browser-state-v1.json.v2`)
-  (`src/backend/versioned-json-store.ts`). The sidebar layout, the library folders, the browsing steps
+  (`src/backend/stores/versioned-json-store.ts`). The sidebar layout, the library folders, the browsing steps
   and the memory review cursors use the same rule. A file that no released version can read goes to
   `.corrupt-<time>`.
-  Nothing copies it first, so `src/backend/browser-state.ts` re-validates every bound it reads rather
+  Nothing copies it first, so `src/backend/browser/browser-state.ts` re-validates every bound it reads rather
   than trusting it: a tab whose environment fails validation is still returned, without that
   environment, because losing the user's open tab is worse than losing an emulated viewport.
 - `~/dani-dex/Shared/Data/agent-data.db` is one SQLite file that holds every table the agents create
@@ -188,7 +211,7 @@ which it supplies as content slots. `ConversationHeader` owns the header control
 adapter owns context reads, capabilities, translations, and action error handling. Both shared
 components receive typed props and callbacks. The shared-package Biome override rejects
 application imports and direct desktop preload access. Boundary fixtures run with the focused
-`scripts/ui-foundation-check.test.ts` test.
+`scripts/checks/ui-foundation-check.test.ts` test.
 
 Desktop sidebar persistence stays in `sidebar-pins-storage.ts` and `sidebar-sections-storage.ts`.
 The main conversation controller, application contexts, and platform adapters stay in the

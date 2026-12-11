@@ -53,6 +53,8 @@ export const messages = {
   "error.agent.modelProviderSignInRequired":
     "نموذج الوكيل المحدد «{model}» غير متاح: {provider} يحتاج إلى تسجيل الدخول. سجّل الدخول إلى {provider} ثم حاول مرة أخرى.",
   "error.agent.modelProviderNotInstalled": "نموذج الوكيل المحدد «{model}» غير متاح: {provider} غير مثبّت.",
+  "error.agent.modelProviderNotInstalledDownload":
+    "نموذج الوكيل المحدد «{model}» غير متاح: {provider} غير مثبت. نزّله من «المزوّدون» ثم حاول مرة أخرى.",
   "error.agent.modelProviderOutdated": "نموذج الوكيل المحدد «{model}» غير متاح: {provider} يحتاج إلى تحديث.",
   "error.agent.modelListEmpty":
     "نموذج الوكيل المحدد «{model}» غير متاح: لم يُدرج {provider} أي نماذج. آخر خطأ: {detail}",

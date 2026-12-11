@@ -30,7 +30,7 @@ The agent keeps its identity, workspace, memories and provider settings. Nothing
 | Side question | `packages/contracts/src/ipc-agent-side-question.ts` | Not persisted as a thread. |
 | Side threads | `docs/architecture/agents.md` "Agent threads"; `AgentTasks.create` (`src/backend/agent-tasks.ts:150`) | Start empty. **This is the base for a branch.** |
 | "Run in new thread" | `AgentService.runQueuedMessageAsTask` (`agent-service.ts:4279`), tab `open()` in `agent-thread-tabs.ts:389` | Closest UI flow: makes a thread and opens its tab with focus. |
-| Transcript handoff | `src/backend/agent/handoff-history.ts`, `ThreadLifecycle.buildProviderHandoff` (`thread-lifecycle.ts:1496`) | Seeds a new session of the **same** thread. Returns `null` for a thread with no sessions (`:1503`), and has no "up to message X" cut. |
+| Transcript handoff | `src/backend/agent/conversation/handoff-history.ts`, `ThreadLifecycle.buildProviderHandoff` (`thread-lifecycle.ts:1496`) | Seeds a new session of the **same** thread. Returns `null` for a thread with no sessions (`:1503`), and has no "up to message X" cut. |
 
 No code copies messages between threads (searched `src/backend`; migration 47 moves task rows only).
 
@@ -222,7 +222,7 @@ Released protocols are frozen (`packages/contracts/AGENTS.md`). New optional cap
 - `chat` agent level; a hidden agent answers 404; no capability answers 400.
 - Add it to `TEAM_CURRENT_CAPABILITIES` and `TEAM_PROTOCOL_V9_ONLY_CAPABILITIES` (protocols 7 and 8
   have full 128-entry lists), with frozen fixtures.
-- Host route in `src/main/team-api/route-agent-threads.ts`; team client call in
+- Host route in `src/main/team-api/agents/route-agent-threads.ts`; team client call in
   `packages/team-client/src/team-api-requests.ts`.
 
 ### Surfaces
@@ -312,7 +312,7 @@ Open:
 ## Verification (for the implementation)
 
 - Migration Vitest as in section 3.
-- E2E `scripts/agent-threads-branch-e2e.ts`, modelled on `scripts/agent-threads-e2e.ts`: branch from
+- E2E `scripts/e2e/agents/agent-threads-branch-e2e.ts`, modelled on `scripts/e2e/agents/agent-threads-e2e.ts`: branch from
   the main chat and from a side thread, check copied rows and attachments, delete the source and open
   the branch attachment, send a message and check the provider got the history. JSON report in
   `.openbot-build/`.

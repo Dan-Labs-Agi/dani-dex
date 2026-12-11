@@ -1,3 +1,4 @@
+import { type DynamicRecord, isDynamicRecord } from "@openbot/contracts/runtime-values";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { freeChat } from "./freechat";
 
@@ -29,16 +30,32 @@ const TOOLS = [
 ];
 const CALL = { id: "call-1", type: "function", function: { name: "get_app_version", arguments: "{}" } };
 
-function toolGateway(): Record<string, unknown>[] {
-  const calls: Record<string, unknown>[] = [];
+function parseRequestBody(body: RequestInit["body"]): DynamicRecord {
+  const value = JSON.parse(String(body));
+  if (!isDynamicRecord(value)) throw new Error("Expected a request body object.");
+  return value;
+}
+
+function requestMessages(call: DynamicRecord | undefined): unknown[] {
+  const messages = call?.messages;
+  if (!Array.isArray(messages)) throw new Error("Expected an array of request messages.");
+  return messages;
+}
+
+function toolGateway(): DynamicRecord[] {
+  const calls: DynamicRecord[] = [];
   vi.stubGlobal(
     "fetch",
     vi.fn(async (_url: string, init: RequestInit) => {
-      calls.push(JSON.parse(String(init.body)) as Record<string, unknown>);
+      calls.push(parseRequestBody(init.body));
       return new Response(
         JSON.stringify({
           choices: [
-            { index: 0, message: { role: "assistant", content: null, tool_calls: [CALL] }, finish_reason: "tool_calls" },
+            {
+              index: 0,
+              message: { role: "assistant", content: null, tool_calls: [CALL] },
+              finish_reason: "tool_calls",
+            },
           ],
         }),
         { status: 200 },
@@ -61,7 +78,7 @@ describe("freeChat with tools", () => {
       })
     ).json();
     expect(calls[0]?.tools).toEqual(TOOLS);
-    expect((calls[0]?.messages as { role: string }[])[0]).toEqual({
+    expect(requestMessages(calls[0])[0]).toEqual({
       role: "system",
       content: "You are Dani, a desktop agent.",
     });
@@ -79,7 +96,7 @@ describe("freeChat with tools", () => {
       tools: TOOLS,
     });
     expect(response.status).toBe(200);
-    expect((calls[0]?.messages as { role: string }[]).at(-1)).toEqual({
+    expect(requestMessages(calls[0]).at(-1)).toEqual({
       role: "tool",
       content: '{"version":"0.81.9"}',
       tool_call_id: "call-1",
@@ -93,12 +110,30 @@ describe("freeChat with tools", () => {
     expect(calls).toHaveLength(0);
   });
 
+  it("takes the 100 tools the proxy forwards, and refuses one more", async () => {
+    const many = Array.from({ length: 101 }, (_, index) => ({
+      type: "function",
+      function: { name: `tool_${index}`, parameters: { type: "object", properties: {} } },
+    }));
+    const calls = toolGateway();
+    const messages = [{ role: "user", content: "hi" }];
+    expect((await ask({ messages, tools: many.slice(0, 100) })).status).toBe(200);
+    expect((await ask({ messages, tools: many })).status).toBe(400);
+    expect(calls).toHaveLength(1);
+  });
+
+  it("leaves a reasoning model room to answer after it thinks", async () => {
+    const calls = toolGateway();
+    await ask({ messages: [{ role: "user", content: "Explain TCP congestion control." }], tools: TOOLS });
+    expect(calls[0]?.max_tokens).toBe(8192);
+  });
+
   it("answers plain chat with the house prompt, as before", async () => {
-    const calls: Record<string, unknown>[] = [];
+    const calls: DynamicRecord[] = [];
     vi.stubGlobal(
       "fetch",
       vi.fn(async (_url: string, init: RequestInit) => {
-        calls.push(JSON.parse(String(init.body)) as Record<string, unknown>);
+        calls.push(parseRequestBody(init.body));
         return new Response(JSON.stringify({ choices: [{ message: { role: "assistant", content: "Hello." } }] }), {
           status: 200,
         });

@@ -7,8 +7,8 @@ import { parseArgs } from "node:util";
 import { set as dotenvSet } from "@dotenvx/dotenvx";
 import { createOpenBotLogger, toLogValue } from "@openbot/logging";
 import { z } from "zod";
-import { loadSharedDevelopmentEnvironment } from "../development-environment";
-import { bootstrapStripe } from "../stripe-bootstrap";
+import { loadSharedDevelopmentEnvironment } from "../dev/development-environment";
+import { bootstrapStripe } from "../operations/stripe-bootstrap";
 
 const logger = createOpenBotLogger("hosting-setup");
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "..", "..");

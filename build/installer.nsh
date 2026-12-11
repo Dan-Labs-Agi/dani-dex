@@ -46,7 +46,7 @@
   !insertmacro openBotRemoveAppAboveInstallDirectory
 !macroend
 
-; dani-dex keeps the agent workspaces in %USERPROFILE%\dani-dex (`src/backend/agent-store.ts`) and its
+; dani-dex keeps the agent workspaces in %USERPROFILE%\dani-dex (`src/backend/stores/agent-store.ts`) and its
 ; user data in %APPDATA%\dani-dex (`app.setName` in `src/main/index.ts`). The uninstaller deletes the
 ; installation folder, and an update moves each file in it to a temporary folder that it then
 ; deletes. An installation folder must not be one of these folders or a folder that holds one.
@@ -222,7 +222,7 @@
   StrCpy $isForceCurrentInstall "1"
 !macroend
 
-; The app starts an update visibly (`src/main/update-service.ts`), so the user sees the progress page
+; The app starts an update visibly (`src/main/updates/update-service.ts`), so the user sees the progress page
 ; until the new version opens. An update skips every other page; the earlier uninstaller deletes
 ; dani-dex.exe before the new files are copied, and a silent update gave no sign of that. This is the
 ; default finish page of the assisted installer, but in an update it opens the app at once and skips

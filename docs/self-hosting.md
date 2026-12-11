@@ -91,7 +91,7 @@ Keep the private JWK secret. With it, a person can open each host that uses your
 4. Deploy. The script puts the secrets, applies the D1 migrations, builds and deploys the Worker:
 
    ```sh
-   bunx dotenvx run -f .env.self-hosted -- bun ../../scripts/deploy-auth-api.ts
+   bunx dotenvx run -f .env.self-hosted -- bun ../../scripts/release/deploy-auth-api.ts
    ```
 
 5. Check the service. Each command must return `200`:

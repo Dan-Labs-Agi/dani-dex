@@ -22,8 +22,8 @@ import { sourceText } from "@openbot/i18n/source";
 import { Deferred, Effect, Exit, Result } from "effect";
 import { zipSync } from "fflate";
 import { parseDocument } from "yaml";
-import type { AgentService } from "../backend/agent-service";
-import type { ChannelService } from "../backend/channel-service";
+import type { AgentService } from "../backend/agent/agent-service";
+import type { ChannelService } from "../backend/channels/channel-service";
 import { runCauseEffect } from "../backend/effect-boundary";
 import { diskSpace } from "../backend/storage-usage";
 import {
@@ -46,9 +46,9 @@ import {
 } from "./agent-import-manifest";
 import { validTimezone } from "./agent-marketplace-service";
 import { type ArchiveOperationError, archiveCall, archiveFailure, archiveSync } from "./archive-effects";
-import type { LocalSkillLibrary } from "./local-skill-library";
-import type { SkillMarketplaceFailure } from "./skill-marketplace-service";
-import { inspectArchive, SKILL_FRONTMATTER } from "./skill-package";
+import type { LocalSkillLibrary } from "./skills/local-skill-library";
+import type { SkillMarketplaceFailure } from "./skills/skill-marketplace-service";
+import { inspectArchive, SKILL_FRONTMATTER } from "./skills/skill-package";
 
 const SKILL_STAGING = ".openbot/import-skills";
 const IMPORTED_FILES = "imported";

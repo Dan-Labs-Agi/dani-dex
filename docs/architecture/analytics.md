@@ -29,7 +29,7 @@ not, because it has no `chrome.storage`. Each event posts straight to the OpenPa
 with the public client ID, with no SDK and no queue, so a send never blocks a UI action and a failed
 send is dropped. The build sets `VITE_OPENBOT_ANALYTICS_URL`: OpenPanel for a production build
 against `https://api.openbot.run`, the loopback `OPENBOT_ANALYTICS_CAPTURE_URL` when that is set,
-and empty (no sends) otherwise. `scripts/browser-extension-e2e.ts` builds with a capture server and
+and empty (no sends) otherwise. `scripts/e2e/interface/browser-extension-e2e.ts` builds with a capture server and
 checks the event names, the surface, the opt-out and that no user content is sent.
 
 ## Website analytics
@@ -84,12 +84,12 @@ The invitation-page funnel is separate: `join_page_action` with `action=view` fo
 
 ## Resource sampling
 
-`ResourceMonitor` (`src/main/resource-monitor.ts`) samples once a minute while the computer is awake.
+`ResourceMonitor` (`src/main/lifecycle/resource-monitor.ts`) samples once a minute while the computer is awake.
 It reads `app.getAppMetrics()` for the Electron processes and groups them by type: the utility process
 `name` separates the database and voice hosts, and `BrowserHost.tabProcessIds()` separates browser
 tabs from windows. On macOS and Linux one `ps` call lists all processes. The descendants of the main
 process that are not Electron processes form the provider trees: a PID that a spawn site registered
-in `src/backend/provider-processes.ts` names its provider, its children inherit it, an unregistered
+in `src/backend/providers/provider-processes.ts` names its provider, its children inherit it, an unregistered
 `claude`, `codex`, `opencode` or `grok` executable names itself, and every other process is `other`.
 Windows reports `provider_tree_supported: false`. A sample with a failed `ps` records no total. CPU
 comes from the change in each process's CPU time between two listings, so a command that starts
@@ -127,7 +127,7 @@ the next start, `RunMarker.start` reads the file before it writes the new one. A
 and a run that saw the `powerMonitor` `shutdown` event. It counts the `.dmp` files in
 `crashDumps` with a time after that run's last sign of life, by name and time only, and compares
 that time with the boot time. `HostAnalytics` sends the result once as `system_unclean_exit` and
-keeps it in memory only. `scripts/unclean-exit-e2e.ts` kills the dev app's main process, quits
+keeps it in memory only. `scripts/e2e/integration/unclean-exit-e2e.ts` kills the dev app's main process, quits
 it with SIGTERM, and checks the event and the marker on each start. `bun run dev:stop` sends SIGKILL
 to the process group after 3 s, so a dev stop can count as `quitting`.
 
@@ -149,7 +149,7 @@ The first load of the main window is tried 3 times when it fails with `ERR_FAILE
 renderer exit of the main window writes its reason and exit code to `main.log`. After a failed start, macOS gets the in-memory default
 `ApplePersistenceIgnoreState`: else AppKit asks with a modal alert, before `ready`, whether to reopen
 the windows, and the start waits for that answer. A server or a hosted server shows no window; it
-logs the loop and starts as before. `scripts/start-recovery-e2e.ts` forces crashes and a hang with
+logs the loop and starts as before. `scripts/e2e/integration/start-recovery-e2e.ts` forces crashes and a hang with
 `OPENBOT_E2E_FORCE_START_FAILURE`, and stops a renderer with `OPENBOT_E2E_STOP_RENDERER`
 (`first-load` or `recovery`). A packaged app ignores both.
 
@@ -178,7 +178,7 @@ App windows (`src/renderer/src/renderer-timing.ts`) count long tasks and input d
 `PerformanceObserver` and send the counts at most once a minute over `app:report-renderer-timing`.
 The main handler decodes bounded counts only; `ResourceMonitor` buffers them and adds them to the day
 at the next sample. The same channel carries the main window's `workspaceReady` flag:
-`StartupTiming` (`src/main/startup-timing.ts`) reads the time on the main clock and sends one
+`StartupTiming` (`src/main/lifecycle/startup-timing.ts`) reads the time on the main clock and sends one
 `system_startup` per main process from the `openbot:*` startup marks. It keeps the last start in
 `startup-history.json` to tell a cold start from a warm one. Turn timing comes from the drain
 scheduler and `TurnLifecycle`, which keep the queue pick, the provider start and the first output of
