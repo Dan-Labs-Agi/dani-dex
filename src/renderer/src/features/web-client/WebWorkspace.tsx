@@ -70,7 +70,6 @@ import {
 import { CONNECTORS_CAPABILITY } from "@openbot/contracts/team-protocol/connectors-v1";
 import { CONTEXT_COMPACT_CAPABILITY } from "@openbot/contracts/team-protocol/context-compact-v1";
 import { CONTEXT_RESET_CAPABILITY } from "@openbot/contracts/team-protocol/context-reset-v1";
-import { CONVERSATION_FILE_SEARCH_CAPABILITY } from "@openbot/contracts/team-protocol/conversation-file-search-v1";
 import { CONVERSATION_UNREAD_FROM_CAPABILITY } from "@openbot/contracts/team-protocol/conversation-unread-from-v1";
 import { CRM_CAPABILITY } from "@openbot/contracts/team-protocol/crm-v1";
 import { AGENT_HIDDEN_CAPABILITY, AGENT_HIDDEN_WORK_CAPABILITY } from "@openbot/contracts/team-protocol/current";
@@ -98,7 +97,6 @@ import { SIDE_QUESTION_CAPABILITY } from "@openbot/contracts/team-protocol/side-
 import { SIGN_IN_RELAY_CAPABILITY } from "@openbot/contracts/team-protocol/sign-in-relay-v1";
 import { SKILL_LEARNING_CAPABILITY } from "@openbot/contracts/team-protocol/skill-learning-v1";
 import { STORAGE_CHANNEL_CAPABILITY } from "@openbot/contracts/team-protocol/storage-channel-v1";
-import { THREAD_MESSAGE_SEARCH_CAPABILITY } from "@openbot/contracts/team-protocol/thread-message-search-v1";
 import { VAULT_IMPORT_CAPABILITY } from "@openbot/contracts/team-protocol/vault-import-v1";
 import { VAULT_CAPABILITY } from "@openbot/contracts/team-protocol/vault-v1";
 import { VAULT_V2_CAPABILITY } from "@openbot/contracts/team-protocol/vault-v2";
@@ -164,7 +162,7 @@ import { clearAgentContext, type TeamApiRequest } from "@openbot/team-client/tea
 import { classifyFailure } from "@openbot/telemetry";
 import { toast } from "@openbot/ui";
 import type { GlobalSearchRoutine } from "@openbot/ui/components/GlobalSearch";
-import type { AgentMessage, ComposerThreadMessageMatch } from "@openbot/ui/data";
+import type { AgentMessage } from "@openbot/ui/data";
 import { accountUsageProviderRows } from "@openbot/ui/features/account/account-usage-view";
 import { computeAgentAvatarMoods } from "@openbot/ui/features/agents/agent-avatar-mood";
 import {
@@ -231,12 +229,12 @@ import {
 import { matchesShortcut } from "../../keyboard-shortcut-preference";
 import { queuedDeliveriesInOrder } from "../../queue-reconciliation";
 import { backgroundWorkKey } from "../conversation/background-work-key";
+import { createWebMessageSearch } from "./web-message-search";
 import "katex/contrib/copy-tex";
 import "../../selection-copy";
 import type { CreationPreference } from "@openbot/ui/features/agents/agent-creation-model";
 import { actionToast } from "../../action-toast";
 import { desktopAnalytics } from "../../analytics";
-import { collectThreadMessageMatches, formatMessageTime, toAgentMessage } from "../../app-message-projection";
 import { ProviderSignInDialogs } from "../../components/ProviderSignInDialogs";
 import { LayoutProvider, useLayout } from "../../layout";
 import {
@@ -974,54 +972,9 @@ function WebWorkspaceFrame(props: WebWorkspaceProps) {
     window.addEventListener("keydown", toggleSearch);
     return () => window.removeEventListener("keydown", toggleSearch);
   });
-  const searchHitThreads = new Map<string, string>();
-  const searchHitKey = (agentId: string, messageId: string) => `${agentId}\n${messageId}`;
-  async function searchAllMessages(query: string, cursor?: string) {
-    if (workspace.state.status !== "online") return { results: [], nextCursor: null };
-    const page = await workspace.runtime.search(undefined, query, cursor, true);
-    if (cursor === undefined) searchHitThreads.clear();
-    for (const result of page.results) {
-      if (result.taskId) searchHitThreads.set(searchHitKey(result.agentId, result.message.id), result.taskId);
-    }
-    return {
-      results: page.results.map((result) => ({
-        agentId: result.agentId,
-        message: toAgentMessage(result.message, result.agentId),
-      })),
-      total: page.total,
-      nextCursor: page.nextCursor,
-    };
-  }
-  async function searchAllFiles(query: string, cursor?: string) {
-    const searchFiles = workspace.runtime.searchFiles;
-    if (workspace.state.status !== "online" || !searchFiles) return { results: [], nextCursor: null };
-    const page = await searchFiles(query, cursor);
-    return {
-      results: page.results.map((result) => ({
-        id: result.attachment.id,
-        name: result.attachment.name,
-        agentId: result.agentId,
-        messageId: result.messageId,
-        time: formatMessageTime(result.createdAt),
-      })),
-      nextCursor: page.nextCursor,
-    };
-  }
-  function fileSearch() {
-    return workspace.state.capabilities.includes(CONVERSATION_FILE_SEARCH_CAPABILITY) ? searchAllFiles : undefined;
-  }
-  function searchAgentThreadMessages(query: string): Promise<ComposerThreadMessageMatch[]> {
-    const id = workspace.state.selectedId;
-    if (!id || workspace.state.status !== "online") return Promise.resolve([]);
-    return collectThreadMessageMatches((cursor) => workspace.runtime.search(id, query, cursor, true));
-  }
-  function threadSearch() {
-    return workspace.state.capabilities.includes(THREAD_MESSAGE_SEARCH_CAPABILITY)
-      ? searchAgentThreadMessages
-      : undefined;
-  }
+  const { searchAllMessages, fileSearch, threadSearch, threadForMessage } = createWebMessageSearch(workspace);
   function openSearchHit(agentId: string, messageId: string) {
-    const taskId = searchHitThreads.get(searchHitKey(agentId, messageId));
+    const taskId = threadForMessage(agentId, messageId);
     if (!taskId) {
       void openMessage(agentId, messageId);
       return;
