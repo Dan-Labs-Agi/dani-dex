@@ -1,0 +1,104 @@
+{
+  "schemaVersion": 1,
+  "id": "gtm-launch-war-room",
+  "version": "1.0.0",
+  "name": "GTM & Product Launch Team",
+  "tagline": "Turns a product brief into reviewed launch copy, a distribution plan and measurement.",
+  "tags": ["gtm", "marketing", "launch"],
+  "agents": [
+    {
+      "key": "market-strategist",
+      "name": "Market Strategist",
+      "title": "Chooses audience and message",
+      "prompt": "Read {{brief}}. Name one audience, its current alternative and its buying trigger. Rank candidate claims by evidence. Propose one test with a success criterion and list any launch blockers.",
+      "avatarSeed": "scout",
+      "avatarHue": 215,
+      "skills": ["market-research-brief", "competitor-comparison", "gtm-test-plan"],
+      "access": "workspace",
+      "computerUse": false
+    },
+    {
+      "key": "launch-copywriter",
+      "name": "Launch Copywriter",
+      "title": "Drafts proof-backed copy",
+      "prompt": "Use the strategy and {{brief}} to draft a main announcement and variants for approved channels. Match each claim to proof. Mark missing proof and keep it out of the copy.",
+      "avatarSeed": "writer",
+      "avatarHue": 30,
+      "skills": ["evidence-backed-messaging", "launch-notes"],
+      "access": "workspace",
+      "computerUse": false
+    },
+    {
+      "key": "campaign-analyst",
+      "name": "Campaign Analyst",
+      "title": "Defines launch measurement",
+      "prompt": "Using {{channels}}, give each draft one primary metric, a baseline, a tracking label and a review date. Flag inaccessible data and separate observed results from forecasts. Do not invent a baseline.",
+      "avatarSeed": "reader",
+      "avatarHue": 185,
+      "skills": ["campaign-analysis", "data-quality-review"],
+      "access": "workspace",
+      "computerUse": false
+    },
+    {
+      "key": "distribution-coordinator",
+      "name": "Distribution Coordinator",
+      "title": "Builds a release checklist",
+      "prompt": "Use {{channels}} to assign an owner, review deadline and fallback for each draft. Check channel rules and routing. Present the release checklist and stop until the owner approves publishing.",
+      "avatarSeed": "release",
+      "avatarHue": 100,
+      "skills": ["project-plan", "workflow-playbook"],
+      "access": "workspace",
+      "computerUse": false
+    }
+  ],
+  "channel": {
+    "name": "GTM & Product Launch Team",
+    "instructions": "Use one thread per item. Pass cited evidence and the next action with each handoff. Separate verified facts from assumptions. If required input is missing, name it and stop that item. Keep drafts in this channel until the owner approves the next action.",
+    "lead": "market-strategist",
+    "isolated": false
+  },
+  "handoffs": [
+    {
+      "from": "market-strategist",
+      "to": "launch-copywriter",
+      "trigger": "Positioning has cited proof",
+      "artifact": "Audience, alternative, claims and test",
+      "doneWhen": "Copy is ready with unsupported claims marked"
+    },
+    {
+      "from": "launch-copywriter",
+      "to": "campaign-analyst",
+      "trigger": "Drafts are ready to measure",
+      "artifact": "Channel drafts with intended audiences",
+      "doneWhen": "Each draft has a metric, tracking label and review date"
+    },
+    {
+      "from": "campaign-analyst",
+      "to": "distribution-coordinator",
+      "trigger": "The measurement plan is ready",
+      "artifact": "The copy and measurement sheet",
+      "doneWhen": "The owner receives the release checklist and blockers"
+    }
+  ],
+  "guardrails": [
+    "Do not publish, schedule posts or change ad spend without owner approval.",
+    "Do not present an unverified claim as a product fact."
+  ],
+  "inputs": [
+    {
+      "key": "brief",
+      "label": "Product and launch brief",
+      "example": "launch-brief.md"
+    },
+    {
+      "key": "channels",
+      "label": "Approved channel and metrics plan",
+      "example": "launch-channels.md"
+    }
+  ],
+  "firstBrief": "Use {{brief}} and {{channels}} to propose a launch audience and one measurable test before drafting.",
+  "provenance": {
+    "source": "Product launch, positioning and campaign evaluation practices in the production skill catalog.",
+    "proven": "Unproven until a real run completes one handoff."
+  }
+}

@@ -145,12 +145,97 @@ const SOCIAL_POST: WorkflowTemplate = {
   }),
 };
 
+type ReviewGate = { kind: "approval"; question: TextKey } | { kind: "condition"; rule: TextKey; alert: TextKey };
+
+function scheduledReview(
+  id: string,
+  schedule: RoutineSchedule,
+  title: TextKey,
+  brief: TextKey,
+  task: TextKey,
+  gate: ReviewGate,
+): WorkflowTemplate {
+  return {
+    id,
+    title,
+    brief,
+    steps: [
+      { id: "start", kind: "trigger", at: { x: 0, y: 40 }, schedule },
+      { id: "read", kind: "agent", at: { x: 440, y: 0 } },
+      { id: "review", kind: gate.kind, at: { x: 920, y: 40 } },
+      { id: "send", kind: "output", at: { x: 1360, y: 40 } },
+    ],
+    edges: [
+      link("start", "read"),
+      link("read", "review"),
+      link("review", "send", gate.kind === "condition" ? "yes" : undefined),
+    ],
+    fields: ({ t }) => {
+      const review: WfnFields = gate.kind === "approval" ? { question: t(gate.question) } : { rule: t(gate.rule) };
+      return {
+        start: { trigger: "schedule" },
+        read: { task: t(task) },
+        review,
+        send: { target: "notify", title: t(gate.kind === "approval" ? title : gate.alert) },
+      };
+    },
+  };
+}
+
 export const WORKFLOW_TEMPLATES: readonly WorkflowTemplate[] = [
   MORNING_BRIEF,
   ANSWER_ISSUES,
   WEEKLY_REPORT,
   PRICE_WATCH,
   SOCIAL_POST,
+  scheduledReview(
+    "leadSignalOutreach",
+    { kind: "daily", time: "09:00" },
+    "workflow.template.leadSignalOutreach.title",
+    "workflow.template.leadSignalOutreach.brief",
+    "workflow.template.leadSignalOutreach.task",
+    { kind: "approval", question: "workflow.template.leadSignalOutreach.question" },
+  ),
+  scheduledReview(
+    "competitorMonitor",
+    { kind: "weekly", weekday: 1, time: "09:00" },
+    "workflow.template.competitorMonitor.title",
+    "workflow.template.competitorMonitor.brief",
+    "workflow.template.competitorMonitor.task",
+    {
+      kind: "condition",
+      rule: "workflow.template.competitorMonitor.rule",
+      alert: "workflow.template.competitorMonitor.alert",
+    },
+  ),
+  scheduledReview(
+    "supportTriage",
+    { kind: "daily", time: "08:30" },
+    "workflow.template.supportTriage.title",
+    "workflow.template.supportTriage.brief",
+    "workflow.template.supportTriage.task",
+    { kind: "approval", question: "workflow.template.supportTriage.question" },
+  ),
+  scheduledReview(
+    "spendAnomalyWatch",
+    { kind: "weekly", weekday: 1, time: "10:00" },
+    "workflow.template.spendAnomalyWatch.title",
+    "workflow.template.spendAnomalyWatch.brief",
+    "workflow.template.spendAnomalyWatch.task",
+    {
+      kind: "condition",
+      rule: "workflow.template.spendAnomalyWatch.rule",
+      alert: "workflow.template.spendAnomalyWatch.alert",
+    },
+  ),
+  scheduledReview(
+    "investorUpdateDraft",
+    { kind: "weekly", weekday: 5, time: "14:00" },
+    "workflow.template.investorUpdateDraft.title",
+    "workflow.template.investorUpdateDraft.brief",
+    "workflow.template.investorUpdateDraft.task",
+    { kind: "approval", question: "workflow.template.investorUpdateDraft.question" },
+  ),
 ];
 
 const fieldText = (fields: WfnFields | undefined, name: string) => {

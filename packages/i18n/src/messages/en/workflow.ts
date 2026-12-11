@@ -576,6 +576,40 @@ export const messages = defineMessages("workflow", {
   "workflow.template.socialPost.prompt":
     "Write a social post about this news in less than 280 characters. Use a clear first line and no hashtags.",
   "workflow.template.socialPost.picture": "A clean, bright picture for this post.",
+  "workflow.template.leadSignalOutreach.title": "Lead signal outreach",
+  "workflow.template.leadSignalOutreach.brief":
+    "Draft outreach from fresh buying signals daily. Review the draft before delivery.",
+  "workflow.template.leadSignalOutreach.task":
+    "Read the saved customer profile, approved signal sources and suppression list, or use the equivalent materials in the workflow workspace. For each new qualifying account, give a dated source, reason to act and one short outreach draft. Exclude opted-out, duplicate and stale leads. If nothing qualifies or an input is missing, report that instead. Do not send messages or change CRM records.",
+  "workflow.template.leadSignalOutreach.question": "Approve this prospecting summary for internal delivery?",
+  "workflow.template.competitorMonitor.title": "Competitor monitor",
+  "workflow.template.competitorMonitor.brief":
+    "Check approved sources weekly. Get a notification for a verified change that matters.",
+  "workflow.template.competitorMonitor.task":
+    "Compare approved competitors' public release, pricing and product pages with the saved baseline. For a change that affects positioning or a buying decision, report old and new state, date, source links and impact. Label the result Verified material change, No verified change, or Check incomplete. Do not treat missing pages as changes.",
+  "workflow.template.competitorMonitor.rule":
+    "The result documents a Verified material change with before-and-after evidence and a source. Do not pass incomplete checks or unchanged baselines.",
+  "workflow.template.competitorMonitor.alert": "Competitor change",
+  "workflow.template.supportTriage.title": "Support triage",
+  "workflow.template.supportTriage.brief": "Prioritize new support cases daily and review the internal handoff.",
+  "workflow.template.supportTriage.task":
+    "Read approved tickets or a redacted queue export and the support policy. Group duplicates and rank cases by impact and response deadline. Produce an internal handoff with case references, owners, next update dates, reply drafts and any defect escalation. Say if the queue is empty or access is missing. Do not send replies, issue refunds or close tickets.",
+  "workflow.template.supportTriage.question": "Approve this redacted support handoff for internal delivery?",
+  "workflow.template.spendAnomalyWatch.title": "Spend anomaly watch",
+  "workflow.template.spendAnomalyWatch.brief":
+    "Check the latest spend each week. Get a notification for an explained anomaly.",
+  "workflow.template.spendAnomalyWatch.task":
+    "Compare the latest complete spend export with the approved baseline and thresholds. Reconcile periods, currencies, refunds and duplicates. Include the driver, evidence, impact and next owner for any anomaly. Label the result Verified anomaly, No verified anomaly, or Check incomplete. Do not pay, cancel or change anything.",
+  "workflow.template.spendAnomalyWatch.rule":
+    "The result documents a Verified anomaly with a comparable baseline, supporting evidence and an exceeded threshold. Do not pass incomplete checks or normal variation.",
+  "workflow.template.spendAnomalyWatch.alert": "Spend anomaly",
+  "workflow.template.investorUpdateDraft.title": "Investor update draft",
+  "workflow.template.investorUpdateDraft.brief":
+    "Draft a weekly investor update from approved figures. Review it before internal delivery.",
+  "workflow.template.investorUpdateDraft.task":
+    "Use the approved metrics snapshot, decision log and last update. Draft a short internal review copy with highlights, setbacks, comparable metrics and specific asks. Cite the source and date for each figure. Mark gaps and do not guess. If inputs are missing, list them. Do not contact investors or share documents.",
+  "workflow.template.investorUpdateDraft.question":
+    "Approve this draft for internal delivery? This does not send it to investors.",
   "workflow.canvas.tool.label": "Canvas tools",
   "workflow.canvas.tool.select": "Select",
   "workflow.canvas.tool.pan": "Pan",
