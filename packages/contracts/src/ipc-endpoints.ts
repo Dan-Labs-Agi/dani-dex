@@ -3,6 +3,7 @@ import type { AppAppearancePreference, SetAppAppearancePreferenceInput } from ".
 import type { AppInterfaceSizePreference, SetAppInterfaceSizePreferenceInput } from "./app-interface-size";
 import type { AppLanguagePreference, SetAppLanguagePreferenceInput } from "./app-language";
 import type { AppLogoColorPreference, SetAppLogoColorPreferenceInput } from "./app-logo-color";
+import type { GmailProfilePreview } from "./ipc-gmail-profile";
 import type { BillingPortalRequest, BillingState, BillingStorageRequest } from "./billing";
 import type { BillingDetails, BillingDetailsRequest } from "./billing-details";
 import type { CreditMediaCatalog } from "./credit-media";
@@ -1696,6 +1697,9 @@ export const IPC_ENDPOINTS = {
     scopedEvent: event<ScopedAgentEvent>()("agent:event"),
     syncChanged: event<AgentSyncChangedEvent>()("agent:sync-changed"),
   },
+  agentGmailProfile: {
+    gmailProfile: request<undefined, GmailProfilePreview>()("agent:gmail-profile"),
+  },
   agentMemories: {
     getMemorySelection: scopedRequest<string, AgentMemorySelectionState | null>()("agent:get-memory-selection"),
     setMemoryInclusion: scopedRequest<SetAgentMemoryInclusionInput, AgentMemorySelectionState>()(
@@ -2190,6 +2194,7 @@ export const IPC_GROUP_PATHS = {
   browserInput: "browser",
   servers: "servers",
   agentAdmin: "agent",
+  agentGmailProfile: "agent",
   mcpServers: "agent",
   storage: "storage",
   agentImport: "agentImport",

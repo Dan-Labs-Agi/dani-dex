@@ -26,6 +26,8 @@ export interface MailboxMessage {
   body: string;
   /** True when the mailbox owner sent it. */
   outgoing: boolean;
+  /** Provider labels, when the source has them. Gmail's CATEGORY_* labels are the cheapest bulk signal. */
+  labels?: readonly string[];
 }
 
 export interface DigestMessage {
@@ -82,6 +84,16 @@ export function parseAddress(value: string): MailboxAddress {
   return addressOf(value);
 }
 
+/**
+ * Labels that mean "this is a broadcast, not a person": Gmail's promotions, updates and forums.
+ * A supplier replying from a sales@ address is in primary, which is exactly why this is a label test
+ * and not an address test.
+ */
+const BULK_LABELS = new Set(["CATEGORY_PROMOTIONS", "CATEGORY_UPDATES", "CATEGORY_FORUMS"]);
+
+/** Broadcast markers in the raw body, for sources that carry no labels at all (a Takeout export). */
+const BULK_BODY = /(?:unsubscribe|view (?:this|it) in (?:your )?browser|email preferences|manage (?:your )?subscription|no longer wish to receive)/iu;
+
 /** Address that decides "is this bulk": the local part and the domain, never the display name. */
 function bulkOf(address: string): boolean {
   const [local = "", domain = ""] = address.split("@");
@@ -134,7 +146,8 @@ export function buildMailboxDigest(
     if (seen.has(message.id)) continue;
     seen.add(message.id);
     const other = message.outgoing ? message.to[0] ?? "" : message.from.address;
-    if (bulkOf(other) || bulkOf(message.from.address)) {
+    const labelled = (message.labels ?? []).some((label) => BULK_LABELS.has(label));
+    if (bulkOf(other) || bulkOf(message.from.address) || labelled || (!message.outgoing && BULK_BODY.test(message.body))) {
       skipped++;
       continue;
     }

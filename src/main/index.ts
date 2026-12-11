@@ -68,6 +68,7 @@ import {
 import { tintDevelopmentIcon } from "./development-worktree-icon";
 import { stopStuckExitAfterLimit } from "./exit-watchdog";
 import { filePreviewPages } from "./file-preview-pages";
+import { readPendingGmailProfile } from "./gmail-profile-reader";
 import { hostAllowsTenantLaunch } from "./host-update-coordinator";
 import { hostedDiskRestoreProbe, takeHostedServerEnvironment } from "./hosted-server-bootstrap";
 import { takeHostingDeveloperKey } from "./hosted-server-service";
@@ -1136,6 +1137,7 @@ function registerIpcHandlers({
       modelVisibility,
       closeChatNotifications,
       creditAsks,
+      gmailProfile: () => readPendingGmailProfile(app.getPath("userData")),
     }),
     ...browserIpcHandlers({
       browserPictureInPicture,

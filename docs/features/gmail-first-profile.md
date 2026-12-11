@@ -24,7 +24,9 @@ Nothing can be invented and survive:
 - a fact with a link, a credential or a card number is dropped, and the same redaction the paste
   import uses runs over every line;
 - a profile line that names a fact that does not exist is dropped (`parseProfileLines`);
-- a profile line over 140 characters is dropped rather than trimmed, so the model has to be brief;
+- a profile line over 140 characters is dropped rather than trimmed. The cap is a hard drop, not a
+  shortening: a long line vanishes from the profile, it does not come back shorter. The prompt states
+  the limit twice and the first real run still produced a 175-character line that disappeared;
 - if no line survives there is no profile and no message. A mailbox with nothing durable in it
   produces silence, which is the honest result.
 
@@ -53,6 +55,23 @@ Profile (`GMAIL_PROFILE_PROMPT`), three or four lines:
 The numbers are the facts the sentence rests on. The prompt forbids adding a detail to make a line
 read better, and forbids flattery or summarising the mailbox.
 
+## What a person who will not grant gmail.readonly still gets
+
+This is the block to put next to the permission decision, because it is what the first customer who
+reads Google's consent screen will ask.
+
+- **What it does.** They export their own mailbox from Google Takeout (Mail only, "Export once",
+  `.mbox` format) and drop the file on the import screen. The app reads it locally with
+  `src/backend/gmail/mbox.ts`, builds the same digest, runs the same extraction and produces the same
+  profile. No Google permission, no consent screen, no token, and nothing leaves the machine.
+- **What they have to do.** Request the export in Takeout, wait for Google's email (usually hours, can
+  be a day), download a zip that is often several GB, unzip it, find the `.mbox`, and drop it in. Three
+  to ten minutes of work spread over hours, with a wait in the middle.
+- **How it feels next to the scope path.** The scope path is one tap at sign-in and the profile exists
+  before they have said anything; it also keeps the profile current as mail arrives. Takeout is a
+  snapshot, it is stale the moment it is taken, and nobody finishes it inside an onboarding flow. It
+  is the honest fallback for someone who will not hand over mailbox access, not the default.
+
 ## What runs where
 
 | Piece | File | What it does |
@@ -65,6 +84,16 @@ read better, and forbids flattery or summarising the mailbox.
 | One-time run | `src/backend/gmail/first-profile-run.ts` | Refuses a second read, saves the lines as memories, posts the opening message, and drops the greeting (keeping the facts) when the person has already spoken. |
 | Opening message | `packages/contracts/src/agent-welcome.ts` | `agentWelcomeMessage({ profile })` makes the agent say the reviewed lines back word for word and ask what is wrong. |
 | CLI | `scripts/gmail-profile.ts` | `--prepare` writes the digest and prompts; `--answers` runs the same pipeline and prints the profile. |
+
+### Why bulk mail is dropped by label and not by sender
+
+The digest drops bulk mail by Gmail's own category labels (`CATEGORY_PROMOTIONS`, `CATEGORY_UPDATES`,
+`CATEGORY_FORUMS`) and by an unsubscribe or browser-view footer, never by who the sender is. On a real
+mailbox that moved the drop from 59 messages to 95, kept a supplier's `sales@` reply that an
+address-based filter had thrown away, and lost Handshake, Internshala, Cashfree, TopResume and the rest
+of the job boards. A sender list only filters the senders you happened to look at; the label test is the
+one that keeps working on the next person's mailbox. If you touch this filter, keep the label test and
+the footer test, and add a case to `mailbox-digest.test.ts` rather than another address.
 
 ## Wiring, and what is not wired yet
 

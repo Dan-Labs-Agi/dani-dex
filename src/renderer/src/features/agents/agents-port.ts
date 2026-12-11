@@ -17,6 +17,7 @@ export interface AgentsPort {
     | "updateAgentPlanCard"
     | "getAgentBuiltinMemory"
     | "updateAgentBuiltinMemory"
+    | "gmailProfile"
     | "getAgentFastMode"
     | "updateAgentFastMode"
     | "listAgents"

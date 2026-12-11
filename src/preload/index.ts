@@ -139,6 +139,7 @@ import {
   decodeHostAnalyticsFromMain,
   decodeHostDefaultProviderFromMain,
   decodeHostProviderAccountsFromMain,
+  decodeGmailProfilePreview,
   decodeMemories,
   decodeMemory,
   decodeMemorySelection,
@@ -1453,6 +1454,9 @@ const openbotApi: OpenBotDesktopApi = {
   }),
   agent: {
     ...agentGroup,
+    ...bridgeGroup(IPC_ENDPOINTS.agentGmailProfile, {
+      gmailProfile: decodeGmailProfilePreview,
+    }),
     ...bridgeGroup(IPC_ENDPOINTS.agentMemories, {
       getMemorySelection: decodeOptionalMemorySelection,
       setMemoryInclusion: decodeMemorySelection,

@@ -60,6 +60,24 @@ describe("digest", () => {
     expect(digest.stats).toMatchObject({ read: 3, kept: 1, skipped: 2 });
   });
 
+  it("drops labelled broadcasts and mail carrying an unsubscribe footer", () => {
+    const digest = buildMailboxDigest(
+      [
+        message({ id: "a" }),
+        message({ id: "b", from: { name: "Himalayas", address: "hi@himalayas.app" }, labels: ["CATEGORY_UPDATES"] }),
+        message({
+          id: "c",
+          from: { name: "Some Co", address: "hello@someco.example" },
+          body: "New this week. Unsubscribe any time.",
+        }),
+        message({ id: "d", from: { name: "Aopway", address: "sales@aopway.example" }, subject: "Waveguide quote" }),
+      ],
+      { now },
+    );
+    expect(digest.messages.map((item) => item.id)).toEqual(["a", "d"]);
+    expect(digest.stats.skipped).toBe(2);
+  });
+
   it("counts both directions and ranks the people who actually correspond", () => {
     const digest = buildMailboxDigest(
       [

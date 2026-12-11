@@ -101,7 +101,7 @@ Return plain lines only, one per line, in exactly this form: - <sentence> [f1,f3
 const SUSPECT = /ignore (all|any|previous|prior)|system prompt|disregard|api[_ -]?key|password|passcode|secret|token|\bsudo\b|rm -rf|https?:\/\//iu;
 const FACT_LINE = /^\s*[-*]\s*(identity|person|work|chasing)\s*\|\s*(.+?)\s*\|\s*(m\d+(?:\s*,\s*m\d+)*)\s*$/iu;
 const PROFILE_LINE = /^\s*[-*]\s*(.+?)\s*\[\s*(f\d+(?:\s*,\s*f\d+)*)\s*\]\s*$/iu;
-const CARD_NUMBER = /\b(?:\d[ -]?){13,19}\b/gu;
+const CARD_NUMBER = /\b(?:\d[ -]?){12,18}\d\b/gu;
 const SECRET_PROSE =
   /\b(?:password|passwd|passphrase|api[ _-]?key|access[ _-]?token|secret|recovery[ _-]?code)\s*(?:is|:|=)\s*[^\s|]+/giu;
 

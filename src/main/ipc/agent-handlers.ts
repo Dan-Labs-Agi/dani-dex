@@ -27,6 +27,7 @@ import {
   parseChannelRead,
   parseCreditsAskMutedInput,
   parseGenerateAgentProfile,
+  type GmailProfilePreview,
   parseHostAnalyticsInput,
   parseLocalBrowserSecretResponse,
   parseReadMediaApprovalInput,
@@ -363,6 +364,8 @@ export interface AgentIpcDependencies {
   modelVisibility: Pick<ModelVisibility, "picker">;
   closeChatNotifications: (serverId: string, chat: NotificationChat) => void;
   creditAsks: Pick<CreditAsksControl, "setMuted" | "mutedFor">;
+  /** The Gmail profile read for the next agent created, or null when no mailbox read has landed yet. */
+  gmailProfile: () => Promise<GmailProfilePreview>;
 }
 
 export function agentIpcHandlers({
@@ -378,7 +381,8 @@ export function agentIpcHandlers({
   modelVisibility,
   closeChatNotifications,
   creditAsks,
-}: AgentIpcDependencies): Pick<IpcGroupHandlers, "agent"> {
+  gmailProfile,
+}: AgentIpcDependencies): Pick<IpcGroupHandlers, "agent" | "agentGmailProfile"> {
   const remoteTaskRequest = <T>(serverId: string, path: string, decoder: ResponseDecoder<T>, body: RemoteTaskBody) => {
     if (!remoteServers.supportsCapability(serverId, AGENT_TASKS_CAPABILITY)) taskRemoteUnsupported();
     if (body.attachmentDraftIds?.length && !remoteServers.supportsCapability(serverId, AGENT_THREAD_FILES_CAPABILITY))
@@ -1800,6 +1804,9 @@ export function agentIpcHandlers({
             }),
           ),
       }),
+    },
+    agentGmailProfile: {
+      gmailProfile: () => gmailProfile(),
     },
   };
 }

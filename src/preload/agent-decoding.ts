@@ -10,6 +10,7 @@ import {
   type ClientAgentModelOption,
   type ClientAgentSummary,
   type DuplicateAgentResult,
+  type GmailProfilePreview,
   decodeOptionalAgentAnalytics,
   decodeOptionalHostAnalytics,
   decodeProviderUsageResetOutcome,
@@ -29,6 +30,7 @@ import {
   isAgentStatus,
   isClientAgentModelOption,
   isClientAgentSummary,
+  isGmailProfilePreview,
   isHiddenAgentsSnapshot,
   isProviderAccountId,
   isProviderAccountPool,
@@ -196,6 +198,11 @@ export function decodeMemory(value: unknown): AgentMemory {
 
 export function decodeTables(value: unknown): SharedTable[] {
   if (!Array.isArray(value) || !value.every(isSharedTable)) throw new Error("Invalid shared tables response.");
+  return value;
+}
+
+export function decodeGmailProfilePreview(value: unknown): GmailProfilePreview {
+  if (!isGmailProfilePreview(value)) throw new Error("Invalid Gmail profile response.");
   return value;
 }
 

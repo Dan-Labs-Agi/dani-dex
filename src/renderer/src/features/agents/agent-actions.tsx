@@ -72,11 +72,23 @@ const AgentActions = createSimpleContext({
     const { selectAgent, openCreatedAgent } = useNavigation();
     const [duplicatingSectionIds, setDuplicatingSectionIds] = createSignal<Set<string>>(new Set());
 
-    function requestNewAgent(draft: NewAgentDraft) {
+    async function requestNewAgent(draft: NewAgentDraft) {
       const local = activeServer()?.kind !== "remote";
       const createModelSupported = local || activeServerSupportsCapability(TEAM_AGENT_CREATE_MODEL_CAPABILITY);
       const welcomeSupported = local || activeServerSupportsCapability(AGENT_WELCOME_CAPABILITY);
-      return agentsPort().agent.createAgent(newAgentInput(draft, createModelSupported, welcomeSupported));
+      // The mailbox profile is read on this machine, so it only rides along for a local agent.
+      const profile = local && welcomeSupported ? await localGmailProfile() : undefined;
+      return agentsPort().agent.createAgent(newAgentInput(draft, createModelSupported, welcomeSupported, profile));
+    }
+
+    async function localGmailProfile(): Promise<string[] | undefined> {
+      try {
+        const preview = await agentsPort().agent.gmailProfile();
+        return preview.status === "ready" && preview.lines.length ? preview.lines : undefined;
+      } catch {
+        // A missing or unreadable profile must never stop an agent from being created.
+        return undefined;
+      }
     }
 
     function addNewAgent(stored: ClientAgentSummary): AgentProfile {
