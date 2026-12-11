@@ -8,6 +8,7 @@ import { emailStart, emailVerify } from "./emailcode";
 import { freeAccountState } from "./free-state";
 import { freeChat } from "./freechat";
 import { freePoolCatalog, freePoolRoute } from "./free-pool-route";
+import { MODEL_ROUTES, modelCatalog, modelChat, modelTokenRoute } from "./model-relay";
 import { PRIVACY_HTML, TERMS_HTML } from "./legal";
 import { recordReferral, referralState } from "./referrals";
 import { handleRemote, type REnv, SignalRoom } from "./remote";
@@ -32,6 +33,14 @@ export interface Env extends REnv {
   FREEAI_MODEL?: string;
   FREE_POOL_ORDER?: string;
   FREE_POOL_DAILY_CAP?: string;
+  /** The relay's environment contract, as the lost deployment declared it. */
+  MODEL_TOKEN_SECRET?: string;
+  MODEL_ALERT_EMAIL?: string;
+  FREEA_KEY_1?: string;
+  FREEA_KEY_2?: string;
+  FREEA_KEY_3?: string;
+  FREEA_KEY_4?: string;
+  FREEA_KEY_5?: string;
 }
 
 const CALLBACK = "https://auth.dani.danlab.dev/v1/google/callback";
@@ -277,6 +286,12 @@ export default {
     if (rr) return rr;
     const invites = await handleRemoteInvites(req, env, url, uid);
     if (invites) return invites;
+
+    // The free-model relay. It takes a short-lived model token or a session, so it sits
+    // before the session gate rather than behind it.
+    if (p === MODEL_ROUTES.chat && req.method === "POST") return modelChat(req, env, uid, { json, apiError });
+    if (p === MODEL_ROUTES.models && req.method === "GET") return json(modelCatalog(env));
+    if (p === "/v1/model/token" && req.method === "POST") return modelTokenRoute(env, uid, json);
     if (!uid) return apiError(401, "unauthorized", "Sign in to continue.");
 
     if (p === "/v1/free-chat" && req.method === "POST") return freeChat(req, json, apiError);

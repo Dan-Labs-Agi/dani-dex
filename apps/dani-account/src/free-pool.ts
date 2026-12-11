@@ -52,20 +52,30 @@ export interface PoolMember {
 }
 
 export interface PoolEnv {
+  /** The relay's own names, read off the deployment that first carried it. Preferred. */
+  readonly FREEA_KEY_1?: string;
+  readonly FREEA_KEY_2?: string;
+  readonly FREEA_KEY_3?: string;
+  readonly FREEA_KEY_4?: string;
+  readonly FREEA_KEY_5?: string;
+  /** The names the pool was first deployed under. Kept as a fallback until they are removed. */
   readonly FREEAI_KEY_1?: string;
   readonly FREEAI_KEY_2?: string;
   readonly FREEAI_KEY_3?: string;
   readonly FREEAI_KEY_4?: string;
   readonly FREEAI_KEY_5?: string;
+  readonly FREEA_URL?: string;
   readonly FREEAI_URL?: string;
+  readonly FREEA_MODEL?: string;
   readonly FREEAI_MODEL?: string;
   readonly FREE_POOL_ORDER?: string;
 }
 
 /** One of the five free.ai keys, trimmed, or undefined when the environment has none. */
 function keyOf(env: PoolEnv, account: number): string | undefined {
-  const key = [env.FREEAI_KEY_1, env.FREEAI_KEY_2, env.FREEAI_KEY_3, env.FREEAI_KEY_4, env.FREEAI_KEY_5][account - 1];
-  const trimmed = key?.trim();
+  const relayNames = [env.FREEA_KEY_1, env.FREEA_KEY_2, env.FREEA_KEY_3, env.FREEA_KEY_4, env.FREEA_KEY_5];
+  const poolNames = [env.FREEAI_KEY_1, env.FREEAI_KEY_2, env.FREEAI_KEY_3, env.FREEAI_KEY_4, env.FREEAI_KEY_5];
+  const trimmed = (relayNames[account - 1] ?? poolNames[account - 1])?.trim();
   return trimmed ? trimmed : undefined;
 }
 
@@ -102,9 +112,9 @@ export function poolMembers(env: PoolEnv): PoolMember[] {
     if (!apiKey) continue;
     freeai.push({
       id: `freeai-${account}`,
-      url: env.FREEAI_URL?.trim() || FREEAI_URL,
+      url: env.FREEA_URL?.trim() || env.FREEAI_URL?.trim() || FREEAI_URL,
       apiKey,
-      model: env.FREEAI_MODEL?.trim() || FREEAI_MODEL,
+      model: env.FREEA_MODEL?.trim() || env.FREEAI_MODEL?.trim() || FREEAI_MODEL,
     });
   }
   const members = [...gateway, ...freeai];
