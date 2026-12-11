@@ -29,6 +29,8 @@ export interface FirstRunFlowProps extends SetupProviderProps {
   onOpenServer?: (serverId: string, provider: AgentProviderId) => Promise<boolean>;
 }
 
+const FIRST_RUN_RUNTIMES: readonly AgentProviderId[] = ["opencode", "kilocode", "hermes"];
+
 const TEAM_SIZE = 7;
 const TERMS_URL = "https://dani.danlab.dev/terms";
 const PRIVACY_URL = "https://dani.danlab.dev/privacy";
@@ -76,6 +78,9 @@ export function FirstRunFlow(props: FirstRunFlowProps) {
   const computerAvatar = createOnboardingAvatarVariant(onboardingSessionSeed(), "computer");
   const team = createOnboardingTeam(onboardingSessionSeed(), TEAM_SIZE);
   let freeDownloadRequested = false;
+  // Runtimes a first-run user needs before any model can answer: the free route's two engines and Dani's
+  // own harness. A new user should never meet a download list or a "not installed" refusal for these.
+  const warmRequested = new Set<AgentProviderId>();
   let freeStartRequested = false;
 
   const stepsFor = (path: FirstRunPath): FirstRunStep[] => {
@@ -104,6 +109,21 @@ export function FirstRunFlow(props: FirstRunFlowProps) {
       if (!missing || freeDownloadRequested) return;
       freeDownloadRequested = true;
       untrack(() => void Promise.resolve(props.onDownloadProvider?.(FREE_PROVIDER)).catch(() => undefined));
+    },
+  );
+
+  const runtimePhase = (id: AgentProviderId) =>
+    option(id)?.runtimeStatus?.phase ?? props.providerRuntimeStatuses?.[id]?.phase ?? "ready";
+
+  createEffect(
+    () => FIRST_RUN_RUNTIMES.map((id) => [id, runtimePhase(id)] as const),
+    (phases) => {
+      for (const [id, phase] of phases) {
+        // A failed install is not retried in a loop here: the row keeps its own error and its own Retry.
+        if (phase !== "not-downloaded" || warmRequested.has(id)) continue;
+        warmRequested.add(id);
+        untrack(() => void Promise.resolve(props.onDownloadProvider?.(id)).catch(() => undefined));
+      }
     },
   );
 
