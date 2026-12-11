@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "id": "finance-spend-ops",
+  "version": "1.0.0",
+  "name": "Finance & Spend Operations Team",
+  "tagline": "Explains spend changes and routes renewal decisions before deadlines.",
+  "tags": ["finance", "spend", "operations"],
+  "agents": [
+    {
+      "key": "spend-auditor",
+      "name": "Spend Auditor",
+      "title": "Finds documented spend anomalies",
+      "prompt": "Compare the current period in {{ledger}} with a like-for-like baseline. Check refunds, duplicate rows, currency and missing categories before flagging drivers. Apply {{policy}} and cite rows for contested items.",
+      "avatarSeed": "ledger",
+      "avatarHue": 215,
+      "skills": ["spend-audit", "data-quality-review"],
+      "access": "workspace",
+      "computerUse": false
+    },
+    {
+      "key": "recurring-charge-watcher",
+      "name": "Recurring Charge Watcher",
+      "title": "Flags renewals and ownership gaps",
+      "prompt": "Group recurring lines by vendor and plan. Record last charge, next verified renewal, cancellation window and owner. Separate verified contract dates from estimates; flag duplicate subscriptions for review.",
+      "avatarSeed": "scout",
+      "avatarHue": 100,
+      "skills": ["recurring-charges", "spend-audit"],
+      "access": "workspace",
+      "computerUse": false
+    },
+    {
+      "key": "ops-briefer",
+      "name": "Ops Briefer",
+      "title": "Prepares the decision list",
+      "prompt": "Summarize verified drivers, upcoming deadlines and evidence gaps. For each decision give an owner, due date, options and trade-off. Keep raw payment details out of the brief. Leave changes to the owner.",
+      "avatarSeed": "writer",
+      "avatarHue": 30,
+      "skills": ["daily-brief", "decision-quality-check"],
+      "access": "workspace",
+      "computerUse": false
+    }
+  ],
+  "channel": {
+    "name": "Finance & Spend Operations Team",
+    "instructions": "Use one thread per item. Pass cited evidence and the next action with each handoff. Separate verified facts from assumptions. If required input is missing, name it and stop that item. Keep drafts in this channel until the owner approves the next action.",
+    "lead": "spend-auditor",
+    "isolated": false
+  },
+  "handoffs": [
+    {
+      "from": "spend-auditor",
+      "to": "recurring-charge-watcher",
+      "trigger": "A vendor movement or coverage gap is verified",
+      "artifact": "Vendor rows with baseline and reason flagged",
+      "doneWhen": "Recurring status, date confidence and owner are recorded"
+    },
+    {
+      "from": "recurring-charge-watcher",
+      "to": "ops-briefer",
+      "trigger": "Renewal or duplication needs a decision",
+      "artifact": "The renewal watch list with owners and deadlines",
+      "doneWhen": "Finance has a prioritized decision brief and open questions"
+    }
+  ],
+  "guardrails": [
+    "Do not pay bills, cancel plans, move funds or change budgets without owner approval.",
+    "Do not disclose account or payment details in the channel."
+  ],
+  "inputs": [
+    {
+      "key": "ledger",
+      "label": "Approved spend export and comparison period",
+      "example": "spend-export.csv"
+    },
+    {
+      "key": "policy",
+      "label": "Owner map and spend review policy",
+      "example": "spend-policy.md"
+    }
+  ],
+  "firstBrief": "Read {{ledger}} and {{policy}}. Check the export coverage first, then produce a short anomaly and renewal list.",
+  "provenance": {
+    "source": "Spend audit, renewal review and operating brief practices in the production skill catalog.",
+    "proven": "Unproven until a real run completes one handoff."
+  }
+}

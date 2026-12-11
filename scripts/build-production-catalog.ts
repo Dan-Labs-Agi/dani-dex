@@ -16,6 +16,7 @@ import { isDynamicRecord, isNumber, isString } from "@openbot/contracts/runtime-
 import { createOpenBotLogger, toLogValue } from "@openbot/logging";
 import { unzipSync, zipSync } from "fflate";
 import { parse as parseYaml } from "yaml";
+import { BOT_TEMPLATES, botTemplateSnapshot } from "../src/backend/bot-templates";
 
 const logger = createOpenBotLogger("build-production-catalog");
 
@@ -214,6 +215,7 @@ interface AgentSpec {
   name: string;
   title: string;
   description: string;
+  avatarSeed?: string;
   avatarHue: AvatarHue;
   skills: string[];
   routines: MarketplaceAgentRoutine[];
@@ -647,6 +649,7 @@ function buildAgent(agent: AgentSpec, skills: BuiltSkill[], version: number) {
       version: skill.version,
     };
   });
+  if (agent.avatarSeed) botTemplateSnapshot({ ...agent, avatarSeed: agent.avatarSeed }, selected);
   const snapshot = {
     id: `openbot-curated-agent-${agent.slug}`,
     slug: agent.slug,
@@ -655,7 +658,7 @@ function buildAgent(agent: AgentSpec, skills: BuiltSkill[], version: number) {
     category: agent.category,
     featured: agent.featured,
     description: agent.description,
-    avatarSeed: `openbot-curated-agent-${agent.slug}`,
+    avatarSeed: agent.avatarSeed ?? `openbot-curated-agent-${agent.slug}`,
     avatarHue: agent.avatarHue,
     version,
     skills: selected,
@@ -681,7 +684,14 @@ async function loadCatalogSpec(): Promise<CatalogSpec> {
   const skills = [...raw.skills.map(parseSkillSpec), ...packs];
   const duplicateSkill = skills.find((skill, index) => skills.findIndex((item) => item.slug === skill.slug) !== index);
   if (duplicateSkill) throw new Error(`Duplicate production skill slug: ${duplicateSkill.slug}.`);
-  const agents = raw.agents.map(parseAgentSpec);
+  const agents = [
+    ...raw.agents.map(parseAgentSpec),
+    ...BOT_TEMPLATES.map((template) => ({
+      ...template,
+      featured: false,
+      skills: [...template.skills],
+    })),
+  ];
   const agentSlugs = new Set(agents.map((agent) => agent.slug));
   if (agentSlugs.size !== agents.length) throw new Error("Production catalog contains a duplicate agent slug.");
   const retiredAgents = parseRetiredAgents(raw.retired);

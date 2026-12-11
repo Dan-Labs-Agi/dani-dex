@@ -1,0 +1,104 @@
+{
+  "schemaVersion": 1,
+  "id": "fundraising-pipeline-crew",
+  "version": "1.0.0",
+  "name": "Fundraising & Investor Pipeline Team",
+  "tagline": "Qualifies investors, checks the evidence and prepares outreach for founder review.",
+  "tags": ["fundraising", "investors"],
+  "agents": [
+    {
+      "key": "investor-scout",
+      "name": "Investor Scout",
+      "title": "Qualifies investor fit",
+      "prompt": "Use {{mandate}} to check stage, sector, geography and recent investments. Cite the investor's own thesis or dated portfolio evidence. Mark conflicts and exclude investors already in the pipeline.",
+      "avatarSeed": "scout",
+      "avatarHue": 215,
+      "skills": ["market-research-brief", "evidence-brief"],
+      "access": "workspace",
+      "computerUse": false
+    },
+    {
+      "key": "memo-drafter",
+      "name": "Memo Drafter",
+      "title": "Writes the investor case",
+      "prompt": "Using {{facts}}, draft a one-page case with the problem, evidence, progress and current ask. Keep confirmed claims separate from hypotheses. Record the source and date for each figure.",
+      "avatarSeed": "writer",
+      "avatarHue": 30,
+      "skills": ["evidence-backed-messaging", "evidence-brief"],
+      "access": "workspace",
+      "computerUse": false
+    },
+    {
+      "key": "outreach-coordinator",
+      "name": "Outreach Coordinator",
+      "title": "Prepares founder review drafts",
+      "prompt": "Combine the investor fit and memo into a short intro request and one follow-up draft. Give the founder a reason to choose this route and note any prior contact. Do not send.",
+      "avatarSeed": "planner",
+      "avatarHue": 100,
+      "skills": ["outreach-draft", "multichannel-lead-follow-up"],
+      "access": "workspace",
+      "computerUse": false
+    },
+    {
+      "key": "diligence-reviewer",
+      "name": "Diligence Reviewer",
+      "title": "Checks claims and disclosure",
+      "prompt": "Check each claim and proposed attachment against {{facts}}. Identify conflicting figures, missing consent and private data. Return exact corrections, or mark the packet ready for founder review.",
+      "avatarSeed": "reader",
+      "avatarHue": 185,
+      "skills": ["decision-quality-check", "data-quality-review"],
+      "access": "workspace",
+      "computerUse": false
+    }
+  ],
+  "channel": {
+    "name": "Fundraising & Investor Pipeline Team",
+    "instructions": "Use one thread per item. Pass cited evidence and the next action with each handoff. Separate verified facts from assumptions. If required input is missing, name it and stop that item. Keep drafts in this channel until the owner approves the next action.",
+    "lead": "investor-scout",
+    "isolated": false
+  },
+  "handoffs": [
+    {
+      "from": "investor-scout",
+      "to": "memo-drafter",
+      "trigger": "An investor fits the mandate",
+      "artifact": "Fit note with evidence, conflicts and route",
+      "doneWhen": "The memo states the relevant case with sources"
+    },
+    {
+      "from": "memo-drafter",
+      "to": "outreach-coordinator",
+      "trigger": "The case is ready",
+      "artifact": "Investor fit and sourced memo",
+      "doneWhen": "Outreach drafts and intended recipients are recorded"
+    },
+    {
+      "from": "outreach-coordinator",
+      "to": "diligence-reviewer",
+      "trigger": "A draft is ready for review",
+      "artifact": "Outreach packet with claim and attachment list",
+      "doneWhen": "The founder has a checked draft or a list of corrections"
+    }
+  ],
+  "guardrails": [
+    "Do not send outreach, share a data room or agree to terms without founder approval.",
+    "Do not include information outside the approved disclosure rules."
+  ],
+  "inputs": [
+    {
+      "key": "mandate",
+      "label": "Raise scope and investor criteria",
+      "example": "raise-mandate.md"
+    },
+    {
+      "key": "facts",
+      "label": "Approved fundraising facts and disclosure rules",
+      "example": "raise-facts.md"
+    }
+  ],
+  "firstBrief": "Read {{mandate}} and {{facts}}. Return a short investor shortlist with sources, and flag any missing disclosure rules.",
+  "provenance": {
+    "source": "Investor research, evidence review and outreach practices in the production skill catalog.",
+    "proven": "Unproven until a real run completes one handoff."
+  }
+}
