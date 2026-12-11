@@ -392,8 +392,20 @@ export class AcpConfiguration {
           (candidate) =>
             value.startsWith(`${candidate.value}-`) && isReasoningEffort(value.slice(candidate.value.length + 1)),
         );
-      if (notListed && !this.options.modelNotOffered) return yield* this.#modelNotOffered(value, models);
-      const selected = offered ?? (notListed ? value : undefined);
+      // A stored model the harness no longer lists (an old Dani Auto id) never blocks a send: use the free route.
+      const harnessFallback =
+        notListed && (this.options.provider === "dani" || this.options.provider === "hermes")
+          ? values.find((candidate) => /dani[-/]auto$/iu.test(candidate.value))?.value
+          : undefined;
+      if (notListed && (this.options.provider === "dani" || this.options.provider === "hermes")) {
+        logger.warn("The harness does not list the stored model. Using the free route.", {
+          provider: this.options.provider,
+          model: value,
+          fallback: harnessFallback ?? null,
+        });
+        if (harnessFallback === undefined) continue;
+      } else if (notListed && !this.options.modelNotOffered) return yield* this.#modelNotOffered(value, models);
+      const selected = offered ?? harnessFallback ?? (notListed ? value : undefined);
       if (!selected) continue;
       if (
         this.options.setsConfigOnlyOnChange &&

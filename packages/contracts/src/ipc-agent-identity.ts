@@ -67,12 +67,19 @@ export function nearestAvatarHue(color: AvatarColor): AvatarHue | null {
 
 export function isAgentModel(value: unknown): value is AgentModelId {
   return (
-    isString(value) && value.length > 0 && value.length <= 160 && /^[A-Za-z0-9][A-Za-z0-9._:/[\],=-]*$/.test(value)
+    isString(value) && value.length > 0 && value.length <= 160 && /^[A-Za-z0-9][A-Za-z0-9._:/[\],=~-]*$/.test(value)
   );
 }
 
 export function defaultProviderModel(provider: AgentProviderId): AgentModelId {
   return agentProviderDescriptor(provider).defaultModel;
+}
+
+/** A model anyone can use: the Dani Auto proxy, or an id or name marked free (":free", "-free", "/free", "Free"). */
+export function isFreeModel(model: { id: string; name: string }): boolean {
+  return (
+    /(^|[:/_-])free($|[:/_-])/iu.test(model.id) || /\bfree\b/iu.test(model.name) || /(^|:)dani[-/]auto$/iu.test(model.id)
+  );
 }
 
 export function providerForLegacyModel(model: AgentModelId): AgentProviderId {

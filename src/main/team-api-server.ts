@@ -408,6 +408,7 @@ import type {
 } from "./team-api/dependencies";
 import { HttpError } from "./team-api/http-error";
 import {
+  agentForPeer,
   hiddenAgentView,
   hiddenProviderAgentIds,
   isPeerHiddenProvider,
@@ -2859,7 +2860,8 @@ export class TeamApiServer {
       if (representable === null) {
         representable = true;
         try {
-          const listed = efforts ? [agent] : withLegacyReasoningEfforts([agent]);
+          const peerAgent = agentForPeer(agent, protocol);
+          const listed = efforts ? [peerAgent] : withLegacyReasoningEfforts([peerAgent]);
           codec.encodeResponse("GET", TEAM_API_ROUTES.agents.all, 200, listed, options);
         } catch {
           representable = false;

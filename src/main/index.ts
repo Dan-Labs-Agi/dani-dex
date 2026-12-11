@@ -12,7 +12,7 @@ import {
   LOCAL_SERVER_ID,
   type QuitGuard,
 } from "@openbot/contracts/ipc";
-import { createFormat, localeDirection, resolveLocale, translateFor, withHourCycle } from "@openbot/i18n";
+import { createFormat, loadLocale, localeDirection, resolveLocale, translateFor, withHourCycle } from "@openbot/i18n";
 import { localizeSourceText } from "@openbot/i18n/source";
 import { createOpenBotLogger, toLogValue } from "@openbot/logging";
 import { createRemoteDirectoryRefresh } from "@openbot/team-client/remote-directory";
@@ -45,10 +45,12 @@ import { OWNER_NOTIFICATION_KEY } from "./agent-notification-level-store";
 import { watchAppArchive } from "./app-archive-watch";
 import { readAppVariant, resolveAppIconPath, resolveLogoColorIconPath, resolveMenuBarIconPath } from "./app-icon";
 import { readSavedTransparentWindow } from "./appearance-service";
+import { readLanguagePreference } from "./language-preference-store";
 import {
   APPEARANCE_PREFERENCE_FILE,
   type ApplicationServices,
   createApplicationServices,
+  LANGUAGE_PREFERENCE_FILE,
 } from "./application-services";
 import { type BackgroundTray, createBackgroundTray } from "./background-tray";
 import { removeClaudeCodeSessionEnvironment } from "./claude-session-environment";
@@ -526,6 +528,8 @@ const teardown = new TeardownRegistry({
   reportError: (name, error) => logger.error(`Unable to shut down ${name}:`, toLogValue(error)),
 });
 
+performance.mark("openbot:index-loaded");
+
 const windowHolder = createMainWindowHolder();
 
 const {
@@ -827,6 +831,8 @@ function registerIpcHandlers({
   dynamicIsland,
   agentDock,
   cuaDriver,
+  computerUseCall,
+  agentInstruction,
   computerUsePermissionHelp,
   storageUsage,
   libraryFoldersService,
@@ -882,6 +888,7 @@ function registerIpcHandlers({
       trace,
       resources: resourceMonitor,
       startup,
+      computerUseCall,
     }),
     ...dynamicIslandIpcHandlers({
       dynamicIsland,
@@ -1121,6 +1128,7 @@ function registerIpcHandlers({
     }),
     ...agentIpcHandlers({
       service,
+      userInstruction: agentInstruction,
       sidebarLayout,
       libraryFolders: libraryFoldersService,
       sidebarPins,
@@ -1547,6 +1555,12 @@ if (!hasSingleInstanceLock) {
         setInitialWindowGlass(
           await runCauseEffect(readSavedTransparentWindow(join(app.getPath("userData"), APPEARANCE_PREFERENCE_FILE))),
         );
+      // Load the saved language catalogs before the first window exists, so main-process strings are
+      // never English-only while the locale resolves. English is already resident, so this is free for it.
+      const startupLanguage = await Effect.runPromise(
+        readLanguagePreference(join(app.getPath("userData"), LANGUAGE_PREFERENCE_FILE)),
+      );
+      await loadLocale(resolveLocale(startupLanguage.language, app.getLocale()));
       const mainWindow = windows.openMainWindow();
       recovery?.close();
 
@@ -1794,6 +1808,7 @@ if (!hasSingleInstanceLock) {
         quitGuard,
         quitFor,
       );
+      performance.mark("openbot:menu-ready");
       backgroundTray = createBackgroundTray({
         icon: appIconColorImage ?? nativeImage.createFromPath(appIconPath),
         menuBarIcon: loadMenuBarIcon(),
@@ -1808,6 +1823,7 @@ if (!hasSingleInstanceLock) {
       });
       const tray = backgroundTray;
       tray.sync(appBehavior.keepRunningInBackground);
+      performance.mark("openbot:tray-ready");
       const unsubscribeBackgroundTray = appBehavior.subscribe(() => tray.sync(appBehavior.keepRunningInBackground));
       const showRemoteControl = (memberNames: string[]) => tray.setRemoteControl(memberNames);
       const announceRemoteControl = (memberName: string) => notifyRemoteControlStarted(language.translate, memberName);
@@ -1863,9 +1879,12 @@ if (!hasSingleInstanceLock) {
         void Effect.runPromise(dynamicIsland.reconcileWindow()).catch((error) =>
           logger.error("Unable to reconcile Dynamic Island displays:", toLogValue(error)),
         );
-      reconcileDynamicIsland();
+      performance.mark("openbot:renderer-load-start");
       await windows.loadRenderer(mainWindow);
       performance.mark("openbot:renderer-loaded");
+      // The Dynamic Island overlay is a second Chromium renderer. Create it after the main window has
+      // painted so its load does not compete with the first paint; nothing before this point can use it.
+      setImmediate(reconcileDynamicIsland);
       startAttempts?.finished();
       built.startup?.rendererLoaded();
       Effect.runFork(built.prewarmAgentDatabase);

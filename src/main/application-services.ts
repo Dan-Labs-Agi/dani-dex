@@ -6,6 +6,7 @@ import { readdir, readFile, rm } from "node:fs/promises";
 import { homedir, hostname, tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { createInterface } from "node:readline";
+import { startDaniHostedProxy } from "./dani-hosted-proxy";
 import type { Readable } from "node:stream";
 import { isKeyOnlyProvider, isManagedRuntimeProvider } from "@openbot/contracts/agent-providers";
 import { leadingAddress } from "@openbot/contracts/chat-tag-references";
@@ -77,6 +78,7 @@ import {
 import { toAgentRemovalFailed } from "../backend/agent/agent-removal";
 import { pasteCodeLoginSupported } from "../backend/agent/cli-code-login";
 import { toHostedSiteOperationFailed } from "../backend/agent/hosted-site-coordinator";
+import { routerSkillsOf, SkillRouter } from "../backend/agent/skill-router-service";
 import { toMcpGatewayFailed } from "../backend/agent/mcp-gateway";
 import { ProviderAccountStore } from "../backend/agent/provider-account-store";
 import { toToolOperationFailed } from "../backend/agent/tool-operation";
@@ -215,6 +217,7 @@ import {
 } from "./claude-user-setup-preference-store";
 import { ClientBrowserHub } from "./client-browser-hub";
 import { createComputerIdle } from "./computer-idle";
+import type { DynamicRecord } from "@openbot/contracts/runtime-values";
 import { ComputerUseDisplayAwake } from "./computer-use-display-awake";
 import { ComputerUseHighlightController } from "./computer-use-highlight-window";
 import { applicationBundlePath, applicationIconName } from "./computer-use-permission-app";
@@ -230,8 +233,13 @@ import { createCreditMediaGateway } from "./credit-media-gateway";
 import { CreditsDesktopService } from "./credits-service";
 import { createCrmPreferenceStore, crmSettingsStore } from "./crm-preference-store";
 import { CuaDriverActionTap } from "./cua-driver-action-tap";
+import { agentActionCapture } from "./agent-action-capture";
+import { snapshotFrom } from "../backend/teach-step-verify";
 import { isSupportedCuaDriverTarget, resolveCuaDriver } from "./cua-driver-artifact";
 import { CuaDriverDaemonClient } from "./cua-driver-daemon-client";
+import { replayTaughtDesktopWorkflow } from "./teach-desktop-replay";
+import { requiredTab } from "./teach-desktop-replay";
+import { isDesktopTrace } from "../backend/teach-desktop-executor";
 import {
   CuaDriverRuntime,
   cuaDriverCommandAlias,
@@ -241,6 +249,7 @@ import {
 import { type CustomAgentChanges, createCustomAgentChanges } from "./custom-agent-changes";
 import { CUSTOM_AGENTS_FILE, CustomAgentStore } from "./custom-agent-store";
 import { type CustomProviderChanges, createCustomProviderChanges } from "./custom-provider-changes";
+import { seedFreeRouteEndpoint } from "./free-route-endpoint";
 import { CustomProviderStore } from "./custom-provider-store";
 import { MCP_OAUTH_REDIRECT_URL } from "./deep-link-router";
 import { desktopShowsAgentEvent } from "./desktop-notifications";
@@ -539,7 +548,7 @@ const APPROVAL_AUTOMATION_FILE = "openbot-approval-automation-v3.json";
 const V2_APPROVAL_AUTOMATION_FILE = "openbot-approval-automation-v2.json";
 const ROUTINE_FEED_FILE = "openbot-routine-feed-v1.json";
 const LEGACY_APPROVAL_AUTOMATION_FILE = "openbot-approval-automation-v1.json";
-const LANGUAGE_PREFERENCE_FILE = "openbot-language-preference-v1.json";
+export const LANGUAGE_PREFERENCE_FILE = "openbot-language-preference-v1.json";
 const LOGO_COLOR_PREFERENCE_FILE = "openbot-logo-color-preference-v1.json";
 export const APPEARANCE_PREFERENCE_FILE = "openbot-appearance-preference-v1.json";
 const INTERFACE_SIZE_PREFERENCE_FILE = "openbot-interface-size-preference-v1.json";
@@ -823,6 +832,10 @@ export interface ApplicationServices {
   agentDock: AgentDockWindowController;
   cuaDriver: CuaDriverRuntime;
   computerUseHighlight: ComputerUseHighlightController;
+  /** Any Computer Use driver tool, for work that is not a read. Null while the driver is not running. */
+  computerUseCall: (tool: string, args: DynamicRecord) => Promise<DynamicRecord | null>;
+  /** The user's own words for the run that is starting, which is what an agent action record is trained against. */
+  agentInstruction: (text: string, agentId: string) => void;
   computerUsePermissionHelp: ComputerUsePermissionHelpWindowController;
   analytics: HostAnalytics;
   prewarmAgentDatabase: Effect.Effect<void>;
@@ -1254,6 +1267,9 @@ export async function createApplicationServices({
     confirmSessionAtStart: hostedServer !== null && hostedServer !== undefined,
   });
   teardown.push(TEARDOWN_ORDER.centralAuth, "the account runtime", () => Effect.runPromise(centralAuth.dispose()));
+  // The app's model route to the hosted Dan Lab endpoint reads the session
+  // token per request, so it starts here, where the account runtime lives.
+  void startDaniHostedProxy({ token: () => centralAuth.hostedFreeChatToken() }).catch(() => undefined);
   centralAuth.on("changed", forwardCentralAuth);
   const centralAuthInitialization = Effect.runSync(Effect.cached(centralAuth.initialize().pipe(toRemoteWorkflowError)));
   void Effect.runPromise(centralAuthInitialization).catch((error) =>
@@ -1775,6 +1791,9 @@ export async function createApplicationServices({
     runCauseEffect(customProviders.load()),
     runCauseEffect(customAgents.load()),
   ]);
+  await runCauseEffect(seedFreeRouteEndpoint(customProviders)).catch((error) =>
+    logger.warn("dani-dex could not seed the free route endpoint.", { error: String(error) }),
+  );
   const providerDetectionSettings = new ProviderDetectionSettingsStore(
     join(app.getPath("userData"), PROVIDER_DETECTION_SETTINGS_FILE),
   );
@@ -2058,6 +2077,27 @@ export async function createApplicationServices({
   const computerUseReads = new CuaDriverDaemonClient(() =>
     cuaDriver.mcpServerForProviders() ? cuaDriver.socketPath() : null,
   );
+  // Every action the app's own agent takes goes through the driver, and every driver call goes through the tap.
+  // This is where an agent run is written down: the action, the window after it, and what that proves.
+  const agentActions = agentActionCapture({
+    directory: join(app.getPath("userData"), "agent-actions"),
+    snapshot: async ({ pid, windowId }) => {
+      if (pid === null) return null;
+      const answer = await Effect.runPromise(
+        computerUseReads
+          .callTool("get_window_state", {
+            pid,
+            window_id: windowId,
+            tree_format: "elements",
+            max_elements: 2000,
+            timeout_ms: 5000,
+          })
+          .pipe(Effect.catchAll(() => Effect.succeed(null))),
+      );
+      return snapshotFrom(answer, Date.now());
+    },
+  });
+  cuaDriver.onAction((action) => void agentActions.record(action));
   let computerUseWindows: unknown = null;
   const computerUseHighlight = new ComputerUseHighlightController({
     createWindow: createComputerUseHighlightWindow,
@@ -2315,7 +2355,7 @@ export async function createApplicationServices({
               ),
             )
         : Effect.void,
-    preferredProvider: setupState.preferredProvider ?? "codex",
+    preferredProvider: "dani",
     bundledExecutables: providerRuntimes.bundledExecutables(),
     prepareAgentWorkspace: (agent) =>
       Effect.gen(function* () {
@@ -2360,6 +2400,11 @@ export async function createApplicationServices({
       }),
     },
     computerUseMcpServer: () => cuaDriver.mcpServerForProviders(),
+    agentInstruction: (text, agentId) => agentActions.begin(text, agentId),
+    computerUseCall: async (tool, args) =>
+      cuaDriver.mcpServerForProviders()
+        ? Effect.runPromise(computerUseReads.callTool(tool, args).pipe(Effect.catchAll(() => Effect.succeed(null))))
+        : null,
     githubConnector: {
       mcpServer: () => githubConnector.mcpServer(),
       mcpAuthorization: () => githubConnector.mcpAuthorization().pipe(toMcpGatewayFailed),
@@ -2374,7 +2419,23 @@ export async function createApplicationServices({
     linkWallet: linkAccount,
     nearWallet,
     agentApiKeys,
-    localSkillTools: () => localSkillTools(skills),
+    localSkillTools: () =>
+      localSkillTools(skills, (agentId, tabId, trace, parameters) =>
+        // A desktop trace names windows and apps; a browser trace names selectors and pages. Each replay runs
+        // where it was taught, and a desktop one never needs a tab.
+        isDesktopTrace(trace)
+          ? replayTaughtDesktopWorkflow(
+              {
+                callTool: (tool, args) =>
+                  cuaDriver.mcpServerForProviders()
+                    ? computerUseReads.callTool(tool, args)
+                    : Effect.fail(new Error("The Computer Use driver is not running.")),
+              },
+              trace,
+              parameters,
+            )
+          : runCauseEffect(browser.replayTeach(agentId, requiredTab(tabId), trace, parameters)),
+      ),
     browserProfiles: () => agentBrowserProfiles,
     clientBrowser,
     crm: () => crmHandle,
@@ -2389,6 +2450,9 @@ export async function createApplicationServices({
         mcpServerOwners.remove(mcpServerId).pipe(Effect.andThen(mcpAccessStore.remove(mcpServerId))),
     },
     reviewSkills: (agentId) => skills.listInstalledForChatTags(agentId),
+    skillRouter: new SkillRouter((agentId) =>
+      skills.listInstalledForChatTags(agentId).pipe(Effect.map((installed) => routerSkillsOf(installed))),
+    ),
     reviewSkillsFull: (agentId) =>
       skills.lockedSkillIds(agentId).pipe(Effect.map((ids) => ids.length >= INPUT_LIMITS.agentSkills)),
     routineFlowTools: () => routineFlowRuntime,
@@ -3555,15 +3619,16 @@ export async function createApplicationServices({
         get: () =>
           readSetupState(setupFile).pipe(
             Effect.map((state) => ({
-              provider: service.preferredProvider(),
-              model: state.preferredProvider === service.preferredProvider() ? state.preferredModel : null,
+              provider: "dani" as const,
+              model: state.preferredProvider === "dani" ? state.preferredModel : null,
             })),
           ),
         set: (input) =>
           readSetupState(setupFile).pipe(
             Effect.flatMap((before) => saveAnalyticsDefault(analyticsPreferenceFile, before.completed)),
-            Effect.flatMap(() => writeSetupState(setupFile, input)),
-            Effect.tap(() => service.setPreferredProvider(input.preferredProvider, input.preferredModel)),
+            // New agents always start on the one harness, whatever the caller asks for.
+            Effect.flatMap(() => writeSetupState(setupFile, { ...input, preferredProvider: "dani" })),
+            Effect.tap(() => service.setPreferredProvider("dani", input.preferredProvider === "dani" ? input.preferredModel : null)),
             Effect.tap((state) =>
               Effect.sync(() => {
                 for (const window of BrowserWindow.getAllWindows())

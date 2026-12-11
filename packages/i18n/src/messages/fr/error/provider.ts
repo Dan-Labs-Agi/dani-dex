@@ -431,17 +431,17 @@ export const messages = {
   "error.provider.copilotSignIn":
     "Connectez-vous avec GitHub ou définissez COPILOT_GITHUB_TOKEN pour utiliser GitHub Copilot.",
   "error.provider.mistralSignIn": "Connectez-vous avec Mistral ou définissez MISTRAL_API_KEY pour utiliser Mistral.",
-  "error.provider.hermesMissing": "Hermes Agent n’est pas installé. Installez-le, puis réessayez.",
-  "error.provider.hermesNotStarted": "Hermes Agent n’a pas pu démarrer. Exécutez `hermes --version` dans un terminal.",
-  "error.provider.hermesVersionUnreadable": "Impossible de lire la version de Hermes Agent.",
+  "error.provider.hermesMissing": "Dani n’est pas installé. Installez-le, puis réessayez.",
+  "error.provider.hermesNotStarted": "Dani n’a pas pu démarrer. Exécutez `hermes --version` dans un terminal.",
+  "error.provider.hermesVersionUnreadable": "Impossible de lire la version de Dani.",
   "error.provider.hermesSignIn":
-    "Connectez-vous avec Nous Portal ou exécutez `hermes setup` dans un terminal pour utiliser Hermes.",
+    "Connectez-vous avec Nous Portal ou exécutez `hermes setup` dans un terminal pour utiliser Dani.",
   "error.provider.hermesTurnFailed":
-    "Hermes n’a pas pu terminer ce tour. Si sa réponse donne une raison, suivez-la. Sinon, un serveur MCP de cet agent est peut-être indisponible : vérifiez-le dans Marketplace, Apps, puis renvoyez votre message.",
+    "Dani n’a pas pu terminer ce tour. Si sa réponse donne une raison, suivez-la. Sinon, un serveur MCP de cet agent est peut-être indisponible : vérifiez-le dans Marketplace, Apps, puis renvoyez votre message.",
   "error.provider.hermesRefused":
-    "Hermes a refusé ce message avant de commencer. Renvoyez-le. Si Hermes refuse chaque message, redémarrez Dani Dex sur l’ordinateur qui exécute cet agent.",
+    "Dani a refusé ce message avant de commencer. Renvoyez-le. Si Dani refuse chaque message, redémarrez Dani Dex sur l’ordinateur qui exécute cet agent.",
   "error.provider.hermesConnectionLost":
-    "Hermes a perdu sa connexion pendant ce message, il ne sait donc pas si le travail est terminé. Vérifiez ce que l’agent a fait avant de renvoyer le message.",
+    "Dani a perdu sa connexion pendant ce message, il ne sait donc pas si le travail est terminé. Vérifiez ce que l’agent a fait avant de renvoyer le message.",
   "error.provider.copilotThinkingRejected":
     "GitHub Copilot n’a pas pu utiliser ce modèle : le modèle n’a pas accepté son réglage de réflexion. Sélectionnez un autre modèle pour cet agent, puis renvoyez votre message.",
   "error.provider.copilotAnswerIncomplete":
@@ -689,8 +689,8 @@ export const messages = {
   "error.provider.registryInstallFailed":
     "L’installation de l’agent a échoué. L’installation précédente n’a pas changé.",
   "error.provider.hermesInstallFailed":
-    "Hermes Agent ne s’est pas installé. Réessayez, ou suivez le guide d’installation.",
-  "error.provider.hermesNeedsGitCurl": "Hermes Agent a besoin de git et de curl. Installez-les, puis réessayez.",
+    "Dani ne s’est pas installé. Réessayez, ou suivez le guide d’installation.",
+  "error.provider.hermesNeedsGitCurl": "Dani a besoin de git et de curl. Installez-les, puis réessayez.",
   "error.provider.registryRemoveBusy":
     "Attendez la fin de l’installation de l’agent et du travail ACP en cours avant de le supprimer.",
 } as const satisfies PartialTranslation<typeof source>;

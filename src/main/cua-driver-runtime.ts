@@ -214,6 +214,11 @@ export class CuaDriverRuntime {
     this.#tap.onToolCall(listener);
   }
 
+  /** Called for each action the driver answered, so an action can be written down as it happens. */
+  onAction(listener: (action: ObservedAction) => void): void {
+    this.#tap.onAction(listener);
+  }
+
   mcpServerConfig(): McpServerConfig | null {
     const command = this.#command ?? this.#executable;
     if (!command || !this.running()) return null;

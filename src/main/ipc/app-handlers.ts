@@ -2,6 +2,8 @@ import { CHROME_EXTENSION_URL } from "@openbot/contracts/browser-extension";
 import { bugReportFormUrl } from "@openbot/contracts/feedback";
 import { HOSTED_SERVER_CONTACT_URL } from "@openbot/contracts/hosted-servers";
 import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
+import type { DynamicRecord } from "@openbot/contracts/runtime-values";
+import type { TeachStep } from "@openbot/contracts/ipc";
 import {
   type AnalyticsPreference,
   type AppInfo,
@@ -16,6 +18,7 @@ import {
 import type { AppTranslate } from "@openbot/i18n";
 import { analyticsOnByDefault } from "@openbot/telemetry";
 import { Effect } from "effect";
+import { join, resolve } from "node:path";
 import { app, type BrowserWindow, dialog, type OpenDialogOptions, type WebContents } from "electron";
 import { version as developmentVersion } from "../../../package.json";
 import type { AgentService } from "../../backend/agent-service";
@@ -49,6 +52,10 @@ import {
   parseAppAppearancePreference,
   parseAppBehaviorPreferenceChange,
   parseAppInterfaceSizePreference,
+  parsePreviewSkillRoute,
+  parseTeachAppend,
+  parseTeachId,
+  parseTeachStart,
   parseAppLanguagePreference,
   parseAppLogoColorPreference,
   parseChatWindowTarget,
@@ -60,6 +67,39 @@ import {
   parseSetup,
 } from "./app-inputs";
 import { stringPayload } from "./validation";
+
+let tapService: InputTapService | null = null;
+let tapFrame: ((traceId: string, step: TeachStep) => Promise<void>) | null = null;
+function inputTap(): InputTapService {
+  tapService ??= new InputTapService({
+    store: teachTraces(),
+    ...(tapFrame ? { frame: tapFrame } : {}),
+    helperPath: () =>
+      app.isPackaged
+        ? join(process.resourcesPath, "input-tap", "dani-input-tap")
+        : process.platform === "linux"
+          ? resolve(__dirname, "../../native/input-tap-linux/dani_input_tap.py")
+          : resolve(__dirname, "../../resources/input-tap/dani-input-tap"),
+  });
+  return tapService;
+}
+
+function routerEntries(skills: readonly { slug: string; description: string; manualOnly?: boolean }[]) {
+  return skills.map(({ slug, description, manualOnly }) => ({ slug, description, ...(manualOnly ? { manualOnly } : {}) }));
+}
+
+/** The skills that ship in the app, or the repository copy while developing. */
+function launchCatalogRoot(): string {
+  return app.isPackaged
+    ? join(process.resourcesPath, "launch-catalog")
+    : resolve(__dirname, "../../marketplace/production-catalog");
+}
+
+// A team blueprint brings the skills it needs into the shared skills folder, the same way the launch catalog does.
+setTeamSkillInstaller(async (slugs) => {
+  const result = await installLaunchCatalog(launchCatalogRoot(), homeSkillRoot(), true, new Set(slugs));
+  return { installed: result.installed, existing: result.existing };
+});
 
 const OPENBOT_SITE = "https://dani.danlab.dev";
 
@@ -108,6 +148,14 @@ import { openHttpLink } from "../message-link-relay";
 import type { ResourceMonitor } from "../resource-monitor";
 import type { StartupTiming } from "../startup-timing";
 import type { TraceFile } from "../trace-file";
+import { previewSkillRoute } from "../../backend/agent/skill-router-preview";
+import { InputTapService } from "../input-tap-service";
+import { stepEvidenceRecorder } from "../../backend/teach-frames";
+import { teachFrames, teachTraces } from "../teach-traces";
+import { homeSkillRoot, listHomeSkills } from "../../backend/home-skills";
+import { teachSkillDraft } from "../../backend/teach-skill-draft";
+import { installLaunchCatalog } from "../../backend/launch-catalog";
+import { setTeamSkillInstaller } from "../../backend/team-blueprint-tool";
 import { eventPayloadHandler, handler, type IpcGroupHandlers, payloadHandler } from "./define-ipc-group";
 
 export interface AppIpcDependencies {
@@ -145,6 +193,7 @@ export interface AppIpcDependencies {
   trace: TraceFile;
   resources: ResourceMonitor;
   startup: StartupTiming | null;
+  computerUseCall?: (tool: string, args: DynamicRecord) => Promise<DynamicRecord | null>;
 }
 
 export function appIpcHandlers({
@@ -182,7 +231,13 @@ export function appIpcHandlers({
   trace,
   resources,
   startup,
+  computerUseCall,
 }: AppIpcDependencies): Pick<IpcGroupHandlers, "app" | "maintenance"> {
+  // Every recorded step gets its window's picture, taken right after the step through the Computer Use driver.
+  tapFrame = computerUseCall
+    ? stepEvidenceRecorder({ call: computerUseCall, frames: teachFrames(), store: teachTraces() })
+    : null;
+  tapService = null;
   return {
     app: {
       getAppInfo: handler((): AppInfo => {
@@ -271,11 +326,29 @@ export function appIpcHandlers({
       setAppInterfaceSizePreference: payloadHandler(parseAppInterfaceSizePreference, (parsed) =>
         runCauseEffect(interfaceSize.set(parsed)),
       ),
+      teachStart: payloadHandler(parseTeachStart, ({ name, app: appName }) => teachTraces().start(name, appName)),
+      teachAppendStep: payloadHandler(parseTeachAppend, ({ id, step }) => teachTraces().append(id, step)),
+      teachStop: payloadHandler(parseTeachId, ({ id }) => teachTraces().stop(id)),
+      teachGet: payloadHandler(parseTeachId, ({ id }) => teachTraces().get(id)),
+      teachList: handler(() => teachTraces().list()),
+      teachDelete: payloadHandler(parseTeachId, async ({ id }) => {
+        await teachTraces().remove(id);
+      }),
+      teachCaptureStart: payloadHandler(parseTeachId, ({ id }) => inputTap().start(id)),
+      teachCaptureStop: handler(() => inputTap().stop()),
+      teachCaptureStatus: handler(() => inputTap().status()),
+      teachDraftSkill: payloadHandler(parseTeachId, async ({ id }) => teachSkillDraft(await teachTraces().get(id))),
+      listRouterSkills: handler(() => runCauseEffect(listHomeSkills()).then(routerEntries)),
+      previewSkillRoute: payloadHandler(parsePreviewSkillRoute, async ({ prompt }) =>
+        previewSkillRoute(routerEntries(await runCauseEffect(listHomeSkills())), prompt),
+      ),
+      getLaunchCatalog: handler(() => installLaunchCatalog(launchCatalogRoot(), homeSkillRoot(), false)),
+      installLaunchCatalog: handler(() => installLaunchCatalog(launchCatalogRoot(), homeSkillRoot(), true)),
       saveSetup: payloadHandler(parseSetup, async (input): Promise<AppSetupState> => {
         const before = await runCauseEffect(readSetupState(setupFile));
         await runCauseEffect(analyticsPreferences.saveDefault(before.completed));
-        const state = await runCauseEffect(writeSetupState(setupFile, input));
-        await runCauseEffect(service.setPreferredProvider(input.preferredProvider, input.preferredModel));
+        const state = await runCauseEffect(writeSetupState(setupFile, { ...input, preferredProvider: "dani" }));
+        await runCauseEffect(service.setPreferredProvider("dani", input.preferredProvider === "dani" ? input.preferredModel : null));
         await initializeAgent();
         return state;
       }),

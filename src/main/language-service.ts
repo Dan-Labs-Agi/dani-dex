@@ -1,5 +1,5 @@
 import { type AppLanguagePreference, DEFAULT_APP_LANGUAGE } from "@openbot/contracts/ipc";
-import { type AppTranslate, resolveLocale, type TranslatedLocale, translateFor } from "@openbot/i18n";
+import { type AppTranslate, loadLocale, resolveLocale, type TranslatedLocale, translateFor } from "@openbot/i18n";
 import { Effect, Semaphore } from "effect";
 import { readLanguagePreference, writeLanguagePreference } from "./language-preference-store";
 import type { PreferenceFileFailure } from "./preference-file";
@@ -42,6 +42,7 @@ export class LanguageService {
   #write(preference: AppLanguagePreference): Effect.Effect<AppLanguagePreference, PreferenceFileFailure> {
     return Effect.gen({ self: this }, function* () {
       const saved = yield* writeLanguagePreference(this.#path, preference);
+      yield* Effect.promise(() => loadLocale(resolveLocale(saved.language, this.#systemLocale)));
       this.#apply(saved);
       for (const listener of this.#listeners) listener(this.preference);
       return this.preference;

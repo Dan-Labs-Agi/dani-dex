@@ -6,6 +6,7 @@ const ALLOWED_DIRECTORIES = [
   "gateway/docs/demo/",
   "docs/readme/",
   "docs/assets/readme/",
+  "src/renderer/public/flags/",
   "src/renderer/src/assets/",
   "src/renderer/stories/assets/",
   "packages/brand/src/",

@@ -5,6 +5,7 @@ import { APP_LANGUAGE_OPTIONS, type AppLanguageOption } from "@openbot/i18n/lang
 import { ArrowRight, Button, ChevronDown, ChevronUp, IconButton, RadioGroup } from "@openbot/ui";
 import { createSignal, createStore, For, onSettled } from "solid-js";
 import { useText } from "../../text";
+import { flagAsset } from "./language-flag";
 
 interface LanguageWheelProps {
   variant: AppVariant;
@@ -26,33 +27,6 @@ const WHEEL: readonly WheelEntry[] = APP_LANGUAGE_OPTIONS.flatMap((option) => {
   const id = TRANSLATED_LOCALES.find((locale) => locale === option.id);
   return id ? [{ id, option }] : [];
 });
-
-const FLAG_REGION: Record<TranslatedLocale, string> = {
-  en: "US",
-  ar: "SA",
-  de: "DE",
-  es: "ES",
-  fr: "FR",
-  he: "IL",
-  it: "IT",
-  ja: "JP",
-  ko: "KR",
-  nl: "NL",
-  pl: "PL",
-  pt: "BR",
-  ru: "RU",
-  tr: "TR",
-  zh: "CN",
-};
-
-function flagFor(id: TranslatedLocale, systemLocale: string): string {
-  let region = FLAG_REGION[id];
-  try {
-    const locale = new Intl.Locale(systemLocale);
-    if (id !== "pt" && locale.language === id && locale.region) region = locale.region;
-  } catch {}
-  return String.fromCodePoint(...[...region.toUpperCase()].map((letter) => 0x1f1e6 + letter.charCodeAt(0) - 65));
-}
 
 const WHEEL_STEP_DELTA = 24;
 const WHEEL_STEP_COOLDOWN_MS = 140;
@@ -228,7 +202,7 @@ function LanguageWheelPicker(props: {
                 <RadioGroup.ItemLabel class="language-wheel-label">
                   <span class="language-wheel-name">
                     <span class="language-wheel-flag" aria-hidden="true">
-                      {flagFor(entry.id, props.systemLocale)}
+                      <img src={flagAsset(entry.id, props.systemLocale)} alt="" width="20" height="13" />
                     </span>
                     {entry.option.label}
                   </span>

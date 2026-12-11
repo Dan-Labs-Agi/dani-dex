@@ -363,6 +363,8 @@ export interface AgentIpcDependencies {
   modelVisibility: Pick<ModelVisibility, "picker">;
   closeChatNotifications: (serverId: string, chat: NotificationChat) => void;
   creditAsks: Pick<CreditAsksControl, "setMuted" | "mutedFor">;
+  /** The user's message, handed on so an agent run is recorded against the words it was asked in. */
+  userInstruction?: (text: string, agentId: string) => void;
 }
 
 export function agentIpcHandlers({
@@ -378,6 +380,7 @@ export function agentIpcHandlers({
   modelVisibility,
   closeChatNotifications,
   creditAsks,
+  userInstruction,
 }: AgentIpcDependencies): Pick<IpcGroupHandlers, "agent"> {
   const remoteTaskRequest = <T>(serverId: string, path: string, decoder: ResponseDecoder<T>, body: RemoteTaskBody) => {
     if (!remoteServers.supportsCapability(serverId, AGENT_TASKS_CAPABILITY)) taskRemoteUnsupported();
@@ -1216,7 +1219,10 @@ export function agentIpcHandlers({
         },
       }),
       sendMessage: scopedHandler(parseSendMessage, {
-        local: (input) => runCauseEffect(service.sendMessage(input, host.conversationSender())),
+        local: (input) => {
+          if (input.text.trim() !== "") userInstruction?.(input.text, input.agentId);
+          return runCauseEffect(service.sendMessage(input, host.conversationSender()));
+        },
         remote: (input, serverId) => {
           if (input.taskId) {
             const replyToMessageId = input.replyToMessageId;

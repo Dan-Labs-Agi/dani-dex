@@ -1,5 +1,7 @@
 import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
 import type {
+  TeachSkillDraft,
+  TeachTraceSummary,
   CreateLocalSkillInput,
   InstalledSkill,
   LocalSkillRevisionInput,
@@ -35,6 +37,23 @@ const setSkillEnabledSchema = z
   .strict();
 const uninstallSkillSchema = z.object({ agentId: targetAgentId, skillId: installedSkillId }).strict();
 
+const workflowId = z.string().regex(/^[\da-f-]{36}$/u);
+const draftWorkflowSkillSchema = z.object({ workflowId }).strict();
+const replayWorkflowSchema = z
+  .object({
+    workflowId,
+    // A desktop workflow runs on the desktop and needs no tab. A browser one needs the tab to run in.
+    tabId: z.string().min(1).max(200).optional(),
+    parameters: z.record(z.string().max(100), z.string().max(4000)).default({}),
+  })
+  .strict();
+interface ReplayTaughtWorkflowInput {
+  agentId: string;
+  workflowId: string;
+  tabId?: string;
+  parameters: Record<string, string>;
+}
+
 export interface UnreadableLocalSkill {
   skillId: string;
   error: string;
@@ -58,6 +77,9 @@ export interface LocalSkillTools {
   listInstalled(agentId: string): Effect.Effect<InstalledSkill[], ToolOperationFailed>;
   setEnabled(input: SetEnabledSkillInput): Effect.Effect<InstalledSkill, ToolOperationFailed>;
   uninstall(input: UninstallSkillInput): Effect.Effect<void, ToolOperationFailed>;
+  taughtWorkflows(): Effect.Effect<TeachTraceSummary[], ToolOperationFailed>;
+  draftTaughtWorkflow(id: string): Effect.Effect<TeachSkillDraft, ToolOperationFailed>;
+  replayTaughtWorkflow(input: ReplayTaughtWorkflowInput): Effect.Effect<unknown, ToolOperationFailed>;
 }
 
 export const LOCAL_SKILL_TOOL_DEFINITIONS = [
@@ -88,6 +110,24 @@ export const LOCAL_SKILL_TOOL_DEFINITIONS = [
     description:
       "Install a selected local skill revision for yourself or another local agent when the user asks to add or update it. Omit agentId for yourself. Preserves disabled state and refuses to overwrite modified files.",
     shape: installLocalSkillSchema.shape,
+  },
+  {
+    name: "list_taught_workflows",
+    description:
+      "List workflows the user demonstrated in Teach mode: id, name, app, status and step count. Use it when the user asks you to learn or repeat something they showed you.",
+    shape: {},
+  },
+  {
+    name: "draft_workflow_skill",
+    description:
+      "Turn a finished taught workflow into a SKILL.md draft: numbered steps, a check after each step, parameters for typed or secret values, and a stop-on-mismatch rule. Returns the slug and markdown. Write it into a workspace folder named after the slug, review it, then call create_skill. Typed text is never recorded, so every value is a parameter.",
+    shape: draftWorkflowSkillSchema.shape,
+  },
+  {
+    name: "replay_taught_workflow",
+    description:
+      "Run a taught workflow step by step, where it was taught. Pass the workflowId and parameters keyed by the names draft_workflow_skill shows for typed or secret values. A browser workflow also needs the tabId of one of your own browser tabs; a workflow recorded on the whole desktop runs on the desktop and needs no tab. It stops at the first step it cannot do exactly as taught (a missing value, an element that is not on the page, or a failed action) and says which one. It never clicks a look-alike. Returns completed with a step count, or stopped with the step and reason.",
+    shape: replayWorkflowSchema.shape,
   },
   {
     name: "set_skill_enabled",
@@ -168,6 +208,16 @@ export const runLocalSkillTool = Effect.fn("SkillTools.run")(function* (
       const { skills, unreadable } = yield* api.list();
       const listed = skills.map(skillToolSummary);
       return unreadable.length ? { skills: listed, unreadable } : listed;
+    }
+    case "list_taught_workflows":
+      return yield* api.taughtWorkflows();
+    case "draft_workflow_skill": {
+      const input = yield* toolStep(() => draftWorkflowSkillSchema.parse(args));
+      return yield* api.draftTaughtWorkflow(input.workflowId);
+    }
+    case "replay_taught_workflow": {
+      const input = yield* toolStep(() => replayWorkflowSchema.parse(args));
+      return yield* api.replayTaughtWorkflow({ agentId, ...input });
     }
     case "set_skill_enabled": {
       const input = yield* toolStep(() => setSkillEnabledSchema.parse(args));

@@ -10,6 +10,8 @@ import {
   customProviderOfModel,
   DEFAULT_CUSTOM_PROVIDER_HARNESS,
   isCustomProviderHarness,
+  isHiddenProvider,
+  isStandaloneBlockedProvider,
   isLocalOnlyProvider,
   type ProviderRuntimeStatus,
   type SaveCustomProviderInput,
@@ -81,7 +83,9 @@ interface SetupProviderChoice {
 const INCLUDED_DESCRIPTION = "Included with dani-dex";
 
 const SETUP_PROVIDERS: Array<{ id: AgentProviderId; name: string; description: string | null }> =
-  AGENT_PROVIDER_DESCRIPTORS.filter((descriptor) => descriptor.id !== "acp").map((descriptor) => ({
+  AGENT_PROVIDER_DESCRIPTORS.filter(
+    (descriptor) => descriptor.id !== "acp" && !isStandaloneBlockedProvider(descriptor.id) && !isHiddenProvider(descriptor.id),
+  ).map((descriptor) => ({
     id: descriptor.id,
     name: descriptor.displayName,
     description: descriptor.onboardingDescription === INCLUDED_DESCRIPTION ? null : descriptor.onboardingDescription,

@@ -1,0 +1,47 @@
+.teach-desktop-bar {
+  position: fixed;
+  left: 50%;
+  bottom: 96px;
+  transform: translateX(-50%);
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: min(640px, calc(100vw - 32px));
+  padding: 8px 12px;
+  border: 1px solid var(--openbot-border-strong);
+  border-radius: var(--openbot-radius-lg);
+  background: var(--openbot-bg-surface-raised);
+  color: var(--openbot-text-primary);
+  box-shadow: var(--openbot-shadow-raised);
+  font-size: var(--openbot-text-sm);
+}
+
+.teach-desktop-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: var(--openbot-radius-pill);
+  background: var(--openbot-danger);
+  animation: teach-desktop-pulse 1.2s ease-in-out infinite;
+}
+
+.teach-desktop-note {
+  color: var(--openbot-text-muted);
+  font-size: var(--openbot-text-sm);
+}
+
+.teach-desktop-status {
+  flex: 1 1 auto;
+}
+
+@keyframes teach-desktop-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .teach-desktop-dot {
+    animation: none;
+  }
+}

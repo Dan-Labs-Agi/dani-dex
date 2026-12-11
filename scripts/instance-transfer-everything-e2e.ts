@@ -31,13 +31,13 @@ import type { AgentBrowserHost } from "../src/backend/agent/turn-lifecycle";
 
 const OUT = resolve(import.meta.dirname, "../.openbot-build/instance-transfer-everything-e2e");
 const root = await mkdtemp(join(tmpdir(), "openbot-transfer-everything-"));
-const fakeCodex = join(root, "codex");
-const fakeLog = join(root, "codex.jsonl");
+const fakeHermes = join(root, "hermes");
+const fakeLog = join(root, "hermes.jsonl");
 const home = join(root, "home");
 
 process.env.HOME = home;
-process.env.CODEX_HOME = join(home, ".codex");
-process.env.OPENBOT_CODEX_PATH = fakeCodex;
+process.env.HERMES_HOME = join(home, ".hermes");
+process.env.OPENBOT_HERMES_PATH = fakeHermes;
 mkdirSync(home, { recursive: true });
 
 const { AgentService } = await import("../src/backend/agent-service");
@@ -57,74 +57,6 @@ const { HostEventsService } = await import("../src/main/host-events-service");
 
 const HISTORY_MARK = "the blue notebook is on the second shelf";
 
-const FAKE_CODEX = `#!/usr/bin/env node
-const { appendFileSync } = require("node:fs");
-if (process.argv.includes("--version")) {
-  process.stdout.write("codex-cli 0.160.1\\n");
-  process.exit(0);
-}
-const LOG = ${JSON.stringify(fakeLog)};
-const config = { config: { mcp_servers: {} }, layers: [{ name: { type: "user", file: "/fake/.codex/config.toml", profile: null }, version: "1", config: { mcp_servers: {} } }] };
-let buffer = "";
-let threads = 0;
-let turns = 0;
-process.stdout.on("error", (error) => {
-  if (error.code === "EPIPE") process.exit(0);
-  throw error;
-});
-const write = (message) => process.stdout.write(JSON.stringify(message) + "\\n");
-const answer = (message) => {
-  const params = message.params || {};
-  switch (message.method) {
-    case "initialize": return write({ id: message.id, result: {} });
-    case "account/read": return write({ id: message.id, result: { account: { type: "chatgpt", email: "codex@example.com" } } });
-    case "account/rateLimits/read": return write({ id: message.id, result: { rateLimits: { limitId: "codex", primary: null, secondary: null }, rateLimitsByLimitId: null } });
-    case "model/list": return write({ id: message.id, result: { data: [{ model: "gpt-6-luna", displayName: "GPT-6 Luna" }] } });
-    case "plugin/list": return write({ id: message.id, result: { marketplaces: [] } });
-    case "config/read": return write({ id: message.id, result: config });
-    case "config/batchWrite": return write({ id: message.id, result: {} });
-    case "thread/start":
-      appendFileSync(LOG, JSON.stringify({ method: "thread/start", params }) + "\\n");
-      return write({ id: message.id, result: { thread: { id: "thread-" + process.pid + "-" + (++threads), turns: [] } } });
-    case "thread/resume": return write({ id: message.id, result: { thread: { id: params.threadId, turns: [] } } });
-    case "thread/unsubscribe": return write({ id: message.id, result: { status: "Unsubscribed" } });
-    case "thread/turns/list":
-    case "thread/items/list": return write({ id: message.id, result: { data: [], nextCursor: null } });
-    case "thread/read": return write({ id: message.id, result: { thread: { id: params.threadId, turns: [] } } });
-    case "turn/start": {
-      appendFileSync(LOG, JSON.stringify({ method: "turn/start", params }) + "\\n");
-      const turnId = "turn-" + process.pid + "-" + (++turns);
-      write({ id: message.id, result: { turn: { id: turnId, status: "inProgress", items: [] } } });
-      write({ method: "turn/started", params: { threadId: params.threadId, turn: { id: turnId } } });
-      return setTimeout(() => {
-        const item = { type: "agentMessage", id: "message-" + turnId, text: "Done.", phase: "final_answer" };
-        write({ method: "item/completed", params: { threadId: params.threadId, turnId, item } });
-        write({ method: "turn/completed", params: { threadId: params.threadId, turn: { id: turnId, status: "completed" } } });
-      }, 20);
-    }
-    case "turn/interrupt": {
-      write({ id: message.id, result: {} });
-      return write({ method: "turn/completed", params: { threadId: params.threadId, turn: { id: params.turnId, status: "interrupted" } } });
-    }
-    default:
-      return write({ id: message.id, error: { code: -32601, message: "Method not found: " + message.method } });
-  }
-};
-process.stdin.setEncoding("utf8");
-process.stdin.on("data", (chunk) => {
-  buffer += chunk;
-  let newline = buffer.indexOf("\\n");
-  while (newline >= 0) {
-    const line = buffer.slice(0, newline);
-    buffer = buffer.slice(newline + 1);
-    if (line) {
-      const message = JSON.parse(line);
-      if (message.method && message.id !== undefined) answer(message);
-    }
-    newline = buffer.indexOf("\\n");
-  }
-});
-`;
 
 const unused = () => Effect.die(new Error("Not used by this check."));
 const browser: AgentBrowserHost = {
@@ -177,7 +109,9 @@ function codexLog(): Array<{ method: string; params: unknown }> {
     return readFileSync(fakeLog, "utf8")
       .split("\n")
       .filter(Boolean)
-      .map((line) => JSON.parse(line));
+      .map((line) => JSON.parse(line) as { event: string; raw: string })
+      .filter((entry) => entry.event === "prompt")
+      .map((entry) => ({ method: "turn/start", params: entry.raw }));
   } catch {
     return [];
   }
@@ -194,8 +128,8 @@ function profile(name: string) {
     store,
     mailbox,
     browser,
-    preferredProvider: "codex",
-    offProviders: AGENT_PROVIDERS.filter((provider) => provider !== "codex"),
+    preferredProvider: "dani",
+    offProviders: AGENT_PROVIDERS.filter((provider) => provider !== "dani"),
     timezone: () => "UTC",
   });
   const library = new LocalSkillLibrary(join(userData, "local-skills"), () => agents.listAgents());
@@ -355,7 +289,7 @@ function profile(name: string) {
       customProviders: () => [],
       saveCustomProvider: () => Effect.void,
       customAgents: () => Effect.succeed([]),
-      providersOff: () => AGENT_PROVIDERS.filter((provider) => provider !== "codex"),
+      providersOff: () => AGENT_PROVIDERS.filter((provider) => provider !== "dani"),
       sidebar: () => ({ revision: 0, sections: [], order: [], agentAssignments: {}, agentOrder: [] }),
       mutateSidebar: () => Effect.die("The check has no sidebar sections."),
       routineFlowLinks: () => Effect.succeed([]),
@@ -412,7 +346,8 @@ function idle(agents: InstanceType<typeof AgentService>, agentId: string) {
 const sha = (bytes: Uint8Array) => createHash("sha256").update(bytes).digest("hex");
 
 try {
-  await writeFile(fakeCodex, FAKE_CODEX, { mode: 0o755 });
+  const { installFakeAgent } = await import("./provider-fakes/host");
+  await installFakeAgent(fakeHermes, "hermes", { FAKE_LOG: fakeLog });
   const source = profile("source");
   const target = profile("target");
   const released = profile("released");

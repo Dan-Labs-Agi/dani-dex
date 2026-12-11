@@ -49,6 +49,15 @@ function emailCode(): string {
 }
 const validEmail = (e: string) => e.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e);
 
+/**
+ * A code as a person types or pastes it. The apps show the code as two groups of four, so a hyphen or a
+ * space is part of the display and never part of the code: stripping them here is what lets a code that
+ * arrives formatted verify, on builds that are already installed and cannot be changed.
+ */
+export function normalizeCodeInput(value: string): string {
+  return value.replace(/[\s-]/gu, "").toUpperCase();
+}
+
 function mailHtml(code: string): string {
   const logo = "https://auth.dani.danlab.dev/brand/chief.png";
   return `<div style="background:#0b0b0f;padding:32px 16px"><div style="font-family:Arial,sans-serif;max-width:420px;margin:0 auto;padding:28px;background:#15151c;border-radius:16px;color:#f2f2f2;text-align:center"><img src="${logo}" alt="Dani Dex" width="96" style="display:block;margin:0 auto 16px"><h2 style="margin:0 0 8px;font-size:20px">Your Dani Dex sign-in code</h2><p style="font-size:34px;letter-spacing:8px;font-weight:700;margin:20px 0;background:#f0f0f0;color:#141414;padding:12px 16px;border-radius:10px;display:inline-block">${code}</p><p style="color:#a0a0aa;font-size:14px;margin:0">It works for 10 minutes. If you did not ask for it, ignore this email.</p></div></div>`;
@@ -105,7 +114,7 @@ export async function emailVerify(req: Request, env: EmailEnv, json: Json, apiEr
   if (now() > c.expires_at) return apiError(400, "sign_in_code_expired", "That code expired. Ask for a new one.");
   if (c.attempts >= MAX_ATTEMPTS) return apiError(429, "rate_limited", "Too many wrong tries. Ask for a new code.");
   await env.DB.prepare("UPDATE email_challenges SET attempts=attempts+1 WHERE id=?").bind(c.id).run();
-  if ((await hashCode(env, c.id, b.code.trim().toUpperCase())) !== c.code_hash) return bad();
+  if ((await hashCode(env, c.id, normalizeCodeInput(b.code))) !== c.code_hash) return bad();
   const used = await env.DB.prepare("UPDATE email_challenges SET used=1 WHERE id=? AND used=0").bind(c.id).run();
   if (!used.meta.changes) return bad();
   let u = await env.DB.prepare("SELECT id,email,name FROM users WHERE lower(email)=? ORDER BY created_at LIMIT 1")

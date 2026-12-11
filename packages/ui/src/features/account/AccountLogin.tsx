@@ -345,7 +345,8 @@ export function AccountLogin(props: AccountLoginProps) {
     setLocalError(null);
     setPendingAction("verify");
     try {
-      await props.onVerifyEmailCode(props.state.challengeId, formatCode(normalizedCode), sentInviteCode);
+      // The hyphen is how the code is shown, not part of it: the verifier compares the characters alone.
+      await props.onVerifyEmailCode(props.state.challengeId, normalizedCode, sentInviteCode);
     } catch (error) {
       showActionError(error, t("account.login.verifyFailed"), true);
     } finally {

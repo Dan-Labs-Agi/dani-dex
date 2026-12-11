@@ -26,6 +26,7 @@ export default defineConfig({
   main: {
     define: perfProbesDefine,
     plugins: [
+      lazyLanguageCatalogs(),
       benchBuildMarker(),
       externalizeDepsPlugin({
         exclude: [

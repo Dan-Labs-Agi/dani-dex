@@ -21,6 +21,7 @@ export interface ComposerAddMenuProps {
   onAttach?: (() => void) | undefined;
   onPickSkill?: (() => void) | undefined;
   onTeach?: (() => void) | undefined;
+  onTeachDesktop?: (() => void) | undefined;
   onSideQuestion?: (() => void) | undefined;
   onVoice?: (() => void) | undefined;
   newChat?:
@@ -93,6 +94,14 @@ export function ComposerAddMenu(props: ComposerAddMenuProps) {
                 <DropdownMenu.Item onSelectAfterClose={() => teach()()}>
                   <CircleDot class="composer-add-record" aria-hidden="true" />
                   <span>{t("composer.add.teach")}</span>
+                </DropdownMenu.Item>
+              )}
+            </Show>
+            <Show when={props.onTeachDesktop}>
+              {(teach) => (
+                <DropdownMenu.Item onSelectAfterClose={() => teach()()}>
+                  <CircleDot class="composer-add-record" aria-hidden="true" />
+                  <span>{t("composer.add.teachDesktop")}</span>
                 </DropdownMenu.Item>
               )}
             </Show>

@@ -4,6 +4,7 @@ import { Effect } from "effect";
 import { CuaDriverFailure } from "./cua-driver-effects";
 
 const REQUEST_TIMEOUT_MS = 2_000;
+const ACTION_TIMEOUT_MS = 30_000;
 const MAX_RESPONSE_BYTES = 4_194_304;
 const SESSION_ID = "openbot-highlight";
 export const HIGHLIGHT_OWNER_SHORT_ID = SESSION_ID.slice(-8);
@@ -41,6 +42,14 @@ export class CuaDriverDaemonClient {
     }).pipe(Effect.map((result) => (isDynamicRecord(result) ? result.structuredContent : null)));
   }
 
+  /** Any driver tool, for work that is not a read: replay acts through this. */
+  callTool(name: string, args: DynamicRecord): Effect.Effect<DynamicRecord | null, CuaDriverFailure> {
+    return this.#request(
+      { method: "call", name, args, session_id: SESSION_ID, client_kind: "cli" },
+      ACTION_TIMEOUT_MS,
+    ).pipe(Effect.map((result) => (isDynamicRecord(result) ? result : null)));
+  }
+
   sessions(): Effect.Effect<unknown, CuaDriverFailure> {
     return this.#request({ method: "sessions_list", client_kind: "cli" });
   }
@@ -56,7 +65,11 @@ export class CuaDriverDaemonClient {
     );
   }
 
-  #request = Effect.fn("CuaDriverDaemon.request")(function* (this: CuaDriverDaemonClient, payload: DaemonReadRequest) {
+  #request = Effect.fn("CuaDriverDaemon.request")(function* (
+    this: CuaDriverDaemonClient,
+    payload: DaemonReadRequest,
+    timeoutMs: number = REQUEST_TIMEOUT_MS,
+  ) {
     const socket = yield* this.#connection();
     return yield* Effect.callback<unknown, CuaDriverFailure>((resume) => {
       const pending: PendingRequest = {
@@ -74,7 +87,7 @@ export class CuaDriverDaemonClient {
       });
     }).pipe(
       Effect.timeoutOrElse({
-        duration: REQUEST_TIMEOUT_MS,
+        duration: timeoutMs,
         orElse: () =>
           Effect.fail(new CuaDriverFailure({ cause: new Error("The Computer Use driver did not answer in time.") })),
       }),

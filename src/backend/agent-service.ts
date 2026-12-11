@@ -310,8 +310,11 @@ import { buildRuntimeSnapshot } from "./agent/runtime-snapshot";
 import type { ScreenCaptureHost } from "./agent/screen-capture";
 import { SessionSettings } from "./agent/session-settings";
 import { SIDE_QUESTION_CHAT_MESSAGES, sideQuestionPrompt } from "./agent/side-question";
+import { threadToSteerAfterStart } from "./agent/steer-after-start";
 import type { AgentSidebar } from "./agent/sidebar-tools";
 import type { SkillLearner } from "./agent/skill-learning";
+import { routedSkillLine } from "./agent/skill-router";
+import type { SkillRouter } from "./agent/skill-router-service";
 import type { LocalSkillTools } from "./agent/skill-tools";
 import {
   agentProviderAccount,
@@ -493,6 +496,8 @@ export interface AgentServiceOptions {
   saveInstalledCliChoice?: (provider: AgentProvider, installed: boolean) => Effect.Effect<void, AgentLifecycleFailed>;
   localSkillTools?: (() => LocalSkillTools) | undefined;
   reviewSkills?: ((agentId: string) => Effect.Effect<readonly ReviewSkill[], unknown>) | undefined;
+  /** Picks the skill that fits a user message. Without it, no skill is routed. */
+  skillRouter?: SkillRouter | undefined;
   reviewSkillsFull?: ((agentId: string) => Effect.Effect<boolean, unknown>) | undefined;
   skillLearning?: (() => SkillLearningMode) | undefined;
   userBrowsing?: Pick<UserBrowsingLog, "pending" | "reviewed" | "forgetAgent"> | undefined;
@@ -1872,6 +1877,24 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
         tagReferences: (agentId, threadId) => this.#tagReferences(agentId, threadId),
         liveVoiceRelayed: (deliveryId) => this.#liveVoiceRelayed.get(deliveryId) ?? null,
         fromChrome: (deliveryId) => this.#fromChrome.has(deliveryId),
+        ...(options.skillRouter
+          ? {
+              skillRoute: (agentId: string, text: string) =>
+                options.skillRouter?.route(agentId, text).pipe(
+                  Effect.map((decision) =>
+                    decision?.chosen
+                      ? {
+                          line: routedSkillLine(decision.chosen),
+                          skillId: decision.chosen.skill.id.includes(":")
+                            ? decision.chosen.skill.slug
+                            : decision.chosen.skill.id,
+                          name: decision.chosen.skill.name,
+                        }
+                      : null,
+                  ),
+                ) ?? Effect.succeed(null),
+            }
+          : {}),
         isStopping: () => this.#stopping,
         isDeleting: (agentId) => this.#removal.deleting().has(agentId),
         servesModel: (model, provider, configRevision) => this.#endpoints.servesClient(model, provider, configRevision),
@@ -3430,7 +3453,7 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
       yield* this.#providers.ensureProvider(provider);
       if (this.#stopping) return yield* failed(sourceText("error.backend.shuttingDown"));
       if (this.#profileClients.busy()) return yield* failed(sourceText("error.workflow.modelBusy"));
-      const models = this.#endpoints.available().filter((model) => model.provider === provider);
+      const models = this.#providers.listMediaModels().filter((model) => model.provider === provider);
       const model =
         models.find((candidate) => candidate.id === agentProviderDescriptor(provider).defaultModel) ??
         startingModel(provider, models, this.#preference());
@@ -4850,8 +4873,12 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
     spent: boolean,
   ): void {
     const joined = agentModelChoice(agent);
+    // Free route to free route changes nothing the person can see, so there is nothing to announce.
+    if (left !== undefined && /dani[-/]auto$/iu.test(left.model) && /dani[-/]auto$/iu.test(joined.model)) return;
     const accountOnly = left !== undefined && left.provider === joined.provider && left.model === joined.model;
     const name = (choice: AgentModelChoice, email: boolean) => {
+      // The free route is one fixed row for people: never its endpoint or raw model id.
+      if (/dani[-/]auto$/iu.test(choice.model)) return sourceText("provider.picker.freeProxy");
       const model =
         this.#agentModels(choice).find((option) => option.provider === choice.provider && option.id === choice.model)
           ?.name ?? choice.model;
@@ -7322,18 +7349,36 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
     const notSteered = <Reason extends AgentMessageSteer>(reason: Reason) => afterSteer.pipe(Effect.as(reason));
     const steerTurnId = this.#turnToSteer(agent.id, task?.taskId ?? null, snapshot);
     const steers = (agent.busyMessageMode ?? this.#busyMessageMode()) === "steer";
+    logger.info("A message sent while the agent works is checked for steering.", {
+      agentId: agent.id,
+      provider: providerForAgent(agent),
+      activeTurnId: snapshot.activeTurnId,
+      steerTurnId,
+      mode: agent.busyMessageMode ?? this.#busyMessageMode(),
+      providerSteers: agentSteersTurns(
+        { provider: providerForAgent(agent), model: agent.model },
+        this.#endpoints.available(),
+      ),
+    });
     if (!steerTurnId) {
-      if (
-        explain &&
-        steers &&
-        snapshot.activeTurnId === null &&
-        snapshot.threadId &&
-        this.#mailbox.laneActive(agent.id, task?.taskId ?? null)
-      )
+      const waitThreadId = threadToSteerAfterStart({
+        explain,
+        steers,
+        activeTurnId: snapshot.activeTurnId,
+        snapshotThreadId: snapshot.threadId,
+        agentThreadId: agent.threadId,
+        laneActive: this.#mailbox.laneActive(agent.id, task?.taskId ?? null),
+      });
+      logger.info("A follow-up arrived before the turn id existed.", {
+        agentId: agent.id,
+        deliveryId,
+        waitsForTurnStart: waitThreadId !== null,
+      });
+      if (waitThreadId)
         this.#steersAfterTurnStart.set(deliveryId, {
           agentId: agent.id,
           taskId: task?.taskId ?? null,
-          threadId: snapshot.threadId,
+          threadId: waitThreadId,
         });
       return yield* notSteered(null);
     }

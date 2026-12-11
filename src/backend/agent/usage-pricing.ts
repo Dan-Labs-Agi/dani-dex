@@ -147,11 +147,25 @@ const PRICES: Readonly<Record<string, Price>> = {
   "antigravity:claude-sonnet-5-5": antigravityClaude(2, 0.1, 10),
 };
 
+/** The providers the table prices, read once from the table itself. */
+const PRICED_PROVIDERS: ReadonlySet<string> = new Set(
+  Object.keys(PRICES).map((key) => key.slice(0, key.indexOf(":"))),
+);
+
 function priceOf(provider: string, model: string): Price | undefined {
   const price = PRICES[`${provider}:${provider === "claude" ? model.replace(/\[1m\]$/, "") : model}`];
   if (price || provider !== "antigravity") return price;
   const effort = /-(minimal|low|medium|high)$/.exec(model);
   return effort ? PRICES[`${provider}:${model.slice(0, effort.index)}`] : undefined;
+}
+
+/**
+ * Whether this provider's models have prices at all. Dani's do not: they are free routes, so a
+ * background turn has nothing to downgrade to, which is a different answer from a model that is
+ * merely missing from the table.
+ */
+export function providerHasPrices(provider: string): boolean {
+  return PRICED_PROVIDERS.has(provider);
 }
 
 export function inputPrice(provider: string, model: string): number | null {

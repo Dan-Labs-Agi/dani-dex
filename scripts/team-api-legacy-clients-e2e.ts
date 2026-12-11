@@ -478,6 +478,7 @@ try {
     const agent = listed.body.map((value) => record(value, "agent")).find((value) => value.id === source.id);
     assert.ok(agent, "The created agent is not in GET /v1/agents.");
     assert.equal(agent.name, "Research");
+    assert.equal(agent.provider, "codex", "A v1 client cannot name Dani, so it gets a provider it can render.");
     const queue = await wire(port, {
       protocol: TEAM_PROTOCOL_V1,
       method: "GET",
@@ -1552,7 +1553,9 @@ try {
     async () => {
       const unmarked = record(fixture("v2/client-scope.json"), "fixture").capabilities;
       assert.ok(Array.isArray(unmarked));
-      const marked = [...teamCapabilitiesForProtocol(4)];
+      // A client that lists the protocol 9 marker is a protocol 9 client and may be told "dani". This one is a released protocol 4 client.
+      const newerMarkers = new Set<string>([TEAM_LONG_CAPABILITY_LISTS_CAPABILITY, "open-providers-v1", "capability-baseline-v1"]);
+      const marked = teamCapabilitiesForProtocol(4).filter((capability) => !newerMarkers.has(capability));
       const call = async (
         method: "GET" | "POST",
         path: string,

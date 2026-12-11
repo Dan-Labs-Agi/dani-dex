@@ -32,6 +32,8 @@ files:
   - "!node_modules/@anthropic-ai/claude-agent-sdk-win32-*/**/*"
   - "!node_modules/effect/src/**/*"
   - "!node_modules/**/*.map"
+  - "!node_modules/**/*.md"
+  - "!node_modules/**/{test,tests,__tests__,spec,docs,example,examples}/**/*"
 asarUnpack:
   - out/main/agent-database-host.js
   - out/main/voice-transcription-host.js
@@ -42,6 +44,10 @@ asarUnpack:
 extraResources:
   - from: resources/managed-skills
     to: managed-skills
+  - from: marketplace/production-catalog
+    to: launch-catalog
+  - from: resources/input-tap
+    to: input-tap
   - from: resources/plugin-catalog
     to: plugin-catalog
   - from: resources/agent-import
@@ -56,8 +62,6 @@ extraResources:
     to: icons/icon-dev.png
   - from: build/icon-preview.png
     to: icons/icon-preview.png
-  - from: build/logo-colors
-    to: icons/logo-colors
   - from: node_modules/electron/dist/LICENSE
     to: licenses/Electron-LICENSE
   - from: node_modules/electron/dist/LICENSES.chromium.html
@@ -107,6 +111,10 @@ mac:
       to: remote-desktop-runtime
     - from: build/cua-driver/darwin/${arch}
       to: cua-driver/darwin/${arch}
+    - from: build/logo-colors
+      to: icons/logo-colors
+      filter:
+        - "icon-*-macos-safe-area.png"
   signIgnore:
     - Contents/Resources/cua-driver/
   entitlements: build/entitlements.mac.plist
@@ -138,6 +146,11 @@ win:
       to: remote-desktop-runtime
     - from: build/cua-driver/win32/x64
       to: cua-driver/win32/x64
+    - from: build/logo-colors
+      to: icons/logo-colors
+      filter:
+        - "icon-*.png"
+        - "!icon-*-macos-safe-area.png"
   target:
     - target: nsis
       arch:
@@ -165,6 +178,15 @@ linux:
       to: remote-desktop-runtime
     - from: build/cua-driver/linux/${arch}
       to: cua-driver/linux/${arch}
+    - from: build/logo-colors
+      to: icons/logo-colors
+      filter:
+        - "icon-*.png"
+        - "!icon-*-macos-safe-area.png"
+    - from: native/input-tap-linux/dani_input_tap.py
+      to: input-tap/dani-input-tap
+    - from: native/input-tap-linux/atspi_probe.py
+      to: input-tap/atspi_probe.py
   syncDesktopName: true
   target:
     - target: AppImage

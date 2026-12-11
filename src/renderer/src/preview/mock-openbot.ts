@@ -1422,6 +1422,24 @@ export function createMockOpenBot(options: MockOpenBotOptions = {}): MockOpenBot
       appearanceListeners.add(listener);
       return () => appearanceListeners.delete(listener);
     },
+    listRouterSkills: async () => [{ slug: "tdd", description: "Test-driven development: write the failing test first." }],
+    previewSkillRoute: async ({ prompt }) => ({
+      skillCount: 1,
+      chosen: prompt.trim() ? { slug: "tdd", description: "Test-driven development: write the failing test first.", score: 12, matched: ["test"] } : null,
+      candidates: [],
+    }),
+    teachStart: async ({ name }) => ({ id: "00000000-0000-0000-0000-000000000000", name, status: "recording", startedAt: 0, steps: [] }),
+    teachAppendStep: async () => ({ id: "00000000-0000-0000-0000-000000000000", name: "Preview", status: "recording", startedAt: 0, steps: [] }),
+    teachStop: async () => ({ id: "00000000-0000-0000-0000-000000000000", name: "Preview", status: "ready", startedAt: 0, steps: [] }),
+    teachGet: async () => ({ id: "00000000-0000-0000-0000-000000000000", name: "Preview", status: "ready", startedAt: 0, steps: [] }),
+    teachList: async () => [],
+    teachDelete: async () => undefined,
+    teachCaptureStart: async () => ({ state: "unsupported", steps: 0 }),
+    teachCaptureStop: async () => ({ state: "idle", steps: 0 }),
+    teachCaptureStatus: async () => ({ state: "idle", steps: 0 }),
+    teachDraftSkill: async () => ({ slug: "preview", markdown: "" }),
+    getLaunchCatalog: async () => ({ total: 160, installed: 0, existing: 0, skipped: 0, folder: "~/.agents/skills" }),
+    installLaunchCatalog: async () => ({ total: 160, installed: 160, existing: 0, skipped: 0, folder: "~/.agents/skills" }),
     getAppInterfaceSizePreference: async () => clone(interfaceSizePreference),
     setAppInterfaceSizePreference: async ({ percent }) => {
       interfaceSizePreference = { percent };

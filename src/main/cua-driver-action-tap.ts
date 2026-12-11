@@ -24,6 +24,8 @@ export interface ObservedAction {
   pid: number | null;
   windowId: number | null;
   at: number;
+  /** The call's own arguments, so the action can be recorded as it was asked for: token, text, key, point. */
+  args: DynamicRecord;
 }
 
 export interface ObservedPointer {
@@ -58,7 +60,7 @@ const FOREGROUND = "foreground";
 
 const POINTER_TOOLS = new Set(["click", "move_cursor", "scroll"]);
 
-function readRequest(line: string, at: number, screenshotWidth: (windowId: number) => number | null): ObservedRequest {
+export function readRequest(line: string, at: number, screenshotWidth: (windowId: number) => number | null): ObservedRequest {
   let parsed: unknown;
   try {
     parsed = JSON.parse(line);
@@ -160,7 +162,7 @@ function readTarget(tool: string, args: DynamicRecord, at: number): ObservedActi
   const pid = numberIn(args.pid) ?? numberIn(target.pid);
   const windowId = numberIn(args.window_id) ?? numberIn(target.window_id);
   if (pid === null && windowId === null) return null;
-  return { tool, pid, windowId, at };
+  return { tool, pid, windowId, at, args };
 }
 
 function readPointer(
@@ -398,6 +400,7 @@ export class CuaDriverActionTap {
   #logger: Logger;
   #onAccessibilityRefused: (() => void) | null = null;
   #onToolCall: (() => void) | null = null;
+  #onAction: ((action: ObservedAction) => void) | null = null;
   readonly #compact: CompactScreenshot | null;
   readonly #foregroundInput: boolean;
   #deliveryModeTools: ReadonlySet<string> = new Set();
@@ -420,6 +423,11 @@ export class CuaDriverActionTap {
 
   onToolCall(listener: () => void): void {
     this.#onToolCall = listener;
+  }
+
+  /** Called once for each action call the driver answered, with the call as it was asked for. */
+  onAction(listener: (action: ObservedAction) => void): void {
+    this.#onAction = listener;
   }
 
   get address(): string | null {
@@ -565,6 +573,8 @@ export class CuaDriverActionTap {
   #logAnswered(tool: string, ms: number): void {
     const log = ms >= SLOW_CALL_MS ? this.#logger.info : this.#logger.debug;
     log("Computer Use driver answered", { tool, ms });
+    const action = this.#action;
+    if (action && action.tool === tool) this.#onAction?.(action);
   }
 
   #logUnanswered(tool: string, ms: number): void {

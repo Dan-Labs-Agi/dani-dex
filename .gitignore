@@ -1,3 +1,4 @@
+node_modules
 node_modules/
 *.tsbuildinfo
 out/
@@ -59,3 +60,6 @@ keys
 /TASKS.md
 
 .openbot/
+/resources/input-tap/dani-input-tap
+__pycache__/
+*.pyc

@@ -4146,10 +4146,16 @@ try {
       8: null,
       9: null,
     };
+    // Dani is the only harness, and an older peer has no name for it: the server shows a stand-in provider
+    // instead of hiding the agent, so those two ids are never in the hidden set.
+    const standIn = ["dani", "hermes"];
     const hiddenRows = Object.entries(known).map(([protocol, names]) => ({
       protocol: Number(protocol),
       hidden: hiddenBy(Number(protocol)),
-      expected: names === null ? [] : AGENT_PROVIDERS.filter((provider) => !names.includes(provider)),
+      expected:
+        names === null
+          ? []
+          : AGENT_PROVIDERS.filter((provider) => !names.includes(provider) && !standIn.includes(provider)),
     }));
     check(
       "the frozen provider lists hide each provider that a protocol below 8 does not know, and protocol 8 hides none",

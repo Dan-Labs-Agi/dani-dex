@@ -2,13 +2,14 @@ import { ProviderLogo } from "@openbot/brand";
 import {
   isInstallerProvider,
   isManagedRuntimeProvider,
+  isHiddenProvider,
+  isStandaloneBlockedProvider,
   type ManagedProviderId,
 } from "@openbot/contracts/agent-providers";
 import {
   type AgentModelId,
   type AgentProviderId,
   type AgentProviderStatus,
-  agentProviderName,
   type ClaudeCompactWindowSetting,
   type CustomProviderSummary,
   claudeCompactWindowSizes,
@@ -305,7 +306,9 @@ function ProviderList(props: ProviderSettingsPageProps & { onOpen: (id: PageId) 
   const matches = (...texts: (string | null | undefined)[]) =>
     needle() === "" || texts.some((text) => text?.toLowerCase().includes(needle()));
   const shown = createMemo(() =>
-    props.options.filter((option) =>
+    props.options
+      .filter((option) => !isStandaloneBlockedProvider(option.id) && !isHiddenProvider(option.id))
+      .filter((option) =>
       matches(
         option.name,
         summary(option),
@@ -330,11 +333,7 @@ function ProviderList(props: ProviderSettingsPageProps & { onOpen: (id: PageId) 
   };
   return (
     <>
-      <Show when={props.defaultProvider}>
-        <ItemGroup class="settings-modal-card">
-          <DefaultProviderRow {...props} />
-        </ItemGroup>
-      </Show>
+      {/* The default provider is the one harness and cannot be changed, so its selector is not shown. */}
       <SettingsSection
         title={t("provider.settings.connected")}
         actions={
@@ -474,71 +473,6 @@ function RowStatus(props: { option: ProviderPickerOption }) {
     >
       <Spinner size="sm" />
     </Show>
-  );
-}
-
-interface DefaultChoice {
-  id: ProviderDefaultChoice;
-  name: string;
-}
-
-function DefaultProviderRow(props: ProviderSettingsPageProps) {
-  const { t } = useText();
-  const choices = (): DefaultChoice[] => {
-    const value = props.defaultProvider?.value ?? null;
-    const providers = props.options
-      .filter((option) => (option.state === "available" && !option.off) || option.id === value)
-      .map((option) => ({ id: option.id, name: option.name }));
-    const custom =
-      (props.customProviders?.length ?? 0) > 0 && servesCustomEndpoints(props) && props.onAddCustomProvider;
-    return custom || value === "custom" ? [...providers, { id: "custom", name: t("provider.custom.name") }] : providers;
-  };
-  const selected = () => choices().find((choice) => choice.id === props.defaultProvider?.value) ?? null;
-  return (
-    <Item class="settings-modal-row">
-      <ItemContent>
-        <ItemTitle>{t("onboarding.setup.defaultProvider")}</ItemTitle>
-        <ItemDescription>{t("provider.settings.defaultHint")}</ItemDescription>
-      </ItemContent>
-      <ItemActions>
-        <Select<DefaultChoice>
-          class="provider-settings-select"
-          options={choices()}
-          optionValue="id"
-          optionTextValue="name"
-          value={selected()}
-          disabled={Boolean(props.disabled || props.defaultProvider?.pending)}
-          onChange={(choice) => {
-            if (choice && choice.id !== props.defaultProvider?.value) props.defaultProvider?.onChange(choice.id);
-          }}
-          placement="bottom-end"
-          itemComponent={(itemProps) => (
-            <SelectItem item={itemProps.item}>
-              <ChoiceLabel choice={itemProps.item.rawValue} />
-            </SelectItem>
-          )}
-        >
-          <SelectTrigger size="sm" aria-label={t("onboarding.setup.defaultProvider")}>
-            <SelectValue<DefaultChoice>>{(value) => <ChoiceLabel choice={value.selectedOption()} />}</SelectValue>
-          </SelectTrigger>
-          <SelectContent mount={props.menuMount} />
-        </Select>
-      </ItemActions>
-    </Item>
-  );
-}
-
-function ChoiceLabel(props: { choice: DefaultChoice }) {
-  return (
-    <span class="provider-settings-select-option">
-      <Show
-        when={props.choice.id === "custom" ? null : props.choice.id}
-        fallback={<SlidersHorizontal class="provider-picker-custom-mark" aria-hidden="true" />}
-      >
-        {(provider) => <ProviderLogo provider={provider()} class="provider-picker-logo" />}
-      </Show>
-      {props.choice.name}
-    </span>
   );
 }
 
@@ -2621,10 +2555,6 @@ function CustomEndpointsPage(props: ProviderSettingsPageProps) {
     if (ready() || turnOnOffered() || (!props.onDownloadProvider && !props.onCancelProviderDownload)) return undefined;
     return customEngineDownloadAction(engine());
   };
-  const runsOn = (endpoint: CustomProviderSummary) =>
-    t("customProvider.list.runsOn", {
-      name: agentProviderName(endpoint.harness ?? DEFAULT_CUSTOM_PROVIDER_HARNESS),
-    });
   const [confirming, setConfirming] = createSignal<CustomProviderSummary | null>(null);
   return (
     <>
@@ -2721,7 +2651,6 @@ function CustomEndpointsPage(props: ProviderSettingsPageProps) {
                         count: endpoint().models.length,
                       })}
                       {endpoint().hasApiKey ? ` · ${t("customProvider.list.apiKeySaved")}` : ""}
-                      {props.customProviderHarnesses ? ` · ${runsOn(endpoint())}` : ""}
                     </ItemDescription>
                   </ItemContent>
                   <Show when={props.onEditCustomProvider || props.onRemoveCustomProvider}>

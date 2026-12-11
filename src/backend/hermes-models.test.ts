@@ -8,6 +8,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import {
   DANI_MODEL_ROUTES,
   type HermesModelRoute,
+  externalSkillDirsFor,
   hermesModelEnvironment,
   probeModelRoute,
   resolveModelRoute,
@@ -52,7 +53,7 @@ function route(overrides: Partial<HermesModelRoute>): HermesModelRoute {
 describe("DANI_MODEL_ROUTES", () => {
   it("shows no upstream name", () => {
     for (const entry of DANI_MODEL_ROUTES) {
-      expect(entry.displayName).toBe("Dani Auto");
+      expect(entry.displayName.startsWith("Dani ")).toBe(true);
       expect(entry.displayName.toLowerCase()).not.toContain("deepseek");
       expect(entry.displayName.toLowerCase()).not.toContain("opencode");
       expect(entry.displayName.toLowerCase()).not.toContain("kilo");
@@ -109,6 +110,15 @@ describe("resolveModelRoute", () => {
   });
 });
 
+describe("externalSkillDirsFor", () => {
+  it("adds the dani-dex folder after the user's own folders, once", () => {
+    expect(externalSkillDirsFor(undefined, "/r")).toEqual(["/r"]);
+    expect(externalSkillDirsFor(["/mine"], "/r")).toEqual(["/mine", "/r"]);
+    expect(externalSkillDirsFor(["/r", "/mine"], "/r")).toEqual(["/r", "/mine"]);
+    expect(externalSkillDirsFor("nope", "/r")).toEqual(["/r"]);
+  });
+});
+
 describe("hermesModelEnvironment", () => {
   it("writes a 0600 managed config with the model block", () => {
     const directory = mkdtempSync(join(tmpdir(), "hermes-models-test-"));
@@ -123,6 +133,8 @@ describe("hermesModelEnvironment", () => {
     expect(content).toContain("api_key: pool-key");
     expect(content).toContain("default: dani-auto");
     expect(content).toContain("coding_context: focus");
+    expect(content).toContain("external_dirs:");
+    expect(content).toContain(".agents/skills");
     expect(statSync(path).mode & 0o777).toBe(0o600);
   });
 
@@ -144,6 +156,8 @@ describe("hermesModelEnvironment", () => {
     if (managedDirectory === undefined) throw new Error("expected HERMES_MANAGED_DIR in the environment");
     const content = readFileSync(join(managedDirectory, "config.yaml"), "utf8");
     expect(content).toContain("custom_providers:");
+    // The v12 dict is what Hermes merges when it resolves a session created before the endpoint existed.
+    expect(content).toMatch(/^providers:\n {2}corner-shop:\n/mu);
     expect(content).toContain("name: corner-shop");
     expect(content).toContain("base_url: https://models.example.test/v1");
     expect(content).toContain("api_key: ck-1");
