@@ -1,4 +1,5 @@
 import { createServer, type Server } from "node:http";
+import { HOSTED_ATTEMPT_MS } from "@openbot/contracts/dani-turn-budget";
 import { createOpenBotLogger } from "@openbot/logging";
 import { freeRouteCloudUrl } from "./free-route-endpoint";
 
@@ -51,18 +52,12 @@ const MAX_TURNS = 20;
 const MAX_TURN_CHARS = 4_000;
 const MAX_TOTAL_CHARS = 8_000;
 /**
- * The endpoint's deeper model measured 10s to 35s against 2s to 3s for the
- * fast one, so the wait here has to sit above the slow end or the default
- * entry looks broken on a slow day.
- *
- * It also has to leave room for an answer before the app gives up. The hosted
- * worker tries up to four models at 25s each, so a busy day can hold a request
- * for 100s, and the app ends a turn that produced nothing after 120s: a 90s
- * wait here could spend almost the whole turn and then answer too late to be
- * read, which looks exactly like a model that stopped responding. 45s covers
- * the slow end of the measurement and leaves room for a second attempt.
+ * The endpoint's deeper model measured 10s to 35s against 2s to 3s for the fast one, so this has to sit above
+ * the slow end or the default entry looks broken on a slow day, and below the turn limit or the answer arrives
+ * after the app has given up. Both numbers come from the one budget module, so changing the turn limit moves
+ * this with it.
  */
-const ATTEMPT_MS = 45_000;
+const ATTEMPT_MS = HOSTED_ATTEMPT_MS;
 
 export interface HostedTurn {
   readonly role: "user" | "assistant";

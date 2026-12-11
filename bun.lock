@@ -158,6 +158,9 @@
     "apps/dani-account": {
       "name": "@dani-dex/account",
       "version": "0.1.0",
+      "dependencies": {
+        "@openbot/contracts": "workspace:*",
+      },
       "devDependencies": {
         "@cloudflare/workers-types": "^4.20241112.0",
         "typescript": "^5.6.0",

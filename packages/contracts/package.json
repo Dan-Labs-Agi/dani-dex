@@ -408,7 +408,8 @@
     "./dani-account": "./src/dani-account.ts",
     "./team-blueprint": "./src/team-blueprint.ts",
     "./team-templates": "./src/team-templates.ts",
-    "./voice-duplex": "./src/voice-duplex.ts"
+    "./voice-duplex": "./src/voice-duplex.ts",
+    "./dani-turn-budget": "./src/dani-turn-budget.ts"
   },
   "scripts": {
     "typecheck": "bun ../../scripts/type-checker.ts --noEmit -p tsconfig.json"

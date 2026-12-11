@@ -1,3 +1,4 @@
+import { TURN_STALL_MS } from "@openbot/contracts/dani-turn-budget";
 import { win32 } from "node:path";
 import {
   type LoadSessionResponse,
@@ -430,7 +431,7 @@ const HERMES_SESSION_MCP_SINCE = "0.22.3";
 
 /** A second session/prompt while Hermes runs is steered into the run (agent.steer), else it waits in the queue. */
 /** A Hermes turn that sends nothing for this long is ended and failed, so a hung upstream never wedges the queue. */
-const HERMES_TURN_STALL_MS = 120_000;
+const HERMES_TURN_STALL_MS = TURN_STALL_MS;
 
 const HERMES_STEER_SINCE = "0.22.0";
 
