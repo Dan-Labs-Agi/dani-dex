@@ -1,5 +1,5 @@
 import { RequestError } from "@agentclientprotocol/sdk";
-import { isKeyOnlyProvider } from "@openbot/contracts/agent-providers";
+import { isKeyOnlyProvider, isStandaloneBlockedProvider } from "@openbot/contracts/agent-providers";
 import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
 import {
   type AgentStepActivity,
@@ -697,7 +697,7 @@ export function agentProviderAccount(agent: { providerAccountId?: string | undef
 }
 
 export function providerForAgent(agent: { provider: AgentProvider }): AgentProvider {
-  return agent.provider;
+  return isStandaloneBlockedProvider(agent.provider) ? "dani" : agent.provider;
 }
 
 export function providerLabel(provider: AgentProvider): string {

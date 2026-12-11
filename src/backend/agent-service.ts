@@ -3430,7 +3430,7 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
       yield* this.#providers.ensureProvider(provider);
       if (this.#stopping) return yield* failed(sourceText("error.backend.shuttingDown"));
       if (this.#profileClients.busy()) return yield* failed(sourceText("error.workflow.modelBusy"));
-      const models = this.#endpoints.available().filter((model) => model.provider === provider);
+      const models = this.#providers.listMediaModels().filter((model) => model.provider === provider);
       const model =
         models.find((candidate) => candidate.id === agentProviderDescriptor(provider).defaultModel) ??
         startingModel(provider, models, this.#preference());

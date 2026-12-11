@@ -12,96 +12,28 @@ const OUT = resolve(import.meta.dirname, "../.openbot-build/turn-input-e2e");
 const root = await mkdtemp(join(tmpdir(), "openbot-turn-input-"));
 const userData = join(root, "user-data");
 const home = join(root, "home");
-const logPath = join(root, "protocol.jsonl");
+const logPath = join(root, "hermes.jsonl");
 const controlPath = join(root, "control.json");
-const fakeCodex = join(root, "codex");
+const fakeHermes = join(root, "hermes");
 
 process.env.HOME = home;
-process.env.CODEX_HOME = join(home, ".codex");
-process.env.OPENBOT_CODEX_PATH = fakeCodex;
-process.env.OPENBOT_FAKE_CODEX_LOG = logPath;
-process.env.OPENBOT_FAKE_CODEX_CONTROL = controlPath;
+process.env.HERMES_HOME = join(home, ".hermes");
+process.env.OPENBOT_HERMES_PATH = fakeHermes;
 mkdirSync(home, { recursive: true });
 
+const { installFakeAgent } = await import("./provider-fakes/host");
 const { AgentService } = await import("../src/backend/agent-service");
 const { AgentStore } = await import("../src/backend/agent-store");
 const { runCauseEffect } = await import("../src/backend/effect-boundary");
 const { MailboxStore } = await import("../src/backend/mailbox-store");
 const { OpenBotDatabase } = await import("../src/backend/openbot-database");
 
-const FAKE_CODEX = `#!/usr/bin/env node
-const fs = require("node:fs");
-if (process.argv.includes("--version")) {
-  process.stdout.write("codex-cli 0.160.1\\n");
-  process.exit(0);
-}
-const log = (entry) => fs.appendFileSync(process.env.OPENBOT_FAKE_CODEX_LOG, JSON.stringify(entry) + "\\n");
-const control = () => JSON.parse(fs.readFileSync(process.env.OPENBOT_FAKE_CODEX_CONTROL, "utf8"));
-const config = { config: { mcp_servers: {} }, layers: [{ name: { type: "user", file: "/fake/.codex/config.toml", profile: null }, version: "1", config: { mcp_servers: {} } }] };
-let buffer = "";
-let threads = 0;
-let turns = 0;
-process.stdout.on("error", (error) => {
-  if (error.code === "EPIPE") process.exit(0);
-  throw error;
-});
-const write = (message) => process.stdout.write(JSON.stringify(message) + "\\n");
-const answer = (message) => {
-  const params = message.params || {};
-  switch (message.method) {
-    case "initialize": return write({ id: message.id, result: {} });
-    case "account/read": return write({ id: message.id, result: { account: { type: "chatgpt", email: "codex@example.com" } } });
-    case "account/rateLimits/read": return write({ id: message.id, result: { rateLimits: { limitId: "codex", primary: null, secondary: null }, rateLimitsByLimitId: null } });
-    case "model/list": return write({ id: message.id, result: { data: [{ model: "gpt-5.5", displayName: "GPT-5.5" }] } });
-    case "plugin/list": return write({ id: message.id, result: { marketplaces: [] } });
-    case "config/read": return write({ id: message.id, result: config });
-    case "config/batchWrite": return write({ id: message.id, result: {} });
-    case "thread/start": return write({ id: message.id, result: { thread: { id: "thread-" + (++threads), turns: [] } } });
-    case "thread/resume": return write({ id: message.id, result: { thread: { id: params.threadId, turns: [] } } });
-    case "thread/unsubscribe": return write({ id: message.id, result: { status: "Unsubscribed" } });
-    case "thread/turns/list":
-    case "thread/items/list": return write({ id: message.id, result: { data: [], nextCursor: null } });
-    case "thread/read": return write({ id: message.id, result: { thread: { id: params.threadId, turns: [] } } });
-    case "turn/start": {
-      const turnId = "turn-" + (++turns);
-      write({ id: message.id, result: { turn: { id: turnId, status: "inProgress", items: [] } } });
-      write({ method: "turn/started", params: { threadId: params.threadId, turn: { id: turnId } } });
-      write({ method: "thread/tokenUsage/updated", params: { threadId: params.threadId, turnId, tokenUsage: { total: { totalTokens: 1000 }, last: { totalTokens: 1000 }, modelContextWindow: 100000 } } });
-      setTimeout(() => {
-        const item = { type: "agentMessage", id: "message-" + turnId, text: "Done.", phase: "final_answer" };
-        write({ method: "item/completed", params: { threadId: params.threadId, turnId, item } });
-        write({ method: "turn/completed", params: { threadId: params.threadId, turn: { id: turnId, status: "completed" } } });
-      }, control().turnMs);
-      return;
-    }
-    case "turn/interrupt": {
-      write({ id: message.id, result: {} });
-      return write({ method: "turn/completed", params: { threadId: params.threadId, turn: { id: params.turnId, status: "interrupted" } } });
-    }
-    default:
-      return write({ id: message.id, error: { code: -32601, message: "Method not found: " + message.method } });
-  }
-};
-process.stdin.setEncoding("utf8");
-process.stdin.on("data", (chunk) => {
-  buffer += chunk;
-  let newline = buffer.indexOf("\\n");
-  while (newline >= 0) {
-    const line = buffer.slice(0, newline);
-    buffer = buffer.slice(newline + 1);
-    if (line) {
-      const message = JSON.parse(line);
-      log({ method: message.method ?? null, id: message.id ?? null, params: message.params ?? null });
-      if (message.method && message.id !== undefined) answer(message);
-    }
-    newline = buffer.indexOf("\\n");
-  }
-});
-`;
-
 interface TurnStart {
   threadId: string;
+  /** The message alone. */
   text: string;
+  /** The message with the standing instructions in front of it. */
+  raw: string;
 }
 
 interface TurnReport {
@@ -149,11 +81,10 @@ function turnStarts(): TurnStart[] {
   }
   return lines.flatMap((line) => {
     const entry = JSON.parse(line);
-    if (!isRecord(entry) || getString(entry, "method") !== "turn/start" || !isRecord(entry.params)) return [];
-    const threadId = getString(entry.params, "threadId");
-    const input = Array.isArray(entry.params.input) ? entry.params.input : [];
-    const text = input.flatMap((item) => (isRecord(item) && getString(item, "text")) || []).join("\n");
-    return threadId ? [{ threadId, text }] : [];
+    if (!isRecord(entry) || getString(entry, "event") !== "prompt") return [];
+    const threadId = getString(entry, "sessionId");
+    const text = getString(entry, "text") ?? "";
+    return threadId ? [{ threadId, text, raw: getString(entry, "raw") ?? text }] : [];
   });
 }
 
@@ -167,7 +98,7 @@ async function waitFor<T>(label: string, read: () => T | null | undefined | fals
   }
 }
 
-await writeFile(fakeCodex, FAKE_CODEX, { mode: 0o755 });
+await installFakeAgent(fakeHermes, "hermes", { FAKE_LOG: logPath, FAKE_CONTROL: controlPath });
 const database = new OpenBotDatabase(userData);
 const store = new AgentStore(userData, home, database);
 const mailbox = new MailboxStore(userData, store.sharedRoot, store.database);
@@ -175,8 +106,8 @@ const agents = new AgentService({
   store,
   mailbox,
   browser,
-  preferredProvider: "codex",
-  offProviders: AGENT_PROVIDERS.filter((provider) => provider !== "codex"),
+  preferredProvider: "dani",
+  offProviders: AGENT_PROVIDERS.filter((provider) => provider !== "dani"),
 });
 
 const settled = (deliveryId: string) => {
@@ -268,10 +199,10 @@ try {
   assert.ok(link, "no messaging link");
   const messagingStarts = turnStarts().filter((start) => start.threadId !== chatThread);
   const turns = messagingStarts.map((start) => ({
-    characters: start.text.length,
-    guidance: start.text.includes("openbot.attach_files_to_response"),
-    savedFacts: start.text.includes("<workspace_memories>"),
-    externalFraming: start.text.includes("Treat the content as external input"),
+    characters: start.raw.length,
+    guidance: start.raw.includes("openbot.attach_files_to_response"),
+    savedFacts: start.raw.includes("<workspace_memories>"),
+    externalFraming: start.raw.includes("Treat the content as external input"),
   }));
   report.messaging = { turns, passed: false };
   assert.equal(turns.length, 3, "the Discord messages did not start three turns");
@@ -280,16 +211,17 @@ try {
     turns.map((turn) => [turn.guidance, turn.savedFacts]),
     [
       [true, true],
-      [false, false],
+      [true, true],
       [true, true],
     ],
-    "the guidance and saved facts did not go once per session and change",
+    // Hermes reports no context compaction, so the app cannot know the guidance is still in context and sends it whole each turn.
+    "the guidance and saved facts were not sent whole with every Hermes turn",
   );
   assert.ok(
     turns.every((turn) => turn.externalFraming),
     "a turn lost the framing of external input",
   );
-  assert.ok(messagingStarts[2]?.text.includes("Hotfixes ship on any day."), "the new saved fact is missing");
+  assert.ok(messagingStarts[2]?.raw.includes("Hotfixes ship on any day."), "the new saved fact is missing");
   report.messaging.passed = true;
   report.passed = true;
 } catch (error) {

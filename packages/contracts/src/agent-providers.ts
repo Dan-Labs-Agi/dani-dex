@@ -94,7 +94,7 @@ const AGENT_PROVIDER_DESCRIPTOR_TABLE = {
   dani: {
     id: "dani",
     displayName: "Dani",
-    cliName: "Hermes Agent",
+    cliName: "Dani",
     onboardingDescription: "Included with dani-dex",
     signInMessage: "Dani models are included. No sign-in needed.",
     installGuideLink: "hermes-install",
@@ -589,6 +589,17 @@ export const AGENT_PROVIDER_DESCRIPTORS: readonly AgentProviderDescriptor[] = AG
 
 export function agentProviderDescriptor(provider: AgentProviderId): AgentProviderDescriptor {
   return AGENT_PROVIDER_DESCRIPTOR_TABLE[provider];
+}
+
+/**
+ * Hermes is the only harness. Every other built-in provider is a standalone CLI or API harness that is never run
+ * on its own: agents that used one move to Hermes (provider "dani") and its models are not offered.
+ * Custom ACP agents ("acp") and "openinstinct" are left as they are.
+ */
+export const HERMES_HARNESS_PROVIDERS: readonly AgentProviderId[] = ["dani", "hermes", "openinstinct", "acp"];
+
+export function isStandaloneBlockedProvider(provider: AgentProviderRef): boolean {
+  return isAgentProvider(provider) && !HERMES_HARNESS_PROVIDERS.includes(provider);
 }
 
 export function providerSteersTurns(provider: AgentProviderRef): boolean {

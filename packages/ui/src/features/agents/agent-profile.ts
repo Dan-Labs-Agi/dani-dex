@@ -32,6 +32,7 @@ export function toAgentProfile(stored: ClientAgentSummary): AgentProfile {
     ...(stored.excludedFolders === undefined ? {} : { excludedFolders: stored.excludedFolders }),
     ...(stored.usageLimitReturn === undefined ? {} : { usageLimitReturn: stored.usageLimitReturn }),
     ...(stored.pendingRuntime === undefined ? {} : { pendingRuntime: stored.pendingRuntime }),
+    ...(stored.harnessSwitchedFrom === undefined ? {} : { harnessSwitchedFrom: stored.harnessSwitchedFrom }),
     threadId: stored.threadId,
     workspacePath: stored.workspacePath,
     avatarSeed: stored.avatarSeed,
