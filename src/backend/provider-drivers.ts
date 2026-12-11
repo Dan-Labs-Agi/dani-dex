@@ -751,6 +751,7 @@ function hermesEndpoints(context: ProviderClientContext) {
     name: provider.id,
     baseUrl: provider.baseUrl,
     apiKey: provider.apiKey,
+    models: (provider.models ?? []).map((model) => model.id).filter((id) => id.trim().length > 0),
   }));
 }
 
@@ -764,11 +765,8 @@ function daniModelEnvironment(context: ProviderClientContext): Readonly<Record<s
     .catch(() => undefined);
   const route = cached?.route ?? daniModelRoutes()[0];
   if (route === undefined) return {};
-  const customProviders = customProvidersOn(context.customProviders, "hermes")().map((provider) => ({
-    name: provider.id,
-    baseUrl: provider.baseUrl,
-    apiKey: provider.apiKey,
-  }));
+  // The same list the settings path builds, so the declared model ids reach the managed config here too.
+  const customProviders = hermesEndpoints(context);
   return hermesModelEnvironment(
     { ...process.env, ...context.agentEnvironment?.() },
     context.providerStateDirectory,

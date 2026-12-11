@@ -131,6 +131,8 @@ export interface HermesCustomProvider {
   readonly name: string;
   readonly baseUrl: string;
   readonly apiKey: string | null;
+  /** The models this endpoint serves, so the harness lists them instead of reporting the endpoint as empty. */
+  readonly models?: readonly string[];
 }
 
 interface ManagedModelConfig {

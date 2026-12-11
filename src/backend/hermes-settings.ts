@@ -29,28 +29,35 @@ export interface HermesEndpoint {
   readonly name: string;
   readonly baseUrl: string;
   readonly apiKey: string | null;
+  /** The models this endpoint serves. Declared models are listed even when the endpoint cannot be probed. */
+  readonly models?: readonly string[];
 }
 
 /** The v12 `providers:` dict plus the legacy `custom_providers:` list: Hermes reads each in a different place. */
 export function hermesEndpointSettings(endpoints: readonly HermesEndpoint[]): Record<string, unknown> {
   if (endpoints.length === 0) return {};
   return {
+    // A declared endpoint goes in one shape only: writing both makes Hermes list the same model twice, and the
+    // second id carries a space, which the app rejects.
     providers: Object.fromEntries(
-      endpoints.map((endpoint) => [
-        endpoint.name,
-        {
-          name: endpoint.name,
-          base_url: endpoint.baseUrl,
-          api: endpoint.baseUrl,
-          ...(endpoint.apiKey ? { api_key: endpoint.apiKey } : {}),
-        },
-      ]),
+      endpoints
+        .filter((endpoint) => !endpoint.models?.length)
+        .map((endpoint) => [
+          endpoint.name,
+          {
+            name: endpoint.name,
+            base_url: endpoint.baseUrl,
+            api: endpoint.baseUrl,
+            ...(endpoint.apiKey ? { api_key: endpoint.apiKey } : {}),
+          },
+        ]),
     ),
     custom_providers: endpoints.map((endpoint) => ({
       name: endpoint.name,
       base_url: endpoint.baseUrl,
       api_mode: "chat_completions" as const,
       ...(endpoint.apiKey ? { api_key: endpoint.apiKey } : {}),
+      ...(endpoint.models?.length ? { models: [...endpoint.models] } : {}),
     })),
   };
 }
