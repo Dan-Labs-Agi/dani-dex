@@ -731,6 +731,7 @@ import type {
 import type { MarketplaceListingLink } from "./marketplace-links";
 import type { AccountSession, MobileConnectedDevice, MobileConnectLink, MobileConnectTicket } from "./mobile-connect";
 import type { AcceptedOwnerTransfer, OwnerTransfer } from "./owner-transfer";
+import type { PersonaCatalogView, PersonaResolutionView, PersonaStartResult, StartPersonaInput } from "./ipc-personas";
 import type { PluginCatalog } from "./plugin-catalog";
 import type { ReferralPageRequest, ReferralState } from "./referral";
 import type { AgentActiveQueues } from "./team-protocol/agent-active-queues-v1";
@@ -1538,6 +1539,11 @@ export const IPC_ENDPOINTS = {
     submit: request<SubmitMarketplaceAgentInput, AgentSubmission>()("marketplace-agents:submit"),
     install: request<InstallMarketplaceAgentInput, InstallMarketplaceAgentResult>()("marketplace-agents:install"),
   },
+  personas: {
+    list: request<undefined, PersonaCatalogView>()("personas:list"),
+    resolve: request<string, PersonaResolutionView>()("personas:resolve"),
+    start: request<StartPersonaInput, PersonaStartResult>()("personas:start"),
+  },
   agentTemplates: {
     preview: request<string, AgentTemplatePreview>()("agent-templates:preview"),
     publish: request<PublishAgentTemplateInput, AgentTemplatePublication>()("agent-templates:publish"),
@@ -2202,6 +2208,7 @@ export const IPC_GROUP_PATHS = {
   hostedServers: "hostedServers",
   localServers: "localServers",
   marketplaceAgents: "marketplaceAgents",
+  personas: "personas",
   agentTemplates: "agentTemplates",
   auth: "auth",
   update: "update",

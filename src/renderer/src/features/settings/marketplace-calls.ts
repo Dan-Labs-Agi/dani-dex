@@ -2,6 +2,9 @@ import type {
   AddedAgent,
   InstallMarketplaceAgentInput,
   McpAccessSnapshot,
+  PersonaResolutionView,
+  PersonaStartResult,
+  PersonaSummary,
   McpSignInRelayPage,
   SetMcpAccessInput,
 } from "@openbot/contracts/ipc";
@@ -13,6 +16,11 @@ export interface MarketplaceCalls {
   skills: Pick<SkillsPort["skills"], "get" | "getBySlug" | "list">;
   pluginCatalog: () => Promise<PluginCatalog | null>;
   agents: Pick<SkillsPort["marketplaceAgents"], "get" | "getListing" | "list">;
+  personas: {
+    list: () => Promise<{ personas: PersonaSummary[]; problems: { persona: string; problem: string }[] }>;
+    resolve: (request: string) => Promise<PersonaResolutionView>;
+    start: (personaId: string) => Promise<PersonaStartResult>;
+  };
   agentSkills: (hostServerId?: string) => AgentSkillCalls;
   mcp: Pick<
     SkillsPort["agent"],
@@ -57,6 +65,11 @@ export function desktopMarketplaceCalls(): MarketplaceCalls {
     skills: port.skills,
     pluginCatalog: () => port.skills.pluginCatalog(),
     agents: port.marketplaceAgents,
+    personas: {
+      list: () => port.personas.list(),
+      resolve: (request) => port.personas.resolve(request),
+      start: (personaId) => port.personas.start({ personaId }),
+    },
     agentSkills: agentSkillCalls,
     mcp: port.agent,
     mcpAccess: {

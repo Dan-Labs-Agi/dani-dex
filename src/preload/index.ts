@@ -17,6 +17,9 @@ import {
   decodeAgentImportPreview,
   decodeAgentImportResult,
   decodeAgentInstructionsFileFromMain,
+  decodePersonaCatalogFromMain,
+  decodePersonaResolutionFromMain,
+  decodePersonaStartResultFromMain,
   decodeAgentNewChatSettings,
   decodeAgentPlanCardSettings,
   decodeAgentProfileDraft,
@@ -1467,6 +1470,11 @@ const openbotApi: OpenBotDesktopApi = {
     preview: decodeAgentPublicationPreview,
     submit: decodeAgentSubmission,
     install: decodeAgentInstallation,
+  }),
+  personas: bridgeGroup(IPC_ENDPOINTS.personas, {
+    list: decodePersonaCatalogFromMain,
+    resolve: decodePersonaResolutionFromMain,
+    start: decodePersonaStartResultFromMain,
   }),
   agentTemplates: bridgeGroup(IPC_ENDPOINTS.agentTemplates, {
     preview: decodeAgentTemplatePreview,

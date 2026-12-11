@@ -9,6 +9,10 @@ import type {
   McpAccessChange,
   McpServerAccess,
   McpServerConfig,
+  PersonaCatalogProblem,
+  PersonaResolutionView,
+  PersonaStartResult,
+  PersonaSummary,
   SkillCategory,
 } from "@openbot/contracts/ipc";
 import type { MarketplaceListingLink } from "@openbot/contracts/marketplace-links";
@@ -134,6 +138,19 @@ export function appSetup(app: MarketplaceApp): AppSetup {
   }
 }
 
+/** The job marketplace: every persona that ships with the app, and the resolver that starts one. */
+export interface MarketplacePersonas {
+  items: () => readonly PersonaSummary[];
+  problems: () => readonly PersonaCatalogProblem[];
+  /** Loads the catalog once, when the personas tab is first opened. */
+  read: () => void;
+  busy: (personaId: string) => boolean;
+  resolve: (request: string) => Promise<PersonaResolutionView>;
+  /** Starts the persona's agent, or null when it could not be started. */
+  start: (personaId: string) => Promise<PersonaStartResult | null>;
+  openAgent: (agent: { id: string; name: string }) => void;
+}
+
 export interface MarketplaceConnector {
   readonly detail: ConnectorDetail;
   ready: () => boolean;
@@ -184,6 +201,8 @@ export interface MarketplaceModel {
   readGithubSkills?: ((link: string) => Promise<GithubSkillRead>) | undefined;
   createSkill?: ((agentId: string) => void) | undefined;
   trySkill?: ((agentId: string, skill: MarketplaceSkillDetail) => void) | undefined;
+
+  personas?: MarketplacePersonas | undefined;
 
   apps: () => readonly MarketplaceApp[];
   canConnectApps: () => boolean;
