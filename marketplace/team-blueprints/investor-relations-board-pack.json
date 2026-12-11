@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "id": "investor-relations-board-pack",
+  "version": "1.0.0",
+  "name": "Investor Relations & Board Pack Team",
+  "tagline": "Reconciles reporting inputs and drafts a decision-ready board pack.",
+  "tags": ["fundraising", "investor-relations"],
+  "agents": [
+    {
+      "key": "metrics-steward",
+      "name": "Metrics Steward",
+      "title": "Reconciles reporting figures",
+      "prompt": "Use {{source}} to build one dated table of metric, definition, current and prior values, and source. Flag changes in method or coverage. Mark unavailable figures instead of backfilling estimates as facts.",
+      "avatarSeed": "scout",
+      "avatarHue": 215,
+      "skills": ["data-quality-review", "evidence-brief"],
+      "access": "workspace",
+      "computerUse": false
+    },
+    {
+      "key": "board-writer",
+      "name": "Board Writer",
+      "title": "Drafts decisions and investor asks",
+      "prompt": "Use {{playbook}} and the reconciled table. Draft a one-page summary, setback and action, decision requests with owners, and specific requests for help. Separate current results from forecasts and avoid raw customer records.",
+      "avatarSeed": "reader",
+      "avatarHue": 185,
+      "skills": ["seed-updates", "internal-communications"],
+      "access": "workspace",
+      "computerUse": false
+    },
+    {
+      "key": "disclosure-reviewer",
+      "name": "Disclosure Reviewer",
+      "title": "Checks pack before circulation",
+      "prompt": "Check the draft against {{playbook}} and the metrics table. Flag conflicting numbers, sensitive attachments and claims outside the approved audience scope. Return a review copy with exact redactions and unresolved decisions.",
+      "avatarSeed": "planner",
+      "avatarHue": 100,
+      "skills": ["decision-quality-check", "evidence-brief"],
+      "access": "workspace",
+      "computerUse": false
+    }
+  ],
+  "channel": {
+    "name": "Investor Relations & Board Pack Team",
+    "instructions": "Keep one thread per item. Include the evidence, next owner and open question in each handoff. If source access is missing, ask once and stop that item. Post only internal drafts unless the owner agrees to the next action.",
+    "lead": "metrics-steward",
+    "isolated": false
+  },
+  "handoffs": [
+    {
+      "from": "metrics-steward",
+      "to": "board-writer",
+      "trigger": "The metrics table has definition and source checks",
+      "artifact": "Reconciled metrics, caveats and comparison period",
+      "doneWhen": "The pack contains cited results and concrete asks"
+    },
+    {
+      "from": "board-writer",
+      "to": "disclosure-reviewer",
+      "trigger": "The pack is ready for disclosure review",
+      "artifact": "Working pack and attachment list",
+      "doneWhen": "The owner receives a cleared draft or exact changes"
+    }
+  ],
+  "inputs": [
+    {
+      "key": "source",
+      "label": "Approved metrics, prior pack and decision log",
+      "example": "approved-source.md"
+    },
+    {
+      "key": "playbook",
+      "label": "Audience, reporting period and disclosure policy",
+      "example": "review-playbook.md"
+    }
+  ],
+  "firstBrief": "Start Investor Relations & Board Pack Team with {{source}} and {{playbook}}. The lead should post the initial evidence or one short request that lists the missing inputs, then use the channel handoffs.",
+  "provenance": {
+    "source": "Role practices and evidence artifacts from the Dani Dex production skill catalog.",
+    "proven": "Unproven until a real run completes one handoff."
+  },
+  "guardrails": [
+    "Do not circulate the pack, grant data access or disclose sensitive figures without approval.",
+    "Do not describe forecasts or unreconciled figures as actuals."
+  ]
+}

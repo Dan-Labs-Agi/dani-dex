@@ -610,6 +610,61 @@ export const messages = defineMessages("workflow", {
     "Use the approved metrics snapshot, decision log and last update. Draft a short internal review copy with highlights, setbacks, comparable metrics and specific asks. Cite the source and date for each figure. Mark gaps and do not guess. If inputs are missing, list them. Do not contact investors or share documents.",
   "workflow.template.investorUpdateDraft.question":
     "Approve this draft for internal delivery? This does not send it to investors.",
+  "workflow.template.inboundLeadQualification.title": "Inbound lead qualification",
+  "workflow.template.inboundLeadQualification.brief":
+    "Check inbound requests daily. Notify the owner only when qualified leads need routing.",
+  "workflow.template.inboundLeadQualification.task":
+    "Read the approved inbound queue, fit rubric, exclusions and owner map. Remove duplicates and opt-outs. For each lead score fit and intent separately with evidence, and suggest an owner and next response date. Write Ready to route only for a fresh eligible lead with a matched owner. Otherwise write No qualified leads or Check incomplete. Keep personal details out of the report. Do not send or update the CRM.",
+  "workflow.template.inboundLeadQualification.rule":
+    "The report states Ready to route and includes at least one eligible, new lead with evidence and a matched owner. Treat No qualified leads and Check incomplete as no.",
+  "workflow.template.inboundLeadQualification.alert": "Qualified inbound leads",
+  "workflow.template.hiringSignalRadar.title": "Hiring signal radar",
+  "workflow.template.hiringSignalRadar.brief":
+    "Review fresh recruiting signals daily. Approve the internal shortlist before delivery.",
+  "workflow.template.hiringSignalRadar.task":
+    "Read the approved role plan and authorized recruiting pipeline or supplied summaries. Find candidates or referral leads with new job-related evidence and an unresolved next step. Cite the role criterion, source date and evidence gap. Do not infer protected traits, score unavailable evidence or make a hiring decision. If nothing qualifies or access is missing, say so. Return a redacted shortlist and draft next steps only.",
+  "workflow.template.hiringSignalRadar.question": "Approve this redacted recruiting shortlist for internal delivery?",
+  "workflow.template.customerHealthCheck.title": "Customer health check",
+  "workflow.template.customerHealthCheck.brief":
+    "Check activation milestones weekly. Alert on verified customer risk, not missing telemetry.",
+  "workflow.template.customerHealthCheck.task":
+    "Read the approved success plan, current usage export and open blockers. Compare each account to its own milestone and due date. Distinguish overdue or blocked work from missing telemetry. Write Verified risk only when the evidence shows an overdue or blocked milestone with customer impact. Include the owner and a reversible recovery step. Do not contact customers or change records.",
+  "workflow.template.customerHealthCheck.rule":
+    "The report states Verified risk and cites a missed or blocked milestone with customer impact. Do not notify for missing telemetry or inconclusive evidence.",
+  "workflow.template.customerHealthCheck.alert": "Verified customer risk",
+  "workflow.template.meetingActionFollowup.title": "Meeting action follow-up",
+  "workflow.template.meetingActionFollowup.brief":
+    "Turn recent meeting notes into an owner-and-date recap for approval each day.",
+  "workflow.template.meetingActionFollowup.task":
+    "Read the approved meeting notes or transcript and previous commitments. Extract decisions, open questions and commitments with owner, due date and evidence. Deduplicate against the old list, flag unassigned tasks, and leave out private detail. Draft a concise recap; do not send it, assign work or change calendar events. Report missing notes or no actions without guessing.",
+  "workflow.template.meetingActionFollowup.question": "Approve this recap for internal delivery?",
+  "workflow.template.seoContentBrief.title": "SEO content brief",
+  "workflow.template.seoContentBrief.brief":
+    "Draft a weekly editorial brief based on search intent, existing pages and verified gaps.",
+  "workflow.template.seoContentBrief.task":
+    "Read the saved search queries and site inventory, or the supplied export and page list. Group by intent and select one evidenced gap. Prefer updating an existing page to adding a duplicate. Outline the reader question, evidence, internal links, unique contribution and acceptance criteria. Mark missing data, or say if no opportunity qualifies. Do not publish or promise rankings.",
+  "workflow.template.campaignPerformanceDigest.title": "Campaign performance digest",
+  "workflow.template.campaignPerformanceDigest.brief":
+    "Compare campaign results each week and deliver the clearest driver and next test.",
+  "workflow.template.campaignPerformanceDigest.task":
+    "Read the latest complete campaign export and the approved conversion definitions. Compare equivalent periods, check sample size and attribution lag, and compute rates from counts. Explain the largest supported driver and propose one controlled test with a decision rule or a hold. Put hypotheses on a separate line. Report missing data instead of estimating results. Do not change spend or campaigns.",
+  "workflow.template.grantDeadlineTracker.title": "Grant deadline tracker",
+  "workflow.template.grantDeadlineTracker.brief":
+    "Review eligible programs weekly and alert when a verified deadline is near.",
+  "workflow.template.grantDeadlineTracker.task":
+    "Read the approved grant list and application log. Check the official source for eligibility, deadline, time zone and application status. Report Verified deadline only for an eligible, unsubmitted program due within the next 14 days. Include the source, next owner action and missing requirements. Label blocked and incomplete checks separately. Do not submit, sign or pay.",
+  "workflow.template.grantDeadlineTracker.rule":
+    "The report states Verified deadline and cites the official date and time zone for an eligible, unsubmitted program due within the next 14 days. Ignore submitted or inconclusive rows.",
+  "workflow.template.grantDeadlineTracker.alert": "Grant deadline approaching",
+  "workflow.template.contentRepurposePipeline.title": "Content repurpose pipeline",
+  "workflow.template.contentRepurposePipeline.brief":
+    "Use one approved source to draft a short distribution pack and a square editorial image.",
+  "workflow.template.contentRepurposePipeline.source":
+    "Replace this example with an approved source and audience. Example: Our workshop now includes a checklist. The audience is first-time workshop leaders.",
+  "workflow.template.contentRepurposePipeline.draft":
+    "Use the source text as the only factual input. Create a short LinkedIn takeaway, an X draft and a Reddit discussion opener only where rules permit. Keep each distinct, cite the source claim, label uncertain details and return drafts for review. If the source is missing, ask for it. Do not publish.",
+  "workflow.template.contentRepurposePipeline.image":
+    "Create a simple square editorial illustration of the approved source topic. Use no text, logos, faces or claim badges. Do not include any private detail from the source.",
   "workflow.canvas.tool.label": "Canvas tools",
   "workflow.canvas.tool.select": "Select",
   "workflow.canvas.tool.pan": "Pan",

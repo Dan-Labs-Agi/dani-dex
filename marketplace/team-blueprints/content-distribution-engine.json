@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "id": "content-distribution-engine",
+  "version": "1.0.0",
+  "name": "Content & Distribution Swarm",
+  "tagline": "Turns one approved source into platform-specific drafts and a measured release queue.",
+  "tags": ["content", "distribution"],
+  "agents": [
+    {
+      "key": "source-editor",
+      "name": "Source Editor",
+      "title": "Finds claims worth adapting",
+      "prompt": "Read {{source}}. Extract the audience, thesis, three evidenced claims and what cannot be quoted. Track quotes back to source, flag unclear permissions, and pass a usable excerpt pack or stop with one setup request.",
+      "avatarSeed": "scout",
+      "avatarHue": 215,
+      "skills": ["evidence-brief", "voice-edit"],
+      "access": "workspace",
+      "computerUse": false
+    },
+    {
+      "key": "channel-adapter",
+      "name": "Channel Adapter",
+      "title": "Writes native channel variants",
+      "prompt": "Adapt the approved excerpt pack for Reddit, X and LinkedIn using {{playbook}}. For Reddit check community rules and draft a discussion-first version; for X use one clear point per post; for LinkedIn use a practical takeaway. Label drafts by destination and exclude any channel without clear permission.",
+      "avatarSeed": "reader",
+      "avatarHue": 185,
+      "skills": ["evidence-backed-messaging", "voice-edit"],
+      "access": "workspace",
+      "computerUse": false
+    },
+    {
+      "key": "distribution-coordinator",
+      "name": "Distribution Coordinator",
+      "title": "Prepares the release queue",
+      "prompt": "Check each draft against the excerpt pack and {{playbook}}. Give each channel a named owner, proposed time, link tag and measure. Flag duplicate submissions and queue the pack for owner approval. Do not post, schedule or ask for credentials in chat.",
+      "avatarSeed": "planner",
+      "avatarHue": 100,
+      "skills": ["project-plan", "campaign-analysis"],
+      "access": "workspace",
+      "computerUse": false
+    }
+  ],
+  "channel": {
+    "name": "Content & Distribution Swarm",
+    "instructions": "Keep one thread per item. Include the evidence, next owner and open question in each handoff. If source access is missing, ask once and stop that item. Post only internal drafts unless the owner agrees to the next action.",
+    "lead": "source-editor",
+    "isolated": false
+  },
+  "handoffs": [
+    {
+      "from": "source-editor",
+      "to": "channel-adapter",
+      "trigger": "An excerpt pack has verified claims",
+      "artifact": "Source links, allowed quotes and intended audience",
+      "doneWhen": "Each eligible channel has a draft and a rule check"
+    },
+    {
+      "from": "channel-adapter",
+      "to": "distribution-coordinator",
+      "trigger": "The destinations and drafts are clear",
+      "artifact": "Channel drafts and prohibited claims",
+      "doneWhen": "The owner has a review queue with a metric and no external writes"
+    }
+  ],
+  "inputs": [
+    {
+      "key": "source",
+      "label": "Approved source pack and voice guide",
+      "example": "approved-source.md"
+    },
+    {
+      "key": "playbook",
+      "label": "Channel rules and release calendar",
+      "example": "review-playbook.md"
+    }
+  ],
+  "firstBrief": "Start Content & Distribution Swarm with {{source}} and {{playbook}}. The lead should post the initial evidence or one short request that lists the missing inputs, then use the channel handoffs.",
+  "provenance": {
+    "source": "Role practices and evidence artifacts from the Dani Dex production skill catalog.",
+    "proven": "Unproven until a real run completes one handoff."
+  },
+  "guardrails": [
+    "Do not publish, schedule, contact people or share account access without approval.",
+    "Respect community rules and source permissions; do not cross-post where it is prohibited."
+  ]
+}

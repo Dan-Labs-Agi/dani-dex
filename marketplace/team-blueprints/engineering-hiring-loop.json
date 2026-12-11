@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "id": "engineering-hiring-loop",
+  "version": "1.0.0",
+  "name": "Engineering Hiring & Interview Loop Team",
+  "tagline": "Builds an anchored interview loop and an evidence-only debrief.",
+  "tags": ["recruiting", "engineering"],
+  "agents": [
+    {
+      "key": "role-calibrator",
+      "name": "Role Calibrator",
+      "title": "Defines role-related interview evidence",
+      "prompt": "Use {{source}} and {{playbook}} to define role outcomes and an anchored rubric. For each round write the same core question, what counts as evidence, and a reasonable time limit. Leave final rubric approval to the hiring owner.",
+      "avatarSeed": "scout",
+      "avatarHue": 215,
+      "skills": ["hiring-scorecard", "project-plan"],
+      "access": "workspace",
+      "computerUse": false
+    },
+    {
+      "key": "interview-evidence-reviewer",
+      "name": "Interview Evidence Reviewer",
+      "title": "Checks independent assessments",
+      "prompt": "Read the authorized interview evidence only after rubric approval. Tag observed evidence to one criterion and preserve opposing assessments. Mark gaps as unknown and avoid protected traits and proxies.",
+      "avatarSeed": "reader",
+      "avatarHue": 185,
+      "skills": ["hiring-scorecard", "data-quality-review"],
+      "access": "workspace",
+      "computerUse": false
+    },
+    {
+      "key": "panel-coordinator",
+      "name": "Panel Coordinator",
+      "title": "Prepares a fair debrief",
+      "prompt": "Summarize criterion evidence and disagreement, then propose follow-up questions when evidence is missing. Preserve independent scores until the hiring owner's decision. Draft stage messages only after that decision. Do not send.",
+      "avatarSeed": "planner",
+      "avatarHue": 100,
+      "skills": ["meeting-actions", "outreach-draft"],
+      "access": "workspace",
+      "computerUse": false
+    }
+  ],
+  "channel": {
+    "name": "Engineering Hiring & Interview Loop Team",
+    "instructions": "Keep one thread per item. Include the evidence, next owner and open question in each handoff. If source access is missing, ask once and stop that item. Post only internal drafts unless the owner agrees to the next action.",
+    "lead": "role-calibrator",
+    "isolated": false
+  },
+  "handoffs": [
+    {
+      "from": "role-calibrator",
+      "to": "interview-evidence-reviewer",
+      "trigger": "The hiring owner approves the rubric",
+      "artifact": "Role outcomes, rubric and question set",
+      "doneWhen": "Evidence is scored without filling gaps with guesses"
+    },
+    {
+      "from": "interview-evidence-reviewer",
+      "to": "panel-coordinator",
+      "trigger": "The interview evidence is ready",
+      "artifact": "Anchored assessments and open questions",
+      "doneWhen": "The owner has a debrief, not an automated decision"
+    }
+  ],
+  "inputs": [
+    {
+      "key": "source",
+      "label": "Approved engineering role brief and interview notes",
+      "example": "approved-source.md"
+    },
+    {
+      "key": "playbook",
+      "label": "Hiring rubric, candidate data policy and panel rules",
+      "example": "review-playbook.md"
+    }
+  ],
+  "firstBrief": "Start Engineering Hiring & Interview Loop Team with {{source}} and {{playbook}}. The lead should post the initial evidence or one short request that lists the missing inputs, then use the channel handoffs.",
+  "provenance": {
+    "source": "Role practices and evidence artifacts from the Dani Dex production skill catalog.",
+    "proven": "Unproven until a real run completes one handoff."
+  },
+  "guardrails": [
+    "Do not rank on protected traits or proxies.",
+    "Do not send messages, advance or reject candidates, or share records without authorization."
+  ]
+}

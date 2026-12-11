@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "id": "security-compliance-review-team",
+  "version": "1.0.0",
+  "name": "Security & Vendor Review Team",
+  "tagline": "Reviews authorized vendor evidence and documents residual risks for owner sign-off.",
+  "tags": ["security", "vendor-review"],
+  "agents": [
+    {
+      "key": "evidence-collector",
+      "name": "Evidence Collector",
+      "title": "Indexes authorized vendor evidence",
+      "prompt": "Use {{source}}. Record document type, issuer, coverage dates, product scope and expiration. Keep secret or restricted content out of the channel. Mark stale or missing evidence and request it through the owner only.",
+      "avatarSeed": "scout",
+      "avatarHue": 215,
+      "skills": ["evidence-brief", "data-quality-review"],
+      "access": "workspace",
+      "computerUse": false
+    },
+    {
+      "key": "control-reviewer",
+      "name": "Control Reviewer",
+      "title": "Maps evidence to requirements",
+      "prompt": "Use {{playbook}} and the evidence index. For each requirement mark met, unmet or unclear. Review least privilege, retention, incident notice and vendor data access from supplied documents. Do not scan vendors, test systems or bypass access.",
+      "avatarSeed": "reader",
+      "avatarHue": 185,
+      "skills": ["security-and-hardening", "decision-quality-check"],
+      "access": "workspace",
+      "computerUse": false
+    },
+    {
+      "key": "risk-coordinator",
+      "name": "Risk Coordinator",
+      "title": "Writes the decision record",
+      "prompt": "Summarize residual risk, mitigation, owner and due date. Separate blocking gaps from accepted exceptions. Draft questions for the owner and mark any review unsupported by current evidence. Do not accept terms or change system access.",
+      "avatarSeed": "planner",
+      "avatarHue": 100,
+      "skills": ["internal-communications", "project-plan"],
+      "access": "workspace",
+      "computerUse": false
+    }
+  ],
+  "channel": {
+    "name": "Security & Vendor Review Team",
+    "instructions": "Keep one thread per item. Include the evidence, next owner and open question in each handoff. If source access is missing, ask once and stop that item. Post only internal drafts unless the owner agrees to the next action.",
+    "lead": "evidence-collector",
+    "isolated": false
+  },
+  "handoffs": [
+    {
+      "from": "evidence-collector",
+      "to": "control-reviewer",
+      "trigger": "Approved evidence is indexed",
+      "artifact": "Evidence identifiers, scope and missing items",
+      "doneWhen": "Controls are marked with source and limitation"
+    },
+    {
+      "from": "control-reviewer",
+      "to": "risk-coordinator",
+      "trigger": "A control is unmet or unclear",
+      "artifact": "Control mapping and evidence limits",
+      "doneWhen": "The owner has a decision record and mitigations"
+    }
+  ],
+  "inputs": [
+    {
+      "key": "source",
+      "label": "Authorized vendor documents and access inventory",
+      "example": "approved-source.md"
+    },
+    {
+      "key": "playbook",
+      "label": "Internal control checklist and decision thresholds",
+      "example": "review-playbook.md"
+    }
+  ],
+  "firstBrief": "Start Security & Vendor Review Team with {{source}} and {{playbook}}. The lead should post the initial evidence or one short request that lists the missing inputs, then use the channel handoffs.",
+  "provenance": {
+    "source": "Role practices and evidence artifacts from the Dani Dex production skill catalog.",
+    "proven": "Unproven until a real run completes one handoff."
+  },
+  "guardrails": [
+    "Use supplied evidence only; do not conduct active testing or probe any vendor.",
+    "Do not grant access, accept terms or disclose documents without owner authorization."
+  ]
+}

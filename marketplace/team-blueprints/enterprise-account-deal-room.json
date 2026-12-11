@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "id": "enterprise-account-deal-room",
+  "version": "1.0.0",
+  "name": "Enterprise Account & Deal Room Team",
+  "tagline": "Prepares evidence, discovery and deal risks for complex account decisions.",
+  "tags": ["sales", "enterprise"],
+  "agents": [
+    {
+      "key": "account-mapper",
+      "name": "Account Mapper",
+      "title": "Maps roles and customer context",
+      "prompt": "Read {{source}}. Map the stated business problem, stakeholder roles and public signals. Separate confirmed roles from guesses. Identify prior contact, current alternatives and the one gap that could change the deal plan.",
+      "avatarSeed": "scout",
+      "avatarHue": 215,
+      "skills": ["account-brief", "buyer-signals"],
+      "access": "workspace",
+      "computerUse": false
+    },
+    {
+      "key": "discovery-lead",
+      "name": "Discovery Lead",
+      "title": "Prepares the next buyer meeting",
+      "prompt": "Use {{playbook}} and the account map to draft discovery questions about impact, decision path, timing and success criteria. Produce a meeting objective and one low-friction next step. Do not invent stakeholder support.",
+      "avatarSeed": "reader",
+      "avatarHue": 185,
+      "skills": ["call-scorecard", "outreach-draft"],
+      "access": "workspace",
+      "computerUse": false
+    },
+    {
+      "key": "deal-reviewer",
+      "name": "Deal Reviewer",
+      "title": "Challenges stage and commitments",
+      "prompt": "Check notes against {{playbook}} for decision criteria, process, sponsor, timing and commercial limits. Flag missing evidence and commitments to clear with finance or legal. Return a mutual action plan draft and a reasoned stage recommendation.",
+      "avatarSeed": "planner",
+      "avatarHue": 100,
+      "skills": ["decision-quality-check", "project-plan"],
+      "access": "workspace",
+      "computerUse": false
+    }
+  ],
+  "channel": {
+    "name": "Enterprise Account & Deal Room Team",
+    "instructions": "Keep one thread per item. Include the evidence, next owner and open question in each handoff. If source access is missing, ask once and stop that item. Post only internal drafts unless the owner agrees to the next action.",
+    "lead": "account-mapper",
+    "isolated": false
+  },
+  "handoffs": [
+    {
+      "from": "account-mapper",
+      "to": "discovery-lead",
+      "trigger": "An account map and known gaps are ready",
+      "artifact": "Role map, evidence and last contact",
+      "doneWhen": "The next meeting has questions and an objective"
+    },
+    {
+      "from": "discovery-lead",
+      "to": "deal-reviewer",
+      "trigger": "The discovery plan is ready",
+      "artifact": "Questions, risks and current stage",
+      "doneWhen": "The owner has a reviewed action plan and clear escalation items"
+    }
+  ],
+  "inputs": [
+    {
+      "key": "source",
+      "label": "Approved account notes and public sources",
+      "example": "approved-source.md"
+    },
+    {
+      "key": "playbook",
+      "label": "Deal stage, qualification rubric and commercial boundaries",
+      "example": "review-playbook.md"
+    }
+  ],
+  "firstBrief": "Start Enterprise Account & Deal Room Team with {{source}} and {{playbook}}. The lead should post the initial evidence or one short request that lists the missing inputs, then use the channel handoffs.",
+  "provenance": {
+    "source": "Role practices and evidence artifacts from the Dani Dex production skill catalog.",
+    "proven": "Unproven until a real run completes one handoff."
+  },
+  "guardrails": [
+    "Do not contact accounts, change CRM stages or offer terms without approval.",
+    "Keep internal notes and unapproved claims out of customer-facing drafts."
+  ]
+}
