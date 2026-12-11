@@ -1,5 +1,4 @@
 import { agentSteersTurns } from "@openbot/contracts/agent-providers";
-import { createOpenBotLogger } from "@openbot/logging";
 import type {
   ConversationMessageSender,
   QueueDelivery,
@@ -10,6 +9,7 @@ import type {
 } from "@openbot/contracts/ipc";
 import { QueueEditRejectedError, type QueueEditRequest } from "@openbot/contracts/team-protocol/queue-edit-v1";
 import { sourceText } from "@openbot/i18n/source";
+import { createOpenBotLogger } from "@openbot/logging";
 import { Effect, Schema } from "effect";
 import type { AgentProvider } from "../agent-client";
 import type { AgentStore } from "../agent-store";
@@ -326,6 +326,7 @@ export class QueueControls {
           threadId: session,
           expectedTurnId: turnId,
           clientUserMessageId: input.deliveryId,
+          ...(client.provider === "dani" || client.provider === "hermes" ? { requeueRejectedSteer: true } : {}),
           ...(busyModeSteer && providerForAgent(agent) === "claude" && context.delivery.sender.kind !== "user"
             ? { waitsForRunningTools: true }
             : {}),

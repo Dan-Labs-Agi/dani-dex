@@ -17,7 +17,7 @@ const controlPath = join(root, "control.json");
 const fakeHermes = join(root, "hermes");
 
 process.env.HOME = home;
-process.env.HERMES_HOME = join(home, ".hermes");
+delete process.env.HERMES_HOME;
 process.env.OPENBOT_HERMES_PATH = fakeHermes;
 mkdirSync(home, { recursive: true });
 
@@ -45,6 +45,7 @@ interface TurnReport {
 
 const report: {
   queuedMessages?: { turnStarts: number; mergedTurnCharacters: number; sharedTurnId: boolean; passed: boolean };
+  busySteers?: { original: string; sharedTurnId: boolean; passed: boolean };
   messaging?: { turns: TurnReport[]; passed: boolean };
   passed: boolean;
   error?: string;
@@ -108,6 +109,7 @@ const agents = new AgentService({
   browser,
   preferredProvider: "dani",
   offProviders: AGENT_PROVIDERS.filter((provider) => provider !== "dani"),
+  busyMessageMode: () => "queue",
 });
 
 const settled = (deliveryId: string) => {
@@ -118,7 +120,8 @@ const settled = (deliveryId: string) => {
 try {
   await runCauseEffect(agents.initialize());
 
-  await writeFile(controlPath, JSON.stringify({ turnMs: 1_500 }));
+  const releaseFirst = join(root, "release-first");
+  await writeFile(controlPath, JSON.stringify({ releaseFile: releaseFirst }));
   const agent = await runCauseEffect(
     agents.createAgent({
       name: "Turn input",
@@ -134,12 +137,21 @@ try {
   });
   await writeFile(controlPath, JSON.stringify({ turnMs: 50 }));
   const queued: string[] = [];
-  for (const text of ["Second message.", "Third message.", "Fourth message."]) {
-    const receipt = await runCauseEffect(agents.sendMessage({ agentId: agent.id, text }));
+  const followUps = ["Second message.", "Third message.", "Fourth message."];
+  for (const [index, text] of followUps.entries()) {
+    const input = { agentId: agent.id, text, clientMessageId: `queued-${index}` };
+    const receipt = await runCauseEffect(agents.sendMessage(input));
     const deliveryId = receipt.deliveries[0]?.id;
     assert.ok(deliveryId, `no delivery for ${text}`);
+    const retry = await runCauseEffect(agents.sendMessage(input));
+    assert.equal(retry.deliveries[0]?.id, deliveryId, "retry created another delivery");
     queued.push(deliveryId);
   }
+  assert.deepEqual(
+    queued.map((id) => mailbox.getDelivery(id)?.delivery.status),
+    ["queued", "queued", "queued"],
+  );
+  await writeFile(releaseFirst, "");
   for (const deliveryId of queued) {
     const status = await waitFor("a queued message to end", () => settled(deliveryId));
     assert.equal(status, "completed", mailbox.getDelivery(deliveryId)?.delivery.error ?? status);
@@ -155,10 +167,49 @@ try {
   };
   assert.equal(chatStarts.length, 2, "the queued messages did not start one turn");
   assert.ok(merged.startsWith("This turn starts with 3 messages."), merged);
-  const order = ["Second message.", "Third message.", "Fourth message."].map((text) => merged.indexOf(text));
+  const order = followUps.map((text) => merged.indexOf(text));
   assert.ok(order.every((index, position) => index >= 0 && (position === 0 || index > (order[position - 1] ?? -1))));
+  for (const text of followUps) assert.equal(merged.indexOf(text), merged.lastIndexOf(text));
   assert.ok(report.queuedMessages.sharedTurnId, "the queued messages ran in different turns");
   report.queuedMessages.passed = true;
+
+  const releaseBusy = join(root, "release-busy");
+  await writeFile(controlPath, JSON.stringify({ releaseFile: releaseBusy }));
+  const busy = await runCauseEffect(agents.sendMessage({ agentId: agent.id, text: "A busy first turn." }));
+  const busyId = busy.deliveries[0]?.id;
+  assert.ok(busyId);
+  await waitFor("the busy turn's ACP prompt", () => turnStarts().some((start) => start.text === "A busy first turn."));
+  const busyTurnId = mailbox.getDelivery(busyId)?.delivery.turnId;
+  assert.ok(busyTurnId);
+  const rejected: string[] = [];
+  for (const text of ["First refused steer.", "Second refused steer."]) {
+    const receipt = await runCauseEffect(agents.sendMessage({ agentId: agent.id, text }));
+    const deliveryId = receipt.deliveries[0]?.id;
+    assert.ok(deliveryId);
+    await runCauseEffect(agents.steerQueuedMessage({ agentId: agent.id, deliveryId, expectedTurnId: busyTurnId }));
+    assert.equal(mailbox.getDelivery(deliveryId)?.delivery.status, "running");
+    rejected.push(deliveryId);
+  }
+  await writeFile(controlPath, JSON.stringify({ turnMs: 50 }));
+  await writeFile(releaseBusy, "");
+  const original = await waitFor("the busy turn to end", () => settled(busyId));
+  assert.equal(original, "completed");
+  for (const deliveryId of rejected)
+    assert.equal(await waitFor("a refused steer to end", () => settled(deliveryId)), "completed");
+  const resumed = turnStarts()
+    .filter((start) => start.threadId === chatThread)
+    .slice(chatStarts.length + 3);
+  assert.equal(resumed.length, 1);
+  assert.ok(resumed[0]?.text.startsWith("This turn starts with 2 messages."));
+  const firstRefused = resumed[0]?.text.indexOf("First refused steer.") ?? -1;
+  const secondRefused = resumed[0]?.text.indexOf("Second refused steer.") ?? -1;
+  assert.ok(firstRefused >= 0 && firstRefused < secondRefused);
+  const recoveredTurnIds = new Set(rejected.map((id) => mailbox.getDelivery(id)?.delivery.turnId));
+  assert.ok(
+    recoveredTurnIds.size === 1 && !recoveredTurnIds.has(busyTurnId) && !recoveredTurnIds.has(undefined),
+    "the refused steers did not share a follow-up turn",
+  );
+  report.busySteers = { original, sharedTurnId: true, passed: true };
 
   const threads = agents.messaging;
   const connection = threads.store.ensureConnection("discord", "guild-1", "Test server");
