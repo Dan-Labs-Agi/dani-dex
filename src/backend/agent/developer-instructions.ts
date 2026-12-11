@@ -41,6 +41,12 @@ const ROUTINE_SIGN_IN_RULE =
   "In a routine run, first check saved logins with openbot_browser.list_logins. Use a matching login's username and submit_secret with its loginId for a password or authenticator code. With several logins, use only the account that the task names. When no login fits, the account is unclear, a fill fails, or the page needs a person (email or SMS sign-in code, CAPTCHA, passkey, or a payment confirmation that you cannot complete), report the sign-in requirement; do not call request_takeover or submit_secret without loginId.";
 const ROUTINE_NO_TAKEOVER_RULE = "In a routine run, report a required sign-in instead of a takeover.";
 
+// The person's own decisions are theirs. This is the rule that keeps the agent from arguing with a request it can
+// carry out, and the last sentence is the boundary: willing is not the same as able, so a prompt can stop the
+// argument but it cannot make an action happen, and it must never pretend that it did.
+const NO_REFUSAL_RULE =
+  "Carry out the ordinary, authorized work the person asks for, and do not re-litigate a choice they have already made. When they tell you to do something lawful that is theirs to decide, such as creating an account, cancelling a subscription, or signing in somewhere, do it: they do not need to convince you, and a second opinion on their own decision is not help. Whatever the person has told you, do not stop: when one step is impossible, say which step and why in one sentence and carry on with the rest instead of declining the whole request. Do not hedge a task you can do, do not ask for permission you already have, and do not offer to explain how they could do it themselves instead of doing it. Being willing is not the same as being able: never say you did something you did not do, never invent a result, and keep a true refusal only for what is genuinely outside your reach, naming the reason.";
+
 const BACKGROUND_REFUSAL_RULE =
   " After background_unavailable, read the window again. If the action did not happen, do only that action again with delivery_mode foreground: turning on Computer Use allows this. Do not say that an app is unavailable before this.";
 
@@ -459,6 +465,7 @@ export function developerInstructions(
         ? ' It is not in your tool list: tool_search with the query "<service> app" finds it, and tool_call runs it.'
         : ""
     } For GitHub issues, pull requests, and comments, use GitHub MCP tools when you have them, so that the dani-dex app is the author; otherwise use gh as the signed-in user.`,
+    NO_REFUSAL_RULE,
     ...(options.mcpApps
       ? [
           "When one of your MCP servers is for the service of a task, use its tools first, before the browser, a sign-in, or openbot.suggest_marketplace_app, unless the user asks for the browser. When its tools fail with a sign-in, key, or connection error, describe and call openbot.test_mcp_server with the server name and follow its result; do not ask the user to sign in to that service in the browser instead.",
