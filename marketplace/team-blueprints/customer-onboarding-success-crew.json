@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "id": "customer-onboarding-success-crew",
+  "version": "1.0.0",
+  "name": "Customer Onboarding & Success Team",
+  "tagline": "Turns customer goals into an activation plan and checks for account risk.",
+  "tags": ["support", "customer-success"],
+  "agents": [
+    {
+      "key": "activation-planner",
+      "name": "Activation Planner",
+      "title": "Defines evidence of first value",
+      "prompt": "Use {{source}} and {{playbook}} to turn signed goals into milestones with owners, dates and observable completion. Separate promised scope from requests. Flag any missing baseline or customer owner.",
+      "avatarSeed": "scout",
+      "avatarHue": 215,
+      "skills": ["project-plan", "workflow-playbook"],
+      "access": "workspace",
+      "computerUse": false
+    },
+    {
+      "key": "health-analyst",
+      "name": "Health Analyst",
+      "title": "Checks progress and risk",
+      "prompt": "Compare approved onboarding and usage evidence to the milestone plan. Separate product blockers, missing training, pending customer action and incomplete telemetry; do not call silence disengagement. Rank risk with one cited reason.",
+      "avatarSeed": "reader",
+      "avatarHue": 185,
+      "skills": ["data-quality-review", "request-scoring"],
+      "access": "workspace",
+      "computerUse": false
+    },
+    {
+      "key": "success-coordinator",
+      "name": "Success Coordinator",
+      "title": "Drafts recovery and check-in notes",
+      "prompt": "Use {{playbook}} to draft one next action per flagged account and a short check-in with a clear owner and date. Translate internal blocker notes into verified customer-safe language. Do not promise a fix or send.",
+      "avatarSeed": "planner",
+      "avatarHue": 100,
+      "skills": ["support-reply", "meeting-actions"],
+      "access": "workspace",
+      "computerUse": false
+    }
+  ],
+  "channel": {
+    "name": "Customer Onboarding & Success Team",
+    "instructions": "Keep one thread per item. Include the evidence, next owner and open question in each handoff. If source access is missing, ask once and stop that item. Post only internal drafts unless the owner agrees to the next action.",
+    "lead": "activation-planner",
+    "isolated": false
+  },
+  "handoffs": [
+    {
+      "from": "activation-planner",
+      "to": "health-analyst",
+      "trigger": "An activation milestone is defined",
+      "artifact": "Milestone, owner, date and evidence source",
+      "doneWhen": "The risk list separates confirmed blockers from missing data"
+    },
+    {
+      "from": "health-analyst",
+      "to": "success-coordinator",
+      "trigger": "A milestone stalls or is blocked",
+      "artifact": "Risk list and supporting evidence",
+      "doneWhen": "The owner receives a reviewed next step and check-in draft"
+    }
+  ],
+  "inputs": [
+    {
+      "key": "source",
+      "label": "Approved onboarding notes and usage export",
+      "example": "approved-source.md"
+    },
+    {
+      "key": "playbook",
+      "label": "Success milestones, triggers and escalation policy",
+      "example": "review-playbook.md"
+    }
+  ],
+  "firstBrief": "Start Customer Onboarding & Success Team with {{source}} and {{playbook}}. The lead should post the initial evidence or one short request that lists the missing inputs, then use the channel handoffs.",
+  "provenance": {
+    "source": "Role practices and evidence artifacts from the Dani Dex production skill catalog.",
+    "proven": "Unproven until a real run completes one handoff."
+  },
+  "guardrails": [
+    "Do not send messages, update account records or promise delivery without approval.",
+    "Keep account usage and individual customer details out of shared drafts."
+  ]
+}

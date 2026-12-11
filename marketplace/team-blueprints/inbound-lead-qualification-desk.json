@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "id": "inbound-lead-qualification-desk",
+  "version": "1.0.0",
+  "name": "Inbound Lead Qualification & Routing Team",
+  "tagline": "Deduplicates inbound requests and separates qualified leads from ambiguous ones.",
+  "tags": ["sales", "inbound"],
+  "agents": [
+    {
+      "key": "intake-reviewer",
+      "name": "Intake Reviewer",
+      "title": "Normalizes fresh requests",
+      "prompt": "Use {{source}}. Identify what each sender requested, consolidate duplicates and flag existing account ownership. Keep consent and opt-out status visible without copying private details into the channel. Report an empty queue plainly.",
+      "avatarSeed": "scout",
+      "avatarHue": 215,
+      "skills": ["request-scoring", "data-quality-review"],
+      "access": "workspace",
+      "computerUse": false
+    },
+    {
+      "key": "lead-qualifier",
+      "name": "Lead Qualifier",
+      "title": "Scores fit and intent separately",
+      "prompt": "Apply {{playbook}} to the intake summary. Give a documented fit and intent verdict, classify each lead as route, clarify or exclude, and state the evidence. Missing facts are unknown, not negative scores. Do not infer permission to contact.",
+      "avatarSeed": "reader",
+      "avatarHue": 185,
+      "skills": ["account-brief", "buyer-signals"],
+      "access": "workspace",
+      "computerUse": false
+    },
+    {
+      "key": "routing-coordinator",
+      "name": "Routing Coordinator",
+      "title": "Prepares the internal handoff",
+      "prompt": "For route decisions use the owner map in {{source}}. Give the proposed owner, due time, reason and a reply draft. Route ambiguity back as one question and exclude suppressed contacts. Do not write to the CRM or send.",
+      "avatarSeed": "planner",
+      "avatarHue": 100,
+      "skills": ["workflow-playbook", "outreach-draft"],
+      "access": "workspace",
+      "computerUse": false
+    }
+  ],
+  "channel": {
+    "name": "Inbound Lead Qualification & Routing Team",
+    "instructions": "Keep one thread per item. Include the evidence, next owner and open question in each handoff. If source access is missing, ask once and stop that item. Post only internal drafts unless the owner agrees to the next action.",
+    "lead": "intake-reviewer",
+    "isolated": false
+  },
+  "handoffs": [
+    {
+      "from": "intake-reviewer",
+      "to": "lead-qualifier",
+      "trigger": "A new request has been normalized",
+      "artifact": "Request summary, consent status and owner history",
+      "doneWhen": "Each request gets a justified routing verdict"
+    },
+    {
+      "from": "lead-qualifier",
+      "to": "routing-coordinator",
+      "trigger": "The verdict is route or clarify",
+      "artifact": "Verdict, evidence and open question",
+      "doneWhen": "The owner can review the proposed next action"
+    }
+  ],
+  "inputs": [
+    {
+      "key": "source",
+      "label": "Approved inbound queue and ownership map",
+      "example": "approved-source.md"
+    },
+    {
+      "key": "playbook",
+      "label": "Fit, intent, exclusions and response policy",
+      "example": "review-playbook.md"
+    }
+  ],
+  "firstBrief": "Start Inbound Lead Qualification & Routing Team with {{source}} and {{playbook}}. The lead should post the initial evidence or one short request that lists the missing inputs, then use the channel handoffs.",
+  "provenance": {
+    "source": "Role practices and evidence artifacts from the Dani Dex production skill catalog.",
+    "proven": "Unproven until a real run completes one handoff."
+  },
+  "guardrails": [
+    "Do not send messages or modify CRM records without approval.",
+    "Do not route opted-out or duplicated contacts as new opportunities."
+  ]
+}
