@@ -133,6 +133,19 @@ export const messages = defineMessages("browser", {
   "browser.teach.message":
     "I showed you a task in the browser. Learn it from the recording and save it as a skill that repeats it exactly: every step in order, a check after each step, a named parameter for every value I typed, and a rule to stop and tell me if a step does not match. Then run it once to prove it works, and tell me in a few plain words what you learned.",
   "browser.teach.steps": "The recording has no typed text: ask me for each value that I typed.",
+  // Capture only, for now: this records the screens a task passes through, not what was pressed,
+  // and nothing replays a recording yet. When replay exists the word "teach" comes back to these
+  // strings.
+  "browser.desktopTeach.menu": "Record a task on the desktop",
+  "browser.desktopTeach.intro": "Show {name} the screens you work through on this computer. {name} keeps a record of what changed on screen, not what you pressed. This works only on the computer that runs dani-dex.",
+  "browser.desktopTeach.recording": "{name} records the screens you work through",
+  "browser.desktopTeach.message": "I showed you a task on my desktop. Learn it from the recording and save it as a skill, then tell me in a few words what you learned.",
+  "browser.desktopTeach.steps": "The recording has no typed text: ask me for each value that I typed. It lists the screens in order, with the controls each one showed.",
+  "browser.desktopTeach.screen": "Screen {number}: {app}, window “{title}”",
+  "browser.desktopTeach.row": "{role} “{name}”",
+  "browser.desktopTeach.error.start": "Could not start recording the task on this computer.",
+  "browser.desktopTeach.error.stop": "Could not stop recording the task on this computer.",
+  "browser.desktopTeach.error.empty": "The recording has no screens, so there is nothing in it.",
   "browser.teach.step.page": "{number}. Open {page}",
   "browser.teach.step.pageTitled": "{number}. Open {page} (“{title}”)",
   "browser.teach.step.click": "{number}. Press “{name}” ({role})",

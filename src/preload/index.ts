@@ -288,6 +288,7 @@ import {
   decodeBrowserDockPresentation,
   decodeBrowserDockShown,
 } from "./browser-dock-decoding";
+import { decodeDesktopTeachScreens } from "./desktop-teach-decoding";
 import { clipboardFiles } from "./clipboard-files";
 import {
   decodeComputerUseHighlightPlacement,
@@ -934,6 +935,10 @@ const openbotApi: OpenBotDesktopApi = {
     startPermissionAppDrag: decodeVoid,
     revealPermissionApp: decodeVoid,
     highlightPlacement: decodeComputerUseHighlightPlacement,
+  }),
+  desktopTeach: bridgeGroup(IPC_ENDPOINTS.desktopTeach, {
+    start: decodeVoid,
+    stop: decodeDesktopTeachScreens,
   }),
   macAutomation: bridgeGroup(IPC_ENDPOINTS.macAutomation, {
     request: decodeMacAutomationResults,

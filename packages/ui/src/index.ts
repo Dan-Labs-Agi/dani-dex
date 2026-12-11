@@ -3,6 +3,7 @@ export * from "./badge";
 export * from "./bubble";
 export * from "./button";
 export * from "./checkbox";
+export { BrowserTeachBar } from "./features/browser/BrowserTeachBar";
 export * from "./complex";
 export * from "./confetti";
 export * from "./confirm-dialog";

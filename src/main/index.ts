@@ -90,6 +90,7 @@ import { browserIpcHandlers } from "./ipc/browser-handlers";
 import { channelFolderIpcHandlers } from "./ipc/channel-folder-handlers";
 import { channelMemoryIpcHandlers } from "./ipc/channel-memory-handlers";
 import { channelRoutineIpcHandlers } from "./ipc/channel-routine-handlers";
+import { desktopTeachIpcHandlers } from "./ipc/desktop-teach-handlers";
 import { computerUseIpcHandlers } from "./ipc/computer-use-handlers";
 import { creditsIpcHandlers } from "./ipc/credits-handlers";
 import { crmIpcHandlers } from "./ipc/crm-handlers";
@@ -827,6 +828,7 @@ function registerIpcHandlers({
   dynamicIsland,
   agentDock,
   cuaDriver,
+  desktopTeach,
   computerUsePermissionHelp,
   storageUsage,
   libraryFoldersService,
@@ -899,6 +901,7 @@ function registerIpcHandlers({
       openExternal: (url) => shell.openExternal(url),
       permissionHelp: computerUsePermissionHelp,
     }),
+    ...desktopTeachIpcHandlers({ desktopTeach }),
     ...macAutomationIpcHandlers({ platform: process.platform }),
     ...backgroundProcessIpcHandlers({
       platform: process.platform,
