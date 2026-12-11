@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "catalogVersion": "v8",
+  "catalogVersion": "v32",
   "sources": {
     "openai": {
       "repository": "https://github.com/openai/skills",
@@ -839,6 +839,114 @@
     {
       "slug": "multichannel-lead-follow-up",
       "category": "productivity",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "product-requirements-document",
+      "category": "documents",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "product-discovery-interviews",
+      "category": "research",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "product-prioritization",
+      "category": "productivity",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "opportunity-solution-tree",
+      "category": "research",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "product-outcome-roadmap",
+      "category": "productivity",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "product-launch-plan",
+      "category": "productivity",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "product-pricing-and-packaging",
+      "category": "data-analytics",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "product-metrics-tree",
+      "category": "data-analytics",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "product-experiment-design",
+      "category": "data-analytics",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "product-release-notes",
+      "category": "documents",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "product-competitive-teardown",
+      "category": "research",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "product-user-stories",
+      "category": "documents",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "product-jobs-to-be-done",
+      "category": "research",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "product-feedback-synthesis",
+      "category": "research",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "product-strategy-one-pager",
+      "category": "documents",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "product-market-fit-survey",
+      "category": "research",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "product-backlog-refinement",
+      "category": "productivity",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "product-working-backwards-pr-faq",
+      "category": "documents",
       "source": "openbot",
       "featured": false
     }
