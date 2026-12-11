@@ -282,7 +282,8 @@ try {
       } else {
         assert.match(instructions, /This route carries no tools/);
         assert.match(instructions, /Give a useful draft, analysis, or next step first/);
-        assert.match(instructions, /If the user needs an action you cannot perform here/);
+        assert.match(instructions, /After the useful part, name which requested action cannot happen here/);
+        assert.match(instructions, /If that action was not requested, do not bring it up/);
         assert.match(instructions, /Never ask for passwords, sign-in codes, or payment card details in chat/);
         assert.doesNotMatch(instructions, /openbot\.(?:tool_search|tool_call)/);
       }
