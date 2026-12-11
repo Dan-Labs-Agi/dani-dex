@@ -36,22 +36,24 @@ export interface HermesEndpoint {
 /** The v12 `providers:` dict plus the legacy `custom_providers:` list: Hermes reads each in a different place. */
 export function hermesEndpointSettings(endpoints: readonly HermesEndpoint[]): Record<string, unknown> {
   if (endpoints.length === 0) return {};
+  const providers = Object.fromEntries(
+    endpoints
+      .filter((endpoint) => !endpoint.models?.length)
+      .map((endpoint) => [
+        endpoint.name,
+        {
+          name: endpoint.name,
+          base_url: endpoint.baseUrl,
+          api: endpoint.baseUrl,
+          ...(endpoint.apiKey ? { api_key: endpoint.apiKey } : {}),
+        },
+      ]),
+  );
   return {
     // A declared endpoint goes in one shape only: writing both makes Hermes list the same model twice, and the
-    // second id carries a space, which the app rejects.
-    providers: Object.fromEntries(
-      endpoints
-        .filter((endpoint) => !endpoint.models?.length)
-        .map((endpoint) => [
-          endpoint.name,
-          {
-            name: endpoint.name,
-            base_url: endpoint.baseUrl,
-            api: endpoint.baseUrl,
-            ...(endpoint.apiKey ? { api_key: endpoint.apiKey } : {}),
-          },
-        ]),
-    ),
+    // second id carries a space, which the app rejects. An empty providers: map still counts as a shape and
+    // hides the declared endpoints, so the key is left out entirely when nothing goes in it.
+    ...(Object.keys(providers).length ? { providers } : {}),
     custom_providers: endpoints.map((endpoint) => ({
       name: endpoint.name,
       base_url: endpoint.baseUrl,
