@@ -13,8 +13,12 @@ const logger = createOpenBotLogger("dani-hosted-proxy");
 export const HOSTED_FREE_CHAT_URL = "https://auth.dani.danlab.dev/v1/free-chat";
 export const HOSTED_PROXY_PORT = 4191;
 
-/** The two free models the app offers on this route. */
+/** The router entry: the endpoint picks which free model answers. */
+export const ROUTER_MODEL_ID = "dani-auto";
+
+/** The models the app offers on this route. */
 export const HOSTED_FREE_MODELS = [
+  { id: ROUTER_MODEL_ID, name: "Dani Auto" },
   { id: "dani-free", name: "Dani Free" },
   { id: "dani-free-fast", name: "Dani Free Fast" },
 ] as const;
@@ -150,7 +154,7 @@ function readBody(request: import("node:http").IncomingMessage): Promise<string>
 }
 
 /**
- * Serve the app's model route on loopback: GET /v1/models lists the two free
+ * Serve the app's model route on loopback: GET /v1/models lists the three free
  * models, POST /v1/chat/completions answers through the hosted endpoint.
  */
 export async function startDaniHostedProxy(
@@ -183,7 +187,13 @@ export async function startDaniHostedProxy(
       }
       const record = typeof body === "object" && body !== null ? (body as Record<string, unknown>) : {};
       const asked = typeof record.model === "string" ? record.model : undefined;
-      const result = await askHostedFreeChat(record.messages, { ...options, ...(asked ? { model: asked } : {}) });
+      // Only a pinned model is passed on: the router entry leaves the choice to
+      // the endpoint, and an unknown id is answered by the endpoint's own pick.
+      const pinned =
+        asked !== undefined && asked !== ROUTER_MODEL_ID && HOSTED_FREE_MODELS.some((model) => model.id === asked)
+          ? asked
+          : undefined;
+      const result = await askHostedFreeChat(record.messages, { ...options, ...(pinned ? { model: pinned } : {}) });
       if ("signedOut" in result) {
         reply(401, { error: { message: "Sign in to dani-dex to use this model." } });
         return;
@@ -192,7 +202,7 @@ export async function startDaniHostedProxy(
         reply(503, { error: { message: "Free chat is busy right now. Try again in a minute." } });
         return;
       }
-      const model = typeof record.model === "string" ? record.model : HOSTED_FREE_MODELS[0].id;
+      const model = pinned ?? ROUTER_MODEL_ID;
       const created = Math.floor(Date.now() / 1000);
       const id = `chatcmpl-${Date.now()}`;
       if (record.stream === true) {

@@ -69,7 +69,7 @@ describe("askHostedFreeChat", () => {
 });
 
 describe("startDaniHostedProxy", () => {
-  it("lists the two models and answers chat completions in the OpenAI shape", async () => {
+  it("lists the three models and answers chat completions in the OpenAI shape", async () => {
     const proxy = await startDaniHostedProxy({
       token: () => "session-token",
       port: 0,
@@ -79,7 +79,11 @@ describe("startDaniHostedProxy", () => {
     if (!proxy) return;
     try {
       const models = await (await fetch(`${proxy.baseUrl}/models`)).json();
-      expect(models.data.map((model: { id: string }) => model.id)).toEqual(["dani-free", "dani-free-fast"]);
+      expect(models.data.map((model: { id: string }) => model.id)).toEqual([
+        "dani-auto",
+        "dani-free",
+        "dani-free-fast",
+      ]);
       const answer = await (
         await fetch(`${proxy.baseUrl}/chat/completions`, {
           method: "POST",
@@ -89,6 +93,34 @@ describe("startDaniHostedProxy", () => {
       ).json();
       expect(answer.choices[0].message).toEqual({ role: "assistant", content: "Tokyo." });
       expect(answer.model).toBe("dani-free");
+    } finally {
+      await proxy.close();
+    }
+  });
+
+  it("leaves the model to the endpoint when the router entry is asked for", async () => {
+    const sent: Array<Record<string, unknown>> = [];
+    const proxy = await startDaniHostedProxy({
+      token: () => "session-token",
+      port: 0,
+      fetchImpl: (async (_url: string, init: { body?: string }) => {
+        sent.push(JSON.parse(String(init.body)) as Record<string, unknown>);
+        return new Response(JSON.stringify({ text: "Tokyo." }), { status: 200 });
+      }) as unknown as typeof fetch,
+    });
+    expect(proxy).not.toBeNull();
+    if (!proxy) return;
+    try {
+      const answer = await (
+        await fetch(`${proxy.baseUrl}/chat/completions`, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ model: "dani-auto", messages: [{ role: "user", content: "Capital of Japan?" }] }),
+        })
+      ).json();
+      expect(sent[0]).not.toHaveProperty("model");
+      expect(answer.model).toBe("dani-auto");
+      expect(answer.choices[0].message.content).toBe("Tokyo.");
     } finally {
       await proxy.close();
     }
