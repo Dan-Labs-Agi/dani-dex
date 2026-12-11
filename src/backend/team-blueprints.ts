@@ -1,5 +1,6 @@
 import type { TeamBlueprint } from "@openbot/contracts/team-blueprint";
 import grantApplyAll from "../../marketplace/team-blueprints/grant-apply-all.json";
+import grantsAndCreditsHunt from "../../marketplace/team-blueprints/grants-and-credits-hunt.json";
 import twinApplications from "../../marketplace/team-blueprints/twin-applications.json";
 import painPointReply from "../../marketplace/team-blueprints/pain-point-reply.json";
 import mailSweepReceipt from "../../marketplace/team-blueprints/mail-sweep-receipt.json";
@@ -13,6 +14,7 @@ export const TEAM_BLUEPRINTS: readonly TeamBlueprint[] = [
   moneyHungryDog as TeamBlueprint,
   ctoBuildRoast as TeamBlueprint,
   grantApplyAll as TeamBlueprint,
+  grantsAndCreditsHunt as TeamBlueprint,
   twinApplications as TeamBlueprint,
   painPointReply as TeamBlueprint,
   mailSweepReceipt as TeamBlueprint,
