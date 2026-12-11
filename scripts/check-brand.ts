@@ -3,6 +3,9 @@
  * names, app metadata, workflows, docs and marketplace content - for retired brand
  * names and domains, and fails on a new or grown hit.
  *
+ * A surface can name structural JSON keys whose values are ids rather than copy;
+ * those values are stripped before matching, the way translation keys are.
+ *
  * The patterns and the scanned surfaces live in scripts/check-brand.patterns.json.
  * The known hits live in scripts/check-brand.allowlist.json as a ratchet: every
  * allowlisted file carries its current hit count and the reason it cannot change
@@ -33,6 +36,12 @@ interface SurfaceConfig {
   stripMessageKeys?: boolean;
   /** Match only lines that set a display-facing field. */
   displayFieldsOnly?: boolean;
+  /**
+   * Strip the value of these structural JSON keys before matching. They carry a
+   * provider id the build switches on, not copy a person reads, so the value is
+   * not something a brand cleanup can rename.
+   */
+  stripJsonValues?: string[];
 }
 
 interface PatternsFile {
@@ -135,6 +144,22 @@ function stripMessageKey(line: string): string {
   return match ? line.slice(match[0].length) : line;
 }
 
+function stripJsonValue(line: string, keys: string[]): string {
+  const indent = line.length - line.trimStart().length;
+  const body = line.slice(indent);
+  for (const key of keys) {
+    const head = '"' + key + '"';
+    if (!body.startsWith(head)) continue;
+    const colon = body.indexOf(":");
+    const open = colon === -1 ? -1 : body.indexOf('"', colon);
+    if (open === -1) continue;
+    const close = body.indexOf('"', open + 1);
+    if (close === -1) continue;
+    return line.slice(0, indent) + body.slice(0, open + 1) + body.slice(close);
+  }
+  return line;
+}
+
 const DISPLAY_FIELD = /\b(displayName|productName)\b/;
 
 function scanFile(
@@ -155,6 +180,7 @@ function scanFile(
   for (let lineIndex = 0; lineIndex < lines.length; lineIndex += 1) {
     let line = lines[lineIndex] ?? "";
     if (surface.stripMessageKeys) line = stripMessageKey(line);
+    if (surface.stripJsonValues) line = stripJsonValue(line, surface.stripJsonValues);
     if (surface.displayFieldsOnly && !DISPLAY_FIELD.test(line)) continue;
     for (const pattern of patterns) {
       pattern.regex.lastIndex = 0;
