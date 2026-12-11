@@ -38,12 +38,14 @@ const replyDelay = (): number => {
   return Number(process.env.FAKE_REPLY_MS ?? 20);
 };
 const callMark = process.env.FAKE_CALL_MARK;
+const steerReply = process.env.FAKE_STEER_REPLY;
 // The wrapper script written by installFakeAgent keeps a newline in a mark as backslash and n.
 const holdMark = process.env.FAKE_HOLD_MARK?.replaceAll("\\n", "\n");
 const inputsLog = process.env.FAKE_INPUTS;
 const logFile = process.env.FAKE_LOG;
 const servers = new Map<string, Server[]>();
 const held = new Map<string, AcpRequest>();
+const questionTurns = new Map<string, { prompt: AcpRequest; receiveSteer: (request: AcpRequest | null) => void }>();
 let peerOf: AcpPeer | undefined;
 let sessions = 0;
 let turns = 0;
@@ -143,6 +145,16 @@ serveFakeAcpAgent(
     "session/load": (request, peer) => open(request, peer, request.params.sessionId ?? ""),
     "session/prompt": (request, peer) => {
       const sessionId = request.params.sessionId ?? "";
+      const questionTurn = questionTurns.get(sessionId);
+      if (questionTurn) {
+        logEntry({
+          event: "steer",
+          sessionId,
+          blocks: (request.params.prompt ?? []).flatMap((block) => block.text ?? []),
+        });
+        questionTurn.receiveSteer(request);
+        return;
+      }
       turns += 1;
       process.stderr.write(`fake-hermes: ${sessionId} prompt ${turns}\n`);
       const turnId = `turn-${turns}`;
@@ -173,6 +185,21 @@ serveFakeAcpAgent(
       if (args.taskId === "$CURRENT_TASK") args.taskId = /"task":\{[^}]*?"id":"([^"]+)"/u.exec(text)?.[1];
       const tool = typeof __tool === "string" ? __tool : (process.env.FAKE_DEFAULT_TOOL ?? "");
       process.stderr.write(`fake-hermes: ${sessionId} calls ${tool}\n`);
+      if (steerReply !== undefined && tool === "ask_user") {
+        const steer = Promise.withResolvers<AcpRequest | null>();
+        questionTurns.set(sessionId, { prompt: request, receiveSteer: steer.resolve });
+        logEntry({ event: "question", sessionId });
+        const result = callTool(sessionId, tool, args, turnId).catch((error: unknown) =>
+          logResult({ turnId, result: null, error: String(error) }),
+        );
+        void Promise.all([result, steer.promise]).then(([, followUp]) => {
+          if (!followUp || !questionTurns.delete(sessionId)) return;
+          peer.say(sessionId, steerReply);
+          peer.reply(request, { stopReason: "end_turn" });
+          peer.reply(followUp, { stopReason: "end_turn" });
+        });
+        return;
+      }
       void callTool(sessionId, tool, args, turnId)
         .then(() => (__twice ? callTool(sessionId, tool, args, turnId) : undefined))
         .catch((error: unknown) => logResult({ turnId, result: null, error: String(error) }))
@@ -183,6 +210,12 @@ serveFakeAcpAgent(
     onNotification: (method, params) => {
       if (method !== "session/cancel") return;
       const sessionId = params.sessionId ?? "";
+      const questionTurn = questionTurns.get(sessionId);
+      if (questionTurn) {
+        questionTurns.delete(sessionId);
+        questionTurn.receiveSteer(null);
+        peerOf?.reply(questionTurn.prompt, { stopReason: "cancelled" });
+      }
       const prompt = held.get(sessionId);
       held.delete(sessionId);
       if (prompt) peerOf?.reply(prompt, { stopReason: "cancelled" });
