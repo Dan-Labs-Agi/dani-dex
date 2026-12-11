@@ -364,6 +364,19 @@ describe("tools on the hosted route", () => {
     expect(() => assertHostedTools([...tools, core])).toThrow(/at most 100 tools/);
   });
 
+  it("keeps the Hermes discovery and invocation tools when the schema byte budget is full", () => {
+    const names = ["tool_search", "tool_describe", "tool_call"];
+    const tool = (name: string, description = "") => ({
+      type: "function",
+      function: { name, description, parameters: { type: "object", properties: {} } },
+    });
+    const ordinary = Array.from({ length: 16 }, (_, index) => tool(`ordinary_${index}`, "x".repeat(2_000)));
+    const kept = hostedTools([...ordinary, ...names.map((name) => tool(name))]) ?? [];
+    expect(kept).toEqual(expect.arrayContaining(names.map((name) => tool(name))));
+    expect(kept.length).toBeLessThan(ordinary.length + names.length);
+    expect(() => assertHostedTools(kept)).not.toThrow();
+  });
+
   it("refuses a tool set it cannot forward instead of sending half of it", async () => {
     const proxy = await startDaniHostedProxy({ token: () => "session-token", port: 0 });
     expect(proxy).not.toBeNull();

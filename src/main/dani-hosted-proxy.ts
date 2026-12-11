@@ -100,6 +100,9 @@ const CORE_TOOL_NAMES: ReadonlySet<string> = new Set([
   "view_image",
   "web_search",
   "web_fetch",
+  "tool_search",
+  "tool_describe",
+  "tool_call",
 ]);
 /**
  * The endpoint's deeper model measured 10s to 35s against 2s to 3s for the fast one, so this has to sit above
