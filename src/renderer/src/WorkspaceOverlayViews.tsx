@@ -8,6 +8,7 @@ import { createEffect, createMemo, createSignal, Loading, omit, Show } from "sol
 import type { AgentTemplateInstallCalls } from "./features/agent-templates/agent-templates-port";
 import { ChannelCreateDialog } from "./features/channels/ChannelCreateDialog";
 import { useChannels } from "./features/channels/channels-context";
+import type { DistributionLauncherOptions } from "./features/channels/DistributionLauncher";
 import type { ConnectorRegistry } from "./features/connectors/connector-registry";
 import { useConversationController } from "./features/conversation/conversation-controller-context";
 import { conversationPort } from "./features/conversation/conversation-port";
@@ -268,11 +269,11 @@ export function GlobalSearchOverlay(props: ComponentProps<typeof GlobalSearch>) 
   );
 }
 
-export function ChannelCreateOverlay() {
+export function ChannelCreateOverlay(props: { distribution?: DistributionLauncherOptions | undefined }) {
   const channels = useChannels();
   return (
     <Show when={channels.state.editing === "create"}>
-      <ChannelCreateDialog />
+      <ChannelCreateDialog distribution={props.distribution} />
     </Show>
   );
 }

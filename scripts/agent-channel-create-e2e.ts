@@ -9,6 +9,7 @@ import { uiBlockAnswersFromResponse } from "@openbot/contracts/ui-blocks";
 import { Effect } from "effect";
 import { z } from "zod";
 import type { AgentBrowserHost } from "../src/backend/agent/turn-lifecycle";
+import { createDistributionLaunch } from "../src/renderer/src/features/channels/distribution-launch";
 
 const OUT = resolve(import.meta.dirname, "../.openbot-build/agent-channel-create-e2e");
 const root = await mkdtemp(join(tmpdir(), "openbot-channel-create-"));
@@ -666,6 +667,47 @@ try {
     hiddenMember.text,
   );
 
+  const launch = createDistributionLaunch("Distribution");
+  const signal = new AbortController().signal;
+  let failSend = true;
+  const distributionCalls = {
+    createAgent: (input: Parameters<typeof agents.createAgent>[0]) => runCauseEffect(agents.createAgent(input)),
+    command: async (input: Parameters<ReturnType<typeof channels>["command"]>[0]) => {
+      const result = await runCauseEffect(channels().command(input, PERSON));
+      if (input.type === "send" && failSend) {
+        failSend = false;
+        throw new Error("Lost kickoff response");
+      }
+      return result;
+    },
+  };
+  const beforeDistribution = channelCount();
+  await assert.rejects(launch(distributionCalls, signal), /Lost kickoff response/);
+  const distributionId = await launch(distributionCalls, signal);
+  const distribution = channelOf(distributionId);
+  const distributionMembers = distribution.members.map(({ agentId }) =>
+    agents.listAgents().find(({ id }) => id === agentId),
+  );
+  pass(
+    "Distribution creates one channel with a lead and four specialists",
+    channelCount() === beforeDistribution + 1 &&
+      distributionMembers.map((member) => member?.name).join(", ") ===
+        "Distribution Lead, Reddit Specialist, X Specialist, LinkedIn Specialist, UGC Producer" &&
+      distribution.leadAgentId === distributionMembers[0]?.id &&
+      distribution.browser?.kind === "member" &&
+      distribution.browser.agentId === distributionMembers[4]?.id,
+  );
+  const distributionMessages = channels()
+    .store.messages(distributionId)
+    .filter(({ author }) => author.kind === "member");
+  const [setupTask, ...otherTasks] = channels().store.tasks(distributionId);
+  pass(
+    "Retry after a lost response does not send another kickoff or start another task",
+    distributionMessages.length === 1 &&
+      otherTasks.length === 0 &&
+      setupTask?.ownerAgentId === distribution.leadAgentId &&
+      setupTask?.instruction.includes("Do not publish or schedule any post") === true,
+  );
   report.passed = true;
 } catch (error) {
   report.error = error instanceof Error ? (error.stack ?? error.message) : String(error);
