@@ -376,6 +376,7 @@ export class AuthService {
       this: AuthService,
       input: {
         email: string;
+        profile?: { name?: string | null; avatarUrl?: string | null } | null;
         sourceIp: string;
         device: MobileAuthDeviceIdentity;
         referralCode?: string | null;
@@ -391,6 +392,7 @@ export class AuthService {
       }
       const result = yield* dependencies.repository.verifyExternalEmailLogin({
         email,
+        profile: input.profile ?? null,
         now,
         session: {
           id: crypto.randomUUID(),

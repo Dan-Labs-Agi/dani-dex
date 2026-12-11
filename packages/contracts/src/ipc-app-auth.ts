@@ -183,6 +183,10 @@ export interface CentralAuthUser {
   email: string;
   name: string | null;
   avatarUrl: string | null;
+  givenName?: string | null;
+  familyName?: string | null;
+  locale?: string | null;
+  organizationDomain?: string | null;
   analyticsEnabled?: boolean | null;
   chatColor?: AvatarColor | null;
 }

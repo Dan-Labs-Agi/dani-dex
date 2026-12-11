@@ -89,7 +89,8 @@ export function decodeVoid(value: unknown): undefined {
 /** The invitation-email endpoint answers {ok:true} on success; anything else is a real failure. */
 export function decodeTeamInviteEmailReceipt(value: unknown): undefined {
   if (value === undefined || value === null) return undefined;
-  if (typeof value === "object" && (value as { ok?: unknown }).ok === true) return undefined;
+  const record = decodeRecord(value, "invitation email receipt");
+  if (record.ok === true) return undefined;
   throw new Error("The account service did not confirm the invitation email.");
 }
 
@@ -105,14 +106,29 @@ export function decodeCentralAuthUser(value: unknown): CentralAuthUser {
   if (avatarUrl !== null && !isString(avatarUrl)) throw new Error("Invalid account avatar.");
   const analyticsEnabled = record.analyticsEnabled ?? null;
   if (analyticsEnabled !== null && !isBoolean(analyticsEnabled)) throw new Error("Invalid account analytics answer.");
+  const givenName = optionalNullableProfileString(record, "givenName");
+  const familyName = optionalNullableProfileString(record, "familyName");
+  const locale = optionalNullableProfileString(record, "locale");
+  const organizationDomain = optionalNullableProfileString(record, "organizationDomain");
   return {
     id: requiredString(record, "id"),
     email: requiredString(record, "email"),
     name,
     avatarUrl,
+    ...(givenName === undefined ? {} : { givenName }),
+    ...(familyName === undefined ? {} : { familyName }),
+    ...(locale === undefined ? {} : { locale }),
+    ...(organizationDomain === undefined ? {} : { organizationDomain }),
     analyticsEnabled,
     ...optionalChatColor(record.chatColor),
   };
+}
+
+function optionalNullableProfileString(record: DynamicRecord, key: string): string | null | undefined {
+  const value = record[key];
+  if (value === undefined) return undefined;
+  if (value !== null && !isString(value)) throw new Error(`Invalid account ${key}.`);
+  return value;
 }
 
 function optionalChatColor(value: unknown): { chatColor?: AvatarColor | null } {

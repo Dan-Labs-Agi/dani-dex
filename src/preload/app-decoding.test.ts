@@ -319,6 +319,23 @@ const valid: [string, (value: unknown) => unknown, unknown][] = [
     } satisfies CentralAuthState,
   ],
   [
+    "signed in with Google profile details",
+    decodeCentralAuthState,
+    {
+      status: "signed_in",
+      user: {
+        id: "user-1",
+        email: "alex.rivera@acme.io",
+        name: "Alex Rivera",
+        avatarUrl: "https://lh3.googleusercontent.com/a/photo",
+        givenName: "Alex",
+        familyName: "Rivera",
+        locale: "en-US",
+        organizationDomain: "acme.io",
+      },
+    } satisfies CentralAuthState,
+  ],
+  [
     "signed in with no chat color",
     decodeCentralAuthState,
     {
@@ -620,6 +637,22 @@ const malformed: [string, (value: unknown) => unknown, unknown][] = [
     {
       status: "signed_in",
       user: { id: "user-1", email: "user@example.com", name: null, avatarUrl: null, chatColor: "red;x:url(a)" },
+    },
+  ],
+  [
+    "an account givenName that is not text",
+    decodeCentralAuthState,
+    {
+      status: "signed_in",
+      user: { id: "user-1", email: "user@example.com", name: null, avatarUrl: null, givenName: 42 },
+    },
+  ],
+  [
+    "an account organizationDomain that is not text",
+    decodeCentralAuthState,
+    {
+      status: "signed_in",
+      user: { id: "user-1", email: "user@example.com", name: null, avatarUrl: null, organizationDomain: true },
     },
   ],
   ["a model list with an empty id", decodeDiscoverModelsResult, { models: [{ id: "" }] }],

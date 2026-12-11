@@ -3,7 +3,7 @@ import { isString } from "@openbot/contracts/runtime-values";
 import { createFileRoute } from "@tanstack/solid-router";
 import { Effect } from "effect";
 import { runApiResponse } from "../../../../server/effect-runtime";
-import { GoogleIdTokenError, verifyGoogleIdToken } from "../../../../server/google-id-token";
+import { GoogleIdTokenError, verifyGoogleIdTokenProfile } from "../../../../server/google-id-token";
 import { readJsonObject } from "../../../../server/json-body";
 import {
   apiError,
@@ -36,8 +36,8 @@ export const Route = createFileRoute("/v1/mobile-auth/google/exchange")({
             if (clientIds.length === 0) {
               return apiError(503, "google_sign_in_unavailable", "Google sign-in is not available.");
             }
-            const email = yield* Effect.tryPromise({
-              try: () => verifyGoogleIdToken(idToken, clientIds),
+            const identity = yield* Effect.tryPromise({
+              try: () => verifyGoogleIdTokenProfile(idToken, clientIds),
               catch: (error) => error,
             }).pipe(
               Effect.mapError((error) =>
@@ -48,7 +48,8 @@ export const Route = createFileRoute("/v1/mobile-auth/google/exchange")({
             );
             return json(
               yield* requestAuthService().exchangeMobileGoogleLogin({
-                email,
+                email: identity.email,
+                profile: identity.profile,
                 sourceIp: requestSourceIp(request),
                 device: { id: body.deviceId, name: body.deviceName, platform: body.platform },
                 referralCode: isReferralCode(body.referralCode) ? body.referralCode : null,

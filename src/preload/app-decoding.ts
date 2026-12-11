@@ -36,14 +36,6 @@ import {
   type AppFontFamily,
   type AppInfo,
   type AppInterfaceSizePreference,
-  type LaunchCatalogResult,
-  type TeachCaptureStatus,
-  type TeachSkillDraft,
-  type TeachTrace,
-  type TeachTraceSummary,
-  type RouterPreviewCandidate,
-  type RouterSkillEntry,
-  type SkillRoutePreview,
   type AppLanguagePreference,
   type AppLogoColorPreference,
   type ApprovalAutomationPreference,
@@ -121,6 +113,7 @@ import {
   isVoiceServerSettings,
   isVoiceTurnPause,
   isXaiSpeechVoice,
+  type LaunchCatalogResult,
   type LinkAccountStatus,
   type MobileConnectedDevice,
   type MobileConnectLink,
@@ -142,10 +135,17 @@ import {
   type RemoteDesktopTestStatus,
   type RemoteNetworkRouteState,
   type RemoteSessionReusePreference,
+  type RouterPreviewCandidate,
+  type RouterSkillEntry,
   type SentMessageStats,
+  type SkillRoutePreview,
   type SpeechAudio,
   type SpeechModelStatus,
   type SpeechSettings,
+  type TeachCaptureStatus,
+  type TeachSkillDraft,
+  type TeachTrace,
+  type TeachTraceSummary,
   UPDATE_PHASES,
   type UpdatePreference,
   type UpdateStatus,
@@ -376,20 +376,63 @@ function decodeRouterCandidate(value: unknown): RouterPreviewCandidate {
   };
 }
 
-const ROUTER_DECLINES: ReadonlySet<unknown> = new Set(["empty", "no-match", "low-score", "close-call", "blocked"]);
+const ROUTER_DECLINES = ["empty", "no-match", "low-score", "close-call", "blocked"] as const;
+
+function decodeRouterDecline(value: unknown): SkillRoutePreview["declined"] {
+  for (const candidate of ROUTER_DECLINES) {
+    if (candidate === value) return candidate;
+  }
+  return undefined;
+}
 
 export function decodeSkillRoutePreview(value: unknown): SkillRoutePreview {
   const preview = decodeRecord(value, "skill route preview");
   if (typeof preview.skillCount !== "number" || !Array.isArray(preview.candidates))
     throw new Error("Invalid skill route preview.");
-  const declined = ROUTER_DECLINES.has(preview.declined)
-    ? (preview.declined as SkillRoutePreview["declined"])
-    : undefined;
+  const declined = decodeRouterDecline(preview.declined);
   return {
     skillCount: preview.skillCount,
     chosen: preview.chosen === null || preview.chosen === undefined ? null : decodeRouterCandidate(preview.chosen),
     candidates: preview.candidates.map(decodeRouterCandidate),
     ...(declined === undefined ? {} : { declined }),
+  };
+}
+
+const TEACH_ACTIONS = ["click", "double_click", "type", "key", "scroll", "select", "navigate", "wait", "note"] as const;
+
+function decodeTeachAction(value: unknown): TeachTrace["steps"][number]["action"] {
+  for (const action of TEACH_ACTIONS) {
+    if (action === value) return action;
+  }
+  throw new Error("Invalid recording step action.");
+}
+
+function decodeTeachTarget(value: unknown): NonNullable<TeachTrace["steps"][number]["target"]> {
+  const target = decodeRecord(value, "recording target");
+  return {
+    ...(typeof target.role === "string" ? { role: target.role } : {}),
+    ...(typeof target.label === "string" ? { label: target.label } : {}),
+    ...(typeof target.text === "string" ? { text: target.text } : {}),
+    ...(typeof target.selector === "string" ? { selector: target.selector } : {}),
+    ...(typeof target.x === "number" ? { x: target.x } : {}),
+    ...(typeof target.y === "number" ? { y: target.y } : {}),
+  };
+}
+
+function decodeTeachStep(value: unknown): TeachTrace["steps"][number] {
+  const step = decodeRecord(value, "recording step");
+  if (typeof step.index !== "number" || typeof step.at !== "number") throw new Error("Invalid recording step.");
+  return {
+    index: step.index,
+    at: step.at,
+    action: decodeTeachAction(step.action),
+    ...(typeof step.app === "string" ? { app: step.app } : {}),
+    ...(typeof step.window === "string" ? { window: step.window } : {}),
+    ...(step.target === undefined ? {} : { target: decodeTeachTarget(step.target) }),
+    ...(typeof step.value === "string" ? { value: step.value } : {}),
+    ...(typeof step.masked === "boolean" ? { masked: step.masked } : {}),
+    ...(typeof step.note === "string" ? { note: step.note } : {}),
+    ...(typeof step.screenshot === "string" ? { screenshot: step.screenshot } : {}),
   };
 }
 
@@ -403,34 +446,54 @@ export function decodeTeachTrace(value: unknown): TeachTrace {
     !Array.isArray(trace.steps)
   )
     throw new Error("Invalid recording.");
-  return trace as unknown as TeachTrace;
+  return {
+    id: trace.id,
+    name: trace.name,
+    ...(typeof trace.app === "string" ? { app: trace.app } : {}),
+    status: trace.status,
+    startedAt: trace.startedAt,
+    ...(typeof trace.stoppedAt === "number" ? { stoppedAt: trace.stoppedAt } : {}),
+    steps: trace.steps.map(decodeTeachStep),
+  };
 }
 
 export function decodeTeachTraceList(value: unknown): TeachTraceSummary[] {
   if (!Array.isArray(value)) throw new Error("Invalid recordings.");
   return value.map((item) => {
     const summary = decodeRecord(item, "recording summary");
-    if (typeof summary.id !== "string" || typeof summary.name !== "string" || typeof summary.stepCount !== "number")
+    if (
+      typeof summary.id !== "string" ||
+      typeof summary.name !== "string" ||
+      (summary.status !== "recording" && summary.status !== "ready") ||
+      typeof summary.startedAt !== "number" ||
+      typeof summary.stepCount !== "number"
+    )
       throw new Error("Invalid recording summary.");
-    return summary as unknown as TeachTraceSummary;
+    return {
+      id: summary.id,
+      name: summary.name,
+      ...(typeof summary.app === "string" ? { app: summary.app } : {}),
+      status: summary.status,
+      startedAt: summary.startedAt,
+      stepCount: summary.stepCount,
+    };
   });
 }
 
-const CAPTURE_STATES: readonly unknown[] = [
-  "idle",
-  "starting",
-  "capturing",
-  "unsupported",
-  "accessibility_denied",
-  "error",
-];
+const CAPTURE_STATES = ["idle", "starting", "capturing", "unsupported", "accessibility_denied", "error"] as const;
+
+function decodeCaptureState(value: unknown): TeachCaptureStatus["state"] {
+  for (const state of CAPTURE_STATES) {
+    if (state === value) return state;
+  }
+  throw new Error("Invalid capture status.");
+}
 
 export function decodeTeachCaptureStatus(value: unknown): TeachCaptureStatus {
   const status = decodeRecord(value, "capture status");
-  if (!CAPTURE_STATES.includes(status.state) || typeof status.steps !== "number")
-    throw new Error("Invalid capture status.");
+  if (typeof status.steps !== "number") throw new Error("Invalid capture status.");
   return {
-    state: status.state as TeachCaptureStatus["state"],
+    state: decodeCaptureState(status.state),
     steps: status.steps,
     ...(typeof status.traceId === "string" ? { traceId: status.traceId } : {}),
     ...(typeof status.reason === "string" ? { reason: status.reason } : {}),
@@ -500,14 +563,29 @@ export function decodeCentralAuthState(value: unknown): CentralAuthState {
 
 function decodeCentralAuthUser(value: unknown): CentralAuthUser {
   const user = decodeRecord(value, "account user");
+  const givenName = optionalNullableUserField(user, "givenName");
+  const familyName = optionalNullableUserField(user, "familyName");
+  const locale = optionalNullableUserField(user, "locale");
+  const organizationDomain = optionalNullableUserField(user, "organizationDomain");
   return {
     id: requiredString(user, "id"),
     email: requiredString(user, "email"),
     name: nullableString(user, "name"),
     avatarUrl: nullableString(user, "avatarUrl"),
+    ...(givenName === undefined ? {} : { givenName }),
+    ...(familyName === undefined ? {} : { familyName }),
+    ...(locale === undefined ? {} : { locale }),
+    ...(organizationDomain === undefined ? {} : { organizationDomain }),
     ...optionalAnalyticsEnabled(user),
     ...optionalChatColor(user),
   };
+}
+
+function optionalNullableUserField(user: DynamicRecord, key: string): string | null | undefined {
+  const value = user[key];
+  if (value === undefined) return undefined;
+  if (value !== null && !isString(value)) throw new Error(`Invalid ${key}.`);
+  return value;
 }
 
 function optionalChatColor(user: DynamicRecord): Pick<CentralAuthUser, "chatColor"> {
