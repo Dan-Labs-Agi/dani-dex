@@ -65,9 +65,39 @@ function isCloudModel(model: string | undefined): boolean {
 const MAX_TURNS = 20;
 const MAX_TURN_CHARS = 4_000;
 const MAX_TOTAL_CHARS = 8_000;
-/** The same caps the endpoint applies to a schema, so a route cannot out-send it. */
+/**
+ * The hosted route takes at most 64 tools in one request, each in OpenAI shape
+ * {type:function,function:{name,parameters}}. That is a fact about the route,
+ * not a preference of ours: one tool more and it refuses the whole request, so a
+ * turn that would otherwise answer dies on the tool list alone. A longer set is
+ * therefore capped here, core tools first, rather than handed over and bounced.
+ */
 const MAX_TOOLS = 64;
+/** The route also caps the schemas' size, so a set trimmed to 64 can still be too big. */
 const MAX_TOOLS_CHARS = 32_000;
+/**
+ * Which tools survive the cap. A turn reaches for these first, so they go ahead
+ * of the rest and are the ones kept when the set has to shrink. Names not listed
+ * here keep the order the route sent them in.
+ */
+const CORE_TOOL_NAMES: ReadonlySet<string> = new Set([
+  "read_file",
+  "write_file",
+  "edit_file",
+  "apply_patch",
+  "list_dir",
+  "list_files",
+  "glob",
+  "grep",
+  "search_files",
+  "shell",
+  "bash",
+  "run_command",
+  "update_plan",
+  "view_image",
+  "web_search",
+  "web_fetch",
+]);
 /**
  * The endpoint's deeper model measured 10s to 35s against 2s to 3s for the fast one, so this has to sit above
  * the slow end or the default entry looks broken on a slow day, and below the turn limit or the answer arrives
@@ -213,19 +243,60 @@ export function hostedSystemPrompt(messages: unknown): string | null {
   return null;
 }
 
-/** The tool schemas a route sends, or null when it sends none or an unusable set. */
+function usableTool(item: unknown): boolean {
+  if (!isRecord(item) || !isRecord(item.function)) return false;
+  const name = item.function.name;
+  return typeof name === "string" && name.trim().length > 0;
+}
+
+function toolName(item: unknown): string {
+  if (!isRecord(item) || !isRecord(item.function)) return "";
+  const name = item.function.name;
+  return typeof name === "string" ? name : "";
+}
+
+/** Core tools first, then the route's own order. Stable, so ties keep their place. */
+function byToolPriority(tools: readonly unknown[]): unknown[] {
+  return tools
+    .map((tool, index) => ({ tool, index, core: CORE_TOOL_NAMES.has(toolName(tool)) ? 0 : 1 }))
+    .sort((a, b) => a.core - b.core || a.index - b.index)
+    .map((entry) => entry.tool);
+}
+
+/**
+ * The last check before a set goes out. A regression in the cap or the shape has
+ * to fail loudly here, with the reason, instead of as a refused request from the
+ * endpoint that says only that the tools were wrong.
+ */
+export function assertHostedTools(tools: readonly unknown[]): void {
+  if (tools.length === 0) throw new Error("hosted route: no tools to send");
+  if (tools.length > MAX_TOOLS) {
+    throw new Error(`hosted route takes at most ${MAX_TOOLS} tools, this set has ${tools.length}`);
+  }
+  for (const item of tools) {
+    if (!usableTool(item)) {
+      throw new Error("hosted route: every tool must be {type:function,function:{name,parameters}} with a name");
+    }
+  }
+  const chars = JSON.stringify(tools).length;
+  if (chars > MAX_TOOLS_CHARS) {
+    throw new Error(`hosted route takes at most ${MAX_TOOLS_CHARS} characters of tools, this set has ${chars}`);
+  }
+}
+
+/**
+ * The tool schemas a route sends, capped to what the hosted route takes. Null
+ * when the route sent no usable tool at all, which is the only case worth
+ * refusing: a long set is trimmed here, not bounced.
+ */
 export function hostedTools(value: unknown): readonly unknown[] | null {
-  if (!Array.isArray(value) || value.length === 0 || value.length > MAX_TOOLS) return null;
-  for (const item of value) {
-    if (!isRecord(item) || !isRecord(item.function)) return null;
-    const name = item.function.name;
-    if (typeof name !== "string" || !name.trim()) return null;
-  }
-  try {
-    return JSON.stringify(value).length > MAX_TOOLS_CHARS ? null : value;
-  } catch {
-    return null;
-  }
+  if (!Array.isArray(value) || value.length === 0) return null;
+  const usable = value.filter(usableTool);
+  if (usable.length === 0) return null;
+  let kept = byToolPriority(usable).slice(0, MAX_TOOLS);
+  while (kept.length > 1 && JSON.stringify(kept).length > MAX_TOOLS_CHARS) kept = kept.slice(0, -1);
+  assertHostedTools(kept);
+  return kept;
 }
 
 /** `auto`, `none`, `required`, or one named function. Anything else is dropped. */
@@ -293,6 +364,7 @@ export async function askHostedFreeChat(
   };
   if (options.model) body.model = options.model;
   if (tools) {
+    assertHostedTools(tools);
     body.tools = tools;
     if (toolChoice !== undefined) body.tool_choice = toolChoice;
   }
@@ -406,9 +478,20 @@ export async function startDaniHostedProxy(
       }
       const record = isRecord(body) ? body : {};
       const asked = typeof record.model === "string" ? record.model : undefined;
-      const tools = hostedTools(record.tools);
+      let tools: readonly unknown[] | null = null;
+      try {
+        tools = hostedTools(record.tools);
+      } catch (error) {
+        // The cap or the shape broke between here and the route. Say which, so a
+        // regression reads as a bug in the app rather than a provider refusing us.
+        logger.error("The tool set was not one the hosted route takes.", {
+          error: error instanceof Error ? error.message : String(error),
+        });
+        reply(400, { error: { message: error instanceof Error ? error.message : String(error) } });
+        return;
+      }
       if (record.tools !== undefined && tools === null) {
-        reply(400, { error: { message: "Send up to 64 tools as {type:function,function:{name,parameters}}." } });
+        reply(400, { error: { message: "Send tools as {type:function,function:{name,parameters}} with a name." } });
         return;
       }
       const started = Date.now();

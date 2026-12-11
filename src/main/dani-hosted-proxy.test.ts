@@ -1,7 +1,13 @@
 // @vitest-environment node
 
 import { describe, expect, it } from "vitest";
-import { askHostedFreeChat, hostedFreeChatTurns, startDaniHostedProxy } from "./dani-hosted-proxy";
+import {
+  askHostedFreeChat,
+  assertHostedTools,
+  hostedFreeChatTurns,
+  hostedTools,
+  startDaniHostedProxy,
+} from "./dani-hosted-proxy";
 
 describe("hostedFreeChatTurns", () => {
   it("keeps the user and assistant turns and drops a route's system prompt", () => {
@@ -91,7 +97,8 @@ describe("startDaniHostedProxy", () => {
     const proxy = await startDaniHostedProxy({
       token: () => "session-token",
       port: 0,
-      fetchImpl: (async () => new Response(JSON.stringify({ text: "Tokyo." }), { status: 200 })) as unknown as typeof fetch,
+      fetchImpl: (async () =>
+        new Response(JSON.stringify({ text: "Tokyo." }), { status: 200 })) as unknown as typeof fetch,
     });
     expect(proxy).not.toBeNull();
     if (!proxy) return;
@@ -145,7 +152,6 @@ describe("startDaniHostedProxy", () => {
       await proxy.close();
     }
   });
-
 
   it("sends Model 1 to the fast model the endpoint serves", async () => {
     const sent: Array<Record<string, unknown>> = [];
@@ -298,19 +304,28 @@ describe("tools on the hosted route", () => {
     );
     expect(sent[0]?.tools).toEqual(TOOLS);
     expect(sent[0]?.tool_choice).toBe("auto");
-    expect((sent[0]?.messages as { role: string }[])[0]).toEqual({ role: "system", content: "You are Dani, a desktop agent." });
+    expect((sent[0]?.messages as { role: string }[])[0]).toEqual({
+      role: "system",
+      content: "You are Dani, a desktop agent.",
+    });
     expect(result).toEqual({ text: "", toolCalls: [CALL] });
   });
 
   it("drops the route's system prompt when the route carries no tools", async () => {
     const sent: Record<string, unknown>[] = [];
-    await askHostedFreeChat([{ role: "system", content: "You are Dani." }, { role: "user", content: "Hello." }], {
-      token: () => "session-token",
-      fetchImpl: (async (_url: string, init: { body?: string }) => {
-        sent.push(JSON.parse(String(init.body)) as Record<string, unknown>);
-        return new Response(JSON.stringify({ text: "Hi." }), { status: 200 });
-      }) as unknown as typeof fetch,
-    });
+    await askHostedFreeChat(
+      [
+        { role: "system", content: "You are Dani." },
+        { role: "user", content: "Hello." },
+      ],
+      {
+        token: () => "session-token",
+        fetchImpl: (async (_url: string, init: { body?: string }) => {
+          sent.push(JSON.parse(String(init.body)) as Record<string, unknown>);
+          return new Response(JSON.stringify({ text: "Hi." }), { status: 200 });
+        }) as unknown as typeof fetch,
+      },
+    );
     expect(sent[0]?.messages).toEqual([{ role: "user", content: "Hello." }]);
   });
 
@@ -331,6 +346,20 @@ describe("tools on the hosted route", () => {
     ]);
     expect(turns[0]?.role).toBe("assistant");
     expect(turns).toHaveLength(3);
+  });
+
+  it("caps a long set at the 64 the route takes and keeps the core tools", () => {
+    const many = Array.from({ length: 100 }, (_, i) => ({
+      type: "function",
+      function: { name: `tool_${i}`, parameters: { type: "object", properties: {} } },
+    }));
+    const core = { type: "function", function: { name: "read_file", parameters: { type: "object", properties: {} } } };
+    const tools = hostedTools([...many, core]) ?? [];
+    expect(tools).toHaveLength(64);
+    expect(JSON.stringify(tools[0])).toContain('"name":"read_file"');
+    expect(() => assertHostedTools(tools)).not.toThrow();
+    // A regression that lets a longer set through fails here rather than at the route.
+    expect(() => assertHostedTools([...tools, core])).toThrow(/at most 64 tools/);
   });
 
   it("refuses a tool set it cannot forward instead of sending half of it", async () => {
