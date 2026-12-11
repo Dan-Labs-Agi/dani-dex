@@ -7,7 +7,8 @@ from contextlib import redirect_stdout
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from osworld_bench import (
-    BenchError, LiveModel, ReplayModel, action, live_model, parse_action, parse_model_1_action, run_task, validate_action,
+    BenchError, LiveModel, ReplayModel, action, image_request, live_model, parse_action, parse_model_1_action,
+    run_task, validate_action,
 )
 
 PNG = b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x80\x00\x00\x00\x80"
@@ -57,12 +58,37 @@ class AdapterTests(unittest.TestCase):
     def test_unusable_action_does_not_skip_the_evaluator(self):
         env = FakeDesktop()
         events = io.StringIO()
-        replay = ReplayModel({"task": [action("NOT_AN_ACTION")]})
+        replay = ReplayModel({"task": [action("NOT_AN_ACTION")] * 3 + [action("DONE")]})
         with redirect_stdout(io.StringIO()):
-            result = run_task(env, replay, "task", {"instruction": "Press Enter."}, 3, events)
-        self.assertEqual(result, {"task": "task", "score": 0.25, "steps": 1, "outcome": "invalid_action"})
+            result = run_task(env, replay, "task", {"instruction": "Press Enter."}, 4, events)
+        self.assertEqual(result, {"task": "task", "score": 0.25, "steps": 3, "outcome": "invalid_action"})
         self.assertEqual(env.actions, [])
-        self.assertEqual(json.loads(events.getvalue())["status"], "invalid_action")
+        self.assertEqual([json.loads(line)["status"] for line in events.getvalue().splitlines()], ["invalid_action"] * 3)
+
+    def test_model_can_recover_from_invalid_actions_with_feedback(self):
+        bad = action("CLICK", x=128, y=8)
+        press = action("PRESS", key="enter")
+        done = action("DONE")
+        prompts = []
+
+        class FeedbackModel(ReplayModel):
+            label = "1"
+
+            def predict(self, task, step, instruction, screenshot, history):
+                request = image_request("test-model", instruction, screenshot, history)
+                prompts.append(request["messages"][1]["content"][0]["text"])
+                return super().predict(task, step, instruction, screenshot, history)
+
+        env = FakeDesktop()
+        events = io.StringIO()
+        model = FeedbackModel({"task": [bad, bad, press, bad, bad, done]})
+        with redirect_stdout(io.StringIO()):
+            result = run_task(env, model, "task", {"instruction": "Press Enter."}, 6, events)
+        self.assertEqual(result, {"task": "task", "score": 0.25, "steps": 6, "outcome": "done"})
+        self.assertEqual(env.actions, [press, done])
+        self.assertIn("Step 1 rejected and not executed: Use an allowed action", prompts[1])
+        self.assertNotIn('"x":128', prompts[1])
+        self.assertEqual([json.loads(line)["step"] for line in events.getvalue().splitlines()], list(range(1, 7)))
 
     def test_normalizes_model_json_without_relaxing_guest_action_validation(self):
         for content in (
