@@ -1,6 +1,7 @@
 import { ProviderLogo, type ProviderLogoVariant } from "@openbot/brand";
-import { onboardingGreetingName } from "@openbot/contracts/google-profile";
+import { inferOrganizationFromEmail, onboardingGreetingName } from "@openbot/contracts/google-profile";
 import type { CentralAuthUser } from "@openbot/contracts/ipc";
+import { STARTER_TEAMS, starterTeamById } from "@openbot/contracts/team-templates";
 import { Button, ChevronRight, Spinner } from "@openbot/ui";
 import { AgentAvatar } from "@openbot/ui/features/agents/AgentAvatar";
 import { useText } from "@openbot/ui/text";
@@ -13,6 +14,8 @@ interface FirstRunChoiceProps {
   team: readonly OnboardingAvatarVariant[];
   account?: CentralAuthUser | null;
   onUpdateAccountName?: (name: string) => Promise<void>;
+  selectedTeamId: string;
+  onSelectTeam: (teamId: string) => void;
   disabled: boolean;
   loading: boolean;
   reason: string;
@@ -33,16 +36,31 @@ export function FirstRunChoice(props: FirstRunChoiceProps) {
   const planDetailId = createUniqueId();
   const freeDescribedBy = () => (props.reason ? `${freeDetailId} ${reasonId}` : freeDetailId);
   const greetingName = createMemo(() => (props.account ? onboardingGreetingName(props.account) : null));
+  const organizationDomain = createMemo(() =>
+    props.account ? (props.account.organizationDomain ?? inferOrganizationFromEmail(props.account.email)) : null,
+  );
+  const selectedTeam = createMemo(() => starterTeamById(props.selectedTeamId));
   const titleText = () => {
     const name = greetingName();
     return name ? t("onboarding.choice.welcomeTitle", { name }) : t("onboarding.choice.title");
   };
+  const descriptionText = () => {
+    const org = organizationDomain();
+    return org ? t("onboarding.choice.businessDescription", { org }) : t("onboarding.choice.teamDescription");
+  };
+  const launchLabel = () => {
+    const org = organizationDomain();
+    return org
+      ? t("onboarding.choice.launchOrgTeam", { org })
+      : t("onboarding.choice.launchTeam", { team: selectedTeam().name });
+  };
+
   return (
     <>
       <h1 id="onboarding-title" class="first-run-choice-title">
         {titleText()}
       </h1>
-      <p class="onboarding-description">{t("onboarding.choice.description")}</p>
+      <p class="onboarding-description">{descriptionText()}</p>
       <Show when={props.account}>
         {(account) => (
           <OnboardingProfileCard
@@ -52,28 +70,67 @@ export function FirstRunChoice(props: FirstRunChoiceProps) {
           />
         )}
       </Show>
-      <div class="first-run-choice-rows">
-        <Button
-          type="button"
-          variant="ghost"
-          class="first-run-choice-row"
-          disabled={props.disabled || props.loading}
-          aria-busy={props.loading ? "true" : undefined}
-          aria-label={t("onboarding.choice.startFree")}
-          aria-describedby={freeDescribedBy()}
-          onClick={() => props.onStartFree()}
-        >
-          <span class="first-run-choice-row-text">
-            <strong>{t("onboarding.choice.startFree")}</strong>
-            <span id={freeDetailId}>{t("onboarding.choice.freeDetail")}</span>
-          </span>
-          <Show
-            when={props.loading}
-            fallback={<ChevronRight class="first-run-choice-row-chevron" aria-hidden="true" />}
+      <section class="first-run-team-card" aria-label={t("onboarding.team.label")}>
+        <fieldset class="first-run-team-tabs">
+          <legend class="sr-only">{t("onboarding.team.choose")}</legend>
+          <div class="first-run-team-tabs-row">
+            <For each={STARTER_TEAMS}>
+              {(candidate) => (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant={candidate.id === selectedTeam().id ? "secondary" : "ghost"}
+                  class="first-run-team-tab"
+                  aria-pressed={candidate.id === selectedTeam().id ? "true" : "false"}
+                  disabled={props.disabled}
+                  onClick={() => props.onSelectTeam(candidate.id)}
+                >
+                  {candidate.name}
+                </Button>
+              )}
+            </For>
+          </div>
+        </fieldset>
+        <p class="first-run-team-summary">{selectedTeam().summary}</p>
+        <ul class="first-run-team-roster" aria-label={selectedTeam().name}>
+          <For each={selectedTeam().members}>
+            {(member) => (
+              <li class="first-run-team-member">
+                <AgentAvatar
+                  seed={member.avatarSeed}
+                  hue={member.avatarHue}
+                  motion="idle"
+                  class="first-run-team-member-avatar"
+                />
+                <span class="first-run-team-member-text">
+                  <strong>{member.name}</strong>
+                  <span>{member.title}</span>
+                </span>
+              </li>
+            )}
+          </For>
+        </ul>
+        <div class="first-run-launch-stack">
+          <Button
+            type="button"
+            variant="default"
+            class="first-run-launch-button"
+            disabled={props.disabled || props.loading}
+            aria-busy={props.loading ? "true" : undefined}
+            aria-describedby={freeDescribedBy()}
+            onClick={() => props.onStartFree()}
           >
-            <Spinner size="sm" label={t("onboarding.opening")} />
-          </Show>
-        </Button>
+            <Show when={props.loading} fallback={launchLabel()}>
+              <Spinner size="sm" label={t("onboarding.opening")} />
+              <span>{t("onboarding.opening")}</span>
+            </Show>
+          </Button>
+          <p class="first-run-launch-note" id={freeDetailId}>
+            {t("onboarding.choice.launchNote")}
+          </p>
+        </div>
+      </section>
+      <div class="first-run-choice-rows first-run-choice-secondary">
         <Button
           type="button"
           variant="ghost"

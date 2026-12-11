@@ -46,7 +46,38 @@ const CHIEF: TeamMember = {
   avatarHue: 245,
 };
 
+export const DEFAULT_STARTER_TEAM_ID = "business-crew";
+
 export const STARTER_TEAMS: readonly TeamTemplate[] = [
+  {
+    id: DEFAULT_STARTER_TEAM_ID,
+    name: "Business crew",
+    summary: "Run your business with a chief of staff, growth marketer, sales lead and operations helper.",
+    members: [
+      CHIEF,
+      {
+        name: "Growth",
+        title: "Marketing & distribution",
+        job: "Plans go-to-market campaigns, drafts posts for Reddit, X and LinkedIn, and tracks what drives sign-ups.",
+        avatarSeed: "scout",
+        avatarHue: 185,
+      },
+      {
+        name: "Sales",
+        title: "Outbound & pipeline",
+        job: "Researches leads, drafts tailored outreach, and keeps follow-ups and deals moving.",
+        avatarSeed: "writer",
+        avatarHue: 280,
+      },
+      {
+        name: "Ops",
+        title: "Operations & admin",
+        job: "Keeps inbox, calendar, docs and recurring routines tidy and flags blockers early.",
+        avatarSeed: "planner",
+        avatarHue: 100,
+      },
+    ],
+  },
   {
     id: "dev-crew",
     name: "Dev crew",
@@ -184,6 +215,33 @@ export function teamMemberDescription(team: TeamTemplate, member: TeamMember): s
     ...TEAM_SHARED_RULES.map((rule) => `- ${rule}`),
   ];
   return lines.join("\n");
+}
+
+export interface TeamBusinessContext {
+  userName?: string | null;
+  organizationDomain?: string | null;
+}
+
+export function starterTeamById(id: string | null | undefined): TeamTemplate {
+  const found = STARTER_TEAMS.find((team) => team.id === id) ?? STARTER_TEAMS[0];
+  if (!found) throw new Error("STARTER_TEAMS cannot be empty.");
+  return found;
+}
+
+export function personalizeTeamTemplate(team: TeamTemplate, context?: TeamBusinessContext | null): TeamTemplate {
+  const userName = context?.userName?.trim() || null;
+  const organizationDomain = context?.organizationDomain?.trim() || null;
+  if (!userName && !organizationDomain) return team;
+  const target =
+    userName && organizationDomain ? `${userName} at ${organizationDomain}` : (organizationDomain ?? userName ?? "");
+  const suffix = ` You work directly for ${target}.`;
+  return {
+    ...team,
+    members: team.members.map((member) => ({
+      ...member,
+      job: `${member.job}${suffix}`,
+    })),
+  };
 }
 
 /** The agents to create for a team, head first. */

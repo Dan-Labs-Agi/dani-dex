@@ -1,6 +1,8 @@
+import { inferOrganizationFromEmail, onboardingSuggestedName } from "@openbot/contracts/google-profile";
 import type { CentralAuthUser } from "@openbot/contracts/ipc";
 import { AGENT_TASKS_CAPABILITY } from "@openbot/contracts/team-protocol/agent-tasks-v1";
 import { CRM_CAPABILITY } from "@openbot/contracts/team-protocol/crm-v1";
+import { personalizeTeamTemplate, starterTeamById } from "@openbot/contracts/team-templates";
 import {
   ConversationLoadNotice,
   ServerConnectionNotice,
@@ -14,6 +16,7 @@ import { createEffect, createMemo, createSignal, Show } from "solid-js";
 import { appPort } from "./app-port";
 import { useAccountUsagePolling } from "./features/account/account-usage-polling";
 import { AgentDockHost, useAgentDockPlacement } from "./features/agent-dock/AgentDockHost";
+import { useAgentActions } from "./features/agents/agent-actions";
 import { useAgents } from "./features/agents/agents-context";
 import { WorkspaceAgentSetup } from "./features/agents/WorkspaceAgentSetup";
 import { useChannels } from "./features/channels/channels-context";
@@ -25,6 +28,7 @@ import { WorkspaceConversation } from "./features/conversation/WorkspaceConversa
 import { WorkspaceDirectConversation } from "./features/conversation/WorkspaceDirectConversation";
 import { useCustomAgentUsagePolling } from "./features/custom-agents/custom-agent-usage-polling";
 import { serverHasStorage } from "./features/files/storage-usage";
+import { useSetup } from "./features/onboarding/onboarding-context";
 import { WorkspaceServerOnboarding } from "./features/onboarding/WorkspaceServerOnboarding";
 import { useRemoteDesktop } from "./features/remote-desktop/remote-desktop-context";
 import { createRoutineTimezonePrompt, desktopRoutineZoneTargets } from "./features/schedule/routine-timezone-prompt";
@@ -87,8 +91,35 @@ export function WorkspaceShell(props: {
   const { remoteDesktopWorkspaceVisible } = useRemoteDesktop();
   const agentDockPlacement = useAgentDockPlacement();
   const windowAgentDock = () => agentDockPlacement() === "window" && activeServer() !== undefined;
-  const { agentSetupOpen, serverOnboardingOpen, activeAgent, agentList, agentListSettled, openAgentSetup } =
-    useAgents();
+  const {
+    agentSetupOpen,
+    serverOnboardingOpen,
+    activeAgent,
+    agentList,
+    agentListSettled,
+    creatingAgent,
+    openAgentSetup,
+  } = useAgents();
+  const { addTeam } = useAgentActions();
+  const setup = useSetup();
+  createEffect(
+    () => ({
+      ready: !chatWindow && agentListSettled() && agentList().length === 0 && !serverOnboardingOpen(),
+      busy: creatingAgent(),
+      teamId: setup.pendingTeamId(),
+      account: props.account(),
+    }),
+    ({ ready, busy, teamId, account }) => {
+      if (!ready || busy || !teamId) return;
+      const consumed = setup.consumePendingTeamId();
+      if (!consumed) return;
+      const team = personalizeTeamTemplate(starterTeamById(consumed), {
+        userName: onboardingSuggestedName(account) || account.name,
+        organizationDomain: account.organizationDomain ?? inferOrganizationFromEmail(account.email),
+      });
+      void addTeam(team);
+    },
+  );
   const { conversations, retryConversation } = useConversation();
   const activeConversation = () => conversations[activeAgent()?.id ?? ""];
   const { activeDirectMember } = useDirectMessages();
