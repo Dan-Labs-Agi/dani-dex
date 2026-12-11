@@ -1,5 +1,7 @@
 # dani-dex team launch catalog
 
+Version v28 adds 18 original finance and operations Skills for bookkeeping, close, cash planning, budgeting, invoicing, collections, pricing, investor and board reporting, procurement, and documented handoffs. They draft work from authorized records or supplied exports and leave payments, postings, external messages and approvals to the responsible owner.
+
 Version v8 adds seven GTM Skills to the v7 set of 103 Skills and 28 Agents: market research, buyer selection, evidence-backed messaging, test design, and three outreach plays. The `pstack` Skill installs 58 skills `pstack-<name>` with it. Four Skills and four Agents are featured on first publication. All entries show the public dani-dex logo as their creator badge, use the publisher **dani-dex**, and start with zero installs. An Agent's `routines` in `catalog.json` use the Marketplace routine shape, and the build checks them as the account service does. The schedules use the installer's timezone.
 
 Each Agent has one job and a named result, in its title. Its instructions name two input paths (a tool such as the browser, an installed plugin or the repository; else pasted or uploaded material), one approval gate, the evidence each claim needs, a fixed rubric for judgment work, and the adjacent work that belongs to another Agent. Agents with a routine install it active. A routine first reads its saved setup. With no setup, the first run sends one short setup request and later runs stay quiet; a run with nothing new calls `routine_no_update` and sends no message. The two healthchecks of Dr. Eggbot and of dr eggbot v2 still install paused. State that an Agent keeps, such as a saved site address or a care log, goes in a shared data table named for what it holds, on the user's computer.
@@ -23,7 +25,7 @@ bun run marketplace:build
 bun run marketplace:publish:production
 ```
 
-The build writes deterministic ZIP bundles, one SVG icon per Skill, manifests, notices, and checksums to `out/marketplace-production/v7`. A Skill icon is the artwork of its category, so a listing reads as a set; the mark uses paths, not emoji, because a reader's computer may not carry the font. The publish command without flags is an offline dry run. Review the catalog and ensure the account database has migrations through `0019_marketplace_presentation.sql` before production publication.
+The build writes deterministic ZIP bundles, one SVG icon per Skill, manifests, notices, and checksums to `out/marketplace-production/<catalogVersion>`. A Skill icon is the artwork of its category, so a listing reads as a set; the mark uses paths, not emoji, because a reader's computer may not carry the font. The publish command without flags is an offline dry run. Review the catalog and ensure the account database has migrations through `0019_marketplace_presentation.sql` before production publication.
 
 To publish after review, authenticate Wrangler for the production account and provide `SKILLS_ADMIN_TOKEN` through the environment, then run:
 
@@ -83,6 +85,31 @@ Do not use the separate `skills:seed`, `agents:seed`, or `dev:seed` demo scripts
 | dr eggbot v2 | `dr-eggbot-v2` | automation | Agent designer | `agent-designer`, `pstack`, `routine-healthcheck`, `agent-chat-healthcheck`, `working-with-teammate-agents`, `eggbot-getting-started` | weekdays 08:44 (paused); Mondays 08:49 (paused) |
 
 ## Skills
+
+### Finance and operations
+
+| Skill | Category | Source |
+| --- | --- | --- |
+| [bookkeeping-transaction-coding](skills/bookkeeping-transaction-coding/SKILL.md) | data-analytics | openbot |
+| [bank-and-payment-reconciliation](skills/bank-and-payment-reconciliation/SKILL.md) | data-analytics | openbot |
+| [month-end-close](skills/month-end-close/SKILL.md) | productivity | openbot |
+| [accrual-and-prepaid-review](skills/accrual-and-prepaid-review/SKILL.md) | data-analytics | openbot |
+| [13-week-cash-forecast](skills/13-week-cash-forecast/SKILL.md) | data-analytics | openbot |
+| [runway-scenario-planning](skills/runway-scenario-planning/SKILL.md) | data-analytics | openbot |
+| [driver-based-budget](skills/driver-based-budget/SKILL.md) | data-analytics | openbot |
+| [budget-variance-review](skills/budget-variance-review/SKILL.md) | data-analytics | openbot |
+| [invoice-preparation](skills/invoice-preparation/SKILL.md) | documents | openbot |
+| [accounts-receivable-collections](skills/accounts-receivable-collections/SKILL.md) | productivity | openbot |
+| [pricing-and-packaging](skills/pricing-and-packaging/SKILL.md) | data-analytics | openbot |
+| [price-change-rollout](skills/price-change-rollout/SKILL.md) | productivity | openbot |
+| [investor-operating-update](skills/investor-operating-update/SKILL.md) | documents | openbot |
+| [board-operating-decision-brief](skills/board-operating-decision-brief/SKILL.md) | documents | openbot |
+| [vendor-selection-scorecard](skills/vendor-selection-scorecard/SKILL.md) | data-analytics | openbot |
+| [purchase-approval-and-matching](skills/purchase-approval-and-matching/SKILL.md) | productivity | openbot |
+| [vendor-renewal-review](skills/vendor-renewal-review/SKILL.md) | productivity | openbot |
+| [business-operations-sop](skills/business-operations-sop/SKILL.md) | documents | openbot |
+
+### Previous Skills
 
 | Skill | Category | Source |
 | --- | --- | --- |
