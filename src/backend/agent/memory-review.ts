@@ -41,7 +41,7 @@ import {
   skillWriterPrompt,
   writerCanRevise,
 } from "./skill-learning";
-import { reviewedChat, skillSuggestionMessages, skillSuggestionSaved } from "./skill-suggestion";
+import { recoveredFromFailure, reviewedChat, skillSuggestionMessages, skillSuggestionSaved } from "./skill-suggestion";
 
 const logger = createOpenBotLogger("memory-review");
 
@@ -120,7 +120,8 @@ export class MemoryReview {
       return;
     }
     if (counts) conversation.turns += 1;
-    if (conversation.turns >= this.#interval()) yield* this.#start(conversation);
+    if (conversation.turns >= this.#interval() || (counts && this.#recovered(conversation)))
+      yield* this.#start(conversation);
     yield* this.#startWaiting();
     yield* this.#startIdle(conversation);
   }).bind(this);
@@ -244,6 +245,16 @@ export class MemoryReview {
 
   running(): boolean {
     return !this.#off();
+  }
+
+  #recovered(conversation: ReviewedConversation): boolean {
+    if (this.#off() || !this.#learnsSkills()) return false;
+    try {
+      const messages = this.#options.chat(conversation.agentId, conversation.threadId);
+      return recoveredFromFailure(reviewExcerpt(messages, conversation.cursor));
+    } catch {
+      return false;
+    }
   }
 
   #learnsSkills(): boolean {
