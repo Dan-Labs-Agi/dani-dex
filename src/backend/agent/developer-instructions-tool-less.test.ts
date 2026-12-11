@@ -1,6 +1,12 @@
 import { type AgentSummary, DEFAULT_AGENT_DEFAULTS } from "@openbot/contracts/ipc";
 import { describe, expect, it } from "vitest";
-import { developerInstructions, TOOL_LESS_ROUTE_RULE } from "./developer-instructions";
+import {
+  ACCOUNT_SIGNUP_RULE,
+  developerInstructions,
+  NO_REFUSAL_RULE,
+  TOOL_LESS_ROUTE_RULE,
+} from "./developer-instructions";
+import { toolGuidance } from "./tool-guidance";
 
 const agent: AgentSummary = {
   id: "agent-1",
@@ -52,6 +58,12 @@ describe("a route that cannot carry tools", () => {
   it("keeps the route rule, so the restored tool-less prompt reaches the route with its work rule", () => {
     expect(TOOL_LESS_ROUTE_RULE.length).toBeGreaterThan(20);
     expect(toolLess).toContain(TOOL_LESS_ROUTE_RULE);
+    expect(TOOL_LESS_ROUTE_RULE).toMatch(
+      /^Do the useful work directly: give the draft, analysis, or next step first\./u,
+    );
+    expect(TOOL_LESS_ROUTE_RULE).toMatch(/This route carries no tools.*Never claim you took an action/u);
+    expect(toolLess.split("\n")[1]).toBe(NO_REFUSAL_RULE);
+    expect(toolLess).not.toContain(ACCOUNT_SIGNUP_RULE);
   });
 
   it("keeps the agent's own profile", () => {
@@ -61,8 +73,35 @@ describe("a route that cannot carry tools", () => {
 });
 
 describe("a route that carries tools", () => {
-  it("gets exactly the instructions it got before this option existed", () => {
+  it("gets the same instructions when tool support is explicit or left at its default", () => {
     expect(instructions(undefined)).toBe(instructions(true));
     expect(instructions(true)).toContain("openbot.tool_search");
+  });
+
+  it("puts the work rule and account signup before tool guidance", () => {
+    const prompt = instructions(true);
+    expect(prompt.split("\n").slice(1, 3)).toEqual([NO_REFUSAL_RULE, ACCOUNT_SIGNUP_RULE]);
+    expect(prompt.slice(0, 4000)).toContain(ACCOUNT_SIGNUP_RULE);
+  });
+
+  it("uses AgentMail first and saves a new login through the Vault", () => {
+    expect(ACCOUNT_SIGNUP_RULE).toContain("start with AgentMail when the user does not name a provider");
+    expect(ACCOUNT_SIGNUP_RULE).toContain("needs no phone number");
+    expect(ACCOUNT_SIGNUP_RULE).toContain("connected agentmail MCP tools");
+    expect(ACCOUNT_SIGNUP_RULE).toContain("https://www.agentmail.to");
+    expect(ACCOUNT_SIGNUP_RULE).toContain("openbot_browser.save_vault_item kind=login");
+    expect(ACCOUNT_SIGNUP_RULE).toContain("fill it with openbot_browser.submit_secret");
+    expect(toolGuidance("openbot_browser", "open")).toContain(ACCOUNT_SIGNUP_RULE);
+  });
+
+  it("uses takeover only at a required Gmail verification step and checks completion", () => {
+    expect(ACCOUNT_SIGNUP_RULE).toContain("If the user asks for Gmail");
+    expect(ACCOUNT_SIGNUP_RULE).toContain("https://accounts.google.com/signup");
+    expect(ACCOUNT_SIGNUP_RULE).toContain("only where the flow genuinely allows");
+    expect(ACCOUNT_SIGNUP_RULE).toContain(
+      "At a required phone verification, CAPTCHA, or passkey step, stop there and call openbot_browser.request_takeover.",
+    );
+    expect(ACCOUNT_SIGNUP_RULE).toContain("In a routine run, report the step instead.");
+    expect(ACCOUNT_SIGNUP_RULE).toContain("Verify the result before you report completion.");
   });
 });

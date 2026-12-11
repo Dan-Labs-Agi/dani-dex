@@ -1,6 +1,7 @@
 import { SIDEBAR_FOLDER_LEVELS, workflowTriggerFields } from "@openbot/contracts/ipc";
 import { OPENBOT_BROWSER_NAMESPACE } from "../browser-tools";
 import { ROUTINE_INSTRUCTION_RULE } from "../routine-tool-schema";
+import { ACCOUNT_SIGNUP_RULE } from "./developer-instructions";
 
 export interface ToolGuidanceOptions {
   passwordVault?: boolean;
@@ -72,6 +73,7 @@ function browserGuidance(tool: string, options: ToolGuidanceOptions): string[] {
   ].join("\n");
   return [
     core,
+    ...(tool === "open" ? [ACCOUNT_SIGNUP_RULE] : []),
     ...(BROWSER_SIGN_IN_TOOLS.has(tool) ? [signIn] : []),
     ...(BROWSER_VAULT_TOOLS.has(tool) ? [vault] : []),
     ...(tool === "fill_fields" ? [fillFields] : []),
