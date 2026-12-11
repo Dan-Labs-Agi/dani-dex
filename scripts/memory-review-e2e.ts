@@ -302,7 +302,7 @@ function open() {
     store,
     mailbox,
     browser,
-    preferredProvider: "codex",
+    preferredProvider: "dani",
     memoryReviewIdleMs: IDLE_MS,
     memoryReviewInterval: () => reviewInterval,
     reviewSkills: () => Effect.succeed(REVIEW_SKILLS),
@@ -311,7 +311,7 @@ function open() {
     skillLearning: () => skillLearningMode,
     skillLearner: () => SKILL_LEARNER,
     userBrowsing,
-    offProviders: AGENT_PROVIDERS.filter((provider) => provider !== "codex"),
+    offProviders: AGENT_PROVIDERS.filter((provider) => provider !== "dani"),
   });
   service.on("event", (event) => events.push(event));
   return { database, store, mailbox, service };
