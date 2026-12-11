@@ -8,7 +8,7 @@ export interface ReplayExecutor {
   perform(step: TeachStep, handle: unknown, value: string | undefined): Promise<void>;
 }
 
-export type ReplayStop = "missing_parameter" | "missing_target" | "action_failed";
+type ReplayStop = "missing_parameter" | "missing_target" | "action_failed";
 
 export type ReplayResult =
   | { status: "completed"; done: number }

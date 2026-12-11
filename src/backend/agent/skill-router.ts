@@ -47,8 +47,8 @@ export interface RouterDecision {
   declined?: "empty" | "no-match" | "low-score" | "close-call" | "blocked";
 }
 
-export const DEFAULT_THRESHOLD = 4;
-export const DEFAULT_MARGIN = 0.15;
+const DEFAULT_THRESHOLD = 4;
+const DEFAULT_MARGIN = 0.15;
 const DEFAULT_LIMIT = 5;
 /** A skill is routed only when at least this many distinct prompt words match it. */
 const MIN_MATCHED_WORDS = 2;
@@ -73,7 +73,7 @@ const STOP = new Set(
   ).split(" "),
 );
 
-export function stem(word: string): string {
+function stem(word: string): string {
   let w = word;
   if (w.length > 4 && w.endsWith("ies")) w = `${w.slice(0, -3)}y`;
   else if (w.length > 5 && w.endsWith("ing")) w = w.slice(0, -3);

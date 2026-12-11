@@ -11,7 +11,7 @@ export interface DesktopDriver {
 }
 
 /** The driver call the port works on. The daemon client answers the call's result, so it is put back in its envelope. */
-export function desktopDriverCall(driver: DesktopDriver): DriverCall {
+function desktopDriverCall(driver: DesktopDriver): DriverCall {
   return async (tool, args) => {
     const result = await Effect.runPromise(driver.callTool(tool, args).pipe(Effect.mapError((cause) => new Error(String(cause)))));
     return result ? { ok: true, result } : null;

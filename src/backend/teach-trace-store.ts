@@ -13,7 +13,7 @@ import type {
 } from "@openbot/contracts/ipc";
 
 export const MAX_TEACH_STEPS = 500;
-export const MAX_TEACH_TRACES = 100;
+const MAX_TEACH_TRACES = 100;
 const MAX_VALUE_CHARS = 500;
 const MAX_SNAPSHOT_ELEMENTS = 400;
 const MAX_SCREEN_LINES = 400;

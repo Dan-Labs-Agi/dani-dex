@@ -21,7 +21,7 @@ export function windowAddress(id: string): { pid: number; windowId: number } | n
 const text = (value: unknown): string | undefined => (typeof value === "string" ? value : undefined);
 
 /** The driver's structured answer: the record it put beside the human-readable content. */
-export function structuredIn(answer: DynamicRecord | null): DynamicRecord | null {
+function structuredIn(answer: DynamicRecord | null): DynamicRecord | null {
   if (!answer) return null;
   if (answer.ok !== true) return null;
   const result = isDynamicRecord(answer.result) ? answer.result : null;
@@ -39,7 +39,7 @@ const READ_BUDGET_MS = 5000;
  * The driver's own name for a surface with no focus-free input route. Its guide says to retry only the refused
  * action in the foreground, so the port reads the refusal instead of guessing from a message.
  */
-export function backgroundUnavailable(answer: DynamicRecord | null): boolean {
+function backgroundUnavailable(answer: DynamicRecord | null): boolean {
   const result = answer && isDynamicRecord(answer.result) ? answer.result : null;
   if (!result || result.isError !== true) return false;
   const structured = isDynamicRecord(result.structuredContent) ? result.structuredContent : null;
@@ -50,7 +50,7 @@ export function backgroundUnavailable(answer: DynamicRecord | null): boolean {
  * What the driver said when it refused an action. Null when it did not refuse. A refused click is not a click: read
  * as done, it turns a step that never happened into a replay that claims it did.
  */
-export function driverRefusal(answer: DynamicRecord | null): string | null {
+function driverRefusal(answer: DynamicRecord | null): string | null {
   const result = answer && isDynamicRecord(answer.result) ? answer.result : null;
   if (!result || result.isError !== true) return null;
   const content = result.content;

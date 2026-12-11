@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test";
+import { describe, expect, test } from "vitest";
 import { describeChange, markRetries, screenTextOf, snapshotFrom, verifyStep } from "./teach-step-verify";
 
 const element = (id: string, role: string, label: string, extra: Record<string, unknown> = {}) => ({

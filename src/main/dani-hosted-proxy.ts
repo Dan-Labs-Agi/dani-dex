@@ -10,14 +10,14 @@ const logger = createOpenBotLogger("dani-hosted-proxy");
  * completions. This module is that translation, on the loopback interface,
  * next to the app.
  */
-export const HOSTED_FREE_CHAT_URL = "https://auth.dani.danlab.dev/v1/free-chat";
-export const HOSTED_PROXY_PORT = 4191;
+const HOSTED_FREE_CHAT_URL = "https://auth.dani.danlab.dev/v1/free-chat";
+const HOSTED_PROXY_PORT = 4191;
 
 /** The router entry: the endpoint picks which free model answers. */
-export const ROUTER_MODEL_ID = "dani-auto";
+const ROUTER_MODEL_ID = "dani-auto";
 
 /** The models the app offers on this route. */
-export const HOSTED_FREE_MODELS = [
+const HOSTED_FREE_MODELS = [
   { id: ROUTER_MODEL_ID, name: "Dani Auto" },
   { id: "dani-free", name: "Dani Free" },
   { id: "dani-free-fast", name: "Dani Free Fast" },

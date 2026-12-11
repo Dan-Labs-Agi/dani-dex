@@ -38,8 +38,8 @@ const setSkillEnabledSchema = z
 const uninstallSkillSchema = z.object({ agentId: targetAgentId, skillId: installedSkillId }).strict();
 
 const workflowId = z.string().regex(/^[\da-f-]{36}$/u);
-export const draftWorkflowSkillSchema = z.object({ workflowId }).strict();
-export const replayWorkflowSchema = z
+const draftWorkflowSkillSchema = z.object({ workflowId }).strict();
+const replayWorkflowSchema = z
   .object({
     workflowId,
     // A desktop workflow runs on the desktop and needs no tab. A browser one needs the tab to run in.
@@ -47,7 +47,7 @@ export const replayWorkflowSchema = z
     parameters: z.record(z.string().max(100), z.string().max(4000)).default({}),
   })
   .strict();
-export interface ReplayTaughtWorkflowInput {
+interface ReplayTaughtWorkflowInput {
   agentId: string;
   workflowId: string;
   tabId?: string;

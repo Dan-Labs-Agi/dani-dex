@@ -1,16 +1,16 @@
 import type { CustomProviderSummary, SaveCustomProviderInput } from "@openbot/contracts/ipc";
 import { Effect } from "effect";
 
-export const FREE_ROUTE_ENDPOINT_ID = "dani-free";
-export const FREE_ROUTE_MODEL_ID = "dani-auto";
-export const FREE_ROUTE_SOURCES = ["auto", "opencode", "kilocode"] as const;
+const FREE_ROUTE_ENDPOINT_ID = "dani-free";
+const FREE_ROUTE_MODEL_ID = "dani-auto";
+const FREE_ROUTE_SOURCES = ["auto", "opencode", "kilocode"] as const;
 export type FreeRouteSource = (typeof FREE_ROUTE_SOURCES)[number];
 /** The summary shows header names, not values, so the choice is carried by the name: x-dani-free-source-opencode. */
-export const FREE_ROUTE_SOURCE_HEADER_PREFIX = "x-dani-free-source-";
+const FREE_ROUTE_SOURCE_HEADER_PREFIX = "x-dani-free-source-";
 
 const DEFAULT_FREE_ROUTE_URL = "http://127.0.0.1:4187/v1";
 
-export function freeRouteUrl(env: NodeJS.ProcessEnv = process.env): string {
+function freeRouteUrl(env: NodeJS.ProcessEnv = process.env): string {
   return env.OPENBOT_DANI_FREE_PROXY_URL?.trim() || DEFAULT_FREE_ROUTE_URL;
 }
 

@@ -27,7 +27,7 @@ export interface DesktopReplayPort {
   scroll(window: DesktopWindow, direction: "up" | "down"): Promise<void>;
 }
 
-export type DesktopHandle = { window: DesktopWindow; element: DesktopElement | null; point: { x: number; y: number } | null };
+type DesktopHandle = { window: DesktopWindow; element: DesktopElement | null; point: { x: number; y: number } | null };
 
 /** "AXButton", "push button" and "PushButton" are the same role on three desktops. */
 export function normalRole(role: string): string {

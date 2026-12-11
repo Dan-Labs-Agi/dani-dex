@@ -92,8 +92,12 @@ describe("skill router on the launch catalog", () => {
   });
 
   it("points the harness at the SKILL.md on disk instead of its own skill index", () => {
+    // The score has to be able to reach the threshold, and one document alone cannot: the term weight
+    // depends on how many skills the index holds. So the catalog stays and the chosen skill gets a path.
+    const bugTriage = skills.find((skill) => skill.slug === "bug-triage") ?? skillsForPath[0];
     const withPath = buildRouterIndex([
-      { ...skillsForPath[0], location: "~/.agents/skills/bug-triage/" } as RouterSkill,
+      ...skills.filter((skill) => skill.id !== bugTriage?.id),
+      { ...bugTriage, location: "~/.agents/skills/bug-triage/" } as RouterSkill,
     ]);
     const chosen = routeSkill(withPath, "triage this bug report").chosen;
     const line = routedSkillLine(chosen as NonNullable<typeof chosen>);

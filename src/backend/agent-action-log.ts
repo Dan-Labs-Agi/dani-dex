@@ -89,7 +89,7 @@ export function actionOf(action: AgentAction, chosenText?: string): AgentActionR
 }
 
 /** The element the driver was told to act on, read out of the snapshot it was read from. */
-export function chosenFrom(snapshot: TeachSnapshot | null, token: string | undefined) {
+function chosenFrom(snapshot: TeachSnapshot | null, token: string | undefined) {
   if (!snapshot || !token) return {};
   const found = snapshot.elements.find((element) => element.id === token);
   if (!found) return {};

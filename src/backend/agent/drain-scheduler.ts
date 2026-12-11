@@ -96,7 +96,7 @@ interface SessionRetry {
   resumeTimeouts: Map<string, number>;
 }
 
-export interface SkillRouteNote {
+interface SkillRouteNote {
   /** The line added to the turn. */
   line: string;
   /** Id the chip opens: the skill id, or its slug when the id cannot ride in a marker. */

@@ -23,6 +23,9 @@ const config: KnipConfig = {
   },
   ignoreBinaries: [
     "hermes",
+    // The desktop teach end-to-end scripts drive X11 on a Linux runner.
+    "xdotool",
+    "zenity",
     "xterm",
     "ssh-keygen",
     "openssl",

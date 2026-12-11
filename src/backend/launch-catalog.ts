@@ -4,7 +4,7 @@ import type { LaunchCatalogResult } from "@openbot/contracts/ipc";
 import { readSkillFrontmatter } from "./skill-frontmatter";
 
 /** Written into each skill folder this module copies, so a later run knows the folder is its own. */
-export const LAUNCH_CATALOG_MARKER = ".dani-launch-catalog.json";
+const LAUNCH_CATALOG_MARKER = ".dani-launch-catalog.json";
 const MAX_SKILL_FILE_BYTES = 256 * 1024;
 /** The app reads at most this many skill folders from the shared skills folder. */
 const MAX_SKILL_FOLDERS = 200;
