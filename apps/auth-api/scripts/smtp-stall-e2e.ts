@@ -15,6 +15,20 @@ import {
   sendPrivateEmail,
 } from "../src/server/smtp-email-delivery";
 
+/**
+ * Cloudflare's message builder, which the workers-types version this repo installs does not declare (only
+ * wrangler's nested copy does). The fake below stores it and reads its subject; nothing else is used.
+ */
+type EmailMessageBuilder = {
+  readonly from: { readonly name: string; readonly email: string };
+  readonly to: string;
+  readonly subject: string;
+  readonly text?: string;
+  readonly html?: string;
+  readonly headers?: Record<string, string>;
+  readonly replyTo?: string;
+};
+
 const OUT = resolve(import.meta.dirname, "../../../.openbot-build/smtp-stall-e2e.json");
 const CONFIG = {
   host: "relay.example.com",
@@ -204,7 +218,9 @@ function fakeCloudflare(outcome: "accept" | "daily_limit") {
     sent.push(message);
     return { messageId: `message-${sent.length}` };
   };
-  return { binding: { send }, sent };
+  // The workers-types this repo installs does not export the builder type SendEmail takes, so the fake is
+  // asserted to the binding's own shape rather than re-declaring Cloudflare's.
+  return { binding: { send } as unknown as SendEmail, sent };
 }
 
 function describeEvent(event: AccountAnalyticsEvent): string {
