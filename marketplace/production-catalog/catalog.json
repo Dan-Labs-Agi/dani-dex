@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "catalogVersion": "v8",
+  "catalogVersion": "v13",
   "sources": {
     "openai": {
       "repository": "https://github.com/openai/skills",
@@ -839,6 +839,54 @@
     {
       "slug": "multichannel-lead-follow-up",
       "category": "productivity",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "design-system-tokens",
+      "category": "design",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "react-nextjs-performance",
+      "category": "coding",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "tailwind-css-architecture",
+      "category": "coding",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "frontend-component-architecture",
+      "category": "coding",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "frontend-forms-and-validation",
+      "category": "coding",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "frontend-motion-and-polish",
+      "category": "design",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "frontend-testing-and-qa",
+      "category": "coding",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "landing-page-conversion-ui",
+      "category": "design",
       "source": "openbot",
       "featured": false
     }

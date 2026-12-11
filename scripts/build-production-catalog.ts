@@ -277,7 +277,7 @@ export async function buildProductionCatalog(outputArgument?: string): Promise<s
           : skill.source !== "openbot" && isVendored(skill.source)
             ? await vendoredArchive(skill, spec.sources[skill.source], VENDORED[skill.source])
             : await promptArchive(skill, skill.source === "openbot" ? openbotLicense : license, spec.sources);
-      const preview = inspectGeneratedArchive(archive, pack !== undefined || vendored);
+      const preview = inspectGeneratedArchive(archive, pack !== undefined || vendored, skill.source === "openbot");
       if (preview.slug !== skill.slug) {
         throw new Error(`Skill folder ${skill.slug} does not match its SKILL.md name (${preview.slug}).`);
       }
@@ -355,7 +355,8 @@ export function validateSkillMarkdown(slug: string, markdown: string): void {
 }
 
 async function promptArchive(skill: SkillSpec, license: string, sources: CatalogSpec["sources"]): Promise<Uint8Array> {
-  const markdown = await readFile(join(sourceRoot, "skills", skill.slug, "SKILL.md"), "utf8");
+  const root = join(sourceRoot, "skills", skill.slug);
+  const markdown = await readFile(join(root, "SKILL.md"), "utf8");
   if (skill.source === "openbot" && skill.toolGuide === true) {
     if (!markdown.startsWith("---\n")) throw new Error(`${skill.slug}/SKILL.md must start with YAML frontmatter.`);
   } else validateSkillMarkdown(skill.slug, markdown);
@@ -363,14 +364,22 @@ async function promptArchive(skill: SkillSpec, license: string, sources: Catalog
     skill.source === "openbot"
       ? "Original Skill instructions by the dani-dex team. Licensed under PolyForm Noncommercial 1.0.0 (LICENSE.txt).\n"
       : createSkillNotice(skill, sources[skill.source]);
-  return zipSync(
-    {
-      "LICENSE.txt": [utf8Bytes(license), { mtime: zipTimestamp }],
-      "NOTICE.txt": [utf8Bytes(notice), { mtime: zipTimestamp }],
-      "SKILL.md": [utf8Bytes(markdown), { mtime: zipTimestamp }],
-    },
-    { level: 9 },
-  );
+  const entries: Record<string, [Uint8Array, { mtime: Date }]> = {
+    "LICENSE.txt": [utf8Bytes(license), { mtime: zipTimestamp }],
+    "NOTICE.txt": [utf8Bytes(notice), { mtime: zipTimestamp }],
+    "SKILL.md": [utf8Bytes(markdown), { mtime: zipTimestamp }],
+  };
+  if (skill.source === "openbot" && (await pathExists(join(root, "references")))) {
+    for (const file of await listRelativeFiles(root, "references")) {
+      if (!isPromptReference(file)) throw new Error(`Invalid skill reference in ${skill.slug}: ${file}.`);
+      entries[file] = [new Uint8Array(await readFile(join(root, file))), { mtime: zipTimestamp }];
+    }
+  }
+  return zipSync(entries, { level: 9 });
+}
+
+function isPromptReference(file: string): boolean {
+  return /^references\/[a-z0-9][a-z0-9-]*\.md$/u.test(file);
 }
 
 async function vendoredArchive(
@@ -598,13 +607,14 @@ function skillLicense(source: SkillSpec["source"]): BuiltSkill["license"] {
   return source === "cursor" ? "MIT" : "Apache-2.0";
 }
 
-function inspectGeneratedArchive(archive: Uint8Array, vendored: boolean) {
+function inspectGeneratedArchive(archive: Uint8Array, vendored: boolean, original: boolean) {
   if (archive.byteLength === 0 || archive.byteLength > 10 * 1024 * 1024) {
     throw new Error("Generated skill archive exceeds the marketplace size limit.");
   }
   const entries = unzipSync(archive);
   const files = Object.keys(entries).sort();
-  if (vendored ? files.length > 200 : files.join("\n") !== "LICENSE.txt\nNOTICE.txt\nSKILL.md") {
+  const promptFiles = original ? files.filter((file) => !isPromptReference(file)) : files;
+  if (files.length > 200 || (!vendored && promptFiles.join("\n") !== "LICENSE.txt\nNOTICE.txt\nSKILL.md")) {
     throw new Error(
       `Generated skill archive contains ${files.length} unexpected files: ${files.slice(0, 10).join(", ")}.`,
     );
