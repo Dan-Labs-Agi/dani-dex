@@ -32,6 +32,7 @@ import {
   decodeDiscoverModelsResult,
   decodeHostedServer,
   decodeInstalledFonts,
+  decodeLaunchCatalog,
   decodeMobileConnectedDevices,
   decodeMobileConnectTicket,
   decodeNotificationOpenedEvent,
@@ -39,6 +40,10 @@ import {
   decodePendingMarketplaceListing,
   decodeProviderDetectionSettings,
   decodeSentMessageStats,
+  decodeSkillRoutePreview,
+  decodeTeachCaptureStatus,
+  decodeTeachTrace,
+  decodeTeachTraceList,
   decodeUpdatePreference,
   decodeUpdateStatus,
   decodeVoiceServerProbe,
@@ -113,7 +118,23 @@ const voiceServer = {
   },
 };
 
+const teachHeader = { id: "recording-id", name: "Open a document", app: "Editor", status: "ready", startedAt: 10 };
+const teachStep = {
+  index: 0,
+  at: 2,
+  action: "type",
+  target: { role: "textbox", x: 1 },
+  value: "{{secret}}",
+  masked: true,
+};
+const teachTrace = { ...teachHeader, stoppedAt: 20, steps: [teachStep] };
+const teachSummary = { ...teachHeader, stepCount: 1 };
+
 const valid: [string, (value: unknown) => unknown, unknown][] = [
+  ["a router decline", decodeSkillRoutePreview, { skillCount: 0, chosen: null, candidates: [], declined: "empty" }],
+  ["a Teach trace with a masked input", decodeTeachTrace, teachTrace],
+  ["a list of Teach trace summaries", decodeTeachTraceList, [teachSummary]],
+  ["an active Teach capture", decodeTeachCaptureStatus, { state: "capturing", steps: 1, traceId: teachHeader.id }],
   ["an opened custom server checkout", decodeCustomServerCheckoutResult, { opened: true }],
   ["a custom server checkout with no link", decodeCustomServerCheckoutResult, { opened: false }],
   [
@@ -397,6 +418,18 @@ const valid: [string, (value: unknown) => unknown, unknown][] = [
 ];
 
 const malformed: [string, (value: unknown) => unknown, unknown][] = [
+  [
+    "a Teach step with an unknown action",
+    decodeTeachTrace,
+    { ...teachTrace, steps: [{ ...teachStep, action: "unknown" }] },
+  ],
+  [
+    "a Teach target with an invalid position",
+    decodeTeachTrace,
+    { ...teachTrace, steps: [{ ...teachStep, target: { x: "1" } }] },
+  ],
+  ["a Teach summary with an invalid status", decodeTeachTraceList, [{ ...teachSummary, status: "unknown" }]],
+  ["an unknown Teach capture state", decodeTeachCaptureStatus, { state: "unknown", steps: 0 }],
   ["a custom server checkout without a result", decodeCustomServerCheckoutResult, {}],
   ["a custom server checkout with a text result", decodeCustomServerCheckoutResult, { opened: "yes" }],
   [
@@ -631,6 +664,24 @@ const malformed: [string, (value: unknown) => unknown, unknown][] = [
 ];
 
 describe("app decoding", () => {
+  it("omits an unrecognized router decline", () => {
+    expect(decodeSkillRoutePreview({ skillCount: 0, chosen: null, candidates: [], declined: "unknown" })).toEqual({
+      skillCount: 0,
+      chosen: null,
+      candidates: [],
+    });
+  });
+
+  it("decodes catalog skip details and rejects absent or unrecognized entries", () => {
+    const issue = { entry: "skills/example", reason: "copyFailed" };
+    const result = { total: 1, installed: 0, existing: 0, skipped: 1, folder: "skills", issues: [issue] };
+    expect(decodeLaunchCatalog(result)).toEqual(result);
+    expect(() => decodeLaunchCatalog({ ...result, issues: [] })).toThrow("Invalid launch catalog");
+    expect(() => decodeLaunchCatalog({ ...result, issues: [{ ...issue, reason: "unknown" }] })).toThrow(
+      "Invalid launch catalog issue",
+    );
+  });
+
   it.each(valid)("keeps %s unchanged", (_name, decode, value) => {
     expect(decode(value)).toEqual(value);
   });

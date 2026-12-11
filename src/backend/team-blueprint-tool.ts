@@ -1,3 +1,5 @@
+import type { LaunchCatalogResult } from "@openbot/contracts/ipc";
+import { sourceText } from "@openbot/i18n/source";
 import { z } from "zod";
 import { fillInputs, memberDescription, roomRules, validateTeamBlueprint } from "./team-blueprint";
 import { TEAM_BLUEPRINTS } from "./team-blueprints";
@@ -23,7 +25,9 @@ export const teamBlueprintsToolSchema = z.strictObject({
 });
 
 /** Brings catalog skills into the shared skills folder. The app registers the real one at startup. */
-export type TeamSkillInstaller = (slugs: readonly string[]) => Promise<{ installed: number; existing: number }>;
+export type TeamSkillInstaller = (
+  slugs: readonly string[],
+) => Promise<Pick<LaunchCatalogResult, "installed" | "existing" | "issues">>;
 let installTeamSkills: TeamSkillInstaller | null = null;
 export function setTeamSkillInstaller(installer: TeamSkillInstaller | null): void {
   installTeamSkills = installer;
@@ -73,6 +77,13 @@ export async function teamBlueprintsTool(
     if (!installTeamSkills)
       return { ok: false, error: "The skills could not be installed in this build, so no team was made." };
     const skills = await installTeamSkills([...slugs]);
+    if (skills.installed + skills.existing < slugs.size)
+      return {
+        ok: false,
+        error: sourceText("error.skill.teamInstallIncomplete", {
+          entries: skills.issues.map(({ entry, reason }) => `${entry} (${reason})`).join(", "),
+        }),
+      };
     const agents = template.agents.map((agent) => ({
       key: agent.key,
       createAgent: {

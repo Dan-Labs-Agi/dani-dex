@@ -36,14 +36,6 @@ import {
   type AppFontFamily,
   type AppInfo,
   type AppInterfaceSizePreference,
-  type LaunchCatalogResult,
-  type TeachCaptureStatus,
-  type TeachSkillDraft,
-  type TeachTrace,
-  type TeachTraceSummary,
-  type RouterPreviewCandidate,
-  type RouterSkillEntry,
-  type SkillRoutePreview,
   type AppLanguagePreference,
   type AppLogoColorPreference,
   type ApprovalAutomationPreference,
@@ -121,6 +113,7 @@ import {
   isVoiceServerSettings,
   isVoiceTurnPause,
   isXaiSpeechVoice,
+  type LaunchCatalogResult,
   type LinkAccountStatus,
   type MobileConnectedDevice,
   type MobileConnectLink,
@@ -142,10 +135,19 @@ import {
   type RemoteDesktopTestStatus,
   type RemoteNetworkRouteState,
   type RemoteSessionReusePreference,
+  type RouterPreviewCandidate,
+  type RouterSkillEntry,
   type SentMessageStats,
+  type SkillRoutePreview,
   type SpeechAudio,
   type SpeechModelStatus,
   type SpeechSettings,
+  type TeachCaptureStatus,
+  type TeachSkillDraft,
+  type TeachStep,
+  type TeachTarget,
+  type TeachTrace,
+  type TeachTraceSummary,
   UPDATE_PHASES,
   type UpdatePreference,
   type UpdateStatus,
@@ -341,11 +343,28 @@ export function decodeLaunchCatalog(value: unknown): LaunchCatalogResult {
     return field;
   };
   if (typeof result.folder !== "string") throw new Error("Invalid launch catalog.");
+  if (!Array.isArray(result.issues) || result.issues.length !== result.skipped)
+    throw new Error("Invalid launch catalog.");
+  const issues = result.issues.map((value): LaunchCatalogResult["issues"][number] => {
+    const { entry, reason } = decodeRecord(value, "launch catalog issue");
+    if (
+      typeof entry !== "string" ||
+      (reason !== "duplicate" &&
+        reason !== "invalid" &&
+        reason !== "unreadable" &&
+        reason !== "conflict" &&
+        reason !== "copyFailed" &&
+        reason !== "missing")
+    )
+      throw new Error("Invalid launch catalog issue.");
+    return { entry, reason };
+  });
   return {
     total: count(result.total),
     installed: count(result.installed),
     existing: count(result.existing),
     skipped: count(result.skipped),
+    issues,
     folder: result.folder,
   };
 }
@@ -376,15 +395,13 @@ function decodeRouterCandidate(value: unknown): RouterPreviewCandidate {
   };
 }
 
-const ROUTER_DECLINES: ReadonlySet<unknown> = new Set(["empty", "no-match", "low-score", "close-call", "blocked"]);
+const ROUTER_DECLINES = ["empty", "no-match", "low-score", "close-call", "blocked"] as const;
 
 export function decodeSkillRoutePreview(value: unknown): SkillRoutePreview {
   const preview = decodeRecord(value, "skill route preview");
   if (typeof preview.skillCount !== "number" || !Array.isArray(preview.candidates))
     throw new Error("Invalid skill route preview.");
-  const declined = ROUTER_DECLINES.has(preview.declined)
-    ? (preview.declined as SkillRoutePreview["declined"])
-    : undefined;
+  const declined = isOneOf(ROUTER_DECLINES, preview.declined) ? preview.declined : undefined;
   return {
     skillCount: preview.skillCount,
     chosen: preview.chosen === null || preview.chosen === undefined ? null : decodeRouterCandidate(preview.chosen),
@@ -393,44 +410,75 @@ export function decodeSkillRoutePreview(value: unknown): SkillRoutePreview {
   };
 }
 
+const TEACH_ACTIONS = ["click", "double_click", "type", "key", "scroll", "select", "navigate", "wait", "note"] as const;
+
+function isTeachTarget(value: unknown): value is TeachTarget {
+  return (
+    isDynamicRecord(value) &&
+    [value.role, value.label, value.text, value.selector].every((field) => field === undefined || isString(field)) &&
+    [value.x, value.y].every((field) => field === undefined || isNumber(field))
+  );
+}
+
+function isTeachStep(value: unknown): value is TeachStep {
+  return (
+    isDynamicRecord(value) &&
+    isNumber(value.index) &&
+    isNumber(value.at) &&
+    isOneOf(TEACH_ACTIONS, value.action) &&
+    [value.app, value.window, value.value, value.note, value.screenshot].every(
+      (field) => field === undefined || isString(field),
+    ) &&
+    (value.target === undefined || isTeachTarget(value.target)) &&
+    (value.masked === undefined || isBoolean(value.masked))
+  );
+}
+
+function isTeachTraceHeader(value: unknown): value is Omit<TeachTrace, "steps" | "stoppedAt"> & DynamicRecord {
+  return (
+    isDynamicRecord(value) &&
+    isString(value.id) &&
+    isString(value.name) &&
+    (value.status === "recording" || value.status === "ready") &&
+    isNumber(value.startedAt) &&
+    (value.app === undefined || isString(value.app))
+  );
+}
+
+function isTeachTrace(value: unknown): value is TeachTrace {
+  return (
+    isTeachTraceHeader(value) &&
+    (value.stoppedAt === undefined || isNumber(value.stoppedAt)) &&
+    Array.isArray(value.steps) &&
+    value.steps.every(isTeachStep)
+  );
+}
+
 export function decodeTeachTrace(value: unknown): TeachTrace {
-  const trace = decodeRecord(value, "recording");
-  if (
-    typeof trace.id !== "string" ||
-    typeof trace.name !== "string" ||
-    (trace.status !== "recording" && trace.status !== "ready") ||
-    typeof trace.startedAt !== "number" ||
-    !Array.isArray(trace.steps)
-  )
-    throw new Error("Invalid recording.");
-  return trace as unknown as TeachTrace;
+  if (!isTeachTrace(value)) throw new Error("Invalid recording.");
+  return value;
+}
+
+function isTeachTraceSummary(value: unknown): value is TeachTraceSummary {
+  return isTeachTraceHeader(value) && isNumber(value.stepCount);
 }
 
 export function decodeTeachTraceList(value: unknown): TeachTraceSummary[] {
   if (!Array.isArray(value)) throw new Error("Invalid recordings.");
-  return value.map((item) => {
-    const summary = decodeRecord(item, "recording summary");
-    if (typeof summary.id !== "string" || typeof summary.name !== "string" || typeof summary.stepCount !== "number")
-      throw new Error("Invalid recording summary.");
-    return summary as unknown as TeachTraceSummary;
+  return value.map((item: unknown) => {
+    if (!isTeachTraceSummary(item)) throw new Error("Invalid recording summary.");
+    return item;
   });
 }
 
-const CAPTURE_STATES: readonly unknown[] = [
-  "idle",
-  "starting",
-  "capturing",
-  "unsupported",
-  "accessibility_denied",
-  "error",
-];
+const CAPTURE_STATES = ["idle", "starting", "capturing", "unsupported", "accessibility_denied", "error"] as const;
 
 export function decodeTeachCaptureStatus(value: unknown): TeachCaptureStatus {
   const status = decodeRecord(value, "capture status");
-  if (!CAPTURE_STATES.includes(status.state) || typeof status.steps !== "number")
+  if (!isOneOf(CAPTURE_STATES, status.state) || typeof status.steps !== "number")
     throw new Error("Invalid capture status.");
   return {
-    state: status.state as TeachCaptureStatus["state"],
+    state: status.state,
     steps: status.steps,
     ...(typeof status.traceId === "string" ? { traceId: status.traceId } : {}),
     ...(typeof status.reason === "string" ? { reason: status.reason } : {}),
