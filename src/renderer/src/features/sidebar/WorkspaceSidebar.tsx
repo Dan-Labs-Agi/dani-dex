@@ -194,7 +194,8 @@ export function WorkspaceSidebar(props: { peopleEnabled: boolean }) {
     // The Chrome extension promo is not shown: it sits in the sidebar on every screen and reads as an
     // advertisement next to the agent list. The card, its dismissal state and its strings stay in place
     // so it can be turned back on deliberately rather than re-implemented.
-    ...(mobileAppDismissed() ? [] : [mobileAppPromoCard]),
+    // The mobile-app promo is not shown either: with the Chrome card gone it simply took its place, and
+    // the sidebar next to the agent list is not the place for an advertisement on a demo screen.
   ]);
   const alertCards = createSidebarAlertCards(activeServer);
   createEffect(serverSettingsOpen, (open, wasOpen) => {
