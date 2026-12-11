@@ -5,7 +5,6 @@ import {
   type AgentStepActivity,
   agentStepActivity,
 } from "@openbot/contracts/ipc";
-import { markdownPreviewText } from "@openbot/contracts/markdown-preview-text";
 import type { AgentMessage, AgentProfile } from "@openbot/ui/data";
 import { type AgentActivityLabel, nextAgentActivityLabel } from "@openbot/ui/features/conversation/AgentActivity";
 import {
@@ -99,23 +98,6 @@ export function createActivityStore(deps: ActivityStoreDeps) {
     { lazy: true },
   );
   const activeTurnOutputShown = () => activityOutput().shown;
-  const latestActiveCommentary = createMemo(() => {
-    const activeTurnId = deps.props.activeTurnId;
-    if (!activeTurnId) return null;
-    const streamingMessage = streamingAgentMessage();
-    if (streamingMessage && streamingMessage.itemType !== "commentary") return null;
-    if (!deps.props.channel && deps.props.responseStyle === "natural") return null;
-    for (let index = deps.props.messages.length - 1; index >= 0; index -= 1) {
-      const message = deps.props.messages[index];
-      if (message?.turnId !== activeTurnId || message.itemType !== "commentary") continue;
-      const items = message.items ?? [message.body];
-      for (let itemIndex = items.length - 1; itemIndex >= 0; itemIndex -= 1) {
-        const detail = markdownPreviewText(items[itemIndex] ?? "");
-        if (detail) return detail;
-      }
-    }
-    return null;
-  });
   const activeActivityDetail = createMemo(() => {
     if (deps.props.prompt) return currentText().t("chat.activity.waitingForAnswer");
     if (deps.props.approval) return currentText().t("chat.activity.waitingForApproval");
@@ -123,7 +105,9 @@ export function createActivityStore(deps: ActivityStoreDeps) {
     const hold = heldByOwnChannelWork();
     if (hold) return currentText().t("chat.activity.workingIn", { channel: hold.channelName });
     const progress = deps.props.activityDetail?.trim();
-    return latestActiveCommentary() ?? (progress ? currentText().sourceText(progress) : null);
+    // The status line reports what the app is doing, never what the model says it is doing: repeating its prose here
+    // presented a sentence about reading a file as though the read were happening.
+    return progress ? currentText().sourceText(progress) : null;
   });
   const activeStepActivity = createMemo((): AgentStepActivity | null => {
     if (deps.props.prompt || deps.props.approval || deps.props.browserTakeover || heldByOwnChannelWork()) return null;
