@@ -60,7 +60,7 @@ jobs:
     # Each architecture builds on a runner of its own kind. One arm64 job that packs both mixes
     # arm64 native parts into the x64 app, which then has no working Computer Use driver.
     strategy:
-      fail-fast: true
+      fail-fast: false
       matrix:
         include:
           - arch: arm64
