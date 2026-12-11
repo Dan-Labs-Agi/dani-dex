@@ -13,6 +13,7 @@ import {
   CUSTOM_AGENT_DEFAULT_MODEL,
   DEFAULT_CUSTOM_PROVIDER_HARNESS,
   isAgentProvider,
+  isFreeModel,
   isFreeOpencodeModel,
   isFreeOpencodeModelName,
   isKnownAgentProvider,
@@ -214,13 +215,41 @@ export function customProviderIds(
   return new Map(providers.map((provider) => [provider.id, provider.harness ?? DEFAULT_CUSTOM_PROVIDER_HARNESS]));
 }
 
+/** The endpoint id inside a model id: "custom:<endpoint>:<model>" (Hermes) or "<endpoint>/<model>". */
+export function endpointIdOfModel(modelId: string | null | undefined): string | null {
+  if (!modelId) return null;
+  if (modelId.startsWith("custom:")) {
+    const end = modelId.indexOf(":", "custom:".length);
+    return end > "custom:".length ? modelId.slice("custom:".length, end) : null;
+  }
+  const separator = modelId.indexOf("/");
+  return separator > 0 ? modelId.slice(0, separator) : null;
+}
+
 export function isCustomEndpointModel(
   provider: ClientAgentModelOption["provider"],
   modelId: string | null | undefined,
   customIds: ReadonlyMap<string, CustomProviderHarness>,
 ): boolean {
-  const separator = modelId?.indexOf("/") ?? -1;
-  return Boolean(modelId) && separator > 0 && customIds.get(modelId?.slice(0, separator) ?? "") === provider;
+  const endpoint = endpointIdOfModel(modelId);
+  if (endpoint === null) return false;
+  // Hermes reports every endpoint's models under its own provider id, so a "custom:" id needs only a known endpoint.
+  if (modelId?.startsWith("custom:")) return customIds.has(endpoint);
+  return customIds.get(endpoint) === provider;
+}
+
+/** Dani lists only models anyone can use: the Dani Auto proxy and ids marked free (":free", "-free", "/free"). */
+export function isFreeHarnessModel(model: { id: string; name: string }): boolean {
+  return isFreeModel(model);
+}
+
+/** A readable name for a model id the catalog does not list: never the raw "custom:endpoint:model" form. */
+export function friendlyModelId(id: string, freeAutoLabel: string): string {
+  if (/dani[-/]auto$/iu.test(id)) return freeAutoLabel;
+  if (!id.startsWith("custom:")) return id;
+  const rest = id.slice("custom:".length);
+  const separator = rest.indexOf(":");
+  return separator > 0 ? rest.slice(separator + 1) : rest;
 }
 
 export function isCustomModel(

@@ -855,6 +855,16 @@ export class AcpAgentClient extends EventEmitter<ClientEvents> {
   readonly stop = Effect.fn("AcpAgentClient.stop")(function* (
     this: AcpAgentClient,
   ): Effect.fn.Return<void, ProviderClientOperationError> {
+    logger.info("An ACP client is being stopped.", {
+      provider: this.provider,
+      caller: (new Error().stack ?? "")
+        .split("\n")
+        .slice(2)
+        .filter((line) => !line.includes("effect/src/internal") && !line.includes("node_modules/effect"))
+        .slice(0, 8)
+        .map((line) => line.trim())
+        .join(" | "),
+    });
     yield* this.#deleteThrowawaySessions();
     const leftovers = this.#leftoverSessionFiles();
     yield* this.#transport
@@ -1346,7 +1356,10 @@ export class AcpAgentClient extends EventEmitter<ClientEvents> {
         const blocks = yield* promptBlocksEffect(params, this.#promptMedia);
         const thread = this.#threads.get(threadId);
         const turn = thread?.activeTurn;
-        if (!thread || !turn) return yield* providerFailure(new Error(sourceText("error.backend.steerTurnChanged")));
+        if (!thread || !turn) {
+          logger.warn("A steer found no active turn.", { provider: this.provider, hasThread: Boolean(thread) });
+          return yield* providerFailure(new Error(sourceText("error.backend.steerTurnChanged")));
+        }
         const turnChanged = () =>
           thread.activeTurn !== turn ||
           turn.id !== getString(params, "expectedTurnId") ||
@@ -1354,14 +1367,34 @@ export class AcpAgentClient extends EventEmitter<ClientEvents> {
           turn.completing ||
           turn.stallCancel !== null ||
           (!steer && (turn.unprompted || turn.waitingOnUser > 0));
-        if (turnChanged()) return yield* providerFailure(new Error(sourceText("error.backend.steerTurnChanged")));
-        if (!steer && !turn.answered)
+        if (turnChanged()) {
+          logger.warn("A steer found the turn changed.", {
+            provider: this.provider,
+            expected: getString(params, "expectedTurnId"),
+            actual: turn.id,
+            sameTurn: thread.activeTurn === turn,
+            stopped: turn.stopped,
+            completing: turn.completing,
+            stalled: turn.stallCancel !== null,
+            unprompted: turn.unprompted,
+            waitingOnUser: turn.waitingOnUser,
+          });
+          return yield* providerFailure(new Error(sourceText("error.backend.steerTurnChanged")));
+        }
+        const waitsForAnswer = !steer && this.#flavor.steersBeforeAnswer !== true;
+        if (waitsForAnswer && !turn.answered)
           yield* Effect.raceFirst(
             Deferred.await(turn.answer),
             Effect.sleep(Math.min(this.options.firstUpdateMs ?? ACP_FIRST_UPDATE_MS, ACP_STEER_FIRST_UPDATE_WAIT_MS)),
           );
-        if (turnChanged() || (!steer && !turn.answered))
+        if (turnChanged() || (waitsForAnswer && !turn.answered)) {
+          logger.warn("A steer gave up before the turn answered.", {
+            provider: this.provider,
+            changed: turnChanged(),
+            answered: turn.answered,
+          });
           return yield* providerFailure(new Error(sourceText("error.backend.steerTurnChanged")));
+        }
         if (steer) yield* this.#steerSession(steer, thread, turn, getString(params, "clientUserMessageId"), blocks);
         else yield* turn.steerLock.withPermit(this.#steerByPrompt(thread, turn, blocks));
         turn.lastActivityAt = Date.now();
@@ -2758,6 +2791,7 @@ export class AcpAgentClient extends EventEmitter<ClientEvents> {
       const send = () =>
         Effect.suspend(() => {
           sentAt = Date.now();
+          logger.info("An ACP prompt was sent.", { provider: this.provider, turnId: turn.id, sessionId: thread.id });
           return this.#sendPrompt(thread, turn, prompt, params);
         });
       let sent = yield* send();
@@ -3978,6 +4012,12 @@ export class AcpAgentClient extends EventEmitter<ClientEvents> {
         continue;
       }
       this.emit("diagnostic", `${this.#label} sent nothing for ${silentFor} ms; ending turn ${turn.id}.`);
+      logger.warn("An ACP turn went silent and is ended so the queue can move on.", {
+        provider: this.provider,
+        turnId: turn.id,
+        silentMs: silentFor,
+        limitMs: silenceLimit,
+      });
       turn.stallCancel = "waiting";
       yield* providerCall(() => this.#sessionConnection(thread).cancel({ sessionId: thread.id })).pipe(Effect.ignore);
       if (turn.task) yield* Fiber.await(turn.task).pipe(Effect.timeoutOption(Math.min(ACP_STOP_GRACE_MS, limit)));

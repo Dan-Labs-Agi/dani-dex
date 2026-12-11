@@ -124,6 +124,8 @@ export interface DeliveryPromptSources {
   externalChat?: boolean;
   taskReport?: TaskReportState | null;
   taskReportWaiting?: readonly string[];
+  /** The skill router picked a skill for this message: one line that names it. */
+  skillRoute?: string | undefined;
 }
 
 export interface SkippedRoutineRuns {
@@ -586,6 +588,7 @@ export function deliveryPromptInput(context: DeliveryContext, sources: DeliveryP
     const note = taggedAgentsNote(delivery.text, delivery.recipientAgentId, agentNames);
     if (note) text += `\n\n${note}`;
   }
+  if (delivery.sender.kind === "user" && sources.skillRoute) text += `\n\n${sources.skillRoute}`;
   const skillSuggestion = pendingSkillSuggestionNote(
     delivery,
     snapshot.messages,

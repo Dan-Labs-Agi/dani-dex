@@ -405,6 +405,7 @@
     "./team-protocol/watch-relay-v1": "./src/team-protocol/watch-relay-v1.ts",
     "./voice-providers": "./src/voice-providers.ts",
     "./dani-account": "./src/dani-account.ts",
+    "./team-blueprint": "./src/team-blueprint.ts",
     "./team-templates": "./src/team-templates.ts",
     "./voice-duplex": "./src/voice-duplex.ts"
   },

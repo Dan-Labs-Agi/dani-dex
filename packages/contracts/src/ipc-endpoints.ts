@@ -1,5 +1,17 @@
 import type { AgentProviderRef, DownloadableProviderId, ManagedProviderId } from "./agent-providers";
 import type { AppAppearancePreference, SetAppAppearancePreferenceInput } from "./app-appearance";
+import type { LaunchCatalogResult } from "./launch-catalog";
+import type {
+  TeachAppendInput,
+  TeachCaptureStartInput,
+  TeachCaptureStatus,
+  TeachSkillDraft,
+  TeachIdInput,
+  TeachStartInput,
+  TeachTrace,
+  TeachTraceSummary,
+} from "./teach-trace";
+import type { PreviewSkillRouteInput, RouterSkillEntry, SkillRoutePreview } from "./skill-router-preview";
 import type { AppInterfaceSizePreference, SetAppInterfaceSizePreferenceInput } from "./app-interface-size";
 import type { AppLanguagePreference, SetAppLanguagePreferenceInput } from "./app-language";
 import type { AppLogoColorPreference, SetAppLogoColorPreferenceInput } from "./app-logo-color";
@@ -842,6 +854,20 @@ export const IPC_ENDPOINTS = {
       "app:set-interface-size-preference",
     ),
     appInterfaceSizePreference: event<AppInterfaceSizePreference>()("app:interface-size-preference"),
+    getLaunchCatalog: request<undefined, LaunchCatalogResult>()("app:get-launch-catalog"),
+    installLaunchCatalog: request<undefined, LaunchCatalogResult>()("app:install-launch-catalog"),
+    listRouterSkills: request<undefined, RouterSkillEntry[]>()("app:list-router-skills"),
+    previewSkillRoute: request<PreviewSkillRouteInput, SkillRoutePreview>()("app:preview-skill-route"),
+    teachStart: request<TeachStartInput, TeachTrace>()("app:teach-start"),
+    teachAppendStep: request<TeachAppendInput, TeachTrace>()("app:teach-append-step"),
+    teachStop: request<TeachIdInput, TeachTrace>()("app:teach-stop"),
+    teachGet: request<TeachIdInput, TeachTrace>()("app:teach-get"),
+    teachList: request<undefined, TeachTraceSummary[]>()("app:teach-list"),
+    teachDelete: request<TeachIdInput, undefined>()("app:teach-delete"),
+    teachCaptureStart: request<TeachCaptureStartInput, TeachCaptureStatus>()("app:teach-capture-start"),
+    teachCaptureStop: request<undefined, TeachCaptureStatus>()("app:teach-capture-stop"),
+    teachCaptureStatus: request<undefined, TeachCaptureStatus>()("app:teach-capture-status"),
+    teachDraftSkill: request<TeachIdInput, TeachSkillDraft>()("app:teach-draft-skill"),
     openSettings: event<undefined>()("app:open-settings"),
     openUpdateSettings: event<undefined>()("app:open-update-settings"),
     openExternal: request<ExternalDestination, void>()("app:open-external"),

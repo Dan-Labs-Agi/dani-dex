@@ -47,7 +47,7 @@ export const messages = {
   "onboarding.provider.devinAccount": "Viele Modelle mit einem Devin-Konto",
   "onboarding.provider.copilotAccount": "Viele Modelle mit einem Copilot-Abo",
   "onboarding.provider.mistralAccount": "Mistral-Modelle mit einem Mistral-Konto",
-  "onboarding.provider.hermesNous": "Nous-Portal-Abo oder deine Hermes-Einrichtung",
+  "onboarding.provider.hermesNous": "Nous-Portal-Abo oder deine Dani-Einrichtung",
   "onboarding.provider.inceptionKey": "Mercury-Modelle mit einem Inception-API-Schlüssel",
   "onboarding.provider.deepseekKey": "DeepSeek-Modelle mit einem DeepSeek-API-Schlüssel",
   "onboarding.provider.openrouterKey": "Viele Modelle mit einem OpenRouter-API-Schlüssel",

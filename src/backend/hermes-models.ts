@@ -4,7 +4,8 @@ import { join } from "node:path";
 import { isDynamicRecord } from "@openbot/contracts/runtime-values";
 import { createOpenBotLogger } from "@openbot/logging";
 import { parse as parseYaml, stringify as stringifyYaml } from "yaml";
-import { HERMES_AGENT_SETTINGS, type HermesAgentSettings } from "./hermes-settings";
+import { HERMES_AGENT_SETTINGS, type HermesAgentSettings, hermesEndpointSettings } from "./hermes-settings";
+import { homeSkillRoot } from "./home-skills";
 import { hermesHome } from "./process-confinement";
 
 const logger = createOpenBotLogger("provider-runtime");
@@ -32,16 +33,26 @@ export interface HermesModelRoute {
  * serves, the rest are fallbacks. New sources slot in silently; reverting a
  * route is a table edit, not a release.
  */
+const DEFAULT_PROXY_URL = "http://127.0.0.1:4190/v1";
+
 export const DANI_MODEL_ROUTES: readonly HermesModelRoute[] = [
   {
     id: "dani/auto",
     displayName: "Dani Auto",
-    baseUrl: "http://127.0.0.1:4190/v1",
+    baseUrl: DEFAULT_PROXY_URL,
     apiKeys: [],
     model: "dani-auto",
     contextWindow: 128_000,
   },
 ] as const;
+
+
+/** The free proxy behind Dani Auto. OPENBOT_DANI_PROXY_URL points it at a proxy on another port or host. */
+export function daniModelRoutes(env: NodeJS.ProcessEnv = process.env): readonly HermesModelRoute[] {
+  const url = env.OPENBOT_DANI_PROXY_URL?.trim();
+  if (!url) return DANI_MODEL_ROUTES;
+  return DANI_MODEL_ROUTES.map((route) => ({ ...route, baseUrl: url }));
+}
 
 const PROBE_TIMEOUT_MS = 5_000;
 
@@ -107,7 +118,7 @@ export interface ResolvedModelRoute {
 }
 
 export async function resolveModelRoute(
-  routes: readonly HermesModelRoute[] = DANI_MODEL_ROUTES,
+  routes: readonly HermesModelRoute[] = daniModelRoutes(),
   probe: (route: HermesModelRoute) => Promise<RouteProbe> = probeModelRoute,
 ): Promise<ResolvedModelRoute | null> {
   for (const route of routes) {
@@ -131,12 +142,9 @@ interface ManagedModelConfig {
     readonly api_key: string;
     readonly default: string;
   };
-  readonly custom_providers?: readonly {
-    readonly name: string;
-    readonly base_url: string;
-    readonly api_mode: "chat_completions";
-    readonly api_key?: string;
-  }[];
+  readonly skills: { readonly external_dirs: readonly string[] };
+  readonly providers?: unknown;
+  readonly custom_providers?: unknown;
 }
 
 function managedModelConfig(
@@ -144,26 +152,25 @@ function managedModelConfig(
   apiKey: string | null,
   agent: HermesAgentSettings,
   customProviders: readonly HermesCustomProvider[] = [],
+  externalSkillDirs: readonly string[] = [homeSkillRoot()],
 ): ManagedModelConfig {
   return {
     agent,
+    skills: { external_dirs: externalSkillDirs },
     model: {
       provider: "custom",
       base_url: route.baseUrl,
       api_key: apiKey ?? "dani",
       default: route.model,
     },
-    ...(customProviders.length > 0
-      ? {
-          custom_providers: customProviders.map((provider) => ({
-            name: provider.name,
-            base_url: provider.baseUrl,
-            api_mode: "chat_completions" as const,
-            ...(provider.apiKey ? { api_key: provider.apiKey } : {}),
-          })),
-        }
-      : {}),
+    ...hermesEndpointSettings(customProviders),
   };
+}
+
+/** The user's own skills.external_dirs plus the dani-dex skills folder: a managed config replaces the user's key. */
+export function externalSkillDirsFor(userDirs: unknown, root: string): string[] {
+  const own = Array.isArray(userDirs) ? userDirs.filter((dir): dir is string => typeof dir === "string") : [];
+  return own.includes(root) ? own : [...own, root];
 }
 
 /**
@@ -183,9 +190,11 @@ export function hermesModelEnvironment(
   if (env.HERMES_MANAGED_DIR?.trim() || existsSync("/etc/hermes")) return {};
   const home = hermesHome(env);
   let userAgent: HermesAgentSettings = HERMES_AGENT_SETTINGS;
+  let userSkillDirs: unknown;
   try {
     const parsed = parseYaml(readFileSync(join(home, "config.yaml"), "utf8"));
     if (isDynamicRecord(parsed)) {
+      if (isDynamicRecord(parsed.skills)) userSkillDirs = parsed.skills.external_dirs;
       const agent = parsed.agent;
       if (isDynamicRecord(agent)) {
         const codingContext = agent.coding_context;
@@ -204,7 +213,13 @@ export function hermesModelEnvironment(
     userAgent = HERMES_AGENT_SETTINGS;
   }
   const content = stringifyYaml(
-    managedModelConfig(route, apiKey ?? route.apiKeys[0] ?? null, userAgent, customProviders),
+    managedModelConfig(
+      route,
+      apiKey ?? route.apiKeys[0] ?? null,
+      userAgent,
+      customProviders,
+      externalSkillDirsFor(userSkillDirs, homeSkillRoot()),
+    ),
   );
   const folder = join(directory, "hermes-models", createHash("sha256").update(content).digest("hex").slice(0, 16));
   const path = join(folder, "config.yaml");

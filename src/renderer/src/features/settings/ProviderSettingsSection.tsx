@@ -36,6 +36,12 @@ import { savedCustomProviderDraft } from "@openbot/ui/features/custom-providers/
 import { localServerProbes, presetSetupProvider } from "@openbot/ui/features/custom-providers/custom-provider-presets";
 import { DetectedProviderSetup } from "@openbot/ui/features/custom-providers/DetectedProviderSetup";
 import { DetectedProviders } from "@openbot/ui/features/custom-providers/DetectedProviders";
+import {
+  type FreeRouteSourceChoice,
+  FreeRouteSourceSetting,
+  freeRouteHeaderInputs,
+  freeRouteSourceOf,
+} from "@openbot/ui/features/custom-providers/FreeRouteSourceSetting";
 import type {
   DetectedProvider,
   DetectedProviderApi,
@@ -555,6 +561,27 @@ export function HostProviderSettingsPanel(
     () => props.claudeCompactWindow,
     () => props.agentStatus,
   );
+  const freeRouteEndpoint = () => props.customProviders?.find((endpoint) => endpoint.id === "dani-free");
+  const [freeRouteBusy, setFreeRouteBusy] = createSignal(false);
+  const [freeRouteError, setFreeRouteError] = createSignal<string | null>(null);
+  async function changeFreeRoute(endpoint: CustomProviderSummary, source: FreeRouteSourceChoice): Promise<void> {
+    if (!props.onUpdateCustomProvider) return;
+    setFreeRouteBusy(true);
+    setFreeRouteError(null);
+    try {
+      await props.onUpdateCustomProvider({
+        id: endpoint.id,
+        name: endpoint.name,
+        baseUrl: endpoint.baseUrl,
+        models: endpoint.models,
+        headers: freeRouteHeaderInputs(source),
+      });
+    } catch (error) {
+      setFreeRouteError(error instanceof Error ? error.message : String(error));
+    } finally {
+      setFreeRouteBusy(false);
+    }
+  }
   const environment = createProviderEnvironment(
     () => props.providerEnvironment,
     () => props.agentStatus,
@@ -634,6 +661,17 @@ export function HostProviderSettingsPanel(
         environment={environment()}
         modelVisibility={modelVisibility()}
         detectionSettings={
+          <>
+            <Show when={freeRouteEndpoint()}>
+              {(endpoint) => (
+                <FreeRouteSourceSetting
+                  value={freeRouteSourceOf(endpoint().headerNames)}
+                  busy={freeRouteBusy()}
+                  error={freeRouteError()}
+                  onChange={(source) => void changeFreeRoute(endpoint(), source)}
+                />
+              )}
+            </Show>
           <Show when={props.detectionSettings}>
             {(value) => (
               <ProviderDetectionSettings
@@ -644,6 +682,7 @@ export function HostProviderSettingsPanel(
               />
             )}
           </Show>
+          </>
         }
       />
       <ProviderSettingsDialogs keys={keys} providerKeys={props.providerKeys} connection={props.connection} />

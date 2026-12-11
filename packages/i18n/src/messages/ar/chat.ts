@@ -280,6 +280,7 @@ export const messages = {
   "chat.marker.skill.created": "أنشأ مهارة",
   "chat.marker.skill.revised": "عدّل مهارة",
   "chat.marker.skill.installed": "ثبّت مهارة",
+  "chat.marker.skill.routed": "Skill router chose",
   "chat.marker.messageGroup": {
     zero: "لا رسائل مع",
     one: "رسالة واحدة مع",

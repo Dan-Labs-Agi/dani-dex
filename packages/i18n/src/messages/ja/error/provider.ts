@@ -427,18 +427,18 @@ export const messages = {
   "error.provider.mistralSignIn":
     "Mistral を使うには、Mistral でサインインするか、MISTRAL_API_KEY を設定してください。",
   "error.provider.hermesMissing":
-    "Hermes Agent がインストールされていません。インストールしてから、もう一度お試しください。",
+    "Dani がインストールされていません。インストールしてから、もう一度お試しください。",
   "error.provider.hermesNotStarted":
-    "Hermes Agent を起動できませんでした。ターミナルで `hermes --version` を実行してください。",
-  "error.provider.hermesVersionUnreadable": "Hermes Agent のバージョンを読み取れません。",
+    "Dani を起動できませんでした。ターミナルで `hermes --version` を実行してください。",
+  "error.provider.hermesVersionUnreadable": "Dani のバージョンを読み取れません。",
   "error.provider.hermesSignIn":
-    "Hermes を使うには、Nous Portal でサインインするか、ターミナルで `hermes setup` を実行してください。",
+    "Dani を使うには、Nous Portal でサインインするか、ターミナルで `hermes setup` を実行してください。",
   "error.provider.hermesTurnFailed":
-    "Hermes はこのターンを完了できませんでした。返信に理由が書かれている場合は、その指示に従ってください。書かれていない場合は、このエージェントの MCP サーバーが利用できない可能性があります。マーケットプレイス、アプリで確認してから、メッセージをもう一度送信してください。",
+    "Dani はこのターンを完了できませんでした。返信に理由が書かれている場合は、その指示に従ってください。書かれていない場合は、このエージェントの MCP サーバーが利用できない可能性があります。マーケットプレイス、アプリで確認してから、メッセージをもう一度送信してください。",
   "error.provider.hermesRefused":
-    "Hermes は開始前にこのメッセージを拒否しました。もう一度送信してください。Hermes がすべてのメッセージを拒否する場合は、このエージェントを実行しているコンピューターで Dani Dex を再起動してください。",
+    "Dani は開始前にこのメッセージを拒否しました。もう一度送信してください。Dani がすべてのメッセージを拒否する場合は、このエージェントを実行しているコンピューターで Dani Dex を再起動してください。",
   "error.provider.hermesConnectionLost":
-    "このメッセージの処理中に Hermes の接続が切れたため、作業が完了したかどうかわかりません。メッセージをもう一度送信する前に、エージェントが行ったことを確認してください。",
+    "このメッセージの処理中に Dani の接続が切れたため、作業が完了したかどうかわかりません。メッセージをもう一度送信する前に、エージェントが行ったことを確認してください。",
   "error.provider.copilotThinkingRejected":
     "GitHub Copilot はこのモデルを使用できませんでした。モデルが思考の設定を受け付けませんでした。このエージェントに別のモデルを選択してから、メッセージをもう一度送信してください。",
   "error.provider.copilotAnswerIncomplete":
@@ -695,9 +695,9 @@ export const messages = {
   "error.provider.registryInstallFailed":
     "エージェントのインストールに失敗しました。以前のインストールは変更されていません。",
   "error.provider.hermesInstallFailed":
-    "Hermes Agent をインストールできませんでした。もう一度試すか、インストールガイドを使ってください。",
+    "Dani をインストールできませんでした。もう一度試すか、インストールガイドを使ってください。",
   "error.provider.hermesNeedsGitCurl":
-    "Hermes Agent には git と curl が必要です。インストールしてから、もう一度試してください。",
+    "Dani には git と curl が必要です。インストールしてから、もう一度試してください。",
   "error.provider.registryRemoveBusy":
     "削除する前に、エージェントのインストールと実行中の ACP の作業が終わるまでお待ちください。",
 } as const satisfies PartialTranslation<typeof source>;

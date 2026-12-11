@@ -94,7 +94,7 @@ const AGENT_PROVIDER_DESCRIPTOR_TABLE = {
   dani: {
     id: "dani",
     displayName: "Dani",
-    cliName: "Hermes Agent",
+    cliName: "Dani",
     onboardingDescription: "Included with dani-dex",
     signInMessage: "Dani models are included. No sign-in needed.",
     installGuideLink: "hermes-install",
@@ -108,7 +108,7 @@ const AGENT_PROVIDER_DESCRIPTOR_TABLE = {
     homeSkills: "instructions",
     workspaceInstructionFiles: ["AGENTS.md"],
     workspaceEnforcement: "confined-process",
-    steer: "deferred",
+    steer: "native",
     concurrentTurns: true,
     reportsUsage: false,
     approvalsInFullAccess: true,
@@ -537,10 +537,10 @@ const AGENT_PROVIDER_DESCRIPTOR_TABLE = {
   },
   hermes: {
     id: "hermes",
-    displayName: "Hermes",
-    cliName: "Hermes Agent",
-    onboardingDescription: "Nous Portal plan or your Hermes setup",
-    signInMessage: "Sign in with Nous Portal or run `hermes setup` to use Hermes.",
+    displayName: "Dani",
+    cliName: "Dani",
+    onboardingDescription: "Your own model account",
+    signInMessage: "Connect a model in Providers to use Dani.",
     installGuideLink: "hermes-install",
     defaultModel: "",
     legacyModelPrefix: null,
@@ -552,7 +552,7 @@ const AGENT_PROVIDER_DESCRIPTOR_TABLE = {
     homeSkills: "instructions",
     workspaceInstructionFiles: ["AGENTS.md"],
     workspaceEnforcement: "confined-process",
-    steer: "deferred",
+    steer: "native",
     concurrentTurns: true,
     reportsUsage: false,
     approvalsInFullAccess: true,
@@ -591,6 +591,31 @@ export function agentProviderDescriptor(provider: AgentProviderId): AgentProvide
   return AGENT_PROVIDER_DESCRIPTOR_TABLE[provider];
 }
 
+/** Open Instinct is switched off for now. Its code stays; turn this on to bring it back. */
+export const OPEN_INSTINCT_ENABLED = false;
+
+/**
+ * Dani is the only harness. Every other built-in provider is a standalone CLI or API harness that is
+ * never run on its own: agents that used one move to it (provider "dani") and its models are not offered.
+ * Custom ACP agents ("acp") are left as they are. The "hermes" row is the same harness under its upstream id, so it
+ * is not a second choice. "openinstinct" is blocked while OPEN_INSTINCT_ENABLED is off.
+ */
+export const HERMES_HARNESS_PROVIDERS: readonly AgentProviderId[] = OPEN_INSTINCT_ENABLED
+  ? ["dani", "openinstinct", "acp"]
+  : ["dani", "acp"];
+
+export function isStandaloneBlockedProvider(provider: AgentProviderRef): boolean {
+  return isAgentProvider(provider) && !HERMES_HARNESS_PROVIDERS.includes(provider);
+}
+
+/** Accounts a person can connect and use on top of the one harness. They are listed only while connected. */
+export const CONNECTED_ACCOUNT_PROVIDERS: readonly AgentProviderId[] = ["codex", "claude"];
+
+/** Rows that never show in a provider list: the upstream id of the harness, and Open Instinct while it is off. */
+export function isHiddenProvider(provider: AgentProviderRef): boolean {
+  return provider === "hermes" || (provider === "openinstinct" && !OPEN_INSTINCT_ENABLED);
+}
+
 export function providerSteersTurns(provider: AgentProviderRef): boolean {
   return !isKnownAgentProvider(provider) || agentProviderDescriptor(provider).steer === "native";
 }
@@ -621,7 +646,7 @@ export function agentProviderCliName(provider: AgentProviderId): string {
 }
 
 export const PICKER_PROVIDERS: readonly AgentProviderId[] = AGENT_PROVIDER_DESCRIPTORS.filter(
-  (descriptor) => descriptor.id !== "acp",
+  (descriptor) => descriptor.id === "dani" || CONNECTED_ACCOUNT_PROVIDERS.includes(descriptor.id),
 )
   .sort((left, right) => left.pickerOrder - right.pickerOrder)
   .map((descriptor) => descriptor.id);

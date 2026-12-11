@@ -37,6 +37,7 @@ import {
   isAgentProvider,
   isCustomProviderHarness,
   isKeyOnlyProvider,
+  isStandaloneBlockedProvider,
   usageQuotaForModel,
   workspaceAccessEnforced,
 } from "@openbot/contracts/ipc";
@@ -111,6 +112,7 @@ import { readCodexRoutesToOpenai } from "./codex-model-source";
 import type { ConversationRuntime } from "./conversation-runtime";
 import type { FailureContext } from "./failure-signal";
 import { ModelCatalog } from "./model-catalog";
+import { BLOCKED_RETRY_MS, exitIsIdleRelease } from "./idle-exit";
 import { startMuseDeviceLogin } from "./muse-login";
 import type { PoolCandidate } from "./provider-account-pool";
 import type { ProviderAccountStore, StoredProviderAccount } from "./provider-account-store";
@@ -965,6 +967,11 @@ export class ProviderRuntime implements ProviderPort {
   }).bind(this);
 
   listModels(): AgentModelOption[] {
+    return this.listMediaModels().filter((model) => !isStandaloneBlockedProvider(model.provider));
+  }
+
+  /** Media nodes still make images with a ChatGPT account, so they see the standalone CLI's models too. */
+  listMediaModels(): AgentModelOption[] {
     return this.#modelCatalog.list().filter((model) => !this.#off.has(model.provider));
   }
 
@@ -2185,6 +2192,13 @@ export class ProviderRuntime implements ProviderPort {
     this: ProviderRuntime,
     harness: CustomProviderHarness,
   ): Effect.fn.Return<CustomProviderRestart> {
+    // Endpoints on the "hermes" harness are served by the running "dani" client, so that one restarts.
+    if (harness === "hermes") {
+      const running = this.#clients.has("dani");
+      const busy = running && this.#hooks.isProviderBusy("dani");
+      yield* this.#reloadAgentEnvironment("dani");
+      if (running) return busy ? "skipped-busy" : "restarted";
+    }
     this.#environmentReloadPending.delete(harness);
     this.#environmentReloadWaitsSince.delete(harness);
     if (!this.#clients.has(harness)) {
@@ -4119,6 +4133,20 @@ export class ProviderRuntime implements ProviderPort {
     const error = this.#withExitDetail(exit);
     if (this.#handleConfinedExit(client, error)) return;
     if (this.#clients.get(client.provider) !== client || this.#hooks.isStopping()) return;
+    if (
+      exitIsIdleRelease({
+        ranForMs: Date.now() - (this.#activatedAt.get(client.provider) ?? 0),
+        stableAfterMs: STABLE_RUN_MS,
+        inUse: this.#providerInUse(client.provider),
+        stopping: this.#hooks.isStopping(),
+      })
+    ) {
+      logger.info("A stable idle provider process exited, so it is treated as released.", {
+        provider: client.provider,
+      });
+      Effect.runFork(this.#releaseClient(client.provider, client).pipe(Effect.forkIn(this.#scope)));
+      return;
+    }
     this.#clients.delete(client.provider);
     Effect.runFork(client.stop().pipe(Effect.ignore, Effect.forkIn(this.#scope)));
     this.#conversation.clearLoadedThreads();
@@ -4157,6 +4185,7 @@ export class ProviderRuntime implements ProviderPort {
                 : `${providerLabel(client.provider)} stopped repeatedly. Restart dani-dex after checking the CLI.`,
             },
       );
+      if (!startStopped && !anotherProviderIsReady) this.#scheduleRestart(client.provider, BLOCKED_RETRY_MS);
       return;
     }
 

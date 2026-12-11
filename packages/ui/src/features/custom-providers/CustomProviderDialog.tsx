@@ -540,7 +540,7 @@ export function CustomProviderDialog(props: CustomProviderDialogProps) {
                     />
                   </Field>
 
-                  <Show when={props.harnesses}>
+                  <Show when={props.harnesses && props.harnesses.length > 1 ? props.harnesses : undefined}>
                     {(choices) => (
                       <Field
                         label={t("customProvider.field.harness")}
