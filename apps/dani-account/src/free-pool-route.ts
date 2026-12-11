@@ -1,10 +1,6 @@
 /**
  * The signed-in route Model 2 points at: POST /v1/free-pool.
  *
- * The app's loopback proxy makes this call itself, with the body it was handed
- * ({messages, model}) and the session bearer it already has. It reads `text` from
- * the answer, so that is what this returns; a completion object never leaves here.
- *
  * Each user gets a daily allowance so one client cannot spend the whole pool, and
  * the pool itself keeps every free.ai key in Worker secrets.
  */
@@ -21,7 +17,9 @@ import {
 } from "./free-pool";
 
 export interface FreePoolEnv extends PoolEnv {
-  readonly DB: D1Database;
+  readonly DB: {
+    prepare(query: string): { bind(day: string, userId: string): { first(): Promise<unknown> } };
+  };
   readonly FREE_POOL_DAILY_CAP?: string;
 }
 
@@ -44,23 +42,33 @@ async function spendOne(env: FreePoolEnv, userId: string): Promise<number | null
       "INSERT INTO free_pool_usage (day,user_id,used) VALUES (?,?,1) ON CONFLICT(day,user_id) DO UPDATE SET used=used+1 RETURNING used",
     )
       .bind(day, userId)
-      .first<{ used: number }>();
-    return row?.used ?? null;
+      .first();
+    return typeof row === "object" && row !== null && "used" in row && typeof row.used === "number" ? row.used : null;
   } catch {
     // The counter is a guard, not a gate: a database hiccup must not break Model 2.
     return null;
   }
 }
 
-/** The words of a pooled completion, whether it came back as a message or as text. */
-export function textOfCompletion(value: unknown): string | null {
-  if (typeof value !== "object" || value === null) return null;
-  const choices = (value as { choices?: unknown }).choices;
-  if (!Array.isArray(choices) || choices.length === 0) return null;
-  const first = choices[0] as { message?: { content?: unknown }; text?: unknown };
-  const content = first?.message?.content ?? first?.text;
-  if (typeof content !== "string") return null;
-  return content.trim().length > 0 ? content : null;
+function isArray(value: unknown): value is readonly unknown[] {
+  return Array.isArray(value);
+}
+
+function replyOfCompletion(value: unknown) {
+  if (typeof value !== "object" || value === null || !("choices" in value) || !isArray(value.choices)) {
+    return null;
+  }
+  const first = value.choices[0];
+  if (typeof first !== "object" || first === null) return null;
+  const message = "message" in first && typeof first.message === "object" ? first.message : null;
+  const content = message && "content" in message ? message.content : null;
+  const candidate = content ?? ("text" in first ? first.text : null);
+  const text = typeof candidate === "string" && candidate.trim() ? candidate : "";
+  const calls = message && "tool_calls" in message ? message.tool_calls : null;
+  if (isArray(calls) && calls.length > 0) {
+    return { text, model: DANI_FREE_MODEL, finish_reason: "tool_calls", tool_calls: calls };
+  }
+  return text ? { text, model: DANI_FREE_MODEL } : null;
 }
 
 export interface FreePoolDeps {
@@ -70,10 +78,6 @@ export interface FreePoolDeps {
   readonly cooldowns?: Map<string, number>;
 }
 
-/**
- * POST /v1/free-pool. The body is the proxy's {messages, model}; the answer is
- * {text, model}, and a failure is an error the proxy can show without naming a route.
- */
 export async function freePoolRoute(
   req: Request,
   env: FreePoolEnv,
@@ -93,7 +97,9 @@ export async function freePoolRoute(
     return apiError(400, "invalid_body", "Send a JSON body.");
   }
   const turns = readTurns(body);
-  if (!turns) return apiError(400, "invalid_messages", "Send up to 48 short chat turns that end with a user message.");
+  if (!turns || typeof body !== "object" || body === null) {
+    return apiError(400, "invalid_messages", "Send up to 48 short chat turns that end with a user message.");
+  }
 
   const members = rankMembers(poolMembers(env));
   if (members.length === 0) return apiError(503, "free_pool_unconfigured", "Dani Model 2 is not available yet.");
@@ -112,12 +118,10 @@ export async function freePoolRoute(
     );
   }
 
-  // The proxy sends no stream flag and reads one string back, so the pool always
-  // answers in one piece here even though the engine can stream.
   const run = await runPool(
     {
       members,
-      body: { ...(body as Record<string, unknown>), messages: turns.messages, stream: false },
+      body: { ...body, messages: turns.messages, stream: false },
       stream: false,
       cooldowns: deps.cooldowns ?? cooldowns,
       fetchImpl: deps.fetchImpl,
@@ -138,7 +142,7 @@ export async function freePoolRoute(
   } catch {
     return apiError(502, "free_pool_empty", "Dani Model 2 could not answer just now.");
   }
-  const text = textOfCompletion(completion);
-  if (!text) return apiError(502, "free_pool_empty", "Dani Model 2 could not answer just now.");
-  return json({ text, model: DANI_FREE_MODEL });
+  const reply = replyOfCompletion(completion);
+  if (!reply) return apiError(502, "free_pool_empty", "Dani Model 2 could not answer just now.");
+  return json(reply);
 }

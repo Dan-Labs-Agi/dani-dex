@@ -1,6 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { DANI_FREE_MODEL } from "./free-pool";
-import { freePoolRoute, type FreePoolEnv } from "./free-pool-route";
+import { type FreePoolEnv, freePoolRoute } from "./free-pool-route";
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
@@ -17,7 +17,7 @@ function fakeDb(used: number | null, throws = false): FreePoolEnv["DB"] {
         },
       }),
     }),
-  } as unknown as FreePoolEnv["DB"];
+  };
 }
 
 const env = (used: number | null = 1, throws = false): FreePoolEnv => ({
@@ -47,16 +47,74 @@ function request(body: string = proxyBody): Request {
   });
 }
 
-const answering = (async () => json(upstream)) as unknown as typeof fetch;
+const answering = vi.fn<typeof fetch>().mockImplementation(async () => json(upstream));
 
 /** Each case gets its own cooldown table: a failure in one must not skip a member in the next. */
 const deps = (fetchImpl: typeof fetch) => ({ fetchImpl, cooldowns: new Map<string, number>() });
 
 describe("POST /v1/free-pool, the call the app's proxy makes", () => {
+  it("returns an action-only reply without trying another account", async () => {
+    const toolCall = { id: "call-1", type: "function", function: { name: "get_version", arguments: "{}" } };
+    const body = JSON.stringify({
+      messages: [{ role: "user", content: "get the version" }],
+      tools: [{ type: "function", function: { name: "get_version", parameters: { type: "object" } } }],
+    });
+    const fetchImpl = vi.fn<typeof fetch>().mockImplementation(async () =>
+      json({
+        ...upstream,
+        choices: [
+          { finish_reason: "tool_calls", message: { role: "assistant", content: null, tool_calls: [toolCall] } },
+        ],
+      }),
+    );
+    const response = await freePoolRoute(
+      request(body),
+      { ...env(), FREE_POOL_ORDER: "freeai-1,freeai-2" },
+      "user-1",
+      json,
+      apiError,
+      deps(fetchImpl),
+    );
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({
+      text: "",
+      model: DANI_FREE_MODEL,
+      finish_reason: "tool_calls",
+      tool_calls: [toolCall],
+    });
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
+    expect(new Headers(fetchImpl.mock.calls[0]?.[1]?.headers).get("authorization")).toBe("Bearer key-one");
+  });
+
+  it("tries the second account when the first has neither text nor a tool call", async () => {
+    const accounts: (string | null)[] = [];
+    const fetchImpl = vi.fn<typeof fetch>().mockImplementation(async (_url, init) => {
+      const account = new Headers(init?.headers).get("authorization");
+      accounts.push(account);
+      return account === "Bearer key-three"
+        ? json({ choices: [{ message: { role: "assistant", content: " " } }] })
+        : json(upstream);
+    });
+    const response = await freePoolRoute(
+      request(),
+      { DB: fakeDb(1), FREEA_KEY_3: "key-three", FREEA_KEY_4: "key-four", FREE_POOL_ORDER: "freeai-3,freeai-4" },
+      "user-1",
+      json,
+      apiError,
+      deps(fetchImpl),
+    );
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ text: "ready", model: DANI_FREE_MODEL });
+    expect(accounts).toEqual(["Bearer key-three", "Bearer key-four"]);
+  });
+
   it("answers a session with text and names only the Dani model", async () => {
     const response = await freePoolRoute(request(), env(), "user-1", json, apiError, deps(answering));
     expect(response.status).toBe(200);
-    const payload = (await response.json()) as Record<string, unknown>;
+    const payload = await response.json();
+    if (typeof payload !== "object" || payload === null || !("text" in payload) || !("model" in payload)) {
+      throw new Error("Expected a chat reply with text and model");
+    }
     expect(payload.text).toBe("ready");
     expect(payload.model).toBe(DANI_FREE_MODEL);
     const text = JSON.stringify(payload);
@@ -95,7 +153,7 @@ describe("POST /v1/free-pool, the call the app's proxy makes", () => {
   });
 
   it("answers busy without naming a route when every account is down", async () => {
-    const failing = (async () => json({ error: "nope" }, 429)) as unknown as typeof fetch;
+    const failing = vi.fn<typeof fetch>().mockImplementation(async () => json({ error: "nope" }, 429));
     const response = await freePoolRoute(request(), env(), "user-1", json, apiError, deps(failing));
     expect(response.status).toBe(503);
     expect(await response.text()).not.toMatch(/freeai|kilo|nvidia|429/i);
@@ -103,13 +161,13 @@ describe("POST /v1/free-pool, the call the app's proxy makes", () => {
 
   it("falls to the second account when the first one fails", async () => {
     let calls = 0;
-    const flaky = (async () => {
+    const flaky = vi.fn<typeof fetch>().mockImplementation(async () => {
       calls += 1;
       return calls === 1 ? json({ error: "busy" }, 500) : json(upstream);
-    }) as unknown as typeof fetch;
+    });
     const response = await freePoolRoute(request(), env(), "user-1", json, apiError, deps(flaky));
     expect(response.status).toBe(200);
-    expect(((await response.json()) as { text: string }).text).toBe("ready");
+    expect(await response.json()).toMatchObject({ text: "ready" });
     expect(calls).toBe(2);
   });
 });
