@@ -38,7 +38,11 @@ function toolGateway(): Record<string, unknown>[] {
       return new Response(
         JSON.stringify({
           choices: [
-            { index: 0, message: { role: "assistant", content: null, tool_calls: [CALL] }, finish_reason: "tool_calls" },
+            {
+              index: 0,
+              message: { role: "assistant", content: null, tool_calls: [CALL] },
+              finish_reason: "tool_calls",
+            },
           ],
         }),
         { status: 200 },
@@ -91,6 +95,24 @@ describe("freeChat with tools", () => {
     const response = await ask({ messages: [{ role: "user", content: "hi" }], tools: [{ type: "function" }] });
     expect(response.status).toBe(400);
     expect(calls).toHaveLength(0);
+  });
+
+  it("takes the 100 tools the proxy forwards, and refuses one more", async () => {
+    const many = Array.from({ length: 101 }, (_, index) => ({
+      type: "function",
+      function: { name: `tool_${index}`, parameters: { type: "object", properties: {} } },
+    }));
+    const calls = toolGateway();
+    const messages = [{ role: "user", content: "hi" }];
+    expect((await ask({ messages, tools: many.slice(0, 100) })).status).toBe(200);
+    expect((await ask({ messages, tools: many })).status).toBe(400);
+    expect(calls).toHaveLength(1);
+  });
+
+  it("leaves a reasoning model room to answer after it thinks", async () => {
+    const calls = toolGateway();
+    await ask({ messages: [{ role: "user", content: "Explain TCP congestion control." }], tools: TOOLS });
+    expect(calls[0]?.max_tokens).toBe(8192);
   });
 
   it("answers plain chat with the house prompt, as before", async () => {
