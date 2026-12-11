@@ -41,9 +41,20 @@ describe("skill router on the real launch catalog", () => {
   });
 
   it("picks test-driven-development, not a principle skill, for a test-first prompt", async () => {
-    const decision = routeSkill(buildRouterIndex(await skills()), "write a failing test first then make it pass");
+    const decision = routeSkill(
+      buildRouterIndex(await skills()),
+      "implement this test-first: write the failing test, then make it pass",
+    );
     expect(decision.chosen?.skill.slug).toBe("test-driven-development");
     expect(decision.candidates.some((candidate) => candidate.skill.slug.startsWith("pstack-principle-"))).toBe(false);
+  });
+
+  it("declines instead of guessing when a prompt fits two skills almost equally", async () => {
+    // "write a failing test first then make it pass" scores test-driven-development 8.59 and the
+    // browser acceptance check 7.55: both jobs read the words, and neither is 15% clear of the other.
+    const decision = routeSkill(buildRouterIndex(await skills()), "write a failing test first then make it pass");
+    expect(decision.chosen).toBeNull();
+    expect(decision.declined).toBe("close-call");
   });
 
   it("still picks accessibility-audit for an accessibility prompt", async () => {
