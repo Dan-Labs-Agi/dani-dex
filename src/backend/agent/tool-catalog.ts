@@ -8,6 +8,7 @@ import type { DynamicToolNamespace } from "../local-mcp-bridge";
 import { OPENBOT_DYNAMIC_TOOLS, OPENBOT_TOOL_DEFINITIONS } from "../openbot-tools";
 import { type DynamicToolCallParams, isRecord, qualifiedToolName } from "../protocol";
 import { advertisedJsonSchema } from "./advertised-json-schema";
+import { AGENTMAIL_LIST_MESSAGES_TOOL, AGENTMAIL_SIGNUP_TOOL } from "./agentmail-tools";
 import { nullStructuredItemPaths, withSchemaTypes } from "./schema-typed-arguments";
 import { toolGuidance } from "./tool-guidance";
 
@@ -22,6 +23,8 @@ export const BUILTIN_TOOL_CATALOG = [OPENBOT_DYNAMIC_TOOLS, ...BROWSER_DYNAMIC_T
 );
 
 const DIRECT_NAMES = new Set([
+  AGENTMAIL_SIGNUP_TOOL,
+  AGENTMAIL_LIST_MESSAGES_TOOL,
   "ask_user",
   "ask_ui",
   "attach_files_to_response",

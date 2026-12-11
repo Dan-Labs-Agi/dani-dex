@@ -145,6 +145,12 @@ import {
 import { AgentInterruptTool } from "./agent-interrupt-tool";
 import type { AgentMemories } from "./agent-memories";
 import { AgentSettingsRefused } from "./agent-settings-refused";
+import {
+  AGENTMAIL_LIST_MESSAGES_TOOL,
+  AGENTMAIL_SIGNUP_TOOL,
+  type AgentMailKeyStore,
+  runAgentMailTool,
+} from "./agentmail-tools";
 import { type ApprovalAutomationPolicy, NO_APPROVAL_AUTOMATION } from "./approval-automation";
 import type { AttachmentGateway } from "./attachment-gateway";
 import type { AttentionRegistry, CodexSubagentParent } from "./attention-registry";
@@ -535,6 +541,7 @@ export interface OpenBotToolRouterOptions {
   personCanAdminister?: ((personId: string) => boolean) | undefined;
   mcpServerOwners?: McpServerOwnerHooks | undefined;
   apiKeys?: AgentApiKeys | null | undefined;
+  agentMailKeys?: AgentMailKeyStore | null | undefined;
   vaultItems?: VaultItems | null | undefined;
   codexSubagentParent?: ((childThreadId: string) => CodexSubagentParent | undefined) | undefined;
   clientBrowser?: ClientBrowser | null | undefined;
@@ -596,6 +603,7 @@ export class OpenBotToolRouter {
   readonly #personCanAdminister: (personId: string) => boolean;
   readonly #mcpServerOwners: McpServerOwnerHooks | null;
   readonly #apiKeys: AgentApiKeys | null;
+  readonly #agentMailKeys: AgentMailKeyStore | null;
   readonly #vaultItems: VaultItems | null;
   readonly #hooks: OpenBotToolRouterHooks;
   readonly #interruptTool: AgentInterruptTool;
@@ -665,6 +673,7 @@ export class OpenBotToolRouter {
     this.#personCanAdminister = options.personCanAdminister ?? (() => true);
     this.#mcpServerOwners = options.mcpServerOwners ?? null;
     this.#apiKeys = options.apiKeys ?? null;
+    this.#agentMailKeys = options.agentMailKeys ?? null;
     this.#vaultItems = options.vaultItems ?? null;
     this.#hooks = options.hooks;
     this.#interruptTool = new AgentInterruptTool({
@@ -1035,6 +1044,20 @@ export class OpenBotToolRouter {
             if (API_KEY_TOOLS.has(toolRequest.params.tool)) {
               const result = yield* this.#apiKeyTool(client, toolRequest, toolRequest.params);
               if (result && !toolRequest.signal?.aborted && client.running) client.respond(toolRequest.id, result);
+              return;
+            }
+            if (params.tool === AGENTMAIL_SIGNUP_TOOL || params.tool === AGENTMAIL_LIST_MESSAGES_TOOL) {
+              if (toolRequest.signal?.aborted) return;
+              const agentId = this.#conversation.agentForThread(params.threadId);
+              const result =
+                agentId && !fromSubagent && this.#requestedByPerson(agentId, params.turnId, params.threadId)
+                  ? yield* Effect.uninterruptible(
+                      runAgentMailTool(params.tool, params.arguments, agentId, this.#agentMailKeys),
+                    )
+                  : openBotToolFailure(
+                      "AgentMail tools are available for requests from a person in a private dani-dex chat.",
+                    );
+              if (!toolRequest.signal?.aborted && client.running) client.respond(toolRequest.id, result);
               return;
             }
             if (CREDIT_MEDIA_TOOL_NAMES.has(toolRequest.params.tool)) {

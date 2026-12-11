@@ -206,6 +206,7 @@ import { Cause, Deferred, Effect, Exit, Fiber, Result, Schema, Scope, Semaphore 
 import { AgentMemories } from "./agent/agent-memories";
 import { AgentRemoval, AgentRemovalFailed } from "./agent/agent-removal";
 import { AgentSettingsRefused } from "./agent/agent-settings-refused";
+import type { AgentMailKeyStore } from "./agent/agentmail-tools";
 import type { ApprovalAutomationPolicy } from "./agent/approval-automation";
 import { AttachmentGateway } from "./agent/attachment-gateway";
 import {
@@ -311,12 +312,12 @@ import { buildRuntimeSnapshot } from "./agent/runtime-snapshot";
 import type { ScreenCaptureHost } from "./agent/screen-capture";
 import { SessionSettings } from "./agent/session-settings";
 import { SIDE_QUESTION_CHAT_MESSAGES, sideQuestionPrompt } from "./agent/side-question";
-import { threadToSteerAfterStart } from "./agent/steer-after-start";
 import type { AgentSidebar } from "./agent/sidebar-tools";
 import type { SkillLearner } from "./agent/skill-learning";
 import { routedSkillLine } from "./agent/skill-router";
 import type { SkillRouter } from "./agent/skill-router-service";
 import type { LocalSkillTools } from "./agent/skill-tools";
+import { threadToSteerAfterStart } from "./agent/steer-after-start";
 import {
   agentProviderAccount,
   isRequestTimeout,
@@ -529,6 +530,7 @@ export interface AgentServiceOptions {
   linkWallet?: LinkWallet | null;
   nearWallet?: NearWallet | null;
   agentApiKeys?: AgentApiKeys | null;
+  agentMailKeys?: AgentMailKeyStore | null;
   hostMemory?: HostMemory | null;
   hostTurnLimits?: { turnLimit(): number | "unlimited" | null; agentTaskLimit(): number };
   hostedStorageGb?: () => number | null;
@@ -2260,6 +2262,7 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
       ...(options.mcpServerOwners === undefined ? {} : { mcpServerOwners: options.mcpServerOwners }),
       apiKeys: options.agentApiKeys ?? null,
       vaultItems: options.vaultItems ?? null,
+      agentMailKeys: options.agentMailKeys ?? null,
       codexSubagentParent: (childThreadId) => this.#turn.codexSubagentParent(childThreadId),
       hooks: {
         listAgents: () => this.listAgents(),
@@ -3691,10 +3694,16 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
       .runExclusive(() =>
         Effect.gen({ self: this }, function* () {
           const requested = yield* lifecycleStep("select requested model", () =>
-            creationChoice(input, this.#endpoints.available(), this.#providers.status().providers ?? [], this.#preference(), {
-              developmentDefaults: this.#developmentDefaults,
-              providerAvailable: (provider) => this.#providerAvailable(provider),
-            }),
+            creationChoice(
+              input,
+              this.#endpoints.available(),
+              this.#providers.status().providers ?? [],
+              this.#preference(),
+              {
+                developmentDefaults: this.#developmentDefaults,
+                providerAvailable: (provider) => this.#providerAvailable(provider),
+              },
+            ),
           );
           if (requested) {
             yield* lifecycleStep("check provider switch", () => this.#providers.requireProviderOn(requested.provider));

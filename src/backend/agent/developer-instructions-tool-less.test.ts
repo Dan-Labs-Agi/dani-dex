@@ -87,7 +87,8 @@ describe("a route that carries tools", () => {
   it("uses AgentMail first and saves a new login through the Vault", () => {
     expect(ACCOUNT_SIGNUP_RULE).toContain("start with AgentMail when the user does not name a provider");
     expect(ACCOUNT_SIGNUP_RULE).toContain("needs no phone number");
-    expect(ACCOUNT_SIGNUP_RULE).toContain("connected agentmail MCP tools");
+    expect(ACCOUNT_SIGNUP_RULE).toContain("Call openbot.agentmail_signup");
+    expect(ACCOUNT_SIGNUP_RULE).toContain("Call openbot.agentmail_list_messages");
     expect(ACCOUNT_SIGNUP_RULE).toContain("https://www.agentmail.to");
     expect(ACCOUNT_SIGNUP_RULE).toContain("openbot_browser.save_vault_item kind=login");
     expect(ACCOUNT_SIGNUP_RULE).toContain("fill it with openbot_browser.submit_secret");

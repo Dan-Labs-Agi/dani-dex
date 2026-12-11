@@ -1,2 +1,2 @@
 Agents answer directly and use the approval the user already gave.
-Agents can start email signup with AgentMail or continue with Gmail until Google needs the user.
+Agents can create a receive-only AgentMail inbox and read incoming mail. Gmail signup stops when Google needs the user.
