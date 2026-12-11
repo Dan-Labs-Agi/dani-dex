@@ -80,9 +80,9 @@ it("stops capture before discarding the recording", async () => {
 });
 
 describe("stopTeachDesktop", () => {
-  it("stops the capture before closing the recording and counts the steps", async () => {
+  it("finalizes the recording in one call and counts the steps", async () => {
     const { fake, log } = calls({ state: "capturing", steps: 3 });
     expect(await stopTeachDesktop(fake, "t1")).toEqual({ id: "t1", steps: 3 });
-    expect(log).toEqual(["capture-stop", "stop"]);
+    expect(log).toEqual(["stop"]);
   });
 });

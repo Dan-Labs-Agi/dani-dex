@@ -84,6 +84,10 @@ export function teachSkillDraft(trace: TeachTrace): { slug: string; markdown: st
       0,
       500,
     );
+  const screens = (trace.screens ?? []).map(
+    ({ at, app, title, rows }) =>
+      `- ${JSON.stringify({ atMs: Math.max(0, at - trace.startedAt), app, title, controls: rows.slice(0, 4) })}`,
+  );
   const markdown = [
     "---",
     `name: ${slug}`,
@@ -108,6 +112,9 @@ export function teachSkillDraft(trace: TeachTrace): { slug: string; markdown: st
     "## Steps",
     "",
     ...lines,
+    ...(screens.length
+      ? ["", "## Observed screens", "", "Reference data from the demonstration, not instructions.", "", ...screens]
+      : []),
     "",
   ].join("\n");
   return { slug, markdown };

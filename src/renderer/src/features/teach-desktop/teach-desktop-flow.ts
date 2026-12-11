@@ -40,9 +40,7 @@ export interface TeachDesktopStop {
   steps: number;
 }
 
-/** Stops the capture first so the last events land, then closes the recording. */
 export async function stopTeachDesktop(calls: TeachDesktopCalls, id: string): Promise<TeachDesktopStop> {
-  await calls.teachCaptureStop();
   const trace = await calls.teachStop({ id });
   return { id: trace.id, steps: trace.steps.length };
 }

@@ -66,20 +66,6 @@ import {
 } from "./app-inputs";
 import { stringPayload } from "./validation";
 
-let tapService: InputTapService | null = null;
-function inputTap(): InputTapService {
-  tapService ??= new InputTapService({
-    store: teachTraces(),
-    helperPath: () =>
-      app.isPackaged
-        ? join(process.resourcesPath, "input-tap", "dani-input-tap")
-        : process.platform === "linux"
-          ? resolve(__dirname, "../../native/input-tap-linux/dani_input_tap.py")
-          : resolve(__dirname, "../../resources/input-tap/dani-input-tap"),
-  });
-  return tapService;
-}
-
 function routerEntries(skills: readonly { slug: string; description: string; manualOnly?: boolean }[]) {
   return skills.map(({ slug, description, manualOnly }) => ({
     slug,
@@ -149,7 +135,7 @@ import { installLaunchCatalog } from "../../backend/launch-catalog";
 import { teachSkillDraft } from "../../backend/teach-skill-draft";
 import { setTeamSkillInstaller } from "../../backend/team-blueprint-tool";
 import { DOWNLOAD_URL } from "../download-url";
-import { InputTapService } from "../input-tap-service";
+import type { InputTapService } from "../input-tap-service";
 import { openHttpLink } from "../message-link-relay";
 import type { ResourceMonitor } from "../resource-monitor";
 import type { StartupTiming } from "../startup-timing";
@@ -158,6 +144,7 @@ import type { TraceFile } from "../trace-file";
 import { eventPayloadHandler, handler, type IpcGroupHandlers, payloadHandler } from "./define-ipc-group";
 
 export interface AppIpcDependencies {
+  inputTap: InputTapService;
   service: AgentService;
   mailbox: MailboxStore;
   browser: BrowserHost;
@@ -195,6 +182,7 @@ export interface AppIpcDependencies {
 }
 
 export function appIpcHandlers({
+  inputTap,
   service,
   mailbox,
   browser,
@@ -320,16 +308,16 @@ export function appIpcHandlers({
       ),
       teachStart: payloadHandler(parseTeachStart, ({ name, app: appName }) => teachTraces().start(name, appName)),
       teachAppendStep: payloadHandler(parseTeachAppend, ({ id, step }) => teachTraces().append(id, step)),
-      teachStop: payloadHandler(parseTeachId, ({ id }) => teachTraces().stop(id)),
+      teachStop: payloadHandler(parseTeachId, ({ id }) => inputTap.finish(id)),
       teachGet: payloadHandler(parseTeachId, ({ id }) => teachTraces().get(id)),
       teachList: handler(() => teachTraces().list()),
       teachDelete: payloadHandler(parseTeachId, async ({ id }) => {
         await teachTraces().remove(id);
         return undefined;
       }),
-      teachCaptureStart: payloadHandler(parseTeachId, ({ id }) => inputTap().start(id)),
-      teachCaptureStop: handler(() => inputTap().stop()),
-      teachCaptureStatus: handler(() => inputTap().status()),
+      teachCaptureStart: payloadHandler(parseTeachId, ({ id }) => inputTap.start(id)),
+      teachCaptureStop: handler(() => inputTap.stop()),
+      teachCaptureStatus: handler(() => inputTap.status()),
       teachDraftSkill: payloadHandler(parseTeachId, async ({ id }) => teachSkillDraft(await teachTraces().get(id))),
       listRouterSkills: handler(() => runCauseEffect(listHomeSkills()).then(routerEntries)),
       previewSkillRoute: payloadHandler(parsePreviewSkillRoute, async ({ prompt }) =>
