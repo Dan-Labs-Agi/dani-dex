@@ -139,6 +139,28 @@ async function hostByMachineToken(env: REnv, hostId: string, token: unknown) {
   if (!h?.machine_token_hash || h.machine_token_hash !== (await sha256(token))) return null;
   return h;
 }
+const remoteError = (status: number, code: string, message: string) => json({ error: { code, message } }, status);
+
+export async function sessionAccess(
+  env: { DB: D1Database },
+  hostId: string,
+  uid: string,
+): Promise<{ membershipId: string; role: "owner" | "admin" | "member" } | null> {
+  const host = await env.DB.prepare("SELECT user_id, membership_id FROM remote_hosts WHERE host_id=?")
+    .bind(hostId)
+    .first<any>();
+  if (!host) return null;
+  if (host.user_id === uid) return { membershipId: host.membership_id, role: "owner" };
+  const member = await env.DB.prepare(
+    "SELECT membership_id, role FROM remote_members WHERE host_id=? AND user_id=? AND status='active'",
+  )
+    .bind(hostId, uid)
+    .first<any>()
+    .catch(() => null);
+  if (!member || (member.role !== "admin" && member.role !== "member")) return null;
+  return { membershipId: member.membership_id, role: member.role };
+}
+
 const signalUrl = (hostId: string) =>
   `wss://auth.dani.danlab.dev/v1/signal?host=${encodeURIComponent(hostId.toLowerCase())}`;
 
@@ -507,41 +529,43 @@ export async function handleRemote(
 
   if ((p === "/v2/remote/sessions" || p === "/v2/remote/sessions/") && m === "POST") {
     const b = await body();
-    const h = await env.DB.prepare("SELECT host_id FROM remote_hosts WHERE host_id=? AND user_id=?")
-      .bind(String(b.hostId || "").toLowerCase(), uid)
-      .first<any>();
-    if (!h) return json({ error: "host_not_found" }, 404);
+    const hostId = String(b.hostId || "").toLowerCase();
+    if (!(await sessionAccess(env, hostId, uid)))
+      return remoteError(404, "host_not_found", "This server is not available to you.");
     const id = crypto.randomUUID();
     const exp = Date.now() + SESSION_MS;
     await env.DB.prepare("INSERT INTO remote_sessions(id,host_id,user_id,expires_at) VALUES(?,?,?,?)")
-      .bind(id, h.host_id, uid, exp)
+      .bind(id, hostId, uid, exp)
       .run();
-    return json({ sessionId: id, hostId: h.host_id, expiresAt: exp });
+    return json({ sessionId: id, hostId, expiresAt: exp });
   }
   r = p.match(/^\/v2\/remote\/sessions\/([^/]+)\/(ticket|end)\/?$/);
   if (r && m === "POST") {
     const s = await env.DB.prepare(
-      "SELECT rs.*,h.membership_id,h.auth_epoch FROM remote_sessions rs JOIN remote_hosts h ON h.host_id=rs.host_id WHERE rs.id=? AND rs.user_id=?",
+      "SELECT rs.*,h.auth_epoch FROM remote_sessions rs JOIN remote_hosts h ON h.host_id=rs.host_id WHERE rs.id=? AND rs.user_id=?",
     )
       .bind(r[1], uid)
       .first<any>();
-    if (!s) return json({ error: "session_not_found" }, 404);
+    if (!s) return remoteError(404, "session_not_found", "The remote session was not found.");
     if (r[2] === "end") {
       await env.DB.prepare("UPDATE remote_sessions SET ended=1 WHERE id=?").bind(s.id).run();
       return json({ ok: true });
     }
-    if (s.ended || s.expires_at < Date.now()) return json({ error: "session_ended" }, 410);
+    if (s.ended || s.expires_at < Date.now())
+      return remoteError(403, "session_inactive", "The remote session is not active.");
+    const access = await sessionAccess(env, s.host_id, uid);
+    if (!access) return remoteError(403, "membership_inactive", "You no longer have access to this server.");
     const b = await body();
     if (typeof b.clientPublicKey !== "string" || !b.clientPublicKey)
-      return json({ error: "client_public_key_required" }, 400);
+      return remoteError(400, "client_public_key_required", "The client public key is required.");
     const { jwt, exp } = await signJwt(
       env,
       {
         sessionId: s.id,
         hostId: s.host_id,
         userId: uid,
-        membershipId: s.membership_id,
-        role: "owner",
+        membershipId: access.membershipId,
+        role: access.role,
         authEpoch: s.auth_epoch,
         protocolMinimum: 2,
         protocolMaximum: 2,
