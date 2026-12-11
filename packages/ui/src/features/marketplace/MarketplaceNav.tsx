@@ -1,4 +1,4 @@
-import { Blocks, BookOpen, Bot, Button, TriangleAlert } from "@openbot/ui";
+import { Blocks, BookOpen, Bot, BriefcaseBusiness, Button, TriangleAlert } from "@openbot/ui";
 import { useText } from "@openbot/ui/text";
 import { Dynamic } from "@solidjs/web";
 import { For, Show } from "solid-js";
@@ -12,7 +12,7 @@ import {
   ownedApps,
 } from "./marketplace-view";
 
-const TAB_ICON = { apps: Blocks, agents: Bot, skills: BookOpen } as const;
+const TAB_ICON = { apps: Blocks, agents: Bot, personas: BriefcaseBusiness, skills: BookOpen } as const;
 
 export function MarketplaceNav(props: { scope: MarketplaceScope; lists: BrowseLists }) {
   const { t } = useText();
