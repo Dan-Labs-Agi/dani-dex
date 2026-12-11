@@ -2,7 +2,9 @@ import type { CustomProviderSummary, SaveCustomProviderInput, UpdateCustomProvid
 import { Effect } from "effect";
 
 export const FREE_ROUTE_ENDPOINT_ID = "dani-free";
-export const FREE_ROUTE_MODEL_ID = "dani-auto";
+export const FREE_ROUTE_MODEL_ID = "dani-free-auto";
+/** Dani Two answers under its own id: a model id identifies one model, so the two routes never share one. */
+export const FREE_ROUTE_CLOUD_MODEL_ID = "dani-auto-cloud";
 /** The cloud endpoint is "Dani Two": the keyed cloud API. The first endpoint, "Dani One", is the local proxy. */
 export const FREE_ROUTE_CLOUD_ENDPOINT_ID = "dani-free-cloud";
 export const FREE_ROUTE_SOURCES = ["auto", "opencode", "kilocode", "freeai"] as const;
@@ -28,7 +30,7 @@ export function freeRouteEndpoint(
 ): SaveCustomProviderInput {
   return {
     id: FREE_ROUTE_ENDPOINT_ID,
-    name: "Dani Proxy",
+    name: "Dani One",
     baseUrl: freeRouteUrl(env),
     apiKey: null,
     models: [{ id: FREE_ROUTE_MODEL_ID, name: "Dani One" }],
@@ -42,8 +44,8 @@ export function freeRouteCloudEndpoint(env: NodeJS.ProcessEnv = process.env): Sa
   return {
     ...freeRouteEndpoint("freeai", env),
     id: FREE_ROUTE_CLOUD_ENDPOINT_ID,
-    name: "Dani Proxy",
-    models: [{ id: FREE_ROUTE_MODEL_ID, name: "Dani Two" }],
+    name: "Dani Two",
+    models: [{ id: FREE_ROUTE_CLOUD_MODEL_ID, name: "Dani Two" }],
   };
 }
 
@@ -54,9 +56,9 @@ interface EndpointSaver {
 }
 
 /** The names earlier builds stored. An entry still carrying one of these has never been edited by the user. */
-const OLD_ENDPOINT_NAME = "Dani Free Auto";
+const OLD_ENDPOINT_NAMES: ReadonlySet<string> = new Set(["Dani Free Auto", "Dani Proxy"]);
 /** Real profiles hold the model under either id. */
-const FREE_ROUTE_MODEL_IDS: ReadonlySet<string> = new Set([FREE_ROUTE_MODEL_ID, "dani-free-auto"]);
+const FREE_ROUTE_MODEL_IDS: ReadonlySet<string> = new Set(["dani-auto", FREE_ROUTE_MODEL_ID, FREE_ROUTE_CLOUD_MODEL_ID]);
 
 function oldModelName(endpointId: string) {
   return endpointId === FREE_ROUTE_CLOUD_ENDPOINT_ID ? "Dani 2" : "Dani 1";
@@ -65,8 +67,6 @@ function oldModelName(endpointId: string) {
 function newModelName(endpointId: string) {
   return endpointId === FREE_ROUTE_CLOUD_ENDPOINT_ID ? "Dani Two" : "Dani One";
 }
-
-const NEW_ENDPOINT_NAME = "Dani Proxy";
 
 /**
  * Renames stored Dani entries that still carry an earlier default name. A name or model name the user changed is left
@@ -77,20 +77,24 @@ export function migrateFreeRouteNames(store: EndpointSaver): Effect.Effect<boole
   if (!update) return Effect.succeed(false);
   return Effect.gen(function* () {
     let changed = false;
-    for (const id of [FREE_ROUTE_ENDPOINT_ID, FREE_ROUTE_CLOUD_ENDPOINT_ID]) {
-      const entry = store.list().find((item) => item.id === id);
+    for (const entryId of [FREE_ROUTE_ENDPOINT_ID, FREE_ROUTE_CLOUD_ENDPOINT_ID]) {
+      const entry = store.list().find((item) => item.id === entryId);
       if (!entry) continue;
-      const renameEndpoint = entry.name === OLD_ENDPOINT_NAME;
-      const models = entry.models.map((model) =>
-        FREE_ROUTE_MODEL_IDS.has(model.id) && model.name === oldModelName(id)
-          ? { ...model, name: newModelName(id) }
-          : model,
+      const renameEndpoint = OLD_ENDPOINT_NAMES.has(entry.name);
+      const models = entry.models.map((model) => {
+        const legacy = FREE_ROUTE_MODEL_IDS.has(model.id);
+        // The cloud route gets its own id; the local route keeps the one it has always served.
+        const id = legacy && entryId === FREE_ROUTE_CLOUD_ENDPOINT_ID ? FREE_ROUTE_CLOUD_MODEL_ID : model.id;
+        const name = legacy && model.name === oldModelName(entryId) ? newModelName(entryId) : model.name;
+        return { ...model, id, name };
+      });
+      const renameModel = models.some(
+        (model, index) => model.name !== entry.models[index]?.name || model.id !== entry.models[index]?.id,
       );
-      const renameModel = models.some((model, index) => model.name !== entry.models[index]?.name);
       if (!renameEndpoint && !renameModel) continue;
       yield* update({
-        id,
-        name: renameEndpoint ? NEW_ENDPOINT_NAME : entry.name,
+        id: entryId,
+        name: renameEndpoint ? newModelName(entryId) : entry.name,
         baseUrl: entry.baseUrl,
         models,
         ...(entry.harness ? { harness: entry.harness } : {}),

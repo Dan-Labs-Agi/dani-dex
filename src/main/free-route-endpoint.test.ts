@@ -1,4 +1,5 @@
 import type { CustomProviderSummary, SaveCustomProviderInput } from "@openbot/contracts/ipc";
+import { migratedFreeRouteModelId } from "@openbot/contracts/ipc";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 import { freeRouteCloudEndpoint, freeRouteEndpoint, freeRouteHeaders, freeRouteUrl, seedFreeRouteEndpoint } from "./free-route-endpoint";
@@ -45,7 +46,7 @@ describe("free route endpoint", () => {
     expect(store.saved[0]).toMatchObject({
       id: "dani-free",
       baseUrl: "http://127.0.0.1:4187/v1",
-      models: [{ id: "dani-auto" }],
+      models: [{ id: "dani-free-auto" }],
       harness: "hermes",
       headers: [],
     });
@@ -63,10 +64,32 @@ describe("free route endpoint", () => {
     expect(store.saved).toEqual([]);
   });
 
+  it("gives every endpoint its own id and every route its own model id", async () => {
+    const store = fakeStore();
+    await Effect.runPromise(seedFreeRouteEndpoint(store, "auto", {}));
+    const endpointIds = store.saved.map((entry) => entry.id);
+    const modelIds = store.saved.flatMap((entry) => entry.models.map((model) => model.id));
+    expect(new Set(endpointIds).size).toBe(endpointIds.length);
+    expect(new Set(modelIds).size).toBe(modelIds.length);
+    expect(modelIds).toEqual(["dani-free-auto", "dani-auto-cloud"]);
+  });
+
+  it("moves a stored cloud model onto its own id and leaves the local one alone", async () => {
+    const store = liveStore([
+      summary({ id: "dani-free", models: [{ id: "dani-auto", name: "Dani One" }] }),
+      summary({ id: "dani-free-cloud", models: [{ id: "dani-auto", name: "Dani Two" }] }),
+    ]);
+    await Effect.runPromise(seedFreeRouteEndpoint(store, "auto", {}));
+    expect(store.list().find((row) => row.id === "dani-free-cloud")?.models).toEqual([
+      { id: "dani-auto-cloud", name: "Dani Two" },
+    ]);
+    expect(store.list().find((row) => row.id === "dani-free")?.models).toEqual([{ id: "dani-auto", name: "Dani One" }]);
+  });
+
   it("Dani Two pins the cloud source with a header and shares the proxy url", () => {
     const cloud = freeRouteCloudEndpoint({});
     expect(cloud.headers).toEqual([{ name: "x-dani-free-source-freeai", value: "1" }]);
-    expect(cloud.models).toEqual([{ id: "dani-auto", name: "Dani Two" }]);
+    expect(cloud.models).toEqual([{ id: "dani-auto-cloud", name: "Dani Two" }]);
     expect(cloud.baseUrl).toBe(freeRouteEndpoint("auto", {}).baseUrl);
   });
 
@@ -97,7 +120,16 @@ describe("free route endpoint", () => {
     expect(await Effect.runPromise(seedFreeRouteEndpoint(store, "auto", {}))).toBe(true);
     expect(store.list().map((row) => row.id).sort()).toEqual(["dani-free", "dani-free-cloud"]);
     const names = store.list().map((row) => `${row.name}/${row.models[0]?.name}`).sort();
-    expect(names).toEqual(["Dani Proxy/Dani One", "Dani Proxy/Dani Two"]);
+    expect(names).toEqual(["Dani One/Dani One", "Dani Two/Dani Two"]);
+  });
+
+  it("rewrites a stored agent selection that carries a legacy model id", () => {
+    expect(migratedFreeRouteModelId("dani-free-cloud", "dani-free-auto")).toBe("dani-auto-cloud");
+    expect(migratedFreeRouteModelId("dani-free-cloud", "dani-auto")).toBe("dani-auto-cloud");
+    expect(migratedFreeRouteModelId("dani-free", "dani-auto")).toBe("dani-free-auto");
+    expect(migratedFreeRouteModelId("dani-free", "dani-free-auto")).toBeNull();
+    expect(migratedFreeRouteModelId("dani-free-cloud", "dani-auto-cloud")).toBeNull();
+    expect(migratedFreeRouteModelId("someone-else", "dani-auto")).toBeNull();
   });
 
   it("running again changes nothing", async () => {
@@ -121,7 +153,7 @@ describe("free route endpoint", () => {
     const store = liveStore([stored]);
     await Effect.runPromise(seedFreeRouteEndpoint(store, "auto", {}));
     const one = store.list().find((row) => row.id === "dani-free");
-    expect(one?.name).toBe("Dani Proxy");
+    expect(one?.name).toBe("Dani One");
     expect(one?.models).toEqual([{ id: "dani-free-auto", name: "Dani One" }]);
   });
 });
