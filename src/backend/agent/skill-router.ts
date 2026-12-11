@@ -73,6 +73,71 @@ const STOP = new Set(
   ).split(" "),
 );
 
+/**
+ * The shapes people use to ask about the assistant itself: what it can do, which model answers, who it is.
+ * None of them is a job for a skill, and a skill picked for one of them makes the answer about the skill:
+ * "list your capabilities in one line" came back as an investor pitch coach. A closed list, because these
+ * are the phrasings people actually use, not a subject to guess at.
+ */
+const SELF_REFERENCE = [
+  /\bwhat (?:can|could|do) you (?:do|help(?: with)?|offer)\b/u,
+  /\bwhat do you do\b/u,
+  /\bwhat are you(?:\?|$)/u,
+  /\bwho are you\b/u,
+  /\byour (?:capabilit\w*|abilit\w*|features)\b/u,
+  /\b(?:which|what) model\b/u,
+  /\bwhat(?:'s| is) your name\b/u,
+] as const;
+
+/**
+ * What is left of a self-reference prompt once the question about the assistant is taken out: words about the
+ * shape of the answer, never about work. Stems, because `tokens` stems. A prompt that still names work after
+ * the question is removed is a real request that mentions the assistant, so it keeps routing.
+ */
+const SELF_FILLER = new Set([
+  "list",
+  "one",
+  "line",
+  "short",
+  "sentenc",
+  "word",
+  "singl",
+  "brief",
+  "bullet",
+  "answer",
+  "messag",
+  "exact",
+  "actual",
+  "underlying",
+  "current",
+  "dani",
+  "bot",
+  "yourself",
+  "self",
+  "tell",
+  "runn",
+  "us",
+  "right",
+  "now",
+  "currently",
+  "today",
+  "here",
+  "exactly",
+  "really",
+]);
+
+/**
+ * True when the prompt only asks about the assistant itself. "What can you do on my investor call" is not
+ * one: taking the question out leaves "on my investor call", which names work.
+ */
+function asksAboutItself(prompt: string): boolean {
+  const text = prompt.toLowerCase();
+  if (!SELF_REFERENCE.some((pattern) => pattern.test(text))) return false;
+  let rest = text;
+  for (const pattern of SELF_REFERENCE) rest = rest.replace(new RegExp(pattern.source, "gu"), " ");
+  return tokens(rest).every((term) => SELF_FILLER.has(term));
+}
+
 export function stem(word: string): string {
   let w = word;
   if (w.length > 4 && w.endsWith("ies")) w = `${w.slice(0, -3)}y`;
@@ -142,6 +207,9 @@ export function routeSkill(index: RouterIndex, prompt: string, options: RouterOp
   const limit = options.limit ?? DEFAULT_LIMIT;
   const query = [...new Set(tokens(prompt))];
   if (!query.length || !index.docs.length) return { chosen: null, candidates: [], declined: "empty" };
+  // A question about the assistant is answered from what the assistant is, not from a skill. A skill's
+  // description carries enough generic words to win one of these, and the answer then describes the skill.
+  if (asksAboutItself(prompt)) return { chosen: null, candidates: [], declined: "no-match" };
   const total = index.docs.length;
   const scored: RouterCandidate[] = [];
   for (const doc of index.docs) {

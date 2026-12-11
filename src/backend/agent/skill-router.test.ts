@@ -127,3 +127,25 @@ describe("skill router on the launch catalog", () => {
       expect(routeSkill(index, prompt).chosen).toBeNull();
   });
 });
+
+// A question about the assistant itself is not a skill's job. On build five every one of these routed to
+// seed-coach, and the routed turn made the model answer about the skill ("Pitch Coach: drills investor
+// questions…") or spend the whole reply on the router's file-read instruction ("Reading the skill file now.").
+describe("skill router on questions about the assistant itself", () => {
+  it.each([
+    "List your capabilities in one line.",
+    "Which model is answering this message?",
+    "What model are you running on right now?",
+    "What can you do?",
+    "Who are you?",
+    "What are your capabilities?",
+    "Tell me your features in one sentence.",
+  ])("routes %j to no skill", (prompt) => {
+    expect(routeSkill(index, prompt).chosen).toBeNull();
+  });
+
+  it("still routes a request that names work, even when it mentions the assistant", () => {
+    expect(pick("prep me for the investor call with maya chen")).toBe("seed-coach");
+    expect(pick("what can you do on my investor call, drill me on the hard questions")).toBe("seed-coach");
+  });
+});
