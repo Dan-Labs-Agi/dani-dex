@@ -22,10 +22,16 @@ const ROUTER_MODEL_ID = "dani-auto";
 /** The models the app offers on this route. */
 const HOSTED_FREE_MODELS = [
   { id: ROUTER_MODEL_ID, name: "Dani Auto" },
+  // The id the app stores for Model 1. A harness that lists this endpoint has to see it, or the app's own
+  // model is missing from the catalog and the turn gets handed to another provider.
+  { id: "dani-free-auto", name: "Dani One" },
   { id: "dani-free", name: "Dani Free" },
   { id: "dani-free-fast", name: "Dani Free Fast" },
   { id: "dani-auto-cloud", name: "Dani Two" },
 ] as const;
+
+/** Answers the harness's context-length probe, so it uses this instead of defaulting and logging probe-down. */
+const MODEL_CONTEXT_LENGTH = 128_000;
 
 /** The app's Dani Two endpoint carries this header to ask the proxy for the keyed cloud pool. */
 const CLOUD_SOURCE_HEADER = "x-dani-free-source-freeai";
@@ -125,7 +131,7 @@ export interface HostedFreeChatOptions {
 export async function askHostedFreeChat(
   messages: unknown,
   options: HostedFreeChatOptions,
-): Promise<{ text: string } | { signedOut: true } | { busy: true }> {
+): Promise<{ text: string } | { signedOut: true } | { authFailed: true } | { busy: true }> {
   const token = options.token();
   if (!token) return { signedOut: true };
   const turns = hostedFreeChatTurns(messages);
@@ -140,6 +146,12 @@ export async function askHostedFreeChat(
       body: JSON.stringify(options.model ? { messages: turns, model: options.model } : { messages: turns }),
       signal: AbortSignal.timeout(options.timeoutMs ?? ATTEMPT_MS),
     });
+    if (response.status === 401 || response.status === 403) {
+      // An expired session is something the person can fix. Reporting it as congestion made the app
+      // treat it as transient and quietly answer from another provider instead.
+      logger.warn("The hosted free chat rejected the account session.", { status: response.status });
+      return { authFailed: true };
+    }
     if (!response.ok) {
       logger.warn("The hosted free chat did not answer.", { status: response.status });
       return { busy: true };
@@ -194,7 +206,13 @@ export async function startDaniHostedProxy(
     if (request.method === "GET" && (url === "/v1/models" || url === "/models")) {
       reply(200, {
         object: "list",
-        data: HOSTED_FREE_MODELS.map((model) => ({ id: model.id, object: "model", owned_by: "dani" })),
+        data: HOSTED_FREE_MODELS.map((model) => ({
+          id: model.id,
+          object: "model",
+          owned_by: "dani",
+          context_length: MODEL_CONTEXT_LENGTH,
+          max_context_length: MODEL_CONTEXT_LENGTH,
+        })),
       });
       return;
     }
@@ -229,6 +247,10 @@ export async function startDaniHostedProxy(
       });
       if ("signedOut" in result) {
         reply(401, { error: { message: "Sign in to dani-dex to use this model." } });
+        return;
+      }
+      if ("authFailed" in result) {
+        reply(401, { error: { message: "Your Dani sign-in has expired. Sign in again to use this model." } });
         return;
       }
       if ("busy" in result) {

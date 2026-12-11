@@ -18,6 +18,7 @@ import {
   savedCustomModelId,
 } from "@openbot/contracts/ipc";
 import { sourceText } from "@openbot/i18n/source";
+import { endpointOfAgentModel } from "./default-model";
 import { Effect, Exit, Schema, Semaphore } from "effect";
 import type { AgentProvider } from "../agent-client";
 import { type AgentStore, DEFAULT_AGENT_PROVIDER } from "../agent-store";
@@ -645,8 +646,10 @@ function listedModelIds(endpointId: string, harness: CustomProviderHarness, mode
 }
 
 function endpointOfModel(model: string): string | null {
-  const separator = model.indexOf("/");
-  return separator > 0 ? model.slice(0, separator) : null;
+  // Two forms reach here: the agent stores "custom:<endpoint>:<model>" and a catalog lists
+  // "<endpoint>/<model>". Reading only the slash form left the endpoint unknown, so the guard below
+  // never fired and an unavailable Dani route was replaced by a model from another provider.
+  return endpointOfAgentModel(model);
 }
 
 function isCustomAgentDefaultModel(model: string): boolean {

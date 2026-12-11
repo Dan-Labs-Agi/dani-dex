@@ -81,6 +81,7 @@ describe("startDaniHostedProxy", () => {
       const models = await (await fetch(`${proxy.baseUrl}/models`)).json();
       expect(models.data.map((model: { id: string }) => model.id)).toEqual([
         "dani-auto",
+        "dani-free-auto",
         "dani-free",
         "dani-free-fast",
         "dani-auto-cloud",
