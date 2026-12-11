@@ -59,10 +59,11 @@ describe("a route that cannot carry tools", () => {
     expect(TOOL_LESS_ROUTE_RULE.length).toBeGreaterThan(20);
     expect(toolLess).toContain(TOOL_LESS_ROUTE_RULE);
     expect(TOOL_LESS_ROUTE_RULE).toMatch(
-      /^Do the useful work directly: give the draft, analysis, or next step first\./u,
+      /^Start with something ready to use: the exact message, a draft email, concrete steps, or a command\./u,
     );
     expect(TOOL_LESS_ROUTE_RULE).toMatch(/This route carries no tools.*Never claim you took an action/u);
-    expect(toolLess.split("\n")[1]).toBe(NO_REFUSAL_RULE);
+    expect(toolLess.split("\n")[1]).toBe(TOOL_LESS_ROUTE_RULE);
+    expect(toolLess).not.toContain(NO_REFUSAL_RULE);
     expect(toolLess).not.toContain(ACCOUNT_SIGNUP_RULE);
   });
 

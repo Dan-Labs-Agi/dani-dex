@@ -38,7 +38,11 @@ function toolGateway(): Record<string, unknown>[] {
       return new Response(
         JSON.stringify({
           choices: [
-            { index: 0, message: { role: "assistant", content: null, tool_calls: [CALL] }, finish_reason: "tool_calls" },
+            {
+              index: 0,
+              message: { role: "assistant", content: null, tool_calls: [CALL] },
+              finish_reason: "tool_calls",
+            },
           ],
         }),
         { status: 200 },
@@ -107,5 +111,20 @@ describe("freeChat with tools", () => {
     const body = await (await ask({ messages: [{ role: "user", content: "hi" }] })).json();
     expect(body).toEqual({ text: "Hello." });
     expect(calls[0]?.tools).toBeUndefined();
+    expect(calls[0]?.messages).toEqual([
+      { role: "system", content: "You are Dani, a helpful assistant. Keep answers clear and short." },
+      { role: "user", content: "hi" },
+    ]);
+    await ask({
+      messages: [
+        { role: "system", content: "Start with the draft." },
+        { role: "user", content: "Draft an email." },
+      ],
+    });
+    expect(calls[1]?.tools).toBeUndefined();
+    expect(calls[1]?.messages).toEqual([
+      { role: "system", content: "Start with the draft." },
+      { role: "user", content: "Draft an email." },
+    ]);
   });
 });
