@@ -261,3 +261,94 @@ describe("startDaniHostedProxy", () => {
     }
   });
 });
+
+describe("tools on the hosted route", () => {
+  const TOOLS = [
+    {
+      type: "function",
+      function: {
+        name: "get_app_version",
+        description: "Read the installed app's version.",
+        parameters: { type: "object", properties: {} },
+      },
+    },
+  ];
+  const CALL = { id: "call_1", type: "function", function: { name: "get_app_version", arguments: "{}" } };
+
+  it("sends the schema to the endpoint and answers with the call it made", async () => {
+    const sent: Record<string, unknown>[] = [];
+    const result = await askHostedFreeChat(
+      [
+        { role: "system", content: "You are Dani, a desktop agent." },
+        { role: "user", content: "Which version is installed?" },
+      ],
+      {
+        token: () => "session-token",
+        model: "dani-free",
+        tools: TOOLS,
+        toolChoice: "auto",
+        fetchImpl: (async (_url: string, init: { body?: string }) => {
+          sent.push(JSON.parse(String(init.body)) as Record<string, unknown>);
+          return new Response(
+            JSON.stringify({ text: "", model: "dani-free", finish_reason: "tool_calls", tool_calls: [CALL] }),
+            { status: 200 },
+          );
+        }) as unknown as typeof fetch,
+      },
+    );
+    expect(sent[0]?.tools).toEqual(TOOLS);
+    expect(sent[0]?.tool_choice).toBe("auto");
+    expect((sent[0]?.messages as { role: string }[])[0]).toEqual({ role: "system", content: "You are Dani, a desktop agent." });
+    expect(result).toEqual({ text: "", toolCalls: [CALL] });
+  });
+
+  it("drops the route's system prompt when the route carries no tools", async () => {
+    const sent: Record<string, unknown>[] = [];
+    await askHostedFreeChat([{ role: "system", content: "You are Dani." }, { role: "user", content: "Hello." }], {
+      token: () => "session-token",
+      fetchImpl: (async (_url: string, init: { body?: string }) => {
+        sent.push(JSON.parse(String(init.body)) as Record<string, unknown>);
+        return new Response(JSON.stringify({ text: "Hi." }), { status: 200 });
+      }) as unknown as typeof fetch,
+    });
+    expect(sent[0]?.messages).toEqual([{ role: "user", content: "Hello." }]);
+  });
+
+  it("keeps a tool result with the assistant turn that asked for it", () => {
+    const longArguments = "y".repeat(4_000);
+    const turns = hostedFreeChatTurns([
+      { role: "user", content: "x".repeat(100) },
+      {
+        role: "assistant",
+        content: "",
+        tool_calls: [
+          { id: "a", type: "function", function: { name: "first", arguments: longArguments } },
+          { id: "b", type: "function", function: { name: "second", arguments: longArguments } },
+        ],
+      },
+      { role: "tool", tool_call_id: "a", content: "z".repeat(4_000) },
+      { role: "tool", tool_call_id: "b", content: "z".repeat(4_000) },
+    ]);
+    expect(turns[0]?.role).toBe("assistant");
+    expect(turns).toHaveLength(3);
+  });
+
+  it("refuses a tool set it cannot forward instead of sending half of it", async () => {
+    const proxy = await startDaniHostedProxy({ token: () => "session-token", port: 0 });
+    expect(proxy).not.toBeNull();
+    if (!proxy) return;
+    try {
+      const response = await fetch(`${proxy.baseUrl}/chat/completions`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          messages: [{ role: "user", content: "hi" }],
+          tools: [{ type: "function", function: { name: "" } }],
+        }),
+      });
+      expect(response.status).toBe(400);
+    } finally {
+      await proxy.close();
+    }
+  });
+});
