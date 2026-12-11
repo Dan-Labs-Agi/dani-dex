@@ -86,6 +86,13 @@ export function decodeVoid(value: unknown): undefined {
   return undefined;
 }
 
+/** The invitation-email endpoint answers {ok:true} on success; anything else is a real failure. */
+export function decodeTeamInviteEmailReceipt(value: unknown): undefined {
+  if (value === undefined || value === null) return undefined;
+  if (typeof value === "object" && (value as { ok?: unknown }).ok === true) return undefined;
+  throw new Error("The account service did not confirm the invitation email.");
+}
+
 export function decodeRecordHealth(value: unknown): DynamicRecord {
   return decodeRecord(value, "health response");
 }

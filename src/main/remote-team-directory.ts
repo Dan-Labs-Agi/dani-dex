@@ -1,4 +1,4 @@
-import { createInviteUrl, selfHostedApiOrigin } from "@openbot/contracts/invite-links";
+import { createInviteUrl, isValidRemoteApiUrl, selfHostedApiOrigin } from "@openbot/contracts/invite-links";
 import type {
   InviteSummary,
   TeamInviteSummary,
@@ -43,6 +43,7 @@ export interface RemoteTeamDirectoryOptions {
   transport: RemoteControlPlaneTransport | null;
   isRegisteredThisComputer: (serverId: string) => boolean;
   allowLocalDevelopmentApiUrl: boolean;
+  accountApiUrl: string;
   sendInviteEmail: (input: {
     email: string;
     serverName: string;
@@ -57,6 +58,7 @@ export class RemoteTeamDirectory {
   readonly #transport: RemoteControlPlaneTransport | null;
   readonly #isRegisteredThisComputer: RemoteTeamDirectoryOptions["isRegisteredThisComputer"];
   readonly #allowLocalDevelopmentApiUrl: boolean;
+  readonly #accountApiUrl: string;
   readonly #sendInviteEmail: RemoteTeamDirectoryOptions["sendInviteEmail"];
 
   constructor(options: RemoteTeamDirectoryOptions) {
@@ -65,6 +67,7 @@ export class RemoteTeamDirectory {
     this.#transport = options.transport;
     this.#isRegisteredThisComputer = options.isRegisteredThisComputer;
     this.#allowLocalDevelopmentApiUrl = options.allowLocalDevelopmentApiUrl;
+    this.#accountApiUrl = options.accountApiUrl;
     this.#sendInviteEmail = options.sendInviteEmail;
   }
 
@@ -191,6 +194,29 @@ export class RemoteTeamDirectory {
           return yield* new RemoteWorkflowError({
             cause: new Error(sourceText("error.remote.selfHostedInviteNoEmail")),
           });
+        // The invitation link has to resolve for the person who receives it. A server hosted on
+        // this computer answers only on loopback, so its link is built against the account service
+        // instead, and the link is proven buildable before the host creates any invitation.
+        const linkApiUrl = isValidRemoteApiUrl(transport.controlPlaneUrl, {
+          allowLocalDevelopmentApiUrl: this.#allowLocalDevelopmentApiUrl,
+          selfHostedApiOrigin: selfHostedApiOrigin(transport.controlPlaneUrl),
+        })
+          ? transport.controlPlaneUrl
+          : this.#accountApiUrl;
+        const linkOptions = {
+          allowLocalDevelopmentApiUrl: this.#allowLocalDevelopmentApiUrl,
+          selfHostedApiOrigin: selfHostedApiOrigin(linkApiUrl),
+        };
+        if (!isValidRemoteApiUrl(linkApiUrl, linkOptions))
+          return yield* new RemoteWorkflowError({
+            cause: new Error(sourceText("error.host.publishBeforeInvite")),
+          });
+        yield* remoteDecode(() =>
+          createInviteUrl(
+            { apiUrl: linkApiUrl, serverId, fingerprint: server.fingerprint, token: "x".repeat(32) },
+            linkOptions,
+          ),
+        );
         const invite = yield* transport.createInvite(serverId, input);
         const result: InviteSummary = yield* remoteDecode(() => ({
           id: invite.inviteId,
@@ -202,15 +228,12 @@ export class RemoteTeamDirectory {
           useCount: invite.useCount,
           inviteUrl: createInviteUrl(
             {
-              apiUrl: transport.controlPlaneUrl,
+              apiUrl: linkApiUrl,
               serverId,
               fingerprint: server.fingerprint,
               token: invite.token,
             },
-            {
-              allowLocalDevelopmentApiUrl: this.#allowLocalDevelopmentApiUrl,
-              selfHostedApiOrigin: selfHostedApiOrigin(transport.controlPlaneUrl),
-            },
+            linkOptions,
           ),
         }));
         const email = input.email;

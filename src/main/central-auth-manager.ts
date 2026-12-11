@@ -89,6 +89,7 @@ import {
   decodeRemoteMembers,
   decodeSessionResponse,
   decodeTicketResponse,
+  decodeTeamInviteEmailReceipt,
   decodeVoid,
   type RegisteredRemoteHost,
   type RemoteHostSummary,
@@ -1717,7 +1718,7 @@ export class CentralAuthManager extends EventEmitter<CentralAuthEvents> {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(input),
         },
-        decodeVoid,
+        decodeTeamInviteEmailReceipt,
       );
     },
     (operation) => this.#owned(operation),
