@@ -4146,10 +4146,16 @@ try {
       8: null,
       9: null,
     };
+    // A peer that has no name for Dani's own provider is shown codex rather than losing the agent
+    // (provider-visibility standsInForHermes), so those two are never in the hidden list.
+    const standsIn = ["dani", "hermes"];
     const hiddenRows = Object.entries(known).map(([protocol, names]) => ({
       protocol: Number(protocol),
       hidden: hiddenBy(Number(protocol)),
-      expected: names === null ? [] : AGENT_PROVIDERS.filter((provider) => !names.includes(provider)),
+      expected:
+        names === null
+          ? []
+          : AGENT_PROVIDERS.filter((provider) => !names.includes(provider) && !standsIn.includes(provider)),
     }));
     check(
       "the frozen provider lists hide each provider that a protocol below 8 does not know, and protocol 8 hides none",
