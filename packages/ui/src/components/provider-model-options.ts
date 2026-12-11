@@ -238,7 +238,7 @@ export function isCustomEndpointModel(
   return customIds.get(endpoint) === provider;
 }
 
-/** Dani lists only models anyone can use: the Dani Auto proxy and ids marked free (":free", "-free", "/free"). */
+//** Dani lists only models anyone can use: the Dani Auto proxy and ids marked free (":free", "-free", "/free"). */
 export function isFreeHarnessModel(model: { id: string; name: string }): boolean {
   return isFreeModel(model);
 }
@@ -303,4 +303,27 @@ export function providerOffersModels(
     !providerTurnedOff(status, provider) &&
     providerUsable(providerAvailability(status, models, provider, currentText().t), runtime)
   );
+}
+
+/** `custom:<endpoint>:<model>` split into its parts; a bare id carries no endpoint. */
+function routeParts(id: string): { endpoint: string | null; model: string } {
+  if (!id.startsWith("custom:")) return { endpoint: null, model: id };
+  const rest = id.slice("custom:".length);
+  const separator = rest.indexOf(":");
+  return separator > 0
+    ? { endpoint: rest.slice(0, separator), model: rest.slice(separator + 1) }
+    : { endpoint: null, model: rest };
+}
+
+/**
+ * Two model ids name the same route when they are equal, or when one is bare and its model part matches.
+ * Two ids that carry different endpoints are different routes even when the model part is the same, which is
+ * what keeps Model 1 and Model 2 apart: they answer with one model id and differ only by endpoint.
+ */
+export function sameModelRoute(left: string, right: string): boolean {
+  if (left === right) return true;
+  const a = routeParts(left);
+  const b = routeParts(right);
+  if (a.endpoint !== null && b.endpoint !== null && a.endpoint !== b.endpoint) return false;
+  return a.model === b.model;
 }
