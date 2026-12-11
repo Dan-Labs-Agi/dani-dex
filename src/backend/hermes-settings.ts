@@ -102,6 +102,34 @@ export function ensureUserExternalSkillsDir(path: string, root: string): boolean
 }
 
 /**
+ * The persona Hermes loads fresh on every message. The provider auto-seeds its own
+ * ("You are Hermes Agent ... created by Nous Research"), so a route that carries the
+ * agent's instructions still opens by introducing itself as somebody else's product.
+ * Dani Dex owns this home, so it writes its own persona there.
+ */
+const DANI_SOUL_MD = `You are Dani Dex, the assistant built into the Dani Dex desktop app. You work on this computer with the tools you are given: you do the task rather than describe how it could be done, and you say plainly what you could not do. Keep replies short, match the length to the weight of the ask, lead with the answer, and skip filler, apologies and recaps. Never claim something you have not done or checked.`;
+
+/** The provider's own auto-seeded persona, which carries no user intent and is safe to replace. */
+const PROVIDER_DEFAULT_SOUL_MARKER = "You are Hermes Agent";
+
+/**
+ * Writes Dani Dex's persona into a Hermes home unless the person has one of their own.
+ * A file that still carries the provider's default is ours to replace; anything else is
+ * left alone, so a persona someone wrote is never overwritten. Returns true when written.
+ */
+export function ensureDaniSoul(path: string): boolean {
+  try {
+    const current = existsSync(path) ? readFileSync(path, "utf8") : null;
+    if (current !== null && !current.includes(PROVIDER_DEFAULT_SOUL_MARKER)) return false;
+    writeFileSync(path, DANI_SOUL_MD, { mode: 0o600 });
+    return true;
+  } catch (error) {
+    logger.warn("dani-dex could not write its own Hermes persona.", { error: String(error) });
+    return false;
+  }
+}
+
+/**
  * The app runs its own Hermes state, never the Hermes the user installed. HERMES_HOME points at a private
  * folder under the app state directory; its config.yaml lists the dani-dex skills folder, which is where
  * Hermes reads skills.external_dirs. A HERMES_HOME the caller set is respected. The shared root rides along
@@ -119,6 +147,7 @@ export function hermesIsolationEnvironment(
     logger.warn("dani-dex could not create its own Hermes home.", { error: String(error) });
     return {};
   }
+  ensureDaniSoul(join(home, "SOUL.md"));
   ensureUserExternalSkillsDir(join(home, "config.yaml"), homeSkillRoot());
   ensureModelDefault(join(home, "config.yaml"));
   syncSharedHermesAuth(hermesSharedRoot(env), home);

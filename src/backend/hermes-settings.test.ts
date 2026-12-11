@@ -3,6 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
+  ensureDaniSoul,
   ensureUserExternalSkillsDir,
   hermesIsolationEnvironment,
   hermesSettingsEnvironment,
@@ -111,5 +112,46 @@ describe("hermesSettingsEnvironment endpoints", () => {
     expect(content).toContain("api_key: k-1");
     const without = hermesSettingsEnvironment({ HERMES_HOME: home }, state, []);
     expect(without.HERMES_MANAGED_DIR).not.toBe(folder);
+  });
+});
+
+describe("ensureDaniSoul", () => {
+  it("replaces the provider's own persona with Dani Dex's", () => {
+    const path = join(mkdtempSync(join(tmpdir(), "hermes-soul-")), "SOUL.md");
+    writeFileSync(path, "You are Hermes Agent, built by Nous Research. Be direct.");
+    expect(ensureDaniSoul(path)).toBe(true);
+    const written = readFileSync(path, "utf8");
+    expect(written.startsWith("You are Dani Dex")).toBe(true);
+    expect(written).not.toContain("Hermes");
+    expect(written).not.toContain("Nous");
+  });
+
+  it("writes a persona when the home has none", () => {
+    const path = join(mkdtempSync(join(tmpdir(), "hermes-soul-")), "SOUL.md");
+    expect(ensureDaniSoul(path)).toBe(true);
+    expect(readFileSync(path, "utf8")).toContain("Dani Dex");
+  });
+
+  it("leaves a persona the person wrote alone", () => {
+    const path = join(mkdtempSync(join(tmpdir(), "hermes-soul-")), "SOUL.md");
+    writeFileSync(path, "You are my own assistant. Talk like a ship's captain.");
+    expect(ensureDaniSoul(path)).toBe(false);
+    expect(readFileSync(path, "utf8")).toContain("ship's captain");
+  });
+});
+
+describe("hermesIsolationEnvironment and the persona", () => {
+  it("seeds Dani Dex's persona, then keeps a persona the person wrote when provisioning runs again", () => {
+    const directory = mkdtempSync(join(tmpdir(), "hermes-home-"));
+    hermesIsolationEnvironment({}, directory);
+    const soul = join(directory, "hermes-home", "SOUL.md");
+    expect(readFileSync(soul, "utf8")).toContain("Dani Dex");
+
+    // The clobber case: someone writes their own persona, then the app starts again.
+    writeFileSync(soul, "You are my own assistant. Talk like a ship's captain.");
+    hermesIsolationEnvironment({}, directory);
+    const after = readFileSync(soul, "utf8");
+    expect(after).toContain("ship's captain");
+    expect(after).not.toContain("Dani Dex");
   });
 });
