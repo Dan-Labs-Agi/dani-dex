@@ -1,0 +1,130 @@
+name: Mac dmg preview
+
+# Builds the two Mac dmgs from a named commit and puts them on the download host under a preview
+# key, so a build can be handed over without touching the public download keys or the update feed.
+# The two build jobs below are copied from desktop-release-direct.yml; the only difference is that
+# there is no publish job and no feed write.
+#
+# Trigger: by hand. Input app_sha is the commit the app is built from; the checkout must equal it
+# apart from this workflow file, which the first step proves.
+on:
+  workflow_dispatch:
+    inputs:
+      app_sha:
+        description: The commit the app is built from (full sha)
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+env:
+  CI: "1"
+  R2_ACCOUNT_ID: a2f714474bf94011597fd5cd1a92b56b
+  R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+  R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+  CSC_IDENTITY_AUTO_DISCOVERY: "false"
+  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+jobs:
+  mac-build:
+    name: Mac ${{ matrix.arch }} build
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: arm64
+            runner: macos-15
+            machine: arm64
+          - arch: x64
+            runner: macos-15-intel
+            machine: x86_64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 90
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Prove the checkout is the named commit apart from this workflow
+        run: |
+          set -euo pipefail
+          APP="${{ inputs.app_sha }}"
+          git cat-file -e "$APP^{commit}"
+          CHANGED=$(git diff --name-only "$APP" HEAD -- . ':!.github/workflows/mac-preview.yml')
+          if [ -n "$CHANGED" ]; then
+            echo "The checkout differs from $APP in files other than this workflow:"
+            echo "$CHANGED"
+            exit 1
+          fi
+          echo "Built from $APP"
+
+      - name: Set up Bun and Node
+        uses: ./.github/actions/setup-bun
+
+      - name: Typecheck before packaging
+        run: bun run typecheck:node
+
+      - name: Build the app and package the dmg
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = "${{ matrix.machine }}"
+          bun run voice:prepare-runtime
+          bun run prepare:remote-desktop-runtime
+          bun run verify:remote-desktop-runtime
+          bun run prepare:cua-driver
+          bun run build
+          bunx electron-builder --mac dmg zip --${{ matrix.arch }} --config.mac.identity=null --config.mac.notarize=false --publish never
+          ls -la dist/*.dmg dist/*.zip dist/latest-mac.yml
+
+      - name: Check the app has this architecture's parts
+        run: |
+          set -euo pipefail
+          APP=$(ls -d dist/mac*/*.app | head -1)
+          R="$APP/Contents/Resources"
+          test -x "$R/cua-driver/darwin/${{ matrix.arch }}/cua-driver"
+          test -d "$R/remote-desktop-runtime/darwin/${{ matrix.arch }}"
+          OTHER=$([ "${{ matrix.arch }}" = x64 ] && echo arm64 || echo x64)
+          test ! -e "$R/cua-driver/darwin/$OTHER"
+
+      - name: Upload the preview dmg
+        run: |
+          set -euo pipefail
+          python3 -m pip install --quiet --break-system-packages boto3
+          python3 - "${{ inputs.app_sha }}" "${{ matrix.arch }}" <<'PY'
+          import hashlib, os, sys, glob
+          import boto3
+
+          sha, arch = sys.argv[1], sys.argv[2]
+          dmg = glob.glob("dist/*.dmg")
+          assert len(dmg) == 1, dmg
+          path = dmg[0]
+          key = f"desktop/preview/Dani-Dex-{sha[:12]}-{arch}.dmg"
+          s3 = boto3.client(
+              "s3",
+              endpoint_url=f"https://{os.environ['R2_ACCOUNT_ID']}.r2.cloudflarestorage.com",
+              aws_access_key_id=os.environ["R2_ACCESS_KEY_ID"],
+              aws_secret_access_key=os.environ["R2_SECRET_ACCESS_KEY"],
+              region_name="auto",
+          )
+          digest = hashlib.sha256()
+          with open(path, "rb") as handle:
+              for chunk in iter(lambda: handle.read(1 << 20), b""):
+                  digest.update(chunk)
+          size = os.path.getsize(path)
+          s3.upload_file(path, "dani-dex-releases", key, ExtraArgs={"ContentType": "application/x-apple-diskimage", "CacheControl": "public, max-age=300"})
+          s3.put_object(Bucket="dani-dex-releases", Key=key + ".sha256", Body=f"{digest.hexdigest()}  {os.path.basename(key)}\n".encode(), ContentType="text/plain", CacheControl="public, max-age=300")
+          print(f"https://dl.dani.danlab.dev/{key}")
+          print(f"bytes={size}")
+          print(f"sha256={digest.hexdigest()}")
+          PY
+
+      - name: Keep the files for the run
+        uses: actions/upload-artifact@v4
+        with:
+          name: mac-preview-${{ matrix.arch }}
+          path: |
+            dist/*.dmg
+            dist/latest-mac.yml
+          if-no-files-found: error
