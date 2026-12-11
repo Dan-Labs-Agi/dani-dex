@@ -1,9 +1,5 @@
 import type { Persona } from "./persona-definition";
-
-const writing = { provider: "claude", id: "claude-sonnet-5" } as const;
-const analysis = { provider: "codex", id: "gpt-6-luna" } as const;
-const engineering = { provider: "codex", id: "gpt-5.6-sol" } as const;
-const coordination = { provider: "dani", id: "dani/auto" } as const;
+import { analysis, coordination, engineering, writing } from "./persona-model-routes";
 
 export const BUSINESS_PERSONAS: readonly Persona[] = [
   {

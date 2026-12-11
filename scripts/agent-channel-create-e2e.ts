@@ -678,7 +678,7 @@ try {
       JSON.parse(catalog.text)
         .personas.map(({ id }: { id: string }) => id)
         .join(",") === PERSONAS.map(({ id }) => id).join(",") &&
-      PERSONAS.length >= 22 &&
+      PERSONAS.length >= 60 &&
       agents.listAgents().length === profilesBefore,
     catalog.text,
   );
@@ -764,6 +764,24 @@ try {
   pass(
     "The persona receives the supplied first task",
     growthChat.messages.some((message) => message.author === "user" && message.text === "Draft a test brief."),
+  );
+
+  await runCauseEffect(agents.sendMessage({ agentId: lead.id, text: "Give me the SRE!" }, PERSON));
+  await idle(lead.id);
+  const reliabilityAgent = agents.listAgents().find((agent) => agent.name === "Site Reliability Engineer");
+  assert.ok(reliabilityAgent);
+  await idle(reliabilityAgent.id);
+  const reliabilityChat = await runCauseEffect(agents.readConversation(reliabilityAgent.id));
+  pass(
+    "A new catalogue alias starts an agent with its own playbook and tool recommendations",
+    readFileSync(join(reliabilityAgent.workspacePath, "AGENTS.md"), "utf8").includes(
+      "You treat reliability as a measurable user outcome",
+    ) &&
+      readFileSync(
+        join(reliabilityAgent.workspacePath, ".agents/skills/slo-and-incident-review/SKILL.md"),
+        "utf8",
+      ).includes("openbot.query_data") &&
+      reliabilityChat.messages.some((message) => message.author === "assistant" && message.status === "completed"),
   );
 
   report.passed = true;

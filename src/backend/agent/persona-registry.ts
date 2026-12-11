@@ -1,7 +1,11 @@
 import type { AgentModelOption } from "@openbot/contracts/ipc";
 import { type ProviderStatusRow, providerCanRun } from "./model-tools";
 import { BUSINESS_PERSONAS } from "./persona-business-catalog";
+import { COMMERCIAL_PERSONAS } from "./persona-commercial-catalog";
+import { CORPORATE_PERSONAS } from "./persona-corporate-catalog";
 import type { Persona } from "./persona-definition";
+import { OPERATIONS_PERSONAS } from "./persona-operations-catalog";
+import { TECHNICAL_PERSONAS } from "./persona-technical-catalog";
 
 export const PERSONAS: readonly Persona[] = [
   {
@@ -80,6 +84,10 @@ export const PERSONAS: readonly Persona[] = [
     },
   },
   ...BUSINESS_PERSONAS,
+  ...COMMERCIAL_PERSONAS,
+  ...CORPORATE_PERSONAS,
+  ...OPERATIONS_PERSONAS,
+  ...TECHNICAL_PERSONAS,
 ];
 
 function normalizeRole(text: string): string {
