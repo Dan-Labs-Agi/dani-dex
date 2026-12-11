@@ -388,7 +388,19 @@ describe("tools on the hosted route", () => {
     }));
     const content = "Open a text editor and type hello";
     const bodies: string[] = [];
-    await askHostedFreeChat([{ role: "user", content }], {
+    const callTurns = [
+      {
+        role: "assistant",
+        content: "",
+        tool_calls: [
+          { id: "search", type: "function", function: { name: "tool_search", arguments: "{}" } },
+          { id: "describe", type: "function", function: { name: "tool_describe", arguments: "{}" } },
+        ],
+      },
+      { role: "tool", tool_call_id: "search", content: "s".repeat(4_000) },
+      { role: "tool", tool_call_id: "describe", content: "d".repeat(4_000) },
+    ];
+    const options = {
       token: () => "session-token",
       tools,
       fetchImpl: Object.assign(
@@ -398,9 +410,22 @@ describe("tools on the hosted route", () => {
         },
         { preconnect: () => undefined },
       ),
-    });
+    };
+    await askHostedFreeChat([{ role: "user", content }], options);
+    await askHostedFreeChat([{ role: "user", content }, ...callTurns], options);
     const expected = available ? expect.stringContaining("Computer Use is available on this desktop") : content;
-    expect(JSON.parse(bodies.join(""))).toMatchObject({ tools, messages: [{ role: "user", content: expected }] });
+    expect(bodies.map((body) => JSON.parse(body))).toMatchObject([
+      { tools, messages: [{ role: "user", content: expected }] },
+      {
+        tools,
+        messages: available
+          ? [
+              { role: "user", content: expect.stringMatching(/Computer Use is available[\s\S]*Open a text editor/) },
+              ...callTurns,
+            ]
+          : callTurns,
+      },
+    ]);
   });
 
   it("refuses a tool set it cannot forward instead of sending half of it", async () => {

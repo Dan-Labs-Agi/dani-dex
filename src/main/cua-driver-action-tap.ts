@@ -331,8 +331,9 @@ class CallAnswerLines extends Transform {
     if (!whole) this.push(line);
     else if (this.#answering === "list") this.push(this.#listed(line));
     else {
-      const read = SCREENSHOT_TOOLS.has(this.#answering?.tool ?? "") ? this.#readScreenshot : undefined;
-      this.push(withCopy(line, read, this.#compact));
+      const tool = this.#answering?.tool;
+      const read = tool && SCREENSHOT_TOOLS.has(tool) ? this.#readScreenshot : undefined;
+      this.push(withCopy(line, read, this.#compact, tool));
       if (isAccessibilityRefusal(line)) this.#refused();
     }
   }
@@ -369,6 +370,7 @@ function withCopy(
   line: Buffer,
   read: ((answer: DynamicRecord) => void) | undefined,
   compact: CompactScreenshot | null,
+  tool: string | undefined,
 ): Buffer {
   const pngCompact = compact && line.includes('"image/png"') ? compact : null;
   if (
@@ -382,7 +384,7 @@ function withCopy(
   if (!parsed) return line;
   read?.(parsed);
   const compacted = pngCompact ? withCompactImages(parsed, pngCompact) : null;
-  const rewritten = rewriteCallAnswer(compacted ?? parsed);
+  const rewritten = rewriteCallAnswer(compacted ?? parsed, tool);
   if (rewritten !== null) return Buffer.from(`${rewritten}\n`, "utf8");
   return compacted ? Buffer.from(`${JSON.stringify(compacted)}\n`, "utf8") : line;
 }

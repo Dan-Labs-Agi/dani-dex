@@ -205,7 +205,7 @@ function turnChars(turn: HostedTurn): number {
  * conversation is sent. A tool result is sent with the assistant turn that
  * asked for it, because a result with no call in front of it is refused.
  */
-export function hostedFreeChatTurns(messages: unknown): HostedTurn[] {
+export function hostedFreeChatTurns(messages: unknown, keepLatestUser = false): HostedTurn[] {
   if (!Array.isArray(messages)) return [];
   const turns: HostedTurn[] = [];
   for (const message of messages) {
@@ -226,6 +226,11 @@ export function hostedFreeChatTurns(messages: unknown): HostedTurn[] {
   // carried its calls as well, or the endpoint sees an answer to no question.
   while (start > 0 && turns[start]?.role === "tool") start -= 1;
   const tail = turns.slice(start);
+  if (keepLatestUser) {
+    const userIndex = turns.findLastIndex((turn) => turn.role === "user");
+    const user = turns[userIndex];
+    if (user && userIndex < start) tail.unshift(user);
+  }
   while (tail.length > 0) {
     const last = tail[tail.length - 1];
     if (last?.role === "user" || last?.role === "tool") break;
@@ -305,7 +310,8 @@ function deferredDesktopInstructions(tools: readonly unknown[]): string | null {
     "Computer Use is available on this desktop through deferred tools. For desktop requests, use tool_search to find " +
     "the desktop tools before answering, tool_describe to read their schemas, and tool_call to run them. " +
     "For opening and typing in an app, search for list_apps, launch_app, list_windows, get_window_state, and type_text. " +
-    "Find the app and window in the tool results, then read the window with tree_format set to elements. " +
+    "Use the app's listed launch_path and the window's IDs from the tool results. " +
+    "Read the window with tree_format set to elements and include_screenshot set to false. " +
     "Choose the target from the returned structured elements and use its element token, not guessed coordinates. " +
     "Use the desktop tools, not the shell."
   );
@@ -408,11 +414,12 @@ export async function askHostedFreeChat(
 ): Promise<HostedFreeChatResult> {
   const token = options.token();
   if (!token) return { signedOut: true };
-  const turns = hostedFreeChatTurns(messages);
-  if (turns.length === 0) return { busy: true };
   const tools = options.tools && options.tools.length > 0 ? options.tools : null;
+  const desktopInstructions = tools ? deferredDesktopInstructions(tools) : null;
+  const turns = hostedFreeChatTurns(messages, desktopInstructions !== null);
+  if (turns.length === 0) return { busy: true };
   const system = tools
-    ? [options.system ?? hostedSystemPrompt(messages), deferredDesktopInstructions(tools)].filter(Boolean).join("\n\n")
+    ? [options.system ?? hostedSystemPrompt(messages), desktopInstructions].filter(Boolean).join("\n\n")
     : null;
   const toolChoice = tools ? hostedToolChoice(options.toolChoice) : undefined;
   const body: Record<string, unknown> = {
