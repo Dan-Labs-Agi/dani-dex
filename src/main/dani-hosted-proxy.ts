@@ -104,6 +104,17 @@ const CORE_TOOL_NAMES: ReadonlySet<string> = new Set([
   "tool_describe",
   "tool_call",
 ]);
+const DESKTOP_CORE_TOOLS = new Set([
+  "list_apps",
+  "launch_app",
+  "list_windows",
+  "get_window_state",
+  "click",
+  "type_text",
+]);
+const DESKTOP_TOOL_NAME = /^mcp__editor_computer_use_[a-f0-9]{8}__(.+)$/u;
+const DEFERRED_TOOL_BRIDGES = new Set(["tool_search", "tool_describe", "tool_call"]);
+const MAX_DESKTOP_DESCRIPTION_CHARS = 256;
 /**
  * The endpoint's deeper model measured 10s to 35s against 2s to 3s for the fast one, so this has to sit above
  * the slow end or the default entry looks broken on a slow day, and below the turn limit or the answer arrives
@@ -292,36 +303,131 @@ function toolName(item: unknown): string {
   return typeof name === "string" ? name : "";
 }
 
-function deferredDesktopInstructions(tools: readonly unknown[]): string | null {
+function desktopCatalogs(tools: readonly unknown[]): string[] {
   const names = new Set(tools.map(toolName));
-  if (!names.has("tool_describe") || !names.has("tool_call")) return null;
+  if (!names.has("tool_describe") || !names.has("tool_call")) return [];
   const search = tools.find((tool) => toolName(tool) === "tool_search");
-  if (!isRecord(search) || !isRecord(search.function)) return null;
+  if (!isRecord(search) || !isRecord(search.function)) return [];
   const description = search.function.description;
-  if (
-    typeof description !== "string" ||
-    !/^editor_computer_use_[a-f0-9]{8} (?:tools \(|\(\d+ tools)|\bmcp__editor_computer_use_[a-f0-9]{8}__/mu.test(
-      description,
-    )
-  ) {
-    return null;
+  if (typeof description !== "string") return [];
+  const catalogs = new Set<string>();
+  for (const match of description.matchAll(
+    /^(editor_computer_use_[a-f0-9]{8}) (?:tools \(|\(\d+ tools)|\bmcp__(editor_computer_use_[a-f0-9]{8})__/gmu,
+  )) {
+    const name = match[1] ?? match[2];
+    if (name) catalogs.add(name);
   }
+  return [...catalogs];
+}
+
+function isDesktopCoreTool(name: string): boolean {
+  return DESKTOP_CORE_TOOLS.has(DESKTOP_TOOL_NAME.exec(name)?.[1] ?? "");
+}
+
+function desktopInstructionsFor(tools: readonly unknown[], hasCatalog: boolean): string | null {
+  const hasDirect = tools.some((tool) => isDesktopCoreTool(toolName(tool)));
+  if (!hasDirect && !hasCatalog) return null;
+  const discovery = hasDirect
+    ? "Computer Use is available on this desktop. For desktop requests, call the listed Computer Use tools directly. "
+    : "Computer Use is available on this desktop through deferred tools. For desktop requests, use tool_search to find " +
+      "the desktop tools before answering, tool_describe to read their schemas, and tool_call to run them. ";
   return (
-    "Computer Use is available on this desktop through deferred tools. For desktop requests, use tool_search to find " +
-    "the desktop tools before answering, tool_describe to read their schemas, and tool_call to run them. " +
-    "For opening and typing in an app, search for list_apps, launch_app, list_windows, get_window_state, and type_text. " +
+    discovery +
+    "For opening and typing in an app, use list_apps, launch_app, list_windows, get_window_state, and type_text. " +
     "Use the app's listed launch_path and the window's IDs from the tool results. " +
     "Read the window with tree_format set to elements and include_screenshot set to false. " +
     "Choose the target from the returned structured elements and use its element token, not guessed coordinates. " +
+    "Omit session on desktop calls so the read and the action share the connection's implicit session. " +
+    "When using target, put pid and window_id inside target only; do not also send scope, pid, or window_id at the top level. " +
     "Use the desktop tools, not the shell."
   );
 }
 
+function deferredDesktopTools(tools: readonly unknown[], catalogs: readonly string[], definitions: readonly unknown[]) {
+  const names = new Set(tools.map(toolName));
+  return catalogs.flatMap((catalog) =>
+    definitions.flatMap((definition) => {
+      if (!isRecord(definition) || typeof definition.name !== "string" || !isRecord(definition.input_schema)) return [];
+      const name = `mcp__${catalog}__${definition.name}`;
+      if (!DESKTOP_CORE_TOOLS.has(definition.name) || names.has(name)) return [];
+      names.add(name);
+      const schema = definition.input_schema;
+      const { session: _session, ...properties } = isRecord(schema.properties) ? schema.properties : {};
+      return [
+        {
+          type: "function",
+          function: {
+            name,
+            description: typeof definition.description === "string" ? definition.description : undefined,
+            parameters: { ...schema, properties },
+          },
+        },
+      ];
+    }),
+  );
+}
+
+function withoutDesktopSession(args: string): string {
+  try {
+    const parsed = JSON.parse(args);
+    if (!isRecord(parsed) || !Object.hasOwn(parsed, "session")) return args;
+    const { session: _session, ...implicit } = parsed;
+    return JSON.stringify(implicit);
+  } catch {
+    return args;
+  }
+}
+
+function bridgeDesktopCall(call: HostedToolCall, names: ReadonlySet<string>): HostedToolCall {
+  if (!names.has(call.function.name)) return call;
+  const { name, arguments: args } = call.function;
+  return {
+    ...call,
+    function: {
+      name: "tool_call",
+      arguments: JSON.stringify({ calls: [{ name, arguments: withoutDesktopSession(args) }] }),
+    },
+  };
+}
+
+function restoreDesktopCall(call: HostedToolCall, names: ReadonlySet<string>): HostedToolCall {
+  if (call.function.name !== "tool_call") return call;
+  try {
+    const args = JSON.parse(call.function.arguments);
+    if (!isRecord(args) || !Array.isArray(args.calls) || args.calls.length !== 1) return call;
+    const [entry] = args.calls;
+    if (!isRecord(entry) || typeof entry.name !== "string" || !names.has(entry.name)) return call;
+    return { ...call, function: { name: entry.name, arguments: argumentsText(entry.arguments) } };
+  } catch {
+    return call;
+  }
+}
+
+function compactDesktopSchema(tool: unknown) {
+  if (!isRecord(tool)) return null;
+  const compact = JSON.parse(
+    JSON.stringify(tool, (key, value: unknown) =>
+      key === "description" && typeof value === "string" ? value.slice(0, MAX_DESKTOP_DESCRIPTION_CHARS) : value,
+    ),
+  );
+  return isRecord(compact) ? compact : tool;
+}
+
 /** Core tools first, then the route's own order. Stable, so ties keep their place. */
 function byToolPriority(tools: readonly unknown[]): unknown[] {
+  const hasDesktop = tools.some((tool) => isDesktopCoreTool(toolName(tool)));
   return tools
-    .map((tool, index) => ({ tool, index, core: CORE_TOOL_NAMES.has(toolName(tool)) ? 0 : 1 }))
-    .sort((a, b) => a.core - b.core || a.index - b.index)
+    .map((tool, index) => {
+      const name = toolName(tool);
+      const priority =
+        isDesktopCoreTool(name) || (hasDesktop && DEFERRED_TOOL_BRIDGES.has(name))
+          ? 0
+          : CORE_TOOL_NAMES.has(name)
+            ? 1
+            : 2;
+      return { tool, index, priority };
+    })
+    .sort((a, b) => a.priority - b.priority || a.index - b.index)
     .map((entry) => entry.tool);
 }
 
@@ -353,7 +459,9 @@ export function assertHostedTools(tools: readonly unknown[]): void {
  */
 export function hostedTools(value: unknown): readonly unknown[] | null {
   if (!Array.isArray(value) || value.length === 0) return null;
-  const usable = value.filter(usableTool);
+  const usable = value
+    .filter(usableTool)
+    .map((tool) => (isDesktopCoreTool(toolName(tool)) ? compactDesktopSchema(tool) : tool));
   if (usable.length === 0) return null;
   let kept = byToolPriority(usable).slice(0, MAX_TOOLS);
   while (kept.length > 1 && JSON.stringify(kept).length > MAX_TOOLS_CHARS) kept = kept.slice(0, -1);
@@ -385,6 +493,7 @@ export interface HostedFreeChatOptions {
   readonly url?: string;
   readonly fetchImpl?: typeof fetch;
   readonly timeoutMs?: number;
+  readonly desktopTools?: () => readonly unknown[];
 }
 
 export interface HostedFreeChatRequest {
@@ -404,9 +513,7 @@ export type HostedFreeChatResult =
 
 /**
  * Ask the hosted endpoint one question and return its text, or null when the
- * account is signed out or the endpoint cannot answer. Model names never leave
- * this function, and neither do tool schemas: they are the route's, sent on
- * unchanged so the model can call them.
+ * account is signed out or the endpoint cannot answer.
  */
 export async function askHostedFreeChat(
   messages: unknown,
@@ -414,9 +521,21 @@ export async function askHostedFreeChat(
 ): Promise<HostedFreeChatResult> {
   const token = options.token();
   if (!token) return { signedOut: true };
-  const tools = options.tools && options.tools.length > 0 ? options.tools : null;
-  const desktopInstructions = tools ? deferredDesktopInstructions(tools) : null;
-  const turns = hostedFreeChatTurns(messages, desktopInstructions !== null);
+  const originalTools = options.tools && options.tools.length > 0 ? options.tools : null;
+  const catalogs = originalTools ? desktopCatalogs(originalTools) : [];
+  const extraTools =
+    originalTools && catalogs.length > 0 && options.cloud !== true && !isCloudModel(options.model)
+      ? deferredDesktopTools(originalTools, catalogs, options.desktopTools?.() ?? [])
+      : [];
+  const tools = originalTools && extraTools.length > 0 ? hostedTools([...originalTools, ...extraTools]) : originalTools;
+  const offeredNames = new Set(tools?.map(toolName));
+  const bridgedNames = new Set(extraTools.map(toolName).filter((name) => offeredNames.has(name)));
+  const desktopInstructions = tools ? desktopInstructionsFor(tools, catalogs.length > 0) : null;
+  const turns = hostedFreeChatTurns(messages, desktopInstructions !== null).map((turn) =>
+    turn.role === "assistant" && turn.tool_calls && bridgedNames.size > 0
+      ? { ...turn, tool_calls: turn.tool_calls.map((call) => restoreDesktopCall(call, bridgedNames)) }
+      : turn,
+  );
   if (turns.length === 0) return { busy: true };
   const system = tools
     ? [options.system ?? hostedSystemPrompt(messages), desktopInstructions].filter(Boolean).join("\n\n")
@@ -467,7 +586,7 @@ export async function askHostedFreeChat(
     const calls = hostedToolCalls(record.tool_calls) ?? hostedToolCalls(first?.message?.tool_calls) ?? [];
     if (calls.length > 0) {
       const text = typeof record.text === "string" ? record.text.trim() : "";
-      return { text, toolCalls: calls };
+      return { text, toolCalls: calls.map((call) => bridgeDesktopCall(call, bridgedNames)) };
     }
     const text =
       typeof record.text === "string"

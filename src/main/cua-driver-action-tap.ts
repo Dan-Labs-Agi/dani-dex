@@ -396,6 +396,7 @@ export class CuaDriverActionTap {
   #pointer: ObservedPointer | null = null;
   #screenshotWidths = new Map<number, number>();
   #address: string | null = null;
+  #tools: readonly unknown[] = [];
   #now: () => number;
   #logger: Logger;
   #onAccessibilityRefused: (() => void) | null = null;
@@ -426,6 +427,10 @@ export class CuaDriverActionTap {
 
   get address(): string | null {
     return this.#address;
+  }
+
+  get tools(): readonly unknown[] {
+    return this.#tools;
   }
 
   lastAction(maxAgeMs: number): ObservedAction | null {
@@ -479,6 +484,7 @@ export class CuaDriverActionTap {
     const server = this.#server;
     this.#server = null;
     this.#address = null;
+    this.#tools = [];
     this.#action = null;
     this.#pointer = null;
     this.#screenshotWidths.clear();
@@ -550,9 +556,9 @@ export class CuaDriverActionTap {
   }
 
   #listed(line: Buffer): Buffer {
-    if (!this.#foregroundInput) return withListedTools(line, DRIVER_CURSOR_TOOLS, null);
-    return withListedTools(line, FOREGROUND_HIDDEN_TOOLS, (tools) => {
-      this.#deliveryModeTools = deliveryModeTools(tools);
+    return withListedTools(line, this.#foregroundInput ? FOREGROUND_HIDDEN_TOOLS : DRIVER_CURSOR_TOOLS, (tools) => {
+      this.#tools = tools;
+      if (this.#foregroundInput) this.#deliveryModeTools = deliveryModeTools(tools);
     });
   }
 
