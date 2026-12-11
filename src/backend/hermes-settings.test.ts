@@ -2,7 +2,13 @@ import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { ensureUserExternalSkillsDir, hermesIsolationEnvironment, hermesSettingsEnvironment, unsetManagedSettings } from "./hermes-settings";
+import {
+  ensureUserExternalSkillsDir,
+  hermesEndpointSettings,
+  hermesIsolationEnvironment,
+  hermesSettingsEnvironment,
+  unsetManagedSettings,
+} from "./hermes-settings";
 
 function config(text: string | null): string {
   const path = join(mkdtempSync(join(tmpdir(), "hermes-settings-")), "config.yaml");
@@ -106,5 +112,70 @@ describe("hermesSettingsEnvironment endpoints", () => {
     expect(content).toContain("api_key: k-1");
     const without = hermesSettingsEnvironment({ HERMES_HOME: home }, state, []);
     expect(without.HERMES_MANAGED_DIR).not.toBe(folder);
+  });
+});
+
+describe("hermesEndpointSettings", () => {
+  it("declares the models a named endpoint serves, so the harness lists them", () => {
+    const settings = hermesEndpointSettings([
+      { name: "Dani Auto", baseUrl: "http://127.0.0.1:4191/v1", apiKey: "dani", models: ["dani-auto"] },
+    ]);
+    expect(settings.providers).toEqual({
+      "Dani Auto": {
+        name: "Dani Auto",
+        base_url: "http://127.0.0.1:4191/v1",
+        api: "http://127.0.0.1:4191/v1",
+        api_key: "dani",
+        models: ["dani-auto"],
+      },
+    });
+    expect(settings.custom_providers).toEqual([
+      {
+        name: "Dani Auto",
+        base_url: "http://127.0.0.1:4191/v1",
+        api_mode: "chat_completions",
+        api_key: "dani",
+        models: ["dani-auto"],
+      },
+    ]);
+  });
+
+  it("leaves the models key out for an endpoint that declares none", () => {
+    const settings = hermesEndpointSettings([{ name: "Mine", baseUrl: "http://x/v1", apiKey: null }]);
+    expect(settings.providers).toEqual({ Mine: { name: "Mine", base_url: "http://x/v1", api: "http://x/v1" } });
+  });
+
+  it("writes nothing at all when there are no endpoints", () => {
+    expect(hermesEndpointSettings([])).toEqual({});
+  });
+});
+
+describe("hermesEndpointSettings for an endpoint the app owns", () => {
+  it("writes it to the legacy list only, so the harness reports one identity per model", () => {
+    const settings = hermesEndpointSettings([
+      { name: "Dani Free", baseUrl: "http://127.0.0.1:4191/v1", apiKey: "dani", models: ["dani-free"], legacyOnly: true },
+    ]);
+    expect(settings.providers).toBeUndefined();
+    expect(settings.custom_providers).toEqual([
+      {
+        name: "Dani Free",
+        base_url: "http://127.0.0.1:4191/v1",
+        api_mode: "chat_completions",
+        api_key: "dani",
+        models: ["dani-free"],
+      },
+    ]);
+  });
+
+  it("still writes both shapes when the app owns only some of the endpoints", () => {
+    const settings = hermesEndpointSettings([
+      { name: "Mine", baseUrl: "http://x/v1", apiKey: null },
+      { name: "Dani Free", baseUrl: "http://127.0.0.1:4191/v1", apiKey: "dani", models: ["dani-free"], legacyOnly: true },
+    ]);
+    expect(Object.keys(settings.providers as Record<string, unknown>)).toEqual(["Mine"]);
+    expect((settings.custom_providers as Array<{ name: string }>).map((entry) => entry.name)).toEqual([
+      "Mine",
+      "Dani Free",
+    ]);
   });
 });

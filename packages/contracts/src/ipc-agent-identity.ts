@@ -78,7 +78,7 @@ export function defaultProviderModel(provider: AgentProviderId): AgentModelId {
 /** A model anyone can use: the Dani Auto proxy, or an id or name marked free (":free", "-free", "/free", "Free"). */
 export function isFreeModel(model: { id: string; name: string }): boolean {
   return (
-    /(^|[:/_-])free($|[:/_-])/iu.test(model.id) || /\bfree\b/iu.test(model.name) || /^dani[-/]auto$/iu.test(model.id)
+    /(^|[:/_-])free($|[:/_-])/iu.test(model.id) || /\bfree\b/iu.test(model.name) || /(^|:)dani[-/]auto$/iu.test(model.id)
   );
 }
 

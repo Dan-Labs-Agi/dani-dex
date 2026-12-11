@@ -85,9 +85,9 @@ import {
 import { isMissingFileError } from "./file-errors";
 import { GrokAgentClient } from "./grok-client";
 import {
-  DANI_MODEL_ROUTES,
-  daniModelRoutes,
+  HOSTED_MODEL_ENTRIES,
   HOSTED_PROXY_BASE_URL,
+  daniModelRoutes,
   hermesModelEnvironment,
   type ResolvedModelRoute,
   resolveModelRoute,
@@ -777,12 +777,14 @@ function daniModelEnvironment(context: ProviderClientContext): Readonly<Record<s
       baseUrl: provider.baseUrl,
       apiKey: provider.apiKey,
     })),
-    // The hosted route's own two models, so the picker lists them even when
-    // the user has added no providers of their own.
-    ...DANI_MODEL_ROUTES.filter((entry) => entry.baseUrl === HOSTED_PROXY_BASE_URL).map((entry) => ({
-      name: entry.displayName,
-      baseUrl: entry.baseUrl,
-      apiKey: entry.model,
+    // The hosted route's three models, declared so the harness lists them in
+    // the picker even when the user has added no providers of their own.
+    ...HOSTED_MODEL_ENTRIES.map((entry) => ({
+      name: entry.name,
+      baseUrl: HOSTED_PROXY_BASE_URL,
+      apiKey: "dani",
+      models: [entry.model],
+      legacyOnly: true,
     })),
   ];
   return hermesModelEnvironment(

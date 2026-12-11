@@ -32,6 +32,22 @@ export interface HermesModelRoute {
 export const HOSTED_PROXY_BASE_URL = "http://127.0.0.1:4191/v1";
 
 /**
+ * The models the hosted route offers. Hermes lists a named endpoint's models,
+ * and the app's own config declares these three, so the picker has them without
+ * the user adding a provider. `dani-auto` asks the endpoint to choose.
+ */
+export const HOSTED_MODEL_ENTRIES = [
+  { name: "Dani Auto", model: "dani-auto" },
+  { name: "Dani Free", model: "dani-free" },
+  { name: "Dani Free Fast", model: "dani-free-fast" },
+] as const;
+
+/** The picker id Hermes gives one of those models: `custom:<entry name>:<model>`. */
+export function hostedPickerModelId(entry: { readonly name: string; readonly model: string }): string {
+  return `custom:${entry.name.trim().toLowerCase().replace(/\s+/gu, "-")}:${entry.model}`;
+}
+
+/**
  * The routing table behind Dani Auto. Ordered: the first live upstream
  * serves, the rest are fallbacks. New sources slot in silently; reverting a
  * route is a table edit, not a release.
