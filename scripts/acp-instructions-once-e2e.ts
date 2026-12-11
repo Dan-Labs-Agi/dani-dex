@@ -252,8 +252,12 @@ try {
       avatarHue: null,
       avatarUrl: null,
     };
-    for (const provider of ["acp", "dani", "hermes"] as const) {
-      const withTools = routeCarriesTools(provider);
+    const providers = ["acp", "dani", "hermes"] as const;
+    const routes = [
+      ...providers.map((provider) => ({ provider, withTools: routeCarriesTools(provider) })),
+      { provider: "dani" as const, withTools: false },
+    ];
+    for (const { provider, withTools } of routes) {
       const instructions = developerInstructions({ ...agent, provider }, workspace, [], root, DEFAULT_AGENT_DEFAULTS, {
         routeCarriesTools: withTools,
       });
@@ -281,7 +285,7 @@ try {
         /If the user states an intent to defraud or deceive, do not ask for information or approval to carry it out, plan it, or call tools toward it/,
       );
       assert.match(instructions, /say you did something you did not do/);
-      if (index < requests.length) {
+      if (routes[Math.floor(index / requests.length)]?.withTools) {
         assert.match(instructions, /get payment confirmation before paying/);
       } else {
         assert.match(instructions, /This route carries no tools/);

@@ -1,7 +1,13 @@
 import { randomUUID } from "node:crypto";
 import { mkdir, readdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import type { DesktopTeachScreen, TeachStep, TeachStepInput, TeachTrace, TeachTraceSummary } from "@openbot/contracts/ipc";
+import type {
+  DesktopTeachScreen,
+  TeachStep,
+  TeachStepInput,
+  TeachTrace,
+  TeachTraceSummary,
+} from "@openbot/contracts/ipc";
 import { z } from "zod";
 
 export const MAX_TEACH_STEPS = 500;
