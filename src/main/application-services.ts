@@ -6,6 +6,7 @@ import { readdir, readFile, rm } from "node:fs/promises";
 import { homedir, hostname, tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { createInterface } from "node:readline";
+import { startDaniHostedProxy } from "./dani-hosted-proxy";
 import type { Readable } from "node:stream";
 import { isKeyOnlyProvider, isManagedRuntimeProvider } from "@openbot/contracts/agent-providers";
 import { leadingAddress } from "@openbot/contracts/chat-tag-references";
@@ -1266,6 +1267,9 @@ export async function createApplicationServices({
     confirmSessionAtStart: hostedServer !== null && hostedServer !== undefined,
   });
   teardown.push(TEARDOWN_ORDER.centralAuth, "the account runtime", () => Effect.runPromise(centralAuth.dispose()));
+  // The app's model route to the hosted Dan Lab endpoint reads the session
+  // token per request, so it starts here, where the account runtime lives.
+  void startDaniHostedProxy({ token: () => centralAuth.hostedFreeChatToken() }).catch(() => undefined);
   centralAuth.on("changed", forwardCentralAuth);
   const centralAuthInitialization = Effect.runSync(Effect.cached(centralAuth.initialize().pipe(toRemoteWorkflowError)));
   void Effect.runPromise(centralAuthInitialization).catch((error) =>

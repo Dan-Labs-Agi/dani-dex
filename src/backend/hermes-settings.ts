@@ -27,28 +27,53 @@ export interface HermesEndpoint {
   readonly name: string;
   readonly baseUrl: string;
   readonly apiKey: string | null;
+  /**
+   * The model ids this endpoint serves. Hermes lists a named endpoint's models
+   * in its picker, and declared ids survive an endpoint that cannot answer a
+   * `/models` probe, so these are the rows the app can rely on.
+   */
+  readonly models?: readonly string[];
+  /**
+   * Write this endpoint into `custom_providers:` only. Hermes reads that list
+   * as `custom:<name>` endpoints, the same identity the picker reports, while a
+   * `providers:` entry is listed under its raw config key and gives the app a
+   * second row per model with a space in the id. Entries the app owns use this;
+   * a user's own endpoint keeps both shapes.
+   */
+  readonly legacyOnly?: boolean;
 }
 
-/** The v12 `providers:` dict plus the legacy `custom_providers:` list: Hermes reads each in a different place. */
+/**
+ * The v12 `providers:` dict plus the legacy `custom_providers:` list: Hermes
+ * reads each in a different place. An endpoint the app owns is written to the
+ * legacy list only, so the harness reports it under one identity.
+ */
 export function hermesEndpointSettings(endpoints: readonly HermesEndpoint[]): Record<string, unknown> {
   if (endpoints.length === 0) return {};
+  const keyed = endpoints.filter((endpoint) => !endpoint.legacyOnly);
   return {
-    providers: Object.fromEntries(
-      endpoints.map((endpoint) => [
-        endpoint.name,
-        {
-          name: endpoint.name,
-          base_url: endpoint.baseUrl,
-          api: endpoint.baseUrl,
-          ...(endpoint.apiKey ? { api_key: endpoint.apiKey } : {}),
-        },
-      ]),
-    ),
+    ...(keyed.length > 0
+      ? {
+          providers: Object.fromEntries(
+            keyed.map((endpoint) => [
+              endpoint.name,
+              {
+                name: endpoint.name,
+                base_url: endpoint.baseUrl,
+                api: endpoint.baseUrl,
+                ...(endpoint.apiKey ? { api_key: endpoint.apiKey } : {}),
+                ...(endpoint.models?.length ? { models: [...endpoint.models] } : {}),
+              },
+            ]),
+          ),
+        }
+      : {}),
     custom_providers: endpoints.map((endpoint) => ({
       name: endpoint.name,
       base_url: endpoint.baseUrl,
       api_mode: "chat_completions" as const,
       ...(endpoint.apiKey ? { api_key: endpoint.apiKey } : {}),
+      ...(endpoint.models?.length ? { models: [...endpoint.models] } : {}),
     })),
   };
 }

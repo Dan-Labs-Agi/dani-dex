@@ -84,7 +84,14 @@ import {
 } from "./custom-acp-agents-client";
 import { isMissingFileError } from "./file-errors";
 import { GrokAgentClient } from "./grok-client";
-import { daniModelRoutes, hermesModelEnvironment, type ResolvedModelRoute, resolveModelRoute } from "./hermes-models";
+import {
+  HOSTED_MODEL_ENTRIES,
+  HOSTED_PROXY_BASE_URL,
+  daniModelRoutes,
+  hermesModelEnvironment,
+  type ResolvedModelRoute,
+  resolveModelRoute,
+} from "./hermes-models";
 import { hermesIsolationEnvironment, hermesSettingsEnvironment } from "./hermes-settings";
 import { isPythonKimiCli, kimiPythonLoginEnv, kimiPythonSavedRegionEnv, type SignInRegion } from "./kimi-region";
 import { kimiSavedSignInCheck, kimiSavedSignInVersion } from "./kimi-sign-in-check";
@@ -764,11 +771,22 @@ function daniModelEnvironment(context: ProviderClientContext): Readonly<Record<s
     .catch(() => undefined);
   const route = cached?.route ?? daniModelRoutes()[0];
   if (route === undefined) return {};
-  const customProviders = customProvidersOn(context.customProviders, "hermes")().map((provider) => ({
-    name: provider.id,
-    baseUrl: provider.baseUrl,
-    apiKey: provider.apiKey,
-  }));
+  const customProviders = [
+    ...customProvidersOn(context.customProviders, "hermes")().map((provider) => ({
+      name: provider.id,
+      baseUrl: provider.baseUrl,
+      apiKey: provider.apiKey,
+    })),
+    // The hosted route's three models, declared so the harness lists them in
+    // the picker even when the user has added no providers of their own.
+    ...HOSTED_MODEL_ENTRIES.map((entry) => ({
+      name: entry.name,
+      baseUrl: HOSTED_PROXY_BASE_URL,
+      apiKey: "dani",
+      models: [entry.model],
+      legacyOnly: true,
+    })),
+  ];
   return hermesModelEnvironment(
     { ...process.env, ...context.agentEnvironment?.() },
     context.providerStateDirectory,

@@ -53,7 +53,7 @@ function route(overrides: Partial<HermesModelRoute>): HermesModelRoute {
 describe("DANI_MODEL_ROUTES", () => {
   it("shows no upstream name", () => {
     for (const entry of DANI_MODEL_ROUTES) {
-      expect(entry.displayName).toBe("Dani Auto");
+      expect(entry.displayName.startsWith("Dani ")).toBe(true);
       expect(entry.displayName.toLowerCase()).not.toContain("deepseek");
       expect(entry.displayName.toLowerCase()).not.toContain("opencode");
       expect(entry.displayName.toLowerCase()).not.toContain("kilo");

@@ -33,7 +33,26 @@ function kilocodeModelRank(model: AgentModelOption): number {
   return id.startsWith("kilo/") ? recommended + 1 : recommended + 2;
 }
 
+function daniModelRank(model: AgentModelOption): number {
+  const place = DANI_MODEL_ORDER.indexOf(model.id.toLowerCase());
+  return place >= 0 ? place : DANI_MODEL_ORDER.length;
+}
+
+/** Dani Auto first, then the two pinned free models, then anything else. */
+/**
+ * The picker ids of the hosted route's three models. Hermes lists a named
+ * endpoint's models as `custom:<entry name>:<model id>`, so these are the ids
+ * the harness reports and the ones a thread stores. A test checks them against
+ * HOSTED_MODEL_ENTRIES so the two lists cannot drift.
+ */
+export const DANI_MODEL_ORDER: readonly string[] = [
+  "custom:dani-auto:dani-auto",
+  "custom:dani-free:dani-free",
+  "custom:dani-free-fast:dani-free-fast",
+];
+
 export const PREFERRED_MODEL_ORDER: ReadonlyMap<AgentProvider, (model: AgentModelOption) => number> = new Map([
+  ["dani", daniModelRank],
   ["opencode", opencodeModelRank],
   ["kilocode", kilocodeModelRank],
 ]);
@@ -218,6 +237,34 @@ export const OPENCODE_FREE_MODEL_FALLBACKS: AgentModelOption[] = [
 ];
 
 export const FALLBACK_MODELS: AgentModelOption[] = [
+  // Dani's own route. The router picks a free model behind the app, and the two
+  // named entries pin one each. The ids are the ones Hermes reports for the
+  // app's own named endpoint, so these entries name the rows the harness lists
+  // and rank them first instead of a page of somebody else's free models.
+  {
+    provider: "dani",
+    id: "custom:dani-auto:dani-auto",
+    name: "Dani Auto",
+    description: "Dani's router. Picks the free model that answers best.",
+    defaultReasoningEffort: "medium",
+    supportedReasoningEfforts: ["medium"],
+  },
+  {
+    provider: "dani",
+    id: "custom:dani-free:dani-free",
+    name: "Dani Free",
+    description: "The deeper of Dani's two free models.",
+    defaultReasoningEffort: "medium",
+    supportedReasoningEfforts: ["medium"],
+  },
+  {
+    provider: "dani",
+    id: "custom:dani-free-fast:dani-free-fast",
+    name: "Dani Free Fast",
+    description: "The quicker of Dani's two free models.",
+    defaultReasoningEffort: "medium",
+    supportedReasoningEfforts: ["medium"],
+  },
   {
     provider: "codex",
     id: "gpt-6-luna",
