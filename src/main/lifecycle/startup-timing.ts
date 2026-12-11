@@ -100,6 +100,23 @@ function markMs(name: string): number | undefined {
   return value === undefined || !Number.isFinite(value) || value < 0 ? undefined : value;
 }
 
+/** Writes the openbot: marks to stderr when OPENBOT_STARTUP_TRACE=1, for measuring startup phases. */
+function traceMarks(stage: string): void {
+  if (process.env.OPENBOT_STARTUP_TRACE !== "1") return;
+  const marks = performance
+    .getEntriesByType("mark")
+    .filter((entry) => entry.name.startsWith("openbot:"))
+    .map((entry) => [entry.name.slice("openbot:".length), Math.round(entry.startTime)]);
+  process.stderr.write(
+    `[startup-trace] ${JSON.stringify({
+      stage,
+      now_ms: Math.round(performance.now()),
+      uptime_ms: Math.round(process.uptime() * 1_000),
+      marks,
+    })}\n`,
+  );
+}
+
 function serviceStepTimes(): { step: ServiceStep; ms: number }[] {
   let previous = markMs("services.start") ?? markMs("when-ready");
   const times: { step: ServiceStep; ms: number }[] = [];
@@ -137,6 +154,7 @@ export class StartupTiming {
   rendererLoaded(): void {
     if (this.#sent || this.#rendererLoaded) return;
     this.#rendererLoaded = true;
+    traceMarks("renderer-loaded");
     if (this.#workspaceReadyMs !== null) {
       this.#send();
       return;
