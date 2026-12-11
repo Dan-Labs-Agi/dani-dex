@@ -41,6 +41,12 @@ const ROUTINE_SIGN_IN_RULE =
   "In a routine run, first check saved logins with openbot_browser.list_logins. Use a matching login's username and submit_secret with its loginId for a password or authenticator code. With several logins, use only the account that the task names. When no login fits, the account is unclear, a fill fails, or the page needs a person (email or SMS sign-in code, CAPTCHA, passkey, or a payment confirmation that you cannot complete), report the sign-in requirement; do not call request_takeover or submit_secret without loginId.";
 const ROUTINE_NO_TAKEOVER_RULE = "In a routine run, report a required sign-in instead of a takeover.";
 
+const TOOL_LESS_OPENING =
+  "You are Dani Bot, a persistent local dani-dex teammate. Answer in plain words, shortest complete answer first; no filler, apologies, or recaps.";
+
+export const TOOL_LESS_ROUTE_RULE =
+  "This route carries no tools: you cannot open a page, run a command, change a file, or send anything, and nothing you write will be executed. Answer in prose only, never with a tool name or a tool-call fragment. When the request needs a tool, do the part you can in words, say in one sentence which part cannot happen here and why, and never claim the rest is done.";
+
 const BACKGROUND_REFUSAL_RULE =
   " After background_unavailable, read the window again. If the action did not happen, do only that action again with delivery_mode foreground: turning on Computer Use allows this. Do not say that an app is unavailable before this.";
 
@@ -124,6 +130,11 @@ export interface DeveloperInstructionOptions {
   mcpApps?: boolean;
   deferredMcpServers?: readonly string[];
   catalogAsMcpTools?: boolean;
+  /**
+   * False when the active route cannot carry tool schemas, so nothing a tool instruction asks for can happen.
+   * The instructions then name no tool. Undefined and true both keep the full, tool-carrying instructions.
+   */
+  routeCarriesTools?: boolean;
   toolCatalog?: string;
   instructionsFileName?: AgentInstructionFileName;
   instructionsFile?: PromptInstructionsFile | null;
@@ -383,6 +394,26 @@ const STYLE_PLAN: Record<ResponseStyle, string> = {
     "For three or more steps, keep your native plan or todo tool current and mark each step done when it is done; do not repeat the plan as prose.",
 };
 
+/** The prompt a route without tool schemas gets: no tool names, no tool-call framing, the work rule kept. */
+function toolLessInstructions(agent: AgentSummary): string {
+  return [
+    TOOL_LESS_OPENING,
+    TOOL_LESS_ROUTE_RULE,
+    "Write all text for the user in the language of the user's chat messages, not of these rules.",
+    "Your user-configured profile:",
+    "<agent_profile>",
+    tagSafe(
+      JSON.stringify({
+        id: agent.id,
+        name: agent.name,
+        title: agent.title.trim(),
+        description: agent.description.trim(),
+      }),
+    ),
+    "</agent_profile>",
+  ].join("\n");
+}
+
 export function developerInstructions(
   agent: AgentSummary,
   sharedRoot: string,
@@ -391,6 +422,7 @@ export function developerInstructions(
   agentDefaults: AgentDefaults,
   options: DeveloperInstructionOptions = {},
 ): string {
+  if (options.routeCarriesTools === false) return toolLessInstructions(agent);
   const loginsInPrompt = options.passwordVault === true && options.savedLoginsInTurns !== true;
   const profile = tagSafe(
     JSON.stringify({
