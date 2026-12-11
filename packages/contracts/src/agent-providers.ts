@@ -746,6 +746,17 @@ export function isDownloadableProvider(provider: AgentProviderId): provider is D
   return isManagedRuntimeProvider(provider) || isInstallerProvider(provider);
 }
 
+/**
+ * The provider whose runtime a product provider runs on. Dani is the product's own harness and runs on the
+ * Hermes runtime; Open Instinct runs on Pi. Every place that asks "is this provider's runtime here?" has to
+ * follow the same two hops, or the Dani pane offers no Download while the runtime it needs is missing.
+ */
+export function runtimeProviderOf(provider: AgentProviderId): AgentProviderId {
+  if (provider === "dani") return "hermes";
+  if (provider === "openinstinct") return "pi";
+  return provider;
+}
+
 export const MANAGED_TOOL_RUNTIMES = ["bun"] as const;
 export type ManagedToolRuntimeId = (typeof MANAGED_TOOL_RUNTIMES)[number];
 

@@ -51,7 +51,7 @@ export function modelUnavailableError(
   const name = customAgentId ?? providerLabel(provider);
   const row = providers.find((candidate) => candidate.id === provider);
   if (row?.state !== "available") {
-    return new AgentSettingsRefused(providerNotReadyText(model, name, row));
+    return new AgentSettingsRefused(providerNotReadyText(model, name, row, provider));
   }
   const listed = models.some(
     (candidate) =>

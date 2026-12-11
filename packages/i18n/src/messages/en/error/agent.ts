@@ -58,6 +58,8 @@ export const messages = defineMessages("error.agent", {
     'The selected agent model "{model}" is unavailable: {provider} needs sign-in. Sign in to {provider}, then try again.',
   "error.agent.modelProviderNotInstalled":
     'The selected agent model "{model}" is unavailable: {provider} is not installed.',
+  "error.agent.modelProviderNotInstalledDownload":
+    'The selected agent model "{model}" is unavailable: {provider} is not installed. Download it in Providers, then try again.',
   "error.agent.modelProviderOutdated": 'The selected agent model "{model}" is unavailable: {provider} needs an update.',
   "error.agent.modelListEmpty":
     'The selected agent model "{model}" is unavailable: {provider} listed no models. Last error: {detail}',

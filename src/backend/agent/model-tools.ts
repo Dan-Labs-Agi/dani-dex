@@ -2,6 +2,7 @@ import type {
   AgentBackupModels,
   AgentModelChoice,
   AgentModelOption,
+  AgentProviderId,
   AgentProviderState,
   AgentProviderStatus,
   AgentReasoningEffort,
@@ -15,6 +16,8 @@ import {
   composedCustomModelId,
   DEFAULT_PROVIDER_ACCOUNT_ID,
   defaultProviderModel,
+  isDownloadableProvider,
+  runtimeProviderOf,
   sameAgentModelChoice,
 } from "@openbot/contracts/ipc";
 import { sourceText } from "@openbot/i18n/source";
@@ -83,17 +86,30 @@ export function requireRunnableProvider(
       model.id,
       providerLabel(model.provider),
       statuses.find((row) => row.id === model.provider),
+      model.provider,
     ),
   );
 }
 
-export function providerNotReadyText(model: string, provider: string, row: ProviderStatusRow | undefined): string {
+export function providerNotReadyText(
+  model: string,
+  provider: string,
+  row: ProviderStatusRow | undefined,
+  providerId?: AgentProviderId,
+): string {
   if (row?.off) return sourceText("error.agent.modelProviderNotConnected", { model, provider });
   switch (row?.state) {
     case "sign-in-required":
       return sourceText("error.agent.modelProviderSignInRequired", { model, provider });
     case "not-installed":
-      return sourceText("error.agent.modelProviderNotInstalled", { model, provider });
+      // A provider the app can download gets a sentence that says so: "not installed" with no way forward is
+      // the message a person reads as a broken product, not as one missing piece they can fix in a click.
+      return sourceText(
+        providerId !== undefined && isDownloadableProvider(runtimeProviderOf(providerId))
+          ? "error.agent.modelProviderNotInstalledDownload"
+          : "error.agent.modelProviderNotInstalled",
+        { model, provider },
+      );
     case "outdated":
       return sourceText("error.agent.modelProviderOutdated", { model, provider });
     default:
