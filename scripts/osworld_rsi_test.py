@@ -1,0 +1,87 @@
+import json
+import tempfile
+import unittest
+from argparse import Namespace
+from pathlib import Path
+from unittest.mock import patch
+
+from osworld_bench import MANIFEST, REPLAY, REVISION
+from osworld_harness import Overlay, load_overlay
+from osworld_rsi import FORMAT_GUIDANCE, read_result, run
+
+
+class RsiTest(unittest.TestCase):
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.root = Path(temporary.name)
+        self.task = next(iter(REPLAY))
+        self.args = Namespace(task=[self.task], max_steps=8, model="1", osworld=self.root, output=self.root / "run")
+
+    def fake_evaluator(self, candidate_score, candidate_backend, candidate_complete=True):
+        def execute(command, check):
+            values = dict(zip(command[3::2], command[4::2]))
+            directory = Path(values["--output"])
+            overlay = load_overlay(Path(values["--overlay"]))
+            self.assertEqual(values["--model"], "1")
+            self.assertEqual(values["--max-steps"], "8")
+            self.assertEqual(values["--task"], self.task)
+            candidate = directory.name == "candidate"
+            if candidate:
+                self.assertEqual(overlay.prompt_guidance, FORMAT_GUIDANCE)
+                self.assertEqual(overlay, Overlay(prompt_guidance=FORMAT_GUIDANCE))
+                if not candidate_complete:
+                    return Namespace(returncode=1)
+            else:
+                self.assertEqual(overlay, Overlay())
+            directory.mkdir()
+            score = candidate_score if candidate else 0.0
+            self.write_report(directory, overlay, score, candidate_backend if candidate else "frozen-model")
+            return Namespace(returncode=0)
+        return execute
+
+    def write_report(self, directory, overlay, score, backend):
+        (directory / "score.json").write_text(json.dumps({
+            "model": "1", "mode": "model", "status": "complete", "manifest": MANIFEST, "osworld_revision": REVISION,
+            "provider": "docker", "observation": "screenshot", "action_space": "computer_13", "max_steps": 8,
+            "overlay_sha256": overlay.digest(), "score": score,
+            "tasks": [{"task": self.task, "steps": 1, "score": score, "outcome": "done"}],
+        }))
+        (directory / "trajectory.jsonl").write_text(json.dumps({
+            "task": self.task, "step": 1, "model": "1", "status": "invalid_action", "effective_backend": backend,
+        }) + "\n")
+
+    def test_one_change_and_strict_promotion(self):
+        with patch("osworld_rsi.subprocess.run", side_effect=self.fake_evaluator(1, "frozen-model")) as launch:
+            self.assertTrue(run(self.args, Overlay()))
+        self.assertEqual(launch.call_count, 2)
+        ledger = json.loads((self.args.output / "ledger.json").read_text())
+        self.assertEqual((ledger["baseline"]["score"], ledger["candidate"]["score"]), (0, 1))
+        self.assertEqual(ledger["proposal"], "invalid_action_format")
+        self.assertEqual(ledger["winner"], "candidate")
+        kept = load_overlay(self.args.output / "incumbent.json")
+        self.assertEqual(kept.digest(), ledger["candidate"]["overlay_sha256"])
+        self.assertEqual(kept.digest(), ledger["winner_sha256"])
+
+    def test_tie_drift_and_incomplete_keep_incumbent(self):
+        for result, backend, complete, reason in (
+            (0, "frozen-model", True, "no_strict_gain"),
+            (1, "different-model", True, "backend_changed_or_unverified"),
+            (1, None, True, "backend_changed_or_unverified"),
+            (1, "frozen-model", False, "candidate_incomplete"),
+        ):
+            with self.subTest(reason=reason):
+                self.args.output = self.root / reason / str(backend)
+                with patch("osworld_rsi.subprocess.run", side_effect=self.fake_evaluator(result, backend, complete)):
+                    self.assertEqual(run(self.args, Overlay()), complete)
+                ledger = json.loads((self.args.output / "ledger.json").read_text())
+                self.assertEqual(ledger["decision"], reason)
+                self.assertEqual(ledger["winner"], "incumbent")
+                self.assertEqual(load_overlay(self.args.output / "incumbent.json"), Overlay())
+
+    def test_rejects_trace_with_wrong_step(self):
+        self.write_report(self.root, Overlay(), 0, "frozen-model")
+        path = self.root / "trajectory.jsonl"
+        path.write_text(path.read_text().replace('"step": 1', '"step": 2'))
+        with self.assertRaisesRegex(ValueError, "Unexpected evaluation trajectory"):
+            read_result(self.root, "1", [self.task], 8, Overlay())
