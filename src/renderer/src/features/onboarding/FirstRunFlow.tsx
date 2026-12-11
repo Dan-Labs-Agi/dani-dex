@@ -112,15 +112,19 @@ export function FirstRunFlow(props: FirstRunFlowProps) {
     },
   );
 
-  const runtimePhase = (id: AgentProviderId) =>
-    option(id)?.runtimeStatus?.phase ?? props.providerRuntimeStatuses?.[id]?.phase ?? "ready";
+  // A runtime with no status at all is missing, not ready: the Dani runtime reports nothing until something
+  // asks for it, and reading that silence as "ready" is why the one install that mattered was never started.
+  const runtimeMissing = (id: AgentProviderId) => {
+    const phase = option(id)?.runtimeStatus?.phase ?? props.providerRuntimeStatuses?.[id]?.phase;
+    return phase === undefined || phase === "not-downloaded";
+  };
 
   createEffect(
-    () => FIRST_RUN_RUNTIMES.map((id) => [id, runtimePhase(id)] as const),
-    (phases) => {
-      for (const [id, phase] of phases) {
+    () => FIRST_RUN_RUNTIMES.map((id) => [id, runtimeMissing(id)] as const),
+    (missing) => {
+      for (const [id, absent] of missing) {
         // A failed install is not retried in a loop here: the row keeps its own error and its own Retry.
-        if (phase !== "not-downloaded" || warmRequested.has(id)) continue;
+        if (!absent || warmRequested.has(id)) continue;
         warmRequested.add(id);
         untrack(() => void Promise.resolve(props.onDownloadProvider?.(id)).catch(() => undefined));
       }
