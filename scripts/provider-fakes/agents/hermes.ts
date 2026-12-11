@@ -1,4 +1,4 @@
-import { appendFileSync, readFileSync } from "node:fs";
+import { appendFileSync, existsSync, readFileSync } from "node:fs";
 import { type DynamicRecord, isDynamicRecord } from "@openbot/contracts/runtime-values";
 import { type AcpParams, type AcpPeer, type AcpRequest, logEntry, serveFakeAcpAgent } from "../acp-agent";
 
@@ -26,6 +26,27 @@ const availableModels = (process.env.FAKE_MODELS?.split(",") ?? [defaultModel]).
   modelId,
   name: modelId === defaultModel ? "Dani Auto" : modelId,
 }));
+interface ScenarioCall {
+  server: string;
+  tool: string;
+  args?: DynamicRecord;
+}
+
+interface Scenario {
+  mark: string;
+  reply?: string;
+  calls?: ScenarioCall[];
+  holdFile?: string;
+  delegate?: string;
+}
+
+const scenarioFile = process.env.FAKE_SCENARIOS;
+const fixture: { baseTokens: number; scenarios: Scenario[] } | null = scenarioFile
+  ? JSON.parse(readFileSync(scenarioFile, "utf8"))
+  : null;
+const usage = new Map<string, { characters: number; inputTokens: number; outputTokens: number }>();
+const reports = new Map<string, number>();
+
 const controlFile = process.env.FAKE_CONTROL;
 const scriptedRepliesFile = process.env.FAKE_SCRIPTED_REPLIES;
 
@@ -62,18 +83,23 @@ let peerOf: AcpPeer | undefined;
 let sessions = 0;
 let turns = 0;
 
-function logResult(entry: object): void {
+function logResult(entry: DynamicRecord): void {
   if (logFile) appendFileSync(logFile, `${JSON.stringify(entry)}\n`);
 }
 
 function parseBody(text: string): {
-  result?: { isError?: boolean; content?: { type: string; text?: string }[] };
+  result?: { isError?: boolean; content?: { type: string; text?: string }[]; tools?: { name: string }[] };
   error?: unknown;
 } {
   return JSON.parse(text.startsWith("{") ? text : (/^data: (.*)$/mu.exec(text)?.[1] ?? "{}"));
 }
 
-async function mcp(server: Server, method: string, id: number, params: object): Promise<ReturnType<typeof parseBody>> {
+async function mcp(
+  server: Server,
+  method: string,
+  id: number,
+  params: DynamicRecord,
+): Promise<ReturnType<typeof parseBody>> {
   const headers: Record<string, string> = {
     "content-type": "application/json",
     accept: "application/json, text/event-stream",
@@ -87,10 +113,25 @@ async function mcp(server: Server, method: string, id: number, params: object): 
   return parseBody(await response.text());
 }
 
-async function callTool(sessionId: string, name: string, args: DynamicRecord, turnId: string): Promise<void> {
-  const server = (servers.get(sessionId) ?? []).find((entry) => entry.type === "http" && entry.name === "openbot");
+async function callTool(
+  sessionId: string,
+  name: string,
+  args: DynamicRecord,
+  turnId: string,
+  serverName = "openbot",
+  scenarioCall = false,
+): Promise<void> {
+  const trace = scenarioCall ? { event: "tool-result", sessionId } : {};
+  const server = (servers.get(sessionId) ?? []).find((entry) => entry.type === "http" && entry.name === serverName);
   if (!server) {
-    logResult({ turnId, tool: name, args, result: null, error: "The session has no openbot MCP server." });
+    logResult({
+      ...trace,
+      turnId,
+      tool: name,
+      args,
+      result: null,
+      error: `The session has no ${serverName} MCP server.`,
+    });
     return;
   }
   await mcp(server, "initialize", 1, {
@@ -98,14 +139,20 @@ async function callTool(sessionId: string, name: string, args: DynamicRecord, tu
     capabilities: {},
     clientInfo: { name: "fake-hermes", version: "1" },
   });
+  if (name === "tools/list") {
+    const answer = await mcp(server, name, 2, {});
+    logResult({ ...trace, turnId, tool: name, tools: answer.result?.tools, error: answer.error });
+    return;
+  }
   let answer = await mcp(server, "tools/call", 2, { name, arguments: args });
-  if (answer.error && !answer.result)
+  if (!scenarioCall && answer.error && !answer.result)
     answer = await mcp(server, "tools/call", 3, { name: `openbot.${name}`, arguments: args });
   if (!answer.result) {
-    logResult({ turnId, tool: name, args, result: null, error: answer.error ?? "no result" });
+    logResult({ ...trace, turnId, tool: name, args, result: null, error: answer.error ?? "no result" });
     return;
   }
   logResult({
+    ...trace,
     turnId,
     tool: name,
     args,
@@ -114,6 +161,53 @@ async function callTool(sessionId: string, name: string, args: DynamicRecord, tu
       contentItems: (answer.result.content ?? []).map((item) => ({ type: "inputText", text: item.text ?? "" })),
     },
     error: null,
+  });
+}
+
+async function runScenario(
+  request: AcpRequest,
+  peer: AcpPeer,
+  sessionId: string,
+  turnId: string,
+  text: string,
+  message: string,
+  baseTokens: number,
+  scenario?: Scenario,
+): Promise<void> {
+  logEntry({ event: "prompt", sessionId, turnId, text: message, raw: text, scenario: scenario?.mark });
+  const counters = usage.get(sessionId) ?? { characters: 0, inputTokens: 0, outputTokens: 0 };
+  counters.characters += message.length;
+  counters.inputTokens += baseTokens + Math.ceil(counters.characters / 4);
+  counters.outputTokens += 100;
+  usage.set(sessionId, counters);
+  for (const call of scenario?.calls ?? [])
+    await callTool(sessionId, call.tool, call.args ?? {}, turnId, call.server, true);
+
+  const toolCallId = `delegate-${turnId}`;
+  if (scenario?.delegate) {
+    peer.update(sessionId, {
+      sessionUpdate: "tool_call",
+      toolCallId,
+      title: `delegate_task: ${scenario.delegate}`,
+      kind: "other",
+      status: "in_progress",
+      rawInput: { tasks: [{ goal: scenario.delegate }] },
+    });
+  }
+  const holdFile = scenario?.holdFile;
+  if (holdFile && existsSync(holdFile)) {
+    logEntry({ event: "held", sessionId, turnId });
+    while (existsSync(holdFile)) await new Promise((done) => setTimeout(done, 20));
+  }
+  if (scenario?.delegate)
+    peer.update(sessionId, { sessionUpdate: "tool_call_update", toolCallId, status: "completed" });
+  const count = scenario ? (reports.get(scenario.mark) ?? 0) + 1 : 0;
+  if (scenario) reports.set(scenario.mark, count);
+  peer.say(sessionId, scenario?.reply?.replace("{run}", String(count)) ?? "Done.");
+  const { inputTokens, outputTokens } = counters;
+  peer.reply(request, {
+    stopReason: "end_turn",
+    usage: { inputTokens, outputTokens, totalTokens: inputTokens + outputTokens },
   });
 }
 
@@ -139,6 +233,8 @@ function finish(peer: AcpPeer, request: AcpRequest, sessionId: string, answer = 
 const open = (request: AcpRequest, peer: AcpPeer, sessionId: string) => {
   peerOf = peer;
   servers.set(sessionId, request.params.mcpServers ?? []);
+  if (fixture)
+    logEntry({ event: request.method, sessionId, mcpServers: request.params.mcpServers?.map((server) => server.name) });
   const models = { availableModels, currentModelId: sessionModels.get(sessionId) ?? defaultModel };
   peer.reply(request, request.method === "session/new" ? { sessionId, models } : { models });
 };
@@ -162,6 +258,10 @@ serveFakeAcpAgent(
       if (sessionId && modelId) sessionModels.set(sessionId, modelId);
       peer.reply(request, {});
     },
+    "session/close": (request, peer) => {
+      if (fixture) logEntry({ event: request.method, sessionId: request.params.sessionId });
+      peer.reply(request, {});
+    },
     "session/prompt": (request, peer) => {
       const sessionId = request.params.sessionId ?? "";
       const questionTurn = questionTurns.get(sessionId);
@@ -182,6 +282,15 @@ serveFakeAcpAgent(
       const message = text.replace(/^[\s\S]*<\/openbot-developer-instructions>/u, "").trim();
       const scripted = scriptedReply(message);
       const waiting = held.get(sessionId);
+      if (fixture) {
+        const assignment = message.split("\n\n--- current message ---\n").at(-1);
+        const routineTask = assignment?.split("\n--- routine task ---\n")[1];
+        const scenario = fixture.scenarios.find(({ mark }) => routineTask?.startsWith(`${mark}:`));
+        void runScenario(request, peer, sessionId, turnId, text, message, fixture.baseTokens, scenario).catch(
+          (error: unknown) => peer.fail(request, { code: -32603, message: String(error) }),
+        );
+        return;
+      }
       if (inputsLog) appendFileSync(inputsLog, `${JSON.stringify({ text: message })}\n`);
       else if (!callMark || scriptedRepliesFile) {
         logEntry({

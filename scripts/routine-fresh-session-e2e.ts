@@ -11,8 +11,10 @@ import {
   COMPUTER_USE_MCP_SERVER_ID,
   COMPUTER_USE_MCP_SERVER_NAME,
   decodeUsageTokens,
+  type McpServerConfig,
   parseRoutineRunConversationEventItemType,
 } from "@openbot/contracts/ipc";
+import type { DynamicRecord } from "@openbot/contracts/runtime-values";
 import { Effect } from "effect";
 import type { AgentBrowserHost } from "../src/backend/agent/turn-lifecycle";
 import { getRecord, getString } from "../src/backend/protocol";
@@ -21,13 +23,15 @@ const OUT = resolve(import.meta.dirname, "../.openbot-build/routine-fresh-sessio
 const root = await mkdtemp(join(tmpdir(), "openbot-routine-session-"));
 const userData = join(root, "user-data");
 const home = join(root, "home");
-const fakeCodex = join(root, "codex");
-const fakeLog = join(root, "codex.jsonl");
+const fakeHermes = join(root, "hermes");
+const fakeLog = join(root, "hermes.jsonl");
+const fakeScenarios = join(root, "scenarios.json");
 const fakeHold = join(root, "hold");
+const subagentHold = join(root, "hold-subagent");
 
 process.env.HOME = home;
-process.env.CODEX_HOME = join(home, ".codex");
-process.env.OPENBOT_CODEX_PATH = fakeCodex;
+process.env.HERMES_HOME = join(home, ".hermes");
+process.env.OPENBOT_HERMES_PATH = fakeHermes;
 mkdirSync(home, { recursive: true });
 
 const { AgentService } = await import("../src/backend/agent-service");
@@ -35,6 +39,8 @@ const { AgentStore } = await import("../src/backend/agent-store");
 const { runCauseEffect } = await import("../src/backend/effect-boundary");
 const { MailboxStore } = await import("../src/backend/mailbox-store");
 const { OpenBotDatabase } = await import("../src/backend/openbot-database");
+const { NO_PROVIDER_CREDENTIALS } = await import("../src/backend/provider-drivers");
+const { installFakeAgent } = await import("./provider-fakes/host");
 
 const BASE_TOKENS = 3_000;
 const HISTORY_CHARACTERS = 45_000;
@@ -47,161 +53,50 @@ const VAULT_LOGIN = "routine-login";
 const PASSWORD = "fixture-routine-password";
 const CODE = "739182";
 
-const FAKE_CODEX = `#!/usr/bin/env node
-const { appendFileSync, existsSync } = require("node:fs");
-if (process.argv.includes("--version")) {
-  process.stdout.write("codex-cli 0.160.1\\n");
-  process.exit(0);
-}
-const LOG = ${JSON.stringify(fakeLog)};
-const HOLD = ${JSON.stringify(fakeHold)};
-const BASE = ${BASE_TOKENS};
-const config = { config: { mcp_servers: {} }, layers: [{ name: { type: "user", file: "/fake/.codex/config.toml", profile: null }, version: "1", config: { mcp_servers: {} } }] };
-let buffer = "";
-let threads = 0;
-let turns = 0;
-let reports = 0;
-const waiting = new Map();
-const callNext = (turn) => {
-  const call = turn.calls.shift();
-  if (!call) return turn.finish();
-  const id = "tool-" + turn.turnId + "-" + turn.calls.length;
-  waiting.set(id, { turn, tool: call.arguments.name ?? call.tool });
-  write({ id, method: "item/tool/call", params: {
-    threadId: turn.threadId, turnId: turn.turnId, callId: id,
-    namespace: "openbot", tool: call.tool, arguments: call.arguments,
-  } });
-};
-const context = new Map();
-process.stdout.on("error", (error) => {
-  if (error.code === "EPIPE") process.exit(0);
-  throw error;
-});
-const log = (entry) => appendFileSync(LOG, JSON.stringify(entry) + "\\n");
-const write = (message) => process.stdout.write(JSON.stringify(message) + "\\n");
-const breakdown = (input, cached, output) => ({ totalTokens: input + output, inputTokens: input, cachedInputTokens: cached, cacheWriteInputTokens: 0, outputTokens: output, reasoningOutputTokens: 0 });
-const answer = (message) => {
-  const params = message.params || {};
-  switch (message.method) {
-    case "initialize": return write({ id: message.id, result: {} });
-    case "account/read": return write({ id: message.id, result: { account: { type: "chatgpt", email: "codex@example.com" } } });
-    case "account/rateLimits/read": return write({ id: message.id, result: { rateLimits: { limitId: "codex", primary: null, secondary: null }, rateLimitsByLimitId: null } });
-    case "model/list": return write({ id: message.id, result: { data: [{ model: "gpt-6-luna", displayName: "GPT-6 Luna" }] } });
-    case "plugin/list": return write({ id: message.id, result: { marketplaces: [] } });
-    case "config/read": return write({ id: message.id, result: config });
-    case "config/batchWrite": return write({ id: message.id, result: {} });
-    case "thread/start": {
-      const id = "thread-" + (++threads);
-      log({ method: "thread/start", threadId: id, ephemeral: params.ephemeral ?? null, persistSession: params.persistSession ?? null, instructions: params.developerInstructions, mcpServers: Object.entries((params.config && params.config.mcp_servers) || {}).filter(([, server]) => server.enabled !== false).map(([name]) => name) });
-      return write({ id: message.id, result: { thread: { id, turns: [] } } });
-    }
-    case "thread/resume":
-      log({ method: "thread/resume", threadId: params.threadId });
-      return write({ id: message.id, result: { thread: { id: params.threadId, turns: [] } } });
-    case "thread/unsubscribe":
-      log({ method: "thread/unsubscribe", threadId: params.threadId });
-      return write({ id: message.id, result: { status: "Unsubscribed" } });
-    case "thread/archive":
-      log({ method: "thread/archive", threadId: params.threadId });
-      return write({ id: message.id, result: {} });
-    case "thread/turns/list":
-    case "thread/items/list": return write({ id: message.id, result: { data: [], nextCursor: null } });
-    case "thread/read": return write({ id: message.id, result: { thread: { id: params.threadId, turns: [] } } });
-    case "turn/start": {
-      const turnId = "turn-" + (++turns);
-      const text = (params.input || []).map((item) => item.text || "").join("\\n");
-      const state = context.get(params.threadId) ?? { characters: 0, prompt: 0, input: 0, cached: 0, output: 0 };
-      state.characters += text.length;
-      const prompt = BASE + Math.ceil(state.characters / 4);
-      const cached = Math.min(state.prompt, prompt);
-      Object.assign(state, { prompt, input: state.input + prompt, cached: state.cached + cached, output: state.output + 100 });
-      context.set(params.threadId, state);
-      log({ method: "turn/start", threadId: params.threadId, turnId, characters: text.length, prompt, text });
-      write({ id: message.id, result: { turn: { id: turnId, status: "inProgress", items: [] } } });
-      write({ method: "turn/started", params: { threadId: params.threadId, turn: { id: turnId } } });
-      const tokenUsage = { total: breakdown(state.input, state.cached, state.output), last: breakdown(prompt, cached, 100), modelContextWindow: 1000000 };
-      write({ method: "thread/tokenUsage/updated", params: { threadId: params.threadId, turnId, tokenUsage } });
-      const second = text.includes(${JSON.stringify(SECOND_MARK)});
-      const subagent = text.includes(${JSON.stringify(SUBAGENT_MARK)});
-      const routine = !second && text.includes(${JSON.stringify(ROUTINE_MARK)});
-      const reply = second ? "Second routine report: the docs are current." : routine ? "Routine report " + (++reports) + ": the build is green." : "Done.";
-      const answerTurn = () => {
-        if (subagent) {
-          const spawn = { type: "collabAgentToolCall", id: "spawn-" + turnId, tool: "spawnAgent", status: "completed", senderThreadId: params.threadId, receiverThreadIds: ["child-" + turnId], prompt: "Check the logs", model: "gpt-6-luna", agentsStates: { ["child-" + turnId]: { status: "running", message: null } } };
-          write({ method: "item/completed", params: { threadId: params.threadId, turnId, item: spawn } });
-        }
-        const item = { type: "agentMessage", id: "message-" + turnId, text: reply, phase: "final_answer" };
-        write({ method: "item/completed", params: { threadId: params.threadId, turnId, item } });
-        write({ method: "turn/completed", params: { threadId: params.threadId, turn: { id: turnId, status: "completed" } } });
-      };
-      const browserCall = (tool, args) => ({ tool: "tool_call", arguments: { name: "openbot_browser." + tool, arguments: args } });
-      const secret = (method, withCode = false) => browserCall("submit_secret", {
-        tabId: "routine-tab", loginId: ${JSON.stringify(VAULT_LOGIN)}, method, digits: 6,
-        targets: [{ kind: "css", selector: "#secret" }, ...(withCode ? [{ kind: "css", selector: "#code" }] : [])],
-        submission: "click",
-        submitTarget: { kind: "css", selector: "#submit" },
-      });
-      let held = false;
-      const finish = () => {
-        if (!routine || !existsSync(HOLD)) return answerTurn();
-        if (!held) log({ method: "turn/held", threadId: params.threadId, turnId });
-        held = true;
-        setTimeout(finish, 20);
-      };
-      const calls = routine ? [
-        { tool: "tool_describe", arguments: { names: ["openbot_browser.list_logins"] } },
-        browserCall("open", { url: ${JSON.stringify(VAULT_ORIGIN)} }),
-        browserCall("list_logins", { tabId: "routine-tab" }),
-        secret("password"), secret("authenticator"),
-        secret("password", true),
-      ] : second ? [
-        { tool: "await_event", arguments: { note: "Report when the docs change." } },
-      ] : [];
-      callNext({ threadId: params.threadId, turnId, calls, finish });
-      return;
-    }
-    case "turn/interrupt": {
-      write({ id: message.id, result: {} });
-      return write({ method: "turn/completed", params: { threadId: params.threadId, turn: { id: params.turnId, status: "interrupted" } } });
-    }
-    default:
-      return write({ id: message.id, error: { code: -32601, message: "Method not found: " + message.method } });
-  }
-};
-process.stdin.setEncoding("utf8");
-process.stdin.on("data", (chunk) => {
-  buffer += chunk;
-  let newline = buffer.indexOf("\\n");
-  while (newline >= 0) {
-    const line = buffer.slice(0, newline);
-    buffer = buffer.slice(newline + 1);
-    if (line) {
-      const message = JSON.parse(line);
-      if (message.method && message.id !== undefined) answer(message);
-      else if (!message.method && waiting.has(message.id)) {
-        const { turn, tool } = waiting.get(message.id);
-        waiting.delete(message.id);
-        log({ method: "tool-result", threadId: turn.threadId, turnId: turn.turnId, tool, result: message.result, error: message.error });
-        callNext(turn);
-      }
-    }
-    newline = buffer.indexOf("\\n");
-  }
-});
-`;
+const browserCall = (tool: string, args?: DynamicRecord) => ({ server: "openbot_browser", tool, args });
+const secret = (method: "password" | "authenticator", withCode = false) =>
+  browserCall("submit_secret", {
+    tabId: "routine-tab",
+    loginId: VAULT_LOGIN,
+    method,
+    digits: 6,
+    targets: [{ kind: "css", selector: "#secret" }, ...(withCode ? [{ kind: "css", selector: "#code" }] : [])],
+    submission: "click",
+    submitTarget: { kind: "css", selector: "#submit" },
+  });
+
+const scenarios = [
+  {
+    mark: SECOND_MARK,
+    reply: "Second routine report: the docs are current.",
+    calls: [{ server: "openbot", tool: "await_event", args: { note: "Report when the docs change." } }],
+  },
+  { mark: SUBAGENT_MARK, delegate: "Check the logs", holdFile: subagentHold },
+  {
+    mark: ROUTINE_MARK,
+    reply: "Routine report {run}: the build is green.",
+    holdFile: fakeHold,
+    calls: [
+      browserCall("tools/list"),
+      browserCall("open", { url: VAULT_ORIGIN }),
+      browserCall("list_logins", { tabId: "routine-tab" }),
+      secret("password"),
+      secret("authenticator"),
+      secret("password", true),
+    ],
+  },
+];
 
 interface LogEntry {
-  method: string;
-  threadId: string;
+  event: string;
+  sessionId: string;
   turnId?: string;
-  ephemeral?: boolean | null;
-  persistSession?: boolean | null;
-  characters?: number;
-  prompt?: number;
+  scenario?: string;
   text?: string;
-  instructions?: string;
+  raw?: string;
   mcpServers?: string[];
   tool?: string;
+  tools?: { name: string }[];
   result?: { success: boolean; contentItems: { type: string; text?: string }[] };
   error?: { message: string };
 }
@@ -219,8 +114,7 @@ const report: {
   mainSession?: { before: string; after: string };
   threadStarts: Omit<LogEntry, "text">[];
   closedThreads: string[];
-  archivedThreads: string[];
-  subagentRunArchived?: boolean;
+  subagentSessionOpenWhileWorking?: boolean;
   turns: TurnReport[];
   routineAnswersInChat: string[];
   routineThreads: { routine: string; taskId: string; threadId: string; title: string; answers: string[] }[];
@@ -236,7 +130,6 @@ const report: {
 } = {
   threadStarts: [],
   closedThreads: [],
-  archivedThreads: [],
   turns: [],
   routineAnswersInChat: [],
   routineThreads: [],
@@ -335,12 +228,24 @@ function fakeEntries(): LogEntry[] {
     .map((line) => JSON.parse(line));
 }
 
+function sessionClosed(sessionId: string): boolean {
+  return fakeEntries().some((entry) => entry.event === "session/close" && entry.sessionId === sessionId);
+}
+
+function instructionsOf(entry: LogEntry | undefined): string {
+  return (
+    /<openbot-developer-instructions>\n([\s\S]*?)\n<\/openbot-developer-instructions>/u.exec(entry?.raw ?? "")?.[1] ??
+    ""
+  );
+}
+
 function pass(name: string, condition: boolean, detail?: string) {
   report.checks.push({ name, passed: condition });
   assert.ok(condition, detail ? `${name}: ${detail}` : name);
 }
 
-await writeFile(fakeCodex, FAKE_CODEX, { mode: 0o755 });
+await writeFile(fakeScenarios, JSON.stringify({ baseTokens: BASE_TOKENS, scenarios }));
+await installFakeAgent(fakeHermes, "hermes", { FAKE_LOG: fakeLog, FAKE_SCENARIOS: fakeScenarios });
 const database = new OpenBotDatabase(userData);
 const store = new AgentStore(userData, home, database);
 const mailbox = new MailboxStore(userData, store.sharedRoot, store.database);
@@ -348,7 +253,11 @@ const agents = new AgentService({
   store,
   mailbox,
   browser,
-  preferredProvider: "codex",
+  preferredProvider: "dani",
+  credentials: {
+    ...NO_PROVIDER_CREDENTIALS,
+    mcpServers: (): McpServerConfig[] => agents.enabledMcpServers(),
+  },
   passwordVault: {
     connected: () => true,
     loginsFor: (origin) => {
@@ -363,13 +272,13 @@ const agents = new AgentService({
       return Effect.succeed(kind === "password" ? PASSWORD : CODE);
     },
   },
-  offProviders: AGENT_PROVIDERS.filter((provider) => provider !== "codex"),
+  offProviders: AGENT_PROVIDERS.filter((provider) => provider !== "dani"),
   computerUseMcpServer: () => ({
     id: COMPUTER_USE_MCP_SERVER_ID,
     name: COMPUTER_USE_MCP_SERVER_NAME,
     transport: "stdio",
     enabled: true,
-    command: fakeCodex,
+    command: fakeHermes,
     args: [],
     env: [],
     envPassthrough: [],
@@ -423,13 +332,16 @@ async function settled(deliveryId: string, label: string, timeoutMs?: number) {
     timeoutMs,
   );
   assert.equal(status, "completed", `${label}: ${mailbox.getDelivery(deliveryId)?.delivery.error ?? status}`);
+  const turnId = mailbox.getDelivery(deliveryId)?.delivery.turnId;
+  assert.ok(turnId, `${label}: no turn ID`);
+  return turnId;
 }
 
 async function send(agentId: string, text: string, label: string, timeoutMs?: number) {
   const receipt = await runCauseEffect(agents.sendMessage({ agentId, text }));
   const deliveryId = receipt.deliveries[0]?.id;
   assert.ok(deliveryId, `${label}: no delivery`);
-  await settled(deliveryId, label, timeoutMs);
+  return settled(deliveryId, label, timeoutMs);
 }
 
 function routineThread(agentId: string, routineId: string, mark: string) {
@@ -444,15 +356,15 @@ function routineThread(agentId: string, routineId: string, mark: string) {
   return { routine: routineId, taskId: task.id, threadId: task.threadId, title: task.title, answers };
 }
 
-function turnEntry(name: string, entry: LogEntry): TurnReport {
-  assert.ok(entry.turnId);
-  const usage = usageOf(entry.turnId);
+function turnEntry(name: string, entry: LogEntry, turnId: string): TurnReport {
+  assert.ok(entry.raw);
+  const usage = usageOf(turnId);
   assert.ok(usage, `${name}: no usage records`);
   const result: TurnReport = {
     name,
-    threadId: entry.threadId,
-    turnId: entry.turnId,
-    inputCharacters: entry.characters ?? 0,
+    threadId: entry.sessionId,
+    turnId,
+    inputCharacters: entry.raw.length,
     recordedInputTokens: usage.input,
     sessionId: usage.sessionId,
   };
@@ -480,17 +392,18 @@ try {
       .listQueue(agent.id)
       .deliveries.every((delivery) => !["queued", "starting", "running"].includes(delivery.status)),
   );
+  let lastChatTurnId = "";
   for (let index = 1; index <= 4; index += 1) {
     const filler = `History message ${index}. ${"The quarterly numbers look stable this week. ".repeat(1_000)}`;
-    await send(agent.id, filler.slice(0, HISTORY_CHARACTERS), `history message ${index}`);
+    lastChatTurnId = await send(agent.id, filler.slice(0, HISTORY_CHARACTERS), `history message ${index}`);
   }
   const [mainBefore] = mainSession(chatThread);
   assert.ok(mainBefore, "The chat has an active provider session.");
   const lastChatTurn = fakeEntries()
-    .filter((entry) => entry.method === "turn/start" && entry.threadId === mainBefore)
+    .filter((entry) => entry.event === "prompt" && entry.sessionId === mainBefore)
     .at(-1);
   assert.ok(lastChatTurn);
-  const chatTurn = turnEntry("last history turn", lastChatTurn);
+  const chatTurn = turnEntry("last history turn", lastChatTurn, lastChatTurnId);
   pass("The chat session holds about 45,000 tokens", chatTurn.recordedInputTokens >= 45_000);
 
   const routine = agents.createRoutine({
@@ -511,10 +424,7 @@ try {
     schedule: { kind: "daily", time: "10:00" },
     runIn: "thread",
   });
-  const buildTurns = () =>
-    fakeEntries().filter(
-      (item) => item.method === "turn/start" && item.text?.includes(ROUTINE_MARK) && !item.text.includes(SECOND_MARK),
-    );
+  const buildTurns = () => fakeEntries().filter((item) => item.event === "prompt" && item.scenario === ROUTINE_MARK);
   const routineTurns: TurnReport[] = [];
   for (const run of [1, 2]) {
     if (run === 2) await writeFile(fakeHold, "");
@@ -523,7 +433,7 @@ try {
     const runDeliveryId = queued.deliveryId;
     if (run === 2) {
       await waitFor("the held routine run", () =>
-        fakeEntries().some((item) => item.method === "turn/held" && item.turnId === buildTurns()[1]?.turnId),
+        fakeEntries().some((item) => item.event === "held" && item.turnId === buildTurns()[1]?.turnId),
       );
       await send(agent.id, "Are you there?", "chat turn while a routine runs", 10_000);
       const other = await runCauseEffect(agents.testRoutine({ agentId: agent.id, routineId: secondRoutine.id }));
@@ -537,46 +447,40 @@ try {
       pass("The held routine run still runs", report.whileHeld.heldRunStatus === "running");
       await rm(fakeHold);
     }
-    await settled(runDeliveryId, `routine run ${run}`);
+    const turnId = await settled(runDeliveryId, `routine run ${run}`);
     const entry = await waitFor(`routine run ${run} turn`, () => buildTurns().at(run - 1));
-    await waitFor(`routine run ${run} session to close`, () =>
-      fakeEntries().some((item) => item.method === "thread/archive" && item.threadId === entry.threadId),
-    );
-    routineTurns.push(turnEntry(`routine run ${run}`, entry));
+    await waitFor(`routine run ${run} session to close`, () => sessionClosed(entry.sessionId));
+    routineTurns.push(turnEntry(`routine run ${run}`, entry, turnId));
   }
   const buildThread = routineThread(agent.id, routine.id, "Routine report");
   const docsThread = routineThread(agent.id, secondRoutine.id, "Second routine report");
   report.routineThreads = [buildThread, docsThread];
 
   const entries = fakeEntries();
-  report.threadStarts = entries
-    .filter((entry) => entry.method === "thread/start")
-    .map(({ text: _text, ...rest }) => rest);
-  report.closedThreads = entries
-    .filter((entry) => entry.method === "thread/unsubscribe")
-    .map((entry) => entry.threadId);
-  report.archivedThreads = entries.filter((entry) => entry.method === "thread/archive").map((entry) => entry.threadId);
-  const routineStarts = report.threadStarts.filter((entry) => entry.persistSession === false);
-  const toolResults = entries.filter((entry) => entry.method === "tool-result");
-  const results = toolResults.filter((entry) => entry.tool !== "await_event");
+  report.threadStarts = entries.filter((entry) => entry.event === "session/new");
+  report.closedThreads = entries.filter((entry) => entry.event === "session/close").map((entry) => entry.sessionId);
+  const routinePrompts = entries.filter((entry) => entry.event === "prompt" && entry.scenario);
+  const routineSessions = new Set(routinePrompts.map((entry) => entry.sessionId));
+  const routineStarts = report.threadStarts.filter((entry) => routineSessions.has(entry.sessionId));
+  const toolResults = entries.filter((entry) => entry.event === "tool-result");
+  const results = toolResults.filter((entry) => entry.tool !== "await_event" && entry.tool !== "tools/list");
   const waitResults = toolResults.filter((entry) => entry.tool === "await_event");
   report.waitInRoutineThread = waitResults.map((entry) => entry.result ?? entry.error ?? null);
   pass(
     "A run in a routine thread can open a wait",
     waitResults.length === 1 &&
       waitResults[0]?.result?.success === true &&
-      waitResults[0].turnId ===
-        entries.find((entry) => entry.method === "turn/start" && entry.text?.includes(SECOND_MARK))?.turnId,
+      waitResults[0].turnId === routinePrompts.find((entry) => entry.scenario === SECOND_MARK)?.turnId,
   );
   pass(
     "Routine Vault tool calls succeed",
-    results.length === 12 && results.every((entry) => entry.result?.success && !entry.error),
+    results.length === 10 && results.every((entry) => entry.result?.success && !entry.error),
   );
   pass(
     "Each routine fills its saved password and authenticator code, also together in one form",
     fills.join() === "password,authenticator,password+code,password,authenticator,password+code",
   );
-  const listed = results.filter((entry) => entry.tool === "openbot_browser.list_logins");
+  const listed = results.filter((entry) => entry.tool === "list_logins");
   pass(
     "Each routine can discover its saved login",
     listed.length === 2 &&
@@ -594,54 +498,63 @@ try {
     "Secrets stay outside provider input and tool results",
     [PASSWORD, CODE].every((value) => !JSON.stringify(entries).includes(value)),
   );
-  const firstTurnText = (threadId: unknown) =>
-    entries.find((entry) => entry.method === "turn/start" && entry.threadId === threadId)?.text ?? "";
   const routineRule = "In a routine run, first check saved logins with openbot_browser.list_logins";
   pass(
     "Routine sessions receive the saved-login rule",
-    routineStarts.every(
-      (entry) => firstTurnText(entry.threadId).includes(routineRule) && !entry.instructions?.includes(routineRule),
-    ),
+    routinePrompts.every((entry) => entry.text?.includes(routineRule) && !instructionsOf(entry).includes(routineRule)),
   );
   pass(
     "Discovered browser guidance reports only a sign-in that needs the user",
-    results
-      .filter((entry) => entry.tool === "tool_describe")
-      .every((entry) => JSON.stringify(entry.result).includes("report a sign-in that needs the user, not a takeover")),
+    buildTurns().every(({ turnId }) => {
+      const discovered = toolResults.find((entry) => entry.tool === "tools/list" && entry.turnId === turnId);
+      const opened = results.find((entry) => entry.tool === "open" && entry.turnId === turnId);
+      return (
+        !discovered?.error &&
+        discovered?.tools?.some((tool) => tool.name === "list_logins") &&
+        JSON.stringify(opened?.result ?? null).includes("report a sign-in that needs the user, not a takeover")
+      );
+    }),
   );
   pass(
     "Routine guidance reports steps that need a person",
-    routineStarts.every((entry) =>
-      firstTurnText(entry.threadId).includes("do not call request_takeover or submit_secret without loginId"),
+    routinePrompts.every((entry) =>
+      entry.text?.includes("do not call request_takeover or submit_secret without loginId"),
     ),
   );
-  pass("Each routine run starts one new session", routineStarts.length === 3);
+  pass(
+    "Each routine run starts one new session",
+    routineStarts.length === 3 &&
+      routinePrompts.length === 3 &&
+      routineSessions.size === 3 &&
+      !routineSessions.has(mainBefore),
+  );
   pass(
     "Each routine run gets Computer Use",
     routineStarts.every(
       (entry) =>
         entry.mcpServers?.includes(COMPUTER_USE_MCP_SERVER_NAME) &&
-        entry.instructions?.includes(`Use ${COMPUTER_USE_MCP_SERVER_NAME} for every GUI task`),
+        instructionsOf(routinePrompts.find((prompt) => prompt.sessionId === entry.sessionId)).includes(
+          `Use ${COMPUTER_USE_MCP_SERVER_NAME} for every GUI task`,
+        ),
     ),
-  );
-  pass(
-    "Codex saves each routine session, so that a subagent can fork it",
-    routineStarts.every((entry) => entry.ephemeral === false),
   );
   pass(
     "Each routine turn runs in its own session",
     new Set(routineTurns.map((turn) => turn.threadId)).size === 2 &&
       routineTurns.every(
-        (turn) => turn.threadId !== mainBefore && routineStarts.some((entry) => entry.threadId === turn.threadId),
+        (turn) => turn.threadId !== mainBefore && routineStarts.some((entry) => entry.sessionId === turn.threadId),
       ),
   );
   pass(
     "Each routine session closes after its run",
-    routineTurns.every((turn) => report.closedThreads.includes(turn.threadId)),
+    routineStarts.every((entry) => sessionClosed(entry.sessionId)),
   );
   pass(
-    "Each routine session leaves the Codex thread list after its run",
-    routineTurns.every((turn) => report.archivedThreads.includes(turn.threadId)),
+    "Hermes routine sessions are not registered as persistent provider history",
+    routineStarts.every((entry) => {
+      const history = sqlite().prepare("SELECT 1 FROM provider_history_imports WHERE external_session_id = ?");
+      return !history.get(entry.sessionId);
+    }),
   );
   pass(
     "The first routine request stays small",
@@ -656,8 +569,8 @@ try {
     "The second run reads the first run's answer",
     entries.some(
       (entry) =>
-        entry.method === "turn/start" &&
-        entry.threadId === routineTurns[1]?.threadId &&
+        entry.event === "prompt" &&
+        entry.sessionId === routineTurns[1]?.threadId &&
         entry.text?.includes("Routine report 1"),
     ),
   );
@@ -680,7 +593,7 @@ try {
   }).catch(() => runStatuses());
   pass(
     "Each routine run in a routine thread succeeds",
-    report.runStatuses.every((status) => status === "succeeded"),
+    report.runStatuses.length === 3 && report.runStatuses.every((status) => status === "succeeded"),
   );
   report.runMarkersInChat = (await runCauseEffect(agents.readConversation(agent.id))).messages.flatMap((message) => {
     const event = parseRoutineRunConversationEventItemType(message.itemType);
@@ -701,7 +614,7 @@ try {
       docsThread.title === "Docs check",
   );
   const heldChatTurn = fakeEntries().find(
-    (entry) => entry.method === "turn/start" && entry.threadId === mainBefore && entry.text?.includes("Are you there?"),
+    (entry) => entry.event === "prompt" && entry.sessionId === mainBefore && entry.text?.includes("Are you there?"),
   );
   pass(
     "The chat turn during a routine run reads the earlier run",
@@ -710,7 +623,7 @@ try {
 
   await send(agent.id, "What did the routine find?", "chat turn after the routines");
   const next = fakeEntries()
-    .filter((entry) => entry.method === "turn/start" && entry.threadId === mainBefore)
+    .filter((entry) => entry.event === "prompt" && entry.sessionId === mainBefore)
     .at(-1);
   assert.ok(next?.text);
   const answers = ["Routine report 2", "Second routine report"].filter((answer) => next.text?.includes(answer));
@@ -718,8 +631,12 @@ try {
   pass("The next chat turn reads the later routine answers", report.digestInNextTurn.marker && answers.length === 2);
   pass(
     "The chat did not resume or restart its session",
-    !fakeEntries().some((entry) => entry.method === "thread/resume") &&
-      report.threadStarts.filter((entry) => entry.persistSession !== false).length === 1,
+    !fakeEntries().some((entry) => entry.event === "session/load" && entry.sessionId === mainBefore) &&
+      fakeEntries().filter((entry) => entry.event === "session/new" && entry.sessionId === mainBefore).length === 1 &&
+      fakeEntries()
+        .filter((entry) => entry.event === "prompt" && !entry.scenario)
+        .every((entry) => entry.sessionId === mainBefore) &&
+      !sessionClosed(mainBefore),
   );
 
   const subagentRoutine = agents.createRoutine({
@@ -731,14 +648,33 @@ try {
     schedule: { kind: "daily", time: "12:00" },
     runIn: "thread",
   });
+  await writeFile(subagentHold, "");
   const subagentRun = await runCauseEffect(agents.testRoutine({ agentId: agent.id, routineId: subagentRoutine.id }));
   assert.ok(subagentRun.deliveryId, "subagent routine: no delivery");
-  await settled(subagentRun.deliveryId, "subagent routine run");
   const subagentTurn = await waitFor("the subagent routine turn", () =>
-    fakeEntries().find((item) => item.method === "turn/start" && item.text?.includes(SUBAGENT_MARK)),
+    fakeEntries().find((item) => item.event === "prompt" && item.scenario === SUBAGENT_MARK),
   );
-  await waitFor("the subagent routine session to close", () =>
-    fakeEntries().some((item) => item.method === "thread/unsubscribe" && item.threadId === subagentTurn.threadId),
+  const subagentTask = routineThread(agent.id, subagentRoutine.id, "Done.");
+  const subagentStatus = () =>
+    agents
+      .readTask(agent.id, subagentTask.taskId)
+      .messages.flatMap((message) => message.subagents ?? [])
+      .find((subagent) => subagent.title === "Check the logs")?.status;
+  await waitFor("Hermes to start its routine subagent", () => subagentStatus() === "running");
+  report.subagentSessionOpenWhileWorking =
+    mailbox.getDelivery(subagentRun.deliveryId)?.delivery.status === "running" &&
+    !sessionClosed(subagentTurn.sessionId);
+  pass(
+    "A Hermes routine can delegate within its own session",
+    subagentTurn.sessionId !== mainBefore &&
+      fakeEntries().some((entry) => entry.event === "session/new" && entry.sessionId === subagentTurn.sessionId),
+  );
+  await rm(subagentHold);
+  await settled(subagentRun.deliveryId, "subagent routine run");
+  await waitFor("the subagent routine session to close", () => sessionClosed(subagentTurn.sessionId));
+  pass(
+    "A Hermes routine session stays open until its subagent finishes",
+    report.subagentSessionOpenWhileWorking && subagentStatus() === "completed",
   );
 
   const chatRoutine = agents.createRoutine({
@@ -766,10 +702,6 @@ try {
     ).length,
     runStatus: chatRunStatus,
   };
-  report.subagentRunArchived = fakeEntries().some(
-    (item) => item.method === "thread/archive" && item.threadId === subagentTurn.threadId,
-  );
-  pass("A routine session whose subagent still works is not archived", !report.subagentRunArchived);
   pass(
     "A routine with no run place answers in the chat and gets no thread",
     report.chatRoutine.threads === 0 && report.chatRoutine.answersInChat === 1 && chatRunStatus === "succeeded",
