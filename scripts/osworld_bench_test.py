@@ -1,0 +1,118 @@
+import base64
+import io
+import json
+import threading
+import unittest
+from contextlib import redirect_stdout
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+from osworld_bench import BenchError, LiveModel, ReplayModel, action, live_model, parse_action, run_task, validate_action
+
+PNG = b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x80\x00\x00\x00\x80"
+
+
+class FakeDesktop:
+    def __init__(self):
+        self.actions = []
+
+    def reset(self, task_config):
+        self.task = task_config
+        return {"screenshot": PNG}
+
+    def step(self, chosen):
+        self.actions.append(chosen)
+        return {"screenshot": PNG}, 0, chosen["action_type"] == "DONE", {}
+
+    def evaluate(self):
+        return 0.25
+
+
+class AdapterTests(unittest.TestCase):
+    def test_invalid_actions_cannot_execute_guest_code(self):
+        for invalid in (
+            {"command": "print(1)"},
+            action("CLICK", x=True, y=8),
+            action("CLICK", x=128, y=8),
+            action("HOTKEY", keys=["ctrl", "a'); print(1)"]),
+            action("DONE", unexpected=True),
+        ):
+            with self.subTest(invalid=invalid), self.assertRaises(BenchError):
+                validate_action(invalid, 128, 128)
+        self.assertEqual(validate_action(action("CLICK", x=127, y=8), 128, 128), action("CLICK", x=127, y=8))
+
+    def test_replay_scores_with_evaluator_and_logs_smoke_not_model(self):
+        env = FakeDesktop()
+        replay = ReplayModel({"task": [action("PRESS", key="enter"), action("DONE")]})
+        events = io.StringIO()
+        with redirect_stdout(io.StringIO()):
+            result = run_task(env, replay, "task", {"instruction": "Press Enter."}, 3, events)
+        self.assertEqual(result, {"task": "task", "score": 0.25, "steps": 2, "outcome": "done"})
+        self.assertEqual(env.actions, [action("PRESS", key="enter"), action("DONE")])
+        rows = [json.loads(line) for line in events.getvalue().splitlines()]
+        self.assertEqual([row["model"] for row in rows], ["smoke", "smoke"])
+        self.assertEqual([row["effective_backend"] for row in rows], ["deterministic-replay"] * 2)
+
+    def test_unusable_action_does_not_skip_the_evaluator(self):
+        env = FakeDesktop()
+        events = io.StringIO()
+        replay = ReplayModel({"task": [action("NOT_AN_ACTION")]})
+        with redirect_stdout(io.StringIO()):
+            result = run_task(env, replay, "task", {"instruction": "Press Enter."}, 3, events)
+        self.assertEqual(result, {"task": "task", "score": 0.25, "steps": 1, "outcome": "invalid_action"})
+        self.assertEqual(env.actions, [])
+        self.assertEqual(json.loads(events.getvalue())["status"], "invalid_action")
+
+    def test_normalizes_model_json_without_relaxing_guest_action_validation(self):
+        for content in (
+            '{"action_type":"PRESS","parameters":{"key":"Escape"}}',
+            '```json\n{"action_type":"press","key":"Escape"}\n```',
+        ):
+            self.assertEqual(validate_action(parse_action(content), 128, 128), action("PRESS", key="escape"))
+
+    def test_model_configuration_fails_without_credentials(self):
+        with self.assertRaisesRegex(BenchError, "Model 2 unavailable: set OSWORLD_MODEL_2_URL"):
+            live_model("2", {})
+        with self.assertRaisesRegex(BenchError, "set OSWORLD_MODEL_1_KEY_FILE"):
+            live_model("1", {"OSWORLD_MODEL_1_KEY_FILE": "/dev/null"})
+
+    def test_openai_client_sends_pixels_and_redacts_provider_errors(self):
+        observed = []
+
+        class Endpoint(BaseHTTPRequestHandler):
+            def log_message(self, *_args):
+                pass
+
+            def do_POST(self):
+                body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+                observed.append((self.path, self.headers["Authorization"], body))
+                self.send_response(200 if len(observed) == 2 else 429)
+                self.end_headers()
+                self.wfile.write(json.dumps({
+                    "model": "test-backend",
+                    "choices": [{"message": {"content": json.dumps(action("DONE"))}}],
+                    "error": "secret-token, backend-private-error",
+                }).encode())
+
+        with ThreadingHTTPServer(("127.0.0.1", 0), Endpoint) as server:
+            thread = threading.Thread(target=server.serve_forever, daemon=True)
+            thread.start()
+            try:
+                model = LiveModel("2", f"http://127.0.0.1:{server.server_port}/v1",
+                                  ("secret-token", "next-token"), "alias")
+                self.assertEqual(model.predict("task", 1, "Test", PNG, []), (action("DONE"), "account-2/test-backend"))
+                with self.assertRaisesRegex(BenchError, r"^Model 2 unavailable: quota exhausted or rate limited\.$"):
+                    model.predict("task", 2, "Test", PNG, [])
+            finally:
+                server.shutdown()
+                thread.join()
+        path, auth, request = observed[0]
+        self.assertEqual(path, "/v1/chat/completions")
+        self.assertEqual(auth, "Bearer secret-token")
+        self.assertEqual(observed[1][1], "Bearer next-token")
+        self.assertEqual(len(observed), 4)
+        image_url = request["messages"][1]["content"][1]["image_url"]["url"]
+        self.assertEqual(base64.b64decode(image_url.split(",", 1)[1]), PNG)
+
+
+if __name__ == "__main__":
+    unittest.main()
