@@ -7,7 +7,7 @@ const WINDOWS = "Found 5 windows:\n  window_id=14680066 pid=54990 \"Discord - Go
 const ZENITY_LIST = "Found 1 windows:\n  window_id=54525957 pid=123821 \"Probe Form\" 310x330+1285+285 app=zenity";
 const ZENITY_STATE = "window_id=54525957 pid=123821 elements=7 walk_ms=67 snapshot_id=s00000001\nelement_token for row [N] = s00000001:N (row [1] is \"s00000001:1\")\n\n- [0] dialog \"Probe Form\" [actions=[window.close,default.activate]]\n          - label = \"Probe Form\"\n                - label = \"Name\"\n                - [1] text box \"Name\" [actions=[activate]]\n                - label = \"Pick\"\n                - combo box = \"Pick\"\n                  - [2] toggle button \"Pick\" [actions=[click]]\n                          - [3] generic \"\" [actions=[listitem.scroll-to]]\n                              - label = \"a\"\n                - label = \"City\"\n                - [4] text box \"City\" [actions=[activate]]\n              - label = \"demo\"\n        - [5] button \"Cancel\" [actions=[click]]\n          - label = \"Cancel\"\n        - [6] button \"OK\" [actions=[click]]\n          - label = \"OK\"";
 const ok = (text: string, extra: Partial<CuaCallResult> = {}): CuaCallResult => ({ text, ...extra });
-const UNVERIFIABLE = ok("Clicked element [5] (pid 123821).", { structured: { status: undefined } });
+const UNVERIFIABLE = ok("Clicked element [5] (pid 123821).", { structured: {} });
 
 /** A fake driver that answers like the real one and records every call. */
 function fake(answers: Record<string, (args: Record<string, unknown>) => CuaCallResult>) {

@@ -1830,7 +1830,7 @@ export function reasoningLabel(effort: AgentReasoningEffort, t: AppTranslate = c
 }
 
 /** A custom endpoint gets the logo of its own brand, or a monogram of its name. Never the app's mark. */
-function EndpointMark(props: { endpoint: CustomProviderSummary; large?: boolean }) {
+function EndpointMark(props: { endpoint: CustomProviderSummary; large?: boolean | undefined }) {
   const classes = () => cx("provider-model-mark", props.large && "provider-model-mark-large");
   const brand = () => endpointBrand(props.endpoint);
   return (
@@ -1847,7 +1847,7 @@ function EndpointMark(props: { endpoint: CustomProviderSummary; large?: boolean 
   );
 }
 
-function ProviderMark(props: { provider: RailId; large?: boolean }) {
+function ProviderMark(props: { provider: RailId; large?: boolean | undefined }) {
   const classes = () => cx("provider-model-mark", props.large && "provider-model-mark-large");
   return (
     <Show when={props.provider !== CUSTOM_RAIL} fallback={<SlidersHorizontal class={classes()} />}>

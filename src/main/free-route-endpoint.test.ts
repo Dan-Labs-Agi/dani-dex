@@ -25,7 +25,7 @@ function liveStore(initial: CustomProviderSummary[]) {
           hasApiKey: false,
           headerNames: input.headers.map((h) => h.name),
           models: input.models,
-          harness: input.harness,
+          ...(input.harness ? { harness: input.harness } : {}),
         },
       ];
       return Effect.succeed(rows);
