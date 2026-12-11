@@ -1,10 +1,23 @@
 # dani-dex team launch catalog
 
+Version v31 adds 18 legal and compliance Skills for small businesses. They prepare contract reviews and redlines, privacy work, SOC 2 readiness, and IP, entity, equity and vendor records. They do not give legal advice or act on the user's behalf.
+
 Version v8 adds seven GTM Skills to the v7 set of 103 Skills and 28 Agents: market research, buyer selection, evidence-backed messaging, test design, and three outreach plays. The `pstack` Skill installs 58 skills `pstack-<name>` with it. Four Skills and four Agents are featured on first publication. All entries show the public dani-dex logo as their creator badge, use the publisher **dani-dex**, and start with zero installs. An Agent's `routines` in `catalog.json` use the Marketplace routine shape, and the build checks them as the account service does. The schedules use the installer's timezone.
 
 Each Agent has one job and a named result, in its title. Its instructions name two input paths (a tool such as the browser, an installed plugin or the repository; else pasted or uploaded material), one approval gate, the evidence each claim needs, a fixed rubric for judgment work, and the adjacent work that belongs to another Agent. Agents with a routine install it active. A routine first reads its saved setup. With no setup, the first run sends one short setup request and later runs stay quiet; a run with nothing new calls `routine_no_update` and sends no message. The two healthchecks of Dr. Eggbot and of dr eggbot v2 still install paused. State that an Agent keeps, such as a saved site address or a care log, goes in a shared data table named for what it holds, on the user's computer.
 
 The Skills work from supplied material and available tools; they do not assume a connected inbox, CRM, ad account, or phone service. The `pstack` Skill is the exception: it is the upstream text, unchanged in substance, and some of its skills use MCP servers, connectors or web links when the agent has them.
+
+## Research for the legal and compliance Skills
+
+The Skills use original instructions, not copied forms or upstream Skills. The sources below informed the review steps. Social posts show operating problems that teams report. They do not establish legal requirements or audit criteria.
+
+| Area | Research used |
+| --- | --- |
+| Contract review, NDAs, MSAs, statements of work and DPAs | [Common Paper's SaaS contract playbook](https://commonpaper.com/blog/contract-playbook-template/), [Gavel's legal playbooks](https://www.gavel.io/playbooks), and the Anthropic legal plugin Skills for [contract review](https://github.com/anthropics/knowledge-work-plugins/blob/main/legal/skills/review-contract/SKILL.md) and [NDA triage](https://github.com/anthropics/knowledge-work-plugins/blob/main/legal/skills/triage-nda/SKILL.md). |
+| Privacy and terms of service | [EDPB small-business guide](https://www.edpb.europa.eu/sme/find-practical-info/faq_en), [California notice guide](https://privacy.ca.gov/businesses/quick-guides/general-notices/), and [Cooley's online-assent analysis](https://www.cooley.com/news/insight/2015/new-york-district-court-articulates-new-test-for-assessing-the-validity-and-enforceability-of-online-agreements). |
+| SOC 2 and vendor risk | [AICPA SOC suite](https://www.aicpa-cima.com/topic/audit-assurance/audit-and-assurance-greater-than-soc-2), [Christina Cacioppo's founder talk](https://christinacacioppo.com/talks/yc/), a [Reddit discussion about buyer requirements and report scope](https://reddit.sentinel-team.org/posts/1u87jot/snapshots/2026-06-18T01%3A15%3A05.708407Z), and a [Clay operator's X post about access reviews and monitoring in a small team](https://x.com/vxanand/status/2036963719452791188) ([mirror](https://nitter.cf/vxanand/status/2036963719452791188)). No tool endorsement is included. |
+| IP, trademarks, entity and equity records | [Orrick's Stripe Atlas legal guide](https://stripe.com/files/atlas/orrick-legal-guide.pdf), [Cooley GO on founder equity](https://www.cooleygo.com/protecting-founder-equity/), and USPTO guides on [clearance](https://www.uspto.gov/trademarks/search/comprehensive-clearance-search-similar-trademarks) and the [application process](https://www.uspto.gov/trademarks/basics/trademark-process). |
 
 ## Review locally
 
@@ -23,7 +36,7 @@ bun run marketplace:build
 bun run marketplace:publish:production
 ```
 
-The build writes deterministic ZIP bundles, one SVG icon per Skill, manifests, notices, and checksums to `out/marketplace-production/v7`. A Skill icon is the artwork of its category, so a listing reads as a set; the mark uses paths, not emoji, because a reader's computer may not carry the font. The publish command without flags is an offline dry run. Review the catalog and ensure the account database has migrations through `0019_marketplace_presentation.sql` before production publication.
+The build writes deterministic ZIP bundles, one SVG icon per Skill, manifests, notices, and checksums to `out/marketplace-production/v31`. A Skill icon is the artwork of its category, so a listing reads as a set; the mark uses paths, not emoji, because a reader's computer may not carry the font. The publish command without flags is an offline dry run. Review the catalog and ensure the account database has migrations through `0019_marketplace_presentation.sql` before production publication.
 
 To publish after review, authenticate Wrangler for the production account and provide `SKILLS_ADMIN_TOKEN` through the environment, then run:
 
