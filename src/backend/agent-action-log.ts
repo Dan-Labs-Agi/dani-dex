@@ -19,6 +19,8 @@ export interface AgentAction {
   tool: string;
   /** The window the driver acted on, when the call named one. */
   windowId?: number;
+  /** The process that owns the window, which the driver needs to read it. */
+  pid?: number | null;
   /** The call's own arguments, kept raw: the element token, the typed text, the coordinates. */
   args: { [key: string]: unknown };
   /** When the call was answered. */
@@ -97,11 +99,14 @@ export function chosenFrom(snapshot: TeachSnapshot | null, token: string | undef
 export class AgentActionLog {
   readonly #directory: string;
   readonly #sessionId: string;
-  readonly #producedBy: string;
+  readonly #producedBy: string | (() => string);
   readonly #instruction: string | undefined;
   #index = 0;
 
-  constructor(directory: string, options: { sessionId?: string; producedBy: string; instruction?: string } = { producedBy: "unknown" }) {
+  constructor(
+    directory: string,
+    options: { sessionId?: string; producedBy: string | (() => string); instruction?: string } = { producedBy: "model" },
+  ) {
     this.#directory = directory;
     this.#sessionId = options.sessionId ?? randomUUID();
     this.#producedBy = options.producedBy;
@@ -155,7 +160,7 @@ export class AgentActionLog {
       verification,
       step_outcome: verification.verified ? "success" : "failed",
       ...(input.retryOf !== undefined ? { retry_of_step_index: input.retryOf } : {}),
-      produced_by: this.#producedBy,
+      produced_by: typeof this.#producedBy === "function" ? this.#producedBy() : this.#producedBy,
       human_corrected: false,
     };
     await mkdir(this.#directory, { recursive: true, mode: 0o700 });
@@ -171,10 +176,13 @@ export class AgentActionLog {
  */
 export class AgentActionRecorder {
   readonly #log: AgentActionLog;
-  readonly #snapshot: (windowId: number) => Promise<TeachSnapshot | null>;
-  readonly #last = new Map<number, TeachSnapshot>();
+  readonly #snapshot: (window: { pid: number | null; windowId: number }) => Promise<TeachSnapshot | null>;
+  readonly #last = new Map<string, TeachSnapshot>();
 
-  constructor(options: { log: AgentActionLog; snapshot: (windowId: number) => Promise<TeachSnapshot | null> }) {
+  constructor(options: {
+    log: AgentActionLog;
+    snapshot: (window: { pid: number | null; windowId: number }) => Promise<TeachSnapshot | null>;
+  }) {
     this.#log = options.log;
     this.#snapshot = options.snapshot;
   }
@@ -183,14 +191,16 @@ export class AgentActionRecorder {
     const windowId = action.windowId;
     if (windowId === undefined) return null;
     if (!(action.tool in KINDS)) return null;
-    const before = this.#last.get(windowId) ?? null;
+    const address = { pid: action.pid ?? null, windowId };
+    const key = `${address.pid ?? ""}:${windowId}`;
+    const before = this.#last.get(key) ?? null;
     let after: TeachSnapshot | null = null;
     try {
-      after = await this.#snapshot(windowId);
+      after = await this.#snapshot(address);
     } catch {
       after = null;
     }
-    if (after) this.#last.set(windowId, after);
+    if (after) this.#last.set(key, after);
     return this.#log.append({ action, before, after, ...(after?.screenshot ? { screenshotRef: after.screenshot } : {}) });
   }
 }

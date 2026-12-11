@@ -232,6 +232,8 @@ import { createCreditMediaGateway } from "./credit-media-gateway";
 import { CreditsDesktopService } from "./credits-service";
 import { createCrmPreferenceStore, crmSettingsStore } from "./crm-preference-store";
 import { CuaDriverActionTap } from "./cua-driver-action-tap";
+import { agentActionCapture } from "./agent-action-capture";
+import { snapshotFrom } from "../backend/teach-step-verify";
 import { isSupportedCuaDriverTarget, resolveCuaDriver } from "./cua-driver-artifact";
 import { CuaDriverDaemonClient } from "./cua-driver-daemon-client";
 import { replayTaughtDesktopWorkflow } from "./teach-desktop-replay";
@@ -831,6 +833,8 @@ export interface ApplicationServices {
   computerUseHighlight: ComputerUseHighlightController;
   /** Any Computer Use driver tool, for work that is not a read. Null while the driver is not running. */
   computerUseCall: (tool: string, args: DynamicRecord) => Promise<DynamicRecord | null>;
+  /** The user's own words for the run that is starting, which is what an agent action record is trained against. */
+  agentInstruction: (text: string) => void;
   computerUsePermissionHelp: ComputerUsePermissionHelpWindowController;
   analytics: HostAnalytics;
   prewarmAgentDatabase: Effect.Effect<void>;
@@ -2069,6 +2073,28 @@ export async function createApplicationServices({
   const computerUseReads = new CuaDriverDaemonClient(() =>
     cuaDriver.mcpServerForProviders() ? cuaDriver.socketPath() : null,
   );
+  // Every action the app's own agent takes goes through the driver, and every driver call goes through the tap.
+  // This is where an agent run is written down: the action, the window after it, and what that proves.
+  const agentActions = agentActionCapture({
+    directory: join(app.getPath("userData"), "agent-actions"),
+    producedBy: () => "model",
+    snapshot: async ({ pid, windowId }) => {
+      if (pid === null) return null;
+      const answer = await Effect.runPromise(
+        computerUseReads
+          .callTool("get_window_state", {
+            pid,
+            window_id: windowId,
+            tree_format: "elements",
+            max_elements: 2000,
+            timeout_ms: 5000,
+          })
+          .pipe(Effect.catchAll(() => Effect.succeed(null))),
+      );
+      return snapshotFrom(answer, Date.now());
+    },
+  });
+  cuaDriver.onAction((action) => void agentActions.record(action));
   let computerUseWindows: unknown = null;
   const computerUseHighlight = new ComputerUseHighlightController({
     createWindow: createComputerUseHighlightWindow,
@@ -2371,6 +2397,7 @@ export async function createApplicationServices({
       }),
     },
     computerUseMcpServer: () => cuaDriver.mcpServerForProviders(),
+    agentInstruction: (text) => agentActions.begin(text),
     computerUseCall: async (tool, args) =>
       cuaDriver.mcpServerForProviders()
         ? Effect.runPromise(computerUseReads.callTool(tool, args).pipe(Effect.catchAll(() => Effect.succeed(null))))

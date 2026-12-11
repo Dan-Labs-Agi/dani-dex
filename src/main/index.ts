@@ -832,6 +832,7 @@ function registerIpcHandlers({
   agentDock,
   cuaDriver,
   computerUseCall,
+  agentInstruction,
   computerUsePermissionHelp,
   storageUsage,
   libraryFoldersService,
@@ -1127,6 +1128,7 @@ function registerIpcHandlers({
     }),
     ...agentIpcHandlers({
       service,
+      userInstruction: agentInstruction,
       sidebarLayout,
       libraryFolders: libraryFoldersService,
       sidebarPins,
