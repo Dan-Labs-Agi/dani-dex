@@ -1,6 +1,6 @@
 import { type AgentSummary, DEFAULT_AGENT_DEFAULTS } from "@openbot/contracts/ipc";
 import { describe, expect, it } from "vitest";
-import { developerInstructions } from "./developer-instructions";
+import { developerInstructions, TOOL_LESS_ROUTE_RULE } from "./developer-instructions";
 
 const agent: AgentSummary = {
   id: "agent-1",
@@ -47,6 +47,11 @@ describe("a route that cannot carry tools", () => {
   it("says on its face that the route has no tools, so the model answers in prose", () => {
     expect(toolLess).toContain("This route carries no tools");
     expect(toolLess).toContain("Answer in prose only");
+  });
+
+  it("keeps the route rule, so the restored tool-less prompt reaches the route with its work rule", () => {
+    expect(TOOL_LESS_ROUTE_RULE.length).toBeGreaterThan(20);
+    expect(toolLess).toContain(TOOL_LESS_ROUTE_RULE);
   });
 
   it("keeps the agent's own profile", () => {

@@ -1,4 +1,4 @@
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -7,6 +7,7 @@ import {
   clearedGoalNote,
   goalAge,
   goalLine,
+  goalFilePath,
   goalPromptBlock,
   parseGoalCommand,
   readAgentGoal,
@@ -121,5 +122,21 @@ describe("clearedGoalNote", () => {
     const note = clearedGoalNote();
     expect(note).toContain("cleared their standing goal");
     expect(note).toContain("Do not continue the work");
+  });
+});
+
+describe("goalFilePath", () => {
+  it("is where the writer puts the goal and the reader looks for it", async () => {
+    const workspace = await mkdtemp(join(tmpdir(), "agent-goal-path-"));
+    try {
+      const path = goalFilePath(workspace);
+      expect(path.startsWith(workspace)).toBe(true);
+      await writeAgentGoal(workspace, "ship the release notes", NOW);
+      const written = JSON.parse(await readFile(path, "utf8")) as { text: string };
+      expect(written.text).toBe("ship the release notes");
+      expect((await readAgentGoal(workspace))?.text).toBe("ship the release notes");
+    } finally {
+      await rm(workspace, { recursive: true, force: true });
+    }
   });
 });
