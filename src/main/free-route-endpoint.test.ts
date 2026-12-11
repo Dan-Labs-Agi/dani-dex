@@ -1,4 +1,4 @@
-import type { CustomProviderSummary, SaveCustomProviderInput } from "@openbot/contracts/ipc";
+import type { CustomProviderSummary, SaveCustomProviderInput, UpdateCustomProviderInput } from "@openbot/contracts/ipc";
 import { migratedFreeRouteModelId } from "@openbot/contracts/ipc";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
@@ -69,8 +69,8 @@ function fakeStore(initial: CustomProviderSummary[] = []) {
       saved.push(input);
       return Effect.succeed(initial);
     },
-    update: (input: SaveCustomProviderInput) => {
-      saved.push(input);
+    update: (input: UpdateCustomProviderInput) => {
+      saved.push({ ...input, apiKey: input.apiKey ?? null } as SaveCustomProviderInput);
       return Effect.succeed(initial);
     },
   };

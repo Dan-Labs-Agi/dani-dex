@@ -75,6 +75,11 @@ jobs:
       - name: Set up Bun and Node
         uses: ./.github/actions/setup-bun
 
+      # Vite builds without typechecking, so a name that does not exist ships as a ReferenceError at
+      # runtime. This gate runs before anything is packaged: a type error must fail the release.
+      - name: Typecheck before packaging
+        run: bun run typecheck:node
+
       - name: Build the app and package the dmg
         run: |
           set -euo pipefail

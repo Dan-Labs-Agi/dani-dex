@@ -3691,7 +3691,7 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
       .runExclusive(() =>
         Effect.gen({ self: this }, function* () {
           const requested = yield* lifecycleStep("select requested model", () =>
-            creationChoice(input, this.#endpoints.available(), this.#providers.status().providers, this.#preference(), {
+            creationChoice(input, this.#endpoints.available(), this.#providers.status().providers ?? [], this.#preference(), {
               developmentDefaults: this.#developmentDefaults,
               providerAvailable: (provider) => this.#providerAvailable(provider),
             }),

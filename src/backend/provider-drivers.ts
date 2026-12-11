@@ -1,4 +1,5 @@
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { createOpenBotLogger } from "@openbot/logging";
 import { tmpdir } from "node:os";
 import { basename, dirname, join } from "node:path";
 import { type ClientSideConnection, type InitializeResponse, RequestError } from "@agentclientprotocol/sdk";
@@ -736,6 +737,8 @@ function piProfileClient(
     ...(context.providerStateDirectory ? { providerStateDirectory: context.providerStateDirectory } : {}),
   });
 }
+
+const logger = createOpenBotLogger("provider-runtime");
 
 const daniModelResolutions = new Map<string, ResolvedModelRoute>();
 

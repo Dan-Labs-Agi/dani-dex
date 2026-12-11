@@ -35,16 +35,18 @@ describe("hostedFreeChatTurns", () => {
 
 describe("askHostedFreeChat", () => {
   it("answers with the hosted endpoint's text, sends the session token and the pinned model", async () => {
-    let seen: { url: string; authorization: string; body: unknown } | null = null;
+    // Assigned inside the mock, so it is read back untyped: the control-flow type of a closure-assigned local is null.
+    let seen: any = null;
     const result = await askHostedFreeChat([{ role: "user", content: "Say OK." }], {
       token: () => "session-token",
       model: "dani-free",
-      fetchImpl: (async (url: string, init: RequestInit) => {
-        seen = {
-          url,
-          authorization: String((init.headers as Record<string, string>).authorization),
+      fetchImpl: (async (address: string, init: { headers?: Record<string, string>; body?: string }) => {
+        const request: { url: string; authorization: string; body: unknown } = {
+          url: address,
+          authorization: String(init.headers?.authorization),
           body: JSON.parse(String(init.body)),
         };
+        seen = request;
         return new Response(JSON.stringify({ text: "OK" }), { status: 200 });
       }) as unknown as typeof fetch,
     });
