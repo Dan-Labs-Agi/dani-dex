@@ -76,6 +76,11 @@
       ]
     },
     {
+      "id": "catalog-structure",
+      "include": ["marketplace/production-catalog/catalog.json"],
+      "stripJsonValues": ["source"]
+    },
+    {
       "id": "product-content",
       "include": [
         "marketplace/**/*.md",
