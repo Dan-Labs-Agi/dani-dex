@@ -3190,6 +3190,7 @@ export class AcpAgentClient extends EventEmitter<ClientEvents> {
         });
         thread.needsResume = true;
         turn.failureCause = "stalled";
+        yield* this.#restartAfterStall(thread, turn);
         return Result.fail(
           providerFailure(
             sourceText("error.agent.turnStalled", {
@@ -3991,8 +3992,24 @@ export class AcpAgentClient extends EventEmitter<ClientEvents> {
           provider: this.#providerName(thread),
         }),
       );
+      yield* this.#restartAfterStall(thread, turn);
     }
   });
+
+  /** A stalled turn leaves the agent's own runtime working on a call the client cannot see, and a cancel
+   * does not abort it. For a runtime whose server stays lost until it is restarted, resuming the same
+   * process leaves every queued message behind a session that cannot move (measured on Hermes: three
+   * follow-ups queued behind one wedged call, three identical stalls). Ending the process lets the next
+   * turn start a fresh one, the same recovery used for an unresponsive server. */
+  #restartAfterStall(thread: AcpThread, turn: AcpTurn): Effect.Effect<void> {
+    if (turn.stopped || this.#flavor.lostServerUntilRestart === undefined) return Effect.void;
+    this.emit("diagnostic", `${this.#label} stalled; restarting it so the next turn starts a fresh server.`);
+    return this.#endAgentProcess(
+      sourceText("error.agent.turnStalled", {
+        provider: this.#providerName(thread),
+      }),
+    );
+  }
 
   #silenceLimit(turn: AcpTurn, limit: number): number {
     if (turn.waitingOnUser > 0) return Number.POSITIVE_INFINITY;
