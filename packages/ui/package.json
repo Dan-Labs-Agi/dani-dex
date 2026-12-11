@@ -73,6 +73,7 @@
     "./features/agents/TeamStarter": "./src/features/agents/TeamStarter.tsx",
     "./features/account/AccountLogin": "./src/features/account/AccountLogin.tsx",
     "./features/account/LanguageWheel": "./src/features/account/LanguageWheel.tsx",
+    "./features/account/language-flag": "./src/features/account/language-flag.ts",
     "./features/account/AccountUpdateIsland": "./src/features/account/AccountUpdateIsland.tsx",
     "./features/account/AppLoadingScreen": "./src/features/account/AppLoadingScreen.tsx",
     "./features/account/AppLoadingShell": "./src/features/account/AppLoadingShell.tsx",
