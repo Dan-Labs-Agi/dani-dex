@@ -5,6 +5,7 @@ import {
   File,
   MessageCirclePlus,
   MessageCircleQuestionMark,
+  Monitor,
   Plus,
   Puzzle,
 } from "@openbot/ui";
@@ -20,6 +21,7 @@ export interface ComposerAddMenuProps {
   attachDisabled?: boolean | undefined;
   onAttach?: (() => void) | undefined;
   onPickSkill?: (() => void) | undefined;
+  onTeachDesktop?: (() => void) | undefined;
   onTeach?: (() => void) | undefined;
   onSideQuestion?: (() => void) | undefined;
   onVoice?: (() => void) | undefined;
@@ -93,6 +95,14 @@ export function ComposerAddMenu(props: ComposerAddMenuProps) {
                 <DropdownMenu.Item onSelectAfterClose={() => teach()()}>
                   <CircleDot class="composer-add-record" aria-hidden="true" />
                   <span>{t("composer.add.teach")}</span>
+                </DropdownMenu.Item>
+              )}
+            </Show>
+            <Show when={props.onTeachDesktop}>
+              {(teach) => (
+                <DropdownMenu.Item onSelectAfterClose={() => teach()()}>
+                  <Monitor class="composer-add-record" aria-hidden="true" />
+                  <span>{t("browser.desktopTeach.menu")}</span>
                 </DropdownMenu.Item>
               )}
             </Show>
