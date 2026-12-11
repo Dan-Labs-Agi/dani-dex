@@ -11,10 +11,8 @@ import {
 import { sortConversationMessages } from "@openbot/contracts/conversation-order";
 import { CREDIT_MEDIA_PREFERRED_MODELS } from "@openbot/contracts/credit-media";
 import { developmentStartingModel } from "@openbot/contracts/development-defaults";
-import type { FeedbackFacts } from "@openbot/contracts/feedback";
 import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
 import type {
-  AgentAccessLevel,
   AgentAnalyticsInput,
   AgentApproval,
   AgentEvent,
@@ -87,7 +85,6 @@ import type {
   McpSignInState,
   McpTestResult,
   MessagePinner,
-  PasswordManagerId,
   PinnedMessagesSnapshot,
   ProviderAccountCodeLoginStart,
   ProviderAccountCodeLoginStatus,
@@ -162,16 +159,12 @@ import {
   GITHUB_CONNECTOR_MCP_SERVER_NAME,
   isContextResetMarker,
   isCustomProviderHarness,
-  type MacPermissionId,
-  type MediaApprovalCreditsSetting,
   type MediaApprovalOffer,
   MODEL_SWITCH_ITEM_TYPES,
   type ModelSwitchReason,
   type QueueSteerFallback,
   type RespondToCreditsHoldInput,
   type RespondToMediaApprovalInput,
-  type ResponseStyle,
-  type SkillLearningMode,
   sameAgentBrowserProfile,
   sameAgentModelChoice,
   WORKFLOW_CATALOG_PROVIDERS,
@@ -206,7 +199,6 @@ import { Cause, Deferred, Effect, Exit, Fiber, Result, Schema, Scope, Semaphore 
 import { AgentMemories } from "./agent/agent-memories";
 import { AgentRemoval, AgentRemovalFailed } from "./agent/agent-removal";
 import { AgentSettingsRefused } from "./agent/agent-settings-refused";
-import type { ApprovalAutomationPolicy } from "./agent/approval-automation";
 import { AttachmentGateway } from "./agent/attachment-gateway";
 import {
   type ApprovalResponder,
@@ -214,24 +206,14 @@ import {
   type LocalAttentionResponse,
   type PromptResponder,
 } from "./agent/attention-registry";
-import type { AvatarImageDecoder } from "./agent/avatar-file";
 import { backgroundModel, withBackgroundEffort } from "./agent/background-model";
 import { BootRecovery } from "./agent/boot-recovery";
-import type { AgentBrowserProfiles } from "./agent/browser-profile-tool";
 import { BrowserUploads } from "./agent/browser-uploads";
-import type { ChatVisualPreviewHost } from "./agent/chat-visual-preview";
-import type { ClientBrowser } from "./agent/client-browser-tools";
 import { CodexIdleSessions } from "./agent/codex-idle-sessions";
-import type { SetCommitCoAuthor } from "./agent/commit-co-author-tool";
 import { ContextCompaction, compactsOnRequest } from "./agent/context-compaction";
 import { ConversationReader } from "./agent/conversation-reader";
 import { ConversationRuntime } from "./agent/conversation-runtime";
-import {
-  type CreditAsksPerson,
-  type CreditMediaReport,
-  CreditMediaTools,
-  DEFAULT_MEDIA_APPROVAL_CREDITS,
-} from "./agent/credit-media-tools";
+import { type CreditMediaReport, CreditMediaTools, DEFAULT_MEDIA_APPROVAL_CREDITS } from "./agent/credit-media-tools";
 import { CustomEndpoints, toEndpointChangeFailed } from "./agent/custom-endpoints";
 import { agentNamesById, displayMessageReferences, type TagReferenceSource } from "./agent/delivery-content";
 import { DeltaBuffer } from "./agent/delta-buffer";
@@ -241,7 +223,7 @@ import { DuplicationGate, toAgentDuplicationFailed } from "./agent/duplication-g
 import type { FailureContext, FailureSignal } from "./agent/failure-signal";
 import { FeedbackWithdrawal } from "./agent/feedback-withdrawal";
 import { type FinishCheckInput, FinishCheckResult, finishCheckPrompt } from "./agent/finish-check";
-import { type AgentHostedSites, HostedSiteCoordinator } from "./agent/hosted-site-coordinator";
+import { HostedSiteCoordinator } from "./agent/hosted-site-coordinator";
 import { ImageGenRuntime } from "./agent/image-gen-runtime";
 import {
   decodeGeneratedImage,
@@ -252,17 +234,15 @@ import {
   imageGenerationFailure,
   imageGenerationUsageLimited,
 } from "./agent/image-generation";
-import type { ImageFitter } from "./agent/image-reader";
 import { InstructionsChanges } from "./agent/instructions-changes";
 import type { AgentLibraryFolders } from "./agent/library-folder-tools";
 import { LiveVoice, type LiveVoiceOwner, type LiveVoiceRelayed, type LiveVoiceReply } from "./agent/live-voice";
 import { MailboxSync } from "./agent/mailbox-sync";
-import { type GitHubConnectorSource, McpGateway, type TestMcpServerOptions } from "./agent/mcp-gateway";
-import { agentFallbackMcpServers, type MarketplaceAppServer, mcpServersFromGateway } from "./agent/mcp-tools";
+import { McpGateway, type TestMcpServerOptions } from "./agent/mcp-gateway";
+import { agentFallbackMcpServers, mcpServersFromGateway } from "./agent/mcp-tools";
 import { MemoryHold } from "./agent/memory-hold";
 import { MEMORY_REVIEW_MESSAGES, MemoryReview } from "./agent/memory-review";
 import { MemoryReviewCursors } from "./agent/memory-review-cursors";
-import type { ReviewSkill } from "./agent/memory-review-prompt";
 import { MessageDeletion } from "./agent/message-deletion";
 import { MessagePins } from "./agent/message-pins";
 import {
@@ -277,13 +257,7 @@ import {
   startingModel,
   workflowProvider,
 } from "./agent/model-choice";
-import {
-  type AgentFeedback,
-  type AgentMessageSteer,
-  type AgentServerClaims,
-  type McpServerOwnerHooks,
-  OpenBotToolRouter,
-} from "./agent/openbot-tool-router";
+import { OpenBotToolRouter } from "./agent/openbot-tool-router";
 import { PlanContinuation } from "./agent/plan-continuation";
 import { ProfileClients } from "./agent/profile-clients";
 import {
@@ -294,9 +268,8 @@ import {
 } from "./agent/profile-generation";
 import { ProfileSave, standingProfileChanged, toProfileSaveFailed } from "./agent/profile-save";
 import { pickPoolAccount, pickSpreadPoolAccount } from "./agent/provider-account-pool";
-import type { ProviderAccountStore } from "./agent/provider-account-store";
 import { isBalanceDiagnostic, isPlanLimitDiagnostic, providerResetDelayMs } from "./agent/provider-diagnostics";
-import { type AgentClientFactory, ProviderRuntime, toProviderOperationFailed } from "./agent/provider-runtime";
+import { ProviderRuntime, toProviderOperationFailed } from "./agent/provider-runtime";
 import { ProviderSignInWaits } from "./agent/provider-sign-in-waits";
 import { QueueControls } from "./agent/queue-controls";
 import {
@@ -308,15 +281,13 @@ import {
 import { type RoutineMutationOptions, RoutineScheduler, toRoutineOperationFailed } from "./agent/routine-scheduler";
 import { localTimezone } from "./agent/routine-tools";
 import { buildRuntimeSnapshot } from "./agent/runtime-snapshot";
-import type { ScreenCaptureHost } from "./agent/screen-capture";
+import type { AgentMessageSteer } from "./agent/sent-delivery";
 import { SessionSettings } from "./agent/session-settings";
 import { SIDE_QUESTION_CHAT_MESSAGES, sideQuestionPrompt } from "./agent/side-question";
-import { threadToSteerAfterStart } from "./agent/steer-after-start";
 import type { AgentSidebar } from "./agent/sidebar-tools";
-import type { SkillLearner } from "./agent/skill-learning";
 import { routedSkillLine } from "./agent/skill-router";
-import type { SkillRouter } from "./agent/skill-router-service";
 import type { LocalSkillTools } from "./agent/skill-tools";
+import { threadToSteerAfterStart } from "./agent/steer-after-start";
 import {
   agentProviderAccount,
   isRequestTimeout,
@@ -330,16 +301,14 @@ import { TurnContext } from "./agent/turn-context";
 import { type AgentBrowserHost, FAILOVER_CAUSES, isStreamingDelta, TurnLifecycle } from "./agent/turn-lifecycle";
 import { sideSessionUsageObserver, workflowUsageObserver } from "./agent/usage-collection";
 import { toUsageReadFailed, UsageLimitGate, type UsageLimitKey } from "./agent/usage-limit-gate";
-import type { VideoReaderHost } from "./agent/video-reader";
 import { WarmGenerations } from "./agent/warm-generations";
-import { removeWebhookSecretKey, type WebhookRoutineWriter } from "./agent/webhook-routine-tool";
+import { removeWebhookSecretKey } from "./agent/webhook-routine-tool";
 import {
   workflowGenerationError,
   workflowMediaAnswerError,
   workflowMediaError,
 } from "./agent/workflow-generation-error";
 import { confinedWritesAllowed, effectiveAgentFolders } from "./agent/workspace-sandbox";
-import type { AgentApiKeys } from "./agent-api-keys";
 import { type AgentProvider, fixedContextCompaction } from "./agent-client";
 import type { AgentTables } from "./agent-data/agent-tables";
 import {
@@ -349,6 +318,7 @@ import {
   type HistoryThread,
   type ImportHistoryThreadInput,
 } from "./agent-history-transfer";
+import type { AgentServiceOptions } from "./agent-service-options";
 import type { AgentStore } from "./agent-store";
 import { type AgentTaskBranchFailed, AgentTasks } from "./agent-tasks/agent-tasks";
 import { type AgentThreadRecord, AgentThreadStore } from "./agent-threads/agent-thread-store";
@@ -362,13 +332,10 @@ import { ChannelRoutineScheduler } from "./channel-routine-scheduler";
 import { ChannelService, channelLeadFailureText } from "./channel-service";
 import type { BundledProviderExecutables } from "./cli";
 import type { ConversationMarkerExclusions } from "./conversation-read-store";
-import type { CrmHandle } from "./crm/crm";
 import type { ProviderSession } from "./database/provider-sessions";
 import { readUsageReportInWorker } from "./database/usage-report-reader";
 import { reportOriginalFailure } from "./effect-boundary";
-import type { HostMemory } from "./host-memory";
 import type { SignInRegion } from "./kimi-region";
-import type { LinkWallet } from "./link-wallet";
 import { type MailboxStore, MESSAGING_LANE } from "./mailbox-store";
 import { toMcpOperationError } from "./mcp-effects";
 import type { McpSignInAddressOutcome, McpSignInOpener } from "./mcp-oauth-provider";
@@ -376,9 +343,7 @@ import { McpServerStore } from "./mcp-server-store";
 import type { MessageDeleteAccess, MessageDeleteRefused } from "./message-delete";
 import type { MessagePinRefused } from "./message-pins";
 import { isAnswer, MessagingThreads, toMessagingThreadFailed } from "./messaging/messaging-threads";
-import type { NearWallet } from "./near-wallet";
 import type { CustomProviderConfig } from "./opencode-config";
-import type { PasswordVault } from "./password-vault";
 import { canConfineProcesses } from "./process-confinement";
 import {
   type AppServerNotification,
@@ -388,19 +353,17 @@ import {
   isRecord,
   type ThreadItem,
 } from "./protocol";
-import { NO_PROVIDER_CREDENTIALS, type ProviderClientContext, requireProviderDriver } from "./provider-drivers";
+import { NO_PROVIDER_CREDENTIALS, requireProviderDriver } from "./provider-drivers";
 import { providerHistoryPersistence } from "./provider-history-persistence";
 import { recordAgentRestartActivity } from "./restart-activity";
 import type { RoutineFlowTools } from "./routine-flows/routine-flow-tools";
 import { RoutineRecords } from "./routine-records";
 import type { ImportedRoutineRun, RoutineHoldWindow } from "./routine-store";
-import { type RoutineDueSource, RoutineTimer } from "./routine-timer";
+import { RoutineTimer } from "./routine-timer";
 import type { SidebarLayoutStore } from "./sidebar-layout-store";
 import { shortenDiagnostic } from "./stderr-diagnostics";
 import { extractJsonObject } from "./structured-output";
-import type { UserBrowsingLog } from "./user-browsing-log";
-import type { VaultItems } from "./vault-items";
-import { type CreditMediaGateway, CreditMediaWorkflows } from "./workflows/credit-media";
+import { CreditMediaWorkflows } from "./workflows/credit-media";
 import { generateHiggsfieldMedia, HIGGSFIELD_MCP_HOST, readHiggsfieldCredits } from "./workflows/higgsfield-media";
 import { WorkflowMediaCatalogCache } from "./workflows/media-catalog";
 import { generateSunraMedia, readSunraCredits, SUNRA_MCP_HOST } from "./workflows/sunra-media";
@@ -441,104 +404,6 @@ interface AgentServiceEvents {
   workflowRun: [end: WorkflowRunEnd];
   creditMedia: [report: CreditMediaReport];
   liveVoice: [event: VoiceLiveEvent, memberId: string | null];
-}
-
-export interface AgentServiceOptions {
-  store: AgentStore;
-  mailbox: MailboxStore;
-  browser: AgentBrowserHost;
-  requestTimeoutMs?: number;
-  contextCompactionTimeoutMs?: number;
-  cacheExpiryCompactionDelayMs?: number;
-  cacheExpiryCompaction?: () => boolean;
-  mediaApprovalCredits?: () => MediaApprovalCreditsSetting;
-  creditAsks?: {
-    muted: (personIds: readonly string[]) => boolean;
-    enableAgents: () => Effect.Effect<void, unknown>;
-    mute: (person: CreditAsksPerson | null) => Effect.Effect<void, unknown>;
-  };
-  memoryReviewIdleMs?: number;
-  finishCheck?: boolean;
-  preferredProvider?: AgentProvider;
-  preferredModel?: AgentModelId | null;
-  clientFactory?: AgentClientFactory | null;
-  bundledExecutables?: BundledProviderExecutables;
-  prepareAgentWorkspace?: (agent: AgentSummary) => Effect.Effect<void, AgentLifecycleFailed>;
-  hostedSites?: AgentHostedSites | null;
-  visualPreview?: ChatVisualPreviewHost | null;
-  setCommitCoAuthor?: SetCommitCoAuthor | undefined;
-  clearPictureBackground?: ((bytes: Uint8Array) => Uint8Array | null) | undefined;
-  screenCapture?: ScreenCaptureHost | null;
-  videoReader?: VideoReaderHost | null;
-  fitImage?: ImageFitter | null;
-  avatarDecoder?: AvatarImageDecoder | null;
-  prepareMcpTest?: (config: McpServerConfig) => Effect.Effect<void, unknown>;
-  mcpAgentAccess?: (mcpServerId: string, agentId: string | null) => boolean;
-  usageReportWorkerPath?: string | null;
-  hiddenModels?: (provider: AgentProvider) => ReadonlySet<string> | undefined;
-  marketplaceAppServer?: (appId: string) => MarketplaceAppServer | null;
-  passwordManagerConnected?: (manager: PasswordManagerId) => boolean;
-  feedbackFacts?: FeedbackFacts | null;
-  feedback?: AgentFeedback | null;
-  serverClaims?: AgentServerClaims | null;
-  browserProfiles?: (() => AgentBrowserProfiles | null) | undefined;
-  clientBrowser?: ClientBrowser | null;
-  crm?: (() => CrmHandle | null) | undefined;
-  crmAgentVisibleToMembers?: ((agentId: string) => boolean) | undefined;
-  personCanAdminister?: ((personId: string) => boolean) | undefined;
-  mcpServerOwners?: McpServerOwnerHooks | undefined;
-  sidebarLayout?: AgentSidebar | null;
-  libraryFolders?: AgentLibraryFolders | null;
-  credentials?: ProviderClientContext;
-  offProviders?: readonly AgentProvider[];
-  providerAccounts?: ProviderAccountStore;
-  saveProviderUse?: (provider: AgentProvider, on: boolean) => Effect.Effect<void, AgentLifecycleFailed>;
-  installedCliProviders?: readonly AgentProvider[];
-  saveInstalledCliChoice?: (provider: AgentProvider, installed: boolean) => Effect.Effect<void, AgentLifecycleFailed>;
-  localSkillTools?: (() => LocalSkillTools) | undefined;
-  reviewSkills?: ((agentId: string) => Effect.Effect<readonly ReviewSkill[], unknown>) | undefined;
-  /** Picks the skill that fits a user message. Without it, no skill is routed. */
-  skillRouter?: SkillRouter | undefined;
-  reviewSkillsFull?: ((agentId: string) => Effect.Effect<boolean, unknown>) | undefined;
-  skillLearning?: (() => SkillLearningMode) | undefined;
-  userBrowsing?: Pick<UserBrowsingLog, "pending" | "reviewed" | "forgetAgent"> | undefined;
-  skillLearner?: (() => SkillLearner) | undefined;
-  routineFlowTools?: () => RoutineFlowTools;
-  workflowTools?: () => WorkflowTools;
-  webhookRoutines?: () => WebhookRoutineWriter;
-  approvalAutomation?: ApprovalAutomationPolicy | undefined;
-  busyMessageMode?: () => BusyMessageMode;
-  responseStyle?: () => ResponseStyle;
-  agentMemoryLimit?: () => number;
-  memoryReviewInterval?: () => number;
-  timezone?: () => string;
-  chosenTimezone?: () => string | null;
-  extraRoutineSources?: () => Iterable<RoutineDueSource>;
-  channelPersonAgentLevel?: (personId: string, agentId: string) => AgentAccessLevel;
-  channelRemotePerson?: (personId: string) => boolean;
-  deleteWithRevokedApproval?: (
-    agentId: string,
-    remove: () => Effect.Effect<void, AgentRemovalFailed>,
-  ) => Effect.Effect<void, AgentRemovalFailed>;
-  tables?: AgentTables | null;
-  developmentDefaults?: boolean;
-  computerUseMcpServer?: () => McpServerConfig | null;
-  githubConnector?: GitHubConnectorSource | null;
-  passwordVault?: PasswordVault | null;
-  vaultItems?: VaultItems | null;
-  linkWallet?: LinkWallet | null;
-  nearWallet?: NearWallet | null;
-  agentApiKeys?: AgentApiKeys | null;
-  hostMemory?: HostMemory | null;
-  hostTurnLimits?: { turnLimit(): number | "unlimited" | null; agentTaskLimit(): number };
-  hostedStorageGb?: () => number | null;
-  agentCursorDrawn?: boolean;
-  computerUseOnWayland?: boolean;
-  computerUseInputRefused?: () => boolean;
-  computerUseForegroundInput?: boolean;
-  computerUseMissingPermissions?: () => readonly MacPermissionId[];
-  codexIdleSessions?: { releaseAfterMs: number; idleLimit: number };
-  creditMedia?: CreditMediaGateway | null;
 }
 
 const USER_SEND_RETRY_WINDOW_MS = 24 * 60 * 60 * 1000;
@@ -3691,10 +3556,16 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
       .runExclusive(() =>
         Effect.gen({ self: this }, function* () {
           const requested = yield* lifecycleStep("select requested model", () =>
-            creationChoice(input, this.#endpoints.available(), this.#providers.status().providers ?? [], this.#preference(), {
-              developmentDefaults: this.#developmentDefaults,
-              providerAvailable: (provider) => this.#providerAvailable(provider),
-            }),
+            creationChoice(
+              input,
+              this.#endpoints.available(),
+              this.#providers.status().providers ?? [],
+              this.#preference(),
+              {
+                developmentDefaults: this.#developmentDefaults,
+                providerAvailable: (provider) => this.#providerAvailable(provider),
+              },
+            ),
           );
           if (requested) {
             yield* lifecycleStep("check provider switch", () => this.#providers.requireProviderOn(requested.provider));

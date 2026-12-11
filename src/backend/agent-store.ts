@@ -17,7 +17,7 @@ import {
 } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { basename, dirname, isAbsolute, join, relative, resolve } from "node:path";
-import { avatarFileExtension, isAvatarMimeType, isValidAvatarImage } from "@openbot/contracts/avatar-images";
+import { avatarFileExtension, isValidAvatarImage } from "@openbot/contracts/avatar-images";
 import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
 import type { AgentProfileDraft } from "@openbot/contracts/ipc";
 import {
@@ -80,6 +80,7 @@ import {
 } from "./agent/avatar-appearance";
 import { defaultModelFor } from "./agent/default-model";
 import { ProfileCreationRecovery } from "./agent/profile-creation-recovery";
+import { agentAvatarUrl, parseAgentAvatarUrl } from "./agent-avatar-url";
 import { isEmptyStoredFile, isHeldTargetError, parseStoredJson, writeFileAtomically } from "./atomic-json-file";
 import { automationRoot } from "./automation-command";
 import type { AgentModelChange } from "./database/agent-roster";
@@ -2229,35 +2230,4 @@ function normalizeMarketplaceSource(value: unknown): NonNullable<StoredAgent["ma
 function stringList(value: unknown): string[] {
   if (!Array.isArray(value) || !value.every(isString)) throw new Error("The stored marketplace source is invalid.");
   return [...value];
-}
-
-function agentAvatarUrl(agentId: string, version: string, mimeType: string): string {
-  const url = new URL(`openbot-avatar://agent/${encodeURIComponent(agentId)}`);
-  url.searchParams.set("v", version);
-  url.searchParams.set("type", mimeType);
-  return url.toString();
-}
-
-function parseAgentAvatarUrl(
-  value: string,
-  expectedAgentId: string,
-): { version: string; mimeType: AvatarImageInput["mimeType"] } | null {
-  try {
-    const url = new URL(value);
-    const agentId = decodeURIComponent(url.pathname.split("/").filter(Boolean)[0] ?? "");
-    const version = url.searchParams.get("v") ?? "";
-    const mimeType = url.searchParams.get("type") ?? "";
-    if (
-      url.protocol !== "openbot-avatar:" ||
-      url.hostname !== "agent" ||
-      agentId !== expectedAgentId ||
-      !isUuidV4(version) ||
-      !isAvatarMimeType(mimeType)
-    ) {
-      return null;
-    }
-    return { version, mimeType };
-  } catch {
-    return null;
-  }
 }
