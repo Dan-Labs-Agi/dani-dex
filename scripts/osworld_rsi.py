@@ -28,8 +28,12 @@ def propose(incumbent, statuses, outcomes):
         return replace(incumbent, prompt_guidance=FORMAT_GUIDANCE), "invalid_action_format"
     if statuses["invalid_action"] and incumbent.recovery is not Recovery.FORMAT_REMINDER:
         return replace(incumbent, recovery=Recovery.FORMAT_REMINDER), "invalid_action_feedback"
+    if statuses["invalid_action"] and not incumbent.emphasize_actions:
+        return replace(incumbent, emphasize_actions=("CLICK", "PRESS", "HOTKEY")), "invalid_action_tool_guidance"
     if outcomes["step_limit"] and incumbent.skill_text != FINISH_GUIDANCE:
         return replace(incumbent, skill_text=FINISH_GUIDANCE), "step_limit"
+    if outcomes["step_limit"] and incumbent.history_window > 4:
+        return replace(incumbent, history_window=4), "step_limit_short_history"
     return None, "no_applicable_change"
 
 

@@ -2,12 +2,14 @@ import json
 import tempfile
 import unittest
 from argparse import Namespace
+from collections import Counter
+from dataclasses import replace
 from pathlib import Path
 from unittest.mock import patch
 
 from osworld_bench import MANIFEST, REPLAY, REVISION
-from osworld_harness import Overlay, load_overlay
-from osworld_rsi import FORMAT_GUIDANCE, read_result, run
+from osworld_harness import Overlay, Recovery, load_overlay
+from osworld_rsi import FINISH_GUIDANCE, FORMAT_GUIDANCE, propose, read_result, run
 
 
 class RsiTest(unittest.TestCase):
@@ -85,3 +87,15 @@ class RsiTest(unittest.TestCase):
         path.write_text(path.read_text().replace('"step": 1', '"step": 2'))
         with self.assertRaisesRegex(ValueError, "Unexpected evaluation trajectory"):
             read_result(self.root, "1", [self.task], 8, Overlay())
+
+    def test_proposals_can_change_one_scope_at_a_time(self):
+        initial = Overlay(prompt_guidance=FORMAT_GUIDANCE)
+        rejected = Counter(invalid_action=1)
+        capped = Counter(step_limit=1)
+        recovery = replace(initial, recovery=Recovery.FORMAT_REMINDER)
+        tools = replace(recovery, emphasize_actions=("CLICK", "PRESS", "HOTKEY"))
+        skill = replace(tools, skill_text=FINISH_GUIDANCE)
+        self.assertEqual(propose(initial, rejected, capped), (recovery, "invalid_action_feedback"))
+        self.assertEqual(propose(recovery, rejected, capped), (tools, "invalid_action_tool_guidance"))
+        self.assertEqual(propose(tools, rejected, capped), (skill, "step_limit"))
+        self.assertEqual(propose(skill, rejected, capped), (replace(skill, history_window=4), "step_limit_short_history"))
