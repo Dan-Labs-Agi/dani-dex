@@ -1,5 +1,8 @@
 import type { CustomProviderSummary, SaveCustomProviderInput, UpdateCustomProviderInput } from "@openbot/contracts/ipc";
 import { Effect } from "effect";
+import { createOpenBotLogger } from "@openbot/logging";
+
+const logger = createOpenBotLogger("provider-runtime");
 
 export const FREE_ROUTE_ENDPOINT_ID = "dani-free";
 export const FREE_ROUTE_MODEL_ID = "dani-free-auto";
@@ -112,6 +115,11 @@ export function migrateFreeRouteNames(
       const baseUrl = freeRouteUrl(env);
       const rebase = entry.baseUrl !== baseUrl;
       if (!renameEndpoint && !renameModel && !rebase) continue;
+      logger.info("Moving a Dani endpoint to the address the proxy answers on.", {
+        id: entryId,
+        from: entry.baseUrl,
+        to: baseUrl,
+      });
       yield* update({
         id: entryId,
         name: renameEndpoint ? newModelName(entryId) : entry.name,
