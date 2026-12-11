@@ -50,6 +50,8 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          # A manual run on a branch has no tags otherwise, and the schema table needs them.
+          fetch-tags: true
           persist-credentials: false
 
       - name: Require release commit on main
