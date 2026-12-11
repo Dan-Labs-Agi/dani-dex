@@ -751,7 +751,7 @@ function validateServiceSpecs(specs: DevelopmentServiceSpec[]): void {
     if (spec.name === "api" && !existsSync(join(projectRoot, "apps", "auth-api", "package.json"))) {
       throw new Error("The auth API package is missing at apps/auth-api/package.json.");
     }
-    if (spec.name === "remote" && !existsSync(join(projectRoot, "remote", "api", "package.json"))) {
+    if (spec.name === "remote" && !existsSync(join(projectRoot, "cloud", "remote", "api", "package.json"))) {
       throw new Error("The Remote API package is missing at cloud/remote/api/package.json.");
     }
     if (spec.name !== "api" && !existsSync(spec.executable)) {
