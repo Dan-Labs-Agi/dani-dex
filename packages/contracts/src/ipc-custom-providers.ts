@@ -283,11 +283,25 @@ export function savedCustomModelId(
     : composedCustomModelId(endpointId, modelId);
 }
 
+/** The endpoint the first-run free path registers, and the model id it serves: the picker's Model 1 row. */
+export const FREE_ROUTE_ENDPOINT = "dani-free";
+export const FREE_ROUTE_MODEL = "dani-free-auto";
+
+/** The cloud route behind the same endpoint: the picker's Model 2 row. */
+export const FREE_ROUTE_CLOUD_ENDPOINT = "dani-free-cloud";
+export const FREE_ROUTE_CLOUD_MODEL = "dani-auto-cloud";
+
 /** The model id each Dani free route serves now. */
 const FREE_ROUTE_ENDPOINT_MODEL: Readonly<Record<string, string>> = {
-  "dani-free": "dani-free-auto",
-  "dani-free-cloud": "dani-auto-cloud",
+  [FREE_ROUTE_ENDPOINT]: FREE_ROUTE_MODEL,
+  [FREE_ROUTE_CLOUD_ENDPOINT]: FREE_ROUTE_CLOUD_MODEL,
 };
+
+/**
+ * Model 1 as the app stores it. A row for a free route is a route rather than a listed model, so the form can
+ * name it before the harness has listed anything: the endpoint the free path registers, and the model it serves.
+ */
+export const FREE_ROUTE_MODEL_ID = `custom:${FREE_ROUTE_ENDPOINT}:${FREE_ROUTE_MODEL}`;
 
 /** Model ids earlier builds stored for those routes. */
 const FREE_ROUTE_LEGACY_MODEL_IDS: ReadonlySet<string> = new Set(["dani-auto", "dani-free-auto", "dani-auto-cloud"]);

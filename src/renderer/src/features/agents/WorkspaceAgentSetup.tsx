@@ -1,6 +1,15 @@
+import {
+  type ClientAgentModelOption,
+  FREE_ROUTE_ENDPOINT,
+  FREE_ROUTE_MODEL_ID,
+  isKnownAgentProvider,
+} from "@openbot/contracts/ipc";
 import { TEAM_AGENT_CREATE_MODEL_CAPABILITY } from "@openbot/contracts/team-protocol/current";
 import { PROVIDER_ACCOUNTS_CAPABILITY } from "@openbot/contracts/team-protocol/provider-accounts-v1";
-import { resolveCreationModel } from "@openbot/ui/features/agents/agent-creation-model";
+import {
+  type CreationModelChoice,
+  resolveCreationModel,
+} from "@openbot/ui/features/agents/agent-creation-model";
 import { FIRST_AGENT_SUGGESTIONS, FirstAgentSetup } from "@openbot/ui/features/agents/FirstAgentSetup";
 import { createEffect, createMemo } from "solid-js";
 import { useProviders } from "../../providers";
@@ -13,6 +22,20 @@ import { useServers } from "../servers/servers-context";
 import { useAgentActions } from "./agent-actions";
 import { useAgents } from "./agents-context";
 import { withHostAccountUsage } from "./host-provider-accounts";
+
+/**
+ * Model 1 as the form should default to it. The picker's row for a free route is a route, not a listed model, so it
+ * exists whether or not the harness has listed the endpoint; the form has to name the same id, or a first agent
+ * created through the free path runs on whichever model the provider happened to list first. Held in memory for the
+ * life of the form and never written to onboarding state.
+ */
+function freeRouteChoice(options: readonly ClientAgentModelOption[]): CreationModelChoice {
+  const listed = options.find((option) => option.id === FREE_ROUTE_MODEL_ID);
+  return {
+    provider: listed && isKnownAgentProvider(listed.provider) ? listed.provider : "dani",
+    model: FREE_ROUTE_MODEL_ID,
+  };
+}
 
 export function WorkspaceAgentSetup() {
   const {
@@ -57,6 +80,10 @@ export function WorkspaceAgentSetup() {
   const createModelSupported = createMemo(
     () => activeServer()?.kind !== "remote" || activeServerSupportsCapability(TEAM_AGENT_CREATE_MODEL_CAPABILITY),
   );
+  /** The free path registers this endpoint, so its presence is what says the user came in through the free row. */
+  const freeRoute = createMemo(
+    () => activeCustomProviders()?.some((provider) => provider.id === FREE_ROUTE_ENDPOINT) ?? false,
+  );
   createEffect(
     () => ({
       touched: agentSetupModelTouched(),
@@ -65,10 +92,13 @@ export function WorkspaceAgentSetup() {
       status: agentStatus(),
       development: developmentCreation(),
       draft: agentSetupDraft(),
+      free: freeRoute(),
     }),
-    ({ touched, setup, options, status, development, draft }) => {
+    ({ touched, setup, options, status, development, draft, free }) => {
       if (touched) return;
-      const resolved = resolveCreationModel(setup, options, status, development);
+      const unset = !setup?.preferredProvider && !setup?.preferredModel;
+      const resolved =
+        free && unset ? freeRouteChoice(options) : resolveCreationModel(setup, options, status, development);
       if (!resolved) return;
       if (
         draft.provider === resolved.provider &&
