@@ -42,7 +42,7 @@ export function FreeRouteSourceSetting(props: FreeRouteSourceSettingProps) {
                 type="button"
                 size="xs"
                 role="radio"
-                aria-checked={props.value === choice}
+                aria-checked={props.value === choice ? "true" : "false"}
                 variant={props.value === choice ? "default" : "outline"}
                 disabled={props.busy === true}
                 onClick={() => props.value !== choice && props.onChange(choice)}

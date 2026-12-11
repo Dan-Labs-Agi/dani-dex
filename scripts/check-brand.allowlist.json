@@ -116,10 +116,6 @@
       "allowed": 34,
       "reason": "Historical release record; released notes are not rewritten."
     },
-    "docs/CONTRIBUTING.md": {
-      "allowed": 1,
-      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
-    },
     "docs/docker.md": {
       "allowed": 28,
       "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
@@ -205,8 +201,8 @@
       "reason": "The application identifier and its derived names are load-bearing (update feed, safeStorage); a rename needs an approved migration plan."
     },
     "marketplace/production-catalog/catalog.json": {
-      "allowed": 56,
-      "reason": "Catalog copy carries retired brand mentions; the marketplace content sweep is pending."
+      "allowed": 60,
+      "reason": "Catalog copy carries retired brand mentions; the marketplace content sweep is pending. Four of the hits are the live tool ids the agent instructions tell it to call (openbot.tool_search, openbot.ask_user, openbot.ask_ui), which cannot be renamed without breaking those calls."
     },
     "marketplace/production-catalog/skills/account-brief/SKILL.md": {
       "allowed": 1,
@@ -291,10 +287,6 @@
     "package.json": {
       "allowed": 2,
       "reason": "The package and desktop-file names feed build and update metadata; a rename needs an approved migration plan."
-    },
-    "packages/contracts/src/agent-providers.ts": {
-      "allowed": 1,
-      "reason": "A provider display name from before the rebrand; the provider-panel rename is being fixed separately."
     },
     "packages/i18n/src/messages/ar/error/agent.ts": {
       "allowed": 6,

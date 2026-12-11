@@ -54,13 +54,13 @@ export function TeachDesktopBar(props: { onClose: () => void; onRequest: (text: 
     try {
       const done = await stopTeachDesktop(appPort(), recordingId);
       if (done.steps < 2) {
-        toast(i18n.t("teachDesktop.tooShort"));
+        toast(i18n.t("composer.teachDesktop.tooShort"));
         await appPort()
           .teachDelete({ id: done.id })
           .catch(() => undefined);
       } else {
-        props.onRequest(i18n.t("teachDesktop.request", { name: recordingName }));
-        toast.success(i18n.t("teachDesktop.saved", { count: done.steps }));
+        props.onRequest(i18n.t("composer.teachDesktop.request", { name: recordingName }));
+        toast.success(i18n.t("composer.teachDesktop.saved", { count: done.steps }));
       }
       props.onClose();
     } catch {
@@ -80,48 +80,48 @@ export function TeachDesktopBar(props: { onClose: () => void; onRequest: (text: 
   };
 
   return (
-    <div class="teach-desktop-bar" role="group" aria-label={i18n.t("teachDesktop.title")}>
+    <div class="teach-desktop-bar" role="group" aria-label={i18n.t("composer.teachDesktop.title")}>
       <Switch>
         <Match when={phase() === "name" || phase() === "starting"}>
           <Input
             value={name()}
-            placeholder={i18n.t("teachDesktop.namePlaceholder")}
+            placeholder={i18n.t("composer.teachDesktop.namePlaceholder")}
             onInput={(event: InputEvent & { currentTarget: HTMLInputElement }) => setName(event.currentTarget.value)}
             onKeyDown={(event: KeyboardEvent) => {
               if (event.key === "Enter") void start();
             }}
           />
           <Button type="button" disabled={name().trim() === "" || phase() === "starting"} onClick={() => void start()}>
-            {i18n.t("teachDesktop.start")}
+            {i18n.t("composer.teachDesktop.start")}
           </Button>
-          <span class="teach-desktop-note">{i18n.t("teachDesktop.secretNote")}</span>
+          <span class="teach-desktop-note">{i18n.t("composer.teachDesktop.secretNote")}</span>
         </Match>
         <Match when={phase() === "recording" || phase() === "saving"}>
           <span class="teach-desktop-dot" aria-hidden="true" />
-          <span class="teach-desktop-status">{i18n.t("teachDesktop.recording", { count: steps() })}</span>
+          <span class="teach-desktop-status">{i18n.t("composer.teachDesktop.recording", { count: steps() })}</span>
           <Button type="button" disabled={phase() === "saving"} onClick={() => void stop()}>
-            {i18n.t("teachDesktop.stop")}
+            {i18n.t("composer.teachDesktop.stop")}
           </Button>
         </Match>
         <Match when={phase() === "denied"}>
-          <span class="teach-desktop-status">{i18n.t("teachDesktop.denied")}</span>
+          <span class="teach-desktop-status">{i18n.t("composer.teachDesktop.denied")}</span>
           <Button type="button" onClick={() => setPhase("name")}>
-            {i18n.t("teachDesktop.tryAgain")}
+            {i18n.t("composer.teachDesktop.tryAgain")}
           </Button>
         </Match>
         <Match when={phase() === "unsupported"}>
-          <span class="teach-desktop-status">{i18n.t("teachDesktop.unsupported")}</span>
+          <span class="teach-desktop-status">{i18n.t("composer.teachDesktop.unsupported")}</span>
         </Match>
         <Match when={phase() === "error"}>
-          <span class="teach-desktop-status">{i18n.t("teachDesktop.error")}</span>
+          <span class="teach-desktop-status">{i18n.t("composer.teachDesktop.error")}</span>
           <Button type="button" onClick={() => setPhase("name")}>
-            {i18n.t("teachDesktop.tryAgain")}
+            {i18n.t("composer.teachDesktop.tryAgain")}
           </Button>
         </Match>
       </Switch>
       <Show when={phase() !== "saving"}>
         <Button type="button" variant="ghost" onClick={cancel}>
-          {i18n.t("teachDesktop.cancel")}
+          {i18n.t("composer.teachDesktop.cancel")}
         </Button>
       </Show>
     </div>
