@@ -350,18 +350,18 @@ describe("tools on the hosted route", () => {
     expect(turns).toHaveLength(3);
   });
 
-  it("caps a long set at the 64 the route takes and keeps the core tools", () => {
-    const many = Array.from({ length: 100 }, (_, i) => ({
+  it("caps a long set at the 100 the route takes and keeps the core tools", () => {
+    const many = Array.from({ length: 150 }, (_, i) => ({
       type: "function",
       function: { name: `tool_${i}`, parameters: { type: "object", properties: {} } },
     }));
     const core = { type: "function", function: { name: "read_file", parameters: { type: "object", properties: {} } } };
     const tools = hostedTools([...many, core]) ?? [];
-    expect(tools).toHaveLength(64);
+    expect(tools).toHaveLength(100);
     expect(JSON.stringify(tools[0])).toContain('"name":"read_file"');
     expect(() => assertHostedTools(tools)).not.toThrow();
     // A regression that lets a longer set through fails here rather than at the route.
-    expect(() => assertHostedTools([...tools, core])).toThrow(/at most 64 tools/);
+    expect(() => assertHostedTools([...tools, core])).toThrow(/at most 100 tools/);
   });
 
   it("refuses a tool set it cannot forward instead of sending half of it", async () => {

@@ -66,13 +66,16 @@ const MAX_TURNS = 20;
 const MAX_TURN_CHARS = 4_000;
 const MAX_TOTAL_CHARS = 8_000;
 /**
- * The hosted route takes at most 64 tools in one request, each in OpenAI shape
- * {type:function,function:{name,parameters}}. That is a fact about the route,
- * not a preference of ours: one tool more and it refuses the whole request, so a
- * turn that would otherwise answer dies on the tool list alone. A longer set is
- * therefore capped here, core tools first, rather than handed over and bounced.
+ * The hosted route takes at most 100 tools in one request, each in OpenAI shape
+ * {type:function,function:{name,parameters}}. That is measured, not guessed: a
+ * folded prompt with 100 tools answers 200, and the old 64 was our own guard
+ * carried over from a message the route never sent. 64 was also too low to be
+ * harmless: the computer-use MCP server registers 62 tools by itself, so the cap
+ * silently dropped browser_navigate and the model then called a tool it had been
+ * told about and got "not found in tool list" on screen. The cap stays as a
+ * guard, at the number the route actually takes.
  */
-const MAX_TOOLS = 64;
+const MAX_TOOLS = 100;
 /** The route also caps the schemas' size, so a set trimmed to 64 can still be too big. */
 const MAX_TOOLS_CHARS = 32_000;
 /**
