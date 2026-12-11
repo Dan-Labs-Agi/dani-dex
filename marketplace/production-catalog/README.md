@@ -1,6 +1,6 @@
 # dani-dex team launch catalog
 
-Version v12 adds ten handcrafted fundraising Skills to the v8 set (123 Skills and 29 Agents): raise readiness, investor narrative memo, warm intro mapping, investor cold outreach, investor meeting brief, investor pipeline ops, dilution and cap table modeling, term sheet negotiation, diligence and references, and board deck and post-close execution. The `pstack` Skill installs 58 skills `pstack-<name>` with it. Four Skills and four Agents are featured on first publication. All entries show the public dani-dex logo as their creator badge, use the publisher **dani-dex**, and start with zero installs. An Agent's `routines` in `catalog.json` use the Marketplace routine shape, and the build checks them as the account service does. The schedules use the installer's timezone.
+Version v22 expands the fundraising suite with fifteen more handcrafted fundraising Skills on top of v12 (138 Skills and 29 Agents total): pitch deck architecture, driver-based investor financial modeling, bottom-up market sizing, competitive moat positioning, investor list and targeting, staged data room architecture, VC partner meeting prep, investor Q&A objection drills, Series A readiness audits, angel and syndicate rounds, YC and accelerator applications, bridge and down-round strategy, non-dilutive capital stacking, founder equity and legal hygiene, and monthly investor updates. The `pstack` Skill installs 58 skills `pstack-<name>` with it. Four Skills and four Agents are featured on first publication. All entries show the public dani-dex logo as their creator badge, use the publisher **dani-dex**, and start with zero installs. An Agent's `routines` in `catalog.json` use the Marketplace routine shape, and the build checks them as the account service does. The schedules use the installer's timezone.
 
 Each Agent has one job and a named result, in its title. Its instructions name two input paths (a tool such as the browser, an installed plugin or the repository; else pasted or uploaded material), one approval gate, the evidence each claim needs, a fixed rubric for judgment work, and the adjacent work that belongs to another Agent. Agents with a routine install it active. A routine first reads its saved setup. With no setup, the first run sends one short setup request and later runs stay quiet; a run with nothing new calls `routine_no_update` and sends no message. The two healthchecks of Dr. Eggbot and of dr eggbot v2 still install paused. State that an Agent keeps, such as a saved site address or a care log, goes in a shared data table named for what it holds, on the user's computer.
 
@@ -188,6 +188,21 @@ Do not use the separate `skills:seed`, `agents:seed`, or `dev:seed` demo scripts
 | [term-sheet-negotiation](skills/term-sheet-negotiation/SKILL.md) | documents | openbot |
 | [diligence-and-references](skills/diligence-and-references/SKILL.md) | productivity | openbot |
 | [board-deck-and-post-close](skills/board-deck-and-post-close/SKILL.md) | documents | openbot |
+| [pitch-deck-architecture](skills/pitch-deck-architecture/SKILL.md) | documents | openbot |
+| [investor-financial-model](skills/investor-financial-model/SKILL.md) | data-analytics | openbot |
+| [bottom-up-market-sizing](skills/bottom-up-market-sizing/SKILL.md) | research | openbot |
+| [competitive-moat-positioning](skills/competitive-moat-positioning/SKILL.md) | research | openbot |
+| [investor-list-and-targeting](skills/investor-list-and-targeting/SKILL.md) | research | openbot |
+| [data-room-architecture](skills/data-room-architecture/SKILL.md) | documents | openbot |
+| [vc-partner-meeting-prep](skills/vc-partner-meeting-prep/SKILL.md) | productivity | openbot |
+| [investor-qa-objection-drill](skills/investor-qa-objection-drill/SKILL.md) | productivity | openbot |
+| [series-a-readiness-audit](skills/series-a-readiness-audit/SKILL.md) | productivity | openbot |
+| [angel-and-syndicate-rounds](skills/angel-and-syndicate-rounds/SKILL.md) | productivity | openbot |
+| [yc-and-accelerator-apps](skills/yc-and-accelerator-apps/SKILL.md) | documents | openbot |
+| [bridge-and-down-round-strategy](skills/bridge-and-down-round-strategy/SKILL.md) | productivity | openbot |
+| [non-dilutive-capital-stack](skills/non-dilutive-capital-stack/SKILL.md) | research | openbot |
+| [founder-equity-and-legal-hygiene](skills/founder-equity-and-legal-hygiene/SKILL.md) | documents | openbot |
+| [monthly-investor-updates](skills/monthly-investor-updates/SKILL.md) | documents | openbot |
 | `pstack`, with the 58 skills `pstack-<name>` of [bundles/pstack/skills](bundles/pstack/skills) | coding | cursor |
 
 ★ Featured on first publication. Existing Featured settings are preserved on reruns.
