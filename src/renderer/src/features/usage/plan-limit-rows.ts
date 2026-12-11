@@ -1,5 +1,6 @@
 import { DEFAULT_PROVIDER_ACCOUNT_ID } from "@openbot/contracts/ipc";
 import { spentUsageWindow, usageTone } from "@openbot/team-client/plan-limits";
+import { sameModelRoute } from "@openbot/ui/components/provider-model-options";
 import { accountUsageProviderRows, formatUsageReset } from "@openbot/ui/features/account/account-usage-view";
 import { useText } from "@openbot/ui/text";
 import { createMemo } from "solid-js";
@@ -45,8 +46,9 @@ export function usePlanLimitRows() {
           const resetsAt = agent ? (limits[agent.id] ?? null) : null;
           return {
             label:
-              modelOptions().find((option) => option.provider === limit.provider && option.id === limit.model)?.name ??
-              limit.model,
+              modelOptions().find(
+                (option) => option.provider === limit.provider && sameModelRoute(option.id, limit.model),
+              )?.name ?? limit.model,
             remainingPercent: 0,
             tone: usageTone(0),
             durationMins: null,

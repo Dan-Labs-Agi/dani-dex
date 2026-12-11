@@ -13,6 +13,8 @@ export type FreeRouteSource = (typeof FREE_ROUTE_SOURCES)[number];
 export const FREE_ROUTE_SOURCE_HEADER_PREFIX = "x-dani-free-source-";
 
 const DEFAULT_FREE_ROUTE_URL = "http://127.0.0.1:4187/v1";
+/** Dani Two is the cloud pool: the keyed freeai accounts live behind the gateway, never on this machine. */
+const DEFAULT_FREE_ROUTE_CLOUD_URL = "https://auth.dani.danlab.dev/v1/free-pool";
 
 export function freeRouteUrl(env: NodeJS.ProcessEnv = process.env): string {
   // OPENBOT_DANI_PROXY_URL is the one the test client and the lane set; the longer name still wins when both are set.
@@ -20,6 +22,10 @@ export function freeRouteUrl(env: NodeJS.ProcessEnv = process.env): string {
 }
 
 /** Auto sends nothing: the proxy tries OpenCode first and falls back to Kilo Code. Otherwise the pick rides in a header name. */
+export function freeRouteCloudUrl(env: NodeJS.ProcessEnv = process.env): string {
+  return env.OPENBOT_DANI_FREE_CLOUD_URL?.trim() || DEFAULT_FREE_ROUTE_CLOUD_URL;
+}
+
 export function freeRouteHeaders(source: FreeRouteSource): SaveCustomProviderInput["headers"] {
   return source === "auto" ? [] : [{ name: `${FREE_ROUTE_SOURCE_HEADER_PREFIX}${source}`, value: "1" }];
 }
@@ -45,6 +51,7 @@ export function freeRouteCloudEndpoint(env: NodeJS.ProcessEnv = process.env): Sa
     ...freeRouteEndpoint("freeai", env),
     id: FREE_ROUTE_CLOUD_ENDPOINT_ID,
     name: "Dani Two",
+    baseUrl: freeRouteCloudUrl(env),
     models: [{ id: FREE_ROUTE_CLOUD_MODEL_ID, name: "Dani Two" }],
   };
 }
@@ -58,7 +65,11 @@ interface EndpointSaver {
 /** The names earlier builds stored. An entry still carrying one of these has never been edited by the user. */
 const OLD_ENDPOINT_NAMES: ReadonlySet<string> = new Set(["Dani Free Auto", "Dani Proxy"]);
 /** Real profiles hold the model under either id. */
-const FREE_ROUTE_MODEL_IDS: ReadonlySet<string> = new Set(["dani-auto", FREE_ROUTE_MODEL_ID, FREE_ROUTE_CLOUD_MODEL_ID]);
+const FREE_ROUTE_MODEL_IDS: ReadonlySet<string> = new Set([
+  "dani-auto",
+  FREE_ROUTE_MODEL_ID,
+  FREE_ROUTE_CLOUD_MODEL_ID,
+]);
 
 function oldModelName(endpointId: string) {
   return endpointId === FREE_ROUTE_CLOUD_ENDPOINT_ID ? "Dani 2" : "Dani 1";
@@ -128,4 +139,3 @@ export function seedFreeRouteEndpoint(
     return a || b || c;
   }).pipe(Effect.mapError((cause) => ({ cause }) as { readonly cause: unknown }));
 }
-

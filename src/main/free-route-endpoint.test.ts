@@ -2,7 +2,13 @@ import type { CustomProviderSummary, SaveCustomProviderInput } from "@openbot/co
 import { migratedFreeRouteModelId } from "@openbot/contracts/ipc";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
-import { freeRouteCloudEndpoint, freeRouteEndpoint, freeRouteHeaders, freeRouteUrl, seedFreeRouteEndpoint } from "./free-route-endpoint";
+import {
+  freeRouteCloudEndpoint,
+  freeRouteEndpoint,
+  freeRouteHeaders,
+  freeRouteUrl,
+  seedFreeRouteEndpoint,
+} from "./free-route-endpoint";
 
 function liveStore(initial: CustomProviderSummary[]) {
   let rows = [...initial];
@@ -10,18 +16,45 @@ function liveStore(initial: CustomProviderSummary[]) {
     list: () => rows,
     save: (input: SaveCustomProviderInput) => {
       if (rows.some((row) => row.id === input.id)) return Effect.fail(new Error("duplicate"));
-      rows = [...rows, { id: input.id, name: input.name, baseUrl: input.baseUrl, hasApiKey: false, headerNames: input.headers.map((h) => h.name), models: input.models, harness: input.harness }];
+      rows = [
+        ...rows,
+        {
+          id: input.id,
+          name: input.name,
+          baseUrl: input.baseUrl,
+          hasApiKey: false,
+          headerNames: input.headers.map((h) => h.name),
+          models: input.models,
+          harness: input.harness,
+        },
+      ];
       return Effect.succeed(rows);
     },
-    update: (input: { id: string; name: string; baseUrl: string; models: CustomProviderSummary["models"]; harness?: CustomProviderSummary["harness"] }) => {
-      rows = rows.map((row) => (row.id === input.id ? { ...row, name: input.name, baseUrl: input.baseUrl, models: input.models } : row));
+    update: (input: {
+      id: string;
+      name: string;
+      baseUrl: string;
+      models: CustomProviderSummary["models"];
+      harness?: CustomProviderSummary["harness"];
+    }) => {
+      rows = rows.map((row) =>
+        row.id === input.id ? { ...row, name: input.name, baseUrl: input.baseUrl, models: input.models } : row,
+      );
       return Effect.succeed(rows);
     },
   };
   return store;
 }
 
-const OLD_ONE: CustomProviderSummary = { id: "dani-free", name: "Dani Free Auto", baseUrl: "http://127.0.0.1:4187/v1", hasApiKey: false, headerNames: [], models: [{ id: "dani-auto", name: "Dani 1" }], harness: "hermes" };
+const OLD_ONE: CustomProviderSummary = {
+  id: "dani-free",
+  name: "Dani Free Auto",
+  baseUrl: "http://127.0.0.1:4187/v1",
+  hasApiKey: false,
+  headerNames: [],
+  models: [{ id: "dani-auto", name: "Dani 1" }],
+  harness: "hermes",
+};
 
 function summary(over: Partial<CustomProviderSummary> & { id: string }): CustomProviderSummary {
   return { name: over.id, baseUrl: "http://127.0.0.1:4187/v1", hasApiKey: false, models: [], ...over };
@@ -95,7 +128,9 @@ describe("free route endpoint", () => {
 
   it("OPENBOT_DANI_PROXY_URL points a fresh login at the lane, the longer name wins", () => {
     expect(freeRouteUrl({ OPENBOT_DANI_PROXY_URL: "http://127.0.0.1:4191/v1" })).toBe("http://127.0.0.1:4191/v1");
-    expect(freeRouteUrl({ OPENBOT_DANI_PROXY_URL: "http://a/v1", OPENBOT_DANI_FREE_PROXY_URL: "http://b/v1" })).toBe("http://b/v1");
+    expect(freeRouteUrl({ OPENBOT_DANI_PROXY_URL: "http://a/v1", OPENBOT_DANI_FREE_PROXY_URL: "http://b/v1" })).toBe(
+      "http://b/v1",
+    );
     expect(freeRouteUrl({})).toBe("http://127.0.0.1:4187/v1");
   });
 
@@ -118,8 +153,16 @@ describe("free route endpoint", () => {
   it("an install seeded with the old Dani One only ends up with both rows and the new names", async () => {
     const store = liveStore([OLD_ONE]);
     expect(await Effect.runPromise(seedFreeRouteEndpoint(store, "auto", {}))).toBe(true);
-    expect(store.list().map((row) => row.id).sort()).toEqual(["dani-free", "dani-free-cloud"]);
-    const names = store.list().map((row) => `${row.name}/${row.models[0]?.name}`).sort();
+    expect(
+      store
+        .list()
+        .map((row) => row.id)
+        .sort(),
+    ).toEqual(["dani-free", "dani-free-cloud"]);
+    const names = store
+      .list()
+      .map((row) => `${row.name}/${row.models[0]?.name}`)
+      .sort();
     expect(names).toEqual(["Dani One/Dani One", "Dani Two/Dani Two"]);
   });
 

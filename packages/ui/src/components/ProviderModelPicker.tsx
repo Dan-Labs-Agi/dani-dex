@@ -465,9 +465,6 @@ export function ProviderModelPicker(props: ProviderModelPickerProps) {
   const inProxyGroup = (key: RailKey): boolean => key === GROUP_KEY || isProxyEndpoint(endpointOfKey(key));
   const proxyEntryName = (id: string | null): string =>
     id === FREE_PROXY_CLOUD_ENDPOINT ? t("provider.picker.modelTwo") : t("provider.picker.modelOne");
-  /** What each route is, in the row itself: the number alone says nothing. */
-  const proxyEntryDetail = (id: string | null): string =>
-    id === FREE_PROXY_CLOUD_ENDPOINT ? t("provider.picker.routeTwo") : t("provider.picker.routeOne");
   const endpointName = (id: string): string =>
     isProxyEndpoint(id) || isRetiredProxyEndpoint(id)
       ? proxyEntryName(id)
@@ -802,9 +799,14 @@ export function ProviderModelPicker(props: ProviderModelPickerProps) {
   const triggerShownName = () => {
     const fullName = triggerModelName();
     const model = splitServiceName(props.provider, fullName).name;
-    const name = !field() && activeProvider() === "opencode" && model.trim() ? model : fullName;
-    const prefix = `${triggerRailName()} `;
-    return !field() && triggerAccount() && name.startsWith(prefix) ? name.slice(prefix.length) || name : name;
+    const name = !field() && model.trim() ? model : fullName;
+    // The trigger names the model, never the provider: a stored name that leads with the rail is trimmed either way.
+    const rail = triggerRailName();
+    const withoutRail = name.startsWith(`${rail} · `) ? name.slice(rail.length + 3) : name;
+    const prefix = `${rail} `;
+    return !field() && triggerAccount() && withoutRail.startsWith(prefix)
+      ? withoutRail.slice(prefix.length) || withoutRail
+      : withoutRail;
   };
   const triggerPool = () =>
     props.foreignProvider === undefined && railPool(props.provider) !== null && currentAccount() === null;
@@ -1366,9 +1368,6 @@ export function ProviderModelPicker(props: ProviderModelPickerProps) {
                               }}
                             >
                               <span class="provider-model-fixed-name">{entryName(rowKey)}</span>
-                              <span class="provider-model-fixed-summary">
-                                {proxyEntryDetail(endpointOfKey(rowKey))}
-                              </span>
                             </Button>
                           )}
                         </For>
