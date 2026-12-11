@@ -2128,10 +2128,24 @@ export class CentralAuthManager extends EventEmitter<CentralAuthEvents> {
 
   readonly companySignInSettings = Effect.fn("CentralAuth.companySignInSettings")(
     function* (this: CentralAuthManager, hostId: string) {
+      // A host with no company sign-in route answers 404. That is "not configured", not a failure:
+      // showing "The account service returned an error" for it teaches people to distrust the screen.
       return yield* this.#authorizedRequestEffect(
         companySignInPath(hostId),
         { method: "GET" },
         decodeCompanySignInSettings,
+      ).pipe(
+        Effect.catch((error) =>
+          error.cause instanceof AuthApiError && error.cause.status === 404
+            ? Effect.succeed({
+                redirectUri: "",
+                scimUrl: "",
+                domainRecord: { name: "", value: "" },
+                domainCheck: false,
+                connection: null,
+              })
+            : Effect.fail(error),
+        ),
       );
     },
     (operation) => this.#owned(operation),
