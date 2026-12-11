@@ -16,6 +16,11 @@ on:
     tags:
       - "v*.*.*"
   workflow_dispatch:
+    inputs:
+      publish:
+        description: Copy the built files to the download host
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -111,6 +116,7 @@ jobs:
   mac:
     name: Mac publish
     needs: mac-build
+    if: github.event_name != 'workflow_dispatch' || inputs.publish
     runs-on: ubuntu-latest
     timeout-minutes: 30
     concurrency:
@@ -159,6 +165,7 @@ jobs:
   windows:
     name: Windows x64 installer
     needs: check-version
+    if: github.event_name != 'workflow_dispatch' || inputs.publish
     runs-on: windows-latest
     timeout-minutes: 60
     concurrency:
@@ -252,6 +259,7 @@ jobs:
   linux:
     name: Linux publish
     needs: linux-build
+    if: github.event_name != 'workflow_dispatch' || inputs.publish
     runs-on: ubuntu-latest
     timeout-minutes: 30
     concurrency:
