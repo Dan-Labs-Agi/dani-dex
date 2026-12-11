@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { DesktopTeachRecorder } from "./desktop-teach-recorder";
+import { type DesktopTeachCall, DesktopTeachRecorder } from "./desktop-teach-recorder";
 
 const WINDOW = {
   window_id: 7,
@@ -18,8 +18,8 @@ interface Read {
 /** A driver that answers list_windows once per screen, and get_window_state from the given script. */
 function driver(script: Read[]) {
   let read = 0;
-  const calls: { tool: string; args: Record<string, unknown> }[] = [];
-  const call = async (tool: string, args: Record<string, unknown>): Promise<unknown> => {
+  const calls: { tool: string; args: Parameters<DesktopTeachCall>[1] }[] = [];
+  const call = async (tool: string, args: Parameters<DesktopTeachCall>[1]) => {
     calls.push({ tool, args });
     if (tool === "list_windows") return { windows: [WINDOW] };
     if (tool === "get_window_state") {

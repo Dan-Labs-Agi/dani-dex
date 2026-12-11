@@ -1,7 +1,8 @@
 // @vitest-environment node
 
 import { routeCarriesTools } from "@openbot/contracts/ipc";
-import { describe, expect, it } from "vitest";
+import { isDynamicRecord } from "@openbot/contracts/runtime-values";
+import { describe, expect, it, vi } from "vitest";
 import {
   askHostedFreeChat,
   assertHostedTools,
@@ -9,6 +10,30 @@ import {
   hostedTools,
   startDaniHostedProxy,
 } from "./dani-hosted-proxy";
+
+function mockFetch(impl: (...args: Parameters<typeof fetch>) => ReturnType<typeof fetch>): typeof fetch {
+  return Object.assign(impl, { preconnect: vi.fn<typeof fetch.preconnect>() });
+}
+
+function wireObject(value: unknown) {
+  if (!isDynamicRecord(value)) throw new Error("Expected an object on the wire.");
+  return value;
+}
+
+function sentBody(init: RequestInit | undefined) {
+  return wireObject(JSON.parse(String(init?.body)));
+}
+
+function wireObjects(value: unknown) {
+  if (!Array.isArray(value)) throw new Error("Expected an array on the wire.");
+  return value.map(wireObject);
+}
+
+async function errorMessage(response: Response): Promise<string> {
+  const message = wireObject(wireObject(await response.json()).error).message;
+  if (typeof message !== "string") throw new Error("Expected an error message on the wire.");
+  return message;
+}
 
 describe("hostedFreeChatTurns", () => {
   it("keeps the user and assistant turns and drops a route's system prompt", () => {
@@ -42,51 +67,49 @@ describe("hostedFreeChatTurns", () => {
 
 describe("askHostedFreeChat", () => {
   it("answers with the hosted endpoint's text and sends the session token and the id it was given", async () => {
-    // Assigned inside the mock, so it is read back untyped: the control-flow type of a closure-assigned local is null.
-    let seen: any = null;
+    const seen: { url: string; authorization: string; body: ReturnType<typeof sentBody> }[] = [];
     const result = await askHostedFreeChat([{ role: "user", content: "Say OK." }], {
       token: () => "session-token",
       model: "dani-free",
-      fetchImpl: (async (address: string, init: { headers?: Record<string, string>; body?: string }) => {
-        const request: { url: string; authorization: string; body: unknown } = {
-          url: address,
-          authorization: String(init.headers?.authorization),
-          body: JSON.parse(String(init.body)),
-        };
-        seen = request;
+      fetchImpl: mockFetch(async (address, init) => {
+        seen.push({
+          url: String(address),
+          authorization: new Headers(init?.headers).get("authorization") ?? "",
+          body: sentBody(init),
+        });
         return new Response(JSON.stringify({ text: "OK" }), { status: 200 });
-      }) as unknown as typeof fetch,
+      }),
     });
     expect(result).toEqual({ text: "OK" });
-    expect(seen?.url).toBe("https://auth.dani.danlab.dev/v1/free-chat");
-    expect(seen?.authorization).toBe("Bearer session-token");
+    expect(seen[0]?.url).toBe("https://auth.dani.danlab.dev/v1/free-chat");
+    expect(seen[0]?.authorization).toBe("Bearer session-token");
     // Translation happens in the handler; this function sends exactly the id it is handed.
-    expect(seen?.body).toEqual({ messages: [{ role: "user", content: "Say OK." }], model: "dani-free" });
+    expect(seen[0]?.body).toEqual({ messages: [{ role: "user", content: "Say OK." }], model: "dani-free" });
   });
 
   it("sends a cloud id to the pool, which needs one", async () => {
-    let seen: any = null;
+    const seen: { url: string; body: ReturnType<typeof sentBody> }[] = [];
     const result = await askHostedFreeChat([{ role: "user", content: "Say OK." }], {
       token: () => "session-token",
       model: "dani-auto-cloud",
-      fetchImpl: (async (address: string, init: { body?: string }) => {
-        seen = { url: address, body: JSON.parse(String(init.body)) };
+      fetchImpl: mockFetch(async (address, init) => {
+        seen.push({ url: String(address), body: sentBody(init) });
         return new Response(JSON.stringify({ choices: [{ message: { content: "OK" } }] }), { status: 200 });
-      }) as unknown as typeof fetch,
+      }),
     });
     expect(result).toEqual({ text: "OK" });
-    expect(seen?.url).toBe("https://auth.dani.danlab.dev/v1/free-pool");
-    expect(seen?.body).toEqual({ messages: [{ role: "user", content: "Say OK." }], model: "dani-auto-cloud" });
+    expect(seen[0]?.url).toBe("https://auth.dani.danlab.dev/v1/free-pool");
+    expect(seen[0]?.body).toEqual({ messages: [{ role: "user", content: "Say OK." }], model: "dani-auto-cloud" });
   });
 
   it("reports a signed-out account instead of calling the endpoint", async () => {
     let called = false;
     const result = await askHostedFreeChat([{ role: "user", content: "Say OK." }], {
       token: () => null,
-      fetchImpl: (async () => {
+      fetchImpl: mockFetch(async () => {
         called = true;
         return new Response("{}", { status: 200 });
-      }) as unknown as typeof fetch,
+      }),
     });
     expect(result).toEqual({ signedOut: true });
     expect(called).toBe(false);
@@ -98,8 +121,7 @@ describe("startDaniHostedProxy", () => {
     const proxy = await startDaniHostedProxy({
       token: () => "session-token",
       port: 0,
-      fetchImpl: (async () =>
-        new Response(JSON.stringify({ text: "Tokyo." }), { status: 200 })) as unknown as typeof fetch,
+      fetchImpl: mockFetch(async () => new Response(JSON.stringify({ text: "Tokyo." }), { status: 200 })),
     });
     expect(proxy).not.toBeNull();
     if (!proxy) return;
@@ -127,14 +149,14 @@ describe("startDaniHostedProxy", () => {
   });
 
   it("leaves the model to the endpoint when the router entry is asked for", async () => {
-    const sent: Array<Record<string, unknown>> = [];
+    const sent: Array<ReturnType<typeof sentBody>> = [];
     const proxy = await startDaniHostedProxy({
       token: () => "session-token",
       port: 0,
-      fetchImpl: (async (_url: string, init: { body?: string }) => {
-        sent.push(JSON.parse(String(init.body)) as Record<string, unknown>);
+      fetchImpl: mockFetch(async (_url, init) => {
+        sent.push(sentBody(init));
         return new Response(JSON.stringify({ text: "Tokyo." }), { status: 200 });
-      }) as unknown as typeof fetch,
+      }),
     });
     expect(proxy).not.toBeNull();
     if (!proxy) return;
@@ -155,14 +177,14 @@ describe("startDaniHostedProxy", () => {
   });
 
   it("sends Model 1 to the fast model the endpoint serves", async () => {
-    const sent: Array<Record<string, unknown>> = [];
+    const sent: Array<ReturnType<typeof sentBody>> = [];
     const proxy = await startDaniHostedProxy({
       token: () => "session-token",
       port: 0,
-      fetchImpl: (async (_url: string, init: { body?: string }) => {
-        sent.push(JSON.parse(String(init.body)) as Record<string, unknown>);
+      fetchImpl: mockFetch(async (_url, init) => {
+        sent.push(sentBody(init));
         return new Response(JSON.stringify({ text: "pong" }), { status: 200 });
-      }) as unknown as typeof fetch,
+      }),
     });
     expect(proxy).not.toBeNull();
     if (!proxy) return;
@@ -174,9 +196,9 @@ describe("startDaniHostedProxy", () => {
       });
       expect(response.status).toBe(200);
       expect(sent[0]).toMatchObject({ model: "dani-free-fast" });
-      const answer = (await response.json()) as { model: string; choices: { message: { content: string } }[] };
+      const answer = wireObject(await response.json());
       expect(answer.model).toBe("dani-free-auto");
-      expect(answer.choices[0]?.message.content).toBe("pong");
+      expect(wireObject(wireObjects(answer.choices)[0]?.message).content).toBe("pong");
     } finally {
       await proxy.close();
     }
@@ -186,7 +208,7 @@ describe("startDaniHostedProxy", () => {
     const proxy = await startDaniHostedProxy({
       token: () => "session-token",
       port: 0,
-      fetchImpl: (async () => new Response("{}", { status: 400 })) as unknown as typeof fetch,
+      fetchImpl: mockFetch(async () => new Response("{}", { status: 400 })),
     });
     expect(proxy).not.toBeNull();
     if (!proxy) return;
@@ -197,22 +219,21 @@ describe("startDaniHostedProxy", () => {
         body: JSON.stringify({ model: "dani-free", messages: [{ role: "user", content: "ping" }] }),
       });
       expect(response.status).toBe(400);
-      const body = (await response.json()) as { error: { message: string } };
-      expect(body.error.message).not.toContain("busy");
+      expect(await errorMessage(response)).not.toContain("busy");
     } finally {
       await proxy.close();
     }
   });
 
   it("sends Model 2 to the deep model the endpoint serves, not to the missing pool route", async () => {
-    const sent: Array<{ url: string; body: Record<string, unknown> }> = [];
+    const sent: Array<{ url: string; body: ReturnType<typeof sentBody> }> = [];
     const proxy = await startDaniHostedProxy({
       token: () => "session-token",
       port: 0,
-      fetchImpl: (async (url: string, init: { body?: string }) => {
-        sent.push({ url, body: JSON.parse(String(init.body)) as Record<string, unknown> });
+      fetchImpl: mockFetch(async (url, init) => {
+        sent.push({ url: String(url), body: sentBody(init) });
         return new Response(JSON.stringify({ text: "Paris" }), { status: 200 });
-      }) as unknown as typeof fetch,
+      }),
     });
     expect(proxy).not.toBeNull();
     if (!proxy) return;
@@ -234,7 +255,7 @@ describe("startDaniHostedProxy", () => {
     const proxy = await startDaniHostedProxy({
       token: () => "session-token",
       port: 0,
-      fetchImpl: (async () => new Response("{}", { status: 404 })) as unknown as typeof fetch,
+      fetchImpl: mockFetch(async () => new Response("{}", { status: 404 })),
     });
     expect(proxy).not.toBeNull();
     if (!proxy) return;
@@ -245,8 +266,7 @@ describe("startDaniHostedProxy", () => {
         body: JSON.stringify({ model: "dani-free-cloud", messages: [{ role: "user", content: "ping" }] }),
       });
       expect(response.status).toBe(404);
-      const body = (await response.json()) as { error: { message: string } };
-      expect(body.error.message).not.toContain("busy");
+      expect(await errorMessage(response)).not.toContain("busy");
     } finally {
       await proxy.close();
     }
@@ -283,7 +303,7 @@ describe("tools on the hosted route", () => {
   const CALL = { id: "call_1", type: "function", function: { name: "get_app_version", arguments: "{}" } };
 
   it("sends the schema to the endpoint and answers with the call it made", async () => {
-    const sent: Record<string, unknown>[] = [];
+    const sent: ReturnType<typeof sentBody>[] = [];
     const result = await askHostedFreeChat(
       [
         { role: "system", content: "You are Dani, a desktop agent." },
@@ -294,28 +314,29 @@ describe("tools on the hosted route", () => {
         model: "dani-free",
         tools: TOOLS,
         toolChoice: "auto",
-        fetchImpl: (async (_url: string, init: { body?: string }) => {
-          sent.push(JSON.parse(String(init.body)) as Record<string, unknown>);
+        fetchImpl: mockFetch(async (_url, init) => {
+          sent.push(sentBody(init));
           return new Response(
             JSON.stringify({ text: "", model: "dani-free", finish_reason: "tool_calls", tool_calls: [CALL] }),
             { status: 200 },
           );
-        }) as unknown as typeof fetch,
+        }),
       },
     );
     expect(sent[0]?.tools).toEqual(TOOLS);
     expect(sent[0]?.tool_choice).toBe("auto");
     // The route refuses a system message next to tools, so the instructions ride in the user turn.
-    const firstTurn = (sent[0]?.messages as { role: string; content: string }[])[0];
+    const messages = wireObjects(sent[0]?.messages);
+    const firstTurn = messages[0];
     expect(firstTurn?.role).toBe("user");
     expect(firstTurn?.content).toContain("You are Dani, a desktop agent.");
     expect(firstTurn?.content).toContain("Which version is installed?");
-    expect((sent[0]?.messages as { role: string }[]).some((m) => m.role === "system")).toBe(false);
+    expect(messages.some((m) => m.role === "system")).toBe(false);
     expect(result).toEqual({ text: "", toolCalls: [CALL] });
   });
 
   it("drops the route's system prompt when the route carries no tools", async () => {
-    const sent: Record<string, unknown>[] = [];
+    const sent: ReturnType<typeof sentBody>[] = [];
     await askHostedFreeChat(
       [
         { role: "system", content: "You are Dani." },
@@ -323,10 +344,10 @@ describe("tools on the hosted route", () => {
       ],
       {
         token: () => "session-token",
-        fetchImpl: (async (_url: string, init: { body?: string }) => {
-          sent.push(JSON.parse(String(init.body)) as Record<string, unknown>);
+        fetchImpl: mockFetch(async (_url, init) => {
+          sent.push(sentBody(init));
           return new Response(JSON.stringify({ text: "Hi." }), { status: 200 });
-        }) as unknown as typeof fetch,
+        }),
       },
     );
     expect(sent[0]?.messages).toEqual([{ role: "user", content: "Hello." }]);

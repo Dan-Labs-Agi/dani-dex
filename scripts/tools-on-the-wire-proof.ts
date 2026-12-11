@@ -18,8 +18,9 @@ import { readFileSync } from "node:fs";
 import { createServer, type IncomingMessage, type Server } from "node:http";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { type DynamicRecord, isDynamicRecord } from "@openbot/contracts/runtime-values";
 import { freeChat } from "../apps/dani-account/src/freechat";
-import { startDaniHostedProxy } from "../src/main/dani-hosted-proxy";
+import { type HostedTurn, startDaniHostedProxy } from "../src/main/dani-hosted-proxy";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const TOKEN = "proof-session-token";
@@ -40,14 +41,41 @@ const SYSTEM = "You are Dani, a desktop agent. Use a tool when it answers the qu
 
 /** What the tool actually returns: the version in the app's own manifest. */
 function runTool(): { version: string } {
-  const manifest = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")) as { version?: unknown };
-  return { version: typeof manifest.version === "string" ? manifest.version : "unknown" };
+  const manifest = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8"));
+  return { version: isDynamicRecord(manifest) && typeof manifest.version === "string" ? manifest.version : "unknown" };
 }
 
-type ToolCall = { id: string; type: "function"; function: { name: string; arguments: string } };
+type ToolCall = NonNullable<Extract<HostedTurn, { role: "assistant" }>["tool_calls"]>[number];
+type ProofTurn =
+  | { role: "system" | "user"; content: string }
+  | { role: "assistant"; content: null; tool_calls: ToolCall[] }
+  | Extract<HostedTurn, { role: "tool" }>;
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
+function wireArray(value: unknown): unknown[] {
+  return Array.isArray(value) ? value : [];
+}
+
+function isToolCall(value: unknown): value is ToolCall {
+  return (
+    isDynamicRecord(value) &&
+    value.type === "function" &&
+    typeof value.id === "string" &&
+    isDynamicRecord(value.function) &&
+    typeof value.function.name === "string" &&
+    typeof value.function.arguments === "string"
+  );
+}
+
+async function readChoice(response: Response) {
+  const body = await response.json();
+  const first = isDynamicRecord(body) ? wireArray(body.choices)[0] : undefined;
+  const choice = isDynamicRecord(first) ? first : undefined;
+  const message = isDynamicRecord(choice?.message) ? choice.message : {};
+  return { choice, message };
+}
+
+function print(line: string): void {
+  process.stdout.write(`${line}\n`);
 }
 
 function brief(value: unknown, limit = 900): string {
@@ -59,7 +87,7 @@ function brief(value: unknown, limit = 900): string {
 function sameJson(left: unknown, right: unknown): boolean {
   const canonical = (value: unknown): string =>
     JSON.stringify(value, (_key, item: unknown) =>
-      isRecord(item) ? Object.fromEntries(Object.entries(item).sort(([a], [b]) => a.localeCompare(b))) : item,
+      isDynamicRecord(item) ? Object.fromEntries(Object.entries(item).sort(([a], [b]) => a.localeCompare(b))) : item,
     );
   return canonical(left) === canonical(right);
 }
@@ -88,16 +116,16 @@ async function listen(server: Server): Promise<number> {
 const results: { name: string; ok: boolean; detail: string }[] = [];
 function check(name: string, ok: boolean, detail: string): void {
   results.push({ name, ok, detail });
-  console.log(`${ok ? "PASS" : "FAIL"}  ${name}${detail ? `  ${detail}` : ""}`);
+  print(`${ok ? "PASS" : "FAIL"}  ${name}${detail ? `  ${detail}` : ""}`);
 }
 
 /** A tool call in the hosted endpoint's own answer shape, as the worker returns it. */
-function hostedToolCallAnswer(name: string, args: string): unknown {
+function hostedToolCallAnswer(name: string, args: string) {
   return {
     text: "",
     model: "dani-free",
     finish_reason: "tool_calls",
-    tool_calls: [{ id: "call_proof_1", type: "function", function: { name, arguments: args } }],
+    tool_calls: [{ id: "call_proof_1", type: "function", function: { name, arguments: args } }] satisfies ToolCall[],
   };
 }
 
@@ -107,15 +135,16 @@ function hostedToolCallAnswer(name: string, args: string): unknown {
  * exchange the hosted worker performs.
  */
 async function partOne(): Promise<void> {
-  console.log("\n== Part one: what the app puts on the wire (recording endpoint) ==\n");
-  const captured: { body: Record<string, unknown> }[] = [];
+  print("\n== Part one: what the app puts on the wire (recording endpoint) ==\n");
+  const captured: { body: DynamicRecord }[] = [];
   const version = runTool().version;
   const endpoint = createServer((request, response) => {
     void (async () => {
-      const body = JSON.parse(await readBody(request)) as Record<string, unknown>;
+      const parsed = JSON.parse(await readBody(request));
+      const body = isDynamicRecord(parsed) ? parsed : {};
       captured.push({ body });
-      const messages = Array.isArray(body.messages) ? body.messages : [];
-      const sawResult = messages.some((message) => isRecord(message) && message.role === "tool");
+      const messages = wireArray(body.messages);
+      const sawResult = messages.some((message) => isDynamicRecord(message) && message.role === "tool");
       const answer = sawResult
         ? { text: `This is Dani Dex ${version}.`, model: "dani-free" }
         : hostedToolCallAnswer("get_app_version", "{}");
@@ -131,32 +160,26 @@ async function partOne(): Promise<void> {
   });
   if (!proxy) throw new Error("the proxy did not start");
 
-  const conversation: Record<string, unknown>[] = [
+  const conversation: ProofTurn[] = [
     { role: "system", content: SYSTEM },
     { role: "user", content: "What version of the Dani Dex app is installed? Use the tool." },
   ];
-  const first = await fetch(`${proxy.baseUrl}/chat/completions`, {
+  const { choice, message } = await fetch(`${proxy.baseUrl}/chat/completions`, {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ model: "dani-free-auto", messages: conversation, tools: TOOLS, tool_choice: "auto" }),
-  }).then((response) => response.json() as Promise<Record<string, unknown>>);
+  }).then(readChoice);
 
-  const choice = Array.isArray(first.choices) ? (first.choices[0] as Record<string, unknown>) : undefined;
-  const message = isRecord(choice?.message) ? choice.message : {};
-  const calls = Array.isArray(message.tool_calls) ? (message.tool_calls as ToolCall[]) : [];
+  const calls = wireArray(message.tool_calls).filter(isToolCall);
   const call = calls[0];
 
   check(
     "the schema reached the hosted endpoint",
-    isRecord(captured[0]?.body) && sameJson(captured[0]?.body.tools, TOOLS),
+    isDynamicRecord(captured[0]?.body) && sameJson(captured[0]?.body.tools, TOOLS),
     brief(captured[0]?.body.tools),
   );
-  check(
-    "the route's system prompt travelled with it",
-    isRecord((captured[0]?.body.messages as unknown[])?.[0]) &&
-      (captured[0]?.body.messages as Record<string, unknown>[])[0]?.role === "system",
-    "",
-  );
+  const firstTurn = wireArray(captured[0]?.body.messages)[0];
+  check("the route's system prompt travelled with it", isDynamicRecord(firstTurn) && firstTurn.role === "system", "");
   check(
     "the endpoint's call came back as a tool_calls message",
     choice?.finish_reason === "tool_calls" && call?.function.name === "get_app_version",
@@ -170,16 +193,14 @@ async function partOne(): Promise<void> {
     { role: "tool", tool_call_id: call?.id ?? "call_proof_1", content: JSON.stringify(result) },
     { role: "user", content: "Answer with the version you just read." },
   );
-  const second = await fetch(`${proxy.baseUrl}/chat/completions`, {
+  const { message: secondMessage } = await fetch(`${proxy.baseUrl}/chat/completions`, {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ model: "dani-free-auto", messages: conversation, tools: TOOLS }),
-  }).then((response) => response.json() as Promise<Record<string, unknown>>);
+  }).then(readChoice);
 
-  const secondChoice = Array.isArray(second.choices) ? (second.choices[0] as Record<string, unknown>) : undefined;
-  const secondMessage = isRecord(secondChoice?.message) ? secondChoice.message : {};
   const secondBody = captured[1]?.body ?? {};
-  const secondTurns = Array.isArray(secondBody.messages) ? (secondBody.messages as Record<string, unknown>[]) : [];
+  const secondTurns = wireArray(secondBody.messages).filter(isDynamicRecord);
   const toolTurn = secondTurns.find((turn) => turn.role === "tool");
   const callTurn = secondTurns.find((turn) => turn.role === "assistant" && Array.isArray(turn.tool_calls));
 
@@ -203,7 +224,9 @@ async function partOne(): Promise<void> {
   }).then((response) => response.text());
   check(
     "a streamed answer carries the call as deltas",
-    streamed.includes('"tool_calls"') && streamed.includes('"finish_reason":"tool_calls"') && streamed.includes("[DONE]"),
+    streamed.includes('"tool_calls"') &&
+      streamed.includes('"finish_reason":"tool_calls"') &&
+      streamed.includes("[DONE]"),
     brief(streamed.split("\n\n").slice(0, 2).join(" | ")),
   );
 
@@ -220,10 +243,10 @@ async function partOne(): Promise<void> {
     brief({ model: cloudBody.model, tools: cloudBody.tools }),
   );
 
-  console.log("\n-- what the app sent on turn one (the payload, not a summary) --");
-  console.log(brief(captured[0]?.body, 1600));
-  console.log("\n-- what the app sent on turn two --");
-  console.log(brief(captured[1]?.body, 1600));
+  print("\n-- what the app sent on turn one (the payload, not a summary) --");
+  print(brief(captured[0]?.body, 1600));
+  print("\n-- what the app sent on turn two --");
+  print(brief(captured[1]?.body, 1600));
 
   await proxy.close();
   await new Promise<void>((resolve) => endpoint.close(() => resolve()));
@@ -236,20 +259,22 @@ async function partOne(): Promise<void> {
  * captured by wrapping fetch.
  */
 async function partTwo(): Promise<void> {
-  console.log("\n== Part two: the real handler, the real free models ==\n");
-  const upstream: { body: Record<string, unknown> }[] = [];
+  print("\n== Part two: the real handler, the real free models ==\n");
+  const upstream: { body: DynamicRecord }[] = [];
   const realFetch = globalThis.fetch;
-  globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+  const captureFetch = async (...[input, init]: Parameters<typeof fetch>) => {
     const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
     if (url.includes("api.kilo.ai")) {
       try {
-        upstream.push({ body: JSON.parse(String(init?.body ?? "{}")) as Record<string, unknown> });
+        const body = JSON.parse(String(init?.body ?? "{}"));
+        upstream.push({ body: isDynamicRecord(body) ? body : {} });
       } catch {
         upstream.push({ body: {} });
       }
     }
     return realFetch(input, init);
-  }) as typeof fetch;
+  };
+  globalThis.fetch = Object.assign(captureFetch, { preconnect: realFetch.preconnect.bind(realFetch) });
 
   const json = (body: unknown, status = 200) =>
     new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
@@ -281,18 +306,16 @@ async function partTwo(): Promise<void> {
   const result = runTool();
   for (const model of ["dani-free-auto"]) {
     const before = upstream.length;
-    const conversation: Record<string, unknown>[] = [
+    const conversation: ProofTurn[] = [
       { role: "system", content: SYSTEM },
       { role: "user", content: "What version of the Dani Dex app is installed? Use the tool, do not guess." },
     ];
-    const first = await fetch(`${proxy.baseUrl}/chat/completions`, {
+    const { choice, message } = await fetch(`${proxy.baseUrl}/chat/completions`, {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ model, messages: conversation, tools: TOOLS, tool_choice: "auto" }),
-    }).then((response) => response.json() as Promise<Record<string, unknown>>);
-    const choice = Array.isArray(first.choices) ? (first.choices[0] as Record<string, unknown>) : undefined;
-    const message = isRecord(choice?.message) ? choice.message : {};
-    const calls = Array.isArray(message.tool_calls) ? (message.tool_calls as ToolCall[]) : [];
+    }).then(readChoice);
+    const calls = wireArray(message.tool_calls).filter(isToolCall);
     const call = calls[0];
 
     check(
@@ -308,13 +331,11 @@ async function partTwo(): Promise<void> {
       { role: "tool", tool_call_id: call.id, content: JSON.stringify(result) },
       { role: "user", content: "Answer with the version you just read." },
     );
-    const second = await fetch(`${proxy.baseUrl}/chat/completions`, {
+    const { message: secondMessage } = await fetch(`${proxy.baseUrl}/chat/completions`, {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ model, messages: conversation, tools: TOOLS }),
-    }).then((response) => response.json() as Promise<Record<string, unknown>>);
-    const secondChoice = Array.isArray(second.choices) ? (second.choices[0] as Record<string, unknown>) : undefined;
-    const secondMessage = isRecord(secondChoice?.message) ? secondChoice.message : {};
+    }).then(readChoice);
     const answer = typeof secondMessage.content === "string" ? secondMessage.content : "";
     check(`${model} used the real result`, answer.includes(result.version), brief(answer));
     check(
@@ -322,8 +343,8 @@ async function partTwo(): Promise<void> {
       JSON.stringify(upstream[before + 1]?.body.messages ?? []).includes(result.version),
       "",
     );
-    console.log(`\n-- ${model}: what the worker sent the free model on turn two --`);
-    console.log(brief(upstream[before + 1]?.body, 1400));
+    print(`\n-- ${model}: what the worker sent the free model on turn two --`);
+    print(brief(upstream[before + 1]?.body, 1400));
   }
 
   globalThis.fetch = realFetch;
@@ -335,8 +356,8 @@ await partOne();
 await partTwo();
 
 const failed = results.filter((result) => !result.ok);
-console.log(`\n${results.length - failed.length}/${results.length} checks passed`);
+print(`\n${results.length - failed.length}/${results.length} checks passed`);
 if (failed.length > 0) {
-  console.log(`FAILED: ${failed.map((result) => result.name).join("; ")}`);
+  print(`FAILED: ${failed.map((result) => result.name).join("; ")}`);
   process.exitCode = 1;
 }

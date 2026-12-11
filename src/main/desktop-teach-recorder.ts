@@ -143,9 +143,11 @@ export class DesktopTeachRecorder {
         zIndex: typeof zIndex === "number" ? zIndex : null,
       });
     }
-    const ordered = candidates.filter((candidate) => candidate.zIndex !== null);
+    const ordered = candidates.filter(
+      (candidate): candidate is FrontWindow & { zIndex: number } => candidate.zIndex !== null,
+    );
     if (ordered.length > 0)
-      return ordered.reduce((front, candidate) => (candidate.zIndex! > front.zIndex! ? candidate : front));
+      return ordered.reduce((front, candidate) => (candidate.zIndex > front.zIndex ? candidate : front));
     // A driver that cannot order windows reports no z_index. With one window the answer is still
     // certain; with several, the front one is unknown and the recording waits for the next poll.
     return candidates.length === 1 ? (candidates[0] ?? null) : null;

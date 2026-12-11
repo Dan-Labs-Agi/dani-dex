@@ -3,8 +3,8 @@
 import { Effect } from "effect";
 import { describe, expect, it, vi } from "vitest";
 import { CentralAuthOperationError } from "./central-auth-effects";
-import { RemoteWorkflowError } from "./remote-service-effects";
 import type { StoredRemoteServerView } from "./remote-server-store";
+import { RemoteWorkflowError } from "./remote-service-effects";
 import {
   type RemoteControlPlaneTransport,
   RemoteTeamDirectory,
@@ -91,13 +91,16 @@ describe("RemoteTeamDirectory.createInvite", () => {
   });
 });
 
-function makeLoopbackDirectory(options: { accountApiUrl: string; createInvite: () => Effect.Effect<{
-  inviteId: string;
-  token: string;
-  expiresAt: number;
-  permanent: boolean;
-  useCount: number;
-}> }) {
+function makeLoopbackDirectory(options: {
+  accountApiUrl: string;
+  createInvite: () => Effect.Effect<{
+    inviteId: string;
+    token: string;
+    expiresAt: number;
+    permanent: boolean;
+    useCount: number;
+  }>;
+}) {
   const transport: RemoteControlPlaneTransport = {
     controlPlaneUrl: "http://127.0.0.1:3100/",
     listMembers: () => Effect.succeed([]),

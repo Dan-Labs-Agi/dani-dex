@@ -146,5 +146,5 @@ export function seedFreeRouteEndpoint(
     const b = yield* cloud;
     const c = yield* migrateFreeRouteNames(store, env);
     return a || b || c;
-  }).pipe(Effect.mapError((cause) => ({ cause }) as { readonly cause: unknown }));
+  }).pipe(Effect.mapError((cause) => ({ cause })));
 }

@@ -61,7 +61,8 @@ function summary(over: Partial<CustomProviderSummary> & { id: string }): CustomP
 }
 
 function fakeStore(initial: CustomProviderSummary[] = []) {
-  const saved: SaveCustomProviderInput[] = [];
+  const saved: (SaveCustomProviderInput | (Omit<UpdateCustomProviderInput, "apiKey"> & { apiKey: string | null }))[] =
+    [];
   return {
     saved,
     list: () => initial,
@@ -70,7 +71,7 @@ function fakeStore(initial: CustomProviderSummary[] = []) {
       return Effect.succeed(initial);
     },
     update: (input: UpdateCustomProviderInput) => {
-      saved.push({ ...input, apiKey: input.apiKey ?? null } as SaveCustomProviderInput);
+      saved.push({ ...input, apiKey: input.apiKey ?? null });
       return Effect.succeed(initial);
     },
   };

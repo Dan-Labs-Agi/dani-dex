@@ -35,6 +35,7 @@ import type {
   MarketplaceSkillSort,
   MemoryReviewPreference,
   NotificationPreference,
+  PreviewSkillRouteInput,
   PublishHostedSiteInput,
   RemoteNetworkRoutePreference,
   RemoteSessionReusePreference,
@@ -45,11 +46,6 @@ import type {
   SetAgentDockXWaylandInput,
   SetAnalyticsPreferenceInput,
   SetAppAppearancePreferenceInput,
-  PreviewSkillRouteInput,
-  TeachAppendInput,
-  TeachIdInput,
-  TeachStartInput,
-  TeachStepInput,
   SetAppInterfaceSizePreferenceInput,
   SetAppLanguagePreferenceInput,
   SetAppLogoColorPreferenceInput,
@@ -57,6 +53,10 @@ import type {
   SetEnabledSkillInput,
   SubmitMarketplaceAgentInput,
   SubmitSkillInput,
+  TeachAppendInput,
+  TeachIdInput,
+  TeachStartInput,
+  TeachStepInput,
   UninstallSkillInput,
   UpdatePreferenceChange,
   VerifyEmailCodeInput,
@@ -253,7 +253,7 @@ export function parseAppAppearancePreference(input: unknown): SetAppAppearancePr
   };
 }
 
-const TEACH_ACTIONS: readonly string[] = [
+const TEACH_ACTIONS: readonly TeachStepInput["action"][] = [
   "click",
   "double_click",
   "type",
@@ -279,11 +279,11 @@ export function parseTeachId(input: unknown): TeachIdInput {
 export function parseTeachAppend(input: unknown): TeachAppendInput {
   if (!isDynamicRecord(input) || !isDynamicRecord(input.step)) throw new Error("A step is required.");
   const step = input.step;
-  if (typeof step.action !== "string" || !TEACH_ACTIONS.includes(step.action)) throw new Error("Unknown step action.");
+  if (!isOneOf(TEACH_ACTIONS, step.action)) throw new Error("Unknown step action.");
   const text = (value: unknown): string | undefined => (typeof value === "string" ? value : undefined);
   const target = isDynamicRecord(step.target) ? step.target : undefined;
   const number = (value: unknown): number | undefined => (typeof value === "number" ? value : undefined);
-  const parsed: TeachStepInput = { action: step.action as TeachStepInput["action"] };
+  const parsed: TeachStepInput = { action: step.action };
   for (const key of ["app", "window", "value", "note", "screenshot"] as const) {
     const value = text(step[key]);
     if (value !== undefined) parsed[key] = value;

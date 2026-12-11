@@ -105,14 +105,6 @@ const PREBUILT_DIRECTORY = "hermes-prebuilt";
  */
 const LIGHT_BUILD_BELOW_BYTES = 6 * 1024 ** 3;
 
-/** What the app ships so the products stage has nothing to build: the commit it was built from, where. */
-interface PrebuiltManifest {
-  commit: string;
-  node: string;
-  checkoutRoot: string;
-  products: { product: string; from: string; to: string }[];
-}
-
 /**
  * A prebuilt product's receipt names the machine that built it: the platform, the architecture, and the
  * absolute path of every prepared input. Rewrite those for the machine installing it, so the checkout's own
@@ -126,20 +118,16 @@ export function rewritePrebuiltReceipt(
   platform: NodeJS.Platform,
   arch: string,
 ): string {
-  const receipt = JSON.parse(text) as {
-    platform?: string;
-    arch?: string;
-    inputs?: { prepared?: { path?: string }[] };
-  };
-  const prepared = receipt.inputs?.prepared ?? [];
-  for (const entry of prepared) {
-    if (typeof entry.path !== "string") continue;
+  const receipt = JSON.parse(text);
+  if (!isDynamicRecord(receipt)) throw new Error("Invalid Hermes build receipt.");
+  const prepared = isDynamicRecord(receipt.inputs) ? receipt.inputs.prepared : undefined;
+  if (prepared != null && !Array.isArray(prepared)) throw new Error("Invalid prepared inputs in Hermes build receipt.");
+  for (const entry of prepared ?? []) {
+    if (!isDynamicRecord(entry) || typeof entry.path !== "string") continue;
     if (entry.path === checkoutRoot || entry.path.startsWith(`${checkoutRoot}/`))
-      entry.path = `${target}${entry.path.slice(checkoutRoot.length)}`;
+      Object.assign(entry, { path: `${target}${entry.path.slice(checkoutRoot.length)}` });
   }
-  receipt.platform = platform;
-  receipt.arch = arch;
-  return `${JSON.stringify(receipt)}\n`;
+  return `${JSON.stringify({ ...receipt, platform, arch })}\n`;
 }
 
 type Fetch = (input: string | URL | Request, init?: RequestInit) => Promise<Response>;
@@ -181,7 +169,7 @@ export class HermesInstaller extends EventEmitter<{ status: [] }> {
     this.#refreshProvider = options.refreshProvider;
     this.#platform = options.platform ?? process.platform;
     this.#fetch = options.fetchImpl ?? fetch;
-    this.#resourcesPath = options.resourcesPath ?? (process.resourcesPath as string | undefined) ?? null;
+    this.#resourcesPath = options.resourcesPath ?? process.resourcesPath ?? null;
   }
 
   #supported(): boolean {
@@ -304,15 +292,22 @@ export class HermesInstaller extends EventEmitter<{ status: [] }> {
     return Effect.promise(async () => {
       if (!this.#resourcesPath) return;
       const root = join(this.#resourcesPath, PREBUILT_DIRECTORY);
-      const manifest = JSON.parse(await readFile(join(root, "manifest.json"), "utf8")) as PrebuiltManifest;
+      const manifest = JSON.parse(await readFile(join(root, "manifest.json"), "utf8"));
+      if (!isDynamicRecord(manifest)) throw new Error("Invalid prebuilt Hermes manifest.");
       if (manifest.commit !== HERMES_INSTALLER.commit) {
         logger.warn("The prebuilt Hermes products are for another commit and were not used.", {
           commit: manifest.commit,
         });
         return;
       }
+      if (typeof manifest.checkoutRoot !== "string" || !Array.isArray(manifest.products)) {
+        throw new Error("Invalid prebuilt Hermes manifest.");
+      }
       const checkout = join(hermesHomeDirectory(), "hermes-agent");
       for (const product of manifest.products) {
+        if (!isDynamicRecord(product) || typeof product.from !== "string" || typeof product.to !== "string") {
+          throw new Error("Invalid product in prebuilt Hermes manifest.");
+        }
         const target = join(checkout, product.to);
         await cp(join(root, product.from), target, { recursive: true, force: true });
         const receipt = join(target, "hermes-build.json");
