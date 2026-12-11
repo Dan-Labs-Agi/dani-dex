@@ -225,7 +225,8 @@ import {
   requireRunnableChange,
   requireRunnableProvider,
 } from "./model-tools";
-import { type Persona, personaModel, resolvePersona } from "./persona-registry";
+import type { Persona } from "./persona-definition";
+import { personaModel, resolvePersona } from "./persona-registry";
 import { personaCatalog, preparePersonaWorkspace } from "./persona-tool";
 import {
   createAgentToolSchema,

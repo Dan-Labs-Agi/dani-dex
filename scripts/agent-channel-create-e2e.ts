@@ -25,6 +25,8 @@ mkdirSync(home, { recursive: true });
 const { AgentService } = await import("../src/backend/agent-service");
 const { AgentStore } = await import("../src/backend/agent-store");
 const { handleChannelAgentTool } = await import("../src/backend/agent/channel-agent-tools");
+const { PERSONAS, personaChatRequest, resolvePersona } = await import("../src/backend/agent/persona-registry");
+const { BUILTIN_TOOL_CATALOG } = await import("../src/backend/agent/tool-catalog");
 const { runCauseEffect } = await import("../src/backend/effect-boundary");
 const { MailboxStore } = await import("../src/backend/mailbox-store");
 const { OpenBotDatabase } = await import("../src/backend/openbot-database");
@@ -671,15 +673,46 @@ try {
   const profilesBefore = agents.listAgents().length;
   const catalog = await callFromChat("list personas", lead.id, "persona_marketplace", {});
   pass(
-    "The catalog lists three personas without creating an agent",
+    "The catalog lists all roles without creating an agent",
     catalog.success &&
       JSON.parse(catalog.text)
         .personas.map(({ id }: { id: string }) => id)
-        .join(",") === "recruiter,sdr,growth-marketer" &&
+        .join(",") === PERSONAS.map(({ id }) => id).join(",") &&
+      PERSONAS.length >= 22 &&
       agents.listAgents().length === profilesBefore,
     catalog.text,
   );
-  const unknownPersona = await callFromChat("unknown persona", lead.id, "persona_marketplace", { role: "accountant" });
+  for (const persona of PERSONAS) {
+    for (const role of [persona.id, persona.name, ...persona.aliases]) {
+      pass(`Role name "${role}" uniquely resolves to ${persona.id}`, resolvePersona(role) === persona);
+    }
+  }
+  const knownTools = new Set(BUILTIN_TOOL_CATALOG.map(({ name }) => name));
+  pass(
+    "Each persona recommends only existing tools",
+    PERSONAS.every(
+      ({ tools }) => Object.keys(tools).length > 0 && Object.keys(tools).every((tool) => knownTools.has(tool)),
+    ),
+  );
+  const [firstPersona, secondPersona] = PERSONAS;
+  assert.ok(firstPersona && secondPersona);
+  const similarRoles = [
+    { ...firstPersona, aliases: ["sales plan"] },
+    { ...secondPersona, aliases: ["sales play"] },
+  ];
+  pass(
+    "Tied exact or fuzzy matches do not select an agent",
+    !resolvePersona("sales plat", similarRoles) &&
+      resolvePersona("sales play", similarRoles)?.id === secondPersona.id &&
+      !resolvePersona("sales plan", [...similarRoles, { ...secondPersona, aliases: ["sales plan"] }]),
+  );
+  pass(
+    "A standalone chat request accepts an ampersand in a role",
+    personaChatRequest("Give me the FP&A!")?.id === "fpa-analyst",
+  );
+  const unknownPersona = await callFromChat("unknown persona", lead.id, "persona_marketplace", {
+    role: "marine biologist",
+  });
   pass(
     "An unknown role creates no agent",
     !unknownPersona.success &&
@@ -701,6 +734,7 @@ try {
       readFileSync(join(recruiter.workspacePath, ".agents/skills/structured-interview/SKILL.md"), "utf8").includes(
         "score independently",
       ) &&
+      readFileSync(join(recruiter.workspacePath, "AGENTS.md"), "utf8").includes("openbot.ask_user") &&
       recruiterChat.messages.some((message) => message.author === "assistant" && message.status === "completed"),
   );
   const coordinatorChat = await runCauseEffect(agents.readConversation(lead.id));
