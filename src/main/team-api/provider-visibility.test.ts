@@ -36,9 +36,9 @@ describe("status and model rows for older peers", () => {
         auth: { kind: "dani" },
       },
       new Set(),
-    ) as { providers: { id: string }[]; auth: unknown };
-    expect(status.providers.map((row) => row.id)).toEqual(["codex"]);
-    expect(status.auth).toEqual({ kind: "unknown" });
+    );
+    expect(status).toMatchObject({ providers: [{ id: "codex" }] });
+    expect(status).toHaveProperty("auth", { kind: "unknown" });
     const models = legacyProviderView(
       [{ provider: "dani", id: "dani/auto", supportedReasoningEfforts: [] }],
       new Set(),

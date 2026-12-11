@@ -51,7 +51,6 @@ import type {
   ImageGenerationInfo,
   McpServerConfig,
   PasswordManagerId,
-  QueuedMessageReceipt,
   SidebarLayoutSnapshot,
   UpdateAgentInput,
   VideoGenerationInfo,
@@ -247,6 +246,7 @@ import {
   type ScreenCaptureImage,
   type ScreenCaptureRequest,
 } from "./screen-capture";
+import { type AgentMessageSteer, sentDelivery } from "./sent-delivery";
 import {
   agentAccessSummary,
   type SettingLinkSummary,
@@ -351,14 +351,6 @@ export type FeedbackWithdrawResult =
   | { readonly status: "unavailable" }
   | { readonly status: "moved" }
   | { readonly status: "limited"; readonly retryAfterSeconds: number | null };
-
-export type AgentMessageSteer =
-  | "steered"
-  | "recipient-queues"
-  | "provider-unsupported"
-  | "routine-run"
-  | "steer-failed"
-  | null;
 
 export interface AgentFeedback {
   signedIn(): boolean;
@@ -3942,23 +3934,6 @@ export class OpenBotToolRouter {
   );
 }
 
-type SentDelivery = QueuedMessageReceipt["deliveries"][number] & {
-  outcome?: "steered" | "queued";
-  queuedBecause?: Exclude<AgentMessageSteer, "steered" | null>;
-  note?: string;
-};
-
 const QUIET_NOTE = "This turn ends without a message or a notification. End your turn now.";
 
 const QUIET_MARKER_NOTE = `This turn ends without a message or a notification. End your turn now with only ${ROUTINE_NO_UPDATE_MARKER} as your answer: no other text.`;
-
-const RECIPIENT_QUEUES_NOTE =
-  "The recipient's While working setting is Queue, so the message waits for its next turn. The user can set it to Steer.";
-
-function sentDelivery(delivery: QueuedMessageReceipt["deliveries"][number], steer: AgentMessageSteer): SentDelivery {
-  if (steer === "steered") return { ...delivery, status: "running", position: null, outcome: "steered" };
-  if (delivery.status !== "queued") return delivery;
-  if (steer === "recipient-queues")
-    return { ...delivery, outcome: "queued", queuedBecause: steer, note: RECIPIENT_QUEUES_NOTE };
-  return { ...delivery, outcome: "queued", ...(steer ? { queuedBecause: steer } : {}) };
-}

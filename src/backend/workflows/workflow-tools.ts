@@ -113,19 +113,18 @@ const runsSchema = z
 export const WORKFLOW_TOOL_DEFINITIONS = [
   {
     name: "list_workflows",
-    description: "List the workflows of this computer: id, title, step count and last run.",
+    description: "List local workflows: id, title, step count, last run.",
     shape: listSchema.shape,
   },
   {
     name: "read_workflow",
-    description:
-      "Read a workflow's nodes, edges and triggers. Fields are the ones a run uses. layout adds positions and sizes.",
+    description: "Read workflow nodes, edges, triggers and run fields. layout adds positions and sizes.",
     shape: readSchema.shape,
   },
   {
     name: "edit_workflow",
     description:
-      "Create a workflow, a canvas of steps (no workflowId, title required), or change one: rename, and apply ops in order to nodes and edges. A trigger is optional: without one, run_workflow runs all steps. One agent's scheduled task is a routine.",
+      "Create a workflow canvas (title, no workflowId), or update one by renaming it or applying ordered node and edge ops. Without a trigger, run_workflow runs all steps. Schedule one agent's task as a routine.",
     shape: editSchema.shape,
   },
   {
@@ -141,8 +140,7 @@ export const WORKFLOW_TOOL_DEFINITIONS = [
   },
   {
     name: "read_workflow_runs",
-    description:
-      "Read the newest runs of a workflow, or one run, with the kind, label, status and output of each step.",
+    description: "Read newest workflow runs or one run: each step's kind, label, status and output.",
     shape: runsSchema.shape,
   },
 ] as const;

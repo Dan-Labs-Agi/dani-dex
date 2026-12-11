@@ -1,10 +1,15 @@
-import { agentProviderName, isHiddenProvider, isStandaloneBlockedProvider } from "@openbot/contracts/agent-providers";
+import {
+  type AgentProviderId,
+  agentProviderName,
+  isHiddenProvider,
+  isStandaloneBlockedProvider,
+} from "@openbot/contracts/agent-providers";
 import { describe, expect, it } from "vitest";
 import { moveToHermes } from "./agent-store";
 
 describe("Hermes is the only harness", () => {
   it("blocks every standalone provider and keeps Hermes", () => {
-    for (const provider of [
+    const blocked: AgentProviderId[] = [
       "codex",
       "claude",
       "opencode",
@@ -15,9 +20,10 @@ describe("Hermes is the only harness", () => {
       "pi",
       "hermes",
       "openinstinct",
-    ])
-      expect(isStandaloneBlockedProvider(provider as never)).toBe(true);
-    for (const provider of ["dani", "acp"]) expect(isStandaloneBlockedProvider(provider as never)).toBe(false);
+    ];
+    const allowed: AgentProviderId[] = ["dani", "acp"];
+    for (const provider of blocked) expect(isStandaloneBlockedProvider(provider)).toBe(true);
+    for (const provider of allowed) expect(isStandaloneBlockedProvider(provider)).toBe(false);
   });
 
   it("moves an agent on a standalone harness to Hermes and says where it came from", () => {

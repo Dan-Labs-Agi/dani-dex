@@ -66,7 +66,10 @@ describe("input tap parser", () => {
     let now = 0;
     for (const line of await runFakeHelper()) {
       const event = parseInputTapLine(line);
-      if (event) out.push(...steps.push(event, (now += 100)));
+      if (event) {
+        now += 100;
+        out.push(...steps.push(event, now));
+      }
     }
     out.push(...steps.flush());
     expect(out.map((step) => step.action)).toEqual([
@@ -81,7 +84,9 @@ describe("input tap parser", () => {
     ]);
     expect(out[1]?.target?.label).toBe("Guest name");
     // The secure field is flagged so the store masks it.
-    expect(looksSecret(out[4] as never)).toBe(true);
+    const secureStep = out[4];
+    if (!secureStep) throw new Error("Missing secure step");
+    expect(looksSecret(secureStep)).toBe(true);
     expect(out[6]?.value).toBe("down");
   });
 

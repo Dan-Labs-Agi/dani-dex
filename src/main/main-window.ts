@@ -51,7 +51,14 @@ import { withLocalHostSummary } from "./ipc/team-handlers";
 import { desktopLayoutZoomFactor, onTilingLinuxDesktop, windowMinimumSize } from "./linux-tiling-desktop";
 import { usesX11Windows } from "./linux-wayland-output";
 import { hidePanelFromWindowSwitchers, keepPanelThroughAppHide, preventPanelActivation } from "./mac-panel-activation";
-import { clampMinimumSize, createMainWindowBoundsRecorder, presentMainWindow, readMainWindowBounds, resolveMainWindowBounds, writeMainWindowBounds } from "./main-window-state";
+import {
+  clampMinimumSize,
+  createMainWindowBoundsRecorder,
+  presentMainWindow,
+  readMainWindowBounds,
+  resolveMainWindowBounds,
+  writeMainWindowBounds,
+} from "./main-window-state";
 import { createQuitShortcut, isQuitGuarded, type QuitShortcut } from "./quit-shortcut";
 import type { RemoteServerManager } from "./remote-server-manager";
 import type { RemoteWorkflowError } from "./remote-service-effects";

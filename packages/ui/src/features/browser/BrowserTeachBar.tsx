@@ -1,6 +1,7 @@
-import { Button, Square, X } from "@openbot/ui";
 import { useText } from "@openbot/ui/text";
 import { createEffect, createSignal, Show } from "solid-js";
+import { Button } from "../../button";
+import { Square, X } from "../../icons";
 import type { BrowserTeachBarProps } from "./browser-full-view-types";
 
 function elapsedLabel(milliseconds: number): string {

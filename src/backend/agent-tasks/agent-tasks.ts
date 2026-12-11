@@ -28,7 +28,7 @@ import { Deferred, Effect, Schema, Semaphore } from "effect";
 import { z } from "zod";
 import type { ConversationRuntime } from "../agent/conversation-runtime";
 import { TASK_REPORT_CUT_MARK, type TaskReportState, visualReplyMessageId } from "../agent/delivery-content";
-import type { TaskLanes } from "../agent/drain-scheduler";
+import type { TaskLanes } from "../agent/drain-lane-activity";
 import { type OpenBotToolResponse, openBotToolFailure, openBotToolResult } from "../agent/routine-tools";
 import {
   type AgentThreadOrigin,

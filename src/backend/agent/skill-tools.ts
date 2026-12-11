@@ -1,7 +1,5 @@
 import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
 import type {
-  TeachSkillDraft,
-  TeachTraceSummary,
   CreateLocalSkillInput,
   InstalledSkill,
   LocalSkillRevisionInput,
@@ -9,6 +7,8 @@ import type {
   ReviseLocalSkillInput,
   SetEnabledSkillInput,
   SkillConversationEvent,
+  TeachSkillDraft,
+  TeachTraceSummary,
   UninstallSkillInput,
 } from "@openbot/contracts/ipc";
 import { GITHUB_SKILL_ID_MAX_LENGTH } from "@openbot/contracts/ipc";
@@ -28,7 +28,7 @@ const targetAgentId = z
   .trim()
   .min(1)
   .max(INPUT_LIMITS.identifier)
-  .describe("Stable id of the agent to change, from list_agents. Omit it to change your own agent.")
+  .describe("Stable id from list_agents; omit for yourself.")
   .optional();
 const installedSkillId = z.string().trim().min(1).max(GITHUB_SKILL_ID_MAX_LENGTH);
 export const installLocalSkillSchema = z.object({ agentId: targetAgentId, skillId, revision }).strict();
@@ -38,15 +38,15 @@ const setSkillEnabledSchema = z
 const uninstallSkillSchema = z.object({ agentId: targetAgentId, skillId: installedSkillId }).strict();
 
 const workflowId = z.string().regex(/^[\da-f-]{36}$/u);
-export const draftWorkflowSkillSchema = z.object({ workflowId }).strict();
-export const replayWorkflowSchema = z
+const draftWorkflowSkillSchema = z.object({ workflowId }).strict();
+const replayWorkflowSchema = z
   .object({
     workflowId,
     tabId: z.string().min(1).max(200),
     parameters: z.record(z.string().max(100), z.string().max(4000)).default({}),
   })
   .strict();
-export interface ReplayTaughtWorkflowInput {
+interface ReplayTaughtWorkflowInput {
   agentId: string;
   workflowId: string;
   tabId: string;
@@ -85,13 +85,13 @@ export const LOCAL_SKILL_TOOL_DEFINITIONS = [
   {
     name: "create_skill",
     description:
-      "Create a reusable local skill from a folder inside your workspace after the user asks to create a skill. Follow openbot-skill-creator. Saves to the shared local library and installs for you. Does not publish or execute scripts.",
+      "On request, create a reusable skill from a workspace folder. Follow openbot-skill-creator. Saves to the shared local library and installs for you; no publishing or script execution.",
     shape: createSkillSchema.shape,
   },
   {
     name: "revise_skill",
     description:
-      "Publish a local skill revision from a workspace folder when the user asks. Read first; supply expectedRevision. Installs for you only. Never edit installed copies: it blocks updates.",
+      "On request, publish a local skill revision from a workspace folder. Read first; pass expectedRevision. Installs only for you. Editing installed copies blocks updates; never do it.",
     shape: reviseSkillSchema.shape,
   },
   {
@@ -107,37 +107,36 @@ export const LOCAL_SKILL_TOOL_DEFINITIONS = [
   {
     name: "install_local_skill",
     description:
-      "Install a selected local skill revision for yourself or another local agent when the user asks to add or update it. Omit agentId for yourself. Preserves disabled state and refuses to overwrite modified files.",
+      "On request, add or update a local skill to the selected revision for yourself or another local agent. Keeps disabled state; never overwrites modified files.",
     shape: installLocalSkillSchema.shape,
   },
   {
     name: "list_taught_workflows",
-    description:
-      "List workflows the user demonstrated in Teach mode: id, name, app, status and step count. Use it when the user asks you to learn or repeat something they showed you.",
+    description: "List Teach mode demos (id, name, app, status, step count) when asked to learn or repeat them.",
     shape: {},
   },
   {
     name: "draft_workflow_skill",
     description:
-      "Turn a finished taught workflow into a SKILL.md draft: numbered steps, a check after each step, parameters for typed or secret values, and a stop-on-mismatch rule. Returns the slug and markdown. Write it into a workspace folder named after the slug, review it, then call create_skill. Typed text is never recorded, so every value is a parameter.",
+      "Draft SKILL.md from a finished taught workflow: numbered steps with a check after each, parameters for typed or secret values, and stop on mismatch. Typed text is never recorded; every value is a parameter. Write the returned Markdown in a workspace folder named for the slug, review it, then call create_skill.",
     shape: draftWorkflowSkillSchema.shape,
   },
   {
     name: "replay_taught_workflow",
     description:
-      "Run a taught browser workflow step by step on one of your own browser tabs. Pass the workflowId, your tabId, and parameters keyed by the names draft_workflow_skill shows for typed or secret values. It stops at the first step it cannot do exactly as taught (a missing value, an element that is not on the page, or a failed action) and says which one. It never clicks a look-alike. Returns completed with a step count, or stopped with the step and reason.",
+      "Replay a taught browser workflow on your own tab. Pass workflowId, tabId, and typed or secret parameters named by draft_workflow_skill. Stops at the first step it cannot match exactly (missing value or element, failed action); never clicks look-alikes. Returns completed with step count, or stopped with step and reason.",
     shape: replayWorkflowSchema.shape,
   },
   {
     name: "set_skill_enabled",
     description:
-      "Turn an installed skill on or off for yourself or another local agent. Omit agentId for yourself. Get the skillId from read_agent. Refuses to turn off a skill whose files were changed.",
+      "Enable or disable an installed skill for yourself or another local agent. Get skillId from read_agent. Cannot disable modified skills.",
     shape: setSkillEnabledSchema.shape,
   },
   {
     name: "uninstall_skill",
     description:
-      "Remove an installed skill from yourself or another local agent when the user asks. Omit agentId for yourself. Get the skillId from read_agent. Refuses to remove a skill whose files were changed; only the user can remove those. Cannot remove a workspace folder skill. The local library keeps the skill.",
+      "On request, uninstall a skill for yourself or another local agent. Get skillId from read_agent. Cannot remove workspace skills. Only the user can remove modified skills. Keeps the local library copy.",
     shape: uninstallSkillSchema.shape,
   },
 ];

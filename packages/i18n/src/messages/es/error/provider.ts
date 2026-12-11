@@ -419,8 +419,7 @@ export const messages = {
   "error.provider.copilotSignIn": "Inicia sesión con GitHub o define COPILOT_GITHUB_TOKEN para usar GitHub Copilot.",
   "error.provider.mistralSignIn": "Inicia sesión con Mistral o define MISTRAL_API_KEY para usar Mistral.",
   "error.provider.hermesMissing": "Dani no está instalado. Instálalo y vuelve a intentarlo.",
-  "error.provider.hermesNotStarted":
-    "Dani no se pudo iniciar. Ejecuta `hermes --version` en una terminal.",
+  "error.provider.hermesNotStarted": "Dani no se pudo iniciar. Ejecuta `hermes --version` en una terminal.",
   "error.provider.hermesVersionUnreadable": "No se puede leer la versión de Dani.",
   "error.provider.hermesSignIn":
     "Inicia sesión con Nous Portal o ejecuta `hermes setup` en una terminal para usar Dani.",
@@ -611,6 +610,7 @@ export const messages = {
     "{provider} no pudo cargar la versión más reciente de este chat. Envía tu mensaje de nuevo.",
   "error.provider.acpModelNotOffered":
     "{provider} no ofrece {model} ahora. Elige otro modelo para este agente y vuelve a intentarlo.",
+  "error.provider.daniThatModel": "ese modelo",
   "error.provider.piStopped": "Pi no se está ejecutando. Conecta Pi e inténtalo de nuevo.",
   "error.provider.piSessionMissing": "El archivo de sesión de Pi no está disponible en este equipo.",
   "error.provider.piResumeCancelled": "Pi canceló la reanudación de la sesión. Inténtalo de nuevo.",
@@ -675,8 +675,7 @@ export const messages = {
   "error.provider.registryPrerequisite": "Instala {tool} en el host antes de instalar este agente.",
   "error.provider.registryBindingChanged": "El agente personalizado cambió durante la instalación. Inténtalo de nuevo.",
   "error.provider.registryInstallFailed": "Falló la instalación del agente. La instalación anterior no cambió.",
-  "error.provider.hermesInstallFailed":
-    "Dani no se instaló. Inténtalo de nuevo o usa la guía de instalación.",
+  "error.provider.hermesInstallFailed": "Dani no se instaló. Inténtalo de nuevo o usa la guía de instalación.",
   "error.provider.hermesNeedsGitCurl": "Dani necesita git y curl. Instálalos e inténtalo de nuevo.",
   "error.provider.registryRemoveBusy":
     "Espera a que terminen la instalación del agente y el trabajo ACP activo antes de quitarlo.",

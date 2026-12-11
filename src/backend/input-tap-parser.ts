@@ -1,4 +1,5 @@
 import type { TeachStepInput } from "@openbot/contracts/ipc";
+import { isDynamicRecord } from "@openbot/contracts/runtime-values";
 
 /** One line of the helper's output, checked. Anything else is dropped. */
 export type InputTapEvent =
@@ -22,14 +23,13 @@ export type InputTapEvent =
 const text = (value: unknown): string | undefined => (typeof value === "string" ? value : undefined);
 
 export function parseInputTapLine(line: string): InputTapEvent | null {
-  let value: unknown;
+  let record: unknown;
   try {
-    value = JSON.parse(line);
+    record = JSON.parse(line);
   } catch {
     return null;
   }
-  if (typeof value !== "object" || value === null) return null;
-  const record = value as Record<string, unknown>;
+  if (!isDynamicRecord(record)) return null;
   switch (record.t) {
     case "ready":
       return { t: "ready" };

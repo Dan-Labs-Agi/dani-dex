@@ -158,6 +158,12 @@ export const messages = {
   "customProvider.detected.hide": "{name} sağlayıcısını gizle",
   "customProvider.detected.showHidden": "Gizlenenleri göster ({count})",
 
+  "customProvider.freeRoute.title": "Dani Proxy",
+  "customProvider.freeRoute.description":
+    "Ücretsiz rota modeli senin için seçer. Önce hangi ücretsiz hizmeti kullanacağını seç.",
+  "customProvider.freeRoute.auto": "Otomatik",
+  "customProvider.freeRoute.opencode": "OpenCode",
+  "customProvider.freeRoute.kilocode": "KiloCode",
   "customProvider.detection.title": "Yerel algılama",
   "customProvider.detection.saveFailed": "Algılama ayarları kaydedilemedi.",
   "customProvider.detection.description": "Dani Dex'un yerel model sunucularını ve ACP ajanlarını arayacağı yerler.",

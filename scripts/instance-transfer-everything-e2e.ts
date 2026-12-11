@@ -28,6 +28,7 @@ import {
 import { copiedTransferUpload } from "@openbot/team-client/team-api-requests";
 import { Effect } from "effect";
 import type { AgentBrowserHost } from "../src/backend/agent/turn-lifecycle";
+import { getString } from "../src/backend/protocol";
 
 const OUT = resolve(import.meta.dirname, "../.openbot-build/instance-transfer-everything-e2e");
 const root = await mkdtemp(join(tmpdir(), "openbot-transfer-everything-"));
@@ -56,7 +57,6 @@ const { telegramTriggerMatches } = await import("../src/backend/workflows/telegr
 const { HostEventsService } = await import("../src/main/host-events-service");
 
 const HISTORY_MARK = "the blue notebook is on the second shelf";
-
 
 const unused = () => Effect.die(new Error("Not used by this check."));
 const browser: AgentBrowserHost = {
@@ -109,9 +109,9 @@ function codexLog(): Array<{ method: string; params: unknown }> {
     return readFileSync(fakeLog, "utf8")
       .split("\n")
       .filter(Boolean)
-      .map((line) => JSON.parse(line) as { event: string; raw: string })
-      .filter((entry) => entry.event === "prompt")
-      .map((entry) => ({ method: "turn/start", params: entry.raw }));
+      .map((line): unknown => JSON.parse(line))
+      .filter((entry) => getString(entry, "event") === "prompt")
+      .map((entry) => ({ method: "turn/start", params: getString(entry, "raw") ?? "" }));
   } catch {
     return [];
   }

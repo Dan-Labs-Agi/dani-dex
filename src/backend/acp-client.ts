@@ -30,8 +30,7 @@ import type { AgentSessionSettingsSnapshot, AgentSessionSettingValue, McpServerC
 import { type DynamicRecord, isBoolean, isString } from "@openbot/contracts/runtime-values";
 import { type SourceMessages, sourceText } from "@openbot/i18n/source";
 import { createOpenBotLogger, redactText } from "@openbot/logging";
-import { type CauseCode, classifyFailure, httpStatusCause, structuredCause } from "@openbot/telemetry";
-import { classifyUserError } from "@openbot/user-errors";
+import { type CauseCode, classifyFailure } from "@openbot/telemetry";
 import { Deferred, Effect, Exit, Fiber, Option, Result, Scope, Semaphore } from "effect";
 import {
   AcpConfiguration,
@@ -41,6 +40,14 @@ import {
 } from "./acp-configuration";
 import { AcpConnection, type AcpConnectionOptions } from "./acp-connection";
 import type { AcpCustomEndpoint, AcpFlavor, AcpMcpServerFailure, AcpReplyEvent, AcpRetryCause } from "./acp-flavor";
+import {
+  acpFailureCause,
+  failureDetail,
+  failureText,
+  isAuthenticationError,
+  isSessionNotFound,
+  isUnloadableSession,
+} from "./acp-request-failures";
 import {
   foldAcpSubagentTool,
   foldOpenCodeChildUpdate,
@@ -391,17 +398,6 @@ const ACP_INSTRUCTIONS_REFRESH_PROMPTS = 10;
 const SLASH_COMMAND = /^\/[^\s/]+(?:\s|$)/u;
 
 const ACP_COMPACTION_CONTEXT_RATIO = 0.6;
-
-/**
- * A steered message is injected into the generation already running, so the harness can hand back one answer with the
- * steer reply run into it. The steer carries this instruction so the model keeps the two apart in its own output.
- */
-const STEER_SEPARATION =
-  "This message arrived while you were working. Keep the two answers apart: finish the work in hand and give that answer first, then answer the message below in its own paragraph, separated by one blank line. If this message changes what you should do, follow it and say so in that second paragraph.";
-
-function steerWithSeparation(blocks: ContentBlock[]): ContentBlock[] {
-  return [{ type: "text", text: STEER_SEPARATION }, ...blocks];
-}
 
 const ACP_IDLE_SESSION_LIMIT = 1;
 
@@ -1411,10 +1407,8 @@ export class AcpAgentClient extends EventEmitter<ClientEvents> {
         }
         // The steer prompt alone, never the ordinary prompt path: a steered message is the only one that lands inside
         // an answer already in progress.
-        const steerPrompt = steerWithSeparation(blocks);
-        if (steer)
-          yield* this.#steerSession(steer, thread, turn, getString(params, "clientUserMessageId"), steerPrompt);
-        else yield* turn.steerLock.withPermit(this.#steerByPrompt(thread, turn, steerPrompt));
+        if (steer) yield* this.#steerSession(steer, thread, turn, getString(params, "clientUserMessageId"), blocks);
+        else yield* turn.steerLock.withPermit(this.#steerByPrompt(thread, turn, blocks));
         turn.steerBoundary = true;
         turn.lastActivityAt = Date.now();
         turn.modelRetries = 0;
@@ -5292,78 +5286,4 @@ function startsBackgroundTask(rawOutput: unknown): boolean {
   return metadata?.status === "running" && (isString(metadata.sessionID) || isString(metadata.shellID));
 }
 
-function isSessionNotFound(error: unknown, sessionId: string, flavor: AcpFlavor): boolean {
-  if (!(error instanceof RequestError)) return false;
-  const flavored = flavor.sessionNotFound?.(error, sessionId) ?? null;
-  if (flavored !== null) return flavored;
-  if (error.code !== -32002) return false;
-  const data = isRecord(error.data) ? error.data : undefined;
-  return data?.sessionId === sessionId || data?.uri === sessionId || error.message.includes(sessionId);
-}
-
-const DAMAGED_SESSION_STORE =
-  /\bdatabase disk image is malformed\b|\bfile is not a database\b|\bdatabase (?:is )?corrupt/iu;
-
-function isUnloadableSession(error: unknown): boolean {
-  return error instanceof RequestError && error.code === -32603 && DAMAGED_SESSION_STORE.test(failureText(error));
-}
-
-function failureDetail(error: RequestError): string | null {
-  const data = error.data;
-  const detail =
-    typeof data === "string"
-      ? data
-      : isRecord(data)
-        ? (data.details ?? data.detail ?? data.message ?? data.error)
-        : undefined;
-  return typeof detail === "string" && detail ? detail : null;
-}
-
-function acpFailureCause(error: unknown, flavor: AcpFlavor, sentence: string, answer: string): CauseCode {
-  if (error instanceof RequestError) return acpRequestCause(error, flavor, sentence, answer);
-  const flavored = flavor.failureCause?.(error, answer) ?? null;
-  if (flavored) return flavored;
-  if (error === "max_tokens" || error === "max_turn_requests") return "turn_limit";
-  if (error === "refusal") return "content_blocked";
-  const cause = textCause(classifyFailure(error), sentence);
-  return cause === "unknown" && error instanceof AgentProcessExitError ? "provider_exited" : cause;
-}
-
-function acpRequestCause(error: RequestError, flavor: AcpFlavor, sentence: string, answer: string): CauseCode {
-  if (error.code === -32000) return "authentication";
-  const status = dataHttpStatus(error.data);
-  const structured = flavor.failureCause?.(error, answer) ?? (status === null ? null : httpStatusCause(status));
-  const cause = structuredCause(structured, textCause(classifyFailure(failureText(error)), sentence));
-  if (cause !== "unknown") return cause;
-  if (error.code === -32600 || error.code === -32601 || error.code === -32602) return "invalid_request";
-  if (error.code === -32002) return "not_found";
-  return error.code === -32603 ? "provider_internal_error" : "unknown";
-}
-
-function textCause(raw: CauseCode, sentence: string): CauseCode {
-  return raw === "unknown" ? classifyFailure(sentence) : raw;
-}
-
-function dataHttpStatus(data: unknown): number | null {
-  if (!isRecord(data)) return null;
-  for (const key of ["http_status", "httpStatus", "statusCode", "status"]) {
-    const value = data[key];
-    if (typeof value === "number" && Number.isInteger(value)) return value;
-    if (typeof value === "string" && /^\d{1,3}$/u.test(value)) return Number(value);
-  }
-  return null;
-}
-
-function failureText(error: unknown): string {
-  if (!(error instanceof RequestError)) return String(error);
-  const detail = failureDetail(error);
-  return detail && !error.message.includes(detail) ? `${String(error)}: ${detail}` : String(error);
-}
-
 const HARNESS_ERROR_CHUNK = /^\s*API Error: [^\n]*The response above may be incomplete\.\s*$/u;
-
-function isAuthenticationError(error: unknown): boolean {
-  if (error instanceof RequestError && error.code === -32000) return true;
-  const text = failureText(error);
-  return classifyUserError(text) === "auth" || /\bAPI key not valid\b|\bAPI_KEY_INVALID\b/u.test(text);
-}

@@ -1,9 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  dynamicIslandFocusedBounds,
-  islandTucksAway,
-  MAIN_WINDOW_TOP_ROW_HEIGHT,
-} from "./dynamic-island-placement";
+import { dynamicIslandFocusedBounds, islandTucksAway, MAIN_WINDOW_TOP_ROW_HEIGHT } from "./dynamic-island-placement";
 
 const island = { x: 653, y: 0, width: 614, height: 380 };
 

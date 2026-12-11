@@ -93,11 +93,11 @@ interface OpenBotToolDefinition {
 }
 
 const VISUAL_PAGE_RULES = [
-  "Write one self-contained HTML document with inline <style> and <script>. Remote http(s) files, such as a chart library from a CDN, load as they are; local file paths do not load.",
-  "The page runs in a sandbox: it cannot use cookies, storage or pop-up windows. A click on an http(s) link opens the link in the user's browser.",
-  "The frame has no border and sits on the chat background, as wide as the reply column (about 360px on phones). Leave html and body with no background, use a fluid width and no outer card or banner title: the page is part of your reply.",
-  "Give charts fixed pixel heights. Let the content set the page height; do not use 100vh or height:100% on html or body. The frame cuts what is outside the page box, so highlight a box with its border, not an outline or an outer shadow.",
-  "dani-dex sets these CSS variables on :root from the app theme, which is dark on the desktop: --background (transparent), --foreground, --muted-foreground, --muted, --card, --card-foreground, --border, --accent, --destructive, --success, --chart-1 to --chart-6, --radius, --font-sans, --font-mono. The base style sets the body font and color from them.",
+  "Write one self-contained HTML document with inline <style> and <script>. Remote http(s) files (e.g. CDN chart libraries) load; local paths do not.",
+  "The sandbox blocks cookies, storage, and pop-ups. Clicked http(s) links open in the user's browser.",
+  "The borderless frame sits on the chat background at reply width (~360px on phones). Keep html and body transparent and fluid; no outer card or banner title.",
+  "Use fixed pixel heights for charts and natural content height for the page. No 100vh or height:100% on html or body. The frame clips overflow: highlight boxes with borders, not outlines or outer shadows.",
+  "App theme variables on :root (dark on desktop): --background (transparent), --foreground, --muted-foreground, --muted, --card, --card-foreground, --border, --accent, --destructive, --success, --chart-1 to --chart-6, --radius, --font-sans, --font-mono. Base styles use them for body font and color.",
 ].join(" ");
 
 const VISUAL_PAGE_ACTIONS = [
@@ -448,7 +448,7 @@ export const OPENBOT_TOOL_DEFINITIONS: readonly OpenBotToolDefinition[] = [
   {
     name: "team_blueprints",
     description:
-      "List the ready-made agent teams, or turn one into the exact create_agent and create_channel calls. Read-only: it creates nothing. Ask the user for each input first. The first call with an id returns only a summary and creates nothing: show it and wait for the user to say yes in this chat. Only then call again with userConfirmed true, which installs the skills and returns the create calls.",
+      "List team blueprints or get exact create_agent and create_channel calls without creating either. Ask for each input first. The first call with an id only returns a summary. Show it and wait for yes in this chat, then call again with userConfirmed true to install skills and get the calls.",
     shape: teamBlueprintsToolSchema.shape,
   },
   {

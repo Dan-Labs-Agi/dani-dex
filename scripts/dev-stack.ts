@@ -9,6 +9,7 @@ import {
   readDevInstanceRecords,
   removeDevInstanceRecord,
 } from "./dev-automation/instance-registry";
+import { groupRunsInProject } from "./dev-automation/process-groups";
 import {
   isProcessAlive,
   isProcessGroupAlive,
@@ -26,7 +27,6 @@ import {
   readDevStackRecords,
   removeDevStackRecord,
 } from "./dev-automation/stack-registry";
-import { groupRunsInProject } from "./dev-automation/process-groups";
 import { type OwnedProcess, stopOwnedProcesses } from "./dev-services";
 
 const logger = createOpenBotLogger("dev-stack", (line) => process.stderr.write(`${line}\n`));
@@ -128,7 +128,9 @@ async function stopDevStack(record: DevStackRecord): Promise<boolean> {
       refuse(entry.pid, `the ${entry.name} process`);
     } else if (isProcessGroupAlive(entry.pid)) {
       if (groupRunsInProject(entry.pid, record.projectRoot)) {
-        logger.info(`The ${entry.name} process group ${entry.pid} outlived its leader but runs in this worktree. Stopping it.`);
+        logger.info(
+          `The ${entry.name} process group ${entry.pid} outlived its leader but runs in this worktree. Stopping it.`,
+        );
         groups.push(ownedProcess(entry.pid));
         continue;
       }

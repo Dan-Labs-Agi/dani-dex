@@ -112,6 +112,9 @@ export const messages = {
   "provider.picker.unavailable": "{name} is niet beschikbaar.",
   "provider.picker.updateToUse": "Update Dani Dex om {name} te gebruiken",
   "provider.picker.models": "Modellen van {name}",
+  "provider.picker.customEndpoint": "Eigen endpoint",
+  "provider.picker.railCodex": "Codex",
+  "provider.picker.endpointModels": { one: "1 model", other: "{count} modellen" },
   "provider.picker.addProvider": "Aanbieder toevoegen",
   "provider.picker.download": "Download van {name}",
   "provider.picker.search": "Modellen zoeken",
@@ -131,9 +134,9 @@ export const messages = {
     "Muse heeft geen modellen voor dit account gestuurd. Muse is mogelijk niet beschikbaar in het land waar deze agent draait. Kies een model van een andere provider.",
   "provider.picker.customEmpty":
     "Voeg een OpenAI-compatibel endpoint toe: een modelserver op deze computer, of een dienst met een basis-URL en een sleutel.",
-  "provider.picker.customPending":
-    "De modellen van je endpoints zijn nog niet geladen. De aanbieder leest ze nadat zijn huidige taak stopt.",
   "provider.picker.customUnlisted": "{name} toont de modellen van je endpoints niet.",
+  "provider.picker.customNoKey":
+    "Er staan nog geen modellen in de lijst. Een endpoint heeft geen sleutel. Als er een nodig is, voeg die dan toe via ‘Endpoints bewerken’.",
   "provider.picker.editEndpoints": "Endpoints bewerken",
   "provider.picker.defaultModelLabel": "{name}, standaard",
   "provider.picker.usageLimit": "Gebruikslimiet bereikt",
@@ -154,6 +157,11 @@ export const messages = {
   "provider.picker.ultrafastText": "De snelste antwoorden, veel meer verbruik",
   "provider.picker.selectEffort": "Kies niveau",
   "provider.picker.custom": "Eigen",
+  "provider.picker.freeProxy": "Dani Proxy",
+  "provider.picker.groupModel": "Dani-model",
+  "provider.picker.modelOne": "Model 1",
+  "provider.picker.modelTwo": "Model 2",
+  "provider.picker.freeProxyReady": "Gratis, geen sleutel nodig",
   "provider.picker.cliReady": "{cli} gereed",
   "provider.picker.modelSourceProvider": "Gebruikt {name} uit je {cli}-instellingen",
   "provider.picker.modelSourceCatalog": "Gebruikt een modellijst uit je {cli}-instellingen",
@@ -272,7 +280,6 @@ export const messages = {
   "provider.settings.noneConnected": "Er is geen aanbieder verbonden.",
   "provider.settings.noMatch": "Geen aanbieder komt overeen met “{query}”.",
   "provider.settings.noConnectedMatch": "Geen verbonden aanbieder komt overeen met “{query}”.",
-  "provider.settings.defaultHint": "Nieuwe agents starten met deze aanbieder.",
   "provider.settings.accountsWaiting": {
     one: "{accounts} · {count} moet inloggen",
     other: "{accounts} · {count} moeten inloggen",

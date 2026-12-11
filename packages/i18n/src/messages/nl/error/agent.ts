@@ -63,6 +63,8 @@ export const messages = {
     "Het gekozen model “{model}” van de agent is niet beschikbaar: {provider} vraagt om aanmelding. Meld je aan bij {provider} en probeer het opnieuw.",
   "error.agent.modelProviderNotInstalled":
     "Het gekozen model “{model}” van de agent is niet beschikbaar: {provider} is niet geïnstalleerd.",
+  "error.agent.modelProviderNotInstalledDownload":
+    "Het gekozen agentmodel ‘{model}’ is niet beschikbaar: {provider} is niet geïnstalleerd. Download de aanbieder bij Aanbieders en probeer het opnieuw.",
   "error.agent.modelProviderOutdated":
     "Het gekozen model “{model}” van de agent is niet beschikbaar: {provider} heeft een update nodig.",
   "error.agent.modelListEmpty":

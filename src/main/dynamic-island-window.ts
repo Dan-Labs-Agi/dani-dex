@@ -18,8 +18,8 @@ import { Deferred, Effect, Schema, Semaphore } from "effect";
 import type { BrowserWindow, Display, Rectangle } from "electron";
 import { causeHelpers } from "../backend/effect-boundary";
 import type { CriticalAction } from "./dynamic-island-actions";
-import { readDynamicIslandPreference, writeDynamicIslandPreference } from "./dynamic-island-preference-store";
 import { dynamicIslandFocusedBounds, islandTucksAway } from "./dynamic-island-placement";
+import { readDynamicIslandPreference, writeDynamicIslandPreference } from "./dynamic-island-preference-store";
 import { forceActivateX11Window } from "./linux-x11-activation";
 import { letPointerThrough, type PointerForwardingGate } from "./pointer-forwarding-gate";
 import { sendToRenderer } from "./renderer-ipc";
@@ -246,10 +246,7 @@ export class DynamicIslandWindowController {
   }
 
   #islandBounds(display: Pick<Display, "bounds" | "workArea">): Rectangle {
-    const bounds = dynamicIslandWindowBounds(
-      display,
-      this.#options.windowKind === "panel" ? "screen" : "work-area",
-    );
+    const bounds = dynamicIslandWindowBounds(display, this.#options.windowKind === "panel" ? "screen" : "work-area");
     const main = this.#options.getMainWindow();
     if (!main || main.isDestroyed() || !main.isVisible() || !main.isFocused()) return bounds;
     return dynamicIslandFocusedBounds(bounds, main.getBounds());

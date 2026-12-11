@@ -100,6 +100,14 @@ export const messages = {
   "agentSettings.backupModels.withProvider": "{model} · {provider}",
   "agentSettings.backupModels.note":
     "Bir kullanım sınırı {name} işe başladıktan sonra onu durdurursa, {name} aynı işe sıradaki ilk kullanılabilir modelle devam eder. Sınır bittiğinde veya bir sağlayıcı hatasından 10 dakika sonra {model} modeline geri döner.",
+  "agentSettings.slack.title": "Slack",
+  "agentSettings.slack.name": "Slack adı: {name}",
+  "agentSettings.slack.sameName": "Bu ajan Slack’te de buradaki adıyla görünür.",
+  "agentSettings.slack.state.off": "Henüz Slack’e eklenmedi.",
+  "agentSettings.slack.state.pending": "Slack’te ekleme işlemini tamamlaman bekleniyor.",
+  "agentSettings.slack.state.connected": "Slack’e eklendi.",
+  "agentSettings.slack.add": "Slack’e ekle",
+  "agentSettings.slack.remove": "Slack’ten kaldır",
   "agentSettings.groups.brain": "Beyin",
   "agentSettings.groups.knows": "Bilgi",
   "agentSettings.groups.does": "Görevler",
@@ -131,6 +139,8 @@ export const messages = {
   "agentSettings.avatar.color": "Renk",
   "agentSettings.avatar.colorLabel": "Avatar rengi",
   "agentSettings.avatar.autoColor": "Otomatik avatar rengi",
+  "agentSettings.hermes.switched":
+    "Bu ajan artık tek başına çalışmayan {provider} sağlayıcısını kullanıyordu. Artık her şey Dani üzerinden çalıştığı için ajan Dani Proxy’ye taşındı. İstersen aşağıdan başka bir model seç.",
   "agentSettings.avatar.autoInitial": "A",
   "agentSettings.avatar.hueColor": "{hue} avatar rengi",
   "agentSettings.avatar.saveFailed": "Ajan avatarı kaydedilemedi.",

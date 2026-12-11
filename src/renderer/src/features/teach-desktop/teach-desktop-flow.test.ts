@@ -13,12 +13,26 @@ const trace = (steps = 0): TeachTrace => ({
 function calls(capture: TeachCaptureStatus) {
   const log: string[] = [];
   const fake: TeachDesktopCalls = {
-    teachStart: async () => (log.push("start"), trace()),
-    teachCaptureStart: async () => (log.push("capture-start"), capture),
-    teachCaptureStop: async () => (log.push("capture-stop"), { state: "idle", steps: 0 }),
+    teachStart: async () => {
+      log.push("start");
+      return trace();
+    },
+    teachCaptureStart: async () => {
+      log.push("capture-start");
+      return capture;
+    },
+    teachCaptureStop: async () => {
+      log.push("capture-stop");
+      return { state: "idle", steps: 0 };
+    },
     teachCaptureStatus: async () => capture,
-    teachStop: async () => (log.push("stop"), trace(3)),
-    teachDelete: async () => (log.push("delete"), undefined),
+    teachStop: async () => {
+      log.push("stop");
+      return trace(3);
+    },
+    teachDelete: async () => {
+      log.push("delete");
+    },
   };
   return { fake, log };
 }

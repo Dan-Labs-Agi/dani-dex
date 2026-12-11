@@ -94,6 +94,14 @@ export const messages = {
   "agentSettings.backupModels.withProvider": "{model} · {provider}",
   "agentSettings.backupModels.note":
     "作業の開始後に利用上限で {name} が止まると、{name} は順序の中で最初に使えるモデルで同じ作業を続けます。上限が解除されると、またはプロバイダーのエラーから 10 分後に {model} に戻ります。",
+  "agentSettings.slack.title": "Slack",
+  "agentSettings.slack.name": "Slack での名前：{name}",
+  "agentSettings.slack.sameName": "このエージェントは Slack でもここでの名前と同じ名前で表示されます。",
+  "agentSettings.slack.state.off": "まだ Slack に追加されていません。",
+  "agentSettings.slack.state.pending": "Slack での追加が完了するのを待っています。",
+  "agentSettings.slack.state.connected": "Slack に追加済みです。",
+  "agentSettings.slack.add": "Slack に追加",
+  "agentSettings.slack.remove": "Slack から削除",
   "agentSettings.groups.brain": "頭脳",
   "agentSettings.groups.knows": "知識",
   "agentSettings.groups.does": "実行",
@@ -127,6 +135,8 @@ export const messages = {
   "agentSettings.avatar.color": "色",
   "agentSettings.avatar.colorLabel": "アバターの色",
   "agentSettings.avatar.autoColor": "アバターの色を自動で設定",
+  "agentSettings.hermes.switched":
+    "このエージェントが使用していた {provider} は、単独では動作しなくなりました。現在はすべて Dani を経由するため、エージェントは Dani Proxy に移行されました。必要に応じて、以下から別のモデルを選んでください。",
   "agentSettings.avatar.autoInitial": "自",
   "agentSettings.avatar.hueColor": "アバターの色: {hue}",
   "agentSettings.avatar.saveFailed": "エージェントのアバターを保存できませんでした。",

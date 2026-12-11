@@ -89,6 +89,7 @@ export const messages = {
   "agent.error.settingsFailed": "Не удалось сохранить настройки агента",
   "agent.error.adminOnly": "Настройки агента может менять только администратор сервера.",
   "agent.error.continueFailed": "Агент не смог продолжить. Повторите попытку.",
+  "agent.error.internal": "В агенте произошла ошибка. Попробуйте ещё раз.",
   "agent.error.copyDetails": "Копировать подробности",
   "agent.error.mcpNotStarted": "Сервер MCP не запущен",
   "agent.error.openMarketplace": "Открыть каталог",

@@ -699,6 +699,7 @@ import { VaultService } from "../src/main/vault-service";
 import { VaultStore } from "../src/main/vault-store";
 import { VoiceOperationError } from "../src/main/voice-model-service";
 import { emptyInstanceTransferService } from "./instance-transfer-e2e-fixture";
+import { field, type Json, list, objectKeys, parseJson } from "./team-api-routes-json";
 
 const OUT = resolve(import.meta.dirname, "../.openbot-build/team-api-routes-e2e");
 const APP_VERSION = "0.43.0";
@@ -710,8 +711,6 @@ interface Check {
   passed: boolean;
   detail: unknown;
 }
-
-type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
 
 interface Reply {
   status: number;
@@ -871,29 +870,6 @@ function record(method: string, ...args: unknown[]): void {
 
 function callsOf(method: string): readonly (readonly unknown[])[] {
   return calls.filter((call) => call.method === method).map((call) => call.args);
-}
-
-function parseJson(text: string): Json {
-  const value: Json = JSON.parse(text);
-  return value;
-}
-
-function objectKeys(value: Json | undefined): string[] {
-  return typeof value === "object" && value !== null && !Array.isArray(value) ? Object.keys(value) : [];
-}
-
-function field(value: Json | undefined, ...path: (string | number)[]): Json | undefined {
-  let current = value;
-  for (const key of path) {
-    if (current === undefined || current === null || typeof current !== "object") return undefined;
-    if (Array.isArray(current)) current = typeof key === "number" ? current[key] : undefined;
-    else current = typeof key === "string" ? current[key] : undefined;
-  }
-  return current;
-}
-
-function list(value: Json | undefined): Json[] {
-  return Array.isArray(value) ? value : [];
 }
 
 function startDisk(volumes: Json | undefined): boolean {

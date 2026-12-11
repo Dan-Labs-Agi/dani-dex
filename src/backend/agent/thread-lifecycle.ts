@@ -59,6 +59,7 @@ import type { AgentMemories } from "./agent-memories";
 import { CodexArchiveRetries } from "./codex-archive-retries";
 import { readCodexMcpConfig } from "./codex-mcp-config";
 import { type CodexPromptSettings, codexPromptSettings } from "./codex-prompt-settings";
+import { approvalRevoked, type CodexToolApprovals, decodeToolApprovals } from "./codex-tool-approvals";
 import type { ContextCompaction } from "./context-compaction";
 import type { ConversationRuntime } from "./conversation-runtime";
 import { agentNamesById } from "./delivery-content";
@@ -111,7 +112,6 @@ const RUNTIME_RELOADED_ON_RESUME: ReadonlySet<AgentProvider> = new Set(["claude"
 
 export type RuntimeRefreshTiming = "now" | "after-background-work";
 
-type CodexToolApprovals = Array<[string, DynamicRecord]>;
 const SESSION_NAME_PREFIX = "dani-dex · ";
 
 interface InstructionsFileInPrompt {
@@ -1712,33 +1712,6 @@ export class ThreadOperationFailed extends Schema.TaggedError<ThreadOperationFai
 }) {}
 
 const { io: threadIo, sync: threadStep, rewrap: toThreadOperationFailed } = causeHelpers(ThreadOperationFailed);
-
-function decodeToolApprovals(value: unknown): CodexToolApprovals | null {
-  if (!Array.isArray(value)) return null;
-  const approvals: CodexToolApprovals = [];
-  for (const entry of value) {
-    if (!Array.isArray(entry) || typeof entry[0] !== "string" || !isDynamicRecord(entry[1])) return null;
-    approvals.push([entry[0], entry[1]]);
-  }
-  return approvals;
-}
-
-function approvalRevoked(session: CodexToolApprovals, current: CodexToolApprovals): boolean {
-  const before = new Map(session);
-  const now = new Map(current);
-  const changed = session.some(([key, tools]) =>
-    Object.entries(tools).some(([tool, setting]) => JSON.stringify(now.get(key)?.[tool]) !== JSON.stringify(setting)),
-  );
-  return (
-    changed ||
-    current.some(([key, tools]) =>
-      Object.entries(tools).some(
-        ([tool, setting]) =>
-          before.get(key)?.[tool] === undefined && !(isDynamicRecord(setting) && setting.approval_mode === "approve"),
-      ),
-    )
-  );
-}
 
 function missingSessionFile(error: unknown): boolean {
   return error instanceof Error && "code" in error && error.code === "ENOENT";

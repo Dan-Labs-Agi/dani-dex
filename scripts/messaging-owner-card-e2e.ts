@@ -32,7 +32,6 @@ const PERSON = { id: "local", name: "Alex" };
 const REFUSAL = "Only a person's message";
 const TURN_MS = 20_000;
 
-
 interface ToolLog {
   turnId: string;
   result: { success: boolean; contentItems: { type: string; text: string }[] } | null;

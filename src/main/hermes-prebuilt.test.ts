@@ -38,7 +38,13 @@ describe("prebuilt Hermes products", () => {
       inputs: { ...receipt.inputs, prepared: [{ name: "icons", path: "/opt/icons", hash: "2c7b18" }] },
     };
     const rewritten = JSON.parse(
-      rewritePrebuiltReceipt(JSON.stringify(elsewhere), "/build/agent", "/home/som/.hermes/hermes-agent", "linux", "x64"),
+      rewritePrebuiltReceipt(
+        JSON.stringify(elsewhere),
+        "/build/agent",
+        "/home/som/.hermes/hermes-agent",
+        "linux",
+        "x64",
+      ),
     );
     expect(rewritten.inputs.prepared[0].path).toBe("/opt/icons");
   });

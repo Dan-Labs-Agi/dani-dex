@@ -1,15 +1,22 @@
 import assert from "node:assert/strict";
 import { EventEmitter } from "node:events";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { AGENT_PROVIDERS, defaultProviderModel } from "@openbot/contracts/ipc";
+import { AGENT_PROVIDERS } from "@openbot/contracts/ipc";
 import { Effect } from "effect";
 import type { AgentBrowserHost } from "../src/backend/agent/turn-lifecycle";
 import type { AgentClient, DiagnosticOrigin } from "../src/backend/agent-client";
-import type { ClaudeCliInfo } from "../src/backend/cli";
-import type { AppServerNotification, AppServerRequest, RequestId, ResponseDecoder } from "../src/backend/protocol";
+import type { AgentCliInfo } from "../src/backend/cli";
+import {
+  type AppServerNotification,
+  type AppServerRequest,
+  getString,
+  isRecord,
+  type RequestId,
+  type ResponseDecoder,
+} from "../src/backend/protocol";
 import { providerSync } from "../src/backend/provider-client-effects";
 import type { ReadProviderHistory } from "../src/backend/provider-history";
 
@@ -17,94 +24,25 @@ const OUT = resolve(import.meta.dirname, "../.openbot-build/steer-before-turn-id
 const root = await mkdtemp(join(tmpdir(), "openbot-steer-before-turn-id-"));
 const userData = join(root, "user-data");
 const home = join(root, "home");
-const claudeConfig = join(home, ".claude");
-const standInLog = join(root, "stand-in.jsonl");
-const claudeExecutable = join(root, "claude");
-const CLAUDE_MODEL = defaultProviderModel("claude");
+const standInLog = join(root, "hermes.jsonl");
+const fakeHermes = join(root, "hermes");
 const WORK = "Please refactor the parser.";
 const STEER = "Also keep the old function names.";
 const STEERED_ANSWER = "Done, and the old names stay.";
 
 process.env.HOME = home;
-process.env.OPENBOT_CLAUDE_PATH = claudeExecutable;
-process.env.CLAUDE_CONFIG_DIR = claudeConfig;
-mkdirSync(claudeConfig, { recursive: true });
+process.env.HERMES_HOME = join(home, ".hermes");
+process.env.OPENBOT_HERMES_PATH = fakeHermes;
+mkdirSync(home, { recursive: true });
 
+const { AcpAgentClient } = await import("../src/backend/acp-client");
+const { HERMES_ACP_FLAVOR } = await import("../src/backend/acp-flavor");
+const { installFakeAgent } = await import("./provider-fakes/host");
 const { AgentService } = await import("../src/backend/agent-service");
 const { AgentStore } = await import("../src/backend/agent-store");
-const { ClaudeAgentClient } = await import("../src/backend/claude-client");
 const { runCauseEffect } = await import("../src/backend/effect-boundary");
 const { MailboxStore } = await import("../src/backend/mailbox-store");
 const { OpenBotDatabase } = await import("../src/backend/openbot-database");
-
-const STAND_IN_CLAUDE = `#!${process.execPath}
-const fs = require("node:fs");
-const { randomUUID } = require("node:crypto");
-const args = process.argv.slice(2);
-if (args.includes("--version")) {
-  process.stdout.write("2.1.302 (Claude Code)\\n");
-  process.exit(0);
-}
-const option = (name) => {
-  const index = args.findIndex((arg) => arg === name || arg.startsWith(name + "="));
-  if (index < 0) return null;
-  return args[index] === name ? (args[index + 1] ?? null) : args[index].slice(name.length + 1);
-};
-const sessionId = option("--resume") ?? option("--session-id") ?? randomUUID();
-const write = (message) => process.stdout.write(JSON.stringify(message) + "\\n");
-const log = (event) => fs.appendFileSync(${JSON.stringify(standInLog)}, JSON.stringify({ event }) + "\\n");
-const frame = (message) => ({ ...message, parent_tool_use_id: null, session_id: sessionId });
-const begin = (message, text) => {
-  write(frame({ type: "stream_event", uuid: randomUUID(), user_message_uuid: message.uuid, user_message_uuids: [message.uuid],
-    event: { type: "message_start", message: { id: "msg_" + message.uuid, type: "message", role: "assistant", content: [] } } }));
-  write(frame({ type: "stream_event", uuid: randomUUID(),
-    event: { type: "content_block_delta", index: 0, delta: { type: "text_delta", text } } }));
-};
-const finish = (message, text) => {
-  const reply = { id: "msg_" + message.uuid, type: "message", role: "assistant", model: ${JSON.stringify(CLAUDE_MODEL)},
-    content: [{ type: "text", text }], stop_reason: "end_turn", usage: { input_tokens: 1, output_tokens: 1 } };
-  write(frame({ type: "assistant", uuid: randomUUID(), message: reply, user_message_uuid: message.uuid }));
-  write(frame({ type: "result", subtype: "success", is_error: false, result: text, uuid: randomUUID(),
-    duration_ms: 1, duration_api_ms: 1, num_turns: 1, total_cost_usd: 0, usage: { input_tokens: 1, output_tokens: 1 },
-    permission_denials: [] }));
-};
-let working = null;
-let buffer = "";
-process.stdin.setEncoding("utf8");
-process.stdin.on("data", (chunk) => {
-  buffer += chunk;
-  let newline = buffer.indexOf("\\n");
-  while (newline >= 0) {
-    const line = buffer.slice(0, newline).trim();
-    buffer = buffer.slice(newline + 1);
-    newline = buffer.indexOf("\\n");
-    if (!line) continue;
-    const message = JSON.parse(line);
-    if (message.type === "control_request") {
-      write({ type: "control_response", response: { subtype: "success", request_id: message.request_id, response: {} } });
-      continue;
-    }
-    if (message.type !== "user") continue;
-    const text = JSON.stringify(message.message);
-    if (text.includes(${JSON.stringify(WORK)})) {
-      log("work");
-      working = message;
-      begin(message, "Working.");
-    } else if (working && text.includes(${JSON.stringify(STEER)})) {
-      log("steer-during-turn");
-      finish(working, "Working.");
-      working = null;
-      begin(message, ${JSON.stringify(STEERED_ANSWER)});
-      finish(message, ${JSON.stringify(STEERED_ANSWER)});
-    } else {
-      log(working ? "other-during-turn" : "other");
-      begin(message, "Started.");
-      finish(message, "Started.");
-    }
-  }
-});
-process.stdin.on("end", () => process.exit(0));
-`;
 
 interface ClientEvents {
   notification: [notification: AppServerNotification];
@@ -136,19 +74,26 @@ let releaseHeldStart = () => {};
 let turnStarts = 0;
 let failNextInterrupt = false;
 
-class ClaudeStandIn extends EventEmitter<ClientEvents> implements AgentClient {
-  readonly provider = "claude";
-  readonly contextCompaction = "native";
-  readonly #real: InstanceType<typeof ClaudeAgentClient>;
-  readonly readHistory: ReadProviderHistory;
+class HermesStandIn extends EventEmitter<ClientEvents> implements AgentClient {
+  readonly provider = "dani";
+  readonly contextCompaction: NonNullable<AgentClient["contextCompaction"]>;
+  readonly #real: InstanceType<typeof AcpAgentClient>;
+  readonly readHistory?: ReadProviderHistory;
 
-  constructor(cli: ClaudeCliInfo) {
+  constructor(cli: AgentCliInfo) {
     super();
-    this.#real = new ClaudeAgentClient(cli);
-    this.readHistory = this.#real.readHistory;
+    this.#real = new AcpAgentClient(cli, 30_000, {
+      provider: "dani",
+      flavor: HERMES_ACP_FLAVOR,
+      argv: ["acp"],
+      env: {},
+      signInMessage: "",
+    });
+    this.contextCompaction = this.#real.contextCompaction ?? "unsupported";
+    if (this.#real.readHistory) this.readHistory = this.#real.readHistory;
     this.#real.on("notification", (notification) => this.emit("notification", notification));
     this.#real.on("request", (request) => this.emit("request", request));
-    this.#real.on("diagnostic", (message) => this.emit("diagnostic", message));
+    this.#real.on("diagnostic", (message, origin) => this.emit("diagnostic", message, origin));
     this.#real.on("exit", (error) => this.emit("exit", error));
   }
 
@@ -164,7 +109,11 @@ class ClaudeStandIn extends EventEmitter<ClientEvents> implements AgentClient {
     return this.#real.stop();
   }
 
-  canReleaseProcess = () => this.#real.canReleaseProcess();
+  canReleaseProcess = () => this.#real.canReleaseProcess?.() ?? false;
+
+  runsTurn(externalThreadId: string, turnId: string): boolean {
+    return this.#real.runsTurn?.(externalThreadId, turnId) ?? false;
+  }
 
   releaseThread(externalThreadId: string) {
     return this.#real.releaseThread(externalThreadId);
@@ -177,12 +126,6 @@ class ClaudeStandIn extends EventEmitter<ClientEvents> implements AgentClient {
   request<T>(method: string, params: unknown, decoder: ResponseDecoder<T>, timeoutMs?: number) {
     if (!this.#real.running) return this.#real.request(method, params, decoder, timeoutMs);
     switch (method) {
-      case "account/read":
-        return providerSync(() => decoder({ account: { type: "claude", email: "claude@example.com" } }));
-      case "account/rateLimits/read":
-        return providerSync(() => decoder({ rateLimits: null, rateLimitsByLimitId: null }));
-      case "model/list":
-        return providerSync(() => decoder({ data: [{ model: CLAUDE_MODEL, displayName: "Claude" }] }));
       case "turn/start": {
         turnStarts += 1;
         const held = heldStart;
@@ -265,15 +208,27 @@ async function waitFor<T>(
   }
 }
 
-const standInEvents = () =>
+const standInEvents = (): string[] =>
   existsSync(standInLog)
     ? readFileSync(standInLog, "utf8")
         .trim()
         .split("\n")
-        .map((line) => String(JSON.parse(line).event))
+        .filter(Boolean)
+        .flatMap((line) => {
+          const entry = JSON.parse(line);
+          if (!isRecord(entry) || getString(entry, "event") !== "prompt") return [];
+          const text = getString(entry, "text") ?? "";
+          if (text.includes(WORK)) return ["work"];
+          if (entry.duringTurn === true) return [text.includes(STEER) ? "steer-during-turn" : "other-during-turn"];
+          return ["other"];
+        })
     : [];
 
-await writeFile(claudeExecutable, STAND_IN_CLAUDE, { mode: 0o755 });
+await installFakeAgent(fakeHermes, "hermes", {
+  FAKE_LOG: standInLog,
+  FAKE_HOLD_MARK: WORK,
+  FAKE_STEER_REPLY: STEERED_ANSWER,
+});
 const database = new OpenBotDatabase(userData);
 const store = new AgentStore(userData, home, database);
 const mailbox = new MailboxStore(userData, store.sharedRoot, store.database);
@@ -281,10 +236,10 @@ const agents = new AgentService({
   store,
   mailbox,
   browser,
-  preferredProvider: "claude",
-  offProviders: AGENT_PROVIDERS.filter((provider) => provider !== "claude"),
+  preferredProvider: "dani",
+  offProviders: AGENT_PROVIDERS.filter((provider) => provider !== "dani"),
   busyMessageMode: () => "steer",
-  clientFactory: (_provider, cli) => new ClaudeStandIn(cli),
+  clientFactory: (_provider, cli) => new HermesStandIn(cli),
 });
 try {
   await runCauseEffect(agents.initialize());
@@ -295,8 +250,6 @@ try {
       avatarSeed: "early-steer",
       avatarHue: null,
       initialMessage: "Start.",
-      provider: "claude",
-      model: CLAUDE_MODEL,
     }),
   );
   const live = () => runCauseEffect(agents.readConversation(agent.id));

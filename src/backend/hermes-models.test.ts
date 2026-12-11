@@ -7,8 +7,8 @@ import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import {
   DANI_MODEL_ROUTES,
-  type HermesModelRoute,
   externalSkillDirsFor,
+  type HermesModelRoute,
   hermesModelEnvironment,
   probeModelRoute,
   resolveModelRoute,

@@ -41,7 +41,11 @@ export const linuxProcessTable: ProcessTable = {
  * A process group whose leader is gone belongs to a stack when it has members and every one of
  * them runs inside the stack's project root. No members, or one outside the root, is not ours.
  */
-export function groupRunsInProject(pgid: number, projectRoot: string, table: ProcessTable = linuxProcessTable): boolean {
+export function groupRunsInProject(
+  pgid: number,
+  projectRoot: string,
+  table: ProcessTable = linuxProcessTable,
+): boolean {
   const root = resolve(projectRoot);
   const members = table.members(pgid);
   if (members.length === 0) return false;

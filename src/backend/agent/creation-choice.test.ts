@@ -1,13 +1,28 @@
-import { describe, expect, it } from "vitest";
 import type { AgentModelOption, AgentProviderStatus } from "@openbot/contracts/ipc";
+import { describe, expect, it } from "vitest";
 import { creationChoice } from "./model-choice";
 
-const codexModel = { id: "gpt-6-luna", name: "Luna", provider: "codex" } as AgentModelOption;
-const daniModel = { id: "dani-free/dani-free-auto", name: "Dani One", provider: "dani" } as AgentModelOption;
-const models = [codexModel, daniModel];
+const models: AgentModelOption[] = [
+  {
+    id: "gpt-6-luna",
+    name: "Luna",
+    provider: "codex",
+    description: "",
+    defaultReasoningEffort: "medium",
+    supportedReasoningEfforts: [],
+  },
+  {
+    id: "dani-free/dani-free-auto",
+    name: "Dani One",
+    provider: "dani",
+    description: "",
+    defaultReasoningEffort: "medium",
+    supportedReasoningEfforts: [],
+  },
+];
 
 function status(provider: AgentProviderStatus["id"], state: AgentProviderStatus["state"]): AgentProviderStatus {
-  return { id: provider, state, version: null, message: null, off: false } as AgentProviderStatus;
+  return { id: provider, state, version: null, message: null, off: false };
 }
 
 const context = { developmentDefaults: false, providerAvailable: () => true };

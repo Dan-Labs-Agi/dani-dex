@@ -1,5 +1,6 @@
 import { createServer, type Server } from "node:http";
 import { HOSTED_ATTEMPT_MS } from "@openbot/contracts/dani-turn-budget";
+import type { DynamicRecord } from "@openbot/contracts/runtime-values";
 import { createOpenBotLogger } from "@openbot/logging";
 import { freeRouteCloudUrl } from "./free-route-endpoint";
 
@@ -58,7 +59,7 @@ const UPSTREAM_MODEL_IDS: Record<string, string> = {
 
 /** A cloud model id is answered by the pool; everything else by the local free backend. */
 function isCloudModel(model: string | undefined): boolean {
-  return model !== undefined && model.includes("-cloud");
+  return model?.includes("-cloud") === true;
 }
 
 /** What the hosted endpoint accepts: short turns, the last one from the user. */
@@ -110,7 +111,7 @@ const CORE_TOOL_NAMES: ReadonlySet<string> = new Set([
 const ATTEMPT_MS = HOSTED_ATTEMPT_MS;
 
 /** A tool call on the wire: the model's own id, name and JSON arguments. */
-export interface HostedToolCall {
+interface HostedToolCall {
   readonly id: string;
   readonly type: "function";
   readonly function: { readonly name: string; readonly arguments: string };
@@ -126,7 +127,7 @@ export type HostedTurn =
   | { readonly role: "assistant"; readonly content: string; readonly tool_calls?: readonly HostedToolCall[] }
   | { readonly role: "tool"; readonly content: string; readonly tool_call_id: string };
 
-function isRecord(value: unknown): value is Record<string, unknown> {
+function isRecord(value: unknown): value is DynamicRecord {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
@@ -154,7 +155,7 @@ function argumentsText(value: unknown): string {
 }
 
 /** The tool calls on an assistant turn, or null when the array is not the OpenAI shape. */
-export function hostedToolCalls(value: unknown): HostedToolCall[] | null {
+function hostedToolCalls(value: unknown): HostedToolCall[] | null {
   if (value === undefined || value === null) return [];
   if (!Array.isArray(value)) return null;
   const calls: HostedToolCall[] = [];
@@ -236,7 +237,7 @@ export function hostedFreeChatTurns(messages: unknown): HostedTurn[] {
  * unless the route carries tools, in which case the agent's instructions are
  * the ones that matter: a tool loop has no idea it is an agent without them.
  */
-export function hostedSystemPrompt(messages: unknown): string | null {
+function hostedSystemPrompt(messages: unknown): string | null {
   if (!Array.isArray(messages)) return null;
   for (const message of messages) {
     if (!isRecord(message) || message.role !== "system") continue;
@@ -254,7 +255,7 @@ export function hostedSystemPrompt(messages: unknown): string | null {
  * own instructions ride in the first user turn instead of a system message, and
  * without tools they stay a system message the way the endpoint expects.
  */
-export function withRouteInstructions(
+function withRouteInstructions(
   turns: readonly unknown[],
   system: string | null,
   withTools: boolean,
@@ -328,8 +329,9 @@ export function hostedTools(value: unknown): readonly unknown[] | null {
   return kept;
 }
 
-/** `auto`, `none`, `required`, or one named function. Anything else is dropped. */
-export function hostedToolChoice(value: unknown): unknown {
+type HostedToolChoice = "auto" | "none" | "required" | { type: "function"; function: { name: string } };
+
+function hostedToolChoice(value: unknown): HostedToolChoice | undefined {
   if (value === "auto" || value === "none" || value === "required") return value;
   if (isRecord(value) && value.type === "function" && isRecord(value.function)) {
     const name = value.function.name;
@@ -386,7 +388,12 @@ export async function askHostedFreeChat(
   const tools = options.tools && options.tools.length > 0 ? options.tools : null;
   const system = tools ? (options.system ?? hostedSystemPrompt(messages)) : null;
   const toolChoice = tools ? hostedToolChoice(options.toolChoice) : undefined;
-  const body: Record<string, unknown> = {
+  const body: {
+    messages: readonly unknown[];
+    model?: string;
+    tools?: readonly unknown[];
+    tool_choice?: HostedToolChoice;
+  } = {
     messages: withRouteInstructions(turns, system, tools !== null),
   };
   if (options.model) body.model = options.model;
@@ -422,13 +429,14 @@ export async function askHostedFreeChat(
         return { refused: response.status };
       return { busy: true };
     }
-    const answer: unknown = await response.json();
+    const answer = await response.json();
     const record = isRecord(answer) ? answer : {};
     // The free endpoint answers { text }, now with a call beside it; the cloud pool answers the
     // chat-completions shape, where a call sits inside the message.
     const choices = Array.isArray(record.choices) ? record.choices : [];
-    const first = choices[0] as { message?: { content?: unknown; tool_calls?: unknown } } | undefined;
-    const calls = hostedToolCalls(record.tool_calls) ?? hostedToolCalls(first?.message?.tool_calls) ?? [];
+    const first = choices[0];
+    const message = isRecord(first) && isRecord(first.message) ? first.message : undefined;
+    const calls = hostedToolCalls(record.tool_calls) ?? hostedToolCalls(message?.tool_calls) ?? [];
     if (calls.length > 0) {
       const text = typeof record.text === "string" ? record.text.trim() : "";
       return { text, toolCalls: calls };
@@ -436,8 +444,8 @@ export async function askHostedFreeChat(
     const text =
       typeof record.text === "string"
         ? record.text
-        : typeof first?.message?.content === "string"
-          ? first.message.content
+        : typeof message?.content === "string"
+          ? message.content
           : undefined;
     return typeof text === "string" && text.trim() ? { text: text.trim() } : { busy: true };
   } catch (error) {

@@ -130,6 +130,14 @@ export const messages = {
   "agentSettings.backupModels.withProvider": "{model} · {provider}",
   "agentSettings.backupModels.note":
     "عندما يوقف حدّ الاستخدام {name} بعد أن يبدأ العمل، يتابع {name} العمل نفسه على أول نموذج متاح في الترتيب. ويعود إلى {model} عند انتهاء الحد، أو بعد 10 دقائق من خطأ المزوّد.",
+  "agentSettings.slack.title": "Slack",
+  "agentSettings.slack.name": "الاسم في Slack: {name}",
+  "agentSettings.slack.sameName": "يظهر هذا الوكيل في Slack بالاسم نفسه الذي يظهر به هنا.",
+  "agentSettings.slack.state.off": "لم يُضف إلى Slack بعد.",
+  "agentSettings.slack.state.pending": "في انتظار إكمال الإضافة في Slack.",
+  "agentSettings.slack.state.connected": "تمت الإضافة إلى Slack.",
+  "agentSettings.slack.add": "إضافة إلى Slack",
+  "agentSettings.slack.remove": "إزالة من Slack",
   "agentSettings.groups.brain": "العقل",
   "agentSettings.groups.knows": "المعرفة",
   "agentSettings.groups.does": "القدرات",
@@ -162,6 +170,8 @@ export const messages = {
   "agentSettings.avatar.color": "اللون",
   "agentSettings.avatar.colorLabel": "لون الصورة الرمزية",
   "agentSettings.avatar.autoColor": "لون تلقائي للصورة الرمزية",
+  "agentSettings.hermes.switched":
+    "كان هذا الوكيل يستخدم {provider}، الذي لم يعد يعمل بصورة مستقلة. كل شيء يعمل الآن عبر Dani، لذا نُقل الوكيل إلى Dani Proxy. اختر نموذجًا آخر أدناه إذا أردت.",
   "agentSettings.avatar.autoInitial": "ت",
   "agentSettings.avatar.hueColor": "لون الصورة الرمزية {hue}",
   "agentSettings.avatar.saveFailed": "تعذّر حفظ صورة الوكيل الرمزية.",

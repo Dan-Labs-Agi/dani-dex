@@ -415,8 +415,7 @@ export const messages = {
   "error.provider.mistralSignIn":
     "Mistral'ı kullanmak için Mistral ile oturum açın veya MISTRAL_API_KEY değişkenini ayarlayın.",
   "error.provider.hermesMissing": "Dani yüklü değil. Yükleyin ve yeniden deneyin.",
-  "error.provider.hermesNotStarted":
-    "Dani başlatılamadı. Bir terminalde `hermes --version` komutunu çalıştırın.",
+  "error.provider.hermesNotStarted": "Dani başlatılamadı. Bir terminalde `hermes --version` komutunu çalıştırın.",
   "error.provider.hermesVersionUnreadable": "Dani sürümü okunamıyor.",
   "error.provider.hermesSignIn":
     "Dani'i kullanmak için Nous Portal ile oturum açın veya bir terminalde `hermes setup` komutunu çalıştırın.",
@@ -602,6 +601,7 @@ export const messages = {
   "error.provider.acpSessionStale": "{provider} bu sohbetin en son sürümünü yükleyemedi. Mesajınızı yeniden gönderin.",
   "error.provider.acpModelNotOffered":
     "{provider} şu anda {model} modelini sunmuyor. Bu ajan için başka bir model seçip yeniden deneyin.",
+  "error.provider.daniThatModel": "o model",
   "error.provider.piStopped": "Pi çalışmıyor. Pi'yi bağlayıp tekrar deneyin.",
   "error.provider.piSessionMissing": "Pi oturum dosyası bu bilgisayarda yok.",
   "error.provider.piResumeCancelled": "Pi oturumu sürdürmeyi iptal etti. Tekrar deneyin.",
@@ -666,10 +666,8 @@ export const messages = {
   "error.provider.registryPrerequisite": "Bu ajanı kurmadan önce ana makineye {tool} yükleyin.",
   "error.provider.registryBindingChanged": "Özel ajan kurulum sırasında değişti. Tekrar deneyin.",
   "error.provider.registryInstallFailed": "Ajan kurulumu başarısız oldu. Önceki kurulum değişmedi.",
-  "error.provider.hermesInstallFailed":
-    "Dani kurulmadı. Yeniden deneyin veya kurulum kılavuzunu kullanın.",
-  "error.provider.hermesNeedsGitCurl":
-    "Dani için git ve curl gerekir. Bunları kurun, sonra yeniden deneyin.",
+  "error.provider.hermesInstallFailed": "Dani kurulmadı. Yeniden deneyin veya kurulum kılavuzunu kullanın.",
+  "error.provider.hermesNeedsGitCurl": "Dani için git ve curl gerekir. Bunları kurun, sonra yeniden deneyin.",
   "error.provider.registryRemoveBusy":
     "Kaldırmadan önce ajan kurulumunun ve etkin ACP çalışmasının bitmesini bekleyin.",
 } as const satisfies PartialTranslation<typeof source>;

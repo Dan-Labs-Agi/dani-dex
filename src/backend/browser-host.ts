@@ -7,7 +7,6 @@ import type {
   AgentBrowserProfile,
   BrowserBounds,
   BrowserControlState,
-  BrowserElement,
   BrowserEnvironment,
   BrowserHttpSignInInput,
   BrowserImageMode,
@@ -158,7 +157,6 @@ import {
 import {
   type ActionResultReader,
   BrowserDialogTurn,
-  type BrowserFillFieldsResult,
   BrowserSiteMemories,
   BrowserToolHold,
   BrowserToolQueueWait,
@@ -189,6 +187,14 @@ import {
 } from "./browser-tool-actions";
 import { repairBrowserToolInput } from "./browser-tool-input";
 import {
+  boundedScriptValue,
+  type ClosedTabResult,
+  snapshotJson,
+  snapshotTextResult,
+  textResult,
+  valueTextResult,
+} from "./browser-tool-results";
+import {
   BROWSER_SCRIPT_DEFAULT_TIMEOUT_MS,
   BROWSER_SCRIPT_EVALUATE_MAX_BYTES,
   BROWSER_SCRIPT_MAX_STEPS,
@@ -199,21 +205,13 @@ import {
   parseBrowserToolCall,
 } from "./browser-tools";
 import { runCauseEffect } from "./effect-boundary";
-import { browserReplayExecutor } from "./teach-browser-executor";
-import { engineReplayPort } from "./teach-browser-port";
-import { type ReplayResult, replayTrace } from "./teach-replay";
-import {
-  BROWSER_STRING_MORE,
-  BROWSER_VALUE_MORE,
-  BROWSER_VALUE_TEXT_LIMIT,
-  cutModelText,
-  jsonStringFit,
-  type ModelTextCut,
-} from "./model-text-limit";
 import { isWebProtocol, websiteMatchesOrigin } from "./password-vault";
 import { allowPinchZoom, blockPinchZoom } from "./pinch-zoom";
 import type { DynamicToolCallParams, DynamicToolResult } from "./protocol";
 import { isRecord } from "./protocol";
+import { browserReplayExecutor } from "./teach-browser-executor";
+import { engineReplayPort } from "./teach-browser-port";
+import { type ReplayResult, replayTrace } from "./teach-replay";
 import { stepPlace, stepText, type UserBrowsingStep } from "./user-browsing-log";
 import type { VaultCardSecret } from "./vault-items";
 
@@ -5193,107 +5191,6 @@ function navigateHistory(contents: WebContents, direction: BrowserNavigationDire
   if (!hasHistoryEntry(contents, offset)) return false;
   contents.navigationHistory.goToOffset(offset);
   return true;
-}
-
-function textResult(value: unknown): DynamicToolResult {
-  return {
-    success: true,
-    contentItems: [{ type: "inputText", text: JSON.stringify(value) }],
-  };
-}
-
-function valueTextResult(value: BrowserJsonValue): DynamicToolResult {
-  const text = JSON.stringify(value);
-  let shown = text;
-  if (isString(value)) {
-    const cut = cutStringValue(value);
-    if (cut) shown = `${JSON.stringify(cut.text)}\n${cut.note}`;
-  } else {
-    const cut = cutModelText(text, BROWSER_VALUE_TEXT_LIMIT, BROWSER_VALUE_MORE);
-    if (cut) shown = `${cut.text}\n${cut.note}`;
-  }
-  return { success: true, contentItems: [{ type: "inputText", text: shown }] };
-}
-
-function cutStringValue(value: string): ModelTextCut | null {
-  if (JSON.stringify(value).length <= BROWSER_VALUE_TEXT_LIMIT) return null;
-  return cutModelText(value, jsonStringFit(value, BROWSER_VALUE_TEXT_LIMIT), BROWSER_STRING_MORE);
-}
-
-function boundedScriptValue(value: BrowserJsonValue | undefined): { value?: string; valueCut?: string } {
-  if (value === undefined) return {};
-  if (isString(value)) {
-    const cut = cutStringValue(value);
-    return cut ? { value: cut.text, valueCut: cut.note } : {};
-  }
-  const json = JSON.stringify(value);
-  if (json.length <= BROWSER_VALUE_TEXT_LIMIT) return {};
-  const cut = cutModelText(json, jsonStringFit(json, BROWSER_VALUE_TEXT_LIMIT), BROWSER_VALUE_MORE);
-  return cut ? { value: cut.text, valueCut: cut.note } : {};
-}
-
-type ClosedTabResult = { tabId: string; closed: true; openerTabId?: string };
-
-type SnapshotToolPayload =
-  | BrowserSnapshot
-  | ClosedTabResult
-  | DialogTabResult
-  | BrowserFillFieldsResult
-  | (Pick<BrowserCardFillResult, "filled"> &
-      Partial<Pick<BrowserCardFillResult, "unconfirmed">> & {
-        snapshot: BrowserSnapshot | ClosedTabResult | DialogTabResult | null;
-      })
-  | (BrowserScriptResult & {
-      tabId: string;
-      valueCut?: string;
-      snapshotError?: string;
-      url?: string;
-      snapshot?: BrowserSnapshot;
-    });
-
-function snapshotTextResult(value: SnapshotToolPayload): DynamicToolResult {
-  return {
-    success: true,
-    contentItems: [{ type: "inputText", text: snapshotJson(value) }],
-  };
-}
-
-function snapshotJson(value: SnapshotToolPayload): string {
-  if ("elements" in value) return JSON.stringify(withElementLines(value));
-  if ("snapshot" in value) return JSON.stringify({ ...value, snapshot: withElementLines(value.snapshot) });
-  return JSON.stringify(value);
-}
-
-function withElementLines(snapshot: BrowserSnapshot | ClosedTabResult | DialogTabResult | null | undefined) {
-  return snapshot && "elements" in snapshot ? { ...snapshot, elements: snapshot.elements.map(elementLine) } : snapshot;
-}
-
-const ROLE_TAGS: Readonly<Record<string, readonly string[]>> = {
-  button: ["button"],
-  link: ["a"],
-  textbox: ["input", "textarea"],
-  searchbox: ["input"],
-  combobox: ["input"],
-  checkbox: ["input"],
-  radio: ["input"],
-  slider: ["input"],
-  spinbutton: ["input"],
-  option: ["option"],
-  img: ["img"],
-};
-
-function elementLine(element: BrowserElement): string {
-  const tokens = [element.ref];
-  if (element.role) tokens.push(element.role);
-  tokens.push(JSON.stringify(element.name));
-  if (!element.role || !ROLE_TAGS[element.role]?.includes(element.tag)) tokens.push(`<${element.tag}>`);
-  if (element.value !== null) tokens.push(`value=${JSON.stringify(element.value)}`);
-  if (element.description) tokens.push(`description=${JSON.stringify(element.description)}`);
-  tokens.push(...element.states);
-  const { bounds, frame } = element;
-  if (bounds) tokens.push(`bounds=${bounds.x},${bounds.y},${bounds.width},${bounds.height}`);
-  if (frame) tokens.push(`frame=${frame.id}`, `frameUrl=${JSON.stringify(frame.url)}`);
-  return tokens.join(" ");
 }
 
 function uniqueDownloadPath(root: string, name: string, reserved: Set<string>): string {

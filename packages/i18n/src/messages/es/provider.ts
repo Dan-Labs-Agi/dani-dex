@@ -122,6 +122,9 @@ export const messages = {
   "provider.picker.unavailable": "{name} no está disponible.",
   "provider.picker.updateToUse": "Actualiza Dani Dex para usar {name}",
   "provider.picker.models": "Modelos de {name}",
+  "provider.picker.customEndpoint": "Endpoint propio",
+  "provider.picker.railCodex": "Codex",
+  "provider.picker.endpointModels": { one: "1 modelo", other: "{count} modelos" },
   "provider.picker.addProvider": "Añadir proveedor",
   "provider.picker.download": "Descarga de {name}",
   "provider.picker.search": "Buscar modelos",
@@ -141,9 +144,9 @@ export const messages = {
     "Muse no envió modelos para esta cuenta. Es posible que Muse no esté disponible en el país donde se ejecuta este agente. Elige un modelo de otro proveedor.",
   "provider.picker.customEmpty":
     "Añade un endpoint compatible con OpenAI: un servidor de modelos en este equipo o cualquier servicio con una URL base y una clave.",
-  "provider.picker.customPending":
-    "Los modelos de tus endpoints aún no están cargados. El proveedor los lee cuando termina su tarea actual.",
   "provider.picker.customUnlisted": "{name} no muestra los modelos de tus endpoints.",
+  "provider.picker.customNoKey":
+    "Aún no hay modelos en la lista. Hay un endpoint sin clave. Si necesita una, añádela en «Editar endpoints».",
   "provider.picker.editEndpoints": "Editar endpoints",
   "provider.picker.defaultModelLabel": "{name}, predeterminado",
   "provider.picker.usageLimit": "Límite de uso alcanzado",
@@ -164,6 +167,11 @@ export const messages = {
   "provider.picker.ultrafastText": "Las respuestas más rápidas, uso mucho mayor",
   "provider.picker.selectEffort": "Seleccionar esfuerzo",
   "provider.picker.custom": "Personalizado",
+  "provider.picker.freeProxy": "Dani Proxy",
+  "provider.picker.groupModel": "Modelo de Dani",
+  "provider.picker.modelOne": "Modelo 1",
+  "provider.picker.modelTwo": "Modelo 2",
+  "provider.picker.freeProxyReady": "Gratis, sin clave",
   "provider.picker.cliReady": "{cli} listo",
   "provider.picker.modelSourceProvider": "Usa {name} de tu configuración de {cli}",
   "provider.picker.modelSourceCatalog": "Usa una lista de modelos de tu configuración de {cli}",

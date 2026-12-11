@@ -13,7 +13,11 @@ describe("isDaniRouteModel", () => {
   });
 
   it("leaves another provider's model alone", () => {
-    for (const model of ["custom:openrouter-ds31:mistralai/mistral-small-2603", "openrouter-ds31/mistralai/mistral-small-2603", null])
+    for (const model of [
+      "custom:openrouter-ds31:mistralai/mistral-small-2603",
+      "openrouter-ds31/mistralai/mistral-small-2603",
+      null,
+    ])
       expect(isDaniRouteModel(model)).toBe(false);
   });
 });

@@ -1,4 +1,4 @@
-import { DESKTOP_TEACH_MAX_ROWS, type DesktopTeachRow, type DesktopTeachScreen } from "@openbot/contracts/ipc";
+import { DESKTOP_TEACH_MAX_ROWS, type DesktopTeachScreen } from "@openbot/contracts/ipc";
 import { decodeList, decodeRecord, requiredNumber, requiredString } from "@openbot/contracts/ipc-decoding";
 import { isString } from "@openbot/contracts/runtime-values";
 
@@ -14,7 +14,7 @@ export function decodeDesktopTeachScreens(value: unknown): DesktopTeachScreen[] 
       at: requiredNumber(screen, "at"),
       app: requiredString(screen, "app"),
       title: requiredString(screen, "title"),
-      rows: rows as DesktopTeachRow[],
+      rows,
     };
   });
 }

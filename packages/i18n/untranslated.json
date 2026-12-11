@@ -6148,7 +6148,6 @@
   "provider.settings.connectFirst": ["de", "es", "fr", "it", "ja", "pl", "pt", "ru", "tr"],
   "provider.settings.connected": ["de", "es", "fr", "it", "ja", "pl", "pt", "ru", "tr"],
   "provider.settings.defaultForNew": ["de", "es", "fr", "it", "ja", "pl", "pt", "ru", "tr"],
-  "provider.settings.defaultHint": ["de", "es", "fr", "it", "ja", "pl", "pt", "ru", "tr"],
   "provider.settings.defaultSubtitle": ["de", "es", "fr", "it", "ja", "pl", "pt", "ru", "tr"],
   "provider.settings.diagnostics": ["de", "es", "fr", "it", "ja", "pl", "pt", "ru", "tr"],
   "provider.settings.downloadLabel": ["de", "es", "fr", "it", "ja", "pl", "pt", "ru", "tr"],

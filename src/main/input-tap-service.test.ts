@@ -2,7 +2,7 @@ import { type ChildProcessWithoutNullStreams, spawn } from "node:child_process";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { TeachTraceStore } from "../backend/teach-trace-store";
 import { InputTapService } from "./input-tap-service";
 
@@ -39,7 +39,7 @@ describe("InputTapService", () => {
     ]);
     const trace = await store.start("Sign in", "Any PMS");
     expect((await service.start(trace.id)).state).toBe("capturing");
-    await new Promise((resolve) => setTimeout(resolve, 400));
+    await vi.waitFor(() => expect(service.status().steps).toBe(5));
     const stopped = await service.stop();
     expect(stopped.state).toBe("idle");
     const saved = await store.stop(trace.id);
@@ -69,7 +69,7 @@ describe("InputTapService", () => {
     );
     const trace = await store.start("Linux");
     expect((await service.start(trace.id)).state).toBe("capturing");
-    await new Promise((resolve) => setTimeout(resolve, 400));
+    await vi.waitFor(() => expect(service.status().steps).toBe(1));
     await service.stop();
     const saved = await store.get(trace.id);
     expect(saved.steps[0]).toMatchObject({

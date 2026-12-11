@@ -19,7 +19,13 @@ import { deliveryPromptInput } from "./delivery-content";
 const AGENT = "agent-goal-turn";
 const NOW = new Date("2026-12-11T12:00:00.000Z");
 
-const snapshot: ConversationSnapshot = { agentId: AGENT, threadId: null, activeTurnId: null, revision: 0, messages: [] };
+const snapshot: ConversationSnapshot = {
+  agentId: AGENT,
+  threadId: null,
+  activeTurnId: null,
+  revision: 0,
+  messages: [],
+};
 
 function delivery(id: string, text: string): QueueDelivery {
   return {
