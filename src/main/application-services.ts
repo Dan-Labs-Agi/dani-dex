@@ -46,7 +46,6 @@ import {
   LOCAL_SERVER_ID,
   latestTurnAnswer,
 } from "@openbot/contracts/ipc";
-import { decodeRecord, requiredString } from "@openbot/contracts/ipc-decoding";
 import { isValidSemver } from "@openbot/contracts/release-version";
 import { AGENT_TASKS_ROUTES } from "@openbot/contracts/team-protocol/agent-tasks-v1";
 import { CHANNEL_ROUTES } from "@openbot/contracts/team-protocol/channels-v1";
@@ -57,8 +56,6 @@ import { REMOTE_ACCOUNT_CHECK_INTERVAL_MS } from "@openbot/team-client";
 import { installRemoteSyncProfileSink } from "@openbot/team-client/sync-profile";
 import { ANALYTICS_GENERATIONS, openPanelTransport, ReportQueue } from "@openbot/telemetry";
 import { fileReportStorage } from "@openbot/telemetry/node";
-import { makeWASocket } from "@openbot/whatsapp/baileys";
-import { makeOpenBotSignalRepository } from "@openbot/whatsapp/signal-repository";
 import { Effect, Fiber, Schema } from "effect";
 import {
   app,
@@ -72,7 +69,6 @@ import {
   powerMonitor,
   powerSaveBlocker,
   screen,
-  session,
   shell,
   systemPreferences,
   webContents,
@@ -100,14 +96,8 @@ import { diskRestoreEnded, diskRestoring } from "../backend/disk-restore";
 import { runCauseEffect } from "../backend/effect-boundary";
 import { UserFilesBytes } from "../backend/files/user-files-bytes";
 import { McpOAuth } from "../backend/mcp/mcp-oauth-provider";
-import { DiscordConnectFailed, toDiscordConnectFailed } from "../backend/messaging/discord/discord-connect";
-import { discordDriver, downloadDiscordAttachment } from "../backend/messaging/discord/discord-driver";
-import { MessagingOperationFailed, MessagingService } from "../backend/messaging/messaging-service";
-import { SlackConnectFailed, toSlackConnectFailed } from "../backend/messaging/slack/slack-connect";
-import { slackDriver } from "../backend/messaging/slack/slack-driver";
-import { telegramDriver } from "../backend/messaging/telegram/telegram-driver";
-import { whatsAppDriver } from "../backend/messaging/whatsapp/whatsapp-driver";
-import { WhatsAppRuntime } from "../backend/messaging/whatsapp/whatsapp-runtime";
+import { downloadDiscordAttachment } from "../backend/messaging/discord/discord-driver";
+import type { MessagingService } from "../backend/messaging/messaging-service";
 import { OpenBotDatabase } from "../backend/openbot-database";
 import { perfTime } from "../backend/perf-probe-hooks";
 import { sweepProviderTemp } from "../backend/providers/provider-temp";
@@ -181,6 +171,7 @@ import { AppBehaviorService } from "./app-behavior-service";
 import { AppearanceService } from "./appearance/appearance-service";
 import { OWNER_PIN_KEY, SidebarPinStore } from "./appearance/sidebar-pin-store";
 import { THEME_PALETTE_DIRECTORY } from "./appearance/theme-palette-files";
+import { createMessagingServices } from "./application-messaging-services";
 import { TEARDOWN_ORDER } from "./application-service-teardown-order";
 import { ApprovalAutomation, readApprovalAutomation } from "./approval-automation-store";
 import { AutomationServer } from "./automation-server";
@@ -298,10 +289,6 @@ import {
   reportLocalServerWorkingAgents,
   startLocalServerChild,
 } from "./hosting/local-server-child";
-import { SignalIngress } from "./hosting/signal-ingress";
-import { loadIngressQueueKey } from "./ingress-queue-key";
-import { MessagingCredentialStore } from "./integrations/messaging-credential-store";
-import { SLACK_DEV_CALLBACK_PATH, startSlackDevCallbackServer } from "./integrations/slack-dev-callback-server";
 import { visibleWatchChannels, WatchRelayCommands } from "./integrations/watch-relay-commands";
 import { createWatchRelayWantedStore, loadWatchRelayKey } from "./integrations/watch-relay-key";
 import { WatchRelayService } from "./integrations/watch-relay-service";
@@ -448,7 +435,6 @@ import { RoutineFeedServer } from "./routines/routine-feed-server";
 import { clearRoutineHold, ROUTINE_HOLD_FILE, takeRoutineHold, writeRoutineHold } from "./routines/routine-hold-file";
 import type { UncleanExitProperties } from "./run-marker";
 import { ScreenCapturer } from "./screen-capture";
-import type { SecretStorageCipher } from "./secret-storage-cipher";
 import { SERVER_AUDIT_FILE, ServerAuditStore, serverAuditNames } from "./server-audit-store";
 import { AGENT_PROCESS_VARIABLE, agentProcessEnvironment, ServerMemory } from "./server-memory";
 import { ServerMode, type ServerModeEnvironment } from "./server-mode";
@@ -601,8 +587,6 @@ const REMOTE_SESSIONS_FILE = "openbot-remote-sessions-v1.bin";
 const LEGACY_REMOTE_DESKTOP_CREDENTIAL_FILE = "openbot-remote-desktop-credential-v1.json";
 const CUSTOM_PROVIDERS_FILE = "openbot-custom-providers-v1.json";
 const PROVIDER_CREDENTIAL_FILE = "openbot-provider-credentials-v1.json";
-const MESSAGING_CREDENTIAL_FILE = "openbot-messaging-credentials-v1.json";
-const INGRESS_QUEUE_KEY_FILE = "openbot-ingress-queue-key-v1.json";
 const WATCH_RELAY_KEY_FILE = "openbot-watch-relay-key-v1.json";
 const WATCH_RELAY_WANTED_FILE = "openbot-watch-relay-v1.json";
 const MCP_OAUTH_FILE = "openbot-mcp-oauth-v1.json";
@@ -794,213 +778,6 @@ function computerUseCapability(state: ComputerUseState): CapabilityState {
   if (state.status === "ready") return "ready";
   if (state.status === "permissions-required" || state.status === "restart-required") return "setup-required";
   return "unavailable";
-}
-
-interface MessagingServicesContext {
-  teardown: TeardownRegistry;
-  secretCipher: SecretStorageCipher;
-  centralAuth: CentralAuthManager;
-  accountSession: Pick<CentralAuthManager, "requestAuthorized">;
-  service: AgentService;
-  sidebarLayout: SidebarLayoutStore;
-  readHostId: () => string | null;
-  issueGitHubRoute: (hostId: string) => Effect.Effect<string, RemoteWorkflowError>;
-  openLink: (url: string) => Promise<void>;
-}
-
-async function createMessagingServices({
-  teardown,
-  secretCipher,
-  centralAuth,
-  accountSession,
-  service,
-  sidebarLayout,
-  readHostId,
-  issueGitHubRoute,
-  openLink,
-}: MessagingServicesContext): Promise<{ messaging: MessagingService; signalIngress: SignalIngress }> {
-  const messagingCredentials = new MessagingCredentialStore(
-    join(app.getPath("userData"), MESSAGING_CREDENTIAL_FILE),
-    secretCipher,
-  );
-  const messagingCredentialLoadError = await Effect.runPromise(messagingCredentials.load());
-  if (messagingCredentialLoadError)
-    logger.warn(
-      `dani-dex could not read the messaging token file (${messagingCredentialLoadError.name}). It was left unchanged.`,
-    );
-  const signalIngress = new SignalIngress({
-    hostId: readHostId,
-    signedIn: () => {
-      const hostId = readHostId();
-      if (hostId && centralAuth.hostSiteCredential(hostId)) return true;
-      try {
-        centralAuth.getSignedInUser();
-        return true;
-      } catch {
-        return false;
-      }
-    },
-    issueTicket: (hostId) => centralAuth.issueRemoteHostTicket(hostId).pipe(toRemoteWorkflowError),
-    issueSlackRoute: (hostId) => centralAuth.issueSlackRoute(hostId).pipe(toRemoteWorkflowError),
-    issueDiscordRoute: (hostId) => centralAuth.issueDiscordRoute(hostId).pipe(toRemoteWorkflowError),
-    issueWebhookRoute: (hostId) => centralAuth.issueWebhookRoute(hostId).pipe(toRemoteWorkflowError),
-    issueTelegramRoute: (hostId) => centralAuth.issueTelegramRoute(hostId).pipe(toRemoteWorkflowError),
-    issueIngressTickets: (hostId, routes) =>
-      centralAuth.issueIngressTickets(hostId, routes).pipe(toRemoteWorkflowError),
-    issueGitHubRoute,
-    queueKey: () => loadIngressQueueKey(join(app.getPath("userData"), INGRESS_QUEUE_KEY_FILE), secretCipher),
-    resolveProxy: (url) =>
-      Effect.tryPromise(() => session.defaultSession.resolveProxy(url)).pipe(
-        Effect.tapError(() =>
-          Effect.sync(() => logger.warn("dani-dex could not read the proxy settings. Signal connects directly.")),
-        ),
-        Effect.orElseSucceed(() => "DIRECT"),
-      ),
-  });
-  teardown.push(TEARDOWN_ORDER.signalIngress, "the Signal ingress socket", () =>
-    Effect.runPromise(signalIngress.dispose()),
-  );
-  const developmentSlackCallbackPort = app.isPackaged ? 0 : Number(process.env.OPENBOT_DEV_SLACK_CALLBACK_PORT ?? 0);
-  const whatsapp = new WhatsAppRuntime({
-    root: join(app.getPath("userData"), "whatsapp"),
-    createSocket: (config) => makeWASocket(config),
-    makeSignalRepository: makeOpenBotSignalRepository,
-  });
-  const messaging = new MessagingService({
-    threads: service.messaging,
-    agents: {
-      listAgents: () => service.listAgents(),
-      respondToApproval: (input) => service.respondToApproval(input, { owner: false }),
-      approvalExecutionThreadId: (requestId) => service.approvalExecutionThreadId(requestId),
-      onEvent: (listener) => {
-        service.on("event", listener);
-        return () => service.off("event", listener);
-      },
-      createAgentProfile: (input) => service.createAgentProfile(input),
-      createMemory: (input) => service.createMemory(input),
-      ensureDeletable: (agentId) => service.ensureAgentDeletable(agentId),
-      deleteAgent: (agentId) => service.deleteAgent(agentId),
-      sidebarChatIds: () => service.sidebarChatIds(),
-    },
-    credentials: messagingCredentials,
-    drivers: [
-      slackDriver({ ingress: signalIngress }),
-      discordDriver({ ingress: signalIngress }),
-      telegramDriver({ ingress: signalIngress, history: service.messaging.history }),
-      whatsAppDriver({ runtime: whatsapp }),
-    ],
-    downloadsRoot: join(app.getPath("userData"), "messaging-downloads"),
-    statusPath: join(app.getPath("userData"), "openbot-messaging-status-v1.json"),
-    ingress: signalIngress,
-    whatsapp,
-    sidebar: sidebarLayout,
-    slackApp: {
-      authorize: (input) =>
-        Effect.suspend(() => {
-          const hostId = readHostId();
-          if (!hostId)
-            return Effect.fail(
-              new SlackConnectFailed({ cause: new Error(sourceText("error.messaging.relayUnavailable")) }),
-            );
-          return accountSession
-            .requestAuthorized(
-              "/v2/slack/authorize",
-              {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                  hostId,
-                  ...input,
-                  ...(developmentSlackCallbackPort > 0
-                    ? { returnUrl: `http://127.0.0.1:${developmentSlackCallbackPort}${SLACK_DEV_CALLBACK_PATH}` }
-                    : {}),
-                }),
-              },
-              (value) => requiredString(decodeRecord(value, "Slack sign-in"), "authorizeUrl"),
-            )
-            .pipe(toSlackConnectFailed);
-        }),
-      unlink: (workspaceId) =>
-        Effect.suspend(() => {
-          const hostId = readHostId();
-          return hostId
-            ? centralAuth.unlinkSlackWorkspace(hostId, workspaceId).pipe(toSlackConnectFailed)
-            : Effect.void;
-        }),
-      openExternal: openLink,
-    },
-    discordApp: {
-      authorize: (input) =>
-        Effect.suspend(() => {
-          const hostId = readHostId();
-          if (!hostId)
-            return Effect.fail(
-              new DiscordConnectFailed({ cause: new Error(sourceText("error.messaging.discordRelayUnavailable")) }),
-            );
-          return accountSession
-            .requestAuthorized(
-              "/v2/discord/authorize",
-              {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ hostId, ...input }),
-              },
-              (value) => requiredString(decodeRecord(value, "Discord sign-in"), "authorizeUrl"),
-            )
-            .pipe(toDiscordConnectFailed);
-        }),
-      unlink: (guildId) =>
-        Effect.suspend(() => {
-          const hostId = readHostId();
-          return hostId ? centralAuth.unlinkDiscordGuild(hostId, guildId).pipe(toDiscordConnectFailed) : Effect.void;
-        }),
-      openExternal: openLink,
-    },
-    telegramApp: {
-      createLink: () =>
-        Effect.suspend(() => {
-          const hostId = readHostId();
-          if (!hostId)
-            return Effect.fail(
-              new MessagingOperationFailed({
-                cause: new Error(sourceText("error.messaging.telegramRelayUnavailable")),
-              }),
-            );
-          return centralAuth.createTelegramLink(hostId).pipe(
-            Effect.mapError(({ cause }) => {
-              const notConfigured =
-                cause instanceof Error && "code" in cause && cause.code === "telegram_not_configured";
-              return new MessagingOperationFailed({
-                cause: notConfigured ? new Error(sourceText("error.messaging.telegramServiceUnavailable")) : cause,
-              });
-            }),
-          );
-        }),
-      unlink: (chatId) =>
-        Effect.suspend(() => {
-          const hostId = readHostId();
-          return hostId
-            ? centralAuth
-                .unlinkTelegramChat(hostId, chatId)
-                .pipe(Effect.mapError((error) => new MessagingOperationFailed({ cause: error.cause })))
-            : Effect.void;
-        }),
-      openExternal: openLink,
-    },
-  });
-  void runCauseEffect(messaging.start()).catch((error) =>
-    logger.warn("Messaging connections did not start.", toLogValue(error)),
-  );
-  teardown.push(TEARDOWN_ORDER.messaging, "the messaging connections", () => Effect.runPromise(messaging.stop()));
-  if (developmentSlackCallbackPort > 0) {
-    const callback = await startSlackDevCallbackServer(developmentSlackCallbackPort, async (nonce, grant) => {
-      const received = await runCauseEffect(messaging.completeSlackWorkspace(nonce, grant));
-      if (received) app.focus({ steal: true });
-      return received;
-    });
-    teardown.push(TEARDOWN_ORDER.signalIngress, "the Slack development callback", () => callback.close());
-  }
-  return { messaging, signalIngress };
 }
 
 export async function createApplicationServices({
@@ -2757,6 +2534,7 @@ export async function createApplicationServices({
   );
   const { messaging, signalIngress } = await createMessagingServices({
     teardown,
+    logger,
     secretCipher,
     centralAuth,
     accountSession: localServerChild ? localServerMarketplace : centralAuth,
