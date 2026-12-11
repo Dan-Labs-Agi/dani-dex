@@ -50,11 +50,7 @@ import {
   type RemoteSession,
   type RemoteSessionTicket,
 } from "@openbot/contracts/remote-control-plane";
-import { isBoolean, isDynamicRecord, isNumber, isString } from "@openbot/contracts/runtime-values";
-import {
-  GITHUB_REPOSITORY_NAME_PATTERN,
-  type GitHubRouteRepository,
-} from "@openbot/contracts/signal-protocol/github-route";
+import { isDynamicRecord, isNumber, isString } from "@openbot/contracts/runtime-values";
 import { TELEGRAM_LINK_CODE_PATTERN } from "@openbot/contracts/signal-protocol/telegram-route";
 import {
   REMOTE_TICKET_AUDIENCE,
@@ -88,8 +84,8 @@ import {
   decodeRemoteInvites,
   decodeRemoteMembers,
   decodeSessionResponse,
-  decodeTicketResponse,
   decodeTeamInviteEmailReceipt,
+  decodeTicketResponse,
   decodeVoid,
   type RegisteredRemoteHost,
   type RemoteHostSummary,
@@ -98,6 +94,7 @@ import {
   type RemoteMemberRecord,
 } from "./central-auth-records";
 import { awaitCompanySignIn, type CompanySignInBrowser, CompanySignInBrowserError } from "./company-sign-in-browser";
+import { decodeGitHubRouteTicket, type GitHubRouteTicket } from "./github-route-ticket";
 import type { NotificationRelayRequest } from "./push-notifications";
 import type { WatchWidgetPush } from "./watch-widget-push";
 
@@ -3139,40 +3136,4 @@ function restoreMobileConnectLink(value: unknown): StoredMobileConnectLink | nul
   if (!isMobileConnectHostBinding(host) || !isString(token) || !MOBILE_CONNECT_LINK_TOKEN.test(token)) return null;
   if (!isNumber(createdAt) || !Number.isFinite(createdAt)) return null;
   return { host: { hostId: host.hostId, fingerprint: host.fingerprint }, token, createdAt };
-}
-
-export interface GitHubRouteTicketRepository extends GitHubRouteRepository {
-  fullName: string;
-  events: boolean;
-}
-
-export interface GitHubRouteTicket {
-  ticket: string;
-  repositories: GitHubRouteTicketRepository[];
-}
-
-function decodeGitHubRouteTicket(value: unknown): GitHubRouteTicket {
-  const record = decodeRecord(value, "GitHub route");
-  const repositories = record.repositories;
-  if (!Array.isArray(repositories)) throw new Error("The GitHub route has no repository list.");
-  return {
-    ticket: requiredString(record, "ticket"),
-    repositories: repositories.map((repository) => {
-      if (
-        !isDynamicRecord(repository) ||
-        !isNumber(repository.id) ||
-        !isNumber(repository.installationId) ||
-        !isString(repository.fullName) ||
-        !GITHUB_REPOSITORY_NAME_PATTERN.test(repository.fullName) ||
-        !isBoolean(repository.events)
-      )
-        throw new Error("The GitHub route has an invalid repository.");
-      return {
-        id: repository.id,
-        installationId: repository.installationId,
-        fullName: repository.fullName,
-        events: repository.events,
-      };
-    }),
-  };
 }

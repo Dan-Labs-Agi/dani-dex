@@ -2,7 +2,7 @@ import type { GitHubDeliveryStatus } from "@openbot/contracts/signal-protocol/gi
 import { Effect, Result } from "effect";
 import type { WorkflowsHandle } from "../backend/workflows/workflows";
 import type { CentralAuthOperationError } from "./central-auth-effects";
-import type { GitHubRouteTicket, GitHubRouteTicketRepository } from "./central-auth-manager";
+import type { GitHubRouteTicket, GitHubRouteTicketRepository } from "./github-route-ticket";
 import { RemoteWorkflowError, toRemoteWorkflowError } from "./remote-service-effects";
 import type { GitHubIngressDelivery, GitHubIngressHandler, SignalIngress } from "./signal-ingress";
 
