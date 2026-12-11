@@ -1,8 +1,9 @@
 import { mkdir, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import type { TeachStep } from "@openbot/contracts/ipc";
-import type { TeachTraceStore } from "./teach-trace-store";
-import { type DriverCall, captureWindowFrame, driverReplayPort } from "./teach-desktop-port";
+import type { TeachSnapshot, TeachStep } from "@openbot/contracts/ipc";
+import { SECRET_PLACEHOLDER, type TeachTraceStore } from "./teach-trace-store";
+import { type DriverCall, captureWindowFrame, driverReplayPort, screenshotIn, windowAddress } from "./teach-desktop-port";
+import { snapshotFrom, verifyStep } from "./teach-step-verify";
 import type { DesktopWindow } from "./teach-desktop-executor";
 
 /** A frame is a small picture of the window. Anything larger than this is not a frame. */
@@ -80,5 +81,57 @@ export function stepFrameRecorder(options: FrameRecorderOptions): (traceId: stri
     const window = await port.findWindow(step.app, step.window).catch(() => null);
     if (!window) return;
     await recordStepFrame(options, traceId, window).catch(() => null);
+  };
+}
+
+/**
+ * The recorder that also writes down what the agent saw: one read of the window after the step gives the element
+ * list, the visible text and the picture, all from the same moment, and the read before it is what the step is
+ * measured against. A step nothing was read after keeps no evidence and is not verified.
+ */
+export function stepEvidenceRecorder(options: FrameRecorderOptions): (traceId: string, step: TeachStep) => Promise<void> {
+  const port = driverReplayPort(options.call);
+  const last = new Map<string, TeachSnapshot>();
+  return async (traceId, step) => {
+    if (!step.app && !step.window) return;
+    const window = await port.findWindow(step.app, step.window).catch(() => null);
+    if (!window) return;
+    const found = windowAddress(window.id);
+    if (!found) return;
+    const answer = await options.call("get_window_state", {
+      pid: found.pid,
+      window_id: found.windowId,
+      tree_format: "elements",
+      max_elements: 2000,
+      timeout_ms: 5000,
+    });
+    const snapshot = snapshotFrom(answer, Date.now());
+    if (!snapshot) return;
+    const trace = await options.store.get(traceId).catch(() => null);
+    const recorded = trace?.steps[trace.steps.length - 1];
+    if (!recorded) return;
+    const png = screenshotIn(answer);
+    if (png) {
+      const path = await options.frames.save(traceId, recorded.index, png).catch(() => null);
+      if (path) snapshot.screenshot = path;
+    }
+    const before = last.get(window.id) ?? null;
+    const verification = verifyStep({
+      action: recorded.action,
+      ...(recorded.target ? { target: recorded.target } : {}),
+      ...(recorded.value !== undefined && recorded.value !== SECRET_PLACEHOLDER ? { value: recorded.value } : {}),
+      before,
+      after: snapshot,
+      now: snapshot.at,
+    });
+    last.set(window.id, snapshot);
+    await options.store
+      .attachEvidence(traceId, recorded.index, {
+        snapshot,
+        verification,
+        outcome: verification.verified ? "success" : "failed",
+        ...(snapshot.screenshot ? { screenshot: snapshot.screenshot } : {}),
+      })
+      .catch(() => null);
   };
 }

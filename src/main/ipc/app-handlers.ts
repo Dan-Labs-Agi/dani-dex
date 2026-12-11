@@ -150,7 +150,7 @@ import type { StartupTiming } from "../startup-timing";
 import type { TraceFile } from "../trace-file";
 import { previewSkillRoute } from "../../backend/agent/skill-router-preview";
 import { InputTapService } from "../input-tap-service";
-import { stepFrameRecorder } from "../../backend/teach-frames";
+import { stepEvidenceRecorder } from "../../backend/teach-frames";
 import { teachFrames, teachTraces } from "../teach-traces";
 import { homeSkillRoot, listHomeSkills } from "../../backend/home-skills";
 import { teachSkillDraft } from "../../backend/teach-skill-draft";
@@ -235,7 +235,7 @@ export function appIpcHandlers({
 }: AppIpcDependencies): Pick<IpcGroupHandlers, "app" | "maintenance"> {
   // Every recorded step gets its window's picture, taken right after the step through the Computer Use driver.
   tapFrame = computerUseCall
-    ? stepFrameRecorder({ call: computerUseCall, frames: teachFrames(), store: teachTraces() })
+    ? stepEvidenceRecorder({ call: computerUseCall, frames: teachFrames(), store: teachTraces() })
     : null;
   tapService = null;
   return {

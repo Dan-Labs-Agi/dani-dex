@@ -1,11 +1,23 @@
 import { randomUUID } from "node:crypto";
 import { mkdir, readdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import type { TeachStep, TeachStepInput, TeachTrace, TeachTraceSummary } from "@openbot/contracts/ipc";
+import type {
+  TeachElement,
+  TeachSnapshot,
+  TeachStep,
+  TeachStepInput,
+  TeachStepOutcome,
+  TeachTrace,
+  TeachTraceSummary,
+  TeachVerification,
+} from "@openbot/contracts/ipc";
 
 export const MAX_TEACH_STEPS = 500;
 export const MAX_TEACH_TRACES = 100;
 const MAX_VALUE_CHARS = 500;
+const MAX_SNAPSHOT_ELEMENTS = 400;
+const MAX_SCREEN_LINES = 400;
+const MAX_INSTRUCTION_CHARS = 2000;
 const MAX_TEXT_CHARS = 200;
 export const SECRET_PLACEHOLDER = "{{secret}}";
 
@@ -24,6 +36,55 @@ export function looksSecret(step: TeachStepInput): boolean {
 
 function clip(text: string | undefined, max: number): string | undefined {
   return text === undefined ? undefined : text.slice(0, max);
+}
+
+/** A field whose name says it holds a secret has its own text dropped from the snapshot as well as from the step. */
+function secretElement(element: TeachElement): boolean {
+  if (/password|secure/iu.test(element.role)) return true;
+  return SECRET_WORDS.test(element.label);
+}
+
+function cleanSnapshot(snapshot: TeachSnapshot | undefined): TeachSnapshot | undefined {
+  if (!snapshot) return undefined;
+  const elements: TeachElement[] = [];
+  for (const element of snapshot.elements.slice(0, MAX_SNAPSHOT_ELEMENTS)) {
+    const clean: TeachElement = {
+      id: element.id.slice(0, 120),
+      role: element.role.slice(0, 60),
+      label: secretElement(element) ? "" : element.label.slice(0, MAX_TEXT_CHARS),
+    };
+    if (element.frame) clean.frame = element.frame;
+    if (element.screenshotFrame) clean.screenshotFrame = element.screenshotFrame;
+    if (element.frameScale !== undefined) clean.frameScale = element.frameScale;
+    if (element.enabled !== undefined) clean.enabled = element.enabled;
+    if (element.visible !== undefined) clean.visible = element.visible;
+    elements.push(clean);
+  }
+  const text: string[] = [];
+  for (const line of snapshot.screenText.slice(0, MAX_SCREEN_LINES)) {
+    const clipped = line.slice(0, MAX_TEXT_CHARS);
+    if (SECRET_WORDS.test(clipped)) continue;
+    text.push(clipped);
+  }
+  const cleaned: TeachSnapshot = { at: snapshot.at, elements, screenText: text };
+  if (snapshot.app) cleaned.app = snapshot.app.slice(0, MAX_TEXT_CHARS);
+  if (snapshot.window) cleaned.window = snapshot.window.slice(0, MAX_TEXT_CHARS);
+  if (snapshot.url) cleaned.url = snapshot.url.slice(0, MAX_VALUE_CHARS);
+  if (snapshot.width !== undefined) cleaned.width = snapshot.width;
+  if (snapshot.height !== undefined) cleaned.height = snapshot.height;
+  if (snapshot.screenshot) cleaned.screenshot = snapshot.screenshot.slice(0, MAX_TEXT_CHARS * 4);
+  return cleaned;
+}
+
+function cleanVerification(verification: TeachVerification | undefined): TeachVerification | undefined {
+  if (!verification) return undefined;
+  return {
+    verified: verification.verified,
+    method: verification.method,
+    ...(verification.observed ? { observed: verification.observed.slice(0, MAX_VALUE_CHARS) } : {}),
+    ...(verification.evidenceStep !== undefined ? { evidenceStep: verification.evidenceStep } : {}),
+    at: verification.at,
+  };
 }
 
 function clean(input: TeachStepInput, index: number, at: number): TeachStep {
@@ -46,6 +107,13 @@ function clean(input: TeachStepInput, index: number, at: number): TeachStep {
   if (masked) step.masked = true;
   if (input.note) step.note = clip(input.note, MAX_VALUE_CHARS) as string;
   if (input.screenshot) step.screenshot = input.screenshot;
+  const snapshot = cleanSnapshot(input.snapshot);
+  if (snapshot) step.snapshot = snapshot;
+  const verification = cleanVerification(input.verification);
+  if (verification) step.verification = verification;
+  if (input.outcome) step.outcome = input.outcome;
+  if (input.retryOf !== undefined) step.retryOf = input.retryOf;
+  if (input.producedBy) step.producedBy = input.producedBy.slice(0, 120);
   return step;
 }
 
@@ -57,7 +125,7 @@ export class TeachTraceStore {
     this.#directory = directory;
   }
 
-  async start(name: string, app?: string): Promise<TeachTrace> {
+  async start(name: string, app?: string, instruction?: string): Promise<TeachTrace> {
     const trimmed = name.trim();
     if (trimmed === "") throw new Error("A name is required.");
     if ((await this.list()).length >= MAX_TEACH_TRACES) throw new Error("Too many recorded workflows. Delete one first.");
@@ -67,6 +135,8 @@ export class TeachTraceStore {
       ...(app?.trim() ? { app: app.trim().slice(0, MAX_TEXT_CHARS) } : {}),
       status: "recording",
       startedAt: Date.now(),
+      instruction: (instruction?.trim() || trimmed).slice(0, MAX_INSTRUCTION_CHARS),
+      producedBy: "human",
       steps: [],
     };
     await this.#write(trace);
@@ -92,11 +162,39 @@ export class TeachTraceStore {
     return trace;
   }
 
+  /**
+   * Puts what the window looked like after a step, and what that proves, on the step. The picture and the element
+   * list come from one read, so the record never pairs a picture with an element list from another moment.
+   */
+  async attachEvidence(
+    id: string,
+    index: number,
+    evidence: {
+      snapshot: TeachSnapshot;
+      verification?: TeachVerification;
+      outcome?: TeachStepOutcome;
+      screenshot?: string;
+    },
+  ): Promise<TeachTrace> {
+    const trace = await this.get(id);
+    const step = trace.steps.find((candidate) => candidate.index === index);
+    if (!step) throw new Error("That step does not exist.");
+    const snapshot = cleanSnapshot(evidence.snapshot);
+    if (snapshot) step.snapshot = snapshot;
+    const verification = cleanVerification(evidence.verification);
+    if (verification) step.verification = verification;
+    if (evidence.outcome) step.outcome = evidence.outcome;
+    if (evidence.screenshot) step.screenshot = evidence.screenshot.slice(0, MAX_TEXT_CHARS * 4);
+    await this.#write(trace);
+    return trace;
+  }
+
   async stop(id: string): Promise<TeachTrace> {
     const trace = await this.get(id);
     if (trace.status === "recording") {
       trace.status = "ready";
       trace.stoppedAt = Date.now();
+      trace.sessionOutcome = trace.steps.length > 0 ? "completed" : "abandoned";
       await this.#write(trace);
     }
     return trace;

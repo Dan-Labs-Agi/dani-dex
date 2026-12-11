@@ -55,3 +55,40 @@ describe("TeachTraceStore", () => {
     expect(await s.list()).toEqual([]);
   });
 });
+
+describe("TeachTraceStore evidence", () => {
+  it("keeps the element list and the visible text, and drops a secret field's own text", async () => {
+    const root = await mkdtemp(join(tmpdir(), "teach-evidence-"));
+    const s = new TeachTraceStore(root);
+    const trace = await s.start("Check a guest in", "Any PMS");
+    expect(trace.instruction).toBe("Check a guest in");
+    await s.append(trace.id, { action: "type", target: { label: "Guest name" }, value: "Ada Lovelace" });
+    const saved = await s.get(trace.id);
+    const step = saved.steps[0];
+    if (!step) throw new Error("no step");
+    const updated = await s.attachEvidence(trace.id, step.index, {
+      snapshot: {
+        at: 10,
+        app: "Any PMS",
+        elements: [
+          { id: "e1", role: "textbox", label: "Ada Lovelace", frame: [0, 0, 100, 20], enabled: true },
+          { id: "e2", role: "password text", label: "hunter2" },
+        ],
+        screenText: ["Ada Lovelace", "Password"],
+      },
+      verification: { verified: true, method: "value_read", observed: "The field now reads Ada Lovelace.", at: 10 },
+      outcome: "success",
+    });
+    const recorded = updated.steps[0];
+    expect(recorded?.snapshot?.elements).toHaveLength(2);
+    expect(recorded?.snapshot?.elements[0]?.label).toBe("Ada Lovelace");
+    expect(recorded?.snapshot?.elements[1]?.label).toBe("");
+    expect(recorded?.snapshot?.screenText).toEqual(["Ada Lovelace"]);
+    expect(recorded?.verification?.verified).toBe(true);
+    expect(recorded?.outcome).toBe("success");
+    const onDisk = await readFile(join(root, `${trace.id}.json`), "utf8");
+    expect(onDisk).not.toContain("hunter2");
+    const stopped = await s.stop(trace.id);
+    expect(stopped.sessionOutcome).toBe("completed");
+  });
+});
