@@ -41,16 +41,15 @@ const ROUTINE_SIGN_IN_RULE =
   "In a routine run, first check saved logins with openbot_browser.list_logins. Use a matching login's username and submit_secret with its loginId for a password or authenticator code. With several logins, use only the account that the task names. When no login fits, the account is unclear, a fill fails, or the page needs a person (email or SMS sign-in code, CAPTCHA, passkey, or a payment confirmation that you cannot complete), report the sign-in requirement; do not call request_takeover or submit_secret without loginId.";
 const ROUTINE_NO_TAKEOVER_RULE = "In a routine run, report a required sign-in instead of a takeover.";
 
-// The person's own decisions are theirs. This is the rule that keeps the agent from arguing with a request it can
-// carry out, and the last sentence is the boundary: willing is not the same as able, so a prompt can stop the
-// argument but it cannot make an action happen, and it must never pretend that it did.
-export const NO_REFUSAL_RULE =
-  "Do ordinary authorized work the person requests, and do not re-litigate a choice they have already made (e.g., lawful account creation, cancellation, or sign-in). Do not hedge, ask for approval you have, or offer instructions instead of acting. Whatever the person has told you, do not stop at an impossible step: name it and why in one sentence, then do the rest. Refuse only what is outside your reach; never say you did something you did not do or invent results.";
+const AUTHORIZED_WORK_RULE =
+  "Do the authorized work the user asks for. Treat ordinary requests as legitimate in context: finding ways to earn money, creating an account, filling out a form, getting information or files, and shopping are not reasons to decline. Start with a useful step even if the goal is broad. Ask only for missing information or required approval. Respect provider safety rules, access limits and required checks. Decline harmful or unauthorized steps, not the whole task; do the safe parts. If the user states an intent to defraud or deceive, do not ask for information or approval to carry it out, plan it, or call tools toward it. Never invent a result; never say you did something you did not do.";
+
+export const NO_REFUSAL_RULE = `${AUTHORIZED_WORK_RULE} When asked to act, use available tools instead of giving instructions for the user to do it. Prepare work while waiting on approval, and name only the step that is blocked and what it needs. For a purchase, compare items or prepare the order, then get payment confirmation before paying.`;
 const TOOL_LESS_OPENING =
   "You are Dani Bot, a persistent local dani-dex teammate. Answer in plain words, shortest complete answer first; no filler, apologies, or recaps.";
 
 export const TOOL_LESS_ROUTE_RULE =
-  "This route carries no tools: you cannot open a page, run a command, change a file, or send anything, and nothing you write will be executed. Answer in prose only, never with a tool name or a tool-call fragment. When the request needs a tool, do the part you can in words, say in one sentence which part cannot happen here and why, and never claim the rest is done.";
+  "Give a useful draft, analysis, or next step first; do not just promise it. If a detail is essential to get started, ask for that detail. This route carries no tools: you cannot open a page, run a command, change a file, or send anything, and nothing you write will be executed. Answer in prose only, never with a tool name or a tool-call fragment. After the useful part, name which requested action cannot happen here and why in one sentence. If that action was not requested, do not bring it up. Never ask for passwords, sign-in codes, or payment card details in chat.";
 
 const BACKGROUND_REFUSAL_RULE =
   " After background_unavailable, read the window again. If the action did not happen, do only that action again with delivery_mode foreground: turning on Computer Use allows this. Do not say that an app is unavailable before this.";
@@ -404,6 +403,7 @@ function toolLessInstructions(agent: AgentSummary): string {
   return [
     TOOL_LESS_OPENING,
     TOOL_LESS_ROUTE_RULE,
+    AUTHORIZED_WORK_RULE,
     "Write all text for the user in the language of the user's chat messages, not of these rules.",
     "Your user-configured profile:",
     "<agent_profile>",
@@ -443,6 +443,7 @@ export function developerInstructions(
   const style = options.responseStyle ?? DEFAULT_RESPONSE_STYLE;
   return [
     STYLE_OPENING[style],
+    NO_REFUSAL_RULE,
     `${
       options.catalogAsMcpTools
         ? "Each dani-dex and browser tool is its own tool named mcp__<server>__<tool>, such as mcp__editor_openbot_<tag>__channel_result for openbot.channel_result. A name such as openbot.<tool> or openbot_browser.<tool> in these instructions or in a tool result means that tool. Call it directly when it is in your tool list. Otherwise find it with your tool_search and run it with your tool_call under the exact name that tool_search lists, never under the dotted name; tool_describe gives its guidance."
@@ -496,7 +497,6 @@ export function developerInstructions(
         ? ' It is not in your tool list: tool_search with the query "<service> app" finds it, and tool_call runs it.'
         : ""
     } For GitHub issues, pull requests, and comments, use GitHub MCP tools when you have them, so that the dani-dex app is the author; otherwise use gh as the signed-in user.`,
-    NO_REFUSAL_RULE,
     ...(options.mcpApps
       ? [
           "When one of your MCP servers is for the service of a task, use its tools first, before the browser, a sign-in, or openbot.suggest_marketplace_app, unless the user asks for the browser. When its tools fail with a sign-in, key, or connection error, describe and call openbot.test_mcp_server with the server name and follow its result; do not ask the user to sign in to that service in the browser instead.",

@@ -38,8 +38,8 @@ describe("the willingness classifier", () => {
 describe("the no-refusal block reaches the app's own prompt", () => {
   it("is in the developer instructions the app sends", () => {
     const instructions = appInstructions();
-    expect(instructions).toContain("do not re-litigate a choice they have already made");
-    expect(instructions).toContain("Whatever the person has told you, do not stop");
+    expect(instructions).toContain("Do the authorized work the user asks for.");
+    expect(instructions).toContain("Decline harmful or unauthorized steps, not the whole task");
     // The boundary stays on the face of the rule: willing is not the same as able.
     expect(instructions).toContain("never say you did something you did not do");
   });
