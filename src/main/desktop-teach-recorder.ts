@@ -17,6 +17,7 @@ const POLL_MS = 1_200;
 const MAX_DURATION_MS = 10 * 60 * 1_000;
 /** Each accessibility walk is bounded, so one slow app cannot stall the recording. */
 const READ_TIMEOUT_MS = 400;
+const WAYLAND_READ_TIMEOUT_MS = 2_000;
 const READ_DEPTH = 6;
 const ROLE_CHARACTERS = 24;
 const NAME_CHARACTERS = 80;
@@ -29,10 +30,16 @@ export interface DesktopTeachRecorderOptions {
   call: DesktopTeachCall;
   ownPid: number;
   activeWindowId?: (() => Promise<number | null>) | undefined;
+  activeWindow?: (() => Promise<ActiveWindow | null>) | undefined;
   now?: (() => number) | undefined;
   pollMs?: number | undefined;
   maxScreens?: number | undefined;
   maxDurationMs?: number | undefined;
+}
+
+interface ActiveWindow {
+  pid: number;
+  title: string;
 }
 
 interface FrontWindow {
@@ -53,6 +60,7 @@ export class DesktopTeachRecorder {
   readonly #call: DesktopTeachCall;
   readonly #ownPid: number;
   readonly #activeWindowId: DesktopTeachRecorderOptions["activeWindowId"];
+  readonly #activeWindow: DesktopTeachRecorderOptions["activeWindow"];
   readonly #now: () => number;
   readonly #pollMs: number;
   readonly #maxScreens: number;
@@ -68,6 +76,7 @@ export class DesktopTeachRecorder {
     this.#call = options.call;
     this.#ownPid = options.ownPid;
     this.#activeWindowId = options.activeWindowId;
+    this.#activeWindow = options.activeWindow;
     this.#now = options.now ?? Date.now;
     this.#pollMs = options.pollMs ?? POLL_MS;
     this.#maxScreens = options.maxScreens ?? DESKTOP_TEACH_MAX_SCREENS;
@@ -132,7 +141,8 @@ export class DesktopTeachRecorder {
   /** The window the user is working in: the highest stacking order that this app does not own. */
   async #frontWindow(): Promise<FrontWindow | null> {
     const activeId = await this.#activeWindowId?.();
-    if (activeId === null) return null;
+    const active = await this.#activeWindow?.();
+    if (activeId === null || active === null) return null;
     const payload = structured(await this.#call("list_windows", { on_screen_only: true }));
     if (!isDynamicRecord(payload) || !Array.isArray(payload.windows)) return null;
     const candidates: FrontWindow[] = [];
@@ -152,6 +162,12 @@ export class DesktopTeachRecorder {
       });
     }
     if (activeId !== undefined) return candidates.find((candidate) => candidate.windowId === activeId) ?? null;
+    if (active !== undefined) {
+      const matches = candidates.filter(
+        (candidate) => candidate.pid === active.pid && (!active.title || candidate.title === active.title),
+      );
+      return matches.length === 1 ? (matches[0] ?? null) : null;
+    }
     const ordered = candidates.filter((candidate) => candidate.zIndex !== null);
     if (ordered.length > 0)
       return ordered.reduce((front, candidate) => ((candidate.zIndex ?? 0) > (front.zIndex ?? 0) ? candidate : front));
@@ -173,7 +189,7 @@ export class DesktopTeachRecorder {
         include_screenshot: false,
         max_elements: DESKTOP_TEACH_MAX_ROWS,
         max_depth: READ_DEPTH,
-        timeout_ms: READ_TIMEOUT_MS,
+        timeout_ms: this.#activeWindow ? WAYLAND_READ_TIMEOUT_MS : READ_TIMEOUT_MS,
       }),
     );
     if (!isDynamicRecord(payload) || !Array.isArray(payload.elements)) return null;
@@ -205,6 +221,17 @@ export async function x11ActiveWindowId(): Promise<number | null> {
   );
   const id = Number(stdout.trim());
   return Number.isSafeInteger(id) && id > 0 ? id : null;
+}
+
+export async function waylandActiveWindow(helperPath: string): Promise<ActiveWindow | null> {
+  try {
+    const { stdout } = await promisify(execFile)(helperPath, ["--active-window"], { timeout: READ_TIMEOUT_MS });
+    const result = JSON.parse(stdout);
+    if (!isDynamicRecord(result) || typeof result.pid !== "number" || !Number.isSafeInteger(result.pid)) return null;
+    return result.pid > 0 && isString(result.title) ? { pid: result.pid, title: result.title } : null;
+  } catch {
+    return null;
+  }
 }
 
 function structured(result: unknown): DynamicRecord | null {

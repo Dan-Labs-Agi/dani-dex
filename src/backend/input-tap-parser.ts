@@ -1,6 +1,8 @@
 import type { TeachStepInput } from "@openbot/contracts/ipc";
 import { isDynamicRecord } from "@openbot/contracts/runtime-values";
 
+type TapContext = { app?: string; window?: string; role?: string; label?: string };
+
 /** One line of the helper's output, checked. Anything else is dropped. */
 export type InputTapEvent =
   | { t: "ready" }
@@ -17,7 +19,7 @@ export type InputTapEvent =
       window?: string;
     }
   | { t: "key"; key: "Enter" | "Tab" | "Escape" }
-  | { t: "text"; secure: boolean }
+  | { t: "text"; secure: boolean; context?: TapContext }
   | { t: "scroll"; dy: number; app?: string; window?: string };
 
 const text = (value: unknown): string | undefined => (typeof value === "string" ? value : undefined);
@@ -54,8 +56,14 @@ export function parseInputTapLine(line: string): InputTapEvent | null {
       return record.key === "Enter" || record.key === "Tab" || record.key === "Escape"
         ? { t: "key", key: record.key }
         : null;
-    case "text":
-      return { t: "text", secure: record.secure === true };
+    case "text": {
+      const context: TapContext = {};
+      for (const key of ["role", "label", "app", "window"] as const) {
+        const field = text(record[key]);
+        if (field !== undefined) context[key] = field;
+      }
+      return { t: "text", secure: record.secure === true, ...(Object.keys(context).length > 0 ? { context } : {}) };
+    }
     case "scroll":
       return typeof record.dy === "number"
         ? {
@@ -78,7 +86,7 @@ const SCROLL_QUIET_MS = 600;
  */
 export class InputTapSteps {
   #lastClick: Extract<InputTapEvent, { t: "click" }> | null = null;
-  #typed = false;
+  #typed: string | null = null;
   #scroll: (Extract<InputTapEvent, { t: "scroll" }> & { at: number }) | null = null;
 
   /** Steps ready to store for one event. Scroll steps are held until a different event or `flush`. */
@@ -88,7 +96,7 @@ export class InputTapSteps {
     switch (event.t) {
       case "click": {
         this.#lastClick = event;
-        this.#typed = false;
+        this.#typed = null;
         const target: NonNullable<TeachStepInput["target"]> = {};
         if (event.role) target.role = event.role;
         if (event.label) target.label = event.label;
@@ -104,17 +112,18 @@ export class InputTapSteps {
         break;
       }
       case "text": {
-        if (this.#typed) break;
-        this.#typed = true;
-        const click = this.#lastClick;
+        const field = event.context ?? this.#lastClick;
+        const fingerprint = JSON.stringify([field?.app, field?.window, field?.role, field?.label]);
+        if (this.#typed === fingerprint) break;
+        this.#typed = fingerprint;
         steps.push({
           action: "type",
-          ...(click?.app ? { app: click.app } : {}),
-          ...(click?.window ? { window: click.window } : {}),
-          target: { ...(click?.role ? { role: click.role } : {}), ...(click?.label ? { label: click.label } : {}) },
+          ...(field?.app ? { app: field.app } : {}),
+          ...(field?.window ? { window: field.window } : {}),
+          target: { ...(field?.role ? { role: field.role } : {}), ...(field?.label ? { label: field.label } : {}) },
           // The helper never sends what was typed. The store replaces a secure field's value with a placeholder.
           ...(event.secure
-            ? { value: "", target: { role: "AXSecureTextField", ...(click?.label ? { label: click.label } : {}) } }
+            ? { value: "", target: { role: "AXSecureTextField", ...(field?.label ? { label: field.label } : {}) } }
             : {}),
         });
         break;
@@ -126,7 +135,7 @@ export class InputTapSteps {
           ...(this.#lastClick?.app ? { app: this.#lastClick.app } : {}),
           ...(this.#lastClick?.window ? { window: this.#lastClick.window } : {}),
         });
-        this.#typed = false;
+        this.#typed = null;
         break;
       case "scroll":
         if (
