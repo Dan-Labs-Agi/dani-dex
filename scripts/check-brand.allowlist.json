@@ -205,8 +205,8 @@
       "reason": "The application identifier and its derived names are load-bearing (update feed, safeStorage); a rename needs an approved migration plan."
     },
     "marketplace/production-catalog/catalog.json": {
-      "allowed": 56,
-      "reason": "Catalog copy carries retired brand mentions; the marketplace content sweep is pending."
+      "allowed": 63,
+      "reason": "Catalog copy carries retired brand mentions; the marketplace content sweep is pending. The count grew by seven with the seven GTM Skills added on this branch, because every catalog entry names its source with the same provider value the build maps to our own license, and that value cannot change without a catalog migration."
     },
     "marketplace/production-catalog/skills/account-brief/SKILL.md": {
       "allowed": 1,
