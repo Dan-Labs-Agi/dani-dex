@@ -110,6 +110,11 @@ What must be true before the form opens:
 - Receipt route known: confirmation email, confirmation page, or a ticket number.
 - The founder-only questions identified, so you can leave them blank and ask once.
 
+Before you park a form, read [references/08-where-applications-die.md](references/08-where-applications-die.md).
+Most applications that never got filed died on one of nine causes: registered with no artifact, held
+on a founder answer, human-written text required, scope mismatch, an unapproved spend, a closed
+window, a draft never sent, no real route, or a deadline that passed while blocked.
+
 ## Step 6: file
 
 - One sitting. Half-finished forms are the main source of phantom applications.
@@ -174,3 +179,5 @@ tabs. Then log and report.
 - [05-follow-up.md](references/05-follow-up.md): timing, wording, the point to stop.
 - [06-founder-decisions.md](references/06-founder-decisions.md): what belongs to him and how to ask.
 - [07-record.md](references/07-record.md): what this method produced, what failed, and why.
+- [08-where-applications-die.md](references/08-where-applications-die.md): the nine ways an
+  application dies before it is filed, and the check that prevents most of them.
