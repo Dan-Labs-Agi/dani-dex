@@ -1,3 +1,5 @@
+import { type DynamicRecord, isBoolean, isDynamicRecord, isNumber, isOneOf, isString } from "./runtime-values";
+
 /** One thing the user did while teaching a workflow, in terms any app can answer to. */
 export type TeachAction =
   | "click"
@@ -95,4 +97,64 @@ export interface TeachCaptureStatus {
 export interface TeachSkillDraft {
   slug: string;
   markdown: string;
+}
+
+const TEACH_ACTIONS: readonly TeachAction[] = [
+  "click",
+  "double_click",
+  "type",
+  "key",
+  "scroll",
+  "select",
+  "navigate",
+  "wait",
+  "note",
+];
+
+function isTeachTarget(value: unknown): value is TeachTarget {
+  return (
+    isDynamicRecord(value) &&
+    [value.role, value.label, value.text, value.selector].every((field) => field === undefined || isString(field)) &&
+    [value.x, value.y].every((field) => field === undefined || isNumber(field))
+  );
+}
+
+function isTeachStep(value: unknown): value is TeachStep {
+  return (
+    isDynamicRecord(value) &&
+    isNumber(value.index) &&
+    isNumber(value.at) &&
+    isOneOf(TEACH_ACTIONS, value.action) &&
+    [value.app, value.window, value.value, value.note, value.screenshot].every(
+      (field) => field === undefined || isString(field),
+    ) &&
+    (value.target === undefined || isTeachTarget(value.target)) &&
+    (value.masked === undefined || isBoolean(value.masked))
+  );
+}
+
+function hasTeachTraceHeader(
+  value: DynamicRecord,
+): value is DynamicRecord & Pick<TeachTrace, "id" | "name" | "app" | "status" | "startedAt"> {
+  return (
+    isString(value.id) &&
+    isString(value.name) &&
+    (value.app === undefined || isString(value.app)) &&
+    (value.status === "recording" || value.status === "ready") &&
+    isNumber(value.startedAt)
+  );
+}
+
+export function isTeachTrace(value: unknown): value is TeachTrace {
+  return (
+    isDynamicRecord(value) &&
+    hasTeachTraceHeader(value) &&
+    (value.stoppedAt === undefined || isNumber(value.stoppedAt)) &&
+    Array.isArray(value.steps) &&
+    value.steps.every(isTeachStep)
+  );
+}
+
+export function isTeachTraceSummary(value: unknown): value is TeachTraceSummary {
+  return isDynamicRecord(value) && hasTeachTraceHeader(value) && isNumber(value.stepCount);
 }

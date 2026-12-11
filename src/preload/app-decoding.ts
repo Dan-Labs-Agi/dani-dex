@@ -107,6 +107,8 @@ import {
   isSpeechModelId,
   isSpeechSpeed,
   isSpeechVoice,
+  isTeachTrace,
+  isTeachTraceSummary,
   isVoiceLanguage,
   isVoiceModelId,
   isVoiceServerProbe,
@@ -144,8 +146,6 @@ import {
   type SpeechSettings,
   type TeachCaptureStatus,
   type TeachSkillDraft,
-  type TeachStep,
-  type TeachTarget,
   type TeachTrace,
   type TeachTraceSummary,
   UPDATE_PHASES,
@@ -393,67 +393,16 @@ export function decodeSkillRoutePreview(value: unknown): SkillRoutePreview {
   };
 }
 
-function isTeachTarget(value: unknown): value is TeachTarget {
-  return (
-    isDynamicRecord(value) &&
-    [value.role, value.label, value.text, value.selector].every((field) => field === undefined || isString(field)) &&
-    [value.x, value.y].every((field) => field === undefined || isNumber(field))
-  );
-}
-
-const TEACH_ACTIONS = ["click", "double_click", "type", "key", "scroll", "select", "navigate", "wait", "note"] as const;
-
-function isTeachStep(value: unknown): value is TeachStep {
-  return (
-    isDynamicRecord(value) &&
-    isNumber(value.index) &&
-    isNumber(value.at) &&
-    isOneOf(TEACH_ACTIONS, value.action) &&
-    [value.app, value.window, value.value, value.note, value.screenshot].every(
-      (field) => field === undefined || isString(field),
-    ) &&
-    (value.target === undefined || isTeachTarget(value.target)) &&
-    (value.masked === undefined || isBoolean(value.masked))
-  );
-}
-
-function hasTeachTraceHeader(
-  value: DynamicRecord,
-): value is DynamicRecord & Pick<TeachTrace, "id" | "name" | "app" | "status" | "startedAt"> {
-  return (
-    isString(value.id) &&
-    isString(value.name) &&
-    (value.app === undefined || isString(value.app)) &&
-    (value.status === "recording" || value.status === "ready") &&
-    isNumber(value.startedAt)
-  );
-}
-
 export function decodeTeachTrace(value: unknown): TeachTrace {
-  const trace = decodeRecord(value, "recording");
-  if (!isTeachTrace(trace)) throw new Error("Invalid recording.");
-  return trace;
-}
-
-function isTeachTrace(trace: DynamicRecord): trace is DynamicRecord & TeachTrace {
-  return (
-    hasTeachTraceHeader(trace) &&
-    (trace.stoppedAt === undefined || isNumber(trace.stoppedAt)) &&
-    Array.isArray(trace.steps) &&
-    trace.steps.every(isTeachStep)
-  );
-}
-
-function isTeachTraceSummary(summary: DynamicRecord): summary is DynamicRecord & TeachTraceSummary {
-  return hasTeachTraceHeader(summary) && isNumber(summary.stepCount);
+  if (!isTeachTrace(value)) throw new Error("Invalid recording.");
+  return value;
 }
 
 export function decodeTeachTraceList(value: unknown): TeachTraceSummary[] {
   if (!Array.isArray(value)) throw new Error("Invalid recordings.");
   return value.map((item) => {
-    const summary = decodeRecord(item, "recording summary");
-    if (!isTeachTraceSummary(summary)) throw new Error("Invalid recording summary.");
-    return summary;
+    if (!isTeachTraceSummary(item)) throw new Error("Invalid recording summary.");
+    return item;
   });
 }
 
