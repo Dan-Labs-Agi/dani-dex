@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "catalogVersion": "v21",
+  "catalogVersion": "v27",
   "sources": {
     "openai": {
       "repository": "https://github.com/openai/skills",
@@ -1007,6 +1007,78 @@
     {
       "slug": "sales-renewals-and-expansion",
       "category": "productivity",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "cs-sales-to-cs-handoff",
+      "category": "productivity",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "cs-customer-onboarding-plan",
+      "category": "productivity",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "cs-account-health-scoring",
+      "category": "research",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "cs-executive-qbr-and-ebr",
+      "category": "documents",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "cs-churn-prevention-and-save",
+      "category": "productivity",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "cs-customer-advocacy-and-case-studies",
+      "category": "documents",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "am-strategic-account-planning",
+      "category": "documents",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "am-expansion-and-cross-sell",
+      "category": "productivity",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "am-escalation-and-crisis-response",
+      "category": "documents",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "revops-crm-architecture-and-stages",
+      "category": "productivity",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "revops-territory-quota-and-comp",
+      "category": "research",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "revops-win-loss-and-funnel-audit",
+      "category": "research",
       "source": "openbot",
       "featured": false
     }
