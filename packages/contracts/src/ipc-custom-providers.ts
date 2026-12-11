@@ -283,6 +283,25 @@ export function savedCustomModelId(
     : composedCustomModelId(endpointId, modelId);
 }
 
+/** The model id each Dani free route serves now. */
+const FREE_ROUTE_ENDPOINT_MODEL: Readonly<Record<string, string>> = {
+  "dani-free": "dani-free-auto",
+  "dani-free-cloud": "dani-auto-cloud",
+};
+
+/** Model ids earlier builds stored for those routes. */
+const FREE_ROUTE_LEGACY_MODEL_IDS: ReadonlySet<string> = new Set(["dani-auto", "dani-free-auto", "dani-auto-cloud"]);
+
+/**
+ * The id a stored Dani selection should be rewritten to. A selection saved before the two routes had distinct ids
+ * carries a legacy id; without this it reads as unlisted and the agent is moved to another provider.
+ */
+export function migratedFreeRouteModelId(endpointId: string, modelId: string): string | null {
+  const current = FREE_ROUTE_ENDPOINT_MODEL[endpointId];
+  if (!current || modelId === current || !FREE_ROUTE_LEGACY_MODEL_IDS.has(modelId)) return null;
+  return current;
+}
+
 export function isCustomProviderModelId(modelId: string, providerIds: ReadonlySet<string>): boolean {
   const separator = modelId.indexOf("/");
   return separator > 0 && providerIds.has(modelId.slice(0, separator));
