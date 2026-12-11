@@ -1,5 +1,6 @@
 // @vitest-environment node
 
+import { routeCarriesTools } from "@openbot/contracts/ipc";
 import { describe, expect, it } from "vitest";
 import {
   askHostedFreeChat,
@@ -381,5 +382,10 @@ describe("tools on the hosted route", () => {
     } finally {
       await proxy.close();
     }
+  });
+});
+describe("the route the app answers itself", () => {
+  it("carries tools on Dani and Hermes, because the proxy in front of it forwards them", () => {
+    for (const provider of ["dani", "hermes", "codex", null, undefined]) expect(routeCarriesTools(provider)).toBe(true);
   });
 });

@@ -1,7 +1,5 @@
 import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
 import type {
-  TeachSkillDraft,
-  TeachTraceSummary,
   CreateLocalSkillInput,
   InstalledSkill,
   LocalSkillRevisionInput,
@@ -9,6 +7,8 @@ import type {
   ReviseLocalSkillInput,
   SetEnabledSkillInput,
   SkillConversationEvent,
+  TeachSkillDraft,
+  TeachTraceSummary,
   UninstallSkillInput,
 } from "@openbot/contracts/ipc";
 import { GITHUB_SKILL_ID_MAX_LENGTH } from "@openbot/contracts/ipc";
@@ -38,15 +38,15 @@ const setSkillEnabledSchema = z
 const uninstallSkillSchema = z.object({ agentId: targetAgentId, skillId: installedSkillId }).strict();
 
 const workflowId = z.string().regex(/^[\da-f-]{36}$/u);
-export const draftWorkflowSkillSchema = z.object({ workflowId }).strict();
-export const replayWorkflowSchema = z
+const draftWorkflowSkillSchema = z.object({ workflowId }).strict();
+const replayWorkflowSchema = z
   .object({
     workflowId,
     tabId: z.string().min(1).max(200),
     parameters: z.record(z.string().max(100), z.string().max(4000)).default({}),
   })
   .strict();
-export interface ReplayTaughtWorkflowInput {
+interface ReplayTaughtWorkflowInput {
   agentId: string;
   workflowId: string;
   tabId: string;

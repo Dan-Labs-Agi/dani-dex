@@ -8,7 +8,6 @@ import { ToolOperationFailed, toToolOperationFailed } from "../backend/agent/too
 import type { ReplayResult } from "../backend/teach-replay";
 import { teachSkillDraft } from "../backend/teach-skill-draft";
 import type { SkillMarketplaceService } from "./skill-marketplace-service";
-import { teachTraces } from "./teach-traces";
 
 export const keepSkillIdsReadable = (installed: readonly InstalledSkill[]) =>
   Effect.sync(() =>
@@ -33,8 +32,10 @@ export type DesktopTeachReplayRunner = (
   parameters: Readonly<Record<string, string>>,
 ) => Promise<ReplayResult>;
 
+const teachTraces = async () => (await import("./teach-traces")).teachTraces();
+
 /** A trace taught in a desktop app names the app on every step. A browser recording never does. */
-export const isDesktopTrace = (trace: TeachTrace): boolean =>
+const isDesktopTrace = (trace: TeachTrace): boolean =>
   trace.steps.length > 0 && trace.steps.every((step) => typeof step.app === "string" && step.app.trim() !== "");
 
 export function localSkillTools(
@@ -84,13 +85,13 @@ export function localSkillTools(
     uninstall: (input) => skills.uninstall(input).pipe(toToolOperationFailed),
     taughtWorkflows: () =>
       Effect.tryPromise({
-        try: () => teachTraces().list(),
+        try: async () => (await teachTraces()).list(),
         catch: (cause) => new ToolOperationFailed({ cause }),
       }),
     draftTaughtWorkflow: (id) =>
       Effect.tryPromise({
         try: async () => {
-          const trace = await teachTraces().get(id);
+          const trace = await (await teachTraces()).get(id);
           if (trace.status !== "ready") throw new Error("Finish the recording first.");
           return teachSkillDraft(trace);
         },
@@ -99,7 +100,7 @@ export function localSkillTools(
     replayTaughtWorkflow: (input) =>
       Effect.tryPromise({
         try: async () => {
-          const trace = await teachTraces().get(input.workflowId);
+          const trace = await (await teachTraces()).get(input.workflowId);
           if (trace.status !== "ready") throw new Error("Finish the recording first.");
           if (isDesktopTrace(trace)) {
             if (!replayDesktop) throw new Error("Replaying a taught workflow on the desktop is not available here.");

@@ -392,17 +392,6 @@ const SLASH_COMMAND = /^\/[^\s/]+(?:\s|$)/u;
 
 const ACP_COMPACTION_CONTEXT_RATIO = 0.6;
 
-/**
- * A steered message is injected into the generation already running, so the harness can hand back one answer with the
- * steer reply run into it. The steer carries this instruction so the model keeps the two apart in its own output.
- */
-const STEER_SEPARATION =
-  "This message arrived while you were working. Keep the two answers apart: finish the work in hand and give that answer first, then answer the message below in its own paragraph, separated by one blank line. If this message changes what you should do, follow it and say so in that second paragraph.";
-
-function steerWithSeparation(blocks: ContentBlock[]): ContentBlock[] {
-  return [{ type: "text", text: STEER_SEPARATION }, ...blocks];
-}
-
 const ACP_IDLE_SESSION_LIMIT = 1;
 
 interface AcpProviderAccount {
@@ -1411,10 +1400,8 @@ export class AcpAgentClient extends EventEmitter<ClientEvents> {
         }
         // The steer prompt alone, never the ordinary prompt path: a steered message is the only one that lands inside
         // an answer already in progress.
-        const steerPrompt = steerWithSeparation(blocks);
-        if (steer)
-          yield* this.#steerSession(steer, thread, turn, getString(params, "clientUserMessageId"), steerPrompt);
-        else yield* turn.steerLock.withPermit(this.#steerByPrompt(thread, turn, steerPrompt));
+        if (steer) yield* this.#steerSession(steer, thread, turn, getString(params, "clientUserMessageId"), blocks);
+        else yield* turn.steerLock.withPermit(this.#steerByPrompt(thread, turn, blocks));
         turn.steerBoundary = true;
         turn.lastActivityAt = Date.now();
         turn.modelRetries = 0;

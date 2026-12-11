@@ -3,7 +3,7 @@ import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { AGENT_PROVIDERS } from "@openbot/contracts/ipc";
+import { AGENT_PROVIDERS, skillConversationEvent } from "@openbot/contracts/ipc";
 import { Effect } from "effect";
 import { parse as parseYaml } from "yaml";
 import type { AgentBrowserHost } from "../src/backend/agent/turn-lifecycle";
@@ -108,7 +108,7 @@ const catalog = skillFiles(CATALOG).flatMap((file) => {
   const slug = file.split("/").at(-2) ?? "";
   return [
     {
-      id: file,
+      id: `catalog:${slug}`,
       slug,
       name: typeof meta.name === "string" ? meta.name : slug,
       description: meta.description.trim(),
@@ -127,6 +127,7 @@ const agents = new AgentService({
   browser,
   preferredProvider: "dani",
   offProviders: AGENT_PROVIDERS.filter((provider) => provider !== "dani"),
+  busyMessageMode: () => "queue",
   skillRouter: new SkillRouter(() => Effect.succeed(catalog)),
 });
 
@@ -135,7 +136,7 @@ const settled = (deliveryId: string) => {
   return status === "completed" || status === "failed" || status === "interrupted" ? status : null;
 };
 
-async function ask(agentId: string, text: string): Promise<string> {
+async function ask(agentId: string, text: string): Promise<string | null> {
   const receipt = await runCauseEffect(agents.sendMessage({ agentId, text }));
   const deliveryId = receipt.deliveries[0]?.id;
   assert.ok(deliveryId, `no delivery for ${text}`);
@@ -143,7 +144,10 @@ async function ask(agentId: string, text: string): Promise<string> {
   assert.equal(status, "completed", mailbox.getDelivery(deliveryId)?.delivery.error ?? status);
   const start = turnStarts().find((entry) => entry.text.includes(text));
   if (!start) throw new Error(`the fake Hermes never saw: ${text}`);
-  return start.text;
+  assert.ok(!start.text.includes("Skill router:"), `the routed skill rewrote the question: ${start.text}`);
+  const conversation = await runCauseEffect(agents.readConversation(agentId));
+  const chip = conversation.messages.find((message) => message.id === `${deliveryId}:skill-route`);
+  return chip ? (skillConversationEvent(chip)?.skillId ?? null) : null;
 }
 
 try {
@@ -166,8 +170,7 @@ try {
   ];
   const results: { prompt: string; routed: string | null }[] = [];
   for (const [prompt, slug] of cases) {
-    const sent = await ask(agent.id, prompt);
-    const routed = /Skill router: use the "([^"]+)" skill/u.exec(sent)?.[1] ?? null;
+    const routed = await ask(agent.id, prompt);
     results.push({ prompt, routed });
     assert.equal(routed, slug, `"${prompt}" routed to ${routed}, expected ${slug}`);
   }

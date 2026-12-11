@@ -334,7 +334,7 @@ export const NATURAL_TURN_REMINDER = [
 
 const STEER_NOTE_START = "<openbot_steer>";
 const STEER_NOTE_BODY =
-  "It adds to your current work and does not cancel it. If it asks a question, answer the question first in a short line. If it changes or corrects the work, apply the change from this point. Then continue the unfinished work; do not start it again. Stop the current work only when the message tells you to stop or to do different work.";
+  "It adds to your current work and does not cancel it. If it asks a question, answer the question first in a short line, then leave one blank line before you continue, so the two answers stay apart. If it changes or corrects the work, apply the change from this point and say so. Then continue the unfinished work; do not start it again. Stop the current work only when the message tells you to stop or to do different work.";
 
 export function steerNote(sender: "user" | "teammate"): string {
   return [
