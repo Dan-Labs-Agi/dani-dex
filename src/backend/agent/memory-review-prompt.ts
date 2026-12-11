@@ -187,6 +187,8 @@ function skillRules(automatic: boolean, canCreate: boolean): string[] {
     "Skill rules:",
     '- Suggest a skill only when one of these signals is in the chat, and name it in "signal": "correction" when the user corrected how the agent does a class of task (its approach, the order of its steps, or the format, tone or length of that kind of result); "technique" when a technique, fix, workaround or debugging path that is not obvious worked and a later chat will need it; "outdated_skill" when a listed skill was used and turned out wrong, out of date or missing a step.',
     "- The work steps list the agent's tool calls in these turns, with the error of each failed one. Failed steps and the step that then worked show a lesson.",
+    '- A step with "recovered" true worked right after a failed step. It is the fix or workaround that worked: keep it, with the error that it fixed as the pitfall, when a later chat of the same class of task will need it.',
+    "- A step that worked the first time is a method that worked. Keep it in a skill only when a signal above is in the chat.",
     "- A fact about the user or their environment goes to memory. How to do a class of task goes to a skill. A preference for one class of task belongs in its skill; a preference for every answer belongs in memory.",
     "- When a signal is in the chat, suggest the skill, also when it is short. Do not add a memory with the same procedure, format or rule instead: the skill holds it.",
     canCreate
