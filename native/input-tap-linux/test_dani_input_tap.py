@@ -67,7 +67,14 @@ class TapTest(unittest.TestCase):
     def test_named_keys_and_scroll(self):
         t = tap()
         self.assertEqual(t.handle("key", 36), [{"t": "key", "key": "Enter"}])
-        self.assertEqual(t.handle("button", 5), [{"t": "scroll", "dy": -40}])
+        self.assertEqual(t.handle("button", 5), [{"t": "scroll", "dy": -40, "app": "gedit", "window": "Untitled"}])
+
+    def test_dani_controls_are_not_recorded(self):
+        t = Tap(describe=lambda: None, where=lambda: (5, 6))
+        self.assertEqual(t.handle("button", 1), [])
+        self.assertEqual(t.handle("button", 5), [])
+        self.assertEqual(t.handle("key", 36), [])
+        self.assertEqual(t.handle("key", 54), [])
 
 
 if __name__ == "__main__":

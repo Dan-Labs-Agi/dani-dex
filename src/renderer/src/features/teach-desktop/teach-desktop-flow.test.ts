@@ -1,6 +1,6 @@
 import type { TeachCaptureStatus, TeachTrace } from "@openbot/contracts/ipc";
 import { describe, expect, it } from "vitest";
-import { startTeachDesktop, stopTeachDesktop, type TeachDesktopCalls } from "./teach-desktop-flow";
+import { discardTeachDesktop, startTeachDesktop, stopTeachDesktop, type TeachDesktopCalls } from "./teach-desktop-flow";
 
 const trace = (steps = 0): TeachTrace => ({
   id: "t1",
@@ -13,12 +13,27 @@ const trace = (steps = 0): TeachTrace => ({
 function calls(capture: TeachCaptureStatus) {
   const log: string[] = [];
   const fake: TeachDesktopCalls = {
-    teachStart: async () => (log.push("start"), trace()),
-    teachCaptureStart: async () => (log.push("capture-start"), capture),
-    teachCaptureStop: async () => (log.push("capture-stop"), { state: "idle", steps: 0 }),
+    teachStart: async () => {
+      log.push("start");
+      return trace();
+    },
+    teachCaptureStart: async () => {
+      log.push("capture-start");
+      return capture;
+    },
+    teachCaptureStop: async () => {
+      log.push("capture-stop");
+      return { state: "idle", steps: 0 };
+    },
     teachCaptureStatus: async () => capture,
-    teachStop: async () => (log.push("stop"), trace(3)),
-    teachDelete: async () => (log.push("delete"), undefined),
+    teachStop: async () => {
+      log.push("stop");
+      return trace(3);
+    },
+    teachDelete: async () => {
+      log.push("delete");
+      return undefined;
+    },
   };
   return { fake, log };
 }
@@ -47,12 +62,27 @@ describe("startTeachDesktop", () => {
     expect(await startTeachDesktop(broken.fake, "x")).toEqual({ kind: "error", reason: "helper exited" });
     expect(broken.log).toContain("delete");
   });
+
+  it("deletes the empty recording when starting capture rejects", async () => {
+    const { fake, log } = calls({ state: "idle", steps: 0 });
+    fake.teachCaptureStart = async () => {
+      throw new Error("Capture could not start");
+    };
+    await expect(startTeachDesktop(fake, "x")).rejects.toThrow("Capture could not start");
+    expect(log).toEqual(["start", "delete"]);
+  });
+});
+
+it("stops capture before discarding the recording", async () => {
+  const { fake, log } = calls({ state: "capturing", steps: 3 });
+  await discardTeachDesktop(fake, "t1");
+  expect(log).toEqual(["capture-stop", "delete"]);
 });
 
 describe("stopTeachDesktop", () => {
-  it("stops the capture before closing the recording and counts the steps", async () => {
+  it("finalizes the recording in one call and counts the steps", async () => {
     const { fake, log } = calls({ state: "capturing", steps: 3 });
     expect(await stopTeachDesktop(fake, "t1")).toEqual({ id: "t1", steps: 3 });
-    expect(log).toEqual(["capture-stop", "stop"]);
+    expect(log).toEqual(["stop"]);
   });
 });

@@ -1,7 +1,5 @@
 import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
 import type {
-  TeachSkillDraft,
-  TeachTraceSummary,
   CreateLocalSkillInput,
   InstalledSkill,
   LocalSkillRevisionInput,
@@ -9,6 +7,8 @@ import type {
   ReviseLocalSkillInput,
   SetEnabledSkillInput,
   SkillConversationEvent,
+  TeachSkillDraft,
+  TeachTraceSummary,
   UninstallSkillInput,
 } from "@openbot/contracts/ipc";
 import { GITHUB_SKILL_ID_MAX_LENGTH } from "@openbot/contracts/ipc";
@@ -42,14 +42,14 @@ export const draftWorkflowSkillSchema = z.object({ workflowId }).strict();
 export const replayWorkflowSchema = z
   .object({
     workflowId,
-    tabId: z.string().min(1).max(200),
+    tabId: z.string().min(1).max(200).optional(),
     parameters: z.record(z.string().max(100), z.string().max(4000)).default({}),
   })
   .strict();
 export interface ReplayTaughtWorkflowInput {
   agentId: string;
   workflowId: string;
-  tabId: string;
+  tabId?: string | undefined;
   parameters: Record<string, string>;
 }
 
@@ -125,7 +125,7 @@ export const LOCAL_SKILL_TOOL_DEFINITIONS = [
   {
     name: "replay_taught_workflow",
     description:
-      "Run a taught browser workflow step by step on one of your own browser tabs. Pass the workflowId, your tabId, and parameters keyed by the names draft_workflow_skill shows for typed or secret values. It stops at the first step it cannot do exactly as taught (a missing value, an element that is not on the page, or a failed action) and says which one. It never clicks a look-alike. Returns completed with a step count, or stopped with the step and reason.",
+      "Run a taught browser or desktop workflow step by step when the user asks. Pass the workflowId and parameters keyed by the names draft_workflow_skill shows for typed or secret values. For a browser workflow, also pass the tabId of one of your own browser tabs. For a desktop workflow, open the taught app at the starting screen and omit tabId. It stops when a value or target is missing or an action fails. Returns completed with a step count, or stopped with the step and reason.",
     shape: replayWorkflowSchema.shape,
   },
   {

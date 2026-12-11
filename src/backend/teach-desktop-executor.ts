@@ -21,7 +21,12 @@ export interface DesktopReplayPort {
   findWindow(app: string | undefined, title: string | undefined): Promise<DesktopWindow | null>;
   /** The accessibility tree of the window now. */
   elements(window: DesktopWindow): Promise<readonly DesktopElement[]>;
-  click(window: DesktopWindow, at: DesktopElement | { x: number; y: number }, clickCount: number): Promise<void>;
+  click(
+    window: DesktopWindow,
+    at: DesktopElement | { x: number; y: number },
+    clickCount: number,
+    button?: "right",
+  ): Promise<void>;
   type(window: DesktopWindow, into: DesktopElement | null, text: string): Promise<void>;
   press(window: DesktopWindow, key: string): Promise<void>;
   scroll(window: DesktopWindow, direction: "up" | "down"): Promise<void>;
@@ -63,7 +68,7 @@ export function matchElement(elements: readonly DesktopElement[], target: TeachT
 }
 
 /** A replay executor over any desktop app. Same stop reasons as the browser one: a missing target stays missing. */
-export function desktopReplayExecutor(port: DesktopReplayPort): ReplayExecutor {
+export function desktopReplayExecutor(port: DesktopReplayPort): ReplayExecutor<DesktopHandle> {
   // Keys and scrolls have no target to locate, so they go to the window of the step before, or the one they name.
   let lastWindow: DesktopWindow | null = null;
   return {
@@ -82,18 +87,23 @@ export function desktopReplayExecutor(port: DesktopReplayPort): ReplayExecutor {
         ? { window, element: null, point: null }
         : null;
     },
-    async perform(step: TeachStep, handle: unknown, value: string | undefined) {
-      const given = handle as DesktopHandle | null;
-      const window = given?.window ?? (await port.findWindow(step.app, step.window)) ?? lastWindow;
+    async perform(step, handle, value) {
+      const window =
+        handle?.window ??
+        (step.app || step.window
+          ? await port.findWindow(step.app, step.window)
+          : (lastWindow ?? (await port.findWindow(undefined, undefined))));
       if (!window) throw new Error("There is no window to act in.");
       lastWindow = window;
-      const found: DesktopHandle = given ?? { window, element: null, point: null };
+      const found: DesktopHandle = handle ?? { window, element: null, point: null };
       const at = found.element ?? found.point;
       switch (step.action) {
         case "click":
         case "double_click":
           if (!at) throw new Error("There is nothing to click.");
-          return port.click(found.window, at, step.action === "double_click" ? 2 : 1);
+          return step.note === "right click"
+            ? port.click(found.window, at, step.action === "double_click" ? 2 : 1, "right")
+            : port.click(found.window, at, step.action === "double_click" ? 2 : 1);
         case "type":
           if (value === undefined) throw new Error("There is no value to type.");
           return port.type(found.window, found.element, value);
@@ -103,7 +113,7 @@ export function desktopReplayExecutor(port: DesktopReplayPort): ReplayExecutor {
         case "scroll":
           return port.scroll(found.window, step.value === "up" ? "up" : "down");
         default:
-          return;
+          throw new Error("This desktop action is not supported.");
       }
     },
   };

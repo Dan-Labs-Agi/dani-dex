@@ -1,3 +1,4 @@
+import type { DynamicRecord } from "@openbot/contracts/runtime-values";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { DesktopTeachRecorder } from "./desktop-teach-recorder";
 
@@ -16,16 +17,16 @@ interface Read {
 }
 
 /** A driver that answers list_windows once per screen, and get_window_state from the given script. */
-function driver(script: Read[]) {
+function driver(script: Read[], windows = [WINDOW]) {
   let read = 0;
-  const calls: { tool: string; args: Record<string, unknown> }[] = [];
-  const call = async (tool: string, args: Record<string, unknown>): Promise<unknown> => {
+  const calls: { tool: string; args: DynamicRecord }[] = [];
+  const call = async (tool: string, args: DynamicRecord) => {
     calls.push({ tool, args });
-    if (tool === "list_windows") return { windows: [WINDOW] };
+    if (tool === "list_windows") return { structuredContent: { windows } };
     if (tool === "get_window_state") {
       const next = script[Math.min(read, script.length - 1)];
       read += 1;
-      return next;
+      return { structuredContent: next };
     }
     throw new Error(`unexpected tool ${tool}`);
   };
@@ -39,6 +40,17 @@ afterEach(() => {
 });
 
 describe("desktop teach recorder", () => {
+  it("reads the active X11 window rather than a panel stacked above it", async () => {
+    vi.useFakeTimers();
+    const panel = { ...WINDOW, window_id: 8, z_index: 1, app_name: "Panel", title: "Dock" };
+    const { call, calls } = driver([rows("Done")], [WINDOW, panel]);
+    const recorder = new DesktopTeachRecorder({ call, ownPid: 1, activeWindowId: async () => WINDOW.window_id });
+    recorder.start();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(calls.find(({ tool }) => tool === "get_window_state")?.args.window_id).toBe(WINDOW.window_id);
+    expect(recorder.stop(true)[0]?.title).toBe("Notes");
+  });
+
   it("keeps one screen per change and nothing for a poll that saw the same screen", async () => {
     vi.useFakeTimers();
     const { call } = driver([rows("Compose"), rows("Compose"), rows("Send")]);

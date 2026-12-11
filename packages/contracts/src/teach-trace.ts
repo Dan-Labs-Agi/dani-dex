@@ -1,3 +1,5 @@
+import type { DesktopTeachScreen } from "./ipc-desktop-teach";
+
 /** One thing the user did while teaching a workflow, in terms any app can answer to. */
 export type TeachAction =
   | "click"
@@ -53,6 +55,7 @@ export interface TeachTrace {
   startedAt: number;
   stoppedAt?: number;
   steps: TeachStep[];
+  screens?: DesktopTeachScreen[];
 }
 
 export interface TeachTraceSummary {
