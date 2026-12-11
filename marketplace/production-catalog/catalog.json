@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "catalogVersion": "v8",
+  "catalogVersion": "v20",
   "sources": {
     "openai": {
       "repository": "https://github.com/openai/skills",
@@ -839,6 +839,126 @@
     {
       "slug": "multichannel-lead-follow-up",
       "category": "productivity",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "design-system-tokens",
+      "category": "design",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "react-nextjs-performance",
+      "category": "coding",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "tailwind-css-architecture",
+      "category": "coding",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "frontend-component-architecture",
+      "category": "coding",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "frontend-forms-and-validation",
+      "category": "coding",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "frontend-motion-and-polish",
+      "category": "design",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "frontend-testing-and-qa",
+      "category": "coding",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "landing-page-conversion-ui",
+      "category": "design",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "nextjs-app-router-architecture",
+      "category": "coding",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "shadcn-radix-ui-primitives",
+      "category": "coding",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "frontend-data-tables-and-virtualization",
+      "category": "coding",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "frontend-auth-and-session-ux",
+      "category": "coding",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "responsive-mobile-first-layouts",
+      "category": "design",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "frontend-typography-and-editorial",
+      "category": "design",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "frontend-data-visualization",
+      "category": "design",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "frontend-i18n-and-rtl",
+      "category": "coding",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "frontend-error-resilience-and-observability",
+      "category": "coding",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "frontend-seo-and-web-metadata",
+      "category": "coding",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "web-animation-and-canvas-craft",
+      "category": "design",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "frontend-design-review-and-refactor",
+      "category": "coding",
       "source": "openbot",
       "featured": false
     }
