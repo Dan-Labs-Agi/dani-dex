@@ -12,12 +12,11 @@ import { SKILL_OWNERSHIP_MARKER } from "../backend/home-skills";
 import { isPathInside } from "../backend/path-containment";
 
 const MANAGED_SKILL_SLUG = "openbot-site-hosting";
-export const SKILL_CREATOR_SKILL_SLUG = "openbot-skill-creator";
-export const DATA_SKILL_SLUG = "openbot-data";
 export const MANAGED_SKILL_SLUGS: ReadonlySet<string> = new Set([
   MANAGED_SKILL_SLUG,
-  SKILL_CREATOR_SKILL_SLUG,
-  DATA_SKILL_SLUG,
+  "openbot-skill-creator",
+  "openbot-data",
+  "account-signup",
 ]);
 export const OWNERSHIP_MARKER = SKILL_OWNERSHIP_MARKER;
 
@@ -86,6 +85,13 @@ export class ManagedSkillService {
     for (const target of result.collisions) this.reportCollision(target);
     for (const failure of result.failures) this.reportFailure(failure.target, failure.error);
   }
+}
+
+export function createManagedSkillServices(root: string): ManagedSkillService[] {
+  return Array.from(
+    MANAGED_SKILL_SLUGS,
+    (slug) => new ManagedSkillService(join(root, slug, "SKILL.md"), undefined, undefined, slug),
+  );
 }
 
 const syncTargets = Effect.fn("ManagedSkill.syncTargets")(function* (

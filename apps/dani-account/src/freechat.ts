@@ -122,7 +122,6 @@ function parseTurns(body: unknown): Turn[] | null {
   return turns;
 }
 
-/** The client's own system prompt. Only the first one, and only when it sends tools. */
 function parseSystem(body: Record<string, unknown>): string | null {
   if (!isChatBody(body)) return null;
   const first = body.messages[0];
@@ -225,9 +224,7 @@ export async function freeChat(
   }
   const turns = parseTurns({ ...body, messages: withoutSystem(body) });
   if (!turns) return apiError(400, "invalid_messages", "Send up to 32 short chat turns that end with a user message.");
-  // A route that carries tools speaks for the agent that sent them, so its own system prompt goes instead of
-  // ours. Without tools, the house prompt stands.
-  const system = tools ? (parseSystem(body) ?? DEFAULT_SYSTEM) : DEFAULT_SYSTEM;
+  const system = parseSystem(body) ?? DEFAULT_SYSTEM;
   const deadline = Date.now() + WORKER_CHAIN_MS;
   for (const model of modelOrder(body)) {
     const remaining = deadline - Date.now();

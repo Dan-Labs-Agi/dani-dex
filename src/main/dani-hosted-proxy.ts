@@ -195,13 +195,6 @@ function turnChars(turn: HostedTurn): number {
   return turn.content.length + calls.reduce((total, call) => total + call.function.arguments.length, 0);
 }
 
-/**
- * The chat turns the hosted endpoint will accept. Its system prompt already
- * says who it is, so a route's own system prompt is dropped rather than
- * counted against the character budget, and only the tail of a long
- * conversation is sent. A tool result is sent with the assistant turn that
- * asked for it, because a result with no call in front of it is refused.
- */
 export function hostedFreeChatTurns(messages: unknown): HostedTurn[] {
   if (!Array.isArray(messages)) return [];
   const turns: HostedTurn[] = [];
@@ -231,11 +224,6 @@ export function hostedFreeChatTurns(messages: unknown): HostedTurn[] {
   return tail;
 }
 
-/**
- * The app route's own system prompt. The endpoint keeps its house prompt
- * unless the route carries tools, in which case the agent's instructions are
- * the ones that matter: a tool loop has no idea it is an agent without them.
- */
 export function hostedSystemPrompt(messages: unknown): string | null {
   if (!Array.isArray(messages)) return null;
   for (const message of messages) {
@@ -358,7 +346,6 @@ export interface HostedFreeChatRequest {
   /** The tool schemas the route's harness sent. Omitted when it sent none. */
   readonly tools?: readonly unknown[];
   readonly toolChoice?: unknown;
-  /** The route's own system prompt, sent only with tools. */
   readonly system?: string | null;
 }
 
@@ -384,7 +371,7 @@ export async function askHostedFreeChat(
   const turns = hostedFreeChatTurns(messages);
   if (turns.length === 0) return { busy: true };
   const tools = options.tools && options.tools.length > 0 ? options.tools : null;
-  const system = tools ? (options.system ?? hostedSystemPrompt(messages)) : null;
+  const system = options.system ?? hostedSystemPrompt(messages);
   const toolChoice = tools ? hostedToolChoice(options.toolChoice) : undefined;
   const body: Record<string, unknown> = {
     messages: withRouteInstructions(turns, system, tools !== null),
