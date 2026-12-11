@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   COOLDOWN_MS,
   DANI_FREE_MODEL,
+  MIN_COMPLETION_TOKENS,
   type PoolMember,
   poolMembers,
   readTurns,
@@ -223,5 +224,33 @@ describe("the turns a pooled request may carry", () => {
     expect(readTurns({ messages: [{ role: "user", content: "  " }] })).toBeNull();
     expect(readTurns({ messages: [{ role: "wizard", content: "x" }] })).toBeNull();
     expect(readTurns({ messages: [] })).toBeNull();
+  });
+});
+
+describe("the completion budget", () => {
+  it("raises a small one to the floor so a reasoning route does not answer with nothing", async () => {
+    let sent: Record<string, unknown> | null = null;
+    const fetchImpl = (async (_input: RequestInfo | URL, init?: RequestInit) => {
+      sent = JSON.parse(String(init?.body)) as Record<string, unknown>;
+      return json(answer());
+    }) as typeof fetch;
+    await runPool(
+      { members: [member("a")], body: { messages: [{ role: "user", content: "hi" }], max_tokens: 40 }, stream: false, fetchImpl },
+      json,
+    );
+    expect(sent?.max_tokens).toBe(MIN_COMPLETION_TOKENS);
+  });
+
+  it("leaves a budget above the floor alone", async () => {
+    let sent: Record<string, unknown> | null = null;
+    const fetchImpl = (async (_input: RequestInfo | URL, init?: RequestInit) => {
+      sent = JSON.parse(String(init?.body)) as Record<string, unknown>;
+      return json(answer());
+    }) as typeof fetch;
+    await runPool(
+      { members: [member("a")], body: { messages: [{ role: "user", content: "hi" }], max_tokens: 4096 }, stream: false, fetchImpl },
+      json,
+    );
+    expect(sent?.max_tokens).toBe(4096);
   });
 });

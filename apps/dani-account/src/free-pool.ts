@@ -245,9 +245,22 @@ export function sanitizeChunk(value: unknown): unknown {
   return cleaned;
 }
 
+/**
+ * The smallest completion budget a pooled request may ask for.
+ *
+ * A reasoning route spends its budget thinking first, so a small max_tokens comes back
+ * as a 200 with nothing in it and the pool has to start over on the next route. That is
+ * the one case where a floor is the fix rather than a retry. Keep it: it is not redundant.
+ */
+export const MIN_COMPLETION_TOKENS = 512;
+
 /** The client's body, with the model and stream we choose and nothing else of the upstream's. */
 function upstreamBody(body: Record<string, unknown>, member: PoolMember, stream: boolean): string {
   const { model: _model, stream: _stream, ...rest } = body;
+  const asked = typeof rest.max_tokens === "number" ? rest.max_tokens : 0;
+  const completion = typeof rest.max_completion_tokens === "number" ? rest.max_completion_tokens : 0;
+  if (asked > 0 && asked < MIN_COMPLETION_TOKENS) rest.max_tokens = MIN_COMPLETION_TOKENS;
+  if (completion > 0 && completion < MIN_COMPLETION_TOKENS) rest.max_completion_tokens = MIN_COMPLETION_TOKENS;
   return JSON.stringify({ ...rest, model: member.model, stream });
 }
 
