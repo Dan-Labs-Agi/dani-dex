@@ -37,6 +37,17 @@ describe("hostedFreeChatTurns", () => {
       ]),
     ).toEqual([{ role: "user", content: "hello" }]);
   });
+
+  it("keeps screenshots in tool results without charging them to the text budget", () => {
+    const content = [{ type: "image_url", image_url: { url: `data:image/jpeg;base64,${"abcd".repeat(3_000)}` } }];
+    const call = { id: "capture", type: "function", function: { name: "screenshot", arguments: "{}" } };
+    const messages = [
+      { role: "user", content: "See the screenshot." },
+      { role: "assistant", content: "", tool_calls: [call] },
+      { role: "tool", content, tool_call_id: "capture" },
+    ];
+    expect(hostedFreeChatTurns(messages)).toEqual(messages);
+  });
 });
 
 describe("askHostedFreeChat", () => {
@@ -93,6 +104,45 @@ describe("askHostedFreeChat", () => {
 });
 
 describe("startDaniHostedProxy", () => {
+  it.each(["dani-free-auto", "dani-auto-cloud"])("keeps a screenshot and tool instructions for %s", async (model) => {
+    const image = {
+      type: "image_url",
+      image_url: {
+        url: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aTBoAAAAASUVORK5CYII=",
+      },
+    };
+    const sent: unknown[] = [];
+    const proxy = await startDaniHostedProxy({
+      token: () => "session-token",
+      port: 0,
+      fetchImpl: async (_input, init) => {
+        sent.push(JSON.parse(String(init?.body)));
+        return Response.json({ text: "OK" });
+      },
+    });
+    if (!proxy) throw new Error("Proxy did not start");
+    try {
+      const response = await fetch(`${proxy.baseUrl}/chat/completions`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          model,
+          messages: [
+            { role: "system", content: "Use the screenshot." },
+            { role: "user", content: [image] },
+          ],
+          tools: [{ type: "function", function: { name: "screenshot", parameters: { type: "object" } } }],
+        }),
+      });
+      expect(response.status).toBe(200);
+      expect(sent[0]).toMatchObject({
+        messages: [{ role: "user", content: [{ type: "text", text: "Use the screenshot." }, image] }],
+      });
+    } finally {
+      await proxy.close();
+    }
+  });
+
   it("lists the three models and answers chat completions in the OpenAI shape", async () => {
     const proxy = await startDaniHostedProxy({
       token: () => "session-token",

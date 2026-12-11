@@ -26,6 +26,7 @@ const MODEL_ALIASES: Record<string, string> = {
 const MAX_MESSAGES = 32;
 /** Tool results are part of the conversation, so the budget has to hold a few of them. */
 const MAX_CHARS = 24_000;
+const MAX_IMAGE_URL_CHARS = 24 * 1024 * 1024;
 const MAX_TOOLS = 64;
 const MAX_TOOLS_CHARS = 32_000;
 const MAX_SYSTEM_CHARS = 4_000;
@@ -37,10 +38,15 @@ type ToolCall = { id: string; type: "function"; function: { name: string; argume
 /** A tool definition in the OpenAI shape, the only shape a client may send. */
 type ToolDefinition = { type: "function"; function: { name: string; description?: string; parameters: unknown } };
 
+type ImagePart = { type: "image_url"; image_url: { url: string } };
+type ContentPart = { type: "text"; text: string } | ImagePart;
+type Content = string | ContentPart[];
+
 type Turn =
-  | { role: "user"; content: string }
+  | { role: "user"; content: Content; tool_calls?: ToolCall[] }
   | { role: "assistant"; content: string; tool_calls?: ToolCall[] }
-  | { role: "tool"; content: string; tool_call_id: string };
+  | { role: "tool"; content: Content; tool_call_id: string };
+type ModelTurn = Exclude<Turn, { role: "tool" }> | { role: "tool"; content: string; tool_call_id: string };
 
 function isObject(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -76,29 +82,51 @@ function readToolCalls(value: unknown): ToolCall[] | null {
   return calls;
 }
 
+function readContent(value: unknown): Content | null {
+  if (!Array.isArray(value)) return typeof value === "string" ? value : "";
+  const parts: ContentPart[] = [];
+  for (const part of value) {
+    if (!isObject(part)) return null;
+    if (part.type === "text" && typeof part.text === "string") {
+      if (part.text.trim()) parts.push({ type: "text", text: part.text });
+      continue;
+    }
+    if (part.type !== "image_url" || !isObject(part.image_url)) return null;
+    const url = part.image_url.url;
+    if (
+      typeof url !== "string" ||
+      url.length > MAX_IMAGE_URL_CHARS ||
+      !/^data:image\/(?:png|jpeg);base64,[A-Za-z0-9+/]+={0,2}$/u.test(url)
+    ) {
+      return null;
+    }
+    parts.push({ type: "image_url", image_url: { url } });
+  }
+  return parts.length > 0 ? parts : "";
+}
+
 function readTurn(value: unknown): Turn | null {
   if (!isObject(value)) return null;
   const role = value.role;
   if (role === "user" || role === "assistant") {
-    const content = typeof value.content === "string" ? value.content : "";
     const calls = readToolCalls(value.tool_calls);
     if (calls === null) return null;
+    if (role === "user") {
+      const content = readContent(value.content);
+      if (content === null || (typeof content === "string" && !content.trim() && calls.length === 0)) return null;
+      return calls.length > 0 ? { role, content, tool_calls: calls } : { role, content };
+    }
+    const content = typeof value.content === "string" ? value.content : "";
     if (!content.trim() && calls.length === 0) return null;
     return calls.length > 0 ? { role, content, tool_calls: calls } : { role, content };
   }
   if (role === "tool") {
     const id = typeof value.tool_call_id === "string" ? value.tool_call_id.trim() : "";
     if (!id) return null;
-    const content = typeof value.content === "string" ? value.content : "";
-    return { role: "tool", content, tool_call_id: id };
+    const content = readContent(value.content);
+    return content === null ? null : { role: "tool", content, tool_call_id: id };
   }
   return null;
-}
-
-function turnChars(turn: Turn): number {
-  if (turn.role === "tool") return turn.content.length;
-  const calls = turn.role === "assistant" ? (turn.tool_calls ?? []) : [];
-  return turn.content.length + calls.reduce((total, call) => total + call.function.arguments.length, 0);
 }
 
 /**
@@ -109,17 +137,53 @@ function parseTurns(body: unknown): Turn[] | null {
   if (!isChatBody(body) || body.messages.length > MAX_MESSAGES) return null;
   const turns: Turn[] = [];
   let chars = 0;
+  let imageUrlChars = 0;
   for (const item of body.messages) {
     const turn = readTurn(item);
     if (!turn) return null;
-    chars += turnChars(turn);
+    if (typeof turn.content === "string") {
+      chars += turn.content.length;
+    } else {
+      for (const part of turn.content) {
+        if (part.type === "text") chars += part.text.length;
+        else imageUrlChars += part.image_url.url.length;
+      }
+    }
+    if (turn.role === "assistant") {
+      for (const call of turn.tool_calls ?? []) chars += call.function.arguments.length;
+    }
+    if (chars > MAX_CHARS || imageUrlChars > MAX_IMAGE_URL_CHARS) return null;
     turns.push(turn);
   }
   const last = turns[turns.length - 1];
   // A tool result is a question to the model too: answer the call.
   if (last?.role !== "user" && last?.role !== "tool") return null;
-  if (chars > MAX_CHARS) return null;
   return turns;
+}
+
+function modelTurns(turns: readonly Turn[]): ModelTurn[] {
+  const result: ModelTurn[] = [];
+  let toolImages: ImagePart[] = [];
+  for (const turn of turns) {
+    if (turn.role !== "tool") {
+      if (toolImages.length > 0) result.push({ role: "user", content: toolImages });
+      toolImages = [];
+      result.push(turn);
+      continue;
+    }
+    if (typeof turn.content === "string") {
+      result.push({ ...turn, content: turn.content });
+      continue;
+    }
+    const text: string[] = [];
+    for (const part of turn.content) {
+      if (part.type === "text") text.push(part.text);
+      else toolImages.push(part);
+    }
+    result.push({ ...turn, content: text.join(" ") });
+  }
+  if (toolImages.length > 0) result.push({ role: "user", content: toolImages });
+  return result;
 }
 
 /** The client's own system prompt. Only the first one, and only when it sends tools. */
@@ -228,6 +292,7 @@ export async function freeChat(
   // A route that carries tools speaks for the agent that sent them, so its own system prompt goes instead of
   // ours. Without tools, the house prompt stands.
   const system = tools ? (parseSystem(body) ?? DEFAULT_SYSTEM) : DEFAULT_SYSTEM;
+  const messages = [{ role: "system", content: system }, ...modelTurns(turns)];
   const deadline = Date.now() + WORKER_CHAIN_MS;
   for (const model of modelOrder(body)) {
     const remaining = deadline - Date.now();
@@ -239,7 +304,7 @@ export async function freeChat(
         model,
         stream: false,
         max_tokens: 1024,
-        messages: [{ role: "system", content: system }, ...turns],
+        messages,
       };
       if (tools) {
         payload.tools = tools;
