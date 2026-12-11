@@ -116,15 +116,19 @@ export interface HostedToolCall {
   readonly function: { readonly name: string; readonly arguments: string };
 }
 
+type HostedTextPart = { readonly type: "text"; readonly text: string };
+type HostedImagePart = { readonly type: "image_url"; readonly image_url: { readonly url: string } };
+type HostedContent = string | readonly (HostedTextPart | HostedImagePart)[];
+
 /**
  * One turn the endpoint will accept. A tool loop is a user turn, an assistant
  * turn carrying the calls it made, one `tool` turn per call with the result,
  * then the user's next turn, so all three shapes travel.
  */
 export type HostedTurn =
-  | { readonly role: "user"; readonly content: string }
+  | { readonly role: "user"; readonly content: HostedContent; readonly tool_calls?: readonly HostedToolCall[] }
   | { readonly role: "assistant"; readonly content: string; readonly tool_calls?: readonly HostedToolCall[] }
-  | { readonly role: "tool"; readonly content: string; readonly tool_call_id: string };
+  | { readonly role: "tool"; readonly content: HostedContent; readonly tool_call_id: string };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -172,6 +176,27 @@ function trim(text: string): string {
   return text.length > MAX_TURN_CHARS ? text.slice(0, MAX_TURN_CHARS) : text;
 }
 
+function turnContent(value: unknown): HostedContent {
+  if (!Array.isArray(value)) return trim(textOf(value));
+  const parts: (HostedTextPart | HostedImagePart)[] = [];
+  let textRemaining = MAX_TURN_CHARS;
+  let hasImage = false;
+  for (const part of value) {
+    if (isRecord(part) && part.type === "image_url" && isRecord(part.image_url)) {
+      const url = part.image_url.url;
+      if (typeof url === "string" && /^data:image\/(?:png|jpeg);base64,/u.test(url)) {
+        parts.push({ type: "image_url", image_url: { url } });
+        hasImage = true;
+      }
+    } else {
+      const text = textOf([part]).slice(0, textRemaining);
+      if (text) parts.push({ type: "text", text });
+      textRemaining -= text.length;
+    }
+  }
+  return hasImage ? parts : trim(textOf(value));
+}
+
 /** One message from the app's route as a turn the endpoint accepts, or null. */
 function turnOf(message: unknown): HostedTurn | null {
   if (!isRecord(message)) return null;
@@ -179,20 +204,28 @@ function turnOf(message: unknown): HostedTurn | null {
   if (role === "tool") {
     const toolCallId = typeof message.tool_call_id === "string" ? message.tool_call_id.trim() : "";
     if (!toolCallId) return null;
-    return { role: "tool", content: trim(textOf(message.content)), tool_call_id: toolCallId };
+    return { role: "tool", content: turnContent(message.content), tool_call_id: toolCallId };
   }
   if (role !== "user" && role !== "assistant") return null;
-  const content = trim(textOf(message.content));
   const calls = hostedToolCalls(message.tool_calls);
   if (calls === null) return null;
+  if (role === "user") {
+    const content = turnContent(message.content);
+    if (!content && calls.length === 0) return null;
+    return calls.length > 0 ? { role, content, tool_calls: calls } : { role, content };
+  }
+  const content = trim(textOf(message.content));
   if (!content && calls.length === 0) return null;
   return calls.length > 0 ? { role, content, tool_calls: calls } : { role, content };
 }
 
 function turnChars(turn: HostedTurn): number {
-  if (turn.role === "tool") return turn.content.length;
   const calls = turn.role === "assistant" ? (turn.tool_calls ?? []) : [];
-  return turn.content.length + calls.reduce((total, call) => total + call.function.arguments.length, 0);
+  const textChars =
+    typeof turn.content === "string"
+      ? turn.content.length
+      : turn.content.reduce((total, part) => total + (part.type === "text" ? part.text.length : 0), 0);
+  return textChars + calls.reduce((total, call) => total + call.function.arguments.length, 0);
 }
 
 /**
@@ -255,21 +288,24 @@ export function hostedSystemPrompt(messages: unknown): string | null {
  * without tools they stay a system message the way the endpoint expects.
  */
 export function withRouteInstructions(
-  turns: readonly unknown[],
+  turns: readonly HostedTurn[],
   system: string | null,
   withTools: boolean,
-): readonly unknown[] {
+): readonly (HostedTurn | { readonly role: "system"; readonly content: string })[] {
   if (!system) return turns;
   if (!withTools) return [{ role: "system", content: system }, ...turns];
   // The LAST user turn, not the first: in a conversation the first one is an older question,
   // and folding the instructions into it made the model answer that question again instead of
   // the one just asked.
-  const index = turns.findLastIndex((turn) => isRecord(turn) && turn.role === "user");
+  const index = turns.findLastIndex((turn) => turn.role === "user");
   if (index < 0) return turns;
   const turn = turns[index];
-  if (!isRecord(turn)) return turns;
-  const content = typeof turn.content === "string" ? turn.content : textOf(turn.content);
-  return [...turns.slice(0, index), { ...turn, content: `${system}\n\n${content}` }, ...turns.slice(index + 1)];
+  if (turn?.role !== "user") return turns;
+  const content: HostedContent =
+    typeof turn.content === "string"
+      ? `${system}\n\n${turn.content}`
+      : [{ type: "text", text: system }, ...turn.content];
+  return [...turns.slice(0, index), { ...turn, content }, ...turns.slice(index + 1)];
 }
 
 function usableTool(item: unknown): boolean {
@@ -350,7 +386,7 @@ export interface HostedFreeChatOptions {
   /** Set by the caller when the request came in on the cloud route. */
   readonly cloud?: boolean;
   readonly url?: string;
-  readonly fetchImpl?: typeof fetch;
+  readonly fetchImpl?: (...args: Parameters<typeof fetch>) => ReturnType<typeof fetch>;
   readonly timeoutMs?: number;
 }
 

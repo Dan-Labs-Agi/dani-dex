@@ -28,6 +28,12 @@ const TOOLS = [
   },
 ];
 const CALL = { id: "call-1", type: "function", function: { name: "get_app_version", arguments: "{}" } };
+const IMAGE = {
+  type: "image_url",
+  image_url: {
+    url: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aTBoAAAAASUVORK5CYII=",
+  },
+};
 
 function toolGateway(): Record<string, unknown>[] {
   const calls: Record<string, unknown>[] = [];
@@ -49,6 +55,37 @@ function toolGateway(): Record<string, unknown>[] {
 }
 
 describe("freeChat with tools", () => {
+  it.each(["dani-free-fast", "dani-auto"])("sends image-only messages upstream for %s", async (model) => {
+    const calls = toolGateway();
+    const message = { role: "user", content: [IMAGE] };
+    const response = await ask({ model, messages: [message] });
+    expect(response.status).toBe(200);
+    expect(calls[0]?.messages).toContainEqual(message);
+  });
+
+  it("sends tool screenshots after the matching tool results", async () => {
+    const calls = toolGateway();
+    const toolCalls = [CALL, { ...CALL, id: "call-2" }];
+    const response = await ask({
+      messages: [
+        { role: "user", content: "Show the screenshot." },
+        { role: "assistant", content: null, tool_calls: toolCalls },
+        { role: "tool", tool_call_id: "call-1", content: [{ type: "text", text: "Captured." }, IMAGE] },
+        { role: "tool", tool_call_id: "call-2", content: "Ready." },
+      ],
+      tools: TOOLS,
+    });
+    expect(response.status).toBe(200);
+    expect(calls[0]?.messages).toEqual([
+      expect.objectContaining({ role: "system" }),
+      { role: "user", content: "Show the screenshot." },
+      { role: "assistant", content: "", tool_calls: toolCalls },
+      { role: "tool", tool_call_id: "call-1", content: "Captured." },
+      { role: "tool", tool_call_id: "call-2", content: "Ready." },
+      { role: "user", content: [IMAGE] },
+    ]);
+  });
+
   it("sends the schema upstream and answers with the call", async () => {
     const calls = toolGateway();
     const body = await (
