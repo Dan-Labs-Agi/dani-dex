@@ -13,6 +13,11 @@ import { type AcpParams, type AcpPeer, type AcpRequest, logEntry, serveFakeAcpAg
 //   FAKE_HOLD_MARK  a prompt holding this text never answers (until cancelled).
 //   FAKE_DEFAULT_TOOL  the tool to call when the ARGS carry no __tool.
 //   FAKE_REPLY_MS   reply delay in ms (default 20).
+//   FAKE_MODELS     JSON [{modelId, name}] the harness reports, so a test can pin its own model list.
+//   FAKE_REVIEW_MARK, FAKE_WRITER_MARK  a prompt holding the mark is a review or a skill-writing turn: it
+//                   answers from FAKE_REVIEW_FILE / FAKE_WRITER_FILE ({"answer", "delayMs"}) and its log
+//                   entry carries method "review" or "writer" and the model the turn ran on.
+//   FAKE_CALLS      a prompt holding <<CALLS[{"tool","arguments"}...]CALLS>> calls each tool in order.
 if (process.argv.includes("--version")) {
   process.stdout.write("Hermes Agent v0.22.7\n");
   process.exit(0);
@@ -20,10 +25,33 @@ if (process.argv.includes("--version")) {
 
 type Server = NonNullable<AcpParams["mcpServers"]>[number];
 
-const MODELS = {
-  availableModels: [{ modelId: "dani/auto", name: "Dani Auto" }],
-  currentModelId: "dani/auto",
-};
+const MODELS = (() => {
+  const declared = process.env.FAKE_MODELS;
+  if (!declared) return { availableModels: [{ modelId: "dani/auto", name: "Dani Auto" }], currentModelId: "dani/auto" };
+  const availableModels = JSON.parse(declared) as { modelId: string; name: string }[];
+  return { availableModels, currentModelId: process.env.FAKE_MODEL ?? availableModels[0]?.modelId ?? "dani/auto" };
+})();
+/** The model each session last selected, so a prompt log says which model the turn ran on. */
+const sessionModels = new Map<string, string>();
+const reviewMark = process.env.FAKE_REVIEW_MARK;
+const writerMark = process.env.FAKE_WRITER_MARK;
+const reviewFile = process.env.FAKE_REVIEW_FILE;
+const writerFile = process.env.FAKE_WRITER_FILE;
+const callsEnabled = process.env.FAKE_CALLS !== undefined;
+
+/** A scripted answer, so a test can change what the harness says between turns. */
+function scriptedAnswer(path: string | undefined): { answer: string; delayMs?: number } {
+  if (!path) return { answer: "Done." };
+  try {
+    const parsed = JSON.parse(readFileSync(path, "utf8")) as { answer?: unknown; delayMs?: number };
+    return {
+      answer: typeof parsed.answer === "string" ? parsed.answer : JSON.stringify(parsed.answer ?? null),
+      ...(typeof parsed.delayMs === "number" ? { delayMs: parsed.delayMs } : {}),
+    };
+  } catch {
+    return { answer: "Done." };
+  }
+}
 const controlFile = process.env.FAKE_CONTROL;
 /** FAKE_CONTROL names a JSON file whose turnMs is read at every turn, so a test can change the pace. */
 const replyDelay = (): number => {
@@ -88,6 +116,7 @@ async function callTool(sessionId: string, name: string, args: object, turnId: s
     return;
   }
   logResult({
+    method: "toolResult",
     turnId,
     tool: name,
     args,
@@ -113,14 +142,15 @@ function parseArguments(raw: string): Record<string, unknown> | null {
   return null;
 }
 
-function finish(peer: AcpPeer, request: AcpRequest, sessionId: string): void {
-  peer.say(sessionId, "Done.");
+function finish(peer: AcpPeer, request: AcpRequest, sessionId: string, words = "Done."): void {
+  peer.say(sessionId, words);
   peer.reply(request, { stopReason: "end_turn" });
 }
 
 const open = (request: AcpRequest, peer: AcpPeer, sessionId: string) => {
   peerOf = peer;
   servers.set(sessionId, request.params.mcpServers ?? []);
+  sessionModels.set(sessionId, MODELS.currentModelId);
   peer.reply(request, request.method === "session/new" ? { sessionId, models: MODELS } : { models: MODELS });
 };
 
@@ -138,6 +168,11 @@ serveFakeAcpAgent(
     open(request, peer, `hermes-${process.pid}-${sessions}`);
   },
   "session/load": (request, peer) => open(request, peer, request.params.sessionId ?? ""),
+  "session/set_model": (request, peer) => {
+    const sessionId = request.params.sessionId ?? "";
+    if (request.params.modelId) sessionModels.set(sessionId, request.params.modelId);
+    peer.reply(request, {});
+  },
   "session/prompt": (request, peer) => {
     const sessionId = request.params.sessionId ?? "";
     turns += 1;
@@ -146,12 +181,35 @@ serveFakeAcpAgent(
     const text = (request.params.prompt ?? []).map((block) => block.text ?? "").join("\n");
     // The app puts its standing instructions in front of the message. Tests read the message alone.
     const message = text.replace(/^[\s\S]*<\/openbot-developer-instructions>/u, "").trim();
+    const model = sessionModels.get(sessionId) ?? MODELS.currentModelId;
+    const method =
+      writerMark && message.includes(writerMark) ? "writer" : reviewMark && message.includes(reviewMark) ? "review" : "turn";
     if (inputsLog) appendFileSync(inputsLog, `${JSON.stringify({ text: message })}\n`);
-    else if (!callMark) logEntry({ event: "prompt", sessionId, text: message, raw: text });
+    else if (!callMark) logEntry({ event: "prompt", method, model, sessionId, text: message, raw: text });
     // Only the assignment holds a turn: the text before the channel JSON. Replayed chat and other sections never do.
     const assignment = (message.split('{"channel":')[0] ?? message).replace(/<<ARGS[\s\S]*?ARGS>>/gu, "");
     if (holdMark && assignment.includes(holdMark)) {
       held.set(sessionId, request);
+      return;
+    }
+    if (method === "review" || method === "writer") {
+      const scripted = scriptedAnswer(method === "review" ? reviewFile : writerFile);
+      setTimeout(() => finish(peer, request, sessionId, scripted.answer), scripted.delayMs ?? replyDelay());
+      return;
+    }
+    const scriptedCalls = callsEnabled ? /<<CALLS([\s\S]*?)CALLS>>/u.exec(message) : null;
+    if (scriptedCalls) {
+      let list: { tool: string; arguments?: Record<string, unknown> }[] = [];
+      try {
+        list = JSON.parse(scriptedCalls[1] ?? "[]") as { tool: string; arguments?: Record<string, unknown> }[];
+      } catch {
+        list = [];
+      }
+      void (async () => {
+        for (const call of list) await callTool(sessionId, call.tool, call.arguments ?? {}, turnId);
+      })()
+        .catch((error: unknown) => logResult({ turnId, result: null, error: String(error) }))
+        .then(() => finish(peer, request, sessionId));
       return;
     }
     const calls = callMark && message.includes(callMark) ? [...message.matchAll(/<<ARGS([\s\S]*?)ARGS>>/gu)] : [];

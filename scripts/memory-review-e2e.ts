@@ -19,8 +19,8 @@ const OUT = resolve(import.meta.dirname, "../.openbot-build/memory-review-e2e");
 const root = await mkdtemp(join(tmpdir(), "openbot-memory-review-"));
 const userData = join(root, "user-data");
 const home = join(root, "home");
-const fakeCodex = join(root, "codex");
-const fakeLog = join(root, "codex.jsonl");
+const fakeHermes = join(root, "hermes");
+const fakeLog = join(root, "hermes.jsonl");
 const controlPath = join(root, "control.json");
 const REVIEW_MARKER = "You keep the long-term memory of the agent";
 const WRITER_MARKER = "You keep the skills of the agent";
@@ -34,10 +34,11 @@ const REVIEW_SKILLS = [
 ];
 
 process.env.HOME = home;
-process.env.CODEX_HOME = join(home, ".codex");
-process.env.OPENBOT_CODEX_PATH = fakeCodex;
+process.env.HERMES_HOME = join(home, ".hermes");
+process.env.OPENBOT_HERMES_PATH = fakeHermes;
 mkdirSync(home, { recursive: true });
 
+const { installFakeAgent } = await import("./provider-fakes/host");
 const { AgentService } = await import("../src/backend/agent-service");
 const { AgentStore } = await import("../src/backend/agent-store");
 const { runCauseEffect } = await import("../src/backend/effect-boundary");
@@ -51,107 +52,6 @@ interface FakeCall {
 }
 
 const calls = (...items: FakeCall[]) => `<<CALLS${JSON.stringify(items)}CALLS>>`;
-
-const FAKE_CODEX = `#!/usr/bin/env node
-const fs = require("node:fs");
-if (process.argv.includes("--version")) {
-  process.stdout.write("codex-cli 0.160.1\\n");
-  process.exit(0);
-}
-const LOG = ${JSON.stringify(fakeLog)};
-const CONTROL = ${JSON.stringify(controlPath)};
-const config = { config: { mcp_servers: {} }, layers: [{ name: { type: "user", file: "/fake/.codex/config.toml", profile: null }, version: "1", config: { mcp_servers: {} } }] };
-let buffer = "";
-let threads = 0;
-let turns = 0;
-const waiting = new Map();
-process.stdout.on("error", (error) => {
-  if (error.code === "EPIPE") process.exit(0);
-  throw error;
-});
-const log = (entry) => fs.appendFileSync(LOG, JSON.stringify(entry) + "\\n");
-const write = (message) => process.stdout.write(JSON.stringify(message) + "\\n");
-const finish = (turn, text) => {
-  const item = { type: "agentMessage", id: "message-" + turn.turnId, text, phase: "final_answer" };
-  write({ method: "item/completed", params: { threadId: turn.threadId, turnId: turn.turnId, item } });
-  write({ method: "turn/completed", params: { threadId: turn.threadId, turn: { id: turn.turnId, status: "completed" } } });
-};
-const callNext = (turn) => {
-  const call = turn.calls.shift();
-  if (!call) return setTimeout(() => finish(turn, "Done."), 5);
-  const id = "tool-" + turn.turnId + "-" + turn.calls.length;
-  waiting.set(id, turn);
-  write({ id, method: "item/tool/call", params: { threadId: turn.threadId, turnId: turn.turnId, callId: "call-" + id, namespace: "openbot", tool: call.tool, arguments: call.arguments } });
-};
-const answer = (message) => {
-  const params = message.params || {};
-  switch (message.method) {
-    case "initialize": return write({ id: message.id, result: {} });
-    case "account/read": return write({ id: message.id, result: { account: { type: "chatgpt", email: "codex@example.com" } } });
-    case "account/rateLimits/read": return write({ id: message.id, result: { rateLimits: { limitId: "codex", primary: null, secondary: null }, rateLimitsByLimitId: null } });
-    case "model/list": return write({ id: message.id, result: { data: [
-      { model: "gpt-6-luna", displayName: "GPT-6 Luna" },
-      { model: "gpt-6-astra", displayName: "GPT-6 Astra" },
-      { model: "gpt-6-unpriced", displayName: "GPT-6 Unpriced" },
-    ] } });
-    case "plugin/list": return write({ id: message.id, result: { marketplaces: [] } });
-    case "config/read": return write({ id: message.id, result: config });
-    case "config/batchWrite": return write({ id: message.id, result: {} });
-    case "thread/start": return write({ id: message.id, result: { thread: { id: "thread-" + process.pid + "-" + (++threads), turns: [] } } });
-    case "thread/resume": return write({ id: message.id, result: { thread: { id: params.threadId, turns: [] } } });
-    case "thread/unsubscribe": return write({ id: message.id, result: { status: "Unsubscribed" } });
-    case "thread/turns/list":
-    case "thread/items/list": return write({ id: message.id, result: { data: [], nextCursor: null } });
-    case "thread/read": return write({ id: message.id, result: { thread: { id: params.threadId, turns: [] } } });
-    case "turn/start": {
-      const turnId = "turn-" + process.pid + "-" + (++turns);
-      const text = (params.input || []).map((item) => item.text || "").join("\\n");
-      write({ id: message.id, result: { turn: { id: turnId, status: "inProgress", items: [] } } });
-      write({ method: "turn/started", params: { threadId: params.threadId, turn: { id: turnId } } });
-      const turn = { threadId: params.threadId, turnId, calls: [] };
-      if (text.includes(${JSON.stringify(WRITER_MARKER)})) {
-        log({ method: "writer", text, model: params.model });
-        return setTimeout(() => finish(turn, JSON.parse(fs.readFileSync(${JSON.stringify(writerPath)}, "utf8")).answer), 5);
-      }
-      if (text.includes(${JSON.stringify(REVIEW_MARKER)})) {
-        const control = JSON.parse(fs.readFileSync(CONTROL, "utf8"));
-        log({ method: "review", text, model: params.model });
-        return setTimeout(() => finish(turn, control.answer), control.delayMs || 5);
-      }
-      const named = /<<CALLS([\\s\\S]*?)CALLS>>/.exec(text.split("--- current message ---").at(-1));
-      turn.calls = named ? JSON.parse(named[1]) : [];
-      log({ method: "turn", text });
-      return callNext(turn);
-    }
-    case "turn/interrupt": {
-      write({ id: message.id, result: {} });
-      return write({ method: "turn/completed", params: { threadId: params.threadId, turn: { id: params.turnId, status: "interrupted" } } });
-    }
-    default:
-      return write({ id: message.id, error: { code: -32601, message: "Method not found: " + message.method } });
-  }
-};
-process.stdin.setEncoding("utf8");
-process.stdin.on("data", (chunk) => {
-  buffer += chunk;
-  let newline = buffer.indexOf("\\n");
-  while (newline >= 0) {
-    const line = buffer.slice(0, newline);
-    buffer = buffer.slice(newline + 1);
-    if (line) {
-      const message = JSON.parse(line);
-      if (message.method && message.id !== undefined) answer(message);
-      else if (!message.method && waiting.has(message.id)) {
-        const turn = waiting.get(message.id);
-        waiting.delete(message.id);
-        log({ method: "toolResult", result: message.result });
-        callNext(turn);
-      }
-    }
-    newline = buffer.indexOf("\\n");
-  }
-});
-`;
 
 const report: {
   checks: { name: string; passed: boolean; detail?: unknown }[];
@@ -283,7 +183,19 @@ async function check(name: string, run: () => Promise<unknown>) {
   report.checks.push({ name, passed: true, detail });
 }
 
-await writeFile(fakeCodex, FAKE_CODEX, { mode: 0o755 });
+await installFakeAgent(fakeHermes, "hermes", {
+  FAKE_LOG: fakeLog,
+  FAKE_MODELS: JSON.stringify([
+    { modelId: "dani/auto", name: "Dani Auto" },
+    { modelId: "custom:dani-free:dani-free", name: "Dani Free" },
+    { modelId: "custom:dani-free-fast:dani-free-fast", name: "Dani Free Fast" },
+  ]),
+  FAKE_REVIEW_MARK: REVIEW_MARKER,
+  FAKE_WRITER_MARK: WRITER_MARKER,
+  FAKE_REVIEW_FILE: controlPath,
+  FAKE_WRITER_FILE: writerPath,
+  FAKE_CALLS: "1",
+});
 control({ operations: [] });
 writer("Not JSON.");
 let reviewInterval = 20;
@@ -335,7 +247,7 @@ async function createAgent(name: string, model?: string) {
       description: "Checks the background memory review.",
       avatarSeed: name.toLowerCase(),
       avatarHue: null,
-      ...(model ? { provider: "codex" as const, model } : {}),
+      ...(model ? { provider: "dani" as const, model } : {}),
       initialMessage: "Hello.",
     }),
   );
@@ -596,19 +508,23 @@ try {
     return { reviews: reviews().length };
   });
 
-  await check("a review runs on the provider's default model when that costs less", async () => {
+  // Dani's models are free routes and the price table has no entry for them, so there is nothing
+  // cheaper for a review to move to: a review runs on the agent's own model. This is not a broken
+  // downgrade. The downgrade itself is pinned in src/backend/agent/background-model.test.ts, where
+  // the table still prices codex.
+  await check("a review on Dani runs on the agent's own model, because Dani's models are free", async () => {
     control({ operations: [] });
-    const large = await createAgent("Large", "gpt-6-astra");
-    await send(large.id, "I use a large model.");
-    await runCauseEffect(service.clearAgentContext(large.id));
+    const deeper = await createAgent("Deeper", "custom:dani-free:dani-free");
+    await send(deeper.id, "I use the deeper free model.");
+    await runCauseEffect(service.clearAgentContext(deeper.id));
     await reviewed(10);
-    const unpriced = await createAgent("Unpriced", "gpt-6-unpriced");
-    await send(unpriced.id, "My model has no known price.");
-    await runCauseEffect(service.clearAgentContext(unpriced.id));
+    const router = await createAgent("Router", "dani/auto");
+    await send(router.id, "I use the router.");
+    await runCauseEffect(service.clearAgentContext(router.id));
     await reviewed(11);
     const models = logged("review").map((entry) => entry.model);
-    assert.equal(models[0], "gpt-6-luna", "An agent on the default model is reviewed on it.");
-    assert.deepEqual(models.slice(9), ["gpt-6-luna", "gpt-6-unpriced"]);
+    assert.equal(models[0], "dani/auto", "An agent on the default model is reviewed on it.");
+    assert.deepEqual(models.slice(9), ["custom:dani-free:dani-free", "dani/auto"]);
     return { models: models.slice(9) };
   });
 
