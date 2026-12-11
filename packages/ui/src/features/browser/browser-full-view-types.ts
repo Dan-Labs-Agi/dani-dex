@@ -15,6 +15,8 @@ export interface BrowserTeachBarProps {
   onStart: () => void;
   onSave: () => void;
   onClose: () => void;
+  /** The two sentences that name what is recorded. The browser bar uses its own page copy. */
+  copy?: { intro: string; recording: string } | undefined;
 }
 
 export interface BrowserFullViewProps {

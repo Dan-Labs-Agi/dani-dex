@@ -26,7 +26,7 @@ import {
 } from "@openbot/contracts/team-protocol/current";
 import { sourceText } from "@openbot/i18n/source";
 import { spentUsageWindow } from "@openbot/team-client/plan-limits";
-import { Button, CopyButton, Input, toast } from "@openbot/ui";
+import { BrowserTeachBar, Button, CopyButton, Input, toast } from "@openbot/ui";
 import { AwaitingReplies } from "@openbot/ui/features/conversation/AwaitingReplies";
 import { ComposerAddMenu } from "@openbot/ui/features/conversation/ComposerAddMenu";
 import { ComposerAttachmentRow } from "@openbot/ui/features/conversation/ComposerAttachmentRow";
@@ -51,7 +51,7 @@ import { SpeakingBar } from "@openbot/ui/features/conversation/SpeakingBar";
 import { ComposerVoiceControls } from "@openbot/ui/features/conversation/VoiceRecordingMorph";
 import { useText } from "@openbot/ui/text";
 import { usesTouchLayout } from "@openbot/ui/utils";
-import { createEffect, createMemo, createSignal, createStore, Loading, lazy, Show, snapshot } from "solid-js";
+import { createEffect, createMemo, createSignal, createStore, Loading, lazy, onCleanup, Show, snapshot } from "solid-js";
 import { reportErrorBanner, reportNotification } from "../../error-reports";
 import { deviceSendShortcut, sendShortcutAriaKey, sendShortcutHintKey } from "../../send-shortcut-preference";
 import { readableAgentError } from "../agents/agent-error-text";
@@ -59,6 +59,7 @@ import { customProviderRestartMessage } from "../custom-providers/custom-provide
 import { speechReading } from "../speech/speech-playback";
 import { stopSpokenReply } from "../speech/speech-replies";
 import { ConversationBrowserTabNotice } from "./ConversationBrowserTabNotice";
+import { createDesktopTeach, desktopTeachAvailable } from "./desktop-teach";
 import { copyComposerSelection, readComposerCopy } from "./composer-clipboard";
 import { createComposerResize } from "./composer-resize";
 import { useConversationController } from "./conversation-controller-context";
@@ -158,6 +159,8 @@ export function ConversationComposer() {
     sideThreadOpen,
     canTeachBrowserTask,
     openBrowserTeach,
+    sendCardFile,
+    addPageText,
   } = useConversationViewScope();
   const { t, format, errorMessage, sourceText: localizeSourceText } = useText();
   const voicePhase = () => (voiceThreadKey() === undefined ? sharedVoicePhase() : "idle");
@@ -171,6 +174,18 @@ export function ConversationComposer() {
   const [skillPickerRequest, setSkillPickerRequest] = createSignal(0);
   const pickSkill = () => (channel ? undefined : () => setSkillPickerRequest((current) => current + 1));
   const teachTask = () => (channel || !canTeachBrowserTask() ? undefined : () => void openBrowserTeach());
+  const desktopTeach = createDesktopTeach({
+    t,
+    sendCardFile,
+    addPageText,
+    reportError: (error, fallback) => toast.error(errorMessage(error, fallback)),
+    reportNotice: (message) => toast.error(message),
+  });
+  const teachOnDesktop =
+    channel || !desktopTeachAvailable() ? undefined : () => void desktopTeach.start();
+  onCleanup(() => {
+    if (desktopTeach.startedAt() !== null) desktopTeach.discard();
+  });
   const askSideQuestion = () => {
     if (channel || !sideQuestionAvailable()) return undefined;
     return () => {
@@ -882,6 +897,22 @@ export function ConversationComposer() {
               }
             />
           </div>
+          <Show when={desktopTeach.startedAt()}>
+            {(startedAt) => (
+              <BrowserTeachBar
+                agentName={props.agent?.name ?? ""}
+                startedAt={startedAt()}
+                pending={desktopTeach.pending()}
+                onStart={() => void desktopTeach.start()}
+                onSave={() => void desktopTeach.stop(true)}
+                onClose={() => desktopTeach.discard()}
+                copy={{
+                  intro: t("browser.desktopTeach.intro", { name: props.agent?.name ?? "" }),
+                  recording: t("browser.desktopTeach.recording", { name: props.agent?.name ?? "" }),
+                }}
+              />
+            )}
+          </Show>
           <div class="composer-toolbar">
             <Input
               ref={setAttachmentPickerElement}
@@ -906,6 +937,7 @@ export function ConversationComposer() {
               onAttach={openAttachmentPicker}
               onPickSkill={pickSkill()}
               onTeach={teachTask()}
+              onTeachDesktop={teachOnDesktop}
               onSideQuestion={askSideQuestion()}
               onVoice={openVoiceConversation()}
               newChat={newChatMenuItem()}

@@ -27,7 +27,9 @@ export function BrowserTeachBar(props: BrowserTeachBarProps) {
         when={props.startedAt}
         fallback={
           <>
-            <span class="browser-teach-text">{t("browser.teach.intro", { name: props.agentName })}</span>
+            <span class="browser-teach-text">
+              {props.copy?.intro ?? t("browser.teach.intro", { name: props.agentName })}
+            </span>
             <Button variant="destructive" size="sm" loading={props.pending} onClick={() => props.onStart()}>
               <span class="browser-teach-dot" aria-hidden="true" />
               {t("browser.teach.start")}
@@ -37,7 +39,9 @@ export function BrowserTeachBar(props: BrowserTeachBarProps) {
       >
         {(startedAt) => (
           <>
-            <span class="browser-teach-text">{t("browser.teach.recording", { name: props.agentName })}</span>
+            <span class="browser-teach-text">
+              {props.copy?.recording ?? t("browser.teach.recording", { name: props.agentName })}
+            </span>
             <Button
               variant="destructive"
               size="sm"
