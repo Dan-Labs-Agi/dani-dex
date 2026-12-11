@@ -91,6 +91,14 @@ export const messages = {
   "agentSettings.backupModels.withProvider": "{model} · {provider}",
   "agentSettings.backupModels.note":
     "{name} 开始工作后若因用量上限停止，会用顺序中第一个可用的模型继续同一项工作。额度重置后会回到 {model}；出现服务商错误时，则在 10 分钟后回到 {model}。",
+  "agentSettings.slack.title": "Slack",
+  "agentSettings.slack.name": "Slack 中的名称：{name}",
+  "agentSettings.slack.sameName": "该助手在 Slack 中显示的名称与这里相同。",
+  "agentSettings.slack.state.off": "尚未添加到 Slack。",
+  "agentSettings.slack.state.pending": "正在等待你在 Slack 中完成添加。",
+  "agentSettings.slack.state.connected": "已添加到 Slack。",
+  "agentSettings.slack.add": "添加到 Slack",
+  "agentSettings.slack.remove": "从 Slack 移除",
   "agentSettings.groups.brain": "核心",
   "agentSettings.groups.knows": "已知",
   "agentSettings.groups.does": "行为",
@@ -123,6 +131,8 @@ export const messages = {
   "agentSettings.avatar.color": "颜色",
   "agentSettings.avatar.colorLabel": "头像颜色",
   "agentSettings.avatar.autoColor": "自动头像颜色",
+  "agentSettings.hermes.switched":
+    "该助手原先使用 {provider}，但它已无法独立运行。现在所有请求都经由 Dani 处理，因此该助手已迁移到 Dani Proxy。你可以在下方选择其他模型。",
   "agentSettings.avatar.autoInitial": "A",
   "agentSettings.avatar.hueColor": "{hue} 头像颜色",
   "agentSettings.avatar.saveFailed": "无法保存助手头像。",

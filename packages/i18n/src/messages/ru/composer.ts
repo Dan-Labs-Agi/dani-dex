@@ -103,6 +103,7 @@ export const messages = {
   "composer.add.label": "Добавить в запрос",
   "composer.add.files": "Прикрепить файлы",
   "composer.add.teach": "Научить задаче",
+  "composer.add.teachDesktop": "Показать на этом компьютере",
   "composer.add.skill": "Использовать навык",
   "composer.upload.cancel": "Отменить загрузку",
   "composer.upload.uploading": "Загрузка {name}",

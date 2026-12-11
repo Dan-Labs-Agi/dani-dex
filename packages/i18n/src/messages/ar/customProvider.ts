@@ -163,6 +163,12 @@ export const messages = {
   "customProvider.detected.editLabel": "تعديل {name}",
   "customProvider.detected.hide": "إخفاء {name}",
   "customProvider.detected.showHidden": "إظهار المخفية ({count})",
+  "customProvider.freeRoute.title": "Dani Proxy",
+  "customProvider.freeRoute.description":
+    "يختار المسار المجاني النموذج نيابةً عنك. اختر الخدمة المجانية التي يستخدمها أولًا.",
+  "customProvider.freeRoute.auto": "تلقائي",
+  "customProvider.freeRoute.opencode": "OpenCode",
+  "customProvider.freeRoute.kilocode": "KiloCode",
   "customProvider.detection.title": "الاكتشاف المحلي",
   "customProvider.detection.saveFailed": "تعذّر حفظ إعدادات الاكتشاف.",
   "customProvider.detection.description": "المواقع التي يبحث فيها Dani Dex عن خوادم النماذج المحلية ووكلاء ACP.",

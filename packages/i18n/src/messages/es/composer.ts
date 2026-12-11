@@ -100,6 +100,7 @@ export const messages = {
   "composer.add.label": "Añadir a la instrucción",
   "composer.add.files": "Adjuntar archivos",
   "composer.add.teach": "Enseñar una tarea",
+  "composer.add.teachDesktop": "Enseñar en este equipo",
   "composer.add.skill": "Usar una habilidad",
   "composer.upload.cancel": "Cancelar carga",
   "composer.upload.uploading": "Subiendo {name}",

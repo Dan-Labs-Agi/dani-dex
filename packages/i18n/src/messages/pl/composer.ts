@@ -102,6 +102,7 @@ export const messages = {
   "composer.add.label": "Dodaj do promptu",
   "composer.add.files": "Załącz pliki",
   "composer.add.teach": "Naucz zadania",
+  "composer.add.teachDesktop": "Pokaż na tym komputerze",
   "composer.add.skill": "Użyj umiejętności",
   "composer.upload.cancel": "Anuluj przesyłanie",
   "composer.upload.uploading": "Przesyłanie {name}",

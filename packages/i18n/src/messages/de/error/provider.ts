@@ -430,8 +430,7 @@ export const messages = {
     "Melde dich mit GitHub an oder setze COPILOT_GITHUB_TOKEN, um GitHub Copilot zu verwenden.",
   "error.provider.mistralSignIn": "Melde dich mit Mistral an oder setze MISTRAL_API_KEY, um Mistral zu verwenden.",
   "error.provider.hermesMissing": "Dani ist nicht installiert. Installiere ihn und versuche es erneut.",
-  "error.provider.hermesNotStarted":
-    "Dani konnte nicht starten. Führe `hermes --version` in einem Terminal aus.",
+  "error.provider.hermesNotStarted": "Dani konnte nicht starten. Führe `hermes --version` in einem Terminal aus.",
   "error.provider.hermesVersionUnreadable": "Die Version von Dani kann nicht gelesen werden.",
   "error.provider.hermesSignIn":
     "Melde dich mit Nous Portal an oder führe `hermes setup` in einem Terminal aus, um Dani zu verwenden.",
@@ -629,6 +628,7 @@ export const messages = {
     "{provider} konnte die neueste Version dieses Chats nicht laden. Sende deine Nachricht noch einmal.",
   "error.provider.acpModelNotOffered":
     "{provider} bietet {model} gerade nicht an. Wähle ein anderes Modell für diesen Agenten und versuche es erneut.",
+  "error.provider.daniThatModel": "dieses Modell",
   "error.provider.piStopped": "Pi läuft nicht. Verbinde Pi und versuche es erneut.",
   "error.provider.piSessionMissing": "Die Pi-Sitzungsdatei ist auf diesem Computer nicht verfügbar.",
   "error.provider.piResumeCancelled": "Pi hat das Fortsetzen der Sitzung abgebrochen. Versuche es erneut.",
@@ -699,8 +699,7 @@ export const messages = {
     "Die Installation des Agenten ist fehlgeschlagen. Die vorherige Installation ist unverändert.",
   "error.provider.hermesInstallFailed":
     "Dani wurde nicht installiert. Versuche es erneut oder nutze die Installationsanleitung.",
-  "error.provider.hermesNeedsGitCurl":
-    "Dani braucht git und curl. Installiere sie und versuche es dann erneut.",
+  "error.provider.hermesNeedsGitCurl": "Dani braucht git und curl. Installiere sie und versuche es dann erneut.",
   "error.provider.registryRemoveBusy":
     "Warte, bis die Installation des Agenten und laufende ACP-Arbeit abgeschlossen sind, bevor du ihn entfernst.",
 } as const satisfies PartialTranslation<typeof source>;

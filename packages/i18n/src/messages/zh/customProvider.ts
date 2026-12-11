@@ -151,6 +151,11 @@ export const messages = {
   "customProvider.detected.hide": "隐藏 {name}",
   "customProvider.detected.showHidden": "显示已隐藏（{count}）",
 
+  "customProvider.freeRoute.title": "Dani Proxy",
+  "customProvider.freeRoute.description": "免费线路会自动为你选择模型。你可以选择优先使用哪项免费服务。",
+  "customProvider.freeRoute.auto": "自动",
+  "customProvider.freeRoute.opencode": "OpenCode",
+  "customProvider.freeRoute.kilocode": "KiloCode",
   "customProvider.detection.title": "本地检测",
   "customProvider.detection.saveFailed": "无法保存检测设置。",
   "customProvider.detection.description": "Dani Dex 查找本地模型服务器和 ACP 助手的位置。",

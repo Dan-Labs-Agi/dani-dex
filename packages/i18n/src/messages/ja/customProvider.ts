@@ -152,6 +152,12 @@ export const messages = {
   "customProvider.detected.hide": "{name} を非表示",
   "customProvider.detected.showHidden": "非表示の項目を表示（{count}）",
 
+  "customProvider.freeRoute.title": "Dani Proxy",
+  "customProvider.freeRoute.description":
+    "無料ルートがモデルを自動で選びます。最初に使う無料サービスを選んでください。",
+  "customProvider.freeRoute.auto": "自動",
+  "customProvider.freeRoute.opencode": "OpenCode",
+  "customProvider.freeRoute.kilocode": "KiloCode",
   "customProvider.detection.title": "ローカル検出",
   "customProvider.detection.saveFailed": "検出の設定を保存できませんでした。",
   "customProvider.detection.description": "Dani Dex がローカルのモデルサーバーと ACP エージェントを探す場所です。",

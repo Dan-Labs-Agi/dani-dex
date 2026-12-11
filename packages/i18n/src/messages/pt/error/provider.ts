@@ -414,11 +414,9 @@ export const messages = {
   "error.provider.copilotSignIn": "Entre com o GitHub ou defina COPILOT_GITHUB_TOKEN para usar o GitHub Copilot.",
   "error.provider.mistralSignIn": "Entre com a Mistral ou defina MISTRAL_API_KEY para usar o Mistral.",
   "error.provider.hermesMissing": "O Dani não está instalado. Instale-o e tente novamente.",
-  "error.provider.hermesNotStarted":
-    "Não foi possível iniciar o Dani. Execute `hermes --version` em um terminal.",
+  "error.provider.hermesNotStarted": "Não foi possível iniciar o Dani. Execute `hermes --version` em um terminal.",
   "error.provider.hermesVersionUnreadable": "Não é possível ler a versão do Dani.",
-  "error.provider.hermesSignIn":
-    "Entre com o Nous Portal ou execute `hermes setup` em um terminal para usar o Dani.",
+  "error.provider.hermesSignIn": "Entre com o Nous Portal ou execute `hermes setup` em um terminal para usar o Dani.",
   "error.provider.hermesTurnFailed":
     "O Dani não conseguiu terminar este turno. Se a resposta dele der um motivo, siga o que ela diz. Se não, um servidor MCP deste agente pode estar indisponível: verifique-o na Loja, Apps, e envie sua mensagem de novo.",
   "error.provider.hermesRefused":
@@ -605,6 +603,7 @@ export const messages = {
     "{provider} não conseguiu carregar a versão mais recente desta conversa. Envie sua mensagem novamente.",
   "error.provider.acpModelNotOffered":
     "{provider} não oferece {model} agora. Escolha outro modelo para este agente e tente novamente.",
+  "error.provider.daniThatModel": "esse modelo",
   "error.provider.piStopped": "O Pi não está rodando. Conecte o Pi e tente de novo.",
   "error.provider.piSessionMissing": "O arquivo de sessão do Pi não está disponível neste computador.",
   "error.provider.piResumeCancelled": "O Pi cancelou a retomada da sessão. Tente de novo.",
@@ -669,8 +668,7 @@ export const messages = {
   "error.provider.registryPrerequisite": "Instale {tool} no computador anfitrião antes de instalar este agente.",
   "error.provider.registryBindingChanged": "O agente personalizado mudou durante a instalação. Tente de novo.",
   "error.provider.registryInstallFailed": "A instalação do agente falhou. A instalação anterior permanece inalterada.",
-  "error.provider.hermesInstallFailed":
-    "O Dani não foi instalado. Tente de novo ou use o guia de instalação.",
+  "error.provider.hermesInstallFailed": "O Dani não foi instalado. Tente de novo ou use o guia de instalação.",
   "error.provider.hermesNeedsGitCurl": "O Dani precisa de git e curl. Instale-os e tente de novo.",
   "error.provider.registryRemoveBusy":
     "Aguarde a instalação do agente e o trabalho ACP ativo terminarem antes de removê-lo.",

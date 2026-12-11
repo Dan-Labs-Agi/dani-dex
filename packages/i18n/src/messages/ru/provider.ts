@@ -135,6 +135,14 @@ export const messages = {
   "provider.picker.unavailable": "{name} недоступен.",
   "provider.picker.updateToUse": "Обновите Dani Dex, чтобы использовать {name}",
   "provider.picker.models": "Модели {name}",
+  "provider.picker.customEndpoint": "Свой эндпоинт",
+  "provider.picker.railCodex": "Codex",
+  "provider.picker.endpointModels": {
+    one: "{count} модель",
+    few: "{count} модели",
+    many: "{count} моделей",
+    other: "{count} модели",
+  },
   "provider.picker.addProvider": "Добавить провайдера",
   "provider.picker.download": "Загрузка {name}",
   "provider.picker.search": "Поиск моделей",
@@ -153,9 +161,9 @@ export const messages = {
     "Muse не прислал моделей для этой учётной записи. Возможно, Muse недоступен в стране, где работает этот агент. Выберите модель другого провайдера.",
   "provider.picker.customEmpty":
     "Добавьте эндпоинт, совместимый с OpenAI: сервер моделей на этом компьютере или любой сервис с базовым URL и ключом.",
-  "provider.picker.customPending":
-    "Модели ваших эндпоинтов ещё не загружены. Провайдер прочитает их, когда завершится текущая задача.",
   "provider.picker.customUnlisted": "{name} не показывает модели ваших эндпоинтов.",
+  "provider.picker.customNoKey":
+    "В списке пока нет моделей. У одного эндпоинта нет ключа. Если он нужен, добавьте его через «Изменить эндпоинты».",
   "provider.picker.editEndpoints": "Изменить эндпоинты",
   "provider.picker.defaultModelLabel": "{name}, по умолчанию",
   "provider.picker.usageLimit": "Лимит использования исчерпан",
@@ -176,6 +184,11 @@ export const messages = {
   "provider.picker.ultrafastText": "Самые быстрые ответы, намного больший расход",
   "provider.picker.selectEffort": "Выбрать уровень усилий",
   "provider.picker.custom": "Свой",
+  "provider.picker.freeProxy": "Dani Proxy",
+  "provider.picker.groupModel": "Модель Dani",
+  "provider.picker.modelOne": "Модель 1",
+  "provider.picker.modelTwo": "Модель 2",
+  "provider.picker.freeProxyReady": "Бесплатно, без ключа",
   "provider.picker.cliReady": "{cli} готов",
   "provider.picker.modelSourceProvider": "Использует {name} из настроек {cli}",
   "provider.picker.modelSourceCatalog": "Использует список моделей из настроек {cli}",
