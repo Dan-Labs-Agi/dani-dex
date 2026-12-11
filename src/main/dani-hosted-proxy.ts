@@ -258,7 +258,10 @@ export function withRouteInstructions(
 ): readonly unknown[] {
   if (!system) return turns;
   if (!withTools) return [{ role: "system", content: system }, ...turns];
-  const index = turns.findIndex((turn) => isRecord(turn) && turn.role === "user");
+  // The LAST user turn, not the first: in a conversation the first one is an older question,
+  // and folding the instructions into it made the model answer that question again instead of
+  // the one just asked.
+  const index = turns.findLastIndex((turn) => isRecord(turn) && turn.role === "user");
   if (index < 0) return turns;
   const turn = turns[index];
   if (!isRecord(turn)) return turns;
