@@ -5,9 +5,9 @@
 
 import { CHIEF_PNG_BASE64 } from "./brand-asset";
 import { emailStart, emailVerify } from "./emailcode";
+import { freePoolRoute } from "./free-pool-route";
 import { freeAccountState } from "./free-state";
 import { freeChat } from "./freechat";
-import { freePoolRoute } from "./free-pool-route";
 import { PRIVACY_HTML, TERMS_HTML } from "./legal";
 import { recordReferral, referralState } from "./referrals";
 import { handleRemote, type REnv, SignalRoom } from "./remote";
@@ -289,7 +289,21 @@ export default {
 
     if (!uid) return apiError(401, "unauthorized", "Sign in to continue.");
 
-    if (p === "/v1/free-chat" && req.method === "POST") return freeChat(req, json, apiError);
+    if (p === "/v1/free-chat" && req.method === "POST") {
+      const body = await req
+        .clone()
+        .json<unknown>()
+        .catch(() => null);
+      if (
+        typeof body === "object" &&
+        body !== null &&
+        "model" in body &&
+        (body.model === "dani-auto" || body.model === "dani-auto-cloud")
+      ) {
+        return freePoolRoute(req, env, uid, json, apiError);
+      }
+      return freeChat(req, json, apiError);
+    }
 
     if (p === "/v1/me") {
       const u = await env.DB.prepare("SELECT id,email,name FROM users WHERE id=?").bind(uid).first<any>();
