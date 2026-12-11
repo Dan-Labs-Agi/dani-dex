@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "catalogVersion": "v11",
+  "catalogVersion": "v21",
   "sources": {
     "openai": {
       "repository": "https://github.com/openai/skills",
@@ -911,6 +911,102 @@
     {
       "slug": "sales-deal-negotiation-and-map",
       "category": "documents",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "sales-knowledge-base-setup",
+      "category": "documents",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "sales-competitive-battlecards",
+      "category": "research",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "sales-cold-calling-playbook",
+      "category": "productivity",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "sales-email-deliverability",
+      "category": "productivity",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "sales-inbound-speed-to-lead",
+      "category": "productivity",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "sales-post-call-followup",
+      "category": "documents",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "sales-champion-enablement",
+      "category": "documents",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "sales-proposal-and-sow",
+      "category": "documents",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "sales-roi-business-case",
+      "category": "research",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "sales-enterprise-procurement-rfp",
+      "category": "documents",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "sales-pipeline-review-and-forecast",
+      "category": "productivity",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "sales-call-coaching-audit",
+      "category": "research",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "sales-closed-lost-revival",
+      "category": "documents",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "sales-founder-led-playbook",
+      "category": "productivity",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "sales-referrals-and-warm-intros",
+      "category": "documents",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "sales-renewals-and-expansion",
+      "category": "productivity",
       "source": "openbot",
       "featured": false
     }
