@@ -1,5 +1,8 @@
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
+import { isDynamicRecord } from "@openbot/contracts/runtime-values";
+
+export { parseGoalCommand } from "@openbot/contracts/agent-goal-command";
 
 /** A standing goal the person set with /goal. It stays until they clear it. */
 export interface AgentGoal {
@@ -7,34 +10,18 @@ export interface AgentGoal {
   setAt: string;
 }
 
-export type GoalCommand = { kind: "set"; text: string } | { kind: "show" } | { kind: "clear" };
-
 /** Kept in the agent's own workspace, next to its other files, so the person can read it. */
 const GOAL_PATH = join(".dani", "goal.json");
-
-/** /goal on its own asks to see the goal; /goal <text> sets one; /goal clear stops it. */
-const GOAL_COMMAND = /^\s*\/goal(?:\s+([\s\S]*))?$/u;
-
-const CLEAR_WORDS = /^(?:clear|stop|done|off|cancel)$/iu;
 
 export function goalFilePath(workspacePath: string): string {
   return join(workspacePath, GOAL_PATH);
 }
 
-export function parseGoalCommand(text: string): GoalCommand | null {
-  const match = GOAL_COMMAND.exec(text);
-  if (!match) return null;
-  const rest = (match[1] ?? "").trim();
-  if (rest === "") return { kind: "show" };
-  if (CLEAR_WORDS.test(rest)) return { kind: "clear" };
-  return { kind: "set", text: rest };
-}
-
 export async function readAgentGoal(workspacePath: string): Promise<AgentGoal | null> {
   try {
-    const parsed: unknown = JSON.parse(await readFile(goalFilePath(workspacePath), "utf8"));
-    if (typeof parsed !== "object" || parsed === null) return null;
-    const { text, setAt } = parsed as Partial<AgentGoal>;
+    const parsed = JSON.parse(await readFile(goalFilePath(workspacePath), "utf8"));
+    if (!isDynamicRecord(parsed)) return null;
+    const { text, setAt } = parsed;
     if (typeof text !== "string" || text.trim() === "" || typeof setAt !== "string") return null;
     if (Number.isNaN(Date.parse(setAt))) return null;
     return { text, setAt };
@@ -122,6 +109,6 @@ export function goalAnswerText(goal: AgentGoal | null, now: Date): string {
 }
 
 /** What the app shows when the person clears the goal. */
-export function clearedGoalAnswerText(had: boolean): string {
+export function clearedGoalAnswerText(had: boolean) {
   return had ? "Goal cleared." : "No goal was set.";
 }

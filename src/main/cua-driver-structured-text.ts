@@ -3,6 +3,7 @@ import { type DynamicRecord, isDynamicRecord } from "@openbot/contracts/runtime-
 const STRUCTURED_TEXT_LABEL = "structuredContent as JSON, copied by dani-dex for clients that show only text:";
 
 const MAX_STRUCTURED_TEXT_CHARS = 65_536;
+const MAX_APP_PREVIEW_CHARS = 1_200;
 
 const ELEMENT_ADDRESS_NOTE =
   "To act on an element, send this pid, window_id and snapshot_id with the element_index that the tree in the result text shows.";
@@ -11,11 +12,12 @@ const REPEATED_TEXT_MIN_CHARS = 256;
 const BINARY_TEXT_MIN_CHARS = 1_024;
 const BASE64_TEXT = /^[A-Za-z0-9+/]+={0,2}$/u;
 
-export function rewriteCallAnswer(parsed: DynamicRecord): string | null {
+export function rewriteCallAnswer(parsed: DynamicRecord, tool?: string): string | null {
   if (parsed.ok === false) return refusalWithMessage(parsed);
   if (parsed.ok !== true) return null;
   const copied = withStructuredText(parsed.result);
-  const result = withErrorReason(copied ?? parsed.result) ?? copied;
+  const preview = tool === "list_apps" ? withAppPreview(copied ?? parsed.result) : null;
+  const result = withErrorReason(preview ?? copied ?? parsed.result) ?? preview ?? copied;
   return result ? JSON.stringify({ ...parsed, result }) : null;
 }
 
@@ -78,6 +80,25 @@ function textItems(content: readonly unknown[]): string[] {
   return content.flatMap((item) =>
     isDynamicRecord(item) && item.type === "text" && typeof item.text === "string" ? [item.text] : [],
   );
+}
+
+function withAppPreview(result: unknown): DynamicRecord | null {
+  if (!isDynamicRecord(result) || result.isError === true || !Array.isArray(result.content)) return null;
+  const structured = result.structuredContent;
+  if (!isDynamicRecord(structured) || !Array.isArray(structured.apps)) return null;
+  const entries = structured.apps.flatMap((app: unknown) => {
+    if (!isDynamicRecord(app) || app.kind !== "desktop") return [];
+    const { name, launch_path: launchPath } = app;
+    if (typeof name !== "string" || typeof launchPath !== "string" || !name || !launchPath) return [];
+    return [`- ${JSON.stringify(name)}: ${JSON.stringify(launchPath)}`];
+  });
+  if (entries.length === 0) return null;
+  let text = "Launchable desktop apps (pass the listed launch_path to launch_app):";
+  for (const entry of new Set(entries)) {
+    if (text.length + entry.length + 1 > MAX_APP_PREVIEW_CHARS) continue;
+    text += `\n${entry}`;
+  }
+  return { ...result, content: [{ type: "text", text }, ...result.content] };
 }
 
 function compactCopy(structured: DynamicRecord, texts: readonly string[]): DynamicRecord {

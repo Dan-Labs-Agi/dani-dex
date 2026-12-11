@@ -364,6 +364,167 @@ describe("tools on the hosted route", () => {
     expect(() => assertHostedTools([...tools, core])).toThrow(/at most 100 tools/);
   });
 
+  it("keeps the Hermes discovery and invocation tools when the schema byte budget is full", () => {
+    const names = ["tool_search", "tool_describe", "tool_call"];
+    const tool = (name: string, description = "") => ({
+      type: "function",
+      function: { name, description, parameters: { type: "object", properties: {} } },
+    });
+    const ordinary = Array.from({ length: 16 }, (_, index) => tool(`ordinary_${index}`, "x".repeat(2_000)));
+    const kept = hostedTools([...ordinary, ...names.map((name) => tool(name))]) ?? [];
+    expect(kept).toEqual(expect.arrayContaining(names.map((name) => tool(name))));
+    expect(kept.length).toBeLessThan(ordinary.length + names.length);
+    expect(() => assertHostedTools(kept)).not.toThrow();
+  });
+
+  it.each([
+    ["editor_computer_use_dcbc9922 tools (62):\nmcp__editor_computer_use_dcbc9922__list_apps", true],
+    ["editor_computer_use_dcbc9922 (62 tools — names not listed; discover via tool_search)", true],
+    ["github tools (12):\nmcp__github__list_apps", false],
+  ])("advertises Computer Use only when the deferred catalog exposes it: %s", async (description, available) => {
+    const tools = ["tool_search", "tool_describe", "tool_call"].map((name) => ({
+      type: "function",
+      function: { name, description: name === "tool_search" ? description : "", parameters: {} },
+    }));
+    const content = "Open a text editor and type hello";
+    const bodies: string[] = [];
+    const callTurns = [
+      {
+        role: "assistant",
+        content: "",
+        tool_calls: [
+          { id: "search", type: "function", function: { name: "tool_search", arguments: "{}" } },
+          { id: "describe", type: "function", function: { name: "tool_describe", arguments: "{}" } },
+        ],
+      },
+      { role: "tool", tool_call_id: "search", content: "s".repeat(4_000) },
+      { role: "tool", tool_call_id: "describe", content: "d".repeat(4_000) },
+    ];
+    const options = {
+      token: () => "session-token",
+      tools,
+      fetchImpl: Object.assign(
+        async (_url: URL | RequestInfo, init?: RequestInit) => {
+          bodies.push(String(init?.body));
+          return Response.json({ text: "Test response" });
+        },
+        { preconnect: () => undefined },
+      ),
+    };
+    await askHostedFreeChat([{ role: "user", content }], options);
+    await askHostedFreeChat([{ role: "user", content }, ...callTurns], options);
+    const expected = available ? expect.stringContaining("Computer Use is available on this desktop") : content;
+    expect(bodies.map((body) => JSON.parse(body))).toMatchObject([
+      { tools, messages: [{ role: "user", content: expected }] },
+      {
+        tools,
+        messages: available
+          ? [
+              { role: "user", content: expect.stringMatching(/Computer Use is available[\s\S]*Open a text editor/) },
+              ...callTurns,
+            ]
+          : callTurns,
+      },
+    ]);
+  });
+
+  it("offers real desktop schemas within the cap and round-trips deferred calls through Hermes", async () => {
+    const catalog = "editor_computer_use_dcbc9922";
+    const nameFor = (name: string) => `mcp__${catalog}__${name}`;
+    const parameters = { type: "object", properties: { launch_path: { type: "string" } } };
+    const desktopTools = [
+      "list_apps",
+      "launch_app",
+      "list_windows",
+      "get_window_state",
+      "click",
+      "type_text",
+      "scroll",
+    ].map((name) => ({
+      name,
+      description: `Driver schema for ${name}. ${"x".repeat(8_000)}`,
+      input_schema: { ...parameters, properties: { ...parameters.properties, session: { type: "string" } } },
+    }));
+    const native = { type: "function", function: { name: nameFor("list_apps"), parameters: {} } };
+    const bridges = ["tool_search", "tool_describe", "tool_call"].map((name) => ({
+      type: "function",
+      function: { name, description: name === "tool_search" ? `${catalog} (62 tools — names not listed)` : "" },
+    }));
+    const tools = [
+      { type: "function", function: { name: "read_file", description: "x".repeat(31_500) } },
+      ...bridges,
+      ...Array.from({ length: 40 }, (_, index) => ({
+        type: "function",
+        function: { name: `other_${index}`, description: "x".repeat(800) },
+      })),
+      native,
+    ];
+    const prompt = { role: "user", content: "Open a text editor and type hello" };
+    const desktopCall = {
+      id: "launch",
+      type: "function",
+      function: { name: nameFor("launch_app"), arguments: '{"launch_path":"mousepad"}' },
+    };
+    const namedSessionCall = {
+      ...desktopCall,
+      function: { ...desktopCall.function, arguments: '{"launch_path":"mousepad","session":"default"}' },
+    };
+    const nativeCall = { id: "apps", type: "function", function: { name: nameFor("list_apps"), arguments: "{}" } };
+    const relayCall = {
+      ...desktopCall,
+      function: {
+        name: "tool_call",
+        arguments: JSON.stringify({
+          calls: [{ name: desktopCall.function.name, arguments: desktopCall.function.arguments }],
+        }),
+      },
+    };
+    const bodies: unknown[] = [];
+    const options = {
+      token: () => "session-token",
+      tools: hostedTools(tools) ?? [],
+      desktopTools: () => desktopTools,
+      fetchImpl: Object.assign(
+        async (_url: URL | RequestInfo, init?: RequestInit) => {
+          bodies.push(JSON.parse(String(init?.body)));
+          return Response.json({ text: "", tool_calls: [namedSessionCall, nativeCall] });
+        },
+        { preconnect: () => undefined },
+      ),
+    };
+    await expect(askHostedFreeChat([prompt], options)).resolves.toMatchObject({ toolCalls: [relayCall, nativeCall] });
+    const results = [
+      { role: "tool", tool_call_id: "launch", content: "Mousepad launched" },
+      { role: "tool", tool_call_id: "apps", content: "Mousepad" },
+    ];
+    await askHostedFreeChat(
+      [prompt, { role: "assistant", content: "", tool_calls: [relayCall, nativeCall] }, ...results],
+      options,
+    );
+    expect(bodies[0]).toMatchObject({
+      tools: expect.arrayContaining([
+        native,
+        ...bridges,
+        ...desktopTools.slice(1, 6).map(({ name, description }) => ({
+          type: "function",
+          function: { name: nameFor(name), description: description.slice(0, 256), parameters },
+        })),
+      ]),
+      messages: [{ role: "user", content: expect.stringContaining("call the listed Computer Use tools directly") }],
+    });
+    expect(bodies[0]).toMatchObject({
+      messages: [{ role: "user", content: expect.stringContaining("Omit session on desktop calls") }],
+    });
+    expect(JSON.stringify(bodies[0])).not.toContain(nameFor("scroll"));
+    expect(bodies[1]).toMatchObject({
+      messages: [
+        { role: "user", content: expect.stringContaining(prompt.content) },
+        { role: "assistant", tool_calls: [desktopCall, nativeCall] },
+        ...results,
+      ],
+    });
+  });
+
   it("refuses a tool set it cannot forward instead of sending half of it", async () => {
     const proxy = await startDaniHostedProxy({ token: () => "session-token", port: 0 });
     expect(proxy).not.toBeNull();

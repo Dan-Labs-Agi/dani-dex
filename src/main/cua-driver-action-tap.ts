@@ -331,8 +331,9 @@ class CallAnswerLines extends Transform {
     if (!whole) this.push(line);
     else if (this.#answering === "list") this.push(this.#listed(line));
     else {
-      const read = SCREENSHOT_TOOLS.has(this.#answering?.tool ?? "") ? this.#readScreenshot : undefined;
-      this.push(withCopy(line, read, this.#compact));
+      const tool = this.#answering?.tool;
+      const read = tool && SCREENSHOT_TOOLS.has(tool) ? this.#readScreenshot : undefined;
+      this.push(withCopy(line, read, this.#compact, tool));
       if (isAccessibilityRefusal(line)) this.#refused();
     }
   }
@@ -369,6 +370,7 @@ function withCopy(
   line: Buffer,
   read: ((answer: DynamicRecord) => void) | undefined,
   compact: CompactScreenshot | null,
+  tool: string | undefined,
 ): Buffer {
   const pngCompact = compact && line.includes('"image/png"') ? compact : null;
   if (
@@ -382,7 +384,7 @@ function withCopy(
   if (!parsed) return line;
   read?.(parsed);
   const compacted = pngCompact ? withCompactImages(parsed, pngCompact) : null;
-  const rewritten = rewriteCallAnswer(compacted ?? parsed);
+  const rewritten = rewriteCallAnswer(compacted ?? parsed, tool);
   if (rewritten !== null) return Buffer.from(`${rewritten}\n`, "utf8");
   return compacted ? Buffer.from(`${JSON.stringify(compacted)}\n`, "utf8") : line;
 }
@@ -394,6 +396,7 @@ export class CuaDriverActionTap {
   #pointer: ObservedPointer | null = null;
   #screenshotWidths = new Map<number, number>();
   #address: string | null = null;
+  #tools: readonly unknown[] = [];
   #now: () => number;
   #logger: Logger;
   #onAccessibilityRefused: (() => void) | null = null;
@@ -424,6 +427,10 @@ export class CuaDriverActionTap {
 
   get address(): string | null {
     return this.#address;
+  }
+
+  get tools(): readonly unknown[] {
+    return this.#tools;
   }
 
   lastAction(maxAgeMs: number): ObservedAction | null {
@@ -477,6 +484,7 @@ export class CuaDriverActionTap {
     const server = this.#server;
     this.#server = null;
     this.#address = null;
+    this.#tools = [];
     this.#action = null;
     this.#pointer = null;
     this.#screenshotWidths.clear();
@@ -548,9 +556,9 @@ export class CuaDriverActionTap {
   }
 
   #listed(line: Buffer): Buffer {
-    if (!this.#foregroundInput) return withListedTools(line, DRIVER_CURSOR_TOOLS, null);
-    return withListedTools(line, FOREGROUND_HIDDEN_TOOLS, (tools) => {
-      this.#deliveryModeTools = deliveryModeTools(tools);
+    return withListedTools(line, this.#foregroundInput ? FOREGROUND_HIDDEN_TOOLS : DRIVER_CURSOR_TOOLS, (tools) => {
+      this.#tools = tools;
+      if (this.#foregroundInput) this.#deliveryModeTools = deliveryModeTools(tools);
     });
   }
 

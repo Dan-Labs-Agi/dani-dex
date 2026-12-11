@@ -1,3 +1,4 @@
+import { isModelFreeGoalCommand } from "@openbot/contracts/agent-goal-command";
 import { type AgentProviderId, agentSteersTurns, isKnownAgentProvider } from "@openbot/contracts/agent-providers";
 import { supportedAttachmentExtensions } from "@openbot/contracts/attachment-files";
 import {
@@ -10,6 +11,7 @@ import {
   canPreviewAttachment,
   customProviderOfModel,
   DEFAULT_PROVIDER_ACCOUNT_ID,
+  LOCAL_SERVER_ID,
   type QueueSnapshot,
   queueHoldWorker,
   routineRunsTurn,
@@ -58,11 +60,11 @@ import { readableAgentError } from "../agents/agent-error-text";
 import { customProviderRestartMessage } from "../custom-providers/custom-provider-restart";
 import { speechReading } from "../speech/speech-playback";
 import { stopSpokenReply } from "../speech/speech-replies";
+import { TeachDesktopBar } from "../teach-desktop/TeachDesktopBar";
 import { ConversationBrowserTabNotice } from "./ConversationBrowserTabNotice";
 import { copyComposerSelection, readComposerCopy } from "./composer-clipboard";
 import { createComposerResize } from "./composer-resize";
 import { useConversationController } from "./conversation-controller-context";
-import { TeachDesktopBar } from "../teach-desktop/TeachDesktopBar";
 import { composerDraftKey } from "./conversation-keys";
 import { useConversationViewScope } from "./conversation-scope";
 import { conversationOwnerId, currentConversationTarget } from "./stores/composer-store";
@@ -213,8 +215,16 @@ export function ConversationComposer() {
     empty: () => currentDraft().text.length === 0,
     conversationKey: () => currentChatConversationKey() ?? "",
   });
+  const localAgentChat = () =>
+    Boolean(props.agent && !channel && !props.runtime && (props.server?.id ?? LOCAL_SERVER_ID) === LOCAL_SERVER_ID);
+  const localGoalDraft = () =>
+    localAgentChat() &&
+    !editingDeliveryId() &&
+    currentDraft().attachments.length === 0 &&
+    isModelFreeGoalCommand(currentDraft().text);
   const editorLocked = () =>
     !agentReady() &&
+    !(localAgentChat() && props.agentStatus.phase === "blocked") &&
     !((props.agent || channel) && (props.agentStatus.phase === "starting" || props.agentStatus.phase === "restarting"));
   const queueOwner = () => {
     const target = currentConversationTarget(props);
@@ -495,8 +505,7 @@ export function ConversationComposer() {
         attachmentBusy() ||
         uploadFailed() ||
         submitting() ||
-        !agentReady() ||
-        Boolean(providerUpdateRequired()) ||
+        ((!agentReady() || Boolean(providerUpdateRequired())) && !localGoalDraft()) ||
         threadVoiceBusy() ||
         voicePhase() === "preparing" ||
         voicePhase() === "requesting" ||

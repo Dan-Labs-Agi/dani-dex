@@ -203,6 +203,13 @@ import { createOpenBotLogger, redactText, toLogValue } from "@openbot/logging";
 import { workflowMediaCreditsOf, workflowMediaProvidersOf } from "@openbot/team-client/workflow-decoding";
 import { type CauseCode, classifyFailure, isCauseCode } from "@openbot/telemetry";
 import { Cause, Deferred, Effect, Exit, Fiber, Result, Schema, Scope, Semaphore } from "effect";
+import {
+  clearAgentGoal,
+  clearedGoalAnswerText,
+  goalAnswerText,
+  parseGoalCommand,
+  readAgentGoal,
+} from "./agent/agent-goal";
 import { AgentMemories } from "./agent/agent-memories";
 import { AgentRemoval, AgentRemovalFailed } from "./agent/agent-removal";
 import { AgentSettingsRefused } from "./agent/agent-settings-refused";
@@ -311,12 +318,12 @@ import { buildRuntimeSnapshot } from "./agent/runtime-snapshot";
 import type { ScreenCaptureHost } from "./agent/screen-capture";
 import { SessionSettings } from "./agent/session-settings";
 import { SIDE_QUESTION_CHAT_MESSAGES, sideQuestionPrompt } from "./agent/side-question";
-import { threadToSteerAfterStart } from "./agent/steer-after-start";
 import type { AgentSidebar } from "./agent/sidebar-tools";
 import type { SkillLearner } from "./agent/skill-learning";
 import { routedSkillLine } from "./agent/skill-router";
 import type { SkillRouter } from "./agent/skill-router-service";
 import type { LocalSkillTools } from "./agent/skill-tools";
+import { threadToSteerAfterStart } from "./agent/steer-after-start";
 import {
   agentProviderAccount,
   isRequestTimeout,
@@ -3691,10 +3698,16 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
       .runExclusive(() =>
         Effect.gen({ self: this }, function* () {
           const requested = yield* lifecycleStep("select requested model", () =>
-            creationChoice(input, this.#endpoints.available(), this.#providers.status().providers ?? [], this.#preference(), {
-              developmentDefaults: this.#developmentDefaults,
-              providerAvailable: (provider) => this.#providerAvailable(provider),
-            }),
+            creationChoice(
+              input,
+              this.#endpoints.available(),
+              this.#providers.status().providers ?? [],
+              this.#preference(),
+              {
+                developmentDefaults: this.#developmentDefaults,
+                providerAvailable: (provider) => this.#providerAvailable(provider),
+              },
+            ),
           );
           if (requested) {
             yield* lifecycleStep("check provider switch", () => this.#providers.requireProviderOn(requested.provider));
@@ -7212,21 +7225,24 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
           (failure) => new AgentLifecycleFailed({ operation: "load message agent", cause: failure.cause }),
         ),
       );
+    const goalCommand = welcome || agentSetup || relayed ? null : parseGoalCommand(input.text);
+    const localGoal = goalCommand?.kind === "show" || goalCommand?.kind === "clear";
     const provider = providerForAgent(agent);
-    yield* this.#providers.ensureProvider(provider).pipe(
-      Effect.catchIf(
-        (failure) =>
-          this.#providers.signInRecheckPending(provider) &&
-          this.#providers.signInRequired(provider) &&
-          failure.cause instanceof Error &&
-          failure.cause.message ===
-            this.#providers.status().providers?.find((status) => status.id === provider)?.message,
-        () => Effect.void,
-      ),
-      Effect.mapError(
-        (failure) => new AgentLifecycleFailed({ operation: "ensure message provider", cause: failure.cause }),
-      ),
-    );
+    if (!localGoal)
+      yield* this.#providers.ensureProvider(provider).pipe(
+        Effect.catchIf(
+          (failure) =>
+            this.#providers.signInRecheckPending(provider) &&
+            this.#providers.signInRequired(provider) &&
+            failure.cause instanceof Error &&
+            failure.cause.message ===
+              this.#providers.status().providers?.find((status) => status.id === provider)?.message,
+          () => Effect.void,
+        ),
+        Effect.mapError(
+          (failure) => new AgentLifecycleFailed({ operation: "ensure message provider", cause: failure.cause }),
+        ),
+      );
     yield* lifecycleStep("validate message recipient", validateRecipient);
     const taskId = input.taskId;
     const task = taskId
@@ -7272,6 +7288,35 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
       });
     }
     if (timezone !== undefined) this.#routines.noteDeliveryTimezone(delivery.delivery.id, timezone);
+    if (localGoal) {
+      yield* this.#mailbox
+        .markStarting(delivery.delivery.id)
+        .pipe(Effect.mapError(({ cause }) => new AgentLifecycleFailed({ operation: "start goal command", cause })));
+      const text = yield* Effect.tryPromise({
+        try: async () =>
+          goalCommand.kind === "clear"
+            ? clearedGoalAnswerText(await clearAgentGoal(agent.workspacePath))
+            : goalAnswerText(await readAgentGoal(agent.workspacePath), new Date()),
+        catch: (cause) => new AgentLifecycleFailed({ operation: "read or clear agent goal", cause }),
+      });
+      yield* this.#mailbox
+        .markTerminal(delivery.delivery.id, "completed")
+        .pipe(Effect.mapError(({ cause }) => new AgentLifecycleFailed({ operation: "complete goal command", cause })));
+      const message: ConversationMessage = {
+        id: `${delivery.delivery.id}:goal`,
+        author: "system",
+        source: "system",
+        status: "completed",
+        createdAt: new Date().toISOString(),
+        text,
+      };
+      yield* lifecycleStep("publish goal answer", () => {
+        if (task) this.#appendSideThreadSystemMessage(agent.id, task.threadId, message, "goal.answered");
+        else this.#appendSystemMessage(agent.id, message, "goal.answered");
+      });
+      this.#mailboxSync.emitQueue(agent.id);
+      return receipt;
+    }
     const targetThreadId = task?.threadId ?? agent.threadId;
     const snapshot = this.#conversation.ensureSnapshot(agent.id, targetThreadId);
     if (!task) this.#mailboxSync.syncMailboxMessages(snapshot);
@@ -7299,16 +7344,17 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
         this.#attention.releaseForUserMessage(agent.id, targetThreadId, waitingTurnId);
     });
     const steerFirst = providerForAgent(agent) === "claude";
-    if (!steerFirst) yield* releaseQuestions;
-    yield* this.#steerWhenBusy(
-      agent,
-      task,
-      snapshot,
-      delivery.delivery.id,
-      true,
-      false,
-      steerFirst ? releaseQuestions : Effect.void,
-    );
+    if (!goalCommand && !steerFirst) yield* releaseQuestions;
+    if (!goalCommand)
+      yield* this.#steerWhenBusy(
+        agent,
+        task,
+        snapshot,
+        delivery.delivery.id,
+        true,
+        false,
+        steerFirst ? releaseQuestions : Effect.void,
+      );
     if (!task) {
       this.#emit({ type: "agents-changed", agents: this.listAgents() });
       this.#conversation.emitConversation(snapshot);
