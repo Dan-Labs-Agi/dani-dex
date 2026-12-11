@@ -23,7 +23,12 @@ export const HOSTED_FREE_MODELS = [
 const MAX_TURNS = 20;
 const MAX_TURN_CHARS = 4_000;
 const MAX_TOTAL_CHARS = 8_000;
-const ATTEMPT_MS = 45_000;
+/**
+ * The endpoint's deeper model measured 10s to 35s against 2s to 3s for the
+ * fast one, so the wait here has to sit above the slow end or the default
+ * entry looks broken on a slow day.
+ */
+const ATTEMPT_MS = 90_000;
 
 export interface HostedTurn {
   readonly role: "user" | "assistant";
