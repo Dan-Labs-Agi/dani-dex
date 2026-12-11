@@ -1,6 +1,7 @@
 export * from "./acp-agent-presets";
 export * from "./acp-registry-boundary";
 export * from "./agent-providers";
+export * from "./money-as-shown";
 export * from "./app-appearance";
 export * from "./app-interface-size";
 export * from "./app-language";
