@@ -41,6 +41,7 @@ describe("agentActionCapture", () => {
     const second = JSON.parse(lines[1] ?? "{}");
     expect(first.step_index).toBe(0);
     expect(first.produced_by).toBe("route-x");
+    expect(first.provider_id).toBeNull();
     expect(first.verification.verified).toBe(false);
     expect(second.step_index).toBe(1);
     expect(second.verification.verified).toBe(true);
@@ -49,19 +50,21 @@ describe("agentActionCapture", () => {
   it("starts a new session file when the user's instruction changes, and carries it", async () => {
     const root = await directory();
     const capture = agentActionCapture({ directory: root, snapshot: async () => snapshot(["Send"]) });
-    capture.begin("Send the reply.");
+    capture.begin("Send the reply.", "agent-7");
     await capture.record({ tool: "click", pid: 7, windowId: 2, args: { element_token: "e0" }, at: 10 });
     await capture.idle();
     const firstSession = capture.sessionId();
-    capture.begin("File the invoice.");
+    capture.begin("File the invoice.", "agent-7");
     await capture.record({ tool: "click", pid: 7, windowId: 2, args: { element_token: "e0" }, at: 20 });
     await capture.idle();
     expect(capture.sessionId()).not.toBe(firstSession);
     const files = await readdir(root);
     expect(files).toHaveLength(2);
     const texts = await Promise.all(files.map((name) => readFile(join(root, name), "utf8")));
-    const instructions = texts.map((text) => JSON.parse(text.trim().split("\n")[0] ?? "{}").instruction).sort();
+    const first = texts.map((text) => JSON.parse(text.trim().split("\n")[0] ?? "{}"));
+    const instructions = first.map((record) => record.instruction).sort();
     expect(instructions).toEqual(["File the invoice.", "Send the reply."]);
+    expect(first.every((record) => record.agent_id === "agent-7")).toBe(true);
   });
 
   it("records nothing for a driver call that is not an action", async () => {

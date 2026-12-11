@@ -9,6 +9,8 @@ import { join } from "node:path";
 
 interface Step {
   instruction?: string;
+  agent_id?: string | null;
+  produced_by?: string | null;
   app?: string;
   app_name?: string;
   verified?: boolean;
@@ -40,6 +42,8 @@ export function countDump(sessions: { instruction?: string; steps: Step[] }[]) {
   const verified = steps.filter(verifiedOf);
   const roles = new Set(steps.flatMap(rolesOf));
   const apps = new Set(steps.map(appOf).filter((app): app is string => app !== undefined && app !== ""));
+  const agents = new Set(steps.map((step) => step.agent_id).filter((id): id is string => typeof id === "string" && id !== ""));
+  const producers = new Set(steps.map((step) => step.produced_by).filter((name): name is string => typeof name === "string" && name !== ""));
   const byInstruction = new Map<string, number>();
   for (const session of sessions) {
     const instruction = session.instruction ?? session.steps[0]?.instruction ?? "(none)";
@@ -54,6 +58,9 @@ export function countDump(sessions: { instruction?: string; steps: Step[] }[]) {
     median_steps_per_session: percentile(perSession, 0.5),
     p90_steps_per_session: percentile(perSession, 0.9),
     distinct_apps: apps.size,
+    distinct_agents: agents.size,
+    /** Empty when the records name no model, which is honest rather than a guess. */
+    producers: [...producers].sort(),
     distinct_roles: roles.size,
     verified_steps_per_instruction: Object.fromEntries([...byInstruction.entries()].sort((a, b) => b[1] - a[1])),
   };

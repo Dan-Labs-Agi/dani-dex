@@ -6,8 +6,10 @@ export interface AgentActionCaptureOptions {
   directory: string;
   /** A read of the window the action was aimed at, taken after the action. */
   snapshot: (window: { pid: number | null; windowId: number }) => Promise<TeachSnapshot | null>;
-  /** The model answering, resolved at the moment of the action. A run that switches model does not lie about it. */
-  producedBy?: () => string;
+  /** The model answering, when one can be named. Left out rather than guessed: the record then says null. */
+  producedBy?: () => string | null;
+  /** The provider serving the model, when it is reachable. */
+  providerId?: () => string | null;
 }
 
 /**
@@ -18,22 +20,29 @@ export function agentActionCapture(options: AgentActionCaptureOptions) {
   let log: AgentActionLog | null = null;
   let recorder: AgentActionRecorder | null = null;
   let instruction: string | undefined;
+  let agentId: string | undefined;
   let queue: Promise<unknown> = Promise.resolve();
 
   const start = (): void => {
     log = new AgentActionLog(options.directory, {
-      producedBy: options.producedBy ?? (() => "model"),
       ...(instruction ? { instruction } : {}),
+      ...(agentId ? { agentId } : {}),
+      ...(options.producedBy ? { producedBy: options.producedBy } : {}),
+      ...(options.providerId ? { providerId: options.providerId } : {}),
     });
     recorder = new AgentActionRecorder({ log, snapshot: options.snapshot });
   };
 
   return {
-    /** The user's own words for the run now starting. A different instruction starts a new session file. */
-    begin(text: string): void {
+    /**
+     * The user's own words for the run now starting, and the agent they were said to. A different instruction
+     * starts a new session file; the agent id is kept so the record can be joined to its configuration later.
+     */
+    begin(text: string, agent?: string): void {
       const trimmed = text.trim();
-      if (trimmed === "" || trimmed === instruction) return;
+      if (trimmed === "" || (trimmed === instruction && agent === agentId)) return;
       instruction = trimmed;
+      if (agent !== undefined) agentId = agent;
       start();
     },
     /** Records one answered action. Writes are serialized so the file keeps the driver's own order. */

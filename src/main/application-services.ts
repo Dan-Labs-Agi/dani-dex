@@ -834,7 +834,7 @@ export interface ApplicationServices {
   /** Any Computer Use driver tool, for work that is not a read. Null while the driver is not running. */
   computerUseCall: (tool: string, args: DynamicRecord) => Promise<DynamicRecord | null>;
   /** The user's own words for the run that is starting, which is what an agent action record is trained against. */
-  agentInstruction: (text: string) => void;
+  agentInstruction: (text: string, agentId: string) => void;
   computerUsePermissionHelp: ComputerUsePermissionHelpWindowController;
   analytics: HostAnalytics;
   prewarmAgentDatabase: Effect.Effect<void>;
@@ -2077,7 +2077,6 @@ export async function createApplicationServices({
   // This is where an agent run is written down: the action, the window after it, and what that proves.
   const agentActions = agentActionCapture({
     directory: join(app.getPath("userData"), "agent-actions"),
-    producedBy: () => "model",
     snapshot: async ({ pid, windowId }) => {
       if (pid === null) return null;
       const answer = await Effect.runPromise(
@@ -2397,7 +2396,7 @@ export async function createApplicationServices({
       }),
     },
     computerUseMcpServer: () => cuaDriver.mcpServerForProviders(),
-    agentInstruction: (text) => agentActions.begin(text),
+    agentInstruction: (text, agentId) => agentActions.begin(text, agentId),
     computerUseCall: async (tool, args) =>
       cuaDriver.mcpServerForProviders()
         ? Effect.runPromise(computerUseReads.callTool(tool, args).pipe(Effect.catchAll(() => Effect.succeed(null))))

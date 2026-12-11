@@ -46,7 +46,12 @@ export interface AgentActionRecord {
   verification: TeachVerification;
   step_outcome: "success" | "failed" | "retried";
   retry_of_step_index?: number;
-  produced_by: string;
+  /** The model that produced the step, when one can be named honestly. Null rather than a guess. */
+  produced_by: string | null;
+  /** The agent the run belonged to, which is the join key back to its configuration. */
+  agent_id: string | null;
+  /** The provider that served the model, when it is reachable at the action. */
+  provider_id: string | null;
   human_corrected: boolean;
 }
 
@@ -99,18 +104,29 @@ export function chosenFrom(snapshot: TeachSnapshot | null, token: string | undef
 export class AgentActionLog {
   readonly #directory: string;
   readonly #sessionId: string;
-  readonly #producedBy: string | (() => string);
+  readonly #producedBy: (() => string | null) | null;
   readonly #instruction: string | undefined;
+  readonly #agentId: string | undefined;
+  readonly #providerId: (() => string | null) | null;
   #index = 0;
 
   constructor(
     directory: string,
-    options: { sessionId?: string; producedBy: string | (() => string); instruction?: string } = { producedBy: "model" },
+    options: {
+      sessionId?: string;
+      instruction?: string;
+      agentId?: string;
+      /** Resolved per record. Absent means the model is not named at all rather than guessed at. */
+      producedBy?: () => string | null;
+      providerId?: () => string | null;
+    } = {},
   ) {
     this.#directory = directory;
     this.#sessionId = options.sessionId ?? randomUUID();
-    this.#producedBy = options.producedBy;
+    this.#producedBy = options.producedBy ?? null;
     this.#instruction = options.instruction;
+    this.#agentId = options.agentId;
+    this.#providerId = options.providerId ?? null;
   }
 
   get sessionId(): string {
@@ -160,7 +176,9 @@ export class AgentActionLog {
       verification,
       step_outcome: verification.verified ? "success" : "failed",
       ...(input.retryOf !== undefined ? { retry_of_step_index: input.retryOf } : {}),
-      produced_by: typeof this.#producedBy === "function" ? this.#producedBy() : this.#producedBy,
+      produced_by: this.#producedBy?.() ?? null,
+      agent_id: this.#agentId ?? null,
+      provider_id: this.#providerId?.() ?? null,
       human_corrected: false,
     };
     await mkdir(this.#directory, { recursive: true, mode: 0o700 });

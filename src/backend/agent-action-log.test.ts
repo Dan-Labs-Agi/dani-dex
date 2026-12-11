@@ -21,7 +21,7 @@ const dir = () => mkdtemp(join(tmpdir(), "agent-actions-"));
 describe("AgentActionLog", () => {
   test("writes one raw json line per step, with the element list and the verdict", async () => {
     const directory = await dir();
-    const log = new AgentActionLog(directory, { sessionId: "s1", producedBy: "test-model", instruction: "Send the reply." });
+    const log = new AgentActionLog(directory, { sessionId: "s1", producedBy: () => "test-model", instruction: "Send the reply." });
     const record = await log.append({
       action: { tool: "click", windowId: 4, args: { element_token: "e0" }, at: 100 },
       before: snapshot(["Send"]),
@@ -34,6 +34,8 @@ describe("AgentActionLog", () => {
     expect(record.action).toEqual({ kind: "click" });
     expect(record.instruction).toBe("Send the reply.");
     expect(record.produced_by).toBe("test-model");
+    expect(record.agent_id).toBeNull();
+    expect(record.provider_id).toBeNull();
     expect(record.screen_text).toEqual(["Send", "Sent"]);
     expect(record.step_outcome).toBe("success");
     const lines = (await readFile(log.path, "utf8")).trim().split("\n");
@@ -43,7 +45,7 @@ describe("AgentActionLog", () => {
 
   test("text typed into a secret field is never written", async () => {
     const directory = await dir();
-    const log = new AgentActionLog(directory, { sessionId: "s2", producedBy: "test-model" });
+    const log = new AgentActionLog(directory, { sessionId: "s2", producedBy: () => "test-model" });
     const record = await log.append({
       action: { tool: "type_text", windowId: 4, args: { element_token: "e0", text: "hunter2" }, at: 100 },
       before: snapshot(["Password"]),
@@ -55,7 +57,7 @@ describe("AgentActionLog", () => {
 
   test("a tool that changes nothing on screen is recorded as failed, with the reason", async () => {
     const directory = await dir();
-    const log = new AgentActionLog(directory, { sessionId: "s3", producedBy: "test-model" });
+    const log = new AgentActionLog(directory, { sessionId: "s3", producedBy: () => "test-model" });
     const record = await log.append({
       action: { tool: "click", windowId: 4, args: { element_token: "e0" }, at: 100 },
       before: snapshot(["Send"]),
@@ -74,7 +76,7 @@ describe("AgentActionLog", () => {
 describe("AgentActionRecorder", () => {
   test("reads the window after each action and compares it with the read before", async () => {
     const directory = await dir();
-    const log = new AgentActionLog(directory, { sessionId: "s4", producedBy: "test-model" });
+    const log = new AgentActionLog(directory, { sessionId: "s4", producedBy: () => "test-model" });
     const reads = [snapshot(["Send"]), snapshot(["Sent"])];
     let read = 0;
     const recorder = new AgentActionRecorder({
@@ -90,7 +92,7 @@ describe("AgentActionRecorder", () => {
 
   test("an action with no window, or one the driver does not act on, is not recorded", async () => {
     const directory = await dir();
-    const log = new AgentActionLog(directory, { sessionId: "s5", producedBy: "test-model" });
+    const log = new AgentActionLog(directory, { sessionId: "s5", producedBy: () => "test-model" });
     const recorder = new AgentActionRecorder({ log, snapshot: async () => snapshot(["Send"]) });
     expect(await recorder.record({ tool: "click", args: {}, at: 1 })).toBeNull();
     expect(await recorder.record({ tool: "list_windows", windowId: 3, args: {}, at: 2 })).toBeNull();

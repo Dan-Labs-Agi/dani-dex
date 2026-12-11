@@ -364,7 +364,7 @@ export interface AgentIpcDependencies {
   closeChatNotifications: (serverId: string, chat: NotificationChat) => void;
   creditAsks: Pick<CreditAsksControl, "setMuted" | "mutedFor">;
   /** The user's message, handed on so an agent run is recorded against the words it was asked in. */
-  userInstruction?: (text: string) => void;
+  userInstruction?: (text: string, agentId: string) => void;
 }
 
 export function agentIpcHandlers({
@@ -1220,7 +1220,7 @@ export function agentIpcHandlers({
       }),
       sendMessage: scopedHandler(parseSendMessage, {
         local: (input) => {
-          if (input.text.trim() !== "") userInstruction?.(input.text);
+          if (input.text.trim() !== "") userInstruction?.(input.text, input.agentId);
           return runCauseEffect(service.sendMessage(input, host.conversationSender()));
         },
         remote: (input, serverId) => {
