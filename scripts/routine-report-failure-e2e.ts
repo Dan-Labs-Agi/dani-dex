@@ -181,7 +181,10 @@ function fakeEntries(): LogEntry[] {
   }
   const appTurn = (turnId: string | undefined) => turnOf.get(turnId ?? "") ?? `fake:${turnId}`;
   return lines.flatMap((line): LogEntry[] => {
-    if (line.event === "prompt") return [{ method: "turn/start", turnId: appTurn(line.turnId), text: line.text }];
+    if (line.event === "prompt")
+      return [
+        { method: "turn/start", turnId: appTurn(line.turnId), ...(line.text === undefined ? {} : { text: line.text }) },
+      ];
     if (line.event === "cancel") return [{ method: "turn/interrupt", turnId: appTurn(line.turnId) }];
     if (line.event || !line.tool) return [];
     return [{ method: "tool-result", turnId: appTurn(line.turnId), tool: line.tool, result: line.result ?? null }];
