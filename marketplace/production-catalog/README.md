@@ -1,6 +1,6 @@
 # dani-dex team launch catalog
 
-Version v8 adds seven GTM Skills to the v7 set of 103 Skills and 28 Agents: market research, buyer selection, evidence-backed messaging, test design, and three outreach plays. The `pstack` Skill installs 58 skills `pstack-<name>` with it. Four Skills and four Agents are featured on first publication. All entries show the public dani-dex logo as their creator badge, use the publisher **dani-dex**, and start with zero installs. An Agent's `routines` in `catalog.json` use the Marketplace routine shape, and the build checks them as the account service does. The schedules use the installer's timezone.
+Version v10 adds 17 marketing Skills. The `pstack` Skill installs 58 skills `pstack-<name>` with it. Four Skills and four Agents are featured on first publication. All entries show the public dani-dex logo as their creator badge, use the publisher **dani-dex**, and start with zero installs. An Agent's `routines` in `catalog.json` use the Marketplace routine shape, and the build checks them as the account service does. The schedules use the installer's timezone.
 
 Each Agent has one job and a named result, in its title. Its instructions name two input paths (a tool such as the browser, an installed plugin or the repository; else pasted or uploaded material), one approval gate, the evidence each claim needs, a fixed rubric for judgment work, and the adjacent work that belongs to another Agent. Agents with a routine install it active. A routine first reads its saved setup. With no setup, the first run sends one short setup request and later runs stay quiet; a run with nothing new calls `routine_no_update` and sends no message. The two healthchecks of Dr. Eggbot and of dr eggbot v2 still install paused. State that an Agent keeps, such as a saved site address or a care log, goes in a shared data table named for what it holds, on the user's computer.
 
@@ -23,7 +23,7 @@ bun run marketplace:build
 bun run marketplace:publish:production
 ```
 
-The build writes deterministic ZIP bundles, one SVG icon per Skill, manifests, notices, and checksums to `out/marketplace-production/v7`. A Skill icon is the artwork of its category, so a listing reads as a set; the mark uses paths, not emoji, because a reader's computer may not carry the font. The publish command without flags is an offline dry run. Review the catalog and ensure the account database has migrations through `0019_marketplace_presentation.sql` before production publication.
+The build writes deterministic ZIP bundles, one SVG icon per Skill, manifests, notices, and checksums to `out/marketplace-production/v10`. A Skill icon is the artwork of its category, so a listing reads as a set; the mark uses paths, not emoji, because a reader's computer may not carry the font. The publish command without flags is an offline dry run. Review the catalog and ensure the account database has migrations through `0019_marketplace_presentation.sql` before production publication.
 
 To publish after review, authenticate Wrangler for the production account and provide `SKILLS_ADMIN_TOKEN` through the environment, then run:
 
@@ -182,9 +182,33 @@ Do not use the separate `skills:seed`, `agents:seed`, or `dev:seed` demo scripts
 
 ★ Featured on first publication. Existing Featured settings are preserved on reruns.
 
+## Marketing Skills
+
+| Skill | Result |
+| --- | --- |
+| [customer-segment-research](skills/customer-segment-research/SKILL.md) | Select a target segment and write an evidence-backed ICP. |
+| [product-positioning](skills/product-positioning/SKILL.md) | Choose a category and tie differentiated value to proof. |
+| [go-to-market-launch](skills/go-to-market-launch/SKILL.md) | Set rollout stages, channel choices and launch gates. |
+| [pricing-and-packaging](skills/pricing-and-packaging/SKILL.md) | Model tiers, customer bills and migration impact. |
+| [competitive-intelligence](skills/competitive-intelligence/SKILL.md) | Track verified competitor changes and buyer impact. |
+| [organic-search-audit](skills/organic-search-audit/SKILL.md) | Diagnose search performance and prioritize fixes. |
+| [editorial-content-strategy](skills/editorial-content-strategy/SKILL.md) | Plan content by buyer job, unique proof and distribution. |
+| [marketing-copywriting](skills/marketing-copywriting/SKILL.md) | Draft campaign claims, hooks and calls to action. |
+| [landing-page-conversion](skills/landing-page-conversion/SKILL.md) | Find and prioritize friction in the landing-page funnel. |
+| [paid-acquisition-plan](skills/paid-acquisition-plan/SKILL.md) | Set creative, spending limits and paid acquisition rules. |
+| [lifecycle-email](skills/lifecycle-email/SKILL.md) | Write permission-based lifecycle flows and suppression rules. |
+| [activation-and-retention](skills/activation-and-retention/SKILL.md) | Define first value and improve repeat product use. |
+| [growth-experiment-review](skills/growth-experiment-review/SKILL.md) | Validate experiment data before interpreting lift. |
+| [marketing-funnel-measurement](skills/marketing-funnel-measurement/SKILL.md) | Specify attribution, event contracts and tracking checks. |
+| [creative-campaign-direction](skills/creative-campaign-direction/SKILL.md) | Turn a vibe-marketing idea into an original creative brief. |
+| [creator-content-brief](skills/creator-content-brief/SKILL.md) | Write a UGC storyboard with proof, rights and disclosure. |
+| [community-growth-plan](skills/community-growth-plan/SKILL.md) | Design an opt-in community pilot and review its value. |
+
+The Skill text is original. Research references include [PumpGTM's skills library](https://pumpgtm.com/skills), [Corey Haines's marketing skills](https://github.com/coreyhaines31/marketingskills), and [PMM Skills](https://github.com/mia-ppp/pmm-skills) for task boundaries; [April Dunford on positioning](https://forgetthefunnel.com/resources/ep-24-positioning-vs-messaging), [Google's SEO Starter Guide](https://developers.google.com/search/docs/fundamentals/seo-starter-guide), [Stripe on pricing experiments](https://stripe.com/resources/more/pricing-experiments), and [FTC endorsement guidance](https://www.ftc.gov/business-guidance/resources/ftcs-endorsement-guides-what-people-are-asking) for specific workflows. Practitioner threads on [desire versus friction](https://threadreaderapp.com/thread/1492891392850501638.html) and [reframing product tradeoffs](https://threadreaderapp.com/thread/1479845468645507072.html), and public Reddit discussions ([early distribution](https://reddit.sentinel-team.org/posts/1r82obl/snapshots/2026-02-18T16%3A22%3A36.319909Z), [customer acquisition](https://reddit.sentinel-team.org/posts/1tvp0eu/snapshots/2026-06-04T03%3A30%3A43.187987Z)), inform the research prompts. Treat community posts as examples, not proof of market demand.
+
 ## Attribution
 
-The 35 original dani-dex team Skills use the repository PolyForm Noncommercial 1.0.0 license. The five existing adapted Skills retain their pinned OpenAI or Anthropic source attribution and Apache-2.0 license. Each generated bundle contains the applicable LICENSE.txt and NOTICE.txt; the build also produces UPSTREAM_NOTICES.md.
+Original dani-dex team Skills use the repository PolyForm Noncommercial 1.0.0 license. The five existing adapted Skills retain their pinned OpenAI or Anthropic source attribution and Apache-2.0 license. Each generated bundle contains the applicable LICENSE.txt and NOTICE.txt; the build also produces UPSTREAM_NOTICES.md.
 
 `bundles/pstack/` is an unchanged copy of the `skills/` and `agents/` of the pstack plugin by Lauren Tan from the pinned `cursor/plugins` commit, under the MIT License, without `skills/statechart/scripts/test/`. The app and the account service refuse a skill archive with more than 200 files, and that test suite alone has 377. It is a pack in `catalog.json`: the build publishes it as the one Skill `pstack`. Its archive holds an index `SKILL.md`, the `LICENSE`, a `NOTICE.md`, and each folder of `skills/` as `skills/pstack-<folder>/`. The app installs each of those as a skill folder of its own, beside `pstack`, under one lock entry: one download and one install receipt. In Markdown, the build renames links, `/<name>` commands and `<name>` mentions of other pstack skills to `pstack-<name>`, removes `disable-model-invocation` so `$pstack-<name>` works with every provider, copies `agents/` into each skill that names a subagent, and adds a closing `pstack in dani-dex` section. Links to files that no skill installs go to the pinned commit. To update it, copy the new upstream `skills/` and `agents/`, remove `skills/statechart/scripts/test/`, update the pinned commit in `catalog.json` and `NOTICE.md`, and increase `catalogVersion`.
 
