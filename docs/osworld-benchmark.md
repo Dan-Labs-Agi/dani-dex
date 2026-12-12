@@ -36,12 +36,17 @@ Each run uses a new output directory. Repeat `--task DOMAIN/UUID` to select task
 `evaluation_examples/test_all.json` manifest. The default is the same three tasks as the smoke
 test. Use `--max-steps` to change the per-task step limit (default 15).
 
+Code actions (`BASH` and `PYTHON`) are enabled by default alongside GUI actions (`action_space`
+`computer_13+code`). Each code action runs inside the OSWorld guest through its `/execute` endpoint
+with a 30-second command timeout and returns truncated stdout, stderr, and exit code in the next
+turn's history. Pass `--no-code-actions` to restrict the run to GUI actions only (`computer_13`).
+
 Run the adapter logic tests with `python3 -B -m unittest discover -s scripts -p osworld_bench_test.py`.
 
 `score.json` records the mean official evaluator score for the selected tasks. A rejected
 action counts as a step. The adapter sends feedback to the model without executing the action.
 After three consecutive rejections or the step limit, the evaluator scores the current guest state.
 A run that stops on an endpoint or guest error has no aggregate score. Keep `trajectory.jsonl` local: it records the model label,
-the effective backend if the endpoint reports it, action types, and screenshot hashes. It does
-not store API keys, screenshot pixels, or typed text. These results are for the listed subset
+the effective backend if the endpoint reports it, action types, code exit codes, and screenshot hashes. It does
+not store API keys, screenshot pixels, typed text, or code commands and output. These results are for the listed subset
 and action space, not a full OSWorld leaderboard score.

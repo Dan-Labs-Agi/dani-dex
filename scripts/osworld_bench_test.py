@@ -7,8 +7,8 @@ from contextlib import redirect_stdout
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from osworld_bench import (
-    BenchError, LiveModel, ReplayModel, action, image_request, live_model, parse_action, parse_model_1_action,
-    run_task, validate_action,
+    BenchError, LiveModel, MAX_CODE_LENGTH, MAX_CODE_OUTPUT, ReplayModel, action, execute_code_action,
+    format_code_feedback, image_request, live_model, parse_action, parse_model_1_action, run_task, validate_action,
 )
 
 PNG = b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x80\x00\x00\x00\x80"
@@ -157,6 +157,147 @@ class AdapterTests(unittest.TestCase):
         self.assertEqual(len(observed), 4)
         image_url = request["messages"][1]["content"][1]["image_url"]["url"]
         self.assertEqual(base64.b64decode(image_url.split(",", 1)[1]), PNG)
+
+    def test_code_actions_validation_respects_allow_code_flag(self):
+        bash = action("BASH", command="ls -la ~/Desktop")
+        py = action("PYTHON", code="print(1 + 1)")
+        for chosen in (bash, py):
+            with self.assertRaises(BenchError):
+                validate_action(chosen, 128, 128, allow_code=False)
+            self.assertEqual(validate_action(chosen, 128, 128, allow_code=True), chosen)
+        for invalid in (
+            {"command": "print(1)"},
+            action("BASH", command=""),
+            action("BASH", command="   \n\t "),
+            action("BASH", command=123),
+            action("BASH", command="ls", extra=True),
+            action("BASH", command="x" * (MAX_CODE_LENGTH + 1)),
+            action("PYTHON", code=""),
+            action("PYTHON", code="   "),
+            action("PYTHON", code=None),
+            action("PYTHON", code="x" * (MAX_CODE_LENGTH + 1)),
+        ):
+            with self.subTest(invalid=invalid), self.assertRaises(BenchError):
+                validate_action(invalid, 128, 128, allow_code=True)
+
+    def test_parses_code_action_aliases_and_fenced_model_1_json(self):
+        self.assertEqual(
+            validate_action(parse_action('{"action_type":"bash","parameters":{"script":"pwd"}}'), 128, 128, allow_code=True),
+            action("BASH", command="pwd"),
+        )
+        self.assertEqual(
+            validate_action(parse_action('{"action_type":"python","script":"print(1)"}'), 128, 128, allow_code=True),
+            action("PYTHON", code="print(1)"),
+        )
+        fenced = 'Check the dict {a: 1} then run python.\n```json\n{"action_type":"PYTHON","parameters":{"code":"d = {1: 2}\\nprint(d)"}}\n```'
+        self.assertEqual(
+            validate_action(parse_model_1_action(fenced, PNG), 128, 128, allow_code=True),
+            action("PYTHON", code="d = {1: 2}\nprint(d)"),
+        )
+
+    def test_run_task_executes_code_actions_and_feeds_output_without_logging_code(self):
+        prompts = []
+
+        class HybridDesktop(FakeDesktop):
+            def __init__(self):
+                super().__init__()
+                self.code_calls = []
+
+            def execute_code(self, chosen):
+                self.code_calls.append(chosen)
+                if chosen["action_type"] == "BASH":
+                    return {"returncode": 0, "output": "todo_list_Jan_1\n", "error": ""}, {"screenshot": PNG}
+                return {"returncode": 1, "output": "", "error": "NameError: x"}, {"screenshot": PNG}
+
+        class HybridModel(ReplayModel):
+            label = "1"
+
+            def predict(self, task, step, instruction, screenshot, history):
+                request = image_request("test-model", instruction, screenshot, history, allow_code=True)
+                prompts.append(request["messages"][1]["content"][0]["text"])
+                return super().predict(task, step, instruction, screenshot, history)
+
+        env = HybridDesktop()
+        events = io.StringIO()
+        actions = [
+            action("BASH", command="ls ~/Desktop"),
+            action("PYTHON", code="print(x)"),
+            action("CLICK", x=10, y=20),
+            action("DONE"),
+        ]
+        model = HybridModel({"task": actions})
+        with redirect_stdout(io.StringIO()):
+            result = run_task(env, model, "task", {"instruction": "Check Desktop."}, 6, events, allow_code=True)
+        self.assertEqual(result, {"task": "task", "score": 0.25, "steps": 4, "outcome": "done"})
+        self.assertEqual(env.code_calls, actions[:2])
+        self.assertEqual(env.actions, actions[2:])
+        self.assertIn("Step 1 BASH (exit 0) | stdout: todo_list_Jan_1", prompts[1])
+        self.assertIn("Step 2 PYTHON (exit 1) | stderr: NameError: x", prompts[2])
+        rows = [json.loads(line) for line in events.getvalue().splitlines()]
+        self.assertEqual([r["action"] for r in rows], ["BASH", "PYTHON", "CLICK", "DONE"])
+        self.assertEqual(rows[0]["returncode"], 0)
+        self.assertEqual(rows[1]["returncode"], 1)
+        self.assertNotIn("todo_list_Jan_1", events.getvalue())
+        self.assertNotIn("ls ~/Desktop", events.getvalue())
+
+    def test_execute_code_action_posts_to_guest_execute_endpoint(self):
+        received = []
+
+        class GuestHandler(BaseHTTPRequestHandler):
+            def log_message(self, *_args):
+                pass
+
+            def do_POST(self):
+                body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+                received.append((self.path, body))
+                self.send_response(200)
+                self.end_headers()
+                rc = 124 if len(received) == 2 else 0
+                self.wfile.write(json.dumps({
+                    "status": "success",
+                    "output": "ok\n" if rc == 0 else "",
+                    "error": "",
+                    "returncode": rc,
+                }).encode())
+
+        class StubController:
+            def __init__(self, url):
+                self.http_server = url
+
+        class StubEnv:
+            def __init__(self, url):
+                self.controller = StubController(url)
+                self.action_history = []
+                self.is_environment_used = False
+                self._step_no = 0
+
+            def _get_obs(self):
+                return {"screenshot": PNG}
+
+        with ThreadingHTTPServer(("127.0.0.1", 0), GuestHandler) as server:
+            thread = threading.Thread(target=server.serve_forever, daemon=True)
+            thread.start()
+            try:
+                env = StubEnv(f"http://127.0.0.1:{server.server_port}")
+                res1, obs1 = execute_code_action(env, action("BASH", command="echo ok"))
+                res2, _ = execute_code_action(env, action("PYTHON", code="import time; time.sleep(99)"))
+            finally:
+                server.shutdown()
+                thread.join()
+
+        self.assertEqual(received[0], ("/execute", {"command": ["timeout", "30", "bash", "-lc", "echo ok"], "shell": False}))
+        self.assertEqual(received[1][1]["command"][:4], ["timeout", "30", "python3", "-c"])
+        self.assertEqual(res1, {"returncode": 0, "output": "ok\n", "error": ""})
+        self.assertEqual(obs1, {"screenshot": PNG})
+        self.assertEqual(res2["returncode"], 124)
+        self.assertIn("timed out", res2["error"].lower())
+        self.assertTrue(env.is_environment_used)
+        self.assertEqual(len(env.action_history), 2)
+
+    def test_format_code_feedback_truncates_long_output(self):
+        feedback = format_code_feedback(1, "BASH", {"returncode": 0, "output": "a" * (MAX_CODE_OUTPUT + 50), "error": ""})
+        self.assertIn("... [truncated]", feedback)
+        self.assertLess(len(feedback), MAX_CODE_OUTPUT + 64)
 
 
 if __name__ == "__main__":
