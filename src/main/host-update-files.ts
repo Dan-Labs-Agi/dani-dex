@@ -16,7 +16,7 @@ const version = z
   .string()
   .regex(/^\d+\.\d+\.\d+$/)
   .max(64);
-export const hostConfigSchema: z.ZodType<HostManagerConfig> = z
+const hostConfigSchema: z.ZodType<HostManagerConfig> = z
   .object({
     managed: z.boolean(),
     tenants: z
@@ -33,18 +33,6 @@ export const hostStateSchema: z.ZodType<HostUpdateState> = z
     version: version.nullable(),
     updatedAt: z.number().nonnegative(),
     error: z.string().max(300).nullable(),
-  })
-  .strict();
-export const tenantStatusSchema: z.ZodType<HostTenantStatus> = z
-  .object({
-    uid: z.number().int().min(501),
-    pid: z.number().int().positive(),
-    currentVersion: version,
-    heartbeatAt: z.number().nonnegative(),
-    safeToRestart: z.boolean(),
-    idleSince: z.number().nonnegative().nullable(),
-    cycle: z.string().max(64),
-    healthy: z.boolean(),
   })
   .strict();
 
