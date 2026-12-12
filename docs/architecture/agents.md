@@ -1259,7 +1259,7 @@ These are manual model evaluations, separate from the fake-provider lifecycle re
 
 ## Persona marketplace
 
-Ask for a Recruiter, SDR, or Growth Marketer in chat. A standalone request such as
+Ask for one of 62 built-in roles, such as Recruiter, Account Executive, or Product Designer, in chat. A standalone request such as
 `give me the recruiter` starts the role on the host without asking the model to call a tool.
 The `persona_marketplace` host tool lists the built-in catalog when called without a role. When called
 with a name, alias, or close match, it creates a persistent agent and starts its first turn. An
@@ -1267,7 +1267,9 @@ unknown or ambiguous tool request creates nothing. Local and joined chats send m
 the same host runtime. The host must support the persona marketplace.
 
 The registry in `src/backend/agent/persona-registry.ts` supplies the preferred model, persistent
-instructions, and one workspace skill for each role. When the preferred model is not listed or
+instructions, tool recommendations, and one workspace skill for each role. Recommendations only
+name tools to use when available; they do not grant access or change approvals. The catalog is
+not included in the general agent prompt; the host lists it on request. When the preferred model is not listed or
 its provider cannot run, creation uses the [standard rules for model selection](#prompt-driven-agent-profiles).
 The new agent inherits the caller's access, Computer Use and approval limits. No plugin or
 external account is configured. Workspace setup completes before the first task is queued.
@@ -1275,6 +1277,21 @@ external account is configured. Workspace setup completes before the first task 
 The starter playbooks draw on the [OPM structured interview guide](https://www.opm.gov/policy-data-oversight/assessment-and-selection/structured-interviews/guide/),
 [Salesforce's SDR role guide](https://www.salesforce.com/blog/sales/sales-development-representative/),
 and the [GrowthBook experimentation playbook](https://github.com/growthbook/skills/blob/main/skills/experiments/SKILL.md).
+
+The additional business playbooks draw on these references:
+
+| Roles | References |
+| --- | --- |
+| Sales and customer success | GitLab's [deal qualification](https://handbook.gitlab.com/handbook/sales/meddppicc/), [sales operations](https://handbook.gitlab.com/handbook/sales/field-operations/sales-operations/go-to-market/), [account team](https://handbook.gitlab.com/handbook/customer-experience/account-team/), and [success plans](https://handbook.gitlab.com/handbook/customer-experience/csm/success-plans/) |
+| Marketing | [Product messaging](https://www.productmarketingalliance.com/your-guide-to-messaging/), [positioning resources](https://github.com/a692570/awesome-product-marketing), [editorial governance](https://contentmarketinginstitute.com/content-operations/content-governance-successful-strategy), [SEO audits](https://developers.google.com/search/docs/fundamentals/seo-starter-guide), [paid experiments](https://support.google.com/google-ads/answer/7281575), and [lifecycle journeys](https://mailchimp.com/resources/define-your-customer-journey-for-better-email-marketing/) |
+| Product, design, and engineering | [DACI](https://www.atlassian.com/blog/teamwork/daci-method-for-better-project-decisions), [UX interviews](https://www.nngroup.com/articles/interview-guide/), [USWDS tokens](https://designsystem.digital.gov/design-tokens/), [W3C interaction patterns](https://www.w3.org/WAI/ARIA/apg/), and [dbt model tests](https://docs.getdbt.com/docs/build/data-tests) |
+| Finance and operations | [Cash forecasts](https://stripe.com/resources/more/cash-flow-management), [executive cadence](https://handbook.gitlab.com/handbook/company/e-group-weekly/), [support triage](https://support.zendesk.com/hc/en-us/articles/6353620565530-Using-intelligent-triage-to-identify-and-act-on-ticket-escalations), [procurement cycle](https://www.cips.org/intelligence-hub/procurement/procurement-supply-cycle), and [seed fundraising](https://www.ycombinator.com/library/4A-a-guide-to-seed-fundraising) |
+| Sales engineering, enablement, and brand | GitLab's [proof of value](https://handbook.gitlab.com/handbook/solutions-architects/playbooks/pov/) and [sales learning path](https://handbook.gitlab.com/handbook/sales/onboarding/sales-learning-path/), April Dunford's [positioning thread](https://threadreaderapp.com/thread/1128352777367953409), and the [CIPR crisis communications guide](https://ciprcrisiscommsnetwork.com/wp-content/uploads/2024/10/CIPR_Crisis_Comms_SocialMedia_Skills_Guide_2024.pdf) |
+| Engineering, reliability, and data | [Architecture decision records](https://github.com/joelparkerhenderson/architecture-decision-record/), Google's [SLO workbook](https://sre.google/workbook/implementing-slos/) and [ML engineering rules](https://developers.google.com/machine-learning/guides/rules-of-ml), and [dbt GA4 models](https://github.com/velir/dbt-ga4) |
+| Accounting, legal, and people | Stripe's [chart of accounts guide](https://docs.stripe.com/revenue-recognition/chart-of-accounts), [CLOC Core 12](https://cloc.org/cloc-core-12/), Goodwin's [Regulation FD guide](https://www.goodwinlaw.com/en/resource/off-the-shelf/regulation-fd), and GitLab's [People Operations](https://handbook.gitlab.com/handbook/people-group/people-operations/) |
+| Delivery, operations, and commerce | Atlassian's [process mapping guide](https://www.atlassian.com/work-management/project-management/process-mapping), PMI's [risk analysis guide](https://www.pmi.org/learning/library/risk-analysis-project-management-7070), and Shopify's [ABC inventory analysis](https://help.shopify.com/en/manual/inventory-and-locations/fundamentals/abc-analysis) |
+
+Practitioner discussions, such as [this archived r/FPandA discussion](https://reddit.sentinel-team.org/subreddits/FPandA/snapshots/2026-04-21T16%3A05%3A17.833246Z) on lean finance teams, provided examples of operating constraints, not accounting standards.
 
 ## Prompt-driven agent profiles
 

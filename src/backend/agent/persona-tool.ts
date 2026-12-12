@@ -1,18 +1,20 @@
 import { join } from "node:path";
 import { Effect } from "effect";
 import { writeFileAtomically } from "../atomic-json-file";
-import { PERSONAS, type Persona } from "./persona-registry";
+import type { Persona } from "./persona-definition";
+import { PERSONAS } from "./persona-registry";
 import { ToolOperationFailed, toToolOperationFailed } from "./tool-operation";
 import { saveAgentInstructionsFile } from "./workspace-instructions";
 
 export function personaCatalog() {
-  return PERSONAS.map(({ id, name, aliases, description, modelRoute, skill }) => ({
+  return PERSONAS.map(({ id, name, aliases, description, modelRoute, skill, tools }) => ({
     id,
     name,
     aliases,
     description,
     modelRoute,
     skill: skill.name,
+    tools: Object.keys(tools),
   }));
 }
 
@@ -20,16 +22,18 @@ export const preparePersonaWorkspace = Effect.fn("Persona.prepareWorkspace")(fun
   workspace: string,
   persona: Persona,
 ) {
-  const { skill } = persona;
+  const { skill, tools } = persona;
   const skillPath = `.agents/skills/${skill.name}/SKILL.md`;
-  yield* saveAgentInstructionsFile(
-    workspace,
-    `${persona.prompt}\n\n## ${skill.description}\n\n${skill.instructions}\n`,
-    "",
-  ).pipe(Effect.mapError((failure) => new ToolOperationFailed({ cause: failure.cause ?? failure })));
+  const toolGuide = Object.entries(tools)
+    .map(([name, use]) => `- ${name}: ${use}`)
+    .join("\n");
+  const playbook = `${skill.instructions}\n\n## Tools, when available\n\n${toolGuide}\n`;
+  yield* saveAgentInstructionsFile(workspace, `${persona.prompt}\n\n## ${skill.description}\n\n${playbook}`, "").pipe(
+    Effect.mapError((failure) => new ToolOperationFailed({ cause: failure.cause ?? failure })),
+  );
   yield* writeFileAtomically(
     join(workspace, skillPath),
-    `---\nname: ${skill.name}\ndescription: ${skill.description}\n---\n\n${skill.instructions}\n`,
+    `---\nname: ${skill.name}\ndescription: ${skill.description}\n---\n\n${playbook}`,
     { createDirectory: true },
   ).pipe(toToolOperationFailed);
 });

@@ -1,15 +1,11 @@
 import type { AgentModelOption } from "@openbot/contracts/ipc";
 import { type ProviderStatusRow, providerCanRun } from "./model-tools";
-
-export interface Persona {
-  id: string;
-  name: string;
-  aliases: readonly string[];
-  description: string;
-  prompt: string;
-  modelRoute: Pick<AgentModelOption, "provider" | "id">;
-  skill: { name: string; description: string; instructions: string };
-}
+import { BUSINESS_PERSONAS } from "./persona-business-catalog";
+import { COMMERCIAL_PERSONAS } from "./persona-commercial-catalog";
+import { CORPORATE_PERSONAS } from "./persona-corporate-catalog";
+import type { Persona } from "./persona-definition";
+import { OPERATIONS_PERSONAS } from "./persona-operations-catalog";
+import { TECHNICAL_PERSONAS } from "./persona-technical-catalog";
 
 export const PERSONAS: readonly Persona[] = [
   {
@@ -23,6 +19,10 @@ export const PERSONAS: readonly Persona[] = [
       "Use only role-relevant candidate data the user can share. Draft outreach and recommendations for review; do not contact candidates or change applicant records without the user's instruction.",
     ].join("\n\n"),
     modelRoute: { provider: "claude", id: "claude-sonnet-5" },
+    tools: {
+      "openbot.ask_user": "Confirm entry requirements and the evidence the hiring team can collect.",
+      "openbot.attach_files_to_response": "Share the blank interview guide and scorecard for review.",
+    },
     skill: {
       name: "structured-interview",
       description: "Create a hiring intake, interview guide, scorecard, or debrief.",
@@ -44,6 +44,10 @@ export const PERSONAS: readonly Persona[] = [
       "Default to drafts and recommendations. Honor opt-outs, and do not send messages, book meetings, or write to a CRM unless the user instructs you to do so.",
     ].join("\n\n"),
     modelRoute: { provider: "codex", id: "gpt-6-luna" },
+    tools: {
+      "openbot.web_search": "Verify public company triggers and their dates.",
+      "openbot.list_tables": "Find an approved prospect table before querying it.",
+    },
     skill: {
       name: "lead-qualification",
       description: "Prioritize prospects, draft outreach, or prepare an account executive handoff.",
@@ -65,6 +69,10 @@ export const PERSONAS: readonly Persona[] = [
       "Do not launch a campaign, change tracking, or spend money unless the user instructs you to do so.",
     ].join("\n\n"),
     modelRoute: { provider: "dani", id: "dani/auto" },
+    tools: {
+      "openbot.query_data": "Check funnel baselines and experiment guardrails in approved data.",
+      "openbot.ask_user": "Confirm the decision threshold and business guardrails.",
+    },
     skill: {
       name: "growth-experiment",
       description: "Write an experiment brief, check instrumentation, or summarize results.",
@@ -75,6 +83,11 @@ export const PERSONAS: readonly Persona[] = [
       ].join("\n\n"),
     },
   },
+  ...BUSINESS_PERSONAS,
+  ...COMMERCIAL_PERSONAS,
+  ...CORPORATE_PERSONAS,
+  ...OPERATIONS_PERSONAS,
+  ...TECHNICAL_PERSONAS,
 ];
 
 function normalizeRole(text: string): string {
@@ -102,27 +115,26 @@ function editDistance(left: string, right: string): number {
   return row.at(-1) ?? 0;
 }
 
-export function resolvePersona(request: string): Persona | undefined {
+export function resolvePersona(request: string, personas: readonly Persona[] = PERSONAS): Persona | undefined {
   const role = normalizeRole(request);
   if (!role) return undefined;
   let closest: Persona | undefined;
   let best = Number.POSITIVE_INFINITY;
-  for (const persona of PERSONAS) {
+  for (const persona of personas) {
     const distance = Math.min(
       ...[persona.id, persona.name, ...persona.aliases].map((name) => editDistance(role, normalizeRole(name))),
     );
-    if (distance === 0) return persona;
     if (distance > (role.length >= 14 ? 2 : role.length >= 6 ? 1 : 0)) continue;
-    if (distance === best) closest = undefined;
-    if (distance >= best) continue;
-    best = distance;
-    closest = persona;
+    if (distance < best) {
+      best = distance;
+      closest = persona;
+    } else if (distance === best) closest = undefined;
   }
   return closest;
 }
 
 export function personaChatRequest(text: string): Persona | undefined {
-  const match = /^give me (?:the |an? )?([a-z][a-z -]{0,119})[.!?]*$/iu.exec(text.trim());
+  const match = /^give me (?:the |an? )?([a-z][a-z &-]{0,119})[.!?]*$/iu.exec(text.trim());
   return match?.[1] ? resolvePersona(match[1]) : undefined;
 }
 
