@@ -27,19 +27,19 @@ jobs:
       - name: Run biome with the JSON reporter
         run: |
           set +e
-          ./node_modules/.bin/biome check --max-diagnostics=none --reporter=json . > lint-report.json
+          ./node_modules/.bin/biome check --max-diagnostics=none --reporter=json . > "$RUNNER_TEMP/lint-report.json"
           status=$?
           echo "biome exit status: $status"
           exit 0
 
       - name: Summarise the report
-        run: python3 .github/scripts/summarise-lint-report.py
+        run: python3 .github/scripts/summarise-lint-report.py "$RUNNER_TEMP/lint-report.json"
 
       - name: Upload the report
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: lint-report
           path: |
-            lint-report.json
+            ${{ runner.temp }}/lint-report.json
             lint-summary.txt
           retention-days: 7
