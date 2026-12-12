@@ -1,0 +1,45 @@
+# Temporary measurement job: produces a complete, machine-readable lint report.
+# The Check job runs biome with --max-diagnostics=none, which writes a log large enough that
+# GitHub truncates it, so the tail of the diagnostic list has never been readable.
+# Delete this file once the lint debt has a real number and a plan.
+name: Lint report
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - chore/lint-report
+
+permissions:
+  contents: read
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Bun
+        uses: ./.github/actions/setup-bun
+
+      - name: Run biome with the JSON reporter
+        run: |
+          set +e
+          ./node_modules/.bin/biome check --max-diagnostics=none --reporter=json . > "$RUNNER_TEMP/lint-report.json"
+          status=$?
+          echo "biome exit status: $status"
+          exit 0
+
+      - name: Summarise the report
+        run: python3 .github/scripts/summarise-lint-report.py "$RUNNER_TEMP/lint-report.json"
+
+      - name: Upload the report
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: lint-report
+          path: |
+            ${{ runner.temp }}/lint-report.json
+            lint-summary.txt
+          retention-days: 7
