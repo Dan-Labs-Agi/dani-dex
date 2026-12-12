@@ -311,12 +311,12 @@ import { buildRuntimeSnapshot } from "./agent/runtime-snapshot";
 import type { ScreenCaptureHost } from "./agent/screen-capture";
 import { SessionSettings } from "./agent/session-settings";
 import { SIDE_QUESTION_CHAT_MESSAGES, sideQuestionPrompt } from "./agent/side-question";
-import { threadToSteerAfterStart } from "./agent/steer-after-start";
 import type { AgentSidebar } from "./agent/sidebar-tools";
 import type { SkillLearner } from "./agent/skill-learning";
 import { routedSkillLine } from "./agent/skill-router";
 import type { SkillRouter } from "./agent/skill-router-service";
 import type { LocalSkillTools } from "./agent/skill-tools";
+import { threadToSteerAfterStart } from "./agent/steer-after-start";
 import {
   agentProviderAccount,
   isRequestTimeout,
@@ -1878,6 +1878,8 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
         tagReferences: (agentId, threadId) => this.#tagReferences(agentId, threadId),
         liveVoiceRelayed: (deliveryId) => this.#liveVoiceRelayed.get(deliveryId) ?? null,
         fromChrome: (deliveryId) => this.#fromChrome.has(deliveryId),
+        startPersona: (persona, callerId, deliveryId) =>
+          this.#tools.startPersona(persona, callerId, undefined, deliveryId),
         ...(options.skillRouter
           ? {
               skillRoute: (agentId: string, text: string) =>
@@ -3691,10 +3693,16 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
       .runExclusive(() =>
         Effect.gen({ self: this }, function* () {
           const requested = yield* lifecycleStep("select requested model", () =>
-            creationChoice(input, this.#endpoints.available(), this.#providers.status().providers ?? [], this.#preference(), {
-              developmentDefaults: this.#developmentDefaults,
-              providerAvailable: (provider) => this.#providerAvailable(provider),
-            }),
+            creationChoice(
+              input,
+              this.#endpoints.available(),
+              this.#providers.status().providers ?? [],
+              this.#preference(),
+              {
+                developmentDefaults: this.#developmentDefaults,
+                providerAvailable: (provider) => this.#providerAvailable(provider),
+              },
+            ),
           );
           if (requested) {
             yield* lifecycleStep("check provider switch", () => this.#providers.requireProviderOn(requested.provider));

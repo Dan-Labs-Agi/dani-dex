@@ -225,10 +225,13 @@ import {
   requireRunnableChange,
   requireRunnableProvider,
 } from "./model-tools";
+import { type Persona, personaModel, resolvePersona } from "./persona-registry";
+import { personaCatalog, preparePersonaWorkspace } from "./persona-tool";
 import {
   createAgentToolSchema,
   listModelsToolSchema,
   PROFILE_TOOL_NAMES,
+  personaToolSchema,
   profileAgentToolErrorMessage,
   profileToolErrorMessage,
   readAgentToolSchema,
@@ -2250,7 +2253,18 @@ export class OpenBotToolRouter {
       return { success: true, contentItems: [{ type: "inputText", text: redactText(JSON.stringify(payload)) }] };
     }
 
-    if (params.tool === "create_agent") return yield* this.#createAgent(params, senderAgentId);
+    if (params.tool === "persona_marketplace") {
+      const { role, task } = personaToolSchema.parse(params.arguments ?? {}, { reportInput: true });
+      if (!role) return openBotToolResult({ personas: personaCatalog() });
+      const persona = resolvePersona(role);
+      if (!persona) return openBotToolFailure(sourceText("error.agent.personaNotFound"));
+      return openBotToolResult(yield* this.startPersona(persona, senderAgentId, task));
+    }
+
+    if (params.tool === "create_agent")
+      return openBotToolResult(
+        yield* this.#createAgent(createAgentToolSchema.parse(params.arguments, { reportInput: true }), senderAgentId),
+      );
 
     if (params.tool === "update_profile") return yield* this.#updateProfile(params, senderAgentId);
 
@@ -3499,33 +3513,52 @@ export class OpenBotToolRouter {
     return result;
   }, Effect.uninterruptible);
 
+  startPersona(persona: Persona, senderAgentId: string, task?: string, operationId?: string) {
+    return this.#createAgent(
+      {
+        name: persona.name,
+        title: persona.name,
+        description: persona.description,
+        initialMessage:
+          task ?? "Introduce yourself in one sentence and ask for the user's first brief. Do not start external work.",
+      },
+      senderAgentId,
+      persona,
+      operationId,
+    );
+  }
+
   readonly #createAgent = Effect.fn("OpenBotToolRouter.createAgent")(
     function* (
       this: OpenBotToolRouter,
-      params: DynamicToolCallParams,
+      args: z.infer<typeof createAgentToolSchema>,
       senderAgentId: string,
-    ): Effect.fn.Return<OpenBotToolResponse, ToolOperationFailed> {
-      const args = createAgentToolSchema.parse(params.arguments, { reportInput: true });
+      persona?: Persona,
+      operationId?: string,
+    ): Effect.fn.Return<AgentSummary, ToolOperationFailed> {
       const hue = args.avatarHue ?? null;
       const caller = this.#requireAgent(senderAgentId);
       const listed = this.#hooks.listModels();
       const named = requestedToolModel(args, listed);
       if (named) requireRunnableProvider(named, this.#hooks.providerStatuses());
+      const preferred = persona ? personaModel(persona, listed, this.#hooks.providerStatuses()) : undefined;
       const inherited =
-        named === null
+        named === null && preferred === undefined
           ? (listed.find((model) => model.provider === caller.provider && model.id === caller.model) ?? null)
           : null;
       if (
         named === null &&
+        preferred === undefined &&
         inherited === null &&
         (caller.provider === "acp" || !listed.some((model) => model.provider === caller.provider))
       ) {
         throw new AgentSettingsRefused(sourceText("error.agent.creatorModelNotListed", { model: caller.model }));
       }
       if (inherited && args.reasoningEffort !== undefined) requireReasoningEffort(inherited, args.reasoningEffort);
-      const requested = named ?? inherited;
+      const requested = named ?? preferred ?? inherited;
       const reasoningEffort = args.reasoningEffort ?? (inherited ? caller.reasoningEffort : undefined);
       const lateEffort = requested === null ? args.reasoningEffort : undefined;
+      const account = inherited || preferred?.provider === caller.provider ? caller.providerAccountId : undefined;
       const sectionId = this.#sidebarLayout?.getSnapshot().agentAssignments[senderAgentId] ?? null;
       const limits: Pick<UpdateAgentInput, "access" | "computerUse"> = {
         ...(workspaceAccessEnforced(caller) ? { access: "workspace" } : {}),
@@ -3539,17 +3572,19 @@ export class OpenBotToolRouter {
             initialMessage: args.initialMessage,
             avatarSeed: args.avatarSeed ?? randomUUID(),
             avatarHue: hue,
+            ...(operationId ? { operationId } : {}),
             ...(requested
               ? {
                   provider: requested.provider,
                   model: requested.id,
                   ...(reasoningEffort ? { reasoningEffort } : {}),
-                  ...(inherited && caller.providerAccountId ? { providerAccountId: caller.providerAccountId } : {}),
+                  ...(account ? { providerAccountId: account } : {}),
                 }
               : {}),
           },
           (agent) =>
             Effect.gen({ self: this }, function* () {
+              if (persona) yield* preparePersonaWorkspace(agent.workspacePath, persona);
               if (assign) yield* assign(agent.id).pipe(toToolOperationFailed);
               if (!this.#approvalAutomation.autoApproves(caller.id) && this.#approvalAutomation.autoApproves(agent.id))
                 yield* this.#approvalAutomation
@@ -3587,7 +3622,7 @@ export class OpenBotToolRouter {
         sidebar && sectionId !== null
           ? yield* sidebar.withProfileAssignment(sectionId, create).pipe(toToolOperationFailed)
           : yield* create().pipe(toToolOperationFailed);
-      return { success: true, contentItems: [{ type: "inputText", text: JSON.stringify(created) }] };
+      return created;
     },
     Effect.catchDefect((cause) => Effect.fail(new ToolOperationFailed({ cause }))),
     Effect.uninterruptible,

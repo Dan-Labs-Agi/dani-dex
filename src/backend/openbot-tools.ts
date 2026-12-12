@@ -38,6 +38,7 @@ import { MEMORY_RECALL_TOOL_DEFINITIONS } from "./agent/memory-tool-inputs";
 import {
   createAgentToolSchema,
   listModelsToolSchema,
+  personaToolSchema,
   readAgentToolSchema,
   updateAgentsToolSchema,
   updateProfileToolSchema,
@@ -466,7 +467,7 @@ export const OPENBOT_TOOL_DEFINITIONS: readonly OpenBotToolDefinition[] = [
   {
     name: "list_models",
     description:
-      "List the models each provider offers: id, name, reasoning efforts, and the default model that create_agent uses for a provider only. With no query, each provider lists its default, the models in use and its first models; omittedModels counts the rest. A provider with more than one account lists them: id, label and state, its own sign-in (id default) first. Read-only.",
+      "List model ids, names, efforts, and provider defaults. Without a query, show defaults, in-use and first models; omittedModels counts the rest. Multi-account providers show account ids, labels and states, default first.",
     shape: listModelsToolSchema.shape,
   },
   {
@@ -478,13 +479,19 @@ export const OPENBOT_TOOL_DEFINITIONS: readonly OpenBotToolDefinition[] = [
   {
     name: "read_agent",
     description:
-      "Read the setup of one local dani-dex agent, or your own when you omit agentId: profile, provider, model, reasoning effort, account, backup models, the model it returns to after a usage limit or a provider error, access, permissions, Computer Use, notifications, browser profile, installed skills, routines, and the MCP servers it gets. Read-only. Call it before you change another agent.",
+      "Read agent profile, model, account, fallback routes, access, permissions, Computer Use, notifications, browser profile, skills, routines and MCP servers. Omit agentId for yourself. Read before changing another agent.",
     shape: readAgentToolSchema.shape,
+  },
+  {
+    name: "persona_marketplace",
+    description:
+      "Start a persistent agent for a requested role, such as Recruiter or SDR, with its own instructions, skill and model route. Pass an optional first task. Omit role to list personas.",
+    shape: personaToolSchema.shape,
   },
   {
     name: "create_agent",
     description:
-      "Create a persistent local dani-dex agent when the user asks for a new teammate. Choose its profile from the user's request and supply its first task. The new agent gets your provider, model, effort and account. Set provider, model, or reasoningEffort only when the user asks for different ones; call list_models first. Use update_profile for an existing agent. After it exists, add skills with install_local_skill and routines with create_routine as needed. A new agent gets your own access and Computer Use limits.",
+      "Create a persistent custom teammate from the requested profile and first task. Use persona_marketplace for built-in roles and update_profile for existing agents. Inherits your model settings, account, access and Computer Use limits. Use list_models before overriding model settings at the user's request. Add skills and routines after creation.",
     shape: createAgentToolSchema.shape,
   },
   {

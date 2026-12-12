@@ -42,6 +42,8 @@ const PNG = Buffer.from(
 );
 
 interface ChannelToolArgs {
+  role?: string;
+  task?: string;
   channelId?: string;
   name?: string;
   title?: string;
@@ -664,6 +666,70 @@ try {
     "A hidden agent becomes a member",
     hiddenMember.success && memberIds(resultChannelId(hiddenMember.text)).includes(hidden.id),
     hiddenMember.text,
+  );
+
+  const profilesBefore = agents.listAgents().length;
+  const catalog = await callFromChat("list personas", lead.id, "persona_marketplace", {});
+  pass(
+    "The catalog lists three personas without creating an agent",
+    catalog.success &&
+      JSON.parse(catalog.text)
+        .personas.map(({ id }: { id: string }) => id)
+        .join(",") === "recruiter,sdr,growth-marketer" &&
+      agents.listAgents().length === profilesBefore,
+    catalog.text,
+  );
+  const unknownPersona = await callFromChat("unknown persona", lead.id, "persona_marketplace", { role: "accountant" });
+  pass(
+    "An unknown role creates no agent",
+    !unknownPersona.success &&
+      unknownPersona.text.includes("No marketplace persona") &&
+      agents.listAgents().length === profilesBefore,
+    unknownPersona.text,
+  );
+
+  await runCauseEffect(agents.sendMessage({ agentId: lead.id, text: "Give me the recruiter!" }, PERSON));
+  await idle(lead.id);
+  const recruiter = agents.listAgents().find((agent) => agent.name === "Recruiter");
+  pass("Chat starts a Recruiter and falls back to the caller model", !!recruiter && recruiter.model === lead.model);
+  assert.ok(recruiter);
+  await idle(recruiter.id);
+  const recruiterChat = await runCauseEffect(agents.readConversation(recruiter.id));
+  pass(
+    "The Recruiter has standing instructions and a skill and completes its first turn",
+    readFileSync(join(recruiter.workspacePath, "AGENTS.md"), "utf8").includes("You are a recruiter") &&
+      readFileSync(join(recruiter.workspacePath, ".agents/skills/structured-interview/SKILL.md"), "utf8").includes(
+        "score independently",
+      ) &&
+      recruiterChat.messages.some((message) => message.author === "assistant" && message.status === "completed"),
+  );
+  const coordinatorChat = await runCauseEffect(agents.readConversation(lead.id));
+  pass(
+    "The original chat confirms that the persona started",
+    coordinatorChat.messages.some((message) => message.text?.includes("Started Recruiter.")),
+  );
+  const sdr = await callFromChat("alias persona", lead.id, "persona_marketplace", {
+    role: "sales development representative",
+  });
+  pass("The resolver accepts an alias", sdr.success && JSON.parse(sdr.text).name === "SDR", sdr.text);
+  const growth = await callFromChat("fuzzy persona", lead.id, "persona_marketplace", {
+    role: "growth marketr",
+    task: "Draft a test brief.",
+  });
+  const growthAgent = growth.success
+    ? agents.listAgents().find((agent) => agent.id === JSON.parse(growth.text).id)
+    : undefined;
+  pass(
+    "The resolver accepts a close name and uses its listed model route",
+    growthAgent?.name === "Growth Marketer" && growthAgent.model === "dani/auto",
+    growth.text,
+  );
+  assert.ok(growthAgent);
+  await idle(growthAgent.id);
+  const growthChat = await runCauseEffect(agents.readConversation(growthAgent.id));
+  pass(
+    "The persona receives the supplied first task",
+    growthChat.messages.some((message) => message.author === "user" && message.text === "Draft a test brief."),
   );
 
   report.passed = true;
