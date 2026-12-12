@@ -67,18 +67,26 @@ def main(path="lint-report.json"):
     diagnostics = []
     collect(data, diagnostics)
 
+    def is_bundle(path):
+        return "resources/hermes-prebuilt" in (path or "")
+
+    first_party = [d for d in diagnostics if not is_bundle(find_file(d))]
+    bundle = [d for d in diagnostics if is_bundle(find_file(d))]
+
     by_rule = collections.Counter()
     by_file = collections.Counter()
     by_severity = collections.Counter()
-    for diagnostic in diagnostics:
+    for diagnostic in first_party:
         by_rule[direct_category(diagnostic)] += 1
         by_file[find_file(diagnostic)] += 1
         severity = diagnostic.get("severity")
         by_severity[str(severity)] += 1
 
     lines = [
-        f"total diagnostics: {len(diagnostics)}",
-        f"files with diagnostics: {len(by_file)}",
+        f"first-party diagnostics: {len(first_party)}",
+        f"first-party files with diagnostics: {len(by_file)}",
+        f"prebuilt-bundle diagnostics (resources/hermes-prebuilt): {len(bundle)}",
+        f"all diagnostics in the report: {len(diagnostics)}",
         f"top-level JSON shape: {type(data).__name__} with keys {sorted(data) if isinstance(data, dict) else 'n/a'}",
         "",
         "by severity:",

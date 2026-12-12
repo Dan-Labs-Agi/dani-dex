@@ -1,5 +1,7 @@
-total diagnostics: 385
-files with diagnostics: 133
+first-party diagnostics: 385
+first-party files with diagnostics: 133
+prebuilt-bundle diagnostics (resources/hermes-prebuilt): 0
+all diagnostics in the report: 385
 top-level JSON shape: dict with keys ['command', 'diagnostics', 'summary']
 
 by severity:

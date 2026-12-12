@@ -27,7 +27,7 @@ jobs:
       - name: Run biome with the JSON reporter
         run: |
           set +e
-          ./node_modules/.bin/biome check --max-diagnostics=none --reporter=json src scripts apps packages > lint-report.json
+          ./node_modules/.bin/biome check --max-diagnostics=none --reporter=json . > lint-report.json
           status=$?
           echo "biome exit status: $status"
           exit 0
