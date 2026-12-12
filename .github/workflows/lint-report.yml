@@ -33,42 +33,7 @@ jobs:
           exit 0
 
       - name: Summarise the report
-        run: |
-          python3 - <<'PY'
-          import json, collections, os
-
-          report = json.load(open("lint-report.json"))
-          diagnostics = report.get("diagnostics", [])
-          by_rule = collections.Counter()
-          by_file = collections.Counter()
-          by_severity = collections.Counter()
-          for d in diagnostics:
-              by_rule[d.get("category", "unknown")] += 1
-              path = (d.get("location") or {}).get("path") or {}
-              by_file[path.get("file") or "<no path>"] += 1
-              by_severity[str(d.get("severity", "unknown"))] += 1
-
-          lines = []
-          lines.append(f"total diagnostics: {len(diagnostics)}")
-          lines.append(f"files with diagnostics: {len(by_file)}")
-          lines.append("")
-          lines.append("by severity:")
-          for k, v in by_severity.most_common():
-              lines.append(f"  {k}: {v}")
-          lines.append("")
-          lines.append("by rule:")
-          for k, v in by_rule.most_common():
-              lines.append(f"  {k}: {v}")
-          lines.append("")
-          lines.append("by file:")
-          for k, v in by_file.most_common():
-              lines.append(f"  {v}\t{k}")
-          text = "\n".join(lines) + "\n"
-          open("lint-summary.txt", "w").write(text)
-          with open(os.environ.get("GITHUB_STEP_SUMMARY", os.devnull), "a") as fh:
-              fh.write("```\n" + text + "```\n")
-          print(text[:4000])
-          PY
+        run: python3 .github/scripts/summarise-lint-report.py
 
       - name: Upload the report
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1

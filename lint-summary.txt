@@ -1,0 +1,14 @@
+total diagnostics: 2
+files with diagnostics: 2
+top-level JSON shape: dict with keys ['diagnostics', 'summary']
+
+by severity:
+  error: 1
+  warning: 1
+
+by rule:
+  lint/a/b: 2
+
+by file:
+  1	src/x.ts
+  1	src/y.ts
