@@ -27,7 +27,7 @@ export interface DesktopReplayPort {
   scroll(window: DesktopWindow, direction: "up" | "down"): Promise<void>;
 }
 
-export type DesktopHandle = {
+type DesktopHandle = {
   window: DesktopWindow;
   element: DesktopElement | null;
   point: { x: number; y: number } | null;

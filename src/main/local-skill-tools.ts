@@ -34,7 +34,7 @@ export type DesktopTeachReplayRunner = (
 ) => Promise<ReplayResult>;
 
 /** A trace taught in a desktop app names the app on every step. A browser recording never does. */
-export const isDesktopTrace = (trace: TeachTrace): boolean =>
+const isDesktopTrace = (trace: TeachTrace): boolean =>
   trace.steps.length > 0 && trace.steps.every((step) => typeof step.app === "string" && step.app.trim() !== "");
 
 export function localSkillTools(

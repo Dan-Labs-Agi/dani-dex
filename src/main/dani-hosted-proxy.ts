@@ -110,7 +110,7 @@ const CORE_TOOL_NAMES: ReadonlySet<string> = new Set([
 const ATTEMPT_MS = HOSTED_ATTEMPT_MS;
 
 /** A tool call on the wire: the model's own id, name and JSON arguments. */
-export interface HostedToolCall {
+interface HostedToolCall {
   readonly id: string;
   readonly type: "function";
   readonly function: { readonly name: string; readonly arguments: string };
@@ -154,7 +154,7 @@ function argumentsText(value: unknown): string {
 }
 
 /** The tool calls on an assistant turn, or null when the array is not the OpenAI shape. */
-export function hostedToolCalls(value: unknown): HostedToolCall[] | null {
+function hostedToolCalls(value: unknown): HostedToolCall[] | null {
   if (value === undefined || value === null) return [];
   if (!Array.isArray(value)) return null;
   const calls: HostedToolCall[] = [];
@@ -236,7 +236,7 @@ export function hostedFreeChatTurns(messages: unknown): HostedTurn[] {
  * unless the route carries tools, in which case the agent's instructions are
  * the ones that matter: a tool loop has no idea it is an agent without them.
  */
-export function hostedSystemPrompt(messages: unknown): string | null {
+function hostedSystemPrompt(messages: unknown): string | null {
   if (!Array.isArray(messages)) return null;
   for (const message of messages) {
     if (!isRecord(message) || message.role !== "system") continue;
@@ -254,7 +254,7 @@ export function hostedSystemPrompt(messages: unknown): string | null {
  * own instructions ride in the first user turn instead of a system message, and
  * without tools they stay a system message the way the endpoint expects.
  */
-export function withRouteInstructions(
+function withRouteInstructions(
   turns: readonly unknown[],
   system: string | null,
   withTools: boolean,
@@ -329,7 +329,7 @@ export function hostedTools(value: unknown): readonly unknown[] | null {
 }
 
 /** `auto`, `none`, `required`, or one named function. Anything else is dropped. */
-export function hostedToolChoice(value: unknown): unknown {
+function hostedToolChoice(value: unknown): unknown {
   if (value === "auto" || value === "none" || value === "required") return value;
   if (isRecord(value) && value.type === "function" && isRecord(value.function)) {
     const name = value.function.name;
