@@ -18,13 +18,13 @@ const ALLOWED_DIRECTORIES = [
   "apps/auth-api/src/content/guides/media/",
   "scripts/hosting/desktop/",
   "docs/store-assets/",
-] as const;
+];
 
 /**
  * Single files that belong where they are, with the reason. A directory of images belongs in the list above;
  * this is for one file inside a tree that is otherwise not ours to arrange.
  */
-const ALLOWED_FILES = [
+const ALLOWED_FILES: readonly string[] = [
   // The prebuilt runtime ships its own favicon: a build artefact of that bundle, not a stray asset.
   "resources/hermes-prebuilt/web_dist/favicon.ico",
 ] as const;
@@ -43,7 +43,7 @@ const misplaced = result.stdout
   .split("\0")
   .filter((path) => IMAGE_FILE.test(path))
   .filter((path) => !ALLOWED_DIRECTORIES.some((directory) => path.startsWith(directory)))
-  .filter((path) => !(ALLOWED_FILES as readonly string[]).includes(path));
+  .filter((path) => !ALLOWED_FILES.includes(path));
 
 if (misplaced.length > 0) {
   logger.error(
