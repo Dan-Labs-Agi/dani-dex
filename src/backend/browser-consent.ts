@@ -1,7 +1,7 @@
 import { createOpenBotLogger, toLogValue } from "@openbot/logging";
 import type { WebContents } from "electron";
 
-export const CONSENT_WORLD = 1_019;
+const CONSENT_WORLD = 1_019;
 
 const WATCH_MS = 15_000;
 

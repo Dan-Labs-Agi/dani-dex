@@ -163,7 +163,7 @@ function isSound(value: unknown): value is NotificationSound | null {
   return value === null || NOTIFICATION_SOUNDS.some((sound) => sound === value);
 }
 
-export function readFcmServiceAccount(value: string): FcmConfig | null {
+function readFcmServiceAccount(value: string): FcmConfig | null {
   let parsed: unknown;
   try {
     parsed = JSON.parse(value);

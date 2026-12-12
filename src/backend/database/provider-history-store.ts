@@ -78,7 +78,7 @@ const COMPACTION_SCHEMA_VERSION = compactionMigration.version;
 const COMPACTION_BATCH_ROWS = 256;
 const COMPACTION_BATCH_BYTES = 4 * 1024 * 1024;
 
-export function compactedItemJson(itemJson: string): string {
+function compactedItemJson(itemJson: string): string {
   return JSON.stringify(`sha256:${createHash("sha256").update(itemJson).digest("hex")}`);
 }
 

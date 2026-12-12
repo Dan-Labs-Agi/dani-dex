@@ -594,7 +594,6 @@
     "@anthropic-ai/claude-agent-sdk": "0.3.309",
     "@anthropic-ai/sdk": "0.137.0",
     "@cacheable/node-cache": "catalog:",
-    "@hapi/boom": "catalog:",
     "@indutny/simple-windows-notifications": "2.0.21",
     "@jitl/quickjs-wasmfile-release-sync": "0.32.0",
     "@modelcontextprotocol/client": "2.4.0",
@@ -632,7 +631,6 @@
   "devDependencies": {
     "@biomejs/biome": "2.5.13",
     "@dotenvx/dotenvx": "^2.38.2",
-    "@e2e-dev/web": "0.15.5",
     "@electron/fuses": "1.8.0",
     "@fontsource-variable/inter": "catalog:",
     "@kobalte/core": "catalog:",
@@ -659,7 +657,6 @@
     "axe-core": "4.14.0",
     "class-variance-authority": "catalog:",
     "cuelume": "0.2.8",
-    "e2e": "0.23.0",
     "electron": "45.3.4",
     "electron-builder": "26.18.0",
     "electron-vite": "6.0.0",

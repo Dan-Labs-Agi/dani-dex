@@ -3279,7 +3279,7 @@ const writeClaudeFlagSettings = Effect.fn("ClaudeAgentClient.writeFlagSettings")
   return file;
 });
 
-export function claudeOpenBotTools(
+function claudeOpenBotTools(
   call: (name: string, args: unknown) => Promise<CallToolResult>,
   channelTools = false,
 ) {
@@ -3309,7 +3309,7 @@ export function claudeOpenBotTools(
   ];
 }
 
-export function claudeBrowserTools(call: (name: string, args: unknown) => Promise<CallToolResult>) {
+function claudeBrowserTools(call: (name: string, args: unknown) => Promise<CallToolResult>) {
   return DIRECT_BROWSER_TOOL_DEFINITIONS.map((definition) =>
     tool(definition.name, definition.description, advertisedZodShape(definition.schema), (args) =>
       call(definition.name, args),
