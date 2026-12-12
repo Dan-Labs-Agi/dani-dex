@@ -1261,15 +1261,14 @@ These are manual model evaluations, separate from the fake-provider lifecycle re
 
 Ask for a Recruiter, SDR, or Growth Marketer in chat. A standalone request such as
 `give me the recruiter` starts the role on the host without asking the model to call a tool.
-The host tool
-`openbot.persona_marketplace` lists the built-in catalog when called without a role. When called
+The `persona_marketplace` host tool lists the built-in catalog when called without a role. When called
 with a name, alias, or close match, it creates a persistent agent and starts its first turn. An
 unknown or ambiguous tool request creates nothing. Local and joined chats send messages through
 the same host runtime. The host must support the persona marketplace.
 
 The registry in `src/backend/agent/persona-registry.ts` supplies the preferred model, persistent
 instructions, and one workspace skill for each role. When the preferred model is not listed or
-its provider cannot run, creation uses the same model selection as `openbot.create_agent`.
+its provider cannot run, creation uses the [standard rules for model selection](#prompt-driven-agent-profiles).
 The new agent inherits the caller's access, Computer Use and approval limits. No plugin or
 external account is configured. Workspace setup completes before the first task is queued.
 
