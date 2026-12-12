@@ -10,6 +10,9 @@ def find_file(node):
     if isinstance(node, dict):
         if isinstance(node.get("file"), str):
             return node["file"]
+        # biome writes location.path as a plain string, not as {file: ...}
+        if isinstance(node.get("path"), str):
+            return node["path"]
         for value in node.values():
             found = find_file(value)
             if found:
