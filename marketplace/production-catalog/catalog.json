@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "catalogVersion": "v10",
+  "catalogVersion": "v19",
   "sources": {
     "openai": {
       "repository": "https://github.com/openai/skills",
@@ -935,6 +935,186 @@
     {
       "slug": "community-growth-plan",
       "category": "productivity",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "jobs-to-be-done-interviews",
+      "category": "research",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "market-sizing-model",
+      "category": "data-analytics",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "category-design-brief",
+      "category": "documents",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "messaging-house",
+      "category": "documents",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "brand-voice-system",
+      "category": "documents",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "account-based-marketing",
+      "category": "productivity",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "launch-venue-prep",
+      "category": "productivity",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "media-pitch-kit",
+      "category": "documents",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "proof-and-case-studies",
+      "category": "documents",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "review-and-analyst-presence",
+      "category": "research",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "programmatic-search-pages",
+      "category": "research",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "answer-engine-visibility",
+      "category": "research",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "content-repurposing",
+      "category": "documents",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "newsletter-program",
+      "category": "documents",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "webinar-event-program",
+      "category": "productivity",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "marketing-localization",
+      "category": "documents",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "youtube-video-script",
+      "category": "documents",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "partner-co-marketing",
+      "category": "productivity",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "affiliate-program-design",
+      "category": "data-analytics",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "referral-loop-design",
+      "category": "data-analytics",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "onboarding-path-design",
+      "category": "documents",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "upgrade-flow-conversion",
+      "category": "data-analytics",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "churn-and-win-back",
+      "category": "data-analytics",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "campaign-tagging-governance",
+      "category": "data-analytics",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "marketing-performance-scorecard",
+      "category": "data-analytics",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "ad-creative-testing",
+      "category": "data-analytics",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "marketing-budget-allocation",
+      "category": "data-analytics",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "quarterly-marketing-plan",
+      "category": "productivity",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "marketing-calendar-operations",
+      "category": "productivity",
+      "source": "openbot",
+      "featured": false
+    },
+    {
+      "slug": "ai-creative-production",
+      "category": "design",
       "source": "openbot",
       "featured": false
     },
