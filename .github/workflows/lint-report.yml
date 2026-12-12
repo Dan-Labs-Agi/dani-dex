@@ -6,6 +6,9 @@ name: Lint report
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - chore/lint-report
 
 permissions:
   contents: read
