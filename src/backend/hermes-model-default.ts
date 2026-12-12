@@ -7,7 +7,7 @@ import { isMap, parseDocument } from "yaml";
  * cannot open a session at all. The managed model route, when there is one, overrides this value; it only
  * has to exist. A model the user already set stays theirs.
  */
-export const HERMES_PLACEHOLDER_MODEL = "dani-auto";
+const HERMES_PLACEHOLDER_MODEL = "dani-auto";
 
 export function ensureModelDefault(path: string, model: string = HERMES_PLACEHOLDER_MODEL): boolean {
   let text = "";

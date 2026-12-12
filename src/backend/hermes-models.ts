@@ -154,7 +154,7 @@ interface ManagedModelConfig {
  * provider `custom` (it splits `custom:<endpoint>:<model>` on the first colon), so this one entry has to
  * front both picker rows: the proxy behind it routes by the model name it receives.
  */
-export const DANI_ROUTE_MODELS = ["dani-auto", "dani-free", "dani-free-fast", "dani-free-auto", "dani-auto-cloud"] as const;
+const DANI_ROUTE_MODELS = ["dani-auto", "dani-free", "dani-free-fast", "dani-free-auto", "dani-auto-cloud"] as const;
 
 /** The provider entry Hermes needs for `custom:<...>` to resolve: one name, one front door, no key. */
 function customProviderEntry(route: HermesModelRoute, apiKey: string | null): Record<string, unknown> {

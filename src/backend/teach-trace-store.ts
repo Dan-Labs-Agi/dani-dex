@@ -4,7 +4,7 @@ import { join } from "node:path";
 import type { TeachStep, TeachStepInput, TeachTrace, TeachTraceSummary } from "@openbot/contracts/ipc";
 
 export const MAX_TEACH_STEPS = 500;
-export const MAX_TEACH_TRACES = 100;
+const MAX_TEACH_TRACES = 100;
 const MAX_VALUE_CHARS = 500;
 const MAX_TEXT_CHARS = 200;
 export const SECRET_PLACEHOLDER = "{{secret}}";

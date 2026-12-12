@@ -1,6 +1,6 @@
 import type { TeachStep, TeachTrace } from "@openbot/contracts/ipc";
 
-export function teachSlug(name: string): string {
+function teachSlug(name: string): string {
   const slug = name
     .toLowerCase()
     .normalize("NFKD")
