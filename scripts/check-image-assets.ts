@@ -13,6 +13,7 @@ const ALLOWED_DIRECTORIES = [
   "packages/ui/src/features/agents/characters/",
   "apps/mobile/assets/",
   "apps/browser-extension/public/icons/",
+  "apps/landing/",
   "apps/auth-api/public/",
   "apps/auth-api/content-art/",
   "apps/auth-api/src/content/guides/media/",
