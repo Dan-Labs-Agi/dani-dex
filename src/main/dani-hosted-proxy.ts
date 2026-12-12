@@ -110,7 +110,7 @@ const CORE_TOOL_NAMES: ReadonlySet<string> = new Set([
 const ATTEMPT_MS = HOSTED_ATTEMPT_MS;
 
 /** A tool call on the wire: the model's own id, name and JSON arguments. */
-export interface HostedToolCall {
+interface HostedToolCall {
   readonly id: string;
   readonly type: "function";
   readonly function: { readonly name: string; readonly arguments: string };

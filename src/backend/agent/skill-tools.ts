@@ -46,7 +46,7 @@ export const replayWorkflowSchema = z
     parameters: z.record(z.string().max(100), z.string().max(4000)).default({}),
   })
   .strict();
-export interface ReplayTaughtWorkflowInput {
+interface ReplayTaughtWorkflowInput {
   agentId: string;
   workflowId: string;
   tabId: string;

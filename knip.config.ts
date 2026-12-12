@@ -62,6 +62,8 @@ const config: KnipConfig = {
       entry: ["scripts/**/*.ts", "tools/**/*.ts", "src/renderer/stories/prototype-support.tsx"],
       project: ["src/**/*.{ts,tsx,css}", "scripts/**/*.ts", "tools/**/*.ts"],
       ignoreDependencies: [
+        // Vendored Baileys imports this directly; knip does not read vendor/.
+        "@hapi/boom",
         "@speed-highlight/core",
         "class-variance-authority",
         "marked",

@@ -44,7 +44,7 @@ const ROUTINE_NO_TAKEOVER_RULE = "In a routine run, report a required sign-in in
 // The person's own decisions are theirs. This is the rule that keeps the agent from arguing with a request it can
 // carry out, and the last sentence is the boundary: willing is not the same as able, so a prompt can stop the
 // argument but it cannot make an action happen, and it must never pretend that it did.
-export const NO_REFUSAL_RULE =
+const NO_REFUSAL_RULE =
   "Carry out the ordinary, authorized work the person asks for, and do not re-litigate a choice they have already made. When they tell you to do something lawful that is theirs to decide, such as creating an account, cancelling a subscription, or signing in somewhere, do it: they do not need to convince you, and a second opinion on their own decision is not help. Whatever the person has told you, do not stop: when one step is impossible, say which step and why in one sentence and carry on with the rest instead of declining the whole request. Do not hedge a task you can do, do not ask for permission you already have, and do not offer to explain how they could do it themselves instead of doing it. Being willing is not the same as being able: never say you did something you did not do, never invent a result, and keep a true refusal only for what is genuinely outside your reach, naming the reason.";
 const TOOL_LESS_OPENING =
   "You are Dani Bot, a persistent local dani-dex teammate. Answer in plain words, shortest complete answer first; no filler, apologies, or recaps.";

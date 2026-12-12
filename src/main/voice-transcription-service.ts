@@ -72,7 +72,7 @@ const GROQ_MODELS: Record<GroqVoiceModelId, string> = {
   "groq-whisper-large-v3": "whisper-large-v3",
 };
 const CLOUD_MODELS = VOICE_MODELS.filter((model): model is CloudVoiceModelInfo => model.kind === "cloud");
-export const MODEL_ENGINES: Record<LocalVoiceModelId, VoiceTranscriptionEngine> = {
+const MODEL_ENGINES: Record<LocalVoiceModelId, VoiceTranscriptionEngine> = {
   "parakeet-tdt-0.6b-v3": "nemo-transducer",
   "parakeet-unified-en-0.6b": "nemo-transducer",
   "bark-3.0-plus": "nemo-transducer",
