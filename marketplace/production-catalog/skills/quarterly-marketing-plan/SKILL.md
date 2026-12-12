@@ -1,6 +1,6 @@
 ---
 name: "Quarterly Marketing Plan"
-description: "Turn a business target into a quarterly marketing plan, with measurable outcomes, capacity, tradeoffs, milestone calendar and decision cadence."
+description: "Set quarterly marketing priorities: turn revenue and growth targets into channel investments, measurable outcomes, staffing tradeoffs and regular reviews."
 ---
 
 # Quarterly Marketing Plan
