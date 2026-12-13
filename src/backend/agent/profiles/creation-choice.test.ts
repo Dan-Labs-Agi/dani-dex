@@ -2,24 +2,23 @@ import type { AgentModelOption, AgentProviderStatus } from "@openbot/contracts/i
 import { describe, expect, it } from "vitest";
 import { creationChoice } from "../providers/model-choice";
 
-const models: AgentModelOption[] = [
-  {
-    id: "gpt-6-luna",
-    name: "Luna",
-    provider: "codex",
-    description: "",
-    defaultReasoningEffort: "medium",
-    supportedReasoningEfforts: [],
-  },
-  {
-    id: "dani-free/dani-free-auto",
-    name: "Dani One",
-    provider: "dani",
-    description: "",
-    defaultReasoningEffort: "medium",
-    supportedReasoningEfforts: [],
-  },
-];
+const codexModel: AgentModelOption = {
+  id: "gpt-6-luna",
+  name: "Luna",
+  provider: "codex",
+  description: "Luna",
+  defaultReasoningEffort: "medium",
+  supportedReasoningEfforts: ["medium"],
+};
+const daniModel: AgentModelOption = {
+  id: "dani-free/dani-free-auto",
+  name: "Dani One",
+  provider: "dani",
+  description: "Dani One",
+  defaultReasoningEffort: "medium",
+  supportedReasoningEfforts: ["medium"],
+};
+const models = [codexModel, daniModel];
 
 function status(provider: AgentProviderStatus["id"], state: AgentProviderStatus["state"]): AgentProviderStatus {
   return { id: provider, state, version: null, message: null, off: false };
@@ -68,5 +67,17 @@ describe("creationChoice", () => {
       context,
     );
     expect(chosen?.provider).toBe("dani");
+  });
+
+  it("falls back to a runnable provider when the built-in default model is absent from available models", () => {
+    const choice = creationChoice(
+      { provider: "codex", model: "gpt-6-luna" },
+      [daniModel],
+      [status("codex", "error"), status("dani", "available")],
+      { provider: "dani", model: null },
+      context,
+    );
+    expect(choice?.provider).toBe("dani");
+    expect(choice?.model.id).toBe("dani-free/dani-free-auto");
   });
 });

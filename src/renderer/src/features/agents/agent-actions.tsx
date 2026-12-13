@@ -48,6 +48,8 @@ const AgentActions = createSimpleContext({
       setAgentList,
       agentSetupOpen,
       agentSetupDraft,
+      agentStatus,
+      modelOptions,
       setAgentSetupError,
       creatingAgent,
       setCreatingAgent,
@@ -82,9 +84,9 @@ const AgentActions = createSimpleContext({
       const account = visibleSignedInAccount();
       const welcomeUser = account
         ? {
-            name: onboardingSuggestedName(account) || account.name,
+            name: onboardingSuggestedName(account) || null,
             email: account.email,
-            organizationDomain: account.organizationDomain ?? inferOrganizationFromEmail(account.email),
+            organizationDomain: inferOrganizationFromEmail(account.email, account.organizationDomain),
           }
         : null;
       return agentsPort().agent.createAgent(newAgentInput(draft, createModelSupported, welcomeSupported, welcomeUser));
@@ -125,6 +127,15 @@ const AgentActions = createSimpleContext({
       let headId: string | null = null;
       try {
         const base = agentSetupDraft();
+        const availableProviders = new Set(
+          (agentStatus()?.providers ?? [])
+            .filter((provider) => provider.state === "available")
+            .map((provider) => provider.id),
+        );
+        const availableProvider =
+          base.provider && base.model && availableProviders.has(base.provider)
+            ? modelOptions().some((option) => option.provider === base.provider && option.id === base.model)
+            : false;
         const plan = teamInstallPlan(team);
         for (const member of [...plan].reverse()) {
           const stored = await requestNewAgent({
@@ -133,7 +144,7 @@ const AgentActions = createSimpleContext({
             avatarSeed: member.avatarSeed,
             avatarHue: member.avatarHue,
             avatarColor: null,
-            ...(base.provider && base.model
+            ...(availableProvider && base.provider && base.model
               ? {
                   provider: base.provider,
                   model: base.model,

@@ -106,6 +106,14 @@ export function creationChoice(
   preference: ProviderPreference,
   context: { developmentDefaults: boolean; providerAvailable: (provider: AgentProvider) => boolean },
 ): ModelChoice | null {
+  if (
+    input.provider === DEFAULT_AGENT_PROVIDER &&
+    input.model === defaultProviderModel(DEFAULT_AGENT_PROVIDER) &&
+    !providerCanRun(DEFAULT_AGENT_PROVIDER, providers)
+  ) {
+    const fallback = runnableStartingChoice(models, preference, providers, context);
+    if (fallback) return fallback;
+  }
   const requested = creationModel(input, models, providers);
   if (requested === null || requested.provider !== DEFAULT_AGENT_PROVIDER) return requested;
   if (requested.model.id !== defaultProviderModel(DEFAULT_AGENT_PROVIDER)) return requested;

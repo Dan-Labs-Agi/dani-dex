@@ -6,6 +6,7 @@ import type {
   CentralAuthUser,
   DesktopPlatform,
 } from "@openbot/contracts/ipc";
+import { DEFAULT_STARTER_TEAM_ID } from "@openbot/contracts/team-templates";
 import { Button, ErrorReference } from "@openbot/ui";
 import { useText } from "@openbot/ui/text";
 import { createEffect, createSignal, createStore, createUniqueId, For, Match, Show, Switch, untrack } from "solid-js";
@@ -29,7 +30,12 @@ export interface FirstRunFlowProps extends SetupProviderProps {
   platform: DesktopPlatform;
   account?: CentralAuthUser | null;
   onUpdateAccountName?: (name: string) => Promise<void>;
-  onSave: (provider: AgentProviderId, model: AgentModelId | null, journey: OnboardingJourney) => Promise<void>;
+  onSave: (
+    provider: AgentProviderId,
+    model: AgentModelId | null,
+    journey: OnboardingJourney,
+    starterTeamId?: string | null,
+  ) => Promise<void>;
   onAnalyticsChoice: (enabled: boolean, chosen: boolean) => void;
   onProviderStepShown?: () => void;
   logoVariant?: AppLogoVariant;
@@ -49,6 +55,7 @@ type FirstRunPath = "free" | "plan" | null;
 interface FirstRunState {
   step: FirstRunStep;
   path: FirstRunPath;
+  selectedTeamId: string;
   saving: boolean;
   finishWhenReady: boolean;
   skipped: boolean;
@@ -63,6 +70,7 @@ export function FirstRunFlow(props: FirstRunFlowProps) {
   const [state, setState] = createStore<FirstRunState>({
     step: "choose",
     path: null,
+    selectedTeamId: DEFAULT_STARTER_TEAM_ID,
     saving: false,
     finishWhenReady: false,
     skipped: false,
@@ -91,10 +99,7 @@ export function FirstRunFlow(props: FirstRunFlowProps) {
   const warmRequested = new Set<AgentProviderId>();
   let freeStartRequested = false;
 
-  const stepsFor = (path: FirstRunPath): FirstRunStep[] => {
-    const permissions: FirstRunStep[] = props.platform === "darwin" ? ["computer"] : [];
-    return path === "plan" ? ["choose", "plan", ...permissions] : ["choose", ...permissions];
-  };
+  const stepsFor = (path: FirstRunPath): FirstRunStep[] => (path === "plan" ? ["choose", "plan"] : ["choose"]);
   const steps = () => stepsFor(state.path);
   const stepNumber = () => steps().indexOf(state.step) + 1;
   const lastStep = () => stepNumber() === steps().length;
@@ -219,9 +224,7 @@ export function FirstRunFlow(props: FirstRunFlowProps) {
       return;
     }
     if (state.step !== "choose") moveTo("choose");
-    setState((current) => {
-      current.finishWhenReady = true;
-    });
+    void finish(FREE_PROVIDER, "free");
   }
 
   function usePlan(): void {
@@ -318,19 +321,25 @@ export function FirstRunFlow(props: FirstRunFlowProps) {
     moveTo(previous);
   }
 
-  async function finish(): Promise<void> {
-    const provider = providers.selectedProvider();
-    if (!provider || !providers.selectedProviderConnected() || state.saving) return;
+  async function finish(providerOverride?: AgentProviderId | null, pathOverride?: FirstRunPath): Promise<void> {
+    const path = pathOverride ?? state.path;
+    const provider = providerOverride ?? providers.selectedProvider() ?? (path === "free" ? FREE_PROVIDER : null);
+    if (!provider || (path !== "free" && !providers.selectedProviderConnected()) || state.saving) return;
     setState((current) => {
       current.saving = true;
       current.finishWhenReady = false;
     });
     providers.setError("");
     try {
-      await props.onSave(provider, providers.customSelected() ? providers.customModel() : null, {
-        ...(state.path ? { path: state.path } : {}),
-        skipped: state.skipped,
-      });
+      await props.onSave(
+        provider,
+        providers.customSelected() ? providers.customModel() : null,
+        {
+          ...(path ? { path } : {}),
+          skipped: state.skipped,
+        },
+        state.selectedTeamId,
+      );
     } catch (cause) {
       providers.setError(errorMessage(cause, t("onboarding.error.finish")), cause);
       setState((current) => {
@@ -341,12 +350,15 @@ export function FirstRunFlow(props: FirstRunFlowProps) {
 
   const busy = () => state.saving || state.finishWhenReady;
   const [launchShown, setLaunchShown] = createSignal(false);
-  createEffect(busy, (waiting) => {
-    if (waiting === launchShown()) return;
-    void firstRunTransition("open", () => {
-      setLaunchShown(busy());
-    });
-  });
+  createEffect(
+    () => ({ waiting: busy(), shown: launchShown() }),
+    ({ waiting, shown }) => {
+      if (waiting === shown) return;
+      void firstRunTransition("open", () => {
+        setLaunchShown(waiting);
+      });
+    },
+  );
   const stepsShown = () => !launchShown();
   const freeStatus = () => (state.path === "free" ? option(FREE_PROVIDER)?.runtimeStatus : undefined);
   const logoVariant = () => props.logoVariant ?? "production";
@@ -414,6 +426,12 @@ export function FirstRunFlow(props: FirstRunFlowProps) {
                         team={team}
                         account={props.account}
                         onUpdateAccountName={props.onUpdateAccountName}
+                        selectedTeamId={state.selectedTeamId}
+                        onSelectTeam={(teamId) =>
+                          setState((current) => {
+                            current.selectedTeamId = teamId;
+                          })
+                        }
                         disabled={busy()}
                         loading={busy()}
                         reason={blockedReason()}

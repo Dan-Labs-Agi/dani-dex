@@ -21,6 +21,7 @@ const Setup = createSimpleContext({
     const [setupState, setSetupState] = createSignal<AppSetupState | null>(null);
     const [read, setRead] = createStore<SetupRead>({ loaded: false, failed: false, retrying: false, reference: null });
     const [pendingInviteUrl, setPendingInviteUrl] = createSignal("");
+    const [pendingTeamId, setPendingTeamId] = createSignal<string | null>(null);
 
     async function readSetupState(): Promise<void> {
       try {
@@ -73,6 +74,7 @@ const Setup = createSimpleContext({
       preferredProvider: AgentProviderId,
       preferredModel?: AgentModelId | null,
       journey: OnboardingJourney = {},
+      starterTeamId?: string | null,
     ) {
       const wasCompleted = setupState()?.completed === true;
       const analytics = desktopAnalytics.scope();
@@ -81,6 +83,7 @@ const Setup = createSimpleContext({
         preferredModel: preferredModel === undefined ? keptModel(preferredProvider) : preferredModel,
       });
       if (!wasCompleted && state.completed) {
+        if (starterTeamId) setPendingTeamId(starterTeamId);
         await firstRunTransition("open", () => {
           setSetupState(state);
         });
@@ -88,6 +91,12 @@ const Setup = createSimpleContext({
       } else {
         setSetupState(state);
       }
+    }
+
+    function consumePendingTeamId(): string | null {
+      const id = pendingTeamId();
+      if (id !== null) setPendingTeamId(null);
+      return id;
     }
 
     async function previewInvite(input: { inviteUrl: string }) {
@@ -104,6 +113,8 @@ const Setup = createSimpleContext({
       setUpAgain,
       pendingInviteUrl,
       setPendingInviteUrl,
+      pendingTeamId,
+      consumePendingTeamId,
       saveSetup,
       previewInvite,
     };

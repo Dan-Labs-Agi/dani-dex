@@ -3549,14 +3549,16 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
           .pipe(
             Effect.mapError((failure) => new AgentLifecycleFailed({ operation: "create agent", cause: failure.cause })),
           );
-        yield* this.#sendUserMessage(
-          { agentId: agent.id, text: initialMessage, attachmentDraftIds: [] },
-          sender,
-          undefined,
-          idempotencyKey,
-          welcome,
-          agentSetup,
-        );
+        if (!welcome || this.#providerAvailable(providerForAgent(agent))) {
+          yield* this.#sendUserMessage(
+            { agentId: agent.id, text: initialMessage, attachmentDraftIds: [] },
+            sender,
+            undefined,
+            idempotencyKey,
+            welcome,
+            agentSetup,
+          );
+        }
         return this.#store.get(agent.id) ?? agent;
       }).pipe(
         Effect.catchDefect((cause) => Effect.fail(new AgentLifecycleFailed({ operation: "create agent", cause }))),
@@ -3625,6 +3627,18 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
           }
           const starting = startOnRunnableProvider ? this.#runnableStartingChoice() : this.#startingChoice();
           if (starting) return yield* this.#landOnStartingChoice(agent, starting);
+          if (
+            this.#preference().provider === "dani" &&
+            input.provider === undefined &&
+            input.model === undefined &&
+            !this.#providerAvailable("dani")
+          ) {
+            return yield* this.#store.updateAgent({
+              agentId: agent.id,
+              provider: "dani",
+              model: "custom:dani-free:dani-free-auto",
+            });
+          }
           yield* lifecycleStep("check starting model", () => {
             this.#providers.requireProviderOn(agent.provider);
             if (needsModel)
