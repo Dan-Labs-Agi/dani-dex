@@ -135,6 +135,9 @@ jobs:
         if: env.CODE == 'true'
         run: bun run check:assets
 
+      - name: Check for merge conflict leftovers
+        run: bun run check:conflicts
+
       - name: Check Markdown links and anchors
         run: bun run check:doc-links
 
