@@ -385,7 +385,7 @@ describe("tools on the hosted route", () => {
     expect(result).toEqual({ text: "", toolCalls: [CALL] });
   });
 
-  it("drops the route's system prompt when the route carries no tools", async () => {
+  it("keeps the route's system prompt when the route carries no tools", async () => {
     const sent: ReturnType<typeof sentBody>[] = [];
     await askHostedFreeChat(
       [
@@ -400,7 +400,11 @@ describe("tools on the hosted route", () => {
         }),
       },
     );
-    expect(sent[0]?.messages).toEqual([{ role: "user", content: "Hello." }]);
+    expect(sent[0]?.messages).toEqual([
+      { role: "system", content: "You are Dani." },
+      { role: "user", content: "Hello." },
+    ]);
+    expect(sent[0]?.tools).toBeUndefined();
   });
 
   it("keeps a tool result with the assistant turn that asked for it", () => {

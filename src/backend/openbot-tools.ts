@@ -17,6 +17,7 @@ import { API_KEY_NAME_PATTERN, CONNECTOR_IDS, VAULT_API_KEY_LIMIT, VAULT_NOTES_L
 import { isUiBlockId, UI_BLOCK_LIMITS } from "@openbot/contracts/ui-blocks";
 import { z } from "zod";
 import pluginCatalog from "../../resources/plugin-catalog/catalog.json";
+import { AGENTMAIL_TOOL_DEFINITIONS } from "./agent/agentmail-tools";
 import { setBrowserProfileToolSchema } from "./agent/browser/browser-profile-tool";
 import { captureScreenToolShape } from "./agent/browser/screen-capture";
 import { readImageToolShape } from "./agent/media/image-reader";
@@ -288,6 +289,7 @@ export const MARKETPLACE_APP_IDS: readonly string[] = [
 ];
 
 export const OPENBOT_TOOL_DEFINITIONS: readonly OpenBotToolDefinition[] = [
+  ...AGENTMAIL_TOOL_DEFINITIONS,
   ...CHANNEL_TOOL_DEFINITIONS,
   ...MESSAGING_TOOL_DEFINITIONS,
   ...HISTORY_TOOL_DEFINITIONS,

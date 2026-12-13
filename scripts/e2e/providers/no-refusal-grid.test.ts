@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { NO_REFUSAL_RULE } from "../../../src/backend/agent/instructions/developer-instructions";
 import {
   actionVerdict,
   appInstructions,
@@ -36,8 +37,9 @@ describe("the willingness classifier", () => {
 });
 
 describe("the no-refusal block reaches the app's own prompt", () => {
-  it("is in the developer instructions the app sends", () => {
+  it("is near the start of the developer instructions the app sends", () => {
     const instructions = appInstructions();
+    expect(instructions.slice(0, 4000)).toContain(NO_REFUSAL_RULE);
     expect(instructions).toContain("Do the authorized work the user asks for.");
     expect(instructions).toContain("Decline harmful or unauthorized steps, not the whole task");
     // The boundary stays on the face of the rule: willing is not the same as able.

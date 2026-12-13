@@ -538,7 +538,6 @@ export interface HostedFreeChatRequest {
   /** The tool schemas the route's harness sent. Omitted when it sent none. */
   readonly tools?: readonly unknown[];
   readonly toolChoice?: unknown;
-  /** The route's own system prompt, sent only with tools. */
   readonly system?: string | null;
 }
 
@@ -575,9 +574,8 @@ export async function askHostedFreeChat(
       : turn,
   );
   if (turns.length === 0) return { busy: true };
-  const system = tools
-    ? [options.system ?? hostedSystemPrompt(messages), desktopInstructions].filter(Boolean).join("\n\n")
-    : null;
+  const system =
+    [options.system ?? hostedSystemPrompt(messages), desktopInstructions].filter(Boolean).join("\n\n") || null;
   const toolChoice = tools ? hostedToolChoice(options.toolChoice) : undefined;
   const body: {
     messages: readonly unknown[];

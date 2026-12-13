@@ -31,6 +31,7 @@ import type { CreditMediaGateway } from "../workflows/credit-media";
 import type { WorkflowTools } from "../workflows/workflow-tools";
 import type { AgentApiKeys } from "./agent-api-keys";
 import type { AgentLifecycleFailed } from "./agent-service";
+import type { AgentMailKeyStore } from "./agentmail-tools";
 import type { AgentBrowserProfiles } from "./browser/browser-profile-tool";
 import type { ClientBrowser } from "./browser/client-browser-tools";
 import type { ScreenCaptureHost } from "./browser/screen-capture";
@@ -142,6 +143,7 @@ export interface AgentServiceOptions {
   linkWallet?: LinkWallet | null;
   nearWallet?: NearWallet | null;
   agentApiKeys?: AgentApiKeys | null;
+  agentMailKeys?: AgentMailKeyStore | null;
   hostMemory?: HostMemory | null;
   hostTurnLimits?: { turnLimit(): number | "unlimited" | null; agentTaskLimit(): number };
   hostedStorageGb?: () => number | null;
