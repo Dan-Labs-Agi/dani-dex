@@ -1,5 +1,7 @@
 # dani-dex team launch catalog
 
+Version v22 expands the fundraising suite with fifteen more handcrafted fundraising Skills on top of v12: pitch deck architecture, driver-based investor financial modeling, bottom-up market sizing, competitive moat positioning, investor list and targeting, staged data room architecture, VC partner meeting prep, investor Q&A objection drills, Series A readiness audits, angel and syndicate rounds, YC and accelerator applications, bridge and down-round strategy, non-dilutive capital stacking, founder equity and legal hygiene, and monthly investor updates.
+
 Version v21 expands the B2B sales suite with 16 more handcrafted Skills (sales knowledge base setup, competitive battlecards, cold calling, email deliverability, inbound speed-to-lead, post-call executive follow-up, champion enablement, proposals and SOWs, ROI business cases, enterprise procurement and RFPs, pipeline review and forecasting, call coaching audits, closed-lost revival, founder-led sales, referrals and warm intros, and renewals/expansion), bringing the end-to-end founder sales suite to 28 Skills. Version v11 adds 12 handcrafted B2B sales Skills (prospecting, signal hooks, BANT/MEDDPICC qualification, account navigation, cold email sequences, LinkedIn outreach, startup selling, offer and closing, objection handling, discovery calls, demos, and deal negotiation/MAP) to the catalog. Version v8 added seven GTM Skills to the v7 set of 103 Skills and 28 Agents: market research, buyer selection, evidence-backed messaging, test design, and three outreach plays.
 
 Version v19 adds 30 marketing Skills to the 17 introduced in v10.
@@ -268,6 +270,21 @@ Do not use the separate `skills:seed`, `agents:seed`, or `dev:seed` demo scripts
 | [sales-founder-led-playbook](skills/sales-founder-led-playbook/SKILL.md) | productivity | openbot |
 | [sales-referrals-and-warm-intros](skills/sales-referrals-and-warm-intros/SKILL.md) | documents | openbot |
 | [sales-renewals-and-expansion](skills/sales-renewals-and-expansion/SKILL.md) | productivity | openbot |
+| [pitch-deck-architecture](skills/pitch-deck-architecture/SKILL.md) | documents | openbot |
+| [investor-financial-model](skills/investor-financial-model/SKILL.md) | data-analytics | openbot |
+| [bottom-up-market-sizing](skills/bottom-up-market-sizing/SKILL.md) | research | openbot |
+| [competitive-moat-positioning](skills/competitive-moat-positioning/SKILL.md) | research | openbot |
+| [investor-list-and-targeting](skills/investor-list-and-targeting/SKILL.md) | research | openbot |
+| [data-room-architecture](skills/data-room-architecture/SKILL.md) | documents | openbot |
+| [vc-partner-meeting-prep](skills/vc-partner-meeting-prep/SKILL.md) | productivity | openbot |
+| [investor-qa-objection-drill](skills/investor-qa-objection-drill/SKILL.md) | productivity | openbot |
+| [series-a-readiness-audit](skills/series-a-readiness-audit/SKILL.md) | productivity | openbot |
+| [angel-and-syndicate-rounds](skills/angel-and-syndicate-rounds/SKILL.md) | productivity | openbot |
+| [yc-and-accelerator-apps](skills/yc-and-accelerator-apps/SKILL.md) | documents | openbot |
+| [bridge-and-down-round-strategy](skills/bridge-and-down-round-strategy/SKILL.md) | productivity | openbot |
+| [non-dilutive-capital-stack](skills/non-dilutive-capital-stack/SKILL.md) | research | openbot |
+| [founder-equity-and-legal-hygiene](skills/founder-equity-and-legal-hygiene/SKILL.md) | documents | openbot |
+| [monthly-investor-updates](skills/monthly-investor-updates/SKILL.md) | documents | openbot |
 | `pstack`, with the 58 skills `pstack-<name>` of [bundles/pstack/skills](bundles/pstack/skills) | coding | cursor |
 
 ★ Featured on first publication. Existing Featured settings are preserved on reruns.

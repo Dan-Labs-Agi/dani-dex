@@ -1,0 +1,2 @@
+### Added
+- Added fifteen deeper handcrafted fundraising skills to the marketplace production catalog (v22): `pitch-deck-architecture`, `investor-financial-model`, `bottom-up-market-sizing`, `competitive-moat-positioning`, `investor-list-and-targeting`, `data-room-architecture`, `vc-partner-meeting-prep`, `investor-qa-objection-drill`, `series-a-readiness-audit`, `angel-and-syndicate-rounds`, `yc-and-accelerator-apps`, `bridge-and-down-round-strategy`, `non-dilutive-capital-stack`, `founder-equity-and-legal-hygiene`, and `monthly-investor-updates`.
