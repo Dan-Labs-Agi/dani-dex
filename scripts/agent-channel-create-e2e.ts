@@ -784,6 +784,38 @@ try {
       reliabilityChat.messages.some((message) => message.author === "assistant" && message.status === "completed"),
   );
 
+  const picked = await runCauseEffect(agents.startBuiltInPersona("SDR", PERSON));
+  await idle(picked.id);
+  pass(
+    "Starting a persona by its listing ID uses the available fallback and completes its first turn",
+    picked.name === "SDR" &&
+      picked.provider === "dani" &&
+      (await runCauseEffect(agents.readConversation(picked.id))).messages.some(
+        (message) => message.author === "assistant" && message.status === "completed",
+      ),
+  );
+
+  const offline = new AgentService({
+    store,
+    mailbox,
+    browser,
+    preferredProvider: "dani",
+    offProviders: AGENT_PROVIDERS,
+  });
+  try {
+    const countWithoutProvider = offline.listAgents().length;
+    await assert.rejects(
+      runCauseEffect(offline.sendMessage({ agentId: lead.id, text: "give me the recruiter" }, PERSON)),
+      /open Providers and set up or turn on a provider/u,
+    );
+    pass(
+      "Chat reports the persona-specific provider setup action without creating an agent",
+      offline.listAgents().length === countWithoutProvider,
+    );
+  } finally {
+    await runCauseEffect(offline.stop());
+  }
+
   report.passed = true;
 } catch (error) {
   report.error = error instanceof Error ? (error.stack ?? error.message) : String(error);

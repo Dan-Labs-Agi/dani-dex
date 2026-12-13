@@ -226,7 +226,7 @@ import {
   requireRunnableProvider,
 } from "./model-tools";
 import type { Persona } from "./persona-definition";
-import { personaModel, resolvePersona } from "./persona-registry";
+import { resolvePersona } from "./persona-registry";
 import { personaCatalog, preparePersonaWorkspace } from "./persona-tool";
 import {
   createAgentToolSchema,
@@ -458,6 +458,7 @@ export interface OpenBotToolRouterHooks {
   agentModels(choice: Pick<AgentModelChoice, "provider" | "providerAccountId">): AgentModelOption[];
   providerAccounts: ProviderAccountRows;
   providerStatuses(): readonly ProviderStatusRow[];
+  personaRoute(persona: Persona, caller: AgentSummary): Effect.Effect<AgentModelOption, ToolOperationFailed>;
   customEndpoints(): readonly ListedCustomEndpoint[];
   preferredProvider(): AgentProvider;
   createAgent(
@@ -3542,7 +3543,7 @@ export class OpenBotToolRouter {
       const listed = this.#hooks.listModels();
       const named = requestedToolModel(args, listed);
       if (named) requireRunnableProvider(named, this.#hooks.providerStatuses());
-      const preferred = persona ? personaModel(persona, listed, this.#hooks.providerStatuses()) : undefined;
+      const preferred = persona ? yield* this.#hooks.personaRoute(persona, caller) : undefined;
       const inherited =
         named === null && preferred === undefined
           ? (listed.find((model) => model.provider === caller.provider && model.id === caller.model) ?? null)

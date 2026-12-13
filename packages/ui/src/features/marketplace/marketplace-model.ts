@@ -13,6 +13,7 @@ import type {
 } from "@openbot/contracts/ipc";
 import type { MarketplaceListingLink } from "@openbot/contracts/marketplace-links";
 import type { McpConnectFlow } from "@openbot/contracts/mcp-connect-flows";
+import type { AgentPersonaListing } from "@openbot/contracts/team-protocol/agent-personas-v1";
 import type { JSX } from "@solidjs/web";
 import type { ConnectorDetail } from "../connectors/ConnectorDetailPanel";
 import type { ConnectorId } from "../connectors/connectors";
@@ -160,6 +161,12 @@ export interface MarketplaceServerSlots {
 
 export interface MarketplaceModel {
   listAgents: CatalogList<MarketplaceAgentSummary>;
+  personas?:
+    | {
+        list: () => Promise<AgentPersonaListing[]>;
+        start: (role: string) => Promise<void>;
+      }
+    | undefined;
   agentHomeCache?: MarketplaceHomeCache<MarketplaceAgentSummary> | undefined;
   loadAgent: (id: string) => Promise<MarketplaceAgentDetail | undefined>;
   agentState: (listing: MarketplaceAgentSummary) => AgentListingState | null;

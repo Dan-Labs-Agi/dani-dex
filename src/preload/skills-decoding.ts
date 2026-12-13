@@ -46,6 +46,18 @@ import {
 } from "@openbot/contracts/ipc-decoding";
 import { decodePluginCatalog, type PluginCatalog } from "@openbot/contracts/plugin-catalog";
 import { isBoolean, isDynamicRecord, isNumber, isOneOf, isString } from "@openbot/contracts/runtime-values";
+import type { AgentPersonaListing } from "@openbot/contracts/team-protocol/agent-personas-v1";
+export function decodePersonasFromMain(value: unknown): AgentPersonaListing[] {
+  if (!Array.isArray(value)) throw new Error("Invalid persona catalogue from main.");
+  return value.map((row: unknown) => {
+    if (!isDynamicRecord(row) || !isString(row.id) || !isString(row.name) || !isString(row.description))
+      throw new Error("Invalid persona from main.");
+    const aliases = row.aliases;
+    if (!Array.isArray(aliases) || !aliases.every(isString)) throw new Error("Invalid persona aliases from main.");
+    return { id: row.id, name: row.name, description: row.description, aliases };
+  });
+}
+
 import { decodeAgent } from "./agent-decoding";
 
 function decodeSkillSummary(value: unknown) {

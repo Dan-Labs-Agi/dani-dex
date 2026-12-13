@@ -13,6 +13,7 @@ export interface MarketplaceCalls {
   skills: Pick<SkillsPort["skills"], "get" | "getBySlug" | "list">;
   pluginCatalog: () => Promise<PluginCatalog | null>;
   agents: Pick<SkillsPort["marketplaceAgents"], "get" | "getListing" | "list">;
+  personas: Pick<SkillsPort["agent"], "listPersonas" | "startPersona">;
   agentSkills: (hostServerId?: string) => AgentSkillCalls;
   mcp: Pick<
     SkillsPort["agent"],
@@ -57,6 +58,7 @@ export function desktopMarketplaceCalls(): MarketplaceCalls {
     skills: port.skills,
     pluginCatalog: () => port.skills.pluginCatalog(),
     agents: port.marketplaceAgents,
+    personas: port.agent,
     agentSkills: agentSkillCalls,
     mcp: port.agent,
     mcpAccess: {

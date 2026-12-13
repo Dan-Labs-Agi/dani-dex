@@ -1,5 +1,6 @@
 import type { AddedAgent, McpSignInState, ServerSummary } from "@openbot/contracts/ipc";
 import type { MarketplaceListingLink } from "@openbot/contracts/marketplace-links";
+import { AGENT_PERSONAS_CAPABILITY } from "@openbot/contracts/team-protocol/agent-personas-v1";
 import { MAC_APPS_LIMIT_CAPABILITY } from "@openbot/contracts/team-protocol/mac-apps-limit-v1";
 import type { BrowserViewRuntime } from "@openbot/ui/features/browser/BrowserLiveView";
 import type { MarketplaceAppsBlock } from "@openbot/ui/features/marketplace/marketplace-model";
@@ -150,6 +151,7 @@ export function MarketplaceOverlay(props: {
           activeAgentId={manage() ? props.activeAgentId : ""}
           hostServerId={remoteAdminServer(props.server, "skills-admin-v1")?.id}
           agentServerId={remoteAdminServer(props.server, "agent-install-v1")?.id}
+          personaServerId={serverCanAdminister(props.server, AGENT_PERSONAS_CAPABILITY) ? props.server.id : undefined}
           agentUpdateServerId={remoteAdminServer(props.server, "agent-update-v1")?.id}
           xApp={manage() && serverCanAdminister(props.server, "agent-install-v1")}
           githubSkills={manage() && serverCanAdminister(props.server, "github-skills-v1")}

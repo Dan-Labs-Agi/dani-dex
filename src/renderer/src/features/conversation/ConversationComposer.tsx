@@ -58,11 +58,11 @@ import { readableAgentError } from "../agents/agent-error-text";
 import { customProviderRestartMessage } from "../custom-providers/custom-provider-restart";
 import { speechReading } from "../speech/speech-playback";
 import { stopSpokenReply } from "../speech/speech-replies";
+import { TeachDesktopBar } from "../teach-desktop/TeachDesktopBar";
 import { ConversationBrowserTabNotice } from "./ConversationBrowserTabNotice";
 import { copyComposerSelection, readComposerCopy } from "./composer-clipboard";
 import { createComposerResize } from "./composer-resize";
 import { useConversationController } from "./conversation-controller-context";
-import { TeachDesktopBar } from "../teach-desktop/TeachDesktopBar";
 import { composerDraftKey } from "./conversation-keys";
 import { useConversationViewScope } from "./conversation-scope";
 import { conversationOwnerId, currentConversationTarget } from "./stores/composer-store";
@@ -73,6 +73,8 @@ const [dismissedUsageLimits, setDismissedUsageLimits] = createStore<Record<strin
 export function ConversationComposer() {
   const {
     agentReady,
+    canTypePersona,
+    canSubmitPersona,
     providerUpdateRequired,
     attachmentAction,
     attachmentBusy,
@@ -215,6 +217,7 @@ export function ConversationComposer() {
   });
   const editorLocked = () =>
     !agentReady() &&
+    !canTypePersona() &&
     !((props.agent || channel) && (props.agentStatus.phase === "starting" || props.agentStatus.phase === "restarting"));
   const queueOwner = () => {
     const target = currentConversationTarget(props);
@@ -495,8 +498,7 @@ export function ConversationComposer() {
         attachmentBusy() ||
         uploadFailed() ||
         submitting() ||
-        !agentReady() ||
-        Boolean(providerUpdateRequired()) ||
+        ((!agentReady() || Boolean(providerUpdateRequired())) && !canSubmitPersona()) ||
         threadVoiceBusy() ||
         voicePhase() === "preparing" ||
         voicePhase() === "requesting" ||
@@ -834,7 +836,7 @@ export function ConversationComposer() {
               value={currentDraft().text}
               disabled={submitting() || voicePhase() === "transcribing" || editorLocked() || savePending()}
               placeholder={
-                !agentReady()
+                !agentReady() && !canTypePersona()
                   ? props.agentsConnecting
                     ? t("common.connecting")
                     : props.runtime

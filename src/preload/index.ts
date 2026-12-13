@@ -178,13 +178,6 @@ import {
   decodeAppBehaviorPreference,
   decodeAppInfo,
   decodeAppInterfaceSizePreference,
-  decodeLaunchCatalog,
-  decodeTeachCaptureStatus,
-  decodeTeachSkillDraft,
-  decodeTeachTrace,
-  decodeTeachTraceList,
-  decodeRouterSkills,
-  decodeSkillRoutePreview,
   decodeAppLanguagePreference,
   decodeAppLogoColorPreference,
   decodeApprovalAutomationPreference,
@@ -222,6 +215,7 @@ import {
   decodeHostedSite,
   decodeHostedSiteList,
   decodeInstalledFonts,
+  decodeLaunchCatalog,
   decodeLicenseState,
   decodeLinkAccountStatus,
   decodeMobileConnectedDevices,
@@ -244,11 +238,17 @@ import {
   decodeRemoteDesktopTestFromMain,
   decodeRemoteNetworkRouteState,
   decodeRemoteSessionReusePreference,
+  decodeRouterSkills,
   decodeSentMessageStats,
   decodeServerClaim,
+  decodeSkillRoutePreview,
   decodeSpeechAudio,
   decodeSpeechModelStatus,
   decodeSpeechSettings,
+  decodeTeachCaptureStatus,
+  decodeTeachSkillDraft,
+  decodeTeachTrace,
+  decodeTeachTraceList,
   decodeUpdatePreference,
   decodeUpdateStatus,
   decodeVoiceChatReply,
@@ -288,7 +288,6 @@ import {
   decodeBrowserDockPresentation,
   decodeBrowserDockShown,
 } from "./browser-dock-decoding";
-import { decodeDesktopTeachScreens } from "./desktop-teach-decoding";
 import { clipboardFiles } from "./clipboard-files";
 import {
   decodeComputerUseHighlightPlacement,
@@ -332,6 +331,7 @@ import {
   decodeCrmPaymentPage,
   decodeCrmSettings,
 } from "./crm-decoding";
+import { decodeDesktopTeachScreens } from "./desktop-teach-decoding";
 import {
   decodeDynamicIslandAction,
   decodeDynamicIslandGeometry,
@@ -375,6 +375,7 @@ import {
   decodeMarketplaceAgentDetail,
   decodeMarketplaceAgentPage,
   decodeNullablePluginCatalog,
+  decodePersonasFromMain,
   decodeSkillDetail,
   decodeSkillDetails,
   decodeSkillPage,
@@ -1539,6 +1540,8 @@ const openbotApi: OpenBotDesktopApi = {
       removeMcpSignInApp: decodeMcpSignInAppState,
     }),
     ...bridgeGroup(IPC_ENDPOINTS.agentAdmin, {
+      listPersonas: decodePersonasFromMain,
+      startPersona: decodeAddedAgent,
       getAgentAdminSettings: decodeAgentAdminSettings,
       getAgentHostSettings: decodeAgentHostSettingsFromMain,
       updateAgentHostSettings: decodeAgentHostSettingsFromMain,

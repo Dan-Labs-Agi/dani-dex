@@ -6,6 +6,7 @@ import { AgentLibrary, agentFromSource } from "./MarketplaceAgents";
 import { AppRow } from "./MarketplaceCards";
 import { MarketplaceNoMatchPlush } from "./MarketplaceNoMatchPlush";
 import { MissingNotice } from "./MarketplaceParts";
+import { PersonaLibrary } from "./MarketplacePersonas";
 import { GroupHead, MarketplaceSearch, SkillLibrary } from "./MarketplaceSkills";
 import { CATEGORY_LABELS } from "./marketplace-listing";
 import type { MarketplaceApp } from "./marketplace-model";
@@ -22,18 +23,21 @@ const APP_GROUP_LIMIT = 6;
 const NO_MATCH = {
   agents: "marketplace.noMatch.agents",
   apps: "marketplace.noMatch.apps",
+  personas: "marketplace.personas.empty",
   skills: "marketplace.noMatch.skills",
 } as const;
 
 const EMPTY = {
   agents: "marketplace.empty.agents",
   apps: "marketplace.empty.apps",
+  personas: "marketplace.personas.empty",
   skills: "marketplace.empty.skills",
 } as const;
 
 const SHOW_TAB = {
   agents: "marketplace.noMatch.showAgents",
   apps: "marketplace.noMatch.showApps",
+  personas: "marketplace.tab.personas",
   skills: "marketplace.noMatch.showSkills",
 } as const;
 
@@ -101,6 +105,7 @@ export function createBrowseLists(scope: MarketplaceScope) {
   const counts = (): Record<MarketplaceTab, number> => ({
     agents: agents().length,
     apps: apps().length,
+    personas: 0,
     skills: skills().length,
   });
   return {
@@ -224,6 +229,9 @@ export function MarketplaceBrowse(props: { scope: MarketplaceScope; lists: Brows
 
   return (
     <Switch>
+      <Match when={state().tab === "personas"}>
+        <PersonaLibrary scope={props.scope} />
+      </Match>
       <Match when={state().tab === "skills"}>
         <SkillLibrary
           scope={props.scope}

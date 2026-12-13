@@ -103,6 +103,7 @@ export function pastePreviewTracker(draftKey: string, setPastePreviews: SetPaste
 interface ComposerActionsDeps {
   props: ConversationProps;
   agentReady: () => boolean;
+  canSubmitPersona: () => boolean;
   attachmentBusy: (target?: ConversationTarget) => boolean;
   uploadFailed: () => boolean;
   syncAttachmentImports: () => void;
@@ -813,6 +814,7 @@ export function createComposerActions(deps: ComposerActionsDeps) {
         ? deps.props.agent.provider
         : deps.props.agents.find((agent) => agent.id === agentId)?.provider;
     if (
+      !deps.canSubmitPersona() &&
       target.serverId === (deps.props.server?.id ?? LOCAL_SERVER_ID) &&
       deps.props.agentStatus.providers?.some((status) => status.id === provider && status.state === "outdated")
     )
@@ -951,7 +953,7 @@ export function createComposerActions(deps: ComposerActionsDeps) {
       deps.stopVoiceRecording();
       return;
     }
-    if (phase !== "idle" || !deps.agentReady()) return;
+    if (phase !== "idle" || (!deps.agentReady() && !deps.canSubmitPersona())) return;
     void submitMessage();
   }
 

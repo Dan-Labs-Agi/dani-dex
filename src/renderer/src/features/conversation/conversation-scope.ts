@@ -16,6 +16,7 @@ import {
   type UpdateAgentInput,
 } from "@openbot/contracts/ipc";
 import { AGENT_FAST_MODE_CAPABILITY } from "@openbot/contracts/team-protocol/agent-fast-mode-v1";
+import { AGENT_PERSONAS_CAPABILITY, requestedPersonaRole } from "@openbot/contracts/team-protocol/agent-personas-v1";
 import { AGENT_SPEED_CAPABILITY } from "@openbot/contracts/team-protocol/agent-speed-v1";
 import { dialogShown, toast } from "@openbot/ui";
 import type { QuestionPromptComposerAnswer } from "@openbot/ui/components/QuestionPromptBubble";
@@ -1246,6 +1247,18 @@ export function createConversationViewScope(props: ConversationProps) {
     const key = draftHeldPromptKey();
     return key !== null && key === openPromptKey() ? undefined : promptComposerAnswer();
   };
+  const canTypePersona = () =>
+    Boolean(props.agent) &&
+    !channel &&
+    !sideThreadOpen() &&
+    (!props.runtime ||
+      (props.server?.state === "online" && serverSupportsCapability(props.server, AGENT_PERSONAS_CAPABILITY)));
+  const canSubmitPersona = () =>
+    canTypePersona() &&
+    !currentEditingDeliveryId() &&
+    !replyTarget() &&
+    currentDraft().attachments.length === 0 &&
+    Boolean(requestedPersonaRole(currentDraft().text));
   const actions = createComposerActions({
     props,
     attachmentBusy,
@@ -1254,6 +1267,7 @@ export function createConversationViewScope(props: ConversationProps) {
     setPastePreviews,
     attachmentImports: resources.importTargetAgents,
     agentReady: () => agentReady() && !providerUpdateRequired(),
+    canSubmitPersona: () => canSubmitPersona(),
     drafts,
     setDrafts,
     editingAgentId,
@@ -2766,6 +2780,8 @@ export function createConversationViewScope(props: ConversationProps) {
     agentActivity,
     runningTurnRuntime,
     agentReady,
+    canTypePersona,
+    canSubmitPersona,
     providerUpdateRequired,
     agentActivitySpaceReserved,
     activateBrowserTab,
