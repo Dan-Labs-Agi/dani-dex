@@ -1,6 +1,6 @@
 ---
 name: cs-customer-onboarding-plan
-description: Build 30/60/90-day B2B customer onboarding plans anchored to Time-to-First-Value, mutual milestones, kickoff agendas, and early adoption checkpoints.
+description: Build 30/60/90-day B2B customer onboarding roadmaps anchored to Time-to-First-Value, mutual implementation gates, kickoff agendas, and early adoption reviews.
 ---
 
 # Customer Onboarding Plan
