@@ -5,6 +5,7 @@
 
 import { CHIEF_PNG_BASE64 } from "./brand-asset";
 import { emailStart, emailVerify } from "./emailcode";
+import { type FreePoolEnv, freePoolRoute } from "./free-pool-route";
 import { freeAccountState } from "./free-state";
 import { freeChat } from "./freechat";
 import { PRIVACY_HTML, TERMS_HTML } from "./legal";
@@ -13,7 +14,7 @@ import { handleRemote, type REnv, SignalRoom } from "./remote";
 import { handleRemoteInvites } from "./remote-invites";
 
 export { SignalRoom };
-export interface Env extends REnv {
+export interface Env extends REnv, FreePoolEnv {
   DB: D1Database;
   GOOGLE_CLIENT_ID: string;
   GOOGLE_CLIENT_SECRET: string;
@@ -257,6 +258,7 @@ function withJoinPageCors(res: Response, origin: string | null): Response {
   return new Response(res.body, { status: res.status, statusText: res.statusText, headers });
 }
 
+// biome-ignore format: preserve SOM indentation in this handler.
 async function handleRequest(req: Request, env: Env): Promise<Response> {
     const url = new URL(req.url);
     const p = url.pathname;
@@ -311,7 +313,22 @@ async function handleRequest(req: Request, env: Env): Promise<Response> {
     if (invites) return invites;
     if (!uid) return apiError(401, "unauthorized", "Sign in to continue.");
 
-    if (p === "/v1/free-chat" && req.method === "POST") return freeChat(req, json, apiError);
+    if (p === "/v1/free-pool" && req.method === "POST") return freePoolRoute(req, env, uid, json, apiError);
+    if (p === "/v1/free-chat" && req.method === "POST") {
+      const body = await req
+        .clone()
+        .json<unknown>()
+        .catch(() => null);
+      if (
+        typeof body === "object" &&
+        body !== null &&
+        "model" in body &&
+        (body.model === "dani-auto" || body.model === "dani-auto-cloud")
+      ) {
+        return freePoolRoute(req, env, uid, json, apiError);
+      }
+      return freeChat(req, json, apiError);
+    }
 
     if (p === "/v1/me") {
       const u = await env.DB.prepare("SELECT id,email,name FROM users WHERE id=?").bind(uid).first<any>();
