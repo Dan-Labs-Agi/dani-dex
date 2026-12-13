@@ -1,5 +1,7 @@
 # dani-dex team launch catalog
 
+Version v33 adds 19 original ecommerce Skills for Shopify and Amazon listings and search, product photography, feed checks, inventory, paid acquisition, email and SMS, reviews, returns, compliance, and unit economics. Each Skill names its research sources and can work from exports or supplied material without a connected account.
+
 Version v34 adds 17 data and analytics Skills. They cover business queries, KPI dashboards and definitions, product analytics, experiment results, forecasts, spreadsheet models, data cleaning, and business reviews. They do not add or change Agents.
 
 Version v32 adds 18 Product Management Skills for discovery, strategy, prioritization, planning, delivery, and measurement.
@@ -45,6 +47,32 @@ The Skills work from supplied material and available tools; they do not assume a
 - [Microsoft Research on sample ratio mismatch](https://www.microsoft.com/en-us/research/articles/diagnosing-sample-ratio-mismatch-in-a-b-testing/): check assignment integrity before interpreting lift.
 - [Forecasting: Principles and Practice](https://otexts.com/fpptr/tscv.html): backtest at rolling origins and match the error measure to the planning horizon.
 - [ICAEW spreadsheet principles](https://www.icaew.com/technical/technology/excel-community/20-principles-for-good-spreadsheet-practice-2024-edition) and [AAPOR survey practices](https://aapor.org/standards-and-ethics/best-practices/): separate spreadsheet inputs from outputs and state survey response limits.
+
+## Ecommerce research sources
+
+These sources informed the original instructions. The sources are not required to run a Skill. Check current platform rules before a live change.
+
+| Skill | Research |
+| --- | --- |
+| `amazon-listing-build` | [Amazon listing guide](https://sell.amazon.co.uk/learn/create-listing); [Kelly Listing review and export design](https://github.com/mr-kelly/skills/blob/main/skills/kelly-listing/SKILL.md) |
+| `amazon-search-optimization` | [Amazon Seller Central](https://sell.amazon.com/tools/seller-central); [Nexscope product description skill](https://github.com/nexscope-ai/ecommerce-skills/blob/main/product-description-generator/SKILL.md) |
+| `amazon-sponsored-products-audit` | [Amazon Sponsored Products](https://advertising.amazon.com/solutions/products/sponsored-products); [Amazon fee and fulfillment estimates](https://sell.amazon.com/pricing/estimate) |
+| `ecommerce-cart-recovery-flow` | [Klaviyo abandoned cart SMS](https://help.klaviyo.com/hc/en-us/articles/9352115400219) |
+| `ecommerce-paid-acquisition` | [Common Thread acquisition efficiency](https://commonthreadco.com/blogs/coachs-corner/marketing-efficiency-ratio-mer-ecommerce-rating); [Collin Schmelebeck's profit-based bidding thread on X](https://x.com/SchmelebeckPPC/status/1682480686307893248); [transcript](https://en.rattibha.com/thread/1682480686307893248) |
+| `ecommerce-post-purchase-flow` | [Klaviyo replenishment flows](https://help.klaviyo.com/hc/en-us/articles/360003195232) |
+| `ecommerce-returns-operations` | [Shopify return rules](https://help.shopify.com/en/manual/fulfillment/managing-orders/returns/return-rules); [self-serve returns](https://help.shopify.com/en/manual/fulfillment/managing-orders/returns/self-serve-returns) |
+| `ecommerce-review-operations` | [Amazon Customer Reviews tool](https://sell.amazon.com/tools/customer-reviews) |
+| `ecommerce-roas-reconciliation` | [Common Thread contribution margin](https://commonthreadco.com/blogs/coachs-corner/the-complete-guide-to-ecommerce-contribution-margin); [Shopify operator discussion on Reddit](https://www.reddit.com/comments/1u81q7r/); [archived discussion](https://reddit.sentinel-team.org/posts/1u81q7r/snapshots/2026-06-18T13%3A12%3A49.025107Z) |
+| `ecommerce-unit-economics` | [Common Thread contribution margin](https://commonthreadco.com/blogs/coachs-corner/the-complete-guide-to-ecommerce-contribution-margin); [Amazon fulfillment fee estimator](https://sell.amazon.com/pricing/estimate) |
+| `ecommerce-welcome-flow` | [Klaviyo welcome series](https://help.klaviyo.com/hc/en-us/articles/115002775172) |
+| `fba-inventory-health` | [eComEngine FBA Inventory guide](https://www.ecomengine.com/blog/manage-inventory-health) |
+| `inventory-reorder-plan` | [FBA stockout prevention operator playbook](https://www.inventoryhero.ai/blog/amazon-fba-stockout-prevention); [Shopify ABC inventory analysis](https://help.shopify.com/en/manual/inventory-and-locations/fundamentals/abc-analysis) |
+| `marketplace-compliance-review` | [Amazon selling policies](https://sell.amazon.com/blog/selling-policies); [Seller Central Account Health](https://sell.amazon.com/tools/seller-central) |
+| `merchant-feed-audit` | [Google Merchant Center product data specification](https://support.google.com/merchants/answer/7052112) |
+| `product-photography-brief` | [Shopify photography workflow](https://www.shopify.com/blog/streamline-product-photography-workflow) |
+| `shopify-product-listing` | [Shopify SKU guidance](https://help.shopify.com/en/manual/products/details/sku); [Kelly Listing](https://github.com/mr-kelly/skills/blob/main/skills/kelly-listing/SKILL.md) |
+| `shopify-product-seo` | [Shopify product page SEO](https://www.shopify.com/blog/ecommerce-product-page-seo) |
+| `sku-demand-forecast` | [Shopify inventory reports](https://help.shopify.com/en/manual/reports-and-analytics/shopify-reports/report-types/default-reports/inventory-reports) |
 
 ## Review locally
 
