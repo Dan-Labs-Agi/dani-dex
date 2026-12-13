@@ -41,6 +41,17 @@ export interface TeamBlueprintInput {
   example?: string;
 }
 
+export interface InstallTeamBlueprintInput {
+  id: string;
+  inputs: Record<string, string>;
+}
+
+export interface InstallTeamBlueprintResult {
+  channelId: string;
+  channelName: string;
+  agentIds: string[];
+}
+
 export interface TeamBlueprint {
   schemaVersion: typeof TEAM_BLUEPRINT_SCHEMA_VERSION;
   id: string;

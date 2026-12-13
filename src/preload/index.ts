@@ -178,13 +178,6 @@ import {
   decodeAppBehaviorPreference,
   decodeAppInfo,
   decodeAppInterfaceSizePreference,
-  decodeLaunchCatalog,
-  decodeTeachCaptureStatus,
-  decodeTeachSkillDraft,
-  decodeTeachTrace,
-  decodeTeachTraceList,
-  decodeRouterSkills,
-  decodeSkillRoutePreview,
   decodeAppLanguagePreference,
   decodeAppLogoColorPreference,
   decodeApprovalAutomationPreference,
@@ -222,6 +215,7 @@ import {
   decodeHostedSite,
   decodeHostedSiteList,
   decodeInstalledFonts,
+  decodeLaunchCatalog,
   decodeLicenseState,
   decodeLinkAccountStatus,
   decodeMobileConnectedDevices,
@@ -244,11 +238,17 @@ import {
   decodeRemoteDesktopTestFromMain,
   decodeRemoteNetworkRouteState,
   decodeRemoteSessionReusePreference,
+  decodeRouterSkills,
   decodeSentMessageStats,
   decodeServerClaim,
+  decodeSkillRoutePreview,
   decodeSpeechAudio,
   decodeSpeechModelStatus,
   decodeSpeechSettings,
+  decodeTeachCaptureStatus,
+  decodeTeachSkillDraft,
+  decodeTeachTrace,
+  decodeTeachTraceList,
   decodeUpdatePreference,
   decodeUpdateStatus,
   decodeVoiceChatReply,
@@ -288,7 +288,6 @@ import {
   decodeBrowserDockPresentation,
   decodeBrowserDockShown,
 } from "./browser-dock-decoding";
-import { decodeDesktopTeachScreens } from "./desktop-teach-decoding";
 import { clipboardFiles } from "./clipboard-files";
 import {
   decodeComputerUseHighlightPlacement,
@@ -332,6 +331,7 @@ import {
   decodeCrmPaymentPage,
   decodeCrmSettings,
 } from "./crm-decoding";
+import { decodeDesktopTeachScreens } from "./desktop-teach-decoding";
 import {
   decodeDynamicIslandAction,
   decodeDynamicIslandGeometry,
@@ -382,6 +382,7 @@ import {
   decodeSubmission,
   decodeSubmissions,
 } from "./skills-decoding";
+import { decodeTeamBlueprintInstall, decodeTeamBlueprints } from "./team-blueprint-decoding";
 import {
   decodeDirectConversation,
   decodeDirectConversationPage,
@@ -1737,6 +1738,10 @@ const openbotApi: OpenBotDesktopApi = {
   marketplace: bridgeGroup(IPC_ENDPOINTS.marketplace, {
     takePendingListing: decodePendingMarketplaceListing,
     openListing: dropInvalid(decodePendingMarketplaceListing),
+  }),
+  teamBlueprints: bridgeGroup(IPC_ENDPOINTS.teamBlueprints, {
+    listTeamBlueprints: decodeTeamBlueprints,
+    installTeamBlueprint: decodeTeamBlueprintInstall,
   }),
   host: bridgeGroup(IPC_ENDPOINTS.host, {
     getStatus: decodeHostStatus,

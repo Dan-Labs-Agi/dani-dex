@@ -40,6 +40,7 @@ import {
 } from "@openbot/contracts/mcp-accounts";
 import { type McpConnectFlow, mcpFlowFields, savedKeyFlow } from "@openbot/contracts/mcp-connect-flows";
 import { createPluginShareUrl } from "@openbot/contracts/plugin-links";
+import type { InstallTeamBlueprintInput, InstallTeamBlueprintResult } from "@openbot/contracts/team-blueprint";
 import { TOAST_DURATION, toast } from "@openbot/ui";
 import type { BrowserViewRuntime } from "@openbot/ui/features/browser/BrowserLiveView";
 import { connectorSummary } from "@openbot/ui/features/connectors/ConnectorDetailPanel";
@@ -117,6 +118,7 @@ export interface MarketplaceControllerProps {
   onTrySkill?: ((agentId: string, skill: MarketplaceSkillDetail) => void) | undefined;
   onCreateSkill?: ((agentId: string) => void) | undefined;
   onAgentInstalled?: ((agent: AddedAgent, serverId?: string) => void | Promise<void>) | undefined;
+  onTeamInstalled?: ((team: InstallTeamBlueprintResult) => void) | undefined;
   plugins?: readonly MarketplacePluginDetail[] | undefined;
   pluginServerId?: string | undefined;
   pluginsBlocked?: MarketplaceAppsBlock | undefined;
@@ -1736,6 +1738,19 @@ export function createMarketplaceController(
   });
 
   const model: MarketplaceModel = {
+    get listTeamBlueprints() {
+      return props.onTeamInstalled ? calls().teamBlueprints?.listTeamBlueprints : undefined;
+    },
+    get installTeamBlueprint() {
+      const teams = calls().teamBlueprints;
+      if (!teams || !props.onTeamInstalled) return undefined;
+      return async (input: InstallTeamBlueprintInput) => {
+        const team = await teams.installTeamBlueprint(input);
+        props.onTeamInstalled?.(team);
+        props.onOpenChange(false);
+        return team;
+      };
+    },
     listAgents: async (query) => {
       const page = await calls().agents.list(agentQuery(query));
       return { items: page.agents.filter((agent) => agent.id !== X_AGENT_LISTING_ID), nextCursor: page.nextCursor };

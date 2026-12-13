@@ -6,6 +6,11 @@ import type {
   SetMcpAccessInput,
 } from "@openbot/contracts/ipc";
 import type { PluginCatalog } from "@openbot/contracts/plugin-catalog";
+import type {
+  InstallTeamBlueprintInput,
+  InstallTeamBlueprintResult,
+  TeamBlueprint,
+} from "@openbot/contracts/team-blueprint";
 import { appPort } from "../../app-port";
 import { type AgentSkillCalls, agentSkillCalls, type SkillsPort, skillsPort } from "../../skills-port";
 
@@ -13,6 +18,12 @@ export interface MarketplaceCalls {
   skills: Pick<SkillsPort["skills"], "get" | "getBySlug" | "list">;
   pluginCatalog: () => Promise<PluginCatalog | null>;
   agents: Pick<SkillsPort["marketplaceAgents"], "get" | "getListing" | "list">;
+  teamBlueprints?:
+    | {
+        listTeamBlueprints: () => Promise<TeamBlueprint[]>;
+        installTeamBlueprint: (input: InstallTeamBlueprintInput) => Promise<InstallTeamBlueprintResult>;
+      }
+    | undefined;
   agentSkills: (hostServerId?: string) => AgentSkillCalls;
   mcp: Pick<
     SkillsPort["agent"],
@@ -57,6 +68,7 @@ export function desktopMarketplaceCalls(): MarketplaceCalls {
     skills: port.skills,
     pluginCatalog: () => port.skills.pluginCatalog(),
     agents: port.marketplaceAgents,
+    teamBlueprints: appPort().teamBlueprints,
     agentSkills: agentSkillCalls,
     mcp: port.agent,
     mcpAccess: {

@@ -1,4 +1,4 @@
-import { Blocks, BookOpen, Bot, Button, TriangleAlert } from "@openbot/ui";
+import { Blocks, BookOpen, Bot, Button, TriangleAlert, UsersRound } from "@openbot/ui";
 import { useText } from "@openbot/ui/text";
 import { Dynamic } from "@solidjs/web";
 import { For, Show } from "solid-js";
@@ -12,7 +12,7 @@ import {
   ownedApps,
 } from "./marketplace-view";
 
-const TAB_ICON = { apps: Blocks, agents: Bot, skills: BookOpen } as const;
+const TAB_ICON = { apps: Blocks, agents: Bot, teams: UsersRound, skills: BookOpen } as const;
 
 export function MarketplaceNav(props: { scope: MarketplaceScope; lists: BrowseLists }) {
   const { t } = useText();
@@ -37,7 +37,7 @@ export function MarketplaceNav(props: { scope: MarketplaceScope; lists: BrowseLi
       </h2>
       <nav aria-label={t("marketplace.kinds")}>
         <ul class="settings-modal-nav marketplace-nav-list">
-          <For each={MARKETPLACE_TABS}>
+          <For each={MARKETPLACE_TABS.filter((tab) => tab !== "teams" || props.scope.model.listTeamBlueprints)}>
             {(tab) => (
               <li>
                 <Button
