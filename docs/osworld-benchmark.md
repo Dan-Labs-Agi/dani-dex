@@ -24,13 +24,21 @@ The adapter waits up to 120 seconds for a Model 1 response. If the local runtime
 HTTP 504 before the model responds, start the runtime with
 `DANI_FREE_REQUEST_TIMEOUT_MS=100000` and `DANI_FREE_ATTEMPT_TIMEOUT_MS=85000`.
 
+Model runs use screenshots and a list of visible accessibility elements. For clicks, prefer
+the `element_id` from the current observation. If no ID matches, use screenshot pixel
+coordinates. To type into a field, click it, then use `TYPING`. IDs are local to one
+observation, and the adapter resolves them to pixels before sending a `computer_13` action.
+Use `--screenshot-only` for a comparison without the accessibility tree. The deterministic
+smoke test still uses screenshots only.
+
 Use `--model 2` for the FreeAI account pool or another OpenAI-compatible vision endpoint. Set
 `OSWORLD_MODEL_2_URL` to its base URL (for FreeAI, `https://www.freeai.com/api/v1`),
 `OSWORLD_MODEL_2_ID` to its vision model identifier,
 and `OSWORLD_MODEL_2_KEY_1` through `OSWORLD_MODEL_2_KEY_5` to its API keys. Set only the keys you
 have. The client tries the next key on authentication, quota, rate-limit, or server errors.
 For a single key you can also use `OSWORLD_MODEL_2_KEY`. The benchmark sends task instructions
-and guest screenshot pixels to the selected model endpoint; do not use private guests or data.
+and guest screenshot pixels and, unless disabled, accessibility element labels to the selected
+model endpoint. Do not use private guests or data.
 
 Each run uses a new output directory. Repeat `--task DOMAIN/UUID` to select tasks from the pinned
 `evaluation_examples/test_all.json` manifest. The default is the same three tasks as the smoke

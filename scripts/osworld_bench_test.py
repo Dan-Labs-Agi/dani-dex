@@ -12,6 +12,17 @@ from osworld_bench import (
 )
 
 PNG = b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x80\x00\x00\x00\x80"
+AX_TREE = """<desktop-frame xmlns:st="https://accessibility.ubuntu.example.org/ns/state"
+    xmlns:cp="https://accessibility.ubuntu.example.org/ns/component">
+  <push-button name="Open" st:visible="true" st:showing="true" st:enabled="true"
+      cp:screencoord="(10, 20)" cp:size="(30, 20)" />
+  <push-button name="Hidden" st:visible="true" st:enabled="true"
+      cp:screencoord="(50, 20)" cp:size="(30, 20)" />
+  <push-button name="Off screen" st:visible="true" st:showing="true" st:enabled="true"
+      cp:screencoord="(150, 20)" cp:size="(30, 20)" />
+  <push-button name="Bad geometry" st:visible="true" st:showing="true" st:enabled="true"
+      cp:screencoord="(50 + 50, 20)" cp:size="(30, 20)" />
+</desktop-frame>"""
 
 
 class FakeDesktop:
@@ -157,6 +168,76 @@ class AdapterTests(unittest.TestCase):
         self.assertEqual(len(observed), 4)
         image_url = request["messages"][1]["content"][1]["image_url"]["url"]
         self.assertEqual(base64.b64decode(image_url.split(",", 1)[1]), PNG)
+
+    def test_model_1_grounds_current_element_and_falls_back_to_pixels(self):
+        requests = []
+        first_id = None
+
+        class Endpoint(BaseHTTPRequestHandler):
+            def log_message(self, *_args):
+                pass
+
+            def do_POST(self):
+                nonlocal first_id
+                body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+                text = body["messages"][1]["content"][0]["text"]
+                elements = json.loads(text.rsplit("\nCurrent accessibility elements: ", 1)[1])
+                requests.append((body, elements))
+                if len(requests) == 1:
+                    first_id = elements[0]["element_id"]
+                    chosen = action("CLICK", element_id=first_id, x=3, y=4)
+                elif len(requests) == 2:
+                    chosen = action("CLICK", element_id=first_id)
+                elif len(requests) == 3:
+                    chosen = action("RIGHT_CLICK", element_id=first_id, x=1.0, y=0.0)
+                elif len(requests) == 4:
+                    chosen = action("DOUBLE_CLICK", x=8, y=9)
+                else:
+                    chosen = action("DONE")
+                self.send_response(200)
+                self.end_headers()
+                self.wfile.write(json.dumps({"choices": [{"message": {"content": json.dumps(chosen)}}]}).encode())
+
+        class DesktopWithAccessibility(FakeDesktop):
+            def reset(self, task_config):
+                return {**super().reset(task_config), "accessibility_tree": AX_TREE}
+
+            def step(self, chosen):
+                observation, reward, done, info = super().step(chosen)
+                if len(self.actions) == 1:
+                    observation["accessibility_tree"] = AX_TREE
+                elif len(self.actions) == 2:
+                    observation["accessibility_tree"] = "<invalid"
+                return observation, reward, done, info
+
+        env = DesktopWithAccessibility()
+        events = io.StringIO()
+        with ThreadingHTTPServer(("127.0.0.1", 0), Endpoint) as server:
+            thread = threading.Thread(target=server.serve_forever, daemon=True)
+            thread.start()
+            try:
+                model = LiveModel("1", f"http://127.0.0.1:{server.server_port}/v1", ("test-key",), "alias")
+                with redirect_stdout(io.StringIO()):
+                    result = run_task(env, model, "task", {"instruction": "Open the menu."}, 5, events,
+                                      use_accessibility=True)
+            finally:
+                server.shutdown()
+                thread.join()
+        self.assertEqual(result, {"task": "task", "score": 0.25, "steps": 5, "outcome": "done"})
+        self.assertEqual(env.actions, [
+            action("CLICK", x=25, y=30), action("RIGHT_CLICK", x=127, y=0),
+            action("DOUBLE_CLICK", x=8, y=9), action("DONE"),
+        ])
+        first_body, first_elements = requests[0]
+        self.assertIn("prefer element_id", first_body["messages"][0]["content"])
+        self.assertEqual(first_elements, [{"element_id": first_id, "role": "push-button", "label": "Open"}])
+        self.assertNotEqual(requests[1][1][0]["element_id"], first_id)
+        self.assertEqual(requests[2][1][0]["label"], "Open")
+        self.assertEqual(requests[3][1], [])
+        self.assertEqual([json.loads(line)["status"] for line in events.getvalue().splitlines()],
+                         ["executed", "invalid_action", "executed", "executed", "executed"])
+        self.assertNotIn(first_id, events.getvalue())
+        self.assertNotIn("Open", events.getvalue())
 
 
 if __name__ == "__main__":
