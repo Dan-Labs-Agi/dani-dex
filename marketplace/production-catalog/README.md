@@ -1,5 +1,7 @@
 # dani-dex team launch catalog
 
+Version v11 adds 12 handcrafted B2B sales Skills (prospecting, signal hooks, BANT/MEDDPICC qualification, account navigation, cold email sequences, LinkedIn outreach, startup selling, offer and closing, objection handling, discovery calls, demos, and deal negotiation/MAP) to the catalog. Version v8 added seven GTM Skills to the v7 set of 103 Skills and 28 Agents: market research, buyer selection, evidence-backed messaging, test design, and three outreach plays.
+
 Version v20 includes 20 handcrafted frontend Skills with implementation references: the eight from v13 and 12 new Skills for App Router, UI primitives, tables, authentication, responsive layouts, typography, charts, localization, error recovery, SEO, canvas animation, and refactoring.
 
 Version v10 adds 17 marketing Skills.
@@ -185,7 +187,7 @@ Do not use the separate `skills:seed`, `agents:seed`, or `dev:seed` demo scripts
 | `building-incident-timeline-with-timesketch` | other | cyberskills |
 | `detecting-container-runtime-threats-with-falco` | coding | cyberskills |
 | `building-vulnerability-exception-tracking-system` | other | cyberskills |
-| `openmontage-install` | automation | openbot |
+| [openmontage-install](skills/openmontage-install/SKILL.md) | automation | openbot |
 | [reddit-community-research](skills/reddit-community-research/SKILL.md) | research | openbot |
 | [reddit-posts-and-replies](skills/reddit-posts-and-replies/SKILL.md) | documents | openbot |
 | [x-posts-and-threads](skills/x-posts-and-threads/SKILL.md) | documents | openbot |
@@ -222,6 +224,18 @@ Do not use the separate `skills:seed`, `agents:seed`, or `dev:seed` demo scripts
 | [reddit-feedback-closeout](skills/reddit-feedback-closeout/SKILL.md) | productivity | openbot |
 | [x-product-update-series](skills/x-product-update-series/SKILL.md) | documents | openbot |
 | [linkedin-partner-event](skills/linkedin-partner-event/SKILL.md) | productivity | openbot |
+| [sales-prospecting-playbook](skills/sales-prospecting-playbook/SKILL.md) | research | openbot |
+| [sales-signal-playbook](skills/sales-signal-playbook/SKILL.md) | research | openbot |
+| [sales-lead-qualification](skills/sales-lead-qualification/SKILL.md) | research | openbot |
+| [sales-account-navigation](skills/sales-account-navigation/SKILL.md) | productivity | openbot |
+| [sales-cold-email-sequence](skills/sales-cold-email-sequence/SKILL.md) | documents | openbot |
+| [sales-linkedin-outreach](skills/sales-linkedin-outreach/SKILL.md) | productivity | openbot |
+| [sales-selling-to-startups](skills/sales-selling-to-startups/SKILL.md) | documents | openbot |
+| [sales-offer-and-closing](skills/sales-offer-and-closing/SKILL.md) | productivity | openbot |
+| [sales-objection-handling](skills/sales-objection-handling/SKILL.md) | documents | openbot |
+| [sales-discovery-call](skills/sales-discovery-call/SKILL.md) | productivity | openbot |
+| [sales-demo-playbook](skills/sales-demo-playbook/SKILL.md) | productivity | openbot |
+| [sales-deal-negotiation-and-map](skills/sales-deal-negotiation-and-map/SKILL.md) | documents | openbot |
 | `pstack`, with the 58 skills `pstack-<name>` of [bundles/pstack/skills](bundles/pstack/skills) | coding | cursor |
 
 ★ Featured on first publication. Existing Featured settings are preserved on reruns.
