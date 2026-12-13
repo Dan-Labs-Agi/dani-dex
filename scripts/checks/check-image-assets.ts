@@ -14,6 +14,7 @@ const ALLOWED_DIRECTORIES = [
   "packages/ui/src/features/agents/characters/",
   "apps/mobile/assets/",
   "apps/browser-extension/public/icons/",
+  "apps/landing/",
   "apps/auth-api/public/",
   "apps/auth-api/content-art/",
   "apps/auth-api/src/content/guides/media/",
@@ -44,7 +45,7 @@ const misplaced = result.stdout
   .split("\0")
   .filter((path) => IMAGE_FILE.test(path))
   .filter((path) => !ALLOWED_DIRECTORIES.some((directory) => path.startsWith(directory)))
-  .filter((path) => !(ALLOWED_FILES as readonly string[]).includes(path));
+  .filter((path) => !ALLOWED_FILES.some((allowed) => path === allowed));
 
 if (misplaced.length > 0) {
   logger.error(

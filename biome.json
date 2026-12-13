@@ -43,7 +43,8 @@
       "!src/renderer/src/vendor",
       "!packages/whatsapp/vendor",
       "!marketplace/production-catalog/bundles",
-      "!resources/hermes-prebuilt"
+      "!resources/hermes-prebuilt",
+      "!apps/landing"
     ]
   },
   "formatter": {
