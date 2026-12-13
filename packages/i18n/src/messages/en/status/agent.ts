@@ -26,6 +26,7 @@ export const messages = defineMessages("status.agent", {
   "status.agent.modelReturnedAfterError": "Switched back to {model} after the provider error.",
   "status.agent.modelSwitchedForRemovedModel": "{previous} is no longer available. Switched to {model}.",
   "status.agent.marketplaceSuggested": "Suggested a Marketplace app: {app}.",
+  "status.agent.personaStarted": "Started {role}. Open its chat to give it a task.",
   "status.agent.settingShown": "Showed a setting: {setting}.",
   "status.agent.channelMemberAdded": "{agent} added {member} to the channel. {person} asked for it.",
   "status.agent.channelMemberRemoved": "{agent} removed {member} from the channel. {person} asked for it.",

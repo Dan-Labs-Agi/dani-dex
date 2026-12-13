@@ -49,6 +49,8 @@ export const messages = defineMessages("error.agent", {
   "error.agent.instructionsChanged":
     "The agent changed the instructions file. Your last change was not saved. Make it again.",
   "error.agent.initialMessageRequired": "Initial message is required.",
+  "error.agent.personaNotFound":
+    "No marketplace persona matches that role. List the available personas and choose a role from the list.",
   "error.agent.initialMessageTooLong": "Initial message is too long.",
   "error.agent.setupCleanupFailed": "Agent setup failed and the incomplete agent could not be removed.",
   "error.agent.modelUnavailable": "The selected agent model is unavailable.",

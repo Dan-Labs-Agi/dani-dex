@@ -1769,7 +1769,26 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
         tagReferences: (agentId, threadId) => this.#tagReferences(agentId, threadId),
         liveVoiceRelayed: (deliveryId) => this.#liveVoiceRelayed.get(deliveryId) ?? null,
         fromChrome: (deliveryId) => this.#fromChrome.has(deliveryId),
-        ...skillRouteHook,
+        startPersona: (persona, callerId, deliveryId) =>
+          this.#tools.startPersona(persona, callerId, undefined, deliveryId),
+        ...(options.skillRouter
+          ? {
+              skillRoute: (agentId: string, text: string) =>
+                options.skillRouter?.route(agentId, text).pipe(
+                  Effect.map((decision) =>
+                    decision?.chosen
+                      ? {
+                          line: routedSkillLine(decision.chosen),
+                          skillId: decision.chosen.skill.id.includes(":")
+                            ? decision.chosen.skill.slug
+                            : decision.chosen.skill.id,
+                          name: decision.chosen.skill.name,
+                        }
+                      : null,
+                  ),
+                ) ?? Effect.succeed(null),
+            }
+          : {}),
         isStopping: () => this.#stopping,
         isDeleting: (agentId) => this.#removal.deleting().has(agentId),
         servesModel: (model, provider, configRevision) => this.#endpoints.servesClient(model, provider, configRevision),
