@@ -1,5 +1,7 @@
 # dani-dex team launch catalog
 
+Version v32 adds 18 Product Management Skills for discovery, strategy, prioritization, planning, delivery, and measurement.
+
 Version v30 adds 18 frontline customer support Skills to the SOM catalog. Use them for intake, routing, replies, escalations, incident communications, payments, help center articles, and support reporting. They do not cover renewals, expansion, or account success plans.
 
 Version v29 adds 18 original recruiting and people operations Skills to the v8 catalog. They cover hiring from role intake through offers, and employee operations from onboarding through offboarding.
@@ -366,6 +368,24 @@ Do not use the separate `skills:seed`, `agents:seed`, or `dev:seed` demo scripts
 | [support-churn-signal-handoff](skills/support-churn-signal-handoff/SKILL.md) | productivity | openbot |
 | [support-voice-of-customer-report](skills/support-voice-of-customer-report/SKILL.md) | data-analytics | openbot |
 | [support-ticket-taxonomy](skills/support-ticket-taxonomy/SKILL.md) | data-analytics | openbot |
+| `product-requirements-document` | documents | openbot |
+| `product-discovery-interviews` | research | openbot |
+| `product-prioritization` | productivity | openbot |
+| `opportunity-solution-tree` | research | openbot |
+| `product-outcome-roadmap` | productivity | openbot |
+| `product-launch-plan` | productivity | openbot |
+| `product-pricing-and-packaging` | data-analytics | openbot |
+| `product-metrics-tree` | data-analytics | openbot |
+| `product-experiment-design` | data-analytics | openbot |
+| `product-release-notes` | documents | openbot |
+| `product-competitive-teardown` | research | openbot |
+| `product-user-stories` | documents | openbot |
+| `product-jobs-to-be-done` | research | openbot |
+| `product-feedback-synthesis` | research | openbot |
+| `product-strategy-one-pager` | documents | openbot |
+| `product-market-fit-survey` | research | openbot |
+| `product-backlog-refinement` | productivity | openbot |
+| `product-working-backwards-pr-faq` | documents | openbot |
 | `pstack`, with the 58 skills `pstack-<name>` of [bundles/pstack/skills](bundles/pstack/skills) | coding | cursor |
 
 ★ Featured on first publication. Existing Featured settings are preserved on reruns.
