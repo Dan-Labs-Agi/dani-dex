@@ -68,6 +68,8 @@ export const messages = defineMessages("channel", {
   "channel.distribution.accounts": "Manage social accounts",
   "channel.distribution.start": "Start distribution",
   "channel.distribution.starting": "Starting distribution…",
+  "channel.distribution.kickoff":
+    "Check access to Reddit, X and LinkedIn and report what’s ready. Do not publish or schedule any posts.",
   "channel.distribution.notConnected":
     "You can start now. The team will wait for Postiz access before it checks your accounts.",
   "channel.distribution.connectionFailed": "Could not check the Postiz connection.",

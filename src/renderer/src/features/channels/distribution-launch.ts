@@ -29,14 +29,9 @@ const instructions = [
   "List accounts and check platform settings first. If an account is missing, ambiguous, or fails authorization, report it and do not guess or publish.",
   "Keep publishing off until the user explicitly authorizes the specific content and destination. Never infer those details from account access. If authorized, the lead assigns each platform specialist one task and records the actual result; do not repeat a write with an unknown outcome.",
   "For media, use the existing generation and attachment tools. If Postiz returns an HTTPS media file, use the desktop browser download flow and wait for completion before attaching the local file. Never claim a download, draft, or publish succeeded unless the tool confirms it.",
+  "For a readiness check, do not publish or schedule posts. If Postiz is not connected, say in this chat that the team is ready but waiting for access. Ask the user to sign in to Postiz in Marketplace and connect missing social accounts in Postiz. Do not ask for other input to start. Resume when this chat confirms access.",
+  "When access is available, the lead lists connected Postiz integrations and assigns one readiness check to each social specialist. Ask the UGC Producer which video creation and download tools are available without spending credits. Report available and missing accounts and blockers in this chat. List multiple accounts for a platform without selecting one. Save the report as distribution-readiness.md and attach it to the chat for download. Keep internal tool names out of chat messages.",
 ].join("\n");
-
-const kickoff = [
-  "Start one Distribution run. Do not publish or schedule any post.",
-  "If Postiz is not connected, tell the user here that the team is ready but waiting for access. Ask them to complete the Postiz sign-in in Marketplace and connect any missing social accounts in Postiz. Do not ask for any other input to start the readiness check. Resume when the chat tells you the access is available.",
-  "List connected Postiz integrations. Assign a readiness check to each of the Reddit, X and LinkedIn specialists, and ask the UGC Producer to report which video creation and download tools are available without spending credits.",
-  "Report the available or missing accounts and any blockers in this group chat. If a platform has more than one account, list the choices without selecting one. Save the report as distribution-readiness.md in your workspace and attach the file using openbot.attach_files_to_response so the user can download it.",
-].join(" ");
 
 export interface DistributionRun {
   channelId: string;
@@ -60,7 +55,7 @@ interface DistributionLaunchCalls {
   command(input: ChannelCommand): Promise<unknown>;
 }
 
-export function createDistributionLaunch(name: string) {
+export function createDistributionLaunch(name: string, kickoff: string) {
   const channelId = crypto.randomUUID();
   const saveId = crypto.randomUUID();
   const sendId = crypto.randomUUID();

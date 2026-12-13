@@ -8,6 +8,7 @@ import { AGENT_PROVIDERS, type AgentEvent } from "@openbot/contracts/ipc";
 import { uiBlockAnswersFromResponse } from "@openbot/contracts/ui-blocks";
 import { Effect } from "effect";
 import { z } from "zod";
+import { messages as channelText } from "../packages/i18n/src/messages/en/channel";
 import type { AgentBrowserHost } from "../src/backend/agent/turn-lifecycle";
 import {
   createDistributionLaunch,
@@ -670,7 +671,8 @@ try {
     hiddenMember.text,
   );
 
-  const launch = createDistributionLaunch("Distribution");
+  const kickoff = channelText["channel.distribution.kickoff"];
+  const launch = createDistributionLaunch(channelText["channel.distribution.title"], kickoff);
   const signal = new AbortController().signal;
   let failSend = true;
   const distributionCalls = {
@@ -710,11 +712,18 @@ try {
     distributionMessages.length === 1 &&
       otherTasks.length === 0 &&
       setupTask?.ownerAgentId === distribution.leadAgentId &&
-      setupTask?.instruction.includes("Do not publish or schedule any post") === true,
+      setupTask?.instruction === kickoff,
+  );
+  pass(
+    "The visible Distribution kickoff is a short request without internal instructions",
+    distributionMessages[0]?.message.text === kickoff && kickoff.length <= 120 && !/openbot/i.test(kickoff),
   );
   pass(
     "Distribution can start without Postiz and asks for access",
-    setupTask?.instruction.includes("waiting for access") === true,
+    distribution.instructions.includes("waiting for access") &&
+      distribution.instructions.includes("Do not ask for other input") &&
+      distribution.instructions.includes("attach it to the chat for download") &&
+      !/openbot/i.test(distribution.instructions),
   );
   await distributionCalls.command(distributionGrantCommand(run));
   pass(

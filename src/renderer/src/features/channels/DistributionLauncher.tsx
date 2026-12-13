@@ -54,7 +54,7 @@ export function DistributionLauncher(props: {
     starting: false,
     error: "",
   });
-  const launch = createDistributionLaunch(t("channel.distribution.title"));
+  const launch = createDistributionLaunch(t("channel.distribution.title"), t("channel.distribution.kickoff"));
   async function checkConnection() {
     setState((state) => {
       state.connection = "checking";
