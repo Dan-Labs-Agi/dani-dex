@@ -1,5 +1,7 @@
 # dani-dex team launch catalog
 
+Version v10 adds 17 marketing Skills.
+
 Version v24 adds 13 Skills for creator sourcing, briefs, permissions, short-form video, and social follow-up. Ten cover UGC and short-form work for TikTok, Instagram Reels, and YouTube Shorts. Three add Reddit feedback closeout, X product update series, and LinkedIn partner events.
 
 Version v18 adds 17 Skills for operating a social presence: editorial planning, repurposing, launches, incident response, paid pilots, community stewardship, and platform-specific publishing formats and measurement. Together with the six v9 Skills, this set plans and drafts the work without assuming account access or publishing on a user's behalf.
@@ -255,6 +257,30 @@ The v24 Skills use the examples below to identify decisions and production techn
 | Shorts and retention | Jenny Hoyos's [Short comparing a homemade burger with McDonald's](https://www.youtube.com/shorts/YKN9hhDD920) demonstrates a clear test. In [YouTube's interview](https://blog.youtube/creator-and-artist-stories/youtube-shorts-deep-dive/), Hoyos discusses the opening and payoff. [YouTube's Shorts guide](https://support.google.com/youtube/answer/10059070) distinguishes starts or replays from engaged views. | Write the promise and visible payoff before editing. Review watch and business results separately and do not mix view definitions. |
 | Creator rights and disclosure | The [FTC's disclosure guide](https://www.ftc.gov/business-guidance/resources/disclosures-101-social-media-influencers), [TikTok Spark authorization](https://business-api.tiktok.com/portal/docs/get-sparks-ads-authorization/v1.3), [Meta Partnership Ads guidance](https://business.meta.com/news/new-ai-powered-tools-to-scale-creator-and-brand-partnerships/), and [YouTube brand partner access](https://support.google.com/youtube/answer/15672082) describe different approval and disclosure needs. | Keep contractual footage and media rights separate from platform authorization and require a visible disclosure review for each use. |
 | Social follow-up | Reddit's [moderator feedback update](https://www.reddit.com/r/modnews/comments/6auyq9/) ([archived thread](https://redditrebuilt.com/Thread/6auyq9)) states what changed in the plan and what did not ship yet. [GTM Sauce documents Lovely's X progress series](https://gtmsauce.com/tactics/lovely-tweet-your-launch-with-a-public-goal-then-quote-tweet-every-update). [Goodnotes' Config speaker announcement](https://www.linkedin.com/posts/goodnotes_goodpeople-activity-7444411079398617088-KIms) and [Figma Sydney's event recap](https://www.linkedin.com/posts/belinda-mckeon_what-an-absolute-joy-the-design-systems-with-activity-7435494332792606720-jDLT) illustrate partner-specific roles before and after an event. | Close feedback with verified scope, compare progress to the stated baseline, and assign event assets and consent to named owners. |
+
+## Marketing Skills
+
+| Skill | Result |
+| --- | --- |
+| [customer-segment-research](skills/customer-segment-research/SKILL.md) | Select a target segment and write an evidence-backed ICP. |
+| [product-positioning](skills/product-positioning/SKILL.md) | Choose a category and tie differentiated value to proof. |
+| [go-to-market-launch](skills/go-to-market-launch/SKILL.md) | Set rollout stages, channel choices and launch gates. |
+| [pricing-and-packaging](skills/pricing-and-packaging/SKILL.md) | Model tiers, customer bills and migration impact. |
+| [competitive-intelligence](skills/competitive-intelligence/SKILL.md) | Track verified competitor changes and buyer impact. |
+| [organic-search-audit](skills/organic-search-audit/SKILL.md) | Diagnose search performance and prioritize fixes. |
+| [editorial-content-strategy](skills/editorial-content-strategy/SKILL.md) | Plan content by buyer job, unique proof and distribution. |
+| [marketing-copywriting](skills/marketing-copywriting/SKILL.md) | Draft campaign claims, hooks and calls to action. |
+| [landing-page-conversion](skills/landing-page-conversion/SKILL.md) | Find and prioritize friction in the landing-page funnel. |
+| [paid-acquisition-plan](skills/paid-acquisition-plan/SKILL.md) | Set creative, spending limits and paid acquisition rules. |
+| [lifecycle-email](skills/lifecycle-email/SKILL.md) | Write permission-based lifecycle flows and suppression rules. |
+| [activation-and-retention](skills/activation-and-retention/SKILL.md) | Define first value and improve repeat product use. |
+| [growth-experiment-review](skills/growth-experiment-review/SKILL.md) | Validate experiment data before interpreting lift. |
+| [marketing-funnel-measurement](skills/marketing-funnel-measurement/SKILL.md) | Specify attribution, event contracts and tracking checks. |
+| [creative-campaign-direction](skills/creative-campaign-direction/SKILL.md) | Turn a vibe-marketing idea into an original creative brief. |
+| [creator-content-brief](skills/creator-content-brief/SKILL.md) | Write a UGC storyboard with proof, rights and disclosure. |
+| [community-growth-plan](skills/community-growth-plan/SKILL.md) | Design an opt-in community pilot and review its value. |
+
+The Skill text is original. Research references include [PumpGTM's skills library](https://pumpgtm.com/skills), [Corey Haines's marketing skills](https://github.com/coreyhaines31/marketingskills), and [PMM Skills](https://github.com/mia-ppp/pmm-skills) for task boundaries; [April Dunford on positioning](https://forgetthefunnel.com/resources/ep-24-positioning-vs-messaging), [Google's SEO Starter Guide](https://developers.google.com/search/docs/fundamentals/seo-starter-guide), [Stripe on pricing experiments](https://stripe.com/resources/more/pricing-experiments), and [FTC endorsement guidance](https://www.ftc.gov/business-guidance/resources/ftcs-endorsement-guides-what-people-are-asking) for specific workflows. Practitioner threads on [desire versus friction](https://threadreaderapp.com/thread/1492891392850501638.html) and [reframing product tradeoffs](https://threadreaderapp.com/thread/1479845468645507072.html), and public Reddit discussions ([early distribution](https://reddit.sentinel-team.org/posts/1r82obl/snapshots/2026-02-18T16%3A22%3A36.319909Z), [customer acquisition](https://reddit.sentinel-team.org/posts/1tvp0eu/snapshots/2026-06-04T03%3A30%3A43.187987Z)), inform the research prompts. Treat community posts as examples, not proof of market demand.
 
 ## Attribution
 
