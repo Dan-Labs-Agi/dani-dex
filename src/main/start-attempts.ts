@@ -4,7 +4,7 @@ import { isNewerRelease } from "@openbot/contracts/release-version";
 import { Effect, Option, Schema } from "effect";
 import { countCrashDumps } from "./run-marker";
 
-export const START_ATTEMPTS_FILE = "openbot-start-attempts-v1.json";
+const START_ATTEMPTS_FILE = "openbot-start-attempts-v1.json";
 const START_FAILURE_LIMIT = 3;
 
 const StartFailure = Schema.Literals(["error", "exception", "crash"]);

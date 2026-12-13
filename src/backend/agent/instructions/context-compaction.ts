@@ -70,7 +70,7 @@ const CHARACTERS_PER_TOKEN = 4;
 const CONTEXT_COMPACTION_TIMEOUT_MS = 120_000;
 const CONTEXT_COMPACTION_RUN_FACTOR = 10;
 const CONTEXT_COMPACTION_RETRY_FACTOR = 5;
-export const USAGE_CHANGE_DELAY_MS = 250;
+const USAGE_CHANGE_DELAY_MS = 250;
 
 export interface ContextCompactionOptions {
   timeoutMs?: number | undefined;

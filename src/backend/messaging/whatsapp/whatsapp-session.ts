@@ -57,13 +57,13 @@ export interface WhatsAppSocket {
   };
 }
 
-export interface WhatsAppAck {
+interface WhatsAppAck {
   attrs: { id?: string; error?: string };
 }
 
-export const MESSAGE_ACK = "CB:ack,class:message";
+const MESSAGE_ACK = "CB:ack,class:message";
 
-export const NODE_HANDLING = "openbot:node";
+const NODE_HANDLING = "openbot:node";
 
 export type WhatsAppSocketFactory = (config: UserFacingSocketConfig) => WhatsAppSocket;
 
@@ -77,7 +77,7 @@ export type WhatsAppSessionState =
   | "unreachable"
   | "stopped";
 
-export type CloseDecision = "fatal" | "replaced" | "restart" | "timeout" | "unreachable" | "retry";
+type CloseDecision = "fatal" | "replaced" | "restart" | "timeout" | "unreachable" | "retry";
 
 const KEEP_ALIVE_MS = 25_000;
 const CONNECT_TIMEOUT_MS = 60_000;
@@ -112,7 +112,7 @@ const HISTORY_KEPT: ReadonlySet<proto.Message.HistorySyncType> = new Set([
   proto.Message.HistorySyncType.NON_BLOCKING_DATA,
 ]);
 
-export function closeDecision(
+function closeDecision(
   code: number | undefined,
   pairing: boolean,
   restartedOnce: boolean,
@@ -131,7 +131,7 @@ export function closeDecision(
   return "retry";
 }
 
-export function backoffDelay(attempt: number, random: () => number = Math.random): number {
+function backoffDelay(attempt: number, random: () => number = Math.random): number {
   const base = Math.min(BACKOFF_MAX_MS, BACKOFF_START_MS * BACKOFF_FACTOR ** attempt);
   return Math.round(base * (1 - BACKOFF_JITTER + 2 * BACKOFF_JITTER * random()));
 }

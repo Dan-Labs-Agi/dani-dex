@@ -28,7 +28,7 @@ export interface ServerMemoryOptions {
   now?: () => number;
 }
 
-export interface StoppedAgentProcess {
+interface StoppedAgentProcess {
   pid: number;
   name: string;
   rssBytes: number;

@@ -1,6 +1,6 @@
 import { chunkMarkdown, FENCE } from "../messaging-chunks";
 
-export const WHATSAPP_TEXT_LIMIT = 4_000;
+const WHATSAPP_TEXT_LIMIT = 4_000;
 
 export function whatsAppChunks(markdown: string): string[] {
   return chunkMarkdown(markdown, WHATSAPP_TEXT_LIMIT).map(whatsAppText);

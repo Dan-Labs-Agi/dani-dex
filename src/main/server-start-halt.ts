@@ -4,7 +4,7 @@ import { Effect, Option, Schema } from "effect";
 import { NewerDatabaseError } from "../backend/openbot-database-schema";
 
 export const START_LOOP_EXIT_CODE = 78;
-export const START_HALT_FILE = "openbot-start-halt-v1.json";
+const START_HALT_FILE = "openbot-start-halt-v1.json";
 
 const StartHaltReason = Schema.Literals(["newer_database", "start_failed"]);
 export type StartHaltReason = typeof StartHaltReason.Type;

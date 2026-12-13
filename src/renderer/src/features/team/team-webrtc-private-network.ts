@@ -13,7 +13,7 @@ export function privateNetworkSdp(sdp: string): string {
     .join("\r\n");
 }
 
-export function isPrivateNetworkAddress(address: string): boolean {
+function isPrivateNetworkAddress(address: string): boolean {
   const name = address.toLowerCase();
   if (name.endsWith(".local")) return true;
   if (name.includes(":")) return /^f[cd][0-9a-f]{2}:/u.test(name);
