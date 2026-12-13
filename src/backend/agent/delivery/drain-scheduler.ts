@@ -58,7 +58,8 @@ import type { ContextCompaction } from "../instructions/context-compaction";
 import { checkAgentFolders, codexSandboxPolicy, workspaceWritableRoots } from "../instructions/workspace-sandbox";
 import type { LiveVoiceRelayed } from "../media/live-voice";
 import type { MemoryHold } from "../memory/memory-hold";
-import { type Persona, personaChatRequest } from "../persona-registry";
+import type { Persona } from "../persona-definition";
+import { personaChatRequest } from "../persona-registry";
 import type { ProfileSave } from "../profiles/profile-save";
 import { isPlanLimitDiagnostic, providerResetDelayMs } from "../providers/provider-diagnostics";
 import type { ProviderRuntime } from "../providers/provider-runtime";
@@ -81,6 +82,7 @@ import {
   type TagReferenceSource,
   type TaskReportState,
 } from "./delivery-content";
+
 import {
   DrainLaneActivity,
   type Lane,

@@ -39,6 +39,8 @@ const { API_KEY_FIELD_ID, API_KEY_SCOPE_FIELD_ID, apiKeyFormSpec } = await impor
 const { AgentApiKeys } = await import("../../../src/backend/agent/agent-api-keys");
 const { VaultService } = await import("../../../src/main/vault/vault-service");
 const { VaultStore } = await import("../../../src/main/vault/vault-store");
+const { PERSONAS, personaChatRequest, resolvePersona } = await import("../../../src/backend/agent/persona-registry");
+const { BUILTIN_TOOL_CATALOG } = await import("../../../src/backend/agent/tools/tool-catalog");
 
 const CALL_MARK = "CHANNEL-CALL";
 const PERSON = { id: "local", name: "Alex" };
@@ -745,15 +747,46 @@ try {
   const profilesBefore = agents.listAgents().length;
   const catalog = await callFromChat("list personas", lead.id, "persona_marketplace", {});
   pass(
-    "The catalog lists three personas without creating an agent",
+    "The catalog lists all roles without creating an agent",
     catalog.success &&
       JSON.parse(catalog.text)
         .personas.map(({ id }: { id: string }) => id)
-        .join(",") === "recruiter,sdr,growth-marketer" &&
+        .join(",") === PERSONAS.map(({ id }) => id).join(",") &&
+      PERSONAS.length >= 60 &&
       agents.listAgents().length === profilesBefore,
     catalog.text,
   );
-  const unknownPersona = await callFromChat("unknown persona", lead.id, "persona_marketplace", { role: "accountant" });
+  for (const persona of PERSONAS) {
+    for (const role of [persona.id, persona.name, ...persona.aliases]) {
+      pass(`Role name "${role}" uniquely resolves to ${persona.id}`, resolvePersona(role) === persona);
+    }
+  }
+  const knownTools = new Set(BUILTIN_TOOL_CATALOG.map(({ name }) => name));
+  pass(
+    "Each persona recommends only existing tools",
+    PERSONAS.every(
+      ({ tools }) => Object.keys(tools).length > 0 && Object.keys(tools).every((tool) => knownTools.has(tool)),
+    ),
+  );
+  const [firstPersona, secondPersona] = PERSONAS;
+  assert.ok(firstPersona && secondPersona);
+  const similarRoles = [
+    { ...firstPersona, aliases: ["sales plan"] },
+    { ...secondPersona, aliases: ["sales play"] },
+  ];
+  pass(
+    "Tied exact or fuzzy matches do not select an agent",
+    !resolvePersona("sales plat", similarRoles) &&
+      resolvePersona("sales play", similarRoles)?.id === secondPersona.id &&
+      !resolvePersona("sales plan", [...similarRoles, { ...secondPersona, aliases: ["sales plan"] }]),
+  );
+  pass(
+    "A standalone chat request accepts an ampersand in a role",
+    personaChatRequest("Give me the FP&A!")?.id === "fpa-analyst",
+  );
+  const unknownPersona = await callFromChat("unknown persona", lead.id, "persona_marketplace", {
+    role: "marine biologist",
+  });
   pass(
     "An unknown role creates no agent",
     !unknownPersona.success &&
@@ -775,6 +808,7 @@ try {
       readFileSync(join(recruiter.workspacePath, ".agents/skills/structured-interview/SKILL.md"), "utf8").includes(
         "score independently",
       ) &&
+      readFileSync(join(recruiter.workspacePath, "AGENTS.md"), "utf8").includes("openbot.ask_user") &&
       recruiterChat.messages.some((message) => message.author === "assistant" && message.status === "completed"),
   );
   const coordinatorChat = await runCauseEffect(agents.readConversation(lead.id));
@@ -804,6 +838,24 @@ try {
   pass(
     "The persona receives the supplied first task",
     growthChat.messages.some((message) => message.author === "user" && message.text === "Draft a test brief."),
+  );
+
+  await runCauseEffect(agents.sendMessage({ agentId: lead.id, text: "Give me the SRE!" }, PERSON));
+  await idle(lead.id);
+  const reliabilityAgent = agents.listAgents().find((agent) => agent.name === "Site Reliability Engineer");
+  assert.ok(reliabilityAgent);
+  await idle(reliabilityAgent.id);
+  const reliabilityChat = await runCauseEffect(agents.readConversation(reliabilityAgent.id));
+  pass(
+    "A new catalogue alias starts an agent with its own playbook and tool recommendations",
+    readFileSync(join(reliabilityAgent.workspacePath, "AGENTS.md"), "utf8").includes(
+      "You treat reliability as a measurable user outcome",
+    ) &&
+      readFileSync(
+        join(reliabilityAgent.workspacePath, ".agents/skills/slo-and-incident-review/SKILL.md"),
+        "utf8",
+      ).includes("openbot.query_data") &&
+      reliabilityChat.messages.some((message) => message.author === "assistant" && message.status === "completed"),
   );
 
   report.passed = true;
