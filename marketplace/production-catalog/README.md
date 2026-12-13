@@ -1,5 +1,7 @@
 # dani-dex team launch catalog
 
+Version v20 includes 20 handcrafted frontend Skills with implementation references: the eight from v13 and 12 new Skills for App Router, UI primitives, tables, authentication, responsive layouts, typography, charts, localization, error recovery, SEO, canvas animation, and refactoring.
+
 Version v10 adds 17 marketing Skills.
 
 Version v24 adds 13 Skills for creator sourcing, briefs, permissions, short-form video, and social follow-up. Ten cover UGC and short-form work for TikTok, Instagram Reels, and YouTube Shorts. Three add Reddit feedback closeout, X product update series, and LinkedIn partner events.
