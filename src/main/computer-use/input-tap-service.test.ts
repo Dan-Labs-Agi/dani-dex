@@ -110,11 +110,72 @@ describe("InputTapService", () => {
     });
   });
 
+  it("saves the last action when the helper writes it during shutdown", async () => {
+    const root = await mkdtemp(join(tmpdir(), "tap-"));
+    roots.push(root);
+    const store = new TeachTraceStore(root);
+    const service = new InputTapService({
+      store,
+      platform: "linux",
+      helperPath: () => "fake",
+      spawn: () =>
+        spawn(
+          process.execPath,
+          [
+            "-e",
+            `
+          process.on("SIGTERM", () => {
+            console.log(JSON.stringify({ t: "click", label: "OK", app: "Notes", window: "Confirm" }));
+            process.exitCode = 0;
+            clearInterval(hold);
+          });
+          const hold = setInterval(() => {}, 1000);
+          console.log(JSON.stringify({ t: "ready" }));
+        `,
+          ],
+          { stdio: ["pipe", "pipe", "pipe"] },
+        ),
+    });
+    const trace = await store.start("Dismiss a dialog");
+    expect(await service.start(trace.id)).toMatchObject({ state: "capturing", steps: 0 });
+    expect((await service.finish(trace.id)).steps).toMatchObject([
+      { action: "click", app: "Notes", window: "Confirm", target: { label: "OK" } },
+    ]);
+  });
+
   it("reports a Wayland session as unsupported with the reason", async () => {
     const { store, service } = await setup([{ t: "error", reason: "wayland_unsupported" }], "linux");
     const trace = await store.start("Wayland");
     const status = await service.start(trace.id);
     expect(status).toMatchObject({ state: "unsupported", reason: "wayland_unsupported" });
     await service.stop();
+  });
+
+  it("uses the Wayland text event target instead of the previous click without storing input", async () => {
+    const edit = {
+      t: "text",
+      app: "Editor",
+      window: "Note",
+      role: "entry",
+      label: "Title",
+      secure: false,
+      value: "not stored",
+    };
+    const { store, service } = await setup(
+      [{ t: "ready" }, { t: "click", label: "Open", app: "Notes" }, edit, edit],
+      "linux",
+    );
+    const trace = await store.start("Edit a note");
+    await service.start(trace.id);
+    await vi.waitFor(() => expect(service.status().steps).toBe(2));
+    const saved = await service.finish(trace.id);
+    expect(saved.steps[1]).toMatchObject({
+      action: "type",
+      app: "Editor",
+      window: "Note",
+      target: { role: "entry", label: "Title" },
+    });
+    expect(saved.steps[1]).not.toHaveProperty("value");
+    expect(saved.steps).toHaveLength(2);
   });
 });

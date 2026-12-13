@@ -8,6 +8,7 @@ import type { DesktopTeachRecorder } from "./desktop-teach-recorder";
 type Spawn = (path: string) => ChildProcessWithoutNullStreams;
 
 const READY_TIMEOUT_MS = 5_000;
+const DRAIN_TIMEOUT_MS = 1_000;
 
 /** Runs the input tap helper (macOS Swift, Linux X11 Python) while a Teach recording is open and stores what the user does. */
 export class InputTapService {
@@ -17,6 +18,8 @@ export class InputTapService {
   readonly #spawn: Spawn;
   readonly #screens: Pick<DesktopTeachRecorder, "start" | "stop"> | undefined;
   #child: ChildProcessWithoutNullStreams | null = null;
+  #closed: Promise<void> | null = null;
+  #draining: Promise<TeachCaptureStatus> | null = null;
   #status: TeachCaptureStatus = { state: "idle", steps: 0 };
   #queue: Promise<unknown> = Promise.resolve();
   #steps = new InputTapSteps();
@@ -46,15 +49,15 @@ export class InputTapService {
   }
 
   async start(traceId: string): Promise<TeachCaptureStatus> {
-    if (this.#platform !== "darwin" && this.#platform !== "linux")
-      return this.#set({ state: "unsupported", steps: 0, reason: "macOS and Linux (X11) only" });
+    if (this.#platform !== "darwin" && this.#platform !== "linux") return this.#set({ state: "unsupported", steps: 0 });
     const trace = await this.#store.get(traceId);
     if (trace.status !== "recording") throw new Error("This recording is finished.");
-    if (this.#child) return { state: "error", steps: 0, reason: "capture_in_progress" };
+    if (this.#child || this.#draining) return { state: "error", steps: 0, reason: "capture_in_progress" };
     this.#steps = new InputTapSteps();
     this.#set({ state: "starting", traceId, steps: 0 });
     const child = this.#spawn(this.#helperPath());
     this.#child = child;
+    this.#closed = new Promise<void>((resolve) => child.once("close", resolve));
     const ready = new Promise<void>((resolve) => {
       const lines = createInterface({ input: child.stdout });
       const disconnect = () => {
@@ -77,7 +80,7 @@ export class InputTapService {
         if (!event) return;
         if (event.t === "ready") {
           clearTimeout(timer);
-          if (this.#status.state === "starting") this.#screens?.start();
+          if (this.#status.state === "starting" && !this.#draining) this.#screens?.start();
           this.#set({ state: "capturing", traceId, steps: this.#status.steps });
           resolve();
         } else if (event.t === "error") {
@@ -102,7 +105,7 @@ export class InputTapService {
         resolve();
       });
       child.on("close", () => {
-        if (disconnect()) this.#set({ ...this.#status, state: "error", reason: "tap_exited" });
+        if (disconnect() && !this.#draining) this.#set({ ...this.#status, state: "error", reason: "tap_exited" });
         resolve();
       });
     });
@@ -122,11 +125,37 @@ export class InputTapService {
     return this.#store.stop(traceId, screens);
   }
 
-  async #drain(): Promise<TeachCaptureStatus> {
+  #drain(): Promise<TeachCaptureStatus> {
+    this.#draining ??= this.#stopAndFlush().finally(() => {
+      this.#draining = null;
+    });
+    return this.#draining;
+  }
+
+  async #stopAndFlush(): Promise<TeachCaptureStatus> {
     const child = this.#child;
     const traceId = this.#status.traceId;
-    this.#child = null;
-    if (child) child.kill("SIGTERM");
+    const closed = this.#closed;
+    if (child && closed) {
+      child.kill("SIGTERM");
+      let deadline: NodeJS.Timeout | undefined;
+      try {
+        await Promise.race([
+          closed,
+          new Promise<void>((resolve) => {
+            deadline = setTimeout(() => {
+              child.kill("SIGKILL");
+              if (this.#child === child) this.#child = null;
+              resolve();
+            }, DRAIN_TIMEOUT_MS);
+            deadline.unref();
+          }),
+        ]);
+      } finally {
+        clearTimeout(deadline);
+      }
+    }
+    this.#closed = null;
     if (traceId) this.#enqueue(traceId, this.#steps.flush());
     await this.#queue;
     return this.#set({ state: "idle", steps: this.#status.steps, ...(traceId ? { traceId } : {}) });

@@ -1,10 +1,4 @@
 #!/usr/bin/env python3
-"""dani-input-tap for Linux (X11): a listen-only capture helper for Teach mode.
-
-Prints the same one-JSON-line-per-action protocol as native/input-tap/main.swift.
-It never prints typed characters: a key press is only counted. Needs `xinput` and `xdotool`; python3-gi with AT-SPI adds the element role and label.
-Wayland sessions are refused: X11 raw input does not see native Wayland windows.
-"""
 import json
 import os
 import re
@@ -140,7 +134,14 @@ class Tap:
 
 
 def main():
-    if os.environ.get("XDG_SESSION_TYPE") == "wayland" and not os.environ.get("DANI_TAP_ALLOW_XWAYLAND"):
+    if sys.argv[1:] == ["--active-window"]:
+        emit(atspi_probe.active_window() if atspi_probe is not None else None)
+        return 0
+    session = os.environ.get("XDG_SESSION_TYPE")
+    if session == "wayland" or (not session and os.environ.get("WAYLAND_DISPLAY")):
+        own_pid = int(os.environ.get("DANI_INPUT_TAP_OWN_PID", "0"))
+        if atspi_probe is not None and atspi_probe.listen_wayland(own_pid, emit):
+            return 0
         emit({"t": "error", "reason": "wayland_unsupported"})
         return 2
     if not os.environ.get("DISPLAY"):
@@ -153,8 +154,18 @@ def main():
     child = subprocess.Popen(
         ["xinput", "test-xi2", "--root"], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, bufsize=1
     )
-    signal.signal(signal.SIGTERM, lambda *_: (child.terminate(), sys.exit(0)))
+    stopping = False
+
+    def stop_capture(*_):
+        nonlocal stopping
+        stopping = True
+        child.terminate()
+
+    signal.signal(signal.SIGTERM, stop_capture)
     time.sleep(0.3)
+    if stopping:
+        child.wait()
+        return 0
     if child.poll() is not None:
         emit({"t": "error", "reason": "tap_failed"})
         return 3
@@ -163,6 +174,9 @@ def main():
     for kind, detail in parse_raw_events(child.stdout):
         for obj in tap.handle(kind, detail):
             emit(obj)
+    child.wait()
+    if stopping:
+        return 0
     emit({"t": "error", "reason": "tap_disabled"})
     return 4
 

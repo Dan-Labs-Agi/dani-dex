@@ -1,6 +1,7 @@
 import sys
 import unittest
 from dani_input_tap import Tap, parse_raw_events
+from atspi_probe import WaylandTap
 
 SAMPLE = """EVENT type 15 (RawButtonPress)
     device: 2 (2)
@@ -75,6 +76,39 @@ class TapTest(unittest.TestCase):
         self.assertEqual(t.handle("button", 5), [])
         self.assertEqual(t.handle("key", 36), [])
         self.assertEqual(t.handle("key", 54), [])
+
+
+class WaylandTapTest(unittest.TestCase):
+    def test_fast_dismiss_uses_event_source_even_after_focus_returns_to_dani(self):
+        t = [0.0]
+        targets = {
+            "confirm": {"pid": 42, "app": "Notes", "window": "Confirm", "role": "push button", "label": "OK"},
+            "dani": {"pid": 15, "app": "Dani", "window": "Dani", "role": "push button", "label": "Save"},
+        }
+        tap = WaylandTap(15, describe=targets.__getitem__, now=lambda: t[0], is_focused=lambda _: False)
+        tap.handle("object:state-changed:focused", "confirm", 1)
+        del targets["confirm"]
+        tap.handle("object:state-changed:focused", "dani", 1)
+        self.assertEqual(tap.handle("object:state-changed:pressed", "confirm", 1), {
+            "t": "click", "button": "left", "app": "Notes", "window": "Confirm", "role": "push button", "label": "OK",
+        })
+        self.assertIsNone(tap.handle("object:state-changed:pressed", "dani", 1))
+        t[0] = 1.0
+        self.assertIsNone(tap.handle("object:state-changed:pressed", "confirm", 1))
+
+    def test_records_the_focused_toggle_without_synthesizing_an_action_from_focus(self):
+        target = {"pid": 42, "app": "Notes", "window": "Settings", "role": "check box", "label": "Backup"}
+        tap = WaylandTap(15, describe=lambda _: target, is_focused=lambda _: False)
+        self.assertIsNone(tap.handle("object:state-changed:checked", "background", 1))
+        self.assertIsNone(tap.handle("object:state-changed:focused", "backup", 1))
+        self.assertEqual(tap.handle("object:state-changed:checked", "backup", 0)["label"], "Backup")
+
+    def test_password_text_event_carries_no_text_value(self):
+        target = {"pid": 42, "app": "Notes", "window": "Sign in", "role": "password text", "label": "Password"}
+        tap = WaylandTap(15, describe=lambda _: target, is_focused=lambda _: True)
+        self.assertEqual(tap.handle("object:text-changed:insert", "password", 1), {
+            "t": "text", "secure": True, "app": "Notes", "window": "Sign in", "role": "password text", "label": "Password",
+        })
 
 
 if __name__ == "__main__":

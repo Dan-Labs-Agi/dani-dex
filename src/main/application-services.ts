@@ -221,7 +221,7 @@ import {
   cuaDriverDrivesWayland,
   resolveCuaDriverEndpoint,
 } from "./computer-use/cua-driver-runtime";
-import { DesktopTeachRecorder, x11ActiveWindowId } from "./computer-use/desktop-teach-recorder";
+import { DesktopTeachRecorder, waylandActiveWindow, x11ActiveWindowId } from "./computer-use/desktop-teach-recorder";
 import { InputTapService } from "./computer-use/input-tap-service";
 import { localSkillTools } from "./computer-use/local-skill-tools";
 import { createCreditMediaGateway } from "./credit-media-gateway";
@@ -1822,21 +1822,26 @@ export async function createApplicationServices({
   const computerUseReads = new CuaDriverDaemonClient(() =>
     cuaDriver.mcpServerForProviders() ? cuaDriver.socketPath() : null,
   );
+  const teachHelperPath = () =>
+    app.isPackaged
+      ? join(process.resourcesPath, "input-tap", "dani-input-tap")
+      : process.platform === "linux"
+        ? resolve(__dirname, "../../native/input-tap-linux/dani_input_tap.py")
+        : resolve(__dirname, "../../resources/input-tap/dani-input-tap");
+  const teachWayland =
+    process.platform === "linux" &&
+    (process.env.XDG_SESSION_TYPE === "wayland" || (!process.env.XDG_SESSION_TYPE && !!process.env.WAYLAND_DISPLAY));
   const createDesktopTeachRecorder = () =>
     new DesktopTeachRecorder({
       call: (tool, args) => runCauseEffect(computerUseReads.callTool(tool, args)),
       ownPid: process.pid,
-      activeWindowId: process.platform === "linux" ? x11ActiveWindowId : undefined,
+      activeWindowId: process.platform === "linux" && !teachWayland ? x11ActiveWindowId : undefined,
+      activeWindow: teachWayland ? () => waylandActiveWindow(teachHelperPath()) : undefined,
     });
   const desktopTeachRecorder = createDesktopTeachRecorder();
   const inputTap = new InputTapService({
     store: teachTraces(),
-    helperPath: () =>
-      app.isPackaged
-        ? join(process.resourcesPath, "input-tap", "dani-input-tap")
-        : process.platform === "linux"
-          ? resolve(__dirname, "../../native/input-tap-linux/dani_input_tap.py")
-          : resolve(__dirname, "../../resources/input-tap/dani-input-tap"),
+    helperPath: teachHelperPath,
     screens: createDesktopTeachRecorder(),
   });
   teardown.push(TEARDOWN_ORDER.desktopTeach, "desktop teaching sessions", async () => {
