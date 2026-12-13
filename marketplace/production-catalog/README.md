@@ -1,5 +1,7 @@
 # dani-dex team launch catalog
 
+Version v27 adds 12 post-sale revenue, Customer Success, Account Management, and RevOps Skills (sales-to-CS handoff, 30/60/90 onboarding, account health scoring, executive EBR/QBR, churn prevention and save plans, customer advocacy and case studies, strategic account planning, expansion and cross-sell, customer escalations, CRM pipeline architecture, territory/quota/comp, and win-loss/funnel audits), bringing the full B2B revenue suite to 40 handcrafted Skills. Version v21 expands the B2B sales suite with 16 more handcrafted Skills (sales knowledge base setup, competitive battlecards, cold calling, email deliverability, inbound speed-to-lead, post-call executive follow-up, champion enablement, proposals and SOWs, ROI business cases, enterprise procurement and RFPs, pipeline review and forecasting, call coaching audits, closed-lost revival, founder-led sales, referrals and warm intros, and renewals/expansion), bringing the end-to-end founder sales suite to 28 Skills. Version v11 adds 12 handcrafted B2B sales Skills (prospecting, signal hooks, BANT/MEDDPICC qualification, account navigation, cold email sequences, LinkedIn outreach, startup selling, offer and closing, objection handling, discovery calls, demos, and deal negotiation/MAP) to the catalog. Version v8 added seven GTM Skills to the v7 set of 103 Skills and 28 Agents: market research, buyer selection, evidence-backed messaging, test design, and three outreach plays.
+
 Version v22 expands the fundraising suite with fifteen more handcrafted fundraising Skills on top of v12: pitch deck architecture, driver-based investor financial modeling, bottom-up market sizing, competitive moat positioning, investor list and targeting, staged data room architecture, VC partner meeting prep, investor Q&A objection drills, Series A readiness audits, angel and syndicate rounds, YC and accelerator applications, bridge and down-round strategy, non-dilutive capital stacking, founder equity and legal hygiene, and monthly investor updates.
 
 Version v21 expands the B2B sales suite with 16 more handcrafted Skills (sales knowledge base setup, competitive battlecards, cold calling, email deliverability, inbound speed-to-lead, post-call executive follow-up, champion enablement, proposals and SOWs, ROI business cases, enterprise procurement and RFPs, pipeline review and forecasting, call coaching audits, closed-lost revival, founder-led sales, referrals and warm intros, and renewals/expansion), bringing the end-to-end founder sales suite to 28 Skills. Version v11 adds 12 handcrafted B2B sales Skills (prospecting, signal hooks, BANT/MEDDPICC qualification, account navigation, cold email sequences, LinkedIn outreach, startup selling, offer and closing, objection handling, discovery calls, demos, and deal negotiation/MAP) to the catalog. Version v8 added seven GTM Skills to the v7 set of 103 Skills and 28 Agents: market research, buyer selection, evidence-backed messaging, test design, and three outreach plays.
@@ -285,6 +287,18 @@ Do not use the separate `skills:seed`, `agents:seed`, or `dev:seed` demo scripts
 | [non-dilutive-capital-stack](skills/non-dilutive-capital-stack/SKILL.md) | research | openbot |
 | [founder-equity-and-legal-hygiene](skills/founder-equity-and-legal-hygiene/SKILL.md) | documents | openbot |
 | [monthly-investor-updates](skills/monthly-investor-updates/SKILL.md) | documents | openbot |
+| [cs-sales-to-cs-handoff](skills/cs-sales-to-cs-handoff/SKILL.md) | productivity | openbot |
+| [cs-customer-onboarding-plan](skills/cs-customer-onboarding-plan/SKILL.md) | productivity | openbot |
+| [cs-account-health-scoring](skills/cs-account-health-scoring/SKILL.md) | research | openbot |
+| [cs-executive-qbr-and-ebr](skills/cs-executive-qbr-and-ebr/SKILL.md) | documents | openbot |
+| [cs-churn-prevention-and-save](skills/cs-churn-prevention-and-save/SKILL.md) | productivity | openbot |
+| [cs-customer-advocacy-and-case-studies](skills/cs-customer-advocacy-and-case-studies/SKILL.md) | documents | openbot |
+| [am-strategic-account-planning](skills/am-strategic-account-planning/SKILL.md) | documents | openbot |
+| [am-expansion-and-cross-sell](skills/am-expansion-and-cross-sell/SKILL.md) | productivity | openbot |
+| [am-escalation-and-crisis-response](skills/am-escalation-and-crisis-response/SKILL.md) | documents | openbot |
+| [revops-crm-architecture-and-stages](skills/revops-crm-architecture-and-stages/SKILL.md) | productivity | openbot |
+| [revops-territory-quota-and-comp](skills/revops-territory-quota-and-comp/SKILL.md) | research | openbot |
+| [revops-win-loss-and-funnel-audit](skills/revops-win-loss-and-funnel-audit/SKILL.md) | research | openbot |
 | `pstack`, with the 58 skills `pstack-<name>` of [bundles/pstack/skills](bundles/pstack/skills) | coding | cursor |
 
 ★ Featured on first publication. Existing Featured settings are preserved on reruns.

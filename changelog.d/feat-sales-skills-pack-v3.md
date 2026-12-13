@@ -1,0 +1,2 @@
+### Added
+- Added 12 handcrafted post-sale revenue, Customer Success, Account Management, and RevOps skills to the marketplace catalog (v27), bringing the full B2B revenue suite to 40 skills: sales-to-CS handoff, 30/60/90 customer onboarding plan, account health scoring, executive QBR/EBR, churn prevention and save playbooks, customer advocacy and case studies, strategic account planning, expansion and cross-sell, escalation and crisis response, CRM pipeline architecture and hygiene, territory/quota/compensation design, and win-loss and funnel audits.
