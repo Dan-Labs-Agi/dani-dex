@@ -1,4 +1,4 @@
-import type { ClientAgentSummary, CreateAgentInput, ServerSummary } from "@openbot/contracts/ipc";
+import type { ClientAgentSummary, CreateAgentInput, McpSignInState, ServerSummary } from "@openbot/contracts/ipc";
 import { CHANNEL_BROWSER_CAPABILITY } from "@openbot/contracts/team-protocol/channel-browser-v1";
 import { Alert, AlertDescription, Button, Dialog } from "@openbot/ui";
 import { useText } from "@openbot/ui/text";
@@ -8,11 +8,12 @@ import type { MarketplaceCalls } from "../settings/marketplace-calls";
 import { marketplacePluginsForServer } from "../settings/marketplace-plugin-source";
 import { useChannels } from "./channels-context";
 import { hasDistributionConnection } from "./distribution-connection";
-import { createDistributionLaunch } from "./distribution-launch";
+import { createDistributionLaunch, type DistributionRun } from "./distribution-launch";
 
 export interface DistributionLauncherOptions {
   server(): ServerSummary | undefined;
   readConnections: Pick<MarketplaceCalls["mcp"], "listMcpServers" | "listMcpSignIns">;
+  signIns(): { serverId: string; states: Readonly<Record<string, McpSignInState>> } | null;
   createAgent(input: CreateAgentInput, serverId: string): Promise<ClientAgentSummary>;
   connect(): void;
 }
@@ -23,7 +24,7 @@ interface DistributionState {
   error: string;
 }
 
-function postizApp(server: ServerSummary) {
+export function postizApp(server: ServerSummary) {
   return marketplacePluginsForServer(server).find((plugin) => plugin.slug === "postiz")?.apps[0];
 }
 
@@ -39,6 +40,7 @@ export function DistributionLauncher(props: {
   serverId: string;
   onBack(): void;
   onBusy(busy: boolean): void;
+  onConnect(run?: DistributionRun): void;
 }) {
   const channels = useChannels();
   const { t, errorMessage } = useText();
@@ -84,23 +86,26 @@ export function DistributionLauncher(props: {
   });
 
   async function start() {
-    if (state.starting || state.connection !== "connected") return;
+    if (state.starting) return;
     props.onBusy(true);
     setState((state) => {
       state.starting = true;
       state.error = "";
     });
     try {
-      if (!(await checkConnection())) return;
       const port = channels.port();
-      const channelId = await launch(
+      const run = await launch(
         {
           createAgent: (input) => props.options.createAgent(input, props.serverId),
           command: (input) => port.agent.channelCommand(input),
         },
         lifetime.signal,
       );
-      if (!lifetime.signal.aborted) await channels.open(channelId);
+      if (lifetime.signal.aborted) return;
+      const connected = state.connection === "connected";
+      const openConnection = props.onConnect;
+      await channels.open(run.channelId);
+      if (!connected) openConnection(run);
     } catch (error) {
       if (!lifetime.signal.aborted)
         setState((state) => {
@@ -137,21 +142,14 @@ export function DistributionLauncher(props: {
         <Button variant="ghost" disabled={state.starting} onClick={props.onBack}>
           {t("common.back")}
         </Button>
-        <Show
-          when={state.connection === "connected" || state.starting}
-          fallback={
-            <>
-              <Button variant="ghost" disabled={state.connection === "checking"} onClick={() => void checkConnection()}>
-                {t("channel.distribution.check")}
-              </Button>
-              <Button onClick={props.options.connect}>{t("channel.distribution.connect")}</Button>
-            </>
-          }
-        >
-          <Button disabled={state.starting} onClick={() => void start()}>
-            {state.starting ? t("channel.distribution.starting") : t("channel.distribution.start")}
+        <Show when={state.connection !== "connected"}>
+          <Button variant="ghost" disabled={state.starting} onClick={() => props.onConnect()}>
+            {t("channel.distribution.connect")}
           </Button>
         </Show>
+        <Button disabled={state.starting} onClick={() => void start()}>
+          {state.starting ? t("channel.distribution.starting") : t("channel.distribution.start")}
+        </Button>
       </div>
     </div>
   );

@@ -1,3 +1,3 @@
 ### Added
 
-- Start a Distribution group chat from New channel. Connect Postiz once to check Reddit, X and LinkedIn accounts, prepare downloadable content and publish specific posts when you approve them.
+- Start a Distribution group chat from New channel before you connect Postiz. Complete Postiz sign-in in Marketplace to let the team check Reddit, X and LinkedIn accounts. The team can prepare downloadable content and publish specific posts when you approve them.

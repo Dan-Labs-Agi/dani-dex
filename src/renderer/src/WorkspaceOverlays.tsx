@@ -102,12 +102,13 @@ interface AccountProps {
 }
 
 export function WorkspaceOverlays(props: AccountProps) {
-  const { skillsMarketplaceOpen, setPendingPluginSlug, setPendingPluginConnect, setSkillsMarketplaceOpen } =
+  const { skillsMarketplaceOpen, setPendingPluginSlug, setPendingPluginConnect, setSkillsMarketplaceOpen, mcpSignIns } =
     useSettings();
   const { activeServer } = useServers();
   const distribution = {
     server: activeServer,
     readConnections: desktopMarketplaceCalls().mcp,
+    signIns: mcpSignIns,
     createAgent: (input: Parameters<typeof window.openbot.agent.createAgent>[0], serverId: string) =>
       window.openbot.agent.createAgent(input, serverId),
     connect: () => {

@@ -33,9 +33,27 @@ const instructions = [
 
 const kickoff = [
   "Start one Distribution run. Do not publish or schedule any post.",
+  "If Postiz is not connected, tell the user here that the team is ready but waiting for access. Ask them to complete the Postiz sign-in in Marketplace and connect any missing social accounts in Postiz. Do not ask for any other input to start the readiness check. Resume when the chat tells you the access is available.",
   "List connected Postiz integrations. Assign a readiness check to each of the Reddit, X and LinkedIn specialists, and ask the UGC Producer to report which video creation and download tools are available without spending credits.",
   "Report the available or missing accounts and any blockers in this group chat. If a platform has more than one account, list the choices without selecting one. Save the report as distribution-readiness.md in your workspace and attach the file using openbot.attach_files_to_response so the user can download it.",
 ].join(" ");
+
+export interface DistributionRun {
+  channelId: string;
+  leadAgentId: string;
+}
+
+export function distributionGrantCommand({ channelId, leadAgentId }: DistributionRun): ChannelCommand {
+  return {
+    type: "send",
+    operationId: crypto.randomUUID(),
+    channelId,
+    text: "Postiz is connected. Check the connected social accounts, run the Distribution readiness checks and report the result in this chat. Do not publish or schedule any post.",
+    recipientAgentId: leadAgentId,
+    replyToMessageId: null,
+    attachmentDraftIds: [],
+  };
+}
 
 interface DistributionLaunchCalls {
   createAgent(input: CreateAgentInput): Promise<{ id: string }>;
@@ -60,13 +78,14 @@ export function createDistributionLaunch(name: string) {
   const members: { agentId: string }[] = [];
   let saved = false;
   let sent = false;
-  return async (calls: DistributionLaunchCalls, signal: AbortSignal): Promise<string> => {
+  return async (calls: DistributionLaunchCalls, signal: AbortSignal): Promise<DistributionRun> => {
     for (const input of inputs.slice(members.length)) {
       signal.throwIfAborted();
       const agent = await calls.createAgent(input);
       members.push({ agentId: agent.id });
     }
-    const leadAgentId = members[0]?.agentId ?? null;
+    const leadAgentId = members[0]?.agentId;
+    if (!leadAgentId) throw new Error("The Distribution lead was not created.");
     if (!saved) {
       signal.throwIfAborted();
       await calls.command({
@@ -98,6 +117,6 @@ export function createDistributionLaunch(name: string) {
       });
       sent = true;
     }
-    return channelId;
+    return { channelId, leadAgentId };
   };
 }

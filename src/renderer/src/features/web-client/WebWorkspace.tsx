@@ -3900,6 +3900,7 @@ function WebWorkspaceFrame(props: WebWorkspaceProps) {
                     distribution={{
                       server,
                       readConnections: marketplaceCalls.mcp,
+                      signIns: mcpSignIns,
                       createAgent: (input) => workspace.runtime.createAgent(input),
                       connect: () => {
                         setSuggestedApp({ appId: "postiz", connect: true });

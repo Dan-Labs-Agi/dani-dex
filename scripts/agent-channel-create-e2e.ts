@@ -9,7 +9,10 @@ import { uiBlockAnswersFromResponse } from "@openbot/contracts/ui-blocks";
 import { Effect } from "effect";
 import { z } from "zod";
 import type { AgentBrowserHost } from "../src/backend/agent/turn-lifecycle";
-import { createDistributionLaunch } from "../src/renderer/src/features/channels/distribution-launch";
+import {
+  createDistributionLaunch,
+  distributionGrantCommand,
+} from "../src/renderer/src/features/channels/distribution-launch";
 
 const OUT = resolve(import.meta.dirname, "../.openbot-build/agent-channel-create-e2e");
 const root = await mkdtemp(join(tmpdir(), "openbot-channel-create-"));
@@ -683,7 +686,8 @@ try {
   };
   const beforeDistribution = channelCount();
   await assert.rejects(launch(distributionCalls, signal), /Lost kickoff response/);
-  const distributionId = await launch(distributionCalls, signal);
+  const run = await launch(distributionCalls, signal);
+  const distributionId = run.channelId;
   const distribution = channelOf(distributionId);
   const distributionMembers = distribution.members.map(({ agentId }) =>
     agents.listAgents().find(({ id }) => id === agentId),
@@ -707,6 +711,23 @@ try {
       otherTasks.length === 0 &&
       setupTask?.ownerAgentId === distribution.leadAgentId &&
       setupTask?.instruction.includes("Do not publish or schedule any post") === true,
+  );
+  pass(
+    "Distribution can start without Postiz and asks for access",
+    setupTask?.instruction.includes("waiting for access") === true,
+  );
+  await distributionCalls.command(distributionGrantCommand(run));
+  pass(
+    "A Postiz grant sends a readiness check to the same Distribution lead",
+    channels()
+      .store.messages(distributionId)
+      .some(({ message }) => message.text.startsWith("Postiz is connected.")) &&
+      channels()
+        .store.tasks(distributionId)
+        .some(
+          ({ ownerAgentId, instruction }) =>
+            ownerAgentId === run.leadAgentId && instruction.startsWith("Postiz is connected."),
+        ),
   );
   report.passed = true;
 } catch (error) {

@@ -135,7 +135,9 @@ export function MarketplaceModal(props: MarketplaceModalProps) {
     (slug) => {
       if (!slug) return;
       setConnectWhenReady(null);
-      untrack(() => startConnect(slug));
+      queueMicrotask(() => {
+        if (props.open) startConnect(slug);
+      });
     },
   );
   createEffect(

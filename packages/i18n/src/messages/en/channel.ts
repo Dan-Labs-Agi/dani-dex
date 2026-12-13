@@ -63,15 +63,15 @@ export const messages = defineMessages("channel", {
   "channel.create.noAgentsHint": "Create an agent to add it to this channel.",
   "channel.distribution.title": "Distribution",
   "channel.distribution.description":
-    "Connect Reddit, X and LinkedIn in Postiz, then start a group chat with four specialists and a lead. The team checks your accounts and can create downloadable content. It publishes only when you ask it to publish a specific post.",
+    "Start a group chat with four specialists and a lead. The team checks your Reddit, X and LinkedIn accounts in Postiz and can create downloadable content. It publishes only when you ask it to publish a specific post.",
   "channel.distribution.connect": "Connect Postiz",
   "channel.distribution.accounts": "Manage social accounts",
   "channel.distribution.start": "Start distribution",
   "channel.distribution.starting": "Starting distribution…",
-  "channel.distribution.notConnected": "Connect Postiz, then check the connection again.",
+  "channel.distribution.notConnected":
+    "You can start now. The team will wait for Postiz access before it checks your accounts.",
   "channel.distribution.connectionFailed": "Could not check the Postiz connection.",
   "channel.distribution.launchFailed": "Could not start distribution.",
-  "channel.distribution.check": "Check connection",
   "channel.distribution.connected": "Postiz is connected. The team will check which social accounts are available.",
   "channel.form.name": "Channel name",
   "channel.form.nameShort": "Name",

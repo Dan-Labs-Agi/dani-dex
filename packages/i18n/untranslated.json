@@ -68,7 +68,6 @@
     "tr",
     "zh"
   ],
-  "channel.distribution.check": ["ar", "de", "es", "fr", "he", "it", "ja", "ko", "nl", "pl", "pt", "ru", "tr", "zh"],
   "channel.distribution.connected": [
     "ar",
     "de",

@@ -20,8 +20,12 @@ import { createEffect, createSignal, createStore, For, onSettled, Show, snapshot
 import { useChannels } from "./channels-context";
 import { emptyChannelDraft, matchesAgentSearch, toggleChannelMember } from "./channels-draft";
 import { DistributionLauncher, type DistributionLauncherOptions, distributionServer } from "./DistributionLauncher";
+import type { DistributionRun } from "./distribution-launch";
 
-export function ChannelCreateDialog(props: { distribution?: DistributionLauncherOptions | undefined }) {
+export function ChannelCreateDialog(props: {
+  distribution?: DistributionLauncherOptions | undefined;
+  onConnectDistribution(run?: DistributionRun): void;
+}) {
   const channels = useChannels();
   const { t, sourceText } = useText();
   const agentList = channels.agents;
@@ -80,6 +84,7 @@ export function ChannelCreateDialog(props: { distribution?: DistributionLauncher
                       serverId={serverId}
                       onBusy={setDistributionBusy}
                       onBack={() => setDistributionOpen(false)}
+                      onConnect={props.onConnectDistribution}
                     />
                   )}
                 </Show>
