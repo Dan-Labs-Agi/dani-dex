@@ -32,6 +32,7 @@ import { useAuth } from "./features/account/account-context";
 import { useAgents } from "./features/agents/agents-context";
 import { desktopBrowserProfileCalls } from "./features/browser/browser-profiles-port";
 import { createBrowserProfilesStore } from "./features/browser/stores/browser-profiles-store";
+import { useChannels } from "./features/channels/channels-context";
 import { useConnectors } from "./features/connectors/connectors-context";
 import { appendDraftText, EMPTY_DRAFT } from "./features/conversation/composer-draft";
 import { useConversationController } from "./features/conversation/conversation-controller-context";
@@ -175,7 +176,8 @@ export function SkillsMarketplace() {
     setPendingMcpSignIn,
     setMcpSignIns,
   } = useSettings();
-  const { agentList, activeAgent, agentStatus, agentSetupOpen, creatingAgent } = useAgents();
+  const { agentList, activeAgent, agentStatus, agentSetupOpen, creatingAgent, applyStoredAgents } = useAgents();
+  const channels = useChannels();
   const { toolRuntimeStatuses, providerAdminServerId } = useProviders();
   const { selectAgent } = useNavigation();
   const { activeServer } = useServers();
@@ -205,6 +207,20 @@ export function SkillsMarketplace() {
       composerAvailable={agentStatus().phase === "ready" && !(agentSetupOpen() && creatingAgent())}
       onOpenAgent={selectAgent}
       onAgentInstalled={openInstalledMarketplaceAgent}
+      onTeamInstalled={
+        activeServer()?.kind === "local"
+          ? ({ channelId }) => {
+              if (activeServer()?.kind !== "local") return;
+              void channels.open(channelId);
+              void appPort()
+                .agent.listAgents("local")
+                .then((agents) => {
+                  if (activeServer()?.kind === "local") applyStoredAgents(agents);
+                })
+                .catch(() => undefined);
+            }
+          : undefined
+      }
       pluginSlug={pendingPluginSlug()}
       pluginConnect={pendingPluginConnect()}
       onPluginSlugConsumed={() => {

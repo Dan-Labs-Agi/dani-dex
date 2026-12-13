@@ -11,6 +11,7 @@ import { AppGroupPage, createBrowseLists, MarketplaceBrowse } from "./Marketplac
 import { MarketplaceNav } from "./MarketplaceNav";
 import { MarketplaceLocalSkillPage, MarketplaceSkillPage } from "./MarketplaceSkillPage";
 import { SkillGroupPage } from "./MarketplaceSkills";
+import { MarketplaceTeamPage } from "./MarketplaceTeamPage";
 import { CATEGORY_LABELS, createMarketplaceListing } from "./marketplace-listing";
 import type { MarketplaceModel } from "./marketplace-model";
 import { createMovingNavigation } from "./marketplace-motion";
@@ -35,6 +36,8 @@ function viewTitle(scope: MarketplaceScope, view: MarketplaceView, fallback: str
   switch (view.kind) {
     case "browse":
       return fallback;
+    case "team":
+      return view.blueprint.name;
     case "agent":
     case "skill":
       return view.listing.name;
@@ -172,6 +175,9 @@ function MarketplaceWindow(props: MarketplaceProps) {
               <Switch>
                 <Match when={view.kind === "browse"}>
                   <MarketplaceBrowse scope={scope} lists={lists} />
+                </Match>
+                <Match when={view.kind === "team" && view.blueprint} keyed>
+                  {(blueprint) => <MarketplaceTeamPage scope={scope} blueprint={blueprint} />}
                 </Match>
                 <Match when={view.kind === "agent" && view} keyed>
                   {(agent) => <MarketplaceAgentPage scope={scope} listing={agent.listing} detail={agent.detail} />}

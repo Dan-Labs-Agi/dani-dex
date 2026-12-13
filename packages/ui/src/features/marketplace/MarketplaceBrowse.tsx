@@ -7,10 +7,12 @@ import { AppRow } from "./MarketplaceCards";
 import { MarketplaceNoMatchPlush } from "./MarketplaceNoMatchPlush";
 import { MissingNotice } from "./MarketplaceParts";
 import { GroupHead, MarketplaceSearch, SkillLibrary } from "./MarketplaceSkills";
+import { MarketplaceTeams } from "./MarketplaceTeams";
 import { CATEGORY_LABELS } from "./marketplace-listing";
 import type { MarketplaceApp } from "./marketplace-model";
 import {
   appCategories,
+  createDetail,
   MARKETPLACE_TABS,
   type MarketplaceScope,
   type MarketplaceTab,
@@ -23,18 +25,21 @@ const NO_MATCH = {
   agents: "marketplace.noMatch.agents",
   apps: "marketplace.noMatch.apps",
   skills: "marketplace.noMatch.skills",
+  teams: "marketplace.team.empty",
 } as const;
 
 const EMPTY = {
   agents: "marketplace.empty.agents",
   apps: "marketplace.empty.apps",
   skills: "marketplace.empty.skills",
+  teams: "marketplace.team.empty",
 } as const;
 
 const SHOW_TAB = {
   agents: "marketplace.noMatch.showAgents",
   apps: "marketplace.noMatch.showApps",
   skills: "marketplace.noMatch.showSkills",
+  teams: "marketplace.team.show",
 } as const;
 
 function NoMatch(props: {
@@ -94,6 +99,15 @@ export function createBrowseLists(scope: MarketplaceScope) {
   const state = () => scope.nav.state;
   const agents = () => scope.agents.items().filter((listing) => agentFromSource(listing, state().agentSource));
   const skills = () => scope.skills.items();
+  const teamCatalog = createDetail(() => model().listTeamBlueprints?.() ?? Promise.resolve([]));
+  const teams = () => {
+    const query = state().query.trim().toLowerCase();
+    return (teamCatalog.value() ?? []).filter((team) =>
+      [team.name, team.tagline, ...team.tags, ...team.agents.map((agent) => agent.title)].some((text) =>
+        text.toLowerCase().includes(query),
+      ),
+    );
+  };
   const apps = () =>
     model()
       .apps()
@@ -102,11 +116,14 @@ export function createBrowseLists(scope: MarketplaceScope) {
     agents: agents().length,
     apps: apps().length,
     skills: skills().length,
+    teams: teams().length,
   });
   return {
     agents,
     skills,
     apps,
+    teams,
+    teamCatalog,
     counts,
     searching: () => state().query.trim() !== "",
     countLabel: (tab: MarketplaceTab) => {
@@ -224,6 +241,9 @@ export function MarketplaceBrowse(props: { scope: MarketplaceScope; lists: Brows
 
   return (
     <Switch>
+      <Match when={state().tab === "teams"}>
+        <MarketplaceTeams scope={props.scope} lists={props.lists} />
+      </Match>
       <Match when={state().tab === "skills"}>
         <SkillLibrary
           scope={props.scope}

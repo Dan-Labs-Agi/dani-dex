@@ -1,17 +1,5 @@
 import type { AgentProviderRef, DownloadableProviderId, ManagedProviderId } from "./agent-providers";
 import type { AppAppearancePreference, SetAppAppearancePreferenceInput } from "./app-appearance";
-import type { LaunchCatalogResult } from "./launch-catalog";
-import type {
-  TeachAppendInput,
-  TeachCaptureStartInput,
-  TeachCaptureStatus,
-  TeachIdInput,
-  TeachSkillDraft,
-  TeachStartInput,
-  TeachTrace,
-  TeachTraceSummary,
-} from "./teach-trace";
-import type { PreviewSkillRouteInput, RouterSkillEntry, SkillRoutePreview } from "./skill-router-preview";
 import type { AppInterfaceSizePreference, SetAppInterfaceSizePreferenceInput } from "./app-interface-size";
 import type { AppLanguagePreference, SetAppLanguagePreferenceInput } from "./app-language";
 import type { AppLogoColorPreference, SetAppLogoColorPreferenceInput } from "./app-logo-color";
@@ -26,7 +14,6 @@ import type {
   CreditsState,
   CreditTransferRequest,
 } from "./credits";
-import type { DesktopTeachScreen, DesktopTeachStopInput } from "./ipc-desktop-teach";
 import type { CustomServerCheckoutRequest, CustomServerCheckoutResult } from "./custom-server-plans";
 import type {
   CreateHostedServerInput,
@@ -369,6 +356,7 @@ import type {
   SaveCustomProviderInput,
   UpdateCustomProviderInput,
 } from "./ipc-custom-providers";
+import type { DesktopTeachScreen, DesktopTeachStopInput } from "./ipc-desktop-teach";
 import type {
   BrowserTakeoverPage,
   DynamicIslandAction,
@@ -721,6 +709,7 @@ import type {
   WorkflowVersionInput,
   WorkflowWebhookSecret,
 } from "./ipc-workflows";
+import type { LaunchCatalogResult } from "./launch-catalog";
 import type {
   LicenseCheckoutRequest,
   LicensePlanRequest,
@@ -733,6 +722,18 @@ import type { AccountSession, MobileConnectedDevice, MobileConnectLink, MobileCo
 import type { AcceptedOwnerTransfer, OwnerTransfer } from "./owner-transfer";
 import type { PluginCatalog } from "./plugin-catalog";
 import type { ReferralPageRequest, ReferralState } from "./referral";
+import type { PreviewSkillRouteInput, RouterSkillEntry, SkillRoutePreview } from "./skill-router-preview";
+import type {
+  TeachAppendInput,
+  TeachCaptureStartInput,
+  TeachCaptureStatus,
+  TeachIdInput,
+  TeachSkillDraft,
+  TeachStartInput,
+  TeachTrace,
+  TeachTraceSummary,
+} from "./teach-trace";
+import type { InstallTeamBlueprintInput, InstallTeamBlueprintResult, TeamBlueprint } from "./team-blueprint";
 import type { AgentActiveQueues } from "./team-protocol/agent-active-queues-v1";
 import type { ChannelCompactAvailability } from "./team-protocol/channel-compact-availability-v1";
 import type { WorkflowSpotInput } from "./team-protocol/workflow-presence-v1";
@@ -2111,6 +2112,10 @@ export const IPC_ENDPOINTS = {
     takePendingListing: request<undefined, MarketplaceListingLink | null>()("marketplace:take-pending-listing"),
     openListing: event<MarketplaceListingLink>()("marketplace:open-listing"),
   },
+  teamBlueprints: {
+    listTeamBlueprints: request<undefined, TeamBlueprint[]>()("team-blueprints:list"),
+    installTeamBlueprint: request<InstallTeamBlueprintInput, InstallTeamBlueprintResult>()("team-blueprints:install"),
+  },
   host: {
     getStatus: request<undefined, HostStatus>()("host:get-status"),
     configure: request<ConfigureHostInput, HostStatus>()("host:configure"),
@@ -2227,6 +2232,7 @@ export const IPC_GROUP_PATHS = {
   instanceTransfer: "instanceTransfer",
   plugins: "plugins",
   marketplace: "marketplace",
+  teamBlueprints: "teamBlueprints",
   host: "host",
   events: "events",
   remoteDesktop: "remoteDesktop",

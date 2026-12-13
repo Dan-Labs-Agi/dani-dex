@@ -64,7 +64,7 @@
   ],
   "channel": {
     "name": "Grants and Credits Hunt",
-    "instructions": "One thread per programme. Scout posts the find and the gate result. Filer posts the draft, then the receipt. Gatekeeper posts the claim check. Chaser posts the follow-up dates. Redeemer posts the balance, the coverage and the expiry. A row is finished when it carries a receipt, a state and a next action. Anything that spends, signs, accepts terms, or states a fact the owner has not confirmed waits for the owner's yes.",
+    "instructions": "Use one thread per programme. Scout posts the find and eligibility; Filer posts the draft and receipt; Gatekeeper posts the claim check; Chaser posts follow-up dates; Redeemer posts balance, coverage and expiry. Close each row with a receipt, status and next action. Ask the owner before spending, signing, accepting terms or using an unconfirmed claim.",
     "lead": "scout",
     "isolated": false
   },

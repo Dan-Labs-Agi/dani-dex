@@ -53,6 +53,7 @@ import {
   STORY_MARKETPLACE_SKILLS,
   STORY_MCP_SERVERS,
 } from "../src/preview/fixtures";
+import { mockTeamBlueprint } from "../src/preview/mock-openbot";
 import { CONNECTED_CONNECTOR_DETAILS, STORY_CONNECTOR_DETAILS, storyConnectorSet } from "./connector-fixtures";
 import { type ConnectOutcome, connectAs, subjectFor } from "./mcp-connect-stage";
 
@@ -605,6 +606,18 @@ export function MarketplaceStory(props: StoryProps) {
     endSignInRequest: () => {},
   };
   const model: MarketplaceModel = {
+    listTeamBlueprints: async () => [mockTeamBlueprint],
+    installTeamBlueprint: async ({ id }) => {
+      if (id !== mockTeamBlueprint.id) throw new Error("Unknown blueprint.");
+      setState((draft) => {
+        draft.notice = mockTeamBlueprint.name;
+      });
+      return {
+        channelId: mockTeamBlueprint.id,
+        channelName: mockTeamBlueprint.channel.name,
+        agentIds: mockTeamBlueprint.agents.map((agent) => agent.key),
+      };
+    },
     listAgents: async (query) => page<MarketplaceAgentSummary>(agents, query),
     loadAgent: async (id) => (id === X_AGENT_LISTING_ID ? X_LISTING : STORY_MARKETPLACE_AGENT_DETAILS[id]),
     agentState: (listing) => (member ? null : (state.added[listing.id] ?? "add")),
