@@ -50,6 +50,10 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          # released-schema-versions.ts reads the tag list, and actions/checkout does not fetch tags
+          # by default even with fetch-depth: 0. Without this the validation fails on whichever
+          # release tag the schema table needs first, which is what killed the v0.81.10 release.
+          fetch-tags: true
           persist-credentials: false
 
       - name: Require release commit on main
