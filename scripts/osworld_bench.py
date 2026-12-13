@@ -12,10 +12,13 @@ import time
 from contextlib import redirect_stdout
 from dataclasses import dataclass
 from pathlib import Path
+from unittest.mock import patch
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit
 from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
 from xml.etree import ElementTree
+
+from osworld_harness import Overlay, OverlayError, load_overlay
 
 REVISION = "10f830d8af0557c72c4a43b7a8a9e49fce09e3cd"
 MANIFEST = "evaluation_examples/test_all.json"
@@ -323,7 +326,7 @@ def ground_action(value, elements):
     raise InvalidAction("Use an element_id from the current observation or provide screenshot x and y.")
 
 
-def image_request(model, instruction, screenshot, history, elements=None, *, allow_code=False):
+def image_request(model, instruction, screenshot, history, elements=None, *, allow_code=False, overlay=Overlay()):
     encoded = base64.b64encode(screenshot).decode("ascii")
     prompt = PROMPT.format(
         grounding=ACCESSIBILITY_PROMPT if elements is not None else "Use screenshot pixel coordinates.",
@@ -336,6 +339,9 @@ def image_request(model, instruction, screenshot, history, elements=None, *, all
     if elements is not None:
         rows = [{"element_id": key, "role": element.role, "label": element.label} for key, element in elements.items()]
         text += "\nCurrent accessibility elements: " + json.dumps(rows, ensure_ascii=False, separators=(",", ":"))
+    guidance = overlay.guidance()
+    if guidance:
+        text += "\nOptional harness guidance:\n" + guidance
     return {
         "model": model,
         "stream": False,
@@ -367,9 +373,10 @@ class LiveModel:
     api_keys: tuple[str, ...]
     model_id: str
     allow_code: bool = False
+    overlay: Overlay = Overlay()
 
     def predict(self, _task, step, instruction, screenshot, history, elements=None):
-        payload = json.dumps(image_request(self.model_id, instruction, screenshot, history, elements, allow_code=self.allow_code)).encode()
+        payload = json.dumps(image_request(self.model_id, instruction, screenshot, history, elements, allow_code=self.allow_code, overlay=self.overlay)).encode()
         deadline = time.monotonic() + (MODEL_1_TIMEOUT if self.label == "1" else MODEL_TIMEOUT)
         for index, key in enumerate(self.api_keys):
             remaining = deadline - time.monotonic()
@@ -429,7 +436,7 @@ class LiveModel:
         return content, backend
 
 
-def live_model(label, env, *, allow_code=False):
+def live_model(label, env, overlay=Overlay(), *, allow_code=False):
     if label == "1":
         key_path = Path(env.get("OSWORLD_MODEL_1_KEY_FILE", "~/.config/dani-free/api-key")).expanduser()
         try:
@@ -461,7 +468,7 @@ def live_model(label, env, *, allow_code=False):
         or (label == "1" and not local)
     ):
         raise BenchError(f"Model {label} URL must use a permitted endpoint without embedded credentials.")
-    return LiveModel(label, url.rstrip("/"), keys, model, allow_code=allow_code)
+    return LiveModel(label, url.rstrip("/"), keys, model, allow_code=allow_code, overlay=overlay)
 
 
 class ReplayModel:
@@ -512,7 +519,7 @@ def load_tasks(root, selected):
     return rows
 
 
-def run_task(env, model, task, spec, max_steps, trajectory, use_accessibility=False, *, allow_code=False):
+def run_task(env, model, task, spec, max_steps, trajectory, use_accessibility=False, *, allow_code=False, overlay=Overlay()):
     observation = env.reset(task_config=spec)
     history = []
     consecutive_invalid_actions = 0
@@ -526,7 +533,7 @@ def run_task(env, model, task, spec, max_steps, trajectory, use_accessibility=Fa
             "screenshot_sha256": hashlib.sha256(screenshot).hexdigest(),
         }
         try:
-            prediction_args = (task, step, spec["instruction"], screenshot, history)
+            prediction_args = (task, step, spec["instruction"], screenshot, history[-overlay.history_window:])
             if use_accessibility:
                 elements = accessibility_elements(observation.get("accessibility_tree"), width, height, step)
                 raw_action, entry["effective_backend"] = model.predict(*prediction_args, elements=elements)
@@ -547,7 +554,7 @@ def run_task(env, model, task, spec, max_steps, trajectory, use_accessibility=Fa
             entry["status"] = "executed"
         except InvalidAction as error:
             consecutive_invalid_actions += 1
-            history.append(f"Step {step} rejected and not executed: {error}")
+            history.append(overlay.feedback(step, error))
             entry["status"] = "invalid_action"
         except Exception:
             entry["status"] = "error"
@@ -573,7 +580,26 @@ def run_task(env, model, task, spec, max_steps, trajectory, use_accessibility=Fa
     return {"task": task, "score": score, "steps": step, "outcome": outcome}
 
 
-def run(args, model):
+def loopback_docker_provider(desktop_env):
+    from desktop_env.providers.docker.manager import DockerVMManager
+    from desktop_env.providers.docker.provider import DockerProvider
+
+    class LoopbackDockerProvider(DockerProvider):
+        def _create_container(self, **kwargs):
+            kwargs["ports"] = {port: ("127.0.0.1", host) for port, host in kwargs["ports"].items()}
+            return super()._create_container(**kwargs)
+
+    def create(provider_name, region, use_proxy=False):
+        if provider_name != "docker" or use_proxy:
+            raise BenchError("Only the loopback Docker provider without proxy is allowed.")
+        return DockerVMManager(), LoopbackDockerProvider(region)
+
+    return patch.object(desktop_env, "create_vm_manager_and_provider", create)
+
+
+def run(args, model, overlay=Overlay()):
+    if os.environ.get("OSWORLD_VM_SECRET_MOUNTS", "").strip():
+        raise BenchError("Unset OSWORLD_VM_SECRET_MOUNTS before running the benchmark.")
     root = args.osworld.resolve()
     rev = subprocess.run(
         ["git", "-C", str(root), "rev-parse", "HEAD"], capture_output=True, text=True, check=False,
@@ -591,7 +617,8 @@ def run(args, model):
     os.chdir(root)
     logging.disable(logging.CRITICAL)
     try:
-        from desktop_env.desktop_env import DesktopEnv
+        from desktop_env import desktop_env
+        provider = loopback_docker_provider(desktop_env)
     except ImportError:
         raise BenchError("Install the pinned OSWorld requirements in the Python environment that runs this command.") from None
 
@@ -603,17 +630,20 @@ def run(args, model):
         "osworld_revision": REVISION, "manifest": MANIFEST, "provider": "docker",
         "action_space": "computer_13+code" if allow_code else "computer_13",
         "observation": "screenshot+a11y_tree" if use_accessibility else "screenshot", "max_steps": args.max_steps,
-        "status": "incomplete", "score": None, "tasks": [],
+        "status": "incomplete", "score": None, "tasks": [], "overlay_sha256": overlay.digest(),
     }
-    env = None
     stage = "start the OSWorld Docker guest"
     try:
-        env = DesktopEnv(provider_name="docker", headless=True, action_space="computer_13",
-                         require_a11y_tree=use_accessibility, screen_size=SCREEN)
-        with (output / "trajectory.jsonl").open("x", encoding="utf-8") as events:
+        with provider, (output / "trajectory.jsonl").open("x", encoding="utf-8") as events:
             for task, spec in tasks:
-                stage = f"run or evaluate OSWorld task {task}"
-                report["tasks"].append(run_task(env, model, task, spec, args.max_steps, events, use_accessibility, allow_code=allow_code))
+                stage = f"start the OSWorld Docker guest for task {task}"
+                env = desktop_env.DesktopEnv(provider_name="docker", headless=True, action_space="computer_13",
+                                             require_a11y_tree=use_accessibility, screen_size=SCREEN)
+                try:
+                    stage = f"run or evaluate OSWorld task {task}"
+                    report["tasks"].append(run_task(env, model, task, spec, args.max_steps, events, use_accessibility, allow_code=allow_code, overlay=overlay))
+                finally:
+                    env.close()
         report["score"] = sum(row["score"] for row in report["tasks"]) / len(tasks)
         report["status"] = "complete"
     except BenchError:
@@ -622,8 +652,6 @@ def run(args, model):
         raise BenchError(f"Could not {stage} ({type(exc).__name__}).") from None
     finally:
         (output / "score.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
-        if env is not None:
-            env.close()
     print(f"{model.label}: {report['score']:.1%} mean official evaluator score over {len(tasks)} tasks.")
     print("See score.json and local trajectory.jsonl in the output directory.")
 
@@ -636,17 +664,21 @@ def main():
     parser.add_argument("--osworld", type=Path, required=True)
     parser.add_argument("--task", action="append", metavar="DOMAIN/UUID")
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--overlay", type=Path, help="Read a versioned harness overlay for a model run.")
     parser.add_argument("--max-steps", type=int, default=DEFAULT_STEPS)
     parser.add_argument("--screenshot-only", action="store_true", help="Run the model without accessibility grounding.")
     parser.add_argument("--code-actions", action=argparse.BooleanOptionalAction, default=True)
     args = parser.parse_args()
     if not 1 <= args.max_steps <= 100:
         parser.error("--max-steps must be between 1 and 100.")
+    if args.smoke and args.overlay:
+        parser.error("--overlay requires --model.")
     try:
-        model = ReplayModel(REPLAY) if args.smoke else live_model(args.model, os.environ, allow_code=args.code_actions)
-        run(args, model)
+        overlay = load_overlay(args.overlay) if args.overlay else Overlay()
+        model = ReplayModel(REPLAY) if args.smoke else live_model(args.model, os.environ, overlay, allow_code=args.code_actions)
+        run(args, model, overlay)
     except (BenchError, OSError, ValueError) as e:
-        message = str(e) if isinstance(e, BenchError) else f"Could not read the benchmark configuration ({type(e).__name__})."
+        message = str(e) if isinstance(e, (BenchError, OverlayError)) else f"Could not read the benchmark configuration ({type(e).__name__})."
         parser.exit(1, f"{message}\n")
 
 

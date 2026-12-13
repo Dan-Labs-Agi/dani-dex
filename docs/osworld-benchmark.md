@@ -1,7 +1,8 @@
 # Run the OSWorld-Verified benchmark
 
-Use a Linux host with Docker and KVM access. Run on a private network or block inbound access
-to the guest ports published by Docker. Clone [OSWorld](https://github.com/xlang-ai/OSWorld)
+Use a Linux host with local Docker and KVM access. The adapter binds the guest ports to loopback.
+Unset `OSWORLD_VM_SECRET_MOUNTS` so the guest cannot receive local credentials. Clone
+[OSWorld](https://github.com/xlang-ai/OSWorld)
 and check out `10f830d8af0557c72c4a43b7a8a9e49fce09e3cd`. Create a Python virtual environment
 in that checkout and install its `requirements.txt`. The Docker provider downloads the Ubuntu
 disk and container on first use. Allow for the compressed disk, extracted disk, and guest storage.
@@ -58,3 +59,34 @@ A run that stops on an endpoint or guest error has no aggregate score. Keep `tra
 the effective backend if the endpoint reports it, action types, code exit codes, and screenshot hashes. It does
 not store API keys, screenshot pixels, typed text, or code commands and output. These results are for the listed subset
 and action space, not a full OSWorld leaderboard score.
+
+## Run one offline harness improvement iteration
+
+```sh
+/path/to/OSWorld/.venv/bin/python -B scripts/osworld_rsi.py \
+  --osworld /path/to/OSWorld --model 1 --max-steps 8 \
+  --output .openbot-build/osworld-rsi-01
+```
+
+The loop measures the incumbent, reads its action rejection and termination counts, and proposes
+one change when the counts match a known failure pattern. It measures the candidate on the same
+tasks with the same model configuration and step cap. Each task in each arm gets a new guest.
+`ledger.json` shows the result and decision. `incumbent.json` contains the overlay to keep. Pass
+it as `--incumbent` with a new `--output` directory for another iteration. A failed measurement,
+a tie, or a missing or different reported backend cannot replace the incumbent. Backend identity
+comes from the model endpoint; the loop does not verify model weights.
+
+After a transient endpoint error, pass `--resume` with the same output directory, input overlay,
+model configuration, tasks, and step cap. Verify the endpoint again before resuming. The loop
+reuses a validated, completed incumbent measurement but restarts an incomplete arm on fresh
+guests. It keeps earlier incomplete results in numbered attempt directories.
+
+An overlay is JSON with `"version": 1` and optional `prompt_guidance`, `skill_text`,
+`emphasize_actions`, `history_window` and `recovery` fields. Recovery can be `default` or
+`format_reminder`. Guidance is model input only; it cannot change which actions the adapter
+accepts. The overlay cannot set model routing, credentials, VM setup, evaluation, step limits,
+or permissions. Use `--overlay` with `osworld_bench.py --model` to measure a saved overlay by itself.
+These results are development measurements; keep separate tasks for validation before claiming
+a general gain. The loop does not change the desktop or gateway harness.
+
+Run the adapter and RSI checks with `python3 -B -m unittest discover -s scripts -p 'osworld*_test.py'`.
