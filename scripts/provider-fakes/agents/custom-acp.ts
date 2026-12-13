@@ -44,7 +44,10 @@ serveFakeAcpAgent(
         .filter((block) => block.type === "text")
         .map((block) => block.text)
         .join(" ");
-      peer.say(request.params.sessionId, `${title} heard: ${text.slice(-40)}`);
+      peer.say(
+        request.params.sessionId,
+        title ? `${title} heard: ${text.slice(-40)}` : "I'm ready. What would you like me to work on first?",
+      );
       peer.reply(request, { stopReason: "end_turn" });
     },
   },
