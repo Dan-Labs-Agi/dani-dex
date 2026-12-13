@@ -735,6 +735,7 @@ import type {
 } from "./teach-trace";
 import type { InstallTeamBlueprintInput, InstallTeamBlueprintResult, TeamBlueprint } from "./team-blueprint";
 import type { AgentActiveQueues } from "./team-protocol/agent-active-queues-v1";
+import type { AgentPersonaListing } from "./team-protocol/agent-personas-v1";
 import type { ChannelCompactAvailability } from "./team-protocol/channel-compact-availability-v1";
 import type { WorkflowSpotInput } from "./team-protocol/workflow-presence-v1";
 
@@ -1968,6 +1969,8 @@ export const IPC_ENDPOINTS = {
     invite: event<string>()("servers:invite"),
   },
   agentAdmin: {
+    listPersonas: scopedQuery<AgentPersonaListing[], "required">()("agent:admin:list-personas"),
+    startPersona: scopedRequest<string, AddedAgent, "required">()("agent:admin:start-persona"),
     getAgentHostSettings: scopedRequest<string, AgentHostSettings>()("agent:admin:get-host-settings"),
     updateAgentHostSettings: scopedRequest<UpdateAgentHostSettingsInput, AgentHostSettings>()(
       "agent:admin:update-host-settings",

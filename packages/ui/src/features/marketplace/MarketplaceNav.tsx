@@ -1,4 +1,4 @@
-import { Blocks, BookOpen, Bot, Button, TriangleAlert, UsersRound } from "@openbot/ui";
+import { Blocks, BookOpen, Bot, Button, Sparkles, TriangleAlert, UsersRound } from "@openbot/ui";
 import { useText } from "@openbot/ui/text";
 import { Dynamic } from "@solidjs/web";
 import { For, Show } from "solid-js";
@@ -12,7 +12,7 @@ import {
   ownedApps,
 } from "./marketplace-view";
 
-const TAB_ICON = { apps: Blocks, agents: Bot, teams: UsersRound, skills: BookOpen } as const;
+const TAB_ICON = { apps: Blocks, agents: Bot, personas: Sparkles, teams: UsersRound, skills: BookOpen } as const;
 
 export function MarketplaceNav(props: { scope: MarketplaceScope; lists: BrowseLists }) {
   const { t } = useText();
@@ -37,7 +37,13 @@ export function MarketplaceNav(props: { scope: MarketplaceScope; lists: BrowseLi
       </h2>
       <nav aria-label={t("marketplace.kinds")}>
         <ul class="settings-modal-nav marketplace-nav-list">
-          <For each={MARKETPLACE_TABS.filter((tab) => tab !== "teams" || props.scope.model.listTeamBlueprints)}>
+          <For
+            each={MARKETPLACE_TABS.filter(
+              (tab) =>
+                (tab !== "teams" || props.scope.model.listTeamBlueprints) &&
+                (tab !== "personas" || props.scope.model.personas),
+            )}
+          >
             {(tab) => (
               <li>
                 <Button
@@ -50,7 +56,7 @@ export function MarketplaceNav(props: { scope: MarketplaceScope; lists: BrowseLi
                 >
                   <Dynamic component={TAB_ICON[tab]} aria-hidden="true" />
                   <span>{t(MARKETPLACE_TAB_LABEL[tab])}</span>
-                  <Show when={props.lists.searching()}>
+                  <Show when={tab !== "personas" && props.lists.searching()}>
                     <span class="marketplace-nav-count">{props.lists.countLabel(tab)}</span>
                   </Show>
                 </Button>

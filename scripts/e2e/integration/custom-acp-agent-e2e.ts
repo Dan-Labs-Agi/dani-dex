@@ -177,6 +177,16 @@ try {
   report.checkModels = { models: listed.models, requests: modelsRequests, stopped: true, signInModels: signIn.models };
 
   const driver = requireProviderDriver("acp");
+  await runCauseEffect(
+    store.save({
+      id: "untitled",
+      name: "Untitled fixture",
+      command: executable,
+      args: [],
+      env: [],
+      usagePrompt: null,
+    }),
+  );
   const context = {
     apiKey: () => null,
     customProviders: () => [],
@@ -205,6 +215,11 @@ try {
   const betaReply = await reply(client, betaThread, "beta/default", "hello beta");
   assert.match(alphaReply, /^Alpha heard: .*hello alpha$/);
   assert.match(betaReply, /^Beta heard: .*hello beta$/);
+  const untitledThread = await startThread(client, { model: "untitled/default", cwd: workspace });
+  assert.equal(
+    await reply(client, untitledThread, "untitled/default", "Introduce yourself"),
+    "I'm ready. What would you like me to work on first?",
+  );
   const alphaEntries = await readJsonl<LogEntry>(alphaLog);
   assert.ok(
     alphaEntries.every((entry) => entry.token === SECRET),

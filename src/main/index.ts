@@ -1040,6 +1040,7 @@ function registerIpcHandlers({
     ...channelMemoryIpcHandlers({ service, remoteServers }),
     ...channelRoutineIpcHandlers({ service, remoteServers }),
     ...agentAdminIpcHandlers({
+      service,
       settings: agentAdminSettings,
       hostSettings: agentHostSettings,
       defaultsSettings: agentDefaultsSettings,

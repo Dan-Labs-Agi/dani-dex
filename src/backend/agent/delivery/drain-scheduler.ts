@@ -58,14 +58,11 @@ import type { ContextCompaction } from "../instructions/context-compaction";
 import { checkAgentFolders, codexSandboxPolicy, workspaceWritableRoots } from "../instructions/workspace-sandbox";
 import type { LiveVoiceRelayed } from "../media/live-voice";
 import type { MemoryHold } from "../memory/memory-hold";
-import type { Persona } from "../persona-definition";
-import { personaChatRequest } from "../persona-registry";
 import type { ProfileSave } from "../profiles/profile-save";
 import { isPlanLimitDiagnostic, providerResetDelayMs } from "../providers/provider-diagnostics";
 import type { ProviderRuntime } from "../providers/provider-runtime";
 import type { RoutineScheduler } from "../routines/routine-scheduler";
 import { RoutineStartRetry } from "../routines/routine-start-retry";
-import type { ToolOperationFailed } from "../tools/tool-operation";
 import { sessionSettingsOverrides } from "../turns/session-settings";
 import { SessionStartRetry } from "../turns/session-start-retry";
 import type { DeliveryStart } from "../turns/turn-lifecycle";
@@ -128,11 +125,6 @@ export interface DrainHooks {
   tagReferences(agentId: string, threadId: string | null): TagReferenceSource;
   liveVoiceRelayed(deliveryId: string): LiveVoiceRelayed | null;
   fromChrome(deliveryId: string): boolean;
-  startPersona(
-    persona: Persona,
-    callerId: string,
-    deliveryId: string,
-  ): Effect.Effect<AgentSummary, ToolOperationFailed>;
   /** One line naming the skill that fits a user message, or null. Never fails. */
   skillRoute?(agentId: string, text: string): Effect.Effect<SkillRouteNote | null>;
   requeueChannelDelivery(deliveryId: string, continueWork?: boolean): Effect.Effect<boolean>;
@@ -818,44 +810,6 @@ export class DrainScheduler {
         for (const item of batch) yield* this.#mailbox.restoreQueued(item.delivery.id).pipe(toDeliveryStartFailed);
         this.#mailboxSync.emitQueue(agent.id);
         return;
-      }
-
-      if (
-        laneId === null &&
-        batch.length === 1 &&
-        delivery.sender.kind === "user" &&
-        delivery.attachments.length === 0 &&
-        !delivery.replyToMessageId &&
-        !this.#mailbox.isWelcomeDelivery(delivery.id) &&
-        !this.#mailbox.isAgentSetupDelivery(delivery.id)
-      ) {
-        const persona = personaChatRequest(delivery.text);
-        if (persona) {
-          const started = yield* this.#hooks.startPersona(persona, agent.id, delivery.id).pipe(toDeliveryStartFailed);
-          const message: ConversationMessage = {
-            id: `${delivery.id}:persona`,
-            author: "system",
-            source: "system",
-            status: "completed",
-            createdAt: new Date().toISOString(),
-            text: sourceText("status.agent.personaStarted", { role: started.name }),
-          };
-          if (!snapshot.messages.some((existing) => existing.id === message.id)) {
-            snapshot.revision = this.#store.database.persistConversationChanges({
-              agentId: agent.id,
-              threadId: this.#conversation.publicThreadId(agent.id, threadId),
-              activeTurnId: snapshot.activeTurnId,
-              changedMessages: [message],
-              eventType: "persona.started",
-            });
-            snapshot.messages.push(message);
-          }
-          yield* this.#mailbox.markTerminal(delivery.id, "completed").pipe(toDeliveryStartFailed);
-          this.#mailboxSync.syncDeliveryMessage(snapshot, delivery.id);
-          this.#conversation.emitConversation(snapshot);
-          this.#mailboxSync.emitQueue(agent.id);
-          return;
-        }
       }
 
       const agentNames = agentNamesById(this.#store.list());

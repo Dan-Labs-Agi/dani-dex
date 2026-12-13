@@ -51,6 +51,8 @@ export const messages = defineMessages("error.agent", {
   "error.agent.initialMessageRequired": "Initial message is required.",
   "error.agent.personaNotFound":
     "No marketplace persona matches that role. List the available personas and choose a role from the list.",
+  "error.agent.personaProviderUnavailable": "To start this persona, open Providers and set up or turn on a provider.",
+  "error.agent.personaHostTooOld": "Update the server to browse and start personas.",
   "error.agent.initialMessageTooLong": "Initial message is too long.",
   "error.agent.setupCleanupFailed": "Agent setup failed and the incomplete agent could not be removed.",
   "error.agent.modelUnavailable": "The selected agent model is unavailable.",

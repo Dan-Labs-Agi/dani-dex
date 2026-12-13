@@ -324,6 +324,9 @@ import { AgentMemories } from "./memory/agent-memories";
 import { MemoryHold } from "./memory/memory-hold";
 import { MEMORY_REVIEW_MESSAGES, MemoryReview } from "./memory/memory-review";
 import { MemoryReviewCursors } from "./memory/memory-review-cursors";
+import type { Persona } from "./persona-definition";
+import { personaChatRequest, personaModel, resolvePersona } from "./persona-registry";
+import { preparePersonaWorkspace } from "./persona-tool";
 import { AgentRemoval, AgentRemovalFailed } from "./profiles/agent-removal";
 import { AgentSettingsRefused } from "./profiles/agent-settings-refused";
 import { ProfileClients } from "./profiles/profile-clients";
@@ -1769,8 +1772,6 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
         tagReferences: (agentId, threadId) => this.#tagReferences(agentId, threadId),
         liveVoiceRelayed: (deliveryId) => this.#liveVoiceRelayed.get(deliveryId) ?? null,
         fromChrome: (deliveryId) => this.#fromChrome.has(deliveryId),
-        startPersona: (persona, callerId, deliveryId) =>
-          this.#tools.startPersona(persona, callerId, undefined, deliveryId),
         ...(options.skillRouter
           ? {
               skillRoute: (agentId: string, text: string) =>
@@ -2163,6 +2164,7 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
         agentModels: (choice) => this.#agentModels(choice),
         providerAccounts: (provider) => this.getStatus().providers?.find((row) => row.id === provider)?.accounts,
         providerStatuses: () => this.getStatus().providers ?? [],
+        personaRoute: (persona, caller) => this.#personaRoute(persona, caller).pipe(toToolOperationFailed),
         customEndpoints: () =>
           credentials.customProviders().map((endpoint) => {
             const provider = endpoint.harness ?? DEFAULT_CUSTOM_PROVIDER_HARNESS;
@@ -3675,6 +3677,77 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
       providerAvailable: (provider) => this.#providerAvailable(provider),
     });
   }
+
+  readonly #personaRoute = Effect.fn("AgentService.personaRoute")(function* (
+    this: AgentService,
+    persona: Persona,
+    caller?: AgentSummary,
+  ) {
+    const models = this.#startingModels();
+    const statuses = this.getStatus().providers ?? [];
+    const preferred = personaModel(persona, models, statuses);
+    const inherited = models.find((model) => model.provider === caller?.provider && model.id === caller.model);
+    const starting = this.#runnableStartingChoice()?.model;
+    const tried = new Set<AgentProvider>();
+    for (const model of [preferred, inherited, starting, ...models]) {
+      if (!model || tried.has(model.provider)) continue;
+      const status = statuses.find((row) => row.id === model.provider);
+      if (!status || status.off || status.state === "sign-in-required") continue;
+      tried.add(model.provider);
+      if (
+        Result.isSuccess(yield* Effect.result(this.ensureProvider(model.provider))) &&
+        !this.#providers.signInRequired(model.provider)
+      )
+        return model;
+    }
+    return yield* new AgentLifecycleFailed({
+      operation: "select persona provider",
+      cause: new Error(sourceText("error.agent.personaProviderUnavailable")),
+    });
+  });
+
+  readonly startBuiltInPersona = Effect.fn("AgentService.startBuiltInPersona")(function* (
+    this: AgentService,
+    role: string,
+    sender?: ConversationMessageSender,
+  ) {
+    const persona = resolvePersona(role);
+    if (!persona)
+      return yield* new AgentLifecycleFailed({
+        operation: "resolve persona",
+        cause: new Error(sourceText("error.agent.personaNotFound")),
+      });
+    const model = yield* this.#personaRoute(persona);
+    return yield* this.createAgent(
+      {
+        name: persona.name,
+        description: persona.description,
+        avatarSeed: randomUUID(),
+        avatarHue: null,
+        provider: model.provider,
+        model: model.id,
+        initialMessage:
+          "Introduce yourself in one sentence and ask for the user's first brief. Do not start external work.",
+      },
+      (agent) =>
+        preparePersonaWorkspace(agent.workspacePath, persona).pipe(
+          Effect.mapError(
+            (failure) => new AgentLifecycleFailed({ operation: "prepare persona", cause: failure.cause }),
+          ),
+          Effect.andThen(() =>
+            this.#store
+              .updateAgent({ agentId: agent.id, title: persona.name })
+              .pipe(
+                Effect.mapError(
+                  (failure) => new AgentLifecycleFailed({ operation: "set persona title", cause: failure.cause }),
+                ),
+              ),
+          ),
+        ),
+      undefined,
+      sender,
+    );
+  }).bind(this);
 
   readonly #landOnStartingChoice = Effect.fn("AgentService.landOnStartingChoice")(function* (
     this: AgentService,
@@ -7129,8 +7202,19 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
       );
     const goalCommand = welcome || agentSetup || relayed ? null : parseGoalCommand(input.text);
     const localGoal = goalCommand?.kind === "show" || goalCommand?.kind === "clear";
+    const persona =
+      !welcome &&
+      !agentSetup &&
+      !relayed &&
+      !lateAnswer &&
+      !input.taskId &&
+      !input.replyToMessageId &&
+      !input.attachmentDraftIds?.length &&
+      !input.voiceRecordingDraftId
+        ? personaChatRequest(input.text)
+        : undefined;
     const provider = providerForAgent(agent);
-    if (!localGoal)
+    if (!localGoal && !persona)
       yield* this.#providers.ensureProvider(provider).pipe(
         Effect.catchIf(
           (failure) =>
@@ -7150,6 +7234,24 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
     const task = taskId
       ? yield* lifecycleStep("find message task", () => this.#tasks.requireOpen(agent.id, taskId))
       : null;
+    const personaThread = persona
+      ? yield* this.#store
+          .ensureThreadId(agent.id)
+          .pipe(
+            Effect.mapError(
+              (failure) => new AgentLifecycleFailed({ operation: "open persona source chat", cause: failure.cause }),
+            ),
+          )
+      : undefined;
+    const started = persona
+      ? yield* this.#tools
+          .startPersona(persona, agent.id, undefined, idempotencyKey)
+          .pipe(
+            Effect.mapError(
+              (failure) => new AgentLifecycleFailed({ operation: "start persona", cause: failure.cause }),
+            ),
+          )
+      : undefined;
     const receipt = yield* this.#mailbox
       .enqueue({
         sender: { kind: "user" },
@@ -7238,6 +7340,35 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
             Effect.sync(() => this.#emitError("message_preview_failed", failure.cause, agent.id)),
           ),
         );
+    if (started && personaThread) {
+      const message: ConversationMessage = {
+        id: `${delivery.delivery.id}:persona`,
+        author: "system",
+        source: "system",
+        status: "completed",
+        createdAt: new Date().toISOString(),
+        text: sourceText("status.agent.personaStarted", { role: started.name }),
+      };
+      const personaSnapshot = this.#conversation.ensureSnapshot(agent.id, personaThread);
+      personaSnapshot.revision = this.#store.database.persistConversationChanges({
+        agentId: agent.id,
+        threadId: personaThread,
+        activeTurnId: personaSnapshot.activeTurnId,
+        changedMessages: [message],
+        eventType: "persona.started",
+      });
+      personaSnapshot.messages.push(message);
+      yield* this.#mailbox.markStarting(delivery.delivery.id).pipe(
+        Effect.andThen(() => this.#mailbox.markTerminal(delivery.delivery.id, "completed")),
+        Effect.mapError(
+          (failure) => new AgentLifecycleFailed({ operation: "complete persona request", cause: failure.cause }),
+        ),
+      );
+      this.#mailboxSync.syncDeliveryMessage(personaSnapshot, delivery.delivery.id);
+      this.#conversation.emitConversation(personaSnapshot);
+      this.#mailboxSync.emitQueue(agent.id);
+      return receipt;
+    }
     const waitingTurnId = snapshot.activeTurnId;
     const releaseQuestions = Effect.sync(() => {
       if (!targetThreadId) return;

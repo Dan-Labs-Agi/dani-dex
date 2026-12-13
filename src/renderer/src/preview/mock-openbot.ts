@@ -2580,6 +2580,36 @@ export function createMockOpenBot(options: MockOpenBotOptions = {}): MockOpenBot
         };
       },
       listAgentSkills: (agentId) => mockSkills.skills.listInstalled(agentId),
+      listPersonas: async () => [
+        {
+          id: "recruiter",
+          name: "Recruiter",
+          aliases: ["talent acquisition"],
+          description: "Structured interviews and candidate reviews.",
+        },
+        {
+          id: "sdr",
+          name: "SDR",
+          aliases: ["sales development representative"],
+          description: "Prospecting and lead qualification.",
+        },
+      ],
+      startPersona: async (role, serverId) => {
+        const rows = await api.agent.listPersonas(serverId);
+        const persona = rows.find((item) => item.id === role);
+        if (!persona) throw new Error("Invalid preview persona.");
+        const agent = await createMockAgent(
+          {
+            name: persona.name,
+            description: persona.description,
+            initialMessage: persona.description,
+            avatarSeed: role,
+            avatarHue: null,
+          },
+          true,
+        );
+        return { id: agent.id, name: agent.name };
+      },
       installAgentSkill: (input) => mockSkills.skills.install(input),
       uninstallAgentSkill: (input) => mockSkills.skills.uninstall(input),
       setAgentSkillEnabled: (input) => mockSkills.skills.setEnabled(input),

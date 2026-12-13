@@ -75,6 +75,8 @@ const [dismissedUsageLimits, setDismissedUsageLimits] = createStore<Record<strin
 export function ConversationComposer() {
   const {
     agentReady,
+    canTypePersona,
+    canSubmitPersona,
     providerUpdateRequired,
     attachmentAction,
     attachmentBusy,
@@ -233,6 +235,7 @@ export function ConversationComposer() {
   const editorLocked = () =>
     !agentReady() &&
     !(localAgentChat() && props.agentStatus.phase === "blocked") &&
+    !canTypePersona() &&
     !((props.agent || channel) && (props.agentStatus.phase === "starting" || props.agentStatus.phase === "restarting"));
   const queueOwner = () => {
     const target = currentConversationTarget(props);
@@ -513,7 +516,7 @@ export function ConversationComposer() {
         attachmentBusy() ||
         uploadFailed() ||
         submitting() ||
-        ((!agentReady() || Boolean(providerUpdateRequired())) && !localGoalDraft()) ||
+        ((!agentReady() || Boolean(providerUpdateRequired())) && !localGoalDraft() && !canSubmitPersona()) ||
         threadVoiceBusy() ||
         voicePhase() === "preparing" ||
         voicePhase() === "requesting" ||
@@ -851,7 +854,7 @@ export function ConversationComposer() {
               value={currentDraft().text}
               disabled={submitting() || voicePhase() === "transcribing" || editorLocked() || savePending()}
               placeholder={
-                !agentReady()
+                !agentReady() && !canTypePersona()
                   ? props.agentsConnecting
                     ? t("common.connecting")
                     : props.runtime

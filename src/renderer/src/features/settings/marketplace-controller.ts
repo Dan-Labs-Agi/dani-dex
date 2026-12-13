@@ -119,6 +119,7 @@ export interface MarketplaceControllerProps {
   onCreateSkill?: ((agentId: string) => void) | undefined;
   onAgentInstalled?: ((agent: AddedAgent, serverId?: string) => void | Promise<void>) | undefined;
   onTeamInstalled?: ((team: InstallTeamBlueprintResult) => void) | undefined;
+  personaServerId?: string | undefined;
   plugins?: readonly MarketplacePluginDetail[] | undefined;
   pluginServerId?: string | undefined;
   pluginsBlocked?: MarketplaceAppsBlock | undefined;
@@ -1749,6 +1750,18 @@ export function createMarketplaceController(
         props.onTeamInstalled?.(team);
         props.onOpenChange(false);
         return team;
+      };
+    },
+    get personas() {
+      const serverId = props.personaServerId;
+      if (!serverId) return undefined;
+      return {
+        list: () => calls().personas.listPersonas(serverId),
+        start: async (role: string) => {
+          const agent = await calls().personas.startPersona(role, serverId);
+          props.onOpenChange(false);
+          await props.onAgentInstalled?.(agent, serverId === "local" ? undefined : serverId);
+        },
       };
     },
     listAgents: async (query) => {

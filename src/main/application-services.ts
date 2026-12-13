@@ -3297,6 +3297,7 @@ export async function createApplicationServices({
       sharedTables: service,
       marketplaceAgents,
       agentTemplates,
+      personas: service,
       providers: {
         service,
         credentials: providerCredentials,

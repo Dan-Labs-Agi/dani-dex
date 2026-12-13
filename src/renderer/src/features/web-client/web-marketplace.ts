@@ -1,5 +1,6 @@
 import { agentTemplateShareOrigin } from "@openbot/contracts/agent-template-links";
-import type { McpServerConfig, McpTestResult } from "@openbot/contracts/ipc";
+import { decodeHostAddedAgent, type McpServerConfig, type McpTestResult } from "@openbot/contracts/ipc";
+import { AGENT_PERSONAS_ROUTE, decodeAgentPersonasFromHost } from "@openbot/contracts/team-protocol/agent-personas-v1";
 import { sourceText } from "@openbot/i18n";
 import { runTeamEffect } from "@openbot/team-client";
 import { createMarketplaceCatalog } from "@openbot/team-client/marketplace-catalog";
@@ -88,6 +89,10 @@ export function createWebMarketplaceCalls(
       getListing: (id) => runTeamEffect(catalog.agents.getListing(id)),
     },
     shareOrigin: agentTemplateShareOrigin(window.location.origin),
+    personas: {
+      listPersonas: (serverId) => request(serverId)("GET", AGENT_PERSONAS_ROUTE, decodeAgentPersonasFromHost),
+      startPersona: (role, serverId) => request(serverId)("POST", AGENT_PERSONAS_ROUTE, decodeHostAddedAgent, { role }),
+    },
     agentSkills: (serverId) => ({
       listInstalled: async (agentId) =>
         runTeamEffect(listAgentSkills(request(serverId), agentId).pipe(Effect.mapError((error) => error.cause))),

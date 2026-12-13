@@ -372,6 +372,7 @@ import {
   decodeMarketplaceAgentDetail,
   decodeMarketplaceAgentPage,
   decodeNullablePluginCatalog,
+  decodePersonasFromMain,
   decodeSkillDetail,
   decodeSkillDetails,
   decodeSkillPage,
@@ -1431,6 +1432,8 @@ const openbotApi: OpenBotDesktopApi = {
       removeMcpSignInApp: decodeMcpSignInAppState,
     }),
     ...bridgeGroup(IPC_ENDPOINTS.agentAdmin, {
+      listPersonas: decodePersonasFromMain,
+      startPersona: decodeAddedAgent,
       getAgentAdminSettings: decodeAgentAdminSettings,
       getAgentHostSettings: decodeAgentHostSettingsFromMain,
       updateAgentHostSettings: decodeAgentHostSettingsFromMain,

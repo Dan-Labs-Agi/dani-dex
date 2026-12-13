@@ -477,6 +477,7 @@ export interface TeamApiAdmin {
   sharedTables?: Pick<AgentService, "listTables" | "deleteTable">;
   marketplaceAgents?: Pick<AgentMarketplaceService, "install">;
   agentTemplates?: Pick<AgentTemplateService, "install" | "preview" | "publish" | "unpublish">;
+  personas?: Pick<AgentService, "startBuiltInPersona">;
   providers?: TeamApiProviders;
   identity?: TeamApiHostIdentity;
   update?: Pick<RequestedUpdate, "snapshot" | "check" | "start" | "requestWhenIdle" | "cancel" | "changeSettings">;

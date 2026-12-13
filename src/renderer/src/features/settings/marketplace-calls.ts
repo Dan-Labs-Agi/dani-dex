@@ -24,6 +24,7 @@ export interface MarketplaceCalls {
         installTeamBlueprint: (input: InstallTeamBlueprintInput) => Promise<InstallTeamBlueprintResult>;
       }
     | undefined;
+  personas: Pick<SkillsPort["agent"], "listPersonas" | "startPersona">;
   agentSkills: (hostServerId?: string) => AgentSkillCalls;
   mcp: Pick<
     SkillsPort["agent"],
@@ -69,6 +70,7 @@ export function desktopMarketplaceCalls(): MarketplaceCalls {
     pluginCatalog: () => port.skills.pluginCatalog(),
     agents: port.marketplaceAgents,
     teamBlueprints: appPort().teamBlueprints,
+    personas: port.agent,
     agentSkills: agentSkillCalls,
     mcp: port.agent,
     mcpAccess: {

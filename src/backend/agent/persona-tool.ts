@@ -6,6 +6,10 @@ import type { Persona } from "./persona-definition";
 import { PERSONAS } from "./persona-registry";
 import { ToolOperationFailed, toToolOperationFailed } from "./tools/tool-operation";
 
+export function personaListings() {
+  return PERSONAS.map(({ id, name, aliases, description }) => ({ id, name, aliases, description }));
+}
+
 export function personaCatalog() {
   return PERSONAS.map(({ id, name, aliases, description, modelRoute, skill, tools }) => ({
     id,

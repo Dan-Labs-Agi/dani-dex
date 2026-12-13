@@ -12,6 +12,8 @@ export interface SkillsPort {
   agent: Pick<
     OpenBotDesktopApi["agent"],
     | "addMarketplaceAgent"
+    | "listPersonas"
+    | "startPersona"
     | "cancelMcpSignIn"
     | "completeMcpSignInRelay"
     | "copyMcpSignInLink"

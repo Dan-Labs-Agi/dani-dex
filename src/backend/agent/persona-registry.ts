@@ -1,4 +1,5 @@
 import type { AgentModelOption } from "@openbot/contracts/ipc";
+import { requestedPersonaRole } from "@openbot/contracts/team-protocol/agent-personas-v1";
 import { BUSINESS_PERSONAS } from "./persona-business-catalog";
 import { COMMERCIAL_PERSONAS } from "./persona-commercial-catalog";
 import { CORPORATE_PERSONAS } from "./persona-corporate-catalog";
@@ -134,8 +135,8 @@ export function resolvePersona(request: string, personas: readonly Persona[] = P
 }
 
 export function personaChatRequest(text: string): Persona | undefined {
-  const match = /^give me (?:the |an? )?([a-z][a-z &-]{0,119})[.!?]*$/iu.exec(text.trim());
-  return match?.[1] ? resolvePersona(match[1]) : undefined;
+  const role = requestedPersonaRole(text);
+  return role ? resolvePersona(role) : undefined;
 }
 
 export function personaModel(

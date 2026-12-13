@@ -72,6 +72,10 @@ import {
 } from "@openbot/contracts/ipc";
 import { decodeRecord, guardedDecoder, guardedListDecoder } from "@openbot/contracts/ipc-decoding";
 import { isBoolean, isDynamicRecord, isNumber, isString } from "@openbot/contracts/runtime-values";
+import {
+  type AgentPersonaListing,
+  decodeAgentPersonasFromHost,
+} from "@openbot/contracts/team-protocol/agent-personas-v1";
 import { isAgentThreadBranchLinks } from "@openbot/contracts/team-protocol/agent-thread-branches-v1";
 import { isAgentThreadQueues } from "@openbot/contracts/team-protocol/agent-thread-queue-v1";
 import { isAgentThreadRequests } from "@openbot/contracts/team-protocol/agent-thread-requests-v1";
@@ -260,6 +264,10 @@ export function decodeAgentSummaries(value: unknown): ClientAgentSummary[] {
 
 export function decodeInstalledSkillsFromHost(value: unknown): InstalledSkill[] {
   return decodeInstalledSkills(value);
+}
+
+export function decodePersonasFromHost(value: unknown): AgentPersonaListing[] {
+  return decodeAgentPersonasFromHost(value);
 }
 
 export function decodeGithubSkillSourceFromHost(value: unknown): GithubSkillSource {

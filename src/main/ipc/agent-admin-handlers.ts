@@ -62,6 +62,7 @@ import {
 } from "@openbot/contracts/team-protocol/agent-host-settings-v1";
 import { AGENT_INSTALL_CAPABILITY, AGENT_INSTALL_ROUTES } from "@openbot/contracts/team-protocol/agent-install-v1";
 import { AGENT_NEW_CHAT_CAPABILITY, AGENT_NEW_CHAT_ROUTES } from "@openbot/contracts/team-protocol/agent-new-chat-v1";
+import { AGENT_PERSONAS_CAPABILITY, AGENT_PERSONAS_ROUTE } from "@openbot/contracts/team-protocol/agent-personas-v1";
 import {
   AGENT_PLAN_CARD_CAPABILITY,
   AGENT_PLAN_CARD_ROUTES,
@@ -86,6 +87,8 @@ import { GITHUB_SKILLS_CAPABILITY, GITHUB_SKILLS_ROUTES } from "@openbot/contrac
 import { SKILLS_ADMIN_CAPABILITY, SKILLS_ADMIN_ROUTES } from "@openbot/contracts/team-protocol/skills-admin-v1";
 import { sourceText } from "@openbot/i18n/source";
 import type { Effect } from "effect";
+import type { AgentService } from "../../backend/agent/agent-service";
+import { personaListings } from "../../backend/agent/persona-tool";
 import { runCauseEffect } from "../../backend/effect-boundary";
 import type { AgentAdminSettingsService } from "../agent-admin-settings";
 import type { AgentDefaultsSettingsService } from "../agent-defaults-settings";
@@ -96,6 +99,7 @@ import type { BrowserProfileService } from "../browser/browser-profile-service";
 import {
   decodeAgentHostSettingsFromHost,
   decodeGithubSkillSourceFromHost,
+  decodePersonasFromHost,
   decodeRemoteAgentFastModeSettings,
   decodeRemoteAgentNewChatSettings,
 } from "../remote-servers/remote-agent-decoding";
@@ -127,6 +131,7 @@ interface AgentAdminRemoteServers {
 }
 
 interface AgentAdminIpcDependencies {
+  service: Pick<AgentService, "startBuiltInPersona">;
   settings: AgentAdminSettingsService;
   hostSettings: AgentHostSettingsService;
   defaultsSettings: AgentDefaultsSettingsService;
@@ -144,6 +149,7 @@ function decodeRemoteInstalledSkill(value: unknown): InstalledSkill {
 }
 
 export function agentAdminIpcHandlers({
+  service,
   settings,
   hostSettings,
   defaultsSettings,
@@ -184,6 +190,27 @@ export function agentAdminIpcHandlers({
 
   return {
     agentAdmin: {
+      listPersonas: scopedQueryHandler({
+        local: personaListings,
+        remote: (serverId) => {
+          if (!remoteServers.supportsCapability(serverId, AGENT_PERSONAS_CAPABILITY))
+            throw new Error(sourceText("error.agent.personaHostTooOld"));
+          return runCauseEffect(remoteServers.request(serverId, AGENT_PERSONAS_ROUTE, decodePersonasFromHost));
+        },
+      }),
+      startPersona: scopedHandler((value) => requireString(value, "role", 120), {
+        local: async (role) => addedAgent({ agent: await runCauseEffect(service.startBuiltInPersona(role)) }),
+        remote: (role, serverId) => {
+          if (!remoteServers.supportsCapability(serverId, AGENT_PERSONAS_CAPABILITY))
+            throw new Error(sourceText("error.agent.personaHostTooOld"));
+          return runCauseEffect(
+            remoteServers.request(serverId, AGENT_PERSONAS_ROUTE, decodeHostAddedAgent, {
+              method: "POST",
+              body: { role },
+            }),
+          );
+        },
+      }),
       getAgentHostSettings: scopedHandler((value) => requireString(value, "agentId"), {
         local: (agentId) => hostSettings.read(agentId),
         remote: (agentId, serverId) => remoteHostSettings(serverId, AGENT_HOST_SETTINGS_ROUTES.settings, { agentId }),

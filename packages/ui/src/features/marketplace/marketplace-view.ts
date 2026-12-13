@@ -30,13 +30,14 @@ export type SkillGroup = "yours" | SkillCategory;
 
 export type SkillSource = "verified" | "public";
 
-export type MarketplaceTab = "apps" | "agents" | "teams" | "skills";
+export type MarketplaceTab = "apps" | "agents" | "teams" | "personas" | "skills";
 
-export const MARKETPLACE_TABS: readonly MarketplaceTab[] = ["apps", "agents", "teams", "skills"];
+export const MARKETPLACE_TABS: readonly MarketplaceTab[] = ["apps", "agents", "teams", "personas", "skills"];
 
 export const MARKETPLACE_TAB_LABEL = {
   agents: "marketplace.tab.agents",
   apps: "marketplace.tab.apps",
+  personas: "marketplace.tab.personas",
   skills: "marketplace.tab.skills",
   teams: "marketplace.tab.teams",
 } as const satisfies Record<MarketplaceTab, string>;

@@ -1,9 +1,11 @@
 import { randomUUID } from "node:crypto";
 import { isDynamicRecord } from "@openbot/contracts/runtime-values";
 import { AGENT_INSTALL_CAPABILITY, AGENT_INSTALL_ROUTES } from "@openbot/contracts/team-protocol/agent-install-v1";
+import { AGENT_PERSONAS_CAPABILITY, AGENT_PERSONAS_ROUTE } from "@openbot/contracts/team-protocol/agent-personas-v1";
 import { AGENT_UPDATE_CAPABILITY, AGENT_UPDATE_ROUTES } from "@openbot/contracts/team-protocol/agent-update-v1";
 import { sourceText } from "@openbot/i18n/source";
 import type { Effect } from "effect";
+import { personaListings } from "../../../backend/agent/persona-tool";
 import { runCauseEffect } from "../../../backend/effect-boundary";
 import type { AgentMarketplaceFailure } from "../../agent-marketplace-service";
 import type { AgentTemplateFailure } from "../../agent-template-service";
@@ -12,7 +14,7 @@ import { parseInstallMarketplaceAgent } from "../../ipc/app-inputs";
 import type { TeamApiAdmin } from "../dependencies";
 import { HttpError } from "../http-error";
 import type { RouteOutcome, TeamApiRequestContext } from "../request-context";
-import { readJson, requireAdmin, requireVisibleBodyAgent } from "../request-helpers";
+import { memberSender, readJson, requireAdmin, requireVisibleBodyAgent } from "../request-helpers";
 
 export async function routeAgentInstall(
   context: TeamApiRequestContext,
@@ -21,6 +23,24 @@ export async function routeAgentInstall(
   newAgentHidden: () => boolean,
 ): Promise<RouteOutcome> {
   const { method, url, capabilities, member, request, json } = context;
+  if (url.pathname === AGENT_PERSONAS_ROUTE && (method === "GET" || method === "POST")) {
+    const personas = admin?.personas;
+    if (!personas || !capabilities.has(AGENT_PERSONAS_CAPABILITY))
+      throw new HttpError(400, sourceText("error.agent.personaHostTooOld"));
+    requireAdmin(member);
+    if (method === "GET") return json(200, personaListings());
+    const body = await readJson(request);
+    const role = isDynamicRecord(body) ? body.role : undefined;
+    if (typeof role !== "string" || !role.trim() || role.length > 120)
+      throw new HttpError(400, "Invalid persona role.");
+    try {
+      const agent = await runCauseEffect(personas.startBuiltInPersona(role, memberSender(member)));
+      return json(200, { agentId: agent.id, name: agent.name });
+    } catch (error) {
+      if (error instanceof Error) throw new HttpError(409, error.message);
+      throw error;
+    }
+  }
   const marketplace = method === "POST" && url.pathname === AGENT_INSTALL_ROUTES.marketplace;
   const template = method === "POST" && url.pathname === AGENT_INSTALL_ROUTES.template;
   const update = method === "POST" && url.pathname === AGENT_UPDATE_ROUTES.marketplace;
