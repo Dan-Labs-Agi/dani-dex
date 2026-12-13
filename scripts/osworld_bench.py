@@ -1,0 +1,440 @@
+import argparse
+import base64
+import hashlib
+import json
+import logging
+import math
+import os
+import re
+import subprocess
+import sys
+import time
+from contextlib import redirect_stdout
+from dataclasses import dataclass
+from pathlib import Path
+from urllib.error import HTTPError, URLError
+from urllib.parse import urlsplit
+from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
+
+REVISION = "10f830d8af0557c72c4a43b7a8a9e49fce09e3cd"
+MANIFEST = "evaluation_examples/test_all.json"
+SCREEN = (1280, 720)
+MODEL_TIMEOUT = 55
+MODEL_1_TIMEOUT = 120
+DEFAULT_STEPS = 15
+MAX_CONSECUTIVE_INVALID_ACTIONS = 3
+PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
+TASK_ID = re.compile(r"[a-z_]+/[0-9a-f-]{36}")
+BACKEND_ID = re.compile(r"[a-zA-Z0-9][a-zA-Z0-9._:/-]{0,127}")
+KEY = re.compile(
+    r"[a-z0-9]|f(?:[1-9]|1[0-2])|ctrl|alt|shift|win|enter|return|tab|esc|escape|"
+    r"space|backspace|delete|home|end|pageup|pagedown|up|down|left|right|"
+    r"volumeup|volumedown|volumemute"
+)
+PROMPT = (
+    "You operate a Linux desktop in a benchmark guest. Do exactly what the task asks. "
+    "Verify the result from the screenshot; do not claim success you did not see. "
+    "Return exactly one JSON object with action_type and parameters. Use screenshot pixel coordinates. "
+    "Actions: CLICK, DOUBLE_CLICK, RIGHT_CLICK, MOVE_TO, DRAG_TO with x and y; "
+    "SCROLL with integer dx and/or dy (dy positive is up); "
+    "PRESS with key; HOTKEY with keys (e.g. ctrl, shift, s); TYPING with printable ASCII text; "
+    "WAIT if the guest is busy, DONE once verified, or FAIL if the task is impossible. "
+    "WAIT, DONE and FAIL have empty parameters. Do not return code or Markdown."
+)
+
+
+class BenchError(Exception):
+    pass
+
+
+class InvalidAction(BenchError):
+    pass
+
+
+def action(kind, **parameters):
+    return {"action_type": kind, "parameters": parameters}
+
+
+def parse_action(content):
+    if isinstance(content, str):
+        content = content.strip()
+        fence = re.fullmatch(r"```(?:json)?\s*(.*?)\s*```", content, re.DOTALL | re.IGNORECASE)
+        if fence:
+            content = fence[1]
+    try:
+        value = json.loads(content)
+    except (TypeError, ValueError):
+        return None
+    if isinstance(value, dict) and isinstance(value.get("action_type"), str):
+        kind = value.pop("action_type").upper()
+        parameters = value["parameters"] if set(value) == {"parameters"} else value
+        if isinstance(parameters, dict):
+            if isinstance(parameters.get("key"), str):
+                parameters["key"] = parameters["key"].lower()
+            if isinstance(parameters.get("keys"), list):
+                parameters["keys"] = [key.lower() if isinstance(key, str) else key for key in parameters["keys"]]
+        return {"action_type": kind, "parameters": parameters}
+    return value
+
+
+def parse_model_1_action(content, screenshot):
+    value = parse_action(content)
+    if value is None and isinstance(content, str):
+        suffix = re.fullmatch(
+            r"[^{}`]*\n((?:```json\s*\{.*?\}\s*```|\{.*\}))\s*", content, re.DOTALL | re.IGNORECASE,
+        )
+        click = re.fullmatch(
+            r"\s*<action>\s*(CLICK|DOUBLE_CLICK|RIGHT_CLICK|MOVE_TO|DRAG_TO)\s*"
+            r"<parameter=x>\s*([01](?:\.\d+)?)\s*</parameter>\s*"
+            r"<parameter=y>\s*([01](?:\.\d+)?)\s*</parameter>\s*</action>\s*(?:</tool_call>\s*)?",
+            content,
+        )
+        if suffix:
+            value = parse_action(suffix[1])
+        elif click:
+            value = action(click[1], x=float(click[2]), y=float(click[3]))
+    kind = value.get("action_type") if isinstance(value, dict) else None
+    if isinstance(kind, str) and kind in {"CLICK", "DOUBLE_CLICK", "RIGHT_CLICK", "MOVE_TO", "DRAG_TO"}:
+        parameters = value["parameters"]
+        if isinstance(parameters, dict) and set(parameters) == {"x", "y"} and all(
+            type(v) is float and 0 <= v <= 1 for v in parameters.values()
+        ):
+            width, height = screenshot_size(screenshot)
+            return action(kind, x=round(parameters["x"] * (width - 1)), y=round(parameters["y"] * (height - 1)))
+    return value
+
+
+def validate_action(value, width, height):
+    if not isinstance(value, dict) or set(value) != {"action_type", "parameters"}:
+        raise InvalidAction("Return one JSON object with action_type and parameters.")
+    kind, p = value["action_type"], value["parameters"]
+    if not isinstance(kind, str) or not isinstance(p, dict):
+        raise InvalidAction("Use a string for action_type and a JSON object for parameters.")
+    if kind in {"CLICK", "DOUBLE_CLICK", "RIGHT_CLICK", "MOVE_TO", "DRAG_TO"}:
+        valid = set(p) == {"x", "y"} and all(
+            type(p[k]) is int and 0 <= p[k] < bound for k, bound in (("x", width), ("y", height))
+        )
+    elif kind == "SCROLL":
+        valid = bool(p) and set(p) <= {"dx", "dy"} and all(
+            type(v) is int and -50 <= v <= 50 for v in p.values()
+        ) and any(p.values())
+    elif kind == "TYPING":
+        valid = set(p) == {"text"} and isinstance(p["text"], str) and re.fullmatch(r"[ -~]{1,2000}", p["text"])
+    elif kind == "PRESS":
+        valid = set(p) == {"key"} and isinstance(p["key"], str) and KEY.fullmatch(p["key"])
+    elif kind == "HOTKEY":
+        valid = set(p) == {"keys"} and isinstance(p["keys"], list) and 2 <= len(p["keys"]) <= 4 and all(
+            isinstance(k, str) and KEY.fullmatch(k) for k in p["keys"]
+        )
+    else:
+        valid = kind in {"WAIT", "DONE", "FAIL"} and not p
+    if not valid:
+        raise InvalidAction("Use an allowed action and its listed parameters. Keep coordinates inside the screenshot.")
+    return value
+
+
+def screenshot_size(image):
+    if not isinstance(image, bytes) or len(image) < 24 or not image.startswith(PNG_SIGNATURE) or image[12:16] != b"IHDR":
+        raise BenchError("OSWorld did not return a guest PNG screenshot.")
+    return int.from_bytes(image[16:20], "big"), int.from_bytes(image[20:24], "big")
+
+
+def image_request(model, instruction, screenshot, history):
+    encoded = base64.b64encode(screenshot).decode("ascii")
+    return {
+        "model": model,
+        "stream": False,
+        "messages": [
+            {"role": "system", "content": PROMPT},
+            {"role": "user", "content": [
+                {"type": "text", "text": f"Task: {instruction}\nPrevious actions and feedback: {', '.join(history) or 'none'}"},
+                {"type": "image_url", "image_url": {"url": f"data:image/png;base64,{encoded}"}},
+            ]},
+        ],
+    }
+
+
+class NoRedirect(HTTPRedirectHandler):
+    def redirect_request(self, *_args, **_kwargs):
+        return None
+
+
+class ModelUnavailable(BenchError):
+    def __init__(self, message, retryable=False):
+        super().__init__(message)
+        self.retryable = retryable
+
+
+@dataclass
+class LiveModel:
+    label: str
+    base_url: str
+    api_keys: tuple[str, ...]
+    model_id: str
+
+    def predict(self, _task, step, instruction, screenshot, history):
+        payload = json.dumps(image_request(self.model_id, instruction, screenshot, history)).encode()
+        deadline = time.monotonic() + (MODEL_1_TIMEOUT if self.label == "1" else MODEL_TIMEOUT)
+        for index, key in enumerate(self.api_keys):
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise BenchError(f"Model {self.label} timed out; check backend availability and quota.")
+            try:
+                content, backend = self.complete(payload, key, step, index + 1, remaining)
+                if self.label == "1":
+                    return parse_model_1_action(content, screenshot), backend
+                return parse_action(content), backend
+            except ModelUnavailable as error:
+                if not error.retryable or index + 1 == len(self.api_keys):
+                    raise
+        raise BenchError(f"Model {self.label} has no configured client key.")
+
+    def complete(self, payload, key, step, account, timeout):
+        request = Request(
+            self.base_url + "/chat/completions",
+            payload,
+            {"Authorization": f"Bearer {key}", "Content-Type": "application/json"},
+        )
+        opener = build_opener(ProxyHandler({}), NoRedirect()) if self.label == "1" else build_opener(NoRedirect())
+        try:
+            with opener.open(request, timeout=timeout) as reply:
+                body = json.loads(reply.read(1_000_001))
+                served = reply.headers.get("x-dani-free-model")
+        except HTTPError as e:
+            with e:
+                quota = e.code in {402, 429} or b"usage limit" in e.read(65536).lower()
+            reason = (
+                "quota exhausted or rate limited" if quota else
+                "credentials rejected" if e.code in {401, 403} else
+                f"endpoint returned HTTP {e.code}"
+            )
+            retryable = e.code in {401, 402, 403, 429} or 500 <= e.code <= 599
+            raise ModelUnavailable(f"Model {self.label} unavailable: {reason}.", retryable) from None
+        except TimeoutError:
+            raise BenchError(f"Model {self.label} timed out; check backend availability and quota.") from None
+        except URLError:
+            raise BenchError(f"Model {self.label} endpoint is unreachable; check its URL and runtime.") from None
+        except ValueError:
+            raise BenchError(f"Model {self.label} returned an invalid completion.") from None
+
+        try:
+            content = body["choices"][0]["message"]["content"]
+            response_model = served or body.get("model")
+            backend = (
+                response_model if isinstance(response_model, str) and BACKEND_ID.fullmatch(response_model)
+                and response_model != "dani-free-auto"
+                and not any(secret in response_model for secret in self.api_keys)
+                else None
+            )
+            if self.label == "2":
+                backend = f"account-{account}/{backend}" if backend else f"account-{account}"
+        except (KeyError, IndexError, TypeError):
+            raise BenchError(f"Model {self.label} returned an invalid completion at step {step}.") from None
+        return content, backend
+
+
+def live_model(label, env):
+    if label == "1":
+        key_path = Path(env.get("OSWORLD_MODEL_1_KEY_FILE", "~/.config/dani-free/api-key")).expanduser()
+        try:
+            key = key_path.read_text().strip()
+        except OSError:
+            key = ""
+        if not key:
+            raise BenchError("Model 1 unavailable: start Dani Free and set OSWORLD_MODEL_1_KEY_FILE to its client key file.")
+        url = env.get("OSWORLD_MODEL_1_URL", "http://127.0.0.1:4190/v1").strip()
+        model = env.get("OSWORLD_MODEL_1_ID", "dani-free-auto").strip() or "dani-free-auto"
+        keys = (key,)
+    else:
+        url, model = (
+            env.get("OSWORLD_MODEL_2_" + name, "").strip() for name in ("URL", "ID")
+        )
+        numbered = [env.get(f"OSWORLD_MODEL_2_KEY_{i}", "").strip() for i in range(1, 6)]
+        numbered[0] = numbered[0] or env.get("OSWORLD_MODEL_2_KEY", "").strip()
+        keys = tuple(dict.fromkeys(key for key in numbered if key))
+        if not (url and keys and model):
+            raise BenchError(
+                "Model 2 unavailable: set OSWORLD_MODEL_2_URL, OSWORLD_MODEL_2_ID and at least one "
+                "of OSWORLD_MODEL_2_KEY_1 through OSWORLD_MODEL_2_KEY_5."
+            )
+    parts = urlsplit(url)
+    local = parts.hostname in {"127.0.0.1", "::1", "localhost"}
+    if (
+        not parts.hostname or parts.username is not None or parts.password is not None or parts.query or parts.fragment
+        or parts.scheme not in {"http", "https"} or (parts.scheme == "http" and not local)
+        or (label == "1" and not local)
+    ):
+        raise BenchError(f"Model {label} URL must use a permitted endpoint without embedded credentials.")
+    return LiveModel(label, url.rstrip("/"), keys, model)
+
+
+class ReplayModel:
+    label = "smoke"
+
+    def __init__(self, actions):
+        self.actions = actions
+
+    def predict(self, task, step, _instruction, _screenshot, _history):
+        try:
+            return self.actions[task][step - 1], "deterministic-replay"
+        except (KeyError, IndexError):
+            raise BenchError("The smoke replay has no action for this step.") from None
+
+
+def terminal_replay(command):
+    return [
+        action("HOTKEY", keys=["ctrl", "alt", "t"]),
+        action("TYPING", text=command),
+        action("PRESS", key="enter"),
+        action("DONE"),
+    ]
+
+
+REPLAY = {
+    "os/e0df059f-28a6-4169-924f-b9623e7184cc": terminal_replay(
+        "mv ~/Desktop/todo_list_Jan_1 ~/Desktop/todo_list_Jan_2"
+    ),
+    "os/bedcedc4-4d72-425e-ad62-21960b11fe0d": terminal_replay(
+        "gsettings set org.gnome.settings-daemon.plugins.power idle-dim false"
+    ),
+    "os/a4d98375-215b-4a4d-aee9-3d4370fccc41": terminal_replay(
+        "gsettings set org.gnome.desktop.screensaver lock-enabled true"
+    ),
+}
+
+
+def load_tasks(root, selected):
+    manifest = json.loads((root / MANIFEST).read_text())
+    rows = []
+    for task in dict.fromkeys(selected):
+        if not TASK_ID.fullmatch(task):
+            raise BenchError("Use a task selector in domain/UUID format.")
+        domain, task_id = task.split("/")
+        if task_id not in manifest.get(domain, []):
+            raise BenchError(f"Task {task} is not in the pinned OSWorld-Verified manifest.")
+        rows.append((task, json.loads((root / "evaluation_examples/examples" / (task + ".json")).read_text())))
+    return rows
+
+
+def run_task(env, model, task, spec, max_steps, trajectory):
+    observation = env.reset(task_config=spec)
+    history = []
+    consecutive_invalid_actions = 0
+    outcome = "step_limit"
+    for step in range(1, max_steps + 1):
+        screenshot = observation["screenshot"]
+        width, height = screenshot_size(screenshot)
+        start = time.monotonic()
+        entry = {
+            "task": task, "step": step, "model": model.label, "effective_backend": None,
+            "screenshot_sha256": hashlib.sha256(screenshot).hexdigest(),
+        }
+        try:
+            raw_action, entry["effective_backend"] = model.predict(task, step, spec["instruction"], screenshot, history)
+            chosen = validate_action(raw_action, width, height)
+            kind = chosen["action_type"]
+            entry["action"] = kind
+            observation, _, done, _ = env.step(chosen)
+            history.append(kind if kind == "TYPING" else json.dumps(chosen, separators=(",", ":")))
+            entry["status"] = "executed"
+        except InvalidAction as error:
+            consecutive_invalid_actions += 1
+            history.append(f"Step {step} rejected and not executed: {error}")
+            entry["status"] = "invalid_action"
+        except Exception:
+            entry["status"] = "error"
+            raise
+        finally:
+            entry["elapsed_ms"] = round((time.monotonic() - start) * 1000)
+            print(json.dumps(entry), file=trajectory, flush=True)
+        if entry["status"] == "invalid_action":
+            print(f"{model.label} {task} step {step}: invalid action", flush=True)
+            if consecutive_invalid_actions == MAX_CONSECUTIVE_INVALID_ACTIONS:
+                outcome = "invalid_action"
+                break
+            continue
+        consecutive_invalid_actions = 0
+        print(f"{model.label} {task} step {step}: {kind}", flush=True)
+        if done:
+            outcome = kind.lower()
+            break
+    with open(os.devnull, "w", encoding="utf-8") as quiet, redirect_stdout(quiet):
+        score = float(env.evaluate())
+    if not math.isfinite(score) or not 0 <= score <= 1:
+        raise BenchError("OSWorld returned an invalid evaluator score.")
+    return {"task": task, "score": score, "steps": step, "outcome": outcome}
+
+
+def run(args, model):
+    root = args.osworld.resolve()
+    rev = subprocess.run(
+        ["git", "-C", str(root), "rev-parse", "HEAD"], capture_output=True, text=True, check=False,
+    )
+    if rev.returncode or rev.stdout.strip() != REVISION:
+        raise BenchError(f"Check out OSWorld at {REVISION}.")
+    tasks = load_tasks(root, args.task or REPLAY)
+    if model.label == "smoke" and any(task not in REPLAY for task, _ in tasks):
+        raise BenchError("The smoke replay supports only the three built-in tasks.")
+    output = args.output.resolve()
+    if output.exists():
+        raise BenchError("Choose a new output directory to preserve existing results.")
+    output.mkdir(parents=True, mode=0o700)
+    sys.path.insert(0, str(root))
+    os.chdir(root)
+    logging.disable(logging.CRITICAL)
+    try:
+        from desktop_env.desktop_env import DesktopEnv
+    except ImportError:
+        raise BenchError("Install the pinned OSWorld requirements in the Python environment that runs this command.") from None
+
+    report = {
+        "mode": "smoke" if model.label == "smoke" else "model",
+        "model": None if model.label == "smoke" else model.label,
+        "osworld_revision": REVISION, "manifest": MANIFEST, "provider": "docker",
+        "action_space": "computer_13", "observation": "screenshot", "max_steps": args.max_steps,
+        "status": "incomplete", "score": None, "tasks": [],
+    }
+    env = None
+    stage = "start the OSWorld Docker guest"
+    try:
+        env = DesktopEnv(provider_name="docker", headless=True, action_space="computer_13",
+                         require_a11y_tree=False, screen_size=SCREEN)
+        with (output / "trajectory.jsonl").open("x", encoding="utf-8") as events:
+            for task, spec in tasks:
+                stage = f"run or evaluate OSWorld task {task}"
+                report["tasks"].append(run_task(env, model, task, spec, args.max_steps, events))
+        report["score"] = sum(row["score"] for row in report["tasks"]) / len(tasks)
+        report["status"] = "complete"
+    except BenchError:
+        raise
+    except Exception as exc:
+        raise BenchError(f"Could not {stage} ({type(exc).__name__}).") from None
+    finally:
+        (output / "score.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+        if env is not None:
+            env.close()
+    print(f"{model.label}: {report['score']:.1%} mean official evaluator score over {len(tasks)} tasks.")
+    print("See score.json and local trajectory.jsonl in the output directory.")
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Run the Dani computer-use benchmark on OSWorld-Verified.")
+    modes = parser.add_mutually_exclusive_group(required=True)
+    modes.add_argument("--model", choices=["1", "2"])
+    modes.add_argument("--smoke", action="store_true", help="Run the deterministic replay, not a model.")
+    parser.add_argument("--osworld", type=Path, required=True)
+    parser.add_argument("--task", action="append", metavar="DOMAIN/UUID")
+    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--max-steps", type=int, default=DEFAULT_STEPS)
+    args = parser.parse_args()
+    if not 1 <= args.max_steps <= 100:
+        parser.error("--max-steps must be between 1 and 100.")
+    try:
+        run(args, ReplayModel(REPLAY) if args.smoke else live_model(args.model, os.environ))
+    except (BenchError, OSError, ValueError) as e:
+        message = str(e) if isinstance(e, BenchError) else f"Could not read the benchmark configuration ({type(e).__name__})."
+        parser.exit(1, f"{message}\n")
+
+
+if __name__ == "__main__":
+    main()
