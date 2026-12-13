@@ -1,5 +1,7 @@
 # dani-dex team launch catalog
 
+Version v29 adds 18 original recruiting and people operations Skills to the v8 catalog. They cover hiring from role intake through offers, and employee operations from onboarding through offboarding.
+
 Version v28 adds 18 original finance and operations Skills for bookkeeping, close, cash planning, budgeting, invoicing, collections, pricing, investor and board reporting, procurement, and documented handoffs. They draft work from authorized records or supplied exports and leave payments, postings, external messages and approvals to the responsible owner.
 
 Version v27 adds 12 post-sale revenue, Customer Success, Account Management, and RevOps Skills (sales-to-CS handoff, 30/60/90 onboarding, account health scoring, executive EBR/QBR, churn prevention and save plans, customer advocacy and case studies, strategic account planning, expansion and cross-sell, customer escalations, CRM pipeline architecture, territory/quota/comp, and win-loss/funnel audits), bringing the full B2B revenue suite to 40 handcrafted Skills. Version v21 expands the B2B sales suite with 16 more handcrafted Skills (sales knowledge base setup, competitive battlecards, cold calling, email deliverability, inbound speed-to-lead, post-call executive follow-up, champion enablement, proposals and SOWs, ROI business cases, enterprise procurement and RFPs, pipeline review and forecasting, call coaching audits, closed-lost revival, founder-led sales, referrals and warm intros, and renewals/expansion), bringing the end-to-end founder sales suite to 28 Skills. Version v11 adds 12 handcrafted B2B sales Skills (prospecting, signal hooks, BANT/MEDDPICC qualification, account navigation, cold email sequences, LinkedIn outreach, startup selling, offer and closing, objection handling, discovery calls, demos, and deal negotiation/MAP) to the catalog. Version v8 added seven GTM Skills to the v7 set of 103 Skills and 28 Agents: market research, buyer selection, evidence-backed messaging, test design, and three outreach plays.
@@ -326,6 +328,24 @@ Do not use the separate `skills:seed`, `agents:seed`, or `dev:seed` demo scripts
 | [revops-crm-architecture-and-stages](skills/revops-crm-architecture-and-stages/SKILL.md) | productivity | openbot |
 | [revops-territory-quota-and-comp](skills/revops-territory-quota-and-comp/SKILL.md) | research | openbot |
 | [revops-win-loss-and-funnel-audit](skills/revops-win-loss-and-funnel-audit/SKILL.md) | research | openbot |
+| [role-intake](skills/role-intake/SKILL.md) | productivity | openbot |
+| [job-post-draft](skills/job-post-draft/SKILL.md) | documents | openbot |
+| [candidate-sourcing-search](skills/candidate-sourcing-search/SKILL.md) | research | openbot |
+| [candidate-outreach-sequence](skills/candidate-outreach-sequence/SKILL.md) | productivity | openbot |
+| [recruiter-phone-screen](skills/recruiter-phone-screen/SKILL.md) | productivity | openbot |
+| [interview-loop-design](skills/interview-loop-design/SKILL.md) | productivity | openbot |
+| [scorecard-evidence-audit](skills/scorecard-evidence-audit/SKILL.md) | other | openbot |
+| [employment-reference-check](skills/employment-reference-check/SKILL.md) | productivity | openbot |
+| [offer-negotiation-plan](skills/offer-negotiation-plan/SKILL.md) | documents | openbot |
+| [candidate-status-messages](skills/candidate-status-messages/SKILL.md) | documents | openbot |
+| [onboarding-30-60-90](skills/onboarding-30-60-90/SKILL.md) | productivity | openbot |
+| [performance-review-draft](skills/performance-review-draft/SKILL.md) | documents | openbot |
+| [performance-improvement-plan](skills/performance-improvement-plan/SKILL.md) | documents | openbot |
+| [hr-policy-handbook](skills/hr-policy-handbook/SKILL.md) | documents | openbot |
+| [compensation-band-review](skills/compensation-band-review/SKILL.md) | data-analytics | openbot |
+| [exit-interview](skills/exit-interview/SKILL.md) | productivity | openbot |
+| [employee-offboarding](skills/employee-offboarding/SKILL.md) | productivity | openbot |
+| [recruiting-funnel-review](skills/recruiting-funnel-review/SKILL.md) | data-analytics | openbot |
 | `pstack`, with the 58 skills `pstack-<name>` of [bundles/pstack/skills](bundles/pstack/skills) | coding | cursor |
 
 ★ Featured on first publication. Existing Featured settings are preserved on reruns.
