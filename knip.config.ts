@@ -87,6 +87,7 @@ const config: KnipConfig = {
     },
     "apps/dani-account": {
       entry: ["scripts/*.ts"],
+      vitest: { entry: ["src/**/*.test.ts"] },
     },
     "apps/browser-extension": {
       entry: ["src/x-content.ts"],
