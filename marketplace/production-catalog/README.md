@@ -1,5 +1,7 @@
 # dani-dex team launch catalog
 
+Version v21 expands the B2B sales suite with 16 more handcrafted Skills (sales knowledge base setup, competitive battlecards, cold calling, email deliverability, inbound speed-to-lead, post-call executive follow-up, champion enablement, proposals and SOWs, ROI business cases, enterprise procurement and RFPs, pipeline review and forecasting, call coaching audits, closed-lost revival, founder-led sales, referrals and warm intros, and renewals/expansion), bringing the end-to-end founder sales suite to 28 Skills. Version v11 adds 12 handcrafted B2B sales Skills (prospecting, signal hooks, BANT/MEDDPICC qualification, account navigation, cold email sequences, LinkedIn outreach, startup selling, offer and closing, objection handling, discovery calls, demos, and deal negotiation/MAP) to the catalog. Version v8 added seven GTM Skills to the v7 set of 103 Skills and 28 Agents: market research, buyer selection, evidence-backed messaging, test design, and three outreach plays.
+
 Version v19 adds 30 marketing Skills to the 17 introduced in v10.
 
 Version v12 adds ten handcrafted fundraising Skills to the v8 set: raise readiness, investor narrative memo, warm intro mapping, investor cold outreach, investor meeting brief, investor pipeline ops, dilution and cap table modeling, term sheet negotiation, diligence and references, and board deck and post-close execution.
@@ -250,6 +252,22 @@ Do not use the separate `skills:seed`, `agents:seed`, or `dev:seed` demo scripts
 | [term-sheet-negotiation](skills/term-sheet-negotiation/SKILL.md) | documents | openbot |
 | [diligence-and-references](skills/diligence-and-references/SKILL.md) | productivity | openbot |
 | [board-deck-and-post-close](skills/board-deck-and-post-close/SKILL.md) | documents | openbot |
+| [sales-knowledge-base-setup](skills/sales-knowledge-base-setup/SKILL.md) | documents | openbot |
+| [sales-competitive-battlecards](skills/sales-competitive-battlecards/SKILL.md) | research | openbot |
+| [sales-cold-calling-playbook](skills/sales-cold-calling-playbook/SKILL.md) | productivity | openbot |
+| [sales-email-deliverability](skills/sales-email-deliverability/SKILL.md) | productivity | openbot |
+| [sales-inbound-speed-to-lead](skills/sales-inbound-speed-to-lead/SKILL.md) | productivity | openbot |
+| [sales-post-call-followup](skills/sales-post-call-followup/SKILL.md) | documents | openbot |
+| [sales-champion-enablement](skills/sales-champion-enablement/SKILL.md) | documents | openbot |
+| [sales-proposal-and-sow](skills/sales-proposal-and-sow/SKILL.md) | documents | openbot |
+| [sales-roi-business-case](skills/sales-roi-business-case/SKILL.md) | research | openbot |
+| [sales-enterprise-procurement-rfp](skills/sales-enterprise-procurement-rfp/SKILL.md) | documents | openbot |
+| [sales-pipeline-review-and-forecast](skills/sales-pipeline-review-and-forecast/SKILL.md) | productivity | openbot |
+| [sales-call-coaching-audit](skills/sales-call-coaching-audit/SKILL.md) | research | openbot |
+| [sales-closed-lost-revival](skills/sales-closed-lost-revival/SKILL.md) | documents | openbot |
+| [sales-founder-led-playbook](skills/sales-founder-led-playbook/SKILL.md) | productivity | openbot |
+| [sales-referrals-and-warm-intros](skills/sales-referrals-and-warm-intros/SKILL.md) | documents | openbot |
+| [sales-renewals-and-expansion](skills/sales-renewals-and-expansion/SKILL.md) | productivity | openbot |
 | `pstack`, with the 58 skills `pstack-<name>` of [bundles/pstack/skills](bundles/pstack/skills) | coding | cursor |
 
 ★ Featured on first publication. Existing Featured settings are preserved on reruns.
