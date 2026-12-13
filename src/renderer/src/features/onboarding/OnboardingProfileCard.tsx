@@ -21,12 +21,12 @@ interface ProfileEditState {
 export function OnboardingProfileCard(props: OnboardingProfileCardProps) {
   const { t, errorMessage } = useText();
   const suggestedName = createMemo(() => onboardingSuggestedName(props.account));
-  const organization = createMemo(
-    () => props.account.organizationDomain?.trim() || inferOrganizationFromEmail(props.account.email),
+  const organization = createMemo(() =>
+    inferOrganizationFromEmail(props.account.email, props.account.organizationDomain),
   );
   const [state, setState] = createStore<ProfileEditState>({
     editing: false,
-    draft: suggestedName(),
+    draft: "",
     saving: false,
     error: "",
   });
@@ -102,7 +102,9 @@ export function OnboardingProfileCard(props: OnboardingProfileCardProps) {
                 <strong class="onboarding-profile-name">{suggestedName() || props.account.email}</strong>
                 <Show when={organization()}>{(domain) => <Badge variant="outline">{domain()}</Badge>}</Show>
               </div>
-              <span class="onboarding-profile-email">{props.account.email}</span>
+              <Show when={suggestedName()}>
+                <span class="onboarding-profile-email">{props.account.email}</span>
+              </Show>
             </div>
             <Show when={props.onUpdateName}>
               <Button

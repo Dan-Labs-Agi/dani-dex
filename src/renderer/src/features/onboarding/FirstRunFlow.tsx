@@ -224,9 +224,7 @@ export function FirstRunFlow(props: FirstRunFlowProps) {
       return;
     }
     if (state.step !== "choose") moveTo("choose");
-    setState((current) => {
-      current.finishWhenReady = true;
-    });
+    void finish(FREE_PROVIDER, "free");
   }
 
   function usePlan(): void {
@@ -323,9 +321,10 @@ export function FirstRunFlow(props: FirstRunFlowProps) {
     moveTo(previous);
   }
 
-  async function finish(): Promise<void> {
-    const provider = providers.selectedProvider();
-    if (!provider || !providers.selectedProviderConnected() || state.saving) return;
+  async function finish(providerOverride?: AgentProviderId | null, pathOverride?: FirstRunPath): Promise<void> {
+    const path = pathOverride ?? state.path;
+    const provider = providerOverride ?? providers.selectedProvider() ?? (path === "free" ? FREE_PROVIDER : null);
+    if (!provider || (path !== "free" && !providers.selectedProviderConnected()) || state.saving) return;
     setState((current) => {
       current.saving = true;
       current.finishWhenReady = false;
@@ -336,7 +335,7 @@ export function FirstRunFlow(props: FirstRunFlowProps) {
         provider,
         providers.customSelected() ? providers.customModel() : null,
         {
-          ...(state.path ? { path: state.path } : {}),
+          ...(path ? { path } : {}),
           skipped: state.skipped,
         },
         state.selectedTeamId,
@@ -351,12 +350,15 @@ export function FirstRunFlow(props: FirstRunFlowProps) {
 
   const busy = () => state.saving || state.finishWhenReady;
   const [launchShown, setLaunchShown] = createSignal(false);
-  createEffect(busy, (waiting) => {
-    if (waiting === launchShown()) return;
-    void firstRunTransition("open", () => {
-      setLaunchShown(busy());
-    });
-  });
+  createEffect(
+    () => ({ waiting: busy(), shown: launchShown() }),
+    ({ waiting, shown }) => {
+      if (waiting === shown) return;
+      void firstRunTransition("open", () => {
+        setLaunchShown(waiting);
+      });
+    },
+  );
   const stepsShown = () => !launchShown();
   const freeStatus = () => (state.path === "free" ? option(FREE_PROVIDER)?.runtimeStatus : undefined);
   const logoVariant = () => props.logoVariant ?? "production";

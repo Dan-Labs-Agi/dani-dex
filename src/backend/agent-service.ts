@@ -311,12 +311,12 @@ import { buildRuntimeSnapshot } from "./agent/runtime-snapshot";
 import type { ScreenCaptureHost } from "./agent/screen-capture";
 import { SessionSettings } from "./agent/session-settings";
 import { SIDE_QUESTION_CHAT_MESSAGES, sideQuestionPrompt } from "./agent/side-question";
-import { threadToSteerAfterStart } from "./agent/steer-after-start";
 import type { AgentSidebar } from "./agent/sidebar-tools";
 import type { SkillLearner } from "./agent/skill-learning";
 import { routedSkillLine } from "./agent/skill-router";
 import type { SkillRouter } from "./agent/skill-router-service";
 import type { LocalSkillTools } from "./agent/skill-tools";
+import { threadToSteerAfterStart } from "./agent/steer-after-start";
 import {
   agentProviderAccount,
   isRequestTimeout,
@@ -3654,14 +3654,16 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
           .pipe(
             Effect.mapError((failure) => new AgentLifecycleFailed({ operation: "create agent", cause: failure.cause })),
           );
-        yield* this.#sendUserMessage(
-          { agentId: agent.id, text: initialMessage, attachmentDraftIds: [] },
-          sender,
-          undefined,
-          idempotencyKey,
-          welcome,
-          agentSetup,
-        );
+        if (!welcome || this.#providerAvailable(providerForAgent(agent))) {
+          yield* this.#sendUserMessage(
+            { agentId: agent.id, text: initialMessage, attachmentDraftIds: [] },
+            sender,
+            undefined,
+            idempotencyKey,
+            welcome,
+            agentSetup,
+          );
+        }
         return this.#store.get(agent.id) ?? agent;
       }).pipe(
         Effect.catchDefect((cause) => Effect.fail(new AgentLifecycleFailed({ operation: "create agent", cause }))),
@@ -3691,10 +3693,16 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
       .runExclusive(() =>
         Effect.gen({ self: this }, function* () {
           const requested = yield* lifecycleStep("select requested model", () =>
-            creationChoice(input, this.#endpoints.available(), this.#providers.status().providers ?? [], this.#preference(), {
-              developmentDefaults: this.#developmentDefaults,
-              providerAvailable: (provider) => this.#providerAvailable(provider),
-            }),
+            creationChoice(
+              input,
+              this.#endpoints.available(),
+              this.#providers.status().providers ?? [],
+              this.#preference(),
+              {
+                developmentDefaults: this.#developmentDefaults,
+                providerAvailable: (provider) => this.#providerAvailable(provider),
+              },
+            ),
           );
           if (requested) {
             yield* lifecycleStep("check provider switch", () => this.#providers.requireProviderOn(requested.provider));
@@ -3724,6 +3732,18 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
           }
           const starting = startOnRunnableProvider ? this.#runnableStartingChoice() : this.#startingChoice();
           if (starting) return yield* this.#landOnStartingChoice(agent, starting);
+          if (
+            this.#preference().provider === "dani" &&
+            input.provider === undefined &&
+            input.model === undefined &&
+            !this.#providerAvailable("dani")
+          ) {
+            return yield* this.#store.updateAgent({
+              agentId: agent.id,
+              provider: "dani",
+              model: "custom:dani-free:dani-free-auto",
+            });
+          }
           yield* lifecycleStep("check starting model", () => {
             this.#providers.requireProviderOn(agent.provider);
             if (needsModel)

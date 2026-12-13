@@ -37,7 +37,7 @@ export function FirstRunChoice(props: FirstRunChoiceProps) {
   const freeDescribedBy = () => (props.reason ? `${freeDetailId} ${reasonId}` : freeDetailId);
   const greetingName = createMemo(() => (props.account ? onboardingGreetingName(props.account) : null));
   const organizationDomain = createMemo(() =>
-    props.account ? (props.account.organizationDomain ?? inferOrganizationFromEmail(props.account.email)) : null,
+    props.account ? inferOrganizationFromEmail(props.account.email, props.account.organizationDomain) : null,
   );
   const selectedTeam = createMemo(() => starterTeamById(props.selectedTeamId));
   const titleText = () => {

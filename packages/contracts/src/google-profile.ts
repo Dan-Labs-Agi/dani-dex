@@ -34,6 +34,18 @@ const CONSUMER_EMAIL_DOMAINS = new Set([
   "mail.com",
 ]);
 
+const RESERVED_EMAIL_DOMAINS = new Set(["example.com", "example.org", "example.net", "localhost", "invalid", "test"]);
+
+function isReservedEmailDomain(domain: string): boolean {
+  return (
+    RESERVED_EMAIL_DOMAINS.has(domain) ||
+    domain.endsWith(".example") ||
+    domain.endsWith(".invalid") ||
+    domain.endsWith(".localhost") ||
+    domain.endsWith(".test")
+  );
+}
+
 const GENERIC_LOCAL_PARTS = new Set([
   "admin",
   "administrator",
@@ -101,20 +113,22 @@ export function inferOrganizationFromEmail(
   hostedDomain?: string | null,
 ): string | null {
   const explicit = normalizeDomain(hostedDomain);
-  if (explicit && !CONSUMER_EMAIL_DOMAINS.has(explicit)) return explicit;
+  if (explicit && !CONSUMER_EMAIL_DOMAINS.has(explicit) && !isReservedEmailDomain(explicit)) return explicit;
   if (typeof email !== "string") return null;
   const at = email.lastIndexOf("@");
   if (at < 0) return null;
   const domain = normalizeDomain(email.slice(at + 1));
-  if (!domain || CONSUMER_EMAIL_DOMAINS.has(domain)) return null;
+  if (!domain || CONSUMER_EMAIL_DOMAINS.has(domain) || isReservedEmailDomain(domain)) return null;
   return domain;
 }
 
 export function inferNameFromEmail(email: string): string | null {
   const at = email.indexOf("@");
+  const domain = at >= 0 ? normalizeDomain(email.slice(at + 1)) : null;
+  if (domain && isReservedEmailDomain(domain)) return null;
   const local = (at >= 0 ? email.slice(0, at) : email).trim().toLowerCase();
   const withoutPlus = local.split("+")[0] ?? "";
-  if (!withoutPlus || GENERIC_LOCAL_PARTS.has(withoutPlus)) return null;
+  if (!withoutPlus || GENERIC_LOCAL_PARTS.has(withoutPlus) || withoutPlus.startsWith("openbot-dev-")) return null;
   const parts = withoutPlus
     .split(/[._\-\s]+/u)
     .map((part) => part.replace(/\d+$/u, ""))
@@ -164,6 +178,13 @@ export function resolveAppLanguageFromLocale(locale: string | null | undefined):
   return APP_LANGUAGES.find((candidate) => candidate === base) ?? null;
 }
 
+function isSyntheticDevName(name: string, email: string): boolean {
+  const at = email.lastIndexOf("@");
+  const domain = at >= 0 ? normalizeDomain(email.slice(at + 1)) : null;
+  if (!domain || !isReservedEmailDomain(domain)) return false;
+  return /^openbot\s+dev\b/iu.test(name.trim());
+}
+
 export function onboardingSuggestedName(user: {
   name?: string | null;
   givenName?: string | null;
@@ -171,9 +192,9 @@ export function onboardingSuggestedName(user: {
   email: string;
 }): string {
   const explicit = user.name?.trim();
-  if (explicit) return explicit;
+  if (explicit && !isSyntheticDevName(explicit, user.email)) return explicit;
   const combined = [user.givenName?.trim(), user.familyName?.trim()].filter(Boolean).join(" ").trim();
-  if (combined) return combined;
+  if (combined && !isSyntheticDevName(combined, user.email)) return combined;
   return inferNameFromEmail(user.email) ?? "";
 }
 

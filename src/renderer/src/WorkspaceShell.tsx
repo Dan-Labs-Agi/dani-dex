@@ -114,8 +114,8 @@ export function WorkspaceShell(props: {
       const consumed = setup.consumePendingTeamId();
       if (!consumed) return;
       const team = personalizeTeamTemplate(starterTeamById(consumed), {
-        userName: onboardingSuggestedName(account) || account.name,
-        organizationDomain: account.organizationDomain ?? inferOrganizationFromEmail(account.email),
+        userName: onboardingSuggestedName(account) || null,
+        organizationDomain: inferOrganizationFromEmail(account.email, account.organizationDomain),
       });
       void addTeam(team);
     },

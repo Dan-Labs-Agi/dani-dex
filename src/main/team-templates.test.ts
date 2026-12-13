@@ -1,5 +1,10 @@
 // @vitest-environment node
 
+import {
+  inferNameFromEmail,
+  inferOrganizationFromEmail,
+  onboardingSuggestedName,
+} from "@openbot/contracts/google-profile";
 import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
 import {
   DEFAULT_STARTER_TEAM_ID,
@@ -58,5 +63,23 @@ describe("starter teams", () => {
     const plan = teamInstallPlan(personalized);
     expect(plan[0]?.description).toContain("You work directly for Alex Rivera at acme.io.");
     expect(plan[1]?.description).toContain("You work directly for Alex Rivera at acme.io.");
+  });
+
+  it("ignores synthetic dev fallback names and reserved example domains during onboarding", () => {
+    expect(inferOrganizationFromEmail("openbot-dev-host@example.com", "example.com")).toBeNull();
+    expect(inferNameFromEmail("openbot-dev-host@example.com")).toBeNull();
+    expect(
+      onboardingSuggestedName({
+        email: "openbot-dev-host@example.com",
+        name: "Openbot Dev Host",
+      }),
+    ).toBe("");
+    expect(
+      onboardingSuggestedName({
+        email: "alex@acme.io",
+        name: "Alex Rivera",
+      }),
+    ).toBe("Alex Rivera");
+    expect(inferOrganizationFromEmail("alex@acme.io", null)).toBe("acme.io");
   });
 });
