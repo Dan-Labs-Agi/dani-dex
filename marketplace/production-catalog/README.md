@@ -1,5 +1,7 @@
 # dani-dex team launch catalog
 
+Version v30 adds 18 frontline customer support Skills to the SOM catalog. Use them for intake, routing, replies, escalations, incident communications, payments, help center articles, and support reporting. They do not cover renewals, expansion, or account success plans.
+
 Version v29 adds 18 original recruiting and people operations Skills to the v8 catalog. They cover hiring from role intake through offers, and employee operations from onboarding through offboarding.
 
 Version v28 adds 18 original finance and operations Skills for bookkeeping, close, cash planning, budgeting, invoicing, collections, pricing, investor and board reporting, procurement, and documented handoffs. They draft work from authorized records or supplied exports and leave payments, postings, external messages and approvals to the responsible owner.
@@ -346,6 +348,24 @@ Do not use the separate `skills:seed`, `agents:seed`, or `dev:seed` demo scripts
 | [exit-interview](skills/exit-interview/SKILL.md) | productivity | openbot |
 | [employee-offboarding](skills/employee-offboarding/SKILL.md) | productivity | openbot |
 | [recruiting-funnel-review](skills/recruiting-funnel-review/SKILL.md) | data-analytics | openbot |
+| [support-ticket-triage](skills/support-ticket-triage/SKILL.md) | productivity | openbot |
+| [support-queue-routing](skills/support-queue-routing/SKILL.md) | productivity | openbot |
+| [support-sla-queue-review](skills/support-sla-queue-review/SKILL.md) | data-analytics | openbot |
+| [support-macro-library](skills/support-macro-library/SKILL.md) | documents | openbot |
+| [support-tone-review](skills/support-tone-review/SKILL.md) | documents | openbot |
+| [support-public-to-private-handoff](skills/support-public-to-private-handoff/SKILL.md) | documents | openbot |
+| [support-escalation-handoff](skills/support-escalation-handoff/SKILL.md) | productivity | openbot |
+| [support-incident-intake](skills/support-incident-intake/SKILL.md) | productivity | openbot |
+| [support-incident-updates](skills/support-incident-updates/SKILL.md) | documents | openbot |
+| [support-incident-ticket-recovery](skills/support-incident-ticket-recovery/SKILL.md) | productivity | openbot |
+| [support-refund-review](skills/support-refund-review/SKILL.md) | productivity | openbot |
+| [support-payment-dispute-file](skills/support-payment-dispute-file/SKILL.md) | documents | openbot |
+| [support-help-center-article](skills/support-help-center-article/SKILL.md) | documents | openbot |
+| [support-help-center-gap-review](skills/support-help-center-gap-review/SKILL.md) | data-analytics | openbot |
+| [support-csat-review](skills/support-csat-review/SKILL.md) | data-analytics | openbot |
+| [support-churn-signal-handoff](skills/support-churn-signal-handoff/SKILL.md) | productivity | openbot |
+| [support-voice-of-customer-report](skills/support-voice-of-customer-report/SKILL.md) | data-analytics | openbot |
+| [support-ticket-taxonomy](skills/support-ticket-taxonomy/SKILL.md) | data-analytics | openbot |
 | `pstack`, with the 58 skills `pstack-<name>` of [bundles/pstack/skills](bundles/pstack/skills) | coding | cursor |
 
 ★ Featured on first publication. Existing Featured settings are preserved on reruns.
