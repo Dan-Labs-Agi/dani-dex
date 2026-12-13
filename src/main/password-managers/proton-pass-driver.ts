@@ -20,7 +20,7 @@ import {
   PasswordVaultError,
   type VaultLogin,
   websiteMatchesOrigin,
-} from "../../backend/password-vault";
+} from "../../backend/vault/password-vault";
 import { type PasswordManagerDriver, PasswordManagerError, passwordManagerFailure } from "./driver";
 import type { EncryptedRecordStore } from "./encrypted-record-store";
 import { type ExtraPasswordAnswer, openExtraPasswordPipe } from "./extra-password-pipe";

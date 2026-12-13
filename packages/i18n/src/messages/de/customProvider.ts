@@ -157,6 +157,12 @@ export const messages = {
   "customProvider.detected.editLabel": "{name} bearbeiten",
   "customProvider.detected.hide": "{name} ausblenden",
   "customProvider.detected.showHidden": "Ausgeblendete anzeigen ({count})",
+  "customProvider.freeRoute.title": "Dani Proxy",
+  "customProvider.freeRoute.description":
+    "Die kostenlose Route wählt das Modell für dich aus. Wähle, welchen kostenlosen Dienst sie zuerst nutzt.",
+  "customProvider.freeRoute.auto": "Automatisch",
+  "customProvider.freeRoute.opencode": "OpenCode",
+  "customProvider.freeRoute.kilocode": "KiloCode",
   "customProvider.detection.title": "Lokale Erkennung",
   "customProvider.detection.saveFailed": "Die Erkennungseinstellungen konnten nicht gespeichert werden.",
   "customProvider.detection.description": "Wo Dani Dex nach lokalen Modellservern und ACP-Agenten sucht.",

@@ -119,6 +119,9 @@ export const messages = {
   "provider.picker.unavailable": "{name}을(를) 사용할 수 없어요.",
   "provider.picker.updateToUse": "{name}을(를) 사용하려면 dani-dex을 업데이트하세요",
   "provider.picker.models": "{name} 모델",
+  "provider.picker.customEndpoint": "사용자 지정 엔드포인트",
+  "provider.picker.railCodex": "Codex",
+  "provider.picker.endpointModels": { other: "모델 {count}개" },
   "provider.picker.addProvider": "제공자 추가",
   "provider.picker.download": "{name} 다운로드",
   "provider.picker.search": "모델 검색",
@@ -138,9 +141,9 @@ export const messages = {
     "Muse가 이 계정에 모델을 보내지 않았어요. 이 에이전트가 실행되는 국가에서는 Muse를 사용할 수 없을 수 있어요. 다른 제공자의 모델을 선택하세요.",
   "provider.picker.customEmpty":
     "OpenAI 호환 엔드포인트를 추가하세요. 이 컴퓨터의 모델 서버나 기본 URL과 키가 있는 서비스면 돼요.",
-  "provider.picker.customPending":
-    "엔드포인트의 모델을 아직 불러오지 않았어요. 제공자는 현재 작업이 끝난 후 모델을 읽어요.",
   "provider.picker.customUnlisted": "{name}에 엔드포인트의 모델이 표시되지 않아요.",
+  "provider.picker.customNoKey":
+    "아직 목록에 모델이 없어요. 키가 없는 엔드포인트가 있어요. 키가 필요하면 ‘엔드포인트 편집’에서 추가해 주세요.",
   "provider.picker.editEndpoints": "엔드포인트 편집",
   "provider.picker.defaultModelLabel": "{name}, 기본",
   "provider.picker.usageLimit": "사용 한도에 도달했어요",
@@ -161,6 +164,11 @@ export const messages = {
   "provider.picker.ultrafastText": "가장 빠른 응답, 사용량 크게 증가",
   "provider.picker.selectEffort": "강도 선택",
   "provider.picker.custom": "사용자 지정",
+  "provider.picker.freeProxy": "Dani Proxy",
+  "provider.picker.groupModel": "Dani 모델",
+  "provider.picker.modelOne": "모델 1",
+  "provider.picker.modelTwo": "모델 2",
+  "provider.picker.freeProxyReady": "무료, 키 필요 없음",
   "provider.picker.cliReady": "{cli} 준비됨",
   "provider.picker.modelSourceProvider": "{cli} 설정의 {name} 사용 중",
   "provider.picker.modelSourceCatalog": "{cli} 설정의 모델 목록 사용 중",
@@ -280,7 +288,6 @@ export const messages = {
   "provider.settings.noneConnected": "연결된 제공자가 없어요.",
   "provider.settings.noMatch": '"{query}"와(과) 일치하는 제공자가 없어요.',
   "provider.settings.noConnectedMatch": '"{query}"와(과) 일치하는 연결된 제공자가 없어요.',
-  "provider.settings.defaultHint": "새 에이전트는 이 제공자로 시작해요.",
   "provider.settings.accountsWaiting": {
     other: "{accounts} · {count}개 로그인 필요",
   },

@@ -53,6 +53,8 @@ export const messages = {
   "error.agent.modelProviderSignInRequired":
     "所选的助手模型“{model}”不可用：{provider} 需要登录。请登录 {provider} 后重试。",
   "error.agent.modelProviderNotInstalled": "所选的助手模型“{model}”不可用：{provider} 未安装。",
+  "error.agent.modelProviderNotInstalledDownload":
+    "所选助手模型“{model}”不可用：尚未安装 {provider}。请在“服务商”中下载后重试。",
   "error.agent.modelProviderOutdated": "所选的助手模型“{model}”不可用：{provider} 需要更新。",
   "error.agent.modelListEmpty": "所选的助手模型“{model}”不可用：{provider} 没有列出任何模型。上次错误：{detail}",
   "error.agent.modelListEmptyNoError": "所选的助手模型“{model}”不可用：{provider} 没有列出任何模型。",

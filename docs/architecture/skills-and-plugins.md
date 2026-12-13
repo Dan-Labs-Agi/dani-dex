@@ -22,7 +22,7 @@ A skill follows the [Agent Skills specification](https://agentskills.io/specific
 | `~/.codex/skills/`, `~/.config/opencode/skills/` | the user | Codex, OpenCode |
 
 A confined agent (Grok, OpenCode, Gemini, Cursor, Cline, Pi, Muse or a custom agent, not in Full access) cannot write the workspace
-skill folders: `src/backend/process-confinement.ts` protects them as project settings.
+skill folders: `src/backend/process/process-confinement.ts` protects them as project settings.
 
 dani-dex writes each skill that it installs to both `.agents/skills/<slug>` and
 `.claude/skills/<slug>`, because Claude Code does not read `.agents/skills`. It copies the files and
@@ -30,7 +30,7 @@ does not make links. `.openbot/skills-lock.json` in the workspace records the fi
 `.openbot/skills-disabled/` holds disabled skills. A bundled skill has an `.openbot-managed.json`
 marker.
 
-`src/main/skill-folder-discovery.ts` lists all other skills in the seven workspace folders as
+`src/main/skills/skill-folder-discovery.ts` lists all other skills in the seven workspace folders as
 `workspace` skills. The list is read-only: dani-dex never writes, moves or deletes these folders, and
 they do not count toward the agent's skill limit. A folder without `SKILL.md` is not a skill. A
 skill gets a `problem` when its `SKILL.md` does not follow the specification, or when it is in a
@@ -41,12 +41,12 @@ problem is not offered as a chat tag.
 dani-dex does not show the home-directory folders in the Skills panel. They hold the host user's
 skills, which are the same for every agent, and each provider CLI changes its home-folder rules
 without notice. `~/.agents/skills` is the one exception, because it is the folder that the Agent
-Skills tools share, so every provider gets it. `src/backend/home-skills.ts` reads it and never writes
+Skills tools share, so every provider gets it. `src/backend/skills/home-skills.ts` reads it and never writes
 to it; it lists each folder with a valid `SKILL.md`, at most 200. `homeSkills` in the provider
 descriptor says how each CLI gets these skills:
 
 - `native`: the CLI reads the folder by itself. dani-dex gives it nothing.
-- `plugin` (Claude Code): `claudeHomeSkillPlugin` (`src/backend/claude-workspace-sandbox.ts`) makes a
+- `plugin` (Claude Code): `claudeHomeSkillPlugin` (`src/backend/providers/claude/claude-workspace-sandbox.ts`) makes a
   plugin named `agents` in the provider state folder, with one link for each skill, and each session
   gets it. A skill whose folder name is also in `$CLAUDE_CONFIG_DIR/skills` (else `~/.claude/skills`)
   or in `.claude/skills` of the workspace is left out, because `npx skills` links a skill into both
@@ -76,18 +76,18 @@ whole computer. No shared MCP file format exists: Claude Code reads `.mcp.json` 
 Gemini CLI read their own folders. dani-dex writes none of these files. It gives the servers to each
 provider when the session starts. Claude starts with `strictMcpConfig`, so it ignores `.mcp.json`
 and its user settings (see `docs/plans/003-mcp-works-on-a-clean-machine.md`). The panel masks header and
-environment values, `src/backend/mcp-redaction.ts` removes them from logs, and OAuth tokens are in
+environment values, `src/backend/mcp/mcp-redaction.ts` removes them from logs, and OAuth tokens are in
 `safeStorage`.
 
-The 1Password connector is built in and has no SQLite row. `src/main/onepassword-connector-service.ts`
+The 1Password connector is built in and has no SQLite row. `src/main/vault/onepassword-connector-service.ts`
 runs the user's `op` CLI once to create the vault "Shared with dani-dex" and a `read_items` service
 account, or takes a pasted service account token. Before Connect, the page shows three setup steps
 that `checkSetup()` reads: a CLI of 2.18 or later (the user's own on `PATH`, else the copy that
-`src/main/onepassword-cli-installer.ts` downloads, with a SHA-256 pinned per target, into
+`src/main/vault/onepassword-cli-installer.ts` downloads, with a SHA-256 pinned per target, into
 `<userData>/provider-state/1password-cli`), the 1Password app's CLI integration (`op account list`
 answers at least one account), and Connect. The service keeps only the token in
 `openbot-onepassword-connector-v1.json`, encrypted with `safeStorage`. It reads the vault with
-`@1password/sdk` and implements `PasswordVault` (`src/backend/password-vault.ts`). The developer
+`@1password/sdk` and implements `PasswordVault` (`src/backend/vault/password-vault.ts`). The developer
 instructions tell agents about the vault only while `PasswordVault.connected()` is true, read at
 each session start and resume, because most users have no vault. The agent service
 uses it in two places: `openbot_browser.list_logins` returns the logins saved for the tab's HTTPS
@@ -139,7 +139,7 @@ site; this feature does not authorize or constrain actions after sign-in.
 
 API keys that a task needs, such as for a script or a service, use `openbot.request_api_key`. The
 router builds a `form` UI block with one required secret field (`apiKeyFormSpec` in
-`src/backend/agent/prompts.ts`), so every client that shows `ask_ui` shows it; no IPC or Team API
+`src/backend/agent/instructions/prompts.ts`), so every client that shows `ask_ui` shows it; no IPC or Team API
 contract changed. When the Vault is ready, the form also has a segmented "Save for" field: "All agents
 (Vault)", which is selected first, or "Only this agent". For the Vault, `AttentionRegistry` saves the
 value with `VaultItems.saveApiKey` and deletes the asking agent's own key with that name, as
@@ -149,7 +149,7 @@ before 0.70.0, because scripts, MCP servers and provider configs read it (#8983)
 agents never does. "Only this agent" saves a Vault key for the asking agent. All agents run as
 the same system user, so an agent can read the key files of other agents: the scope controls which
 agents dani-dex gives a key to, not which agents can read it. The Vault text says this. Otherwise, `AttentionRegistry` saves the value with
-`AgentApiKeys` (`src/backend/agent-api-keys.ts`) before the prompt resolves, as
+`AgentApiKeys` (`src/backend/agent/agent-api-keys.ts`) before the prompt resolves, as
 `<userData>/agent-api-keys/<agentId>/<NAME>`: a 0600 file in a 0700 folder, outside every workspace,
 and not encrypted. A failed save leaves the form open. The agent gets only the name and the path, and
 reads the file in its own command. Only the server owner or an admin can answer. The
@@ -190,7 +190,7 @@ the personal API key (`client_id`, `client_secret`) and the master password in t
 client. The host keeps them in `openbot-bitwarden-connector-v1.json`, encrypted with `safeStorage`,
 and its CLI data in `<userData>/provider-state/bitwarden-host` (`BITWARDENCLI_APPDATA_DIR`), apart from
 any `bw` configuration of the user. Without `bw` on `PATH`, it downloads the release that
-`src/main/bitwarden-cli-installer.ts` pins, with a SHA-256 per target, into
+`src/main/vault/bitwarden-cli-installer.ts` pins, with a SHA-256 per target, into
 `<userData>/provider-state/bitwarden-cli`. It runs `bw config server`, `bw login --apikey` and
 `bw unlock --passwordenv`; the secrets go to `bw` only in its environment. After a restart or eight
 idle hours, the next vault call unlocks again from the stored record. Disconnect removes the record and
@@ -242,7 +242,7 @@ person.
 
 ## Local skill library
 
-`src/main/local-skill-library.ts` owns immutable revisions under the application's user-data directory, in `local-skills/<local-skill-uuid>/<revision>/bundle.zip`. A staging directory is renamed only after the bundle is written; reads ignore unpublished staging directories. Revisions are serialized and checked against the caller's expected revision. No SQLite migration is required.
+`src/main/skills/local-skill-library.ts` owns immutable revisions under the application's user-data directory, in `local-skills/<local-skill-uuid>/<revision>/bundle.zip`. A staging directory is renamed only after the bundle is written; reads ignore unpublished staging directories. Revisions are serialized and checked against the caller's expected revision. No SQLite migration is required.
 
 `create_skill` and `revise_skill` publish a folder of the agent's workspace. An agent often writes a plain frontmatter value with a colon, such as `description: Use when: ...`, which YAML refuses. When the frontmatter does not parse, the library quotes each top-level plain value that has a colon and tries again. When that parses, the bundle gets the quoted `SKILL.md`; the folder in the workspace does not change. Otherwise the publish fails as before.
 

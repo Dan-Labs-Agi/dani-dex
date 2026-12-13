@@ -8,9 +8,9 @@ import { CUSTOM_AGENTS_CAPABILITY, CUSTOM_AGENTS_ROUTES } from "@openbot/contrac
 import { sourceText } from "@openbot/i18n/source";
 import { Effect, Semaphore } from "effect";
 import { runCauseEffect } from "../../backend/effect-boundary";
-import type { CustomAgentChanges } from "../custom-agent-changes";
-import type { ResponseDecoder } from "../remote-host-decoding";
-import type { RemoteServerManager } from "../remote-server-manager";
+import type { CustomAgentChanges } from "../providers/custom-agent-changes";
+import type { ResponseDecoder } from "../remote-servers/remote-host-decoding";
+import type { RemoteServerManager } from "../remote-servers/remote-server-manager";
 import { parseCheckCustomAgent, parseDeleteCustomAgent, parseSaveCustomAgent } from "./custom-agent-inputs";
 import { handler, type IpcGroupHandlers, payloadHandler } from "./define-ipc-group";
 import { scopedHandler, scopedQueryHandler } from "./scoped-handler";

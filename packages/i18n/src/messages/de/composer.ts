@@ -103,6 +103,7 @@ export const messages = {
   "composer.add.label": "Zur Anweisung hinzufügen",
   "composer.add.files": "Dateien anhängen",
   "composer.add.teach": "Aufgabe beibringen",
+  "composer.add.teachDesktop": "Auf diesem Computer zeigen",
   "composer.add.skill": "Fähigkeit verwenden",
   "composer.upload.cancel": "Upload abbrechen",
   "composer.upload.uploading": "{name} wird hochgeladen",

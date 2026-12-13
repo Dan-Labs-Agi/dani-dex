@@ -7,7 +7,7 @@ uninstall, the public pages and the deep link exist. The served catalog does not
 The catalog has no GitHub plugin. The built-in GitHub connector is the GitHub app, in
 Marketplace › Apps. An MCP row that the retired plugin saved stays,
 and the Marketplace shows it as a server that the user added. While that row is named `github`, it
-hides the connector's MCP server from agents (`src/backend/agent/mcp-gateway.ts`), so the user must
+hides the connector's MCP server from agents (`src/backend/agent/tools/mcp-gateway.ts`), so the user must
 remove it.
 
 ## Why this document exists
@@ -146,17 +146,17 @@ existing MCP server form. A secret is never in a public file, in a log, or in an
 
 The skills are pins into the skills marketplace. They are `marketplace_skills` identifiers and
 version identifiers. Thus the install reuses `installVersion` in
-`src/main/skill-marketplace-service.ts`. The catalog carries no bundle bytes.
+`src/main/skills/skill-marketplace-service.ts`. The catalog carries no bundle bytes.
 
 ### 2.4 How the catalog is published
 
-A new `scripts/build-plugin-catalog.ts` reads `marketplace/plugin-catalog/`. It follows
-`scripts/build-production-catalog.ts`. It hashes the icons and the details, and it writes:
+A new `scripts/build/build-plugin-catalog.ts` reads `marketplace/plugin-catalog/`. It follows
+`scripts/build/build-production-catalog.ts`. It hashes the icons and the details, and it writes:
 
 - a generated module in `apps/auth-api`, which the routes import. The module is committed;
 - the offline snapshot in `resources/plugin-catalog/`.
 
-The existing `scripts/deploy-auth-api.ts` then ships the catalog with the Worker. There is no D1
+The existing `scripts/release/deploy-auth-api.ts` then ships the catalog with the Worker. There is no D1
 step, no R2 step and no admin token. This is the reason for the static route.
 
 The build script refuses:
@@ -164,7 +164,7 @@ The build script refuses:
 | Condition | Reason |
 | --- | --- |
 | A value that looks like a secret | A public file must hold no secret. |
-| `workingDirectory` in a server | ACP drops a server that has one (`src/backend/mcp-provider-shapes.ts`). |
+| `workingDirectory` in a server | ACP drops a server that has one (`src/backend/mcp/mcp-provider-shapes.ts`). |
 | A name in `RESERVED_MCP_SERVER_NAMES` | The machine keeps those names. |
 | A config that `mcpConfigErrors(normalizeMcpConfig(config))` rejects | The catalog must not describe a server that the settings form refuses. |
 | A skill `versionId` that is not published | The install would fail for all users. |
@@ -173,7 +173,7 @@ The build script refuses:
 A `--check` mode fails when the generated module is not the same as a fresh build. No CI job runs it
 now, so CI does not stop a hand-edited generated file.
 
-Publish order: publish the skills first with `scripts/publish-production-catalog.ts`, then deploy the
+Publish order: publish the skills first with `scripts/release/publish-production-catalog.ts`, then deploy the
 Worker. The build script tests that each pinned skill version exists.
 
 ### 2.5 Integrity
@@ -182,7 +182,7 @@ Two controls protect the catalog:
 
 - HTTPS to `dani.danlab.dev`, which is a Cloudflare custom domain;
 - `detailSha256` in the index. The main process compares the hash after each detail download. This
-  is the control that `src/main/skill-marketplace-service.ts` already uses for a skill bundle
+  is the control that `src/main/skills/skill-marketplace-service.ts` already uses for a skill bundle
   (`sha256(bundle) === detail.bundleSha256`).
 
 There is **no signature**. The party that holds a signing key would also be the party that deploys
@@ -191,7 +191,7 @@ only if the catalog moves to a host that dani-dex does not control.
 
 ### 2.6 Fetch and cache in the app
 
-A new `src/main/plugin-catalog-service.ts` owns this. `src/main/application-services.ts` builds it.
+A new `src/main/skills/plugin-catalog-service.ts` owns this. `src/main/application-services.ts` builds it.
 It does not use `CentralAuthManager`, because the browse path must work when the user is not signed
 in.
 
@@ -231,9 +231,9 @@ the first agent. The app page has no agent picker.
 2. Check before any write: build the `McpServerConfig`, run `mcpConfigErrors`, and refuse a reserved
    name or a name that another plugin uses.
 3. Install each pinned skill into the chosen agent with
-   `installVersion({ agentId, skillId, versionId })` in `src/main/skill-marketplace-service.ts`.
-4. Save the MCP server with `saveMcpServer` in `src/backend/agent-service.ts`, which writes through
-   `src/backend/mcp-server-store.ts` and then refreshes each agent runtime. The server is saved with
+   `installVersion({ agentId, skillId, versionId })` in `src/main/skills/skill-marketplace-service.ts`.
+4. Save the MCP server with `saveMcpServer` in `src/backend/agent/agent-service.ts`, which writes through
+   `src/backend/mcp/mcp-server-store.ts` and then refreshes each agent runtime. The server is saved with
    `enabled: false` when it needs credentials. A server that cannot connect must not go to each agent
    on the machine.
 5. Write a receipt in `userData/plugin-installs.json`.
@@ -467,7 +467,7 @@ Ordered by cost.
 
 1. ~~Correct the fixture host to `dani.danlab.dev`, and build the share URL from the slug.~~ Done:
    `createPluginShareUrl` in `packages/contracts/src/plugin-links.ts`.
-2. ~~`marketplace/plugin-catalog/` and `scripts/build-plugin-catalog.ts`, with fixtures and `--check`.~~ Done:
+2. ~~`marketplace/plugin-catalog/` and `scripts/build/build-plugin-catalog.ts`, with fixtures and `--check`.~~ Done:
    the source holds 17 listings (no-auth, header key, stdio env key, and OAuth
    over HTTP, which the main process signs in to itself), and the build writes the renderer literal,
    the Worker module, and the offline snapshot. CI checks catalog freshness with
@@ -476,7 +476,7 @@ Ordered by cost.
    (`apps/auth-api/src/routes/plugins/`) and the sitemap entries (`apps/auth-api/src/server/content-feed.ts`)
    read the generated catalog. The JSON route does not exist.
 4. The contract types, the channels, the decoders, the preload and the mock.
-5. `src/main/plugin-catalog-service.ts`: the request, the cache and the snapshot.
+5. `src/main/skills/plugin-catalog-service.ts`: the request, the cache and the snapshot.
 6. ~~Connect the Plugins tab (now the Apps tab) to the real data. Keep the fixtures for Storybook.~~ Partly done: the
    tab reads the generated `src/renderer/src/features/settings/marketplace-plugin-catalog.ts`,
    built from `marketplace/plugin-catalog/`. Steps 3 to 5 replace that generated

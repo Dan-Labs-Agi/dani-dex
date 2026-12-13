@@ -121,6 +121,9 @@ export const messages = {
   "provider.picker.unavailable": "{name} は利用できません。",
   "provider.picker.updateToUse": "{name} を使うには Dani Dex を更新してください",
   "provider.picker.models": "{name} のモデル",
+  "provider.picker.customEndpoint": "カスタムエンドポイント",
+  "provider.picker.railCodex": "Codex",
+  "provider.picker.endpointModels": { other: "{count} 件のモデル" },
   "provider.picker.addProvider": "プロバイダーを追加",
   "provider.picker.download": "{name} のダウンロード",
   "provider.picker.search": "モデルを検索",
@@ -140,9 +143,9 @@ export const messages = {
     "Muse はこのアカウントにモデルを返しませんでした。このエージェントが動作している国では Muse を利用できない可能性があります。別のプロバイダーのモデルを選択してください。",
   "provider.picker.customEmpty":
     "OpenAI 互換のエンドポイントを追加してください。このコンピューター上のモデルサーバーでも、ベース URL とキーがあるサービスでも使えます。",
-  "provider.picker.customPending":
-    "エンドポイントのモデルはまだ読み込まれていません。プロバイダーは現在のタスクが止まったあとで読み込みます。",
   "provider.picker.customUnlisted": "{name} はエンドポイントのモデルを表示していません。",
+  "provider.picker.customNoKey":
+    "モデルはまだ一覧にありません。キーがないエンドポイントがあります。必要なら「エンドポイントを編集」からキーを追加してください。",
   "provider.picker.editEndpoints": "エンドポイントを編集",
   "provider.picker.defaultModelLabel": "{name}、デフォルト",
   "provider.picker.usageLimit": "使用量の上限に達しました",
@@ -163,6 +166,11 @@ export const messages = {
   "provider.picker.ultrafastText": "最速の応答、使用量が大幅に増えます",
   "provider.picker.selectEffort": "推論の強さを選択",
   "provider.picker.custom": "カスタム",
+  "provider.picker.freeProxy": "Dani Proxy",
+  "provider.picker.groupModel": "Dani モデル",
+  "provider.picker.modelOne": "モデル 1",
+  "provider.picker.modelTwo": "モデル 2",
+  "provider.picker.freeProxyReady": "無料・キー不要",
   "provider.picker.cliReady": "{cli} 準備完了",
   "provider.picker.modelSourceProvider": "{cli} の設定にある {name} を使用",
   "provider.picker.modelSourceCatalog": "{cli} の設定にあるモデル一覧を使用",

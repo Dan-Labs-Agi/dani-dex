@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import solidPlugin from "@solidjs/vite-plugin";
@@ -5,7 +6,7 @@ import tailwindcss from "@tailwindcss/vite";
 import { defineConfig, externalizeDepsPlugin } from "electron-vite";
 import type { Plugin } from "vite";
 import { lazyLanguageCatalogs } from "./packages/i18n/src/vite-plugin";
-import { devWorktree } from "./scripts/dev-worktree-vite-plugin";
+import { devWorktree } from "./scripts/dev/dev-worktree-vite-plugin";
 
 const rendererPort = readRendererPort(process.env.OPENBOT_DEV_RENDERER_PORT);
 
@@ -27,6 +28,7 @@ export default defineConfig({
     define: perfProbesDefine,
     plugins: [
       benchBuildMarker(),
+      ...(process.platform === "darwin" ? [buildTeachInputTap()] : []),
       externalizeDepsPlugin({
         exclude: [
           "@openbot/brand",
@@ -48,8 +50,8 @@ export default defineConfig({
           start: resolve("src/main/start.ts"),
           index: resolve("src/main/index.ts"),
           "agent-database-host": resolve("src/backend/agent-data/agent-database-host.ts"),
-          "voice-transcription-host": resolve("src/main/voice-transcription-host.ts"),
-          "voice-speech-host": resolve("src/main/voice-speech-host.ts"),
+          "voice-transcription-host": resolve("src/main/voice/voice-transcription-host.ts"),
+          "voice-speech-host": resolve("src/main/voice/voice-speech-host.ts"),
           "process-launcher-host": resolve("src/main/process-launcher-host.ts"),
           "usage-report-worker": resolve("src/backend/database/usage-report-worker.ts"),
         },
@@ -109,6 +111,16 @@ export default defineConfig({
     },
   },
 });
+
+function buildTeachInputTap(): Plugin {
+  return {
+    name: "openbot-build-teach-input-tap",
+    buildStart() {
+      this.addWatchFile(resolve("native/input-tap/main.swift"));
+      execFileSync("sh", [resolve("scripts/build/build-input-tap.sh")], { stdio: "inherit" });
+    },
+  };
+}
 
 function benchBuildMarker(): Plugin {
   return {

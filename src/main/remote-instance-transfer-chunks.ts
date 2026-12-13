@@ -17,9 +17,9 @@ import { sourceText } from "@openbot/i18n/source";
 import { decodeInstanceTransferExportState, fullCopyExportBody } from "@openbot/team-client/team-api-requests";
 import { Effect, Schedule } from "effect";
 import { type ArchiveOperationError, archiveCall, archiveFailure } from "./archive-effects";
-import { readFully, sha256Hex, writeFully } from "./instance-transfer-chunks";
-import { RemoteProtocolError, RemoteRequestError } from "./remote-server-errors";
-import { AGENT_IMPORT_UPLOAD_TIMEOUT_MS, type RemoteServerManager } from "./remote-server-manager";
+import { readFully, sha256Hex, writeFully } from "./files/instance-transfer-chunks";
+import { RemoteProtocolError, RemoteRequestError } from "./remote-servers/remote-server-errors";
+import { AGENT_IMPORT_UPLOAD_TIMEOUT_MS, type RemoteServerManager } from "./remote-servers/remote-server-manager";
 import { RemoteWorkflowError } from "./remote-service-effects";
 
 type Remote = Pick<RemoteServerManager, "request" | "sendInstanceTransferPart" | "readInstanceTransferPart">;

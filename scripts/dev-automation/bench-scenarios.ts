@@ -5,7 +5,7 @@ import { CHANNEL_PARALLEL_LIMIT, type DynamicIslandPreference } from "@openbot/c
 import { type DynamicRecord, isDynamicRecord, isNumber, isString } from "@openbot/contracts/runtime-values";
 import type { Logger } from "@openbot/logging";
 import type { Browser, Page } from "playwright-core";
-import { NO_SCALE, parseSeedScale, type SeedScale } from "../seed-dev-scale";
+import { NO_SCALE, parseSeedScale, type SeedScale } from "../dev/seed-dev-scale";
 import { type FakeCodexCorpus, writeFakeCodex } from "./bench-fake-codex";
 import type { BenchApp } from "./bench-launch";
 import type { MetricValues } from "./bench-stats";

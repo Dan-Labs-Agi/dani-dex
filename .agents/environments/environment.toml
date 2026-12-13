@@ -4,7 +4,7 @@ name = "openbot"
 
 [setup]
 script = """
-bun scripts/prepare-dev-environment.ts
+bun scripts/dev/prepare-dev-environment.ts
 """
 
 [[actions]]

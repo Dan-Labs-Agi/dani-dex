@@ -11,7 +11,7 @@ import {
   installLocalSkillSchema,
   readSkillSchema,
   reviseSkillSchema,
-} from "../../backend/agent/skill-tools";
+} from "../../backend/agent/skills/skill-tools";
 
 const agentId = z.string().min(1).max(INPUT_LIMITS.identifier);
 export const parseCreateLocalSkill = (input: unknown): CreateLocalSkillInput =>

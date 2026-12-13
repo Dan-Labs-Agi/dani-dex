@@ -11,10 +11,14 @@ import { createOpenBotLogger, toLogValue } from "@openbot/logging";
 import { Effect } from "effect";
 import { app } from "electron";
 import { version as developmentVersion } from "../../package.json";
-import type { AgentFeedback, FeedbackSendResult, FeedbackWithdrawResult } from "../backend/agent/openbot-tool-router";
-import { type ToolOperationFailed, toToolOperationFailed } from "../backend/agent/tool-operation";
-import type { CentralAuthOperationError } from "./central-auth-effects";
-import { authApiErrorCode, authApiRateLimit } from "./central-auth-manager";
+import type {
+  AgentFeedback,
+  FeedbackSendResult,
+  FeedbackWithdrawResult,
+} from "../backend/agent/tools/openbot-tool-router";
+import { type ToolOperationFailed, toToolOperationFailed } from "../backend/agent/tools/tool-operation";
+import type { CentralAuthOperationError } from "./account/central-auth-effects";
+import { authApiErrorCode, authApiRateLimit } from "./account/central-auth-manager";
 
 const logger = createOpenBotLogger("feedback");
 

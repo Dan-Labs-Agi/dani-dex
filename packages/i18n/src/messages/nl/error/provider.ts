@@ -412,8 +412,7 @@ export const messages = {
   "error.provider.copilotSignIn": "Log in met GitHub of stel COPILOT_GITHUB_TOKEN in om GitHub Copilot te gebruiken.",
   "error.provider.mistralSignIn": "Log in met Mistral of stel MISTRAL_API_KEY in om Mistral te gebruiken.",
   "error.provider.hermesMissing": "Dani is niet geïnstalleerd. Installeer het en probeer het opnieuw.",
-  "error.provider.hermesNotStarted":
-    "Dani kon niet starten. Voer `hermes --version` uit in een terminal.",
+  "error.provider.hermesNotStarted": "Dani kon niet starten. Voer `hermes --version` uit in een terminal.",
   "error.provider.hermesVersionUnreadable": "De versie van Dani kan niet worden gelezen.",
   "error.provider.hermesSignIn":
     "Log in met Nous Portal of voer `hermes setup` uit in een terminal om Dani te gebruiken.",
@@ -605,6 +604,7 @@ export const messages = {
     "{provider} kon de nieuwste versie van deze chat niet laden. Stuur je bericht opnieuw.",
   "error.provider.acpModelNotOffered":
     "{provider} biedt {model} nu niet aan. Kies een ander model voor deze agent en probeer het opnieuw.",
+  "error.provider.daniThatModel": "dat model",
   "error.provider.piStopped": "Pi draait niet. Verbind Pi en probeer het opnieuw.",
   "error.provider.piSessionMissing": "Het Pi-sessiebestand is niet beschikbaar op deze computer.",
   "error.provider.piResumeCancelled": "Pi heeft het hervatten van de sessie geannuleerd. Probeer het opnieuw.",
@@ -673,8 +673,7 @@ export const messages = {
     "De installatie van de agent is mislukt. De vorige installatie is ongewijzigd.",
   "error.provider.hermesInstallFailed":
     "Dani is niet geïnstalleerd. Probeer het opnieuw, of gebruik de installatiegids.",
-  "error.provider.hermesNeedsGitCurl":
-    "Dani heeft git en curl nodig. Installeer ze en probeer het opnieuw.",
+  "error.provider.hermesNeedsGitCurl": "Dani heeft git en curl nodig. Installeer ze en probeer het opnieuw.",
   "error.provider.registryRemoveBusy":
     "Wacht tot de installatie van de agent en het actieve ACP-werk klaar zijn voordat je de agent verwijdert.",
 } as const satisfies PartialTranslation<typeof source>;

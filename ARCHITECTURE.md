@@ -19,7 +19,7 @@ Electron, three processes plus a backend library. Build config: `electron.vite.c
 | `src/main/` | Electron lifecycle, windows, trusted IPC, host server, OS adapters, updater. The trust boundary: assume the renderer can be compromised. | `src/main/index.ts` |
 | `src/preload/` | Narrow typed bridge from main to the renderer, plus decoders for every payload. | `src/preload/index.ts` |
 | `src/renderer/` | SolidJS user interface. | `src/renderer/index.html`, `src/renderer/src/App.tsx` |
-| `src/backend/` | Agent runtime, provider clients, event storage, queues, browser host, messaging connectors. Plain TypeScript, imported by main. | `src/backend/agent-service.ts` |
+| `src/backend/` | Agent runtime, provider clients, event storage, queues, browser host, messaging connectors. Plain TypeScript, imported by main. | `src/backend/agent/agent-service.ts` |
 
 Rules for each area are in the `AGENTS.md` next to the code (`src/main/AGENTS.md`,
 `src/preload/AGENTS.md`, `src/renderer/AGENTS.md`, `src/backend/AGENTS.md`).
@@ -46,13 +46,13 @@ settings are shared; the adapters and the runtime download logic are separate.
 | --- | --- |
 | Provider ids, display names, model ids | `packages/contracts/src/agent-providers.ts` (`AGENT_PROVIDERS`) |
 | Custom (user-added) providers: wire types | `packages/contracts/src/ipc-custom-providers.ts`, `packages/contracts/src/team-protocol/custom-provider-harness-v1.ts` |
-| Custom providers: storage and change events | `src/main/custom-provider-store.ts`, `src/main/custom-provider-changes.ts`, `src/main/custom-agent-store.ts` |
+| Custom providers: storage and change events | `src/main/custom-provider-store.ts`, `src/main/custom-provider-changes.ts`, `src/main/providers/custom-agent-store.ts` |
 | Custom providers: IPC | `src/main/ipc/custom-provider-handlers.ts`, `src/main/ipc/custom-agent-handlers.ts` |
-| Provider drivers (one per provider, chosen at runtime) | `src/backend/provider-drivers.ts` |
-| Per-provider clients | `src/backend/claude-client.ts`, `src/backend/grok-client.ts`, `src/backend/pi-client.ts`, `src/backend/agent/codex-*.ts` |
-| Agent Client Protocol (ACP) providers and "flavors" | `src/backend/acp-client.ts`, `src/backend/acp-flavor.ts`, `src/backend/acp-flavor-*.ts` |
-| Custom endpoints and per-provider accounts | `src/backend/agent/custom-endpoints.ts`, `src/backend/agent/provider-accounts.ts`, `src/backend/agent/provider-account-pool.ts` |
-| Provider CLI downloads, checksums, installs, updates | `src/main/provider-runtime-manager.ts`, `src/main/provider-runtime-descriptors.ts`, `src/main/provider-runtime-releases.ts` |
+| Provider drivers (one per provider, chosen at runtime) | `src/backend/providers/provider-drivers.ts` |
+| Per-provider clients | `src/backend/providers/claude/claude-client.ts`, `src/backend/providers/grok/grok-client.ts`, `src/backend/providers/pi/pi-client.ts`, `src/backend/agent/codex-*.ts` |
+| Agent Client Protocol (ACP) providers and "flavors" | `src/backend/providers/acp/acp-client.ts`, `src/backend/providers/acp/acp-flavor.ts`, `src/backend/acp-flavor-*.ts` |
+| Custom endpoints and per-provider accounts | `src/backend/agent/providers/custom-endpoints.ts`, `src/backend/agent/providers/provider-accounts.ts`, `src/backend/agent/providers/provider-account-pool.ts` |
+| Provider CLI downloads, checksums, installs, updates | `src/main/providers/provider-runtime-manager.ts`, `src/main/providers/provider-runtime-descriptors.ts`, `src/main/providers/provider-runtime-releases.ts` |
 | Blocking a bad upstream CLI version | `provider-runtime-blocklist.json` (read by installed apps) |
 | Pinned runtime versions | `native-runtime.lock.json`, `scripts/install-*-runtime.ts`, `scripts/pin-*.ts` |
 
@@ -69,7 +69,7 @@ There are 161 migration files in three places, each with its own rule:
 | `apps/dani-account/migrations/` | 6 | The sync Worker's D1 database. |
 
 Released desktop schemas are kept in `src/backend/released-schemas/` and checked by
-`bun run check:migrations` (`scripts/check-frozen-migrations.ts`). Never edit a released
+`bun run check:migrations` (`scripts/checks/check-frozen-migrations.ts`). Never edit a released
 migration; add a new one.
 
 ## Apps
@@ -121,7 +121,7 @@ apps and `src/` depend on packages; packages do not depend on apps. Biome reject
 ## Release and update flow
 
 1. Each pull request writes its notes in `changelog.d/` (see [changelog.d/README.md](changelog.d/README.md)).
-2. `bun run release:patch|minor|major` (`scripts/prepare-release.ts`) bumps `package.json`, moves the
+2. `bun run release:patch|minor|major` (`scripts/release/prepare-release.ts`) bumps `package.json`, moves the
    notes into `docs/CHANGELOG.md` and deletes the fragments. Commit it, run
    `bun run release:preflight`, then push an annotated `vX.Y.Z` tag.
 3. The tag starts `.github/workflows/release.yml`: validate, then macOS, Windows, Linux and Docker
@@ -131,7 +131,7 @@ apps and `src/` depend on packages; packages do not depend on apps. Biome reject
 5. `.github/workflows/release-rollout.yml` sets the share of installs that get a release (staged
    rollout, pause, release to all). `.github/workflows/release-health.yml` checks published
    releases every two hours.
-6. In the app, the updater is `src/main/update-service.ts` (macOS direct path:
+6. In the app, the updater is `src/main/updates/update-service.ts` (macOS direct path:
    `src/main/mac-direct-updater.ts`; forced updates: `src/main/required-update.ts`).
 
 Full runbook: [docs/RELEASING.md](docs/RELEASING.md).

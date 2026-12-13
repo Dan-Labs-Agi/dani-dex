@@ -1,5 +1,5 @@
 import { type NativeImage, nativeImage } from "electron";
-import type { ImageFitResult } from "../backend/agent/image-reader";
+import type { ImageFitResult } from "../backend/agent/media/image-reader";
 
 const MAX_EDGE = 2048;
 const MAX_KEPT_BYTES = 3 * 1024 * 1024;

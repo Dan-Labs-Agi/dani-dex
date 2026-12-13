@@ -4,8 +4,8 @@ import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { isString } from "@openbot/contracts/runtime-values";
 import type { Logger } from "@openbot/logging";
-import { findAvailablePort } from "../dev-services";
-import { withoutElectronRuntimeFlags } from "../electron-spawn-env";
+import { findAvailablePort } from "../dev/dev-services";
+import { withoutElectronRuntimeFlags } from "../lib/electron-spawn-env";
 import { withDevPortAllocation } from "./port-allocation";
 import { type DevStackRecord, removeDevStackRecord, writeDevStackRecord } from "./stack-registry";
 

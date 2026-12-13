@@ -58,6 +58,8 @@ export const messages = {
   "error.agent.modelProviderSignInRequired":
     'Seçilen ajan modeli "{model}" kullanılamıyor: {provider} oturum açmayı gerektiriyor. {provider} hesabında oturum açıp yeniden dene.',
   "error.agent.modelProviderNotInstalled": 'Seçilen ajan modeli "{model}" kullanılamıyor: {provider} yüklü değil.',
+  "error.agent.modelProviderNotInstalledDownload":
+    "Seçilen «{model}» ajan modeli kullanılamıyor: {provider} yüklü değil. Sağlayıcılar bölümünden indirip tekrar dene.",
   "error.agent.modelProviderOutdated": 'Seçilen ajan modeli "{model}" kullanılamıyor: {provider} güncellenmeli.',
   "error.agent.modelListEmpty":
     'Seçilen ajan modeli "{model}" kullanılamıyor: {provider} hiç model listelemedi. Son hata: {detail}',

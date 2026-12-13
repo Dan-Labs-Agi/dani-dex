@@ -17,12 +17,12 @@ import {
 import { isDynamicRecord, isNumber, isString } from "@openbot/contracts/runtime-values";
 import { sourceText } from "@openbot/i18n/source";
 import { afterEach, assert, describe, expect, it } from "vitest";
-import { AgentRoutineStore } from "./agent-routine-store";
-import { ChannelRoutineStore } from "./channel-routine-store";
-import { ChannelStore } from "./channel-store";
-import { ConversationReadStore } from "./conversation-read-store";
+import { ChannelRoutineStore } from "./channels/channel-routine-store";
+import { ChannelStore } from "./channels/channel-store";
 import { runCauseEffect } from "./effect-boundary";
 import { OpenBotDatabase } from "./openbot-database";
+import { AgentRoutineStore } from "./stores/agent-routine-store";
+import { ConversationReadStore } from "./stores/conversation-read-store";
 
 const roots: string[] = [];
 

@@ -7,6 +7,7 @@ export const messages = {
   "status.provider.updateWaiting": "Aktualizacja zacznie się po zakończeniu bieżącej tury.",
   "status.provider.confirmContinue": "Kontynuuj",
   "status.provider.confirmCancel": "Anuluj",
+  "status.provider.freeRouteName": "Dani Proxy",
   "status.provider.retryUnreachable":
     "{provider} nie może połączyć się ze swoim serwerem. Ponowienie {attempt} z {maxAttempts}.",
   "status.provider.retryServerError":

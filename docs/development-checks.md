@@ -17,7 +17,7 @@ and was omitted. It now has `typecheck:mobile`; the old name remains an alias fo
 `@openbot/brand`, `@openbot/contracts`, and `@openbot/team-client`. Its Expo and Uniwind generation
 writes ignored files before TypeScript runs.
 
-Each `typecheck` script starts `scripts/type-checker.ts`, not a bare `tsc`. The script runs tsrs, the
+Each `typecheck` script starts `scripts/checks/type-checker.ts`, not a bare `tsc`. The script runs tsrs, the
 Rust port of TypeScript, when tsrs has a binary for the computer: macOS arm64 and Linux, so CI too.
 On Windows and Intel Macs it runs `node_modules/typescript/bin/tsc`. tsrs checked the 14 projects in
 about 2.6 seconds and 1 GB per large project; `tsc` took about 13 seconds and 2.5 GB (M4 Pro,
@@ -56,7 +56,7 @@ CI does not build that image. When you change workspace dependencies, make sure 
 manifests cover the workspace dependency graph.
 
 `check:assets` reads `git ls-files` and fails on an image or video file outside the directories
-listed in `scripts/check-image-assets.ts`. `AGENTS.md` does not permit pull request screenshots in
+listed in `scripts/checks/check-image-assets.ts`. `AGENTS.md` does not permit pull request screenshots in
 the repository, and a screenshot committed for a review stays in the history of `main`. The check
 reads the whole tree, not only the pull request diff, so it gives the same result locally and in CI.
 
@@ -66,11 +66,11 @@ anchors the way GitHub does. It does not check web links or links to other file 
 a section to another file, such as one in `docs/architecture/`, update each link to its anchor.
 
 The pre-commit hook in `.githooks/pre-commit` runs `check:staged`, then `check:ui` and
-`scripts/staged-typecheck.ts`. The last two run only when the commit stages code, style, GritQL,
+`scripts/checks/staged-typecheck.ts`. The last two run only when the commit stages code, style, GritQL,
 `tsconfig*.json`, `package.json`, `biome.json`, `apps/mobile/app.json` or `bun.lock` files, so a commit
 of only text or data JSON is fast.
 
-`scripts/staged-typecheck.ts` reads the root `typecheck:*` scripts and selects each project that can
+`scripts/checks/staged-typecheck.ts` reads the root `typecheck:*` scripts and selects each project that can
 see a staged file: the file is under a fixed part of the project's tsconfig `include`, in its
 workspace package, in a workspace package that it depends on (also through other workspace
 packages), or in a folder that it imports through a relative path. That last list is in the script:
@@ -107,14 +107,14 @@ Its main jobs are:
 
 | Job | Runner | Commands |
 | --- | --- | --- |
-| Check | `ubuntu-latest` | `bun run knip:check`, `bun run check:assets`, `bun run check:doc-links`, `bun run check:desktop:static`, then `bun run i18n:check`, `bun run types:ratchet`, `bun run check:agent-context`, `bun run check:migrations` and `bun scripts/whats-new-translations.ts` in parallel |
+| Check | `ubuntu-latest` | `bun run knip:check`, `bun run check:assets`, `bun run check:doc-links`, `bun run check:desktop:static`, then `bun run i18n:check`, `bun run types:ratchet`, `bun run check:agent-context`, `bun run check:migrations` and `bun scripts/checks/whats-new-translations.ts` in parallel |
 | Browser smoke | `ubuntu-latest` | `xvfb-run -a bun run test:browser`, then `xvfb-run -a bun run test:browser-agent-session` |
 | Tests (desktop 1/2, 2/2) | `ubuntu-latest` | `bun run test:desktop -- --shard=<n>/2` |
 | Signal E2E | `ubuntu-latest` | `bun run test:signal`, when `cloud/remote/` or `scripts/` changes |
 | Local scripts CLI E2E | `ubuntu-latest` | `bun run test:automation-cli` |
-| Team API routes E2E | `ubuntu-latest` | `test:team-api-routes`, `test:watch-relay-host`, `test:crm-team-api`, `test:sync`, `test:sync-log`, `test:remote-sync`, `test:remote-sync-webrtc` and `test:account-activity-reporter`, each with `bun run` in its own step, then `bun scripts/release-version-comparator-e2e.ts`, when desktop code changes |
+| Team API routes E2E | `ubuntu-latest` | `test:team-api-routes`, `test:watch-relay-host`, `test:crm-team-api`, `test:sync`, `test:sync-log`, `test:remote-sync`, `test:remote-sync-webrtc` and `test:account-activity-reporter`, each with `bun run` in its own step, then `bun scripts/e2e/releases/release-version-comparator-e2e.ts`, when desktop code changes |
 | Team API and reverse actions E2E | `ubuntu-latest` | `test:team-legacy-clients`, `test:team-protocol-v10`, `test:team-webrtc-wire-parity`, `test:remote-viewer-proxy`, `test:server-safe-mode`, `test:team-session-revoke`, `test:sign-in-relay-paste`, `test:server-mute`, `test:routine-pause-resume`, `test:agent-hide-restore`, `test:messaging-pause-resume`, `test:messaging-discord-access`, `test:messaging-discord-embeds`, `test:messaging-place-history`, `test:messaging-slack-ping-reply`, `test:turn-input`, `test:provider-update-busy`, `test:provider-update-automatic`, `test:provider-runtime-remove`, `test:provider-exit-session`, `test:acp-subagents`, `test:codex-subagent-steps`, `test:subagent-status`, `test:codex-hung-app-server`, `test:codex-missing-rollout`, `test:codex-idle-thread-release`, `test:zip-attachments`, `test:mp4-attachments`, `test:svg-attachments`, `test:any-file-attachments`, `test:channel-notifications`, `test:memory-review` and `test:skill-revision`, each with `bun run` in its own step, when the `desktop` lane runs |
-| Provider fakes E2E | `ubuntu-latest` | `test:custom-agents`, `test:custom-agents:login-path`, `test:acp-directories`, `test:acp-flavors`, `test:acp-turn-stall`, `test:agent-database-host-start`, `test:acp-mcp-names`, `test:provider-conformance`, `test:opencode-expired-key`, `test:opencode-downgraded-session`, `test:cline-free-models`, `test:cline-plan-limit-failover` and `test:provider-transcript-replay`, each with `bun run` in its own step, when the `desktop` lane runs. The fake agents are in `scripts/provider-fakes/`; the replayed transcripts of released CLIs are in `scripts/provider-fakes/transcripts/`, and `bun scripts/record-provider-transcript.ts` records a new one |
+| Provider fakes E2E | `ubuntu-latest` | `test:custom-agents`, `test:custom-agents:login-path`, `test:acp-directories`, `test:acp-flavors`, `test:acp-turn-stall`, `test:agent-database-host-start`, `test:acp-mcp-names`, `test:provider-conformance`, `test:opencode-expired-key`, `test:opencode-downgraded-session`, `test:cline-free-models`, `test:cline-plan-limit-failover` and `test:provider-transcript-replay`, each with `bun run` in its own step, when the `desktop` lane runs. The fake agents are in `scripts/provider-fakes/`; the replayed transcripts of released CLIs are in `scripts/provider-fakes/transcripts/`, and `bun scripts/e2e/providers/record-provider-transcript.ts` records a new one |
 | Surfaces | `ubuntu-latest` | Parallel groups described below, then `bun run remote:check:compose` |
 | API | `ubuntu-latest` | `bun run check:api`, then, for a pull request from this repository, upload `apps/auth-api/dist` |
 | Storybook build | `ubuntu-latest` | `bun run build-storybook` |
@@ -155,7 +155,7 @@ run fails. See the `openpanel` skill.
 uploads that build as the `cloudflare-preview` artifact. The job has no secrets. After the CI run completes, the trusted
 [cloudflare-preview.yml](../.github/workflows/cloudflare-preview.yml) workflow runs its `main`
 version with the preview deploy token. It skips a closed pull request, a newer commit, and a fork. It
-builds the `main` Worker config, and `scripts/check-preview-worker-config.ts` stops the upload when
+builds the `main` Worker config, and `scripts/checks/check-preview-worker-config.ts` stops the upload when
 the pull request's generated `wrangler.json` differs from it in anything but the code entry and the
 compatibility settings. Thus a pull request that changes the preview Worker name, bindings, vars, or
 routes gets no preview. A change to `cloudflare-preview.yml` takes effect only after it merges.
@@ -173,7 +173,7 @@ renderer bundles it. Then it selects the lanes:
 | Lane | Jobs | Runs when a changed path is |
 | --- | --- | --- |
 | `code` | Check, Tests (desktop) | anything that is left |
-| `docs` | Check, with only `check:doc-links` when `code` is off | any Markdown file, before the removal above, or `scripts/check-doc-links.ts` |
+| `docs` | Check, with only `check:doc-links` when `code` is off | any Markdown file, before the removal above, or `scripts/checks/check-doc-links.ts` |
 | `desktop` | Browser smoke, Local scripts CLI E2E, Team API and reverse actions E2E | outside `apps/auth-api`, `apps/mobile`, `apps/mobile-updates`, `apps/site-router`, `apps/status`, `remote` and `docker` |
 | `api` | API | in `apps/auth-api`, `apps/site-router`, `src/renderer` or `resources`, or a `CHANGELOG.md` |
 | `remote` | Signal E2E | in `remote` or `scripts` |
@@ -234,7 +234,7 @@ change; removing the restore also requires fresh package downloads on a new runn
 The Electron download is
 deliberately not cached: `install-electron` takes 2.6s on a runner, and a measured cache hit
 restored 123 MB in 4.4s and left `bun install` at 29.9s against 29.0s with no cache at all.
-`scripts/install-electron.ts` runs `install-electron` in the root `postinstall`. It tries again,
+`scripts/build/install-electron.ts` runs `install-electron` in the root `postinstall`. It tries again,
 two times at most, only when the download fails with HTTP 429 or 5xx or a lost connection, because
 `@electron/get` has no retry. Each attempt checks the archive against the package checksums.
 
@@ -365,7 +365,7 @@ a valid example without changing the failure count in the first tree.
 The shared UI Biome override also runs `tools/ui-foundation/no-desktop-preload.grit`.
 It rejects direct `window.openbot` and `globalThis.openbot` access, including optional and
 literal indexed forms. Browser APIs, comments, and string documentation remain valid.
-Its positive and negative fixtures run in `scripts/ui-foundation-check.test.ts`.
+Its positive and negative fixtures run in `scripts/checks/ui-foundation-check.test.ts`.
 
 ### Promise rules
 
@@ -382,14 +382,14 @@ with `[<name>]`. A new GritQL rule must start with no findings.
 ### Type debt ratchet
 
 `bun run types:ratchet` holds TypeScript options that are not on yet to a baseline. For each option
-in `tools/typescript/type-baseline.json`, it runs `scripts/type-checker.ts` with the option on for
-every project that extends `tsconfig.base.json` (listed in `scripts/type-ratchet.ts`), and compares
+in `tools/typescript/type-baseline.json`, it runs `scripts/checks/type-checker.ts` with the option on for
+every project that extends `tsconfig.base.json` (listed in `scripts/checks/type-ratchet.ts`), and compares
 the errors of each file to the baseline. An error that two projects report counts once.
 `apps/mobile` extends the Expo base config, so the ratchet does not check it. A higher count fails,
 so an option stops new debt before the old debt is fixed. A lower count also fails until `--write`
 lowers the baseline: this keeps the baseline tight. The script never raises a count; a higher count
 is a hand edit that a reviewer sees. `--add=<option>` starts an option at its current counts.
-`scripts/debt-ratchet.ts` holds these rules. The run takes about 2 seconds with tsrs and 4 with
+`scripts/checks/debt-ratchet.ts` holds these rules. The run takes about 2 seconds with tsrs and 4 with
 `tsc`. When an option has no errors left, turn it on in `tsconfig.base.json` and remove it from the
 baseline. Do not name the script `typecheck:*`:
 `bun run typecheck` runs every script that matches that pattern.
@@ -398,7 +398,7 @@ baseline. Do not name the script `typecheck:*`:
 
 `bun run check:agent-context` holds the text that dani-dex adds to an agent's context to the byte
 counts in `tools/agent-context/budget.json`. It uses the same rules as the type debt ratchet
-(`scripts/debt-ratchet.ts`): more bytes fail, and fewer bytes fail until `--write` lowers the
+(`scripts/checks/debt-ratchet.ts`): more bytes fail, and fewer bytes fail until `--write` lowers the
 baseline. A raise is a hand edit that a reviewer sees. The fixture agent has no memories, teammates,
 skills, or connected vault, so the counts measure only dani-dex's own text:
 
@@ -420,7 +420,7 @@ CI runs it in the `check` job.
 CI checks out one commit and no tags, so the script fetches only that tag commit (`--depth=1`).
 `--tag <tag>` compares with another tag. The rules and the fix for a released bug are in
 [src/backend/AGENTS.md](../src/backend/AGENTS.md#frozen-migrations); the rule fixtures are in
-`scripts/check-frozen-migrations.test.ts`. A tag from before the folder (v0.72.0 and earlier) has
+`scripts/checks/check-frozen-migrations.test.ts`. A tag from before the folder (v0.72.0 and earlier) has
 no frozen files, so only the rules on the current folder apply.
 
 ### Plugin cost

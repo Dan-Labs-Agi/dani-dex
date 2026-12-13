@@ -258,124 +258,124 @@ function withJoinPageCors(res: Response, origin: string | null): Response {
 }
 
 async function handleRequest(req: Request, env: Env): Promise<Response> {
-    const url = new URL(req.url);
-    const p = url.pathname;
-    if (p === "/healthz") return json({ ok: true });
-    // Analytics sink: the app talks to us, nothing is stored or forwarded.
-    if (p.startsWith("/analytics/"))
-      return new Response(null, {
-        status: 204,
-        headers: { "access-control-allow-origin": "*", "access-control-allow-headers": "*" },
+  const url = new URL(req.url);
+  const p = url.pathname;
+  if (p === "/healthz") return json({ ok: true });
+  // Analytics sink: the app talks to us, nothing is stored or forwarded.
+  if (p.startsWith("/analytics/"))
+    return new Response(null, {
+      status: 204,
+      headers: { "access-control-allow-origin": "*", "access-control-allow-headers": "*" },
+    });
+  if (p === "/health/live" && req.method === "GET") return json({ service: "dani-auth-api", status: "ok" });
+  if (p === "/v1/releases" && req.method === "GET") {
+    // Public release feed for the landing page and in-app updater (CORS open, read only).
+    const cors = { "access-control-allow-origin": "*", "cache-control": "public, max-age=60" };
+    const r = await fetch("https://dl.dani.danlab.dev/latest.json", { cf: { cacheTtl: 30 } } as RequestInit);
+    if (!r.ok)
+      return new Response(JSON.stringify({ platforms: {} }), {
+        headers: { ...cors, "content-type": "application/json" },
       });
-    if (p === "/health/live" && req.method === "GET") return json({ service: "dani-auth-api", status: "ok" });
-    if (p === "/v1/releases" && req.method === "GET") {
-      // Public release feed for the landing page and in-app updater (CORS open, read only).
-      const cors = { "access-control-allow-origin": "*", "cache-control": "public, max-age=60" };
-      const r = await fetch("https://dl.dani.danlab.dev/latest.json", { cf: { cacheTtl: 30 } } as RequestInit);
-      if (!r.ok)
-        return new Response(JSON.stringify({ platforms: {} }), {
-          headers: { ...cors, "content-type": "application/json" },
-        });
-      return new Response(await r.text(), { headers: { ...cors, "content-type": "application/json" } });
-    }
-    if ((p === "/privacy" || p === "/terms") && req.method === "GET")
-      return new Response(p === "/privacy" ? PRIVACY_HTML : TERMS_HTML, {
-        headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=3600" },
-      });
-    if (p === "/v1/google/start" && req.method === "GET") return googleStart(url, env);
-    if (p === "/v1/google/callback" && req.method === "GET") return googleCallback(url, env);
-    if (p === "/v1/auth/email/start" && req.method === "POST") return emailStart(req, env, json, apiError);
-    if ((p === "/v1/auth/email/verify" || p === "/v1/mobile-auth/email/verify") && req.method === "POST")
-      return emailVerify(req, env, json, apiError);
-    if (p === "/brand/chief.png" && req.method === "GET")
-      return new Response(
-        Uint8Array.from(atob(CHIEF_PNG_BASE64), (c) => c.charCodeAt(0)),
-        {
-          headers: { "content-type": "image/png", "cache-control": "public, max-age=86400" },
-        },
-      );
-    if (p === "/v1/auth/company/start" && req.method === "POST") return companyStart(req, env);
-    if (p === "/v1/auth/company/exchange" && req.method === "POST") return companyExchange(req, env);
+    return new Response(await r.text(), { headers: { ...cors, "content-type": "application/json" } });
+  }
+  if ((p === "/privacy" || p === "/terms") && req.method === "GET")
+    return new Response(p === "/privacy" ? PRIVACY_HTML : TERMS_HTML, {
+      headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=3600" },
+    });
+  if (p === "/v1/google/start" && req.method === "GET") return googleStart(url, env);
+  if (p === "/v1/google/callback" && req.method === "GET") return googleCallback(url, env);
+  if (p === "/v1/auth/email/start" && req.method === "POST") return emailStart(req, env, json, apiError);
+  if ((p === "/v1/auth/email/verify" || p === "/v1/mobile-auth/email/verify") && req.method === "POST")
+    return emailVerify(req, env, json, apiError);
+  if (p === "/brand/chief.png" && req.method === "GET")
+    return new Response(
+      Uint8Array.from(atob(CHIEF_PNG_BASE64), (c) => c.charCodeAt(0)),
+      {
+        headers: { "content-type": "image/png", "cache-control": "public, max-age=86400" },
+      },
+    );
+  if (p === "/v1/auth/company/start" && req.method === "POST") return companyStart(req, env);
+  if (p === "/v1/auth/company/exchange" && req.method === "POST") return companyExchange(req, env);
 
-    // The Marketplace catalog is public read: the phone app asks for it without a session.
-    if (req.method === "GET" && !p.endsWith("/mine")) {
-      const publicCatalog = await catalogRoute(req, env, p);
-      if (publicCatalog) return publicCatalog;
-    }
+  // The Marketplace catalog is public read: the phone app asks for it without a session.
+  if (req.method === "GET" && !p.endsWith("/mine")) {
+    const publicCatalog = await catalogRoute(req, env, p);
+    if (publicCatalog) return publicCatalog;
+  }
 
-    const uid = await authUser(req, env);
-    const bearer = (req.headers.get("authorization") || "").slice(7);
-    const rr = await handleRemote(req, env, url, uid, bearer);
-    if (rr) return rr;
-    const invites = await handleRemoteInvites(req, env, url, uid);
-    if (invites) return invites;
-    if (!uid) return apiError(401, "unauthorized", "Sign in to continue.");
+  const uid = await authUser(req, env);
+  const bearer = (req.headers.get("authorization") || "").slice(7);
+  const rr = await handleRemote(req, env, url, uid, bearer);
+  if (rr) return rr;
+  const invites = await handleRemoteInvites(req, env, url, uid);
+  if (invites) return invites;
+  if (!uid) return apiError(401, "unauthorized", "Sign in to continue.");
 
-    if (p === "/v1/free-chat" && req.method === "POST") return freeChat(req, json, apiError);
+  if (p === "/v1/free-chat" && req.method === "POST") return freeChat(req, json, apiError);
 
-    if (p === "/v1/me") {
-      const u = await env.DB.prepare("SELECT id,email,name FROM users WHERE id=?").bind(uid).first<any>();
-      return json({ id: u.id, email: u.email, name: u.name ?? null, avatarUrl: null, analyticsEnabled: null });
+  if (p === "/v1/me") {
+    const u = await env.DB.prepare("SELECT id,email,name FROM users WHERE id=?").bind(uid).first<any>();
+    return json({ id: u.id, email: u.email, name: u.name ?? null, avatarUrl: null, analyticsEnabled: null });
+  }
+  if ((p === "/v1/logout" || p === "/v1/auth/logout") && req.method === "POST") {
+    await env.DB.prepare("DELETE FROM sessions WHERE token_hash=?")
+      .bind(await sha256((req.headers.get("authorization") || "").slice(7)))
+      .run();
+    return p === "/v1/auth/logout" ? new Response(null, { status: 204 }) : json({ ok: true });
+  }
+  // Full restore (all live records) or incremental changes since a timestamp.
+  if (p === "/v1/restore" || (p === "/v1/sync" && req.method === "GET")) {
+    const since = p === "/v1/restore" ? 0 : Number(url.searchParams.get("since") || 0);
+    const rs = await env.DB.prepare(
+      "SELECT kind,id,data,version,deleted,updated_at FROM sync_records WHERE user_id=? AND updated_at>? ORDER BY updated_at LIMIT 5000",
+    )
+      .bind(uid, since)
+      .all();
+    const rows = (rs.results as any[]).filter((r) => p !== "/v1/restore" || !r.deleted);
+    return json({ records: rows, server_time: now() });
+  }
+  const m = p.match(/^\/v1\/sync\/([a-z-]+)\/([A-Za-z0-9._:-]{1,128})$/);
+  if (m && (req.method === "PUT" || req.method === "DELETE")) {
+    const [, kind, id] = m;
+    if (!SYNC_KINDS.has(kind)) return json({ error: "kind_not_synced" }, 400);
+    const cur = await env.DB.prepare("SELECT version FROM sync_records WHERE user_id=? AND kind=? AND id=?")
+      .bind(uid, kind, id)
+      .first<{ version: number }>();
+    let data: string | null = null;
+    let clientVersion = 0;
+    if (req.method === "PUT") {
+      const body = await req.text();
+      if (body.length > MAX_RECORD_BYTES) return json({ error: "too_large" }, 413);
+      const parsed = JSON.parse(body) as { data: unknown; version?: number };
+      data = JSON.stringify(parsed.data);
+      clientVersion = parsed.version ?? 0;
     }
-    if ((p === "/v1/logout" || p === "/v1/auth/logout") && req.method === "POST") {
-      await env.DB.prepare("DELETE FROM sessions WHERE token_hash=?")
-        .bind(await sha256((req.headers.get("authorization") || "").slice(7)))
-        .run();
-      return p === "/v1/auth/logout" ? new Response(null, { status: 204 }) : json({ ok: true });
-    }
-    // Full restore (all live records) or incremental changes since a timestamp.
-    if (p === "/v1/restore" || (p === "/v1/sync" && req.method === "GET")) {
-      const since = p === "/v1/restore" ? 0 : Number(url.searchParams.get("since") || 0);
-      const rs = await env.DB.prepare(
-        "SELECT kind,id,data,version,deleted,updated_at FROM sync_records WHERE user_id=? AND updated_at>? ORDER BY updated_at LIMIT 5000",
-      )
-        .bind(uid, since)
-        .all();
-      const rows = (rs.results as any[]).filter((r) => p !== "/v1/restore" || !r.deleted);
-      return json({ records: rows, server_time: now() });
-    }
-    const m = p.match(/^\/v1\/sync\/([a-z-]+)\/([A-Za-z0-9._:-]{1,128})$/);
-    if (m && (req.method === "PUT" || req.method === "DELETE")) {
-      const [, kind, id] = m;
-      if (!SYNC_KINDS.has(kind)) return json({ error: "kind_not_synced" }, 400);
-      const cur = await env.DB.prepare("SELECT version FROM sync_records WHERE user_id=? AND kind=? AND id=?")
-        .bind(uid, kind, id)
-        .first<{ version: number }>();
-      let data: string | null = null;
-      let clientVersion = 0;
-      if (req.method === "PUT") {
-        const body = await req.text();
-        if (body.length > MAX_RECORD_BYTES) return json({ error: "too_large" }, 413);
-        const parsed = JSON.parse(body) as { data: unknown; version?: number };
-        data = JSON.stringify(parsed.data);
-        clientVersion = parsed.version ?? 0;
-      }
-      // last-write-wins on a monotonically increasing server version
-      const version = Math.max(cur?.version ?? 0, clientVersion) + 1;
-      await env.DB.prepare(
-        "INSERT INTO sync_records(user_id,kind,id,data,version,deleted,updated_at) VALUES(?,?,?,?,?,?,?) " +
-          "ON CONFLICT(user_id,kind,id) DO UPDATE SET data=excluded.data,version=excluded.version,deleted=excluded.deleted,updated_at=excluded.updated_at",
-      )
-        .bind(uid, kind, id, data, version, req.method === "DELETE" ? 1 : 0, now())
-        .run();
-      return json({ version });
-    }
-    if (p === "/v1/me/referrals" && req.method === "GET") {
-      const filter = url.searchParams.get("filter") ?? "all";
-      const page = Number(url.searchParams.get("page") ?? 0) || 0;
-      return json(await referralState(env.DB, uid, filter, page));
-    }
-    if (p === "/v1/me/referrals/redeem" && req.method === "POST") {
-      const body = (await req.json().catch(() => null)) as { code?: unknown } | null;
-      return json({ recorded: await recordReferral(env.DB, uid, body?.code, Date.now()) });
-    }
-    const free = freeAccountState(p, req.method);
-    if (free) return json(free);
-    // Marketplace catalog: launch Skills and Agents served from the account database.
-    if (req.method === "GET" && (p === "/v1/marketplace/agents/mine" || p === "/v1/skills/mine")) return json([]);
-    const catalog = await catalogRoute(req, env, p);
-    if (catalog) return catalog;
-    return json({ error: "not_found" }, 404);
+    // last-write-wins on a monotonically increasing server version
+    const version = Math.max(cur?.version ?? 0, clientVersion) + 1;
+    await env.DB.prepare(
+      "INSERT INTO sync_records(user_id,kind,id,data,version,deleted,updated_at) VALUES(?,?,?,?,?,?,?) " +
+        "ON CONFLICT(user_id,kind,id) DO UPDATE SET data=excluded.data,version=excluded.version,deleted=excluded.deleted,updated_at=excluded.updated_at",
+    )
+      .bind(uid, kind, id, data, version, req.method === "DELETE" ? 1 : 0, now())
+      .run();
+    return json({ version });
+  }
+  if (p === "/v1/me/referrals" && req.method === "GET") {
+    const filter = url.searchParams.get("filter") ?? "all";
+    const page = Number(url.searchParams.get("page") ?? 0) || 0;
+    return json(await referralState(env.DB, uid, filter, page));
+  }
+  if (p === "/v1/me/referrals/redeem" && req.method === "POST") {
+    const body = (await req.json().catch(() => null)) as { code?: unknown } | null;
+    return json({ recorded: await recordReferral(env.DB, uid, body?.code, Date.now()) });
+  }
+  const free = freeAccountState(p, req.method);
+  if (free) return json(free);
+  // Marketplace catalog: launch Skills and Agents served from the account database.
+  if (req.method === "GET" && (p === "/v1/marketplace/agents/mine" || p === "/v1/skills/mine")) return json([]);
+  const catalog = await catalogRoute(req, env, p);
+  if (catalog) return catalog;
+  return json({ error: "not_found" }, 404);
 }
 
 type CatalogRow = {

@@ -56,7 +56,7 @@ adding a module or moving ownership between workspaces.
   (`apps/mobile/src/features/settings/model/chat-backdrop.ts`); sign-out, session expiry and server
   removal delete it too.
   A desktop or browser client also keeps a copy of the agent and channel pictures that it loaded from a
-  joined server (`src/main/remote-picture-cache.ts`,
+  joined server (`src/main/remote-servers/remote-picture-cache.ts`,
   `src/renderer/src/features/web-client/web-agent-pictures.ts`), so the saved workspace shows the agent
   pictures while the host is offline. Sign-out, server removal and the end of access delete it.
 - Cloudflare holds accounts, avatars, host configuration, memberships, invitations, and logical
@@ -88,7 +88,7 @@ windows, its OS dialogs or its native notifications.
   the PR.
 - Gate the client on the host capability. Hide the action while the host does not have it; do not
   show an action that then fails. A host in the support window keeps working without the feature.
-- Test the host route through the Team API (as `scripts/team-api-routes-e2e.ts` does), not only the
+- Test the host route through the Team API (as `scripts/e2e/hosting/team-api-routes-e2e.ts` does), not only the
   local IPC path.
 - A server installs a staged release at its next boot, or when an owner, an admin or a permitted
   member installs it in Server Settings > Updates. A hosted server, and a server with the automatic
@@ -142,7 +142,7 @@ are designed for a computer screen only.
 
 - Do not design, style, write stories or take screenshots for these surfaces at a phone width, and
   do not list phone gaps in reports. A narrow desktop window and the compact sidebar stay in scope.
-  The narrowest window is the `minWidth` in `src/main/main-window.ts`: 960 px for the main window
+  The narrowest window is the `minWidth` in `src/main/windows/main-window.ts`: 960 px for the main window
   and 380 px for a separate chat window. Design the web client for 960 px and wider too.
   On a tiling Linux desktop (`src/main/linux-tiling-desktop.ts`) the compositor sets the size and
   the windows have no minimum. Below 721 px the main window zooms out, so its layout stays at
@@ -199,7 +199,7 @@ as a routine completion or PR step.
 4. Do not run `bun run format`: it rewrites the whole repository. Use
    `biome check --write --max-diagnostics=none <paths>` for changed files.
 5. The pre-commit hook (`.githooks/pre-commit`) runs `check:staged`, `check:ui`, and
-   `scripts/staged-typecheck.ts` when the commit stages code. The script runs, one at a time, only
+   `scripts/checks/staged-typecheck.ts` when the commit stages code. The script runs, one at a time, only
    the `typecheck:*` projects that can see a staged file; a root `package.json`, `tsconfig*.json` or
    `bun.lock` selects all of them. `--dry-run [<path>...]` shows the selection. This is the only
    exception to rule 3. Do not run these checks by hand, and do not bypass the hook with
@@ -361,9 +361,9 @@ risks since the last release.
 - GritQL rules must match syntax, not infer domain decisions, and must not duplicate a built-in
   Biome rule. Consider traversal cost before adding a rule.
 - Each rule in `tools/biome/anti-slop/rules` needs positive and negative fixtures in `../fixtures`.
-  Mark rejected lines with `// flag`; verify with `scripts/anti-slop-rules.test.ts`.
+  Mark rejected lines with `// flag`; verify with `scripts/checks/anti-slop-rules.test.ts`.
 - Each UI check needs both `renderer` and `renderer-clean` fixtures in `tools/ui-foundation/fixtures`.
-  Verify with `scripts/ui-foundation-check.test.ts`.
+  Verify with `scripts/checks/ui-foundation-check.test.ts`.
 
 Read [check design notes](development-checks.md#lint-and-ui-rules) when changing these checks.
 They describe the enforced syntax, fixture behavior, and reasons for removed rules.

@@ -1,7 +1,7 @@
 /**
  * The plugins the marketplace offers.
  *
- * Generated from marketplace/plugin-catalog/ by scripts/build-plugin-catalog.ts.
+ * Generated from marketplace/plugin-catalog/ by scripts/build/build-plugin-catalog.ts.
  * Do not edit by hand: run bun run marketplace:build:plugins, or
  * bun run marketplace:build:plugins -- --check to verify.
  */

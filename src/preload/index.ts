@@ -1,7 +1,5 @@
-import { ATTACHMENT_LIMITS, INPUT_LIMITS } from "@openbot/contracts/input-limits";
 import {
   type AgentIpcRequest,
-  type AttachmentImportEvent,
   decodeAddedAgent,
   decodeAgentAccessSnapshot,
   decodeAgentAdminSettings,
@@ -99,7 +97,6 @@ import {
   type EventEndpoint,
   type GroupApi,
   groupApiMethodName,
-  type ImportAttachmentsInput,
   IPC_ENDPOINTS,
   type IpcEndpointGroup,
   LOCAL_SERVER_ID,
@@ -178,13 +175,6 @@ import {
   decodeAppBehaviorPreference,
   decodeAppInfo,
   decodeAppInterfaceSizePreference,
-  decodeLaunchCatalog,
-  decodeTeachCaptureStatus,
-  decodeTeachSkillDraft,
-  decodeTeachTrace,
-  decodeTeachTraceList,
-  decodeRouterSkills,
-  decodeSkillRoutePreview,
   decodeAppLanguagePreference,
   decodeAppLogoColorPreference,
   decodeApprovalAutomationPreference,
@@ -222,6 +212,7 @@ import {
   decodeHostedSite,
   decodeHostedSiteList,
   decodeInstalledFonts,
+  decodeLaunchCatalog,
   decodeLicenseState,
   decodeLinkAccountStatus,
   decodeMobileConnectedDevices,
@@ -244,11 +235,17 @@ import {
   decodeRemoteDesktopTestFromMain,
   decodeRemoteNetworkRouteState,
   decodeRemoteSessionReusePreference,
+  decodeRouterSkills,
   decodeSentMessageStats,
   decodeServerClaim,
+  decodeSkillRoutePreview,
   decodeSpeechAudio,
   decodeSpeechModelStatus,
   decodeSpeechSettings,
+  decodeTeachCaptureStatus,
+  decodeTeachSkillDraft,
+  decodeTeachTrace,
+  decodeTeachTraceList,
   decodeUpdatePreference,
   decodeUpdateStatus,
   decodeVoiceChatReply,
@@ -266,6 +263,7 @@ import {
   decodeVoid,
   decodeWorkflowNotificationOpenedEvent,
 } from "./app-decoding";
+import { createAttachmentImports } from "./attachment-imports";
 import { decodeBackgroundProcesses } from "./background-process-decoding";
 import {
   decodeBrowserBounds,
@@ -288,8 +286,6 @@ import {
   decodeBrowserDockPresentation,
   decodeBrowserDockShown,
 } from "./browser-dock-decoding";
-import { decodeDesktopTeachScreens } from "./desktop-teach-decoding";
-import { clipboardFiles } from "./clipboard-files";
 import {
   decodeComputerUseHighlightPlacement,
   decodeComputerUsePermissionApp,
@@ -332,6 +328,7 @@ import {
   decodeCrmPaymentPage,
   decodeCrmSettings,
 } from "./crm-decoding";
+import { decodeDesktopTeachScreens } from "./desktop-teach-decoding";
 import {
   decodeDynamicIslandAction,
   decodeDynamicIslandGeometry,
@@ -432,7 +429,6 @@ import {
   decodeWorkflowWebhookSecret,
 } from "./workflow-decoding";
 
-const attachmentImportListeners = new Set<(event: AttachmentImportEvent) => void>();
 const chatWindowServerId = (() => {
   const query = new URLSearchParams(window.location.search);
   return query.get("window") === "chat" ? query.get("server") : null;
@@ -526,117 +522,12 @@ function rememberActiveServer(servers: ServerSummary[]): ServerSummary[] {
   return servers;
 }
 
-function emitAttachmentImport(event: AttachmentImportEvent): void {
-  for (const listener of attachmentImportListeners) listener(event);
-}
-
-const attachmentImportFiles = new Map<string, { serverId: string; files: NamedFile[] }>();
-
-interface NamedFile {
-  file: File;
-  name: string;
-}
-
-listen(IPC_ENDPOINTS.attachmentImports.importProgress, (value) => {
-  const progress = decodeAttachmentImportProgress(value);
-  if (attachmentImportFiles.has(progress.requestId)) emitAttachmentImport({ type: "progress", ...progress });
-});
-
-async function importFiles(files: File[]): Promise<void> {
-  if (files.length === 0) return;
-  const serverId = selectedServerId;
-  const named = files.map((file) => ({ file, name: file.name || `pasted-${Date.now()}.png` }));
-  const fits = ({ file }: NamedFile) => file.size <= ATTACHMENT_LIMITS.fileBytes;
-  const fitting = named.filter(fits);
-  const tooLarge = named.filter((file) => !fits(file));
-  const overLimit =
-    files.length > INPUT_LIMITS.attachments ||
-    fitting.reduce((sum, { file }) => sum + file.size, 0) > ATTACHMENT_LIMITS.totalBytes;
-  if (overLimit) {
-    await runAttachmentImport(crypto.randomUUID(), serverId, named, false);
-    return;
-  }
-  const imports = fitting.map((file) => runAttachmentImport(crypto.randomUUID(), serverId, [file], true));
-  if (tooLarge.length > 0)
-    imports.push(runAttachmentImport(crypto.randomUUID(), serverId, tooLarge, false, Promise.all(imports)));
-  await Promise.all(imports);
-}
-
-async function runAttachmentImport(
-  requestId: string,
-  serverId: string,
-  named: NamedFile[],
-  retryable: boolean,
-  reportAfter: Promise<unknown> = Promise.resolve(),
-): Promise<void> {
-  if (retryable) attachmentImportFiles.set(requestId, { serverId, files: named });
-  emitAttachmentImport({
-    type: "started",
-    requestId,
-    serverId,
-    files: retryable ? named.map(({ file, name }) => ({ name, size: file.size })) : [],
-  });
-  try {
-    const input: ImportAttachmentsInput = { paths: [], data: [], requestId };
-    for (const { file, name } of named) {
-      const path = webUtils.getPathForFile(file);
-      if (path) input.paths.push(path);
-      else {
-        input.data.push({
-          name,
-          mimeType: file.type,
-          bytes: new Uint8Array(await file.arrayBuffer()),
-        });
-      }
-    }
-    const attachments = await invokeAgentForServer(
-      serverId,
-      IPC_ENDPOINTS.attachmentImports.importAttachments,
-      input,
-      decodeAttachments,
-    );
-    attachmentImportFiles.delete(requestId);
-    emitAttachmentImport({ type: "completed", requestId, serverId, attachments });
-  } catch (error) {
-    await reportAfter;
-    emitAttachmentImport({
-      type: "error",
-      requestId,
-      serverId,
-      message: error instanceof Error ? error.message : String(error),
-    });
-  }
-}
-
-function isConversationDropTarget(target: EventTarget | null): boolean {
-  const conversation = document.querySelector(".conversation-panel");
-  return target instanceof Node && Boolean(conversation?.contains(target));
-}
-
-window.addEventListener("dragover", (event) => {
-  if (!isConversationDropTarget(event.target)) return;
-  if ([...(event.dataTransfer?.items ?? [])].some((item) => item.kind === "file")) {
-    event.preventDefault();
-  }
-});
-window.addEventListener("drop", (event) => {
-  if (!isConversationDropTarget(event.target)) return;
-  const files = [...(event.dataTransfer?.files ?? [])];
-  if (!files.length) return;
-  event.preventDefault();
-  void importFiles(files);
-});
-window.addEventListener("paste", (event) => {
-  const files = clipboardFiles(event.clipboardData);
-  if (files.length) {
-    event.preventDefault();
-    void importFiles(files);
-  }
-});
-window.addEventListener("change", (event) => {
-  const input = event.target;
-  if (!(input instanceof HTMLInputElement) || input.dataset.openbotAttachmentPicker !== "true") return;
-  void importFiles([...(input.files ?? [])]);
+const attachmentImports = createAttachmentImports({
+  getSelectedServerId: () => selectedServerId,
+  subscribeProgress: (listener) =>
+    listen(IPC_ENDPOINTS.attachmentImports.importProgress, (value) => listener(decodeAttachmentImportProgress(value))),
+  importAttachments: (serverId, input) =>
+    invokeAgentForServer(serverId, IPC_ENDPOINTS.attachmentImports.importAttachments, input, decodeAttachments),
 });
 
 const agentGroup = bridgeGroup(IPC_ENDPOINTS.agent, {
@@ -1621,17 +1512,7 @@ const openbotApi: OpenBotDesktopApi = {
         };
       return agentFoldersGroup.addAgentFolder({ agentId, path });
     },
-    onAttachmentImport: (listener) => {
-      attachmentImportListeners.add(listener);
-      return () => attachmentImportListeners.delete(listener);
-    },
-    retryAttachmentImport: (requestId) => {
-      const entry = attachmentImportFiles.get(requestId);
-      if (entry) void runAttachmentImport(requestId, entry.serverId, entry.files, true);
-    },
-    discardAttachmentImport: (requestId) => {
-      attachmentImportFiles.delete(requestId);
-    },
+    ...attachmentImports,
     onEvent: (listener) =>
       agentGroup.onScopedEvent((scoped) => {
         if (scoped.serverId === selectedServerId) listener(scoped.event);

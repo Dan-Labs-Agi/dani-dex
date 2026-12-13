@@ -1,9 +1,9 @@
 import { runCauseEffect } from "../../backend/effect-boundary";
-import type { IdleRestart } from "../idle-restart";
+import type { IdleRestart } from "../lifecycle/idle-restart";
 import type { RequestedUpdate } from "../requested-update";
-import { readUpdatePreference } from "../update-preference-store";
-import type { RestartReadiness } from "../update-readiness";
-import type { UpdateService } from "../update-service";
+import { readUpdatePreference } from "../updates/update-preference-store";
+import type { RestartReadiness } from "../updates/update-readiness";
+import type { UpdateService } from "../updates/update-service";
 import { parseIdleRestartTarget, parseUpdatePreference } from "./app-inputs";
 import { handler, type IpcGroupHandlers, payloadHandler } from "./define-ipc-group";
 

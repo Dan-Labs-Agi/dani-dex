@@ -11,7 +11,7 @@ import {
   type WAMessageKey,
 } from "@openbot/whatsapp/baileys";
 import { Effect, Result } from "effect";
-import { imageSize } from "../../image-size";
+import { imageSize } from "../../files/image-size";
 import type { MessagingAnswerFile } from "../messaging-threads";
 import {
   type ConnectionIdentity,

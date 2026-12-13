@@ -6,11 +6,11 @@ import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import type { AgentSummary } from "@openbot/contracts/ipc";
 import { afterEach, describe, expect, it } from "vitest";
-import { AgentRoutineStore } from "./agent-routine-store";
-import { ChannelRoutineStore } from "./channel-routine-store";
-import { ChannelStore } from "./channel-store";
+import { ChannelRoutineStore } from "./channels/channel-routine-store";
+import { ChannelStore } from "./channels/channel-store";
 import { runCauseEffect } from "./effect-boundary";
 import { OpenBotDatabase } from "./openbot-database";
+import { AgentRoutineStore } from "./stores/agent-routine-store";
 
 const roots: string[] = [];
 

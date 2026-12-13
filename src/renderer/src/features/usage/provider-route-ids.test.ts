@@ -1,14 +1,20 @@
 // @vitest-environment node
 import type { ClientAgentModelOption } from "@openbot/contracts/ipc";
-import { describe, expect, it } from "vitest";
 import { findModelOption } from "@openbot/ui/components/provider-accounts";
 import { sameModelRoute } from "@openbot/ui/components/provider-model-options";
+import { describe, expect, it } from "vitest";
 
 const ONE = "custom:dani-free:dani-free-auto";
 const TWO = "custom:dani-free-cloud:dani-auto-cloud";
 
-const row = (id: string, name: string): ClientAgentModelOption =>
-  ({ provider: "dani", id, name, description: "", defaultReasoningEffort: "medium", supportedReasoningEfforts: [] }) as ClientAgentModelOption;
+const row = (id: string, name: string): ClientAgentModelOption => ({
+  provider: "dani",
+  id,
+  name,
+  description: "",
+  defaultReasoningEffort: "medium",
+  supportedReasoningEfforts: [],
+});
 
 const listed = [row(ONE, "Model 1"), row(TWO, "Model 2")];
 
@@ -21,9 +27,10 @@ describe("a route id", () => {
   });
 
   it("keeps two routes apart when they answer with one model id", () => {
-    const shared = ["custom:dani-free:dani-auto", "custom:dani-free-cloud:dani-auto"];
-    expect(sameModelRoute(shared[0] as string, shared[1] as string)).toBe(false);
-    expect(sameModelRoute(shared[0] as string, "dani-auto")).toBe(true);
+    const first = "custom:dani-free:dani-auto";
+    const second = "custom:dani-free-cloud:dani-auto";
+    expect(sameModelRoute(first, second)).toBe(false);
+    expect(sameModelRoute(first, "dani-auto")).toBe(true);
   });
 
   it("resolves a bare id to its row instead of to nothing", () => {
@@ -34,7 +41,10 @@ describe("a route id", () => {
   });
 
   it("prefers the row that carries the endpoint when both are listed", () => {
-    const sameModel = [row("custom:dani-free:dani-auto", "Model 1"), row("custom:dani-free-cloud:dani-auto", "Model 2")];
+    const sameModel = [
+      row("custom:dani-free:dani-auto", "Model 1"),
+      row("custom:dani-free-cloud:dani-auto", "Model 2"),
+    ];
     expect(findModelOption(sameModel, undefined, "dani", "custom:dani-free-cloud:dani-auto")?.name).toBe("Model 2");
     expect(findModelOption(sameModel, undefined, "dani", "custom:dani-free:dani-auto")?.name).toBe("Model 1");
   });

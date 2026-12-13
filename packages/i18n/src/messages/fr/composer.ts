@@ -104,6 +104,7 @@ export const messages = {
   "composer.add.label": "Ajouter à la demande",
   "composer.add.files": "Joindre des fichiers",
   "composer.add.teach": "Enseigner une tâche",
+  "composer.add.teachDesktop": "Enseigner sur cet ordinateur",
   "composer.add.skill": "Utiliser une compétence",
   "composer.upload.cancel": "Annuler l’envoi",
   "composer.upload.uploading": "Envoi de {name}",

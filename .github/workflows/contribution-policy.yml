@@ -1,7 +1,7 @@
 name: Contribution policy
 
 # Applies "What you can send" in CONTRIBUTING.md to people outside the organization. The rules are in
-# `scripts/contribution-policy.ts`; organization members, users with write access and the trusted
+# `scripts/checks/contribution-policy.ts`; organization members, users with write access and the trusted
 # bots skip all of them.
 #
 # `pull_request_target` gives a fork's pull request a token that can label, comment and set a status.
@@ -63,9 +63,9 @@ jobs:
           ISSUE_NUMBER: ${{ github.event.issue.number }}
         run: |
           if [ "$EVENT" = pull_request_target ]; then
-            bun scripts/contribution-policy.ts pr "$PR_NUMBER"
+            bun scripts/checks/contribution-policy.ts pr "$PR_NUMBER"
           elif [ "$EVENT" = issues ] && [ "$ACTION" = opened ]; then
-            bun scripts/contribution-policy.ts issue "$ISSUE_NUMBER"
+            bun scripts/checks/contribution-policy.ts issue "$ISSUE_NUMBER"
           else
-            bun scripts/contribution-policy.ts sweep
+            bun scripts/checks/contribution-policy.ts sweep
           fi

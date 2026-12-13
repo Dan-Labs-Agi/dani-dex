@@ -6,7 +6,7 @@ import {
   parseStoredJson,
   setAsideDamagedFile,
   writeJsonFileAtomically,
-} from "../../backend/atomic-json-file";
+} from "../../backend/lib/atomic-json-file";
 
 export const LOCAL_SERVERS_FILE = "openbot-local-servers-v1.json";
 

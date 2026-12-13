@@ -63,7 +63,7 @@ Do not set a webhook by hand. Signal sets it when it starts.
 | Signal | `TELEGRAM_WEBHOOK_ORIGIN` | `https://signal.openbot.run`. Signal sets each bot's webhook to `<origin>/v1/telegram/updates/<bot ID>`. |
 
 The Worker values are in the encrypted `apps/auth-api/.env.production` and `.env.dev`, and the Signal
-values in the encrypted `cloud/remote/.env.production`. `scripts/deploy-auth-api.ts` (`bun run api:deploy`)
+values in the encrypted `cloud/remote/.env.production`. `scripts/release/deploy-auth-api.ts` (`bun run api:deploy`)
 sets the Worker values. Without them, the Telegram routes answer 503 `telegram_not_configured`.
 
 Production and development use the same bot now. A bot has one webhook, so a local test (see

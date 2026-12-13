@@ -99,6 +99,7 @@ export const messages = {
   "composer.add.label": "הוספה להנחיה",
   "composer.add.files": "צירוף קבצים",
   "composer.add.teach": "לימוד משימה",
+  "composer.add.teachDesktop": "הדגמה במחשב הזה",
   "composer.add.skill": "שימוש במיומנות",
   "composer.upload.cancel": "ביטול ההעלאה",
   "composer.upload.uploading": "מעלה את {name}",

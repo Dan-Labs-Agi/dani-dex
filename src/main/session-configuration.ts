@@ -4,11 +4,10 @@ import { CHAT_VISUAL_PAGE_LIMIT, isChatVisualMimeType } from "@openbot/contracts
 import { LOCAL_SERVER_ID } from "@openbot/contracts/ipc";
 import { createOpenBotLogger, toLogValue } from "@openbot/logging";
 import { app, session } from "electron";
-import type { AgentService } from "../backend/agent-service";
+import type { AgentService } from "../backend/agent/agent-service";
 import { runCauseEffect } from "../backend/effect-boundary";
-import type { MailboxStore } from "../backend/mailbox-store";
+import type { MailboxStore } from "../backend/stores/mailbox-store";
 import { applicationContentType } from "./application-content-type";
-import type { AttachmentPreviews } from "./attachment-previews";
 import {
   attachmentCorsHeaders,
   attachmentDocumentHeaders,
@@ -19,9 +18,10 @@ import { inlineContentDisposition } from "./content-disposition";
 import { buildContentSecurityPolicy, readSelfHostedSignalOrigin } from "./content-security-policy";
 import { filePreviewPages } from "./file-preview-pages";
 import { bytesResponse, fileResponse } from "./file-response";
-import { canAnswerRemoteRanges } from "./remote-attachment-cache";
-import type { RemoteServerManager } from "./remote-server-manager";
-import { parseRemoteAvatarUrl, remoteAttachmentPreviewSize } from "./remote-server-urls";
+import type { AttachmentPreviews } from "./files/attachment-previews";
+import { canAnswerRemoteRanges } from "./remote-servers/remote-attachment-cache";
+import type { RemoteServerManager } from "./remote-servers/remote-server-manager";
+import { parseRemoteAvatarUrl, remoteAttachmentPreviewSize } from "./remote-servers/remote-server-urls";
 import { canCheckRendererPermission, canRequestRendererPermission } from "./renderer-permissions";
 import type { TeamStore } from "./team-store";
 import { isTrustedRendererUrl } from "./trusted-renderer";

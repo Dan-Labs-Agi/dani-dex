@@ -22,7 +22,7 @@
     "./connector-mark-shape": "./src/connector-mark-shape.ts"
   },
   "scripts": {
-    "typecheck": "bun ../../scripts/type-checker.ts --noEmit -p tsconfig.json"
+    "typecheck": "bun ../../scripts/checks/type-checker.ts --noEmit -p tsconfig.json"
   },
   "dependencies": {
     "@norbert_bodziony/bloub": "catalog:",

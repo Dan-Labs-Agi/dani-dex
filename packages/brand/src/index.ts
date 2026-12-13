@@ -1,4 +1,5 @@
 export { AppLogo, type AppLogoAnimation, type AppLogoProps, type AppLogoVariant } from "./AppLogo";
+export { type EndpointBrandInput, endpointBrand, endpointMonogram } from "./endpoint-brand";
 export {
   type BrowserLogoVariant,
   type MobilePlatformLogoVariant,
@@ -6,5 +7,4 @@ export {
   type PlatformLogoProps,
   type PlatformLogoVariant,
 } from "./PlatformLogo";
-export { type EndpointBrandInput, endpointBrand, endpointMonogram } from "./endpoint-brand";
 export { ProviderLogo, type ProviderLogoProps, type ProviderLogoVariant } from "./ProviderLogo";

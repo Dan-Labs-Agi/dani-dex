@@ -1,6 +1,4 @@
 import { execFile } from "node:child_process";
-import { startDaniHostedProxy } from "./dani-hosted-proxy";
-import { freeRouteUrl } from "./free-route-endpoint";
 import { randomBytes } from "node:crypto";
 import { EventEmitter } from "node:events";
 import { existsSync } from "node:fs";
@@ -21,6 +19,8 @@ import type {
   CentralAuthState,
   CentralAuthUser,
   ComputerUseState,
+  DesktopTeachScreen,
+  DesktopTeachStopInput,
   HostVoiceModelChange,
   ProviderRuntimeSnapshot,
   SpeechModelStatus,
@@ -28,9 +28,9 @@ import type {
   VoiceServerSettings,
   VoiceStreamTranscript,
 } from "@openbot/contracts/ipc";
-import type { DesktopTeachScreen, DesktopTeachStopInput } from "@openbot/contracts/ipc";
 import {
   agentBrowserProfile,
+  agentComputerUseEnabled,
   agentMemoryEnabled,
   type ChannelCommand,
   DEFAULT_APP_LANGUAGE,
@@ -46,7 +46,6 @@ import {
   LOCAL_SERVER_ID,
   latestTurnAnswer,
 } from "@openbot/contracts/ipc";
-import { decodeRecord, requiredString } from "@openbot/contracts/ipc-decoding";
 import { isValidSemver } from "@openbot/contracts/release-version";
 import { AGENT_TASKS_ROUTES } from "@openbot/contracts/team-protocol/agent-tasks-v1";
 import { CHANNEL_ROUTES } from "@openbot/contracts/team-protocol/channels-v1";
@@ -57,8 +56,6 @@ import { REMOTE_ACCOUNT_CHECK_INTERVAL_MS } from "@openbot/team-client";
 import { installRemoteSyncProfileSink } from "@openbot/team-client/sync-profile";
 import { ANALYTICS_GENERATIONS, openPanelTransport, ReportQueue } from "@openbot/telemetry";
 import { fileReportStorage } from "@openbot/telemetry/node";
-import { makeWASocket } from "@openbot/whatsapp/baileys";
-import { makeOpenBotSignalRepository } from "@openbot/whatsapp/signal-repository";
 import { Effect, Fiber, Schema } from "effect";
 import {
   app,
@@ -72,27 +69,24 @@ import {
   powerMonitor,
   powerSaveBlocker,
   screen,
-  session,
   shell,
   systemPreferences,
   webContents,
 } from "electron";
-import { toAgentRemovalFailed } from "../backend/agent/agent-removal";
-import { pasteCodeLoginSupported } from "../backend/agent/cli-code-login";
-import { toHostedSiteOperationFailed } from "../backend/agent/hosted-site-coordinator";
-import { routerSkillsOf, SkillRouter } from "../backend/agent/skill-router-service";
-import { toMcpGatewayFailed } from "../backend/agent/mcp-gateway";
-import { ProviderAccountStore } from "../backend/agent/provider-account-store";
-import { toToolOperationFailed } from "../backend/agent/tool-operation";
-import { AgentApiKeys } from "../backend/agent-api-keys";
+import { AgentApiKeys } from "../backend/agent/agent-api-keys";
+import { AgentLifecycleFailed, AgentService } from "../backend/agent/agent-service";
+import { toHostedSiteOperationFailed } from "../backend/agent/hosting/hosted-site-coordinator";
+import { toAgentRemovalFailed } from "../backend/agent/profiles/agent-removal";
+import { pasteCodeLoginSupported } from "../backend/agent/providers/cli-code-login";
+import { ProviderAccountStore } from "../backend/agent/providers/provider-account-store";
+import { routerSkillsOf, SkillRouter } from "../backend/agent/skills/skill-router-service";
+import { toMcpGatewayFailed } from "../backend/agent/tools/mcp-gateway";
+import { toToolOperationFailed } from "../backend/agent/tools/tool-operation";
 import { AgentDatabaseSupervisor } from "../backend/agent-data/agent-database-supervisor";
 import { AgentTables } from "../backend/agent-data/agent-tables";
-import { AgentMemoryStore } from "../backend/agent-memory-store";
-import { AgentRoutineStore } from "../backend/agent-routine-store";
-import { AgentLifecycleFailed, AgentService } from "../backend/agent-service";
-import { AgentStore } from "../backend/agent-store";
 import { AgentThreadStore } from "../backend/agent-threads/agent-thread-store";
-import { type BrowserAgentChat, BrowserHost } from "../backend/browser-host";
+import { type BrowserAgentChat, BrowserHost } from "../backend/browser/browser-host";
+import { UserBrowsingLog } from "../backend/browser/user-browsing-log";
 import { BrowserProfileStore } from "../backend/browser-profiles/browser-profile-store";
 import { BrowserProxyStore } from "../backend/browser-profiles/browser-proxy-store";
 import { type CrmHandle, createCrm } from "../backend/crm/crm";
@@ -100,22 +94,13 @@ import { CrmError } from "../backend/crm/crm-handle";
 import { stripeSource } from "../backend/crm/crm-stripe";
 import { diskRestoreEnded, diskRestoring } from "../backend/disk-restore";
 import { runCauseEffect } from "../backend/effect-boundary";
-import { LIBRARY_FOLDERS_FILE, LibraryFoldersStore } from "../backend/library-folders-store";
-import { MailboxStore } from "../backend/mailbox-store";
-import { McpOAuth } from "../backend/mcp-oauth-provider";
-import { DiscordConnectFailed, toDiscordConnectFailed } from "../backend/messaging/discord/discord-connect";
-import { discordDriver, downloadDiscordAttachment } from "../backend/messaging/discord/discord-driver";
-import { MessagingOperationFailed, MessagingService } from "../backend/messaging/messaging-service";
-import { SlackConnectFailed, toSlackConnectFailed } from "../backend/messaging/slack/slack-connect";
-import { slackDriver } from "../backend/messaging/slack/slack-driver";
-import { telegramDriver } from "../backend/messaging/telegram/telegram-driver";
-import { whatsAppDriver } from "../backend/messaging/whatsapp/whatsapp-driver";
-import { WhatsAppRuntime } from "../backend/messaging/whatsapp/whatsapp-runtime";
+import { UserFilesBytes } from "../backend/files/user-files-bytes";
+import { McpOAuth } from "../backend/mcp/mcp-oauth-provider";
+import { downloadDiscordAttachment } from "../backend/messaging/discord/discord-driver";
+import type { MessagingService } from "../backend/messaging/messaging-service";
 import { OpenBotDatabase } from "../backend/openbot-database";
-import { PASSWORD_MANAGER_BRANDS } from "../backend/password-vault";
-import { passwordVaultRouter } from "../backend/password-vault-router";
 import { perfTime } from "../backend/perf-probe-hooks";
-import { sweepProviderTemp } from "../backend/provider-temp";
+import { sweepProviderTemp } from "../backend/providers/provider-temp";
 import { routineFlowRoutines } from "../backend/routine-flows/routine-flow-routines";
 import { RoutineFlowStore } from "../backend/routine-flows/routine-flow-store";
 import { createRoutineFlows, routineFlowNoticeEvent } from "../backend/routine-flows/routine-flows";
@@ -125,12 +110,18 @@ import {
   type RoutineResultsHandle,
   routineResultNoticeEvent,
 } from "../backend/routine-results/routine-results";
-import { SidebarLayoutStore } from "../backend/sidebar-layout-store";
 import { StorageUsageScanner, StorageUsageService } from "../backend/storage-usage";
-import { TeamChatStore } from "../backend/team-chat-store";
-import { UserBrowsingLog } from "../backend/user-browsing-log";
-import { UserFilesBytes } from "../backend/user-files-bytes";
-import { WORKFLOW_FOLDERS_FILE, WorkflowFoldersStore } from "../backend/workflow-folders-store";
+import { AgentMemoryStore } from "../backend/stores/agent-memory-store";
+import { AgentRoutineStore } from "../backend/stores/agent-routine-store";
+import { AgentStore } from "../backend/stores/agent-store";
+import { LIBRARY_FOLDERS_FILE, LibraryFoldersStore } from "../backend/stores/library-folders-store";
+import { MailboxStore } from "../backend/stores/mailbox-store";
+import { SidebarLayoutStore } from "../backend/stores/sidebar-layout-store";
+import { TeamChatStore } from "../backend/stores/team-chat-store";
+import { WORKFLOW_FOLDERS_FILE, WorkflowFoldersStore } from "../backend/stores/workflow-folders-store";
+import { replayDesktopTeach } from "../backend/teach/teach-desktop-replay";
+import { PASSWORD_MANAGER_BRANDS } from "../backend/vault/password-vault";
+import { passwordVaultRouter } from "../backend/vault/password-vault-router";
 import { clearFlatBackground } from "../backend/workflows/flat-background";
 import { workflowFileOwners } from "../backend/workflows/workflow-file-owners";
 import { WorkflowGitHubStore } from "../backend/workflows/workflow-github-store";
@@ -143,9 +134,9 @@ import {
   type WorkflowsHandle,
   workflowNoticeEvent,
 } from "../backend/workflows/workflows";
-import { ACCOUNT_ACTIVITY_PATH, HostAccountActivity } from "./account-activity-reporter";
-import { centralAuthApiUrl, createCentralAuthManager, safeStorageCipher } from "./account-service-access";
-import { type AcpRegistry, createAcpRegistry } from "./acp-registry";
+import { ACCOUNT_ACTIVITY_PATH, HostAccountActivity } from "./account/account-activity-reporter";
+import { centralAuthApiUrl, createCentralAuthManager, safeStorageCipher } from "./account/account-service-access";
+import { type CentralAuthManager, isHostNotOnAccount } from "./account/central-auth-manager";
 import { AGENT_ACCESS_FILE, AgentAccessStore } from "./agent-access-store";
 import { type AgentAdminSettingsService, createAgentAdminSettings } from "./agent-admin-settings";
 import { checkDatabaseIntegrityInHost, spawnAgentDatabaseHost } from "./agent-database-host-process";
@@ -155,7 +146,6 @@ import {
 } from "./agent-defaults-preference-store";
 import { type AgentDefaultsSettingsService, createAgentDefaultsSettings } from "./agent-defaults-settings";
 import { agentDisplayEnvironment, hasSeparateAgentDisplay } from "./agent-display";
-import { AgentDockFailed, AgentDockWindowController, toAgentDockFailed } from "./agent-dock-window";
 import { type AgentFolders, createAgentFolders } from "./agent-folders";
 import { type AgentHostSettingsService, createAgentHostSettings } from "./agent-host-settings";
 import { compactScreenshot, fitImageForAgent } from "./agent-image-fit";
@@ -178,25 +168,28 @@ import { AnalyticsPreferenceService } from "./analytics-preference-service";
 import { readAnalyticsPreference, saveAnalyticsDefault } from "./analytics-preference-store";
 import { providerAuthKind } from "./analytics-provider-auth";
 import { AppBehaviorService } from "./app-behavior-service";
-import { AppearanceService } from "./appearance-service";
+import { AppearanceService } from "./appearance/appearance-service";
+import { OWNER_PIN_KEY, SidebarPinStore } from "./appearance/sidebar-pin-store";
+import { THEME_PALETTE_DIRECTORY } from "./appearance/theme-palette-files";
+import { createMessagingServices } from "./application-messaging-services";
+import { TEARDOWN_ORDER } from "./application-service-teardown-order";
 import { ApprovalAutomation, readApprovalAutomation } from "./approval-automation-store";
-import { AttachmentPreviews } from "./attachment-previews";
 import { AutomationServer } from "./automation-server";
 import { listBackgroundProcesses, stopBackgroundProcess } from "./background-processes";
 import { BillingDesktopService } from "./billing-service";
-import { managedBitwardenCli } from "./bitwarden-cli-installer";
-import { BitwardenConnectorService } from "./bitwarden-connector-service";
-import { BitwardenConnectorStore } from "./bitwarden-connector-store";
-import { BrowserDockOverlay } from "./browser-dock-overlay";
-import { BrowserEgressClient } from "./browser-egress-client";
-import { BrowserEgressHost } from "./browser-egress-host";
-import { BrowserPictureInPicture } from "./browser-picture-in-picture";
+import { BrowserDockOverlay } from "./browser/browser-dock-overlay";
+import { BrowserEgressClient } from "./browser/browser-egress-client";
+import { BrowserEgressHost } from "./browser/browser-egress-host";
+import { BrowserPictureInPicture } from "./browser/browser-picture-in-picture";
 import {
   type BrowserProfileService,
   browserProxyConnection,
   createBrowserProfileService,
-} from "./browser-profile-service";
-import { BrowserViewClient } from "./browser-view-client";
+} from "./browser/browser-profile-service";
+import { BrowserViewClient } from "./browser/browser-view-client";
+import { DetachedBrowserWindow } from "./browser/detached-browser-window";
+import { LocalSignInPages } from "./browser/local-sign-in-pages";
+import { LocalSignInWindows } from "./browser/local-sign-in-window";
 import { BrowsingMemoryPreferenceStore } from "./browsing-memory-preference-store";
 import { BusyMessageModePreferenceStore } from "./busy-message-mode-preference-store";
 import {
@@ -204,115 +197,119 @@ import {
   cacheExpiryCompactionControl,
   createCacheExpiryCompactionPreferenceStore,
 } from "./cache-expiry-compaction-preference-store";
-import { type CentralAuthManager, isHostNotOnAccount } from "./central-auth-manager";
 import { type ChannelFolders, createChannelFolders } from "./channel-folders";
 import { ChatVisualPreviewer } from "./chat-visual-preview";
-import {
-  type ClaudeCompactWindowControl,
-  claudeCompactWindowControl,
-  createClaudeCompactWindowPreferenceStore,
-} from "./claude-compact-window-preference-store";
-import {
-  type ClaudeUserSetupControl,
-  claudeUserSetupControl,
-  createClaudeUserSetupPreferenceStore,
-} from "./claude-user-setup-preference-store";
 import { ClientBrowserHub } from "./client-browser-hub";
 import { createComputerIdle } from "./computer-idle";
-import { ComputerUseDisplayAwake } from "./computer-use-display-awake";
-import { ComputerUseHighlightController } from "./computer-use-highlight-window";
-import { applicationBundlePath, applicationIconName } from "./computer-use-permission-app";
-import { ComputerUsePermissionHelpWindowController } from "./computer-use-permission-help-window";
+import { ComputerUseDisplayAwake } from "./computer-use/computer-use-display-awake";
+import { ComputerUseHighlightController } from "./computer-use/computer-use-highlight-window";
+import { applicationBundlePath, applicationIconName } from "./computer-use/computer-use-permission-app";
+import { ComputerUsePermissionHelpWindowController } from "./computer-use/computer-use-permission-help-window";
 import {
   COMPUTER_USE_ACTION_MAX_AGE_MS,
   COMPUTER_USE_CURSOR_MAX_AGE_MS,
   chooseTarget,
   liveSession,
   pointerOnDesktop,
-} from "./computer-use-target-window";
-import { createCreditMediaGateway } from "./credit-media-gateway";
-import { CreditsDesktopService } from "./credits-service";
-import { createCrmPreferenceStore, crmSettingsStore } from "./crm-preference-store";
-import { CuaDriverActionTap } from "./cua-driver-action-tap";
-import { isSupportedCuaDriverTarget, resolveCuaDriver } from "./cua-driver-artifact";
-import { replayDesktopTeach } from "../backend/teach-desktop-replay";
-import { CuaDriverDaemonClient } from "./cua-driver-daemon-client";
-import { DesktopTeachRecorder } from "./desktop-teach-recorder";
+} from "./computer-use/computer-use-target-window";
+import { CuaDriverActionTap } from "./computer-use/cua-driver-action-tap";
+import { isSupportedCuaDriverTarget, resolveCuaDriver } from "./computer-use/cua-driver-artifact";
+import { CuaDriverDaemonClient } from "./computer-use/cua-driver-daemon-client";
 import {
   CuaDriverRuntime,
   cuaDriverCommandAlias,
   cuaDriverDrivesWayland,
   resolveCuaDriverEndpoint,
-} from "./cua-driver-runtime";
-import { type CustomAgentChanges, createCustomAgentChanges } from "./custom-agent-changes";
-import { CUSTOM_AGENTS_FILE, CustomAgentStore } from "./custom-agent-store";
+} from "./computer-use/cua-driver-runtime";
+import { DesktopTeachRecorder, x11ActiveWindowId } from "./computer-use/desktop-teach-recorder";
+import { InputTapService } from "./computer-use/input-tap-service";
+import { localSkillTools } from "./computer-use/local-skill-tools";
+import { createCreditMediaGateway } from "./credit-media-gateway";
+import { CreditsDesktopService } from "./credits-service";
+import { createCrmPreferenceStore, crmSettingsStore } from "./crm-preference-store";
 import { type CustomProviderChanges, createCustomProviderChanges } from "./custom-provider-changes";
-import { seedFreeRouteEndpoint } from "./free-route-endpoint";
 import { CustomProviderStore } from "./custom-provider-store";
 import { MCP_OAUTH_REDIRECT_URL } from "./deep-link-router";
 import { desktopShowsAgentEvent } from "./desktop-notifications";
-import { DetachedBrowserWindow } from "./detached-browser-window";
-import { shouldAutoStartHost } from "./development-profile";
+import { shouldAutoStartHost } from "./development/development-profile";
 import {
   applyDevelopmentRemoteAccount,
   type DevelopmentRemoteRole,
   readDevelopmentClientTransport,
   readDevelopmentHostEmail,
   startDevelopmentRemoteRole,
-} from "./development-remote-bootstrap";
-import { performDynamicIslandCriticalAction } from "./dynamic-island-actions";
-import { DynamicIslandFailed, DynamicIslandWindowController, toDynamicIslandFailed } from "./dynamic-island-window";
+} from "./development/development-remote-bootstrap";
 import {
   createExternalLinkPreferenceStore,
   ExternalLinkOpener,
   type ExternalLinkPreferenceStore,
 } from "./external-link-opener";
 import { feedbackFacts, feedbackSender } from "./feedback";
+import { AttachmentPreviews } from "./files/attachment-previews";
+import { InstanceTransferService } from "./files/instance-transfer-service";
+import { freeRouteUrl, seedFreeRouteEndpoint } from "./free-route-endpoint";
 import { githubAppConfig } from "./github-connector-config";
 import { GitHubConnectorService } from "./github-connector-service";
 import { GitHubConnectorStore } from "./github-connector-store";
 import { GitHubRelay, receiveGitHubDelivery } from "./github-relay";
 import { createGitHubRest, type WorkflowGitHubDirectory, workflowGitHubDirectory } from "./github-rest";
 import { githubSkillSource } from "./github-skill-source";
-import { hermesRoot } from "./hermes-import-reader";
-import { HermesImportService } from "./hermes-import-service";
-import { HermesInstaller } from "./hermes-installer";
-import { HostEventsRuntime } from "./host-events-runtime";
+import { HostEventsRuntime } from "./hosting/host-events-runtime";
 import {
   agentWebhookRoutineWriter,
   HostEventsService,
   hostAgentWebhookKeys,
   type WebhookDeliveryReport,
-} from "./host-events-service";
-import { HostReleaseService, readInstallationMode } from "./host-release-service";
-import { HostService } from "./host-service";
-import { HostSignalHomeService, SIGNAL_HOME_PREFERENCE_FILE } from "./host-signal-home";
-import { HostTurnLimitsPreferenceStore } from "./host-turn-limits-preference-store";
-import { HostUpdateCoordinator } from "./host-update-coordinator";
-import { HostVoiceModelService } from "./host-voice-model";
-import { CLIENT_USE_WINDOW_MS, HostedServerActivity } from "./hosted-server-activity";
+} from "./hosting/host-events-service";
+import { HostReleaseService, readInstallationMode } from "./hosting/host-release-service";
+import { HostService } from "./hosting/host-service";
+import { HostSignalHomeService, SIGNAL_HOME_PREFERENCE_FILE } from "./hosting/host-signal-home";
+import { HostTurnLimitsPreferenceStore } from "./hosting/host-turn-limits-preference-store";
+import { HostVoiceModelService } from "./hosting/host-voice-model";
+import { CLIENT_USE_WINDOW_MS, HostedServerActivity } from "./hosting/hosted-server-activity";
 import {
   applyHostedServerAccount,
   type HostedServerEnvironment,
   hostedServerStorageGb,
-} from "./hosted-server-bootstrap";
-import { HostedServerDesktopService, withHostingDeveloperKey } from "./hosted-server-service";
-import { HostedServerStartRetry } from "./hosted-server-start-retry";
-import { HostedSiteDesktopService } from "./hosted-site-service";
+} from "./hosting/hosted-server-bootstrap";
+import { HostedServerDesktopService, withHostingDeveloperKey } from "./hosting/hosted-server-service";
+import { HostedServerStartRetry } from "./hosting/hosted-server-start-retry";
+import { HostedSiteDesktopService } from "./hosting/hosted-site-service";
 import {
   CONTAINER_UPDATE_PATHS,
   CONTAINER_UPDATE_TRIGGER,
   HOSTED_UPDATE_TRIGGER,
   HostedUpdateAdapter,
-} from "./hosted-update-adapter";
-import { IdleRestart } from "./idle-restart";
-import { loadIngressQueueKey } from "./ingress-queue-key";
-import { InstanceTransferService } from "./instance-transfer-service";
+} from "./hosting/hosted-update-adapter";
+import {
+  formatLocalServerMembersRequest,
+  type LocalServerChildEnvironment,
+  LocalServerMarketplace,
+  LocalServerMembers,
+  reportLocalServerWorkingAgents,
+  startLocalServerChild,
+} from "./hosting/local-server-child";
+import { visibleWatchChannels, WatchRelayCommands } from "./integrations/watch-relay-commands";
+import { createWatchRelayWantedStore, loadWatchRelayKey } from "./integrations/watch-relay-key";
+import { WatchRelayService } from "./integrations/watch-relay-service";
+import { WatchWidgetPushFailure, WatchWidgetPushService } from "./integrations/watch-widget-push";
 import { InterfaceSizeService } from "./interface-size-service";
 import { prepareToolRuntimeForTest } from "./ipc/mcp-server-handlers";
 import { LanguageService } from "./language-service";
 import { LibraryFoldersService } from "./library-folders-service";
 import { LicenseDesktopService } from "./license-service";
+import { IdleRestart } from "./lifecycle/idle-restart";
+import {
+  MACHINE_ALERTS_PREFERENCE_FILE,
+  MachineAlertMonitor,
+  MachineAlertPreferenceStore,
+} from "./lifecycle/machine-alerts";
+import { MachineMetricsSampler } from "./lifecycle/machine-metrics";
+import { ResourceMonitor } from "./lifecycle/resource-monitor";
+import { StatementTimings } from "./lifecycle/resource-summary";
+import { StartupTiming } from "./lifecycle/startup-timing";
+import type { TeardownRegistry } from "./lifecycle/teardown-registry";
+import { TraceFile } from "./lifecycle/trace-file";
 import { LinkAccountService } from "./link-account-service";
 import { LinkAccountStore } from "./link-account-store";
 import { relaunchApp } from "./linux-appimage-relaunch";
@@ -323,29 +320,201 @@ import {
   x11OverlaysShow,
 } from "./linux-wayland-output";
 import { localRoutineFeedDocument } from "./local-routine-calendar";
-import {
-  formatLocalServerMembersRequest,
-  type LocalServerChildEnvironment,
-  LocalServerMarketplace,
-  LocalServerMembers,
-  reportLocalServerWorkingAgents,
-  startLocalServerChild,
-} from "./local-server-child";
 import { LOCAL_SERVERS_FILE } from "./local-servers/local-server-registry";
 import { LocalServers, sandboxArguments } from "./local-servers/local-servers";
-import { LocalSignInPages } from "./local-sign-in-pages";
-import { LocalSignInWindows } from "./local-sign-in-window";
-import { localSkillLearner } from "./local-skill-learner";
-import { LocalSkillLibrary } from "./local-skill-library";
-import { localSkillTools } from "./local-skill-tools";
 import { createLoginItem } from "./login-item";
 import { LogoColorService } from "./logo-color-service";
 import type { MacHapticFeedback } from "./mac-haptic-feedback";
 import { restartFromInstalledCopy } from "./mac-installed-copy";
 import { hidePanelFromWindowSwitchers } from "./mac-panel-activation";
 import { MAC_PERMISSION_URLS } from "./mac-permission-urls";
-import { MACHINE_ALERTS_PREFERENCE_FILE, MachineAlertMonitor, MachineAlertPreferenceStore } from "./machine-alerts";
-import { MachineMetricsSampler } from "./machine-metrics";
+import { DATA_SKILL_SLUG, ManagedSkillService, SKILL_CREATOR_SKILL_SLUG } from "./managed-skill-service";
+import {
+  MCP_ACCESS_FILE,
+  type McpAccessControl,
+  McpAccessStore,
+  mcpAgentsOnlyAdded,
+  sameMcpAgents,
+} from "./mcp/mcp-access-store";
+import { McpHostSignIns } from "./mcp/mcp-host-sign-ins";
+import { McpOAuthProxySettingsFile } from "./mcp/mcp-oauth-proxy-store";
+import {
+  MCP_OAUTH_REDIRECT_PATHS,
+  MCP_OAUTH_REDIRECT_PORT,
+  startMcpOAuthRedirectServer,
+} from "./mcp/mcp-oauth-redirect-server";
+import { McpOAuthStore } from "./mcp/mcp-oauth-store";
+import { MCP_SERVER_OWNERS_FILE, McpServerOwnersStore } from "./mcp/mcp-server-owners-store";
+import {
+  type CreditAsksControl,
+  createCreditAsksMutedStore,
+  createMediaApprovalCreditsPreferenceStore,
+  creditAsksControl,
+  type MediaApprovalCreditsControl,
+  mediaApprovalCreditsControl,
+} from "./media-approval-credits-preference-store";
+import { MemoryReviewPreferenceStore } from "./memory-review-preference-store";
+import { createModelReasoningSupport, MODEL_REASONING_RETRY_WAITS_MS } from "./model-reasoning-probe";
+import { ModelReleaseCatalog, ModelVisibility } from "./model-visibility";
+import { createNearIntentsGateway } from "./near-intents-gateway";
+import { NearWalletService } from "./near-wallet-service";
+import { NEAR_PASSKEY_WALLET_ORIGIN, NearOwnerSigning, nearPasskeyPageOrigin } from "./near-wallet-signing";
+import { NearWalletStore } from "./near-wallet-store";
+import { NotificationPreferenceStore } from "./notification-preference-store";
+import { EncryptedRecordStore } from "./password-managers/encrypted-record-store";
+import { PasswordManagersService } from "./password-managers/password-managers-service";
+import { managedProtonPassCli } from "./password-managers/proton-pass-cli-installer";
+import { ProtonPassDriver, protonPassRecordSchema } from "./password-managers/proton-pass-driver";
+import { PointerForwardingGate } from "./pointer-forwarding-gate";
+import { ProcessLauncher } from "./process-launcher";
+import { PromptCacheTtlPreferenceStore } from "./prompt-cache-ttl-preference-store";
+import { type AcpRegistry, createAcpRegistry } from "./providers/acp-registry";
+import {
+  type ClaudeCompactWindowControl,
+  claudeCompactWindowControl,
+  createClaudeCompactWindowPreferenceStore,
+} from "./providers/claude-compact-window-preference-store";
+import {
+  type ClaudeUserSetupControl,
+  claudeUserSetupControl,
+  createClaudeUserSetupPreferenceStore,
+} from "./providers/claude-user-setup-preference-store";
+import { type CustomAgentChanges, createCustomAgentChanges } from "./providers/custom-agent-changes";
+import { CUSTOM_AGENTS_FILE, CustomAgentStore } from "./providers/custom-agent-store";
+import { startDaniHostedProxy } from "./providers/dani-hosted-proxy";
+import { hermesRoot } from "./providers/hermes-import-reader";
+import { HermesImportService } from "./providers/hermes-import-service";
+import { HermesInstaller } from "./providers/hermes-installer";
+import { ProviderAccountsHost } from "./providers/provider-accounts-host";
+import { ProviderCredentialStore } from "./providers/provider-credential-store";
+import { createProviderDetection, type ProviderDetection } from "./providers/provider-detection";
+import {
+  PROVIDER_DETECTION_SETTINGS_FILE,
+  ProviderDetectionSettingsStore,
+} from "./providers/provider-detection-settings-store";
+import {
+  createProviderEnvironmentPreferenceStore,
+  type ProviderEnvironmentControl,
+  providerEnvironmentControl,
+} from "./providers/provider-environment-store";
+import { ProviderHostSignIns } from "./providers/provider-host-sign-ins";
+import { startAccountLog, startAgentLog, startProviderLog } from "./providers/provider-log";
+import { toProviderRuntimeFailure } from "./providers/provider-runtime-effects";
+import { ProviderRuntimeManager, providerRuntimeRoot, runtimeTarget } from "./providers/provider-runtime-manager";
+import { ProviderUseSettingsStore } from "./providers/provider-use-settings-store";
+import { PushNotificationStore } from "./push-notification-store";
+import { DESKTOP_USE_MS } from "./push-notifications";
+import { ReferralDesktopService } from "./referral-service";
+import { RelayedMessagingInstalls } from "./relayed-messaging-installs";
+import { RemoteChatContentPreferenceStore } from "./remote-chat-content-preference-store";
+import { RemoteConnectTrace } from "./remote-connect-trace";
+import { createRemoteControlPolicyStore } from "./remote-control-policy-store";
+import { createRemoteControlQuestion } from "./remote-control-question";
+import { RemoteDesktopManager } from "./remote-desktop-manager";
+import { resolveRemoteDesktopRuntime } from "./remote-desktop-runtime-artifact";
+import { appendRemoteDiagnosticLog } from "./remote-diagnostics";
+import {
+  createRemoteNetworkRoutePreferenceStore,
+  type RemoteNetworkRoutePreferenceStore,
+} from "./remote-network-route-preference-store";
+import { decodeQueuedMessageReceipt, decodeRemoteAgentTask } from "./remote-servers/remote-agent-decoding";
+import { decodeVoid } from "./remote-servers/remote-host-decoding";
+import { jitteredPollDelay, watchServerClaims } from "./remote-servers/remote-server-host-directory";
+import { RemoteServerManager } from "./remote-servers/remote-server-manager";
+import { RemoteWorkflowError, toRemoteWorkflowError } from "./remote-service-effects";
+import { RemoteSessionCache } from "./remote-session-cache";
+import {
+  createRemoteSessionReusePreferenceStore,
+  type RemoteSessionReusePreferenceStore,
+} from "./remote-session-reuse-preference-store";
+import { remoteSyncProfileFile } from "./remote-sync-profile-file";
+import { sendToRenderer } from "./renderer-ipc";
+import { HOSTED_UPDATE_MAXIMUM_IDLE_WAIT_MS, RequestedUpdate, RequestedUpdateRefusal } from "./requested-update";
+import { RequiredUpdate } from "./required-update";
+import { RoutineFeedServer } from "./routines/routine-feed-server";
+import { clearRoutineHold, ROUTINE_HOLD_FILE, takeRoutineHold, writeRoutineHold } from "./routines/routine-hold-file";
+import type { UncleanExitProperties } from "./run-marker";
+import { ScreenCapturer } from "./screen-capture";
+import { SERVER_AUDIT_FILE, ServerAuditStore, serverAuditNames } from "./server-audit-store";
+import { AGENT_PROCESS_VARIABLE, agentProcessEnvironment, ServerMemory } from "./server-memory";
+import { ServerMode, type ServerModeEnvironment } from "./server-mode";
+import { ServerPersonalityPreferenceStore } from "./server-personality-preference-store";
+import { ServerSetupPage } from "./server-setup-page";
+import { SERVER_TIMEZONE_PREFERENCE_FILE, ServerTimezonePreferenceStore } from "./server-timezone-preference-store";
+import {
+  configureApplicationProtocol,
+  configureAttachmentProtocol,
+  configureServerLogoProtocols,
+} from "./session-configuration";
+import { readSetupState, writeSetupState } from "./setup-store";
+import { SignInRelayClient } from "./sign-in-relay-client";
+import { agentPrintedLink, SignInRelayHost } from "./sign-in-relay-host";
+import { localSkillLearner } from "./skills/local-skill-learner";
+import { LocalSkillLibrary } from "./skills/local-skill-library";
+import { PluginCatalogService } from "./skills/plugin-catalog-service";
+import { SkillLearningPreferenceStore } from "./skills/skill-learning-preference-store";
+import { SkillMarketplaceService } from "./skills/skill-marketplace-service";
+import { AGENT_CERTIFICATES_FILE, agentCertificateEnvironment } from "./system-certificates";
+import { createSystemCliTracker } from "./system-cli-tracker";
+import { teachTraces } from "./teach-traces";
+import { mcpSignInSharedWithOthers } from "./team-api/connectors/mcp-member-access";
+import { LEGACY_TEAM_STORE_FILE, TEAM_STORE_FILE, TeamStore } from "./team-store";
+import { TeamWebRtcBridge } from "./team-webrtc-bridge";
+import { TeamWebRtcClientTransport } from "./team-webrtc-client-transport";
+import { HostUpdateCoordinator } from "./updates/host-update-coordinator";
+import {
+  macShipItDirectory,
+  readNotInstalledUpdate,
+  UPDATE_HANDOVER_FILE,
+  UPDATE_INSTALL_RECORD_FILE,
+} from "./updates/update-install-guard";
+import { readUpdatePreference, UPDATE_PREFERENCE_FILE, writeUpdatePreference } from "./updates/update-preference-store";
+import { checkRestartReadiness, type RestartReadiness } from "./updates/update-readiness";
+import {
+  createDisabledUpdateAdapter,
+  electronUpdaterCacheDirectory,
+  isNixStoreInstall,
+  loadElectronUpdater,
+  supportsInstalledUpdates,
+  type UpdateAdapter,
+  UpdateService,
+} from "./updates/update-service";
+import { listSiblingOpenBotInstances } from "./updates/update-sibling-instances";
+import { managedBitwardenCli } from "./vault/bitwarden-cli-installer";
+import { BitwardenConnectorService } from "./vault/bitwarden-connector-service";
+import { BitwardenConnectorStore } from "./vault/bitwarden-connector-store";
+import { OnePasswordConnectorService } from "./vault/onepassword-connector-service";
+import { OnePasswordConnectorStore } from "./vault/onepassword-connector-store";
+import { VaultService } from "./vault/vault-service";
+import { VaultStore } from "./vault/vault-store";
+import { VideoReader } from "./video-reader";
+import { SpeechPreferenceStore } from "./voice/speech-preference-store";
+import { VoiceApiKeyStore } from "./voice/voice-api-key-store";
+import { openScribeSocket } from "./voice/voice-cloud-stream";
+import {
+  BARK_PLUS_MODEL_DIRECTORY,
+  COHERE_TRANSCRIBE_MODEL_DIRECTORY,
+  PARAKEET_MODEL_DIRECTORY,
+  PARAKEET_UNIFIED_MODEL_DIRECTORY,
+  removeLegacyWhisperCache,
+  SUPERTONIC_MODEL_DIRECTORY,
+  VoiceOperationError,
+  WHISPER_TURBO_MODEL_DIRECTORY,
+} from "./voice/voice-model-service";
+import { VoicePreferenceStore } from "./voice/voice-preference-store";
+import { createVoiceServerPreferenceStore, VoiceServerService } from "./voice/voice-server-service";
+import { spawnVoiceSpeechHost } from "./voice/voice-speech-host-process";
+import { VoiceSpeechService } from "./voice/voice-speech-service";
+import { spawnVoiceTranscriptionHost } from "./voice/voice-transcription-host-process";
+import { VoiceTranscriptionService } from "./voice/voice-transcription-service";
+import { WebhookRelay } from "./webhook-relay";
+import { AgentDockFailed, AgentDockWindowController, toAgentDockFailed } from "./windows/agent-dock-window";
+import { performDynamicIslandCriticalAction } from "./windows/dynamic-island-actions";
+import {
+  DynamicIslandFailed,
+  DynamicIslandWindowController,
+  toDynamicIslandFailed,
+} from "./windows/dynamic-island-window";
 import {
   computerUseCoveringWindowIds,
   computerUseDesktopPoint,
@@ -363,179 +532,11 @@ import {
   type MainWindowController,
   sendComputerUseHighlightPlacement,
   showMainWindow,
-} from "./main-window";
-import { DATA_SKILL_SLUG, ManagedSkillService, SKILL_CREATOR_SKILL_SLUG } from "./managed-skill-service";
-import {
-  MCP_ACCESS_FILE,
-  type McpAccessControl,
-  McpAccessStore,
-  mcpAgentsOnlyAdded,
-  sameMcpAgents,
-} from "./mcp-access-store";
-import { McpHostSignIns } from "./mcp-host-sign-ins";
-import { McpOAuthProxySettingsFile } from "./mcp-oauth-proxy-store";
-import {
-  MCP_OAUTH_REDIRECT_PATHS,
-  MCP_OAUTH_REDIRECT_PORT,
-  startMcpOAuthRedirectServer,
-} from "./mcp-oauth-redirect-server";
-import { McpOAuthStore } from "./mcp-oauth-store";
-import { MCP_SERVER_OWNERS_FILE, McpServerOwnersStore } from "./mcp-server-owners-store";
-import {
-  type CreditAsksControl,
-  createCreditAsksMutedStore,
-  createMediaApprovalCreditsPreferenceStore,
-  creditAsksControl,
-  type MediaApprovalCreditsControl,
-  mediaApprovalCreditsControl,
-} from "./media-approval-credits-preference-store";
-import { MemoryReviewPreferenceStore } from "./memory-review-preference-store";
-import { MessagingCredentialStore } from "./messaging-credential-store";
-import { createModelReasoningSupport, MODEL_REASONING_RETRY_WAITS_MS } from "./model-reasoning-probe";
-import { ModelReleaseCatalog, ModelVisibility } from "./model-visibility";
-import { createNearIntentsGateway } from "./near-intents-gateway";
-import { NearWalletService } from "./near-wallet-service";
-import { NEAR_PASSKEY_WALLET_ORIGIN, NearOwnerSigning, nearPasskeyPageOrigin } from "./near-wallet-signing";
-import { NearWalletStore } from "./near-wallet-store";
-import { NotificationPreferenceStore } from "./notification-preference-store";
-import { OnePasswordConnectorService } from "./onepassword-connector-service";
-import { OnePasswordConnectorStore } from "./onepassword-connector-store";
-import { EncryptedRecordStore } from "./password-managers/encrypted-record-store";
-import { PasswordManagersService } from "./password-managers/password-managers-service";
-import { managedProtonPassCli } from "./password-managers/proton-pass-cli-installer";
-import { ProtonPassDriver, protonPassRecordSchema } from "./password-managers/proton-pass-driver";
-import { PluginCatalogService } from "./plugin-catalog-service";
-import { PointerForwardingGate } from "./pointer-forwarding-gate";
-import { ProcessLauncher } from "./process-launcher";
-import { PromptCacheTtlPreferenceStore } from "./prompt-cache-ttl-preference-store";
-import { ProviderAccountsHost } from "./provider-accounts-host";
-import { ProviderCredentialStore } from "./provider-credential-store";
-import { createProviderDetection, type ProviderDetection } from "./provider-detection";
-import { PROVIDER_DETECTION_SETTINGS_FILE, ProviderDetectionSettingsStore } from "./provider-detection-settings-store";
-import {
-  createProviderEnvironmentPreferenceStore,
-  type ProviderEnvironmentControl,
-  providerEnvironmentControl,
-} from "./provider-environment-store";
-import { ProviderHostSignIns } from "./provider-host-sign-ins";
-import { startAccountLog, startAgentLog, startProviderLog } from "./provider-log";
-import { toProviderRuntimeFailure } from "./provider-runtime-effects";
-import { ProviderRuntimeManager, providerRuntimeRoot, runtimeTarget } from "./provider-runtime-manager";
-import { ProviderUseSettingsStore } from "./provider-use-settings-store";
-import { PushNotificationStore } from "./push-notification-store";
-import { DESKTOP_USE_MS } from "./push-notifications";
-import { ReferralDesktopService } from "./referral-service";
-import { RelayedMessagingInstalls } from "./relayed-messaging-installs";
-import { decodeQueuedMessageReceipt, decodeRemoteAgentTask } from "./remote-agent-decoding";
-import { RemoteChatContentPreferenceStore } from "./remote-chat-content-preference-store";
-import { RemoteConnectTrace } from "./remote-connect-trace";
-import { createRemoteControlPolicyStore } from "./remote-control-policy-store";
-import { createRemoteControlQuestion } from "./remote-control-question";
-import { RemoteDesktopManager } from "./remote-desktop-manager";
-import { resolveRemoteDesktopRuntime } from "./remote-desktop-runtime-artifact";
-import { appendRemoteDiagnosticLog } from "./remote-diagnostics";
-import { decodeVoid } from "./remote-host-decoding";
-import {
-  createRemoteNetworkRoutePreferenceStore,
-  type RemoteNetworkRoutePreferenceStore,
-} from "./remote-network-route-preference-store";
-import { jitteredPollDelay, watchServerClaims } from "./remote-server-host-directory";
-import { RemoteServerManager } from "./remote-server-manager";
-import { RemoteWorkflowError, toRemoteWorkflowError } from "./remote-service-effects";
-import { RemoteSessionCache } from "./remote-session-cache";
-import {
-  createRemoteSessionReusePreferenceStore,
-  type RemoteSessionReusePreferenceStore,
-} from "./remote-session-reuse-preference-store";
-import { remoteSyncProfileFile } from "./remote-sync-profile-file";
-import { sendToRenderer } from "./renderer-ipc";
-import { HOSTED_UPDATE_MAXIMUM_IDLE_WAIT_MS, RequestedUpdate, RequestedUpdateRefusal } from "./requested-update";
-import { RequiredUpdate } from "./required-update";
-import { ResourceMonitor } from "./resource-monitor";
-import { StatementTimings } from "./resource-summary";
-import { RoutineFeedServer } from "./routine-feed-server";
-import { clearRoutineHold, ROUTINE_HOLD_FILE, takeRoutineHold, writeRoutineHold } from "./routine-hold-file";
-import type { UncleanExitProperties } from "./run-marker";
-import { ScreenCapturer } from "./screen-capture";
-import type { SecretStorageCipher } from "./secret-storage-cipher";
-import { SERVER_AUDIT_FILE, ServerAuditStore, serverAuditNames } from "./server-audit-store";
-import { AGENT_PROCESS_VARIABLE, agentProcessEnvironment, ServerMemory } from "./server-memory";
-import { ServerMode, type ServerModeEnvironment } from "./server-mode";
-import { ServerPersonalityPreferenceStore } from "./server-personality-preference-store";
-import { ServerSetupPage } from "./server-setup-page";
-import { SERVER_TIMEZONE_PREFERENCE_FILE, ServerTimezonePreferenceStore } from "./server-timezone-preference-store";
-import {
-  configureApplicationProtocol,
-  configureAttachmentProtocol,
-  configureServerLogoProtocols,
-} from "./session-configuration";
-import { readSetupState, writeSetupState } from "./setup-store";
-import { OWNER_PIN_KEY, SidebarPinStore } from "./sidebar-pin-store";
-import { SignInRelayClient } from "./sign-in-relay-client";
-import { agentPrintedLink, SignInRelayHost } from "./sign-in-relay-host";
-import { SignalIngress } from "./signal-ingress";
-import { SkillLearningPreferenceStore } from "./skill-learning-preference-store";
-import { SkillMarketplaceService } from "./skill-marketplace-service";
-import { SLACK_DEV_CALLBACK_PATH, startSlackDevCallbackServer } from "./slack-dev-callback-server";
-import { SpeechPreferenceStore } from "./speech-preference-store";
-import { StartupTiming } from "./startup-timing";
-import { AGENT_CERTIFICATES_FILE, agentCertificateEnvironment } from "./system-certificates";
-import { createSystemCliTracker } from "./system-cli-tracker";
-import { mcpSignInSharedWithOthers } from "./team-api/mcp-member-access";
-import { LEGACY_TEAM_STORE_FILE, TEAM_STORE_FILE, TeamStore } from "./team-store";
-import { TeamWebRtcBridge } from "./team-webrtc-bridge";
-import { TeamWebRtcClientTransport } from "./team-webrtc-client-transport";
-import type { TeardownRegistry } from "./teardown-registry";
-import { THEME_PALETTE_DIRECTORY } from "./theme-palette-files";
-import { TraceFile } from "./trace-file";
-import {
-  macShipItDirectory,
-  readNotInstalledUpdate,
-  UPDATE_HANDOVER_FILE,
-  UPDATE_INSTALL_RECORD_FILE,
-} from "./update-install-guard";
-import { readUpdatePreference, UPDATE_PREFERENCE_FILE, writeUpdatePreference } from "./update-preference-store";
-import { checkRestartReadiness, type RestartReadiness } from "./update-readiness";
-import {
-  createDisabledUpdateAdapter,
-  electronUpdaterCacheDirectory,
-  isNixStoreInstall,
-  loadElectronUpdater,
-  supportsInstalledUpdates,
-  type UpdateAdapter,
-  UpdateService,
-} from "./update-service";
-import { listSiblingOpenBotInstances } from "./update-sibling-instances";
-import { VaultService } from "./vault-service";
-import { VaultStore } from "./vault-store";
-import { VideoReader } from "./video-reader";
-import { VoiceApiKeyStore } from "./voice-api-key-store";
-import { openScribeSocket } from "./voice-cloud-stream";
-import {
-  BARK_PLUS_MODEL_DIRECTORY,
-  COHERE_TRANSCRIBE_MODEL_DIRECTORY,
-  PARAKEET_MODEL_DIRECTORY,
-  PARAKEET_UNIFIED_MODEL_DIRECTORY,
-  removeLegacyWhisperCache,
-  SUPERTONIC_MODEL_DIRECTORY,
-  VoiceOperationError,
-  WHISPER_TURBO_MODEL_DIRECTORY,
-} from "./voice-model-service";
-import { VoicePreferenceStore } from "./voice-preference-store";
-import { createVoiceServerPreferenceStore, VoiceServerService } from "./voice-server-service";
-import { spawnVoiceSpeechHost } from "./voice-speech-host-process";
-import { VoiceSpeechService } from "./voice-speech-service";
-import { spawnVoiceTranscriptionHost } from "./voice-transcription-host-process";
-import { VoiceTranscriptionService } from "./voice-transcription-service";
-import { visibleWatchChannels, WatchRelayCommands } from "./watch-relay-commands";
-import { createWatchRelayWantedStore, loadWatchRelayKey } from "./watch-relay-key";
-import { WatchRelayService } from "./watch-relay-service";
-import { WatchWidgetPushFailure, WatchWidgetPushService } from "./watch-widget-push";
-import { WebhookRelay } from "./webhook-relay";
+} from "./windows/main-window";
 import { WindowsTopmostKeeper } from "./windows-topmost-keeper";
-import { createWorkflowFileExporter, type WorkflowFileExporter } from "./workflow-file-export";
-import { WorkflowFoldersService } from "./workflow-folders-service";
-import { sizeWorkflowPicture } from "./workflow-picture-size";
+import { createWorkflowFileExporter, type WorkflowFileExporter } from "./workflows/workflow-file-export";
+import { WorkflowFoldersService } from "./workflows/workflow-folders-service";
+import { sizeWorkflowPicture } from "./workflows/workflow-picture-size";
 
 const logger = createOpenBotLogger("application-services");
 const SETUP_FILE = "openbot-setup-v2.json";
@@ -586,8 +587,6 @@ const REMOTE_SESSIONS_FILE = "openbot-remote-sessions-v1.bin";
 const LEGACY_REMOTE_DESKTOP_CREDENTIAL_FILE = "openbot-remote-desktop-credential-v1.json";
 const CUSTOM_PROVIDERS_FILE = "openbot-custom-providers-v1.json";
 const PROVIDER_CREDENTIAL_FILE = "openbot-provider-credentials-v1.json";
-const MESSAGING_CREDENTIAL_FILE = "openbot-messaging-credentials-v1.json";
-const INGRESS_QUEUE_KEY_FILE = "openbot-ingress-queue-key-v1.json";
 const WATCH_RELAY_KEY_FILE = "openbot-watch-relay-key-v1.json";
 const WATCH_RELAY_WANTED_FILE = "openbot-watch-relay-v1.json";
 const MCP_OAUTH_FILE = "openbot-mcp-oauth-v1.json";
@@ -603,78 +602,6 @@ const HERMES_IMPORT_LINKS_FILE = "openbot-hermes-imports-v1.json";
 
 const PACKAGED_BUNDLE_IDENTIFIER = "app.openbot.desktop";
 const DEVELOPMENT_BUNDLE_IDENTIFIER = "com.github.Electron";
-
-const TEARDOWN_ORDER = {
-  resourceMonitor: 9,
-  startupTiming: 9.5,
-  requiredUpdate: 9.8,
-  updater: 10,
-  idleRestart: 11,
-  hostUpdateCoordinator: 12,
-  requestedUpdate: 13,
-  hostedServerStartRetry: 14,
-  launchPublishRetry: 14.5,
-  hostedServerActivity: 15,
-  serverMemory: 16,
-  serverMode: 17,
-  computerUseHighlight: 18,
-  computerUsePermissionHelp: 19,
-  dynamicIsland: 20,
-  agentDock: 20.5,
-  machineAlerts: 21,
-  themePalettes: 22,
-  providerAccountsHost: 27,
-  providerHostSignIns: 28,
-  mcpHostSignIns: 29,
-  browser: 30,
-  browserPictureInPicture: 40,
-  detachedBrowserWindow: 40.5,
-  localSignIn: 41,
-  browserDock: 42,
-  browserView: 45,
-  providerDetection: 48,
-  providerRuntimes: 50,
-  pluginCatalog: 56,
-  localServers: 57,
-  remoteServers: 60,
-  voice: 70,
-  speech: 71,
-  remoteDesktop: 80,
-  routineResults: 84,
-  messaging: 85,
-  hostEvents: 85.5,
-  watchWidgetPush: 85.7,
-  watchRelay: 85.75,
-  signalIngress: 86,
-  host: 90,
-  clientBrowser: 98,
-  browserEgress: 99,
-  teamWebRtcBridge: 100,
-  routineFlows: 103,
-  workflows: 103.5,
-  crm: 103.75,
-  routineFeed: 104,
-  mcpOAuthRedirect: 105,
-  onePasswordConnector: 106,
-  bitwardenConnector: 106.5,
-  passwordManagers: 106.75,
-  githubConnector: 107,
-  linkAccount: 107.5,
-  nearWallet: 107.6,
-  automation: 108,
-  storageUsage: 109,
-  service: 110,
-  processLauncher: 110.25,
-  cuaDriver: 110.5,
-  mcpOAuth: 111,
-  analytics: 112,
-  centralAuth: 115,
-  trace: 120,
-  providerLog: 121,
-  agentLog: 122,
-  accountLog: 123,
-  database: 130,
-} as const;
 
 export interface ApplicationServiceContext {
   mainWindow: BrowserWindow;
@@ -829,6 +756,7 @@ export interface ApplicationServices {
   dynamicIsland: DynamicIslandWindowController;
   agentDock: AgentDockWindowController;
   cuaDriver: CuaDriverRuntime;
+  inputTap: InputTapService;
   desktopTeach: {
     start(): Promise<void>;
     stop(input: DesktopTeachStopInput): Promise<DesktopTeachScreen[]>;
@@ -850,213 +778,6 @@ function computerUseCapability(state: ComputerUseState): CapabilityState {
   if (state.status === "ready") return "ready";
   if (state.status === "permissions-required" || state.status === "restart-required") return "setup-required";
   return "unavailable";
-}
-
-interface MessagingServicesContext {
-  teardown: TeardownRegistry;
-  secretCipher: SecretStorageCipher;
-  centralAuth: CentralAuthManager;
-  accountSession: Pick<CentralAuthManager, "requestAuthorized">;
-  service: AgentService;
-  sidebarLayout: SidebarLayoutStore;
-  readHostId: () => string | null;
-  issueGitHubRoute: (hostId: string) => Effect.Effect<string, RemoteWorkflowError>;
-  openLink: (url: string) => Promise<void>;
-}
-
-async function createMessagingServices({
-  teardown,
-  secretCipher,
-  centralAuth,
-  accountSession,
-  service,
-  sidebarLayout,
-  readHostId,
-  issueGitHubRoute,
-  openLink,
-}: MessagingServicesContext): Promise<{ messaging: MessagingService; signalIngress: SignalIngress }> {
-  const messagingCredentials = new MessagingCredentialStore(
-    join(app.getPath("userData"), MESSAGING_CREDENTIAL_FILE),
-    secretCipher,
-  );
-  const messagingCredentialLoadError = await Effect.runPromise(messagingCredentials.load());
-  if (messagingCredentialLoadError)
-    logger.warn(
-      `dani-dex could not read the messaging token file (${messagingCredentialLoadError.name}). It was left unchanged.`,
-    );
-  const signalIngress = new SignalIngress({
-    hostId: readHostId,
-    signedIn: () => {
-      const hostId = readHostId();
-      if (hostId && centralAuth.hostSiteCredential(hostId)) return true;
-      try {
-        centralAuth.getSignedInUser();
-        return true;
-      } catch {
-        return false;
-      }
-    },
-    issueTicket: (hostId) => centralAuth.issueRemoteHostTicket(hostId).pipe(toRemoteWorkflowError),
-    issueSlackRoute: (hostId) => centralAuth.issueSlackRoute(hostId).pipe(toRemoteWorkflowError),
-    issueDiscordRoute: (hostId) => centralAuth.issueDiscordRoute(hostId).pipe(toRemoteWorkflowError),
-    issueWebhookRoute: (hostId) => centralAuth.issueWebhookRoute(hostId).pipe(toRemoteWorkflowError),
-    issueTelegramRoute: (hostId) => centralAuth.issueTelegramRoute(hostId).pipe(toRemoteWorkflowError),
-    issueIngressTickets: (hostId, routes) =>
-      centralAuth.issueIngressTickets(hostId, routes).pipe(toRemoteWorkflowError),
-    issueGitHubRoute,
-    queueKey: () => loadIngressQueueKey(join(app.getPath("userData"), INGRESS_QUEUE_KEY_FILE), secretCipher),
-    resolveProxy: (url) =>
-      Effect.tryPromise(() => session.defaultSession.resolveProxy(url)).pipe(
-        Effect.tapError(() =>
-          Effect.sync(() => logger.warn("dani-dex could not read the proxy settings. Signal connects directly.")),
-        ),
-        Effect.orElseSucceed(() => "DIRECT"),
-      ),
-  });
-  teardown.push(TEARDOWN_ORDER.signalIngress, "the Signal ingress socket", () =>
-    Effect.runPromise(signalIngress.dispose()),
-  );
-  const developmentSlackCallbackPort = app.isPackaged ? 0 : Number(process.env.OPENBOT_DEV_SLACK_CALLBACK_PORT ?? 0);
-  const whatsapp = new WhatsAppRuntime({
-    root: join(app.getPath("userData"), "whatsapp"),
-    createSocket: (config) => makeWASocket(config),
-    makeSignalRepository: makeOpenBotSignalRepository,
-  });
-  const messaging = new MessagingService({
-    threads: service.messaging,
-    agents: {
-      listAgents: () => service.listAgents(),
-      respondToApproval: (input) => service.respondToApproval(input, { owner: false }),
-      approvalExecutionThreadId: (requestId) => service.approvalExecutionThreadId(requestId),
-      onEvent: (listener) => {
-        service.on("event", listener);
-        return () => service.off("event", listener);
-      },
-      createAgentProfile: (input) => service.createAgentProfile(input),
-      createMemory: (input) => service.createMemory(input),
-      ensureDeletable: (agentId) => service.ensureAgentDeletable(agentId),
-      deleteAgent: (agentId) => service.deleteAgent(agentId),
-      sidebarChatIds: () => service.sidebarChatIds(),
-    },
-    credentials: messagingCredentials,
-    drivers: [
-      slackDriver({ ingress: signalIngress }),
-      discordDriver({ ingress: signalIngress }),
-      telegramDriver({ ingress: signalIngress, history: service.messaging.history }),
-      whatsAppDriver({ runtime: whatsapp }),
-    ],
-    downloadsRoot: join(app.getPath("userData"), "messaging-downloads"),
-    statusPath: join(app.getPath("userData"), "openbot-messaging-status-v1.json"),
-    ingress: signalIngress,
-    whatsapp,
-    sidebar: sidebarLayout,
-    slackApp: {
-      authorize: (input) =>
-        Effect.suspend(() => {
-          const hostId = readHostId();
-          if (!hostId)
-            return Effect.fail(
-              new SlackConnectFailed({ cause: new Error(sourceText("error.messaging.relayUnavailable")) }),
-            );
-          return accountSession
-            .requestAuthorized(
-              "/v2/slack/authorize",
-              {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                  hostId,
-                  ...input,
-                  ...(developmentSlackCallbackPort > 0
-                    ? { returnUrl: `http://127.0.0.1:${developmentSlackCallbackPort}${SLACK_DEV_CALLBACK_PATH}` }
-                    : {}),
-                }),
-              },
-              (value) => requiredString(decodeRecord(value, "Slack sign-in"), "authorizeUrl"),
-            )
-            .pipe(toSlackConnectFailed);
-        }),
-      unlink: (workspaceId) =>
-        Effect.suspend(() => {
-          const hostId = readHostId();
-          return hostId
-            ? centralAuth.unlinkSlackWorkspace(hostId, workspaceId).pipe(toSlackConnectFailed)
-            : Effect.void;
-        }),
-      openExternal: openLink,
-    },
-    discordApp: {
-      authorize: (input) =>
-        Effect.suspend(() => {
-          const hostId = readHostId();
-          if (!hostId)
-            return Effect.fail(
-              new DiscordConnectFailed({ cause: new Error(sourceText("error.messaging.discordRelayUnavailable")) }),
-            );
-          return accountSession
-            .requestAuthorized(
-              "/v2/discord/authorize",
-              {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ hostId, ...input }),
-              },
-              (value) => requiredString(decodeRecord(value, "Discord sign-in"), "authorizeUrl"),
-            )
-            .pipe(toDiscordConnectFailed);
-        }),
-      unlink: (guildId) =>
-        Effect.suspend(() => {
-          const hostId = readHostId();
-          return hostId ? centralAuth.unlinkDiscordGuild(hostId, guildId).pipe(toDiscordConnectFailed) : Effect.void;
-        }),
-      openExternal: openLink,
-    },
-    telegramApp: {
-      createLink: () =>
-        Effect.suspend(() => {
-          const hostId = readHostId();
-          if (!hostId)
-            return Effect.fail(
-              new MessagingOperationFailed({
-                cause: new Error(sourceText("error.messaging.telegramRelayUnavailable")),
-              }),
-            );
-          return centralAuth.createTelegramLink(hostId).pipe(
-            Effect.mapError(({ cause }) => {
-              const notConfigured =
-                cause instanceof Error && "code" in cause && cause.code === "telegram_not_configured";
-              return new MessagingOperationFailed({
-                cause: notConfigured ? new Error(sourceText("error.messaging.telegramServiceUnavailable")) : cause,
-              });
-            }),
-          );
-        }),
-      unlink: (chatId) =>
-        Effect.suspend(() => {
-          const hostId = readHostId();
-          return hostId
-            ? centralAuth
-                .unlinkTelegramChat(hostId, chatId)
-                .pipe(Effect.mapError((error) => new MessagingOperationFailed({ cause: error.cause })))
-            : Effect.void;
-        }),
-      openExternal: openLink,
-    },
-  });
-  void runCauseEffect(messaging.start()).catch((error) =>
-    logger.warn("Messaging connections did not start.", toLogValue(error)),
-  );
-  teardown.push(TEARDOWN_ORDER.messaging, "the messaging connections", () => Effect.runPromise(messaging.stop()));
-  if (developmentSlackCallbackPort > 0) {
-    const callback = await startSlackDevCallbackServer(developmentSlackCallbackPort, async (nonce, grant) => {
-      const received = await runCauseEffect(messaging.completeSlackWorkspace(nonce, grant));
-      if (received) app.focus({ steal: true });
-      return received;
-    });
-    teardown.push(TEARDOWN_ORDER.signalIngress, "the Slack development callback", () => callback.close());
-  }
-  return { messaging, signalIngress };
 }
 
 export async function createApplicationServices({
@@ -2096,11 +1817,26 @@ export async function createApplicationServices({
   const computerUseReads = new CuaDriverDaemonClient(() =>
     cuaDriver.mcpServerForProviders() ? cuaDriver.socketPath() : null,
   );
-  // The desktop teach recorder looks at the screen through the same driver the Computer Use tools use, so the
-  // IPC handlers in ipc/desktop-teach-handlers.ts have something to start and stop.
-  const desktopTeachRecorder = new DesktopTeachRecorder({
-    call: (tool, args) => runCauseEffect(computerUseReads.callTool(tool, args)),
-    ownPid: process.pid,
+  const createDesktopTeachRecorder = () =>
+    new DesktopTeachRecorder({
+      call: (tool, args) => runCauseEffect(computerUseReads.callTool(tool, args)),
+      ownPid: process.pid,
+      activeWindowId: process.platform === "linux" ? x11ActiveWindowId : undefined,
+    });
+  const desktopTeachRecorder = createDesktopTeachRecorder();
+  const inputTap = new InputTapService({
+    store: teachTraces(),
+    helperPath: () =>
+      app.isPackaged
+        ? join(process.resourcesPath, "input-tap", "dani-input-tap")
+        : process.platform === "linux"
+          ? resolve(__dirname, "../../native/input-tap-linux/dani_input_tap.py")
+          : resolve(__dirname, "../../resources/input-tap/dani-input-tap"),
+    screens: createDesktopTeachRecorder(),
+  });
+  teardown.push(TEARDOWN_ORDER.desktopTeach, "desktop teaching sessions", async () => {
+    desktopTeachRecorder.stop(false);
+    await inputTap.stop();
   });
   const desktopTeach = {
     start: async (): Promise<void> => {
@@ -2428,8 +2164,13 @@ export async function createApplicationServices({
       localSkillTools(
         skills,
         (agentId, tabId, trace, parameters) => runCauseEffect(browser.replayTeach(agentId, tabId, trace, parameters)),
-        (trace, parameters) =>
-          replayDesktopTeach(trace, parameters, (name, args) => Effect.runPromise(computerUseReads.callTool(name, args))),
+        async (agentId, trace, parameters) => {
+          const agent = service.listAgents().find((candidate) => candidate.id === agentId);
+          if (!agent || !agentComputerUseEnabled(agent)) throw new Error(sourceText("error.agent.screenCaptureOff"));
+          return replayDesktopTeach(trace, parameters, (name, args) =>
+            Effect.runPromise(computerUseReads.callTool(name, args)),
+          );
+        },
       ),
     browserProfiles: () => agentBrowserProfiles,
     clientBrowser,
@@ -2793,6 +2534,7 @@ export async function createApplicationServices({
   );
   const { messaging, signalIngress } = await createMessagingServices({
     teardown,
+    logger,
     secretCipher,
     centralAuth,
     accountSession: localServerChild ? localServerMarketplace : centralAuth,
@@ -2837,8 +2579,7 @@ export async function createApplicationServices({
   });
   // Lazy start: bun is a tool runtime for npx-based MCP servers, not something first launch
   // needs. Only fetch it when the user actually has an MCP server enabled.
-  if (service.enabledMcpServers().length > 0)
-    Effect.runFork(providerRuntimes.ensureToolRuntimes());
+  if (service.enabledMcpServers().length > 0) Effect.runFork(providerRuntimes.ensureToolRuntimes());
   performance.mark("openbot:services.messaging");
   await runCauseEffect(sidebarLayout.reconcileAgents(service.sidebarChatIds()));
   libraryFolders.onChanged(() => service.notifyLibraryFoldersChanged());
@@ -4775,6 +4516,7 @@ export async function createApplicationServices({
     dynamicIsland,
     agentDock,
     cuaDriver,
+    inputTap,
     desktopTeach,
     computerUseHighlight,
     computerUsePermissionHelp,

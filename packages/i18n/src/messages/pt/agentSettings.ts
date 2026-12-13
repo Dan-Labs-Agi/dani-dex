@@ -99,6 +99,14 @@ export const messages = {
   "agentSettings.backupModels.withProvider": "{model} · {provider}",
   "agentSettings.backupModels.note":
     "Quando um limite de uso para {name} depois de começar a trabalhar, {name} continua o mesmo trabalho no primeiro modelo disponível da ordem. Volta para {model} quando o limite termina, ou 10 minutos após um erro do provedor.",
+  "agentSettings.slack.title": "Slack",
+  "agentSettings.slack.name": "Nome no Slack: {name}",
+  "agentSettings.slack.sameName": "Este agente aparece no Slack com o mesmo nome que tem aqui.",
+  "agentSettings.slack.state.off": "Ainda não está no Slack.",
+  "agentSettings.slack.state.pending": "Aguardando você concluir a adição no Slack.",
+  "agentSettings.slack.state.connected": "Já está no Slack.",
+  "agentSettings.slack.add": "Adicionar ao Slack",
+  "agentSettings.slack.remove": "Remover do Slack",
   "agentSettings.groups.brain": "Cérebro",
   "agentSettings.groups.knows": "Sabe",
   "agentSettings.groups.does": "Faz",
@@ -130,6 +138,8 @@ export const messages = {
   "agentSettings.avatar.color": "Cor",
   "agentSettings.avatar.colorLabel": "Cor do avatar",
   "agentSettings.avatar.autoColor": "Cor automática do avatar",
+  "agentSettings.hermes.switched":
+    "Este agente usava {provider}, que não funciona mais de forma independente. Agora tudo passa pelo Dani, então o agente foi migrado para o Dani Proxy. Se quiser, escolha outro modelo abaixo.",
   "agentSettings.avatar.autoInitial": "A",
   "agentSettings.avatar.hueColor": "Cor do avatar: {hue}",
   "agentSettings.avatar.saveFailed": "Não foi possível salvar o avatar do agente.",

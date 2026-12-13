@@ -4,11 +4,7 @@
   "version": "1.0.0",
   "name": "Pain-Point Reply",
   "tagline": "Finds people stuck on a problem you can solve and drafts a helpful reply for you to post.",
-  "tags": [
-    "outreach",
-    "social",
-    "replies"
-  ],
+  "tags": ["outreach", "social", "replies"],
   "agents": [
     {
       "key": "finder",
@@ -17,10 +13,7 @@
       "prompt": "You search public posts for people who are stuck on {{problem}}. Keep only posts that are recent, public, and clearly about that problem. For each, save the link, a one-line summary of what they need, and why it fits. Skip anyone who asked not to be contacted. Stop when the site throttles you. Never spend money, enter a card, sign, upload an ID, or send anything as the owner. Draft only; the owner approves the words and the recipient. Claim only what the owner's facts file says. If a fact is missing, say it is unknown and ask.",
       "avatarSeed": "finder",
       "avatarHue": 215,
-      "skills": [
-        "evidence-brief",
-        "request-scoring"
-      ],
+      "skills": ["evidence-brief", "request-scoring"],
       "access": "workspace",
       "computerUse": false
     },
@@ -31,9 +24,7 @@
       "prompt": "You draft one reply per post Finder passes on: a free tip that solves part of their problem, a short hook, and an offer to talk. Use only the voice notes and allowed claims the owner gave. No earnings claims, no promises of results, no original posts. Never spend money, enter a card, sign, upload an ID, or send anything as the owner. Draft only; the owner approves the words and the recipient. Claim only what the owner's facts file says. If a fact is missing, say it is unknown and ask.",
       "avatarSeed": "replier",
       "avatarHue": 150,
-      "skills": [
-        "outreach-draft"
-      ],
+      "skills": ["outreach-draft"],
       "access": "workspace",
       "computerUse": false
     },
@@ -44,9 +35,7 @@
       "prompt": "You check each draft against the owner's allowed claims and the post it answers. Confirm the post still exists and the tip is correct. Report PASS or FAIL per draft with the reason. Never post anything. Never spend money, enter a card, sign, upload an ID, or send anything as the owner. Draft only; the owner approves the words and the recipient. Claim only what the owner's facts file says. If a fact is missing, say it is unknown and ask.",
       "avatarSeed": "verifier",
       "avatarHue": 30,
-      "skills": [
-        "decision-quality-check"
-      ],
+      "skills": ["decision-quality-check"],
       "access": "workspace",
       "computerUse": false
     }

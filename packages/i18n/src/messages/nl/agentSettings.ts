@@ -100,6 +100,14 @@ export const messages = {
   "agentSettings.backupModels.withProvider": "{model} · {provider}",
   "agentSettings.backupModels.note":
     "Als een gebruikslimiet {name} stopt nadat het werk is begonnen, gaat {name} met hetzelfde werk verder op het eerste beschikbare model in de volgorde. Het gaat terug naar {model} als de limiet afloopt, of 10 minuten na een fout van de aanbieder.",
+  "agentSettings.slack.title": "Slack",
+  "agentSettings.slack.name": "Naam in Slack: {name}",
+  "agentSettings.slack.sameName": "Deze agent heeft in Slack dezelfde naam als hier.",
+  "agentSettings.slack.state.off": "Nog niet in Slack.",
+  "agentSettings.slack.state.pending": "Wacht tot je het toevoegen in Slack afrondt.",
+  "agentSettings.slack.state.connected": "Toegevoegd aan Slack.",
+  "agentSettings.slack.add": "Toevoegen aan Slack",
+  "agentSettings.slack.remove": "Verwijderen uit Slack",
   "agentSettings.groups.brain": "Brein",
   "agentSettings.groups.knows": "Weet",
   "agentSettings.groups.does": "Doet",
@@ -131,6 +139,8 @@ export const messages = {
   "agentSettings.avatar.color": "Kleur",
   "agentSettings.avatar.colorLabel": "Avatarkleur",
   "agentSettings.avatar.autoColor": "Automatische avatarkleur",
+  "agentSettings.hermes.switched":
+    "Deze agent gebruikte {provider}, dat niet meer zelfstandig werkt. Alles loopt nu via Dani, dus de agent is overgezet naar Dani Proxy. Kies hieronder een ander model als je dat wilt.",
   "agentSettings.avatar.autoInitial": "A",
   "agentSettings.avatar.hueColor": "Avatarkleur {hue}",
   "agentSettings.avatar.saveFailed": "Kan de avatar van de agent niet opslaan.",

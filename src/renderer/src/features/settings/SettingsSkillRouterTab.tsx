@@ -16,6 +16,14 @@ import { createEffect, createSignal, For, Show } from "solid-js";
 import { appPort } from "../../app-port";
 import { useI18n } from "../../i18n-context";
 
+const DECLINE_LABEL = {
+  empty: "settings.skillRouter.try.declined.empty",
+  "no-match": "settings.skillRouter.try.declined.no-match",
+  "low-score": "settings.skillRouter.try.declined.low-score",
+  "close-call": "settings.skillRouter.try.declined.close-call",
+  blocked: "settings.skillRouter.try.declined.blocked",
+} as const;
+
 /** Settings > Skill router: how Dani picks a skill for each message, and the one-click launch catalog. */
 export function SettingsSkillRouterTab() {
   const i18n = useI18n();
@@ -161,7 +169,7 @@ export function SettingsSkillRouterTab() {
                       when={result().chosen}
                       fallback={
                         <div class="settings-skill-router-verdict">
-                          {i18n.t(`settings.skillRouter.try.declined.${result().declined ?? "no-match"}`)}
+                          {i18n.t(DECLINE_LABEL[result().declined ?? "no-match"])}
                         </div>
                       }
                     >

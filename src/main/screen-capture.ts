@@ -8,7 +8,7 @@ import {
   type ScreenCaptureRectangle,
   type ScreenCaptureRequest,
   type ScreenCaptureSources,
-} from "../backend/agent/screen-capture";
+} from "../backend/agent/browser/screen-capture";
 
 const logger = createOpenBotLogger("screen-capture");
 

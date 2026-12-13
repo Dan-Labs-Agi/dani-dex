@@ -65,7 +65,7 @@ a new install's, and that a second start changes nothing.
 - The released schemas come from the release tags, not from this build:
   `released-schemas/releases.json`. A release that does not change the schema does not change the
   file. After a release that does, the `Check` job of CI fails (`--check`) until you run
-  `bun scripts/released-schema-fixtures.ts`. Do not edit the file by hand.
+  `bun scripts/e2e/releases/released-schema-fixtures.ts`. Do not edit the file by hand.
 - A migration that changes, moves or deletes rows adds a function for its version to `ROW_CHANGES` in
   `migration-harness.ts`. The function makes the same change on the rows that the test read before the
   upgrade. A row that only a new value can trigger (an active session, a repeated event) goes in
@@ -90,17 +90,17 @@ generated `conversation.snapshot-updated` row when, for each message of the row,
 message has all its keys, so the replay gives the same chat. It runs at start and every 6 hours. A done
 thread runs again from its first event when the events after its `through_sequence` are at least its
 message count, and at least 1000, so the work grows with the thread. The rule uses the replay's own fold
-(`database/thread-message-fold.ts`). When you change the fold, run `bun scripts/thread-event-compaction-e2e.ts`.
+(`database/thread-message-fold.ts`). When you change the fold, run `bun scripts/e2e/agents/thread-event-compaction-e2e.ts`.
 Each delete finds the activity rows of its event through the index of migration 70
 (`projection_thread_activities(thread_id, last_event_sequence)`); without it, one delete reads the
-whole table. When you change a delete of activity rows, run `bun scripts/thread-event-compaction-activities-e2e.ts`.
+whole table. When you change a delete of activity rows, run `bun scripts/e2e/agents/thread-event-compaction-activities-e2e.ts`.
 
 - Do not rebuild, rewrite every row of, or `VACUUM` because of a large table unless the change needs
   it. Prefer `ADD COLUMN` with no default or a constant default, a new table, or a partial index.
 - A `VACUUM` (`vacuumAfterCommit`) needs about two times the file size of free disk: a temporary copy,
   then the WAL. Use it only after a migration deletes a large part of the file.
 - A migration that changes a large table, or rewrites or deletes many of its rows, runs
-  `bun scripts/migration-large-db-e2e.ts --from=<last shipped version>` and puts the time, peak disk
+  `bun scripts/e2e/integration/migration-large-db-e2e.ts --from=<last shipped version>` and puts the time, peak disk
   and peak memory of its step in the PR. The default is 1.5 GB; `--full` makes 17 GB, which is for CI or
   a server only. `Release upgrade history` runs the 1.5 GB size each week. The parity test fails for a
   new migration that alters, rebuilds or indexes a large table until its version is in

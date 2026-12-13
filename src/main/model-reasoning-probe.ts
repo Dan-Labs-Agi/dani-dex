@@ -1,7 +1,7 @@
 import { type DynamicRecord, isDynamicRecord, isString } from "@openbot/contracts/runtime-values";
 import { Effect, Schema } from "effect";
-import { readLimitedBody } from "../backend/limited-body";
-import type { CustomProviderConfig } from "../backend/opencode-config";
+import { readLimitedBody } from "../backend/lib/limited-body";
+import type { CustomProviderConfig } from "../backend/providers/opencode/opencode-config";
 
 const SHOW_BODY_LIMIT = 4 * 1024 * 1024;
 

@@ -12,8 +12,8 @@ import {
   CreditMediaGatewayFailed,
   type CreditMediaUpload,
 } from "../backend/workflows/credit-media";
-import type { CentralAuthOperationError } from "./central-auth-effects";
-import type { CentralAuthManager } from "./central-auth-manager";
+import type { CentralAuthOperationError } from "./account/central-auth-effects";
+import type { CentralAuthManager } from "./account/central-auth-manager";
 
 const JSON_TIMEOUT_MS = 30_000;
 const SUBMIT_TIMEOUT_MS = 120_000;

@@ -8,8 +8,8 @@ import { Effect } from "effect";
 import { app, type BrowserWindow, dialog, shell } from "electron";
 import { runCauseEffect } from "../backend/effect-boundary";
 import { DOWNLOAD_URL, RELEASES_URL } from "./download-url";
-import { UPDATE_HANDOVER_FILE } from "./update-install-guard";
-import { readUpdatePreference, UPDATE_PREFERENCE_FILE } from "./update-preference-store";
+import { UPDATE_HANDOVER_FILE } from "./updates/update-install-guard";
+import { readUpdatePreference, UPDATE_PREFERENCE_FILE } from "./updates/update-preference-store";
 import {
   electronUpdaterCacheDirectory,
   isNixStoreInstall,
@@ -17,8 +17,8 @@ import {
   supportsInstalledUpdates,
   UPDATE_INSTALL_TIMEOUT_MS,
   UpdateService,
-} from "./update-service";
-import { listSiblingOpenBotInstances } from "./update-sibling-instances";
+} from "./updates/update-service";
+import { listSiblingOpenBotInstances } from "./updates/update-sibling-instances";
 
 const logger = createOpenBotLogger("update");
 const STALLED_INSTALL_DIALOG_MS = 10 * 60_000;

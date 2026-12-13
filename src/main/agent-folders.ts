@@ -15,8 +15,8 @@ import {
   agentFolderCoverage,
   folderInside,
 } from "@openbot/contracts/ipc";
-import { effectiveAgentFolders } from "../backend/agent/workspace-sandbox";
-import type { AgentService } from "../backend/agent-service";
+import type { AgentService } from "../backend/agent/agent-service";
+import { effectiveAgentFolders } from "../backend/agent/instructions/workspace-sandbox";
 import { runCauseEffect } from "../backend/effect-boundary";
 import { oneAtATimePerKey } from "./ipc/one-at-a-time";
 

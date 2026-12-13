@@ -60,6 +60,8 @@ export const messages = {
     "El modelo de agente seleccionado «{model}» no está disponible: {provider} necesita que inicies sesión. Inicia sesión en {provider} y vuelve a intentarlo.",
   "error.agent.modelProviderNotInstalled":
     "El modelo de agente seleccionado «{model}» no está disponible: {provider} no está instalado.",
+  "error.agent.modelProviderNotInstalledDownload":
+    "El modelo de agente elegido «{model}» no está disponible: {provider} no está instalado. Descárgalo en Proveedores y vuelve a intentarlo.",
   "error.agent.modelProviderOutdated":
     "El modelo de agente seleccionado «{model}» no está disponible: {provider} necesita una actualización.",
   "error.agent.modelListEmpty":

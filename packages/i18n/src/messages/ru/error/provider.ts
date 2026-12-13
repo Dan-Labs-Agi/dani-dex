@@ -405,8 +405,7 @@ export const messages = {
     "Войдите через GitHub или задайте COPILOT_GITHUB_TOKEN, чтобы использовать GitHub Copilot.",
   "error.provider.mistralSignIn": "Войдите через Mistral или задайте MISTRAL_API_KEY, чтобы использовать Mistral.",
   "error.provider.hermesMissing": "Dani не установлен. Установите его и повторите попытку.",
-  "error.provider.hermesNotStarted":
-    "Не удалось запустить Dani. Выполните `hermes --version` в терминале.",
+  "error.provider.hermesNotStarted": "Не удалось запустить Dani. Выполните `hermes --version` в терминале.",
   "error.provider.hermesVersionUnreadable": "Не удаётся прочитать версию Dani.",
   "error.provider.hermesSignIn":
     "Войдите через Nous Portal или выполните `hermes setup` в терминале, чтобы использовать Dani.",
@@ -596,6 +595,7 @@ export const messages = {
     "{provider} не удалось загрузить последнюю версию этого чата. Отправьте сообщение ещё раз.",
   "error.provider.acpModelNotOffered":
     "{provider} сейчас не предлагает {model}. Выберите другую модель для этого агента и попробуйте снова.",
+  "error.provider.daniThatModel": "эта модель",
   "error.provider.piStopped": "Pi не запущен. Подключите Pi и повторите попытку.",
   "error.provider.piSessionMissing": "Файл сессии Pi недоступен на этом компьютере.",
   "error.provider.piResumeCancelled": "Pi отменил возобновление сессии. Повторите попытку.",

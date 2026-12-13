@@ -20,21 +20,21 @@ computer of the user who signs in. A sign-in uses one of these kinds:
 
 | Kind | Example | On this computer | On a joined server |
 | --- | --- | --- | --- |
-| Loopback callback | URL MCP servers (`McpOAuth`), Codex browser sign-in, a page that an agent's CLI prints | The page sends the browser to `http://127.0.0.1:<port>/...`. The MCP listener uses port 28417 and takes the paths `/mcp-auth` and `/callback` ([`mcp-oauth-redirect-server.ts`](../../src/main/mcp-oauth-redirect-server.ts)). A sign-in on this computer registers `/callback` first: New Relic accepts a loopback page only on a common path such as `/callback` (#13216). A client that never finished a sign-in at `/mcp-auth` registers again. A sign-in that another computer opens (relay or live view) keeps `/mcp-auth`, because clients older than 0.70.0 take only that path. A server that refuses one path at registration gets the other. | The [callback relay](#remote-sign-in-the-callback-relay) (`sign-in-relay-v1`). MCP on an older host: the host's live view (`mcp-sign-in-v1`). |
+| Loopback callback | URL MCP servers (`McpOAuth`), Codex browser sign-in, a page that an agent's CLI prints | The page sends the browser to `http://127.0.0.1:<port>/...`. The MCP listener uses port 28417 and takes the paths `/mcp-auth` and `/callback` ([`mcp-oauth-redirect-server.ts`](../../src/main/mcp/mcp-oauth-redirect-server.ts)). A sign-in on this computer registers `/callback` first: New Relic accepts a loopback page only on a common path such as `/callback` (#13216). A client that never finished a sign-in at `/mcp-auth` registers again. A sign-in that another computer opens (relay or live view) keeps `/mcp-auth`, because clients older than 0.70.0 take only that path. A server that refuses one path at registration gets the other. | The [callback relay](#remote-sign-in-the-callback-relay) (`sign-in-relay-v1`). MCP on an older host: the host's live view (`mcp-sign-in-v1`). |
 | Device code | Codex (`codex-device`), Grok, Cline, Kimi, Muse, the GitHub connector | The user types a short code on the provider's page. Nothing comes back to dani-dex. | The host starts it and the client shows the code (`providers-v1` to `providers-v5`; Kimi `providers-v8` only). Muse: the relay opens its device page with no callback. GitHub: `connectors-v1`. |
 | Pasted code | Claude on Linux (`cli` / `paste`), Cursor (`cli` / `link`) | The page shows a code, and the user pastes it into dani-dex. | The host starts it and the client takes the code (`providers-v3` to `providers-v5`). |
 | CLI-owned browser login | Claude (`auth login`), Codex, Gemini (`acp-authenticate`) | The provider's CLI opens the browser and takes its own callback. | The relay (`provider/start`): the host captures the page, and the client sends the callback query to the CLI's listener on the host. Grok, Cursor and Cline: a code kind. Mistral: the host takes the page from Vibe (`acp-delegated`) and the client shows it as a link (`providers-v8` with `mistral-code-sign-in-v1`). |
 | Deep link | Slack, Discord (`openbot://slack-workspace`, `openbot://discord-guild`), MCP fallback (`openbot://mcp-auth`) | A hosted page ends in an `openbot://` link, which reaches only the computer that opened it. | Slack and Discord: `connectors-v1`. The client sends the sealed grant on to the host that started the install. The browser client gets the grant from a return page of its own origin (`web-messaging-install.ts`). |
-| Terminal | Pi | dani-dex opens the CLI in a terminal on the host ([`provider-terminal-login.ts`](../../src/backend/provider-terminal-login.ts)). | Sign in on the host. |
+| Terminal | Pi | dani-dex opens the CLI in a terminal on the host ([`provider-terminal-login.ts`](../../src/backend/providers/provider-terminal-login.ts)). | Sign in on the host. |
 | Key or local session | API keys, 1Password, Bitwarden, Proton Pass | The user types a key or gives a CLI session. Proton Pass also signs in on Proton's web page. | Keys go to the host over the encrypted channel. Vault approval stays on the host. A Bitwarden session key works only on the computer that made it; a joined server gets an API key and the master password. Proton Pass: `password-managers-v1`; the client opens the host's sign-in page. |
 
 The sign-in kinds of providers are in `ProviderSignIn` and `ProviderCodeSignIn` in
-[`provider-drivers.ts`](../../src/backend/provider-drivers.ts). The kinds of applications are the
+[`provider-drivers.ts`](../../src/backend/providers/provider-drivers.ts). The kinds of applications are the
 `auth` kinds of a catalog entry: `link`, `key` and `local`.
 
 ### How an MCP sign-in renews and ends
 
-`McpOAuth` ([`mcp-oauth-provider.ts`](../../src/backend/mcp-oauth-provider.ts)) renews a token
+`McpOAuth` ([`mcp-oauth-provider.ts`](../../src/backend/mcp/mcp-oauth-provider.ts)) renews a token
 before a thread start or a test, with no browser. The renewal calls `refreshAuthorization` of the
 SDK, not `auth()`, so it never registers a new client. The answer of the token endpoint sets what
 stays:
@@ -80,14 +80,14 @@ message tags the account with `@<row name>`.
 | Catalog | `isPluginAppConfig` gives each row with an account fragment to the catalog app, whatever its name. A row with no fragment needs the catalog name, so it has no Rename. Disconnect removes all accounts of the app. |
 | Joined server | The client offers Add account only when the host sends `mcp-accounts-v1`. An older host keys sign-ins by the address without the fragment, so two accounts would share one sign-in. |
 
-Run `bun scripts/mcp-oauth-store-e2e.ts` to check that two accounts keep separate sign-ins, and
+Run `bun scripts/e2e/mcp/mcp-oauth-store-e2e.ts` to check that two accounts keep separate sign-ins, and
 `bun run test:mcp-own-sign-in` to check that a new row on a used address gets its own account.
 
 ### Members and the MCP servers of a joined server
 
 A host with `mcp-member-access-v1` lets a member, not only an owner or admin, use the routes of
 `mcp-servers-v1`, `mcp-sign-in-v1`, `mcp-sign-in-app-v1` and the MCP start of `sign-in-relay-v1`.
-The host checks each request in [`mcp-member-access.ts`](../../src/main/team-api/mcp-member-access.ts).
+The host checks each request in [`mcp-member-access.ts`](../../src/main/team-api/connectors/mcp-member-access.ts).
 
 | Part | Rule |
 | --- | --- |
@@ -104,7 +104,7 @@ Run `bun run test:mcp-member-access` to check these rules on a real host.
 ### Who gets each MCP server
 
 A host with `mcp-access-v1` keeps one entry for each MCP server in
-[`mcp-access-store.ts`](../../src/main/mcp-access-store.ts), a preference file with no migration.
+[`mcp-access-store.ts`](../../src/main/mcp/mcp-access-store.ts), a preference file with no migration.
 
 | Part | Rule |
 | --- | --- |
@@ -113,7 +113,7 @@ A host with `mcp-access-v1` keeps one entry for each MCP server in
 | Earlier member server | One time, at the first start on this version, the host limits each server that a member added before the rule above (`TeamApiServer.limitEarlierMemberMcpServers`, `McpAccessStore.limitMemberServers`). It reads the person who added the server from `openbot-mcp-server-owners-v1.json`. When that person is still a member (not an owner or admin) and the entry is missing or has `agents: null`, it sets `agents` to the agents where that member has `manage` now and keeps the other fields of the entry. It skips a server of a removed member, an entry that has a list, and all servers while the roles file is closed. It never deletes a server, an owner record or an entry, and never widens an entry. It runs after the agent roster loads and before the providers start. It then writes `memberServersLimited: true` to `openbot-mcp-access-v1.json`, so a later admin choice of `agents: null` stays. When it fails, the host logs a warning, starts as usual and tries again at the next start. |
 | Members | `everyone` and each role have a level: `none` hides the server and refuses it, `use` gives the rights on a server of another person, `manage` gives the rights of the person who added it. A member gets the highest level. An owner, an admin and the person who added the server always manage. |
 | `none` | The host leaves the server out of the list and out of the sign-in states, and it refuses a change, a test, a sign-in and a sign-in status for the server. The host also refuses the member each saved row (new or moved), test, sign-in status and sign-in state on that address, with any account fragment, the member's own rows included. |
-| Routes | `POST /v1/mcp-access` reads and `POST /v1/mcp-access/set` replaces one entry ([`route-mcp-access.ts`](../../src/main/team-api/route-mcp-access.ts)). Only an owner or admin reads the entries and sets them; a member reads `mine` and cannot change the agents of a server, also of a server that the member added. |
+| Routes | `POST /v1/mcp-access` reads and `POST /v1/mcp-access/set` replaces one entry ([`route-mcp-access.ts`](../../src/main/team-api/connectors/route-mcp-access.ts)). Only an owner or admin reads the entries and sets them; a member reads `mine` and cannot change the agents of a server, also of a server that the member added. |
 | Revision | The snapshot has a `revision`, and a replace names the one that the client read. Each replace adds 1. When another admin saved first, the host answers 409 `error.team.mcpAccessStale` and changes nothing; the client reads again. |
 | Sessions | A replace that changes the agents of a server gives each agent a new provider session. A replace of the levels only does not. |
 | Client | The Marketplace page of a connected app or custom server shows the Agents and Roles sections when `serverCanAdminister(server, "mcp-access-v1")` is true. |
@@ -133,13 +133,13 @@ list hold 100 rows when both peers send it. The rows and the requests keep their
 | Peer | Rule |
 | --- | --- |
 | Client with the capability | Reads lists of up to 100 rows. |
-| Client without it | Works while the host has 32 rows or fewer. When a route would answer with more, or a save would add the 33rd row, the host refuses it with 409 `error.team.mcpServerListNeedsUpdate` before it changes anything (`requireMcpListFits` in [`route-mcp.ts`](../../src/main/team-api/route-mcp.ts)). |
+| Client without it | Works while the host has 32 rows or fewer. When a route would answer with more, or a save would add the 33rd row, the host refuses it with 409 `error.team.mcpServerListNeedsUpdate` before it changes anything (`requireMcpListFits` in [`route-mcp.ts`](../../src/main/team-api/connectors/route-mcp.ts)). |
 | Transfer file | An export can hold up to 100 rows. An app before this change refuses the Settings section of a file with more than 32. |
 
 ### How an agent reaches a signed-in MCP server
 
 An agent never gets an OAuth token. `McpGateway.endpoint` gives a provider a route of
-`McpOAuthProxy` ([`mcp-oauth-proxy.ts`](../../src/backend/mcp-oauth-proxy.ts)) for each http row
+`McpOAuthProxy` ([`mcp-oauth-proxy.ts`](../../src/backend/mcp/mcp-oauth-proxy.ts)) for each http row
 that has a sign-in on this computer, or a sign-in that the server ended, and no `Authorization`
 header that the user typed. The GitHub row keeps its own proxy. Other rows, stdio rows and the Test
 probe are not changed.
@@ -219,15 +219,15 @@ POST complete {flowId, query} ----------------> check state, give code to McpOAu
 | --- | --- |
 | Frozen wire contract | [`packages/contracts/src/team-protocol/sign-in-relay-v1.ts`](../../packages/contracts/src/team-protocol/sign-in-relay-v1.ts) |
 | Host flows (single use, expiry, member, state) | [`src/main/sign-in-relay-host.ts`](../../src/main/sign-in-relay-host.ts) |
-| Host route (`requireAdmin` on every route) | [`src/main/team-api/route-sign-in-relay.ts`](../../src/main/team-api/route-sign-in-relay.ts) |
-| Host sign-in with no tab (`"relay"` mode) | [`src/main/host-sign-in-pages.ts`](../../src/main/host-sign-in-pages.ts), [`src/main/mcp-host-sign-ins.ts`](../../src/main/mcp-host-sign-ins.ts) |
+| Host route (`requireAdmin` on every route) | [`src/main/team-api/connectors/route-sign-in-relay.ts`](../../src/main/team-api/connectors/route-sign-in-relay.ts) |
+| Host sign-in with no tab (`"relay"` mode) | [`src/main/hosting/host-sign-in-pages.ts`](../../src/main/hosting/host-sign-in-pages.ts), [`src/main/mcp/mcp-host-sign-ins.ts`](../../src/main/mcp/mcp-host-sign-ins.ts) |
 | Client flow (listen, open, complete, paste) | [`src/main/sign-in-relay-client.ts`](../../src/main/sign-in-relay-client.ts) |
 | Loopback listener checks (Host, method, path) | [`src/main/loopback-callback-server.ts`](../../src/main/loopback-callback-server.ts) |
 | Desktop IPC (`servers:mcp:sign-in-relay`, `servers:mcp:open-sign-in-relay`, `servers:mcp:complete-sign-in-relay`) | [`src/main/ipc/mcp-server-handlers.ts`](../../src/main/ipc/mcp-server-handlers.ts) |
 | Paste dialog | `McpSignInRelayDialog` in [`packages/ui/src/features/settings/McpSignInPage.tsx`](../../packages/ui/src/features/settings/McpSignInPage.tsx) |
 | Browser client (paste only) | [`src/renderer/src/features/web-client/web-server-settings.ts`](../../src/renderer/src/features/web-client/web-server-settings.ts) |
 | Marketplace | [`src/renderer/src/features/settings/marketplace-controller.ts`](../../src/renderer/src/features/settings/marketplace-controller.ts), [`web-marketplace.ts`](../../src/renderer/src/features/web-client/web-marketplace.ts) |
-| Provider page capture on the host (`BROWSER` command, ACP link) | [`src/backend/agent/browser-capture.ts`](../../src/backend/agent/browser-capture.ts), [`src/main/provider-host-sign-ins.ts`](../../src/main/provider-host-sign-ins.ts) |
+| Provider page capture on the host (`BROWSER` command, ACP link) | [`src/backend/agent/browser/browser-capture.ts`](../../src/backend/agent/browser/browser-capture.ts), [`src/main/providers/provider-host-sign-ins.ts`](../../src/main/providers/provider-host-sign-ins.ts) |
 | Provider Connect on a joined server | [`src/main/ipc/provider-admin-handlers.ts`](../../src/main/ipc/provider-admin-handlers.ts), [`web-provider-relay.ts`](../../src/renderer/src/features/web-client/web-provider-relay.ts) |
 | Agent links (`agent:open-message-link`, `agent:paste-message-link`, `agent:cancel-message-link`) | [`src/main/message-link-relay.ts`](../../src/main/message-link-relay.ts), [`web-message-link-relay.ts`](../../src/renderer/src/features/web-client/web-message-link-relay.ts) |
 
@@ -312,21 +312,21 @@ other places.
    other fields. The table uses `satisfies Record<AgentProviderId, ...>`, so a missing row does not
    compile. Do not add to `AGENT_IDS_RESERVED_AT_RELEASE`: it is frozen.
 2. **Driver.** Add a row to `BUILT_IN_PROVIDER_DRIVERS` in
-   [`src/backend/provider-drivers.ts`](../../src/backend/provider-drivers.ts). Choose the sign-in:
+   [`src/backend/providers/provider-drivers.ts`](../../src/backend/providers/provider-drivers.ts). Choose the sign-in:
    - `signIn`: `browser`, `cli-command`, `external`, `terminal`, `muse-device` or `acp-authenticate`.
    - `codeSignIn` (optional): `codex-device`, `muse-device`, or `cli` with flow `device`, `paste`
      or `link`. A code sign-in is what lets a joined server sign in today.
    The dispatch is `#signIn` and `#startProviderCode` in
-   [`provider-runtime.ts`](../../src/backend/agent/provider-runtime.ts). Reuse the helpers:
-   [`acp-sign-in.ts`](../../src/backend/acp-sign-in.ts),
-   [`cli-code-login.ts`](../../src/backend/agent/cli-code-login.ts),
-   [`codex-login.ts`](../../src/backend/agent/codex-login.ts) and
-   [`provider-terminal-login.ts`](../../src/backend/provider-terminal-login.ts).
-3. **Backend.** `resolve<X>Cli` in `src/backend/cli.ts`, the state paths in
-   `src/backend/process-confinement.ts`, `providerLabel` in `src/backend/agent/thread-items.ts` and
-   `src/backend/agent/provider-diagnostics.ts`.
+   [`provider-runtime.ts`](../../src/backend/agent/providers/provider-runtime.ts). Reuse the helpers:
+   [`acp-sign-in.ts`](../../src/backend/providers/acp/acp-sign-in.ts),
+   [`cli-code-login.ts`](../../src/backend/agent/providers/cli-code-login.ts),
+   [`codex-login.ts`](../../src/backend/agent/providers/codex-login.ts) and
+   [`provider-terminal-login.ts`](../../src/backend/providers/provider-terminal-login.ts).
+3. **Backend.** `resolve<X>Cli` in `src/backend/process/cli.ts`, the state paths in
+   `src/backend/process/process-confinement.ts`, `providerLabel` in `src/backend/agent/conversation/thread-items.ts` and
+   `src/backend/agent/providers/provider-diagnostics.ts`.
 4. **Managed runtime** (when dani-dex installs the CLI): `native-runtime.lock.json`,
-   `scripts/agent-runtime-lock.ts`, and `src/main/provider-runtime-descriptors.ts`,
+   `scripts/build/agent-runtime-lock.ts`, and `src/main/providers/provider-runtime-descriptors.ts`,
    `provider-runtime-releases.ts` and `provider-runtime-manager.ts`.
 5. **Contracts and preload.** The `AgentAuthState` arm in `ipc-agent-status.ts`, then
    `src/preload/agent-decoding.ts`. A managed runtime also needs its line in
@@ -343,7 +343,7 @@ other places.
    web and iPhone) read the rest from the descriptor: Connect from a `device` `localCodeSignIn`,
    Download from `MANAGED_RUNTIME_PROVIDERS` and `INSTALLER_PROVIDERS`, and the key from
    `KEY_ONLY_PROVIDERS`. A peer below v8 does not see the provider
-   ([`provider-visibility.ts`](../../src/main/team-api/provider-visibility.ts)), and a client that
+   ([`provider-visibility.ts`](../../src/main/team-api/providers/provider-visibility.ts)), and a client that
    does not know it shows it disabled with "Update dani-dex to use {name}". Do not edit the frozen
    lists of a released capability. A `paste` or `link` code sign-in, or the sign-in relay, on a
    joined server needs a new capability.
@@ -352,7 +352,7 @@ other places.
    `changelog.d/<branch>.md` file.
 
 **Worked example: Codex browser sign-in.** The driver row uses `signIn: { kind: "browser" }`.
-`CodexLoginFlow.startBrowser` in [`codex-login.ts`](../../src/backend/agent/codex-login.ts) asks the
+`CodexLoginFlow.startBrowser` in [`codex-login.ts`](../../src/backend/agent/providers/codex-login.ts) asks the
 Codex app-server for `account/login/start`, gets `authUrl`, and opens it with `openExternal`. The
 Codex CLI takes the loopback callback by itself. For another computer, the row also has
 `codeSignIn: { kind: "codex-device" }`: the host starts a device code, and the client shows it.
@@ -366,7 +366,7 @@ To relay a new provider, add it to `SIGN_IN_RELAY_PROVIDERS` before the capabili
 the host its page:
 
 - A CLI that honors `BROWSER`: run it with `captureBrowser` from
-  [`browser-capture.ts`](../../src/backend/agent/browser-capture.ts). Claude does this.
+  [`browser-capture.ts`](../../src/backend/agent/browser/browser-capture.ts). Claude does this.
 - An ACP agent that prints its link: the `acp-authenticate` capture. Gemini does this.
 - A CLI that returns the page address, such as the Codex app-server: give it to `openPage`.
 
@@ -380,11 +380,11 @@ is one folder per plugin in [`marketplace/plugin-catalog/`](../../marketplace/pl
 1. Add `marketplace/plugin-catalog/plugins/<slug>/plugin.json`, and add the slug to `order` in
    `catalog.json`. The fields are `slug`, `name`, `tagline`, `description`, `category`,
    `creatorName`, `iconUrl`, `version`, `prompts`, `apps`, `skills` (`[]` for now) and the policy
-   URLs. The types are in [`scripts/build-plugin-catalog.ts`](../../scripts/build-plugin-catalog.ts).
+   URLs. The types are in [`scripts/build/build-plugin-catalog.ts`](../../scripts/build/build-plugin-catalog.ts).
 2. Each app has a `server`: `http` with a `url`, or `stdio` with a `command` and `args`. Its `auth`
    names how the user connects:
    - `link`: a browser sign-in. dani-dex is the OAuth client (`McpOAuth` in
-     [`mcp-oauth-provider.ts`](../../src/backend/mcp-oauth-provider.ts)): discovery, dynamic
+     [`mcp-oauth-provider.ts`](../../src/backend/mcp/mcp-oauth-provider.ts)): discovery, dynamic
      registration or a client metadata document, PKCE and refresh. The tokens stay in encrypted
      storage. No bridge program.
    - `key`: one or two fields that go into a `header` (http) or an `env` value (stdio).
@@ -406,7 +406,7 @@ is one folder per plugin in [`marketplace/plugin-catalog/`](../../marketplace/pl
    `resources/plugin-catalog/`. Do not edit them by hand. The mobile copy states its own types and
    leaves out the vendor icon addresses: the phone loads icons from `/plugins/icon/<slug>?app=<id>`.
 5. For an `http` server, run `bun run test:mcp-catalog`
-   ([`mcp-catalog-smoke.ts`](../../scripts/mcp-catalog-smoke.ts)). It connects to the live servers
+   ([`mcp-catalog-smoke.ts`](../../scripts/e2e/mcp/mcp-catalog-smoke.ts)). It connects to the live servers
    with no account and writes `.openbot-build/mcp-catalog-smoke/report.json`. It needs the network,
    so it is a manual run and not a CI gate.
 
@@ -434,7 +434,7 @@ loopback address has another port, and a server that compares ports refuses it.
 
 A server that registers only the clients it approved, and that approved dani-dex's own app, gets a
 **built-in client** (`BUILT_IN_MCP_CLIENTS` in
-[`mcp-oauth-provider.ts`](../../src/backend/mcp-oauth-provider.ts)), chosen by the MCP server
+[`mcp-oauth-provider.ts`](../../src/backend/mcp/mcp-oauth-provider.ts)), chosen by the MCP server
 address and the issuer that discovery finds. Both must match: any server can name an issuer in its
 metadata, and the token goes to the server that asked for it. Meta Ads (`https://www.facebook.com/ads`) is one: its registration endpoint answers
 "Dynamic registration is not available for this client", and it refuses every `http` redirect,
@@ -493,8 +493,8 @@ state on each of them.
 | Slack | `src/backend/messaging/slack/` | Hosted OAuth in the account Worker, which ends in `openbot://slack-workspace` with a sealed grant | `slack-workspace-grant.ts`, `ipc-messaging.ts` |
 | Discord | `src/backend/messaging/discord/` | The same, with `openbot://discord-guild` | `discord-guild-grant.ts`, `ipc-messaging.ts` |
 | Telegram | `src/backend/messaging/telegram/` | A one-use link code in a `t.me` link. No OAuth | `telegram-app.ts`, `ipc-messaging.ts` |
-| 1Password | [`onepassword-connector-service.ts`](../../src/main/onepassword-connector-service.ts) | The user's `op` session creates a read-only service account, or the user pastes a token | `ipc-onepassword-connector.ts`; joined server: `onepassword-connector-v1` (token only) |
-| Bitwarden | [`bitwarden-connector-service.ts`](../../src/main/bitwarden-connector-service.ts) | A `bw` session key, kept in memory only; a joined server signs in with an API key and the master password | `ipc-bitwarden-connector.ts`; joined server: `bitwarden-connector-v1` |
+| 1Password | [`onepassword-connector-service.ts`](../../src/main/vault/onepassword-connector-service.ts) | The user's `op` session creates a read-only service account, or the user pastes a token | `ipc-onepassword-connector.ts`; joined server: `onepassword-connector-v1` (token only) |
+| Bitwarden | [`bitwarden-connector-service.ts`](../../src/main/vault/bitwarden-connector-service.ts) | A `bw` session key, kept in memory only; a joined server signs in with an API key and the master password | `ipc-bitwarden-connector.ts`; joined server: `bitwarden-connector-v1` |
 | Proton Pass | [`proton-pass-driver.ts`](../../src/main/password-managers/proton-pass-driver.ts) | A web sign-in in a temporary `pass-cli` session makes an agent access key, or the user pastes one | `ipc-password-managers.ts`; joined server: `password-managers-v1` |
 
 To add a connector:
@@ -533,7 +533,7 @@ registry gives each connector its access: `available` with its controller, `loca
 
 On a joined server, the optional capability `connectors-v1`
 ([`connectors-v1.ts`](../../packages/contracts/src/team-protocol/connectors-v1.ts), host route
-[`route-connectors.ts`](../../src/main/team-api/route-connectors.ts)) carries GitHub, Slack, Discord
+[`route-connectors.ts`](../../src/main/team-api/connectors/route-connectors.ts)) carries GitHub, Slack, Discord
 and Telegram:
 
 - **GitHub**: the host runs the device flow. The client shows `userCode` and opens
@@ -552,7 +552,7 @@ is frozen once it ships.
 
 The optional capability `discord-access-v1`
 ([`discord-access-v1.ts`](../../packages/contracts/src/team-protocol/discord-access-v1.ts), host route
-[`route-discord-access.ts`](../../src/main/team-api/route-discord-access.ts)) reads and sets which
+[`route-discord-access.ts`](../../src/main/team-api/integrations/route-discord-access.ts)) reads and sets which
 Discord roles can use dani-dex in each Discord server of the host, and lists the server's roles through
 Signal (`listRoles`). The host keeps the list in `projection_messaging_allowed_roles`. An empty list
 lets everyone. With a list, `MessagingService` ignores a mention from a member who has none of the
@@ -561,7 +561,7 @@ from an older Signal has none, so a server with a list ignores it.
 
 The optional capability `whatsapp-connector-v1`
 ([`whatsapp-connector-v1.ts`](../../packages/contracts/src/team-protocol/whatsapp-connector-v1.ts), host
-route [`route-whatsapp-connector.ts`](../../src/main/team-api/route-whatsapp-connector.ts)) carries the
+route [`route-whatsapp-connector.ts`](../../src/main/team-api/integrations/route-whatsapp-connector.ts)) carries the
 host's WhatsApp numbers. The host runs the WhatsApp session and keeps its keys. A link answers the QR
 code text or the pairing code that the host's session got, and the client shows it and reads
 `linkState` while it waits. The other routes read the numbers, the allowed contacts and groups, and the
@@ -572,7 +572,7 @@ carries a stored key; the QR code text holds the one-use secret of its link.
 
 The optional capability `whatsapp-working-message-v1`
 ([`whatsapp-working-message-v1.ts`](../../packages/contracts/src/team-protocol/whatsapp-working-message-v1.ts),
-host route [`route-whatsapp-working-message.ts`](../../src/main/team-api/route-whatsapp-working-message.ts))
+host route [`route-whatsapp-working-message.ts`](../../src/main/team-api/integrations/route-whatsapp-working-message.ts))
 reads and sets, for each WhatsApp number, whether dani-dex posts “Working on it…” while the agent
 works. The setting is on by default and is kept with the number's connection values, so it needs no
 migration. With the setting off, `MessagingService` posts no “Waiting” and no “Working on it…” line
@@ -587,7 +587,7 @@ hides the switch while the host does not have the capability. Only protocol 9 pe
 
 The optional capability `whatsapp-status-reactions-v1`
 ([`whatsapp-status-reactions-v1.ts`](../../packages/contracts/src/team-protocol/whatsapp-status-reactions-v1.ts),
-host route [`route-whatsapp-status-reactions.ts`](../../src/main/team-api/route-whatsapp-status-reactions.ts))
+host route [`route-whatsapp-status-reactions.ts`](../../src/main/team-api/integrations/route-whatsapp-status-reactions.ts))
 reads and sets, for each WhatsApp number, whether dani-dex puts status reactions on a message: 👀 when
 it arrives, then ✅, ❌ or 🫡 when the request ends. The setting is on by default and is kept with the
 number's connection values, so it needs no migration. `MessagingService` reads it at each reaction,
@@ -609,7 +609,7 @@ chat. `messaging_list_places` marks the place with `readOnly`, and `messaging_po
 to answer in its own conversation. An older release refuses a database at version 69, so a downgrade
 cannot make a read-only chat answer again. The optional capability `whatsapp-read-only-v1`
 ([`whatsapp-read-only-v1.ts`](../../packages/contracts/src/team-protocol/whatsapp-read-only-v1.ts),
-host route [`route-whatsapp-read-only.ts`](../../src/main/team-api/route-whatsapp-read-only.ts))
+host route [`route-whatsapp-read-only.ts`](../../src/main/team-api/integrations/route-whatsapp-read-only.ts))
 lists the read-only sender ids of each number and sets the mode of one sender; owners and admins
 only. A client merges the list into the released overview (`withWhatsAppReadOnly`), and shows the
 mode only while the host has the capability. Only protocol 10 peers get it.
@@ -623,7 +623,7 @@ uses its default provider and model. A host older than this capability shows no 
 
 The optional capability `onepassword-connector-v1`
 ([`onepassword-connector-v1.ts`](../../packages/contracts/src/team-protocol/onepassword-connector-v1.ts),
-host route [`route-onepassword-connector.ts`](../../src/main/team-api/route-onepassword-connector.ts))
+host route [`route-onepassword-connector.ts`](../../src/main/team-api/connectors/route-onepassword-connector.ts))
 carries 1Password. A server often has no screen for the 1Password app, so an owner or admin pastes a
 service account token in Marketplace › Apps › 1Password. The token goes to the host once, in `connect`. The
 host checks it with 1Password and keeps it in its own encrypted store. No answer carries it. Status
@@ -633,7 +633,7 @@ and disconnect act on that host only. A host older than this capability hides 1P
 
 The optional capability `bitwarden-connector-v1`
 ([`bitwarden-connector-v1.ts`](../../packages/contracts/src/team-protocol/bitwarden-connector-v1.ts),
-host route [`route-bitwarden-connector.ts`](../../src/main/team-api/route-bitwarden-connector.ts))
+host route [`route-bitwarden-connector.ts`](../../src/main/team-api/connectors/route-bitwarden-connector.ts))
 carries Bitwarden and self-hosted Vaultwarden. A session key unlocks only the CLI data of the
 computer that made it, so the host signs in with its own `bw`. An owner or admin enters the server
 address, the personal API key and the master password in Marketplace › Apps › Bitwarden. They go to the host
@@ -665,7 +665,7 @@ Marketplace descriptor; no new IPC group or route.
 
 The optional capability `password-managers-v1`
 ([`password-managers-v1.ts`](../../packages/contracts/src/team-protocol/password-managers-v1.ts),
-host route [`route-password-managers.ts`](../../src/main/team-api/route-password-managers.ts),
+host route [`route-password-managers.ts`](../../src/main/team-api/connectors/route-password-managers.ts),
 protocol 9) carries `list`, `connect`, `cancel` and `disconnect` for every manager of the host. All
 routes are for an owner or admin. An access key or an extra password goes to the host once, in
 `connect`; no answer carries it. The host refuses a manager that it does not know and a method that
@@ -740,7 +740,7 @@ Team API adapters stay while a release in the support window speaks them (see [T
    advertise the capability in `#protocolSupport` only when its dependency is present. Add the
    dependency type to [`team-api/dependencies.ts`](../../src/main/team-api/dependencies.ts), and
    create it in [`application-services.ts`](../../src/main/application-services.ts), which passes it
-   through [`host-service.ts`](../../src/main/host-service.ts).
+   through [`host-service.ts`](../../src/main/hosting/host-service.ts).
 6. **Client gate.** Add the capability to the explicit list in `serverSupportsCapability`
    ([`server-capabilities.ts`](../../src/renderer/src/features/servers/server-capabilities.ts)), so
    an older host that never sent it is not given the benefit of the doubt. In main, gate with
@@ -827,7 +827,7 @@ There are three parts:
   closes after 10 minutes with no work. Two panels in two windows still take the session from each
   other.
 
-The E2E (`scripts/browser-extension-e2e.ts`, step 7) uses a local copy of an X post page whose reply
+The E2E (`scripts/e2e/interface/browser-extension-e2e.ts`, step 7) uses a local copy of an X post page whose reply
 button has a test id that only the served selectors know, then a local page in the markup of the new X
 web app that only the new selectors find.
 
@@ -848,7 +848,7 @@ The extension is a remote client, so no new data channel is necessary:
   session, waits at most 120 s (the person's approval included), and stops waiting when the tool call
   is cancelled. A command that the contract decoder refuses never leaves the host, because the client
   closes its event stream on a malformed event.
-- **Tools** (`src/backend/agent/client-browser-tools.ts`). A shared tab has the id
+- **Tools** (`src/backend/agent/browser/client-browser-tools.ts`). A shared tab has the id
   `chrome:<member key>:<Chrome key>:<tab id>`; the member key is a short hash of the member id, and the
   Chrome key a short hash of the session that shares the tab, so a command reaches only the Chrome that
   listed the tab (else `not-found`). Only a turn with a message from a session that shares Chrome tabs
@@ -913,7 +913,7 @@ a screenshot. Styles go through the CSSOM and motion through the Web Animations 
 CSP and Trusted Types allow. It is removed when the debugger detaches, and fades out by itself 36 s
 after the last command, also when Chrome's Cancel bar detached the debugger first.
 
-The extension E2E (`scripts/browser-extension-e2e.ts`, step 6b) shares a local page and lets the agent
+The extension E2E (`scripts/e2e/interface/browser-extension-e2e.ts`, step 6b) shares a local page and lets the agent
 click its button through the card.
 
 Chrome Web Store permission notes (for the store listing):
@@ -925,6 +925,6 @@ Chrome Web Store permission notes (for the store listing):
 | `tabGroups` | Puts the tabs that an agent works in into the "dani-dex" tab group, so the user sees them. |
 | `downloads` | Holds a download that starts on a site where the user's agent works until the user allows it in the side panel, and cancels it when the user denies it. The extension does not read, open or list the user's files. |
 
-The Team API E2E (`scripts/team-api-routes-e2e.ts`, "A member's shared Chrome tabs") checks the
+The Team API E2E (`scripts/e2e/hosting/team-api-routes-e2e.ts`, "A member's shared Chrome tabs") checks the
 capability, presence, delivery to one session, foreign and late answers, denial, timeout, refusals,
 and the end of a presence.

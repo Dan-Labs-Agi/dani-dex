@@ -1,9 +1,9 @@
 import { decodeChannelMemories, decodeChannelMemory } from "@openbot/contracts/ipc";
 import { CHANNEL_ROUTES } from "@openbot/contracts/team-protocol/channels-v1";
-import type { AgentService } from "../../backend/agent-service";
+import type { AgentService } from "../../backend/agent/agent-service";
 import { runCauseEffect } from "../../backend/effect-boundary";
-import { decodeVoid } from "../remote-host-decoding";
-import type { RemoteServerManager } from "../remote-server-manager";
+import { decodeVoid } from "../remote-servers/remote-host-decoding";
+import type { RemoteServerManager } from "../remote-servers/remote-server-manager";
 import {
   parseChannelId,
   parseCreateChannelMemory,

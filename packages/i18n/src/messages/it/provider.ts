@@ -119,6 +119,9 @@ export const messages = {
   "provider.picker.unavailable": "{name} non è disponibile.",
   "provider.picker.updateToUse": "Aggiorna Dani Dex per usare {name}",
   "provider.picker.models": "Modelli di {name}",
+  "provider.picker.customEndpoint": "Endpoint personalizzato",
+  "provider.picker.railCodex": "Codex",
+  "provider.picker.endpointModels": { one: "1 modello", other: "{count} modelli" },
   "provider.picker.addProvider": "Aggiungi provider",
   "provider.picker.download": "Download di {name}",
   "provider.picker.search": "Cerca modelli",
@@ -138,9 +141,9 @@ export const messages = {
     "Muse non ha inviato modelli per questo account. Muse potrebbe non essere disponibile nel paese in cui viene eseguito questo agente. Scegli un modello di un altro provider.",
   "provider.picker.customEmpty":
     "Aggiungi un endpoint compatibile con OpenAI: un server di modelli su questo computer, o qualsiasi servizio con un URL di base e una chiave.",
-  "provider.picker.customPending":
-    "I modelli dei tuoi endpoint non sono ancora caricati. Il provider li legge dopo la fine della sua attività in corso.",
   "provider.picker.customUnlisted": "{name} non elenca i modelli dei tuoi endpoint.",
+  "provider.picker.customNoKey":
+    "Non ci sono ancora modelli in elenco. Un endpoint è senza chiave. Se ne ha bisogno, aggiungila in «Modifica endpoint».",
   "provider.picker.editEndpoints": "Modifica endpoint",
   "provider.picker.defaultModelLabel": "{name}, predefinito",
   "provider.picker.usageLimit": "Limite di utilizzo raggiunto",
@@ -161,6 +164,11 @@ export const messages = {
   "provider.picker.ultrafastText": "Le risposte più rapide, utilizzo molto maggiore",
   "provider.picker.selectEffort": "Seleziona l'impegno",
   "provider.picker.custom": "Personalizzato",
+  "provider.picker.freeProxy": "Dani Proxy",
+  "provider.picker.groupModel": "Modello Dani",
+  "provider.picker.modelOne": "Modello 1",
+  "provider.picker.modelTwo": "Modello 2",
+  "provider.picker.freeProxyReady": "Gratis, senza chiave",
   "provider.picker.cliReady": "{cli} pronto",
   "provider.picker.modelSourceProvider": "Usa {name} dalle impostazioni di {cli}",
   "provider.picker.modelSourceCatalog": "Usa un elenco di modelli dalle impostazioni di {cli}",

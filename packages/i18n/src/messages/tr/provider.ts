@@ -119,6 +119,9 @@ export const messages = {
   "provider.picker.unavailable": "{name} kullanılamıyor.",
   "provider.picker.updateToUse": "{name} kullanmak için Dani Dex'u güncelleyin",
   "provider.picker.models": "{name} modelleri",
+  "provider.picker.customEndpoint": "Özel uç nokta",
+  "provider.picker.railCodex": "Codex",
+  "provider.picker.endpointModels": { other: "{count} model" },
   "provider.picker.addProvider": "Sağlayıcı ekle",
   "provider.picker.download": "{name} indirmesi",
   "provider.picker.search": "Modellerde ara",
@@ -137,9 +140,9 @@ export const messages = {
     "Muse bu hesap için model göndermedi. Muse, bu ajanın çalıştığı ülkede kullanılamıyor olabilir. Başka bir sağlayıcıdan model seçin.",
   "provider.picker.customEmpty":
     "OpenAI uyumlu bir uç nokta ekleyin — bu bilgisayardaki bir model sunucusu veya bir temel URL ve anahtara sahip herhangi bir hizmet.",
-  "provider.picker.customPending":
-    "Uç noktalarınızın modelleri henüz yüklenmedi. Sağlayıcı bunları geçerli görevi durduktan sonra okur.",
   "provider.picker.customUnlisted": "{name}, uç noktalarınızın modellerini listelemiyor.",
+  "provider.picker.customNoKey":
+    "Henüz listelenen model yok. Uç noktalardan birinin anahtarı yok. Gerekliyse «Uç noktaları düzenle» seçeneğinden anahtarı ekle.",
   "provider.picker.editEndpoints": "Uç noktaları düzenle",
   "provider.picker.defaultModelLabel": "{name}, varsayılan",
   "provider.picker.usageLimit": "Kullanım sınırına ulaşıldı",
@@ -160,6 +163,11 @@ export const messages = {
   "provider.picker.ultrafastText": "En hızlı yanıtlar, çok daha fazla kullanım",
   "provider.picker.selectEffort": "Efor seçin",
   "provider.picker.custom": "Özel",
+  "provider.picker.freeProxy": "Dani Proxy",
+  "provider.picker.groupModel": "Dani modeli",
+  "provider.picker.modelOne": "Model 1",
+  "provider.picker.modelTwo": "Model 2",
+  "provider.picker.freeProxyReady": "Ücretsiz, anahtar gerekmez",
   "provider.picker.cliReady": "{cli} hazır",
   "provider.picker.modelSourceProvider": "{cli} ayarlarındaki {name} kullanılıyor",
   "provider.picker.modelSourceCatalog": "{cli} ayarlarındaki model listesi kullanılıyor",

@@ -14,7 +14,7 @@ import {
   type ChatVisualPreviewHost,
   type ChatVisualPreviewRequest,
   type ChatVisualPreviewResult,
-} from "../backend/agent/chat-visual-preview";
+} from "../backend/agent/media/chat-visual-preview";
 import { chatVisualResponse } from "./chat-visual-protocol";
 import { usesX11Windows } from "./linux-wayland-output";
 

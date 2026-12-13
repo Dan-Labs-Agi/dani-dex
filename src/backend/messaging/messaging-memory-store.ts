@@ -1,8 +1,8 @@
 import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
 import type { MemoryEntry } from "@openbot/contracts/ipc";
 import { sourceText } from "@openbot/i18n/source";
-import { MemoryStore, type MemoryTables } from "../memory-store";
 import type { OpenBotDatabase } from "../openbot-database";
+import { MemoryStore, type MemoryTables } from "../stores/memory-store";
 
 const MESSAGING_MEMORY_TABLES: MemoryTables = {
   table: "projection_messaging_memories",

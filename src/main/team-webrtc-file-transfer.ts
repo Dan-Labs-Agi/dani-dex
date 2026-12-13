@@ -17,7 +17,7 @@ import {
 } from "@openbot/contracts/team-protocol/v2";
 import { sourceText } from "@openbot/i18n/source";
 import { Deferred, Effect, Result, Semaphore } from "effect";
-import { sha256File } from "../backend/file-hash";
+import { sha256File } from "../backend/files/file-hash";
 import { recordRestartActivity } from "../backend/restart-activity";
 import { RemoteWorkflowError, remoteCall, remoteDecode, toRemoteWorkflowError } from "./remote-service-effects";
 import type { TeamWebRtcBridge } from "./team-webrtc-bridge";

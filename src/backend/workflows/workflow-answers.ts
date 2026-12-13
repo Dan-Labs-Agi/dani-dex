@@ -25,7 +25,7 @@ import {
   workflowTriggerRecord,
 } from "@openbot/contracts/ipc";
 import type { DynamicRecord } from "@openbot/contracts/runtime-values";
-import type { ReceivedWebhookEvent } from "../routine-store";
+import type { ReceivedWebhookEvent } from "../routines/routine-store";
 import type { StoredWorkflowStep } from "./workflow-run-store";
 import { workflowScheduleRecord } from "./workflow-triggers";
 

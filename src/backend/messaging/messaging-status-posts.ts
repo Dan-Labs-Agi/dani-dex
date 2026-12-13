@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { createOpenBotLogger } from "@openbot/logging";
 import { Effect, Schema, Semaphore } from "effect";
-import { writeJsonFileAtomically } from "../atomic-json-file";
+import { writeJsonFileAtomically } from "../lib/atomic-json-file";
 
 const logger = createOpenBotLogger("messaging-status-posts");
 

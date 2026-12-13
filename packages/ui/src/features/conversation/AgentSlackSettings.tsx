@@ -4,6 +4,12 @@ import { Show } from "solid-js";
 import { Button } from "../../button";
 import { useText } from "../../text";
 
+const SLACK_STATE_LABEL = {
+  off: "agentSettings.slack.state.off",
+  pending: "agentSettings.slack.state.pending",
+  connected: "agentSettings.slack.state.connected",
+} as const;
+
 export interface AgentSlackSettingsProps {
   identity: AgentSlackIdentity;
   busy?: boolean;
@@ -25,7 +31,7 @@ export function AgentSlackSettings(props: AgentSlackSettingsProps): JSX.Element 
       <p class="agent-slack-name">{t("agentSettings.slack.name", { name: props.identity.name })}</p>
       <p class="agent-slack-hint">{t("agentSettings.slack.sameName")}</p>
       <p class="agent-slack-status" role="status">
-        {t(`agentSettings.slack.state.${state()}`)}
+        {t(SLACK_STATE_LABEL[state()])}
       </p>
       <Show
         when={state() === "connected"}

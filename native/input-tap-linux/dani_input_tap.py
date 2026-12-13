@@ -55,6 +55,8 @@ def focused_window():
     window_id = run(["xdotool", "getactivewindow"])
     if not window_id:
         return {}
+    if run(["xdotool", "getwindowpid", window_id]) == os.environ.get("DANI_INPUT_TAP_OWN_PID"):
+        return None
     result = {}
     title = run(["xdotool", "getwindowname", window_id])
     if title:
@@ -96,9 +98,11 @@ class Tap:
         if kind != "button":
             return []
         if detail in (1, 3):
-            return [self.click(detail)]
+            click = self.click(detail)
+            return [click] if click else []
         if detail in (4, 5):
-            return [{"t": "scroll", "dy": SCROLL_STEP if detail == 4 else -SCROLL_STEP}]
+            context = self.describe()
+            return [{"t": "scroll", "dy": SCROLL_STEP if detail == 4 else -SCROLL_STEP, **context}] if context is not None else []
         return []
 
     def key(self, code):
@@ -107,11 +111,16 @@ class Tap:
             return []
         if self.held:
             return []
+        if self.describe() is None:
+            return []
         if code in NAMED_KEYS:
             return [{"t": "key", "key": NAMED_KEYS[code]}]
         return [{"t": "text", "secure": self.secure}]
 
     def click(self, button):
+        context = self.describe()
+        if context is None:
+            return None
         point = self.where()
         t = self.now()
         double = False
@@ -122,11 +131,11 @@ class Tap:
         line = {"t": "click", "button": "left" if button == 1 else "right", "double": double}
         if point:
             line["x"], line["y"] = point
-        line.update(self.describe())
+        line.update(context)
         if point and atspi_probe is not None:
             found = atspi_probe.element_at(*point)
             self.secure = found.pop("secure", False)
-            line.update(found)
+            line.update({key: found[key] for key in ("role", "label") if key in found})
         return line
 
 

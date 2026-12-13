@@ -7,6 +7,7 @@ export const messages = {
   "status.provider.updateWaiting": "يبدأ التحديث عند انتهاء الدور الحالي.",
   "status.provider.confirmContinue": "متابعة",
   "status.provider.confirmCancel": "إلغاء",
+  "status.provider.freeRouteName": "Dani Proxy",
   "status.provider.retryUnreachable": "لا يستطيع {provider} الاتصال بخادمه. المحاولة {attempt} من {maxAttempts}.",
   "status.provider.retryServerError": "خادم {provider} مشغول أو به خطأ. المحاولة {attempt} من {maxAttempts}.",
   "status.provider.modelRetryUnreachable":

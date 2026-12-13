@@ -9,7 +9,7 @@ import {
 import { type DynamicRecord, isDynamicRecord, isOneOf, isString } from "@openbot/contracts/runtime-values";
 import { sourceText } from "@openbot/i18n/source";
 import type { MessagingDiscordMention, MessagingDiscordSend } from "../messaging/messaging-threads";
-import { EXTERNAL_EVENT_END, EXTERNAL_EVENT_START } from "../webhook-trigger";
+import { EXTERNAL_EVENT_END, EXTERNAL_EVENT_START } from "../routines/webhook-trigger";
 import { withoutEvents } from "./github-output";
 import type { WorkflowGitHubFile, WorkflowGitHubFiles } from "./workflow-github-api";
 

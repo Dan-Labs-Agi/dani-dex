@@ -86,7 +86,7 @@ safe to replay. Keep domain retry and recovery rules at their existing owners.
     remote-debugging CDP port and never launches a second instance, seeds, or resets the dev profile.
     Because several worktrees run dev side by side, each instance publishes its worktree, profile,
     renderer port and debugging port to a registry in the dev runtime directory
-    (`devRuntimeDirectory()` in `src/main/development-runtime-directory.ts`,
+    (`devRuntimeDirectory()` in `src/main/development/development-runtime-directory.ts`,
     `scripts/dev-automation/instance-registry.ts`). That directory does not follow `TMPDIR`, which can
     differ from one shell to the next, so every command reads the registry the stack wrote to. The
     file in which a dev host hands its test client the connection is there too, one for each stack.
@@ -113,7 +113,7 @@ safe to replay. Keep domain retry and recovery rules at their existing owners.
     identity: an instance record is stored under its pid, so the app that recycles one writes over
     the record of the app that had it. Each record dates itself, so the worktree and the recorded
     start time decide whose it is, and a live instance is never a dead stack's. `bun run dev:status` and `bun run dev:stop`
-    (`scripts/dev-stack.ts`) read those pids instead of matching a process name, which is what makes
+    (`scripts/dev/dev-stack.ts`) read those pids instead of matching a process name, which is what makes
     stopping one worktree's stack leave the others alone. Every dev window stays
     reachable: `pages` lists the targets and `--page=<target-id|url-substring>` drives any of them, so
     the app window is the default rather than a limit. Page URLs reach the diagnostics and the

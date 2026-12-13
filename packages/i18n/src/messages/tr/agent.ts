@@ -90,6 +90,7 @@ export const messages = {
   "agent.error.settingsFailed": "Ajan ayarları kaydedilemedi",
   "agent.error.adminOnly": "Ajan ayarları yalnızca bir sunucu yöneticisi tarafından değiştirilebilir.",
   "agent.error.continueFailed": "Ajan devam edemedi. Tekrar deneyin.",
+  "agent.error.internal": "Ajanda bir hata oluştu. Tekrar dene.",
   "agent.error.copyDetails": "Ayrıntıları kopyala",
   "agent.error.mcpNotStarted": "MCP sunucusu başlatılmadı",
   "agent.error.openMarketplace": "Pazaryerini aç",

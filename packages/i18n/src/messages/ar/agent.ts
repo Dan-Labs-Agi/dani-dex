@@ -94,6 +94,7 @@ export const messages = {
   "agent.error.settingsFailed": "تعذّر حفظ إعدادات الوكيل",
   "agent.error.adminOnly": "لا يغيّر إعدادات الوكيل إلا مسؤول الخادم.",
   "agent.error.continueFailed": "تعذّر على الوكيل المتابعة. أعد المحاولة.",
+  "agent.error.internal": "حدث خطأ داخل الوكيل. حاول مرة أخرى.",
   "agent.error.copyDetails": "نسخ التفاصيل",
   "agent.error.mcpNotStarted": "لم يبدأ خادم MCP",
   "agent.error.openMarketplace": "فتح المتجر",

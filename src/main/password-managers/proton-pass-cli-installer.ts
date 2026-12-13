@@ -5,9 +5,9 @@ import { join } from "node:path";
 import { sourceText } from "@openbot/i18n/source";
 import { Effect } from "effect";
 import { causeHelpers } from "../../backend/effect-boundary";
-import { downloadArchive } from "../onepassword-cli-installer";
-import { extractZipFiles } from "../provider-runtime-archive";
-import type { RuntimeTarget } from "../provider-runtime-descriptors";
+import { extractZipFiles } from "../providers/provider-runtime-archive";
+import type { RuntimeTarget } from "../providers/provider-runtime-descriptors";
+import { downloadArchive } from "../vault/onepassword-cli-installer";
 import { PasswordManagerError, passwordManagerFailure } from "./driver";
 
 const { io } = causeHelpers(PasswordManagerError);

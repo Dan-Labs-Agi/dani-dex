@@ -37,10 +37,10 @@ import { WHATSAPP_ORCHESTRATOR_AVATAR } from "@openbot/contracts/whatsapp-app";
 import { sourceText } from "@openbot/i18n/source";
 import { createOpenBotLogger, redactPostText, redactText } from "@openbot/logging";
 import { Deferred, Effect, Exit, Result, Schedule, Schema, Scope } from "effect";
-import type { AgentLifecycleFailed } from "../agent-service";
+import type { AgentLifecycleFailed } from "../agent/agent-service";
 import { causeHelpers } from "../effect-boundary";
-import type { MessagingOrigin } from "../mailbox-store";
-import type { SidebarLayoutStore } from "../sidebar-layout-store";
+import type { MessagingOrigin } from "../stores/mailbox-store";
+import type { SidebarLayoutStore } from "../stores/sidebar-layout-store";
 import { type DiscordAppPort, DiscordConnect, type DiscordConnectFailed } from "./discord/discord-connect";
 import { discordOrchestratorMemories, discordOrchestratorProfile } from "./discord/discord-orchestrator";
 import { matchesHistoryFilter } from "./messaging-history-store";
@@ -1161,7 +1161,12 @@ export class MessagingService {
         if (state === "connected") live.retryAt = null;
         this.#dispatch(this.#setState(live, state));
       },
-      message: (message) => this.#dispatch(this.#receive(live, message)),
+      message: (message) => {
+        const receive = this.#receive(live, message);
+        if (record.platform !== "slack") return this.#dispatch(receive);
+        const key = `slack-inbound:${JSON.stringify([record.connectionId, message.platformChannelId, message.threadKey])}`;
+        this.#dispatch(this.#serial(key, receive));
+      },
       action: (action) => this.#dispatch(this.#action(live, action)),
       renamed: (workspaceName) => this.#dispatch(this.#renamed(live, workspaceName)),
       placeCreated: (platformChannelId) => {
@@ -1269,7 +1274,7 @@ export class MessagingService {
     live: LiveConnection,
     message: InboundMessage,
   ) {
-    if (!live.identity) return;
+    if (!live.identity || this.#live.get(live.record.connectionId) !== live) return;
     if (!this.#authorAllowed(live.record.connectionId, message)) return;
     const store = this.#threads.store;
     const existing = store.linkByKey(live.record.connectionId, message.platformChannelId, message.threadKey);

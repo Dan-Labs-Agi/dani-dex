@@ -121,6 +121,14 @@ export const messages = {
   "agentSettings.backupModels.withProvider": "{model} · {provider}",
   "agentSettings.backupModels.note":
     "Если лимит использования остановит {name} после начала работы, {name} продолжит ту же работу на первой доступной модели из списка. Когда лимит закончится или через 10 минут после ошибки провайдера, {name} вернётся к {model}.",
+  "agentSettings.slack.title": "Slack",
+  "agentSettings.slack.name": "Имя в Slack: {name}",
+  "agentSettings.slack.sameName": "Имя этого агента в Slack совпадает с его именем здесь.",
+  "agentSettings.slack.state.off": "Ещё не добавлен в Slack.",
+  "agentSettings.slack.state.pending": "Ожидает завершения добавления в Slack.",
+  "agentSettings.slack.state.connected": "Добавлен в Slack.",
+  "agentSettings.slack.add": "Добавить в Slack",
+  "agentSettings.slack.remove": "Удалить из Slack",
   "agentSettings.groups.brain": "Мозг",
   "agentSettings.groups.knows": "Знает",
   "agentSettings.groups.does": "Делает",
@@ -154,6 +162,8 @@ export const messages = {
   "agentSettings.avatar.color": "Цвет",
   "agentSettings.avatar.colorLabel": "Цвет аватара",
   "agentSettings.avatar.autoColor": "Автоматический цвет аватара",
+  "agentSettings.hermes.switched":
+    "Этот агент использовал {provider}, который больше не работает самостоятельно. Теперь всё работает через Dani, поэтому агент переведён на Dani Proxy. При желании выберите другую модель ниже.",
   "agentSettings.avatar.autoInitial": "А",
   "agentSettings.avatar.hueColor": "Цвет аватара: {hue}",
   "agentSettings.avatar.saveFailed": "Не удалось сохранить аватар агента.",

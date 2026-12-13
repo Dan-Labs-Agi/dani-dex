@@ -408,11 +408,9 @@ export const messages = {
     "GitHub Copilot을 사용하려면 GitHub로 로그인하거나 COPILOT_GITHUB_TOKEN을 설정하세요.",
   "error.provider.mistralSignIn": "Mistral을 사용하려면 Mistral로 로그인하거나 MISTRAL_API_KEY를 설정하세요.",
   "error.provider.hermesMissing": "Dani가 설치되어 있지 않습니다. 설치한 후 다시 시도하세요.",
-  "error.provider.hermesNotStarted":
-    "Dani를 시작할 수 없습니다. 터미널에서 `hermes --version`을 실행하세요.",
+  "error.provider.hermesNotStarted": "Dani를 시작할 수 없습니다. 터미널에서 `hermes --version`을 실행하세요.",
   "error.provider.hermesVersionUnreadable": "Dani 버전을 읽을 수 없습니다.",
-  "error.provider.hermesSignIn":
-    "Dani를 사용하려면 Nous Portal로 로그인하거나 터미널에서 `hermes setup`을 실행하세요.",
+  "error.provider.hermesSignIn": "Dani를 사용하려면 Nous Portal로 로그인하거나 터미널에서 `hermes setup`을 실행하세요.",
   "error.provider.hermesTurnFailed":
     "Dani가 이번 턴을 완료하지 못했습니다. 응답에 이유가 있으면 그 안내를 따르세요. 없으면 이 에이전트의 MCP 서버를 사용할 수 없는 상태일 수 있습니다. 마켓플레이스, 앱에서 확인한 다음 메시지를 다시 보내세요.",
   "error.provider.hermesRefused":
@@ -595,6 +593,7 @@ export const messages = {
     "{provider}이(가) 이 채팅의 최신 버전을 불러오지 못했어요. 메시지를 다시 보내 주세요.",
   "error.provider.acpModelNotOffered":
     "{provider}에서 지금 {model}을(를) 제공하지 않아요. 이 에이전트에 다른 모델을 선택한 후 다시 시도해 주세요.",
+  "error.provider.daniThatModel": "해당 모델",
   "error.provider.piStopped": "Pi가 실행 중이 아니에요. Pi를 연결한 후 다시 시도해 주세요.",
   "error.provider.piSessionMissing": "이 컴퓨터에서 Pi 세션 파일을 사용할 수 없어요.",
   "error.provider.piResumeCancelled": "Pi가 세션 재개를 취소했어요. 다시 시도해 주세요.",
@@ -658,8 +657,7 @@ export const messages = {
   "error.provider.registryPrerequisite": "이 에이전트를 설치하기 전에 호스트에 {tool}을(를) 설치하세요.",
   "error.provider.registryBindingChanged": "설치 중에 사용자 지정 에이전트가 변경되었어요. 다시 시도해 주세요.",
   "error.provider.registryInstallFailed": "에이전트 설치에 실패했어요. 이전 설치는 변경되지 않았어요.",
-  "error.provider.hermesInstallFailed":
-    "Dani를 설치하지 못했어요. 다시 시도하거나 설치 가이드를 이용해 주세요.",
+  "error.provider.hermesInstallFailed": "Dani를 설치하지 못했어요. 다시 시도하거나 설치 가이드를 이용해 주세요.",
   "error.provider.hermesNeedsGitCurl": "Dani에는 git과 curl이 필요해요. 설치한 뒤 다시 시도해 주세요.",
   "error.provider.registryRemoveBusy":
     "에이전트를 제거하기 전에 에이전트 설치와 진행 중인 ACP 작업이 끝날 때까지 기다려 주세요.",

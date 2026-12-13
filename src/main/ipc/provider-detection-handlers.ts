@@ -9,10 +9,10 @@ import {
 import { sourceText } from "@openbot/i18n/source";
 import { Effect } from "effect";
 import { runCauseEffect } from "../../backend/effect-boundary";
-import type { ProviderDetection } from "../provider-detection";
-import type { ProviderDetectionSettingsStore } from "../provider-detection-settings-store";
-import type { ResponseDecoder } from "../remote-host-decoding";
-import type { RemoteServerManager } from "../remote-server-manager";
+import type { ProviderDetection } from "../providers/provider-detection";
+import type { ProviderDetectionSettingsStore } from "../providers/provider-detection-settings-store";
+import type { ResponseDecoder } from "../remote-servers/remote-host-decoding";
+import type { RemoteServerManager } from "../remote-servers/remote-server-manager";
 import type { IpcGroupHandlers } from "./define-ipc-group";
 import { parseDiscoverModels, parseProviderDetectionSettings } from "./provider-detection-inputs";
 import { scopedHandler, scopedQueryHandler } from "./scoped-handler";

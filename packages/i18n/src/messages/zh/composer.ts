@@ -92,6 +92,7 @@ export const messages = {
   "composer.add.label": "添加到提示词",
   "composer.add.files": "附加文件",
   "composer.add.teach": "教一项任务",
+  "composer.add.teachDesktop": "在这台电脑上演示",
   "composer.add.skill": "使用技能",
   "composer.upload.cancel": "取消上传",
   "composer.upload.uploading": "正在上传 {name}",

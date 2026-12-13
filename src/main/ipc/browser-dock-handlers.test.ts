@@ -8,7 +8,7 @@ import {
 } from "@openbot/contracts/ipc";
 import { Effect } from "effect";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { browserDockLayout } from "../browser-dock-overlay";
+import { browserDockLayout } from "../browser/browser-dock-overlay";
 import { browserDockIpcHandlers } from "./browser-dock-handlers";
 
 const { registrations } = vi.hoisted(() => ({

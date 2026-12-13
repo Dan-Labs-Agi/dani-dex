@@ -330,7 +330,9 @@ export function decodeTeamProtocolV2FileChunk(value: ArrayBuffer | Uint8Array): 
   const identifierLength = frame[1] ?? 0;
   const payloadOffset = 10 + identifierLength;
   if (identifierLength === 0 || payloadOffset >= frame.byteLength) throw invalid("file chunk");
-  const transferId = new TextDecoder("utf-8", { fatal: true }).decode(frame.subarray(2, 2 + identifierLength));
+  const transferId = new TextDecoder("utf-8", { fatal: true, ignoreBOM: false }).decode(
+    frame.subarray(2, 2 + identifierLength),
+  );
   const decodedOffset = Number(
     new DataView(frame.buffer, frame.byteOffset, frame.byteLength).getBigUint64(2 + identifierLength),
   );

@@ -33,7 +33,7 @@ async function showDamagedInstallation(): Promise<void> {
 }
 
 if (__OPENBOT_PERF_PROBES__ && !app.isPackaged && process.env.OPENBOT_PERF_PROBES === "1") {
-  const { installPerfProbes } = await import("./perf-probes-install");
+  const { installPerfProbes } = await import("./lifecycle/perf-probes-install");
   installPerfProbes();
 }
 

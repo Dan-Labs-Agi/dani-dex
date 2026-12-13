@@ -59,23 +59,14 @@ import { sourceText } from "@openbot/i18n/source";
 import { createOpenBotLogger, redactText, registerSecretValue, toLogValue } from "@openbot/logging";
 import { Deferred, Effect, Option, Result, Schema } from "effect";
 import { getDomain } from "tldts";
-import type { AgentApiKeys, SavedApiKey } from "../agent-api-keys";
-import type { AgentClient, AgentProvider } from "../agent-client";
-import { type BrowserOperationError, browserFailure, secureInputFailure } from "../browser-effects";
-import type { PreparedBrowserSecret } from "../browser-host";
-import type { BrowserCardVault } from "../browser-tool-actions";
-import { repairBrowserToolInput } from "../browser-tool-input";
-import { type BrowserToolArguments, parseBrowserToolCall } from "../browser-tools";
+import { type BrowserOperationError, browserFailure, secureInputFailure } from "../browser/browser-effects";
+import type { PreparedBrowserSecret } from "../browser/browser-host";
+import type { BrowserCardVault } from "../browser/browser-tool-actions";
+import { repairBrowserToolInput } from "../browser/browser-tool-input";
+import { type BrowserToolArguments, parseBrowserToolCall } from "../browser/browser-tools";
 import { causeHelpers } from "../effect-boundary";
 import { LINK_CARD_ID_PREFIX, type LinkWallet } from "../link-wallet";
 import type { NearPaymentResult, NearWallet } from "../near-wallet";
-import {
-  isWebProtocol,
-  type PasswordVault,
-  type PasswordVaultError,
-  type VaultLogin,
-  websiteUrl,
-} from "../password-vault";
 import {
   type AppServerRequest,
   type DynamicToolCallParams,
@@ -86,6 +77,14 @@ import {
   isRecord,
   type RequestId,
 } from "../protocol";
+import type { AgentClient, AgentProvider } from "../providers/agent-client";
+import {
+  isWebProtocol,
+  type PasswordVault,
+  type PasswordVaultError,
+  type VaultLogin,
+  websiteUrl,
+} from "../vault/password-vault";
 import {
   type VaultAgent,
   type VaultAgentChange,
@@ -94,18 +93,19 @@ import {
   type VaultItems,
   type VaultTypedLogin,
   vaultClosedText,
-} from "../vault-items";
-import { type ApprovalAutomationPolicy, NO_APPROVAL_AUTOMATION, shouldAutoApprove } from "./approval-automation";
-import type { ConversationRuntime } from "./conversation-runtime";
-import type { HostedSiteOperationFailed } from "./hosted-site-coordinator";
+} from "../vault/vault-items";
+import type { AgentApiKeys, SavedApiKey } from "./agent-api-keys";
+import type { ConversationRuntime } from "./conversation/conversation-runtime";
+import { isDynamicToolCall } from "./conversation/thread-items";
+import { ForbiddenAttentionAnswer, InactiveAttentionRequest } from "./delivery/inactive-attention-request";
+import { type ApprovalAutomationPolicy, NO_APPROVAL_AUTOMATION, shouldAutoApprove } from "./goals/approval-automation";
+import type { HostedSiteOperationFailed } from "./hosting/hosted-site-coordinator";
 import {
   HOSTED_SITE_APPROVAL_METHOD,
   type HostedSiteApprovalTarget,
   type HostedSiteMutationContext,
-} from "./hosted-site-coordinator";
-import type { HostedSiteMutationTool } from "./hosted-site-events";
-import { ForbiddenAttentionAnswer, InactiveAttentionRequest } from "./inactive-attention-request";
-import { nearPaymentText } from "./near-payment-message";
+} from "./hosting/hosted-site-coordinator";
+import type { HostedSiteMutationTool } from "./hosting/hosted-site-events";
 import {
   API_KEY_FIELD_ID,
   API_KEY_SCOPE_AGENT,
@@ -140,9 +140,9 @@ import {
   vaultLateAnswerText,
   vaultPromptResult,
   vaultRequestFormSpec,
-} from "./prompts";
-import { compactRuntimeApproval, compactRuntimeQuestion } from "./runtime-snapshot";
-import { isDynamicToolCall } from "./thread-items";
+} from "./instructions/prompts";
+import { nearPaymentText } from "./near-payment-message";
+import { compactRuntimeApproval, compactRuntimeQuestion } from "./turns/runtime-snapshot";
 
 const logger = createOpenBotLogger("attention-registry");
 

@@ -57,6 +57,8 @@ export const messages = {
   "error.agent.modelProviderSignInRequired":
     "Выбранная модель агента «{model}» недоступна: нужно войти в {provider}. Войдите в {provider} и повторите попытку.",
   "error.agent.modelProviderNotInstalled": "Выбранная модель агента «{model}» недоступна: {provider} не установлен.",
+  "error.agent.modelProviderNotInstalledDownload":
+    "Выбранная модель агента «{model}» недоступна: {provider} не установлен. Скачайте его в разделе «Провайдеры» и попробуйте ещё раз.",
   "error.agent.modelProviderOutdated": "Выбранная модель агента «{model}» недоступна: {provider} нужно обновить.",
   "error.agent.modelListEmpty":
     "Выбранная модель агента «{model}» недоступна: {provider} не вернул ни одной модели. Последняя ошибка: {detail}",

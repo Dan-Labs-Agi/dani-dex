@@ -65,6 +65,7 @@ guard AXIsProcessTrusted() else {
 }
 
 let named: [Int64: String] = [36: "Enter", 76: "Enter", 48: "Tab", 53: "Escape"]
+let ownPid = ProcessInfo.processInfo.environment["DANI_INPUT_TAP_OWN_PID"].flatMap { Int32($0) }
 let mask: CGEventMask =
   (1 << CGEventType.leftMouseDown.rawValue) | (1 << CGEventType.rightMouseDown.rawValue)
   | (1 << CGEventType.keyDown.rawValue) | (1 << CGEventType.scrollWheel.rawValue)
@@ -75,6 +76,11 @@ let callback: CGEventTapCallBack = { _, type, event, _ in
     let point = event.location
     var found: AXUIElement?
     AXUIElementCopyElementAtPosition(AXUIElementCreateSystemWide(), Float(point.x), Float(point.y), &found)
+    if let found, let ownPid {
+      var pid: pid_t = 0
+      AXUIElementGetPid(found, &pid)
+      if pid == ownPid { break }
+    }
     var line: [String: Any] = [
       "t": "click", "button": type == .leftMouseDown ? "left" : "right",
       "double": event.getIntegerValueField(.mouseEventClickState) >= 2,
@@ -83,6 +89,7 @@ let callback: CGEventTapCallBack = { _, type, event, _ in
     if let found { line.merge(describe(found)) { current, _ in current } }
     emit(line)
   case .keyDown:
+    if let ownPid, NSWorkspace.shared.frontmostApplication?.processIdentifier == ownPid { break }
     let flags = event.flags
     if flags.contains(.maskCommand) || flags.contains(.maskControl) { break }
     let code = event.getIntegerValueField(.keyboardEventKeycode)
@@ -92,6 +99,7 @@ let callback: CGEventTapCallBack = { _, type, event, _ in
       emit(["t": "text", "secure": focusedIsSecure()])
     }
   case .scrollWheel:
+    if let ownPid, NSWorkspace.shared.frontmostApplication?.processIdentifier == ownPid { break }
     emit(["t": "scroll", "dy": event.getIntegerValueField(.scrollWheelEventPointDeltaAxis1)])
   case .tapDisabledByTimeout, .tapDisabledByUserInput:
     emit(["t": "error", "reason": "tap_disabled"])

@@ -7,9 +7,9 @@ import { createOpenBotLogger, toLogValue } from "@openbot/logging";
 import { Effect, Result, Schema } from "effect";
 import { parse as parseYaml } from "yaml";
 import { causeHelpers } from "../backend/effect-boundary";
-import { isMissingFileError } from "../backend/file-errors";
-import { SKILL_OWNERSHIP_MARKER } from "../backend/home-skills";
-import { isPathInside } from "../backend/path-containment";
+import { isMissingFileError } from "../backend/files/file-errors";
+import { isPathInside } from "../backend/lib/path-containment";
+import { SKILL_OWNERSHIP_MARKER } from "../backend/skills/home-skills";
 
 const MANAGED_SKILL_SLUG = "openbot-site-hosting";
 export const SKILL_CREATOR_SKILL_SLUG = "openbot-skill-creator";

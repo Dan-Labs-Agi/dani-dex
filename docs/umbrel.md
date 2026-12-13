@@ -76,8 +76,8 @@ Updates offers no update. Do not go back to an older version: see [Upgrades](doc
 ## Make the app for a release
 
 ```sh
-bun scripts/umbrel-app.ts --version <x.y.z> [--id <app id>]
-bun scripts/umbrel-app.ts --version <x.y.z> --official [--submission <pull request URL>]
+bun scripts/release/umbrel-app.ts --version <x.y.z> [--id <app id>]
+bun scripts/release/umbrel-app.ts --version <x.y.z> --official [--submission <pull request URL>]
 ```
 
 The script writes `.openbot-build/umbrel/<app id>`: the manifest and the Compose file with the app id,

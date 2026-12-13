@@ -43,7 +43,7 @@ the `Agent` call. In a harness that has no model choice, use a lower reasoning e
 | Small | `haiku` | gate H, the Step 2c start and wait, the `whats-new/<locale>.json` translations, mechanical `git grep` and file inventories |
 
 - **Translations:** give each small-tier subagent a few locales, the English entry, and the
-  [i18n.md terms](../../../docs/i18n.md#terms). Then run `bun scripts/whats-new-translations.ts <version>`
+  [i18n.md terms](../../../docs/i18n.md#terms). Then run `bun scripts/checks/whats-new-translations.ts <version>`
   once. It checks only the version, the date and the counts of notices and items, not the wording.
   Then give all locales to one medium-tier subagent. It compares the terms, the tone, the screen
   names and the headline endings with the i18n terms, and corrects them. Accept a translation only
@@ -66,10 +66,10 @@ git diff --name-status <tag>..HEAD
 
 **Stop if the tree is not clean.** The audit is over the commit range, not the working tree, and
 that is only sound if the working tree is empty — otherwise the range you audit and the range that
-ships are different sets. Nothing upstream of you enforces this: `scripts/prepare-release.ts` writes
+ships are different sets. Nothing upstream of you enforces this: `scripts/release/prepare-release.ts` writes
 the version bump without looking at `git status`, and its closing instruction is "Review, commit,
 push, run preflight, then tag it", so following it sweeps whatever was uncommitted into the release.
-`scripts/release-preflight.ts` does check `git status --porcelain`, but it runs *after* that commit,
+`scripts/release/release-preflight.ts` does check `git status --porcelain`, but it runs *after* that commit,
 by which point the tree is clean and the unaudited work is inside the tag. Commit or stash first.
 
 State the tag and the changed-file count up front, and run every gate's `git diff` over that same
@@ -127,7 +127,7 @@ a gate can be selected without opening anything:
 - **A. SQLite schema** → [gate-a-sqlite.md](references/gate-a-sqlite.md)
   `src/backend/openbot-database-schema.ts`, `src/backend/database/`.
 - **B. On-disk state outside SQLite** → [gate-b-on-disk-state.md](references/gate-b-on-disk-state.md)
-  `src/main/index.ts`, `src/backend/workspace-paths.ts`, `src/main/sunshine-moonlight-runtime.ts`,
+  `src/main/index.ts`, `src/backend/skills/workspace-paths.ts`, `src/main/sunshine-moonlight-runtime.ts`,
   `electron-builder.yml`, **any file that decodes a versioned payload**, and **any file that reads
   or writes a client-side store or its keys** — `localStorage` under `src/renderer/src/**`,
   `SecureStore` and `AsyncStorage` under `apps/mobile/src/**`, and `packages/team-client/src/**`.
@@ -143,11 +143,11 @@ a gate can be selected without opening anything:
   handler or an `invoke` breaks a live channel without touching the list at all.
 - **E. Account Worker** → [gate-e-account-worker.md](references/gate-e-account-worker.md)
   any change under `apps/auth-api/migrations/`, any non-UI file under `apps/auth-api/src/`, and the
-  four files that decide deploy order: `.github/workflows/ci.yml`, `scripts/deploy-auth-api.ts`,
+  four files that decide deploy order: `.github/workflows/ci.yml`, `scripts/release/deploy-auth-api.ts`,
   `apps/auth-api/package.json`, `apps/auth-api/wrangler.jsonc`.
 - **F. The updater itself** → [gate-f-updater.md](references/gate-f-updater.md)
-  `electron-builder.yml`, `src/main/update-service.ts`, `package.json` (including its dependencies),
-  and the two files that enforce the gate at release time: `scripts/verify-update-artifacts.ts` and
+  `electron-builder.yml`, `src/main/updates/update-service.ts`, `package.json` (including its dependencies),
+  and the two files that enforce the gate at release time: `scripts/checks/verify-update-artifacts.ts` and
   `.github/workflows/release.yml`. Weakening a size limit or a manifest check lives only in those
   two, so omitting them makes the weakening read as "not triggered".
 - **G. Reverse states and the changelog** → [gate-g-reverse-states.md](references/gate-g-reverse-states.md)

@@ -36,7 +36,7 @@ import {
   setAsideDamagedFile,
   type WriteJsonFileOptions,
   writeFileAtomically,
-} from "../backend/atomic-json-file";
+} from "../backend/lib/atomic-json-file";
 import { RemoteWorkflowError, remoteCall, remoteDecode } from "./remote-service-effects";
 
 class TeamStoreFiles extends Context.Service<

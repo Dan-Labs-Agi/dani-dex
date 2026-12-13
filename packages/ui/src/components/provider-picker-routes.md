@@ -13,7 +13,7 @@ each line names the file and what it would cost.
   while the stored value carries its endpoint; a bare id resolves to whichever route is listed first.
 - **Backend model cache.** Keyed by baseUrl fingerprint rather than endpoint id, so a lookup by endpoint id misses and
   the endpoint looks like it lists no models, even when the cache holds them.
-- **Defaults the app picks for itself.** `src/backend/agent/model-choice.ts:36` and `:89`, `model-tools.ts:34`,
+- **Defaults the app picks for itself.** `src/backend/agent/providers/model-choice.ts:36` and `:89`, `model-tools.ts:34`,
   `custom-endpoints.ts:569` and `background-model.ts:13` match on the provider's bare default id, so a fallback can land
   on the other route's option. The defaults that get written to an agent are fixed in
-  `src/backend/agent/default-model.ts`, which keeps the agent's endpoint in the id.
+  `src/backend/agent/providers/default-model.ts`, which keeps the agent's endpoint in the id.

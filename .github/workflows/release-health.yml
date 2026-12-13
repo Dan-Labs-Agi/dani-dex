@@ -1,7 +1,7 @@
 name: Release health
 
 # Every two hours in the first 72 hours after a desktop release, compares how the new release starts
-# and keeps running with the release before it (scripts/release-health.ts). When a metric is clearly
+# and keeps running with the release before it (scripts/release/release-health.ts). When a metric is clearly
 # worse, it posts the rows to the private release regression Discord channel: keep the staged rollout
 # where it is. This repository is public, so the log must show no data: the script runs with --quiet,
 # the report is not uploaded, and errors go only to Discord. The secrets and the tunnel are the same as
@@ -94,7 +94,7 @@ jobs:
           STATE_FILE: ${{ runner.temp }}/release-health-state/sent
         run: |
           set +e
-          bun scripts/release-health.ts latest --max-age 72 --quiet --discord --state "$STATE_FILE"
+          bun scripts/release/release-health.ts latest --max-age 72 --quiet --discord --state "$STATE_FILE"
           code=$?
           # 3: not enough data yet, which is normal in the first hours.
           if [ "$code" -eq 3 ]; then exit 0; fi

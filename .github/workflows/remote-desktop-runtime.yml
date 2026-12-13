@@ -6,31 +6,31 @@ on:
     paths:
       - ".github/workflows/remote-desktop-runtime.yml"
       - "native-runtime.lock.json"
-      - "scripts/build-remote-desktop-runtime.ts"
-      - "scripts/create-remote-desktop-release-manifest.ts"
-      - "scripts/install-remote-desktop-runtime.ts"
-      - "scripts/mac-runtime-dylibs.ts"
-      - "scripts/native-runtime-lock.ts"
-      - "scripts/package-remote-desktop-runtime.ts"
-      - "scripts/pin-remote-desktop-runtime.ts"
-      - "scripts/remote-desktop-runtime-release.ts"
-      - "scripts/remote-desktop-runtime-smoke.ts"
-      - "scripts/verify-remote-desktop-runtime.ts"
+      - "scripts/build/build-remote-desktop-runtime.ts"
+      - "scripts/release/create-remote-desktop-release-manifest.ts"
+      - "scripts/build/install-remote-desktop-runtime.ts"
+      - "scripts/build/mac-runtime-dylibs.ts"
+      - "scripts/build/native-runtime-lock.ts"
+      - "scripts/build/package-remote-desktop-runtime.ts"
+      - "scripts/build/pin-remote-desktop-runtime.ts"
+      - "scripts/release/remote-desktop-runtime-release.ts"
+      - "scripts/e2e/hosting/remote-desktop-runtime-smoke.ts"
+      - "scripts/checks/verify-remote-desktop-runtime.ts"
       - "vendor/remote-desktop/**"
   push:
     branches: [main]
     paths:
       - ".github/workflows/remote-desktop-runtime.yml"
       - "native-runtime.lock.json"
-      - "scripts/build-remote-desktop-runtime.ts"
-      - "scripts/create-remote-desktop-release-manifest.ts"
-      - "scripts/install-remote-desktop-runtime.ts"
-      - "scripts/mac-runtime-dylibs.ts"
-      - "scripts/native-runtime-lock.ts"
-      - "scripts/package-remote-desktop-runtime.ts"
-      - "scripts/pin-remote-desktop-runtime.ts"
-      - "scripts/remote-desktop-runtime-release.ts"
-      - "scripts/verify-remote-desktop-runtime.ts"
+      - "scripts/build/build-remote-desktop-runtime.ts"
+      - "scripts/release/create-remote-desktop-release-manifest.ts"
+      - "scripts/build/install-remote-desktop-runtime.ts"
+      - "scripts/build/mac-runtime-dylibs.ts"
+      - "scripts/build/native-runtime-lock.ts"
+      - "scripts/build/package-remote-desktop-runtime.ts"
+      - "scripts/build/pin-remote-desktop-runtime.ts"
+      - "scripts/release/remote-desktop-runtime-release.ts"
+      - "scripts/checks/verify-remote-desktop-runtime.ts"
       - "vendor/remote-desktop/**"
   workflow_dispatch:
     inputs:
@@ -255,7 +255,7 @@ jobs:
             mingw-w64-ucrt-x86_64-toolchain
 
       # The Linux build captures X11 and encodes in software; the packages match
-      # LINUX_SUNSHINE_OPTIONS in scripts/build-remote-desktop-runtime.ts.
+      # LINUX_SUNSHINE_OPTIONS in scripts/build/build-remote-desktop-runtime.ts.
       - name: Install Linux build dependencies
         if: runner.os == 'Linux' && steps.runtime-cache.outputs.cache-hit != 'true'
         run: |
@@ -298,7 +298,7 @@ jobs:
 
       - name: Verify runtime
         shell: bash
-        run: bun scripts/verify-remote-desktop-runtime.ts ${{ matrix.platform == 'win32' && '--windows' || matrix.platform == 'linux' && '--linux' || '' }}
+        run: bun scripts/checks/verify-remote-desktop-runtime.ts ${{ matrix.platform == 'win32' && '--windows' || matrix.platform == 'linux' && '--linux' || '' }}
 
       - name: Run macOS smoke test
         if: runner.os == 'macOS'
@@ -328,7 +328,7 @@ jobs:
               if [ -n "$missing" ]; then echo "$missing" >&2; exit 1; fi'
 
       - name: Create deterministic archive
-        run: bun scripts/package-remote-desktop-runtime.ts ${{ matrix.platform }} ${{ matrix.architecture }}
+        run: bun scripts/build/package-remote-desktop-runtime.ts ${{ matrix.platform }} ${{ matrix.architecture }}
 
       - name: Generate runtime SBOM
         uses: anchore/sbom-action@e22c389904149dbc22b58101806040fa8d37a610 # v0.24.0
@@ -407,7 +407,7 @@ jobs:
 
       - name: Create common release manifest
         run: >-
-          bun scripts/create-remote-desktop-release-manifest.ts
+          bun scripts/release/create-remote-desktop-release-manifest.ts
           "$GITHUB_REPOSITORY"
           release-assets/remote-desktop-runtime-manifest.json
           release-assets/darwin-arm64.json
@@ -536,16 +536,16 @@ jobs:
         run: |
           gh release download "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" \
             --pattern remote-desktop-runtime-manifest.json --dir "$RUNNER_TEMP/runtime-manifest"
-          bun scripts/pin-remote-desktop-runtime.ts "$RUNNER_TEMP/runtime-manifest/remote-desktop-runtime-manifest.json"
+          bun scripts/build/pin-remote-desktop-runtime.ts "$RUNNER_TEMP/runtime-manifest/remote-desktop-runtime-manifest.json"
 
       - name: Install published runtime
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        run: bun scripts/install-remote-desktop-runtime.ts ${{ matrix.platform }} ${{ matrix.architecture }}
+        run: bun scripts/build/install-remote-desktop-runtime.ts ${{ matrix.platform }} ${{ matrix.architecture }}
 
       - name: Verify published runtime
         shell: bash
-        run: bun scripts/verify-remote-desktop-runtime.ts ${{ matrix.platform == 'win32' && '--windows' || matrix.platform == 'linux' && '--linux' || '' }}
+        run: bun scripts/checks/verify-remote-desktop-runtime.ts ${{ matrix.platform == 'win32' && '--windows' || matrix.platform == 'linux' && '--linux' || '' }}
 
       - name: Run published macOS smoke test
         if: runner.os == 'macOS'
@@ -604,7 +604,7 @@ jobs:
         run: |
           gh release download "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" \
             --pattern remote-desktop-runtime-manifest.json --dir "$RUNNER_TEMP/runtime-manifest"
-          bun scripts/pin-remote-desktop-runtime.ts "$RUNNER_TEMP/runtime-manifest/remote-desktop-runtime-manifest.json"
+          bun scripts/build/pin-remote-desktop-runtime.ts "$RUNNER_TEMP/runtime-manifest/remote-desktop-runtime-manifest.json"
           # `JSON.stringify` puts every array on its own lines and Biome collapses the short ones, so
           # the pin lands unformatted. A commit is made here with no hook to catch that, and the lock
           # PR would open with `lint` already red.

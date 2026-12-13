@@ -102,6 +102,7 @@ export const messages = {
   "composer.add.label": "إضافة إلى الطلب",
   "composer.add.files": "إرفاق ملفات",
   "composer.add.teach": "تعليم مهمة",
+  "composer.add.teachDesktop": "التعليم على هذا الحاسوب",
   "composer.add.skill": "استخدام مهارة",
   "composer.upload.cancel": "إلغاء الرفع",
   "composer.upload.uploading": "جارٍ رفع {name}",

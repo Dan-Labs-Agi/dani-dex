@@ -29,9 +29,9 @@ renderer-to-main trust boundary. [Main-process rules](../main/AGENTS.md#trust-bo
   [IPC binding rules](../main/ipc/AGENTS.md#adding-an-endpoint).
 - Keep the sandbox and context isolation. The browser tabs' preload (`browser-page.ts`) has no IPC
   and exposes no world: a tab page gets no `window.openbot`. It only runs one function in the page
-  world, and `scripts/verify-preload-bundle.ts` checks both.
+  world, and `scripts/checks/verify-preload-bundle.ts` checks both.
 
-- `scripts/verify-preload-bundle.ts` runs the built bundle and compares `window.openbot` with
+- `scripts/checks/verify-preload-bundle.ts` runs the built bundle and compares `window.openbot` with
   `IPC_ENDPOINTS` at the places that `IPC_GROUP_PATHS` gives. A method written by hand needs an
   entry in `HAND_WRITTEN_METHODS`. CI runs it after the build in `check:desktop:static`.
 

@@ -8,6 +8,8 @@ import type {
   CentralAuthState,
   MobileConnectedDevice,
   NotificationOpenedEvent,
+  TeachTrace,
+  TeachTraceSummary,
   UpdateStatus,
   WorkflowNotificationOpenedEvent,
 } from "@openbot/contracts/ipc";
@@ -39,12 +41,83 @@ import {
   decodePendingMarketplaceListing,
   decodeProviderDetectionSettings,
   decodeSentMessageStats,
+  decodeSkillRoutePreview,
+  decodeTeachCaptureStatus,
+  decodeTeachTrace,
+  decodeTeachTraceList,
   decodeUpdatePreference,
   decodeUpdateStatus,
   decodeVoiceServerProbe,
   decodeVoiceServerSettings,
   decodeWorkflowNotificationOpenedEvent,
 } from "./app-decoding";
+import { decodeDesktopTeachScreens } from "./desktop-teach-decoding";
+
+describe("teach and skill route payloads", () => {
+  const trace = {
+    id: "trace",
+    name: "Recording",
+    app: "App",
+    status: "ready",
+    startedAt: 10,
+    stoppedAt: 20,
+    steps: [{ index: 0, at: 5, action: "click", target: { role: "button", x: 20 } }],
+  } satisfies TeachTrace;
+  const summary = {
+    id: trace.id,
+    name: trace.name,
+    app: trace.app,
+    status: trace.status,
+    startedAt: trace.startedAt,
+    stepCount: 1,
+  } satisfies TeachTraceSummary;
+
+  it("preserves trace and summary fields, including empty recordings", () => {
+    expect(decodeTeachTrace(trace)).toEqual(trace);
+    expect(decodeTeachTrace({ ...trace, steps: [] }).steps).toEqual([]);
+    expect(decodeTeachTraceList([summary])).toEqual([summary]);
+    expect(decodeTeachTraceList([])).toEqual([]);
+  });
+
+  it("rejects invalid recording fields", () => {
+    expect(() => decodeTeachTrace({ ...trace, steps: [{ ...trace.steps[0], target: { x: "20" } }] })).toThrow(
+      "Invalid recording.",
+    );
+    expect(() => decodeTeachTraceList([{ ...summary, status: "unknown" }])).toThrow("Invalid recording summary.");
+  });
+
+  it("keeps valid capture states and rejects unknown ones", () => {
+    expect(decodeTeachCaptureStatus({ state: "idle", steps: 0 })).toEqual({ state: "idle", steps: 0 });
+    expect(() => decodeTeachCaptureStatus({ state: "unknown", steps: 0 })).toThrow("Invalid capture status.");
+  });
+
+  it("preserves known route declines and omits unknown ones", () => {
+    const empty = { skillCount: 0, chosen: null, candidates: [] };
+    expect(decodeSkillRoutePreview({ ...empty, declined: "empty" })).toEqual({ ...empty, declined: "empty" });
+    expect(decodeSkillRoutePreview({ ...empty, declined: "unknown" })).toEqual(empty);
+    expect(() => decodeSkillRoutePreview({})).toThrow("Invalid skill route preview.");
+  });
+
+  it("decodes desktop screen rows and preserves the optional role fallback", () => {
+    const screen = { at: 15, app: "App", title: "Title", rows: [{ role: "button", name: "Save" }] };
+    expect(decodeDesktopTeachScreens([screen])).toEqual([screen]);
+    expect(decodeDesktopTeachScreens([])).toEqual([]);
+    expect(decodeDesktopTeachScreens([{ ...screen, rows: [{ name: "Save" }] }])).toEqual([
+      { ...screen, rows: [{ role: "", name: "Save" }] },
+    ]);
+    expect(() => decodeDesktopTeachScreens([{ ...screen, rows: [{ role: "button" }] }])).toThrow("Invalid name.");
+  });
+});
+
+it("accepts older teach traces but rejects malformed screen snapshots", () => {
+  const trace = { id: "trace", name: "Checklist", startedAt: 0, status: "ready", steps: [] };
+  expect(decodeTeachTrace(trace)).toEqual(trace);
+  const screens = [{ at: 0, app: "Notes", title: "Checklist", rows: [{ role: "button", name: "Save" }] }];
+  expect(decodeTeachTrace({ ...trace, screens })).toEqual({ ...trace, screens });
+  expect(() =>
+    decodeTeachTrace({ ...trace, screens: [{ at: 0, app: "Notes", title: "Checklist", rows: null }] }),
+  ).toThrow();
+});
 
 const omarchyPalette = {
   id: "omarchy",

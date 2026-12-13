@@ -593,7 +593,7 @@ export class OpenBotDatabase {
 
   stageProviderHistoryFragment(input: {
     sessionId: string;
-    fragment: import("./provider-history").ProviderHistoryFragment;
+    fragment: import("./providers/provider-history").ProviderHistoryFragment;
     cursor?: unknown;
   }): ProviderHistoryStageResult {
     return this.#providerHistory.stageProviderHistoryFragment(input);

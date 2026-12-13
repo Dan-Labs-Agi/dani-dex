@@ -1,8 +1,8 @@
 import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
 import { Effect } from "effect";
 import { z } from "zod";
-import { openBotToolFailure, openBotToolResult } from "../agent/routine-tools";
-import { ToolOperationFailed, toolStep } from "../agent/tool-operation";
+import { openBotToolFailure, openBotToolResult } from "../agent/routines/routine-tools";
+import { ToolOperationFailed, toolStep } from "../agent/tools/tool-operation";
 import { RoutineFlowError } from "./routine-flow-store";
 import type { RoutineFlowsShape } from "./routine-flows";
 

@@ -7,9 +7,9 @@ import type { WorkflowMediaKind } from "@openbot/contracts/ipc";
 import { type DynamicRecord, isDynamicRecord } from "@openbot/contracts/runtime-values";
 import { sourceText } from "@openbot/i18n/source";
 import { type Duration, Effect, Schema } from "effect";
-import { readLimitedBody } from "../limited-body";
-import { secureOAuthFetch } from "../mcp-oauth-provider";
-import { hostAddresses, isPublicAddress, systemAddressLookup } from "../network-address";
+import { readLimitedBody } from "../lib/limited-body";
+import { hostAddresses, isPublicAddress, systemAddressLookup } from "../lib/network-address";
+import { secureOAuthFetch } from "../mcp/mcp-oauth-provider";
 
 export interface McpMediaSignIn {
   url: string;

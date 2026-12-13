@@ -10,7 +10,7 @@ import {
 import { type DynamicRecord, isDynamicRecord, isString } from "@openbot/contracts/runtime-values";
 import { sourceText } from "@openbot/i18n/source";
 import { Context, Effect, Layer, Schema } from "effect";
-import { readLimitedBody } from "../backend/limited-body";
+import { readLimitedBody } from "../backend/lib/limited-body";
 
 const MODEL_LIST_BODY_LIMIT = 1024 * 1024;
 

@@ -11,7 +11,7 @@ import {
 } from "@openbot/contracts/ipc";
 import { isString } from "@openbot/contracts/runtime-values";
 import { sourceText } from "@openbot/i18n/source";
-import { agentCommandForm } from "../../backend/acp-agent-command";
+import { agentCommandForm } from "../../backend/providers/acp/acp-agent-command";
 import { isObject, requireString } from "./validation";
 
 function parseAgentId(value: unknown): string {

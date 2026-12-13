@@ -84,7 +84,8 @@ export function remoteAgentError(message: string): string {
 }
 
 /** A raw exception class or stack line, such as "acp.exceptions.RequestError: Internal error". Never user text. */
-export const RAW_EXCEPTION = /\b(?:[a-z_][\w]*\.)+[A-Z]\w*(?:Error|Exception)\b|\b[A-Z]\w*(?:Error|Exception):|^\s*Traceback\b/mu;
+export const RAW_EXCEPTION =
+  /\b(?:[a-z_][\w]*\.)+[A-Z]\w*(?:Error|Exception)\b|\b[A-Z]\w*(?:Error|Exception):|^\s*Traceback\b/mu;
 
 export function readableAgentError(message: string): string {
   const { t, errorMessage } = currentText();

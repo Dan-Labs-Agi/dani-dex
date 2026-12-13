@@ -8,11 +8,11 @@ import {
 } from "@openbot/contracts/ipc";
 import { isDynamicRecord, isString } from "@openbot/contracts/runtime-values";
 import { Effect } from "effect";
-import { isMissingFileError } from "../backend/file-errors";
+import { isMissingFileError } from "../backend/files/file-errors";
 import type { AnalyticsInventoryDayStore } from "./analytics";
 import { AnalyticsOperationFailure, toAnalyticsOperationFailure } from "./analytics-effects";
 import { readPreferenceFile, writePreferenceFile } from "./preference-file";
-import type { SkillMarketplaceService } from "./skill-marketplace-service";
+import type { SkillMarketplaceService } from "./skills/skill-marketplace-service";
 
 const DAY_PATTERN = /^\d{4}-\d{2}-\d{2}$/u;
 

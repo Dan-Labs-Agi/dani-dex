@@ -1,7 +1,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { createOpenBotLogger, redactText } from "@openbot/logging";
-import { readScriptArguments } from "../script-arguments";
+import { readScriptArguments } from "../lib/script-arguments";
 import {
   assertMutationAllowed,
   connectToDevApp,

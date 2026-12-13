@@ -124,7 +124,7 @@ reloads a widget when it gets a widget push. A widget push has no data.
 - After a widget push, the widget fetches the new state over the direct link when its saved data is
   more than 5 seconds old, and saves it without a reload. The 5 seconds skip a fetch just after the
   watch app saved data and reloaded the widget itself.
-- `WatchWidgetPushService` (`src/main/watch-widget-push.ts`) keeps the tokens in memory only, for
+- `WatchWidgetPushService` (`src/main/integrations/watch-widget-push.ts`) keeps the tokens in memory only, for
   each member, at most 5 for each member. It forgets a token 12 hours after the last registration,
   when the account service answers `410`, when the member is removed or disabled (checked before each
   push and at each expiry), and when the host stops.

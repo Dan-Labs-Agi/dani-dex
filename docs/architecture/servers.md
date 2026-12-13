@@ -55,7 +55,7 @@ The optional `storage-user-files-v1` capability (`team-protocol/storage-user-fil
 only) adds `POST /v1/storage/user-files`. It answers the same free and total bytes, plus `userBytes`:
 the bytes that the home folder and the temporary folders of the server's user use on that disk. The
 frozen `storage-disk-v1` reply cannot get a new field, so this is a new route. Only a hosted server
-measures it (`src/backend/user-files-bytes.ts`, `nice -n 19 du -s -x -c`), at most each 10 minutes,
+measures it (`src/backend/files/user-files-bytes.ts`, `nice -n 19 du -s -x -c`), at most each 10 minutes,
 in the background after the first value. It is null on another host, and on a machine with Docker,
 because `du` cannot read the Docker folder. The clients count the plan storage that is left
 (`hostedPlanDisk` in `@openbot/contracts/hosted-servers`) from `userBytes`. When it is null or the
@@ -68,7 +68,7 @@ adds `POST /v1/library-folders` and `POST /v1/library-folders/actions` for the f
 page. Each agent has folders for its files, five levels in all, and a file is in one folder of its
 agent or in none. The folders are a layout over the stored files: a change moves, copies and deletes
 no file. The host keeps them in `openbot-library-folders-v1.json` in its user data
-(`src/backend/library-folders-store.ts`), and `src/main/library-folders-service.ts` applies each change
+(`src/backend/stores/library-folders-store.ts`), and `src/main/library-folders-service.ts` applies each change
 for the `storage:getLibraryFolders` and `storage:changeLibraryFolders` IPC of this computer and for the
 route, so a joined server uses the same rules. The service reads the agent of a file from the `host`
 scan, and scans one more time when the kept scan result does not have the file. Every member reads
@@ -85,7 +85,7 @@ before any request. The instance transfer does not carry the folders.
 The optional `machine-resources-v1` capability (`team-protocol/machine-resources-v1.ts`) adds the
 machine part at the top of Server settings › Storage, for an owner or admin only. `POST
 /v1/admin/host/machine/metrics` answers the disk, memory and CPU use of the machine that runs the
-host (`src/main/machine-metrics.ts`), as the server can use it. The disk is the one that holds the
+host (`src/main/lifecycle/machine-metrics.ts`), as the server can use it. The disk is the one that holds the
 data folder, counted as `df` counts it: space that ext4 keeps for root is neither used nor free. In
 a Docker container that is the disk of the Docker host, which all its containers share; Docker sets
 no disk limit per container. Memory counts what programs can still use: `MemAvailable` and the
@@ -95,7 +95,7 @@ such as `docker run --cpus`), it is the cgroup's `usage_usec` against that limit
 is the limit; otherwise it is the use of all cores of the machine. The panel reads it each minute
 while it is open; the read routes are passive. `.../machine/alerts` and `.../alerts/update` read and
 set one level per metric (50–99%) and the owner or admin who gets the alert, in
-`openbot-machine-alerts-v1.json` (`src/main/machine-alerts.ts`). With no member set, or when that
+`openbot-machine-alerts-v1.json` (`src/main/lifecycle/machine-alerts.ts`). With no member set, or when that
 member is no longer an admin, the owner gets it. The host checks the machine once a minute. A metric
 at or above its level alerts once, and again each day while it stays there; CPU must stay above for
 five readings. The alert ends when the use goes 5 points below the level. The host sends the
@@ -734,8 +734,8 @@ The optional `workflow-folders-v1` capability (`team-protocol/workflow-folders-v
 adds `POST /v1/workflow-folders` and `POST /v1/workflow-folders/actions` for the folders of the
 Workflows page. The folders are one flat list for the server, and a workflow is in one folder or in
 none. The folders are a layout only: a change moves, copies and deletes no workflow. The host keeps
-them in `openbot-workflow-folders-v1.json` in its user data (`src/backend/workflow-folders-store.ts`,
-a versioned JSON file), and `src/main/workflow-folders-service.ts` applies each action (create,
+them in `openbot-workflow-folders-v1.json` in its user data (`src/backend/stores/workflow-folders-store.ts`,
+a versioned JSON file), and `src/main/workflows/workflow-folders-service.ts` applies each action (create,
 rename, delete, place) for the `workflows:folders` and `workflows:folder-action` IPC of this computer
 and for the route, so a joined server uses the same rules (`applyWorkflowFolderAction` in
 `@openbot/contracts/ipc-workflow-folders`). The placement shows only the workflows that the member
@@ -970,7 +970,7 @@ without the capability, and every protocol 6 or older request, gets the full lis
 
 Every current client sends `teamCapabilitiesForProtocol(7)`, so the phone, the web client and a
 joined desktop get the window without other client code. A released phone keeps the full list
-until it updates. `scripts/queue-window-e2e.ts` checks the frame size with and without the
+until it updates. `scripts/e2e/agents/queue-window-e2e.ts` checks the frame size with and without the
 capability.
 
 ### Open queues of all agents
@@ -983,7 +983,7 @@ answer has no finished history; agents that do not fit in one WebRTC frame, or t
 open deliveries, are in `omitted`, and the client reads them on the released route. The web client and a joined desktop use the route on
 connect, resync, agent changes and `queue-invalidated`, and read the full queue of an agent when the
 user opens its chat. A host without the capability gets the released per-agent reads.
-`scripts/team-api-routes-e2e.ts` checks the route.
+`scripts/e2e/hosting/team-api-routes-e2e.ts` checks the route.
 
 ### Browser control and page state
 
@@ -1027,7 +1027,7 @@ before.
 `browser-sign-in-v1` adds `POST /v1/browser/sign-in` with `{ tabId, cookies }`, up to 150 cookies,
 and answers with `{ cookies }`, the count that the host set. Some sites refuse a sign-in from a
 data-center address, but accept the session that the member's own computer made. The desktop opens a
-window on this computer (`src/main/local-sign-in-window.ts`) with its own session in memory, the
+window on this computer (`src/main/browser/local-sign-in-window.ts`) with its own session in memory, the
 sandbox of the embedded browser, and no downloads or permissions other than a clipboard write. When
 the member selects Done, it sends only the cookies of the tab's site: the tab's host, a parent domain
 that is not a top-level one, or a subdomain (`browserSignInCookieFitsHost`, which both sides apply).
@@ -1041,7 +1041,7 @@ the `browser-takeover-requested` event and in `pendingBrowserTakeovers`, only fo
 the desktop app shows the button for a web tab. With the reason, the card asks only for the sign-in
 on this computer and has no "I'm done" button. A sign-in that sets cookies completes the takeover of
 that tab.
-The window also sends by itself (`src/main/browser-sign-in-page.ts`): after a page with a sign-in
+The window also sends by itself (`src/main/browser/browser-sign-in-page.ts`): after a page with a sign-in
 address or a visible password field, a new `HttpOnly` cookie of the site, and then a page of the site
 that is not a sign-in step. For the pages only, the site also includes the other subdomains of the
 same registrable domain (`tldts`, private suffixes kept apart), because some sites sign in on one
@@ -1067,7 +1067,7 @@ cookies only for an older server. The host never sends the values back or record
 `browser-http-sign-in` (protocol 10) is for a site that asks for its sign-in in its own prompt (HTTP
 Basic or Digest), not in a page field (#8462). Before it, Electron cancelled such a prompt, and the
 tab and the takeover showed only the empty 401 page. The host records a prompt only for a page load
-over HTTPS that is not for a proxy (`#siteSignIn` in `src/backend/browser-host.ts`). Electron still
+over HTTPS that is not for a proxy (`#siteSignIn` in `src/backend/browser/browser-host.ts`). Electron still
 cancels it, so the page load and the agent do not wait. The tab shows the prompt as
 `httpSignIn: { origin, refused? }`, and a snapshot gives the agent a `needs-user` challenge that tells
 it to call `request_takeover`. `POST /v1/browser/http-sign-in` (empty body) and
@@ -1121,7 +1121,7 @@ or `PASSIVE_PATTERNS`. Use from another session of the member stops the phone pu
 and use keeps a hosted server running. A client sends some `POST` reads by itself: on a timer, on a
 host event such as `runtime-snapshot`, or when a page loads. Put each such read route in
 `PASSIVE_ROUTES` in the change that adds it, so that an open client that nobody uses does not stop the
-phone push. Keep a route that changes data out of the list. `scripts/computer-activity-e2e.ts` checks
+phone push. Keep a route that changes data out of the list. `scripts/e2e/integration/computer-activity-e2e.ts` checks
 both cases through the Team API.
 
 ### Focus use
@@ -1277,7 +1277,7 @@ sign-in and folder import stay on the host.
 
 `providers-v1` signs in Codex only, with a device code. A host that serves `providers-v3` also signs
 in Grok (`grok login --device-auth`) and Claude (`claude auth login`), for a host with no visible
-browser, such as a hosted server. `src/backend/agent/cli-code-login.ts` reads the link, and for Grok
+browser, such as a hosted server. `src/backend/agent/providers/cli-code-login.ts` reads the link, and for Grok
 the code, from the CLI output. The Claude CLI shows its paste prompt only on a terminal, so the host
 runs it under the util-linux `script`, and the admin sends back the code that the Claude page shows
 (`code-login/submit`). This flow runs only on a Linux host: the macOS `script` refuses a socket for
@@ -1305,7 +1305,7 @@ setup file of this computer. A member, the local server, and a host without `pro
 form directly.
 
 `host-voice-model-v1` gives the dictation model of the host to a remote admin
-(`HostVoiceModelService`, `src/main/host-voice-model.ts`). `read_video` transcribes the sound of a
+(`HostVoiceModelService`, `src/main/hosting/host-voice-model.ts`). `read_video` transcribes the sound of a
 video without captions with this model, and it never starts a download. Only the models that the host
 downloads can be selected; a cloud model gets 400. The download route answers when the first status
 of the download arrives, and the download continues on the host; a client reads the route again each
@@ -1313,7 +1313,7 @@ second while a model downloads. The desktop and web clients show it in Server se
 defaults for a joined server; mobile shows it in Server settings > Agents.
 
 `host-signal-home-v1` gives the Signal server (Signal home) of the host to an owner or an admin
-(`HostSignalHomeService`, `src/main/host-signal-home.ts`). The host asks the account service for the
+(`HostSignalHomeService`, `src/main/hosting/host-signal-home.ts`). The host asks the account service for the
 homes (`POST /v2/remote/hosts/:hostId/signal-homes`, machine token) and measures the latency of each
 one: one `GET /health/ready` to open the connection, then the median of three more. A home that does
 not answer in 3 seconds has no latency. The host uses a measurement again for 60 seconds, because any
@@ -1691,7 +1691,7 @@ keep the IDs of those members (`requesterIds` in the stored message), so each ne
 keeps to the same levels. The field is optional JSON in `message_json`: there is no migration, and an
 older build ignores it. This is a routing rule for the dani-dex tools, not a wall between agents: an
 agent with Full access can still read the files of other agents on the host.
-`scripts/agent-message-access-e2e.ts` checks these rules.
+`scripts/e2e/agents/agent-message-access-e2e.ts` checks these rules.
 
 The host keeps the roles in `openbot-agent-access-v1.json`, by server ID (`src/main/agent-access-store.ts`).
 It is a preference file, not the database: there is no migration, and an older build ignores it, so a
@@ -1868,7 +1868,7 @@ Billing is per server. One account can pay for several servers; each server has 
 subscription. The Account Worker (`apps/auth-api/src/server/billing-service.ts`) talks to the Stripe
 REST API with `fetch`; there is no Stripe SDK. The plan catalog in `packages/contracts/src/billing.ts`
 holds the plan IDs, storage, member and site limits, relative speed and lookup keys, and no amounts. The amounts are six Stripe Prices with the lookup
-keys `openbot_{plan}_{interval}`. `bun run api:stripe:bootstrap` (`scripts/stripe-bootstrap.ts`)
+keys `openbot_{plan}_{interval}`. `bun run api:stripe:bootstrap` (`scripts/operations/stripe-bootstrap.ts`)
 creates them and the Customer Portal settings.
 
 - The add server dialog starts a plan. The hosting service
@@ -1920,14 +1920,14 @@ creates them and the Customer Portal settings.
   - A buyer outside the EU (also the UK, Norway and Switzerland) pays no VAT.
   - A `PUT` of new details also sets the Tax Rate of each open subscription with the metadata
     `openbot_vat_treatment`, so that the next invoice of a plan that runs gets the new VAT. Checkout,
-    the license split and `scripts/stripe-vat-migrate.ts` write that metadata. A plan from before VAT
+    the license split and `scripts/operations/stripe-vat-migrate.ts` write that metadata. A plan from before VAT
     has none and keeps its tax. The buyer declares the new country with no proof, so each subscription
     whose VAT treatment changes writes a log line and sends a [pool alert](../hosted-servers.md#pool-alerts)
     with the customer, the subscription and the two countries.
   - A customer with no country (a client from before this step) gets a Checkout with Stripe Tax
     (`automatic_tax`, tax ID collection) and no VAT metadata, as before. With the Worker setting
     `BILLING_COUNTRY_REQUIRED=true` it gets 409 `billing_country_required` and must update. Production
-    sets it in `wrangler.jsonc` since desktop 0.72.0; run `scripts/stripe-vat-migrate.ts` once more
+    sets it in `wrangler.jsonc` since desktop 0.72.0; run `scripts/operations/stripe-vat-migrate.ts` once more
     after the deploy, for plans that older clients bought with Stripe Tax before it. Checkout requires the billing address; when its country differs from the saved
     one, the webhook writes a log line and sends a [pool alert](../hosted-servers.md#pool-alerts)
     with the Checkout session ID and the two countries.
@@ -1936,7 +1936,7 @@ creates them and the Customer Portal settings.
     invoice of such a consumer in D1 (`billing_vat_oss_sales`) and sends one pool alert for a year at
     EUR 9,000 (`billing_vat_oss_alerts`). It converts other currencies with the ECB rates of
     `BillingUsd`. Refunds do not lower the total.
-  - `scripts/stripe-vat-migrate.ts` (a dry run by default; `--apply`, `--live`) moves the existing
+  - `scripts/operations/stripe-vat-migrate.ts` (a dry run by default; `--apply`, `--live`) moves the existing
     subscriptions from Stripe Tax to the Tax Rate. A customer with no country, or in another EU
     country with an EU VAT ID that no check confirmed, keeps Stripe Tax and is named for a manual check.
 - The change and cancel actions open the Portal flow of one subscription. The Worker first checks
@@ -2067,7 +2067,7 @@ The desktop can run more servers on the same computer. Each one is a separate wo
 preferences and the account sign-in stay with the desktop. The first server, "Local", does not
 change.
 
-Each extra server is a headless child process of the same binary (`src/main/local-server-child.ts`).
+Each extra server is a headless child process of the same binary (`src/main/hosting/local-server-child.ts`).
 `LocalServers` (`src/main/local-servers/local-servers.ts`) starts it with its own `--user-data-dir`
 (`<userData>/local-servers/<id>`) and its own agent root (`~/dani-dex/Servers/<id>`). The child
 sets up a password host whose one member is the owner, starts the Team API on loopback only, and
@@ -2160,7 +2160,7 @@ Limits:
 
 ## macOS Host Manager
 
-`scripts/macos-tenant-setup.swift` is a separate administrator command for new Standard accounts.
+`scripts/hosting/macos-tenant-setup.swift` is a separate administrator command for new Standard accounts.
 It uses OpenDirectory directly, creates only new empty homes, and stores generated credentials
 in a new root-only file before account creation. It is not installed or called by the daemon.
 The Host PKG installs this as `create-tenants`, alongside the standalone `openbot-host` CLI.
@@ -2171,11 +2171,11 @@ not the host protocol. The root-only recovery file is removed after successful p
 payload manifest. Package installation preserves host registration and state; only the application
 is automatically updated. A Host Manager upgrade requires an administrator-installed signed PKG.
 
-The optional standalone root helper (`scripts/host-manager.ts`) uses the lifecycle in
-`src/main/host-manager.ts` and fixed macOS operations in `scripts/host-manager-macos.ts`.
-`src/main/host-update-coordinator.ts` is the unprivileged tenant client, not an update leader.
+The optional standalone root helper (`scripts/hosting/host-manager.ts`) uses the lifecycle in
+`src/main/hosting/host-manager.ts` and fixed macOS operations in `scripts/hosting/host-manager-macos.ts`.
+`src/main/updates/host-update-coordinator.ts` is the unprivileged tenant client, not an update leader.
 The local protocol types live in `packages/contracts/src/host-manager.ts`; bounded file parsing
-and owner checks live in `src/main/host-update-files.ts`. Only the helper publishes host control
+and owner checks live in `src/main/updates/host-update-files.ts`. Only the helper publishes host control
 state or replaces the shared application. It has no dependency on tenant storage services.
 The tenant process owns an in-memory activity generation in `src/backend/restart-activity.ts`.
 Backend work and main-process sessions advance it, so work between status polls resets the idle
@@ -2229,7 +2229,7 @@ is negotiated; older hosts keep the administrator-only panel.
 
 ## Remote connect measurement
 
-`bun run perf:remote` (`scripts/remote-sync-perf-e2e.ts`) is the baseline for lazy sync. It reports
+`bun run perf:remote` (`scripts/e2e/hosting/remote-sync-perf-e2e.ts`) is the baseline for lazy sync. It reports
 the time until the workspace can be used, and the host requests that block that point.
 
 - `packages/team-client/src/sync-profile.ts` records each request of `RemotePeer` (web, mobile), of
@@ -2273,7 +2273,7 @@ the time until the workspace can be used, and the host requests that block that 
   by the full time and each data-channel send and message by half of it. The desktop Signal socket is
   in the hidden peer window, so it keeps its time. The report warns when this value is not equal to
   `--latency`. `OPENBOT_DEV_DOWNLINK_KBPS=<kbit/s>` also limits the data that an unpackaged desktop
-  client receives on the data channel to that rate. `scripts/workflow-canvas-pictures-perf-e2e.ts`
+  client receives on the data channel to that rate. `scripts/e2e/workflows/workflow-canvas-pictures-perf-e2e.ts`
   uses both values to measure the pictures of the Workflows canvas on a joined server.
 - A failed request records a safe code (`http/<status>/<code>`, `errno/<code>` or `error/<tag>`), and
   an interrupted one is `aborted`. The report counts them by route. It never records a message, a URL
@@ -2330,7 +2330,7 @@ and replaces it when the host answers (`src/renderer/src/features/servers/remote
 - The frame names each picture by a host URL, which only the host can answer. Each client thus keeps
   a copy of the pictures that it loaded, and shows the agent pictures while the host is offline. The
   frame keeps no channel picture URL, so a channel copy only saves a download while the host is online. Desktop keeps agent
-  and channel pictures on disk in the main process (`src/main/remote-picture-cache.ts`, folder
+  and channel pictures on disk in the main process (`src/main/remote-servers/remote-picture-cache.ts`, folder
   `remote-pictures` in `userData`, one account, 400 pictures for each server). Web keeps agent
   pictures in the browser's Cache storage
   (`src/renderer/src/features/web-client/web-agent-pictures.ts`). A picture URL names a version, so

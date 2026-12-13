@@ -42,16 +42,16 @@ import { sourceText } from "@openbot/i18n/source";
 import { remoteWorkspaceReadTimeout, startRemoteRequestDeadline } from "@openbot/team-client/remote-recovery";
 import { type RemoteRequestProfile, startRemoteRequest } from "@openbot/team-client/sync-profile";
 import { Context, Deferred, Effect, Exit, Fiber, Layer, Result, Schema } from "effect";
-import type { CentralAuthOperationError } from "./central-auth-effects";
-import type { RemoteConnectionBootstrap } from "./central-auth-manager";
+import type { CentralAuthOperationError } from "./account/central-auth-effects";
+import type { RemoteConnectionBootstrap } from "./account/central-auth-manager";
 import type {
   RemoteHostSummary,
   RemoteInvitePreview,
   RemoteInviteRecord,
   RemoteMemberRecord,
-} from "./central-auth-records";
+} from "./account/central-auth-records";
 import type { RemoteConnectTrace } from "./remote-connect-trace";
-import { LOCAL_TEAM_PROTOCOL, transportFailure } from "./remote-server-connection-status";
+import { LOCAL_TEAM_PROTOCOL, transportFailure } from "./remote-servers/remote-server-connection-status";
 import {
   type RemoteFileProgress,
   RemoteWorkflowError,

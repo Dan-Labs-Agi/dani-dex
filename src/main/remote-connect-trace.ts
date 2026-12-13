@@ -1,6 +1,6 @@
 import { ticketSignalHome } from "@openbot/contracts/signal-protocol/ticket";
-import { quantize } from "./resource-summary";
-import type { TraceSpan } from "./trace-file";
+import { quantize } from "./lifecycle/resource-summary";
+import type { TraceSpan } from "./lifecycle/trace-file";
 
 export const REMOTE_CONNECT_PHASES = [
   "session",

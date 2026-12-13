@@ -1,6 +1,6 @@
 import { join } from "node:path";
 import { app } from "electron";
-import { TeachTraceStore } from "../backend/teach-trace-store";
+import { TeachTraceStore } from "../backend/teach/teach-trace-store";
 
 let store: TeachTraceStore | null = null;
 

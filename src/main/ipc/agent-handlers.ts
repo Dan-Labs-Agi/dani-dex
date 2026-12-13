@@ -209,19 +209,21 @@ import { sourceText } from "@openbot/i18n/source";
 import { createOpenBotLogger } from "@openbot/logging";
 import { retryOperationIds } from "@openbot/team-client/retry-operation-id";
 import { Effect } from "effect";
+import type { AgentService } from "../../backend/agent/agent-service";
 import { duplicateAgentIntoLayout } from "../../backend/agent/duplication-gate";
-import type { AgentService } from "../../backend/agent-service";
 import { runCauseEffect } from "../../backend/effect-boundary";
-import { canConfineProcesses } from "../../backend/process-confinement";
-import type { SidebarLayoutStore } from "../../backend/sidebar-layout-store";
+import { canConfineProcesses } from "../../backend/process/process-confinement";
+import type { SidebarLayoutStore } from "../../backend/stores/sidebar-layout-store";
+import { OWNER_PIN_KEY, type SidebarPinStore } from "../appearance/sidebar-pin-store";
 import type { NotificationChat } from "../desktop-notifications";
-import type { HostService } from "../host-service";
+import type { HostService } from "../hosting/host-service";
 import type { LibraryFoldersService } from "../library-folders-service";
 import type { CreditAsksControl } from "../media-approval-credits-preference-store";
 import { runMessageDelete } from "../message-delete-refusal";
 import { type MessageLinkRelay, openMessageLink } from "../message-link-relay";
 import { runMessagePin } from "../message-pin-refusal";
 import type { ModelVisibility } from "../model-visibility";
+import { decodeConversationReadState } from "../remote-conversation-decoding";
 import {
   decodeAccountUsageFromHost,
   decodeAgentAnalyticsFromHost,
@@ -248,13 +250,11 @@ import {
   decodeSidebarLayoutSnapshot,
   decodeSidebarPinsFromHost,
   decodeUsageCreditsList,
-} from "../remote-agent-decoding";
-import { decodeConversationReadState } from "../remote-conversation-decoding";
-import { acceptEmpty, decodeVoid, type ResponseDecoder } from "../remote-host-decoding";
-import type { RemoteServerManager } from "../remote-server-manager";
-import { syncedOrRequest } from "../remote-server-sync";
-import { OWNER_PIN_KEY, type SidebarPinStore } from "../sidebar-pin-store";
-import type { SkillMarketplaceService } from "../skill-marketplace-service";
+} from "../remote-servers/remote-agent-decoding";
+import { acceptEmpty, decodeVoid, type ResponseDecoder } from "../remote-servers/remote-host-decoding";
+import type { RemoteServerManager } from "../remote-servers/remote-server-manager";
+import { syncedOrRequest } from "../remote-servers/remote-server-sync";
+import type { SkillMarketplaceService } from "../skills/skill-marketplace-service";
 import {
   parseAcknowledgeFailedTurn,
   parseAgentId,

@@ -11,7 +11,7 @@ import {
   parseAgentAnalyticsInput,
   type UsageTokens,
 } from "@openbot/contracts/ipc";
-import { estimateUsageCost } from "../agent/usage-pricing";
+import { estimateUsageCost } from "../agent/usage/usage-pricing";
 import type { DatabaseCore } from "./database-core";
 import { databaseRow, databaseRows, requiredStringColumn } from "./database-rows";
 import { readUsageReport, recordCost, TOKEN_KEYS, usageCollectionStartedAt } from "./usage-report";

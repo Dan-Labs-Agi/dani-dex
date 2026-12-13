@@ -21,7 +21,7 @@ Both branches carry the same tool fix: `tools` and `tool_choice` leave the app,
 `tool_calls` come back, and user, assistant-with-tool_calls and tool turns all
 survive the trim. Proof on either branch:
 
-    bun scripts/tools-on-the-wire-proof.ts
+    bun scripts/e2e/providers/tools-on-the-wire-proof.ts
 
 One difference worth knowing: until `78d68630` on the autoinstall side, that
 worker ignored a pinned model id and always tried the deep model first, so

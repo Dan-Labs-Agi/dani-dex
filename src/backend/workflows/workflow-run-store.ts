@@ -30,7 +30,7 @@ import {
   requiredStringColumn,
 } from "../database/database-rows";
 import type { OpenBotDatabase } from "../openbot-database";
-import { webhookReceiptCutoff } from "../webhook-route-store";
+import { webhookReceiptCutoff } from "../routines/webhook-route-store";
 import { workflowTransaction } from "./workflow-transaction";
 
 export interface StoredWorkflowRun extends WorkflowRun {

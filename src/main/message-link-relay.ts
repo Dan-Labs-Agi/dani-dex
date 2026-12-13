@@ -10,8 +10,8 @@ import { SIGN_IN_RELAY_CAPABILITY, SIGN_IN_RELAY_ROUTES } from "@openbot/contrac
 import { sourceText } from "@openbot/i18n/source";
 import { createOpenBotLogger, toLogValue } from "@openbot/logging";
 import { Cause, Effect, Fiber } from "effect";
-import type { ResponseDecoder } from "./remote-host-decoding";
-import type { RemoteRequestInit } from "./remote-server-client";
+import type { ResponseDecoder } from "./remote-servers/remote-host-decoding";
+import type { RemoteRequestInit } from "./remote-servers/remote-server-client";
 import { RemoteWorkflowError, remoteCall, remoteDecode } from "./remote-service-effects";
 import { type SignInRelayClient, signInRelayRemote } from "./sign-in-relay-client";
 

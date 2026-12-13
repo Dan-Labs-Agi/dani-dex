@@ -1,15 +1,16 @@
+import type { CustomProviderHarness } from "@openbot/contracts/ipc";
 import { describe, expect, it } from "vitest";
 import {
   endpointIdOfModel,
-  isCustomEndpointModel,
   friendlyModelId,
+  isCustomEndpointModel,
   isFreeHarnessModel,
 } from "./provider-model-options";
 
-const ids = new Map([
+const ids = new Map<string, CustomProviderHarness>([
   ["openrouter-ds31", "hermes"],
   ["dani-free", "hermes"],
-]) as never;
+]);
 
 describe("endpoint identity in model ids", () => {
   it("reads the endpoint out of Hermes custom ids and slash ids", () => {
@@ -21,9 +22,9 @@ describe("endpoint identity in model ids", () => {
   });
 
   it("groups Hermes custom ids under their endpoint even though the runtime reports provider dani", () => {
-    expect(isCustomEndpointModel("dani" as never, "custom:openrouter-ds31:x/y", ids)).toBe(true);
-    expect(isCustomEndpointModel("dani" as never, "custom:unknown:x/y", ids)).toBe(false);
-    expect(isCustomEndpointModel("dani" as never, "plain-model", ids)).toBe(false);
+    expect(isCustomEndpointModel("dani", "custom:openrouter-ds31:x/y", ids)).toBe(true);
+    expect(isCustomEndpointModel("dani", "custom:unknown:x/y", ids)).toBe(false);
+    expect(isCustomEndpointModel("dani", "plain-model", ids)).toBe(false);
   });
 });
 

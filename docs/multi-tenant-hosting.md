@@ -39,7 +39,7 @@ runtime's salted hash file format, so plaintext passwords do not appear in proce
 ## Host Manager boundary
 
 A standalone compiled helper runs as the root LaunchDaemon `app.openbot.host-manager`.
-Its entry point is `scripts/host-manager.ts`. It owns only these functions:
+Its entry point is `scripts/hosting/host-manager.ts`. It owns only these functions:
 
 1. Read the admin configuration and non-sensitive tenant status.
 2. Download the latest stable Apple Silicon release from the fixed dani-dex GitHub repository.
@@ -176,12 +176,12 @@ package. Initial setup requires the matching or a newer application. Host PKGs a
 
 ## Developer validation
 
-The repository-only `scripts/install-host-update-agent.sh` remains a development setup path.
+The repository-only `scripts/hosting/install-host-update-agent.sh` remains a development setup path.
 Production uses the release PKG and installed CLI. Release CI builds the binaries from the same
 release commit as dani-dex.app. Native tests use a fake account service and temporary files:
 
 ```sh
-xcrun swiftc -parse-as-library -D TENANT_SETUP_TESTS scripts/macos-tenant-setup.swift scripts/macos-tenant-setup-tests.swift -o /tmp/openbot-tenant-setup-tests
+xcrun swiftc -parse-as-library -D TENANT_SETUP_TESTS scripts/hosting/macos-tenant-setup.swift scripts/hosting/macos-tenant-setup-tests.swift -o /tmp/openbot-tenant-setup-tests
 /tmp/openbot-tenant-setup-tests
 ```
 

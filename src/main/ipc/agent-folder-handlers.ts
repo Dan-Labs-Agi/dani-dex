@@ -20,9 +20,9 @@ import {
   decodeRemoteAgentFolderBrowse,
   decodeRemoteAgentFolderChange,
   decodeRemoteAgentFolderList,
-} from "../remote-agent-decoding";
-import type { ResponseDecoder } from "../remote-host-decoding";
-import type { RemoteRequestInit } from "../remote-server-client";
+} from "../remote-servers/remote-agent-decoding";
+import type { ResponseDecoder } from "../remote-servers/remote-host-decoding";
+import type { RemoteRequestInit } from "../remote-servers/remote-server-client";
 import type { RemoteWorkflowError } from "../remote-service-effects";
 import { parseAgentId } from "./agent-inputs";
 import { type IpcGroupHandlers, payloadHandler } from "./define-ipc-group";

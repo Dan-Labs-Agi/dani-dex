@@ -470,7 +470,7 @@ the person asks for another member or for help, or when a part clearly needs ano
 
 ### How a channel keeps context
 
-`ChannelHistory.prepare` (`src/backend/channel-history.ts`) makes the packet of each turn.
+`ChannelHistory.prepare` (`src/backend/channels/channel-history.ts`) makes the packet of each turn.
 
 | Step | Value | Where |
 | --- | --- | --- |
@@ -510,7 +510,7 @@ the person asks for another member or for help, or when a part clearly needs ano
 - A channel with no lead summarizes with the model of the member that gets the packet.
 - A change to `supersededAt` only does not reset the summary or the contexts. A text edit resets them
   (#3761).
-- The summary uses the lead's provider. `backgroundModel` (`src/backend/agent/background-model.ts`)
+- The summary uses the lead's provider. `backgroundModel` (`src/backend/agent/providers/background-model.ts`)
   selects the provider's default model when its price is lower than the lead's model, as a memory
   review does. When the lead's provider or model is not available, the summary uses the model of
   another visible member (#3957).
@@ -523,7 +523,7 @@ the person asks for another member or for help, or when a part clearly needs ano
   (`src/main/agent-import-manifest.ts`) has no field for it, so an imported channel starts with it off.
 - The folders of a channel (`Channel.folders`, at most 8 host paths, in `channel_json`, so no
   migration) let each member agent change files and run commands there (#3711). `setChannelFolderSource`
-  in `src/backend/agent/workspace-sandbox.ts` feeds `effectiveAgentFolders`, which adds the folders of
+  in `src/backend/agent/instructions/workspace-sandbox.ts` feeds `effectiveAgentFolders`, which adds the folders of
   each channel that an agent is a member of to its own folders. The writable roots, the attachment
   gateway and the workspace file access use it, so the folders also apply to the agent's own chats and
   tasks. `ChannelStore` keeps the member folders in a cache. A projection or a delete clears it only

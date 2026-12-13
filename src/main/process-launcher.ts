@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { PassThrough } from "node:stream";
 import { createOpenBotLogger, toLogValue } from "@openbot/logging";
 import { utilityProcess } from "electron";
-import type { LaunchedProcess, ProcessLaunchOptions } from "../backend/process-launch";
+import type { LaunchedProcess, ProcessLaunchOptions } from "../backend/process/process-launch";
 import {
   PROCESS_LAUNCHER_START_DEADLINE_MS,
   type ProcessLauncherEvent,

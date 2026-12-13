@@ -3,12 +3,12 @@ import type { ConversationMessage, WithdrawFeedbackInput } from "@openbot/contra
 import { sourceText } from "@openbot/i18n/source";
 import { createOpenBotLogger, toLogValue } from "@openbot/logging";
 import { Effect } from "effect";
-import type { AgentStore } from "../agent-store";
 import type { AgentTasks } from "../agent-tasks/agent-tasks";
-import { type StoredStateFailure, storedSync } from "../stored-state-effects";
-import type { ConversationRuntime } from "./conversation-runtime";
-import type { AgentFeedback, FeedbackWithdrawResult } from "./openbot-tool-router";
-import type { ToolOperationFailed } from "./tool-operation";
+import { type StoredStateFailure, storedSync } from "../database/stored-state-effects";
+import type { AgentStore } from "../stores/agent-store";
+import type { ConversationRuntime } from "./conversation/conversation-runtime";
+import type { AgentFeedback, FeedbackWithdrawResult } from "./tools/openbot-tool-router";
+import type { ToolOperationFailed } from "./tools/tool-operation";
 
 export interface FeedbackWithdrawalOptions {
   store: AgentStore;

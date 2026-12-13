@@ -94,6 +94,14 @@ export const messages = {
   "agentSettings.backupModels.withProvider": "{model} · {provider}",
   "agentSettings.backupModels.note":
     "작업을 시작한 뒤 사용 한도로 {name}이(가) 멈추면, 순서에서 처음으로 사용 가능한 모델로 같은 작업을 이어가요. 한도가 끝나거나 제공자 오류 후 10분이 지나면 {model}(으)로 돌아가요.",
+  "agentSettings.slack.title": "Slack",
+  "agentSettings.slack.name": "Slack 이름: {name}",
+  "agentSettings.slack.sameName": "이 에이전트는 Slack에서도 여기와 같은 이름으로 표시돼요.",
+  "agentSettings.slack.state.off": "아직 Slack에 추가되지 않았어요.",
+  "agentSettings.slack.state.pending": "Slack에서 추가가 완료되기를 기다리고 있어요.",
+  "agentSettings.slack.state.connected": "Slack에 추가됐어요.",
+  "agentSettings.slack.add": "Slack에 추가",
+  "agentSettings.slack.remove": "Slack에서 제거",
   "agentSettings.groups.brain": "두뇌",
   "agentSettings.groups.knows": "아는 것",
   "agentSettings.groups.does": "하는 일",
@@ -125,6 +133,8 @@ export const messages = {
   "agentSettings.avatar.color": "색상",
   "agentSettings.avatar.colorLabel": "아바타 색상",
   "agentSettings.avatar.autoColor": "아바타 색상 자동",
+  "agentSettings.hermes.switched":
+    "이 에이전트에서 사용하던 {provider}은(는) 더 이상 독립적으로 실행되지 않아요. 이제 모두 Dani를 거치므로 에이전트가 Dani Proxy로 이동했어요. 원하면 아래에서 다른 모델을 선택할 수 있어요.",
   "agentSettings.avatar.autoInitial": "A",
   "agentSettings.avatar.hueColor": "{hue} 아바타 색상",
   "agentSettings.avatar.saveFailed": "에이전트 아바타를 저장할 수 없어요.",

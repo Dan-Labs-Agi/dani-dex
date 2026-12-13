@@ -43,7 +43,7 @@ bun run dev
 ```
 
 `bun install` also installs the Electron binary and the git hooks. `bun run dev` starts the desktop
-app with hot reload (`scripts/dev-services.ts`). `bun run dev:api` starts the account API and
+app with hot reload (`scripts/dev/dev-services.ts`). `bun run dev:api` starts the account API and
 `bun run dev:all` starts everything.
 
 ## Everyday commands
@@ -81,8 +81,8 @@ Read [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md) first. For every pull request,
 `changelog.d/` (see [changelog.d/README.md](changelog.d/README.md)).
 
 **Add a provider.** Add its id in `packages/contracts/src/agent-providers.ts`, wire its driver in
-`src/backend/provider-drivers.ts` (ACP-based providers add a flavor in `src/backend/acp-flavor.ts`),
-and if it ships a CLI, describe the runtime in `src/main/provider-runtime-descriptors.ts`. The
+`src/backend/providers/provider-drivers.ts` (ACP-based providers add a flavor in `src/backend/providers/acp/acp-flavor.ts`),
+and if it ships a CLI, describe the runtime in `src/main/providers/provider-runtime-descriptors.ts`. The
 details and the per-provider notes are in [docs/architecture/providers.md](docs/architecture/providers.md).
 
 **Add an IPC endpoint.** Declare it in `packages/contracts/src/ipc-endpoints.ts`, implement it in

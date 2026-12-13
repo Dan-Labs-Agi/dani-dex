@@ -89,6 +89,7 @@ export const messages = {
   "agent.error.settingsFailed": "Não foi possível salvar as configurações do agente",
   "agent.error.adminOnly": "Somente um administrador do servidor pode alterar as configurações do agente.",
   "agent.error.continueFailed": "O agente não conseguiu continuar. Tente novamente.",
+  "agent.error.internal": "Ocorreu um erro no agente. Tente de novo.",
   "agent.error.copyDetails": "Copiar detalhes",
   "agent.error.mcpNotStarted": "Servidor MCP não iniciado",
   "agent.error.openMarketplace": "Abrir loja",

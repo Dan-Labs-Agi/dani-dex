@@ -157,6 +157,12 @@ export const messages = {
   "customProvider.detected.hide": "Masquer {name}",
   "customProvider.detected.showHidden": "Afficher les éléments masqués ({count})",
 
+  "customProvider.freeRoute.title": "Dani Proxy",
+  "customProvider.freeRoute.description":
+    "La route gratuite choisit le modèle pour vous. Choisissez le service gratuit qu’elle utilise en premier.",
+  "customProvider.freeRoute.auto": "Automatique",
+  "customProvider.freeRoute.opencode": "OpenCode",
+  "customProvider.freeRoute.kilocode": "KiloCode",
   "customProvider.detection.title": "Détection locale",
   "customProvider.detection.saveFailed": "Impossible d’enregistrer les réglages de détection.",
   "customProvider.detection.description": "Où Dani Dex cherche les serveurs de modèles locaux et les agents ACP.",

@@ -152,6 +152,12 @@ export const messages = {
   "customProvider.detected.hide": "{name} 숨기기",
   "customProvider.detected.showHidden": "숨긴 항목 보기 ({count})",
 
+  "customProvider.freeRoute.title": "Dani Proxy",
+  "customProvider.freeRoute.description":
+    "무료 경로에서 모델을 자동으로 골라요. 먼저 사용할 무료 서비스를 선택해 주세요.",
+  "customProvider.freeRoute.auto": "자동",
+  "customProvider.freeRoute.opencode": "OpenCode",
+  "customProvider.freeRoute.kilocode": "KiloCode",
   "customProvider.detection.title": "로컬 감지",
   "customProvider.detection.saveFailed": "감지 설정을 저장할 수 없었어요.",
   "customProvider.detection.description": "dani-dex이 로컬 모델 서버와 ACP 에이전트를 찾는 위치예요.",

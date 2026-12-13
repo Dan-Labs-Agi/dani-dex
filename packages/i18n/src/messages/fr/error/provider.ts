@@ -432,8 +432,7 @@ export const messages = {
     "Connectez-vous avec GitHub ou définissez COPILOT_GITHUB_TOKEN pour utiliser GitHub Copilot.",
   "error.provider.mistralSignIn": "Connectez-vous avec Mistral ou définissez MISTRAL_API_KEY pour utiliser Mistral.",
   "error.provider.hermesMissing": "Dani n’est pas installé. Installez-le, puis réessayez.",
-  "error.provider.hermesNotStarted":
-    "Dani n’a pas pu démarrer. Exécutez `hermes --version` dans un terminal.",
+  "error.provider.hermesNotStarted": "Dani n’a pas pu démarrer. Exécutez `hermes --version` dans un terminal.",
   "error.provider.hermesVersionUnreadable": "Impossible de lire la version de Dani.",
   "error.provider.hermesSignIn":
     "Connectez-vous avec Nous Portal ou exécutez `hermes setup` dans un terminal pour utiliser Dani.",
@@ -624,6 +623,7 @@ export const messages = {
     "{provider} n'a pas pu charger la dernière version de ce chat. Renvoyez votre message.",
   "error.provider.acpModelNotOffered":
     "{provider} ne propose pas {model} pour le moment. Choisissez un autre modèle pour cet agent, puis réessayez.",
+  "error.provider.daniThatModel": "ce modèle",
   "error.provider.piStopped": "Pi n’est pas en cours d’exécution. Connectez Pi et réessayez.",
   "error.provider.piSessionMissing": "Le fichier de session Pi n’est pas disponible sur cet ordinateur.",
   "error.provider.piResumeCancelled": "Pi a annulé la reprise de la session. Réessayez.",
@@ -689,8 +689,7 @@ export const messages = {
   "error.provider.registryBindingChanged": "L’agent personnalisé a changé pendant l’installation. Réessayez.",
   "error.provider.registryInstallFailed":
     "L’installation de l’agent a échoué. L’installation précédente n’a pas changé.",
-  "error.provider.hermesInstallFailed":
-    "Dani ne s’est pas installé. Réessayez, ou suivez le guide d’installation.",
+  "error.provider.hermesInstallFailed": "Dani ne s’est pas installé. Réessayez, ou suivez le guide d’installation.",
   "error.provider.hermesNeedsGitCurl": "Dani a besoin de git et de curl. Installez-les, puis réessayez.",
   "error.provider.registryRemoveBusy":
     "Attendez la fin de l’installation de l’agent et du travail ACP en cours avant de le supprimer.",

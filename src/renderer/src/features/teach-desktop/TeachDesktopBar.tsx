@@ -3,7 +3,7 @@ import { createSignal, Match, onCleanup, Show, Switch } from "solid-js";
 import { appPort } from "../../app-port";
 import { useI18n } from "../../i18n-context";
 import "./teach-desktop.css";
-import { startTeachDesktop, stopTeachDesktop } from "./teach-desktop-flow";
+import { discardTeachDesktop, startTeachDesktop, stopTeachDesktop } from "./teach-desktop-flow";
 
 type Phase = "name" | "starting" | "recording" | "saving" | "denied" | "unsupported" | "error";
 
@@ -15,12 +15,19 @@ export function TeachDesktopBar(props: { onClose: () => void; onRequest: (text: 
   const [steps, setSteps] = createSignal(0);
   let recordingId = "";
   let recordingName = "";
+  let closed = false;
   let poll: ReturnType<typeof setInterval> | undefined;
   const stopPolling = () => {
     if (poll !== undefined) clearInterval(poll);
     poll = undefined;
   };
-  onCleanup(stopPolling);
+  onCleanup(() => {
+    closed = true;
+    stopPolling();
+    if (recordingId && phase() !== "saving") {
+      void discardTeachDesktop(appPort(), recordingId).catch(() => undefined);
+    }
+  });
 
   const start = async () => {
     const label = name().trim();
@@ -28,6 +35,10 @@ export function TeachDesktopBar(props: { onClose: () => void; onRequest: (text: 
     setPhase("starting");
     try {
       const result = await startTeachDesktop(appPort(), label);
+      if (closed) {
+        if (result.kind === "recording") await discardTeachDesktop(appPort(), result.id);
+        return;
+      }
       if (result.kind !== "recording") {
         setPhase(result.kind);
         return;
@@ -39,7 +50,12 @@ export function TeachDesktopBar(props: { onClose: () => void; onRequest: (text: 
       poll = setInterval(() => {
         appPort()
           .teachCaptureStatus()
-          .then((status) => setSteps(status.steps))
+          .then((status) => {
+            if (!closed && phase() === "recording" && status.traceId === recordingId) {
+              setSteps(status.steps);
+              if (status.state === "error") stopPolling();
+            }
+          })
           .catch(() => undefined);
       }, 1000);
     } catch {
@@ -53,34 +69,26 @@ export function TeachDesktopBar(props: { onClose: () => void; onRequest: (text: 
     setPhase("saving");
     try {
       const done = await stopTeachDesktop(appPort(), recordingId);
-      if (done.steps < 2) {
+      recordingId = "";
+      if (done.steps === 0) {
         toast(i18n.t("teachDesktop.tooShort"));
         await appPort()
           .teachDelete({ id: done.id })
           .catch(() => undefined);
-      } else {
-        props.onRequest(i18n.t("teachDesktop.request", { name: recordingName }));
+      } else if (!closed) {
+        props.onRequest(i18n.t("teachDesktop.request", { name: recordingName, id: done.id }));
         toast.success(i18n.t("teachDesktop.saved", { count: done.steps }));
       }
-      props.onClose();
+      if (!closed) props.onClose();
     } catch {
+      if (recordingId) await discardTeachDesktop(appPort(), recordingId).catch(() => undefined);
+      recordingId = "";
       setPhase("error");
     }
   };
 
-  const cancel = () => {
-    stopPolling();
-    if (phase() === "recording") {
-      void appPort()
-        .teachCaptureStop()
-        .then(() => appPort().teachDelete({ id: recordingId }))
-        .catch(() => undefined);
-    }
-    props.onClose();
-  };
-
   return (
-    <div class="teach-desktop-bar" role="group" aria-label={i18n.t("teachDesktop.title")}>
+    <fieldset class="teach-desktop-bar" aria-label={i18n.t("teachDesktop.title")}>
       <Switch>
         <Match when={phase() === "name" || phase() === "starting"}>
           <Input
@@ -88,7 +96,10 @@ export function TeachDesktopBar(props: { onClose: () => void; onRequest: (text: 
             placeholder={i18n.t("teachDesktop.namePlaceholder")}
             onInput={(event: InputEvent & { currentTarget: HTMLInputElement }) => setName(event.currentTarget.value)}
             onKeyDown={(event: KeyboardEvent) => {
-              if (event.key === "Enter") void start();
+              if (event.key === "Enter") {
+                event.preventDefault();
+                void start();
+              }
             }}
           />
           <Button type="button" disabled={name().trim() === "" || phase() === "starting"} onClick={() => void start()}>
@@ -120,10 +131,10 @@ export function TeachDesktopBar(props: { onClose: () => void; onRequest: (text: 
         </Match>
       </Switch>
       <Show when={phase() !== "saving"}>
-        <Button type="button" variant="ghost" onClick={cancel}>
+        <Button type="button" variant="ghost" onClick={props.onClose}>
           {i18n.t("teachDesktop.cancel")}
         </Button>
       </Show>
-    </div>
+    </fieldset>
   );
 }

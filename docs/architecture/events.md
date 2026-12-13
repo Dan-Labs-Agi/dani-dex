@@ -25,19 +25,19 @@ The flow is: signed request → route → routine → run.
 Schema v30 (`src/backend/openbot-database-schema.ts`) only adds these tables. Existing routines and
 runs do not change.
 
-- `RoutineStore` (`src/backend/routine-store.ts`) writes the trigger row with the routine, in the
+- `RoutineStore` (`src/backend/routines/routine-store.ts`) writes the trigger row with the routine, in the
   same transaction. A changed trigger kind keeps the routine ID and its runs.
-- `WebhookRouteStore` (`src/backend/webhook-route-store.ts`) reads routes, rotates secrets, keeps
+- `WebhookRouteStore` (`src/backend/routines/webhook-route-store.ts`) reads routes, rotates secrets, keeps
   receipts, and holds the revocation queue. A route's owner is a `WebhookRouteOwner`: an agent or
   channel routine (`EventRoutineOwner`), or `{ kind: "workflow" }` for a webhook trigger of a
   [workflow](agents.md#workflows). The workflow arm stays in the backend; the events API and
   `events-v1` encoders name routine owners only.
-- `RoutineRecords` (`src/backend/routine-records.ts`) is the one backend object that main uses. It
+- `RoutineRecords` (`src/backend/routines/routine-records.ts`) is the one backend object that main uses. It
   selects the agent or channel scheduler by owner and holds the webhook route store.
 - `webhook-trigger.ts` has trigger validation, filter matching, the run instruction, and template
   filling.
 - Main owns the secret cipher, signature checks, and the relay: `HostEventsService`
-  (`src/main/host-events-service.ts`), `WebhookRelay`, `HostEventsRuntime`, and `webhook-security.ts`.
+  (`src/main/hosting/host-events-service.ts`), `WebhookRelay`, `HostEventsRuntime`, and `webhook-security.ts`.
 
 ## Route lifecycle
 

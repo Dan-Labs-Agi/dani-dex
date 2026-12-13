@@ -103,7 +103,7 @@ rule, adapted to its cursor pagination.
   It seeds 160 messages (`SEEDED_MESSAGES`) into the first agent, user messages
   read `Question <index>: ...`, counts host calls in `calls`, and installs
   `globalThis.openbotWebBench` with `ready`, `calls`, `resetCalls`, `idle` and `stream`.
-- `scripts/web-client-perf-e2e.ts` — `bun run perf:web`. Its runtime phase
+- `scripts/e2e/interface/web-client-perf-e2e.ts` — `bun run perf:web`. Its runtime phase
   (lines 349-436) opens the story at
   `${storybook}/iframe.html?id=web-workspace--long-conversation&viewMode=story`
   with `playwright-core`, waits for `globalThis.openbotWebBench`, and reads calls.
@@ -117,7 +117,7 @@ rule, adapted to its cursor pagination.
 |---------|---------|---------------------|
 | Install (fresh worktree only) | `bun install --frozen-lockfile` | exit 0 |
 | Storybook (leave running) | `bun run storybook` | prints the local URL |
-| New E2E | `bun scripts/web-client-conversation-trim-e2e.ts --storybook=<url>` | exit 0, report `"passed": true` |
+| New E2E | `bun scripts/e2e/interface/web-client-conversation-trim-e2e.ts --storybook=<url>` | exit 0, report `"passed": true` |
 | Related tests | `bun run test:related -- src/renderer/src/features/web-client/web-client-context.tsx` | exit 0 |
 | Typecheck | `bun run typecheck:renderer` | exit 0 |
 | Lint changed files | `biome check --write --max-diagnostics=none <changed paths>` | exit 0 |
@@ -129,14 +129,14 @@ Do not run `bun run typecheck`, `check:ui` in full, builds or full suites.
 **In scope**:
 - `src/renderer/src/features/web-client/web-client-context.tsx`
 - `src/renderer/src/preview/bench-web-runtime.ts` (count older-page reads, expose agent names)
-- `scripts/web-client-conversation-trim-e2e.ts` (create)
+- `scripts/e2e/interface/web-client-conversation-trim-e2e.ts` (create)
 - `changelog.d/<branch>.md` (create)
 
 **Out of scope**:
 - The desktop `conversation-context.tsx`. Do not move `trimToLatestPage` into a
   shared module in this plan; the two state shapes differ.
 - `packages/ui` and the conversation view components. No visual change.
-- `scripts/web-client-perf-e2e.ts`. Do not change what `perf:web` measures.
+- `scripts/e2e/interface/web-client-perf-e2e.ts`. Do not change what `perf:web` measures.
 - The host page size. Use 50, the same as the desktop.
 
 ## Git workflow
@@ -155,8 +155,8 @@ Do not run `bun run typecheck`, `check:ui` in full, builds or full suites.
    Add `agentNames: { open: string; other: string }` to the bench object, filled
    in `seed()` from the two agents of `listAgents()`. Add the new field to the
    `WebBench` type in the same file.
-2. Create `scripts/web-client-conversation-trim-e2e.ts`. Header comment: what it
-   proves, and `bun scripts/web-client-conversation-trim-e2e.ts --storybook=<url>`.
+2. Create `scripts/e2e/interface/web-client-conversation-trim-e2e.ts`. Header comment: what it
+   proves, and `bun scripts/e2e/interface/web-client-conversation-trim-e2e.ts --storybook=<url>`.
    Copy the Chromium launch and the story open from `web-client-perf-e2e.ts`.
    Steps of the script:
    - Open the story; wait for `openbotWebBench.ready` and for the text `Question 158:`.
@@ -175,7 +175,7 @@ Do not run `bun run typecheck`, `check:ui` in full, builds or full suites.
    Wait for state (`idle()`, `waitFor` on text), never for a fixed time.
 
 **Verify**: start `bun run storybook`, then
-`bun scripts/web-client-conversation-trim-e2e.ts --storybook=<url>` → exits 1 and
+`bun scripts/e2e/interface/web-client-conversation-trim-e2e.ts --storybook=<url>` → exits 1 and
 check (a) fails (0 older reads, because nothing was released). If (b) fails before
 the fix, STOP: the script does not reach the top.
 
@@ -209,18 +209,18 @@ In `web-client-context.tsx`:
 - `bun run test:related -- src/renderer/src/features/web-client/web-client-context.tsx` → exit 0.
 - `bun run perf:web -- --phases=runtime --runs=1 --storybook=<url>` → exit 0 (the
   existing runtime phase still works).
-- `biome check --write --max-diagnostics=none src/renderer/src/features/web-client/web-client-context.tsx src/renderer/src/preview/bench-web-runtime.ts scripts/web-client-conversation-trim-e2e.ts` → exit 0.
+- `biome check --write --max-diagnostics=none src/renderer/src/features/web-client/web-client-context.tsx src/renderer/src/preview/bench-web-runtime.ts scripts/e2e/interface/web-client-conversation-trim-e2e.ts` → exit 0.
 
 Create `changelog.d/<branch>.md` with one `### Changed` item, for example: "The
 web app uses less memory when you open many long conversations."
 
 ## Test plan
 
-- `scripts/web-client-conversation-trim-e2e.ts` drives the real web workspace in
+- `scripts/e2e/interface/web-client-conversation-trim-e2e.ts` drives the real web workspace in
   the `Web/Workspace/LongConversation` story with Playwright. It proves that the
   older pages of a closed conversation are released and that the whole history
   still loads, with no gap.
-- Pattern: the runtime phase of `scripts/web-client-perf-e2e.ts`.
+- Pattern: the runtime phase of `scripts/e2e/interface/web-client-perf-e2e.ts`.
 
 ## Done criteria
 

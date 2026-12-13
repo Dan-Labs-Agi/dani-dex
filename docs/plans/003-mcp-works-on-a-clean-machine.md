@@ -43,11 +43,11 @@ the managed `bin` directory **last** on `PATH` and Stage 1 shipped first.
 Do not change these. They are the reason this plan is small.
 
 - One store, one normalization step (`usableMcpServers`), one adapter per
-  provider shape (`src/backend/mcp-provider-shapes.ts`).
+  provider shape (`src/backend/mcp/mcp-provider-shapes.ts`).
 - The reserved-name guard, and dani-dex's own bridge servers spread last.
-- The grow-only hand-off log for redaction (`src/backend/mcp-handoff-log.ts`).
+- The grow-only hand-off log for redaction (`src/backend/mcp/mcp-handoff-log.ts`).
 - The Codex tool fingerprint that forces a replacement session
-  (`src/backend/agent/thread-lifecycle.ts`).
+  (`src/backend/agent/conversation/thread-lifecycle.ts`).
 
 ## Hard constraints
 
@@ -127,17 +127,17 @@ stops reaching agents. `CHANGELOG.md` says so.
 ## Stage 4 - Native MCP OAuth, and delete `mcp-remote` (DONE)
 
 The motive was the redaction rule, not convenience: `mcp-remote` held six OAuth
-refresh tokens outside `safeStorage`, outside `src/backend/mcp-redaction.ts` and
+refresh tokens outside `safeStorage`, outside `src/backend/mcp/mcp-redaction.ts` and
 outside `McpHandoffLog`. A token dani-dex cannot see is a token it cannot redact.
 
 dani-dex writes no crypto and no discovery. `@modelcontextprotocol/sdk@1.30.0`
 supplies metadata discovery, RFC 7591 registration, PKCE authorization, the code
 exchange, refresh and the `auth()` driver. What this stage added:
 
-- `src/backend/mcp-oauth-provider.ts` - `McpOAuth`, the authority, and the
+- `src/backend/mcp/mcp-oauth-provider.ts` - `McpOAuth`, the authority, and the
   `OAuthClientProvider` it builds per server. A sign-in is keyed by a `state`
   this run generated, so a grant the run did not ask for finds nothing.
-- `src/main/mcp-oauth-store.ts` - the encrypted file, a copy of
+- `src/main/mcp/mcp-oauth-store.ts` - the encrypted file, a copy of
   `provider-credential-store.ts` with the cipher passed in as two callbacks.
 - `src/main/deep-link-router.ts` - the `mcp-auth` variant, classified with the
   other two and then never sent to a renderer: a grant is a secret.
@@ -170,7 +170,7 @@ measurement that decides the bridge below.
   is about thirty lines, and each drop carries a paragraph of measured evidence. A
   boolean table hides those facts and makes the next provider's unknowns look like
   known `false` values.
-- **Routing user servers through `src/backend/local-mcp-bridge.ts`.** The right
+- **Routing user servers through `src/backend/mcp/local-mcp-bridge.ts`.** The right
   end state: one adapter, `workingDirectory` everywhere, one shared process, OAuth
   with a single home that can refresh, and per-agent filtering as a routing rule.
   The understated cost is that dani-dex inherits process supervision, restart and

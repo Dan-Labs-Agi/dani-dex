@@ -36,17 +36,17 @@ import { savedCustomProviderDraft } from "@openbot/ui/features/custom-providers/
 import { localServerProbes, presetSetupProvider } from "@openbot/ui/features/custom-providers/custom-provider-presets";
 import { DetectedProviderSetup } from "@openbot/ui/features/custom-providers/DetectedProviderSetup";
 import { DetectedProviders } from "@openbot/ui/features/custom-providers/DetectedProviders";
+import type {
+  DetectedProvider,
+  DetectedProviderApi,
+  ProviderDetection,
+} from "@openbot/ui/features/custom-providers/detected-providers";
 import {
   type FreeRouteSourceChoice,
   FreeRouteSourceSetting,
   freeRouteHeaderInputs,
   freeRouteSourceOf,
 } from "@openbot/ui/features/custom-providers/FreeRouteSourceSetting";
-import type {
-  DetectedProvider,
-  DetectedProviderApi,
-  ProviderDetection,
-} from "@openbot/ui/features/custom-providers/detected-providers";
 import {
   ProviderDetectionSettings,
   type ProviderDetectionSettingsValue,

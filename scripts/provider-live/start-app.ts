@@ -4,7 +4,7 @@ import { createServer } from "node:http";
 import { createServer as createNetServer } from "node:net";
 import { extname, join, relative, resolve } from "node:path";
 import { WebSocket as Socket, WebSocketServer } from "ws";
-import { withoutElectronRuntimeFlags } from "../electron-spawn-env";
+import { withoutElectronRuntimeFlags } from "../lib/electron-spawn-env";
 import {
   DEBUGGING_PORT_FILE,
   DEVTOOLS_ENDPOINT_FILE,

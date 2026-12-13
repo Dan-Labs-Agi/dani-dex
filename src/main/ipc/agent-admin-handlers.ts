@@ -92,17 +92,17 @@ import type { AgentDefaultsSettingsService } from "../agent-defaults-settings";
 import type { AgentHostSettingsService } from "../agent-host-settings";
 import type { AgentMarketplaceService } from "../agent-marketplace-service";
 import type { AgentTemplateService } from "../agent-template-service";
-import type { BrowserProfileService } from "../browser-profile-service";
+import type { BrowserProfileService } from "../browser/browser-profile-service";
 import {
   decodeAgentHostSettingsFromHost,
   decodeGithubSkillSourceFromHost,
   decodeRemoteAgentFastModeSettings,
   decodeRemoteAgentNewChatSettings,
-} from "../remote-agent-decoding";
-import { acceptEmpty, type ResponseDecoder } from "../remote-host-decoding";
-import type { RemoteRequestInit } from "../remote-server-client";
+} from "../remote-servers/remote-agent-decoding";
+import { acceptEmpty, type ResponseDecoder } from "../remote-servers/remote-host-decoding";
+import type { RemoteRequestInit } from "../remote-servers/remote-server-client";
 import type { RemoteWorkflowError } from "../remote-service-effects";
-import type { SkillMarketplaceService } from "../skill-marketplace-service";
+import type { SkillMarketplaceService } from "../skills/skill-marketplace-service";
 import { parseInstallAgentTemplate, parsePublishAgentTemplate } from "./agent-template-handlers";
 import {
   parseInstallMarketplaceAgent,

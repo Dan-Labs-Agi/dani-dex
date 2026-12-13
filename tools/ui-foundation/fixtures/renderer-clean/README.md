@@ -5,4 +5,4 @@ silent on correct code, which the other tree cannot do for checks that report on
 the file holding the violation is the only `complex.tsx` the walk sees.
 
 Same rules as the other tree: not compiled, not linted, read only by
-`scripts/ui-foundation-check.test.ts`.
+`scripts/checks/ui-foundation-check.test.ts`.

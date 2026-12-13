@@ -10,7 +10,10 @@ import {
   MEDIA_APPROVAL_CHOICE_ROUTES,
 } from "@openbot/contracts/team-protocol/media-approval-choice-v1";
 import { sourceText } from "@openbot/i18n/source";
-import { ForbiddenAttentionAnswer, InactiveAttentionRequest } from "../../backend/agent/inactive-attention-request";
+import {
+  ForbiddenAttentionAnswer,
+  InactiveAttentionRequest,
+} from "../../backend/agent/delivery/inactive-attention-request";
 import { runCauseEffect } from "../../backend/effect-boundary";
 import type { CreditAsksControl } from "../media-approval-credits-preference-store";
 import type { TeamApiAgents } from "./dependencies";

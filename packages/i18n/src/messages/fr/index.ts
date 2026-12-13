@@ -44,6 +44,7 @@ import { messages as sitePage } from "./sitePage";
 import { messages as skill } from "./skill";
 import { source } from "./source";
 import { messages as startup } from "./startup";
+import { messages as teachDesktop } from "./teachDesktop";
 import { messages as team } from "./team";
 import { messages as uiBlock } from "./uiBlock";
 import { messages as update } from "./update";
@@ -66,6 +67,7 @@ export const fr = {
   ...provider,
   ...app,
   ...composer,
+  ...teachDesktop,
   ...attachment,
   ...chat,
   ...queue,

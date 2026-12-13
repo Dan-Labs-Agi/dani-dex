@@ -5,7 +5,7 @@ import {
   type AccountRequestClient,
   type AccountServiceFailure,
   AccountServicePlatform,
-} from "./account-service-platform";
+} from "./account/account-service-platform";
 
 export class ReferralDesktopService {
   readonly #platform: Layer.Layer<AccountServicePlatform>;

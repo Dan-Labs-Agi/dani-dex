@@ -81,7 +81,7 @@ export const checkoutTax = Effect.fn("BillingTax.checkoutTax")(function* (
       ? yield* stripeCall(() => stripe.findTaxRate(VAT_TAX_RATE.metadataKey, VAT_TAX_RATE.metadataValue))
       : null;
   if (treatment === "standard" && !rateId) {
-    console.error("billing: the standard VAT Tax Rate is missing; run scripts/stripe-bootstrap.ts");
+    console.error("billing: the standard VAT Tax Rate is missing; run scripts/operations/stripe-bootstrap.ts");
     return yield* new BillingError(503, "vat_unavailable", sourceText("error.billing.vatUnavailable"));
   }
   const taxExempt = treatment === "reverse" ? "reverse" : "none";
@@ -162,7 +162,7 @@ const syncSubscriptionTax = Effect.fn("BillingTax.syncSubscriptionTax")(function
       ? yield* stripeCall(() => stripe.findTaxRate(VAT_TAX_RATE.metadataKey, VAT_TAX_RATE.metadataValue))
       : null;
   if (treatment === "standard" && !rateId) {
-    console.error("billing: the standard VAT Tax Rate is missing; run scripts/stripe-bootstrap.ts");
+    console.error("billing: the standard VAT Tax Rate is missing; run scripts/operations/stripe-bootstrap.ts");
     return yield* new BillingError(503, "vat_unavailable", sourceText("error.billing.vatUnavailable"));
   }
   const rateIds = rateId ? [rateId] : [];

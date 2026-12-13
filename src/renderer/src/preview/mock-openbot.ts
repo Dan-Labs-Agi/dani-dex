@@ -122,7 +122,6 @@ import {
   defaultProviderModel,
   type ExternalLinkBrowsers,
   type ExternalLinkPreference,
-  type FilePreview,
   folderInside,
   type HostedSiteSummary,
   type HostStatus,
@@ -152,10 +151,7 @@ import {
   type MessagePinner,
   nextBrowserProfileHue,
   normalizeMcpConfig,
-  type OpenAttachmentInput,
   type OpenBotDesktopApi,
-  type OpenSharedFileInput,
-  type OpenWorkspaceFileInput,
   type PinnedMessage,
   type PinnedMessagesSnapshot,
   PLAN_CONTINUATION_ITEM_TYPE,
@@ -203,7 +199,6 @@ import {
   type UpdatePreference,
   type UpdateQueuedMessageInput,
   type UpdateStatus,
-  type WorkspaceDirectory,
 } from "@openbot/contracts/ipc";
 import { ACTIVE_QUEUE_STATUSES } from "@openbot/contracts/team-protocol/agent-active-queues-v1";
 import { sourceText } from "@openbot/i18n/source";
@@ -213,7 +208,6 @@ import {
   HERMES_EXPORT_SKILL,
   HERMES_IMPORT_PREVIEW,
 } from "../../stories/agent-import-fixtures";
-import { filePreviewForPath } from "../../stories/file-previews";
 import { INSTANCE_TRANSFER_PREVIEW } from "../../stories/instance-transfer-fixtures";
 import { toggleChannelMember } from "../features/channels/channels-draft";
 import { readStateForMessages } from "../features/conversation/conversation-read-state";
@@ -245,6 +239,7 @@ import {
   withStoryForeignProvider,
 } from "./fixtures";
 import { mockAgentAnalytics, mockHostAnalytics } from "./mock-agent-analytics";
+import { createMockAgentFiles } from "./mock-agent-files";
 import { createMockAuth, type MockAuthOptions } from "./mock-auth";
 import { createMockBilling, previewBillingServers } from "./mock-billing";
 import { createMockBitwardenConnector } from "./mock-bitwarden-connector";
@@ -411,36 +406,6 @@ export interface MockOpenBotControls {
   emitHostStatus: (status: HostStatus) => void;
   emitRemoteDesktopSessions: (sessions: RemoteDesktopSession[]) => void;
   dispose: () => void;
-}
-
-function mockFilePreview(path: string, fallbackName: string): FilePreview {
-  return (
-    filePreviewForPath(path) ?? {
-      name: path.split("/").at(-1) ?? fallbackName,
-      size: 0,
-      mimeType: "application/octet-stream",
-      previewKind: "none",
-      bytes: null,
-    }
-  );
-}
-
-function mockWorkspaceDirectory(path: string): WorkspaceDirectory {
-  const folder = path.replace(/\/+$/u, "") || ".";
-  const child = (name: string) => (folder === "." ? name : `${folder}/${name}`);
-  const modifiedAt = Date.UTC(2026, 9, 1, 9, 30);
-  return {
-    name: folder.split("/").at(-1) ?? folder,
-    path: folder,
-    root: "/Users/demo/dani-dex/Agents/research",
-    parentPath: folder === "." ? null : folder.split("/").slice(0, -1).join("/") || ".",
-    entries: [
-      { name: "sources", path: child("sources"), kind: "directory", size: 0, modifiedAt },
-      { name: "brief.md", path: child("brief.md"), kind: "file", size: 4_812, modifiedAt },
-      { name: "notes.txt", path: child("notes.txt"), kind: "file", size: 1_204, modifiedAt },
-    ],
-    truncated: false,
-  };
 }
 
 const STORY_INSTALLED_FONTS = [
@@ -3165,40 +3130,7 @@ export function createMockOpenBot(options: MockOpenBotOptions = {}): MockOpenBot
         });
         return { status: "withdrawn" };
       },
-      chooseAttachments: async (_input) => [],
-      importAttachmentData: async (data) =>
-        data.map((file) => ({
-          id: crypto.randomUUID(),
-          name: file.name,
-          mimeType: file.mimeType,
-          size: file.bytes.byteLength,
-          kind: file.mimeType.startsWith("image/") ? ("image" as const) : ("file" as const),
-          previewKind: file.mimeType.startsWith("image/") ? ("image" as const) : ("none" as const),
-          previewUrl: URL.createObjectURL(new Blob([new Uint8Array(file.bytes)], { type: file.mimeType })),
-        })),
-      onAttachmentImport: (listener) => {
-        attachmentListeners.add(listener);
-        return () => attachmentListeners.delete(listener);
-      },
-      retryAttachmentImport: () => undefined,
-      discardAttachmentImport: () => undefined,
-      discardDraftAttachment: async () => undefined,
-      downloadAttachments: async () => {
-        throw new Error("ZIP downloads are available in the desktop app.");
-      },
-      openAttachment: async (_input: OpenAttachmentInput) => undefined,
-      stopAttachmentDownload: async () => undefined,
-      onAttachmentDownload: () => () => undefined,
-      openSharedFile: async (_input: OpenSharedFileInput) => undefined,
-      openWorkspaceFile: async (_input: OpenWorkspaceFileInput) => undefined,
-      previewSharedFile: async (input: OpenSharedFileInput) => mockFilePreview(input.path, "shared-file"),
-      releaseFilePreview: async () => undefined,
-      addPreviewPage: async () => null,
-      previewWorkspaceFile: async (input: OpenWorkspaceFileInput) => {
-        if (!/\.[^/]+$/u.test(input.path)) throw new Error("Workspace path is not a file.");
-        return mockFilePreview(input.path, "workspace-file");
-      },
-      listWorkspaceDirectory: async (input: OpenWorkspaceFileInput) => mockWorkspaceDirectory(input.path),
+      ...createMockAgentFiles(attachmentListeners),
       sendMessage: async (input: SendMessageInput) => {
         if (input.taskId)
           return runTaskTurn(findTask(input.agentId, input.taskId), input.text, input.replyToMessageId ?? null);

@@ -55,7 +55,7 @@ every provider.
 
 The driver is packaged, not downloaded on demand, so it is pinned in `native-runtime.lock.json` like
 the other native runtimes rather than managed like a provider CLI. The pinned file list is an
-allowlist: `scripts/install-cua-driver.ts` copies only the named paths and checks each digest, so an
+allowlist: `scripts/build/install-cua-driver.ts` copies only the named paths and checks each digest, so an
 upstream layout change fails the build instead of shipping a surprise file. Each installer carries
 only its own target. On macOS `mac.signIgnore` keeps the vendor's Developer ID signature, because
 re-signing under dani-dex's inherited entitlements would drop the Automation entitlement the driver
@@ -103,7 +103,7 @@ reads which tools take `delivery_mode` from the tool list, sets `delivery_mode: 
 calls to those tools and on each `run_steps` step that names a mode, and leaves a request line that
 it cannot parse, or that is too long, unchanged. It also removes `parallel_mouse_drag` from the
 tool list, because that tool has no foreground route on X11. The agent instructions on that desktop
-say that the app comes to the front for each action. `scripts/cua-driver-foreground-input-e2e.ts`
+say that the app comes to the front for each action. `scripts/e2e/desktop/cua-driver-foreground-input-e2e.ts`
 runs the real driver behind the tap on Xvfb and checks that typed text reaches an Electron window
 and that no extra master device appears. When a driver release fixes trycua/cua#7930, the rewrite
 can go.
@@ -253,7 +253,7 @@ state folder. Retry closes the only session, so the runtime stops, and the next 
 writes `encoder = software`. The expiry lets a host go back to the hardware encoder after a false
 alarm, such as a slow link, or after a driver update. With more than one session, the host does not
 change the encoder: another member may see a picture, and Sunshine does not restart for them.
-`scripts/remote-desktop-no-picture-e2e.ts` checks this through the real gateway in a browser. The
+`scripts/e2e/hosting/remote-desktop-no-picture-e2e.ts` checks this through the real gateway in a browser. The
 host serves this script also when it has no clipboard writer, but then without
 the paste part.
 

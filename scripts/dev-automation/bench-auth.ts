@@ -4,7 +4,7 @@ import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import type { Logger } from "@openbot/logging";
 import type { Page } from "playwright-core";
-import { withoutElectronRuntimeFlags } from "../electron-spawn-env";
+import { withoutElectronRuntimeFlags } from "../lib/electron-spawn-env";
 import { isSameWorktree, readDevStackRecords } from "./stack-registry";
 
 const API_READY_TIMEOUT_MS = 180_000;
@@ -70,7 +70,7 @@ export async function ensureBenchAuthApi(
   const logPath = join(logDirectory, "auth-api.log");
   const log = createWriteStream(logPath, { flags: "a", mode: 0o600 });
   logger.info(`starting the Auth API (log: ${logPath})`);
-  const child = spawn("bun", ["scripts/dev-services.ts", "api"], {
+  const child = spawn("bun", ["scripts/dev/dev-services.ts", "api"], {
     cwd: projectRoot,
     detached: true,
     stdio: ["ignore", "pipe", "pipe"],

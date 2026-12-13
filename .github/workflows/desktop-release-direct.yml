@@ -142,16 +142,16 @@ jobs:
           python3 -m pip install --quiet --break-system-packages boto3
           VERSION=$(python3 -c 'import json;print(json.load(open("package.json"))["version"])')
           for ARCH in arm64 x64; do
-            python3 scripts/publish-feed.py --platform "mac-$ARCH" \
+            python3 scripts/release/publish-feed.py --platform "mac-$ARCH" \
               --file "mac-files/mac-$ARCH/dani-dex-$VERSION-$ARCH.dmg" --key "desktop/Dani-Dex-mac-$ARCH.dmg" --version "$VERSION"
           done
-          python3 scripts/merge-mac-feeds.py mac-files/mac-arm64/latest-mac.yml mac-files/mac-x64/latest-mac.yml > latest-mac.yml
+          python3 scripts/release/merge-mac-feeds.py mac-files/mac-arm64/latest-mac.yml mac-files/mac-x64/latest-mac.yml > latest-mac.yml
           cat latest-mac.yml
           grep -q -- '-arm64.zip' latest-mac.yml
           grep -q -- '-x64.zip' latest-mac.yml
           # The zips and blockmaps go first, the feed last, so the feed never names a missing file.
-          python3 scripts/publish-updater-files.py mac-files/mac-arm64/*.zip mac-files/mac-x64/*.zip mac-files/mac-arm64/*.blockmap mac-files/mac-x64/*.blockmap mac-files/mac-arm64/*.dmg mac-files/mac-x64/*.dmg
-          python3 scripts/publish-updater-files.py latest-mac.yml
+          python3 scripts/release/publish-updater-files.py mac-files/mac-arm64/*.zip mac-files/mac-x64/*.zip mac-files/mac-arm64/*.blockmap mac-files/mac-x64/*.blockmap mac-files/mac-arm64/*.dmg mac-files/mac-x64/*.dmg
+          python3 scripts/release/publish-updater-files.py latest-mac.yml
 
       - name: Verify the public URL
         run: |
@@ -198,9 +198,9 @@ jobs:
           # Put bsdtar (System32) ahead of Git's GNU tar: GNU tar reads "D:\..." as a remote host and fails.
           export PATH="/c/Windows/System32:$PATH"
           bun run voice:prepare-runtime
-          bun scripts/prepare-remote-desktop-runtime.ts win32 x64
+          bun scripts/build/prepare-remote-desktop-runtime.ts win32 x64
           bun run verify:remote-desktop-runtime --windows
-          bun scripts/install-cua-driver.ts win32 x64
+          bun scripts/build/install-cua-driver.ts win32 x64
           bun run build
           bunx electron-builder --win nsis --x64 --publish never
           ls -la dist/*.exe
@@ -211,10 +211,10 @@ jobs:
           set -euo pipefail
           VERSION=$(bun -e 'console.log(JSON.parse(require("fs").readFileSync("package.json","utf8")).version)')
           python -m pip install --quiet boto3
-          python scripts/publish-feed.py --platform windows \
+          python scripts/release/publish-feed.py --platform windows \
             --file "dist/dani-dex-$VERSION-x64.exe" --key "desktop/Dani-Dex-win-x64.exe" --version "$VERSION"
           # latest.yml points at the exe under its build name, so upload that name too.
-          python scripts/publish-updater-files.py dist/latest.yml dist/*.exe dist/*.blockmap
+          python scripts/release/publish-updater-files.py dist/latest.yml dist/*.exe dist/*.blockmap
 
       - name: Verify the public URL
         shell: bash
@@ -298,13 +298,13 @@ jobs:
           set -euo pipefail
           python3 -m pip install --quiet --break-system-packages boto3
           VERSION=$(python3 -c 'import json;print(json.load(open("package.json"))["version"])')
-          python3 scripts/publish-feed.py --platform linux \
+          python3 scripts/release/publish-feed.py --platform linux \
             --file "linux-files/linux-x64/dani-dex-$VERSION-x86_64.AppImage" --key "desktop/Dani-Dex.AppImage" --version "$VERSION"
-          python3 scripts/publish-feed.py --platform linux-arm64 \
+          python3 scripts/release/publish-feed.py --platform linux-arm64 \
             --file "linux-files/linux-arm64/dani-dex-$VERSION-arm64.AppImage" --key "desktop/Dani-Dex-arm64.AppImage" --version "$VERSION"
           # The AppImages go first, the feeds last, so a feed never names a missing file.
-          python3 scripts/publish-updater-files.py linux-files/linux-x64/*.AppImage linux-files/linux-arm64/*.AppImage
-          python3 scripts/publish-updater-files.py linux-files/linux-x64/latest-linux.yml linux-files/linux-arm64/latest-linux-arm64.yml
+          python3 scripts/release/publish-updater-files.py linux-files/linux-x64/*.AppImage linux-files/linux-arm64/*.AppImage
+          python3 scripts/release/publish-updater-files.py linux-files/linux-x64/latest-linux.yml linux-files/linux-arm64/latest-linux-arm64.yml
 
       - name: Verify the public URL
         run: |

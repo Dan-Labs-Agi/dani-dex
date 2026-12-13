@@ -6,7 +6,7 @@ import { ATTACHMENT_LIMITS } from "@openbot/contracts/input-limits";
 import { type FilePreview, filePreviewKindForFile } from "@openbot/contracts/ipc";
 import { sourceText } from "@openbot/i18n/source";
 import { Effect } from "effect";
-import { attachmentCall } from "../backend/attachment-effects";
+import { attachmentCall } from "../backend/files/attachment-effects";
 import { filePreviewPages } from "./file-preview-pages";
 
 export function mimeTypeForName(name: string) {

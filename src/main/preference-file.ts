@@ -1,11 +1,11 @@
 import { readFile } from "node:fs/promises";
 import { Effect, Result, Schema, Semaphore } from "effect";
+import { isMissingFileError } from "../backend/files/file-errors";
 import {
   type VersionedJsonFile,
   type WriteJsonFileOptions,
   writeJsonFileAtomically,
-} from "../backend/atomic-json-file";
-import { isMissingFileError } from "../backend/file-errors";
+} from "../backend/lib/atomic-json-file";
 
 export class PreferenceFileFailure extends Schema.TaggedError<PreferenceFileFailure>()("PreferenceFileFailure", {
   cause: Schema.Defect(),

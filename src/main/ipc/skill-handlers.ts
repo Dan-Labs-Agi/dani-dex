@@ -2,9 +2,9 @@ import type { AppTranslate } from "@openbot/i18n";
 import { Effect } from "effect";
 import { type BrowserWindow, dialog, type OpenDialogOptions } from "electron";
 import { runCauseEffect } from "../../backend/effect-boundary";
-import { localSkillTools } from "../local-skill-tools";
-import type { PluginCatalogService } from "../plugin-catalog-service";
-import type { SkillMarketplaceService } from "../skill-marketplace-service";
+import { localSkillTools } from "../computer-use/local-skill-tools";
+import type { PluginCatalogService } from "../skills/plugin-catalog-service";
+import type { SkillMarketplaceService } from "../skills/skill-marketplace-service";
 import {
   parseInstallSkill,
   parseMarketplaceSkillQuery,
