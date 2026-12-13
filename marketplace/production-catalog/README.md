@@ -1,5 +1,7 @@
 # dani-dex team launch catalog
 
+Version v31 adds 18 legal and compliance Skills for small businesses. They prepare contract reviews and redlines, privacy work, SOC 2 readiness, and IP, entity, equity and vendor records. They do not give legal advice or act on the user's behalf.
+
 Version v33 adds 19 original ecommerce Skills for Shopify and Amazon listings and search, product photography, feed checks, inventory, paid acquisition, email and SMS, reviews, returns, compliance, and unit economics. Each Skill names its research sources and can work from exports or supplied material without a connected account.
 
 Version v34 adds 17 data and analytics Skills. They cover business queries, KPI dashboards and definitions, product analytics, experiment results, forecasts, spreadsheet models, data cleaning, and business reviews. They do not add or change Agents.
@@ -73,6 +75,17 @@ These sources informed the original instructions. The sources are not required t
 | `shopify-product-listing` | [Shopify SKU guidance](https://help.shopify.com/en/manual/products/details/sku); [Kelly Listing](https://github.com/mr-kelly/skills/blob/main/skills/kelly-listing/SKILL.md) |
 | `shopify-product-seo` | [Shopify product page SEO](https://www.shopify.com/blog/ecommerce-product-page-seo) |
 | `sku-demand-forecast` | [Shopify inventory reports](https://help.shopify.com/en/manual/reports-and-analytics/shopify-reports/report-types/default-reports/inventory-reports) |
+
+## Research for the legal and compliance Skills
+
+The Skills use original instructions, not copied forms or upstream Skills. The sources below informed the review steps. Social posts show operating problems that teams report. They do not establish legal requirements or audit criteria.
+
+| Area | Research used |
+| --- | --- |
+| Contract review, NDAs, MSAs, statements of work and DPAs | [Common Paper's SaaS contract playbook](https://commonpaper.com/blog/contract-playbook-template/), [Gavel's legal playbooks](https://www.gavel.io/playbooks), and the Anthropic legal plugin Skills for [contract review](https://github.com/anthropics/knowledge-work-plugins/blob/main/legal/skills/review-contract/SKILL.md) and [NDA triage](https://github.com/anthropics/knowledge-work-plugins/blob/main/legal/skills/triage-nda/SKILL.md). |
+| Privacy and terms of service | [EDPB small-business guide](https://www.edpb.europa.eu/sme/find-practical-info/faq_en), [California notice guide](https://privacy.ca.gov/businesses/quick-guides/general-notices/), and [Cooley's online-assent analysis](https://www.cooley.com/news/insight/2015/new-york-district-court-articulates-new-test-for-assessing-the-validity-and-enforceability-of-online-agreements). |
+| SOC 2 and vendor risk | [AICPA SOC suite](https://www.aicpa-cima.com/topic/audit-assurance/audit-and-assurance-greater-than-soc-2), [Christina Cacioppo's founder talk](https://christinacacioppo.com/talks/yc/), a [Reddit discussion about buyer requirements and report scope](https://reddit.sentinel-team.org/posts/1u87jot/snapshots/2026-06-18T01%3A15%3A05.708407Z), and a [Clay operator's X post about access reviews and monitoring in a small team](https://x.com/vxanand/status/2036963719452791188) ([mirror](https://nitter.cf/vxanand/status/2036963719452791188)). No tool endorsement is included. |
+| IP, trademarks, entity and equity records | [Orrick's Stripe Atlas legal guide](https://stripe.com/files/atlas/orrick-legal-guide.pdf), [Cooley GO on founder equity](https://www.cooleygo.com/protecting-founder-equity/), and USPTO guides on [clearance](https://www.uspto.gov/trademarks/search/comprehensive-clearance-search-similar-trademarks) and the [application process](https://www.uspto.gov/trademarks/basics/trademark-process). |
 
 ## Review locally
 
