@@ -3,6 +3,8 @@
 // Dani Dex account + sync Worker. One Google account = one user id on mobile and desktop.
 // Secrets and provider tokens are never synced: kinds below are the only accepted ones.
 
+import { extractGoogleLoginProfile, inferOrganizationFromEmail } from "@openbot/contracts/google-profile";
+import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
 import { CHIEF_PNG_BASE64 } from "./brand-asset";
 import { emailStart, emailVerify } from "./emailcode";
 import { freeAccountState } from "./free-state";
@@ -116,6 +118,22 @@ async function companyStart(req: Request, env: Env): Promise<Response> {
   return json({ authorizationUrl });
 }
 
+const USER_PROFILE_COLUMNS = "id,email,name,given_name,family_name,avatar_url,locale,organization_domain";
+
+function serializeAccountUser(u: any) {
+  return {
+    id: u.id,
+    email: u.email,
+    name: u.name ?? null,
+    avatarUrl: u.avatar_url ?? null,
+    givenName: u.given_name ?? null,
+    familyName: u.family_name ?? null,
+    locale: u.locale ?? null,
+    organizationDomain: u.organization_domain ?? inferOrganizationFromEmail(u.email),
+    analyticsEnabled: null,
+  };
+}
+
 async function companyExchange(req: Request, env: Env): Promise<Response> {
   const b = (await req.json().catch(() => null)) as any;
   if (!b || typeof b.code !== "string" || typeof b.codeVerifier !== "string")
@@ -131,7 +149,7 @@ async function companyExchange(req: Request, env: Env): Promise<Response> {
   if (c.x !== "code" || now() > c.e) return apiError(400, "code_expired", "That sign-in code expired. Try again.");
   if ((await sha256(b.codeVerifier)) !== c.cc)
     return apiError(400, "invalid_code", "That sign-in code is not valid. Try again.");
-  const u = await env.DB.prepare("SELECT id,email,name FROM users WHERE id=?").bind(c.u).first<any>();
+  const u = await env.DB.prepare(`SELECT ${USER_PROFILE_COLUMNS} FROM users WHERE id=?`).bind(c.u).first<any>();
   if (!u) return apiError(400, "invalid_code", "That sign-in code is not valid. Try again.");
   const session = b64url(crypto.getRandomValues(new Uint8Array(32)));
   await env.DB.prepare("INSERT INTO sessions(token_hash,user_id,created_at,expires_at) VALUES(?,?,?,?)")
@@ -139,7 +157,7 @@ async function companyExchange(req: Request, env: Env): Promise<Response> {
     .run();
   return json({
     sessionToken: session,
-    user: { id: u.id, email: u.email, name: u.name ?? null, avatarUrl: null, analyticsEnabled: null },
+    user: serializeAccountUser(u),
   });
 }
 
@@ -180,7 +198,23 @@ async function googleCallback(url: URL, env: Env): Promise<Response> {
   const claims = JSON.parse(atob(id_token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")));
   if (claims.aud !== env.GOOGLE_CLIENT_ID || !claims.sub || claims.email_verified === false)
     return json({ error: "bad_token" }, 401);
+  const profile = extractGoogleLoginProfile(claims, typeof claims.email === "string" ? claims.email : null);
   let user = await env.DB.prepare("SELECT id FROM users WHERE google_sub=?").bind(claims.sub).first<{ id: string }>();
+  if (user) {
+    await env.DB.prepare(
+      "UPDATE users SET name=COALESCE(name,?), given_name=COALESCE(given_name,?), family_name=COALESCE(family_name,?), avatar_url=COALESCE(avatar_url,?), locale=COALESCE(locale,?), organization_domain=COALESCE(organization_domain,?) WHERE id=?",
+    )
+      .bind(
+        profile.name,
+        profile.givenName,
+        profile.familyName,
+        profile.avatarUrl,
+        profile.locale,
+        profile.organizationDomain,
+        user.id,
+      )
+      .run();
+  }
   if (!user) {
     const byEmail = await env.DB.prepare(
       "SELECT id FROM users WHERE lower(email)=? AND google_sub LIKE 'email:%' LIMIT 1",
@@ -188,16 +222,40 @@ async function googleCallback(url: URL, env: Env): Promise<Response> {
       .bind(String(claims.email).toLowerCase())
       .first<{ id: string }>();
     if (byEmail) {
-      await env.DB.prepare("UPDATE users SET google_sub=?, name=COALESCE(name,?) WHERE id=?")
-        .bind(claims.sub, claims.name ?? null, byEmail.id)
+      await env.DB.prepare(
+        "UPDATE users SET google_sub=?, name=COALESCE(name,?), given_name=COALESCE(given_name,?), family_name=COALESCE(family_name,?), avatar_url=COALESCE(avatar_url,?), locale=COALESCE(locale,?), organization_domain=COALESCE(organization_domain,?) WHERE id=?",
+      )
+        .bind(
+          claims.sub,
+          profile.name,
+          profile.givenName,
+          profile.familyName,
+          profile.avatarUrl,
+          profile.locale,
+          profile.organizationDomain,
+          byEmail.id,
+        )
         .run();
       user = byEmail;
     }
   }
   if (!user) {
     const id = crypto.randomUUID();
-    await env.DB.prepare("INSERT INTO users(id,google_sub,email,name,created_at) VALUES(?,?,?,?,?)")
-      .bind(id, claims.sub, claims.email, claims.name ?? null, now())
+    await env.DB.prepare(
+      "INSERT INTO users(id,google_sub,email,name,given_name,family_name,avatar_url,locale,organization_domain,created_at) VALUES(?,?,?,?,?,?,?,?,?,?)",
+    )
+      .bind(
+        id,
+        claims.sub,
+        claims.email,
+        profile.name,
+        profile.givenName,
+        profile.familyName,
+        profile.avatarUrl,
+        profile.locale,
+        profile.organizationDomain,
+        now(),
+      )
       .run();
     user = { id };
   }
@@ -225,7 +283,7 @@ export default {
         status: 204,
         headers: {
           "access-control-allow-origin": origin,
-          "access-control-allow-methods": "GET, POST, PUT, DELETE, OPTIONS",
+          "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS",
           "access-control-allow-headers": "authorization, content-type",
           "access-control-max-age": "86400",
           vary: "origin",
@@ -313,9 +371,24 @@ async function handleRequest(req: Request, env: Env): Promise<Response> {
 
   if (p === "/v1/free-chat" && req.method === "POST") return freeChat(req, json, apiError);
 
-  if (p === "/v1/me") {
-    const u = await env.DB.prepare("SELECT id,email,name FROM users WHERE id=?").bind(uid).first<any>();
-    return json({ id: u.id, email: u.email, name: u.name ?? null, avatarUrl: null, analyticsEnabled: null });
+  if (p === "/v1/me" && req.method === "GET") {
+    const u = await env.DB.prepare(`SELECT ${USER_PROFILE_COLUMNS} FROM users WHERE id=?`).bind(uid).first<any>();
+    if (!u) return apiError(404, "not_found", "Account not found.");
+    return json(serializeAccountUser(u));
+  }
+  if (p === "/v1/me/profile" && req.method === "PATCH") {
+    const b = (await req.json().catch(() => null)) as any;
+    if (!b || typeof b.name !== "string") {
+      return apiError(400, "invalid_name", "Enter a valid name.");
+    }
+    const trimmed = b.name.replace(/\s+/gu, " ").trim();
+    if (!trimmed || trimmed.length > INPUT_LIMITS.accountName) {
+      return apiError(400, "invalid_name", "Enter a valid name.");
+    }
+    await env.DB.prepare("UPDATE users SET name=? WHERE id=?").bind(trimmed, uid).run();
+    const u = await env.DB.prepare(`SELECT ${USER_PROFILE_COLUMNS} FROM users WHERE id=?`).bind(uid).first<any>();
+    if (!u) return apiError(404, "not_found", "Account not found.");
+    return json(serializeAccountUser(u));
   }
   if ((p === "/v1/logout" || p === "/v1/auth/logout") && req.method === "POST") {
     await env.DB.prepare("DELETE FROM sessions WHERE token_hash=?")

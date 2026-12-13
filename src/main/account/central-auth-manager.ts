@@ -338,6 +338,10 @@ export class CentralAuthManager extends EventEmitter<CentralAuthEvents> {
         resolved.name === state.user.name &&
         resolved.email === state.user.email &&
         resolved.avatarUrl === state.user.avatarUrl &&
+        resolved.givenName === state.user.givenName &&
+        resolved.familyName === state.user.familyName &&
+        resolved.locale === state.user.locale &&
+        resolved.organizationDomain === state.user.organizationDomain &&
         resolved.analyticsEnabled === state.user.analyticsEnabled &&
         resolved.chatColor === state.user.chatColor
       )

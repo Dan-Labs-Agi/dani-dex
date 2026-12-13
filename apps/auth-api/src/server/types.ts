@@ -296,6 +296,7 @@ export interface AuthRepository {
   }): Effect.Effect<EmailVerificationResult, AuthStoreError>;
   verifyExternalEmailLogin(input: {
     email: string;
+    profile?: { name?: string | null; avatarUrl?: string | null } | null;
     now: number;
     session: { id: string; token: string; expiresAt: number };
     device?: MobileAuthDeviceIdentity;

@@ -394,10 +394,52 @@ export function decodeSkillRoutePreview(value: unknown): SkillRoutePreview {
   };
 }
 
+const TEACH_ACTIONS = ["click", "double_click", "type", "key", "scroll", "select", "navigate", "wait", "note"] as const;
+
+function decodeTeachAction(value: unknown): TeachTrace["steps"][number]["action"] {
+  for (const action of TEACH_ACTIONS) {
+    if (action === value) return action;
+  }
+  throw new Error("Invalid recording step action.");
+}
+
+function decodeTeachTarget(value: unknown): NonNullable<TeachTrace["steps"][number]["target"]> {
+  const target = decodeRecord(value, "recording target");
+  return {
+    ...(typeof target.role === "string" ? { role: target.role } : {}),
+    ...(typeof target.label === "string" ? { label: target.label } : {}),
+    ...(typeof target.text === "string" ? { text: target.text } : {}),
+    ...(typeof target.selector === "string" ? { selector: target.selector } : {}),
+    ...(typeof target.x === "number" ? { x: target.x } : {}),
+    ...(typeof target.y === "number" ? { y: target.y } : {}),
+  };
+}
+
+function decodeTeachStep(value: unknown): TeachTrace["steps"][number] {
+  const step = decodeRecord(value, "recording step");
+  if (typeof step.index !== "number" || typeof step.at !== "number") throw new Error("Invalid recording step.");
+  return {
+    index: step.index,
+    at: step.at,
+    action: decodeTeachAction(step.action),
+    ...(typeof step.app === "string" ? { app: step.app } : {}),
+    ...(typeof step.window === "string" ? { window: step.window } : {}),
+    ...(step.target === undefined ? {} : { target: decodeTeachTarget(step.target) }),
+    ...(typeof step.value === "string" ? { value: step.value } : {}),
+    ...(typeof step.masked === "boolean" ? { masked: step.masked } : {}),
+    ...(typeof step.note === "string" ? { note: step.note } : {}),
+    ...(typeof step.screenshot === "string" ? { screenshot: step.screenshot } : {}),
+  };
+}
+
 export function decodeTeachTrace(value: unknown): TeachTrace {
   if (!isTeachTrace(value)) throw new Error("Invalid recording.");
-  const { screens, ...trace } = value;
-  return screens === undefined ? trace : { ...trace, screens: decodeDesktopTeachScreens(screens) };
+  const { screens, steps, ...trace } = value;
+  return {
+    ...trace,
+    steps: steps.map(decodeTeachStep),
+    ...(screens === undefined ? {} : { screens: decodeDesktopTeachScreens(screens) }),
+  };
 }
 
 export function decodeTeachTraceList(value: unknown): TeachTraceSummary[] {
@@ -485,14 +527,29 @@ export function decodeCentralAuthState(value: unknown): CentralAuthState {
 
 function decodeCentralAuthUser(value: unknown): CentralAuthUser {
   const user = decodeRecord(value, "account user");
+  const givenName = optionalNullableUserField(user, "givenName");
+  const familyName = optionalNullableUserField(user, "familyName");
+  const locale = optionalNullableUserField(user, "locale");
+  const organizationDomain = optionalNullableUserField(user, "organizationDomain");
   return {
     id: requiredString(user, "id"),
     email: requiredString(user, "email"),
     name: nullableString(user, "name"),
     avatarUrl: nullableString(user, "avatarUrl"),
+    ...(givenName === undefined ? {} : { givenName }),
+    ...(familyName === undefined ? {} : { familyName }),
+    ...(locale === undefined ? {} : { locale }),
+    ...(organizationDomain === undefined ? {} : { organizationDomain }),
     ...optionalAnalyticsEnabled(user),
     ...optionalChatColor(user),
   };
+}
+
+function optionalNullableUserField(user: DynamicRecord, key: string): string | null | undefined {
+  const value = user[key];
+  if (value === undefined) return undefined;
+  if (value !== null && !isString(value)) throw new Error(`Invalid ${key}.`);
+  return value;
 }
 
 function optionalChatColor(user: DynamicRecord): Pick<CentralAuthUser, "chatColor"> {

@@ -1,12 +1,39 @@
+export interface AgentWelcomeUser {
+  name?: string | null;
+  email?: string | null;
+  organizationDomain?: string | null;
+}
+
 export interface AgentWelcomeInput {
   language: string;
   firstRequestFollows?: boolean;
+  user?: AgentWelcomeUser | null;
+}
+
+function userContextLine(user: AgentWelcomeUser | null | undefined): string | null {
+  if (!user) return null;
+  const name = user.name?.trim() || null;
+  const email = user.email?.trim() || null;
+  const organization = user.organizationDomain?.trim() || null;
+  const details = [email, organization].filter(Boolean).join(", ");
+  if (name && details) {
+    return `The user signed in as ${name} (${details}). Use their name naturally and do not ask for basic details you already have.`;
+  }
+  if (name) {
+    return `The user's name is ${name}. Use their name naturally and do not ask for their name.`;
+  }
+  if (details) {
+    return `The user signed in with ${details}. Do not ask for basic details you already have.`;
+  }
+  return null;
 }
 
 export function agentWelcomeMessage(input: AgentWelcomeInput): string {
+  const userLine = userContextLine(input.user);
   const intro = [
     "dani-dex sent this setup message when the user created you. The user does not see it. Your profile is your role.",
     `Write in ${input.language}, unless your profile description is in another language; then write in that language.`,
+    ...(userLine ? [userLine] : []),
   ];
   if (input.firstRequestFollows) {
     return [

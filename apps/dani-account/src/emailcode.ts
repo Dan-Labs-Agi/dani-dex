@@ -13,6 +13,7 @@ export interface EmailEnv {
 type Json = (b: unknown, s?: number) => Response;
 type Err = (s: number, c: string, m: string) => Response;
 
+import { inferOrganizationFromEmail } from "@openbot/contracts/google-profile";
 import { recordReferral } from "./referrals";
 
 const enc = new TextEncoder();
@@ -110,15 +111,29 @@ export async function emailVerify(req: Request, env: EmailEnv, json: Json, apiEr
   if ((await hashCode(env, c.id, b.code.replace(/[^A-Za-z0-9]/g, "").toUpperCase())) !== c.code_hash) return bad();
   const used = await env.DB.prepare("UPDATE email_challenges SET used=1 WHERE id=? AND used=0").bind(c.id).run();
   if (!used.meta.changes) return bad();
-  let u = await env.DB.prepare("SELECT id,email,name FROM users WHERE lower(email)=? ORDER BY created_at LIMIT 1")
+  let u = await env.DB.prepare(
+    "SELECT id,email,name,given_name,family_name,avatar_url,locale,organization_domain FROM users WHERE lower(email)=? ORDER BY created_at LIMIT 1",
+  )
     .bind(c.email)
     .first<any>();
   if (!u) {
     const id = crypto.randomUUID();
-    await env.DB.prepare("INSERT INTO users(id,google_sub,email,name,created_at) VALUES(?,?,?,?,?)")
-      .bind(id, `email:${c.email}`, c.email, null, now())
+    const organizationDomain = inferOrganizationFromEmail(c.email);
+    await env.DB.prepare(
+      "INSERT INTO users(id,google_sub,email,name,organization_domain,created_at) VALUES(?,?,?,?,?,?)",
+    )
+      .bind(id, `email:${c.email}`, c.email, null, organizationDomain, now())
       .run();
-    u = { id, email: c.email, name: null };
+    u = {
+      id,
+      email: c.email,
+      name: null,
+      given_name: null,
+      family_name: null,
+      avatar_url: null,
+      locale: null,
+      organization_domain: organizationDomain,
+    };
     await recordReferral(env.DB, id, b.referralCode, Date.now()).catch(() => false);
   }
   const session = b64url(crypto.getRandomValues(new Uint8Array(32)));
@@ -127,6 +142,16 @@ export async function emailVerify(req: Request, env: EmailEnv, json: Json, apiEr
     .run();
   return json({
     sessionToken: session,
-    user: { id: u.id, email: u.email, name: u.name ?? null, avatarUrl: null, analyticsEnabled: null },
+    user: {
+      id: u.id,
+      email: u.email,
+      name: u.name ?? null,
+      avatarUrl: u.avatar_url ?? null,
+      givenName: u.given_name ?? null,
+      familyName: u.family_name ?? null,
+      locale: u.locale ?? null,
+      organizationDomain: u.organization_domain ?? inferOrganizationFromEmail(u.email),
+      analyticsEnabled: null,
+    },
   });
 }

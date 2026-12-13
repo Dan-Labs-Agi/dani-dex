@@ -1,3 +1,4 @@
+import { inferOrganizationFromEmail, onboardingSuggestedName } from "@openbot/contracts/google-profile";
 import type { ClientAgentSummary } from "@openbot/contracts/ipc";
 import { AGENT_WELCOME_CAPABILITY, TEAM_AGENT_CREATE_MODEL_CAPABILITY } from "@openbot/contracts/team-protocol/current";
 import { type TeamTemplate, teamInstallPlan } from "@openbot/contracts/team-templates";
@@ -23,6 +24,7 @@ import { usePlatform } from "../../platform";
 import { createScopeGuard } from "../../scope-lifetime";
 import { createSimpleContext } from "../../simple-context";
 import { useTurns } from "../../turns";
+import { useAuth } from "../account/account-context";
 import { useAgentThreads } from "../agent-threads/agent-threads-context";
 import { useConversation } from "../conversation/conversation-context";
 import { agentConversationKey } from "../conversation/conversation-keys";
@@ -38,6 +40,7 @@ const AgentActions = createSimpleContext({
   name: "Agent actions",
   init: () => {
     const { activeServer, activeServerId, activeServerSupportsCapability } = useServers();
+    const { visibleSignedInAccount } = useAuth();
     const scopeIsCurrent = createScopeGuard();
     const {
       agentList,
@@ -76,7 +79,15 @@ const AgentActions = createSimpleContext({
       const local = activeServer()?.kind !== "remote";
       const createModelSupported = local || activeServerSupportsCapability(TEAM_AGENT_CREATE_MODEL_CAPABILITY);
       const welcomeSupported = local || activeServerSupportsCapability(AGENT_WELCOME_CAPABILITY);
-      return agentsPort().agent.createAgent(newAgentInput(draft, createModelSupported, welcomeSupported));
+      const account = visibleSignedInAccount();
+      const welcomeUser = account
+        ? {
+            name: onboardingSuggestedName(account) || account.name,
+            email: account.email,
+            organizationDomain: account.organizationDomain ?? inferOrganizationFromEmail(account.email),
+          }
+        : null;
+      return agentsPort().agent.createAgent(newAgentInput(draft, createModelSupported, welcomeSupported, welcomeUser));
     }
 
     function addNewAgent(stored: ClientAgentSummary): AgentProfile {

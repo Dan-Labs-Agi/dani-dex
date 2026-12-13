@@ -152,6 +152,8 @@ export function AppAccessGate() {
                               setup.setupState() ?? { completed: false, preferredProvider: null, preferredModel: null }
                             }
                             platform={platform.appInfo()?.platform ?? "darwin"}
+                            account={account()}
+                            onUpdateAccountName={auth.updateAccountName}
                             onSave={setup.saveSetup}
                             onAnalyticsChoice={(enabled, chosen) =>
                               settings.updateGeneralSettings(

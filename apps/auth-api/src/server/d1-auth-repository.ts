@@ -430,13 +430,14 @@ export class D1AuthRepository implements AuthRepository {
       this: D1AuthRepository,
       input: {
         email: string;
+        profile?: { name?: string | null; avatarUrl?: string | null } | null;
         now: number;
         session: { id: string; token: string; expiresAt: number };
         device?: MobileAuthDeviceIdentity;
       },
     ): Effect.fn.Return<ExternalEmailLoginResult, AuthStoreError, AuthDatabase> {
       const database = yield* AuthDatabase;
-      const { user, created } = yield* this.#upsertEmailUserEffect(input.email, input.now);
+      const { user, created } = yield* this.#upsertEmailUserEffect(input.email, input.now, input.profile);
       const tokenHash = yield* sha256(input.session.token).pipe(
         Effect.mapError(() => new AuthStoreError({ message: "Account store operation failed." })),
       );
@@ -1354,27 +1355,51 @@ export class D1AuthRepository implements AuthRepository {
     this: D1AuthRepository,
     email: string,
     now: number,
+    profile?: { name?: string | null; avatarUrl?: string | null } | null,
   ): Effect.fn.Return<{ user: AuthUser; created: boolean }, AuthStoreError, AuthDatabase> {
     const database = yield* AuthDatabase;
+    const prefillName = profile?.name?.trim() || null;
+    const prefillAvatar = profile?.avatarUrl?.trim() || null;
     const existing = yield* storeCall(() =>
       database
         .prepare("SELECT id, email, name, avatar_url, analytics_enabled, chat_color FROM users WHERE email = ?")
         .bind(email)
         .first<UserRow>(),
     );
-    if (existing) return { user: mapUser(existing), created: false };
+    if (existing) {
+      const nextName = existing.name ?? prefillName;
+      const nextAvatar = existing.avatar_url ?? prefillAvatar;
+      if (nextName !== existing.name || nextAvatar !== existing.avatar_url) {
+        yield* storeCall(() =>
+          database
+            .prepare(
+              "UPDATE users SET name = COALESCE(name, ?), avatar_url = COALESCE(avatar_url, ?), updated_at = ? WHERE id = ?",
+            )
+            .bind(prefillName, prefillAvatar, now, existing.id)
+            .run(),
+        );
+        return {
+          user: mapUser({ ...existing, name: nextName, avatar_url: nextAvatar }),
+          created: false,
+        };
+      }
+      return { user: mapUser(existing), created: false };
+    }
     const id = crypto.randomUUID();
     yield* storeCall(() =>
       database
         .prepare(
           `INSERT INTO users(
           id, identity_key, email, name, avatar_url, created_at, updated_at
-        ) VALUES (?, ?, ?, NULL, NULL, ?, ?)`,
+        ) VALUES (?, ?, ?, ?, ?, ?, ?)`,
         )
-        .bind(id, `email:${email}`, email, now, now)
+        .bind(id, `email:${email}`, email, prefillName, prefillAvatar, now, now)
         .run(),
     );
-    return { user: { id, email, name: null, avatarUrl: null, analyticsEnabled: null, chatColor: null }, created: true };
+    return {
+      user: { id, email, name: prefillName, avatarUrl: prefillAvatar, analyticsEnabled: null, chatColor: null },
+      created: true,
+    };
   });
 }
 
