@@ -4,7 +4,7 @@ on:
   push:
     branches: [main, SOM]
   pull_request:
-    branches: [main]
+    branches: [main, SOM]
   workflow_dispatch:
 
 permissions:
