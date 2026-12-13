@@ -107,8 +107,6 @@ import {
   isSpeechModelId,
   isSpeechSpeed,
   isSpeechVoice,
-  isTeachTrace,
-  isTeachTraceSummary,
   isVoiceLanguage,
   isVoiceModelId,
   isVoiceServerProbe,
@@ -146,6 +144,8 @@ import {
   type SpeechSettings,
   type TeachCaptureStatus,
   type TeachSkillDraft,
+  type TeachStep,
+  type TeachTarget,
   type TeachTrace,
   type TeachTraceSummary,
   UPDATE_PHASES,
@@ -344,11 +344,28 @@ export function decodeLaunchCatalog(value: unknown): LaunchCatalogResult {
     return field;
   };
   if (typeof result.folder !== "string") throw new Error("Invalid launch catalog.");
+  if (!Array.isArray(result.issues) || result.issues.length !== result.skipped)
+    throw new Error("Invalid launch catalog.");
+  const issues = result.issues.map((value): LaunchCatalogResult["issues"][number] => {
+    const { entry, reason } = decodeRecord(value, "launch catalog issue");
+    if (
+      typeof entry !== "string" ||
+      (reason !== "duplicate" &&
+        reason !== "invalid" &&
+        reason !== "unreadable" &&
+        reason !== "conflict" &&
+        reason !== "copyFailed" &&
+        reason !== "missing")
+    )
+      throw new Error("Invalid launch catalog issue.");
+    return { entry, reason };
+  });
   return {
     total: count(result.total),
     installed: count(result.installed),
     existing: count(result.existing),
     skipped: count(result.skipped),
+    issues,
     folder: result.folder,
   };
 }
@@ -375,7 +392,7 @@ function decodeRouterCandidate(value: unknown): RouterPreviewCandidate {
   return {
     ...decodeRouterSkillEntry(candidate),
     score: candidate.score,
-    matched: candidate.matched.filter((word): word is string => typeof word === "string"),
+    matched: candidate.matched.filter(isString),
   };
 }
 
@@ -396,47 +413,76 @@ export function decodeSkillRoutePreview(value: unknown): SkillRoutePreview {
 
 const TEACH_ACTIONS = ["click", "double_click", "type", "key", "scroll", "select", "navigate", "wait", "note"] as const;
 
-function decodeTeachAction(value: unknown): TeachTrace["steps"][number]["action"] {
-  for (const action of TEACH_ACTIONS) {
-    if (action === value) return action;
-  }
-  throw new Error("Invalid recording step action.");
-}
-
-function decodeTeachTarget(value: unknown): NonNullable<TeachTrace["steps"][number]["target"]> {
-  const target = decodeRecord(value, "recording target");
+function decodeTeachTarget(value: unknown): TeachTarget {
+  const { role, label, text, selector, x, y } = decodeRecord(value, "recording");
+  if (
+    (role !== undefined && !isString(role)) ||
+    (label !== undefined && !isString(label)) ||
+    (text !== undefined && !isString(text)) ||
+    (selector !== undefined && !isString(selector)) ||
+    (x !== undefined && !isNumber(x)) ||
+    (y !== undefined && !isNumber(y))
+  )
+    throw new Error("Invalid recording.");
   return {
-    ...(typeof target.role === "string" ? { role: target.role } : {}),
-    ...(typeof target.label === "string" ? { label: target.label } : {}),
-    ...(typeof target.text === "string" ? { text: target.text } : {}),
-    ...(typeof target.selector === "string" ? { selector: target.selector } : {}),
-    ...(typeof target.x === "number" ? { x: target.x } : {}),
-    ...(typeof target.y === "number" ? { y: target.y } : {}),
+    ...(role === undefined ? {} : { role }),
+    ...(label === undefined ? {} : { label }),
+    ...(text === undefined ? {} : { text }),
+    ...(selector === undefined ? {} : { selector }),
+    ...(x === undefined ? {} : { x }),
+    ...(y === undefined ? {} : { y }),
   };
 }
 
-function decodeTeachStep(value: unknown): TeachTrace["steps"][number] {
-  const step = decodeRecord(value, "recording step");
-  if (typeof step.index !== "number" || typeof step.at !== "number") throw new Error("Invalid recording step.");
+function decodeTeachStep(input: unknown): TeachStep {
+  const { index, at, action, app, window, target, value, masked, note, screenshot } = decodeRecord(input, "recording");
+  if (
+    !isNumber(index) ||
+    !isNumber(at) ||
+    !isOneOf(TEACH_ACTIONS, action) ||
+    (app !== undefined && !isString(app)) ||
+    (window !== undefined && !isString(window)) ||
+    (value !== undefined && !isString(value)) ||
+    (masked !== undefined && !isBoolean(masked)) ||
+    (note !== undefined && !isString(note)) ||
+    (screenshot !== undefined && !isString(screenshot))
+  )
+    throw new Error("Invalid recording.");
   return {
-    index: step.index,
-    at: step.at,
-    action: decodeTeachAction(step.action),
-    ...(typeof step.app === "string" ? { app: step.app } : {}),
-    ...(typeof step.window === "string" ? { window: step.window } : {}),
-    ...(step.target === undefined ? {} : { target: decodeTeachTarget(step.target) }),
-    ...(typeof step.value === "string" ? { value: step.value } : {}),
-    ...(typeof step.masked === "boolean" ? { masked: step.masked } : {}),
-    ...(typeof step.note === "string" ? { note: step.note } : {}),
-    ...(typeof step.screenshot === "string" ? { screenshot: step.screenshot } : {}),
+    index,
+    at,
+    action,
+    ...(app === undefined ? {} : { app }),
+    ...(window === undefined ? {} : { window }),
+    ...(target === undefined ? {} : { target: decodeTeachTarget(target) }),
+    ...(value === undefined ? {} : { value }),
+    ...(masked === undefined ? {} : { masked }),
+    ...(note === undefined ? {} : { note }),
+    ...(screenshot === undefined ? {} : { screenshot }),
   };
+}
+
+function decodeTeachTraceHeader(record: DynamicRecord, label: string): Omit<TeachTrace, "steps" | "stoppedAt"> {
+  const { id, name, status, startedAt, app } = record;
+  if (
+    !isString(id) ||
+    !isString(name) ||
+    (status !== "recording" && status !== "ready") ||
+    !isNumber(startedAt) ||
+    (app !== undefined && !isString(app))
+  )
+    throw new Error(`Invalid ${label}.`);
+  return { id, name, status, startedAt, ...(app === undefined ? {} : { app }) };
 }
 
 export function decodeTeachTrace(value: unknown): TeachTrace {
-  if (!isTeachTrace(value)) throw new Error("Invalid recording.");
-  const { screens, steps, ...trace } = value;
+  const record = decodeRecord(value, "recording");
+  const header = decodeTeachTraceHeader(record, "recording");
+  const { screens, stoppedAt, steps } = record;
+  if (!Array.isArray(steps) || (stoppedAt !== undefined && !isNumber(stoppedAt))) throw new Error("Invalid recording.");
   return {
-    ...trace,
+    ...header,
+    ...(stoppedAt === undefined ? {} : { stoppedAt }),
     steps: steps.map(decodeTeachStep),
     ...(screens === undefined ? {} : { screens: decodeDesktopTeachScreens(screens) }),
   };
@@ -444,9 +490,11 @@ export function decodeTeachTrace(value: unknown): TeachTrace {
 
 export function decodeTeachTraceList(value: unknown): TeachTraceSummary[] {
   if (!Array.isArray(value)) throw new Error("Invalid recordings.");
-  return value.map((item) => {
-    if (!isTeachTraceSummary(item)) throw new Error("Invalid recording summary.");
-    return item;
+  return value.map((item: unknown) => {
+    const record = decodeRecord(item, "recording summary");
+    const header = decodeTeachTraceHeader(record, "recording summary");
+    if (!isNumber(record.stepCount)) throw new Error("Invalid recording summary.");
+    return { ...header, stepCount: record.stepCount };
   });
 }
 

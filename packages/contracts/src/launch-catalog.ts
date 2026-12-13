@@ -6,8 +6,13 @@ export interface LaunchCatalogResult {
   installed: number;
   /** Already in the skills folder, so left alone. */
   existing: number;
-  /** Could not be installed, such as a description over the limit or a full skills folder. */
   skipped: number;
+  issues: LaunchCatalogIssue[];
   /** The folder the skills live in. */
   folder: string;
+}
+
+export interface LaunchCatalogIssue {
+  entry: string;
+  reason: "duplicate" | "invalid" | "unreadable" | "conflict" | "copyFailed" | "missing";
 }
