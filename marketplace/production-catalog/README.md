@@ -1,5 +1,7 @@
 # dani-dex team launch catalog
 
+Version v12 adds ten handcrafted fundraising Skills to the v8 set: raise readiness, investor narrative memo, warm intro mapping, investor cold outreach, investor meeting brief, investor pipeline ops, dilution and cap table modeling, term sheet negotiation, diligence and references, and board deck and post-close execution.
+
 Version v11 adds 12 handcrafted B2B sales Skills (prospecting, signal hooks, BANT/MEDDPICC qualification, account navigation, cold email sequences, LinkedIn outreach, startup selling, offer and closing, objection handling, discovery calls, demos, and deal negotiation/MAP) to the catalog. Version v8 added seven GTM Skills to the v7 set of 103 Skills and 28 Agents: market research, buyer selection, evidence-backed messaging, test design, and three outreach plays.
 
 Version v20 includes 20 handcrafted frontend Skills with implementation references: the eight from v13 and 12 new Skills for App Router, UI primitives, tables, authentication, responsive layouts, typography, charts, localization, error recovery, SEO, canvas animation, and refactoring.
@@ -236,6 +238,16 @@ Do not use the separate `skills:seed`, `agents:seed`, or `dev:seed` demo scripts
 | [sales-discovery-call](skills/sales-discovery-call/SKILL.md) | productivity | openbot |
 | [sales-demo-playbook](skills/sales-demo-playbook/SKILL.md) | productivity | openbot |
 | [sales-deal-negotiation-and-map](skills/sales-deal-negotiation-and-map/SKILL.md) | documents | openbot |
+| [raise-readiness](skills/raise-readiness/SKILL.md) | productivity | openbot |
+| [investor-narrative-memo](skills/investor-narrative-memo/SKILL.md) | documents | openbot |
+| [warm-intro-mapping](skills/warm-intro-mapping/SKILL.md) | research | openbot |
+| [investor-cold-outreach](skills/investor-cold-outreach/SKILL.md) | documents | openbot |
+| [investor-meeting-brief](skills/investor-meeting-brief/SKILL.md) | research | openbot |
+| [investor-pipeline-ops](skills/investor-pipeline-ops/SKILL.md) | productivity | openbot |
+| [dilution-and-cap-table](skills/dilution-and-cap-table/SKILL.md) | data-analytics | openbot |
+| [term-sheet-negotiation](skills/term-sheet-negotiation/SKILL.md) | documents | openbot |
+| [diligence-and-references](skills/diligence-and-references/SKILL.md) | productivity | openbot |
+| [board-deck-and-post-close](skills/board-deck-and-post-close/SKILL.md) | documents | openbot |
 | `pstack`, with the 58 skills `pstack-<name>` of [bundles/pstack/skills](bundles/pstack/skills) | coding | cursor |
 
 ★ Featured on first publication. Existing Featured settings are preserved on reruns.
