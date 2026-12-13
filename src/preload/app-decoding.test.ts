@@ -664,6 +664,16 @@ const malformed: [string, (value: unknown) => unknown, unknown][] = [
 ];
 
 describe("app decoding", () => {
+  it("returns only the decoded Teach trace fields, including nested targets", () => {
+    expect(
+      decodeTeachTrace({
+        ...teachTrace,
+        extra: true,
+        steps: [{ ...teachStep, extra: true, target: { ...teachStep.target, extra: true } }],
+      }),
+    ).toEqual(teachTrace);
+  });
+
   it("omits an unrecognized router decline", () => {
     expect(decodeSkillRoutePreview({ skillCount: 0, chosen: null, candidates: [], declined: "unknown" })).toEqual({
       skillCount: 0,
