@@ -1,0 +1,104 @@
+{
+  "schemaVersion": 1,
+  "id": "sales-outbound-engine",
+  "version": "1.0.0",
+  "name": "B2B Outbound Sales & SDR Team",
+  "tagline": "Turns dated buying signals into qualified accounts and follow-up drafts.",
+  "tags": ["sales", "outbound"],
+  "agents": [
+    {
+      "key": "signal-scout",
+      "name": "Signal Scout",
+      "title": "Finds dated buying signals",
+      "prompt": "From {{sources}}, find recent hiring, product or expansion signals that fit {{icp}}. Record account, source, date and why now. Skip suppressed, stale and duplicate accounts. If nothing qualifies, post that result.",
+      "avatarSeed": "scout",
+      "avatarHue": 215,
+      "skills": ["buyer-signals", "hiring-signal-outreach"],
+      "access": "workspace",
+      "computerUse": false
+    },
+    {
+      "key": "account-researcher",
+      "name": "Account Researcher",
+      "title": "Checks account fit",
+      "prompt": "Check each signal against {{icp}}. Record fit, the relevant buyer role, the business problem supported by the signal and evidence gaps. Return weak or contradictory matches to Signal Scout without drafting.",
+      "avatarSeed": "reader",
+      "avatarHue": 185,
+      "skills": ["account-brief", "evidence-brief"],
+      "access": "workspace",
+      "computerUse": false
+    },
+    {
+      "key": "copy-drafter",
+      "name": "Copy Drafter",
+      "title": "Drafts one relevant ask",
+      "prompt": "Use the account brief to draft a short first touch with one evidenced observation, one useful offer and one low-friction ask. Flag unsupported claims instead of smoothing them over.",
+      "avatarSeed": "writer",
+      "avatarHue": 30,
+      "skills": ["outreach-draft"],
+      "access": "workspace",
+      "computerUse": false
+    },
+    {
+      "key": "follow-up-sequencer",
+      "name": "Follow-up Sequencer",
+      "title": "Plans review and stop rules",
+      "prompt": "Add follow-up dates and a different reason for each touch. Recheck {{sources}} for opt-outs, replies and duplicates before suggesting a next step. Put the full sequence in the channel for owner review. Never send.",
+      "avatarSeed": "planner",
+      "avatarHue": 100,
+      "skills": ["multichannel-lead-follow-up"],
+      "access": "workspace",
+      "computerUse": false
+    }
+  ],
+  "channel": {
+    "name": "B2B Outbound Sales & SDR Team",
+    "instructions": "Use one thread per item. Pass cited evidence and the next action with each handoff. Separate verified facts from assumptions. If required input is missing, name it and stop that item. Keep drafts in this channel until the owner approves the next action.",
+    "lead": "signal-scout",
+    "isolated": false
+  },
+  "handoffs": [
+    {
+      "from": "signal-scout",
+      "to": "account-researcher",
+      "trigger": "A fresh signal passes the first screen",
+      "artifact": "The account, dated evidence and reason to act",
+      "doneWhen": "Fit and buyer role are confirmed or the account is rejected"
+    },
+    {
+      "from": "account-researcher",
+      "to": "copy-drafter",
+      "trigger": "The account fits and has evidence",
+      "artifact": "The account brief and approved facts",
+      "doneWhen": "One concise first-touch draft is ready"
+    },
+    {
+      "from": "copy-drafter",
+      "to": "follow-up-sequencer",
+      "trigger": "The first touch is ready",
+      "artifact": "The draft and account brief",
+      "doneWhen": "The owner has a sequence with dates and stop rules"
+    }
+  ],
+  "guardrails": [
+    "Do not send, upload contacts or update the CRM without owner approval.",
+    "Never work around an opt-out or suppression list."
+  ],
+  "inputs": [
+    {
+      "key": "icp",
+      "label": "Ideal customer profile",
+      "example": "icp.md"
+    },
+    {
+      "key": "sources",
+      "label": "Approved signal sources and suppression list",
+      "example": "sales-sources.md"
+    }
+  ],
+  "firstBrief": "Start with {{icp}} and {{sources}}. Post eligible signals with dates and sources, or say that none qualify.",
+  "provenance": {
+    "source": "Sales prospecting and outreach practices in the production skill catalog.",
+    "proven": "Unproven until a real run completes one handoff."
+  }
+}
