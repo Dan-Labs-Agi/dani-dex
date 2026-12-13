@@ -62,11 +62,7 @@ import {
 } from "@openbot/contracts/team-protocol/agent-host-settings-v1";
 import { AGENT_INSTALL_CAPABILITY, AGENT_INSTALL_ROUTES } from "@openbot/contracts/team-protocol/agent-install-v1";
 import { AGENT_NEW_CHAT_CAPABILITY, AGENT_NEW_CHAT_ROUTES } from "@openbot/contracts/team-protocol/agent-new-chat-v1";
-import {
-  AGENT_PERSONAS_CAPABILITY,
-  AGENT_PERSONAS_ROUTE,
-  decodeAgentPersonasFromHost,
-} from "@openbot/contracts/team-protocol/agent-personas-v1";
+import { AGENT_PERSONAS_CAPABILITY, AGENT_PERSONAS_ROUTE } from "@openbot/contracts/team-protocol/agent-personas-v1";
 import {
   AGENT_PLAN_CARD_CAPABILITY,
   AGENT_PLAN_CARD_ROUTES,
@@ -103,6 +99,7 @@ import type { BrowserProfileService } from "../browser-profile-service";
 import {
   decodeAgentHostSettingsFromHost,
   decodeGithubSkillSourceFromHost,
+  decodePersonasFromHost,
   decodeRemoteAgentFastModeSettings,
   decodeRemoteAgentNewChatSettings,
 } from "../remote-agent-decoding";
@@ -198,7 +195,7 @@ export function agentAdminIpcHandlers({
         remote: (serverId) => {
           if (!remoteServers.supportsCapability(serverId, AGENT_PERSONAS_CAPABILITY))
             throw new Error(sourceText("error.agent.personaHostTooOld"));
-          return runCauseEffect(remoteServers.request(serverId, AGENT_PERSONAS_ROUTE, decodeAgentPersonasFromHost));
+          return runCauseEffect(remoteServers.request(serverId, AGENT_PERSONAS_ROUTE, decodePersonasFromHost));
         },
       }),
       startPersona: scopedHandler((value) => requireString(value, "role", 120), {

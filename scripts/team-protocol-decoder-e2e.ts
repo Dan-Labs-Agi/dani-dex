@@ -33,6 +33,8 @@ import {
   TEAM_PROTOCOL_V10,
   TEAM_PROTOCOL_V10_ABSENT_LIMIT,
 } from "../packages/contracts/src/team-protocol/v10";
+import { decodePersonasFromHost } from "../src/main/remote-agent-decoding";
+import { decodePersonasFromMain } from "../src/preload/skills-decoding";
 
 const ROOT = resolve(import.meta.dirname, "..");
 const FIXTURE_PATH = resolve(ROOT, "packages/contracts/src/team-protocol/fixtures/decoder-edge-cases.json");
@@ -53,6 +55,19 @@ function step(name: string, run: () => void): void {
 function oversized(length: number): string[] {
   return Array.from({ length }, (_, index) => `capability-${index}`);
 }
+
+step("persona listings are decoded at both desktop boundaries", () => {
+  const persona = {
+    id: "recruiter",
+    name: "Recruiter",
+    description: "Defines hiring criteria.",
+    aliases: ["recruiting"],
+  };
+  for (const decode of [decodePersonasFromHost, decodePersonasFromMain]) {
+    assert.deepEqual(decode([{ ...persona, extra: true }]), [persona]);
+    assert.throws(() => decode([{ ...persona, aliases: [42] }]));
+  }
+});
 
 step("all released protocols are represented", () => {
   const released = Object.keys(TEAM_PROTOCOL_CAPABILITY_LIMITS).map(Number);
