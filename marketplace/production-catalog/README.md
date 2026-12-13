@@ -1,5 +1,7 @@
 # dani-dex team launch catalog
 
+Version v28 adds 18 original finance and operations Skills for bookkeeping, close, cash planning, budgeting, invoicing, collections, pricing, investor and board reporting, procurement, and documented handoffs. They draft work from authorized records or supplied exports and leave payments, postings, external messages and approvals to the responsible owner.
+
 Version v27 adds 12 post-sale revenue, Customer Success, Account Management, and RevOps Skills (sales-to-CS handoff, 30/60/90 onboarding, account health scoring, executive EBR/QBR, churn prevention and save plans, customer advocacy and case studies, strategic account planning, expansion and cross-sell, customer escalations, CRM pipeline architecture, territory/quota/comp, and win-loss/funnel audits), bringing the full B2B revenue suite to 40 handcrafted Skills. Version v21 expands the B2B sales suite with 16 more handcrafted Skills (sales knowledge base setup, competitive battlecards, cold calling, email deliverability, inbound speed-to-lead, post-call executive follow-up, champion enablement, proposals and SOWs, ROI business cases, enterprise procurement and RFPs, pipeline review and forecasting, call coaching audits, closed-lost revival, founder-led sales, referrals and warm intros, and renewals/expansion), bringing the end-to-end founder sales suite to 28 Skills. Version v11 adds 12 handcrafted B2B sales Skills (prospecting, signal hooks, BANT/MEDDPICC qualification, account navigation, cold email sequences, LinkedIn outreach, startup selling, offer and closing, objection handling, discovery calls, demos, and deal negotiation/MAP) to the catalog. Version v8 added seven GTM Skills to the v7 set of 103 Skills and 28 Agents: market research, buyer selection, evidence-backed messaging, test design, and three outreach plays.
 
 Version v22 expands the fundraising suite with fifteen more handcrafted fundraising Skills on top of v12: pitch deck architecture, driver-based investor financial modeling, bottom-up market sizing, competitive moat positioning, investor list and targeting, staged data room architecture, VC partner meeting prep, investor Q&A objection drills, Series A readiness audits, angel and syndicate rounds, YC and accelerator applications, bridge and down-round strategy, non-dilutive capital stacking, founder equity and legal hygiene, and monthly investor updates.
@@ -103,6 +105,31 @@ Do not use the separate `skills:seed`, `agents:seed`, or `dev:seed` demo scripts
 | dr eggbot v2 | `dr-eggbot-v2` | automation | Agent designer | `agent-designer`, `pstack`, `routine-healthcheck`, `agent-chat-healthcheck`, `working-with-teammate-agents`, `eggbot-getting-started` | weekdays 08:44 (paused); Mondays 08:49 (paused) |
 
 ## Skills
+
+### Finance and operations
+
+| Skill | Category | Source |
+| --- | --- | --- |
+| [bookkeeping-transaction-coding](skills/bookkeeping-transaction-coding/SKILL.md) | data-analytics | openbot |
+| [bank-and-payment-reconciliation](skills/bank-and-payment-reconciliation/SKILL.md) | data-analytics | openbot |
+| [month-end-close](skills/month-end-close/SKILL.md) | productivity | openbot |
+| [accrual-and-prepaid-review](skills/accrual-and-prepaid-review/SKILL.md) | data-analytics | openbot |
+| [13-week-cash-forecast](skills/13-week-cash-forecast/SKILL.md) | data-analytics | openbot |
+| [runway-scenario-planning](skills/runway-scenario-planning/SKILL.md) | data-analytics | openbot |
+| [driver-based-budget](skills/driver-based-budget/SKILL.md) | data-analytics | openbot |
+| [budget-variance-review](skills/budget-variance-review/SKILL.md) | data-analytics | openbot |
+| [invoice-preparation](skills/invoice-preparation/SKILL.md) | documents | openbot |
+| [accounts-receivable-collections](skills/accounts-receivable-collections/SKILL.md) | productivity | openbot |
+| [pricing-and-packaging](skills/pricing-and-packaging/SKILL.md) | data-analytics | openbot |
+| [price-change-rollout](skills/price-change-rollout/SKILL.md) | productivity | openbot |
+| [investor-operating-update](skills/investor-operating-update/SKILL.md) | documents | openbot |
+| [board-operating-decision-brief](skills/board-operating-decision-brief/SKILL.md) | documents | openbot |
+| [vendor-selection-scorecard](skills/vendor-selection-scorecard/SKILL.md) | data-analytics | openbot |
+| [purchase-approval-and-matching](skills/purchase-approval-and-matching/SKILL.md) | productivity | openbot |
+| [vendor-renewal-review](skills/vendor-renewal-review/SKILL.md) | productivity | openbot |
+| [business-operations-sop](skills/business-operations-sop/SKILL.md) | documents | openbot |
+
+### Previous Skills
 
 | Skill | Category | Source |
 | --- | --- | --- |
