@@ -165,6 +165,7 @@ import {
   type QueueSteerFallback,
   type RespondToCreditsHoldInput,
   type RespondToMediaApprovalInput,
+  SKILL_EVENT_ITEM_TYPE_PREFIX,
   sameAgentBrowserProfile,
   sameAgentModelChoice,
   WORKFLOW_CATALOG_PROVIDERS,
@@ -1726,6 +1727,25 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
           ),
       },
     });
+    const skillRouteHook = options.skillRouter
+      ? {
+          skillRoute: (agentId: string, text: string) =>
+            options.skillRouter?.route(agentId, text).pipe(
+              Effect.map((decision) => {
+                if (!decision?.chosen) return null;
+                const { id, slug, name } = decision.chosen.skill;
+                const skillId =
+                  !id.includes(":") &&
+                  !id.includes("/") &&
+                  !id.includes("\\") &&
+                  `${SKILL_EVENT_ITEM_TYPE_PREFIX}routed:${id}:1`.length <= INPUT_LIMITS.identifier
+                    ? id
+                    : slug;
+                return { line: routedSkillLine(decision.chosen), skillId, name };
+              }),
+            ) ?? Effect.succeed(null),
+        }
+      : {};
     this.#drain = new DrainScheduler({
       channels: this.channels,
       messaging: this.messaging,
@@ -1749,24 +1769,7 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
         tagReferences: (agentId, threadId) => this.#tagReferences(agentId, threadId),
         liveVoiceRelayed: (deliveryId) => this.#liveVoiceRelayed.get(deliveryId) ?? null,
         fromChrome: (deliveryId) => this.#fromChrome.has(deliveryId),
-        ...(options.skillRouter
-          ? {
-              skillRoute: (agentId: string, text: string) =>
-                options.skillRouter?.route(agentId, text).pipe(
-                  Effect.map((decision) =>
-                    decision?.chosen
-                      ? {
-                          line: routedSkillLine(decision.chosen),
-                          skillId: decision.chosen.skill.id.includes(":")
-                            ? decision.chosen.skill.slug
-                            : decision.chosen.skill.id,
-                          name: decision.chosen.skill.name,
-                        }
-                      : null,
-                  ),
-                ) ?? Effect.succeed(null),
-            }
-          : {}),
+        ...skillRouteHook,
         isStopping: () => this.#stopping,
         isDeleting: (agentId) => this.#removal.deleting().has(agentId),
         servesModel: (model, provider, configRevision) => this.#endpoints.servesClient(model, provider, configRevision),
@@ -1891,6 +1894,7 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
         tagReferences: (agentId, threadId) => this.#tagReferences(agentId, threadId),
         liveVoiceRelayed: (deliveryId) => this.#liveVoiceRelayed.get(deliveryId) ?? null,
         fromChrome: (deliveryId) => this.#fromChrome.has(deliveryId),
+        ...skillRouteHook,
         turnSession: (turnId) => this.#turn.turnSession(turnId),
       },
     });

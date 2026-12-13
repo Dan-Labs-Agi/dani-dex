@@ -107,7 +107,7 @@ const PROVIDER_MISSING_KEYS: ReadonlySet<string> = new Set([
   "error.provider.nativeMissing",
 ]);
 const TURN_START_GRACE_MS = 5 * 60_000;
-interface SkillRouteNote {
+export interface SkillRouteNote {
   /** The line added to the turn. */
   line: string;
   /** Id the chip opens: the skill id, or its slug when the id cannot ride in a marker. */
