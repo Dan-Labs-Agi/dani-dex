@@ -294,6 +294,13 @@ import { DuplicationGate, toAgentDuplicationFailed } from "./duplication-gate";
 import type { FailureContext, FailureSignal } from "./failure-signal";
 import { FeedbackWithdrawal } from "./feedback-withdrawal";
 import { type FinishCheckInput, FinishCheckResult, finishCheckPrompt } from "./finish-check";
+import {
+  clearAgentGoal,
+  clearedGoalAnswerText,
+  goalAnswerText,
+  parseGoalCommand,
+  readAgentGoal,
+} from "./goals/agent-goal";
 import { PlanContinuation } from "./goals/plan-continuation";
 import { HostedSiteCoordinator } from "./hosting/hosted-site-coordinator";
 import { ContextCompaction, compactsOnRequest } from "./instructions/context-compaction";
@@ -7082,21 +7089,24 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
           (failure) => new AgentLifecycleFailed({ operation: "load message agent", cause: failure.cause }),
         ),
       );
+    const goalCommand = welcome || agentSetup || relayed ? null : parseGoalCommand(input.text);
+    const localGoal = goalCommand?.kind === "show" || goalCommand?.kind === "clear";
     const provider = providerForAgent(agent);
-    yield* this.#providers.ensureProvider(provider).pipe(
-      Effect.catchIf(
-        (failure) =>
-          this.#providers.signInRecheckPending(provider) &&
-          this.#providers.signInRequired(provider) &&
-          failure.cause instanceof Error &&
-          failure.cause.message ===
-            this.#providers.status().providers?.find((status) => status.id === provider)?.message,
-        () => Effect.void,
-      ),
-      Effect.mapError(
-        (failure) => new AgentLifecycleFailed({ operation: "ensure message provider", cause: failure.cause }),
-      ),
-    );
+    if (!localGoal)
+      yield* this.#providers.ensureProvider(provider).pipe(
+        Effect.catchIf(
+          (failure) =>
+            this.#providers.signInRecheckPending(provider) &&
+            this.#providers.signInRequired(provider) &&
+            failure.cause instanceof Error &&
+            failure.cause.message ===
+              this.#providers.status().providers?.find((status) => status.id === provider)?.message,
+          () => Effect.void,
+        ),
+        Effect.mapError(
+          (failure) => new AgentLifecycleFailed({ operation: "ensure message provider", cause: failure.cause }),
+        ),
+      );
     yield* lifecycleStep("validate message recipient", validateRecipient);
     const taskId = input.taskId;
     const task = taskId
@@ -7142,6 +7152,35 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
       });
     }
     if (timezone !== undefined) this.#routines.noteDeliveryTimezone(delivery.delivery.id, timezone);
+    if (localGoal) {
+      yield* this.#mailbox
+        .markStarting(delivery.delivery.id)
+        .pipe(Effect.mapError(({ cause }) => new AgentLifecycleFailed({ operation: "start goal command", cause })));
+      const text = yield* Effect.tryPromise({
+        try: async () =>
+          goalCommand.kind === "clear"
+            ? clearedGoalAnswerText(await clearAgentGoal(agent.workspacePath))
+            : goalAnswerText(await readAgentGoal(agent.workspacePath), new Date()),
+        catch: (cause) => new AgentLifecycleFailed({ operation: "read or clear agent goal", cause }),
+      });
+      yield* this.#mailbox
+        .markTerminal(delivery.delivery.id, "completed")
+        .pipe(Effect.mapError(({ cause }) => new AgentLifecycleFailed({ operation: "complete goal command", cause })));
+      const message: ConversationMessage = {
+        id: `${delivery.delivery.id}:goal`,
+        author: "system",
+        source: "system",
+        status: "completed",
+        createdAt: new Date().toISOString(),
+        text,
+      };
+      yield* lifecycleStep("publish goal answer", () => {
+        if (task) this.#appendSideThreadSystemMessage(agent.id, task.threadId, message, "goal.answered");
+        else this.#appendSystemMessage(agent.id, message, "goal.answered");
+      });
+      this.#mailboxSync.emitQueue(agent.id);
+      return receipt;
+    }
     const targetThreadId = task?.threadId ?? agent.threadId;
     const snapshot = this.#conversation.ensureSnapshot(agent.id, targetThreadId);
     if (!task) this.#mailboxSync.syncMailboxMessages(snapshot);
@@ -7169,16 +7208,17 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
         this.#attention.releaseForUserMessage(agent.id, targetThreadId, waitingTurnId);
     });
     const steerFirst = providerForAgent(agent) === "claude";
-    if (!steerFirst) yield* releaseQuestions;
-    yield* this.#steerWhenBusy(
-      agent,
-      task,
-      snapshot,
-      delivery.delivery.id,
-      true,
-      false,
-      steerFirst ? releaseQuestions : Effect.void,
-    );
+    if (!goalCommand && !steerFirst) yield* releaseQuestions;
+    if (!goalCommand)
+      yield* this.#steerWhenBusy(
+        agent,
+        task,
+        snapshot,
+        delivery.delivery.id,
+        true,
+        false,
+        steerFirst ? releaseQuestions : Effect.void,
+      );
     if (!task) {
       this.#emit({ type: "agents-changed", agents: this.listAgents() });
       this.#conversation.emitConversation(snapshot);

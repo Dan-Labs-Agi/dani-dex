@@ -21,3 +21,22 @@ test("every driver call carries the same session, so an element token survives r
   assert.equal(ids.size, 1, "one session across the read and the action, got: " + JSON.stringify(sessions));
   assert.ok([...ids][0], "the session must not be empty");
 });
+
+test("identity checks refresh the token even when action-effect checks are disabled", async () => {
+  let revision = 0;
+  const window = { pid: 1, window_id: 2 };
+  const call = async (name, args) => {
+    if (name === "get_window_state") {
+      assert.equal(args.tree_format, "elements");
+      return snapshot(`s${++revision}`, ["First action"]);
+    }
+    assert.equal(args.element_token, `s${revision}:0`);
+    return { content: [{ type: "text", text: "clicked" }] };
+  };
+  const pipeline = createComputerUsePipeline({ call, flags: { effect: false } });
+  const read = await pipeline.run("get_window_state", window);
+  const token = read.structuredContent.elements[0].element_token;
+  const result = await pipeline.run("click", { ...window, element_token: token });
+  assert.notEqual(result.isError, true);
+  assert.equal(revision, 2);
+});

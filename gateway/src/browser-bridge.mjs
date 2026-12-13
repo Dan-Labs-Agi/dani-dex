@@ -5,11 +5,14 @@
 // values. Passwords never pass through here: browser_fill_saved asks the vault to
 // type them straight into the page, and cards and SSNs are refused.
 import { execFile } from "node:child_process";
+import { randomUUID } from "node:crypto";
 import { appendFileSync, mkdirSync, readFileSync as readBytes, existsSync } from "node:fs";
+import { connect } from "node:net";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import readline from "node:readline";
 import { localCall, closeAllLocal } from "./browser-local.mjs";
+import { createComputerUsePipeline } from "./computer-use-pipeline.mjs";
 const LOCAL = process.env.BRIDGE_LOCAL === "1";
 // Screen visibility: off unless the operator turns it on, either with the env
 // flag or by dropping a marker file in ~/.dani. A look costs real tokens, so it
@@ -56,7 +59,7 @@ const LAUNCH_OK = (process.env.DANI_LAUNCH_ALLOW ?? "google-chrome,zenity,nautil
 const deskFails = new Map();
 async function desktopCall(a) {
   const key = a.app + ":" + a.tool;
-  try { const r = await desktopCallRaw(a); if (/"refusal"|"status": "refused"|_unavailable|^Missing required|no such window|not found/i.test(String(r).slice(0, 400))) throw new Error(String(r).slice(0, 400).trim()); deskFails.delete(key); return r; }
+  try { const r = await desktopCallRaw(a); deskFails.delete(key); return r; }
   catch (e) {
     const n = (deskFails.get(key) ?? 0) + 1; deskFails.set(key, n);
     if (n < 2) throw e;
@@ -120,30 +123,76 @@ const compactWindow = (raw, query) => {
   return text;
 };
 
+const driverSocket = join(process.env.DANI_PREFIX || join(homedir(), ".dani"), "cua", "driver.sock");
+const driverSession = `dani-bridge-${randomUUID()}`;
+
+function requestDriver(payload) {
+  return new Promise((resolve, reject) => {
+    const socket = connect(driverSocket);
+    let buffer = "";
+    const fail = (error) => {
+      socket.destroy();
+      reject(error);
+    };
+    socket.setEncoding("utf8");
+    socket.setTimeout(20000, () => fail(new Error("The Computer Use driver did not answer.")));
+    socket.once("error", fail);
+    socket.once("close", () => reject(new Error("The Computer Use driver closed the connection.")));
+    socket.once("connect", () => socket.write(`${JSON.stringify(payload)}\n`));
+    socket.on("data", (part) => {
+      buffer += part;
+      if (buffer.length > 4_194_304) return fail(new Error("The Computer Use driver response is too large."));
+      const newline = buffer.indexOf("\n");
+      if (newline < 0) return;
+      try {
+        const answer = JSON.parse(buffer.slice(0, newline));
+        if (answer.ok !== true || !answer.result) return fail(new Error("The Computer Use driver refused the request."));
+        resolve(answer.result);
+        socket.destroy();
+      } catch (error) {
+        fail(error);
+      }
+    });
+  });
+}
+
+async function callDriver(name, args) {
+  const { session: _session, ...toolArgs } = args;
+  const result = await requestDriver({
+    method: "call",
+    name,
+    args: toolArgs,
+    session_id: driverSession,
+    client_kind: "cli",
+  });
+  if (result.isError !== true) return result;
+  const text = driverText(result);
+  const detail = result.structuredContent ?? text;
+  throw Object.assign(new Error(text.slice(0, 400) || "The Computer Use driver refused the action."), {
+    stdout: typeof detail === "string" ? detail : JSON.stringify(detail),
+  });
+}
+
+function driverText(result) {
+  return (result.content ?? []).filter((item) => item.type === "text").map((item) => item.text).join(" ");
+}
+
 async function desktopCallRaw(a) {
   if (!DESKTOP_OK.includes(a.tool)) throw new Error("tool not allowed");
-  let args = {}; try { args = a.args ? JSON.parse(a.args) : {}; } catch { throw new Error("args must be a JSON object string"); }
+  let args; try { args = a.args ? JSON.parse(a.args) : {}; } catch { throw new Error("args must be a JSON object string"); }
+  if (!args || typeof args !== "object" || Array.isArray(args)) throw new Error("args must be a JSON object string");
   if (a.tool === "launch_app" && !LAUNCH_OK.includes(String(args.name ?? ""))) throw new Error("launch_app name must be one of: " + LAUNCH_OK.join(", "));
-  if (a.tool === "read_text") return await readTextCall(args);
-  const { execFile } = await import("node:child_process"); const { homedir } = await import("node:os");
-  return await new Promise((res, rej) => execFile(homedir() + "/.dani/bin/cua-driver", ["call", a.tool, JSON.stringify(args)], { timeout: 20000, maxBuffer: 4e6, env: { PATH: process.env.PATH, HOME: process.env.HOME, DISPLAY: process.env.DANI_DISPLAY || ":99" } }, (e, o, er) => e ? rej(new Error((er || e.message).slice(0, 300))) : res(a.tool === "get_window_state" ? compactWindow(o, args.query) : o.slice(0, 6000))));
-}
-// Reading a value off the screen. The driver has no read for a widget's current value: Chromium
-// keeps an entry's value out of the accessibility tree, so "what is in this field" had no answer at
-// all, and that is the shared cause under date entry, choose-date, autocomplete and spinner. The
-// pipeline's read_text does what a person does (focus the element, select all, copy, read the
-// clipboard) and answers "unknown" rather than a stale value when the copy did not land.
-async function readTextCall(args) {
-  const { execFile } = await import("node:child_process"); const { homedir } = await import("node:os");
-  const { createComputerUsePipeline } = await import("./computer-use-pipeline.mjs");
-  const call = (name, a) => new Promise((res, rej) =>
-    execFile(homedir() + "/.dani/bin/cua-driver", ["call", name, JSON.stringify(a ?? {})], { timeout: 20000, maxBuffer: 4e6, env: { PATH: process.env.PATH, HOME: process.env.HOME, DISPLAY: process.env.DANI_DISPLAY || ":99" } },
-      (e, o, er) => e ? rej(Object.assign(new Error((er || o || e.message).slice(0, 300)), { stdout: o ?? "" })) : res({ content: [], structuredContent: JSON.parse(o) })));
-  const p = createComputerUsePipeline({ call });
-  const r = await p.run("read_text", args);
-  const text = (r?.content ?? []).map((c) => c?.text ?? "").filter(Boolean).join(" ");
-  if (r?.isError === true) throw new Error(text || "read_text refused");
-  return text;
+  if (a.tool === "read_text") {
+    const pipeline = createComputerUsePipeline({ call: callDriver, driverSession });
+    const result = await pipeline.run("read_text", args);
+    const text = driverText(result);
+    if (result.isError === true) throw new Error(text || "read_text refused");
+    return text;
+  }
+  const { query, ...input } = args;
+  const result = await callDriver(a.tool, a.tool === "get_window_state" ? { ...input, tree_format: "elements" } : args);
+  const text = result.structuredContent ? JSON.stringify(result.structuredContent) : driverText(result);
+  return a.tool === "get_window_state" ? compactWindow(text, query) : text.slice(0, 6000);
 }
 
 const TOOLS = [

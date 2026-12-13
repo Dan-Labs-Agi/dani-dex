@@ -2,33 +2,19 @@ import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { isDynamicRecord } from "@openbot/contracts/runtime-values";
 
+export { parseGoalCommand } from "@openbot/contracts/agent-goal-command";
+
 /** A standing goal the person set with /goal. It stays until they clear it. */
 export interface AgentGoal {
   text: string;
   setAt: string;
 }
 
-export type GoalCommand = { kind: "set"; text: string } | { kind: "show" } | { kind: "clear" };
-
 /** Kept in the agent's own workspace, next to its other files, so the person can read it. */
 const GOAL_PATH = join(".dani", "goal.json");
 
-/** /goal on its own asks to see the goal; /goal <text> sets one; /goal clear stops it. */
-const GOAL_COMMAND = /^\s*\/goal(?:\s+([\s\S]*))?$/u;
-
-const CLEAR_WORDS = /^(?:clear|stop|done|off|cancel)$/iu;
-
 export function goalFilePath(workspacePath: string): string {
   return join(workspacePath, GOAL_PATH);
-}
-
-export function parseGoalCommand(text: string): GoalCommand | null {
-  const match = GOAL_COMMAND.exec(text);
-  if (!match) return null;
-  const rest = (match[1] ?? "").trim();
-  if (rest === "") return { kind: "show" };
-  if (CLEAR_WORDS.test(rest)) return { kind: "clear" };
-  return { kind: "set", text: rest };
 }
 
 export async function readAgentGoal(workspacePath: string): Promise<AgentGoal | null> {

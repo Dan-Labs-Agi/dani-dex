@@ -1,3 +1,4 @@
+import { isModelFreeGoalCommand } from "@openbot/contracts/agent-goal-command";
 import { agentSteersTurns } from "@openbot/contracts/agent-providers";
 import { rasterImageMimeType } from "@openbot/contracts/attachment-files";
 import {
@@ -778,6 +779,16 @@ export function createComposerActions(deps: ComposerActionsDeps) {
     return !deps.currentEditingDeliveryId() && Boolean(promptAnswerFor(deps.currentDraft(), deps.currentTarget()));
   }
 
+  function isLocalGoalDraft(draft: ComposerDraft, target: ConversationTarget | undefined): boolean {
+    return (
+      target?.serverId === LOCAL_SERVER_ID &&
+      Boolean(deps.props.agent && !deps.props.channel && !deps.props.runtime) &&
+      !deps.currentEditingDeliveryId() &&
+      draft.attachments.length === 0 &&
+      isModelFreeGoalCommand(draft.text)
+    );
+  }
+
   async function submitMessage(
     draftOverride?: ComposerDraft,
     targetOverride?: ConversationTarget,
@@ -793,7 +804,8 @@ export function createComposerActions(deps: ComposerActionsDeps) {
     const target = targetOverride ?? (agentId ? { agentId, serverId: deps.props.server?.id ?? "local" } : undefined);
     const draft = copyComposerDraft(draftOverride ?? deps.currentDraft());
     const text = expandComposerMentions(draft.text);
-    const promptAnswer = promptAnswerFor(draft, target);
+    const localGoal = !voice && isLocalGoalDraft(draft, target);
+    const promptAnswer = localGoal ? undefined : promptAnswerFor(draft, target);
     if (promptAnswer && target) {
       if (deps.submitting() || !promptAnswer.answer(text)) return false;
       if (claimDictatedSend(target)) forgetDictatedMessage(target);
@@ -813,6 +825,7 @@ export function createComposerActions(deps: ComposerActionsDeps) {
         ? deps.props.agent.provider
         : deps.props.agents.find((agent) => agent.id === agentId)?.provider;
     if (
+      !localGoal &&
       target.serverId === (deps.props.server?.id ?? LOCAL_SERVER_ID) &&
       deps.props.agentStatus.providers?.some((status) => status.id === provider && status.state === "outdated")
     )
@@ -820,7 +833,7 @@ export function createComposerActions(deps: ComposerActionsDeps) {
     stopTeamTyping();
     deps.setComposerError(null, target);
     deps.clearConversationError(target);
-    queueSend(target, draft, text, voice, steer);
+    queueSend(target, draft, text, voice, steer && !localGoal);
     deps.clearSubmittedDraft(target, submittedSnapshot ?? draft);
     return true;
   }
@@ -951,7 +964,8 @@ export function createComposerActions(deps: ComposerActionsDeps) {
       deps.stopVoiceRecording();
       return;
     }
-    if (phase !== "idle" || !deps.agentReady()) return;
+    if (phase !== "idle" || (!deps.agentReady() && !isLocalGoalDraft(deps.currentDraft(), deps.currentTarget())))
+      return;
     void submitMessage();
   }
 

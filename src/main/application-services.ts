@@ -988,7 +988,11 @@ export async function createApplicationServices({
   teardown.push(TEARDOWN_ORDER.centralAuth, "the account runtime", () => Effect.runPromise(centralAuth.dispose()));
   // The app's Dani model routes read the session token per request, so the loopback route starts here,
   // where the account runtime lives, and it must bind the port the routes declare or every Dani turn fails.
-  void startDaniHostedProxy({ token: () => centralAuth.hostedFreeChatToken() })
+  let computerUseTap: CuaDriverActionTap | undefined;
+  void startDaniHostedProxy({
+    token: () => centralAuth.hostedFreeChatToken(),
+    desktopTools: () => computerUseTap?.tools ?? [],
+  })
     .then((proxy) => {
       if (proxy === null) {
         logger.error("The Dani model route has no listener: every Dani model will fail.");
@@ -1780,8 +1784,9 @@ export async function createApplicationServices({
     process.platform === "linux" &&
     !cuaDriverDrivesWayland(process.platform) &&
     !hasSeparateAgentDisplay(process.platform);
+  computerUseTap = new CuaDriverActionTap(Date.now, undefined, compactScreenshot, computerUseForegroundInput);
   const cuaDriver = new CuaDriverRuntime({
-    actionTap: new CuaDriverActionTap(Date.now, undefined, compactScreenshot, computerUseForegroundInput),
+    actionTap: computerUseTap,
     executable: await Effect.runPromise(resolveCuaDriverExecutable()),
     resolveExecutable: resolveCuaDriverExecutable,
     commandAlias: cuaDriverCommandAlias({
