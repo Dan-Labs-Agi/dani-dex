@@ -61,6 +61,20 @@ export const messages = defineMessages("channel", {
   "channel.create.searchAgents": "Search agents",
   "channel.create.noMatches": "No agents match this search.",
   "channel.create.noAgentsHint": "Create an agent to add it to this channel.",
+  "channel.distribution.title": "Distribution",
+  "channel.distribution.description":
+    "Start a group chat with four specialists and a lead. The team checks your Reddit, X and LinkedIn accounts in Postiz and can create downloadable content. It publishes only when you ask it to publish a specific post.",
+  "channel.distribution.connect": "Connect Postiz",
+  "channel.distribution.accounts": "Manage social accounts",
+  "channel.distribution.start": "Start distribution",
+  "channel.distribution.starting": "Starting distribution…",
+  "channel.distribution.kickoff":
+    "Check access to Reddit, X and LinkedIn and report what’s ready. Do not publish or schedule any posts.",
+  "channel.distribution.notConnected":
+    "You can start now. The team will wait for Postiz access before it checks your accounts.",
+  "channel.distribution.connectionFailed": "Could not check the Postiz connection.",
+  "channel.distribution.launchFailed": "Could not start distribution.",
+  "channel.distribution.connected": "Postiz is connected. The team will check which social accounts are available.",
   "channel.form.name": "Channel name",
   "channel.form.nameShort": "Name",
   "channel.form.namePlaceholder": "Ex: Project Falcon",

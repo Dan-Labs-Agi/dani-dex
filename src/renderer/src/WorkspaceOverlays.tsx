@@ -69,6 +69,7 @@ import { useServerSettings } from "./features/servers/server-settings";
 import { useServerSwitch } from "./features/servers/server-switch";
 import { useServers } from "./features/servers/servers-context";
 import { serversPort } from "./features/servers/servers-port";
+import { desktopMarketplaceCalls } from "./features/settings/marketplace-calls";
 import type { HostProviderSettings } from "./features/settings/ProviderSettingsSection";
 import { useSettings } from "./features/settings/settings-context";
 import { settingsPort } from "./features/settings/settings-port";
@@ -102,7 +103,21 @@ interface AccountProps {
 }
 
 export function WorkspaceOverlays(props: AccountProps) {
-  const { skillsMarketplaceOpen } = useSettings();
+  const { skillsMarketplaceOpen, setPendingPluginSlug, setPendingPluginConnect, setSkillsMarketplaceOpen, mcpSignIns } =
+    useSettings();
+  const { activeServer } = useServers();
+  const distribution = {
+    server: activeServer,
+    readConnections: desktopMarketplaceCalls().mcp,
+    signIns: mcpSignIns,
+    createAgent: (input: Parameters<typeof window.openbot.agent.createAgent>[0], serverId: string) =>
+      window.openbot.agent.createAgent(input, serverId),
+    connect: () => {
+      setPendingPluginSlug("postiz");
+      setPendingPluginConnect(true);
+      setSkillsMarketplaceOpen(true);
+    },
+  };
   const connectors = useConnectors();
   createEffect(skillsMarketplaceOpen, (open) => {
     if (!open) return;
@@ -123,7 +138,7 @@ export function WorkspaceOverlays(props: AccountProps) {
       <AppSettings account={props.account} />
       <GlobalMessageSearch />
       <RemoteDesktop />
-      <ChannelCreateOverlay />
+      <ChannelCreateOverlay distribution={distribution} />
       <OwnerTransfers />
     </>
   );

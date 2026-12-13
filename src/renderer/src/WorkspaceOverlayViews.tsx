@@ -9,6 +9,13 @@ import { createEffect, createMemo, createSignal, Loading, omit, Show } from "sol
 import type { AgentTemplateInstallCalls } from "./features/agent-templates/agent-templates-port";
 import { ChannelCreateDialog } from "./features/channels/ChannelCreateDialog";
 import { useChannels } from "./features/channels/channels-context";
+import {
+  type DistributionLauncherOptions,
+  distributionServer,
+  postizApp,
+} from "./features/channels/DistributionLauncher";
+import { hasDistributionConnection } from "./features/channels/distribution-connection";
+import { type DistributionRun, distributionGrantCommand } from "./features/channels/distribution-launch";
 import type { ConnectorRegistry } from "./features/connectors/connector-registry";
 import { useConversationController } from "./features/conversation/conversation-controller-context";
 import { conversationPort } from "./features/conversation/conversation-port";
@@ -271,11 +278,54 @@ export function GlobalSearchOverlay(props: ComponentProps<typeof GlobalSearch>) 
   );
 }
 
-export function ChannelCreateOverlay() {
+export function ChannelCreateOverlay(props: { distribution?: DistributionLauncherOptions | undefined }) {
   const channels = useChannels();
+  const [waiting, setWaiting] = createSignal<{ serverId: string; run: DistributionRun }>();
+
+  function connect(run?: DistributionRun) {
+    const options = props.distribution;
+    const server = distributionServer(options);
+    if (!options || !server) return;
+    if (run) setWaiting({ serverId: server.id, run });
+    channels.closeEditor();
+    options.connect();
+  }
+
+  createEffect(
+    () => {
+      const request = waiting();
+      const options = props.distribution;
+      const server = distributionServer(options);
+      const signIns = options?.signIns();
+      const app = server && postizApp(server);
+      if (!request || !options || !app || server?.id !== request.serverId || signIns?.serverId !== request.serverId)
+        return;
+      const states = Object.values(signIns.states);
+      if (!states.some((state) => state.signedIn && !state.needsSignIn)) return;
+      return { request, app, states, calls: options.readConnections };
+    },
+    (check) => {
+      if (!check) return;
+      let current = true;
+      const { request, calls, app, states } = check;
+      void calls.listMcpServers(request.serverId).then(
+        (configs) => {
+          if (current && hasDistributionConnection(app, configs, states)) {
+            setWaiting(undefined);
+            void channels.command(distributionGrantCommand(request.run));
+          }
+        },
+        () => {},
+      );
+      return () => {
+        current = false;
+      };
+    },
+  );
+
   return (
     <Show when={channels.state.editing === "create"}>
-      <ChannelCreateDialog />
+      <ChannelCreateDialog distribution={props.distribution} onConnectDistribution={connect} />
     </Show>
   );
 }

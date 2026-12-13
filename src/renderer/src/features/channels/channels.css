@@ -266,6 +266,14 @@
 .channel-create-form > .ui-alert {
   margin-inline: var(--channel-dialog-inset);
 }
+.channel-distribution {
+  overflow: auto;
+  padding: 0 var(--channel-dialog-inset) var(--channel-dialog-inset);
+}
+.channel-distribution p {
+  margin: 0;
+  color: var(--openbot-text-secondary);
+}
 .channel-create-form .channel-picker {
   display: flex;
   flex-direction: column;
