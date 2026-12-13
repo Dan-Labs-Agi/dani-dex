@@ -61,4 +61,12 @@ describe("skill router on the real launch catalog", () => {
     const decision = routeSkill(buildRouterIndex(await skills()), "audit this page for accessibility");
     expect(decision.chosen?.skill.slug).toBe("accessibility-audit");
   });
+
+  it("picks quarterly-marketing-plan for marketing priorities and channel investment", async () => {
+    const decision = routeSkill(
+      buildRouterIndex(await skills()),
+      "set quarterly marketing priorities and channel investments",
+    );
+    expect(decision.chosen?.skill.slug).toBe("quarterly-marketing-plan");
+  });
 });
