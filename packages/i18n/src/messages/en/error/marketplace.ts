@@ -1,6 +1,8 @@
 import { defineMessages } from "../../../message";
 
 export const messages = defineMessages("error.marketplace", {
+  "error.marketplace.teamInstallBusy": "A team installation is already in progress.",
+  "error.marketplace.teamSkillsUnavailable": "The skills for this team are not available in this installation.",
   "error.marketplace.timezoneInvalid": "The local timezone is invalid.",
   "error.marketplace.installedAgentMissing": "The installed agent no longer exists.",
   "error.marketplace.differentListing": "This local agent was installed from a different marketplace agent.",

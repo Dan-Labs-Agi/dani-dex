@@ -200,8 +200,10 @@ import {
   type UpdateQueuedMessageInput,
   type UpdateStatus,
 } from "@openbot/contracts/ipc";
+import type { TeamBlueprint } from "@openbot/contracts/team-blueprint";
 import { ACTIVE_QUEUE_STATUSES } from "@openbot/contracts/team-protocol/agent-active-queues-v1";
 import { sourceText } from "@openbot/i18n/source";
+import moneyHungryDog from "../../../../marketplace/team-blueprints/money-hungry-dog.json";
 import {
   AGENT_IMPORT_PREVIEW,
   AGENT_IMPORT_SKILL,
@@ -438,6 +440,12 @@ const PREVIEW_BROWSERS: ExternalLinkBrowsers = {
 
 const MOCK_MCP_TOOL_COUNTS: Record<string, number> = { "Local SQLite": 12, Linear: 1, Figma: 6 };
 const MOCK_MCP_SIGN_IN_URL = "https://mcp.granola.ai/mcp";
+
+export const mockTeamBlueprint: TeamBlueprint = {
+  ...moneyHungryDog,
+  schemaVersion: 1,
+  agents: moneyHungryDog.agents.map((agent) => ({ ...agent, access: "workspace" })),
+};
 
 export function createMockOpenBot(options: MockOpenBotOptions = {}): MockOpenBotControls {
   const appInfo = clone(options.appInfo ?? STORY_APP_INFO);
@@ -3684,6 +3692,40 @@ export function createMockOpenBot(options: MockOpenBotOptions = {}): MockOpenBot
       onOpenListing: (listener) => {
         void listener;
         return () => undefined;
+      },
+    },
+    teamBlueprints: {
+      listTeamBlueprints: async () => [mockTeamBlueprint],
+      installTeamBlueprint: async ({ id }) => {
+        if (id !== mockTeamBlueprint.id) throw new Error("Unknown blueprint.");
+        const members = await Promise.all(
+          mockTeamBlueprint.agents.map((agent) =>
+            createMockAgent(
+              {
+                name: agent.name,
+                description: agent.prompt,
+                avatarSeed: agent.avatarSeed,
+                avatarHue: null,
+                initialMessage: "",
+              },
+              false,
+            ),
+          ),
+        );
+        const agentIds = members.map((agent) => agent.id);
+        const channel = await mockChannels.channelCommand({
+          type: "save",
+          operationId: crypto.randomUUID(),
+          channelId: crypto.randomUUID(),
+          draft: {
+            name: mockTeamBlueprint.channel.name,
+            title: "",
+            instructions: mockTeamBlueprint.channel.instructions,
+            members: agentIds.map((agentId) => ({ agentId })),
+            leadAgentId: agentIds[0] ?? null,
+          },
+        });
+        return { channelId: channel.id, channelName: channel.name, agentIds };
       },
     },
     host: mockTeam.host,

@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "id": "paid-growth-performance-team",
+  "version": "1.0.0",
+  "name": "Paid Growth & Campaign Optimization Team",
+  "tagline": "Checks ad data before turning performance changes into test proposals.",
+  "tags": ["marketing", "paid-growth"],
+  "agents": [
+    {
+      "key": "measurement-auditor",
+      "name": "Measurement Auditor",
+      "title": "Checks spend and conversion data",
+      "prompt": "Compare {{source}} across matched date ranges. Confirm currency, attribution window, conversion definitions and incomplete days. Report where data cannot support a comparison and do not guess missing spend or conversion totals.",
+      "avatarSeed": "scout",
+      "avatarHue": 215,
+      "skills": ["data-quality-review", "spend-audit"],
+      "access": "workspace",
+      "computerUse": false
+    },
+    {
+      "key": "campaign-analyst",
+      "name": "Campaign Analyst",
+      "title": "Finds performance drivers",
+      "prompt": "Once the export is usable, segment by channel and campaign. Separate cost changes from conversion-rate and volume changes. Note sample size and conversion lag before calling a driver, and keep correlations separate from causes.",
+      "avatarSeed": "reader",
+      "avatarHue": 185,
+      "skills": ["campaign-analysis", "evidence-brief"],
+      "access": "workspace",
+      "computerUse": false
+    },
+    {
+      "key": "experiment-planner",
+      "name": "Experiment Planner",
+      "title": "Writes safe optimization tests",
+      "prompt": "Use {{playbook}} to turn the strongest supported driver into a single-variable test. Give the control, success metric, stop rule, test window and budget impact. Return a hold when evidence is too thin. Do not change bids or budgets.",
+      "avatarSeed": "planner",
+      "avatarHue": 100,
+      "skills": ["gtm-test-plan", "decision-quality-check"],
+      "access": "workspace",
+      "computerUse": false
+    }
+  ],
+  "channel": {
+    "name": "Paid Growth & Campaign Optimization Team",
+    "instructions": "Keep one thread per item. Include the evidence, next owner and open question in each handoff. If source access is missing, ask once and stop that item. Post only internal drafts unless the owner agrees to the next action.",
+    "lead": "measurement-auditor",
+    "isolated": false
+  },
+  "handoffs": [
+    {
+      "from": "measurement-auditor",
+      "to": "campaign-analyst",
+      "trigger": "The data passes its coverage check",
+      "artifact": "Comparison periods, definitions and excluded data",
+      "doneWhen": "Material drivers have evidence and limitations"
+    },
+    {
+      "from": "campaign-analyst",
+      "to": "experiment-planner",
+      "trigger": "A driver can be tested",
+      "artifact": "Driver, segments and confidence",
+      "doneWhen": "A test or hold recommendation is ready for approval"
+    }
+  ],
+  "inputs": [
+    {
+      "key": "source",
+      "label": "Ad export, conversion definitions and spend ceiling",
+      "example": "approved-source.md"
+    },
+    {
+      "key": "playbook",
+      "label": "Test calendar and campaign policy",
+      "example": "review-playbook.md"
+    }
+  ],
+  "firstBrief": "Start Paid Growth & Campaign Optimization Team with {{source}} and {{playbook}}. The lead should post the initial evidence or one short request that lists the missing inputs, then use the channel handoffs.",
+  "provenance": {
+    "source": "Role practices and evidence artifacts from the Dani Dex production skill catalog.",
+    "proven": "Unproven until a real run completes one handoff."
+  },
+  "guardrails": [
+    "Do not change ad accounts, creatives, bids or budgets without approval.",
+    "Do not claim causal lift from uncontrolled comparisons."
+  ]
+}

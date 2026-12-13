@@ -145,39 +145,59 @@ const SOCIAL_POST: WorkflowTemplate = {
   }),
 };
 
+const CONTENT_REPURPOSE_PIPELINE: WorkflowTemplate = {
+  id: "contentRepurposePipeline",
+  title: "workflow.template.contentRepurposePipeline.title",
+  brief: "workflow.template.contentRepurposePipeline.brief",
+  steps: [
+    { id: "source", kind: "prompt", at: { x: 0, y: 160 } },
+    { id: "draft", kind: "llm", at: { x: 440, y: 0 } },
+    { id: "art", kind: "image", at: { x: 440, y: 380 } },
+  ],
+  edges: [link("source", "draft"), link("source", "art")],
+  fields: ({ t }) => ({
+    source: { text: t("workflow.template.contentRepurposePipeline.source") },
+    draft: { prompt: t("workflow.template.contentRepurposePipeline.draft") },
+    art: { media: "image", aspect: "1:1", prompt: t("workflow.template.contentRepurposePipeline.image") },
+  }),
+};
+
 type ReviewGate = { kind: "approval"; question: TextKey } | { kind: "condition"; rule: TextKey; alert: TextKey };
 
-function scheduledReview(
+function scheduledAgent(
   id: string,
   schedule: RoutineSchedule,
   title: TextKey,
   brief: TextKey,
   task: TextKey,
-  gate: ReviewGate,
+  gate?: ReviewGate,
 ): WorkflowTemplate {
+  const steps: TemplateStep[] = [
+    { id: "start", kind: "trigger", at: { x: 0, y: 40 }, schedule },
+    { id: "read", kind: "agent", at: { x: 440, y: 0 } },
+  ];
+  const edges = [link("start", "read")];
+  if (gate) {
+    steps.push({ id: "review", kind: gate.kind, at: { x: 920, y: 40 } });
+    edges.push(link("read", "review"));
+  }
+  steps.push({ id: "send", kind: "output", at: { x: gate ? 1360 : 920, y: 40 } });
+  edges.push(link(gate ? "review" : "read", "send", gate?.kind === "condition" ? "yes" : undefined));
+
   return {
     id,
     title,
     brief,
-    steps: [
-      { id: "start", kind: "trigger", at: { x: 0, y: 40 }, schedule },
-      { id: "read", kind: "agent", at: { x: 440, y: 0 } },
-      { id: "review", kind: gate.kind, at: { x: 920, y: 40 } },
-      { id: "send", kind: "output", at: { x: 1360, y: 40 } },
-    ],
-    edges: [
-      link("start", "read"),
-      link("read", "review"),
-      link("review", "send", gate.kind === "condition" ? "yes" : undefined),
-    ],
+    steps,
+    edges,
     fields: ({ t }) => {
-      const review: WfnFields = gate.kind === "approval" ? { question: t(gate.question) } : { rule: t(gate.rule) };
-      return {
+      const fields: Record<string, WfnFields> = {
         start: { trigger: "schedule" },
         read: { task: t(task) },
-        review,
-        send: { target: "notify", title: t(gate.kind === "approval" ? title : gate.alert) },
+        send: { target: "notify", title: t(gate?.kind === "condition" ? gate.alert : title) },
       };
+      if (gate) fields.review = gate.kind === "approval" ? { question: t(gate.question) } : { rule: t(gate.rule) };
+      return fields;
     },
   };
 }
@@ -188,7 +208,7 @@ export const WORKFLOW_TEMPLATES: readonly WorkflowTemplate[] = [
   WEEKLY_REPORT,
   PRICE_WATCH,
   SOCIAL_POST,
-  scheduledReview(
+  scheduledAgent(
     "leadSignalOutreach",
     { kind: "daily", time: "09:00" },
     "workflow.template.leadSignalOutreach.title",
@@ -196,7 +216,7 @@ export const WORKFLOW_TEMPLATES: readonly WorkflowTemplate[] = [
     "workflow.template.leadSignalOutreach.task",
     { kind: "approval", question: "workflow.template.leadSignalOutreach.question" },
   ),
-  scheduledReview(
+  scheduledAgent(
     "competitorMonitor",
     { kind: "weekly", weekday: 1, time: "09:00" },
     "workflow.template.competitorMonitor.title",
@@ -208,7 +228,7 @@ export const WORKFLOW_TEMPLATES: readonly WorkflowTemplate[] = [
       alert: "workflow.template.competitorMonitor.alert",
     },
   ),
-  scheduledReview(
+  scheduledAgent(
     "supportTriage",
     { kind: "daily", time: "08:30" },
     "workflow.template.supportTriage.title",
@@ -216,7 +236,7 @@ export const WORKFLOW_TEMPLATES: readonly WorkflowTemplate[] = [
     "workflow.template.supportTriage.task",
     { kind: "approval", question: "workflow.template.supportTriage.question" },
   ),
-  scheduledReview(
+  scheduledAgent(
     "spendAnomalyWatch",
     { kind: "weekly", weekday: 1, time: "10:00" },
     "workflow.template.spendAnomalyWatch.title",
@@ -228,13 +248,80 @@ export const WORKFLOW_TEMPLATES: readonly WorkflowTemplate[] = [
       alert: "workflow.template.spendAnomalyWatch.alert",
     },
   ),
-  scheduledReview(
+  scheduledAgent(
     "investorUpdateDraft",
     { kind: "weekly", weekday: 5, time: "14:00" },
     "workflow.template.investorUpdateDraft.title",
     "workflow.template.investorUpdateDraft.brief",
     "workflow.template.investorUpdateDraft.task",
     { kind: "approval", question: "workflow.template.investorUpdateDraft.question" },
+  ),
+  CONTENT_REPURPOSE_PIPELINE,
+  scheduledAgent(
+    "inboundLeadQualification",
+    { kind: "daily", time: "08:45" },
+    "workflow.template.inboundLeadQualification.title",
+    "workflow.template.inboundLeadQualification.brief",
+    "workflow.template.inboundLeadQualification.task",
+    {
+      kind: "condition",
+      rule: "workflow.template.inboundLeadQualification.rule",
+      alert: "workflow.template.inboundLeadQualification.alert",
+    },
+  ),
+  scheduledAgent(
+    "hiringSignalRadar",
+    { kind: "daily", time: "09:30" },
+    "workflow.template.hiringSignalRadar.title",
+    "workflow.template.hiringSignalRadar.brief",
+    "workflow.template.hiringSignalRadar.task",
+    { kind: "approval", question: "workflow.template.hiringSignalRadar.question" },
+  ),
+  scheduledAgent(
+    "customerHealthCheck",
+    { kind: "weekly", weekday: 2, time: "09:30" },
+    "workflow.template.customerHealthCheck.title",
+    "workflow.template.customerHealthCheck.brief",
+    "workflow.template.customerHealthCheck.task",
+    {
+      kind: "condition",
+      rule: "workflow.template.customerHealthCheck.rule",
+      alert: "workflow.template.customerHealthCheck.alert",
+    },
+  ),
+  scheduledAgent(
+    "meetingActionFollowup",
+    { kind: "daily", time: "16:00" },
+    "workflow.template.meetingActionFollowup.title",
+    "workflow.template.meetingActionFollowup.brief",
+    "workflow.template.meetingActionFollowup.task",
+    { kind: "approval", question: "workflow.template.meetingActionFollowup.question" },
+  ),
+  scheduledAgent(
+    "seoContentBrief",
+    { kind: "weekly", weekday: 1, time: "09:15" },
+    "workflow.template.seoContentBrief.title",
+    "workflow.template.seoContentBrief.brief",
+    "workflow.template.seoContentBrief.task",
+  ),
+  scheduledAgent(
+    "campaignPerformanceDigest",
+    { kind: "weekly", weekday: 1, time: "10:45" },
+    "workflow.template.campaignPerformanceDigest.title",
+    "workflow.template.campaignPerformanceDigest.brief",
+    "workflow.template.campaignPerformanceDigest.task",
+  ),
+  scheduledAgent(
+    "grantDeadlineTracker",
+    { kind: "weekly", weekday: 1, time: "11:00" },
+    "workflow.template.grantDeadlineTracker.title",
+    "workflow.template.grantDeadlineTracker.brief",
+    "workflow.template.grantDeadlineTracker.task",
+    {
+      kind: "condition",
+      rule: "workflow.template.grantDeadlineTracker.rule",
+      alert: "workflow.template.grantDeadlineTracker.alert",
+    },
   ),
 ];
 

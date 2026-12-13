@@ -8,6 +8,7 @@ import {
   type SkillCategory,
 } from "@openbot/contracts/ipc";
 import type { MarketplaceListingKind } from "@openbot/contracts/marketplace-links";
+import type { TeamBlueprint } from "@openbot/contracts/team-blueprint";
 import { errorReference } from "@openbot/user-errors";
 import { createStore, onCleanup, onSettled, untrack } from "solid-js";
 import type { MarketplaceListing } from "./marketplace-listing";
@@ -15,6 +16,7 @@ import type { MarketplaceApp, MarketplaceModel } from "./marketplace-model";
 
 export type MarketplaceView =
   | { kind: "browse" }
+  | { kind: "team"; blueprint: TeamBlueprint }
   | { kind: "agent"; listing: MarketplaceAgentSummary; detail?: MarketplaceAgentDetail | undefined }
   | { kind: "agentGroup"; category: SkillCategory }
   | { kind: "skill"; listing: MarketplaceSkillSummary }
@@ -28,14 +30,15 @@ export type SkillGroup = "yours" | SkillCategory;
 
 export type SkillSource = "verified" | "public";
 
-export type MarketplaceTab = "apps" | "agents" | "skills";
+export type MarketplaceTab = "apps" | "agents" | "teams" | "skills";
 
-export const MARKETPLACE_TABS: readonly MarketplaceTab[] = ["apps", "agents", "skills"];
+export const MARKETPLACE_TABS: readonly MarketplaceTab[] = ["apps", "agents", "teams", "skills"];
 
 export const MARKETPLACE_TAB_LABEL = {
   agents: "marketplace.tab.agents",
   apps: "marketplace.tab.apps",
   skills: "marketplace.tab.skills",
+  teams: "marketplace.tab.teams",
 } as const satisfies Record<MarketplaceTab, string>;
 
 export interface MarketplaceNavigationState {
@@ -118,7 +121,7 @@ export function createMarketplaceNavigation(): MarketplaceNavigation {
 }
 
 export function isMarketplaceTab(value: string): value is MarketplaceTab {
-  return value === "apps" || value === "agents" || value === "skills";
+  return MARKETPLACE_TABS.some((tab) => tab === value);
 }
 
 export function serverAddress(server: McpServerConfig): string {

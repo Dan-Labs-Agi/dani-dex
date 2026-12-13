@@ -75,7 +75,7 @@ function routerEntries(skills: readonly { slug: string; description: string; man
 }
 
 /** The skills that ship in the app, or the repository copy while developing. */
-function launchCatalogRoot(): string {
+export function launchCatalogRoot(): string {
   return app.isPackaged
     ? join(process.resourcesPath, "launch-catalog")
     : resolve(__dirname, "../../marketplace/production-catalog");

@@ -13,6 +13,11 @@ import type {
 } from "@openbot/contracts/ipc";
 import type { MarketplaceListingLink } from "@openbot/contracts/marketplace-links";
 import type { McpConnectFlow } from "@openbot/contracts/mcp-connect-flows";
+import type {
+  InstallTeamBlueprintInput,
+  InstallTeamBlueprintResult,
+  TeamBlueprint,
+} from "@openbot/contracts/team-blueprint";
 import type { JSX } from "@solidjs/web";
 import type { ConnectorDetail } from "../connectors/ConnectorDetailPanel";
 import type { ConnectorId } from "../connectors/connectors";
@@ -159,6 +164,9 @@ export interface MarketplaceServerSlots {
 }
 
 export interface MarketplaceModel {
+  listTeamBlueprints?: (() => Promise<TeamBlueprint[]>) | undefined;
+  installTeamBlueprint?: ((input: InstallTeamBlueprintInput) => Promise<InstallTeamBlueprintResult>) | undefined;
+
   listAgents: CatalogList<MarketplaceAgentSummary>;
   agentHomeCache?: MarketplaceHomeCache<MarketplaceAgentSummary> | undefined;
   loadAgent: (id: string) => Promise<MarketplaceAgentDetail | undefined>;

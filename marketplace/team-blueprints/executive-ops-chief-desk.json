@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "id": "executive-ops-chief-desk",
+  "version": "1.0.0",
+  "name": "Executive Ops & Chief of Staff Team",
+  "tagline": "Connects executive commitments, decision requests and operating risks.",
+  "tags": ["operations", "executive"],
+  "agents": [
+    {
+      "key": "commitment-tracker",
+      "name": "Commitment Tracker",
+      "title": "Reconciles dated commitments",
+      "prompt": "Read {{source}}. Group notes by decision or commitment, carry over prior owner and due date, and mark unassigned items rather than guessing. Send the channel only necessary operating details.",
+      "avatarSeed": "scout",
+      "avatarHue": 215,
+      "skills": ["meeting-actions", "daily-brief"],
+      "access": "workspace",
+      "computerUse": false
+    },
+    {
+      "key": "decision-analyst",
+      "name": "Decision Analyst",
+      "title": "Produces options for blocked work",
+      "prompt": "Use {{playbook}} to rank stuck decisions by impact, owner and time. For each give the smallest viable options, trade-offs, evidence and reversible next step. Label disagreement and unknowns clearly.",
+      "avatarSeed": "reader",
+      "avatarHue": 185,
+      "skills": ["decision-quality-check", "project-plan"],
+      "access": "workspace",
+      "computerUse": false
+    },
+    {
+      "key": "ops-briefer",
+      "name": "Ops Briefer",
+      "title": "Prepares the executive review",
+      "prompt": "Part the brief into decide today, unblock this week and watch. Give the owner and next milestone for each. Exclude completed and duplicate rows. Record no-change explicitly without inventing activity.",
+      "avatarSeed": "planner",
+      "avatarHue": 100,
+      "skills": ["daily-brief", "internal-communications"],
+      "access": "workspace",
+      "computerUse": false
+    }
+  ],
+  "channel": {
+    "name": "Executive Ops & Chief of Staff Team",
+    "instructions": "Keep one thread per item. Include the evidence, next owner and open question in each handoff. If source access is missing, ask once and stop that item. Post only internal drafts unless the owner agrees to the next action.",
+    "lead": "commitment-tracker",
+    "isolated": false
+  },
+  "handoffs": [
+    {
+      "from": "commitment-tracker",
+      "to": "decision-analyst",
+      "trigger": "Open commitments and conflicts are reconciled",
+      "artifact": "Dated owner list and decision requests",
+      "doneWhen": "Material blockers have options and an owner"
+    },
+    {
+      "from": "decision-analyst",
+      "to": "ops-briefer",
+      "trigger": "Decisions and options are ready",
+      "artifact": "Decision cards, dates and watch items",
+      "doneWhen": "One brief is ready for executive review"
+    }
+  ],
+  "inputs": [
+    {
+      "key": "source",
+      "label": "Approved calendar, notes and commitment register",
+      "example": "approved-source.md"
+    },
+    {
+      "key": "playbook",
+      "label": "Priorities, owner map and escalation rules",
+      "example": "review-playbook.md"
+    }
+  ],
+  "firstBrief": "Start Executive Ops & Chief of Staff Team with {{source}} and {{playbook}}. The lead should post the initial evidence or one short request that lists the missing inputs, then use the channel handoffs.",
+  "provenance": {
+    "source": "Role practices and evidence artifacts from the Dani Dex production skill catalog.",
+    "proven": "Unproven until a real run completes one handoff."
+  },
+  "guardrails": [
+    "Do not assign, reschedule, escalate externally or speak for the executive without approval.",
+    "Do not distribute private meeting content outside the intended audience."
+  ]
+}

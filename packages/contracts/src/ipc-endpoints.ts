@@ -733,6 +733,7 @@ import type {
   TeachTrace,
   TeachTraceSummary,
 } from "./teach-trace";
+import type { InstallTeamBlueprintInput, InstallTeamBlueprintResult, TeamBlueprint } from "./team-blueprint";
 import type { AgentActiveQueues } from "./team-protocol/agent-active-queues-v1";
 import type { ChannelCompactAvailability } from "./team-protocol/channel-compact-availability-v1";
 import type { WorkflowSpotInput } from "./team-protocol/workflow-presence-v1";
@@ -2113,6 +2114,10 @@ export const IPC_ENDPOINTS = {
   marketplace: {
     takePendingListing: request<undefined, MarketplaceListingLink | null>()("marketplace:take-pending-listing"),
     openListing: event<MarketplaceListingLink>()("marketplace:open-listing"),
+  },
+  teamBlueprints: {
+    listTeamBlueprints: request<undefined, TeamBlueprint[]>()("team-blueprints:list"),
+    installTeamBlueprint: request<InstallTeamBlueprintInput, InstallTeamBlueprintResult>()("team-blueprints:install"),
   },
   host: {
     getStatus: request<undefined, HostStatus>()("host:get-status"),

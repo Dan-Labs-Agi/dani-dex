@@ -379,6 +379,7 @@ import {
   decodeSubmission,
   decodeSubmissions,
 } from "./skills-decoding";
+import { decodeTeamBlueprintInstall, decodeTeamBlueprints } from "./team-blueprint-decoding";
 import {
   decodeDirectConversation,
   decodeDirectConversationPage,
@@ -1618,6 +1619,10 @@ const openbotApi: OpenBotDesktopApi = {
   marketplace: bridgeGroup(IPC_ENDPOINTS.marketplace, {
     takePendingListing: decodePendingMarketplaceListing,
     openListing: dropInvalid(decodePendingMarketplaceListing),
+  }),
+  teamBlueprints: bridgeGroup(IPC_ENDPOINTS.teamBlueprints, {
+    listTeamBlueprints: decodeTeamBlueprints,
+    installTeamBlueprint: decodeTeamBlueprintInstall,
   }),
   host: bridgeGroup(IPC_ENDPOINTS.host, {
     getStatus: decodeHostStatus,

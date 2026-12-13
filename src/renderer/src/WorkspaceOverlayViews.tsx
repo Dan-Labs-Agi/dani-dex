@@ -1,5 +1,6 @@
 import type { AddedAgent, McpSignInState, ServerSummary } from "@openbot/contracts/ipc";
 import type { MarketplaceListingLink } from "@openbot/contracts/marketplace-links";
+import type { InstallTeamBlueprintResult } from "@openbot/contracts/team-blueprint";
 import { MAC_APPS_LIMIT_CAPABILITY } from "@openbot/contracts/team-protocol/mac-apps-limit-v1";
 import type { BrowserViewRuntime } from "@openbot/ui/features/browser/BrowserLiveView";
 import type { MarketplaceAppsBlock } from "@openbot/ui/features/marketplace/marketplace-model";
@@ -59,6 +60,7 @@ export function MarketplaceOverlay(props: {
   composerAvailable: boolean;
   onOpenAgent: (agentId: string) => void;
   onAgentInstalled: (agent: AddedAgent, serverId?: string) => void | Promise<void>;
+  onTeamInstalled?: ((team: InstallTeamBlueprintResult) => void) | undefined;
   pluginSlug?: string | null | undefined;
   pluginConnect?: boolean | undefined;
   onPluginSlugConsumed: () => void;
@@ -171,6 +173,7 @@ export function MarketplaceOverlay(props: {
               : undefined
           }
           onAgentInstalled={props.onAgentInstalled}
+          onTeamInstalled={props.onTeamInstalled}
           plugins={plugins()}
           initialPluginSlug={initialPluginSlug()}
           initialPluginConnect={props.pluginConnect}

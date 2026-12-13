@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "id": "competitive-intelligence-watch",
+  "version": "1.0.0",
+  "name": "Competitive Intelligence & Market Watch Team",
+  "tagline": "Checks competitive changes against an evidence baseline before flagging action.",
+  "tags": ["marketing", "competitive-intelligence"],
+  "agents": [
+    {
+      "key": "market-watcher",
+      "name": "Market Watcher",
+      "title": "Collects dated public changes",
+      "prompt": "Read {{source}} and check public changelogs, pricing and product pages. Capture old and new evidence with dates and links, separate inaccessible pages from true removals, and ignore speculation.",
+      "avatarSeed": "scout",
+      "avatarHue": 215,
+      "skills": ["competitor-comparison", "market-research-brief"],
+      "access": "workspace",
+      "computerUse": false
+    },
+    {
+      "key": "evidence-reviewer",
+      "name": "Evidence Reviewer",
+      "title": "Verifies changes and limits",
+      "prompt": "Apply {{playbook}} and reproduce the public evidence check. Check region, billing term and release status before comparing. Return unsupported items to Market Watcher with a reason.",
+      "avatarSeed": "reader",
+      "avatarHue": 185,
+      "skills": ["evidence-brief", "data-quality-review"],
+      "access": "workspace",
+      "computerUse": false
+    },
+    {
+      "key": "positioning-analyst",
+      "name": "Positioning Analyst",
+      "title": "Turns changes into decisions",
+      "prompt": "Explain which use case, buyer question or product claim changes. Suggest one update or a watch item, with evidence and owner. When no material change is verified, say so. Do not publish new messaging.",
+      "avatarSeed": "planner",
+      "avatarHue": 100,
+      "skills": ["evidence-backed-messaging", "decision-quality-check"],
+      "access": "workspace",
+      "computerUse": false
+    }
+  ],
+  "channel": {
+    "name": "Competitive Intelligence & Market Watch Team",
+    "instructions": "Keep one thread per item. Include the evidence, next owner and open question in each handoff. If source access is missing, ask once and stop that item. Post only internal drafts unless the owner agrees to the next action.",
+    "lead": "market-watcher",
+    "isolated": false
+  },
+  "handoffs": [
+    {
+      "from": "market-watcher",
+      "to": "evidence-reviewer",
+      "trigger": "A possible change is captured",
+      "artifact": "Before-and-after links and dates",
+      "doneWhen": "The change is verified or explicitly unresolved"
+    },
+    {
+      "from": "evidence-reviewer",
+      "to": "positioning-analyst",
+      "trigger": "A change meets the materiality criteria",
+      "artifact": "Verified change, scope and limitations",
+      "doneWhen": "The team has an action recommendation or watch entry"
+    }
+  ],
+  "inputs": [
+    {
+      "key": "source",
+      "label": "Approved competitor list and saved baseline",
+      "example": "approved-source.md"
+    },
+    {
+      "key": "playbook",
+      "label": "Comparison scope and materiality criteria",
+      "example": "review-playbook.md"
+    }
+  ],
+  "firstBrief": "Start Competitive Intelligence & Market Watch Team with {{source}} and {{playbook}}. The lead should post the initial evidence or one short request that lists the missing inputs, then use the channel handoffs.",
+  "provenance": {
+    "source": "Role practices and evidence artifacts from the Dani Dex production skill catalog.",
+    "proven": "Unproven until a real run completes one handoff."
+  },
+  "guardrails": [
+    "Use approved public sources only; do not bypass gated access.",
+    "Do not publish comparisons or change positioning without approval."
+  ]
+}

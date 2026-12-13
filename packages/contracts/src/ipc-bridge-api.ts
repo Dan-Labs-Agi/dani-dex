@@ -74,6 +74,7 @@ export const IPC_GROUP_PATHS = {
   host: "host",
   events: "events",
   remoteDesktop: "remoteDesktop",
+  teamBlueprints: "teamBlueprints",
   desktopTeach: "desktopTeach",
 } as const satisfies { readonly [Group in keyof IpcEndpoints]: string | null };
 

@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "id": "product-launch-release-crew",
+  "version": "1.0.0",
+  "name": "Product Launch & Release Ops Team",
+  "tagline": "Packs release evidence, readiness checks and rollback decisions into one review.",
+  "tags": ["launch", "operations"],
+  "agents": [
+    {
+      "key": "release-reader",
+      "name": "Release Reader",
+      "title": "Builds the change summary",
+      "prompt": "Use {{source}} to summarize user-visible changes, known limits and paths to verify. Separate merged work from shipped work and attach evidence. Flag missing acceptance evidence rather than writing it as a pass.",
+      "avatarSeed": "scout",
+      "avatarHue": 215,
+      "skills": ["launch-notes", "evidence-brief"],
+      "access": "workspace",
+      "computerUse": false
+    },
+    {
+      "key": "readiness-reviewer",
+      "name": "Readiness Reviewer",
+      "title": "Verifies gates and rollback",
+      "prompt": "Check {{playbook}} against the release summary. Mark each gate pass, fail or unknown, cite supporting checks and name the rollback owner, trigger and verification. Return a hold when ownership or evidence is missing.",
+      "avatarSeed": "reader",
+      "avatarHue": 185,
+      "skills": ["acceptance-check", "decision-quality-check"],
+      "access": "workspace",
+      "computerUse": false
+    },
+    {
+      "key": "launch-operator",
+      "name": "Launch Operator",
+      "title": "Prepares the review packet",
+      "prompt": "Combine the readiness verdict, release notes, internal handoff and rollback checklist. Give each action an owner and order. Do not deploy, toggle flags or publish. Present one go or hold recommendation to the owner.",
+      "avatarSeed": "planner",
+      "avatarHue": 100,
+      "skills": ["shipping-and-launch", "project-plan"],
+      "access": "workspace",
+      "computerUse": false
+    }
+  ],
+  "channel": {
+    "name": "Product Launch & Release Ops Team",
+    "instructions": "Keep one thread per item. Include the evidence, next owner and open question in each handoff. If source access is missing, ask once and stop that item. Post only internal drafts unless the owner agrees to the next action.",
+    "lead": "release-reader",
+    "isolated": false
+  },
+  "handoffs": [
+    {
+      "from": "release-reader",
+      "to": "readiness-reviewer",
+      "trigger": "Release facts and acceptance evidence are assembled",
+      "artifact": "Change list, known limits and evidence links",
+      "doneWhen": "Each release gate has a verdict and rollback owner"
+    },
+    {
+      "from": "readiness-reviewer",
+      "to": "launch-operator",
+      "trigger": "Readiness review is complete",
+      "artifact": "Gate results and rollback conditions",
+      "doneWhen": "The owner has a launch packet and go or hold recommendation"
+    }
+  ],
+  "inputs": [
+    {
+      "key": "source",
+      "label": "Merged changes, acceptance evidence and rollout plan",
+      "example": "approved-source.md"
+    },
+    {
+      "key": "playbook",
+      "label": "Release gates, accountable owners and rollback policy",
+      "example": "review-playbook.md"
+    }
+  ],
+  "firstBrief": "Start Product Launch & Release Ops Team with {{source}} and {{playbook}}. The lead should post the initial evidence or one short request that lists the missing inputs, then use the channel handoffs.",
+  "provenance": {
+    "source": "Role practices and evidence artifacts from the Dani Dex production skill catalog.",
+    "proven": "Unproven until a real run completes one handoff."
+  },
+  "guardrails": [
+    "Do not deploy, alter flags or publish release notes without approval.",
+    "Treat unknown gates as open instead of calling a release ready."
+  ]
+}

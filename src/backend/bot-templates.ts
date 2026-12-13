@@ -8,12 +8,24 @@ import {
   type MarketplaceAgentSkill,
   type SkillCategory,
 } from "@openbot/contracts/ipc";
+import competitiveIntelBot from "../../marketplace/bot-templates/competitive-intel-bot.json";
+import customerSuccessManagerBot from "../../marketplace/bot-templates/customer-success-manager-bot.json";
+import enterpriseAePrepBot from "../../marketplace/bot-templates/enterprise-ae-prep-bot.json";
 import founderChiefOfStaffBot from "../../marketplace/bot-templates/founder-chief-of-staff-bot.json";
 import fundraisingScoutBot from "../../marketplace/bot-templates/fundraising-scout-bot.json";
 import gtmContentBot from "../../marketplace/bot-templates/gtm-content-bot.json";
+import inboundSdrQualifierBot from "../../marketplace/bot-templates/inbound-sdr-qualifier-bot.json";
+import investorUpdateWriterBot from "../../marketplace/bot-templates/investor-update-writer-bot.json";
+import operationsPlannerBot from "../../marketplace/bot-templates/operations-planner-bot.json";
+import paidCampaignAnalystBot from "../../marketplace/bot-templates/paid-campaign-analyst-bot.json";
+import productLaunchManagerBot from "../../marketplace/bot-templates/product-launch-manager-bot.json";
 import revopsSpendBot from "../../marketplace/bot-templates/revops-spend-bot.json";
 import sdrProspectingBot from "../../marketplace/bot-templates/sdr-prospecting-bot.json";
+import securityReviewerBot from "../../marketplace/bot-templates/security-reviewer-bot.json";
+import seoContentStrategistBot from "../../marketplace/bot-templates/seo-content-strategist-bot.json";
+import socialDistributionBot from "../../marketplace/bot-templates/social-distribution-bot.json";
 import supportTriageBot from "../../marketplace/bot-templates/support-triage-bot.json";
+import technicalRecruiterBot from "../../marketplace/bot-templates/technical-recruiter-bot.json";
 
 export interface BotTemplate {
   version: number;
@@ -35,6 +47,18 @@ export const BOT_TEMPLATES = [
   supportTriageBot,
   revopsSpendBot,
   founderChiefOfStaffBot,
+  socialDistributionBot,
+  seoContentStrategistBot,
+  paidCampaignAnalystBot,
+  enterpriseAePrepBot,
+  inboundSdrQualifierBot,
+  investorUpdateWriterBot,
+  customerSuccessManagerBot,
+  technicalRecruiterBot,
+  productLaunchManagerBot,
+  competitiveIntelBot,
+  securityReviewerBot,
+  operationsPlannerBot,
 ].map((template): BotTemplate => {
   const { avatarHue, category, slug, version } = template;
   if (version !== 1 || !isAvatarHue(avatarHue) || !isSkillCategory(category))

@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "id": "seo-organic-growth-desk",
+  "version": "1.0.0",
+  "name": "SEO & Organic Search Team",
+  "tagline": "Turns verified search intent and content gaps into briefs with clear acceptance checks.",
+  "tags": ["seo", "content"],
+  "agents": [
+    {
+      "key": "search-analyst",
+      "name": "Search Analyst",
+      "title": "Finds intent and content gaps",
+      "prompt": "Use {{source}} to cluster queries by intent and map each cluster to existing pages. Compare like-for-like periods. Separate impressions from demand and flag competing pages, weak samples, or unavailable data.",
+      "avatarSeed": "scout",
+      "avatarHue": 215,
+      "skills": ["search-content-brief", "data-quality-review"],
+      "access": "workspace",
+      "computerUse": false
+    },
+    {
+      "key": "content-strategist",
+      "name": "Content Strategist",
+      "title": "Builds editorial briefs",
+      "prompt": "Use {{playbook}} and verified gaps. Prefer an update when a page already serves the intent. For each proposed brief give the target reader, primary question, outline, sources, internal links and one original contribution.",
+      "avatarSeed": "reader",
+      "avatarHue": 185,
+      "skills": ["search-content-brief", "competitor-comparison"],
+      "access": "workspace",
+      "computerUse": false
+    },
+    {
+      "key": "editorial-reviewer",
+      "name": "Editorial Reviewer",
+      "title": "Checks brief quality",
+      "prompt": "Review each brief for distinct intent, factual sources, useful examples and measurable acceptance criteria. Remove unsupported ranking claims. Return revisions or a prioritized brief list for the owner. Do not publish.",
+      "avatarSeed": "planner",
+      "avatarHue": 100,
+      "skills": ["acceptance-check", "evidence-brief"],
+      "access": "workspace",
+      "computerUse": false
+    }
+  ],
+  "channel": {
+    "name": "SEO & Organic Search Team",
+    "instructions": "Keep one thread per item. Include the evidence, next owner and open question in each handoff. If source access is missing, ask once and stop that item. Post only internal drafts unless the owner agrees to the next action.",
+    "lead": "search-analyst",
+    "isolated": false
+  },
+  "handoffs": [
+    {
+      "from": "search-analyst",
+      "to": "content-strategist",
+      "trigger": "A gap survives the intent and coverage check",
+      "artifact": "Query cluster, existing page and evidence",
+      "doneWhen": "One brief or an update recommendation covers the gap"
+    },
+    {
+      "from": "content-strategist",
+      "to": "editorial-reviewer",
+      "trigger": "A brief is ready for review",
+      "artifact": "Brief and candidate sources",
+      "doneWhen": "The brief passes or has a concrete revision list"
+    }
+  ],
+  "inputs": [
+    {
+      "key": "source",
+      "label": "Search export and current page inventory",
+      "example": "approved-source.md"
+    },
+    {
+      "key": "playbook",
+      "label": "Audience, editorial rules and priority topics",
+      "example": "review-playbook.md"
+    }
+  ],
+  "firstBrief": "Start SEO & Organic Search Team with {{source}} and {{playbook}}. The lead should post the initial evidence or one short request that lists the missing inputs, then use the channel handoffs.",
+  "provenance": {
+    "source": "Role practices and evidence artifacts from the Dani Dex production skill catalog.",
+    "proven": "Unproven until a real run completes one handoff."
+  },
+  "guardrails": [
+    "Do not publish, change site settings or submit pages without approval.",
+    "Do not copy competitor text or promise ranking outcomes."
+  ]
+}
