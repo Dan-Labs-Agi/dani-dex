@@ -10,6 +10,7 @@ import { sourceText } from "@openbot/i18n/source";
 import { createOpenBotLogger, redactText, toLogValue } from "@openbot/logging";
 import { Deferred, Effect, Exit, Fiber, Scope } from "effect";
 import { configuredCliPath, resolveHermesCli } from "../../backend/process/cli";
+import { HERMES_SHARED_ROOT_ENV, hermesHome, hermesSharedRoot } from "../../backend/process/process-confinement";
 import { ProviderRuntimeFailure, runtimeIO, runtimeSync } from "./provider-runtime-effects";
 import { readLimitedBody } from "./provider-runtime-releases";
 
@@ -51,7 +52,10 @@ const EXIT_PIPE_WAIT_MS = 2_000;
 const STAGE_RECORD = "install-stage.pid";
 
 function hermesHomeDirectory(): string {
-  return process.env.HERMES_HOME?.trim() || join(homedir(), ".hermes");
+  // The app runs its own Hermes home, never the one in ~/.hermes, so the install has to land in the
+  // same home the app launches. Reading process.env.HERMES_HOME alone installed into the shared root
+  // and left the app's private home with no committed dependency environment.
+  return hermesHome(process.env, homedir());
 }
 
 function stageRecordPath(): string {
@@ -391,6 +395,10 @@ function keepTail(text: string): string {
 /** The installer's own caps size themselves from a cgroup limit, which a plain desktop machine does not have. */
 function stageEnvironment(): NodeJS.ProcessEnv {
   const env: NodeJS.ProcessEnv = { ...process.env, NO_COLOR: "1" };
+  // Install into the home the app runs, and tell Hermes where the user's own Hermes lives, so the
+  // dependency environment is committed for the install that is actually launched.
+  env.HERMES_HOME = hermesHome(process.env, homedir());
+  env[HERMES_SHARED_ROOT_ENV] = env[HERMES_SHARED_ROOT_ENV]?.trim() || hermesSharedRoot(process.env, homedir());
   if (totalmem() < LIGHT_BUILD_BELOW_BYTES) env.HERMES_WEB_BUILD_LIGHT = "1";
   return env;
 }
