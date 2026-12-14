@@ -6,6 +6,7 @@ import unittest
 from contextlib import redirect_stdout
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
+import osworld_bench
 from osworld_bench import (
     BenchError, LiveModel, MAX_CODE_LENGTH, MAX_CODE_OUTPUT, ReplayModel, action, execute_code_action,
     format_code_feedback, image_request, live_model, parse_action, parse_model_1_action, run_task, validate_action,
@@ -168,6 +169,103 @@ class AdapterTests(unittest.TestCase):
         self.assertEqual(len(observed), 4)
         image_url = request["messages"][1]["content"][1]["image_url"]["url"]
         self.assertEqual(base64.b64decode(image_url.split(",", 1)[1]), PNG)
+
+    def test_transient_endpoint_error_retries_instead_of_ending_the_arm(self):
+        observed = []
+        pauses = []
+
+        class Endpoint(BaseHTTPRequestHandler):
+            def log_message(self, *_args):
+                pass
+
+            def do_POST(self):
+                self.rfile.read(int(self.headers["Content-Length"]))
+                observed.append(self.path)
+                self.send_response(503 if len(observed) == 1 else 200)
+                self.end_headers()
+                self.wfile.write(json.dumps({
+                    "model": "test-backend",
+                    "choices": [{"message": {"content": json.dumps(action("DONE"))}}],
+                }).encode())
+
+        with ThreadingHTTPServer(("127.0.0.1", 0), Endpoint) as server:
+            thread = threading.Thread(target=server.serve_forever, daemon=True)
+            thread.start()
+            original = osworld_bench.pause
+            osworld_bench.pause = pauses.append
+            try:
+                model = LiveModel("2", f"http://127.0.0.1:{server.server_port}/v1", ("secret-token",), "alias")
+                self.assertEqual(model.predict("task", 1, "Test", PNG, []), (action("DONE"), "account-1/test-backend"))
+            finally:
+                osworld_bench.pause = original
+                server.shutdown()
+                thread.join()
+        self.assertEqual(len(observed), 2)
+        self.assertEqual(pauses, [2.0])
+        self.assertEqual(model.last_retries, 1)
+
+    def test_quota_error_still_ends_the_arm_without_retrying(self):
+        observed = []
+        pauses = []
+
+        class Endpoint(BaseHTTPRequestHandler):
+            def log_message(self, *_args):
+                pass
+
+            def do_POST(self):
+                self.rfile.read(int(self.headers["Content-Length"]))
+                observed.append(self.path)
+                self.send_response(429)
+                self.end_headers()
+                self.wfile.write(b'{"error": "usage limit"}')
+
+        with ThreadingHTTPServer(("127.0.0.1", 0), Endpoint) as server:
+            thread = threading.Thread(target=server.serve_forever, daemon=True)
+            thread.start()
+            original = osworld_bench.pause
+            osworld_bench.pause = pauses.append
+            try:
+                model = LiveModel("2", f"http://127.0.0.1:{server.server_port}/v1", ("secret-token",), "alias")
+                with self.assertRaisesRegex(BenchError, r"quota exhausted or rate limited"):
+                    model.predict("task", 1, "Test", PNG, [])
+            finally:
+                osworld_bench.pause = original
+                server.shutdown()
+                thread.join()
+        self.assertEqual(len(observed), 1)
+        self.assertEqual(pauses, [])
+
+    def test_capture_replies_writes_each_raw_reply(self):
+        import tempfile
+        from pathlib import Path
+
+        class Endpoint(BaseHTTPRequestHandler):
+            def log_message(self, *_args):
+                pass
+
+            def do_POST(self):
+                self.rfile.read(int(self.headers["Content-Length"]))
+                self.send_response(200)
+                self.end_headers()
+                self.wfile.write(json.dumps({
+                    "model": "test-backend",
+                    "choices": [{"message": {"content": json.dumps(action("DONE"))}}],
+                }).encode())
+
+        with tempfile.TemporaryDirectory() as folder:
+            capture = Path(folder) / "replies.jsonl"
+            with ThreadingHTTPServer(("127.0.0.1", 0), Endpoint) as server:
+                thread = threading.Thread(target=server.serve_forever, daemon=True)
+                thread.start()
+                try:
+                    model = LiveModel("2", f"http://127.0.0.1:{server.server_port}/v1", ("secret-token",), "alias",
+                                      capture_path=str(capture))
+                    model.predict("os/task", 1, "Test", PNG, [])
+                finally:
+                    server.shutdown()
+                    thread.join()
+            written = [json.loads(line) for line in capture.read_text().splitlines()]
+        self.assertEqual(written, [{"task": "os/task", "step": 1, "content": json.dumps(action("DONE"))}])
 
     def test_model_1_grounds_current_element_and_falls_back_to_pixels(self):
         requests = []
