@@ -1,6 +1,8 @@
 import base64
 import io
 import json
+import tempfile
+from pathlib import Path
 import threading
 import unittest
 from contextlib import redirect_stdout
@@ -101,6 +103,33 @@ class AdapterTests(unittest.TestCase):
         self.assertIn("Step 1 rejected and not executed: Use an allowed action", prompts[1])
         self.assertNotIn('"x":128', prompts[1])
         self.assertEqual([json.loads(line)["step"] for line in events.getvalue().splitlines()], list(range(1, 7)))
+
+    def test_rejected_action_feedback_names_the_accepted_actions(self):
+        class Model:
+            label = "2"
+
+            def __init__(self):
+                self.replies = [{"action_type": "rename_directory", "parameters": {"source": "a", "destination": "b"}},
+                                action("DONE")]
+                self.histories = []
+
+            def predict(self, _task, _step, _instruction, _screenshot, history, **_kwargs):
+                self.histories.append(list(history))
+                return self.replies.pop(0), None
+
+        model = Model()
+        with tempfile.TemporaryDirectory() as folder:
+            trajectory = open(Path(folder) / "trajectory.jsonl", "w", encoding="utf-8")
+            try:
+                result = run_task(FakeDesktop(), model, "os/task", {"instruction": "Rename it"}, 3, trajectory)
+            finally:
+                trajectory.close()
+        self.assertEqual(result["outcome"], "done")
+        feedback = model.histories[1][-1]
+        self.assertIn("rename_directory", feedback)
+        self.assertIn("Accepted action_type values in this run: CLICK", feedback)
+        self.assertIn("WAIT, DONE, FAIL", feedback)
+        self.assertNotIn("BASH", feedback)
 
     def test_normalizes_model_json_without_relaxing_guest_action_validation(self):
         for content in (
