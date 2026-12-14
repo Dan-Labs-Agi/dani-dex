@@ -167,6 +167,15 @@ def parse_model_1_action(content, screenshot):
     return value
 
 
+def accepted_actions(allow_code):
+    """The exact action_type values this run accepts, for feedback the model can act on."""
+    names = ["CLICK", "DOUBLE_CLICK", "RIGHT_CLICK", "MOVE_TO", "DRAG_TO", "SCROLL", "PRESS", "HOTKEY",
+             "TYPING", "WAIT", "DONE", "FAIL"]
+    if allow_code:
+        names = ["BASH", "PYTHON"] + names
+    return ", ".join(names)
+
+
 def validate_action(value, width, height, *, allow_code=False):
     if not isinstance(value, dict) or set(value) != {"action_type", "parameters"}:
         raise InvalidAction("Return one JSON object with action_type and parameters.")
@@ -202,7 +211,10 @@ def validate_action(value, width, height, *, allow_code=False):
     else:
         valid = kind in {"WAIT", "DONE", "FAIL"} and not p
     if not valid:
-        raise InvalidAction("Use an allowed action and its listed parameters. Keep coordinates inside the screenshot.")
+        raise InvalidAction(
+            "Use an allowed action and its listed parameters. Keep coordinates inside the screenshot. "
+            f"The rejected action_type was {kind!r}."
+        )
     return value
 
 
@@ -583,7 +595,10 @@ def run_task(env, model, task, spec, max_steps, trajectory, use_accessibility=Fa
             entry["status"] = "executed"
         except InvalidAction as error:
             consecutive_invalid_actions += 1
-            history.append(overlay.feedback(step, error))
+            history.append(
+                f"{overlay.feedback(step, error)} Accepted action_type values in this run: "
+                f"{accepted_actions(allow_code)}. Any other action_type is rejected and costs a step."
+            )
             entry["status"] = "invalid_action"
         except Exception:
             entry["status"] = "error"
