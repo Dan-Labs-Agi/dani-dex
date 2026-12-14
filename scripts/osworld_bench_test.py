@@ -104,6 +104,48 @@ class AdapterTests(unittest.TestCase):
         self.assertNotIn('"x":128', prompts[1])
         self.assertEqual([json.loads(line)["step"] for line in events.getvalue().splitlines()], list(range(1, 7)))
 
+    def test_model_pause_spaces_consecutive_calls(self):
+        pauses = []
+
+        class Model:
+            label = "2"
+            pause_seconds = 20.0
+            last_call_at = None
+
+            def predict(self, *_args, **_kwargs):
+                return action("WAIT"), None
+
+        class Endpoint(BaseHTTPRequestHandler):
+            def log_message(self, *_args):
+                pass
+
+            def do_POST(self):
+                self.rfile.read(int(self.headers["Content-Length"]))
+                self.send_response(200)
+                self.end_headers()
+                self.wfile.write(json.dumps({
+                    "model": "test-backend",
+                    "choices": [{"message": {"content": json.dumps(action("WAIT"))}}],
+                }).encode())
+
+        with ThreadingHTTPServer(("127.0.0.1", 0), Endpoint) as server:
+            thread = threading.Thread(target=server.serve_forever, daemon=True)
+            thread.start()
+            original = osworld_bench.pause
+            osworld_bench.pause = pauses.append
+            try:
+                model = LiveModel("2", f"http://127.0.0.1:{server.server_port}/v1", ("secret-token",), "alias",
+                                  pause_seconds=20.0)
+                model.predict("task", 1, "Test", PNG, [])
+                self.assertEqual(pauses, [])
+                model.predict("task", 2, "Test", PNG, [])
+            finally:
+                osworld_bench.pause = original
+                server.shutdown()
+                thread.join()
+        self.assertEqual(len(pauses), 1)
+        self.assertTrue(19.0 < pauses[0] <= 20.0, pauses)
+
     def test_rejected_action_feedback_names_the_accepted_actions(self):
         class Model:
             label = "2"
