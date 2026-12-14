@@ -27,6 +27,10 @@ MODEL_TIMEOUT = 55
 MODEL_1_TIMEOUT = 120
 DEFAULT_STEPS = 15
 MAX_CONSECUTIVE_INVALID_ACTIONS = 3
+# A transient endpoint error does not end an arm on its own: the step is retried with a backoff first.
+ENDPOINT_ATTEMPTS = 3
+ENDPOINT_BACKOFF_SECONDS = (2.0, 6.0)
+pause = time.sleep
 MAX_ACCESSIBILITY_TREE_LENGTH = 2_000_000
 MAX_ACCESSIBILITY_ELEMENTS = 80
 AX_STATE = "{https://accessibility.ubuntu.example.org/ns/state}"
@@ -361,9 +365,10 @@ class NoRedirect(HTTPRedirectHandler):
 
 
 class ModelUnavailable(BenchError):
-    def __init__(self, message, retryable=False):
+    def __init__(self, message, retryable=False, transient=False):
         super().__init__(message)
         self.retryable = retryable
+        self.transient = transient
 
 
 @dataclass
@@ -374,22 +379,44 @@ class LiveModel:
     model_id: str
     allow_code: bool = False
     overlay: Overlay = Overlay()
+    capture_path: str | None = None
+    last_retries: int = 0
+    last_content: str | None = None
 
     def predict(self, _task, step, instruction, screenshot, history, elements=None):
         payload = json.dumps(image_request(self.model_id, instruction, screenshot, history, elements, allow_code=self.allow_code, overlay=self.overlay)).encode()
         deadline = time.monotonic() + (MODEL_1_TIMEOUT if self.label == "1" else MODEL_TIMEOUT)
-        for index, key in enumerate(self.api_keys):
-            remaining = deadline - time.monotonic()
-            if remaining <= 0:
-                raise BenchError(f"Model {self.label} timed out; check backend availability and quota.")
-            try:
-                content, backend = self.complete(payload, key, step, index + 1, remaining)
-                if self.label == "1":
-                    return parse_model_1_action(content, screenshot), backend
-                return parse_action(content), backend
-            except ModelUnavailable as error:
-                if not error.retryable or index + 1 == len(self.api_keys):
-                    raise
+        self.last_retries = 0
+        self.last_content = None
+        unavailable = None
+        for attempt in range(1, ENDPOINT_ATTEMPTS + 1):
+            for index, key in enumerate(self.api_keys):
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
+                    raise BenchError(f"Model {self.label} timed out; check backend availability and quota.")
+                try:
+                    content, backend = self.complete(payload, key, step, index + 1, remaining)
+                    self.last_content = content
+                    if self.capture_path:
+                        with open(self.capture_path, "a", encoding="utf-8") as capture:
+                            capture.write(json.dumps({"task": _task, "step": step, "content": content}) + "\n")
+                    if self.label == "1":
+                        return parse_model_1_action(content, screenshot), backend
+                    return parse_action(content), backend
+                except ModelUnavailable as error:
+                    unavailable = error
+                    if not error.retryable:
+                        raise
+            if attempt == ENDPOINT_ATTEMPTS or not getattr(unavailable, "transient", False):
+                raise unavailable
+            wait = ENDPOINT_BACKOFF_SECONDS[min(attempt - 1, len(ENDPOINT_BACKOFF_SECONDS) - 1)]
+            self.last_retries = attempt
+            print(
+                f"Model {self.label} step {step}: transient endpoint error, retrying in {wait:g}s "
+                f"(attempt {attempt + 1} of {ENDPOINT_ATTEMPTS})",
+                flush=True,
+            )
+            pause(wait)
         raise BenchError(f"Model {self.label} has no configured client key.")
 
     def complete(self, payload, key, step, account, timeout):
@@ -412,7 +439,9 @@ class LiveModel:
                 f"endpoint returned HTTP {e.code}"
             )
             retryable = e.code in {401, 402, 403, 429} or 500 <= e.code <= 599
-            raise ModelUnavailable(f"Model {self.label} unavailable: {reason}.", retryable) from None
+            raise ModelUnavailable(
+                f"Model {self.label} unavailable: {reason}.", retryable, transient=500 <= e.code <= 599,
+            ) from None
         except TimeoutError:
             raise BenchError(f"Model {self.label} timed out; check backend availability and quota.") from None
         except URLError:
@@ -436,7 +465,7 @@ class LiveModel:
         return content, backend
 
 
-def live_model(label, env, overlay=Overlay(), *, allow_code=False):
+def live_model(label, env, overlay=Overlay(), *, allow_code=False, capture_path=None):
     if label == "1":
         key_path = Path(env.get("OSWORLD_MODEL_1_KEY_FILE", "~/.config/dani-free/api-key")).expanduser()
         try:
@@ -468,7 +497,7 @@ def live_model(label, env, overlay=Overlay(), *, allow_code=False):
         or (label == "1" and not local)
     ):
         raise BenchError(f"Model {label} URL must use a permitted endpoint without embedded credentials.")
-    return LiveModel(label, url.rstrip("/"), keys, model, allow_code=allow_code, overlay=overlay)
+    return LiveModel(label, url.rstrip("/"), keys, model, allow_code=allow_code, overlay=overlay, capture_path=capture_path)
 
 
 class ReplayModel:
@@ -560,6 +589,9 @@ def run_task(env, model, task, spec, max_steps, trajectory, use_accessibility=Fa
             entry["status"] = "error"
             raise
         finally:
+            retries = getattr(model, "last_retries", 0)
+            if retries:
+                entry["endpoint_retries"] = retries
             entry["elapsed_ms"] = round((time.monotonic() - start) * 1000)
             print(json.dumps(entry), file=trajectory, flush=True)
         if entry["status"] == "invalid_action":
@@ -668,6 +700,10 @@ def main():
     parser.add_argument("--max-steps", type=int, default=DEFAULT_STEPS)
     parser.add_argument("--screenshot-only", action="store_true", help="Run the model without accessibility grounding.")
     parser.add_argument("--code-actions", action=argparse.BooleanOptionalAction, default=True)
+    parser.add_argument(
+        "--capture-replies", type=Path,
+        help="Write each raw model reply to this JSONL file, for diagnosing a rejected action format.",
+    )
     args = parser.parse_args()
     if not 1 <= args.max_steps <= 100:
         parser.error("--max-steps must be between 1 and 100.")
@@ -675,7 +711,9 @@ def main():
         parser.error("--overlay requires --model.")
     try:
         overlay = load_overlay(args.overlay) if args.overlay else Overlay()
-        model = ReplayModel(REPLAY) if args.smoke else live_model(args.model, os.environ, overlay, allow_code=args.code_actions)
+        model = ReplayModel(REPLAY) if args.smoke else live_model(
+            args.model, os.environ, overlay, allow_code=args.code_actions, capture_path=str(args.capture_replies) if args.capture_replies else None,
+        )
         run(args, model, overlay)
     except (BenchError, OSError, ValueError) as e:
         message = str(e) if isinstance(e, (BenchError, OverlayError)) else f"Could not read the benchmark configuration ({type(e).__name__})."
