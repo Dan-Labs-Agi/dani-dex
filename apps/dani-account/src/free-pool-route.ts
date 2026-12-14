@@ -14,7 +14,7 @@ export interface FreePoolEnv extends PoolEnv {
   readonly FREE_POOL_DAILY_CAP?: string;
 }
 
-export const DEFAULT_DAILY_CAP = 300;
+const DEFAULT_DAILY_CAP = 300;
 const DEFAULT_POOL_ORDER = "freeai-1,freeai-2,freeai-3,freeai-4,freeai-5";
 
 const cooldowns = new Map<string, number>();

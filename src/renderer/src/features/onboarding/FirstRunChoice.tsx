@@ -12,8 +12,8 @@ import type { OnboardingAvatarVariant } from "./onboarding-avatars";
 
 interface FirstRunChoiceProps {
   team: readonly OnboardingAvatarVariant[];
-  account?: CentralAuthUser | null;
-  onUpdateAccountName?: (name: string) => Promise<void>;
+  account?: CentralAuthUser | null | undefined;
+  onUpdateAccountName?: ((name: string) => Promise<void>) | undefined;
   selectedTeamId: string;
   onSelectTeam: (teamId: string) => void;
   disabled: boolean;

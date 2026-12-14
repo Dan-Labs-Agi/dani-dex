@@ -51,6 +51,9 @@ export const messages = {
   "error.agent.instructionsChanged":
     "Ajan talimat dosyasını değiştirdi. Son değişikliğiniz kaydedilmedi. Lütfen tekrar yapın.",
   "error.agent.initialMessageRequired": "İlk mesaj gereklidir.",
+  "error.agent.personaProviderUnavailable":
+    "Bu personaları başlatmak için Providers'ı açın ve bir sağlayıcı kurun veya açın.",
+  "error.agent.personaHostTooOld": "Personalara göz atmak ve başlatmak için sunucuyu güncelleyin.",
   "error.agent.initialMessageTooLong": "İlk mesaj çok uzun.",
   "error.agent.setupCleanupFailed": "Ajan kurulumu başarısız oldu ve tamamlanmamış ajan kaldırılamadı.",
   "error.agent.modelUnavailable": "Seçilen ajan modeli kullanılamıyor.",

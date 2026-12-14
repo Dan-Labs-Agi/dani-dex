@@ -49,6 +49,8 @@ export const messages = {
   "error.agent.instructionsChanged":
     "에이전트가 지침 파일을 변경했습니다. 마지막 변경 사항이 저장되지 않았습니다. 다시 변경하세요.",
   "error.agent.initialMessageRequired": "첫 메시지가 필요해요.",
+  "error.agent.personaProviderUnavailable": "이 페르소나를 시작하려면 Providers를 열고 공급자를 설정하거나 켜세요.",
+  "error.agent.personaHostTooOld": "페르소나를 둘러보고 시작하려면 서버를 업데이트하세요.",
   "error.agent.initialMessageTooLong": "첫 메시지가 너무 길어요.",
   "error.agent.setupCleanupFailed": "에이전트 설정에 실패했고 불완전한 에이전트를 제거할 수 없었어요.",
   "error.agent.modelUnavailable": "선택한 에이전트 모델을 사용할 수 없어요.",

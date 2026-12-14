@@ -119,8 +119,3 @@ export async function verifyGoogleIdTokenProfile(token: string, clientIds: strin
   if (typeof email !== "string" || !verified) throw new GoogleIdTokenError("google_email_unverified");
   return { email, profile: extractGoogleLoginProfile(claims, email) };
 }
-
-export async function verifyGoogleIdToken(token: string, clientIds: string[]): Promise<string> {
-  const verified = await verifyGoogleIdTokenProfile(token, clientIds);
-  return verified.email;
-}

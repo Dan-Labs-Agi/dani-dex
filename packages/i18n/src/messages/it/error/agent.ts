@@ -52,6 +52,9 @@ export const messages = {
   "error.agent.instructionsChanged":
     "L'agente ha modificato il file delle istruzioni. L'ultima modifica non è stata salvata. Ripetila.",
   "error.agent.initialMessageRequired": "Serve il messaggio iniziale.",
+  "error.agent.personaProviderUnavailable":
+    "Per avviare questa persona, apri Providers e configura o attiva un provider.",
+  "error.agent.personaHostTooOld": "Aggiorna il server per sfogliare e avviare le persona.",
   "error.agent.initialMessageTooLong": "Il messaggio iniziale è troppo lungo.",
   "error.agent.setupCleanupFailed":
     "La configurazione dell'agente non è riuscita e non è stato possibile rimuovere l'agente incompleto.",

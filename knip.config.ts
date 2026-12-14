@@ -23,6 +23,7 @@ const config: KnipConfig = {
   },
   ignoreBinaries: [
     "xterm",
+    "xmessage",
     "ssh-keygen",
     "openssl",
     "ssh-keyscan",
