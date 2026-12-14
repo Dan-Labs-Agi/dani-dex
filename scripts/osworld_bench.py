@@ -392,8 +392,10 @@ class LiveModel:
     allow_code: bool = False
     overlay: Overlay = Overlay()
     capture_path: str | None = None
+    pause_seconds: float = 0.0
     last_retries: int = 0
     last_content: str | None = None
+    last_call_at: float | None = None
 
     def predict(self, _task, step, instruction, screenshot, history, elements=None):
         payload = json.dumps(image_request(self.model_id, instruction, screenshot, history, elements, allow_code=self.allow_code, overlay=self.overlay)).encode()
@@ -401,6 +403,10 @@ class LiveModel:
         self.last_retries = 0
         self.last_content = None
         unavailable = None
+        if self.pause_seconds and self.last_call_at is not None:
+            wait = self.pause_seconds - (time.monotonic() - self.last_call_at)
+            if wait > 0:
+                pause(wait)
         for attempt in range(1, ENDPOINT_ATTEMPTS + 1):
             for index, key in enumerate(self.api_keys):
                 remaining = deadline - time.monotonic()
@@ -408,6 +414,7 @@ class LiveModel:
                     raise BenchError(f"Model {self.label} timed out; check backend availability and quota.")
                 try:
                     content, backend = self.complete(payload, key, step, index + 1, remaining)
+                    self.last_call_at = time.monotonic()
                     self.last_content = content
                     if self.capture_path:
                         with open(self.capture_path, "a", encoding="utf-8") as capture:
@@ -477,7 +484,7 @@ class LiveModel:
         return content, backend
 
 
-def live_model(label, env, overlay=Overlay(), *, allow_code=False, capture_path=None):
+def live_model(label, env, overlay=Overlay(), *, allow_code=False, capture_path=None, pause_seconds=0.0):
     if label == "1":
         key_path = Path(env.get("OSWORLD_MODEL_1_KEY_FILE", "~/.config/dani-free/api-key")).expanduser()
         try:
@@ -509,7 +516,10 @@ def live_model(label, env, overlay=Overlay(), *, allow_code=False, capture_path=
         or (label == "1" and not local)
     ):
         raise BenchError(f"Model {label} URL must use a permitted endpoint without embedded credentials.")
-    return LiveModel(label, url.rstrip("/"), keys, model, allow_code=allow_code, overlay=overlay, capture_path=capture_path)
+    return LiveModel(
+        label, url.rstrip("/"), keys, model, allow_code=allow_code, overlay=overlay,
+        capture_path=capture_path, pause_seconds=pause_seconds,
+    )
 
 
 class ReplayModel:
@@ -716,18 +726,26 @@ def main():
     parser.add_argument("--screenshot-only", action="store_true", help="Run the model without accessibility grounding.")
     parser.add_argument("--code-actions", action=argparse.BooleanOptionalAction, default=True)
     parser.add_argument(
+        "--model-pause", type=float, default=0.0, metavar="SECONDS",
+        help="Wait at least this long between model calls, for endpoints that rate-limit a burst.",
+    )
+    parser.add_argument(
         "--capture-replies", type=Path,
         help="Write each raw model reply to this JSONL file, for diagnosing a rejected action format.",
     )
     args = parser.parse_args()
     if not 1 <= args.max_steps <= 100:
         parser.error("--max-steps must be between 1 and 100.")
+    if not 0 <= args.model_pause <= 120:
+        parser.error("--model-pause must be between 0 and 120 seconds.")
     if args.smoke and args.overlay:
         parser.error("--overlay requires --model.")
     try:
         overlay = load_overlay(args.overlay) if args.overlay else Overlay()
         model = ReplayModel(REPLAY) if args.smoke else live_model(
-            args.model, os.environ, overlay, allow_code=args.code_actions, capture_path=str(args.capture_replies) if args.capture_replies else None,
+            args.model, os.environ, overlay, allow_code=args.code_actions,
+            capture_path=str(args.capture_replies) if args.capture_replies else None,
+            pause_seconds=args.model_pause,
         )
         run(args, model, overlay)
     except (BenchError, OSError, ValueError) as e:
