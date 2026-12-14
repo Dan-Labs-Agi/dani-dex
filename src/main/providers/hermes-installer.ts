@@ -52,10 +52,7 @@ const EXIT_PIPE_WAIT_MS = 2_000;
 const STAGE_RECORD = "install-stage.pid";
 
 function hermesHomeDirectory(): string {
-  // The app runs its own Hermes home, never the one in ~/.hermes, so the install has to land in the
-  // same home the app launches. Reading process.env.HERMES_HOME alone installed into the shared root
-  // and left the app's private home with no committed dependency environment.
-  return hermesHome(process.env, homedir());
+  return process.env.HERMES_HOME?.trim() || join(homedir(), ".hermes");
 }
 
 function stageRecordPath(): string {
@@ -283,6 +280,7 @@ export class HermesInstaller extends EventEmitter<{ status: [] }> {
         this.#set({ phase: "downloading", progress, message: null, version: null });
       }
       yield* forgetRunningStage();
+      yield* commitDependencyEnvironment();
     });
   }
 
@@ -395,13 +393,49 @@ function keepTail(text: string): string {
 /** The installer's own caps size themselves from a cgroup limit, which a plain desktop machine does not have. */
 function stageEnvironment(): NodeJS.ProcessEnv {
   const env: NodeJS.ProcessEnv = { ...process.env, NO_COLOR: "1" };
-  // Install into the home the app runs, and tell Hermes where the user's own Hermes lives, so the
-  // dependency environment is committed for the install that is actually launched.
-  env.HERMES_HOME = hermesHome(process.env, homedir());
-  env[HERMES_SHARED_ROOT_ENV] = env[HERMES_SHARED_ROOT_ENV]?.trim() || hermesSharedRoot(process.env, homedir());
   if (totalmem() < LIGHT_BUILD_BELOW_BYTES) env.HERMES_WEB_BUILD_LIGHT = "1";
   return env;
 }
+
+/**
+ * The app launches Hermes from its own home and points DANI_HERMES_ROOT at the user's Hermes for the
+ * checkout, so the stages above install the checkout once but leave the app's home with no committed
+ * dependency environment. Every launch then fails with "no dependency environment is committed for this
+ * install". Commit it here, against the home the app runs, so a fresh install starts without a repair step.
+ */
+const commitDependencyEnvironment = Effect.fn("HermesInstaller.commitDependencyEnvironment")(function* () {
+  const privateHome = hermesHome(process.env, homedir());
+  const sharedRoot = hermesSharedRoot(process.env, homedir());
+  if (privateHome === sharedRoot) return;
+  const env: NodeJS.ProcessEnv = {
+    ...process.env,
+    NO_COLOR: "1",
+    HERMES_HOME: privateHome,
+    [HERMES_SHARED_ROOT_ENV]: sharedRoot,
+    PATH: `${join(homedir(), ".local", "bin")}:${process.env.PATH ?? ""}`,
+  };
+  yield* Effect.promise(
+    () =>
+      new Promise<void>((resolve) => {
+        const child = spawn("bash", ["-lc", "hermes pm repair"], { env, stdio: ["ignore", "pipe", "pipe"] });
+        let output = "";
+        const keep = (chunk: string) => {
+          output = keepTail(output + chunk);
+        };
+        child.stdout?.setEncoding("utf8").on("data", keep);
+        child.stderr?.setEncoding("utf8").on("data", keep);
+        child.once("error", (error) => {
+          logger.warn("The Dani dependency environment was not committed.", toLogValue(error));
+          resolve();
+        });
+        child.once("close", (code) => {
+          if (code === 0) logger.info("Committed the Dani dependency environment.", { home: privateHome });
+          else logger.warn("The Dani dependency environment was not committed.", { code, output: forLog(output) });
+          resolve();
+        });
+      }),
+  );
+});
 
 const runStage = Effect.fn("HermesInstaller.runStage")(function* (script: string, stage: Stage) {
   const closed = Deferred.makeUnsafe<number | null>();
