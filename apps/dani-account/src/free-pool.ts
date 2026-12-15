@@ -109,14 +109,6 @@ export function poolMembers(env: PoolEnv): PoolMember[] {
   return [...ranked, ...rest];
 }
 
-function poolReadiness(env: PoolEnv): { routes: number; freeaiAccounts: number } {
-  const members = poolMembers(env);
-  return {
-    routes: members.length,
-    freeaiAccounts: members.filter((member) => member.id.startsWith("freeai-")).length,
-  };
-}
-
 type AdvanceKind = CooldownKind | "aborted" | "client";
 
 interface PoolAttempt {

@@ -39,9 +39,15 @@ function keyStore(): AgentMailKeyStore {
   };
 }
 
-async function call(tool: string, args: unknown, keys = keyStore()) {
-  const result = await Effect.runPromise(runAgentMailTool(tool as never, args, "agent-1", keys));
-  return { success: result.success, text: result.contentItems[0]?.text ?? "", parsed: JSON.parse(result.contentItems[0]?.text ?? "{}") };
+type AgentMailTool = Parameters<typeof runAgentMailTool>[0];
+
+async function call(tool: AgentMailTool, args: unknown, keys = keyStore()) {
+  const result = await Effect.runPromise(runAgentMailTool(tool, args, "agent-1", keys));
+  return {
+    success: result.success,
+    text: result.contentItems[0]?.text ?? "",
+    parsed: JSON.parse(result.contentItems[0]?.text ?? "{}"),
+  };
 }
 
 beforeEach(() => {
@@ -147,12 +153,15 @@ describe("agentmail_signup guards", () => {
   it("explains an address that is already bound instead of surfacing the raw error", async () => {
     const keys = keyStore();
     const original = globalThis.fetch;
-    vi.stubGlobal("fetch", async (input: unknown, init?: RequestInit) => {
+    vi.stubGlobal("fetch", async (input: RequestInfo | URL, init?: RequestInit) => {
       const url = String(input);
       calls.push({ url, method: init?.method ?? "GET", body: init?.body ? JSON.parse(String(init.body)) : undefined });
       if (url.endsWith("/v0/agent/sign-up"))
-        return reply({ name: "AlreadyExistsError", code: "already_exists", message: "Organization already exists" }, 403);
-      return original(input as never, init);
+        return reply(
+          { name: "AlreadyExistsError", code: "already_exists", message: "Organization already exists" },
+          403,
+        );
+      return original(input, init);
     });
 
     const result = await call(AGENTMAIL_SIGNUP_TOOL, { humanEmail: HUMAN }, keys);

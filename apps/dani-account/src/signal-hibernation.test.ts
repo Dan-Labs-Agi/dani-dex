@@ -1,4 +1,5 @@
 import { webcrypto } from "node:crypto";
+import { type DynamicRecord, isDynamicRecord } from "@openbot/contracts/runtime-values";
 import { build } from "esbuild";
 import { convertV4MiniflareOptions, Miniflare } from "miniflare";
 import { afterAll, beforeAll, expect, it } from "vitest";
@@ -13,7 +14,7 @@ let privateJwk: JsonWebKey;
 
 const b64u = (bytes: Uint8Array) => Buffer.from(bytes).toString("base64url");
 
-async function ticket(claims: Record<string, unknown>): Promise<string> {
+async function ticket(claims: DynamicRecord): Promise<string> {
   const key = await webcrypto.subtle.importKey("jwk", privateJwk, { name: "ECDSA", namedCurve: "P-256" }, false, [
     "sign",
   ]);
@@ -29,7 +30,11 @@ async function ticket(claims: Record<string, unknown>): Promise<string> {
       }),
     ),
   );
-  const sig = await webcrypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, key, new TextEncoder().encode(`${head}.${body}`));
+  const sig = await webcrypto.subtle.sign(
+    { name: "ECDSA", hash: "SHA-256" },
+    key,
+    new TextEncoder().encode(`${head}.${body}`),
+  );
   return `${head}.${body}.${b64u(new Uint8Array(sig))}`;
 }
 
@@ -38,6 +43,15 @@ function frames(socket: WebSocket): unknown[] {
   socket.addEventListener("message", (message) => seen.push(JSON.parse(String(message.data))));
   return seen;
 }
+
+/** A frame the room sent, found by its type and optionally by the connection id it names. */
+const frame = (seen: unknown[], type: string, connectionId?: string) =>
+  seen.find(
+    (entry) =>
+      isDynamicRecord(entry) &&
+      entry.type === type &&
+      (connectionId === undefined || entry.connectionId === connectionId),
+  );
 
 async function waitFor<T>(read: () => T | undefined, what: string): Promise<T> {
   for (let i = 0; i < 200; i += 1) {
@@ -94,39 +108,39 @@ it("keeps the host across a client disconnect and reconnect", async () => {
   const hostToken = await ticket({ role: "host", hostId: "h1", userId: "u1", authEpoch: 1 });
   const host = await open("host=h1");
   host.socket.send(JSON.stringify({ type: "hello", version: 1, peer: "host", token: hostToken }));
-  expect(await waitFor(() => host.seen.find((f: any) => f.type === "ready"), "host ready")).toMatchObject({
+  expect(await waitFor(() => frame(host.seen, "ready"), "host ready")).toMatchObject({
     type: "ready",
   });
 
   const first = await open("host=h1");
   const firstToken = await ticket({ role: "client", cid: "c1", userId: "u1", sessionId: "s1" });
   first.socket.send(JSON.stringify({ type: "hello", version: 1, peer: "client", token: firstToken }));
-  expect(await waitFor(() => first.seen.find((f: any) => f.type === "ready"), "first client ready")).toMatchObject({
+  expect(await waitFor(() => frame(first.seen, "ready"), "first client ready")).toMatchObject({
     type: "ready",
     connectionId: "c1",
   });
-  expect(
-    await waitFor(() => host.seen.find((f: any) => f.type === "peer-ready" && f.connectionId === "c1"), "peer-ready"),
-  ).toMatchObject({ type: "peer-ready", connectionId: "c1" });
+  expect(await waitFor(() => frame(host.seen, "peer-ready", "c1"), "peer-ready")).toMatchObject({
+    type: "peer-ready",
+    connectionId: "c1",
+  });
 
   first.socket.close(1000, "gone");
-  expect(
-    await waitFor(() => host.seen.find((f: any) => f.type === "disconnect" && f.connectionId === "c1"), "disconnect"),
-  ).toMatchObject({ type: "disconnect", connectionId: "c1" });
+  expect(await waitFor(() => frame(host.seen, "disconnect", "c1"), "disconnect")).toMatchObject({
+    type: "disconnect",
+    connectionId: "c1",
+  });
 
   const second = await open("host=h1");
   const secondToken = await ticket({ role: "client", cid: "c2", userId: "u1", sessionId: "s1" });
   second.socket.send(JSON.stringify({ type: "hello", version: 1, peer: "client", token: secondToken }));
-  expect(await waitFor(() => second.seen.find((f: any) => f.type === "ready"), "second client ready")).toMatchObject({
+  expect(await waitFor(() => frame(second.seen, "ready"), "second client ready")).toMatchObject({
     type: "ready",
     connectionId: "c2",
   });
-  expect(
-    await waitFor(
-      () => host.seen.find((f: any) => f.type === "peer-ready" && f.connectionId === "c2"),
-      "peer-ready after reconnect",
-    ),
-  ).toMatchObject({ type: "peer-ready", connectionId: "c2" });
+  expect(await waitFor(() => frame(host.seen, "peer-ready", "c2"), "peer-ready after reconnect")).toMatchObject({
+    type: "peer-ready",
+    connectionId: "c2",
+  });
 
   // The host is the socket it always was: a reconnecting client must not displace it.
   expect(host.socket.readyState).toBe(1);

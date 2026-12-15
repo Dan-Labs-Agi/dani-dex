@@ -1,13 +1,20 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { FLAG_REGION, flagAsset } from "../../../../../packages/ui/src/features/account/language-flag";
+import {
+  FLAG_REGION,
+  type FlagLanguage,
+  flagAsset,
+} from "../../../../../packages/ui/src/features/account/language-flag";
 
 const FLAGS = join(process.cwd(), "src", "renderer", "public", "flags");
 
+const isLanguage = (value: string): value is FlagLanguage => value in FLAG_REGION;
+const languages = (): FlagLanguage[] => Object.keys(FLAG_REGION).filter(isLanguage);
+
 describe("the flag beside a language name", () => {
   it("is a shipped file for every language, not a glyph the system has to have", () => {
-    for (const id of Object.keys(FLAG_REGION) as Array<keyof typeof FLAG_REGION>) {
+    for (const id of languages()) {
       const path = flagAsset(id, "en-US");
       expect(path).toMatch(/^\/flags\/[a-z]{2}\.svg$/u);
       expect(() => readFileSync(join(FLAGS, `${path.split("/").pop()}`), "utf8")).not.toThrow();
@@ -15,7 +22,7 @@ describe("the flag beside a language name", () => {
   });
 
   it("never asks the system for an emoji font", () => {
-    for (const id of Object.keys(FLAG_REGION) as Array<keyof typeof FLAG_REGION>) {
+    for (const id of languages()) {
       const asset = flagAsset(id, "en-US");
       expect(asset).not.toContain("data:");
       expect(asset).not.toMatch(/[\u{1F1E6}-\u{1F1FF}]/u);

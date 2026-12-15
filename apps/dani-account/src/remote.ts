@@ -580,7 +580,6 @@ export async function handleRemote(
 }
 
 // ---- Signal relay: one Durable Object per host ----
-type Peer = { ws: WebSocket; connectionId: string | null; claims: Record<string, any> };
 type SocketState =
   | { role: "unauthenticated"; url: string }
   | { role: "ingress"; hostId: string; epoch: number; teams: unknown[] }
@@ -785,7 +784,9 @@ export class SignalRoom {
           type: "ready",
           version: 1,
           connectionId: state.role === "client" ? state.cid : null,
-          resumeToken: (await signJwt(this.env, { ...state.claims, cid: state.role === "client" ? state.cid : null }, 600)).jwt,
+          resumeToken: (
+            await signJwt(this.env, { ...state.claims, cid: state.role === "client" ? state.cid : null }, 600)
+          ).jwt,
           iceServers: await turnIceServers(this.env),
         }),
       );
