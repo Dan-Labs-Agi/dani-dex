@@ -132,6 +132,22 @@ def parse_action(content):
     return value
 
 
+def parse_trailing_action(content):
+    """Read the one JSON object at the end of a reply that also carries prose.
+
+    The model often narrates the step and then sends the action, which is a single unambiguous
+    object at the end. Anything that is not one parseable action object still returns None.
+    """
+    if not isinstance(content, str):
+        return None
+    ends = [match.start() for match in re.finditer(r"\{", content)]
+    for start in reversed(ends[-4:]):
+        candidate = parse_action(content[start:])
+        if isinstance(candidate, dict) and isinstance(candidate.get("action_type"), str):
+            return candidate
+    return None
+
+
 def parse_model_1_action(content, screenshot):
     value = parse_action(content)
     if value is None and isinstance(content, str):
@@ -421,7 +437,7 @@ class LiveModel:
                             capture.write(json.dumps({"task": _task, "step": step, "content": content}) + "\n")
                     if self.label == "1":
                         return parse_model_1_action(content, screenshot), backend
-                    return parse_action(content), backend
+                    return parse_action(content) or parse_trailing_action(content), backend
                 except ModelUnavailable as error:
                     unavailable = error
                     if not error.retryable:
