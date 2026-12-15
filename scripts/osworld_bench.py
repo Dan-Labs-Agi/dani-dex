@@ -140,11 +140,31 @@ def parse_trailing_action(content):
     """
     if not isinstance(content, str):
         return None
-    ends = [match.start() for match in re.finditer(r"\{", content)]
-    for start in reversed(ends[-4:]):
-        candidate = parse_action(content[start:])
-        if isinstance(candidate, dict) and isinstance(candidate.get("action_type"), str):
-            return candidate
+    for match in reversed(list(re.finditer(r'\{\s*"action_type"', content))):
+        start = match.start()
+        depth = 0
+        in_string = False
+        escaped = False
+        for index in range(start, len(content)):
+            character = content[index]
+            if in_string:
+                if escaped:
+                    escaped = False
+                elif character == "\\":
+                    escaped = True
+                elif character == '"':
+                    in_string = False
+            elif character == '"':
+                in_string = True
+            elif character == "{":
+                depth += 1
+            elif character == "}":
+                depth -= 1
+                if depth == 0:
+                    candidate = parse_action(content[start:index + 1])
+                    if isinstance(candidate, dict) and isinstance(candidate.get("action_type"), str):
+                        return candidate
+                    break
     return None
 
 
