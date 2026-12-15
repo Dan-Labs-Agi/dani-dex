@@ -50,6 +50,9 @@ export const messages = {
   "error.agent.instructionsChanged":
     "Agent zmienił plik instrukcji. Twoja ostatnia zmiana nie została zapisana. Wprowadź ją ponownie.",
   "error.agent.initialMessageRequired": "Wymagana jest wiadomość początkowa.",
+  "error.agent.personaProviderUnavailable":
+    "Aby uruchomić tę personę, otwórz Providers i skonfiguruj lub włącz dostawcę.",
+  "error.agent.personaHostTooOld": "Zaktualizuj serwer, aby przeglądać persony i je uruchamiać.",
   "error.agent.initialMessageTooLong": "Wiadomość początkowa jest za długa.",
   "error.agent.setupCleanupFailed": "Konfiguracja agenta nie powiodła się i nie udało się usunąć niepełnego agenta.",
   "error.agent.modelUnavailable": "Wybrany model agenta jest niedostępny.",

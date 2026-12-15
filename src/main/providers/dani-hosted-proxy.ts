@@ -123,6 +123,9 @@ const MAX_DESKTOP_DESCRIPTION_CHARS = 256;
  * this with it.
  */
 const ATTEMPT_MS = HOSTED_ATTEMPT_MS;
+/** A 429 or a 503 is congestion, not an answer. Retry before telling the caller the model is unavailable. */
+const ROUTE_ATTEMPTS = 3;
+const ROUTE_BACKOFF_MS = [1_000, 3_000] as const;
 
 /** A tool call on the wire: the model's own id, name and JSON arguments. */
 interface HostedToolCall {
@@ -591,7 +594,27 @@ export async function askHostedFreeChat(
     body.tools = tools;
     if (toolChoice !== undefined) body.tool_choice = toolChoice;
   }
-  const send = options.fetchImpl ?? fetch;
+  const rawSend = options.fetchImpl ?? fetch;
+  // The hosted routes answer 429 when the free pool is spent and 503 when it is busy. One refusal used to
+  // end the whole turn, so a busy minute read as "the model is broken". Retry the same route first, then
+  // let the caller fall back to the next route.
+  const backoff = options.fetchImpl ? [0, 0] : ROUTE_BACKOFF_MS;
+  let routeAttempts = 1;
+  const pause = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+  const send: typeof rawSend = async (input, init) => {
+    let response = await rawSend(input, init);
+    for (let attempt = 1; attempt < ROUTE_ATTEMPTS && (response.status === 429 || response.status >= 500); attempt += 1) {
+      routeAttempts += 1;
+      logger.warn("The model route is busy; retrying the same route.", {
+        status: response.status,
+        attempt,
+        attempts: ROUTE_ATTEMPTS,
+      });
+      await pause(backoff[Math.min(attempt - 1, backoff.length - 1)] ?? 0);
+      response = await rawSend(input, init);
+    }
+    return response;
+  };
   try {
     const cloud = options.cloud === true || isCloudModel(options.model);
     const url = options.url ?? (cloud ? hostedCloudUrl() : HOSTED_FREE_CHAT_URL);
@@ -616,6 +639,10 @@ export async function askHostedFreeChat(
       // second became a 120 second stall.
       if (response.status >= 400 && response.status < 500 && response.status !== 429)
         return { refused: response.status };
+      logger.warn("The model route stayed busy after its retries.", {
+        route: cloud ? "cloud" : "free",
+        attempts: routeAttempts,
+      });
       return { busy: true };
     }
     const answer = await response.json();
@@ -636,7 +663,17 @@ export async function askHostedFreeChat(
         : typeof message?.content === "string"
           ? message.content
           : undefined;
-    return typeof text === "string" && text.trim() ? { text: text.trim() } : { busy: true };
+    if (typeof text === "string" && text.trim()) {
+      // Which route answered, and after how many attempts, so a run log says where an answer came from
+      // instead of leaving it to guesswork when one route is congested.
+      logger.info("A model route answered.", { route: cloud ? "cloud" : "free", attempts: routeAttempts });
+      return { text: text.trim() };
+    }
+    logger.warn("The model route answered with nothing usable after its retries.", {
+      route: cloud ? "cloud" : "free",
+      attempts: routeAttempts,
+    });
+    return { busy: true };
   } catch (error) {
     logger.warn("The hosted free chat could not be reached.", { error: String(error) });
     return { busy: true };
@@ -740,12 +777,20 @@ export async function startDaniHostedProxy(
       // id always goes to the free backend: the cloud pool has no route there.
       const cloud = mapped === undefined && (isCloudModel(asked) || request.headers[CLOUD_SOURCE_HEADER] !== undefined);
       const upstream = mapped ?? (cloud && asked !== undefined ? asked : undefined);
-      const result = await askHostedFreeChat(record.messages, {
-        ...options,
-        cloud,
-        ...(upstream ? { model: upstream } : {}),
-        ...(tools ? { tools, system: hostedSystemPrompt(record.messages), toolChoice: record.tool_choice } : {}),
-      });
+      const ask = (useCloud: boolean) =>
+        askHostedFreeChat(record.messages, {
+          ...options,
+          cloud: useCloud,
+          ...(upstream ? { model: upstream } : {}),
+          ...(tools ? { tools, system: hostedSystemPrompt(record.messages), toolChoice: record.tool_choice } : {}),
+        });
+      let result = await ask(cloud);
+      // One route refusing is not the model being unavailable. When the request did not pin a route, try the
+      // other pool once before the caller is told the model is busy.
+      if ("busy" in result && options.url === undefined) {
+        logger.warn("The model route stayed busy; trying the other pool.", { from: cloud ? "cloud" : "free" });
+        result = await ask(!cloud);
+      }
       if ("signedOut" in result) {
         answered(401, "signed out");
         reply(401, { error: { message: "Sign in to dani-dex to use this model." } });

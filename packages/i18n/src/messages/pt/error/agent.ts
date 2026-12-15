@@ -52,6 +52,9 @@ export const messages = {
   "error.agent.instructionsChanged":
     "O agente alterou o arquivo de instruções. Sua última alteração não foi salva. Faça-a novamente.",
   "error.agent.initialMessageRequired": "É necessário informar uma mensagem inicial.",
+  "error.agent.personaProviderUnavailable":
+    "Para iniciar esta persona, abra Providers e configure ou ative um provedor.",
+  "error.agent.personaHostTooOld": "Atualize o servidor para navegar e iniciar personas.",
   "error.agent.initialMessageTooLong": "A mensagem inicial é muito longa.",
   "error.agent.setupCleanupFailed": "A configuração do agente falhou e não foi possível remover o agente incompleto.",
   "error.agent.modelUnavailable": "O modelo selecionado para o agente está indisponível.",

@@ -123,8 +123,17 @@
 }
 
 .language-wheel-flag {
-  scale: 0.9;
-  letter-spacing: 0;
+  display: inline-flex;
+  width: 20px;
+  height: 13px;
+  flex: none;
+}
+
+.language-wheel-flag img {
+  width: 20px;
+  height: 13px;
+  border-radius: var(--openbot-radius-xs);
+  object-fit: cover;
 }
 
 .language-wheel-continue {

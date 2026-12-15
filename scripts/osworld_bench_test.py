@@ -11,7 +11,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import osworld_bench
 from osworld_bench import (
     BenchError, LiveModel, MAX_CODE_LENGTH, MAX_CODE_OUTPUT, ReplayModel, action, execute_code_action,
-    format_code_feedback, image_request, live_model, parse_action, parse_model_1_action, run_task, validate_action,
+    format_code_feedback, image_request, live_model, parse_action, parse_model_1_action, parse_trailing_action,
+    run_task, validate_action,
 )
 
 PNG = b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x80\x00\x00\x00\x80"
@@ -63,7 +64,7 @@ class AdapterTests(unittest.TestCase):
         events = io.StringIO()
         with redirect_stdout(io.StringIO()):
             result = run_task(env, replay, "task", {"instruction": "Press Enter."}, 3, events)
-        self.assertEqual(result, {"task": "task", "score": 0.25, "steps": 2, "outcome": "done"})
+        self.assertEqual({key: result[key] for key in ("task", "score", "steps", "outcome")}, {"task": "task", "score": 0.25, "steps": 2, "outcome": "done"})
         self.assertEqual(env.actions, [action("PRESS", key="enter"), action("DONE")])
         rows = [json.loads(line) for line in events.getvalue().splitlines()]
         self.assertEqual([row["model"] for row in rows], ["smoke", "smoke"])
@@ -75,7 +76,7 @@ class AdapterTests(unittest.TestCase):
         replay = ReplayModel({"task": [action("NOT_AN_ACTION")] * 3 + [action("DONE")]})
         with redirect_stdout(io.StringIO()):
             result = run_task(env, replay, "task", {"instruction": "Press Enter."}, 4, events)
-        self.assertEqual(result, {"task": "task", "score": 0.25, "steps": 3, "outcome": "invalid_action"})
+        self.assertEqual({key: result[key] for key in ("task", "score", "steps", "outcome")}, {"task": "task", "score": 0.25, "steps": 3, "outcome": "invalid_action"})
         self.assertEqual(env.actions, [])
         self.assertEqual([json.loads(line)["status"] for line in events.getvalue().splitlines()], ["invalid_action"] * 3)
 
@@ -97,12 +98,249 @@ class AdapterTests(unittest.TestCase):
         events = io.StringIO()
         model = FeedbackModel({"task": [bad, bad, press, bad, bad, done]})
         with redirect_stdout(io.StringIO()):
-            result = run_task(env, model, "task", {"instruction": "Press Enter."}, 6, events)
-        self.assertEqual(result, {"task": "task", "score": 0.25, "steps": 6, "outcome": "done"})
+            result = self.run_without_proof_gate(env, model, "task", {"instruction": "Press Enter."}, 6, events)
+        self.assertEqual({key: result[key] for key in ("task", "score", "steps", "outcome")}, {"task": "task", "score": 0.25, "steps": 6, "outcome": "done"})
         self.assertEqual(env.actions, [press, done])
         self.assertIn("Step 1 rejected and not executed: Use an allowed action", prompts[1])
         self.assertNotIn('"x":128', prompts[1])
         self.assertEqual([json.loads(line)["step"] for line in events.getvalue().splitlines()], list(range(1, 7)))
+
+    def test_action_after_prose_is_read_but_prose_alone_is_not(self):
+        prose_then_action = (
+            'Enabling automatic screen lock - checking the session first.'
+            '{"action_type": "BASH", "parameters": {"command": "gsettings get org.gnome.desktop.session idle-delay"}}'
+        )
+        self.assertEqual(
+            parse_trailing_action(prose_then_action),
+            action("BASH", command="gsettings get org.gnome.desktop.session idle-delay"),
+        )
+        self.assertIsNone(parse_trailing_action("Open Files and rename the folder."))
+        self.assertIsNone(parse_trailing_action('Use this shape: {"shape": "not an action"}'))
+        nested = (
+            'Inspecting the settings first.{"action_type": "BASH", "parameters": {"command": '
+            '"python3 -c \\"import json\\"; ls -la {a,b}; echo done"}}'
+        )
+        parsed = parse_trailing_action(nested)
+        self.assertEqual(parsed["action_type"], "BASH")
+        self.assertIn("echo done", parsed["parameters"]["command"])
+
+    def test_model_pause_spaces_consecutive_calls(self):
+        pauses = []
+
+        class Model:
+            label = "2"
+            pause_seconds = 20.0
+            last_call_at = None
+
+            def predict(self, *_args, **_kwargs):
+                return action("WAIT"), None
+
+        class Endpoint(BaseHTTPRequestHandler):
+            def log_message(self, *_args):
+                pass
+
+            def do_POST(self):
+                self.rfile.read(int(self.headers["Content-Length"]))
+                self.send_response(200)
+                self.end_headers()
+                self.wfile.write(json.dumps({
+                    "model": "test-backend",
+                    "choices": [{"message": {"content": json.dumps(action("WAIT"))}}],
+                }).encode())
+
+        with ThreadingHTTPServer(("127.0.0.1", 0), Endpoint) as server:
+            thread = threading.Thread(target=server.serve_forever, daemon=True)
+            thread.start()
+            original = osworld_bench.pause
+            osworld_bench.pause = pauses.append
+            try:
+                model = LiveModel("2", f"http://127.0.0.1:{server.server_port}/v1", ("secret-token",), "alias",
+                                  pause_seconds=20.0)
+                model.predict("task", 1, "Test", PNG, [])
+                self.assertEqual(pauses, [])
+                model.predict("task", 2, "Test", PNG, [])
+            finally:
+                osworld_bench.pause = original
+                server.shutdown()
+                thread.join()
+        self.assertEqual(len(pauses), 1)
+        self.assertTrue(19.0 < pauses[0] <= 20.0, pauses)
+
+    def run_without_proof_gate(self, *args, **kwargs):
+        original = osworld_bench.VERIFY_BEFORE_DONE
+        osworld_bench.VERIFY_BEFORE_DONE = False
+        try:
+            return run_task(*args, **kwargs)
+        finally:
+            osworld_bench.VERIFY_BEFORE_DONE = original
+
+    def test_a_done_claim_is_answered_with_a_demand_for_proof(self):
+        class Model:
+            label = "2"
+
+            def __init__(self):
+                self.replies = [action("DONE"), action("BASH", command="ls"), action("DONE")]
+                self.histories = []
+
+            def predict(self, _task, _step, _instruction, _screenshot, history, **_kwargs):
+                self.histories.append(list(history))
+                return self.replies.pop(0), None
+
+        model = Model()
+        with tempfile.TemporaryDirectory() as folder:
+            trajectory = open(Path(folder) / "trajectory.jsonl", "w", encoding="utf-8")
+            try:
+                result = run_task(FakeDesktop(), model, "os/task", {"instruction": "Rename it"}, 6, trajectory)
+            finally:
+                trajectory.close()
+        self.assertEqual(result["outcome"], "done")
+        self.assertEqual(result["steps"], 3)
+        self.assertEqual(result["done_claims"], 2)
+        self.assertFalse(result["false_success"])
+        self.assertIn("prove it", model.histories[1][-1].lower())
+
+    def test_a_done_claim_the_evaluator_rejects_is_a_false_success(self):
+        class Model:
+            label = "2"
+
+            def __init__(self):
+                self.replies = [action("DONE"), action("DONE")]
+
+            def predict(self, *_args, **_kwargs):
+                return self.replies.pop(0), None
+
+        class ZeroDesktop(FakeDesktop):
+            def evaluate(self):
+                return 0.0
+
+        with tempfile.TemporaryDirectory() as folder:
+            trajectory = open(Path(folder) / "trajectory.jsonl", "w", encoding="utf-8")
+            try:
+                result = run_task(ZeroDesktop(), Model(), "os/task", {"instruction": "Rename it"}, 6, trajectory)
+            finally:
+                trajectory.close()
+        self.assertEqual(result["score"], 0.0)
+        self.assertEqual(result["done_claims"], 2)
+        self.assertTrue(result["false_success"])
+
+    def test_a_claim_withdrawn_by_going_back_to_work_is_not_a_false_success(self):
+        class Model:
+            label = "2"
+
+            def __init__(self):
+                self.replies = [
+                    action("DONE"),
+                    action("BASH", command="gimp -i -b '(gimp-quit 0)'"),
+                    action("CLICK", x=10, y=20),
+                ]
+
+            def predict(self, *_args, **_kwargs):
+                return self.replies.pop(0), None
+
+        class ZeroCodeDesktop(FakeDesktop):
+            def execute_code(self, chosen):
+                return {"returncode": 0, "output": "", "error": ""}, {"screenshot": PNG}
+
+            def evaluate(self):
+                return 0.0
+
+        events = io.StringIO()
+        with redirect_stdout(io.StringIO()):
+            result = run_task(ZeroCodeDesktop(), Model(), "gimp/task", {"instruction": "Retouch it."}, 3, events, allow_code=True)
+        self.assertEqual(result["score"], 0.0)
+        self.assertEqual(result["done_claims"], 1)
+        self.assertEqual(result["done_accepted"], 0)
+        self.assertTrue(result["claim_withdrawn"])
+        self.assertFalse(result["false_success"])
+
+    def test_a_claim_proved_and_then_rejected_by_the_evaluator_is_a_false_success(self):
+        class Model:
+            label = "2"
+
+            def __init__(self):
+                self.replies = [action("DONE"), action("BASH", command="ls ~/Desktop"), action("DONE")]
+
+            def predict(self, *_args, **_kwargs):
+                return self.replies.pop(0), None
+
+        class ZeroCodeDesktop(FakeDesktop):
+            def execute_code(self, chosen):
+                return {"returncode": 0, "output": "todo_list\n", "error": ""}, {"screenshot": PNG}
+
+            def evaluate(self):
+                return 0.0
+
+        events = io.StringIO()
+        with redirect_stdout(io.StringIO()):
+            result = run_task(ZeroCodeDesktop(), Model(), "os/task", {"instruction": "Rename it."}, 6, events, allow_code=True)
+        self.assertEqual(result["done_accepted"], 1)
+        self.assertTrue(result["proof_seen"])
+        self.assertFalse(result["claim_withdrawn"])
+        self.assertTrue(result["false_success"])
+
+    def test_a_claim_on_the_last_step_gets_one_extra_step_and_only_one(self):
+        class Model:
+            label = "2"
+
+            def __init__(self):
+                self.replies = [action("DONE"), action("CLICK", x=10, y=20), action("DONE")]
+
+            def predict(self, *_args, **_kwargs):
+                return self.replies.pop(0), None
+
+        events = io.StringIO()
+        with redirect_stdout(io.StringIO()):
+            result = run_task(FakeDesktop(), Model(), "os/task", {"instruction": "Rename it."}, 1, events)
+        # One step of budget, a claim on that step, exactly one more step granted, and no second extension.
+        self.assertEqual(result["steps"], 2)
+        self.assertEqual(result["done_claims"], 1)
+        self.assertTrue(result["claim_withdrawn"])
+        self.assertEqual(result["done_accepted"], 0)
+        self.assertEqual(result["outcome"], "step_limit")
+
+    def test_a_second_claim_gets_no_second_extension(self):
+        class Model:
+            label = "2"
+
+            def __init__(self):
+                self.replies = [action("DONE"), action("DONE"), action("DONE")]
+
+            def predict(self, *_args, **_kwargs):
+                return self.replies.pop(0), None
+
+        events = io.StringIO()
+        printed = io.StringIO()
+        with redirect_stdout(printed):
+            result = run_task(FakeDesktop(), Model(), "os/task", {"instruction": "Rename it."}, 1, events)
+        # The first claim at the budget edge is granted one step. The second claim gets no extension of its own:
+        # the run ends at two steps, and only one proof was ever asked for.
+        self.assertEqual(result["steps"], 2)
+        self.assertEqual(result["done_claims"], 2)
+        self.assertEqual(result["done_accepted"], 1)
+        self.assertEqual(printed.getvalue().count("asking for proof"), 1)
+
+    def test_the_model_words_are_written_next_to_the_trajectory(self):
+        class Model:
+            label = "2"
+
+            def __init__(self):
+                self.replies = [action("DONE"), action("DONE")]
+
+            def predict(self, *_args, **_kwargs):
+                return self.replies.pop(0), None
+
+        with tempfile.TemporaryDirectory() as folder:
+            history_path = Path(folder) / "history" / "os-task.jsonl"
+            trajectory = open(Path(folder) / "trajectory.jsonl", "w", encoding="utf-8")
+            try:
+                with redirect_stdout(io.StringIO()):
+                    run_task(FakeDesktop(), Model(), "os/task", {"instruction": "Rename it."}, 6, trajectory,
+                             history_path=history_path)
+            finally:
+                trajectory.close()
+            rows = [json.loads(line) for line in history_path.read_text(encoding="utf-8").splitlines()]
+        self.assertTrue(any("prove it" in row["entry"].lower() for row in rows))
+        self.assertEqual([row["turn"] for row in rows], list(range(1, len(rows) + 1)))
 
     def test_rejected_action_feedback_names_the_accepted_actions(self):
         class Model:
@@ -121,7 +359,7 @@ class AdapterTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             trajectory = open(Path(folder) / "trajectory.jsonl", "w", encoding="utf-8")
             try:
-                result = run_task(FakeDesktop(), model, "os/task", {"instruction": "Rename it"}, 3, trajectory)
+                result = self.run_without_proof_gate(FakeDesktop(), model, "os/task", {"instruction": "Rename it"}, 3, trajectory)
             finally:
                 trajectory.close()
         self.assertEqual(result["outcome"], "done")
@@ -231,6 +469,43 @@ class AdapterTests(unittest.TestCase):
                 thread.join()
         self.assertEqual(len(observed), 2)
         self.assertEqual(pauses, [2.0])
+        self.assertEqual(model.last_retries, 1)
+
+    def test_a_dropped_connection_is_retried_like_a_busy_route(self):
+        calls = []
+        pauses = []
+
+        class Endpoint(BaseHTTPRequestHandler):
+            def log_message(self, *_args):
+                pass
+
+            def do_POST(self):
+                self.rfile.read(int(self.headers["Content-Length"]))
+                calls.append("call")
+                if len(calls) == 1:
+                    # The endpoint drops the connection without answering, which is what a stalled route does.
+                    self.close_connection = True
+                    return
+                self.send_response(200)
+                self.end_headers()
+                self.wfile.write(json.dumps({
+                    "model": "test-backend",
+                    "choices": [{"message": {"content": json.dumps(action("DONE"))}}],
+                }).encode())
+
+        with ThreadingHTTPServer(("127.0.0.1", 0), Endpoint) as server:
+            thread = threading.Thread(target=server.serve_forever, daemon=True)
+            thread.start()
+            original = osworld_bench.pause
+            osworld_bench.pause = pauses.append
+            try:
+                model = LiveModel("2", f"http://127.0.0.1:{server.server_port}/v1", ("secret-token",), "alias")
+                self.assertEqual(model.predict("task", 1, "Test", PNG, []), (action("DONE"), "account-1/test-backend"))
+            finally:
+                osworld_bench.pause = original
+                server.shutdown()
+                thread.join()
+        self.assertEqual(len(calls), 2)
         self.assertEqual(model.last_retries, 1)
 
     def test_quota_error_still_ends_the_arm_without_retrying(self):
@@ -345,12 +620,12 @@ class AdapterTests(unittest.TestCase):
             try:
                 model = LiveModel("1", f"http://127.0.0.1:{server.server_port}/v1", ("test-key",), "alias")
                 with redirect_stdout(io.StringIO()):
-                    result = run_task(env, model, "task", {"instruction": "Open the menu."}, 5, events,
+                    result = self.run_without_proof_gate(env, model, "task", {"instruction": "Open the menu."}, 5, events,
                                       use_accessibility=True)
             finally:
                 server.shutdown()
                 thread.join()
-        self.assertEqual(result, {"task": "task", "score": 0.25, "steps": 5, "outcome": "done"})
+        self.assertEqual({key: result[key] for key in ("task", "score", "steps", "outcome")}, {"task": "task", "score": 0.25, "steps": 5, "outcome": "done"})
         self.assertEqual(env.actions, [
             action("CLICK", x=25, y=30), action("RIGHT_CLICK", x=127, y=0),
             action("DOUBLE_CLICK", x=8, y=9), action("DONE"),
@@ -435,8 +710,8 @@ class AdapterTests(unittest.TestCase):
         ]
         model = HybridModel({"task": actions})
         with redirect_stdout(io.StringIO()):
-            result = run_task(env, model, "task", {"instruction": "Check Desktop."}, 6, events, allow_code=True)
-        self.assertEqual(result, {"task": "task", "score": 0.25, "steps": 4, "outcome": "done"})
+            result = self.run_without_proof_gate(env, model, "task", {"instruction": "Check Desktop."}, 6, events, allow_code=True)
+        self.assertEqual({key: result[key] for key in ("task", "score", "steps", "outcome")}, {"task": "task", "score": 0.25, "steps": 4, "outcome": "done"})
         self.assertEqual(env.code_calls, actions[:2])
         self.assertEqual(env.actions, actions[2:])
         self.assertIn("Step 1 BASH (exit 0) | stdout: todo_list_Jan_1", prompts[1])

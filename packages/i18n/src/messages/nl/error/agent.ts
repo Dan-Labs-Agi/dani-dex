@@ -53,6 +53,9 @@ export const messages = {
   "error.agent.instructionsChanged":
     "De agent heeft het instructiebestand gewijzigd. Je laatste wijziging is niet opgeslagen. Breng deze opnieuw aan.",
   "error.agent.initialMessageRequired": "Een eerste bericht is verplicht.",
+  "error.agent.personaProviderUnavailable":
+    "Om deze persona te starten, open Providers en stel een provider in of schakel er een in.",
+  "error.agent.personaHostTooOld": "Werk de server bij om persona's te bekijken en te starten.",
   "error.agent.initialMessageTooLong": "Het eerste bericht is te lang.",
   "error.agent.setupCleanupFailed":
     "Instellen van de agent is mislukt en de onvolledige agent kon niet worden verwijderd.",

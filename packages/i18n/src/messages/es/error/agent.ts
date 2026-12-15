@@ -51,6 +51,9 @@ export const messages = {
   "error.agent.instructionsChanged":
     "El agente cambió el archivo de instrucciones. Tu último cambio no se guardó. Vuelve a hacerlo.",
   "error.agent.initialMessageRequired": "Se requiere un mensaje inicial.",
+  "error.agent.personaProviderUnavailable":
+    "Para iniciar esta persona, abre Providers y configura o activa un proveedor.",
+  "error.agent.personaHostTooOld": "Actualiza el servidor para explorar e iniciar personas.",
   "error.agent.initialMessageTooLong": "El mensaje inicial es demasiado largo.",
   "error.agent.setupCleanupFailed": "No se pudo configurar el agente ni eliminar el agente incompleto.",
   "error.agent.modelUnavailable": "El modelo de agente seleccionado no está disponible.",

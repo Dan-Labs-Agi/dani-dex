@@ -174,6 +174,13 @@ export function developmentChildEnvironment(
     delete child.TURN_SHARED_SECRET;
     delete child.REMOTE_METRICS_TOKEN;
   }
+  if (service === "api") {
+    // The auth API's vite config is TypeScript, and vite loads it with the node binary, not with bun. Node only
+    // reads TypeScript with type stripping on, so the child gets the flag instead of failing to load the config.
+    const options = child.NODE_OPTIONS ?? "";
+    if (!options.includes("--experimental-strip-types"))
+      child.NODE_OPTIONS = `${options} --experimental-strip-types`.trim();
+  }
   return child;
 }
 

@@ -8,7 +8,7 @@ import { createEffect, createMemo, createStore, Show } from "solid-js";
 export interface OnboardingProfileCardProps {
   account: CentralAuthUser;
   disabled?: boolean;
-  onUpdateName?: (name: string) => Promise<void>;
+  onUpdateName?: ((name: string) => Promise<void>) | undefined;
 }
 
 interface ProfileEditState {

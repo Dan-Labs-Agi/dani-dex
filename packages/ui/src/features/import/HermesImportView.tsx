@@ -1,3 +1,4 @@
+import { AppLogo } from "@openbot/brand";
 import type {
   AgentImportResult,
   HermesImportItem,
@@ -29,7 +30,6 @@ import { createMemo, createSignal, createUniqueId, For, Show } from "solid-js";
 import { useText } from "../../text";
 import { AgentAvatar } from "../agents/AgentAvatar";
 import { ImportResult } from "./AgentImportView";
-import { HERMES_PATH } from "./hermes-logo-shape";
 
 export type HermesImportPhase = "reading" | "missing" | "review" | "importing" | "done";
 
@@ -53,12 +53,7 @@ export interface HermesImportViewProps {
 }
 
 export function HermesLogo(props: { class?: string }) {
-  return (
-    <svg class={`hermes-logo ${props.class ?? ""}`} viewBox="0 0 1024 1024" aria-hidden="true">
-      <rect class="hermes-logo-tile" width="1024" height="1024" rx="245" />
-      <path class="hermes-logo-mark" d={HERMES_PATH} />
-    </svg>
-  );
+  return <AppLogo variant="production" class={`hermes-logo ${props.class ?? ""}`} />;
 }
 
 export function HermesImportView(props: HermesImportViewProps) {

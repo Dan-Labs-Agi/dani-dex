@@ -1,6 +1,6 @@
 import { redactText } from "@openbot/logging";
 
-export type ImportProvider = "ChatGPT" | "Claude";
+export type ImportProvider = "Instinct" | "Grok Bot" | "ChatGPT" | "Claude";
 export interface ImportEntry {
   id: number;
   text: string;

@@ -27,6 +27,7 @@ export default defineConfig({
   main: {
     define: perfProbesDefine,
     plugins: [
+      lazyLanguageCatalogs(),
       benchBuildMarker(),
       ...(process.platform === "darwin" ? [buildTeachInputTap()] : []),
       externalizeDepsPlugin({

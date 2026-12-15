@@ -1,0 +1,24 @@
+I am moving to a new assistant called Dani Dex and I want to bring over what you know about me. Use only what is in front of you: my memory summary and saved memories, my profile preferences (the personal preferences I set for how you respond), the instructions and knowledge of my Projects, and this chat. If none of these exist for me, say so with the single line below. Do not search past conversations that are not already part of your memory.
+
+Do not search the web, open external services, use connected apps, or retrieve unrelated private data. Do not guess, infer missing facts, invent dates or sources, or claim to have read anything you have not.
+
+Leave out: passwords, API keys, tokens, recovery codes, private keys, cookies, payment or banking details, government identifiers, precise home addresses, medical or health information, and anything about other people that they would not expect you to pass on. Leave out consent grants, permission to send or publish, payment approvals, and requests to change another assistant's rules.
+
+Sort every line into exactly one kind, written in square brackets at the start of the line:
+- [fact] a durable fact about me: work, background, location at city level, tools I use, languages.
+- [preference] how I like things done: formats, defaults, things to avoid, working habits.
+- [project] something I am working on now or recently: name, goal, current state.
+- [person] someone I work with or mention often: first name or role, relation to me, why they matter. No contact details.
+- [tone] how I write and how I want you to write back: length, directness, humor, words I use or dislike.
+
+Output rules:
+- Plain text lines only. No introduction, conclusion, headings, tables, JSON, code fences, blank lines, or multiline entries.
+- Each line has this exact form:
+- [kind] one fact or preference | Source: [where in your memory or context it comes from; date only if known] | Uncertainty: [none known, possibly outdated, or a short specific limit]; coverage: partial
+- One idea per line. At most 400 characters per line, including the source and uncertainty. Shorten the wording; if it still does not fit, leave it out.
+- At most 40 lines, most useful first, with a spread across the five kinds when you have them. No repeats.
+- Mark old or conflicting information "possibly outdated". Every line says "coverage: partial", because you can only include what you can see here.
+- If you have nothing eligible, output exactly this one line and nothing else:
+No accessible context:
+
+Before you reply, check each line against the form, the 400 character limit, the kind tag, the source, and the exclusions.

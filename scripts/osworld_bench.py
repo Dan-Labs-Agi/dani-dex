@@ -27,6 +27,9 @@ MODEL_TIMEOUT = 55
 MODEL_1_TIMEOUT = 120
 DEFAULT_STEPS = 15
 MAX_CONSECUTIVE_INVALID_ACTIONS = 3
+# A DONE is a claim, not a result. The first one is answered with a demand for proof, so an unverified
+# finish costs a step instead of ending the task as if it had succeeded.
+VERIFY_BEFORE_DONE = True
 # A transient endpoint error does not end an arm on its own: the step is retried with a backoff first.
 ENDPOINT_ATTEMPTS = 3
 ENDPOINT_BACKOFF_SECONDS = (2.0, 6.0)
@@ -130,6 +133,42 @@ def parse_action(content):
                     parameters = {"code": parameters[alias]}
         return {"action_type": kind, "parameters": parameters}
     return value
+
+
+def parse_trailing_action(content):
+    """Read the one JSON object at the end of a reply that also carries prose.
+
+    The model often narrates the step and then sends the action, which is a single unambiguous
+    object at the end. Anything that is not one parseable action object still returns None.
+    """
+    if not isinstance(content, str):
+        return None
+    for match in reversed(list(re.finditer(r'\{\s*"action_type"', content))):
+        start = match.start()
+        depth = 0
+        in_string = False
+        escaped = False
+        for index in range(start, len(content)):
+            character = content[index]
+            if in_string:
+                if escaped:
+                    escaped = False
+                elif character == "\\":
+                    escaped = True
+                elif character == '"':
+                    in_string = False
+            elif character == '"':
+                in_string = True
+            elif character == "{":
+                depth += 1
+            elif character == "}":
+                depth -= 1
+                if depth == 0:
+                    candidate = parse_action(content[start:index + 1])
+                    if isinstance(candidate, dict) and isinstance(candidate.get("action_type"), str):
+                        return candidate
+                    break
+    return None
 
 
 def parse_model_1_action(content, screenshot):
@@ -392,8 +431,10 @@ class LiveModel:
     allow_code: bool = False
     overlay: Overlay = Overlay()
     capture_path: str | None = None
+    pause_seconds: float = 0.0
     last_retries: int = 0
     last_content: str | None = None
+    last_call_at: float | None = None
 
     def predict(self, _task, step, instruction, screenshot, history, elements=None):
         payload = json.dumps(image_request(self.model_id, instruction, screenshot, history, elements, allow_code=self.allow_code, overlay=self.overlay)).encode()
@@ -401,6 +442,10 @@ class LiveModel:
         self.last_retries = 0
         self.last_content = None
         unavailable = None
+        if self.pause_seconds and self.last_call_at is not None:
+            wait = self.pause_seconds - (time.monotonic() - self.last_call_at)
+            if wait > 0:
+                pause(wait)
         for attempt in range(1, ENDPOINT_ATTEMPTS + 1):
             for index, key in enumerate(self.api_keys):
                 remaining = deadline - time.monotonic()
@@ -408,13 +453,14 @@ class LiveModel:
                     raise BenchError(f"Model {self.label} timed out; check backend availability and quota.")
                 try:
                     content, backend = self.complete(payload, key, step, index + 1, remaining)
+                    self.last_call_at = time.monotonic()
                     self.last_content = content
                     if self.capture_path:
                         with open(self.capture_path, "a", encoding="utf-8") as capture:
                             capture.write(json.dumps({"task": _task, "step": step, "content": content}) + "\n")
                     if self.label == "1":
                         return parse_model_1_action(content, screenshot), backend
-                    return parse_action(content), backend
+                    return parse_action(content) or parse_trailing_action(content), backend
                 except ModelUnavailable as error:
                     unavailable = error
                     if not error.retryable:
@@ -455,9 +501,14 @@ class LiveModel:
                 f"Model {self.label} unavailable: {reason}.", retryable, transient=500 <= e.code <= 599,
             ) from None
         except TimeoutError:
-            raise BenchError(f"Model {self.label} timed out; check backend availability and quota.") from None
+            # A request that timed out is congestion like a 503: retry it before ending the arm. A 15-step run
+            # died on one timeout after thirteen good steps, which is the same defect in a different shape.
+            raise ModelUnavailable(f"Model {self.label} timed out.", True, transient=True) from None
         except URLError:
-            raise BenchError(f"Model {self.label} endpoint is unreachable; check its URL and runtime.") from None
+            raise ModelUnavailable(f"Model {self.label} endpoint is unreachable.", True, transient=True) from None
+        except OSError:
+            # The endpoint closed the connection without answering. Same class of congestion as a 503.
+            raise ModelUnavailable(f"Model {self.label} connection dropped.", True, transient=True) from None
         except ValueError:
             raise BenchError(f"Model {self.label} returned an invalid completion.") from None
 
@@ -477,7 +528,7 @@ class LiveModel:
         return content, backend
 
 
-def live_model(label, env, overlay=Overlay(), *, allow_code=False, capture_path=None):
+def live_model(label, env, overlay=Overlay(), *, allow_code=False, capture_path=None, pause_seconds=0.0):
     if label == "1":
         key_path = Path(env.get("OSWORLD_MODEL_1_KEY_FILE", "~/.config/dani-free/api-key")).expanduser()
         try:
@@ -509,7 +560,10 @@ def live_model(label, env, overlay=Overlay(), *, allow_code=False, capture_path=
         or (label == "1" and not local)
     ):
         raise BenchError(f"Model {label} URL must use a permitted endpoint without embedded credentials.")
-    return LiveModel(label, url.rstrip("/"), keys, model, allow_code=allow_code, overlay=overlay, capture_path=capture_path)
+    return LiveModel(
+        label, url.rstrip("/"), keys, model, allow_code=allow_code, overlay=overlay,
+        capture_path=capture_path, pause_seconds=pause_seconds,
+    )
 
 
 class ReplayModel:
@@ -560,12 +614,57 @@ def load_tasks(root, selected):
     return rows
 
 
-def run_task(env, model, task, spec, max_steps, trajectory, use_accessibility=False, *, allow_code=False, overlay=Overlay()):
+# Proof of a DONE claim is a command that only reads the desktop. A command that can change it is the model
+# going back to work, which withdraws the claim instead of proving it.
+READ_ONLY_COMMANDS = frozenset({
+    "ls", "cat", "head", "tail", "stat", "file", "find", "grep", "wc", "du", "df", "md5sum",
+    "sha256sum", "identify", "pdfinfo", "pdftotext", "xwininfo", "xdpyinfo", "wmctrl", "ps",
+    "printenv", "echo", "pwd", "date",
+})
+SHELL_WRITE_TOKENS = (
+    ">", "|", ";", "&&", "||", "$(", "`", "tee", "sed -i", "rm ", "mv ", "cp ", "mkdir", "touch",
+    "chmod", "chown", "install ", "apt", "pip ", "kill", "systemctl", "xdotool key", "xdotool type",
+    "xdotool click", "gsettings set", "xdg-open",
+)
+MUTATING_CODE_TOKENS = (
+    "write", "unlink", "rmtree", "remove", "rename", "mkdir", "chmod", "subprocess", "os.system",
+    "Popen", "shutil", "eval(", "exec(",
+)
+
+
+def is_evidence_action(chosen):
+    """True when the action only reads state, so it can stand as proof that a task is finished."""
+    kind = chosen["action_type"]
+    parameters = chosen["parameters"]
+    if kind == "BASH":
+        command = str(parameters.get("command") or "").strip()
+        if not command or any(token in command for token in SHELL_WRITE_TOKENS):
+            return False
+        return os.path.basename(command.split()[0]) in READ_ONLY_COMMANDS
+    if kind == "PYTHON":
+        code = str(parameters.get("code") or "")
+        if not code.strip() or any(token in code for token in MUTATING_CODE_TOKENS):
+            return False
+        return "print(" in code
+    return False
+
+
+def run_task(env, model, task, spec, max_steps, trajectory, use_accessibility=False, *, allow_code=False,
+             overlay=Overlay(), history_path=None):
     observation = env.reset(task_config=spec)
     history = []
     consecutive_invalid_actions = 0
+    done_claims = 0
+    done_accepted = 0
+    claim_withdrawn = False
+    proof_requested = False
+    proof_seen = False
+    extension_granted = False
     outcome = "step_limit"
-    for step in range(1, max_steps + 1):
+    step = 0
+    limit = max_steps
+    while step < limit:
+        step += 1
         screenshot = observation["screenshot"]
         width, height = screenshot_size(screenshot)
         start = time.monotonic()
@@ -618,13 +717,63 @@ def run_task(env, model, task, spec, max_steps, trajectory, use_accessibility=Fa
         consecutive_invalid_actions = 0
         print(f"{model.label} {task} step {step}: {kind}", flush=True)
         if done:
+            done_claims += 1
+            if proof_requested:
+                # The proof was asked for, and this is the model saying DONE again with it in hand.
+                done_accepted += 1
+                outcome = kind.lower()
+                break
+            if VERIFY_BEFORE_DONE and model.label != "smoke":
+                # The model says it is finished. Ask for the proof instead of believing it: a task that is
+                # reported done and is not is worse than one that fails where the user can see it.
+                history.append(
+                    "You said DONE. Before this task is accepted, prove it: run one read-only command or point "
+                    "at the screen state that shows the task is done, then say DONE again. Do not repeat DONE "
+                    "without that evidence."
+                )
+                proof_requested = True
+                if step == limit and not extension_granted:
+                    # The claim landed on the last step. Grant exactly one more step, once per task, so the
+                    # budget cannot decide whether the model gets to show its evidence.
+                    limit += 1
+                    extension_granted = True
+                print(f"{model.label} {task} step {step}: done claimed, asking for proof", flush=True)
+                continue
+            done_accepted += 1
             outcome = kind.lower()
             break
+        if proof_requested:
+            # The claim is only live while the model is proving it. Going back to work, or any action that can
+            # change the desktop, withdraws it: the model is no longer saying the task is finished.
+            if is_evidence_action(chosen):
+                proof_seen = True
+            else:
+                proof_requested = False
+                claim_withdrawn = True
+                history.append(
+                    "That was not evidence: the claim is withdrawn. Run one read-only command or point at the "
+                    "screen state that proves the task is done, then say DONE again."
+                )
+    if history_path is not None:
+        # The model's own words are not in the trajectory, so a post-mortem could not say what it claimed.
+        history_path.parent.mkdir(parents=True, exist_ok=True)
+        history_path.write_text(
+            "".join(json.dumps({"turn": index, "entry": entry}) + "\n" for index, entry in enumerate(history, 1)),
+            encoding="utf-8",
+        )
     with open(os.devnull, "w", encoding="utf-8") as quiet, redirect_stdout(quiet):
         score = float(env.evaluate())
     if not math.isfinite(score) or not 0 <= score <= 1:
         raise BenchError("OSWorld returned an invalid evaluator score.")
-    return {"task": task, "score": score, "steps": step, "outcome": outcome}
+    return {
+        "task": task, "score": score, "steps": step, "outcome": outcome,
+        "done_claims": done_claims, "done_accepted": done_accepted, "claim_withdrawn": claim_withdrawn,
+        "proof_seen": proof_seen,
+        # A false success is a claim the harness accepted and the evaluator then rejected. A claim the model
+        # dropped when asked to prove it is a premature claim, not a false success; counting both together
+        # made the harness look worse than it behaved.
+        "false_success": done_accepted > 0 and score == 0.0,
+    }
 
 
 def loopback_docker_provider(desktop_env):
@@ -688,7 +837,8 @@ def run(args, model, overlay=Overlay()):
                                              require_a11y_tree=use_accessibility, screen_size=SCREEN)
                 try:
                     stage = f"run or evaluate OSWorld task {task}"
-                    report["tasks"].append(run_task(env, model, task, spec, args.max_steps, events, use_accessibility, allow_code=allow_code, overlay=overlay))
+                    history_path = output / "history" / f"{task.replace('/', '-')}.jsonl"
+                    report["tasks"].append(run_task(env, model, task, spec, args.max_steps, events, use_accessibility, allow_code=allow_code, overlay=overlay, history_path=history_path))
                 finally:
                     env.close()
         report["score"] = sum(row["score"] for row in report["tasks"]) / len(tasks)
@@ -700,6 +850,14 @@ def run(args, model, overlay=Overlay()):
     finally:
         (output / "score.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print(f"{model.label}: {report['score']:.1%} mean official evaluator score over {len(tasks)} tasks.")
+    false_successes = [row["task"] for row in report["tasks"] if row.get("false_success")]
+    if false_successes:
+        # A task the model called done that the evaluator scored zero is the failure that teaches a user to
+        # trust the wrong answer, so it is called out by name rather than averaged into the score.
+        print(f"{len(false_successes)} false success(es): {', '.join(false_successes)}")
+    withdrawn = [row["task"] for row in report["tasks"] if row.get("claim_withdrawn")]
+    if withdrawn:
+        print(f"{len(withdrawn)} claim(s) withdrawn when asked for proof: {', '.join(withdrawn)}")
     print("See score.json and local trajectory.jsonl in the output directory.")
 
 
@@ -716,18 +874,26 @@ def main():
     parser.add_argument("--screenshot-only", action="store_true", help="Run the model without accessibility grounding.")
     parser.add_argument("--code-actions", action=argparse.BooleanOptionalAction, default=True)
     parser.add_argument(
+        "--model-pause", type=float, default=0.0, metavar="SECONDS",
+        help="Wait at least this long between model calls, for endpoints that rate-limit a burst.",
+    )
+    parser.add_argument(
         "--capture-replies", type=Path,
         help="Write each raw model reply to this JSONL file, for diagnosing a rejected action format.",
     )
     args = parser.parse_args()
     if not 1 <= args.max_steps <= 100:
         parser.error("--max-steps must be between 1 and 100.")
+    if not 0 <= args.model_pause <= 120:
+        parser.error("--model-pause must be between 0 and 120 seconds.")
     if args.smoke and args.overlay:
         parser.error("--overlay requires --model.")
     try:
         overlay = load_overlay(args.overlay) if args.overlay else Overlay()
         model = ReplayModel(REPLAY) if args.smoke else live_model(
-            args.model, os.environ, overlay, allow_code=args.code_actions, capture_path=str(args.capture_replies) if args.capture_replies else None,
+            args.model, os.environ, overlay, allow_code=args.code_actions,
+            capture_path=str(args.capture_replies) if args.capture_replies else None,
+            pause_seconds=args.model_pause,
         )
         run(args, model, overlay)
     except (BenchError, OSError, ValueError) as e:

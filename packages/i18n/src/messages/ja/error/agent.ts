@@ -53,6 +53,9 @@ export const messages = {
   "error.agent.instructionsChanged":
     "エージェントが指示ファイルを変更しました。最後の変更は保存されていません。もう一度変更してください。",
   "error.agent.initialMessageRequired": "最初のメッセージが必要です。",
+  "error.agent.personaProviderUnavailable":
+    "このペルソナを開始するには、Providers を開いてプロバイダーを設定または有効にしてください。",
+  "error.agent.personaHostTooOld": "ペルソナを閲覧して開始するには、サーバーを更新してください。",
   "error.agent.initialMessageTooLong": "最初のメッセージが長すぎます。",
   "error.agent.setupCleanupFailed": "エージェントのセットアップに失敗し、不完全なエージェントを削除できませんでした。",
   "error.agent.modelUnavailable": "選択したエージェントのモデルを使用できません。",

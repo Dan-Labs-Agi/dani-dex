@@ -56,6 +56,9 @@ export const messages = {
   "error.agent.instructionsChanged":
     "Der Agent hat die Anweisungsdatei geändert. Ihre letzte Änderung wurde nicht gespeichert. Nehmen Sie sie erneut vor.",
   "error.agent.initialMessageRequired": "Eine erste Nachricht ist erforderlich.",
+  "error.agent.personaProviderUnavailable":
+    "Um diese Persona zu starten, öffne Providers und richte einen Anbieter ein oder aktiviere ihn.",
+  "error.agent.personaHostTooOld": "Aktualisiere den Server, um Personas zu durchsuchen und zu starten.",
   "error.agent.initialMessageTooLong": "Die erste Nachricht ist zu lang.",
   "error.agent.setupCleanupFailed":
     "Der Agent konnte nicht eingerichtet und der unvollständige Agent nicht entfernt werden.",

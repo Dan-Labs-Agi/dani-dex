@@ -50,6 +50,9 @@ export const messages = {
   "error.agent.instructionsChanged":
     "Агент изменил файл инструкций. Ваше последнее изменение не сохранено. Внесите его ещё раз.",
   "error.agent.initialMessageRequired": "Нужно первое сообщение.",
+  "error.agent.personaProviderUnavailable":
+    "Чтобы запустить эту персону, откройте Providers и настройте или включите провайдера.",
+  "error.agent.personaHostTooOld": "Обновите сервер, чтобы просматривать и запускать персоны.",
   "error.agent.initialMessageTooLong": "Первое сообщение слишком длинное.",
   "error.agent.setupCleanupFailed": "Не удалось настроить агента, а неполного агента удалить не получилось.",
   "error.agent.modelUnavailable": "Выбранная модель агента недоступна.",

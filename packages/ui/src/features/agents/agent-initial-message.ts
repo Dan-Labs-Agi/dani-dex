@@ -9,7 +9,7 @@ export function createAgentInitialMessage(
   user?: AgentWelcomeUser | null,
 ): string {
   if (welcomeSupported) {
-    return agentWelcomeMessage({ language: appLanguageOption(currentText().locale()).label, user });
+    return agentWelcomeMessage({ language: appLanguageOption(currentText().locale()).label, user: user ?? null });
   }
   const purpose = draft.purpose.trim();
   return purpose ? `Your ongoing role is: ${purpose}` : "Greet me briefly.";
