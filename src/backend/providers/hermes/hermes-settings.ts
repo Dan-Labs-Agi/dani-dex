@@ -44,7 +44,15 @@ interface HermesEndpointEntry {
 export interface HermesEndpointSettings {
   readonly providers?: Readonly<Record<string, HermesEndpointEntry & { readonly api: string }>>;
   readonly custom_providers?: readonly (HermesEndpointEntry & { readonly api_mode: "chat_completions" })[];
+  /**
+   * Auxiliary calls. Title generation goes through the same route as a turn, and its own budget is 30s, so on
+   * a slow route every title fails for latency alone and the thread stays untitled. Match the model default.
+   */
+  readonly auxiliary?: { readonly title_generation: { readonly timeout: number } };
 }
+
+/** Hermes' model default. A title that times out produces no title, so failing sooner buys nothing. */
+const HERMES_TITLE_GENERATION_TIMEOUT_S = 180;
 
 /** The v12 `providers:` dict plus the legacy `custom_providers:` list: Hermes reads each in a different place. */
 export function hermesEndpointSettings(endpoints: readonly HermesEndpoint[]): HermesEndpointSettings {
@@ -65,6 +73,7 @@ export function hermesEndpointSettings(endpoints: readonly HermesEndpoint[]): He
           },
         ]),
     ),
+    auxiliary: { title_generation: { timeout: HERMES_TITLE_GENERATION_TIMEOUT_S } },
     custom_providers: endpoints.map((endpoint) => ({
       name: endpoint.name,
       base_url: endpoint.baseUrl,
