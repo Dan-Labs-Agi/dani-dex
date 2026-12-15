@@ -31,6 +31,11 @@ export class SlackRelay {
     this.#peer = peer;
   }
 
+  /** Whether this socket is the peer the relay is already using, so a wake from hibernation can re-attach safely. */
+  has(socket: WebSocket): boolean {
+    return this.#peer?.socket === socket;
+  }
+
   disconnect(socket: WebSocket): void {
     if (this.#peer?.socket !== socket) return;
     this.#peer = null;

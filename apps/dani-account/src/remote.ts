@@ -581,168 +581,244 @@ export async function handleRemote(
 
 // ---- Signal relay: one Durable Object per host ----
 type Peer = { ws: WebSocket; connectionId: string | null; claims: Record<string, any> };
+type SocketState =
+  | { role: "unauthenticated"; url: string }
+  | { role: "ingress"; hostId: string; epoch: number; teams: unknown[] }
+  | { role: "host"; claims: Record<string, any>; connectedAt: number }
+  | { role: "client"; cid: string; claims: Record<string, any>; waiting: boolean; connectedAt: number };
+
+type ClientSocket = { ws: WebSocket; cid: string; claims: Record<string, any>; waiting: boolean };
+
+/**
+ * Signals remote sessions between a host machine and its clients.
+ *
+ * The room keeps no state of its own between events: every socket carries its role, claims and connection id in
+ * its attachment. That is what lets the room hibernate while sockets stay open. A room that held its peers in
+ * instance fields could never hibernate, so an idle room billed compute duration around the clock and took the
+ * account past the free plan's 13,000 GB-s/day limit, which is why remote sessions failed for everyone while the
+ * desktop app, which connects only when used, looked fine.
+ */
 export class SignalRoom {
-  host: Peer | null = null;
-  clients = new Map<string, Peer>();
-  waiting = new Set<Peer>();
   readonly #slack = new SlackRelay();
   constructor(
-    _s: DurableObjectState,
+    readonly ctx: DurableObjectState,
     readonly env: REnv,
   ) {}
 
+  #state(ws: WebSocket): SocketState | null {
+    const attachment = ws.deserializeAttachment();
+    if (!isDynamicRecord(attachment) || typeof attachment.role !== "string") return null;
+    return attachment as SocketState;
+  }
+
+  #remember(ws: WebSocket, state: SocketState): void {
+    ws.serializeAttachment(state);
+  }
+
+  #host(): WebSocket | null {
+    let found: WebSocket | null = null;
+    let newest = -1;
+    for (const ws of this.ctx.getWebSockets()) {
+      const state = this.#state(ws);
+      if (state?.role !== "host") continue;
+      if (state.connectedAt > newest) {
+        newest = state.connectedAt;
+        found = ws;
+      }
+    }
+    return found;
+  }
+
+  #clients(): ClientSocket[] {
+    const clients: ClientSocket[] = [];
+    for (const ws of this.ctx.getWebSockets()) {
+      const state = this.#state(ws);
+      if (state?.role !== "client") continue;
+      clients.push({ ws, cid: state.cid, claims: state.claims, waiting: state.waiting });
+    }
+    return clients;
+  }
+
   async fetch(req: Request): Promise<Response> {
     const url = new URL(req.url);
-    if (url.pathname === "/internal/slack" && req.method === "POST") return this.#slack.deliver(req, url);
+    if (url.pathname === "/internal/slack" && req.method === "POST") {
+      this.#reconnectSlack();
+      return this.#slack.deliver(req, url);
+    }
     if (req.headers.get("upgrade") !== "websocket") return new Response("expected websocket", { status: 426 });
     const pair = new WebSocketPair();
     const [client, server] = [pair[0], pair[1]];
-    server.accept();
-    let me: Peer | null = null;
-    let role: "host" | "client" | "ingress" | null = null;
-    let authenticating = false;
-    server.addEventListener("message", async (ev) => {
-      if (typeof ev.data !== "string" || ev.data.length > 64 * 1024) return;
-      let msg: any;
+    this.ctx.acceptWebSocket(server);
+    this.#remember(server, { role: "unauthenticated", url: req.url });
+    return new Response(null, { status: 101, webSocket: client });
+  }
+
+  /** The relay keeps its peer socket in memory, so a room that woke from hibernation has to hand it back. */
+  #reconnectSlack(): void {
+    for (const ws of this.ctx.getWebSockets()) {
+      const state = this.#state(ws);
+      if (state?.role !== "ingress") continue;
+      if (this.#slack.has(ws)) return;
+      this.#slack.connect({ socket: ws, hostId: state.hostId, epoch: state.epoch, teams: state.teams as any });
+      return;
+    }
+  }
+
+  async webSocketMessage(ws: WebSocket, data: unknown): Promise<void> {
+    if (typeof data !== "string" || data.length > 64 * 1024) return;
+    let msg: any;
+    try {
+      msg = JSON.parse(data);
+    } catch {
+      return;
+    }
+    if (!isDynamicRecord(msg)) return;
+    const state = this.#state(ws);
+    if (!state) return;
+    if (state.role === "ingress") {
+      this.#slack.receive(ws, msg);
+      return;
+    }
+    const url = new URL(state.role === "unauthenticated" ? state.url : "https://signal.invalid/");
+    if (msg.type === "hello" && msg.peer === "ingress") {
+      if (state.role !== "unauthenticated") return;
       try {
-        msg = JSON.parse(ev.data);
-      } catch {
-        return;
-      }
-      if (!isDynamicRecord(msg)) return;
-      if (role === "ingress") {
-        this.#slack.receive(server, msg);
-        return;
-      }
-      if (msg.type === "hello" && msg.peer === "ingress") {
-        if (role || authenticating) return;
-        authenticating = true;
-        try {
-          const ready = await this.#authenticateSlackIngress(url, msg);
-          if (!ready || server.readyState !== 1) {
-            server.close(1008, "auth");
-            return;
-          }
-          role = "ingress";
-          this.#slack.connect({ socket: server, hostId: ready.hostId, epoch: ready.epoch, teams: ready.teams });
-          const frame: SignalServerMessage = {
-            type: "ready",
-            version: SIGNAL_PROTOCOL_VERSION,
-            connectionId: null,
-            resumeToken: ready.resumeToken,
-            iceServers: [],
-            capabilities: [],
-          };
-          server.send(JSON.stringify(frame));
-        } catch {
-          this.#slack.disconnect(server);
-          server.close(1011, "unavailable");
-        }
-        return;
-      }
-      if (authenticating) return;
-      if (msg.type === "hello") {
-        if (msg.peer !== "host" && msg.peer !== "client") return;
-        const c = await verifyJwt(this.env, String(msg.token || ""));
-        if (!c || (msg.peer === "host") !== (c.role === "host")) {
-          this.err(server, "authentication_required", "Invalid or expired ticket.");
-          server.close(1008, "auth");
+        const ready = await this.#authenticateSlackIngress(url, msg);
+        if (!ready || ws.readyState !== 1) {
+          ws.close(1008, "auth");
           return;
         }
-        role = msg.peer;
-        const resume = (await signJwt(this.env, { ...c, cid: c.cid }, 600)).jwt;
-        const ice = await turnIceServers(this.env);
-        if (role === "host") {
-          this.host?.ws.close(1000, "replaced");
-          me = { ws: server, connectionId: null, claims: c };
-          this.host = me;
-          server.send(
-            JSON.stringify({
-              type: "ready",
-              version: 1,
-              connectionId: null,
-              resumeToken: resume,
-              iceServers: ice,
-              capabilities: [],
-              reconnectGraceMs: 30000,
-            }),
-          );
-          for (const w of [...this.waiting]) {
-            await this.announce(w);
-          }
-          this.waiting.clear();
-        } else {
-          const cid = c.cid ?? crypto.randomUUID();
-          me = { ws: server, connectionId: cid, claims: c };
-          this.clients.set(cid, me);
-          if (!this.host) {
-            if (msg.waitForHost) {
-              this.waiting.add(me);
-              server.send(
-                JSON.stringify({
-                  type: "host-waiting",
-                  version: 1,
-                  resumeToken: (await signJwt(this.env, { ...c, cid }, 600)).jwt,
-                }),
-              );
-            } else {
-              this.err(server, "host_unavailable", "The computer is offline.");
-              server.close(1000, "no host");
-            }
-            return;
-          }
-          server.send(
-            JSON.stringify({
-              type: "ready",
-              version: 1,
-              connectionId: cid,
-              resumeToken: (await signJwt(this.env, { ...c, cid }, 600)).jwt,
-              iceServers: ice,
-              reconnectGraceMs: 600000,
-            }),
-          );
-          await this.announce(me);
-        }
+        this.#remember(ws, { role: "ingress", hostId: ready.hostId, epoch: ready.epoch, teams: ready.teams });
+        this.#slack.connect({ socket: ws, hostId: ready.hostId, epoch: ready.epoch, teams: ready.teams });
+        const frame: SignalServerMessage = {
+          type: "ready",
+          version: SIGNAL_PROTOCOL_VERSION,
+          connectionId: null,
+          resumeToken: ready.resumeToken,
+          iceServers: [],
+          capabilities: [],
+        };
+        ws.send(JSON.stringify(frame));
+      } catch {
+        this.#slack.disconnect(ws);
+        ws.close(1011, "unavailable");
+      }
+      return;
+    }
+    if (msg.type === "hello") {
+      if (msg.peer !== "host" && msg.peer !== "client") return;
+      const c = await verifyJwt(this.env, String(msg.token || ""));
+      if (!c || (msg.peer === "host") !== (c.role === "host")) {
+        this.err(ws, "authentication_required", "Invalid or expired ticket.");
+        ws.close(1008, "auth");
         return;
       }
-      if (!me || !role) {
-        this.err(server, "authentication_required", "Say hello first.");
-        return;
-      }
-      if (msg.type === "turn-refresh") {
-        server.send(
+      const resume = (await signJwt(this.env, { ...c, cid: c.cid }, 600)).jwt;
+      const ice = await turnIceServers(this.env);
+      if (msg.peer === "host") {
+        const previous = this.#host();
+        if (previous && previous !== ws) previous.close(1000, "replaced");
+        this.#remember(ws, { role: "host", claims: c, connectedAt: Date.now() });
+        ws.send(
           JSON.stringify({
             type: "ready",
             version: 1,
-            connectionId: me.connectionId,
-            resumeToken: (await signJwt(this.env, { ...me.claims, cid: me.connectionId }, 600)).jwt,
-            iceServers: await turnIceServers(this.env),
+            connectionId: null,
+            resumeToken: resume,
+            iceServers: ice,
+            capabilities: [],
+            reconnectGraceMs: 30000,
           }),
         );
+        for (const waiting of this.#clients().filter((client) => client.waiting)) {
+          await this.announce(waiting);
+          this.#remember(waiting.ws, {
+            role: "client",
+            cid: waiting.cid,
+            claims: waiting.claims,
+            waiting: false,
+            connectedAt: Date.now(),
+          });
+        }
         return;
       }
-      const relay = ["offer", "answer", "ice-candidate", "ice-restart", "disconnect"];
-      if (typeof msg.type !== "string" || !relay.includes(msg.type)) return;
-      if (role === "client") this.host?.ws.send(JSON.stringify({ ...msg, connectionId: me.connectionId }));
-      else if (typeof msg.connectionId === "string") {
-        const t = this.clients.get(msg.connectionId);
-        t?.ws.send(JSON.stringify(msg));
+      const cid = c.cid ?? crypto.randomUUID();
+      const host = this.#host();
+      if (!host) {
+        if (msg.waitForHost) {
+          this.#remember(ws, { role: "client", cid, claims: c, waiting: true, connectedAt: Date.now() });
+          ws.send(
+            JSON.stringify({
+              type: "host-waiting",
+              version: 1,
+              resumeToken: (await signJwt(this.env, { ...c, cid }, 600)).jwt,
+            }),
+          );
+        } else {
+          this.err(ws, "host_unavailable", "The computer is offline.");
+          ws.close(1000, "no host");
+        }
+        return;
       }
-    });
-    const gone = () => {
-      this.#slack.disconnect(server);
-      if (!me) return;
-      if (role === "host" && this.host === me) this.host = null;
-      if (role === "client" && me.connectionId) {
-        this.clients.delete(me.connectionId);
-        this.waiting.delete(me);
-        this.host?.ws.send(JSON.stringify({ type: "disconnect", version: 1, connectionId: me.connectionId }));
-      }
-    };
-    server.addEventListener("close", gone);
-    server.addEventListener("error", gone);
-    return new Response(null, { status: 101, webSocket: client });
+      this.#remember(ws, { role: "client", cid, claims: c, waiting: false, connectedAt: Date.now() });
+      ws.send(
+        JSON.stringify({
+          type: "ready",
+          version: 1,
+          connectionId: cid,
+          resumeToken: (await signJwt(this.env, { ...c, cid }, 600)).jwt,
+          iceServers: ice,
+          reconnectGraceMs: 600000,
+        }),
+      );
+      await this.announce({ ws, cid, claims: c, waiting: false });
+      return;
+    }
+    if (state.role === "unauthenticated") {
+      this.err(ws, "authentication_required", "Say hello first.");
+      return;
+    }
+    if (state.role !== "host" && state.role !== "client") return;
+    if (msg.type === "turn-refresh") {
+      ws.send(
+        JSON.stringify({
+          type: "ready",
+          version: 1,
+          connectionId: state.role === "client" ? state.cid : null,
+          resumeToken: (await signJwt(this.env, { ...state.claims, cid: state.role === "client" ? state.cid : null }, 600)).jwt,
+          iceServers: await turnIceServers(this.env),
+        }),
+      );
+      return;
+    }
+    const relay = ["offer", "answer", "ice-candidate", "ice-restart", "disconnect"];
+    if (typeof msg.type !== "string" || !relay.includes(msg.type)) return;
+    if (state.role === "client") {
+      const host = this.#host();
+      host?.send(JSON.stringify({ ...msg, connectionId: state.cid }));
+      return;
+    }
+    if (typeof msg.connectionId !== "string") return;
+    const target = this.#clients().find((client) => client.cid === msg.connectionId);
+    target?.ws.send(JSON.stringify(msg));
   }
+
+  async webSocketClose(ws: WebSocket): Promise<void> {
+    this.#forget(ws);
+  }
+
+  async webSocketError(ws: WebSocket): Promise<void> {
+    this.#forget(ws);
+  }
+
+  #forget(ws: WebSocket): void {
+    const state = this.#state(ws);
+    this.#slack.disconnect(ws);
+    if (!state || state.role === "unauthenticated" || state.role === "ingress") return;
+    if (state.role === "host") return;
+    this.#host()?.send(JSON.stringify({ type: "disconnect", version: 1, connectionId: state.cid }));
+  }
+
   async #authenticateSlackIngress(url: URL, hello: DynamicRecord) {
     const hostId = url.searchParams.get("host")?.toLowerCase();
     if (
@@ -776,12 +852,12 @@ export class SignalRoom {
   err(ws: WebSocket, code: string, message: string) {
     ws.send(JSON.stringify({ type: "error", version: 1, code, message }));
   }
-  async announce(c: Peer) {
-    this.host?.ws.send(
+  async announce(c: ClientSocket) {
+    this.#host()?.send(
       JSON.stringify({
         type: "peer-ready",
         version: 1,
-        connectionId: c.connectionId,
+        connectionId: c.cid,
         sessionId: c.claims.sessionId,
         userId: c.claims.userId,
         membershipId: c.claims.membershipId,
@@ -790,13 +866,13 @@ export class SignalRoom {
         resumed: false,
       }),
     );
-    if (this.waiting.has(c))
+    if (c.waiting)
       c.ws.send(
         JSON.stringify({
           type: "ready",
           version: 1,
-          connectionId: c.connectionId,
-          resumeToken: (await signJwt(this.env, { ...c.claims, cid: c.connectionId }, 600)).jwt,
+          connectionId: c.cid,
+          resumeToken: (await signJwt(this.env, { ...c.claims, cid: c.cid }, 600)).jwt,
           iceServers: await turnIceServers(this.env),
         }),
       );
