@@ -46,6 +46,8 @@ export const messages = {
   "error.agent.profileGenerationBusy": "资料生成正忙，请稍后重试。",
   "error.agent.instructionsChanged": "智能体已更改指令文件。你的最后一次更改未保存。请重新更改。",
   "error.agent.initialMessageRequired": "需要提供初始消息。",
+  "error.agent.personaProviderUnavailable": "要启动该角色，请打开 Providers 并设置或开启一个提供商。",
+  "error.agent.personaHostTooOld": "请更新服务器以浏览并启动角色。",
   "error.agent.initialMessageTooLong": "初始消息过长。",
   "error.agent.setupCleanupFailed": "助手创建失败，且无法移除不完整的助手。",
   "error.agent.modelUnavailable": "所选的助手模型不可用。",

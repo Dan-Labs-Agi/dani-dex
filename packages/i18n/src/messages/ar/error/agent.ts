@@ -46,6 +46,8 @@ export const messages = {
   "error.agent.profileGenerationBusy": "إنشاء الملف التعريفي مشغول. أعد المحاولة بعد قليل.",
   "error.agent.instructionsChanged": "غيّر الوكيل ملف التعليمات. لم يُحفظ تغييرك الأخير. أجرِه مرة أخرى.",
   "error.agent.initialMessageRequired": "الرسالة الأولى مطلوبة.",
+  "error.agent.personaProviderUnavailable": "لبدء هذه الشخصية، افتح Providers وقم بإعداد مزوّد أو تشغيله.",
+  "error.agent.personaHostTooOld": "حدِّث الخادم لتصفح الشخصيات وتشغيلها.",
   "error.agent.initialMessageTooLong": "الرسالة الأولى طويلة جدًا.",
   "error.agent.setupCleanupFailed": "فشل إعداد الوكيل وتعذّرت إزالة الوكيل غير المكتمل.",
   "error.agent.modelUnavailable": "نموذج الوكيل المحدد غير متاح.",

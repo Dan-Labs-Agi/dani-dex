@@ -53,6 +53,9 @@ export const messages = {
   "error.agent.instructionsChanged":
     "L'agent a modifié le fichier d'instructions. Votre dernière modification n'a pas été enregistrée. Refaites-la.",
   "error.agent.initialMessageRequired": "Le message initial est requis.",
+  "error.agent.personaProviderUnavailable":
+    "Pour démarrer cette persona, ouvrez Providers et configurez ou activez un fournisseur.",
+  "error.agent.personaHostTooOld": "Mettez à jour le serveur pour parcourir et démarrer les personas.",
   "error.agent.initialMessageTooLong": "Le message initial est trop long.",
   "error.agent.setupCleanupFailed":
     "La configuration de l’agent a échoué et l’agent incomplet n’a pas pu être supprimé.",

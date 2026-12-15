@@ -47,6 +47,8 @@ export const messages = {
   "error.agent.profileGenerationBusy": "יצירת הפרופיל עמוסה. יש לנסות שוב בעוד רגע.",
   "error.agent.instructionsChanged": "הסוכן שינה את קובץ ההנחיות. השינוי האחרון שלך לא נשמר. יש לבצע אותו שוב.",
   "error.agent.initialMessageRequired": "נדרשת הודעה ראשונית.",
+  "error.agent.personaProviderUnavailable": "כדי להפעיל את הפרסונה הזו, פתח את Providers והגדר או הפעל ספק.",
+  "error.agent.personaHostTooOld": "עדכן את השרת כדי לעיין בפרסונות ולהפעיל אותן.",
   "error.agent.initialMessageTooLong": "ההודעה הראשונית ארוכה מדי.",
   "error.agent.setupCleanupFailed": "הגדרת הסוכן נכשלה ולא ניתן היה להסיר את הסוכן החלקי.",
   "error.agent.modelUnavailable": "מודל הסוכן שנבחר אינו זמין.",

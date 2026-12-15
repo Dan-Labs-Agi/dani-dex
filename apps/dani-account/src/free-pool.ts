@@ -18,7 +18,7 @@ export const COOLDOWN_MS = {
   empty: 30_000,
 } as const;
 
-export type CooldownKind = keyof typeof COOLDOWN_MS;
+type CooldownKind = keyof typeof COOLDOWN_MS;
 
 export interface PoolMember {
   readonly id: string;
@@ -109,7 +109,7 @@ export function poolMembers(env: PoolEnv): PoolMember[] {
   return [...ranked, ...rest];
 }
 
-export function poolReadiness(env: PoolEnv): { routes: number; freeaiAccounts: number } {
+function poolReadiness(env: PoolEnv): { routes: number; freeaiAccounts: number } {
   const members = poolMembers(env);
   return {
     routes: members.length,
@@ -119,7 +119,7 @@ export function poolReadiness(env: PoolEnv): { routes: number; freeaiAccounts: n
 
 type AdvanceKind = CooldownKind | "aborted" | "client";
 
-export interface PoolAttempt {
+interface PoolAttempt {
   readonly memberId: string;
   readonly outcome: "answered" | "skipped" | "failed" | "stopped";
   readonly reason?: AdvanceKind | "cooling";
@@ -172,7 +172,7 @@ export function replyHasContent(value: unknown): value is PoolFields {
   return Array.isArray(toolCalls) && toolCalls.length > 0;
 }
 
-export function advanceKind(status: number): CooldownKind | "client" | null {
+function advanceKind(status: number): CooldownKind | "client" | null {
   if (status === 401 || status === 403) return "auth";
   if (status === 402) return "quota";
   if (status === 429) return "rate";
@@ -332,7 +332,7 @@ async function openStream(response: Response, timeoutMs: number): Promise<Stream
   return { ready, rest, modelSeen };
 }
 
-export function poolExhausted(json: (body: unknown, status?: number) => Response): Response {
+function poolExhausted(json: (body: unknown, status?: number) => Response): Response {
   return json(
     {
       error: {
@@ -344,7 +344,7 @@ export function poolExhausted(json: (body: unknown, status?: number) => Response
   );
 }
 
-export function poolRejected(message: string, json: (body: unknown, status?: number) => Response): Response {
+function poolRejected(message: string, json: (body: unknown, status?: number) => Response): Response {
   return json({ error: { code: "invalid_request", message } }, 400);
 }
 
