@@ -623,7 +623,7 @@ function unique(values: readonly string[]): string[] {
 }
 
 /** Where the Dani installer records the stage it is running, so a provider reload can see one is in flight. */
-export function installerStageRecord(env: NodeJS.ProcessEnv = process.env, home = homedir()): string {
+function installerStageRecord(env: NodeJS.ProcessEnv = process.env, home = homedir()): string {
   return join(hermesHome(env, home), "install-stage.pid");
 }
 
