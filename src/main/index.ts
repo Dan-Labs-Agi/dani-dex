@@ -12,7 +12,7 @@ import {
   LOCAL_SERVER_ID,
   type QuitGuard,
 } from "@openbot/contracts/ipc";
-import { createFormat, loadLocale, localeDirection, resolveLocale, translateFor, withHourCycle } from "@openbot/i18n";
+import { createFormat, localeDirection, resolveLocale, translateFor, withHourCycle } from "@openbot/i18n";
 import { localizeSourceText } from "@openbot/i18n/source";
 import { createOpenBotLogger, toLogValue } from "@openbot/logging";
 import { createRemoteDirectoryRefresh } from "@openbot/team-client/remote-directory";
@@ -43,20 +43,9 @@ import { LATEST_SCHEMA_VERSION, NewerDatabaseError } from "../backend/openbot-da
 import { perfTime } from "../backend/perf-probe-hooks";
 import { OWNER_NOTIFICATION_KEY } from "./agent-notification-level-store";
 import { watchAppArchive } from "./app-archive-watch";
-import {
-  readAppVariant,
-  resolveAppIconPath,
-  resolveLogoColorIconPath,
-} from "./app-icon";
-import { readSavedTransparentWindow } from "./appearance/appearance-service";
+import { readAppVariant, resolveAppIconPath, resolveLogoColorIconPath } from "./app-icon";
 import { OWNER_PIN_KEY } from "./appearance/sidebar-pin-store";
-import { readLanguagePreference } from "./language-preference-store";
-import {
-  APPEARANCE_PREFERENCE_FILE,
-  type ApplicationServices,
-  createApplicationServices,
-  LANGUAGE_PREFERENCE_FILE,
-} from "./application-services";
+import { type ApplicationServices, createApplicationServices } from "./application-services";
 import { type BackgroundTray, createBackgroundTray } from "./background-tray";
 import { guardConsoleOutput } from "./console-output";
 import { receiveDaniAccountAuthToken } from "./dani-account";
@@ -187,6 +176,7 @@ import { configureContentSecurityPolicy, configureRendererPermissions } from "./
 import { singleInstanceExitMessage, singleInstanceOwner } from "./single-instance-owner";
 import { StartAttempts, takeForcedRendererStop, takeForcedStartFailure } from "./start-attempts";
 import { compatiblePreviousRelease, readDatabaseSchemaVersion } from "./start-recovery-release";
+import { loadStartupLanguage, loadTransparentWindowPreference } from "./startup-preferences";
 import { trustSystemCertificates } from "./system-certificates";
 import { systemHourCycle } from "./system-hour-cycle";
 import { setIpcCallObserver } from "./trusted-ipc";
@@ -205,7 +195,7 @@ import {
 } from "./windows/main-window";
 import { ensureMacApplicationPresence, secondLaunchResponse } from "./windows/main-window-state";
 import { openStartRecoveryWindow, type StartRecovery } from "./windows/start-recovery-window";
-import { setInitialWindowGlass, setWindowAppearance } from "./windows/window-appearance";
+import { setWindowAppearance } from "./windows/window-appearance";
 import { placeWindowButtons } from "./windows/window-buttons";
 import { clearEarlierWindowsNotifications } from "./windows-notification-history";
 import { restartOutsideWindowsPackage } from "./windows-package-restart";
@@ -1560,16 +1550,9 @@ if (!hasSingleInstanceLock) {
       configureContentSecurityPolicy();
       configureRendererPermissions();
       if (!localServerChild) await Effect.runPromise(windows.restoreMainWindowBounds());
-      if (process.platform === "darwin" && !localServerChild)
-        setInitialWindowGlass(
-          await runCauseEffect(readSavedTransparentWindow(join(app.getPath("userData"), APPEARANCE_PREFERENCE_FILE))),
-        );
-      // Load the saved language catalogs before the first window exists, so main-process strings are
-      // never English-only while the locale resolves. English is already resident, so this is free for it.
-      const startupLanguage = await Effect.runPromise(
-        readLanguagePreference(join(app.getPath("userData"), LANGUAGE_PREFERENCE_FILE)),
-      );
-      await loadLocale(resolveLocale(startupLanguage.language, app.getLocale()));
+      const userDataPath = app.getPath("userData");
+      await loadTransparentWindowPreference(userDataPath, process.platform === "darwin" && !localServerChild);
+      await loadStartupLanguage(userDataPath, app.getLocale());
       const mainWindow = windows.openMainWindow();
       recovery?.close();
 
