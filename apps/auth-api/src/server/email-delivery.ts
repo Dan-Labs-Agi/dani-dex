@@ -232,6 +232,10 @@ function canFallBack(message: string): boolean {
 const CLOUDFLARE_SEND_TIMEOUT_MS = 10_000;
 const MIN_SEND_MS = 2_000;
 
+// Unproven path: this Cloudflare SendEmail fallback runs only when SMTP fails, and it has never
+// been exercised against the live binding. The builder overload is typed by
+// @cloudflare/workers-types 5.x; this worker's compatibility_date is 2026-08-18. If the binding
+// rejects it, it fails exactly when SMTP is down, which is when someone is trying to sign in.
 const sendThroughCloudflare = Effect.fn("EmailDelivery.cloudflare")(function* (
   binding: SendEmail,
   from: string,
