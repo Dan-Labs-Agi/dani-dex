@@ -711,7 +711,26 @@ export async function startDaniHostedProxy(
 ): Promise<DaniHostedProxy | null> {
   const handler = (request: import("node:http").IncomingMessage, response: import("node:http").ServerResponse) => {
     const url = (request.url ?? "").split("?")[0];
+    const started = Date.now();
+    let asked: string | undefined;
+    // A caller that hangs up mid-answer used to leave no trace at all: the route logged a 200 and the reply
+    // went nowhere, so a turn that showed nothing looked like the model had stalled.
+    response.on("close", () => {
+      if (response.writableEnded) return;
+      logger.warn("The model route's caller went away before the answer.", {
+        model: asked ?? ROUTER_MODEL_ID,
+        ms: Date.now() - started,
+      });
+    });
     const reply = (status: number, value: unknown) => {
+      if (response.destroyed || response.writableEnded) {
+        logger.warn("The model route answered but the caller was gone.", {
+          model: asked ?? ROUTER_MODEL_ID,
+          status,
+          ms: Date.now() - started,
+        });
+        return;
+      }
       response.writeHead(status, { "content-type": "application/json" });
       response.end(JSON.stringify(value));
     };
@@ -741,7 +760,7 @@ export async function startDaniHostedProxy(
         return;
       }
       const record = isRecord(body) ? body : {};
-      const asked = typeof record.model === "string" ? record.model : undefined;
+      asked = typeof record.model === "string" ? record.model : undefined;
       let tools: readonly unknown[] | null = null;
       try {
         tools = hostedTools(record.tools);
@@ -758,7 +777,6 @@ export async function startDaniHostedProxy(
         reply(400, { error: { message: "Send tools as {type:function,function:{name,parameters}} with a name." } });
         return;
       }
-      const started = Date.now();
       // Without this line the app's log cannot say whether a stalled turn ever reached the route, which is
       // the first thing to know when a turn produces nothing: not asked, or asked and never answered.
       const answered = (status: number, outcome: string) =>
