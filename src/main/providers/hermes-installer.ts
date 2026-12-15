@@ -22,7 +22,7 @@ import { readLimitedBody } from "./provider-runtime-releases";
 
 const logger = createOpenBotLogger("hermes-installer");
 
-const HERMES_INSTALLER = {
+export const HERMES_INSTALLER = {
   version: "0.22.7",
   commit: "b200f5bc60e31588ba2cb60e288029c4a54ba5fa",
   url: "https://raw.githubusercontent.com/NousResearch/hermes-agent/b200f5bc60e31588ba2cb60e288029c4a54ba5fa/scripts/install.sh",
