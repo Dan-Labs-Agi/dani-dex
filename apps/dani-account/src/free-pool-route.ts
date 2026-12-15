@@ -38,7 +38,11 @@ async function spendOne(env: FreePoolEnv, userId: string): Promise<number | null
   }
 }
 
-function textOfCompletion(value: unknown): string | null {
+/**
+ * What the proxy gets back. A model that answers with an action instead of words carries its tool calls
+ * and no text at all, and that is a real answer: dropping it here is what turned it into a 502.
+ */
+function replyOfCompletion(value: unknown): { text: string; toolCalls: unknown[] | null } | null {
   if (typeof value !== "object" || value === null || !("choices" in value) || !Array.isArray(value.choices))
     return null;
   const first = value.choices[0];
@@ -46,8 +50,11 @@ function textOfCompletion(value: unknown): string | null {
   const message = "message" in first ? first.message : null;
   const messageText = typeof message === "object" && message !== null && "content" in message ? message.content : null;
   const content = messageText ?? ("text" in first ? first.text : null);
-  if (typeof content !== "string") return null;
-  return content.trim().length > 0 ? content : null;
+  const text = typeof content === "string" ? content : "";
+  const calls = typeof message === "object" && message !== null && "tool_calls" in message ? message.tool_calls : null;
+  const toolCalls = Array.isArray(calls) && calls.length > 0 ? calls : null;
+  if (toolCalls) return { text, toolCalls };
+  return text.trim().length > 0 ? { text, toolCalls: null } : null;
 }
 
 export interface FreePoolDeps {
@@ -116,7 +123,9 @@ export async function freePoolRoute(
   } catch {
     return apiError(502, "free_pool_empty", "Dani Model 2 could not answer just now.");
   }
-  const text = textOfCompletion(completion);
-  if (!text) return apiError(502, "free_pool_empty", "Dani Model 2 could not answer just now.");
-  return json({ text, model: DANI_FREE_MODEL });
+  const reply = replyOfCompletion(completion);
+  if (!reply) return apiError(502, "free_pool_empty", "Dani Model 2 could not answer just now.");
+  if (reply.toolCalls)
+    return json({ text: reply.text, model: DANI_FREE_MODEL, finish_reason: "tool_calls", tool_calls: reply.toolCalls });
+  return json({ text: reply.text, model: DANI_FREE_MODEL });
 }

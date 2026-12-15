@@ -52,6 +52,39 @@ const answering = Object.assign(async () => json(upstream), { preconnect: () => 
 const deps = (fetchImpl: typeof fetch) => ({ fetchImpl, cooldowns: new Map<string, number>() });
 
 describe("POST /v1/free-pool, the call the app's proxy makes", () => {
+  it("returns an action-only reply instead of calling it empty", async () => {
+    const toolCall = { id: "call-1", type: "function", function: { name: "get_version", arguments: "{}" } };
+    const body = JSON.stringify({
+      messages: [{ role: "user", content: "get the version" }],
+      tools: [{ type: "function", function: { name: "get_version", parameters: { type: "object" } } }],
+    });
+    let calls = 0;
+    const actionOnly = Object.assign(
+      async () => {
+        calls += 1;
+        return json({
+          ...upstream,
+          choices: [
+            {
+              index: 0,
+              finish_reason: "tool_calls",
+              message: { role: "assistant", content: null, tool_calls: [toolCall] },
+            },
+          ],
+        });
+      },
+      { preconnect: () => {} },
+    );
+    const response = await freePoolRoute(request(body), env(), "user-1", json, apiError, deps(actionOnly));
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({
+      text: "",
+      model: DANI_FREE_MODEL,
+      finish_reason: "tool_calls",
+      tool_calls: [toolCall],
+    });
+    expect(calls).toBe(1);
+  });
   it("answers a session with text and names only the Dani model", async () => {
     const response = await freePoolRoute(request(), env(), "user-1", json, apiError, deps(answering));
     expect(response.status).toBe(200);
