@@ -241,6 +241,50 @@ describe("startDaniHostedProxy", () => {
     }
   });
 
+  it("keeps answering after a caller hangs up before the answer", async () => {
+    let release: (() => void) | undefined;
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    let calls = 0;
+    const proxy = await startDaniHostedProxy({
+      token: () => "session-token",
+      port: 0,
+      fetchImpl: async () => {
+        calls += 1;
+        if (calls === 1) {
+          await gate;
+          return Response.json({ text: "late" });
+        }
+        return Response.json({ text: "OK" });
+      },
+    });
+    if (!proxy) throw new Error("Proxy did not start");
+    try {
+      const controller = new AbortController();
+      const abandoned = fetch(`${proxy.baseUrl}/chat/completions`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ model: "dani-free-auto", messages: [{ role: "user", content: "Say OK." }] }),
+        signal: controller.signal,
+      }).catch(() => null);
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      controller.abort();
+      await abandoned;
+      // The answer for the caller that left must not take the route down with it.
+      release?.();
+      const after = await fetch(`${proxy.baseUrl}/chat/completions`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ model: "dani-free-auto", messages: [{ role: "user", content: "Say OK." }] }),
+      });
+      expect(after.status).toBe(200);
+      expect(await after.json()).toMatchObject({ choices: [{ message: { content: "OK" } }] });
+    } finally {
+      await proxy.close();
+    }
+  });
+
   it("lists the three models and answers chat completions in the OpenAI shape", async () => {
     const proxy = await startDaniHostedProxy({
       token: () => "session-token",
