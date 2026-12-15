@@ -399,7 +399,8 @@ serveFakeAcpAgent(
       peer.reply(request, {});
     },
     "session/close": (request, peer) => {
-      logEntry({ event: request.method, sessionId: request.params.sessionId });
+      // In call-mark mode every log line is a tool result, as with prompts: a close line there reads as a result.
+      if (!callMark) logEntry({ event: request.method, sessionId: request.params.sessionId });
       peer.reply(request, {});
     },
     "session/prompt": (request, peer) => {
