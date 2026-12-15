@@ -64,7 +64,7 @@ class AdapterTests(unittest.TestCase):
         events = io.StringIO()
         with redirect_stdout(io.StringIO()):
             result = run_task(env, replay, "task", {"instruction": "Press Enter."}, 3, events)
-        self.assertEqual(result, {"task": "task", "score": 0.25, "steps": 2, "outcome": "done"})
+        self.assertEqual({key: result[key] for key in ("task", "score", "steps", "outcome")}, {"task": "task", "score": 0.25, "steps": 2, "outcome": "done"})
         self.assertEqual(env.actions, [action("PRESS", key="enter"), action("DONE")])
         rows = [json.loads(line) for line in events.getvalue().splitlines()]
         self.assertEqual([row["model"] for row in rows], ["smoke", "smoke"])
@@ -76,7 +76,7 @@ class AdapterTests(unittest.TestCase):
         replay = ReplayModel({"task": [action("NOT_AN_ACTION")] * 3 + [action("DONE")]})
         with redirect_stdout(io.StringIO()):
             result = run_task(env, replay, "task", {"instruction": "Press Enter."}, 4, events)
-        self.assertEqual(result, {"task": "task", "score": 0.25, "steps": 3, "outcome": "invalid_action"})
+        self.assertEqual({key: result[key] for key in ("task", "score", "steps", "outcome")}, {"task": "task", "score": 0.25, "steps": 3, "outcome": "invalid_action"})
         self.assertEqual(env.actions, [])
         self.assertEqual([json.loads(line)["status"] for line in events.getvalue().splitlines()], ["invalid_action"] * 3)
 
@@ -98,8 +98,8 @@ class AdapterTests(unittest.TestCase):
         events = io.StringIO()
         model = FeedbackModel({"task": [bad, bad, press, bad, bad, done]})
         with redirect_stdout(io.StringIO()):
-            result = run_task(env, model, "task", {"instruction": "Press Enter."}, 6, events)
-        self.assertEqual(result, {"task": "task", "score": 0.25, "steps": 6, "outcome": "done"})
+            result = self.run_without_proof_gate(env, model, "task", {"instruction": "Press Enter."}, 6, events)
+        self.assertEqual({key: result[key] for key in ("task", "score", "steps", "outcome")}, {"task": "task", "score": 0.25, "steps": 6, "outcome": "done"})
         self.assertEqual(env.actions, [press, done])
         self.assertIn("Step 1 rejected and not executed: Use an allowed action", prompts[1])
         self.assertNotIn('"x":128', prompts[1])
@@ -166,6 +166,63 @@ class AdapterTests(unittest.TestCase):
         self.assertEqual(len(pauses), 1)
         self.assertTrue(19.0 < pauses[0] <= 20.0, pauses)
 
+    def run_without_proof_gate(self, *args, **kwargs):
+        original = osworld_bench.VERIFY_BEFORE_DONE
+        osworld_bench.VERIFY_BEFORE_DONE = False
+        try:
+            return run_task(*args, **kwargs)
+        finally:
+            osworld_bench.VERIFY_BEFORE_DONE = original
+
+    def test_a_done_claim_is_answered_with_a_demand_for_proof(self):
+        class Model:
+            label = "2"
+
+            def __init__(self):
+                self.replies = [action("DONE"), action("BASH", command="ls"), action("DONE")]
+                self.histories = []
+
+            def predict(self, _task, _step, _instruction, _screenshot, history, **_kwargs):
+                self.histories.append(list(history))
+                return self.replies.pop(0), None
+
+        model = Model()
+        with tempfile.TemporaryDirectory() as folder:
+            trajectory = open(Path(folder) / "trajectory.jsonl", "w", encoding="utf-8")
+            try:
+                result = run_task(FakeDesktop(), model, "os/task", {"instruction": "Rename it"}, 6, trajectory)
+            finally:
+                trajectory.close()
+        self.assertEqual(result["outcome"], "done")
+        self.assertEqual(result["steps"], 3)
+        self.assertEqual(result["done_claims"], 2)
+        self.assertFalse(result["false_success"])
+        self.assertIn("prove it", model.histories[1][-1].lower())
+
+    def test_a_done_claim_the_evaluator_rejects_is_a_false_success(self):
+        class Model:
+            label = "2"
+
+            def __init__(self):
+                self.replies = [action("DONE"), action("DONE")]
+
+            def predict(self, *_args, **_kwargs):
+                return self.replies.pop(0), None
+
+        class ZeroDesktop(FakeDesktop):
+            def evaluate(self):
+                return 0.0
+
+        with tempfile.TemporaryDirectory() as folder:
+            trajectory = open(Path(folder) / "trajectory.jsonl", "w", encoding="utf-8")
+            try:
+                result = run_task(ZeroDesktop(), Model(), "os/task", {"instruction": "Rename it"}, 6, trajectory)
+            finally:
+                trajectory.close()
+        self.assertEqual(result["score"], 0.0)
+        self.assertEqual(result["done_claims"], 2)
+        self.assertTrue(result["false_success"])
+
     def test_rejected_action_feedback_names_the_accepted_actions(self):
         class Model:
             label = "2"
@@ -183,7 +240,7 @@ class AdapterTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             trajectory = open(Path(folder) / "trajectory.jsonl", "w", encoding="utf-8")
             try:
-                result = run_task(FakeDesktop(), model, "os/task", {"instruction": "Rename it"}, 3, trajectory)
+                result = self.run_without_proof_gate(FakeDesktop(), model, "os/task", {"instruction": "Rename it"}, 3, trajectory)
             finally:
                 trajectory.close()
         self.assertEqual(result["outcome"], "done")
@@ -407,12 +464,12 @@ class AdapterTests(unittest.TestCase):
             try:
                 model = LiveModel("1", f"http://127.0.0.1:{server.server_port}/v1", ("test-key",), "alias")
                 with redirect_stdout(io.StringIO()):
-                    result = run_task(env, model, "task", {"instruction": "Open the menu."}, 5, events,
+                    result = self.run_without_proof_gate(env, model, "task", {"instruction": "Open the menu."}, 5, events,
                                       use_accessibility=True)
             finally:
                 server.shutdown()
                 thread.join()
-        self.assertEqual(result, {"task": "task", "score": 0.25, "steps": 5, "outcome": "done"})
+        self.assertEqual({key: result[key] for key in ("task", "score", "steps", "outcome")}, {"task": "task", "score": 0.25, "steps": 5, "outcome": "done"})
         self.assertEqual(env.actions, [
             action("CLICK", x=25, y=30), action("RIGHT_CLICK", x=127, y=0),
             action("DOUBLE_CLICK", x=8, y=9), action("DONE"),
@@ -497,8 +554,8 @@ class AdapterTests(unittest.TestCase):
         ]
         model = HybridModel({"task": actions})
         with redirect_stdout(io.StringIO()):
-            result = run_task(env, model, "task", {"instruction": "Check Desktop."}, 6, events, allow_code=True)
-        self.assertEqual(result, {"task": "task", "score": 0.25, "steps": 4, "outcome": "done"})
+            result = self.run_without_proof_gate(env, model, "task", {"instruction": "Check Desktop."}, 6, events, allow_code=True)
+        self.assertEqual({key: result[key] for key in ("task", "score", "steps", "outcome")}, {"task": "task", "score": 0.25, "steps": 4, "outcome": "done"})
         self.assertEqual(env.code_calls, actions[:2])
         self.assertEqual(env.actions, actions[2:])
         self.assertIn("Step 1 BASH (exit 0) | stdout: todo_list_Jan_1", prompts[1])
