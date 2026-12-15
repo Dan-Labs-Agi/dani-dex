@@ -49,8 +49,8 @@ func describe(_ element: AXUIElement) -> [String: Any] {
   return result
 }
 
-func self_window(_ element: AXUIElement) -> AXUIElement? {
-  element(of: kAXWindowAttribute as String, in: element)
+func self_window(_ node: AXUIElement) -> AXUIElement? {
+  element(of: kAXWindowAttribute as String, in: node)
 }
 
 func focusedIsSecure() -> Bool {
