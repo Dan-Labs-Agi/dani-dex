@@ -223,6 +223,125 @@ class AdapterTests(unittest.TestCase):
         self.assertEqual(result["done_claims"], 2)
         self.assertTrue(result["false_success"])
 
+    def test_a_claim_withdrawn_by_going_back_to_work_is_not_a_false_success(self):
+        class Model:
+            label = "2"
+
+            def __init__(self):
+                self.replies = [
+                    action("DONE"),
+                    action("BASH", command="gimp -i -b '(gimp-quit 0)'"),
+                    action("CLICK", x=10, y=20),
+                ]
+
+            def predict(self, *_args, **_kwargs):
+                return self.replies.pop(0), None
+
+        class ZeroCodeDesktop(FakeDesktop):
+            def execute_code(self, chosen):
+                return {"returncode": 0, "output": "", "error": ""}, {"screenshot": PNG}
+
+            def evaluate(self):
+                return 0.0
+
+        events = io.StringIO()
+        with redirect_stdout(io.StringIO()):
+            result = run_task(ZeroCodeDesktop(), Model(), "gimp/task", {"instruction": "Retouch it."}, 3, events, allow_code=True)
+        self.assertEqual(result["score"], 0.0)
+        self.assertEqual(result["done_claims"], 1)
+        self.assertEqual(result["done_accepted"], 0)
+        self.assertTrue(result["claim_withdrawn"])
+        self.assertFalse(result["false_success"])
+
+    def test_a_claim_proved_and_then_rejected_by_the_evaluator_is_a_false_success(self):
+        class Model:
+            label = "2"
+
+            def __init__(self):
+                self.replies = [action("DONE"), action("BASH", command="ls ~/Desktop"), action("DONE")]
+
+            def predict(self, *_args, **_kwargs):
+                return self.replies.pop(0), None
+
+        class ZeroCodeDesktop(FakeDesktop):
+            def execute_code(self, chosen):
+                return {"returncode": 0, "output": "todo_list\n", "error": ""}, {"screenshot": PNG}
+
+            def evaluate(self):
+                return 0.0
+
+        events = io.StringIO()
+        with redirect_stdout(io.StringIO()):
+            result = run_task(ZeroCodeDesktop(), Model(), "os/task", {"instruction": "Rename it."}, 6, events, allow_code=True)
+        self.assertEqual(result["done_accepted"], 1)
+        self.assertTrue(result["proof_seen"])
+        self.assertFalse(result["claim_withdrawn"])
+        self.assertTrue(result["false_success"])
+
+    def test_a_claim_on_the_last_step_gets_one_extra_step_and_only_one(self):
+        class Model:
+            label = "2"
+
+            def __init__(self):
+                self.replies = [action("DONE"), action("CLICK", x=10, y=20), action("DONE")]
+
+            def predict(self, *_args, **_kwargs):
+                return self.replies.pop(0), None
+
+        events = io.StringIO()
+        with redirect_stdout(io.StringIO()):
+            result = run_task(FakeDesktop(), Model(), "os/task", {"instruction": "Rename it."}, 1, events)
+        # One step of budget, a claim on that step, exactly one more step granted, and no second extension.
+        self.assertEqual(result["steps"], 2)
+        self.assertEqual(result["done_claims"], 1)
+        self.assertTrue(result["claim_withdrawn"])
+        self.assertEqual(result["done_accepted"], 0)
+        self.assertEqual(result["outcome"], "step_limit")
+
+    def test_a_second_claim_gets_no_second_extension(self):
+        class Model:
+            label = "2"
+
+            def __init__(self):
+                self.replies = [action("DONE"), action("DONE"), action("DONE")]
+
+            def predict(self, *_args, **_kwargs):
+                return self.replies.pop(0), None
+
+        events = io.StringIO()
+        printed = io.StringIO()
+        with redirect_stdout(printed):
+            result = run_task(FakeDesktop(), Model(), "os/task", {"instruction": "Rename it."}, 1, events)
+        # The first claim at the budget edge is granted one step. The second claim gets no extension of its own:
+        # the run ends at two steps, and only one proof was ever asked for.
+        self.assertEqual(result["steps"], 2)
+        self.assertEqual(result["done_claims"], 2)
+        self.assertEqual(result["done_accepted"], 1)
+        self.assertEqual(printed.getvalue().count("asking for proof"), 1)
+
+    def test_the_model_words_are_written_next_to_the_trajectory(self):
+        class Model:
+            label = "2"
+
+            def __init__(self):
+                self.replies = [action("DONE"), action("DONE")]
+
+            def predict(self, *_args, **_kwargs):
+                return self.replies.pop(0), None
+
+        with tempfile.TemporaryDirectory() as folder:
+            history_path = Path(folder) / "history" / "os-task.jsonl"
+            trajectory = open(Path(folder) / "trajectory.jsonl", "w", encoding="utf-8")
+            try:
+                with redirect_stdout(io.StringIO()):
+                    run_task(FakeDesktop(), Model(), "os/task", {"instruction": "Rename it."}, 6, trajectory,
+                             history_path=history_path)
+            finally:
+                trajectory.close()
+            rows = [json.loads(line) for line in history_path.read_text(encoding="utf-8").splitlines()]
+        self.assertTrue(any("prove it" in row["entry"].lower() for row in rows))
+        self.assertEqual([row["turn"] for row in rows], list(range(1, len(rows) + 1)))
+
     def test_rejected_action_feedback_names_the_accepted_actions(self):
         class Model:
             label = "2"
