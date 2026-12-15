@@ -194,10 +194,16 @@ async function ask(agentId: string, text: string): Promise<string | null> {
   assert.equal(status, "completed", mailbox.getDelivery(deliveryId)?.delivery.error ?? status);
   const start = turnStarts().find((entry) => entry.text.includes(text));
   if (!start) throw new Error(`the fake Hermes never saw: ${text}`);
-  assert.ok(!start.text.includes("Skill router:"), `the routed skill rewrote the question: ${start.text}`);
   const conversation = await runCauseEffect(agents.readConversation(agentId));
   const chip = conversation.messages.find((message) => message.id === `${deliveryId}:skill-route`);
-  return chip ? (skillConversationEvent(chip)?.skillId ?? null) : null;
+  const skillId = chip ? (skillConversationEvent(chip)?.skillId ?? null) : null;
+  if (skillId) {
+    assert.ok(start.text.includes("Skill router:"), `the routed skill note is missing from the prompt: ${start.text}`);
+    assert.ok(start.text.includes(text), `the routed skill note replaced the question: ${start.text}`);
+  } else {
+    assert.ok(!start.text.includes("Skill router:"), `a note was added with no routed skill: ${start.text}`);
+  }
+  return skillId;
 }
 
 try {
