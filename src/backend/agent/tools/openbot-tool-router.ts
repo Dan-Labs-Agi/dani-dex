@@ -1047,13 +1047,14 @@ export class OpenBotToolRouter {
               if (result && !toolRequest.signal?.aborted && client.running) client.respond(toolRequest.id, result);
               return;
             }
-            if (AGENTMAIL_TOOLS.includes(params.tool)) {
+            const agentMailTool = AGENTMAIL_TOOLS.find((name) => name === params.tool);
+            if (agentMailTool) {
               if (toolRequest.signal?.aborted) return;
               const agentId = this.#conversation.agentForThread(params.threadId);
               const result =
                 agentId && !fromSubagent && this.#requestedByPerson(agentId, params.turnId, params.threadId)
                   ? yield* Effect.uninterruptible(
-                      runAgentMailTool(params.tool, params.arguments, agentId, this.#agentMailKeys),
+                      runAgentMailTool(agentMailTool, params.arguments, agentId, this.#agentMailKeys),
                     )
                   : openBotToolFailure(
                       "AgentMail tools are available for requests from a person in a private dani-dex chat.",

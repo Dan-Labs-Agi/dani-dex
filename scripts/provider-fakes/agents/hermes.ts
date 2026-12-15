@@ -177,7 +177,8 @@ serveFakeAcpAgent(
         setTimeout(() => finish(peer, request, sessionId), replyDelay());
         return;
       }
-      const { __tool, __direct: _direct, __twice, ...args } = parsed;
+      const { __tool, __direct: _direct, __twice, ...rest } = parsed;
+      const args = { ...rest };
       if (args.taskId === "$CURRENT_TASK") args.taskId = /"task":\{[^}]*?"id":"([^"]+)"/u.exec(text)?.[1];
       const tool = typeof __tool === "string" ? __tool : (process.env.FAKE_DEFAULT_TOOL ?? "");
       process.stderr.write(`fake-hermes: ${sessionId} calls ${tool}\n`);
