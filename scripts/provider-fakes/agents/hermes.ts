@@ -242,6 +242,8 @@ function countUsage(sessionId: string, message: string) {
 const open = (request: AcpRequest, peer: AcpPeer, sessionId: string) => {
   peerOf = peer;
   servers.set(sessionId, request.params.mcpServers ?? []);
+  if (fixture)
+    logEntry({ event: request.method, sessionId, mcpServers: request.params.mcpServers?.map((server) => server.name) });
   const models = { availableModels, currentModelId: sessionModels.get(sessionId) ?? defaultModel };
   peer.reply(request, request.method === "session/new" ? { sessionId, models } : { models });
 };
@@ -253,7 +255,7 @@ export interface TurnPlan {
   commentary?: string;
   commands?: string[];
   toolItems?: string[];
-  calls?: { tool: string; arguments?: DynamicRecord }[];
+  calls?: { tool: string; arguments?: DynamicRecord; fails?: string }[];
   repeatLastCall?: boolean;
   hang?: boolean;
   failure?: string;
@@ -300,10 +302,21 @@ async function runPlan(peer: AcpPeer, turn: PlannedTurn, plan: TurnPlan, text: s
     kind: "execute" | "other",
     run: () => Promise<unknown>,
     rawInput?: DynamicRecord,
+    fails?: string,
   ) => {
     items += 1;
     const toolCallId = `${turnId}-tool-${items}`;
     peer.update(sessionId, { sessionUpdate: "tool_call", toolCallId, title, kind, status: "in_progress", rawInput });
+    if (fails !== undefined) {
+      peer.update(sessionId, {
+        sessionUpdate: "tool_call_update",
+        toolCallId,
+        status: "failed",
+        rawOutput: { isError: true, content: [{ type: "text", text: fails }] },
+      });
+      logResult({ turnId, tool: title.replace("mcp__openbot__", ""), args: rawInput, result: null, error: fails });
+      return;
+    }
     const rawOutput = await run();
     peer.update(sessionId, { sessionUpdate: "tool_call_update", toolCallId, status: "completed", rawOutput });
   };
@@ -314,8 +327,8 @@ async function runPlan(peer: AcpPeer, turn: PlannedTurn, plan: TurnPlan, text: s
   for (const title of plan.toolItems ?? []) await toolItem(title, "other", async () => ({ content: [] }));
   const calls = [...(plan.calls ?? [])];
   for (let call = calls.shift(); call && !turn.stopped; call = calls.shift()) {
-    const { tool, arguments: args = {} } = call;
-    await toolItem(`mcp__openbot__${tool}`, "other", () => callTool(sessionId, tool, args, turnId), args);
+    const { tool, arguments: args = {}, fails } = call;
+    await toolItem(`mcp__openbot__${tool}`, "other", () => callTool(sessionId, tool, args, turnId), args, fails);
     if (plan.repeatLastCall && calls.length === 0) {
       calls.push(call);
       await new Promise((done) => setTimeout(done, 200));
