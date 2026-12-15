@@ -55,6 +55,21 @@ interface IncomingMessage {
 
 const NL = "\n";
 
+/**
+ * A tool call the fake is about to make. Results were already logged; without this, a run where the call never
+ * happens looks exactly like a run where the product ignored it, and every "the product never called it" argument
+ * has to be settled by reading code instead of the log.
+ */
+export function logCall(entry: { turnId?: string; tool: string; args: unknown }): void {
+  const path = process.env.FAKE_LOG;
+  if (!path) return;
+  // A sibling file, not the main log: the log's line order is how several tests pair prompts with turns, and a new
+  // line type in the middle of it shifts that pairing. The calls belong next to the log, not inside it.
+  const line = { event: "call", turnId: entry.turnId, tool: entry.tool, args: entry.args };
+  appendFileSync(`${path}.calls`, `${JSON.stringify(line)}
+`);
+}
+
 export function logEntry(entry: Readonly<Record<string, LogValue>>): void {
   const path = process.env.FAKE_LOG;
   if (path) appendFileSync(path, `${JSON.stringify(entry)}${NL}`);

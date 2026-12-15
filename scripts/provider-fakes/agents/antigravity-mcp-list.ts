@@ -1,4 +1,4 @@
-import { type AcpHandler, type AcpParams, type AcpRequest, logEntry, serveFakeAcpAgent } from "../acp-agent";
+import { type AcpHandler, type AcpParams, type AcpRequest, logCall, logEntry, serveFakeAcpAgent } from "../acp-agent";
 
 const MODELS = {
   availableModels: [{ modelId: "gemini-3-flash", name: "Gemini 3 Flash" }],
@@ -46,6 +46,7 @@ async function callOpenBotTool(sessionId: string): Promise<boolean | null> {
   const server = (servers.get(sessionId) ?? []).find((entry) => entry.type === "http" && entry.name === "openbot");
   if (!server) return null;
   await mcpRequest(server, "initialize", 1);
+  logCall({ tool: "list_agents", args: {} });
   const text = await mcpRequest(server, "tools/call", 3, { name: "list_agents", arguments: {} });
   const answer: { result?: { isError?: boolean } } = JSON.parse(
     text.startsWith("{") ? text : (/^data: (.*)$/mu.exec(text)?.[1] ?? "{}"),
