@@ -614,13 +614,57 @@ def load_tasks(root, selected):
     return rows
 
 
-def run_task(env, model, task, spec, max_steps, trajectory, use_accessibility=False, *, allow_code=False, overlay=Overlay()):
+# Proof of a DONE claim is a command that only reads the desktop. A command that can change it is the model
+# going back to work, which withdraws the claim instead of proving it.
+READ_ONLY_COMMANDS = frozenset({
+    "ls", "cat", "head", "tail", "stat", "file", "find", "grep", "wc", "du", "df", "md5sum",
+    "sha256sum", "identify", "pdfinfo", "pdftotext", "xwininfo", "xdpyinfo", "wmctrl", "ps",
+    "printenv", "echo", "pwd", "date",
+})
+SHELL_WRITE_TOKENS = (
+    ">", "|", ";", "&&", "||", "$(", "`", "tee", "sed -i", "rm ", "mv ", "cp ", "mkdir", "touch",
+    "chmod", "chown", "install ", "apt", "pip ", "kill", "systemctl", "xdotool key", "xdotool type",
+    "xdotool click", "gsettings set", "xdg-open",
+)
+MUTATING_CODE_TOKENS = (
+    "write", "unlink", "rmtree", "remove", "rename", "mkdir", "chmod", "subprocess", "os.system",
+    "Popen", "shutil", "eval(", "exec(",
+)
+
+
+def is_evidence_action(chosen):
+    """True when the action only reads state, so it can stand as proof that a task is finished."""
+    kind = chosen["action_type"]
+    parameters = chosen["parameters"]
+    if kind == "BASH":
+        command = str(parameters.get("command") or "").strip()
+        if not command or any(token in command for token in SHELL_WRITE_TOKENS):
+            return False
+        return os.path.basename(command.split()[0]) in READ_ONLY_COMMANDS
+    if kind == "PYTHON":
+        code = str(parameters.get("code") or "")
+        if not code.strip() or any(token in code for token in MUTATING_CODE_TOKENS):
+            return False
+        return "print(" in code
+    return False
+
+
+def run_task(env, model, task, spec, max_steps, trajectory, use_accessibility=False, *, allow_code=False,
+             overlay=Overlay(), history_path=None):
     observation = env.reset(task_config=spec)
     history = []
     consecutive_invalid_actions = 0
     done_claims = 0
+    done_accepted = 0
+    claim_withdrawn = False
+    proof_requested = False
+    proof_seen = False
+    extension_granted = False
     outcome = "step_limit"
-    for step in range(1, max_steps + 1):
+    step = 0
+    limit = max_steps
+    while step < limit:
+        step += 1
         screenshot = observation["screenshot"]
         width, height = screenshot_size(screenshot)
         start = time.monotonic()
@@ -674,7 +718,12 @@ def run_task(env, model, task, spec, max_steps, trajectory, use_accessibility=Fa
         print(f"{model.label} {task} step {step}: {kind}", flush=True)
         if done:
             done_claims += 1
-            if VERIFY_BEFORE_DONE and done_claims == 1 and model.label != "smoke":
+            if proof_requested:
+                # The proof was asked for, and this is the model saying DONE again with it in hand.
+                done_accepted += 1
+                outcome = kind.lower()
+                break
+            if VERIFY_BEFORE_DONE and model.label != "smoke":
                 # The model says it is finished. Ask for the proof instead of believing it: a task that is
                 # reported done and is not is worse than one that fails where the user can see it.
                 history.append(
@@ -682,17 +731,48 @@ def run_task(env, model, task, spec, max_steps, trajectory, use_accessibility=Fa
                     "at the screen state that shows the task is done, then say DONE again. Do not repeat DONE "
                     "without that evidence."
                 )
+                proof_requested = True
+                if step == limit and not extension_granted:
+                    # The claim landed on the last step. Grant exactly one more step, once per task, so the
+                    # budget cannot decide whether the model gets to show its evidence.
+                    limit += 1
+                    extension_granted = True
                 print(f"{model.label} {task} step {step}: done claimed, asking for proof", flush=True)
                 continue
+            done_accepted += 1
             outcome = kind.lower()
             break
+        if proof_requested:
+            # The claim is only live while the model is proving it. Going back to work, or any action that can
+            # change the desktop, withdraws it: the model is no longer saying the task is finished.
+            if is_evidence_action(chosen):
+                proof_seen = True
+            else:
+                proof_requested = False
+                claim_withdrawn = True
+                history.append(
+                    "That was not evidence: the claim is withdrawn. Run one read-only command or point at the "
+                    "screen state that proves the task is done, then say DONE again."
+                )
+    if history_path is not None:
+        # The model's own words are not in the trajectory, so a post-mortem could not say what it claimed.
+        history_path.parent.mkdir(parents=True, exist_ok=True)
+        history_path.write_text(
+            "".join(json.dumps({"turn": index, "entry": entry}) + "\n" for index, entry in enumerate(history, 1)),
+            encoding="utf-8",
+        )
     with open(os.devnull, "w", encoding="utf-8") as quiet, redirect_stdout(quiet):
         score = float(env.evaluate())
     if not math.isfinite(score) or not 0 <= score <= 1:
         raise BenchError("OSWorld returned an invalid evaluator score.")
     return {
         "task": task, "score": score, "steps": step, "outcome": outcome,
-        "done_claims": done_claims, "false_success": done_claims > 0 and score == 0.0,
+        "done_claims": done_claims, "done_accepted": done_accepted, "claim_withdrawn": claim_withdrawn,
+        "proof_seen": proof_seen,
+        # A false success is a claim the harness accepted and the evaluator then rejected. A claim the model
+        # dropped when asked to prove it is a premature claim, not a false success; counting both together
+        # made the harness look worse than it behaved.
+        "false_success": done_accepted > 0 and score == 0.0,
     }
 
 
@@ -757,7 +837,8 @@ def run(args, model, overlay=Overlay()):
                                              require_a11y_tree=use_accessibility, screen_size=SCREEN)
                 try:
                     stage = f"run or evaluate OSWorld task {task}"
-                    report["tasks"].append(run_task(env, model, task, spec, args.max_steps, events, use_accessibility, allow_code=allow_code, overlay=overlay))
+                    history_path = output / "history" / f"{task.replace('/', '-')}.jsonl"
+                    report["tasks"].append(run_task(env, model, task, spec, args.max_steps, events, use_accessibility, allow_code=allow_code, overlay=overlay, history_path=history_path))
                 finally:
                     env.close()
         report["score"] = sum(row["score"] for row in report["tasks"]) / len(tasks)
@@ -774,6 +855,9 @@ def run(args, model, overlay=Overlay()):
         # A task the model called done that the evaluator scored zero is the failure that teaches a user to
         # trust the wrong answer, so it is called out by name rather than averaged into the score.
         print(f"{len(false_successes)} false success(es): {', '.join(false_successes)}")
+    withdrawn = [row["task"] for row in report["tasks"] if row.get("claim_withdrawn")]
+    if withdrawn:
+        print(f"{len(withdrawn)} claim(s) withdrawn when asked for proof: {', '.join(withdrawn)}")
     print("See score.json and local trajectory.jsonl in the output directory.")
 
 
