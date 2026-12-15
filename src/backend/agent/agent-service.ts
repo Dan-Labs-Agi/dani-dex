@@ -356,6 +356,7 @@ import {
 import { pickPoolAccount, pickSpreadPoolAccount } from "./providers/provider-account-pool";
 import { isBalanceDiagnostic, isPlanLimitDiagnostic, providerResetDelayMs } from "./providers/provider-diagnostics";
 import { ProviderRuntime, toProviderOperationFailed } from "./providers/provider-runtime";
+import { providerWaitReason } from "./providers/model-tools";
 import { ProviderSignInWaits } from "./providers/provider-sign-in-waits";
 import {
   type FollowsUpOwnAnswer,
@@ -3552,7 +3553,10 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
           .pipe(
             Effect.mapError((failure) => new AgentLifecycleFailed({ operation: "create agent", cause: failure.cause })),
           );
-        if (!welcome || this.#providerAvailable(providerForAgent(agent))) {
+        // An agent waiting for its provider has nothing to answer with, and a send here would throw
+        // the reason back as a failed creation. It starts on the first message after the provider is on.
+        const waitingForProvider = providerWaitReason(agent.provider, this.#providers.status().providers ?? []) !== null;
+        if (!waitingForProvider && (!welcome || this.#providerAvailable(providerForAgent(agent)))) {
           yield* this.#sendUserMessage(
             { agentId: agent.id, text: initialMessage, attachmentDraftIds: [] },
             sender,
@@ -3630,17 +3634,18 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
           }
           const starting = startOnRunnableProvider ? this.#runnableStartingChoice() : this.#startingChoice();
           if (starting) return yield* this.#landOnStartingChoice(agent, starting);
-          if (
-            this.#preference().provider === "dani" &&
-            input.provider === undefined &&
-            input.model === undefined &&
-            !this.#providerAvailable("dani")
-          ) {
-            return yield* this.#store.updateAgent({
+          // A provider that cannot run does not fail the creation: the agent is created on the Dani
+          // route and says why it is waiting, so a first-run user can tell "not signed in yet" from
+          // "broken". It starts answering on its own when the route comes up.
+          const wait = providerWaitReason(agent.provider, this.#providers.status().providers ?? []);
+          if (wait) {
+            const waiting = yield* this.#store.updateAgent({
               agentId: agent.id,
               provider: "dani",
               model: "custom:dani-free:dani-free-auto",
             });
+            this.#emitError("provider_waiting", new Error(wait), agent.id);
+            return waiting;
           }
           yield* lifecycleStep("check starting model", () => {
             this.#providers.requireProviderOn(agent.provider);
