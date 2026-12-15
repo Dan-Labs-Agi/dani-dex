@@ -383,14 +383,6 @@ label.agent-import-row:has(input:disabled) {
   transform: scaleX(-1);
 }
 
-.hermes-logo-tile {
-  fill: var(--openbot-text-primary);
-}
-
-.hermes-logo-mark {
-  fill: var(--openbot-bg-canvas);
-}
-
 .agent-import-source-label {
   display: flex;
   align-items: center;
