@@ -169,7 +169,7 @@ interface Row {
   prompts: number;
   outcome: "finished" | "stopped" | "unmeasured";
   expected: string;
-  note?: string;
+  note?: string | undefined;
 }
 
 const rows: Row[] = [];

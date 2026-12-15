@@ -55,7 +55,7 @@ export interface TelegramInlineKeyboard {
 
 export interface TelegramReplyParameters {
   message_id: number;
-  allow_sending_without_reply?: boolean;
+  allow_sending_without_reply?: boolean | undefined;
 }
 
 export interface TelegramCallParams {
@@ -63,19 +63,19 @@ export interface TelegramCallParams {
   sendMessage: {
     chat_id: number;
     text: string;
-    parse_mode?: "HTML";
-    message_thread_id?: number;
-    reply_parameters?: TelegramReplyParameters;
-    reply_markup?: TelegramInlineKeyboard;
-    link_preview_options?: { is_disabled: true };
+    parse_mode?: "HTML" | undefined;
+    message_thread_id?: number | undefined;
+    reply_parameters?: TelegramReplyParameters | undefined;
+    reply_markup?: TelegramInlineKeyboard | undefined;
+    link_preview_options?: { is_disabled: true } | undefined;
   };
   editMessageText: {
     chat_id: number;
     message_id: number;
     text: string;
-    parse_mode?: "HTML";
-    reply_markup?: TelegramInlineKeyboard;
-    link_preview_options?: { is_disabled: true };
+    parse_mode?: "HTML" | undefined;
+    reply_markup?: TelegramInlineKeyboard | undefined;
+    link_preview_options?: { is_disabled: true } | undefined;
   };
   deleteMessage: { chat_id: number; message_id: number };
   setMessageReaction: {
@@ -83,14 +83,18 @@ export interface TelegramCallParams {
     message_id: number;
     reaction: Array<{ type: "emoji"; emoji: string }>;
   };
-  answerCallbackQuery: { callback_query_id: string; text?: string; show_alert?: boolean };
+  answerCallbackQuery: {
+    callback_query_id: string;
+    text?: string | undefined;
+    show_alert?: boolean | undefined;
+  };
   leaveChat: { chat_id: number };
   getFile: { chat_id: number; file_id: string };
   sendDocument: {
     chat_id: number;
     file_name: string;
-    message_thread_id?: number;
-    reply_parameters?: TelegramReplyParameters;
+    message_thread_id?: number | undefined;
+    reply_parameters?: TelegramReplyParameters | undefined;
   };
 }
 

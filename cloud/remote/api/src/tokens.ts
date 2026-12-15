@@ -563,6 +563,7 @@ export class RemoteTokenService {
   importTrustedResumeTokens(
     entries: readonly TrustedResumeTokenEntry[],
     refused: (entry: TrustedResumeTokenEntry[1]) => boolean,
+    // biome-ignore lint/nursery/noMisleadingReturnType: the count of imported tokens is a plain number.
   ): number {
     const nowSeconds = Math.floor(Date.now() / 1_000);
     this.#pruneTrustedResumeTokensOnSchedule(nowSeconds);
@@ -691,8 +692,8 @@ export interface TelegramUploadGrant {
   botId: string;
   chatId: number;
   fileName: string;
-  messageThreadId?: number;
-  replyParameters?: TelegramReplyParameters;
+  messageThreadId?: number | undefined;
+  replyParameters?: TelegramReplyParameters | undefined;
 }
 
 const telegramFileGrantSchema = z.object({

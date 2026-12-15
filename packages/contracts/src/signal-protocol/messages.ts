@@ -96,18 +96,18 @@ export type SignalClientMessage =
       version: SignalProtocolVersion;
       peer: SignalPeer;
       token: string;
-      multiplex?: boolean;
-      waitForHost?: boolean;
-      slackRoute?: string;
-      discordRoute?: string;
-      webhookRoute?: string;
-      githubRoute?: string;
-      telegramRoute?: string;
-      queueKey?: string;
-      webhookFormats?: string[];
-      watchRelay?: boolean;
-      goAway?: boolean;
-      resumeFrom?: string;
+      multiplex?: boolean | undefined;
+      waitForHost?: boolean | undefined;
+      slackRoute?: string | undefined;
+      discordRoute?: string | undefined;
+      webhookRoute?: string | undefined;
+      githubRoute?: string | undefined;
+      telegramRoute?: string | undefined;
+      queueKey?: string | undefined;
+      webhookFormats?: string[] | undefined;
+      watchRelay?: boolean | undefined;
+      goAway?: boolean | undefined;
+      resumeFrom?: string | undefined;
     }
   | {
       type: "telegram-call";
@@ -122,17 +122,17 @@ export type SignalClientMessage =
       version: SignalProtocolVersion;
       requestId: string;
       status: SlackDeliveryStatus;
-      contentType?: "application/json" | "text/plain";
-      body?: string;
+      contentType?: "application/json" | "text/plain" | undefined;
+      body?: string | undefined;
     }
   | { type: "queued-delivery-ack"; version: SignalProtocolVersion; id: string }
   | {
       type: "ingress-routes";
       version: SignalProtocolVersion;
       requestId: string;
-      webhookRoute?: string;
-      githubRoute?: string;
-      telegramRoute?: string;
+      webhookRoute?: string | undefined;
+      githubRoute?: string | undefined;
+      telegramRoute?: string | undefined;
     }
   | {
       type: "webhook-delivery-result";
@@ -151,7 +151,7 @@ export type SignalClientMessage =
       version: SignalProtocolVersion;
       requestId: string;
       status: WatchRelayHostStatus;
-      sealed?: string;
+      sealed?: string | undefined;
     }
   | SignalRelayMessage;
 

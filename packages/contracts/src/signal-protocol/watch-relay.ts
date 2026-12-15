@@ -48,7 +48,7 @@ export interface WatchTicketClaims {
   role: RemoteMemberRole;
   authEpoch: number;
   clientPublicKey: string;
-  signal?: string;
+  signal?: string | undefined;
   iat: number;
   exp: number;
 }

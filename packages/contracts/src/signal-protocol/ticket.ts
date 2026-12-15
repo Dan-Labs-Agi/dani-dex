@@ -20,8 +20,8 @@ export interface RemoteTicketClaims {
   protocolMinimum: number;
   protocolMaximum: number;
   sessionExpiresAt: number;
-  clientPublicKey?: string;
-  signal?: string;
+  clientPublicKey?: string | undefined;
+  signal?: string | undefined;
   iat: number;
   exp: number;
 }
