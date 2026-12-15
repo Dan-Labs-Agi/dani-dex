@@ -35,6 +35,80 @@ async function errorMessage(response: Response): Promise<string> {
   return message;
 }
 
+describe("askHostedFreeChat retries", () => {
+  it("retries a busy route and answers when the next attempt succeeds", async () => {
+    const calls: string[] = [];
+    const result = await askHostedFreeChat([{ role: "user", content: "Name a city." }], {
+      token: () => "session-token",
+      fetchImpl: mockFetch(async () => {
+        calls.push("call");
+        return calls.length < 3
+          ? new Response("{}", { status: 503 })
+          : new Response(JSON.stringify({ text: "Kyoto." }), { status: 200 });
+      }),
+    });
+    expect(result).toEqual({ text: "Kyoto." });
+    expect(calls).toHaveLength(3);
+  });
+
+  it("gives up as busy only after every attempt fails", async () => {
+    let calls = 0;
+    const result = await askHostedFreeChat([{ role: "user", content: "Name a city." }], {
+      token: () => "session-token",
+      fetchImpl: mockFetch(async () => {
+        calls += 1;
+        return new Response("{}", { status: 503 });
+      }),
+    });
+    expect(calls).toBe(3);
+    expect(result).toEqual({ busy: true });
+  });
+
+  it("falls back to the other pool when the first route stays busy", async () => {
+    const seen: string[] = [];
+    const proxy = await startDaniHostedProxy({
+      token: () => "session-token",
+      port: 0,
+      fetchImpl: mockFetch(async (address) => {
+        const url = String(address);
+        seen.push(url);
+        return url.includes("free-chat")
+          ? new Response("{}", { status: 503 })
+          : new Response(JSON.stringify({ text: "Osaka." }), { status: 200 });
+      }),
+    });
+    expect(proxy).not.toBeNull();
+    if (!proxy) return;
+    try {
+      const response = await fetch(`${proxy.baseUrl}/chat/completions`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ model: "dani-free-auto", messages: [{ role: "user", content: "Name a city." }] }),
+      });
+      expect(response.status).toBe(200);
+      const answer = wireObject(await response.json());
+      expect(wireObjects(answer.choices)[0]).toMatchObject({ message: { content: "Osaka." } });
+      expect(seen.filter((url) => url.includes("free-chat"))).toHaveLength(3);
+      expect(seen.at(-1)?.includes("free-chat")).toBe(false);
+    } finally {
+      await proxy.close();
+    }
+  });
+
+  it("does not retry a refusal the person has to fix", async () => {
+    let calls = 0;
+    const result = await askHostedFreeChat([{ role: "user", content: "Name a city." }], {
+      token: () => "session-token",
+      fetchImpl: mockFetch(async () => {
+        calls += 1;
+        return new Response("{}", { status: 400 });
+      }),
+    });
+    expect(calls).toBe(1);
+    expect(result).toEqual({ refused: 400 });
+  });
+});
+
 describe("hostedFreeChatTurns", () => {
   it("keeps the user and assistant turns and drops a route's system prompt", () => {
     expect(
