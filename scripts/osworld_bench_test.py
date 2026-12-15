@@ -298,6 +298,27 @@ class AdapterTests(unittest.TestCase):
         self.assertEqual(result["done_accepted"], 0)
         self.assertEqual(result["outcome"], "step_limit")
 
+    def test_a_second_claim_gets_no_second_extension(self):
+        class Model:
+            label = "2"
+
+            def __init__(self):
+                self.replies = [action("DONE"), action("DONE"), action("DONE")]
+
+            def predict(self, *_args, **_kwargs):
+                return self.replies.pop(0), None
+
+        events = io.StringIO()
+        printed = io.StringIO()
+        with redirect_stdout(printed):
+            result = run_task(FakeDesktop(), Model(), "os/task", {"instruction": "Rename it."}, 1, events)
+        # The first claim at the budget edge is granted one step. The second claim gets no extension of its own:
+        # the run ends at two steps, and only one proof was ever asked for.
+        self.assertEqual(result["steps"], 2)
+        self.assertEqual(result["done_claims"], 2)
+        self.assertEqual(result["done_accepted"], 1)
+        self.assertEqual(printed.getvalue().count("asking for proof"), 1)
+
     def test_the_model_words_are_written_next_to_the_trajectory(self):
         class Model:
             label = "2"
