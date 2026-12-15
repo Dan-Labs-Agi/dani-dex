@@ -687,6 +687,13 @@ export async function askHostedFreeChat(
 export interface DaniHostedProxy {
   readonly baseUrl: string;
   close: () => Promise<void>;
+  /**
+   * Model requests the route has taken and not yet answered. A turn called done while this is not zero is a
+   * turn whose answer is about to be thrown away.
+   */
+  readonly inFlight: () => number;
+  /** True once everything the route took has been answered, false if the bound ran out first. */
+  readonly whenIdle: (timeoutMs: number) => Promise<boolean>;
 }
 
 function readBody(request: import("node:http").IncomingMessage): Promise<string> {
@@ -709,13 +716,48 @@ function readBody(request: import("node:http").IncomingMessage): Promise<string>
 export async function startDaniHostedProxy(
   options: HostedFreeChatOptions & { readonly port?: number },
 ): Promise<DaniHostedProxy | null> {
+  let inFlight = 0;
+  const idleWaiters = new Set<() => void>();
+  const settle = () => {
+    if (inFlight > 0) inFlight -= 1;
+    if (inFlight > 0) return;
+    for (const waiter of [...idleWaiters]) waiter();
+    idleWaiters.clear();
+  };
+  const whenIdle = (timeoutMs: number): Promise<boolean> =>
+    new Promise<boolean>((resolve) => {
+      if (inFlight === 0) {
+        resolve(true);
+        return;
+      }
+      let settled = false;
+      const finish = (value: boolean) => {
+        if (settled) return;
+        settled = true;
+        idleWaiters.delete(waiter);
+        clearTimeout(timer);
+        resolve(value);
+      };
+      const waiter = () => finish(true);
+      const timer = setTimeout(() => finish(false), Math.max(0, timeoutMs));
+      idleWaiters.add(waiter);
+    });
   const handler = (request: import("node:http").IncomingMessage, response: import("node:http").ServerResponse) => {
     const url = (request.url ?? "").split("?")[0];
+    let counted =
+      request.method === "POST" && (url === "/v1/chat/completions" || url === "/chat/completions");
+    if (counted) inFlight += 1;
+    const settleOnce = () => {
+      if (!counted) return;
+      counted = false;
+      settle();
+    };
     const started = Date.now();
     let asked: string | undefined;
     // A caller that hangs up mid-answer used to leave no trace at all: the route logged a 200 and the reply
     // went nowhere, so a turn that showed nothing looked like the model had stalled.
     response.on("close", () => {
+      settleOnce();
       if (response.writableEnded) return;
       logger.warn("The model route's caller went away before the answer.", {
         model: asked ?? ROUTER_MODEL_ID,
@@ -723,6 +765,7 @@ export async function startDaniHostedProxy(
       });
     });
     const reply = (status: number, value: unknown) => {
+      settleOnce();
       if (response.destroyed || response.writableEnded) {
         logger.warn("The model route answered but the caller was gone.", {
           model: asked ?? ROUTER_MODEL_ID,
@@ -942,5 +985,7 @@ export async function startDaniHostedProxy(
   return {
     baseUrl: `http://127.0.0.1:${boundPort}/v1`,
     close: closeAll,
+    inFlight: () => inFlight,
+    whenIdle,
   };
 }

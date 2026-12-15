@@ -241,6 +241,39 @@ describe("startDaniHostedProxy", () => {
     }
   });
 
+  it("counts the requests it has taken until they are answered", async () => {
+    let release: (() => void) | undefined;
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const proxy = await startDaniHostedProxy({
+      token: () => "session-token",
+      port: 0,
+      fetchImpl: async () => {
+        await gate;
+        return Response.json({ text: "OK" });
+      },
+    });
+    if (!proxy) throw new Error("Proxy did not start");
+    try {
+      expect(proxy.inFlight()).toBe(0);
+      const pending = fetch(`${proxy.baseUrl}/chat/completions`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ model: "dani-free-auto", messages: [{ role: "user", content: "Say OK." }] }),
+      });
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      expect(proxy.inFlight()).toBe(1);
+      expect(await proxy.whenIdle(10)).toBe(false);
+      release?.();
+      await pending;
+      expect(proxy.inFlight()).toBe(0);
+      expect(await proxy.whenIdle(500)).toBe(true);
+    } finally {
+      await proxy.close();
+    }
+  });
+
   it("keeps answering after a caller hangs up before the answer", async () => {
     let release: (() => void) | undefined;
     const gate = new Promise<void>((resolve) => {
