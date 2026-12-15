@@ -275,7 +275,7 @@ export class HermesInstaller extends EventEmitter<{ status: [] }> {
       let progress = 0;
       for (const [stage, share] of STAGES) {
         if (stage === "products") yield* this.#seedPrebuiltProducts();
-        yield* runStage(script, stage);
+        yield* runStage(script, stage).pipe(Effect.catchAll(() => runStage(script, stage)));
         progress += share;
         this.#set({ phase: "downloading", progress, message: null, version: null });
       }
@@ -476,6 +476,30 @@ const runStage = Effect.fn("HermesInstaller.runStage")(function* (script: string
       child.once("exit", (exitCode) => {
         setTimeout(() => Deferred.doneUnsafe(closed, Effect.succeed(exitCode)), EXIT_PIPE_WAIT_MS).unref();
       });
+      /**
+       * A stage that dies can leave the app waiting on a close event that never arrives: the child is gone
+       * from the process table while the installer sits at "Downloading Dani" for twenty minutes. Watch the
+       * pid, and treat a vanished child as a finished stage so its JSON frame, or its captured output,
+       * decides the result instead of the wait.
+       */
+      const pid = child.pid;
+      if (pid) {
+        const watcher = setInterval(() => {
+          let alive = true;
+          try {
+            process.kill(pid, 0);
+          } catch {
+            alive = false;
+          }
+          if (alive || Deferred.isDoneUnsafe(closed)) return;
+          clearInterval(watcher);
+          setTimeout(() => {
+            if (!Deferred.isDoneUnsafe(closed)) Deferred.doneUnsafe(closed, Effect.succeed(null));
+          }, EXIT_PIPE_WAIT_MS).unref();
+        }, 2_000);
+        watcher.unref();
+        child.once("close", () => clearInterval(watcher));
+      }
       recordRunningStage(child.pid);
       return child;
     }),
