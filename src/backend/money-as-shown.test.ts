@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
 import { readMoneyAsShown } from "@openbot/contracts/ipc";
+import { describe, expect, it } from "vitest";
 
 describe("money as the page showed it", () => {
   it("keeps a rupee price exactly as printed", () => {

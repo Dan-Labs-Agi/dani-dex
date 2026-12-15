@@ -1,7 +1,6 @@
 export * from "./acp-agent-presets";
 export * from "./acp-registry-boundary";
 export * from "./agent-providers";
-export * from "./money-as-shown";
 export * from "./app-appearance";
 export * from "./app-interface-size";
 export * from "./app-language";
@@ -127,6 +126,7 @@ export * from "./marketplace-suggestion-events";
 export * from "./mcp-sign-in-events";
 export * from "./message-link-source";
 export * from "./mobile-connect";
+export * from "./money-as-shown";
 export * from "./setting-links";
 export * from "./skill-conversation-events";
 export * from "./skill-router-preview";
