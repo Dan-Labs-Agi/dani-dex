@@ -158,7 +158,7 @@ serveFakeAcpAgent(
       const text = (request.params.prompt ?? []).map((block) => block.text ?? "").join("\n");
       // The app puts its standing instructions in front of the message. Tests read the message alone.
       const message = text.replace(/^[\s\S]*<\/openbot-developer-instructions>/u, "").trim();
-      if (inputsLog) appendFileSync(inputsLog, `${JSON.stringify({ text: message })}\n`);
+      if (inputsLog) appendFileSync(inputsLog, `${JSON.stringify({ text: message, sessionId, turnId })}\n`);
       else if (!callMark) logEntry({ event: "prompt", sessionId, text: message, raw: text });
       // Only the assignment holds a turn: the text before the channel JSON. Replayed chat and other sections never do.
       const assignment = (message.split('{"channel":')[0] ?? message).replace(/<<ARGS[\s\S]*?ARGS>>/gu, "");
@@ -166,26 +166,36 @@ serveFakeAcpAgent(
         held.set(sessionId, request);
         return;
       }
-      const calls = callMark && message.includes(callMark) ? [...message.matchAll(/<<ARGS([\s\S]*?)ARGS>>/gu)] : [];
-      const match = calls.at(-1);
-      if (!match) {
+      // Only what follows the last marker is this turn's ask: the prompt carries the conversation, so an earlier
+      // turn's calls come back with it and must not run twice.
+      const asked =
+        callMark && message.includes(callMark)
+          ? [...message.slice(message.lastIndexOf(callMark) + callMark.length).matchAll(/<<ARGS([\s\S]*?)ARGS>>/gu)]
+          : [];
+      const parsedCalls = asked.flatMap((block) => {
+        const parsed = parseArguments(block[1] ?? "{}");
+        if (!parsed) process.stderr.write("fake-hermes: the tool call arguments are not JSON\n");
+        return parsed ? [parsed] : [];
+      });
+      if (parsedCalls.length === 0) {
         setTimeout(() => finish(peer, request, sessionId), replyDelay());
         return;
       }
-      const parsed = parseArguments(match[1] ?? "{}");
-      if (!parsed) {
-        process.stderr.write("fake-hermes: the tool call arguments are not JSON\n");
-        setTimeout(() => finish(peer, request, sessionId), replyDelay());
-        return;
-      }
-      const { __tool, __direct: _direct, __twice, ...rest } = parsed;
-      const args = { ...rest };
-      if (args.taskId === "$CURRENT_TASK") args.taskId = /"task":\{[^}]*?"id":"([^"]+)"/u.exec(text)?.[1];
-      const tool = typeof __tool === "string" ? __tool : (process.env.FAKE_DEFAULT_TOOL ?? "");
-      process.stderr.write(`fake-hermes: ${sessionId} calls ${tool}\n`);
-      void callTool(sessionId, tool, args, turnId)
-        .then(() => (__twice ? callTool(sessionId, tool, args, turnId) : undefined))
-        .catch((error: unknown) => logResult({ turnId, result: null, error: String(error) }))
+      const callOnce = async (parsed: DynamicRecord) => {
+        const { __tool, __direct: _direct, __twice, ...rest } = parsed;
+        const args = { ...rest };
+        if (args.taskId === "$CURRENT_TASK") args.taskId = /"task":\{[^}]*?"id":"([^"]+)"/u.exec(text)?.[1];
+        const tool = typeof __tool === "string" ? __tool : (process.env.FAKE_DEFAULT_TOOL ?? "");
+        process.stderr.write(`fake-hermes: ${sessionId} calls ${tool}\n`);
+        const run = () =>
+          callTool(sessionId, tool, args, turnId).catch((error: unknown) =>
+            logResult({ turnId, result: null, error: String(error) }),
+          );
+        await run();
+        if (__twice) await run();
+      };
+      void parsedCalls
+        .reduce((previous, parsed) => previous.then(() => callOnce(parsed)), Promise.resolve())
         .then(() => finish(peer, request, sessionId));
     },
   },
