@@ -11,7 +11,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import osworld_bench
 from osworld_bench import (
     BenchError, LiveModel, MAX_CODE_LENGTH, MAX_CODE_OUTPUT, ReplayModel, action, execute_code_action,
-    format_code_feedback, image_request, live_model, parse_action, parse_model_1_action, run_task, validate_action,
+    format_code_feedback, image_request, live_model, parse_action, parse_model_1_action, parse_trailing_action,
+    run_task, validate_action,
 )
 
 PNG = b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x80\x00\x00\x00\x80"
@@ -103,6 +104,18 @@ class AdapterTests(unittest.TestCase):
         self.assertIn("Step 1 rejected and not executed: Use an allowed action", prompts[1])
         self.assertNotIn('"x":128', prompts[1])
         self.assertEqual([json.loads(line)["step"] for line in events.getvalue().splitlines()], list(range(1, 7)))
+
+    def test_action_after_prose_is_read_but_prose_alone_is_not(self):
+        prose_then_action = (
+            'Enabling automatic screen lock - checking the session first.'
+            '{"action_type": "BASH", "parameters": {"command": "gsettings get org.gnome.desktop.session idle-delay"}}'
+        )
+        self.assertEqual(
+            parse_trailing_action(prose_then_action),
+            action("BASH", command="gsettings get org.gnome.desktop.session idle-delay"),
+        )
+        self.assertIsNone(parse_trailing_action("Open Files and rename the folder."))
+        self.assertIsNone(parse_trailing_action('Use this shape: {"shape": "not an action"}'))
 
     def test_model_pause_spaces_consecutive_calls(self):
         pauses = []
