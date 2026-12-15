@@ -1,6 +1,7 @@
 import { type ChildProcess, spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import { EventEmitter } from "node:events";
+import { createWriteStream } from "node:fs";
 import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { homedir, totalmem } from "node:os";
 import { join } from "node:path";
@@ -276,15 +277,39 @@ export class HermesInstaller extends EventEmitter<{ status: [] }> {
   #runInstaller(): Effect.Effect<void, ProviderRuntimeFailure> {
     return Effect.gen({ self: this }, function* (): Effect.fn.Return<void, ProviderRuntimeFailure> {
       yield* reapInterruptedStage();
-      const script = yield* this.#saveInstaller();
-      let progress = 0;
-      for (const [stage, share] of STAGES) {
-        if (stage === "products") yield* this.#seedPrebuiltProducts();
-        yield* runStage(script, stage).pipe(Effect.catch(() => runStage(script, stage)));
-        progress += share;
-        this.#set({ phase: "downloading", progress, message: null, version: null });
-      }
-      yield* forgetRunningStage();
+      // The hold covers the whole install, not one stage: a reload landing between two stages was the gap
+      // that killed the products stage. The app's own pid is the record, so it stays live across stages and
+      // the stale window covers a crash.
+      recordRunningStage(process.pid);
+      const heartbeat = setInterval(() => heartbeatInstallerStage(process.pid), 10_000);
+      heartbeat.unref();
+      logger.info("A Dani install started.", { pid: process.pid });
+      // The hold is released on every exit, not only on success: an install that fails must not leave the
+      // record fresh behind it, or every later provider reload would defer against an install that is gone.
+      yield* Effect.gen({ self: this }, function* (): Effect.fn.Return<void, ProviderRuntimeFailure> {
+        const script = yield* this.#saveInstaller();
+        let progress = 0;
+        for (const [stage, share] of STAGES) {
+          if (stage === "products") yield* this.#seedPrebuiltProducts();
+          yield* runStage(script, stage).pipe(Effect.catch(() => runStage(script, stage)));
+          progress += share;
+          this.#set({ phase: "downloading", progress, message: null, version: null });
+        }
+      }).pipe(
+        // The exit cause is logged, not just the release: a failed stage, a killed child and an interrupted
+        // fiber all leave the same trace otherwise, which is how an install that was cancelled read as a hang.
+        Effect.onExit((exit) =>
+          Effect.sync(() => {
+            clearInterval(heartbeat);
+            logger.info("A Dani install released its hold.", {
+              pid: process.pid,
+              result: exit._tag,
+              cause: Exit.isSuccess(exit) ? null : String(exit.cause).slice(0, 400),
+            });
+          }),
+        ),
+        Effect.ensuring(forgetRunningStage()),
+      );
       yield* commitDependencyEnvironment();
     });
   }
@@ -297,6 +322,7 @@ export class HermesInstaller extends EventEmitter<{ status: [] }> {
    */
   #seedPrebuiltProducts(): Effect.Effect<void> {
     return Effect.promise(async () => {
+      try {
       if (!this.#resourcesPath) return;
       const root = join(this.#resourcesPath, PREBUILT_DIRECTORY);
       const manifest = JSON.parse(await readFile(join(root, "manifest.json"), "utf8"));
@@ -330,6 +356,9 @@ export class HermesInstaller extends EventEmitter<{ status: [] }> {
         );
       }
       logger.info("Seeded the prebuilt Hermes products.", { commit: manifest.commit });
+      } catch (error) {
+        logger.warn("The prebuilt Hermes products were not used.", toLogValue(error));
+      }
     }).pipe(
       Effect.catch((error) =>
         Effect.sync(() => {
@@ -467,11 +496,26 @@ const runStage = Effect.fn("HermesInstaller.runStage")(function* (script: string
           detached: true,
         },
       );
+      /**
+       * A stage's output only lived in memory, so an install that hung left nothing to read: the app sat at
+       * "Downloading Dani" and no process, no log line and no output survived to say where it stopped. Each
+       * stage now writes its transcript beside the app's logs, so a hang names its own last step.
+       */
+      const transcript = createWriteStream(join(hermesHomeDirectory(), "logs", `stage-${stage}.log`), {
+        flags: "w",
+      });
+      transcript.on("error", () => undefined);
+      const record = (chunk: string) => {
+        transcript.write(chunk);
+      };
+      logger.info("A Hermes installer stage started.", { stage, pid: child.pid });
       child.stdout?.setEncoding("utf8").on("data", (chunk: string) => {
         output.stdout = keepTail(output.stdout + chunk);
+        record(chunk);
       });
       child.stderr?.setEncoding("utf8").on("data", (chunk: string) => {
         output.stderr = keepTail(output.stderr + chunk);
+        record(chunk);
       });
       child.once("error", (error) => {
         logger.warn("The Hermes installer did not start.", toLogValue(error));
@@ -497,6 +541,7 @@ const runStage = Effect.fn("HermesInstaller.runStage")(function* (script: string
             alive = false;
           }
           if (alive || Deferred.isDoneUnsafe(closed)) return;
+          logger.warn("A Hermes installer stage vanished without closing.", { stage, pid });
           clearInterval(watcher);
           setTimeout(() => {
             if (!Deferred.isDoneUnsafe(closed)) Deferred.doneUnsafe(closed, Effect.succeed(null));
@@ -538,6 +583,13 @@ const runStage = Effect.fn("HermesInstaller.runStage")(function* (script: string
   );
   yield* forgetRunningStage();
   const frame = stageFrame(output.stdout, stage);
+  logger.info("A Hermes installer stage ended.", {
+    stage,
+    code: code === null ? null : String(code),
+    ok: frame?.ok ?? null,
+    reason: frame?.reason ?? null,
+    transcript: join(hermesHomeDirectory(), "logs", `stage-${stage}.log`),
+  });
   if (code === 0 && frame?.ok) return;
   // The installer writes install.log only in its quiet branch, and quiet_output() there is true only when
   // stdout is a terminal. The app always spawns a stage with pipes, so this file is empty on every real

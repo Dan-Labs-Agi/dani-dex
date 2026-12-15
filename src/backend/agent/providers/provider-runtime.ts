@@ -2252,8 +2252,15 @@ export class ProviderRuntime implements ProviderPort {
     if (this.#hooks.isProviderBusy(provider) || this.#holdsBackgroundWork(provider, waitingSince)) {
       this.#environmentReloadPending.add(provider);
       this.#environmentReloadWaitsSince.set(provider, waitingSince);
+      logger.info("Deferred a provider environment reload.", {
+        provider,
+        reason: this.#hooks.isProviderBusy(provider) ? "busy" : "background-work",
+        waitedMs: Date.now() - waitingSince,
+      });
       return;
     }
+    if (this.#environmentReloadPending.delete(provider))
+      logger.info("Released a deferred provider environment reload.", { provider });
     const result = yield* Effect.result(
       this.#runProviderConnectionCommand(provider, () => this.#reprobeProvider(provider)),
     );
