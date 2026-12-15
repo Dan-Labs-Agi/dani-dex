@@ -1,6 +1,6 @@
 import { appendFileSync, readFileSync } from "node:fs";
 import { type DynamicRecord, isDynamicRecord } from "@openbot/contracts/runtime-values";
-import { type AcpParams, type AcpPeer, type AcpRequest, logEntry, serveFakeAcpAgent } from "../acp-agent";
+import { type AcpParams, type AcpPeer, type AcpRequest, logCall, logEntry, serveFakeAcpAgent } from "../acp-agent";
 
 // A stand-in for the Hermes executable. `hermes acp --version` and `hermes --version`
 // print a version; every other launch serves ACP on stdio and answers each prompt.
@@ -81,6 +81,7 @@ async function mcp(
 }
 
 async function callTool(sessionId: string, name: string, args: DynamicRecord, turnId: string): Promise<void> {
+  logCall({ turnId, tool: name, args });
   const server = (servers.get(sessionId) ?? []).find((entry) => entry.type === "http" && entry.name === "openbot");
   if (!server) {
     logResult({ turnId, tool: name, args, result: null, error: "The session has no openbot MCP server." });
