@@ -66,8 +66,7 @@ export function logCall(entry: { turnId?: string; tool: string; args: unknown })
   // A sibling file, not the main log: the log's line order is how several tests pair prompts with turns, and a new
   // line type in the middle of it shifts that pairing. The calls belong next to the log, not inside it.
   const line = { event: "call", turnId: entry.turnId, tool: entry.tool, args: entry.args };
-  appendFileSync(`${path}.calls`, `${JSON.stringify(line)}
-`);
+  appendFileSync(`${path}.calls`, `${JSON.stringify(line)}${NL}`);
 }
 
 export function logEntry(entry: Readonly<Record<string, LogValue>>): void {
