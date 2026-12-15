@@ -98,6 +98,9 @@ export function requireRunnableProvider(
  * says why it is waiting, and starts on its own when the provider comes up. "Not signed in yet" and
  * "broken" have to read differently, because that difference is the whole first impression.
  */
+/** The route an agent is created on while its provider cannot run, so a first-run user sees why it waits. */
+export const DANI_WAIT_ROUTE = { provider: "dani", model: "custom:dani-free:dani-free-auto" } as const;
+
 export function providerWaitReason(
   provider: AgentProvider,
   rows: readonly ProviderStatusRow[],

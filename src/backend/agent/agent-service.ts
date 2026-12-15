@@ -356,7 +356,7 @@ import {
 import { pickPoolAccount, pickSpreadPoolAccount } from "./providers/provider-account-pool";
 import { isBalanceDiagnostic, isPlanLimitDiagnostic, providerResetDelayMs } from "./providers/provider-diagnostics";
 import { ProviderRuntime, toProviderOperationFailed } from "./providers/provider-runtime";
-import { providerWaitReason } from "./providers/model-tools";
+import { DANI_WAIT_ROUTE, providerWaitReason } from "./providers/model-tools";
 import { ProviderSignInWaits } from "./providers/provider-sign-in-waits";
 import {
   type FollowsUpOwnAnswer,
@@ -3634,16 +3634,10 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
           }
           const starting = startOnRunnableProvider ? this.#runnableStartingChoice() : this.#startingChoice();
           if (starting) return yield* this.#landOnStartingChoice(agent, starting);
-          // A provider that cannot run does not fail the creation: the agent is created on the Dani
-          // route and says why it is waiting, so a first-run user can tell "not signed in yet" from
-          // "broken". It starts answering on its own when the route comes up.
+          // A provider that cannot run creates the agent on the Dani route and records why it waits.
           const wait = providerWaitReason(agent.provider, this.#providers.status().providers ?? []);
           if (wait) {
-            const waiting = yield* this.#store.updateAgent({
-              agentId: agent.id,
-              provider: "dani",
-              model: "custom:dani-free:dani-free-auto",
-            });
+            const waiting = yield* this.#store.updateAgent({ agentId: agent.id, ...DANI_WAIT_ROUTE });
             this.#emitError("provider_waiting", new Error(wait), agent.id);
             return waiting;
           }
