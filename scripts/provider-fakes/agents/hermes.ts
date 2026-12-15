@@ -1,4 +1,5 @@
 import { appendFileSync, readFileSync } from "node:fs";
+import { type DynamicRecord, isDynamicRecord } from "@openbot/contracts/runtime-values";
 import { type AcpParams, type AcpPeer, type AcpRequest, logEntry, serveFakeAcpAgent } from "../acp-agent";
 
 // A stand-in for the Hermes executable. `hermes acp --version` and `hermes --version`
@@ -29,8 +30,9 @@ const controlFile = process.env.FAKE_CONTROL;
 const replyDelay = (): number => {
   if (controlFile) {
     try {
-      const control = JSON.parse(readFileSync(controlFile, "utf8")) as { turnMs?: number };
-      if (typeof control.turnMs === "number") return control.turnMs;
+      const control = JSON.parse(readFileSync(controlFile, "utf8"));
+      const turnMs = isDynamicRecord(control) ? control.turnMs : undefined;
+      if (typeof turnMs === "number") return turnMs;
     } catch {
       // fall back to FAKE_REPLY_MS
     }
@@ -48,7 +50,7 @@ let peerOf: AcpPeer | undefined;
 let sessions = 0;
 let turns = 0;
 
-function logResult(entry: object): void {
+function logResult(entry: DynamicRecord): void {
   if (logFile) appendFileSync(logFile, `${JSON.stringify(entry)}\n`);
 }
 
@@ -59,7 +61,12 @@ function parseBody(text: string): {
   return JSON.parse(text.startsWith("{") ? text : (/^data: (.*)$/mu.exec(text)?.[1] ?? "{}"));
 }
 
-async function mcp(server: Server, method: string, id: number, params: object): Promise<ReturnType<typeof parseBody>> {
+async function mcp(
+  server: Server,
+  method: string,
+  id: number,
+  params: DynamicRecord,
+): Promise<ReturnType<typeof parseBody>> {
   const headers: Record<string, string> = {
     "content-type": "application/json",
     accept: "application/json, text/event-stream",
@@ -73,7 +80,7 @@ async function mcp(server: Server, method: string, id: number, params: object): 
   return parseBody(await response.text());
 }
 
-async function callTool(sessionId: string, name: string, args: object, turnId: string): Promise<void> {
+async function callTool(sessionId: string, name: string, args: DynamicRecord, turnId: string): Promise<void> {
   const server = (servers.get(sessionId) ?? []).find((entry) => entry.type === "http" && entry.name === "openbot");
   if (!server) {
     logResult({ turnId, tool: name, args, result: null, error: "The session has no openbot MCP server." });
@@ -104,11 +111,12 @@ async function callTool(sessionId: string, name: string, args: object, turnId: s
 }
 
 /** The message may carry the arguments as plain JSON, with raw newlines inside strings, or with escaped quotes. */
-function parseArguments(raw: string): Record<string, unknown> | null {
+function parseArguments(raw: string): DynamicRecord | null {
   const escapeControls = (value: string) => value.replace(/\n/gu, "\\n").replace(/\r/gu, "\\r").replace(/\t/gu, "\\t");
   for (const candidate of [raw, escapeControls(raw), escapeControls(raw.replace(/\\"/gu, '"'))]) {
     try {
-      return JSON.parse(candidate) as Record<string, unknown>;
+      const parsed = JSON.parse(candidate);
+      if (isDynamicRecord(parsed)) return parsed;
     } catch {
       // try the next form
     }
