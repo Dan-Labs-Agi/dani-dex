@@ -71,7 +71,7 @@
   // against its own trust store; a web page cannot, so honouring it here would let a crafted link point
   // the sign-in code and the session at someone else's server. Anything but our own origin is ignored.
   const API_ORIGIN = "https://auth.dani.danlab.dev";
-  const base = API_ORIGIN + "/";
+  const base = `${API_ORIGIN}/`;
   const token = q.get("invite") || "";
   const $ = (id) => document.getElementById(id);
   const show = (el) => el.classList.remove("hidden");
@@ -89,7 +89,7 @@
     try {
       res = await fetch(base + path, {
         method: "POST",
-        headers: { "content-type": "application/json", ...(auth ? { authorization: "Bearer " + auth } : {}) },
+        headers: { "content-type": "application/json", ...(auth ? { authorization: `Bearer ${auth}` } : {}) },
         body: JSON.stringify(body),
       });
     } catch {
@@ -123,10 +123,10 @@
       return;
     }
     preview = res.data;
-    $("title").textContent = "Join " + preview.hostName;
-    $("subtitle").textContent = "You are invited as " + roleLabel(preview.role) + ". Sign in with the email this invitation was sent to.";
+    $("title").textContent = `Join ${preview.hostName}`;
+    $("subtitle").textContent = `You are invited as ${roleLabel(preview.role)}. Sign in with the email this invitation was sent to.`;
     $("meta").textContent = preview.expiresAt && !preview.permanent
-      ? "This invitation expires " + new Date(preview.expiresAt).toLocaleString() + "."
+      ? `This invitation expires ${new Date(preview.expiresAt).toLocaleString()}.`
       : "This invitation does not expire.";
     if (sessionToken) return accept(sessionToken);
     show($("signin"));
@@ -138,7 +138,7 @@
     if (res.ok) {
       hide($("signin")); hide($("code")); clearFail();
       $("title").textContent = "You are in";
-      $("subtitle").textContent = "Welcome to " + (preview ? preview.hostName : "the server") + ".";
+      $("subtitle").textContent = `Welcome to ${preview ? preview.hostName : "the server"}.`;
       $("doneHost").textContent = preview ? preview.hostName : "the server";
       show($("done"));
       $("meta").textContent = "";
@@ -186,7 +186,7 @@
     const res = await call("v1/auth/email/verify", { challengeId, code });
     $("verify").disabled = false;
     if (!res.ok) {
-      fail(res.data && res.data.error && res.data.error.code === "invalid_code" ? "That code is not right. Check it and try again." : "That code did not work. Ask for a new one.");
+      fail(res.data?.error && res.data.error.code === "invalid_code" ? "That code is not right. Check it and try again." : "That code did not work. Ask for a new one.");
       return;
     }
     sessionToken = res.data.sessionToken;
