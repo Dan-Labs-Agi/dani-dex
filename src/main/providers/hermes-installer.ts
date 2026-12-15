@@ -275,7 +275,7 @@ export class HermesInstaller extends EventEmitter<{ status: [] }> {
       let progress = 0;
       for (const [stage, share] of STAGES) {
         if (stage === "products") yield* this.#seedPrebuiltProducts();
-        yield* runStage(script, stage).pipe(Effect.catchAll(() => runStage(script, stage)));
+        yield* runStage(script, stage).pipe(Effect.catch(() => runStage(script, stage)));
         progress += share;
         this.#set({ phase: "downloading", progress, message: null, version: null });
       }
