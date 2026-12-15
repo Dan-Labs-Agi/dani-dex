@@ -93,9 +93,7 @@ try {
   await check("creation says why the agent is waiting", async () => {
     const agent = store.list().find((candidate) => candidate.name === "Waiting");
     assert.ok(agent, "The agent from the first check is still there.");
-    const errors = events.filter(
-      (event): event is Extract<AgentEvent, { type: "error" }> => event.type === "error",
-    );
+    const errors = events.filter((event): event is Extract<AgentEvent, { type: "error" }> => event.type === "error");
     const error = errors.find((candidate) => candidate.agentId === agent.id);
     assert.ok(error, "An error event carries the reason.");
     assert.equal(error.code, "provider_waiting", "The reason is the waiting one, not a failure.");
