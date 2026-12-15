@@ -65,6 +65,22 @@ describe("desktop teach recorder", () => {
     expect(recorder.stop(true).map((screen) => screen.title)).toEqual([WINDOW.title]);
   });
 
+  it("records the front window when the session cannot name the active one", async () => {
+    vi.useFakeTimers();
+    const front = { ...WINDOW, window_id: 8, title: "Report", z_index: 10 };
+    const { call } = driver([rows("Done")], [WINDOW, front]);
+    const recorder = new DesktopTeachRecorder({
+      call,
+      ownPid: 1,
+      pollMs: 1_000,
+      now: () => 5_000,
+      activeWindow: async () => null,
+    });
+    recorder.start();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(recorder.stop(true).map((screen) => screen.title)).toEqual(["Report"]);
+  });
+
   it("keeps one screen per change and nothing for a poll that saw the same screen", async () => {
     vi.useFakeTimers();
     const { call } = driver([rows("Compose"), rows("Compose"), rows("Send")]);
