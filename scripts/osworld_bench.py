@@ -27,6 +27,9 @@ MODEL_TIMEOUT = 55
 MODEL_1_TIMEOUT = 120
 DEFAULT_STEPS = 15
 MAX_CONSECUTIVE_INVALID_ACTIONS = 3
+# A DONE is a claim, not a result. The first one is answered with a demand for proof, so an unverified
+# finish costs a step instead of ending the task as if it had succeeded.
+VERIFY_BEFORE_DONE = True
 # A transient endpoint error does not end an arm on its own: the step is retried with a backoff first.
 ENDPOINT_ATTEMPTS = 3
 ENDPOINT_BACKOFF_SECONDS = (2.0, 6.0)
@@ -610,6 +613,7 @@ def run_task(env, model, task, spec, max_steps, trajectory, use_accessibility=Fa
     observation = env.reset(task_config=spec)
     history = []
     consecutive_invalid_actions = 0
+    done_claims = 0
     outcome = "step_limit"
     for step in range(1, max_steps + 1):
         screenshot = observation["screenshot"]
@@ -664,13 +668,27 @@ def run_task(env, model, task, spec, max_steps, trajectory, use_accessibility=Fa
         consecutive_invalid_actions = 0
         print(f"{model.label} {task} step {step}: {kind}", flush=True)
         if done:
+            done_claims += 1
+            if VERIFY_BEFORE_DONE and done_claims == 1 and model.label != "smoke":
+                # The model says it is finished. Ask for the proof instead of believing it: a task that is
+                # reported done and is not is worse than one that fails where the user can see it.
+                history.append(
+                    "You said DONE. Before this task is accepted, prove it: run one read-only command or point "
+                    "at the screen state that shows the task is done, then say DONE again. Do not repeat DONE "
+                    "without that evidence."
+                )
+                print(f"{model.label} {task} step {step}: done claimed, asking for proof", flush=True)
+                continue
             outcome = kind.lower()
             break
     with open(os.devnull, "w", encoding="utf-8") as quiet, redirect_stdout(quiet):
         score = float(env.evaluate())
     if not math.isfinite(score) or not 0 <= score <= 1:
         raise BenchError("OSWorld returned an invalid evaluator score.")
-    return {"task": task, "score": score, "steps": step, "outcome": outcome}
+    return {
+        "task": task, "score": score, "steps": step, "outcome": outcome,
+        "done_claims": done_claims, "false_success": done_claims > 0 and score == 0.0,
+    }
 
 
 def loopback_docker_provider(desktop_env):
@@ -746,6 +764,11 @@ def run(args, model, overlay=Overlay()):
     finally:
         (output / "score.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print(f"{model.label}: {report['score']:.1%} mean official evaluator score over {len(tasks)} tasks.")
+    false_successes = [row["task"] for row in report["tasks"] if row.get("false_success")]
+    if false_successes:
+        # A task the model called done that the evaluator scored zero is the failure that teaches a user to
+        # trust the wrong answer, so it is called out by name rather than averaged into the score.
+        print(f"{len(false_successes)} false success(es): {', '.join(false_successes)}")
     print("See score.json and local trajectory.jsonl in the output directory.")
 
 
