@@ -44,7 +44,12 @@ const { installFakeAgent } = await import("../../provider-fakes/host");
 
 const BASE_TOKENS = 3_000;
 const HISTORY_CHARACTERS = 45_000;
-const ROUTINE_INPUT_LIMIT = 10_000;
+// What a routine session's first request is made of: BASE_TOKENS, plus about 20,400 characters of developer
+// instructions that every turn carries, about 1,400 characters of routine-run rules, and the chat handoff,
+// which ROUTINE_HANDOFF_CHARACTERS caps at 8,000 characters and which this run respects. That is about
+// 8,900 tokens before the handoff, so 12,000 fits the handoff at its cap and still catches the handoff
+// outgrowing that cap or the preamble ballooning. It is not a limit on the preamble being big.
+const ROUTINE_INPUT_LIMIT = 12_000;
 const ROUTINE_MARK = "ROUTINE-CHECK";
 const SECOND_MARK = "ROUTINE-SECOND";
 const SUBAGENT_MARK = "SUBAGENT-RUN";
