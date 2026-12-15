@@ -166,8 +166,10 @@ function fakeEntries(): LogEntry[] {
   } catch {
     return [];
   }
+  // A writer may be mid-line: the piece after the last newline is not whole yet.
   const lines = text
     .split("\n")
+    .slice(0, -1)
     .filter(Boolean)
     .map((line): FakeLine => JSON.parse(line));
   const turnOf = new Map<string, string>();

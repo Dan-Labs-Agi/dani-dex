@@ -22,8 +22,10 @@ export async function installFakeAgent(
 
 export async function readJsonl<T>(path: string): Promise<T[]> {
   const text = await readFile(path, "utf8").catch(() => "");
+  // A writer may be mid-line: the piece after the last newline is not whole yet.
   return text
     .split("\n")
+    .slice(0, -1)
     .filter(Boolean)
     .map((line) => JSON.parse(line));
 }

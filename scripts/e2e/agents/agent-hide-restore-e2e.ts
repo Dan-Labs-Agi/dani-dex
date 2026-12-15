@@ -358,8 +358,10 @@ function turns(): { turnId: string; text: string }[] {
   } catch {
     return [];
   }
+  // A writer may be mid-line: the piece after the last newline is not whole yet.
   return log
     .split("\n")
+    .slice(0, -1)
     .filter(Boolean)
     .map((line): unknown => JSON.parse(line))
     .filter((entry) => getString(entry, "event") === "prompt")

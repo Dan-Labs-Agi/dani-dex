@@ -108,8 +108,10 @@ const shellQuote = (value: string) => `'${value.replaceAll("'", "'\\''")}'`;
 
 async function readLog(path: string): Promise<LogEntry[]> {
   const content = await readFile(path, "utf8").catch(() => "");
+  // A writer may be mid-line: the piece after the last newline is not whole yet.
   return content
     .split("\n")
+    .slice(0, -1)
     .filter(Boolean)
     .map((line) => JSON.parse(line));
 }
