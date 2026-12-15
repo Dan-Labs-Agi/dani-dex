@@ -104,10 +104,15 @@ model, tasks and step cap it was measured on.
   --output .openbot-build/osworld-rsi-02
 ```
 
-With `--sim`, a change that was already measured without a gain under the same model, tasks and step
-cap is not proposed again; the loop tries the next change the failure counts call for, and reports
-`no_untried_change` when every applicable change was already measured. The same change under a
-different model or task set is a new attempt, so the record still carries across a model swap. The
-record is separate from the overlay and does not use its 8192-byte budget. `ledger.json` gains a
-`sim` section that names the record, how many entries and attempts it holds, and which problems were
-skipped in this setting.
+With `--sim`, the same change is not measured twice: an overlay already measured without a gain under
+the same model, tasks and step cap is held back, the loop tries the next change the failure counts
+call for, and it reports `no_untried_change` when every applicable change was already measured. Only
+the identical change is held back. A different change for the same problem is still proposed: three of
+the loop's rules address the invalid-action problem with three different changes, and holding the
+problem back after the first of them measured no gain would also hold back the other two. The same
+change under a different model or task set is a new attempt, so the record still carries across a
+model swap.
+
+The record is separate from the overlay and does not use its 8192-byte budget. `ledger.json` gains a
+`sim` section that names the record, how many entries and attempts it holds, which changes were
+skipped in this setting, and which problems already have measured evidence here.

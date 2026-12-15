@@ -68,15 +68,15 @@ def candidates(incumbent, statuses, outcomes):
         yield "step_limit_short_history", replace(incumbent, history_window=4)
 
 
-def propose(incumbent, statuses, outcomes, memory=None, setting=None):
-    """Pick the next change to measure, skipping a problem this setting already answered without a gain."""
-    skipped = False
+def propose(incumbent, statuses, outcomes, memory=None, setting=None, skipped=None):
+    """Pick the next change to measure, holding back a change this setting already measured without a gain."""
+    held = [] if skipped is None else skipped
     for reason, candidate in candidates(incumbent, statuses, outcomes):
-        if memory is not None and setting is not None and memory.exhausted(reason, setting):
-            skipped = True
+        if memory is not None and setting is not None and memory.repeated(candidate.digest(), setting):
+            held.append(reason)
             continue
         return candidate, reason
-    return None, "no_untried_change" if skipped else "no_applicable_change"
+    return None, "no_untried_change" if held else "no_applicable_change"
 
 
 def changed_field(before, after):
@@ -197,9 +197,10 @@ def run(args, incumbent):
     baseline, initial_backends = saved or evaluate(args, output, "baseline", incumbent)
     ledger["baseline"] = baseline
     winner = incumbent
+    held = []
     if baseline["status"] == "complete":
         statuses, outcomes = Counter(baseline["statuses"]), Counter(row["outcome"] for row in baseline["tasks"])
-        candidate, reason = propose(incumbent, statuses, outcomes, memory, setting)
+        candidate, reason = propose(incumbent, statuses, outcomes, memory, setting, held)
         ledger["proposal"] = reason
         ledger["decision"] = reason
         if candidate is not None:
@@ -218,12 +219,13 @@ def run(args, incumbent):
                     predicted={"removes": TARGET[reason], "count": counted[TARGET[reason]]},
                     observed=observed_outcome(baseline["score"], result),
                     provenance=setting | {"round": memory.attempts() + 1},
+                    overlay_sha256=candidate.digest(),
                 )
     if memory is not None:
         memory.save(sim)
         ledger["sim"] = {
             "path": str(sim), "entries": len(memory), "attempts": memory.attempts(),
-            "skipped": memory.skipped(setting),
+            "skipped": held, "measured": memory.measured(setting),
         }
     ledger["winner_sha256"] = winner.digest()
     (output / "incumbent.json").write_text(winner.serialize())
@@ -243,8 +245,8 @@ def main():
     parser.add_argument("--resume", action="store_true", help="Retry an incomplete arm in an existing output directory.")
     parser.add_argument(
         "--sim", type=Path,
-        help="Keep the improvement record in this JSON file, and do not propose a change that was already "
-        "measured without a gain under the same model, tasks and step cap.",
+        help="Keep the improvement record in this JSON file, and do not measure the same change twice "
+        "under the same model, tasks and step cap.",
     )
     args = parser.parse_args()
     args.task = list(dict.fromkeys(args.task or REPLAY))

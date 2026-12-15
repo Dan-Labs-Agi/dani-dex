@@ -8,19 +8,21 @@ from unittest.mock import patch
 
 from osworld_bench import MANIFEST, REPLAY, REVISION
 from osworld_harness import Overlay, Recovery, load_overlay
-from osworld_rsi import propose, run
+from osworld_rsi import FORMAT_GUIDANCE, propose, run
 from osworld_sim import MAX_BYTES, Memory, MemoryError, observed_outcome, scope
 
 SETTING = {"model": "1", "tasks": ["a/1"], "max_steps": 8}
+FORMAT_OVERLAY = Overlay(prompt_guidance=FORMAT_GUIDANCE).digest()
 
 
-def attempt(gain, setting=None, **overrides):
+def attempt(gain, setting=None, overlay=FORMAT_OVERLAY, **overrides):
     values = {
         "change": "prompt_guidance (overlay 0123456789ab)",
         "rationale": "one example of the accepted shape",
         "predicted": {"removes": "invalid_action", "count": 2},
         "observed": {"status": "complete", "score": 0.5, "baseline": 0.5 - gain, "gain": gain},
         "provenance": dict(setting or SETTING) | {"round": 1},
+        "overlay_sha256": overlay,
     }
     values.update(overrides)
     return values
@@ -35,29 +37,36 @@ class MemoryTest(unittest.TestCase):
     def test_merges_attempts_under_one_root_cause(self):
         memory = Memory()
         memory.record("Step limit", **attempt(-0.1))
-        memory.record("  step   LIMIT ", **attempt(0.2))
+        memory.record("  step   LIMIT ", **attempt(0.2, overlay="other"))
         self.assertEqual(len(memory), 1)
         self.assertEqual(memory.attempts(), 2)
         self.assertEqual([row["observed"]["gain"] for row in memory.entries[0]["attempts"]], [-0.1, 0.2])
         self.assertEqual(memory.entries[0]["root_cause"], "Step limit")
 
-    def test_exhausted_only_after_a_measured_attempt_in_the_same_setting(self):
+    def test_only_the_identical_change_is_held_back(self):
         memory = Memory()
-        self.assertFalse(memory.exhausted("step_limit", SETTING))
-        memory.record("step_limit", **attempt(0))
-        self.assertTrue(memory.exhausted("step_limit", SETTING))
-        self.assertFalse(memory.exhausted("step_limit", scope("2", ["a/1"], 8)))
-        self.assertFalse(memory.exhausted("step_limit", scope("1", ["a/1"], 15)))
-        self.assertFalse(memory.exhausted("step_limit", scope("1", ["a/1", "b/2"], 8)))
-        self.assertEqual(memory.skipped(SETTING), ["step_limit"])
+        self.assertFalse(memory.repeated(FORMAT_OVERLAY, SETTING))
+        memory.record("invalid_action_format", **attempt(0))
+        self.assertTrue(memory.repeated(FORMAT_OVERLAY, SETTING))
+        self.assertFalse(memory.repeated("a different overlay", SETTING))
+        self.assertFalse(memory.repeated(FORMAT_OVERLAY, scope("2", ["a/1"], 8)))
+        self.assertFalse(memory.repeated(FORMAT_OVERLAY, scope("1", ["a/1"], 15)))
+        self.assertFalse(memory.repeated(FORMAT_OVERLAY, scope("1", ["a/1", "b/2"], 8)))
 
-    def test_a_gain_or_an_unfinished_attempt_does_not_exhaust(self):
+    def test_a_second_fix_for_the_same_problem_is_still_proposed(self):
+        # One problem has more than one fix, so a failed attempt on it must not close the problem.
+        memory = Memory()
+        memory.record("invalid_action_format", **attempt(0, overlay="first-attempt"))
+        self.assertFalse(memory.repeated(FORMAT_OVERLAY, SETTING))
+        self.assertEqual(memory.measured(SETTING), ["invalid_action_format"])
+
+    def test_a_gain_or_an_unfinished_attempt_holds_nothing_back(self):
         gained = Memory()
-        gained.record("step_limit", **attempt(0.4))
-        self.assertFalse(gained.exhausted("step_limit", SETTING))
+        gained.record("invalid_action_format", **attempt(0.4))
+        self.assertFalse(gained.repeated(FORMAT_OVERLAY, SETTING))
         unfinished = Memory()
-        unfinished.record("step_limit", **attempt(0, observed={"status": "incomplete"}))
-        self.assertFalse(unfinished.exhausted("step_limit", SETTING))
+        unfinished.record("invalid_action_format", **attempt(0, observed={"status": "incomplete"}))
+        self.assertFalse(unfinished.repeated(FORMAT_OVERLAY, SETTING))
 
     def test_render_keeps_the_newest_within_the_byte_cap(self):
         memory = Memory()
@@ -81,16 +90,22 @@ class MemoryTest(unittest.TestCase):
 
     def test_round_trip_and_malformed_records(self):
         memory = Memory()
-        memory.record("step_limit", **attempt(0))
+        memory.record("invalid_action_format", **attempt(0))
         path = self.root / "sim.json"
         memory.save(path)
-        self.assertTrue(Memory.load(path).exhausted("step_limit", SETTING))
+        self.assertTrue(Memory.load(path).repeated(FORMAT_OVERLAY, SETTING))
         self.assertEqual(Memory.load(self.root / "missing.json").entries, [])
         path.write_text(json.dumps({"version": 2, "entries": []}))
         with self.assertRaisesRegex(MemoryError, "version 1"):
             Memory.load(path)
         path.write_text(json.dumps({"version": 1, "entries": [{"root_cause": "x"}]}))
         with self.assertRaisesRegex(MemoryError, "attempts"):
+            Memory.load(path)
+        path.write_text(json.dumps({"version": 1, "entries": [
+            {"root_cause": "x", "attempts": [{"change": "c", "rationale": "r", "predicted": {},
+                                              "observed": {}, "provenance": {}}]},
+        ]}))
+        with self.assertRaisesRegex(MemoryError, "overlay_sha256"):
             Memory.load(path)
         path.write_text("{")
         with self.assertRaisesRegex(MemoryError, "Could not read"):
@@ -109,17 +124,29 @@ class ProposalTest(unittest.TestCase):
         self.rejected = Counter(invalid_action=1)
         self.capped = Counter(step_limit=1)
 
-    def test_an_exhausted_change_is_skipped_for_the_next_one(self):
+    def test_a_change_already_measured_here_is_held_back(self):
         memory = Memory()
         memory.record("invalid_action_format", **attempt(0))
-        candidate, reason = propose(Overlay(), self.rejected, self.capped, memory, SETTING)
+        skipped = []
+        candidate, reason = propose(Overlay(), self.rejected, self.capped, memory, SETTING, skipped)
         self.assertEqual(reason, "invalid_action_feedback")
         self.assertEqual(candidate.recovery, Recovery.FORMAT_REMINDER)
+        self.assertEqual(skipped, ["invalid_action_format"])
 
-    def test_every_tried_change_reports_no_untried_change(self):
+    def test_a_different_change_for_the_same_problem_is_proposed_again(self):
         memory = Memory()
-        for reason in ("invalid_action_format", "invalid_action_feedback", "invalid_action_tool_guidance"):
-            memory.record(reason, **attempt(0))
+        memory.record("invalid_action_format", **attempt(0, overlay="an earlier shape"))
+        self.assertEqual(propose(Overlay(), self.rejected, self.capped, memory, SETTING)[1], "invalid_action_format")
+
+    def test_every_measured_change_reports_no_untried_change(self):
+        memory = Memory()
+        shapes = (
+            Overlay(prompt_guidance=FORMAT_GUIDANCE),
+            Overlay(recovery=Recovery.FORMAT_REMINDER),
+            Overlay(emphasize_actions=("CLICK", "PRESS", "HOTKEY")),
+        )
+        for shape in shapes:
+            memory.record("invalid_action_format", **attempt(0, overlay=shape.digest()))
         self.assertEqual(propose(Overlay(), self.rejected, Counter(), memory, SETTING), (None, "no_untried_change"))
 
     def test_without_a_record_the_first_change_is_unchanged(self):
@@ -165,22 +192,23 @@ class SimRunTest(unittest.TestCase):
             return Namespace(returncode=0)
         return execute
 
-    def test_a_measured_change_is_recorded_and_not_proposed_again(self):
+    def test_a_measured_change_is_recorded_and_not_measured_again(self):
         with patch("osworld_rsi.subprocess.run", side_effect=self.evaluator(0)):
             self.assertTrue(run(self.args("first"), Overlay()))
         ledger = json.loads((self.root / "first" / "ledger.json").read_text())
         self.assertEqual(ledger["decision"], "no_strict_gain")
         self.assertEqual(ledger["sim"]["attempts"], 1)
-        memory = Memory.load(self.sim)
-        entry = memory.entry("invalid_action_format")
+        entry = Memory.load(self.sim).entry("invalid_action_format")
         self.assertEqual(entry["attempts"][0]["observed"]["gain"], 0)
         self.assertEqual(entry["attempts"][0]["predicted"], {"removes": "invalid_action", "count": 1})
+        self.assertEqual(entry["attempts"][0]["overlay_sha256"], FORMAT_OVERLAY)
         self.assertEqual(entry["attempts"][0]["change"].split(" ")[0], "prompt_guidance")
         with patch("osworld_rsi.subprocess.run", side_effect=self.evaluator(0)):
             self.assertTrue(run(self.args("second"), Overlay()))
         second = json.loads((self.root / "second" / "ledger.json").read_text())
         self.assertEqual(second["proposal"], "invalid_action_feedback")
-        self.assertEqual(second["sim"]["skipped"], ["invalid_action_format", "invalid_action_feedback"])
+        self.assertEqual(second["sim"]["skipped"], ["invalid_action_format"])
+        self.assertEqual(second["sim"]["measured"], ["invalid_action_format", "invalid_action_feedback"])
         self.assertEqual(Memory.load(self.sim).attempts(), 2)
 
     def test_a_run_without_the_flag_writes_no_record(self):

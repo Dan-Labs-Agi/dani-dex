@@ -11,6 +11,13 @@ not gain in the same setting is not proposed again. The setting is part of the
 record on purpose: the same change under a different model or task set is a
 different attempt, which is the cross-model case the paper is about.
 
+The record is evidence, not a veto. Only the identical change is held back. A
+different change for a problem that was already tried is still proposed, because
+one problem has more than one fix and the first one tried is not always the one
+that works: three of the loop's own rules address the invalid-action problem
+with three different changes, and holding the problem back after the first of
+them measured no gain would also hold back the other two.
+
 The record is bounded. It is a JSON file next to the loop's other output, not
 part of the harness overlay, so it never competes with the overlay's byte cap.
 """
@@ -89,7 +96,7 @@ class Memory:
             if type(entry["attempts"]) is not list:
                 raise MemoryError("An entry needs an attempts list.")
             for attempt in entry["attempts"]:
-                _required(attempt, ("change", "rationale", "predicted", "observed", "provenance"))
+                _required(attempt, ("change", "rationale", "predicted", "observed", "provenance", "overlay_sha256"))
         dropped = data.get("dropped", 0)
         if type(dropped) is not int or dropped < 0:
             raise MemoryError("The dropped count must be a whole number.")
@@ -107,13 +114,15 @@ class Memory:
                 return entry
         return None
 
-    def record(self, root_cause, change, rationale, predicted, observed, provenance):
+    def record(self, root_cause, change, rationale, predicted, observed, provenance, overlay_sha256):
         """Append one attempt to the entry for this root cause, creating the entry when it is new."""
         if type(root_cause) is not str or not root_cause.strip():
             raise MemoryError("An attempt needs a root cause.")
+        if type(overlay_sha256) is not str or not overlay_sha256:
+            raise MemoryError("An attempt needs the overlay it measured.")
         attempt = {
             "change": change, "rationale": rationale, "predicted": predicted,
-            "observed": observed, "provenance": provenance,
+            "observed": observed, "provenance": provenance, "overlay_sha256": overlay_sha256,
         }
         entry = self.entry(root_cause)
         if entry is None:
@@ -126,27 +135,40 @@ class Memory:
             self.dropped += 1
         return attempt
 
-    def exhausted(self, root_cause, setting):
-        """True when this problem was already measured in this setting and the change did not gain.
+    def repeated(self, overlay_sha256, setting):
+        """True when this exact overlay was already measured in this setting and did not gain.
 
-        An attempt whose evaluation did not complete has no outcome, so it never rules out a retry.
+        Only the identical change is held back. A different change for the same problem is not,
+        because a first fix to a problem routinely fails and a second one works. An attempt whose
+        evaluation did not complete has no outcome, so it never rules out a retry.
         """
-        entry = self.entry(root_cause)
-        if entry is None:
-            return False
-        for attempt in entry["attempts"]:
-            observed = attempt.get("observed")
-            gain = observed.get("gain") if isinstance(observed, dict) else None
-            if type(gain) in (int, float) and gain <= 0 and _same_scope(attempt.get("provenance"), setting):
-                return True
+        for entry in self.entries:
+            for attempt in entry["attempts"]:
+                observed = attempt.get("observed")
+                gain = observed.get("gain") if isinstance(observed, dict) else None
+                if (
+                    attempt.get("overlay_sha256") == overlay_sha256
+                    and type(gain) in (int, float) and gain <= 0
+                    and _same_scope(attempt.get("provenance"), setting)
+                ):
+                    return True
         return False
 
-    def skipped(self, setting):
-        """The root causes already measured without a gain in this setting, in record order."""
-        return [
-            entry["root_cause"] for entry in self.entries
-            if self.exhausted(entry["root_cause"], setting)
-        ]
+    def measured(self, setting):
+        """The root causes this setting already has a measured attempt for, in record order.
+
+        For the ledger only: it tells a reader which problems have evidence here. It does not
+        decide what may be proposed.
+        """
+        found = []
+        for entry in self.entries:
+            for attempt in entry["attempts"]:
+                observed = attempt.get("observed")
+                gain = observed.get("gain") if isinstance(observed, dict) else None
+                if type(gain) in (int, float) and _same_scope(attempt.get("provenance"), setting):
+                    found.append(entry["root_cause"])
+                    break
+        return found
 
     def render(self):
         """The record as the proposer reads it, bounded to MAX_BYTES.
