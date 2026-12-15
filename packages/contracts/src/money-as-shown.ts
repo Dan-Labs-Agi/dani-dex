@@ -18,9 +18,9 @@ const UNAMBIGUOUS_SYMBOLS: Readonly<Record<string, string>> = {
   "₦": "NGN",
   "₱": "PHP",
   "₴": "UAH",
-  "R$": "BRL",
-  "CHF": "CHF",
-  "zł": "PLN",
+  R$: "BRL",
+  CHF: "CHF",
+  zł: "PLN",
 };
 
 export interface MoneyAsShown {

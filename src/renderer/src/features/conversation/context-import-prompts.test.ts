@@ -14,7 +14,10 @@ const PROVIDERS: Record<(typeof CONTEXT_IMPORT_SOURCES)[number], ImportProvider>
 describe("context import prompts", () => {
   for (const source of CONTEXT_IMPORT_SOURCES) {
     it(`${source}: the module matches its .txt file`, () => {
-      const file = resolve(import.meta.dirname, `../../../../../packages/contracts/prompts/context-import/${source}.txt`);
+      const file = resolve(
+        import.meta.dirname,
+        `../../../../../packages/contracts/prompts/context-import/${source}.txt`,
+      );
       expect(CONTEXT_IMPORT_PROMPTS[source]).toBe(readFileSync(file, "utf8"));
     });
     it(`${source}: asks for the five kinds, no secrets, and the reply form parses`, () => {

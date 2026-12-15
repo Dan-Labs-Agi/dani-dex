@@ -323,39 +323,39 @@ export class HermesInstaller extends EventEmitter<{ status: [] }> {
   #seedPrebuiltProducts(): Effect.Effect<void> {
     return Effect.promise(async () => {
       try {
-      if (!this.#resourcesPath) return;
-      const root = join(this.#resourcesPath, PREBUILT_DIRECTORY);
-      const manifest = JSON.parse(await readFile(join(root, "manifest.json"), "utf8"));
-      if (!isDynamicRecord(manifest)) throw new Error("Invalid prebuilt Hermes manifest.");
-      if (manifest.commit !== HERMES_INSTALLER.commit) {
-        logger.warn("The prebuilt Hermes products are for another commit and were not used.", {
-          commit: manifest.commit,
-        });
-        return;
-      }
-      if (typeof manifest.checkoutRoot !== "string" || !Array.isArray(manifest.products)) {
-        throw new Error("Invalid prebuilt Hermes manifest.");
-      }
-      const checkout = join(hermesHomeDirectory(), "hermes-agent");
-      for (const product of manifest.products) {
-        if (!isDynamicRecord(product) || typeof product.from !== "string" || typeof product.to !== "string") {
-          throw new Error("Invalid product in prebuilt Hermes manifest.");
+        if (!this.#resourcesPath) return;
+        const root = join(this.#resourcesPath, PREBUILT_DIRECTORY);
+        const manifest = JSON.parse(await readFile(join(root, "manifest.json"), "utf8"));
+        if (!isDynamicRecord(manifest)) throw new Error("Invalid prebuilt Hermes manifest.");
+        if (manifest.commit !== HERMES_INSTALLER.commit) {
+          logger.warn("The prebuilt Hermes products are for another commit and were not used.", {
+            commit: manifest.commit,
+          });
+          return;
         }
-        const target = join(checkout, product.to);
-        await cp(join(root, product.from), target, { recursive: true, force: true });
-        const receipt = join(target, "hermes-build.json");
-        await writeFile(
-          receipt,
-          rewritePrebuiltReceipt(
-            await readFile(receipt, "utf8"),
-            manifest.checkoutRoot,
-            checkout,
-            this.#platform,
-            process.arch,
-          ),
-        );
-      }
-      logger.info("Seeded the prebuilt Hermes products.", { commit: manifest.commit });
+        if (typeof manifest.checkoutRoot !== "string" || !Array.isArray(manifest.products)) {
+          throw new Error("Invalid prebuilt Hermes manifest.");
+        }
+        const checkout = join(hermesHomeDirectory(), "hermes-agent");
+        for (const product of manifest.products) {
+          if (!isDynamicRecord(product) || typeof product.from !== "string" || typeof product.to !== "string") {
+            throw new Error("Invalid product in prebuilt Hermes manifest.");
+          }
+          const target = join(checkout, product.to);
+          await cp(join(root, product.from), target, { recursive: true, force: true });
+          const receipt = join(target, "hermes-build.json");
+          await writeFile(
+            receipt,
+            rewritePrebuiltReceipt(
+              await readFile(receipt, "utf8"),
+              manifest.checkoutRoot,
+              checkout,
+              this.#platform,
+              process.arch,
+            ),
+          );
+        }
+        logger.info("Seeded the prebuilt Hermes products.", { commit: manifest.commit });
       } catch (error) {
         logger.warn("The prebuilt Hermes products were not used.", toLogValue(error));
       }

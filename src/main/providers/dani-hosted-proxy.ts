@@ -603,7 +603,11 @@ export async function askHostedFreeChat(
   const pause = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
   const send: typeof rawSend = async (input, init) => {
     let response = await rawSend(input, init);
-    for (let attempt = 1; attempt < ROUTE_ATTEMPTS && (response.status === 429 || response.status >= 500); attempt += 1) {
+    for (
+      let attempt = 1;
+      attempt < ROUTE_ATTEMPTS && (response.status === 429 || response.status >= 500);
+      attempt += 1
+    ) {
       routeAttempts += 1;
       logger.warn("The model route is busy; retrying the same route.", {
         status: response.status,

@@ -35,7 +35,11 @@ const signupInput = z.strictObject({
 
 const verifyInput = z.strictObject({
   inboxId: z.string().trim().min(1).max(320).describe("Inbox ID returned by agentmail_signup."),
-  code: z.string().trim().regex(/^\d{6}$/u).describe("The 6-digit code the user received at their email address."),
+  code: z
+    .string()
+    .trim()
+    .regex(/^\d{6}$/u)
+    .describe("The 6-digit code the user received at their email address."),
 });
 
 const listInput = z.strictObject({
@@ -212,10 +216,9 @@ export const runAgentMailTool = Effect.fn("AgentMail.tool")(
         verifyResponse,
       );
       if (!result.data)
-        return openBotToolFailure(
-          "AgentMail did not accept the code. Ask the user to check it, then try once more.",
-          { httpStatus: result.status },
-        );
+        return openBotToolFailure("AgentMail did not accept the code. Ask the user to check it, then try once more.", {
+          httpStatus: result.status,
+        });
       return openBotToolResult({
         inboxId: safeText(inboxId, key),
         claim: claimState(result.data.verified),

@@ -141,11 +141,7 @@ import {
   type WorkflowTools,
 } from "../../workflows/workflow-tools";
 import { type AgentApiKeys, apiKeyFailureLog, type SavedApiKey } from "../agent-api-keys";
-import {
-  AGENTMAIL_TOOLS,
-  type AgentMailKeyStore,
-  runAgentMailTool,
-} from "../agentmail-tools";
+import { AGENTMAIL_TOOLS, type AgentMailKeyStore, runAgentMailTool } from "../agentmail-tools";
 import type { AttentionRegistry, CodexSubagentParent } from "../attention-registry";
 import {
   type AgentBrowserProfiles,

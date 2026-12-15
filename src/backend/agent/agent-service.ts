@@ -3555,7 +3555,8 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
           );
         // An agent waiting for its provider has nothing to answer with, and a send here would throw
         // the reason back as a failed creation. It starts on the first message after the provider is on.
-        const waitingForProvider = providerWaitReason(agent.provider, this.#providers.status().providers ?? []) !== null;
+        const waitingForProvider =
+          providerWaitReason(agent.provider, this.#providers.status().providers ?? []) !== null;
         if (!waitingForProvider && (!welcome || this.#providerAvailable(providerForAgent(agent)))) {
           yield* this.#sendUserMessage(
             { agentId: agent.id, text: initialMessage, attachmentDraftIds: [] },
