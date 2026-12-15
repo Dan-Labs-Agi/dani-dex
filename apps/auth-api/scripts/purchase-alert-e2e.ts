@@ -18,6 +18,10 @@ const SERVER_BUYER = { id: "server-buyer", email: "server.buyer@example.test" };
 const LICENSE_BUYER = { id: "license-buyer", email: "license.buyer@example.test" };
 const CREDIT_BUYER = { id: "credit-buyer", email: "credit.buyer@example.test" };
 const SERVER_ID = "0b0f6f0e-6f0f-4a55-9a51-2f5a4e7b8c01";
+// Billing reads the real clock, so the plan period follows it: a fixed date expired the plan once today passed it.
+const PERIOD_END = Math.floor(Date.now() / 1000) + 30 * 24 * 3600;
+const LICENSE_CANCEL_AT = PERIOD_END + 45 * 24 * 3600;
+const day = (seconds: number) => new Date(seconds * 1000).toISOString().slice(0, 10);
 
 const checks: { name: string; passed: boolean; detail?: unknown }[] = [];
 function check(name: string, passed: boolean, detail?: unknown) {
@@ -92,8 +96,7 @@ function subscriptions(periodEnd: number) {
 
 async function run(alertUrl: string | undefined) {
   const database = migratedDatabase();
-  const clock = { now: Date.UTC(2026, 10, 15, 12) };
-  const stored = subscriptions(Math.floor(clock.now / 1000) + 30 * 24 * 3600);
+  const stored = subscriptions(PERIOD_END);
   const alerts: string[] = [];
   const work: Promise<void>[] = [];
   const gate: { reads: number; waiting: (() => void)[] } = { reads: 0, waiting: [] };
@@ -213,7 +216,7 @@ async function purchasesAlertTheOperator() {
   ]);
   check(
     "a cancelled renewal of a server plan sends one message with the last day, also for two events at the same time",
-    alerts.length === 3 && alerts[2] === `🚪 **Cancelled** ${serverTerms} · ends 2026-12-15`,
+    alerts.length === 3 && alerts[2] === `🚪 **Cancelled** ${serverTerms} · ends ${day(PERIOD_END)}`,
     alerts,
   );
   await deliver("customer.subscription.updated", { id: "sub_server" });
@@ -234,7 +237,7 @@ async function purchasesAlertTheOperator() {
   check(
     "a second cancel and resume of the same renewal each send one message again",
     alerts.length === 6 &&
-      alerts[4] === `🚪 **Cancelled** ${serverTerms} · ends 2026-12-15` &&
+      alerts[4] === `🚪 **Cancelled** ${serverTerms} · ends ${day(PERIOD_END)}` &&
       alerts[5] === `🔄 **Resumed** ${serverTerms}`,
     alerts,
   );
@@ -249,7 +252,7 @@ async function purchasesAlertTheOperator() {
   );
 
   const licenseTerms = `license · \`${LICENSE_BUYER.email}\` · team · 7 users · ${amount}/yr`;
-  change("sub_license", { cancel_at: Date.UTC(2027, 0, 31) / 1000, canceled_at: LICENSE_CANCEL });
+  change("sub_license", { cancel_at: LICENSE_CANCEL_AT, canceled_at: LICENSE_CANCEL });
   await deliver("customer.subscription.updated", { id: "sub_license" });
   change("sub_license", { status: "past_due" });
   await deliver("customer.subscription.updated", { id: "sub_license" });
@@ -258,7 +261,7 @@ async function purchasesAlertTheOperator() {
   check(
     "a license sends one message for its cancel date and one for its end after a failed payment",
     alerts.length === 9 &&
-      alerts[7] === `🚪 **Cancelled** ${licenseTerms} · ends 2027-01-31` &&
+      alerts[7] === `🚪 **Cancelled** ${licenseTerms} · ends ${day(LICENSE_CANCEL_AT)}` &&
       alerts[8] === `⛔ **Ended** ${licenseTerms} · not paid`,
     alerts,
   );
