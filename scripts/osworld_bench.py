@@ -501,9 +501,14 @@ class LiveModel:
                 f"Model {self.label} unavailable: {reason}.", retryable, transient=500 <= e.code <= 599,
             ) from None
         except TimeoutError:
-            raise BenchError(f"Model {self.label} timed out; check backend availability and quota.") from None
+            # A request that timed out is congestion like a 503: retry it before ending the arm. A 15-step run
+            # died on one timeout after thirteen good steps, which is the same defect in a different shape.
+            raise ModelUnavailable(f"Model {self.label} timed out.", True, transient=True) from None
         except URLError:
-            raise BenchError(f"Model {self.label} endpoint is unreachable; check its URL and runtime.") from None
+            raise ModelUnavailable(f"Model {self.label} endpoint is unreachable.", True, transient=True) from None
+        except OSError:
+            # The endpoint closed the connection without answering. Same class of congestion as a 503.
+            raise ModelUnavailable(f"Model {self.label} connection dropped.", True, transient=True) from None
         except ValueError:
             raise BenchError(f"Model {self.label} returned an invalid completion.") from None
 

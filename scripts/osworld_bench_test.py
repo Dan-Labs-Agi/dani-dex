@@ -352,6 +352,43 @@ class AdapterTests(unittest.TestCase):
         self.assertEqual(pauses, [2.0])
         self.assertEqual(model.last_retries, 1)
 
+    def test_a_dropped_connection_is_retried_like_a_busy_route(self):
+        calls = []
+        pauses = []
+
+        class Endpoint(BaseHTTPRequestHandler):
+            def log_message(self, *_args):
+                pass
+
+            def do_POST(self):
+                self.rfile.read(int(self.headers["Content-Length"]))
+                calls.append("call")
+                if len(calls) == 1:
+                    # The endpoint drops the connection without answering, which is what a stalled route does.
+                    self.close_connection = True
+                    return
+                self.send_response(200)
+                self.end_headers()
+                self.wfile.write(json.dumps({
+                    "model": "test-backend",
+                    "choices": [{"message": {"content": json.dumps(action("DONE"))}}],
+                }).encode())
+
+        with ThreadingHTTPServer(("127.0.0.1", 0), Endpoint) as server:
+            thread = threading.Thread(target=server.serve_forever, daemon=True)
+            thread.start()
+            original = osworld_bench.pause
+            osworld_bench.pause = pauses.append
+            try:
+                model = LiveModel("2", f"http://127.0.0.1:{server.server_port}/v1", ("secret-token",), "alias")
+                self.assertEqual(model.predict("task", 1, "Test", PNG, []), (action("DONE"), "account-1/test-backend"))
+            finally:
+                osworld_bench.pause = original
+                server.shutdown()
+                thread.join()
+        self.assertEqual(len(calls), 2)
+        self.assertEqual(model.last_retries, 1)
+
     def test_quota_error_still_ends_the_arm_without_retrying(self):
         observed = []
         pauses = []
