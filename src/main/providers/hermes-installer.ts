@@ -145,6 +145,7 @@ export interface HermesInstallerOptions {
   refreshProvider: () => Effect.Effect<unknown, unknown>;
   platform?: NodeJS.Platform;
   fetchImpl?: Fetch;
+  retryDelaysMs?: readonly number[];
 }
 
 const NOT_DOWNLOADED: ProviderRuntimeStatus = {
@@ -158,12 +159,46 @@ function failedStatus(message: string): ProviderRuntimeStatus {
   return { phase: "download-error", progress: null, message, version: null };
 }
 
+/** The download host rate-limits and hiccups: a few tries with backoff before the person is told it failed. */
+export const INSTALLER_RETRY_DELAYS_MS: readonly number[] = [500, 1_500, 4_000];
+
+/** A status worth trying again: the server is busy or rate-limiting, not the file missing or the build wrong. */
+export function isRetryableDownloadStatus(status: number): boolean {
+  return status === 429 || status >= 500;
+}
+
+/**
+ * Fetches the installer, trying again on 429 and 5xx. A non-retryable status, or the last try, comes back as the
+ * response itself so the caller can say what happened rather than guessing.
+ */
+export async function fetchInstallerResponse(
+  fetchImpl: Fetch,
+  url: string,
+  options: { signal: AbortSignal; timeoutMs: number; delaysMs?: readonly number[] },
+): Promise<Response> {
+  const delays = options.delaysMs ?? INSTALLER_RETRY_DELAYS_MS;
+  let last: Response | null = null;
+  for (let attempt = 0; attempt <= delays.length; attempt += 1) {
+    if (attempt > 0) await new Promise((resolve) => setTimeout(resolve, delays[attempt - 1]));
+    const response = await fetchImpl(url, {
+      signal: AbortSignal.any([options.signal, AbortSignal.timeout(options.timeoutMs)]),
+    });
+    if (response.ok) return response;
+    await response.body?.cancel().catch(() => undefined);
+    last = response;
+    if (!isRetryableDownloadStatus(response.status)) return response;
+  }
+  if (last === null) throw new Error("The installer download made no attempt.");
+  return last;
+}
+
 export class HermesInstaller extends EventEmitter<{ status: [] }> {
   readonly #downloadRoot: string;
   readonly #refreshProvider: () => Effect.Effect<unknown, unknown>;
   readonly #platform: NodeJS.Platform;
   readonly #fetch: Fetch;
   readonly #resourcesPath: string | null;
+  readonly #retryDelaysMs: readonly number[];
   readonly #scope = Scope.makeUnsafe();
   #provider: AgentProviderStatus | undefined;
   #run: ProviderRuntimeStatus | null = null;
@@ -177,6 +212,7 @@ export class HermesInstaller extends EventEmitter<{ status: [] }> {
     this.#platform = options.platform ?? process.platform;
     this.#fetch = options.fetchImpl ?? fetch;
     this.#resourcesPath = options.resourcesPath ?? process.resourcesPath ?? null;
+    this.#retryDelaysMs = options.retryDelaysMs ?? INSTALLER_RETRY_DELAYS_MS;
   }
 
   #supported(): boolean {
@@ -372,8 +408,10 @@ export class HermesInstaller extends EventEmitter<{ status: [] }> {
     return Effect.gen({ self: this }, function* (): Effect.fn.Return<string, ProviderRuntimeFailure> {
       const failed = new ProviderRuntimeFailure({ cause: new Error(sourceText("error.provider.hermesInstallFailed")) });
       const response = yield* runtimeIO((signal) =>
-        this.#fetch(HERMES_INSTALLER.url, {
-          signal: AbortSignal.any([signal, AbortSignal.timeout(DOWNLOAD_TIMEOUT_MS)]),
+        fetchInstallerResponse(this.#fetch, HERMES_INSTALLER.url, {
+          signal,
+          timeoutMs: DOWNLOAD_TIMEOUT_MS,
+          delaysMs: this.#retryDelaysMs,
         }),
       ).pipe(
         Effect.tapError((error) =>
@@ -384,6 +422,12 @@ export class HermesInstaller extends EventEmitter<{ status: [] }> {
       if (!response.ok) {
         logger.warn("The Hermes installer did not download.", { status: response.status });
         yield* runtimeIO(async () => await response.body?.cancel()).pipe(Effect.ignore);
+        // A busy or rate-limited host is not a broken product: say the download was unavailable for now.
+        if (isRetryableDownloadStatus(response.status)) {
+          return yield* new ProviderRuntimeFailure({
+            cause: new Error(sourceText("error.provider.hermesInstallTemporarilyUnavailable")),
+          });
+        }
         return yield* failed;
       }
       const body = yield* readLimitedBody(response, sourceText("error.provider.hermesInstallFailed"));

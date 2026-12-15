@@ -647,6 +647,8 @@ export const messages = defineMessages("error.provider", {
   "error.provider.registryBindingChanged": "The custom agent changed during installation. Try again.",
   "error.provider.registryInstallFailed": "The agent installation failed. The previous installation is unchanged.",
   "error.provider.hermesInstallFailed": "Dani did not install. Try again, or use the install guide.",
+  "error.provider.hermesInstallTemporarilyUnavailable":
+    "The Dani download is temporarily unavailable. Try again in a moment.",
   "error.provider.hermesNeedsGitCurl": "Dani needs git and curl. Install them, then try again.",
   "error.provider.registryRemoveBusy":
     "Wait for the agent installation and active ACP work to finish before you remove it.",
