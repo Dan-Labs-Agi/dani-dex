@@ -268,7 +268,8 @@ describe("startDaniHostedProxy", () => {
         body: JSON.stringify({ model: "dani-free-auto", messages: [{ role: "user", content: "Say OK." }] }),
         signal: controller.signal,
       }).catch(() => null);
-      await new Promise((resolve) => setTimeout(resolve, 50));
+      // Wait for the proxy to take the request rather than for a fixed pause to pass.
+      await vi.waitFor(() => expect(calls).toBe(1));
       controller.abort();
       await abandoned;
       // The answer for the caller that left must not take the route down with it.
