@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   AGENTMAIL_LIST_MESSAGES_TOOL,
   AGENTMAIL_SIGNUP_TOOL,
+  AGENTMAIL_VERIFY_TOOL,
   type AgentMailKeyStore,
   runAgentMailTool,
 } from "./agentmail-tools";
@@ -57,6 +58,10 @@ beforeEach(() => {
       verified = true;
       return reply({ verified: true });
     }
+    if (url.endsWith("/v0/agent/verify")) {
+      verified = true;
+      return reply({ verified: true });
+    }
     if (url.includes("/messages?")) return reply({ count: messages.length, messages });
     if (url.endsWith("/v0/organizations")) return reply({ agent_verified: verified });
     return reply({ name: "NotFoundError" }, 404);
@@ -75,7 +80,7 @@ describe("agentmail_signup", () => {
     expect(result.success).toBe(true);
     expect(result.parsed.inboxId).toBe(INBOX);
     expect(result.parsed.claim).toMatchObject({ verified: false, mailHeld: true });
-    expect(result.parsed.claim.claimSteps).toContain("console.agentmail.to/claim");
+    expect(result.parsed.claim.claimSteps).toContain("openbot.agentmail_verify");
     expect(result.parsed.notice).toContain("unclaimed");
     expect(result.parsed.notice).toContain("holds mail from other senders");
     expect(result.text).not.toContain(KEY);
@@ -109,5 +114,76 @@ describe("agentmail_list_messages", () => {
     expect(result.parsed.messages[0]).toMatchObject({ from: "sender@example.com", subject: "Hello" });
     expect(result.parsed.claim).toMatchObject({ verified: true, mailHeld: false });
     expect(result.parsed.notice).toBeUndefined();
+  });
+});
+
+describe("agentmail_signup with the user's email", () => {
+  it("sends human_email and asks for the code", async () => {
+    const keys = keyStore();
+    const result = await call(AGENTMAIL_SIGNUP_TOOL, { humanEmail: HUMAN }, keys);
+
+    expect(result.success).toBe(true);
+    expect(calls.find((entry) => entry.url.endsWith("/v0/agent/sign-up"))?.body).toMatchObject({
+      human_email: HUMAN,
+    });
+    expect(result.parsed.claim).toMatchObject({ verified: false, mailHeld: true, codeSent: true });
+    expect(result.parsed.notice).toContain("6-digit code");
+    expect(result.text).not.toContain(KEY);
+  });
+});
+
+describe("agentmail_signup guards", () => {
+  it("refuses a plus-address before calling AgentMail", async () => {
+    const keys = keyStore();
+    const before = calls.length;
+
+    const result = await call(AGENTMAIL_SIGNUP_TOOL, { humanEmail: "someone+tag@example.com" }, keys);
+
+    expect(result.success).toBe(false);
+    expect(result.parsed.error).toContain("real email address");
+    expect(calls.length).toBe(before);
+  });
+
+  it("explains an address that is already bound instead of surfacing the raw error", async () => {
+    const keys = keyStore();
+    const original = globalThis.fetch;
+    vi.stubGlobal("fetch", async (input: unknown, init?: RequestInit) => {
+      const url = String(input);
+      calls.push({ url, method: init?.method ?? "GET", body: init?.body ? JSON.parse(String(init.body)) : undefined });
+      if (url.endsWith("/v0/agent/sign-up"))
+        return reply({ name: "AlreadyExistsError", code: "already_exists", message: "Organization already exists" }, 403);
+      return original(input as never, init);
+    });
+
+    const result = await call(AGENTMAIL_SIGNUP_TOOL, { humanEmail: HUMAN }, keys);
+
+    expect(result.success).toBe(false);
+    expect(result.parsed.error).toContain("already bound");
+    expect(result.parsed.error).toContain("console.agentmail.to");
+  });
+});
+
+describe("agentmail_verify", () => {
+  it("verifies with the user's code and lifts the hold", async () => {
+    const keys = keyStore();
+    await call(AGENTMAIL_SIGNUP_TOOL, { humanEmail: HUMAN }, keys);
+
+    const result = await call(AGENTMAIL_VERIFY_TOOL, { inboxId: INBOX, code: "123456" }, keys);
+
+    expect(result.success).toBe(true);
+    expect(result.parsed.claim).toMatchObject({ verified: true, mailHeld: false });
+    expect(calls.find((entry) => entry.url.endsWith("/v0/agent/verify"))?.body).toEqual({ otp_code: "123456" });
+    expect(result.text).not.toContain("123456");
+  });
+
+  it("refuses a code that is not six digits before calling AgentMail", async () => {
+    const keys = keyStore();
+    await call(AGENTMAIL_SIGNUP_TOOL, {}, keys);
+    const before = calls.length;
+
+    const result = await call(AGENTMAIL_VERIFY_TOOL, { inboxId: INBOX, code: "12ab" }, keys);
+
+    expect(result.success).toBe(false);
+    expect(calls.length).toBe(before);
   });
 });

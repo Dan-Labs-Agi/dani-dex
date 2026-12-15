@@ -144,6 +144,7 @@ import { type AgentApiKeys, apiKeyFailureLog, type SavedApiKey } from "../agent-
 import {
   AGENTMAIL_LIST_MESSAGES_TOOL,
   AGENTMAIL_SIGNUP_TOOL,
+  AGENTMAIL_VERIFY_TOOL,
   type AgentMailKeyStore,
   runAgentMailTool,
 } from "../agentmail-tools";
@@ -1052,7 +1053,11 @@ export class OpenBotToolRouter {
               if (result && !toolRequest.signal?.aborted && client.running) client.respond(toolRequest.id, result);
               return;
             }
-            if (params.tool === AGENTMAIL_SIGNUP_TOOL || params.tool === AGENTMAIL_LIST_MESSAGES_TOOL) {
+            if (
+              params.tool === AGENTMAIL_SIGNUP_TOOL ||
+              params.tool === AGENTMAIL_LIST_MESSAGES_TOOL ||
+              params.tool === AGENTMAIL_VERIFY_TOOL
+            ) {
               if (toolRequest.signal?.aborted) return;
               const agentId = this.#conversation.agentForThread(params.threadId);
               const result =
