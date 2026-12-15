@@ -1,0 +1,6 @@
+{
+  "base": "b200f5bc60e31588ba2cb60e288029c4a54ba5fa",
+  "patch": "0001-turn-continuation.patch",
+  "sha256": "77579e84cac67d8cceddf55014bacfc67dd1927e07b42e03806525b1dcf6f157",
+  "summary": "Continue a turn that promised work instead of doing it"
+}

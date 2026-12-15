@@ -1,8 +1,8 @@
-import { type ChildProcess, spawn } from "node:child_process";
+import { type ChildProcess, execFile, spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import { EventEmitter } from "node:events";
 import { createWriteStream } from "node:fs";
-import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { cp, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { homedir, totalmem } from "node:os";
 import { join } from "node:path";
 import type { AgentProviderStatus, ProviderRuntimeStatus } from "@openbot/contracts/ipc";
@@ -19,6 +19,7 @@ import {
 } from "../../backend/process/process-confinement";
 import { ProviderRuntimeFailure, runtimeIO, runtimeSync } from "./provider-runtime-effects";
 import { readLimitedBody } from "./provider-runtime-releases";
+import { applyHarnessPatch, HARNESS_PATCH_DIRECTORY } from "./hermes-harness-patch";
 
 const logger = createOpenBotLogger("hermes-installer");
 
@@ -290,6 +291,7 @@ export class HermesInstaller extends EventEmitter<{ status: [] }> {
         const script = yield* this.#saveInstaller();
         let progress = 0;
         for (const [stage, share] of STAGES) {
+          if (stage === "repository") yield* this.#applyHarnessPatch();
           if (stage === "products") yield* this.#seedPrebuiltProducts();
           yield* runStage(script, stage).pipe(Effect.catch(() => runStage(script, stage)));
           progress += share;
@@ -320,6 +322,45 @@ export class HermesInstaller extends EventEmitter<{ status: [] }> {
    * is the difference between an install that works on a small laptop and one that fails on first launch.
    * Every failure here is a warning: an install that cannot seed builds exactly as it did before.
    */
+  /**
+   * Apply the shipped harness patch right after the clone and before any build stage, so no venv and
+   * no per-install workspace copy is ever made from unpatched code. A patch that cannot be applied,
+   * or a checkout at the wrong commit, throws and stops the install with a readable reason instead of
+   * producing a build with the old behaviour.
+   */
+  #applyHarnessPatch(): Effect.Effect<void> {
+    return Effect.promise(async () => {
+      if (!this.#resourcesPath) {
+        throw new Error("The harness patch cannot be applied without the app's resources.");
+      }
+      const checkout = join(hermesHomeDirectory(), "hermes-agent");
+      const installsRoot = join(hermesHomeDirectory(), "installs");
+      const entries = await readdir(installsRoot, { withFileTypes: true }).catch(() => []);
+      const installRoots = entries.filter((entry) => entry.isDirectory()).map((entry) => join(installsRoot, entry.name));
+      const targets = installRoots.length ? installRoots : [hermesHomeDirectory()];
+      for (const installRoot of targets) {
+        const result = await applyHarnessPatch({
+          checkout,
+          installRoot,
+          patchDirectory: join(this.#resourcesPath, HARNESS_PATCH_DIRECTORY),
+          run: (argv, options) =>
+            new Promise((resolve) => {
+              execFile(argv[0]!, argv.slice(1), { cwd: options.cwd }, (error, stdout, stderr) => {
+                const raw = error && typeof (error as { code?: unknown }).code === "number" ? (error as { code: number }).code : error ? 1 : 0;
+                resolve({ code: raw, output: `${stdout ?? ""}${stderr ?? ""}` });
+              });
+            }),
+        });
+        logger.info("Applied the harness patch.", {
+          installRoot,
+          applied: result.applied,
+          rebuiltGenerations: result.rebuiltGenerations,
+          sha256: result.record.sha256,
+        });
+      }
+    });
+  }
+
   #seedPrebuiltProducts(): Effect.Effect<void> {
     return Effect.promise(async () => {
       try {
