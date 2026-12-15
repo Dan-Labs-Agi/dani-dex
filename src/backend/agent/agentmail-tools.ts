@@ -7,6 +7,12 @@ import { openBotToolFailure, openBotToolResult } from "./routines/routine-tools"
 export const AGENTMAIL_SIGNUP_TOOL = "agentmail_signup";
 export const AGENTMAIL_LIST_MESSAGES_TOOL = "agentmail_list_messages";
 export const AGENTMAIL_VERIFY_TOOL = "agentmail_verify";
+/** The tools this module owns, so a caller matches one list instead of naming each tool. */
+export const AGENTMAIL_TOOLS: readonly string[] = [
+  AGENTMAIL_SIGNUP_TOOL,
+  AGENTMAIL_LIST_MESSAGES_TOOL,
+  AGENTMAIL_VERIFY_TOOL,
+];
 
 const CLAIM_URL = "https://console.agentmail.to/claim";
 
