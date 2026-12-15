@@ -27,10 +27,6 @@ const availableModels = (process.env.FAKE_MODELS?.split(",") ?? [defaultModel]).
   name: modelId === defaultModel ? "Dani Auto" : modelId,
 }));
 const sessionModels = new Map<string, string>();
-const MODELS = {
-  availableModels,
-  currentModelId: defaultModel,
-};
 const controlFile = process.env.FAKE_CONTROL;
 /** FAKE_CONTROL names a JSON file whose turnMs is read at every turn, so a test can change the pace. */
 const replyDelay = (): number => {
@@ -120,7 +116,8 @@ async function runScenario(
     logEntry({ event: "held", sessionId, turnId });
     while (existsSync(holdFile)) await new Promise((done) => setTimeout(done, 20));
   }
-  if (scenario?.delegate) peer.update(sessionId, { sessionUpdate: "tool_call_update", toolCallId, status: "completed" });
+  if (scenario?.delegate)
+    peer.update(sessionId, { sessionUpdate: "tool_call_update", toolCallId, status: "completed" });
   const count = scenario ? (reports.get(scenario.mark) ?? 0) + 1 : 0;
   if (scenario) reports.set(scenario.mark, count);
   peer.say(sessionId, scenario?.reply?.replace("{run}", String(count)) ?? "Done.");
@@ -173,7 +170,14 @@ async function callTool(
   const trace = scenarioCall ? { event: "tool-result", sessionId } : {};
   const server = (servers.get(sessionId) ?? []).find((entry) => entry.type === "http" && entry.name === serverName);
   if (!server) {
-    logResult({ ...trace, turnId, tool: name, args, result: null, error: `The session has no ${serverName} MCP server.` });
+    logResult({
+      ...trace,
+      turnId,
+      tool: name,
+      args,
+      result: null,
+      error: `The session has no ${serverName} MCP server.`,
+    });
     return;
   }
   await mcp(server, "initialize", 1, {
@@ -248,7 +252,6 @@ const open = (request: AcpRequest, peer: AcpPeer, sessionId: string) => {
   peer.reply(request, request.method === "session/new" ? { sessionId, models } : { models });
 };
 
-
 /** What a planner may ask of one turn. Each field is one scripted behaviour the tests drive. */
 export interface TurnPlan {
   thought?: string;
@@ -289,7 +292,14 @@ const planned = new Map<string, PlannedTurn>();
 /** Runs one scripted turn: thoughts, commands, tool items, calls, then the answer, with the tokens it reports. */
 async function runPlan(peer: AcpPeer, turn: PlannedTurn, plan: TurnPlan, text: string, message: string): Promise<void> {
   const { sessionId, turnId } = turn;
-  logEntry({ event: "prompt", sessionId, turnId, text: message, raw: text, model: sessionModels.get(sessionId) ?? defaultModel });
+  logEntry({
+    event: "prompt",
+    sessionId,
+    turnId,
+    text: message,
+    raw: text,
+    model: sessionModels.get(sessionId) ?? defaultModel,
+  });
   const counters = turnUsage.get(sessionId) ?? { characters: 0, inputTokens: 0, outputTokens: 0 };
   counters.characters += message.length;
   counters.inputTokens += Math.ceil(counters.characters / 4);
@@ -323,7 +333,8 @@ async function runPlan(peer: AcpPeer, turn: PlannedTurn, plan: TurnPlan, text: s
   if (plan.thought)
     peer.update(sessionId, { sessionUpdate: "agent_thought_chunk", content: { type: "text", text: plan.thought } });
   if (plan.commentary) peer.say(sessionId, plan.commentary);
-  for (const command of plan.commands ?? []) await toolItem(command, "execute", async () => ({ output: "" }), { command });
+  for (const command of plan.commands ?? [])
+    await toolItem(command, "execute", async () => ({ output: "" }), { command });
   for (const title of plan.toolItems ?? []) await toolItem(title, "other", async () => ({ content: [] }));
   const calls = [...(plan.calls ?? [])];
   for (let call = calls.shift(); call && !turn.stopped; call = calls.shift()) {
@@ -413,7 +424,14 @@ serveFakeAcpAgent(
       if (scripted) {
         if (inputsLog) appendFileSync(inputsLog, `${JSON.stringify({ text: message, sessionId, turnId })}\n`);
         else if (!callMark || scriptedRepliesFile)
-          logEntry({ event: "prompt", sessionId, turnId, text: message, raw: text, model: sessionModels.get(sessionId) ?? defaultModel });
+          logEntry({
+            event: "prompt",
+            sessionId,
+            turnId,
+            text: message,
+            raw: text,
+            model: sessionModels.get(sessionId) ?? defaultModel,
+          });
         setTimeout(() => finish(peer, request, sessionId, scripted.answer), scripted.delayMs);
         return;
       }
@@ -430,7 +448,14 @@ serveFakeAcpAgent(
       }
       if (inputsLog) appendFileSync(inputsLog, `${JSON.stringify({ text: message, sessionId, turnId })}\n`);
       else if (!callMark || scriptedRepliesFile)
-        logEntry({ event: "prompt", sessionId, turnId, text: message, raw: text, model: sessionModels.get(sessionId) ?? defaultModel });
+        logEntry({
+          event: "prompt",
+          sessionId,
+          turnId,
+          text: message,
+          raw: text,
+          model: sessionModels.get(sessionId) ?? defaultModel,
+        });
       // Only the assignment holds a turn: the text before the channel JSON. Replayed chat and other sections never do.
       const assignment = (message.split('{"channel":')[0] ?? message).replace(/<<ARGS[\s\S]*?ARGS>>/gu, "");
       if (holdMark && assignment.includes(holdMark)) {
