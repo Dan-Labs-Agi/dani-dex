@@ -163,6 +163,16 @@ describe("agentmail_signup guards", () => {
   });
 });
 
+describe("the account signup instruction", () => {
+  it("walks the user through email, code and verified state in the app", async () => {
+    const { ACCOUNT_SIGNUP_RULE } = await import("./instructions/developer-instructions");
+    expect(ACCOUNT_SIGNUP_RULE).toContain("openbot.ask_ui");
+    expect(ACCOUNT_SIGNUP_RULE).toContain("humanEmail");
+    expect(ACCOUNT_SIGNUP_RULE).toContain("openbot.agentmail_verify");
+    expect(ACCOUNT_SIGNUP_RULE).toContain("verified");
+  });
+});
+
 describe("agentmail_verify", () => {
   it("verifies with the user's code and lifts the hold", async () => {
     const keys = keyStore();
