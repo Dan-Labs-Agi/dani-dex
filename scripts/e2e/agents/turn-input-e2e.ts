@@ -121,7 +121,9 @@ try {
   await runCauseEffect(agents.initialize());
 
   const releaseFirst = join(root, "release-first");
-  await writeFile(controlPath, JSON.stringify({ releaseFile: releaseFirst }));
+  // The fake Hermes reads only turnMs, so the first turn is held by time: in 20 ms it ended before the follow-ups
+  // were in, and they started instead of queueing. The control file is rewritten to 50 ms once this turn starts.
+  await writeFile(controlPath, JSON.stringify({ releaseFile: releaseFirst, turnMs: 8_000 }));
   const agent = await runCauseEffect(
     agents.createAgent({
       name: "Turn input",
