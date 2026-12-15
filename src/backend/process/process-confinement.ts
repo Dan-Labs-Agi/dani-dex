@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { closeSync, existsSync, mkdirSync, openSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
+import { closeSync, existsSync, mkdirSync, openSync, readFileSync, realpathSync, statSync, writeFileSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
 import { sourceText } from "@openbot/i18n/source";
@@ -620,4 +620,43 @@ function sbplString(value: string): string {
 
 function unique(values: readonly string[]): string[] {
   return [...new Set(values)];
+}
+
+/** Where the Dani installer records the stage it is running, so a provider reload can see one is in flight. */
+export function installerStageRecord(env: NodeJS.ProcessEnv = process.env, home = homedir()): string {
+  return join(hermesHome(env, home), "install-stage.pid");
+}
+
+const INSTALLER_STAGE_STALE_MS = 60_000;
+
+/**
+ * The installer stage that is running right now, or null. A provider reload while a stage runs tears the
+ * install down, so callers treat a live stage as busy. It fails open on every error: a broken liveness read
+ * must never wedge provider reloads.
+ */
+export function activeInstallerStage(
+  env: NodeJS.ProcessEnv = process.env,
+  home = homedir(),
+): { pid: number; ageMs: number } | null {
+  try {
+    const record = installerStageRecord(env, home);
+    const pid = Number.parseInt(readFileSync(record, "utf8").trim(), 10);
+    if (!Number.isInteger(pid) || pid <= 1) return null;
+    const ageMs = Date.now() - statSync(record).mtimeMs;
+    if (ageMs > INSTALLER_STAGE_STALE_MS) return null;
+    process.kill(pid, 0);
+    return { pid, ageMs };
+  } catch {
+    return null;
+  }
+}
+
+/** Rewrites the stage record so its age stays inside the stale window while the stage is alive. */
+export function heartbeatInstallerStage(pid: number | undefined, env: NodeJS.ProcessEnv = process.env): void {
+  if (!pid) return;
+  try {
+    writeFileSync(installerStageRecord(env), `${pid}`);
+  } catch {
+    // A heartbeat that cannot be written only means the hold drops after the stale window.
+  }
 }

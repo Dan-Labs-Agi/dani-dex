@@ -10,7 +10,12 @@ import { sourceText } from "@openbot/i18n/source";
 import { createOpenBotLogger, redactText, toLogValue } from "@openbot/logging";
 import { Deferred, Effect, Exit, Fiber, Scope } from "effect";
 import { configuredCliPath, resolveHermesCli } from "../../backend/process/cli";
-import { HERMES_SHARED_ROOT_ENV, hermesHome, hermesSharedRoot } from "../../backend/process/process-confinement";
+import {
+  HERMES_SHARED_ROOT_ENV,
+  heartbeatInstallerStage,
+  hermesHome,
+  hermesSharedRoot,
+} from "../../backend/process/process-confinement";
 import { ProviderRuntimeFailure, runtimeIO, runtimeSync } from "./provider-runtime-effects";
 import { readLimitedBody } from "./provider-runtime-releases";
 
@@ -501,6 +506,11 @@ const runStage = Effect.fn("HermesInstaller.runStage")(function* (script: string
         child.once("close", () => clearInterval(watcher));
       }
       recordRunningStage(child.pid);
+      // Keep the record fresh so a provider reload sees the install as busy and defers, and so a hung
+      // stage stops refreshing and its hold drops after the stale window instead of wedging every reload.
+      const heartbeat = setInterval(() => heartbeatInstallerStage(child.pid), 10_000);
+      heartbeat.unref();
+      child.once("close", () => clearInterval(heartbeat));
       return child;
     }),
     () =>

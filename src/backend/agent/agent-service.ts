@@ -218,7 +218,7 @@ import type { McpSignInAddressOutcome, McpSignInOpener } from "../mcp/mcp-oauth-
 import { McpServerStore } from "../mcp/mcp-server-store";
 import { isAnswer, MessagingThreads, toMessagingThreadFailed } from "../messaging/messaging-threads";
 import type { BundledProviderExecutables } from "../process/cli";
-import { canConfineProcesses } from "../process/process-confinement";
+import { activeInstallerStage, canConfineProcesses } from "../process/process-confinement";
 import {
   type AppServerNotification,
   decodeRecordResponse,
@@ -6198,6 +6198,10 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
   }
 
   #isProviderBusy(provider: AgentProvider): boolean {
+    // A provider reload tears down a running installer stage, which is how a fresh install died at the
+    // products stage. Treat the Dani installer as busy so the existing deferral holds the reload. It fails
+    // open inside activeInstallerStage, so a broken liveness read can never wedge reloads.
+    if (provider === "dani" && activeInstallerStage() !== null) return true;
     return (
       this.#profileClients.usesProvider(provider) ||
       this.#drain.hasStartingDeliveries(provider) ||
