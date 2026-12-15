@@ -116,6 +116,13 @@ class AdapterTests(unittest.TestCase):
         )
         self.assertIsNone(parse_trailing_action("Open Files and rename the folder."))
         self.assertIsNone(parse_trailing_action('Use this shape: {"shape": "not an action"}'))
+        nested = (
+            'Inspecting the settings first.{"action_type": "BASH", "parameters": {"command": '
+            '"python3 -c \\"import json\\"; ls -la {a,b}; echo done"}}'
+        )
+        parsed = parse_trailing_action(nested)
+        self.assertEqual(parsed["action_type"], "BASH")
+        self.assertIn("echo done", parsed["parameters"]["command"])
 
     def test_model_pause_spaces_consecutive_calls(self):
         pauses = []
