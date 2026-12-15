@@ -91,6 +91,23 @@ export function requireRunnableProvider(
   );
 }
 
+/**
+ * Why an agent has to wait for its provider, in the product's own words, or null when it can run.
+ *
+ * Creation uses this so a provider that cannot run does not fail the agent: the agent is created,
+ * says why it is waiting, and starts on its own when the provider comes up. "Not signed in yet" and
+ * "broken" have to read differently, because that difference is the whole first impression.
+ */
+export function providerWaitReason(
+  provider: AgentProvider,
+  rows: readonly ProviderStatusRow[],
+  providerId?: AgentProviderId,
+): string | null {
+  if (providerCanRun(provider, rows)) return null;
+  const row = rows.find((candidate) => candidate.id === provider);
+  return providerNotReadyText(defaultProviderModel(provider), providerLabel(provider), row, providerId ?? provider);
+}
+
 export function providerNotReadyText(
   model: string,
   provider: string,
