@@ -56,6 +56,7 @@ const statuses: number[] = [];
 const fakeKey = randomBytes(32).toString("hex");
 const mockInbox = "test@agentmail.to";
 let listMode: "empty" | "message" | "error" = "empty";
+let agentVerified = false;
 globalThis.fetch = Object.assign(
   async (url: Parameters<typeof fetch>[0], init?: RequestInit) => {
     assert.ok(typeof url === "string");
@@ -65,6 +66,9 @@ globalThis.fetch = Object.assign(
       assert.equal(init?.method, "POST");
       assert.match(JSON.parse(String(init?.body)).username, /^dani-[a-f0-9]+$/u);
       response = Response.json({ api_key: fakeKey, inbox_id: mockInbox, organization_id: "org" });
+    } else if (url === "https://api.agentmail.to/v0/organizations") {
+      assert.ok(new Headers(init?.headers).get("Authorization") === `Bearer ${fakeKey}`);
+      response = Response.json({ agent_verified: agentVerified });
     } else {
       assert.equal(url, "https://api.agentmail.to/v0/inboxes/test%40agentmail.to/messages?limit=3");
       assert.ok(new Headers(init?.headers).get("Authorization") === `Bearer ${fakeKey}`);
@@ -126,6 +130,9 @@ try {
   assert.equal(count, messages.length);
   if (!live) {
     assert.equal(count, 0);
+    assert.equal(JSON.parse(list.text).claim.mailHeld, true);
+    assert.match(JSON.parse(list.text).notice, /unclaimed/u);
+    agentVerified = true;
     listMode = "message";
     const received = await call(AGENTMAIL_LIST_MESSAGES_TOOL, { inboxId, limit: 3 });
     assert.equal(received.success, true);
@@ -140,6 +147,7 @@ try {
           timestamp: "2026-01-01T00:00:00Z",
         },
       ],
+      claim: { verified: true, mailHeld: false },
     });
     listMode = "error";
     const failed = await call(AGENTMAIL_LIST_MESSAGES_TOOL, { inboxId, limit: 3 });
