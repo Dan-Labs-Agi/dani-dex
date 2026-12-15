@@ -684,6 +684,18 @@ export async function askHostedFreeChat(
   }
 }
 
+/**
+ * The route this process is serving. There is one per process: it binds a port the app declares, so a second
+ * would be a different app. Keeping the handle here means completion can ask it a question without the route
+ * and the agent service having to be constructed in the same scope.
+ */
+let activeRoute: DaniHostedProxy | null = null;
+
+/** True when the model route has answered everything it took, or when there is no route to ask. */
+export function whenModelRouteIdle(timeoutMs: number): Promise<boolean> {
+  return activeRoute?.whenIdle(timeoutMs) ?? Promise.resolve(true);
+}
+
 export interface DaniHostedProxy {
   readonly baseUrl: string;
   close: () => Promise<void>;
@@ -982,10 +994,15 @@ export async function startDaniHostedProxy(
   if (servers.length === 0) return null;
   const first = servers[0]?.address();
   const boundPort = typeof first === "object" && first !== null ? first.port : ports[0];
-  return {
+  const handle: DaniHostedProxy = {
     baseUrl: `http://127.0.0.1:${boundPort}/v1`,
-    close: closeAll,
+    close: async () => {
+      activeRoute = activeRoute === handle ? null : activeRoute;
+      await closeAll();
+    },
     inFlight: () => inFlight,
     whenIdle,
   };
+  activeRoute = handle;
+  return handle;
 }

@@ -381,7 +381,7 @@ import {
 } from "./providers/claude-user-setup-preference-store";
 import { type CustomAgentChanges, createCustomAgentChanges } from "./providers/custom-agent-changes";
 import { CUSTOM_AGENTS_FILE, CustomAgentStore } from "./providers/custom-agent-store";
-import { startDaniHostedProxy } from "./providers/dani-hosted-proxy";
+import { startDaniHostedProxy, whenModelRouteIdle } from "./providers/dani-hosted-proxy";
 import { hermesRoot } from "./providers/hermes-import-reader";
 import { HermesImportService } from "./providers/hermes-import-service";
 import { HermesInstaller } from "./providers/hermes-installer";
@@ -1982,6 +1982,9 @@ export async function createApplicationServices({
     browser,
     usageReportWorkerPath: join(__dirname, "usage-report-worker.js"),
     finishCheck: true,
+    // The route starts before the agent service exists, so the service asks the process-wide handle rather
+    // than being handed a proxy it cannot have yet.
+    awaitModelIdle: whenModelRouteIdle,
     cacheExpiryCompaction: () => cacheExpiryCompaction.get().enabled,
     mediaApprovalCredits: () => mediaApprovalCredits.get(),
     creditAsks,

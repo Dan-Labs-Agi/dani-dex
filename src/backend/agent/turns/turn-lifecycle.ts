@@ -139,6 +139,9 @@ import { collectProviderUsage } from "../usage/usage-collection";
 import { USAGE_LIMIT_METHOD, type UsageLimitGate } from "../usage/usage-limit-gate";
 import { type ToolOutcome, TurnTraces, traceMessage } from "./turn-traces";
 
+/** How long a completed turn waits for its own model answer before it gives up and logs the bound. */
+const TURN_MODEL_IDLE_WAIT_MS = 120_000;
+
 const logger = createOpenBotLogger("turn-lifecycle");
 const RETRY_NOTICE_ATTEMPTS = 3;
 const CAPACITY_CAUSE: CauseCode = "provider_unavailable";
@@ -273,6 +276,11 @@ export interface TurnHooks {
   listAgents(): AgentSummary[];
   redactMcp(text: string): string;
   checkFinish?(agentId: string, input: FinishCheckInput): Effect.Effect<FinishCheckResult | null>;
+  /**
+   * Waits for the model route to finish answering what it has already taken. A turn that ends while its
+   * own request is still running has its answer cancelled, so completion waits here first.
+   */
+  awaitModelIdle?(timeoutMs: number): Effect.Effect<boolean>;
   emitToolUsage(usage: ToolUsageSignal): void;
   turnModel(agentId: string, turnId: string): string | null;
   mayFailOver(agentId: string): boolean;
@@ -1601,6 +1609,13 @@ export class TurnLifecycle {
           return;
         }
         this.#compaction.threadIdle(agentId, threadId, source);
+        if (status === "completed" && this.#hooks.awaitModelIdle) {
+          const idle = yield* this.#hooks
+            .awaitModelIdle(TURN_MODEL_IDLE_WAIT_MS)
+            .pipe(Effect.catchCause(() => Effect.succeed(true)));
+          if (!idle)
+            logger.warn("A turn completed while its own model request was still running.", { agentId, turnId });
+        }
         yield* this.#requeueUnreadSteers(agentId, threadId, turnId, getArray(turn, "unreadSteers").filter(isString));
         yield* this.#completeTurn(agentId, threadId, turnId, status).pipe(
           Effect.catchCause((cause) =>

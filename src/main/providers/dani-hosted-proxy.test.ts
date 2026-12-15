@@ -9,6 +9,7 @@ import {
   hostedFreeChatTurns,
   hostedTools,
   startDaniHostedProxy,
+  whenModelRouteIdle,
 } from "./dani-hosted-proxy";
 
 function mockFetch(impl: (...args: Parameters<typeof fetch>) => ReturnType<typeof fetch>): typeof fetch {
@@ -236,6 +237,37 @@ describe("startDaniHostedProxy", () => {
       expect(sent[0]).toMatchObject({
         messages: [{ role: "user", content: [{ type: "text", text: "Use the screenshot." }, image] }],
       });
+    } finally {
+      await proxy.close();
+    }
+  });
+
+  it("answers for the process-wide route, and for no route at all", async () => {
+    let release: (() => void) | undefined;
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    expect(await whenModelRouteIdle(10)).toBe(true);
+    const proxy = await startDaniHostedProxy({
+      token: () => "session-token",
+      port: 0,
+      fetchImpl: async () => {
+        await gate;
+        return Response.json({ text: "OK" });
+      },
+    });
+    if (!proxy) throw new Error("Proxy did not start");
+    try {
+      const pending = fetch(`${proxy.baseUrl}/chat/completions`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ model: "dani-free-auto", messages: [{ role: "user", content: "Say OK." }] }),
+      });
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      expect(await whenModelRouteIdle(10)).toBe(false);
+      release?.();
+      await pending;
+      expect(await whenModelRouteIdle(500)).toBe(true);
     } finally {
       await proxy.close();
     }

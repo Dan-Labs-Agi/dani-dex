@@ -74,6 +74,11 @@ export interface AgentServiceOptions {
   };
   memoryReviewIdleMs?: number;
   finishCheck?: boolean;
+  /**
+   * Resolves true when the model route has answered everything it took. Completion waits on it so a turn
+   * is not called done while its own answer is still in flight.
+   */
+  awaitModelIdle?: (timeoutMs: number) => Promise<boolean>;
   preferredProvider?: AgentProvider;
   preferredModel?: AgentModelId | null;
   clientFactory?: AgentClientFactory | null;
