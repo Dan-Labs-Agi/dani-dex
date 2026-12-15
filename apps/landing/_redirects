@@ -1,0 +1,10 @@
+# Download links used in outreach mail, the README and the install docs. The page itself is a landing
+# page with no download routes, so every one of these paths answered 404. They now point at the real
+# release artefacts, which is the newest release that has tested files behind it (v0.76.1).
+/mac-silicon https://github.com/Dan-Labs-Agi/dani-dex/releases/download/v0.76.1/Dani-Dex-mac-arm64.dmg 302
+/mac-arm64 https://github.com/Dan-Labs-Agi/dani-dex/releases/download/v0.76.1/Dani-Dex-mac-arm64.dmg 302
+/mac https://github.com/Dan-Labs-Agi/dani-dex/releases/download/v0.76.1/Dani-Dex-mac-arm64.dmg 302
+/mac-intel https://github.com/Dan-Labs-Agi/dani-dex/releases/download/v0.76.1/Dani-Dex-mac-x64.dmg 302
+/windows https://github.com/Dan-Labs-Agi/dani-dex/releases/download/v0.76.1/Dani-Dex-win-x64.exe 302
+/android https://github.com/Dan-Labs-Agi/dani-dex/releases/download/v0.76.1/dani-dex.apk 302
+/download /#download 302
