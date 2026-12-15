@@ -768,10 +768,16 @@ export async function startDaniHostedProxy(
     let asked: string | undefined;
     // A caller that hangs up mid-answer used to leave no trace at all: the route logged a 200 and the reply
     // went nowhere, so a turn that showed nothing looked like the model had stalled.
+    //
+    // The common case seen so far is not a turn at all: hermes generates a thread title on its own short
+    // budget through this same route, and its 30s deadline fired here at 05:07:21 and 06:04:30 on 15 Dec.
+    // The evidence is in provider-state/hermes-home/logs/agent.log on the machine, under
+    // "Auxiliary title_generation: request ... timed out after 30.0s". The warnings below deliberately do not
+    // guess which kind of request it was.
     response.on("close", () => {
       settleOnce();
       if (response.writableEnded) return;
-      logger.warn("The model route's caller went away before the answer.", {
+      logger.warn("The caller disconnected before the answer was ready.", {
         model: asked ?? ROUTER_MODEL_ID,
         ms: Date.now() - started,
       });
@@ -779,7 +785,7 @@ export async function startDaniHostedProxy(
     const reply = (status: number, value: unknown) => {
       settleOnce();
       if (response.destroyed || response.writableEnded) {
-        logger.warn("The model route answered but the caller was gone.", {
+        logger.warn("Answer was ready; the caller disconnected before receiving it.", {
           model: asked ?? ROUTER_MODEL_ID,
           status,
           ms: Date.now() - started,
