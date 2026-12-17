@@ -371,9 +371,11 @@ export class HermesInstaller extends EventEmitter<{ status: [] }> {
         const script = yield* this.#saveInstaller();
         let progress = 0;
         for (const [stage, share] of STAGES) {
-          if (stage === "repository") yield* this.#applyHarnessPatch();
           if (stage === "products") yield* this.#seedPrebuiltProducts();
           yield* runStage(script, stage).pipe(Effect.catch(() => runStage(script, stage)));
+          // The patch has to land on a checkout that exists. Applying it before the repository stage threw
+          // "Could not read the harness checkout commit" on every first install and ended the run there.
+          if (stage === "repository") yield* this.#applyHarnessPatch();
           progress += share;
           this.#set({ phase: "downloading", progress, message: null, version: null });
         }
