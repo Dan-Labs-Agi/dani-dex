@@ -60,6 +60,7 @@ import {
 } from "../../backend/process/cli";
 import { reportsMissingProcessorFeature, unsupportedKernelReason } from "../../backend/providers/agent-client";
 import { measureTree } from "../../backend/storage-usage";
+import { fetchWithHeaderDeadline } from "./download-header-deadline";
 import type { HermesInstaller } from "./hermes-installer";
 import { isSafeLinkTarget } from "./provider-runtime-archive";
 import {
@@ -1271,7 +1272,7 @@ export class ProviderRuntimeManager extends EventEmitter<ProviderRuntimeManagerE
   ): Effect.Effect<Response, ProviderRuntimeFailure> {
     return Effect.gen({ self: this }, function* (): Effect.fn.Return<Response, ProviderRuntimeFailure> {
       return yield* runtimeIO((effectSignal) =>
-        this.#fetch(spec.url, {
+        fetchWithHeaderDeadline(this.#fetch, spec.url, {
           signal: AbortSignal.any([signal, effectSignal]),
           redirect: "follow",
           headers: {
