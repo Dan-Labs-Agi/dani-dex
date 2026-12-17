@@ -1,8 +1,5 @@
 import type { Rectangle } from "electron";
 
-/** The main window's top row, `--left-header-height` in src/renderer/src/styles/app-shell.css. */
-export const MAIN_WINDOW_TOP_ROW_HEIGHT = 38;
-
 /**
  * Where the island sits while the main window is focused. Pinned to the display top, level with the
  * menu bar: the island used to drop one top row below the main window's top edge, which put it low

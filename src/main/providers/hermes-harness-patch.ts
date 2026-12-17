@@ -15,7 +15,7 @@ import { createHash } from "node:crypto";
 import { readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
-export const HERMES_HARNESS_PATCH = {
+const HERMES_HARNESS_PATCH = {
   base: "b200f5bc60e31588ba2cb60e288029c4a54ba5fa",
   file: "0001-turn-continuation.patch",
   sha256: "77579e84cac67d8cceddf55014bacfc67dd1927e07b42e03806525b1dcf6f157",
@@ -64,7 +64,7 @@ export function assertPatchDigest(actual: string, expected: string): void {
   }
 }
 
-export type HarnessPatchSpec = { base: string; file: string; sha256: string };
+type HarnessPatchSpec = { base: string; file: string; sha256: string };
 
 export type HarnessPatchOptions = {
   /** The cloned upstream checkout. */
