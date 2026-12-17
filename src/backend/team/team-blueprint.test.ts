@@ -3,6 +3,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import type { TeamBlueprint } from "@openbot/contracts/team-blueprint";
+import { STARTER_TEAMS } from "@openbot/contracts/team-templates";
 import { afterEach, describe, expect, it } from "vitest";
 import { fillInputs, installTeam, roomRules, type TeamInstallPort, validateTeamBlueprint } from "./team-blueprint";
 import { setTeamSkillInstaller, teamBlueprintsTool } from "./team-blueprint-tool";
@@ -284,5 +285,20 @@ describe("team_blueprints tool", () => {
     }));
     const result = await teamBlueprintsTool({ id: "money-hungry-dog", inputs, userConfirmed: true });
     expect(result).toEqual({ ok: false, error: expect.stringContaining("credits-triage") });
+  });
+});
+
+describe("starter crews", () => {
+  it("each one resolves to a shipped blueprint with the same members", () => {
+    for (const team of STARTER_TEAMS) {
+      expect(team.blueprintId, team.id).toBeDefined();
+      const blueprint = TEAM_BLUEPRINTS.find((candidate) => candidate.id === team.blueprintId);
+      expect(blueprint, team.blueprintId).toBeDefined();
+      if (!blueprint) continue;
+      expect(
+        blueprint.agents.map((agent) => agent.name),
+        `${team.id} members`,
+      ).toEqual(team.members.map((member) => member.name));
+    }
   });
 });
