@@ -252,7 +252,9 @@ export class HermesInstaller extends EventEmitter<{ status: [] }> {
     if (!go) {
       // Silent by design when the agent is simply ready; a missing install that never fires must not
       // be silent, so the reason is recorded once per state change.
-      logger.debug("The automatic Dani install did not start.", {
+      // Info, not debug: the app writes info and above to its logs, and a machine that never installs
+      // the harness is exactly the case this trace has to explain.
+      logger.info("The automatic Dani install did not start.", {
         supported: this.#supported(),
         stopping: this.#stopping,
         cliOverride: Boolean(configuredCliPath("hermes")),
