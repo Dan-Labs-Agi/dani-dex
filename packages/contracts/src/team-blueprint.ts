@@ -21,6 +21,18 @@ export interface TeamBlueprintAgent {
   skills: string[];
   access: "workspace" | "full";
   computerUse: boolean;
+  /** A cadence suited to the role, so the member acts on its own rather than waiting for a prompt. */
+  schedule?: TeamBlueprintSchedule;
+}
+
+/** When an agent acts on its own. Absent means it only works when someone asks. */
+export interface TeamBlueprintSchedule {
+  /** How often the agent starts a run. */
+  cadence: "hourly" | "daily" | "weekdays" | "weekly";
+  /** Local wall-clock time, HH:MM, for daily, weekdays and weekly. An hourly schedule has none. */
+  at?: string;
+  /** What the agent does on that cadence, in one line. */
+  task: string;
 }
 
 export interface TeamBlueprintHandoff {

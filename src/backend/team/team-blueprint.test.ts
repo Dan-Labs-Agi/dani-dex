@@ -82,6 +82,24 @@ describe("catalog skills", () => {
 describe("validateTeamBlueprint", () => {
   it("accepts a complete blueprint", () => {
     expect(validateTeamBlueprint(fixture(), skills).errors).toEqual([]);
+
+    const withSchedule = (schedule: object) => {
+      const team = structuredClone(fixture());
+      const [lead, ...rest] = team.agents;
+      if (!lead) throw new Error("The fixture lost its first agent.");
+      return { ...team, agents: [{ ...lead, schedule }, ...rest] };
+    };
+    const scheduleErrors = (schedule: object): string =>
+      validateTeamBlueprint(withSchedule(schedule), skills).errors.join("\n");
+
+    expect(scheduleErrors({ cadence: "weekdays", at: "08:30", task: "Post the overnight numbers." })).toBe("");
+    expect(scheduleErrors({ cadence: "hourly", task: "Check the inbox and report anything urgent." })).toBe("");
+    expect(scheduleErrors({ cadence: "daily", at: "09:00", task: "" })).toContain("schedule.task");
+    expect(scheduleErrors({ cadence: "every-fortnight", task: "Do the thing." })).toContain("schedule.cadence");
+    expect(scheduleErrors({ cadence: "daily", task: "Do the thing." })).toContain("schedule.at");
+    expect(scheduleErrors({ cadence: "hourly", at: "09:00", task: "Do the thing." })).toContain(
+      "hourly schedule takes no at",
+    );
   });
 
   it("refuses a skill that is not in the launch catalog", () => {

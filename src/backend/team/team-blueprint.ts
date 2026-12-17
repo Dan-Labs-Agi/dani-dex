@@ -32,6 +32,9 @@ const textList = (value: unknown): value is string[] => Array.isArray(value) && 
  * Checks a template file. `knownSkills` is every skill slug in the launch catalog: a template may attach only those,
  * so no template can name a skill that does not exist.
  */
+const SCHEDULE_CADENCES: ReadonlySet<string> = new Set(["hourly", "daily", "weekdays", "weekly"]);
+const CLOCK_TIME = /^([01]\d|2[0-3]):[0-5]\d$/u;
+
 export function validateTeamBlueprint(value: unknown, knownSkills: ReadonlySet<string>): TeamBlueprintReport {
   const errors: string[] = [];
   const fail = (message: string) => void errors.push(message);
@@ -89,6 +92,19 @@ export function validateTeamBlueprint(value: unknown, knownSkills: ReadonlySet<s
       if (agent.access !== "workspace" && agent.access !== "full")
         fail(`Agent ${agent.key}: access must be workspace or full.`);
       if (typeof agent.computerUse !== "boolean") fail(`Agent ${agent.key}: computerUse must be true or false.`);
+      if (agent.schedule !== undefined) {
+        const schedule = isDynamicRecord(agent.schedule) ? agent.schedule : undefined;
+        const cadence = schedule ? String(schedule.cadence) : "";
+        if (!SCHEDULE_CADENCES.has(cadence))
+          fail(`Agent ${agent.key}: schedule.cadence must be one of ${[...SCHEDULE_CADENCES].join(", ")}.`);
+        else {
+          if (!text(schedule?.task)) fail(`Agent ${agent.key}: schedule.task must say what the agent does.`);
+          if (cadence === "hourly") {
+            if (schedule?.at !== undefined) fail(`Agent ${agent.key}: an hourly schedule takes no at time.`);
+          } else if (!text(schedule?.at) || !CLOCK_TIME.test(String(schedule?.at)))
+            fail(`Agent ${agent.key}: schedule.at must be a local time like 09:00.`);
+        }
+      }
       if (!textList(agent.skills)) fail(`Agent ${agent.key}: skills must be a list of slugs.`);
       else
         for (const skill of agent.skills)
