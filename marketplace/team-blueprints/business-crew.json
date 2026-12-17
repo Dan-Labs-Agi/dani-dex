@@ -67,7 +67,8 @@
       "schedule": {
         "cadence": "weekly",
         "at": "16:00",
-        "task": "Reconcile the week's commitments against what happened and flag what is slipping."
+        "task": "Reconcile the week's commitments against what happened and flag what is slipping.",
+        "weekday": 1
       }
     }
   ],
