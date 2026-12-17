@@ -2597,7 +2597,10 @@ export async function createApplicationServices({
   });
   const trackSystemCliVersions = (status: AgentStatus): void => {
     trackSystemCliVersionsOnly(status);
-    hermesInstaller.setProvider(status.providers?.find((provider) => provider.id === "hermes"));
+    // The harness is installed for the "dani" provider, which is the id the agent statuses carry; looking
+    // for "hermes" here matched nothing, so the installer never learned the provider was missing and the
+    // automatic install could not fire on any machine.
+    hermesInstaller.setProvider(status.providers?.find((provider) => provider.id === "dani"));
   };
   trackSystemCliVersions(service.getStatus());
   service.on("event", (event) => {
