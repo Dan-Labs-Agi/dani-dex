@@ -118,7 +118,6 @@ import * as directory from "./member-directory-source";
 export const DEVELOPMENT_REMOTE_CLIENT_USERNAME = "openbot-dev-client";
 
 const logger = createOpenBotLogger("host-service");
-
 const REMOTE_CONTROL_QUESTION_MS = 30_000;
 
 interface HostEvents {
