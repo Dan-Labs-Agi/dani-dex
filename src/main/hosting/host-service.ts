@@ -1742,11 +1742,7 @@ export class HostService extends EventEmitter<HostEvents> {
     });
     yield* this.#auditMembers(hostId, before, by);
     for (const sessionId of closed) yield* this.#closeLocalSession(sessionId);
-    if (
-      closed.length > 0 ||
-      memberChatColorsChanged(before, this.#options.store.listStoredMembers()) ||
-      directory.directoryMembersChanged(before, this.#options.store.listStoredMembers())
-    ) {
+    if (closed.length > 0 || directory.directoryMembersChanged(before, this.#options.store.listStoredMembers())) {
       this.#api.refreshPresence();
     }
   });
@@ -2192,11 +2188,6 @@ function normalizeRemoteDesktopPlatform(platform: NodeJS.Platform): "darwin" | "
 
 function storedMemberMatches(member: TeamMemberSummary | null, role: TeamRole): boolean {
   return member !== null && !member.disabled && member.role === role;
-}
-
-function memberChatColorsChanged(before: readonly TeamMemberSummary[], after: readonly TeamMemberSummary[]): boolean {
-  const previous = new Map(before.map((member) => [member.id, member.chatColor ?? null]));
-  return after.some((member) => (previous.get(member.id) ?? null) !== (member.chatColor ?? null));
 }
 
 function isOwnerChangedRefusal(error: unknown): boolean {

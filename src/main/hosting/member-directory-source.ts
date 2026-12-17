@@ -39,14 +39,19 @@ export function warnAccountWithoutHostId(source: MemberDirectorySource, warn: (m
     warn("This host has no server id, so people who accepted an invitation cannot appear in People.");
 }
 
-/** True when the account's people differ from what this host has stored, so presence has to be re-sent. */
+/** True when the account's people differ from the ones this host stored, so presence has to be sent again. */
 export function directoryMembersChanged(
-  before: readonly { id: string; role: string; disabled?: boolean }[],
-  after: readonly { id: string; role: string; disabled?: boolean }[],
+  before: readonly { id: string; role: string; disabled?: boolean; chatColor?: string | null }[],
+  after: readonly { id: string; role: string; disabled?: boolean; chatColor?: string | null }[],
 ): boolean {
   if (before.length !== after.length) return true;
   return before.some((member) => {
     const next = after.find((candidate) => candidate.id === member.id);
-    return next === undefined || next.role !== member.role || next.disabled !== member.disabled;
+    return (
+      next === undefined ||
+      next.role !== member.role ||
+      next.disabled !== member.disabled ||
+      next.chatColor !== member.chatColor
+    );
   });
 }
