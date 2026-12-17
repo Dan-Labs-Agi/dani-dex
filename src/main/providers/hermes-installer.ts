@@ -17,9 +17,9 @@ import {
   hermesHome,
   hermesSharedRoot,
 } from "../../backend/process/process-confinement";
+import { applyHarnessPatch, HARNESS_PATCH_DIRECTORY } from "./hermes-harness-patch";
 import { ProviderRuntimeFailure, runtimeIO, runtimeSync } from "./provider-runtime-effects";
 import { readLimitedBody } from "./provider-runtime-releases";
-import { applyHarnessPatch, HARNESS_PATCH_DIRECTORY } from "./hermes-harness-patch";
 
 const logger = createOpenBotLogger("hermes-installer");
 
@@ -43,6 +43,12 @@ type Stage = (typeof STAGES)[number][0];
 
 const DOWNLOAD_TIMEOUT_MS = 60_000;
 const STAGE_TIMEOUT_MS = 20 * 60_000;
+/**
+ * How long a stage may go without writing a byte before it is called stalled. A git clone to a throttled
+ * github.com wrote nothing at all, and the only thing twenty minutes of silence produced was a person
+ * deciding the app was broken. Ninety seconds of no output is a failure with a readable reason.
+ */
+const STALL_TIMEOUT_MS = 90_000;
 const OUTPUT_LIMIT = 64 * 1024;
 /**
  * How much of a failed stage's output and of the installer's own log is kept in the warning. A build failure's
@@ -386,7 +392,9 @@ export class HermesInstaller extends EventEmitter<{ status: [] }> {
       const checkout = join(hermesHomeDirectory(), "hermes-agent");
       const installsRoot = join(hermesHomeDirectory(), "installs");
       const entries = await readdir(installsRoot, { withFileTypes: true }).catch(() => []);
-      const installRoots = entries.filter((entry) => entry.isDirectory()).map((entry) => join(installsRoot, entry.name));
+      const installRoots = entries
+        .filter((entry) => entry.isDirectory())
+        .map((entry) => join(installsRoot, entry.name));
       const targets = installRoots.length ? installRoots : [hermesHomeDirectory()];
       for (const installRoot of targets) {
         const result = await applyHarnessPatch({
@@ -396,7 +404,12 @@ export class HermesInstaller extends EventEmitter<{ status: [] }> {
           run: (argv, options) =>
             new Promise((resolve) => {
               execFile(argv[0]!, argv.slice(1), { cwd: options.cwd }, (error, stdout, stderr) => {
-                const raw = error && typeof (error as { code?: unknown }).code === "number" ? (error as { code: number }).code : error ? 1 : 0;
+                const raw =
+                  error && typeof (error as { code?: unknown }).code === "number"
+                    ? (error as { code: number }).code
+                    : error
+                      ? 1
+                      : 0;
                 resolve({ code: raw, output: `${stdout ?? ""}${stderr ?? ""}` });
               });
             }),
@@ -565,6 +578,8 @@ const commitDependencyEnvironment = Effect.fn("HermesInstaller.commitDependencyE
 const runStage = Effect.fn("HermesInstaller.runStage")(function* (script: string, stage: Stage) {
   const closed = Deferred.makeUnsafe<number | null>();
   const output = { stdout: "", stderr: "" };
+  let stalled = false;
+  let lastOutputAt = Date.now();
   const code = yield* Effect.acquireUseRelease(
     runtimeSync((): ChildProcess => {
       const child = spawn(
@@ -602,10 +617,12 @@ const runStage = Effect.fn("HermesInstaller.runStage")(function* (script: string
       logger.info("A Hermes installer stage started.", { stage, pid: child.pid });
       child.stdout?.setEncoding("utf8").on("data", (chunk: string) => {
         output.stdout = keepTail(output.stdout + chunk);
+        lastOutputAt = Date.now();
         record(chunk);
       });
       child.stderr?.setEncoding("utf8").on("data", (chunk: string) => {
         output.stderr = keepTail(output.stderr + chunk);
+        lastOutputAt = Date.now();
         record(chunk);
       });
       child.once("error", (error) => {
@@ -647,6 +664,19 @@ const runStage = Effect.fn("HermesInstaller.runStage")(function* (script: string
       const heartbeat = setInterval(() => heartbeatInstallerStage(child.pid), 10_000);
       heartbeat.unref();
       child.once("close", () => clearInterval(heartbeat));
+      const stall = setInterval(() => {
+        if (Deferred.isDoneUnsafe(closed) || Date.now() - lastOutputAt < STALL_TIMEOUT_MS) return;
+        stalled = true;
+        logger.warn("A Hermes installer stage stopped producing output.", {
+          stage,
+          pid,
+          silentMs: Date.now() - lastOutputAt,
+          transcript: join(hermesHomeDirectory(), "logs", "stage-" + stage + ".log"),
+        });
+        Deferred.doneUnsafe(closed, Effect.succeed(null));
+      }, 5_000);
+      stall.unref();
+      child.once("close", () => clearInterval(stall));
       return child;
     }),
     () =>
@@ -682,6 +712,19 @@ const runStage = Effect.fn("HermesInstaller.runStage")(function* (script: string
     transcript: join(hermesHomeDirectory(), "logs", `stage-${stage}.log`),
   });
   if (code === 0 && frame?.ok) return;
+  if (stalled) {
+    return yield* new ProviderRuntimeFailure({
+      cause: new Error(
+        "Dani's install stopped producing output for " +
+          Math.round(STALL_TIMEOUT_MS / 1000) +
+          " seconds during the " +
+          stage +
+          " stage. Its transcript is at " +
+          join(hermesHomeDirectory(), "logs", "stage-" + stage + ".log") +
+          ".",
+      ),
+    });
+  }
   // The installer writes install.log only in its quiet branch, and quiet_output() there is true only when
   // stdout is a terminal. The app always spawns a stage with pipes, so this file is empty on every real
   // failure: the traceback is in the captured output above, which is why LOGGED_OUTPUT is large. The read
