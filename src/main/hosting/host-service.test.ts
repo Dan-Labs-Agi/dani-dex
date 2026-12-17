@@ -1,8 +1,10 @@
 // @vitest-environment node
 
+import type { CentralAuthUser } from "@openbot/contracts/ipc";
 import { Effect } from "effect";
 import { describe, expect, it, vi } from "vitest";
 import { RemoteWorkflowError } from "../remote-service-effects";
+import type { RemoteDirectoryMember } from "../team-store";
 import { HostService } from "./host-service";
 
 type HostOptions = ConstructorParameters<typeof HostService>[0];
@@ -133,5 +135,85 @@ describe("HostService.createInvite", () => {
     expect(result.email).toBeNull();
     expect(result.emailSent).toBeUndefined();
     expect(sendTeamInviteEmail).not.toHaveBeenCalled();
+  });
+});
+
+const REMOTE_MEMBER: RemoteDirectoryMember = {
+  membershipId: "membership-1",
+  email: "invited@example.com",
+  name: "Invited",
+  avatarUrl: null,
+  role: "member",
+  status: "active",
+  createdAt: 1_700_000_000_000,
+};
+
+const ACCOUNT: CentralAuthUser = { id: "account-1", email: "owner@example.com", name: "Owner", avatarUrl: null };
+
+function testStore<T extends object>(overrides: T): HostOptions["store"] {
+  // biome-ignore lint/nursery/noUnsafeTypeAssertion: test double over the team store
+  return overrides as unknown as HostOptions["store"];
+}
+
+describe("HostService.configure", () => {
+  it("registers the server as soon as it exists", async () => {
+    const registerRemoteHost = vi.fn(
+      (_input: Parameters<NonNullable<HostOptions["registerRemoteHost"]>>[0]) => Effect.void,
+    );
+    const host = makeHost({
+      getSignedInUser: () => ACCOUNT,
+      registerRemoteHost,
+      store: testStore({
+        getIdentity: () => IDENTITY,
+        configureWithAccount: () => Effect.succeed(IDENTITY),
+        getOwnerMemberId: () => "member-owner",
+        getPendingKeyHandover: () => null,
+        listMembers: () => [],
+        listStoredMembers: () => [],
+        syncRemoteDirectory: () => Effect.succeed([]),
+      }),
+    });
+
+    await Effect.runPromise(host.configure({ serverName: IDENTITY.serverName }));
+
+    expect(registerRemoteHost).toHaveBeenCalledTimes(1);
+    expect(registerRemoteHost.mock.calls[0]?.[0]).toMatchObject({
+      hostId: IDENTITY.serverId,
+      ownerMembershipId: "member-owner",
+    });
+  });
+});
+
+describe("HostService.listMembers", () => {
+  it("asks the account directory when the host has a server id", async () => {
+    const listRemoteMembers = vi.fn((_hostId: string) => Effect.succeed([REMOTE_MEMBER]));
+    const localList = vi.fn(() => []);
+    const host = makeHost({
+      listRemoteMembers,
+      store: testStore({
+        getIdentity: () => IDENTITY,
+        listMembers: localList,
+        listStoredMembers: () => [],
+        syncRemoteDirectory: () => Effect.succeed([]),
+      }),
+    });
+
+    const members = await Effect.runPromise(host.listMembers());
+
+    expect(listRemoteMembers).toHaveBeenCalledWith(IDENTITY.serverId);
+    expect(localList).not.toHaveBeenCalled();
+    expect(members.map((member) => member.email)).toEqual(["invited@example.com"]);
+  });
+
+  it("reads the local table only when there is no server id to ask about", async () => {
+    const listRemoteMembers = vi.fn((_hostId: string) => Effect.succeed([REMOTE_MEMBER]));
+    const host = makeHost({
+      listRemoteMembers,
+      store: testStore({ getIdentity: () => null, listMembers: () => [] }),
+    });
+
+    await Effect.runPromise(host.listMembers());
+
+    expect(listRemoteMembers).not.toHaveBeenCalled();
   });
 });
