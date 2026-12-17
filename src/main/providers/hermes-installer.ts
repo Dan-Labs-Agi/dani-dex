@@ -159,6 +159,25 @@ function failedStatus(message: string): ProviderRuntimeStatus {
   return { phase: "download-error", progress: null, message, version: null };
 }
 
+/**
+ * Whether the agent should start installing itself right now. Pure so the decision can be tested
+ * without a browser window, a child process or a display.
+ */
+export function shouldAutoInstallAgent(input: {
+  supported: boolean;
+  stopping: boolean;
+  cliOverride: boolean;
+  providerState: string | undefined;
+  attempted: boolean;
+  running: boolean;
+}): boolean {
+  if (input.attempted) return false;
+  if (!input.supported || input.stopping) return false;
+  if (input.cliOverride) return false;
+  if (input.providerState !== "not-installed") return false;
+  return !input.running;
+}
+
 export class HermesInstaller extends EventEmitter<{ status: [] }> {
   readonly #downloadRoot: string;
   readonly #refreshProvider: () => Effect.Effect<unknown, unknown>;
@@ -180,6 +199,8 @@ export class HermesInstaller extends EventEmitter<{ status: [] }> {
     this.#resourcesPath = options.resourcesPath ?? process.resourcesPath ?? null;
   }
 
+  #autoInstallAttempted = false;
+
   #supported(): boolean {
     return this.#platform === "darwin" || this.#platform === "linux";
   }
@@ -199,6 +220,35 @@ export class HermesInstaller extends EventEmitter<{ status: [] }> {
     this.#provider = provider;
     if (this.#run?.phase === "download-error" && provider?.state !== "not-installed") this.#run = null;
     if (JSON.stringify(this.status()) !== before) this.emit("status");
+    this.#autoInstallIfMissing();
+  }
+
+  /**
+   * Install the agent the moment it is known to be missing.
+   *
+   * The agent has to arrive on its own: a person who opens the app and finds every Dani mode greyed
+   * out with "not installed" reads it as broken, and asking them to go and install it is the same
+   * failure with an extra step. The stages are idempotent, so a machine that already holds a
+   * checkout at the pinned commit resumes from there instead of downloading it again.
+   *
+   * One attempt per app run: an install that keeps failing must not become a download loop. A
+   * person can still retry explicitly from the provider screen.
+   */
+  #autoInstallIfMissing(): void {
+    const go = shouldAutoInstallAgent({
+      supported: this.#supported(),
+      stopping: this.#stopping,
+      cliOverride: Boolean(configuredCliPath("hermes")),
+      providerState: this.#provider?.state,
+      attempted: this.#autoInstallAttempted,
+      running: Boolean(this.#task) || this.#run?.phase === "downloading",
+    });
+    if (!go) return;
+    this.#autoInstallAttempted = true;
+    logger.info("Dani is missing; installing the agent without waiting to be asked.", {
+      platform: this.#platform,
+    });
+    Effect.runFork(this.install().pipe(Effect.catchCause(() => Effect.void)));
   }
 
   install(): Effect.Effect<void, ProviderRuntimeFailure> {
