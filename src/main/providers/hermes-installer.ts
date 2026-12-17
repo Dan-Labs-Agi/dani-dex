@@ -43,12 +43,6 @@ type Stage = (typeof STAGES)[number][0];
 
 const DOWNLOAD_TIMEOUT_MS = 60_000;
 const STAGE_TIMEOUT_MS = 20 * 60_000;
-/**
- * How long a stage may go without writing a byte before it is called stalled. A git clone to a throttled
- * github.com wrote nothing at all, and the only thing twenty minutes of silence produced was a person
- * deciding the app was broken. Ninety seconds of no output is a failure with a readable reason.
- */
-const STALL_TIMEOUT_MS = 90_000;
 const OUTPUT_LIMIT = 64 * 1024;
 /**
  * How much of a failed stage's output and of the installer's own log is kept in the warning. A build failure's
@@ -206,6 +200,7 @@ export class HermesInstaller extends EventEmitter<{ status: [] }> {
   }
 
   #autoInstallAttempted = false;
+  #declineReason: string | null = null;
 
   #supported(): boolean {
     return this.#platform === "darwin" || this.#platform === "linux";
@@ -250,23 +245,28 @@ export class HermesInstaller extends EventEmitter<{ status: [] }> {
       running: Boolean(this.#task) || this.#run?.phase === "downloading",
     });
     if (!go) {
-      // Silent by design when the agent is simply ready; a missing install that never fires must not
-      // be silent, so the reason is recorded once per state change.
-      // Info, not debug: the app writes info and above to its logs, and a machine that never installs
-      // the harness is exactly the case this trace has to explain.
-      logger.info("The automatic Dani install did not start.", {
+      // Written at info, into the providers log, and only when the reason changes: setProvider runs on
+      // every status event, and one line per event would bury the line that explains the silence.
+      const reason = {
         supported: this.#supported(),
         stopping: this.#stopping,
         cliOverride: Boolean(configuredCliPath("hermes")),
         providerState: this.#provider?.state ?? null,
         attempted: this.#autoInstallAttempted,
         running: Boolean(this.#task) || this.#run?.phase === "downloading",
-      });
+      };
+      const key = JSON.stringify(reason);
+      if (key !== this.#declineReason) {
+        this.#declineReason = key;
+        logger.info("The automatic Dani install did not start.", reason);
+      }
       return;
     }
+    this.#declineReason = null;
     this.#autoInstallAttempted = true;
     logger.info("Dani is missing; installing the agent without waiting to be asked.", {
       platform: this.#platform,
+      providerState: this.#provider?.state ?? null,
     });
     Effect.runFork(
       this.install().pipe(
@@ -427,14 +427,14 @@ export class HermesInstaller extends EventEmitter<{ status: [] }> {
           patchDirectory: join(this.#resourcesPath, HARNESS_PATCH_DIRECTORY),
           run: (argv, options) =>
             new Promise((resolve) => {
-              execFile(argv[0]!, argv.slice(1), { cwd: options.cwd }, (error, stdout, stderr) => {
-                const raw =
-                  error && typeof (error as { code?: unknown }).code === "number"
-                    ? (error as { code: number }).code
-                    : error
-                      ? 1
-                      : 0;
-                resolve({ code: raw, output: `${stdout ?? ""}${stderr ?? ""}` });
+              const [command, ...args] = argv;
+              if (!command) {
+                resolve({ code: 1, output: "" });
+                return;
+              }
+              execFile(command, args, { cwd: options.cwd }, (error, stdout, stderr) => {
+                const code = error === null ? 0 : typeof error.code === "number" ? error.code : 1;
+                resolve({ code, output: `${stdout ?? ""}${stderr ?? ""}` });
               });
             }),
         });
@@ -602,8 +602,6 @@ const commitDependencyEnvironment = Effect.fn("HermesInstaller.commitDependencyE
 const runStage = Effect.fn("HermesInstaller.runStage")(function* (script: string, stage: Stage) {
   const closed = Deferred.makeUnsafe<number | null>();
   const output = { stdout: "", stderr: "" };
-  let stalled = false;
-  let lastOutputAt = Date.now();
   const code = yield* Effect.acquireUseRelease(
     runtimeSync((): ChildProcess => {
       const child = spawn(
@@ -641,12 +639,10 @@ const runStage = Effect.fn("HermesInstaller.runStage")(function* (script: string
       logger.info("A Hermes installer stage started.", { stage, pid: child.pid });
       child.stdout?.setEncoding("utf8").on("data", (chunk: string) => {
         output.stdout = keepTail(output.stdout + chunk);
-        lastOutputAt = Date.now();
         record(chunk);
       });
       child.stderr?.setEncoding("utf8").on("data", (chunk: string) => {
         output.stderr = keepTail(output.stderr + chunk);
-        lastOutputAt = Date.now();
         record(chunk);
       });
       child.once("error", (error) => {
@@ -688,19 +684,6 @@ const runStage = Effect.fn("HermesInstaller.runStage")(function* (script: string
       const heartbeat = setInterval(() => heartbeatInstallerStage(child.pid), 10_000);
       heartbeat.unref();
       child.once("close", () => clearInterval(heartbeat));
-      const stall = setInterval(() => {
-        if (Deferred.isDoneUnsafe(closed) || Date.now() - lastOutputAt < STALL_TIMEOUT_MS) return;
-        stalled = true;
-        logger.warn("A Hermes installer stage stopped producing output.", {
-          stage,
-          pid,
-          silentMs: Date.now() - lastOutputAt,
-          transcript: join(hermesHomeDirectory(), "logs", "stage-" + stage + ".log"),
-        });
-        Deferred.doneUnsafe(closed, Effect.succeed(null));
-      }, 5_000);
-      stall.unref();
-      child.once("close", () => clearInterval(stall));
       return child;
     }),
     () =>
@@ -736,19 +719,6 @@ const runStage = Effect.fn("HermesInstaller.runStage")(function* (script: string
     transcript: join(hermesHomeDirectory(), "logs", `stage-${stage}.log`),
   });
   if (code === 0 && frame?.ok) return;
-  if (stalled) {
-    return yield* new ProviderRuntimeFailure({
-      cause: new Error(
-        "Dani's install stopped producing output for " +
-          Math.round(STALL_TIMEOUT_MS / 1000) +
-          " seconds during the " +
-          stage +
-          " stage. Its transcript is at " +
-          join(hermesHomeDirectory(), "logs", "stage-" + stage + ".log") +
-          ".",
-      ),
-    });
-  }
   // The installer writes install.log only in its quiet branch, and quiet_output() there is true only when
   // stdout is a terminal. The app always spawns a stage with pipes, so this file is empty on every real
   // failure: the traceback is in the captured output above, which is why LOGGED_OUTPUT is large. The read
