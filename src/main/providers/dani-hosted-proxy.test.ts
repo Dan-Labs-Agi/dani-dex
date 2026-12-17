@@ -286,7 +286,7 @@ describe("startDaniHostedProxy", () => {
     }
   });
 
-  it("lists the three models and answers chat completions in the OpenAI shape", async () => {
+  it("lists the models it serves and answers chat completions in the OpenAI shape", async () => {
     const proxy = await startDaniHostedProxy({
       token: () => "session-token",
       port: 0,
@@ -301,7 +301,6 @@ describe("startDaniHostedProxy", () => {
         "dani-free-auto",
         "dani-free",
         "dani-free-fast",
-        "dani-auto-cloud",
       ]);
       const answer = await (
         await fetch(`${proxy.baseUrl}/chat/completions`, {
@@ -389,32 +388,6 @@ describe("startDaniHostedProxy", () => {
       });
       expect(response.status).toBe(400);
       expect(await errorMessage(response)).not.toContain("busy");
-    } finally {
-      await proxy.close();
-    }
-  });
-
-  it("sends Model 2 to the deep model the endpoint serves, not to the missing pool route", async () => {
-    const sent: Array<{ url: string; body: ReturnType<typeof sentBody> }> = [];
-    const proxy = await startDaniHostedProxy({
-      token: () => "session-token",
-      port: 0,
-      fetchImpl: mockFetch(async (url, init) => {
-        sent.push({ url: String(url), body: sentBody(init) });
-        return new Response(JSON.stringify({ text: "Paris" }), { status: 200 });
-      }),
-    });
-    expect(proxy).not.toBeNull();
-    if (!proxy) return;
-    try {
-      const response = await fetch(`${proxy.baseUrl}/chat/completions`, {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ model: "dani-auto-cloud", messages: [{ role: "user", content: "Capital?" }] }),
-      });
-      expect(response.status).toBe(200);
-      expect(sent[0]?.url).toBe("https://auth.dani.danlab.dev/v1/free-chat");
-      expect(sent[0]?.body).toMatchObject({ model: "dani-auto" });
     } finally {
       await proxy.close();
     }

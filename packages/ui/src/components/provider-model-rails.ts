@@ -67,8 +67,7 @@ const PROVIDERS: readonly RailId[] = [
 
 export const ENDPOINT_KEY = "custom:";
 export const FREE_PROXY_ENDPOINT = "dani-free";
-const FREE_PROXY_CLOUD_ENDPOINT = "dani-free-cloud";
-const PROXY_ENDPOINTS: readonly string[] = [FREE_PROXY_ENDPOINT, FREE_PROXY_CLOUD_ENDPOINT];
+const PROXY_ENDPOINTS: readonly string[] = [FREE_PROXY_ENDPOINT];
 export const RAIL_PROVIDERS: readonly RailId[] = ["claude", "codex", "openrouter"];
 const FREE_AUTO_MODEL_ID = "dani-free-auto";
 export const GROUP_KEY = "custom:dani-model" as const;
@@ -380,8 +379,7 @@ export function createProviderModelRails(props: ProviderModelRailsOptions, text:
     };
   };
   const inProxyGroup = (key: RailKey): boolean => key === GROUP_KEY || isProxyEndpoint(endpointOfKey(key));
-  const proxyEntryName = (id: string | null): string =>
-    id === FREE_PROXY_CLOUD_ENDPOINT ? t("provider.picker.modelTwo") : t("provider.picker.modelOne");
+  const proxyEntryName = (_id: string | null): string => t("provider.picker.modelOne");
   const endpointName = (id: string): string =>
     isProxyEndpoint(id) || isRetiredProxyEndpoint(id)
       ? proxyEntryName(id)

@@ -169,7 +169,6 @@ export const messages = {
   "provider.picker.freeProxy": "Dani Proxy",
   "provider.picker.groupModel": "Dani モデル",
   "provider.picker.modelOne": "モデル 1",
-  "provider.picker.modelTwo": "モデル 2",
   "provider.picker.freeProxyReady": "無料・キー不要",
   "provider.picker.cliReady": "{cli} 準備完了",
   "provider.picker.modelSourceProvider": "{cli} の設定にある {name} を使用",

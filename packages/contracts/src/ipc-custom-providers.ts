@@ -301,14 +301,9 @@ export function routeCarriesTools(_provider?: string | null): boolean {
 export const FREE_ROUTE_ENDPOINT = "dani-free";
 export const FREE_ROUTE_MODEL = "dani-free-auto";
 
-/** The cloud route behind the same endpoint: the picker's Model 2 row. */
-export const FREE_ROUTE_CLOUD_ENDPOINT = "dani-free-cloud";
-export const FREE_ROUTE_CLOUD_MODEL = "dani-auto-cloud";
-
 /** The model id each Dani free route serves now. */
 const FREE_ROUTE_ENDPOINT_MODEL: Readonly<Record<string, string>> = {
   [FREE_ROUTE_ENDPOINT]: FREE_ROUTE_MODEL,
-  [FREE_ROUTE_CLOUD_ENDPOINT]: FREE_ROUTE_CLOUD_MODEL,
 };
 
 /**
