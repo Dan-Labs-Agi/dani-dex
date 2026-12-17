@@ -48,7 +48,6 @@ import {
   conversationMessageSender,
   DEFAULT_REMOTE_CONTROL_POLICY,
   graphAgentIds,
-  isAvatarColor,
   type ServerAuditName,
   SIGNED_OUT_CHANNEL_MEMBER_ID,
   type WorkflowGraph,
@@ -114,27 +113,11 @@ import type { RemoteDirectoryMember, TeamIdentity, TeamStore } from "../team-sto
 import type { TeamWebRtcBridge } from "../team-webrtc-bridge";
 import { TeamWebRtcHostGateway } from "../team-webrtc-host-gateway";
 import { windowsSessionDisconnected } from "../windows-session-state";
+import * as directory from "./member-directory-source";
 
 export const DEVELOPMENT_REMOTE_CLIENT_USERNAME = "openbot-dev-client";
 
 const logger = createOpenBotLogger("host-service");
-
-/**
- * Where the members list comes from. The account directory is the source of truth whenever the app is not a local
- * development host, so a host without a server id cannot show the people who accepted an invitation: their record
- * lives in the account, and nothing on this side would ever look it up. That case gets a name of its own instead of
- * sliding quietly into the local member table.
- */
-export type MemberDirectorySource = "account" | "local" | "account-without-host-id";
-
-export function memberDirectorySource(input: {
-  hostId: string | null;
-  usesAccountDirectory: boolean;
-  hasRemoteList: boolean;
-}): MemberDirectorySource {
-  if (!input.usesAccountDirectory || !input.hasRemoteList) return "local";
-  return input.hostId ? "account" : "account-without-host-id";
-}
 
 const REMOTE_CONTROL_QUESTION_MS = 30_000;
 
@@ -1342,15 +1325,12 @@ export class HostService extends EventEmitter<HostEvents> {
   readonly listMembers = Effect.fn("HostService.listMembers")(
     function* (this: HostService) {
       const hostId = this.#options.store.getIdentity()?.serverId ?? null;
-      const source = memberDirectorySource({
+      const source = directory.memberDirectorySource({
         hostId,
         usesAccountDirectory: this.#usesAccountDirectory(),
         hasRemoteList: this.#options.listRemoteMembers !== undefined,
       });
-      if (source === "account-without-host-id")
-        logger.warn("This host has no server id, so people who accepted an invitation cannot appear in People.", {
-          consequence: "the account directory holds their membership and this host never asks it",
-        });
+      directory.warnAccountWithoutHostId(source, (message) => logger.warn(message));
       if (source === "account" && hostId) {
         const list = this.#options.listRemoteMembers;
         if (!list) return this.#options.store.listMembers();
@@ -1359,17 +1339,7 @@ export class HostService extends EventEmitter<HostEvents> {
         if (!this.#isActiveHost(hostId)) return this.#options.store.listMembers();
         yield* this.#syncRemoteDirectory(hostId, members);
         if (!this.#isActiveHost(hostId)) return this.#options.store.listMembers();
-        return members.map((member) => ({
-          id: member.membershipId,
-          username: member.email,
-          email: member.email,
-          name: member.name,
-          avatarUrl: member.avatarUrl,
-          ...(isAvatarColor(member.chatColor) ? { chatColor: member.chatColor } : {}),
-          role: member.role,
-          createdAt: new Date(member.createdAt).toISOString(),
-          disabled: member.status !== "active",
-        }));
+        return directory.directoryMemberRecords(members);
       }
       return this.#options.store.listMembers();
     },

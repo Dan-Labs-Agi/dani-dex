@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { memberDirectorySource } from "./host-service";
+import { memberDirectorySource } from "./member-directory-source";
 
 describe("where the members list comes from", () => {
   it("asks the account when the host has a server id", () => {
