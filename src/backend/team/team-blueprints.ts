@@ -47,6 +47,13 @@ const bundledBlueprints = z.array(
         skills: z.array(z.string()),
         access: z.enum(["workspace", "full"]),
         computerUse: z.boolean(),
+        schedule: z
+          .looseObject({
+            cadence: z.enum(["hourly", "daily", "weekdays", "weekly"]),
+            at: z.string().optional(),
+            task: z.string(),
+          })
+          .optional(),
       }),
     ),
     channel: z.looseObject({
