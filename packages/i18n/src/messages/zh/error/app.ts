@@ -8,6 +8,7 @@ export const messages = {
   "error.app.notReady": "Dani Dex 尚未就绪。",
   "error.app.macSecureStorageUnavailable": "macOS 安全存储不可用。",
   "error.app.secretStorageUnavailable": "系统密钥存储不可用。",
+  "error.app.sessionStorageLocked": "这台 Mac 的安全存储已锁定，Dani Dex 无法保存登录。请先登录这台 Mac，然后重试。",
   "error.app.remoteIdentityUnavailable": "远程主机身份不可用。",
   "error.app.iceServersMissing": "Remote Signal 尚未提供 ICE 服务器。",
   "error.app.finishLocalTest": "请先完成本地测试再切换显示器。",

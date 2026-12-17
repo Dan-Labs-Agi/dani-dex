@@ -71,6 +71,8 @@ export const messages = {
   "account.login.unavailableDescription": "Dani Dex no puede acceder al servicio de cuentas en este momento.",
   "account.login.signInDescription":
     "Usa tu correo para iniciar sesión o crear una cuenta. Te enviaremos un código de un solo uso.",
+  "account.login.secureStorageUnavailableDescription":
+    "Dani Dex no pudo abrir tu sesión guardada porque el almacenamiento seguro de este Mac está bloqueado. Inicia sesión en este Mac y vuelve a abrir Dani Dex.",
   "account.login.keyringChangedDescription":
     "El llavero del sistema perdió tu último inicio de sesión. Dani Dex ahora guarda los inicios de sesión en su propio archivo en este equipo. Inicia sesión una vez más.",
   "account.login.codeAccepted": "Tu código se ha aceptado.",

@@ -66,6 +66,8 @@ export const messages = defineMessages("account", {
   "account.login.connectingDescription": "Starting the account service. This usually takes a moment.",
   "account.login.unavailableDescription": "Dani Dex can’t reach the account service right now.",
   "account.login.signInDescription": "Use your email to sign in or create an account. We’ll send you a one-time code.",
+  "account.login.secureStorageUnavailableDescription":
+    "dani-dex could not open your saved sign-in because secure storage on this Mac is locked. Sign in to this Mac, then open dani-dex again.",
   "account.login.keyringChangedDescription":
     "The system keyring lost your last sign-in. Dani Dex now keeps sign-ins in its own file on this computer. Sign in one more time.",
   "account.login.codeAccepted": "Your code was accepted.",

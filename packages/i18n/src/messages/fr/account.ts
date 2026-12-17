@@ -68,6 +68,8 @@ export const messages = {
   "account.login.unavailableDescription": "Dani Dex ne peut pas joindre le service de compte pour le moment.",
   "account.login.signInDescription":
     "Utilisez votre e-mail pour vous connecter ou créer un compte. Nous vous enverrons un code à usage unique.",
+  "account.login.secureStorageUnavailableDescription":
+    "Dani Dex n’a pas pu ouvrir votre connexion enregistrée car le stockage sécurisé de ce Mac est verrouillé. Connectez-vous à ce Mac, puis rouvrez Dani Dex.",
   "account.login.keyringChangedDescription":
     "Le trousseau du système a perdu votre dernière connexion. Dani Dex conserve désormais les connexions dans son propre fichier sur cet ordinateur. Connectez-vous encore une fois.",
   "account.login.codeAccepted": "Votre code a été accepté.",

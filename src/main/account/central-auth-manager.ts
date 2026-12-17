@@ -112,6 +112,7 @@ interface CentralAuthManagerOptions {
   encrypt: (value: string) => Buffer;
   decrypt: (value: Buffer) => string;
   canPersist?: () => boolean;
+  unavailableMessage?: () => string;
   keyringChanged?: () => boolean;
   fetch?: AuthFetcher;
   startupRetryWindowMs?: number;
@@ -256,6 +257,7 @@ export class CentralAuthManager extends EventEmitter<CentralAuthEvents> {
       ...options,
       mobileConnectApiUrl: options.mobileConnectApiUrl ?? options.apiUrl,
       canPersist: options.canPersist ?? (() => true),
+      unavailableMessage: options.unavailableMessage ?? (() => "The session could not be stored."),
       keyringChanged: options.keyringChanged ?? (() => false),
       fetch: fetcher,
       startupRetryWindowMs: options.startupRetryWindowMs ?? STARTUP_RETRY_WINDOW_MS,
@@ -1815,6 +1817,7 @@ export class CentralAuthManager extends EventEmitter<CentralAuthEvents> {
   ): Effect.fn.Return<CentralAuthState, CentralAuthOperationError, CentralAuthTransport> {
     this.#setState({ status: "loading" });
     let keyringChanged = false;
+    let storageUnavailable = false;
     if (this.#options.canPersist()) {
       let stage: StoredSessionStage = "read";
       const attempt4 = yield* Effect.gen({ self: this }, function* () {
@@ -1835,12 +1838,17 @@ export class CentralAuthManager extends EventEmitter<CentralAuthEvents> {
         }
       }
     } else {
+      storageUnavailable = true;
       logger.warn("The stored account session was not read: secure storage is unavailable.");
     }
     if (!this.#sessionToken) {
       yield* this.#startupRequestEffect("/health/live", { method: "GET" }, decodeRecordHealth);
       return this.#setState(
-        keyringChanged ? { status: "signed_out", reason: "keyring_changed" } : { status: "signed_out" },
+        keyringChanged
+          ? { status: "signed_out", reason: "keyring_changed" }
+          : storageUnavailable
+            ? { status: "signed_out", reason: "secure_storage_unavailable" }
+            : { status: "signed_out" },
       );
     }
     const sessionToken = this.#sessionToken;
@@ -2738,9 +2746,9 @@ export class CentralAuthManager extends EventEmitter<CentralAuthEvents> {
     if (!this.#options.canPersist()) {
       logger.warn("The account session was not stored: secure storage is unavailable.");
       if (!required) return yield* this.#removeOtherStoredSession(sessionToken);
-      yield* authCall(() => rm(this.#options.storagePath, { force: true }));
-      this.#storedSessionToken = null;
-      return yield* new CentralAuthOperationError({ cause: new Error("The session could not be stored.") });
+      return yield* new CentralAuthOperationError({
+        cause: new Error(this.#options.unavailableMessage?.() ?? "The session could not be stored."),
+      });
     }
     const temporaryPath = `${this.#options.storagePath}.${randomUUID()}.tmp`;
     let stage: StoredSessionStage = "encrypt";

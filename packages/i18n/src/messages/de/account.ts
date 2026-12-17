@@ -71,6 +71,8 @@ export const messages = {
   "account.login.unavailableDescription": "Dani Dex kann den Kontodienst gerade nicht erreichen.",
   "account.login.signInDescription":
     "Melde dich mit deiner E-Mail an oder erstelle ein Konto. Wir senden dir einen Einmalcode.",
+  "account.login.secureStorageUnavailableDescription":
+    "Dani Dex konnte deine gespeicherte Anmeldung nicht öffnen, weil der sichere Speicher auf diesem Mac gesperrt ist. Melde dich an diesem Mac an und öffne Dani Dex dann erneut.",
   "account.login.keyringChangedDescription":
     "Der Schlüsselbund des Systems hat deine letzte Anmeldung verloren. Dani Dex speichert Anmeldungen jetzt in einer eigenen Datei auf diesem Computer. Melde dich noch einmal an.",
   "account.login.codeAccepted": "Dein Code wurde akzeptiert.",

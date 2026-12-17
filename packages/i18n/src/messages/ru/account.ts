@@ -73,6 +73,8 @@ export const messages = {
   "account.login.unavailableDescription": "Dani Dex сейчас не может связаться с сервисом аккаунтов.",
   "account.login.signInDescription":
     "Войдите или создайте аккаунт по электронной почте. Мы отправим вам одноразовый код.",
+  "account.login.secureStorageUnavailableDescription":
+    "Dani Dex не удалось открыть сохранённый вход: защищённое хранилище на этом Mac заблокировано. Войдите в этот Mac и снова откройте Dani Dex.",
   "account.login.keyringChangedDescription":
     "Связка ключей системы потеряла ваш последний вход. Теперь Dani Dex хранит входы в собственном файле на этом компьютере. Войдите ещё раз.",
   "account.login.codeAccepted": "Код принят.",

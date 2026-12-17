@@ -68,6 +68,8 @@ export const messages = {
   "account.login.unavailableDescription": "Dani Dex kan de accountdienst nu niet bereiken.",
   "account.login.signInDescription":
     "Gebruik je e-mailadres om in te loggen of een account te maken. We sturen je een eenmalige code.",
+  "account.login.secureStorageUnavailableDescription":
+    "Dani Dex kon je opgeslagen aanmelding niet openen omdat de beveiligde opslag op deze Mac vergrendeld is. Meld je aan op deze Mac en open Dani Dex daarna opnieuw.",
   "account.login.keyringChangedDescription":
     "De sleutelhanger van het systeem is je laatste aanmelding kwijt. Dani Dex bewaart aanmeldingen nu in een eigen bestand op deze computer. Log nog één keer in.",
   "account.login.codeAccepted": "Je code is geaccepteerd.",

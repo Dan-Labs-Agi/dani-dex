@@ -28,6 +28,7 @@ export interface SecretStorageCipher {
   canPersist: () => boolean;
   encrypt: (value: string) => Buffer;
   decrypt: (value: Buffer) => string;
+  unavailableMessage: () => string;
 }
 
 export interface SecretStorage {
@@ -167,6 +168,7 @@ export function createSecretStorage(options: { keyPath: string; platform?: NodeJ
       canPersist,
       encrypt: (value) => encrypt(value, unavailableMessage),
       decrypt,
+      unavailableMessage,
     }),
     madeKeyFile: () => madeKeyFile,
   };

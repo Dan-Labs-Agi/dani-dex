@@ -8,6 +8,8 @@ export const messages = {
   "error.app.notReady": "Dani Dex אינו מוכן.",
   "error.app.macSecureStorageUnavailable": "האחסון המאובטח של macOS אינו זמין.",
   "error.app.secretStorageUnavailable": "אחסון הסודות של המערכת אינו זמין.",
+  "error.app.sessionStorageLocked":
+    "dani-dex לא יכול לשמור את הכניסה שלך כי האחסון המאובטח ב-Mac הזה נעול. היכנס ל-Mac הזה ונסה שוב.",
   "error.app.remoteIdentityUnavailable": "זהות המארח המרוחק אינה זמינה.",
   "error.app.iceServersMissing": "Remote Signal עדיין לא סיפק שרתי ICE.",
   "error.app.finishLocalTest": "יש לסיים את הבדיקה המקומית לפני החלפת תצוגות.",

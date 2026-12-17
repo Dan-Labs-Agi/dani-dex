@@ -8,6 +8,8 @@ export const messages = {
   "error.app.notReady": "Dani Dex is niet klaar.",
   "error.app.macSecureStorageUnavailable": "De beveiligde opslag van macOS is niet beschikbaar.",
   "error.app.secretStorageUnavailable": "De opslag voor geheimen van het systeem is niet beschikbaar.",
+  "error.app.sessionStorageLocked":
+    "Dani Dex kan je aanmelding niet opslaan omdat de beveiligde opslag op deze Mac vergrendeld is. Meld je aan op deze Mac en probeer het opnieuw.",
   "error.app.remoteIdentityUnavailable": "De identiteit van de externe host is niet beschikbaar.",
   "error.app.iceServersMissing": "Remote Signal heeft nog geen ICE-servers gegeven.",
   "error.app.finishLocalTest": "Rond de lokale test af voordat je van beeldscherm wisselt.",

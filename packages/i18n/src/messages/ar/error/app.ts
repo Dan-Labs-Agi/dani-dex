@@ -8,6 +8,8 @@ export const messages = {
   "error.app.notReady": "Dani Dex غير جاهز.",
   "error.app.macSecureStorageUnavailable": "التخزين الآمن في macOS غير متاح.",
   "error.app.secretStorageUnavailable": "تخزين الأسرار في النظام غير متاح.",
+  "error.app.sessionStorageLocked":
+    "لا يستطيع dani-dex حفظ تسجيل دخولك لأن التخزين الآمن على هذا الـ Mac مقفل. سجّل الدخول إلى هذا الـ Mac ثم حاول مرة أخرى.",
   "error.app.remoteIdentityUnavailable": "هوية المضيف البعيد غير متاحة.",
   "error.app.iceServersMissing": "لم يقدّم Remote Signal خوادم ICE بعد.",
   "error.app.finishLocalTest": "أكمل الاختبار المحلي قبل تبديل الشاشات.",
