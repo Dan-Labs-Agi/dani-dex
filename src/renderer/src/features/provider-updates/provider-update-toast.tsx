@@ -22,7 +22,6 @@ import {
   untrack,
 } from "solid-js";
 
-
 function toastId(provider: AgentProviderId): string {
   return `provider-update-${provider}`;
 }

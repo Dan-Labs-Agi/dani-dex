@@ -16,6 +16,12 @@ import {
 
 const run = promisify(execFile);
 
+function firstArgument(argv: readonly string[]): string {
+  const [command] = argv;
+  if (command === undefined) throw new Error("The harness patch ran an empty command.");
+  return command;
+}
+
 async function git(cwd: string, args: string[]): Promise<string> {
   const { stdout } = await run("git", args, { cwd });
   return stdout.trim();
@@ -85,13 +91,14 @@ describe("applyHarnessPatch", () => {
       installRoot: f.installRoot,
       patchDirectory: f.patchDirectory,
       patch: f.spec,
-      run: (argv, options) => run(argv[0]!, argv.slice(1), { cwd: options.cwd }).then(
-        (r) => ({ code: 0, output: String(r.stdout) }),
-        (error: { code?: number; stdout?: string; stderr?: string }) => ({
-          code: error.code ?? 1,
-          output: `${error.stdout ?? ""}${error.stderr ?? ""}`,
-        }),
-      ),
+      run: (argv, options) =>
+        run(firstArgument(argv), argv.slice(1), { cwd: options.cwd }).then(
+          (r) => ({ code: 0, output: String(r.stdout) }),
+          (error: { code?: number; stdout?: string; stderr?: string }) => ({
+            code: error.code ?? 1,
+            output: `${error.stdout ?? ""}${error.stderr ?? ""}`,
+          }),
+        ),
     });
     expect(first.applied).toBe(true);
     expect(first.rebuiltGenerations).toBe(true);
@@ -104,13 +111,14 @@ describe("applyHarnessPatch", () => {
       installRoot: f.installRoot,
       patchDirectory: f.patchDirectory,
       patch: f.spec,
-      run: (argv, options) => run(argv[0]!, argv.slice(1), { cwd: options.cwd }).then(
-        (r) => ({ code: 0, output: String(r.stdout) }),
-        (error: { code?: number; stdout?: string; stderr?: string }) => ({
-          code: error.code ?? 1,
-          output: `${error.stdout ?? ""}${error.stderr ?? ""}`,
-        }),
-      ),
+      run: (argv, options) =>
+        run(firstArgument(argv), argv.slice(1), { cwd: options.cwd }).then(
+          (r) => ({ code: 0, output: String(r.stdout) }),
+          (error: { code?: number; stdout?: string; stderr?: string }) => ({
+            code: error.code ?? 1,
+            output: `${error.stdout ?? ""}${error.stderr ?? ""}`,
+          }),
+        ),
     });
     expect(second.applied).toBe(false);
     expect(second.rebuiltGenerations).toBe(false);
@@ -125,13 +133,14 @@ describe("applyHarnessPatch", () => {
         installRoot: f.installRoot,
         patchDirectory: f.patchDirectory,
         patch: { ...f.spec, base: "b200f5bc60e31588ba2cb60e288029c4a54ba5fa" },
-        run: (argv, options) => run(argv[0]!, argv.slice(1), { cwd: options.cwd }).then(
-          (r) => ({ code: 0, output: String(r.stdout) }),
-          (error: { code?: number; stdout?: string; stderr?: string }) => ({
-            code: error.code ?? 1,
-            output: `${error.stdout ?? ""}${error.stderr ?? ""}`,
-          }),
-        ),
+        run: (argv, options) =>
+          run(firstArgument(argv), argv.slice(1), { cwd: options.cwd }).then(
+            (r) => ({ code: 0, output: String(r.stdout) }),
+            (error: { code?: number; stdout?: string; stderr?: string }) => ({
+              code: error.code ?? 1,
+              output: `${error.stdout ?? ""}${error.stderr ?? ""}`,
+            }),
+          ),
       }),
     ).rejects.toThrow(/built for b200f5bc60/);
   });

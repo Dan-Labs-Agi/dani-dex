@@ -1,5 +1,5 @@
-import type { AcpFlavor } from "./acp-flavor";
 import { sourceText } from "@openbot/i18n/source";
+import type { AcpFlavor } from "./acp-flavor";
 
 const KILOCODE_PROMPT_MEDIA_BASE64_BYTES = 8 * 1024 * 1024;
 
