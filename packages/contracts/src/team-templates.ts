@@ -16,6 +16,11 @@ export interface TeamTemplate {
   id: string;
   name: string;
   summary: string;
+  /**
+   * The blueprint that carries this crew's skills, channel, handoffs and cadences. The starter id stays the id a
+   * saved profile refers to; the blueprint is what a launch installs.
+   */
+  blueprintId?: string;
   /** The first member is the head. It routes work and is the default first agent. */
   members: readonly TeamMember[];
 }
@@ -51,6 +56,7 @@ export const DEFAULT_STARTER_TEAM_ID = "business-crew";
 export const STARTER_TEAMS: readonly TeamTemplate[] = [
   {
     id: DEFAULT_STARTER_TEAM_ID,
+    blueprintId: "business-crew",
     name: "Business crew",
     summary: "Run your business with a chief of staff, growth marketer, sales lead and operations helper.",
     members: [
@@ -80,6 +86,7 @@ export const STARTER_TEAMS: readonly TeamTemplate[] = [
   },
   {
     id: "dev-crew",
+    blueprintId: "dev-crew",
     name: "Dev crew",
     summary: "Ship code with a planner, a builder, a tester and a release checker.",
     members: [
@@ -109,6 +116,7 @@ export const STARTER_TEAMS: readonly TeamTemplate[] = [
   },
   {
     id: "research-crew",
+    blueprintId: "research-crew",
     name: "Research crew",
     summary: "Answer hard questions with sources: a finder, a reader and a writer.",
     members: [
@@ -138,6 +146,7 @@ export const STARTER_TEAMS: readonly TeamTemplate[] = [
   },
   {
     id: "life-admin-crew",
+    blueprintId: "life-admin-crew",
     name: "Life admin crew",
     summary: "Handle everyday admin: a planner, an inbox helper and a money watcher.",
     members: [

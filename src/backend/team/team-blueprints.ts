@@ -1,11 +1,13 @@
 import { TEAM_BLUEPRINT_SCHEMA_VERSION, type TeamBlueprint } from "@openbot/contracts/team-blueprint";
 import { z } from "zod";
 import brainKeeper from "../../../marketplace/team-blueprints/brain-keeper.json";
+import businessCrew from "../../../marketplace/team-blueprints/business-crew.json";
 import competitiveIntelligenceWatch from "../../../marketplace/team-blueprints/competitive-intelligence-watch.json";
 import contentDistributionEngine from "../../../marketplace/team-blueprints/content-distribution-engine.json";
 import ctoBuildRoast from "../../../marketplace/team-blueprints/cto-build-roast.json";
 import customerOnboardingSuccessCrew from "../../../marketplace/team-blueprints/customer-onboarding-success-crew.json";
 import customerSupportTriage from "../../../marketplace/team-blueprints/customer-support-triage.json";
+import devCrew from "../../../marketplace/team-blueprints/dev-crew.json";
 import engineeringHiringLoop from "../../../marketplace/team-blueprints/engineering-hiring-loop.json";
 import enterpriseAccountDealRoom from "../../../marketplace/team-blueprints/enterprise-account-deal-room.json";
 import executiveOpsChiefDesk from "../../../marketplace/team-blueprints/executive-ops-chief-desk.json";
@@ -18,11 +20,13 @@ import gtmLaunchWarRoom from "../../../marketplace/team-blueprints/gtm-launch-wa
 import hiringRecruitingDesk from "../../../marketplace/team-blueprints/hiring-recruiting-desk.json";
 import inboundLeadQualificationDesk from "../../../marketplace/team-blueprints/inbound-lead-qualification-desk.json";
 import investorRelationsBoardPack from "../../../marketplace/team-blueprints/investor-relations-board-pack.json";
+import lifeAdminCrew from "../../../marketplace/team-blueprints/life-admin-crew.json";
 import mailSweepReceipt from "../../../marketplace/team-blueprints/mail-sweep-receipt.json";
 import moneyHungryDog from "../../../marketplace/team-blueprints/money-hungry-dog.json";
 import paidGrowthPerformanceTeam from "../../../marketplace/team-blueprints/paid-growth-performance-team.json";
 import painPointReply from "../../../marketplace/team-blueprints/pain-point-reply.json";
 import productLaunchReleaseCrew from "../../../marketplace/team-blueprints/product-launch-release-crew.json";
+import researchCrew from "../../../marketplace/team-blueprints/research-crew.json";
 import salesOutboundEngine from "../../../marketplace/team-blueprints/sales-outbound-engine.json";
 import securityComplianceReviewTeam from "../../../marketplace/team-blueprints/security-compliance-review-team.json";
 import seoOrganicGrowthDesk from "../../../marketplace/team-blueprints/seo-organic-growth-desk.json";
@@ -80,6 +84,10 @@ const bundledBlueprints = z.array(
 
 /** The blueprints that ship with the app. A test holds each one to the validator and the real skill catalog. */
 export const TEAM_BLUEPRINTS: readonly TeamBlueprint[] = bundledBlueprints.parse([
+  businessCrew,
+  devCrew,
+  researchCrew,
+  lifeAdminCrew,
   moneyHungryDog,
   ctoBuildRoast,
   grantApplyAll,
