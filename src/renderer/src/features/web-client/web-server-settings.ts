@@ -18,6 +18,7 @@ import { currentText } from "@openbot/ui/text";
 import { Effect } from "effect";
 import { createEffect, createStore, untrack } from "solid-js";
 import { serverCanAdminister, serverRoleCanAdminister, serverRotatesHostKey } from "../servers/server-capabilities";
+import { memberReadPlan } from "../servers/server-member-read";
 import type { WebAdminRuntime } from "./web-runtime";
 
 interface WebServerSettingsState {
@@ -85,11 +86,11 @@ export function createWebServerSettings(options: {
     });
     try {
       const { server, admin } = requireAdmin();
-      const canManage = serverRoleCanAdminister(server);
+      const plan = memberReadPlan({ canReachHost: true, canManage: serverRoleCanAdminister(server) });
       const [presence, members, invites] = await Promise.all([
         admin.team.getPresence(),
-        canManage ? admin.team.listMembers() : Promise.resolve(null),
-        canManage ? admin.team.listInvites() : Promise.resolve([]),
+        plan.readMembers ? admin.team.listMembers().catch(() => null) : Promise.resolve(null),
+        plan.readInvites ? admin.team.listInvites() : Promise.resolve([]),
       ]);
       if (current !== request) return;
       const presenceById = new Map(presence.members.map((member) => [member.id, member]));
