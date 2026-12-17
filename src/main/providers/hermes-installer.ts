@@ -249,12 +249,34 @@ export class HermesInstaller extends EventEmitter<{ status: [] }> {
       attempted: this.#autoInstallAttempted,
       running: Boolean(this.#task) || this.#run?.phase === "downloading",
     });
-    if (!go) return;
+    if (!go) {
+      // Silent by design when the agent is simply ready; a missing install that never fires must not
+      // be silent, so the reason is recorded once per state change.
+      logger.debug("The automatic Dani install did not start.", {
+        supported: this.#supported(),
+        stopping: this.#stopping,
+        cliOverride: Boolean(configuredCliPath("hermes")),
+        providerState: this.#provider?.state ?? null,
+        attempted: this.#autoInstallAttempted,
+        running: Boolean(this.#task) || this.#run?.phase === "downloading",
+      });
+      return;
+    }
     this.#autoInstallAttempted = true;
     logger.info("Dani is missing; installing the agent without waiting to be asked.", {
       platform: this.#platform,
     });
-    Effect.runFork(this.install().pipe(Effect.catchCause(() => Effect.void)));
+    Effect.runFork(
+      this.install().pipe(
+        Effect.catchCause((cause) =>
+          Effect.sync(() => {
+            logger.warn("The automatic Dani install did not finish.", {
+              cause: String(cause).slice(0, 400),
+            });
+          }),
+        ),
+      ),
+    );
   }
 
   install(): Effect.Effect<void, ProviderRuntimeFailure> {
