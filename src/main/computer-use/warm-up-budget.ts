@@ -4,7 +4,7 @@ import { Effect, Fiber, Option } from "effect";
  * How long first-run setup waits for Computer Use to warm up before carrying on. The warm-up spawns a driver and
  * asks it for its permissions; if that never answers, waiting on it forever leaves setup spinning with no way out.
  */
-export const COMPUTER_USE_WARM_UP_BUDGET_MS = 15_000;
+const COMPUTER_USE_WARM_UP_BUDGET_MS = 15_000;
 
 export type WarmUpOutcome = "ready" | "timed-out";
 
