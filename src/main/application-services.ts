@@ -224,6 +224,7 @@ import {
 import { DesktopTeachRecorder, waylandActiveWindow, x11ActiveWindowId } from "./computer-use/desktop-teach-recorder";
 import { InputTapService } from "./computer-use/input-tap-service";
 import { localSkillTools } from "./computer-use/local-skill-tools";
+import { waitForWarmUp } from "./computer-use/warm-up-budget";
 import { createCreditMediaGateway } from "./credit-media-gateway";
 import { CreditsDesktopService } from "./credits-service";
 import { createCrmPreferenceStore, crmSettingsStore } from "./crm-preference-store";
@@ -4171,7 +4172,9 @@ export async function createApplicationServices({
       yield* service.initialize({
         heldRoutines: takeRoutineHold(routineHoldFile, (message) => logger.warn(message)),
         rosterLoaded: rosterLoaded.pipe(Effect.andThen(host.limitEarlierMemberMcpServers())),
-        beforeProviderStart: Fiber.join(computerUseWarmUp).pipe(Effect.asVoid),
+        beforeProviderStart: waitForWarmUp(computerUseWarmUp, {
+          warn: (message) => logger.warn(message),
+        }).pipe(Effect.asVoid),
       });
       yield* eventsRuntime.start();
       yield* automation.sync();
