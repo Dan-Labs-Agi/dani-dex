@@ -38,3 +38,15 @@ export function warnAccountWithoutHostId(source: MemberDirectorySource, warn: (m
   if (source === "account-without-host-id")
     warn("This host has no server id, so people who accepted an invitation cannot appear in People.");
 }
+
+/** True when the account's people differ from what this host has stored, so presence has to be re-sent. */
+export function directoryMembersChanged(
+  before: readonly { id: string; role: string; disabled?: boolean }[],
+  after: readonly { id: string; role: string; disabled?: boolean }[],
+): boolean {
+  if (before.length !== after.length) return true;
+  return before.some((member) => {
+    const next = after.find((candidate) => candidate.id === member.id);
+    return next === undefined || next.role !== member.role || next.disabled !== member.disabled;
+  });
+}

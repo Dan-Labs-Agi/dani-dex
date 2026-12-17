@@ -1742,7 +1742,11 @@ export class HostService extends EventEmitter<HostEvents> {
     });
     yield* this.#auditMembers(hostId, before, by);
     for (const sessionId of closed) yield* this.#closeLocalSession(sessionId);
-    if (closed.length > 0 || memberChatColorsChanged(before, this.#options.store.listStoredMembers())) {
+    if (
+      closed.length > 0 ||
+      memberChatColorsChanged(before, this.#options.store.listStoredMembers()) ||
+      directory.directoryMembersChanged(before, this.#options.store.listStoredMembers())
+    ) {
       this.#api.refreshPresence();
     }
   });
