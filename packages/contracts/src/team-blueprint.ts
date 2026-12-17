@@ -22,7 +22,7 @@ export interface TeamBlueprintAgent {
   access: "workspace" | "full";
   computerUse: boolean;
   /** A cadence suited to the role, so the member acts on its own rather than waiting for a prompt. */
-  schedule?: TeamBlueprintSchedule;
+  schedule?: TeamBlueprintSchedule | undefined;
 }
 
 export type TeamBlueprintScheduleCadence = "hourly" | "daily" | "weekdays" | "weekly";
@@ -32,9 +32,9 @@ export interface TeamBlueprintSchedule {
   /** How often the agent starts a run. */
   cadence: TeamBlueprintScheduleCadence;
   /** Local wall-clock time, HH:MM, for daily, weekdays and weekly. An hourly schedule has none. */
-  at?: string;
+  at?: string | undefined;
   /** The day of the week a weekly cadence runs on: 0 is Sunday. Only a weekly schedule has one. */
-  weekday?: number;
+  weekday?: number | undefined;
   /** What the agent does on that cadence, in one line. */
   task: string;
 }
