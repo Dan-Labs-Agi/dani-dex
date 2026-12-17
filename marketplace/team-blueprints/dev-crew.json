@@ -67,7 +67,8 @@
       "schedule": {
         "cadence": "weekly",
         "at": "17:00",
-        "task": "Post the go or no-go for this week's release with the reason."
+        "task": "Post the go or no-go for this week's release with the reason.",
+        "weekday": 1
       }
     }
   ],

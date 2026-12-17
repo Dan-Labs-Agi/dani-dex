@@ -101,6 +101,11 @@ describe("validateTeamBlueprint", () => {
     expect(scheduleErrors({ cadence: "hourly", at: "09:00", task: "Do the thing." })).toContain(
       "hourly schedule takes no at",
     );
+    expect(scheduleErrors({ cadence: "weekly", at: "09:00", task: "Do the thing." })).toContain("weekday");
+    expect(scheduleErrors({ cadence: "weekly", weekday: 3, at: "09:00", task: "Do the thing." })).toBe("");
+    expect(scheduleErrors({ cadence: "daily", weekday: 3, at: "09:00", task: "Do the thing." })).toContain(
+      "only a weekly schedule takes a weekday",
+    );
   });
 
   it("refuses a skill that is not in the launch catalog", () => {
@@ -300,5 +305,24 @@ describe("starter crews", () => {
         `${team.id} members`,
       ).toEqual(team.members.map((member) => member.name));
     }
+  });
+});
+
+describe("member schedules", () => {
+  it("gives a scheduled member its routine through the install port", async () => {
+    const calls: string[] = [];
+    const team = fixture();
+    const [lead] = team.agents;
+    if (!lead) throw new Error("The fixture lost its first agent.");
+    lead.schedule = { cadence: "weekly", weekday: 3, at: "16:00", task: "Reconcile the week." };
+    await installTeam(team, { niche: "gardening" }, skills, {
+      createAgent: async (input) => `a-${input.name}`,
+      createChannel: async () => "c1",
+      post: async () => undefined,
+      schedule: async ({ agentId, task, cadence, at, weekday }) => {
+        calls.push(`${agentId}|${cadence}|${at}|${weekday}|${task}`);
+      },
+    });
+    expect(calls).toEqual(["a-Lead|weekly|16:00|3|Reconcile the week."]);
   });
 });

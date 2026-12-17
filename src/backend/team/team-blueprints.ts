@@ -55,6 +55,7 @@ const bundledBlueprints = z.array(
           .looseObject({
             cadence: z.enum(["hourly", "daily", "weekdays", "weekly"]),
             at: z.string().optional(),
+            weekday: z.number().optional(),
             task: z.string(),
           })
           .optional(),
