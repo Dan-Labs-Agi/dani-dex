@@ -39,10 +39,12 @@ describe("provider model rails", () => {
         );
         expect(rails.railKeys().slice(0, 4)).toEqual(["custom:dani-model", "claude", "codex", "openrouter"]);
         expect(rails.railKeys()).not.toContain("custom:dani-free-retired");
-        expect(rails.modelKeys()).toEqual(["custom:dani-free", "custom:dani-free-cloud"]);
+        // The cloud endpoint is retired with the Model 2 removal, so a leftover entry is hidden like any other
+        // retired route rather than offered as a second row.
+        expect(rails.modelKeys()).toEqual(["custom:dani-free"]);
         expect(rails.activeKey()).toBe("custom:dani-free");
         expect(rails.flatRowOption("custom:dani-free")?.id).toBe("custom:dani-free:dani-free-auto");
-        expect(rails.flatRowOption("custom:dani-free-cloud")?.id).toBe("custom:dani-free-cloud:cloud-auto");
+        expect(rails.flatRowOption("custom:dani-free-cloud")).toBeUndefined();
       } finally {
         dispose();
       }
