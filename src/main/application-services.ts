@@ -809,6 +809,28 @@ export async function createApplicationServices({
   quitting,
 }: ApplicationServiceContext): Promise<ApplicationServices> {
   performance.mark("openbot:services.start");
+  // Bind the Dani model route before the rest of the start. A first launch used to answer on the port only
+  // after the whole bootstrap, which reads as a dead app for the first half minute. The token and the
+  // desktop tools are read per request, so both can be filled in once the account runtime exists.
+  let daniRouteToken: (() => string | null) | null = null;
+  let computerUseTap: CuaDriverActionTap | undefined;
+  void startDaniHostedProxy({
+    token: () => daniRouteToken?.() ?? null,
+    desktopTools: () => computerUseTap?.tools ?? [],
+  })
+    .then((proxy) => {
+      if (proxy === null) {
+        logger.error("The Dani model route has no listener: every Dani model will fail.");
+        return;
+      }
+      const bound = new URL(proxy.baseUrl).port;
+      const declared = new URL(freeRouteUrl()).port;
+      if (bound !== declared) {
+        logger.error("The Dani model route bound a port the app does not declare.", { bound, declared });
+      }
+      teardown.push(TEARDOWN_ORDER.centralAuth, "the Dani model route", () => proxy.close());
+    })
+    .catch((error: unknown) => logger.error("The Dani model route did not start.", toLogValue(error)));
   teardown.push(
     TEARDOWN_ORDER.providerLog,
     "the provider log",
@@ -988,24 +1010,7 @@ export async function createApplicationServices({
   teardown.push(TEARDOWN_ORDER.centralAuth, "the account runtime", () => Effect.runPromise(centralAuth.dispose()));
   // The app's Dani model routes read the session token per request, so the loopback route starts here,
   // where the account runtime lives, and it must bind the port the routes declare or every Dani turn fails.
-  let computerUseTap: CuaDriverActionTap | undefined;
-  void startDaniHostedProxy({
-    token: () => centralAuth.hostedFreeChatToken(),
-    desktopTools: () => computerUseTap?.tools ?? [],
-  })
-    .then((proxy) => {
-      if (proxy === null) {
-        logger.error("The Dani model route has no listener: every Dani model will fail.");
-        return;
-      }
-      const bound = new URL(proxy.baseUrl).port;
-      const declared = new URL(freeRouteUrl()).port;
-      if (bound !== declared) {
-        logger.error("The Dani model route bound a port the app does not declare.", { bound, declared });
-      }
-      teardown.push(TEARDOWN_ORDER.centralAuth, "the Dani model route", () => proxy.close());
-    })
-    .catch((error: unknown) => logger.error("The Dani model route did not start.", toLogValue(error)));
+  daniRouteToken = () => centralAuth.hostedFreeChatToken();
   centralAuth.on("changed", forwardCentralAuth);
   const centralAuthInitialization = Effect.runSync(Effect.cached(centralAuth.initialize().pipe(toRemoteWorkflowError)));
   void Effect.runPromise(centralAuthInitialization).catch((error) =>
