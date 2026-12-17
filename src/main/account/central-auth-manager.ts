@@ -2,6 +2,7 @@ import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { EventEmitter } from "node:events";
 import { chmod, mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
+import { startupRetryWanted } from "./startup-retry";
 import { companySignInErrorKey } from "@openbot/contracts/company-sign-in";
 import { CREDIT_MEDIA_HOST_HEADER, CREDIT_MEDIA_HOST_TOKEN_HEADER } from "@openbot/contracts/credit-media";
 import type { HostKeyHandover } from "@openbot/contracts/host-key-handover";
@@ -3130,8 +3131,10 @@ function errorMessage(error: unknown, fallback: string): string {
 }
 
 function isTransientStartupError(error: unknown): boolean {
-  if (error instanceof NetworkBlockedError) return false;
-  return !(error instanceof AuthApiError) || error.status >= 500;
+  return startupRetryWanted({
+    blocked: error instanceof NetworkBlockedError,
+    status: error instanceof AuthApiError ? error.status : null,
+  });
 }
 
 function restoreMobileConnectLink(value: unknown): StoredMobileConnectLink | null {
