@@ -17,7 +17,7 @@ export function isUnusableProviderCli(error: unknown): boolean {
 }
 
 /** The same question for a failure that may wrap its cause, as a runtime update failure does. */
-export function unusableRuntimeCause(error: unknown): boolean {
+function unusableRuntimeCause(error: unknown): boolean {
   const seen = new Set<unknown>();
   let current: unknown = error;
   while (current !== null && current !== undefined && !seen.has(current)) {
