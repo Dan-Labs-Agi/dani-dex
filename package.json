@@ -569,7 +569,7 @@
     "check:doc-links": "bun scripts/checks/check-doc-links.ts",
     "check:app-minimum-version": "bun scripts/checks/check-app-minimum-version.ts",
     "check:agent-context": "bun scripts/checks/agent-context-budget.ts",
-    "check:migrations": "bun scripts/checks/check-frozen-migrations.ts",
+    "check:migrations": "bun scripts/checks/check-frozen-migrations.ts && bun scripts/checks/check-migration-numbering.ts",
     "verify:preload": "bun scripts/checks/verify-preload-bundle.ts",
     "package": "bun run voice:prepare-runtime && bun run prepare:remote-desktop-runtime && bun run verify:remote-desktop-runtime && bun run prepare:cua-driver && bun run build && electron-builder --dir --mac --config.mac.identity=null --config.mac.notarize=false",
     "verify:package": "bun scripts/checks/verify-macos-package.ts",
