@@ -20,7 +20,7 @@ const HOSTED_PROXY_PORT = 4191;
  * them, and a chat with gateway history cannot be deleted, so the same handler answers on those too.
  */
 const LEGACY_PROXY_PORTS = [4187, 4190] as const;
-/** Dani Two: the keyed cloud pool behind the same signed-in account, one address with the endpoint. */
+/** The keyed cloud pool behind the same signed-in account, one address with the endpoint. */
 const hostedCloudUrl = (): string => freeRouteCloudUrl();
 
 /** The router entry: the endpoint picks which free model answers. */
@@ -34,13 +34,12 @@ const HOSTED_FREE_MODELS = [
   { id: "dani-free-auto", name: "Dani One" },
   { id: "dani-free", name: "Dani Free" },
   { id: "dani-free-fast", name: "Dani Free Fast" },
-  { id: "dani-auto-cloud", name: "Dani Two" },
 ] as const;
 
 /** Answers the harness's context-length probe, so it uses this instead of defaulting and logging probe-down. */
 const MODEL_CONTEXT_LENGTH = 128_000;
 
-/** The app's Dani Two endpoint carries this header to ask the proxy for the keyed cloud pool. */
+/** A stored selection asks the proxy for the keyed cloud pool with this header. */
 const CLOUD_SOURCE_HEADER = "x-dani-free-source-freeai";
 
 /**
@@ -53,8 +52,6 @@ const UPSTREAM_MODEL_IDS: Record<string, string> = {
   // Model 1: the fast row, and the default one, because a 2.4s answer is the difference between a demo that
   // looks broken and one that looks fast.
   "dani-free-auto": "dani-free-fast",
-  // Model 2: the deep row. It is the same model the router entry reaches, and the only slow one that answers.
-  "dani-auto-cloud": "dani-auto",
 };
 
 /** A cloud model id is answered by the pool; everything else by the local free backend. */
@@ -793,9 +790,9 @@ export async function startDaniHostedProxy(
         messages: Array.isArray(record.messages) ? record.messages.length : null,
       });
       // The endpoint refuses an id it does not serve, so the picker's ids are translated here: Model 1 reaches
-      // the fast model and Model 2 the deep one. The router entry sends no id and takes the endpoint's own pick.
+      // the fast model. The router entry sends no id and takes the endpoint's own pick.
       const mapped = asked === undefined ? undefined : UPSTREAM_MODEL_IDS[asked];
-      // The app's Dani Two endpoint sends the same model id with this header, so honour it as well. A translated
+      // A stored selection sends the same model id with this header, so honour it as well. A translated
       // id always goes to the free backend: the cloud pool has no route there.
       const cloud = mapped === undefined && (isCloudModel(asked) || request.headers[CLOUD_SOURCE_HEADER] !== undefined);
       const upstream = mapped ?? (cloud && asked !== undefined ? asked : undefined);

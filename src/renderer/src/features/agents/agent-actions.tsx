@@ -18,6 +18,7 @@ import { createEffect, createSignal, onCleanup, untrack } from "solid-js";
 import { actionToast } from "../../action-toast";
 import { desktopAnalytics } from "../../analytics";
 import { toAgentProfile, withoutAgent } from "../../app-message-projection";
+import { appPort } from "../../app-port";
 import { createStoredProfile } from "../../app-stored-values";
 import { useNavigation } from "../../navigation";
 import { usePlatform } from "../../platform";
@@ -26,6 +27,7 @@ import { createSimpleContext } from "../../simple-context";
 import { useTurns } from "../../turns";
 import { useAuth } from "../account/account-context";
 import { useAgentThreads } from "../agent-threads/agent-threads-context";
+import { useChannels } from "../channels/channels-context";
 import { useConversation } from "../conversation/conversation-context";
 import { agentConversationKey } from "../conversation/conversation-keys";
 import { useServers } from "../servers/servers-context";
@@ -75,6 +77,7 @@ const AgentActions = createSimpleContext({
     const { sidebarLayout, setSidebarLayout, applySidebarLayoutAction, removePinnedSidebarItemEverywhere } =
       useSidebar();
     const { selectAgent, openCreatedAgent } = useNavigation();
+    const channels = useChannels();
     const [duplicatingSectionIds, setDuplicatingSectionIds] = createSignal<Set<string>>(new Set());
 
     function requestNewAgent(draft: NewAgentDraft) {
@@ -126,6 +129,20 @@ const AgentActions = createSimpleContext({
       setAgentSetupError(null);
       let headId: string | null = null;
       try {
+        if (team.blueprintId) {
+          // A crew with a blueprint installs through it: the blueprint makes the agents, installs the skills its
+          // roles need and creates the channel they share. The local list is then rebuilt from what the app stored.
+          const installed = await appPort().teamBlueprints.installTeamBlueprint({ id: team.blueprintId, inputs: {} });
+          const listed = await agentsPort().agent.listAgents();
+          for (const agentId of installed.agentIds) {
+            const summary = listed.find((candidate) => candidate.id === agentId);
+            if (summary) addNewAgent(summary);
+          }
+          headId = installed.agentIds[0] ?? null;
+          await channels.refresh(installed.channelId);
+          desktopAnalytics.scope().track("agent_action", { action: "create", result: "succeeded" });
+          return true;
+        }
         const base = agentSetupDraft();
         const availableProviders = new Set(
           (agentStatus()?.providers ?? [])

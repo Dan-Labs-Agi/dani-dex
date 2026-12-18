@@ -10,6 +10,7 @@ import { fillInputs, installTeam, memberDescription } from "../../backend/team/t
 import { TEAM_BLUEPRINTS } from "../../backend/team/team-blueprints";
 import { launchCatalogRoot } from "./app-handlers";
 import { handler, type IpcGroupHandlers, payloadHandler } from "./define-ipc-group";
+import { routineForMember } from "./team-blueprint-routine";
 import { isObject, requireString } from "./validation";
 
 interface TeamBlueprintIpcDependencies {
@@ -74,6 +75,19 @@ export function teamBlueprintIpcHandlers({
                 }),
               );
               return agent.id;
+            },
+            schedule: async ({ agentId, name, task, cadence, at, weekday }) => {
+              service.createRoutine(
+                routineForMember({
+                  agentId,
+                  name,
+                  task,
+                  cadence,
+                  timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+                  ...(at === undefined ? {} : { at }),
+                  ...(weekday === undefined ? {} : { weekday }),
+                }),
+              );
             },
             createChannel: async ({ name, instructions, memberAgentIds, leadAgentId, isolated }) => {
               const channel = await runCauseEffect(

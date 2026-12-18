@@ -74,6 +74,8 @@ export const messages = {
   "account.login.connectingDescription": "جارٍ بدء خدمة الحساب. يستغرق هذا عادةً لحظة.",
   "account.login.unavailableDescription": "يتعذّر على Dani Dex الوصول إلى خدمة الحساب الآن.",
   "account.login.signInDescription": "استخدم بريدك الإلكتروني لتسجيل الدخول أو إنشاء حساب. سنرسل إليك رمزًا لمرة واحدة.",
+  "account.login.secureStorageUnavailableDescription":
+    "تعذّر على dani-dex فتح تسجيل الدخول المحفوظ لأن التخزين الآمن على هذا الـ Mac مقفل. سجّل الدخول إلى هذا الـ Mac، ثم افتح dani-dex مرة أخرى.",
   "account.login.keyringChangedDescription":
     "فقدت سلسلة مفاتيح النظام آخر تسجيل دخول لك. يحفظ Dani Dex الآن تسجيلات الدخول في ملف خاص به على هذا الحاسوب. سجّل الدخول مرة أخرى.",
   "account.login.codeAccepted": "قُبل رمزك.",

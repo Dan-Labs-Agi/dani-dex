@@ -22,8 +22,6 @@ import {
   untrack,
 } from "solid-js";
 
-const PERSISTENT = Number.POSITIVE_INFINITY;
-
 function toastId(provider: AgentProviderId): string {
   return `provider-update-${provider}`;
 }
@@ -219,21 +217,11 @@ function liveToast(provider: AgentProviderId, update: ProviderUpdate): LiveProvi
     }),
   );
 
-  toast(parts.title, {
-    id: toastId(provider),
-    class: "provider-update-toast",
-    icon: parts.icon,
-    description: parts.description,
-    action: { label: parts.label, onClick: parts.onClick },
-    duration: PERSISTENT,
-    onDismiss: () => {
-      if (liveToasts.get(provider) !== parts.live) return;
-      const closed = parts.offeredVersion();
-      if (closed) closedOffers.set(provider, closed);
-      releaseProviderUpdateToast(provider);
-    },
-  });
-
+  // No toast. The provider row already offers the update: it renders an update-available state and
+  // host.onUpdateProvider carries the action, and that affordance stays until the state changes. A notice
+  // that must clear itself in two seconds cannot carry a button, and nothing provider-related belongs in
+  // the notification layer. The bookkeeping below stays so a progress report still reaches the row.
+  releaseProviderUpdateToast(provider);
   return parts.live;
 }
 

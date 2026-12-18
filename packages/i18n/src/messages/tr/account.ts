@@ -68,6 +68,8 @@ export const messages = {
   "account.login.unavailableDescription": "Dani Dex şu anda hesap hizmetine ulaşamıyor.",
   "account.login.signInDescription":
     "Oturum açmak veya hesap oluşturmak için e-postanızı kullanın. Size tek kullanımlık bir kod göndereceğiz.",
+  "account.login.secureStorageUnavailableDescription":
+    "Bu Mac'teki güvenli depolama kilitli olduğu için Dani Dex kayıtlı oturum açmayı açamadı. Bu Mac'te oturum açın ve Dani Dex'i yeniden açın.",
   "account.login.keyringChangedDescription":
     "Sistem anahtarlığı son oturumunuzu kaybetti. Dani Dex artık oturumları bu bilgisayardaki kendi dosyasında saklıyor. Bir kez daha oturum açın.",
   "account.login.codeAccepted": "Kodunuz kabul edildi.",

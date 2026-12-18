@@ -3,6 +3,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import type { TeamBlueprint } from "@openbot/contracts/team-blueprint";
+import { STARTER_TEAMS } from "@openbot/contracts/team-templates";
 import { afterEach, describe, expect, it } from "vitest";
 import { fillInputs, installTeam, roomRules, type TeamInstallPort, validateTeamBlueprint } from "./team-blueprint";
 import { setTeamSkillInstaller, teamBlueprintsTool } from "./team-blueprint-tool";
@@ -82,6 +83,29 @@ describe("catalog skills", () => {
 describe("validateTeamBlueprint", () => {
   it("accepts a complete blueprint", () => {
     expect(validateTeamBlueprint(fixture(), skills).errors).toEqual([]);
+
+    const withSchedule = (schedule: object) => {
+      const team = structuredClone(fixture());
+      const [lead, ...rest] = team.agents;
+      if (!lead) throw new Error("The fixture lost its first agent.");
+      return { ...team, agents: [{ ...lead, schedule }, ...rest] };
+    };
+    const scheduleErrors = (schedule: object): string =>
+      validateTeamBlueprint(withSchedule(schedule), skills).errors.join("\n");
+
+    expect(scheduleErrors({ cadence: "weekdays", at: "08:30", task: "Post the overnight numbers." })).toBe("");
+    expect(scheduleErrors({ cadence: "hourly", task: "Check the inbox and report anything urgent." })).toBe("");
+    expect(scheduleErrors({ cadence: "daily", at: "09:00", task: "" })).toContain("schedule.task");
+    expect(scheduleErrors({ cadence: "every-fortnight", task: "Do the thing." })).toContain("schedule.cadence");
+    expect(scheduleErrors({ cadence: "daily", task: "Do the thing." })).toContain("schedule.at");
+    expect(scheduleErrors({ cadence: "hourly", at: "09:00", task: "Do the thing." })).toContain(
+      "hourly schedule takes no at",
+    );
+    expect(scheduleErrors({ cadence: "weekly", at: "09:00", task: "Do the thing." })).toContain("weekday");
+    expect(scheduleErrors({ cadence: "weekly", weekday: 3, at: "09:00", task: "Do the thing." })).toBe("");
+    expect(scheduleErrors({ cadence: "daily", weekday: 3, at: "09:00", task: "Do the thing." })).toContain(
+      "only a weekly schedule takes a weekday",
+    );
   });
 
   it("refuses a skill that is not in the launch catalog", () => {
@@ -266,5 +290,39 @@ describe("team_blueprints tool", () => {
     }));
     const result = await teamBlueprintsTool({ id: "money-hungry-dog", inputs, userConfirmed: true });
     expect(result).toEqual({ ok: false, error: expect.stringContaining("credits-triage") });
+  });
+});
+
+describe("starter crews", () => {
+  it("each one resolves to a shipped blueprint with the same members", () => {
+    for (const team of STARTER_TEAMS) {
+      expect(team.blueprintId, team.id).toBeDefined();
+      const blueprint = TEAM_BLUEPRINTS.find((candidate) => candidate.id === team.blueprintId);
+      expect(blueprint, team.blueprintId).toBeDefined();
+      if (!blueprint) continue;
+      expect(
+        blueprint.agents.map((agent) => agent.name),
+        `${team.id} members`,
+      ).toEqual(team.members.map((member) => member.name));
+    }
+  });
+});
+
+describe("member schedules", () => {
+  it("gives a scheduled member its routine through the install port", async () => {
+    const calls: string[] = [];
+    const team = fixture();
+    const [lead] = team.agents;
+    if (!lead) throw new Error("The fixture lost its first agent.");
+    lead.schedule = { cadence: "weekly", weekday: 3, at: "16:00", task: "Reconcile the week." };
+    await installTeam(team, { niche: "gardening" }, skills, {
+      createAgent: async (input) => `a-${input.name}`,
+      createChannel: async () => "c1",
+      post: async () => undefined,
+      schedule: async ({ agentId, task, cadence, at, weekday }) => {
+        calls.push(`${agentId}|${cadence}|${at}|${weekday}|${task}`);
+      },
+    });
+    expect(calls).toEqual(["a-Lead|weekly|16:00|3|Reconcile the week."]);
   });
 });

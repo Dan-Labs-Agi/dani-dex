@@ -167,7 +167,6 @@ export const messages = {
   "provider.picker.freeProxy": "Dani Proxy",
   "provider.picker.groupModel": "Dani 모델",
   "provider.picker.modelOne": "모델 1",
-  "provider.picker.modelTwo": "모델 2",
   "provider.picker.freeProxyReady": "무료, 키 필요 없음",
   "provider.picker.cliReady": "{cli} 준비됨",
   "provider.picker.modelSourceProvider": "{cli} 설정의 {name} 사용 중",

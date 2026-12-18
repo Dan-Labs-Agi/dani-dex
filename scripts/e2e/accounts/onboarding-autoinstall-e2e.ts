@@ -14,7 +14,7 @@ import { join, resolve } from "node:path";
 import { savedCustomModelId } from "@openbot/contracts/ipc";
 import { Effect } from "effect";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
-import { freeRouteCloudEndpoint, freeRouteEndpoint } from "../../../src/main/free-route-endpoint";
+import { freeRouteEndpoint } from "../../../src/main/free-route-endpoint";
 import { HermesInstaller } from "../../../src/main/providers/hermes-installer";
 import { ProviderRuntimeManager } from "../../../src/main/providers/provider-runtime-manager";
 
@@ -25,7 +25,7 @@ const RUNTIMES = ALL_RUNTIMES.filter(
 );
 // The ids this branch's picker stores for the two Dani rows. The shipped build shows them with a
 // "custom:" prefix; that form comes from another line, so the assertion follows the code it runs.
-const EXPECTED_MODEL_IDS = ["dani-free/dani-free-auto", "dani-free-cloud/dani-auto-cloud"];
+const EXPECTED_MODEL_IDS = ["dani-free/dani-free-auto"];
 const INSTALL_TIMEOUT_MS = 15 * 60_000;
 interface Check {
   check: string;
@@ -94,7 +94,7 @@ try {
     record(`${runtime} reports ready`, status?.phase === "ready", `phase ${status?.phase ?? "unknown"}`);
   }
 
-  const endpoints = [freeRouteEndpoint("auto"), freeRouteCloudEndpoint()];
+  const endpoints = [freeRouteEndpoint("auto")];
   const composed = endpoints.flatMap((endpoint) =>
     endpoint.models.map((model) => savedCustomModelId(endpoint.id, endpoint.harness, model.id)),
   );

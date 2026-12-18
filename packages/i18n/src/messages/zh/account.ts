@@ -67,6 +67,8 @@ export const messages = {
   "account.login.connectingDescription": "正在启动账号服务，通常只需片刻。",
   "account.login.unavailableDescription": "Dani Dex 目前无法连接账号服务。",
   "account.login.signInDescription": "用邮箱登录或创建账号，我们会给你发送一次性验证码。",
+  "account.login.secureStorageUnavailableDescription":
+    "这台 Mac 的安全存储已锁定，Dani Dex 无法打开已保存的登录。请先登录这台 Mac，然后重新打开 Dani Dex。",
   "account.login.keyringChangedDescription":
     "系统密钥环丢失了你上次的登录。Dani Dex 现在把登录信息保存在这台电脑上的专用文件中。请再登录一次。",
   "account.login.codeAccepted": "验证码已通过。",

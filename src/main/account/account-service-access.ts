@@ -22,7 +22,10 @@ function secretStorage(): SecretStorage {
 }
 
 export function safeStorageCipher(
-  unavailableKey: "error.app.secretStorageUnavailable" | "error.app.macSecureStorageUnavailable",
+  unavailableKey:
+    | "error.app.secretStorageUnavailable"
+    | "error.app.macSecureStorageUnavailable"
+    | "error.app.sessionStorageLocked",
 ): SecretStorageCipher {
   return secretStorage().cipher(() => sourceText(unavailableKey));
 }
@@ -59,7 +62,7 @@ export function createCentralAuthManager(options: {
     mobileConnectApiUrl: readMobileConnectApiUrl(process.env.OPENBOT_MOBILE_AUTH_API_URL, apiUrl),
     storagePath: join(app.getPath("userData"), CENTRAL_AUTH_FILE),
     fetch: accountServiceFetch,
-    ...safeStorageCipher("error.app.macSecureStorageUnavailable"),
+    ...safeStorageCipher("error.app.sessionStorageLocked"),
     keyringChanged: () => secretStorage().madeKeyFile(),
     ...(options.companySignInBrowser ? { companySignInBrowser: options.companySignInBrowser } : {}),
     confirmSessionAtStart: options.confirmSessionAtStart,

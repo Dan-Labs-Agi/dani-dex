@@ -68,6 +68,8 @@ export const messages = {
   "account.login.unavailableDescription": "Al momento Dani Dex non riesce a raggiungere il servizio account.",
   "account.login.signInDescription":
     "Usa la tua email per accedere o creare un account. Ti invieremo un codice monouso.",
+  "account.login.secureStorageUnavailableDescription":
+    "Dani Dex non è riuscito ad aprire l'accesso salvato perché l'archiviazione sicura di questo Mac è bloccata. Accedi a questo Mac, poi riapri Dani Dex.",
   "account.login.keyringChangedDescription":
     "Il portachiavi di sistema ha perso il tuo ultimo accesso. Ora Dani Dex conserva gli accessi in un proprio file su questo computer. Accedi ancora una volta.",
   "account.login.codeAccepted": "Il codice è stato accettato.",

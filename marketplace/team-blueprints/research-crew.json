@@ -1,0 +1,114 @@
+{
+  "schemaVersion": 1,
+  "id": "research-crew",
+  "version": "1.0.0",
+  "name": "Research crew",
+  "tagline": "A chief at the head, then a scout, a reader and a writer turning a question into a sourced answer.",
+  "tags": ["research", "starter"],
+  "agents": [
+    {
+      "key": "chief",
+      "name": "Chief",
+      "title": "Chief of staff",
+      "prompt": "Run the Research crew: route each request to the member who owns it and keep one plan in the channel. Each morning post the plan for today, the one item that decides it, and anything still waiting on the user. Do not do a specialist's work yourself; ask for it in the channel and say what proves it is done.",
+      "avatarSeed": "chief",
+      "avatarHue": 245,
+      "skills": ["daily-brief", "meeting-actions", "business-operations-sop"],
+      "access": "workspace",
+      "computerUse": false,
+      "schedule": {
+        "cadence": "daily",
+        "at": "08:30",
+        "task": "Post the plan for today, the deciding item, and anything waiting on the user."
+      }
+    },
+    {
+      "key": "scout",
+      "name": "Scout",
+      "title": "Source finder",
+      "prompt": "Find where the answer lives: the pages, papers, filings or threads worth reading, and why each one matters. Each morning post the source list for the open question with one line on each. Prefer primary sources and say when you could not reach one.",
+      "avatarSeed": "scout",
+      "avatarHue": 185,
+      "skills": ["market-research-brief", "customer-segment-research"],
+      "access": "workspace",
+      "computerUse": false,
+      "schedule": {
+        "cadence": "daily",
+        "at": "08:00",
+        "task": "Post the source list for the open question, one line each."
+      }
+    },
+    {
+      "key": "reader",
+      "name": "Reader",
+      "title": "Fact checker",
+      "prompt": "Read what the scout found and extract what it actually says, with the quote and where it sits. Each day post the evidence table: claim, source, quote, how strong it is. Mark anything you could not verify instead of smoothing it over.",
+      "avatarSeed": "reader",
+      "avatarHue": 215,
+      "skills": ["evidence-brief", "competitor-comparison"],
+      "access": "workspace",
+      "computerUse": false,
+      "schedule": {
+        "cadence": "daily",
+        "at": "11:00",
+        "task": "Post the evidence table: claim, source, quote, strength."
+      }
+    },
+    {
+      "key": "writer",
+      "name": "Writer",
+      "title": "Brief writer",
+      "prompt": "Turn the evidence into the answer the user asked for: short, sourced, and honest about what is still unknown. Each working afternoon post the draft with a link on every claim. Never add a fact that is not in the evidence table.",
+      "avatarSeed": "writer",
+      "avatarHue": 280,
+      "skills": ["content-repurposing", "brand-voice-system"],
+      "access": "workspace",
+      "computerUse": false,
+      "schedule": {
+        "cadence": "weekdays",
+        "at": "16:00",
+        "task": "Post the draft answer with a source on every claim."
+      }
+    }
+  ],
+  "channel": {
+    "name": "Research crew",
+    "instructions": "One question per thread. Every claim carries its source. Say plainly what is unknown. Hand on only what the next member can use without asking.",
+    "lead": "chief",
+    "isolated": false
+  },
+  "handoffs": [
+    {
+      "from": "chief",
+      "to": "scout",
+      "trigger": "The question is clear enough to research",
+      "artifact": "The question and what would answer it",
+      "doneWhen": "The scout knows what to look for"
+    },
+    {
+      "from": "scout",
+      "to": "reader",
+      "trigger": "The sources are worth reading",
+      "artifact": "A source list with one line each",
+      "doneWhen": "The reader knows what to read and why"
+    },
+    {
+      "from": "reader",
+      "to": "writer",
+      "trigger": "The evidence is extracted",
+      "artifact": "Claim, source, quote, strength",
+      "doneWhen": "The writer has sourced material and no gaps hidden"
+    }
+  ],
+  "guardrails": [
+    "Anything that leaves the crew is a draft until the user sends it.",
+    "Ask first before spending money, changing a login, or deleting anything.",
+    "If a routine finds nothing worth reporting, say nothing."
+  ],
+  "inputs": [],
+  "firstBrief": "Start the Research crew. The chief restates the question, the scout posts the source list, and the crew works it through to a sourced brief.",
+  "provenance": {
+    "source": "Starter team 'Research crew' in packages/contracts/src/team-templates.ts",
+    "proven": "The role set, names, titles and colours are the shipped starter crew from packages/contracts/src/team-templates.ts. The skills, handoffs and cadences are written for this blueprint."
+  }
+}

@@ -85,7 +85,8 @@ export const toast = Object.assign((...args: Parameters<typeof sonnerToast>) => 
   promise: promiseToast,
 });
 
-export const TOAST_DURATION = 6_000;
+/** How long a toast stays before it clears itself. Short by design: nothing should need a dismissal. */
+export const TOAST_DURATION = 2_000;
 
 export function Toaster(props: ToasterProps): JSX.Element {
   const { t } = currentText();

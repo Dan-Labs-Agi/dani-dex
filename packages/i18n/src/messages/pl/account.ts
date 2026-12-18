@@ -73,6 +73,8 @@ export const messages = {
   "account.login.unavailableDescription": "Dani Dex nie może teraz połączyć się z usługą kont.",
   "account.login.signInDescription":
     "Użyj adresu e-mail, aby się zalogować lub utworzyć konto. Wyślemy ci kod jednorazowy.",
+  "account.login.secureStorageUnavailableDescription":
+    "Dani Dex nie mógł otworzyć zapisanego logowania, ponieważ bezpieczny magazyn na tym Macu jest zablokowany. Zaloguj się na tego Maca i otwórz Dani Dex ponownie.",
   "account.login.keyringChangedDescription":
     "Pęk kluczy systemu utracił twoje ostatnie logowanie. Dani Dex zapisuje teraz logowania we własnym pliku na tym komputerze. Zaloguj się jeszcze raz.",
   "account.login.codeAccepted": "Kod został zaakceptowany.",

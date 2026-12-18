@@ -198,7 +198,7 @@ export interface CentralAuthIssue {
   reference?: string;
 }
 
-export type CentralAuthSignedOutReason = "keyring_changed";
+export type CentralAuthSignedOutReason = "keyring_changed" | "secure_storage_unavailable";
 
 export type CentralAuthState =
   | { status: "loading" }

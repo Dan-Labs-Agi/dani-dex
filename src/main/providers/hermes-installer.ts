@@ -1,8 +1,8 @@
-import { type ChildProcess, spawn } from "node:child_process";
+import { type ChildProcess, execFile, spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import { EventEmitter } from "node:events";
 import { createWriteStream } from "node:fs";
-import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { cp, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { homedir, totalmem } from "node:os";
 import { join } from "node:path";
 import type { AgentProviderStatus, ProviderRuntimeStatus } from "@openbot/contracts/ipc";
@@ -17,6 +17,7 @@ import {
   hermesHome,
   hermesSharedRoot,
 } from "../../backend/process/process-confinement";
+import { applyHarnessPatch, HARNESS_PATCH_DIRECTORY } from "./hermes-harness-patch";
 import { ProviderRuntimeFailure, runtimeIO, runtimeSync } from "./provider-runtime-effects";
 import { readLimitedBody } from "./provider-runtime-releases";
 
@@ -158,6 +159,25 @@ function failedStatus(message: string): ProviderRuntimeStatus {
   return { phase: "download-error", progress: null, message, version: null };
 }
 
+/**
+ * Whether the agent should start installing itself right now. Pure so the decision can be tested
+ * without a browser window, a child process or a display.
+ */
+export function shouldAutoInstallAgent(input: {
+  supported: boolean;
+  stopping: boolean;
+  cliOverride: boolean;
+  providerState: string | undefined;
+  attempted: boolean;
+  running: boolean;
+}): boolean {
+  if (input.attempted) return false;
+  if (!input.supported || input.stopping) return false;
+  if (input.cliOverride) return false;
+  if (input.providerState !== "not-installed") return false;
+  return !input.running;
+}
+
 export class HermesInstaller extends EventEmitter<{ status: [] }> {
   readonly #downloadRoot: string;
   readonly #refreshProvider: () => Effect.Effect<unknown, unknown>;
@@ -179,6 +199,9 @@ export class HermesInstaller extends EventEmitter<{ status: [] }> {
     this.#resourcesPath = options.resourcesPath ?? process.resourcesPath ?? null;
   }
 
+  #autoInstallAttempted = false;
+  #declineReason: string | null = null;
+
   #supported(): boolean {
     return this.#platform === "darwin" || this.#platform === "linux";
   }
@@ -198,6 +221,64 @@ export class HermesInstaller extends EventEmitter<{ status: [] }> {
     this.#provider = provider;
     if (this.#run?.phase === "download-error" && provider?.state !== "not-installed") this.#run = null;
     if (JSON.stringify(this.status()) !== before) this.emit("status");
+    this.#autoInstallIfMissing();
+  }
+
+  /**
+   * Install the agent the moment it is known to be missing.
+   *
+   * The agent has to arrive on its own: a person who opens the app and finds every Dani mode greyed
+   * out with "not installed" reads it as broken, and asking them to go and install it is the same
+   * failure with an extra step. The stages are idempotent, so a machine that already holds a
+   * checkout at the pinned commit resumes from there instead of downloading it again.
+   *
+   * One attempt per app run: an install that keeps failing must not become a download loop. A
+   * person can still retry explicitly from the provider screen.
+   */
+  #autoInstallIfMissing(): void {
+    const go = shouldAutoInstallAgent({
+      supported: this.#supported(),
+      stopping: this.#stopping,
+      cliOverride: Boolean(configuredCliPath("hermes")),
+      providerState: this.#provider?.state,
+      attempted: this.#autoInstallAttempted,
+      running: Boolean(this.#task) || this.#run?.phase === "downloading",
+    });
+    if (!go) {
+      // Written at info, into the providers log, and only when the reason changes: setProvider runs on
+      // every status event, and one line per event would bury the line that explains the silence.
+      const reason = {
+        supported: this.#supported(),
+        stopping: this.#stopping,
+        cliOverride: Boolean(configuredCliPath("hermes")),
+        providerState: this.#provider?.state ?? null,
+        attempted: this.#autoInstallAttempted,
+        running: Boolean(this.#task) || this.#run?.phase === "downloading",
+      };
+      const key = JSON.stringify(reason);
+      if (key !== this.#declineReason) {
+        this.#declineReason = key;
+        logger.info("The automatic Dani install did not start.", reason);
+      }
+      return;
+    }
+    this.#declineReason = null;
+    this.#autoInstallAttempted = true;
+    logger.info("Dani is missing; installing the agent without waiting to be asked.", {
+      platform: this.#platform,
+      providerState: this.#provider?.state ?? null,
+    });
+    Effect.runFork(
+      this.install().pipe(
+        Effect.catchCause((cause) =>
+          Effect.sync(() => {
+            logger.warn("The automatic Dani install did not finish.", {
+              cause: String(cause).slice(0, 400),
+            });
+          }),
+        ),
+      ),
+    );
   }
 
   install(): Effect.Effect<void, ProviderRuntimeFailure> {
@@ -292,6 +373,9 @@ export class HermesInstaller extends EventEmitter<{ status: [] }> {
         for (const [stage, share] of STAGES) {
           if (stage === "products") yield* this.#seedPrebuiltProducts();
           yield* runStage(script, stage).pipe(Effect.catch(() => runStage(script, stage)));
+          // The patch has to land on a checkout that exists. Applying it before the repository stage threw
+          // "Could not read the harness checkout commit" on every first install and ended the run there.
+          if (stage === "repository") yield* this.#applyHarnessPatch();
           progress += share;
           this.#set({ phase: "downloading", progress, message: null, version: null });
         }
@@ -320,6 +404,52 @@ export class HermesInstaller extends EventEmitter<{ status: [] }> {
    * is the difference between an install that works on a small laptop and one that fails on first launch.
    * Every failure here is a warning: an install that cannot seed builds exactly as it did before.
    */
+  /**
+   * Apply the shipped harness patch right after the clone and before any build stage, so no venv and
+   * no per-install workspace copy is ever made from unpatched code. A patch that cannot be applied,
+   * or a checkout at the wrong commit, throws and stops the install with a readable reason instead of
+   * producing a build with the old behaviour.
+   */
+  #applyHarnessPatch(): Effect.Effect<void> {
+    return Effect.promise(async () => {
+      if (!this.#resourcesPath) {
+        throw new Error("The harness patch cannot be applied without the app's resources.");
+      }
+      const checkout = join(hermesHomeDirectory(), "hermes-agent");
+      const installsRoot = join(hermesHomeDirectory(), "installs");
+      const entries = await readdir(installsRoot, { withFileTypes: true }).catch(() => []);
+      const installRoots = entries
+        .filter((entry) => entry.isDirectory())
+        .map((entry) => join(installsRoot, entry.name));
+      const targets = installRoots.length ? installRoots : [hermesHomeDirectory()];
+      for (const installRoot of targets) {
+        const result = await applyHarnessPatch({
+          checkout,
+          installRoot,
+          patchDirectory: join(this.#resourcesPath, HARNESS_PATCH_DIRECTORY),
+          run: (argv, options) =>
+            new Promise((resolve) => {
+              const [command, ...args] = argv;
+              if (!command) {
+                resolve({ code: 1, output: "" });
+                return;
+              }
+              execFile(command, args, { cwd: options.cwd }, (error, stdout, stderr) => {
+                const code = error === null ? 0 : typeof error.code === "number" ? error.code : 1;
+                resolve({ code, output: `${stdout ?? ""}${stderr ?? ""}` });
+              });
+            }),
+        });
+        logger.info("Applied the harness patch.", {
+          installRoot,
+          applied: result.applied,
+          rebuiltGenerations: result.rebuiltGenerations,
+          sha256: result.record.sha256,
+        });
+      }
+    });
+  }
+
   #seedPrebuiltProducts(): Effect.Effect<void> {
     return Effect.promise(async () => {
       try {

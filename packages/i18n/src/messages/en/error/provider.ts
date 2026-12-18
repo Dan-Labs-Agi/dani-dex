@@ -75,7 +75,8 @@ export const messages = defineMessages("error.provider", {
   "error.provider.kilocodeNotStarted": "KiloCode could not start. Run `kilo --version` in a terminal.",
   "error.provider.kilocodeMissing": "KiloCode is not downloaded. Download it in Dani Dex to continue.",
   "error.provider.kilocodeVersionUnreadable": "Unable to read the Kilo Code CLI version.",
-  "error.provider.kilocodeNoModels": "KiloCode did not advertise any models. Dani Dex will not guess a fallback model.",
+  "error.provider.kilocodeNoModels":
+    "Kilo Code needs a Kilo account before it can list models. Sign in to Kilo Code to use this provider.",
   "error.provider.grokChecksum": "Grok runtime checksum mismatch.",
   "error.provider.grokLicenseChecksum": "Grok license checksum mismatch.",
   "error.provider.grokNoticesChecksum": "Grok notices checksum mismatch.",

@@ -3,10 +3,6 @@ import { Effect } from "effect";
 
 const FREE_ROUTE_ENDPOINT_ID = "dani-free";
 const FREE_ROUTE_MODEL_ID = "dani-free-auto";
-/** Dani Two answers under its own id: a model id identifies one model, so the two routes never share one. */
-const FREE_ROUTE_CLOUD_MODEL_ID = "dani-auto-cloud";
-/** The cloud endpoint is "Dani Two": the keyed cloud API. The first endpoint, "Dani One", is the local proxy. */
-const FREE_ROUTE_CLOUD_ENDPOINT_ID = "dani-free-cloud";
 const FREE_ROUTE_SOURCES = ["auto", "opencode", "kilocode", "freeai"] as const;
 export type FreeRouteSource = (typeof FREE_ROUTE_SOURCES)[number];
 /** The summary shows header names, not values, so the choice is carried by the name: x-dani-free-source-opencode. */
@@ -46,18 +42,6 @@ export function freeRouteEndpoint(
   };
 }
 
-/** Dani Two: the same proxy, asked to prefer the keyed cloud API. It still falls back to the local sources if every key is down. */
-export function freeRouteCloudEndpoint(env: NodeJS.ProcessEnv = process.env): SaveCustomProviderInput {
-  return {
-    ...freeRouteEndpoint("freeai", env),
-    id: FREE_ROUTE_CLOUD_ENDPOINT_ID,
-    name: "Dani Two",
-    // One front door: Dani Two goes to the proxy too, and the source header asks it for the cloud pool.
-    baseUrl: freeRouteUrl(env),
-    models: [{ id: FREE_ROUTE_CLOUD_MODEL_ID, name: "Dani Two" }],
-  };
-}
-
 interface EndpointSaver {
   list(): CustomProviderSummary[];
   save(input: SaveCustomProviderInput): Effect.Effect<CustomProviderSummary[], unknown>;
@@ -67,18 +51,14 @@ interface EndpointSaver {
 /** The names earlier builds stored. An entry still carrying one of these has never been edited by the user. */
 const OLD_ENDPOINT_NAMES: ReadonlySet<string> = new Set(["Dani Free Auto", "Dani Proxy"]);
 /** Real profiles hold the model under either id. */
-const FREE_ROUTE_MODEL_IDS: ReadonlySet<string> = new Set([
-  "dani-auto",
-  FREE_ROUTE_MODEL_ID,
-  FREE_ROUTE_CLOUD_MODEL_ID,
-]);
+const FREE_ROUTE_MODEL_IDS: ReadonlySet<string> = new Set(["dani-auto", FREE_ROUTE_MODEL_ID]);
 
-function oldModelName(endpointId: string) {
-  return endpointId === FREE_ROUTE_CLOUD_ENDPOINT_ID ? "Dani 2" : "Dani 1";
+function oldModelName() {
+  return "Dani 1";
 }
 
-function newModelName(endpointId: string) {
-  return endpointId === FREE_ROUTE_CLOUD_ENDPOINT_ID ? "Dani Two" : "Dani One";
+function newModelName() {
+  return "Dani One";
 }
 
 /**
@@ -93,16 +73,14 @@ function migrateFreeRouteNames(
   if (!update) return Effect.succeed(false);
   return Effect.gen(function* () {
     let changed = false;
-    for (const entryId of [FREE_ROUTE_ENDPOINT_ID, FREE_ROUTE_CLOUD_ENDPOINT_ID]) {
+    for (const entryId of [FREE_ROUTE_ENDPOINT_ID]) {
       const entry = store.list().find((item) => item.id === entryId);
       if (!entry) continue;
       const renameEndpoint = OLD_ENDPOINT_NAMES.has(entry.name);
       const models = entry.models.map((model) => {
         const legacy = FREE_ROUTE_MODEL_IDS.has(model.id);
-        // The cloud route gets its own id; the local route keeps the one it has always served.
-        const id = legacy && entryId === FREE_ROUTE_CLOUD_ENDPOINT_ID ? FREE_ROUTE_CLOUD_MODEL_ID : model.id;
-        const name = legacy && model.name === oldModelName(entryId) ? newModelName(entryId) : model.name;
-        return { ...model, id, name };
+        const name = legacy && model.name === oldModelName() ? newModelName() : model.name;
+        return { ...model, name };
       });
       const renameModel = models.some(
         (model, index) => model.name !== entry.models[index]?.name || model.id !== entry.models[index]?.id,
@@ -114,7 +92,7 @@ function migrateFreeRouteNames(
       if (!renameEndpoint && !renameModel && !rebase) continue;
       yield* update({
         id: entryId,
-        name: renameEndpoint ? newModelName(entryId) : entry.name,
+        name: renameEndpoint ? newModelName() : entry.name,
         baseUrl,
         models,
         ...(entry.harness ? { harness: entry.harness } : {}),
@@ -138,13 +116,9 @@ export function seedFreeRouteEndpoint(
   const local = has(FREE_ROUTE_ENDPOINT_ID)
     ? Effect.succeed(false)
     : store.save(freeRouteEndpoint(source, env)).pipe(Effect.as(true));
-  const cloud = has(FREE_ROUTE_CLOUD_ENDPOINT_ID)
-    ? Effect.succeed(false)
-    : store.save(freeRouteCloudEndpoint(env)).pipe(Effect.as(true));
   return Effect.gen(function* () {
     const a = yield* local;
-    const b = yield* cloud;
     const c = yield* migrateFreeRouteNames(store, env);
-    return a || b || c;
+    return a || c;
   }).pipe(Effect.mapError((cause) => ({ cause })));
 }

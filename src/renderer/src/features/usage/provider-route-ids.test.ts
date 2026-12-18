@@ -49,3 +49,16 @@ describe("a route id", () => {
     expect(findModelOption(sameModel, undefined, "dani", "custom:dani-free:dani-auto")?.name).toBe("Model 1");
   });
 });
+
+describe("a harness-reported model id", () => {
+  it("is a bare model, never an endpoint with no model", () => {
+    // The harness reports its ids as custom:<model> (one colon). If that were read as custom:<endpoint>:<model>
+    // it would become endpoint "dani-auto" with an empty model, which is how a live harness once listed nothing.
+    expect(sameModelRoute("custom:dani-auto", "dani-auto")).toBe(true);
+    expect(sameModelRoute("custom:dani-auto", "custom:dani-free:")).toBe(false);
+  });
+
+  it("still keeps two stored endpoints apart", () => {
+    expect(sameModelRoute("custom:dani-free:dani-free-auto", "custom:dani-auto:dani-free-auto")).toBe(false);
+  });
+});

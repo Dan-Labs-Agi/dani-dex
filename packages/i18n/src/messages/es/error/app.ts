@@ -8,6 +8,8 @@ export const messages = {
   "error.app.notReady": "Dani Dex no está listo.",
   "error.app.macSecureStorageUnavailable": "El almacenamiento seguro de macOS no está disponible.",
   "error.app.secretStorageUnavailable": "El almacenamiento de secretos del sistema no está disponible.",
+  "error.app.sessionStorageLocked":
+    "Dani Dex no puede guardar tu sesión porque el almacenamiento seguro de este Mac está bloqueado. Inicia sesión en este Mac y vuelve a intentarlo.",
   "error.app.remoteIdentityUnavailable": "La identidad del host remoto no está disponible.",
   "error.app.iceServersMissing": "Remote Signal aún no ha proporcionado servidores ICE.",
   "error.app.finishLocalTest": "Termina la prueba local antes de cambiar de pantalla.",

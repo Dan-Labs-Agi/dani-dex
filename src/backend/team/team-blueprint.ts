@@ -5,6 +5,7 @@ import {
   BLUEPRINT_PROMPT_MAX,
   TEAM_BLUEPRINT_SCHEMA_VERSION,
   type TeamBlueprint,
+  type TeamBlueprintScheduleCadence,
 } from "@openbot/contracts/team-blueprint";
 import { TEAM_SHARED_RULES } from "@openbot/contracts/team-templates";
 
@@ -32,6 +33,9 @@ const textList = (value: unknown): value is string[] => Array.isArray(value) && 
  * Checks a template file. `knownSkills` is every skill slug in the launch catalog: a template may attach only those,
  * so no template can name a skill that does not exist.
  */
+const SCHEDULE_CADENCES: ReadonlySet<string> = new Set(["hourly", "daily", "weekdays", "weekly"]);
+const CLOCK_TIME = /^([01]\d|2[0-3]):[0-5]\d$/u;
+
 export function validateTeamBlueprint(value: unknown, knownSkills: ReadonlySet<string>): TeamBlueprintReport {
   const errors: string[] = [];
   const fail = (message: string) => void errors.push(message);
@@ -89,6 +93,24 @@ export function validateTeamBlueprint(value: unknown, knownSkills: ReadonlySet<s
       if (agent.access !== "workspace" && agent.access !== "full")
         fail(`Agent ${agent.key}: access must be workspace or full.`);
       if (typeof agent.computerUse !== "boolean") fail(`Agent ${agent.key}: computerUse must be true or false.`);
+      if (agent.schedule !== undefined) {
+        const schedule = isDynamicRecord(agent.schedule) ? agent.schedule : undefined;
+        const cadence = schedule ? String(schedule.cadence) : "";
+        if (!SCHEDULE_CADENCES.has(cadence))
+          fail(`Agent ${agent.key}: schedule.cadence must be one of ${[...SCHEDULE_CADENCES].join(", ")}.`);
+        else {
+          if (!text(schedule?.task)) fail(`Agent ${agent.key}: schedule.task must say what the agent does.`);
+          if (cadence === "hourly") {
+            if (schedule?.at !== undefined) fail(`Agent ${agent.key}: an hourly schedule takes no at time.`);
+          } else if (!text(schedule?.at) || !CLOCK_TIME.test(String(schedule?.at)))
+            fail(`Agent ${agent.key}: schedule.at must be a local time like 09:00.`);
+          const weekday = schedule?.weekday;
+          if (cadence === "weekly") {
+            if (typeof weekday !== "number" || !Number.isInteger(weekday) || weekday < 0 || weekday > 6)
+              fail(`Agent ${agent.key}: a weekly schedule needs weekday 0 to 6.`);
+          } else if (weekday !== undefined) fail(`Agent ${agent.key}: only a weekly schedule takes a weekday.`);
+        }
+      }
       if (!textList(agent.skills)) fail(`Agent ${agent.key}: skills must be a list of slugs.`);
       else
         for (const skill of agent.skills)
@@ -169,6 +191,15 @@ export interface TeamInstallPort {
     isolated: boolean;
   }): Promise<string>;
   post(channelId: string, leadAgentId: string, message: string): Promise<void>;
+  /** Gives a member the routine that runs its task on the cadence the blueprint gives it. */
+  schedule?(input: {
+    agentId: string;
+    name: string;
+    task: string;
+    cadence: TeamBlueprintScheduleCadence;
+    at?: string;
+    weekday?: number;
+  }): Promise<void>;
 }
 
 export interface InstalledTeam {
@@ -238,6 +269,16 @@ export async function installTeam(
         computerUse: agent.computerUse,
       });
       agentIds[agent.key] = id;
+      if (agent.schedule && port.schedule) {
+        await port.schedule({
+          agentId: id,
+          name: agent.name,
+          task: agent.schedule.task,
+          cadence: agent.schedule.cadence,
+          ...(agent.schedule.at === undefined ? {} : { at: agent.schedule.at }),
+          ...(agent.schedule.weekday === undefined ? {} : { weekday: agent.schedule.weekday }),
+        });
+      }
     }
     const lead = agentIds[template.channel.lead];
     if (lead === undefined) throw new Error("The channel lead was not created.");

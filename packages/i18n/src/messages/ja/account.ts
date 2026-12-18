@@ -68,6 +68,8 @@ export const messages = {
   "account.login.unavailableDescription": "Dani Dex は現在アカウントサービスに接続できません。",
   "account.login.signInDescription":
     "メールアドレスでサインイン、またはアカウントを作成できます。ワンタイムコードをお送りします。",
+  "account.login.secureStorageUnavailableDescription":
+    "この Mac のセキュアストレージがロックされているため、Dani Dex は保存されたサインインを開けませんでした。この Mac にサインインしてから、Dani Dex をもう一度開いてください。",
   "account.login.keyringChangedDescription":
     "システムのキーリングが前回のサインインを失いました。Dani Dex は今後、このコンピューター上の専用ファイルにサインインを保存します。もう一度サインインしてください。",
   "account.login.codeAccepted": "コードが承認されました。",

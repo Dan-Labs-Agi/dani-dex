@@ -8,6 +8,8 @@ export const messages = {
   "error.app.notReady": "Dani Dex nie jest gotowy.",
   "error.app.macSecureStorageUnavailable": "Bezpieczny magazyn macOS jest niedostępny.",
   "error.app.secretStorageUnavailable": "Systemowy magazyn sekretów jest niedostępny.",
+  "error.app.sessionStorageLocked":
+    "Dani Dex nie może zapisać logowania, ponieważ bezpieczny magazyn na tym Macu jest zablokowany. Zaloguj się na tego Maca i spróbuj ponownie.",
   "error.app.remoteIdentityUnavailable": "Tożsamość zdalnego hosta jest niedostępna.",
   "error.app.iceServersMissing": "Remote Signal nie dostarczył jeszcze serwerów ICE.",
   "error.app.finishLocalTest": "Zakończ test lokalny przed przełączeniem ekranów.",

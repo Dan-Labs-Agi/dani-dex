@@ -9,6 +9,9 @@ const PROVIDER_LOG_PREFIXES = [
   "provider-models",
   "acp-client",
   "agent-error",
+  // The agent installer decides whether Dani installs itself; its lines belong beside the provider
+  // state changes that trigger them, not on a stdout nobody reads in a packaged app.
+  "hermes-installer",
 ] as const;
 
 export function startProviderLog(logsDirectory: string): () => void {

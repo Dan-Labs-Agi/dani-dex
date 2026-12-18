@@ -8,6 +8,8 @@ export const messages = {
   "error.app.notReady": "Dani Dex hazır değil.",
   "error.app.macSecureStorageUnavailable": "macOS güvenli depolaması kullanılamıyor.",
   "error.app.secretStorageUnavailable": "Sistem gizli anahtar depolaması kullanılamıyor.",
+  "error.app.sessionStorageLocked":
+    "Bu Mac'teki güvenli depolama kilitli olduğu için Dani Dex oturum açmayı kaydedemiyor. Bu Mac'te oturum açın ve yeniden deneyin.",
   "error.app.remoteIdentityUnavailable": "Uzak ana makine kimliği kullanılamıyor.",
   "error.app.iceServersMissing": "Remote Signal henüz ICE sunucularını sağlamadı.",
   "error.app.finishLocalTest": "Ekranları değiştirmeden önce yerel testi bitirin.",
