@@ -16,6 +16,7 @@ import { FirstRunChoice, FirstRunTeam } from "./FirstRunChoice";
 import { FirstRunExistingServers, type FirstRunServer } from "./FirstRunExistingServers";
 import { FirstRunLaunch } from "./FirstRunLaunch";
 import { FirstRunPlanStep } from "./FirstRunPlanStep";
+import { FIRST_RUN_SAVE_BUDGET_MS, settleWithin } from "./first-run-save-deadline";
 import { firstRunTransition } from "./first-run-transition";
 import { OnboardingComputerVisual } from "./OnboardingComputerVisual";
 import { createOnboardingAvatarVariant, createOnboardingTeam, onboardingSessionSeed } from "./onboarding-avatars";
@@ -330,22 +331,29 @@ export function FirstRunFlow(props: FirstRunFlowProps) {
       current.finishWhenReady = false;
     });
     providers.setError("");
-    try {
-      await props.onSave(
-        provider,
-        providers.customSelected() ? providers.customModel() : null,
-        {
-          ...(path ? { path } : {}),
-          skipped: state.skipped,
-        },
-        state.selectedTeamId,
-      );
-    } catch (cause) {
-      providers.setError(errorMessage(cause, t("onboarding.error.finish")), cause);
-      setState((current) => {
-        current.saving = false;
-      });
-    }
+    const outcome = await settleWithin(
+      () =>
+        props.onSave(
+          provider,
+          providers.customSelected() ? providers.customModel() : null,
+          {
+            ...(path ? { path } : {}),
+            skipped: state.skipped,
+          },
+          state.selectedTeamId,
+        ),
+      FIRST_RUN_SAVE_BUDGET_MS,
+    );
+    if (outcome.status === "settled") return;
+    providers.setError(
+      outcome.status === "failed"
+        ? errorMessage(outcome.cause, t("onboarding.error.finish"))
+        : t("onboarding.error.finish"),
+      outcome.status === "failed" ? outcome.cause : new Error("First-run setup did not finish in time."),
+    );
+    setState((current) => {
+      current.saving = false;
+    });
   }
 
   const busy = () => state.saving || state.finishWhenReady;
