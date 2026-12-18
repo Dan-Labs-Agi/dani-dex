@@ -97,6 +97,7 @@ import {
   type RemoteInviteRecord,
   type RemoteMemberRecord,
 } from "./central-auth-records";
+import { startupRetryWanted } from "./startup-retry";
 
 interface CentralAuthEvents {
   changed: [state: CentralAuthState];
@@ -3130,8 +3131,10 @@ function errorMessage(error: unknown, fallback: string): string {
 }
 
 function isTransientStartupError(error: unknown): boolean {
-  if (error instanceof NetworkBlockedError) return false;
-  return !(error instanceof AuthApiError) || error.status >= 500;
+  return startupRetryWanted({
+    blocked: error instanceof NetworkBlockedError,
+    status: error instanceof AuthApiError ? error.status : null,
+  });
 }
 
 function restoreMobileConnectLink(value: unknown): StoredMobileConnectLink | null {
