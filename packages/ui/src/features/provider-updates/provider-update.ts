@@ -118,3 +118,27 @@ export function providerUpdatesToAnnounce(previous: ProviderUpdate[], next: Prov
       announced.get(update.provider) !== update.availableVersion,
   );
 }
+
+/**
+ * Whether an endpoint's address needs an API key at all.
+ *
+ * A server on this computer does not, so the picker must not tell someone to add one. Everything else is assumed to
+ * need one until it answers, which keeps the advice honest without pretending to know the service.
+ */
+export function endpointNeedsApiKey(baseUrl: string): boolean {
+  let host: string;
+  try {
+    host = new URL(baseUrl).hostname.toLowerCase();
+  } catch {
+    return true;
+  }
+  const bare = host.replace(/^\[|\]$/gu, "");
+  return !(
+    bare === "localhost" ||
+    bare === "::1" ||
+    bare === "0.0.0.0" ||
+    bare === "127.0.0.1" ||
+    bare.endsWith(".localhost") ||
+    /^127\.\d{1,3}\.\d{1,3}\.\d{1,3}$/u.test(bare)
+  );
+}
