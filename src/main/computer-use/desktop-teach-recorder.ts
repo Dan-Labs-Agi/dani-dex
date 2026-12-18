@@ -142,7 +142,6 @@ export class DesktopTeachRecorder {
   async #frontWindow(): Promise<FrontWindow | null> {
     const activeId = await this.#activeWindowId?.();
     const active = await this.#activeWindow?.();
-    if (activeId === null || active === null) return null;
     const payload = structured(await this.#call("list_windows", { on_screen_only: true }));
     if (!isDynamicRecord(payload) || !Array.isArray(payload.windows)) return null;
     const candidates: FrontWindow[] = [];
@@ -161,12 +160,17 @@ export class DesktopTeachRecorder {
         zIndex: typeof zIndex === "number" ? zIndex : null,
       });
     }
-    if (activeId !== undefined) return candidates.find((candidate) => candidate.windowId === activeId) ?? null;
-    if (active !== undefined) {
+    // A session that names the window the user is in has the best answer, and a window it names that
+    // the driver does not list is one this recording must not touch. A session that names nothing at
+    // all - KDE Wayland with its accessibility bridge off answers null on every poll - falls through
+    // to the stacking order below instead of recording no screens at all.
+    if (activeId !== undefined && activeId !== null)
+      return candidates.find((candidate) => candidate.windowId === activeId) ?? null;
+    if (active !== undefined && active !== null) {
       const matches = candidates.filter(
         (candidate) => candidate.pid === active.pid && (!active.title || candidate.title === active.title),
       );
-      return matches.length === 1 ? (matches[0] ?? null) : null;
+      if (matches.length === 1) return matches[0] ?? null;
     }
     const ordered = candidates.filter(
       (candidate): candidate is FrontWindow & { zIndex: number } => candidate.zIndex !== null,
