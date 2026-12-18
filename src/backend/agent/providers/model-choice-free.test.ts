@@ -21,4 +21,21 @@ describe("startingModel on the Dani harness", () => {
     const models = [model("google/gemma-4:free", "Gemma"), model("dani/auto", "Dani Auto")];
     expect(startingModel("dani", models, { provider: "dani", model: null })?.id).toBe("dani/auto");
   });
+
+  it("starts a hermes agent on the route's own free model, not a free model from the harness dump", () => {
+    // The managed harness lists its own catalogue, including Nous Portal models whose ids end in ":free".
+    // The managed route only serves the dani-* ids, so an agent started on "nous:...:free" cannot answer:
+    // every turn fails with model_resolution_failed and the person sees an empty reply.
+    const hermes = (id: string, name: string): AgentModelOption => ({ ...model(id, name), provider: "hermes" });
+    const models = [hermes("nous:upstage/solar-mini-4-5:free", "Solar Mini"), hermes("dani-free-auto", "Dani One")];
+    expect(startingModel("hermes", models, { provider: "hermes", model: null })?.id).toBe("dani-free-auto");
+  });
+
+  it("keeps a harness free model when the route serves none of its own", () => {
+    const hermes = (id: string, name: string): AgentModelOption => ({ ...model(id, name), provider: "hermes" });
+    const models = [hermes("nous:upstage/solar-mini-4-5:free", "Solar Mini")];
+    expect(startingModel("hermes", models, { provider: "hermes", model: null })?.id).toBe(
+      "nous:upstage/solar-mini-4-5:free",
+    );
+  });
 });
