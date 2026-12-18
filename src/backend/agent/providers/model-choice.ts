@@ -3,11 +3,21 @@ import { developmentStartingModel } from "@openbot/contracts/development-default
 import type { AgentModelId, AgentModelOption, AgentProviderStatus, CreateAgentInput } from "@openbot/contracts/ipc";
 import { defaultProviderModel, isFreeModel, PICKER_PROVIDERS } from "@openbot/contracts/ipc";
 import { sourceText } from "@openbot/i18n/source";
+import { createOpenBotLogger } from "@openbot/logging";
 import type { AgentProvider } from "../../providers/agent-client";
 import { DEFAULT_AGENT_PROVIDER } from "../../stores/agent-store";
 import { providerLabel } from "../conversation/thread-items";
 import { AgentSettingsRefused } from "../profiles/agent-settings-refused";
 import { providerCanRun, providerNotReadyText } from "./model-tools";
+
+const logger = createOpenBotLogger("model-choice");
+
+/**
+ * The ids the app's own hosted route serves. The managed harness lists its whole catalogue beside them, and a
+ * free model from that catalogue ("nous:upstage/solar-mini-4-5:free") cannot be served by the route: the turn
+ * dies with model_resolution_failed and the person sees their message with no reply under it.
+ */
+const ROUTE_MODEL = /(?:^|:)dani-(?:auto|free)(?:-|$)/u;
 
 export interface ProviderPreference {
   provider: AgentProvider;
@@ -26,11 +36,9 @@ export function startingModel(
 ): AgentModelOption | null {
   const listed = (id: AgentModelId) => models.find((model) => model.provider === provider && model.id === id);
   const chosen = preference.model !== null && provider === preference.provider ? listed(preference.model) : null;
-  // Dani's own harness lists every provider's models: never start on one of those, start on a free one.
-  const free =
-    provider === "dani" || provider === "hermes"
-      ? models.find((model) => model.provider === provider && isFreeModel(model))
-      : undefined;
+  // Dani's own harness lists every provider's models: never start on one of those, start on a free one. When the
+  // route serves a free model of its own, that one answers; a free model from the harness catalogue does not.
+  const free = provider === "dani" || provider === "hermes" ? freeStartingModel(provider, models) : undefined;
   return (
     chosen ??
     listed(defaultProviderModel(provider)) ??
@@ -38,6 +46,20 @@ export function startingModel(
     models.find((model) => model.provider === provider) ??
     null
   );
+}
+
+function freeStartingModel(provider: AgentProvider, models: AgentModelOption[]): AgentModelOption | undefined {
+  const free = models.filter((model) => model.provider === provider && isFreeModel(model));
+  const served = free.find((model) => ROUTE_MODEL.test(model.id));
+  if (!served) return free[0];
+  if (free[0] !== served) {
+    logger.info("Starting on the route's own free model, not a harness free model the route cannot serve.", {
+      provider,
+      skipped: free[0]?.id ?? null,
+      chosen: served.id,
+    });
+  }
+  return served;
 }
 
 export function modelUnavailableError(

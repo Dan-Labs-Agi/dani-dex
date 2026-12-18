@@ -142,6 +142,7 @@ import {
   mcpProviderFailureKind,
 } from "./provider-diagnostics";
 import { isProviderTimeout, providerFailureStatus, setProviderStatus, updateProviderStatus } from "./provider-status";
+import { isUnusableProviderCli } from "./unusable-provider-cli";
 
 const logger = createOpenBotLogger("provider-runtime");
 const stderrLogger = createOpenBotLogger("provider-stderr");
@@ -4517,6 +4518,16 @@ export class ProviderRuntime implements ProviderPort {
 
   #emitProviderError(provider: AgentProvider, kind: string, error: unknown, agentId?: string): void {
     this.#recordProviderError(provider, error);
+    // A CLI that is on the machine but cannot be used is not the person's mistake and not a failure of this app: the
+    // app carries on with another provider. A red toast on a first launch reads as "broken" when nothing is broken.
+    if (kind === "start_failed" && isUnusableProviderCli(error)) {
+      logger.warn("A provider CLI on this machine cannot be used; carrying on without it.", {
+        provider,
+        message: error instanceof Error ? error.message : String(error),
+      });
+      this.#setStatus({});
+      return;
+    }
     let context: FailureContext | undefined;
     if (kind === "exited") {
       const cause = classifyFailure(error);
