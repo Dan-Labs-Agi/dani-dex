@@ -155,6 +155,21 @@ export function x11OverlaysShow(): boolean {
   return usesX11Windows() && !onNiriDesktop(process.env);
 }
 
+/**
+ * The window kind for the island itself.
+ *
+ * The island is a window on the person's screen, not a server feature, so it does not depend on whether this instance
+ * also serves. A server with no display still gets null, because there is nothing to float above.
+ */
+export function islandWindowKind(
+  platform: NodeJS.Platform = process.platform,
+  overlaysShow: () => boolean = x11OverlaysShow,
+): "panel" | "tool" | "x11" | null {
+  if (platform === "darwin") return "panel";
+  if (platform === "win32") return "tool";
+  return overlaysShow() ? "x11" : null;
+}
+
 export function aboveAppsWindowKind(server: boolean): "panel" | "tool" | "x11" | null {
   if (server) return null;
   if (process.platform === "darwin") return "panel";

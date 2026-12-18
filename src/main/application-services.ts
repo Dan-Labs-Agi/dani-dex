@@ -315,6 +315,7 @@ import { LinkAccountStore } from "./link-account-store";
 import { relaunchApp } from "./linux-appimage-relaunch";
 import {
   aboveAppsWindowKind,
+  islandWindowKind,
   ozonePlatformArguments,
   setAboveAppsXWayland,
   x11OverlaysShow,
@@ -834,15 +835,18 @@ export async function createApplicationServices({
   let criticalActionTargets: { agents: AgentService; host: HostService; remoteServers: RemoteServerManager } | null =
     null;
   const windowKind = aboveAppsWindowKind(Boolean(hostedServer || serverModeEnvironment || localServerChild));
+  const islandKind = islandWindowKind();
   const language = new LanguageService({
     path: join(app.getPath("userData"), LANGUAGE_PREFERENCE_FILE),
     systemLocale: app.getLocale(),
   });
   const pointerForwarding =
-    windowKind === "tool" ? new PointerForwardingGate(() => screen.getCursorScreenPoint()) : null;
-  const topmost = windowKind === "tool" ? new WindowsTopmostKeeper() : null;
+    windowKind === "tool" || islandKind === "tool"
+      ? new PointerForwardingGate(() => screen.getCursorScreenPoint())
+      : null;
+  const topmost = windowKind === "tool" || islandKind === "tool" ? new WindowsTopmostKeeper() : null;
   const dynamicIsland = new DynamicIslandWindowController({
-    windowKind,
+    windowKind: islandKind,
     preferencePath: join(app.getPath("userData"), DYNAMIC_ISLAND_PREFERENCE_FILE),
     ...(process.env.ELECTRON_RENDERER_URL
       ? { defaultPreference: { ...DEFAULT_DYNAMIC_ISLAND_PREFERENCE, enabled: false } }
