@@ -90,3 +90,29 @@ These results are development measurements; keep separate tasks for validation b
 a general gain. The loop does not change the desktop or gateway harness.
 
 Run the adapter and RSI checks with `python3 -B -m unittest discover -s scripts -p 'osworld*_test.py'`.
+
+## Keep the improvement record
+
+`--sim PATH` gives the loop a self-improvement record (arXiv 2611.18856). It is a JSON file that
+holds one entry per harness problem, and under it every change tried against that problem with the
+rationale, the failure counts it was meant to remove, the score the evaluation measured, and the
+model, tasks and step cap it was measured on.
+
+```sh
+/path/to/OSWorld/.venv/bin/python -B scripts/osworld_rsi.py \
+  --osworld /path/to/OSWorld --model 1 --max-steps 8 --sim .openbot-build/sim.json \
+  --output .openbot-build/osworld-rsi-02
+```
+
+With `--sim`, the same change is not measured twice: an overlay already measured without a gain under
+the same model, tasks and step cap is held back, the loop tries the next change the failure counts
+call for, and it reports `no_untried_change` when every applicable change was already measured. Only
+the identical change is held back. A different change for the same problem is still proposed: three of
+the loop's rules address the invalid-action problem with three different changes, and holding the
+problem back after the first of them measured no gain would also hold back the other two. The same
+change under a different model or task set is a new attempt, so the record still carries across a
+model swap.
+
+The record is separate from the overlay and does not use its 8192-byte budget. `ledger.json` gains a
+`sim` section that names the record, how many entries and attempts it holds, which changes were
+skipped in this setting, and which problems already have measured evidence here.
