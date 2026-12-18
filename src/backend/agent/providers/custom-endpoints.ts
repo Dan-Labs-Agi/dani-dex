@@ -44,7 +44,7 @@ export interface CustomEndpointsHooks {
   preference(): ProviderPreference;
 }
 
-interface SavedEndpoint {
+export interface SavedEndpoint {
   readonly harness: CustomProviderHarness;
   readonly modelIds: readonly string[];
 }
@@ -65,6 +65,35 @@ export interface CustomEndpointsOptions {
   conversation: ConversationRuntime;
   providers: ProviderRuntime;
   hooks: CustomEndpointsHooks;
+}
+
+/**
+ * The models an added endpoint offers that the picker must not show.
+ *
+ * An endpoint that records no model ids of its own shows everything it lists: that is the shape of an endpoint added
+ * from discovery, and hiding its models left a local server showing none of the models it had just been found with.
+ * Only an endpoint that saved a chosen set hides the models outside that set, and never one that is in use.
+ */
+export function hiddenEndpointModels(
+  listed: readonly AgentModelOption[],
+  endpoints: ReadonlyMap<string, SavedEndpoint>,
+  inUse: () => ReadonlySet<string>,
+): ReadonlySet<AgentModelOption> {
+  const hidden = new Set<AgentModelOption>();
+  let used: ReadonlySet<string> | undefined;
+  for (const option of listed) {
+    if (!isCustomProviderHarness(option.provider)) continue;
+    const separator = option.id.indexOf("/");
+    if (separator <= 0) continue;
+    const endpointId = option.id.slice(0, separator);
+    const endpoint = endpoints.get(endpointId);
+    if (endpoint?.harness !== option.provider) continue;
+    if (endpoint.modelIds.length === 0) continue;
+    if (savesModel(listedModelIds(endpointId, endpoint.harness, endpoint.modelIds), option.id)) continue;
+    used ??= inUse();
+    if (!used.has(choiceKey(option.provider, option.id))) hidden.add(option);
+  }
+  return hidden;
 }
 
 export class CustomEndpoints {
@@ -97,22 +126,9 @@ export class CustomEndpoints {
   }
 
   #addedEndpointModels(listed: readonly AgentModelOption[]): ReadonlySet<AgentModelOption> {
-    const added = new Set<AgentModelOption>();
     const endpoints = this.#hooks.savedEndpoints();
-    if (endpoints.size === 0) return added;
-    let inUse: ReadonlySet<string> | undefined;
-    for (const option of listed) {
-      if (!isCustomProviderHarness(option.provider)) continue;
-      const separator = option.id.indexOf("/");
-      if (separator <= 0) continue;
-      const endpointId = option.id.slice(0, separator);
-      const endpoint = endpoints.get(endpointId);
-      if (endpoint?.harness !== option.provider) continue;
-      if (savesModel(listedModelIds(endpointId, endpoint.harness, endpoint.modelIds), option.id)) continue;
-      inUse ??= this.#modelsInUse();
-      if (!inUse.has(choiceKey(option.provider, option.id))) added.add(option);
-    }
-    return added;
+    if (endpoints.size === 0) return new Set();
+    return hiddenEndpointModels(listed, endpoints, () => this.#modelsInUse());
   }
 
   #modelsInUse(): ReadonlySet<string> {
