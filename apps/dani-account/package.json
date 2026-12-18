@@ -4,8 +4,10 @@
   "version": "0.1.0",
   "scripts": {
     "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.test.json",
-    "deploy": "wrangler deploy",
-    "migrate": "wrangler d1 migrations apply dani-account --remote"
+    "deploy": "bun scripts/deploy.ts",
+    "migrate": "wrangler d1 migrations apply dani-account --remote",
+    "deploy:raw": "wrangler deploy",
+    "migrate:check": "bun scripts/deploy.ts --check"
   },
   "devDependencies": {
     "wrangler": "catalog:",
