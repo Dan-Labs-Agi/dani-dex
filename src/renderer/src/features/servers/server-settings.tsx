@@ -24,6 +24,7 @@ import {
   serverRotatesHostKey,
   serverSupportsCapability,
 } from "./server-capabilities";
+import { memberReadPlan } from "./server-member-read";
 import { useServers } from "./servers-context";
 import { serverAdminPort, serversPort } from "./servers-port";
 
@@ -122,10 +123,11 @@ const ServerSettings = createSimpleContext({
         const canManage = server.kind === "local" ? hostStatus().configured : serverRoleCanAdminister(server);
         const canUseNetwork = server.kind === "local" || server.state === "online";
         const admin = serverAdminPort(server);
+        const plan = memberReadPlan({ canReachHost: canUseNetwork, canManage });
         const [presence, members, invites] = await Promise.all([
           admin.getPresence(),
-          canManage && canUseNetwork ? admin.listMembers() : Promise.resolve(null),
-          canManage && canUseNetwork ? admin.listInvites() : Promise.resolve([]),
+          plan.readMembers ? admin.listMembers().catch(() => null) : Promise.resolve(null),
+          plan.readInvites ? admin.listInvites() : Promise.resolve([]),
         ]);
         if (request !== serverSettingsRequest || serverSettingsTargetId() !== serverId) return;
         const presenceById = new Map(presence.members.map((member) => [member.id, member]));
