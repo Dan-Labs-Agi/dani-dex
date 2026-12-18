@@ -139,6 +139,7 @@ export function endpointNeedsApiKey(baseUrl: string): boolean {
     bare === "0.0.0.0" ||
     bare === "127.0.0.1" ||
     bare.endsWith(".localhost") ||
+    !bare.includes(".") ||
     /^127\.\d{1,3}\.\d{1,3}\.\d{1,3}$/u.test(bare)
   );
 }

@@ -740,10 +740,14 @@ export function ProviderModelPicker(props: ProviderModelPickerProps) {
                 };
                 const searching = () => search().trim() !== "";
                 const older = createMemo(() =>
-                  models().filter((model) => model.listing === "older" && model !== selected()),
+                  models().filter(
+                    (model) => (model.listing === "older" || model.listing === "kept") && model !== selected(),
+                  ),
                 );
                 const main = createMemo(() =>
-                  models().filter((model) => model.listing !== "older" || model === selected()),
+                  models().filter(
+                    (model) => (model.listing !== "older" && model.listing !== "kept") || model === selected(),
+                  ),
                 );
                 const folds = () => !searching() && older().length > 0 && main().length > 0;
                 const groups = createMemo(() => groupPickerModels(folds() ? main() : models(), search()));

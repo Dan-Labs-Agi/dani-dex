@@ -556,7 +556,7 @@ interface ProviderModelCatalog {
   modelName?(id: string): string | null;
   modelFields?(
     model: ModelListResponse["data"][number],
-  ): Pick<AgentModelOption, "fastServiceTier" | "ultrafastServiceTier" | "steersTurns">;
+  ): Pick<AgentModelOption, "fastServiceTier" | "ultrafastServiceTier" | "steersTurns" | "listing">;
   fallback?(previous: AgentModelOption[]): AgentModelOption[];
   source?(
     client: AgentClient,
@@ -566,6 +566,14 @@ interface ProviderModelCatalog {
 
 function steeringFields(model: ModelListResponse["data"][number]): Pick<AgentModelOption, "steersTurns"> {
   return model.steersTurns ? { steersTurns: true } : {};
+}
+
+/**
+ * Model 2 is no longer offered to a new agent. An agent already on it keeps working: its id still routes through the
+ * proxy, and the picker shows it only as that agent's current model, so nothing is moved off it.
+ */
+export function daniModelFields(model: { model?: string }): Pick<AgentModelOption, "listing"> {
+  return model.model === "dani-auto-cloud" ? { listing: "kept" } : {};
 }
 
 export interface BuiltInProviderDriver {
@@ -1588,6 +1596,7 @@ export const BUILT_IN_PROVIDER_DRIVERS: readonly BuiltInProviderDriver[] = [
   {
     id: "dani",
     signIn: { kind: "external" },
+    catalog: { modelFields: daniModelFields },
     resolveCli: () => resolveHermesCli(),
     createClient: (cli, timeout, context, confinement) =>
       new AcpAgentClient(cli, timeout, {
