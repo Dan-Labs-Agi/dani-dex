@@ -45,6 +45,7 @@ import { createOpenBotLogger, type LogValue, redactText, toLogValue } from "@ope
 import { Deferred, Effect, Exit, Fiber, Result, Scope, Stream } from "effect";
 import lockValue from "../../../native-runtime.lock.json";
 import { type AgentRuntimeLock, parseAgentRuntimeLock } from "../../../scripts/build/agent-runtime-lock";
+import { quietUnusableRuntime } from "../../backend/agent/providers/unusable-provider-cli";
 import { runCauseEffect } from "../../backend/effect-boundary";
 import { sha256File } from "../../backend/files/file-hash";
 import { type McpToolRuntimes, NO_MCP_TOOL_RUNTIMES } from "../../backend/mcp/mcp-provider-shapes";
@@ -1299,7 +1300,7 @@ export class ProviderRuntimeManager extends EventEmitter<ProviderRuntimeManagerE
     const runtime = spec.runtime;
     return Effect.sync(() => {
       if (this.#cancelled.has(runtime)) return;
-      if (this.#stopping && isAbortError(error)) return;
+      if ((this.#stopping && isAbortError(error)) || quietUnusableRuntime(runtime, spec.version, error)) return;
       if (!isAbortError(error))
         logger.warn("Provider runtime update failed.", {
           runtime,
