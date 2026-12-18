@@ -17,7 +17,7 @@ const logger = createOpenBotLogger("model-choice");
  * free model from that catalogue ("nous:upstage/solar-mini-4-5:free") cannot be served by the route: the turn
  * dies with model_resolution_failed and the person sees their message with no reply under it.
  */
-const ROUTE_MODEL = /^dani-(?:auto|free)(?:-|$)/u;
+const ROUTE_MODEL = /(?:^|:)dani-(?:auto|free)(?:-|$)/u;
 
 export interface ProviderPreference {
   provider: AgentProvider;
