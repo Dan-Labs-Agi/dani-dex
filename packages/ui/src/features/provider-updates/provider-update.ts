@@ -30,12 +30,20 @@ export function providerUpdateAvailable(runtime: ProviderRuntimeStatus, availabl
   );
 }
 
+/**
+ * What the person sees instead of a provider or CLI name. No provider name, CLI name or version number is ever
+ * visible in the interface, in an error, or in a log a person reads: the update belongs to Dani, and that is all the
+ * screen says.
+ */
+const BRAND_COMPONENT = "Dani";
+
 export function presentProviderUpdate(
   update: ProviderUpdate,
   text: UpdateText = currentText(),
 ): ProviderUpdatePresentation {
   const { t } = text;
-  const { name, runtime, availableVersion } = update;
+  const name = BRAND_COMPONENT;
+  const { runtime, availableVersion } = update;
   const updatable = providerUpdateAvailable(runtime, availableVersion);
   const busy = update.checking === true || runtime.phase === "downloading" || runtime.phase === "finishing";
   const waiting = runtime.phase === "downloading" && runtime.message !== null;
@@ -80,7 +88,8 @@ function updateDetail(update: ProviderUpdate, updatable: boolean, text: UpdateTe
   if (update.install) return installDetail(update, text);
   if (runtime.phase === "downloading" && runtime.message !== null)
     return text.errorMessage(runtime.message, versionTransition(runtime.version, availableVersion, text));
-  if (updatable || runtime.phase === "downloading") return versionTransition(runtime.version, availableVersion, text);
+  // No version numbers on screen: the update is Dani's own business.
+  if (updatable || runtime.phase === "downloading") return "";
   if (runtime.phase === "finishing") return text.t("update.provider.settingUp");
   if (runtime.phase === "download-error")
     return text.errorMessage(runtime.message, text.t("update.provider.failedRetry"));
