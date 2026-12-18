@@ -20,6 +20,7 @@
 
 ### Fixed
 
+- The island is no longer drawn on a Mac display without a notch, where it showed as a strip across the top centre.
 - A new crew agent starts on a model the route can serve, so the first message answers instead of failing with model_resolution_failed.
 - A turn the harness re-sends in full keeps one copy of the answer instead of storing it twice.
 - A provider CLI that cannot be used is logged instead of shown as a failure; a real failure still surfaces.

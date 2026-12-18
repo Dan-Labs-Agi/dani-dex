@@ -56,7 +56,7 @@ import type { RemoteWorkflowError } from "../remote-service-effects";
 import { sendToRenderer } from "../renderer-ipc";
 import { isTrustedRendererUrl } from "../trusted-renderer";
 import type { UpdateService } from "../updates/update-service";
-import { dynamicIslandNotchSizeForDisplay } from "./dynamic-island-window";
+import { dynamicIslandDisplayMode, dynamicIslandNotchSizeForDisplay } from "./dynamic-island-window";
 import {
   clampMinimumSize,
   createMainWindowBoundsRecorder,
@@ -1022,8 +1022,7 @@ export function loadAgentDockRenderer(window: BrowserWindow): Promise<void> {
 }
 
 export function loadDynamicIslandRenderer(window: BrowserWindow, display: Display, variant: AppVariant): Promise<void> {
-  const notchDisplay = process.platform !== "linux";
-  const displayMode = notchDisplay && display.internal ? "notch" : "island";
+  const displayMode = dynamicIslandDisplayMode(display, process.platform);
   const developmentUrl = process.env.ELECTRON_RENDERER_URL;
   const url = helperRendererUrl(developmentUrl);
   url.searchParams.set("surface", "dynamic-island");

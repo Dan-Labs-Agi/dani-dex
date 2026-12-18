@@ -375,11 +375,13 @@ export class DynamicIslandWindowController {
 
     const allDisplays = this.#options.getDisplays();
     const builtInDisplays = allDisplays.filter((display) => display.internal);
-    const displays = this.#preference.additionalDisplaysEnabled
-      ? allDisplays
-      : builtInDisplays.length > 0
-        ? builtInDisplays
-        : [this.#options.getPrimaryDisplay()];
+    const displays = (
+      this.#preference.additionalDisplaysEnabled
+        ? allDisplays
+        : builtInDisplays.length > 0
+          ? builtInDisplays
+          : [this.#options.getPrimaryDisplay()]
+    ).filter((display) => dynamicIslandWindowAllowed(display, this.#options.windowKind));
     const displayIds = new Set(displays.map((display) => display.id));
     for (const [displayId, window] of this.#windows) {
       if (displayIds.has(displayId) && !window.isDestroyed()) continue;
@@ -541,6 +543,30 @@ export class DynamicIslandWindowController {
       if (!window.isDestroyed()) window.destroy();
     }
   }
+}
+
+/**
+ * Which island the renderer should draw for this display. A display without a notch gets the floating
+ * island, never the notch strip: on a Mac display that has no notch the strip drew a visible band
+ * across the top centre of the screen.
+ */
+/**
+ * Whether a display gets an island window at all. A Mac display without a notch gets none: keeping the
+ * window and switching the renderer to island mode still painted a strip across the top centre of the
+ * screen, so the window must not be created.
+ */
+export function dynamicIslandWindowAllowed(
+  display: Parameters<typeof dynamicIslandNotchSizeForDisplay>[0],
+  windowKind: string | null,
+): boolean {
+  return windowKind !== "panel" || dynamicIslandNotchSizeForDisplay(display, "darwin") !== undefined;
+}
+
+export function dynamicIslandDisplayMode(
+  display: Parameters<typeof dynamicIslandNotchSizeForDisplay>[0],
+  platform: NodeJS.Platform,
+): "notch" | "island" {
+  return dynamicIslandNotchSizeForDisplay(display, platform) ? "notch" : "island";
 }
 
 export function dynamicIslandNotchSizeForDisplay(
