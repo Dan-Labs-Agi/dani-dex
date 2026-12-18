@@ -98,10 +98,11 @@ describe("free route endpoint", () => {
     });
   });
 
-  it("leaves an existing dani-free alone and still seeds the cloud one", async () => {
+  it("leaves an existing dani-free alone and seeds nothing else", async () => {
+    // Dani Two is not offered to a new install any more, so a profile that has Dani One gains nothing.
     const store = fakeStore([summary({ id: "dani-free" })]);
-    expect(await Effect.runPromise(seedFreeRouteEndpoint(store, "auto", {}))).toBe(true);
-    expect(store.saved.map((entry) => entry.id)).toEqual(["dani-free-cloud"]);
+    expect(await Effect.runPromise(seedFreeRouteEndpoint(store, "auto", {}))).toBe(false);
+    expect(store.saved).toEqual([]);
   });
 
   it("seeds nothing when both endpoints exist", async () => {
@@ -110,14 +111,15 @@ describe("free route endpoint", () => {
     expect(store.saved).toEqual([]);
   });
 
-  it("gives every endpoint its own id and every route its own model id", async () => {
+  it("seeds one endpoint, on its own id and with its own model id", async () => {
     const store = fakeStore();
     await Effect.runPromise(seedFreeRouteEndpoint(store, "auto", {}));
     const endpointIds = store.saved.map((entry) => entry.id);
     const modelIds = store.saved.flatMap((entry) => entry.models.map((model) => model.id));
     expect(new Set(endpointIds).size).toBe(endpointIds.length);
     expect(new Set(modelIds).size).toBe(modelIds.length);
-    expect(modelIds).toEqual(["dani-free-auto", "dani-auto-cloud"]);
+    expect(endpointIds).toEqual(["dani-free"]);
+    expect(modelIds).toEqual(["dani-free-auto"]);
   });
 
   it("moves a stored cloud model onto its own id and leaves the local one alone", async () => {
@@ -163,7 +165,7 @@ describe("free route endpoint", () => {
     }
   });
 
-  it("an install seeded with the old Dani One only ends up with both rows and the new names", async () => {
+  it("an install seeded with the old Dani One only keeps that row, renamed", async () => {
     const store = liveStore([OLD_ONE]);
     expect(await Effect.runPromise(seedFreeRouteEndpoint(store, "auto", {}))).toBe(true);
     expect(
@@ -171,12 +173,12 @@ describe("free route endpoint", () => {
         .list()
         .map((row) => row.id)
         .sort(),
-    ).toEqual(["dani-free", "dani-free-cloud"]);
+    ).toEqual(["dani-free"]);
     const names = store
       .list()
       .map((row) => `${row.name}/${row.models[0]?.name}`)
       .sort();
-    expect(names).toEqual(["Dani One/Dani One", "Dani Two/Dani Two"]);
+    expect(names).toEqual(["Dani One/Dani One"]);
   });
 
   it("rewrites a stored agent selection that carries a legacy model id", () => {

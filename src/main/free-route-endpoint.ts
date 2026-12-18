@@ -58,6 +58,46 @@ export function freeRouteCloudEndpoint(env: NodeJS.ProcessEnv = process.env): Sa
   };
 }
 
+interface PrunableStore extends EndpointSaver {
+  remove?(id: string): Effect.Effect<CustomProviderSummary[], unknown>;
+}
+
+/** Whether an entry is still exactly what this app seeded for Dani Two, and so still ours to remove. */
+function isSeededCloudEndpoint(entry: CustomProviderSummary, env: NodeJS.ProcessEnv): boolean {
+  const seeded = freeRouteCloudEndpoint(env);
+  const model = entry.models[0];
+  return (
+    entry.name === seeded.name &&
+    entry.baseUrl === seeded.baseUrl &&
+    entry.models.length === 1 &&
+    model?.id === FREE_ROUTE_CLOUD_MODEL_ID &&
+    model?.name === seeded.models[0]?.name
+  );
+}
+
+/**
+ * Removes the Dani Two endpoint once nothing uses it.
+ *
+ * The entry is ours, not the person's, and left alone it would keep offering Model 2 for ever. It goes only when no
+ * agent references dani-auto-cloud and it still looks exactly as seeded, so an edited entry, a user-made one, or one an
+ * agent is on is never touched.
+ */
+export function pruneUnusedCloudEndpoint(
+  store: PrunableStore,
+  usesCloud: () => boolean,
+  env: NodeJS.ProcessEnv = process.env,
+): Effect.Effect<{ removed: boolean; name: string | null }, { readonly cause: unknown }> {
+  const remove = store.remove?.bind(store);
+  return Effect.suspend(() => {
+    const entry = store.list().find((row) => row.id === FREE_ROUTE_CLOUD_ENDPOINT_ID);
+    if (!entry || !remove || usesCloud() || !isSeededCloudEndpoint(entry, env))
+      return Effect.succeed<{ removed: boolean; name: string | null }>({ removed: false, name: null });
+    return remove(FREE_ROUTE_CLOUD_ENDPOINT_ID).pipe(
+      Effect.as<{ removed: boolean; name: string | null }>({ removed: true, name: entry.name }),
+    );
+  }).pipe(Effect.mapError((cause) => ({ cause })));
+}
+
 interface EndpointSaver {
   list(): CustomProviderSummary[];
   save(input: SaveCustomProviderInput): Effect.Effect<CustomProviderSummary[], unknown>;
@@ -126,8 +166,12 @@ function migrateFreeRouteNames(
 }
 
 /**
- * Seeds the free route endpoints that are missing, then renames old default names. Each id is checked on its own, so a
- * profile that only has Dani One gains Dani Two. An entry the user edited or removed-and-readded is left alone.
+ * Seeds the free route endpoint that is missing, then renames old default names. An entry the user edited or
+ * removed-and-readded is left alone.
+ *
+ * Dani Two is no longer seeded. It was a second choice on the same proxy, and it is not offered to a new agent. An
+ * install that already has the endpoint keeps it, and an agent already on dani-auto-cloud keeps dialling it, so nothing
+ * is moved off that model.
  */
 export function seedFreeRouteEndpoint(
   store: EndpointSaver,
@@ -138,13 +182,9 @@ export function seedFreeRouteEndpoint(
   const local = has(FREE_ROUTE_ENDPOINT_ID)
     ? Effect.succeed(false)
     : store.save(freeRouteEndpoint(source, env)).pipe(Effect.as(true));
-  const cloud = has(FREE_ROUTE_CLOUD_ENDPOINT_ID)
-    ? Effect.succeed(false)
-    : store.save(freeRouteCloudEndpoint(env)).pipe(Effect.as(true));
   return Effect.gen(function* () {
-    const a = yield* local;
-    const b = yield* cloud;
-    const c = yield* migrateFreeRouteNames(store, env);
-    return a || b || c;
+    const seeded = yield* local;
+    const renamed = yield* migrateFreeRouteNames(store, env);
+    return seeded || renamed;
   }).pipe(Effect.mapError((cause) => ({ cause })));
 }

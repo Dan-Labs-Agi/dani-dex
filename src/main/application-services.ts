@@ -247,7 +247,7 @@ import {
 import { feedbackFacts, feedbackSender } from "./feedback";
 import { AttachmentPreviews } from "./files/attachment-previews";
 import { InstanceTransferService } from "./files/instance-transfer-service";
-import { freeRouteUrl, seedFreeRouteEndpoint } from "./free-route-endpoint";
+import { freeRouteUrl, pruneUnusedCloudEndpoint, seedFreeRouteEndpoint } from "./free-route-endpoint";
 import { githubAppConfig } from "./github-connector-config";
 import { GitHubConnectorService } from "./github-connector-service";
 import { GitHubConnectorStore } from "./github-connector-store";
@@ -1522,6 +1522,23 @@ export async function createApplicationServices({
   await runCauseEffect(seedFreeRouteEndpoint(customProviders)).catch((error) =>
     logger.warn("dani-dex could not seed the free route endpoint.", { error: String(error) }),
   );
+  // Dani Two is ours, not the person's. Left behind with nothing using it, it would keep offering Model 2 for ever.
+  const prunedCloud = await runCauseEffect(
+    pruneUnusedCloudEndpoint(customProviders, () =>
+      store
+        .list()
+        .some((agent) =>
+          [agent.model, agent.pendingRuntime?.model, agent.usageLimitReturn?.model]
+            .concat((agent.backupModels?.order ?? []).map((choice) => choice.model))
+            .includes("dani-auto-cloud"),
+        ),
+    ),
+  ).catch((error: unknown) => {
+    logger.warn("dani-dex could not remove the unused Dani Two endpoint.", { error: String(error) });
+    return null;
+  });
+  if (prunedCloud?.removed)
+    logger.info("Removed the Dani Two endpoint because no agent uses it.", { endpoint: prunedCloud.name });
   const providerDetectionSettings = new ProviderDetectionSettingsStore(
     join(app.getPath("userData"), PROVIDER_DETECTION_SETTINGS_FILE),
   );
