@@ -20,6 +20,10 @@
 
 ### Fixed
 
+- A new crew agent starts on a model the route can serve, so the first message answers instead of failing with model_resolution_failed.
+- A turn the harness re-sends in full keeps one copy of the answer instead of storing it twice.
+- A provider CLI that cannot be used is logged instead of shown as a failure; a real failure still surfaces.
+- An update notice names nothing but Dani, with no provider name and no version.
 - A message sent into a running turn is answered in that turn instead of being dropped.
 - A busy model route retries and falls back to the other pool, and a route answer for a caller that has left is logged rather than lost.
 - An installer stage whose process is gone no longer waits forever, and a running stage counts as busy so a reload cannot kill it.
