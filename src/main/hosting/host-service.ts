@@ -48,7 +48,6 @@ import {
   conversationMessageSender,
   DEFAULT_REMOTE_CONTROL_POLICY,
   graphAgentIds,
-  isAvatarColor,
   type ServerAuditName,
   SIGNED_OUT_CHANNEL_MEMBER_ID,
   type WorkflowGraph,
@@ -114,6 +113,7 @@ import type { RemoteDirectoryMember, TeamIdentity, TeamStore } from "../team-sto
 import type { TeamWebRtcBridge } from "../team-webrtc-bridge";
 import { TeamWebRtcHostGateway } from "../team-webrtc-host-gateway";
 import { windowsSessionDisconnected } from "../windows-session-state";
+import * as directory from "./member-directory-source";
 
 export const DEVELOPMENT_REMOTE_CLIENT_USERNAME = "openbot-dev-client";
 
@@ -1323,25 +1323,22 @@ export class HostService extends EventEmitter<HostEvents> {
 
   readonly listMembers = Effect.fn("HostService.listMembers")(
     function* (this: HostService) {
-      const hostId = this.#options.store.getIdentity()?.serverId;
-      if (hostId && this.#usesAccountDirectory() && this.#options.listRemoteMembers) {
+      const hostId = this.#options.store.getIdentity()?.serverId ?? null;
+      const source = directory.memberDirectorySource({
+        hostId,
+        usesAccountDirectory: this.#usesAccountDirectory(),
+        hasRemoteList: this.#options.listRemoteMembers !== undefined,
+      });
+      directory.warnAccountWithoutHostId(source, (message) => logger.warn(message));
+      if (source === "account" && hostId) {
         const list = this.#options.listRemoteMembers;
+        if (!list) return this.#options.store.listMembers();
 
         const members = yield* list(hostId);
         if (!this.#isActiveHost(hostId)) return this.#options.store.listMembers();
         yield* this.#syncRemoteDirectory(hostId, members);
         if (!this.#isActiveHost(hostId)) return this.#options.store.listMembers();
-        return members.map((member) => ({
-          id: member.membershipId,
-          username: member.email,
-          email: member.email,
-          name: member.name,
-          avatarUrl: member.avatarUrl,
-          ...(isAvatarColor(member.chatColor) ? { chatColor: member.chatColor } : {}),
-          role: member.role,
-          createdAt: new Date(member.createdAt).toISOString(),
-          disabled: member.status !== "active",
-        }));
+        return directory.directoryMemberRecords(members);
       }
       return this.#options.store.listMembers();
     },
@@ -1745,7 +1742,7 @@ export class HostService extends EventEmitter<HostEvents> {
     });
     yield* this.#auditMembers(hostId, before, by);
     for (const sessionId of closed) yield* this.#closeLocalSession(sessionId);
-    if (closed.length > 0 || memberChatColorsChanged(before, this.#options.store.listStoredMembers())) {
+    if (closed.length > 0 || directory.directoryMembersChanged(before, this.#options.store.listStoredMembers())) {
       this.#api.refreshPresence();
     }
   });
@@ -2191,11 +2188,6 @@ function normalizeRemoteDesktopPlatform(platform: NodeJS.Platform): "darwin" | "
 
 function storedMemberMatches(member: TeamMemberSummary | null, role: TeamRole): boolean {
   return member !== null && !member.disabled && member.role === role;
-}
-
-function memberChatColorsChanged(before: readonly TeamMemberSummary[], after: readonly TeamMemberSummary[]): boolean {
-  const previous = new Map(before.map((member) => [member.id, member.chatColor ?? null]));
-  return after.some((member) => (previous.get(member.id) ?? null) !== (member.chatColor ?? null));
 }
 
 function isOwnerChangedRefusal(error: unknown): boolean {
