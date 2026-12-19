@@ -3185,7 +3185,11 @@ export class AcpAgentClient extends EventEmitter<ClientEvents> {
       this.#turnPrompt(thread, turn, prompt).pipe(
         Effect.flatMap((result) => {
           if (retryId !== null && Result.isFailure(result) && this.#flavor.sessionBusy?.(result.failure.cause)) {
-            turn.unreadSteers.set(retryId, false);
+            // Hermes never admitted this prompt. Return it now: stopping the run discards its unread steers.
+            this.emit("notification", {
+              method: "openbot/unread-steers",
+              params: { threadId: thread.id, turnId: turn.id, unreadSteers: [retryId] },
+            });
             return Deferred.succeed(reply, null);
           }
           return Deferred.succeed(reply, result);

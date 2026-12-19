@@ -29,6 +29,7 @@ const fakeHermes = join(root, "hermes");
 const WORK = "Please refactor the parser.";
 const STEER = "Also keep the old function names.";
 const STEERED_ANSWER = "Done, and the old names stay.";
+const BUSY = "Keep this follow-up";
 
 process.env.HOME = home;
 process.env.HERMES_HOME = join(home, ".hermes");
@@ -168,6 +169,7 @@ const report: {
   steerStatus?: string | null;
   steerFallback?: string | null;
   failedStop?: { refused: string; standInEvents: string[]; turnStarts: number; steerFallback: string | null };
+  busyStop?: { standInEvents: string[]; statuses: string[] };
   passed: boolean;
   error?: string;
 } = { passed: false };
@@ -228,6 +230,7 @@ await installFakeAgent(fakeHermes, "hermes", {
   FAKE_LOG: standInLog,
   FAKE_HOLD_MARK: WORK,
   FAKE_STEER_REPLY: STEERED_ANSWER,
+  FAKE_BUSY_MARK: BUSY,
 });
 const database = new OpenBotDatabase(userData);
 const store = new AgentStore(userData, home, database);
@@ -315,6 +318,38 @@ try {
   };
   assert.deepEqual(report.failedStop.standInEvents, ["work", "steer-during-turn"], "A failed stop keeps steering.");
   assert.equal(report.failedStop.turnStarts, 3, "The message after the failed stop starts no turn of its own.");
+
+  // A busy rejection means Hermes never admitted the steer. Stop only cancels the original turn.
+  await runCauseEffect(agents.sendMessage({ agentId: agent.id, text: WORK }));
+  await waitFor("the held prompt", () => standInEvents().length === 6);
+  const heldTurn = await waitFor("the held turn id", async () => (await live()).activeTurnId);
+  const followUps = [`${BUSY} one.`, `${BUSY} two.`, `${BUSY} three.`];
+  const ids: string[] = [];
+  for (const text of followUps) {
+    const receipt = await runCauseEffect(agents.sendMessage({ agentId: agent.id, text }));
+    const id = receipt.deliveries[0]?.id;
+    assert.ok(id);
+    ids.push(id);
+  }
+  await waitFor(
+    "all three refused steers in the queue",
+    () => standInEvents().length === 9 && ids.every((id) => delivery(id)?.status === "queued"),
+  );
+  await runCauseEffect(agents.interrupt(agent.id, heldTurn));
+  await waitFor("the queue to drain after stopping", idle);
+  const items = ids.map((id) => mailbox.getDelivery(id)?.delivery);
+  const statuses = items.map((item) => item?.status ?? "missing");
+  report.busyStop = { standInEvents: standInEvents().slice(5), statuses };
+  assert.deepEqual(statuses, ["completed", "completed", "completed"]);
+  const batch = items[0]?.turnId;
+  assert.ok(batch && batch !== heldTurn && items.every((item) => item?.turnId === batch));
+  const messages = (await live()).messages.filter((message) => message.turnId === batch);
+  assert.deepEqual(
+    messages.filter((message) => message.author === "user").map((message) => message.text),
+    followUps,
+  );
+  assert.ok(messages.some((message) => message.author === "assistant" && message.text.trim()));
+  assert.equal(turnStarts, 5, "The refused steers start one batch after the stop.");
   report.passed = true;
 } catch (error) {
   report.standInEvents ??= standInEvents();
