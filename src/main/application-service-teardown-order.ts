@@ -27,6 +27,7 @@ export const TEARDOWN_ORDER = {
   browserDock: 42,
   browserView: 45,
   providerDetection: 48,
+  operator: 49,
   providerRuntimes: 50,
   pluginCatalog: 56,
   localServers: 57,

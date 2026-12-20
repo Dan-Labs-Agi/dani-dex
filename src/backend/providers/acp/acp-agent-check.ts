@@ -189,7 +189,7 @@ function maskValues(text: string, values: readonly string[]): string {
   return result;
 }
 
-function processStreams(
+export function processStreams(
   child: ChildProcessWithoutNullStreams,
 ): [WritableStream<Uint8Array>, ReadableStream<Uint8Array>] {
   const output = new WritableStream<Uint8Array>({

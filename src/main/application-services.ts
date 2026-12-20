@@ -100,6 +100,7 @@ import { downloadDiscordAttachment } from "../backend/messaging/discord/discord-
 import type { MessagingService } from "../backend/messaging/messaging-service";
 import { OpenBotDatabase } from "../backend/openbot-database";
 import { perfTime } from "../backend/perf-probe-hooks";
+import { resolveHermesCli } from "../backend/process/cli";
 import { sweepProviderTemp } from "../backend/providers/provider-temp";
 import { routineFlowRoutines } from "../backend/routine-flows/routine-flow-routines";
 import { RoutineFlowStore } from "../backend/routine-flows/routine-flow-store";
@@ -362,6 +363,7 @@ import { NearWalletService } from "./near-wallet-service";
 import { NEAR_PASSKEY_WALLET_ORIGIN, NearOwnerSigning, nearPasskeyPageOrigin } from "./near-wallet-signing";
 import { NearWalletStore } from "./near-wallet-store";
 import { NotificationPreferenceStore } from "./notification-preference-store";
+import { startOperatorService } from "./operator-service";
 import { EncryptedRecordStore } from "./password-managers/encrypted-record-store";
 import { PasswordManagersService } from "./password-managers/password-managers-service";
 import { managedProtonPassCli } from "./password-managers/proton-pass-cli-installer";
@@ -4400,6 +4402,15 @@ export async function createApplicationServices({
   teardown.push(TEARDOWN_ORDER.hostUpdateCoordinator, "the host update coordinator", () =>
     Effect.runPromise(hostUpdateCoordinator.stop()),
   );
+  const operator = startOperatorService({
+    userData: app.getPath("userData"),
+    hermes: () =>
+      Effect.runPromise(resolveHermesCli()).then(
+        (cli) => cli.executable,
+        () => null,
+      ),
+  });
+  if (operator) teardown.push(TEARDOWN_ORDER.operator, "the operator", () => operator.stop());
 
   return {
     service,
