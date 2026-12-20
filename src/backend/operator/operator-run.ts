@@ -97,6 +97,7 @@ export interface OperatorPaths {
   readonly home: string;
   readonly managed: string;
   readonly workspace: string;
+  readonly sandboxHome: string;
   readonly hook: string;
   readonly hookLog: string;
   readonly db: string;
@@ -109,6 +110,7 @@ export function operatorPaths(root: string): OperatorPaths {
     home: join(root, "hermes-home"),
     managed: join(root, "hermes-managed"),
     workspace: join(root, "workspace"),
+    sandboxHome: join(root, "home"),
     hook: join(root, "hooks", "broker-only.py"),
     hookLog: join(root, "hooks", "broker-only.log"),
     db: join(root, "operator.db"),
@@ -524,7 +526,7 @@ function midnight(): number {
 }
 
 function prepare(options: OperatorRunOptions, paths: OperatorPaths): void {
-  for (const dir of [options.root, paths.home, paths.managed, paths.workspace, dirname(paths.hook)])
+  for (const dir of [options.root, paths.home, paths.managed, paths.workspace, paths.sandboxHome, dirname(paths.hook)])
     mkdirSync(dir, { recursive: true, mode: 0o700 });
   chmodSync(options.root, 0o700);
   writeFileSync(paths.hook, hookSource(paths.hookLog), { mode: 0o600 });
@@ -546,12 +548,16 @@ export async function runOperatorOnce(options: OperatorRunOptions): Promise<Oper
     day: Math.min(options.caps?.day ?? OPERATOR_CAPS.day, OPERATOR_CAPS.day),
     total: Math.min(options.caps?.total ?? OPERATOR_CAPS.total, OPERATOR_CAPS.total),
   };
+  // A real key is long. Refusing a short one also keeps Hermes from looking for any other credential.
+  if (!options.model?.baseUrl && options.modelKey.length < 20)
+    return { status: "refused", detail: "the model key is missing or too short" };
   if (existsSync(paths.trip))
     return { status: "refused", detail: `tripped earlier: ${readFileSync(paths.trip, "utf8").trim()}` };
   prepare(options, paths);
   const env: NodeJS.ProcessEnv = {
     PATH: process.env.PATH ?? "",
-    HOME: process.env.HOME ?? "",
+    // The operator's own HOME: Hermes must never find the owner's Claude Code login (~/.claude) as a fallback.
+    HOME: paths.sandboxHome,
     LANG: process.env.LANG ?? "C.UTF-8",
     HERMES_HOME: paths.home,
     HERMES_MANAGED_DIR: paths.managed,
@@ -708,7 +714,8 @@ export async function runOperatorOnce(options: OperatorRunOptions): Promise<Oper
   if (!sessions.length) {
     // Hermes writes usage only after an accepted response, so no row means no billed call, unless the run was cut
     // off mid-call: then it counts at the reservation.
-    const settled = timedOut ? caps.run : 0;
+    // A run that ended normally with no row is odd: count it at the cap, as the 48-hour launcher did.
+    const settled = timedOut || exit.startsWith("stop ") ? caps.run : 0;
     ledgerAppend(paths.ledger, { kind: "settle", run: runId, usd: settled, note: `no usage recorded (${exit})` });
   } else {
     ledgerAppend(paths.ledger, { kind: "settle", run: runId, usd, sessions, exit });
