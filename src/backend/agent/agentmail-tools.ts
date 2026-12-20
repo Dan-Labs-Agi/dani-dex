@@ -22,8 +22,8 @@ const signupInput = z.strictObject({
   humanEmail: z
     .string()
     .trim()
-    .min(3)
     .max(320)
+    .pipe(z.email())
     .optional()
     .describe("The user's email address, which receives the code."),
 });
