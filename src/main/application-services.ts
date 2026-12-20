@@ -1472,10 +1472,12 @@ export async function createApplicationServices({
       userDataOverride: app.commandLine.getSwitchValue("user-data-dir"),
     });
   const providerDownloads = join(app.getPath("userData"), "provider-runtimes", ".downloads");
+  const providerStateDirectory = join(app.getPath("userData"), "provider-state");
   const hermesInstaller = new HermesInstaller({
     downloadRoot: providerDownloads,
-    refreshProvider: () => service.refreshProvider("hermes"),
-    resourcesPath: process.resourcesPath,
+    providerStateDirectory,
+    refreshProvider: () => service.refreshProvider("dani"),
+    resourcesPath: app.isPackaged ? process.resourcesPath : resolve("resources"),
   });
   const providerRuntimes = new ProviderRuntimeManager({
     isProviderOn: (provider) => !providerUse.off().includes(provider),
@@ -2134,7 +2136,7 @@ export async function createApplicationServices({
       mcpOAuth,
       mcpOAuthProxySettings,
       appVersion: app.getVersion(),
-      providerStateDirectory: join(app.getPath("userData"), "provider-state"),
+      providerStateDirectory,
       ...(process.platform === "win32" ? { providerTempDirectory } : {}),
       ...(processLauncher ? { launchProcess: processLauncher.launch } : {}),
       serverEnvironment,

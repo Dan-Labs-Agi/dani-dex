@@ -5,18 +5,15 @@ import { createWriteStream } from "node:fs";
 import { cp, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { homedir, totalmem } from "node:os";
 import { join } from "node:path";
+import { promisify } from "node:util";
 import type { AgentProviderStatus, ProviderRuntimeStatus } from "@openbot/contracts/ipc";
 import { isBoolean, isDynamicRecord, isString } from "@openbot/contracts/runtime-values";
 import { sourceText } from "@openbot/i18n/source";
 import { createOpenBotLogger, redactText, toLogValue } from "@openbot/logging";
 import { Deferred, Effect, Exit, Fiber, Scope } from "effect";
 import { configuredCliPath, resolveHermesCli } from "../../backend/process/cli";
-import {
-  HERMES_SHARED_ROOT_ENV,
-  heartbeatInstallerStage,
-  hermesHome,
-  hermesSharedRoot,
-} from "../../backend/process/process-confinement";
+import { heartbeatInstallerStage } from "../../backend/process/process-confinement";
+import { hermesIsolationPaths } from "../../backend/providers/hermes/hermes-settings";
 import { applyHarnessPatch, HARNESS_PATCH_DIRECTORY } from "./hermes-harness-patch";
 import { ProviderRuntimeFailure, runtimeIO, runtimeSync } from "./provider-runtime-effects";
 import { readLimitedBody } from "./provider-runtime-releases";
@@ -142,6 +139,7 @@ type Fetch = (input: string | URL | Request, init?: RequestInit) => Promise<Resp
 
 export interface HermesInstallerOptions {
   downloadRoot: string;
+  providerStateDirectory?: string;
   resourcesPath?: string;
   refreshProvider: () => Effect.Effect<unknown, unknown>;
   platform?: NodeJS.Platform;
@@ -168,18 +166,20 @@ export function shouldAutoInstallAgent(input: {
   stopping: boolean;
   cliOverride: boolean;
   providerState: string | undefined;
+  needsRepair?: boolean;
   attempted: boolean;
   running: boolean;
 }): boolean {
   if (input.attempted) return false;
   if (!input.supported || input.stopping) return false;
   if (input.cliOverride) return false;
-  if (input.providerState !== "not-installed") return false;
+  if (input.providerState !== "not-installed" && !input.needsRepair) return false;
   return !input.running;
 }
 
 export class HermesInstaller extends EventEmitter<{ status: [] }> {
   readonly #downloadRoot: string;
+  readonly #providerStateDirectory: string | undefined;
   readonly #refreshProvider: () => Effect.Effect<unknown, unknown>;
   readonly #platform: NodeJS.Platform;
   readonly #fetch: Fetch;
@@ -193,6 +193,7 @@ export class HermesInstaller extends EventEmitter<{ status: [] }> {
   constructor(options: HermesInstallerOptions) {
     super();
     this.#downloadRoot = options.downloadRoot;
+    this.#providerStateDirectory = options.providerStateDirectory;
     this.#refreshProvider = options.refreshProvider;
     this.#platform = options.platform ?? process.platform;
     this.#fetch = options.fetchImpl ?? fetch;
@@ -219,9 +220,26 @@ export class HermesInstaller extends EventEmitter<{ status: [] }> {
   setProvider(provider: AgentProviderStatus | undefined): void {
     const before = JSON.stringify(this.status());
     this.#provider = provider;
-    if (this.#run?.phase === "download-error" && provider?.state !== "not-installed") this.#run = null;
+    if (this.#run?.phase === "download-error" && provider?.state !== "not-installed" && !this.#needsRepair())
+      this.#run = null;
     if (JSON.stringify(this.status()) !== before) this.emit("status");
     this.#autoInstallIfMissing();
+  }
+
+  // Older installations prepared the shared home only. Do not reinstall a working checkout or
+  // launch repair for a sign-in, network or unrelated provider failure.
+  #needsRepair(): boolean {
+    const provider = this.#provider;
+    return (
+      provider?.id === "dani" &&
+      provider.state === "error" &&
+      !provider.off &&
+      provider.version === HERMES_INSTALLER.version &&
+      [provider.message, provider.lastError].some((message) =>
+        message?.includes("no dependency environment is committed for this install"),
+      ) &&
+      hermesIsolationPaths(process.env, this.#providerStateDirectory) !== null
+    );
   }
 
   /**
@@ -241,6 +259,7 @@ export class HermesInstaller extends EventEmitter<{ status: [] }> {
       stopping: this.#stopping,
       cliOverride: Boolean(configuredCliPath("hermes")),
       providerState: this.#provider?.state,
+      needsRepair: this.#needsRepair(),
       attempted: this.#autoInstallAttempted,
       running: Boolean(this.#task) || this.#run?.phase === "downloading",
     });
@@ -264,7 +283,7 @@ export class HermesInstaller extends EventEmitter<{ status: [] }> {
     }
     this.#declineReason = null;
     this.#autoInstallAttempted = true;
-    logger.info("Dani is missing; installing the agent without waiting to be asked.", {
+    logger.info("Preparing the Dani runtime.", {
       platform: this.#platform,
       providerState: this.#provider?.state ?? null,
     });
@@ -292,9 +311,10 @@ export class HermesInstaller extends EventEmitter<{ status: [] }> {
       if (configuredCliPath("hermes"))
         return yield* new ProviderRuntimeFailure({ cause: new Error(sourceText("error.provider.cliOverride")) });
       if (this.#task) return;
-      if (this.#provider && this.#provider.state !== "not-installed") return;
+      const repair = this.#needsRepair();
+      if (!repair && this.#provider && this.#provider.state !== "not-installed") return;
       this.#set({ phase: "downloading", progress: 0, message: null, version: null });
-      this.#task = yield* Effect.forkIn(this.#installAndCheck(), this.#scope);
+      this.#task = yield* Effect.forkIn(this.#installAndCheck(repair), this.#scope);
     });
   }
 
@@ -318,12 +338,13 @@ export class HermesInstaller extends EventEmitter<{ status: [] }> {
     this.emit("status");
   }
 
-  #installAndCheck(): Effect.Effect<void> {
-    return this.#runInstaller().pipe(
+  #installAndCheck(repair: boolean): Effect.Effect<void> {
+    return (repair ? Effect.void : this.#runInstaller()).pipe(
+      Effect.andThen(() => commitDependencyEnvironment(this.#providerStateDirectory)),
       Effect.andThen(
         Effect.sync(() => this.#set({ phase: "finishing", progress: null, message: null, version: null })),
       ),
-      Effect.andThen(
+      Effect.andThen(() =>
         this.#refreshProvider().pipe(
           Effect.catch((error) =>
             Effect.sync(() => logger.warn("Hermes was not checked after its install.", toLogValue(error))),
@@ -394,7 +415,6 @@ export class HermesInstaller extends EventEmitter<{ status: [] }> {
         ),
         Effect.ensuring(forgetRunningStage()),
       );
-      yield* commitDependencyEnvironment();
     });
   }
 
@@ -561,44 +581,27 @@ function stageEnvironment(): NodeJS.ProcessEnv {
   return env;
 }
 
-/**
- * The app launches Hermes from its own home and points DANI_HERMES_ROOT at the user's Hermes for the
- * checkout, so the stages above install the checkout once but leave the app's home with no committed
- * dependency environment. Every launch then fails with "no dependency environment is committed for this
- * install". Commit it here, against the home the app runs, so a fresh install starts without a repair step.
- */
-const commitDependencyEnvironment = Effect.fn("HermesInstaller.commitDependencyEnvironment")(function* () {
-  const privateHome = hermesHome(process.env, homedir());
-  const sharedRoot = hermesSharedRoot(process.env, homedir());
-  if (privateHome === sharedRoot) return;
-  const env: NodeJS.ProcessEnv = {
-    ...process.env,
-    NO_COLOR: "1",
-    HERMES_HOME: privateHome,
-    [HERMES_SHARED_ROOT_ENV]: sharedRoot,
-    PATH: `${join(homedir(), ".local", "bin")}:${process.env.PATH ?? ""}`,
-  };
-  yield* Effect.promise(
-    () =>
-      new Promise<void>((resolve) => {
-        const child = spawn("bash", ["-lc", "hermes pm repair"], { env, stdio: ["ignore", "pipe", "pipe"] });
-        let output = "";
-        const keep = (chunk: string) => {
-          output = keepTail(output + chunk);
-        };
-        child.stdout?.setEncoding("utf8").on("data", keep);
-        child.stderr?.setEncoding("utf8").on("data", keep);
-        child.once("error", (error) => {
-          logger.warn("The Dani dependency environment was not committed.", toLogValue(error));
-          resolve();
-        });
-        child.once("close", (code) => {
-          if (code === 0) logger.info("Committed the Dani dependency environment.", { home: privateHome });
-          else logger.warn("The Dani dependency environment was not committed.", { code, output: forLog(output) });
-          resolve();
-        });
-      }),
-  );
+const execFileAsync = promisify(execFile);
+
+// Hermes keys dependency generations by home as well as checkout. Prepare the same home that
+// ACP will use, with the installed checkout's launcher (not an unrelated Hermes on the shell PATH).
+const commitDependencyEnvironment = Effect.fn("HermesInstaller.commitDependencyEnvironment")(function* (
+  providerStateDirectory: string | undefined,
+) {
+  const paths = hermesIsolationPaths(process.env, providerStateDirectory);
+  if (!paths) return;
+  const launcher = join(paths.DANI_HERMES_ROOT, "hermes-agent", ".hermes", "bin", "hermes");
+  yield* runtimeIO(async (signal) => {
+    await mkdir(paths.HERMES_HOME, { recursive: true, mode: 0o700 });
+    await execFileAsync(launcher, ["pm", "repair"], {
+      cwd: paths.HERMES_HOME,
+      env: { ...stageEnvironment(), ...paths },
+      signal,
+      timeout: STAGE_TIMEOUT_MS,
+      maxBuffer: 16 * 1024 * 1024,
+    });
+  });
+  logger.info("Prepared the private Dani dependency environment.");
 });
 
 const runStage = Effect.fn("HermesInstaller.runStage")(function* (script: string, stage: Stage) {

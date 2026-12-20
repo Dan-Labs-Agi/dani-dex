@@ -170,6 +170,7 @@ const report: {
   steerFallback?: string | null;
   failedStop?: { refused: string; standInEvents: string[]; turnStarts: number; steerFallback: string | null };
   busyStop?: { standInEvents: string[]; statuses: string[] };
+  sustained?: { turns: number; messages: number; steers: number };
   passed: boolean;
   error?: string;
 } = { passed: false };
@@ -350,6 +351,48 @@ try {
   );
   assert.ok(messages.some((message) => message.author === "assistant" && message.text.trim()));
   assert.equal(turnStarts, 5, "The refused steers start one batch after the stop.");
+
+  // Keep using this same session after the interrupt. A stuck or duplicated steer can surface on a later turn.
+  const previousMessages = new Set((await live()).messages.map((message) => message.id));
+  const sent: string[] = [];
+  const completedTurns = new Set<string>();
+  for (let round = 1; round <= 20; round++) {
+    const steer = round % 5 === 0;
+    const text = `Reliability ${round}: ${steer ? WORK : "Check the parser."}`;
+    const receipt = await runCauseEffect(agents.sendMessage({ agentId: agent.id, text }));
+    const id = receipt.deliveries[0]?.id;
+    assert.ok(id);
+    sent.push(text);
+    if (steer) {
+      await waitFor(`active turn ${round}`, async () => (await live()).activeTurnId);
+      const followUp = `Reliability ${round}: ${STEER}`;
+      await runCauseEffect(agents.sendMessage({ agentId: agent.id, text: followUp }));
+      sent.push(followUp);
+    }
+    await waitFor(`completion of turn ${round}`, idle);
+    const item = mailbox.getDelivery(id)?.delivery;
+    assert.equal(item?.status, "completed");
+    assert.ok(item.turnId);
+    completedTurns.add(item.turnId);
+  }
+  // Memory review can start a separate background session. Count only turns in the conversation under test.
+  const sustained = (await live()).messages.filter((message) => !previousMessages.has(message.id));
+  assert.deepEqual(
+    sustained.filter((message) => message.author === "user").map((message) => message.text),
+    sent,
+    "Every request and mid-reply follow-up appears exactly once, in order.",
+  );
+  for (const id of completedTurns)
+    assert.ok(
+      sustained.some((message) => message.turnId === id && message.author === "assistant" && message.text.trim()),
+    );
+  assert.equal(completedTurns.size, 20);
+  assert.deepEqual(
+    new Set(sustained.filter((message) => message.author === "user").map((message) => message.turnId)),
+    completedTurns,
+    "A mid-reply steer must not start an extra turn.",
+  );
+  report.sustained = { turns: completedTurns.size, messages: sent.length, steers: sent.length - completedTurns.size };
   report.passed = true;
 } catch (error) {
   report.standInEvents ??= standInEvents();
