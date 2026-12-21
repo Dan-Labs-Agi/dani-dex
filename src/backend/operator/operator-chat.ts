@@ -18,6 +18,7 @@ export interface OperatorClaimInput {
   origin: OperatorChatOrigin;
   text: string;
   role: OperatorRole;
+  replyTo: boolean;
   latest: () => OperatorLatest;
 }
 
@@ -81,6 +82,10 @@ export function operatorSendRole(
   if (!local) return null;
   if (sender === undefined) return "signed-out";
   return remotePerson !== undefined && !remotePerson(sender.id) ? "owner" : null;
+}
+
+export function operatorListens(input: Pick<OperatorClaimInput, "role" | "replyTo">): boolean {
+  return input.role !== null && !input.replyTo;
 }
 
 const DECISION = /^\s*(yes|y|send|no|n|cancel)\s+#(\d+)\s*$/iu;

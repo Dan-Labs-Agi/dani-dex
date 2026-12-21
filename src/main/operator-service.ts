@@ -21,6 +21,7 @@ import { isMissingFileError } from "../backend/files/file-errors";
 import {
   OPERATOR_TASK,
   type OperatorBoard,
+  type OperatorSendOutcome,
   readOperatorBoard,
   readSendOutcome,
 } from "../backend/operator/operator-board";
@@ -36,6 +37,7 @@ import {
   type OperatorSpendLine,
   operatorEventText,
   operatorGoalsText,
+  operatorListens,
   scrubPaths,
   takeOperatorAnswer,
 } from "../backend/operator/operator-chat";
@@ -53,6 +55,7 @@ const logger = createOpenBotLogger("operator");
 const DEFAULT_INTERVAL_MINUTES = 5;
 const MINIMUM_INTERVAL_MINUTES = 3;
 const FIRST_RUN_DELAY_MS = 30_000;
+const STARTUP_REPORT_DELAY_MS = 15_000;
 const BROKER_TIMEOUT_MS = 30_000;
 const SEND_TIMEOUT_MS = 120_000;
 const STOP_BUDGET_MS = 8_000;
@@ -221,6 +224,7 @@ export async function startOperatorService(options: OperatorServiceOptions): Pro
   const inflight = new Set<Promise<unknown>>();
   let timer: NodeJS.Timeout | null = null;
   let soon: NodeJS.Timeout | null = null;
+  let startup: NodeJS.Timeout | null = null;
   let current: Promise<void> | null = null;
   let hermesFound: { at: number; path: string | null } | null = null;
   let slowQueue: Promise<unknown> = Promise.resolve();
@@ -400,6 +404,10 @@ export async function startOperatorService(options: OperatorServiceOptions): Pro
         .filter(([, at]) => now - at > KEEP_FINISHED_MS)
         .map(([goalId]) => goalId),
     );
+    for (const item of state.pending) {
+      const text = keep(item) || item.kind !== "approval" ? null : settledText(item, readOutcome(item.id));
+      if (text) postToGoal(item.goalId, text);
+    }
     if (posted.length === 0 && finished.length === 0 && gone.size === 0 && state.pending.every(keep)) return;
     await updateState((latest) => ({
       origins: Object.fromEntries(Object.entries(latest.origins).filter(([goalId]) => !gone.has(goalId))),
@@ -529,6 +537,25 @@ export async function startOperatorService(options: OperatorServiceOptions): Pro
       .join("\n\n");
   }
 
+  function readOutcome(approvalId: number): OperatorSendOutcome | null {
+    try {
+      return readSendOutcome(paths.db, approvalId);
+    } catch {
+      return null;
+    }
+  }
+
+  function settledText(prompt: OperatorPrompt, outcome: OperatorSendOutcome | null): string | null {
+    if (!outcome || outcome.effect === "verified") return null;
+    if (outcome.effect === "failed")
+      return sourceText("status.agent.operatorNotSent", { reason: scrub(outcome.effectWhy || outcome.approvalWhy) });
+    if (outcome.effect !== null)
+      return sourceText("status.agent.operatorUnconfirmed", { id: prompt.goalId, app: outcome.app });
+    if (outcome.approval === "denied" || outcome.approval === "stale")
+      return sourceText("status.agent.operatorNotSent", { reason: scrub(outcome.approvalWhy || outcome.approval) });
+    return null;
+  }
+
   function approveOutcome(
     prompt: OperatorPrompt,
     app: string,
@@ -540,26 +567,15 @@ export async function startOperatorService(options: OperatorServiceOptions): Pro
         retry: false,
         text: sourceText("status.agent.operatorNotSent", { reason: scrub(result.slice("NOT sent:".length).trim()) }),
       };
-    const outcome = (() => {
-      try {
-        return readSendOutcome(paths.db, prompt.id);
-      } catch {
-        return null;
-      }
-    })();
+    const outcome = readOutcome(prompt.id);
     if (outcome?.effect === "verified") return { retry: false, text: null };
-    if (outcome?.effect === "failed")
-      return {
-        retry: false,
-        text: sourceText("status.agent.operatorNotSent", { reason: scrub(outcome.effectWhy || outcome.approvalWhy) }),
-      };
     if (outcome && outcome.effect === null && outcome.approval === "pending") return { retry: true, text: null };
-    if (outcome && outcome.effect === null && (outcome.approval === "denied" || outcome.approval === "stale"))
-      return {
-        retry: false,
-        text: sourceText("status.agent.operatorNotSent", { reason: scrub(outcome.approvalWhy || outcome.approval) }),
-      };
-    return { retry: false, text: sourceText("status.agent.operatorUnconfirmed", { id: prompt.goalId, app }) };
+    return {
+      retry: false,
+      text:
+        settledText(prompt, outcome) ??
+        sourceText("status.agent.operatorUnconfirmed", { id: prompt.goalId, app: outcome?.app || app }),
+    };
   }
 
   function approveInBackground(prompt: OperatorPrompt, app: string): void {
@@ -630,13 +646,17 @@ export async function startOperatorService(options: OperatorServiceOptions): Pro
 
   timer = setInterval(runNow, minutes * 60_000);
   void hermes();
-  void report();
+  startup = setTimeout(() => {
+    startup = null;
+    void report();
+  }, STARTUP_REPORT_DELAY_MS);
+  startup.unref();
   logger.info(`Operator ready check: a run every ${minutes} minutes.`);
 
   return {
     chat: {
-      claim({ origin, text, role, latest }) {
-        if (role === null) return null;
+      claim({ origin, text, role, replyTo, latest }) {
+        if (!operatorListens({ role, replyTo })) return null;
         const command = parseGoalCommand(text);
         if (!command && chatState.get().pending.length === 0) return null;
         const absent = missing() ?? (role === "signed-out" ? sourceText("status.agent.operatorSignIn") : null);
@@ -676,8 +696,10 @@ export async function startOperatorService(options: OperatorServiceOptions): Pro
     async stop() {
       if (timer) clearInterval(timer);
       if (soon) clearTimeout(soon);
+      if (startup) clearTimeout(startup);
       timer = null;
       soon = null;
+      startup = null;
       abort.abort();
       const settled = Promise.allSettled([current, reporting, ...inflight]);
       await Promise.race([settled, new Promise((resolve) => setTimeout(resolve, STOP_BUDGET_MS).unref())]);

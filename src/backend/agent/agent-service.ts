@@ -7283,7 +7283,6 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
       agentSetup ||
       relayed ||
       lateAnswer ||
-      input.replyToMessageId ||
       input.attachmentDraftIds?.length ||
       input.voiceRecordingDraftId ||
       fromReaction
@@ -7292,6 +7291,7 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
             origin: { agentId: input.agentId, taskId: input.taskId ?? null },
             text: input.text,
             role: operatorSendRole(local, sender, this.channels.hooks.remotePerson),
+            replyTo: Boolean(input.replyToMessageId),
             latest: () => this.#operatorLatest(input.agentId, input.taskId ?? null),
           }) ?? null);
     const operatorTurn = operatorClaim?.kind === "turn" ? operatorClaim.run : null;

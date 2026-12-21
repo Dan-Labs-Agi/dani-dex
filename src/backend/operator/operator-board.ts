@@ -138,6 +138,7 @@ export function readOperatorBoard(db: string, goalIds: readonly number[], nowSec
 }
 
 export interface OperatorSendOutcome {
+  app: string;
   approval: string;
   approvalWhy: string;
   effect: string | null;
@@ -150,12 +151,15 @@ export function readSendOutcome(db: string, approvalId: number): OperatorSendOut
   try {
     const row: Row | undefined = connection
       .prepare(
-        `SELECT a.status, a.why, e.state, e.why AS effect_why FROM approval a
-         LEFT JOIN effect e ON e.approval_id = a.id WHERE a.id = ? ORDER BY e.updated_at DESC LIMIT 1`,
+        `SELECT a.status, a.why, e.state, e.why AS effect_why, coalesce(ac.toolkit, '') AS toolkit FROM approval a
+         LEFT JOIN effect e ON e.approval_id = a.id
+         LEFT JOIN account ac ON ac.alias = json_extract(a.args, '$.account')
+         WHERE a.id = ? ORDER BY e.updated_at DESC LIMIT 1`,
       )
       .get(approvalId);
     if (!row) return null;
     return {
+      app: APP_NAMES[text(row.toolkit)] ?? text(row.toolkit),
       approval: text(row.status),
       approvalWhy: text(row.why),
       effect: isString(row.state) ? row.state : null,

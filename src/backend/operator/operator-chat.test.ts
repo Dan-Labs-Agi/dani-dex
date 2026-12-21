@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   type OperatorLatest,
   type OperatorPrompt,
+  operatorListens,
   operatorSendRole,
   parseApprovalReply,
   pickOperatorAnswer,
@@ -25,6 +26,15 @@ describe("operatorSendRole", () => {
     expect(operatorSendRole(true, owner, undefined)).toBeNull();
     expect(operatorSendRole(true, undefined, remote)).toBe("signed-out");
     expect(operatorSendRole(false, undefined, remote)).toBeNull();
+  });
+});
+
+describe("operatorListens", () => {
+  it("never takes a reply to a message or a message from someone else", () => {
+    expect(operatorListens({ role: "owner", replyTo: false })).toBe(true);
+    expect(operatorListens({ role: "signed-out", replyTo: false })).toBe(true);
+    expect(operatorListens({ role: "owner", replyTo: true })).toBe(false);
+    expect(operatorListens({ role: null, replyTo: false })).toBe(false);
   });
 });
 
