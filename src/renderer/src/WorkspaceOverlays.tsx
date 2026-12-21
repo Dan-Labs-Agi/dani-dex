@@ -1007,6 +1007,7 @@ function ServerSettings() {
           }
           vault={vault()}
           crm={desktopCrmHost(server().id)}
+          operator={server().kind === "local" ? window.openbot.operator : undefined}
         />
       )}
     </Show>

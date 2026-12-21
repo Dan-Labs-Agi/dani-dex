@@ -513,6 +513,7 @@ import type {
   OnePasswordConnectorStatus,
   OnePasswordHostConnectInput,
 } from "./ipc-onepassword-connector";
+import type { OperatorSaveKeyInput, OperatorSettings } from "./ipc-operator";
 import type { PasswordManagerConnectInput, PasswordManagerId, PasswordManagerStatus } from "./ipc-password-managers";
 import type { PromptCacheTtl, PromptCacheTtlSetting } from "./ipc-prompt-cache";
 import type {
@@ -2160,6 +2161,11 @@ export const IPC_ENDPOINTS = {
     ),
   },
 
+  operator: {
+    status: request<undefined, OperatorSettings>()("operator:status"),
+    setEnabled: request<boolean, OperatorSettings>()("operator:set-enabled"),
+    saveKey: request<OperatorSaveKeyInput, OperatorSettings>()("operator:save-key"),
+  },
   remoteDesktop: {
     checkSetup: request<string, RemoteDesktopSetupStatus>()("remote-desktop:check-setup"),
     openSetup: request<RemoteDesktopSetupAction, void>()("remote-desktop:open-setup"),

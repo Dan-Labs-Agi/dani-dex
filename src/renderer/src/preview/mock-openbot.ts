@@ -10,6 +10,7 @@ import type {
   ListArchivedAgentTasksInput,
   McpSignInApp,
   McpSignInAppState,
+  OperatorSettings,
   ServerNotificationLevel,
 } from "@openbot/contracts/ipc";
 import {
@@ -1529,6 +1530,27 @@ export function createMockOpenBot(options: MockOpenBotOptions = {}): MockOpenBot
       start: async () => undefined,
       stop: async () => [],
     },
+    operator: (() => {
+      const settings: OperatorSettings = {
+        enabled: false,
+        anthropicKey: "app",
+        composioKey: "missing",
+        hermesFound: true,
+        brokerFound: true,
+      };
+      return {
+        status: async () => ({ ...settings }),
+        setEnabled: async (enabled) => {
+          settings.enabled = enabled;
+          return { ...settings };
+        },
+        saveKey: async ({ kind }) => {
+          if (kind === "anthropic") settings.anthropicKey = "saved";
+          else settings.composioKey = "saved";
+          return { ...settings };
+        },
+      };
+    })(),
     backgroundProcesses: {
       list: async () => clone(backgroundProcesses),
       stop: async (id) => {

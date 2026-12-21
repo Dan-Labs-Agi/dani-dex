@@ -218,6 +218,12 @@ import { toMcpOperationError } from "../mcp/mcp-effects";
 import type { McpSignInAddressOutcome, McpSignInOpener } from "../mcp/mcp-oauth-provider";
 import { McpServerStore } from "../mcp/mcp-server-store";
 import { isAnswer, MessagingThreads, toMessagingThreadFailed } from "../messaging/messaging-threads";
+import {
+  isOperatorOwner,
+  type OperatorChat,
+  type OperatorChatOrigin,
+  type OperatorPost,
+} from "../operator/operator-chat";
 import type { BundledProviderExecutables } from "../process/cli";
 import { activeInstallerStage, canConfineProcesses } from "../process/process-confinement";
 import {
@@ -509,6 +515,7 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
   readonly #liveVoice: LiveVoice;
   readonly #liveVoiceRelayed = new Map<string, LiveVoiceRelayed>();
   readonly #fromChrome = new Set<string>();
+  readonly #operatorChat: OperatorChat | null;
   readonly #queue: QueueControls;
   readonly #attachments: AttachmentGateway;
   readonly #browserUploads: BrowserUploads;
@@ -545,6 +552,7 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
   constructor(options: AgentServiceOptions) {
     super();
     this.#mcpAgentAccess = options.mcpAgentAccess;
+    this.#operatorChat = options.operatorChat ?? null;
     this.#usageReportWorkerPath = options.usageReportWorkerPath ?? null;
     this.#hiddenModels = options.hiddenModels;
     this.#clearPictureBackground = options.clearPictureBackground;
@@ -4842,6 +4850,23 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
     });
   }
 
+  postOperatorNote(origin: OperatorChatOrigin, text: string): OperatorPost | null {
+    const agent = this.#store.get(origin.agentId);
+    if (!agent) return null;
+    const threadId = origin.taskId ? this.#tasks.threadId(origin.taskId) : null;
+    const message: ConversationMessage = {
+      id: `operator-${randomUUID()}`,
+      author: "system",
+      source: "system",
+      status: "completed",
+      createdAt: new Date().toISOString(),
+      text,
+    };
+    if (threadId) this.#appendSideThreadSystemMessage(agent.id, threadId, message, "operator.reported");
+    else this.#appendSystemMessage(agent.id, message, "operator.reported");
+    return { threadId, agentName: agent.name };
+  }
+
   #appendSideThreadSystemMessage(
     agentId: string,
     threadId: string,
@@ -7206,8 +7231,23 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
         ),
       );
     const goalCommand = welcome || agentSetup || relayed ? null : parseGoalCommand(input.text);
-    const localGoal = goalCommand?.kind === "show" || goalCommand?.kind === "clear";
+    const operatorTurn =
+      welcome ||
+      agentSetup ||
+      relayed ||
+      lateAnswer ||
+      input.attachmentDraftIds?.length ||
+      input.voiceRecordingDraftId ||
+      !isOperatorOwner({
+        sender,
+        clientMessageId: input.clientMessageId,
+        remotePerson: this.channels.hooks.remotePerson,
+      })
+        ? null
+        : (this.#operatorChat?.claim({ agentId: input.agentId, taskId: input.taskId ?? null }, input.text) ?? null);
+    const localGoal = operatorTurn !== null || goalCommand?.kind === "show" || goalCommand?.kind === "clear";
     const persona =
+      operatorTurn === null &&
       !welcome &&
       !agentSetup &&
       !relayed &&
@@ -7302,10 +7342,17 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
         .markStarting(delivery.delivery.id)
         .pipe(Effect.mapError(({ cause }) => new AgentLifecycleFailed({ operation: "start goal command", cause })));
       const text = yield* Effect.tryPromise({
-        try: async () =>
-          goalCommand.kind === "clear"
+        try: async () => {
+          if (operatorTurn) {
+            const answer = await operatorTurn();
+            if (goalCommand?.kind === "clear") await clearAgentGoal(agent.workspacePath);
+            const standing = goalCommand?.kind === "show" ? await readAgentGoal(agent.workspacePath) : null;
+            return standing ? `${goalAnswerText(standing, new Date())}\n\n${answer}` : answer;
+          }
+          return goalCommand?.kind === "clear"
             ? clearedGoalAnswerText(await clearAgentGoal(agent.workspacePath))
-            : goalAnswerText(await readAgentGoal(agent.workspacePath), new Date()),
+            : goalAnswerText(await readAgentGoal(agent.workspacePath), new Date());
+        },
         catch: (cause) => new AgentLifecycleFailed({ operation: "read or clear agent goal", cause }),
       });
       yield* this.#mailbox

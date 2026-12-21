@@ -18,6 +18,7 @@ import type { CrmHandle } from "../crm/crm";
 import type { HostMemory } from "../host-memory";
 import type { LinkWallet } from "../link-wallet";
 import type { NearWallet } from "../near-wallet";
+import type { OperatorChat } from "../operator/operator-chat";
 import type { BundledProviderExecutables } from "../process/cli";
 import type { AgentProvider } from "../providers/agent-client";
 import type { ProviderClientContext } from "../providers/provider-drivers";
@@ -130,6 +131,7 @@ export interface AgentServiceOptions {
   extraRoutineSources?: () => Iterable<RoutineDueSource>;
   channelPersonAgentLevel?: (personId: string, agentId: string) => AgentAccessLevel;
   channelRemotePerson?: (personId: string) => boolean;
+  operatorChat?: OperatorChat | null;
   deleteWithRevokedApproval?: (
     agentId: string,
     remove: () => Effect.Effect<void, AgentRemovalFailed>,

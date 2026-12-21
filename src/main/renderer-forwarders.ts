@@ -51,6 +51,7 @@ import { BrowserWindow, Notification } from "electron";
 import type { AgentService } from "../backend/agent/agent-service";
 import { isNoUpdateAnswer } from "../backend/agent/routines/routine-quiet-runs";
 import { runCauseEffect } from "../backend/effect-boundary";
+import type { OperatorNotice } from "../backend/operator/operator-chat";
 import type { WorkflowNotice } from "../backend/workflows/workflows";
 import type { HostAnalytics } from "./analytics";
 import {
@@ -514,6 +515,29 @@ export function createRendererForwarders({
     showRetainedNotification(notification);
   }
 
+  function forwardOperatorNotice(notice: OperatorNotice): void {
+    if (!desktopNotificationsEnabled() || !Notification.isSupported()) return;
+    const translate = getTranslate();
+    const notification = new Notification({
+      title: notice.agentName,
+      body:
+        notice.kind === "approval"
+          ? translate("notification.operatorApproval")
+          : translate("notification.operatorQuestion"),
+    });
+    notification.on("click", () => {
+      const current = getMainWindow();
+      if (!current || current.isDestroyed()) return;
+      showMainWindow(current);
+      sendToRenderer(current, IPC_ENDPOINTS.notifications.opened, {
+        serverId: LOCAL_SERVER_ID,
+        agentId: notice.agentId,
+        threadId: notice.threadId,
+      });
+    });
+    showRetainedNotification(notification);
+  }
+
   const shownMachineAlerts = new Set<string>();
 
   function forwardMachineAlert(serverId: string, event: MachineAlertEvent): void {
@@ -698,6 +722,7 @@ export function createRendererForwarders({
     forwardAgentEvent,
     withdrawSettledNotifications,
     forwardWorkflowNotice,
+    forwardOperatorNotice,
     forwardMachineAlert,
     forwardBrowserDisplayState,
     forwardUpdateStatus,

@@ -347,6 +347,7 @@ import {
   decodeWhatsAppLinkStateReply,
   decodeWhatsAppOverviewReply,
 } from "./messaging-decoding";
+import { decodeOperatorSettings } from "./operator-decoding";
 import {
   decodePasswordManagerChange,
   decodePasswordManagerResponse,
@@ -832,6 +833,11 @@ const openbotApi: OpenBotDesktopApi = {
   desktopTeach: bridgeGroup(IPC_ENDPOINTS.desktopTeach, {
     start: decodeVoid,
     stop: decodeDesktopTeachScreens,
+  }),
+  operator: bridgeGroup(IPC_ENDPOINTS.operator, {
+    status: decodeOperatorSettings,
+    setEnabled: decodeOperatorSettings,
+    saveKey: decodeOperatorSettings,
   }),
   macAutomation: bridgeGroup(IPC_ENDPOINTS.macAutomation, {
     request: decodeMacAutomationResults,

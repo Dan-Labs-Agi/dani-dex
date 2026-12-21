@@ -526,7 +526,7 @@ function trip(paths: OperatorPaths, reason: string): OperatorRunResult {
   return { status: "tripped", detail: reason };
 }
 
-function midnight(): number {
+export function midnight(): number {
   const day = new Date();
   day.setHours(0, 0, 0, 0);
   return day.getTime() / 1000;

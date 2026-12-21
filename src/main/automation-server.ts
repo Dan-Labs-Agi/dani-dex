@@ -38,6 +38,7 @@ import {
 import { AUTOMATION_HEADERS_FILE, AUTOMATION_TOKEN_FILE, AUTOMATION_URL_FILE } from "../backend/automation-command";
 import { causeHelpers, runCauseEffect } from "../backend/effect-boundary";
 import { writeFileAtomically } from "../backend/lib/atomic-json-file";
+import { AUTOMATION_MESSAGE_PREFIX } from "../backend/operator/operator-chat";
 import { readBodyWithin } from "./http-body";
 import { listenLoopback } from "./listen-loopback";
 import { HttpError } from "./team-api/http-error";
@@ -297,7 +298,11 @@ export class AutomationServer {
       const now = this.#takeSlot(agentId);
       try {
         const receipt = await runCauseEffect(
-          this.#options.sendMessage({ agentId, text, clientMessageId: `automation:${clientMessageId}` }),
+          this.#options.sendMessage({
+            agentId,
+            text,
+            clientMessageId: `${AUTOMATION_MESSAGE_PREFIX}${clientMessageId}`,
+          }),
         );
         return send(response, 202, receipt);
       } catch (error) {

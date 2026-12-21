@@ -366,6 +366,16 @@ export const messages = defineMessages("server", {
   "server.settings.experimentalCrm": "CRM",
   "server.settings.experimentalCrmDescription":
     "Show the CRM page to owners and admins, let agents read the CRM, and sync Stripe. When you turn it off, the data stays.",
+  "server.settings.experimentalOperator": "Operator",
+  "server.settings.experimentalOperatorDescription":
+    "Type /goal in a chat to give the work to the Operator. It works in the background, asks you before it sends a message, and reports in that chat.",
+  "server.settings.experimentalOperatorAnthropic": "Anthropic API key",
+  "server.settings.experimentalOperatorComposio": "Composio API key",
+  "server.settings.experimentalOperatorSaved": "Saved",
+  "server.settings.experimentalOperatorNotSaved": "Not saved",
+  "server.settings.experimentalOperatorAppKey": "Using the app's Anthropic key",
+  "server.settings.experimentalOperatorNotReady":
+    "Install Hermes and the Operator broker before the Operator can work.",
   "server.settings.agentDefaultsTitle": "Agent defaults",
   "server.settings.threadsCard": "Threads and timezone",
   "server.settings.creditsCard": "Credits",

@@ -99,6 +99,7 @@ import { McpOAuth } from "../backend/mcp/mcp-oauth-provider";
 import { downloadDiscordAttachment } from "../backend/messaging/discord/discord-driver";
 import type { MessagingService } from "../backend/messaging/messaging-service";
 import { OpenBotDatabase } from "../backend/openbot-database";
+import type { OperatorNotice } from "../backend/operator/operator-chat";
 import { perfTime } from "../backend/perf-probe-hooks";
 import { resolveHermesCli } from "../backend/process/cli";
 import { sweepProviderTemp } from "../backend/providers/provider-temp";
@@ -363,7 +364,7 @@ import { NearWalletService } from "./near-wallet-service";
 import { NEAR_PASSKEY_WALLET_ORIGIN, NearOwnerSigning, nearPasskeyPageOrigin } from "./near-wallet-signing";
 import { NearWalletStore } from "./near-wallet-store";
 import { NotificationPreferenceStore } from "./notification-preference-store";
-import { startOperatorService } from "./operator-service";
+import { type OperatorService, startOperatorService } from "./operator-service";
 import { EncryptedRecordStore } from "./password-managers/encrypted-record-store";
 import { PasswordManagersService } from "./password-managers/password-managers-service";
 import { managedProtonPassCli } from "./password-managers/proton-pass-cli-installer";
@@ -631,6 +632,7 @@ export interface ApplicationServiceContext {
   forwardSpeechModelStatus: (status: SpeechModelStatus) => void;
   forwardVoiceServerSettings: (settings: VoiceServerSettings | null) => void;
   forwardWorkflowNotice: (notice: WorkflowNotice) => void;
+  forwardOperatorNotice: (notice: OperatorNotice) => void;
   prepareForUpdateInstall: () => Promise<void>;
   quitting: () => boolean;
 }
@@ -642,6 +644,7 @@ export interface ApplicationServices {
   workflowGitHub: WorkflowGitHubDirectory;
   crm: CrmHandle;
   routineResults: RoutineResultsHandle;
+  operator: OperatorService;
   providerRuntimes: ProviderRuntimeManager;
   providerCredentials: ProviderCredentialStore;
   messaging: MessagingService;
@@ -808,6 +811,7 @@ export async function createApplicationServices({
   forwardSpeechModelStatus,
   forwardVoiceServerSettings,
   forwardWorkflowNotice,
+  forwardOperatorNotice,
   prepareForUpdateInstall,
   quitting,
 }: ApplicationServiceContext): Promise<ApplicationServices> {
@@ -1984,6 +1988,25 @@ export async function createApplicationServices({
     agents: () => service.listAgents(),
   });
   let hostedStorageGb: number | null = null;
+  const operator = await startOperatorService({
+    userData: app.getPath("userData"),
+    resourcesPath: app.isPackaged ? process.resourcesPath : null,
+    hermes: () =>
+      Effect.runPromise(resolveHermesCli()).then(
+        (cli) => cli.executable,
+        () => null,
+      ),
+    appModelKey: () => {
+      try {
+        return providerCredentials.get("claude");
+      } catch {
+        return null;
+      }
+    },
+    post: (origin, text) => service.postOperatorNote(origin, text),
+    notify: forwardOperatorNotice,
+  });
+  teardown.push(TEARDOWN_ORDER.operator, "the operator", () => operator.stop());
   const service: AgentService = new AgentService({
     store,
     mailbox,
@@ -2216,6 +2239,7 @@ export async function createApplicationServices({
     extraRoutineSources: () => (workflowTriggers ? [workflowTriggers] : []),
     channelPersonAgentLevel: (personId, agentId) => host.channelPersonAgentLevel(personId, agentId),
     channelRemotePerson: (personId) => host.channelPersonIsRemote(personId),
+    operatorChat: operator.chat,
     deleteWithRevokedApproval: (agentId, remove) =>
       Effect.suspend(() => {
         const workflowIds = workflowStore.workflowsOfAgent(agentId);
@@ -4402,16 +4426,6 @@ export async function createApplicationServices({
   teardown.push(TEARDOWN_ORDER.hostUpdateCoordinator, "the host update coordinator", () =>
     Effect.runPromise(hostUpdateCoordinator.stop()),
   );
-  const operator = startOperatorService({
-    userData: app.getPath("userData"),
-    hermes: () =>
-      Effect.runPromise(resolveHermesCli()).then(
-        (cli) => cli.executable,
-        () => null,
-      ),
-  });
-  if (operator) teardown.push(TEARDOWN_ORDER.operator, "the operator", () => operator.stop());
-
   return {
     service,
     pluginCatalog,
@@ -4420,6 +4434,7 @@ export async function createApplicationServices({
     workflowGitHub,
     crm,
     routineResults: routineResultRuntime,
+    operator,
     providerRuntimes,
     providerCredentials,
     messaging,
