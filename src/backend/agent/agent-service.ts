@@ -7278,7 +7278,7 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
         ),
       );
     const goalCommand = welcome || agentSetup || relayed ? null : parseGoalCommand(input.text);
-    const operatorClaim =
+    const operatorTurn =
       welcome ||
       agentSetup ||
       relayed ||
@@ -7294,7 +7294,6 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
             replyTo: Boolean(input.replyToMessageId),
             latest: () => this.#operatorLatest(input.agentId, input.taskId ?? null),
           }) ?? null);
-    const operatorTurn = operatorClaim?.kind === "turn" ? operatorClaim.run : null;
     const localGoal = operatorTurn !== null || goalCommand?.kind === "show" || goalCommand?.kind === "clear";
     const persona =
       operatorTurn === null &&
@@ -7387,28 +7386,17 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
       });
     }
     if (timezone !== undefined) this.#routines.noteDeliveryTimezone(delivery.delivery.id, timezone);
-    if (operatorClaim?.kind === "note")
-      try {
-        this.postOperatorNote(operatorClaim.origin, operatorClaim.text);
-      } catch (cause) {
-        this.#emitError("operator_note_failed", cause, agent.id);
-      }
     if (localGoal) {
       yield* this.#mailbox
         .markStarting(delivery.delivery.id)
         .pipe(Effect.mapError(({ cause }) => new AgentLifecycleFailed({ operation: "start goal command", cause })));
       const text = yield* Effect.tryPromise({
-        try: async () => {
-          if (operatorTurn) {
-            const answer = await operatorTurn();
-            if (goalCommand?.kind === "clear") await clearAgentGoal(agent.workspacePath);
-            const standing = goalCommand?.kind === "show" ? await readAgentGoal(agent.workspacePath) : null;
-            return standing ? `${goalAnswerText(standing, new Date())}\n\n${answer}` : answer;
-          }
-          return goalCommand?.kind === "clear"
-            ? clearedGoalAnswerText(await clearAgentGoal(agent.workspacePath))
-            : goalAnswerText(await readAgentGoal(agent.workspacePath), new Date());
-        },
+        try: async () =>
+          operatorTurn
+            ? operatorTurn()
+            : goalCommand?.kind === "clear"
+              ? clearedGoalAnswerText(await clearAgentGoal(agent.workspacePath))
+              : goalAnswerText(await readAgentGoal(agent.workspacePath), new Date()),
         catch: (cause) => new AgentLifecycleFailed({ operation: "read or clear agent goal", cause }),
       });
       yield* this.#mailbox

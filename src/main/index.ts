@@ -111,7 +111,6 @@ import { messagingIpcHandlers } from "./ipc/messaging-handlers";
 import { nearWalletIpcHandlers } from "./ipc/near-wallet-handlers";
 import { notificationIpcHandlers } from "./ipc/notification-handlers";
 import { onePasswordConnectorIpcHandlers } from "./ipc/onepassword-connector-handlers";
-import { operatorIpcHandlers } from "./ipc/operator-handlers";
 import { passwordManagersIpcHandlers } from "./ipc/password-managers-handlers";
 import { pluginIpcHandlers } from "./ipc/plugin-handlers";
 import { providerAdminIpcHandlers } from "./ipc/provider-admin-handlers";
@@ -832,7 +831,6 @@ function registerIpcHandlers({
   cuaDriver,
   inputTap,
   desktopTeach,
-  operator,
   computerUsePermissionHelp,
   storageUsage,
   libraryFoldersService,
@@ -907,7 +905,6 @@ function registerIpcHandlers({
       permissionHelp: computerUsePermissionHelp,
     }),
     ...desktopTeachIpcHandlers({ desktopTeach }),
-    ...operatorIpcHandlers({ operator }),
     ...macAutomationIpcHandlers({ platform: process.platform }),
     ...backgroundProcessIpcHandlers({
       platform: process.platform,

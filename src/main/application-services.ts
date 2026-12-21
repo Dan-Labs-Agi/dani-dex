@@ -364,7 +364,7 @@ import { NearWalletService } from "./near-wallet-service";
 import { NEAR_PASSKEY_WALLET_ORIGIN, NearOwnerSigning, nearPasskeyPageOrigin } from "./near-wallet-signing";
 import { NearWalletStore } from "./near-wallet-store";
 import { NotificationPreferenceStore } from "./notification-preference-store";
-import { type OperatorService, startOperatorService } from "./operator-service";
+import { startOperatorService } from "./operator-service";
 import { EncryptedRecordStore } from "./password-managers/encrypted-record-store";
 import { PasswordManagersService } from "./password-managers/password-managers-service";
 import { managedProtonPassCli } from "./password-managers/proton-pass-cli-installer";
@@ -644,7 +644,6 @@ export interface ApplicationServices {
   workflowGitHub: WorkflowGitHubDirectory;
   crm: CrmHandle;
   routineResults: RoutineResultsHandle;
-  operator: OperatorService;
   providerRuntimes: ProviderRuntimeManager;
   providerCredentials: ProviderCredentialStore;
   messaging: MessagingService;
@@ -1988,6 +1987,7 @@ export async function createApplicationServices({
     agents: () => service.listAgents(),
   });
   let hostedStorageGb: number | null = null;
+  let operatorBlocker: number | null = null;
   const operator = await startOperatorService({
     userData: app.getPath("userData"),
     resourcesPath: app.isPackaged ? process.resourcesPath : null,
@@ -2005,6 +2005,13 @@ export async function createApplicationServices({
     },
     post: (origin, text) => service.postOperatorNote(origin, text),
     notify: forwardOperatorNotice,
+    keepAwake: (on) => {
+      if (on && operatorBlocker === null) operatorBlocker = powerSaveBlocker.start("prevent-app-suspension");
+      if (!on && operatorBlocker !== null) {
+        powerSaveBlocker.stop(operatorBlocker);
+        operatorBlocker = null;
+      }
+    },
   });
   teardown.push(TEARDOWN_ORDER.operator, "the operator", () => operator.stop());
   const service: AgentService = new AgentService({
@@ -4434,7 +4441,6 @@ export async function createApplicationServices({
     workflowGitHub,
     crm,
     routineResults: routineResultRuntime,
-    operator,
     providerRuntimes,
     providerCredentials,
     messaging,

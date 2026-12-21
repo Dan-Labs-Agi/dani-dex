@@ -93,7 +93,6 @@ import { createServerMembersSection } from "./ServerMembersSection";
 import type { ServerMemoryLimitOptions } from "./ServerMemoryLimitSetting";
 import type { ServerMemoryReviewOptions } from "./ServerMemoryReviewSetting";
 import { createServerMemorySection } from "./ServerMemorySection";
-import { type OperatorSettingsPort, ServerOperatorSetting } from "./ServerOperatorSetting";
 import { createServerOwnerTransferSection, type OwnerTransferCalls } from "./ServerOwnerTransferSection";
 import { type ServerPersonalityOptions, ServerPersonalitySetting } from "./ServerPersonalitySetting";
 import { createServerRolesSection, type ServerAgentAccessOptions } from "./ServerRolesSection";
@@ -172,7 +171,6 @@ export interface ServerSettingsModalProps {
   browserProfiles?: ServerBrowserProfilesOptions | undefined;
   vault?: ServerVaultOptions | undefined;
   crm?: CrmHost | undefined;
-  operator?: OperatorSettingsPort | undefined;
   initialSection?: ServerSettingsSection | null;
   initialSectionRequest?: number | undefined;
   onSectionChange?: ((section: ServerSettingsSection) => void) | undefined;
@@ -272,7 +270,7 @@ const SECTION_ROWS: Partial<Record<Section, readonly AppTextKey[]>> = {
   ],
   providers: ["provider.settings.accounts", "provider.account.add"],
   storage: ["settings.backgroundProcesses.title"],
-  experimental: ["server.settings.experimentalCrm", "server.settings.experimentalOperator"],
+  experimental: ["server.settings.experimentalCrm"],
 };
 
 const NAV_SECTIONS: ReadonlyArray<{ value: Section; icon: typeof Settings; group?: AppTextKey }> = [
@@ -371,9 +369,6 @@ export function ServerSettingsModal(props: ServerSettingsModalProps) {
     if (!options || !actionsAvailable() || !serverCanAdminister(props.server, "host-personality-v1")) return undefined;
     return options;
   }
-  function operatorPort(): OperatorSettingsPort | undefined {
-    return local() ? props.operator : undefined;
-  }
   function crmHost(): CrmHost | undefined {
     if (!props.crm || !actionsAvailable() || !serverCanAdminister(props.server, CRM_CAPABILITY)) return undefined;
     return props.crm;
@@ -459,7 +454,7 @@ export function ServerSettingsModal(props: ServerSettingsModalProps) {
       case "browser-profiles":
         return Boolean(props.browserProfiles);
       case "experimental":
-        return Boolean(crmHost() || operatorPort());
+        return Boolean(crmHost());
     }
   };
   const sectionMatches = (value: Section): boolean => {
@@ -978,23 +973,20 @@ export function ServerSettingsModal(props: ServerSettingsModalProps) {
             </Tabs.Content>
           )}
         </Show>
-        <Show when={crmHost() || operatorPort()}>
-          <Tabs.Content
-            value="experimental"
-            class="settings-modal-tab-panel server-settings-panel"
-            data-tab="experimental"
-          >
-            <SettingsSection title={t("server.settings.experimentalFeatures")}>
-              <ItemGroup class="settings-modal-card">
-                <Show when={crmHost()}>
-                  {(crm) => <ServerCrmSetting host={crm()} disabled={Boolean(busy())} run={run} />}
-                </Show>
-                <Show when={operatorPort()}>
-                  {(operator) => <ServerOperatorSetting api={operator()} disabled={Boolean(busy())} run={run} />}
-                </Show>
-              </ItemGroup>
-            </SettingsSection>
-          </Tabs.Content>
+        <Show when={crmHost()}>
+          {(crm) => (
+            <Tabs.Content
+              value="experimental"
+              class="settings-modal-tab-panel server-settings-panel"
+              data-tab="experimental"
+            >
+              <SettingsSection title={t("server.settings.experimentalFeatures")}>
+                <ItemGroup class="settings-modal-card">
+                  <ServerCrmSetting host={crm()} disabled={Boolean(busy())} run={run} />
+                </ItemGroup>
+              </SettingsSection>
+            </Tabs.Content>
+          )}
         </Show>
       </SettingsDialogShell>
 

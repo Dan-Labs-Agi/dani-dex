@@ -5,6 +5,7 @@ import {
   operatorListens,
   operatorSendRole,
   parseApprovalReply,
+  parseAutopilotCommand,
   pickOperatorAnswer,
   scrubPaths,
   takeOperatorAnswer,
@@ -35,6 +36,28 @@ describe("operatorListens", () => {
     expect(operatorListens({ role: "signed-out", replyTo: false })).toBe(true);
     expect(operatorListens({ role: "owner", replyTo: true })).toBe(false);
     expect(operatorListens({ role: null, replyTo: false })).toBe(false);
+  });
+});
+
+describe("parseAutopilotCommand", () => {
+  it("reads the /autopilot forms and leaves /goal alone", () => {
+    expect(parseAutopilotCommand("/autopilot")).toEqual({ kind: "show" });
+    expect(parseAutopilotCommand(" /autopilot clear ")).toEqual({ kind: "clear" });
+    expect(parseAutopilotCommand("/autopilot reset")).toEqual({ kind: "reset" });
+    expect(parseAutopilotCommand("/autopilot stop 12")).toEqual({ kind: "stop", id: 12 });
+    expect(parseAutopilotCommand("/autopilot stop #12")).toEqual({ kind: "stop", id: 12 });
+    expect(parseAutopilotCommand("/autopilot stop")).toEqual({ kind: "stop", id: null });
+    expect(parseAutopilotCommand("/autopilot stop the spam replies")).toEqual({
+      kind: "add",
+      text: "stop the spam replies",
+    });
+    expect(parseAutopilotCommand("/autopilot Mail Priya the invoice")).toEqual({
+      kind: "add",
+      text: "Mail Priya the invoice",
+    });
+    expect(parseAutopilotCommand("/goal Mail Priya")).toBeNull();
+    expect(parseAutopilotCommand("/autopilots")).toBeNull();
+    expect(parseAutopilotCommand("please /autopilot this")).toBeNull();
   });
 });
 

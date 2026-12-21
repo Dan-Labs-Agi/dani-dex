@@ -31,6 +31,6 @@ export const messages = defineMessages("notification", {
   "notification.welcome": "Dani Dex will tell you here when an agent needs you.",
   "notification.toast.region": "Notifications",
   "notification.toast.close": "Close notification",
-  "notification.operatorQuestion": "The Operator has a question for you.",
-  "notification.operatorApproval": "The Operator waits for your approval to send a message.",
+  "notification.operatorQuestion": "Autopilot has a question for you.",
+  "notification.operatorApproval": "Autopilot waits for your approval to send a message.",
 });
