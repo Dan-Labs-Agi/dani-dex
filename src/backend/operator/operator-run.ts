@@ -29,10 +29,12 @@ import {
   writeFileSync,
 } from "node:fs";
 import { createConnection } from "node:net";
+import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { ClientSideConnection, ndJsonStream, type SessionNotification } from "@agentclientprotocol/sdk";
 import { type DynamicRecord, isDynamicRecord, isNumber, isOneOf, isString } from "@openbot/contracts/runtime-values";
+import { HERMES_SHARED_ROOT_ENV, hermesSharedRoot } from "../process/process-confinement";
 import { processStreams } from "../providers/acp/acp-agent-check";
 
 export const BROKER_TOOLS = [
@@ -136,6 +138,9 @@ export function lockConfig(model: OperatorModel, hookCommand: string, maxTurns =
       : {}),
     // No built-in toolset at all: a session sees only its own MCP servers, and the operator passes one.
     platform_toolsets: { acp: [] },
+    // No passive version or plugin update checks: they start git and network processes under the operator's home.
+    updates: { check: false },
+    plugins: { auto_update_check_hours: 0 },
     // Never borrow a login another tool left on the machine (Claude Code's): the key passed in is the only one.
     auth: { adopt_external_logins: false },
     agent: { max_turns: maxTurns, disabled_toolsets: ["memory", "todo"], reasoning_effort: "medium" },
@@ -455,6 +460,32 @@ export function parseBrief(text: string): BrokerBrief | null {
   };
 }
 
+/**
+ * The app's Hermes keeps its packages under the shared Hermes root, and each HERMES_HOME must commit a dependency
+ * environment once (`hermes pm repair`), as the installer does for the app's own home. Without it `hermes acp` exits
+ * at once ("no dependency environment is committed for this install"). Redone when Hermes is reinstalled.
+ */
+async function commitHermesDependencies(
+  hermes: string,
+  env: NodeJS.ProcessEnv,
+  paths: OperatorPaths,
+): Promise<string | null> {
+  const marker = join(paths.home, ".dani-dependencies");
+  let stamp: string;
+  try {
+    stamp = `${hermes} ${statSync(hermes).mtimeMs}`;
+  } catch {
+    return null; // no Hermes here: the spawn fails and reports it
+  }
+  if (existsSync(marker) && readFileSync(marker, "utf8") === stamp) return null;
+  const sharedRoot = process.env[HERMES_SHARED_ROOT_ENV]?.trim() || hermesSharedRoot(process.env, homedir());
+  const repair = await run(hermes, ["pm", "repair"], { ...env, [HERMES_SHARED_ROOT_ENV]: sharedRoot }, 600_000);
+  if (repair.code !== 0)
+    return `Hermes could not prepare its packages for the operator (exit ${repair.code}); retrying next time ($0)`;
+  writeFileSync(marker, stamp, { mode: 0o600 });
+  return null;
+}
+
 function run(command: string, args: readonly string[], env: NodeJS.ProcessEnv, timeoutMs: number) {
   return new Promise<{ code: number | null; stdout: string; stderr: string }>((resolve) => {
     execFile(command, args, { env, timeout: timeoutMs, maxBuffer: 8 * 1024 * 1024 }, (error, stdout, stderr) =>
@@ -587,6 +618,8 @@ export async function runOperatorOnce(options: OperatorRunOptions): Promise<Oper
   const down = (await Promise.all(reach.map(async (host) => ((await reachable(host)) ? null : host)))).filter(Boolean);
   if (down.length)
     return { status: "skipped", detail: `offline (${down.join(", ")} unreachable); model not started ($0)` };
+  const dependencies = await commitHermesDependencies(options.hermes, env, paths);
+  if (dependencies) return { status: "refused", detail: dependencies };
 
   if (!existsSync(paths.ledger))
     ledgerAppend(paths.ledger, {
