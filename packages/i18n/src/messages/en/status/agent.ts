@@ -213,21 +213,37 @@ export const messages = defineMessages("status.agent", {
   "status.agent.operatorStateClosed": "closed",
   "status.agent.operatorSentTo": "sent on {app} to {recipient}",
   "status.agent.operatorSpend": "Spend: {today} today of {capDay}, {total} in total of {capTotal}.",
-  "status.agent.operatorStopped": "The Operator is stopped: {reason}",
+  "status.agent.operatorStopped": "The Operator is stopped: {reason}. To start it again, type /goal reset.",
   "status.agent.operatorCleared": "Operator goals closed: {count}.",
   "status.agent.operatorSent": "Sent on {app} to {recipient}.",
-  "status.agent.operatorQuestion": "The Operator asks about goal #{id}:\n\n{question}\n\nReply in this chat.",
+  "status.agent.operatorQuestion":
+    "The Operator asks about goal #{id}:\n\n{question}\n\nTo answer, reply `answer #{id}` and then your answer.",
   "status.agent.operatorApproval":
-    "The Operator wants to send this on {app} to {recipient} for goal #{id}:\n\n{message}\n\nReply yes to send it or no to cancel.",
+    "The Operator wants to send this message for goal #{id} from account {account} on {app} to {recipient}:\n\n{message}\n\nReply `yes #{id}` to send it or `no #{id}` to cancel.",
   "status.agent.operatorGoalDone": "Operator finished goal #{id}: {text}.",
   "status.agent.operatorGoalClosed": "Operator goal #{id} is closed: {text}.",
   "status.agent.operatorApproved":
     "Approved. The Operator sends the message for goal #{id} on {app} to {recipient} now.",
   "status.agent.operatorDenied": "Cancelled. The Operator does not send the message for goal #{id} to {recipient}.",
   "status.agent.operatorReplied": "The Operator has your answer for goal #{id}. It continues in its next run.",
-  "status.agent.operatorYesOrNo": "Reply yes or no for goal #{id}.",
   "status.agent.operatorNotSent": "Not sent: {reason}",
   "status.agent.operatorUnconfirmed":
     "The Operator cannot confirm that it sent the message for goal #{id}. Look in {app} before you try again.",
+  "status.agent.operatorSubject": "Subject: {subject}",
+  "status.agent.operatorSignIn": "Sign in to dani-dex to give goals to the Operator.",
+  "status.agent.operatorResetDone": "The Operator is reset. It starts again in its next run.",
+  "status.agent.operatorResetFirst": "Type /goal first to see why the Operator stopped. Then type /goal reset.",
+  "status.agent.operatorNotStopped": "The Operator is not stopped.",
+  "status.agent.operatorRunning": "The Operator is running now. Try again when the run ends.",
+  "status.agent.operatorAlreadyAnswered": "Goal #{id} already has your answer.",
+  "status.agent.operatorNeedsComposio":
+    "The Operator needs a Composio key in Settings › Experimental. It did not take this goal.",
+  "status.agent.operatorNeedsAnthropic":
+    "The Operator needs an Anthropic key in Settings › Experimental. It did not take this goal.",
+  "status.agent.operatorNeedsHermes":
+    "The Operator needs Hermes, and Hermes is not installed. It did not take this goal.",
+  "status.agent.operatorNotInstalled": "The Operator is not part of this build. It did not take this goal.",
+  "status.agent.operatorStateLost":
+    "The Operator's chat records were damaged. Restart dani-dex to start the Operator again. It did not take this goal.",
   "status.agent.operatorTryAgain": "The Operator could not do this now. Reply again in a few minutes.",
 });

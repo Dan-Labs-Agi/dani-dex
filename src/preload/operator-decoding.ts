@@ -11,10 +11,10 @@ function keyState(record: DynamicRecord, field: string): OperatorKeyState {
 export function decodeOperatorSettings(value: unknown): OperatorSettings {
   const settings = decodeRecord(value, "operator settings");
   return {
-    enabled: requiredBoolean(settings, "enabled"),
     anthropicKey: keyState(settings, "anthropicKey"),
     composioKey: keyState(settings, "composioKey"),
     hermesFound: requiredBoolean(settings, "hermesFound"),
     brokerFound: requiredBoolean(settings, "brokerFound"),
+    chatStateLost: requiredBoolean(settings, "chatStateLost"),
   };
 }

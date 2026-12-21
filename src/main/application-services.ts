@@ -939,7 +939,7 @@ export async function createApplicationServices({
           const input = { agentId: action.agentId, text: action.text, clientMessageId: action.clientMessageId };
           const started =
             action.serverId === LOCAL_SERVER_ID
-              ? agents.startTask(input, host.conversationSender()).pipe(toAgentDockFailed)
+              ? agents.startTask(input, host.conversationSender(), undefined, false, true).pipe(toAgentDockFailed)
               : remoteServers
                   .request(action.serverId, AGENT_TASKS_ROUTES.start, decodeRemoteAgentTask, {
                     method: "POST",
@@ -985,7 +985,7 @@ export async function createApplicationServices({
           };
           const sent =
             action.serverId === LOCAL_SERVER_ID
-              ? agents.sendMessage(input, host.conversationSender()).pipe(Effect.asVoid)
+              ? agents.sendMessage(input, host.conversationSender(), undefined, false, true).pipe(Effect.asVoid)
               : remoteServers
                   .request(action.serverId, AGENT_TASKS_ROUTES.send, decodeQueuedMessageReceipt, {
                     method: "POST",

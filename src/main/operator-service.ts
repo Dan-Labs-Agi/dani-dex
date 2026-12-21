@@ -6,32 +6,38 @@ import {
   mkdirSync,
   readFileSync,
   renameSync,
+  rmSync,
   statSync,
   writeFileSync,
 } from "node:fs";
 import { dirname, join } from "node:path";
 import { type GoalCommand, parseGoalCommand } from "@openbot/contracts/agent-goal-command";
 import type { OperatorKeyKind, OperatorSaveKeyInput, OperatorSettings } from "@openbot/contracts/ipc";
-import { isBoolean, isDynamicRecord, isString } from "@openbot/contracts/runtime-values";
+import { isDynamicRecord, isString } from "@openbot/contracts/runtime-values";
 import { sourceText } from "@openbot/i18n/source";
 import { createOpenBotLogger } from "@openbot/logging";
 import { Effect } from "effect";
+import { isMissingFileError } from "../backend/files/file-errors";
 import {
   OPERATOR_TASK,
   type OperatorBoard,
-  type OperatorSend,
   readOperatorBoard,
   readSendOutcome,
 } from "../backend/operator/operator-board";
 import {
+  inlineCode,
+  type OperatorAnswer,
   type OperatorChat,
   type OperatorChatOrigin,
+  type OperatorClaim,
   type OperatorNotice,
   type OperatorPost,
+  type OperatorPrompt,
   type OperatorSpendLine,
   operatorEventText,
   operatorGoalsText,
-  parseApprovalReply,
+  scrubPaths,
+  takeOperatorAnswer,
 } from "../backend/operator/operator-chat";
 import {
   ledgerTotals,
@@ -46,10 +52,12 @@ const logger = createOpenBotLogger("operator");
 
 const DEFAULT_INTERVAL_MINUTES = 5;
 const MINIMUM_INTERVAL_MINUTES = 3;
+const FIRST_RUN_DELAY_MS = 30_000;
 const BROKER_TIMEOUT_MS = 30_000;
 const SEND_TIMEOUT_MS = 120_000;
+const STOP_BUDGET_MS = 8_000;
 const HERMES_RECHECK_MS = 60_000;
-const DETAIL_LIMIT = 300;
+const KEEP_FINISHED_MS = 7 * 24 * 60 * 60_000;
 const TOOLS_FILE = "composio-tools.json";
 
 export interface OperatorServiceOptions {
@@ -65,21 +73,15 @@ export interface OperatorServiceOptions {
 export interface OperatorService {
   readonly chat: OperatorChat;
   readonly settings: () => Promise<OperatorSettings>;
-  readonly setEnabled: (enabled: boolean) => Promise<OperatorSettings>;
   readonly saveKey: (input: OperatorSaveKeyInput) => Promise<OperatorSettings>;
   readonly stop: () => Promise<void>;
-}
-
-interface Pending {
-  kind: "question" | "approval";
-  id: number;
-  goalId: number;
 }
 
 interface ChatState {
   origins: Record<string, OperatorChatOrigin>;
   reported: string[];
-  pending: Pending[];
+  pending: OperatorPrompt[];
+  finishedAt: Record<string, number>;
 }
 
 const KEY_FORMAT: Record<OperatorKeyKind, RegExp> = {
@@ -104,7 +106,10 @@ function brokerText(text: string): string {
 const sameChat = (left: OperatorChatOrigin, right: OperatorChatOrigin) =>
   left.agentId === right.agentId && left.taskId === right.taskId;
 
-const pendingKey = (item: Pending) => `${item.kind}:${item.id}`;
+const isReported = (reported: ReadonlySet<string>, key: string) =>
+  reported.has(key) || reported.has(key.slice(key.indexOf("/") + 1));
+
+const goalOfKey = (key: string) => key.slice(0, Math.max(0, key.indexOf("/")));
 
 function decodeChatState(parsed: unknown): ChatState | null {
   if (!isDynamicRecord(parsed) || parsed.version !== 1 || !isDynamicRecord(parsed.origins)) return null;
@@ -115,16 +120,67 @@ function decodeChatState(parsed: unknown): ChatState | null {
   }
   const reported = Array.isArray(parsed.reported) ? parsed.reported.filter(isString) : [];
   const pending = Array.isArray(parsed.pending)
-    ? parsed.pending.flatMap((item): Pending[] =>
+    ? parsed.pending.flatMap((item): OperatorPrompt[] =>
         isDynamicRecord(item) &&
         (item.kind === "question" || item.kind === "approval") &&
         typeof item.id === "number" &&
         typeof item.goalId === "number"
-          ? [{ kind: item.kind, id: item.id, goalId: item.goalId }]
+          ? [
+              {
+                key: `${item.goalId}/${item.kind}:${item.id}`,
+                kind: item.kind,
+                id: item.id,
+                goalId: item.goalId,
+                rowId: isString(item.rowId) ? item.rowId : null,
+              },
+            ]
           : [],
       )
     : [];
-  return { origins, reported, pending };
+  const finishedAt = isDynamicRecord(parsed.finishedAt)
+    ? Object.fromEntries(
+        Object.entries(parsed.finishedAt).filter((entry): entry is [string, number] => typeof entry[1] === "number"),
+      )
+    : {};
+  return { origins, reported, pending, finishedAt };
+}
+
+function setAsideDamagedState(path: string): boolean {
+  let raw: string;
+  try {
+    raw = readFileSync(path, "utf8");
+  } catch (error) {
+    if (isMissingFileError(error)) return false;
+    logger.error("Operator chat state is unreadable; the Operator stays off.");
+    return true;
+  }
+  const decoded = (() => {
+    try {
+      return decodeChatState(JSON.parse(raw));
+    } catch {
+      return null;
+    }
+  })();
+  if (decoded !== null) return false;
+  try {
+    renameSync(path, `${path}.damaged-${Date.now()}`);
+    logger.error("Operator chat state was damaged and was moved aside; the Operator stays off until a restart.");
+  } catch {
+    logger.error("Operator chat state is damaged and could not be moved aside; the Operator stays off.");
+  }
+  return true;
+}
+
+function removeQuietly(path: string): void {
+  try {
+    rmSync(path, { force: true });
+  } catch {
+    logger.warn("Operator could not remove a temporary key file.");
+  }
+}
+
+function errorCode(error: unknown): string {
+  return error instanceof Error && "code" in error ? String(error.code) : "";
 }
 
 export async function startOperatorService(options: OperatorServiceOptions): Promise<OperatorService> {
@@ -147,36 +203,30 @@ export async function startOperatorService(options: OperatorServiceOptions): Pro
     MINIMUM_INTERVAL_MINUTES,
     Number(env.DANI_OPERATOR_INTERVAL_MINUTES) || DEFAULT_INTERVAL_MINUTES,
   );
-  const settingsFile = new PreferenceStore<{ enabled: boolean }>({
-    path: join(options.userData, "operator-settings.json"),
-    defaultValue: { enabled: false },
-    decode: (parsed) =>
-      isDynamicRecord(parsed) && parsed.version === 1 && isBoolean(parsed.enabled) ? { enabled: parsed.enabled } : null,
-  });
+  const statePath = join(root, "chat.json");
   const chatState = new PreferenceStore<ChatState>({
-    path: join(root, "chat.json"),
-    defaultValue: { origins: {}, reported: [], pending: [] },
+    path: statePath,
+    defaultValue: { origins: {}, reported: [], pending: [], finishedAt: {} },
     decode: decodeChatState,
   });
-  await Effect.runPromise(settingsFile.load()).catch((error: unknown) =>
-    logger.warn("Operator settings are unreadable; the operator stays off.", { error: String(error) }),
-  );
-  await Effect.runPromise(chatState.load()).catch((error: unknown) =>
-    logger.warn("Operator chat state is unreadable; it starts empty.", { error: String(error) }),
-  );
+  const stateLost = setAsideDamagedState(statePath);
+  if (!stateLost)
+    await Effect.runPromise(chatState.load()).catch(() =>
+      logger.warn("Operator chat state is unreadable; it starts empty."),
+    );
 
-  let enabled = env.DANI_OPERATOR === "1" || settingsFile.get().enabled;
+  const secretPaths = [keysDir, keyFile.anthropic, keyFile.composio];
+  const scrub = (text: string) => scrubPaths(text, secretPaths);
+  const answered = new Set<string>();
+  const inflight = new Set<Promise<unknown>>();
   let timer: NodeJS.Timeout | null = null;
+  let soon: NodeJS.Timeout | null = null;
   let current: Promise<void> | null = null;
   let hermesFound: { at: number; path: string | null } | null = null;
-  let brokerQueue: Promise<unknown> = Promise.resolve();
+  let slowQueue: Promise<unknown> = Promise.resolve();
   let reporting: Promise<void> = Promise.resolve();
+  let shownStop: string | null = null;
   const abort = new AbortController();
-
-  const scrub = (text: string) =>
-    [keysDir, keyFile.anthropic, keyFile.composio]
-      .reduce((result, secretPath) => result.split(secretPath).join("<keys>"), text)
-      .slice(0, DETAIL_LIMIT);
 
   const updateState = (change: (state: ChatState) => ChatState) => Effect.runPromise(chatState.update(change));
 
@@ -204,12 +254,15 @@ export async function startOperatorService(options: OperatorServiceOptions): Pro
     return options.appModelKey();
   }
 
-  function ready(): boolean {
-    if (!enabled || abort.signal.aborted || !broker || !existsSync(broker) || !hermesFound?.path) return false;
-    if (!fileHasContent(keyFile.composio) || (!fileHasContent(keyFile.anthropic) && !options.appModelKey()))
-      return false;
+  function missing(): string | null {
+    if (stateLost) return sourceText("status.agent.operatorStateLost");
+    if (!broker || !existsSync(broker)) return sourceText("status.agent.operatorNotInstalled");
+    if (!hermesFound?.path) return sourceText("status.agent.operatorNeedsHermes");
+    if (!fileHasContent(keyFile.anthropic) && !options.appModelKey())
+      return sourceText("status.agent.operatorNeedsAnthropic");
+    if (!fileHasContent(keyFile.composio)) return sourceText("status.agent.operatorNeedsComposio");
     ensureToolsFile();
-    return existsSync(toolsFile);
+    return existsSync(toolsFile) ? null : sourceText("status.agent.operatorNotInstalled");
   }
 
   function board(goalIds: readonly number[]): OperatorBoard {
@@ -219,6 +272,17 @@ export async function startOperatorService(options: OperatorServiceOptions): Pro
       logger.warn("Operator board is unreadable.");
       return EMPTY_BOARD;
     }
+  }
+
+  function stoppedReason(stopped: string | null): string | null {
+    let tripped = "";
+    try {
+      tripped = existsSync(paths.trip) ? readFileSync(paths.trip, "utf8").trim() : "";
+    } catch {
+      tripped = "tripped";
+    }
+    const reason = tripped || stopped;
+    return reason ? scrub(reason) : null;
   }
 
   function spend(): OperatorSpendLine | null {
@@ -231,6 +295,13 @@ export async function startOperatorService(options: OperatorServiceOptions): Pro
     } catch {
       return null;
     }
+  }
+
+  function track<T>(promise: Promise<T>): Promise<T> {
+    inflight.add(promise);
+    const done = () => inflight.delete(promise);
+    promise.then(done, done);
+    return promise;
   }
 
   function execBroker(command: string, args: readonly string[], timeout: number): Promise<string> {
@@ -259,18 +330,20 @@ export async function startOperatorService(options: OperatorServiceOptions): Pro
     });
   }
 
-  function callBroker(command: string, args: readonly string[], timeout = BROKER_TIMEOUT_MS): Promise<string> {
-    const call = brokerQueue.then(() => execBroker(command, args, timeout));
-    brokerQueue = call.catch(() => undefined);
-    return call;
+  const callBroker = (command: string, args: readonly string[]) => track(execBroker(command, args, BROKER_TIMEOUT_MS));
+
+  function slowBroker(command: string, args: readonly string[]): Promise<string> {
+    const call = slowQueue.then(() => execBroker(command, args, SEND_TIMEOUT_MS));
+    slowQueue = call.catch(() => undefined);
+    return track(call);
   }
 
-  function postToGoal(goalId: number, text: string, notice?: OperatorNotice["kind"]): boolean {
+  function postToGoal(goalId: number, text: string, notice?: OperatorNotice["kind"]): OperatorPost | null {
     const origin = chatState.get().origins[String(goalId)];
-    if (!origin) return false;
+    if (!origin) return null;
     try {
       const posted = options.post(origin, text);
-      if (!posted) return false;
+      if (!posted) return null;
       if (origin.taskId !== null && posted.threadId === null)
         void updateState((state) => ({
           ...state,
@@ -288,39 +361,53 @@ export async function startOperatorService(options: OperatorServiceOptions): Pro
           agentName: posted.agentName,
           threadId: posted.threadId,
         });
-      return true;
+      return posted;
     } catch {
       logger.warn(`Operator report for goal #${goalId} failed.`);
-      return false;
+      return null;
     }
   }
 
   async function reportOnce(): Promise<void> {
+    if (stateLost) return;
     const state = chatState.get();
     const goalIds = Object.keys(state.origins).map(Number);
     if (goalIds.length === 0) return;
-    const { events } = board(goalIds);
+    const { goals, events } = board(goalIds);
+    const now = Date.now();
     const reported = new Set(state.reported);
     const open = new Set(events.map((event) => event.key));
-    const posted = events.filter(
-      (event) =>
-        !reported.has(event.key) &&
-        postToGoal(
-          event.goalId,
-          operatorEventText(event),
-          event.kind === "question" || event.kind === "approval" ? event.kind : undefined,
-        ),
+    const keep = (item: OperatorPrompt) => open.has(item.key) || answered.has(item.key);
+    const waiting = new Set(state.pending.filter(keep).map((item) => item.goalId));
+    const posted: string[] = [];
+    const asks: OperatorPrompt[] = [];
+    for (const event of events) {
+      if (isReported(reported, event.key)) continue;
+      const ask = event.kind === "question" || event.kind === "approval" ? event : null;
+      if (ask && waiting.has(ask.goalId)) continue;
+      const post = postToGoal(event.goalId, operatorEventText(event), ask?.kind);
+      if (!post) continue;
+      posted.push(event.key);
+      if (!ask) continue;
+      waiting.add(ask.goalId);
+      asks.push({ key: ask.key, kind: ask.kind, id: ask.id, goalId: ask.goalId, rowId: post.rowId });
+    }
+    const finished = goals
+      .filter((goal) => goal.status !== "open" && state.finishedAt[String(goal.id)] === undefined)
+      .map((goal) => [String(goal.id), now] as const);
+    const gone = new Set(
+      Object.entries(state.finishedAt)
+        .filter(([, at]) => now - at > KEEP_FINISHED_MS)
+        .map(([goalId]) => goalId),
     );
-    const asks = posted.flatMap((event): Pending[] =>
-      event.kind === "question" || event.kind === "approval"
-        ? [{ kind: event.kind, id: event.id, goalId: event.goalId }]
-        : [],
-    );
-    if (posted.length === 0 && state.pending.every((item) => open.has(pendingKey(item)))) return;
+    if (posted.length === 0 && finished.length === 0 && gone.size === 0 && state.pending.every(keep)) return;
     await updateState((latest) => ({
-      ...latest,
-      reported: [...latest.reported, ...posted.map((event) => event.key)],
-      pending: [...latest.pending.filter((item) => open.has(pendingKey(item))), ...asks],
+      origins: Object.fromEntries(Object.entries(latest.origins).filter(([goalId]) => !gone.has(goalId))),
+      reported: [...latest.reported, ...posted].filter((key) => !gone.has(goalOfKey(key))),
+      pending: [...latest.pending.filter(keep), ...asks].filter((item) => !gone.has(String(item.goalId))),
+      finishedAt: Object.fromEntries(
+        [...Object.entries(latest.finishedAt), ...finished].filter(([goalId]) => !gone.has(goalId)),
+      ),
     }));
     if (posted.length > 0) logger.info(`Operator reported ${posted.length} events.`);
   }
@@ -332,12 +419,8 @@ export async function startOperatorService(options: OperatorServiceOptions): Pro
 
   async function tick(): Promise<void> {
     const hermesPath = await hermes();
-    ensureToolsFile();
     const key = modelKey();
-    if (!hermesPath || !broker || !key || !fileHasContent(keyFile.composio)) {
-      logger.warn("Operator run skipped: Hermes, the broker or a key is missing.");
-      return;
-    }
+    if (missing() !== null || !hermesPath || !broker || !key) return;
     const result = await runOperatorOnce({
       root,
       hermes: hermesPath,
@@ -345,27 +428,29 @@ export async function startOperatorService(options: OperatorServiceOptions): Pro
       modelKey: key,
       composioKeyFile: keyFile.composio,
       signal: abort.signal,
-      log: (line) => logger.info(line),
+      log: (line) => logger.info(scrub(line)),
     });
     if (result.status === "tripped") logger.error(`Operator TRIPPED: ${scrub(result.detail)}`);
     else logger.info(`Operator run ${result.status}: ${scrub(result.detail)}`);
   }
 
-  function schedule(): void {
-    if (timer) clearInterval(timer);
-    timer = null;
-    if (!enabled || abort.signal.aborted) return;
-    void hermes();
-    timer = setInterval(() => {
-      if (current || abort.signal.aborted) return;
-      current = tick()
-        .catch((error: unknown) => logger.error("Operator run failed.", { error: scrub(String(error)) }))
-        .finally(() => {
-          current = null;
-          void report();
-        });
-    }, minutes * 60_000);
-    logger.info(`Operator on: a run every ${minutes} minutes.`);
+  function runNow(): void {
+    if (current || abort.signal.aborted) return;
+    current = tick()
+      .catch((error: unknown) => logger.error("Operator run failed.", { error: scrub(String(error)) }))
+      .finally(() => {
+        current = null;
+        void report();
+      });
+  }
+
+  function runSoon(): void {
+    if (soon || abort.signal.aborted) return;
+    soon = setTimeout(() => {
+      soon = null;
+      runNow();
+    }, FIRST_RUN_DELAY_MS);
+    soon.unref();
   }
 
   function chatGoalIds(origin: OperatorChatOrigin): number[] {
@@ -374,34 +459,40 @@ export async function startOperatorService(options: OperatorServiceOptions): Pro
     );
   }
 
-  function openPending(origin: OperatorChatOrigin): { item: Pending; send: OperatorSend | null } | null {
+  function chatPrompts(origin: OperatorChatOrigin): OperatorPrompt[] {
     const state = chatState.get();
     const mine = state.pending.filter((item) => {
       const owner = state.origins[String(item.goalId)];
       return owner !== undefined && sameChat(owner, origin);
     });
-    if (mine.length === 0) return null;
-    const events = board(mine.map((item) => item.goalId)).events;
-    const item = mine.findLast((candidate) => events.some((event) => event.key === pendingKey(candidate)));
-    if (!item) return null;
-    const event = events.find((candidate) => candidate.key === pendingKey(item));
-    return { item, send: event?.kind === "approval" ? event.send : null };
+    if (mine.length === 0) return [];
+    const open = new Set(board([...new Set(mine.map((item) => item.goalId))]).events.map((event) => event.key));
+    return mine.filter((item) => open.has(item.key) || answered.has(item.key));
   }
 
-  const dropPending = (item: Pending) =>
-    updateState((state) => ({
-      ...state,
-      pending: state.pending.filter((other) => pendingKey(other) !== pendingKey(item)),
-    }));
+  const dropPending = (prompt: OperatorPrompt) =>
+    updateState((state) => ({ ...state, pending: state.pending.filter((other) => other.key !== prompt.key) })).catch(
+      () => logger.warn(`Operator could not record the answer for goal #${prompt.goalId}.`),
+    );
 
-  const keepPending = (item: Pending) =>
-    updateState((state) => ({
-      ...state,
-      pending: [...state.pending.filter((other) => pendingKey(other) !== pendingKey(item)), item],
-    }));
+  async function reset(): Promise<string> {
+    const stop = stoppedReason(board([]).stopped);
+    if (!stop) return sourceText("status.agent.operatorNotStopped");
+    if (shownStop !== stop) return sourceText("status.agent.operatorResetFirst");
+    if (current) return sourceText("status.agent.operatorRunning");
+    rmSync(paths.trip, { force: true });
+    await callBroker("reset", []);
+    shownStop = null;
+    logger.info("Operator reset by the owner.");
+    return sourceText("status.agent.operatorResetDone");
+  }
 
   async function goalCommand(origin: OperatorChatOrigin, command: GoalCommand): Promise<string> {
-    if (command.kind === "show") return operatorGoalsText(board(chatGoalIds(origin)), spend());
+    if (command.kind === "show") {
+      const shown = board(chatGoalIds(origin));
+      shownStop = stoppedReason(shown.stopped);
+      return operatorGoalsText({ ...shown, stopped: shownStop }, spend());
+    }
     if (command.kind === "clear") {
       const closing = board(chatGoalIds(origin))
         .goals.filter((goal) => goal.status === "open")
@@ -409,138 +500,187 @@ export async function startOperatorService(options: OperatorServiceOptions): Pro
       for (const goalId of closing) await callBroker("goal-close", [String(goalId)]);
       await updateState((state) => ({
         ...state,
-        reported: [...state.reported, ...closing.map((goalId) => `finished:${goalId}`)],
+        reported: [...state.reported, ...closing.map((goalId) => `${goalId}/finished:${goalId}`)],
         pending: state.pending.filter((item) => !closing.includes(item.goalId)),
       }));
       logger.info(`Operator closed ${closing.length} goals from a chat.`);
       return sourceText("status.agent.operatorCleared", { count: closing.length });
     }
+    if (command.text.trim().toLowerCase() === "reset") return reset();
     const output = await callBroker("goal-add", [brokerText(command.text)]).catch(() => null);
     const goalId = output === null ? undefined : /goal #(\d+)/u.exec(output)?.[1];
     if (!goalId) return sourceText("status.agent.operatorNotTaken");
-    await updateState((state) => ({ ...state, origins: { ...state.origins, [goalId]: origin } }));
+    try {
+      await updateState((state) => ({ ...state, origins: { ...state.origins, [goalId]: origin } }));
+    } catch {
+      logger.error(`Operator could not record goal #${goalId}; it closes the goal.`);
+      await callBroker("goal-close", [goalId]).catch(() => logger.error(`Operator could not close goal #${goalId}.`));
+      return sourceText("status.agent.operatorNotTaken");
+    }
     logger.info(`Operator took goal #${goalId} from a chat.`);
-    const stopped = board([]).stopped;
+    runSoon();
+    const stop = stoppedReason(board([]).stopped);
+    if (stop) shownStop = stop;
     return [
       sourceText("status.agent.operatorTaken", { id: goalId, text: command.text }),
-      stopped ? sourceText("status.agent.operatorStopped", { reason: stopped }) : "",
+      stop ? sourceText("status.agent.operatorStopped", { reason: stop }) : "",
     ]
       .filter((part) => part !== "")
       .join("\n\n");
   }
 
-  function sendOutcomeText(item: Pending, result: string, send: OperatorSend | null): string | null {
-    if (result === "sent") return null;
-    if (result.startsWith("NOT sent:"))
-      return sourceText("status.agent.operatorNotSent", { reason: result.slice("NOT sent:".length).trim() });
+  function approveOutcome(
+    prompt: OperatorPrompt,
+    app: string,
+    result: string | null,
+  ): { retry: boolean; text: string | null } {
+    if (result === "sent") return { retry: false, text: null };
+    if (result?.startsWith("NOT sent:"))
+      return {
+        retry: false,
+        text: sourceText("status.agent.operatorNotSent", { reason: scrub(result.slice("NOT sent:".length).trim()) }),
+      };
     const outcome = (() => {
       try {
-        return readSendOutcome(paths.db, item.id);
+        return readSendOutcome(paths.db, prompt.id);
       } catch {
         return null;
       }
     })();
-    if (outcome?.state === "verified") return null;
-    if (outcome?.state === "failed" && outcome.why)
-      return sourceText("status.agent.operatorNotSent", { reason: outcome.why });
-    return sourceText("status.agent.operatorUnconfirmed", { id: item.goalId, app: send?.app ?? "" });
+    if (outcome?.effect === "verified") return { retry: false, text: null };
+    if (outcome?.effect === "failed")
+      return {
+        retry: false,
+        text: sourceText("status.agent.operatorNotSent", { reason: scrub(outcome.effectWhy || outcome.approvalWhy) }),
+      };
+    if (outcome && outcome.effect === null && outcome.approval === "pending") return { retry: true, text: null };
+    if (outcome && outcome.effect === null && (outcome.approval === "denied" || outcome.approval === "stale"))
+      return {
+        retry: false,
+        text: sourceText("status.agent.operatorNotSent", { reason: scrub(outcome.approvalWhy || outcome.approval) }),
+      };
+    return { retry: false, text: sourceText("status.agent.operatorUnconfirmed", { id: prompt.goalId, app }) };
   }
 
-  function approveInBackground(item: Pending, send: OperatorSend | null): void {
+  function approveInBackground(prompt: OperatorPrompt, app: string): void {
     ensureToolsFile();
-    callBroker("approve", [String(item.id), "--composio-key", keyFile.composio], SEND_TIMEOUT_MS)
-      .then((output) => {
-        const result = /==> #\d+: (.*)/u.exec(output)?.[1]?.trim() ?? "";
-        logger.info(`Operator approval #${item.id}: ${result === "sent" ? "sent" : "not sent"}.`);
-        const text = sendOutcomeText(item, result, send);
-        if (text) postToGoal(item.goalId, text);
-      })
-      .catch(async () => {
-        await keepPending(item).catch(() => undefined);
-        postToGoal(item.goalId, sourceText("status.agent.operatorTryAgain"));
+    void slowBroker("approve", [String(prompt.id), "--composio-key", keyFile.composio])
+      .then(
+        (output) => /==> #\d+: (.*)/u.exec(output)?.[1]?.trim() ?? "",
+        () => null,
+      )
+      .then(async (result) => {
+        const { retry, text } = approveOutcome(prompt, app, result);
+        logger.info(
+          `Operator approval #${prompt.id}: ${result === "sent" ? "sent" : retry ? "not started" : "not sent"}.`,
+        );
+        if (retry) {
+          answered.delete(prompt.key);
+          postToGoal(prompt.goalId, sourceText("status.agent.operatorTryAgain"));
+          return;
+        }
+        if (text) postToGoal(prompt.goalId, text);
+        await dropPending(prompt);
       })
       .finally(() => void report());
   }
 
-  async function answer({ item, send }: { item: Pending; send: OperatorSend | null }, text: string): Promise<string> {
-    if (item.kind === "question") {
-      await callBroker("reply", [String(item.id), brokerText(text.trim())]);
-      await dropPending(item);
-      void report();
-      return sourceText("status.agent.operatorReplied", { id: item.goalId });
-    }
-    const target = { id: item.goalId, app: send?.app ?? "", recipient: send?.recipient ?? "" };
-    const decision = parseApprovalReply(text);
-    if (!decision) return sourceText("status.agent.operatorYesOrNo", { id: item.goalId });
-    await dropPending(item);
-    if (decision === "approve") {
-      approveInBackground(item, send);
+  async function answer({ prompt, action, text }: OperatorAnswer): Promise<string> {
+    const send = (() => {
+      const event = board([prompt.goalId]).events.find((candidate) => candidate.key === prompt.key);
+      return event?.kind === "approval" ? event.send : null;
+    })();
+    const target = { id: prompt.goalId, app: send?.app ?? "", recipient: inlineCode(send?.recipient ?? "") };
+    if (action === "approve") {
+      approveInBackground(prompt, target.app);
       return sourceText("status.agent.operatorApproved", target);
     }
-    await callBroker("deny", [String(item.id)]).catch(async (error: unknown) => {
-      await keepPending(item);
+    try {
+      if (action === "answer") await callBroker("reply", [String(prompt.id), brokerText(text)]);
+      else await callBroker("deny", [String(prompt.id)]);
+    } catch (error) {
+      answered.delete(prompt.key);
       throw error;
-    });
+    }
+    await dropPending(prompt);
     void report();
-    return sourceText("status.agent.operatorDenied", target);
+    return action === "answer"
+      ? sourceText("status.agent.operatorReplied", { id: prompt.goalId })
+      : sourceText("status.agent.operatorDenied", target);
   }
 
-  const tryAgain = () => {
-    logger.warn("Operator chat action failed.");
-    return sourceText("status.agent.operatorTryAgain");
-  };
+  const turn = (run: () => Promise<string>): OperatorClaim => ({
+    kind: "turn",
+    run: () =>
+      run().catch(() => {
+        logger.warn("Operator chat action failed.");
+        return sourceText("status.agent.operatorTryAgain");
+      }),
+  });
 
   async function settings(): Promise<OperatorSettings> {
     return {
-      enabled,
       anthropicKey: fileHasContent(keyFile.anthropic) ? "saved" : options.appModelKey() ? "app" : "missing",
       composioKey: fileHasContent(keyFile.composio) ? "saved" : "missing",
       hermesFound: (await hermes()) !== null,
       brokerFound: broker !== null && existsSync(broker),
+      chatStateLost: stateLost,
     };
   }
 
-  schedule();
+  timer = setInterval(runNow, minutes * 60_000);
+  void hermes();
+  void report();
+  logger.info(`Operator ready check: a run every ${minutes} minutes.`);
+
   return {
     chat: {
-      claim(origin, text) {
-        if (!enabled) return null;
+      claim({ origin, text, role, latest }) {
+        if (role === null) return null;
         const command = parseGoalCommand(text);
-        const pending = command || text.trimStart().startsWith("/") ? null : openPending(origin);
-        if ((!command && !pending) || !ready()) return null;
-        if (command) return () => goalCommand(origin, command).catch(tryAgain);
-        return pending ? () => answer(pending, text).catch(tryAgain) : null;
+        if (!command && chatState.get().pending.length === 0) return null;
+        const absent = missing() ?? (role === "signed-out" ? sourceText("status.agent.operatorSignIn") : null);
+        if (absent !== null) return command?.kind === "set" ? { kind: "note", origin, text: absent } : null;
+        if (command) return turn(() => goalCommand(origin, command));
+        const taken = takeOperatorAnswer(text, chatPrompts(origin), latest, answered);
+        if (!taken) return null;
+        const { answer: choice, repeat } = taken;
+        if (repeat)
+          return turn(async () => sourceText("status.agent.operatorAlreadyAnswered", { id: choice.prompt.goalId }));
+        return turn(() => answer(choice));
       },
     },
     settings,
-    async setEnabled(next) {
-      await Effect.runPromise(settingsFile.set({ enabled: next }));
-      enabled = next;
-      schedule();
-      if (!next) logger.info("Operator off.");
-      return settings();
-    },
     async saveKey({ kind, value }) {
       if (!KEY_FORMAT[kind].test(value)) throw new Error(sourceText("error.app.operatorKeyInvalid"));
-      mkdirSync(keysDir, { recursive: true, mode: 0o700 });
-      chmodSync(keysDir, 0o700);
       const path = join(keysDir, `${kind}.key`);
       const temporary = `${path}.${process.pid}.tmp`;
-      writeFileSync(temporary, value, { mode: 0o600 });
-      chmodSync(temporary, 0o600);
-      renameSync(temporary, path);
+      try {
+        mkdirSync(keysDir, { recursive: true, mode: 0o700 });
+        chmodSync(keysDir, 0o700);
+        writeFileSync(temporary, value, { mode: 0o600 });
+        chmodSync(temporary, 0o600);
+        renameSync(temporary, path);
+      } catch (error) {
+        removeQuietly(temporary);
+        logger.warn(`Operator ${kind} key was not saved.`, { code: errorCode(error) });
+        throw new Error(sourceText("error.app.operatorKeySaveFailed"));
+      }
       logger.info(`Operator ${kind} key saved.`);
       if (kind === "composio") {
         ensureToolsFile();
-        await callBroker("account-sync", ["--composio-key", keyFile.composio], SEND_TIMEOUT_MS).catch(() => undefined);
+        await slowBroker("account-sync", ["--composio-key", keyFile.composio]).catch(() => undefined);
       }
       return settings();
     },
     async stop() {
       if (timer) clearInterval(timer);
+      if (soon) clearTimeout(soon);
       timer = null;
+      soon = null;
       abort.abort();
-      await current;
+      const settled = Promise.allSettled([current, reporting, ...inflight]);
+      await Promise.race([settled, new Promise((resolve) => setTimeout(resolve, STOP_BUDGET_MS).unref())]);
     },
   };
 }

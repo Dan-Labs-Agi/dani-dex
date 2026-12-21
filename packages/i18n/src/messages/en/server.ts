@@ -373,7 +373,8 @@ export const messages = defineMessages("server", {
   "server.settings.experimentalOperatorComposio": "Composio API key",
   "server.settings.experimentalOperatorSaved": "Saved",
   "server.settings.experimentalOperatorNotSaved": "Not saved",
-  "server.settings.experimentalOperatorAppKey": "Using the app's Anthropic key",
+  "server.settings.experimentalOperatorStateLost":
+    "The Operator's chat records were damaged and were moved aside. Restart dani-dex to start the Operator again.",
   "server.settings.experimentalOperatorNotReady":
     "Install Hermes and the Operator broker before the Operator can work.",
   "server.settings.agentDefaultsTitle": "Agent defaults",

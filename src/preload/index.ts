@@ -836,7 +836,6 @@ const openbotApi: OpenBotDesktopApi = {
   }),
   operator: bridgeGroup(IPC_ENDPOINTS.operator, {
     status: decodeOperatorSettings,
-    setEnabled: decodeOperatorSettings,
     saveKey: decodeOperatorSettings,
   }),
   macAutomation: bridgeGroup(IPC_ENDPOINTS.macAutomation, {

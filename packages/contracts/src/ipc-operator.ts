@@ -7,11 +7,11 @@ export type OperatorKeyState = (typeof OPERATOR_KEY_STATES)[number];
 export const OPERATOR_KEY_LIMIT = 4_096;
 
 export interface OperatorSettings {
-  enabled: boolean;
   anthropicKey: OperatorKeyState;
   composioKey: OperatorKeyState;
   hermesFound: boolean;
   brokerFound: boolean;
+  chatStateLost: boolean;
 }
 
 export interface OperatorSaveKeyInput {

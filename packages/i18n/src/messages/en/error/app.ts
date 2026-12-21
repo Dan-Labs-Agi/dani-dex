@@ -15,4 +15,5 @@ export const messages = defineMessages("error.app", {
   "error.app.windowBlockedBySecuritySoftware":
     "Security software on this computer probably stopped the dani-dex window. In your security software, for example Kaspersky, add dani-dex.exe as a trusted application. Then start dani-dex again.",
   "error.app.operatorKeyInvalid": "This key is not in the expected format.",
+  "error.app.operatorKeySaveFailed": "The key could not be saved.",
 });

@@ -2163,7 +2163,6 @@ export const IPC_ENDPOINTS = {
 
   operator: {
     status: request<undefined, OperatorSettings>()("operator:status"),
-    setEnabled: request<boolean, OperatorSettings>()("operator:set-enabled"),
     saveKey: request<OperatorSaveKeyInput, OperatorSettings>()("operator:save-key"),
   },
   remoteDesktop: {

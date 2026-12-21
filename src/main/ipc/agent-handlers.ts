@@ -1216,7 +1216,7 @@ export function agentIpcHandlers({
         },
       }),
       sendMessage: scopedHandler(parseSendMessage, {
-        local: (input) => runCauseEffect(service.sendMessage(input, host.conversationSender())),
+        local: (input) => runCauseEffect(service.sendMessage(input, host.conversationSender(), undefined, false, true)),
         remote: (input, serverId) => {
           if (input.taskId) {
             const replyToMessageId = input.replyToMessageId;
@@ -1436,7 +1436,7 @@ export function agentIpcHandlers({
         },
       }),
       startTask: scopedHandler(parseStartAgentTask, {
-        local: (input) => runCauseEffect(service.startTask(input, host.conversationSender())),
+        local: (input) => runCauseEffect(service.startTask(input, host.conversationSender(), undefined, false, true)),
         remote: (input, serverId) => {
           const files = input.attachmentDraftIds?.length ? { attachmentDraftIds: input.attachmentDraftIds } : null;
           return remoteTaskRequest(

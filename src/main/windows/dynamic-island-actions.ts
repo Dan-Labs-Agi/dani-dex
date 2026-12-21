@@ -27,6 +27,9 @@ export interface DynamicIslandActionAgent {
   sendMessage(
     input: SendMessageInput,
     sender?: ConversationMessageSender,
+    timezone?: string,
+    fromChrome?: boolean,
+    local?: boolean,
   ): Effect.Effect<unknown, AgentLifecycleFailed>;
   interrupt(agentId: string, turnId: string): Effect.Effect<void, AgentLifecycleFailed>;
 }
@@ -51,7 +54,7 @@ export const performDynamicIslandCriticalAction = Effect.fn("DynamicIsland.criti
   if (action.type === "send-message") {
     const input = { agentId: action.agentId, text: action.text, clientMessageId: action.clientMessageId };
     return yield* action.serverId === LOCAL_SERVER_ID
-      ? local.sendMessage(input, sender()).pipe(Effect.asVoid)
+      ? local.sendMessage(input, sender(), undefined, false, true).pipe(Effect.asVoid)
       : remote
           .request(action.serverId, TEAM_API_ROUTES.agent.messages(action.agentId), decodeQueuedMessageReceipt, {
             method: "POST",

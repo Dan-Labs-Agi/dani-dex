@@ -1532,18 +1532,14 @@ export function createMockOpenBot(options: MockOpenBotOptions = {}): MockOpenBot
     },
     operator: (() => {
       const settings: OperatorSettings = {
-        enabled: false,
         anthropicKey: "app",
         composioKey: "missing",
         hermesFound: true,
         brokerFound: true,
+        chatStateLost: false,
       };
       return {
         status: async () => ({ ...settings }),
-        setEnabled: async (enabled) => {
-          settings.enabled = enabled;
-          return { ...settings };
-        },
         saveKey: async ({ kind }) => {
           if (kind === "anthropic") settings.anthropicKey = "saved";
           else settings.composioKey = "saved";

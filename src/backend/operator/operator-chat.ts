@@ -7,13 +7,46 @@ export interface OperatorChatOrigin {
   taskId: string | null;
 }
 
+export interface OperatorLatest {
+  messageId: string | null;
+  busy: boolean;
+}
+
+export type OperatorRole = "owner" | "signed-out" | null;
+
+export interface OperatorClaimInput {
+  origin: OperatorChatOrigin;
+  text: string;
+  role: OperatorRole;
+  latest: () => OperatorLatest;
+}
+
+export type OperatorClaim =
+  | { kind: "turn"; run: () => Promise<string> }
+  | { kind: "note"; origin: OperatorChatOrigin; text: string };
+
 export interface OperatorChat {
-  claim(origin: OperatorChatOrigin, text: string): (() => Promise<string>) | null;
+  claim(input: OperatorClaimInput): OperatorClaim | null;
 }
 
 export interface OperatorPost {
   threadId: string | null;
   agentName: string;
+  rowId: string | null;
+}
+
+export interface OperatorPrompt {
+  key: string;
+  kind: "question" | "approval";
+  id: number;
+  goalId: number;
+  rowId: string | null;
+}
+
+export interface OperatorAnswer {
+  prompt: OperatorPrompt;
+  action: "approve" | "deny" | "answer";
+  text: string;
 }
 
 export interface OperatorNotice {
@@ -40,17 +73,76 @@ export function parseApprovalReply(text: string): "approve" | "deny" | null {
   return null;
 }
 
-export function isOperatorOwner(
+export function operatorSendRole(
+  local: boolean,
   sender: ConversationMessageSender | undefined,
   remotePerson: ((personId: string) => boolean) | undefined,
-): boolean {
-  return sender !== undefined && remotePerson !== undefined && !remotePerson(sender.id);
+): OperatorRole {
+  if (!local) return null;
+  if (sender === undefined) return "signed-out";
+  return remotePerson !== undefined && !remotePerson(sender.id) ? "owner" : null;
+}
+
+const DECISION = /^\s*(yes|y|send|no|n|cancel)\s+#(\d+)\s*$/iu;
+const ANSWER = /^\s*answer\s+#(\d+)\s+([\s\S]*\S)\s*$/iu;
+
+export function pickOperatorAnswer(
+  text: string,
+  prompts: readonly OperatorPrompt[],
+  latest: () => OperatorLatest,
+): OperatorAnswer | null {
+  const decision = DECISION.exec(text);
+  if (decision) {
+    const prompt = prompts.findLast((item) => item.kind === "approval" && item.goalId === Number(decision[2]));
+    const action = parseApprovalReply(decision[1] ?? "");
+    return prompt && action ? { prompt, action, text: "" } : null;
+  }
+  const answer = ANSWER.exec(text);
+  if (answer) {
+    const prompt = prompts.findLast((item) => item.kind === "question" && item.goalId === Number(answer[1]));
+    return prompt ? { prompt, action: "answer", text: answer[2] ?? "" } : null;
+  }
+  const [only, ...more] = prompts;
+  if (!only || more.length > 0 || only.rowId === null || text.trimStart().startsWith("/")) return null;
+  const { messageId, busy } = latest();
+  if (busy || messageId !== only.rowId) return null;
+  if (only.kind === "question") return text.trim() ? { prompt: only, action: "answer", text: text.trim() } : null;
+  const action = parseApprovalReply(text);
+  return action ? { prompt: only, action, text: "" } : null;
+}
+
+export function takeOperatorAnswer(
+  text: string,
+  prompts: readonly OperatorPrompt[],
+  latest: () => OperatorLatest,
+  answered: Set<string>,
+): { answer: OperatorAnswer; repeat: boolean } | null {
+  const answer = pickOperatorAnswer(text, prompts, latest);
+  if (!answer) return null;
+  if (answered.has(answer.prompt.key)) return { answer, repeat: true };
+  answered.add(answer.prompt.key);
+  return { answer, repeat: false };
+}
+
+export function scrubPaths(text: string, secretPaths: readonly string[], limit = 300): string {
+  return secretPaths
+    .filter((path) => path !== "")
+    .reduce((result, path) => result.split(path).join("<keys>"), text)
+    .slice(0, limit);
+}
+
+function longestTicks(value: string): number {
+  return Math.max(0, ...Array.from(value.matchAll(/`+/gu), (match) => match[0].length));
 }
 
 function fenced(value: string): string {
-  const longest = Math.max(2, ...Array.from(value.matchAll(/`+/gu), (match) => match[0].length));
-  const fence = "`".repeat(longest + 1);
+  const fence = "`".repeat(Math.max(3, longestTicks(value) + 1));
   return `${fence}\n${value}\n${fence}`;
+}
+
+export function inlineCode(value: string): string {
+  const fence = "`".repeat(longestTicks(value) + 1);
+  return `${fence} ${value.replace(/\s+/gu, " ")} ${fence}`;
 }
 
 function oneLine(value: string): string {
@@ -58,21 +150,27 @@ function oneLine(value: string): string {
 }
 
 function sentTo(send: OperatorSend): string {
-  return sourceText("status.agent.operatorSentTo", { app: send.app, recipient: send.recipient });
+  return sourceText("status.agent.operatorSentTo", { app: send.app, recipient: inlineCode(send.recipient) });
 }
 
 export function operatorEventText(event: OperatorEvent): string {
   switch (event.kind) {
     case "sent":
-      return sourceText("status.agent.operatorSent", { app: event.send.app, recipient: event.send.recipient });
+      return sourceText("status.agent.operatorSent", {
+        app: event.send.app,
+        recipient: inlineCode(event.send.recipient),
+      });
     case "question":
-      return sourceText("status.agent.operatorQuestion", { id: event.goalId, question: event.text });
+      return sourceText("status.agent.operatorQuestion", { id: event.goalId, question: fenced(event.text) });
     case "approval":
       return sourceText("status.agent.operatorApproval", {
         id: event.goalId,
-        app: event.send.app,
-        recipient: event.send.recipient,
-        message: fenced(event.send.subject ? `${event.send.subject}\n\n${event.send.body}` : event.send.body),
+        account: inlineCode(event.send.account),
+        app: inlineCode(event.send.app),
+        recipient: inlineCode(event.send.recipient),
+        message: event.send.subject
+          ? `${sourceText("status.agent.operatorSubject", { subject: inlineCode(event.send.subject) })}\n\n${fenced(event.send.body)}`
+          : fenced(event.send.body),
       });
     case "finished":
       return sourceText(event.status === "done" ? "status.agent.operatorGoalDone" : "status.agent.operatorGoalClosed", {

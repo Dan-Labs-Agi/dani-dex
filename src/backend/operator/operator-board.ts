@@ -9,6 +9,7 @@ const APP_NAMES: Record<string, string> = { gmail: "Gmail", slack: "Slack", gith
 type Row = Record<string, SQLOutputValue>;
 
 export interface OperatorSend {
+  account: string;
   app: string;
   recipient: string;
   subject: string;
@@ -38,19 +39,22 @@ const EMPTY_BOARD: OperatorBoard = { stopped: null, goals: [], events: [] };
 const text = (value: SQLOutputValue | undefined): string => (isString(value) ? value : "");
 const number = (value: SQLOutputValue | undefined): number => (typeof value === "number" ? value : Number(value ?? 0));
 
+const NO_SEND: OperatorSend = { account: "", app: "", recipient: "", subject: "", body: "" };
+
 function sendArgs(args: SQLOutputValue | undefined, app: (account: string) => string): OperatorSend {
   try {
     const parsed = isString(args) ? JSON.parse(args) : null;
-    if (!isDynamicRecord(parsed)) return { app: "", recipient: "", subject: "", body: "" };
+    if (!isDynamicRecord(parsed)) return NO_SEND;
     const field = (name: string) => (isString(parsed[name]) ? parsed[name] : "");
     return {
+      account: field("account"),
       app: app(field("account")),
       recipient: field("recipient"),
       subject: field("subject"),
       body: field("body"),
     };
   } catch {
-    return { app: "", recipient: "", subject: "", body: "" };
+    return NO_SEND;
   }
 }
 
@@ -83,7 +87,7 @@ export function readOperatorBoard(db: string, goalIds: readonly number[], nowSec
       OPERATOR_TASK,
       ...goalIds,
     ).map((row) => ({
-      key: `sent:${text(row.effect_id)}`,
+      key: `${number(row.goal_id)}/sent:${text(row.effect_id)}`,
       kind: "sent",
       goalId: number(row.goal_id),
       send: sendArgs(row.args, (alias) => toolkits.get(`id:${text(row.account_id)}`) ?? byAlias(alias)),
@@ -95,7 +99,7 @@ export function readOperatorBoard(db: string, goalIds: readonly number[], nowSec
       OPERATOR_TASK,
       ...goalIds,
     ).map((row) => ({
-      key: `question:${number(row.id)}`,
+      key: `${number(row.goal_id)}/question:${number(row.id)}`,
       kind: "question",
       goalId: number(row.goal_id),
       id: number(row.id),
@@ -108,7 +112,7 @@ export function readOperatorBoard(db: string, goalIds: readonly number[], nowSec
       nowSeconds,
       ...goalIds,
     ).map((row) => ({
-      key: `approval:${number(row.id)}`,
+      key: `${number(row.goal_id)}/approval:${number(row.id)}`,
       kind: "approval",
       goalId: number(row.goal_id),
       id: number(row.id),
@@ -117,7 +121,7 @@ export function readOperatorBoard(db: string, goalIds: readonly number[], nowSec
     const finished: OperatorEvent[] = goals
       .filter((row) => text(row.status) !== "open")
       .map((row) => ({
-        key: `finished:${number(row.id)}`,
+        key: `${number(row.id)}/finished:${number(row.id)}`,
         kind: "finished",
         goalId: number(row.id),
         text: text(row.text),
@@ -133,14 +137,30 @@ export function readOperatorBoard(db: string, goalIds: readonly number[], nowSec
   }
 }
 
-export function readSendOutcome(db: string, approvalId: number): { state: string; why: string } | null {
+export interface OperatorSendOutcome {
+  approval: string;
+  approvalWhy: string;
+  effect: string | null;
+  effectWhy: string;
+}
+
+export function readSendOutcome(db: string, approvalId: number): OperatorSendOutcome | null {
   if (!existsSync(db)) return null;
   const connection = new DatabaseSync(db, { readOnly: true, timeout: 2_000 });
   try {
     const row: Row | undefined = connection
-      .prepare("SELECT state, why FROM effect WHERE approval_id = ? ORDER BY updated_at DESC LIMIT 1")
+      .prepare(
+        `SELECT a.status, a.why, e.state, e.why AS effect_why FROM approval a
+         LEFT JOIN effect e ON e.approval_id = a.id WHERE a.id = ? ORDER BY e.updated_at DESC LIMIT 1`,
+      )
       .get(approvalId);
-    return row ? { state: text(row.state), why: text(row.why) } : null;
+    if (!row) return null;
+    return {
+      approval: text(row.status),
+      approvalWhy: text(row.why),
+      effect: isString(row.state) ? row.state : null,
+      effectWhy: text(row.effect_why),
+    };
   } finally {
     connection.close();
   }

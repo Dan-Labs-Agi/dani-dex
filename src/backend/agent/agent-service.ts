@@ -219,10 +219,11 @@ import type { McpSignInAddressOutcome, McpSignInOpener } from "../mcp/mcp-oauth-
 import { McpServerStore } from "../mcp/mcp-server-store";
 import { isAnswer, MessagingThreads, toMessagingThreadFailed } from "../messaging/messaging-threads";
 import {
-  isOperatorOwner,
   type OperatorChat,
   type OperatorChatOrigin,
+  type OperatorLatest,
   type OperatorPost,
+  operatorSendRole,
 } from "../operator/operator-chat";
 import type { BundledProviderExecutables } from "../process/cli";
 import { activeInstallerStage, canConfineProcesses } from "../process/process-confinement";
@@ -4850,10 +4851,26 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
     });
   }
 
+  #operatorLatest(agentId: string, taskId: string | null): OperatorLatest {
+    const agent = this.#store.get(agentId);
+    const threadId = taskId ? this.#tasks.threadId(taskId) : agent?.threadId;
+    if (!agent || !threadId) return { messageId: null, busy: true };
+    try {
+      const snapshot = this.#conversation.ensureSnapshot(agent.id, threadId);
+      return {
+        messageId: snapshot.messages.at(-1)?.id ?? null,
+        busy: Boolean(snapshot.activeTurnId || this.#mailbox.nextQueued(agent.id)),
+      };
+    } catch {
+      return { messageId: null, busy: true };
+    }
+  }
+
   postOperatorNote(origin: OperatorChatOrigin, text: string): OperatorPost | null {
     const agent = this.#store.get(origin.agentId);
     if (!agent) return null;
     const threadId = origin.taskId ? this.#tasks.threadId(origin.taskId) : null;
+    const { busy } = this.#operatorLatest(agent.id, threadId ? origin.taskId : null);
     const message: ConversationMessage = {
       id: `operator-${randomUUID()}`,
       author: "system",
@@ -4864,7 +4881,7 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
     };
     if (threadId) this.#appendSideThreadSystemMessage(agent.id, threadId, message, "operator.reported");
     else this.#appendSystemMessage(agent.id, message, "operator.reported");
-    return { threadId, agentName: agent.name };
+    return { threadId, agentName: agent.name, rowId: busy ? null : message.id };
   }
 
   #appendSideThreadSystemMessage(
@@ -6786,8 +6803,9 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
     sender?: ConversationMessageSender,
     timezone?: string,
     fromChrome = false,
+    local = false,
   ): Effect.fn.Return<AgentTask, AgentLifecycleFailed> {
-    if (!input.clientMessageId) return yield* this.#startTask(input, sender, timezone, fromChrome);
+    if (!input.clientMessageId) return yield* this.#startTask(input, sender, timezone, fromChrome, local);
     const key = userSendKey(sender, input.agentId, input.clientMessageId);
     const pending = this.#pendingTaskStarts.get(key);
     if (pending) return yield* Deferred.await(pending);
@@ -6797,7 +6815,7 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
     if (startedTaskId) this.#mailbox.forgetIdempotencyKey(key);
     const start = Deferred.makeUnsafe<AgentTask, AgentLifecycleFailed>();
     this.#pendingTaskStarts.set(key, start);
-    return yield* this.#startTask(input, sender, timezone, fromChrome).pipe(
+    return yield* this.#startTask(input, sender, timezone, fromChrome, local).pipe(
       Effect.onExit((exit) => Deferred.done(start, exit)),
       Effect.ensuring(Effect.sync(() => this.#pendingTaskStarts.delete(key))),
     );
@@ -6809,6 +6827,7 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
     sender: ConversationMessageSender | undefined,
     timezone: string | undefined,
     fromChrome: boolean,
+    local: boolean,
   ): Effect.fn.Return<AgentTask, AgentLifecycleFailed> {
     const task = yield* lifecycleStep("start task", () => {
       if (!this.listAgents().some((agent) => agent.id === input.agentId))
@@ -6829,6 +6848,7 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
       sender,
       timezone,
       fromChrome,
+      local,
     ).pipe(
       Effect.tapError(() =>
         Effect.sync(() => {
@@ -7169,8 +7189,9 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
     sender?: ConversationMessageSender,
     timezone?: string,
     fromChrome = false,
+    local = false,
   ): Effect.fn.Return<QueuedMessageReceipt, AgentLifecycleFailed> {
-    const receipt = yield* this.#sendMessageOnce(input, sender, timezone);
+    const receipt = yield* this.#sendMessageOnce(input, sender, timezone, local);
     if (fromChrome) this.#noteFromChrome(receipt.deliveries.map((delivery) => delivery.id));
     return receipt;
   }).bind(this);
@@ -7188,8 +7209,21 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
     input: SendMessageInput,
     sender: ConversationMessageSender | undefined,
     timezone: string | undefined,
+    local: boolean,
   ): Effect.fn.Return<QueuedMessageReceipt, AgentLifecycleFailed> {
-    if (!input.clientMessageId) return yield* this.#sendUserMessage(input, sender, timezone);
+    if (!input.clientMessageId)
+      return yield* this.#sendUserMessage(
+        input,
+        sender,
+        timezone,
+        undefined,
+        false,
+        false,
+        undefined,
+        false,
+        false,
+        local,
+      );
     const idempotencyKey = userSendKey(sender, input.agentId, input.clientMessageId);
     this.#mailbox.forgetIdempotencyKeys("user-send:", new Date(Date.now() - USER_SEND_RETRY_WINDOW_MS));
     const stored = this.#mailbox.receiptForKey(idempotencyKey);
@@ -7198,7 +7232,18 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
     if (pending) return yield* Deferred.await(pending);
     const send = Deferred.makeUnsafe<QueuedMessageReceipt, AgentLifecycleFailed>();
     this.#pendingUserSends.set(idempotencyKey, send);
-    return yield* this.#sendUserMessage(input, sender, timezone, idempotencyKey).pipe(
+    return yield* this.#sendUserMessage(
+      input,
+      sender,
+      timezone,
+      idempotencyKey,
+      false,
+      false,
+      undefined,
+      false,
+      false,
+      local,
+    ).pipe(
       Effect.onExit((exit) => Deferred.done(send, exit)),
       Effect.ensuring(Effect.sync(() => this.#pendingUserSends.delete(idempotencyKey))),
     );
@@ -7215,6 +7260,7 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
     relayed?: LiveVoiceRelayed,
     lateAnswer = false,
     fromReaction = false,
+    local = false,
   ) {
     const validateRecipient = yield* lifecycleStep("prepare message delivery", () =>
       this.#mailbox.prepareDelivery([input.agentId]),
@@ -7232,17 +7278,23 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
         ),
       );
     const goalCommand = welcome || agentSetup || relayed ? null : parseGoalCommand(input.text);
-    const operatorTurn =
+    const operatorClaim =
       welcome ||
       agentSetup ||
       relayed ||
       lateAnswer ||
+      input.replyToMessageId ||
       input.attachmentDraftIds?.length ||
       input.voiceRecordingDraftId ||
-      fromReaction ||
-      !isOperatorOwner(sender, this.channels.hooks.remotePerson)
+      fromReaction
         ? null
-        : (this.#operatorChat?.claim({ agentId: input.agentId, taskId: input.taskId ?? null }, input.text) ?? null);
+        : (this.#operatorChat?.claim({
+            origin: { agentId: input.agentId, taskId: input.taskId ?? null },
+            text: input.text,
+            role: operatorSendRole(local, sender, this.channels.hooks.remotePerson),
+            latest: () => this.#operatorLatest(input.agentId, input.taskId ?? null),
+          }) ?? null);
+    const operatorTurn = operatorClaim?.kind === "turn" ? operatorClaim.run : null;
     const localGoal = operatorTurn !== null || goalCommand?.kind === "show" || goalCommand?.kind === "clear";
     const persona =
       operatorTurn === null &&
@@ -7335,6 +7387,12 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
       });
     }
     if (timezone !== undefined) this.#routines.noteDeliveryTimezone(delivery.delivery.id, timezone);
+    if (operatorClaim?.kind === "note")
+      try {
+        this.postOperatorNote(operatorClaim.origin, operatorClaim.text);
+      } catch (cause) {
+        this.#emitError("operator_note_failed", cause, agent.id);
+      }
     if (localGoal) {
       yield* this.#mailbox
         .markStarting(delivery.delivery.id)

@@ -1,0 +1,95 @@
+import { describe, expect, it } from "vitest";
+import {
+  type OperatorLatest,
+  type OperatorPrompt,
+  operatorSendRole,
+  parseApprovalReply,
+  pickOperatorAnswer,
+  scrubPaths,
+  takeOperatorAnswer,
+} from "./operator-chat";
+
+const owner = { id: "member-1", name: "Owner" };
+const approval: OperatorPrompt = { key: "5/approval:9", kind: "approval", id: 9, goalId: 5, rowId: "row-a" };
+const question: OperatorPrompt = { key: "6/question:3", kind: "question", id: 3, goalId: 6, rowId: "row-q" };
+const quiet =
+  (messageId: string | null): (() => OperatorLatest) =>
+  () => ({ messageId, busy: false });
+
+describe("operatorSendRole", () => {
+  it("accepts only a local, signed-in owner", () => {
+    const remote = (id: string) => id !== "member-1";
+    expect(operatorSendRole(true, owner, remote)).toBe("owner");
+    expect(operatorSendRole(false, owner, remote)).toBeNull();
+    expect(operatorSendRole(true, { id: "member-2", name: "Guest" }, remote)).toBeNull();
+    expect(operatorSendRole(true, owner, undefined)).toBeNull();
+    expect(operatorSendRole(true, undefined, remote)).toBe("signed-out");
+    expect(operatorSendRole(false, undefined, remote)).toBeNull();
+  });
+});
+
+describe("parseApprovalReply", () => {
+  it("reads only a bare yes or no", () => {
+    expect(parseApprovalReply(" YES ")).toBe("approve");
+    expect(parseApprovalReply("send")).toBe("approve");
+    expect(parseApprovalReply("n")).toBe("deny");
+    expect(parseApprovalReply("cancel")).toBe("deny");
+    expect(parseApprovalReply("yes please")).toBeNull();
+    expect(parseApprovalReply("")).toBeNull();
+  });
+});
+
+describe("pickOperatorAnswer", () => {
+  it("matches the #goal forms to the right prompt", () => {
+    const prompts = [approval, question];
+    const nobody = () => {
+      throw new Error("latest is not needed");
+    };
+    expect(pickOperatorAnswer("yes #5", prompts, nobody)).toMatchObject({ prompt: approval, action: "approve" });
+    expect(pickOperatorAnswer("No #5", prompts, nobody)).toMatchObject({ prompt: approval, action: "deny" });
+    expect(pickOperatorAnswer("answer #6 next Tuesday", prompts, nobody)).toEqual({
+      prompt: question,
+      action: "answer",
+      text: "next Tuesday",
+    });
+    expect(pickOperatorAnswer("yes #6", prompts, nobody)).toBeNull();
+    expect(pickOperatorAnswer("answer #5 hi", prompts, nobody)).toBeNull();
+    expect(pickOperatorAnswer("yes #7", prompts, nobody)).toBeNull();
+  });
+
+  it("takes a bare answer only for one prompt whose row is the last message in a quiet chat", () => {
+    expect(pickOperatorAnswer("yes", [approval], quiet("row-a"))).toMatchObject({ action: "approve" });
+    expect(pickOperatorAnswer("the blue one", [question], quiet("row-q"))).toEqual({
+      prompt: question,
+      action: "answer",
+      text: "the blue one",
+    });
+    expect(pickOperatorAnswer("yes", [approval], quiet("agent-asks-delete-branch"))).toBeNull();
+    expect(pickOperatorAnswer("yes", [approval], () => ({ messageId: "row-a", busy: true }))).toBeNull();
+    expect(pickOperatorAnswer("yes", [approval, question], quiet("row-a"))).toBeNull();
+    expect(pickOperatorAnswer("yes", [{ ...approval, rowId: null }], quiet("row-a"))).toBeNull();
+    expect(pickOperatorAnswer("what is this?", [approval], quiet("row-a"))).toBeNull();
+    expect(pickOperatorAnswer("/plan", [question], quiet("row-q"))).toBeNull();
+    expect(pickOperatorAnswer("yes", [], quiet(null))).toBeNull();
+  });
+});
+
+describe("takeOperatorAnswer", () => {
+  it("answers a prompt once", () => {
+    const answered = new Set<string>();
+    expect(takeOperatorAnswer("yes #5", [approval], quiet(null), answered)?.repeat).toBe(false);
+    expect(takeOperatorAnswer("yes #5", [approval], quiet(null), answered)?.repeat).toBe(true);
+    expect(takeOperatorAnswer("no #5", [approval], quiet(null), answered)?.repeat).toBe(true);
+    expect(answered).toEqual(new Set(["5/approval:9"]));
+  });
+});
+
+describe("scrubPaths", () => {
+  it("hides key paths and limits the length", () => {
+    const text = "could not read /data/operator-keys/composio.key or /keys/model.key";
+    expect(scrubPaths(text, ["/data/operator-keys", "/keys/model.key", ""])).toBe(
+      "could not read <keys>/composio.key or <keys>",
+    );
+    expect(scrubPaths("x".repeat(400), [])).toHaveLength(300);
+  });
+});
