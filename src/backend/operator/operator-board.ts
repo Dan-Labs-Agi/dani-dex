@@ -132,3 +132,16 @@ export function readOperatorBoard(db: string, goalIds: readonly number[], nowSec
     connection.close();
   }
 }
+
+export function readSendOutcome(db: string, approvalId: number): { state: string; why: string } | null {
+  if (!existsSync(db)) return null;
+  const connection = new DatabaseSync(db, { readOnly: true, timeout: 2_000 });
+  try {
+    const row: Row | undefined = connection
+      .prepare("SELECT state, why FROM effect WHERE approval_id = ? ORDER BY updated_at DESC LIMIT 1")
+      .get(approvalId);
+    return row ? { state: text(row.state), why: text(row.why) } : null;
+  } finally {
+    connection.close();
+  }
+}

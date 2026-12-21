@@ -221,10 +221,13 @@ export const messages = defineMessages("status.agent", {
     "The Operator wants to send this on {app} to {recipient} for goal #{id}:\n\n{message}\n\nReply yes to send it or no to cancel.",
   "status.agent.operatorGoalDone": "Operator finished goal #{id}: {text}.",
   "status.agent.operatorGoalClosed": "Operator goal #{id} is closed: {text}.",
-  "status.agent.operatorApproved": "Approved. The Operator sends it now.",
-  "status.agent.operatorDenied": "Cancelled. The Operator does not send it.",
-  "status.agent.operatorReplied": "The Operator has your answer. It continues in its next run.",
-  "status.agent.operatorYesOrNo": "Reply yes or no.",
+  "status.agent.operatorApproved":
+    "Approved. The Operator sends the message for goal #{id} on {app} to {recipient} now.",
+  "status.agent.operatorDenied": "Cancelled. The Operator does not send the message for goal #{id} to {recipient}.",
+  "status.agent.operatorReplied": "The Operator has your answer for goal #{id}. It continues in its next run.",
+  "status.agent.operatorYesOrNo": "Reply yes or no for goal #{id}.",
   "status.agent.operatorNotSent": "Not sent: {reason}",
+  "status.agent.operatorUnconfirmed":
+    "The Operator cannot confirm that it sent the message for goal #{id}. Look in {app} before you try again.",
   "status.agent.operatorTryAgain": "The Operator could not do this now. Reply again in a few minutes.",
 });

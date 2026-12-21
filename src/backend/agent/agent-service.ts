@@ -7214,6 +7214,7 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
     agentSetup = false,
     relayed?: LiveVoiceRelayed,
     lateAnswer = false,
+    fromReaction = false,
   ) {
     const validateRecipient = yield* lifecycleStep("prepare message delivery", () =>
       this.#mailbox.prepareDelivery([input.agentId]),
@@ -7238,11 +7239,8 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
       lateAnswer ||
       input.attachmentDraftIds?.length ||
       input.voiceRecordingDraftId ||
-      !isOperatorOwner({
-        sender,
-        clientMessageId: input.clientMessageId,
-        remotePerson: this.channels.hooks.remotePerson,
-      })
+      fromReaction ||
+      !isOperatorOwner(sender, this.channels.hooks.remotePerson)
         ? null
         : (this.#operatorChat?.claim({ agentId: input.agentId, taskId: input.taskId ?? null }, input.text) ?? null);
     const localGoal = operatorTurn !== null || goalCommand?.kind === "show" || goalCommand?.kind === "clear";
@@ -7777,6 +7775,12 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
       { agentId: agent.id, text: answer, replyToMessageId: input.messageId },
       sender,
       undefined,
+      undefined,
+      false,
+      false,
+      undefined,
+      false,
+      true,
     ).pipe(Effect.tapError(() => saveReaction(previous).pipe(Effect.ignore)));
   }, Effect.uninterruptible).bind(this);
 

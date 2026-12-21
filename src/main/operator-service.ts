@@ -16,7 +16,13 @@ import { isBoolean, isDynamicRecord, isString } from "@openbot/contracts/runtime
 import { sourceText } from "@openbot/i18n/source";
 import { createOpenBotLogger } from "@openbot/logging";
 import { Effect } from "effect";
-import { OPERATOR_TASK, type OperatorBoard, readOperatorBoard } from "../backend/operator/operator-board";
+import {
+  OPERATOR_TASK,
+  type OperatorBoard,
+  type OperatorSend,
+  readOperatorBoard,
+  readSendOutcome,
+} from "../backend/operator/operator-board";
 import {
   type OperatorChat,
   type OperatorChatOrigin,
@@ -259,20 +265,33 @@ export async function startOperatorService(options: OperatorServiceOptions): Pro
     return call;
   }
 
-  function postToGoal(goalId: number, text: string, notice?: OperatorNotice["kind"]): void {
+  function postToGoal(goalId: number, text: string, notice?: OperatorNotice["kind"]): boolean {
     const origin = chatState.get().origins[String(goalId)];
-    if (!origin) return;
+    if (!origin) return false;
     try {
       const posted = options.post(origin, text);
-      if (posted && notice)
+      if (!posted) return false;
+      if (origin.taskId !== null && posted.threadId === null)
+        void updateState((state) => ({
+          ...state,
+          origins: Object.fromEntries(
+            Object.entries(state.origins).map(([id, owner]) => [
+              id,
+              sameChat(owner, origin) ? { agentId: owner.agentId, taskId: null } : owner,
+            ]),
+          ),
+        })).catch(() => undefined);
+      if (notice)
         options.notify({
           kind: notice,
           agentId: origin.agentId,
           agentName: posted.agentName,
           threadId: posted.threadId,
         });
+      return true;
     } catch {
       logger.warn(`Operator report for goal #${goalId} failed.`);
+      return false;
     }
   }
 
@@ -282,26 +301,28 @@ export async function startOperatorService(options: OperatorServiceOptions): Pro
     if (goalIds.length === 0) return;
     const { events } = board(goalIds);
     const reported = new Set(state.reported);
-    const fresh = events.filter((event) => !reported.has(event.key));
     const open = new Set(events.map((event) => event.key));
-    const asks = fresh.flatMap((event): Pending[] =>
+    const posted = events.filter(
+      (event) =>
+        !reported.has(event.key) &&
+        postToGoal(
+          event.goalId,
+          operatorEventText(event),
+          event.kind === "question" || event.kind === "approval" ? event.kind : undefined,
+        ),
+    );
+    const asks = posted.flatMap((event): Pending[] =>
       event.kind === "question" || event.kind === "approval"
         ? [{ kind: event.kind, id: event.id, goalId: event.goalId }]
         : [],
     );
-    if (fresh.length === 0 && state.pending.every((item) => open.has(pendingKey(item)))) return;
+    if (posted.length === 0 && state.pending.every((item) => open.has(pendingKey(item)))) return;
     await updateState((latest) => ({
       ...latest,
-      reported: [...latest.reported, ...fresh.map((event) => event.key)],
+      reported: [...latest.reported, ...posted.map((event) => event.key)],
       pending: [...latest.pending.filter((item) => open.has(pendingKey(item))), ...asks],
     }));
-    for (const event of fresh)
-      postToGoal(
-        event.goalId,
-        operatorEventText(event),
-        event.kind === "question" || event.kind === "approval" ? event.kind : undefined,
-      );
-    if (fresh.length > 0) logger.info(`Operator reported ${fresh.length} events.`);
+    if (posted.length > 0) logger.info(`Operator reported ${posted.length} events.`);
   }
 
   function report(): Promise<void> {
@@ -353,15 +374,18 @@ export async function startOperatorService(options: OperatorServiceOptions): Pro
     );
   }
 
-  function openPending(origin: OperatorChatOrigin): Pending | null {
+  function openPending(origin: OperatorChatOrigin): { item: Pending; send: OperatorSend | null } | null {
     const state = chatState.get();
     const mine = state.pending.filter((item) => {
       const owner = state.origins[String(item.goalId)];
       return owner !== undefined && sameChat(owner, origin);
     });
     if (mine.length === 0) return null;
-    const open = new Set(board(mine.map((item) => item.goalId)).events.map((event) => event.key));
-    return mine.find((item) => open.has(pendingKey(item))) ?? null;
+    const events = board(mine.map((item) => item.goalId)).events;
+    const item = mine.findLast((candidate) => events.some((event) => event.key === pendingKey(candidate)));
+    if (!item) return null;
+    const event = events.find((candidate) => candidate.key === pendingKey(item));
+    return { item, send: event?.kind === "approval" ? event.send : null };
   }
 
   const dropPending = (item: Pending) =>
@@ -405,17 +429,31 @@ export async function startOperatorService(options: OperatorServiceOptions): Pro
       .join("\n\n");
   }
 
-  function approveInBackground(item: Pending): void {
+  function sendOutcomeText(item: Pending, result: string, send: OperatorSend | null): string | null {
+    if (result === "sent") return null;
+    if (result.startsWith("NOT sent:"))
+      return sourceText("status.agent.operatorNotSent", { reason: result.slice("NOT sent:".length).trim() });
+    const outcome = (() => {
+      try {
+        return readSendOutcome(paths.db, item.id);
+      } catch {
+        return null;
+      }
+    })();
+    if (outcome?.state === "verified") return null;
+    if (outcome?.state === "failed" && outcome.why)
+      return sourceText("status.agent.operatorNotSent", { reason: outcome.why });
+    return sourceText("status.agent.operatorUnconfirmed", { id: item.goalId, app: send?.app ?? "" });
+  }
+
+  function approveInBackground(item: Pending, send: OperatorSend | null): void {
     ensureToolsFile();
     callBroker("approve", [String(item.id), "--composio-key", keyFile.composio], SEND_TIMEOUT_MS)
       .then((output) => {
         const result = /==> #\d+: (.*)/u.exec(output)?.[1]?.trim() ?? "";
         logger.info(`Operator approval #${item.id}: ${result === "sent" ? "sent" : "not sent"}.`);
-        if (result !== "sent")
-          postToGoal(
-            item.goalId,
-            sourceText("status.agent.operatorNotSent", { reason: result.replace(/^NOT sent:?\s*/u, "") }),
-          );
+        const text = sendOutcomeText(item, result, send);
+        if (text) postToGoal(item.goalId, text);
       })
       .catch(async () => {
         await keepPending(item).catch(() => undefined);
@@ -424,26 +462,27 @@ export async function startOperatorService(options: OperatorServiceOptions): Pro
       .finally(() => void report());
   }
 
-  async function answer(item: Pending, text: string): Promise<string> {
+  async function answer({ item, send }: { item: Pending; send: OperatorSend | null }, text: string): Promise<string> {
     if (item.kind === "question") {
       await callBroker("reply", [String(item.id), brokerText(text.trim())]);
       await dropPending(item);
       void report();
-      return sourceText("status.agent.operatorReplied");
+      return sourceText("status.agent.operatorReplied", { id: item.goalId });
     }
+    const target = { id: item.goalId, app: send?.app ?? "", recipient: send?.recipient ?? "" };
     const decision = parseApprovalReply(text);
-    if (!decision) return sourceText("status.agent.operatorYesOrNo");
+    if (!decision) return sourceText("status.agent.operatorYesOrNo", { id: item.goalId });
     await dropPending(item);
     if (decision === "approve") {
-      approveInBackground(item);
-      return sourceText("status.agent.operatorApproved");
+      approveInBackground(item, send);
+      return sourceText("status.agent.operatorApproved", target);
     }
     await callBroker("deny", [String(item.id)]).catch(async (error: unknown) => {
       await keepPending(item);
       throw error;
     });
     void report();
-    return sourceText("status.agent.operatorDenied");
+    return sourceText("status.agent.operatorDenied", target);
   }
 
   const tryAgain = () => {
@@ -467,10 +506,10 @@ export async function startOperatorService(options: OperatorServiceOptions): Pro
       claim(origin, text) {
         if (!enabled) return null;
         const command = parseGoalCommand(text);
-        const item = command || text.trimStart().startsWith("/") ? null : openPending(origin);
-        if ((!command && !item) || !ready()) return null;
+        const pending = command || text.trimStart().startsWith("/") ? null : openPending(origin);
+        if ((!command && !pending) || !ready()) return null;
         if (command) return () => goalCommand(origin, command).catch(tryAgain);
-        return item ? () => answer(item, text).catch(tryAgain) : null;
+        return pending ? () => answer(pending, text).catch(tryAgain) : null;
       },
     },
     settings,

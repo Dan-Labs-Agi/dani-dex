@@ -2,8 +2,6 @@ import type { ConversationMessageSender } from "@openbot/contracts/ipc";
 import { sourceText } from "@openbot/i18n/source";
 import type { OperatorBoard, OperatorEvent, OperatorGoal, OperatorSend } from "./operator-board";
 
-export const AUTOMATION_MESSAGE_PREFIX = "automation:";
-
 export interface OperatorChatOrigin {
   agentId: string;
   taskId: string | null;
@@ -42,14 +40,11 @@ export function parseApprovalReply(text: string): "approve" | "deny" | null {
   return null;
 }
 
-export function isOperatorOwner(input: {
-  sender: ConversationMessageSender | undefined;
-  clientMessageId: string | undefined;
-  remotePerson: ((personId: string) => boolean) | undefined;
-}): boolean {
-  if (input.clientMessageId?.startsWith(AUTOMATION_MESSAGE_PREFIX)) return false;
-  if (input.sender === undefined) return true;
-  return input.remotePerson !== undefined && !input.remotePerson(input.sender.id);
+export function isOperatorOwner(
+  sender: ConversationMessageSender | undefined,
+  remotePerson: ((personId: string) => boolean) | undefined,
+): boolean {
+  return sender !== undefined && remotePerson !== undefined && !remotePerson(sender.id);
 }
 
 function fenced(value: string): string {
