@@ -1,3 +1,4 @@
+import { parseAutopilotCommand } from "@openbot/contracts/agent-autopilot-command";
 import { isModelFreeGoalCommand } from "@openbot/contracts/agent-goal-command";
 import { agentSteersTurns } from "@openbot/contracts/agent-providers";
 import { rasterImageMimeType } from "@openbot/contracts/attachment-files";
@@ -786,7 +787,7 @@ export function createComposerActions(deps: ComposerActionsDeps) {
       Boolean(deps.props.agent && !deps.props.channel && !deps.props.runtime) &&
       !deps.currentEditingDeliveryId() &&
       draft.attachments.length === 0 &&
-      isModelFreeGoalCommand(draft.text)
+      (isModelFreeGoalCommand(draft.text) || parseAutopilotCommand(draft.text) !== null)
     );
   }
 

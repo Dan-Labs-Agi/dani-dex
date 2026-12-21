@@ -1,6 +1,7 @@
 import { execFile } from "node:child_process";
 import { chmodSync, copyFileSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, statSync } from "node:fs";
 import { join } from "node:path";
+import { type AutopilotCommand, parseAutopilotCommand } from "@openbot/contracts/agent-autopilot-command";
 import { isDynamicRecord, isString } from "@openbot/contracts/runtime-values";
 import { sourceText } from "@openbot/i18n/source";
 import { createOpenBotLogger } from "@openbot/logging";
@@ -14,7 +15,6 @@ import {
   readSendOutcome,
 } from "../backend/operator/operator-board";
 import {
-  type AutopilotCommand,
   inlineCode,
   type OperatorAnswer,
   type OperatorChat,
@@ -26,7 +26,6 @@ import {
   operatorEventText,
   operatorGoalsText,
   operatorListens,
-  parseAutopilotCommand,
   scrubPaths,
   takeOperatorAnswer,
 } from "../backend/operator/operator-chat";
@@ -238,14 +237,16 @@ export async function startOperatorService(options: OperatorServiceOptions): Pro
     return existsSync(toolsFile) ? null : sourceText("status.agent.operatorNotInstalled");
   }
 
-  function board(goalIds: readonly number[]): OperatorBoard {
+  function readBoard(goalIds: readonly number[]): OperatorBoard | null {
     try {
       return readOperatorBoard(paths.db, goalIds, Math.floor(Date.now() / 1000));
     } catch {
       logger.warn("Operator board is unreadable.");
-      return EMPTY_BOARD;
+      return null;
     }
   }
+
+  const board = (goalIds: readonly number[]) => readBoard(goalIds) ?? EMPTY_BOARD;
 
   function stoppedReason(stopped: string | null): string | null {
     let tripped = "";
@@ -349,7 +350,9 @@ export async function startOperatorService(options: OperatorServiceOptions): Pro
       hold(false);
       return;
     }
-    const { goals, events } = board(goalIds);
+    const read = readBoard(goalIds);
+    if (!read) return;
+    const { goals, events } = read;
     hold(goals.some((goal) => goal.status === "open"));
     const now = Date.now();
     const reported = new Set(state.reported);

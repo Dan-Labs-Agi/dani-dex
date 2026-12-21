@@ -8,6 +8,7 @@
     "./notification-relay": "./src/notification-relay.ts",
     "./agent-mention-rank": "./src/agent-mention-rank.ts",
     "./agent-goal-command": "./src/agent-goal-command.ts",
+    "./agent-autopilot-command": "./src/agent-autopilot-command.ts",
     "./agent-providers": "./src/agent-providers.ts",
     "./feedback": "./src/feedback.ts",
     "./context-import-prompt": "./src/context-import-prompt.ts",

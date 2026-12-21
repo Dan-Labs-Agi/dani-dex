@@ -1,3 +1,4 @@
+import { parseAutopilotCommand } from "@openbot/contracts/agent-autopilot-command";
 import { describe, expect, it } from "vitest";
 import {
   type OperatorLatest,
@@ -5,7 +6,6 @@ import {
   operatorListens,
   operatorSendRole,
   parseApprovalReply,
-  parseAutopilotCommand,
   pickOperatorAnswer,
   scrubPaths,
   takeOperatorAnswer,

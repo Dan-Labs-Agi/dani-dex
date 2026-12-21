@@ -1,3 +1,4 @@
+import { parseAutopilotCommand } from "@openbot/contracts/agent-autopilot-command";
 import { isModelFreeGoalCommand } from "@openbot/contracts/agent-goal-command";
 import { type AgentProviderId, agentSteersTurns, isKnownAgentProvider } from "@openbot/contracts/agent-providers";
 import { supportedAttachmentExtensions } from "@openbot/contracts/attachment-files";
@@ -231,7 +232,7 @@ export function ConversationComposer() {
     localAgentChat() &&
     !editingDeliveryId() &&
     currentDraft().attachments.length === 0 &&
-    isModelFreeGoalCommand(currentDraft().text);
+    (isModelFreeGoalCommand(currentDraft().text) || parseAutopilotCommand(currentDraft().text) !== null);
   const editorLocked = () =>
     !agentReady() &&
     !(localAgentChat() && props.agentStatus.phase === "blocked") &&
