@@ -2,6 +2,7 @@ import { createServer, type Server } from "node:http";
 import { HOSTED_ATTEMPT_MS } from "@openbot/contracts/dani-turn-budget";
 import type { DynamicRecord } from "@openbot/contracts/runtime-values";
 import { createOpenBotLogger } from "@openbot/logging";
+import { TEXT_ONLY_INSTRUCTIONS } from "../../backend/agent/profiles/profile-generation";
 import { freeChatUrl, freeRouteCloudUrl } from "../free-route-endpoint";
 
 const logger = createOpenBotLogger("dani-hosted-proxy");
@@ -505,6 +506,18 @@ export function assertHostedTools(tools: readonly unknown[]): void {
  * when the route sent no usable tool at all, which is the only case worth
  * refusing: a long set is trimmed here, not bounced.
  */
+function textOnly(messages: unknown): boolean {
+  return (
+    Array.isArray(messages) &&
+    messages.some(
+      (message) =>
+        isRecord(message) &&
+        message.role === "user" &&
+        textOf(message.content).startsWith(`<openbot-developer-instructions>\n${TEXT_ONLY_INSTRUCTIONS}`),
+    )
+  );
+}
+
 export function hostedTools(value: unknown): readonly unknown[] | null {
   if (!Array.isArray(value) || value.length === 0) return null;
   const usable = value
@@ -813,6 +826,7 @@ export async function startDaniHostedProxy(
         reply(400, { error: { message: "Send tools as {type:function,function:{name,parameters}} with a name." } });
         return;
       }
+      if (textOnly(record.messages)) tools = null;
       // Without this line the app's log cannot say whether a stalled turn ever reached the route, which is
       // the first thing to know when a turn produces nothing: not asked, or asked and never answered.
       const answered = (status: number, outcome: string) =>
