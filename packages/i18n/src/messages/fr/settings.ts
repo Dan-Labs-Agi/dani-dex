@@ -115,7 +115,7 @@ export const messages = {
   "settings.quitGuard.never": "Jamais",
   "settings.externalLinks.title": "Ouvrir les liens externes dans",
   "settings.externalLinks.description":
-    "Les liens des discussions, des pages de connexion et de facturation s’ouvrent ici. Avec dani-dex, seuls les liens des discussions de la fenêtre principale avec des agents de cet ordinateur s’ouvrent dans dani-dex. Les autres liens s’ouvrent dans le navigateur par défaut.",
+    "Les liens des discussions, des pages de connexion et de facturation s’ouvrent ici. Avec Dani Dex, seuls les liens des discussions de la fenêtre principale avec des agents de cet ordinateur s’ouvrent dans Dani Dex. Les autres liens s’ouvrent dans le navigateur par défaut.",
   "settings.externalLinks.defaultBrowser": "Navigateur par défaut",
   "settings.externalLinks.openbot": "Dani Dex",
   "settings.externalLinks.defaultBrowserNamed": "Navigateur par défaut ({name})",
@@ -286,11 +286,11 @@ export const messages = {
   "settings.agentDock.xwayland.description":
     "Sous Wayland, Dani Dex doit utiliser XWayland pour afficher le dock au-dessus des autres apps. D’ici là, le dock s’affiche dans la fenêtre Dani Dex.",
   "settings.agentDock.xwayland.unsupported":
-    "Sur ce bureau Wayland, le dock ne peut pas s’afficher au-dessus des autres apps. Il s’affiche dans la fenêtre dani-dex.",
+    "Sur ce bureau Wayland, le dock ne peut pas s’afficher au-dessus des autres apps. Il s’affiche dans la fenêtre Dani Dex.",
   "settings.agentDock.xwayland.restart": "Redémarrer",
-  "settings.agentDock.noCompositor.title": "Dans la fenêtre dani-dex",
+  "settings.agentDock.noCompositor.title": "Dans la fenêtre Dani Dex",
   "settings.agentDock.noCompositor.description":
-    "Votre bureau ne peut pas afficher de fenêtres transparentes : le dock s’affiche donc dans la fenêtre dani-dex. Pour l’afficher au-dessus des autres apps, activez les effets de bureau (un compositeur) dans les réglages du système, puis redémarrez dani-dex.",
+    "Votre bureau ne peut pas afficher de fenêtres transparentes : le dock s’affiche donc dans la fenêtre Dani Dex. Pour l’afficher au-dessus des autres apps, activez les effets de bureau (un compositeur) dans les réglages du système, puis redémarrez Dani Dex.",
   "settings.agentDock.display.title": "Écran",
   "settings.agentDock.display.description":
     "Si cet écran n’est pas connecté, le dock passe sur l’écran de la fenêtre Dani Dex.",

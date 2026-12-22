@@ -222,9 +222,9 @@ export const messages = {
   "error.team.providerUseUnsupported": "Deze verbinding ondersteunt het aan- en uitzetten van aanbieders niet.",
   "error.team.providerUseInvalid": "Deze aanbieder heeft geen aan/uit-schakelaar.",
   "error.team.mediaApprovalChoiceUnsupported":
-    "Deze server ondersteunt geen modelkeuze bij mediagoedkeuringen. Werk dani-dex op de server bij.",
+    "Deze server ondersteunt geen modelkeuze bij mediagoedkeuringen. Werk Dani Dex op de server bij.",
   "error.team.mediaApprovalChoiceInvalid": "De keuze voor de mediagoedkeuring is ongeldig.",
   "error.team.remoteChatContentUnsupported":
-    "Deze verbinding ondersteunt de instelling voor externe inhoud niet. Werk dani-dex op de server bij.",
+    "Deze verbinding ondersteunt de instelling voor externe inhoud niet. Werk Dani Dex op de server bij.",
   "error.team.remoteChatContentRequired": "De instelling voor externe inhoud moet aan of uit staan.",
 } as const satisfies PartialTranslation<typeof source>;

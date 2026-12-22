@@ -4,7 +4,7 @@ import type { messages as source } from "../../en/mobile/chat";
 export const messages = {
   "mobile.chat.dictation.microphoneOffTitle": "マイクへのアクセスがオフです",
   "mobile.chat.dictation.microphoneOffMessage":
-    "メッセージを音声入力するには、設定で dani-dex にマイクと音声認識の使用を許可してください。",
+    "メッセージを音声入力するには、設定で Dani Dex にマイクと音声認識の使用を許可してください。",
   "mobile.chat.dictation.stopped": "音声入力が停止しました",
   "mobile.chat.dictation.tryAgain": "もう一度お試しください。",
   "mobile.chat.dictation.unavailable": "音声入力は利用できません",
@@ -153,7 +153,7 @@ export const messages = {
   "mobile.chat.attachment.downloadStopped": "ダウンロードが止まりました。サーバーに接続すると、もう一度始まります。",
   "mobile.chat.attachment.openFailed": "添付ファイルを開けませんでした",
   "mobile.chat.attachment.photosNeedUpdate": "写真を保存するには、アプリを最新版に更新してください。",
-  "mobile.chat.attachment.photosPermission": "この画像を保存するには、設定で dani-dex に写真の追加を許可してください。",
+  "mobile.chat.attachment.photosPermission": "この画像を保存するには、設定で Dani Dex に写真の追加を許可してください。",
   "mobile.chat.attachment.imageUnavailable": "画像を利用できません。もう一度お試しください。",
   "mobile.chat.attachment.saveImageFailed": "画像を保存できませんでした",
   "mobile.chat.attachment.copyImageFailed": "画像をコピーできませんでした",
@@ -187,9 +187,9 @@ export const messages = {
   "mobile.chat.attachment.unsupported":
     "{name}: 画像、MP3 音声、MOV・MP4 動画、ZIP アーカイブ、PDF、Office 文書、EML、テキスト、Markdown、データ、またはソースファイルを選択してください。",
   "mobile.chat.attachment.hostRejectsType":
-    "{name}: ホストのコンピューターは {type} ファイルを受け付けません。添付するには、そのコンピューターの dani-dex を更新してください。",
+    "{name}: ホストのコンピューターは {type} ファイルを受け付けません。添付するには、そのコンピューターの Dani Dex を更新してください。",
   "mobile.chat.attachment.hostRejects":
-    "{name}: ホストのコンピューターはこれらのファイルを受け付けません。添付するには、そのコンピューターの dani-dex を更新してください。",
+    "{name}: ホストのコンピューターはこれらのファイルを受け付けません。添付するには、そのコンピューターの Dani Dex を更新してください。",
   "mobile.chat.attachment.nameTooLong": "名前が短いファイルを選択してください。",
   "mobile.chat.attachment.damaged": "添付ファイルが破損しています。もう一度選択してください。",
   "mobile.chat.attachment.tooLarge": "{name} は {limit} を超えています。",
@@ -240,13 +240,13 @@ export const messages = {
   "mobile.chat.liveVoice.voiceServerFailed":
     "音声サーバーが返信を読み上げられませんでした。設定 > 音声 で確認してください。",
   "mobile.chat.liveVoice.gptUnsupported":
-    "このサーバーは GPT Live Voice に対応していません。サーバーを実行しているコンピューターの dani-dex を更新してください。",
+    "このサーバーは GPT Live Voice に対応していません。サーバーを実行しているコンピューターの Dani Dex を更新してください。",
   "mobile.chat.liveVoice.gptFailed": "GPT Live Voice を開始できませんでした。ミュートを解除して再試行してください。",
   "mobile.chat.liveVoice.gptEnded": "GPT Live Voice が停止しました。ミュートを解除すると再開します。",
   "mobile.chat.liveVoice.gptFailedTitle": "GPT Live Voice を開始できませんでした",
   "mobile.chat.liveVoice.gptEndedTitle": "GPT Live Voice が停止しました",
   "mobile.chat.liveVoice.gptMicrophoneOff":
-    "設定で dani-dex にマイクの使用を許可してから、ミュートを解除して再試行してください。",
+    "設定で Dani Dex にマイクの使用を許可してから、ミュートを解除して再試行してください。",
   "mobile.chat.composer.addAttachment": "添付ファイルを追加",
   "mobile.chat.composer.ask": "{name} に質問",
   "mobile.chat.composer.stopFailed": "エージェントを停止できませんでした。すでに終了している可能性があります。",
@@ -276,7 +276,7 @@ export const messages = {
   "mobile.chat.sideQuestion.deleteBody": "質問と回答はこのスマートフォンにしかありません。元に戻せません。",
   "mobile.chat.sideQuestion.notFound": "このエージェントはサーバーにもういません。",
   "mobile.chat.sideQuestion.unsupported":
-    "このホストはサイド質問に回答できません。ホストの dani-dex をアップデートしてください。",
+    "このホストはサイド質問に回答できません。ホストの Dani Dex をアップデートしてください。",
   "mobile.chat.pins.title": "ピン留めしたメッセージ",
   "mobile.chat.pins.emptyTitle": "ピン留めしたメッセージはありません",
   "mobile.chat.pins.emptyBody": "メッセージを長押しして「ピン留め」をタップすると、ここに表示されます。",
@@ -285,7 +285,7 @@ export const messages = {
   "mobile.chat.pins.unpin": "ピン留めを解除",
   "mobile.chat.pins.failed": "ピン留めは変更されませんでした。",
   "mobile.chat.pins.loadFailed": "ピン留めしたメッセージを読み込めませんでした。",
-  "mobile.chat.pins.unsupported": "このホストはメッセージをピン留めできません。ホストの dani-dex を更新してください。",
+  "mobile.chat.pins.unsupported": "このホストはメッセージをピン留めできません。ホストの Dani Dex を更新してください。",
   "mobile.chat.pins.mainChat": "メインチャット",
   "mobile.chat.pins.thread": "サイドスレッド",
   "mobile.chat.pins.pinnedBy": "{name}がピン留め",
@@ -376,7 +376,7 @@ export const messages = {
   "mobile.chat.imageGallery.saved": "写真に保存しました",
   "mobile.chat.imageGallery.shareAll": "すべて共有",
   "mobile.chat.imageGallery.photosPermission":
-    "これらの画像を保存するには、設定で dani-dex に写真の追加を許可してください。",
+    "これらの画像を保存するには、設定で Dani Dex に写真の追加を許可してください。",
   "mobile.chat.imageGallery.saveFailed": "画像を保存できませんでした",
   "mobile.chat.imageGallery.shareFailed": "画像を共有できませんでした",
   "mobile.chat.imageGallery.shareNeedsUpdate": "複数の画像を共有するには、アプリを最新版に更新してください。",
@@ -386,7 +386,7 @@ export const messages = {
   "mobile.chat.video.loading": "{name} を読み込み中",
   "mobile.chat.video.share": "{name} を共有",
   "mobile.chat.video.save": "{name} を写真に保存",
-  "mobile.chat.video.photosPermission": "この動画を保存するには、設定で dani-dex に写真の追加を許可してください。",
+  "mobile.chat.video.photosPermission": "この動画を保存するには、設定で Dani Dex に写真の追加を許可してください。",
   "mobile.chat.video.saveFailed": "動画を保存できませんでした",
   "mobile.chat.audio.play": "{name} を再生",
   "mobile.chat.audio.pause": "{name} を一時停止",
@@ -403,29 +403,29 @@ export const messages = {
   "mobile.chat.browserSecret.oneTimeCode": "ワンタイムコード",
   "mobile.chat.browserSecret.takeoverTitle": "ブラウザーの引き継ぎ",
   "mobile.chat.browserSecret.takeoverBody":
-    "dani-dex を実行しているコンピューターのブラウザーで、この手順を完了してください。",
+    "Dani Dex を実行しているコンピューターのブラウザーで、この手順を完了してください。",
   "mobile.chat.browserSecret.signInBlockedTitle": "お使いのコンピューターでサインインしてください",
   "mobile.chat.browserSecret.signInBlockedBody":
-    "このサイトはサーバーからのサインインを受け付けません。お使いのコンピューターの dani-dex デスクトップアプリでこのチャットを開き、そこでサインインしてください。",
+    "このサイトはサーバーからのサインインを受け付けません。お使いのコンピューターの Dani Dex デスクトップアプリでこのチャットを開き、そこでサインインしてください。",
   "mobile.chat.browserSecret.takeoverReload":
-    "dani-dex はパスワードまたはコードの入力を完了できませんでした。ページで足りない部分を入力してください。その後、ページを再読み込みしてから「完了しました」を選択してください。",
+    "Dani Dex はパスワードまたはコードの入力を完了できませんでした。ページで足りない部分を入力してください。その後、ページを再読み込みしてから「完了しました」を選択してください。",
   "mobile.chat.browserSecret.takeoverFailed": "リクエストを完了できませんでした。",
   "mobile.chat.browserSecret.done": "完了しました",
   "mobile.chat.browserSecret.submitOnce": "{origin} に一度だけ送信します。この値はチャットに追加されません。",
   "mobile.chat.browserSecret.submitFailed":
     "リクエストを完了できませんでした。接続を確認して、もう一度お試しください。",
   "mobile.chat.browserSecret.vaultSkip.agentScript":
-    "エージェントがこのページでスクリプトを実行したため、dani-dex は保存したログイン情報を使いませんでした。使うには、ページを再読み込みしてもう一度試すようにエージェントに頼んでください。",
+    "エージェントがこのページでスクリプトを実行したため、Dani Dex は保存したログイン情報を使いませんでした。使うには、ページを再読み込みしてもう一度試すようにエージェントに頼んでください。",
   "mobile.chat.browserSecret.vaultSkip.fieldKind":
-    "エージェントがページ上の違う欄を選んだため、dani-dex は保存したログイン情報を使いませんでした。",
+    "エージェントがページ上の違う欄を選んだため、Dani Dex は保存したログイン情報を使いませんでした。",
   "mobile.chat.browserSecret.vaultSkip.loginChoice":
-    "エージェントがこのサイトの保存済みログイン情報を選ばなかったため、dani-dex は保存したログイン情報を使いませんでした。どのアカウントを使うかエージェントに伝えてください。",
+    "エージェントがこのサイトの保存済みログイン情報を選ばなかったため、Dani Dex は保存したログイン情報を使いませんでした。どのアカウントを使うかエージェントに伝えてください。",
   "mobile.chat.browserSecret.vaultSkip.noPassword":
-    "このサイトのパスワードがないため、dani-dex は保存したログイン情報を使いませんでした。",
+    "このサイトのパスワードがないため、Dani Dex は保存したログイン情報を使いませんでした。",
   "mobile.chat.browserSecret.vaultSkip.noAuthenticatorKey":
-    "認証アプリのキーがないため、dani-dex は保存したログイン情報を使いませんでした。",
+    "認証アプリのキーがないため、Dani Dex は保存したログイン情報を使いませんでした。",
   "mobile.chat.browserSecret.vaultSkip.vaultUnreadable":
-    "パスワードマネージャーを読み取れなかったため、dani-dex は保存したログイン情報を使いませんでした。",
+    "パスワードマネージャーを読み取れなかったため、Dani Dex は保存したログイン情報を使いませんでした。",
   "mobile.chat.browserSecret.submit": "送信",
   "mobile.chat.browserSecret.takeOver": "操作を引き継ぐ",
   "mobile.chat.starter.title": "何から始めますか？",
@@ -490,14 +490,14 @@ export const messages = {
   "mobile.chat.approval.effect.permissions":
     "許可すると {name} に {server} 上のこれらの権限を付与します。拒否すると現在の権限のままです。",
   "mobile.chat.approval.partial":
-    "{server} はこのリクエストの冒頭だけをスマートフォンに送ります。許可するには、{server} の dani-dex を更新するか、dani-dex デスクトップアプリでこのチャットを開いてください。拒否はここでできます。",
+    "{server} はこのリクエストの冒頭だけをスマートフォンに送ります。許可するには、{server} の Dani Dex を更新するか、Dani Dex デスクトップアプリでこのチャットを開いてください。拒否はここでできます。",
   "mobile.chat.approval.loading": "リクエスト全体を読み込み中…",
   "mobile.chat.approval.loadFailed": "リクエスト全体を読み込めませんでした。拒否はここでできます。",
   "mobile.chat.approval.retry": "再試行",
   "mobile.chat.approval.report.bugHeadline": "バグを見つけましたか？直しましょう。",
   "mobile.chat.approval.report.ideaHeadline": "アイデアがありますか？形にしましょう。",
   "mobile.chat.approval.report.dontSend": "今はしない",
-  "mobile.chat.approval.report.send": "dani-dex チームに送信",
+  "mobile.chat.approval.report.send": "Dani Dex チームに送信",
   "mobile.chat.approval.report.phoneAdds": "このスマートフォンがレポートに追加する情報:",
   "mobile.chat.approval.allow": "許可",
   "mobile.chat.approval.deny": "拒否",
@@ -589,7 +589,7 @@ export const messages = {
   "mobile.chat.queue.sendNowNeedsTurn": "今すぐ送信するには、実行中のターンが必要です。",
   "mobile.chat.queue.stillHoldingTitle": "メッセージはまだ保留中です",
   "mobile.chat.queue.stillHoldingMessage":
-    "dani-dex がこのメッセージの保留を解除できなかったため、エージェントは引き続き待機しています。スマートフォンが再接続したら、もう一度お試しください。",
+    "Dani Dex がこのメッセージの保留を解除できなかったため、エージェントは引き続き待機しています。スマートフォンが再接続したら、もう一度お試しください。",
   "mobile.chat.queue.keepEditing": "編集を続ける",
   "mobile.chat.queue.leaveAnyway": "このまま離れる",
   "mobile.chat.queue.discardTitle": "変更を破棄しますか？",
@@ -599,7 +599,7 @@ export const messages = {
   "mobile.chat.queue.alreadyReceivedKept":
     "エージェントはすでにこのメッセージを受け取ったため、編集できません。この画面を閉じると、入力したテキストはメッセージ欄に移ります。",
   "mobile.chat.queue.holding": "メッセージを保留しています…",
-  "mobile.chat.queue.holdFailed": "dani-dex は編集のためにこのメッセージを保留できませんでした。",
+  "mobile.chat.queue.holdFailed": "Dani Dex は編集のためにこのメッセージを保留できませんでした。",
   "mobile.chat.queue.messageLabel": "メッセージ",
   "mobile.chat.queue.messagePlaceholder": "メッセージのテキスト",
   "mobile.chat.queue.save": "キューのメッセージを保存",
@@ -631,15 +631,15 @@ export const messages = {
   "mobile.chat.threads.renameSave": "保存",
   "mobile.chat.threads.name": "スレッド名",
   "mobile.chat.threads.renameUnavailable":
-    "このスレッドの名前は今変更できません。サーバーに接続するか、ホストの dani-dex を更新してください。",
+    "このスレッドの名前は今変更できません。サーバーに接続するか、ホストの Dani Dex を更新してください。",
   "mobile.chat.threads.delete.action": "削除",
   "mobile.chat.threads.delete.title": "このスレッドを削除しますか？",
   "mobile.chat.threads.delete.body":
-    "dani-dex はスレッド、そのメッセージとファイルを完全に削除します。メインチャットは変わりません。",
+    "Dani Dex はスレッド、そのメッセージとファイルを完全に削除します。メインチャットは変わりません。",
   "mobile.chat.threads.filesUnsupported":
-    "このホストはスレッドでファイルを受け取れません。ホストの dani-dex を更新してください。",
+    "このホストはスレッドでファイルを受け取れません。ホストの Dani Dex を更新してください。",
   "mobile.chat.threads.unsupported":
-    "このホストはスレッドの名前変更や削除ができません。ホストの dani-dex を更新してください。",
+    "このホストはスレッドの名前変更や削除ができません。ホストの Dani Dex を更新してください。",
   "mobile.chat.threads.error.rename": "スレッドの名前を変更できませんでした。",
   "mobile.chat.threads.error.delete": "スレッドを削除できませんでした。",
   "mobile.chat.channelWork.working": "{channel} で作業中",
@@ -657,7 +657,7 @@ export const messages = {
   "mobile.chat.locationRequest.declined": "共有しませんでした",
   "mobile.chat.locationRequest.unavailable": "現在地を取得できませんでした。もう一度お試しください。",
   "mobile.chat.locationRequest.deniedTitle": "位置情報へのアクセスがオフです",
-  "mobile.chat.locationRequest.denied": "位置情報を共有するには、設定で dani-dex に位置情報の使用を許可してください。",
+  "mobile.chat.locationRequest.denied": "位置情報を共有するには、設定で Dani Dex に位置情報の使用を許可してください。",
   "mobile.chat.locationRequest.openSettings": "設定を開く",
   "mobile.chat.appSuggestion.skip": "スキップ",
   "mobile.chat.appSuggestion.skipNamed": "{name} をスキップ",

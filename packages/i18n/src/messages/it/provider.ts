@@ -98,9 +98,9 @@ export const messages = {
   "provider.codeLogin.pageDescription": "Questa pagina è aperta nel browser su {host}. Accedi da qui.",
   "provider.codeLogin.relayStarting": "Avvio dell'accesso a {name} su {host}…",
   "provider.codeLogin.pageOpening": "Apertura della pagina di accesso di {name} su {host}…",
-  "provider.codeLogin.linkStep": "Accedi a {name}. dani-dex continua da solo.",
+  "provider.codeLogin.linkStep": "Accedi a {name}. Dani Dex continua da solo.",
   "provider.codeLogin.thisComputerDescription":
-    "Apri questo link in un browser su questo computer. dani-dex attende qui.",
+    "Apri questo link in un browser su questo computer. Dani Dex attende qui.",
   "provider.codeLogin.copyLink": "Copia link",
   "provider.codeLogin.chatgptDeviceSetting":
     "In ChatGPT su un computer, apri le impostazioni di sicurezza e attiva l’accesso con codice dispositivo per Codex. Per un account di lavoro, lo attiva l’amministratore del workspace.",

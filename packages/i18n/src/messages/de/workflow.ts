@@ -658,7 +658,7 @@ export const messages = {
   "workflow.file.import.confirm": "Importieren",
   "workflow.file.import.notFile": "Diese Datei ist kein dani-dex-Workflow.",
   "workflow.file.import.invalid": "Diese Workflow-Datei ist beschädigt.",
-  "workflow.file.import.newer": "Dieser Workflow braucht dani-dex {version} oder neuer.",
+  "workflow.file.import.newer": "Dieser Workflow braucht Dani Dex {version} oder neuer.",
   "workflow.file.import.newerUnknown": "Dieser Workflow braucht eine neuere dani-dex-Version.",
   "workflow.file.import.newerSteps": "Schritte, die diese Version nicht kennt: {steps}.",
   "workflow.file.import.failed": "Der Workflow konnte nicht importiert werden.",

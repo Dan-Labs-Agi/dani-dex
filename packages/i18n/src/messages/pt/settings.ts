@@ -114,7 +114,7 @@ export const messages = {
   "settings.quitGuard.never": "Nunca",
   "settings.externalLinks.title": "Abrir links externos em",
   "settings.externalLinks.description":
-    "Links de chats, páginas de login e páginas de cobrança abrem aqui. Com o dani-dex, só os links dos chats da janela principal com agentes deste computador abrem no dani-dex. Os outros links abrem no navegador padrão.",
+    "Links de chats, páginas de login e páginas de cobrança abrem aqui. Com o Dani Dex, só os links dos chats da janela principal com agentes deste computador abrem no Dani Dex. Os outros links abrem no navegador padrão.",
   "settings.externalLinks.defaultBrowser": "Navegador padrão",
   "settings.externalLinks.openbot": "Dani Dex",
   "settings.externalLinks.defaultBrowserNamed": "Navegador padrão ({name})",
@@ -280,11 +280,11 @@ export const messages = {
   "settings.agentDock.xwayland.description":
     "No Wayland, o Dani Dex precisa usar o XWayland para mostrar o dock acima de outros apps. Até lá, o dock aparece na janela do Dani Dex.",
   "settings.agentDock.xwayland.unsupported":
-    "Nesta área de trabalho Wayland, o dock não pode aparecer acima de outros apps. Ele aparece na janela do dani-dex.",
+    "Nesta área de trabalho Wayland, o dock não pode aparecer acima de outros apps. Ele aparece na janela do Dani Dex.",
   "settings.agentDock.xwayland.restart": "Reiniciar",
-  "settings.agentDock.noCompositor.title": "Na janela do dani-dex",
+  "settings.agentDock.noCompositor.title": "Na janela do Dani Dex",
   "settings.agentDock.noCompositor.description":
-    "Sua área de trabalho não consegue mostrar janelas transparentes, então o dock aparece na janela do dani-dex. Para mostrá-lo sobre outros apps, ative os efeitos da área de trabalho (um compositor) nas configurações do sistema e reinicie o dani-dex.",
+    "Sua área de trabalho não consegue mostrar janelas transparentes, então o dock aparece na janela do Dani Dex. Para mostrá-lo sobre outros apps, ative os efeitos da área de trabalho (um compositor) nas configurações do sistema e reinicie o Dani Dex.",
   "settings.agentDock.display.title": "Tela",
   "settings.agentDock.display.description":
     "Se essa tela não estiver conectada, o dock vai para a tela da janela do Dani Dex.",

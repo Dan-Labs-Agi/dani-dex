@@ -195,7 +195,7 @@ export const messages = {
   "agentSettings.deleteHistory.failed": "履歴を削除できませんでした。",
   "agentSettings.deleteAgent.title": "エージェントを削除",
   "agentSettings.deleteAgent.description":
-    "エージェントとそのチャット、メモリー、ルーティン、ワークスペースが dani-dex から削除されます。",
+    "エージェントとそのチャット、メモリー、ルーティン、ワークスペースが Dani Dex から削除されます。",
   "agentSettings.deleteAgent.button": "削除",
 
   "agentSettings.fullAccess.title": "このエージェントにフルアクセスを許可しますか？",

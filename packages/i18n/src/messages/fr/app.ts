@@ -98,8 +98,8 @@ export const messages = {
   "app.socialFollow.followedTitle": "À bientôt sur {name} !",
   "app.socialFollow.followedBody": "Nos nouveautés y arrivent en premier.",
   "app.socialFollow.draftPost":
-    "Mes agents IA travaillent maintenant sur mon propre ordinateur avec dani-dex. Mes discussions et mes fichiers restent chez moi. Essayez : {site}",
-  "app.socialFollow.redditTitle": "Comment j’utilise dani-dex",
+    "Mes agents IA travaillent maintenant sur mon propre ordinateur avec Dani Dex. Mes discussions et mes fichiers restent chez moi. Essayez : {site}",
+  "app.socialFollow.redditTitle": "Comment j’utilise Dani Dex",
   "app.rail.usageRings": "Utilisation de {name} : {windows}. Ouvrir l’utilisation",
   "app.rail.usageUnavailable": "Utilisation de {name} indisponible. Ouvrir l’utilisation",
   "app.rail.customAgentUsage": "Utilisation de {name}. Ouvrir l’utilisation",

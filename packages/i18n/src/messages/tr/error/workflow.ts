@@ -7,16 +7,16 @@ export const messages = {
   "error.workflow.annotation": "Metinler, notlar ve şekiller bağlantı içeremez.",
   "error.workflow.port": "Bir adım bu tür girdiyi alamaz.",
   "error.workflow.unknownValue":
-    "Bu dani-dex bir adımın ayarını bilmiyor. dani-dex’u güncelleyin, sonra yeniden deneyin.",
+    "Bu Dani Dex bir adımın ayarını bilmiyor. Dani Dex’u güncelleyin, sonra yeniden deneyin.",
   "error.workflow.branch": "Yalnızca bir koşul evet ve hayır bağlantılarına sahip olabilir.",
   "error.workflow.conditionBranch": "Bir koşuldan çıkan her bağlantı evet veya hayır olmalıdır.",
   "error.workflow.duplicateEdge": "Bu iki adımda bu bağlantı zaten var.",
   "error.workflow.serverTooOld":
-    "Bu sunucu iş akışlarını desteklemiyor. dani-dex'u sunucuyu çalıştıran bilgisayarda güncelleyin.",
+    "Bu sunucu iş akışlarını desteklemiyor. Dani Dex'u sunucuyu çalıştıran bilgisayarda güncelleyin.",
   "error.workflow.newerSteps":
-    "Bu iş akışında daha yeni bir dani-dex sürümünden adımlar var. Değiştirmek için dani-dex'u güncelleyin.",
-  "error.workflow.nodeUnsupported": "dani-dex'un bu sürümü görsel, dosya ve mesaj adımlarını henüz çalıştıramaz.",
-  "error.workflow.interrupted": "Bu adım çalışırken dani-dex durdu. Adımı yeniden çalıştırın.",
+    "Bu iş akışında daha yeni bir Dani Dex sürümünden adımlar var. Değiştirmek için Dani Dex'u güncelleyin.",
+  "error.workflow.nodeUnsupported": "Dani Dex'un bu sürümü görsel, dosya ve mesaj adımlarını henüz çalıştıramaz.",
+  "error.workflow.interrupted": "Bu adım çalışırken Dani Dex durdu. Adımı yeniden çalıştırın.",
   "error.workflow.agentMissing": "Bu adım için bir ajan seçin.",
   "error.workflow.handoffFailed": "Dani Dex bu adımı ajanına gönderemedi.",
   "error.workflow.agentStepEnded": "Ajana giden mesaj, ajan yanıt vermeden kaldırıldı.",
@@ -44,7 +44,7 @@ export const messages = {
   "error.workflow.modelUnavailable": "Bu adımın modeli kullanılamıyor. Bu adım için başka bir model seçin.",
   "error.workflow.providerBusy": "Sağlayıcı meşgul. Birkaç dakika bekleyin, sonra adımı yeniden çalıştırın.",
   "error.workflow.providerOffline":
-    "dani-dex sağlayıcıya ulaşamadı. İnternet bağlantısını kontrol edin, sonra adımı yeniden çalıştırın.",
+    "Dani Dex sağlayıcıya ulaşamadı. İnternet bağlantısını kontrol edin, sonra adımı yeniden çalıştırın.",
   "error.workflow.providerBilling":
     "Hesapta kredi yok ya da plan bu modeli içermiyor. Planı kontrol edin ya da başka bir model seçin.",
   "error.workflow.modelRefused": "Sağlayıcı bu hesap için bu modele izin vermiyor. Başka bir model seçin.",

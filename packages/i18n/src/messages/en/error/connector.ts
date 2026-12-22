@@ -7,9 +7,9 @@ export const messages = defineMessages("error.connector", {
   "error.connector.githubDeviceFlowDisabled": "The GitHub App does not allow device sign-in.",
   "error.connector.githubClientUnknown": "GitHub does not know the Client ID of this GitHub App.",
   "error.connector.githubUnexpected": "GitHub sent an unexpected answer: {detail}",
-  "error.connector.githubUnreachable": "dani-dex cannot reach GitHub: {detail}",
+  "error.connector.githubUnreachable": "Dani Dex cannot reach GitHub: {detail}",
   "error.connector.githubOffline":
-    "dani-dex cannot reach GitHub. Check the internet connection and the DNS settings of the computer or server that runs dani-dex, then try again.",
+    "Dani Dex cannot reach GitHub. Check the internet connection and the DNS settings of the computer or server that runs Dani Dex, then try again.",
   "error.connector.githubExpired": "The GitHub connection expired. Connect GitHub again.",
   "error.connector.githubFileUnreadable": "The GitHub connection file is unreadable.",
   "error.connector.githubFileTooLarge": "The GitHub connection file is too large.",
@@ -22,9 +22,9 @@ export const messages = defineMessages("error.connector", {
   "error.connector.linkNoCard": "The Link account has no card. Add a card in Link.",
   "error.connector.linkFileUnreadable": "The Link connection file is unreadable.",
   "error.connector.linkFileTooLarge": "The Link connection file is too large.",
-  "error.connector.nearSignIn": "Sign in to dani-dex to use the crypto wallet.",
+  "error.connector.nearSignIn": "Sign in to Dani Dex to use the crypto wallet.",
   "error.connector.nearServiceUnavailable": "The crypto wallet service is not available. Try again later.",
-  "error.connector.nearWalletNotFound": "This wallet does not belong to this dani-dex account or server.",
+  "error.connector.nearWalletNotFound": "This wallet does not belong to this Dani Dex account or server.",
   "error.connector.nearWalletLimit": "Too many new wallets today. Try again tomorrow.",
   "error.connector.nearProviderBusy": "NEAR Intents does not answer at the moment. Try again in a few minutes.",
   "error.connector.nearNoWallet": "No crypto wallet is set up. Set it up in Server settings > Vault > Crypto.",
@@ -34,13 +34,13 @@ export const messages = defineMessages("error.connector", {
   "error.connector.nearAgentNotAllowed":
     "This agent cannot pay from the crypto wallet. Turn it on in Server settings > Vault > Crypto.",
   "error.connector.nearGrantExpired":
-    "dani-dex has no payment grant for the crypto wallet. Renew it in Server settings > Vault > Crypto.",
+    "Dani Dex has no payment grant for the crypto wallet. Renew it in Server settings > Vault > Crypto.",
   "error.connector.nearUnknownAsset": "The crypto wallet has no asset {asset}.",
   "error.connector.nearAmountInvalid": "{amount} is not a valid amount of {asset}.",
   "error.connector.nearRecipientInvalid": "{recipient} is not a NEAR account or a chain:address.",
   "error.connector.nearRefused": "The NEAR Intents Agent API refused the request: {detail}",
   "error.connector.nearUnexpected": "The NEAR Intents Agent API sent an unexpected answer: {detail}",
-  "error.connector.nearUnreachable": "dani-dex cannot reach the NEAR Intents Agent API: {detail}",
+  "error.connector.nearUnreachable": "Dani Dex cannot reach the NEAR Intents Agent API: {detail}",
   "error.connector.nearFileUnreadable": "The crypto wallet file is unreadable.",
   "error.connector.nearFileTooLarge": "The crypto wallet file is too large.",
   "error.connector.nearSigningCanceled": "The signature was canceled.",
@@ -51,7 +51,7 @@ export const messages = defineMessages("error.connector", {
   "error.connector.nearPolicyPending": "The policy change did not finish. Try again in a few minutes.",
   "error.connector.nearDeclined": "The owner declined the payment.",
   "error.connector.nearUncertain":
-    "dani-dex does not know if the payment was sent. Do not pay again. The owner can check the wallet history.",
+    "Dani Dex does not know if the payment was sent. Do not pay again. The owner can check the wallet history.",
   "error.connector.nearPaymentFailed": "The payment failed: {detail}",
   "error.connector.nearPaymentUnknown": "This payment does not wait for an answer any more.",
   "error.connector.nearRuleFull": "A payment rule can have at most {limit} recipients.",
@@ -75,7 +75,7 @@ export const messages = defineMessages("error.connector", {
   "error.connector.onePasswordNoVault":
     "The service account cannot read a vault. Give it access to a vault, then try again.",
   "error.connector.onePasswordReadFailed":
-    "dani-dex cannot read your logins in 1Password. Disconnect 1Password, then connect it again.",
+    "Dani Dex cannot read your logins in 1Password. Disconnect 1Password, then connect it again.",
   "error.connector.onePasswordFileUnreadable": "The 1Password connection file is unreadable.",
   "error.connector.onePasswordFileTooLarge": "The 1Password connection file is too large.",
   "error.connector.bitwardenFailed":
@@ -87,7 +87,7 @@ export const messages = defineMessages("error.connector", {
   "error.connector.bitwardenHostInput":
     "Enter an HTTPS server address, the API key client_id and client_secret, and the master password.",
   "error.connector.bitwardenHostFailed":
-    "Could not open Bitwarden on this server. Check the server address, the API key and the master password, and make sure that one folder is named Shared with dani-dex. Then connect again.",
+    "Could not open Bitwarden on this server. Check the server address, the API key and the master password, and make sure that one folder is named Shared with Dani Dex. Then connect again.",
   "error.connector.bitwardenHostSignInFailed":
     "Could not sign in to Bitwarden on this server. Check the server address and the API key, then connect again.",
   "error.connector.bitwardenHostUnlockFailed":

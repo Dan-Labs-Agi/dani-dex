@@ -20,7 +20,7 @@ export const messages = {
   "server.connection.loadingHint": "加载期间你可以切换到其他服务器。",
   "server.connection.cachedHint": "已加载的内容和草稿会保留，服务器操作将在重新连接后继续。",
   "server.connection.computerOffline":
-    "{name} 已离线。请确认它的电脑已开机并打开了 dani-dex，且已在服务器设置 > 成员中打开发布该服务器。",
+    "{name} 已离线。请确认它的电脑已开机并打开了 Dani Dex，且已在服务器设置 > 成员中打开发布该服务器。",
   "server.connection.conversationFailed": "对话加载失败，请重试。",
   "server.connection.panelsFailed": "部分工作区面板加载失败，请重试。",
   "server.connection.retry": "重试",
@@ -689,7 +689,7 @@ export const messages = {
   "server.update.waitingFor": "正在等待{reasons}。",
   "server.update.disabledTitle": "远程更新已关闭",
   "server.update.disabledDescription":
-    "{name} 的用户已关闭来自服务器成员的更新。请联系其更新 dani-dex，或在那台电脑上打开“设置 > 更新”，开启“允许服务器成员触发更新”。",
+    "{name} 的用户已关闭来自服务器成员的更新。请联系其更新 Dani Dex，或在那台电脑上打开“设置 > 更新”，开启“允许服务器成员触发更新”。",
   "server.update.managedTitle": "更新由 Host Manager 控制",
   "server.update.managedDescription": "Dani Dex Host Manager 负责更新 {name}。请联系主机管理员。",
   "server.update.unsupportedTitle": "{name} 无法自我更新",

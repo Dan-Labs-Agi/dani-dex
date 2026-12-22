@@ -203,8 +203,8 @@ export const messages = {
   "error.team.backgroundProcessesUnsupported": "此连接不支持后台进程。",
   "error.team.providerUseUnsupported": "当前连接不支持开启和关闭服务商。",
   "error.team.providerUseInvalid": "该服务商没有开关。",
-  "error.team.mediaApprovalChoiceUnsupported": "此服务器不支持在媒体审批中选择模型。请更新服务器上的 dani-dex。",
+  "error.team.mediaApprovalChoiceUnsupported": "此服务器不支持在媒体审批中选择模型。请更新服务器上的 Dani Dex。",
   "error.team.mediaApprovalChoiceInvalid": "媒体审批的选择无效。",
-  "error.team.remoteChatContentUnsupported": "此连接不支持远程内容设置。请更新服务器上的 dani-dex。",
+  "error.team.remoteChatContentUnsupported": "此连接不支持远程内容设置。请更新服务器上的 Dani Dex。",
   "error.team.remoteChatContentRequired": "远程内容设置必须为开启或关闭。",
 } as const satisfies PartialTranslation<typeof source>;

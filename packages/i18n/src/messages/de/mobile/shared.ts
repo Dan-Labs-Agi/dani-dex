@@ -8,6 +8,6 @@ export const messages = {
   "mobile.shared.splash.loading": "Konto wird geladen",
   "mobile.shared.photo.openFailed": "Dieses Bild konnte nicht geöffnet werden. Versuche es erneut.",
   "mobile.shared.photo.tooLarge":
-    "dani-dex konnte dieses Bild nicht ausreichend verkleinern. Wähle ein einfacheres Bild.",
+    "Dani Dex konnte dieses Bild nicht ausreichend verkleinern. Wähle ein einfacheres Bild.",
   "mobile.shared.save.changes": "Änderungen speichern",
 } as const satisfies PartialTranslation<typeof source>;

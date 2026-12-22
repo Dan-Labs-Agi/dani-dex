@@ -225,7 +225,7 @@ export const messages = {
   "agentSettings.deleteHistory.failed": "تعذّر حذف السجل.",
   "agentSettings.deleteAgent.title": "حذف الوكيل",
   "agentSettings.deleteAgent.description":
-    "يُحذف الوكيل ومحادثته وذكرياته ومهامه الدورية ومساحة العمل الخاصة به من dani-dex.",
+    "يُحذف الوكيل ومحادثته وذكرياته ومهامه الدورية ومساحة العمل الخاصة به من Dani Dex.",
   "agentSettings.deleteAgent.button": "حذف",
 
   "agentSettings.fullAccess.title": "هل تريد منح هذا الوكيل وصولًا كاملًا؟",

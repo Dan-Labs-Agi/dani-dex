@@ -10,8 +10,8 @@ export const messages = {
   "error.voice.modelUnavailable": "Il modello vocale non è disponibile.",
   "error.voice.transcriptionTimedOut": "La trascrizione vocale è scaduta.",
   "error.voice.prepareRequired":
-    "La trascrizione vocale locale non è disponibile. Esegui `bun run voice:prepare` e riavvia dani-dex.",
-  "error.voice.transcriptionFailed": "dani-dex non è riuscito a trascrivere questa registrazione.",
+    "La trascrizione vocale locale non è disponibile. Esegui `bun run voice:prepare` e riavvia Dani Dex.",
+  "error.voice.transcriptionFailed": "Dani Dex non è riuscito a trascrivere questa registrazione.",
   "error.voice.videoModelMissing":
     "Nessun modello di riconoscimento vocale per le registrazioni è configurato in Impostazioni → Voce.",
   "error.voice.videoModelMissingServer":

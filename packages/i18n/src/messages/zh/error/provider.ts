@@ -138,7 +138,7 @@ export const messages = {
   "error.provider.noModel": "所选服务商没有可用模型。",
   "error.provider.noModelNamed": "{provider} 没有可用模型。",
   "error.provider.acpModelsNotLoaded": "{provider} 无法加载其模型。请重新发送消息。",
-  "error.provider.acpNoModels": "ACP CLI 未公布任何 ACP 模型。dani-dex 不会猜测备用模型。",
+  "error.provider.acpNoModels": "ACP CLI 未公布任何 ACP 模型。Dani Dex 不会猜测备用模型。",
   "error.provider.endpointRemoveBusy": "请等待当前对话与队列结束，再移除该端点。",
   "error.provider.codexOutdated": "Codex CLI {version} 版本过低。Dani Dex 需要 0.156.0 或更高版本。",
   "error.provider.codexNotStarted": "找到了 Codex CLI，但无法启动。",
@@ -167,10 +167,10 @@ export const messages = {
   "error.provider.cliTimedOutRefresh": "{provider} 未及时响应，电脑可能正忙。请刷新服务商以重试。",
   "error.provider.stoppedBeforeStart": "{provider} 在此消息开始前停止了。请重新发送此消息。",
   "error.provider.sessionStartTimedOut":
-    "{provider} 未能及时打开新对话，因此此消息没有开始。请在运行 dani-dex 的电脑上打开服务商，选择 {provider}，点击重启，然后重试。",
+    "{provider} 未能及时打开新对话，因此此消息没有开始。请在运行 Dani Dex 的电脑上打开服务商，选择 {provider}，点击重启，然后重试。",
   "error.provider.sessionResumeTimedOut":
-    "{provider} 未能及时打开此对话，因此此消息没有开始。请在运行 dani-dex 的电脑上打开服务商，选择 {provider}，点击重启，然后重试。",
-  "error.provider.serviceUnreachable": "{provider} 无法连接到其服务。请检查网络连接。dani-dex 将重试。",
+    "{provider} 未能及时打开此对话，因此此消息没有开始。请在运行 Dani Dex 的电脑上打开服务商，选择 {provider}，点击重启，然后重试。",
+  "error.provider.serviceUnreachable": "{provider} 无法连接到其服务。请检查网络连接。Dani Dex 将重试。",
   "error.provider.serviceUnreachableRefresh": "{provider} 无法连接到其服务。请检查网络连接，然后刷新服务商。",
   "error.provider.acpStartTimedOut": "{provider} 未在 {seconds} 秒内完成启动，电脑可能正忙。",
   "error.provider.acpModelsTimedOut": "{provider} 未在 {seconds} 秒内列出模型，电脑可能正忙。",
@@ -223,12 +223,12 @@ export const messages = {
   "error.provider.opencodeKeyRefused":
     "OpenCode Go 拒绝了你保存的 API 密钥。密钥可能已过期。请在 OpenCode Console 中创建新密钥，粘贴到 OpenCode 设置中，然后重试。",
   "error.provider.opencodeOwnGoKeyRefused":
-    "OpenCode 没有使用你在 dani-dex 中保存的密钥，而是使用了 OpenCode 自己保存的另一个 OpenCode Go 密钥，OpenCode Go 拒绝了该密钥。要删除该密钥，请在运行该代理的电脑上的终端中运行 `opencode auth logout opencode-go`，然后选择该密钥。之后再试一次。",
+    "OpenCode 没有使用你在 Dani Dex 中保存的密钥，而是使用了 OpenCode 自己保存的另一个 OpenCode Go 密钥，OpenCode Go 拒绝了该密钥。要删除该密钥，请在运行该代理的电脑上的终端中运行 `opencode auth logout opencode-go`，然后选择该密钥。之后再试一次。",
   "error.provider.opencodeGoRequestRefused":
     "OpenCode Go 拒绝了该请求。新的 API 密钥无法解决此问题。你的 OpenCode Go 套餐可能未激活，或者 OpenCode Go 可能屏蔽了你的网络：某些服务会屏蔽 VPN、代理或某些国家/地区。请在 OpenCode Console 中确认套餐已激活，或关闭 VPN，然后重试。你也可以选择其他模型。",
   "error.provider.opencodeServiceFailure":
     "由于本地服务故障，OpenCode 无法完成本轮对话。请重试；若错误持续，请在设置中重新连接 OpenCode。",
-  "error.provider.opencodeStillStarting": "OpenCode 未能及时完成加载。dani-dex 会再试一次。",
+  "error.provider.opencodeStillStarting": "OpenCode 未能及时完成加载。Dani Dex 会再试一次。",
   "error.provider.opencodeRateLimited":
     "由于触发速率限制，模型服务商拒绝了该请求。请等待几分钟或改用其他模型后重试。\n{detail}",
   "error.provider.opencodeBilling":
@@ -286,7 +286,7 @@ export const messages = {
   "error.provider.channelNoAnswer":
     "{provider} 结束本轮对话时没有给出回答。请在频道中点击“继续”再次运行任务，或点击“重新分配”将它交给其他成员。",
   "error.provider.acpProcessStopped": "{provider} 在回答前停止了。请重新发送消息。",
-  "error.provider.chatgptPageFailed": "dani-dex 无法打开 ChatGPT 连接页面。",
+  "error.provider.chatgptPageFailed": "Dani Dex 无法打开 ChatGPT 连接页面。",
   "error.provider.noneReady": "没有可用的助手服务商。",
   "error.provider.claudeTurnActive": "请等待当前 Claude 对话结束，再刷新其上下文。",
   "error.provider.codexLoginRequired": "Codex 需要 ChatGPT 订阅登录。请运行 `codex login`。",
@@ -319,7 +319,7 @@ export const messages = {
   "error.provider.antigravityHistoryUnreadable":
     "Gemini 无法读取此聊天的已保存记录。Dani Dex 已带着聊天记录开启新的 Gemini 会话。请重新发送你的消息。",
   "error.provider.acpTurnStuck":
-    "{provider} 没有结束上一轮，因此没有接受这条消息。dani-dex 已带着聊天记录开启新的 {provider} 会话。请重新发送你的消息。",
+    "{provider} 没有结束上一轮，因此没有接受这条消息。Dani Dex 已带着聊天记录开启新的 {provider} 会话。请重新发送你的消息。",
   "error.provider.antigravityLicenseRefused":
     "Google 表示你的账户没有使用该模型的许可。请改用其他模型，然后重新发送消息。\n{detail}",
   "error.provider.antigravityLocationUnsupported":
@@ -399,7 +399,7 @@ export const messages = {
   "error.provider.codexSafetyBlockedKept":
     "{provider} 因其安全规则拦截了此消息：{reason} 如果 {provider} 也拦截你后续的消息，请开始新对话。",
   "error.provider.codexAudioRefused":
-    "此模型无法收听音频，因此未接受此聊天中的声音。dani-dex 已使用聊天记录开始新的 Codex 会话。要继续，请重新发送你的请求，并让智能体在不使用声音的情况下工作。要检查声音，请在智能体的模型菜单中选择一个可以收听音频的模型。",
+    "此模型无法收听音频，因此未接受此聊天中的声音。Dani Dex 已使用聊天记录开始新的 Codex 会话。要继续，请重新发送你的请求，并让智能体在不使用声音的情况下工作。要检查声音，请在智能体的模型菜单中选择一个可以收听音频的模型。",
   "error.provider.codexAccountSettingsUnreadable":
     "Codex 无法加载你的 ChatGPT 账户设置，因此助手已停止。请重试。如果它再次停止，请在“服务器设置 → 服务商”中为 ChatGPT 选择“重新连接”。",
   "error.provider.imageTooSmall":
@@ -407,7 +407,7 @@ export const messages = {
   "error.provider.imageTooLarge":
     "图片太大，模型未接受此聊天中的一张图片。Dani Dex 已使用聊天记录开始新的 {provider} 会话。请重试。",
   "error.provider.imageCountLimit":
-    "此聊天中的图片太多，模型未接受此聊天。dani-dex 已使用聊天记录开始新的 {provider} 会话。请重试。",
+    "此聊天中的图片太多，模型未接受此聊天。Dani Dex 已使用聊天记录开始新的 {provider} 会话。请重试。",
   "error.provider.imageCountLimitRepeated":
     "此聊天中的图片太多，模型再次未接受此聊天。一个任务打开的图片超过此模型接受的数量，因此新会话也无法解决。请选择“新对话”，并让智能体在每一步打开更少的图片，或者选择一个可以接受更多图片的模型。",
   "error.provider.imageUnreadable":
@@ -415,19 +415,19 @@ export const messages = {
   "error.provider.requestTooLarge":
     "此聊天太大，无法发送给模型。这通常是聊天中的图片导致的。Dani Dex 已使用聊天记录开始新的 {provider} 会话。请重试。",
   "error.provider.opencodeSessionRejected":
-    "OpenCode 拒绝了这次请求，但没有给出原因。长对话或更换模型之后可能出现这种情况。dani-dex 已带着聊天记录开启新的 OpenCode 会话，请重试。如果仍然报错，请换一个模型或调低推理强度。",
+    "OpenCode 拒绝了这次请求，但没有给出原因。长对话或更换模型之后可能出现这种情况。Dani Dex 已带着聊天记录开启新的 OpenCode 会话，请重试。如果仍然报错，请换一个模型或调低推理强度。",
   "error.provider.opencodeInputRefused":
-    "模型拒绝了这个聊天的内容，但没有给出原因。聊天中的文件（例如 PDF 或图片）可能导致这种情况。dani-dex 已带着聊天记录开启新的 OpenCode 会话。请去掉该文件后重新发送消息，或换一个模型。",
+    "模型拒绝了这个聊天的内容，但没有给出原因。聊天中的文件（例如 PDF 或图片）可能导致这种情况。Dani Dex 已带着聊天记录开启新的 OpenCode 会话。请去掉该文件后重新发送消息，或换一个模型。",
   "error.provider.opencodeCompactionFailed":
     "模型无法总结这段长对话，因此无法在上下文窗口中腾出空间。Dani Dex 已带着聊天记录开启新的 OpenCode 会话，请重试。如果仍然报错，请选择更强的模型。",
   "error.provider.museMcpStartupFault":
     "Muse 无法启动某个 MCP 服务器，并在本次会话中停用了 MCP。Dani Dex 已带着聊天记录开启新的 Muse 会话，请重试。如果仍然报错，请关闭 Computer Use，或对该助手关闭启动失败的 MCP 服务器。",
   "error.provider.claudeSessionMissing":
-    "Claude Code 找不到此聊天已保存的会话。dani-dex 已带着聊天记录开启新的 Claude Code 会话，请重试。",
+    "Claude Code 找不到此聊天已保存的会话。Dani Dex 已带着聊天记录开启新的 Claude Code 会话，请重试。",
   "error.provider.opencodeSessionMissing":
-    "OpenCode 找不到此聊天已保存的会话。dani-dex 已带着聊天记录开启新的 OpenCode 会话，请重试。",
+    "OpenCode 找不到此聊天已保存的会话。Dani Dex 已带着聊天记录开启新的 OpenCode 会话，请重试。",
   "error.provider.grokSignIn": "请运行 `grok login`，或设置 XAI_API_KEY 以使用 Grok。",
-  "error.provider.acpSignInNoStart": "服务商没有启动，所以无法开始登录。请重试，或重新启动 dani-dex。",
+  "error.provider.acpSignInNoStart": "服务商没有启动，所以无法开始登录。请重试，或重新启动 Dani Dex。",
   "error.provider.acpSignInTimedOut": "登录超时。",
   "error.provider.acpSignInStopped": "登录在完成之前就停止了。",
   "error.provider.geminiNoBrowserUseCode":
@@ -516,13 +516,13 @@ export const messages = {
   "error.provider.piOutdated": "Pi {version} 版本过低。请安装 Pi 1.1.0 或更高版本以支持原生 RPC 与 MCP。",
   "error.provider.nativeMissing": "未安装 {provider} CLI。请在设置中下载。",
   "error.provider.nativeNotStarted":
-    "dani-dex 找到了你安装的 {provider}，但它没有启动。请更新或重新安装 {provider}，然后重试。",
+    "Dani Dex 找到了你安装的 {provider}，但它没有启动。请更新或重新安装 {provider}，然后重试。",
   "error.provider.nativeManagedNotStarted":
-    "{provider} 未能在运行该服务器的那台电脑上启动。请在那台电脑上重新启动 dani-dex。如果仍然无法启动，请选择 帮助 > 反馈问题。",
+    "{provider} 未能在运行该服务器的那台电脑上启动。请在那台电脑上重新启动 Dani Dex。如果仍然无法启动，请选择 帮助 > 反馈问题。",
   "error.provider.nativeVersionUnreadable": "无法读取 {provider} CLI 版本。",
   "error.provider.piSessionBusy": "请等待当前 Pi 对话结束。",
   "error.provider.acpSessionBusy": "{provider} 仍在结束已停止的对话。请稍后再试。",
-  "error.provider.acpSettingsConflict": "dani-dex 应用设置时，{provider} 更改了此对话。请重试。",
+  "error.provider.acpSettingsConflict": "Dani Dex 应用设置时，{provider} 更改了此对话。请重试。",
   "error.provider.acpSessionStale": "{provider} 无法加载此对话的最新版本。请重新发送你的消息。",
   "error.provider.acpModelNotOffered": "{provider} 目前不提供 {model}。请为此智能体选择其他模型，然后重试。",
   "error.provider.daniThatModel": "该模型",

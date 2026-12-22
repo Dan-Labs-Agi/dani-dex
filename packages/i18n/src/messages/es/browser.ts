@@ -187,7 +187,7 @@ export const messages = {
     "Dani Dex no encontró un inicio de sesión para {site}. Inicia sesión en la ventana y selecciona Listo.",
   "browser.signIn.stillSignedOut":
     "{server} todavía muestra una página de inicio de sesión de {site}. Termina el inicio de sesión en la ventana.",
-  "browser.signIn.failed": "dani-dex no pudo enviar el inicio de sesión.",
+  "browser.signIn.failed": "Dani Dex no pudo enviar el inicio de sesión.",
   "browser.httpSignIn.title": "Iniciar sesión en {site}",
   "browser.httpSignIn.description": "Este sitio pide su propio nombre de usuario y contraseña.",
   "browser.httpSignIn.refused": "El sitio no aceptó este nombre de usuario o esta contraseña.",

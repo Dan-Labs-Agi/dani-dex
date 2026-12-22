@@ -70,8 +70,8 @@ export const messages = {
   "status.agent.workflowDelete":
     "Usuń przepływ pracy {title} razem z jego uruchomieniami i wersjami. Jego otwarte kroki zostaną zatrzymane.",
   "status.agent.deleteAgents": "Usuń {agents} razem z ich czatami i plikami. Tej operacji nie można cofnąć.",
-  "status.agent.nearSignatureReceived": "dani-dex otrzymał podpis. Możesz zamknąć tę kartę.",
-  "status.agent.nearSignatureUnknown": "dani-dex nie czeka na ten podpis. Rozpocznij go ponownie w dani-dex.",
+  "status.agent.nearSignatureReceived": "Dani Dex otrzymał podpis. Możesz zamknąć tę kartę.",
+  "status.agent.nearSignatureUnknown": "Dani Dex nie czeka na ten podpis. Rozpocznij go ponownie w Dani Dex.",
   "status.agent.nearPayment":
     "Zapłać {amount} {symbol} odbiorcy {recipient} z portfela kryptowalut, dla {domain}: {reason}",
   "status.agent.nearPaymentSending": "Płacę {amount} dla {domain}: {reason}",
@@ -79,14 +79,14 @@ export const messages = {
   "status.agent.nearPaymentNotPaid": "Nie zapłacono: {amount} dla {domain}: {reason}",
   "status.agent.nearPaymentUncertain": "Niepotwierdzone: {amount} dla {domain}: {reason}",
   "status.agent.nearSummaryCreate":
-    "Wszyscy agenci mogą płacić do {amount} USD dziennie. Możesz to później zmienić w dani-dex.",
+    "Wszyscy agenci mogą płacić do {amount} USD dziennie. Możesz to później zmienić w Dani Dex.",
   "status.agent.nearSummaryGrant":
-    "Pozwól tej aplikacji dani-dex płacić z portfela przez {days} dni, zgodnie z twoimi regułami.",
+    "Pozwól tej aplikacji Dani Dex płacić z portfela przez {days} dni, zgodnie z twoimi regułami.",
   "status.agent.nearSummaryBudget": "Zmień budżet dzienny portfela na {amount} USD.",
   "status.agent.nearSummaryAutoPay":
-    "Pozwól dani-dex płacić bez twojego podpisu, gdy pozwala na to reguła płatności. O inne płatności nadal zapytamy cię na czacie.",
+    "Pozwól Dani Dex płacić bez twojego podpisu, gdy pozwala na to reguła płatności. O inne płatności nadal zapytamy cię na czacie.",
   "status.agent.nearSummaryManualPay":
-    "Nie ma już żadnej reguły płatności. dani-dex znów poprosi o twój podpis przy każdej płatności.",
+    "Nie ma już żadnej reguły płatności. Dani Dex znów poprosi o twój podpis przy każdej płatności.",
   "status.agent.nearSummaryPayment": "Zatwierdź płatność {amount} dla odbiorcy {recipient}.",
   "status.agent.nearSummaryFreeze": "Agenci nie mogą płacić z tego portfela, dopóki nie wznowisz płatności.",
   "status.agent.nearSummaryUnfreeze": "Agenci znów mogą płacić z tego portfela, zgodnie z twoimi regułami.",

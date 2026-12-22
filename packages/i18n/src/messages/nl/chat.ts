@@ -495,7 +495,7 @@ export const messages = {
   "chat.mcpSignIn.continue": "Doorgaan",
   "chat.mcpSignIn.continueNamed": "Vraag de agent {name} opnieuw te testen",
   "chat.mcpSignIn.message": "Ik heb ingelogd bij de MCP-server {name}. Test het opnieuw.",
-  "chat.mcpSignIn.unavailable": "Log in bij {name} in dani-dex op je computer, via Marktplaats, Apps, {name}.",
+  "chat.mcpSignIn.unavailable": "Log in bij {name} in Dani Dex op je computer, via Marktplaats, Apps, {name}.",
   "chat.mcpSignIn.notNeeded": "{name} werkt nu zonder inloggen.",
   "chat.mcpSignIn.notNeededOutcome": "Inloggen niet nodig",
   "chat.mcpSignIn.notNeededMessage": "De MCP-server {name} werkt nu zonder inloggen. Test hem opnieuw.",

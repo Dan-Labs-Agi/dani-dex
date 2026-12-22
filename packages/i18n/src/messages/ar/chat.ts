@@ -645,7 +645,7 @@ export const messages = {
   "chat.mcpSignIn.continue": "متابعة",
   "chat.mcpSignIn.continueNamed": "اطلب من الوكيل اختبار {name} مرة أخرى",
   "chat.mcpSignIn.message": "سجّلت الدخول إلى خادم MCP {name}. اختبره مرة أخرى.",
-  "chat.mcpSignIn.unavailable": "سجّل الدخول إلى {name} في dani-dex على حاسوبك، في المتجر، التطبيقات، {name}.",
+  "chat.mcpSignIn.unavailable": "سجّل الدخول إلى {name} في Dani Dex على حاسوبك، في المتجر، التطبيقات، {name}.",
   "chat.mcpSignIn.notNeeded": "يعمل {name} الآن بدون تسجيل الدخول.",
   "chat.mcpSignIn.notNeededOutcome": "لا حاجة إلى تسجيل الدخول",
   "chat.mcpSignIn.notNeededMessage": "يعمل خادم MCP {name} الآن بدون تسجيل الدخول. اختبره مرة أخرى.",

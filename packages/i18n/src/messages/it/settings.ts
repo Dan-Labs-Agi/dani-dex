@@ -114,7 +114,7 @@ export const messages = {
   "settings.quitGuard.never": "Mai",
   "settings.externalLinks.title": "Apri i link esterni in",
   "settings.externalLinks.description":
-    "I link nelle chat, nelle pagine di accesso e di fatturazione si aprono qui. Con dani-dex, solo i link nelle chat della finestra principale con agenti su questo computer si aprono in dani-dex. Gli altri link si aprono nel browser predefinito.",
+    "I link nelle chat, nelle pagine di accesso e di fatturazione si aprono qui. Con Dani Dex, solo i link nelle chat della finestra principale con agenti su questo computer si aprono in Dani Dex. Gli altri link si aprono nel browser predefinito.",
   "settings.externalLinks.defaultBrowser": "Browser predefinito",
   "settings.externalLinks.openbot": "Dani Dex",
   "settings.externalLinks.defaultBrowserNamed": "Browser predefinito ({name})",
@@ -283,11 +283,11 @@ export const messages = {
   "settings.agentDock.xwayland.description":
     "Su Wayland, Dani Dex deve usare XWayland per mostrare il dock sopra le altre app. Fino ad allora, il dock appare nella finestra di Dani Dex.",
   "settings.agentDock.xwayland.unsupported":
-    "Su questo desktop Wayland, il dock non può apparire sopra le altre app. Appare nella finestra di dani-dex.",
+    "Su questo desktop Wayland, il dock non può apparire sopra le altre app. Appare nella finestra di Dani Dex.",
   "settings.agentDock.xwayland.restart": "Riavvia",
-  "settings.agentDock.noCompositor.title": "Nella finestra di dani-dex",
+  "settings.agentDock.noCompositor.title": "Nella finestra di Dani Dex",
   "settings.agentDock.noCompositor.description":
-    "Il tuo desktop non può mostrare finestre trasparenti, quindi il dock appare nella finestra di dani-dex. Per mostrarlo sopra le altre app, attiva gli effetti del desktop (un compositor) nelle impostazioni di sistema, poi riavvia dani-dex.",
+    "Il tuo desktop non può mostrare finestre trasparenti, quindi il dock appare nella finestra di Dani Dex. Per mostrarlo sopra le altre app, attiva gli effetti del desktop (un compositor) nelle impostazioni di sistema, poi riavvia Dani Dex.",
   "settings.agentDock.display.title": "Schermo",
   "settings.agentDock.display.description":
     "Se quello schermo non è collegato, il dock passa allo schermo della finestra di Dani Dex.",

@@ -191,7 +191,7 @@ export const messages = {
     "Dani Dex hat keine Anmeldung für {site} gefunden. Melde dich im Fenster an und wähle dann Fertig.",
   "browser.signIn.stillSignedOut":
     "{server} zeigt für {site} noch eine Anmeldeseite. Schließe die Anmeldung im Fenster ab.",
-  "browser.signIn.failed": "dani-dex konnte die Anmeldung nicht senden.",
+  "browser.signIn.failed": "Dani Dex konnte die Anmeldung nicht senden.",
   "browser.httpSignIn.title": "Bei {site} anmelden",
   "browser.httpSignIn.description": "Diese Website fragt nach ihrem eigenen Benutzernamen und Passwort.",
   "browser.httpSignIn.refused": "Die Website hat diesen Benutzernamen oder dieses Passwort nicht angenommen.",

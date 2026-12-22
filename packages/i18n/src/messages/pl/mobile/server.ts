@@ -14,11 +14,11 @@ export const messages = {
   "mobile.server.drawer.hiddenServers": "Ukryte serwery",
   "mobile.server.drawer.hideFailed": "Nie udało się ukryć {name}",
   "mobile.server.drawer.showFailed": "Nie udało się pokazać {name}",
-  "mobile.server.drawer.actionFailed": "dani-dex nie mógł wykonać tej czynności. Spróbuj ponownie.",
+  "mobile.server.drawer.actionFailed": "Dani Dex nie mógł wykonać tej czynności. Spróbuj ponownie.",
   "mobile.server.drawer.moveUp": "Przenieś w górę",
   "mobile.server.drawer.moveDown": "Przenieś w dół",
   "mobile.server.drawer.orderHint":
-    "dani-dex otwiera się na pierwszym serwerze. Kolejność jest zapisana na tym urządzeniu.",
+    "Dani Dex otwiera się na pierwszym serwerze. Kolejność jest zapisana na tym urządzeniu.",
   "mobile.server.drawer.title": "Serwery",
   "mobile.server.drawer.serverSettings": "Ustawienia serwera",
   "mobile.server.drawer.serverListHint": "Pokazuje lub ukrywa serwery",
@@ -103,7 +103,7 @@ export const messages = {
   "mobile.server.local.optionHint": "Na komputerze, na którym działa {name}, z własnymi agentami, czatami i plikami.",
   "mobile.server.local.title": "Nowy serwer",
   "mobile.server.local.description":
-    "Serwer działa na komputerze, na którym działa {name}, z własnymi agentami, czatami i plikami. Jest dostępny, gdy dani-dex działa na tym komputerze.",
+    "Serwer działa na komputerze, na którym działa {name}, z własnymi agentami, czatami i plikami. Jest dostępny, gdy Dani Dex działa na tym komputerze.",
   "mobile.server.local.nameLabel": "Nazwa serwera",
   "mobile.server.local.nameTooShort": "Użyj co najmniej {limit} znaków.",
   "mobile.server.local.create": "Utwórz",
@@ -115,25 +115,25 @@ export const messages = {
   "mobile.server.local.createdOn": "{name} działa na tym samym komputerze co {computer}.",
   "mobile.server.local.waiting": "Czekanie, aż {name} będzie online…",
   "mobile.server.local.notPublished":
-    "{name} działa, ale ten telefon nie może go jeszcze otworzyć. Sprawdź, czy dani-dex na komputerze, na którym działa {computer}, jest zalogowany i online.",
+    "{name} działa, ale ten telefon nie może go jeszcze otworzyć. Sprawdź, czy Dani Dex na komputerze, na którym działa {computer}, jest zalogowany i online.",
   "mobile.server.local.open": "Otwórz serwer",
   "mobile.server.local.ownerOnly": "Tylko właściciel może utworzyć serwer na tym komputerze.",
-  "mobile.server.local.unsupported": "Zaktualizuj dani-dex na tym komputerze, aby utworzyć tu serwer.",
+  "mobile.server.local.unsupported": "Zaktualizuj Dani Dex na tym komputerze, aby utworzyć tu serwer.",
   "mobile.server.local.deleteOffline":
-    "Tylko komputer tego serwera może go usunąć. Otwórz dani-dex na tym komputerze i spróbuj ponownie.",
+    "Tylko komputer tego serwera może go usunąć. Otwórz Dani Dex na tym komputerze i spróbuj ponownie.",
   "mobile.server.hosted.intro.title": "Twoi agenci zawsze aktywni",
   "mobile.server.hosted.intro.description":
-    "Serwer w chmurze uruchamia agentów i rutyny, gdy komputer jest wyłączony. dani-dex go konfiguruje i utrzymuje.",
+    "Serwer w chmurze uruchamia agentów i rutyny, gdy komputer jest wyłączony. Dani Dex go konfiguruje i utrzymuje.",
   "mobile.server.hosted.planFacts": "{members} · {storage} · {sites} · {speed}",
   "mobile.server.hosted.steps.title": "Dodaj go na komputerze",
-  "mobile.server.hosted.steps.open": "Otwórz dani-dex na komputerze.",
+  "mobile.server.hosted.steps.open": "Otwórz Dani Dex na komputerze.",
   "mobile.server.hosted.steps.settings": "Przejdź do Ustawienia → Hostowane serwery.",
   "mobile.server.hosted.steps.add": "Wybierz „Dodaj serwer” i plan.",
   "mobile.server.hosted.plansToggle": "Co zawiera każdy plan",
   "mobile.server.hosted.computer.add": "Dodaj serwer w chmurze",
-  "mobile.server.hosted.computer.addHint": "W dani-dex otwórz Ustawienia → Hostowane serwery i wybierz „Dodaj serwer”.",
+  "mobile.server.hosted.computer.addHint": "W Dani Dex otwórz Ustawienia → Hostowane serwery i wybierz „Dodaj serwer”.",
   "mobile.server.hosted.computer.change": "Zmień plan",
-  "mobile.server.hosted.computer.changeHint": "W dani-dex otwórz Ustawienia → Rozliczenia.",
+  "mobile.server.hosted.computer.changeHint": "W Dani Dex otwórz Ustawienia → Rozliczenia.",
   "mobile.server.hosted.yourServers": "Twoje serwery",
   "mobile.server.hosted.currentPlan": "Twój plan",
   "mobile.server.hosted.soldOut": "Wyprzedany",
@@ -151,7 +151,7 @@ export const messages = {
   "mobile.server.hosted.paymentTitle": "Oczekiwanie na płatność",
   "mobile.server.hosted.paymentDescription": "Konfiguracja zacznie się, gdy płatność zostanie potwierdzona.",
   "mobile.server.hosted.progressTitle": "Konfigurowanie: {name}",
-  "mobile.server.hosted.progressDescription": "dani-dex przygotowuje dla ciebie prywatną maszynę.",
+  "mobile.server.hosted.progressDescription": "Dani Dex przygotowuje dla ciebie prywatną maszynę.",
   "mobile.server.hosted.closeHint":
     "Możesz zamknąć ten panel. Konfiguracja trwa dalej, a serwer pojawi się na liście, gdy będzie gotowy.",
   "mobile.server.hosted.readyTitle": "Serwer {name} jest gotowy",
@@ -160,21 +160,21 @@ export const messages = {
   "mobile.server.hosted.open": "Otwórz serwer",
   "mobile.server.hosted.failedTitle": "Nie udało się uruchomić serwera",
   "mobile.server.hosted.failedDescription":
-    "Spróbuj ponownie. Jeśli znowu się nie uda, usuń serwer w Ustawieniach dani-dex na komputerze.",
+    "Spróbuj ponownie. Jeśli znowu się nie uda, usuń serwer w Ustawieniach Dani Dex na komputerze.",
   "mobile.server.hosted.retrying": "Uruchamianie…",
   "mobile.server.hosted.expiredTitle": "Strona płatności wygasła",
   "mobile.server.hosted.expiredDescription": "Serwer nie został opłacony, więc został usunięty.",
   "mobile.server.hosted.step.payment": "Potwierdzenie płatności",
   "mobile.server.hosted.step.create": "Tworzenie maszyny",
-  "mobile.server.hosted.step.start": "Uruchomienie dani-dex",
+  "mobile.server.hosted.step.start": "Uruchomienie Dani Dex",
   "mobile.server.hosted.step.connect": "Połączenie z kontem",
   "mobile.server.hosted.detail.payment": "Oczekiwanie na Stripe",
   "mobile.server.hosted.detail.reserve": "Rezerwowanie prywatnej maszyny",
-  "mobile.server.hosted.detail.copy": "Kopiowanie dani-dex na maszynę",
+  "mobile.server.hosted.detail.copy": "Kopiowanie Dani Dex na maszynę",
   "mobile.server.hosted.detail.key": "Dodawanie jednorazowego klucza logowania",
   "mobile.server.hosted.detail.boot": "Włączanie maszyny",
-  "mobile.server.hosted.detail.app": "Uruchamianie dani-dex",
-  "mobile.server.hosted.detail.wait": "Oczekiwanie na odpowiedź dani-dex",
+  "mobile.server.hosted.detail.app": "Uruchamianie Dani Dex",
+  "mobile.server.hosted.detail.wait": "Oczekiwanie na odpowiedź Dani Dex",
   "mobile.server.hosted.detail.signIn": "Logowanie na twoje konto",
   "mobile.server.hosted.detail.publish": "Dodawanie serwera do konta",
   "mobile.server.hosted.detail.check": "Sprawdzanie połączenia",
@@ -182,7 +182,7 @@ export const messages = {
   "mobile.server.hosted.stepActive": "w toku",
   "mobile.server.hosted.stepPending": "nierozpoczęte",
   "mobile.server.hosted.stepFailed": "niepowodzenie",
-  "mobile.server.scan.notInvitation": "Ten kod QR nie jest zaproszeniem dani-dex.",
+  "mobile.server.scan.notInvitation": "Ten kod QR nie jest zaproszeniem Dani Dex.",
   "mobile.server.scan.title": "Skanuj zaproszenie",
   "mobile.server.role.owner": "właściciel",
   "mobile.server.role.admin": "administrator",
@@ -234,7 +234,7 @@ export const messages = {
   "mobile.server.routines.status.paused": "Wstrzymana",
   "mobile.server.routines.status.failed": "Niepowodzenie",
   "mobile.server.routines.status.completed": "Ukończona",
-  "mobile.server.threads.unsupported": "Ten host nie obsługuje wątków. Zaktualizuj dani-dex na hoście.",
+  "mobile.server.threads.unsupported": "Ten host nie obsługuje wątków. Zaktualizuj Dani Dex na hoście.",
   "mobile.server.threads.ask": "Co ma zostać zrobione?",
   "mobile.server.threads.chooseAgent": "Rozpocznij wątek z",
   "mobile.server.threads.agentLabel": "Rozpocznij wątek z {name}",
@@ -311,7 +311,7 @@ export const messages = {
     "Serwer zatrzyma się i uruchomi ponownie. Trwa to około minuty. Trwające tury agentów zostaną przerwane, a członkowie stracą połączenie do powrotu serwera. Pliki i czaty zostaną zachowane.",
   "mobile.server.settings.restartConfirm": "Uruchom ponownie",
   "mobile.server.settings.restarted": "{name} uruchamia się ponownie",
-  "mobile.server.settings.restartUnsupported": "Zaktualizuj dani-dex na tym serwerze, aby uruchomić go ponownie stąd.",
+  "mobile.server.settings.restartUnsupported": "Zaktualizuj Dani Dex na tym serwerze, aby uruchomić go ponownie stąd.",
   "mobile.server.settings.leaveTitle": "Opuścić serwer {name}?",
   "mobile.server.settings.leaveBody": "Aby dołączyć ponownie, potrzebne będzie nowe zaproszenie.",
   "mobile.server.settings.leave": "Opuść serwer",
@@ -323,7 +323,7 @@ export const messages = {
   "mobile.server.settings.show": "Pokaż serwer",
   "mobile.server.settings.deleteTitle": "Usunąć {name}?",
   "mobile.server.settings.deleteBody":
-    "dani-dex zatrzymuje serwer na jego komputerze i przenosi jego agentów, czaty i pliki do kosza tego komputera. Serwer znika z listy serwerów na wszystkich Twoich urządzeniach.",
+    "Dani Dex zatrzymuje serwer na jego komputerze i przenosi jego agentów, czaty i pliki do kosza tego komputera. Serwer znika z listy serwerów na wszystkich Twoich urządzeniach.",
   "mobile.server.settings.delete": "Usuń serwer",
   "mobile.server.settings.name": "Nazwa serwera",
   "mobile.server.settings.nameLength": "Użyj od {min} do {max} znaków.",
@@ -335,7 +335,7 @@ export const messages = {
   "mobile.server.settings.identitySaveFailed": "Nie udało się zapisać nazwy i logo serwera. Spróbuj ponownie.",
   "mobile.server.settings.identityNotAllowed": "Tylko właściciel lub administrator może zmienić nazwę i logo serwera.",
   "mobile.server.settings.identityUnsupported":
-    "Zaktualizuj dani-dex na tym serwerze, aby zmienić tutaj jego nazwę i logo.",
+    "Zaktualizuj Dani Dex na tym serwerze, aby zmienić tutaj jego nazwę i logo.",
   "mobile.server.settings.identityOffline": "Połącz się z tym serwerem, aby zmienić jego nazwę i logo.",
   "mobile.server.settings.appearance": "Kształt i kolor",
   "mobile.server.settings.appearanceShape": "Kształt",
@@ -405,7 +405,7 @@ export const messages = {
   "mobile.server.storage.category.caches": "Pliki serwera w pamięci podręcznej",
   "mobile.server.storage.category.runtimes": "Środowiska dostawców",
   "mobile.server.storage.category.logs": "Logi",
-  "mobile.server.storage.total": "dani-dex na serwerze {name}",
+  "mobile.server.storage.total": "Dani Dex na serwerze {name}",
   "mobile.server.storage.used": "Zajęte",
   "mobile.server.storage.byType": "Miejsce według typu",
   "mobile.server.storage.free": "Wolne na tym dysku: {size}",
@@ -431,10 +431,10 @@ export const messages = {
   "mobile.server.storage.clearCategory": "Wyczyść: {category}",
   "mobile.server.storage.clearTitle.caches": "Wyczyścić pliki serwera z pamięci podręcznej?",
   "mobile.server.storage.clearTitle.logs": "Wyczyścić logi?",
-  "mobile.server.storage.clearBody.caches": "Kopie plików serwera. dani-dex pobierze je ponownie, gdy je otworzysz.",
+  "mobile.server.storage.clearBody.caches": "Kopie plików serwera. Dani Dex pobierze je ponownie, gdy je otworzysz.",
   "mobile.server.storage.clearBody.logs": "Logi diagnostyczne. Nowe logi są tworzone od razu.",
   "mobile.server.storage.clearFailed": "Nie udało się wyczyścić danych",
-  "mobile.server.storage.clearFailedBody": "dani-dex nie mógł wyczyścić tych danych na serwerze.",
+  "mobile.server.storage.clearFailedBody": "Dani Dex nie mógł wyczyścić tych danych na serwerze.",
   "mobile.server.storage.noFiles": "Na tym serwerze nie ma zapisanych plików.",
   "mobile.server.library.type.all": "Wszystkie",
   "mobile.server.library.type.images": "Obrazy",
@@ -528,7 +528,7 @@ export const messages = {
   "mobile.server.settings.timezoneUnavailable":
     "Połącz się z tym serwerem jako właściciel lub administrator, aby zmienić jego strefę czasową.",
   "mobile.server.settings.timezoneUnsupported":
-    "Zaktualizuj dani-dex na tym serwerze, aby zmienić tu jego strefę czasową.",
+    "Zaktualizuj Dani Dex na tym serwerze, aby zmienić tu jego strefę czasową.",
   "mobile.server.settings.signalHomeAutomatic": "Automatycznie",
   "mobile.server.settings.signalHomeNearest": "Najbliższy serwer Signal",
   "mobile.server.settings.signalHomeInUse": "W użyciu: {name}",
@@ -537,7 +537,7 @@ export const messages = {
   "mobile.server.settings.signalHomeUnavailable":
     "Połącz się z tym serwerem jako właściciel lub administrator, aby zmienić jego serwer Signal.",
   "mobile.server.settings.signalHomeUnsupported":
-    "Zaktualizuj dani-dex na tym serwerze, aby zmienić tu jego serwer Signal.",
+    "Zaktualizuj Dani Dex na tym serwerze, aby zmienić tu jego serwer Signal.",
   "mobile.server.settings.signalHomeDescription":
     "Członkowie łączą się z tym serwerem przez ten serwer Signal. Serwer Signal z mniejszym opóźnieniem daje szybsze połączenia.",
   "mobile.server.settings.signalHomeFallback":
@@ -558,7 +558,7 @@ export const messages = {
   "mobile.server.settings.voiceModelLoadFailed": "Nie udało się wczytać modelu rozpoznawania mowy serwera.",
   "mobile.server.settings.voiceModelSaveFailed": "Nie udało się zmienić modelu rozpoznawania mowy. Spróbuj ponownie.",
   "mobile.server.settings.voiceModelUnsupported":
-    "Zaktualizuj dani-dex na tym serwerze, aby zmienić tutaj jego rozpoznawanie mowy.",
+    "Zaktualizuj Dani Dex na tym serwerze, aby zmienić tutaj jego rozpoznawanie mowy.",
   "mobile.server.settings.voiceModelReady": "Gotowy",
   "mobile.server.settings.voiceModelDownloading": "Pobieranie: {percent}",
   "mobile.server.settings.voiceModelSize": "Pobieranie {size}",
@@ -582,7 +582,7 @@ export const messages = {
     "Serwer używa nowego klucza. Ta aplikacja przejdzie na niego po ponownym wczytaniu listy serwerów.",
   "mobile.server.settings.keyChangeFailed": "Nie udało się zmienić klucza serwera. Spróbuj ponownie.",
   "mobile.server.settings.keyOwnerOnly": "Tylko właściciel może zmienić klucz serwera.",
-  "mobile.server.settings.keyUnsupported": "Zaktualizuj dani-dex na tym serwerze, aby zmienić tutaj jego klucz.",
+  "mobile.server.settings.keyUnsupported": "Zaktualizuj Dani Dex na tym serwerze, aby zmienić tutaj jego klucz.",
   "mobile.server.settings.turnLimit": "Wątki jednocześnie",
   "mobile.server.settings.turnLimitDescription":
     "Ile wątków agentów może działać jednocześnie na tym serwerze. Więcej wątków zużywa więcej pamięci.",
@@ -592,7 +592,7 @@ export const messages = {
   "mobile.server.settings.turnLimitsLoadFailed": "Nie udało się wczytać limitów wątków tego serwera.",
   "mobile.server.settings.turnLimitsSaveFailed": "Nie udało się zapisać limitu wątków. Spróbuj ponownie.",
   "mobile.server.settings.turnLimitsUnsupported":
-    "Zaktualizuj dani-dex na tym serwerze, aby zmienić tu jego limit wątków.",
+    "Zaktualizuj Dani Dex na tym serwerze, aby zmienić tu jego limit wątków.",
   "mobile.server.settings.agentTaskLimit": "Równoległe wątki na agenta",
   "mobile.server.settings.agentTaskLimitDescription":
     "Ile wątków może jednocześnie prowadzić każdy agent, który nie ma własnego limitu.",
@@ -602,7 +602,7 @@ export const messages = {
   "mobile.server.settings.memoryLimitLoadFailed": "Nie udało się wczytać limitu wspomnień tego serwera.",
   "mobile.server.settings.memoryLimitSaveFailed": "Nie udało się zapisać limitu wspomnień. Spróbuj ponownie.",
   "mobile.server.settings.memoryLimitUnsupported":
-    "Zaktualizuj dani-dex na tym serwerze, aby zmienić tu jego limit wspomnień.",
+    "Zaktualizuj Dani Dex na tym serwerze, aby zmienić tu jego limit wspomnień.",
   "mobile.server.settings.mediaApprovalCredits": "Pytaj przed wydaniem ponad",
   "mobile.server.settings.mediaApprovalCreditsUnit": "kredytów",
   "mobile.server.settings.mediaApprovalCreditsLoadFailed":
@@ -610,7 +610,7 @@ export const messages = {
   "mobile.server.settings.mediaApprovalCreditsSaveFailed":
     "Nie udało się zapisać progu zatwierdzania kredytów. Spróbuj ponownie.",
   "mobile.server.settings.mediaApprovalCreditsUnsupported":
-    "Zaktualizuj dani-dex na tym serwerze, aby zmienić tutaj jego próg zatwierdzania kredytów.",
+    "Zaktualizuj Dani Dex na tym serwerze, aby zmienić tutaj jego próg zatwierdzania kredytów.",
   "mobile.server.settings.mediaApprovalAgents": "Agenci mogą używać kredytów",
   "mobile.server.settings.mediaApprovalAgentsSaveFailed":
     "Nie udało się zmienić używania kredytów przez agentów. Spróbuj ponownie.",
@@ -643,7 +643,7 @@ export const messages = {
     "Pokazuj obrazy i ikony stron z innych witryn w czatach. Gdy to jest wyłączone, są widoczne jako linki, a diagramy i strony wczytują się dopiero po dotknięciu. Dotyczy to wszystkich na tym serwerze.",
   "mobile.server.settings.remoteChatContentLoadFailed": "Nie udało się wczytać ustawienia treści zewnętrznych.",
   "mobile.server.settings.learningSaveFailed": "Nie udało się zapisać tego ustawienia. Spróbuj ponownie.",
-  "mobile.server.settings.learningUnsupported": "Zaktualizuj dani-dex na tym serwerze, aby zmienić tu to ustawienie.",
+  "mobile.server.settings.learningUnsupported": "Zaktualizuj Dani Dex na tym serwerze, aby zmienić tu to ustawienie.",
   "mobile.server.settings.responseStyleDescription":
     "Naturalny: agenci wysyłają krótkie aktualizacje podczas pracy, a czat je pokazuje. Klasyczny: agenci odpowiadają raz, gdy skończą.",
   "mobile.server.settings.responseStyleNatural": "Naturalny",
@@ -651,17 +651,17 @@ export const messages = {
   "mobile.server.settings.personalityLoadFailed": "Nie udało się wczytać osobowości serwera.",
   "mobile.server.settings.personalitySaveFailed": "Nie udało się zapisać stylu odpowiedzi. Spróbuj ponownie.",
   "mobile.server.settings.personalityUnsupported":
-    "Zaktualizuj dani-dex na tym serwerze, aby zmienić tu jego styl odpowiedzi.",
+    "Zaktualizuj Dani Dex na tym serwerze, aby zmienić tu jego styl odpowiedzi.",
   "mobile.server.settings.agentsUnavailable":
     "Połącz się z tym serwerem jako właściciel lub administrator, aby zmienić ustawienia agentów.",
   "mobile.server.route.browserProfiles": "Profile przeglądarki",
   "mobile.server.browserProfiles.unavailable":
     "Tylko właściciel lub administrator serwera online może zarządzać jego profilami przeglądarki.",
   "mobile.server.browserProfiles.unsupported":
-    "Zaktualizuj dani-dex na tym serwerze, aby zarządzać tu jego profilami przeglądarki.",
+    "Zaktualizuj Dani Dex na tym serwerze, aby zarządzać tu jego profilami przeglądarki.",
   "mobile.server.browserProfiles.loading": "Wczytywanie profili przeglądarki…",
-  "mobile.server.browserProfiles.loadFailed": "dani-dex nie mógł wczytać profili przeglądarki.",
-  "mobile.server.browserProfiles.saveFailed": "dani-dex nie mógł zmienić profilu przeglądarki.",
+  "mobile.server.browserProfiles.loadFailed": "Dani Dex nie mógł wczytać profili przeglądarki.",
+  "mobile.server.browserProfiles.saveFailed": "Dani Dex nie mógł zmienić profilu przeglądarki.",
   "mobile.server.browserProfiles.description":
     "Każdy profil ma własne logowania, pliki cookie i dane witryn na komputerze, na którym działa serwer. Agenci z tym samym profilem dzielą jego logowania.",
   "mobile.server.browserProfiles.shared": "Wspólny",
@@ -707,13 +707,13 @@ export const messages = {
     "To usuwa logowania, pliki cookie i dane witryn profilu. Jego otwarte karty zostaną zamknięte.",
   "mobile.server.browserProfiles.deleteAgents": "Ci agenci przejdą do profilu wspólnego: {agents}.",
   "mobile.server.browserProxies.unsupported":
-    "Zaktualizuj dani-dex na tym serwerze, aby zarządzać tu jego serwerami proxy.",
+    "Zaktualizuj Dani Dex na tym serwerze, aby zarządzać tu jego serwerami proxy.",
   "mobile.server.browserProxies.loading": "Wczytywanie serwerów proxy…",
-  "mobile.server.browserProxies.loadFailed": "dani-dex nie mógł wczytać serwerów proxy.",
-  "mobile.server.browserProxies.saveFailed": "dani-dex nie mógł zmienić serwera proxy.",
+  "mobile.server.browserProxies.loadFailed": "Dani Dex nie mógł wczytać serwerów proxy.",
+  "mobile.server.browserProxies.saveFailed": "Dani Dex nie mógł zmienić serwera proxy.",
   "mobile.server.browserProxies.title": "Serwery proxy",
   "mobile.server.browserProxies.sectionHint":
-    "Profil z serwerem proxy otwiera strony przez ten serwer proxy. Członek udostępnia komputer z aplikacji dani-dex na komputer.",
+    "Profil z serwerem proxy otwiera strony przez ten serwer proxy. Członek udostępnia komputer z aplikacji Dani Dex na komputer.",
   "mobile.server.browserProxies.limit": "Serwer może mieć najwyżej {limit} serwerów proxy.",
   "mobile.server.browserProxies.add": "Dodaj proxy",
   "mobile.server.browserProxies.new": "Nowe proxy",
@@ -746,7 +746,7 @@ export const messages = {
   "mobile.server.browserProxies.addressInvalid":
     "To nie jest adres serwera proxy. Użyj socks5://host:1080, http://user:password@host:3128 lub host:port:user:password.",
   "mobile.server.browserProxies.computerHint":
-    "Strony profili, które używają tego komputera, przechodzą przez jego połączenie internetowe, gdy jego członek udostępnia go w aplikacji dani-dex na komputer. Komputer otwiera tylko publiczne adresy internetowe.",
+    "Strony profili, które używają tego komputera, przechodzą przez jego połączenie internetowe, gdy jego członek udostępnia go w aplikacji Dani Dex na komputer. Komputer otwiera tylko publiczne adresy internetowe.",
   "mobile.server.browserProxies.profilesTitle": "Profile",
   "mobile.server.browserProxies.delete": "Usuń proxy",
   "mobile.server.browserProxies.deleteHint": "Usunięcie przełącza profile tego serwera proxy na „Automatycznie”.",
@@ -768,11 +768,11 @@ export const messages = {
   "mobile.server.browserProxies.choiceHint":
     "„Automatycznie” używa ustawień proxy komputera, na którym działa serwer. Zmiana zamyka otwarte karty profilu.",
   "mobile.server.browserProxies.shareHint":
-    "Aby użyć swojego komputera, udostępnij go w aplikacji dani-dex na komputer.",
+    "Aby użyć swojego komputera, udostępnij go w aplikacji Dani Dex na komputer.",
   "mobile.server.route.connectors": "Konektory",
   "mobile.server.connectors.unavailable":
     "Połącz się z tym serwerem jako właściciel lub administrator, aby zarządzać jego konektorami.",
-  "mobile.server.connectors.unsupported": "Zaktualizuj dani-dex na tym serwerze, aby zarządzać tutaj jego konektorami.",
+  "mobile.server.connectors.unsupported": "Zaktualizuj Dani Dex na tym serwerze, aby zarządzać tutaj jego konektorami.",
   "mobile.server.connectors.loading": "Wczytywanie konektorów…",
   "mobile.server.connectors.localOnly": "Tylko aplikacja na komputer",
   "mobile.server.connectors.statusConnected": "Połączono",
@@ -796,7 +796,7 @@ export const messages = {
   "mobile.server.connectors.bitwarden.description":
     "Wypełniaj loginy w przeglądarce na {host} z Bitwarden lub Vaultwarden.",
   "mobile.server.connectors.bitwarden.howItWorks":
-    "{host} loguje się własnym Bitwarden CLI. W sejfie utwórz folder o nazwie Shared with dani-dex i umieść w nim tylko loginy, których agenci mogą używać. W sejfie internetowym otwórz Ustawienia › Zabezpieczenia › Klucze i wyświetl klucz API.",
+    "{host} loguje się własnym Bitwarden CLI. W sejfie utwórz folder o nazwie Shared with Dani Dex i umieść w nim tylko loginy, których agenci mogą używać. W sejfie internetowym otwórz Ustawienia › Zabezpieczenia › Klucze i wyświetl klucz API.",
   "mobile.server.connectors.bitwarden.serverUrl": "Adres serwera",
   "mobile.server.connectors.bitwarden.serverUrlHint":
     "Bitwarden albo adres Twojego serwera Vaultwarden. {host} musi łączyć się z nim przez HTTPS.",
@@ -810,7 +810,7 @@ export const messages = {
   "mobile.server.connectors.bitwarden.connectingBody":
     "{host} loguje się do Bitwarden. Pierwsze logowanie może potrwać kilka minut.",
   "mobile.server.connectors.bitwarden.folderTitle": "Udostępniony folder",
-  "mobile.server.connectors.bitwarden.folderName": "Shared with dani-dex",
+  "mobile.server.connectors.bitwarden.folderName": "Shared with Dani Dex",
   "mobile.server.connectors.bitwarden.folderKind": "Folder w Bitwarden",
   "mobile.server.connectors.bitwarden.folderFooter":
     "Przenieś login do tego folderu w Bitwarden, aby agenci mogli się nim logować. Usuń go z folderu, aby cofnąć dostęp.",
@@ -821,7 +821,7 @@ export const messages = {
   "mobile.server.connectors.github.title": "GitHub",
   "mobile.server.connectors.github.description":
     "Każdy agent na serwerze {host} może używać twoich repozytoriów, zgłoszeń i pull requestów z GitHub oraz gh i git.",
-  "mobile.server.connectors.github.unavailable": "dani-dex na tym serwerze nie może połączyć z GitHub.",
+  "mobile.server.connectors.github.unavailable": "Dani Dex na tym serwerze nie może połączyć z GitHub.",
   "mobile.server.connectors.github.connect": "Połącz GitHub",
   "mobile.server.connectors.github.codeTitle": "Wpisz ten kod w GitHub",
   "mobile.server.connectors.github.codeFooter":
@@ -831,12 +831,12 @@ export const messages = {
   "mobile.server.connectors.github.connectedAs": "Połączono jako @{login}",
   "mobile.server.connectors.github.chooseRepositories": "Wybierz repozytoria",
   "mobile.server.connectors.github.repositoriesFooter":
-    "Agenci mogą używać tylko repozytoriów, w których zainstalowano dani-dex GitHub App.",
+    "Agenci mogą używać tylko repozytoriów, w których zainstalowano Dani Dex GitHub App.",
   "mobile.server.connectors.github.repositoriesTitle": "Repozytoria",
   "mobile.server.connectors.github.repositoriesLoading": "Odczytywanie repozytoriów z GitHub",
-  "mobile.server.connectors.github.repositoriesFailed": "dani-dex nie mógł odczytać repozytoriów z GitHub.",
+  "mobile.server.connectors.github.repositoriesFailed": "Dani Dex nie mógł odczytać repozytoriów z GitHub.",
   "mobile.server.connectors.github.noRepositories":
-    "dani-dex GitHub App nie jest jeszcze zainstalowana w żadnym repozytorium.",
+    "Dani Dex GitHub App nie jest jeszcze zainstalowana w żadnym repozytorium.",
   "mobile.server.connectors.github.moreRepositories": {
     one: "I jeszcze {count} repozytorium",
     few: "I jeszcze {count} repozytoria",
@@ -852,12 +852,12 @@ export const messages = {
   "mobile.server.connectors.github.disconnect": "Odłącz GitHub",
   "mobile.server.connectors.github.disconnectTitle": "Odłączyć GitHub?",
   "mobile.server.connectors.github.disconnectBody":
-    "To usunie logowanie @{login} z serwera {host}, a każdy agent straci narzędzia GitHub, gh i git. Potem otworzy się GitHub, gdzie możesz cofnąć dostęp dla dani-dex.",
+    "To usunie logowanie @{login} z serwera {host}, a każdy agent straci narzędzia GitHub, gh i git. Potem otworzy się GitHub, gdzie możesz cofnąć dostęp dla Dani Dex.",
   "mobile.server.connectors.onePassword.title": "1Password",
   "mobile.server.connectors.onePassword.description":
-    "Udostępnij dani-dex na serwerze {host} osobny sejf 1Password przez konto usługi, aby agenci na serwerze {host} mogli logować się na strony w jego przeglądarce.",
+    "Udostępnij Dani Dex na serwerze {host} osobny sejf 1Password przez konto usługi, aby agenci na serwerze {host} mogli logować się na strony w jego przeglądarce.",
   "mobile.server.connectors.onePassword.howItWorks":
-    "Na 1Password.com utwórz konto usługi, które może odczytywać tylko sejf udostępniany dani-dex, a potem wklej tutaj jego token. {host} sprawdza token i go przechowuje; ten telefon go nie przechowuje. Agenci nigdy nie widzą hasła.",
+    "Na 1Password.com utwórz konto usługi, które może odczytywać tylko sejf udostępniany Dani Dex, a potem wklej tutaj jego token. {host} sprawdza token i go przechowuje; ten telefon go nie przechowuje. Agenci nigdy nie widzą hasła.",
   "mobile.server.connectors.onePassword.token": "Token konta usługi",
   "mobile.server.connectors.onePassword.tokenPlaceholder": "ops_…",
   "mobile.server.connectors.onePassword.connect": "Połącz 1Password",
@@ -937,7 +937,7 @@ export const messages = {
   },
   "mobile.server.connectors.slack.connect": "Połącz Slack",
   "mobile.server.connectors.slack.connectFooter":
-    "Slack otworzy się w przeglądarce. Wybierz obszar roboczy w prawym górnym rogu, a potem Allow. dani-dex instaluje jedną aplikację o nazwie dani-dex, która dołącza do każdego publicznego kanału.",
+    "Slack otworzy się w przeglądarce. Wybierz obszar roboczy w prawym górnym rogu, a potem Allow. Dani Dex instaluje jedną aplikację o nazwie Dani Dex, która dołącza do każdego publicznego kanału.",
   "mobile.server.connectors.slack.add": "Dodaj obszar roboczy",
   "mobile.server.connectors.slack.limit": {
     one: "Możesz połączyć maksymalnie {count} obszar roboczy.",
@@ -949,14 +949,14 @@ export const messages = {
   "mobile.server.connectors.slack.workspaceDescription":
     "Ludzie oznaczają @dani-dex lub wysyłają mu wiadomość prywatną.",
   "mobile.server.connectors.slack.missingScopes":
-    "dani-dex nie ma tych uprawnień w Slacku: {scopes}. Odłącz obszar roboczy, a potem połącz go ponownie.",
-  "mobile.server.connectors.slack.retryAt": "Slack poprosił dani-dex o czekanie. Kolejna próba o {time}.",
+    "Dani Dex nie ma tych uprawnień w Slacku: {scopes}. Odłącz obszar roboczy, a potem połącz go ponownie.",
+  "mobile.server.connectors.slack.retryAt": "Slack poprosił Dani Dex o czekanie. Kolejna próba o {time}.",
   "mobile.server.connectors.slack.helpInvalidToken":
-    "Slack nie akceptuje już dani-dex w tym obszarze roboczym. Mógł zostać odinstalowany. Połącz obszar roboczy ponownie.",
+    "Slack nie akceptuje już Dani Dex w tym obszarze roboczym. Mógł zostać odinstalowany. Połącz obszar roboczy ponownie.",
   "mobile.server.connectors.slack.helpSecretStorage":
-    "dani-dex nie może odczytać zapisanych tokenów na serwerze {host}. Odłącz obszar roboczy, a potem połącz go ponownie.",
+    "Dani Dex nie może odczytać zapisanych tokenów na serwerze {host}. Odłącz obszar roboczy, a potem połącz go ponownie.",
   "mobile.server.connectors.slack.helpRelay":
-    "dani-dex na serwerze {host} nie może odbierać zdarzeń Slack. Na serwerze {host} zaloguj się, nadaj serwerowi nazwę w ustawieniach serwera i nie zamykaj dani-dex.",
+    "Dani Dex na serwerze {host} nie może odbierać zdarzeń Slack. Na serwerze {host} zaloguj się, nadaj serwerowi nazwę w ustawieniach serwera i nie zamykaj Dani Dex.",
   "mobile.server.connectors.slack.helpNotLinked":
     "Ten obszar roboczy nie jest połączony z {host}. Stuknij Połącz ponownie, aby go połączyć.",
   "mobile.server.connectors.slack.orchestratorTitle": "Slack Orchestrator",
@@ -965,12 +965,12 @@ export const messages = {
   "mobile.server.connectors.slack.orchestratorNone": "Dodaj Slack Orchestrator, inaczej Slack nie dostanie odpowiedzi.",
   "mobile.server.connectors.slack.addAgent": "Dodaj Slack Orchestrator",
   "mobile.server.connectors.slack.note":
-    "dani-dex sam dołącza do każdego publicznego kanału, także do nowych. Do kanału prywatnego zaproś go: /invite @dani-dex.",
+    "Dani Dex sam dołącza do każdego publicznego kanału, także do nowych. Do kanału prywatnego zaproś go: /invite @dani-dex.",
   "mobile.server.connectors.slack.disconnectTitle": "Odłączyć {workspace}?",
   "mobile.server.connectors.slack.disconnectBody":
-    "dani-dex przestaje odpowiadać w obszarze roboczym {workspace} i usuwa swój token Slack z serwera {host}.",
-  "mobile.server.connectors.slack.disconnectKept": "Rozmowy i Slack Orchestrator zostają w dani-dex.",
-  "mobile.server.connectors.slack.disconnectDeleted": "Slack Orchestrator i jego rozmowy zostaną usunięte z dani-dex.",
+    "Dani Dex przestaje odpowiadać w obszarze roboczym {workspace} i usuwa swój token Slack z serwera {host}.",
+  "mobile.server.connectors.slack.disconnectKept": "Rozmowy i Slack Orchestrator zostają w Dani Dex.",
+  "mobile.server.connectors.slack.disconnectDeleted": "Slack Orchestrator i jego rozmowy zostaną usunięte z Dani Dex.",
   "mobile.server.connectors.slack.agentPromptTitle": "Dodać Slack Orchestrator?",
   "mobile.server.connectors.slack.agentPromptBody":
     "Ten nowy agent odpowiada na wszystko, co ludzie wysyłają do @dani-dex w obszarze roboczym {workspace}.",
@@ -986,7 +986,7 @@ export const messages = {
   },
   "mobile.server.connectors.discord.connect": "Połącz Discord",
   "mobile.server.connectors.discord.connectFooter":
-    "Discord otworzy się w przeglądarce. Wybierz serwer Discord, a potem Authorize. dani-dex dodaje jednego bota o nazwie dani-dex.",
+    "Discord otworzy się w przeglądarce. Wybierz serwer Discord, a potem Authorize. Dani Dex dodaje jednego bota o nazwie Dani Dex.",
   "mobile.server.connectors.discord.add": "Dodaj serwer Discord",
   "mobile.server.connectors.discord.limit": {
     one: "Możesz połączyć maksymalnie {count} serwer Discord.",
@@ -996,16 +996,16 @@ export const messages = {
   },
   "mobile.server.connectors.discord.workspaceTitle": "Serwer Discord",
   "mobile.server.connectors.discord.workspaceDescription":
-    "Oznacz @dani-dex na kanale. Odpowiedz na wiadomość dani-dex, aby kontynuować.",
+    "Oznacz @dani-dex na kanale. Odpowiedz na wiadomość Dani Dex, aby kontynuować.",
   "mobile.server.connectors.discord.missingScopes":
-    "dani-dex nie ma tych uprawnień w Discordzie: {scopes}. Odłącz serwer Discord, a potem połącz go ponownie.",
-  "mobile.server.connectors.discord.retryAt": "Discord poprosił dani-dex o czekanie. Kolejna próba o {time}.",
+    "Dani Dex nie ma tych uprawnień w Discordzie: {scopes}. Odłącz serwer Discord, a potem połącz go ponownie.",
+  "mobile.server.connectors.discord.retryAt": "Discord poprosił Dani Dex o czekanie. Kolejna próba o {time}.",
   "mobile.server.connectors.discord.helpInvalidToken":
-    "Discord nie akceptuje już dani-dex na tym serwerze Discord. Mógł zostać usunięty. Połącz serwer Discord ponownie.",
+    "Discord nie akceptuje już Dani Dex na tym serwerze Discord. Mógł zostać usunięty. Połącz serwer Discord ponownie.",
   "mobile.server.connectors.discord.helpSecretStorage":
-    "dani-dex nie może odczytać zapisanych tokenów na serwerze {host}. Odłącz serwer Discord, a potem połącz go ponownie.",
+    "Dani Dex nie może odczytać zapisanych tokenów na serwerze {host}. Odłącz serwer Discord, a potem połącz go ponownie.",
   "mobile.server.connectors.discord.helpRelay":
-    "dani-dex na serwerze {host} nie może odbierać zdarzeń Discord. Na serwerze {host} zaloguj się, nadaj serwerowi nazwę w ustawieniach serwera i nie zamykaj dani-dex.",
+    "Dani Dex na serwerze {host} nie może odbierać zdarzeń Discord. Na serwerze {host} zaloguj się, nadaj serwerowi nazwę w ustawieniach serwera i nie zamykaj Dani Dex.",
   "mobile.server.connectors.discord.helpNotLinked":
     "Ten serwer Discord nie jest połączony z {host}. Stuknij Połącz ponownie, aby go połączyć.",
   "mobile.server.connectors.discord.orchestratorTitle": "Discord Orchestrator",
@@ -1014,20 +1014,20 @@ export const messages = {
   "mobile.server.connectors.discord.orchestratorNone":
     "Dodaj Discord Orchestrator, inaczej Discord nie dostanie odpowiedzi.",
   "mobile.server.connectors.discord.addAgent": "Dodaj Discord Orchestrator",
-  "mobile.server.connectors.discord.note": "dani-dex widzi kanały, które może wyświetlać jego rola.",
+  "mobile.server.connectors.discord.note": "Dani Dex widzi kanały, które może wyświetlać jego rola.",
   "mobile.server.connectors.discord.disconnectTitle": "Odłączyć {workspace}?",
   "mobile.server.connectors.discord.disconnectBody":
-    "dani-dex przestaje odpowiadać na serwerze {workspace} i usuwa połączenie z Discord z serwera {host}.",
-  "mobile.server.connectors.discord.disconnectKept": "Rozmowy i Discord Orchestrator zostają w dani-dex.",
+    "Dani Dex przestaje odpowiadać na serwerze {workspace} i usuwa połączenie z Discord z serwera {host}.",
+  "mobile.server.connectors.discord.disconnectKept": "Rozmowy i Discord Orchestrator zostają w Dani Dex.",
   "mobile.server.connectors.discord.disconnectDeleted":
-    "Discord Orchestrator i jego rozmowy zostaną usunięte z dani-dex.",
+    "Discord Orchestrator i jego rozmowy zostaną usunięte z Dani Dex.",
   "mobile.server.connectors.discord.agentPromptTitle": "Dodać Discord Orchestrator?",
   "mobile.server.connectors.discord.agentPromptBody":
     "Ten nowy agent odpowiada na wszystko, co ludzie wysyłają do @dani-dex w obszarze roboczym {workspace}.",
   "mobile.server.connectors.discord.installFailed": "Discord nie ukończył autoryzacji. Spróbuj ponownie.",
   "mobile.server.connectors.telegram.title": "Telegram",
   "mobile.server.connectors.telegram.description":
-    "Dodaj bota dani-dex do grupy Telegram lub otwórz z nim czat prywatny. Telegram Orchestrator pyta odpowiedniego agenta i odpowiada.",
+    "Dodaj bota Dani Dex do grupy Telegram lub otwórz z nim czat prywatny. Telegram Orchestrator pyta odpowiedniego agenta i odpowiada.",
   "mobile.server.connectors.telegram.attention": {
     one: "{count} czat wymaga uwagi",
     few: "{count} czaty wymagają uwagi",
@@ -1040,14 +1040,14 @@ export const messages = {
   "mobile.server.connectors.telegram.directDescription":
     "Każda wiadomość w tym czacie trafia do Telegram Orchestrator.",
   "mobile.server.connectors.telegram.helpRemoved":
-    "Bota dani-dex nie ma już w tym czacie. Odłącz czat, a potem dodaj bota ponownie.",
+    "Bota Dani Dex nie ma już w tym czacie. Odłącz czat, a potem dodaj bota ponownie.",
   "mobile.server.connectors.telegram.helpRelay":
-    "dani-dex na serwerze {host} nie może odbierać wiadomości z Telegram. Na serwerze {host} zaloguj się, nadaj serwerowi nazwę w ustawieniach serwera i nie zamykaj dani-dex.",
+    "Dani Dex na serwerze {host} nie może odbierać wiadomości z Telegram. Na serwerze {host} zaloguj się, nadaj serwerowi nazwę w ustawieniach serwera i nie zamykaj Dani Dex.",
   "mobile.server.connectors.telegram.helpError":
-    "dani-dex nie może połączyć się z tym czatem. Połącz ponownie lub odłącz czat.",
+    "Dani Dex nie może połączyć się z tym czatem. Połącz ponownie lub odłącz czat.",
   "mobile.server.connectors.telegram.helpNotLinked":
     "Ten czat nie jest połączony z {host}. Stuknij Połącz ponownie, aby go połączyć.",
-  "mobile.server.connectors.telegram.retryAt": "Telegram poprosił dani-dex o czekanie. Kolejna próba o {time}.",
+  "mobile.server.connectors.telegram.retryAt": "Telegram poprosił Dani Dex o czekanie. Kolejna próba o {time}.",
   "mobile.server.connectors.telegram.linkTitle": "Połącz czat",
   "mobile.server.connectors.telegram.linkAnother": "Połącz kolejny czat",
   "mobile.server.connectors.telegram.linkFooter":
@@ -1062,16 +1062,16 @@ export const messages = {
   "mobile.server.connectors.telegram.openDirectChat": "Otwórz czat prywatny",
   "mobile.server.connectors.telegram.orchestratorTitle": "Telegram Orchestrator",
   "mobile.server.connectors.telegram.orchestratorDescription":
-    "Ten agent odbiera wiadomości do dani-dex ze wszystkich twoich czatów Telegram. Na krótkie odpowiada sam, inną pracę przekazuje odpowiedniemu agentowi i publikuje odpowiedź w czacie.",
+    "Ten agent odbiera wiadomości do Dani Dex ze wszystkich twoich czatów Telegram. Na krótkie odpowiada sam, inną pracę przekazuje odpowiedniemu agentowi i publikuje odpowiedź w czacie.",
   "mobile.server.connectors.telegram.orchestratorNone":
     "Dodaj Telegram Orchestrator, inaczej Telegram nie dostanie odpowiedzi.",
   "mobile.server.connectors.telegram.addAgent": "Dodaj Telegram Orchestrator",
   "mobile.server.connectors.telegram.disconnectTitle": "Odłączyć {chat}?",
   "mobile.server.connectors.telegram.disconnectBody":
-    "Bot dani-dex opuści czat {chat}, a dani-dex przestanie tam odpowiadać.",
-  "mobile.server.connectors.telegram.disconnectKept": "Rozmowy i Telegram Orchestrator zostają w dani-dex.",
+    "Bot Dani Dex opuści czat {chat}, a Dani Dex przestanie tam odpowiadać.",
+  "mobile.server.connectors.telegram.disconnectKept": "Rozmowy i Telegram Orchestrator zostają w Dani Dex.",
   "mobile.server.connectors.telegram.disconnectDeleted":
-    "To ostatni czat, więc Telegram Orchestrator i jego rozmowy zostaną usunięte z dani-dex.",
+    "To ostatni czat, więc Telegram Orchestrator i jego rozmowy zostaną usunięte z Dani Dex.",
   "mobile.server.connectors.whatsapp.title": "WhatsApp",
   "mobile.server.connectors.whatsapp.description":
     "Połącz numer WhatsApp z tym serwerem. WhatsApp Orchestrator pyta odpowiedniego agenta i odpowiada.",
@@ -1084,29 +1084,29 @@ export const messages = {
   "mobile.server.connectors.whatsapp.numbersTitle": "Numery",
   "mobile.server.connectors.whatsapp.linkNumber": "Połącz numer",
   "mobile.server.connectors.whatsapp.ownNumberNote":
-    "Do dani-dex trafiają wiadomości z twojego czatu „Wiadomość do siebie” i od osób, którym pozwolisz.",
+    "Do Dani Dex trafiają wiadomości z twojego czatu „Wiadomość do siebie” i od osób, którym pozwolisz.",
   "mobile.server.connectors.whatsapp.dedicatedNote":
-    "Do dani-dex trafiają wiadomości z twojego czatu „Wiadomość do siebie” i od osób, którym pozwolisz. Inne osoby dostają kod, który mają ci przekazać.",
+    "Do Dani Dex trafiają wiadomości z twojego czatu „Wiadomość do siebie” i od osób, którym pozwolisz. Inne osoby dostają kod, który mają ci przekazać.",
   "mobile.server.connectors.whatsapp.helpLoggedOut":
     "WhatsApp usunął ten serwer z połączonych urządzeń. Połącz numer ponownie.",
   "mobile.server.connectors.whatsapp.helpError":
-    "dani-dex nie może połączyć się z WhatsApp na tym numerze. Połącz ponownie lub odłącz numer.",
+    "Dani Dex nie może połączyć się z WhatsApp na tym numerze. Połącz ponownie lub odłącz numer.",
   "mobile.server.connectors.whatsapp.helpKeysUnreadable":
-    "dani-dex nie może odczytać zapisanych kluczy tego numeru. Połącz numer ponownie.",
-  "mobile.server.connectors.whatsapp.retryAt": "WhatsApp poprosił dani-dex o czekanie. Kolejna próba o {time}.",
+    "Dani Dex nie może odczytać zapisanych kluczy tego numeru. Połącz numer ponownie.",
+  "mobile.server.connectors.whatsapp.retryAt": "WhatsApp poprosił Dani Dex o czekanie. Kolejna próba o {time}.",
   "mobile.server.connectors.whatsapp.linkAgain": "Połącz od nowa",
   "mobile.server.connectors.whatsapp.ownNumber": "Numer prywatny",
   "mobile.server.connectors.whatsapp.ownNumberDescription":
-    "Pisać mogą tylko twój czat „Wiadomość do siebie” i osoby, którym pozwolisz. Inne osoby nie dostają odpowiedzi. Gdy jest wyłączone, dani-dex odpowiada nieznanym osobom kodem.",
+    "Pisać mogą tylko twój czat „Wiadomość do siebie” i osoby, którym pozwolisz. Inne osoby nie dostają odpowiedzi. Gdy jest wyłączone, Dani Dex odpowiada nieznanym osobom kodem.",
   "mobile.server.connectors.whatsapp.workingMessage": "Wiadomość „Pracuję nad tym…”",
   "mobile.server.connectors.whatsapp.workingMessageDescription":
-    "dani-dex wysyła ją, gdy agent pracuje, a potem zastępuje odpowiedzią. Żądanie, które czeka na wcześniejsze, też dostaje wiadomość o oczekiwaniu. Przy numerze prywatnym te wiadomości dostaje tylko twój czat „Wiadomość do siebie”. Wyłącz, aby wysyłać tylko odpowiedź.",
+    "Dani Dex wysyła ją, gdy agent pracuje, a potem zastępuje odpowiedzią. Żądanie, które czeka na wcześniejsze, też dostaje wiadomość o oczekiwaniu. Przy numerze prywatnym te wiadomości dostaje tylko twój czat „Wiadomość do siebie”. Wyłącz, aby wysyłać tylko odpowiedź.",
   "mobile.server.connectors.whatsapp.statusReactions": "Reakcje stanu",
   "mobile.server.connectors.whatsapp.statusReactionsDescription":
-    "dani-dex reaguje 👀, gdy przychodzi wiadomość, i ✅, gdy odpowiedź jest gotowa. Wyłącz, aby nie wysyłać reakcji.",
+    "Dani Dex reaguje 👀, gdy przychodzi wiadomość, i ✅, gdy odpowiedź jest gotowa. Wyłącz, aby nie wysyłać reakcji.",
   "mobile.server.connectors.whatsapp.orchestratorTitle": "WhatsApp Orchestrator",
   "mobile.server.connectors.whatsapp.orchestratorDescription":
-    "Ten agent odbiera wiadomości do dani-dex ze wszystkich twoich połączonych numerów. Na krótkie odpowiada sam, inną pracę przekazuje odpowiedniemu agentowi i odpowiada w WhatsApp.",
+    "Ten agent odbiera wiadomości do Dani Dex ze wszystkich twoich połączonych numerów. Na krótkie odpowiada sam, inną pracę przekazuje odpowiedniemu agentowi i odpowiada w WhatsApp.",
   "mobile.server.connectors.whatsapp.orchestratorNone":
     "Dodaj WhatsApp Orchestrator, inaczej WhatsApp nie dostanie odpowiedzi.",
   "mobile.server.connectors.whatsapp.addAgent": "Dodaj WhatsApp Orchestrator",
@@ -1116,14 +1116,14 @@ export const messages = {
   "mobile.server.connectors.whatsapp.linkDescription":
     "Wybierz numer, a potem połącz ten serwer w WhatsApp na telefonie.",
   "mobile.server.connectors.whatsapp.codeOnly":
-    "Na telefonie połącz za pomocą kodu parowania. Aby zeskanować kod QR, użyj dani-dex na komputerze.",
+    "Na telefonie połącz za pomocą kodu parowania. Aby zeskanować kod QR, użyj Dani Dex na komputerze.",
   "mobile.server.connectors.whatsapp.kindLabel": "Numer",
   "mobile.server.connectors.whatsapp.kindPersonal": "Mój numer prywatny",
   "mobile.server.connectors.whatsapp.kindPersonalDescription":
-    "dani-dex odpowiada tylko w twoim czacie „Wiadomość do siebie” i osobom, którym pozwolisz. Inne osoby nie dostają odpowiedzi.",
-  "mobile.server.connectors.whatsapp.kindDedicated": "Numer tylko dla dani-dex",
+    "Dani Dex odpowiada tylko w twoim czacie „Wiadomość do siebie” i osobom, którym pozwolisz. Inne osoby nie dostają odpowiedzi.",
+  "mobile.server.connectors.whatsapp.kindDedicated": "Numer tylko dla Dani Dex",
   "mobile.server.connectors.whatsapp.kindDedicatedDescription":
-    "dani-dex odpowiada z tego numeru każdej nieznanej osobie kodem, który ma ci przekazać. Zatwierdzasz je tutaj.",
+    "Dani Dex odpowiada z tego numeru każdej nieznanej osobie kodem, który ma ci przekazać. Zatwierdzasz je tutaj.",
   "mobile.server.connectors.whatsapp.phoneLabel": "Numer telefonu",
   "mobile.server.connectors.whatsapp.phoneDescription": "Z kodem kraju, np. +44 7700 900123.",
   "mobile.server.connectors.whatsapp.phoneInvalid": "Wpisz numer telefonu z kodem kraju.",
@@ -1142,20 +1142,20 @@ export const messages = {
     "WhatsApp odrzucił połączenie. Odczekaj kilka minut i spróbuj ponownie.",
   "mobile.server.connectors.whatsapp.failedBusy": "Trwa inne łączenie. Poczekaj, aż się skończy, i spróbuj ponownie.",
   "mobile.server.connectors.whatsapp.failedUnavailable":
-    "dani-dex nie może połączyć się z WhatsApp. Sprawdź połączenie z internetem.",
+    "Dani Dex nie może połączyć się z WhatsApp. Sprawdź połączenie z internetem.",
   "mobile.server.connectors.whatsapp.tryAgain": "Ponów",
   "mobile.server.connectors.whatsapp.agentStepDescription":
-    "Ten nowy agent odpowiada na wiadomości do dani-dex na numerze {number} i na każdym numerze, który połączysz później.",
-  "mobile.server.connectors.whatsapp.doneTitle": "dani-dex jest połączony z numerem {number}",
+    "Ten nowy agent odpowiada na wiadomości do Dani Dex na numerze {number} i na każdym numerze, który połączysz później.",
+  "mobile.server.connectors.whatsapp.doneTitle": "Dani Dex jest połączony z numerem {number}",
   "mobile.server.connectors.whatsapp.done": "Gotowe",
   "mobile.server.connectors.whatsapp.disconnectTitle": "Odłączyć {number}?",
   "mobile.server.connectors.whatsapp.disconnectBody":
-    "dani-dex wyloguje się z WhatsApp na numerze {number}. Jeśli dani-dex był wyłączony, usuń też urządzenie w WhatsApp > Połączone urządzenia.",
+    "Dani Dex wyloguje się z WhatsApp na numerze {number}. Jeśli Dani Dex był wyłączony, usuń też urządzenie w WhatsApp > Połączone urządzenia.",
   "mobile.server.connectors.whatsapp.disconnectEffect":
     "Ludzie nie będą już mogli kontaktować się z twoimi agentami przez numer {number}.",
-  "mobile.server.connectors.whatsapp.removeEffectKept": "Rozmowy i WhatsApp Orchestrator zostają w dani-dex.",
+  "mobile.server.connectors.whatsapp.removeEffectKept": "Rozmowy i WhatsApp Orchestrator zostają w Dani Dex.",
   "mobile.server.connectors.whatsapp.removeEffectDeleted":
-    "To ostatni numer, więc WhatsApp Orchestrator i jego rozmowy zostaną usunięte z dani-dex.",
+    "To ostatni numer, więc WhatsApp Orchestrator i jego rozmowy zostaną usunięte z Dani Dex.",
   "mobile.server.connectors.whatsapp.keep": "Nie odłączaj",
   "mobile.server.connectors.whatsapp.sendersTitle": "Kto może pisać na {number}",
   "mobile.server.connectors.whatsapp.sendersDescription": "Te kontakty i grupy mogą zlecać pracę twoim agentom.",
@@ -1167,7 +1167,7 @@ export const messages = {
   "mobile.server.connectors.whatsapp.makeReadOnly": "Ustaw tylko odczyt",
   "mobile.server.connectors.whatsapp.allowWork": "Pozwól zlecać pracę",
   "mobile.server.connectors.whatsapp.readOnlyDetail":
-    "Tylko odczyt: agenci mogą czytać ten czat, a dani-dex nigdy w nim nie pisze.",
+    "Tylko odczyt: agenci mogą czytać ten czat, a Dani Dex nigdy w nim nie pisze.",
   "mobile.server.connectors.whatsapp.addContact": "Dodaj kontakt",
   "mobile.server.connectors.whatsapp.addGroup": "Dodaj grupę",
   "mobile.server.connectors.whatsapp.contactTitle": "Dodaj kontakt",
@@ -1180,7 +1180,7 @@ export const messages = {
     "Osoby w tej grupie mogą zlecać pracę twoim agentom, gdy oznaczą ten numer lub odpowiedzą na jego wiadomości.",
   "mobile.server.connectors.whatsapp.groupSearch": "Szukaj grup",
   "mobile.server.connectors.whatsapp.groupsLoading": "Odczytywanie grup…",
-  "mobile.server.connectors.whatsapp.groupsLoadFailed": "dani-dex nie mógł odczytać grup",
+  "mobile.server.connectors.whatsapp.groupsLoadFailed": "Dani Dex nie mógł odczytać grup",
   "mobile.server.connectors.whatsapp.groupsEmpty": "Ten numer nie należy do żadnej grupy.",
   "mobile.server.connectors.whatsapp.groupsNoMatch": "Żadna grupa nie ma tej nazwy.",
   "mobile.server.connectors.whatsapp.groupAdded": "Dodano",
@@ -1209,9 +1209,9 @@ export const messages = {
   "mobile.server.providers.runtimesFailed": "Nie udało się wczytać pobrań tego serwera.",
   "mobile.server.providers.unavailable":
     "Połącz się z tym serwerem jako właściciel lub administrator, aby zarządzać jego dostawcami.",
-  "mobile.server.providers.unsupported": "Zaktualizuj dani-dex na tym serwerze, aby zarządzać tu jego dostawcami.",
+  "mobile.server.providers.unsupported": "Zaktualizuj Dani Dex na tym serwerze, aby zarządzać tu jego dostawcami.",
   "mobile.server.providers.signInUnsupported": "Ten serwer nie może zalogować tego dostawcy z telefonu.",
-  "mobile.server.providers.actionFailed": "dani-dex nie mógł wykonać tej czynności. Spróbuj ponownie.",
+  "mobile.server.providers.actionFailed": "Dani Dex nie mógł wykonać tej czynności. Spróbuj ponownie.",
   "mobile.server.providers.openFailed": "Nie udało się otworzyć strony logowania.",
   "mobile.server.providers.copyFailed": "Nie udało się skopiować kodu.",
   "mobile.server.providers.statusLabel": "Stan",
@@ -1220,10 +1220,10 @@ export const messages = {
   "mobile.server.providers.connect": "Połącz",
   "mobile.server.providers.reconnect": "Połącz ponownie",
   "mobile.server.providers.connectHint":
-    "Serwer rozpoczyna logowanie. Potem dani-dex pokazuje kroki, a ty kończysz je na tym telefonie.",
+    "Serwer rozpoczyna logowanie. Potem Dani Dex pokazuje kroki, a ty kończysz je na tym telefonie.",
   "mobile.server.providers.relayHint":
-    "dani-dex otwiera stronę logowania dostawcy na tym telefonie. Jeśli musisz coś skopiować z powrotem, dani-dex najpierw pokazuje kroki.",
-  "mobile.server.providers.connectOnComputer": "Połącz tego dostawcę w dani-dex na komputerze.",
+    "Dani Dex otwiera stronę logowania dostawcy na tym telefonie. Jeśli musisz coś skopiować z powrotem, Dani Dex najpierw pokazuje kroki.",
+  "mobile.server.providers.connectOnComputer": "Połącz tego dostawcę w Dani Dex na komputerze.",
   "mobile.server.providers.signInTo": "Zaloguj się do {name}",
   "mobile.server.providers.starting": "Rozpoczynanie logowania na serwerze…",
   "mobile.server.providers.openPage": "Otwórz stronę logowania",
@@ -1234,15 +1234,15 @@ export const messages = {
     "W ChatGPT na komputerze otwórz ustawienia bezpieczeństwa i włącz logowanie kodem urządzenia dla Codex. Na koncie służbowym włącza je administrator obszaru roboczego.",
   "mobile.server.providers.codeStepCopy": "Skopiuj kod.",
   "mobile.server.providers.codeStepEnter": "Otwórz stronę logowania i wpisz kod.",
-  "mobile.server.providers.codeStepReturn": "Wróć do dani-dex. Logowanie zakończy się samo.",
+  "mobile.server.providers.codeStepReturn": "Wróć do Dani Dex. Logowanie zakończy się samo.",
   "mobile.server.providers.pasteStepSignIn": "Otwórz stronę logowania i zaloguj się.",
   "mobile.server.providers.pasteStepCopy": "Skopiuj kod, który pokazuje strona.",
-  "mobile.server.providers.pasteStepReturn": "Wróć do dani-dex i wklej kod poniżej.",
+  "mobile.server.providers.pasteStepReturn": "Wróć do Dani Dex i wklej kod poniżej.",
   "mobile.server.providers.relayStepSignIn": "Otwórz stronę logowania i zaloguj się.",
   "mobile.server.providers.relayStepBlank": "Ostatnia strona się nie wczyta. To prawidłowe.",
   "mobile.server.providers.relayStepCopy": "Stuknij pasek adresu i skopiuj cały adres.",
-  "mobile.server.providers.relayStepReturn": "Wróć do dani-dex i wklej adres poniżej.",
-  "mobile.server.providers.linkHint": "Zaloguj się na stronie. dani-dex sam kontynuuje.",
+  "mobile.server.providers.relayStepReturn": "Wróć do Dani Dex i wklej adres poniżej.",
+  "mobile.server.providers.linkHint": "Zaloguj się na stronie. Dani Dex sam kontynuuje.",
   "mobile.server.providers.relayWaiting": "Oczekiwanie na stronę logowania z serwera…",
   "mobile.server.providers.code": "Kod ze strony",
   "mobile.server.providers.codePlaceholder": "Wklej tutaj kod",
@@ -1312,7 +1312,7 @@ export const messages = {
   "mobile.server.providers.accountsPooledHint":
     "Agenci współdzielą te konta. Nowe konto loguje się na swojej stronie na tym telefonie.",
   "mobile.server.providers.accountsPooledOnComputer":
-    "Agenci współdzielą te konta. Dodaj konto w dani-dex na komputerze.",
+    "Agenci współdzielą te konta. Dodaj konto w Dani Dex na komputerze.",
   "mobile.server.providers.inUse": "W użyciu",
   "mobile.server.providers.notInPool": "Poza pulą",
   "mobile.server.providers.leaveOutOfPool": "Wyłącz z puli",
@@ -1372,7 +1372,7 @@ export const messages = {
   "mobile.server.providers.disconnect": "Rozłącz",
   "mobile.server.providers.disconnectTitle": "Rozłączyć {name}?",
   "mobile.server.providers.disconnectBody":
-    "dani-dex wylogowuje {provider} na serwerze. Agenci czekają, aż ponownie połączysz {provider}.",
+    "Dani Dex wylogowuje {provider} na serwerze. Agenci czekają, aż ponownie połączysz {provider}.",
   "mobile.server.providers.resetUsage": "Zresetuj użycie",
   "mobile.server.providers.resettingUsage": "Resetowanie…",
   "mobile.server.providers.resetUsageTitle": "Zresetować użycie {name}?",
@@ -1390,7 +1390,7 @@ export const messages = {
   "mobile.server.providers.sectionRuntime": "Środowisko uruchomieniowe",
   "mobile.server.providers.updateTo": "Zaktualizuj do {version}",
   "mobile.server.providers.versionInstalledByUser": "{version} · zainstalowana przez Ciebie",
-  "mobile.server.providers.versionDownloaded": "{version} · pobrana przez dani-dex",
+  "mobile.server.providers.versionDownloaded": "{version} · pobrana przez Dani Dex",
   "mobile.server.providers.keyFree": "Darmowy",
   "mobile.server.providers.keyOptional": "Opcjonalnie. Klucz dodaje płatne modele.",
   "mobile.server.providers.geminiKeyInUse":
@@ -1414,18 +1414,18 @@ export const messages = {
   "mobile.server.providers.defaultForNew": "Domyślny dla nowych agentów",
   "mobile.server.providers.startsWith": "Nowi agenci startują z {name}.",
   "mobile.server.providers.connectFirst": "Najpierw połącz {name}.",
-  "mobile.server.mcp.unsupported": "Zaktualizuj dani-dex na tym serwerze, aby zarządzać tutaj jego serwerami MCP.",
+  "mobile.server.mcp.unsupported": "Zaktualizuj Dani Dex na tym serwerze, aby zarządzać tutaj jego serwerami MCP.",
   "mobile.server.mcp.unavailable":
     "Połącz się z tym serwerem jako właściciel lub administrator, aby zarządzać jego serwerami MCP.",
   "mobile.server.mcp.accessUnsupported":
-    "Zaktualizuj dani-dex na tym serwerze, aby wybrać, kto dostaje jego serwery MCP.",
+    "Zaktualizuj Dani Dex na tym serwerze, aby wybrać, kto dostaje jego serwery MCP.",
   "mobile.server.mcp.loading": "Wczytywanie serwerów MCP…",
   "mobile.server.mcp.gone": "Tego serwera MCP nie ma już na tym serwerze.",
   "mobile.server.mcp.addTitle": "Dodaj serwer MCP",
   "mobile.server.mcp.addConfirm": "Dodaj",
   "mobile.server.mcp.name": "Nazwa",
   "mobile.server.mcp.namePlaceholder": "Nazwa serwera MCP",
-  "mobile.server.mcp.nameReserved": "dani-dex już używa nazwy {name}.",
+  "mobile.server.mcp.nameReserved": "Dani Dex już używa nazwy {name}.",
   "mobile.server.mcp.transport": "Transport",
   "mobile.server.mcp.stdio": "Polecenie (STDIO)",
   "mobile.server.mcp.http": "URL (HTTP)",
@@ -1436,12 +1436,12 @@ export const messages = {
   "mobile.server.mcp.command": "Polecenie",
   "mobile.server.mcp.commandHint": "Tylko program. Każde następne słowo wpisz w Argumentach.",
   "mobile.server.mcp.arguments": "Argumenty",
-  "mobile.server.mcp.argumentsHint": "dani-dex przekazuje programowi każdy argument jako jedno słowo.",
+  "mobile.server.mcp.argumentsHint": "Dani Dex przekazuje programowi każdy argument jako jedno słowo.",
   "mobile.server.mcp.addArgument": "Dodaj argument",
   "mobile.server.mcp.argument": "Argument {position}",
   "mobile.server.mcp.removeArgument": "Usuń argument {position}",
   "mobile.server.mcp.environment": "Zmienne środowiskowe",
-  "mobile.server.mcp.environmentHint": "dani-dex przekazuje te zmienne serwerowi MCP, gdy się uruchamia.",
+  "mobile.server.mcp.environmentHint": "Dani Dex przekazuje te zmienne serwerowi MCP, gdy się uruchamia.",
   "mobile.server.mcp.addVariable": "Dodaj zmienną",
   "mobile.server.mcp.variableKey": "Nazwa zmiennej {position}",
   "mobile.server.mcp.variableValue": "Wartość zmiennej {position}",
@@ -1456,7 +1456,7 @@ export const messages = {
   "mobile.server.mcp.url": "URL serwera",
   "mobile.server.mcp.urlInvalid": "Wpisz adres http lub https.",
   "mobile.server.mcp.headers": "Nagłówki",
-  "mobile.server.mcp.headersHint": "dani-dex wysyła te nagłówki z każdym żądaniem.",
+  "mobile.server.mcp.headersHint": "Dani Dex wysyła te nagłówki z każdym żądaniem.",
   "mobile.server.mcp.addHeader": "Dodaj nagłówek",
   "mobile.server.mcp.headerName": "Nazwa nagłówka {position}",
   "mobile.server.mcp.headerValue": "Wartość nagłówka {position}",
@@ -1478,7 +1478,7 @@ export const messages = {
     other: "Połączono · {count} narzędzia",
   },
   "mobile.server.mcp.signInOnComputer":
-    "Ten serwer MCP prosi o zalogowanie. Zaloguj się w dani-dex na komputerze, a potem przetestuj ponownie.",
+    "Ten serwer MCP prosi o zalogowanie. Zaloguj się w Dani Dex na komputerze, a potem przetestuj ponownie.",
   "mobile.server.mcp.signIn": "Zaloguj się",
   "mobile.server.mcp.signInHere":
     "Ten serwer MCP prosi o zalogowanie. Stuknij Zaloguj się, a potem przetestuj ponownie.",
@@ -1547,8 +1547,8 @@ export const messages = {
   "mobile.server.settings.updates": "Aktualizacje",
   "mobile.server.settings.updateAvailable": "Dostępna aktualizacja",
   "mobile.server.route.updates": "Aktualizacje",
-  "mobile.server.update.hostTitle": "dani-dex na serwerze {name}",
-  "mobile.server.update.version": "dani-dex {version}",
+  "mobile.server.update.hostTitle": "Dani Dex na serwerze {name}",
+  "mobile.server.update.version": "Dani Dex {version}",
   "mobile.server.update.status.idle": "Sprawdź aktualizacje, aby znaleźć najnowsze wydanie.",
   "mobile.server.update.status.checking": "Sprawdzanie aktualizacji…",
   "mobile.server.update.status.available": "Dostępna jest wersja {version}.",
@@ -1556,28 +1556,28 @@ export const messages = {
   "mobile.server.update.status.downloadingUnknown": "Pobieranie {version}…",
   "mobile.server.update.status.ready": "Pobrano wersję {version}.",
   "mobile.server.update.status.installing": "{name} uruchamia się ponownie, aby zainstalować aktualizację.",
-  "mobile.server.update.status.upToDate": "dani-dex na serwerze {name} jest aktualny.",
+  "mobile.server.update.status.upToDate": "Dani Dex na serwerze {name} jest aktualny.",
   "mobile.server.update.status.checkFailed": "{name}: nie udało się sprawdzić aktualizacji. Spróbuj ponownie.",
   "mobile.server.update.status.downloadFailed": "{name}: nie udało się pobrać aktualizacji. Spróbuj ponownie.",
   "mobile.server.update.status.installFailed":
-    "{name}: nie udało się zainstalować aktualizacji. Upewnij się, że żaden inny użytkownik tego komputera nie uruchamia dani-dex, i spróbuj ponownie.",
+    "{name}: nie udało się zainstalować aktualizacji. Upewnij się, że żaden inny użytkownik tego komputera nie uruchamia Dani Dex, i spróbuj ponownie.",
   "mobile.server.update.releaseCheckFailed":
     "{name}: nie udało się odczytać kanału wydań. Sprawdź połączenie sieciowe hosta i spróbuj ponownie.",
   "mobile.server.update.releaseUnavailable":
     "Sprawdzanie wydań jest niedostępne dla tej kompilacji. Poproś administratora hosta o sprawdzenie zgodnego wydania.",
   "mobile.server.update.externalTitle": "Instalacją zarządza host",
   "mobile.server.update.path.hostManager":
-    "dani-dex Host Manager instaluje aktualizacje, gdy wszyscy użytkownicy są bezczynni. Jeśli aktualizacja się nie zaczyna, poproś administratora hosta o sprawdzenie stanu Host Managera.",
+    "Dani Dex Host Manager instaluje aktualizacje, gdy wszyscy użytkownicy są bezczynni. Jeśli aktualizacja się nie zaczyna, poproś administratora hosta o sprawdzenie stanu Host Managera.",
   "mobile.server.update.path.hosted":
     "Usługa hostingu pobiera aktualizacje w tle. Pobrana aktualizacja zostanie zastosowana przy następnym uruchomieniu serwera. Poczekaj na zakończenie aktywnej pracy, zanim zatrzymasz i wznowisz serwer. Jeśli serwer pozostaje na starej wersji, skontaktuj się z administratorem hosta.",
   "mobile.server.update.path.system":
-    "Na hoście uruchom sudo dani-dex update, aby zainstalować najnowsze wydanie. To polecenie zatrzymuje dani-dex. Najpierw poczekaj na zakończenie aktywnej pracy. Automatycznie pobrane aktualizacje instalują się przy następnym rozruchu.",
+    "Na hoście uruchom sudo Dani Dex update, aby zainstalować najnowsze wydanie. To polecenie zatrzymuje Dani Dex. Najpierw poczekaj na zakończenie aktywnej pracy. Automatycznie pobrane aktualizacje instalują się przy następnym rozruchu.",
   "mobile.server.update.path.container":
-    "Na hoście Docker pobierz nowy obraz dani-dex i utwórz kontener ponownie z tymi samymi woluminami danych. Najpierw poczekaj na zakończenie aktywnej pracy. Zachowaj istniejące woluminy, aby nie stracić danych.",
+    "Na hoście Docker pobierz nowy obraz Dani Dex i utwórz kontener ponownie z tymi samymi woluminami danych. Najpierw poczekaj na zakończenie aktywnej pracy. Zachowaj istniejące woluminy, aby nie stracić danych.",
   "mobile.server.update.path.manual":
-    "Ta instalacja nie może sama się zastąpić. Poproś administratora hosta o zainstalowanie zgodnego wydania z github.com/Dan-Labs-Agi/dani-dex/releases. Zachowaj istniejące dane dani-dex.",
+    "Ta instalacja nie może sama się zastąpić. Poproś administratora hosta o zainstalowanie zgodnego wydania z github.com/Dan-Labs-Agi/dani-dex/releases. Zachowaj istniejące dane Dani Dex.",
   "mobile.server.update.path.unavailable":
-    "To jest kompilacja deweloperska. Użyj zainstalowanego wydania dani-dex, aby sprawdzać aktualizacje.",
+    "To jest kompilacja deweloperska. Użyj zainstalowanego wydania Dani Dex, aby sprawdzać aktualizacje.",
   "mobile.server.update.check": "Sprawdź aktualizacje",
   "mobile.server.update.start": "Zaktualizuj, gdy bezczynny",
   "mobile.server.update.restartNow": "Uruchom ponownie teraz",
@@ -1587,27 +1587,27 @@ export const messages = {
   "mobile.server.update.requestedBy": "O tę aktualizację prosi: {member}.",
   "mobile.server.update.automatic": "{name} instaluje aktualizacje automatycznie.",
   "mobile.server.update.autoDownloadTitle": "Pobieraj aktualizacje automatycznie",
-  "mobile.server.update.autoDownloadDescription": "{name} pobiera każdą nową wersję dani-dex, gdy tylko się ukaże.",
+  "mobile.server.update.autoDownloadDescription": "{name} pobiera każdą nową wersję Dani Dex, gdy tylko się ukaże.",
   "mobile.server.update.autoInstallTitle": "Instaluj aktualizacje automatycznie",
   "mobile.server.update.autoInstallDescription":
     "{name} uruchamia się ponownie z pobraną aktualizacją, gdy agenci są bezczynni. Członkowie zostają na chwilę rozłączeni i łączą się ponownie automatycznie.",
   "mobile.server.update.waitingFor": "Oczekiwanie na: {reasons}.",
   "mobile.server.update.disabledTitle": "Zdalne aktualizacje są wyłączone",
   "mobile.server.update.disabledDescription":
-    "Użytkownik serwera {name} wyłączył aktualizacje od członków serwera. Poproś go o zaktualizowanie dani-dex lub o otwarcie sekcji Ustawienia > Aktualizacje na jego komputerze i włączenie „Zezwalaj członkom serwera na aktualizacje”.",
+    "Użytkownik serwera {name} wyłączył aktualizacje od członków serwera. Poproś go o zaktualizowanie Dani Dex lub o otwarcie sekcji Ustawienia > Aktualizacje na jego komputerze i włączenie „Zezwalaj członkom serwera na aktualizacje”.",
   "mobile.server.update.managedTitle": "Aktualizacjami zarządza Host Manager",
   "mobile.server.update.managedDescription":
-    "dani-dex Host Manager aktualizuje serwer {name}. Skontaktuj się z administratorem hosta.",
+    "Dani Dex Host Manager aktualizuje serwer {name}. Skontaktuj się z administratorem hosta.",
   "mobile.server.update.unsupportedTitle": "{name} nie może się sam zaktualizować",
   "mobile.server.update.unsupportedDescription":
-    "Ta kompilacja dani-dex nie ma aktualizatora. Zainstaluj nową wersję na serwerze {name}.",
+    "Ta kompilacja Dani Dex nie ma aktualizatora. Zainstaluj nową wersję na serwerze {name}.",
   "mobile.server.update.restarting": "Restartowanie…",
   "mobile.server.update.loadFailed": "Nie udało się wczytać stanu aktualizacji serwera {name}.",
-  "mobile.server.update.dialog.offerTitle": "Zaktualizuj serwer {name} do dani-dex {version}",
+  "mobile.server.update.dialog.offerTitle": "Zaktualizuj serwer {name} do Dani Dex {version}",
   "mobile.server.update.dialog.offerDescription":
-    "{name} używa dani-dex {current}. Najpierw pobierze aktualizację, a potem uruchomi się ponownie.",
+    "{name} używa Dani Dex {current}. Najpierw pobierze aktualizację, a potem uruchomi się ponownie.",
   "mobile.server.update.dialog.offerReadyDescription":
-    "{name} używa dani-dex {current}. Aktualizacja jest pobrana. {name} uruchomi się ponownie, aby ją zainstalować.",
+    "{name} używa Dani Dex {current}. Aktualizacja jest pobrana. {name} uruchomi się ponownie, aby ją zainstalować.",
   "mobile.server.update.dialog.waitIdleDescription":
     "Restart czeka, aż zakończą się tury agentów i uruchomienia rutyn.",
   "mobile.server.update.dialog.updateNow": "Zaktualizuj teraz",
@@ -1623,10 +1623,10 @@ export const messages = {
   "mobile.server.update.reason.fileTransfer": "transfer pliku",
   "mobile.server.update.reason.browserControl": "sterowanie przeglądarką przez agenta",
   "mobile.server.update.reason.updateOperation": "inny krok aktualizacji",
-  "mobile.server.update.reason.initialization": "uruchomienie dani-dex",
+  "mobile.server.update.reason.initialization": "uruchomienie Dani Dex",
   "mobile.server.update.reason.other": "inną pracę",
   "mobile.server.update.actionFailed": "Działanie serwera nie powiodło się.",
-  "mobile.server.update.unavailable": "Połącz się z tym serwerem, aby zobaczyć jego aktualizacje dani-dex.",
+  "mobile.server.update.unavailable": "Połącz się z tym serwerem, aby zobaczyć jego aktualizacje Dani Dex.",
   "mobile.server.update.loading": "Wczytywanie aktualizacji…",
   "mobile.server.route.sites": "Witryny",
   "mobile.server.settings.sites": "Witryny",
@@ -1655,13 +1655,13 @@ export const messages = {
   "mobile.server.sites.deleteDescription": "Ten adres natychmiast zacznie zwracać 410 Gone.",
   "mobile.server.sites.deleteFailed": "Nie udało się usunąć witryny.",
   "mobile.server.sites.openFailed": "Nie udało się otworzyć witryny.",
-  "mobile.server.sites.unsupported": "Zaktualizuj dani-dex na tym serwerze, aby zobaczyć tutaj jego witryny.",
+  "mobile.server.sites.unsupported": "Zaktualizuj Dani Dex na tym serwerze, aby zobaczyć tutaj jego witryny.",
   "mobile.server.sites.offline": "Połącz się z tym serwerem, aby zobaczyć jego witryny.",
   "mobile.server.route.roles": "Uprawnienia",
   "mobile.server.route.role": "Rola",
   "mobile.server.roles.description":
     "Wybierz agentów, z których mogą korzystać członkowie. Właściciele i administratorzy mogą korzystać ze wszystkich agentów.",
-  "mobile.server.roles.unsupported": "Zaktualizuj dani-dex na tym serwerze, aby zarządzać rolami.",
+  "mobile.server.roles.unsupported": "Zaktualizuj Dani Dex na tym serwerze, aby zarządzać rolami.",
   "mobile.server.roles.unavailable": "Rolami może zarządzać tylko właściciel lub administrator serwera online.",
   "mobile.server.roles.loading": "Wczytywanie ról…",
   "mobile.server.roles.loadFailed": "Nie udało się wczytać ról tego serwera.",
@@ -1711,7 +1711,7 @@ export const messages = {
   "mobile.server.route.audit": "Dziennik zmian",
   "mobile.server.audit.description":
     "Zmiany członków, ról i dostępu do agentów na tym serwerze, od najnowszych. Host przechowuje 500 najnowszych zmian.",
-  "mobile.server.audit.unsupported": "Zaktualizuj dani-dex na tym serwerze, aby zobaczyć jego dziennik zmian.",
+  "mobile.server.audit.unsupported": "Zaktualizuj Dani Dex na tym serwerze, aby zobaczyć jego dziennik zmian.",
   "mobile.server.audit.unavailable": "Dziennik zmian może zobaczyć tylko właściciel lub administrator serwera online.",
   "mobile.server.audit.loading": "Wczytywanie zmian…",
   "mobile.server.audit.loadFailed": "Nie udało się wczytać dziennika zmian tego serwera.",
@@ -1738,7 +1738,7 @@ export const messages = {
   "mobile.server.audit.agentLevel": "{agent} dla {role}: {change}",
   "mobile.server.settings.importAgents": "Importuj agentów",
   "mobile.server.route.import": "Importuj agentów",
-  "mobile.server.import.unsupported": "Zaktualizuj dani-dex na tym serwerze, aby importować tutaj agentów.",
+  "mobile.server.import.unsupported": "Zaktualizuj Dani Dex na tym serwerze, aby importować tutaj agentów.",
   "mobile.server.import.unavailable": "Połącz się z tym serwerem, aby importować agentów.",
   "mobile.server.import.count.agent": {
     one: "{count} agent",
@@ -1778,10 +1778,10 @@ export const messages = {
   },
   "mobile.server.import.sourceTitle": "Gdzie są teraz twoi agenci?",
   "mobile.server.import.sourceLede":
-    "dani-dex kopiuje ich na ten serwer. Zobaczysz każdy element, zanim cokolwiek się zmieni.",
+    "Dani Dex kopiuje ich na ten serwer. Zobaczysz każdy element, zanim cokolwiek się zmieni.",
   "mobile.server.import.hermesNote": "Wyeksportuj plik .zip z Hermes.",
   "mobile.server.import.grokNote": "W chmurze. Agent eksportu tworzy tam plik .zip.",
-  "mobile.server.import.transfer": "Inny serwer dani-dex",
+  "mobile.server.import.transfer": "Inny serwer Dani Dex",
   "mobile.server.import.transferNote": "Użyj Przeniesienia, aby przenieść agentów razem z ustawieniami.",
   "mobile.server.import.grokLede":
     "Agent eksportu w Grok Bot pakuje nazwy, instrukcje, awatary, umiejętności, rutyny, wspomnienia i wybrane pliki do jednego pliku .zip.",
@@ -1843,7 +1843,7 @@ export const messages = {
   "mobile.server.route.transferExport": "Eksport",
   "mobile.server.route.transferImport": "Import",
   "mobile.server.route.transferCopy": "Kopiuj na inny serwer",
-  "mobile.server.transfer.unsupported": "Zaktualizuj dani-dex na tym serwerze, aby go tutaj przenieść.",
+  "mobile.server.transfer.unsupported": "Zaktualizuj Dani Dex na tym serwerze, aby go tutaj przenieść.",
   "mobile.server.transfer.unavailable":
     "Połącz się z tym serwerem jako właściciel lub administrator, aby go przenieść.",
   "mobile.server.transfer.title": "Przenieś ten serwer na inny komputer",
@@ -1888,8 +1888,8 @@ export const messages = {
   "mobile.server.transfer.reading": "Odczytywanie pliku…",
   "mobile.server.transfer.sending": "Wysyłanie pliku… {percent}%",
   "mobile.server.transfer.openFailed": "Nie udało się otworzyć pliku.",
-  "mobile.server.transfer.source": "dani-dex {version} · eksport: {date}",
-  "mobile.server.transfer.sourceNoDate": "dani-dex {version}",
+  "mobile.server.transfer.source": "Dani Dex {version} · eksport: {date}",
+  "mobile.server.transfer.sourceNoDate": "Dani Dex {version}",
   "mobile.server.transfer.importWarnings": "Przed rozpoczęciem importu",
   "mobile.server.transfer.importAgents": "Agenci w pliku",
   "mobile.server.transfer.nameExists": "Nazwa zajęta",
@@ -1948,7 +1948,7 @@ export const messages = {
     "Połącz się z innym serwerem jako właściciel lub administrator, aby skopiować na niego agentów.",
   "mobile.server.route.ownerTransfer": "Przekaż własność",
   "mobile.server.ownerTransfer.unavailable": "Połącz się z tym serwerem jako właściciel, aby przekazać własność.",
-  "mobile.server.ownerTransfer.hosted": "dani-dex hostuje ten serwer, więc jego właściciel nie może się zmienić.",
+  "mobile.server.ownerTransfer.hosted": "Dani Dex hostuje ten serwer, więc jego właściciel nie może się zmienić.",
   "mobile.server.ownerTransfer.lede":
     "Nowy właściciel dostanie e-mail i musi zaakceptować, będąc zalogowanym na ten adres. Potem zostaniesz usunięty z tego serwera.",
   "mobile.server.ownerTransfer.email": "E-mail nowego właściciela",
@@ -1974,7 +1974,7 @@ export const messages = {
   "mobile.server.ownerTransfer.cancelFailed": "Przekazanie nie zostało anulowane.",
   "mobile.server.ownerTransfer.incomingTitle": "Zostać właścicielem {server}?",
   "mobile.server.ownerTransfer.incomingBody":
-    "{name} chce uczynić cię właścicielem {server}. Dostaniesz pełną kontrolę nad serwerem, a jego agenci, czaty, rutyny i zapisane logowania na nim zostają. {name} traci dostęp. Każdy, kto nadal może zalogować się na komputerze, na którym działa serwer, może używać twojego konta dani-dex. Zmień na nim hasła i klucze SSH.",
+    "{name} chce uczynić cię właścicielem {server}. Dostaniesz pełną kontrolę nad serwerem, a jego agenci, czaty, rutyny i zapisane logowania na nim zostają. {name} traci dostęp. Każdy, kto nadal może zalogować się na komputerze, na którym działa serwer, może używać twojego konta Dani Dex. Zmień na nim hasła i klucze SSH.",
   "mobile.server.ownerTransfer.accept": "Akceptuj",
   "mobile.server.ownerTransfer.decline": "Odrzuć",
   "mobile.server.ownerTransfer.accepted": "Jesteś teraz właścicielem {server}.",

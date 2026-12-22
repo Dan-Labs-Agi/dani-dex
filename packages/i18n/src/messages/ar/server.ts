@@ -21,7 +21,7 @@ export const messages = {
   "server.connection.loadingHint": "يمكنك اختيار خادم آخر أثناء تحميل هذا الخادم.",
   "server.connection.cachedHint": "يُحتفظ بالمحتوى المحمّل والمسودات. ستُستأنف إجراءات الخادم بعد إعادة الاتصال.",
   "server.connection.computerOffline":
-    "{name} غير متصل. تأكد من أن حاسوبه يعمل، وأن dani-dex مفتوح، وأن نشر هذا الخادم مفعّل في إعدادات الخادم > الأعضاء.",
+    "{name} غير متصل. تأكد من أن حاسوبه يعمل، وأن Dani Dex مفتوح، وأن نشر هذا الخادم مفعّل في إعدادات الخادم > الأعضاء.",
   "server.connection.conversationFailed": "تعذّر تحميل المحادثة. أعد المحاولة.",
   "server.connection.panelsFailed": "تعذّر تحميل بعض لوحات مساحة العمل. أعد المحاولة.",
   "server.connection.retry": "إعادة المحاولة",
@@ -829,7 +829,7 @@ export const messages = {
   "server.update.waitingFor": "بانتظار {reasons}.",
   "server.update.disabledTitle": "التحديثات عن بُعد متوقفة",
   "server.update.disabledDescription":
-    "أوقف مستخدم {name} التحديثات من أعضاء الخادم. اطلب منه تحديث dani-dex، أو فتح الإعدادات > التحديثات على ذلك الحاسوب وتشغيل «السماح بالتحديثات من أعضاء الخادم».",
+    "أوقف مستخدم {name} التحديثات من أعضاء الخادم. اطلب منه تحديث Dani Dex، أو فتح الإعدادات > التحديثات على ذلك الحاسوب وتشغيل «السماح بالتحديثات من أعضاء الخادم».",
   "server.update.managedTitle": "يتحكم Host Manager في التحديثات",
   "server.update.managedDescription": "يحدّث Dani Dex Host Manager الخادم {name}. تواصل مع مسؤول المضيف.",
   "server.update.unsupportedTitle": "لا يستطيع {name} تحديث نفسه",

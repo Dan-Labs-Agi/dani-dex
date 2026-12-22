@@ -3,7 +3,7 @@ import type { messages as source } from "../../en/error/backend";
 
 export const messages = {
   "error.backend.eventsUnavailable": "このホストではイベントを利用できません。",
-  "error.backend.databaseIntegrity": "dani-dex のデータベースが整合性チェックに失敗しました。",
+  "error.backend.databaseIntegrity": "Dani Dex のデータベースが整合性チェックに失敗しました。",
   "error.backend.creditsHoldAdminOnly":
     "エージェントのクレジット使用を許可できるのは、このサーバーのオーナーまたは管理者のみです。",
   "error.backend.creditsHoldShort": "クレジットがまだ足りません。",
@@ -57,10 +57,10 @@ export const messages = {
   "error.backend.browserUserControlUnsupported":
     "このリモートホストは、ブラウザーのタブの操作の引き継ぎに対応していません。",
   "error.backend.browserSignInUnsupported": "このリモートホストはこのコンピューターからのサインインを受け取れません。",
-  "error.backend.browserSignInOpenFailed": "dani-dex はサインインウィンドウを開けませんでした。",
+  "error.backend.browserSignInOpenFailed": "Dani Dex はサインインウィンドウを開けませんでした。",
   "error.backend.browserSignInLoadFailed":
-    "dani-dex はサインインウィンドウでページを読み込めませんでした。インターネット接続を確認してから、サインインウィンドウをもう一度開いてください。",
-  "error.backend.browserSignInReadFailed": "dani-dex はウィンドウからサインインを読み取れませんでした。",
+    "Dani Dex はサインインウィンドウでページを読み込めませんでした。インターネット接続を確認してから、サインインウィンドウをもう一度開いてください。",
+  "error.backend.browserSignInReadFailed": "Dani Dex はウィンドウからサインインを読み取れませんでした。",
   "error.backend.browserStopUnsupported": "このリモートホストはページの読み込みを停止できません。",
   "error.backend.browserLocationFailed": "ページの位置情報を設定できませんでした。",
   "error.backend.browserPermissionsUnsupported": "このリモートホストは位置情報のリクエストに応答できません。",
@@ -74,21 +74,21 @@ export const messages = {
   "error.backend.sunshineNotReadyReason": "Sunshine の準備ができませんでした。{reason}",
   "error.backend.channelLeadModelUnavailable": "チャンネルリードのモデルを使用できません。",
   "error.backend.contextCompactionIneffective":
-    "圧縮してもこのチャットは小さくなりません。2回圧縮しても、モデルのコンテキストウィンドウの{percent}%を使っているため、dani-dexは自動圧縮を止めます。ウィンドウの大部分はツールと指示が使っています。このエージェントに不要なMCPサーバーやコンピューター操作をオフにするか、より大きなウィンドウのモデルを選んでください。その後、新しいチャットを開始してください。",
+    "圧縮してもこのチャットは小さくなりません。2回圧縮しても、モデルのコンテキストウィンドウの{percent}%を使っているため、Dani Dexは自動圧縮を止めます。ウィンドウの大部分はツールと指示が使っています。このエージェントに不要なMCPサーバーやコンピューター操作をオフにするか、より大きなウィンドウのモデルを選んでください。その後、新しいチャットを開始してください。",
   "error.backend.contextCompactionStopped":
-    "このチャットの圧縮が2回続けて失敗したため、dani-dex は自動圧縮を停止します。試行のたびにチャット全体がモデルに送信され、プランの上限を消費します。もう一度試すには「今すぐ圧縮」を選択するか、新しいチャットを開始してください。",
+    "このチャットの圧縮が2回続けて失敗したため、Dani Dex は自動圧縮を停止します。試行のたびにチャット全体がモデルに送信され、プランの上限を消費します。もう一度試すには「今すぐ圧縮」を選択するか、新しいチャットを開始してください。",
   "error.backend.contextCompactionRetrying":
-    "プロバイダーはこのチャットを圧縮できず、再試行しています。圧縮が終わるまで、このチャットの新しいメッセージは待機します。すぐに終わらない場合、dani-dex は圧縮を停止してメッセージを送信します。",
+    "プロバイダーはこのチャットを圧縮できず、再試行しています。圧縮が終わるまで、このチャットの新しいメッセージは待機します。すぐに終わらない場合、Dani Dex は圧縮を停止してメッセージを送信します。",
   "error.backend.contextCompactionFailed":
     "このチャットの圧縮に失敗しました。チャットは変更されていません。待機中のメッセージは今エージェントに送られます。",
   "error.backend.contextCompactionTimedOut":
-    "このチャットの圧縮に時間がかかりすぎたため、dani-dex が停止しました。チャットは変更されていません。待機中のメッセージは今エージェントに送られます。",
+    "このチャットの圧縮に時間がかかりすぎたため、Dani Dex が停止しました。チャットは変更されていません。待機中のメッセージは今エージェントに送られます。",
   "error.backend.providerModelAtCapacity":
     "モデルが混雑しています。プロバイダーは数分後に再試行します。今すぐ続けるには、ターンを停止して別のモデルを選んでください。",
   "error.backend.providerRetrying":
     "プロバイダーでこのリクエストが{attempts}回失敗し、再試行しています。エージェントが続かない場合は、ターンを停止してください。",
   "error.backend.providerRetryingLargeContext":
-    "プロバイダーでこのリクエストが{attempts}回失敗し、再試行しています。このチャットはモデルのコンテキストウィンドウの{percent}%を使っています。エージェントが続かない場合は、ターンを停止してください。dani-dexは次のメッセージの前にチャットを圧縮します。",
+    "プロバイダーでこのリクエストが{attempts}回失敗し、再試行しています。このチャットはモデルのコンテキストウィンドウの{percent}%を使っています。エージェントが続かない場合は、ターンを停止してください。Dani Dexは次のメッセージの前にチャットを圧縮します。",
   "error.backend.sharedDataUnavailable": "共有データを使用できません。",
   "error.backend.shuttingDown": "Dani Dex を終了しています。",
   "error.backend.channelUnconfirmedStart":
@@ -178,7 +178,7 @@ export const messages = {
     "実行はエラーで停止しましたが、理由は届いていません。実行を開いて、エージェントが何をしたかを確認してください。",
   "error.backend.turnNotStarted": "プロバイダーはこのターンを開始しませんでした。",
   "error.backend.turnStartUnconfirmed":
-    "{provider} はこのメッセージを開始したことを時間内に確認しませんでした。作業が二重に実行されないように、dani-dex はメッセージを再送信しません。dani-dex はエージェントが開始するまで最大 5 分待ちます。",
+    "{provider} はこのメッセージを開始したことを時間内に確認しませんでした。作業が二重に実行されないように、Dani Dex はメッセージを再送信しません。Dani Dex はエージェントが開始するまで最大 5 分待ちます。",
   "error.backend.turnStartAbandoned":
     "エージェントは 5 分以内にこのメッセージを開始しませんでした。メッセージをもう一度送信してください。",
   "error.backend.routineResultConnectionOff":
@@ -303,7 +303,7 @@ export const messages = {
   "error.backend.routineFlowHandoffFailed": "ルーティンはこのエージェントに作業を渡せませんでした。",
   "error.backend.mcpServerLimit": "Dani Dex に保存できる MCP サーバーは {limit} 個までです。",
   "error.backend.mcpServerNameTaken": "{name} という名前の MCP サーバーはすでに存在します。",
-  "error.backend.mcpServerInvalid": "dani-dex はこの MCP サーバーの設定を保存できません。",
+  "error.backend.mcpServerInvalid": "Dani Dex はこの MCP サーバーの設定を保存できません。",
   "error.backend.mcpHeaderNameInvalid":
     "ヘッダー名にはスペースや : ( ) / などの記号を使えません。Authorization のような名前を使い、キーまたはトークンは「値」に入力してください。",
   "error.backend.mcpServerNoAnswer": "サーバーは {seconds} 秒以内に応答しませんでした。",
@@ -322,9 +322,9 @@ export const messages = {
   "error.backend.mcpRegistrationRefused":
     "サインインサーバーはまだ Dani Dex をアプリとして受け付けていません。原因はお使いのアカウントではありません。ローカル MCP サーバーなど、別の方法で接続してください。",
   "error.backend.mcpRegistrationUnavailable":
-    "サインインサーバーは dani-dex をアプリとして登録できません。原因はお使いのアカウントではありません。接続するには、マーケットプレイス、アプリでこのサーバーを保存してから、サインインアプリを追加してください。",
+    "サインインサーバーは Dani Dex をアプリとして登録できません。原因はお使いのアカウントではありません。接続するには、マーケットプレイス、アプリでこのサーバーを保存してから、サインインアプリを追加してください。",
   "error.backend.mcpSignInAppNeeded":
-    "サインインサーバーは dani-dex をアプリとして登録できません。原因はお使いのアカウントではありません。接続するには、マーケットプレイス、アプリでこのサーバーを開き、接続をテストをクリックしてから、サインインアプリを追加してください。",
+    "サインインサーバーは Dani Dex をアプリとして登録できません。原因はお使いのアカウントではありません。接続するには、マーケットプレイス、アプリでこのサーバーを開き、接続をテストをクリックしてから、サインインアプリを追加してください。",
   "error.backend.mcpSignInAbandonedGeneric": "サインインは中止されました。",
   "error.backend.mcpSignInForgotten": "MCP のサインインは実行中に破棄されました。",
   "error.backend.mcpSignInAbandoned": "MCP のサインインは中止されました。",
@@ -335,7 +335,7 @@ export const messages = {
   "error.backend.mcpSignInOnHost":
     "このサーバーはサインインを求めています。ホストコンピューターの Dani Dex でサインインしてください。",
   "error.backend.mcpSignInNeedsHttps":
-    "このサーバーはサインインを求めていますが、dani-dex は https でのみサインインします。URL を {url} に変更してください。",
+    "このサーバーはサインインを求めていますが、Dani Dex は https でのみサインインします。URL を {url} に変更してください。",
   "error.backend.mcpSignInOtherAddress":
     "このサーバーは {url} でのみサインインできます。URL をこのアドレスに変更してから、もう一度サインインしてください。",
   "error.backend.mcpSignInCancelled": "サインインはキャンセルされました。",
@@ -353,7 +353,7 @@ export const messages = {
     "ダウンロードに失敗したため、サーバーが起動しませんでした。インターネット接続を確認してから、もう一度お試しください。",
   "error.backend.mcpServerFailedToStart": "サーバーが起動しませんでした: {reason}",
   "error.backend.mcpServerProgramMissing":
-    "MCP サーバー {name} のプログラムが dani-dex を実行しているコンピューターにインストールされていないため、dani-dex は起動できませんでした。そのコンピューターに {name} を提供するアプリをインストールするか、マーケットプレイス、アプリで {name} をオフにしてください。",
+    "MCP サーバー {name} のプログラムが Dani Dex を実行しているコンピューターにインストールされていないため、Dani Dex は起動できませんでした。そのコンピューターに {name} を提供するアプリをインストールするか、マーケットプレイス、アプリで {name} をオフにしてください。",
   "error.backend.mcpServerStartAbandoned":
     "サーバーが起動する前に {provider} が待つのをやめたため、{provider} のエージェントはこのサーバーのツールを使えません。",
   "error.backend.mcpServerStoppedDuringCall": "MCP サーバーがこの呼び出しに応答する前に停止しました。",
@@ -474,9 +474,9 @@ export const messages = {
   "error.backend.browserProxyUnreachable": "プロキシ {name} が応答しないため、ページを開けませんでした。",
   "error.backend.browserProxySignInRefused": "プロキシ {name} がサインインを拒否したため、ページを開けませんでした。",
   "error.backend.browserSystemProxyFailed":
-    "dani-dex を実行しているコンピューターの設定にあるプロキシが応答しないか接続を拒否したため、ページを開けませんでした。そのコンピューターのプロキシ設定を確認してください。",
+    "Dani Dex を実行しているコンピューターの設定にあるプロキシが応答しないか接続を拒否したため、ページを開けませんでした。そのコンピューターのプロキシ設定を確認してください。",
   "error.backend.browserSystemProxyOrSiteClosed":
-    "サイト、または dani-dex を実行しているコンピューターの設定にあるプロキシが応答なしで接続を閉じたため、ページを開けませんでした。どのサイトも開けない場合は、そのコンピューターのプロキシ設定を確認してください。",
+    "サイト、または Dani Dex を実行しているコンピューターの設定にあるプロキシが応答なしで接続を閉じたため、ページを開けませんでした。どのサイトも開けない場合は、そのコンピューターのプロキシ設定を確認してください。",
   "error.backend.browserProfileProxyOrSiteClosed":
     "サイト、またはこのブラウザープロファイルのプロキシが応答なしで接続を閉じたため、ページを開けませんでした。どのサイトも開けない場合は、プロファイルのプロキシを確認してください。",
   "error.backend.browserProxyComputerUnreachable":

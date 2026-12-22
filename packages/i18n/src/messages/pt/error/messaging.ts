@@ -17,9 +17,9 @@ export const messages = {
   "error.messaging.telegramRelayUnavailable":
     "O Dani Dex não consegue acessar o Telegram neste computador. Entre na conta, dê um nome a este computador e tente novamente.",
   "error.messaging.telegramRelayUnreachable":
-    "O dani-dex não consegue se conectar ao serviço dele neste computador. Verifique a conexão com a internet, a VPN, o proxy ou o firewall e tente novamente.",
+    "O Dani Dex não consegue se conectar ao serviço dele neste computador. Verifique a conexão com a internet, a VPN, o proxy ou o firewall e tente novamente.",
   "error.messaging.telegramRelayCertificate":
-    "O dani-dex não consegue fazer uma conexão segura com o serviço dele neste computador. Um software de segurança que verifica o tráfego HTTPS, ou a data e a hora erradas neste computador, pode causar isso. Verifique-os e tente novamente.",
+    "O Dani Dex não consegue fazer uma conexão segura com o serviço dele neste computador. Um software de segurança que verifica o tráfego HTTPS, ou a data e a hora erradas neste computador, pode causar isso. Verifique-os e tente novamente.",
   "error.messaging.telegramServiceUnavailable":
     "O Dani Dex não consegue conectar o Telegram agora. Tente novamente mais tarde.",
   "error.messaging.whatsappNotConnected": "Este número do WhatsApp não está conectado.",

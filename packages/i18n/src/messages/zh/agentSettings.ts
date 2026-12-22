@@ -184,7 +184,7 @@ export const messages = {
   "agentSettings.deleteHistory.confirm": "删除历史记录",
   "agentSettings.deleteHistory.failed": "无法删除历史记录。",
   "agentSettings.deleteAgent.title": "删除助手",
-  "agentSettings.deleteAgent.description": "助手及其对话、记忆、自动化任务和工作区将从 dani-dex 中删除。",
+  "agentSettings.deleteAgent.description": "助手及其对话、记忆、自动化任务和工作区将从 Dani Dex 中删除。",
   "agentSettings.deleteAgent.button": "删除",
 
   "agentSettings.fullAccess.title": "授予该助手完全访问权限？",

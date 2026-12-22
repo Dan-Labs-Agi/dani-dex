@@ -32,7 +32,7 @@ export const messages = {
     "تظهر النتيجة في القناة {channel}، ويمكن لكل عضو في هذا الخادم يقرأ القناة رؤيتها.",
   "status.agent.creditsHoldBalance": "يستهلك ذلك {credits} من الأرصدة، والرصيد الحالي {balance} من الأرصدة.",
   "status.agent.creditsHoldAgentsOff": "لا يمكن للوكلاء على هذا الخادم استخدام الأرصدة.",
-  "status.agent.screenCapturePermissionNext": "قد يطلب منك macOS بعد ذلك السماح لـ dani-dex بـ «تسجيل الشاشة».",
+  "status.agent.screenCapturePermissionNext": "قد يطلب منك macOS بعد ذلك السماح لـ Dani Dex بـ «تسجيل الشاشة».",
   "status.agent.screenCaptureDisplay": "التقاط الشاشة {name} وإرسال الصورة إلى نموذج الوكيل.",
   "status.agent.screenCaptureWindow": "التقاط النافذة {name} وإرسال الصورة إلى نموذج الوكيل.",
   "status.agent.screenCaptureRegion":
@@ -69,8 +69,8 @@ export const messages = {
   "status.agent.vaultCardFillFrames": "حقول البطاقة موجودة في إطارات من {origins}.",
   "status.agent.linkCardFill":
     "تعبئة بطاقة Link لمرة واحدة {card} في {site}. وافقت على هذا الدفع في Link لصالح {merchant}.",
-  "status.agent.nearSignatureReceived": "تلقّى dani-dex التوقيع. يمكنك إغلاق علامة التبويب هذه.",
-  "status.agent.nearSignatureUnknown": "لا ينتظر dani-dex هذا التوقيع. ابدأه من جديد في dani-dex.",
+  "status.agent.nearSignatureReceived": "تلقّى Dani Dex التوقيع. يمكنك إغلاق علامة التبويب هذه.",
+  "status.agent.nearSignatureUnknown": "لا ينتظر Dani Dex هذا التوقيع. ابدأه من جديد في Dani Dex.",
   "status.agent.nearPayment":
     "دفع {amount} {symbol} إلى {recipient} من محفظة العملات المشفرة، لصالح {domain}: {reason}",
   "status.agent.nearPaymentSending": "جارٍ دفع {amount} لـ {domain}: {reason}",
@@ -78,12 +78,12 @@ export const messages = {
   "status.agent.nearPaymentNotPaid": "لم يُدفع: {amount} لـ {domain}: {reason}",
   "status.agent.nearPaymentUncertain": "غير مؤكد: {amount} لـ {domain}: {reason}",
   "status.agent.nearSummaryCreate":
-    "يمكن لكل الوكلاء دفع ما يصل إلى {amount} USD يوميًا. يمكنك تغيير ذلك لاحقًا في dani-dex.",
-  "status.agent.nearSummaryGrant": "السماح لتطبيق dani-dex هذا بالدفع من المحفظة لمدة {days} يومًا، ضمن قواعدك.",
+    "يمكن لكل الوكلاء دفع ما يصل إلى {amount} USD يوميًا. يمكنك تغيير ذلك لاحقًا في Dani Dex.",
+  "status.agent.nearSummaryGrant": "السماح لتطبيق Dani Dex هذا بالدفع من المحفظة لمدة {days} يومًا، ضمن قواعدك.",
   "status.agent.nearSummaryBudget": "تغيير الميزانية اليومية للمحفظة إلى {amount} USD.",
   "status.agent.nearSummaryAutoPay":
-    "السماح لـ dani-dex بالدفع دون توقيعك عندما تسمح بذلك قاعدة دفع. أما الدفعات الأخرى فتظل تسألك في الدردشة.",
-  "status.agent.nearSummaryManualPay": "لم تعد هناك قواعد دفع. سيطلب dani-dex توقيعك لكل دفعة مرة أخرى.",
+    "السماح لـ Dani Dex بالدفع دون توقيعك عندما تسمح بذلك قاعدة دفع. أما الدفعات الأخرى فتظل تسألك في الدردشة.",
+  "status.agent.nearSummaryManualPay": "لم تعد هناك قواعد دفع. سيطلب Dani Dex توقيعك لكل دفعة مرة أخرى.",
   "status.agent.nearSummaryPayment": "الموافقة على دفع {amount} إلى {recipient}.",
   "status.agent.nearSummaryFreeze": "لا يمكن للوكلاء الدفع من هذه المحفظة حتى تستأنف الدفعات.",
   "status.agent.nearSummaryUnfreeze": "يمكن للوكلاء الدفع من هذه المحفظة مرة أخرى، ضمن قواعدك.",

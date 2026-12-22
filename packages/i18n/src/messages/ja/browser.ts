@@ -183,7 +183,7 @@ export const messages = {
     "Dani Dex は {site} のサインインを見つけられませんでした。ウィンドウでサインインしてから、完了を選択してください。",
   "browser.signIn.stillSignedOut":
     "{server} にはまだ {site} のサインインページが表示されています。ウィンドウでサインインを完了してください。",
-  "browser.signIn.failed": "dani-dex はサインインを送信できませんでした。",
+  "browser.signIn.failed": "Dani Dex はサインインを送信できませんでした。",
   "browser.httpSignIn.title": "{site} にサインイン",
   "browser.httpSignIn.description": "このサイトは独自のユーザー名とパスワードを求めています。",
   "browser.httpSignIn.refused": "サイトはこのユーザー名またはパスワードを受け付けませんでした。",

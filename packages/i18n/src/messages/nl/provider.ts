@@ -93,8 +93,8 @@ export const messages = {
   "provider.codeLogin.pageDescription": "Deze pagina is geopend in de browser op {host}. Log hier in.",
   "provider.codeLogin.relayStarting": "Inloggen bij {name} starten op {host}…",
   "provider.codeLogin.pageOpening": "Inlogpagina van {name} openen op {host}…",
-  "provider.codeLogin.linkStep": "Log in bij {name}. dani-dex gaat vanzelf verder.",
-  "provider.codeLogin.thisComputerDescription": "Open deze link in een browser op deze computer. dani-dex wacht hier.",
+  "provider.codeLogin.linkStep": "Log in bij {name}. Dani Dex gaat vanzelf verder.",
+  "provider.codeLogin.thisComputerDescription": "Open deze link in een browser op deze computer. Dani Dex wacht hier.",
   "provider.codeLogin.copyLink": "Link kopiëren",
   "provider.codeLogin.chatgptDeviceSetting":
     "Open in ChatGPT op een computer de beveiligingsinstellingen en zet inloggen met apparaatcode voor Codex aan. Bij een werkaccount zet de beheerder van je workspace dit aan.",

@@ -73,22 +73,22 @@ export const messages = {
   "status.agent.workflowDelete":
     "Elimina il flusso di lavoro {title} con le sue esecuzioni e versioni. I suoi passaggi aperti si fermano.",
   "status.agent.deleteAgents": "Elimina {agents} con le loro chat e i loro file. Non puoi annullare l'operazione.",
-  "status.agent.nearSignatureReceived": "dani-dex ha ricevuto la firma. Puoi chiudere questa scheda.",
-  "status.agent.nearSignatureUnknown": "dani-dex non sta aspettando questa firma. Avviala di nuovo in dani-dex.",
+  "status.agent.nearSignatureReceived": "Dani Dex ha ricevuto la firma. Puoi chiudere questa scheda.",
+  "status.agent.nearSignatureUnknown": "Dani Dex non sta aspettando questa firma. Avviala di nuovo in Dani Dex.",
   "status.agent.nearPayment": "Pagamento di {amount} {symbol} a {recipient} dal wallet crypto, per {domain}: {reason}",
   "status.agent.nearPaymentSending": "Pagamento di {amount} per {domain}: {reason}",
   "status.agent.nearPaymentPaid": "Pagato {amount} per {domain}: {reason}",
   "status.agent.nearPaymentNotPaid": "Non pagato: {amount} per {domain}: {reason}",
   "status.agent.nearPaymentUncertain": "Non confermato: {amount} per {domain}: {reason}",
   "status.agent.nearSummaryCreate":
-    "Tutti gli agenti possono pagare fino a {amount} USD al giorno. Puoi cambiarlo in seguito in dani-dex.",
+    "Tutti gli agenti possono pagare fino a {amount} USD al giorno. Puoi cambiarlo in seguito in Dani Dex.",
   "status.agent.nearSummaryGrant":
-    "Consenti a questa app dani-dex di pagare dal wallet per {days} giorni, entro le tue regole.",
+    "Consenti a questa app Dani Dex di pagare dal wallet per {days} giorni, entro le tue regole.",
   "status.agent.nearSummaryBudget": "Imposta il budget giornaliero del wallet a {amount} USD.",
   "status.agent.nearSummaryAutoPay":
-    "Consenti a dani-dex di pagare senza la tua firma quando una regola di pagamento lo permette. Per gli altri pagamenti ti viene comunque chiesto in chat.",
+    "Consenti a Dani Dex di pagare senza la tua firma quando una regola di pagamento lo permette. Per gli altri pagamenti ti viene comunque chiesto in chat.",
   "status.agent.nearSummaryManualPay":
-    "Non resta nessuna regola di pagamento. dani-dex chiederà di nuovo la tua firma per ogni pagamento.",
+    "Non resta nessuna regola di pagamento. Dani Dex chiederà di nuovo la tua firma per ogni pagamento.",
   "status.agent.nearSummaryPayment": "Approva il pagamento di {amount} a {recipient}.",
   "status.agent.nearSummaryFreeze": "Gli agenti non possono pagare da questo wallet finché non riprendi i pagamenti.",
   "status.agent.nearSummaryUnfreeze": "Gli agenti possono di nuovo pagare da questo wallet, entro le tue regole.",

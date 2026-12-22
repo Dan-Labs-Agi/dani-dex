@@ -10,8 +10,8 @@ export const messages = {
   "error.voice.modelUnavailable": "音声モデルを使用できません。",
   "error.voice.transcriptionTimedOut": "音声文字起こしがタイムアウトしました。",
   "error.voice.prepareRequired":
-    "ローカル音声文字起こしを使用できません。`bun run voice:prepare` を実行し、dani-dex を再起動してください。",
-  "error.voice.transcriptionFailed": "dani-dex はこの録音を文字起こしできませんでした。",
+    "ローカル音声文字起こしを使用できません。`bun run voice:prepare` を実行し、Dani Dex を再起動してください。",
+  "error.voice.transcriptionFailed": "Dani Dex はこの録音を文字起こしできませんでした。",
   "error.voice.videoModelMissing": "設定 → 音声 で録音用の音声認識モデルが設定されていません。",
   "error.voice.videoModelMissingServer":
     "このサーバーには音声認識モデルが設定されていません。オーナーまたは管理者が、サーバーの設定の「音声認識」でモデルを設定できます。",

@@ -199,7 +199,7 @@ export const messages = {
   "error.agent.screenCaptureDeclined":
     "Użytkownik nie zezwolił na to przechwycenie ekranu. Nic nie zostało przechwycone.",
   "error.agent.creditMediaDeclined": "Użytkownik nie zezwolił na to generowanie. Nie wydano żadnych kredytów.",
-  "error.agent.creditMediaNotSaved": "Plik został utworzony, ale dani-dex nie mógł zapisać go w czacie.",
+  "error.agent.creditMediaNotSaved": "Plik został utworzony, ale Dani Dex nie mógł zapisać go w czacie.",
   "error.agent.mcpToolDeclined":
     "Użytkownik nie zezwolił na to wywołanie narzędzia MCP. Narzędzie nie zostało uruchomione.",
   "error.agent.screenCaptureWindowMissing":

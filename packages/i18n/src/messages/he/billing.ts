@@ -235,5 +235,5 @@ export const messages = {
   "billing.credits.explainer.allPrices": "כל {count} המודלים",
   "billing.credits.explainer.next": "הבא",
   "billing.credits.explainer.gotIt": "הבנתי",
-  "billing.credits.explainer.place": "dani-dex",
+  "billing.credits.explainer.place": "Dani Dex",
 } as const satisfies PartialTranslation<typeof source>;

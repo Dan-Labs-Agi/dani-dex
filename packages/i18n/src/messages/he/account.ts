@@ -68,7 +68,7 @@ export const messages = {
   "account.login.unavailableDescription": "Dani Dex לא מצליח להגיע לשירות החשבון כרגע.",
   "account.login.signInDescription": "אפשר להתחבר או ליצור חשבון באמצעות כתובת האימייל. נשלח אליך קוד חד-פעמי.",
   "account.login.secureStorageUnavailableDescription":
-    "dani-dex לא הצליח לפתוח את הכניסה השמורה כי האחסון המאובטח ב-Mac הזה נעול. היכנס ל-Mac הזה ואז פתח שוב את dani-dex.",
+    "Dani Dex לא הצליח לפתוח את הכניסה השמורה כי האחסון המאובטח ב-Mac הזה נעול. היכנס ל-Mac הזה ואז פתח שוב את Dani Dex.",
   "account.login.keyringChangedDescription":
     "מחזיק המפתחות של המערכת איבד את ההתחברות האחרונה שלך. Dani Dex שומר מעתה את ההתחברויות בקובץ משלו במחשב הזה. יש להתחבר פעם נוספת.",
   "account.login.codeAccepted": "הקוד התקבל.",

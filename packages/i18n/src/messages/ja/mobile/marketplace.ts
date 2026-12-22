@@ -65,13 +65,13 @@ export const messages = {
   "mobile.marketplace.facts.accessMac": "Mac のみ",
   "mobile.marketplace.permission.admin": "マーケットプレイスからインストールできるのはオーナーと管理者のみです。",
   "mobile.marketplace.permission.unavailable":
-    "このサーバーはオフラインか、dani-dex が古すぎます。サーバーを実行しているコンピューターで dani-dex をアップデートしてください。",
+    "このサーバーはオフラインか、Dani Dex が古すぎます。サーバーを実行しているコンピューターで Dani Dex をアップデートしてください。",
   "mobile.marketplace.error.agentUnsupported":
-    "マーケットプレイスからエージェントを追加するには、サーバーの dani-dex をアップデートしてください。",
+    "マーケットプレイスからエージェントを追加するには、サーバーの Dani Dex をアップデートしてください。",
   "mobile.marketplace.error.agentUpdateUnsupported":
-    "マーケットプレイスからエージェントを更新するには、サーバーの dani-dex を更新してください。",
+    "マーケットプレイスからエージェントを更新するには、サーバーの Dani Dex を更新してください。",
   "mobile.marketplace.error.signInUnsupported":
-    "電話からアプリにサインインするには、サーバーの dani-dex をアップデートしてください。",
+    "電話からアプリにサインインするには、サーバーの Dani Dex をアップデートしてください。",
   "mobile.marketplace.agent.add": "エージェントを追加",
   "mobile.marketplace.agent.adding": "エージェントを追加中",
   "mobile.marketplace.agent.update": "エージェントをアップデート",
@@ -110,7 +110,7 @@ export const messages = {
   "mobile.marketplace.app.stepReturn": "ここに戻ります。{name} がサーバーに接続されます。",
   "mobile.marketplace.app.stepBlank": "最後のページは読み込まれません。これは正常です。",
   "mobile.marketplace.app.stepCopy": "アドレスバーをタップし、アドレス全体をコピーします。",
-  "mobile.marketplace.app.stepPaste": "dani-dex に戻り、下にアドレスを貼り付けます。",
+  "mobile.marketplace.app.stepPaste": "Dani Dex に戻り、下にアドレスを貼り付けます。",
   "mobile.marketplace.app.openSignIn": "サインインページを開く",
   "mobile.marketplace.app.keySecure": "キーは暗号化された接続で、あなたのサーバーにのみ送られます。",
   "mobile.marketplace.app.connecting": "接続中",
@@ -120,11 +120,11 @@ export const messages = {
   "mobile.marketplace.app.linkInvalid": "{hostname} の https リンクを使ってください。",
   "mobile.marketplace.app.docs": "キーを取得",
   "mobile.marketplace.app.local":
-    "このアプリは dani-dex が動作するコンピューターで実行されます。そのコンピューターで設定してください。",
+    "このアプリは Dani Dex が動作するコンピューターで実行されます。そのコンピューターで設定してください。",
   "mobile.marketplace.app.needsMac":
-    "このアプリは dani-dex を実行している Mac でのみ動作します。このサーバーは Mac ではありません。",
+    "このアプリは Dani Dex を実行している Mac でのみ動作します。このサーバーは Mac ではありません。",
   "mobile.marketplace.app.relayUnsupported":
-    "このアプリにはブラウザーでのサインインが必要です。サーバーの dani-dex をアップデートするか、コンピューターでアプリを接続してください。",
+    "このアプリにはブラウザーでのサインインが必要です。サーバーの Dani Dex をアップデートするか、コンピューターでアプリを接続してください。",
   "mobile.marketplace.app.waiting": "サインインページを待っています…",
   "mobile.marketplace.app.openAgain": "サインインページをもう一度開く",
   "mobile.marketplace.app.pasteLabel": "サインイン後のアドレス",

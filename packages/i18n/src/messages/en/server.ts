@@ -19,7 +19,7 @@ export const messages = defineMessages("server", {
   "server.connection.loadingHint": "You can select another server while this one loads.",
   "server.connection.cachedHint": "Loaded content and drafts are kept. Server actions will resume after reconnection.",
   "server.connection.computerOffline":
-    "{name} is offline. Make sure that its computer is on, dani-dex is open, and Publish this server is on in Server settings > Members.",
+    "{name} is offline. Make sure that its computer is on, Dani Dex is open, and Publish this server is on in Server settings > Members.",
   "server.connection.conversationFailed": "The conversation could not load. Try again.",
   "server.connection.panelsFailed": "Some workspace panels could not load. Try again.",
   "server.connection.retry": "Retry",
@@ -769,7 +769,7 @@ export const messages = defineMessages("server", {
   "server.update.waitingFor": "Waiting for {reasons}.",
   "server.update.disabledTitle": "Remote updates are off",
   "server.update.disabledDescription":
-    "The user of {name} turned off updates from server members. Ask them to update dani-dex, or to open Settings > Updates on that computer and turn on “Allow updates from server members”.",
+    "The user of {name} turned off updates from server members. Ask them to update Dani Dex, or to open Settings > Updates on that computer and turn on “Allow updates from server members”.",
   "server.update.managedTitle": "A Host Manager controls updates",
   "server.update.managedDescription": "Dani Dex Host Manager updates {name}. Contact the host administrator.",
   "server.update.unsupportedTitle": "{name} cannot update itself",

@@ -98,8 +98,8 @@ export const messages = {
   "app.socialFollow.followedTitle": "Tot op {name}!",
   "app.socialFollow.followedBody": "Daar staat ons nieuws het eerst.",
   "app.socialFollow.draftPost":
-    "Mijn AI-agents werken nu op mijn eigen computer met dani-dex. Mijn chats en bestanden blijven bij mij. Probeer het: {site}",
-  "app.socialFollow.redditTitle": "Hoe ik dani-dex gebruik",
+    "Mijn AI-agents werken nu op mijn eigen computer met Dani Dex. Mijn chats en bestanden blijven bij mij. Probeer het: {site}",
+  "app.socialFollow.redditTitle": "Hoe ik Dani Dex gebruik",
   "app.rail.usageRings": "Gebruik van {name}: {windows}. Open gebruik",
   "app.rail.usageUnavailable": "Gebruik van {name} niet beschikbaar. Open gebruik",
   "app.rail.customAgentUsage": "Gebruik van {name}. Open gebruik",

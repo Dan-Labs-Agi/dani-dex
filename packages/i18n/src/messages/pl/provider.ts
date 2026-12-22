@@ -115,9 +115,9 @@ export const messages = {
   "provider.codeLogin.pageDescription": "Ta strona jest otwarta w przeglądarce na: {host}. Zaloguj się tutaj.",
   "provider.codeLogin.relayStarting": "Uruchamianie logowania do {name} na {host}…",
   "provider.codeLogin.pageOpening": "Otwieranie strony logowania {name} na {host}…",
-  "provider.codeLogin.linkStep": "Zaloguj się do {name}. dani-dex będzie kontynuować samodzielnie.",
+  "provider.codeLogin.linkStep": "Zaloguj się do {name}. Dani Dex będzie kontynuować samodzielnie.",
   "provider.codeLogin.thisComputerDescription":
-    "Otwórz ten link w przeglądarce na tym komputerze. dani-dex czeka tutaj.",
+    "Otwórz ten link w przeglądarce na tym komputerze. Dani Dex czeka tutaj.",
   "provider.codeLogin.copyLink": "Kopiuj link",
   "provider.codeLogin.chatgptDeviceSetting":
     "W ChatGPT na komputerze otwórz ustawienia bezpieczeństwa i włącz logowanie kodem urządzenia dla Codex. Na koncie służbowym włącza je administrator obszaru roboczego.",

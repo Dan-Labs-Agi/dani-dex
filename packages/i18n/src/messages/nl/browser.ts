@@ -194,7 +194,7 @@ export const messages = {
     "Dani Dex heeft geen login voor {site} gevonden. Log in in het venster en kies daarna Klaar.",
   "browser.signIn.stillSignedOut":
     "{server} toont nog een inlogpagina voor {site}. Rond het inloggen af in het venster.",
-  "browser.signIn.failed": "dani-dex kon de login niet versturen.",
+  "browser.signIn.failed": "Dani Dex kon de login niet versturen.",
   "browser.httpSignIn.title": "Inloggen bij {site}",
   "browser.httpSignIn.description": "Deze site vraagt om een eigen gebruikersnaam en wachtwoord.",
   "browser.httpSignIn.refused": "De site heeft deze gebruikersnaam of dit wachtwoord niet geaccepteerd.",

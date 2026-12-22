@@ -17,10 +17,10 @@ export const messages = {
   "error.messaging.telegramRelayUnavailable":
     "Dani Dex bu bilgisayarda Telegram'a ulaşamıyor. Oturum açın, bu bilgisayara bir ad verin ve tekrar deneyin.",
   "error.messaging.telegramRelayUnreachable":
-    "dani-dex bu bilgisayardan hizmetine bağlanamıyor. İnternet bağlantısını, VPN'i, proxy'yi veya güvenlik duvarını kontrol edin ve tekrar deneyin.",
+    "Dani Dex bu bilgisayardan hizmetine bağlanamıyor. İnternet bağlantısını, VPN'i, proxy'yi veya güvenlik duvarını kontrol edin ve tekrar deneyin.",
   "error.messaging.telegramRelayCertificate":
-    "dani-dex bu bilgisayardan hizmetine güvenli bir bağlantı kuramıyor. HTTPS trafiğini tarayan bir güvenlik yazılımı veya bu bilgisayardaki yanlış tarih ve saat buna neden olabilir. Bunları kontrol edin ve yeniden deneyin.",
-  "error.messaging.telegramServiceUnavailable": "dani-dex şu anda Telegram'ı bağlayamıyor. Daha sonra tekrar deneyin.",
+    "Dani Dex bu bilgisayardan hizmetine güvenli bir bağlantı kuramıyor. HTTPS trafiğini tarayan bir güvenlik yazılımı veya bu bilgisayardaki yanlış tarih ve saat buna neden olabilir. Bunları kontrol edin ve yeniden deneyin.",
+  "error.messaging.telegramServiceUnavailable": "Dani Dex şu anda Telegram'ı bağlayamıyor. Daha sonra tekrar deneyin.",
   "error.messaging.whatsappNotConnected": "Bu WhatsApp numarası bağlı değil.",
   "error.messaging.whatsappUnsupported": "Bu bilgisayar WhatsApp'a bağlanamıyor.",
   "error.messaging.whatsappTooManySenders": "Bir WhatsApp numarası en fazla 200 kişiye ve gruba izin verebilir.",

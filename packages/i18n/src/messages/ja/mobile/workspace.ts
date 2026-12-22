@@ -20,7 +20,7 @@ export const messages = {
   "mobile.workspace.error.removeOwnedServerOnly": "このサーバーを削除できるのはオーナーだけです。",
   "mobile.workspace.error.agentNotOnHost": "エージェントはこのホストにありません。",
   "mobile.workspace.error.filesUnsupported":
-    "このホストはファイル管理に対応していません。ホストの dani-dex を更新してください。",
+    "このホストはファイル管理に対応していません。ホストの Dani Dex を更新してください。",
   "mobile.workspace.error.agentUnavailableOnHost": "このホストではエージェントを利用できません。",
   "mobile.workspace.error.agentUnavailable": "エージェントを利用できません。",
   "mobile.workspace.error.formUnavailable": "このフォームは利用できなくなりました。",

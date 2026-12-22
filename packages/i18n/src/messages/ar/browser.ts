@@ -201,7 +201,7 @@ export const messages = {
   "browser.signIn.sent": "سُجّل الدخول إلى {site} على {server}",
   "browser.signIn.notFound": "لم يجد Dani Dex تسجيل دخول إلى {site}. سجّل الدخول في النافذة، ثم اختر «تم».",
   "browser.signIn.stillSignedOut": "لا يزال {server} يعرض صفحة تسجيل الدخول إلى {site}. أكمل تسجيل الدخول في النافذة.",
-  "browser.signIn.failed": "تعذّر على dani-dex إرسال تسجيل الدخول.",
+  "browser.signIn.failed": "تعذّر على Dani Dex إرسال تسجيل الدخول.",
   "browser.httpSignIn.title": "تسجيل الدخول إلى {site}",
   "browser.httpSignIn.description": "يطلب هذا الموقع اسم المستخدم وكلمة المرور الخاصين به.",
   "browser.httpSignIn.refused": "لم يقبل الموقع اسم المستخدم أو كلمة المرور هذه.",

@@ -8,17 +8,17 @@ export const messages = {
   "error.connector.githubDeviceFlowDisabled": "この GitHub App はデバイスでのサインインを許可していません。",
   "error.connector.githubClientUnknown": "GitHub はこの GitHub App の Client ID を認識していません。",
   "error.connector.githubUnexpected": "GitHub から予期しない応答がありました: {detail}",
-  "error.connector.githubUnreachable": "dani-dex は GitHub に接続できません: {detail}",
+  "error.connector.githubUnreachable": "Dani Dex は GitHub に接続できません: {detail}",
   "error.connector.githubOffline":
-    "dani-dex は GitHub に接続できません。dani-dex を実行しているコンピューターまたはサーバーのインターネット接続と DNS 設定を確認してから、もう一度お試しください。",
+    "Dani Dex は GitHub に接続できません。Dani Dex を実行しているコンピューターまたはサーバーのインターネット接続と DNS 設定を確認してから、もう一度お試しください。",
   "error.connector.githubExpired": "GitHub の接続の有効期限が切れました。もう一度 GitHub に接続してください。",
   "error.connector.githubFileUnreadable": "GitHub の接続ファイルを読み取れません。",
   "error.connector.githubFileTooLarge": "GitHub の接続ファイルが大きすぎます。",
-  "error.connector.nearSignIn": "暗号資産ウォレットを使うには dani-dex にサインインしてください。",
+  "error.connector.nearSignIn": "暗号資産ウォレットを使うには Dani Dex にサインインしてください。",
   "error.connector.nearServiceUnavailable":
     "暗号資産ウォレットのサービスを利用できません。しばらくしてからもう一度お試しください。",
   "error.connector.nearWalletNotFound":
-    "このウォレットは、この dani-dex アカウントまたはサーバーのものではありません。",
+    "このウォレットは、この Dani Dex アカウントまたはサーバーのものではありません。",
   "error.connector.nearWalletLimit": "今日作成された新しいウォレットが多すぎます。明日もう一度お試しください。",
   "error.connector.nearProviderBusy": "NEAR Intents が現在応答しません。数分後にもう一度お試しください。",
   "error.connector.nearNoWallet":
@@ -29,13 +29,13 @@ export const messages = {
   "error.connector.nearAgentNotAllowed":
     "このエージェントは暗号資産ウォレットから支払えません。サーバー設定 > Vault > 暗号資産 でオンにしてください。",
   "error.connector.nearGrantExpired":
-    "dani-dex には暗号資産ウォレットの支払い許可がありません。サーバー設定 > Vault > 暗号資産 で更新してください。",
+    "Dani Dex には暗号資産ウォレットの支払い許可がありません。サーバー設定 > Vault > 暗号資産 で更新してください。",
   "error.connector.nearUnknownAsset": "暗号資産ウォレットに資産 {asset} はありません。",
   "error.connector.nearAmountInvalid": "{amount} は {asset} の有効な金額ではありません。",
   "error.connector.nearRecipientInvalid": "{recipient} は NEAR アカウントでも chain:address でもありません。",
   "error.connector.nearRefused": "NEAR Intents Agent API がリクエストを拒否しました: {detail}",
   "error.connector.nearUnexpected": "NEAR Intents Agent API から予期しない応答がありました: {detail}",
-  "error.connector.nearUnreachable": "dani-dex は NEAR Intents Agent API に接続できません: {detail}",
+  "error.connector.nearUnreachable": "Dani Dex は NEAR Intents Agent API に接続できません: {detail}",
   "error.connector.nearFileUnreadable": "暗号資産ウォレットのファイルを読み取れません。",
   "error.connector.nearFileTooLarge": "暗号資産ウォレットのファイルが大きすぎます。",
   "error.connector.nearSigningCanceled": "署名はキャンセルされました。",
@@ -46,7 +46,7 @@ export const messages = {
   "error.connector.nearPolicyPending": "ポリシーの変更が完了しませんでした。数分後にもう一度お試しください。",
   "error.connector.nearDeclined": "オーナーが支払いを拒否しました。",
   "error.connector.nearUncertain":
-    "dani-dex は支払いが送信されたかどうかを確認できません。もう一度支払わないでください。オーナーはウォレットの履歴を確認できます。",
+    "Dani Dex は支払いが送信されたかどうかを確認できません。もう一度支払わないでください。オーナーはウォレットの履歴を確認できます。",
   "error.connector.nearPaymentFailed": "支払いに失敗しました: {detail}",
   "error.connector.nearPaymentUnknown": "この支払いはもう応答を待っていません。",
   "error.connector.nearRuleFull": "1 つの支払いルールに設定できる受取人は最大 {limit} 件です。",
@@ -71,7 +71,7 @@ export const messages = {
   "error.connector.onePasswordNoVault":
     "サービスアカウントは保管庫を読み取れません。保管庫へのアクセス権を付与してから、もう一度お試しください。",
   "error.connector.onePasswordReadFailed":
-    "dani-dex は 1Password のログイン情報を読み取れません。1Password を切断してから、もう一度接続してください。",
+    "Dani Dex は 1Password のログイン情報を読み取れません。1Password を切断してから、もう一度接続してください。",
   "error.connector.onePasswordFileUnreadable": "1Password の接続ファイルを読み取れません。",
   "error.connector.onePasswordFileTooLarge": "1Password の接続ファイルが大きすぎます。",
   "error.connector.bitwardenFailed":
@@ -83,7 +83,7 @@ export const messages = {
   "error.connector.bitwardenHostInput":
     "HTTPS のサーバーのアドレス、API キーの client_id と client_secret、マスターパスワードを入力してください。",
   "error.connector.bitwardenHostFailed":
-    "このサーバーで Bitwarden を開けませんでした。サーバーのアドレス、API キー、マスターパスワードを確認し、Shared with dani-dex という名前のフォルダーが 1 つあることを確認してから、もう一度接続してください。",
+    "このサーバーで Bitwarden を開けませんでした。サーバーのアドレス、API キー、マスターパスワードを確認し、Shared with Dani Dex という名前のフォルダーが 1 つあることを確認してから、もう一度接続してください。",
   "error.connector.bitwardenHostSignInFailed":
     "このサーバーで Bitwarden にサインインできませんでした。サーバーのアドレスと API キーを確認してから、もう一度接続してください。",
   "error.connector.bitwardenHostUnlockFailed":

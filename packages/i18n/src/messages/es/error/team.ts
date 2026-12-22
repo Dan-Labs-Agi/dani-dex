@@ -216,9 +216,9 @@ export const messages = {
   "error.team.providerUseUnsupported": "Esta conexión no admite activar y desactivar proveedores.",
   "error.team.providerUseInvalid": "Este proveedor no tiene un interruptor de activación.",
   "error.team.mediaApprovalChoiceUnsupported":
-    "Este servidor no admite elegir el modelo en las aprobaciones de medios. Actualiza dani-dex en el servidor.",
+    "Este servidor no admite elegir el modelo en las aprobaciones de medios. Actualiza Dani Dex en el servidor.",
   "error.team.mediaApprovalChoiceInvalid": "La elección de la aprobación de medios no es válida.",
   "error.team.remoteChatContentUnsupported":
-    "Esta conexión no admite el ajuste de contenido remoto. Actualiza dani-dex en el servidor.",
+    "Esta conexión no admite el ajuste de contenido remoto. Actualiza Dani Dex en el servidor.",
   "error.team.remoteChatContentRequired": "El ajuste de contenido remoto debe estar activado o desactivado.",
 } as const satisfies PartialTranslation<typeof source>;

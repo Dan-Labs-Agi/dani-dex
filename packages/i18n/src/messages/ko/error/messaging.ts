@@ -5,23 +5,23 @@ export const messages = {
   "error.messaging.notConnected": "이 Slack 워크스페이스가 연결되어 있지 않아요.",
   "error.messaging.unsupported": "이 컴퓨터는 Slack에 연결할 수 없어요.",
   "error.messaging.relayUnavailable":
-    "dani-dex이 이 컴퓨터에서 Slack 이벤트를 받을 수 없어요. 로그인하고 이 컴퓨터에 이름을 지정한 다음 다시 시도해 주세요.",
+    "Dani Dex이 이 컴퓨터에서 Slack 이벤트를 받을 수 없어요. 로그인하고 이 컴퓨터에 이름을 지정한 다음 다시 시도해 주세요.",
   "error.messaging.discordNotConnected": "이 Discord 서버가 연결되어 있지 않아요.",
   "error.messaging.discordUnsupported": "이 컴퓨터는 Discord에 연결할 수 없어요.",
   "error.messaging.discordRelayUnavailable":
-    "dani-dex이 이 컴퓨터에서 Discord 이벤트를 받을 수 없어요. 로그인하고 이 컴퓨터에 이름을 지정한 다음 다시 시도해 주세요.",
+    "Dani Dex이 이 컴퓨터에서 Discord 이벤트를 받을 수 없어요. 로그인하고 이 컴퓨터에 이름을 지정한 다음 다시 시도해 주세요.",
   "error.messaging.discordRolesUnsupported":
-    "dani-dex이 아직 Discord 역할을 나열할 수 없어요. 나중에 다시 시도해 주세요.",
+    "Dani Dex이 아직 Discord 역할을 나열할 수 없어요. 나중에 다시 시도해 주세요.",
   "error.messaging.telegramNotConnected": "이 Telegram 채팅이 연결되어 있지 않아요.",
   "error.messaging.telegramUnsupported": "이 컴퓨터는 Telegram에 연결할 수 없어요.",
   "error.messaging.telegramRelayUnavailable":
-    "dani-dex이 이 컴퓨터에서 Telegram에 연결할 수 없어요. 로그인하고 이 컴퓨터에 이름을 지정한 다음 다시 시도해 주세요.",
+    "Dani Dex이 이 컴퓨터에서 Telegram에 연결할 수 없어요. 로그인하고 이 컴퓨터에 이름을 지정한 다음 다시 시도해 주세요.",
   "error.messaging.telegramRelayUnreachable":
-    "dani-dex이 이 컴퓨터에서 서비스에 연결할 수 없어요. 인터넷 연결, VPN, 프록시 또는 방화벽을 확인한 다음 다시 시도해 주세요.",
+    "Dani Dex이 이 컴퓨터에서 서비스에 연결할 수 없어요. 인터넷 연결, VPN, 프록시 또는 방화벽을 확인한 다음 다시 시도해 주세요.",
   "error.messaging.telegramRelayCertificate":
-    "이 컴퓨터에서 dani-dex 서비스에 보안 연결을 만들 수 없습니다. HTTPS 트래픽을 검사하는 보안 소프트웨어나 이 컴퓨터의 잘못된 날짜와 시간이 원인일 수 있습니다. 확인한 후 다시 시도하세요.",
+    "이 컴퓨터에서 Dani Dex 서비스에 보안 연결을 만들 수 없습니다. HTTPS 트래픽을 검사하는 보안 소프트웨어나 이 컴퓨터의 잘못된 날짜와 시간이 원인일 수 있습니다. 확인한 후 다시 시도하세요.",
   "error.messaging.telegramServiceUnavailable":
-    "지금은 dani-dex이 Telegram을 연결할 수 없어요. 나중에 다시 시도해 주세요.",
+    "지금은 Dani Dex이 Telegram을 연결할 수 없어요. 나중에 다시 시도해 주세요.",
   "error.messaging.whatsappNotConnected": "이 WhatsApp 번호가 연결되어 있지 않아요.",
   "error.messaging.whatsappUnsupported": "이 컴퓨터는 WhatsApp에 연결할 수 없어요.",
   "error.messaging.whatsappTooManySenders": "WhatsApp 번호 하나에 연락처와 그룹을 최대 200개까지 허용할 수 있어요.",

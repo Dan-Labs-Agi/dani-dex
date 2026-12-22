@@ -7,14 +7,14 @@ export const messages = {
   "error.workflow.annotation": "Les textes, les notes et les formes ne peuvent pas avoir de connexions.",
   "error.workflow.port": "Une étape ne peut pas recevoir ce type d’entrée.",
   "error.workflow.unknownValue":
-    "Cet dani-dex ne connaît pas un réglage d’une étape. Mettez à jour dani-dex, puis réessayez.",
+    "Cet Dani Dex ne connaît pas un réglage d’une étape. Mettez à jour Dani Dex, puis réessayez.",
   "error.workflow.branch": "Seule une condition peut avoir des connexions oui et non.",
   "error.workflow.conditionBranch": "Chaque connexion d’une condition doit être oui ou non.",
   "error.workflow.duplicateEdge": "Ces deux étapes ont déjà cette connexion.",
   "error.workflow.serverTooOld":
-    "Ce serveur ne prend pas en charge les workflows. Mettez à jour dani-dex sur l’ordinateur qui l’exécute.",
+    "Ce serveur ne prend pas en charge les workflows. Mettez à jour Dani Dex sur l’ordinateur qui l’exécute.",
   "error.workflow.newerSteps":
-    "Ce workflow contient des étapes d’une version plus récente d’dani-dex. Mettez dani-dex à jour pour le modifier.",
+    "Ce workflow contient des étapes d’une version plus récente d’Dani Dex. Mettez Dani Dex à jour pour le modifier.",
   "error.workflow.nodeUnsupported":
     "Cette version d’Dani Dex ne peut pas encore exécuter les étapes d’image, de fichier et de message.",
   "error.workflow.interrupted": "Dani Dex s’est arrêté pendant cette étape. Relancez-la.",
@@ -47,7 +47,7 @@ export const messages = {
     "Le modèle de cette étape n’est pas disponible. Choisissez un autre modèle pour cette étape.",
   "error.workflow.providerBusy": "Le fournisseur est occupé. Attendez quelques minutes, puis relancez l’étape.",
   "error.workflow.providerOffline":
-    "dani-dex n’a pas pu joindre le fournisseur. Vérifiez la connexion internet, puis relancez l’étape.",
+    "Dani Dex n’a pas pu joindre le fournisseur. Vérifiez la connexion internet, puis relancez l’étape.",
   "error.workflow.providerBilling":
     "Le compte n’a plus de crédit, ou son forfait n’inclut pas ce modèle. Vérifiez le forfait, ou choisissez un autre modèle.",
   "error.workflow.modelRefused": "Le fournisseur ne permet pas ce modèle pour ce compte. Choisissez un autre modèle.",

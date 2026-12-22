@@ -192,7 +192,7 @@ export const messages = {
   "browser.signIn.notFound":
     "Dani Dex nie znalazł logowania do {site}. Zaloguj się w oknie, a następnie wybierz Gotowe.",
   "browser.signIn.stillSignedOut": "{server} nadal pokazuje stronę logowania do {site}. Dokończ logowanie w oknie.",
-  "browser.signIn.failed": "dani-dex nie mógł wysłać logowania.",
+  "browser.signIn.failed": "Dani Dex nie mógł wysłać logowania.",
   "browser.httpSignIn.title": "Zaloguj się do {site}",
   "browser.httpSignIn.description": "Ta strona prosi o własną nazwę użytkownika i hasło.",
   "browser.httpSignIn.refused": "Strona nie przyjęła tej nazwy użytkownika lub tego hasła.",

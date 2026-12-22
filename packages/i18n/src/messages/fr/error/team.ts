@@ -240,9 +240,9 @@ export const messages = {
     "Cette connexion ne prend pas en charge l’activation et la désactivation des fournisseurs.",
   "error.team.providerUseInvalid": "Ce fournisseur n’a pas d’interrupteur d’activation.",
   "error.team.mediaApprovalChoiceUnsupported":
-    "Ce serveur ne permet pas de choisir le modèle dans les approbations de médias. Mettez à jour dani-dex sur le serveur.",
+    "Ce serveur ne permet pas de choisir le modèle dans les approbations de médias. Mettez à jour Dani Dex sur le serveur.",
   "error.team.mediaApprovalChoiceInvalid": "Le choix de l'approbation de média n'est pas valide.",
   "error.team.remoteChatContentUnsupported":
-    "Cette connexion ne prend pas en charge le réglage du contenu distant. Mettez à jour dani-dex sur le serveur.",
+    "Cette connexion ne prend pas en charge le réglage du contenu distant. Mettez à jour Dani Dex sur le serveur.",
   "error.team.remoteChatContentRequired": "Le réglage du contenu distant doit être activé ou désactivé.",
 } as const satisfies PartialTranslation<typeof source>;

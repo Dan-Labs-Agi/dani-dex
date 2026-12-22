@@ -211,7 +211,7 @@ export const messages = {
   "error.agent.screenCaptureDeclined": "De gebruiker heeft deze schermopname niet toegestaan. Er is niets opgenomen.",
   "error.agent.creditMediaDeclined":
     "De gebruiker heeft deze generatie niet toegestaan. Er zijn geen credits gebruikt.",
-  "error.agent.creditMediaNotSaved": "Het bestand is gemaakt, maar dani-dex kon het niet in de chat opslaan.",
+  "error.agent.creditMediaNotSaved": "Het bestand is gemaakt, maar Dani Dex kon het niet in de chat opslaan.",
   "error.agent.mcpServerDeclined":
     "De gebruiker heeft deze wijziging van de MCP-server niet toegestaan. Er is niets gewijzigd.",
   "error.agent.mcpToolDeclined": "De gebruiker heeft deze MCP-toolaanroep niet toegestaan. De tool is niet uitgevoerd.",

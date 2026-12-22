@@ -287,7 +287,7 @@ export const messages = defineMessages("billing", {
   "billing.credits.vat": "VAT ({percent})",
   "billing.credits.vatAmount": "+{amount}",
   "billing.credits.earlyStart":
-    "I request that dani-dex delivers the credits at once, before the 14-day withdrawal period ends. I acknowledge that I lose my right of withdrawal when the credits are delivered.",
+    "I request that Dani Dex delivers the credits at once, before the 14-day withdrawal period ends. I acknowledge that I lose my right of withdrawal when the credits are delivered.",
   "billing.credits.balanceChange": "{from} → {to}",
   "billing.credits.unavailable": "Credits are not available on this account server.",
   "billing.credits.loadFailed": "Could not load credits.",
@@ -330,7 +330,7 @@ export const messages = defineMessages("billing", {
   "billing.credits.activity.ownerCredits": "the owner's credits",
   "billing.credits.activity.someServer": "a server",
   "billing.credits.activity.member": "A member",
-  "billing.credits.activity.openbot": "dani-dex",
+  "billing.credits.activity.openbot": "Dani Dex",
   "billing.credits.activity.line": "{actor} · {wallet} · {time}",
   "billing.credits.activity.running": "Running",
   "billing.credits.activity.failed": "Failed · not charged",
@@ -363,5 +363,5 @@ export const messages = defineMessages("billing", {
   "billing.credits.explainer.allPrices": "All {count} models",
   "billing.credits.explainer.next": "Next",
   "billing.credits.explainer.gotIt": "Got it",
-  "billing.credits.explainer.place": "dani-dex",
+  "billing.credits.explainer.place": "Dani Dex",
 });

@@ -65,12 +65,12 @@ export const messages = {
   "mobile.marketplace.facts.accessMac": "Tylko Mac",
   "mobile.marketplace.permission.admin": "Tylko właściciele i administratorzy mogą instalować z Marketplace.",
   "mobile.marketplace.permission.unavailable":
-    "Ten serwer jest offline lub jego dani-dex jest na to za stary. Zaktualizuj dani-dex na komputerze, na którym działa.",
-  "mobile.marketplace.error.agentUnsupported": "Zaktualizuj dani-dex na serwerze, aby dodawać agentów z Marketplace.",
+    "Ten serwer jest offline lub jego Dani Dex jest na to za stary. Zaktualizuj Dani Dex na komputerze, na którym działa.",
+  "mobile.marketplace.error.agentUnsupported": "Zaktualizuj Dani Dex na serwerze, aby dodawać agentów z Marketplace.",
   "mobile.marketplace.error.agentUpdateUnsupported":
-    "Zaktualizuj dani-dex na serwerze, aby aktualizować agentów z Marketplace.",
+    "Zaktualizuj Dani Dex na serwerze, aby aktualizować agentów z Marketplace.",
   "mobile.marketplace.error.signInUnsupported":
-    "Zaktualizuj dani-dex na serwerze, aby logować się do aplikacji z telefonu.",
+    "Zaktualizuj Dani Dex na serwerze, aby logować się do aplikacji z telefonu.",
   "mobile.marketplace.agent.add": "Dodaj agenta",
   "mobile.marketplace.agent.adding": "Dodawanie agenta",
   "mobile.marketplace.agent.update": "Zaktualizuj",
@@ -107,7 +107,7 @@ export const messages = {
   "mobile.marketplace.app.stepReturn": "Wróć tutaj. {name} połączy się na Twoim serwerze.",
   "mobile.marketplace.app.stepBlank": "Ostatnia strona się nie wczyta. To prawidłowe.",
   "mobile.marketplace.app.stepCopy": "Stuknij pasek adresu i skopiuj cały adres.",
-  "mobile.marketplace.app.stepPaste": "Wróć do dani-dex i wklej adres poniżej.",
+  "mobile.marketplace.app.stepPaste": "Wróć do Dani Dex i wklej adres poniżej.",
   "mobile.marketplace.app.openSignIn": "Otwórz logowanie",
   "mobile.marketplace.app.keySecure": "Klucz trafia tylko do Twojego serwera, przez szyfrowane połączenie.",
   "mobile.marketplace.app.connecting": "Łączenie",
@@ -117,11 +117,11 @@ export const messages = {
   "mobile.marketplace.app.connectFailed": "Nie udało się połączyć aplikacji.",
   "mobile.marketplace.app.linkInvalid": "Użyj linku https w domenie {hostname}.",
   "mobile.marketplace.app.docs": "Uzyskaj klucz",
-  "mobile.marketplace.app.local": "Ta aplikacja działa na komputerze z dani-dex. Skonfiguruj ją na tym komputerze.",
+  "mobile.marketplace.app.local": "Ta aplikacja działa na komputerze z Dani Dex. Skonfiguruj ją na tym komputerze.",
   "mobile.marketplace.app.needsMac":
-    "Ta aplikacja działa tylko na Macu, na którym działa dani-dex, a ten serwer nie jest Makiem.",
+    "Ta aplikacja działa tylko na Macu, na którym działa Dani Dex, a ten serwer nie jest Makiem.",
   "mobile.marketplace.app.relayUnsupported":
-    "Ta aplikacja wymaga logowania w przeglądarce. Zaktualizuj dani-dex na serwerze lub połącz aplikację na komputerze.",
+    "Ta aplikacja wymaga logowania w przeglądarce. Zaktualizuj Dani Dex na serwerze lub połącz aplikację na komputerze.",
   "mobile.marketplace.app.waiting": "Oczekiwanie na stronę logowania…",
   "mobile.marketplace.app.openAgain": "Otwórz ponownie stronę logowania",
   "mobile.marketplace.app.pasteLabel": "Adres po zalogowaniu",

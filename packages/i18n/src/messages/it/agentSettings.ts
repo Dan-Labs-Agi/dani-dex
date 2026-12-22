@@ -198,7 +198,7 @@ export const messages = {
   "agentSettings.deleteHistory.failed": "Impossibile eliminare la cronologia.",
   "agentSettings.deleteAgent.title": "Elimina agente",
   "agentSettings.deleteAgent.description":
-    "L’agente, la sua chat, le memorie, le routine e il workspace vengono eliminati da dani-dex.",
+    "L’agente, la sua chat, le memorie, le routine e il workspace vengono eliminati da Dani Dex.",
   "agentSettings.deleteAgent.button": "Elimina",
 
   "agentSettings.fullAccess.title": "Dare accesso completo a questo agente?",

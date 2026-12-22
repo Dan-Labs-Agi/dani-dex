@@ -194,7 +194,7 @@ export const messages = {
   "agentSettings.deleteHistory.failed": "Não foi possível excluir o histórico.",
   "agentSettings.deleteAgent.title": "Excluir agente",
   "agentSettings.deleteAgent.description":
-    "O agente, o chat, as memórias, as rotinas e o espaço de trabalho dele saem do dani-dex.",
+    "O agente, o chat, as memórias, as rotinas e o espaço de trabalho dele saem do Dani Dex.",
   "agentSettings.deleteAgent.button": "Excluir",
   "agentSettings.fullAccess.title": "Dar acesso completo a este agente?",
   "agentSettings.fullAccess.askTitle": "Deixar este agente trabalhar fora do espaço de trabalho?",

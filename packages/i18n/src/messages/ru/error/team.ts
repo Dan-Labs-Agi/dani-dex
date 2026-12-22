@@ -210,9 +210,9 @@ export const messages = {
   "error.team.providerUseUnsupported": "Это подключение не поддерживает включение и выключение провайдеров.",
   "error.team.providerUseInvalid": "У этого провайдера нет переключателя включения.",
   "error.team.mediaApprovalChoiceUnsupported":
-    "Этот сервер не поддерживает выбор модели в одобрениях медиа. Обновите dani-dex на сервере.",
+    "Этот сервер не поддерживает выбор модели в одобрениях медиа. Обновите Dani Dex на сервере.",
   "error.team.mediaApprovalChoiceInvalid": "Выбор в одобрении медиа недействителен.",
   "error.team.remoteChatContentUnsupported":
-    "Это подключение не поддерживает настройку внешнего контента. Обновите dani-dex на сервере.",
+    "Это подключение не поддерживает настройку внешнего контента. Обновите Dani Dex на сервере.",
   "error.team.remoteChatContentRequired": "Настройка внешнего контента должна быть включена или выключена.",
 } as const satisfies PartialTranslation<typeof source>;

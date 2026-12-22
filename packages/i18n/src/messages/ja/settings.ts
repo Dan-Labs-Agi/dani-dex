@@ -112,7 +112,7 @@ export const messages = {
   "settings.quitGuard.never": "しない",
   "settings.externalLinks.title": "外部リンクの開き方",
   "settings.externalLinks.description":
-    "チャット、サインインページ、請求ページのリンクをここで開きます。dani-dex を選ぶと、dani-dex で開くのはメインウィンドウで、このコンピューターのエージェントとのチャットにあるリンクだけです。その他のリンクは既定のブラウザーで開きます。",
+    "チャット、サインインページ、請求ページのリンクをここで開きます。Dani Dex を選ぶと、Dani Dex で開くのはメインウィンドウで、このコンピューターのエージェントとのチャットにあるリンクだけです。その他のリンクは既定のブラウザーで開きます。",
   "settings.externalLinks.defaultBrowser": "既定のブラウザー",
   "settings.externalLinks.openbot": "Dani Dex",
   "settings.externalLinks.defaultBrowserNamed": "既定のブラウザー（{name}）",
@@ -277,11 +277,11 @@ export const messages = {
   "settings.agentDock.xwayland.description":
     "Wayland では、ほかのアプリの上にドックを表示するために Dani Dex が XWayland を使う必要があります。それまでは、ドックは Dani Dex のウィンドウ内に表示されます。",
   "settings.agentDock.xwayland.unsupported":
-    "この Wayland デスクトップでは、ドックをほかのアプリの上に表示できません。dani-dex のウィンドウ内に表示されます。",
+    "この Wayland デスクトップでは、ドックをほかのアプリの上に表示できません。Dani Dex のウィンドウ内に表示されます。",
   "settings.agentDock.xwayland.restart": "再起動",
-  "settings.agentDock.noCompositor.title": "dani-dex のウィンドウ内に表示",
+  "settings.agentDock.noCompositor.title": "Dani Dex のウィンドウ内に表示",
   "settings.agentDock.noCompositor.description":
-    "お使いのデスクトップは透明なウィンドウを表示できないため、ドックは dani-dex のウィンドウ内に表示されます。ほかのアプリの上に表示するには、システム設定でデスクトップ効果（コンポジター）をオンにして、dani-dex を再起動してください。",
+    "お使いのデスクトップは透明なウィンドウを表示できないため、ドックは Dani Dex のウィンドウ内に表示されます。ほかのアプリの上に表示するには、システム設定でデスクトップ効果（コンポジター）をオンにして、Dani Dex を再起動してください。",
   "settings.agentDock.display.title": "ディスプレイ",
   "settings.agentDock.display.description":
     "そのディスプレイが接続されていない場合、ドックは Dani Dex ウィンドウのディスプレイに表示されます。",

@@ -9,8 +9,8 @@ export const messages = {
   "error.voice.runtimeUnavailable": "该平台不支持本地语音转写。",
   "error.voice.modelUnavailable": "语音模型不可用。",
   "error.voice.transcriptionTimedOut": "语音转写超时。",
-  "error.voice.prepareRequired": "本地语音转写不可用。请运行 `bun run voice:prepare` 并重启 dani-dex。",
-  "error.voice.transcriptionFailed": "dani-dex 无法转写这段录音。",
+  "error.voice.prepareRequired": "本地语音转写不可用。请运行 `bun run voice:prepare` 并重启 Dani Dex。",
+  "error.voice.transcriptionFailed": "Dani Dex 无法转写这段录音。",
   "error.voice.videoModelMissing": "尚未在“设置 → 语音”中设置用于录音的语音识别模型。",
   "error.voice.videoModelMissingServer":
     "此服务器上尚未设置语音识别模型。所有者或管理员可以在服务器设置的“语音识别”中设置模型。",

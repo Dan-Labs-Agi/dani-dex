@@ -7,14 +7,14 @@ export const messages = {
   "error.workflow.annotation": "Los textos, las notas y las formas no pueden tener conexiones.",
   "error.workflow.port": "Un paso no puede recibir este tipo de entrada.",
   "error.workflow.unknownValue":
-    "Este dani-dex no conoce un ajuste de un paso. Actualiza dani-dex y vuelve a intentarlo.",
+    "Este Dani Dex no conoce un ajuste de un paso. Actualiza Dani Dex y vuelve a intentarlo.",
   "error.workflow.branch": "Solo una condición puede tener conexiones de sí y no.",
   "error.workflow.conditionBranch": "Cada conexión de una condición debe ser sí o no.",
   "error.workflow.duplicateEdge": "Estos dos pasos ya tienen esta conexión.",
   "error.workflow.serverTooOld":
-    "Este servidor no admite flujos de trabajo. Actualiza dani-dex en el ordenador que lo ejecuta.",
+    "Este servidor no admite flujos de trabajo. Actualiza Dani Dex en el ordenador que lo ejecuta.",
   "error.workflow.newerSteps":
-    "Este flujo de trabajo tiene pasos de una versión más reciente de dani-dex. Actualiza dani-dex para cambiarlo.",
+    "Este flujo de trabajo tiene pasos de una versión más reciente de Dani Dex. Actualiza Dani Dex para cambiarlo.",
   "error.workflow.nodeUnsupported":
     "Esta versión de Dani Dex aún no puede ejecutar pasos de imagen, archivo ni mensaje.",
   "error.workflow.interrupted": "Dani Dex se detuvo mientras se ejecutaba este paso. Ejecútalo de nuevo.",
@@ -46,7 +46,7 @@ export const messages = {
   "error.workflow.modelUnavailable": "El modelo de este paso no está disponible. Elige otro modelo para este paso.",
   "error.workflow.providerBusy": "El proveedor está ocupado. Espera unos minutos y ejecuta el paso de nuevo.",
   "error.workflow.providerOffline":
-    "dani-dex no pudo conectar con el proveedor. Comprueba la conexión a internet y ejecuta el paso de nuevo.",
+    "Dani Dex no pudo conectar con el proveedor. Comprueba la conexión a internet y ejecuta el paso de nuevo.",
   "error.workflow.providerBilling":
     "La cuenta no tiene crédito, o su plan no incluye este modelo. Revisa el plan o elige otro modelo.",
   "error.workflow.modelRefused": "El proveedor no permite este modelo para esta cuenta. Elige otro modelo.",

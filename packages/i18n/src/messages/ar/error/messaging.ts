@@ -16,10 +16,10 @@ export const messages = {
   "error.messaging.telegramRelayUnavailable":
     "لا يمكن لـ Dani Dex الوصول إلى Telegram على هذا الحاسوب. سجّل الدخول، وأعطِ هذا الحاسوب اسمًا، ثم أعد المحاولة.",
   "error.messaging.telegramRelayUnreachable":
-    "لا يستطيع dani-dex الاتصال بخدمته من هذا الكمبيوتر. تحقق من الاتصال بالإنترنت أو الشبكة الافتراضية الخاصة (VPN) أو الوكيل أو جدار الحماية، ثم حاول مرة أخرى.",
+    "لا يستطيع Dani Dex الاتصال بخدمته من هذا الكمبيوتر. تحقق من الاتصال بالإنترنت أو الشبكة الافتراضية الخاصة (VPN) أو الوكيل أو جدار الحماية، ثم حاول مرة أخرى.",
   "error.messaging.telegramRelayCertificate":
-    "لا يستطيع dani-dex إنشاء اتصال آمن بخدمته من هذا الكمبيوتر. قد يسبب ذلك برنامج أمان يفحص حركة HTTPS، أو تاريخ ووقت غير صحيحين على هذا الكمبيوتر. تحقق منهما، ثم حاول مرة أخرى.",
-  "error.messaging.telegramServiceUnavailable": "لا يمكن لـ dani-dex ربط Telegram الآن. أعد المحاولة لاحقًا.",
+    "لا يستطيع Dani Dex إنشاء اتصال آمن بخدمته من هذا الكمبيوتر. قد يسبب ذلك برنامج أمان يفحص حركة HTTPS، أو تاريخ ووقت غير صحيحين على هذا الكمبيوتر. تحقق منهما، ثم حاول مرة أخرى.",
+  "error.messaging.telegramServiceUnavailable": "لا يمكن لـ Dani Dex ربط Telegram الآن. أعد المحاولة لاحقًا.",
   "error.messaging.whatsappNotConnected": "رقم WhatsApp هذا غير متصل.",
   "error.messaging.whatsappUnsupported": "لا يمكن لهذا الحاسوب الاتصال بـ WhatsApp.",
   "error.messaging.whatsappTooManySenders": "يمكن لرقم WhatsApp أن يسمح بما يصل إلى 200 من جهات الاتصال والمجموعات.",

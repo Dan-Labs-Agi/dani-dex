@@ -7,14 +7,14 @@ export const messages = {
   "error.workflow.annotation": "Textos, notas e formas não podem ter conexões.",
   "error.workflow.port": "Uma etapa não pode receber este tipo de entrada.",
   "error.workflow.unknownValue":
-    "Este dani-dex não conhece uma configuração de uma etapa. Atualize o dani-dex e tente novamente.",
+    "Este Dani Dex não conhece uma configuração de uma etapa. Atualize o Dani Dex e tente novamente.",
   "error.workflow.branch": "Somente uma condição pode ter conexões de sim e não.",
   "error.workflow.conditionBranch": "Cada conexão de uma condição deve ser sim ou não.",
   "error.workflow.duplicateEdge": "Estas duas etapas já têm esta conexão.",
   "error.workflow.serverTooOld":
-    "Este servidor não oferece suporte a fluxos de trabalho. Atualize o dani-dex no computador que o executa.",
+    "Este servidor não oferece suporte a fluxos de trabalho. Atualize o Dani Dex no computador que o executa.",
   "error.workflow.newerSteps":
-    "Este fluxo de trabalho tem etapas de uma versão mais recente do dani-dex. Atualize o dani-dex para alterá-lo.",
+    "Este fluxo de trabalho tem etapas de uma versão mais recente do Dani Dex. Atualize o Dani Dex para alterá-lo.",
   "error.workflow.nodeUnsupported":
     "Esta versão do Dani Dex ainda não pode executar etapas de imagem, arquivo e mensagem.",
   "error.workflow.interrupted": "O Dani Dex parou enquanto esta etapa era executada. Execute-a novamente.",
@@ -46,7 +46,7 @@ export const messages = {
   "error.workflow.modelUnavailable": "O modelo desta etapa não está disponível. Escolha outro modelo para esta etapa.",
   "error.workflow.providerBusy": "O provedor está ocupado. Aguarde alguns minutos e execute a etapa novamente.",
   "error.workflow.providerOffline":
-    "O dani-dex não conseguiu acessar o provedor. Verifique a conexão com a internet e execute a etapa novamente.",
+    "O Dani Dex não conseguiu acessar o provedor. Verifique a conexão com a internet e execute a etapa novamente.",
   "error.workflow.providerBilling":
     "A conta não tem crédito, ou o plano dela não inclui este modelo. Verifique o plano ou escolha outro modelo.",
   "error.workflow.modelRefused": "O provedor não permite este modelo para esta conta. Escolha outro modelo.",

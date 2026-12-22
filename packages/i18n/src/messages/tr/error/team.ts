@@ -209,9 +209,9 @@ export const messages = {
   "error.team.providerUseUnsupported": "Bu bağlantı sağlayıcıları açıp kapatmayı desteklemiyor.",
   "error.team.providerUseInvalid": "Bu sağlayıcının açma/kapatma anahtarı yok.",
   "error.team.mediaApprovalChoiceUnsupported":
-    "Bu sunucu medya onaylarında model seçimini desteklemiyor. Sunucudaki dani-dex'u güncelleyin.",
+    "Bu sunucu medya onaylarında model seçimini desteklemiyor. Sunucudaki Dani Dex'u güncelleyin.",
   "error.team.mediaApprovalChoiceInvalid": "Medya onayı seçimi geçerli değil.",
   "error.team.remoteChatContentUnsupported":
-    "Bu bağlantı uzak içerik ayarını desteklemiyor. Sunucudaki dani-dex'u güncelleyin.",
+    "Bu bağlantı uzak içerik ayarını desteklemiyor. Sunucudaki Dani Dex'u güncelleyin.",
   "error.team.remoteChatContentRequired": "Uzak içerik ayarı açık veya kapalı olmalıdır.",
 } as const satisfies PartialTranslation<typeof source>;

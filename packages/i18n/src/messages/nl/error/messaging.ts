@@ -16,10 +16,10 @@ export const messages = {
   "error.messaging.telegramRelayUnavailable":
     "Dani Dex kan Telegram niet bereiken op deze computer. Log in, geef deze computer een naam en probeer het opnieuw.",
   "error.messaging.telegramRelayUnreachable":
-    "dani-dex kan vanaf deze computer geen verbinding maken met zijn dienst. Controleer de internetverbinding, de VPN, de proxy of de firewall en probeer het opnieuw.",
+    "Dani Dex kan vanaf deze computer geen verbinding maken met zijn dienst. Controleer de internetverbinding, de VPN, de proxy of de firewall en probeer het opnieuw.",
   "error.messaging.telegramRelayCertificate":
-    "dani-dex kan vanaf deze computer geen beveiligde verbinding maken met zijn dienst. Beveiligingssoftware die HTTPS-verkeer controleert, of een verkeerde datum en tijd op deze computer, kan dit veroorzaken. Controleer ze en probeer het opnieuw.",
-  "error.messaging.telegramServiceUnavailable": "dani-dex kan Telegram nu niet verbinden. Probeer het later opnieuw.",
+    "Dani Dex kan vanaf deze computer geen beveiligde verbinding maken met zijn dienst. Beveiligingssoftware die HTTPS-verkeer controleert, of een verkeerde datum en tijd op deze computer, kan dit veroorzaken. Controleer ze en probeer het opnieuw.",
+  "error.messaging.telegramServiceUnavailable": "Dani Dex kan Telegram nu niet verbinden. Probeer het later opnieuw.",
   "error.messaging.whatsappNotConnected": "Dit WhatsApp-nummer is niet verbonden.",
   "error.messaging.whatsappUnsupported": "Deze computer kan geen verbinding maken met WhatsApp.",
   "error.messaging.whatsappTooManySenders": "Een WhatsApp-nummer kan maximaal 200 contacten en groepen toestaan.",

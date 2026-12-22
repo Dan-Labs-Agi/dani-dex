@@ -33,7 +33,7 @@ export const messages = {
     "Результат появится в канале {channel}, и его увидит каждый участник этого сервера, который читает канал.",
   "status.agent.creditsHoldBalance": "Будет потрачено кредитов: {credits}. Баланс: {balance}.",
   "status.agent.creditsHoldAgentsOff": "Агенты на этом сервере не могут использовать кредиты.",
-  "status.agent.screenCapturePermissionNext": "Затем macOS может попросить вас разрешить dani-dex запись экрана.",
+  "status.agent.screenCapturePermissionNext": "Затем macOS может попросить вас разрешить Dani Dex запись экрана.",
   "status.agent.screenCaptureDisplay": "Сделать снимок дисплея {name} и отправить изображение модели агента.",
   "status.agent.screenCaptureWindow": "Сделать снимок окна {name} и отправить изображение модели агента.",
   "status.agent.screenCaptureRegion":
@@ -68,8 +68,8 @@ export const messages = {
   "status.agent.workflowDelete":
     "Удалить рабочий процесс {title} вместе с его запусками и версиями. Его открытые шаги остановятся.",
   "status.agent.deleteAgents": "Удалить {agents} вместе с их чатами и файлами. Это нельзя отменить.",
-  "status.agent.nearSignatureReceived": "dani-dex получил подпись. Эту вкладку можно закрыть.",
-  "status.agent.nearSignatureUnknown": "dani-dex не ждёт эту подпись. Начните её заново в dani-dex.",
+  "status.agent.nearSignatureReceived": "Dani Dex получил подпись. Эту вкладку можно закрыть.",
+  "status.agent.nearSignatureUnknown": "Dani Dex не ждёт эту подпись. Начните её заново в Dani Dex.",
   "status.agent.nearPayment":
     "Заплатить {amount} {symbol} получателю {recipient} из криптокошелька, для {domain}: {reason}",
   "status.agent.nearPaymentSending": "Оплата {amount} для {domain}: {reason}",
@@ -77,14 +77,14 @@ export const messages = {
   "status.agent.nearPaymentNotPaid": "Не оплачено: {amount} для {domain}: {reason}",
   "status.agent.nearPaymentUncertain": "Не подтверждено: {amount} для {domain}: {reason}",
   "status.agent.nearSummaryCreate":
-    "Все агенты могут платить до {amount} USD в день. Это можно изменить позже в dani-dex.",
+    "Все агенты могут платить до {amount} USD в день. Это можно изменить позже в Dani Dex.",
   "status.agent.nearSummaryGrant":
-    "Разрешить этому приложению dani-dex платить из кошелька {days} дней в рамках ваших правил.",
+    "Разрешить этому приложению Dani Dex платить из кошелька {days} дней в рамках ваших правил.",
   "status.agent.nearSummaryBudget": "Изменить дневной бюджет кошелька на {amount} USD.",
   "status.agent.nearSummaryAutoPay":
-    "Разрешить dani-dex платить без вашей подписи, когда это позволяет правило платежей. О других платежах вас по-прежнему спросят в чате.",
+    "Разрешить Dani Dex платить без вашей подписи, когда это позволяет правило платежей. О других платежах вас по-прежнему спросят в чате.",
   "status.agent.nearSummaryManualPay":
-    "Правил платежей больше нет. dani-dex снова будет запрашивать вашу подпись для каждого платежа.",
+    "Правил платежей больше нет. Dani Dex снова будет запрашивать вашу подпись для каждого платежа.",
   "status.agent.nearSummaryPayment": "Одобрить платёж {amount} получателю {recipient}.",
   "status.agent.nearSummaryFreeze": "Агенты не смогут платить из этого кошелька, пока вы не возобновите платежи.",
   "status.agent.nearSummaryUnfreeze": "Агенты снова смогут платить из этого кошелька в рамках ваших правил.",

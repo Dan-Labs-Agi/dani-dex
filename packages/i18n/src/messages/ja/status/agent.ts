@@ -35,7 +35,7 @@ export const messages = {
   "status.agent.creditsHoldBalance": "{credits} クレジットを使い、残高は {balance} クレジットです。",
   "status.agent.creditsHoldAgentsOff": "このサーバーのエージェントはクレジットを使えません。",
   "status.agent.screenCapturePermissionNext":
-    "その後、macOS が dani-dex に画面収録を許可するよう求めることがあります。",
+    "その後、macOS が Dani Dex に画面収録を許可するよう求めることがあります。",
   "status.agent.screenCaptureDisplay":
     "ディスプレイ {name} をキャプチャし、その画像をエージェントのモデルに送信します。",
   "status.agent.screenCaptureWindow": "ウィンドウ {name} をキャプチャし、その画像をエージェントのモデルに送信します。",
@@ -72,8 +72,8 @@ export const messages = {
   "status.agent.workflowDelete":
     "ワークフロー {title} を実行履歴とバージョンごと削除します。実行中のステップは停止します。",
   "status.agent.deleteAgents": "{agents} をチャットとファイルごと削除します。元に戻せません。",
-  "status.agent.nearSignatureReceived": "dani-dex が署名を受け取りました。このタブは閉じてかまいません。",
-  "status.agent.nearSignatureUnknown": "dani-dex はこの署名を待っていません。dani-dex でもう一度始めてください。",
+  "status.agent.nearSignatureReceived": "Dani Dex が署名を受け取りました。このタブは閉じてかまいません。",
+  "status.agent.nearSignatureUnknown": "Dani Dex はこの署名を待っていません。Dani Dex でもう一度始めてください。",
   "status.agent.nearPayment":
     "{domain} のため、暗号資産ウォレットから {recipient} に {amount} {symbol} を支払います: {reason}",
   "status.agent.nearPaymentSending": "{domain} に {amount} を支払い中: {reason}",
@@ -81,14 +81,14 @@ export const messages = {
   "status.agent.nearPaymentNotPaid": "未払い: {domain} への {amount}: {reason}",
   "status.agent.nearPaymentUncertain": "未確認: {domain} への {amount}: {reason}",
   "status.agent.nearSummaryCreate":
-    "すべてのエージェントが 1 日あたり最大 {amount} USD まで支払えます。あとで dani-dex で変更できます。",
+    "すべてのエージェントが 1 日あたり最大 {amount} USD まで支払えます。あとで Dani Dex で変更できます。",
   "status.agent.nearSummaryGrant":
-    "この dani-dex アプリが、あなたのルールの範囲内で {days} 日間ウォレットから支払えるようにします。",
+    "この Dani Dex アプリが、あなたのルールの範囲内で {days} 日間ウォレットから支払えるようにします。",
   "status.agent.nearSummaryBudget": "ウォレットの 1 日の予算を {amount} USD に変更します。",
   "status.agent.nearSummaryAutoPay":
-    "支払いルールで許可されている場合は、dani-dex があなたの署名なしで支払えるようにします。その他の支払いは引き続きチャットで確認します。",
+    "支払いルールで許可されている場合は、Dani Dex があなたの署名なしで支払えるようにします。その他の支払いは引き続きチャットで確認します。",
   "status.agent.nearSummaryManualPay":
-    "支払いルールがなくなりました。dani-dex は支払いごとに再びあなたの署名を求めます。",
+    "支払いルールがなくなりました。Dani Dex は支払いごとに再びあなたの署名を求めます。",
   "status.agent.nearSummaryPayment": "{recipient} への {amount} の支払いを承認します。",
   "status.agent.nearSummaryFreeze": "支払いを再開するまで、エージェントはこのウォレットから支払えません。",
   "status.agent.nearSummaryUnfreeze":

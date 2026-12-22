@@ -179,7 +179,7 @@ export const messages = {
   "browser.signIn.sent": "已在 {server} 上登录 {site}",
   "browser.signIn.notFound": "Dani Dex 没有找到 {site} 的登录状态。请在窗口中登录，然后选择“完成”。",
   "browser.signIn.stillSignedOut": "{server} 上的 {site} 仍显示登录页面。请在窗口中完成登录。",
-  "browser.signIn.failed": "dani-dex 无法发送登录状态。",
+  "browser.signIn.failed": "Dani Dex 无法发送登录状态。",
   "browser.httpSignIn.title": "登录 {site}",
   "browser.httpSignIn.description": "此网站要求输入它自己的用户名和密码。",
   "browser.httpSignIn.refused": "网站不接受此用户名或密码。",

@@ -98,9 +98,9 @@ export const messages = {
   "provider.codeLogin.pageDescription": "Bu sayfa {host} üzerindeki tarayıcıda açık. Burada oturum açın.",
   "provider.codeLogin.relayStarting": "{name} oturum açma işlemi {host} üzerinde başlatılıyor…",
   "provider.codeLogin.pageOpening": "{name} oturum açma sayfası {host} üzerinde açılıyor…",
-  "provider.codeLogin.linkStep": "{name} hesabında oturum açın. dani-dex kendiliğinden devam eder.",
+  "provider.codeLogin.linkStep": "{name} hesabında oturum açın. Dani Dex kendiliğinden devam eder.",
   "provider.codeLogin.thisComputerDescription":
-    "Bu bağlantıyı bu bilgisayardaki bir tarayıcıda açın. dani-dex burada bekler.",
+    "Bu bağlantıyı bu bilgisayardaki bir tarayıcıda açın. Dani Dex burada bekler.",
   "provider.codeLogin.copyLink": "Bağlantıyı kopyala",
   "provider.codeLogin.chatgptDeviceSetting":
     "Bir bilgisayarda ChatGPT'de güvenlik ayarlarını açın ve Codex için cihaz koduyla oturum açmayı açın. İş hesabında bunu çalışma alanı yöneticiniz açar.",

@@ -37,9 +37,9 @@ export const messages = {
   "status.messaging.telegramNoAgent":
     "Пока нет агента, который мог бы здесь ответить. В Dani Dex откройте Маркетплейс > Приложения > Telegram и нажмите «Добавить агента».",
   "status.messaging.telegramLinked":
-    "dani-dex подключён к этому чату. Упомяните {bot} или ответьте на сообщение dani-dex, чтобы обратиться к агентам.",
+    "Dani Dex подключён к этому чату. Упомяните {bot} или ответьте на сообщение Dani Dex, чтобы обратиться к агентам.",
   "status.messaging.telegramNotLinked":
-    "dani-dex не подключён к этому чату. Чтобы подключить его, откройте приложение dani-dex, перейдите в Каталог → Приложения → Telegram и выберите «Добавить в группу» или «Открыть личный чат».",
+    "Dani Dex не подключён к этому чату. Чтобы подключить его, откройте приложение Dani Dex, перейдите в Каталог → Приложения → Telegram и выберите «Добавить в группу» или «Открыть личный чат».",
   "status.messaging.telegramOrchestratorName": "Оркестратор Telegram",
   "status.messaging.telegramOrchestratorTitle": "Отвечает в Telegram и обращается к команде",
   "status.messaging.whatsappNoAgent":
@@ -57,7 +57,7 @@ export const messages = {
   "status.messaging.whatsappOtherOpenBot":
     "К этому номеру WhatsApp привязан ещё один Dani Dex, поэтому вы можете получать два ответа. Чтобы это исправить, откройте «Связанные устройства» в WhatsApp на телефоне и выйдите из Dani Dex, которым вы не пользуетесь.",
   "status.messaging.whatsappPaused":
-    "dani-dex перестал отвечать здесь на 10 минут: за короткое время пришло слишком много сообщений. Если к этому номеру привязан ещё один dani-dex, откройте «Связанные устройства» в WhatsApp на телефоне и выйдите из dani-dex, которым вы не пользуетесь.",
+    "Dani Dex перестал отвечать здесь на 10 минут: за короткое время пришло слишком много сообщений. Если к этому номеру привязан ещё один Dani Dex, откройте «Связанные устройства» в WhatsApp на телефоне и выйдите из Dani Dex, которым вы не пользуетесь.",
   "status.messaging.whatsappNotDelivered": "WhatsApp не принял этот ответ, поэтому человек его не получил.",
   "status.messaging.whatsappPartlyDelivered":
     "WhatsApp принял этот ответ не полностью, поэтому человек получил только его часть.",

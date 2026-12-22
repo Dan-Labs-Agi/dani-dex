@@ -221,7 +221,7 @@ export const messages = {
   "agentSettings.deleteHistory.failed": "Не удалось удалить историю.",
   "agentSettings.deleteAgent.title": "Удалить агента",
   "agentSettings.deleteAgent.description":
-    "Агент, его чат, память, регулярные задачи и рабочее пространство удаляются из dani-dex.",
+    "Агент, его чат, память, регулярные задачи и рабочее пространство удаляются из Dani Dex.",
   "agentSettings.deleteAgent.button": "Удалить",
 
   "agentSettings.fullAccess.title": "Дать этому агенту полный доступ?",

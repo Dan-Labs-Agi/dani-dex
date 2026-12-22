@@ -99,12 +99,12 @@ export const messages = {
   "error.remote.hostKeyMissing":
     "セキュリティキーがないか変更されたため、Dani Dex はこのサーバーを確認できません。サーバーの所有者にサーバーの確認を依頼してください。",
   "error.remote.connectionNotStarted":
-    "dani-dex はこのサーバーへの接続を開始できませんでした。問題が続く場合は、dani-dex を終了してもう一度開いてください。",
+    "Dani Dex はこのサーバーへの接続を開始できませんでした。問題が続く場合は、Dani Dex を終了してもう一度開いてください。",
   "error.remote.connectionServiceUnreachable":
-    "このコンピューターから dani-dex の接続サービスに接続できません。インターネット接続を確認してください。dani-dex は自動で再接続します。",
+    "このコンピューターから Dani Dex の接続サービスに接続できません。インターネット接続を確認してください。Dani Dex は自動で再接続します。",
   "error.remote.deviceConnectionServiceUnreachable":
-    "このデバイスから dani-dex の接続サービスに接続できません。インターネット接続と VPN を確認してください。dani-dex は自動で再接続します。",
-  "error.remote.serverAnswerTimeout": "サーバーが時間内に応答しませんでした。dani-dex は自動で再接続します。",
+    "このデバイスから Dani Dex の接続サービスに接続できません。インターネット接続と VPN を確認してください。Dani Dex は自動で再接続します。",
+  "error.remote.serverAnswerTimeout": "サーバーが時間内に応答しませんでした。Dani Dex は自動で再接続します。",
   "error.remote.signInConnectionClosed":
     "サインイン中にサーバーとの接続が切れました。繰り返し起きる場合は、サーバーとこのデバイスの日付と時刻が正しいか確認してください。",
   "error.remote.connectionCancelled": "リモート接続がキャンセルされました。",

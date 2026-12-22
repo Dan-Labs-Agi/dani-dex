@@ -22,7 +22,7 @@ export const messages = {
   "server.connection.cachedHint":
     "読み込み済みのコンテンツと下書きは保持されます。再接続後にサーバーの操作が再開されます。",
   "server.connection.computerOffline":
-    "{name} はオフラインです。そのコンピューターの電源が入っていて dani-dex が開いていること、また「サーバーの設定」>「メンバー」で「このサーバーを公開」がオンになっていることを確認してください。",
+    "{name} はオフラインです。そのコンピューターの電源が入っていて Dani Dex が開いていること、また「サーバーの設定」>「メンバー」で「このサーバーを公開」がオンになっていることを確認してください。",
   "server.connection.conversationFailed": "会話を読み込めませんでした。もう一度お試しください。",
   "server.connection.panelsFailed": "一部のワークスペースパネルを読み込めませんでした。もう一度お試しください。",
   "server.connection.retry": "再試行",
@@ -235,7 +235,7 @@ export const messages = {
   "server.plan.deletedOn": "{date}に削除",
   "server.plan.dialogTitle": "エージェントを失わないで",
   "server.plan.dialogDescription":
-    "{name}はプランが終了したため停止しました。{date}に、dani-dexはエージェントとそのすべてのチャットとファイルを削除します。",
+    "{name}はプランが終了したため停止しました。{date}に、Dani Dexはエージェントとそのすべてのチャットとファイルを削除します。",
   "server.plan.dialogDaysLeft": {
     other: "残り{count}日",
   },
@@ -655,7 +655,7 @@ export const messages = {
   "server.update.waitingFor": "{reasons} を待っています。",
   "server.update.disabledTitle": "リモートアップデートはオフです",
   "server.update.disabledDescription":
-    "{name} のユーザーが、サーバーメンバーからのアップデートをオフにしました。dani-dex をアップデートするか、そのコンピューターで「設定」>「アップデート」を開いて「サーバーのメンバーからのアップデートを許可する」をオンにするよう依頼してください。",
+    "{name} のユーザーが、サーバーメンバーからのアップデートをオフにしました。Dani Dex をアップデートするか、そのコンピューターで「設定」>「アップデート」を開いて「サーバーのメンバーからのアップデートを許可する」をオンにするよう依頼してください。",
   "server.update.managedTitle": "アップデートは Host Manager が管理しています",
   "server.update.managedDescription":
     "Dani Dex Host Manager が {name} をアップデートします。ホストの管理者に連絡してください。",

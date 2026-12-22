@@ -111,7 +111,7 @@ export const messages = {
   "settings.quitGuard.never": "Никогда",
   "settings.externalLinks.title": "Открывать внешние ссылки в",
   "settings.externalLinks.description":
-    "Здесь открываются ссылки из чатов, страниц входа и оплаты. При выборе dani-dex в dani-dex открываются только ссылки из чатов главного окна с агентами на этом компьютере. Остальные ссылки открываются в основном браузере.",
+    "Здесь открываются ссылки из чатов, страниц входа и оплаты. При выборе Dani Dex в Dani Dex открываются только ссылки из чатов главного окна с агентами на этом компьютере. Остальные ссылки открываются в основном браузере.",
   "settings.externalLinks.defaultBrowser": "Основной браузер",
   "settings.externalLinks.openbot": "Dani Dex",
   "settings.externalLinks.defaultBrowserNamed": "Основной браузер ({name})",
@@ -282,11 +282,11 @@ export const messages = {
   "settings.agentDock.xwayland.description":
     "В Wayland Dani Dex должен использовать XWayland, чтобы показать док поверх других приложений. До этого док показан в окне Dani Dex.",
   "settings.agentDock.xwayland.unsupported":
-    "На этом рабочем столе Wayland док не может быть поверх других приложений. Он показан в окне dani-dex.",
+    "На этом рабочем столе Wayland док не может быть поверх других приложений. Он показан в окне Dani Dex.",
   "settings.agentDock.xwayland.restart": "Перезапустить",
-  "settings.agentDock.noCompositor.title": "В окне dani-dex",
+  "settings.agentDock.noCompositor.title": "В окне Dani Dex",
   "settings.agentDock.noCompositor.description":
-    "Ваш рабочий стол не может показывать прозрачные окна, поэтому док отображается в окне dani-dex. Чтобы показать его поверх других приложений, включите эффекты рабочего стола (композитор) в настройках системы и перезапустите dani-dex.",
+    "Ваш рабочий стол не может показывать прозрачные окна, поэтому док отображается в окне Dani Dex. Чтобы показать его поверх других приложений, включите эффекты рабочего стола (композитор) в настройках системы и перезапустите Dani Dex.",
   "settings.agentDock.display.title": "Дисплей",
   "settings.agentDock.display.description": "Если этот дисплей не подключён, док переходит на дисплей окна Dani Dex.",
   "settings.agentDock.display.window": "Вместе с окном Dani Dex",

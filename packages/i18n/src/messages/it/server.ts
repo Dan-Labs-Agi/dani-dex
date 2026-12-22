@@ -21,7 +21,7 @@ export const messages = {
   "server.connection.cachedHint":
     "I contenuti caricati e le bozze vengono conservati. Le azioni sul server riprenderanno dopo la riconnessione.",
   "server.connection.computerOffline":
-    "{name} è offline. Verifica che il suo computer sia acceso, che dani-dex sia aperto e che Pubblica questo server sia attivo in Impostazioni server > Membri.",
+    "{name} è offline. Verifica che il suo computer sia acceso, che Dani Dex sia aperto e che Pubblica questo server sia attivo in Impostazioni server > Membri.",
   "server.connection.conversationFailed": "Impossibile caricare la conversazione. Riprova.",
   "server.connection.panelsFailed": "Impossibile caricare alcuni pannelli del workspace. Riprova.",
   "server.connection.retry": "Riprova",
@@ -667,7 +667,7 @@ export const messages = {
   "server.update.waitingFor": "In attesa di {reasons}.",
   "server.update.disabledTitle": "Gli aggiornamenti remoti sono disattivati",
   "server.update.disabledDescription":
-    "L'utente di {name} ha disattivato gli aggiornamenti dai membri del server. Chiedigli di aggiornare dani-dex o di aprire Impostazioni > Aggiornamenti sul suo computer e attivare «Consenti aggiornamenti dai membri del server».",
+    "L'utente di {name} ha disattivato gli aggiornamenti dai membri del server. Chiedigli di aggiornare Dani Dex o di aprire Impostazioni > Aggiornamenti sul suo computer e attivare «Consenti aggiornamenti dai membri del server».",
   "server.update.managedTitle": "Gli aggiornamenti sono controllati da un Host Manager",
   "server.update.managedDescription": "Dani Dex Host Manager aggiorna {name}. Contatta l'amministratore dell'host.",
   "server.update.unsupportedTitle": "{name} non può aggiornarsi da solo",

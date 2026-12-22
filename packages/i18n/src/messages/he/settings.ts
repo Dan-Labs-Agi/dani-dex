@@ -108,7 +108,7 @@ export const messages = {
   "settings.quitGuard.never": "אף פעם",
   "settings.externalLinks.title": "פתיחת קישורים חיצוניים ב",
   "settings.externalLinks.description":
-    "קישורים בצ'אטים, בעמודי התחברות ובעמודי חיוב נפתחים כאן. עם dani-dex, רק קישורים בצ'אטים של החלון הראשי עם סוכנים במחשב הזה נפתחים ב-dani-dex. קישורים אחרים נפתחים בדפדפן ברירת המחדל.",
+    "קישורים בצ'אטים, בעמודי התחברות ובעמודי חיוב נפתחים כאן. עם Dani Dex, רק קישורים בצ'אטים של החלון הראשי עם סוכנים במחשב הזה נפתחים ב-dani-dex. קישורים אחרים נפתחים בדפדפן ברירת המחדל.",
   "settings.externalLinks.defaultBrowser": "דפדפן ברירת המחדל",
   "settings.externalLinks.openbot": "Dani Dex",
   "settings.externalLinks.defaultBrowserNamed": "דפדפן ברירת המחדל ({name})",
@@ -236,7 +236,7 @@ export const messages = {
   "settings.notch.show.description": "הצגת פעילות סוכנים ופריטים שדורשים תשומת לב בראש כל תצוגה.",
   "settings.notch.xwayland.title": "נדרשת הפעלה מחדש",
   "settings.notch.xwayland.description":
-    "ב-Wayland, ‏dani-dex צריך להשתמש ב-XWayland כדי להציג את ה-Dynamic Island מעל אפליקציות אחרות. עד אז, האי לא מוצג.",
+    "ב-Wayland, ‏Dani Dex צריך להשתמש ב-XWayland כדי להציג את ה-Dynamic Island מעל אפליקציות אחרות. עד אז, האי לא מוצג.",
   "settings.notch.xwayland.unsupported":
     "בשולחן העבודה הזה של Wayland, ה-Dynamic Island לא יכול להופיע מעל אפליקציות אחרות.",
   "settings.notch.xwayland.restart": "הפעלה מחדש",
@@ -269,11 +269,11 @@ export const messages = {
   "settings.agentDock.xwayland.description":
     "ב-Wayland, ‏Dani Dex צריך להשתמש ב-XWayland כדי להציג את המעגן מעל אפליקציות אחרות. עד אז, המעגן מוצג בחלון Dani Dex.",
   "settings.agentDock.xwayland.unsupported":
-    "בשולחן העבודה הזה של Wayland, המעגן לא יכול להופיע מעל אפליקציות אחרות. הוא מוצג בחלון dani-dex.",
+    "בשולחן העבודה הזה של Wayland, המעגן לא יכול להופיע מעל אפליקציות אחרות. הוא מוצג בחלון Dani Dex.",
   "settings.agentDock.xwayland.restart": "הפעלה מחדש",
-  "settings.agentDock.noCompositor.title": "מוצג בחלון dani-dex",
+  "settings.agentDock.noCompositor.title": "מוצג בחלון Dani Dex",
   "settings.agentDock.noCompositor.description":
-    "שולחן העבודה שלך לא יכול להציג חלונות שקופים, ולכן המעגן מוצג בחלון dani-dex. כדי להציג אותו מעל אפליקציות אחרות, הפעל אפקטים של שולחן העבודה (קומפוזיטור) בהגדרות המערכת, ואז הפעל מחדש את dani-dex.",
+    "שולחן העבודה שלך לא יכול להציג חלונות שקופים, ולכן המעגן מוצג בחלון Dani Dex. כדי להציג אותו מעל אפליקציות אחרות, הפעל אפקטים של שולחן העבודה (קומפוזיטור) בהגדרות המערכת, ואז הפעל מחדש את Dani Dex.",
   "settings.agentDock.display.title": "תצוגה",
   "settings.agentDock.display.description": "אם התצוגה הזו אינה מחוברת, המעגן עובר לתצוגה של חלון Dani Dex.",
   "settings.agentDock.display.window": "עם חלון Dani Dex",

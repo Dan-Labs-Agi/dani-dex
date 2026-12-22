@@ -71,22 +71,22 @@ export const messages = {
   "status.agent.workflowDelete":
     "Den Workflow {title} mit seinen Ausführungen und Versionen löschen. Seine offenen Schritte werden beendet.",
   "status.agent.deleteAgents": "{agents} mit ihren Chats und Dateien löschen. Das lässt sich nicht rückgängig machen.",
-  "status.agent.nearSignatureReceived": "dani-dex hat die Signatur erhalten. Du kannst diesen Tab schließen.",
-  "status.agent.nearSignatureUnknown": "dani-dex wartet nicht auf diese Signatur. Starte sie in dani-dex erneut.",
+  "status.agent.nearSignatureReceived": "Dani Dex hat die Signatur erhalten. Du kannst diesen Tab schließen.",
+  "status.agent.nearSignatureUnknown": "Dani Dex wartet nicht auf diese Signatur. Starte sie in Dani Dex erneut.",
   "status.agent.nearPayment": "{amount} {symbol} aus der Krypto-Wallet an {recipient} zahlen, für {domain}: {reason}",
   "status.agent.nearPaymentSending": "{amount} wird gezahlt für {domain}: {reason}",
   "status.agent.nearPaymentPaid": "{amount} gezahlt für {domain}: {reason}",
   "status.agent.nearPaymentNotPaid": "Nicht gezahlt: {amount} für {domain}: {reason}",
   "status.agent.nearPaymentUncertain": "Nicht bestätigt: {amount} für {domain}: {reason}",
   "status.agent.nearSummaryCreate":
-    "Alle Agenten können bis zu {amount} USD pro Tag zahlen. Du kannst das später in dani-dex ändern.",
+    "Alle Agenten können bis zu {amount} USD pro Tag zahlen. Du kannst das später in Dani Dex ändern.",
   "status.agent.nearSummaryGrant":
     "Diese dani-dex-App {days} Tage lang im Rahmen deiner Regeln aus der Wallet zahlen lassen.",
   "status.agent.nearSummaryBudget": "Das Tagesbudget der Wallet auf {amount} USD ändern.",
   "status.agent.nearSummaryAutoPay":
-    "dani-dex ohne deine Signatur zahlen lassen, wenn eine Zahlungsregel es erlaubt. Bei anderen Zahlungen wirst du weiterhin im Chat gefragt.",
+    "Dani Dex ohne deine Signatur zahlen lassen, wenn eine Zahlungsregel es erlaubt. Bei anderen Zahlungen wirst du weiterhin im Chat gefragt.",
   "status.agent.nearSummaryManualPay":
-    "Es gibt keine Zahlungsregel mehr. dani-dex fragt dich wieder bei jeder Zahlung nach deiner Signatur.",
+    "Es gibt keine Zahlungsregel mehr. Dani Dex fragt dich wieder bei jeder Zahlung nach deiner Signatur.",
   "status.agent.nearSummaryPayment": "Die Zahlung von {amount} an {recipient} genehmigen.",
   "status.agent.nearSummaryFreeze": "Agenten können nicht aus dieser Wallet zahlen, bis du die Zahlungen fortsetzt.",
   "status.agent.nearSummaryUnfreeze": "Agenten können wieder im Rahmen deiner Regeln aus dieser Wallet zahlen.",

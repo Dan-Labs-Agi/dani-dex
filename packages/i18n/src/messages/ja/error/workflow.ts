@@ -7,14 +7,14 @@ export const messages = {
   "error.workflow.annotation": "テキスト、メモ、図形には接続を付けられません。",
   "error.workflow.port": "このステップはこの種類の入力を受け取れません。",
   "error.workflow.unknownValue":
-    "この dani-dex はステップの設定を認識できません。dani-dex を更新してから、もう一度お試しください。",
+    "この Dani Dex はステップの設定を認識できません。Dani Dex を更新してから、もう一度お試しください。",
   "error.workflow.branch": "「はい」と「いいえ」の接続を持てるのは条件だけです。",
   "error.workflow.conditionBranch": "条件からの接続は、それぞれ「はい」か「いいえ」である必要があります。",
   "error.workflow.duplicateEdge": "この 2 つのステップにはすでにこの接続があります。",
   "error.workflow.serverTooOld":
-    "このサーバーはワークフローに対応していません。サーバーを実行しているコンピューターの dani-dex を更新してください。",
+    "このサーバーはワークフローに対応していません。サーバーを実行しているコンピューターの Dani Dex を更新してください。",
   "error.workflow.newerSteps":
-    "このワークフローには新しいバージョンの dani-dex のステップがあります。変更するには dani-dex を更新してください。",
+    "このワークフローには新しいバージョンの Dani Dex のステップがあります。変更するには Dani Dex を更新してください。",
   "error.workflow.nodeUnsupported":
     "このバージョンの Dani Dex では、画像、ファイル、メッセージのステップはまだ実行できません。",
   "error.workflow.interrupted": "このステップの実行中に Dani Dex が停止しました。もう一度実行してください。",
@@ -47,7 +47,7 @@ export const messages = {
   "error.workflow.modelUnavailable": "このステップのモデルは利用できません。このステップに別のモデルを選んでください。",
   "error.workflow.providerBusy": "プロバイダーが混み合っています。数分待ってから、ステップをもう一度実行してください。",
   "error.workflow.providerOffline":
-    "dani-dex がプロバイダーに接続できませんでした。インターネット接続を確認してから、ステップをもう一度実行してください。",
+    "Dani Dex がプロバイダーに接続できませんでした。インターネット接続を確認してから、ステップをもう一度実行してください。",
   "error.workflow.providerBilling":
     "アカウントにクレジットがないか、プランにこのモデルが含まれていません。プランを確認するか、別のモデルを選んでください。",
   "error.workflow.modelRefused":

@@ -34,7 +34,7 @@ export const messages = {
     "Het resultaat verschijnt in het kanaal {channel}, en elk lid van deze server dat het kanaal leest, kan het zien.",
   "status.agent.creditsHoldBalance": "Dit gebruikt {credits} credits en het saldo is {balance} credits.",
   "status.agent.creditsHoldAgentsOff": "Agents op deze server kunnen geen credits gebruiken.",
-  "status.agent.screenCapturePermissionNext": "macOS kan je daarna vragen om schermopname toe te staan voor dani-dex.",
+  "status.agent.screenCapturePermissionNext": "macOS kan je daarna vragen om schermopname toe te staan voor Dani Dex.",
   "status.agent.screenCaptureDisplay":
     "Het beeldscherm {name} vastleggen en de afbeelding naar het model van de agent sturen.",
   "status.agent.screenCaptureWindow":
@@ -72,21 +72,21 @@ export const messages = {
   "status.agent.workflowDelete": "Verwijder de workflow {title} met zijn runs en versies. Zijn open stappen stoppen.",
   "status.agent.deleteAgents": "Verwijder {agents} met hun chats en bestanden. Je kunt dit niet ongedaan maken.",
   "status.agent.vaultCardFillFrames": "De kaartvelden staan in frames van {origins}.",
-  "status.agent.nearSignatureReceived": "dani-dex heeft de handtekening ontvangen. Je kunt dit tabblad sluiten.",
-  "status.agent.nearSignatureUnknown": "dani-dex wacht niet op deze handtekening. Start het opnieuw in dani-dex.",
+  "status.agent.nearSignatureReceived": "Dani Dex heeft de handtekening ontvangen. Je kunt dit tabblad sluiten.",
+  "status.agent.nearSignatureUnknown": "Dani Dex wacht niet op deze handtekening. Start het opnieuw in Dani Dex.",
   "status.agent.nearPayment": "Betaal {amount} {symbol} aan {recipient} uit de cryptowallet, voor {domain}: {reason}",
   "status.agent.nearPaymentSending": "{amount} betalen voor {domain}: {reason}",
   "status.agent.nearPaymentPaid": "{amount} betaald voor {domain}: {reason}",
   "status.agent.nearPaymentNotPaid": "Niet betaald: {amount} voor {domain}: {reason}",
   "status.agent.nearPaymentUncertain": "Niet bevestigd: {amount} voor {domain}: {reason}",
   "status.agent.nearSummaryCreate":
-    "Alle agents kunnen tot {amount} USD per dag betalen. Je kunt dit later wijzigen in dani-dex.",
+    "Alle agents kunnen tot {amount} USD per dag betalen. Je kunt dit later wijzigen in Dani Dex.",
   "status.agent.nearSummaryGrant": "Laat deze dani-dex-app {days} dagen uit de wallet betalen, binnen je regels.",
   "status.agent.nearSummaryBudget": "Wijzig het dagbudget van de wallet naar {amount} USD.",
   "status.agent.nearSummaryAutoPay":
-    "Laat dani-dex zonder je handtekening betalen als een betaalregel dat toestaat. Voor andere betalingen krijg je nog steeds een vraag in de chat.",
+    "Laat Dani Dex zonder je handtekening betalen als een betaalregel dat toestaat. Voor andere betalingen krijg je nog steeds een vraag in de chat.",
   "status.agent.nearSummaryManualPay":
-    "Er is geen betaalregel meer. dani-dex vraagt weer voor elke betaling om je handtekening.",
+    "Er is geen betaalregel meer. Dani Dex vraagt weer voor elke betaling om je handtekening.",
   "status.agent.nearSummaryPayment": "Keur de betaling van {amount} aan {recipient} goed.",
   "status.agent.nearSummaryFreeze": "Agents kunnen niet uit deze wallet betalen tot je de betalingen hervat.",
   "status.agent.nearSummaryUnfreeze": "Agents kunnen weer uit deze wallet betalen, binnen je regels.",

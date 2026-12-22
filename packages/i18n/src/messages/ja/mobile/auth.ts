@@ -2,7 +2,7 @@ import type { PartialTranslation } from "../../../message";
 import type { messages as source } from "../../en/mobile/auth";
 
 export const messages = {
-  "mobile.auth.logo.animate": "dani-dex のロゴを動かす",
+  "mobile.auth.logo.animate": "Dani Dex のロゴを動かす",
   "mobile.auth.logo.animateHint": "ロゴがウインクします",
   "mobile.auth.scanQrCode": "QR コードをスキャン",
   "mobile.auth.closeScanner": "スキャナーを閉じる",
@@ -16,20 +16,20 @@ export const messages = {
   "mobile.auth.scanner.verifying": "ワンタイムコードを確認しています。",
   "mobile.auth.scanner.checkingServer": "サーバーの ID を確認しています。",
   "mobile.auth.scanner.keepCentered": "QR コードを枠の中央に合わせてください。",
-  "mobile.auth.scanner.connectFallback": "dani-dex はこのスマートフォンを接続できませんでした。",
+  "mobile.auth.scanner.connectFallback": "Dani Dex はこのスマートフォンを接続できませんでした。",
   "mobile.auth.scanner.cameraFailed": "カメラを起動できませんでした。もう一度お試しください。",
   "mobile.auth.camera.title": "カメラへのアクセスが必要です",
   "mobile.auth.camera.pairingReason":
-    "dani-dex はデスクトップアプリに表示されるワンタイム QR コードをスキャンするためにのみカメラを使用します。",
-  "mobile.auth.camera.invitationReason": "dani-dex は招待の QR コードをスキャンするためにのみカメラを使用します。",
+    "Dani Dex はデスクトップアプリに表示されるワンタイム QR コードをスキャンするためにのみカメラを使用します。",
+  "mobile.auth.camera.invitationReason": "Dani Dex は招待の QR コードをスキャンするためにのみカメラを使用します。",
   "mobile.auth.camera.blocked":
-    "カメラへのアクセスがブロックされています。端末の設定で dani-dex のカメラを許可してから、ここに戻ってコードをスキャンしてください。",
+    "カメラへのアクセスがブロックされています。端末の設定で Dani Dex のカメラを許可してから、ここに戻ってコードをスキャンしてください。",
   "mobile.auth.camera.allow": "カメラへのアクセスを許可",
   "mobile.auth.camera.openSettings": "設定を開く",
   "mobile.auth.signIn.title": "エージェントを、どこでも。",
-  "mobile.auth.signIn.subtitle": "コンピューターの dani-dex に接続します。",
+  "mobile.auth.signIn.subtitle": "コンピューターの Dani Dex に接続します。",
   "mobile.auth.signIn.helpTitle": "QR コードはどこにありますか？",
-  "mobile.auth.signIn.helpStep1": "1. コンピューターで dani-dex を開きます。",
+  "mobile.auth.signIn.helpStep1": "1. コンピューターで Dani Dex を開きます。",
   "mobile.auth.signIn.helpStep2": "2. 設定 → Mobile Connect に移動します。",
   "mobile.auth.signIn.helpStep3":
     "3. 「スマートフォンを追加」→「はい、サインイン」を選択して、ここでコードをスキャンします。",
@@ -66,26 +66,26 @@ export const messages = {
   "mobile.auth.email.error.invalidEmail": "有効なメールアドレスを入力してください。",
   "mobile.auth.email.error.wait": "しばらく待ってから、別のコードをリクエストしてください。",
   "mobile.auth.email.error.deliveryUnconfirmed":
-    "コードが送信されたことを dani-dex で確認できませんでした。別のコードを送信する前に、配信を確認してください。",
-  "mobile.auth.email.error.sendFailed": "dani-dex はコードを送信できませんでした。もう一度お試しください。",
+    "コードが送信されたことを Dani Dex で確認できませんでした。別のコードを送信する前に、配信を確認してください。",
+  "mobile.auth.email.error.sendFailed": "Dani Dex はコードを送信できませんでした。もう一度お試しください。",
   "mobile.auth.email.error.codeIncorrect": "コードが正しくありません。もう一度お試しください。",
   "mobile.auth.email.error.codeExpired": "このコードは有効期限が切れています。新しいコードを送信してください。",
   "mobile.auth.email.error.tooManyAttempts": "誤ったコードが多すぎます。新しいコードを送信してください。",
-  "mobile.auth.email.error.verifyFailed": "dani-dex はコードを確認できませんでした。もう一度お試しください。",
+  "mobile.auth.email.error.verifyFailed": "Dani Dex はコードを確認できませんでした。もう一度お試しください。",
   "mobile.auth.error.sessionEnded": "セッションが終了しました。もう一度サインインしてください。",
   "mobile.auth.error.connectionInProgress": "別の接続が進行中です。完了するまでお待ちください。",
-  "mobile.auth.error.invalidCode": "これは有効な dani-dex Mobile Connect コードではありません。",
+  "mobile.auth.error.invalidCode": "これは有効な Dani Dex Mobile Connect コードではありません。",
   "mobile.auth.error.codeOutdated": "最新のデスクトップアプリで新しい Mobile Connect コードを生成してください。",
   "mobile.auth.error.alreadySignedIn":
     "すでにサインインしています。別のアカウントを接続する前にサインアウトしてください。",
   "mobile.auth.error.desktopUnreachable":
-    "dani-dex はデスクトップに接続できませんでした。両方の端末を同じ Wi-Fi ネットワークに接続し、ローカルネットワークへのアクセスを許可してください。",
+    "Dani Dex はデスクトップに接続できませんでした。両方の端末を同じ Wi-Fi ネットワークに接続し、ローカルネットワークへのアクセスを許可してください。",
   "mobile.auth.error.accountServiceUnreachable":
-    "dani-dex はアカウントサービスに接続できませんでした。接続を確認して、もう一度お試しください。",
+    "Dani Dex はアカウントサービスに接続できませんでした。接続を確認して、もう一度お試しください。",
   "mobile.auth.error.codeExpired": "この Mobile Connect コードは無効か、有効期限が切れています。",
   "mobile.auth.error.revokePreviousFailed":
     "以前のモバイルセッションを取り消せませんでした。接続を確認して、もう一度スキャンしてください。",
-  "mobile.auth.error.verifyFailed": "dani-dex はこのモバイルセッションを確認できませんでした。",
+  "mobile.auth.error.verifyFailed": "Dani Dex はこのモバイルセッションを確認できませんでした。",
   "mobile.auth.error.sessionsLoadFailed": "アカウントのセッションを読み込めませんでした。もう一度お試しください。",
   "mobile.auth.error.useSignOut": "この端末の接続を解除するには「サインアウト」を使用してください。",
   "mobile.auth.error.desktopSession": "デスクトップのセッションはモバイルから接続解除できません。",

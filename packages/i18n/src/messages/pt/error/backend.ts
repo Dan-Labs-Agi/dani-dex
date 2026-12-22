@@ -3,7 +3,7 @@ import type { messages as source } from "../../en/error/backend";
 
 export const messages = {
   "error.backend.eventsUnavailable": "Os eventos não estão disponíveis neste computador anfitrião.",
-  "error.backend.databaseIntegrity": "O banco de dados do dani-dex falhou na verificação de integridade.",
+  "error.backend.databaseIntegrity": "O banco de dados do Dani Dex falhou na verificação de integridade.",
   "error.backend.creditsHoldAdminOnly":
     "Somente um proprietário ou administrador deste servidor pode permitir que os agentes usem créditos.",
   "error.backend.creditsHoldShort": "Ainda não há créditos suficientes.",
@@ -60,10 +60,10 @@ export const messages = {
   "error.backend.browserUserControlUnsupported":
     "Este computador anfitrião remoto não oferece suporte para assumir o controle de uma aba do navegador.",
   "error.backend.browserSignInUnsupported": "Este host remoto não pode receber um início de sessão deste computador.",
-  "error.backend.browserSignInOpenFailed": "O dani-dex não conseguiu abrir a janela de login.",
+  "error.backend.browserSignInOpenFailed": "O Dani Dex não conseguiu abrir a janela de login.",
   "error.backend.browserSignInLoadFailed":
-    "O dani-dex não conseguiu carregar a página na janela de login. Verifique a conexão com a internet e abra a janela de login novamente.",
-  "error.backend.browserSignInReadFailed": "O dani-dex não conseguiu ler o login da janela.",
+    "O Dani Dex não conseguiu carregar a página na janela de login. Verifique a conexão com a internet e abra a janela de login novamente.",
+  "error.backend.browserSignInReadFailed": "O Dani Dex não conseguiu ler o login da janela.",
   "error.backend.browserStopUnsupported":
     "Este computador anfitrião remoto não consegue parar o carregamento de uma página.",
   "error.backend.browserLocationFailed": "Não foi possível definir a localização da página.",
@@ -80,13 +80,13 @@ export const messages = {
   "error.backend.contextCompactionIneffective":
     "A compactação não reduz este chat: após duas compactações, ele ainda usa {percent}% da janela de contexto do modelo, por isso o Dani Dex para de compactá-lo. Ferramentas e instruções usam a maior parte da janela. Desative os servidores MCP ou o uso do computador de que este agente não precisa, ou escolha um modelo com uma janela maior. Depois, inicie um novo chat.",
   "error.backend.contextCompactionStopped":
-    'Duas compactações seguidas deste chat falharam, então o dani-dex para de compactá-lo automaticamente. Cada tentativa envia o chat inteiro ao modelo e consome o limite do seu plano. Selecione "Compactar agora" para tentar de novo ou inicie um novo chat.',
+    'Duas compactações seguidas deste chat falharam, então o Dani Dex para de compactá-lo automaticamente. Cada tentativa envia o chat inteiro ao modelo e consome o limite do seu plano. Selecione "Compactar agora" para tentar de novo ou inicie um novo chat.',
   "error.backend.contextCompactionRetrying":
-    "O provedor não conseguiu compactar este chat e está tentando de novo. As novas mensagens deste chat esperam até a compactação terminar. Se ela não terminar logo, o dani-dex a interrompe e envia suas mensagens.",
+    "O provedor não conseguiu compactar este chat e está tentando de novo. As novas mensagens deste chat esperam até a compactação terminar. Se ela não terminar logo, o Dani Dex a interrompe e envia suas mensagens.",
   "error.backend.contextCompactionFailed":
     "A compactação deste chat falhou. O chat não mudou. As mensagens em espera vão agora para o agente.",
   "error.backend.contextCompactionTimedOut":
-    "A compactação deste chat demorou demais, então o dani-dex a interrompeu. O chat não mudou. As mensagens em espera vão agora para o agente.",
+    "A compactação deste chat demorou demais, então o Dani Dex a interrompeu. O chat não mudou. As mensagens em espera vão agora para o agente.",
   "error.backend.providerModelAtCapacity":
     "O modelo está no limite da capacidade. O provedor vai tentar de novo em alguns minutos. Para continuar agora, pare o turno e escolha outro modelo.",
   "error.backend.providerRetrying":
@@ -175,7 +175,7 @@ export const messages = {
     "A execução parou com um erro, mas nenhum motivo foi informado. Abra a execução para ver o que o agente fez.",
   "error.backend.turnNotStarted": "O provedor não iniciou este turno.",
   "error.backend.turnStartUnconfirmed":
-    "{provider} não confirmou a tempo que iniciou esta mensagem. O dani-dex não a envia de novo, para que o trabalho não seja executado duas vezes. O dani-dex espera até 5 minutos para o agente começar.",
+    "{provider} não confirmou a tempo que iniciou esta mensagem. O Dani Dex não a envia de novo, para que o trabalho não seja executado duas vezes. O Dani Dex espera até 5 minutos para o agente começar.",
   "error.backend.turnStartAbandoned": "O agente não iniciou esta mensagem em 5 minutos. Envie a mensagem de novo.",
   "error.backend.routineResultConnectionOff":
     "Esta conexão de mensagens está desativada ou foi removida. Escolha outro lugar.",
@@ -298,7 +298,7 @@ export const messages = {
   "error.backend.routineFlowHandoffFailed": "A rotina não conseguiu passar o trabalho para este agente.",
   "error.backend.mcpServerLimit": "O Dani Dex mantém até {limit} servidores MCP.",
   "error.backend.mcpServerNameTaken": "Já existe um servidor MCP chamado {name}.",
-  "error.backend.mcpServerInvalid": "O dani-dex não pode salvar esta configuração de servidor MCP.",
+  "error.backend.mcpServerInvalid": "O Dani Dex não pode salvar esta configuração de servidor MCP.",
   "error.backend.mcpHeaderNameInvalid":
     "Os nomes de cabeçalho não podem ter espaços nem símbolos como : ( ) /. Use um nome como Authorization e coloque a chave ou o token em Valor.",
   "error.backend.mcpServerNoAnswer": "O servidor não respondeu em {seconds} segundos.",
@@ -317,9 +317,9 @@ export const messages = {
   "error.backend.mcpRegistrationRefused":
     "O servidor de login ainda não aceita o Dani Dex como aplicativo. Sua conta não é a causa. Use outra forma de conexão, como um servidor MCP local.",
   "error.backend.mcpRegistrationUnavailable":
-    "O servidor de login não consegue registrar o dani-dex como aplicativo. Sua conta não é a causa. Para conectar, salve este servidor na Loja, Apps, e depois adicione um app de login a ele.",
+    "O servidor de login não consegue registrar o Dani Dex como aplicativo. Sua conta não é a causa. Para conectar, salve este servidor na Loja, Apps, e depois adicione um app de login a ele.",
   "error.backend.mcpSignInAppNeeded":
-    "O servidor de login não consegue registrar o dani-dex como aplicativo. Sua conta não é a causa. Para conectar, abra este servidor na Loja, Apps, clique em Testar conexão e depois adicione um app de login.",
+    "O servidor de login não consegue registrar o Dani Dex como aplicativo. Sua conta não é a causa. Para conectar, abra este servidor na Loja, Apps, clique em Testar conexão e depois adicione um app de login.",
   "error.backend.mcpSignInAbandonedGeneric": "O login foi abandonado.",
   "error.backend.mcpSignInForgotten": "O login MCP foi esquecido enquanto estava em andamento.",
   "error.backend.mcpSignInAbandoned": "O login MCP foi abandonado.",
@@ -329,7 +329,7 @@ export const messages = {
     "Este servidor pede que você se autentique. Escolha Entrar para continuar no navegador.",
   "error.backend.mcpSignInOnHost": "Este servidor pede login. Entre nele pelo Dani Dex no computador anfitrião.",
   "error.backend.mcpSignInNeedsHttps":
-    "Este servidor pede login, e o dani-dex só faz login por https. Altere a URL para {url}.",
+    "Este servidor pede login, e o Dani Dex só faz login por https. Altere a URL para {url}.",
   "error.backend.mcpSignInOtherAddress":
     "Este servidor só faz login em {url}. Altere a URL para este endereço e depois entre de novo.",
   "error.backend.mcpSignInCancelled": "O login foi cancelado.",
@@ -347,7 +347,7 @@ export const messages = {
     "O servidor não iniciou, porque o download falhou. Verifique a conexão com a internet e tente novamente.",
   "error.backend.mcpServerFailedToStart": "O servidor não iniciou: {reason}",
   "error.backend.mcpServerProgramMissing":
-    "O dani-dex não conseguiu iniciar o servidor MCP {name}, porque o programa dele não está instalado no computador que executa o dani-dex. Instale o app que fornece {name} nesse computador, ou desative {name} na Loja, Apps.",
+    "O Dani Dex não conseguiu iniciar o servidor MCP {name}, porque o programa dele não está instalado no computador que executa o Dani Dex. Instale o app que fornece {name} nesse computador, ou desative {name} na Loja, Apps.",
   "error.backend.mcpServerStartAbandoned":
     "{provider} parou de esperar antes de o servidor iniciar, por isso os agentes dele não recebem as ferramentas deste servidor.",
   "error.backend.mcpServerStoppedDuringCall": "O servidor MCP parou antes de responder a esta chamada.",
@@ -372,7 +372,7 @@ export const messages = {
   "error.backend.mcpAppReconnect":
     "{name} no ChatGPT pede que você entre de novo. Reconecte {name} no ChatGPT e peça de novo ao agente.",
   "error.backend.mcpAppAutoReview":
-    "Este app do ChatGPT não funciona quando o agente tem Perguntar antes ou Acesso completo. O app precisa da revisão automática de aprovações do Codex, que o dani-dex ainda não suporta. Você pode tentar Espaço de trabalho em Acesso, nas configurações do agente, e pedir de novo ao agente.",
+    "Este app do ChatGPT não funciona quando o agente tem Perguntar antes ou Acesso completo. O app precisa da revisão automática de aprovações do Codex, que o Dani Dex ainda não suporta. Você pode tentar Espaço de trabalho em Acesso, nas configurações do agente, e pedir de novo ao agente.",
   "error.backend.mcpServerSignInPage":
     "O servidor MCP {name} pediu que você entre em uma página da web. O Dani Dex não abre essa página para um servidor, então recusou o pedido. Abra {name} na Loja, Apps, entre e peça de novo ao agente.",
   "error.backend.mcpServerRequestDeclined":
@@ -449,8 +449,8 @@ export const messages = {
     "Só o app do Dani Dex para celular pode enviar este relato, porque ele adiciona a versão e o registro de suporte do celular. Abra este chat no celular. Se você vir esta mensagem lá, atualize o app do celular.",
   "error.backend.takeoverInactive": "Este controle manual do navegador não está mais ativo.",
   "error.backend.authSubmitting": "O envio da autenticação já está em andamento.",
-  "error.backend.apiKeyListFailed": "O dani-dex não conseguiu ler as chaves de API salvas.",
-  "error.backend.apiKeySaveFailed": "O dani-dex não conseguiu salvar a chave de API. Tente novamente.",
+  "error.backend.apiKeyListFailed": "O Dani Dex não conseguiu ler as chaves de API salvas.",
+  "error.backend.apiKeySaveFailed": "O Dani Dex não conseguiu salvar a chave de API. Tente novamente.",
   "error.backend.apiKeySaving": "A chave de API já está sendo salva.",
   "error.backend.apiKeyAnswerUnreadable":
     "O Dani Dex não conseguiu ler a chave de API. Digite uma chave de até 8.000 caracteres e escolha quem pode usá-la.",
@@ -475,9 +475,9 @@ export const messages = {
   "error.backend.browserProxyUnreachable": "O proxy {name} não responde, por isso a página não abriu.",
   "error.backend.browserProxySignInRefused": "O proxy {name} recusou o início de sessão, por isso a página não abriu.",
   "error.backend.browserSystemProxyFailed":
-    "O proxy nas configurações do computador que executa o dani-dex não responde ou recusou a conexão, por isso a página não abriu. Verifique as configurações de proxy desse computador.",
+    "O proxy nas configurações do computador que executa o Dani Dex não responde ou recusou a conexão, por isso a página não abriu. Verifique as configurações de proxy desse computador.",
   "error.backend.browserSystemProxyOrSiteClosed":
-    "O site ou o proxy nas configurações do computador que executa o dani-dex fechou a conexão sem resposta, por isso a página não abriu. Se nenhum site abrir, verifique as configurações de proxy desse computador.",
+    "O site ou o proxy nas configurações do computador que executa o Dani Dex fechou a conexão sem resposta, por isso a página não abriu. Se nenhum site abrir, verifique as configurações de proxy desse computador.",
   "error.backend.browserProfileProxyOrSiteClosed":
     "O site ou o proxy deste perfil do navegador fechou a conexão sem resposta, por isso a página não abriu. Se nenhum site abrir, verifique o proxy do perfil.",
   "error.backend.browserProxyComputerUnreachable":

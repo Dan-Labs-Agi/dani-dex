@@ -117,8 +117,8 @@ export const messages = {
   "provider.codeLogin.pageDescription": "هذه الصفحة مفتوحة في المتصفح على {host}. سجّل الدخول هنا.",
   "provider.codeLogin.relayStarting": "جارٍ بدء تسجيل الدخول إلى {name} على {host}…",
   "provider.codeLogin.pageOpening": "جارٍ فتح صفحة تسجيل الدخول إلى {name} على {host}…",
-  "provider.codeLogin.linkStep": "سجّل الدخول إلى {name}. سيتابع dani-dex تلقائيًا.",
-  "provider.codeLogin.thisComputerDescription": "افتح هذا الرابط في متصفح على هذا الكمبيوتر. ينتظر dani-dex هنا.",
+  "provider.codeLogin.linkStep": "سجّل الدخول إلى {name}. سيتابع Dani Dex تلقائيًا.",
+  "provider.codeLogin.thisComputerDescription": "افتح هذا الرابط في متصفح على هذا الكمبيوتر. ينتظر Dani Dex هنا.",
   "provider.codeLogin.copyLink": "نسخ الرابط",
   "provider.codeLogin.chatgptDeviceSetting":
     "في ChatGPT على كمبيوتر، افتح إعدادات الأمان وفعّل تسجيل الدخول برمز الجهاز لـ Codex. في حساب العمل، يفعّله مسؤول مساحة العمل.",

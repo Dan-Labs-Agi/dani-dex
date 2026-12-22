@@ -195,9 +195,9 @@ export const messages = {
     "{provider} não respondeu a tempo. O computador pode estar ocupado. Atualize os provedores para tentar de novo.",
   "error.provider.stoppedBeforeStart": "{provider} parou antes de esta mensagem começar. Envie a mensagem de novo.",
   "error.provider.sessionStartTimedOut":
-    "{provider} não abriu um novo chat a tempo, então esta mensagem não começou. No computador que executa o dani-dex, abra Provedores, selecione {provider} e clique em Reiniciar. Depois tente de novo.",
+    "{provider} não abriu um novo chat a tempo, então esta mensagem não começou. No computador que executa o Dani Dex, abra Provedores, selecione {provider} e clique em Reiniciar. Depois tente de novo.",
   "error.provider.sessionResumeTimedOut":
-    "{provider} não abriu este chat a tempo, então esta mensagem não começou. No computador que executa o dani-dex, abra Provedores, selecione {provider} e clique em Reiniciar. Depois tente de novo.",
+    "{provider} não abriu este chat a tempo, então esta mensagem não começou. No computador que executa o Dani Dex, abra Provedores, selecione {provider} e clique em Reiniciar. Depois tente de novo.",
   "error.provider.serviceUnreachable":
     "{provider} não consegue se conectar ao serviço dele. Verifique sua conexão com a internet. O Dani Dex tentará de novo.",
   "error.provider.serviceUnreachableRefresh":
@@ -259,12 +259,12 @@ export const messages = {
   "error.provider.opencodeKeyRefused":
     "O OpenCode Go recusou sua chave de API salva. A chave pode ter expirado. Crie uma nova chave no OpenCode Console, cole-a nas configurações do OpenCode e tente novamente.",
   "error.provider.opencodeOwnGoKeyRefused":
-    "O OpenCode não usou a chave que você salvou no dani-dex. Ele usou outra chave do OpenCode Go que o próprio OpenCode guarda, e o OpenCode Go recusou essa chave. Para remover essa chave, execute `opencode auth logout opencode-go` em um terminal no computador que executa o agente e escolha a chave. Depois, tente novamente.",
+    "O OpenCode não usou a chave que você salvou no Dani Dex. Ele usou outra chave do OpenCode Go que o próprio OpenCode guarda, e o OpenCode Go recusou essa chave. Para remover essa chave, execute `opencode auth logout opencode-go` em um terminal no computador que executa o agente e escolha a chave. Depois, tente novamente.",
   "error.provider.opencodeGoRequestRefused":
     "O OpenCode Go recusou a solicitação. Uma nova chave de API não resolve isso. Seu plano do OpenCode Go pode não estar ativo, ou o OpenCode Go pode bloquear sua rede: alguns serviços bloqueiam VPNs, proxies ou alguns países. Verifique se o seu plano está ativo no OpenCode Console ou desative a VPN e tente novamente. Você também pode escolher outro modelo.",
   "error.provider.opencodeServiceFailure":
     "O OpenCode não conseguiu concluir este turno porque seu serviço local falhou. Tente novamente. Se o erro continuar, reconecte o OpenCode em Configurações.",
-  "error.provider.opencodeStillStarting": "O OpenCode não terminou de carregar a tempo. O dani-dex vai tentar de novo.",
+  "error.provider.opencodeStillStarting": "O OpenCode não terminou de carregar a tempo. O Dani Dex vai tentar de novo.",
   "error.provider.opencodeRateLimited":
     "O provedor do modelo recusou a solicitação por causa do limite de requisições. Aguarde alguns minutos ou escolha outro modelo e tente novamente.\n{detail}",
   "error.provider.opencodeBilling":
@@ -331,7 +331,7 @@ export const messages = {
   "error.provider.channelNoAnswer":
     "{provider} encerrou o turno sem resposta. No canal, clique em Continuar para executar a tarefa novamente, ou em Reatribuir para passá-la a outro membro.",
   "error.provider.acpProcessStopped": "{provider} parou antes de responder. Envie a mensagem novamente.",
-  "error.provider.chatgptPageFailed": "O dani-dex não conseguiu abrir a página de conexão do ChatGPT.",
+  "error.provider.chatgptPageFailed": "O Dani Dex não conseguiu abrir a página de conexão do ChatGPT.",
   "error.provider.noneReady": "Nenhum provedor de agentes está pronto.",
   "error.provider.claudeTurnActive": "Aguarde o turno ativo do Claude terminar antes de atualizar seu contexto.",
   "error.provider.codexLoginRequired": "O Codex exige login com uma assinatura do ChatGPT. Execute `codex login`.",
@@ -367,7 +367,7 @@ export const messages = {
   "error.provider.antigravityHistoryUnreadable":
     "O Gemini não conseguiu ler o histórico salvo deste chat. O Dani Dex iniciou uma nova sessão do Gemini com o histórico do chat. Envie sua mensagem novamente.",
   "error.provider.acpTurnStuck":
-    "{provider} não terminou o turno anterior, então não aceitou esta mensagem. O dani-dex iniciou uma nova sessão do {provider} com o histórico do chat. Envie sua mensagem novamente.",
+    "{provider} não terminou o turno anterior, então não aceitou esta mensagem. O Dani Dex iniciou uma nova sessão do {provider} com o histórico do chat. Envie sua mensagem novamente.",
   "error.provider.antigravityLicenseRefused":
     "O Google informa que sua conta não tem licença para usar este modelo. Escolha outro modelo e envie sua mensagem novamente.\n{detail}",
   "error.provider.antigravityLocationUnsupported":
@@ -451,7 +451,7 @@ export const messages = {
   "error.provider.codexSafetyBlockedKept":
     "O {provider} bloqueou esta mensagem por causa das regras de segurança dele: {reason} Se o {provider} também bloquear suas próximas mensagens, inicie um novo chat.",
   "error.provider.codexAudioRefused":
-    "Este modelo não consegue ouvir áudio, por isso não aceitou o som deste chat. O dani-dex iniciou uma nova sessão do Codex com o histórico do chat. Para continuar, envie sua solicitação de novo e peça ao agente para trabalhar sem o som. Para verificar o som, selecione no menu de modelos do agente um modelo que consiga ouvir áudio.",
+    "Este modelo não consegue ouvir áudio, por isso não aceitou o som deste chat. O Dani Dex iniciou uma nova sessão do Codex com o histórico do chat. Para continuar, envie sua solicitação de novo e peça ao agente para trabalhar sem o som. Para verificar o som, selecione no menu de modelos do agente um modelo que consiga ouvir áudio.",
   "error.provider.codexAccountSettingsUnreadable":
     "O Codex não conseguiu carregar as configurações da sua conta do ChatGPT, por isso o agente parou. Tente novamente. Se ele parar de novo, selecione Reconectar para o ChatGPT em Configurações do servidor → Provedores.",
   "error.provider.imageTooSmall":
@@ -459,7 +459,7 @@ export const messages = {
   "error.provider.imageTooLarge":
     "O modelo não aceitou uma imagem deste chat porque a imagem é grande demais. O Dani Dex iniciou uma nova sessão do {provider} com o histórico do chat. Tente novamente.",
   "error.provider.imageCountLimit":
-    "O modelo não aceitou este chat porque ele tem imagens demais. O dani-dex iniciou uma nova sessão do {provider} com o histórico do chat. Tente novamente.",
+    "O modelo não aceitou este chat porque ele tem imagens demais. O Dani Dex iniciou uma nova sessão do {provider} com o histórico do chat. Tente novamente.",
   "error.provider.imageCountLimitRepeated":
     "O modelo de novo não aceitou este chat: ele tem imagens demais. Uma tarefa abre mais imagens do que este modelo aceita, então uma nova sessão não ajuda. Selecione Novo chat e peça ao agente para abrir menos imagens em cada etapa, ou selecione um modelo que aceite mais imagens.",
   "error.provider.imageUnreadable":
@@ -467,20 +467,20 @@ export const messages = {
   "error.provider.requestTooLarge":
     "Este chat ficou grande demais para ser enviado ao modelo. As imagens do chat costumam causar isso. O Dani Dex iniciou uma nova sessão do {provider} com o histórico do chat. Tente novamente.",
   "error.provider.opencodeSessionRejected":
-    "O OpenCode recusou a solicitação e não informou a causa. Isso pode acontecer em um chat longo ou depois de trocar de modelo. O dani-dex iniciou uma nova sessão do OpenCode com o histórico do chat. Tente novamente. Se o erro continuar, escolha outro modelo ou um esforço menor.",
+    "O OpenCode recusou a solicitação e não informou a causa. Isso pode acontecer em um chat longo ou depois de trocar de modelo. O Dani Dex iniciou uma nova sessão do OpenCode com o histórico do chat. Tente novamente. Se o erro continuar, escolha outro modelo ou um esforço menor.",
   "error.provider.opencodeInputRefused":
-    "O modelo recusou o conteúdo deste chat e não informou a causa. Um arquivo no chat, como um PDF ou uma imagem, pode causar isso. O dani-dex iniciou uma nova sessão do OpenCode com o histórico do chat. Envie sua mensagem de novo sem o arquivo ou escolha outro modelo.",
+    "O modelo recusou o conteúdo deste chat e não informou a causa. Um arquivo no chat, como um PDF ou uma imagem, pode causar isso. O Dani Dex iniciou uma nova sessão do OpenCode com o histórico do chat. Envie sua mensagem de novo sem o arquivo ou escolha outro modelo.",
   "error.provider.opencodeCompactionFailed":
     "O modelo não conseguiu resumir este chat longo para liberar espaço na janela de contexto. O Dani Dex iniciou uma nova sessão do OpenCode com o histórico do chat. Tente novamente. Se o erro continuar, escolha um modelo mais potente.",
   "error.provider.museMcpStartupFault":
     "O Muse não conseguiu iniciar um servidor MCP e bloqueou o MCP nesta sessão. O Dani Dex iniciou uma nova sessão do Muse com o histórico do chat. Tente novamente. Se o erro continuar, desative o Uso do computador ou o servidor MCP que falhou para este agente.",
   "error.provider.claudeSessionMissing":
-    "O Claude Code não encontrou a sessão salva deste chat. O dani-dex iniciou uma nova sessão do Claude Code com o histórico do chat. Tente novamente.",
+    "O Claude Code não encontrou a sessão salva deste chat. O Dani Dex iniciou uma nova sessão do Claude Code com o histórico do chat. Tente novamente.",
   "error.provider.opencodeSessionMissing":
-    "O OpenCode não encontrou a sessão salva deste chat. O dani-dex iniciou uma nova sessão do OpenCode com o histórico do chat. Tente novamente.",
+    "O OpenCode não encontrou a sessão salva deste chat. O Dani Dex iniciou uma nova sessão do OpenCode com o histórico do chat. Tente novamente.",
   "error.provider.grokSignIn": "Execute `grok login` ou defina XAI_API_KEY para usar o Grok.",
   "error.provider.acpSignInNoStart":
-    "O provedor não iniciou, então o login não pôde começar. Tente de novo ou reinicie o dani-dex.",
+    "O provedor não iniciou, então o login não pôde começar. Tente de novo ou reinicie o Dani Dex.",
   "error.provider.acpSignInTimedOut": "O tempo do login esgotou.",
   "error.provider.acpSignInStopped": "O login parou antes de terminar.",
   "error.provider.geminiNoBrowserUseCode":
@@ -590,15 +590,15 @@ export const messages = {
     "O Pi {version} é antigo demais. Instale o Pi 1.1.0 ou mais recente para suporte a RPC e MCP nativos.",
   "error.provider.nativeMissing": "A CLI do {provider} não está instalada. Baixe-a em Configurações.",
   "error.provider.nativeNotStarted":
-    "O dani-dex encontrou o {provider} que você instalou, mas ele não iniciou. Atualize ou reinstale o {provider} e tente novamente.",
+    "O Dani Dex encontrou o {provider} que você instalou, mas ele não iniciou. Atualize ou reinstale o {provider} e tente novamente.",
   "error.provider.nativeManagedNotStarted":
-    "O {provider} não iniciou no computador que executa este servidor. Reinicie o dani-dex nesse computador. Se ainda não iniciar, escolha Ajuda > Relatar um problema.",
+    "O {provider} não iniciou no computador que executa este servidor. Reinicie o Dani Dex nesse computador. Se ainda não iniciar, escolha Ajuda > Relatar um problema.",
   "error.provider.nativeVersionUnreadable": "A versão da CLI do {provider} não pôde ser lida.",
   "error.provider.piSessionBusy": "Aguarde o turno atual do Pi terminar.",
   "error.provider.acpSessionBusy":
     "{provider} ainda está terminando um turno interrompido. Tente novamente em instantes.",
   "error.provider.acpSettingsConflict":
-    "{provider} alterou este chat enquanto o dani-dex aplicava as configurações. Tente novamente.",
+    "{provider} alterou este chat enquanto o Dani Dex aplicava as configurações. Tente novamente.",
   "error.provider.acpSessionStale":
     "{provider} não conseguiu carregar a versão mais recente desta conversa. Envie sua mensagem novamente.",
   "error.provider.acpModelNotOffered":
