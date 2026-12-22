@@ -373,7 +373,15 @@ export class HermesInstaller extends EventEmitter<{ status: [] }> {
         let progress = 0;
         for (const [stage, share] of STAGES) {
           if (stage === "products") yield* this.#seedPrebuiltProducts();
-          yield* runStage(script, stage).pipe(Effect.catch(() => runStage(script, stage)));
+          const start = progress;
+          let shown = start;
+          const onOutput = (text: string) => {
+            const next = Math.floor(start + share * stageShareDone(text));
+            if (next <= shown) return;
+            shown = next;
+            this.#set({ phase: "downloading", progress: next, message: null, version: null });
+          };
+          yield* runStage(script, stage, onOutput).pipe(Effect.catch(() => runStage(script, stage, onOutput)));
           // The patch has to land on a checkout that exists. Applying it before the repository stage threw
           // "Could not read the harness checkout commit" on every first install and ended the run there.
           if (stage === "repository") yield* this.#applyHarnessPatch();
@@ -606,9 +614,21 @@ const commitDependencyEnvironment = Effect.fn("HermesInstaller.commitDependencyE
   );
 });
 
-const runStage = Effect.fn("HermesInstaller.runStage")(function* (script: string, stage: Stage) {
+export function stageShareDone(output: string): number {
+  const steps = output.split("✓").length - 1;
+  const downloads = [...output.slice(output.lastIndexOf("✓") + 1).matchAll(/(\d+(?:\.\d+)?)%/g)];
+  const work = steps + Math.min(Number(downloads.at(-1)?.[1] ?? 0), 100) / 100;
+  return work / (work + 4);
+}
+
+const runStage = Effect.fn("HermesInstaller.runStage")(function* (
+  script: string,
+  stage: Stage,
+  onOutput: (output: string) => void,
+) {
   const closed = Deferred.makeUnsafe<number | null>();
   const output = { stdout: "", stderr: "" };
+  let written = "";
   const code = yield* Effect.acquireUseRelease(
     runtimeSync((): ChildProcess => {
       const child = spawn(
@@ -642,6 +662,8 @@ const runStage = Effect.fn("HermesInstaller.runStage")(function* (script: string
       transcript.on("error", () => undefined);
       const record = (chunk: string) => {
         transcript.write(chunk);
+        written += chunk;
+        onOutput(written);
       };
       logger.info("A Hermes installer stage started.", { stage, pid: child.pid });
       child.stdout?.setEncoding("utf8").on("data", (chunk: string) => {

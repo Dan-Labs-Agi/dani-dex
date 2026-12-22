@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { rewritePrebuiltReceipt } from "./hermes-installer";
+import { rewritePrebuiltReceipt, stageShareDone } from "./hermes-installer";
 
 const receipt = {
   schema: 1,
@@ -47,5 +47,15 @@ describe("prebuilt Hermes products", () => {
       ),
     );
     expect(rewritten.inputs.prepared[0].path).toBe("/opt/icons");
+  });
+});
+
+describe("stageShareDone", () => {
+  test("moves forward with the installer output and never reaches the end by itself", () => {
+    const lines = ["", "✓ ffmpeg\n", "  node: 40.0% 1 MiB\n", "  node: 100.0% 2 MiB\n", "✓ node\n", "✓ npm\n"];
+    const shares = lines.map((_, index) => stageShareDone(lines.slice(0, index + 1).join("")));
+    expect(shares[0]).toBe(0);
+    expect(shares).toEqual([...shares].sort((left, right) => left - right));
+    expect(shares.at(-1)).toBeLessThan(1);
   });
 });

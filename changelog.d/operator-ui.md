@@ -40,3 +40,4 @@
   also asks before it acts when your message tells it to ask first.
 - An agent shows your app connections in one card. Connect one app or all of them there. Dani Dex
   opens each sign-in, waits for it, and tells the agent to continue.
+- The first setup of Dani shows its real progress. Before, the number did not move during the longest download.
