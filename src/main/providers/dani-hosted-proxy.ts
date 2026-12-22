@@ -61,8 +61,8 @@ interface ChatWindow {
 
 const NARROW_WINDOW: ChatWindow = { turns: 20, turnChars: 4_000, systemChars: 4_000, totalChars: 8_000 };
 const CHAT_WINDOWS: readonly ChatWindow[] = [
-  { turns: 60, turnChars: 24_000, systemChars: 22_000, totalChars: 72_000 },
-  { turns: 30, turnChars: 8_000, systemChars: 8_000, totalChars: 23_000 },
+  { turns: 60, turnChars: 48_000, systemChars: 22_000, totalChars: 96_000 },
+  { turns: 30, turnChars: 14_000, systemChars: 6_000, totalChars: 23_000 },
   NARROW_WINDOW,
 ];
 const acceptedWindows = new Map<string, number>();
