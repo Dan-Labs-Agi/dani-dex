@@ -848,8 +848,12 @@ export async function createApplicationServices({
       const declared = new URL(freeRouteUrl()).port;
       if (bound !== declared) {
         logger.info("This profile has its own port for the Dani model route.", { bound, declared });
-        writeFileSync(daniRoutePortPath, bound, { mode: 0o600 });
         process.env.OPENBOT_DANI_PROXY_URL ??= proxy.baseUrl;
+        try {
+          writeFileSync(daniRoutePortPath, bound, { mode: 0o600 });
+        } catch (error) {
+          logger.warn("The port of the Dani model route was not saved.", toLogValue(error));
+        }
       }
       teardown.push(TEARDOWN_ORDER.centralAuth, "the Dani model route", () => proxy.close());
     })
@@ -1544,12 +1548,12 @@ export async function createApplicationServices({
     path: join(app.getPath("userData"), CUSTOM_AGENTS_FILE),
     cipher: secretCipher,
   });
+  await daniRouteReady;
   await Promise.all([
     runCauseEffect(providerRuntimes.initialize()),
     runCauseEffect(customProviders.load()),
     runCauseEffect(customAgents.load()),
   ]);
-  await daniRouteReady;
   await runCauseEffect(seedFreeRouteEndpoint(customProviders)).catch((error) =>
     logger.warn("dani-dex could not seed the free route endpoint.", { error: String(error) }),
   );
