@@ -162,13 +162,20 @@ const logger = createOpenBotLogger("acp-client");
 /**
  * The harness sometimes re-sends the whole answer it has just streamed, with a blank line in front of it. Appending
  * that copy puts the answer on screen twice, which is what a person reads as the app repeating itself. A chunk that is
- * already the end of the turn is that copy: drop it. Short fragments are left alone, because a short answer really can
+ * already the end of the turn is that copy: drop it. A copy with a note after it keeps only the note. Short fragments are left alone, because a short answer really can
  * repeat a few words.
  */
-export function isRepeatedAnswerChunk(current: string, incoming: string): boolean {
+export function withoutRepeatedAnswer(current: string, incoming: string): string {
   const text = incoming.trim();
-  if (text.length < 24) return false;
-  return current.trimEnd().endsWith(text);
+  const shown = current.trim();
+  if (text.length < 24) return incoming;
+  if (shown.endsWith(text)) return "";
+  for (let start = 0; start >= 0 && shown.length - start >= 24; ) {
+    if (text.startsWith(shown.slice(start))) return incoming.trimStart().slice(shown.length - start);
+    const next = shown.indexOf("\n\n", start);
+    start = next === -1 ? -1 : next + 2;
+  }
+  return incoming;
 }
 
 const RESTORE_LIST_RETRY_MS = 500;
@@ -3813,8 +3820,7 @@ export class AcpAgentClient extends EventEmitter<ClientEvents> {
           params: { threadId: thread.id, turnId: turn.id, itemId: turn.itemId, delta: released + text },
         });
       }
-      if (isRepeatedAnswerChunk(turn.text, text)) return;
-      turn.text += text;
+      turn.text += withoutRepeatedAnswer(turn.text, text);
       return;
     }
     if (update.sessionUpdate === "agent_thought_chunk" && update.content.type === "text") {

@@ -1,22 +1,30 @@
 // @vitest-environment node
 
 import { describe, expect, it } from "vitest";
-import { isRepeatedAnswerChunk } from "./acp-client";
+import { withoutRepeatedAnswer } from "./acp-client";
 
 describe("a repeated answer chunk", () => {
   const answer = "Understood, Dani Dex. I'll follow the outline: short answers first, tools when they help.";
 
   it("drops the copy the harness sends after streaming the whole answer", () => {
     const current = `Understood. Ready to assist as Dani Dex.${answer}`;
-    expect(isRepeatedAnswerChunk(current, `\n\n${answer}`)).toBe(true);
+    expect(withoutRepeatedAnswer(current, `\n\n${answer}`)).toBe("");
   });
 
   it("keeps a chunk that carries new text", () => {
     const current = `Understood. Ready to assist as Dani Dex.${answer}`;
-    expect(isRepeatedAnswerChunk(current, "\n\nUnderstood, Dani Dex. I have noted the guidelines.")).toBe(false);
+    const text = "\n\nUnderstood, Dani Dex. I have noted the guidelines.";
+    expect(withoutRepeatedAnswer(current, text)).toBe(text);
   });
 
   it("keeps short fragments, which can legitimately repeat", () => {
-    expect(isRepeatedAnswerChunk("Yes, done.", " done.")).toBe(false);
+    expect(withoutRepeatedAnswer("Yes, done.", " done.")).toBe(" done.");
+  });
+
+  it("keeps only the note that follows a copy", () => {
+    expect(withoutRepeatedAnswer(answer, `\n\n${answer}\n\nOne edit failed.`)).toBe("\n\nOne edit failed.");
+    expect(withoutRepeatedAnswer(`First I look.\n\n${answer}`, `${answer}\n\nOne edit failed.`)).toBe(
+      "\n\nOne edit failed.",
+    );
   });
 });
