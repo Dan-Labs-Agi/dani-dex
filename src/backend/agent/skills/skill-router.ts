@@ -138,6 +138,10 @@ function asksAboutItself(prompt: string): boolean {
   return tokens(rest).every((term) => SELF_FILLER.has(term));
 }
 
+const SKILL_CREATOR_SLUG = "openbot-skill-creator";
+const CREATES_SKILL =
+  /\b(?:create|make|save|write|build|turn|draft)\b[^.?!\n]{0,80}\b(?:an?|new|reusable) skill(?=\s*(?:[.,:;!?]|$|(?:that|from|for|called|named|to|which|and|so|with)\b))/iu;
+
 function stem(word: string): string {
   let w = word;
   if (w.length > 4 && w.endsWith("ies")) w = `${w.slice(0, -3)}y`;
@@ -210,6 +214,11 @@ export function routeSkill(index: RouterIndex, prompt: string, options: RouterOp
   // A question about the assistant is answered from what the assistant is, not from a skill. A skill's
   // description carries enough generic words to win one of these, and the answer then describes the skill.
   if (asksAboutItself(prompt)) return { chosen: null, candidates: [], declined: "no-match" };
+  const creator = CREATES_SKILL.test(prompt) && index.docs.find((doc) => doc.skill.slug === SKILL_CREATOR_SLUG);
+  if (creator && !options.blocked?.has(creator.skill.id)) {
+    const chosen = { skill: creator.skill, score: threshold, matched: ["skill"] };
+    return { chosen, candidates: [chosen] };
+  }
   const total = index.docs.length;
   const scored: RouterCandidate[] = [];
   for (const doc of index.docs) {
@@ -251,8 +260,8 @@ export function routedSkillLine(candidate: RouterCandidate): string {
   const { slug, location } = candidate.skill;
   const matched = candidate.matched.join(", ");
   if (!location) {
-    return `Skill router: use the "${slug}" skill for this request (matched: ${matched}). Read its SKILL.md first, then answer the user's request directly without acknowledging this note.`;
+    return `Skill router: use the "${slug}" skill for this request (matched: ${matched}). Read its SKILL.md first and do not change its files, then answer the user's request directly without acknowledging this note.`;
   }
   const file = /SKILL\.md$/i.test(location) ? location : `${location.replace(/[\\/]+$/, "")}/SKILL.md`;
-  return `Skill router: use the "${slug}" skill for this request (matched: ${matched}). Load it with skill_view when your skill list has it, else read ${file} with the file-read tool. Then answer the user's request directly without acknowledging this note.`;
+  return `Skill router: use the "${slug}" skill for this request (matched: ${matched}). Load it with skill_view when your skill list has it, else read ${file} with the file-read tool. Do not change the files of this skill. Then answer the user's request directly without acknowledging this note.`;
 }
