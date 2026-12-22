@@ -47,6 +47,7 @@ import { cx } from "@openbot/ui/utils";
 import type { JSX } from "@solidjs/web";
 import { createEffect, createMemo, createSignal, For, onSettled, Show, untrack } from "solid-js";
 import { formatUsageReset, usageWindowLabel } from "../features/account/account-usage-view";
+import { endpointNeedsApiKey } from "../features/provider-updates/provider-update";
 import { currentText, useText } from "../text";
 import { createScrollFades } from "./createScrollFades";
 import { findModelOption, isApiKeyAccount, providerAccountName } from "./provider-accounts";
@@ -739,10 +740,14 @@ export function ProviderModelPicker(props: ProviderModelPickerProps) {
                 };
                 const searching = () => search().trim() !== "";
                 const older = createMemo(() =>
-                  models().filter((model) => model.listing === "older" && model !== selected()),
+                  models().filter(
+                    (model) => (model.listing === "older" || model.listing === "kept") && model !== selected(),
+                  ),
                 );
                 const main = createMemo(() =>
-                  models().filter((model) => model.listing !== "older" || model === selected()),
+                  models().filter(
+                    (model) => (model.listing !== "older" && model.listing !== "kept") || model === selected(),
+                  ),
                 );
                 const folds = () => !searching() && older().length > 0 && main().length > 0;
                 const groups = createMemo(() => groupPickerModels(folds() ? main() : models(), search()));
@@ -1178,7 +1183,9 @@ export function ProviderModelPicker(props: ProviderModelPickerProps) {
                                     }
                                   >
                                     <span>
-                                      {props.customProviders?.some((endpoint) => !endpoint.hasApiKey)
+                                      {props.customProviders?.some(
+                                        (endpoint) => !endpoint.hasApiKey && endpointNeedsApiKey(endpoint.baseUrl),
+                                      )
                                         ? t("provider.picker.customNoKey")
                                         : t("provider.picker.customUnlisted", {
                                             name: railName(endpointStatus().id, t),
