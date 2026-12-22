@@ -216,15 +216,15 @@ export function MarketplaceModal(props: MarketplaceModalProps) {
             subject={pending.subject}
             flows={pending.flows}
             onTest={controller.testPluginApp}
-            onSignIn={controller.signInPluginApp}
+            onSignIn={(config) => pending.signIn?.() ?? controller.signInPluginApp(config)}
             onConnected={(config) => pending.settle(config)}
             onCancel={() => pending.settle(null)}
             onOpenUrl={controller.openPluginUrl}
             hostName={props.pluginHostName}
             signInHostName={props.pluginSignInRelay ? props.pluginHostName : undefined}
-            onCancelSignIn={controller.cancelSignIn}
-            onCopySignInLink={props.pluginHostName ? undefined : controller.copySignInLink()}
-            onPasteSignInAddress={props.pluginHostName ? undefined : controller.pasteSignInAddress()}
+            onCancelSignIn={pending.signIn ? () => undefined : controller.cancelSignIn}
+            onCopySignInLink={props.pluginHostName || pending.signIn ? undefined : controller.copySignInLink()}
+            onPasteSignInAddress={props.pluginHostName || pending.signIn ? undefined : controller.pasteSignInAddress()}
             signInExtra={
               <>
                 <Show when={controller.signInHostPage()} keyed>

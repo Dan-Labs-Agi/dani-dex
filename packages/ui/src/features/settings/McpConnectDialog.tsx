@@ -77,7 +77,7 @@ export function McpConnectDialog(props: McpConnectDialogProps) {
           onCancelSignIn={props.onCancelSignIn}
           onCopySignInLink={props.onCopySignInLink}
           onPasteSignInAddress={props.onPasteSignInAddress}
-          alternative={alternative()}
+          alternative={other() ? alternative() : undefined}
         />
         {props.signInExtra}
       </Match>
@@ -92,7 +92,7 @@ export function McpConnectDialog(props: McpConnectDialogProps) {
             onCancel={props.onCancel}
             onOpenUrl={props.onOpenUrl}
             hostName={props.hostName}
-            alternative={alternative()}
+            alternative={other() ? alternative() : undefined}
           />
         )}
       </Match>

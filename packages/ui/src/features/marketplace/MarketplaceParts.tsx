@@ -24,6 +24,7 @@ import { XTile } from "../settings/brand-marks";
 import { LogoTile } from "../settings/IntegrationLayout";
 import type { MarketplaceListing } from "./marketplace-listing";
 import type { MarketplaceApp, MarketplaceModel } from "./marketplace-model";
+import { darkLogos } from "./marketplace-view";
 
 export function DetailState(props: {
   status: "loading" | "loaded" | "failed";
@@ -123,8 +124,6 @@ export function SkillIcon(props: { url: string | null | undefined; onError?: (ur
     </Show>
   );
 }
-
-const darkLogos = () => document.documentElement.dataset.openbotColorScheme !== "light";
 
 export function AppMark(props: { app: MarketplaceApp }) {
   const [failed, setFailed] = createSignal<string | null>(null);

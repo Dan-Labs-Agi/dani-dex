@@ -1,5 +1,10 @@
 import { X_AGENT_LISTING_ID, X_EXTENSION_URL } from "@openbot/contracts/browser-extension-x";
-import { COMPOSIO_PLUGIN_SLUG, type ComposioApp, composioAppId } from "@openbot/contracts/composio-apps";
+import {
+  COMPOSIO_PLUGIN_SLUG,
+  type ComposioApp,
+  composioAppId,
+  composioLogoUrl,
+} from "@openbot/contracts/composio-apps";
 import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
 import type {
   AddedAgent,
@@ -20,6 +25,7 @@ import type {
   McpSignInAppState,
   McpSignInRelayPage,
   McpSignInState,
+  McpTestResult,
   SaveMcpSignInAppInput,
 } from "@openbot/contracts/ipc";
 import {
@@ -66,7 +72,7 @@ import type {
   SkillRead,
 } from "@openbot/ui/features/marketplace/marketplace-model";
 import { pluginNeedsMac, X_APP_ID } from "@openbot/ui/features/marketplace/marketplace-model";
-import { composioCategoryLabel, serverAddress } from "@openbot/ui/features/marketplace/marketplace-view";
+import { composioCategoryLabel, darkLogos, serverAddress } from "@openbot/ui/features/marketplace/marketplace-view";
 import type { McpConnectSubject } from "@openbot/ui/features/settings/McpConnectShell";
 import {
   currentPluginAppConfig,
@@ -81,6 +87,7 @@ import { errorReference } from "@openbot/user-errors";
 import { createEffect, createMemo, createSignal, createStore, onCleanup, untrack } from "solid-js";
 import { actionToast } from "../../action-toast";
 import { desktopAnalytics } from "../../analytics";
+import composioLogo from "../../assets/composio.svg";
 import { writeClipboardText } from "../../clipboard";
 import type { AgentSkillCalls } from "../../skills-port";
 import type { ConnectorRegistry } from "../connectors/connector-registry";
@@ -150,6 +157,7 @@ export interface MarketplaceControllerProps {
 interface PendingConnect {
   subject: McpConnectSubject;
   flows: readonly [McpConnectFlow, ...McpConnectFlow[]];
+  signIn?: () => Promise<McpTestResult>;
   settle: (config: McpServerConfig | null) => void;
 }
 
@@ -914,15 +922,34 @@ export function createMarketplaceController(
         ? true
         : await installPlugin(plugin);
     connectingNext = undefined;
-    const state = ready ? await run(() => composio.connect(app.slug)) : undefined;
+    const connected = ready && (await composioConnectStep(app, createPluginAppConfig(entry), composio));
     mark(key, false);
-    if (state === "opened") {
-      setNotice(t("marketplace.composio.finishInBrowser", { name: app.name }));
-      if (!(await composio.wait(app.slug).catch(() => false))) return false;
-    } else if (state !== "connected") return false;
-    setComposioConnected((current) => new Set([...current, app.slug]));
-    setNotice(t("marketplace.notice.appConnected", { name: app.name }));
-    return true;
+    if (connected) setNotice(t("marketplace.notice.appConnected", { name: app.name }));
+    return connected;
+  }
+  function composioConnectStep(
+    app: Extract<MarketplaceApp, { kind: "composio" }>,
+    config: McpServerConfig,
+    composio: NonNullable<MarketplaceCalls["composio"]>,
+  ): Promise<boolean> {
+    return new Promise((resolve) => {
+      setConnecting({
+        subject: { name: app.name, iconUrl: composioLogoUrl(app.slug, darkLogos()), config },
+        flows: [{ kind: "link", id: "link", label: "" }],
+        signIn: async () => {
+          const connected = (await composio.connect(app.slug)) === "connected" || (await composio.wait(app.slug));
+          if (connected) setComposioConnected((current) => new Set([...current, app.slug]));
+          return {
+            toolCount: 0,
+            error: connected ? null : t("marketplace.composio.notConnected", { name: app.name }),
+          };
+        },
+        settle: (answer) => {
+          setConnecting(null);
+          resolve(answer !== null);
+        },
+      });
+    });
   }
   const composioListings = createMemo((): MarketplaceApp[] => {
     const plugin = composioPlugin();
@@ -1122,7 +1149,12 @@ export function createMarketplaceController(
     if (!first) return startedApp(app, config);
     return new Promise((resolve) => {
       setConnecting({
-        subject: { name: app.name, iconUrl: app.iconUrl, config, next: connectingNext },
+        subject: {
+          name: app.name,
+          iconUrl: app.id === composioPlugin()?.apps[0]?.id ? composioLogo : app.iconUrl,
+          config,
+          next: connectingNext,
+        },
         flows: [first, ...rest],
         settle: (answer) => {
           if (answer === null) cancelSignIn();

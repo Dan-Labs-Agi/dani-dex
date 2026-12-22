@@ -141,6 +141,8 @@ export function matchesApp(app: MarketplaceApp, query: string): boolean {
   return !text || app.name.toLowerCase().includes(text) || app.tagline.toLowerCase().includes(text);
 }
 
+export const darkLogos = () => document.documentElement.dataset.openbotColorScheme !== "light";
+
 const appKey = (name: string) => name.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
 
 export function listedApps(apps: readonly MarketplaceApp[]): MarketplaceApp[] {
