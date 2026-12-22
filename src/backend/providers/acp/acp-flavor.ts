@@ -449,6 +449,7 @@ export const HERMES_ACP_FLAVOR: AcpFlavor = {
   mcpServerLimit: HERMES_MCP_SERVER_LIMIT,
   sessionProcessesBefore: HERMES_SESSION_MCP_SINCE,
   setsConfigOnlyOnChange: true,
+  messagePerId: true,
   resendsAnswer: true,
   subagentTools: ["delegate_task"],
   turnFailure: hermesTurnFailure,
