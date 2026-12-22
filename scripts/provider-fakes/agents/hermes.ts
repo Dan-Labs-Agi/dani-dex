@@ -11,7 +11,9 @@ import { type AcpParams, type AcpPeer, type AcpRequest, logCall, logEntry, serve
 //   FAKE_INPUTS     optional JSONL log of {text} per prompt, when FAKE_LOG is kept for tool results only.
 //   FAKE_CALL_MARK  a prompt holding this text and <<ARGS{"__tool": "...", ...}ARGS>> calls that tool on the
 //                   app's "openbot" MCP server and answers once the call returns.
-//   FAKE_HOLD_MARK  a prompt holding this text never answers (until cancelled).
+//   FAKE_HOLD_MARK  a prompt holding this text waits for cancellation or a scripted steer.
+//   FAKE_STEER_REPLY  answer a held prompt and its steer together.
+//   FAKE_BUSY_MARK  refuse a steer containing this text while the original prompt is held.
 //   FAKE_DEFAULT_TOOL  the tool to call when the ARGS carry no __tool.
 //   FAKE_REPLY_MS   reply delay in ms (default 20).
 if (process.argv.includes("--version")) {
@@ -44,6 +46,8 @@ const replyDelay = (): number => {
 const callMark = process.env.FAKE_CALL_MARK;
 // The wrapper script written by installFakeAgent keeps a newline in a mark as backslash and n.
 const holdMark = process.env.FAKE_HOLD_MARK?.replaceAll("\\n", "\n");
+const steerReply = process.env.FAKE_STEER_REPLY;
+const busyMark = process.env.FAKE_BUSY_MARK;
 const inputsLog = process.env.FAKE_INPUTS;
 const logFile = process.env.FAKE_LOG;
 const servers = new Map<string, Server[]>();
@@ -447,6 +451,7 @@ serveFakeAcpAgent(
           return;
         }
       }
+      const running = steerReply && held.get(sessionId);
       if (inputsLog) appendFileSync(inputsLog, `${JSON.stringify({ text: message, sessionId, turnId })}\n`);
       else if (!callMark || scriptedRepliesFile)
         logEntry({
@@ -456,7 +461,18 @@ serveFakeAcpAgent(
           text: message,
           raw: text,
           model: sessionModels.get(sessionId) ?? defaultModel,
+          ...(running ? { duringTurn: true } : {}),
         });
+      if (running) {
+        if (busyMark && message.includes(busyMark)) {
+          peer.fail(request, { code: -32603, message: "Session busy", data: { details: "session_busy" } });
+          return;
+        }
+        held.delete(sessionId);
+        peer.reply(running, { stopReason: "end_turn" });
+        finish(peer, request, sessionId, steerReply);
+        return;
+      }
       // Only the assignment holds a turn: the text before the channel JSON. Replayed chat and other sections never do.
       const assignment = (message.split('{"channel":')[0] ?? message).replace(/<<ARGS[\s\S]*?ARGS>>/gu, "");
       if (holdMark && assignment.includes(holdMark)) {

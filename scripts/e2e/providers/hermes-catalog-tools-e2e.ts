@@ -197,14 +197,12 @@ try {
     );
   const describedTools = Object.entries(described.tools);
   assert.equal(describedTools.length, 3, "Hermes describes each tool.");
-  const workflow = describedTools.find(([name]) => name.endsWith("__edit_workflow"))?.[1];
-  assert.match(
-    workflow?.parameters.description ?? "",
-    /Read a workflow before a change/,
-    "Describe gives the guidance.",
-  );
-  const message = describedTools.find(([name]) => name.endsWith("__send_message"))?.[1];
-  assert.match(message?.parameters.description ?? "", /Choose recipients/, "A direct tool gives its guidance too.");
+  for (const name of ["edit_workflow", "send_message"]) {
+    const expected = tools.openbot?.find((tool) => tool.name === name)?.inputSchema.description;
+    assert.ok(typeof expected === "string" && expected.trim(), `${name} has guidance on the MCP server.`);
+    const describedTool = describedTools.find(([key]) => key.endsWith(`__${name}`))?.[1];
+    assert.equal(describedTool?.parameters.description, expected, `Hermes preserves all ${name} guidance.`);
+  }
 
   const [fullName, fullArguments, fullError] = hermes.calls.full;
   assert.equal(fullError, null, "Hermes tool_call accepts the full name.");
