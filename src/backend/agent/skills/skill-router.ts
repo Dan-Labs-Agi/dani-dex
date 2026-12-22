@@ -139,6 +139,8 @@ function asksAboutItself(prompt: string): boolean {
 }
 
 const SKILL_CREATOR_SLUG = "openbot-skill-creator";
+const SKILL_CREATOR_STEPS =
+  " A skill is a new workspace folder with a SKILL.md file (frontmatter with name and description, then the steps). Write that file, then call the create_skill tool with the folder path. The skill exists only after create_skill returns an ID, so do not report it as saved before that. A script is not a skill.";
 const CREATES_SKILL =
   /\b(?:create|make|save|write|build|turn|draft)\b[^.?!\n]{0,80}\b(?:an?|new|reusable) skill(?=\s*(?:[.,:;!?]|$|(?:that|from|for|called|named|to|which|and|so|with)\b))/iu;
 
@@ -259,9 +261,10 @@ export function routeSkill(index: RouterIndex, prompt: string, options: RouterOp
 export function routedSkillLine(candidate: RouterCandidate): string {
   const { slug, location } = candidate.skill;
   const matched = candidate.matched.join(", ");
+  const steps = slug === SKILL_CREATOR_SLUG ? SKILL_CREATOR_STEPS : "";
   if (!location) {
-    return `Skill router: use the "${slug}" skill for this request (matched: ${matched}). Read its SKILL.md first and do not change its files, then answer the user's request directly without acknowledging this note.`;
+    return `Skill router: use the "${slug}" skill for this request (matched: ${matched}). Read its SKILL.md first and do not change its files.${steps} Then answer the user's request directly without acknowledging this note.`;
   }
   const file = /SKILL\.md$/i.test(location) ? location : `${location.replace(/[\\/]+$/, "")}/SKILL.md`;
-  return `Skill router: use the "${slug}" skill for this request (matched: ${matched}). Load it with skill_view when your skill list has it, else read ${file} with the file-read tool. Do not change the files of this skill. Then answer the user's request directly without acknowledging this note.`;
+  return `Skill router: use the "${slug}" skill for this request (matched: ${matched}). Load it with skill_view when your skill list has it, else read ${file} with the file-read tool. Do not change the files of this skill.${steps} Then answer the user's request directly without acknowledging this note.`;
 }
