@@ -149,6 +149,7 @@ import {
   agentBrowserProfile,
   agentNewChatAllowed,
   agentTaskLimit,
+  appConnectionsItemType,
   type BusyMessageMode,
   browserHttpSignInPrompts,
   COMPUTER_USE_MCP_SERVER_NAME,
@@ -4954,7 +4955,12 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
     this.#conversation.emitReplacedMessage(snapshot, messageId, "operator.card-settled");
   }
 
-  postOperatorNote(origin: OperatorChatOrigin, text: string, card?: ConversationUiBlock | null): OperatorPost | null {
+  postOperatorNote(
+    origin: OperatorChatOrigin,
+    text: string,
+    card?: ConversationUiBlock | null,
+    connect?: readonly string[],
+  ): OperatorPost | null {
     const agent = this.#store.get(origin.agentId);
     if (!agent) return null;
     const threadId = origin.taskId ? this.#tasks.threadId(origin.taskId) : null;
@@ -4967,6 +4973,7 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
       createdAt: new Date().toISOString(),
       text,
       ...(card ? { uiBlock: card } : {}),
+      ...(connect?.length ? { itemType: appConnectionsItemType(connect) } : {}),
     };
     if (threadId) this.#appendSideThreadSystemMessage(agent.id, threadId, message, "operator.reported");
     else {

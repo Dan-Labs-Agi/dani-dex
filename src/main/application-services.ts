@@ -2020,7 +2020,7 @@ export async function createApplicationServices({
       appName: (tool) => composioApps.appName(tool),
     },
     mode: (agentId) => approvalAutomation.mode(agentId),
-    post: (origin, text, card) => service.postOperatorNote(origin, text, card),
+    post: (origin, text, card, connect) => service.postOperatorNote(origin, text, card, connect),
     settleCard: (origin, messageId, state) => service.settleOperatorCard(origin, messageId, state),
     notify: forwardOperatorNotice,
     keepAwake: (on) => {

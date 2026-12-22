@@ -90,7 +90,12 @@ export interface OperatorServiceOptions {
     readonly appName: (tool: string) => string;
   };
   readonly mode: (agentId: string) => AgentMode;
-  readonly post: (origin: OperatorChatOrigin, text: string, card?: ConversationUiBlock | null) => OperatorPost | null;
+  readonly post: (
+    origin: OperatorChatOrigin,
+    text: string,
+    card?: ConversationUiBlock | null,
+    connect?: readonly string[],
+  ) => OperatorPost | null;
   readonly settleCard: (origin: OperatorChatOrigin, messageId: string, state: UiBlockState) => void;
   readonly notify: (notice: OperatorNotice) => void;
   readonly keepAwake: (on: boolean) => void;
@@ -360,11 +365,12 @@ export async function startOperatorService(options: OperatorServiceOptions): Pro
     text: string,
     notice?: OperatorNotice["kind"],
     card?: ConversationUiBlock | null,
+    connect?: readonly string[],
   ): OperatorPost | null {
     const origin = chatState.get().origins[String(goalId)];
     if (!origin) return null;
     try {
-      const posted = options.post(origin, text, card);
+      const posted = options.post(origin, text, card, connect);
       if (!posted) return null;
       if (origin.taskId !== null && posted.threadId === null)
         void updateState((state) => ({
@@ -414,6 +420,8 @@ export async function startOperatorService(options: OperatorServiceOptions): Pro
       const ask = event.kind === "question" || event.kind === "approval" ? event : null;
       if (ask && waiting.has(ask.goalId)) continue;
       const card = operatorApprovalBlock(event);
+      if (event.kind === "question" && event.connect.length > 0)
+        postToGoal(event.goalId, sourceText("status.agent.appConnections"), undefined, null, event.connect);
       const post = postToGoal(event.goalId, operatorEventText(event), ask?.kind, card);
       if (!post) continue;
       posted.push(event.key);

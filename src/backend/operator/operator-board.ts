@@ -21,7 +21,7 @@ export interface OperatorGoal {
 
 export type OperatorEvent =
   | { key: string; kind: "sent"; goalId: number; send: OperatorSend }
-  | { key: string; kind: "question"; goalId: number; id: number; text: string }
+  | { key: string; kind: "question"; goalId: number; id: number; text: string; connect: string[] }
   | { key: string; kind: "approval"; goalId: number; id: number; send: OperatorSend }
   | { key: string; kind: "finished"; goalId: number; text: string; status: string; answer: string };
 
@@ -76,6 +76,15 @@ function actionOf(args: SQLOutputValue | undefined, appName: AppName): OperatorS
   };
 }
 
+function appSlugs(value: SQLOutputValue | undefined): string[] {
+  try {
+    const parsed = isString(value) ? JSON.parse(value) : null;
+    return Array.isArray(parsed) ? parsed.filter(isString) : [];
+  } catch {
+    return [];
+  }
+}
+
 function goalAnswer(evidence: SQLOutputValue | undefined): string {
   try {
     const parsed = isString(evidence) ? JSON.parse(evidence) : null;
@@ -118,7 +127,8 @@ export function readOperatorBoard(
       send: actionOf(row.args, appName),
     }));
     const questions: OperatorEvent[] = all(
-      `SELECT n.id, n.goal_id, n.text FROM notification n JOIN goal g ON g.id = n.goal_id
+      `SELECT n.id, n.goal_id, n.text, m.value AS connect FROM notification n
+       LEFT JOIN meta m ON m.key = 'connect:' || n.id JOIN goal g ON g.id = n.goal_id
        WHERE n.task_id = ? AND n.kind != 'system' AND n.reply IS NULL AND g.status = 'open' AND n.goal_id IN (${ids})
        ORDER BY n.id`,
       OPERATOR_TASK,
@@ -129,6 +139,7 @@ export function readOperatorBoard(
       goalId: number(row.goal_id),
       id: number(row.id),
       text: text(row.text),
+      connect: appSlugs(row.connect),
     }));
     const approvals: OperatorEvent[] = all(
       `SELECT id, goal_id, args FROM approval

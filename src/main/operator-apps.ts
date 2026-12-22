@@ -147,6 +147,7 @@ export class OperatorApps {
       const app = isString(schema.toolkit) ? schema.toolkit.toLowerCase() : "";
       tools.push({
         tool: slug,
+        app,
         connected: connected.has(app),
         only_reads: appActionReads(slug, record(schema.input_schema.properties)) && !this.#paid.has(slug),
         ...(this.#paid.has(slug) ? { costs_the_owner_money: true } : {}),
