@@ -18,8 +18,7 @@ const MAX_SEARCH_TEXT = 14_000;
 const MAX_SCHEMAS = 8;
 const MAX_TIPS = 5;
 const EMAIL = /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/gu;
-const MAYBE_DONE =
-  /time[d-]?\s*out|temporar|unavailable|fatal|internal|network|socket|reset|gateway|\b(?:408|50[0-9])\b/iu;
+const MAYBE_DONE = /time[d-]?\s*out|temporar|unavailable|fatal|internal|connection reset|gateway|\b(?:408|50[0-9])\b/iu;
 const NOT_SIGNED_IN =
   "The owner is not signed in to Composio. Use notify to ask them to connect an app on the Apps page of Dani Dex.";
 
@@ -55,7 +54,7 @@ export class OperatorApps {
       isDynamicRecord(request.arguments) &&
       isNumber(request.goal_id)
     ) {
-      const reads = appActionReads(request.tool) && !this.#paid.has(request.tool);
+      const reads = appActionReads(request.tool, request.arguments) && !this.#paid.has(request.tool);
       if (request.read_only !== false && !reads)
         return { status: "write", mode: this.#options.mode(request.goal_id), me: [...this.#me] };
       return this.#execute(request.tool, request.arguments);
@@ -115,10 +114,15 @@ export class OperatorApps {
   }
 
   async #search(need: string): Promise<OperatorAppAnswer> {
-    const outcome = await this.#options.call("COMPOSIO_SEARCH_TOOLS", {
-      queries: [{ use_case: need }],
-      session: this.#session ? { id: this.#session } : { generate_id: true },
-    });
+    const find = () =>
+      this.#options.call("COMPOSIO_SEARCH_TOOLS", {
+        queries: [{ use_case: need }],
+        session: this.#session ? { id: this.#session } : { generate_id: true },
+      });
+    const first = await find();
+    const again = this.#session !== null && !foundTools(first);
+    if (again) this.#session = null;
+    const outcome = again ? await find() : first;
     if (!outcome) return { status: "refused", error: NOT_SIGNED_IN };
     if ("error" in outcome) return { status: "unreachable", error: outcome.error };
     const data = record(composioAnswer(outcome.result)?.data);
@@ -144,7 +148,7 @@ export class OperatorApps {
       tools.push({
         tool: slug,
         connected: connected.has(app),
-        only_reads: appActionReads(slug) && !this.#paid.has(slug),
+        only_reads: appActionReads(slug, record(schema.input_schema.properties)) && !this.#paid.has(slug),
         ...(this.#paid.has(slug) ? { costs_the_owner_money: true } : {}),
         does: schema.description,
         inputs: plainSchema(schema.input_schema),
@@ -190,16 +194,30 @@ export function readExecution(result: unknown): OperatorAppAnswer {
   const [entry] = records(record(answer.data).results);
   if (!entry) return failed(answer.error, answer.successful === false);
   const response = record(entry.response);
-  if (entry.error || response.successful === false || response.error)
-    return failed(entry.error || response.error || response.data, true);
+  if (entry.error || response.successful === false || response.error) {
+    const reason = entry.error || response.error || response.data;
+    const code = record(response.data).status_code;
+    if (isNumber(code) && code >= 400 && code < 500 && code !== 408)
+      return { status: "refused", error: `HTTP ${code}: ${reasonText(reason)}` };
+    return failed(reason, true);
+  }
   if (!isDynamicRecord(entry.response))
     return { status: "unknown", error: "The app gave an answer that is not readable." };
   return { status: "ok", data: response.data ?? response };
 }
 
 function failed(reason: unknown, certain: boolean): OperatorAppAnswer {
-  const error = (isString(reason) ? reason : JSON.stringify(reason ?? "No reason given.")).slice(0, 600);
+  const error = reasonText(reason);
   return { status: certain && !MAYBE_DONE.test(error) ? "refused" : "unknown", error };
+}
+
+function reasonText(reason: unknown): string {
+  return (isString(reason) ? reason : JSON.stringify(reason ?? "No reason given.")).slice(0, 600);
+}
+
+function foundTools(outcome: AppToolOutcome | null): boolean {
+  if (!outcome || "error" in outcome) return false;
+  return records(record(composioAnswer(outcome.result)?.data).results).length > 0;
 }
 
 function plainSchema(schema: DynamicRecord): DynamicRecord {

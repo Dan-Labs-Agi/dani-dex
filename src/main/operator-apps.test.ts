@@ -14,6 +14,9 @@ describe("readExecution", () => {
     expect(readExecution(executed({ response: { successful: false, error: "Invalid input" } })).status).toBe("refused");
     expect(readExecution(executed({ error: "The request timed out" })).status).toBe("unknown");
     expect(readExecution(executed({ error: "HTTP 502" })).status).toBe("unknown");
+    expect(
+      readExecution(executed({ error: "internal: no such user", response: { data: { status_code: 404 } } })).status,
+    ).toBe("refused");
     expect(readExecution(executed({})).status).toBe("unknown");
     expect(readExecution(text({ successful: true })).status).toBe("unknown");
     expect(readExecution({ content: [{ type: "text", text: "hello" }] }).status).toBe("unknown");
@@ -52,8 +55,11 @@ describe("OperatorApps", () => {
   };
 
   it("runs a change only when the broker says so, and never a tool of Composio itself", async () => {
-    const { calls, call } = rig();
+    const { apps, calls, call } = rig();
     expect(await call("SLACK_SEND_MESSAGE", true)).toEqual({ status: "write", mode: "ask", me: [] });
+    expect(
+      (await apps.answer({ op: "call", goal_id: 1, tool: "DB_QUERY", arguments: { sql: "drop table x" } })).status,
+    ).toBe("write");
     expect((await call("COMPOSIO_REMOTE_BASH_TOOL", false)).status).toBe("refused");
     expect(calls).toEqual([]);
     expect((await call("SLACK_SEND_MESSAGE", false)).status).toBe("unknown");

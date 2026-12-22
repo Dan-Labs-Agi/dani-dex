@@ -127,6 +127,8 @@ const CHANGE_WORDS = new Set(
   ),
 );
 
+const PROGRAM_INPUT = /^(?:sql\w*|\w*_sql|code|command|script|statements?|mutation)$/iu;
+
 const PLAIN_READ_COMMAND =
   /^\s*(?:ls|pwd|cat|head|tail|wc|grep|git\s+(?:status|log|diff|show))(?:\s[^;&|<>`$\n\r\\]*)?$/u;
 const RISKY_COMMAND =
@@ -240,7 +242,7 @@ function readsOnly(tool: string, args: DynamicRecord): boolean {
   if (meta === COMPOSIO_CONNECTIONS) return connectionActions(args).every((entry) => entry === "list");
   if (meta !== COMPOSIO_EXECUTE || !Array.isArray(args.tools) || args.tools.length === 0) return false;
   return args.tools.every(
-    (call) => isDynamicRecord(call) && isString(call.tool_slug) && appActionReads(call.tool_slug),
+    (call) => isDynamicRecord(call) && isString(call.tool_slug) && appActionReads(call.tool_slug, call.arguments),
   );
 }
 
@@ -268,8 +270,9 @@ function namesRead(name: string, skip: number): boolean {
   return words.some((word) => READ_WORDS.has(word)) && !words.some((word) => CHANGE_WORDS.has(word));
 }
 
-export function appActionReads(tool: string): boolean {
-  return namesRead(tool.toLowerCase(), 1);
+export function appActionReads(tool: string, input: unknown): boolean {
+  const names = isDynamicRecord(input) ? Object.keys(input) : [];
+  return namesRead(tool.toLowerCase(), 1) && !names.some((name) => PROGRAM_INPUT.test(name));
 }
 
 function appTool(tool: string): boolean {

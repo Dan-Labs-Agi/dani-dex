@@ -263,7 +263,7 @@ export const messages = defineMessages("status.agent", {
   "status.agent.operatorReplied": "Autopilot has your answer for job #{id}. It continues now.",
   "status.agent.operatorNotSent": "Not done: {reason}",
   "status.agent.operatorUnconfirmed":
-    "Autopilot cannot confirm that the action for job #{id} happened. Look in {app} before you try again.",
+    "It is not clear if the action for job #{id} happened. Autopilot looks in {app} in a few minutes and then continues.",
   "status.agent.operatorSignIn": "Sign in to Dani to use Autopilot.",
   "status.agent.operatorResetDone": "Autopilot is reset and starts again now.",
   "status.agent.operatorResetFirst": "Type /autopilot first to see why Autopilot stopped. Then type /autopilot reset.",

@@ -25,7 +25,7 @@ import { HERMES_SHARED_ROOT_ENV, hermesSharedRoot } from "../process/process-con
 import { processStreams } from "../providers/acp/acp-agent-check";
 import { failureText } from "../providers/acp/acp-request-failures";
 
-const BROKER_TOOLS = ["find_tools", "finish_goal", "notify", "save_progress", "use_app"] as const;
+const BROKER_TOOLS = ["find_tools", "finish_goal", "notify", "save_progress", "settle_action", "use_app"] as const;
 
 export const BROKER_TOOL_PATTERN = `mcp__editor_broker_[0-9a-f]+__(?:${BROKER_TOOLS.join("|")})`;
 const BROKER_TOOL = new RegExp(`^${BROKER_TOOL_PATTERN}$`, "u");
@@ -197,11 +197,13 @@ export function briefContext(brief: BrokerBrief, now: Date): string {
     "5. If an app is not connected (connected is false), use notify: ask the owner to connect it on the Apps page " +
       "and to reply when it is done.",
     "6. invalid means the call was wrong: correct it. failed means nothing changed: do what its message says. " +
-      "unverified means the owner must look: do not repeat it. stopped means end the run.",
-    "7. On a long goal, use save_progress after each important step. When a goal has to wait for a reply, an event " +
+      "unverified means it is not known yet: leave that goal. stopped means end the run.",
+    "7. NOT CONFIRMED means an action may have happened. First look in that app with a tool that reads. Then call " +
+      "settle_action. Only do it again if it did not happen.",
+    "8. On a long goal, use save_progress after each important step. When a goal has to wait for a reply, an event " +
       "or a time, use save_progress with wait_minutes, but never to wait for the owner. A goal that repeats stays open: save_progress until next time.",
-    "8. Check the result of an important change with a read when a tool for it exists.",
-    "9. When everything the goal asks for has happened, call finish_goal with a short, exact report: what you did, " +
+    "9. Check the result of an important change with a read when a tool for it exists.",
+    "10. When everything the goal asks for has happened, call finish_goal with a short, exact report: what you did, " +
       "where, with links. Say what you could not do. Report only what a tool result shows.",
   );
   return lines.join("\n");
