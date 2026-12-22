@@ -106,7 +106,7 @@
     "If a routine finds nothing worth reporting, say nothing."
   ],
   "inputs": [],
-  "firstBrief": "Start the Life admin crew. The chief posts today's list, the inbox reports only what needs a decision, and the ledger posts the week's position.",
+  "firstBrief": "Hello, Life admin crew. Chief: tell me in a few lines what each of you does for me, then ask me what is on my mind this week. Do not create files yet.",
   "provenance": {
     "source": "Starter team 'Life admin crew' in packages/contracts/src/team-templates.ts",
     "proven": "The role set, names, titles and colours are the shipped starter crew from packages/contracts/src/team-templates.ts. The skills, handoffs and cadences are written for this blueprint."
