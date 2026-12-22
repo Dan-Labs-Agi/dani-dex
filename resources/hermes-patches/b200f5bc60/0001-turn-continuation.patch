@@ -132,6 +132,49 @@ index dc47cd7218..d05c2c4944 100644
  # Re-prompt for finish_reason="tool_calls" with empty tool_calls (an interrupt mid-retry can persist it).
  _DROPPED_TOOLCALL_NUDGE_CONTENT = (
      "Your previous turn indicated a tool call but none was included. Do not narrate a plan or "
+diff --git a/agent/tool_executor.py b/agent/tool_executor.py
+index 962ce4df09..875a9394ee 100644
+--- a/agent/tool_executor.py
++++ b/agent/tool_executor.py
+@@ -15,6 +15,7 @@ from pathlib import Path
+ import logging
+ import os
+ import random
++import re
+ import threading
+ import time
+ from dataclasses import dataclass
+@@ -386,6 +387,22 @@ def _canonical_tool_name(function_name: str) -> str:
+     return _lta.get(function_name, function_name)
+ 
+ 
++def _with_exact_tool_names(function_args: dict, scoped_names: frozenset) -> dict:
++    """Turn ``<server>.<tool>`` in ``calls`` into the one matching name in the session's scope."""
++    from tools.tool_search import normalize_tool_call_entries
++
++    entries, err = normalize_tool_call_entries(function_args)
++    if err:
++        return function_args
++    for entry in entries:
++        server, dot, tool = entry["name"].partition(".")
++        pattern = re.compile(rf"mcp__(?:editor_)?{re.escape(server)}(?:_[0-9a-f]+)?__{re.escape(tool)}")
++        found = [name for name in scoped_names if pattern.fullmatch(name)] if dot else []
++        if len(found) == 1:
++            entry["name"] = found[0]
++    return {"calls": entries}
++
++
+ def _unwrap_tool_search_call(
+     agent, function_name: str, function_args: dict, *, flatten_probe: bool = False
+ ) -> tuple[str, dict, Optional[str]]:
+@@ -404,6 +421,7 @@ def _unwrap_tool_search_call(
+         from tools import tool_search as _ts
+         if function_name != _ts.TOOL_CALL_NAME:
+             return function_name, function_args, None
++        function_args = _with_exact_tool_names(function_args, _tool_search_scoped_names(agent))
+         underlying, underlying_args, err = _ts.resolve_underlying_call(function_args)
+         if err or not underlying:
+             return function_name, function_args, None
 diff --git a/agent/turn_final_response.py b/agent/turn_final_response.py
 index 39d1e735ad..6d646b8060 100644
 --- a/agent/turn_final_response.py
@@ -214,10 +257,10 @@ index 39d1e735ad..6d646b8060 100644
          })
 diff --git a/tests/test_zero_tool_continuation.py b/tests/test_zero_tool_continuation.py
 new file mode 100644
-index 0000000000..e8e2751dd4
+index 0000000000..9dab98d17e
 --- /dev/null
 +++ b/tests/test_zero_tool_continuation.py
-@@ -0,0 +1,104 @@
+@@ -0,0 +1,113 @@
 +"""Regressions for text-only turn continuation (stall guard + zero-tool continuation).
 +
 +Both directions matter: a work request that only promises must continue into the work, and a plain
@@ -307,6 +350,15 @@ index 0000000000..e8e2751dd4
 +
 +def test_a_json_verdict_ends_the_turn():
 +    assert not continues("You check whether an agent finished the request.", '{"verdict":"done"}')
++
++
++def test_a_dotted_tool_name_becomes_the_name_in_scope():
++    from agent.tool_executor import _with_exact_tool_names
++    scope = frozenset({"mcp__editor_openbot_d5ac2dbf__channel_result", "mcp__other__channel_result"})
++    calls = {"calls": [{"name": "openbot.channel_result", "arguments": {"text": "hi"}}]}
++    assert _with_exact_tool_names(calls, scope)["calls"][0] == {
++        "name": "mcp__editor_openbot_d5ac2dbf__channel_result", "arguments": {"text": "hi"}}
++    assert _with_exact_tool_names(calls, frozenset())["calls"][0]["name"] == "openbot.channel_result"
 +
 +
 +def test_gate_reads_the_persons_text_not_the_wrapper():
