@@ -90,7 +90,6 @@ export const messages = {
   "onboarding.choice.launchTeam": "{team} を起動",
   "onboarding.choice.launchNote": "追加設定なしで無料モデルから開始します。モデルはいつでも切り替えられます。",
   "onboarding.team.label": "スターターエージェントチーム",
-  "onboarding.team.choose": "スターターチームを選択",
   "onboarding.profile.label": "Googleアカウントのプロフィール",
   "onboarding.profile.nameLabel": "お名前",
   "onboarding.profile.namePlaceholder": "名前を入力",

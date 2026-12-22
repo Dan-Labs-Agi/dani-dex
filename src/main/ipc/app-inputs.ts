@@ -99,6 +99,7 @@ import {
   MAC_AUTOMATION_TARGETS,
   QUIT_GUARDS,
   RENDERER_TIMING_LIMITS,
+  UPDATE_TRACKS,
 } from "@openbot/contracts/ipc";
 import { isReferralCode } from "@openbot/contracts/referral";
 import {
@@ -333,8 +334,15 @@ export function parseAppBehaviorPreferenceChange(input: unknown): AppBehaviorPre
   return change;
 }
 
+const UPDATE_SWITCHES = ["autoDownload", "allowRemoteUpdates", "autoInstall"] as const;
+
 export function parseUpdatePreference(input: unknown): UpdatePreferenceChange {
-  return parseSwitches(input, ["autoDownload", "allowRemoteUpdates", "autoInstall"], "Update preference is required.");
+  const message = "Update preference is required.";
+  if (!isDynamicRecord(input)) throw new Error(message);
+  if (input.track === undefined) return parseSwitches(input, UPDATE_SWITCHES, message);
+  if (!isOneOf(UPDATE_TRACKS, input.track)) throw new Error(message);
+  const hasSwitch = UPDATE_SWITCHES.some((key) => input[key] !== undefined);
+  return { ...(hasSwitch ? parseSwitches(input, UPDATE_SWITCHES, message) : {}), track: input.track };
 }
 
 export function parseHostUpdateSettings(input: unknown): HostUpdateSettingsChange {

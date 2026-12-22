@@ -84,7 +84,6 @@ export const messages = {
   "onboarding.choice.launchTeam": "{team} 시작",
   "onboarding.choice.launchNote": "추가 설정 없이 무료 모델로 시작합니다. 언제든 모델을 바꿀 수 있습니다.",
   "onboarding.team.label": "스타터 에이전트 팀",
-  "onboarding.team.choose": "스타터 팀 선택",
   "onboarding.profile.label": "Google 계정 프로필",
   "onboarding.profile.nameLabel": "이름",
   "onboarding.profile.namePlaceholder": "이름을 입력하세요",

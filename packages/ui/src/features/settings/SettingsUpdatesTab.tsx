@@ -1,3 +1,4 @@
+import { UPDATE_TRACKS, type UpdateTrack } from "@openbot/contracts/ipc";
 import type { AppTextKey } from "@openbot/i18n";
 import {
   Alert,
@@ -30,12 +31,10 @@ import { restartReasonKey } from "../updates/restart-reasons";
 import type { GeneralSettingsValue } from "./app-settings";
 import type { SettingsUpdatesStore } from "./stores/updates-store";
 
-type UpdateTrack = "Stable";
-const updateTrackOptions: UpdateTrack[] = ["Stable"];
-const UPDATE_TRACK_LABELS = { Stable: "settings.updates.track.stable" } as const satisfies Record<
-  UpdateTrack,
-  AppTextKey
->;
+const UPDATE_TRACK_LABELS = {
+  stable: "settings.updates.track.stable",
+  beta: "settings.updates.track.beta",
+} as const satisfies Record<UpdateTrack, AppTextKey>;
 
 interface SettingsUpdatesTabProps {
   store: SettingsUpdatesStore;
@@ -166,9 +165,9 @@ export function SettingsUpdatesTab(props: SettingsUpdatesTabProps) {
           <ItemActions>
             <Select<UpdateTrack>
               class="settings-modal-select"
-              options={updateTrackOptions}
-              value="Stable"
-              onChange={() => undefined}
+              options={[...UPDATE_TRACKS]}
+              value={props.value.updateTrack}
+              onChange={(track) => track && props.onUpdateSetting("updateTrack", track)}
               placement="bottom-end"
               itemComponent={(selectProps) => (
                 <SelectItem item={selectProps.item}>{t(UPDATE_TRACK_LABELS[selectProps.item.rawValue])}</SelectItem>
@@ -185,7 +184,13 @@ export function SettingsUpdatesTab(props: SettingsUpdatesTabProps) {
           <ItemContent>
             <ItemTitle>{t("settings.updates.version", { version: props.store.installedVersion() })}</ItemTitle>
             <Show when={!managed()}>
-              <ItemDescription>{t("settings.updates.followsStable")}</ItemDescription>
+              <ItemDescription>
+                {t(
+                  props.value.updateTrack === "beta"
+                    ? "settings.updates.followsBeta"
+                    : "settings.updates.followsStable",
+                )}
+              </ItemDescription>
             </Show>
             <ItemDescription class={props.store.messageClass()}>{props.store.message()}</ItemDescription>
           </ItemContent>

@@ -68,7 +68,7 @@ import {
 import { followAppearance, followWindowGlass, glassWindowOptions, windowBackgroundColor } from "./window-appearance";
 import { followWindowButtonSide, WINDOW_BUTTON_INSET } from "./window-buttons";
 
-const MAIN_WINDOW_DARK_BACKGROUND = "#0b0d0e";
+const MAIN_WINDOW_DARK_BACKGROUND = "#000000";
 const logger = createOpenBotLogger("main-window");
 
 const FIRST_LOAD_ATTEMPTS = 3;

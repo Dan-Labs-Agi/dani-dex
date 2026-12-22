@@ -84,7 +84,6 @@ export const messages = {
   "onboarding.choice.launchTeam": "تشغيل {team}",
   "onboarding.choice.launchNote": "يبدأ بنماذج مجانية دون إعداد إضافي. يمكنك تغيير النماذج في أي وقت.",
   "onboarding.team.label": "فريق الوكلاء المبدئي",
-  "onboarding.team.choose": "اختر فريق بداية",
   "onboarding.profile.label": "ملف حساب Google الخاص بك",
   "onboarding.profile.nameLabel": "اسمك",
   "onboarding.profile.namePlaceholder": "أدخل اسمك",

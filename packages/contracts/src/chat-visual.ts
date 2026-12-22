@@ -136,13 +136,13 @@ export type ChatVisualAppearance = "dark" | "light";
 
 const APP_THEMES: Record<ChatVisualAppearance, ChatVisualTheme> = {
   dark: {
-    "--background": "#1a1a1a",
+    "--background": "#000000",
     "--foreground": "#ffffff",
-    "--muted-foreground": "#979797",
-    "--muted": "#212121",
-    "--card": "#212121",
+    "--muted-foreground": "#e6e6e6",
+    "--muted": "#101010",
+    "--card": "#101010",
     "--card-foreground": "#ffffff",
-    "--border": "rgba(255, 255, 255, 0.045)",
+    "--border": "rgba(255, 255, 255, 0.12)",
     "--accent": "#42a0ff",
     "--destructive": "#ff6069",
     "--success": "#31cf76",

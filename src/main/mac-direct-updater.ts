@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { EventEmitter } from "node:events";
 import { createWriteStream } from "node:fs";
 import { chmod, mkdir, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { homedir, hostname, tmpdir } from "node:os";
 import { join } from "node:path";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
@@ -26,6 +26,7 @@ interface MacFeedEntry {
 interface MacFeed {
   readonly version: string;
   readonly files: readonly MacFeedEntry[];
+  readonly stagingPercentage?: number;
 }
 
 function parseMacFeed(text: string): MacFeed | null {
@@ -38,7 +39,8 @@ function parseMacFeed(text: string): MacFeed | null {
     const size = Number(/size:\s*(\d+)/u.exec(block)?.[1] ?? 0);
     if (url && sha512) files.push({ url, sha512, size });
   }
-  return { version, files };
+  const staging = /^stagingPercentage:\s*(\d+)\s*$/mu.exec(text)?.[1];
+  return { version, files, ...(staging === undefined ? {} : { stagingPercentage: Number(staging) }) };
 }
 
 function pickMacZip(feed: MacFeed, arch: string): MacFeedEntry | null {
@@ -72,6 +74,11 @@ fi
 /usr/bin/open "$DEST"
 `;
 
+function rolloutPosition(version: string): number {
+  const digest = createHash("sha256").update(`${hostname()}\n${homedir()}\n${version}`).digest();
+  return (digest.readUInt32BE(0) / 2 ** 32) * 100;
+}
+
 export interface MacDirectUpdaterOptions {
   readonly currentVersion: string;
   readonly bundlePath: string;
@@ -103,7 +110,8 @@ export function createMacDirectUpdater(options: MacDirectUpdaterOptions): Update
     };
   };
 
-  const info = (version: string): UpdateInfo => ({
+  const info = (version: string, stagingPercentage?: number): UpdateInfo => ({
+    ...(stagingPercentage === undefined ? {} : { stagingPercentage }),
     version,
     files: [],
     path: "",
@@ -115,16 +123,26 @@ export function createMacDirectUpdater(options: MacDirectUpdaterOptions): Update
     allowPrerelease: false,
     autoDownload: false,
     autoInstallOnAppQuit: false,
+    channel: "latest",
+    isUserWithinRollout: ({ version, stagingPercentage }) =>
+      stagingPercentage === undefined || rolloutPosition(version) < stagingPercentage,
     // biome-ignore lint/suspicious/noExplicitAny: EventEmitter listeners take any arguments, and the adapter's overloads narrow them
     on: (event: string, listener: (...args: any[]) => void) => emitter.on(event, listener),
     async checkForUpdates(): Promise<UpdateCheckOutcome | null> {
       emitter.emit("checking-for-update");
       try {
-        const response = await doFetch(new URL("latest-mac.yml", options.feedBase), { cache: "no-store" });
+        const response = await doFetch(new URL(`${adapter.channel ?? "latest"}-mac.yml`, options.feedBase), {
+          cache: "no-store",
+        });
         if (!response.ok) throw new Error(`The update feed answered ${response.status}.`);
         const feed = parseMacFeed(await response.text());
         const entry = feed ? pickMacZip(feed, options.arch) : null;
-        if (!feed || !entry || !isNewerRelease(feed.version, options.currentVersion)) {
+        if (
+          !feed ||
+          !entry ||
+          !isNewerRelease(feed.version, options.currentVersion) ||
+          !(await adapter.isUserWithinRollout?.(info(feed.version, feed.stagingPercentage)))
+        ) {
           emitter.emit("update-not-available", info(feed?.version ?? options.currentVersion));
           return {
             isUpdateAvailable: false,

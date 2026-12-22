@@ -63,6 +63,8 @@ function isCloudModel(model: string | undefined): boolean {
 const MAX_TURNS = 20;
 const MAX_TURN_CHARS = 4_000;
 const MAX_TOTAL_CHARS = 8_000;
+const TRIMMED_HEAD_CHARS = 1_000;
+const TRIMMED_MARK = "\n[…]\n";
 /**
  * The hosted route takes at most 100 tools in one request, each in OpenAI shape
  * {type:function,function:{name,parameters}}. That is measured, not guessed: a
@@ -191,8 +193,14 @@ function trim(text: string): string {
   return text.length > MAX_TURN_CHARS ? text.slice(0, MAX_TURN_CHARS) : text;
 }
 
-function turnContent(value: unknown): HostedContent {
-  if (!Array.isArray(value)) return trim(textOf(value));
+function trimMiddle(text: string): string {
+  if (text.length <= MAX_TURN_CHARS) return text;
+  const tail = MAX_TURN_CHARS - TRIMMED_HEAD_CHARS - TRIMMED_MARK.length;
+  return `${text.slice(0, TRIMMED_HEAD_CHARS)}${TRIMMED_MARK}${text.slice(-tail)}`;
+}
+
+function turnContent(value: unknown, trimText: (text: string) => string = trim): HostedContent {
+  if (!Array.isArray(value)) return trimText(textOf(value));
   const parts: (HostedTextPart | HostedImagePart)[] = [];
   let textRemaining = MAX_TURN_CHARS;
   let hasImage = false;
@@ -204,12 +212,12 @@ function turnContent(value: unknown): HostedContent {
         hasImage = true;
       }
     } else {
-      const text = textOf([part]).slice(0, textRemaining);
+      const text = trimText(textOf([part])).slice(0, textRemaining);
       if (text) parts.push({ type: "text", text });
       textRemaining -= text.length;
     }
   }
-  return hasImage ? parts : trim(textOf(value));
+  return hasImage ? parts : trimText(textOf(value));
 }
 
 /** One message from the app's route as a turn the endpoint accepts, or null. */
@@ -225,7 +233,7 @@ function turnOf(message: unknown): HostedTurn | null {
   const calls = hostedToolCalls(message.tool_calls);
   if (calls === null) return null;
   if (role === "user") {
-    const content = turnContent(message.content);
+    const content = turnContent(message.content, trimMiddle);
     if (!content && calls.length === 0) return null;
     return calls.length > 0 ? { role, content, tool_calls: calls } : { role, content };
   }

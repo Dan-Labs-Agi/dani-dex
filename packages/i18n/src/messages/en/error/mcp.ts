@@ -1,6 +1,9 @@
 import { defineMessages } from "../../../message";
 
 export const messages = defineMessages("error.mcp", {
+  "error.mcp.composioListFailed": "The Composio app list did not load. Check your connection and try again.",
+  "error.mcp.composioNoPage": "Composio did not give a page to connect this app. Try again.",
+  "error.mcp.composioSignInFirst": "Sign in to Composio first.",
   "error.mcp.redirectByName": "This address is not reachable by name.",
   "error.mcp.redirectNotSignIn": "This address is not part of a sign-in.",
   "error.mcp.redirectRefused": "The sign-in was refused. Go back to dani-dex and try again.",

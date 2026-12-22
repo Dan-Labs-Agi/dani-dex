@@ -44,7 +44,7 @@ import { AppAccessSections } from "./MarketplaceAppAccess";
 import { AppAction } from "./MarketplaceCards";
 import { AppMark, TryCard } from "./MarketplaceParts";
 import { MarketplaceXAppPage } from "./MarketplaceXAppPage";
-import { CATEGORY_LABELS } from "./marketplace-listing";
+import { appCategoryLabel, CATEGORY_LABELS } from "./marketplace-listing";
 import {
   appSetup,
   customServerStatus,
@@ -62,6 +62,8 @@ import { PluginIcon } from "./PluginIcon";
 type PluginApp = Extract<MarketplaceApp, { kind: "plugin" }>;
 type ConnectorApp = Extract<MarketplaceApp, { kind: "connector" }>;
 type CustomApp = Extract<MarketplaceApp, { kind: "custom" }>;
+
+const COMPOSIO_HOME = "https://connect.composio.dev/";
 
 const STATUS_LABEL = {
   connected: "marketplace.app.connected",
@@ -767,6 +769,30 @@ export function MarketplaceServerPage(props: { scope: MarketplaceScope; id: stri
   );
 }
 
+function ComposioAppPage(props: { scope: MarketplaceScope; app: Extract<MarketplaceApp, { kind: "composio" }> }) {
+  const { t } = useText();
+  return (
+    <IntegrationPage
+      class="marketplace-plugin-page"
+      logo={<AppMark app={props.app} />}
+      name={props.app.name}
+      status={props.app.status}
+      statusLabel={t(STATUS_LABEL[props.app.status])}
+      subtitle={props.app.tagline}
+      actions={<AppAction scope={props.scope} app={props.app} size="sm" variant="default" />}
+      details={
+        <AppInformation
+          description={t("marketplace.composio.description", { name: props.app.name })}
+          developer="Composio"
+          category={appCategoryLabel(props.app.category, t)}
+          links={[{ label: t("marketplace.composio.manage"), url: COMPOSIO_HOME, text: pluginLinkText(COMPOSIO_HOME) }]}
+          onOpenUrl={(url) => props.scope.model.openUrl(url)}
+        />
+      }
+    />
+  );
+}
+
 export function MarketplaceAppPage(props: { scope: MarketplaceScope; id: string; setup?: boolean }) {
   const { t } = useText();
   const model = () => props.scope.model;
@@ -787,6 +813,10 @@ export function MarketplaceAppPage(props: { scope: MarketplaceScope; id: string;
   const custom = () => {
     const current = app();
     return current?.kind === "custom" ? current : undefined;
+  };
+  const composio = () => {
+    const current = app();
+    return current?.kind === "composio" ? current : undefined;
   };
   const x = () => {
     const current = app();
@@ -817,6 +847,7 @@ export function MarketplaceAppPage(props: { scope: MarketplaceScope; id: string;
           )}
         </Match>
         <Match when={plugin()}>{(current) => <PluginAppPage scope={props.scope} app={current()} />}</Match>
+        <Match when={composio()}>{(current) => <ComposioAppPage scope={props.scope} app={current()} />}</Match>
         <Match when={custom()}>{(current) => <CustomServerPage scope={props.scope} app={current()} />}</Match>
         <Match when={x()}>
           {(current) => (

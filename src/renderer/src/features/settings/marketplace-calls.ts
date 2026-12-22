@@ -1,3 +1,4 @@
+import type { ComposioApp, ComposioConnectState } from "@openbot/contracts/composio-apps";
 import type {
   AddedAgent,
   InstallMarketplaceAgentInput,
@@ -17,6 +18,7 @@ import { type AgentSkillCalls, agentSkillCalls, type SkillsPort, skillsPort } fr
 export interface MarketplaceCalls {
   skills: Pick<SkillsPort["skills"], "get" | "getBySlug" | "list">;
   pluginCatalog: () => Promise<PluginCatalog | null>;
+  composio?: MarketplaceComposioCalls | undefined;
   agents: Pick<SkillsPort["marketplaceAgents"], "get" | "getListing" | "list">;
   teamBlueprints?:
     | {
@@ -50,6 +52,13 @@ export interface MarketplaceCalls {
   shareOrigin?: string | undefined;
 }
 
+interface MarketplaceComposioCalls {
+  apps: () => Promise<ComposioApp[]>;
+  connected: () => Promise<string[]>;
+  connect: (slug: string) => Promise<ComposioConnectState>;
+  wait: (slug: string) => Promise<boolean>;
+}
+
 interface MarketplaceMcpAccessCalls {
   get: (serverId: string) => Promise<McpAccessSnapshot>;
   set: (input: SetMcpAccessInput, serverId: string) => Promise<McpAccessSnapshot>;
@@ -68,6 +77,12 @@ export function desktopMarketplaceCalls(): MarketplaceCalls {
   return {
     skills: port.skills,
     pluginCatalog: () => port.skills.pluginCatalog(),
+    composio: {
+      apps: () => port.skills.composioApps(),
+      connected: () => port.skills.composioConnected(),
+      connect: (slug) => port.skills.connectComposioApp(slug),
+      wait: (slug) => port.skills.waitForComposioApp(slug),
+    },
     agents: port.marketplaceAgents,
     teamBlueprints: appPort().teamBlueprints,
     personas: port.agent,

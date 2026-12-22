@@ -86,6 +86,7 @@ export type MarketplaceApp =
     })
   | (AppBase & { kind: "connector"; connector: ConnectorId; category: SkillCategory })
   | (AppBase & { kind: "x"; category: SkillCategory; agent: MarketplaceAgent | null; extensionUrl: string })
+  | (AppBase & { kind: "composio"; slug: string; category: string })
   | (AppBase & { kind: "custom"; server: McpServerConfig });
 
 export type AppSetup = "channel" | "vault" | "account" | "key" | "desktop" | "open" | "custom";
@@ -133,6 +134,8 @@ export function appSetup(app: MarketplaceApp): AppSetup {
       const [first] = app.plugin.apps;
       return first ? pluginAppSetup(first) : "open";
     }
+    case "composio":
+      return "account";
     case "custom":
       return "custom";
     case "x":
@@ -205,6 +208,9 @@ export interface MarketplaceModel {
   appsBlocked?: (() => MarketplaceAppsBlock | undefined) | undefined;
   appBusy: (id: string) => boolean;
   connectApp: (app: Extract<MarketplaceApp, { kind: "plugin" }>) => Promise<boolean>;
+  connectComposioApp?: ((app: Extract<MarketplaceApp, { kind: "composio" }>) => Promise<boolean>) | undefined;
+  composioState?: (() => "loading" | "failed" | "ready") | undefined;
+  retryComposio?: (() => void) | undefined;
   reconnectApp: (
     app: Extract<MarketplaceApp, { kind: "plugin" }>,
     appId: string,

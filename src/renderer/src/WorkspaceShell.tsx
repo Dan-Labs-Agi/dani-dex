@@ -28,6 +28,7 @@ import { WorkspaceConversation } from "./features/conversation/WorkspaceConversa
 import { WorkspaceDirectConversation } from "./features/conversation/WorkspaceDirectConversation";
 import { useCustomAgentUsagePolling } from "./features/custom-agents/custom-agent-usage-polling";
 import { serverHasStorage } from "./features/files/storage-usage";
+import { FirstRunImportDialog } from "./features/onboarding/FirstRunImportDialog";
 import { useSetup } from "./features/onboarding/onboarding-context";
 import { WorkspaceServerOnboarding } from "./features/onboarding/WorkspaceServerOnboarding";
 import { useRemoteDesktop } from "./features/remote-desktop/remote-desktop-context";
@@ -102,6 +103,7 @@ export function WorkspaceShell(props: {
   } = useAgents();
   const { addTeam } = useAgentActions();
   const setup = useSetup();
+  const [importAgent, setImportAgent] = createSignal<{ id: string; name: string } | null>(null);
   createEffect(
     () => ({
       ready: !chatWindow && agentListSettled() && agentList().length === 0 && !serverOnboardingOpen(),
@@ -117,7 +119,11 @@ export function WorkspaceShell(props: {
         userName: onboardingSuggestedName(account) || null,
         organizationDomain: inferOrganizationFromEmail(account.email, account.organizationDomain),
       });
-      void addTeam(team);
+      const importMemory = setup.consumePendingImport();
+      void addTeam(team).then((added) => {
+        const head = added && importMemory ? agentList().find((agent) => agent.name === team.members[0]?.name) : null;
+        if (head) setImportAgent({ id: head.id, name: head.name });
+      });
     },
   );
   const { conversations, retryConversation } = useConversation();
@@ -432,6 +438,15 @@ export function WorkspaceShell(props: {
           after={
             <>
               <WorkspaceOverlays account={props.account} />
+              <Show when={importAgent()}>
+                {(agent) => (
+                  <FirstRunImportDialog
+                    agentId={agent().id}
+                    agentName={agent().name}
+                    onClose={() => setImportAgent(null)}
+                  />
+                )}
+              </Show>
               <Show when={!chatWindow}>
                 <ServerUpdateDialogHost hosts={remoteHosts()} />
                 <AgentDockHost />

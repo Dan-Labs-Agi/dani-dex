@@ -1,10 +1,11 @@
 import {
+  isSkillCategory,
   type MarketplaceSkillQuery,
   type MarketplaceSkillSort,
   SKILL_CATEGORIES,
   type SkillCategory,
 } from "@openbot/contracts/ipc";
-import type { AppTextKey } from "@openbot/i18n";
+import type { AppTextKey, AppTranslate } from "@openbot/i18n";
 import { createEffect, createStore, onCleanup, untrack } from "solid-js";
 import { currentText } from "../../text";
 
@@ -18,6 +19,11 @@ export const CATEGORY_LABELS = {
   automation: "marketplace.category.automation",
   other: "marketplace.category.other",
 } as const satisfies Record<SkillCategory, AppTextKey>;
+
+export function appCategoryLabel(category: string, t: AppTranslate): string {
+  if (category === "other") return t("marketplace.app.more");
+  return isSkillCategory(category) ? t(CATEGORY_LABELS[category]) : category;
+}
 
 const HOME_ROWS_PER_CATEGORY = 6;
 const HOME_PAGE_SIZE = 50;

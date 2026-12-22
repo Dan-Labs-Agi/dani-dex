@@ -89,7 +89,6 @@ export const messages = {
   "onboarding.choice.launchNote":
     "Ek kurulum olmadan ücretsiz modellerle başlar. İstediğiniz zaman değiştirebilirsiniz.",
   "onboarding.team.label": "Başlangıç ajan ekibi",
-  "onboarding.team.choose": "Başlangıç ekibi seçin",
   "onboarding.profile.label": "Google hesap profilin",
   "onboarding.profile.nameLabel": "Adın",
   "onboarding.profile.namePlaceholder": "Adını gir",

@@ -1,4 +1,5 @@
 import { X_AGENT_LISTING_ID, X_EXTENSION_URL } from "@openbot/contracts/browser-extension-x";
+import { COMPOSIO_PLUGIN_SLUG, type ComposioApp, composioAppId } from "@openbot/contracts/composio-apps";
 import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
 import type {
   AddedAgent,
@@ -47,6 +48,7 @@ import { connectorSummary } from "@openbot/ui/features/connectors/ConnectorDetai
 import { CONNECTOR_LISTINGS } from "@openbot/ui/features/connectors/connector-catalog";
 import { isConnectorId } from "@openbot/ui/features/connectors/connectors";
 import { safeBrowserUrl } from "@openbot/ui/features/conversation/RichMessageText";
+import { appCategoryLabel } from "@openbot/ui/features/marketplace/marketplace-listing";
 import type {
   AgentListingState,
   GithubSkillRead,
@@ -64,7 +66,7 @@ import type {
   SkillRead,
 } from "@openbot/ui/features/marketplace/marketplace-model";
 import { pluginNeedsMac, X_APP_ID } from "@openbot/ui/features/marketplace/marketplace-model";
-import { serverAddress } from "@openbot/ui/features/marketplace/marketplace-view";
+import { composioCategoryLabel, serverAddress } from "@openbot/ui/features/marketplace/marketplace-view";
 import type { McpConnectSubject } from "@openbot/ui/features/settings/McpConnectShell";
 import {
   currentPluginAppConfig,
@@ -873,9 +875,76 @@ export function createMarketplaceController(
       : null;
   });
 
+  const [composioApps, setComposioApps] = createSignal<readonly ComposioApp[]>([]);
+  const [composioConnected, setComposioConnected] = createSignal<ReadonlySet<string>>(new Set<string>());
+  const [composioState, setComposioState] = createSignal<"loading" | "failed" | "ready">("ready");
+  const composioCalls = () => (props.pluginServerId === "local" ? calls().composio : undefined);
+  async function readComposio() {
+    const composio = composioCalls();
+    if (!composio) return;
+    setComposioState("loading");
+    const [list, connected] = await Promise.all([
+      composio.apps().catch(() => null),
+      composio.connected().catch(() => []),
+    ]);
+    setComposioConnected(new Set(connected));
+    if (list) setComposioApps(list);
+    setComposioState(list ? "ready" : "failed");
+  }
+  createEffect(
+    () => props.open && composioCalls() !== undefined,
+    (wanted) => {
+      if (wanted) void readComposio();
+    },
+  );
+  const composioPlugin = () => localPlugins().find((plugin) => plugin.slug === COMPOSIO_PLUGIN_SLUG);
+  async function connectComposioApp(app: Extract<MarketplaceApp, { kind: "composio" }>): Promise<boolean> {
+    const composio = composioCalls();
+    const plugin = composioPlugin();
+    const entry = plugin?.apps[0];
+    if (!composio || !plugin || !entry) return false;
+    const key = `app:${app.id}`;
+    if (busy[key]) return false;
+    mark(key, true);
+    const connection = appConnection(entry);
+    const ready = connection.signInNeeded
+      ? await reconnectPluginApp(plugin, entry.id)
+      : connection.held && !connection.paused
+        ? true
+        : await installPlugin(plugin);
+    const state = ready ? await run(() => composio.connect(app.slug)) : undefined;
+    mark(key, false);
+    if (state === "opened") {
+      setNotice(t("marketplace.composio.finishInBrowser", { name: app.name }));
+      if (!(await composio.wait(app.slug).catch(() => false))) return false;
+    } else if (state !== "connected") return false;
+    setComposioConnected((current) => new Set([...current, app.slug]));
+    setNotice(t("marketplace.notice.appConnected", { name: app.name }));
+    return true;
+  }
+  const composioListings = createMemo((): MarketplaceApp[] => {
+    const plugin = composioPlugin();
+    const entry = plugin?.apps[0];
+    if (!entry || !composioCalls()) return [];
+    const signedIn = Boolean(heldApp(entry));
+    return composioApps().map((app) => {
+      const category = composioCategoryLabel(app.category);
+      return {
+        kind: "composio",
+        id: composioAppId(app.slug),
+        slug: app.slug,
+        name: app.name,
+        category,
+        tagline: t("marketplace.composio.tagline", { category: appCategoryLabel(category, t), count: app.toolCount }),
+        status: signedIn && composioConnected().has(app.slug) ? "connected" : "idle",
+      };
+    });
+  });
+
   const apps = createMemo((): MarketplaceApp[] => {
     const plugins = localPlugins();
     return [
+      ...composioListings(),
       ...(props.connectors?.available() ?? []).map((controller): MarketplaceApp => {
         const listing = CONNECTOR_LISTINGS[controller.id];
         const { status } = connectorSummary(controller.detail, t);
@@ -1818,6 +1887,9 @@ export function createMarketplaceController(
     appsBlocked: () => props.pluginsBlocked,
     appBusy: (id) => Boolean(busy[`app:${id}`]) || connector(id)?.busy() === true,
     connectApp: (app) => installPlugin(app.plugin),
+    connectComposioApp,
+    composioState,
+    retryComposio: () => void readComposio(),
     reconnectApp: (app, appId, accountId) => reconnectPluginApp(app.plugin, appId, accountId),
     addAccount: (app, appId) => {
       const entry = app.plugin.apps.find((candidate) => candidate.id === appId);

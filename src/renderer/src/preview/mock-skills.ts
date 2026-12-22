@@ -208,6 +208,10 @@ export function createMockSkills(options: MockSkillsOptions, onChanged: (agentId
       return clone(detail);
     },
     pluginCatalog: async () => null,
+    composioApps: async () => [],
+    composioConnected: async () => [],
+    connectComposioApp: async () => "opened",
+    waitForComposioApp: async () => false,
     listMine: async () => clone(skillSubmissions),
     choosePackage: async () => clone(STORY_SKILL_PACKAGE_PREVIEW),
     submit: async (input) => {

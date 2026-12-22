@@ -27,7 +27,7 @@ interface DetachedBrowserWindowOptions {
   onModel: (window: BrowserWindow, model: BrowserWindowModel) => void;
 }
 
-const DETACHED_BROWSER_DARK_BACKGROUND = "#111415";
+const DETACHED_BROWSER_DARK_BACKGROUND = "#000000";
 
 export class DetachedBrowserWindow {
   readonly #options: DetachedBrowserWindowOptions;

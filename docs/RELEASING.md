@@ -681,6 +681,25 @@ If a release is bad, pause its rollout and publish a newer patch version (see
 [Staged rollout](#staged-rollout)). Do not replace an already published version with different
 binaries.
 
+## Beta and Stable tracks
+
+`desktop-release-direct.yml` builds each platform and changes only the Beta feed (`beta*.yml`) on
+`dl.dani.danlab.dev`. Installs with Settings > Updates > Beta get that version. Other installs do
+not.
+
+When the testers accept the version, run `desktop-release-control.yml` from `main`. It copies the
+Beta manifests to the Stable feed (`latest*.yml`), so all users get the same files that the testers
+had:
+
+```sh
+gh workflow run desktop-release-control.yml -f version=0.82.0 -f percentage=10 -f dry-run=false
+```
+
+Increase the percentage in steps. 100 also changes the landing page downloads. 0 pauses the version.
+An install that already has the version keeps it, so correct a bad version with a higher version.
+Mac installs of 0.81.10 and earlier do not read the percentage: they get the version at each value,
+also at 0.
+
 ## Staged rollout
 
 A new desktop release goes first to a part of the installed apps. electron-updater reads

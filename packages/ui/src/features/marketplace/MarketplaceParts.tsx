@@ -1,3 +1,4 @@
+import { composioLogoUrl } from "@openbot/contracts/composio-apps";
 import type { MarketplaceSkillSummary } from "@openbot/contracts/ipc";
 import type { MarketplaceListingLink } from "@openbot/contracts/marketplace-links";
 import {
@@ -123,11 +124,18 @@ export function SkillIcon(props: { url: string | null | undefined; onError?: (ur
   );
 }
 
+const darkLogos = () => document.documentElement.dataset.openbotColorScheme !== "light";
+
 export function AppMark(props: { app: MarketplaceApp }) {
   const [failed, setFailed] = createSignal<string | null>(null);
   const url = () => {
     const app = props.app;
-    const icon = app.kind === "plugin" ? app.plugin.iconUrl : null;
+    const icon =
+      app.kind === "plugin"
+        ? app.plugin.iconUrl
+        : app.kind === "composio"
+          ? composioLogoUrl(app.slug, darkLogos())
+          : null;
     return icon && icon !== failed() ? icon : null;
   };
   return (
@@ -136,7 +144,7 @@ export function AppMark(props: { app: MarketplaceApp }) {
         {(listing) => <listing.Mark />}
       </Match>
       <Match when={url()} keyed>
-        {(src) => <img src={src} alt="" onError={() => setFailed(src)} />}
+        {(src) => <img src={src} alt="" loading="lazy" onError={() => setFailed(src)} />}
       </Match>
       <Match when={props.app.kind === "custom"}>
         <Plug aria-hidden="true" />

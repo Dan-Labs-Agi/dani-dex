@@ -2,7 +2,7 @@ import { CONTEXT_IMPORT_PROMPTS, type ContextImportSource } from "@openbot/contr
 import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
 import { Button, Textarea } from "@openbot/ui";
 import { useText } from "@openbot/ui/text";
-import { createStore, For, onSettled, Show } from "solid-js";
+import { createStore, For, onSettled, Show, untrack } from "solid-js";
 import { type ImportEntry, type ImportProvider, parseImport, redactImportText } from "./context-import";
 
 const SOURCE_OF: Record<ImportProvider, ContextImportSource> = {
@@ -21,6 +21,7 @@ export function ContextImportPanel(props: {
   limit: number;
   /** Saves the texts and returns the ones that failed. Already-saved texts must be skipped by the caller. */
   onSave: (texts: string[]) => Promise<string[]>;
+  onClose?: () => void;
 }) {
   const { t, errorMessage } = useText();
   const [state, setState] = createStore<{
@@ -33,7 +34,7 @@ export function ContextImportPanel(props: {
     status: string | null;
     saving: boolean;
   }>({
-    open: false,
+    open: untrack(() => props.onClose !== undefined),
     provider: null,
     pasted: "",
     entries: null,
@@ -202,9 +203,11 @@ export function ContextImportPanel(props: {
               variant="ghost"
               onClick={() => {
                 reset();
-                setState((draft) => {
-                  draft.open = false;
-                });
+                if (props.onClose) props.onClose();
+                else
+                  setState((draft) => {
+                    draft.open = false;
+                  });
               }}
             >
               {t("conversation.contextImport.close")}

@@ -83,7 +83,6 @@ export const messages = {
   "onboarding.choice.launchTeam": "启动 {team}",
   "onboarding.choice.launchNote": "默认使用免费模型，无需额外配置，随时可切换模型。",
   "onboarding.team.label": "初始智能体团队",
-  "onboarding.team.choose": "选择初始团队",
   "onboarding.profile.label": "你的 Google 账号资料",
   "onboarding.profile.nameLabel": "你的姓名",
   "onboarding.profile.namePlaceholder": "输入你的姓名",

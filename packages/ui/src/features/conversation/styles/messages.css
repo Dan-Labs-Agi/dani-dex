@@ -389,8 +389,8 @@
   --message-plain-danger: var(--openbot-danger);
 }
 
-:root .ui-bubble.message-bubble-colored.message-bubble-solid.message-bubble-solid-dark-text {
-  --message-solid-text: var(--openbot-paper-text);
+:root .ui-bubble.message-bubble-colored.message-bubble-solid.message-bubble-solid-deep {
+  --message-bubble-tint: color-mix(in srgb, var(--message-chat-color) 55%, var(--openbot-bubble-shade));
 }
 
 .ui-bubble.message-bubble-colored.message-bubble-solid > .ui-bubble-content {

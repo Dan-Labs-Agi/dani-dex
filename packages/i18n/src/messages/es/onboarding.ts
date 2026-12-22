@@ -88,7 +88,6 @@ export const messages = {
   "onboarding.choice.launchNote":
     "Empieza con modelos gratuitos sin configuración extra. Cambia de modelo cuando quieras.",
   "onboarding.team.label": "Equipo inicial de agentes",
-  "onboarding.team.choose": "Elige un equipo inicial",
   "onboarding.profile.label": "Tu perfil de cuenta de Google",
   "onboarding.profile.nameLabel": "Tu nombre",
   "onboarding.profile.namePlaceholder": "Escribe tu nombre",

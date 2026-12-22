@@ -51,6 +51,14 @@ export function AppAction(props: {
       if (app.status === "idle" && connector?.ready()) connector.connect?.();
       return;
     }
+    if (app.kind === "composio") {
+      void model()
+        .connectComposioApp?.(app)
+        .then((connected) => {
+          if (connected) props.onConnected?.();
+        });
+      return;
+    }
     if (app.kind !== "plugin") return;
     const entry = refused();
     const done = entry ? model().reconnectApp(app, entry.id) : model().connectApp(app);
@@ -76,6 +84,7 @@ export function AppAction(props: {
         when={
           props.app.kind === "connector" ||
           props.app.kind === "x" ||
+          props.app.kind === "composio" ||
           (props.app.kind === "plugin" &&
             !pluginNeedsMac(model(), props.app.plugin) &&
             (model().canConnectApps() || (!list() && checking())))

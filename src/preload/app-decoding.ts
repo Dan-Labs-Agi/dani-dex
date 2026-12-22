@@ -149,6 +149,7 @@ import {
   type TeachTrace,
   type TeachTraceSummary,
   UPDATE_PHASES,
+  UPDATE_TRACKS,
   type UpdatePreference,
   type UpdateStatus,
   type VoiceChatReply,
@@ -207,6 +208,7 @@ export function decodeAppInfo(value: unknown): AppInfo {
     hourCycle,
     aboveAppsSupport,
     dynamicIslandUnavailable,
+    autopilot,
   } = info;
   if (!isOneOf(["darwin", "win32", "linux"] as const, platform)) throw new Error("Invalid platform.");
   if (!isOneOf(["production", "dev", "preview"] as const, variant)) throw new Error("Invalid variant.");
@@ -224,6 +226,7 @@ export function decodeAppInfo(value: unknown): AppInfo {
     throw new Error("Invalid agent dock screen support.");
   if (dynamicIslandUnavailable !== undefined && !isBoolean(dynamicIslandUnavailable))
     throw new Error("Invalid Dynamic Island availability.");
+  if (autopilot !== undefined && !isBoolean(autopilot)) throw new Error("Invalid Autopilot availability.");
   return {
     name: requiredString(info, "name"),
     version: requiredString(info, "version"),
@@ -235,6 +238,7 @@ export function decodeAppInfo(value: unknown): AppInfo {
     ...(hourCycle === undefined ? {} : { hourCycle }),
     ...(aboveAppsSupport === undefined ? {} : { aboveAppsSupport }),
     ...(dynamicIslandUnavailable === undefined ? {} : { dynamicIslandUnavailable }),
+    ...(autopilot === undefined ? {} : { autopilot }),
   };
 }
 
@@ -716,7 +720,10 @@ function decodeIdleRestart(value: unknown): IdleRestart {
 
 export function decodeUpdatePreference(value: unknown): UpdatePreference {
   const preference = decodeRecord(value, "update preference");
+  const { track } = preference;
+  if (!isOneOf(UPDATE_TRACKS, track)) throw new Error("Invalid update track.");
   return {
+    track,
     autoDownload: requiredBoolean(preference, "autoDownload"),
     allowRemoteUpdates: requiredBoolean(preference, "allowRemoteUpdates"),
     autoInstall: requiredBoolean(preference, "autoInstall"),

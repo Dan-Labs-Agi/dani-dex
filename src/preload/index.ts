@@ -1,3 +1,4 @@
+import { decodeComposioApps, decodeComposioConnectState, decodeComposioSlugs } from "@openbot/contracts/composio-apps";
 import {
   type AgentIpcRequest,
   decodeAddedAgent,
@@ -366,6 +367,7 @@ import {
   decodeAgentTemplateDetail,
   decodeAgentTemplatePreview,
   decodeAgentTemplatePublication,
+  decodeComposioWait,
   decodeGithubSkillSourceFromMain,
   decodeInstalledSkill,
   decodeInstalledSkillsFromMain,
@@ -982,6 +984,10 @@ const openbotApi: OpenBotDesktopApi = {
     get: decodeSkillDetail,
     getBySlug: decodeSkillDetail,
     pluginCatalog: decodeNullablePluginCatalog,
+    composioApps: decodeComposioApps,
+    composioConnected: decodeComposioSlugs,
+    connectComposioApp: decodeComposioConnectState,
+    waitForComposioApp: decodeComposioWait,
     listMine: decodeSubmissions,
     choosePackage: decodeSkillPreview,
     submit: decodeSubmission,

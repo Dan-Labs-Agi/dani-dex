@@ -9,6 +9,7 @@ import type {
   UpdateBusyPhase,
   UpdateFailureCode,
   UpdateStatus,
+  UpdateTrack,
 } from "@openbot/contracts/ipc";
 import { isUpdateBusyPhase } from "@openbot/contracts/ipc";
 import { isNewerRelease } from "@openbot/contracts/release-version";
@@ -49,6 +50,8 @@ export type UpdateAdapter = {
   on(event: "error", listener: (error: Error) => void): unknown;
   quitAndInstall: (isSilent?: boolean, isForceRunAfter?: boolean) => void;
   isUserWithinRollout?: (info: UpdateInfo) => boolean | Promise<boolean>;
+  channel?: string | null;
+  allowDowngrade?: boolean;
 };
 
 export function createDisabledUpdateAdapter(): UpdateAdapter {
@@ -368,6 +371,14 @@ export class UpdateService extends EventEmitter<UpdateServiceEvents> {
       yield* Effect.forkIn(this.downloadUpdate(), this.#workScope, { startImmediately: true });
     }
   });
+
+  setTrack(track: UpdateTrack): void {
+    const channel = track === "beta" ? "beta" : "latest";
+    if ((this.#updater.channel ?? "latest") === channel) return;
+    this.#updater.channel = channel;
+    this.#updater.allowDowngrade = false;
+    if (this.#started) Effect.runFork(Effect.forkIn(this.checkForUpdates(), this.#workScope));
+  }
 
   setManagedByHost(managed: boolean): void {
     if (this.#managedByHost === managed) return;

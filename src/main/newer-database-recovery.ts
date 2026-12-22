@@ -75,7 +75,7 @@ async function createRecoveryUpdater(
   if (!preference?.autoDownload) return null;
   const adapter = await loadElectronUpdater();
   if (!adapter) return null;
-  return new UpdateService(adapter, {
+  const updater = new UpdateService(adapter, {
     currentVersion,
     enabled: true,
     autoDownload: true,
@@ -93,6 +93,8 @@ async function createRecoveryUpdater(
     ...(process.platform === "darwin" ? { handoverPath: join(app.getPath("userData"), UPDATE_HANDOVER_FILE) } : {}),
     updaterCacheDirectory: electronUpdaterCacheDirectory(),
   });
+  updater.setTrack(preference.track);
+  return updater;
 }
 
 function nextPhase(updater: UpdateService, phases: readonly UpdateStatus["phase"][]) {

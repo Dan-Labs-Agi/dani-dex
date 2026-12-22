@@ -453,6 +453,7 @@ import {
 import { readSetupState, writeSetupState } from "./setup-store";
 import { SignInRelayClient } from "./sign-in-relay-client";
 import { agentPrintedLink, SignInRelayHost } from "./sign-in-relay-host";
+import { ComposioAppsService } from "./skills/composio-apps-service";
 import { localSkillLearner } from "./skills/local-skill-learner";
 import { LocalSkillLibrary } from "./skills/local-skill-library";
 import { PluginCatalogService } from "./skills/plugin-catalog-service";
@@ -732,6 +733,7 @@ export interface ApplicationServices {
   centralAuth: CentralAuthManager;
   skills: SkillMarketplaceService;
   pluginCatalog: PluginCatalogService;
+  composioApps: ComposioAppsService;
   hostedSites: HostedSiteDesktopService;
   billing: BillingDesktopService;
   referral: ReferralDesktopService;
@@ -4262,11 +4264,15 @@ export async function createApplicationServices({
   const startedAt = Date.now();
   const clientInUseSinceStart = () =>
     clientInUse() || (host.connectedClientCount() > 0 && Date.now() - startedAt < CLIENT_USE_WINDOW_MS);
+  updater.setTrack(updatePreference.track);
   requestedUpdate = new RequestedUpdate({
     updater,
     describeReadiness: describeRestartReadiness,
     preference: updatePreference,
-    savePreference: (change) => writeUpdatePreference(updatePreferenceFile, change),
+    savePreference: (change) =>
+      writeUpdatePreference(updatePreferenceFile, change).pipe(
+        Effect.tap(({ track }) => Effect.sync(() => updater.setTrack(track))),
+      ),
     log: (message) => logger.info(message),
     announce: (state, version) => host.announceRestart(state, version),
     clientInUse: hostedServer ? clientInUseSinceStart : undefined,
@@ -4434,9 +4440,19 @@ export async function createApplicationServices({
   teardown.push(TEARDOWN_ORDER.hostUpdateCoordinator, "the host update coordinator", () =>
     Effect.runPromise(hostUpdateCoordinator.stop()),
   );
+  const composioApps = new ComposioAppsService({
+    path: join(app.getPath("userData"), "openbot-composio-apps-v1.json"),
+    listPath: join(app.getPath("userData"), "openbot-composio-list-v1.json"),
+    fetch: (url, init) => net.fetch(url, init),
+    servers: () => service.listMcpServers(),
+    callTool: (config, name, args) => runCauseEffect(service.callMcpTool(config, name, args)),
+    openExternal: (url) => openLink(url),
+  });
+  teardown.push(TEARDOWN_ORDER.pluginCatalog, "the Composio connection waits", () => composioApps.close());
   return {
     service,
     pluginCatalog,
+    composioApps,
     workflows: workflowRuntime,
     workflowFiles,
     workflowGitHub,

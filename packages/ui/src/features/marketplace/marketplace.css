@@ -458,6 +458,10 @@ body[data-skills-marketplace] :is(.integration-dialog-backdrop, .integration-wiz
   font-weight: var(--openbot-weight-semibold);
 }
 
+.marketplace-app-list-end {
+  height: 1px;
+}
+
 .marketplace-app-group-count {
   color: var(--openbot-text-muted);
   font-size: var(--openbot-text-md);

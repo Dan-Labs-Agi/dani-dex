@@ -75,6 +75,14 @@ export const messages = defineMessages("marketplace", {
 
   "marketplace.open": "Open {name}",
   "marketplace.tab.apps": "Apps",
+  "marketplace.app.more": "More apps",
+  "marketplace.composio.loading": "Loading more apps from Composio…",
+  "marketplace.composio.tagline": "{category} · {count} actions",
+  "marketplace.composio.loadFailed": "The Composio app list did not load. Check your connection and try again.",
+  "marketplace.composio.finishInBrowser": "Finish connecting {name} in your browser.",
+  "marketplace.composio.description":
+    "Your agents use {name} through your own Composio account. The first time, you sign in to Composio, then you connect {name} on its page.",
+  "marketplace.composio.manage": "Manage in Composio",
   "marketplace.crumbs.label": "Location",
   "marketplace.search.label": "Search the marketplace",
   "marketplace.search.placeholder": "Search",

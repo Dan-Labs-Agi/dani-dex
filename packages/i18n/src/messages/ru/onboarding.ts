@@ -88,7 +88,6 @@ export const messages = {
   "onboarding.choice.launchNote":
     "Запускается на бесплатных моделях без лишней настройки. Модель можно сменить в любой момент.",
   "onboarding.team.label": "Стартовая команда агентов",
-  "onboarding.team.choose": "Выберите стартовую команду",
   "onboarding.profile.label": "Профиль вашего аккаунта Google",
   "onboarding.profile.nameLabel": "Ваше имя",
   "onboarding.profile.namePlaceholder": "Введите ваше имя",

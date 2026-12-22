@@ -40,7 +40,7 @@ function linearChannel(value: number): number {
   return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
 }
 
-export function solidBubbleTakesDarkText(color: AvatarColor): boolean {
+export function solidBubbleNeedsDeepColor(color: AvatarColor): boolean {
   const value = Number.parseInt(color.slice(1), 16);
   const luminance =
     0.2126 * linearChannel((value >> 16) & 0xff) +

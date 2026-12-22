@@ -8,6 +8,7 @@ import {
   DEFAULT_EXTERNAL_LINK_PREFERENCE,
   type ExternalLinkTarget,
   type QuitGuard,
+  type UpdateTrack,
 } from "@openbot/contracts/ipc";
 import type { SendShortcutMode } from "../conversation/send-shortcut";
 
@@ -49,6 +50,7 @@ export interface GeneralSettingsValue {
   keepRemoteSessions: boolean;
   soundFeedback: boolean;
   soundTheme: SoundTheme;
+  updateTrack: UpdateTrack;
   autoDownloadUpdates: boolean;
   allowRemoteUpdates: boolean;
   autoInstallUpdates: boolean;
@@ -84,6 +86,7 @@ export const DEFAULT_GENERAL_SETTINGS: GeneralSettingsValue = {
   keepRemoteSessions: true,
   soundFeedback: false,
   soundTheme: "default",
+  updateTrack: "stable",
   autoDownloadUpdates: true,
   allowRemoteUpdates: true,
   autoInstallUpdates: false,

@@ -1,0 +1,74 @@
+name: Desktop release control
+
+# Gives a version that testers have on the Beta track to a share of the installs on the Stable track.
+# 0 pauses the version, and 100 gives it to every install and to the landing page downloads.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version that is on the Beta track, such as 0.82.0
+        type: string
+        required: true
+      percentage:
+        description: Share of installs that get the version (0 pauses, 100 gives it to all)
+        type: string
+        required: true
+      dry-run:
+        description: Check the change, but publish nothing
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desktop-release-control
+  cancel-in-progress: false
+
+jobs:
+  stable:
+    name: Set the stable release
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      R2_ACCOUNT_ID: a2f714474bf94011597fd5cd1a92b56b
+      R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      VERSION: ${{ inputs.version }}
+      PERCENTAGE: ${{ inputs.percentage }}
+      DRY_RUN: ${{ inputs.dry-run }}
+    steps:
+      - name: Check the ref
+        run: |
+          if [[ "$DRY_RUN" != "true" && "$GITHUB_REF" != "refs/heads/main" ]]; then
+            echo "Only a run from main can change the stable release." >&2
+            exit 1
+          fi
+
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set the stable feed
+        run: |
+          set -euo pipefail
+          python3 -m pip install --quiet --break-system-packages boto3
+          args=(--version "$VERSION" --percentage "$PERCENTAGE")
+          if [[ "$DRY_RUN" == "true" ]]; then args+=(--dry-run); fi
+          python3 scripts/release/set-stable-release.py "${args[@]}"
+
+      - name: Set the landing page downloads
+        if: inputs.dry-run != true && inputs.percentage == '100'
+        run: |
+          set -euo pipefail
+          publish() {
+            curl -fsS -o "$2" "https://dl.dani.danlab.dev/desktop/$2"
+            python3 scripts/release/publish-feed.py --platform "$1" --file "$2" --key "desktop/$3" --version "$VERSION"
+            rm "$2"
+          }
+          publish mac-arm64 "dani-dex-$VERSION-arm64.dmg" Dani-Dex-mac-arm64.dmg
+          publish mac-x64 "dani-dex-$VERSION-x64.dmg" Dani-Dex-mac-x64.dmg
+          publish windows "dani-dex-$VERSION-x64.exe" Dani-Dex-win-x64.exe
+          publish linux "dani-dex-$VERSION-x86_64.AppImage" Dani-Dex.AppImage
+          publish linux-arm64 "dani-dex-$VERSION-arm64.AppImage" Dani-Dex-arm64.AppImage

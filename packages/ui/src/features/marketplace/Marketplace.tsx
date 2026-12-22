@@ -12,7 +12,7 @@ import { MarketplaceNav } from "./MarketplaceNav";
 import { MarketplaceLocalSkillPage, MarketplaceSkillPage } from "./MarketplaceSkillPage";
 import { SkillGroupPage } from "./MarketplaceSkills";
 import { MarketplaceTeamPage } from "./MarketplaceTeamPage";
-import { CATEGORY_LABELS, createMarketplaceListing } from "./marketplace-listing";
+import { appCategoryLabel, CATEGORY_LABELS, createMarketplaceListing } from "./marketplace-listing";
 import type { MarketplaceModel } from "./marketplace-model";
 import { createMovingNavigation } from "./marketplace-motion";
 import {
@@ -41,8 +41,9 @@ function viewTitle(scope: MarketplaceScope, view: MarketplaceView, fallback: str
     case "agent":
     case "skill":
       return view.listing.name;
-    case "agentGroup":
     case "appGroup":
+      return appCategoryLabel(view.category, t);
+    case "agentGroup":
       return t(CATEGORY_LABELS[view.category]);
     case "app":
       return scope.model.apps().find((app) => app.id === view.id)?.name ?? fallback;

@@ -189,6 +189,21 @@ function setAsideDamagedState(path: string): boolean {
   return true;
 }
 
+function packagedOperatorFile(resourcesPath: string | null, name: string): string | null {
+  if (!resourcesPath) return null;
+  const path = join(resourcesPath, "operator", name);
+  return existsSync(path) ? path : null;
+}
+
+function operatorBroker(resourcesPath: string | null, env: NodeJS.ProcessEnv): string | null {
+  const file = process.platform === "win32" ? "dani-mcp.exe" : "dani-mcp";
+  return env.DANI_OPERATOR_BROKER || packagedOperatorFile(resourcesPath, file);
+}
+
+export function operatorInstalled(resourcesPath: string | null): boolean {
+  return operatorBroker(resourcesPath, process.env) !== null;
+}
+
 export async function startOperatorService(options: OperatorServiceOptions): Promise<OperatorService> {
   const env = options.env ?? process.env;
   const root = join(options.userData, "operator");
@@ -196,12 +211,8 @@ export async function startOperatorService(options: OperatorServiceOptions): Pro
   const keysDir = join(options.userData, "operator-keys");
   const composioKey = join(keysDir, "composio.key");
   const toolsFile = join(keysDir, TOOLS_FILE);
-  const packaged = (name: string): string | null => {
-    if (!options.resourcesPath) return null;
-    const path = join(options.resourcesPath, "operator", name);
-    return existsSync(path) ? path : null;
-  };
-  const broker = env.DANI_OPERATOR_BROKER || packaged("dani-mcp");
+  const packaged = (name: string) => packagedOperatorFile(options.resourcesPath, name);
+  const broker = operatorBroker(options.resourcesPath, env);
   const minutes = Math.max(
     MINIMUM_INTERVAL_MINUTES,
     Number(env.DANI_OPERATOR_INTERVAL_MINUTES) || DEFAULT_INTERVAL_MINUTES,

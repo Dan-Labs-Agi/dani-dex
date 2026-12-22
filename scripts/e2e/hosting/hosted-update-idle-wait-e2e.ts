@@ -83,7 +83,12 @@ function hostedServer(state: HostState, maximumWaitMs: number | null, spread = {
   const log: string[] = [];
   const announced: HostRestartState[] = [];
   let readinessChecks = 0;
-  const preference: UpdatePreference = { autoDownload: true, allowRemoteUpdates: true, autoInstall: false };
+  const preference: UpdatePreference = {
+    track: "stable",
+    autoDownload: true,
+    allowRemoteUpdates: true,
+    autoInstall: false,
+  };
   const requested = new RequestedUpdate({
     updater,
     describeReadiness: () => {

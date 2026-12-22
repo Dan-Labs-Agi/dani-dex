@@ -85,7 +85,6 @@ export const messages = {
   "onboarding.choice.launchTeam": "{team} starten",
   "onboarding.choice.launchNote": "Start met gratis modellen zonder extra installatie. Altijd aanpasbaar.",
   "onboarding.team.label": "Startteam van agents",
-  "onboarding.team.choose": "Kies een startteam",
   "onboarding.profile.label": "Je Google-accountprofiel",
   "onboarding.profile.nameLabel": "Je naam",
   "onboarding.profile.namePlaceholder": "Vul je naam in",

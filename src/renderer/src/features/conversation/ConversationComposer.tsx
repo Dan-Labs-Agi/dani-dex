@@ -57,6 +57,7 @@ import { useText } from "@openbot/ui/text";
 import { usesTouchLayout } from "@openbot/ui/utils";
 import { createEffect, createMemo, createSignal, createStore, Loading, lazy, Show, snapshot } from "solid-js";
 import { reportErrorBanner, reportNotification } from "../../error-reports";
+import { usePlatform } from "../../platform";
 import { deviceSendShortcut, sendShortcutAriaKey, sendShortcutHintKey } from "../../send-shortcut-preference";
 import { readableAgentError } from "../agents/agent-error-text";
 import { customProviderRestartMessage } from "../custom-providers/custom-provider-restart";
@@ -227,6 +228,9 @@ export function ConversationComposer() {
     empty: () => currentDraft().text.length === 0,
     conversationKey: () => currentChatConversationKey() ?? "",
   });
+  const platform = usePlatform();
+  const localAgentCommands = () =>
+    LOCAL_AGENT_COMMANDS.filter((command) => command.name !== "autopilot" || platform.appInfo()?.autopilot);
   const localAgentChat = () =>
     Boolean(props.agent && !channel && !props.runtime && (props.server?.id ?? LOCAL_SERVER_ID) === LOCAL_SERVER_ID);
   const daniSetup = () => {
@@ -876,7 +880,7 @@ export function ConversationComposer() {
               agentId={props.agent?.id}
               agents={props.mentionAgents ?? props.agents}
               everyoneMention={Boolean(channel) && (props.mentionAgents ?? props.agents).length > 1}
-              commands={localAgentChat() ? LOCAL_AGENT_COMMANDS : undefined}
+              commands={localAgentChat() ? localAgentCommands() : undefined}
               skills={installedSkills()}
               skillsLoadFailed={installedSkillsLoadFailed()}
               mcpServers={mcpServers()}

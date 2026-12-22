@@ -20,7 +20,7 @@ import { chatBubbleColor, useBackdropBubbles } from "./BackdropBubbles";
 import type { ImageCopies } from "./ImageLightbox";
 import type { MessageImageFile } from "./MarkdownMessageText";
 import { conversationBubbleVariant, MessageBody } from "./MessageRendering";
-import { solidBubbleTakesDarkText } from "./own-bubble";
+import { solidBubbleNeedsDeepColor } from "./own-bubble";
 
 export interface ChatMessageAuthor {
   kind: "you" | "agent" | "member";
@@ -106,7 +106,7 @@ export function ChatMessageRow(props: ChatMessageRowProps): JSX.Element {
       "message-bubble-member": member(),
       "message-bubble-colored": chatColor() !== undefined,
       "message-bubble-solid": solid !== undefined,
-      "message-bubble-solid-dark-text": solid !== undefined && solidBubbleTakesDarkText(solid),
+      "message-bubble-solid-deep": solid !== undefined && solidBubbleNeedsDeepColor(solid),
     };
   };
   const rowClass = () => [

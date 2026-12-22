@@ -21,6 +21,7 @@ export interface AppInfo {
   hourCycle?: HourCycle;
   aboveAppsSupport?: AboveAppsSupport;
   dynamicIslandUnavailable?: boolean;
+  autopilot?: boolean;
 }
 
 export const UPDATE_PHASES = [
@@ -86,7 +87,11 @@ export interface IdleRestart {
 export const UPDATE_FAILURE_CODES = ["check_failed", "download_failed", "install_failed"] as const;
 export type UpdateFailureCode = (typeof UPDATE_FAILURE_CODES)[number];
 
+export const UPDATE_TRACKS = ["stable", "beta"] as const;
+export type UpdateTrack = (typeof UPDATE_TRACKS)[number];
+
 export interface UpdatePreference {
+  track: UpdateTrack;
   autoDownload: boolean;
   allowRemoteUpdates: boolean;
   autoInstall: boolean;

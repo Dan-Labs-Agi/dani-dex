@@ -1,7 +1,8 @@
-import type { SkillCategory } from "@openbot/contracts/ipc";
 import { Button, Heading, Input, Plus, Search, Text } from "@openbot/ui";
 import { useText } from "@openbot/ui/text";
-import { createEffect, For, Match, Show, Switch, untrack } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { createEffect, createMemo, createSignal, For, Match, onSettled, Show, Switch, untrack } from "solid-js";
+import { observeOnScreen } from "../../on-screen";
 import { AgentLibrary, agentFromSource } from "./MarketplaceAgents";
 import { AppRow } from "./MarketplaceCards";
 import { MarketplaceNoMatchPlush } from "./MarketplaceNoMatchPlush";
@@ -9,15 +10,16 @@ import { MissingNotice } from "./MarketplaceParts";
 import { PersonaLibrary } from "./MarketplacePersonas";
 import { GroupHead, MarketplaceSearch, SkillLibrary } from "./MarketplaceSkills";
 import { MarketplaceTeams } from "./MarketplaceTeams";
-import { CATEGORY_LABELS } from "./marketplace-listing";
+import { appCategoryLabel } from "./marketplace-listing";
 import type { MarketplaceApp } from "./marketplace-model";
 import {
   appCategories,
   createDetail,
+  listedApps,
   MARKETPLACE_TABS,
   type MarketplaceScope,
   type MarketplaceTab,
-  matchesApp,
+  searchApps,
 } from "./marketplace-view";
 
 const APP_GROUP_LIMIT = 6;
@@ -112,10 +114,8 @@ export function createBrowseLists(scope: MarketplaceScope) {
       ),
     );
   };
-  const apps = () =>
-    model()
-      .apps()
-      .filter((app) => matchesApp(app, state().query));
+  const listed = createMemo(() => listedApps(model().apps()));
+  const apps = createMemo(() => searchApps(listed(), state().query));
   const counts = (): Record<MarketplaceTab, number> => ({
     agents: agents().length,
     apps: apps().length,
@@ -150,8 +150,43 @@ function AppRows(props: { scope: MarketplaceScope; apps: readonly MarketplaceApp
   );
 }
 
+const APP_PAGE = 60;
+const GROUP_PAGE = 10;
+
+function Growing<T>(props: { each: readonly T[]; page: number; children: (shown: () => readonly T[]) => JSX.Element }) {
+  const [limit, setLimit] = createSignal(untrack(() => props.page));
+  const shown = createMemo(() => props.each.slice(0, limit()));
+  const End = () => {
+    let end: HTMLDivElement | undefined;
+    onSettled(() =>
+      end
+        ? observeOnScreen(end, (onScreen) => {
+            if (onScreen) setLimit((current) => current + props.page);
+          })
+        : undefined,
+    );
+    return (
+      <div
+        ref={(element) => {
+          end = element;
+        }}
+        class="marketplace-app-list-end"
+        aria-hidden="true"
+      />
+    );
+  };
+  return (
+    <>
+      {props.children(shown)}
+      <For each={props.each.length > limit() ? [limit()] : []}>{() => <End />}</For>
+    </>
+  );
+}
+
 function AppList(props: { scope: MarketplaceScope; lists: BrowseLists }) {
   const { t } = useText();
+  const groups = createMemo(() => appCategories(props.lists.apps()));
+  const id = (category: string) => `marketplace-apps-${category.replace(/\W+/gu, "-")}`;
   return (
     <Show
       when={props.lists.apps().length > 0}
@@ -165,37 +200,50 @@ function AppList(props: { scope: MarketplaceScope; lists: BrowseLists }) {
         />
       }
     >
-      <For each={appCategories(props.lists.apps())} keyed={(group) => group.category}>
-        {(group) => (
-          <section
-            class="marketplace-app-group"
-            aria-labelledby={`marketplace-apps-${group().category}`}
-            data-marketplace-shared={props.scope.nav.state.appGroup === group().category ? "" : undefined}
-          >
-            <GroupHead
-              id={`marketplace-apps-${group().category}`}
-              label={t(CATEGORY_LABELS[group().category])}
-              count={group().apps.length}
-              more={group().apps.length > APP_GROUP_LIMIT}
-              onSeeAll={() => props.scope.nav.go({ kind: "appGroup", category: group().category })}
-            />
-            <AppRows scope={props.scope} apps={group().apps.slice(0, APP_GROUP_LIMIT)} />
-          </section>
-        )}
-      </For>
+      <Show
+        when={props.lists.searching()}
+        fallback={
+          <Growing each={groups()} page={GROUP_PAGE}>
+            {(shown) => (
+              <For each={shown()} keyed={(group) => group.category}>
+                {(group) => (
+                  <section
+                    class="marketplace-app-group"
+                    aria-labelledby={id(group().category)}
+                    data-marketplace-shared={props.scope.nav.state.appGroup === group().category ? "" : undefined}
+                  >
+                    <GroupHead
+                      id={id(group().category)}
+                      label={appCategoryLabel(group().category, t)}
+                      count={group().apps.length}
+                      more={group().apps.length > APP_GROUP_LIMIT}
+                      onSeeAll={() => props.scope.nav.go({ kind: "appGroup", category: group().category })}
+                    />
+                    <AppRows scope={props.scope} apps={group().apps.slice(0, APP_GROUP_LIMIT)} />
+                  </section>
+                )}
+              </For>
+            )}
+          </Growing>
+        }
+      >
+        <Growing each={props.lists.apps()} page={APP_PAGE}>
+          {(shown) => <AppRows scope={props.scope} apps={shown()} />}
+        </Growing>
+      </Show>
     </Show>
   );
 }
 
-export function AppGroupPage(props: { scope: MarketplaceScope; category: SkillCategory }) {
+export function AppGroupPage(props: { scope: MarketplaceScope; category: string }) {
   const { t } = useText();
   const category = untrack(() => props.category);
   const nav = () => props.scope.nav;
-  const label = () => t(CATEGORY_LABELS[category]);
-  const apps = () =>
-    appCategories(props.scope.model.apps().filter((app) => matchesApp(app, nav().state.query))).find(
-      (group) => group.category === category,
-    )?.apps ?? [];
+  const label = () => appCategoryLabel(category, t);
+  const members = createMemo(
+    () => appCategories(listedApps(props.scope.model.apps())).find((group) => group.category === category)?.apps ?? [],
+  );
+  const apps = () => searchApps(members(), nav().state.query);
   return (
     <div class="marketplace-view marketplace-browse marketplace-skill-group-page" data-marketplace-shared="">
       <header class="marketplace-browse-copy">
@@ -215,7 +263,9 @@ export function AppGroupPage(props: { scope: MarketplaceScope; category: SkillCa
         }
       >
         <section class="marketplace-skill-group-list" aria-label={label()}>
-          <AppRows scope={props.scope} apps={apps()} />
+          <Growing each={apps()} page={APP_PAGE}>
+            {(shown) => <AppRows scope={props.scope} apps={shown()} />}
+          </Growing>
         </section>
       </Show>
     </div>
@@ -318,6 +368,25 @@ export function MarketplaceBrowse(props: { scope: MarketplaceScope; lists: Brows
           <div class="marketplace-stack">
             <Show when={state().missingApp}>
               <MissingNotice>{t("marketplace.plugins.missing")}</MissingNotice>
+            </Show>
+            <Show
+              when={
+                model().composioState?.() === "loading" && !props.lists.apps().some((app) => app.kind === "composio")
+              }
+            >
+              <Text as="p" variant="body-sm" tone="muted" role="status">
+                {t("marketplace.composio.loading")}
+              </Text>
+            </Show>
+            <Show when={model().composioState?.() === "failed"}>
+              <div class="marketplace-empty" role="alert">
+                <Text as="p" variant="body-sm" tone="muted">
+                  {t("marketplace.composio.loadFailed")}
+                </Text>
+                <Button type="button" variant="outline" size="sm" onClick={() => model().retryComposio?.()}>
+                  {t("common.retry")}
+                </Button>
+              </div>
             </Show>
             <AppList scope={props.scope} lists={props.lists} />
           </div>

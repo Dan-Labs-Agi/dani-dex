@@ -36,6 +36,7 @@ export interface FirstRunFlowProps extends SetupProviderProps {
     model: AgentModelId | null,
     journey: OnboardingJourney,
     starterTeamId?: string | null,
+    importMemory?: boolean,
   ) => Promise<void>;
   onAnalyticsChoice: (enabled: boolean, chosen: boolean) => void;
   onProviderStepShown?: () => void;
@@ -57,6 +58,7 @@ interface FirstRunState {
   step: FirstRunStep;
   path: FirstRunPath;
   selectedTeamId: string;
+  importMemory: boolean;
   saving: boolean;
   finishWhenReady: boolean;
   skipped: boolean;
@@ -72,6 +74,7 @@ export function FirstRunFlow(props: FirstRunFlowProps) {
     step: "choose",
     path: null,
     selectedTeamId: DEFAULT_STARTER_TEAM_ID,
+    importMemory: false,
     saving: false,
     finishWhenReady: false,
     skipped: false,
@@ -341,6 +344,7 @@ export function FirstRunFlow(props: FirstRunFlowProps) {
             skipped: state.skipped,
           },
           state.selectedTeamId,
+          state.importMemory,
         ),
       FIRST_RUN_SAVE_BUDGET_MS,
     );
@@ -438,6 +442,12 @@ export function FirstRunFlow(props: FirstRunFlowProps) {
                         onSelectTeam={(teamId) =>
                           setState((current) => {
                             current.selectedTeamId = teamId;
+                          })
+                        }
+                        importMemory={state.importMemory}
+                        onImportMemoryChange={(wanted) =>
+                          setState((current) => {
+                            current.importMemory = wanted;
                           })
                         }
                         disabled={busy()}

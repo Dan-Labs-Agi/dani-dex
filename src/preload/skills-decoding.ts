@@ -86,6 +86,11 @@ export function decodeSkillPage(value: unknown): MarketplaceSkillPage {
   return { skills: page.skills.map(decodeSkillSummary), nextCursor: nullableString(page, "nextCursor") };
 }
 
+export function decodeComposioWait(value: unknown): boolean {
+  if (!isBoolean(value)) throw new Error("Invalid Composio wait result.");
+  return value;
+}
+
 export function decodeNullablePluginCatalog(value: unknown): PluginCatalog | null {
   return value === null ? null : decodePluginCatalog(value);
 }

@@ -129,6 +129,13 @@ describe("hostedFreeChatTurns", () => {
     expect(turns[turns.length - 1]).toEqual({ role: "user", content: "u39" });
   });
 
+  it("keeps the request at the end of a user turn that is longer than the limit", () => {
+    const content = `<instructions>${"x".repeat(25_000)}</instructions>\nWhat is 17 times 23?`;
+    const [turn] = hostedFreeChatTurns([{ role: "user", content }]);
+    expect(turn?.content).toHaveLength(4_000);
+    expect(turn?.content).toMatch(/^<instructions>[\s\S]*What is 17 times 23\?$/u);
+  });
+
   it("drops a trailing assistant turn and reads parts-shaped content", () => {
     expect(
       hostedFreeChatTurns([

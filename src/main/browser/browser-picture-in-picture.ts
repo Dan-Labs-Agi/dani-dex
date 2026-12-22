@@ -25,7 +25,7 @@ export interface BrowserPictureInPictureLiveView {
 }
 
 const HOVER_POLL_INTERVAL_MS = 150;
-const PICTURE_IN_PICTURE_DARK_BACKGROUND = "#111415";
+const PICTURE_IN_PICTURE_DARK_BACKGROUND = "#000000";
 
 export class BrowserPictureInPicture {
   readonly #options: BrowserPictureInPictureOptions;

@@ -1,8 +1,9 @@
 name: Desktop release direct
 
 # Builds the unsigned desktop installers on GitHub runners and puts them on the download host at
-# https://dl.dani.danlab.dev/desktop/, so the landing page can offer them without access to this
-# private repository. Unsigned: macOS asks to open via right-click, Windows shows SmartScreen once;
+# https://dl.dani.danlab.dev/desktop/. A build goes only to the Beta update track. Run "Desktop
+# release control" to give the same files to all users and to the landing page.
+# Unsigned: macOS asks to open via right-click, Windows shows SmartScreen once;
 # the landing page explains both. Only built installers go to the bucket, never source.
 # Secrets: R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY.
 #
@@ -48,6 +49,11 @@ jobs:
           if [ "${{ github.ref_type }}" = "tag" ]; then
             test "${{ github.ref_name }}" = "v$VERSION" || { echo "Tag ${{ github.ref_name }} does not match package.json version v$VERSION"; exit 1; }
           fi
+          # A second build of a version that users have changes files that the stable feed names.
+          for F in latest.yml latest-mac.yml latest-linux.yml latest-linux-arm64.yml; do
+            LIVE=$(curl -fsS "https://dl.dani.danlab.dev/desktop/$F" | sed -n 's/^version: *//p')
+            test "$LIVE" != "$VERSION" || { echo "$F already gives $VERSION to users. Increase the version."; exit 1; }
+          done
 
   mac-build:
     name: Mac ${{ matrix.arch }} build
@@ -136,33 +142,23 @@ jobs:
         with:
           path: mac-files
 
-      - name: Publish to the download host and update feed
+      - name: Publish to the download host and the beta feed
         run: |
           set -euo pipefail
           python3 -m pip install --quiet --break-system-packages boto3
-          VERSION=$(python3 -c 'import json;print(json.load(open("package.json"))["version"])')
-          for ARCH in arm64 x64; do
-            python3 scripts/release/publish-feed.py --platform "mac-$ARCH" \
-              --file "mac-files/mac-$ARCH/dani-dex-$VERSION-$ARCH.dmg" --key "desktop/Dani-Dex-mac-$ARCH.dmg" --version "$VERSION"
-          done
-          python3 scripts/release/merge-mac-feeds.py mac-files/mac-arm64/latest-mac.yml mac-files/mac-x64/latest-mac.yml > latest-mac.yml
-          cat latest-mac.yml
-          grep -q -- '-arm64.zip' latest-mac.yml
-          grep -q -- '-x64.zip' latest-mac.yml
+          python3 scripts/release/merge-mac-feeds.py mac-files/mac-arm64/latest-mac.yml mac-files/mac-x64/latest-mac.yml > beta-mac.yml
+          cat beta-mac.yml
+          grep -q -- '-arm64.zip' beta-mac.yml
+          grep -q -- '-x64.zip' beta-mac.yml
           # The zips and blockmaps go first, the feed last, so the feed never names a missing file.
           python3 scripts/release/publish-updater-files.py mac-files/mac-arm64/*.zip mac-files/mac-x64/*.zip mac-files/mac-arm64/*.blockmap mac-files/mac-x64/*.blockmap mac-files/mac-arm64/*.dmg mac-files/mac-x64/*.dmg
-          python3 scripts/release/publish-updater-files.py latest-mac.yml
+          python3 scripts/release/publish-updater-files.py beta-mac.yml
 
       - name: Verify the public URL
         run: |
           set -euo pipefail
-          for ARCH in arm64 x64; do
-            code=$(curl -s -o /dev/null -w '%{http_code}' "https://dl.dani.danlab.dev/desktop/Dani-Dex-mac-$ARCH.dmg")
-            echo "https://dl.dani.danlab.dev/desktop/Dani-Dex-mac-$ARCH.dmg -> $code"
-            test "$code" = 200
-          done
-          code=$(curl -s -o /dev/null -w '%{http_code}' "https://dl.dani.danlab.dev/desktop/latest-mac.yml")
-          echo "https://dl.dani.danlab.dev/desktop/latest-mac.yml -> $code"
+          code=$(curl -s -o /dev/null -w '%{http_code}' "https://dl.dani.danlab.dev/desktop/beta-mac.yml")
+          echo "https://dl.dani.danlab.dev/desktop/beta-mac.yml -> $code"
           test "$code" = 200
 
   windows:
@@ -205,26 +201,22 @@ jobs:
           bunx electron-builder --win nsis --x64 --publish never
           ls -la dist/*.exe
 
-      - name: Publish to the download host and update feed
+      - name: Publish to the download host and the beta feed
         shell: bash
         run: |
           set -euo pipefail
-          VERSION=$(bun -e 'console.log(JSON.parse(require("fs").readFileSync("package.json","utf8")).version)')
           python -m pip install --quiet boto3
-          python scripts/release/publish-feed.py --platform windows \
-            --file "dist/dani-dex-$VERSION-x64.exe" --key "desktop/Dani-Dex-win-x64.exe" --version "$VERSION"
-          # latest.yml points at the exe under its build name, so upload that name too.
-          python scripts/release/publish-updater-files.py dist/latest.yml dist/*.exe dist/*.blockmap
+          # The installer goes first, the feed last, so the feed never names a missing file.
+          mv dist/latest.yml dist/beta.yml
+          python scripts/release/publish-updater-files.py dist/*.exe dist/*.blockmap
+          python scripts/release/publish-updater-files.py dist/beta.yml
 
       - name: Verify the public URL
         shell: bash
         run: |
           set -euo pipefail
-          code=$(curl -s -o /dev/null -w '%{http_code}' "https://dl.dani.danlab.dev/desktop/Dani-Dex-win-x64.exe")
-          echo "https://dl.dani.danlab.dev/desktop/Dani-Dex-win-x64.exe -> $code"
-          test "$code" = 200
-          code=$(curl -s -o /dev/null -w '%{http_code}' "https://dl.dani.danlab.dev/desktop/latest.yml")
-          echo "https://dl.dani.danlab.dev/desktop/latest.yml -> $code"
+          code=$(curl -s -o /dev/null -w '%{http_code}' "https://dl.dani.danlab.dev/desktop/beta.yml")
+          echo "https://dl.dani.danlab.dev/desktop/beta.yml -> $code"
           test "$code" = 200
 
   linux-build:
@@ -293,23 +285,20 @@ jobs:
         with:
           path: linux-files
 
-      - name: Publish to the download host and update feed
+      - name: Publish to the download host and the beta feed
         run: |
           set -euo pipefail
           python3 -m pip install --quiet --break-system-packages boto3
-          VERSION=$(python3 -c 'import json;print(json.load(open("package.json"))["version"])')
-          python3 scripts/release/publish-feed.py --platform linux \
-            --file "linux-files/linux-x64/dani-dex-$VERSION-x86_64.AppImage" --key "desktop/Dani-Dex.AppImage" --version "$VERSION"
-          python3 scripts/release/publish-feed.py --platform linux-arm64 \
-            --file "linux-files/linux-arm64/dani-dex-$VERSION-arm64.AppImage" --key "desktop/Dani-Dex-arm64.AppImage" --version "$VERSION"
           # The AppImages go first, the feeds last, so a feed never names a missing file.
           python3 scripts/release/publish-updater-files.py linux-files/linux-x64/*.AppImage linux-files/linux-arm64/*.AppImage
-          python3 scripts/release/publish-updater-files.py linux-files/linux-x64/latest-linux.yml linux-files/linux-arm64/latest-linux-arm64.yml
+          mv linux-files/linux-x64/latest-linux.yml beta-linux.yml
+          mv linux-files/linux-arm64/latest-linux-arm64.yml beta-linux-arm64.yml
+          python3 scripts/release/publish-updater-files.py beta-linux.yml beta-linux-arm64.yml
 
       - name: Verify the public URL
         run: |
           set -euo pipefail
-          for F in Dani-Dex.AppImage Dani-Dex-arm64.AppImage latest-linux.yml latest-linux-arm64.yml; do
+          for F in beta-linux.yml beta-linux-arm64.yml; do
             code=$(curl -s -o /dev/null -w '%{http_code}' "https://dl.dani.danlab.dev/desktop/$F")
             echo "$F -> $code"
             test "$code" = 200

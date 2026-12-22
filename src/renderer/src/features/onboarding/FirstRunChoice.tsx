@@ -2,7 +2,7 @@ import { ProviderLogo, type ProviderLogoVariant } from "@openbot/brand";
 import { inferOrganizationFromEmail, onboardingGreetingName } from "@openbot/contracts/google-profile";
 import type { CentralAuthUser } from "@openbot/contracts/ipc";
 import { STARTER_TEAMS, starterTeamById } from "@openbot/contracts/team-templates";
-import { Button, ChevronRight, Spinner } from "@openbot/ui";
+import { Button, Checkbox, ChevronRight, Spinner } from "@openbot/ui";
 import { AgentAvatar } from "@openbot/ui/features/agents/AgentAvatar";
 import { useText } from "@openbot/ui/text";
 import { createMemo, createUniqueId, For, Show } from "solid-js";
@@ -16,6 +16,8 @@ interface FirstRunChoiceProps {
   onUpdateAccountName?: ((name: string) => Promise<void>) | undefined;
   selectedTeamId: string;
   onSelectTeam: (teamId: string) => void;
+  importMemory: boolean;
+  onImportMemoryChange: (wanted: boolean) => void;
   disabled: boolean;
   loading: boolean;
   reason: string;
@@ -27,6 +29,15 @@ interface FirstRunChoiceProps {
   onOpenPrivacy: () => void;
 }
 
+const TEAM_INTENTS = {
+  "business-crew": "onboarding.intent.business",
+  "dev-crew": "onboarding.intent.build",
+  "research-crew": "onboarding.intent.research",
+  "life-admin-crew": "onboarding.intent.life",
+} as const;
+
+const hasIntent = (id: string): id is keyof typeof TEAM_INTENTS => id in TEAM_INTENTS;
+
 const PLAN_LOGOS: readonly ProviderLogoVariant[] = ["codex", "claude", "grok"];
 
 export function FirstRunChoice(props: FirstRunChoiceProps) {
@@ -34,6 +45,9 @@ export function FirstRunChoice(props: FirstRunChoiceProps) {
   const reasonId = createUniqueId();
   const freeDetailId = createUniqueId();
   const planDetailId = createUniqueId();
+  const importId = createUniqueId();
+  const importTitleId = createUniqueId();
+  const importDetailId = createUniqueId();
   const freeDescribedBy = () => (props.reason ? `${freeDetailId} ${reasonId}` : freeDetailId);
   const greetingName = createMemo(() => (props.account ? onboardingGreetingName(props.account) : null));
   const organizationDomain = createMemo(() =>
@@ -72,7 +86,7 @@ export function FirstRunChoice(props: FirstRunChoiceProps) {
       </Show>
       <section class="first-run-team-card" aria-label={t("onboarding.team.label")}>
         <fieldset class="first-run-team-tabs">
-          <legend class="sr-only">{t("onboarding.team.choose")}</legend>
+          <legend class="first-run-team-question">{t("onboarding.intent.question")}</legend>
           <div class="first-run-team-tabs-row">
             <For each={STARTER_TEAMS}>
               {(candidate) => (
@@ -85,7 +99,7 @@ export function FirstRunChoice(props: FirstRunChoiceProps) {
                   disabled={props.disabled}
                   onClick={() => props.onSelectTeam(candidate.id)}
                 >
-                  {candidate.name}
+                  {hasIntent(candidate.id) ? t(TEAM_INTENTS[candidate.id]) : candidate.name}
                 </Button>
               )}
             </For>
@@ -151,6 +165,20 @@ export function FirstRunChoice(props: FirstRunChoiceProps) {
           </span>
           <ChevronRight class="first-run-choice-row-chevron" aria-hidden="true" />
         </Button>
+        <label class="first-run-choice-improve" for={importId}>
+          <Checkbox
+            id={importId}
+            aria-labelledby={importTitleId}
+            aria-describedby={importDetailId}
+            checked={props.importMemory}
+            disabled={props.disabled}
+            onChange={(event) => props.onImportMemoryChange(event.currentTarget.checked)}
+          />
+          <span class="first-run-choice-improve-text">
+            <strong id={importTitleId}>{t("onboarding.import.title")}</strong>
+            <span id={importDetailId}>{t("onboarding.import.detail")}</span>
+          </span>
+        </label>
         <AnalyticsConsentRow
           checked={props.analytics}
           disabled={props.disabled}

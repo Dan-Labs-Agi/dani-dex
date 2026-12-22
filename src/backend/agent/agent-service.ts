@@ -221,6 +221,7 @@ import { readUsageReportInWorker } from "../database/usage-report-reader";
 import { reportOriginalFailure } from "../effect-boundary";
 import { toMcpOperationError } from "../mcp/mcp-effects";
 import type { McpSignInAddressOutcome, McpSignInOpener } from "../mcp/mcp-oauth-provider";
+import type { McpToolArguments } from "../mcp/mcp-probe";
 import { McpServerStore } from "../mcp/mcp-server-store";
 import { isAnswer, MessagingThreads, toMessagingThreadFailed } from "../messaging/messaging-threads";
 import {
@@ -2734,6 +2735,12 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
 
   listMcpServers(): McpServerConfig[] {
     return this.#mcp.list();
+  }
+
+  callMcpTool(config: McpServerConfig, name: string, args: McpToolArguments) {
+    return this.#mcp
+      .callTool(config, name, args)
+      .pipe(Effect.mapError((failure) => new AgentLifecycleFailed({ operation: "callMcpTool", cause: failure.cause })));
   }
 
   saveMcpServer(input: SaveMcpServerInput): Effect.Effect<McpServerConfig[], AgentLifecycleFailed> {

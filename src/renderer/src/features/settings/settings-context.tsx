@@ -180,6 +180,7 @@ const Settings = createSimpleContext({
     let appSettingsRestoreTarget: HTMLElement | null = null;
     let analyticsOpened = false;
     let analyticsVersionRecorded = false;
+    let updateTrackChanged = false;
     let autoDownloadUpdatesChanged = false;
     let allowRemoteUpdatesChanged = false;
     let autoInstallUpdatesChanged = false;
@@ -284,6 +285,14 @@ const Settings = createSimpleContext({
             setGeneralSettings((current) => ({ ...current, productAnalytics: previous.productAnalytics }));
             showSaveFailure(error);
           });
+      }
+      if (previous.updateTrack !== value.updateTrack) {
+        updateTrackChanged = true;
+        persistField(
+          "updateTrack",
+          settingsPort().update.setPreference({ track: value.updateTrack }),
+          (preference) => preference.track,
+        );
       }
       if (previous.autoDownloadUpdates !== value.autoDownloadUpdates) {
         autoDownloadUpdatesChanged = true;
@@ -587,6 +596,7 @@ const Settings = createSimpleContext({
           .then((preference) => {
             setGeneralSettings((current) => ({
               ...current,
+              updateTrack: updateTrackChanged ? current.updateTrack : preference.track,
               autoDownloadUpdates: autoDownloadUpdatesChanged ? current.autoDownloadUpdates : preference.autoDownload,
               allowRemoteUpdates: allowRemoteUpdatesChanged
                 ? current.allowRemoteUpdates

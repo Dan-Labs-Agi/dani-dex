@@ -84,7 +84,6 @@ export const messages = {
   "onboarding.choice.launchTeam": "הפעלת {team}",
   "onboarding.choice.launchNote": "מתחיל עם מודלים חינמיים ללא הגדרה נוספת. ניתן להחליף מודל בכל עת.",
   "onboarding.team.label": "צוות סוכנים התחלתי",
-  "onboarding.team.choose": "בחר צוות התחלתי",
   "onboarding.profile.label": "פרופיל חשבון Google שלך",
   "onboarding.profile.nameLabel": "השם שלך",
   "onboarding.profile.namePlaceholder": "הזן את שמך",

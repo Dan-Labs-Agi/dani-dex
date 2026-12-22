@@ -1,12 +1,17 @@
-import type { UpdatePreference, UpdatePreferenceChange } from "@openbot/contracts/ipc";
-import { isBoolean, isDynamicRecord } from "@openbot/contracts/runtime-values";
+import { UPDATE_TRACKS, type UpdatePreference, type UpdatePreferenceChange } from "@openbot/contracts/ipc";
+import { isBoolean, isDynamicRecord, isOneOf } from "@openbot/contracts/runtime-values";
 import { Effect, Semaphore } from "effect";
 import { isMissingFileError } from "../../backend/files/file-errors";
 import { readPreferenceFile, writePreferenceFile } from "../preference-file";
 
 export const UPDATE_PREFERENCE_FILE = "openbot-update-preference-v1.json";
 
-const DEFAULT_PREFERENCE: UpdatePreference = { autoDownload: true, allowRemoteUpdates: true, autoInstall: false };
+const DEFAULT_PREFERENCE: UpdatePreference = {
+  track: "stable",
+  autoDownload: true,
+  allowRemoteUpdates: true,
+  autoInstall: false,
+};
 
 export const readUpdatePreference = Effect.fn("readUpdatePreference")((path: string) =>
   readPreferenceFile(path, (parsed): UpdatePreference => {
@@ -14,6 +19,7 @@ export const readUpdatePreference = Effect.fn("readUpdatePreference")((path: str
       return { ...DEFAULT_PREFERENCE };
     }
     return {
+      track: isOneOf(UPDATE_TRACKS, parsed.track) ? parsed.track : DEFAULT_PREFERENCE.track,
       autoDownload: parsed.autoDownload,
       allowRemoteUpdates: isBoolean(parsed.allowRemoteUpdates)
         ? parsed.allowRemoteUpdates

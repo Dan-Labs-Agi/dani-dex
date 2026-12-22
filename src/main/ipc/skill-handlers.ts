@@ -1,8 +1,10 @@
+import { isComposioSlug } from "@openbot/contracts/composio-apps";
 import type { AppTranslate } from "@openbot/i18n";
 import { Effect } from "effect";
 import { type BrowserWindow, dialog, type OpenDialogOptions } from "electron";
 import { runCauseEffect } from "../../backend/effect-boundary";
 import { localSkillTools } from "../computer-use/local-skill-tools";
+import type { ComposioAppsService } from "../skills/composio-apps-service";
 import type { PluginCatalogService } from "../skills/plugin-catalog-service";
 import type { SkillMarketplaceService } from "../skills/skill-marketplace-service";
 import {
@@ -22,9 +24,15 @@ import {
 } from "./local-skill-inputs";
 import { nullishPayload, stringPayload } from "./validation";
 
+function requireComposioSlug(value: unknown): string {
+  if (!isComposioSlug(value)) throw new Error("Invalid Composio app.");
+  return value;
+}
+
 export interface SkillIpcDependencies {
   skills: SkillMarketplaceService;
   pluginCatalog: Pick<PluginCatalogService, "load">;
+  composioApps: Pick<ComposioAppsService, "apps" | "connected" | "connect" | "waitUntilConnected">;
   getMainWindow: () => BrowserWindow | null;
   translate: AppTranslate;
 }
@@ -32,6 +40,7 @@ export interface SkillIpcDependencies {
 export function skillIpcHandlers({
   skills,
   pluginCatalog,
+  composioApps,
   getMainWindow,
   translate,
 }: SkillIpcDependencies): Pick<IpcGroupHandlers, "skills"> {
@@ -52,6 +61,10 @@ export function skillIpcHandlers({
       get: payloadHandler(requireSkillId, (skillId) => runCauseEffect(skills.get(skillId))),
       getBySlug: payloadHandler(stringPayload("slug"), (slug) => runCauseEffect(skills.getBySlug(slug))),
       pluginCatalog: handler(() => Effect.runPromise(pluginCatalog.load())),
+      composioApps: handler(() => composioApps.apps()),
+      composioConnected: handler(() => composioApps.connected()),
+      connectComposioApp: payloadHandler(requireComposioSlug, (slug) => composioApps.connect(slug)),
+      waitForComposioApp: payloadHandler(requireComposioSlug, (slug) => composioApps.waitUntilConnected(slug)),
       listMine: handler(() => runCauseEffect(skills.listMine())),
       choosePackage: handler(async () => {
         const mainWindow = getMainWindow();

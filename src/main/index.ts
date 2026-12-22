@@ -795,6 +795,7 @@ function registerIpcHandlers({
   centralAuth,
   skills,
   pluginCatalog,
+  composioApps,
   hostedSites,
   githubConnector,
   linkAccount,
@@ -927,7 +928,13 @@ function registerIpcHandlers({
       forwardLiveEvent: forwardVoiceLiveEvent,
     }),
     ...accountIpcHandlers({ centralAuth, host, refreshServers: () => remoteServers.requestDirectoryRefresh() }),
-    ...skillIpcHandlers({ skills, pluginCatalog, getMainWindow: getDialogParent, translate: language.translate }),
+    ...skillIpcHandlers({
+      skills,
+      pluginCatalog,
+      composioApps,
+      getMainWindow: getDialogParent,
+      translate: language.translate,
+    }),
     ...agentFolderIpcHandlers({
       folders: agentFolders,
       remoteServers,
