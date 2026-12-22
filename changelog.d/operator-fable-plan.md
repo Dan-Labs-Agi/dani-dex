@@ -25,4 +25,5 @@
 - Chats with Dani keep working when the app must use another port for the free model.
 - When you ask an agent to save a task as a skill, it uses the skill creator. Before, it could write over a skill that you installed.
 - A second Dani Dex on one computer no longer sends its free requests through the first one and its account.
+- The desktop of a hosted server gets its window theme and its keyring script again.
 - An agent can use a tool when the model writes the tool name with a dot.
