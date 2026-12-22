@@ -64,7 +64,7 @@ try {
   const page = browser
     .contexts()[0]
     ?.pages()
-    .find((candidate) => new URL(candidate.url()).pathname === "/");
+    .find((candidate) => ["/", "/index.html"].includes(new URL(candidate.url()).pathname));
   assert.ok(page);
   await page.waitForFunction(() => typeof window.openbot?.agent?.sendMessage === "function");
   const computerUseStatus = await page.evaluate(async () => (await window.openbot.computerUse.getState()).status);
