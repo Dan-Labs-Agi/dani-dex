@@ -94,6 +94,22 @@ import {
 } from "./mention-picker-motion";
 import { isSendShortcutKey, type SendShortcut } from "./send-shortcut";
 
+const COMMAND_HIGHLIGHT = "openbot-composer-command";
+
+function commandHighlightRange() {
+  let shown: Range | null = null;
+  return {
+    show(range: Range | null) {
+      if (typeof CSS === "undefined" || !("highlights" in CSS)) return;
+      const highlight = CSS.highlights.get(COMMAND_HIGHLIGHT) ?? new Highlight();
+      if (shown) highlight.delete(shown);
+      shown = range;
+      if (range) highlight.add(range);
+      CSS.highlights.set(COMMAND_HIGHLIGHT, highlight);
+    },
+  };
+}
+
 interface ComposerEditorProps {
   agentId: string | undefined;
   agents: ComposerAgent[];
@@ -597,6 +613,17 @@ export function ComposerEditor(props: ComposerEditorProps) {
       }
     },
   );
+
+  const commandHighlight = commandHighlightRange();
+  createEffect(
+    () => ({ value: props.value, commands: props.commands ?? [] }),
+    ({ value, commands }) => {
+      const name = /^\/([a-z]+)(?=\s|$)/iu.exec(value)?.[1]?.toLowerCase();
+      const known = name !== undefined && commands.some((command) => command.name === name);
+      commandHighlight.show(known && editor ? rangeFromTextOffsets(editor, 0, name.length + 1) : null);
+    },
+  );
+  onCleanup(() => commandHighlight.show(null));
 
   const dictationWords = createMemo(() => props.dictation?.text.trim().split(/\s+/u).filter(Boolean) ?? []);
   const dictating = () => dictationWords().length > 0;

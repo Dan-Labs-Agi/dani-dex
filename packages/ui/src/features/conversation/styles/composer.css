@@ -1236,3 +1236,7 @@
   align-items: flex-start;
   overflow: clip;
 }
+
+::highlight(openbot-composer-command) {
+  color: var(--openbot-accent-text);
+}
