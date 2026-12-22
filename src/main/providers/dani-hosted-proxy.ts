@@ -261,23 +261,21 @@ function turnChars(turn: HostedTurn): number {
  * conversation is sent. A tool result is sent with the assistant turn that
  * asked for it, because a result with no call in front of it is refused.
  */
-export function hostedFreeChatTurns(
-  messages: unknown,
-  keepLatestUser = false,
-  window: ChatWindow = NARROW_WINDOW,
-): HostedTurn[] {
+export function hostedFreeChatTurns(messages: unknown, window: ChatWindow = NARROW_WINDOW): HostedTurn[] {
   if (!Array.isArray(messages)) return [];
   const turns: HostedTurn[] = [];
   for (const message of messages) {
     const turn = turnOf(message, window.turnChars);
     if (turn) turns.push(turn);
   }
+  const userIndex = turns.findLastIndex((turn) => turn.role === "user");
+  const user = turns[userIndex];
   let start = turns.length;
-  let chars = 0;
+  let chars = user ? turnChars(user) : 0;
   while (start > 0 && turns.length - start < window.turns) {
     const turn = turns[start - 1];
     if (!turn) break;
-    const size = turnChars(turn);
+    const size = turn === user ? 0 : turnChars(turn);
     if (chars + size > window.totalChars) break;
     chars += size;
     start -= 1;
@@ -286,11 +284,7 @@ export function hostedFreeChatTurns(
   // carried its calls as well, or the endpoint sees an answer to no question.
   while (start > 0 && turns[start]?.role === "tool") start -= 1;
   const tail = turns.slice(start);
-  if (keepLatestUser) {
-    const userIndex = turns.findLastIndex((turn) => turn.role === "user");
-    const user = turns[userIndex];
-    if (user && userIndex < start) tail.unshift(user);
-  }
+  if (user && userIndex < start) tail.unshift(user);
   while (tail.length > 0) {
     const last = tail[tail.length - 1];
     if (last?.role === "user" || last?.role === "tool") break;
@@ -592,7 +586,7 @@ export async function askHostedFreeChat(
       null;
     const totalChars =
       window === NARROW_WINDOW ? window.totalChars : Math.max(1, window.totalChars - (system?.length ?? 0));
-    const turns = hostedFreeChatTurns(messages, desktopInstructions !== null, { ...window, totalChars }).map((turn) =>
+    const turns = hostedFreeChatTurns(messages, { ...window, totalChars }).map((turn) =>
       turn.role === "assistant" && turn.tool_calls && bridgedNames.size > 0
         ? { ...turn, tool_calls: turn.tool_calls.map((call) => restoreDesktopCall(call, bridgedNames)) }
         : turn,

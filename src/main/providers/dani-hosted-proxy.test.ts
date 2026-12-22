@@ -512,7 +512,7 @@ describe("tools on the hosted route", () => {
     expect(sent[0]?.tools).toBeUndefined();
   });
 
-  it("keeps a tool result with the assistant turn that asked for it", () => {
+  it("keeps a tool result with its call and the message of the person", () => {
     const longArguments = "y".repeat(4_000);
     const turns = hostedFreeChatTurns([
       { role: "user", content: "x".repeat(100) },
@@ -527,8 +527,7 @@ describe("tools on the hosted route", () => {
       { role: "tool", tool_call_id: "a", content: "z".repeat(4_000) },
       { role: "tool", tool_call_id: "b", content: "z".repeat(4_000) },
     ]);
-    expect(turns[0]?.role).toBe("assistant");
-    expect(turns).toHaveLength(3);
+    expect(turns.map((turn) => turn.role)).toEqual(["user", "assistant", "tool", "tool"]);
   });
 
   it("caps a long set at the 100 the route takes and keeps the core tools", () => {
