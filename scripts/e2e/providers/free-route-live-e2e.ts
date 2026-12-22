@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { mkdir, rm, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { z } from "zod";
-import { hostedFreeChatTurns, startDaniHostedProxy } from "../../../src/main/providers/dani-hosted-proxy";
+import { startDaniHostedProxy } from "../../../src/main/providers/dani-hosted-proxy";
 import { startLocalAccountService } from "../accounts/local-account-service";
 
 const out = resolve(import.meta.dirname, "../../../.openbot-build/free-route-live-e2e");
@@ -118,12 +118,12 @@ try {
     ...filler,
     { role: "user", content: "What is the launch code word? Reply with it only." },
   ];
-  const kept = hostedFreeChatTurns(long);
+
   const recall = await ask("recall across a long chat", { model: "dani-free-auto", messages: long });
   check("a fact from about 10,000 characters back is kept", recall.text.includes("PELICAN-7"));
   await writeFile(
     join(out, "report.json"),
-    `${JSON.stringify({ worker: "local copy of apps/dani-account", upstream: "live", keptTurns: kept.length, rows, failures }, null, 2)}\n`,
+    `${JSON.stringify({ worker: "local copy of apps/dani-account", upstream: "live", rows, failures }, null, 2)}\n`,
   );
 } finally {
   await proxy.close();
