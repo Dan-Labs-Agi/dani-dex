@@ -52,6 +52,7 @@ import {
 } from "../../mcp/mcp-provider-shapes";
 import { decodeRecordResponse, decodeThreadResponse, getRecord, getString, type ResponseDecoder } from "../../protocol";
 import { type AgentClient, type AgentProvider, ProviderStoppedError } from "../../providers/agent-client";
+import { DEFAULT_PROXY_URL, daniRouteUrl } from "../../providers/hermes/hermes-models";
 import { type HomeSkill, listHomeSkills, skillFolderNames, userSkillFolderNames } from "../../skills/home-skills";
 import type { AgentStore } from "../../stores/agent-store";
 import type { MailboxStore } from "../../stores/mailbox-store";
@@ -729,6 +730,8 @@ export class ThreadLifecycle {
             this.toolFingerprint(agent, mcpServers, own, approvals, toolRuntimes, environment, proxy, instructionsFile),
             approvals,
           );
+        } else if (client.provider === "dani") {
+          yield* this.#writeToolManifest(externalThreadId, daniRouteUrl(), []);
         } else if (client.mcpToolsFixedAtStart?.(externalThreadId)) {
           yield* this.#writeToolManifest(externalThreadId, mcpSet, []);
         }
@@ -1106,6 +1109,12 @@ export class ThreadLifecycle {
     sessionId: string,
   ) {
     if (client.provider === "codex") return yield* this.hasCurrentToolsEffect(agent, client, sessionId);
+    if (client.provider === "dani") {
+      const saved = yield* Effect.result(threadIo(() => readFile(this.toolManifestPath(sessionId), "utf8")));
+      if (Result.isFailure(saved) && !missingSessionFile(saved.failure.cause)) return yield* saved.failure;
+      const route = Result.isSuccess(saved) ? saved.success.split("\n", 1)[0] : DEFAULT_PROXY_URL;
+      return route === daniRouteUrl();
+    }
     if (!client.mcpToolsFixedAtStart?.(sessionId) || this.#conversation.loadedClientFor(sessionId) === client)
       return true;
     const fingerprint = yield* threadStep(() =>

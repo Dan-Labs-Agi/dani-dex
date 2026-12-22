@@ -39,7 +39,7 @@ export interface HermesModelRoute {
  * route is a table edit, not a release.
  */
 /** The port src/main/providers/dani-hosted-proxy.ts binds, so the probe and the listener agree. */
-const DEFAULT_PROXY_URL = "http://127.0.0.1:4191/v1";
+export const DEFAULT_PROXY_URL = "http://127.0.0.1:4191/v1";
 
 export const DANI_MODEL_ROUTES: readonly HermesModelRoute[] = [
   {
@@ -52,10 +52,13 @@ export const DANI_MODEL_ROUTES: readonly HermesModelRoute[] = [
   },
 ] as const;
 
+export function daniRouteUrl(env: NodeJS.ProcessEnv = process.env): string {
+  return env.OPENBOT_DANI_PROXY_URL?.trim() || DEFAULT_PROXY_URL;
+}
+
 /** The free proxy behind Dani Auto. OPENBOT_DANI_PROXY_URL points it at a proxy on another port or host. */
 export function daniModelRoutes(env: NodeJS.ProcessEnv = process.env): readonly HermesModelRoute[] {
-  const url = env.OPENBOT_DANI_PROXY_URL?.trim();
-  if (!url) return DANI_MODEL_ROUTES;
+  const url = daniRouteUrl(env);
   return DANI_MODEL_ROUTES.map((route) => ({ ...route, baseUrl: url }));
 }
 

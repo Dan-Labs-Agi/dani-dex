@@ -22,6 +22,7 @@
 - The desktop recording bar no longer covers the chat list.
 - Search finds the newest 100 messages of each channel. Before, it did not find channel messages.
 - Dani no longer runs a second, hidden skill review after long turns. It used many free requests and did not follow your Skill learning setting.
+- Chats with Dani keep working when the app must use another port for the free model.
 - When you ask an agent to save a task as a skill, it always makes a new skill. Before, it could write over a skill that you installed.
 - A second Dani Dex on one computer no longer sends its free requests through the first one and its account.
 - An agent can use a tool when the model writes the tool name with a dot.
