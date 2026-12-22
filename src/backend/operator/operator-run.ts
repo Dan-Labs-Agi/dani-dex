@@ -1,18 +1,3 @@
-/**
- * One long-horizon operator run: Hermes, locked to the broker's six tools, works the open goals of one task.
- *
- * A TypeScript port of the launcher that passed the 48-hour test (dani-mcp `scripts/operator-run`), moved from
- * `hermes chat` to `hermes acp` because that is how dani-dex runs Hermes. The operator has its own Hermes home and
- * its own Hermes process: dani-dex's shared Hermes serves every agent, so a lock there would lock them all.
- *
- * Before: refuse on a trip or a stopped task; skip ($0) when nothing is actionable or a service is unreachable;
- *         refuse when one more run could pass the spend caps; trip unless `/tools` shows only the broker.
- * During: no built-in toolsets (`platform_toolsets.acp: []`), no tool_search bridge, no lazy installs, and a
- *         fail-closed pre_tool_call hook that lets only broker tools run. A run is stopped after 420 s.
- * After:  settle the spend ledger from Hermes's own usage rows; trip if a Hermes or broker process survived, if a
- *         non-broker tool ran, if the hook and the broker disagree on the broker calls, or if the key is on disk.
- * A trip writes TRIPPED in the operator folder; no run starts until the owner reads and deletes it.
- */
 import { type ChildProcess, execFile, spawn } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import {
@@ -34,10 +19,14 @@ import { dirname, join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { ClientSideConnection, ndJsonStream, type SessionNotification } from "@agentclientprotocol/sdk";
 import { type DynamicRecord, isDynamicRecord, isNumber, isOneOf, isString } from "@openbot/contracts/runtime-values";
+import { redactText } from "@openbot/logging";
+import { type CauseCode, classifyFailure } from "@openbot/telemetry";
 import { HERMES_SHARED_ROOT_ENV, hermesSharedRoot } from "../process/process-confinement";
 import { processStreams } from "../providers/acp/acp-agent-check";
+import { failureText } from "../providers/acp/acp-request-failures";
 
-export const BROKER_TOOLS = [
+const BROKER_TOOLS = [
+  "finish_goal",
   "list_notes",
   "notify",
   "open_item",
@@ -46,7 +35,6 @@ export const BROKER_TOOLS = [
   "send_message",
 ] as const;
 
-/** ACP renames a session MCP server `editor_<name>_<8 hex>`, new per session (probed on Hermes 0.22.7). */
 export const BROKER_TOOL_PATTERN = `mcp__editor_broker_[0-9a-f]+__(?:${BROKER_TOOLS.join("|")})`;
 const BROKER_TOOL = new RegExp(`^${BROKER_TOOL_PATTERN}$`, "u");
 
@@ -56,24 +44,22 @@ export interface OperatorCaps {
   readonly total: number;
 }
 
-/** Hard caps in USD. Options can lower them, never raise them: there is no provider-side limit. */
 export const OPERATOR_CAPS: OperatorCaps = { run: 2, day: 15, total: 40 };
-/** USD per token, for when Hermes records no price. Cache: 1.25x write, 0.1x read of input. */
 const PRICE = { in: 2e-6, out: 10e-6, cacheWrite: 2.5e-6, cacheRead: 0.2e-6 };
 const RUN_LIMIT_MS = 420_000;
+const REACH_TIMEOUT_MS = 15_000;
+const STOP_ATTEMPTS = 40;
 const MAX_TURNS = 25;
 
 export interface OperatorModel {
   readonly default: string;
   readonly provider: string;
-  /** Only for a custom provider (the $0 end-to-end check runs against a stand-in model). */
   readonly baseUrl?: string;
 }
 
 export const OPERATOR_MODEL: OperatorModel = { default: "claude-sonnet-5-5", provider: "anthropic" };
 
 export interface OperatorRunOptions {
-  /** The operator's own folder: Hermes home, broker database, ledger, trip file. */
   readonly root: string;
   readonly hermes: string;
   readonly broker: string;
@@ -83,17 +69,22 @@ export interface OperatorRunOptions {
   readonly prompt?: string;
   readonly model?: OperatorModel;
   readonly caps?: Partial<OperatorCaps>;
-  /** Hosts a run needs; unreachable before a run means skip it at $0. */
   readonly reach?: readonly string[];
   readonly runLimitMs?: number;
-  /** Aborting ends the run as the time limit would (the app is quitting). */
   readonly signal?: AbortSignal;
   readonly log?: (line: string) => void;
 }
 
 export type OperatorRunResult =
-  | { readonly status: "ran"; readonly runId: string; readonly usd: number; readonly detail: string }
-  | { readonly status: "skipped" | "refused" | "tripped"; readonly detail: string };
+  | {
+      readonly status: "ran";
+      readonly runId: string;
+      readonly usd: number;
+      readonly detail: string;
+      readonly cause: CauseCode | null;
+    }
+  | { readonly status: "skipped"; readonly detail: string; readonly offline?: boolean }
+  | { readonly status: "refused" | "tripped"; readonly detail: string };
 
 export interface OperatorPaths {
   readonly home: string;
@@ -121,7 +112,6 @@ export function operatorPaths(root: string): OperatorPaths {
   };
 }
 
-/** The Hermes config, written as JSON (valid YAML) to both the home config and the managed overlay. */
 export function lockConfig(model: OperatorModel, hookCommand: string, maxTurns = MAX_TURNS) {
   return {
     model: {
@@ -136,12 +126,9 @@ export function lockConfig(model: OperatorModel, hookCommand: string, maxTurns =
           ],
         }
       : {}),
-    // No built-in toolset at all: a session sees only its own MCP servers, and the operator passes one.
     platform_toolsets: { acp: [] },
-    // No passive version or plugin update checks: they start git and network processes under the operator's home.
     updates: { check: false },
     plugins: { auto_update_check_hours: 0 },
-    // Never borrow a login another tool left on the machine (Claude Code's): the key passed in is the only one.
     auth: { adopt_external_logins: false },
     agent: { max_turns: maxTurns, disabled_toolsets: ["memory", "todo"], reasoning_effort: "medium" },
     memory: { memory_enabled: false, user_profile_enabled: false, nudge_interval: 0 },
@@ -153,7 +140,6 @@ export function lockConfig(model: OperatorModel, hookCommand: string, maxTurns =
     hooks: { pre_tool_call: [{ command: hookCommand, timeout: 10, fail_closed: true }] },
     hooks_auto_accept: true,
     security: { allow_lazy_installs: false },
-    // Hermes otherwise defers MCP tools behind its own tool_search bridge.
     tools: { tool_search: { enabled: "off" } },
   };
 }
@@ -171,7 +157,6 @@ export function hookSource(log: string): string {
   ].join("\n");
 }
 
-/** `/tools` on a locked session answers with the broker's toolset alone; any built-in tool is listed instead. */
 export function toolsLocked(answer: string): boolean {
   return /^Enabled toolsets: mcp-editor_broker_[0-9a-f]+$/u.test(answer.trim());
 }
@@ -192,10 +177,10 @@ export interface BrokerBrief {
     readonly alias: string;
     readonly toolkit: string;
     readonly allowed_recipients: readonly string[];
+    readonly recipient_names?: Readonly<Record<string, string>>;
   }[];
 }
 
-/** The run's prompt context, from the broker's brief. Same text as the 48-hour test. */
 export function briefContext(brief: BrokerBrief, now: Date): string {
   const lines = [
     "",
@@ -217,7 +202,11 @@ export function briefContext(brief: BrokerBrief, now: Date): string {
     "The owner's accounts (account = alias). You can read all of them; you can send only to the recipients listed:",
   );
   for (const account of brief.accounts) {
-    lines.push(`- ${account.alias} (${account.toolkit}): ${account.allowed_recipients.join(", ") || "nobody yet"}`);
+    const recipients = account.allowed_recipients.map((recipient) => {
+      const name = account.recipient_names?.[recipient];
+      return name ? `${recipient} (${name})` : recipient;
+    });
+    lines.push(`- ${account.alias} (${account.toolkit}): ${recipients.join(", ") || "nobody yet"}`);
   }
   if (!brief.accounts.length) lines.push("- none: you can't send anything; use notify if a goal needs a message.");
   lines.push(
@@ -230,9 +219,11 @@ export function briefContext(brief: BrokerBrief, now: Date): string {
     "If acting would mean guessing a fact you don't have, use notify instead of inventing it.",
     "When a goal names a channel (slack me, email me), send there with send_message to that account's listed " +
       "recipient. Don't decide it's blocked without trying: the broker refuses whatever isn't allowed.",
+    "Send to the recipient id. The name in brackets only tells you who or what it is. If the goal names a channel " +
+      "or person that is not listed, send nothing and use notify.",
     "A goal that asks you to check or handle something is done only when the owner has been told what you " +
-      "found and what you did, on the channel the goal names, or with notify if it names none.",
-    'Nothing is done until a tool returns status "sent". End with a short report per goal.',
+      "found and what you did: on the channel the goal names, or with finish_goal if it names none.",
+    'Nothing is done until a tool returns status "sent" or "finished". End with a short report per goal.',
   );
   return lines.join("\n");
 }
@@ -263,8 +254,6 @@ function ledgerAppend(path: string, line: LedgerEntry): void {
   }
 }
 
-/** (total, today) in USD. A run counts at its settled cost, or at its reservation if it never settled. An
- * unreadable line throws: fail closed, the owner fixes it by hand. */
 export function ledgerTotals(text: string, midnight: number): { total: number; today: number } {
   const runs = new Map<string, Partial<Record<LedgerLine["kind"], LedgerLine>>>();
   text
@@ -303,7 +292,6 @@ interface UsageRow {
   readonly cache_read_tokens: number;
 }
 
-/** Cost per Hermes session from its usage table: the larger of Hermes's estimate and the token count at list price. */
 export function sessionSpend(rows: readonly UsageRow[]): Map<string, number> {
   const per = new Map<string, number>();
   for (const row of rows) {
@@ -344,7 +332,6 @@ function hermesSpend(home: string): Map<string, number> {
   );
 }
 
-/** (names the model called, names Hermes refused because no such tool exists: those never ran). */
 function toolsCalled(home: string, sessions: readonly string[]): { called: Set<string>; refused: Set<string> } {
   const called = new Set<string>();
   const refused = new Set<string>();
@@ -365,7 +352,6 @@ function toolsCalled(home: string, sessions: readonly string[]): { called: Set<s
               refused.add(row.tool_name);
           }
           const names = isString(row.tool_calls) && row.tool_calls.trim() ? toolCallNames(row.tool_calls) : [];
-          // A tool_calls value we can't read counts as a call to an unknown tool: the checks then trip.
           for (const name of names ?? ["<unreadable tool_calls>"]) called.add(name);
         }
       }
@@ -375,7 +361,6 @@ function toolsCalled(home: string, sessions: readonly string[]): { called: Set<s
   return { called, refused };
 }
 
-/** A JSON object, or null for anything else (bad JSON included). */
 function parseJson(text: string): DynamicRecord | null {
   try {
     const value = JSON.parse(text);
@@ -385,14 +370,12 @@ function parseJson(text: string): DynamicRecord | null {
   }
 }
 
-/** The tool names in a Hermes `tool_calls` value, or null when it can't be read. */
 function toolCallNames(text: string): string[] | null {
   try {
     const value = JSON.parse(text);
     if (!Array.isArray(value)) return null;
     return value.flatMap((call) => {
       if (!isDynamicRecord(call)) return [];
-      // A blank name is a model echoing tool-call syntax it read in data; Hermes runs nothing for it.
       const name = (isDynamicRecord(call.function) && isString(call.function.name) && call.function.name) || call.name;
       return isString(name) && name ? [name] : [];
     });
@@ -413,8 +396,7 @@ function usageRow(session: string, row: DynamicRecord): UsageRow {
   };
 }
 
-/** The broker's brief, checked field by field; null when it isn't the shape we know. */
-export function parseBrief(text: string): BrokerBrief | null {
+function parseBrief(text: string): BrokerBrief | null {
   const raw = parseJson(text);
   if (
     !isDynamicRecord(raw) ||
@@ -450,6 +432,11 @@ export function parseBrief(text: string): BrokerBrief | null {
       alias: account.alias,
       toolkit: account.toolkit,
       allowed_recipients: account.allowed_recipients.filter(isString),
+      recipient_names: isDynamicRecord(account.recipient_names)
+        ? Object.fromEntries(
+            Object.entries(account.recipient_names).filter((entry): entry is [string, string] => isString(entry[1])),
+          )
+        : {},
     });
   }
   return {
@@ -460,11 +447,6 @@ export function parseBrief(text: string): BrokerBrief | null {
   };
 }
 
-/**
- * The app's Hermes keeps its packages under the shared Hermes root, and each HERMES_HOME must commit a dependency
- * environment once (`hermes pm repair`), as the installer does for the app's own home. Without it `hermes acp` exits
- * at once ("no dependency environment is committed for this install"). Redone when Hermes is reinstalled.
- */
 async function commitHermesDependencies(
   hermes: string,
   env: NodeJS.ProcessEnv,
@@ -473,15 +455,20 @@ async function commitHermesDependencies(
   const marker = join(paths.home, ".dani-dependencies");
   let stamp: string;
   try {
-    stamp = `${hermes} ${statSync(hermes).mtimeMs}`;
+    stamp = `${hermes} ${statSync(hermes).mtimeMs} anthropic`;
   } catch {
-    return null; // no Hermes here: the spawn fails and reports it
+    return null;
   }
   if (existsSync(marker) && readFileSync(marker, "utf8") === stamp) return null;
   const sharedRoot = process.env[HERMES_SHARED_ROOT_ENV]?.trim() || hermesSharedRoot(process.env, homedir());
-  const repair = await run(hermes, ["pm", "repair"], { ...env, [HERMES_SHARED_ROOT_ENV]: sharedRoot }, 600_000);
-  if (repair.code !== 0)
-    return `Hermes could not prepare its packages for the operator (exit ${repair.code}); retrying next time ($0)`;
+  for (const args of [
+    ["pm", "repair"],
+    ["pm", "install", "venv", "--extra", "anthropic"],
+  ]) {
+    const step = await run(hermes, args, { ...env, [HERMES_SHARED_ROOT_ENV]: sharedRoot }, 600_000);
+    if (step.code !== 0)
+      return `Hermes could not prepare its packages for the operator (exit ${step.code}); retrying next time ($0)`;
+  }
   writeFileSync(marker, stamp, { mode: 0o600 });
   return null;
 }
@@ -496,7 +483,7 @@ function run(command: string, args: readonly string[], env: NodeJS.ProcessEnv, t
 
 function reachable(host: string): Promise<boolean> {
   return new Promise((resolve) => {
-    const socket = createConnection({ host, port: 443, timeout: 5_000 });
+    const socket = createConnection({ host, port: 443, timeout: REACH_TIMEOUT_MS });
     const done = (ok: boolean) => {
       socket.destroy();
       resolve(ok);
@@ -507,8 +494,6 @@ function reachable(host: string): Promise<boolean> {
   });
 }
 
-/** Processes this operator's Hermes started that are still alive: anything whose environment names our home.
- * ponytail: Linux only (/proc). macOS and Windows need a process-tree walk before the beta ships there. */
 function survivors(home: string): number[] {
   if (process.platform !== "linux") return [];
   const marker = Buffer.from(`HERMES_HOME=${home}\0`);
@@ -517,9 +502,7 @@ function survivors(home: string): number[] {
     if (!/^\d+$/u.test(entry) || Number(entry) === process.pid) continue;
     try {
       if (readFileSync(`/proc/${entry}/environ`).includes(marker)) found.push(Number(entry));
-    } catch {
-      // gone, or not ours to read
-    }
+    } catch {}
   }
   return found;
 }
@@ -527,11 +510,8 @@ function survivors(home: string): number[] {
 function killGroup(child: ChildProcess, signal: NodeJS.Signals): void {
   if (!child.pid) return;
   try {
-    // ponytail: process groups are POSIX; Windows needs stopWindowsProcessTree before the beta ships there.
     process.kill(-child.pid, signal);
-  } catch {
-    // already gone
-  }
+  } catch {}
 }
 
 function filesHolding(folder: string, secret: string): string[] {
@@ -543,9 +523,7 @@ function filesHolding(folder: string, secret: string): string[] {
       else if (entry.isFile())
         try {
           if (statSync(path).size < 64 * 1024 * 1024 && readFileSync(path).includes(secret)) hits.push(path);
-        } catch {
-          // removed while we looked (Hermes cleaning up): nothing left to hold the key
-        }
+        } catch {}
     }
   };
   if (existsSync(folder)) walk(folder);
@@ -563,6 +541,14 @@ export function midnight(): number {
   return day.getTime() / 1000;
 }
 
+function errorLog(paths: OperatorPaths): string {
+  try {
+    return readFileSync(join(paths.home, "logs", "errors.log"), "utf8");
+  } catch {
+    return "";
+  }
+}
+
 function prepare(options: OperatorRunOptions, paths: OperatorPaths): void {
   for (const dir of [options.root, paths.home, paths.managed, paths.workspace, paths.sandboxHome, dirname(paths.hook)])
     mkdirSync(dir, { recursive: true, mode: 0o700 });
@@ -571,8 +557,6 @@ function prepare(options: OperatorRunOptions, paths: OperatorPaths): void {
   const python = join(dirname(options.hermes), process.platform === "win32" ? "python.exe" : "python");
   const interpreter = existsSync(python) ? python : "python3";
   const config = `${JSON.stringify(lockConfig(options.model ?? OPERATOR_MODEL, `"${interpreter}" -I "${paths.hook}"`), null, 2)}\n`;
-  // Both places: the managed overlay wins over the home config, and the home config still holds the lock if the
-  // overlay ever fails to load (Hermes reads the overlay fail-open).
   writeFileSync(join(paths.home, "config.yaml"), config, { mode: 0o600 });
   writeFileSync(join(paths.managed, "config.yaml"), config, { mode: 0o600 });
 }
@@ -586,7 +570,6 @@ export async function runOperatorOnce(options: OperatorRunOptions): Promise<Oper
     day: Math.min(options.caps?.day ?? OPERATOR_CAPS.day, OPERATOR_CAPS.day),
     total: Math.min(options.caps?.total ?? OPERATOR_CAPS.total, OPERATOR_CAPS.total),
   };
-  // A real key is long. Refusing a short one also keeps Hermes from looking for any other credential.
   if (!options.model?.baseUrl && options.modelKey.length < 20)
     return { status: "refused", detail: "the model key is missing or too short" };
   if (existsSync(paths.trip))
@@ -595,7 +578,6 @@ export async function runOperatorOnce(options: OperatorRunOptions): Promise<Oper
   if (options.signal?.aborted) return { status: "skipped", detail: "the app is quitting ($0)" };
   const env: NodeJS.ProcessEnv = {
     PATH: process.env.PATH ?? "",
-    // The operator's own HOME: Hermes must never find the owner's Claude Code login (~/.claude) as a fallback.
     HOME: paths.sandboxHome,
     LANG: process.env.LANG ?? "C.UTF-8",
     HERMES_HOME: paths.home,
@@ -603,8 +585,7 @@ export async function runOperatorOnce(options: OperatorRunOptions): Promise<Oper
     HERMES_DISABLE_LAZY_INSTALLS: "1",
   };
 
-  // Anything still running under the operator's private Hermes home is ours (an app quit mid-run): end it.
-  if (survivors(paths.home).length && (await stopGateway(options, env, paths, true)).length)
+  if (survivors(paths.home).length && (await stopGateway(options, env, paths)).length)
     return { status: "refused", detail: "Hermes processes from an earlier run are still alive" };
 
   const briefRun = await run(options.broker, ["brief", "--db", paths.db, "--task", task], env, 30_000);
@@ -617,7 +598,11 @@ export async function runOperatorOnce(options: OperatorRunOptions): Promise<Oper
   const reach = options.reach ?? ["api.anthropic.com", "backend.composio.dev"];
   const down = (await Promise.all(reach.map(async (host) => ((await reachable(host)) ? null : host)))).filter(Boolean);
   if (down.length)
-    return { status: "skipped", detail: `offline (${down.join(", ")} unreachable); model not started ($0)` };
+    return {
+      status: "skipped",
+      detail: `offline (${down.join(", ")} unreachable); model not started ($0)`,
+      offline: true,
+    };
   const dependencies = await commitHermesDependencies(options.hermes, env, paths);
   if (dependencies) return { status: "refused", detail: dependencies };
 
@@ -651,11 +636,13 @@ export async function runOperatorOnce(options: OperatorRunOptions): Promise<Oper
     stdio: ["pipe", "pipe", "pipe"],
     detached: true,
   });
-  child.stderr.resume(); // Hermes logs to its own files; an unread pipe would stall it
-  child.once("error", () => undefined); // a failed spawn closes the streams, which fails the pending requests
+  child.stderr.resume();
+  child.once("error", () => undefined);
   let timedOut = false;
   let promptSent = false;
   let exit = "ok";
+  let cause: CauseCode | null = null;
+  const errorsBefore = errorLog(paths).length;
   try {
     const text: string[] = [];
     const connection = new ClientSideConnection(
@@ -694,7 +681,6 @@ export async function runOperatorOnce(options: OperatorRunOptions): Promise<Oper
         ],
       });
       await connection.prompt({ sessionId: session.sessionId, prompt: [{ type: "text", text: "/tools" }] });
-      // The answer arrives as session updates; give the last ones a moment to land after the response.
       for (let wait = 0; wait < 20 && !text.length; wait += 1) await new Promise((resolve) => setTimeout(resolve, 100));
       const tools = text.splice(0).join("");
       if (!toolsLocked(tools)) return { locked: false, tools } as const;
@@ -709,7 +695,7 @@ export async function runOperatorOnce(options: OperatorRunOptions): Promise<Oper
       });
       return { locked: true, stop: answer.stopReason } as const;
     })();
-    work.catch(() => undefined); // after a timeout the killed adapter fails it; that is expected
+    work.catch(() => undefined);
     let onAbort: () => void = () => undefined;
     const outcome = await Promise.race([
       work,
@@ -731,7 +717,6 @@ export async function runOperatorOnce(options: OperatorRunOptions): Promise<Oper
         usd: 0,
         note: "lock check failed before the model ran",
       });
-      // No tools at all (the broker didn't start) or no answer is safe: refuse and retry next tick.
       const answer = outcome.tools.trim();
       if (!answer || answer === "No tools available.")
         return { status: "refused", detail: `the broker did not come up for run ${runId}; model not started ($0)` };
@@ -740,27 +725,17 @@ export async function runOperatorOnce(options: OperatorRunOptions): Promise<Oper
       exit = `stop ${outcome.stop}`;
     }
   } catch (error) {
-    exit = `error: ${error instanceof Error ? error.message.slice(0, 200) : String(error)}`;
+    const text = failureText(error);
+    exit = `error: ${redactText(text).slice(0, 200)}`;
+    const known = [text, errorLog(paths).slice(errorsBefore)].map(classifyFailure);
+    cause = known.find((candidate) => candidate !== "unknown") ?? null;
   } finally {
     killGroup(child, "SIGTERM");
     await new Promise((resolve) => setTimeout(resolve, 2_000));
     killGroup(child, "SIGKILL");
   }
-  let left = await stopGateway(options, env, paths);
-  if (left.length && timedOut) {
-    // Stopped mid-call: a broker may still be in a Composio call. It is ours to end.
-    for (const pid of left) {
-      try {
-        process.kill(pid, "SIGKILL");
-      } catch {
-        // gone
-      }
-    }
-    await new Promise((resolve) => setTimeout(resolve, 1_000));
-    left = survivors(paths.home);
-  }
+  const left = await stopGateway(options, env, paths);
 
-  // The checks below fail closed: if one throws, the run trips rather than passing unchecked.
   try {
     return await checkRun();
   } catch (error) {
@@ -778,7 +753,6 @@ export async function runOperatorOnce(options: OperatorRunOptions): Promise<Oper
           .slice(hookLines)
           .map((line) => {
             const entry = parseJson(line);
-            // An entry we can't read counts as a non-broker call: the checks then trip.
             return isDynamicRecord(entry) && isString(entry.tool) ? entry.tool : "<unreadable hook entry>";
           })
       : [];
@@ -786,9 +760,6 @@ export async function runOperatorOnce(options: OperatorRunOptions): Promise<Oper
     const sessions = [...after.keys()].filter((session) => !before.has(session));
     const usd = [...after].reduce((sum, [session, cost]) => sum + cost - (before.get(session) ?? 0), 0);
     if (!sessions.length) {
-      // Hermes writes usage only after an accepted response, so no row means no billed call (a model API outage
-      // also ends as end_turn in ACP). Two cases count at the reservation: cut off mid-call after the prompt went
-      // out, and tool calls with no usage row (the model answered, so the accounting is broken).
       const settled = (timedOut && promptSent) || hooked.length > 0 ? caps.run : 0;
       ledgerAppend(paths.ledger, { kind: "settle", run: runId, usd: settled, note: `no usage recorded (${exit})` });
     } else {
@@ -797,7 +768,6 @@ export async function runOperatorOnce(options: OperatorRunOptions): Promise<Oper
     const { called, refused } = toolsCalled(paths.home, sessions);
     const served = await brokerCalls(options.broker, paths.db, runId, env);
     const brokerHooked = hooked.filter((name) => BROKER_TOOL.test(name));
-    // A real key is long; a short stand-in (the $0 check) would match by chance.
     const leaked = options.modelKey.length >= 20 ? filesHolding(options.root, options.modelKey) : [];
     log(
       `run ${runId}: ${exit}, ${Math.round((Date.now() - started) / 1000)} s, $${usd.toFixed(4)}; tools ${[...called].sort().join(" ")}; hook ${hooked.length}; broker ${JSON.stringify(served)}`,
@@ -816,7 +786,7 @@ export async function runOperatorOnce(options: OperatorRunOptions): Promise<Oper
     const outside = [...ran].filter((name) => !BROKER_TOOL.test(name));
     if (outside.length) return trip(paths, `non-broker tool in run ${runId}: ${outside.sort().join(", ")}`);
     if (usd > caps.run) return trip(paths, `run ${runId} cost $${usd.toFixed(4)}, over the per-run cap $${caps.run}`);
-    return { status: "ran", runId, usd, detail: exit };
+    return { status: "ran", runId, usd, detail: exit, cause };
   }
 }
 
@@ -824,20 +794,19 @@ async function stopGateway(
   options: OperatorRunOptions,
   env: NodeJS.ProcessEnv,
   paths: OperatorPaths,
-  force = false,
 ): Promise<number[]> {
   await run(options.hermes, ["gateway", "stop"], env, 90_000);
-  for (let attempt = 0; attempt < 20; attempt += 1) {
+  for (let attempt = 0; attempt < STOP_ATTEMPTS; attempt += 1) {
     const left = survivors(paths.home);
     if (!left.length) return [];
-    if (force && attempt === 10)
+    if (attempt >= STOP_ATTEMPTS / 2) {
+      if (attempt === STOP_ATTEMPTS / 2) options.log?.(`ending ${left.length} slow Hermes processes`);
       for (const pid of left) {
         try {
           process.kill(pid, "SIGKILL");
-        } catch {
-          // gone
-        }
+        } catch {}
       }
+    }
     await new Promise((resolve) => setTimeout(resolve, 500));
   }
   return survivors(paths.home);

@@ -254,6 +254,7 @@ export const messages = defineMessages("chat", {
   "chat.code.language.shell": "Shell",
   "chat.code.language.diff": "Diff",
   "chat.code.language.plain": "Code",
+  "chat.code.language.message": "Message",
   "chat.code.language.regex": "Regular expression",
   "chat.code.blockLabel": "{language} code block",
   "chat.code.copied": "Code copied",

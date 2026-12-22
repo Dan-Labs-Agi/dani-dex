@@ -99,6 +99,7 @@ const LANGUAGE_TEXT_KEYS = {
   regex: "chat.code.language.regex",
 } as const satisfies Partial<Record<ShjLanguage, AppTextKey>>;
 
+const MESSAGE_LANGUAGE = "message";
 const PLAIN_LANGUAGE_LABELS: Record<string, string> = { mermaid: "Mermaid", mmd: "Mermaid" };
 
 const LANGUAGE_LABELS: Partial<Record<ShjLanguage, string>> = {
@@ -142,6 +143,7 @@ export function CodeBlock(props: {
 
   const language = () => codeLanguage(props.block.language);
   const languageLabel = () => codeLanguageLabel(props.block.language, t);
+  const isMessage = () => props.block.language.trim().toLowerCase() === MESSAGE_LANGUAGE;
   const streaming = createMemo(() => props.streaming === true);
 
   createEffect(
@@ -181,7 +183,7 @@ export function CodeBlock(props: {
 
   const code = (
     <ScrollEdges axis="x" class="message-code-frame" viewClass="message-code-scroll" dir="ltr">
-      <pre class="message-code-pre">
+      <pre class="message-code-pre" data-message={isMessage() ? "" : undefined}>
         <code>
           <For each={lines()}>
             {(line, lineIndex) => (
@@ -278,6 +280,7 @@ export function codeLanguageLabel(language: string, t: AppTranslate): string {
     ? PLAIN_LANGUAGE_LABELS[plainLanguage]
     : undefined;
   if (plainLabel) return plainLabel;
+  if (plainLanguage === MESSAGE_LANGUAGE) return t("chat.code.language.message");
   return original ? original.toUpperCase() : t(LANGUAGE_TEXT_KEYS.plain);
 }
 

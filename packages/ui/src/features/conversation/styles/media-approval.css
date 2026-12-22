@@ -51,7 +51,7 @@
 
 .media-approval-agent-pick {
   color: var(--openbot-text-muted);
-  font-size: var(--openbot-text-xs);
+  font-size: var(--openbot-text-sm);
   font-weight: normal;
 }
 
@@ -130,7 +130,7 @@
 
 .media-approval-row-unit {
   color: var(--openbot-text-muted);
-  font-size: var(--openbot-text-xs);
+  font-size: var(--openbot-text-sm);
 }
 
 .media-approval-picker .wfn-model-list .media-approval-row[role="option"][data-disabled] {
@@ -162,7 +162,7 @@
 }
 
 .media-approval-paid-only {
-  font-size: var(--openbot-text-xs);
+  font-size: var(--openbot-text-sm);
 }
 
 .media-approval-paid-only > svg {

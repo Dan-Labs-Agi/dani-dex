@@ -209,6 +209,30 @@ export const messages = defineMessages("status.agent", {
     "Autopilot runs on this computer. Keep Dani open, plugged in and online. If the computer sleeps or shuts down, your jobs pause and continue when it's back.",
   "status.agent.operatorLastCheck": "Running on this computer · last check {minutes} min ago",
   "status.agent.operatorNoCheckYet": "Running on this computer · no check yet",
+  "status.agent.operatorWorking": "Autopilot is working on your jobs now.",
+  "status.agent.operatorOffline": "This computer could not reach the internet. Autopilot tries again in 30 seconds.",
+  "status.agent.operatorCauseKey":
+    "Anthropic did not accept your API key. Check it in Settings, Local server settings, Providers, then Claude.",
+  "status.agent.operatorCauseCredit":
+    "Your Anthropic account has no credit left, or it reached its limit. Add credit at console.anthropic.com.",
+  "status.agent.operatorCauseBusy": "The AI service is busy at the moment.",
+  "status.agent.operatorCauseNetwork": "The connection to the AI service was lost.",
+  "status.agent.operatorCauseOther": "Details: {detail}",
+  "status.agent.operatorCardTitle": "Send this message to {recipient} on {app}?",
+  "status.agent.operatorCardSubject": "Subject",
+  "status.agent.operatorCardSend": "Send",
+  "status.agent.operatorCardCancel": "Don't send",
+  "status.agent.operatorCardApproved": "You approved this message.",
+  "status.agent.operatorCardCancelled": "Not sent.",
+  "status.agent.operatorDeclined":
+    'What should change in the message for job #{id}? Reply here, for example "make it shorter". To end the job, type /autopilot stop {id}.',
+  "status.agent.operatorCardClosed": "This request is closed.",
+  "status.agent.operatorCheckFailed": "The last check did not work. {reason}",
+  "status.agent.operatorFailing":
+    "Autopilot cannot work on your jobs at the moment. {reason}\n\nYour jobs are safe. Autopilot tries again every {minutes} minutes.",
+  "status.agent.operatorWorksAgain": "Autopilot works again and continues with your jobs.",
+  "status.agent.operatorNoModelAnswer":
+    "The AI service did not answer. Check your Anthropic API key and its credit in Providers.",
   "status.agent.operatorGoals": "Autopilot jobs from this chat:",
   "status.agent.operatorNoGoals":
     "No Autopilot jobs from this chat. To start one, type /autopilot and what you want done.",
@@ -218,7 +242,8 @@ export const messages = defineMessages("status.agent", {
   "status.agent.operatorStateClosed": "closed",
   "status.agent.operatorSentTo": "sent on {app} to {recipient}",
   "status.agent.operatorSpend": "Spend: {today} today of {capDay}, {total} in total of {capTotal}.",
-  "status.agent.operatorStopped": "Autopilot is stopped: {reason}. To start it again, type /autopilot reset.",
+  "status.agent.operatorStopped":
+    "Autopilot stopped itself to be safe. Your jobs are kept. To start it again, type /autopilot reset.\n\nDetails: {reason}",
   "status.agent.operatorCleared": "Autopilot jobs closed: {count}.",
   "status.agent.operatorJobStopped": "Autopilot stopped job #{id}.",
   "status.agent.operatorNoJob": "There is no open job #{id} from this chat.",
@@ -226,27 +251,30 @@ export const messages = defineMessages("status.agent", {
     "To stop one job, type /autopilot stop and its number, for example /autopilot stop 12.",
   "status.agent.operatorSent": "Sent on {app} to {recipient}.",
   "status.agent.operatorQuestion":
-    "Autopilot asks about job #{id}:\n\n{question}\n\nTo answer, reply `answer #{id}` and then your answer.",
+    "Autopilot asks about job #{id}:\n\n{question}\n\nReply here to answer. If you write about something else first, start your answer with `answer #{id}`.",
   "status.agent.operatorApproval":
-    "Autopilot wants to send this message for job #{id} from account {account} on {app} to {recipient}:\n\n{message}\n\nReply `yes #{id}` to send it or `no #{id}` to cancel.",
+    "Autopilot wants to send this message on {app} to {recipient} (job #{id}, account {account}):\n\n{message}\n\nReply `yes #{id}` to send it or `no #{id}` to cancel.",
   "status.agent.operatorGoalDone": "Autopilot finished job #{id}: {text}.",
+  "status.agent.operatorAnswer": "Autopilot finished job #{id}. Here is the answer:\n\n{answer}",
   "status.agent.operatorGoalClosed": "Autopilot job #{id} is closed: {text}.",
   "status.agent.operatorApproved": "Approved. Autopilot sends the message for job #{id} on {app} to {recipient} now.",
-  "status.agent.operatorDenied": "Cancelled. Autopilot does not send the message for job #{id} to {recipient}.",
-  "status.agent.operatorReplied": "Autopilot has your answer for job #{id}. It continues in its next check.",
+  "status.agent.operatorDenied": "Not sent to {recipient} (job #{id}).",
+  "status.agent.operatorReplied": "Autopilot has your answer for job #{id}. It continues now.",
   "status.agent.operatorNotSent": "Not sent: {reason}",
   "status.agent.operatorUnconfirmed":
     "Autopilot cannot confirm that it sent the message for job #{id}. Look in {app} before you try again.",
   "status.agent.operatorSubject": "Subject: {subject}",
   "status.agent.operatorSignIn": "Sign in to Dani to use Autopilot.",
-  "status.agent.operatorResetDone": "Autopilot is reset. It starts again in its next check.",
+  "status.agent.operatorResetDone": "Autopilot is reset and starts again now.",
   "status.agent.operatorResetFirst": "Type /autopilot first to see why Autopilot stopped. Then type /autopilot reset.",
   "status.agent.operatorNotStopped": "Autopilot is not stopped.",
   "status.agent.operatorRunning": "Autopilot is checking its jobs now. Try again when the check ends.",
   "status.agent.operatorAlreadyAnswered": "Job #{id} already has your answer.",
   "status.agent.operatorNeedsComposio": "Autopilot is not set up on this computer: the Composio key is missing.",
-  "status.agent.operatorNeedsAnthropic": "Autopilot needs the app's Anthropic API key, and none is set.",
-  "status.agent.operatorNeedsHermes": "Autopilot needs Hermes, and Hermes is not installed on this computer.",
+  "status.agent.operatorNeedsAnthropic":
+    "Autopilot needs an Anthropic API key. Open Settings, Local server settings, Providers, then Claude. Download Claude if the page asks, then add your key.",
+  "status.agent.operatorNeedsHermes":
+    "Autopilot needs Dani, and Dani is not installed yet. The first install can take several minutes. To see its progress, open Settings, Local server settings, Providers, then Dani.",
   "status.agent.operatorNotInstalled": "Autopilot is not part of this build.",
   "status.agent.operatorStateLost":
     "Autopilot's records were damaged and were moved aside. Restart Dani to use Autopilot again.",

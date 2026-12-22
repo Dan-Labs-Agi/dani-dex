@@ -844,6 +844,20 @@
   font: inherit;
 }
 
+.message-code-pre[data-message] {
+  width: 100%;
+  font-family: var(--openbot-font-sans);
+  font-size: var(--openbot-text-md);
+}
+
+.message-code-pre[data-message] .message-code-line-number {
+  display: none;
+}
+
+.message-code-pre[data-message] .message-code-line-source {
+  padding-inline-start: 12px;
+}
+
 .message-code-pre > code {
   min-width: 100%;
   display: block;

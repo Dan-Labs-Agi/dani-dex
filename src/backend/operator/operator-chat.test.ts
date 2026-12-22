@@ -1,8 +1,10 @@
-import { parseAutopilotCommand } from "@openbot/contracts/agent-autopilot-command";
+import { autopilotRequestReply, parseAutopilotCommand } from "@openbot/contracts/agent-autopilot-command";
 import { describe, expect, it } from "vitest";
 import {
   type OperatorLatest,
   type OperatorPrompt,
+  operatorApprovalBlock,
+  operatorEventText,
   operatorListens,
   operatorSendRole,
   parseApprovalReply,
@@ -12,8 +14,22 @@ import {
 } from "./operator-chat";
 
 const owner = { id: "member-1", name: "Owner" };
-const approval: OperatorPrompt = { key: "5/approval:9", kind: "approval", id: 9, goalId: 5, rowId: "row-a" };
-const question: OperatorPrompt = { key: "6/question:3", kind: "question", id: 3, goalId: 6, rowId: "row-q" };
+const approval: OperatorPrompt = {
+  key: "5/approval:9",
+  kind: "approval",
+  id: 9,
+  goalId: 5,
+  rowId: "row-a",
+  cardId: null,
+};
+const question: OperatorPrompt = {
+  key: "6/question:3",
+  kind: "question",
+  id: 3,
+  goalId: 6,
+  rowId: "row-q",
+  cardId: null,
+};
 const quiet =
   (messageId: string | null): (() => OperatorLatest) =>
   () => ({ messageId, busy: false });
@@ -58,6 +74,42 @@ describe("parseAutopilotCommand", () => {
     expect(parseAutopilotCommand("/goal Mail Priya")).toBeNull();
     expect(parseAutopilotCommand("/autopilots")).toBeNull();
     expect(parseAutopilotCommand("please /autopilot this")).toBeNull();
+  });
+});
+
+describe("the approval card", () => {
+  const event = {
+    key: "5/approval:9",
+    kind: "approval",
+    goalId: 5,
+    id: 9,
+    send: {
+      account: "slack",
+      app: "Slack",
+      recipient: "C1",
+      recipientName: "#dani-test",
+      subject: "",
+      body: "Line one\n```\n[link](https://example.test)",
+    },
+  } as const;
+
+  it("shows the exact body, and its buttons answer only that job", () => {
+    const block = operatorApprovalBlock(event);
+    expect(block?.spec).toMatchObject({ type: "confirm", preview: event.send.body });
+    expect(block?.spec.title).toContain("#dani-test");
+    expect(autopilotRequestReply(block?.blockId ?? "", "yes")).toBe("yes #5");
+    expect(autopilotRequestReply(block?.blockId ?? "", "no")).toBe("no #5");
+    expect(autopilotRequestReply(block?.blockId ?? "", "other")).toBeNull();
+    expect(autopilotRequestReply("autopilot:x:9", "yes")).toBeNull();
+    expect(autopilotRequestReply("some-agent-block", "yes")).toBeNull();
+  });
+
+  it("keeps the body inside its fence in the text for clients without the card", () => {
+    expect(operatorEventText(event)).toContain(`\`\`\`\`message\n${event.send.body}\n\`\`\`\``);
+  });
+
+  it("leaves a body that is too long for the card to the text", () => {
+    expect(operatorApprovalBlock({ ...event, send: { ...event.send, body: "a".repeat(9_000) } })).toBeNull();
   });
 });
 

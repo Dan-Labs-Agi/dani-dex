@@ -1,4 +1,15 @@
+import {
+  AUTOPILOT_CANCEL_ACTION,
+  AUTOPILOT_SEND_ACTION,
+  autopilotRequestBlockId,
+} from "@openbot/contracts/agent-autopilot-command";
 import type { ConversationMessageSender } from "@openbot/contracts/ipc";
+import {
+  type ConversationUiBlock,
+  normalizeConversationUiBlock,
+  UI_BLOCK_LIMITS,
+  UI_BLOCK_VERSION,
+} from "@openbot/contracts/ui-blocks";
 import { sourceText } from "@openbot/i18n/source";
 import type { OperatorBoard, OperatorEvent, OperatorGoal, OperatorSend } from "./operator-board";
 
@@ -29,6 +40,7 @@ export interface OperatorChat {
 export interface OperatorPost {
   threadId: string | null;
   agentName: string;
+  messageId: string;
   rowId: string | null;
 }
 
@@ -38,6 +50,7 @@ export interface OperatorPrompt {
   id: number;
   goalId: number;
   rowId: string | null;
+  cardId: string | null;
 }
 
 export interface OperatorAnswer {
@@ -60,6 +73,7 @@ export interface OperatorSpendLine {
   capTotal: number;
 }
 
+const OWNER_DECLINED = "You did not want this message sent. What should change?";
 const APPROVE_WORDS = new Set(["yes", "y", "send"]);
 const DENY_WORDS = new Set(["no", "n", "cancel"]);
 
@@ -136,22 +150,26 @@ function longestTicks(value: string): number {
   return Math.max(0, ...Array.from(value.matchAll(/`+/gu), (match) => match[0].length));
 }
 
-function fenced(value: string): string {
+function messageBlock(value: string): string {
   const fence = "`".repeat(Math.max(3, longestTicks(value) + 1));
-  return `${fence}\n${value}\n${fence}`;
+  return `${fence}message\n${value}\n${fence}`;
 }
 
-export function inlineCode(value: string): string {
+function inlineCode(value: string): string {
   const fence = "`".repeat(longestTicks(value) + 1);
   return `${fence} ${value.replace(/\s+/gu, " ")} ${fence}`;
 }
 
 function oneLine(value: string): string {
-  return value.replace(/\s+/gu, " ").trim();
+  return value.replace(/\s+/gu, " ").trim().replace(/\.+$/u, "");
+}
+
+export function recipientText(send: Pick<OperatorSend, "recipient" | "recipientName">): string {
+  return inlineCode(send.recipientName || send.recipient);
 }
 
 function sentTo(send: OperatorSend): string {
-  return sourceText("status.agent.operatorSentTo", { app: send.app, recipient: inlineCode(send.recipient) });
+  return sourceText("status.agent.operatorSentTo", { app: send.app, recipient: recipientText(send) });
 }
 
 export function operatorEventText(event: OperatorEvent): string {
@@ -159,26 +177,56 @@ export function operatorEventText(event: OperatorEvent): string {
     case "sent":
       return sourceText("status.agent.operatorSent", {
         app: event.send.app,
-        recipient: inlineCode(event.send.recipient),
+        recipient: recipientText(event.send),
       });
     case "question":
-      return sourceText("status.agent.operatorQuestion", { id: event.goalId, question: fenced(event.text) });
+      if (event.text === OWNER_DECLINED) return sourceText("status.agent.operatorDeclined", { id: event.goalId });
+      return sourceText("status.agent.operatorQuestion", { id: event.goalId, question: messageBlock(event.text) });
     case "approval":
       return sourceText("status.agent.operatorApproval", {
         id: event.goalId,
         account: inlineCode(event.send.account),
         app: inlineCode(event.send.app),
-        recipient: inlineCode(event.send.recipient),
+        recipient: recipientText(event.send),
         message: event.send.subject
-          ? `${sourceText("status.agent.operatorSubject", { subject: inlineCode(event.send.subject) })}\n\n${fenced(event.send.body)}`
-          : fenced(event.send.body),
+          ? `${sourceText("status.agent.operatorSubject", { subject: inlineCode(event.send.subject) })}\n\n${messageBlock(event.send.body)}`
+          : messageBlock(event.send.body),
       });
     case "finished":
+      if (event.answer)
+        return sourceText("status.agent.operatorAnswer", { id: event.goalId, answer: messageBlock(event.answer) });
       return sourceText(event.status === "done" ? "status.agent.operatorGoalDone" : "status.agent.operatorGoalClosed", {
         id: event.goalId,
         text: oneLine(event.text),
       });
   }
+}
+
+export function operatorApprovalBlock(event: OperatorEvent): ConversationUiBlock | null {
+  if (event.kind !== "approval") return null;
+  const { send } = event;
+  if (send.body.length > UI_BLOCK_LIMITS.preview) return null;
+  const title = sourceText("status.agent.operatorCardTitle", {
+    app: send.app,
+    recipient: send.recipientName || send.recipient,
+  });
+  return normalizeConversationUiBlock({
+    version: UI_BLOCK_VERSION,
+    blockId: autopilotRequestBlockId(event.goalId, event.id),
+    spec: {
+      type: "confirm",
+      title: title.slice(0, UI_BLOCK_LIMITS.title),
+      ...(send.subject
+        ? { fields: [{ label: sourceText("status.agent.operatorCardSubject"), value: send.subject }] }
+        : {}),
+      preview: send.body,
+      actions: [
+        { id: AUTOPILOT_SEND_ACTION, label: sourceText("status.agent.operatorCardSend"), style: "primary" },
+        { id: AUTOPILOT_CANCEL_ACTION, label: sourceText("status.agent.operatorCardCancel"), style: "ghost" },
+      ],
+    },
+    state: { status: "pending" },
+  });
 }
 
 function goalLine(goal: OperatorGoal, events: readonly OperatorEvent[]): string {

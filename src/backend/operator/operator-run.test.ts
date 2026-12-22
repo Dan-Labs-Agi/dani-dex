@@ -23,7 +23,7 @@ describe("operator lock", () => {
     expect(config).not.toHaveProperty("custom_providers");
   });
 
-  it("lets only the six broker tools of an ACP-renamed broker server through the hook", () => {
+  it("lets only the broker tools of an ACP-renamed broker server through the hook", () => {
     const allowed = new RegExp(`^${BROKER_TOOL_PATTERN}$`, "u");
     expect(allowed.test("mcp__editor_broker_26486d13__send_message")).toBe(true);
     expect(allowed.test("mcp__editor_broker_26486d13__list_notes")).toBe(true);
@@ -100,7 +100,15 @@ describe("operator prompt", () => {
           { id: 1, text: "Email me the summary.", owner_said: "Use Friday." },
           { id: 2, text: "Ask Ravi about the venue.", waiting_on: true },
         ],
-        accounts: [{ alias: "gmail-1", toolkit: "gmail", allowed_recipients: [] }],
+        accounts: [
+          { alias: "gmail-1", toolkit: "gmail", allowed_recipients: [] },
+          {
+            alias: "slack-1",
+            toolkit: "slack",
+            allowed_recipients: ["C1", "C2"],
+            recipient_names: { C1: "#dani-test" },
+          },
+        ],
       },
       new Date(0),
     );
@@ -109,5 +117,6 @@ describe("operator prompt", () => {
     expect(text).not.toContain("goal_id 2: Ask Ravi");
     expect(text).toContain("Waiting on the owner, leave alone: goal_id 2.");
     expect(text).toContain("- gmail-1 (gmail): nobody yet");
+    expect(text).toContain("- slack-1 (slack): C1 (#dani-test), C2");
   });
 });

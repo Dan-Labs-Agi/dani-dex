@@ -74,6 +74,7 @@ import {
   toggleSpokenReply,
 } from "../speech/speech-replies";
 import { cycleSpeechSpeed, speechSpeed } from "../speech/speech-speed";
+import { AutopilotRequestCard, autopilotRequestOf } from "./AutopilotRequestCard";
 import { groupedMessageIds } from "./agent-message-timeline";
 import { ChatVisualReply, shownVisualReply } from "./ChatVisualReply";
 import { ConversationBrowserLocation } from "./ConversationBrowserLocation";
@@ -375,6 +376,10 @@ export function ConversationTimeline() {
   const { payment: nearPayment, wallet: nearWallet } = useNearPaymentApproval(
     () => props.server?.kind === "local" && !props.runtime,
   );
+  const autopilotRequest = (message: AgentMessage | undefined) =>
+    message && !channel && !props.runtime && (props.server?.id ?? LOCAL_SERVER_ID) === LOCAL_SERVER_ID
+      ? autopilotRequestOf(message)
+      : undefined;
   const withdrawFeedback = createMemo(() => {
     const agentId = props.agent?.id;
     const server = props.server;
@@ -1586,154 +1591,175 @@ export function ConversationTimeline() {
                         when={message()?.questionPrompt}
                         keyed
                         fallback={
-                          <ChatMessageRow
-                            message={message() ?? initialMessage}
-                            author={author()}
-                            showFull={
-                              chatSearchOpen() && chatSearchOpensMessage(message()?.body ?? "", chatSearchQuery())
-                            }
-                            open={quotedMessageId() === message()?.id && chatSearchCanOpen(message()?.body ?? "")}
-                            showAuthor={
-                              author().kind === "member" || (channel && author().kind === "agent")
-                                ? !continuesRun()
-                                : undefined
-                            }
-                            showTime={!continuesRun()}
-                            actionRow={!turnStep()}
-                            actionTime={rowActionTime()}
-                            steps={stepsInRow() ? stepsDisclosure() : undefined}
-                            actionsBeside={actionsBeside()}
-                            animate={animateEntrance}
-                            textAtOnce={props.responseStyle === "natural"}
-                            agents={props.agents}
-                            skills={installedSkills()}
-                            referencedMessage={referencedMessage()}
-                            referencedAuthorName={referencedAuthorName()}
-                            onOpenReference={openReference}
-                            referenceState={replyJump.referenceState(message(), referencedMessage())}
-                            reactions={channel ? undefined : displayedReactions()}
-                            reactionOverflowCount={message()?.reactionSummary?.overflowCount}
-                            onRemoveReaction={() => {
-                              const currentMessage = message();
-                              if (currentMessage) void reactToMessage(currentMessage, null);
-                            }}
-                            data-chat-search-message={message()?.id}
-                            onSelectAgent={props.onSelectAgent}
-                            onOpenLink={(url) => void openExternalMessageUrl(url)}
-                            onPreview={(attachment) => void previewAttachment(attachment)}
-                            onAttachmentAction={attachmentAction}
-                            onOpenSharedFile={(path, asWritten) => openSharedFile(path, "tab", writtenFile(asWritten))}
-                            onOpenWorkspaceFile={
-                              workspaceAgentId()
-                                ? (path, asWritten) =>
-                                    openWorkspaceFile(
-                                      path,
-                                      undefined,
+                          <Show
+                            when={autopilotRequest(message())}
+                            fallback={
+                              <ChatMessageRow
+                                message={message() ?? initialMessage}
+                                author={author()}
+                                showFull={
+                                  chatSearchOpen() && chatSearchOpensMessage(message()?.body ?? "", chatSearchQuery())
+                                }
+                                open={quotedMessageId() === message()?.id && chatSearchCanOpen(message()?.body ?? "")}
+                                showAuthor={
+                                  author().kind === "member" || (channel && author().kind === "agent")
+                                    ? !continuesRun()
+                                    : undefined
+                                }
+                                showTime={!continuesRun()}
+                                actionRow={!turnStep()}
+                                actionTime={rowActionTime()}
+                                steps={stepsInRow() ? stepsDisclosure() : undefined}
+                                actionsBeside={actionsBeside()}
+                                animate={animateEntrance}
+                                textAtOnce={props.responseStyle === "natural"}
+                                agents={props.agents}
+                                skills={installedSkills()}
+                                referencedMessage={referencedMessage()}
+                                referencedAuthorName={referencedAuthorName()}
+                                onOpenReference={openReference}
+                                referenceState={replyJump.referenceState(message(), referencedMessage())}
+                                reactions={channel ? undefined : displayedReactions()}
+                                reactionOverflowCount={message()?.reactionSummary?.overflowCount}
+                                onRemoveReaction={() => {
+                                  const currentMessage = message();
+                                  if (currentMessage) void reactToMessage(currentMessage, null);
+                                }}
+                                data-chat-search-message={message()?.id}
+                                onSelectAgent={props.onSelectAgent}
+                                onOpenLink={(url) => void openExternalMessageUrl(url)}
+                                onPreview={(attachment) => void previewAttachment(attachment)}
+                                onAttachmentAction={attachmentAction}
+                                onOpenSharedFile={(path, asWritten) =>
+                                  openSharedFile(path, "tab", writtenFile(asWritten))
+                                }
+                                onOpenWorkspaceFile={
+                                  workspaceAgentId()
+                                    ? (path, asWritten) =>
+                                        openWorkspaceFile(
+                                          path,
+                                          undefined,
+                                          workspaceAgentId(),
+                                          "tab",
+                                          turnAttachment(path),
+                                          writtenFile(asWritten),
+                                        )
+                                    : undefined
+                                }
+                                onOpenQuote={openQuote}
+                                onOpenTag={openTaggedReference}
+                                onDownload={(attachment) => attachmentAction(attachment, "download")}
+                                mediaSource={runtime.attachmentMedia}
+                                imageCopies={imageCopies()}
+                                downloads={attachmentDownloads}
+                                macWindowControls={props.platform === "darwin"}
+                                remoteContent={remoteContentShown()}
+                                loadImageFile={messageImageFiles && loadImageFile}
+                                onDownloadImageFile={
+                                  messageImageFiles &&
+                                  ((file) =>
+                                    downloadMessageImageFile(
+                                      messageImageFiles.source(file, imageScope()),
                                       workspaceAgentId(),
-                                      "tab",
-                                      turnAttachment(path),
-                                      writtenFile(asWritten),
-                                    )
-                                : undefined
-                            }
-                            onOpenQuote={openQuote}
-                            onOpenTag={openTaggedReference}
-                            onDownload={(attachment) => attachmentAction(attachment, "download")}
-                            mediaSource={runtime.attachmentMedia}
-                            imageCopies={imageCopies()}
-                            downloads={attachmentDownloads}
-                            macWindowControls={props.platform === "darwin"}
-                            remoteContent={remoteContentShown()}
-                            loadImageFile={messageImageFiles && loadImageFile}
-                            onDownloadImageFile={
-                              messageImageFiles &&
-                              ((file) =>
-                                downloadMessageImageFile(
-                                  messageImageFiles.source(file, imageScope()),
-                                  workspaceAgentId(),
-                                ))
-                            }
-                            actions={
-                              <>
-                                <Show when={pending()}>
-                                  <PendingSendStatus
-                                    state={pendingState()}
-                                    updateRequired={Boolean(providerUpdateRequired())}
-                                    error={pendingSend()?.error ?? null}
-                                    errorReference={pendingSend()?.errorReference ?? null}
-                                    retrySafe={pendingRetrySafe()}
-                                    canEdit={!composerHasContent() && !editingDeliveryId()}
-                                    onRetry={() => {
-                                      const send = pendingSend();
-                                      if (send) retryPendingSend(send.clientMessageId);
-                                    }}
-                                    onEdit={() => {
-                                      const send = pendingSend();
-                                      if (send) editPendingSend(send.clientMessageId);
-                                    }}
-                                    onDismiss={() => {
-                                      const send = pendingSend();
-                                      if (send) dismissPendingSend(send.clientMessageId);
-                                    }}
-                                  />
+                                    ))
+                                }
+                                actions={
+                                  <>
+                                    <Show when={pending()}>
+                                      <PendingSendStatus
+                                        state={pendingState()}
+                                        updateRequired={Boolean(providerUpdateRequired())}
+                                        error={pendingSend()?.error ?? null}
+                                        errorReference={pendingSend()?.errorReference ?? null}
+                                        retrySafe={pendingRetrySafe()}
+                                        canEdit={!composerHasContent() && !editingDeliveryId()}
+                                        onRetry={() => {
+                                          const send = pendingSend();
+                                          if (send) retryPendingSend(send.clientMessageId);
+                                        }}
+                                        onEdit={() => {
+                                          const send = pendingSend();
+                                          if (send) editPendingSend(send.clientMessageId);
+                                        }}
+                                        onDismiss={() => {
+                                          const send = pendingSend();
+                                          if (send) dismissPendingSend(send.clientMessageId);
+                                        }}
+                                      />
+                                    </Show>
+                                    <Show when={!hostless() && !turnStep()}>
+                                      <MessageActions
+                                        message={message() ?? initialMessage}
+                                        pickerOpen={openReactionMessageId() === message()?.id}
+                                        expandedEmoji={expandedEmojiMessageId() === message()?.id}
+                                        reactions={!channel}
+                                        authorName={channel ? author().name : undefined}
+                                        onTogglePicker={() => {
+                                          const messageId = message()?.id;
+                                          if (!messageId) return;
+                                          setOpenReactionMessageId((current) =>
+                                            current === messageId ? null : messageId,
+                                          );
+                                          setExpandedEmojiMessageId(null);
+                                        }}
+                                        onExpandEmoji={() => {
+                                          const messageId = message()?.id;
+                                          if (!messageId) return;
+                                          setExpandedEmojiMessageId((current) =>
+                                            current === messageId ? null : messageId,
+                                          );
+                                        }}
+                                        onReact={messageActions.onReact}
+                                        onReply={messageActions.onReply}
+                                        menu={rowMenu()}
+                                        onCopy={rowCopy()}
+                                        copied={rowCopied()}
+                                        readAloud={rowReadAloud()}
+                                        onBranch={rowBranch()}
+                                        branchDisabled={Boolean(props.activeTurnId)}
+                                      />
+                                    </Show>
+                                  </>
+                                }
+                                menu={
+                                  hostless() || turnStep()
+                                    ? undefined
+                                    : () => (
+                                        <MessageMenu
+                                          {...menuItems()}
+                                          authorName={channel ? author().name : undefined}
+                                        />
+                                      )
+                                }
+                              >
+                                <Show when={playerKind()}>
+                                  {(kind) => (
+                                    <VoicePlayer
+                                      kind={kind()}
+                                      state={player()?.state ?? "idle"}
+                                      peaks={player()?.peaks}
+                                      duration={player()?.duration}
+                                      elapsed={player()?.elapsed}
+                                      levels={player()?.levels}
+                                      onToggle={() => player()?.onToggle()}
+                                      onSeek={(seconds) => player()?.onSeek?.(seconds)}
+                                      speed={replySpeed()}
+                                      onCycleSpeed={replySpeedChange()}
+                                    />
+                                  )}
                                 </Show>
-                                <Show when={!hostless() && !turnStep()}>
-                                  <MessageActions
-                                    message={message() ?? initialMessage}
-                                    pickerOpen={openReactionMessageId() === message()?.id}
-                                    expandedEmoji={expandedEmojiMessageId() === message()?.id}
-                                    reactions={!channel}
-                                    authorName={channel ? author().name : undefined}
-                                    onTogglePicker={() => {
-                                      const messageId = message()?.id;
-                                      if (!messageId) return;
-                                      setOpenReactionMessageId((current) => (current === messageId ? null : messageId));
-                                      setExpandedEmojiMessageId(null);
-                                    }}
-                                    onExpandEmoji={() => {
-                                      const messageId = message()?.id;
-                                      if (!messageId) return;
-                                      setExpandedEmojiMessageId((current) =>
-                                        current === messageId ? null : messageId,
-                                      );
-                                    }}
-                                    onReact={messageActions.onReact}
-                                    onReply={messageActions.onReply}
-                                    menu={rowMenu()}
-                                    onCopy={rowCopy()}
-                                    copied={rowCopied()}
-                                    readAloud={rowReadAloud()}
-                                    onBranch={rowBranch()}
-                                    branchDisabled={Boolean(props.activeTurnId)}
-                                  />
-                                </Show>
-                              </>
-                            }
-                            menu={
-                              hostless() || turnStep()
-                                ? undefined
-                                : () => (
-                                    <MessageMenu {...menuItems()} authorName={channel ? author().name : undefined} />
-                                  )
+                              </ChatMessageRow>
                             }
                           >
-                            <Show when={playerKind()}>
-                              {(kind) => (
-                                <VoicePlayer
-                                  kind={kind()}
-                                  state={player()?.state ?? "idle"}
-                                  peaks={player()?.peaks}
-                                  duration={player()?.duration}
-                                  elapsed={player()?.elapsed}
-                                  levels={player()?.levels}
-                                  onToggle={() => player()?.onToggle()}
-                                  onSeek={(seconds) => player()?.onSeek?.(seconds)}
-                                  speed={replySpeed()}
-                                  onCycleSpeed={replySpeedChange()}
+                            {(request) => (
+                              <article data-chat-search-message={message()?.id} class="question-prompt-history-entry">
+                                <AutopilotRequestCard
+                                  request={request()}
+                                  onReply={(text) => props.onSendMessage(text, [], null)}
                                 />
-                              )}
-                            </Show>
-                          </ChatMessageRow>
+                              </article>
+                            )}
+                          </Show>
                         }
                       >
                         {(questionPrompt) => (

@@ -193,6 +193,11 @@ import { CLAUDE_API_KEY_ACCOUNT_ID } from "@openbot/contracts/team-protocol/clau
 import { ContextCompactRefusedError } from "@openbot/contracts/team-protocol/context-compact-v1";
 import { ContextResetBusyError } from "@openbot/contracts/team-protocol/context-reset-v1";
 import type { QueueEditRequest } from "@openbot/contracts/team-protocol/queue-edit-v1";
+import {
+  type ConversationUiBlock,
+  normalizeConversationUiBlock,
+  type UiBlockState,
+} from "@openbot/contracts/ui-blocks";
 import { sourceText } from "@openbot/i18n/source";
 import { createOpenBotLogger, redactText, toLogValue } from "@openbot/logging";
 import { workflowMediaCreditsOf, workflowMediaProvidersOf } from "@openbot/team-client/workflow-decoding";
@@ -4851,6 +4856,16 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
     });
   }
 
+  #previewSystemMessage(agentId: string, text: string): void {
+    const preview = (text.split("\n").find((line) => line.trim() !== "") ?? "").replaceAll("`", "");
+    Effect.runFork(
+      this.#store.updatePreview(agentId, preview.replace(/\s+/gu, " ").trim()).pipe(
+        Effect.tap(() => Effect.sync(() => this.#emit({ type: "agents-changed", agents: this.listAgents() }))),
+        Effect.catch((failure) => Effect.sync(() => this.#emitError("message_preview_failed", failure.cause, agentId))),
+      ),
+    );
+  }
+
   #operatorLatest(agentId: string, taskId: string | null): OperatorLatest {
     const agent = this.#store.get(agentId);
     const threadId = taskId ? this.#tasks.threadId(taskId) : agent?.threadId;
@@ -4866,7 +4881,20 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
     }
   }
 
-  postOperatorNote(origin: OperatorChatOrigin, text: string): OperatorPost | null {
+  settleOperatorCard(origin: OperatorChatOrigin, messageId: string, state: UiBlockState): void {
+    const agent = this.#store.get(origin.agentId);
+    const threadId = origin.taskId ? this.#tasks.threadId(origin.taskId) : agent?.threadId;
+    if (!agent || !threadId) return;
+    const snapshot = this.#conversation.ensureSnapshot(agent.id, threadId);
+    const message = snapshot.messages.find((candidate) => candidate.id === messageId);
+    if (!message?.uiBlock) return;
+    const settled = normalizeConversationUiBlock({ ...message.uiBlock, state });
+    if (!settled) return;
+    message.uiBlock = settled;
+    this.#conversation.emitReplacedMessage(snapshot, messageId, "operator.card-settled");
+  }
+
+  postOperatorNote(origin: OperatorChatOrigin, text: string, card?: ConversationUiBlock | null): OperatorPost | null {
     const agent = this.#store.get(origin.agentId);
     if (!agent) return null;
     const threadId = origin.taskId ? this.#tasks.threadId(origin.taskId) : null;
@@ -4878,10 +4906,14 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
       status: "completed",
       createdAt: new Date().toISOString(),
       text,
+      ...(card ? { uiBlock: card } : {}),
     };
     if (threadId) this.#appendSideThreadSystemMessage(agent.id, threadId, message, "operator.reported");
-    else this.#appendSystemMessage(agent.id, message, "operator.reported");
-    return { threadId, agentName: agent.name, rowId: busy ? null : message.id };
+    else {
+      this.#appendSystemMessage(agent.id, message, "operator.reported");
+      this.#previewSystemMessage(agent.id, text);
+    }
+    return { threadId, agentName: agent.name, messageId: message.id, rowId: busy ? null : message.id };
   }
 
   #appendSideThreadSystemMessage(
@@ -7414,6 +7446,7 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
         if (task) this.#appendSideThreadSystemMessage(agent.id, task.threadId, message, "goal.answered");
         else this.#appendSystemMessage(agent.id, message, "goal.answered");
       });
+      if (!task) this.#previewSystemMessage(agent.id, text);
       this.#mailboxSync.emitQueue(agent.id);
       return receipt;
     }

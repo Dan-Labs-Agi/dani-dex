@@ -7,7 +7,7 @@ import {
 } from "@openbot/contracts/chat-tag-references";
 import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
 import type { DraftAttachment } from "@openbot/contracts/ipc";
-import { AppWindow, Badge, Blocks, Listbox, Puzzle, Split, UsersRound } from "@openbot/ui";
+import { AppWindow, Badge, Blocks, Listbox, ListChecks, Puzzle, Split, UsersRound, Zap } from "@openbot/ui";
 import { usesTouchLayout } from "@openbot/ui/utils";
 import { Dynamic, type JSX, Portal } from "@solidjs/web";
 import {
@@ -55,6 +55,7 @@ import {
 } from "./composer-dom";
 import { shouldRestoreComposerFocus } from "./composer-focus";
 import {
+  type ComposerCommand,
   measurePickerFrame,
   type PickerFrame,
   type PickerOption,
@@ -96,6 +97,7 @@ import { isSendShortcutKey, type SendShortcut } from "./send-shortcut";
 interface ComposerEditorProps {
   agentId: string | undefined;
   agents: ComposerAgent[];
+  commands?: readonly ComposerCommand[] | undefined;
   skills?: ComposerSkill[] | undefined;
   mcpServers?: ComposerMcpServer[] | undefined;
   attachments?: DraftAttachment[] | undefined;
@@ -151,9 +153,14 @@ interface MentionContext {
   query: string;
   start: number;
   end: number;
-  trigger: "@" | "$";
+  trigger: "@" | "$" | "/";
 }
 
+const PICKER_LABELS = {
+  "@": "composer.picker.mentionLabel",
+  $: "composer.picker.skillLabel",
+  "/": "composer.picker.commandLabel",
+} as const;
 const DICTATION_INTERIM_WORDS = 2;
 const EMPTY_TABS: ComposerBrowserTab[] = [];
 const EMPTY_THREADS: ComposerThread[] = [];
@@ -333,8 +340,20 @@ export function ComposerEditor(props: ComposerEditorProps) {
     }
     return rows;
   });
+  const matchingCommands = createMemo(() => {
+    const query = mention()?.query.toLocaleLowerCase() ?? "";
+    return (props.commands ?? []).filter((command) => command.name !== query && command.name.startsWith(query));
+  });
   const pickerSections = createMemo<PickerSection[]>(() => {
     const trigger = mention()?.trigger;
+    if (trigger === "/")
+      return [
+        {
+          id: "commands",
+          title: null,
+          options: matchingCommands().map((command) => ({ type: "command" as const, command })),
+        },
+      ].filter((section) => section.options.length > 0);
     if (trigger === "$")
       return [
         {
@@ -710,6 +729,8 @@ export function ComposerEditor(props: ComposerEditorProps) {
     const selection = readEditorSelection(editor);
     if (!selection || selection.anchor !== selection.focus) return null;
     const beforeCaret = editorText(editor).slice(0, selection.focus);
+    const command = props.commands?.length ? /^\/([a-z]*)$/iu.exec(beforeCaret) : null;
+    if (command) return { query: command[1] ?? "", start: 0, end: beforeCaret.length, trigger: "/" };
     const match = beforeCaret.match(/(?:^|\s)([@$])([^@$\n\uFFFC]{0,60})$/u);
     if (!match) return null;
     const trigger = match[1] === "$" ? "$" : "@";
@@ -761,15 +782,17 @@ export function ComposerEditor(props: ComposerEditorProps) {
         ? createMentionToken(option.agent)
         : option.type === "everyone"
           ? document.createTextNode(EVERYONE_MENTION)
-          : option.type === "skill"
-            ? createSkillToken(option.skill)
-            : option.type === "mcp"
-              ? createMcpToken(option.server)
-              : option.type === "tab"
-                ? createTabToken(option.tab)
-                : option.type === "thread"
-                  ? createThreadToken(option.thread)
-                  : createAttachmentToken(option.attachment, attachmentTokenActions);
+          : option.type === "command"
+            ? document.createTextNode(`/${option.command.name}`)
+            : option.type === "skill"
+              ? createSkillToken(option.skill)
+              : option.type === "mcp"
+                ? createMcpToken(option.server)
+                : option.type === "tab"
+                  ? createTabToken(option.tab)
+                  : option.type === "thread"
+                    ? createThreadToken(option.thread)
+                    : createAttachmentToken(option.attachment, attachmentTokenActions);
     const trailingSpace = document.createTextNode(" ");
     range.insertNode(trailingSpace);
     range.insertNode(token);
@@ -1186,9 +1209,7 @@ export function ComposerEditor(props: ComposerEditorProps) {
                 id={pickerListId}
                 ref={bindPickerList}
                 class="mention-picker-list"
-                aria-label={t(
-                  mention()?.trigger === "$" ? "composer.picker.skillLabel" : "composer.picker.mentionLabel",
-                )}
+                aria-label={t(PICKER_LABELS[mention()?.trigger ?? "@"])}
                 options={pickerSections()}
                 optionGroupChildren="options"
                 renderSection={(section) => (
@@ -1249,6 +1270,12 @@ export function ComposerEditor(props: ComposerEditorProps) {
                       ) : option.type === "everyone" ? (
                         <span class="mention-picker-skill-icon" aria-hidden="true">
                           <UsersRound />
+                        </span>
+                      ) : option.type === "command" ? (
+                        <span class="mention-picker-skill-icon" aria-hidden="true">
+                          <Show when={option.command.name === "goal"} fallback={<Zap />}>
+                            <ListChecks />
+                          </Show>
                         </span>
                       ) : option.type === "skill" ? (
                         <span class="mention-picker-skill-icon" aria-hidden="true">

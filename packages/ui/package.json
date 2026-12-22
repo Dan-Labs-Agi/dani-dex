@@ -181,6 +181,7 @@
     "./features/conversation/ComposerAddMenu": "./src/features/conversation/ComposerAddMenu.tsx",
     "./features/conversation/ComposerAttachmentRow": "./src/features/conversation/ComposerAttachmentRow.tsx",
     "./features/conversation/ComposerSendControl": "./src/features/conversation/ComposerSendControl.tsx",
+    "./features/conversation/composer-picker": "./src/features/conversation/composer-picker.ts",
     "./features/conversation/ComposerEditor": "./src/features/conversation/ComposerEditor.tsx",
     "./features/conversation/ComposerErrorBanner": "./src/features/conversation/ComposerErrorBanner.tsx",
     "./features/conversation/VoiceRecordingMorph": "./src/features/conversation/VoiceRecordingMorph.tsx",

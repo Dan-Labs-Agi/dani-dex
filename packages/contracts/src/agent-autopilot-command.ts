@@ -5,6 +5,19 @@ export type AutopilotCommand =
   | { kind: "stop"; id: number | null }
   | { kind: "add"; text: string };
 
+export const AUTOPILOT_SEND_ACTION = "yes";
+export const AUTOPILOT_CANCEL_ACTION = "no";
+
+export function autopilotRequestBlockId(goalId: number, approvalId: number): string {
+  return `autopilot:${goalId}:${approvalId}`;
+}
+
+export function autopilotRequestReply(blockId: string, actionId: string): string | null {
+  const goalId = /^autopilot:(\d+):\d+$/u.exec(blockId)?.[1];
+  if (!goalId || (actionId !== AUTOPILOT_SEND_ACTION && actionId !== AUTOPILOT_CANCEL_ACTION)) return null;
+  return `${actionId} #${goalId}`;
+}
+
 const AUTOPILOT = /^\s*\/autopilot(?:\s+([\s\S]*))?$/u;
 const STOP = /^stop(?:\s+#?(\d+))?$/iu;
 

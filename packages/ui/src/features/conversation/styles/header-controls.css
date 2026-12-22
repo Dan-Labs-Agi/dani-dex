@@ -677,7 +677,7 @@
 
 .provider-model-usage > strong {
   color: var(--openbot-text-secondary);
-  font-size: var(--openbot-text-xs);
+  font-size: var(--openbot-text-sm);
   font-weight: 600;
 }
 

@@ -2003,7 +2003,8 @@ export async function createApplicationServices({
         return null;
       }
     },
-    post: (origin, text) => service.postOperatorNote(origin, text),
+    post: (origin, text, card) => service.postOperatorNote(origin, text, card),
+    settleCard: (origin, messageId, state) => service.settleOperatorCard(origin, messageId, state),
     notify: forwardOperatorNotice,
     keepAwake: (on) => {
       if (on && operatorBlocker === null) operatorBlocker = powerSaveBlocker.start("prevent-app-suspension");
