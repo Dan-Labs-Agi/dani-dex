@@ -229,6 +229,12 @@ export function ConversationComposer() {
   });
   const localAgentChat = () =>
     Boolean(props.agent && !channel && !props.runtime && (props.server?.id ?? LOCAL_SERVER_ID) === LOCAL_SERVER_ID);
+  const daniSetup = () => {
+    const local = !props.runtime && (props.server?.id ?? LOCAL_SERVER_ID) === LOCAL_SERVER_ID;
+    const runtime = local ? props.providerRuntimeStatuses?.dani : undefined;
+    return runtime && runtime.phase !== "ready" ? runtime : undefined;
+  };
+  const daniInstalling = () => daniSetup()?.phase === "downloading" || daniSetup()?.phase === "finishing";
   const localGoalDraft = () =>
     localAgentChat() &&
     !editingDeliveryId() &&
@@ -735,6 +741,27 @@ export function ConversationComposer() {
                 skills={installedSkills()}
                 disabled={voicePhase() === "transcribing"}
                 onCancel={() => updateCurrentDraft({ replyToMessageId: null })}
+              />
+            )}
+          </ComposerStackCard>
+          <ComposerStackCard when={daniSetup()}>
+            {(runtime) => (
+              <ComposerNotice
+                tone={daniInstalling() ? "info" : "warning"}
+                body={
+                  daniInstalling()
+                    ? t("composer.daniSetup.progress", { percent: Math.round(runtime().progress ?? 100) })
+                    : t("composer.daniSetup.missing")
+                }
+                action={
+                  <Show when={!daniInstalling() && props.onDownloadProvider}>
+                    {(download) => (
+                      <Button type="button" size="sm" onClick={() => void download()("dani")}>
+                        {t("composer.daniSetup.action")}
+                      </Button>
+                    )}
+                  </Show>
+                }
               />
             )}
           </ComposerStackCard>

@@ -400,7 +400,8 @@ export const messages = defineMessages("error.provider", {
   "error.provider.devinSignIn": "Sign in with Devin to use Devin.",
   "error.provider.copilotSignIn": "Sign in with GitHub or set COPILOT_GITHUB_TOKEN to use GitHub Copilot.",
   "error.provider.mistralSignIn": "Sign in with Mistral or set MISTRAL_API_KEY to use Mistral.",
-  "error.provider.hermesMissing": "Dani is not installed yet. Open Providers, set it up, then try again.",
+  "error.provider.hermesMissing":
+    "Dani is not ready yet. Settings, Providers shows its setup. Try again when it is done.",
   "error.provider.hermesNotStarted": "Dani could not start. Restart Dani Dex and try again.",
   "error.provider.hermesVersionUnreadable": "Unable to read the Dani version.",
   "error.provider.hermesSignIn": "Connect a model in Providers to use Dani.",
