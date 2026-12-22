@@ -907,11 +907,13 @@ export function createMarketplaceController(
     if (busy[key]) return false;
     mark(key, true);
     const connection = appConnection(entry);
+    connectingNext = app.name;
     const ready = connection.signInNeeded
       ? await reconnectPluginApp(plugin, entry.id)
       : connection.held && !connection.paused
         ? true
         : await installPlugin(plugin);
+    connectingNext = undefined;
     const state = ready ? await run(() => composio.connect(app.slug)) : undefined;
     mark(key, false);
     if (state === "opened") {
@@ -1107,6 +1109,8 @@ export function createMarketplaceController(
   const [connecting, setConnecting] = createSignal<PendingConnect | null>(null);
   const [uninstalling, setUninstalling] = createSignal<MarketplacePluginDetail | null>(null);
 
+  let connectingNext: string | undefined;
+
   function connectStep(
     app: MarketplacePluginApp,
     config: McpServerConfig,
@@ -1118,7 +1122,7 @@ export function createMarketplaceController(
     if (!first) return startedApp(app, config);
     return new Promise((resolve) => {
       setConnecting({
-        subject: { name: app.name, iconUrl: app.iconUrl, config },
+        subject: { name: app.name, iconUrl: app.iconUrl, config, next: connectingNext },
         flows: [first, ...rest],
         settle: (answer) => {
           if (answer === null) cancelSignIn();

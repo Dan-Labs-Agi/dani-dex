@@ -24,6 +24,9 @@ export const messages = defineMessages("mcp", {
   "mcp.local.docs": "Setup guide",
   "mcp.signIn.description":
     "Sign in to your {name} account. Dani Dex gets the tools that account can reach, and no password.",
+  "mcp.signIn.finish": "Sign in to {name} in your browser. This window closes by itself.",
+  "mcp.signIn.finishThen": "Sign in to {name} in your browser. {next} is next.",
+  "mcp.signIn.trouble": "Having trouble?",
   "mcp.signIn.waiting": "Waiting for the browser…",
   "mcp.signIn.continue": "Continue to {name}",
   "mcp.signIn.pageDescription": "This page is open in the browser on {host}. Sign in here.",

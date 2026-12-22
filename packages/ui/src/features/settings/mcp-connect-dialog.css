@@ -101,6 +101,11 @@
   margin: 0;
 }
 
+.mcp-sign-in-help {
+  justify-self: center;
+  color: var(--openbot-text-muted);
+}
+
 .mcp-sign-in-relay-open {
   display: flex;
   gap: var(--openbot-space-2);

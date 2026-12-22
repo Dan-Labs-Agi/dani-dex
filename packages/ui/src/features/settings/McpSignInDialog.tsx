@@ -18,6 +18,13 @@ export function McpSignInDialog(props: McpSignInDialogProps) {
   const { state, busy, attempt } = createConnectRun(props);
   const page = () => (busy() && props.hostName ? props.page : undefined);
   const copyLink = () => (busy() && !props.hostName ? props.onCopySignInLink : undefined);
+  const [helping, setHelping] = createSignal(false);
+  const inBrowser = () => busy() && !props.hostName;
+  const description = () => {
+    const { name, next } = props.subject;
+    if (!inBrowser()) return t("mcp.signIn.description", { name });
+    return next ? t("mcp.signIn.finishThen", { name, next }) : t("mcp.signIn.finish", { name });
+  };
   const connect = () => void attempt(async () => props.subject.config);
   onSettled(() => {
     if (props.connectOnOpen) connect();
@@ -30,7 +37,8 @@ export function McpSignInDialog(props: McpSignInDialogProps) {
       busy={busy}
       wide={Boolean(page())}
       onCancelBusy={props.onCancelSignIn}
-      description={t("mcp.signIn.description", { name: props.subject.name })}
+      description={description()}
+      alternative={props.hostName ? props.alternative : undefined}
       onSubmit={connect}
       action={
         <Show when={!page()}>
@@ -44,8 +52,23 @@ export function McpSignInDialog(props: McpSignInDialogProps) {
       }
     >
       <Show when={page()}>{(source) => <McpSignInPage page={source()} />}</Show>
-      <Show when={copyLink()}>
-        {(copy) => <McpSignInLinkCopy onCopy={copy()} onPaste={props.onPasteSignInAddress} />}
+      <Show when={!props.hostName && (copyLink() || props.alternative)}>
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          class="mcp-sign-in-help"
+          aria-expanded={helping() ? "true" : "false"}
+          onClick={() => setHelping((open) => !open)}
+        >
+          {t("mcp.signIn.trouble")}
+        </Button>
+        <Show when={helping()}>
+          <Show when={copyLink()}>
+            {(copy) => <McpSignInLinkCopy onCopy={copy()} onPaste={props.onPasteSignInAddress} waitingNote={false} />}
+          </Show>
+          {props.alternative}
+        </Show>
       </Show>
       <Show when={props.hostName}>{(host) => <McpSignInPageNote hostName={host()} />}</Show>
     </McpConnectShell>

@@ -9,6 +9,7 @@ export interface McpConnectSubject {
   name: string;
   iconUrl: string | null;
   config: McpServerConfig;
+  next?: string | undefined;
 }
 
 export interface McpConnectBaseProps {
