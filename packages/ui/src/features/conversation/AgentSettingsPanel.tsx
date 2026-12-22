@@ -88,6 +88,7 @@ import {
 import { errorReference } from "@openbot/user-errors";
 import type { JSX } from "@solidjs/web";
 import { createEffect, createMemo, createSignal, createStore, onCleanup, onSettled, Show, untrack } from "solid-js";
+import { freeRouteName } from "../../components/provider-model-rails";
 import { useText } from "../../text";
 import { AvatarColorGrid, AvatarFacePicker } from "../agents/AvatarFacePicker";
 import { SERVER_NOTIFICATION_LEVEL_LABELS } from "../servers/ServerActionItems";
@@ -800,7 +801,11 @@ export default function AgentSettingsPanel(props: AgentSettingsPanelProps) {
     };
   const ownModelName = () => {
     const own = ownModel();
-    return findModelOption(props.modelOptions, props.agentStatus.providers, own.provider, own.model)?.name ?? own.model;
+    return (
+      freeRouteName(own.model, t) ??
+      findModelOption(props.modelOptions, props.agentStatus.providers, own.provider, own.model)?.name ??
+      own.model
+    );
   };
 
   const backupModelsSummary = () => {
