@@ -127,6 +127,8 @@ const MAX_DESKTOP_DESCRIPTION_CHARS = 256;
 const ATTEMPT_MS = HOSTED_ATTEMPT_MS;
 /** A 429 or a 503 is congestion, not an answer. Retry before telling the caller the model is unavailable. */
 const ROUTE_ATTEMPTS = 3;
+const BUSY_REST_MS = 30_000;
+const FREE_LIMIT_CODE = "free_chat_limit";
 const ROUTE_BACKOFF_MS = [1_000, 3_000] as const;
 
 /** A tool call on the wire: the model's own id, name and JSON arguments. */
@@ -548,14 +550,24 @@ export interface HostedFreeChatRequest {
   readonly tools?: readonly unknown[];
   readonly toolChoice?: unknown;
   readonly system?: string | null;
+  readonly attempts?: number;
 }
 
 export type HostedFreeChatResult =
   | { readonly text: string; readonly toolCalls?: readonly HostedToolCall[] }
   | { readonly signedOut: true }
   | { readonly authFailed: true }
-  | { readonly busy: true }
+  | { readonly busy: true; readonly limited?: true }
   | { readonly refused: number };
+
+async function atFreeLimit(response: Response): Promise<boolean> {
+  if (response.status !== 429) return false;
+  const body = await response
+    .clone()
+    .json()
+    .catch(() => null);
+  return isRecord(body) && isRecord(body.error) && body.error.code === FREE_LIMIT_CODE;
+}
 
 /**
  * Ask the hosted endpoint one question and return its text, or null when the
@@ -604,20 +616,21 @@ export async function askHostedFreeChat(
   // end the whole turn, so a busy minute read as "the model is broken". Retry the same route first, then
   // let the caller fall back to the next route.
   const backoff = options.fetchImpl ? [0, 0] : ROUTE_BACKOFF_MS;
+  const attempts = options.attempts ?? ROUTE_ATTEMPTS;
   let routeAttempts = 1;
   const pause = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
   const send: typeof rawSend = async (input, init) => {
     let response = await rawSend(input, init);
     for (
       let attempt = 1;
-      attempt < ROUTE_ATTEMPTS && (response.status === 429 || response.status >= 500);
+      attempt < attempts && !(await atFreeLimit(response)) && (response.status === 429 || response.status >= 500);
       attempt += 1
     ) {
       routeAttempts += 1;
       logger.warn("The model route is busy; retrying the same route.", {
         status: response.status,
         attempt,
-        attempts: ROUTE_ATTEMPTS,
+        attempts,
       });
       await pause(backoff[Math.min(attempt - 1, backoff.length - 1)] ?? 0);
       response = await rawSend(input, init);
@@ -669,7 +682,7 @@ export async function askHostedFreeChat(
         route: cloud ? "cloud" : "free",
         attempts: routeAttempts,
       });
-      return { busy: true };
+      return (await atFreeLimit(response)) ? { busy: true, limited: true } : { busy: true };
     }
     const answer = await response.json();
     const record = isRecord(answer) ? answer : {};
@@ -731,6 +744,7 @@ function readBody(request: import("node:http").IncomingMessage): Promise<string>
 export async function startDaniHostedProxy(
   options: HostedFreeChatOptions & { readonly port?: number },
 ): Promise<DaniHostedProxy | null> {
+  let restUntil = 0;
   const handler = (request: import("node:http").IncomingMessage, response: import("node:http").ServerResponse) => {
     const url = (request.url ?? "").split("?")[0];
     const started = Date.now();
@@ -821,19 +835,23 @@ export async function startDaniHostedProxy(
       // id always goes to the free backend: the cloud pool has no route there.
       const cloud = mapped === undefined && (isCloudModel(asked) || request.headers[CLOUD_SOURCE_HEADER] !== undefined);
       const upstream = mapped ?? (cloud && asked !== undefined ? asked : undefined);
-      const ask = (useCloud: boolean) =>
+      const ask = (useCloud: boolean, attempts: number) =>
         askHostedFreeChat(record.messages, {
           ...options,
+          attempts,
           cloud: useCloud,
           ...(upstream ? { model: upstream } : {}),
           ...(tools ? { tools, system: hostedSystemPrompt(record.messages), toolChoice: record.tool_choice } : {}),
         });
-      let result = await ask(cloud);
+      const resting = Date.now() < restUntil;
+      let result = await ask(cloud, resting ? 1 : ROUTE_ATTEMPTS);
       // One route refusing is not the model being unavailable. When the request did not pin a route, try the
       // other pool once before the caller is told the model is busy.
-      if ("busy" in result && options.url === undefined) {
+      if ("busy" in result && options.url === undefined && !resting) {
         logger.warn("The model route stayed busy; trying the other pool.", { from: cloud ? "cloud" : "free" });
-        result = await ask(!cloud);
+        const limited = result.limited;
+        result = await ask(!cloud, ROUTE_ATTEMPTS);
+        if (limited && "busy" in result) result = { busy: true, limited };
       }
       if ("signedOut" in result) {
         answered(401, "signed out");
@@ -858,10 +876,18 @@ export async function startDaniHostedProxy(
         return;
       }
       if ("busy" in result) {
+        restUntil = Date.now() + BUSY_REST_MS;
+        response.setHeader("x-should-retry", "false");
+        if (result.limited) {
+          answered(429, "the free models reached their limit");
+          reply(429, { error: { message: "The free models reached their limit. Try again later." } });
+          return;
+        }
         answered(503, "no answer from the hosted free chat");
         reply(503, { error: { message: "Free chat is busy right now. Try again in a minute." } });
         return;
       }
+      restUntil = 0;
       const model = asked ?? ROUTER_MODEL_ID;
       answered(200, "answered");
       const created = Math.floor(Date.now() / 1000);

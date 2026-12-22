@@ -307,6 +307,7 @@ export async function freeChat(
   const system = parseSystem(body) ?? DEFAULT_SYSTEM;
   const messages: GatewayChatPayload["messages"] = [{ role: "system", content: system }, ...modelTurns(turns)];
   const deadline = Date.now() + WORKER_CHAIN_MS;
+  let limited = 0;
   for (const model of modelOrder(body)) {
     const remaining = deadline - Date.now();
     if (remaining < 1_000) break;
@@ -329,6 +330,7 @@ export async function freeChat(
         body: JSON.stringify(payload),
         signal: controller.signal,
       });
+      if (response.status === 429) limited += 1;
       if (!response.ok) continue;
       const reply = replyOf(await response.json());
       if (!reply) continue;
@@ -342,5 +344,7 @@ export async function freeChat(
       clearTimeout(timer);
     }
   }
+  if (limited === MODELS.length)
+    return apiError(429, "free_chat_limit", "The free models reached their limit. Try again later.");
   return apiError(503, "free_chat_busy", "Free chat is busy right now. Try again in a minute.");
 }
