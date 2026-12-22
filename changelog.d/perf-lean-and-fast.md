@@ -3,6 +3,7 @@
 - The desktop app opens faster and uses less memory. It also takes less space on the disk: about
   70 MB less on Linux.
 - The agent pictures move only while you can see them and use the window.
+- A change to another chat blocks the window for less time, most of all when you go through many chats.
 
 ### Fixed
 

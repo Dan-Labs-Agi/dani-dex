@@ -40,7 +40,8 @@ export interface ChatVirtualizer<TItemElement extends Element> {
 const STATIC_CHAT_LIMIT = 100;
 const STATIC_CHAT_RETURN = 10;
 const LATEST_ROWS_FIRST = 10;
-const EARLIER_ROWS_PER_FRAME = 5;
+const EARLIER_ROWS_PER_FRAME = 10;
+const EARLIER_ROWS_DELAY_MS = 300;
 const SCROLL_END_THRESHOLD = 80;
 
 export function createChatVirtualizer<TScrollElement extends Element, TItemElement extends Element>(
@@ -51,6 +52,7 @@ export function createChatVirtualizer<TScrollElement extends Element, TItemEleme
   const latestRowsStart = (count: number): number => Math.max(0, count - LATEST_ROWS_FIRST);
   let drawFrom = initialCount > STATIC_CHAT_LIMIT || !drawsLatestFirst() ? 0 : latestRowsStart(initialCount);
   let drawFrame: number | undefined;
+  let drawTimer: ReturnType<typeof setTimeout> | undefined;
   const [virtualItems, setVirtualItems] = createSignal<VirtualItem[]>(
     untrack(() =>
       fallbackItems(
@@ -115,6 +117,7 @@ export function createChatVirtualizer<TScrollElement extends Element, TItemEleme
   const stopDrawingEarlierRows = (): void => {
     if (drawFrame !== undefined) cancelAnimationFrame(drawFrame);
     drawFrame = undefined;
+    clearTimeout(drawTimer);
     drawFrom = 0;
   };
 
@@ -151,6 +154,11 @@ export function createChatVirtualizer<TScrollElement extends Element, TItemEleme
     if (drawFrom > 0) drawFrame = requestAnimationFrame(drawEarlierRows);
   };
 
+  const readerNeedsEarlierRows = (): boolean => {
+    const element = options.getScrollElement();
+    return !element || element.scrollTop < element.clientHeight;
+  };
+
   const drawAllRows = (then?: () => void): void => {
     if (drawFrom === 0) {
       then?.();
@@ -176,7 +184,10 @@ export function createChatVirtualizer<TScrollElement extends Element, TItemEleme
     stopDrawingEarlierRows();
     drawFrom = latestRowsStart(count);
     drawFrame = requestAnimationFrame(() => {
-      drawFrame = requestAnimationFrame(drawEarlierRows);
+      drawFrame = requestAnimationFrame(() => {
+        if (readerNeedsEarlierRows()) drawEarlierRows();
+        else drawTimer = setTimeout(drawEarlierRows, EARLIER_ROWS_DELAY_MS);
+      });
     });
   };
 
