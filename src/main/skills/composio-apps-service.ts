@@ -145,7 +145,9 @@ export class ComposioAppsService {
   async #connection(tool: string, slug: string) {
     const server = this.#server();
     if (!server) throw new Error(sourceText("error.mcp.composioSignInFirst"));
-    const outcome = await this.#options.callTool(server, tool, { toolkits: [slug] });
+    const call = () => this.#options.callTool(server, tool, { toolkits: [slug] });
+    const first = await call();
+    const outcome = "error" in first ? await call() : first;
     if ("error" in outcome) throw new Error(outcome.error);
     const connection = readComposioConnection(outcome.result, slug);
     logger.info("Composio answered a connection request.", {

@@ -152,6 +152,8 @@ export interface McpOAuthOptions {
 
 export const MCP_TOKEN_TIMEOUT_MS = 10_000;
 
+const MCP_SIGN_IN_STEP_TIMEOUT_MS = 45_000;
+
 const TOKEN_REFRESH_MARGIN_MS = 60_000;
 
 const MCP_REVOCATION_TIMEOUT_MS = 5_000;
@@ -416,7 +418,7 @@ export class McpOAuth implements McpOAuthAuthority {
               if (!(yield* namesAuthorizationServer(resource, fetchFn, serverLookup))) return false;
               return (yield* mcpCall(() => auth(provider, { serverUrl: resource, fetchFn }))) === "REDIRECT";
             }),
-            this.#options.refreshTimeoutMs ?? MCP_TOKEN_TIMEOUT_MS,
+            this.#options.refreshTimeoutMs ?? MCP_SIGN_IN_STEP_TIMEOUT_MS,
             sourceText("error.backend.mcpSignInResponseTimedOut"),
           ).pipe(Effect.mapError(mcpFailure), Effect.ensuring(Effect.sync(() => controller.abort())));
         }),
@@ -448,7 +450,7 @@ export class McpOAuth implements McpOAuthAuthority {
                   }),
                 ),
               ),
-              this.#options.refreshTimeoutMs ?? MCP_TOKEN_TIMEOUT_MS,
+              this.#options.refreshTimeoutMs ?? MCP_SIGN_IN_STEP_TIMEOUT_MS,
               sourceText("error.backend.mcpSignInResponseTimedOut"),
             ).pipe(Effect.mapError(mcpFailure));
             Deferred.doneUnsafe(exchanged, Effect.succeed(true));
@@ -1694,7 +1696,14 @@ interface OAuthAddressGuard {
 
 const OAUTH_BODY_LIMIT = 1024 * 1024;
 
-const OAUTH_REQUEST_TIMEOUT_MS = 20_000;
+const OAUTH_REQUEST_TIMEOUT_MS = 25_000;
+
+const NEVER_CONNECTED_CODES = new Set(["UND_ERR_CONNECT_TIMEOUT", "EAI_AGAIN"]);
+
+function neverConnected(failure: McpOperationError): boolean {
+  const cause = failure.cause instanceof Error ? failure.cause.cause : undefined;
+  return cause instanceof Error && "code" in cause && NEVER_CONNECTED_CODES.has(String(cause.code));
+}
 
 const secureOAuthRequest = Effect.fn("McpOAuth.secureFetch")(function* (
   input: Parameters<FetchLike>[0],
@@ -1720,7 +1729,7 @@ const secureOAuthRequest = Effect.fn("McpOAuth.secureFetch")(function* (
           signal: request.signal ? AbortSignal.any([request.signal, requestSignal]) : requestSignal,
         }),
       catch: mcpFailure,
-    });
+    }).pipe(Effect.retry({ times: 1, while: neverConnected }));
     const response = yield* unlimited
       ? send
       : send.pipe(

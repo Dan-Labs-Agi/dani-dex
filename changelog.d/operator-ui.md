@@ -18,6 +18,8 @@
 
 ### Fixed
 
+- An app sign-in finishes on a slow network. Before, a slow address lookup could stop it after you
+  approved it.
 - The free model answers your question in the first message of a chat. Before, a long first message
   lost its end, which is where your question is.
 - On a Mac, an update that is paused or goes to a part of the users first is no longer offered to
