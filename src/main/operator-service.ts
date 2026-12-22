@@ -19,6 +19,7 @@ import {
   OPERATOR_TASK,
   type OperatorBoard,
   type OperatorSendOutcome,
+  readNextWake,
   readOperatorBoard,
   readSendOutcome,
 } from "../backend/operator/operator-board";
@@ -238,6 +239,7 @@ export async function startOperatorService(options: OperatorServiceOptions): Pro
   let timer: NodeJS.Timeout | null = null;
   let soon: NodeJS.Timeout | null = null;
   let startup: NodeJS.Timeout | null = null;
+  let wake: NodeJS.Timeout | null = null;
   let current: Promise<void> | null = null;
   let hermesFound: { at: number; path: string | null } | null = null;
   let slowQueue: Promise<unknown> = Promise.resolve();
@@ -552,7 +554,24 @@ export async function startOperatorService(options: OperatorServiceOptions): Pro
         clearInterval(watch);
         current = null;
         void report();
+        wakeOnTime();
       });
+  }
+
+  function wakeOnTime(): void {
+    if (wake) clearTimeout(wake);
+    wake = null;
+    if (abort.signal.aborted) return;
+    let at: number | null = null;
+    try {
+      at = readNextWake(paths.db);
+    } catch {
+      logger.warn("Operator could not read the time of its next job.");
+    }
+    const delay = at === null ? 0 : at * 1000 - Date.now();
+    if (delay <= 0 || delay > minutes * 60_000) return;
+    wake = setTimeout(() => runSoon(0), delay + NEW_WORK_DELAY_MS);
+    wake.unref();
   }
 
   function runSoon(delay: number): void {
@@ -824,6 +843,7 @@ export async function startOperatorService(options: OperatorServiceOptions): Pro
       if (timer) clearInterval(timer);
       if (soon) clearTimeout(soon);
       if (startup) clearTimeout(startup);
+      if (wake) clearTimeout(wake);
       timer = null;
       soon = null;
       startup = null;

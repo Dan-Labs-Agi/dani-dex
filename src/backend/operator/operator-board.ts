@@ -174,6 +174,22 @@ export function readOperatorBoard(
   }
 }
 
+export function readNextWake(db: string): number | null {
+  if (!existsSync(db)) return null;
+  const connection = new DatabaseSync(db, { readOnly: true, timeout: 2_000 });
+  try {
+    const row: Row | undefined = connection
+      .prepare(
+        `SELECT min(CAST(m.value AS INTEGER)) AS at FROM goal g JOIN meta m ON m.key = 'wake:' || g.id
+         WHERE g.task_id = ? AND g.status = 'open'`,
+      )
+      .get(OPERATOR_TASK);
+    return typeof row?.at === "number" ? row.at : null;
+  } finally {
+    connection.close();
+  }
+}
+
 export interface OperatorSendOutcome {
   approval: string;
   approvalWhy: string;
