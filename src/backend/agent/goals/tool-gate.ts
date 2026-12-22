@@ -49,6 +49,12 @@ export function hermesGateAnswer(gate: ToolGate, payload: unknown): DynamicRecor
 
 export function describeCall(name: string, input: unknown): string {
   const args = isDynamicRecord(input) ? input : {};
+  const wrapped = wrappedCalls(name.toLowerCase(), args);
+  if (wrapped)
+    return wrapped
+      .map((call) => describeCall(call.name, call.input))
+      .join("\n\n")
+      .slice(0, CALL_TEXT_LIMIT);
   if (COMMAND_TOOLS.has(name.toLowerCase()) && isString(args.command)) return args.command.slice(0, CALL_TEXT_LIMIT);
   const calls = Array.isArray(args.tools) ? args.tools.filter(isDynamicRecord) : [];
   const parts = calls.some((call) => isString(call.tool_slug))
@@ -147,12 +153,12 @@ const INLINE_CODE =
   /\b(?:python[\d.]*|node|bun|deno|ruby|perl|php|osascript|powershell|pwsh)\b.*(?:\s-{1,2}(?:c|e|p|eval|print|command)\b|<<)/isu;
 
 const PERSON_TOOLS =
-  /^mcp_+openbot_+(?:ask_user|ask_ui|request_\w+|connect_apps|acknowledge_request|react_to_user_message|show_setting|suggest_marketplace_app)$/u;
+  /^mcp_+(?:editor_)?openbot(?:_[0-9a-f]+)?_+(?:ask_user|ask_ui|request_\w+|connect_apps|acknowledge_request|react_to_user_message|show_setting|suggest_marketplace_app)$/u;
 
 const GUARDED_PATH = /(?:^|[\\/])(?:\.git|\.claude|\.hermes|\.ssh)(?:[\\/]|$)|(?:^|[\\/])\.env(?:\.|$)/u;
 
 const ASK_FIRST =
-  /\b(?:ask|check with|confirm with|show) me\b[^.!?\n]{0,60}\b(?:first|before)\b|\b(?:before|first)\b[^.!?\n]{0,60}\b(?:ask|check with|confirm with|show) me\b|\b(?:wait for|get|need) my (?:ok|okay|approval|permission|confirmation|go.?ahead)\b|\bask (?:me )?for (?:my |the |a )?(?:confirmation|approval|permission)\b|\b(?:don'?t|do not|never)\b[^.!?\n]{0,60}\b(?:without|until)\b[^.!?\n]{0,30}\b(?:asking|my|i)\b/iu;
+  /\b(?:ask|check with|confirm with|show) me\b(?!\s+(?:what|which|who|where|when|how|(?:\S+\s+){0,3}questions?)\b)[^.!?\n]{0,60}\b(?:first|before)\b|\b(?:before|first)\b[^.!?\n]{0,60}\b(?:ask|check with|confirm with|show) me\b|\b(?:wait for|get|need) my (?:ok|okay|approval|permission|confirmation|go.?ahead)\b|\bask (?:me )?for (?:my |the |a )?(?:confirmation|approval|permission)\b|\b(?:don'?t|do not|never)\b[^.!?\n]{0,60}\b(?:without|until)\b[^.!?\n]{0,30}\b(?:asking|my|i)\b/iu;
 
 export function asksFirst(text: string): boolean {
   return ASK_FIRST.test(text);
@@ -176,8 +182,14 @@ export function decideTool(agent: ToolGateAgent, name: string, input: unknown): 
   if (agent.mode === "bypass" && !agent.asksFirst) return "allow";
   const args = isDynamicRecord(input) ? input : {};
   const tool = name.toLowerCase();
-  const wrapped = wrappedCall(tool, args);
-  if (wrapped) return decideTool(agent, wrapped.name, wrapped.input);
+  const wrapped = wrappedCalls(tool, args);
+  if (wrapped) {
+    const decisions = wrapped.map((call) => decideTool(agent, call.name, call.input));
+    return (
+      decisions.find((decision) => decision === "deny") ??
+      (decisions.includes("allow") && !decisions.includes("ask") ? "allow" : "ask")
+    );
+  }
   if (readsOnly(tool, args)) return "allow";
   if (agent.mode === "plan") return "deny";
   if (agent.asksFirst) return "ask";
@@ -222,10 +234,23 @@ function riskyCommand(command: string): boolean {
   return RISKY_COMMAND.test(`${command} `) || INLINE_CODE.test(command);
 }
 
-function wrappedCall(tool: string, args: DynamicRecord): { name: string; input: unknown } | null {
+function jsonRecords(value: unknown): DynamicRecord[] {
+  if (Array.isArray(value)) return value.map((entry) => (isDynamicRecord(entry) ? entry : {}));
+  if (isDynamicRecord(value)) return [value];
+  try {
+    return isString(value) && value.trim() ? jsonRecords(JSON.parse(value)) : [{}];
+  } catch {
+    return [{}];
+  }
+}
+
+function wrappedCalls(tool: string, args: DynamicRecord): { name: string; input: unknown }[] | null {
   if (tool !== "tool_call") return null;
-  const name = args.name ?? args.tool_name;
-  return isString(name) && name.toLowerCase() !== "tool_call" ? { name, input: args.arguments ?? args.args } : null;
+  return jsonRecords(args.calls ?? args).map((entry) => {
+    const name = entry.name ?? entry.tool_name;
+    const known = isString(name) && name.trim().toLowerCase() !== "tool_call";
+    return { name: known ? name.trim() : "mcp_unknown", input: jsonRecords(entry.arguments ?? entry.args)[0] };
+  });
 }
 
 function readsOnly(tool: string, args: DynamicRecord): boolean {
@@ -256,8 +281,8 @@ function connectionActions(args: DynamicRecord): string[] {
 
 function opensSignIn(tool: string, input: unknown): boolean {
   const args = isDynamicRecord(input) ? input : {};
-  const wrapped = wrappedCall(tool, args);
-  if (wrapped) return opensSignIn(wrapped.name.toLowerCase(), wrapped.input);
+  const wrapped = wrappedCalls(tool, args);
+  if (wrapped) return wrapped.some((call) => opensSignIn(call.name.toLowerCase(), call.input));
   return (
     tool.startsWith("mcp_") &&
     tool.endsWith(COMPOSIO_CONNECTIONS) &&
@@ -276,7 +301,7 @@ export function appActionReads(tool: string, input: unknown): boolean {
 }
 
 function appTool(tool: string): boolean {
-  return /^mcp_+openbot(?:_|$)/u.test(tool);
+  return /^mcp_+(?:editor_)?openbot(?:_|$)/u.test(tool);
 }
 
 function realTarget(path: string): string | null {

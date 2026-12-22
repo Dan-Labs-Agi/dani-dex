@@ -27,6 +27,7 @@ describe("tool gate", () => {
     ["mcp__openbot__ask_user", {}],
     ["mcp__openbot__ask_ui", {}],
     ["tool_call", { name: "mcp__openbot__ask_ui", arguments: {} }],
+    ["tool_call", { calls: [{ name: "mcp__editor_openbot_1a2b3c4d__ask_ui", arguments: {} }] }],
   ])("lets every mode read with %s", (name, input) => {
     for (const mode of ["plan", "ask", "auto", "bypass"] as const) expect(decide(mode, name, input)).toBe("allow");
   });
@@ -43,6 +44,9 @@ describe("tool gate", () => {
     [execute, slugs("NOTION_GET_OR_CREATE_PAGE")],
     [execute, {}],
     ["tool_call", { name: execute, arguments: slugs("SLACK_SEND_MESSAGE") }],
+    ["tool_call", { calls: [{ name: execute, arguments: slugs("SLACK_SEND_MESSAGE") }] }],
+    ["tool_call", { calls: JSON.stringify([{ name: "read_file" }, { name: "write_file", arguments: "{}" }]) }],
+    ["tool_call", { calls: "broken" }],
     ["mcp__openbot__create_agent", {}],
     ["some_new_tool", {}],
   ])("blocks a change in plan mode with %s", (name, input) => {
@@ -81,6 +85,10 @@ describe("tool gate", () => {
     expect(decide("auto", "terminal", { command: "python3 -c \"import os; os.remove('a')\"" })).toBe("ask");
     expect(decide("auto", execute, slugs("SLACK_SEND_MESSAGE"))).toBe("ask");
     expect(decide("auto", "patch", { patch: "*** Begin Patch" })).toBe("ask");
+    expect(decide("auto", "tool_call", { calls: [{ name: execute, arguments: slugs("SLACK_SEND_MESSAGE") }] })).toBe(
+      "ask",
+    );
+    expect(decide("auto", "tool_call", { calls: "broken" })).toBe("ask");
   });
 
   it("finds a request to ask first", () => {
@@ -91,7 +99,13 @@ describe("tool gate", () => {
       "don't send anything without asking me",
     ])
       expect(asksFirst(text)).toBe(true);
-    for (const text of ["Send it to Sam now", "Ask Sam for the file", "Tell me what is first on the list"])
+    for (const text of [
+      "Send it to Sam now",
+      "Ask Sam for the file",
+      "Tell me what is first on the list",
+      "Ask me what it must support before you build it",
+      "Ask me three short questions first",
+    ])
       expect(asksFirst(text)).toBe(false);
   });
 
