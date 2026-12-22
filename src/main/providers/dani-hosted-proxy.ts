@@ -2,18 +2,10 @@ import { createServer, type Server } from "node:http";
 import { HOSTED_ATTEMPT_MS } from "@openbot/contracts/dani-turn-budget";
 import type { DynamicRecord } from "@openbot/contracts/runtime-values";
 import { createOpenBotLogger } from "@openbot/logging";
-import { freeRouteCloudUrl } from "../free-route-endpoint";
+import { freeChatUrl, freeRouteCloudUrl } from "../free-route-endpoint";
 
 const logger = createOpenBotLogger("dani-hosted-proxy");
 
-/**
- * The hosted Dan Lab free-chat endpoint. It takes `{ messages }` and answers
- * `{ text }`, and it needs the signed-in account's session token, so the app's
- * model routes cannot point at it directly: a route has to speak OpenAI chat
- * completions. This module is that translation, on the loopback interface,
- * next to the app.
- */
-const HOSTED_FREE_CHAT_URL = "https://auth.dani.danlab.dev/v1/free-chat";
 const HOSTED_PROXY_PORT = 4191;
 /**
  * Ports earlier builds declared or probed. A saved endpoint or a chat's frozen policy can still name one of
@@ -52,6 +44,7 @@ const UPSTREAM_MODEL_IDS: Record<string, string> = {
   // Model 1: the fast row, and the default one, because a 2.4s answer is the difference between a demo that
   // looks broken and one that looks fast.
   "dani-free-auto": "dani-free-fast",
+  "dani-free-fast": "dani-free-fast",
 };
 
 /** A cloud model id is answered by the pool; everything else by the local free backend. */
@@ -626,7 +619,7 @@ export async function askHostedFreeChat(
   };
   try {
     const cloud = options.cloud === true || isCloudModel(options.model);
-    const url = options.url ?? (cloud ? hostedCloudUrl() : HOSTED_FREE_CHAT_URL);
+    const url = options.url ?? (cloud ? hostedCloudUrl() : freeChatUrl());
     // The caller has already translated a picker id into one the endpoint serves; an id it would refuse never
     // reaches here, because that is the difference between a 400 in a fifth of a second and a 120s stall.
     const response = await send(url, {
