@@ -2747,7 +2747,14 @@ export class ChannelService {
         continue;
       const task = taskOf(assignment.taskId);
       const result = existing(channelResultId(assignment));
-      if (result?.message.text === message.text && original?.message.status !== "streaming") continue;
+      if (
+        result &&
+        original?.message.status !== "streaming" &&
+        withoutSpaces(result.message.text) === withoutSpaces(message.text)
+      ) {
+        if (!original || original.sequence > result.sequence) continue;
+        message = { ...message, itemType: "commentary" };
+      }
       const end =
         result?.message.turnId === message.turnId
           ? result
@@ -4014,6 +4021,8 @@ function channelNote(
     return undefined;
   return read?.(message.turnId, message.id) ?? null;
 }
+
+const withoutSpaces = (text: string): string => text.replace(/\s+/gu, "");
 
 const LINE_LABEL = /\n\s*(?:[-*]\s+)?(?:\*\*|__)?\p{Lu}[^\n:*_ ]{0,30}(?:\*\*|__)?:(?:\*\*|__)?\s+\S/u;
 
