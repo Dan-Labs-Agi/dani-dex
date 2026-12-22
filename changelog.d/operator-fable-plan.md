@@ -23,7 +23,7 @@
 - Search finds the newest 100 messages of each channel. Before, it did not find channel messages.
 - Dani no longer runs a second, hidden skill review after long turns. It used many free requests and did not follow your Skill learning setting.
 - Chats with Dani keep working when the app must use another port for the free model.
-- When you ask an agent to save a task as a skill, it uses the skill creator. Before, it could write over a skill that you installed.
+- A request to save a task as a skill goes to the skill creator, and agents are told not to change a skill that you installed.
 - A second Dani Dex on one computer no longer sends its free requests through the first one and its account.
 - The desktop of a hosted server finds its window theme.
 - An agent can use a tool when the model writes the tool name with a dot.
