@@ -20,5 +20,6 @@
 - A second new agent no longer starts with the name and face of the Chief of Staff.
 - A click on the sign-in code starts at the first empty box.
 - The desktop recording bar no longer covers the chat list.
+- Search finds the newest 100 messages of each channel. Before, it did not find channel messages.
 - A second Dani Dex on one computer no longer sends its free requests through the first one and its account.
 - An agent can use a tool when the model writes the tool name with a dot.
