@@ -26,4 +26,5 @@
 - A request to save a task as a skill goes to the skill creator, and agents are told not to change a skill that you installed.
 - A second Dani Dex on one computer no longer sends its free requests through the first one and its account.
 - The desktop of a hosted server finds its window theme.
+- An agent can save a skill with the full path of its folder, and can call a tool by its exact name.
 - An agent can use a tool when the model writes the tool name with a dot.

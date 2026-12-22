@@ -261,12 +261,62 @@ index 39d1e735ad..6d646b8060 100644
                  else _CODEX_ACK_CONTINUATION_NUDGE
              ),
          })
+diff --git a/agent/turn_tool_validation.py b/agent/turn_tool_validation.py
+index be3c21df39..99e1ab98ee 100644
+--- a/agent/turn_tool_validation.py
++++ b/agent/turn_tool_validation.py
+@@ -69,6 +69,36 @@ def _partial_exit(agent, messages, conversation_history, api_call_count, final_r
+     }, "truncated", True)
+ 
+ 
++def _with_expected_shape(agent, tc) -> bool:
++    """Wrap a direct call of a deferred tool of this session in ``tool_call``, and read ``cmd`` as ``command``
++    for ``terminal``. The permission hooks run later, on the unwrapped tool."""
++    from agent.tool_executor import _tool_search_scoped_names
++
++    name = tc.function.name
++    direct = (isinstance(name, str) and name.startswith("mcp__") and name not in agent.valid_tool_names
++              and "tool_call" in agent.valid_tool_names)
++    if name != "terminal" and not direct:
++        return False
++    try:
++        args = tc.function.arguments
++        args = json.loads(args) if isinstance(args, str) and args.strip() else args or {}
++    except json.JSONDecodeError:
++        return False
++    if not isinstance(args, dict):
++        return False
++    if name == "terminal":
++        if "command" in args or not isinstance(args.get("cmd"), str):
++            return False
++        args["command"] = args.pop("cmd")
++    elif name in _tool_search_scoped_names(agent):
++        tc.function.name = "tool_call"
++        args = {"calls": [{"name": name, "arguments": args}]}
++    else:
++        return False
++    tc.function.arguments = json.dumps(args)
++    return True
++
++
+ def validate_tool_calls(
+     agent: Any, assistant_message: Any, finish_reason: str, *, messages: list[dict[str, Any]],
+     conversation_history: Any, api_call_count: int, effective_task_id: Any,
+@@ -101,6 +131,8 @@ def validate_tool_calls(
+     # Repair mismatched tool names before validating (model hallucinations).
+     repaired_ids = set()
+     for tc in tool_calls:
++        if _with_expected_shape(agent, tc):
++            repaired_ids.add(id(tc))
+         if tc.function.name not in valid_names:
+             repaired = agent._repair_tool_call(tc.function.name)
+             if repaired:
 diff --git a/tests/test_zero_tool_continuation.py b/tests/test_zero_tool_continuation.py
 new file mode 100644
-index 0000000000..895d76a1d9
+index 0000000000..1463bdb8ee
 --- /dev/null
 +++ b/tests/test_zero_tool_continuation.py
-@@ -0,0 +1,119 @@
+@@ -0,0 +1,138 @@
 +"""Regressions for text-only turn continuation (stall guard + zero-tool continuation).
 +
 +Both directions matter: a work request that only promises must continue into the work, and a plain
@@ -371,6 +421,25 @@ index 0000000000..895d76a1d9
 +    assert bare("replay_x", "mcp__editor_openbot_1f__replay_x") == "mcp__editor_openbot_1f__replay_x"
 +    assert bare("replay_x", "mcp__a__replay_x", "mcp__b__replay_x") == "replay_x"
 +    assert bare("read_file", "mcp__a__read_file") == "read_file"
++
++
++def test_a_direct_deferred_call_and_cmd_get_the_expected_shape():
++    import json
++    from types import SimpleNamespace as NS
++    from agent import tool_executor
++    from agent.turn_tool_validation import _with_expected_shape
++    agent = NS(valid_tool_names={"terminal", "tool_call"})
++    kept, tool_executor._tool_search_scoped_names = tool_executor._tool_search_scoped_names, lambda _: frozenset({"mcp__a__b"})
++    try:
++        def shaped(name, arguments):
++            tc = NS(function=NS(name=name, arguments=arguments))
++            return _with_expected_shape(agent, tc), tc.function.name, json.loads(tc.function.arguments)
++        assert shaped("mcp__a__b", '{"x":1}') == (True, "tool_call", {"calls": [{"name": "mcp__a__b", "arguments": {"x": 1}}]})
++        assert shaped("mcp__a__other", '{"x":1}')[0] is False
++        assert shaped("terminal", '{"cmd":"ls"}') == (True, "terminal", {"command": "ls"})
++        assert shaped("terminal", '{"command":"ls","cmd":"rm"}') == (False, "terminal", {"command": "ls", "cmd": "rm"})
++    finally:
++        tool_executor._tool_search_scoped_names = kept
 +
 +
 +def test_gate_reads_the_persons_text_not_the_wrapper():

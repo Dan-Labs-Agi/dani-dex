@@ -115,7 +115,7 @@ export function localSkillTools(
       Effect.gen(function* () {
         const skill = yield* library.create(input.agentId, input.sourcePath).pipe(toToolOperationFailed);
         const source = posix.normalize(input.sourcePath);
-        if (MANAGED_SKILL_FOLDERS.some((folder) => source === `${folder}/${skill.slug}`)) return skill;
+        if (MANAGED_SKILL_FOLDERS.some((folder) => `/${source}`.endsWith(`/${folder}/${skill.slug}`))) return skill;
         yield* skills.installLocal({ agentId: input.agentId, skillId: skill.id, revision: skill.version }).pipe(
           Effect.mapError(
             (failure) =>

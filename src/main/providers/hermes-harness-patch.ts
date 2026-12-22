@@ -18,7 +18,7 @@ import { join } from "node:path";
 const HERMES_HARNESS_PATCH = {
   base: "b200f5bc60e31588ba2cb60e288029c4a54ba5fa",
   file: "0001-turn-continuation.patch",
-  sha256: "b8420fb301c1a9699a50e915fd05be33cc718019c8cbdd546419b4be5cb46a7c",
+  sha256: "3dc7c45156548f4223ea078dcc15fcd77363cf0784c468a3976d1c2cf10f17ca",
 } as const;
 
 export const HARNESS_PATCH_DIRECTORY = "hermes-patches/b200f5bc60";
