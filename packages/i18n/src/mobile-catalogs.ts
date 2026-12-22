@@ -1,39 +1,33 @@
 import type { TranslatedLocale } from "./locale";
 import type { PartialTranslation } from "./message";
-import { arMobile } from "./messages/ar/mobile";
-import { deMobile } from "./messages/de/mobile";
 import { type AppMobileMessages, enMobile } from "./messages/en/mobile";
-import { esMobile } from "./messages/es/mobile";
-import { frMobile } from "./messages/fr/mobile";
-import { heMobile } from "./messages/he/mobile";
-import { itMobile } from "./messages/it/mobile";
-import { jaMobile } from "./messages/ja/mobile";
-import { koMobile } from "./messages/ko/mobile";
-import { nlMobile } from "./messages/nl/mobile";
-import { plMobile } from "./messages/pl/mobile";
-import { ptMobile } from "./messages/pt/mobile";
-import { ruMobile } from "./messages/ru/mobile";
-import { trMobile } from "./messages/tr/mobile";
-import { zhMobile } from "./messages/zh/mobile";
 
-const catalogs = {
-  ar: arMobile,
-  de: deMobile,
-  es: esMobile,
-  en: enMobile,
-  fr: frMobile,
-  he: heMobile,
-  it: itMobile,
-  ja: jaMobile,
-  ko: koMobile,
-  nl: nlMobile,
-  pl: plMobile,
-  pt: ptMobile,
-  ru: ruMobile,
-  tr: trMobile,
-  zh: zhMobile,
-} as const;
+type MobileCatalog = PartialTranslation<AppMobileMessages>;
 
-export function mobileCatalog(locale: TranslatedLocale): PartialTranslation<AppMobileMessages> {
-  return catalogs[locale];
+const loaders: Record<Exclude<TranslatedLocale, "en">, () => Promise<MobileCatalog>> = {
+  ar: () => import("./messages/ar/mobile").then((catalog) => catalog.arMobile),
+  de: () => import("./messages/de/mobile").then((catalog) => catalog.deMobile),
+  es: () => import("./messages/es/mobile").then((catalog) => catalog.esMobile),
+  fr: () => import("./messages/fr/mobile").then((catalog) => catalog.frMobile),
+  he: () => import("./messages/he/mobile").then((catalog) => catalog.heMobile),
+  it: () => import("./messages/it/mobile").then((catalog) => catalog.itMobile),
+  ja: () => import("./messages/ja/mobile").then((catalog) => catalog.jaMobile),
+  ko: () => import("./messages/ko/mobile").then((catalog) => catalog.koMobile),
+  nl: () => import("./messages/nl/mobile").then((catalog) => catalog.nlMobile),
+  pl: () => import("./messages/pl/mobile").then((catalog) => catalog.plMobile),
+  pt: () => import("./messages/pt/mobile").then((catalog) => catalog.ptMobile),
+  ru: () => import("./messages/ru/mobile").then((catalog) => catalog.ruMobile),
+  tr: () => import("./messages/tr/mobile").then((catalog) => catalog.trMobile),
+  zh: () => import("./messages/zh/mobile").then((catalog) => catalog.zhMobile),
+};
+
+const loaded = new Map<TranslatedLocale, MobileCatalog>([["en", enMobile]]);
+
+export function mobileCatalog(locale: TranslatedLocale): MobileCatalog | undefined {
+  return loaded.get(locale);
+}
+
+export async function loadMobileLocale(locale: TranslatedLocale): Promise<void> {
+  if (locale === "en" || loaded.has(locale)) return;
+  loaded.set(locale, await loaders[locale]());
 }

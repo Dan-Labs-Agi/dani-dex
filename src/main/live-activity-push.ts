@@ -2,7 +2,7 @@ import { avatarHeadColor } from "@openbot/brand/bloub-avatar";
 import type { AgentRuntimeSnapshot, DynamicIslandPresentation } from "@openbot/contracts/ipc";
 import { LIVE_ACTIVITY_SEALED_LIMIT, type LiveActivityRelayPush } from "@openbot/contracts/live-activity-relay";
 import type { LiveActivityPushRegistration } from "@openbot/contracts/team-protocol/live-activity-push-v1";
-import { mobileTranslateFor, resolveLocale } from "@openbot/i18n/mobile";
+import { loadMobileLocale, mobileTranslateFor, resolveLocale } from "@openbot/i18n/mobile";
 import { redactText, toLogValue } from "@openbot/logging";
 import { DynamicIslandCoordinator } from "@openbot/team-client/dynamic-island-coordinator";
 import {
@@ -193,6 +193,7 @@ export class LiveActivityPushService {
   }
 
   #update = Effect.fn("LiveActivityPush.update")(function* (this: LiveActivityPushService, registration: Registration) {
+    yield* Effect.promise(() => loadMobileLocale(resolveLocale("system", registration.value.locale)));
     if (this.#registrations.get(registration.sessionId) !== registration || !away(registration)) return;
     const now = this.#now();
     if (now >= registration.expiresAt || !this.#options.memberActive(registration.viewer.memberId)) {

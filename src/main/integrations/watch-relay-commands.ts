@@ -187,7 +187,7 @@ export class WatchRelayCommands {
     command: WatchCommand,
     context: WatchRelayContext,
   ): Effect.fn.Return<WatchCommandReply> {
-    const text = watchTextFor(context.language);
+    const text = yield* watchTextFor(context.language);
     const { t } = text;
     if (command.type === "widgetPush") {
       if (!this.#widgetPush) return failure("failed", "");

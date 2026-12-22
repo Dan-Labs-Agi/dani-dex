@@ -32,6 +32,7 @@ export default defineConfig({
       ...(process.platform === "darwin" ? [buildTeachInputTap()] : []),
       externalizeDepsPlugin({
         exclude: [
+          "@norbert_bodziony/bloub",
           "@openbot/brand",
           "@openbot/contracts",
           "@openbot/i18n",

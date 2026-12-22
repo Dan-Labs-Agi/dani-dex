@@ -34,6 +34,7 @@ import {
 } from "@openbot/contracts/watch-protocol";
 import { type AppFormat, createFormat } from "@openbot/i18n/format";
 import {
+  loadMobileLocale,
   localizeSourceText,
   type MobileTranslate,
   mobileTranslateFor,
@@ -41,6 +42,7 @@ import {
   type TranslatedLocale,
 } from "@openbot/i18n/mobile";
 import { feedbackApproval } from "@openbot/team-client/feedback-approval";
+import { Effect } from "effect";
 
 const WATCH_TEXT_KEYS = [
   "mobile.watch.state.approval",
@@ -109,10 +111,13 @@ export interface WatchText {
   format: AppFormat;
 }
 
-export function watchTextFor(language: string | undefined): WatchText {
+export const watchTextFor = Effect.fn("WatchRelaySnapshot.watchTextFor")(function* (
+  language: string | undefined,
+): Effect.fn.Return<WatchText> {
   const locale = resolveLocale("system", language ?? "en");
+  yield* Effect.promise(() => loadMobileLocale(locale));
   return { locale, t: mobileTranslateFor(locale), format: createFormat(locale) };
-}
+});
 
 export interface WatchAvatarFile {
   path: string;

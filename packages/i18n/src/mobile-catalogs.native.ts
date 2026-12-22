@@ -2,6 +2,10 @@ import type { TranslatedLocale } from "./locale";
 import type { PartialTranslation } from "./message";
 import { type AppMobileMessages, enMobile } from "./messages/en/mobile";
 
+export function loadMobileLocale(_locale: TranslatedLocale): Promise<void> {
+  return Promise.resolve();
+}
+
 export function mobileCatalog(locale: TranslatedLocale): PartialTranslation<AppMobileMessages> {
   switch (locale) {
     case "en":

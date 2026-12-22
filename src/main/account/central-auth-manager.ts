@@ -271,12 +271,17 @@ export class CentralAuthManager extends EventEmitter<CentralAuthEvents> {
   }
 
   readonly #pending = new Set<Deferred.Deferred<void>>();
+  readonly #ended = Deferred.makeUnsafe<never, CentralAuthOperationError>();
   readonly dispose = Effect.fn("CentralAuth.dispose")(function* (this: CentralAuthManager) {
     this.#disposed = true;
     this.#cancelUnavailableRetry();
     this.stopProfileRefresh();
     this.#endCompanySignIn();
     this.#endCompanySignInTest();
+    yield* Deferred.fail(
+      this.#ended,
+      new CentralAuthOperationError({ cause: new Error("The account manager stopped.") }),
+    );
     while (this.#pending.size) yield* Effect.forEach([...this.#pending], Deferred.await, { concurrency: "unbounded" });
     yield* this.#sessionWrites.withPermit(Effect.void);
   }).bind(this);
@@ -2616,7 +2621,7 @@ export class CentralAuthManager extends EventEmitter<CentralAuthEvents> {
         },
         decoder,
         timeoutMs,
-      ).pipe(Effect.result);
+      ).pipe(Effect.raceFirst(Deferred.await(this.#ended)), Effect.result);
       if (Result.isSuccess(result)) return result.success;
       excludeBlockedTime(startedAt, timeoutMs);
       lastFailure = result.failure;
@@ -2628,7 +2633,7 @@ export class CentralAuthManager extends EventEmitter<CentralAuthEvents> {
       );
       if (delayMs <= 0) return yield* result.failure;
       const sleptAt = Date.now();
-      yield* Effect.sleep(delayMs);
+      yield* Effect.sleep(delayMs).pipe(Effect.raceFirst(Deferred.await(this.#ended)));
       excludeBlockedTime(sleptAt, delayMs);
       retryIndex += 1;
     }
