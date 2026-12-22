@@ -359,6 +359,16 @@ body[data-skills-marketplace] :is(.integration-dialog-backdrop, .integration-wiz
   font-variant-numeric: tabular-nums;
 }
 
+.marketplace-card-foot > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.marketplace-card-foot > :first-child {
+  flex: none;
+}
+
 .marketplace-hitarea {
   position: absolute;
   inset: 0;
