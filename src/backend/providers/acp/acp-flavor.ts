@@ -347,9 +347,7 @@ const HERMES_LOST_TURNS: NonNullable<AcpFlavor["lostTurns"]> = {
 
 function hermesTurnFailure(error: unknown, detail: string): string {
   if (isRecord(error) && isRecord(error.data) && error.data.details === "admitted_turn_failed")
-    return sourceText(
-      hermesFailureCause(error, "") ? "error.provider.hermesTurnFailedWithReason" : "error.provider.hermesTurnFailed",
-    );
+    return sourceText("error.provider.hermesTurnFailed");
   if (hermesGatewayLost(error)) return sourceText("error.provider.hermesConnectionLost");
   return hermesRefusal(error) ? sourceText("error.provider.hermesRefused") : detail;
 }

@@ -4563,6 +4563,7 @@ export class AcpAgentClient extends EventEmitter<ClientEvents> {
       if (verification) turn.failureCause ??= "authentication";
       const message =
         this.options.savedKeyLimitMessage?.(detail, error) ??
+        (failureReport ? sourceText("error.provider.hermesTurnFailedWithReason") : undefined) ??
         this.#flavor.turnFailure?.(
           error,
           detail,
