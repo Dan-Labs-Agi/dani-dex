@@ -802,6 +802,20 @@ export const OPENBOT_TOOL_DEFINITIONS: readonly OpenBotToolDefinition[] = [
     },
   },
   {
+    name: "connect_apps",
+    description:
+      "Call this when the user wants to connect apps or asks which apps are connected, or when a task needs an account in an app such as Gmail, Notion, Linear or Jira. It shows one card in the chat with each app, its real status and Connect buttons, and it returns the statuses. The user connects there; dani-dex opens each sign-in, waits for it, and sends you a message when it is done.",
+    shape: {
+      apps: z
+        .array(z.string().min(1).max(100))
+        .min(1)
+        .max(20)
+        .describe(
+          "The apps by name or id, such as gmail or Google Calendar. Give all apps of the request in one call, also the ones that are already connected.",
+        ),
+    },
+  },
+  {
     name: "show_setting",
     description:
       "When the user asks how to do something in dani-dex or for a feature, find the setting that does it and show a card that opens it: a row of dani-dex Settings or your agent settings, or the steps of a server action. Only the user changes it. Words return matches; then call again with one id.",

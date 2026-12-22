@@ -1,4 +1,5 @@
 import { isComposioSlug } from "@openbot/contracts/composio-apps";
+import { APP_CONNECTIONS_LIMIT } from "@openbot/contracts/ipc";
 import type { AppTranslate } from "@openbot/i18n";
 import { Effect } from "effect";
 import { type BrowserWindow, dialog, type OpenDialogOptions } from "electron";
@@ -29,10 +30,15 @@ function requireComposioSlug(value: unknown): string {
   return value;
 }
 
+function requireComposioSlugs(value: unknown): string[] {
+  if (!Array.isArray(value) || value.length > APP_CONNECTIONS_LIMIT) throw new Error("Invalid Composio apps.");
+  return value.map(requireComposioSlug);
+}
+
 export interface SkillIpcDependencies {
   skills: SkillMarketplaceService;
   pluginCatalog: Pick<PluginCatalogService, "load">;
-  composioApps: Pick<ComposioAppsService, "apps" | "connected" | "connect" | "waitUntilConnected">;
+  composioApps: Pick<ComposioAppsService, "apps" | "connected" | "status" | "connect" | "waitUntilConnected">;
   getMainWindow: () => BrowserWindow | null;
   translate: AppTranslate;
 }
@@ -63,6 +69,7 @@ export function skillIpcHandlers({
       pluginCatalog: handler(() => Effect.runPromise(pluginCatalog.load())),
       composioApps: handler(() => composioApps.apps()),
       composioConnected: handler(() => composioApps.connected()),
+      composioStatus: payloadHandler(requireComposioSlugs, (slugs) => composioApps.status(slugs)),
       connectComposioApp: payloadHandler(requireComposioSlug, (slug) => composioApps.connect(slug)),
       waitForComposioApp: payloadHandler(requireComposioSlug, (slug) => composioApps.waitUntilConnected(slug)),
       listMine: handler(() => runCauseEffect(skills.listMine())),

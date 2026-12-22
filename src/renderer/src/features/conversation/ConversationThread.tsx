@@ -19,6 +19,7 @@ import { usePlatform } from "../../platform";
 import { deviceQuoteShortcut, deviceSendShortcut } from "../../send-shortcut-preference";
 import { remoteAgentError } from "../agents/agent-error-text";
 import { useRemoteChatContent } from "../servers/remote-chat-content";
+import { useThreadAppConnectionsCard } from "./AppConnectionsChatCard";
 import { useThreadVisualReplyCard } from "./ChatVisualReply";
 import { ConversationBrowserLocation } from "./ConversationBrowserLocation";
 import { ConversationBrowserTakeover } from "./ConversationBrowserTakeover";
@@ -218,6 +219,10 @@ export function ConversationThread() {
   const mcpSignInCard = useThreadMcpSignInCard(
     (body) => props.threads?.onSend(body, [], null) ?? Promise.resolve(false),
   );
+  const appConnectionsCard = useThreadAppConnectionsCard(() => {
+    const send = props.threads?.onSend;
+    return (body) => send?.(body, [], null) ?? false;
+  });
   const marketplaceCard = useThreadMarketplaceSuggestionCard();
   const settingLinkCard = useThreadSettingLinkCard();
   const paymentRecordCard = useThreadNearPaymentCard();
@@ -327,6 +332,7 @@ export function ConversationThread() {
             messageCard={(message, quote) =>
               visualReplyCard(message, quote) ??
               mcpSignInCard(message) ??
+              appConnectionsCard(message) ??
               marketplaceCard(message) ??
               settingLinkCard(message) ??
               paymentRecordCard(message)

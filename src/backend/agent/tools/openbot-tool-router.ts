@@ -8,6 +8,7 @@ import {
   withChatBackdropBubbles,
   withChatBackdropRequesters,
 } from "@openbot/contracts/chat-visual";
+import type { ComposioStatus } from "@openbot/contracts/composio-apps";
 import { sortConversationMessages } from "@openbot/contracts/conversation-order";
 import { CREDIT_MEDIA_INPUT_LIMIT_BYTES, CREDIT_MEDIA_INPUT_TYPES } from "@openbot/contracts/credit-media";
 import {
@@ -64,6 +65,7 @@ import {
   agentPermissionLevel,
   agentPermissionLevels,
   agentQuickAcknowledgementEnabled,
+  appConnectionsItemType,
   COMPUTER_USE_MCP_SERVER_ID,
   channelAllowsBrowser,
   channelBrowserAgent,
@@ -530,6 +532,7 @@ export interface OpenBotToolRouterOptions {
   avatarDecoder?: AvatarImageDecoder | null | undefined;
   mcpServers?: AgentMcpServers | null | undefined;
   marketplaceAppServer?: ((appId: string) => MarketplaceAppServer | null) | undefined;
+  appConnections?: ((apps: readonly string[]) => Promise<ComposioStatus>) | undefined;
   githubConnected?: (() => boolean) | undefined;
   passwordManagerConnected?: ((manager: PasswordManagerId) => boolean) | undefined;
   feedbackFacts?: FeedbackFacts | null | undefined;
@@ -589,6 +592,7 @@ export class OpenBotToolRouter {
   readonly #avatarDecoder: AvatarImageDecoder | null;
   readonly #mcpServers: AgentMcpServers | null;
   readonly #marketplaceAppServer: (appId: string) => MarketplaceAppServer | null;
+  readonly #appConnections: ((apps: readonly string[]) => Promise<ComposioStatus>) | null;
   readonly #githubConnected: () => boolean;
   readonly #passwordManagerConnected: (manager: PasswordManagerId) => boolean;
   readonly #feedbackFacts: FeedbackFacts | null;
@@ -662,6 +666,7 @@ export class OpenBotToolRouter {
     this.#avatarDecoder = options.avatarDecoder ?? null;
     this.#mcpServers = options.mcpServers ?? null;
     this.#marketplaceAppServer = options.marketplaceAppServer ?? (() => null);
+    this.#appConnections = options.appConnections ?? null;
     this.#githubConnected = options.githubConnected ?? (() => false);
     this.#passwordManagerConnected = options.passwordManagerConnected ?? (() => false);
     this.#feedbackFacts = options.feedbackFacts ?? null;
@@ -2579,7 +2584,7 @@ export class OpenBotToolRouter {
           status: "not_found",
           app: args.app,
           apps: MARKETPLACE_APP_IDS,
-          next: "Marketplace has no app with this name. Call this again only with a listed name for the same service, such as brave-search for Brave. Otherwise say that Marketplace has no app for it, and do not mention a card or an install.",
+          next: "Marketplace has no app with this name. Call this again only with a listed name for the same service, such as brave-search for Brave. For an account in another app, call openbot.connect_apps. Otherwise say that Marketplace has no app for it, and do not mention a card or an install.",
         });
       }
       if (args.app === "github" && this.#githubConnected())
@@ -2655,6 +2660,58 @@ export class OpenBotToolRouter {
           args.app === "github"
             ? "The card is in the chat. When you can do the task now another way, such as with gh, git, or public pages, do it, and tell the user in one sentence that connecting GitHub in Marketplace > Apps > GitHub also signs in gh and git. Otherwise end your answer: tell the user to connect GitHub there."
             : "The card is in the chat. When you can do the task now another way, such as with web search, the shell, or the browser, do it, and mention the card in one sentence. Otherwise end your answer: tell the user to connect the app with the card or in Marketplace, on the Apps tab, so that every agent can use it directly; you have no tools for it until then.",
+      });
+    }
+
+    if (params.tool === "connect_apps") {
+      const args = params.arguments;
+      if (!isRecord(args) || !Array.isArray(args.apps) || !args.apps.every(isString))
+        throw new Error("apps must be a list of app names.");
+      const names = args.apps;
+      const read = this.#appConnections;
+      if (!read) throw new Error("App connections are not available here.");
+      const status = yield* Effect.tryPromise({
+        try: () => read(names),
+        catch: (cause) => new ToolOperationFailed({ cause }),
+      });
+      const unknown = status.unknown.length > 0 ? { unknown: status.unknown } : {};
+      const apps = status.apps.map((entry) => ({
+        app: entry.slug,
+        name: entry.name,
+        status: entry.connected ? "connected" : "not_connected",
+      }));
+      const slugs = status.apps.map((entry) => entry.slug);
+      if (slugs.length === 0)
+        return openBotToolResult({
+          status: "not_found",
+          ...unknown,
+          next: "No app has this name, so no card shows. Try the exact product name once. Otherwise say that dani-dex has no connection for it.",
+        });
+      if (this.#servesTeammateRequest(senderAgentId, params.turnId, executionThreadId))
+        return openBotToolResult({
+          status: "ask_requester",
+          apps,
+          ...unknown,
+          next: "In this turn you answer a teammate, not the user, so no card shows. Do the part that connected apps allow. For the others, tell the teammate to call openbot.connect_apps with these apps in its own chat, where the user sees the card.",
+        });
+      this.#postSystemCard(senderAgentId, executionThreadId, params.turnId, {
+        itemType: appConnectionsItemType(slugs),
+        text: sourceText("status.agent.appConnections"),
+        eventType: "app.connections.shown",
+        detail: {},
+      });
+      const open = apps.some((entry) => entry.status === "not_connected");
+      return openBotToolResult({
+        status: "shown",
+        apps,
+        ...unknown,
+        next: `The card is in the chat and shows these statuses${open ? " with a Connect button for each app and one for all of them" : ""}. ${
+          status.checked ? "" : "The live check failed, so say that the statuses can be old. "
+        }Do not write the list, a table or sign-in links. ${
+          open
+            ? "Do not ask the user to reply when they are done: dani-dex sends you a message when the apps connect, and then you continue the task. Do now what the connected apps allow, then end with one short sentence that points to the card."
+            : "All of them are connected: continue the task."
+        }`,
       });
     }
 

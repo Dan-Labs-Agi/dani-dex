@@ -2078,6 +2078,7 @@ export async function createApplicationServices({
       signedIn: () => centralAuth.getState().status === "signed_in",
       create: () => hostedServers.createServerClaim().pipe(toToolOperationFailed),
     },
+    appConnections: (apps) => composioApps.status(apps),
     marketplaceAppServer: (appId) => {
       const listed = pluginCatalog.servers().filter((server) => server.slug === appId);
       const [server] = listed;

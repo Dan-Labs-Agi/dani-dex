@@ -1,0 +1,75 @@
+.app-connections-card.ui-block-card {
+  width: 100%;
+  max-width: 520px;
+}
+
+.app-connections-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.app-connections-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: var(--openbot-space-3);
+  align-items: center;
+  min-height: 52px;
+  border-top: 1px solid var(--openbot-border);
+}
+
+.app-connections-row:first-child {
+  border-top: 0;
+}
+
+.app-connections-row .app-connections-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--openbot-radius-md);
+}
+
+.app-connections-text {
+  display: grid;
+  min-width: 0;
+}
+
+.app-connections-name {
+  overflow: hidden;
+  color: var(--openbot-text-primary);
+  font-size: var(--openbot-text-md);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app-connections-status {
+  color: var(--openbot-text-secondary);
+  font-size: var(--openbot-text-sm);
+  line-height: var(--openbot-leading-sm);
+  overflow-wrap: anywhere;
+}
+
+.app-connections-actions {
+  display: inline-flex;
+  gap: var(--openbot-space-2);
+  align-items: center;
+}
+
+.app-connections-done {
+  display: inline-flex;
+  gap: var(--openbot-space-1);
+  align-items: center;
+  color: var(--openbot-success);
+  font-size: var(--openbot-text-sm);
+}
+
+.app-connections-done > svg {
+  width: 14px;
+  height: 14px;
+}
+
+.app-connections-note {
+  margin: 0;
+  color: var(--openbot-text-secondary);
+  font-size: var(--openbot-text-sm);
+}

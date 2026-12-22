@@ -56,6 +56,7 @@ export interface SkillsPort {
     | "localList"
     | "composioApps"
     | "composioConnected"
+    | "composioStatus"
     | "connectComposioApp"
     | "waitForComposioApp"
     | "pluginCatalog"

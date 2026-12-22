@@ -35,3 +35,5 @@
 - The message box shows a slash command in color.
 - A switch next to the message box sets how much an agent asks: Plan, Ask, Auto or Bypass. An agent
   also asks before it acts when your message tells it to ask first.
+- An agent shows your app connections in one card. Connect one app or all of them there. Dani Dex
+  opens each sign-in, waits for it, and tells the agent to continue.

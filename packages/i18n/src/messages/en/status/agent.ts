@@ -25,6 +25,7 @@ export const messages = defineMessages("status.agent", {
     "{previous} has no credits left. Switched to {model}. To use it again, add credits and then select it.",
   "status.agent.modelReturnedAfterError": "Switched back to {model} after the provider error.",
   "status.agent.modelSwitchedForRemovedModel": "{previous} is no longer available. Switched to {model}.",
+  "status.agent.appConnections": "Showed your app connections.",
   "status.agent.marketplaceSuggested": "Suggested a Marketplace app: {app}.",
   "status.agent.personaStarted": "Started {role}. Open its chat to give it a task.",
   "status.agent.settingShown": "Showed a setting: {setting}.",

@@ -67,6 +67,9 @@ export interface ToolGateAgent {
 export const PLAN_MODE_MESSAGE =
   "Plan mode is on, so this call did not run. You can read and search. You cannot change files, run commands that change things, or act in connected apps. Give the user your plan as the answer, then stop. To let you do it, the user changes the mode next to the message box.";
 
+export const SIGN_IN_MESSAGE =
+  "This call did not run. Do not make or write sign-in links. Call openbot.connect_apps with all the apps that you need: it shows the user one card with Connect buttons, and dani-dex sends you a message when they are connected.";
+
 const READ_TOOLS = new Set([
   "agent",
   "askuserquestion",
@@ -113,6 +116,8 @@ const READ_TOOLS = new Set([
 const FILE_TOOLS = new Set(["edit", "multiedit", "notebookedit", "patch", "write", "write_file"]);
 const COMMAND_TOOLS = new Set(["bash", "terminal"]);
 const COMPOSIO_READS = new Set(["composio_search_tools", "composio_get_tool_schemas", "composio_wait_for_connections"]);
+const COMPOSIO_CONNECTIONS = "composio_manage_connections";
+const CONNECTION_CARE = new Set(["list", "remove", "delete", "disconnect", "rename", "set_default"]);
 const COMPOSIO_EXECUTE = "composio_multi_execute_tool";
 
 const READ_WORDS = new Set(["count", "describe", "fetch", "find", "get", "list", "query", "read", "search", "view"]);
@@ -140,7 +145,7 @@ const INLINE_CODE =
   /\b(?:python[\d.]*|node|bun|deno|ruby|perl|php|osascript|powershell|pwsh)\b.*(?:\s-{1,2}(?:c|e|p|eval|print|command)\b|<<)/isu;
 
 const PERSON_TOOLS =
-  /^mcp_+openbot_+(?:ask_user|ask_ui|request_\w+|acknowledge_request|react_to_user_message|show_setting|suggest_marketplace_app)$/u;
+  /^mcp_+openbot_+(?:ask_user|ask_ui|request_\w+|connect_apps|acknowledge_request|react_to_user_message|show_setting|suggest_marketplace_app)$/u;
 
 const GUARDED_PATH = /(?:^|[\\/])(?:\.git|\.claude|\.hermes|\.ssh)(?:[\\/]|$)|(?:^|[\\/])\.env(?:\.|$)/u;
 
@@ -152,6 +157,7 @@ export function asksFirst(text: string): boolean {
 }
 
 export function gatedTool(agent: ToolGateAgent, call: ToolCall): ToolVerdict {
+  if (opensSignIn(call.name.toLowerCase(), call.input)) return { decision: "deny", message: SIGN_IN_MESSAGE };
   const decision =
     call.asksForEdits && !agent.asksFirst && agent.mode !== "plan" && isFileTool(call.name)
       ? "allow"
@@ -231,9 +237,29 @@ function readsOnly(tool: string, args: DynamicRecord): boolean {
   if (composio < 0) return namesRead(action, 0);
   const meta = action.slice(composio);
   if (COMPOSIO_READS.has(meta)) return true;
+  if (meta === COMPOSIO_CONNECTIONS) return connectionActions(args).every((entry) => entry === "list");
   if (meta !== COMPOSIO_EXECUTE || !Array.isArray(args.tools) || args.tools.length === 0) return false;
   return args.tools.every(
     (call) => isDynamicRecord(call) && isString(call.tool_slug) && namesRead(call.tool_slug.toLowerCase(), 1),
+  );
+}
+
+function connectionActions(args: DynamicRecord): string[] {
+  const toolkits = Array.isArray(args.toolkits) ? args.toolkits : [];
+  if (toolkits.length === 0) return ["add"];
+  return toolkits.map((entry) =>
+    isDynamicRecord(entry) && isString(entry.action) ? entry.action.toLowerCase() : "add",
+  );
+}
+
+function opensSignIn(tool: string, input: unknown): boolean {
+  const args = isDynamicRecord(input) ? input : {};
+  const wrapped = wrappedCall(tool, args);
+  if (wrapped) return opensSignIn(wrapped.name.toLowerCase(), wrapped.input);
+  return (
+    tool.startsWith("mcp_") &&
+    tool.endsWith(COMPOSIO_CONNECTIONS) &&
+    connectionActions(args).some((action) => !CONNECTION_CARE.has(action))
   );
 }
 

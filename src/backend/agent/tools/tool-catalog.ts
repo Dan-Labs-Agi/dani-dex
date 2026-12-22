@@ -46,6 +46,7 @@ const DIRECT_NAMES = new Set([
   "react_to_user_message",
   "request_api_key",
   "suggest_marketplace_app",
+  "connect_apps",
   "generate_image",
   "generate_video",
 ]);

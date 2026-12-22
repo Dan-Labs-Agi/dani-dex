@@ -1,9 +1,9 @@
 import { mkdirSync, mkdtempSync, realpathSync, symlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { AgentMode } from "@openbot/contracts/ipc";
+import { AGENT_MODES, type AgentMode } from "@openbot/contracts/ipc";
 import { describe, expect, it } from "vitest";
-import { asksFirst, decideTool } from "./tool-gate";
+import { asksFirst, decideTool, gatedTool, SIGN_IN_MESSAGE } from "./tool-gate";
 
 const base = realpathSync(mkdtempSync(join(tmpdir(), "tool-gate-")));
 const workspacePath = join(base, "work");
@@ -93,5 +93,21 @@ describe("tool gate", () => {
       expect(asksFirst(text)).toBe(true);
     for (const text of ["Send it to Sam now", "Ask Sam for the file", "Tell me what is first on the list"])
       expect(asksFirst(text)).toBe(false);
+  });
+
+  it("sends sign-in links to the connect card in every mode", () => {
+    const manage = "mcp__composio__COMPOSIO_MANAGE_CONNECTIONS";
+    const verdict = (mode: AgentMode, toolkits: unknown[]) =>
+      gatedTool({ mode, workspacePath: "/w", roots: ["/w"] }, { threadId: "t", name: manage, input: { toolkits } });
+    for (const mode of AGENT_MODES) {
+      expect(verdict(mode, [{ name: "linear", action: "add" }])).toEqual({
+        decision: "deny",
+        message: SIGN_IN_MESSAGE,
+      });
+      expect(verdict(mode, ["linear"]).decision).toBe("deny");
+      expect(verdict(mode, [{ name: "linear", action: "list" }]).decision).toBe("allow");
+    }
+    expect(verdict("auto", [{ name: "linear", action: "remove" }]).decision).toBe("ask");
+    expect(verdict("plan", [{ name: "linear", action: "remove" }]).decision).toBe("deny");
   });
 });

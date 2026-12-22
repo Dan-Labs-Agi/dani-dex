@@ -5,7 +5,7 @@ import type { AppLanguagePreference, SetAppLanguagePreferenceInput } from "./app
 import type { AppLogoColorPreference, SetAppLogoColorPreferenceInput } from "./app-logo-color";
 import type { BillingPortalRequest, BillingState, BillingStorageRequest } from "./billing";
 import type { BillingDetails, BillingDetailsRequest } from "./billing-details";
-import type { ComposioApp, ComposioConnectState } from "./composio-apps";
+import type { ComposioApp, ComposioConnectState, ComposioStatus } from "./composio-apps";
 import type { CreditMediaCatalog } from "./credit-media";
 import type {
   CreditActivity,
@@ -1050,6 +1050,7 @@ export const IPC_ENDPOINTS = {
     pluginCatalog: request<undefined, PluginCatalog | null>()("skills:plugin-catalog"),
     composioApps: request<undefined, ComposioApp[]>()("skills:composio-apps"),
     composioConnected: request<undefined, string[]>()("skills:composio-connected"),
+    composioStatus: request<string[], ComposioStatus>()("skills:composio-status"),
     connectComposioApp: request<string, ComposioConnectState>()("skills:composio-connect"),
     waitForComposioApp: request<string, boolean>()("skills:composio-wait"),
     listMine: request<undefined, SkillSubmission[]>()("skills:list-mine"),

@@ -186,6 +186,8 @@ function openbotGuidance(namespace: string, tool: string): string {
       return "Before you send an idea with openbot.send_feedback, or say that dani-dex cannot do something, search the settings with words: the feature can exist. Show one setting, the best fit. Follow the next field of its result.";
     case "suggest_marketplace_app":
       return "Follow the next field of its result. When no plugin applies, give the needed sign-in or Computer Use setting.";
+    case "connect_apps":
+      return "Follow the next field of its result. Put all apps of the request in one call. Never write sign-in links, never copy the statuses into a table, and never ask the user to reply when they are done. When dani-dex says that an app is connected, use its tools at once and do not check the connection again: an app that needs no account, such as Hacker News, always shows as initiated in Composio.";
     case "messaging_remember":
     case "messaging_forget_memory":
     case "messaging_history":

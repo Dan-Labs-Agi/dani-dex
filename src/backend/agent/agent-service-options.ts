@@ -1,3 +1,4 @@
+import type { ComposioStatus } from "@openbot/contracts/composio-apps";
 import type { FeedbackFacts } from "@openbot/contracts/feedback";
 import type {
   AgentAccessLevel,
@@ -92,6 +93,7 @@ export interface AgentServiceOptions {
   mcpAgentAccess?: (mcpServerId: string, agentId: string | null) => boolean;
   usageReportWorkerPath?: string | null;
   hiddenModels?: (provider: AgentProvider) => ReadonlySet<string> | undefined;
+  appConnections?: (apps: readonly string[]) => Promise<ComposioStatus>;
   marketplaceAppServer?: (appId: string) => MarketplaceAppServer | null;
   passwordManagerConnected?: (manager: PasswordManagerId) => boolean;
   feedbackFacts?: FeedbackFacts | null;

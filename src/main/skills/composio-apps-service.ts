@@ -2,6 +2,7 @@ import {
   COMPOSIO_MCP_URL,
   type ComposioApp,
   type ComposioConnectState,
+  type ComposioStatus,
   decodeComposioApps,
   decodeComposioSlugs,
 } from "@openbot/contracts/composio-apps";
@@ -38,6 +39,7 @@ export interface ComposioAppsOptions {
 export class ComposioAppsService {
   readonly #options: ComposioAppsOptions;
   readonly #waits = new Map<string, AbortController>();
+  #writing: Promise<unknown> = Promise.resolve();
   #apps: { loadedAt: number; list: ComposioApp[] } | null = null;
   #downloading: Promise<ComposioApp[]> | null = null;
 
@@ -95,6 +97,44 @@ export class ComposioAppsService {
   async connected(): Promise<string[]> {
     if (!this.#server()) return [];
     return this.#saved();
+  }
+
+  async status(wanted: readonly string[]): Promise<ComposioStatus> {
+    const list = await this.apps();
+    const found = new Map<string, ComposioApp>();
+    const unknown: string[] = [];
+    for (const text of wanted) {
+      const key = appKey(text);
+      const app = list.find((item) => item.slug === text || appKey(item.slug) === key || appKey(item.name) === key);
+      if (app) found.set(app.slug, app);
+      else unknown.push(text);
+    }
+    const slugs = [...found.keys()];
+    const server = this.#server();
+    const saved = server ? await this.#saved() : [];
+    const answer =
+      server && slugs.length > 0
+        ? await this.#options.callTool(server, "COMPOSIO_MANAGE_CONNECTIONS", {
+            toolkits: slugs.map((name) => ({ name, action: "list" })),
+          })
+        : null;
+    const live = new Map<string, boolean>();
+    if (answer && "result" in answer)
+      for (const slug of slugs) {
+        const connection = readComposioConnection(answer.result, slug);
+        if (connection) live.set(slug, connection.active);
+      }
+    if (live.size > 0) await this.#saveAll(live);
+    return {
+      signedIn: server !== undefined,
+      checked: live.size === slugs.length,
+      apps: [...found.values()].map(({ slug, name }) => ({
+        slug,
+        name,
+        connected: live.get(slug) ?? saved.includes(slug),
+      })),
+      unknown,
+    };
   }
 
   async connect(slug: string): Promise<ComposioConnectState> {
@@ -168,9 +208,23 @@ export class ComposioAppsService {
     ).catch(() => []);
   }
 
-  async #save(slug: string): Promise<void> {
-    const connected = await this.#saved();
-    if (connected.includes(slug)) return;
-    await runCauseEffect(writePreferenceFile(this.#options.path, { version: 1, connected: [...connected, slug] }));
+  #save(slug: string): Promise<void> {
+    return this.#saveAll(new Map([[slug, true]]));
   }
+
+  #saveAll(states: ReadonlyMap<string, boolean>): Promise<void> {
+    const write = this.#writing.then(async () => {
+      const before = await this.#saved();
+      const added = [...states].filter(([slug, on]) => on && !before.includes(slug)).map(([slug]) => slug);
+      const after = [...before.filter((slug) => states.get(slug) !== false), ...added];
+      if (added.length === 0 && after.length === before.length) return;
+      await runCauseEffect(writePreferenceFile(this.#options.path, { version: 1, connected: after }));
+    });
+    this.#writing = write.catch(() => undefined);
+    return write;
+  }
+}
+
+function appKey(text: string): string {
+  return text.toLowerCase().replace(/[^a-z0-9]/gu, "");
 }

@@ -144,6 +144,7 @@ export type ChatActionMarkerModel =
       agentIds: string[];
       timestamp: string;
     }
+  | { kind: "app-connections"; slugs: string[]; timestamp: string }
   | { kind: "marketplace-suggestion"; appId: string; timestamp: string }
   | { kind: "setting-link"; settingId: SettingLinkId; timestamp: string }
   | (SkillSuggestionEvent & { kind: "skill-suggestion"; timestamp: string })

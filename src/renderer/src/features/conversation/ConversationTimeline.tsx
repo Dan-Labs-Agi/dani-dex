@@ -74,6 +74,7 @@ import {
   toggleSpokenReply,
 } from "../speech/speech-replies";
 import { cycleSpeechSpeed, speechSpeed } from "../speech/speech-speed";
+import { AppConnectionsChatCard } from "./AppConnectionsChatCard";
 import { AutopilotRequestCard, autopilotRequestOf } from "./AutopilotRequestCard";
 import { groupedMessageIds } from "./agent-message-timeline";
 import { ChatVisualReply, shownVisualReply } from "./ChatVisualReply";
@@ -647,6 +648,14 @@ export function ConversationTimeline() {
   };
   const suggestionMarker = (marker: ChatActionMarkerModel) =>
     marker.kind === "marketplace-suggestion" && marketplaceSuggestionKnown(marker.appId) ? marker : undefined;
+  const appConnectionsMarker = (marker: ChatActionMarkerModel) =>
+    marker.kind === "app-connections" ? marker : undefined;
+  const continueHere = () => {
+    const agentId = props.agent?.id;
+    const serverId = props.server?.id;
+    const target = agentId && serverId ? { agentId, serverId } : undefined;
+    return (body: string) => (target ? sendCardMessage(body, target) : false);
+  };
   const skillSuggestionMarker = (marker: ChatActionMarkerModel) =>
     marker.kind === "skill-suggestion" ? marker : undefined;
   const mcpSignInConfig = (marker: ChatActionMarkerModel) =>
@@ -1085,111 +1094,130 @@ export function ConversationTimeline() {
                                     when={skillSuggestionMarker(marker())}
                                     fallback={
                                       <Show
-                                        when={suggestionMarker(marker())}
+                                        when={appConnectionsMarker(marker())}
                                         fallback={
                                           <Show
-                                            when={mcpSignInConfig(marker())}
+                                            when={suggestionMarker(marker())}
                                             fallback={
                                               <Show
-                                                when={webhookRoutineCard(message() ?? initialMessage, marker())}
+                                                when={mcpSignInConfig(marker())}
                                                 fallback={
                                                   <Show
-                                                    when={serverInstallCard(marker())}
+                                                    when={webhookRoutineCard(message() ?? initialMessage, marker())}
                                                     fallback={
                                                       <Show
-                                                        when={settingLinkMarker(marker())}
+                                                        when={serverInstallCard(marker())}
                                                         fallback={
-                                                          <ChatActionMarker
-                                                            onOpenSkill={changeMarkerActions.onOpenSkill}
-                                                            marker={marker()}
-                                                            agents={props.agents}
-                                                            announce={arrives}
-                                                            routineAvailable={routineMarkerAvailable(
-                                                              marker(),
-                                                              availableRoutineIds(),
+                                                          <Show
+                                                            when={settingLinkMarker(marker())}
+                                                            fallback={
+                                                              <ChatActionMarker
+                                                                onOpenSkill={changeMarkerActions.onOpenSkill}
+                                                                marker={marker()}
+                                                                agents={props.agents}
+                                                                announce={arrives}
+                                                                routineAvailable={routineMarkerAvailable(
+                                                                  marker(),
+                                                                  availableRoutineIds(),
+                                                                )}
+                                                                onSelectAgent={props.onSelectAgent}
+                                                                onOpenRoutine={openRoutineSettings}
+                                                                openRoutineThread={openRoutineThread}
+                                                                routineRunFailure={routineRunFailure}
+                                                                onOpenHostedSite={(url) =>
+                                                                  void openExternalMessageUrl(url)
+                                                                }
+                                                                onOpenLink={(url) => void openExternalMessageUrl(url)}
+                                                                onWithdrawFeedback={withdrawFeedback()}
+                                                                onRequestFeedbackChange={requestFeedbackChange()}
+                                                                onToggleRoutineRun={toggleRoutineRun}
+                                                                onToggleAgentMessage={toggleAgentMessage}
+                                                                agentMessageText={agentMessageText}
+                                                                instructions={changeMarkerActions.instructions}
+                                                                onOpenInstructions={
+                                                                  changeMarkerActions.onOpenInstructions
+                                                                }
+                                                                onSignInProvider={signInAction(message())}
+                                                              />
+                                                            }
+                                                          >
+                                                            {(link) => (
+                                                              <SettingLinkChatCard
+                                                                settingId={link().settingId}
+                                                                agent={
+                                                                  channel || !props.agent
+                                                                    ? null
+                                                                    : { id: props.agent.id, name: props.agent.name }
+                                                                }
+                                                                onOpenAgentSetting={openAgentSettingRow}
+                                                                appSettingOpener={props.appSettingOpener}
+                                                              />
                                                             )}
-                                                            onSelectAgent={props.onSelectAgent}
-                                                            onOpenRoutine={openRoutineSettings}
-                                                            openRoutineThread={openRoutineThread}
-                                                            routineRunFailure={routineRunFailure}
-                                                            onOpenHostedSite={(url) => void openExternalMessageUrl(url)}
-                                                            onOpenLink={(url) => void openExternalMessageUrl(url)}
-                                                            onWithdrawFeedback={withdrawFeedback()}
-                                                            onRequestFeedbackChange={requestFeedbackChange()}
-                                                            onToggleRoutineRun={toggleRoutineRun}
-                                                            onToggleAgentMessage={toggleAgentMessage}
-                                                            agentMessageText={agentMessageText}
-                                                            instructions={changeMarkerActions.instructions}
-                                                            onOpenInstructions={changeMarkerActions.onOpenInstructions}
-                                                            onSignInProvider={signInAction(message())}
-                                                          />
+                                                          </Show>
                                                         }
                                                       >
-                                                        {(link) => (
-                                                          <SettingLinkChatCard
-                                                            settingId={link().settingId}
-                                                            agent={
-                                                              channel || !props.agent
-                                                                ? null
-                                                                : { id: props.agent.id, name: props.agent.name }
-                                                            }
-                                                            onOpenAgentSetting={openAgentSettingRow}
-                                                            appSettingOpener={props.appSettingOpener}
+                                                        {(card) => (
+                                                          <ServerInstallChatCard
+                                                            messageId={message()?.id ?? initialMessage.id}
+                                                            name={card().marker.name}
+                                                            expiresAt={card().marker.expiresAt}
+                                                            watch={card().watch}
                                                           />
                                                         )}
                                                       </Show>
                                                     }
                                                   >
                                                     {(card) => (
-                                                      <ServerInstallChatCard
-                                                        messageId={message()?.id ?? initialMessage.id}
-                                                        name={card().marker.name}
-                                                        expiresAt={card().marker.expiresAt}
-                                                        watch={card().watch}
+                                                      <RoutineWebhookChatCard
+                                                        api={card().api}
+                                                        action={card().action}
+                                                        routine={card().routine}
+                                                        connected={webhookRoutines.state.connected}
+                                                        agentName={props.agent?.name}
+                                                        secret={
+                                                          webhookRoutines.state.secrets[card().routine.id] ?? null
+                                                        }
+                                                        onSecret={(secret) =>
+                                                          webhookRoutines.setSecret(card().routine.id, secret)
+                                                        }
+                                                        onOpenRoutine={openRoutineSettings}
                                                       />
                                                     )}
                                                   </Show>
                                                 }
                                               >
-                                                {(card) => (
-                                                  <RoutineWebhookChatCard
-                                                    api={card().api}
-                                                    action={card().action}
-                                                    routine={card().routine}
-                                                    connected={webhookRoutines.state.connected}
-                                                    agentName={props.agent?.name}
-                                                    secret={webhookRoutines.state.secrets[card().routine.id] ?? null}
-                                                    onSecret={(secret) =>
-                                                      webhookRoutines.setSecret(card().routine.id, secret)
+                                                {(config) => (
+                                                  <McpSignInChatCard
+                                                    config={config()}
+                                                    signedIn={props.mcpSignedIn?.(config().id) ?? false}
+                                                    onSignIn={
+                                                      props.onOpenMcpSignIn
+                                                        ? (trigger) => props.onOpenMcpSignIn?.(config().id, trigger)
+                                                        : undefined
                                                     }
-                                                    onOpenRoutine={openRoutineSettings}
+                                                    onContinue={sendCardMessage}
                                                   />
                                                 )}
                                               </Show>
                                             }
                                           >
-                                            {(config) => (
-                                              <McpSignInChatCard
-                                                config={config()}
-                                                signedIn={props.mcpSignedIn?.(config().id) ?? false}
-                                                onSignIn={
-                                                  props.onOpenMcpSignIn
-                                                    ? (trigger) => props.onOpenMcpSignIn?.(config().id, trigger)
-                                                    : undefined
-                                                }
-                                                onContinue={sendCardMessage}
+                                            {(suggestion) => (
+                                              <MarketplaceSuggestionChatCard
+                                                messageId={message()?.id ?? initialMessage.id}
+                                                appId={suggestion().appId}
+                                                connectors={props.connectors}
+                                                mcpServers={mcpServers()}
+                                                onOpenMarketplaceApp={props.onOpenMarketplaceApp}
                                               />
                                             )}
                                           </Show>
                                         }
                                       >
-                                        {(suggestion) => (
-                                          <MarketplaceSuggestionChatCard
+                                        {(connections) => (
+                                          <AppConnectionsChatCard
                                             messageId={message()?.id ?? initialMessage.id}
-                                            appId={suggestion().appId}
-                                            connectors={props.connectors}
-                                            mcpServers={mcpServers()}
-                                            onOpenMarketplaceApp={props.onOpenMarketplaceApp}
+                                            slugs={connections().slugs}
+                                            onContinue={continueHere}
                                           />
                                         )}
                                       </Show>

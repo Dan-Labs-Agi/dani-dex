@@ -1,4 +1,4 @@
-import { isDynamicRecord, isNumber, isOneOf, isString } from "./runtime-values";
+import { isBoolean, isDynamicRecord, isNumber, isOneOf, isString } from "./runtime-values";
 
 export const COMPOSIO_PLUGIN_SLUG = "composio";
 export const COMPOSIO_MCP_URL = "https://connect.composio.dev/mcp";
@@ -8,6 +8,19 @@ export interface ComposioApp {
   name: string;
   category: string;
   toolCount: number;
+}
+
+export interface ComposioAppStatus {
+  slug: string;
+  name: string;
+  connected: boolean;
+}
+
+export interface ComposioStatus {
+  signedIn: boolean;
+  checked: boolean;
+  apps: ComposioAppStatus[];
+  unknown: string[];
 }
 
 export const COMPOSIO_CONNECT_STATES = ["connected", "opened"] as const;
@@ -53,4 +66,16 @@ export function decodeComposioSlugs(value: unknown): string[] {
 export function decodeComposioConnectState(value: unknown): ComposioConnectState {
   if (!isOneOf(COMPOSIO_CONNECT_STATES, value)) throw new Error("Invalid Composio connection state.");
   return value;
+}
+
+export function decodeComposioStatus(value: unknown): ComposioStatus {
+  if (!isDynamicRecord(value) || !isBoolean(value.signedIn) || !isBoolean(value.checked) || !Array.isArray(value.apps))
+    throw new Error("Invalid Composio status.");
+  const apps = value.apps.flatMap((entry) =>
+    isDynamicRecord(entry) && isComposioSlug(entry.slug) && isString(entry.name) && isBoolean(entry.connected)
+      ? [{ slug: entry.slug, name: entry.name, connected: entry.connected }]
+      : [],
+  );
+  const unknown = Array.isArray(value.unknown) ? value.unknown.filter(isString) : [];
+  return { signedIn: value.signedIn, checked: value.checked, apps, unknown };
 }

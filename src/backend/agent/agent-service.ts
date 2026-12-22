@@ -2173,6 +2173,7 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
         (mcpServerId, agentId) => this.#mcpAgentAccess?.(mcpServerId, agentId) ?? true,
       ),
       ...(options.marketplaceAppServer === undefined ? {} : { marketplaceAppServer: options.marketplaceAppServer }),
+      ...(options.appConnections === undefined ? {} : { appConnections: options.appConnections }),
       githubConnected: () => Boolean(githubConnector?.mcpServer()),
       ...(options.passwordManagerConnected === undefined
         ? {}

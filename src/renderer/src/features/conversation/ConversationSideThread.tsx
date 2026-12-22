@@ -20,6 +20,7 @@ import { usePlatform } from "../../platform";
 import { deviceQuoteShortcut } from "../../send-shortcut-preference";
 import { remoteAgentError } from "../agents/agent-error-text";
 import { useRemoteChatContent } from "../servers/remote-chat-content";
+import { useThreadAppConnectionsCard } from "./AppConnectionsChatCard";
 import { useThreadVisualReplyCard } from "./ChatVisualReply";
 import { latestVisibleAgentMessageId } from "./conversation-read-state";
 import { conversationRuntime } from "./conversation-runtime";
@@ -180,6 +181,10 @@ export function ConversationSideThread(props: { threadId: string; resizer: JSX.E
       <TaskAnswerCard agentName={view.agent?.name ?? ""} onAnswer={() => movePanelThreadToChat(props.threadId)} />
     ) : undefined;
   const mcpSignInCard = useThreadMcpSignInCard((body) => thread()?.onSend(body, [], null) ?? Promise.resolve(false));
+  const appConnectionsCard = useThreadAppConnectionsCard(() => {
+    const send = thread()?.onSend;
+    return (body) => send?.(body, [], null) ?? false;
+  });
   const marketplaceCard = useThreadMarketplaceSuggestionCard();
   const settingLinkCard = useThreadSettingLinkCard();
   const paymentRecordCard = useThreadNearPaymentCard();
@@ -310,6 +315,7 @@ export function ConversationSideThread(props: { threadId: string; resizer: JSX.E
             messageCard={(message, quote) =>
               visualReplyCard(message, quote) ??
               mcpSignInCard(message) ??
+              appConnectionsCard(message) ??
               marketplaceCard(message) ??
               settingLinkCard(message) ??
               paymentRecordCard(message)

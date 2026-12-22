@@ -1065,6 +1065,7 @@ function markerLabel(
   )
     return sourceText(marker.text);
   if (marker.kind === "context-reset") return t("chat.marker.contextReset");
+  if (marker.kind === "app-connections") return t("chat.marker.appConnections");
   if (marker.kind === "marketplace-suggestion") return t("chat.marker.marketplaceSuggestion");
   if (marker.kind === "setting-link") return t("chat.marker.settingLink");
   if (marker.kind === "skill-suggestion") return t("chat.marker.skillSuggestion");
@@ -1144,6 +1145,7 @@ function markerAccessibleLabel(
   if (
     marker.kind === "unavailable" ||
     marker.kind === "context-reset" ||
+    marker.kind === "app-connections" ||
     marker.kind === "marketplace-suggestion" ||
     marker.kind === "setting-link" ||
     marker.kind === "mcp-sign-in" ||
