@@ -976,15 +976,21 @@ export async function startDaniHostedProxy(
           }),
       ),
     ).then(() => undefined);
-  for (const port of ports) {
-    const server = createServer(handler);
-    const listening = await new Promise<boolean>((resolve) => {
+  const listen = (server: Server, port: number) =>
+    new Promise<boolean>((resolve) => {
       server.once("error", (error) => {
         logger.warn("The hosted free chat route could not take its port.", { port, error: String(error) });
         resolve(false);
       });
       server.listen(port, "127.0.0.1", () => resolve(true));
     });
+  for (const port of ports) {
+    let server = createServer(handler);
+    let listening = await listen(server, port);
+    if (!listening && port === HOSTED_PROXY_PORT && options.port === undefined) {
+      server = createServer(handler);
+      listening = await listen(server, 0);
+    }
     if (listening) {
       const address = server.address();
       const bound = typeof address === "object" && address !== null ? address.port : port;

@@ -822,7 +822,7 @@ export async function createApplicationServices({
   // desktop tools are read per request, so both can be filled in once the account runtime exists.
   let daniRouteToken: (() => string | null) | null = null;
   let computerUseTap: CuaDriverActionTap | undefined;
-  void startDaniHostedProxy({
+  const daniRouteReady = startDaniHostedProxy({
     token: () => daniRouteToken?.() ?? null,
     desktopTools: () => computerUseTap?.tools ?? [],
   })
@@ -834,7 +834,11 @@ export async function createApplicationServices({
       const bound = new URL(proxy.baseUrl).port;
       const declared = new URL(freeRouteUrl()).port;
       if (bound !== declared) {
-        logger.error("The Dani model route bound a port the app does not declare.", { bound, declared });
+        logger.warn("Another program uses the port of the Dani model route. This app uses a free port.", {
+          bound,
+          declared,
+        });
+        process.env.OPENBOT_DANI_PROXY_URL ??= proxy.baseUrl;
       }
       teardown.push(TEARDOWN_ORDER.centralAuth, "the Dani model route", () => proxy.close());
     })
@@ -1534,6 +1538,7 @@ export async function createApplicationServices({
     runCauseEffect(customProviders.load()),
     runCauseEffect(customAgents.load()),
   ]);
+  await daniRouteReady;
   await runCauseEffect(seedFreeRouteEndpoint(customProviders)).catch((error) =>
     logger.warn("dani-dex could not seed the free route endpoint.", { error: String(error) }),
   );
