@@ -14,7 +14,11 @@ import { AGENT_HIDDEN_WORK_CAPABILITY } from "@openbot/contracts/team-protocol/c
 import { PROVIDER_ACCOUNTS_CAPABILITY } from "@openbot/contracts/team-protocol/provider-accounts-v1";
 import type { AgentProfile } from "@openbot/ui/data";
 import type { CreationPreference, DevelopmentCreation } from "@openbot/ui/features/agents/agent-creation-model";
-import { createFirstAgentDraft, type FirstAgentDraft } from "@openbot/ui/features/agents/FirstAgentSetup";
+import {
+  createAdditionalAgentDraft,
+  createFirstAgentDraft,
+  type FirstAgentDraft,
+} from "@openbot/ui/features/agents/FirstAgentSetup";
 import { createEffect, createMemo, createSignal, untrack } from "solid-js";
 import { desktopAnalytics } from "../../analytics";
 import { FALLBACK_STATUS } from "../../app-defaults";
@@ -227,7 +231,7 @@ const Agents = createSimpleContext({
     }
 
     function resetAgentSetupDraft(): void {
-      setAgentSetupDraft(createFirstAgentDraft());
+      setAgentSetupDraft(agentList().length === 0 ? createFirstAgentDraft() : createAdditionalAgentDraft());
       setAgentSetupModelTouched(false);
     }
 
