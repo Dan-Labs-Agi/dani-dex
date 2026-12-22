@@ -151,7 +151,10 @@ interface ManagedModelConfig extends HermesEndpointSettings {
   };
   readonly skills: { readonly external_dirs: readonly string[] };
   readonly display: { readonly file_mutation_verifier: false };
-  readonly auxiliary: { readonly title_generation: { readonly model_upgrade_enabled: false } };
+  readonly auxiliary: {
+    readonly background_review: { readonly enabled: false };
+    readonly title_generation: { readonly model_upgrade_enabled: false };
+  };
 }
 
 /**
@@ -185,7 +188,7 @@ function managedModelConfig(
     agent,
     skills: { external_dirs: externalSkillDirs },
     display: { file_mutation_verifier: false },
-    auxiliary: { title_generation: { model_upgrade_enabled: false } },
+    auxiliary: { background_review: { enabled: false }, title_generation: { model_upgrade_enabled: false } },
     model: {
       provider: "custom",
       base_url: route.baseUrl,
