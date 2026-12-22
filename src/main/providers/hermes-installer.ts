@@ -1,7 +1,7 @@
 import { type ChildProcess, execFile, spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import { EventEmitter } from "node:events";
-import { createWriteStream } from "node:fs";
+import { createWriteStream, mkdirSync } from "node:fs";
 import { cp, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { homedir, totalmem } from "node:os";
 import { join } from "node:path";
@@ -639,7 +639,9 @@ const runStage = Effect.fn("HermesInstaller.runStage")(function* (script: string
        * "Downloading Dani" and no process, no log line and no output survived to say where it stopped. Each
        * stage now writes its transcript beside the app's logs, so a hang names its own last step.
        */
-      const transcript = createWriteStream(join(hermesHomeDirectory(), "logs", `stage-${stage}.log`), {
+      const transcripts = join(hermesHomeDirectory(), "logs");
+      mkdirSync(transcripts, { recursive: true });
+      const transcript = createWriteStream(join(transcripts, `stage-${stage}.log`), {
         flags: "w",
       });
       transcript.on("error", () => undefined);
