@@ -455,7 +455,7 @@ export class McpGateway {
     const refusedScope = "refusedScope" in outcome ? outcome.refusedScope : undefined;
     if (refusedScope === undefined || !stored || sent.token === null) return outcome;
     yield* stored.recordScopeRefusal(config.url, sent.token, refusedScope).pipe(toMcpGatewayFailed);
-    return { error: sourceText("error.backend.mcpOAuthScopeNeeded") };
+    return { error: sourceText("error.backend.mcpOAuthScopeNeeded"), sent: false };
   });
 
   readonly signIn = Effect.fnUntraced(function* (

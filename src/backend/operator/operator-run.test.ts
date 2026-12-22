@@ -25,12 +25,12 @@ describe("operator lock", () => {
 
   it("lets only the broker tools of an ACP-renamed broker server through the hook", () => {
     const allowed = new RegExp(`^${BROKER_TOOL_PATTERN}$`, "u");
-    expect(allowed.test("mcp__editor_broker_26486d13__send_message")).toBe(true);
-    expect(allowed.test("mcp__editor_broker_26486d13__list_notes")).toBe(true);
+    expect(allowed.test("mcp__editor_broker_26486d13__use_app")).toBe(true);
+    expect(allowed.test("mcp__editor_broker_26486d13__find_tools")).toBe(true);
     for (const name of [
       "terminal",
-      "mcp__editor_broker_26486d13__send_messages",
-      "mcp__editor_openbot_26486d13__send_message",
+      "mcp__editor_broker_26486d13__use_apps",
+      "mcp__editor_openbot_26486d13__use_app",
       "mcp__editor_broker_XYZ__notify",
       "xmcp__editor_broker_26486d13__notify",
     ])
@@ -97,17 +97,8 @@ describe("operator prompt", () => {
         stopped: null,
         actionable: [1],
         open_goals: [
-          { id: 1, text: "Email me the summary.", owner_said: "Use Friday." },
+          { id: 1, text: "Email me the summary.", owner_said: "Use Friday.", done: ["DONE x"], progress: "Read 3." },
           { id: 2, text: "Ask Ravi about the venue.", waiting_on: true },
-        ],
-        accounts: [
-          { alias: "gmail-1", toolkit: "gmail", allowed_recipients: [] },
-          {
-            alias: "slack-1",
-            toolkit: "slack",
-            allowed_recipients: ["C1", "C2"],
-            recipient_names: { C1: "#dani-test" },
-          },
         ],
       },
       new Date(0),
@@ -115,8 +106,8 @@ describe("operator prompt", () => {
     expect(text).toContain("- goal_id 1: Email me the summary.");
     expect(text).toContain("The owner answered your question about it: Use Friday.");
     expect(text).not.toContain("goal_id 2: Ask Ravi");
-    expect(text).toContain("Waiting on the owner, leave alone: goal_id 2.");
-    expect(text).toContain("- gmail-1 (gmail): nobody yet");
-    expect(text).toContain("- slack-1 (slack): C1 (#dani-test), C2");
+    expect(text).toContain("* DONE x");
+    expect(text).toContain("Your saved progress: Read 3.");
+    expect(text).toContain("leave them alone: goal_id 2.");
   });
 });

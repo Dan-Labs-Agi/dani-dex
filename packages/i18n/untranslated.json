@@ -8039,6 +8039,22 @@
     "zh"
   ],
   "status.agent.mcpSignInRequested": ["de", "es", "fr", "it", "ja", "pl", "pt", "ru", "tr"],
+  "status.agent.operatorActionCount": [
+    "ar",
+    "de",
+    "es",
+    "fr",
+    "he",
+    "it",
+    "ja",
+    "ko",
+    "nl",
+    "pl",
+    "pt",
+    "ru",
+    "tr",
+    "zh"
+  ],
   "status.agent.operatorAlreadyAnswered": [
     "ar",
     "de",
@@ -8058,6 +8074,22 @@
   "status.agent.operatorAnswer": ["ar", "de", "es", "fr", "he", "it", "ja", "ko", "nl", "pl", "pt", "ru", "tr", "zh"],
   "status.agent.operatorApproval": ["ar", "de", "es", "fr", "he", "it", "ja", "ko", "nl", "pl", "pt", "ru", "tr", "zh"],
   "status.agent.operatorApproved": ["ar", "de", "es", "fr", "he", "it", "ja", "ko", "nl", "pl", "pt", "ru", "tr", "zh"],
+  "status.agent.operatorCardAction": [
+    "ar",
+    "de",
+    "es",
+    "fr",
+    "he",
+    "it",
+    "ja",
+    "ko",
+    "nl",
+    "pl",
+    "pt",
+    "ru",
+    "tr",
+    "zh"
+  ],
   "status.agent.operatorCardApproved": [
     "ar",
     "de",
@@ -8123,22 +8155,6 @@
     "zh"
   ],
   "status.agent.operatorCardSend": ["ar", "de", "es", "fr", "he", "it", "ja", "ko", "nl", "pl", "pt", "ru", "tr", "zh"],
-  "status.agent.operatorCardSubject": [
-    "ar",
-    "de",
-    "es",
-    "fr",
-    "he",
-    "it",
-    "ja",
-    "ko",
-    "nl",
-    "pl",
-    "pt",
-    "ru",
-    "tr",
-    "zh"
-  ],
   "status.agent.operatorCardTitle": [
     "ar",
     "de",
@@ -8444,7 +8460,6 @@
   ],
   "status.agent.operatorRunning": ["ar", "de", "es", "fr", "he", "it", "ja", "ko", "nl", "pl", "pt", "ru", "tr", "zh"],
   "status.agent.operatorSent": ["ar", "de", "es", "fr", "he", "it", "ja", "ko", "nl", "pl", "pt", "ru", "tr", "zh"],
-  "status.agent.operatorSentTo": ["ar", "de", "es", "fr", "he", "it", "ja", "ko", "nl", "pl", "pt", "ru", "tr", "zh"],
   "status.agent.operatorSignIn": ["ar", "de", "es", "fr", "he", "it", "ja", "ko", "nl", "pl", "pt", "ru", "tr", "zh"],
   "status.agent.operatorSpend": ["ar", "de", "es", "fr", "he", "it", "ja", "ko", "nl", "pl", "pt", "ru", "tr", "zh"],
   "status.agent.operatorStateClosed": [
@@ -8544,8 +8559,8 @@
     "zh"
   ],
   "status.agent.operatorStopped": ["ar", "de", "es", "fr", "he", "it", "ja", "ko", "nl", "pl", "pt", "ru", "tr", "zh"],
-  "status.agent.operatorSubject": ["ar", "de", "es", "fr", "he", "it", "ja", "ko", "nl", "pl", "pt", "ru", "tr", "zh"],
   "status.agent.operatorTaken": ["ar", "de", "es", "fr", "he", "it", "ja", "ko", "nl", "pl", "pt", "ru", "tr", "zh"],
+  "status.agent.operatorTheApp": ["ar", "de", "es", "fr", "he", "it", "ja", "ko", "nl", "pl", "pt", "ru", "tr", "zh"],
   "status.agent.operatorTryAgain": ["ar", "de", "es", "fr", "he", "it", "ja", "ko", "nl", "pl", "pt", "ru", "tr", "zh"],
   "status.agent.operatorUnconfirmed": [
     "ar",

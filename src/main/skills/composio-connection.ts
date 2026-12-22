@@ -6,7 +6,7 @@ export interface ComposioConnection {
   url: string | null;
 }
 
-function toolAnswer(result: unknown): DynamicRecord | null {
+export function composioAnswer(result: unknown): DynamicRecord | null {
   if (!isDynamicRecord(result)) return null;
   if (isDynamicRecord(result.structuredContent)) return result.structuredContent;
   if (!Array.isArray(result.content)) return null;
@@ -36,7 +36,7 @@ export function composioPage(value: unknown): string | null {
 }
 
 export function readComposioConnection(result: unknown, slug: string): ComposioConnection | null {
-  const answer = toolAnswer(result);
+  const answer = composioAnswer(result);
   const entry = answer ? connectionEntry(answer, slug) : null;
   if (!entry) return null;
   const status = isString(entry.status) ? entry.status.toLowerCase() : "";

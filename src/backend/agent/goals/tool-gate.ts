@@ -240,7 +240,7 @@ function readsOnly(tool: string, args: DynamicRecord): boolean {
   if (meta === COMPOSIO_CONNECTIONS) return connectionActions(args).every((entry) => entry === "list");
   if (meta !== COMPOSIO_EXECUTE || !Array.isArray(args.tools) || args.tools.length === 0) return false;
   return args.tools.every(
-    (call) => isDynamicRecord(call) && isString(call.tool_slug) && namesRead(call.tool_slug.toLowerCase(), 1),
+    (call) => isDynamicRecord(call) && isString(call.tool_slug) && appActionReads(call.tool_slug),
   );
 }
 
@@ -266,6 +266,10 @@ function opensSignIn(tool: string, input: unknown): boolean {
 function namesRead(name: string, skip: number): boolean {
   const words = name.split(/[_-]/u).slice(skip);
   return words.some((word) => READ_WORDS.has(word)) && !words.some((word) => CHANGE_WORDS.has(word));
+}
+
+export function appActionReads(tool: string): boolean {
+  return namesRead(tool.toLowerCase(), 1);
 }
 
 function appTool(tool: string): boolean {

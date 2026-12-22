@@ -32,5 +32,5 @@ export const messages = defineMessages("notification", {
   "notification.toast.region": "Notifications",
   "notification.toast.close": "Close notification",
   "notification.operatorQuestion": "Autopilot has a question for you.",
-  "notification.operatorApproval": "Autopilot waits for your approval to send a message.",
+  "notification.operatorApproval": "Autopilot waits for your approval.",
 });

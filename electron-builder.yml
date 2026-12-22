@@ -63,8 +63,8 @@ extraResources:
     to: hermes-patches
   - from: resources/hermes-prebuilt
     to: hermes-prebuilt
-  - from: resources/operator/composio-tools.json
-    to: operator/composio-tools.json
+  - from: resources/operator
+    to: operator
   - from: build/icon-production.png
     to: icons/icon-production.png
   - from: build/icon-dev.png

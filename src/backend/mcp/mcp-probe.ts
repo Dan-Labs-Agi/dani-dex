@@ -131,7 +131,10 @@ export const callMcpServerTool = Effect.fnUntraced(function* (
   args: McpToolArguments,
   tools: McpToolRuntimes,
   oauth?: Pick<McpOAuthAuthority, "accessToken">,
-): Effect.fn.Return<{ result: McpToolCallResult } | { error: string; refusedScope?: string | null }, McpShapeFailed> {
+): Effect.fn.Return<
+  { result: McpToolCallResult } | { error: string; sent: boolean; refusedScope?: string | null },
+  McpShapeFailed
+> {
   const server = yield* usableMcpServer(
     config,
     tools,
@@ -142,9 +145,9 @@ export const callMcpServerTool = Effect.fnUntraced(function* (
             .pipe(Effect.map((authorization) => ({ url: subject.url, authorization, proxied: false })))
       : undefined,
   );
-  if (server.error !== undefined) return { error: boundedError(server.error) };
+  if (server.error !== undefined) return { error: boundedError(server.error), sent: false };
   const timeoutMs = probeTimeoutMs(config);
-  const seen: { challenge: McpChallenge | null } = { challenge: null };
+  const seen: { challenge: McpChallenge | null; sent: boolean } = { challenge: null, sent: false };
   const called = yield* Effect.result(
     Effect.acquireUseRelease(
       Effect.try({
@@ -163,9 +166,13 @@ export const callMcpServerTool = Effect.fnUntraced(function* (
             orElse: () => Effect.fail(new McpProbeFailure({ cause: new McpTimeout(timeoutMs) })),
           }),
           Effect.andThen(
-            probeIo((signal) =>
-              client.callTool({ name, arguments: args }, undefined, { signal, timeout: MCP_TOOL_CALL_TIMEOUT_MS }),
-            ),
+            probeIo((signal) => {
+              seen.sent = true;
+              return client.callTool({ name, arguments: args }, undefined, {
+                signal,
+                timeout: MCP_TOOL_CALL_TIMEOUT_MS,
+              });
+            }),
           ),
         ),
       ({ client, transport }) => closeQuietlyEffect(client, transport),
@@ -175,7 +182,7 @@ export const callMcpServerTool = Effect.fnUntraced(function* (
   const described = describeMcpError(called.failure.cause, config);
   const error = boundedError(redactMcpValues(described, probeSecrets(server, null)));
   const scope = seen.challenge?.scope;
-  return scope === undefined ? { error } : { error, refusedScope: scope };
+  return scope === undefined ? { error, sent: seen.sent } : { error, sent: false, refusedScope: scope };
 });
 
 interface McpChallenge {

@@ -25,14 +25,14 @@ const APP_LIST_ATTEMPTS = 3;
 const CONNECT_WAIT_MS = 5 * 60 * 1000;
 const CONNECT_POLL_MS = 4_000;
 
-type ToolOutcome = { result: unknown } | { error: string };
+export type AppToolOutcome = { result: unknown } | { error: string; sent?: boolean };
 
 export interface ComposioAppsOptions {
   path: string;
   listPath: string;
   fetch: (url: string, init: RequestInit) => Promise<Response>;
   servers: () => readonly McpServerConfig[];
-  callTool: (config: McpServerConfig, name: string, args: McpToolArguments) => Promise<ToolOutcome>;
+  callTool: (config: McpServerConfig, name: string, args: McpToolArguments) => Promise<AppToolOutcome>;
   openExternal: (url: string) => Promise<unknown>;
 }
 
@@ -170,6 +170,27 @@ export class ComposioAppsService {
     } finally {
       if (this.#waits.get(slug) === wait) this.#waits.delete(slug);
     }
+  }
+
+  signedIn(): boolean {
+    return this.#server() !== undefined;
+  }
+
+  async call(name: string, args: McpToolArguments): Promise<AppToolOutcome | null> {
+    void this.apps().catch(() => undefined);
+    const server = this.#server();
+    return server ? this.#options.callTool(server, name, args) : null;
+  }
+
+  appName(slug: string): string {
+    const key = slug.toLowerCase();
+    const list = this.#apps?.list ?? [];
+    const app = list
+      .filter((item) => key === item.slug || key.startsWith(`${item.slug}_`))
+      .sort((left, right) => right.slug.length - left.slug.length)[0];
+    if (app) return app.name;
+    const word = key.split("_")[0] ?? "";
+    return word.charAt(0).toUpperCase() + word.slice(1);
   }
 
   close(): void {

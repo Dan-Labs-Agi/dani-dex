@@ -4,17 +4,13 @@ import { isDynamicRecord, isString } from "@openbot/contracts/runtime-values";
 
 export const OPERATOR_TASK = "owner";
 
-const APP_NAMES: Record<string, string> = { gmail: "Gmail", slack: "Slack", github: "GitHub" };
-
 type Row = Record<string, SQLOutputValue>;
 
 export interface OperatorSend {
-  account: string;
   app: string;
-  recipient: string;
-  recipientName: string;
-  subject: string;
-  body: string;
+  tool: string;
+  summary: string;
+  details: string;
 }
 
 export interface OperatorGoal {
@@ -40,28 +36,44 @@ const EMPTY_BOARD: OperatorBoard = { stopped: null, goals: [], events: [] };
 const text = (value: SQLOutputValue | undefined): string => (isString(value) ? value : "");
 const number = (value: SQLOutputValue | undefined): number => (typeof value === "number" ? value : Number(value ?? 0));
 
-const NO_SEND: OperatorSend = { account: "", app: "", recipient: "", recipientName: "", subject: "", body: "" };
+export type AppName = (tool: string) => string;
 
-function sendArgs(
-  args: SQLOutputValue | undefined,
-  app: (account: string) => string,
-  recipientName: (recipient: string) => string,
-): OperatorSend {
-  try {
-    const parsed = isString(args) ? JSON.parse(args) : null;
-    if (!isDynamicRecord(parsed)) return NO_SEND;
-    const field = (name: string) => (isString(parsed[name]) ? parsed[name] : "");
+function readableDetails(value: unknown): string {
+  if (isString(value)) return value;
+  if (!isDynamicRecord(value)) return JSON.stringify(value);
+  return Object.entries(value)
+    .filter(([, entry]) => entry !== null && entry !== "")
+    .map(([name, entry]) => {
+      const shown = isString(entry) ? entry : JSON.stringify(entry);
+      return `${name.replaceAll("_", " ")}:${shown.includes("\n") ? "\n" : " "}${shown}`;
+    })
+    .sort((left, right) => left.length - right.length)
+    .join("\n");
+}
+
+function actionOf(args: SQLOutputValue | undefined, appName: AppName): OperatorSend {
+  const parsed = (() => {
+    try {
+      return isString(args) ? JSON.parse(args) : null;
+    } catch {
+      return null;
+    }
+  })();
+  if (!isDynamicRecord(parsed)) return { app: "", tool: "", summary: "", details: "" };
+  const field = (name: string) => (isString(parsed[name]) ? parsed[name] : "");
+  if (isDynamicRecord(parsed.arguments))
     return {
-      account: field("account"),
-      app: app(field("account")),
-      recipient: field("recipient"),
-      recipientName: recipientName(field("recipient")),
-      subject: field("subject"),
-      body: field("body"),
+      app: appName(field("tool")),
+      tool: field("tool"),
+      summary: field("summary"),
+      details: readableDetails(parsed.arguments),
     };
-  } catch {
-    return NO_SEND;
-  }
+  return {
+    app: appName(field("account")),
+    tool: "",
+    summary: field("recipient"),
+    details: [field("subject"), field("body")].filter(Boolean).join("\n\n"),
+  };
 }
 
 function goalAnswer(evidence: SQLOutputValue | undefined): string {
@@ -73,7 +85,12 @@ function goalAnswer(evidence: SQLOutputValue | undefined): string {
   }
 }
 
-export function readOperatorBoard(db: string, goalIds: readonly number[], nowSeconds: number): OperatorBoard {
+export function readOperatorBoard(
+  db: string,
+  goalIds: readonly number[],
+  nowSeconds: number,
+  appName: AppName,
+): OperatorBoard {
   if (!existsSync(db)) return EMPTY_BOARD;
   const connection = new DatabaseSync(db, { readOnly: true, timeout: 2_000 });
   try {
@@ -84,25 +101,13 @@ export function readOperatorBoard(db: string, goalIds: readonly number[], nowSec
     )[0];
     if (goalIds.length === 0) return { ...EMPTY_BOARD, stopped: stopped ? text(stopped.reason) : null };
     const ids = goalIds.map(() => "?").join(", ");
-    const toolkits = new Map<string, string>();
-    for (const row of all("SELECT alias, id, toolkit FROM account")) {
-      const name = APP_NAMES[text(row.toolkit)] ?? text(row.toolkit);
-      toolkits.set(`alias:${text(row.alias)}`, name);
-      toolkits.set(`id:${text(row.id)}`, name);
-    }
-    const byAlias = (alias: string) => toolkits.get(`alias:${alias}`) ?? alias;
-    const names = new Map<string, string>();
-    if (all("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'recipient_name'").length > 0)
-      for (const row of all("SELECT recipient, name FROM recipient_name"))
-        names.set(text(row.recipient).toLowerCase(), text(row.name));
-    const recipientName = (recipient: string) => names.get(recipient.toLowerCase()) ?? "";
     const goals = all(
       `SELECT id, text, status, evidence FROM goal WHERE task_id = ? AND id IN (${ids}) ORDER BY id`,
       OPERATOR_TASK,
       ...goalIds,
     );
     const sent: OperatorEvent[] = all(
-      `SELECT effect_id, goal_id, args, account_id FROM effect
+      `SELECT effect_id, goal_id, args FROM effect
        WHERE task_id = ? AND state = 'verified' AND goal_id IN (${ids}) ORDER BY updated_at`,
       OPERATOR_TASK,
       ...goalIds,
@@ -110,7 +115,7 @@ export function readOperatorBoard(db: string, goalIds: readonly number[], nowSec
       key: `${number(row.goal_id)}/sent:${text(row.effect_id)}`,
       kind: "sent",
       goalId: number(row.goal_id),
-      send: sendArgs(row.args, (alias) => toolkits.get(`id:${text(row.account_id)}`) ?? byAlias(alias), recipientName),
+      send: actionOf(row.args, appName),
     }));
     const questions: OperatorEvent[] = all(
       `SELECT n.id, n.goal_id, n.text FROM notification n JOIN goal g ON g.id = n.goal_id
@@ -136,7 +141,7 @@ export function readOperatorBoard(db: string, goalIds: readonly number[], nowSec
       kind: "approval",
       goalId: number(row.goal_id),
       id: number(row.id),
-      send: sendArgs(row.args, byAlias, recipientName),
+      send: actionOf(row.args, appName),
     }));
     const finished: OperatorEvent[] = goals
       .filter((row) => text(row.status) !== "open")
@@ -159,7 +164,6 @@ export function readOperatorBoard(db: string, goalIds: readonly number[], nowSec
 }
 
 export interface OperatorSendOutcome {
-  app: string;
   approval: string;
   approvalWhy: string;
   effect: string | null;
@@ -172,15 +176,13 @@ export function readSendOutcome(db: string, approvalId: number): OperatorSendOut
   try {
     const row: Row | undefined = connection
       .prepare(
-        `SELECT a.status, a.why, e.state, e.why AS effect_why, coalesce(ac.toolkit, '') AS toolkit FROM approval a
+        `SELECT a.status, a.why, e.state, e.why AS effect_why FROM approval a
          LEFT JOIN effect e ON e.approval_id = a.id
-         LEFT JOIN account ac ON ac.alias = json_extract(a.args, '$.account')
          WHERE a.id = ? ORDER BY e.updated_at DESC LIMIT 1`,
       )
       .get(approvalId);
     if (!row) return null;
     return {
-      app: APP_NAMES[text(row.toolkit)] ?? text(row.toolkit),
       approval: text(row.status),
       approvalWhy: text(row.why),
       effect: isString(row.state) ? row.state : null,

@@ -219,14 +219,14 @@ export const messages = defineMessages("status.agent", {
   "status.agent.operatorCauseBusy": "The AI service is busy at the moment.",
   "status.agent.operatorCauseNetwork": "The connection to the AI service was lost.",
   "status.agent.operatorCauseOther": "Details: {detail}",
-  "status.agent.operatorCardTitle": "Send this message to {recipient} on {app}?",
-  "status.agent.operatorCardSubject": "Subject",
-  "status.agent.operatorCardSend": "Send",
-  "status.agent.operatorCardCancel": "Don't send",
-  "status.agent.operatorCardApproved": "You approved this message.",
-  "status.agent.operatorCardCancelled": "Not sent.",
+  "status.agent.operatorCardTitle": "Allow this in {app}? {action}",
+  "status.agent.operatorCardAction": "Action",
+  "status.agent.operatorCardSend": "Allow",
+  "status.agent.operatorCardCancel": "Don't allow",
+  "status.agent.operatorCardApproved": "You allowed this.",
+  "status.agent.operatorCardCancelled": "Not done.",
   "status.agent.operatorDeclined":
-    'What should change in the message for job #{id}? Reply here, for example "make it shorter". To end the job, type /autopilot stop {id}.',
+    'What should change for job #{id}? Reply here, for example "make it shorter". To end the job, type /autopilot stop {id}.',
   "status.agent.operatorCardClosed": "This request is closed.",
   "status.agent.operatorCheckFailed": "The last check did not work. {reason}",
   "status.agent.operatorFailing":
@@ -241,7 +241,7 @@ export const messages = defineMessages("status.agent", {
   "status.agent.operatorStateWaiting": "waiting for you",
   "status.agent.operatorStateDone": "done",
   "status.agent.operatorStateClosed": "closed",
-  "status.agent.operatorSentTo": "sent on {app} to {recipient}",
+  "status.agent.operatorActionCount": "actions done: {count}",
   "status.agent.operatorSpend": "Spend: {today} today of {capDay}, {total} in total of {capTotal}.",
   "status.agent.operatorStopped":
     "Autopilot stopped itself to be safe. Your jobs are kept. To start it again, type /autopilot reset.\n\nDetails: {reason}",
@@ -250,28 +250,28 @@ export const messages = defineMessages("status.agent", {
   "status.agent.operatorNoJob": "There is no open job #{id} from this chat.",
   "status.agent.operatorStopWhich":
     "To stop one job, type /autopilot stop and its number, for example /autopilot stop 12.",
-  "status.agent.operatorSent": "Sent on {app} to {recipient}.",
+  "status.agent.operatorSent": "Done in {app}: {action}.",
   "status.agent.operatorQuestion":
     "Autopilot asks about job #{id}:\n\n{question}\n\nReply here to answer. If you write about something else first, start your answer with `answer #{id}`.",
   "status.agent.operatorApproval":
-    "Autopilot wants to send this message on {app} to {recipient} (job #{id}, account {account}):\n\n{message}\n\nReply `yes #{id}` to send it or `no #{id}` to cancel.",
+    "Autopilot asks to do this in {app} for job #{id}: {action}.\n\n{details}\n\nReply `yes #{id}` to allow it or `no #{id}` to stop it.",
   "status.agent.operatorGoalDone": "Autopilot finished job #{id}: {text}.",
   "status.agent.operatorAnswer": "Autopilot finished job #{id}. Here is the answer:\n\n{answer}",
   "status.agent.operatorGoalClosed": "Autopilot job #{id} is closed: {text}.",
-  "status.agent.operatorApproved": "Approved. Autopilot sends the message for job #{id} on {app} to {recipient} now.",
-  "status.agent.operatorDenied": "Not sent to {recipient} (job #{id}).",
+  "status.agent.operatorApproved": "Allowed. Autopilot does it now for job #{id}.",
+  "status.agent.operatorDenied": "Not done (job #{id}).",
   "status.agent.operatorReplied": "Autopilot has your answer for job #{id}. It continues now.",
-  "status.agent.operatorNotSent": "Not sent: {reason}",
+  "status.agent.operatorNotSent": "Not done: {reason}",
   "status.agent.operatorUnconfirmed":
-    "Autopilot cannot confirm that it sent the message for job #{id}. Look in {app} before you try again.",
-  "status.agent.operatorSubject": "Subject: {subject}",
+    "Autopilot cannot confirm that the action for job #{id} happened. Look in {app} before you try again.",
   "status.agent.operatorSignIn": "Sign in to Dani to use Autopilot.",
   "status.agent.operatorResetDone": "Autopilot is reset and starts again now.",
   "status.agent.operatorResetFirst": "Type /autopilot first to see why Autopilot stopped. Then type /autopilot reset.",
   "status.agent.operatorNotStopped": "Autopilot is not stopped.",
   "status.agent.operatorRunning": "Autopilot is checking its jobs now. Try again when the check ends.",
   "status.agent.operatorAlreadyAnswered": "Job #{id} already has your answer.",
-  "status.agent.operatorNeedsComposio": "Autopilot is not set up on this computer: the Composio key is missing.",
+  "status.agent.operatorNeedsComposio":
+    "Autopilot works in your own apps. Open Apps, connect one app, then type /autopilot again.",
   "status.agent.operatorNeedsAnthropic":
     "Autopilot needs an Anthropic API key. Open Settings, Local server settings, Providers, then Claude. Download Claude if the page asks, then add your key.",
   "status.agent.operatorNeedsHermes":
@@ -279,5 +279,6 @@ export const messages = defineMessages("status.agent", {
   "status.agent.operatorNotInstalled": "Autopilot is not part of this build.",
   "status.agent.operatorStateLost":
     "Autopilot's records were damaged and were moved aside. Restart Dani to use Autopilot again.",
+  "status.agent.operatorTheApp": "the app",
   "status.agent.operatorTryAgain": "Autopilot could not do this now. Try again in a few minutes.",
 });

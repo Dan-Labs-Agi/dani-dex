@@ -84,18 +84,16 @@ describe("the approval card", () => {
     goalId: 5,
     id: 9,
     send: {
-      account: "slack",
       app: "Slack",
-      recipient: "C1",
-      recipientName: "#dani-test",
-      subject: "",
-      body: "Line one\n```\n[link](https://example.test)",
+      tool: "SLACK_SEND_MESSAGE",
+      summary: "Post the report in #dani-test",
+      details: "Line one\n```\n[link](https://example.test)",
     },
   } as const;
 
-  it("shows the exact body, and its buttons answer only that job", () => {
+  it("shows the exact details, and its buttons answer only that job", () => {
     const block = operatorApprovalBlock(event);
-    expect(block?.spec).toMatchObject({ type: "confirm", preview: event.send.body });
+    expect(block?.spec).toMatchObject({ type: "confirm", preview: event.send.details });
     expect(block?.spec.title).toContain("#dani-test");
     expect(autopilotRequestReply(block?.blockId ?? "", "yes")).toBe("yes #5");
     expect(autopilotRequestReply(block?.blockId ?? "", "no")).toBe("no #5");
@@ -104,12 +102,12 @@ describe("the approval card", () => {
     expect(autopilotRequestReply("some-agent-block", "yes")).toBeNull();
   });
 
-  it("keeps the body inside its fence in the text for clients without the card", () => {
-    expect(operatorEventText(event)).toContain(`\`\`\`\`message\n${event.send.body}\n\`\`\`\``);
+  it("keeps the details inside its fence in the text for clients without the card", () => {
+    expect(operatorEventText(event)).toContain(`\`\`\`\`details\n${event.send.details}\n\`\`\`\``);
   });
 
-  it("leaves a body that is too long for the card to the text", () => {
-    expect(operatorApprovalBlock({ ...event, send: { ...event.send, body: "a".repeat(9_000) } })).toBeNull();
+  it("leaves details that are too long for the card to the text", () => {
+    expect(operatorApprovalBlock({ ...event, send: { ...event.send, details: "a".repeat(9_000) } })).toBeNull();
   });
 });
 

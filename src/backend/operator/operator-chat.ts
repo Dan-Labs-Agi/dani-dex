@@ -11,7 +11,7 @@ import {
   UI_BLOCK_VERSION,
 } from "@openbot/contracts/ui-blocks";
 import { sourceText } from "@openbot/i18n/source";
-import type { OperatorBoard, OperatorEvent, OperatorGoal, OperatorSend } from "./operator-board";
+import type { OperatorBoard, OperatorEvent, OperatorGoal } from "./operator-board";
 
 export interface OperatorChatOrigin {
   agentId: string;
@@ -152,24 +152,11 @@ function longestTicks(value: string): number {
 
 function messageBlock(value: string): string {
   const fence = "`".repeat(Math.max(3, longestTicks(value) + 1));
-  return `${fence}message\n${value}\n${fence}`;
-}
-
-function inlineCode(value: string): string {
-  const fence = "`".repeat(longestTicks(value) + 1);
-  return `${fence} ${value.replace(/\s+/gu, " ")} ${fence}`;
+  return `${fence}details\n${value}\n${fence}`;
 }
 
 function oneLine(value: string): string {
   return value.replace(/\s+/gu, " ").trim().replace(/\.+$/u, "");
-}
-
-export function recipientText(send: Pick<OperatorSend, "recipient" | "recipientName">): string {
-  return inlineCode(send.recipientName || send.recipient);
-}
-
-function sentTo(send: OperatorSend): string {
-  return sourceText("status.agent.operatorSentTo", { app: send.app, recipient: recipientText(send) });
 }
 
 export function operatorEventText(event: OperatorEvent): string {
@@ -177,24 +164,20 @@ export function operatorEventText(event: OperatorEvent): string {
     case "sent":
       return sourceText("status.agent.operatorSent", {
         app: event.send.app,
-        recipient: recipientText(event.send),
+        action: oneLine(event.send.summary),
       });
     case "question":
       if (event.text === OWNER_DECLINED) return sourceText("status.agent.operatorDeclined", { id: event.goalId });
-      return sourceText("status.agent.operatorQuestion", { id: event.goalId, question: messageBlock(event.text) });
+      return sourceText("status.agent.operatorQuestion", { id: event.goalId, question: event.text });
     case "approval":
       return sourceText("status.agent.operatorApproval", {
         id: event.goalId,
-        account: inlineCode(event.send.account),
-        app: inlineCode(event.send.app),
-        recipient: recipientText(event.send),
-        message: event.send.subject
-          ? `${sourceText("status.agent.operatorSubject", { subject: inlineCode(event.send.subject) })}\n\n${messageBlock(event.send.body)}`
-          : messageBlock(event.send.body),
+        app: event.send.app,
+        action: oneLine(event.send.summary),
+        details: messageBlock(event.send.details),
       });
     case "finished":
-      if (event.answer)
-        return sourceText("status.agent.operatorAnswer", { id: event.goalId, answer: messageBlock(event.answer) });
+      if (event.answer) return sourceText("status.agent.operatorAnswer", { id: event.goalId, answer: event.answer });
       return sourceText(event.status === "done" ? "status.agent.operatorGoalDone" : "status.agent.operatorGoalClosed", {
         id: event.goalId,
         text: oneLine(event.text),
@@ -202,13 +185,21 @@ export function operatorEventText(event: OperatorEvent): string {
   }
 }
 
+function actionName(tool: string): string {
+  const words = tool
+    .slice(tool.indexOf("_") + 1)
+    .toLowerCase()
+    .replaceAll("_", " ");
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
 export function operatorApprovalBlock(event: OperatorEvent): ConversationUiBlock | null {
   if (event.kind !== "approval") return null;
   const { send } = event;
-  if (send.body.length > UI_BLOCK_LIMITS.preview) return null;
+  if (send.details.length > UI_BLOCK_LIMITS.preview) return null;
   const title = sourceText("status.agent.operatorCardTitle", {
     app: send.app,
-    recipient: send.recipientName || send.recipient,
+    action: oneLine(send.summary),
   });
   return normalizeConversationUiBlock({
     version: UI_BLOCK_VERSION,
@@ -216,10 +207,10 @@ export function operatorApprovalBlock(event: OperatorEvent): ConversationUiBlock
     spec: {
       type: "confirm",
       title: title.slice(0, UI_BLOCK_LIMITS.title),
-      ...(send.subject
-        ? { fields: [{ label: sourceText("status.agent.operatorCardSubject"), value: send.subject }] }
+      ...(send.tool
+        ? { fields: [{ label: sourceText("status.agent.operatorCardAction"), value: actionName(send.tool) }] }
         : {}),
-      preview: send.body,
+      preview: send.details,
       actions: [
         { id: AUTOPILOT_SEND_ACTION, label: sourceText("status.agent.operatorCardSend"), style: "primary" },
         { id: AUTOPILOT_CANCEL_ACTION, label: sourceText("status.agent.operatorCardCancel"), style: "ghost" },
@@ -239,8 +230,8 @@ function goalLine(goal: OperatorGoal, events: readonly OperatorEvent[]): string 
         : own.some((event) => event.kind === "question" || event.kind === "approval")
           ? sourceText("status.agent.operatorStateWaiting")
           : sourceText("status.agent.operatorStateOpen");
-  const sent = own.flatMap((event) => (event.kind === "sent" ? [sentTo(event.send)] : []));
-  return `- #${goal.id} ${oneLine(goal.text)}: ${[state, ...sent].join(", ")}`;
+  const count = own.filter((event) => event.kind === "sent").length;
+  return `- #${goal.id} ${oneLine(goal.text)}: ${state}${count > 0 ? `, ${sourceText("status.agent.operatorActionCount", { count })}` : ""}`;
 }
 
 const money = (usd: number) => `$${usd.toFixed(2)}`;

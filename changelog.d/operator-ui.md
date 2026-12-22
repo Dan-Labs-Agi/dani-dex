@@ -7,6 +7,9 @@
 - The first setup asks what you want help with and starts the crew for it. It can also open the
   import of what ChatGPT, Claude, Grok Bot or Instinct knows about you.
 - Type `/` at the start of a message to an agent on this computer to choose `/goal`.
+- Type `/autopilot` and a job. Autopilot does the job in the background with any app that you
+  connected on the Apps page. It keeps its progress when the app or the computer stops. The mode of
+  the agent (Plan, Ask, Auto or Bypass) decides what waits for you.
 
 ### Changed
 

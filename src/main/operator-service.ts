@@ -1,5 +1,5 @@
 import { execFile } from "node:child_process";
-import { chmodSync, copyFileSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, statSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, renameSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import {
   AUTOPILOT_CANCEL_ACTION,
@@ -7,6 +7,7 @@ import {
   type AutopilotCommand,
   parseAutopilotCommand,
 } from "@openbot/contracts/agent-autopilot-command";
+import type { AgentMode } from "@openbot/contracts/ipc";
 import { isDynamicRecord, isString } from "@openbot/contracts/runtime-values";
 import type { ConversationUiBlock, UiBlockState } from "@openbot/contracts/ui-blocks";
 import { sourceText } from "@openbot/i18n/source";
@@ -33,7 +34,6 @@ import {
   operatorEventText,
   operatorGoalsText,
   operatorListens,
-  recipientText,
   scrubPaths,
   takeOperatorAnswer,
 } from "../backend/operator/operator-chat";
@@ -43,8 +43,10 @@ import {
   OPERATOR_CAPS,
   type OperatorRunResult,
   operatorPaths,
+  RUN_LIMIT_REACHED,
   runOperatorOnce,
 } from "../backend/operator/operator-run";
+import { OperatorApps, type OperatorAppsOptions } from "./operator-apps";
 import { PreferenceStore } from "./preference-file";
 
 const logger = createOpenBotLogger("operator");
@@ -63,7 +65,6 @@ const HERMES_RECHECK_MS = 60_000;
 const OFFLINE_QUICK_RETRIES = 10;
 const FAILURES_BEFORE_NOTE = 2;
 const KEEP_FINISHED_MS = 7 * 24 * 60 * 60_000;
-const TOOLS_FILE = "composio-tools.json";
 
 const CAUSE_TEXT = {
   authentication: "status.agent.operatorCauseKey",
@@ -83,6 +84,12 @@ export interface OperatorServiceOptions {
   readonly resourcesPath: string | null;
   readonly hermes: () => Promise<string | null>;
   readonly appModelKey: () => string | null;
+  readonly apps: {
+    readonly signedIn: () => boolean;
+    readonly call: OperatorAppsOptions["call"];
+    readonly appName: (tool: string) => string;
+  };
+  readonly mode: (agentId: string) => AgentMode;
   readonly post: (origin: OperatorChatOrigin, text: string, card?: ConversationUiBlock | null) => OperatorPost | null;
   readonly settleCard: (origin: OperatorChatOrigin, messageId: string, state: UiBlockState) => void;
   readonly notify: (notice: OperatorNotice) => void;
@@ -104,14 +111,6 @@ interface ChatState {
 }
 
 const EMPTY_BOARD: OperatorBoard = { stopped: null, goals: [], events: [] };
-
-function fileHasContent(path: string): boolean {
-  try {
-    return statSync(path).size > 0;
-  } catch {
-    return false;
-  }
-}
 
 function brokerText(text: string): string {
   return text.startsWith("-") ? ` ${text}` : text;
@@ -209,9 +208,7 @@ export async function startOperatorService(options: OperatorServiceOptions): Pro
   const root = join(options.userData, "operator");
   const paths = operatorPaths(root);
   const keysDir = join(options.userData, "operator-keys");
-  const composioKey = join(keysDir, "composio.key");
-  const toolsFile = join(keysDir, TOOLS_FILE);
-  const packaged = (name: string) => packagedOperatorFile(options.resourcesPath, name);
+  const appsLink = join(keysDir, "apps.json");
   const broker = operatorBroker(options.resourcesPath, env);
   const minutes = Math.max(
     MINIMUM_INTERVAL_MINUTES,
@@ -246,25 +243,11 @@ export async function startOperatorService(options: OperatorServiceOptions): Pro
   let offlineRetries = 0;
   let failures = 0;
   let toldProblem: string | null = null;
-  let accountsSynced: Promise<boolean> | null = null;
   const abort = new AbortController();
 
   const hold = (on: boolean) => options.keepAwake(on && !abort.signal.aborted);
 
   const updateState = (change: (state: ChatState) => ChatState) => Effect.runPromise(chatState.update(change));
-
-  function ensureToolsFile(): void {
-    const source = env.DANI_OPERATOR_COMPOSIO_TOOLS || packaged(TOOLS_FILE);
-    if (!source || !existsSync(source)) return;
-    try {
-      if (existsSync(toolsFile) && readFileSync(toolsFile).equals(readFileSync(source))) return;
-      mkdirSync(keysDir, { recursive: true, mode: 0o700 });
-      copyFileSync(source, toolsFile);
-      chmodSync(toolsFile, 0o600);
-    } catch {
-      logger.warn("Operator could not copy the Composio tool list.");
-    }
-  }
 
   async function hermes(): Promise<string | null> {
     if (hermesFound && (hermesFound.path || Date.now() - hermesFound.at < HERMES_RECHECK_MS)) return hermesFound.path;
@@ -277,14 +260,12 @@ export async function startOperatorService(options: OperatorServiceOptions): Pro
     if (!broker || !existsSync(broker)) return sourceText("status.agent.operatorNotInstalled");
     if (!hermesFound?.path) return sourceText("status.agent.operatorNeedsHermes");
     if (!options.appModelKey()) return sourceText("status.agent.operatorNeedsAnthropic");
-    if (!fileHasContent(composioKey)) return sourceText("status.agent.operatorNeedsComposio");
-    ensureToolsFile();
-    return existsSync(toolsFile) ? null : sourceText("status.agent.operatorNotInstalled");
+    return options.apps.signedIn() ? null : sourceText("status.agent.operatorNeedsComposio");
   }
 
   function readBoard(goalIds: readonly number[]): OperatorBoard | null {
     try {
-      return readOperatorBoard(paths.db, goalIds, Math.floor(Date.now() / 1000));
+      return readOperatorBoard(paths.db, goalIds, Math.floor(Date.now() / 1000), options.apps.appName);
     } catch {
       logger.warn("Operator board is unreadable.");
       return null;
@@ -457,7 +438,10 @@ export async function startOperatorService(options: OperatorServiceOptions): Pro
     );
     for (const item of state.pending) {
       if (!keep(item)) closeCard(item);
-      const text = keep(item) || item.kind !== "approval" ? null : settledText(item, readOutcome(item.id));
+      const text =
+        keep(item) || item.kind !== "approval"
+          ? null
+          : settledText(item, readOutcome(item.id), sourceText("status.agent.operatorTheApp"));
       if (text) postToGoal(item.goalId, text);
     }
     if (posted.length === 0 && finished.length === 0 && gone.size === 0 && state.pending.every(keep)) return;
@@ -478,14 +462,6 @@ export async function startOperatorService(options: OperatorServiceOptions): Pro
     return reporting;
   }
 
-  async function syncAccounts(): Promise<void> {
-    accountsSynced ??= slowBroker("account-sync", ["--composio-key", composioKey]).then(
-      () => true,
-      () => false,
-    );
-    if (!(await accountsSynced)) accountsSynced = null;
-  }
-
   function postToOpenChats(text: string): void {
     const { origins } = chatState.get();
     const told = new Set<string>();
@@ -502,7 +478,8 @@ export async function startOperatorService(options: OperatorServiceOptions): Pro
     const other = () => sourceText("status.agent.operatorCauseOther", { detail: scrub(result.detail) });
     if (result.status !== "ran") return other();
     if (result.cause && hasCauseText(result.cause)) return sourceText(CAUSE_TEXT[result.cause]);
-    if (!/^stop (?:end_turn|max_turn_requests)$/u.test(result.detail)) return other();
+    if (result.detail !== RUN_LIMIT_REACHED && !/^stop (?:end_turn|max_turn_requests)$/u.test(result.detail))
+      return other();
     return result.usd > 0 ? null : sourceText("status.agent.operatorNoModelAnswer");
   }
 
@@ -520,6 +497,7 @@ export async function startOperatorService(options: OperatorServiceOptions): Pro
       failures = 0;
       if (toldProblem !== null) postToOpenChats(sourceText("status.agent.operatorWorksAgain"));
       toldProblem = null;
+      if (result.status === "ran" && result.detail !== "stop end_turn") runSoon(NEW_WORK_DELAY_MS);
       return;
     }
     failures += 1;
@@ -541,13 +519,12 @@ export async function startOperatorService(options: OperatorServiceOptions): Pro
     const hermesPath = await hermes();
     const key = options.appModelKey();
     if (missing() !== null || !hermesPath || !broker || !key) return;
-    await syncAccounts();
     const result = await runOperatorOnce({
       root,
       hermes: hermesPath,
       broker,
       modelKey: key,
-      composioKeyFile: composioKey,
+      appsLink,
       signal: abort.signal,
       log: (line) => logger.info(scrub(line)),
     });
@@ -700,12 +677,11 @@ export async function startOperatorService(options: OperatorServiceOptions): Pro
     }
   }
 
-  function settledText(prompt: OperatorPrompt, outcome: OperatorSendOutcome | null): string | null {
+  function settledText(prompt: OperatorPrompt, outcome: OperatorSendOutcome | null, app: string): string | null {
     if (!outcome || outcome.effect === "verified") return null;
     if (outcome.effect === "failed")
       return sourceText("status.agent.operatorNotSent", { reason: scrub(outcome.effectWhy || outcome.approvalWhy) });
-    if (outcome.effect !== null)
-      return sourceText("status.agent.operatorUnconfirmed", { id: prompt.goalId, app: outcome.app });
+    if (outcome.effect !== null) return sourceText("status.agent.operatorUnconfirmed", { id: prompt.goalId, app });
     if (outcome.approval === "denied" || outcome.approval === "stale")
       return sourceText("status.agent.operatorNotSent", { reason: scrub(outcome.approvalWhy || outcome.approval) });
     return null;
@@ -728,14 +704,12 @@ export async function startOperatorService(options: OperatorServiceOptions): Pro
     return {
       retry: false,
       text:
-        settledText(prompt, outcome) ??
-        sourceText("status.agent.operatorUnconfirmed", { id: prompt.goalId, app: outcome?.app || app }),
+        settledText(prompt, outcome, app) ?? sourceText("status.agent.operatorUnconfirmed", { id: prompt.goalId, app }),
     };
   }
 
   function approveInBackground(prompt: OperatorPrompt, app: string): void {
-    ensureToolsFile();
-    void slowBroker("approve", [String(prompt.id), "--composio-key", composioKey])
+    void slowBroker("approve", [String(prompt.id), "--apps", appsLink])
       .then(
         (output) => /==> #\d+: (.*)/u.exec(output)?.[1]?.trim() ?? "",
         () => null,
@@ -753,28 +727,22 @@ export async function startOperatorService(options: OperatorServiceOptions): Pro
         }
         if (text) postToGoal(prompt.goalId, text);
         await dropPending(prompt);
+        runSoon(NEW_WORK_DELAY_MS);
       })
       .finally(() => void report());
   }
 
   async function answer({ prompt, action, text }: OperatorAnswer): Promise<string> {
-    const send = (() => {
-      const event = board([prompt.goalId]).events.find((candidate) => candidate.key === prompt.key);
-      return event?.kind === "approval" ? event.send : null;
-    })();
-    const target = {
-      id: prompt.goalId,
-      app: send?.app ?? "",
-      recipient: recipientText(send ?? { recipient: "", recipientName: "" }),
-    };
+    const event = board([prompt.goalId]).events.find((candidate) => candidate.key === prompt.key);
+    const app = event?.kind === "approval" ? event.send.app : sourceText("status.agent.operatorTheApp");
     if (action === "approve") {
       settleCard(prompt, {
         status: "answered",
         response: { actionId: AUTOPILOT_SEND_ACTION },
         outcome: sourceText("status.agent.operatorCardApproved"),
       });
-      approveInBackground(prompt, target.app);
-      return sourceText("status.agent.operatorApproved", target);
+      approveInBackground(prompt, app);
+      return sourceText("status.agent.operatorApproved", { id: prompt.goalId });
     }
     try {
       if (action === "answer") await callBroker("reply", [String(prompt.id), brokerText(text)]);
@@ -794,7 +762,7 @@ export async function startOperatorService(options: OperatorServiceOptions): Pro
     setTimeout(() => void report(), REPORT_AFTER_ANSWER_MS).unref();
     return action === "answer"
       ? sourceText("status.agent.operatorReplied", { id: prompt.goalId })
-      : sourceText("status.agent.operatorDenied", target);
+      : sourceText("status.agent.operatorDenied", { id: prompt.goalId });
   }
 
   const turn = (run: () => Promise<string>) => () =>
@@ -803,13 +771,23 @@ export async function startOperatorService(options: OperatorServiceOptions): Pro
       return sourceText("status.agent.operatorTryAgain");
     });
 
+  const apps = new OperatorApps({
+    call: options.apps.call,
+    mode: (goalId) => {
+      const origin = chatState.get().origins[String(goalId)];
+      return origin ? options.mode(origin.agentId) : "ask";
+    },
+  });
+  await apps.listen(appsLink).catch((error: unknown) => {
+    logger.error("Autopilot could not open its link to the apps.", { error: scrub(String(error)) });
+  });
+
   timer = setInterval(runNow, minutes * 60_000);
   void hermes();
   startup = setTimeout(() => {
     startup = null;
     void report();
     if (missing() !== null) return;
-    void syncAccounts();
     if (Object.keys(chatState.get().origins).length > 0) runSoon(NEW_WORK_DELAY_MS);
   }, STARTUP_REPORT_DELAY_MS);
   startup.unref();
@@ -845,6 +823,7 @@ export async function startOperatorService(options: OperatorServiceOptions): Pro
       options.keepAwake(false);
       const settled = Promise.allSettled([current, reporting, ...inflight]);
       await Promise.race([settled, new Promise((resolve) => setTimeout(resolve, STOP_BUDGET_MS).unref())]);
+      apps.close();
     },
   };
 }

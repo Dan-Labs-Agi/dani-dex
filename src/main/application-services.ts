@@ -1990,6 +1990,15 @@ export async function createApplicationServices({
   });
   let hostedStorageGb: number | null = null;
   let operatorBlocker: number | null = null;
+  const composioApps = new ComposioAppsService({
+    path: join(app.getPath("userData"), "openbot-composio-apps-v1.json"),
+    listPath: join(app.getPath("userData"), "openbot-composio-list-v1.json"),
+    fetch: (url, init) => net.fetch(url, init),
+    servers: () => service.listMcpServers(),
+    callTool: (config, name, args) => runCauseEffect(service.callMcpTool(config, name, args)),
+    openExternal: (url) => openLink(url),
+  });
+  teardown.push(TEARDOWN_ORDER.pluginCatalog, "the Composio connection waits", () => composioApps.close());
   const operator = await startOperatorService({
     userData: app.getPath("userData"),
     resourcesPath: app.isPackaged ? process.resourcesPath : null,
@@ -2005,6 +2014,12 @@ export async function createApplicationServices({
         return null;
       }
     },
+    apps: {
+      signedIn: () => composioApps.signedIn(),
+      call: (name, args) => composioApps.call(name, args),
+      appName: (tool) => composioApps.appName(tool),
+    },
+    mode: (agentId) => approvalAutomation.mode(agentId),
     post: (origin, text, card) => service.postOperatorNote(origin, text, card),
     settleCard: (origin, messageId, state) => service.settleOperatorCard(origin, messageId, state),
     notify: forwardOperatorNotice,
@@ -4441,15 +4456,6 @@ export async function createApplicationServices({
   teardown.push(TEARDOWN_ORDER.hostUpdateCoordinator, "the host update coordinator", () =>
     Effect.runPromise(hostUpdateCoordinator.stop()),
   );
-  const composioApps = new ComposioAppsService({
-    path: join(app.getPath("userData"), "openbot-composio-apps-v1.json"),
-    listPath: join(app.getPath("userData"), "openbot-composio-list-v1.json"),
-    fetch: (url, init) => net.fetch(url, init),
-    servers: () => service.listMcpServers(),
-    callTool: (config, name, args) => runCauseEffect(service.callMcpTool(config, name, args)),
-    openExternal: (url) => openLink(url),
-  });
-  teardown.push(TEARDOWN_ORDER.pluginCatalog, "the Composio connection waits", () => composioApps.close());
   return {
     service,
     pluginCatalog,
