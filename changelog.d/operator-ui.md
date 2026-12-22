@@ -30,3 +30,6 @@
 - Some gaps, text sizes and colors that used an undefined design token are correct again, most of
   all on the first screen after sign-in.
 - Search shows Ctrl and not the Mac command key on Windows and Linux.
+- The model picker shows the Claude and ChatGPT models again. An agent can use the Claude account of this computer.
+- The Apps page shows your connected apps at the top.
+- The message box shows a slash command in color.
