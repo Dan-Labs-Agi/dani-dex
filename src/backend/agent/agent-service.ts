@@ -3801,8 +3801,7 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
         avatarHue: null,
         provider: model.provider,
         model: model.id,
-        initialMessage:
-          "Introduce yourself in one sentence and ask for the user's first brief. Do not start external work.",
+        initialMessage: "Introduce yourself in one sentence, then ask what I need. Do not start any work yet.",
       },
       (agent) =>
         preparePersonaWorkspace(agent.workspacePath, persona).pipe(
