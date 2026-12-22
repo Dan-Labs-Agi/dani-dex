@@ -1,8 +1,8 @@
 diff --git a/agent/agent_runtime_helpers.py b/agent/agent_runtime_helpers.py
-index ed6d1da90a..319b6aa3f0 100644
+index ed6d1da90a..3ff9627a1d 100644
 --- a/agent/agent_runtime_helpers.py
 +++ b/agent/agent_runtime_helpers.py
-@@ -3357,6 +3357,96 @@ def trailing_continue_intent(text: str) -> bool:
+@@ -3357,6 +3357,106 @@ def trailing_continue_intent(text: str) -> bool:
      return bool(_TRAILING_CONTINUE_INTENT_RE.search(t[-160:]))
  
  
@@ -36,6 +36,13 @@ index ed6d1da90a..319b6aa3f0 100644
 +    r"generate|refactor|debug|deploy|migrate|document|table|report|revenue|invoice)\b",
 +    re.IGNORECASE)
 +
++_WRITING_REQUEST_RE = re.compile(
++    r"\b(?:write|draft|make|create|generate|plan)\b[^.!?\n]{0,60}\b(?:poem|haiku|limerick|joke|riddle|story|slogan|"
++    r"tagline|headline|caption|tweet|sentence|paragraph|toast|greeting|email|message|reply)s?\b", re.IGNORECASE)
++_WORK_TARGET_RE = re.compile(
++    r"[/\\~]|\.[a-z0-9]{2,4}\b|https?:|\b(?:files?|folder|directory|inbox|calendar|attach(?:ment)?|send|post|save|"
++    r"publish|schedule)\b", re.IGNORECASE)
++
 +
 +def looks_like_action_preamble(text: str) -> bool:
 +    """Whether a short reply opens with an acknowledgement and describes work in progress."""
@@ -59,7 +66,7 @@ index ed6d1da90a..319b6aa3f0 100644
 +    for marker in _CURRENT_MESSAGE_MARKERS:
 +        if marker in t:
 +            t = t.rsplit(marker, 1)[-1]
-+    t = re.sub(r"<openbot-[a-z0-9_-]+>.*?</openbot-[a-z0-9_-]+>", " ", t, flags=re.S | re.I)
++    t = re.sub(r"<(openbot[-_][a-z0-9_-]+)>.*?</\1>", " ", t, flags=re.S | re.I)
 +    t = re.sub(r"<[a-z0-9_]+_instructions>.*?</[a-z0-9_]+_instructions>", " ", t, flags=re.S | re.I)
 +    t = re.sub(r"<<BLOCK>>.*?(?=<<BLOCK>>|$)", " ", t, flags=re.S)
 +    return t
@@ -77,7 +84,10 @@ index ed6d1da90a..319b6aa3f0 100644
 +            if isinstance(part, dict) and isinstance(part.get("text"), str):
 +                parts.append(part["text"])
 +        text = " ".join(parts)
-+    return bool(_WORK_REQUEST_RE.search(person_text(text)))
++    asked = person_text(text)
++    if _WRITING_REQUEST_RE.search(asked) and not _WORK_TARGET_RE.search(asked):
++        return False
++    return bool(_WORK_REQUEST_RE.search(asked))
 +
 +
 +def reads_as_answer_or_refusal_or_question(text: str) -> bool:
@@ -201,10 +211,10 @@ index 39d1e735ad..6d646b8060 100644
          })
 diff --git a/tests/test_zero_tool_continuation.py b/tests/test_zero_tool_continuation.py
 new file mode 100644
-index 0000000000..5743d1e28c
+index 0000000000..3d638ea897
 --- /dev/null
 +++ b/tests/test_zero_tool_continuation.py
-@@ -0,0 +1,81 @@
+@@ -0,0 +1,97 @@
 +"""Regressions for text-only turn continuation (stall guard + zero-tool continuation).
 +
 +Both directions matter: a work request that only promises must continue into the work, and a plain
@@ -271,6 +281,22 @@ index 0000000000..5743d1e28c
 +    assert not prompt_requests_work(wrapped)
 +    assert person_text(wrapped).strip() == "What is 2+2?"
 +    assert prompt_requests_work(wrapped.replace("What is 2+2?", "Plan our launch week."))
++
++
++def test_gate_reads_past_the_memory_and_teammate_blocks():
++    wrapped = ("<openbot-developer-instructions>Plan.</openbot-developer-instructions>\n"
++               "<openbot_saved_memories>\nsearch and update <agent_memories>[]</agent_memories>\n"
++               "</openbot_saved_memories>\n<openbot_section_teammates>\nEarlier list.\n"
++               "</openbot_section_teammates>\nHi! What can you do for me?")
++    assert person_text(wrapped).strip() == "Hi! What can you do for me?"
++    assert not prompt_requests_work(wrapped)
++
++
++def test_short_writing_finishes_first_time():
++    assert not prompt_requests_work("Write a two-line poem about rain.")
++    assert not prompt_requests_work("Draft a polite email that asks my landlord for the deposit.")
++    assert prompt_requests_work("Write a two-line poem about rain and save it as rain.txt.")
++    assert prompt_requests_work("Draft an email to my landlord and send it.")
 +
 +
 +def test_gate_reads_the_persons_text_not_the_wrapper():
