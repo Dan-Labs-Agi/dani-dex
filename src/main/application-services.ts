@@ -1,7 +1,7 @@
 import { execFile } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { EventEmitter } from "node:events";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { readdir, readFile, rm } from "node:fs/promises";
 import { homedir, hostname, tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -787,6 +787,17 @@ function computerUseCapability(state: ComputerUseState): CapabilityState {
   return "unavailable";
 }
 
+const DANI_ROUTE_PORT_FILE = "openbot-dani-route-port-v1.txt";
+
+function readDaniRoutePort(path: string): number | undefined {
+  try {
+    const port = Number(readFileSync(path, "utf8"));
+    return Number.isInteger(port) && port > 1023 && port < 65_536 ? port : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 export async function createApplicationServices({
   mainWindow,
   windows,
@@ -822,7 +833,9 @@ export async function createApplicationServices({
   // desktop tools are read per request, so both can be filled in once the account runtime exists.
   let daniRouteToken: (() => string | null) | null = null;
   let computerUseTap: CuaDriverActionTap | undefined;
+  const daniRoutePortPath = join(app.getPath("userData"), DANI_ROUTE_PORT_FILE);
   const daniRouteReady = startDaniHostedProxy({
+    savedPort: readDaniRoutePort(daniRoutePortPath),
     token: () => daniRouteToken?.() ?? null,
     desktopTools: () => computerUseTap?.tools ?? [],
   })
@@ -834,10 +847,8 @@ export async function createApplicationServices({
       const bound = new URL(proxy.baseUrl).port;
       const declared = new URL(freeRouteUrl()).port;
       if (bound !== declared) {
-        logger.warn("Another program uses the port of the Dani model route. This app uses a free port.", {
-          bound,
-          declared,
-        });
+        logger.info("This profile has its own port for the Dani model route.", { bound, declared });
+        writeFileSync(daniRoutePortPath, bound, { mode: 0o600 });
         process.env.OPENBOT_DANI_PROXY_URL ??= proxy.baseUrl;
       }
       teardown.push(TEARDOWN_ORDER.centralAuth, "the Dani model route", () => proxy.close());

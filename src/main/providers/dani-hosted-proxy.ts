@@ -755,7 +755,7 @@ function readBody(request: import("node:http").IncomingMessage): Promise<string>
  * OpenAI `tool_calls` message its harness is waiting for.
  */
 export async function startDaniHostedProxy(
-  options: HostedFreeChatOptions & { readonly port?: number },
+  options: HostedFreeChatOptions & { readonly port?: number; readonly savedPort?: number | undefined },
 ): Promise<DaniHostedProxy | null> {
   let restUntil = 0;
   const handler = (request: import("node:http").IncomingMessage, response: import("node:http").ServerResponse) => {
@@ -965,7 +965,12 @@ export async function startDaniHostedProxy(
       });
     })();
   };
-  const ports = options.port !== undefined ? [options.port] : [HOSTED_PROXY_PORT, ...LEGACY_PROXY_PORTS];
+  const ports =
+    options.port !== undefined
+      ? [options.port]
+      : options.savedPort !== undefined
+        ? [options.savedPort]
+        : [HOSTED_PROXY_PORT, ...LEGACY_PROXY_PORTS];
   const servers: Server[] = [];
   const closeAll = () =>
     Promise.all(
@@ -987,7 +992,7 @@ export async function startDaniHostedProxy(
   for (const port of ports) {
     let server = createServer(handler);
     let listening = await listen(server, port);
-    if (!listening && port === HOSTED_PROXY_PORT && options.port === undefined) {
+    if (!listening && port === ports[0] && options.port === undefined) {
       server = createServer(handler);
       listening = await listen(server, 0);
     }
