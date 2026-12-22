@@ -1,6 +1,6 @@
 import { spawn } from "node:child_process";
 import { constants, existsSync } from "node:fs";
-import { access, lstat, mkdtemp, readdir, readFile, rm } from "node:fs/promises";
+import { access, cp, lstat, mkdtemp, readdir, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
@@ -70,7 +70,7 @@ await Promise.all([
   access(asarPath),
   access(resolve(resourcesPath, "managed-skills")),
   access(resolve(resourcesPath, "licenses/Electron-LICENSE")),
-  access(resolve(resourcesPath, "licenses/LICENSES.chromium.html")),
+  access(resolve(appPath, "LICENSES.chromium.html")),
   access(resolve(resourcesPath, "licenses/sherpa-onnx-LICENSE")),
   access(resolve(resourcesPath, "licenses/onnxruntime-LICENSE")),
   ...voiceRuntimeLibraries.map((name) => access(resolve(voiceRuntimePath, name))),
@@ -209,7 +209,7 @@ for (const [fuse, expected] of expectedFuses) {
   }
 }
 
-await verifyLaunch(executablePath);
+await verifyLaunchOutsideRepository();
 
 logger.info(`Verified ${appPath}`);
 logger.info(
@@ -261,6 +261,16 @@ async function readAsarFile(archive: string, name: string): Promise<string> {
   }
   const start = 8 + headerSize + Number(entry.offset);
   return buffer.toString("utf8", start, start + entry.size);
+}
+
+async function verifyLaunchOutsideRepository(): Promise<void> {
+  const copiedAppPath = await mkdtemp(join(tmpdir(), "openbot-package-copy-"));
+  try {
+    await cp(appPath, copiedAppPath, { recursive: true, verbatimSymlinks: true });
+    await verifyLaunch(resolve(copiedAppPath, "openbot"));
+  } finally {
+    await rm(copiedAppPath, { recursive: true, force: true, maxRetries: 5, retryDelay: 300 });
+  }
 }
 
 async function verifyLaunch(executable: string): Promise<void> {
