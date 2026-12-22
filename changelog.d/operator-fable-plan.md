@@ -1,0 +1,23 @@
+### Added
+
+- A script checks different wordings of one instruction with the free Dani models. It keeps a new wording only when the score is clearly better, writes each try to a record, and can go back. It has a limit for calls and for time.
+- `docs/end-to-end-checklist.md` lists how to test each main feature on a packaged build.
+
+### Changed
+
+- The free Dani model gets more of the chat, and always your last message.
+- Dani uses fewer model requests for each turn. It does not make a separate title request, and its tools and skills are listed one time.
+- When the free models reach their limit, Dani tells you in seconds and shows one message, not two.
+- The app shows its name as Dani Dex in all texts.
+- A starter crew says a short hello and asks one question.
+
+### Fixed
+
+- The first reply of Chief no longer shows three times on a new profile.
+- A crew result no longer shows two times in the channel.
+- An agent says its own name and role when you ask who it is.
+- The check at the end of a goal has no tools, so it cannot change your files.
+- A second new agent no longer starts with the name and face of the Chief of Staff.
+- A click on the sign-in code starts at the first empty box.
+- The desktop recording bar no longer covers the chat list.
+- An agent can use a tool when the model writes the tool name with a dot.
