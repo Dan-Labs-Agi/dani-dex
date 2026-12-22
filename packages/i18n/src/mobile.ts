@@ -6,6 +6,7 @@ import { mobileCatalog } from "./mobile-catalogs";
 export { APP_LANGUAGES, type AppLanguage, DEFAULT_APP_LANGUAGE, isAppLanguage } from "@openbot/contracts/app-language";
 export { type AppFormat, createFormat } from "./format";
 export { formatLocale, localeDirection, resolveLocale, TRANSLATED_LOCALES, type TranslatedLocale } from "./locale";
+export { loadMobileLocale } from "./mobile-catalogs";
 export { localizeSourceText, sourceText } from "./source-text";
 export type { AppMobileMessages };
 
@@ -20,12 +21,13 @@ const translators = new Map<TranslatedLocale, MobileTranslate>();
 export function mobileTranslateFor(locale: TranslatedLocale): MobileTranslate {
   const cached = translators.get(locale);
   if (cached) return cached;
+  const translation = mobileCatalog(locale);
   const translate = createTranslate({
     source: enMobile,
-    translation: mobileCatalog(locale),
-    locale,
+    translation,
+    locale: translation ? locale : "en",
     sourceLocale: "en",
   });
-  translators.set(locale, translate);
+  if (translation) translators.set(locale, translate);
   return translate;
 }
