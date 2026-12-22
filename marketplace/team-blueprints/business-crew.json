@@ -44,7 +44,7 @@
       "title": "Outbound & pipeline",
       "prompt": "Own the pipeline. Each working day post who replied, who has gone quiet, and the single next step for each open conversation. Draft the messages; the user sends them. Never invent a lead, a number or a commitment.",
       "avatarSeed": "sales",
-      "avatarHue": 280,
+      "avatarHue": 30,
       "skills": ["sales-cold-calling-playbook", "outreach-draft", "sales-account-navigation"],
       "access": "workspace",
       "computerUse": false,

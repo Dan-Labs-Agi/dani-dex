@@ -73,7 +73,7 @@ export const STARTER_TEAMS: readonly TeamTemplate[] = [
         title: "Outbound & pipeline",
         job: "Researches leads, drafts tailored outreach, and keeps follow-ups and deals moving.",
         avatarSeed: "writer",
-        avatarHue: 280,
+        avatarHue: 30,
       },
       {
         name: "Ops",
@@ -140,7 +140,7 @@ export const STARTER_TEAMS: readonly TeamTemplate[] = [
         title: "Brief writer",
         job: "Turns checked facts into a short brief with the sources and open questions.",
         avatarSeed: "writer",
-        avatarHue: 280,
+        avatarHue: 30,
       },
     ],
   },
