@@ -845,9 +845,12 @@ export async function startOperatorService(options: OperatorServiceOptions): Pro
         if (!operatorListens({ role, replyTo })) return null;
         const command = parseAutopilotCommand(text);
         if (command) {
-          const absent = missing() ?? (role === "signed-out" ? sourceText("status.agent.operatorSignIn") : null);
-          if (absent !== null) return async () => absent;
-          return turn(async () => withIntro(origin, await autopilotCommand(origin, command)));
+          return turn(async () => {
+            if (!hermesFound?.path) hermesFound = null;
+            await hermes();
+            const absent = missing() ?? (role === "signed-out" ? sourceText("status.agent.operatorSignIn") : null);
+            return absent ?? withIntro(origin, await autopilotCommand(origin, command));
+          });
         }
         if (role === "signed-out" || chatState.get().pending.length === 0 || missing() !== null) return null;
         const taken = takeOperatorAnswer(text, chatPrompts(origin), latest, answered);
