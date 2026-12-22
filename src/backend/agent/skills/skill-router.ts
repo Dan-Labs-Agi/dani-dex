@@ -254,5 +254,5 @@ export function routedSkillLine(candidate: RouterCandidate): string {
     return `Skill router: use the "${slug}" skill for this request (matched: ${matched}). Read its SKILL.md first, then answer the user's request directly without acknowledging this note.`;
   }
   const file = /SKILL\.md$/i.test(location) ? location : `${location.replace(/[\\/]+$/, "")}/SKILL.md`;
-  return `Skill router: use the "${slug}" skill for this request (matched: ${matched}). Read ${file} with the file-read tool first. Do not use skill_view for it; the harness does not index this folder. Answer the user's request directly without acknowledging this note.`;
+  return `Skill router: use the "${slug}" skill for this request (matched: ${matched}). Load it with skill_view when your skill list has it, else read ${file} with the file-read tool. Then answer the user's request directly without acknowledging this note.`;
 }

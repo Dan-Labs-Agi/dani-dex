@@ -97,13 +97,12 @@ describe("skill router on the launch catalog", () => {
     expect(routedSkillLine(chosen)).toContain('"recurring-charges"');
   });
 
-  it("points the harness at the SKILL.md on disk instead of its own skill index", () => {
+  it("names the SKILL.md on disk for a harness that does not list the skill", () => {
     const withPath = buildRouterIndex([{ ...skillForPath, location: "~/.agents/skills/bug-triage/" }]);
     const chosen = routeSkill(withPath, "triage this bug report", { threshold: 0.5 }).chosen;
     if (!chosen) throw new Error("Expected an installed bug triage skill");
     const line = routedSkillLine(chosen);
     expect(line).toContain("~/.agents/skills/bug-triage/SKILL.md");
-    expect(line).toContain("Do not use skill_view");
   });
 
   it("stems plain word forms the same way", () => {
