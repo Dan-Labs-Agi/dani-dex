@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { isAbsolute } from "node:path";
+import { mkdir, rename, writeFile } from "node:fs/promises";
+import { isAbsolute, join } from "node:path";
 import type {
   McpServerConfig,
   McpSignInAppInput,
@@ -18,7 +19,7 @@ import { matchingSourceKeys, sourceText, sourceTextValues } from "@openbot/i18n/
 import { type Logger, redactSecrets, toLogValue } from "@openbot/logging";
 import { Effect, Exit, Result, Schema, Scope } from "effect";
 import { causeHelpers } from "../../effect-boundary";
-import type { McpOperationError } from "../../mcp/mcp-effects";
+import { type McpOperationError, mcpCall } from "../../mcp/mcp-effects";
 import { McpHandoffLog } from "../../mcp/mcp-handoff-log";
 import {
   type McpOAuthAuthority,
@@ -56,6 +57,7 @@ import type { AgentProvider } from "../../providers/agent-client";
 import type { ProviderClientContext } from "../../providers/provider-drivers";
 import { providerLabel } from "../conversation/thread-items";
 import type { RuntimeRefreshTiming } from "../conversation/thread-lifecycle";
+import { hermesGateAnswer, TOOL_GATE_CONFIG_FILE, type ToolGate, toolGateCurlConfig } from "../goals/tool-gate";
 
 const SIGN_IN_FAILURE_CHECK_MS = 5_000;
 
@@ -91,6 +93,7 @@ export interface McpGatewayOptions {
   computerUseMcpServer: () => McpServerConfig | null;
   githubConnector?: GitHubConnectorSource | null;
   agents?: () => ReadonlyArray<{ id: string; name: string }>;
+  toolGate?: ToolGate;
   logger: Logger;
   hooks: McpGatewayHooks;
 }
@@ -123,7 +126,9 @@ export class McpGateway {
     this.#hooks = options.hooks;
     const oauth = this.#oauth;
     const agents = options.agents;
+    const { toolGate } = options;
     this.#proxy = new McpOAuthProxy({
+      ...(toolGate ? { toolGate: (payload: unknown) => hermesGateAnswer(toolGate, payload) } : {}),
       settings: credentials.mcpOAuthProxySettings ?? null,
       target: (route) => this.#proxyTarget(route),
       refresh: (url, rejected) => (oauth ? oauth.refreshAccessToken(url, rejected) : Effect.succeed(null)),
@@ -140,6 +145,16 @@ export class McpGateway {
         : {}),
     });
   }
+
+  readonly writeToolGateConfig = Effect.fnUntraced(function* (this: McpGateway, directory: string) {
+    const route = yield* this.#proxy.toolGateRoute().pipe(toMcpGatewayFailed);
+    const path = join(directory, TOOL_GATE_CONFIG_FILE);
+    yield* mcpCall(async () => {
+      await mkdir(directory, { recursive: true, mode: 0o700 });
+      await writeFile(`${path}.tmp`, toolGateCurlConfig(route), { mode: 0o600 });
+      await rename(`${path}.tmp`, path);
+    }).pipe(toMcpGatewayFailed);
+  });
 
   handoffLog(): McpHandoffLog {
     return this.#handoff;

@@ -5,6 +5,8 @@ import { supportedAttachmentExtensions } from "@openbot/contracts/attachment-fil
 import {
   type AccountUsageLimit,
   type AgentWait,
+  agentModes,
+  agentModeUpdate,
   CUSTOM_PROVIDER_DEFAULT_INPUTS,
   CUSTOM_PROVIDER_INPUT_KINDS,
   type CustomProviderModel,
@@ -35,6 +37,7 @@ import { ComposerAddMenu } from "@openbot/ui/features/conversation/ComposerAddMe
 import { ComposerAttachmentRow } from "@openbot/ui/features/conversation/ComposerAttachmentRow";
 import { ComposerEditor } from "@openbot/ui/features/conversation/ComposerEditor";
 import { ComposerErrorBanner } from "@openbot/ui/features/conversation/ComposerErrorBanner";
+import { ComposerModeMenu } from "@openbot/ui/features/conversation/ComposerModeMenu";
 import {
   ComposerNotice,
   ComposerSignInNotice,
@@ -979,6 +982,20 @@ export function ConversationComposer() {
               newChat={agentReady() ? newChatMenuItem() : undefined}
             />
             <div class="composer-primary-actions">
+              <Show when={props.onUpdateAgentPermissions && props.agentMode}>
+                {(mode) => (
+                  <ComposerModeMenu
+                    mode={mode()}
+                    modes={agentModes(
+                      props.agent && isKnownAgentProvider(props.agent.provider) ? props.agent.provider : undefined,
+                    )}
+                    onChange={async (next) => {
+                      const agent = props.agent;
+                      if (agent) await props.onUpdateAgentPermissions?.(agentModeUpdate(agent.id, next));
+                    }}
+                  />
+                )}
+              </Show>
               <Show when={contextUsageView(context())}>
                 {(usage) => (
                   <ContextUsageMeter newChat={newChat()} compact={props.onCompactAgentContext} usage={usage()} />

@@ -1,8 +1,11 @@
 import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
 import {
+  type AgentMode,
   type ApprovalAutomationPreference,
   agentAutoApprovalEnabled,
+  agentMode,
   DEFAULT_APPROVAL_AUTOMATION_PREFERENCE,
+  heldAgentMode,
   isApprovalAutomationPreference,
 } from "@openbot/contracts/ipc";
 import { isBoolean, isDynamicRecord, isString } from "@openbot/contracts/runtime-values";
@@ -40,7 +43,11 @@ export const readApprovalAutomation = Effect.fn("ApprovalAutomation.read")(funct
   const parsed = loaded.success;
   if (!isDynamicRecord(parsed)) return DENY_ALL;
   if (parsed.version === 3 && isApprovalAutomationPreference(parsed)) {
-    return { defaultAutoApprove: parsed.defaultAutoApprove, autoApproveOverrides: parsed.autoApproveOverrides };
+    return {
+      defaultAutoApprove: parsed.defaultAutoApprove,
+      autoApproveOverrides: parsed.autoApproveOverrides,
+      ...(parsed.modes ? { modes: parsed.modes } : {}),
+    };
   }
   if (parsed.version === 2 && isBoolean(parsed.turbo) && isApprovalAutomationPreference(parsed)) {
     if (parsed.turbo) return TURBO_ON;
@@ -71,6 +78,7 @@ const writeApprovalAutomation = Effect.fn("ApprovalAutomation.write")(function* 
 export interface AgentApprovalGrant {
   agentId: string;
   autoApprove: boolean;
+  mode?: AgentMode;
 }
 
 export interface ApprovalAutomationOptions {
@@ -100,6 +108,7 @@ export class ApprovalAutomation {
       autoApproveOverrides: Object.fromEntries(
         Object.entries(this.#preference.autoApproveOverrides).filter(([id]) => known.has(id)),
       ),
+      modes: Object.fromEntries(Object.entries(this.#preference.modes ?? {}).filter(([id]) => known.has(id))),
     };
   }
 
@@ -109,6 +118,11 @@ export class ApprovalAutomation {
       new Set(this.#knownAgentIds()).has(agentId) &&
       agentAutoApprovalEnabled(this.#preference, agentId)
     );
+  }
+
+  mode(agentId: string): AgentMode {
+    const mode = agentMode(this.#preference, agentId);
+    return mode === "bypass" && !this.autoApproves(agentId) ? "ask" : mode;
   }
 
   subscribe(listener: (preference: ApprovalAutomationPreference) => void): () => void {
@@ -163,10 +177,17 @@ export class ApprovalAutomation {
   #next(input: AgentApprovalGrant): ApprovalAutomationPreference {
     const known = new Set(this.#knownAgentIds());
     const overrides = new Map(Object.entries(this.#preference.autoApproveOverrides).filter(([id]) => known.has(id)));
-    if (known.has(input.agentId)) overrides.set(input.agentId, input.autoApprove);
+    const modes = new Map(Object.entries(this.#preference.modes ?? {}).filter(([id]) => known.has(id)));
+    modes.delete(input.agentId);
+    const held = heldAgentMode(input.mode);
+    if (known.has(input.agentId)) {
+      overrides.set(input.agentId, input.autoApprove && held === null);
+      if (held) modes.set(input.agentId, held);
+    }
     return {
       defaultAutoApprove: this.#preference.defaultAutoApprove,
       autoApproveOverrides: Object.fromEntries(overrides),
+      modes: Object.fromEntries(modes),
     };
   }
 }

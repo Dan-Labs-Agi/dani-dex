@@ -19,6 +19,7 @@ import type {
   AgentEvent,
   AgentMemory,
   AgentMemorySelectionState,
+  AgentMode,
   AgentModelId,
   AgentModelOption,
   AgentPendingRuntime,
@@ -316,12 +317,21 @@ import {
   parseGoalCommand,
   readAgentGoal,
 } from "./goals/agent-goal";
+import type { ApprovalAutomationPolicy } from "./goals/approval-automation";
 import { PlanContinuation } from "./goals/plan-continuation";
+import {
+  asksFirst,
+  gatedTool,
+  type ToolCall,
+  type ToolGateAgent,
+  type ToolVerdict,
+  writesInside,
+} from "./goals/tool-gate";
 import { HostedSiteCoordinator } from "./hosting/hosted-site-coordinator";
 import { ContextCompaction, compactsOnRequest } from "./instructions/context-compaction";
 import type { SectionTeammates } from "./instructions/developer-instructions";
 import { InstructionsChanges } from "./instructions/instructions-changes";
-import { confinedWritesAllowed, effectiveAgentFolders } from "./instructions/workspace-sandbox";
+import { confinedWritesAllowed, effectiveAgentFolders, workspaceWritableRoots } from "./instructions/workspace-sandbox";
 import { AttachmentGateway } from "./media/attachment-gateway";
 import { ImageGenRuntime } from "./media/image-gen-runtime";
 import {
@@ -499,6 +509,8 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
   readonly #channelRequestReturns: ChannelRequestReturns;
   readonly routineRecords: RoutineRecords;
   readonly #mcp: McpGateway;
+  readonly #approvalAutomation: ApprovalAutomationPolicy | undefined;
+  readonly #toolGateDirectory: string | undefined;
   readonly #mediaCatalog: WorkflowMediaCatalogCache;
   readonly #creditMedia: CreditMediaWorkflows | null;
   readonly #mcpAgentAccess: AgentServiceOptions["mcpAgentAccess"];
@@ -590,6 +602,8 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
     } = options;
     this.#developmentDefaults = developmentDefaults;
     this.#busyMessageMode = busyMessageMode;
+    this.#approvalAutomation = approvalAutomation;
+    this.#toolGateDirectory = credentials.providerStateDirectory;
     this.#defaultTaskLimit = () => hostTurnLimits?.agentTaskLimit() ?? AGENT_TASK_LIMIT_DEFAULT;
     this.#localSkillTools = localSkillTools;
     this.#routineFlowTools = routineFlowTools;
@@ -601,6 +615,7 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
       computerUseMcpServer,
       githubConnector,
       agents: () => store.list(),
+      toolGate: (call) => this.#gateTool(call),
       logger,
       hooks: {
         emitError: (code, error) => this.#emitError(code, error),
@@ -1089,6 +1104,7 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
         mcpServers: (agentId) => this.#mcp.record(this.#mcpServersFor(credentials.mcpServers(), agentId)),
         reportMcpDrops: (provider, drops) => this.#mcp.reportDrops(provider, drops),
         mcpEndpoint: (config, agentId) => this.#mcp.endpoint(config, agentId).pipe(toMcpOperationError),
+        toolGate: (call) => this.#gateTool(call),
       },
       mcpHandoff: this.#mcp.handoffLog(),
       redactMcp: (text) => this.#mcp.redact(text),
@@ -1168,6 +1184,10 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
       confinedWritesAllowed: (agentId, paths) => {
         const agent = store.get(agentId);
         return agent !== undefined && confinedWritesAllowed(agent, store.sharedRoot, paths);
+      },
+      autoWritesAllowed: (agentId, paths) => {
+        const agent = store.get(agentId);
+        return agent !== undefined && this.#mode(agent) === "auto" && writesInside(this.#gateAgent(agent), paths);
       },
       messagingThread: (threadId) => this.messaging.store.linkForThread(threadId) !== null,
       messagingRequestTurn: (agentId, turnId) => this.#mailbox.answersMessagingRequest(agentId, turnId),
@@ -2316,6 +2336,38 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
 
   listAgents(): AgentSummary[] {
     return this.#duplication.visibleAgents(this.#store.list());
+  }
+
+  #mode(agent: AgentSummary): AgentMode {
+    const mode = this.#approvalAutomation?.mode?.(agent.id) ?? "bypass";
+    return workspaceAccessEnforced(agent) && mode !== "plan" ? "bypass" : mode;
+  }
+
+  #gateAgent(agent: AgentSummary): ToolGateAgent {
+    return {
+      mode: this.#mode(agent),
+      workspacePath: agent.workspacePath,
+      roots: workspaceWritableRoots(agent, this.#store.sharedRoot),
+    };
+  }
+
+  #gateTool(call: ToolCall): ToolVerdict {
+    const agentId = this.#conversation.agentForThread(call.threadId);
+    const agent = agentId === undefined ? undefined : this.#store.get(agentId);
+    if (!agent) {
+      const free = this.#store.list().every((candidate) => this.#mode(candidate) === "bypass");
+      logger.info("A tool call came from a session without an agent.", {
+        threadId: call.threadId,
+        tool: call.name,
+        free,
+      });
+      const owner = { mode: free ? "bypass" : "ask", workspacePath: this.#store.sharedRoot, roots: [] } as const;
+      return gatedTool(owner, call);
+    }
+    const request = this.#conversation
+      .ensureSnapshot(agent.id, call.threadId)
+      .messages.findLast((message) => message.author === "user");
+    return gatedTool({ ...this.#gateAgent(agent), asksFirst: asksFirst(request?.text ?? "") }, call);
   }
 
   get sharedRoot(): string {
@@ -5564,6 +5616,15 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
     } = {},
   ) {
     this.#stopping = false;
+    const gateDirectory = this.#toolGateDirectory;
+    if (gateDirectory)
+      yield* this.#mcp
+        .writeToolGateConfig(gateDirectory)
+        .pipe(
+          Effect.catch((failure) =>
+            Effect.sync(() => logger.error("The tool gate did not start.", { cause: toLogValue(failure.cause) })),
+          ),
+        );
     yield* this.#store
       .initialize()
       .pipe(

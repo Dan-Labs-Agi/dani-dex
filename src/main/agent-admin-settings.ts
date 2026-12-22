@@ -47,7 +47,7 @@ export function createAgentAdminSettings({
       return update(input);
     },
   };
-  function update({ agentId, access, autoApprove }: UpdateAgentAdminSettingsInput) {
+  function update({ agentId, access, autoApprove, mode }: UpdateAgentAdminSettingsInput) {
     return Effect.fn("AgentAdminSettings.update")(function* () {
       let agent = yield* Effect.try({
         try: () => requireAgent(agentId),
@@ -58,7 +58,9 @@ export function createAgentAdminSettings({
       });
       const writeGrant = Effect.fn("AgentAdminSettings.writeGrant")(function* () {
         if (autoApprove !== undefined)
-          yield* approvalAutomation.set({ agentId, autoApprove }).pipe(toAgentSettingsFailure);
+          yield* approvalAutomation
+            .set({ agentId, autoApprove, ...(mode ? { mode } : {}) })
+            .pipe(toAgentSettingsFailure);
       });
       if (access === "workspace") {
         yield* writeAccess();

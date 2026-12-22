@@ -16,6 +16,7 @@ import {
   isAutomationRunsPerHour,
   isPlanStartAfterMs,
 } from "./ipc-agents";
+import { AGENT_MODES, type AgentMode, isAgentMode } from "./ipc-approvals";
 import { isBoundedString, isIdentifier } from "./ipc-bounded-values";
 import { type BusyMessageMode, isBusyMessageMode } from "./ipc-queue";
 import { isBoolean, isDynamicRecord, isOneOf } from "./runtime-values";
@@ -31,6 +32,7 @@ export interface UpdateAgentAdminSettingsInput {
   agentId: string;
   access?: AgentAccess;
   autoApprove?: boolean;
+  mode?: AgentMode;
 }
 
 export const AGENT_PERMISSION_LEVELS = ["workspace", "ask", "full"] as const;
@@ -57,6 +59,16 @@ export function agentPermissionUpdate(agentId: string, level: AgentPermissionLev
   return { agentId, access: "full", autoApprove: level === "full" };
 }
 
+const GATED_PROVIDERS: readonly AgentProviderId[] = ["dani", "hermes", "claude"];
+
+export function agentModes(provider: AgentProviderId | undefined): readonly AgentMode[] {
+  return provider !== undefined && GATED_PROVIDERS.includes(provider) ? AGENT_MODES : ["ask", "bypass"];
+}
+
+export function agentModeUpdate(agentId: string, mode: AgentMode): UpdateAgentAdminSettingsInput {
+  return { agentId, autoApprove: mode === "bypass", mode, ...(mode === "bypass" ? { access: "full" } : {}) };
+}
+
 export function widensAgentPermission(from: AgentPermissionLevel, to: AgentPermissionLevel): boolean {
   return AGENT_PERMISSION_LEVELS.indexOf(to) > AGENT_PERMISSION_LEVELS.indexOf(from);
 }
@@ -81,6 +93,7 @@ export function parseUpdateAgentAdminSettingsInput(value: unknown): UpdateAgentA
     !isIdentifier(value.agentId) ||
     (value.access !== undefined && !isAgentAccess(value.access)) ||
     (value.autoApprove !== undefined && !isBoolean(value.autoApprove)) ||
+    (value.mode !== undefined && !isAgentMode(value.mode)) ||
     (value.access === undefined && value.autoApprove === undefined)
   ) {
     throw new Error("Invalid agent settings update.");
@@ -88,6 +101,7 @@ export function parseUpdateAgentAdminSettingsInput(value: unknown): UpdateAgentA
   const input: UpdateAgentAdminSettingsInput = { agentId: value.agentId };
   if (value.access !== undefined) input.access = value.access;
   if (value.autoApprove !== undefined) input.autoApprove = value.autoApprove;
+  if (value.mode !== undefined) input.mode = value.mode;
   return input;
 }
 

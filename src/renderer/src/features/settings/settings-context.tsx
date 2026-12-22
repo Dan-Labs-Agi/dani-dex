@@ -1,7 +1,9 @@
 import type { MobilePlatformLogoVariant } from "@openbot/brand";
 import {
+  type AgentMode,
   type ApprovalAutomationPreference,
   agentAutoApprovalEnabled,
+  agentMode,
   type DynamicIslandGeometry,
   type DynamicIslandPreference,
   type ExternalLinkTarget,
@@ -445,6 +447,10 @@ const Settings = createSimpleContext({
       return agentAutoApprovalEnabled(approvalAutomation(), agentId);
     }
 
+    function agentModeOf(agentId: string): AgentMode {
+      return agentMode(approvalAutomation(), agentId);
+    }
+
     function openAppSettings(trigger?: HTMLElement | null, tab?: SettingsTab): void {
       const target = trigger ?? (document.activeElement instanceof HTMLElement ? document.activeElement : null);
       appSettingsRestoreTarget = target;
@@ -701,6 +707,7 @@ const Settings = createSimpleContext({
       sendTestNotification,
       openNotificationSettings,
       agentAutoApproves,
+      agentModeOf,
       appSettingsOpen,
       setAppSettingsOpen,
       appSettingsOpenRequest,

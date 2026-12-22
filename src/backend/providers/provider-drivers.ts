@@ -16,6 +16,7 @@ import {
 import { sourceText } from "@openbot/i18n/source";
 import { createOpenBotLogger } from "@openbot/logging";
 import { Effect } from "effect";
+import type { ToolGate } from "../agent/goals/tool-gate";
 import type { ImageFitter } from "../agent/media/image-reader";
 import { CODEX_VARIABLE_PROVIDER, readCodexModelSource } from "../agent/providers/codex-model-source";
 import { readMuseAccount } from "../agent/providers/muse-login";
@@ -468,6 +469,7 @@ export interface ProviderClientContext {
   readonly reportMcpDrops?: McpDropReporter;
   readonly mcpToolRuntimes?: McpToolRuntimeSource;
   readonly mcpEndpoint?: McpEndpointSource;
+  readonly toolGate?: ToolGate;
   readonly mcpOAuth?: McpOAuthAuthority;
   readonly mcpOAuthProxySettings?: McpOAuthProxySettingsStore;
   readonly appVersion?: string;
@@ -963,6 +965,7 @@ export const BUILT_IN_PROVIDER_DRIVERS: readonly BuiltInProviderDriver[] = [
         claudeFallbackApiKey(context),
         context.claudeUserSetup,
         context.launchProcess,
+        context.toolGate,
       ),
     authState: (account) => ({ kind: "claude", email: account?.email ?? null }),
     validateAccount: () => undefined,

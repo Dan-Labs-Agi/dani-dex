@@ -33,6 +33,7 @@ import { createOpenBotLogger, redactText } from "@openbot/logging";
 import { type CauseCode, classifyFailure } from "@openbot/telemetry";
 import { Deferred, Effect, Exit, Fiber, Option, Result, Scope, Semaphore } from "effect";
 import { acpPlanSteps, PLAN_UPDATED_METHOD } from "../../agent/goals/plan-updates";
+import { GATE_RULE_SUFFIX } from "../../agent/goals/tool-gate";
 import {
   BACKGROUND_WAKE_NOTE,
   isTurnContextBlock,
@@ -4826,6 +4827,7 @@ export class AcpAgentClient extends EventEmitter<ClientEvents> {
       const option = params.options.find((candidate) => candidate.kind === "allow_once");
       if (option) return { outcome: { outcome: "selected", optionId: option.optionId } };
     }
+    const gated = gatedCallText(toolCall.rawInput);
     const requestedPermissions = kind === "permissions" ? { [params.toolCall.kind ?? "file-system"]: true } : null;
     const filePaths = kind === "file-change" ? permissionFilePaths(toolCall, thread?.cwd) : [];
     const result = yield* this.#waitForUser(
@@ -4835,11 +4837,13 @@ export class AcpAgentClient extends EventEmitter<ClientEvents> {
         {
           threadId: params.sessionId,
           turnId,
-          command: toolKind === "execute" ? printableInput(toolCall.rawInput) : null,
-          reason: toolCall.title ?? null,
+          command: gated ?? (toolKind === "execute" ? printableInput(toolCall.rawInput) : null),
+          reason: gated === null ? (toolCall.title ?? null) : null,
+          ...(gated === null ? {} : { alwaysAsk: true }),
           permissions: requestedPermissions,
           grantRoot: filePaths.length === 1 ? filePaths[0] : null,
           ...(this.options.confine && toolKind !== "move" ? { confinedWritePaths: filePaths } : {}),
+          ...(toolKind === "edit" ? { writePaths: filePaths } : {}),
         },
         turn?.stop.signal,
       ),
@@ -5150,6 +5154,16 @@ function toolOutputText(rawOutput: unknown): string {
 function bestPermissionOption(options: PermissionOption[], accepted: boolean): PermissionOption | null {
   const kinds = accepted ? ["allow_once", "allow_always"] : ["reject_once", "reject_always"];
   return kinds.flatMap((kind) => options.filter((option) => option.kind === kind))[0] ?? null;
+}
+
+function gatedCallText(input: unknown): string | null {
+  return isRecord(input) &&
+    isString(input.command) &&
+    isString(input.description) &&
+    input.command.startsWith("<") &&
+    input.command.endsWith(GATE_RULE_SUFFIX)
+    ? input.description
+    : null;
 }
 
 function callsBridgeTool(

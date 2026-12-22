@@ -160,7 +160,7 @@ const AGENT_PROVIDER_DESCRIPTOR_TABLE = {
     steer: "native",
     concurrentTurns: true,
     reportsUsage: true,
-    approvalsInFullAccess: false,
+    approvalsInFullAccess: true,
     foldersInFullAccess: false,
   },
   grok: {

@@ -33,3 +33,5 @@
 - The model picker shows the Claude and ChatGPT models again. An agent can use the Claude account of this computer.
 - The Apps page shows your connected apps at the top.
 - The message box shows a slash command in color.
+- A switch next to the message box sets how much an agent asks: Plan, Ask, Auto or Bypass. An agent
+  also asks before it acts when your message tells it to ask first.

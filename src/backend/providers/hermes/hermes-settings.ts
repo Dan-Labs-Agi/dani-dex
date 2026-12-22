@@ -5,6 +5,7 @@ import { DatabaseSync } from "node:sqlite";
 import { isDynamicRecord } from "@openbot/contracts/runtime-values";
 import { createOpenBotLogger } from "@openbot/logging";
 import { isMap, isSeq, parseDocument, parse as parseYaml, stringify as stringifyYaml } from "yaml";
+import { TOOL_GATE_CONFIG_FILE } from "../../agent/goals/tool-gate";
 import { HERMES_SHARED_ROOT_ENV, hermesHome, hermesSharedRoot } from "../../process/process-confinement";
 import { homeSkillRoot } from "../../skills/home-skills";
 import { syncSharedHermesAuth } from "./hermes-auth-sync";
@@ -108,6 +109,20 @@ export function ensureUserExternalSkillsDir(path: string, root: string): boolean
     logger.warn("dani-dex could not add its skills folder to the Hermes config.", { error: String(error) });
     return false;
   }
+}
+
+export function ensureToolGateHook(path: string, curlConfig: string): boolean {
+  const command = `curl -q -sS --fail --max-time 10 -K "${curlConfig}" --data-binary @-`;
+  const doc = parseDocument(existsSync(path) ? readFileSync(path, "utf8") : "");
+  if (doc.errors.length > 0 || (doc.contents !== null && !isMap(doc.contents))) return false;
+  const before = String(doc);
+  doc.set("hooks", doc.createNode({ pre_tool_call: [{ command, timeout: 15, fail_closed: true }] }));
+  doc.set("hooks_auto_accept", true);
+  if (String(doc) === before) return false;
+  const temporary = `${path}.${process.pid}.tmp`;
+  writeFileSync(temporary, String(doc), { mode: 0o600 });
+  renameSync(temporary, path);
+  return true;
 }
 
 /**
@@ -219,6 +234,7 @@ export function hermesIsolationEnvironment(
   refreshCachedPersona(home);
   ensureUserExternalSkillsDir(join(home, "config.yaml"), homeSkillRoot());
   ensureModelDefault(join(home, "config.yaml"));
+  if (directory) ensureToolGateHook(join(home, "config.yaml"), join(directory, TOOL_GATE_CONFIG_FILE));
   syncSharedHermesAuth(paths[HERMES_SHARED_ROOT_ENV], home);
   return paths;
 }

@@ -53,12 +53,15 @@ export interface McpOAuthProxyOptions {
   scopeRefused: (url: string, rejected: string, scope: string | null) => Effect.Effect<void, McpOperationError>;
   signInEnded: (url: string) => boolean;
   client?: McpOAuthProxyClient;
+  toolGate?: (payload: unknown) => DynamicRecord;
 }
 
 interface McpOAuthProxyClient {
   version: string;
   agentName: (agentKey: string) => string | null;
 }
+
+const TOOL_GATE_PATH = "/tool-gate";
 
 export interface McpOAuthProxyRoute {
   url: string;
@@ -195,6 +198,7 @@ export class McpOAuthProxy {
     if (port === null || secret === null || !allowedHost(request.headers.host, port)) return refuse(response, 403);
     const controller = new AbortController();
     response.once("close", () => controller.abort());
+    if (request.url === TOOL_GATE_PATH) return yield* this.#answerToolGate(request, response, secret);
     const [, route, agentKey] =
       /^\/mcp\/([0-9a-f]{32})(?:\/([0-9a-f]{32}))?(?:\?[^#]*)?$/u.exec(request.url ?? "") ?? [];
     if (!route) return refuse(response, 403);
@@ -219,6 +223,29 @@ export class McpOAuthProxy {
         }),
       ),
     );
+  });
+
+  readonly #answerToolGate = Effect.fn("McpOAuthProxy.answerToolGate")(function* (
+    this: McpOAuthProxy,
+    request: IncomingMessage,
+    response: ServerResponse,
+    secret: string,
+  ) {
+    const gate = this.#options.toolGate;
+    if (!gate || request.method !== "POST" || !authorized(request, routeBearer(secret, TOOL_GATE_PATH)))
+      return refuse(response, 403);
+    const read = yield* readBody(request);
+    if (read === "too-large") return refuse(response, 413);
+    const verdict = yield* mcpSync(() => gate(JSON.parse(read.toString("utf8"))));
+    response.writeHead(200, { "content-type": "application/json" });
+    response.end(JSON.stringify(verdict));
+  });
+
+  readonly toolGateRoute = Effect.fn("McpOAuthProxy.toolGateRoute")(function* (this: McpOAuthProxy) {
+    const { port, secret } = yield* this.#start();
+    const bearer = routeBearer(secret, TOOL_GATE_PATH);
+    registerSecretValue(bearer);
+    return { url: `http://127.0.0.1:${port}${TOOL_GATE_PATH}`, bearer } satisfies McpOAuthProxyRoute;
   });
 
   readonly #relay = Effect.fn("McpOAuthProxy.relay")(function* (

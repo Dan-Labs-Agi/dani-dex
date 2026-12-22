@@ -11,6 +11,7 @@ import {
   type CanUseTool,
   createSdkMcpServer,
   type ElicitationResult,
+  type HookCallbackMatcher,
   type ModelInfo,
   type OnElicitation,
   type Options,
@@ -51,6 +52,7 @@ import {
   type PlanUpdateStep,
   startClaudePlanTurn,
 } from "../../agent/goals/plan-updates";
+import type { ToolGate } from "../../agent/goals/tool-gate";
 import { isTurnContextBlock } from "../../agent/instructions/developer-instructions";
 import {
   isBalanceDiagnostic,
@@ -708,6 +710,7 @@ export class ClaudeAgentClient extends EventEmitter<ClientEvents> {
   readonly #fallbackApiKey: (() => string | null) | undefined;
   readonly #userSetup: () => boolean;
   readonly #launchProcess: ProcessLaunch | undefined;
+  readonly #toolGate: ToolGate | undefined;
   #onApiKey = false;
   #cliApiKey = false;
   #accountRead = false;
@@ -747,8 +750,10 @@ export class ClaudeAgentClient extends EventEmitter<ClientEvents> {
     fallbackApiKey?: () => string | null,
     userSetup: () => boolean = () => false,
     launchProcess?: ProcessLaunch,
+    toolGate?: ToolGate,
   ) {
     super();
+    this.#toolGate = toolGate;
     this.#cli = cli;
     this.#sdkLaunch = claudeSdkLaunch(cli.executable);
     this.#createQuery = createQuery;
@@ -1557,6 +1562,15 @@ export class ClaudeAgentClient extends EventEmitter<ClientEvents> {
               options.signal,
             );
           if (toolName !== "AskUserQuestion") {
+            const verdict = this.#toolGate?.({ threadId, name: toolName, input: toolInput });
+            if (verdict?.decision === "deny") return { behavior: "deny", message: verdict.message };
+            if (verdict?.decision === "ask")
+              return yield* this.#requestToolApprovalEffect(
+                threadId,
+                verdict.message,
+                toolInput,
+                options.toolUseID ?? randomUUID(),
+              );
             return yield* providerCall(
               () => ({ behavior: "allow", updatedInput: toolInput }) satisfies PermissionResult,
             );
@@ -1728,14 +1742,21 @@ export class ClaudeAgentClient extends EventEmitter<ClientEvents> {
               ? { settings: flagSettings }
               : {}),
           ...(sandbox && !settingsFile ? { sandbox } : {}),
+          hooks: {
+            PreToolUse: [
+              ...(this.#toolGate && !config.profileGeneration ? [claudeGateHook(this.#toolGate, threadId)] : []),
+              ...(config.workspaceOnly
+                ? (claudeWorkspaceHooks(
+                    config.cwd,
+                    config.additionalDirectories,
+                    config.excludedFolders,
+                    () => config.writeAreas,
+                  ).PreToolUse ?? [])
+                : []),
+            ],
+          },
           ...(config.workspaceOnly
             ? {
-                hooks: claudeWorkspaceHooks(
-                  config.cwd,
-                  config.additionalDirectories,
-                  config.excludedFolders,
-                  () => config.writeAreas,
-                ),
                 managedSettings: CLAUDE_WORKSPACE_MANAGED_SETTINGS,
               }
             : {}),
@@ -3230,6 +3251,27 @@ export class ClaudeAgentClient extends EventEmitter<ClientEvents> {
     return { behavior: "deny", message: "The user did not allow this write outside the workspace." };
   });
 
+  readonly #requestToolApprovalEffect = Effect.fn("ClaudeAgentClient.requestToolApproval")(function* (
+    this: ClaudeAgentClient,
+    threadId: string,
+    command: string,
+    toolInput: DynamicRecord,
+    toolUseId: string,
+  ): Effect.fn.Return<PermissionResult, ProviderClientOperationError> {
+    const result = yield* this.#awaitPerson(
+      threadId,
+      this.#serverRequests.call("item/commandExecution/requestApproval", {
+        threadId,
+        turnId: this.#threads.get(threadId)?.activeTurn?.id ?? randomUUID(),
+        itemId: toolUseId,
+        command,
+        alwaysAsk: true,
+      }),
+    ).pipe(toProviderClientOperationError);
+    if (isRecord(result) && result.decision === "accept") return { behavior: "allow", updatedInput: toolInput };
+    return { behavior: "deny", message: "The user did not allow this call. Do not try it another way." };
+  });
+
   #requireThread(threadId: string): ThreadRuntime {
     const runtime = this.#threads.get(threadId);
     if (!runtime) throw new Error(`Unknown Claude thread: ${threadId}`);
@@ -3249,6 +3291,25 @@ export class ClaudeAgentClient extends EventEmitter<ClientEvents> {
   #sdkModel(model: string): string {
     return this.#modelSdkValues.get(model) ?? (CLAUDE_LISTED_MODELS.has(model) ? model : normalizeClaudeModel(model));
   }
+}
+
+function claudeGateHook(gate: ToolGate, threadId: string): HookCallbackMatcher {
+  return {
+    hooks: [
+      async (input) => {
+        if (input.hook_event_name !== "PreToolUse") return {};
+        const { decision, message } = gate({ threadId, name: input.tool_name, input: input.tool_input });
+        if (decision === "allow") return {};
+        return {
+          hookSpecificOutput: {
+            hookEventName: "PreToolUse",
+            permissionDecision: decision,
+            permissionDecisionReason: message,
+          },
+        };
+      },
+    ],
+  };
 }
 
 type ClaudeSdkLaunch = Pick<Options, "pathToClaudeCodeExecutable" | "spawnClaudeCodeProcess">;

@@ -259,6 +259,67 @@
   gap: 6px;
 }
 
+.composer-mode {
+  display: inline-flex;
+  height: 28px;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 4px;
+  border: 0;
+  border-radius: var(--openbot-radius-pill);
+  padding: 0 8px;
+  background: transparent;
+  color: var(--openbot-text-primary);
+  font-size: var(--openbot-text-sm);
+  white-space: nowrap;
+}
+
+.composer-mode:hover,
+.composer-mode[data-expanded] {
+  background: var(--openbot-hover);
+}
+
+.composer-mode[data-mode="plan"] {
+  color: var(--openbot-accent-text);
+}
+
+.composer-mode[data-mode="bypass"] {
+  color: var(--openbot-warning-text);
+}
+
+.composer-mode svg {
+  width: 14px;
+  height: 14px;
+}
+
+.composer-mode-menu.ui-action-menu {
+  width: 320px;
+  max-width: calc(100vw - 24px);
+}
+
+.composer-mode-menu.ui-action-menu > [role="menuitem"] {
+  height: auto;
+  align-items: center;
+  gap: 12px;
+  padding-block: 8px;
+  white-space: normal;
+}
+
+.composer-mode-menu.ui-action-menu > [role="menuitem"] > .composer-mode-option {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+  gap: 2px;
+  overflow: visible;
+  line-height: 1.35;
+  white-space: normal;
+}
+
+.composer-mode-option > span {
+  color: var(--openbot-text-muted);
+  font-size: var(--openbot-text-sm);
+}
+
 .voice-model-progress {
   color: var(--openbot-text-muted);
   font-size: var(--openbot-text-sm);

@@ -4,6 +4,7 @@ import type {
   AgentContextState,
   AgentDefaults,
   AgentEvent,
+  AgentMode,
   AgentModelChoice,
   AgentProviderId,
   AgentStatus,
@@ -228,6 +229,7 @@ export interface ConversationProps {
   onAlwaysAllowApproval?: (() => Promise<boolean>) | undefined;
   mediaApproval?: MediaApprovalControls | undefined;
   agentAutoApproves?: boolean | undefined;
+  agentMode?: AgentMode | undefined;
   remoteBackupModelsLoaded?: boolean | undefined;
   remotePlanCardLoaded?: boolean | undefined;
   remoteBuiltinMemoryLoaded?: boolean | undefined;

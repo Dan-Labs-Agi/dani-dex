@@ -1,8 +1,9 @@
-import type { AgentApproval, ApprovalAutomationPreference } from "@openbot/contracts/ipc";
+import type { AgentApproval, AgentMode, ApprovalAutomationPreference } from "@openbot/contracts/ipc";
 import { Effect } from "effect";
 
 export interface ApprovalAutomationPolicy {
   autoApproves(agentId: string): boolean;
+  mode?(agentId: string): AgentMode;
   set(input: {
     agentId: string;
     autoApprove: false;

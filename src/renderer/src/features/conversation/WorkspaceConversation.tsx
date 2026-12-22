@@ -96,6 +96,7 @@ export function WorkspaceConversation(props: { account: () => CentralAuthUser })
     setPendingPluginSlug,
     setPendingPluginConnect,
     agentAutoApproves,
+    agentModeOf,
     generalSettings,
     openNotificationLevels,
     openAppSettingRow,
@@ -316,6 +317,13 @@ export function WorkspaceConversation(props: { account: () => CentralAuthUser })
 
   const activeAgentAutoApproves = () =>
     activeServer()?.kind === "local" ? agentAutoApproves(activeAgent()?.id ?? "") : remoteAgentAdmin.autoApproves();
+
+  const activeAgentMode = () => {
+    const agent = conversationAgent();
+    if (!agent || activeServer()?.kind !== "local") return undefined;
+    const mode = agentModeOf(agent.id);
+    return (agent.access ?? DEFAULT_AGENT_ACCESS) === "workspace" && mode !== "plan" ? "auto" : mode;
+  };
 
   const alwaysAllowApproval = createMemo(() => {
     const agent = conversationAgent();
@@ -651,6 +659,7 @@ export function WorkspaceConversation(props: { account: () => CentralAuthUser })
         onAlwaysAllowApproval={alwaysAllowApproval()}
         mediaApproval={mediaApproval}
         agentAutoApproves={activeAgentAutoApproves()}
+        agentMode={activeAgentMode()}
         remoteBackupModelsLoaded={remoteAgentAdmin.backupModels() !== undefined}
         remotePlanCardLoaded={remoteAgentAdmin.quickAcknowledgement() !== undefined}
         remoteBuiltinMemoryLoaded={remoteAgentAdmin.memory() !== undefined}

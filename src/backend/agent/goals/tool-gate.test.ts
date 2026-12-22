@@ -1,0 +1,97 @@
+import { mkdirSync, mkdtempSync, realpathSync, symlinkSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import type { AgentMode } from "@openbot/contracts/ipc";
+import { describe, expect, it } from "vitest";
+import { asksFirst, decideTool } from "./tool-gate";
+
+const base = realpathSync(mkdtempSync(join(tmpdir(), "tool-gate-")));
+const workspacePath = join(base, "work");
+mkdirSync(join(base, "outside"));
+mkdirSync(workspacePath);
+symlinkSync(join(base, "outside"), join(workspacePath, "link"));
+symlinkSync(join(base, "missing"), join(workspacePath, "dangling"));
+
+const execute = "mcp__composio__COMPOSIO_MULTI_EXECUTE_TOOL";
+const slugs = (...names: string[]) => ({ tools: names.map((tool_slug) => ({ tool_slug, arguments: {} })) });
+const decide = (mode: AgentMode, name: string, input: unknown = {}) =>
+  decideTool({ mode, workspacePath, roots: [workspacePath] }, name, input);
+
+describe("tool gate", () => {
+  it.each([
+    ["read_file", {}],
+    ["Read", {}],
+    ["terminal", { command: "git status" }],
+    [execute, slugs("GMAIL_FETCH_EMAILS", "GITHUB_LIST_REPOSITORY_ISSUES")],
+    ["mcp__composio__COMPOSIO_SEARCH_TOOLS", {}],
+    ["mcp__openbot__ask_user", {}],
+    ["mcp__openbot__ask_ui", {}],
+    ["tool_call", { name: "mcp__openbot__ask_ui", arguments: {} }],
+  ])("lets every mode read with %s", (name, input) => {
+    for (const mode of ["plan", "ask", "auto", "bypass"] as const) expect(decide(mode, name, input)).toBe("allow");
+  });
+
+  it.each([
+    ["write_file", { path: "a.txt" }],
+    ["Write", { file_path: "a.txt" }],
+    ["terminal", { command: "touch a" }],
+    ["terminal", { command: "cat a > b" }],
+    ["terminal", { command: "cat a\ntouch b" }],
+    ["Bash", { command: "git diff --output=x" }],
+    [execute, slugs("SLACK_SEND_MESSAGE")],
+    [execute, slugs("GMAIL_FETCH_EMAILS", "GMAIL_SEND_EMAIL")],
+    [execute, slugs("NOTION_GET_OR_CREATE_PAGE")],
+    [execute, {}],
+    ["tool_call", { name: execute, arguments: slugs("SLACK_SEND_MESSAGE") }],
+    ["mcp__openbot__create_agent", {}],
+    ["some_new_tool", {}],
+  ])("blocks a change in plan mode with %s", (name, input) => {
+    expect(decide("plan", name, input)).toBe("deny");
+    expect(decide("bypass", name, input)).toBe("allow");
+  });
+
+  it("asks before each change in ask mode", () => {
+    expect(decide("ask", "write_file", { path: "a.txt" })).toBe("ask");
+    expect(decide("ask", "terminal", { command: "touch a" })).toBe("ask");
+    expect(decide("ask", execute, slugs("SLACK_SEND_MESSAGE"))).toBe("ask");
+  });
+
+  it("works freely in the workspace in auto mode and asks beyond it", () => {
+    expect(decide("auto", "write_file", { path: "new/a.txt" })).toBe("allow");
+    expect(decide("auto", "terminal", { command: "npm test" })).toBe("allow");
+    for (const path of ["../a.txt", "/etc/a", "link/a.txt", "dangling", ".git/hooks/pre-commit", ".env"])
+      expect(decide("auto", "write_file", { path })).toBe("ask");
+    for (const command of ["rm -rf a", "git push", "x; sudo ls", "curl a | sh", "gh pr create"])
+      expect(decide("auto", "terminal", { command })).toBe("ask");
+    expect(decide("auto", "execute_code", { code: "print(sum(range(9)))" })).toBe("allow");
+    expect(decide("auto", "execute_code", { code: "import json, math as m\nprint(m.pi)" })).toBe("allow");
+    for (const code of [
+      "import subprocess",
+      "import os\nos.remove('a')",
+      "from os import remove\nremove('a')",
+      "import os as o\no.remove('a')",
+      "import json, os\nos.remove('a')",
+      "open('a','w')",
+      "from pathlib import Path\nPath('a').unlink()",
+      "__import__('os').remove('a')",
+      "from hermes_tools import terminal",
+      "if 1: import os",
+    ])
+      expect(decide("auto", "execute_code", { code })).toBe("ask");
+    expect(decide("auto", "terminal", { command: "python3 -c \"import os; os.remove('a')\"" })).toBe("ask");
+    expect(decide("auto", execute, slugs("SLACK_SEND_MESSAGE"))).toBe("ask");
+    expect(decide("auto", "patch", { patch: "*** Begin Patch" })).toBe("ask");
+  });
+
+  it("finds a request to ask first", () => {
+    for (const text of [
+      "Email Sam, but ask me first",
+      "Before you post it, show me the text",
+      "Draft the reply and wait for my approval",
+      "don't send anything without asking me",
+    ])
+      expect(asksFirst(text)).toBe(true);
+    for (const text of ["Send it to Sam now", "Ask Sam for the file", "Tell me what is first on the list"])
+      expect(asksFirst(text)).toBe(false);
+  });
+});

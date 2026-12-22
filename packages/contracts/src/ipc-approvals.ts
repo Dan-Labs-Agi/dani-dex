@@ -73,6 +73,24 @@ export interface RespondToApprovalInput {
 export interface ApprovalAutomationPreference {
   defaultAutoApprove: boolean;
   autoApproveOverrides: Record<string, boolean>;
+  modes?: Record<string, HeldAgentMode>;
+}
+
+export const AGENT_MODES = ["plan", "ask", "auto", "bypass"] as const;
+export type AgentMode = (typeof AGENT_MODES)[number];
+export type HeldAgentMode = Extract<AgentMode, "plan" | "auto">;
+
+export function isAgentMode(value: unknown): value is AgentMode {
+  return isOneOf(AGENT_MODES, value);
+}
+
+export function heldAgentMode(mode: AgentMode | undefined): HeldAgentMode | null {
+  return mode === "plan" || mode === "auto" ? mode : null;
+}
+
+export function agentMode(preference: ApprovalAutomationPreference, agentId: string): AgentMode {
+  const held = preference.modes && Object.hasOwn(preference.modes, agentId) ? preference.modes[agentId] : undefined;
+  return held ?? (agentAutoApprovalEnabled(preference, agentId) ? "bypass" : "ask");
 }
 
 export const DEFAULT_APPROVAL_AUTOMATION_PREFERENCE: ApprovalAutomationPreference = {
@@ -83,6 +101,15 @@ export const DEFAULT_APPROVAL_AUTOMATION_PREFERENCE: ApprovalAutomationPreferenc
 export function isApprovalAutomationPreference(value: unknown): value is ApprovalAutomationPreference {
   if (!isDynamicRecord(value) || !isBoolean(value.defaultAutoApprove)) return false;
   if (!isDynamicRecord(value.autoApproveOverrides)) return false;
+  if (
+    value.modes !== undefined &&
+    !(
+      isDynamicRecord(value.modes) &&
+      Object.keys(value.modes).length <= INPUT_LIMITS.agents &&
+      Object.entries(value.modes).every(([id, mode]) => isIdentifier(id) && (mode === "plan" || mode === "auto"))
+    )
+  )
+    return false;
   const entries = Object.entries(value.autoApproveOverrides);
   return (
     entries.length <= INPUT_LIMITS.agents && entries.every(([id, enabled]) => isIdentifier(id) && isBoolean(enabled))
@@ -90,6 +117,7 @@ export function isApprovalAutomationPreference(value: unknown): value is Approva
 }
 
 export function agentAutoApprovalEnabled(preference: ApprovalAutomationPreference, agentId: string): boolean {
+  if (preference.modes && Object.hasOwn(preference.modes, agentId)) return false;
   if (!Object.hasOwn(preference.autoApproveOverrides, agentId)) return preference.defaultAutoApprove;
   return preference.autoApproveOverrides[agentId] === true;
 }
