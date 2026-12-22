@@ -6,8 +6,8 @@ const TOTAL_BUDGET_MS = WORKER_CHAIN_MS;
 const FIRST_BYTE_TIMEOUT_MS = 20_000;
 const ATTEMPT_TIMEOUT_MS = 120_000;
 const MAX_BODY_BYTES = 200_000;
-const MAX_MESSAGES = 48;
-const MAX_CHARS = 60_000;
+const MAX_MESSAGES = 64;
+const MAX_CHARS = 100_000;
 
 export const COOLDOWN_MS = {
   rate: 60_000,

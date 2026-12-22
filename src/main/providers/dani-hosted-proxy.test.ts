@@ -241,7 +241,10 @@ describe("startDaniHostedProxy", () => {
       });
       expect(response.status).toBe(200);
       expect(sent[0]).toMatchObject({
-        messages: [{ role: "user", content: [{ type: "text", text: "Use the screenshot." }, image] }],
+        messages: [
+          { role: "system", content: "Use the screenshot." },
+          { role: "user", content: [image] },
+        ],
       });
     } finally {
       await proxy.close();
@@ -451,7 +454,7 @@ describe("tools on the hosted route", () => {
   ];
   const CALL = { id: "call_1", type: "function", function: { name: "get_app_version", arguments: "{}" } };
 
-  it("sends the schema to the endpoint and answers with the call it made", async () => {
+  it("sends the schema, narrows the chat when the endpoint refuses its length, and answers with the call it made", async () => {
     const sent: ReturnType<typeof sentBody>[] = [];
     const result = await askHostedFreeChat(
       [
@@ -463,8 +466,10 @@ describe("tools on the hosted route", () => {
         model: "dani-free",
         tools: TOOLS,
         toolChoice: "auto",
+        url: "https://account.example/v1/free-chat",
         fetchImpl: mockFetch(async (_url, init) => {
           sent.push(sentBody(init));
+          if (sent.length === 1) return Response.json({ error: "Too long." }, { status: 400 });
           return new Response(
             JSON.stringify({ text: "", model: "dani-free", finish_reason: "tool_calls", tool_calls: [CALL] }),
             { status: 200 },
@@ -472,10 +477,11 @@ describe("tools on the hosted route", () => {
         }),
       },
     );
-    expect(sent[0]?.tools).toEqual(TOOLS);
-    expect(sent[0]?.tool_choice).toBe("auto");
-    // The route refuses a system message next to tools, so the instructions ride in the user turn.
-    const messages = wireObjects(sent[0]?.messages);
+    expect(wireObjects(sent[0]?.messages)[0]).toEqual({ role: "system", content: "You are Dani, a desktop agent." });
+    expect(sent).toHaveLength(2);
+    expect(sent[1]?.tools).toEqual(TOOLS);
+    expect(sent[1]?.tool_choice).toBe("auto");
+    const messages = wireObjects(sent[1]?.messages);
     const firstTurn = messages[0];
     expect(firstTurn?.role).toBe("user");
     expect(firstTurn?.content).toContain("You are Dani, a desktop agent.");
@@ -588,18 +594,12 @@ describe("tools on the hosted route", () => {
     };
     await askHostedFreeChat([{ role: "user", content }], options);
     await askHostedFreeChat([{ role: "user", content }, ...callTurns], options);
-    const expected = available ? expect.stringContaining("Computer Use is available on this desktop") : content;
+    const guide = available
+      ? [{ role: "system", content: expect.stringContaining("Computer Use is available on this desktop") }]
+      : [];
     expect(bodies.map((body) => JSON.parse(body))).toMatchObject([
-      { tools, messages: [{ role: "user", content: expected }] },
-      {
-        tools,
-        messages: available
-          ? [
-              { role: "user", content: expect.stringMatching(/Computer Use is available[\s\S]*Open a text editor/) },
-              ...callTurns,
-            ]
-          : callTurns,
-      },
+      { tools, messages: [...guide, { role: "user", content }] },
+      { tools, messages: [...guide, { role: "user", content }, ...callTurns] },
     ]);
   });
 
@@ -685,18 +685,17 @@ describe("tools on the hosted route", () => {
           function: { name: nameFor(name), description: description.slice(0, 256), parameters },
         })),
       ]),
-      messages: [{ role: "user", content: expect.stringContaining("call the listed Computer Use tools directly") }],
+      messages: [
+        { role: "system", content: expect.stringContaining("call the listed Computer Use tools directly") },
+        prompt,
+      ],
     });
     expect(bodies[0]).toMatchObject({
-      messages: [{ role: "user", content: expect.stringContaining("Omit session on desktop calls") }],
+      messages: [{ role: "system", content: expect.stringContaining("Omit session on desktop calls") }, prompt],
     });
     expect(JSON.stringify(bodies[0])).not.toContain(nameFor("scroll"));
     expect(bodies[1]).toMatchObject({
-      messages: [
-        { role: "user", content: expect.stringContaining(prompt.content) },
-        { role: "assistant", tool_calls: [desktopCall, nativeCall] },
-        ...results,
-      ],
+      messages: [{ role: "system" }, prompt, { role: "assistant", tool_calls: [desktopCall, nativeCall] }, ...results],
     });
   });
 

@@ -52,10 +52,20 @@ function isCloudModel(model: string | undefined): boolean {
   return model?.includes("-cloud") === true;
 }
 
-/** What the hosted endpoint accepts: short turns, the last one from the user. */
-const MAX_TURNS = 20;
-const MAX_TURN_CHARS = 4_000;
-const MAX_TOTAL_CHARS = 8_000;
+interface ChatWindow {
+  readonly turns: number;
+  readonly turnChars: number;
+  readonly systemChars: number;
+  readonly totalChars: number;
+}
+
+const NARROW_WINDOW: ChatWindow = { turns: 20, turnChars: 4_000, systemChars: 4_000, totalChars: 8_000 };
+const CHAT_WINDOWS: readonly ChatWindow[] = [
+  { turns: 60, turnChars: 24_000, systemChars: 22_000, totalChars: 72_000 },
+  { turns: 30, turnChars: 8_000, systemChars: 8_000, totalChars: 23_000 },
+  NARROW_WINDOW,
+];
+const acceptedWindows = new Map<string, number>();
 const TRIMMED_HEAD_CHARS = 1_000;
 const TRIMMED_MARK = "\n[…]\n";
 /**
@@ -182,20 +192,20 @@ function hostedToolCalls(value: unknown): HostedToolCall[] | null {
   return calls;
 }
 
-function trim(text: string): string {
-  return text.length > MAX_TURN_CHARS ? text.slice(0, MAX_TURN_CHARS) : text;
+function trim(text: string, limit: number): string {
+  return text.length > limit ? text.slice(0, limit) : text;
 }
 
-function trimMiddle(text: string): string {
-  if (text.length <= MAX_TURN_CHARS) return text;
-  const tail = MAX_TURN_CHARS - TRIMMED_HEAD_CHARS - TRIMMED_MARK.length;
+function trimMiddle(text: string, limit: number): string {
+  if (text.length <= limit) return text;
+  const tail = limit - TRIMMED_HEAD_CHARS - TRIMMED_MARK.length;
   return `${text.slice(0, TRIMMED_HEAD_CHARS)}${TRIMMED_MARK}${text.slice(-tail)}`;
 }
 
-function turnContent(value: unknown, trimText: (text: string) => string = trim): HostedContent {
-  if (!Array.isArray(value)) return trimText(textOf(value));
+function turnContent(value: unknown, limit: number, trimText = trim): HostedContent {
+  if (!Array.isArray(value)) return trimText(textOf(value), limit);
   const parts: (HostedTextPart | HostedImagePart)[] = [];
-  let textRemaining = MAX_TURN_CHARS;
+  let textRemaining = limit;
   let hasImage = false;
   for (const part of value) {
     if (isRecord(part) && part.type === "image_url" && isRecord(part.image_url)) {
@@ -205,32 +215,32 @@ function turnContent(value: unknown, trimText: (text: string) => string = trim):
         hasImage = true;
       }
     } else {
-      const text = trimText(textOf([part])).slice(0, textRemaining);
+      const text = trimText(textOf([part]), limit).slice(0, textRemaining);
       if (text) parts.push({ type: "text", text });
       textRemaining -= text.length;
     }
   }
-  return hasImage ? parts : trimText(textOf(value));
+  return hasImage ? parts : trimText(textOf(value), limit);
 }
 
 /** One message from the app's route as a turn the endpoint accepts, or null. */
-function turnOf(message: unknown): HostedTurn | null {
+function turnOf(message: unknown, limit: number): HostedTurn | null {
   if (!isRecord(message)) return null;
   const role = typeof message.role === "string" ? message.role : "user";
   if (role === "tool") {
     const toolCallId = typeof message.tool_call_id === "string" ? message.tool_call_id.trim() : "";
     if (!toolCallId) return null;
-    return { role: "tool", content: turnContent(message.content), tool_call_id: toolCallId };
+    return { role: "tool", content: turnContent(message.content, limit), tool_call_id: toolCallId };
   }
   if (role !== "user" && role !== "assistant") return null;
   const calls = hostedToolCalls(message.tool_calls);
   if (calls === null) return null;
   if (role === "user") {
-    const content = turnContent(message.content, trimMiddle);
+    const content = turnContent(message.content, limit, trimMiddle);
     if (!content && calls.length === 0) return null;
     return calls.length > 0 ? { role, content, tool_calls: calls } : { role, content };
   }
-  const content = trim(textOf(message.content));
+  const content = trim(textOf(message.content), limit);
   if (!content && calls.length === 0) return null;
   return calls.length > 0 ? { role, content, tool_calls: calls } : { role, content };
 }
@@ -251,20 +261,24 @@ function turnChars(turn: HostedTurn): number {
  * conversation is sent. A tool result is sent with the assistant turn that
  * asked for it, because a result with no call in front of it is refused.
  */
-export function hostedFreeChatTurns(messages: unknown, keepLatestUser = false): HostedTurn[] {
+export function hostedFreeChatTurns(
+  messages: unknown,
+  keepLatestUser = false,
+  window: ChatWindow = NARROW_WINDOW,
+): HostedTurn[] {
   if (!Array.isArray(messages)) return [];
   const turns: HostedTurn[] = [];
   for (const message of messages) {
-    const turn = turnOf(message);
+    const turn = turnOf(message, window.turnChars);
     if (turn) turns.push(turn);
   }
   let start = turns.length;
   let chars = 0;
-  while (start > 0 && turns.length - start < MAX_TURNS) {
+  while (start > 0 && turns.length - start < window.turns) {
     const turn = turns[start - 1];
     if (!turn) break;
     const size = turnChars(turn);
-    if (chars + size > MAX_TOTAL_CHARS) break;
+    if (chars + size > window.totalChars) break;
     chars += size;
     start -= 1;
   }
@@ -295,7 +309,7 @@ function hostedSystemPrompt(messages: unknown): string | null {
   for (const message of messages) {
     if (!isRecord(message) || message.role !== "system") continue;
     const text = textOf(message.content);
-    return text ? trim(text) : null;
+    return text || null;
   }
   return null;
 }
@@ -569,29 +583,28 @@ export async function askHostedFreeChat(
   const offeredNames = new Set(tools?.map(toolName));
   const bridgedNames = new Set(extraTools.map(toolName).filter((name) => offeredNames.has(name)));
   const desktopInstructions = tools ? desktopInstructionsFor(tools, catalogs.length > 0) : null;
-  const turns = hostedFreeChatTurns(messages, desktopInstructions !== null).map((turn) =>
-    turn.role === "assistant" && turn.tool_calls && bridgedNames.size > 0
-      ? { ...turn, tool_calls: turn.tool_calls.map((call) => restoreDesktopCall(call, bridgedNames)) }
-      : turn,
-  );
-  if (turns.length === 0) return { busy: true };
-  const system =
-    [options.system ?? hostedSystemPrompt(messages), desktopInstructions].filter(Boolean).join("\n\n") || null;
   const toolChoice = tools ? hostedToolChoice(options.toolChoice) : undefined;
-  const body: {
-    messages: readonly unknown[];
-    model?: string;
-    tools?: readonly unknown[];
-    tool_choice?: HostedToolChoice;
-  } = {
-    messages: withRouteInstructions(turns, system, tools !== null),
+  if (tools) assertHostedTools(tools);
+  const routeSystem = options.system ?? hostedSystemPrompt(messages);
+  const bodyFor = (window: ChatWindow) => {
+    const system =
+      [routeSystem ? trim(routeSystem, window.systemChars) : null, desktopInstructions].filter(Boolean).join("\n\n") ||
+      null;
+    const totalChars =
+      window === NARROW_WINDOW ? window.totalChars : Math.max(1, window.totalChars - (system?.length ?? 0));
+    const turns = hostedFreeChatTurns(messages, desktopInstructions !== null, { ...window, totalChars }).map((turn) =>
+      turn.role === "assistant" && turn.tool_calls && bridgedNames.size > 0
+        ? { ...turn, tool_calls: turn.tool_calls.map((call) => restoreDesktopCall(call, bridgedNames)) }
+        : turn,
+    );
+    if (turns.length === 0) return null;
+    return JSON.stringify({
+      messages: withRouteInstructions(turns, system, tools !== null && window !== CHAT_WINDOWS[0]),
+      ...(options.model ? { model: options.model } : {}),
+      ...(tools ? { tools } : {}),
+      ...(toolChoice === undefined ? {} : { tool_choice: toolChoice }),
+    });
   };
-  if (options.model) body.model = options.model;
-  if (tools) {
-    assertHostedTools(tools);
-    body.tools = tools;
-    if (toolChoice !== undefined) body.tool_choice = toolChoice;
-  }
   const rawSend = options.fetchImpl ?? fetch;
   // The hosted routes answer 429 when the free pool is spent and 503 when it is busy. One refusal used to
   // end the whole turn, so a busy minute read as "the model is broken". Retry the same route first, then
@@ -622,12 +635,29 @@ export async function askHostedFreeChat(
     const url = options.url ?? (cloud ? hostedCloudUrl() : freeChatUrl());
     // The caller has already translated a picker id into one the endpoint serves; an id it would refuse never
     // reaches here, because that is the difference between a 400 in a fifth of a second and a 120s stall.
-    const response = await send(url, {
-      method: "POST",
-      headers: { "content-type": "application/json", authorization: `Bearer ${token}` },
-      body: JSON.stringify(body),
-      signal: AbortSignal.timeout(options.timeoutMs ?? ATTEMPT_MS),
-    });
+    const signal = AbortSignal.timeout(options.timeoutMs ?? ATTEMPT_MS);
+    const ask = (body: string) =>
+      send(url, {
+        method: "POST",
+        headers: { "content-type": "application/json", authorization: `Bearer ${token}` },
+        body,
+        signal,
+      });
+    let windowIndex = acceptedWindows.get(url) ?? 0;
+    let body = bodyFor(CHAT_WINDOWS[windowIndex] ?? NARROW_WINDOW);
+    if (body === null) return { busy: true };
+    let response = await ask(body);
+    while ((response.status === 400 || response.status === 413) && windowIndex < CHAT_WINDOWS.length - 1) {
+      windowIndex += 1;
+      const narrower = bodyFor(CHAT_WINDOWS[windowIndex] ?? NARROW_WINDOW);
+      if (narrower === null || narrower === body) continue;
+      body = narrower;
+      response = await ask(body);
+      if (response.ok) {
+        acceptedWindows.set(url, windowIndex);
+        logger.info("The model route takes a shorter chat than the app offers.", CHAT_WINDOWS[windowIndex]);
+      }
+    }
     if (response.status === 401 || response.status === 403) {
       // An expired session is something the person can fix. Reporting it as congestion made the app
       // treat it as transient and quietly answer from another provider instead.
