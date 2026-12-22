@@ -21,6 +21,7 @@ export const CATEGORY_LABELS = {
 } as const satisfies Record<SkillCategory, AppTextKey>;
 
 export function appCategoryLabel(category: string, t: AppTranslate): string {
+  if (category === "yours") return t("marketplace.app.yourApps");
   if (category === "other") return t("marketplace.app.more");
   return isSkillCategory(category) ? t(CATEGORY_LABELS[category]) : category;
 }

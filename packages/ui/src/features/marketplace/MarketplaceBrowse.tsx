@@ -13,7 +13,7 @@ import { MarketplaceTeams } from "./MarketplaceTeams";
 import { appCategoryLabel } from "./marketplace-listing";
 import type { MarketplaceApp } from "./marketplace-model";
 import {
-  appCategories,
+  appGroups,
   createDetail,
   listedApps,
   MARKETPLACE_TABS,
@@ -185,7 +185,7 @@ function Growing<T>(props: { each: readonly T[]; page: number; children: (shown:
 
 function AppList(props: { scope: MarketplaceScope; lists: BrowseLists }) {
   const { t } = useText();
-  const groups = createMemo(() => appCategories(props.lists.apps()));
+  const groups = createMemo(() => appGroups(props.lists.apps()));
   const id = (category: string) => `marketplace-apps-${category.replace(/\W+/gu, "-")}`;
   return (
     <Show
@@ -241,7 +241,7 @@ export function AppGroupPage(props: { scope: MarketplaceScope; category: string 
   const nav = () => props.scope.nav;
   const label = () => appCategoryLabel(category, t);
   const members = createMemo(
-    () => appCategories(listedApps(props.scope.model.apps())).find((group) => group.category === category)?.apps ?? [],
+    () => appGroups(listedApps(props.scope.model.apps())).find((group) => group.category === category)?.apps ?? [],
   );
   const apps = () => searchApps(members(), nav().state.query);
   return (

@@ -1,15 +1,13 @@
-import { Blocks, BookOpen, Bot, Button, Sparkles, TriangleAlert, UsersRound } from "@openbot/ui";
+import { Blocks, BookOpen, Bot, Button, Sparkles, UsersRound } from "@openbot/ui";
 import { useText } from "@openbot/ui/text";
 import { Dynamic } from "@solidjs/web";
 import { For, Show } from "solid-js";
 import type { BrowseLists } from "./MarketplaceBrowse";
-import { AppMark } from "./MarketplaceParts";
 import {
   MARKETPLACE_TAB_LABEL,
   MARKETPLACE_TABS,
   type MarketplaceScope,
   type MarketplaceTab,
-  ownedApps,
 } from "./marketplace-view";
 
 const TAB_ICON = { apps: Blocks, agents: Bot, personas: Sparkles, teams: UsersRound, skills: BookOpen } as const;
@@ -17,18 +15,10 @@ const TAB_ICON = { apps: Blocks, agents: Bot, personas: Sparkles, teams: UsersRo
 export function MarketplaceNav(props: { scope: MarketplaceScope; lists: BrowseLists }) {
   const { t } = useText();
   const nav = () => props.scope.nav;
-  const top = () => nav().state.stack.at(-1);
-  const yours = () => ownedApps(props.scope.model.apps());
-  const appCurrent = (id: string) => {
-    const view = top();
-    return view?.kind === "app" && view.id === id ? ("page" as const) : undefined;
-  };
   const kindCurrent = (tab: MarketplaceTab) => {
-    const view = top();
+    const view = nav().state.stack.at(-1);
     if (nav().state.tab !== tab || !view) return undefined;
-    if (view.kind === "browse") return "page" as const;
-    if (view.kind === "app" && yours().some((app) => app.id === view.id)) return undefined;
-    return "location" as const;
+    return view.kind === "browse" ? ("page" as const) : ("location" as const);
   };
   return (
     <aside class="marketplace-nav" aria-labelledby="marketplace-nav-title">
@@ -65,38 +55,6 @@ export function MarketplaceNav(props: { scope: MarketplaceScope; lists: BrowseLi
           </For>
         </ul>
       </nav>
-      <Show when={yours().length > 0}>
-        <section class="marketplace-nav-group" aria-labelledby="marketplace-nav-yours">
-          <h3 id="marketplace-nav-yours" class="marketplace-nav-heading">
-            {t("marketplace.app.yourApps")}
-          </h3>
-          <ul class="settings-modal-nav marketplace-nav-list">
-            <For each={yours()} keyed={(app) => app.id}>
-              {(app) => (
-                <li>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    class="settings-modal-nav-item marketplace-nav-item marketplace-nav-app"
-                    data-cuelume-tap="navigate"
-                    aria-current={appCurrent(app().id)}
-                    onClick={() => nav().show("apps", { kind: "app", id: app().id })}
-                  >
-                    <span class="marketplace-nav-mark">
-                      <AppMark app={app()} />
-                    </span>
-                    <span class="marketplace-nav-name">{app().name}</span>
-                    <Show when={app().status === "attention"}>
-                      <TriangleAlert class="marketplace-nav-warning" aria-hidden="true" />
-                      <span class="marketplace-visually-hidden">{t("marketplace.app.attention")}</span>
-                    </Show>
-                  </Button>
-                </li>
-              )}
-            </For>
-          </ul>
-        </section>
-      </Show>
     </aside>
   );
 }

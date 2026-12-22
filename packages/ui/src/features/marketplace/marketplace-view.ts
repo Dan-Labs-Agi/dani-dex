@@ -184,6 +184,8 @@ const COMPOSIO_CATEGORY = {
   research: "Web search & research",
 } as const satisfies Record<SkillCategory, string>;
 
+export const OWNED_CATEGORY = "yours";
+
 export interface MarketplaceAppGroup {
   category: string;
   apps: MarketplaceApp[];
@@ -215,7 +217,15 @@ export function composioCategoryLabel(category: string): string {
 }
 
 export function ownedApps(apps: readonly MarketplaceApp[]): MarketplaceApp[] {
-  return apps.filter((app) => app.status === "connected" || app.status === "attention");
+  return apps
+    .filter((app) => app.status === "connected" || app.status === "attention")
+    .sort((a, b) => Number(b.status === "attention") - Number(a.status === "attention"));
+}
+
+export function appGroups(apps: readonly MarketplaceApp[]): MarketplaceAppGroup[] {
+  const owned = ownedApps(apps);
+  const others = appCategories(apps.filter((app) => !owned.includes(app)));
+  return owned.length > 0 ? [{ category: OWNED_CATEGORY, apps: owned }, ...others] : others;
 }
 
 export function createDetail<T>(load: () => Promise<T | undefined>) {
