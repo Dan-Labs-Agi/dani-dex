@@ -2,10 +2,12 @@ import type { ExpressionId } from "@norbert_bodziony/bloub";
 import type { PlushTransition } from "@norbert_bodziony/bloub/plush";
 import type { AvatarMood } from "@openbot/brand/bloub-avatar-motion";
 import type { AgentStepActivity, AvatarColor, AvatarHue } from "@openbot/contracts/ipc";
-import { createEffect, createMemo, createSignal, Show } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { createEffect, createMemo, createSignal, onSettled, Show } from "solid-js";
 import daniChief from "../../assets/plush/dani-chief.webp";
 import type { AvatarMotion, SupportedAvatarSilhouetteId } from "../../bloub-avatar";
 import type { AgentProfile } from "../../data";
+import { observeOnScreen } from "../../on-screen";
 import { agentTargetHue } from "./agent-colour";
 import { CHIEF_SEED, characterSpritesFor } from "./character-faces";
 
@@ -35,6 +37,29 @@ interface AgentAvatarProps {
   eyeScale?: number;
   class?: string;
   style?: Record<string, string>;
+}
+
+function CharacterAvatar(props: {
+  class: string;
+  style: Record<string, string> | undefined;
+  mood: AvatarMood;
+  children: JSX.Element;
+}) {
+  let avatar: HTMLSpanElement | undefined;
+  const [onScreen, setOnScreen] = createSignal(false);
+  onSettled(() => (avatar ? observeOnScreen(avatar, setOnScreen) : undefined));
+  return (
+    <span
+      ref={avatar}
+      class={[props.class, { "agent-avatar-on-screen": onScreen() }]}
+      style={props.style}
+      data-avatar="character"
+      data-mood={props.mood}
+      aria-hidden="true"
+    >
+      {props.children}
+    </span>
+  );
 }
 
 export function AgentAvatar(props: AgentAvatarProps) {
@@ -72,7 +97,7 @@ export function AgentAvatar(props: AgentAvatarProps) {
     <Show
       when={image() && !imageFailed()}
       fallback={
-        <span class={className()} style={props.style} data-avatar="character" data-mood={mood()} aria-hidden="true">
+        <CharacterAvatar class={className()} style={props.style} mood={mood()}>
           <span
             class={`agent-avatar-body ${sprites().bodyClass}`}
             style={{ "--avatar-phase": `${(hashPhase(seed()) % 3000) / -1000}s`, "--avatar-tint": tint() }}
@@ -89,7 +114,7 @@ export function AgentAvatar(props: AgentAvatarProps) {
             </Show>
             <img class="agent-avatar-layer agent-avatar-arm" src={sprites().arm} alt="" draggable={false} />
           </span>
-        </span>
+        </CharacterAvatar>
       }
     >
       <span

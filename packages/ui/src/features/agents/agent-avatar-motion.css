@@ -73,6 +73,11 @@
   animation: agent-avatar-bow 3.6s ease-in-out infinite;
 }
 
+.agent-avatar:not(.agent-avatar-on-screen) :is(.agent-avatar-body, .agent-avatar-blink),
+:root[data-openbot-ambient-motion-paused] .agent-avatar :is(.agent-avatar-body, .agent-avatar-blink) {
+  animation-play-state: paused;
+}
+
 /* Hover: stand still, smile and wave the right hand high. */
 .agent-avatar-motion-hover:hover .agent-avatar-body {
   animation: agent-avatar-hello 1.2s ease-in-out infinite;
