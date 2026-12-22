@@ -982,6 +982,22 @@
   "composer.mode.title": ["ar", "de", "es", "fr", "he", "it", "ja", "ko", "nl", "pl", "pt", "ru", "tr", "zh"],
   "composer.picker.commandLabel": ["ar", "de", "es", "fr", "he", "it", "ja", "ko", "nl", "pl", "pt", "ru", "tr", "zh"],
   "composer.placeholder.answer": ["ko", "nl", "zh"],
+  "composer.placeholder.daniSetup": [
+    "ar",
+    "de",
+    "es",
+    "fr",
+    "he",
+    "it",
+    "ja",
+    "ko",
+    "nl",
+    "pl",
+    "pt",
+    "ru",
+    "tr",
+    "zh"
+  ],
   "composer.send.answer": ["ko", "nl", "zh"],
   "conversation.contextImport.back": [
     "ar",

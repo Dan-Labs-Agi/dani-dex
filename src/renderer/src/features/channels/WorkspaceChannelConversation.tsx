@@ -2,6 +2,7 @@ import type { AgentStatus, BrowserTakeoverRequest, CentralAuthUser } from "@open
 import { createMemo, Show } from "solid-js";
 import { useNavigation } from "../../navigation";
 import { usePlatform } from "../../platform";
+import { useProviders } from "../../providers";
 import { quitShortcutHintShown } from "../../quit-shortcut-hint";
 import { useTurns } from "../../turns";
 import { useAuth } from "../account/account-context";
@@ -75,6 +76,8 @@ function DesktopChannelConversation(props: { channelId: string; account: () => C
   } = useBrowserTabs();
   const { activeRemoteDesktopSession, remoteDesktopWorkspaceVisible, openRemoteDesktopWorkspace } = useRemoteDesktop();
   const windowPage = useWindowPage();
+  const { providerRuntimeStatuses, providerRuntimeDownloadsAvailable, downloadProviderRuntime } = useProviders();
+  const localDownloads = () => activeServer()?.kind === "local" && providerRuntimeDownloadsAvailable();
   const isOwnSender = (senderId: string) => {
     const state = auth.centralAuth();
     return isReaderAuthor(senderId, {
@@ -140,6 +143,8 @@ function DesktopChannelConversation(props: { channelId: string; account: () => C
         openAppSettingRow,
       )}
       agentStatus={shownAgentStatus()}
+      providerRuntimeStatuses={localDownloads() ? providerRuntimeStatuses() : undefined}
+      onDownloadProvider={localDownloads() ? downloadProviderRuntime : undefined}
       agent={undefined}
       agents={agentList()}
       mentionAgents={view.mentionAgents()}
