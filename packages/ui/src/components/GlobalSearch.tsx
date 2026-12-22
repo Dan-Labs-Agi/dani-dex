@@ -9,7 +9,6 @@ import {
   Button,
   CalendarClock,
   Combobox,
-  Command,
   CornerDownLeft,
   Dialog,
   File as FileIcon,
@@ -36,6 +35,7 @@ import {
   Show,
   untrack,
 } from "solid-js";
+import { MOD_KEY } from "../mod-key";
 import { createScrollFades } from "./createScrollFades";
 import { GlobalSearchPlush } from "./GlobalSearchPlush";
 import { playDialogExit, trackResultHighlight, trackResultsHeight } from "./global-search-motion";
@@ -966,9 +966,7 @@ export function GlobalSearch(props: GlobalSearchProps) {
               {t("conversation.globalSearch.hint.filter")}
             </span>
             <span class="global-search-hint">
-              <Kbd>
-                <Command />
-              </Kbd>
+              <Kbd>{MOD_KEY}</Kbd>
               <Kbd>1–9</Kbd>
               {t("conversation.globalSearch.hint.jump")}
             </span>

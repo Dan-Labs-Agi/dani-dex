@@ -411,10 +411,10 @@ export function createProviderRuntimeStore(
     };
   });
   return {
-    providerRuntimeStatuses: (): Partial<Record<AgentProviderId, ProviderRuntimeStatus>> => ({
-      ...providerRuntimeSnapshot().providers,
-      openinstinct: providerRuntimeSnapshot().providers.pi,
-    }),
+    providerRuntimeStatuses: (): Partial<Record<AgentProviderId, ProviderRuntimeStatus>> => {
+      const { providers } = providerRuntimeSnapshot();
+      return { ...providers, openinstinct: providers.pi, ...(providers.hermes ? { dani: providers.hermes } : {}) };
+    },
     toolRuntimeStatuses: () => providerRuntimeSnapshot().toolRuntimes,
     providerAvailableVersions: () =>
       Object.fromEntries(PROVIDERS.map((provider) => [provider, providerUpdate(provider).availableVersion])),

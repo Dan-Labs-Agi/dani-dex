@@ -18,8 +18,9 @@ import {
 } from "@openbot/ui";
 import type { JSX } from "@solidjs/web";
 import { createMemo, For, Show, untrack } from "solid-js";
+import { MOD_KEY } from "../../mod-key";
 import { useText } from "../../text";
-import { Hint, MOD_KEY } from "./workflow-board";
+import { Hint } from "./workflow-board";
 import { type CanvasColor, colorVar } from "./workflow-node-parts";
 
 export const hudBarRect = (anchor?: HTMLElement) => anchor?.closest(".wfn-hud")?.getBoundingClientRect();

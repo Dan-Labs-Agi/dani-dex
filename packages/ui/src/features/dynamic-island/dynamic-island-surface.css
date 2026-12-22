@@ -957,7 +957,7 @@ div.dynamic-island-surface-context-line span {
   height: 6px;
   translate: -50% 0;
   border-radius: 0 0 var(--openbot-radius-pill) var(--openbot-radius-pill);
-  background: var(--openbot-bg-elevated);
+  background: var(--openbot-bg-surface-raised);
   opacity: 0.55;
   pointer-events: auto;
   transition: opacity var(--openbot-duration-fast) var(--openbot-ease-out);

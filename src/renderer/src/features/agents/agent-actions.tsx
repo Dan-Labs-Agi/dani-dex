@@ -139,6 +139,7 @@ const AgentActions = createSimpleContext({
             if (summary) addNewAgent(summary);
           }
           headId = installed.agentIds[0] ?? null;
+          if (headId) openCreatedAgent(headId);
           await channels.refresh(installed.channelId);
           desktopAnalytics.scope().track("agent_action", { action: "create", result: "succeeded" });
           return true;

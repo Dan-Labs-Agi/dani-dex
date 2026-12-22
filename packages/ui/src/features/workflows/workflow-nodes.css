@@ -4245,7 +4245,7 @@ svg.wfn-shape-surface {
   border-radius: var(--openbot-radius-pill);
   background: var(--openbot-media-control-scrim);
   color: var(--openbot-media-control-text);
-  font-size: var(--openbot-text-xs);
+  font-size: var(--openbot-text-sm);
   font-weight: var(--openbot-weight-medium);
   line-height: 1.6;
 }

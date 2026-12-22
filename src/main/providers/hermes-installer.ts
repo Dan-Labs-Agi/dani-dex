@@ -9,7 +9,7 @@ import type { AgentProviderStatus, ProviderRuntimeStatus } from "@openbot/contra
 import { isBoolean, isDynamicRecord, isString } from "@openbot/contracts/runtime-values";
 import { sourceText } from "@openbot/i18n/source";
 import { createOpenBotLogger, redactText, toLogValue } from "@openbot/logging";
-import { Deferred, Effect, Exit, Fiber, Scope } from "effect";
+import { Deferred, Effect, Exit, Fiber, Schedule, Scope } from "effect";
 import { configuredCliPath, resolveHermesCli } from "../../backend/process/cli";
 import {
   HERMES_SHARED_ROOT_ENV,
@@ -42,6 +42,7 @@ const STAGES = [
 type Stage = (typeof STAGES)[number][0];
 
 const DOWNLOAD_TIMEOUT_MS = 60_000;
+const DOWNLOAD_RETRIES = 4;
 const STAGE_TIMEOUT_MS = 20 * 60_000;
 const OUTPUT_LIMIT = 64 * 1024;
 /**
@@ -510,12 +511,16 @@ export class HermesInstaller extends EventEmitter<{ status: [] }> {
           Effect.sync(() => logger.warn("The Hermes installer did not download.", toLogValue(error.cause))),
         ),
         Effect.mapError(() => failed),
+        Effect.flatMap((answer) => {
+          if (answer.ok) return Effect.succeed(answer);
+          logger.warn("The Hermes installer did not download.", { status: answer.status });
+          return runtimeIO(async () => await answer.body?.cancel()).pipe(
+            Effect.ignore,
+            Effect.andThen(Effect.fail(failed)),
+          );
+        }),
+        Effect.retry({ times: DOWNLOAD_RETRIES, schedule: Schedule.exponential("3 seconds") }),
       );
-      if (!response.ok) {
-        logger.warn("The Hermes installer did not download.", { status: response.status });
-        yield* runtimeIO(async () => await response.body?.cancel()).pipe(Effect.ignore);
-        return yield* failed;
-      }
       const body = yield* readLimitedBody(response, sourceText("error.provider.hermesInstallFailed"));
       const digest = body ? createHash("sha256").update(body).digest("hex") : null;
       if (!body || digest !== HERMES_INSTALLER.sha256) {

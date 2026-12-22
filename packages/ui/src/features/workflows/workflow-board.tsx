@@ -417,8 +417,6 @@ function nodeName(element: Element | null | undefined, fallback: string): string
   return element?.closest("[data-node-id]")?.getAttribute("aria-label") ?? fallback;
 }
 
-export const MOD_KEY = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.userAgent) ? "⌘" : "Ctrl";
-
 export function Hint(props: {
   label: string;
   keys?: readonly string[] | undefined;

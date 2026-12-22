@@ -1,5 +1,6 @@
 import { ProviderLogo } from "@openbot/brand";
 import {
+  isConnectedAccountProvider,
   isHiddenProvider,
   isInstallerProvider,
   isManagedRuntimeProvider,
@@ -308,7 +309,11 @@ function ProviderList(props: ProviderSettingsPageProps & { onOpen: (id: PageId) 
     needle() === "" || texts.some((text) => text?.toLowerCase().includes(needle()));
   const shown = createMemo(() =>
     props.options
-      .filter((option) => !isStandaloneBlockedProvider(option.id) && !isHiddenProvider(option.id))
+      .filter(
+        (option) =>
+          (!isStandaloneBlockedProvider(option.id) || isConnectedAccountProvider(option.id)) &&
+          !isHiddenProvider(option.id),
+      )
       .filter((option) =>
         matches(
           option.name,

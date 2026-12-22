@@ -1,9 +1,9 @@
 import type { AppTextKey } from "@openbot/i18n";
 import { buttonVariants, DropdownMenu, Kbd, MapIcon, Minus, Network, Plus, Scan } from "@openbot/ui";
 import { For, Show } from "solid-js";
+import { MOD_KEY } from "../../mod-key";
 import { useText } from "../../text";
 import { HudButton, hudBarRect } from "./WorkflowCanvasHud";
-import { MOD_KEY } from "./workflow-board";
 
 const ZOOM_PRESETS = [0.25, 0.5, 0.75, 1, 1.5, 2];
 

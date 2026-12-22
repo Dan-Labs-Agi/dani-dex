@@ -1775,7 +1775,7 @@
   gap: var(--openbot-space-3);
   padding: var(--openbot-space-2);
   border-radius: var(--openbot-radius-md);
-  color: var(--openbot-text);
+  color: var(--openbot-text-primary);
   font-weight: var(--openbot-weight-regular);
   text-align: start;
 }

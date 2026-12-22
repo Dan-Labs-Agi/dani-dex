@@ -1646,6 +1646,6 @@ body,
 .account-login-or {
   margin: 0;
   text-align: center;
-  font-size: var(--openbot-text-xs);
+  font-size: var(--openbot-text-sm);
   opacity: 0.6;
 }

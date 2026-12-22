@@ -611,6 +611,10 @@ export function isStandaloneBlockedProvider(provider: AgentProviderRef): boolean
 /** Accounts a person can connect and use on top of the one harness. They are listed only while connected. */
 export const CONNECTED_ACCOUNT_PROVIDERS: readonly AgentProviderId[] = ["codex", "claude"];
 
+export function isConnectedAccountProvider(provider: AgentProviderRef): boolean {
+  return isAgentProvider(provider) && CONNECTED_ACCOUNT_PROVIDERS.includes(provider);
+}
+
 /** Rows that never show in a provider list: the upstream id of the harness, and Open Instinct while it is off. */
 export function isHiddenProvider(provider: AgentProviderRef): boolean {
   return provider === "hermes" || (provider === "openinstinct" && !OPEN_INSTINCT_ENABLED);

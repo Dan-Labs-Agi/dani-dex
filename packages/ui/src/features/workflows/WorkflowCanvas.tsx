@@ -78,6 +78,7 @@ import {
   untrack,
 } from "solid-js";
 import { avatarHeadColor } from "../../bloub-avatar";
+import { MOD_KEY } from "../../mod-key";
 import { useText } from "../../text";
 import {
   type AddItem,
@@ -133,7 +134,6 @@ import {
   customStepName,
   inCanvas,
   isEditable,
-  MOD_KEY,
   type PortRef,
   resizeCursor,
   showsStrip,
