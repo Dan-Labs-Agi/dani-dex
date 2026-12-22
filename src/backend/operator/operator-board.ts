@@ -174,16 +174,32 @@ export function readOperatorBoard(
   }
 }
 
-export function readNextWake(db: string): number | null {
+export function readWorkMark(db: string): string {
+  if (!existsSync(db)) return "";
+  const connection = new DatabaseSync(db, { readOnly: true, timeout: 2_000 });
+  try {
+    const row: Row | undefined = connection
+      .prepare(
+        `SELECT (SELECT count(*) FROM effect WHERE state = 'verified') AS actions,
+                (SELECT coalesce(sum(rev), 0) FROM source_note WHERE id LIKE 'progress:%') AS notes`,
+      )
+      .get();
+    return `${row?.actions}/${row?.notes}`;
+  } finally {
+    connection.close();
+  }
+}
+
+export function readNextWake(db: string, nowSeconds: number): number | null {
   if (!existsSync(db)) return null;
   const connection = new DatabaseSync(db, { readOnly: true, timeout: 2_000 });
   try {
     const row: Row | undefined = connection
       .prepare(
         `SELECT min(CAST(m.value AS INTEGER)) AS at FROM goal g JOIN meta m ON m.key = 'wake:' || g.id
-         WHERE g.task_id = ? AND g.status = 'open'`,
+         WHERE g.task_id = ? AND g.status = 'open' AND CAST(m.value AS INTEGER) > ?`,
       )
-      .get(OPERATOR_TASK);
+      .get(OPERATOR_TASK, nowSeconds);
     return typeof row?.at === "number" ? row.at : null;
   } finally {
     connection.close();

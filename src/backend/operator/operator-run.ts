@@ -39,10 +39,12 @@ export interface OperatorCaps {
 export const OPERATOR_CAPS: OperatorCaps = { run: 2, day: 15, total: 40 };
 const PRICE = { in: 2e-6, out: 10e-6, cacheWrite: 2.5e-6, cacheRead: 0.2e-6 };
 const RUN_LIMIT_MS = 15 * 60_000;
-export const RUN_LIMIT_REACHED = "stopped at the time limit";
+export const RUN_LIMIT_REACHED = "stopped at the limit of one run";
 const REACH_TIMEOUT_MS = 15_000;
 const STOP_ATTEMPTS = 40;
 const MAX_TURNS = 60;
+const SPEND_CHECK_MS = 3_000;
+const PAUSE_AT_SHARE = 0.6;
 
 export interface OperatorModel {
   readonly default: string;
@@ -518,6 +520,14 @@ function prepare(options: OperatorRunOptions, paths: OperatorPaths): void {
   writeFileSync(join(paths.managed, "config.yaml"), config, { mode: 0o600 });
 }
 
+function runSpend(home: string, before: ReadonlyMap<string, number>): number {
+  try {
+    return [...hermesSpend(home)].reduce((sum, [session, cost]) => sum + cost - (before.get(session) ?? 0), 0);
+  } catch {
+    return 0;
+  }
+}
+
 export async function runOperatorOnce(options: OperatorRunOptions): Promise<OperatorRunResult> {
   const log = options.log ?? (() => undefined);
   const paths = operatorPaths(options.root);
@@ -644,6 +654,7 @@ export async function runOperatorOnce(options: OperatorRunOptions): Promise<Oper
     })();
     work.catch(() => undefined);
     let onAbort: () => void = () => undefined;
+    let spendCheck: NodeJS.Timeout | undefined;
     const outcome = await Promise.race([
       work,
       new Promise<"timeout">((resolve) => setTimeout(() => resolve("timeout"), limit).unref()),
@@ -651,7 +662,15 @@ export async function runOperatorOnce(options: OperatorRunOptions): Promise<Oper
         onAbort = () => resolve("timeout");
         options.signal?.addEventListener("abort", onAbort, { once: true });
       }),
-    ]).finally(() => options.signal?.removeEventListener("abort", onAbort));
+      new Promise<"timeout">((resolve) => {
+        spendCheck = setInterval(() => {
+          if (runSpend(paths.home, before) > caps.run * PAUSE_AT_SHARE) resolve("timeout");
+        }, SPEND_CHECK_MS);
+      }),
+    ]).finally(() => {
+      clearInterval(spendCheck);
+      options.signal?.removeEventListener("abort", onAbort);
+    });
     if (outcome === "timeout") {
       timedOut = true;
       exit = RUN_LIMIT_REACHED;

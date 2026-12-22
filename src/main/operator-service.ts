@@ -22,6 +22,7 @@ import {
   readNextWake,
   readOperatorBoard,
   readSendOutcome,
+  readWorkMark,
 } from "../backend/operator/operator-board";
 import {
   type OperatorAnswer,
@@ -65,6 +66,7 @@ const STOP_BUDGET_MS = 8_000;
 const HERMES_RECHECK_MS = 60_000;
 const OFFLINE_QUICK_RETRIES = 10;
 const FAILURES_BEFORE_NOTE = 2;
+const MAX_STUCK_STEPS = 5;
 const KEEP_FINISHED_MS = 7 * 24 * 60 * 60_000;
 
 const CAUSE_TEXT = {
@@ -249,6 +251,8 @@ export async function startOperatorService(options: OperatorServiceOptions): Pro
   let lastProblem: string | null = null;
   let offlineRetries = 0;
   let failures = 0;
+  let stuckRuns = 0;
+  let quietUntil = 0;
   let toldProblem: string | null = null;
   const abort = new AbortController();
 
@@ -493,7 +497,7 @@ export async function startOperatorService(options: OperatorServiceOptions): Pro
     return result.usd > 0 ? null : sourceText("status.agent.operatorNoModelAnswer");
   }
 
-  function noteResult(result: OperatorRunResult): void {
+  function noteResult(result: OperatorRunResult, moved: boolean): void {
     if (result.status === "skipped" && result.offline) {
       lastProblem = sourceText("status.agent.operatorOffline");
       offlineRetries += 1;
@@ -507,7 +511,11 @@ export async function startOperatorService(options: OperatorServiceOptions): Pro
       failures = 0;
       if (toldProblem !== null) postToOpenChats(sourceText("status.agent.operatorWorksAgain"));
       toldProblem = null;
-      if (result.status === "ran" && result.detail !== "stop end_turn") runSoon(NEW_WORK_DELAY_MS);
+      if (result.status !== "ran") return;
+      const cutOff = result.detail !== "stop end_turn";
+      stuckRuns = cutOff && !moved ? Math.min(stuckRuns + 1, MAX_STUCK_STEPS) : 0;
+      quietUntil = stuckRuns > 0 ? Date.now() + minutes * 60_000 * 2 ** stuckRuns : 0;
+      if (cutOff && moved) runSoon(NEW_WORK_DELAY_MS);
       return;
     }
     failures += 1;
@@ -525,10 +533,19 @@ export async function startOperatorService(options: OperatorServiceOptions): Pro
     postToOpenChats(problem);
   }
 
+  function workMark(): string {
+    try {
+      return readWorkMark(paths.db);
+    } catch {
+      return "";
+    }
+  }
+
   async function tick(): Promise<void> {
     const hermesPath = await hermes();
     const key = options.appModelKey();
     if (missing() !== null || !hermesPath || !broker || !key) return;
+    const before = workMark();
     const result = await runOperatorOnce({
       root,
       hermes: hermesPath,
@@ -541,7 +558,7 @@ export async function startOperatorService(options: OperatorServiceOptions): Pro
     lastCheck = Date.now();
     if (result.status === "tripped") logger.error(`Operator TRIPPED: ${scrub(result.detail)}`);
     else logger.info(`Operator run ${result.status}: ${scrub(result.detail)}`);
-    noteResult(result);
+    noteResult(result, workMark() !== before);
   }
 
   function runNow(): void {
@@ -564,7 +581,7 @@ export async function startOperatorService(options: OperatorServiceOptions): Pro
     if (abort.signal.aborted) return;
     let at: number | null = null;
     try {
-      at = readNextWake(paths.db);
+      at = readNextWake(paths.db, Math.floor(Date.now() / 1000));
     } catch {
       logger.warn("Operator could not read the time of its next job.");
     }
@@ -809,7 +826,9 @@ export async function startOperatorService(options: OperatorServiceOptions): Pro
     logger.error("Autopilot could not open its link to the apps.", { error: scrub(String(error)) });
   });
 
-  timer = setInterval(runNow, minutes * 60_000);
+  timer = setInterval(() => {
+    if (Date.now() >= quietUntil) runNow();
+  }, minutes * 60_000);
   void hermes();
   startup = setTimeout(() => {
     startup = null;
