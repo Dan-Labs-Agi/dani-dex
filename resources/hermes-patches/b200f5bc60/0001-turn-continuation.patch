@@ -133,7 +133,7 @@ index dc47cd7218..d05c2c4944 100644
  _DROPPED_TOOLCALL_NUDGE_CONTENT = (
      "Your previous turn indicated a tool call but none was included. Do not narrate a plan or "
 diff --git a/agent/tool_executor.py b/agent/tool_executor.py
-index 962ce4df09..875a9394ee 100644
+index 962ce4df09..319621e00b 100644
 --- a/agent/tool_executor.py
 +++ b/agent/tool_executor.py
 @@ -15,6 +15,7 @@ from pathlib import Path
@@ -144,13 +144,14 @@ index 962ce4df09..875a9394ee 100644
  import threading
  import time
  from dataclasses import dataclass
-@@ -386,6 +387,22 @@ def _canonical_tool_name(function_name: str) -> str:
+@@ -386,6 +387,28 @@ def _canonical_tool_name(function_name: str) -> str:
      return _lta.get(function_name, function_name)
  
  
 +def _with_exact_tool_names(function_args: dict, scoped_names: frozenset) -> dict:
-+    """Turn ``<server>.<tool>`` in ``calls`` into the one matching name in the session's scope."""
-+    from tools.tool_search import normalize_tool_call_entries
++    """Turn ``<server>.<tool>`` or a bare ``<tool>`` in ``calls`` into the one matching name in the session's scope."""
++    from tools.registry import registry
++    from tools.tool_search import _core_tool_names, normalize_tool_call_entries
 +
 +    entries, err = normalize_tool_call_entries(function_args)
 +    if err:
@@ -158,7 +159,12 @@ index 962ce4df09..875a9394ee 100644
 +    for entry in entries:
 +        server, dot, tool = entry["name"].partition(".")
 +        pattern = re.compile(rf"mcp__(?:editor_)?{re.escape(server)}(?:_[0-9a-f]+)?__{re.escape(tool)}")
-+        found = [name for name in scoped_names if pattern.fullmatch(name)] if dot else []
++        if dot:
++            found = [name for name in scoped_names if pattern.fullmatch(name)]
++        elif server in _core_tool_names() or server in registry.get_all_tool_names():
++            found = []
++        else:
++            found = [name for name in scoped_names if name.startswith("mcp__") and name.endswith(f"__{server}")]
 +        if len(found) == 1:
 +            entry["name"] = found[0]
 +    return {"calls": entries}
@@ -167,7 +173,7 @@ index 962ce4df09..875a9394ee 100644
  def _unwrap_tool_search_call(
      agent, function_name: str, function_args: dict, *, flatten_probe: bool = False
  ) -> tuple[str, dict, Optional[str]]:
-@@ -404,6 +421,7 @@ def _unwrap_tool_search_call(
+@@ -404,6 +427,7 @@ def _unwrap_tool_search_call(
          from tools import tool_search as _ts
          if function_name != _ts.TOOL_CALL_NAME:
              return function_name, function_args, None
@@ -257,10 +263,10 @@ index 39d1e735ad..6d646b8060 100644
          })
 diff --git a/tests/test_zero_tool_continuation.py b/tests/test_zero_tool_continuation.py
 new file mode 100644
-index 0000000000..9dab98d17e
+index 0000000000..895d76a1d9
 --- /dev/null
 +++ b/tests/test_zero_tool_continuation.py
-@@ -0,0 +1,113 @@
+@@ -0,0 +1,119 @@
 +"""Regressions for text-only turn continuation (stall guard + zero-tool continuation).
 +
 +Both directions matter: a work request that only promises must continue into the work, and a plain
@@ -359,6 +365,12 @@ index 0000000000..9dab98d17e
 +    assert _with_exact_tool_names(calls, scope)["calls"][0] == {
 +        "name": "mcp__editor_openbot_d5ac2dbf__channel_result", "arguments": {"text": "hi"}}
 +    assert _with_exact_tool_names(calls, frozenset())["calls"][0]["name"] == "openbot.channel_result"
++    bare = lambda name, *scoped: _with_exact_tool_names(
++        {"calls": [{"name": name, "arguments": {}}]}, frozenset(scoped)
++    )["calls"][0]["name"]
++    assert bare("replay_x", "mcp__editor_openbot_1f__replay_x") == "mcp__editor_openbot_1f__replay_x"
++    assert bare("replay_x", "mcp__a__replay_x", "mcp__b__replay_x") == "replay_x"
++    assert bare("read_file", "mcp__a__read_file") == "read_file"
 +
 +
 +def test_gate_reads_the_persons_text_not_the_wrapper():
