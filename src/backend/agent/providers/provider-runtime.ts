@@ -4051,7 +4051,7 @@ export class ProviderRuntime implements ProviderPort {
         stderrLogger.warn("Grok logged a diagnostic.", { provider: client.provider, message });
         return;
       }
-      if (client.provider === "hermes") {
+      if (client.provider === "hermes" || client.provider === "dani") {
         stderrLogger.warn("Hermes logged a diagnostic.", { provider: client.provider, message });
         return;
       }

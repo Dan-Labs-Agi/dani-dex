@@ -405,6 +405,7 @@ export const messages = defineMessages("error.provider", {
   "error.provider.hermesNotStarted": "Dani could not start. Restart Dani Dex and try again.",
   "error.provider.hermesVersionUnreadable": "Unable to read the Dani version.",
   "error.provider.hermesSignIn": "Connect a model in Providers to use Dani.",
+  "error.provider.hermesTurnFailedWithReason": "Dani could not finish this turn. The reply above gives the reason.",
   "error.provider.hermesTurnFailed":
     "Dani could not finish this turn. If its reply gives a reason, do what it says. If not, an MCP server of this agent can be unavailable: check it in Marketplace, Apps, then send your message again.",
   "error.provider.hermesRefused":
