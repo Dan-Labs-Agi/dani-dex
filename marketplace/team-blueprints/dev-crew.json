@@ -107,7 +107,7 @@
     "If a routine finds nothing worth reporting, say nothing."
   ],
   "inputs": [],
-  "firstBrief": "Hello, Dev crew. Chief: tell me in a few lines what each of you does for me, then ask me which project folder to use and what the first change is. Do not create files yet.",
+  "firstBrief": "Hello, Dev crew. Chief: tell me in a few lines what each of you does for me, then ask which project folder to use and what to change. Do not create files yet.",
   "provenance": {
     "source": "Starter team 'Dev crew' in packages/contracts/src/team-templates.ts",
     "proven": "The role set, names, titles and colours are the shipped starter crew from packages/contracts/src/team-templates.ts. The skills, handoffs and cadences are written for this blueprint."

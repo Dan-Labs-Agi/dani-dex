@@ -107,7 +107,7 @@
     "If a routine finds nothing worth reporting, say nothing."
   ],
   "inputs": [],
-  "firstBrief": "Hello, Business crew. Chief: tell me in a few lines what each of you does for me, then ask me the one thing you must know about my business first. Do not create files yet.",
+  "firstBrief": "Hello, Business crew. Chief: tell me in a few lines what each of you does for me, then ask one question about my business. Do not create files yet.",
   "provenance": {
     "source": "Starter team 'Business crew' in packages/contracts/src/team-templates.ts",
     "proven": "The role set, names, titles and colours are the shipped starter crew from packages/contracts/src/team-templates.ts. The skills, handoffs and cadences are written for this blueprint."
