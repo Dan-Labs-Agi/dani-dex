@@ -1273,7 +1273,7 @@ Network traffic can also occur when:
   Agents reach a server that dani-dex signed in to through a local server on `127.0.0.1`, which adds
   the token to each call, so the token does not go to the agent's process.
   That local server tells the MCP server that the client is dani-dex: it sends
-  `User-Agent: dani-dex/<version>` and, when a session starts, the client name `openbot`, the
+  `User-Agent: dani-dex/<version>` and, when a session starts, the client name `dani-dex`, the
   dani-dex version and the title `<agent name> (dani-dex)`, so the server can show which agent made a
   change. Nothing else about the user's agents, conversations or files is sent in those requests. The
   registration names dani-dex's logo at `dani.danlab.dev`; an authorization service that shows it on its

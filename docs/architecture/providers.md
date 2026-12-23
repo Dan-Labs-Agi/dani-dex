@@ -684,7 +684,7 @@ starts each stdio server itself (`mcp-stdio-relay.ts`) and gives OpenCode a Stre
 127.0.0.1 with a bearer token. The sessions of one directory share the relay of each server, and the
 last of them to close stops it and its process group.
 
-OpenCode also keeps one `openbot` server for each directory, so the sessions of one directory share
+OpenCode also keeps one `dani` server for each directory, so the sessions of one directory share
 its token in the local MCP bridge. OpenCode gives a server 30 s to connect, then continues without it
 and does not connect again while the settings stay the same (#10749). When the bridge did not list
 its tools within that time after the session request, dani-dex gives the directory a new token and
@@ -1346,7 +1346,7 @@ not confirmed in a run).
 
 Each Mistral session runs in a `vibe-acp` process of its own (`sessionProcesses`). Vibe 3.1.2 keeps
 one MCP server of each name for the whole process, and its server fingerprint holds the header names
-but not their values. In one shared process, each session's `openbot` call went out with the bearer
+but not their values. In one shared process, each session's `dani` call went out with the bearer
 token of the session that opened last, so dani-dex ran it in that session's chat (#9805). Vibe loads
 a session that another process created (`session/load`), so an idle session closes with its
 process and opens again in a new one. A process with one session uses about 150 MB on Linux.
@@ -1527,7 +1527,7 @@ and the reply does not carry its id: each later prompt to the saved id would end
 `HERMES_ACP_FLAVOR.loadInsteadOfResume` restores with `session/load`, whose reply for a missing
 session is null, which the SDK gives as `{}`; a reply with no `modes` is a missing session.
 Hermes before 0.22.1, and Hermes 0.22.2, keep one MCP server of each name for the whole process,
-so in one shared process each session's `openbot` call went out with the bearer token of the first
+so in one shared process each session's `dani` call went out with the bearer token of the first
 session. dani-dex then ran it as that session's agent, and a message to that agent was refused as a message to
 itself (#13120). Hermes 0.22.3 gives each session its own servers (`GatewayACPAgent`,
 `gateway/session_local_mcp.py`). Hermes 0.22.1 had them too, but Hermes 0.22.2 is a rebuild of the

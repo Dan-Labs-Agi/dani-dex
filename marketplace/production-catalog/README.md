@@ -4,6 +4,8 @@ Version v31 adds 18 legal and compliance Skills for small businesses. They prepa
 
 Version v33 adds 19 original ecommerce Skills for Shopify and Amazon listings and search, product photography, feed checks, inventory, paid acquisition, email and SMS, reviews, returns, compliance, and unit economics. Each Skill names its research sources and can work from exports or supplied material without a connected account.
 
+Version v35 changes only the product and tool names in the texts.
+
 Version v34 adds 17 data and analytics Skills. They cover business queries, KPI dashboards and definitions, product analytics, experiment results, forecasts, spreadsheet models, data cleaning, and business reviews. They do not add or change Agents.
 
 Version v32 adds 18 Product Management Skills for discovery, strategy, prioritization, planning, delivery, and measurement.

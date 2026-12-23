@@ -282,7 +282,7 @@ iCloud, cannot read it.
 ## Routine flows
 
 A routine flow hands the answer of an agent routine on to other agents. The host keeps the flows,
-and agents change them with their `openbot` tools. The desktop and the web client have no routine
+and agents change them with their `dani` tools. The desktop and the web client have no routine
 canvas: the Routines view of the sidebar was removed. The host still serves the optional
 `routine-flows-v1` and `routine-flow-stop-v1` routes (see [Routine flows](servers.md#routine-flows))
 to clients in the support window that still show the canvas. The agent event `routine-flows-changed`
@@ -312,7 +312,7 @@ names the agent whose flows changed.
 - The canvas route gives routines of every trigger kind (`routine-flow-routines.ts`). A webhook
   routine carries its endpoint, event type and filters. Webhook config stays on the events API
   (`events-v1`), as in the routine settings.
-- Agents read and change flows with the `openbot` tools `list_routine_flows`, `connect_routine_agents`
+- Agents read and change flows with the `dani` tools `list_routine_flows`, `connect_routine_agents`
   and `disconnect_routine_agents` (`routine-flow-tools.ts`). `RoutineFlows` is built after the agent
   service, so the tool router reads it through a getter.
 
@@ -460,7 +460,7 @@ changed, on this computer and on a joined host.
   an unknown kind as a locked note with its fields, drops the edges that this version cannot read, and
   warns that the workflow needs a newer dani-dex. Each workflow goes through `parseCreateWorkflow` (the
   1 MB limit) and is created paused.
-- Agents use workflows with six `openbot` tools (`workflow-tools.ts`): `list_workflows`,
+- Agents use workflows with six `dani` tools (`workflow-tools.ts`): `list_workflows`,
   `read_workflow`, `edit_workflow`, `delete_workflow`, `run_workflow` and `read_workflow_runs`. They
   are not in the visible set, so before `tool_search` finds them they cost only their names. A search
   word `workflow` or `workflows` gives the schemas of all six, and no other schema or guidance, so one
@@ -537,7 +537,7 @@ does not move the switch.
   writes one activity row for each customer that it changes, and calls `changed()` once. A customer
   update names the `revision` that it read; a stale one gets `{ ok: false, conflict: "revision" }`
   and writes nothing.
-- Agents use four `openbot` tools (`agent/crm-tool.ts`): `crm_find`, `crm_customer`,
+- Agents use four `dani` tools (`agent/crm-tool.ts`): `crm_find`, `crm_customer`,
   `crm_payments` and `crm_propose`. They are not in the visible set. Only agents that an owner or
   admin let in (`crm_agent_access`) get answers. A turn from a remote member is refused, and so is a
   turn in an external chat (Slack, Telegram, Discord) or a channel thread, whose readers can be people

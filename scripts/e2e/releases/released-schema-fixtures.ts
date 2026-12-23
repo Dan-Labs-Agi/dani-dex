@@ -6,7 +6,7 @@ import { DatabaseSync } from "node:sqlite";
 import { z } from "zod";
 
 const ROOT = resolve(import.meta.dirname, "../../..");
-const WORK = join(ROOT, ".openbot-build", "released-schema-fixtures");
+const WORK = join(ROOT, ".dani-build", "released-schema-fixtures");
 const OUTPUT = join(ROOT, "src", "backend", "released-schemas", "releases.json");
 const SCHEMA_MODULES = ["src/backend/openbot-database-schema.ts", "src/backend/dani-dex-database-schema.ts"];
 const FIRST_DATABASE_TAG = "v0.1.12";

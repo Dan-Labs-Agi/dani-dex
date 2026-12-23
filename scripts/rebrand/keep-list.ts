@@ -15,7 +15,7 @@ export const SKIP_PATHS: readonly RegExp[] = [
   /^packages\/openbot-logging\//u,
   /^(?:bun\.lock|native-runtime\.lock\.json)$/u,
   /^apps\/landing\//u,
-  /^marketplace\/production-catalog\/(?:catalog\.json|README\.md|bundles\/)/u,
+  /^marketplace\/production-catalog\/(?:README\.md|bundles\/)/u,
   /(?:^|\/)\.env\.(?!example$)[^/]+$/u,
   /(?:^|\/)routeTree\.gen\.ts$/u,
 ];
