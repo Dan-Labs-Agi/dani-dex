@@ -628,7 +628,6 @@
     "@dani-dex/ui": "workspace:*",
     "@dani-dex/user-errors": "workspace:*",
     "@dani-dex/whatsapp": "workspace:*",
-    "@openbot/logging": "workspace:*",
     "@openpanel/web": "catalog:",
     "@paper-design/shaders": "catalog:",
     "@solidjs/testing-library": "catalog:",

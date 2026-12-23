@@ -350,6 +350,16 @@
           }
         }
       }
+    },
+    {
+      "includes": ["src/backend/migrations/**"],
+      "linter": {
+        "rules": {
+          "correctness": {
+            "noUndeclaredDependencies": "off"
+          }
+        }
+      }
     }
   ],
   "javascript": {

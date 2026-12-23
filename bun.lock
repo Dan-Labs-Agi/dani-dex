@@ -42,7 +42,6 @@
         "@near-intents-agent-api/sdk": "0.9.5",
         "@noble/curves": "catalog:",
         "@noble/hashes": "catalog:",
-        "@openbot/logging": "workspace:*",
         "@openpanel/web": "catalog:",
         "@paper-design/shaders": "catalog:",
         "@solidjs/testing-library": "catalog:",
