@@ -7,6 +7,7 @@ protocols:
       - dani-dex
       - openbot
 asar: true
+afterPack: scripts/build/after-pack.mjs
 artifactName: ${productName}-${version}-${arch}.${ext}
 electronUpdaterCompatibility: ">=2.16"
 electronFuses:
@@ -25,8 +26,6 @@ publish:
 files:
   - out/**/*
   - package.json
-  - LICENSE
-  - NOTICE
   - "!node_modules/@anthropic-ai/claude-agent-sdk-darwin-*/**/*"
   - "!node_modules/@anthropic-ai/claude-agent-sdk-linux-*/**/*"
   - "!node_modules/@anthropic-ai/claude-agent-sdk-win32-*/**/*"
@@ -71,6 +70,10 @@ extraResources:
     to: icons/icon-dev.png
   - from: build/icon-preview.png
     to: icons/icon-preview.png
+  - from: LICENSE
+    to: LICENSE
+  - from: THIRD_PARTY_NOTICES
+    to: THIRD_PARTY_NOTICES
   - from: node_modules/electron/dist/LICENSE
     to: licenses/Electron-LICENSE
   - from: build/licenses/sherpa-onnx-LICENSE

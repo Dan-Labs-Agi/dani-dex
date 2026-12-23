@@ -748,7 +748,7 @@ jobs:
           abi <abi/4.0>,
           include <tunables/global>
 
-          profile openbot-verify "$GITHUB_WORKSPACE/dist/$SUFFIX-unpacked/openbot" flags=(unconfined) {
+          profile openbot-verify "$GITHUB_WORKSPACE/dist/$SUFFIX-unpacked/dani-dex" flags=(unconfined) {
             userns,
           }
           PROFILE
@@ -800,8 +800,8 @@ jobs:
             sleep 1
           done
           mountPoint=$(head -n 1 "$output")
-          if [ -z "$mountPoint" ] || [ ! -x "$mountPoint/openbot" ]; then
-            echo "The AppImage did not mount with fusermount3, or its mount has no openbot executable." >&2
+          if [ -z "$mountPoint" ] || [ ! -x "$mountPoint/dani-dex" ]; then
+            echo "The AppImage did not mount with fusermount3, or its mount has no dani-dex executable." >&2
             cat "$output" >&2
             exit 1
           fi

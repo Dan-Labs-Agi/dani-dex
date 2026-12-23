@@ -1,7 +1,7 @@
 {
-  "name": "openbot",
+  "name": "dani-dex",
   "productName": "dani-dex",
-  "desktopName": "openbot.desktop",
+  "desktopName": "dani-dex.desktop",
   "version": "0.81.11",
   "description": "A local-first multi-agent desktop workspace for Codex, Claude, and Grok.",
   "author": {
@@ -628,6 +628,7 @@
     "@dani-dex/ui": "workspace:*",
     "@dani-dex/user-errors": "workspace:*",
     "@dani-dex/whatsapp": "workspace:*",
+    "@openbot/logging": "workspace:*",
     "@openpanel/web": "catalog:",
     "@paper-design/shaders": "catalog:",
     "@solidjs/testing-library": "catalog:",

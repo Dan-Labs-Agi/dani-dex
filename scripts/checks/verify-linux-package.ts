@@ -1,6 +1,6 @@
 import { spawn } from "node:child_process";
 import { constants, existsSync } from "node:fs";
-import { access, cp, lstat, mkdtemp, readdir, readFile, rm } from "node:fs/promises";
+import { access, cp, lstat, mkdtemp, readdir, readFile, rm, stat } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
@@ -54,7 +54,7 @@ const appPathArgument = process.argv.slice(2).find((argument) => !argument.start
 const appPath = resolve(
   appPathArgument ?? (architecture === "x64" ? "dist/linux-unpacked" : "dist/linux-arm64-unpacked"),
 );
-const executablePath = resolve(appPath, "openbot");
+const executablePath = resolve(appPath, "dani-dex");
 const resourcesPath = resolve(appPath, "resources");
 const asarPath = resolve(resourcesPath, "app.asar");
 const voiceRuntimePath = resolve(resourcesPath, "voice/runtime");
@@ -69,6 +69,8 @@ await Promise.all([
   access(resolve(resourcesPath, "app.asar.unpacked/node_modules/effect/dist/index.js")),
   access(asarPath),
   access(resolve(resourcesPath, "managed-skills")),
+  access(resolve(resourcesPath, "LICENSE")),
+  access(resolve(resourcesPath, "THIRD_PARTY_NOTICES")),
   access(resolve(resourcesPath, "licenses/Electron-LICENSE")),
   access(resolve(appPath, "LICENSES.chromium.html")),
   access(resolve(resourcesPath, "licenses/sherpa-onnx-LICENSE")),
@@ -165,7 +167,8 @@ if (!isString(packageJson.version)) throw new Error("package.json version is mis
 
 const packagedManifest = JSON.parse(await readAsarFile(asarPath, "package.json"));
 if (!isDynamicRecord(packagedManifest)) throw new Error("The packaged package.json is not a JSON object.");
-expectEqual(packagedManifest.name, "openbot", "packaged name");
+expectEqual(packagedManifest.name, "dani-dex", "packaged name");
+expectEqual((await stat(resolve(appPath, "openbot"))).ino, (await stat(executablePath)).ino, "old program name");
 expectEqual(packagedManifest.productName, "dani-dex", "packaged product name");
 expectEqual(packagedManifest.version, packageJson.version, "packaged version");
 
@@ -267,7 +270,7 @@ async function verifyLaunchOutsideRepository(): Promise<void> {
   const copiedAppPath = await mkdtemp(join(tmpdir(), "dani-dex-package-copy-"));
   try {
     await cp(appPath, copiedAppPath, { recursive: true, verbatimSymlinks: true });
-    await verifyLaunch(resolve(copiedAppPath, "openbot"));
+    await verifyLaunch(resolve(copiedAppPath, "dani-dex"));
   } finally {
     await rm(copiedAppPath, { recursive: true, force: true, maxRetries: 5, retryDelay: 300 });
   }

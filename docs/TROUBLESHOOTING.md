@@ -362,8 +362,8 @@ remove `~/.codex` or `~/.claude` unless you intentionally want to manage CLI log
 ## Uninstall
 
 Quit dani-dex. On macOS remove `dani-dex.app` from Applications; on Windows use the installer's
-uninstaller; on Linux delete the AppImage, `~/.local/share/applications/openbot.desktop`,
-`~/.local/share/icons/openbot.png`, and `/etc/apparmor.d/openbot` if you installed the profile. If
+uninstaller; on Linux delete the AppImage, `~/.local/share/applications/dani-dex.desktop`,
+`~/.local/share/icons/dani-dex.png`, and `/etc/apparmor.d/openbot` if you installed the profile. If
 you also want to remove local dani-dex data, follow the reset steps above. Agent CLIs and their data
 are independent and are not removed with dani-dex.
 

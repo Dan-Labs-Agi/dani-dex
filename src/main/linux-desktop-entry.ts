@@ -1,5 +1,5 @@
 import { execFile } from "node:child_process";
-import { mkdir, readdir, readFile, realpath, writeFile } from "node:fs/promises";
+import { mkdir, readdir, readFile, realpath, rm, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
@@ -9,9 +9,12 @@ import { causeHelpers } from "../backend/effect-boundary";
 
 const logger = createDaniDexLogger("linux-desktop-entry");
 
-const DESKTOP_FILE_NAME = "openbot.desktop";
-const ICON_FILE_NAME = "openbot.png";
-const WM_CLASS = "openbot";
+const APP_NAME = "dani-dex";
+const DESKTOP_FILE_NAME = "dani-dex.desktop";
+const ICON_FILE_NAME = "dani-dex.png";
+const OLD_DESKTOP_FILE_NAME = "openbot.desktop";
+const OLD_ICON_FILE_NAME = "openbot.png";
+const WM_CLASS = "dani-dex";
 const LAUNCHER_READ_CONCURRENCY = 16;
 const GSETTINGS_TIMEOUT_MS = 2_000;
 const execFileAsync = promisify(execFile);
@@ -20,13 +23,13 @@ function linuxDesktopEntry(appImagePath: string, iconPath: string, ownsWindow: b
   return `${[
     "[Desktop Entry]",
     "Type=Application",
-    "Name=dani-dex",
+    `Name=${APP_NAME}`,
     "Comment=A local-first multi-agent desktop workspace.",
     `Exec=${quoteExecutable(appImagePath)} %U`,
     `Icon=${iconPath}`,
     "Terminal=false",
     ...(ownsWindow ? ["Categories=Development;", `StartupWMClass=${WM_CLASS}`] : ["NoDisplay=true"]),
-    "MimeType=x-scheme-handler/openbot;",
+    "MimeType=x-scheme-handler/dani-dex;x-scheme-handler/openbot;",
   ].join("\n")}\n`;
 }
 
@@ -128,6 +131,7 @@ export const installLinuxDesktopEntry = Effect.fn("LinuxDesktopEntry.install")(f
   const iconPath = yield* installIcon(dataDirectory, options.iconPath);
   const ownsWindow = !(yield* anotherLauncherShouldOwnWindow(directory, appImagePath, options.environment));
   const entry = linuxDesktopEntry(appImagePath, iconPath, ownsWindow);
+  yield* removeOldEntry(directory, join(dataDirectory, "icons", OLD_ICON_FILE_NAME));
   const result = yield* Effect.result(
     Effect.gen(function* () {
       if ((yield* readEntry(path)) === entry) return path;
@@ -143,10 +147,21 @@ export const installLinuxDesktopEntry = Effect.fn("LinuxDesktopEntry.install")(f
   );
   if (result._tag === "Success") return result.success;
   logger.warn(
-    "Unable to install the desktop entry, so openbot:// links stay unregistered.",
+    "Unable to install the desktop entry, so dani-dex:// links stay unregistered.",
     toLogValue(result.failure.cause),
   );
   return null;
+});
+
+const removeOldEntry = Effect.fn("LinuxDesktopEntry.removeOldEntry")(function* (directory: string, iconPath: string) {
+  const path = join(directory, OLD_DESKTOP_FILE_NAME);
+  const entry = yield* readEntry(path);
+  if (entry === null || desktopEntryKeys(entry).get("Name") !== APP_NAME) return;
+  yield* desktopEntryIO(() => Promise.all([rm(path), rm(iconPath, { force: true })])).pipe(
+    Effect.catch((failure) =>
+      Effect.sync(() => logger.warn(`Unable to remove the old desktop entry at ${path}.`, toLogValue(failure.cause))),
+    ),
+  );
 });
 
 const installIcon = Effect.fn("LinuxDesktopEntry.installIcon")(function* (dataDirectory: string, iconPath: string) {
