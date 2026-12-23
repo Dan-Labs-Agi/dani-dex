@@ -23,7 +23,7 @@ const UNSAFE_FILE_PREFIX = sourceText("error.skill.unsafeFile", { name: "" });
 const MAX_TEXT_BYTES = 256 * 1024;
 const MAX_SKILLS = 200;
 const MAX_JOBS = 200;
-const EXPORT_SKILL_NAMES = ["dani-dex-export", "openbot-export"];
+const EXPORT_SKILL_NAMES = ["dani-dex-export", "dani-dex-export"];
 const SKILL_CODE =
   /^(?:scripts|bin)\/|\.(?:sh|bash|zsh|fish|py|js|mjs|cjs|ts|rb|pl|php|ps1|bat|cmd|exe|go|rs|lua|jar)$/iu;
 const LOCAL_DELIVERY = new Set(["", "local", "origin"]);

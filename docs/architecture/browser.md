@@ -836,7 +836,7 @@ unclear OAuth account selection, CAPTCHA (after the one checkbox click that a sn
 passkeys, and a payment confirmation that the agent cannot complete, such as approval in a bank app,
 use takeover.
 
-A bank's payment code at checkout (3-D Secure) is not an dani-dex secret. When the code is in an email
+A bank's payment code at checkout (3-D Secure) is not a dani-dex secret. When the code is in an email
 or SMS that the agent can read, such as a mail tab that it reloads, the agent types it into the bank's frame, so a weekly order
 does not wait for a person. The browser core guidance (`tool-guidance.ts`) limits this to a checkout
 that the user approved, and to a message that names the same merchant and amount; the agent types the

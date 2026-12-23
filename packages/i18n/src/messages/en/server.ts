@@ -29,7 +29,7 @@ export const messages = defineMessages("server", {
 
   "server.status.steps": "Connection steps",
   "server.status.updateCause": "{name} restarts to install Dani Dex {version}.",
-  "server.status.updateCauseNoVersion": "{name} restarts to install an Dani Dex update.",
+  "server.status.updateCauseNoVersion": "{name} restarts to install a Dani Dex update.",
   "server.status.wakeCause": "{name} was stopped. Dani Dex starts it again.",
   "server.status.connectCause": "This app connects to {name}.",
   "server.status.connectionCause": "This app lost its connection to {name}. It connects again automatically.",
@@ -149,7 +149,7 @@ export const messages = defineMessages("server", {
   "server.add.limit.manage": "Manage servers",
   "server.upsell.modal.title": "Routines stop when your computer sleeps",
   "server.upsell.modal.description":
-    "{name} runs only while your computer is on. An Dani Dex server keeps it running 24/7.",
+    "{name} runs only while your computer is on. A Dani Dex server keeps it running 24/7.",
   "server.upsell.modal.computer": "Your computer",
   "server.upsell.modal.server": "Dani Dex server",
   "server.upsell.modal.running": "Running",
@@ -162,8 +162,8 @@ export const messages = defineMessages("server", {
     one: "{count} routine needs {server} on",
     other: "{count} routines need {server} on",
   },
-  "server.upsell.notice.description": "An Dani Dex server runs them 24/7.",
-  "server.upsell.offline": "An Dani Dex server stays on 24/7, so routines keep running.",
+  "server.upsell.notice.description": "A Dani Dex server runs them 24/7.",
+  "server.upsell.offline": "A Dani Dex server stays on 24/7, so routines keep running.",
   "server.upsell.seePlans": "See plans",
   "server.upsell.notNow": "Not now",
   "server.upgrade.title": "Your agents are running out of space",

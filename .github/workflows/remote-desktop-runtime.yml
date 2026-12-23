@@ -459,7 +459,7 @@ jobs:
               --repo "$GITHUB_REPOSITORY" \
               --target "$GITHUB_SHA" \
               --title "Remote desktop runtime ${{ needs.prepare.outputs.input_digest }}" \
-              --notes "Pinned Sunshine and Moonlight Web runtime for dani-dex. This prerelease is not an dani-dex application update." \
+              --notes "Pinned Sunshine and Moonlight Web runtime for dani-dex. This prerelease is not a dani-dex application update." \
               --prerelease \
               --latest=false
           fi

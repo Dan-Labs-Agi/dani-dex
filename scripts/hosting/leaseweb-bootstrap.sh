@@ -65,7 +65,7 @@ systemctl try-reload-or-restart ssh.service
 install -d -m 0755 /etc/openbot
 write_file 0755 "$HELPER" <<'EOF'
 #!/bin/bash
-# Loads the egress rules of an dani-dex server on a Leaseweb VPS. leaseweb-bootstrap.sh installs
+# Loads the egress rules of a dani-dex server on a Leaseweb VPS. leaseweb-bootstrap.sh installs
 # this file and explains the rules.
 set -euo pipefail
 export LC_ALL=C

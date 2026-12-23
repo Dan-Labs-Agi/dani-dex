@@ -1,6 +1,6 @@
 # Hosted servers
 
-A hosted server is an dani-dex server that runs in a [boat](https://boat.dev) sandbox, so it works
+A hosted server is a dani-dex server that runs in a [boat](https://boat.dev) sandbox, so it works
 when the user's computer is off. Each server is one boat sandbox for one account. The sandbox runs
 the Linux build of dani-dex on the boat desktop. The server runs while it is in use. After 15 minutes with no
 use, the Worker stops it and keeps its data. The next client starts it again, the Worker cron
@@ -290,7 +290,7 @@ when a server is idle or boat stops a sandbox; and `error` and `deleted`. The Wo
    so it never deletes the server. After an inquiry or a later dispute the server stops with
    `plan_ended` and keeps its disk for 14 days. The Worker finds the plan through
    the invoice of the PaymentIntent (`GET /v1/invoice_payments`). A refund or dispute of a payment
-   that is not an dani-dex plan invoice changes nothing.
+   that is not a dani-dex plan invoice changes nothing.
 8. **Plan change.** The Customer Portal has no plan change (`subscription_update` is off), so only an
    operator changes a plan, in the Stripe Dashboard. A portal request with `flow: "update"` from an
    older app opens the Portal home. The owner of a server on a VPS can buy more storage: see
@@ -1438,7 +1438,7 @@ token of the machine away, so that no new server gets it. Use `auto`: new custom
 each moment, so a VPS that you selected earlier can have a server when the move starts. `auto` selects
 a ready machine first, in the locations of the currency of the server, as the account service does
 for a new server. When a new customer gets it before the token is away, it takes the next one. After the
-row changes and before the export, it checks the same IDs of `user` on the two machines, an dani-dex
+row changes and before the export, it checks the same IDs of `user` on the two machines, a dani-dex
 on the machine that is not older than that of the sandbox, and an ssh from the sandbox to the machine.
 When a step before the export fails, it gives the row back to the sandbox, and the customer sees no
 downtime. After the export starts, it stops and names the step; then finish or roll back by
@@ -1602,7 +1602,7 @@ still uses the sandbox. The downtime is the export, the copy, the import and the
    these two, it says so: then make sure that no directory of the list is from the image. The
    archive holds the account session and each provider sign-in and key of the customer: copy it only
    over SSH.
-6. On the VPS: `move-from-boat.sh import <archive>`. The command refuses an dani-dex that is older
+6. On the VPS: `move-from-boat.sh import <archive>`. The command refuses a dani-dex that is older
    than that of the sandbox, restores the archive, and compares the four SHA-256 values. An agent
    of the customer can get root in the sandbox, and the service user has no root on the VPS. So the
    service user restores the files, and only `/home/user`, `/srv/openbot-hosted` and the moved

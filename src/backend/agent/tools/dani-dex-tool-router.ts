@@ -881,7 +881,7 @@ export class DaniDexToolRouter {
                     .join(" ");
                   return daniDexToolFailure(sourceText("error.agent.historyArgumentsInvalid", { detail }));
                 }
-                logger.warn("An dani-dex history tool failed.", { tool: params.tool, error: toLogValue(error) });
+                logger.warn("A dani-dex history tool failed.", { tool: params.tool, error: toLogValue(error) });
                 return daniDexToolFailure(sourceText("error.agent.historyUnavailable"));
               });
             const result = yield* history.pipe(
@@ -1094,7 +1094,7 @@ export class DaniDexToolRouter {
                     ? channelAgentToolErrorMessage(tool, error)
                     : profileAgentToolErrorMessage(tool, error),
                 );
-                if (!(error instanceof z.ZodError)) logger.warn("An dani-dex tool failed.", { tool, error: message });
+                if (!(error instanceof z.ZodError)) logger.warn("A dani-dex tool failed.", { tool, error: message });
                 return daniDexToolFailure(message);
               });
             const correctableTool =
@@ -1516,7 +1516,7 @@ export class DaniDexToolRouter {
     if (!feedback) return daniDexToolFailure("title and text must not be empty.");
     if (!this.#requestedByPerson(senderAgentId, params.turnId, params.threadId))
       return daniDexToolFailure(
-        "Only a person's message, in your dani-dex chat or a thread they opened, can send feedback. Describe the problem in your reply instead. Do not open an dani-dex issue with GitHub tools, gh, or a browser: the repository closes issues that do not use its forms. A person can report it at https://github.com/Dan-Labs-Agi/dani-dex/issues/new/choose.",
+        "Only a person's message, in your dani-dex chat or a thread they opened, can send feedback. Describe the problem in your reply instead. Do not open a dani-dex issue with GitHub tools, gh, or a browser: the repository closes issues that do not use its forms. A person can report it at https://github.com/Dan-Labs-Agi/dani-dex/issues/new/choose.",
       );
     if (!sender.signedIn()) return form(FEEDBACK_SIGNED_OUT_NEXT);
     const searchKey = `${senderAgentId}\n${params.turnId}`;

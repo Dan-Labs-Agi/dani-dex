@@ -602,7 +602,7 @@ Each allowed contact and group has a mode: “Can give work” (`reply`, the def
 (`read`), in the `mode` column of `projection_messaging_allowed_senders` (migration 69). A message
 from a read-only chat gets the `save` sender decision (`whatsapp-senders.ts`): dani-dex saves it, with
 its author and files, for `messaging_history`, and starts no turn, also for a mention or a reply to
-an dani-dex post. `WhatsAppSession` refuses each send to a read-only chat (`place_read_only`) right
+a dani-dex post. `WhatsAppSession` refuses each send to a read-only chat (`place_read_only`) right
 before the socket sends it, so a reply, a reaction, a “Working on it…” line, a deletion, a
 `messaging_post` and a send that waited in the chat queue when the mode changed all stay out of the
 chat. `messaging_list_places` marks the place with `readOnly`, and `messaging_post` tells the agent

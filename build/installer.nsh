@@ -151,7 +151,7 @@
 !macroend
 
 ; An installation in the default folder whose registry entry is gone, for example after an update
-; that stopped, is installed again in an dani-dex subfolder (`daniDexSafeInstallDirectory`). The
+; that stopped, is installed again in a dani-dex subfolder (`daniDexSafeInstallDirectory`). The
 ; earlier copy stays in the default folder, often with files missing, and no update reaches it. Its
 ; login item and shortcuts then open a copy that fails at start. Delete its app files. Only this
 ; user has the default folder, and it holds only dani-dex.
@@ -162,7 +162,7 @@
   ${endIf}
 !macroend
 
-; Only the files and folders that an dani-dex installation has are deleted from FOLDER, so the agent
+; Only the files and folders that a dani-dex installation has are deleted from FOLDER, so the agent
 ; folders stay. A file that Windows still holds stays too; it does not stop the update. The login
 ; item names the executable (`src/main/login-item.ts`), and Electron calls it by the AppUserModelId:
 ; point it at the new copy, or dani-dex no longer opens at sign-in.
@@ -258,7 +258,7 @@
 ; dani-dex subfolder only when the chosen path does not contain "dani-dex", so a choice such as
 ; %USERPROFILE%\dani-dex (the agent workspaces) or %APPDATA%\dani-dex (the user data) would be
 ; deleted. Another account can also make a folder first and keep its rights on it. Use only a folder
-; that does not exist or that holds this user's earlier installation. Until then, add an dani-dex
+; that does not exist or that holds this user's earlier installation. Until then, add a dani-dex
 ; subfolder. The app makes %USERPROFILE%\dani-dex only at its first start, so that folder can also not
 ; exist yet: use the default folder for it and for a folder that holds it. The page shows nothing;
 ; Abort skips it. In a visible update, the install mode page has set the folder from the registry

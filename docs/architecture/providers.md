@@ -38,7 +38,7 @@ queries that contain each word of the tool name without its namespace, include t
 without a describe step. Each model step sends the full context again, so one step less saves more
 input than the added schema costs. A query word that is only in the namespace, or one shared verb
 such as "read", does not make a result strong. The other results have a short description only. When a
-strong result is an `dani_browser` tool, the results also include `dani_browser.run_script` with its
+strong result is a `dani_browser` tool, the results also include `dani_browser.run_script` with its
 schema. Agents search for the single actions that they know, such as click, and otherwise do not find the
 multi-step tool (see [Browser](browser.md)). The instructions
 tell the agent to describe a tool only when no search result gave its schema. A search with ready schemas, and each
@@ -77,7 +77,7 @@ later add context and can add model steps. Provider prompts, external plugins, c
 native model serialization are outside this measurement.
 
 Claude Code adds its own system prompt, tools, and skill listing to each Claude request.
-`claude-client.ts` turns off the bundled skills that cannot work in an dani-dex agent, lists the
+`claude-client.ts` turns off the bundled skills that cannot work in a dani-dex agent, lists the
 bundled coding skills by name only, and turns off Remote Control, commit attribution, and the tools and
 agent types made for a Claude Code host (`CLAUDE_HOST_TOOLS`). These flag settings come before the
 user, project and local settings, so the client leaves out a skill override for a user or project skill
@@ -426,7 +426,7 @@ file it installed, and every start verifies that record and the binary's `--vers
 install is used. The newest version in the store that verifies is the one that runs.
 
 `provider-runtime-blocklist.json` on `main` names versions no installation may offer. It stops a
-broken upstream release without an dani-dex release. When the dani-dex copy of a provider runs a blocked
+broken upstream release without a dani-dex release. When the dani-dex copy of a provider runs a blocked
 version, the automatic update installs the version that the check offers, also when it is older, and then
 removes the blocked copy. Each update check also removes a blocked copy that is not active. A copy that
 another dani-dex process stamped in the retention time stays. A CLI that the user installed or configured stays. A list
@@ -700,7 +700,7 @@ stdio MCP servers of these agents also see this `SHELL`; GNU make on Windows rea
 when an OpenCode release ships anomalyco/opencode#64901.
 
 OpenCode adds its own system prompt, tools, skill listing and Code Mode catalog to each request of an
-agent. `opencode-agent-defaults.ts` denies the parts that an dani-dex agent does not use: the
+agent. `opencode-agent-defaults.ts` denies the parts that a dani-dex agent does not use: the
 `question` tool (dani-dex has `ask_user`), the `opencode_list_mcp_resources` and
 `opencode_read_mcp_resource` tools (dani-dex's MCP servers serve no resources), and the `report` and
 `opencode` skills. These rules go in an `OPENCODE_CONFIG` file in the provider state folder, not in
@@ -714,7 +714,7 @@ a one-reply request goes from 5,987 to 5,288 o200k tokens (−11.7%), and a read
 12,130 to 10,732. `bun run bench:opencode-prompt-settings` runs the real driver and CLI against a fake
 model on loopback in temporary XDG folders and reports the tokens, tools, skills and catalog of each
 variant in `.dani-build/opencode-prompt-settings-bench/report.json`. `bun run smoke:opencode-agent`
-runs one agent turn with the core tools, a subagent and an dani-dex tool through `execute`, then checks
+runs one agent turn with the core tools, a subagent and a dani-dex tool through `execute`, then checks
 that global and project rules of the user win, in `.dani-build/opencode-agent-smoke/report.json`.
 
 Grok `agent stdio` ignores `--tools` and `--disallowed-tools`, so only environment and `config.toml`

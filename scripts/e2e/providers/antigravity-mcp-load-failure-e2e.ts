@@ -580,12 +580,12 @@ try {
   const called = await listAgent("called", { FAKE_OPEN_LIST: "never" });
   const calledTurn = await runTurn(called.listClient, called.threadId, { ...plain, text: "call the tool" });
   report.turns.toolCalledWithoutList = calledTurn;
-  assert.equal(calledTurn.status, "completed", "A turn that ran an dani-dex tool completes.");
-  assert.equal(calledTurn.error, null, "A turn that ran an dani-dex tool has no error.");
+  assert.equal(calledTurn.status, "completed", "A turn that ran a dani-dex tool completes.");
+  assert.equal(calledTurn.error, null, "A turn that ran a dani-dex tool has no error.");
   const calledLog = await readJsonl<{ method: string; listed: number | null; called?: boolean | null }>(called.log);
   assert.ok(
     calledLog.some((entry) => entry.method === "session/prompt" && entry.called === true),
-    "The fake ran an dani-dex tool over the bridge with no tool list.",
+    "The fake ran a dani-dex tool over the bridge with no tool list.",
   );
   assert.ok(
     calledLog.every((entry) => (entry.listed ?? 0) === 0),

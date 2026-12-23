@@ -148,7 +148,7 @@ export function PrivacyPolicy() {
       <ul>
         <li>
           <strong>Account information</strong> – email address, display name, optional profile picture, and other
-          information required to create and manage an dani-dex account.
+          information required to create and manage a dani-dex account.
         </li>
         <li>
           <strong>Authentication information</strong> – information necessary to verify identity, including email
@@ -309,7 +309,7 @@ export function PrivacyPolicy() {
 
       <h2>Provision of Personal Data</h2>
       <p>
-        Providing certain personal data is necessary to create and manage an dani-dex account, access account-related
+        Providing certain personal data is necessary to create and manage a dani-dex account, access account-related
         functionalities, and use paid Services. This includes information required for authentication, account
         administration, and subscription management.
       </p>

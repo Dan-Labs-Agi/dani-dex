@@ -138,7 +138,7 @@ deployment dependencies keep their existing order. Local commands do not change.
 times on GitHub before claiming a time reduction; parallel steps share the runner's resources.
 
 The `Provider CLI canary` workflow is not a pull request check. It runs every six hours on the newest
-upstream provider CLIs, which reach users without an dani-dex release; see
+upstream provider CLIs, which reach users without a dani-dex release; see
 [Provider CLI updates](architecture/providers.md#provider-cli-updates).
 
 The `Provider live E2E` workflow is not a pull request check either. It runs only when somebody

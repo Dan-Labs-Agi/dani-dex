@@ -318,7 +318,7 @@ handle. A client sends v1 to an older host, and refuses a file over 100 MB there
 
 ### Instance transfer with a joined server
 
-`instance-transfer-v1` moves a server's agents and server settings to or from an dani-dex transfer file
+`instance-transfer-v1` moves a server's agents and server settings to or from a dani-dex transfer file
 (see [Instance transfer](agents.md#instance-transfer)). Only an owner or admin can use it: the file holds
 every agent's memories and files, and an import adds server settings. It is protocol 7 only. Every file
 that crosses the connection is at most 100 MB, the size of one WebRTC file transfer; a computer's own

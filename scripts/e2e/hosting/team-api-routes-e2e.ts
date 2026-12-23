@@ -6304,7 +6304,7 @@ try {
       ...v10,
     });
     check(
-      "the host refuses an dani-dex memory value that is not a boolean, and writes nothing",
+      "the host refuses a dani-dex memory value that is not a boolean, and writes nothing",
       notBoolean.status === 400 && callsOf("updateAgent").length === writes,
       summary(notBoolean),
     );

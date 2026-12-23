@@ -9,7 +9,7 @@ settings in [apps/discord-app/README.md](../apps/discord-app/README.md).
 ## Connect Slack
 
 A workspace installs the one dani-dex Slack app. People mention @dani-dex or send it a direct message,
-and the Slack Orchestrator, an agent that dani-dex adds, asks the right agent and answers. This needs an dani-dex account and a name for this
+and the Slack Orchestrator, an agent that dani-dex adds, asks the right agent and answers. This needs a dani-dex account and a name for this
 computer (**Server settings**), because Slack sends the workspace's events to dani-dex's Signal
 service, which passes them to this computer.
 
@@ -69,7 +69,7 @@ browser. A joined server shows no Slack page.
 
 A Discord server installs the one dani-dex Discord app. People mention @dani-dex in a channel, and the
 Discord Orchestrator, an agent that dani-dex adds, asks the right agent and answers. As for Slack, this
-needs an dani-dex account and a name for this computer (**Server settings**): Signal keeps the bot's
+needs a dani-dex account and a name for this computer (**Server settings**): Signal keeps the bot's
 Discord connection, passes the server's mentions to this computer, and makes dani-dex's Discord posts
 for it.
 
@@ -102,7 +102,7 @@ again.
 ## What happens in Discord
 
 - A message that mentions @dani-dex starts a conversation. dani-dex replies to that message.
-- A reply to an dani-dex post continues the same conversation. The reply must keep the mention:
+- A reply to a dani-dex post continues the same conversation. The reply must keep the mention:
   Discord's **@ ON** setting of a reply does this, and it is on by default. Without the mention,
   Discord does not give the text to dani-dex.
 - A mention that replies to another person's message starts a new conversation.
@@ -116,7 +116,7 @@ again.
   the message arrived, "Working on it…" is replaced by the answer, and ✅, ❌ or ⏹️ shows the end.
   An approval has **Approve** and **Deny** buttons, and a status post has **Stop**. Only the person
   who wrote the request can press them; another person gets a reply that only they see. A reply to
-  an dani-dex post with only `stop` or `cancel` stops the request of the person who sends it.
+  a dani-dex post with only `stop` or `cancel` stops the request of the person who sends it.
 - A new post that mentions a person pings that person. A post never pings a role or `@everyone`.
 - An answer longer than 2,000 characters is sent in more than one post. A file larger than 10 MB is
   not sent, and the conversation says which files were not sent.

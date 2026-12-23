@@ -59,7 +59,7 @@ for the development application.
 ## Limits of Discord
 
 - Discord has no thread of replies. A conversation is a chain of replies, and dani-dex replies to the
-  first message of it, so that each reply to an dani-dex post names the conversation.
+  first message of it, so that each reply to a dani-dex post names the conversation.
 - Only a message that mentions dani-dex reaches it. A reply keeps the mention when its **@ ON**
   setting stays on (the default).
 - Without the Message Content intent, Discord gives dani-dex the text only of a message that

@@ -33,7 +33,7 @@ if [ -n "$DISPLAY_SIZE" ]; then
     fail "The display size must be WIDTHxHEIGHT from 640x480 to 2576x2576, for example 1920x1080."
 fi
 if [ -f "$INSTALL/hosted/service-user" ] && ! { [ -r "$INSTALL/hosted/mode" ] && [ "$(<"$INSTALL/hosted/mode")" = self ]; }; then
-  fail "This computer is an dani-dex hosted server. A self-hosted install would replace it."
+  fail "This computer is a dani-dex hosted server. A self-hosted install would replace it."
 fi
 if ! id "$SERVICE_USER" >/dev/null 2>&1; then
   useradd --system --create-home --home-dir "/var/lib/$SERVICE_USER" --shell /bin/bash "$SERVICE_USER"

@@ -62,7 +62,7 @@ adding a module or moving ownership between workspaces.
 - Cloudflare holds accounts, avatars, host configuration, memberships, invitations, and logical
   sessions; it does not hold chats, files, or commands. It also holds the signed JavaScript bundles
   of mobile over-the-air updates (`apps/mobile-updates`), which are public code and have no user data.
-  Exception: a workflow step with an dani-dex credits model sends its prompt and input pictures through
+  Exception: a workflow step with a dani-dex credits model sends its prompt and input pictures through
   the account service (`/v1/media/*`) to the media generation processor, and the result file comes
   back the same way. The account service passes them through in transit only: it does not store or
   log them, and keeps only the credit hold record. Keep the processor's name, address, key and model

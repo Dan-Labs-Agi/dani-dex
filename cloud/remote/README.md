@@ -95,7 +95,7 @@ still passes on only the messages that mention the bot. From the Gateway, Signal
   channel, author, the author's role IDs, text without the bot's mention, the replied message (with
   its author, text and time when a person wrote it and Discord gave its text), the Discord CDN
   addresses of the attachments and the time to the `ingress` socket of the host that the guild is linked to;
-- each press of an dani-dex button. Signal acknowledges it to Discord at once and passes it on;
+- each press of a dani-dex button. Signal acknowledges it to Discord at once and passes it on;
 - the removal of the bot from a guild, which ends that guild's connection on the host.
 
 A direct message to the bot gets one fixed answer, at most once an hour for each user. Signal does not

@@ -208,7 +208,7 @@ about each such task in step 7.
 - [ ] Each `key` is unique and 64 characters or fewer, and each path starts with `agents/<key>/`.
 - [ ] Each skill folder has `SKILL.md` with frontmatter.
 - [ ] The agent that runs this skill is not in `openbot-import.json`.
-- [ ] No agent has an `dani-dex-export` skill folder.
+- [ ] No agent has a `dani-dex-export` skill folder.
 - [ ] Every group chat is in `channels`, unless none of its agents are exported.
 - [ ] Each channel has at least one `members` entry, each member is an agent `key` in this export, and
       `lead` is one of the members or `null`.

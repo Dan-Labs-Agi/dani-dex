@@ -6,7 +6,7 @@ export const messages = defineMessages("sitePage", {
     "Check your connection and reload the page. If it still does not load, go back to the home page.",
   "sitePage.error.reload": "Reload page",
   "sitePage.error.home": "Back to home",
-  "sitePage.join.title": "Join an Dani Dex server",
+  "sitePage.join.title": "Join a Dani Dex server",
   "sitePage.join.description": "Open a private server invitation in Dani Dex.",
   "sitePage.join.eyebrow": "Private invitation",
   "sitePage.join.intro":
@@ -230,14 +230,14 @@ export const messages = defineMessages("sitePage", {
   "sitePage.marketplace.agents.description":
     "Agents that people made in Dani Dex. Add one to Dani Dex with its skills and routines.",
   "sitePage.marketplace.skills.title": "Skills — Dani Dex Marketplace",
-  "sitePage.marketplace.skills.description": "Skills that an Dani Dex agent can use. Add one to Dani Dex.",
+  "sitePage.marketplace.skills.description": "Skills that a Dani Dex agent can use. Add one to Dani Dex.",
   "sitePage.marketplace.apps.title": "Apps — Dani Dex Marketplace",
   "sitePage.marketplace.apps.description":
-    "Apps and tools that an Dani Dex agent can use. Open an app in Dani Dex, and decide there what it connects to.",
+    "Apps and tools that a Dani Dex agent can use. Open an app in Dani Dex, and decide there what it connects to.",
   "sitePage.marketplace.agentTitle": "{name} — Dani Dex agent",
   "sitePage.marketplace.skillTitle": "{name} — Dani Dex skill",
-  "sitePage.marketplace.agentImageAlt": "{name}, an Dani Dex agent by {creator}",
-  "sitePage.marketplace.skillImageAlt": "{name}, an Dani Dex skill by {creator}",
+  "sitePage.marketplace.agentImageAlt": "{name}, a Dani Dex agent by {creator}",
+  "sitePage.marketplace.skillImageAlt": "{name}, a Dani Dex skill by {creator}",
   "sitePage.marketplace.categories": "Categories",
   "sitePage.marketplace.allCategories": "All",
   "sitePage.marketplace.searchAgents": "Search agents",

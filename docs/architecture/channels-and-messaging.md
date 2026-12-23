@@ -538,7 +538,7 @@ the person asks for another member or for help, or when a part clearly needs ano
 - The Browser setting of a channel (`Channel.browser`, in `channel_json`, so no migration) says which
   members can use the browser there (#4135): every member (absent, or `{ kind: "members" }`), one
   member (`{ kind: "member", agentId }`), or no member (`{ kind: "none" }`). `DaniDexToolRouter`
-  refuses an `dani_browser` call of a channel thread that the setting forbids, and the answer tells
+  refuses a `dani_browser` call of a channel thread that the setting forbids, and the answer tells
   the agent to give the browser step to the browser member with `channel_assign`. The packet gives
   `browser` in the channel facts with a rule line for each member, and a line when a person gives the
   browser to every member again. A save without the field keeps the stored value. A value that this
@@ -880,7 +880,7 @@ the token and does the platform work for the hosts:
   Another account gets `discord_guild_taken`.
 - **Events.** Signal keeps one Gateway connection (`@discordjs/ws`) with the guilds, guild messages
   and direct messages intents, and no privileged intent. It passes on only a guild message that
-  mentions the bot or the bot's own role, and a press of an dani-dex button, which it acknowledges to
+  mentions the bot or the bot's own role, and a press of a dani-dex button, which it acknowledges to
   Discord at once. Discord makes that role, with the bot's name, when the bot joins a guild, and its
   autocomplete can choose it instead of the bot. Signal finds the role by its `tags.bot_id` in the
   guild and role events, and keeps only its ID in memory. It normalizes each message into
@@ -907,7 +907,7 @@ the token and does the platform work for the hosts:
   so it pings each user that it mentions, never a role or `@everyone`. Other posts and edits ping
   nobody. Attachments are signed CDN addresses, which the host downloads directly.
 - **Conversations.** A conversation is a reply chain, keyed by its first message. Every dani-dex post
-  replies to that message, so a reply to an dani-dex post names the conversation through the replied
+  replies to that message, so a reply to a dani-dex post names the conversation through the replied
   post's own reference. A direct message has no guild, so Signal answers it once with a fixed line.
 
 **WhatsApp.** A WhatsApp number links as a device of the host, so the host holds its own session and

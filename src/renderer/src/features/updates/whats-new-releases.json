@@ -16,7 +16,7 @@
         "type": "changed",
         "items": [
           "A provider can now keep up to 100 accounts. Before, the limit was 20.",
-          "Your connections to servers stay open while an dani-dex Signal server restarts or stops for maintenance.",
+          "Your connections to servers stay open while a dani-dex Signal server restarts or stops for maintenance.",
           "On a joined server, an MCP server that a member adds runs only in the agents that this member can manage. Members no longer see the secret values of MCP servers that they cannot manage."
         ]
       },
@@ -64,7 +64,7 @@
           "When the channel lead cannot route a message, the channel now says why and what to do next.",
           "Pictures in a chat on a joined server have their correct size before they load, so the chat does not move.",
           "On Windows, the app no longer stops for some seconds about every 5 minutes while it reads the Claude plan usage.",
-          "When the model's safety check refuses an dani-dex credits picture or video, the workflow and the agent now say why. No credits are used."
+          "When the model's safety check refuses a dani-dex credits picture or video, the workflow and the agent now say why. No credits are used."
         ]
       }
     ]
