@@ -22,7 +22,7 @@ export const messages = {
   "server.connection.cachedHint":
     "Wczytana zawartość i wersje robocze są zachowane. Działania serwera wznowią się po ponownym połączeniu.",
   "server.connection.computerOffline":
-    "{name} jest offline. Sprawdź, czy jego komputer jest włączony, dani-dex jest otwarty, a opcja Opublikuj ten serwer jest włączona w Ustawienia serwera > Członkowie.",
+    "{name} jest offline. Sprawdź, czy jego komputer jest włączony, Dani Dex jest otwarty, a opcja Opublikuj ten serwer jest włączona w Ustawienia serwera > Członkowie.",
   "server.connection.conversationFailed": "Nie udało się wczytać rozmowy. Spróbuj ponownie.",
   "server.connection.panelsFailed": "Nie udało się wczytać niektórych paneli obszaru roboczego. Spróbuj ponownie.",
   "server.connection.retry": "Ponów",
@@ -731,7 +731,7 @@ export const messages = {
   "server.update.waitingFor": "Oczekiwanie na: {reasons}.",
   "server.update.disabledTitle": "Zdalne aktualizacje są wyłączone",
   "server.update.disabledDescription":
-    "Użytkownik serwera {name} wyłączył aktualizacje od członków serwera. Poproś go o zaktualizowanie dani-dex lub o otwarcie sekcji Ustawienia > Aktualizacje na jego komputerze i włączenie „Zezwalaj członkom serwera na aktualizacje”.",
+    "Użytkownik serwera {name} wyłączył aktualizacje od członków serwera. Poproś go o zaktualizowanie Dani Dex lub o otwarcie sekcji Ustawienia > Aktualizacje na jego komputerze i włączenie „Zezwalaj członkom serwera na aktualizacje”.",
   "server.update.managedTitle": "Aktualizacjami zarządza Host Manager",
   "server.update.managedDescription":
     "Dani Dex Host Manager aktualizuje serwer {name}. Skontaktuj się z administratorem hosta.",

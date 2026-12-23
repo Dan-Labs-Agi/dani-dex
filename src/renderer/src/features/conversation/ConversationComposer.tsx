@@ -902,7 +902,9 @@ export function ConversationComposer() {
                           : props.server?.hostedSleep === "waking"
                             ? t("composer.placeholder.hostWaking")
                             : t("composer.placeholder.connectHost")
-                      : t("composer.placeholder.cliSetup")
+                      : daniSetup()
+                        ? t("composer.placeholder.daniSetup")
+                        : t("composer.placeholder.cliSetup")
                   : replyTarget()
                     ? t("composer.placeholder.reply")
                     : composerAnswersPrompt()

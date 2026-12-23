@@ -15,10 +15,10 @@ export const messages = defineMessages("error.messaging", {
   "error.messaging.telegramRelayUnavailable":
     "Dani Dex cannot reach Telegram on this computer. Sign in, give this computer a name, and try again.",
   "error.messaging.telegramRelayUnreachable":
-    "dani-dex cannot connect to its service from this computer. Check the internet connection, VPN, proxy, or firewall, and try again.",
+    "Dani Dex cannot connect to its service from this computer. Check the internet connection, VPN, proxy, or firewall, and try again.",
   "error.messaging.telegramRelayCertificate":
-    "dani-dex cannot make a secure connection to its service from this computer. Security software that scans HTTPS traffic, or a wrong date and time on this computer, can cause this. Check them, and try again.",
-  "error.messaging.telegramServiceUnavailable": "dani-dex cannot connect Telegram now. Try again later.",
+    "Dani Dex cannot make a secure connection to its service from this computer. Security software that scans HTTPS traffic, or a wrong date and time on this computer, can cause this. Check them, and try again.",
+  "error.messaging.telegramServiceUnavailable": "Dani Dex cannot connect Telegram now. Try again later.",
   "error.messaging.whatsappNotConnected": "This WhatsApp number is not connected.",
   "error.messaging.whatsappUnsupported": "This computer cannot connect to WhatsApp.",
   "error.messaging.whatsappTooManySenders": "A WhatsApp number can allow up to 200 contacts and groups.",

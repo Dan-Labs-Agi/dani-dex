@@ -8,15 +8,15 @@ export const messages = {
   "error.connector.githubDeviceFlowDisabled": "GitHub App nie zezwala na logowanie kodem urządzenia.",
   "error.connector.githubClientUnknown": "GitHub nie zna Client ID tej GitHub App.",
   "error.connector.githubUnexpected": "GitHub wysłał nieoczekiwaną odpowiedź: {detail}",
-  "error.connector.githubUnreachable": "dani-dex nie może połączyć się z GitHub: {detail}",
+  "error.connector.githubUnreachable": "Dani Dex nie może połączyć się z GitHub: {detail}",
   "error.connector.githubOffline":
-    "dani-dex nie może połączyć się z GitHub. Sprawdź połączenie z internetem i ustawienia DNS komputera lub serwera, na którym działa dani-dex, a potem spróbuj ponownie.",
+    "Dani Dex nie może połączyć się z GitHub. Sprawdź połączenie z internetem i ustawienia DNS komputera lub serwera, na którym działa Dani Dex, a potem spróbuj ponownie.",
   "error.connector.githubExpired": "Połączenie z GitHub wygasło. Połącz GitHub ponownie.",
   "error.connector.githubFileUnreadable": "Nie można odczytać pliku połączenia z GitHub.",
   "error.connector.githubFileTooLarge": "Plik połączenia z GitHub jest za duży.",
-  "error.connector.nearSignIn": "Zaloguj się do dani-dex, aby korzystać z portfela kryptowalut.",
+  "error.connector.nearSignIn": "Zaloguj się do Dani Dex, aby korzystać z portfela kryptowalut.",
   "error.connector.nearServiceUnavailable": "Usługa portfela kryptowalut jest niedostępna. Spróbuj ponownie później.",
-  "error.connector.nearWalletNotFound": "Ten portfel nie należy do tego konta dani-dex ani do tego serwera.",
+  "error.connector.nearWalletNotFound": "Ten portfel nie należy do tego konta Dani Dex ani do tego serwera.",
   "error.connector.nearWalletLimit": "Dziś utworzono zbyt wiele nowych portfeli. Spróbuj ponownie jutro.",
   "error.connector.nearProviderBusy": "NEAR Intents w tej chwili nie odpowiada. Spróbuj ponownie za kilka minut.",
   "error.connector.nearNoWallet":
@@ -27,13 +27,13 @@ export const messages = {
   "error.connector.nearAgentNotAllowed":
     "Ten agent nie może płacić z portfela kryptowalut. Zezwól na to w sekcji Ustawienia serwera > Sejf > Krypto.",
   "error.connector.nearGrantExpired":
-    "dani-dex nie ma zgody na płatności z portfela kryptowalut. Odnów ją w sekcji Ustawienia serwera > Sejf > Krypto.",
+    "Dani Dex nie ma zgody na płatności z portfela kryptowalut. Odnów ją w sekcji Ustawienia serwera > Sejf > Krypto.",
   "error.connector.nearUnknownAsset": "Portfel kryptowalut nie ma aktywa {asset}.",
   "error.connector.nearAmountInvalid": "{amount} nie jest prawidłową kwotą {asset}.",
   "error.connector.nearRecipientInvalid": "{recipient} nie jest kontem NEAR ani adresem w formacie chain:address.",
   "error.connector.nearRefused": "NEAR Intents Agent API odrzuciło żądanie: {detail}",
   "error.connector.nearUnexpected": "NEAR Intents Agent API wysłało nieoczekiwaną odpowiedź: {detail}",
-  "error.connector.nearUnreachable": "dani-dex nie może połączyć się z NEAR Intents Agent API: {detail}",
+  "error.connector.nearUnreachable": "Dani Dex nie może połączyć się z NEAR Intents Agent API: {detail}",
   "error.connector.nearFileUnreadable": "Nie można odczytać pliku portfela kryptowalut.",
   "error.connector.nearFileTooLarge": "Plik portfela kryptowalut jest za duży.",
   "error.connector.nearSigningCanceled": "Podpis został anulowany.",
@@ -44,7 +44,7 @@ export const messages = {
   "error.connector.nearPolicyPending": "Zmiana reguł się nie zakończyła. Spróbuj ponownie za kilka minut.",
   "error.connector.nearDeclined": "Właściciel odrzucił płatność.",
   "error.connector.nearUncertain":
-    "dani-dex nie wie, czy płatność została wysłana. Nie płać ponownie. Właściciel może sprawdzić historię portfela.",
+    "Dani Dex nie wie, czy płatność została wysłana. Nie płać ponownie. Właściciel może sprawdzić historię portfela.",
   "error.connector.nearPaymentFailed": "Płatność nie powiodła się: {detail}",
   "error.connector.nearPaymentUnknown": "Ta płatność nie czeka już na odpowiedź.",
   "error.connector.nearRuleFull": "Reguła płatności może mieć najwyżej {limit} odbiorców.",
@@ -69,7 +69,7 @@ export const messages = {
   "error.connector.onePasswordNoVault":
     "Konto usługi nie może odczytać żadnego sejfu. Daj mu dostęp do sejfu i spróbuj ponownie.",
   "error.connector.onePasswordReadFailed":
-    "dani-dex nie może odczytać Twoich danych logowania w 1Password. Odłącz 1Password, a potem połącz go ponownie.",
+    "Dani Dex nie może odczytać Twoich danych logowania w 1Password. Odłącz 1Password, a potem połącz go ponownie.",
   "error.connector.onePasswordFileUnreadable": "Nie można odczytać pliku połączenia z 1Password.",
   "error.connector.onePasswordFileTooLarge": "Plik połączenia z 1Password jest za duży.",
   "error.connector.bitwardenFailed":
@@ -81,7 +81,7 @@ export const messages = {
   "error.connector.bitwardenHostInput":
     "Wpisz adres serwera HTTPS, client_id i client_secret klucza API oraz hasło główne.",
   "error.connector.bitwardenHostFailed":
-    "Nie udało się otworzyć Bitwarden na tym serwerze. Sprawdź adres serwera, klucz API i hasło główne oraz upewnij się, że jeden folder ma nazwę Shared with dani-dex. Następnie połącz ponownie.",
+    "Nie udało się otworzyć Bitwarden na tym serwerze. Sprawdź adres serwera, klucz API i hasło główne oraz upewnij się, że jeden folder ma nazwę Shared with Dani Dex. Następnie połącz ponownie.",
   "error.connector.bitwardenHostSignInFailed":
     "Nie udało się zalogować do Bitwarden na tym serwerze. Sprawdź adres serwera i klucz API, a następnie połącz ponownie.",
   "error.connector.bitwardenHostUnlockFailed":

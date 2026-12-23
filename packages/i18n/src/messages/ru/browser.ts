@@ -191,7 +191,7 @@ export const messages = {
   "browser.signIn.sent": "Выполнен вход в {site} на {server}",
   "browser.signIn.notFound": "Dani Dex не нашёл вход в {site}. Войдите в окне, затем выберите «Готово».",
   "browser.signIn.stillSignedOut": "{server} всё ещё показывает страницу входа в {site}. Завершите вход в окне.",
-  "browser.signIn.failed": "dani-dex не удалось отправить вход.",
+  "browser.signIn.failed": "Dani Dex не удалось отправить вход.",
   "browser.httpSignIn.title": "Вход в {site}",
   "browser.httpSignIn.description": "Этот сайт запрашивает собственное имя пользователя и пароль.",
   "browser.httpSignIn.refused": "Сайт не принял это имя пользователя или пароль.",

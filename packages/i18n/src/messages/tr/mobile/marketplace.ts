@@ -65,12 +65,12 @@ export const messages = {
   "mobile.marketplace.facts.accessMac": "Yalnızca Mac",
   "mobile.marketplace.permission.admin": "Pazaryerinden yalnızca sahipler ve yöneticiler kurulum yapabilir.",
   "mobile.marketplace.permission.unavailable":
-    "Bu sunucu çevrimdışı veya dani-dex sürümü bunun için çok eski. dani-dex'u, sunucuyu çalıştıran bilgisayarda güncelleyin.",
-  "mobile.marketplace.error.agentUnsupported": "Pazaryerinden ajan eklemek için sunucudaki dani-dex'u güncelleyin.",
+    "Bu sunucu çevrimdışı veya Dani Dex sürümü bunun için çok eski. Dani Dex'u, sunucuyu çalıştıran bilgisayarda güncelleyin.",
+  "mobile.marketplace.error.agentUnsupported": "Pazaryerinden ajan eklemek için sunucudaki Dani Dex'u güncelleyin.",
   "mobile.marketplace.error.agentUpdateUnsupported":
-    "Pazaryerindeki ajanları güncellemek için sunucudaki dani-dex’u güncelleyin.",
+    "Pazaryerindeki ajanları güncellemek için sunucudaki Dani Dex’u güncelleyin.",
   "mobile.marketplace.error.signInUnsupported":
-    "Telefondan uygulamalarda oturum açmak için sunucudaki dani-dex'u güncelleyin.",
+    "Telefondan uygulamalarda oturum açmak için sunucudaki Dani Dex'u güncelleyin.",
   "mobile.marketplace.agent.add": "Ajan ekle",
   "mobile.marketplace.agent.adding": "Ajan ekleniyor",
   "mobile.marketplace.agent.update": "Ajanı güncelle",
@@ -106,7 +106,7 @@ export const messages = {
   "mobile.marketplace.app.stepReturn": "Buraya dönün. {name} sunucunuzda bağlanır.",
   "mobile.marketplace.app.stepBlank": "Son sayfa yüklenmez. Bu doğrudur.",
   "mobile.marketplace.app.stepCopy": "Adres çubuğuna dokunun ve adresin tamamını kopyalayın.",
-  "mobile.marketplace.app.stepPaste": "dani-dex'a dönün ve adresi aşağıya yapıştırın.",
+  "mobile.marketplace.app.stepPaste": "Dani Dex'a dönün ve adresi aşağıya yapıştırın.",
   "mobile.marketplace.app.openSignIn": "Giriş sayfasını aç",
   "mobile.marketplace.app.keySecure": "Anahtar yalnızca sunucunuza, şifreli bir bağlantıyla gider.",
   "mobile.marketplace.app.connecting": "Bağlanıyor",
@@ -117,11 +117,11 @@ export const messages = {
   "mobile.marketplace.app.linkInvalid": "{hostname} üzerinde bir https bağlantısı kullanın.",
   "mobile.marketplace.app.docs": "Anahtar al",
   "mobile.marketplace.app.local":
-    "Bu uygulama dani-dex'un çalıştığı bilgisayarda çalışır. Uygulamayı o bilgisayarda kurun.",
+    "Bu uygulama Dani Dex'un çalıştığı bilgisayarda çalışır. Uygulamayı o bilgisayarda kurun.",
   "mobile.marketplace.app.needsMac":
-    "Bu uygulama yalnızca dani-dex çalıştıran bir Mac'te çalışır ve bu sunucu bir Mac değil.",
+    "Bu uygulama yalnızca Dani Dex çalıştıran bir Mac'te çalışır ve bu sunucu bir Mac değil.",
   "mobile.marketplace.app.relayUnsupported":
-    "Bu uygulama tarayıcıda oturum açmayı gerektirir. Sunucudaki dani-dex'u güncelleyin veya uygulamayı bilgisayarda bağlayın.",
+    "Bu uygulama tarayıcıda oturum açmayı gerektirir. Sunucudaki Dani Dex'u güncelleyin veya uygulamayı bilgisayarda bağlayın.",
   "mobile.marketplace.app.waiting": "Oturum açma sayfası bekleniyor…",
   "mobile.marketplace.app.openAgain": "Oturum açma sayfasını yeniden aç",
   "mobile.marketplace.app.pasteLabel": "Oturum açma sonrası adres",

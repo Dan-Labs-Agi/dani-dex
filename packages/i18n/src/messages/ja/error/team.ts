@@ -209,9 +209,9 @@ export const messages = {
   "error.team.providerUseUnsupported": "この接続ではプロバイダーのオン・オフを切り替えられません。",
   "error.team.providerUseInvalid": "このプロバイダーにはオン・オフの切り替えがありません。",
   "error.team.mediaApprovalChoiceUnsupported":
-    "このサーバーはメディア承認でのモデル選択に対応していません。サーバーの dani-dex を更新してください。",
+    "このサーバーはメディア承認でのモデル選択に対応していません。サーバーの Dani Dex を更新してください。",
   "error.team.mediaApprovalChoiceInvalid": "メディア承認の選択が無効です。",
   "error.team.remoteChatContentUnsupported":
-    "この接続はリモートコンテンツの設定に対応していません。サーバーの dani-dex を更新してください。",
+    "この接続はリモートコンテンツの設定に対応していません。サーバーの Dani Dex を更新してください。",
   "error.team.remoteChatContentRequired": "リモートコンテンツの設定はオンかオフである必要があります。",
 } as const satisfies PartialTranslation<typeof source>;

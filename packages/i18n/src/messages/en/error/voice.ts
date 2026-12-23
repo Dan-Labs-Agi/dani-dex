@@ -9,8 +9,8 @@ export const messages = defineMessages("error.voice", {
   "error.voice.modelUnavailable": "The voice model is unavailable.",
   "error.voice.transcriptionTimedOut": "Voice transcription timed out.",
   "error.voice.prepareRequired":
-    "Local voice transcription is unavailable. Run `bun run voice:prepare` and restart dani-dex.",
-  "error.voice.transcriptionFailed": "dani-dex could not transcribe this recording.",
+    "Local voice transcription is unavailable. Run `bun run voice:prepare` and restart Dani Dex.",
+  "error.voice.transcriptionFailed": "Dani Dex could not transcribe this recording.",
   "error.voice.videoModelMissing": "No speech recognition model for recordings is set up in Settings → Voice.",
   "error.voice.videoModelMissingServer":
     "No speech recognition model is set up on this server. An owner or an admin can set up a model in the server settings, in Speech recognition.",

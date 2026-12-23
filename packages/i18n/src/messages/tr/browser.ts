@@ -186,7 +186,7 @@ export const messages = {
   "browser.signIn.notFound": "Dani Dex {site} için oturum bulamadı. Pencerede oturum açın, sonra Bitti'yi seçin.",
   "browser.signIn.stillSignedOut":
     "{server} hâlâ {site} için bir oturum açma sayfası gösteriyor. Oturum açmayı pencerede tamamlayın.",
-  "browser.signIn.failed": "dani-dex oturumu gönderemedi.",
+  "browser.signIn.failed": "Dani Dex oturumu gönderemedi.",
   "browser.httpSignIn.title": "{site} sitesinde oturum aç",
   "browser.httpSignIn.description": "Bu site kendi kullanıcı adını ve şifresini istiyor.",
   "browser.httpSignIn.refused": "Site bu kullanıcı adını veya şifreyi kabul etmedi.",

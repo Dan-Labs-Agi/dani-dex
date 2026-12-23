@@ -33,6 +33,7 @@ import { SettingsLinkGroup } from "@openbot/ui/components/SettingsPanel";
 import { errorReference } from "@openbot/user-errors";
 import { createSignal, createUniqueId, For, Show } from "solid-js";
 import { providerAccountName } from "../../components/provider-accounts";
+import { freeRouteName } from "../../components/provider-model-rails";
 import { currentText, useText } from "../../text";
 import { formatUsageReset } from "./ComposerNotice";
 import { UiBlockCard } from "./ui-blocks/UiBlockCard";
@@ -71,7 +72,7 @@ export function backupModelOption(choice: AgentModelChoice, source: BackupModelS
   return {
     key: `${choice.provider}\u0000${accountId}\u0000${choice.model}`,
     choice,
-    model: model?.name ?? choice.model,
+    model: freeRouteName(choice.model, currentText().t) ?? model?.name ?? choice.model,
     account: accounts && accounts.length > 1 ? providerAccountName(currentText().t, accounts, accountId) : null,
     state: !usable ? "unavailable" : source.limited?.(choice) ? "limit" : "ready",
   };

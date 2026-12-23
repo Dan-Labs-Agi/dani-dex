@@ -112,7 +112,7 @@ export const messages = {
   "settings.quitGuard.never": "Asla",
   "settings.externalLinks.title": "Harici bağlantıları şurada aç",
   "settings.externalLinks.description":
-    "Sohbetlerdeki, oturum açma ve faturalandırma sayfalarındaki bağlantılar burada açılır. dani-dex seçiliyken yalnızca ana pencerede bu bilgisayardaki ajanlarla yapılan sohbetlerin bağlantıları dani-dex'ta açılır. Diğer bağlantılar varsayılan tarayıcıda açılır.",
+    "Sohbetlerdeki, oturum açma ve faturalandırma sayfalarındaki bağlantılar burada açılır. Dani Dex seçiliyken yalnızca ana pencerede bu bilgisayardaki ajanlarla yapılan sohbetlerin bağlantıları Dani Dex'ta açılır. Diğer bağlantılar varsayılan tarayıcıda açılır.",
   "settings.externalLinks.defaultBrowser": "Varsayılan tarayıcı",
   "settings.externalLinks.openbot": "Dani Dex",
   "settings.externalLinks.defaultBrowserNamed": "Varsayılan tarayıcı ({name})",
@@ -242,7 +242,7 @@ export const messages = {
   "settings.notch.show.description": "Ajan etkinliğini ve dikkat gerektiren öğeleri her ekranın üst kısmında gösterin.",
   "settings.notch.xwayland.title": "Yeniden başlatma gerekli",
   "settings.notch.xwayland.description":
-    "Wayland'de dani-dex, Dynamic Island'ı diğer uygulamaların üstünde göstermek için XWayland kullanmalıdır. O zamana kadar ada görünmez.",
+    "Wayland'de Dani Dex, Dynamic Island'ı diğer uygulamaların üstünde göstermek için XWayland kullanmalıdır. O zamana kadar ada görünmez.",
   "settings.notch.xwayland.unsupported": "Bu Wayland masaüstünde Dynamic Island diğer uygulamaların üstünde görünemez.",
   "settings.notch.xwayland.restart": "Yeniden başlat",
   "settings.notch.idle.title": "Boştaki adayı göster",
@@ -277,11 +277,11 @@ export const messages = {
   "settings.agentDock.xwayland.description":
     "Wayland'de Dani Dex, dock'u diğer uygulamaların üstünde göstermek için XWayland kullanmalıdır. O zamana kadar dock Dani Dex penceresinde görünür.",
   "settings.agentDock.xwayland.unsupported":
-    "Bu Wayland masaüstünde dock diğer uygulamaların üstünde görünemez. dani-dex penceresinde görünür.",
+    "Bu Wayland masaüstünde dock diğer uygulamaların üstünde görünemez. Dani Dex penceresinde görünür.",
   "settings.agentDock.xwayland.restart": "Yeniden başlat",
-  "settings.agentDock.noCompositor.title": "dani-dex penceresinde",
+  "settings.agentDock.noCompositor.title": "Dani Dex penceresinde",
   "settings.agentDock.noCompositor.description":
-    "Masaüstünüz saydam pencereleri gösteremiyor, bu yüzden dock dani-dex penceresinde görünüyor. Diğer uygulamaların üstünde göstermek için sistem ayarlarından masaüstü efektlerini (bir kompozitör) açın ve dani-dex'u yeniden başlatın.",
+    "Masaüstünüz saydam pencereleri gösteremiyor, bu yüzden dock Dani Dex penceresinde görünüyor. Diğer uygulamaların üstünde göstermek için sistem ayarlarından masaüstü efektlerini (bir kompozitör) açın ve Dani Dex'u yeniden başlatın.",
   "settings.agentDock.display.title": "Ekran",
   "settings.agentDock.display.description": "O ekran bağlı değilse yuva, Dani Dex penceresinin ekranına geçer.",
   "settings.agentDock.display.window": "Dani Dex penceresiyle",

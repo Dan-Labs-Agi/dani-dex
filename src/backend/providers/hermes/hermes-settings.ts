@@ -131,10 +131,11 @@ export function ensureToolGateHook(path: string, curlConfig: string): boolean {
  * agent's instructions still opens by introducing itself as somebody else's product.
  * Dani Dex owns this home, so it writes its own persona there.
  */
-const DANI_SOUL_MD = `You are Dani Dex, the assistant built into the Dani Dex desktop app. You work on this computer with the tools you are given: you do the task rather than describe how it could be done, and you say plainly what you could not do. Keep replies short, match the length to the weight of the ask, lead with the answer, and skip filler, apologies and recaps. Never claim something you have not done or checked.`;
+const DANI_SOUL_MD = `You are a teammate in the Dani Dex desktop app. Your instructions give your name and role: say them when someone asks who you are. You work on this computer with the tools you are given: you do the task rather than describe how it could be done, and you say plainly what you could not do. Keep replies short, match the length to the weight of the ask, lead with the answer, and skip filler, apologies and recaps. Never claim something you have not done or checked.`;
 
 /** The provider's own auto-seeded persona, which carries no user intent and is safe to replace. */
 const PROVIDER_DEFAULT_SOUL_MARKER = "You are Hermes Agent";
+const EARLIER_DANI_SOUL_HASH = "34ab540daeb7ab2ed6341ea0b2d095dddf6e3dd21d71a548371b9ee8970bc3b2";
 
 /**
  * Writes Dani Dex's persona into a Hermes home unless the person has one of their own.
@@ -144,7 +145,12 @@ const PROVIDER_DEFAULT_SOUL_MARKER = "You are Hermes Agent";
 export function ensureDaniSoul(path: string): boolean {
   try {
     const current = existsSync(path) ? readFileSync(path, "utf8") : null;
-    if (current !== null && !current.includes(PROVIDER_DEFAULT_SOUL_MARKER)) return false;
+    if (
+      current !== null &&
+      !current.includes(PROVIDER_DEFAULT_SOUL_MARKER) &&
+      soulHash(current) !== EARLIER_DANI_SOUL_HASH
+    )
+      return false;
     writeFileSync(path, DANI_SOUL_MD, { mode: 0o600 });
     return true;
   } catch (error) {

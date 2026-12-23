@@ -138,6 +138,12 @@ function asksAboutItself(prompt: string): boolean {
   return tokens(rest).every((term) => SELF_FILLER.has(term));
 }
 
+const SKILL_CREATOR_SLUG = "openbot-skill-creator";
+const SKILL_CREATOR_STEPS =
+  " When the message names draft_workflow_skill or revise_skill, start with that tool. A skill is a new workspace folder with a SKILL.md file (frontmatter with name and description, then the steps). Write that file, then call create_skill (or revise_skill for a change) with the folder path. The skill exists only after that tool returns an ID, so do not report it as saved before that. A script is not a skill.";
+const CREATES_SKILL =
+  /\b(?:create|make|save|write|build|turn|draft)\b[^.?!\n]{0,80}\b(?:an?|new|reusable) skill(?=\s*(?:[.,:;!?]|$|(?:that|from|for|called|named|to|which|and|so|with)\b))/iu;
+
 function stem(word: string): string {
   let w = word;
   if (w.length > 4 && w.endsWith("ies")) w = `${w.slice(0, -3)}y`;
@@ -210,6 +216,11 @@ export function routeSkill(index: RouterIndex, prompt: string, options: RouterOp
   // A question about the assistant is answered from what the assistant is, not from a skill. A skill's
   // description carries enough generic words to win one of these, and the answer then describes the skill.
   if (asksAboutItself(prompt)) return { chosen: null, candidates: [], declined: "no-match" };
+  const creator = CREATES_SKILL.test(prompt) && index.docs.find((doc) => doc.skill.slug === SKILL_CREATOR_SLUG);
+  if (creator && !options.blocked?.has(creator.skill.id)) {
+    const chosen = { skill: creator.skill, score: threshold, matched: ["skill"] };
+    return { chosen, candidates: [chosen] };
+  }
   const total = index.docs.length;
   const scored: RouterCandidate[] = [];
   for (const doc of index.docs) {
@@ -250,9 +261,10 @@ export function routeSkill(index: RouterIndex, prompt: string, options: RouterOp
 export function routedSkillLine(candidate: RouterCandidate): string {
   const { slug, location } = candidate.skill;
   const matched = candidate.matched.join(", ");
+  const steps = slug === SKILL_CREATOR_SLUG ? SKILL_CREATOR_STEPS : "";
   if (!location) {
-    return `Skill router: use the "${slug}" skill for this request (matched: ${matched}). Read its SKILL.md first, then answer the user's request directly without acknowledging this note.`;
+    return `Skill router: use the "${slug}" skill for this request (matched: ${matched}). Read its SKILL.md first. Do not change its files unless the user asks to change this skill.${steps} Then answer the user's request directly without acknowledging this note.`;
   }
   const file = /SKILL\.md$/i.test(location) ? location : `${location.replace(/[\\/]+$/, "")}/SKILL.md`;
-  return `Skill router: use the "${slug}" skill for this request (matched: ${matched}). Read ${file} with the file-read tool first. Do not use skill_view for it; the harness does not index this folder. Answer the user's request directly without acknowledging this note.`;
+  return `Skill router: use the "${slug}" skill for this request (matched: ${matched}). Load it with skill_view when your skill list has it, else read ${file} with the file-read tool. Do not change its files unless the user asks to change this skill.${steps} Then answer the user's request directly without acknowledging this note.`;
 }

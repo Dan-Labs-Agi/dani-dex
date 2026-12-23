@@ -3,7 +3,7 @@ import type { messages as source } from "../../en/error/backend";
 
 export const messages = {
   "error.backend.eventsUnavailable": "Zdarzenia nie są dostępne na tym hoście.",
-  "error.backend.databaseIntegrity": "Baza danych dani-dex nie przeszła kontroli integralności.",
+  "error.backend.databaseIntegrity": "Baza danych Dani Dex nie przeszła kontroli integralności.",
   "error.backend.creditsHoldAdminOnly":
     "Tylko właściciel lub administrator tego serwera może zezwolić agentom na używanie kredytów.",
   "error.backend.creditsHoldShort": "Nie ma jeszcze wystarczającej liczby kredytów.",
@@ -57,10 +57,10 @@ export const messages = {
   "error.backend.browserUserControlUnsupported":
     "Ten zdalny host nie obsługuje przejmowania kontroli nad kartą przeglądarki.",
   "error.backend.browserSignInUnsupported": "Ten zdalny host nie może przyjąć logowania z tego komputera.",
-  "error.backend.browserSignInOpenFailed": "dani-dex nie mógł otworzyć okna logowania.",
+  "error.backend.browserSignInOpenFailed": "Dani Dex nie mógł otworzyć okna logowania.",
   "error.backend.browserSignInLoadFailed":
-    "dani-dex nie mógł wczytać strony w oknie logowania. Sprawdź połączenie z internetem, a potem otwórz okno logowania ponownie.",
-  "error.backend.browserSignInReadFailed": "dani-dex nie mógł odczytać logowania z okna.",
+    "Dani Dex nie mógł wczytać strony w oknie logowania. Sprawdź połączenie z internetem, a potem otwórz okno logowania ponownie.",
+  "error.backend.browserSignInReadFailed": "Dani Dex nie mógł odczytać logowania z okna.",
   "error.backend.browserStopUnsupported": "Ten zdalny host nie może zatrzymać wczytywania strony.",
   "error.backend.browserLocationFailed": "Nie można ustawić lokalizacji dla strony.",
   "error.backend.browserPermissionsUnsupported": "Ten zdalny host nie może odpowiadać na prośby o lokalizację.",
@@ -76,13 +76,13 @@ export const messages = {
   "error.backend.contextCompactionIneffective":
     "Kompaktowanie nie zmniejsza tego czatu: po dwóch kompaktowaniach nadal zajmuje {percent}% okna kontekstu modelu, więc Dani Dex przestaje go kompaktować. Narzędzia i instrukcje zajmują większość okna. Wyłącz serwery MCP lub sterowanie komputerem, których ten agent nie potrzebuje, albo wybierz model z większym oknem. Potem zacznij nowy czat.",
   "error.backend.contextCompactionStopped":
-    "Dwa kompaktowania tego czatu z rzędu się nie udały, więc dani-dex przestaje go kompaktować automatycznie. Każda próba wysyła cały czat do modelu i zużywa limit planu. Wybierz „Kompaktuj”, aby spróbować ponownie, albo zacznij nowy czat.",
+    "Dwa kompaktowania tego czatu z rzędu się nie udały, więc Dani Dex przestaje go kompaktować automatycznie. Każda próba wysyła cały czat do modelu i zużywa limit planu. Wybierz „Kompaktuj”, aby spróbować ponownie, albo zacznij nowy czat.",
   "error.backend.contextCompactionRetrying":
-    "Dostawca nie mógł skompaktować tego czatu i próbuje ponownie. Nowe wiadomości w tym czacie czekają, aż kompaktowanie się skończy. Jeśli nie skończy się wkrótce, dani-dex je zatrzyma i wyśle Twoje wiadomości.",
+    "Dostawca nie mógł skompaktować tego czatu i próbuje ponownie. Nowe wiadomości w tym czacie czekają, aż kompaktowanie się skończy. Jeśli nie skończy się wkrótce, Dani Dex je zatrzyma i wyśle Twoje wiadomości.",
   "error.backend.contextCompactionFailed":
     "Kompaktowanie tego czatu nie powiodło się. Czat się nie zmienił. Oczekujące wiadomości trafiają teraz do agenta.",
   "error.backend.contextCompactionTimedOut":
-    "Kompaktowanie tego czatu trwało zbyt długo, więc dani-dex je zatrzymał. Czat się nie zmienił. Oczekujące wiadomości trafiają teraz do agenta.",
+    "Kompaktowanie tego czatu trwało zbyt długo, więc Dani Dex je zatrzymał. Czat się nie zmienił. Oczekujące wiadomości trafiają teraz do agenta.",
   "error.backend.providerModelAtCapacity":
     "Model jest przeciążony. Dostawca spróbuje ponownie za kilka minut. Aby kontynuować od razu, zatrzymaj turę i wybierz inny model.",
   "error.backend.providerRetrying":
@@ -170,7 +170,7 @@ export const messages = {
     "Uruchomienie zatrzymało się z błędem, ale bez podanego powodu. Otwórz uruchomienie, aby zobaczyć, co zrobił agent.",
   "error.backend.turnNotStarted": "Dostawca nie rozpoczął tej tury.",
   "error.backend.turnStartUnconfirmed":
-    "{provider} nie potwierdził na czas, że rozpoczął tę wiadomość. dani-dex nie wysyła jej ponownie, aby praca nie wykonała się dwa razy. dani-dex czeka do 5 minut, aż agent zacznie.",
+    "{provider} nie potwierdził na czas, że rozpoczął tę wiadomość. Dani Dex nie wysyła jej ponownie, aby praca nie wykonała się dwa razy. Dani Dex czeka do 5 minut, aż agent zacznie.",
   "error.backend.turnStartAbandoned": "Agent nie rozpoczął tej wiadomości w ciągu 5 minut. Wyślij wiadomość ponownie.",
   "error.backend.routineResultConnectionOff":
     "To połączenie z komunikatorem jest wyłączone lub usunięte. Wybierz inne miejsce.",
@@ -289,7 +289,7 @@ export const messages = {
   "error.backend.routineFlowHandoffFailed": "Rutyna nie mogła przekazać pracy temu agentowi.",
   "error.backend.mcpServerLimit": "Dani Dex przechowuje maksymalnie {limit} serwerów MCP.",
   "error.backend.mcpServerNameTaken": "Serwer MCP o nazwie {name} już istnieje.",
-  "error.backend.mcpServerInvalid": "dani-dex nie może zapisać tej konfiguracji serwera MCP.",
+  "error.backend.mcpServerInvalid": "Dani Dex nie może zapisać tej konfiguracji serwera MCP.",
   "error.backend.mcpHeaderNameInvalid":
     "Nazwy nagłówków nie mogą zawierać spacji ani symboli, takich jak : ( ) /. Użyj nazwy takiej jak Authorization, a klucz lub token wpisz w polu Wartość.",
   "error.backend.mcpServerNoAnswer": "Serwer nie odpowiedział w ciągu {seconds} s.",
@@ -308,9 +308,9 @@ export const messages = {
   "error.backend.mcpRegistrationRefused":
     "Serwer logowania nie akceptuje jeszcze Dani Dex jako aplikacji. Przyczyną nie jest twoje konto. Połącz się w inny sposób, na przykład przez lokalny serwer MCP.",
   "error.backend.mcpRegistrationUnavailable":
-    "Serwer logowania nie może zarejestrować dani-dex jako aplikacji. Przyczyną nie jest twoje konto. Aby się połączyć, zapisz ten serwer w Marketplace, Aplikacje, a potem dodaj do niego aplikację logowania.",
+    "Serwer logowania nie może zarejestrować Dani Dex jako aplikacji. Przyczyną nie jest twoje konto. Aby się połączyć, zapisz ten serwer w Marketplace, Aplikacje, a potem dodaj do niego aplikację logowania.",
   "error.backend.mcpSignInAppNeeded":
-    "Serwer logowania nie może zarejestrować dani-dex jako aplikacji. Przyczyną nie jest twoje konto. Aby się połączyć, otwórz ten serwer w Marketplace, Aplikacje, kliknij Testuj połączenie, a potem dodaj aplikację logowania.",
+    "Serwer logowania nie może zarejestrować Dani Dex jako aplikacji. Przyczyną nie jest twoje konto. Aby się połączyć, otwórz ten serwer w Marketplace, Aplikacje, kliknij Testuj połączenie, a potem dodaj aplikację logowania.",
   "error.backend.mcpSignInAbandonedGeneric": "Logowanie zostało porzucone.",
   "error.backend.mcpSignInForgotten": "Logowanie MCP zostało zapomniane w trakcie działania.",
   "error.backend.mcpSignInAbandoned": "Logowanie MCP zostało porzucone.",
@@ -321,7 +321,7 @@ export const messages = {
   "error.backend.mcpSignInOnHost":
     "Ten serwer wymaga zalogowania. Zaloguj się do niego w Dani Dex na komputerze hosta.",
   "error.backend.mcpSignInNeedsHttps":
-    "Ten serwer wymaga zalogowania, a dani-dex loguje się tylko przez https. Zmień URL na {url}.",
+    "Ten serwer wymaga zalogowania, a Dani Dex loguje się tylko przez https. Zmień URL na {url}.",
   "error.backend.mcpSignInOtherAddress":
     "Ten serwer pozwala zalogować się tylko pod adresem {url}. Zmień URL na ten adres, a potem zaloguj się ponownie.",
   "error.backend.mcpSignInCancelled": "Logowanie zostało anulowane.",
@@ -339,7 +339,7 @@ export const messages = {
     "Serwer się nie uruchomił, bo jego pobieranie się nie powiodło. Sprawdź połączenie z internetem, a potem spróbuj ponownie.",
   "error.backend.mcpServerFailedToStart": "Serwer się nie uruchomił: {reason}",
   "error.backend.mcpServerProgramMissing":
-    "dani-dex nie może uruchomić serwera MCP {name}, ponieważ jego program nie jest zainstalowany na komputerze, na którym działa dani-dex. Zainstaluj na tym komputerze aplikację, która dostarcza {name}, albo wyłącz {name} w Marketplace, Aplikacje.",
+    "Dani Dex nie może uruchomić serwera MCP {name}, ponieważ jego program nie jest zainstalowany na komputerze, na którym działa Dani Dex. Zainstaluj na tym komputerze aplikację, która dostarcza {name}, albo wyłącz {name} w Marketplace, Aplikacje.",
   "error.backend.mcpServerStartAbandoned":
     "{provider} przestał czekać, zanim serwer się uruchomił, więc jego agenci nie dostają narzędzi tego serwera.",
   "error.backend.mcpServerStoppedDuringCall": "Serwer MCP zatrzymał się, zanim odpowiedział na to wywołanie.",
@@ -433,8 +433,8 @@ export const messages = {
     "To zgłoszenie może wysłać tylko aplikacja Dani Dex na telefon, bo dodaje wersję i dziennik pomocy telefonu. Otwórz ten czat na telefonie. Jeśli zobaczysz tam ten komunikat, zaktualizuj aplikację na telefonie.",
   "error.backend.takeoverInactive": "To przejęcie przeglądarki nie jest już aktywne.",
   "error.backend.authSubmitting": "Wysyłanie uwierzytelnienia już trwa.",
-  "error.backend.apiKeyListFailed": "dani-dex nie mógł odczytać zapisanych kluczy API.",
-  "error.backend.apiKeySaveFailed": "dani-dex nie mógł zapisać klucza API. Spróbuj ponownie.",
+  "error.backend.apiKeyListFailed": "Dani Dex nie mógł odczytać zapisanych kluczy API.",
+  "error.backend.apiKeySaveFailed": "Dani Dex nie mógł zapisać klucza API. Spróbuj ponownie.",
   "error.backend.apiKeySaving": "Klucz API jest już zapisywany.",
   "error.backend.apiKeyAnswerUnreadable":
     "Dani Dex nie mógł odczytać klucza API. Wpisz klucz o długości do 8000 znaków i wybierz, kto może go używać.",
@@ -459,9 +459,9 @@ export const messages = {
   "error.backend.browserProxyUnreachable": "Proxy {name} nie odpowiada, więc strona się nie otworzyła.",
   "error.backend.browserProxySignInRefused": "Proxy {name} odrzuciło logowanie, więc strona się nie otworzyła.",
   "error.backend.browserSystemProxyFailed":
-    "Proxy w ustawieniach komputera, na którym działa dani-dex, nie odpowiada lub odrzuciło połączenie, więc strona się nie otworzyła. Sprawdź ustawienia proxy tego komputera.",
+    "Proxy w ustawieniach komputera, na którym działa Dani Dex, nie odpowiada lub odrzuciło połączenie, więc strona się nie otworzyła. Sprawdź ustawienia proxy tego komputera.",
   "error.backend.browserSystemProxyOrSiteClosed":
-    "Witryna lub proxy w ustawieniach komputera, na którym działa dani-dex, zamknęło połączenie bez odpowiedzi, więc strona się nie otworzyła. Jeśli żadna witryna się nie otwiera, sprawdź ustawienia proxy tego komputera.",
+    "Witryna lub proxy w ustawieniach komputera, na którym działa Dani Dex, zamknęło połączenie bez odpowiedzi, więc strona się nie otworzyła. Jeśli żadna witryna się nie otwiera, sprawdź ustawienia proxy tego komputera.",
   "error.backend.browserProfileProxyOrSiteClosed":
     "Witryna lub proxy tego profilu przeglądarki zamknęło połączenie bez odpowiedzi, więc strona się nie otworzyła. Jeśli żadna witryna się nie otwiera, sprawdź proxy profilu.",
   "error.backend.browserProxyComputerUnreachable":

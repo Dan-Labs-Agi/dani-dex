@@ -1,3 +1,4 @@
+import type { ChannelMessage } from "@openbot/contracts/ipc";
 import { BookMarked, Bot, CalendarClock, Hash, Server, Sparkles, Store, UsersRound } from "@openbot/ui";
 import type {
   GlobalSearchAction,
@@ -6,11 +7,12 @@ import type {
   GlobalSearchRoutine,
 } from "@openbot/ui/components/GlobalSearch";
 import { useText } from "@openbot/ui/text";
-import { createEffect, createMemo, createSignal } from "solid-js";
+import { createEffect, createMemo, createSignal, untrack } from "solid-js";
 import { formatMessageTime } from "./app-message-projection";
 import { appPort } from "./app-port";
 import { useAgents } from "./features/agents/agents-context";
 import { useChannels } from "./features/channels/channels-context";
+import { channelsPort } from "./features/channels/channels-port";
 import { globalSearchChannels } from "./features/channels/global-search-channels";
 import {
   activeServerHasProviderSettings,
@@ -40,7 +42,9 @@ export function useGlobalSearchSources(open: () => boolean) {
   const { openSchedule } = useUsage();
   const [routines, setRoutines] = createSignal<GlobalSearchRoutine[]>([]);
   const [routinesLoading, setRoutinesLoading] = createSignal(false);
+  const [channelMessages, setChannelMessages] = createSignal<ReadonlyMap<string, readonly ChannelMessage[]>>(new Map());
   let routineRequest = 0;
+  let channelRequest = 0;
 
   const filesSearchable = () => {
     const server = activeServer();
@@ -48,7 +52,8 @@ export function useGlobalSearchSources(open: () => boolean) {
   };
 
   const searchChannels = createMemo(
-    () => (channels.supported() ? globalSearchChannels(channels.state.channels, sourceText) : undefined),
+    () =>
+      channels.supported() ? globalSearchChannels(channels.state.channels, sourceText, channelMessages()) : undefined,
     { lazy: true },
   );
 
@@ -79,6 +84,27 @@ export function useGlobalSearchSources(open: () => boolean) {
           })),
         );
         setRoutinesLoading(false);
+      });
+    },
+  );
+
+  createEffect(
+    () => (open() && channels.supported() ? activeServer()?.id : undefined),
+    (serverId) => {
+      const request = ++channelRequest;
+      if (!serverId) return;
+      setChannelMessages(new Map());
+      const readable = untrack(() => channels.state.channels.filter((channel) => !channel.archived));
+      void Promise.all(
+        readable.map(
+          (channel): Promise<readonly [string, readonly ChannelMessage[]]> =>
+            channelsPort()
+              .agent.readChannel({ channelId: channel.id })
+              .then((page) => [channel.id, page.messages] as const)
+              .catch(() => [channel.id, []] as const),
+        ),
+      ).then((pages) => {
+        if (request === channelRequest) setChannelMessages(new Map(pages));
       });
     },
   );

@@ -249,15 +249,18 @@ export class LocalSkillLibrary {
     return Effect.gen({ self: this }, function* (): Effect.fn.Return<Uint8Array, LocalSkillFailure> {
       const agent = this.agents().find((item) => item.id === agentId);
       if (!agent) return yield* new LocalSkillFailure({ cause: new Error(sourceText("error.skill.chooseLocalAgent")) });
+      const folder = isAbsolute(sourcePath)
+        ? relative(agent.workspacePath, sourcePath).split(sep).join("/")
+        : sourcePath.replace(/\/+$/u, "");
       if (
-        !sourcePath ||
-        isAbsolute(sourcePath) ||
-        sourcePath.includes("\\") ||
-        sourcePath.split("/").some((part) => part === ".." || !part)
+        !folder ||
+        isAbsolute(folder) ||
+        folder.includes("\\") ||
+        folder.split("/").some((part) => part === ".." || !part)
       )
         return yield* new LocalSkillFailure({ cause: new Error(sourceText("error.skill.localRelativeFolder")) });
       const root = yield* localIO(() => realpath(agent.workspacePath));
-      const path = resolve(root, sourcePath);
+      const path = resolve(root, folder);
       if (!path.startsWith(`${root}${sep}`))
         return yield* new LocalSkillFailure({ cause: new Error(sourceText("error.skill.localSourceOutside")) });
       yield* rejectLinks(root, path);

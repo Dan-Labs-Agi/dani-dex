@@ -42,7 +42,7 @@ export const messages = defineMessages("mobile.browser", {
   "mobile.browser.status.offline": "The server is not connected.",
   "mobile.browser.status.noTab": "{name} has no browser tab open.",
   "mobile.browser.status.unsupported":
-    "This server cannot show its browser on a phone. Update dani-dex on this server.",
+    "This server cannot show its browser on a phone. Update Dani Dex on this server.",
   "mobile.browser.status.off": "The browser is not available in this version of the app.",
   "mobile.browser.notice.copied": "Copied to your phone.",
   "mobile.browser.notice.nothingSelected": "Nothing is selected on the page.",
@@ -97,5 +97,5 @@ export const messages = defineMessages("mobile.browser", {
   "mobile.browser.httpSignIn.username": "Username",
   "mobile.browser.httpSignIn.password": "Password",
   "mobile.browser.httpSignIn.submit": "Sign in",
-  "mobile.browser.httpSignIn.failed": "dani-dex could not send the sign-in.",
+  "mobile.browser.httpSignIn.failed": "Dani Dex could not send the sign-in.",
 });

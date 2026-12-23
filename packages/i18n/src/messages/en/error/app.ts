@@ -8,10 +8,10 @@ export const messages = defineMessages("error.app", {
   "error.app.macSecureStorageUnavailable": "macOS secure storage is unavailable.",
   "error.app.secretStorageUnavailable": "System secret storage is unavailable.",
   "error.app.sessionStorageLocked":
-    "dani-dex cannot save your sign-in because secure storage on this Mac is locked. Sign in to this Mac, then try again.",
+    "Dani Dex cannot save your sign-in because secure storage on this Mac is locked. Sign in to this Mac, then try again.",
   "error.app.remoteIdentityUnavailable": "The remote host identity is unavailable.",
   "error.app.iceServersMissing": "Remote Signal has not supplied ICE servers yet.",
   "error.app.finishLocalTest": "Finish the local test before switching displays.",
   "error.app.windowBlockedBySecuritySoftware":
-    "Security software on this computer probably stopped the dani-dex window. In your security software, for example Kaspersky, add dani-dex.exe as a trusted application. Then start dani-dex again.",
+    "Security software on this computer probably stopped the Dani Dex window. In your security software, for example Kaspersky, add dani-dex.exe as a trusted application. Then start Dani Dex again.",
 });

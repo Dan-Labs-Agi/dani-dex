@@ -105,7 +105,7 @@ const AGENT_PROVIDER_DESCRIPTOR_TABLE = {
     localCodeSignIn: null,
     signInPageEnd: "page",
     skillFolders: [".agents/skills"],
-    homeSkills: "instructions",
+    homeSkills: "native",
     workspaceInstructionFiles: ["AGENTS.md"],
     workspaceEnforcement: "confined-process",
     steer: "native",

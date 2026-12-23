@@ -188,7 +188,7 @@ export const messages = {
     "Dani Dex n’a trouvé aucune connexion pour {site}. Connectez-vous dans la fenêtre, puis sélectionnez Terminé.",
   "browser.signIn.stillSignedOut":
     "{server} affiche toujours une page de connexion de {site}. Terminez la connexion dans la fenêtre.",
-  "browser.signIn.failed": "dani-dex n’a pas pu envoyer la connexion.",
+  "browser.signIn.failed": "Dani Dex n’a pas pu envoyer la connexion.",
   "browser.httpSignIn.title": "Se connecter à {site}",
   "browser.httpSignIn.description": "Ce site demande son propre nom d’utilisateur et son mot de passe.",
   "browser.httpSignIn.refused": "Le site n’a pas accepté ce nom d’utilisateur ou ce mot de passe.",

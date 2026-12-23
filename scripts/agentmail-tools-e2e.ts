@@ -70,7 +70,7 @@ globalThis.fetch = Object.assign(
       assert.ok(new Headers(init?.headers).get("Authorization") === `Bearer ${fakeKey}`);
       response = Response.json({ agent_verified: agentVerified });
     } else {
-      assert.equal(url, "https://api.agentmail.to/v0/inboxes/test%40agentmail.to/messages?limit=3");
+      assert.equal(url, "https://api.agentmail.to/v0/inboxes/test%40agentmail.to/messages?limit=20");
       assert.ok(new Headers(init?.headers).get("Authorization") === `Bearer ${fakeKey}`);
       if (listMode === "error") response = Response.json({ error: fakeKey }, { status: 403 });
       else {
@@ -102,9 +102,10 @@ try {
   assert.ok(tools?.some(({ name }) => name === AGENTMAIL_LIST_MESSAGES_TOOL));
   if (!live) {
     assert.equal((await call(AGENTMAIL_SIGNUP_TOOL, { username: 123 })).success, false);
+    assert.equal((await call(AGENTMAIL_SIGNUP_TOOL, { humanEmail: "invalid" })).success, false);
     assert.deepEqual(statuses, []);
   }
-  const signup = await call(AGENTMAIL_SIGNUP_TOOL, { username: "" });
+  const signup = await call(AGENTMAIL_SIGNUP_TOOL, {});
   if (!signup.success) throw new Error(signup.text);
   assert.ok(keyName);
   const key = credentials.secret(keyName);
@@ -123,7 +124,7 @@ try {
     assert.equal((await call(AGENTMAIL_LIST_MESSAGES_TOOL, { inboxId })).success, false);
     agentId = "agent-1";
   }
-  const list = await call(AGENTMAIL_LIST_MESSAGES_TOOL, { inboxId, limit: 3 });
+  const list = await call(AGENTMAIL_LIST_MESSAGES_TOOL, { inboxId });
   if (!list.success) throw new Error(list.text);
   assert.ok(!list.text.includes(key));
   const { count, messages } = JSON.parse(list.text);
@@ -134,7 +135,7 @@ try {
     assert.match(JSON.parse(list.text).notice, /unclaimed/u);
     agentVerified = true;
     listMode = "message";
-    const received = await call(AGENTMAIL_LIST_MESSAGES_TOOL, { inboxId, limit: 3 });
+    const received = await call(AGENTMAIL_LIST_MESSAGES_TOOL, { inboxId });
     assert.equal(received.success, true);
     assert.deepEqual(JSON.parse(received.text), {
       count: 1,
@@ -150,7 +151,7 @@ try {
       claim: { verified: true, mailHeld: false },
     });
     listMode = "error";
-    const failed = await call(AGENTMAIL_LIST_MESSAGES_TOOL, { inboxId, limit: 3 });
+    const failed = await call(AGENTMAIL_LIST_MESSAGES_TOOL, { inboxId });
     assert.equal(failed.success, false);
     assert.equal(JSON.parse(failed.text).httpStatus, 403);
     assert.ok(!failed.text.includes(key));

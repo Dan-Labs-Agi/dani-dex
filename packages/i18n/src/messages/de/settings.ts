@@ -115,7 +115,7 @@ export const messages = {
   "settings.quitGuard.never": "Nie",
   "settings.externalLinks.title": "Externe Links öffnen in",
   "settings.externalLinks.description":
-    "Links in Chats, Anmeldeseiten und Abrechnungsseiten öffnen sich hier. Mit dani-dex öffnen sich nur Links aus Chats im Hauptfenster mit Agenten auf diesem Computer in dani-dex. Andere Links öffnen sich im Standardbrowser.",
+    "Links in Chats, Anmeldeseiten und Abrechnungsseiten öffnen sich hier. Mit Dani Dex öffnen sich nur Links aus Chats im Hauptfenster mit Agenten auf diesem Computer in Dani Dex. Andere Links öffnen sich im Standardbrowser.",
   "settings.externalLinks.defaultBrowser": "Standardbrowser",
   "settings.externalLinks.openbot": "Dani Dex",
   "settings.externalLinks.defaultBrowserNamed": "Standardbrowser ({name})",
@@ -288,7 +288,7 @@ export const messages = {
   "settings.agentDock.xwayland.restart": "Neu starten",
   "settings.agentDock.noCompositor.title": "Im dani-dex-Fenster",
   "settings.agentDock.noCompositor.description":
-    "Dein Desktop kann keine durchsichtigen Fenster zeigen. Darum erscheint das Dock im dani-dex-Fenster. Damit es über anderen Apps erscheint, schalte in den Systemeinstellungen Desktop-Effekte (einen Compositor) ein und starte dani-dex neu.",
+    "Dein Desktop kann keine durchsichtigen Fenster zeigen. Darum erscheint das Dock im dani-dex-Fenster. Damit es über anderen Apps erscheint, schalte in den Systemeinstellungen Desktop-Effekte (einen Compositor) ein und starte Dani Dex neu.",
   "settings.agentDock.display.title": "Display",
   "settings.agentDock.display.description":
     "Ist dieses Display nicht verbunden, wechselt das Dock auf das Display des dani-dex-Fensters.",

@@ -189,7 +189,7 @@ export const messages = defineMessages("browser", {
   "browser.signIn.sent": "Signed in to {site} on {server}",
   "browser.signIn.notFound": "Dani Dex found no sign-in for {site}. Sign in in the window, then select Done.",
   "browser.signIn.stillSignedOut": "{server} still shows a sign-in page for {site}. Finish the sign-in in the window.",
-  "browser.signIn.failed": "dani-dex could not send the sign-in.",
+  "browser.signIn.failed": "Dani Dex could not send the sign-in.",
   "browser.httpSignIn.title": "Sign in to {site}",
   "browser.httpSignIn.description": "This site asks for its own username and password.",
   "browser.httpSignIn.refused": "The site did not accept this username or password.",

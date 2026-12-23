@@ -123,7 +123,7 @@ describe("ensureDaniSoul", () => {
     writeFileSync(path, "You are Hermes Agent, built by Nous Research. Be direct.");
     expect(ensureDaniSoul(path)).toBe(true);
     const written = readFileSync(path, "utf8");
-    expect(written.startsWith("You are Dani Dex")).toBe(true);
+    expect(written.startsWith("You are a teammate in the Dani Dex desktop app.")).toBe(true);
     expect(written).not.toContain("Hermes");
     expect(written).not.toContain("Nous");
   });

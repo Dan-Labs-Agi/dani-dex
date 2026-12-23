@@ -8,16 +8,16 @@ export const messages = {
   "error.connector.githubDeviceFlowDisabled": "O GitHub App não permite login por dispositivo.",
   "error.connector.githubClientUnknown": "O GitHub não reconhece o Client ID deste GitHub App.",
   "error.connector.githubUnexpected": "O GitHub enviou uma resposta inesperada: {detail}",
-  "error.connector.githubUnreachable": "O dani-dex não consegue acessar o GitHub: {detail}",
+  "error.connector.githubUnreachable": "O Dani Dex não consegue acessar o GitHub: {detail}",
   "error.connector.githubOffline":
-    "O dani-dex não consegue acessar o GitHub. Verifique a conexão com a internet e as configurações de DNS do computador ou servidor que executa o dani-dex e tente de novo.",
+    "O Dani Dex não consegue acessar o GitHub. Verifique a conexão com a internet e as configurações de DNS do computador ou servidor que executa o Dani Dex e tente de novo.",
   "error.connector.githubExpired": "A conexão com o GitHub expirou. Conecte o GitHub novamente.",
   "error.connector.githubFileUnreadable": "O arquivo de conexão com o GitHub não pode ser lido.",
   "error.connector.githubFileTooLarge": "O arquivo de conexão com o GitHub é muito grande.",
-  "error.connector.nearSignIn": "Entre no dani-dex para usar a carteira cripto.",
+  "error.connector.nearSignIn": "Entre no Dani Dex para usar a carteira cripto.",
   "error.connector.nearServiceUnavailable":
     "O serviço da carteira cripto não está disponível. Tente novamente mais tarde.",
-  "error.connector.nearWalletNotFound": "Esta carteira não pertence a esta conta ou servidor do dani-dex.",
+  "error.connector.nearWalletNotFound": "Esta carteira não pertence a esta conta ou servidor do Dani Dex.",
   "error.connector.nearWalletLimit": "Muitas carteiras novas hoje. Tente novamente amanhã.",
   "error.connector.nearProviderBusy":
     "O NEAR Intents não está respondendo no momento. Tente novamente em alguns minutos.",
@@ -29,13 +29,13 @@ export const messages = {
   "error.connector.nearAgentNotAllowed":
     "Este agente não pode pagar pela carteira cripto. Ative em Configurações do servidor > Vault > Cripto.",
   "error.connector.nearGrantExpired":
-    "O dani-dex não tem permissão de pagamento para a carteira cripto. Renove em Configurações do servidor > Vault > Cripto.",
+    "O Dani Dex não tem permissão de pagamento para a carteira cripto. Renove em Configurações do servidor > Vault > Cripto.",
   "error.connector.nearUnknownAsset": "A carteira cripto não tem o ativo {asset}.",
   "error.connector.nearAmountInvalid": "{amount} não é um valor válido de {asset}.",
   "error.connector.nearRecipientInvalid": "{recipient} não é uma conta NEAR nem um endereço chain:address.",
   "error.connector.nearRefused": "A NEAR Intents Agent API recusou a solicitação: {detail}",
   "error.connector.nearUnexpected": "A NEAR Intents Agent API enviou uma resposta inesperada: {detail}",
-  "error.connector.nearUnreachable": "O dani-dex não consegue acessar a NEAR Intents Agent API: {detail}",
+  "error.connector.nearUnreachable": "O Dani Dex não consegue acessar a NEAR Intents Agent API: {detail}",
   "error.connector.nearFileUnreadable": "Não é possível ler o arquivo da carteira cripto.",
   "error.connector.nearFileTooLarge": "O arquivo da carteira cripto é grande demais.",
   "error.connector.nearSigningCanceled": "A assinatura foi cancelada.",
@@ -47,7 +47,7 @@ export const messages = {
   "error.connector.nearPolicyPending": "A alteração das regras não foi concluída. Tente novamente em alguns minutos.",
   "error.connector.nearDeclined": "O proprietário recusou o pagamento.",
   "error.connector.nearUncertain":
-    "O dani-dex não sabe se o pagamento foi enviado. Não pague de novo. O proprietário pode verificar o histórico da carteira.",
+    "O Dani Dex não sabe se o pagamento foi enviado. Não pague de novo. O proprietário pode verificar o histórico da carteira.",
   "error.connector.nearPaymentFailed": "O pagamento falhou: {detail}",
   "error.connector.nearPaymentUnknown": "Este pagamento não aguarda mais uma resposta.",
   "error.connector.nearRuleFull": "Uma regra de pagamento pode ter no máximo {limit} destinatários.",
@@ -72,7 +72,7 @@ export const messages = {
   "error.connector.onePasswordNoVault":
     "A conta de serviço não consegue ler nenhum cofre. Dê acesso a um cofre e tente novamente.",
   "error.connector.onePasswordReadFailed":
-    "O dani-dex não consegue ler seus logins no 1Password. Desconecte o 1Password e conecte-o novamente.",
+    "O Dani Dex não consegue ler seus logins no 1Password. Desconecte o 1Password e conecte-o novamente.",
   "error.connector.onePasswordFileUnreadable": "O arquivo de conexão com o 1Password não pode ser lido.",
   "error.connector.onePasswordFileTooLarge": "O arquivo de conexão com o 1Password é muito grande.",
   "error.connector.bitwardenFailed":
@@ -84,7 +84,7 @@ export const messages = {
   "error.connector.bitwardenHostInput":
     "Informe um endereço de servidor HTTPS, o client_id e o client_secret da chave de API e a senha mestra.",
   "error.connector.bitwardenHostFailed":
-    "Não foi possível abrir o Bitwarden neste servidor. Verifique o endereço do servidor, a chave de API e a senha mestra, e confirme que uma pasta se chama Shared with dani-dex. Depois, conecte de novo.",
+    "Não foi possível abrir o Bitwarden neste servidor. Verifique o endereço do servidor, a chave de API e a senha mestra, e confirme que uma pasta se chama Shared with Dani Dex. Depois, conecte de novo.",
   "error.connector.bitwardenHostSignInFailed":
     "Não foi possível entrar no Bitwarden neste servidor. Verifique o endereço do servidor e a chave de API e conecte de novo.",
   "error.connector.bitwardenHostUnlockFailed":

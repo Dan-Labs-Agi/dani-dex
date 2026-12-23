@@ -69,22 +69,22 @@ export const messages = {
   "status.agent.workflowDelete":
     "Eliminar el flujo de trabajo {title} con sus ejecuciones y versiones. Sus pasos abiertos se detienen.",
   "status.agent.deleteAgents": "Eliminar {agents} con sus chats y archivos. No se puede deshacer.",
-  "status.agent.nearSignatureReceived": "dani-dex recibió la firma. Puedes cerrar esta pestaña.",
-  "status.agent.nearSignatureUnknown": "dani-dex no está esperando esta firma. Vuelve a iniciarla en dani-dex.",
+  "status.agent.nearSignatureReceived": "Dani Dex recibió la firma. Puedes cerrar esta pestaña.",
+  "status.agent.nearSignatureUnknown": "Dani Dex no está esperando esta firma. Vuelve a iniciarla en Dani Dex.",
   "status.agent.nearPayment": "Pagar {amount} {symbol} a {recipient} desde la cartera cripto, para {domain}: {reason}",
   "status.agent.nearPaymentSending": "Pagando {amount} para {domain}: {reason}",
   "status.agent.nearPaymentPaid": "Pagado {amount} para {domain}: {reason}",
   "status.agent.nearPaymentNotPaid": "No pagado: {amount} para {domain}: {reason}",
   "status.agent.nearPaymentUncertain": "Sin confirmar: {amount} para {domain}: {reason}",
   "status.agent.nearSummaryCreate":
-    "Todos los agentes pueden pagar hasta {amount} USD al día. Puedes cambiarlo más tarde en dani-dex.",
+    "Todos los agentes pueden pagar hasta {amount} USD al día. Puedes cambiarlo más tarde en Dani Dex.",
   "status.agent.nearSummaryGrant":
-    "Permitir que esta app de dani-dex pague desde la cartera durante {days} días, dentro de tus reglas.",
+    "Permitir que esta app de Dani Dex pague desde la cartera durante {days} días, dentro de tus reglas.",
   "status.agent.nearSummaryBudget": "Cambiar el presupuesto diario de la cartera a {amount} USD.",
   "status.agent.nearSummaryAutoPay":
-    "Permitir que dani-dex pague sin tu firma cuando una regla de pago lo permita. Para los demás pagos, te seguirán preguntando en el chat.",
+    "Permitir que Dani Dex pague sin tu firma cuando una regla de pago lo permita. Para los demás pagos, te seguirán preguntando en el chat.",
   "status.agent.nearSummaryManualPay":
-    "Ya no queda ninguna regla de pago. dani-dex volverá a pedir tu firma para cada pago.",
+    "Ya no queda ninguna regla de pago. Dani Dex volverá a pedir tu firma para cada pago.",
   "status.agent.nearSummaryPayment": "Aprobar el pago de {amount} a {recipient}.",
   "status.agent.nearSummaryFreeze": "Los agentes no podrán pagar desde esta cartera hasta que reanudes los pagos.",
   "status.agent.nearSummaryUnfreeze": "Los agentes pueden volver a pagar desde esta cartera, dentro de tus reglas.",

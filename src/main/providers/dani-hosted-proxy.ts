@@ -2,18 +2,11 @@ import { createServer, type Server } from "node:http";
 import { HOSTED_ATTEMPT_MS } from "@openbot/contracts/dani-turn-budget";
 import type { DynamicRecord } from "@openbot/contracts/runtime-values";
 import { createOpenBotLogger } from "@openbot/logging";
-import { freeRouteCloudUrl } from "../free-route-endpoint";
+import { TEXT_ONLY_INSTRUCTIONS } from "../../backend/agent/profiles/profile-generation";
+import { freeChatUrl, freeRouteCloudUrl } from "../free-route-endpoint";
 
 const logger = createOpenBotLogger("dani-hosted-proxy");
 
-/**
- * The hosted Dan Lab free-chat endpoint. It takes `{ messages }` and answers
- * `{ text }`, and it needs the signed-in account's session token, so the app's
- * model routes cannot point at it directly: a route has to speak OpenAI chat
- * completions. This module is that translation, on the loopback interface,
- * next to the app.
- */
-const HOSTED_FREE_CHAT_URL = "https://auth.dani.danlab.dev/v1/free-chat";
 const HOSTED_PROXY_PORT = 4191;
 /**
  * Ports earlier builds declared or probed. A saved endpoint or a chat's frozen policy can still name one of
@@ -52,6 +45,7 @@ const UPSTREAM_MODEL_IDS: Record<string, string> = {
   // Model 1: the fast row, and the default one, because a 2.4s answer is the difference between a demo that
   // looks broken and one that looks fast.
   "dani-free-auto": "dani-free-fast",
+  "dani-free-fast": "dani-free-fast",
 };
 
 /** A cloud model id is answered by the pool; everything else by the local free backend. */
@@ -59,10 +53,20 @@ function isCloudModel(model: string | undefined): boolean {
   return model?.includes("-cloud") === true;
 }
 
-/** What the hosted endpoint accepts: short turns, the last one from the user. */
-const MAX_TURNS = 20;
-const MAX_TURN_CHARS = 4_000;
-const MAX_TOTAL_CHARS = 8_000;
+interface ChatWindow {
+  readonly turns: number;
+  readonly turnChars: number;
+  readonly systemChars: number;
+  readonly totalChars: number;
+}
+
+const NARROW_WINDOW: ChatWindow = { turns: 20, turnChars: 4_000, systemChars: 4_000, totalChars: 8_000 };
+const CHAT_WINDOWS: readonly ChatWindow[] = [
+  { turns: 60, turnChars: 48_000, systemChars: 22_000, totalChars: 96_000 },
+  { turns: 30, turnChars: 14_000, systemChars: 6_000, totalChars: 23_000 },
+  NARROW_WINDOW,
+];
+const acceptedWindows = new Map<string, number>();
 const TRIMMED_HEAD_CHARS = 1_000;
 const TRIMMED_MARK = "\n[…]\n";
 /**
@@ -124,6 +128,8 @@ const MAX_DESKTOP_DESCRIPTION_CHARS = 256;
 const ATTEMPT_MS = HOSTED_ATTEMPT_MS;
 /** A 429 or a 503 is congestion, not an answer. Retry before telling the caller the model is unavailable. */
 const ROUTE_ATTEMPTS = 3;
+const BUSY_REST_MS = 30_000;
+const FREE_LIMIT_CODE = "free_chat_limit";
 const ROUTE_BACKOFF_MS = [1_000, 3_000] as const;
 
 /** A tool call on the wire: the model's own id, name and JSON arguments. */
@@ -189,20 +195,20 @@ function hostedToolCalls(value: unknown): HostedToolCall[] | null {
   return calls;
 }
 
-function trim(text: string): string {
-  return text.length > MAX_TURN_CHARS ? text.slice(0, MAX_TURN_CHARS) : text;
+function trim(text: string, limit: number): string {
+  return text.length > limit ? text.slice(0, limit) : text;
 }
 
-function trimMiddle(text: string): string {
-  if (text.length <= MAX_TURN_CHARS) return text;
-  const tail = MAX_TURN_CHARS - TRIMMED_HEAD_CHARS - TRIMMED_MARK.length;
+function trimMiddle(text: string, limit: number): string {
+  if (text.length <= limit) return text;
+  const tail = limit - TRIMMED_HEAD_CHARS - TRIMMED_MARK.length;
   return `${text.slice(0, TRIMMED_HEAD_CHARS)}${TRIMMED_MARK}${text.slice(-tail)}`;
 }
 
-function turnContent(value: unknown, trimText: (text: string) => string = trim): HostedContent {
-  if (!Array.isArray(value)) return trimText(textOf(value));
+function turnContent(value: unknown, limit: number, trimText = trim): HostedContent {
+  if (!Array.isArray(value)) return trimText(textOf(value), limit);
   const parts: (HostedTextPart | HostedImagePart)[] = [];
-  let textRemaining = MAX_TURN_CHARS;
+  let textRemaining = limit;
   let hasImage = false;
   for (const part of value) {
     if (isRecord(part) && part.type === "image_url" && isRecord(part.image_url)) {
@@ -212,32 +218,32 @@ function turnContent(value: unknown, trimText: (text: string) => string = trim):
         hasImage = true;
       }
     } else {
-      const text = trimText(textOf([part])).slice(0, textRemaining);
+      const text = trimText(textOf([part]), limit).slice(0, textRemaining);
       if (text) parts.push({ type: "text", text });
       textRemaining -= text.length;
     }
   }
-  return hasImage ? parts : trimText(textOf(value));
+  return hasImage ? parts : trimText(textOf(value), limit);
 }
 
 /** One message from the app's route as a turn the endpoint accepts, or null. */
-function turnOf(message: unknown): HostedTurn | null {
+function turnOf(message: unknown, limit: number): HostedTurn | null {
   if (!isRecord(message)) return null;
   const role = typeof message.role === "string" ? message.role : "user";
   if (role === "tool") {
     const toolCallId = typeof message.tool_call_id === "string" ? message.tool_call_id.trim() : "";
     if (!toolCallId) return null;
-    return { role: "tool", content: turnContent(message.content), tool_call_id: toolCallId };
+    return { role: "tool", content: turnContent(message.content, limit), tool_call_id: toolCallId };
   }
   if (role !== "user" && role !== "assistant") return null;
   const calls = hostedToolCalls(message.tool_calls);
   if (calls === null) return null;
   if (role === "user") {
-    const content = turnContent(message.content, trimMiddle);
+    const content = turnContent(message.content, limit, trimMiddle);
     if (!content && calls.length === 0) return null;
     return calls.length > 0 ? { role, content, tool_calls: calls } : { role, content };
   }
-  const content = trim(textOf(message.content));
+  const content = trim(textOf(message.content), limit);
   if (!content && calls.length === 0) return null;
   return calls.length > 0 ? { role, content, tool_calls: calls } : { role, content };
 }
@@ -258,20 +264,22 @@ function turnChars(turn: HostedTurn): number {
  * conversation is sent. A tool result is sent with the assistant turn that
  * asked for it, because a result with no call in front of it is refused.
  */
-export function hostedFreeChatTurns(messages: unknown, keepLatestUser = false): HostedTurn[] {
+export function hostedFreeChatTurns(messages: unknown, window: ChatWindow = NARROW_WINDOW): HostedTurn[] {
   if (!Array.isArray(messages)) return [];
   const turns: HostedTurn[] = [];
   for (const message of messages) {
-    const turn = turnOf(message);
+    const turn = turnOf(message, window.turnChars);
     if (turn) turns.push(turn);
   }
+  const userIndex = turns.findLastIndex((turn) => turn.role === "user");
+  const user = turns[userIndex];
   let start = turns.length;
-  let chars = 0;
-  while (start > 0 && turns.length - start < MAX_TURNS) {
+  let chars = user ? turnChars(user) : 0;
+  while (start > 0 && turns.length - start < window.turns) {
     const turn = turns[start - 1];
     if (!turn) break;
-    const size = turnChars(turn);
-    if (chars + size > MAX_TOTAL_CHARS) break;
+    const size = turn === user ? 0 : turnChars(turn);
+    if (chars + size > window.totalChars) break;
     chars += size;
     start -= 1;
   }
@@ -279,11 +287,7 @@ export function hostedFreeChatTurns(messages: unknown, keepLatestUser = false): 
   // carried its calls as well, or the endpoint sees an answer to no question.
   while (start > 0 && turns[start]?.role === "tool") start -= 1;
   const tail = turns.slice(start);
-  if (keepLatestUser) {
-    const userIndex = turns.findLastIndex((turn) => turn.role === "user");
-    const user = turns[userIndex];
-    if (user && userIndex < start) tail.unshift(user);
-  }
+  if (user && userIndex < start) tail.unshift(user);
   while (tail.length > 0) {
     const last = tail[tail.length - 1];
     if (last?.role === "user" || last?.role === "tool") break;
@@ -302,7 +306,7 @@ function hostedSystemPrompt(messages: unknown): string | null {
   for (const message of messages) {
     if (!isRecord(message) || message.role !== "system") continue;
     const text = textOf(message.content);
-    return text ? trim(text) : null;
+    return text || null;
   }
   return null;
 }
@@ -502,6 +506,18 @@ export function assertHostedTools(tools: readonly unknown[]): void {
  * when the route sent no usable tool at all, which is the only case worth
  * refusing: a long set is trimmed here, not bounced.
  */
+function textOnly(messages: unknown): boolean {
+  return (
+    Array.isArray(messages) &&
+    messages.some(
+      (message) =>
+        isRecord(message) &&
+        message.role === "user" &&
+        textOf(message.content).startsWith(`<openbot-developer-instructions>\n${TEXT_ONLY_INSTRUCTIONS}`),
+    )
+  );
+}
+
 export function hostedTools(value: unknown): readonly unknown[] | null {
   if (!Array.isArray(value) || value.length === 0) return null;
   const usable = value
@@ -547,14 +563,24 @@ export interface HostedFreeChatRequest {
   readonly tools?: readonly unknown[];
   readonly toolChoice?: unknown;
   readonly system?: string | null;
+  readonly attempts?: number;
 }
 
 export type HostedFreeChatResult =
   | { readonly text: string; readonly toolCalls?: readonly HostedToolCall[] }
   | { readonly signedOut: true }
   | { readonly authFailed: true }
-  | { readonly busy: true }
+  | { readonly busy: true; readonly limited?: true }
   | { readonly refused: number };
+
+async function atFreeLimit(response: Response): Promise<boolean> {
+  if (response.status !== 429) return false;
+  const body = await response
+    .clone()
+    .json()
+    .catch(() => null);
+  return isRecord(body) && isRecord(body.error) && body.error.code === FREE_LIMIT_CODE;
+}
 
 /**
  * Ask the hosted endpoint one question and return its text, or null when the
@@ -576,48 +602,48 @@ export async function askHostedFreeChat(
   const offeredNames = new Set(tools?.map(toolName));
   const bridgedNames = new Set(extraTools.map(toolName).filter((name) => offeredNames.has(name)));
   const desktopInstructions = tools ? desktopInstructionsFor(tools, catalogs.length > 0) : null;
-  const turns = hostedFreeChatTurns(messages, desktopInstructions !== null).map((turn) =>
-    turn.role === "assistant" && turn.tool_calls && bridgedNames.size > 0
-      ? { ...turn, tool_calls: turn.tool_calls.map((call) => restoreDesktopCall(call, bridgedNames)) }
-      : turn,
-  );
-  if (turns.length === 0) return { busy: true };
-  const system =
-    [options.system ?? hostedSystemPrompt(messages), desktopInstructions].filter(Boolean).join("\n\n") || null;
   const toolChoice = tools ? hostedToolChoice(options.toolChoice) : undefined;
-  const body: {
-    messages: readonly unknown[];
-    model?: string;
-    tools?: readonly unknown[];
-    tool_choice?: HostedToolChoice;
-  } = {
-    messages: withRouteInstructions(turns, system, tools !== null),
+  if (tools) assertHostedTools(tools);
+  const routeSystem = options.system ?? hostedSystemPrompt(messages);
+  const bodyFor = (window: ChatWindow) => {
+    const system =
+      [routeSystem ? trim(routeSystem, window.systemChars) : null, desktopInstructions].filter(Boolean).join("\n\n") ||
+      null;
+    const totalChars =
+      window === NARROW_WINDOW ? window.totalChars : Math.max(1, window.totalChars - (system?.length ?? 0));
+    const turns = hostedFreeChatTurns(messages, { ...window, totalChars }).map((turn) =>
+      turn.role === "assistant" && turn.tool_calls && bridgedNames.size > 0
+        ? { ...turn, tool_calls: turn.tool_calls.map((call) => restoreDesktopCall(call, bridgedNames)) }
+        : turn,
+    );
+    if (turns.length === 0) return null;
+    return JSON.stringify({
+      messages: withRouteInstructions(turns, system, tools !== null && window !== CHAT_WINDOWS[0]),
+      ...(options.model ? { model: options.model } : {}),
+      ...(tools ? { tools } : {}),
+      ...(toolChoice === undefined ? {} : { tool_choice: toolChoice }),
+    });
   };
-  if (options.model) body.model = options.model;
-  if (tools) {
-    assertHostedTools(tools);
-    body.tools = tools;
-    if (toolChoice !== undefined) body.tool_choice = toolChoice;
-  }
   const rawSend = options.fetchImpl ?? fetch;
   // The hosted routes answer 429 when the free pool is spent and 503 when it is busy. One refusal used to
   // end the whole turn, so a busy minute read as "the model is broken". Retry the same route first, then
   // let the caller fall back to the next route.
   const backoff = options.fetchImpl ? [0, 0] : ROUTE_BACKOFF_MS;
+  const attempts = options.attempts ?? ROUTE_ATTEMPTS;
   let routeAttempts = 1;
   const pause = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
   const send: typeof rawSend = async (input, init) => {
     let response = await rawSend(input, init);
     for (
       let attempt = 1;
-      attempt < ROUTE_ATTEMPTS && (response.status === 429 || response.status >= 500);
+      attempt < attempts && !(await atFreeLimit(response)) && (response.status === 429 || response.status >= 500);
       attempt += 1
     ) {
       routeAttempts += 1;
       logger.warn("The model route is busy; retrying the same route.", {
         status: response.status,
         attempt,
-        attempts: ROUTE_ATTEMPTS,
+        attempts,
       });
       await pause(backoff[Math.min(attempt - 1, backoff.length - 1)] ?? 0);
       response = await rawSend(input, init);
@@ -626,15 +652,32 @@ export async function askHostedFreeChat(
   };
   try {
     const cloud = options.cloud === true || isCloudModel(options.model);
-    const url = options.url ?? (cloud ? hostedCloudUrl() : HOSTED_FREE_CHAT_URL);
+    const url = options.url ?? (cloud ? hostedCloudUrl() : freeChatUrl());
     // The caller has already translated a picker id into one the endpoint serves; an id it would refuse never
     // reaches here, because that is the difference between a 400 in a fifth of a second and a 120s stall.
-    const response = await send(url, {
-      method: "POST",
-      headers: { "content-type": "application/json", authorization: `Bearer ${token}` },
-      body: JSON.stringify(body),
-      signal: AbortSignal.timeout(options.timeoutMs ?? ATTEMPT_MS),
-    });
+    const signal = AbortSignal.timeout(options.timeoutMs ?? ATTEMPT_MS);
+    const ask = (body: string) =>
+      send(url, {
+        method: "POST",
+        headers: { "content-type": "application/json", authorization: `Bearer ${token}` },
+        body,
+        signal,
+      });
+    let windowIndex = acceptedWindows.get(url) ?? 0;
+    let body = bodyFor(CHAT_WINDOWS[windowIndex] ?? NARROW_WINDOW);
+    if (body === null) return { busy: true };
+    let response = await ask(body);
+    while ((response.status === 400 || response.status === 413) && windowIndex < CHAT_WINDOWS.length - 1) {
+      windowIndex += 1;
+      const narrower = bodyFor(CHAT_WINDOWS[windowIndex] ?? NARROW_WINDOW);
+      if (narrower === null || narrower === body) continue;
+      body = narrower;
+      response = await ask(body);
+      if (response.ok) {
+        acceptedWindows.set(url, windowIndex);
+        logger.info("The model route takes a shorter chat than the app offers.", CHAT_WINDOWS[windowIndex]);
+      }
+    }
     if (response.status === 401 || response.status === 403) {
       // An expired session is something the person can fix. Reporting it as congestion made the app
       // treat it as transient and quietly answer from another provider instead.
@@ -652,7 +695,7 @@ export async function askHostedFreeChat(
         route: cloud ? "cloud" : "free",
         attempts: routeAttempts,
       });
-      return { busy: true };
+      return (await atFreeLimit(response)) ? { busy: true, limited: true } : { busy: true };
     }
     const answer = await response.json();
     const record = isRecord(answer) ? answer : {};
@@ -712,8 +755,9 @@ function readBody(request: import("node:http").IncomingMessage): Promise<string>
  * OpenAI `tool_calls` message its harness is waiting for.
  */
 export async function startDaniHostedProxy(
-  options: HostedFreeChatOptions & { readonly port?: number },
+  options: HostedFreeChatOptions & { readonly port?: number; readonly savedPort?: number | undefined },
 ): Promise<DaniHostedProxy | null> {
+  let restUntil = 0;
   const handler = (request: import("node:http").IncomingMessage, response: import("node:http").ServerResponse) => {
     const url = (request.url ?? "").split("?")[0];
     const started = Date.now();
@@ -782,6 +826,7 @@ export async function startDaniHostedProxy(
         reply(400, { error: { message: "Send tools as {type:function,function:{name,parameters}} with a name." } });
         return;
       }
+      if (textOnly(record.messages)) tools = null;
       // Without this line the app's log cannot say whether a stalled turn ever reached the route, which is
       // the first thing to know when a turn produces nothing: not asked, or asked and never answered.
       const answered = (status: number, outcome: string) =>
@@ -804,19 +849,23 @@ export async function startDaniHostedProxy(
       // id always goes to the free backend: the cloud pool has no route there.
       const cloud = mapped === undefined && (isCloudModel(asked) || request.headers[CLOUD_SOURCE_HEADER] !== undefined);
       const upstream = mapped ?? (cloud && asked !== undefined ? asked : undefined);
-      const ask = (useCloud: boolean) =>
+      const ask = (useCloud: boolean, attempts: number) =>
         askHostedFreeChat(record.messages, {
           ...options,
+          attempts,
           cloud: useCloud,
           ...(upstream ? { model: upstream } : {}),
           ...(tools ? { tools, system: hostedSystemPrompt(record.messages), toolChoice: record.tool_choice } : {}),
         });
-      let result = await ask(cloud);
+      const resting = Date.now() < restUntil;
+      let result = await ask(cloud, resting ? 1 : ROUTE_ATTEMPTS);
       // One route refusing is not the model being unavailable. When the request did not pin a route, try the
       // other pool once before the caller is told the model is busy.
-      if ("busy" in result && options.url === undefined) {
+      if ("busy" in result && options.url === undefined && !resting) {
         logger.warn("The model route stayed busy; trying the other pool.", { from: cloud ? "cloud" : "free" });
-        result = await ask(!cloud);
+        const limited = result.limited;
+        result = await ask(!cloud, ROUTE_ATTEMPTS);
+        if (limited && "busy" in result) result = { busy: true, limited };
       }
       if ("signedOut" in result) {
         answered(401, "signed out");
@@ -841,10 +890,18 @@ export async function startDaniHostedProxy(
         return;
       }
       if ("busy" in result) {
+        restUntil = Date.now() + BUSY_REST_MS;
+        response.setHeader("x-should-retry", "false");
+        if (result.limited) {
+          answered(429, "the free models reached their limit");
+          reply(429, { error: { message: "The free models reached their limit. Try again later." } });
+          return;
+        }
         answered(503, "no answer from the hosted free chat");
         reply(503, { error: { message: "Free chat is busy right now. Try again in a minute." } });
         return;
       }
+      restUntil = 0;
       const model = asked ?? ROUTER_MODEL_ID;
       answered(200, "answered");
       const created = Math.floor(Date.now() / 1000);
@@ -908,7 +965,12 @@ export async function startDaniHostedProxy(
       });
     })();
   };
-  const ports = options.port !== undefined ? [options.port] : [HOSTED_PROXY_PORT, ...LEGACY_PROXY_PORTS];
+  const ports =
+    options.port !== undefined
+      ? [options.port]
+      : options.savedPort !== undefined
+        ? [options.savedPort]
+        : [HOSTED_PROXY_PORT, ...LEGACY_PROXY_PORTS];
   const servers: Server[] = [];
   const closeAll = () =>
     Promise.all(
@@ -919,15 +981,21 @@ export async function startDaniHostedProxy(
           }),
       ),
     ).then(() => undefined);
-  for (const port of ports) {
-    const server = createServer(handler);
-    const listening = await new Promise<boolean>((resolve) => {
+  const listen = (server: Server, port: number) =>
+    new Promise<boolean>((resolve) => {
       server.once("error", (error) => {
         logger.warn("The hosted free chat route could not take its port.", { port, error: String(error) });
         resolve(false);
       });
       server.listen(port, "127.0.0.1", () => resolve(true));
     });
+  for (const port of ports) {
+    let server = createServer(handler);
+    let listening = await listen(server, port);
+    if (!listening && port === ports[0] && options.port === undefined) {
+      server = createServer(handler);
+      listening = await listen(server, 0);
+    }
     if (listening) {
       const address = server.address();
       const bound = typeof address === "object" && address !== null ? address.port : port;

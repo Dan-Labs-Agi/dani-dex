@@ -190,7 +190,7 @@ export const messages = {
   "browser.signIn.sent": "התחברת אל {site} ב-{server}",
   "browser.signIn.notFound": "Dani Dex לא מצא התחברות אל {site}. יש להתחבר בחלון ואז לבחור ב״סיום״.",
   "browser.signIn.stillSignedOut": "{server} עדיין מציג דף התחברות אל {site}. יש להשלים את ההתחברות בחלון.",
-  "browser.signIn.failed": "dani-dex לא הצליח לשלוח את ההתחברות.",
+  "browser.signIn.failed": "Dani Dex לא הצליח לשלוח את ההתחברות.",
   "browser.httpSignIn.title": "התחברות אל {site}",
   "browser.httpSignIn.description": "האתר הזה מבקש שם משתמש וסיסמה משלו.",
   "browser.httpSignIn.refused": "האתר לא קיבל את שם המשתמש או את הסיסמה האלה.",

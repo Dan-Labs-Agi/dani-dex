@@ -49,6 +49,7 @@ export interface GlobalSearchChannel {
   id: string;
   name: string;
   detail?: string | undefined;
+  messages?: string[] | undefined;
 }
 
 export interface GlobalSearchFile {
@@ -159,6 +160,13 @@ function messagePreview(message: AgentMessage): string {
     .replace(/\s+/g, " ");
 }
 
+function channelDetail(channel: GlobalSearchChannel, query: string): string | undefined {
+  const wanted = normalizedSearchText(query);
+  if (!wanted || normalizedSearchText(channel.name).includes(wanted)) return channel.detail;
+  const message = channel.messages?.find((text) => normalizedSearchText(text).includes(wanted));
+  return message ? snippetAround(message, query) : channel.detail;
+}
+
 function resultKey(result: ResultData): string {
   switch (result.kind) {
     case "agent":
@@ -200,7 +208,7 @@ function resultSearchText(result: ResultData): string {
         `${result.agent.name} ${result.agent.title} ${result.agent.description} ${result.agent.preview}`,
       );
     case "channel":
-      return normalizedSearchText(result.channel.name);
+      return [result.channel.name, ...(result.channel.messages ?? [])].map(normalizedSearchText).join("\n");
     case "message":
       return normalizedSearchText(
         `${messagePreview(result.message)} ${result.agent.name} ${result.agent.title} ${result.agent.description}`,
@@ -517,7 +525,11 @@ function ResultRow(props: { result: GlobalSearchResult; query: string }) {
       return (
         <>
           <ResultIcon icon={Hash} />
-          <NamedRow name={result.channel.name} detail={result.channel.detail} query={props.query} />
+          <NamedRow
+            name={result.channel.name}
+            detail={channelDetail(result.channel, props.query)}
+            query={props.query}
+          />
         </>
       );
     case "message":

@@ -29,6 +29,7 @@ const fakeHermes = join(root, "hermes");
 const WORK = "Please refactor the parser.";
 const STEER = "Also keep the old function names.";
 const STEERED_ANSWER = "Done, and the old names stay.";
+const BUSY = "Keep this follow-up";
 
 process.env.HOME = home;
 process.env.HERMES_HOME = join(home, ".hermes");
@@ -168,6 +169,8 @@ const report: {
   steerStatus?: string | null;
   steerFallback?: string | null;
   failedStop?: { refused: string; standInEvents: string[]; turnStarts: number; steerFallback: string | null };
+  busyStop?: { standInEvents: string[]; statuses: string[] };
+  sustained?: { turns: number; messages: number; steers: number };
   passed: boolean;
   error?: string;
 } = { passed: false };
@@ -228,6 +231,7 @@ await installFakeAgent(fakeHermes, "hermes", {
   FAKE_LOG: standInLog,
   FAKE_HOLD_MARK: WORK,
   FAKE_STEER_REPLY: STEERED_ANSWER,
+  FAKE_BUSY_MARK: BUSY,
 });
 const database = new OpenBotDatabase(userData);
 const store = new AgentStore(userData, home, database);
@@ -315,6 +319,80 @@ try {
   };
   assert.deepEqual(report.failedStop.standInEvents, ["work", "steer-during-turn"], "A failed stop keeps steering.");
   assert.equal(report.failedStop.turnStarts, 3, "The message after the failed stop starts no turn of its own.");
+
+  // A busy rejection means Hermes never admitted the steer. Stop only cancels the original turn.
+  await runCauseEffect(agents.sendMessage({ agentId: agent.id, text: WORK }));
+  await waitFor("the held prompt", () => standInEvents().length === 6);
+  const heldTurn = await waitFor("the held turn id", async () => (await live()).activeTurnId);
+  const followUps = [`${BUSY} one.`, `${BUSY} two.`, `${BUSY} three.`];
+  const ids: string[] = [];
+  for (const text of followUps) {
+    const receipt = await runCauseEffect(agents.sendMessage({ agentId: agent.id, text }));
+    const id = receipt.deliveries[0]?.id;
+    assert.ok(id);
+    ids.push(id);
+  }
+  await waitFor(
+    "all three refused steers in the queue",
+    () => standInEvents().length === 9 && ids.every((id) => delivery(id)?.status === "queued"),
+  );
+  await runCauseEffect(agents.interrupt(agent.id, heldTurn));
+  await waitFor("the queue to drain after stopping", idle);
+  const items = ids.map((id) => mailbox.getDelivery(id)?.delivery);
+  const statuses = items.map((item) => item?.status ?? "missing");
+  report.busyStop = { standInEvents: standInEvents().slice(5), statuses };
+  assert.deepEqual(statuses, ["completed", "completed", "completed"]);
+  const batch = items[0]?.turnId;
+  assert.ok(batch && batch !== heldTurn && items.every((item) => item?.turnId === batch));
+  const messages = (await live()).messages.filter((message) => message.turnId === batch);
+  assert.deepEqual(
+    messages.filter((message) => message.author === "user").map((message) => message.text),
+    followUps,
+  );
+  assert.ok(messages.some((message) => message.author === "assistant" && message.text.trim()));
+  assert.equal(turnStarts, 5, "The refused steers start one batch after the stop.");
+
+  // Keep using this same session after the interrupt. A stuck or duplicated steer can surface on a later turn.
+  const previousMessages = new Set((await live()).messages.map((message) => message.id));
+  const sent: string[] = [];
+  const completedTurns = new Set<string>();
+  for (let round = 1; round <= 20; round++) {
+    const steer = round % 5 === 0;
+    const text = `Reliability ${round}: ${steer ? WORK : "Check the parser."}`;
+    const receipt = await runCauseEffect(agents.sendMessage({ agentId: agent.id, text }));
+    const id = receipt.deliveries[0]?.id;
+    assert.ok(id);
+    sent.push(text);
+    if (steer) {
+      await waitFor(`active turn ${round}`, async () => (await live()).activeTurnId);
+      const followUp = `Reliability ${round}: ${STEER}`;
+      await runCauseEffect(agents.sendMessage({ agentId: agent.id, text: followUp }));
+      sent.push(followUp);
+    }
+    await waitFor(`completion of turn ${round}`, idle);
+    const item = mailbox.getDelivery(id)?.delivery;
+    assert.equal(item?.status, "completed");
+    assert.ok(item.turnId);
+    completedTurns.add(item.turnId);
+  }
+  // Memory review can start a separate background session. Count only turns in the conversation under test.
+  const sustained = (await live()).messages.filter((message) => !previousMessages.has(message.id));
+  assert.deepEqual(
+    sustained.filter((message) => message.author === "user").map((message) => message.text),
+    sent,
+    "Every request and mid-reply follow-up appears exactly once, in order.",
+  );
+  for (const id of completedTurns)
+    assert.ok(
+      sustained.some((message) => message.turnId === id && message.author === "assistant" && message.text.trim()),
+    );
+  assert.equal(completedTurns.size, 20);
+  assert.deepEqual(
+    new Set(sustained.filter((message) => message.author === "user").map((message) => message.turnId)),
+    completedTurns,
+    "A mid-reply steer must not start an extra turn.",
+  );
+  report.sustained = { turns: completedTurns.size, messages: sent.length, steers: sent.length - completedTurns.size };
   report.passed = true;
 } catch (error) {
   report.standInEvents ??= standInEvents();

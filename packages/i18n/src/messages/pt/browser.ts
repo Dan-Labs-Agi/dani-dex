@@ -183,7 +183,7 @@ export const messages = {
   "browser.signIn.sent": "Conectado a {site} em {server}",
   "browser.signIn.notFound": "O Dani Dex não encontrou um login para {site}. Entre na janela e selecione Concluído.",
   "browser.signIn.stillSignedOut": "{server} ainda mostra uma página de login de {site}. Termine o login na janela.",
-  "browser.signIn.failed": "O dani-dex não conseguiu enviar o login.",
+  "browser.signIn.failed": "O Dani Dex não conseguiu enviar o login.",
   "browser.httpSignIn.title": "Entrar em {site}",
   "browser.httpSignIn.description": "Este site pede o próprio nome de usuário e senha.",
   "browser.httpSignIn.refused": "O site não aceitou este nome de usuário ou esta senha.",

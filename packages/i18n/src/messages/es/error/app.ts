@@ -14,5 +14,5 @@ export const messages = {
   "error.app.iceServersMissing": "Remote Signal aún no ha proporcionado servidores ICE.",
   "error.app.finishLocalTest": "Termina la prueba local antes de cambiar de pantalla.",
   "error.app.windowBlockedBySecuritySoftware":
-    "Es probable que el software de seguridad de este ordenador haya detenido la ventana de dani-dex. En tu software de seguridad, por ejemplo Kaspersky, añade dani-dex.exe como aplicación de confianza. Después, vuelve a iniciar dani-dex.",
+    "Es probable que el software de seguridad de este ordenador haya detenido la ventana de Dani Dex. En tu software de seguridad, por ejemplo Kaspersky, añade dani-dex.exe como aplicación de confianza. Después, vuelve a iniciar Dani Dex.",
 } as const satisfies PartialTranslation<typeof source>;

@@ -208,8 +208,8 @@ export const messages = {
   "error.team.backgroundProcessesUnsupported": "החיבור הזה לא תומך בתהליכי רקע.",
   "error.team.providerUseUnsupported": "החיבור הזה לא תומך בהפעלה ובכיבוי של ספקים.",
   "error.team.providerUseInvalid": "לספק הזה אין מתג הפעלה וכיבוי.",
-  "error.team.mediaApprovalChoiceUnsupported": "השרת הזה לא תומך בבחירת מודל באישורי מדיה. יש לעדכן את dani-dex בשרת.",
+  "error.team.mediaApprovalChoiceUnsupported": "השרת הזה לא תומך בבחירת מודל באישורי מדיה. יש לעדכן את Dani Dex בשרת.",
   "error.team.mediaApprovalChoiceInvalid": "הבחירה באישור המדיה אינה תקינה.",
-  "error.team.remoteChatContentUnsupported": "החיבור הזה לא תומך בהגדרת התוכן המרוחק. עדכן את dani-dex בשרת.",
+  "error.team.remoteChatContentUnsupported": "החיבור הזה לא תומך בהגדרת התוכן המרוחק. עדכן את Dani Dex בשרת.",
   "error.team.remoteChatContentRequired": "הגדרת התוכן המרוחק חייבת להיות פועלת או כבויה.",
 } as const satisfies PartialTranslation<typeof source>;

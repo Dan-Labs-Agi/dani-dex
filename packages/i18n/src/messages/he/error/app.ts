@@ -9,10 +9,10 @@ export const messages = {
   "error.app.macSecureStorageUnavailable": "האחסון המאובטח של macOS אינו זמין.",
   "error.app.secretStorageUnavailable": "אחסון הסודות של המערכת אינו זמין.",
   "error.app.sessionStorageLocked":
-    "dani-dex לא יכול לשמור את הכניסה שלך כי האחסון המאובטח ב-Mac הזה נעול. היכנס ל-Mac הזה ונסה שוב.",
+    "Dani Dex לא יכול לשמור את הכניסה שלך כי האחסון המאובטח ב-Mac הזה נעול. היכנס ל-Mac הזה ונסה שוב.",
   "error.app.remoteIdentityUnavailable": "זהות המארח המרוחק אינה זמינה.",
   "error.app.iceServersMissing": "Remote Signal עדיין לא סיפק שרתי ICE.",
   "error.app.finishLocalTest": "יש לסיים את הבדיקה המקומית לפני החלפת תצוגות.",
   "error.app.windowBlockedBySecuritySoftware":
-    "כנראה שתוכנת אבטחה במחשב הזה עצרה את החלון של dani-dex. בתוכנת האבטחה, למשל Kaspersky, יש להוסיף את dani-dex.exe כאפליקציה מהימנה. לאחר מכן יש להפעיל את dani-dex שוב.",
+    "כנראה שתוכנת אבטחה במחשב הזה עצרה את החלון של Dani Dex. בתוכנת האבטחה, למשל Kaspersky, יש להוסיף את dani-dex.exe כאפליקציה מהימנה. לאחר מכן יש להפעיל את Dani Dex שוב.",
 } as const satisfies PartialTranslation<typeof source>;

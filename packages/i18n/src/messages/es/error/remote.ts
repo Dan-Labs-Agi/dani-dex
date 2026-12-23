@@ -98,13 +98,13 @@ export const messages = {
   "error.remote.hostKeyMissing":
     "Dani Dex no puede verificar este servidor porque falta su clave de seguridad o ha cambiado. Pide al propietario del servidor que lo revise.",
   "error.remote.connectionNotStarted":
-    "dani-dex no pudo iniciar la conexión con este servidor. Si continúa, cierra dani-dex y vuelve a abrirlo.",
+    "Dani Dex no pudo iniciar la conexión con este servidor. Si continúa, cierra Dani Dex y vuelve a abrirlo.",
   "error.remote.connectionServiceUnreachable":
-    "Este ordenador no puede acceder al servicio de conexión de dani-dex. Comprueba su conexión a internet. dani-dex se vuelve a conectar automáticamente.",
+    "Este ordenador no puede acceder al servicio de conexión de Dani Dex. Comprueba su conexión a internet. Dani Dex se vuelve a conectar automáticamente.",
   "error.remote.deviceConnectionServiceUnreachable":
-    "Este dispositivo no puede acceder al servicio de conexión de dani-dex. Comprueba su conexión a internet y la VPN. dani-dex se vuelve a conectar automáticamente.",
+    "Este dispositivo no puede acceder al servicio de conexión de Dani Dex. Comprueba su conexión a internet y la VPN. Dani Dex se vuelve a conectar automáticamente.",
   "error.remote.serverAnswerTimeout":
-    "El servidor no respondió a tiempo. dani-dex se vuelve a conectar automáticamente.",
+    "El servidor no respondió a tiempo. Dani Dex se vuelve a conectar automáticamente.",
   "error.remote.signInConnectionClosed":
     "La conexión con el servidor se cerró al iniciar sesión. Si vuelve a pasar, comprueba que la fecha y la hora sean correctas en el servidor y en este dispositivo.",
   "error.remote.connectionCancelled": "Se canceló la conexión remota.",

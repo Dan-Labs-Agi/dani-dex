@@ -109,8 +109,8 @@ export const messages = {
   "marketplace.xApp.title": "X",
   "marketplace.xApp.tagline": "Reageer op een post op X met @openbot_ en een agent doet het werk",
   "marketplace.xApp.description":
-    "X voegt één agent toe aan deze server, die ook X heet. Reageer op X op een willekeurige post en noem @openbot_ met wat je wilt: samenvatten, vertalen, een reactie opstellen, een notitie opslaan of een herinnering instellen. De dani-dex-extensie voor Chrome leest de post en stuurt hem naar de X-agent, en X plaatst je reactie zoals gewoonlijk. Het antwoord wacht in de X-chat in dani-dex. De X-agent plaatst nooit iets, liket niets, volgt niemand en stuurt geen berichten op X.",
-  "marketplace.xApp.developer": "dani-dex",
+    "X voegt één agent toe aan deze server, die ook X heet. Reageer op X op een willekeurige post en noem @openbot_ met wat je wilt: samenvatten, vertalen, een reactie opstellen, een notitie opslaan of een herinnering instellen. De dani-dex-extensie voor Chrome leest de post en stuurt hem naar de X-agent, en X plaatst je reactie zoals gewoonlijk. Het antwoord wacht in de X-chat in Dani Dex. De X-agent plaatst nooit iets, liket niets, volgt niemand en stuurt geen berichten op X.",
+  "marketplace.xApp.developer": "Dani Dex",
   "marketplace.xApp.notSetUp": "Niet ingesteld",
   "marketplace.xApp.setUp": "Instellen",
   "marketplace.xApp.howTitle": "Zo werkt het",
@@ -119,21 +119,21 @@ export const messages = {
     "Reageer op een willekeurige post en noem @openbot_ met wat je wilt, bijvoorbeeld “@openbot_ vat dit samen”.",
   "marketplace.xApp.howSendTitle": "De extensie stuurt het door.",
   "marketplace.xApp.howSend":
-    "dani-dex voor Chrome leest de post en de posts erboven en stuurt ze naar de X-agent. X plaatst je reactie zoals gewoonlijk.",
+    "Dani Dex voor Chrome leest de post en de posts erboven en stuurt ze naar de X-agent. X plaatst je reactie zoals gewoonlijk.",
   "marketplace.xApp.howWorkTitle": "X doet het werk.",
-  "marketplace.xApp.howWork": "Het antwoord wacht in de X-chat in dani-dex. Niets van dani-dex verschijnt op X.",
+  "marketplace.xApp.howWork": "Het antwoord wacht in de X-chat in Dani Dex. Niets van Dani Dex verschijnt op X.",
   "marketplace.xApp.agentTitle": "Agent",
   "marketplace.xApp.agentDescription": "X beantwoordt elke post die je vanaf X stuurt in een eigen chat.",
   "marketplace.xApp.extensionTitle": "In Chrome",
   "marketplace.xApp.extensionDescription": "X werkt alleen via de dani-dex-extensie voor Chrome.",
-  "marketplace.xApp.extensionName": "dani-dex voor Chrome",
+  "marketplace.xApp.extensionName": "Dani Dex voor Chrome",
   "marketplace.xApp.extensionNote":
     "Open het zijpaneel en log in op deze server. De extensie leest een post alleen als je reageert met @openbot_.",
   "marketplace.xApp.getExtension": "Extensie ophalen",
   "marketplace.xApp.stepExtension": "Extensie",
   "marketplace.xApp.stepAgent": "Agent",
   "marketplace.xApp.next": "Volgende",
-  "marketplace.xApp.extensionStepTitle": "dani-dex toevoegen aan Chrome",
+  "marketplace.xApp.extensionStepTitle": "Dani Dex toevoegen aan Chrome",
   "marketplace.xApp.extensionStepDescription":
     "De extensie leest een post op X als je reageert met @openbot_ en stuurt hem naar deze server.",
   "marketplace.xApp.extensionStepStore": "Open de dani-dex-pagina in de Chrome Web Store",
@@ -141,7 +141,7 @@ export const messages = {
   "marketplace.xApp.extensionStepSignIn": "Open het dani-dex-zijpaneel en log in op deze server",
   "marketplace.xApp.agentStepTitle": "De X-agent toevoegen",
   "marketplace.xApp.agentStepDescription":
-    "X krijgt de posts die je vanaf X stuurt. dani-dex voegt hem toe aan deze server.",
+    "X krijgt de posts die je vanaf X stuurt. Dani Dex voegt hem toe aan deze server.",
   "marketplace.xApp.agentDoesReceive": "Krijgt elke post waarop je op X reageert met @openbot_",
   "marketplace.xApp.agentDoesWork":
     "Vat samen, vertaalt, stelt reacties op, slaat notities op en stelt herinneringen in",

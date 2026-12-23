@@ -187,7 +187,7 @@ export const messages = {
     "Dani Dex non ha trovato un accesso per {site}. Accedi nella finestra, poi seleziona Fine.",
   "browser.signIn.stillSignedOut":
     "{server} mostra ancora una pagina di accesso di {site}. Completa l’accesso nella finestra.",
-  "browser.signIn.failed": "dani-dex non è riuscito a inviare l’accesso.",
+  "browser.signIn.failed": "Dani Dex non è riuscito a inviare l’accesso.",
   "browser.httpSignIn.title": "Accedi a {site}",
   "browser.httpSignIn.description": "Questo sito chiede un proprio nome utente e una propria password.",
   "browser.httpSignIn.refused": "Il sito non ha accettato questo nome utente o questa password.",

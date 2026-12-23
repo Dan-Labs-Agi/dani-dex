@@ -208,7 +208,7 @@ export const messages = {
   "error.agent.screenCaptureDeclined":
     "L'utente non ha permesso questa acquisizione dello schermo. Non è stato acquisito nulla.",
   "error.agent.creditMediaDeclined": "L’utente non ha consentito questa generazione. Nessun credito è stato speso.",
-  "error.agent.creditMediaNotSaved": "Il file è stato creato, ma dani-dex non è riuscito a salvarlo nella chat.",
+  "error.agent.creditMediaNotSaved": "Il file è stato creato, ma Dani Dex non è riuscito a salvarlo nella chat.",
   "error.agent.mcpToolDeclined":
     "L'utente non ha permesso questa chiamata allo strumento MCP. Lo strumento non è stato eseguito.",
   "error.agent.screenCaptureWindowMissing":

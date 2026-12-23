@@ -76,6 +76,10 @@ export function isProxyEndpoint(id: string | null | undefined): boolean {
   return id !== null && id !== undefined && PROXY_ENDPOINTS.includes(id);
 }
 
+export function freeRouteName(modelId: string, t: AppTranslate): string | undefined {
+  return isProxyEndpoint(endpointOfModel(modelId)) ? t("provider.picker.modelOne") : undefined;
+}
+
 function isRetiredProxyEndpoint(id: string | null | undefined): boolean {
   return id !== null && id !== undefined && !isProxyEndpoint(id) && /^dani-free[-_]/iu.test(id);
 }

@@ -38,16 +38,21 @@ async function spendOne(env: FreePoolEnv, userId: string): Promise<number | null
   }
 }
 
-function textOfCompletion(value: unknown): string | null {
+function answerOfCompletion(value: unknown): { text: string; tool_calls?: unknown[] } | null {
   if (typeof value !== "object" || value === null || !("choices" in value) || !Array.isArray(value.choices))
     return null;
   const first = value.choices[0];
   if (typeof first !== "object" || first === null) return null;
   const message = "message" in first ? first.message : null;
+  const calls =
+    typeof message === "object" && message !== null && "tool_calls" in message && Array.isArray(message.tool_calls)
+      ? message.tool_calls
+      : [];
   const messageText = typeof message === "object" && message !== null && "content" in message ? message.content : null;
   const content = messageText ?? ("text" in first ? first.text : null);
-  if (typeof content !== "string") return null;
-  return content.trim().length > 0 ? content : null;
+  const text = typeof content === "string" && content.trim().length > 0 ? content : "";
+  if (calls.length > 0) return { text, tool_calls: calls };
+  return text ? { text } : null;
 }
 
 export interface FreePoolDeps {
@@ -75,7 +80,7 @@ export async function freePoolRoute(
     return apiError(400, "invalid_body", "Send a JSON body.");
   }
   const turns = readTurns(body);
-  if (!turns) return apiError(400, "invalid_messages", "Send up to 48 short chat turns that end with a user message.");
+  if (!turns) return apiError(400, "invalid_messages", "Send up to 64 short chat turns that end with a user message.");
 
   const members = rankMembers(poolMembers({ ...env, FREE_POOL_ORDER: env.FREE_POOL_ORDER ?? DEFAULT_POOL_ORDER }));
   if (members.length === 0) return apiError(503, "free_pool_unconfigured", "Dani Model 2 is not available yet.");
@@ -116,7 +121,7 @@ export async function freePoolRoute(
   } catch {
     return apiError(502, "free_pool_empty", "Dani Model 2 could not answer just now.");
   }
-  const text = textOfCompletion(completion);
-  if (!text) return apiError(502, "free_pool_empty", "Dani Model 2 could not answer just now.");
-  return json({ text, model: DANI_FREE_MODEL });
+  const answer = answerOfCompletion(completion);
+  if (!answer) return apiError(502, "free_pool_empty", "Dani Model 2 could not answer just now.");
+  return json({ ...answer, model: DANI_FREE_MODEL });
 }

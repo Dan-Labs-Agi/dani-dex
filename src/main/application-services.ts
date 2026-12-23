@@ -1,7 +1,7 @@
 import { execFile } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { EventEmitter } from "node:events";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { readdir, readFile, rm } from "node:fs/promises";
 import { homedir, hostname, tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -787,6 +787,17 @@ function computerUseCapability(state: ComputerUseState): CapabilityState {
   return "unavailable";
 }
 
+const DANI_ROUTE_PORT_FILE = "openbot-dani-route-port-v1.txt";
+
+function readDaniRoutePort(path: string): number | undefined {
+  try {
+    const port = Number(readFileSync(path, "utf8"));
+    return Number.isInteger(port) && port > 1023 && port < 65_536 ? port : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 export async function createApplicationServices({
   mainWindow,
   windows,
@@ -822,7 +833,9 @@ export async function createApplicationServices({
   // desktop tools are read per request, so both can be filled in once the account runtime exists.
   let daniRouteToken: (() => string | null) | null = null;
   let computerUseTap: CuaDriverActionTap | undefined;
-  void startDaniHostedProxy({
+  const daniRoutePortPath = join(app.getPath("userData"), DANI_ROUTE_PORT_FILE);
+  const daniRouteReady = startDaniHostedProxy({
+    savedPort: readDaniRoutePort(daniRoutePortPath),
     token: () => daniRouteToken?.() ?? null,
     desktopTools: () => computerUseTap?.tools ?? [],
   })
@@ -834,7 +847,13 @@ export async function createApplicationServices({
       const bound = new URL(proxy.baseUrl).port;
       const declared = new URL(freeRouteUrl()).port;
       if (bound !== declared) {
-        logger.error("The Dani model route bound a port the app does not declare.", { bound, declared });
+        logger.info("This profile has its own port for the Dani model route.", { bound, declared });
+        process.env.OPENBOT_DANI_PROXY_URL ??= proxy.baseUrl;
+        try {
+          writeFileSync(daniRoutePortPath, bound, { mode: 0o600 });
+        } catch (error) {
+          logger.warn("The port of the Dani model route was not saved.", toLogValue(error));
+        }
       }
       teardown.push(TEARDOWN_ORDER.centralAuth, "the Dani model route", () => proxy.close());
     })
@@ -1479,10 +1498,12 @@ export async function createApplicationServices({
       userDataOverride: app.commandLine.getSwitchValue("user-data-dir"),
     });
   const providerDownloads = join(app.getPath("userData"), "provider-runtimes", ".downloads");
+  const providerStateDirectory = join(app.getPath("userData"), "provider-state");
   const hermesInstaller = new HermesInstaller({
     downloadRoot: providerDownloads,
-    refreshProvider: () => service.refreshProvider("hermes"),
-    resourcesPath: process.resourcesPath,
+    providerStateDirectory,
+    refreshProvider: () => service.refreshProvider("dani"),
+    resourcesPath: app.isPackaged ? process.resourcesPath : resolve("resources"),
   });
   const providerRuntimes = new ProviderRuntimeManager({
     isProviderOn: (provider) => !providerUse.off().includes(provider),
@@ -1527,6 +1548,7 @@ export async function createApplicationServices({
     path: join(app.getPath("userData"), CUSTOM_AGENTS_FILE),
     cipher: secretCipher,
   });
+  await daniRouteReady;
   await Promise.all([
     runCauseEffect(providerRuntimes.initialize()),
     runCauseEffect(customProviders.load()),
@@ -2185,7 +2207,7 @@ export async function createApplicationServices({
       mcpOAuth,
       mcpOAuthProxySettings,
       appVersion: app.getVersion(),
-      providerStateDirectory: join(app.getPath("userData"), "provider-state"),
+      providerStateDirectory,
       ...(process.platform === "win32" ? { providerTempDirectory } : {}),
       ...(processLauncher ? { launchProcess: processLauncher.launch } : {}),
       serverEnvironment,

@@ -19,14 +19,14 @@ export const messages = {
   "error.remote.macosUpdateRequired":
     "원격 데스크톱을 사용하려면 호스트에 macOS {version} 이상이 필요해요. 호스트의 macOS를 업데이트한 다음 다시 시도하세요.",
   "error.remote.runtimeMissing":
-    "Sunshine 및 Moonlight Web 런타임이 없거나 이 호스트에서 지원되지 않아요. Mac, Windows x64 호스트 또는 Linux x64 호스트에 전체 Dani Dex 릴리스를 설치한 다음 dani-dex을 다시 시작해 주세요.",
+    "Sunshine 및 Moonlight Web 런타임이 없거나 이 호스트에서 지원되지 않아요. Mac, Windows x64 호스트 또는 Linux x64 호스트에 전체 Dani Dex 릴리스를 설치한 다음 Dani Dex을 다시 시작해 주세요.",
   "error.remote.testActive": "원격 데스크톱 테스트가 진행 중이에요. 테스트가 끝난 후에 다시 시도해 주세요.",
   "error.remote.screenRecordingDenied":
-    "호스트에서 dani-dex의 화면 녹화를 허용하지 않았어요. 호스트에서 화면 녹화 권한을 허용한 다음 다시 시도해 주세요.",
+    "호스트에서 Dani Dex의 화면 녹화를 허용하지 않았어요. 호스트에서 화면 녹화 권한을 허용한 다음 다시 시도해 주세요.",
   "error.remote.windowsSessionDisconnected":
     "호스트의 Windows 세션 연결이 끊겨 공유할 화면이 없어요. 호스트 화면에서 Windows에 로그인한 다음 다시 시도해 주세요.",
   "error.remote.windowsCaptureDenied":
-    "호스트의 Windows가 dani-dex의 화면 녹화를 허용하지 않아요. 호스트 화면에서 Windows 잠금을 해제하고 관리자 확인 창을 모두 닫은 다음 다시 시도해 주세요. 계속 문제가 생기면 호스트를 다시 시작해 주세요.",
+    "호스트의 Windows가 Dani Dex의 화면 녹화를 허용하지 않아요. 호스트 화면에서 Windows 잠금을 해제하고 관리자 확인 창을 모두 닫은 다음 다시 시도해 주세요. 계속 문제가 생기면 호스트를 다시 시작해 주세요.",
   "error.remote.macScreenLocked":
     "Mac이 잠겨 있어 화면을 공유할 수 없어요. Mac 화면에서 잠금을 해제한 다음 다시 시도해 주세요.",
   "error.remote.streamTooSlowLowerQuality":
@@ -47,7 +47,7 @@ export const messages = {
   "error.remote.moonlightStartFailed":
     "호스트에서 Moonlight Web이 시작되지 않았어요. 호스트의 원격 데스크톱 로그를 확인한 다음 다시 시도해 주세요.",
   "error.remote.pairingFailed":
-    "Moonlight이 호스트의 Sunshine과 페어링되지 않았어요. 다시 시도해 주세요. 문제가 계속되면 호스트에서 dani-dex을 다시 시작해 주세요.",
+    "Moonlight이 호스트의 Sunshine과 페어링되지 않았어요. 다시 시도해 주세요. 문제가 계속되면 호스트에서 Dani Dex을 다시 시작해 주세요.",
   "error.remote.runtimeStartFailed":
     "호스트에서 원격 데스크톱 런타임이 시작되지 않았어요. 호스트의 원격 데스크톱 로그를 확인한 다음 다시 시도해 주세요.",
   "error.remote.hostUnreachable": "호스트에 연결할 수 없어요.",
@@ -73,8 +73,8 @@ export const messages = {
   "error.remote.inviteAcceptedOtherHost": "계정 서비스가 다른 호스트를 수락했어요.",
   "error.remote.inviteIdentityChanged": "초대를 수락하는 동안 초대 호스트 ID가 변경되었어요.",
   "error.remote.localServerRemove": "로컬 서버는 삭제할 수 없어요.",
-  "error.remote.desktopSetupHostUpdate": "원격 데스크톱 설정을 확인하려면 호스트의 dani-dex을 업데이트해 주세요.",
-  "error.remote.desktopTestHostUpdate": "원격 데스크톱 설정을 테스트하려면 호스트의 dani-dex을 업데이트해 주세요.",
+  "error.remote.desktopSetupHostUpdate": "원격 데스크톱 설정을 확인하려면 호스트의 Dani Dex을 업데이트해 주세요.",
+  "error.remote.desktopTestHostUpdate": "원격 데스크톱 설정을 테스트하려면 호스트의 Dani Dex을 업데이트해 주세요.",
   "error.remote.viewerProxyUnavailable": "로컬 원격 뷰어 프록시를 사용할 수 없어요.",
   "error.remote.viewerTransportInvalid": "원격 뷰어 전송이 올바르지 않아요.",
   "error.remote.viewerProxyNoPort": "로컬 원격 뷰어 프록시가 포트를 받지 못했어요.",
@@ -92,14 +92,14 @@ export const messages = {
   "error.remote.requestTimeout": "원격 요청 시간이 초과되었어요.",
   "error.remote.requestFailed": "원격 요청에 실패했어요.",
   "error.remote.hostKeyMissing":
-    "보안 키가 없거나 변경되어 dani-dex이 이 서버를 확인할 수 없어요. 서버 소유자에게 서버를 확인해 달라고 요청하세요.",
+    "보안 키가 없거나 변경되어 Dani Dex이 이 서버를 확인할 수 없어요. 서버 소유자에게 서버를 확인해 달라고 요청하세요.",
   "error.remote.connectionNotStarted":
-    "dani-dex이 이 서버와 연결을 시작하지 못했어요. 문제가 계속되면 dani-dex을 종료하고 다시 여세요.",
+    "Dani Dex이 이 서버와 연결을 시작하지 못했어요. 문제가 계속되면 Dani Dex을 종료하고 다시 여세요.",
   "error.remote.connectionServiceUnreachable":
-    "이 컴퓨터가 dani-dex 연결 서비스에 연결할 수 없어요. 인터넷 연결을 확인하세요. dani-dex이 자동으로 다시 연결해요.",
+    "이 컴퓨터가 Dani Dex 연결 서비스에 연결할 수 없어요. 인터넷 연결을 확인하세요. Dani Dex이 자동으로 다시 연결해요.",
   "error.remote.deviceConnectionServiceUnreachable":
-    "이 기기가 dani-dex 연결 서비스에 연결할 수 없어요. 인터넷 연결과 VPN을 확인하세요. dani-dex이 자동으로 다시 연결해요.",
-  "error.remote.serverAnswerTimeout": "서버가 제때 응답하지 않았어요. dani-dex이 자동으로 다시 연결해요.",
+    "이 기기가 Dani Dex 연결 서비스에 연결할 수 없어요. 인터넷 연결과 VPN을 확인하세요. Dani Dex이 자동으로 다시 연결해요.",
+  "error.remote.serverAnswerTimeout": "서버가 제때 응답하지 않았어요. Dani Dex이 자동으로 다시 연결해요.",
   "error.remote.signInConnectionClosed":
     "로그인 중에 서버 연결이 끊겼어요. 계속 그러면 서버와 이 기기의 날짜와 시간이 맞는지 확인하세요.",
   "error.remote.connectionCancelled": "원격 연결이 취소되었어요.",
@@ -191,9 +191,9 @@ export const messages = {
   "error.remote.hostBusy": "호스트가 다른 연결을 처리하는 중이에요. 잠시 후 다시 시도해 주세요.",
   "error.remote.signalPermissionDenied":
     "내 계정에는 이 호스트에 대한 접근 권한이 없어요. 소유자에게 접근 권한을 요청해 주세요.",
-  "error.remote.signalRateLimited": "연결 시도가 너무 많아요. dani-dex이 {seconds}초 후에 다시 시도해요.",
+  "error.remote.signalRateLimited": "연결 시도가 너무 많아요. Dani Dex이 {seconds}초 후에 다시 시도해요.",
   "error.remote.signalProtocolError":
-    "Signal과 이 앱의 연결 프로토콜이 서로 맞지 않아요. dani-dex을 업데이트한 다음 다시 시도해 주세요.",
+    "Signal과 이 앱의 연결 프로토콜이 서로 맞지 않아요. Dani Dex을 업데이트한 다음 다시 시도해 주세요.",
   "error.remote.signalRefused": "Signal이 연결을 거부했어요.",
   "error.remote.signalClosed": "호스트가 응답하기 전에 Signal 연결이 닫혔어요.",
   "error.remote.relayUnavailable":
@@ -201,8 +201,8 @@ export const messages = {
   "error.remote.iceFailed": "호스트에 직접 연결할 수 없어요. 방화벽, VPN 또는 프록시가 연결을 막고 있을 수 있어요.",
   "error.remote.iceDisconnected": "호스트와의 직접 연결이 끊어졌어요.",
   "error.remote.webrtcBlocked":
-    "이 기기가 dani-dex에 필요한 연결을 차단합니다. 차단 모드가 켜져 있으면 설정 > 개인정보 보호 및 보안 > 차단 모드에서 dani-dex에 대해 끄세요.",
-  "error.remote.directoryUnreachable": "dani-dex이 Dani Dex 서비스에 연결할 수 없어요. 연결 상태를 확인해 주세요.",
+    "이 기기가 Dani Dex에 필요한 연결을 차단합니다. 차단 모드가 켜져 있으면 설정 > 개인정보 보호 및 보안 > 차단 모드에서 Dani Dex에 대해 끄세요.",
+  "error.remote.directoryUnreachable": "Dani Dex이 Dani Dex 서비스에 연결할 수 없어요. 연결 상태를 확인해 주세요.",
   "error.remote.directoryTimeout": "Dani Dex 서비스가 제때 응답하지 않았어요. 다시 시도해 주세요.",
   "error.remote.inviteAlreadyUsed": "이미 사용된 초대예요. 새 초대를 요청해 주세요.",
   "error.remote.inviteNotFound": "초대가 없거나 만료되었어요. 새 초대를 요청해 주세요.",
@@ -222,16 +222,16 @@ export const messages = {
   "error.remote.hostedServerRemoval": "호스팅 서버를 삭제하려면 결제에서 삭제해 주세요.",
   "error.remote.hostRemoved": "소유자가 이 서버를 계정에서 삭제했어요.",
   "error.remote.ownerTransferSelf": "이미 이 서버의 소유자예요. 새 소유자의 이메일을 입력하세요.",
-  "error.remote.ownerTransferHosted": "dani-dex이 호스팅하는 서버는 소유자를 바꿀 수 없어요.",
+  "error.remote.ownerTransferHosted": "Dani Dex이 호스팅하는 서버는 소유자를 바꿀 수 없어요.",
   "error.remote.ownerTransferInvalid":
     "이 소유권 이전은 더 이상 사용할 수 없어요. 소유자에게 다시 보내 달라고 요청하세요.",
   "error.remote.channelsUnsupported": "채널을 사용하려면 이 데스크톱 서버를 업데이트해 주세요.",
   "error.remote.channelDeleteUnsupported": "채널을 삭제하려면 이 데스크톱 서버를 업데이트해 주세요.",
   "error.remote.historyRefreshFailed": "메시지를 보냈지만 채팅 기록을 새로 고칠 수 없었어요.",
   "error.remote.taskHistoryRefreshFailed": "작업을 변경했지만 채팅 기록을 새로 고칠 수 없었어요.",
-  "error.remote.serverNotLoaded": "dani-dex이 서버를 불러오지 못했어요. 다시 시도하세요.",
+  "error.remote.serverNotLoaded": "Dani Dex이 서버를 불러오지 못했어요. 다시 시도하세요.",
   "error.remote.localServerNotStarted":
-    "이 컴퓨터의 서버가 시작되지 않았어요. 다시 시도하세요. 시작되지 않으면 이 컴퓨터에서 dani-dex을 다시 시작하세요.",
+    "이 컴퓨터의 서버가 시작되지 않았어요. 다시 시도하세요. 시작되지 않으면 이 컴퓨터에서 Dani Dex을 다시 시작하세요.",
   "error.remote.localServerAccountRemovalFailed":
     "서버는 해당 컴퓨터에서 삭제되었지만 계정에는 아직 표시됩니다. 계정에서 제거하려면 다시 삭제하세요.",
 } as const satisfies PartialTranslation<typeof source>;

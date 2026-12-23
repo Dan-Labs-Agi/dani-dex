@@ -8,15 +8,15 @@ export const messages = {
   "error.connector.githubDeviceFlowDisabled": "GitHub Uygulaması cihazla oturum açmaya izin vermiyor.",
   "error.connector.githubClientUnknown": "GitHub bu GitHub Uygulamasının İstemci Kimliğini (Client ID) bilmiyor.",
   "error.connector.githubUnexpected": "GitHub beklenmeyen bir yanıt gönderdi: {detail}",
-  "error.connector.githubUnreachable": "dani-dex GitHub'a ulaşamıyor: {detail}",
+  "error.connector.githubUnreachable": "Dani Dex GitHub'a ulaşamıyor: {detail}",
   "error.connector.githubOffline":
-    "dani-dex GitHub'a ulaşamıyor. dani-dex'u çalıştıran bilgisayarın veya sunucunun internet bağlantısını ve DNS ayarlarını kontrol edin, sonra tekrar deneyin.",
+    "Dani Dex GitHub'a ulaşamıyor. Dani Dex'u çalıştıran bilgisayarın veya sunucunun internet bağlantısını ve DNS ayarlarını kontrol edin, sonra tekrar deneyin.",
   "error.connector.githubExpired": "GitHub bağlantısının süresi doldu. GitHub'a tekrar bağlanın.",
   "error.connector.githubFileUnreadable": "GitHub bağlantı dosyası okunamıyor.",
   "error.connector.githubFileTooLarge": "GitHub bağlantı dosyası çok büyük.",
-  "error.connector.nearSignIn": "Kripto cüzdanı kullanmak için dani-dex'ta oturum açın.",
+  "error.connector.nearSignIn": "Kripto cüzdanı kullanmak için Dani Dex'ta oturum açın.",
   "error.connector.nearServiceUnavailable": "Kripto cüzdan hizmeti kullanılamıyor. Daha sonra tekrar deneyin.",
-  "error.connector.nearWalletNotFound": "Bu cüzdan bu dani-dex hesabına veya sunucusuna ait değil.",
+  "error.connector.nearWalletNotFound": "Bu cüzdan bu Dani Dex hesabına veya sunucusuna ait değil.",
   "error.connector.nearWalletLimit": "Bugün çok fazla yeni cüzdan oluşturuldu. Yarın tekrar deneyin.",
   "error.connector.nearProviderBusy": "NEAR Intents şu anda yanıt vermiyor. Birkaç dakika sonra tekrar deneyin.",
   "error.connector.nearNoWallet": "Kurulu bir kripto cüzdan yok. Sunucu ayarları > Vault > Kripto bölümünden kurun.",
@@ -26,13 +26,13 @@ export const messages = {
   "error.connector.nearAgentNotAllowed":
     "Bu ajan kripto cüzdandan ödeme yapamaz. Sunucu ayarları > Vault > Kripto bölümünden açın.",
   "error.connector.nearGrantExpired":
-    "dani-dex'un kripto cüzdan için ödeme izni yok. Sunucu ayarları > Vault > Kripto bölümünden yenileyin.",
+    "Dani Dex'un kripto cüzdan için ödeme izni yok. Sunucu ayarları > Vault > Kripto bölümünden yenileyin.",
   "error.connector.nearUnknownAsset": "Kripto cüzdanda {asset} varlığı yok.",
   "error.connector.nearAmountInvalid": "{amount}, geçerli bir {asset} miktarı değil.",
   "error.connector.nearRecipientInvalid": "{recipient}, bir NEAR hesabı veya chain:address değil.",
   "error.connector.nearRefused": "NEAR Intents Agent API isteği reddetti: {detail}",
   "error.connector.nearUnexpected": "NEAR Intents Agent API beklenmeyen bir yanıt gönderdi: {detail}",
-  "error.connector.nearUnreachable": "dani-dex, NEAR Intents Agent API'ye ulaşamıyor: {detail}",
+  "error.connector.nearUnreachable": "Dani Dex, NEAR Intents Agent API'ye ulaşamıyor: {detail}",
   "error.connector.nearFileUnreadable": "Kripto cüzdan dosyası okunamıyor.",
   "error.connector.nearFileTooLarge": "Kripto cüzdan dosyası çok büyük.",
   "error.connector.nearSigningCanceled": "İmza iptal edildi.",
@@ -43,7 +43,7 @@ export const messages = {
   "error.connector.nearPolicyPending": "Politika değişikliği tamamlanmadı. Birkaç dakika sonra tekrar deneyin.",
   "error.connector.nearDeclined": "Sahip ödemeyi reddetti.",
   "error.connector.nearUncertain":
-    "dani-dex ödemenin gönderilip gönderilmediğini bilmiyor. Tekrar ödeme yapmayın. Sahip, cüzdan geçmişini kontrol edebilir.",
+    "Dani Dex ödemenin gönderilip gönderilmediğini bilmiyor. Tekrar ödeme yapmayın. Sahip, cüzdan geçmişini kontrol edebilir.",
   "error.connector.nearPaymentFailed": "Ödeme başarısız oldu: {detail}",
   "error.connector.nearPaymentUnknown": "Bu ödeme artık bir yanıt beklemiyor.",
   "error.connector.nearRuleFull": "Bir ödeme kuralında en fazla {limit} alıcı olabilir.",
@@ -68,7 +68,7 @@ export const messages = {
   "error.connector.onePasswordNoVault":
     "Hizmet hesabı bir kasayı okuyamıyor. Ona bir kasaya erişim verin, ardından tekrar deneyin.",
   "error.connector.onePasswordReadFailed":
-    "dani-dex, 1Password'deki girişlerinizi okuyamıyor. 1Password bağlantısını kesin, ardından yeniden bağlayın.",
+    "Dani Dex, 1Password'deki girişlerinizi okuyamıyor. 1Password bağlantısını kesin, ardından yeniden bağlayın.",
   "error.connector.onePasswordFileUnreadable": "1Password bağlantı dosyası okunamıyor.",
   "error.connector.onePasswordFileTooLarge": "1Password bağlantı dosyası çok büyük.",
   "error.connector.bitwardenFailed":
@@ -80,7 +80,7 @@ export const messages = {
   "error.connector.bitwardenHostInput":
     "Bir HTTPS sunucu adresi, API anahtarının client_id ve client_secret değerlerini ve ana parolayı girin.",
   "error.connector.bitwardenHostFailed":
-    "Bu sunucuda Bitwarden açılamadı. Sunucu adresini, API anahtarını ve ana parolayı kontrol edin ve bir klasörün adının Shared with dani-dex olduğundan emin olun. Sonra tekrar bağlanın.",
+    "Bu sunucuda Bitwarden açılamadı. Sunucu adresini, API anahtarını ve ana parolayı kontrol edin ve bir klasörün adının Shared with Dani Dex olduğundan emin olun. Sonra tekrar bağlanın.",
   "error.connector.bitwardenHostSignInFailed":
     "Bu sunucuda Bitwarden'da oturum açılamadı. Sunucu adresini ve API anahtarını kontrol edin, sonra tekrar bağlanın.",
   "error.connector.bitwardenHostUnlockFailed":

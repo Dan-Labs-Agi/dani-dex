@@ -195,7 +195,7 @@ export const messages = {
   "agentSettings.deleteHistory.failed": "Der Verlauf konnte nicht gelöscht werden.",
   "agentSettings.deleteAgent.title": "Agenten löschen",
   "agentSettings.deleteAgent.description":
-    "Der Agent, sein Chat, seine Erinnerungen, Routinen und sein Arbeitsbereich werden aus dani-dex entfernt.",
+    "Der Agent, sein Chat, seine Erinnerungen, Routinen und sein Arbeitsbereich werden aus Dani Dex entfernt.",
   "agentSettings.deleteAgent.button": "Löschen",
   "agentSettings.fullAccess.title": "Diesem Agenten vollen Zugriff geben?",
   "agentSettings.fullAccess.askTitle": "Diesen Agenten außerhalb seines Arbeitsbereichs arbeiten lassen?",

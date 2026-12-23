@@ -3598,8 +3598,7 @@ export class OpenBotToolRouter {
         name: persona.name,
         title: persona.name,
         description: persona.description,
-        initialMessage:
-          task ?? "Introduce yourself in one sentence and ask for the user's first brief. Do not start external work.",
+        initialMessage: task ?? "Introduce yourself in one sentence, then ask what I need. Do not start any work yet.",
       },
       senderAgentId,
       persona,

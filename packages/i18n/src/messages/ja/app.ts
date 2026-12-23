@@ -98,8 +98,8 @@ export const messages = {
   "app.socialFollow.followedTitle": "{name} でお会いしましょう！",
   "app.socialFollow.followedBody": "最新情報はまずそこでお届けします。",
   "app.socialFollow.draftPost":
-    "dani-dex で、AI エージェントが自分のコンピューターで動くようになりました。チャットもファイルも手元に残ります。試してみて：{site}",
-  "app.socialFollow.redditTitle": "dani-dex の使い方",
+    "Dani Dex で、AI エージェントが自分のコンピューターで動くようになりました。チャットもファイルも手元に残ります。試してみて：{site}",
+  "app.socialFollow.redditTitle": "Dani Dex の使い方",
   "app.rail.usageRings": "{name} の使用量: {windows}。使用量を開く",
   "app.rail.usageUnavailable": "{name} の使用量は表示できません。使用量を開く",
   "app.rail.customAgentUsage": "{name} の使用量。使用量を開く",

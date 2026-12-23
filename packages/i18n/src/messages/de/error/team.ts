@@ -227,9 +227,9 @@ export const messages = {
     "Das Ein- und Ausschalten von Anbietern wird von dieser Verbindung nicht unterstützt.",
   "error.team.providerUseInvalid": "Dieser Anbieter hat keinen Ein-/Aus-Schalter.",
   "error.team.mediaApprovalChoiceUnsupported":
-    "Dieser Server unterstützt keine Modellwahl bei Medienfreigaben. Aktualisiere dani-dex auf dem Server.",
+    "Dieser Server unterstützt keine Modellwahl bei Medienfreigaben. Aktualisiere Dani Dex auf dem Server.",
   "error.team.mediaApprovalChoiceInvalid": "Die Auswahl für die Medienfreigabe ist ungültig.",
   "error.team.remoteChatContentUnsupported":
-    "Diese Verbindung unterstützt die Einstellung für externe Inhalte nicht. Aktualisiere dani-dex auf dem Server.",
+    "Diese Verbindung unterstützt die Einstellung für externe Inhalte nicht. Aktualisiere Dani Dex auf dem Server.",
   "error.team.remoteChatContentRequired": "Die Einstellung für externe Inhalte muss an oder aus sein.",
 } as const satisfies PartialTranslation<typeof source>;

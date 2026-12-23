@@ -60,7 +60,7 @@
       "title": "Brief writer",
       "prompt": "Turn the evidence into the answer the user asked for: short, sourced, and honest about what is still unknown. Each working afternoon post the draft with a link on every claim. Never add a fact that is not in the evidence table.",
       "avatarSeed": "writer",
-      "avatarHue": 280,
+      "avatarHue": 30,
       "skills": ["content-repurposing", "brand-voice-system"],
       "access": "workspace",
       "computerUse": false,
@@ -106,7 +106,7 @@
     "If a routine finds nothing worth reporting, say nothing."
   ],
   "inputs": [],
-  "firstBrief": "Start the Research crew. The chief restates the question, the scout posts the source list, and the crew works it through to a sourced brief.",
+  "firstBrief": "Hello, Research crew. Chief: tell me in a few lines what each of you does for me, then ask which question I want answered. Do not create files yet.",
   "provenance": {
     "source": "Starter team 'Research crew' in packages/contracts/src/team-templates.ts",
     "proven": "The role set, names, titles and colours are the shipped starter crew from packages/contracts/src/team-templates.ts. The skills, handoffs and cadences are written for this blueprint."

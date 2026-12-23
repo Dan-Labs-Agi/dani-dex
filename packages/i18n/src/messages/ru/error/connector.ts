@@ -8,15 +8,15 @@ export const messages = {
   "error.connector.githubDeviceFlowDisabled": "GitHub App не разрешает вход с устройства.",
   "error.connector.githubClientUnknown": "GitHub не знает Client ID этого GitHub App.",
   "error.connector.githubUnexpected": "GitHub прислал неожиданный ответ: {detail}",
-  "error.connector.githubUnreachable": "dani-dex не может связаться с GitHub: {detail}",
+  "error.connector.githubUnreachable": "Dani Dex не может связаться с GitHub: {detail}",
   "error.connector.githubOffline":
-    "dani-dex не может связаться с GitHub. Проверьте подключение к интернету и настройки DNS компьютера или сервера, на котором работает dani-dex, затем повторите попытку.",
+    "Dani Dex не может связаться с GitHub. Проверьте подключение к интернету и настройки DNS компьютера или сервера, на котором работает Dani Dex, затем повторите попытку.",
   "error.connector.githubExpired": "Подключение к GitHub истекло. Подключите GitHub заново.",
   "error.connector.githubFileUnreadable": "Файл подключения GitHub не читается.",
   "error.connector.githubFileTooLarge": "Файл подключения GitHub слишком большой.",
-  "error.connector.nearSignIn": "Войдите в dani-dex, чтобы пользоваться криптокошельком.",
+  "error.connector.nearSignIn": "Войдите в Dani Dex, чтобы пользоваться криптокошельком.",
   "error.connector.nearServiceUnavailable": "Сервис криптокошелька недоступен. Попробуйте позже.",
-  "error.connector.nearWalletNotFound": "Этот кошелёк не относится к этому аккаунту dani-dex или серверу.",
+  "error.connector.nearWalletNotFound": "Этот кошелёк не относится к этому аккаунту Dani Dex или серверу.",
   "error.connector.nearWalletLimit": "Сегодня создано слишком много новых кошельков. Попробуйте завтра.",
   "error.connector.nearProviderBusy": "NEAR Intents сейчас не отвечает. Попробуйте через несколько минут.",
   "error.connector.nearNoWallet":
@@ -27,13 +27,13 @@ export const messages = {
   "error.connector.nearAgentNotAllowed":
     "Этот агент не может платить из криптокошелька. Разрешите это в разделе «Настройки сервера > Vault > Крипто».",
   "error.connector.nearGrantExpired":
-    "У dani-dex нет разрешения на платежи из криптокошелька. Продлите его в разделе «Настройки сервера > Vault > Крипто».",
+    "У Dani Dex нет разрешения на платежи из криптокошелька. Продлите его в разделе «Настройки сервера > Vault > Крипто».",
   "error.connector.nearUnknownAsset": "В криптокошельке нет актива {asset}.",
   "error.connector.nearAmountInvalid": "{amount} — недопустимая сумма {asset}.",
   "error.connector.nearRecipientInvalid": "{recipient} не является аккаунтом NEAR или адресом вида chain:address.",
   "error.connector.nearRefused": "NEAR Intents Agent API отклонил запрос: {detail}",
   "error.connector.nearUnexpected": "NEAR Intents Agent API прислал неожиданный ответ: {detail}",
-  "error.connector.nearUnreachable": "dani-dex не может связаться с NEAR Intents Agent API: {detail}",
+  "error.connector.nearUnreachable": "Dani Dex не может связаться с NEAR Intents Agent API: {detail}",
   "error.connector.nearFileUnreadable": "Не удаётся прочитать файл криптокошелька.",
   "error.connector.nearFileTooLarge": "Файл криптокошелька слишком большой.",
   "error.connector.nearSigningCanceled": "Подпись отменена.",
@@ -44,7 +44,7 @@ export const messages = {
   "error.connector.nearPolicyPending": "Изменение правил не завершилось. Попробуйте через несколько минут.",
   "error.connector.nearDeclined": "Владелец отклонил платёж.",
   "error.connector.nearUncertain":
-    "dani-dex не знает, был ли отправлен платёж. Не платите повторно. Владелец может проверить историю кошелька.",
+    "Dani Dex не знает, был ли отправлен платёж. Не платите повторно. Владелец может проверить историю кошелька.",
   "error.connector.nearPaymentFailed": "Платёж не удался: {detail}",
   "error.connector.nearPaymentUnknown": "Этот платёж больше не ждёт ответа.",
   "error.connector.nearRuleFull": "В правиле платежей может быть не более {limit} получателей.",
@@ -69,7 +69,7 @@ export const messages = {
   "error.connector.onePasswordNoVault":
     "Сервисный аккаунт не может читать ни одно хранилище. Дайте ему доступ к хранилищу и повторите попытку.",
   "error.connector.onePasswordReadFailed":
-    "dani-dex не может прочитать ваши логины в 1Password. Отключите 1Password, затем подключите его снова.",
+    "Dani Dex не может прочитать ваши логины в 1Password. Отключите 1Password, затем подключите его снова.",
   "error.connector.onePasswordFileUnreadable": "Файл подключения 1Password не читается.",
   "error.connector.onePasswordFileTooLarge": "Файл подключения 1Password слишком большой.",
   "error.connector.bitwardenFailed":
@@ -81,7 +81,7 @@ export const messages = {
   "error.connector.bitwardenHostInput":
     "Введите адрес сервера HTTPS, client_id и client_secret ключа API и мастер-пароль.",
   "error.connector.bitwardenHostFailed":
-    "Не удалось открыть Bitwarden на этом сервере. Проверьте адрес сервера, ключ API и мастер-пароль и убедитесь, что одна папка называется Shared with dani-dex. Затем подключитесь снова.",
+    "Не удалось открыть Bitwarden на этом сервере. Проверьте адрес сервера, ключ API и мастер-пароль и убедитесь, что одна папка называется Shared with Dani Dex. Затем подключитесь снова.",
   "error.connector.bitwardenHostSignInFailed":
     "Не удалось войти в Bitwarden на этом сервере. Проверьте адрес сервера и ключ API, затем подключитесь снова.",
   "error.connector.bitwardenHostUnlockFailed":

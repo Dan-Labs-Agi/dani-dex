@@ -170,7 +170,7 @@ export const messages = {
   "vault.near.openAgain": "פתיחה מחדש",
   "vault.near.signature.label": "חתימות בדפדפן",
   "vault.near.signature.register": "יצירת מפתח הגישה שלך",
-  "vault.near.signature.registerDetail": "רק במכשירים שלך. dani-dex אף פעם לא מחזיק בו.",
+  "vault.near.signature.registerDetail": "רק במכשירים שלך. Dani Dex אף פעם לא מחזיק בו.",
   "vault.near.signature.create": "אישור הארנק החדש",
   "vault.near.signature.createDetail": "כל הסוכנים יכולים לשלם עד {amount} ביום. אפשר לשנות זאת אחר כך.",
   "vault.near.signature.count": "חתימה {step} מתוך {count} בדפדפן",
@@ -193,7 +193,7 @@ export const messages = {
   "vault.near.backup.unknownDetail":
     "הדפדפן לא דיווח לנו אם יש גיבוי למפתח הגישה הזה. יש לוודא שמנהל מפתחות הגישה שלך מסנכרן אותו.",
   "vault.near.backup.notChecked": "הגיבוי לא נבדק",
-  "vault.near.backup.noCopy": "dani-dex לא שומר עותק של מפתח הגישה שלך. רק לך יש אפשרות לחתום עבור הארנק הזה.",
+  "vault.near.backup.noCopy": "Dani Dex לא שומר עותק של מפתח הגישה שלך. רק לך יש אפשרות לחתום עבור הארנק הזה.",
   "vault.near.backup.checked": "נבדק ב-{date}",
   "vault.near.backup.check": "בדיקת הגיבוי",
   "vault.near.backup.checkAgain": "בדיקה חוזרת",

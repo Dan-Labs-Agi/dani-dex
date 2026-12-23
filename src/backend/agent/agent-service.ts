@@ -3714,7 +3714,8 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
           const wait = providerWaitReason(agent.provider, this.#providers.status().providers ?? []);
           if (wait) {
             const waiting = yield* this.#store.updateAgent({ agentId: agent.id, ...DANI_WAIT_ROUTE });
-            this.#emitError("provider_waiting", new Error(wait), agent.id);
+            if (this.#preference().provider !== DANI_WAIT_ROUTE.provider)
+              this.#emitError("provider_waiting", new Error(wait), agent.id);
             return waiting;
           }
           yield* lifecycleStep("check starting model", () => {
@@ -3802,8 +3803,7 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
         avatarHue: null,
         provider: model.provider,
         model: model.id,
-        initialMessage:
-          "Introduce yourself in one sentence and ask for the user's first brief. Do not start external work.",
+        initialMessage: "Introduce yourself in one sentence, then ask what I need. Do not start any work yet.",
       },
       (agent) =>
         preparePersonaWorkspace(agent.workspacePath, persona).pipe(

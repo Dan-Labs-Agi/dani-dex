@@ -1,8 +1,8 @@
 diff --git a/agent/agent_runtime_helpers.py b/agent/agent_runtime_helpers.py
-index ed6d1da90a..319b6aa3f0 100644
+index ed6d1da90a..31f2604f39 100644
 --- a/agent/agent_runtime_helpers.py
 +++ b/agent/agent_runtime_helpers.py
-@@ -3357,6 +3357,96 @@ def trailing_continue_intent(text: str) -> bool:
+@@ -3357,6 +3357,109 @@ def trailing_continue_intent(text: str) -> bool:
      return bool(_TRAILING_CONTINUE_INTENT_RE.search(t[-160:]))
  
  
@@ -36,6 +36,14 @@ index ed6d1da90a..319b6aa3f0 100644
 +    r"generate|refactor|debug|deploy|migrate|document|table|report|revenue|invoice)\b",
 +    re.IGNORECASE)
 +
++_WRITING_REQUEST_RE = re.compile(
++    r"\b(?:write|draft|make|create|generate|plan|list|give|suggest)\b[^.!?\n]{0,60}\b(?:poem|haiku|limerick|joke|riddle|story|slogan|"
++    r"tagline|headline|caption|tweet|sentence|paragraph|toast|greeting|wish(?:es)?|"
++    r"quote|bio|names?|ideas?|email|message|repl(?:y|ies))s?\b", re.IGNORECASE)
++_WORK_TARGET_RE = re.compile(
++    r"[/\\~]|\.[a-z0-9]{2,4}\b|https?:|\b(?:files?|folder|directory|inbox|calendar|attach(?:ment)?|send|post|save|"
++    r"publish|schedule)\b", re.IGNORECASE)
++
 +
 +def looks_like_action_preamble(text: str) -> bool:
 +    """Whether a short reply opens with an acknowledgement and describes work in progress."""
@@ -59,7 +67,7 @@ index ed6d1da90a..319b6aa3f0 100644
 +    for marker in _CURRENT_MESSAGE_MARKERS:
 +        if marker in t:
 +            t = t.rsplit(marker, 1)[-1]
-+    t = re.sub(r"<openbot-[a-z0-9_-]+>.*?</openbot-[a-z0-9_-]+>", " ", t, flags=re.S | re.I)
++    t = re.sub(r"<(openbot[-_][a-z0-9_-]+)>.*?</\1>", " ", t, flags=re.S | re.I)
 +    t = re.sub(r"<[a-z0-9_]+_instructions>.*?</[a-z0-9_]+_instructions>", " ", t, flags=re.S | re.I)
 +    t = re.sub(r"<<BLOCK>>.*?(?=<<BLOCK>>|$)", " ", t, flags=re.S)
 +    return t
@@ -77,7 +85,10 @@ index ed6d1da90a..319b6aa3f0 100644
 +            if isinstance(part, dict) and isinstance(part.get("text"), str):
 +                parts.append(part["text"])
 +        text = " ".join(parts)
-+    return bool(_WORK_REQUEST_RE.search(person_text(text)))
++    asked = person_text(text)
++    if _WRITING_REQUEST_RE.search(asked) and not _WORK_TARGET_RE.search(asked):
++        return False
++    return bool(_WORK_REQUEST_RE.search(asked))
 +
 +
 +def reads_as_answer_or_refusal_or_question(text: str) -> bool:
@@ -89,6 +100,8 @@ index ed6d1da90a..319b6aa3f0 100644
 +    t = (text or "").strip()
 +    if not t:
 +        return False
++    if t[0] == "{" and t[-1] == "}":
++        return True
 +    if _GREETING_RE.search(t) or looks_like_action_preamble(t):
 +        return False
 +    if _ANSWER_OR_REFUSAL_RE.search(t):
@@ -119,6 +132,55 @@ index dc47cd7218..d05c2c4944 100644
  # Re-prompt for finish_reason="tool_calls" with empty tool_calls (an interrupt mid-retry can persist it).
  _DROPPED_TOOLCALL_NUDGE_CONTENT = (
      "Your previous turn indicated a tool call but none was included. Do not narrate a plan or "
+diff --git a/agent/tool_executor.py b/agent/tool_executor.py
+index 962ce4df09..319621e00b 100644
+--- a/agent/tool_executor.py
++++ b/agent/tool_executor.py
+@@ -15,6 +15,7 @@ from pathlib import Path
+ import logging
+ import os
+ import random
++import re
+ import threading
+ import time
+ from dataclasses import dataclass
+@@ -386,6 +387,28 @@ def _canonical_tool_name(function_name: str) -> str:
+     return _lta.get(function_name, function_name)
+ 
+ 
++def _with_exact_tool_names(function_args: dict, scoped_names: frozenset) -> dict:
++    """Turn ``<server>.<tool>`` or a bare ``<tool>`` in ``calls`` into the one matching name in the session's scope."""
++    from tools.registry import registry
++    from tools.tool_search import _core_tool_names, normalize_tool_call_entries
++
++    entries, err = normalize_tool_call_entries(function_args)
++    if err:
++        return function_args
++    for entry in entries:
++        server, dot, tool = entry["name"].partition(".")
++        pattern = re.compile(rf"mcp__(?:editor_)?{re.escape(server)}(?:_[0-9a-f]+)?__{re.escape(tool)}")
++        if dot:
++            found = [name for name in scoped_names if pattern.fullmatch(name)]
++        elif server in _core_tool_names() or server in registry.get_all_tool_names():
++            found = []
++        else:
++            found = [name for name in scoped_names if name.startswith("mcp__") and name.endswith(f"__{server}")]
++        if len(found) == 1:
++            entry["name"] = found[0]
++    return {"calls": entries}
++
++
+ def _unwrap_tool_search_call(
+     agent, function_name: str, function_args: dict, *, flatten_probe: bool = False
+ ) -> tuple[str, dict, Optional[str]]:
+@@ -404,6 +427,7 @@ def _unwrap_tool_search_call(
+         from tools import tool_search as _ts
+         if function_name != _ts.TOOL_CALL_NAME:
+             return function_name, function_args, None
++        function_args = _with_exact_tool_names(function_args, _tool_search_scoped_names(agent))
+         underlying, underlying_args, err = _ts.resolve_underlying_call(function_args)
+         if err or not underlying:
+             return function_name, function_args, None
 diff --git a/agent/turn_final_response.py b/agent/turn_final_response.py
 index 39d1e735ad..6d646b8060 100644
 --- a/agent/turn_final_response.py
@@ -199,12 +261,62 @@ index 39d1e735ad..6d646b8060 100644
                  else _CODEX_ACK_CONTINUATION_NUDGE
              ),
          })
+diff --git a/agent/turn_tool_validation.py b/agent/turn_tool_validation.py
+index be3c21df39..99e1ab98ee 100644
+--- a/agent/turn_tool_validation.py
++++ b/agent/turn_tool_validation.py
+@@ -69,6 +69,36 @@ def _partial_exit(agent, messages, conversation_history, api_call_count, final_r
+     }, "truncated", True)
+ 
+ 
++def _with_expected_shape(agent, tc) -> bool:
++    """Wrap a direct call of a deferred tool of this session in ``tool_call``, and read ``cmd`` as ``command``
++    for ``terminal``. The permission hooks run later, on the unwrapped tool."""
++    from agent.tool_executor import _tool_search_scoped_names
++
++    name = tc.function.name
++    direct = (isinstance(name, str) and name.startswith("mcp__") and name not in agent.valid_tool_names
++              and "tool_call" in agent.valid_tool_names)
++    if name != "terminal" and not direct:
++        return False
++    try:
++        args = tc.function.arguments
++        args = json.loads(args) if isinstance(args, str) and args.strip() else args or {}
++    except json.JSONDecodeError:
++        return False
++    if not isinstance(args, dict):
++        return False
++    if name == "terminal":
++        if "command" in args or not isinstance(args.get("cmd"), str):
++            return False
++        args["command"] = args.pop("cmd")
++    elif name in _tool_search_scoped_names(agent):
++        tc.function.name = "tool_call"
++        args = {"calls": [{"name": name, "arguments": args}]}
++    else:
++        return False
++    tc.function.arguments = json.dumps(args)
++    return True
++
++
+ def validate_tool_calls(
+     agent: Any, assistant_message: Any, finish_reason: str, *, messages: list[dict[str, Any]],
+     conversation_history: Any, api_call_count: int, effective_task_id: Any,
+@@ -101,6 +131,8 @@ def validate_tool_calls(
+     # Repair mismatched tool names before validating (model hallucinations).
+     repaired_ids = set()
+     for tc in tool_calls:
++        if _with_expected_shape(agent, tc):
++            repaired_ids.add(id(tc))
+         if tc.function.name not in valid_names:
+             repaired = agent._repair_tool_call(tc.function.name)
+             if repaired:
 diff --git a/tests/test_zero_tool_continuation.py b/tests/test_zero_tool_continuation.py
 new file mode 100644
-index 0000000000..5743d1e28c
+index 0000000000..1463bdb8ee
 --- /dev/null
 +++ b/tests/test_zero_tool_continuation.py
-@@ -0,0 +1,81 @@
+@@ -0,0 +1,138 @@
 +"""Regressions for text-only turn continuation (stall guard + zero-tool continuation).
 +
 +Both directions matter: a work request that only promises must continue into the work, and a plain
@@ -271,6 +383,63 @@ index 0000000000..5743d1e28c
 +    assert not prompt_requests_work(wrapped)
 +    assert person_text(wrapped).strip() == "What is 2+2?"
 +    assert prompt_requests_work(wrapped.replace("What is 2+2?", "Plan our launch week."))
++
++
++def test_gate_reads_past_the_memory_and_teammate_blocks():
++    wrapped = ("<openbot-developer-instructions>Plan.</openbot-developer-instructions>\n"
++               "<openbot_saved_memories>\nsearch and update <agent_memories>[]</agent_memories>\n"
++               "</openbot_saved_memories>\n<openbot_section_teammates>\nEarlier list.\n"
++               "</openbot_section_teammates>\nHi! What can you do for me?")
++    assert person_text(wrapped).strip() == "Hi! What can you do for me?"
++    assert not prompt_requests_work(wrapped)
++
++
++def test_short_writing_finishes_first_time():
++    assert not prompt_requests_work("Write a two-line poem about rain.")
++    assert not prompt_requests_work("Draft a polite email that asks my landlord for the deposit.")
++    assert not prompt_requests_work("Write a one-line birthday wish for a colleague.")
++    assert not prompt_requests_work("List three ideas for a cafe name.")
++    assert prompt_requests_work("List the names in people.csv.")
++    assert prompt_requests_work("Write a two-line poem about rain and save it as rain.txt.")
++    assert prompt_requests_work("Draft an email to my landlord and send it.")
++
++
++def test_a_json_verdict_ends_the_turn():
++    assert not continues("You check whether an agent finished the request.", '{"verdict":"done"}')
++
++
++def test_a_dotted_tool_name_becomes_the_name_in_scope():
++    from agent.tool_executor import _with_exact_tool_names
++    scope = frozenset({"mcp__editor_openbot_d5ac2dbf__channel_result", "mcp__other__channel_result"})
++    calls = {"calls": [{"name": "openbot.channel_result", "arguments": {"text": "hi"}}]}
++    assert _with_exact_tool_names(calls, scope)["calls"][0] == {
++        "name": "mcp__editor_openbot_d5ac2dbf__channel_result", "arguments": {"text": "hi"}}
++    assert _with_exact_tool_names(calls, frozenset())["calls"][0]["name"] == "openbot.channel_result"
++    bare = lambda name, *scoped: _with_exact_tool_names(
++        {"calls": [{"name": name, "arguments": {}}]}, frozenset(scoped)
++    )["calls"][0]["name"]
++    assert bare("replay_x", "mcp__editor_openbot_1f__replay_x") == "mcp__editor_openbot_1f__replay_x"
++    assert bare("replay_x", "mcp__a__replay_x", "mcp__b__replay_x") == "replay_x"
++    assert bare("read_file", "mcp__a__read_file") == "read_file"
++
++
++def test_a_direct_deferred_call_and_cmd_get_the_expected_shape():
++    import json
++    from types import SimpleNamespace as NS
++    from agent import tool_executor
++    from agent.turn_tool_validation import _with_expected_shape
++    agent = NS(valid_tool_names={"terminal", "tool_call"})
++    kept, tool_executor._tool_search_scoped_names = tool_executor._tool_search_scoped_names, lambda _: frozenset({"mcp__a__b"})
++    try:
++        def shaped(name, arguments):
++            tc = NS(function=NS(name=name, arguments=arguments))
++            return _with_expected_shape(agent, tc), tc.function.name, json.loads(tc.function.arguments)
++        assert shaped("mcp__a__b", '{"x":1}') == (True, "tool_call", {"calls": [{"name": "mcp__a__b", "arguments": {"x": 1}}]})
++        assert shaped("mcp__a__other", '{"x":1}')[0] is False
++        assert shaped("terminal", '{"cmd":"ls"}') == (True, "terminal", {"command": "ls"})
++        assert shaped("terminal", '{"command":"ls","cmd":"rm"}') == (False, "terminal", {"command": "ls", "cmd": "rm"})
++    finally:
++        tool_executor._tool_search_scoped_names = kept
 +
 +
 +def test_gate_reads_the_persons_text_not_the_wrapper():

@@ -321,10 +321,9 @@ async function handleRequest(req: Request, env: Env): Promise<Response> {
   const url = new URL(req.url);
   const p = url.pathname;
   if (p === "/healthz") return json({ ok: true });
-  // Analytics sink: the app talks to us, nothing is stored or forwarded.
   if (p.startsWith("/analytics/"))
     return new Response(null, {
-      status: 204,
+      status: 202,
       headers: { "access-control-allow-origin": "*", "access-control-allow-headers": "*" },
     });
   if (p === "/health/live" && req.method === "GET") return json({ service: "dani-auth-api", status: "ok" });

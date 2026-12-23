@@ -117,9 +117,9 @@ export const messages = defineMessages("error.import", {
   "error.import.transferWorkflowConnection":
     "{name}: choose the Slack, Discord, or Telegram connection of the workflow again after you connect it here.",
   "error.import.transferWorkflowNewer":
-    "{name}: some steps need a newer version of dani-dex. They are kept as locked notes.",
+    "{name}: some steps need a newer version of Dani Dex. They are kept as locked notes.",
   "error.import.transferWorkflowNewerSettings":
-    "{name}: some settings need a newer version of dani-dex. Open the workflow and examine its steps.",
+    "{name}: some settings need a newer version of Dani Dex. Open the workflow and examine its steps.",
   "error.import.transferWorkflowPaused": "The imported workflows are paused. Examine each workflow, then resume it.",
   "error.import.transferHistorySkipped": "{name}: the chat history in the file is invalid, so it is not imported.",
   "error.import.transferChatsSkipped": {

@@ -1,10 +1,11 @@
 import { coordinatorText } from "@openbot/contracts/coordinator-text";
-import type { ChannelSummary } from "@openbot/contracts/ipc";
+import type { ChannelMessage, ChannelSummary } from "@openbot/contracts/ipc";
 import type { GlobalSearchChannel } from "@openbot/ui/components/GlobalSearch";
 
 export function globalSearchChannels(
   channels: ChannelSummary[],
   localize: (text: string) => string,
+  messages: ReadonlyMap<string, readonly ChannelMessage[]> = new Map(),
 ): GlobalSearchChannel[] {
   return channels
     .filter((channel) => !channel.archived)
@@ -14,5 +15,10 @@ export function globalSearchChannels(
       detail: channel.lastMessage
         ? `${channel.lastMessage.authorName}: ${coordinatorText(channel.lastMessage.author, channel.lastMessage.text, localize)}`
         : undefined,
+      messages: messages
+        .get(channel.id)
+        ?.filter((entry) => (entry.message.itemType ?? "final_answer") === "final_answer")
+        .map((entry) => coordinatorText(entry.author, entry.message.text, localize).replace(/\s+/g, " ").trim())
+        .reverse(),
     }));
 }

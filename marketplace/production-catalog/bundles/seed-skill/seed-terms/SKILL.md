@@ -9,14 +9,12 @@ description: >-
   pool top-up, the effective pre-money, everyone's dilution), and scans a
   pasted term sheet for the traps: liquidation preference over 1x,
   participating preferred, full ratchet, redemption, cumulative dividends,
-  board control, operating vetoes, pay-to-play, drag-along, long no-shops,
+  board control, operating vetoes, pay-to-play, drag-along, no-shops,
   exploding deadlines, founder vesting resets, super pro rata and MFN, each
-  with a severity and a question for the lawyer. Not legal advice. Writes
-  seed/terms/ with --write. Use when the user says "read this term sheet",
-  "is this a good deal", "what does this SAFE mean", "how much do I own
-  after", "how much dilution", "what's the option pool shuffle", "what is a
-  post-money cap", "any red flags in this", or when an investor sends terms
-  after a /seed-closer call.
+  with a severity and a question for the lawyer. Not legal advice. Use when
+  the user says "read this term sheet", "is this a good deal", "what does this
+  SAFE mean", "how much dilution", "any red flags
+  in this", or when an investor sends terms after a /seed-closer call.
 argument-hint: "[safe | round | scan FILE]"
 ---
 

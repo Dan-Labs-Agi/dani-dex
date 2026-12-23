@@ -47,7 +47,7 @@ export const messages = {
   "error.skill.tooManySkills": "У агента может быть не более {limit} навыков.",
   "error.skill.ownSkillExists":
     "У этого агента уже есть собственный навык с именем {slug}. Попросите агента переименовать или удалить этот навык, а затем снова добавьте этот навык.",
-  "error.skill.managedSlug": "dani-dex даёт каждому агенту свой навык {slug}. Дайте этому навыку другое имя.",
+  "error.skill.managedSlug": "Dani Dex даёт каждому агенту свой навык {slug}. Дайте этому навыку другое имя.",
   "error.skill.templateMarkdownTooLarge": "{name}: SKILL.md больше 64 КБ. Сократите его, прежде чем публиковать.",
   "error.skill.localNoRevisions": "У локального навыка нет опубликованных ревизий.",
   "error.skill.localNotFound": "Этого локального навыка нет. Проверьте его ID в списке локальных навыков.",

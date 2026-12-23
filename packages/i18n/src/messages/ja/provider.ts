@@ -100,9 +100,9 @@ export const messages = {
     "このページは {host} のブラウザーで開いています。ここでサインインしてください。",
   "provider.codeLogin.relayStarting": "{host} で {name} のサインインを開始しています…",
   "provider.codeLogin.pageOpening": "{host} で {name} のサインインページを開いています…",
-  "provider.codeLogin.linkStep": "{name} にログインします。dani-dex は自動で続行します。",
+  "provider.codeLogin.linkStep": "{name} にログインします。Dani Dex は自動で続行します。",
   "provider.codeLogin.thisComputerDescription":
-    "このコンピューターのブラウザーでこのリンクを開いてください。dani-dex はここで待機します。",
+    "このコンピューターのブラウザーでこのリンクを開いてください。Dani Dex はここで待機します。",
   "provider.codeLogin.copyLink": "リンクをコピー",
   "provider.codeLogin.chatgptDeviceSetting":
     "パソコンの ChatGPT でセキュリティ設定を開き、Codex のデバイスコードによるサインインをオンにします。仕事用アカウントでは、ワークスペースの管理者がオンにします。",

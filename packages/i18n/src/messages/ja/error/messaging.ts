@@ -17,9 +17,9 @@ export const messages = {
   "error.messaging.telegramRelayUnavailable":
     "Dani Dex はこのコンピューターから Telegram に接続できません。サインインし、このコンピューターに名前を付けてから、もう一度お試しください。",
   "error.messaging.telegramRelayUnreachable":
-    "dani-dex はこのコンピューターからサービスに接続できません。インターネット接続、VPN、プロキシ、またはファイアウォールを確認してから、もう一度お試しください。",
+    "Dani Dex はこのコンピューターからサービスに接続できません。インターネット接続、VPN、プロキシ、またはファイアウォールを確認してから、もう一度お試しください。",
   "error.messaging.telegramRelayCertificate":
-    "このコンピューターから dani-dex のサービスに安全に接続できません。HTTPS 通信を検査するセキュリティソフト、またはこのコンピューターの日付と時刻の誤りが原因の可能性があります。確認してから、もう一度お試しください。",
+    "このコンピューターから Dani Dex のサービスに安全に接続できません。HTTPS 通信を検査するセキュリティソフト、またはこのコンピューターの日付と時刻の誤りが原因の可能性があります。確認してから、もう一度お試しください。",
   "error.messaging.telegramServiceUnavailable":
     "Dani Dex は現在 Telegram に接続できません。しばらくしてからもう一度お試しください。",
   "error.messaging.whatsappNotConnected": "この WhatsApp 番号は接続されていません。",

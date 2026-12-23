@@ -3,7 +3,7 @@ import type { messages as source } from "../../en/error/backend";
 
 export const messages = {
   "error.backend.eventsUnavailable": "الأحداث غير متاحة على هذا المضيف.",
-  "error.backend.databaseIntegrity": "فشلت قاعدة بيانات dani-dex في فحص السلامة.",
+  "error.backend.databaseIntegrity": "فشلت قاعدة بيانات Dani Dex في فحص السلامة.",
   "error.backend.creditsHoldAdminOnly": "يمكن لمالك هذا الخادم أو مسؤوله فقط السماح للوكلاء باستخدام الأرصدة.",
   "error.backend.creditsHoldShort": "لا توجد أرصدة كافية بعد.",
   "error.backend.webhookRouteLimit": "يمكن أن يحتوي المضيف على {limit} مهام دورية webhook كحد أقصى.",
@@ -53,10 +53,10 @@ export const messages = {
   "error.backend.browserTeachUnsupported": "لا يدعم هذا المضيف البعيد تسجيل مهمة.",
   "error.backend.browserUserControlUnsupported": "لا يدعم هذا المضيف البعيد التحكم في علامة تبويب المتصفح.",
   "error.backend.browserSignInUnsupported": "لا يمكن لهذا المضيف البعيد استقبال تسجيل دخول من هذا الحاسوب.",
-  "error.backend.browserSignInOpenFailed": "تعذّر على dani-dex فتح نافذة تسجيل الدخول.",
+  "error.backend.browserSignInOpenFailed": "تعذّر على Dani Dex فتح نافذة تسجيل الدخول.",
   "error.backend.browserSignInLoadFailed":
-    "تعذّر على dani-dex تحميل الصفحة في نافذة تسجيل الدخول. تحقّق من الاتصال بالإنترنت، ثم افتح نافذة تسجيل الدخول مرة أخرى.",
-  "error.backend.browserSignInReadFailed": "تعذّر على dani-dex قراءة تسجيل الدخول من النافذة.",
+    "تعذّر على Dani Dex تحميل الصفحة في نافذة تسجيل الدخول. تحقّق من الاتصال بالإنترنت، ثم افتح نافذة تسجيل الدخول مرة أخرى.",
+  "error.backend.browserSignInReadFailed": "تعذّر على Dani Dex قراءة تسجيل الدخول من النافذة.",
   "error.backend.browserStopUnsupported": "لا يمكن لهذا المضيف البعيد إيقاف تحميل الصفحة.",
   "error.backend.browserLocationFailed": "تعذر تعيين الموقع للصفحة.",
   "error.backend.browserPermissionsUnsupported": "لا يمكن لهذا المضيف البعيد الرد على طلبات الموقع.",
@@ -71,13 +71,13 @@ export const messages = {
   "error.backend.contextCompactionIneffective":
     "لا يؤدي الضغط إلى تصغير هذه الدردشة: بعد عمليتي ضغط لا تزال تستخدم {percent}% من نافذة سياق النموذج، لذا يتوقف Dani Dex عن ضغطها. تستخدم الأدوات والتعليمات معظم النافذة. أوقف خوادم MCP أو التحكم في الحاسوب التي لا يحتاج إليها هذا الوكيل، أو اختر نموذجًا بنافذة أكبر. ثم ابدأ دردشة جديدة.",
   "error.backend.contextCompactionStopped":
-    'فشلت عمليتا ضغط متتاليتان لهذه الدردشة، لذا يتوقف dani-dex عن ضغطها تلقائيًا. كل محاولة ترسل الدردشة كاملة إلى النموذج وتستهلك من حد خطتك. اختر "الضغط الآن" للمحاولة مرة أخرى، أو ابدأ دردشة جديدة.',
+    'فشلت عمليتا ضغط متتاليتان لهذه الدردشة، لذا يتوقف Dani Dex عن ضغطها تلقائيًا. كل محاولة ترسل الدردشة كاملة إلى النموذج وتستهلك من حد خطتك. اختر "الضغط الآن" للمحاولة مرة أخرى، أو ابدأ دردشة جديدة.',
   "error.backend.contextCompactionRetrying":
-    "تعذّر على المزوّد ضغط هذه الدردشة وهو يحاول مرة أخرى. تنتظر الرسائل الجديدة في هذه الدردشة حتى ينتهي الضغط. إذا لم ينتهِ قريبًا، يوقفه dani-dex ويرسل رسائلك.",
+    "تعذّر على المزوّد ضغط هذه الدردشة وهو يحاول مرة أخرى. تنتظر الرسائل الجديدة في هذه الدردشة حتى ينتهي الضغط. إذا لم ينتهِ قريبًا، يوقفه Dani Dex ويرسل رسائلك.",
   "error.backend.contextCompactionFailed":
     "فشل ضغط هذه الدردشة. لم تتغير الدردشة. تُرسل الرسائل المنتظرة إلى الوكيل الآن.",
   "error.backend.contextCompactionTimedOut":
-    "استغرق ضغط هذه الدردشة وقتًا طويلًا، لذلك أوقفه dani-dex. لم تتغير الدردشة. تُرسل الرسائل المنتظرة إلى الوكيل الآن.",
+    "استغرق ضغط هذه الدردشة وقتًا طويلًا، لذلك أوقفه Dani Dex. لم تتغير الدردشة. تُرسل الرسائل المنتظرة إلى الوكيل الآن.",
   "error.backend.providerModelAtCapacity":
     "النموذج بلغ أقصى سعته. سيحاول المزوّد مرة أخرى خلال بضع دقائق. للمتابعة الآن، أوقف الدور واختر نموذجًا آخر.",
   "error.backend.providerRetrying":
@@ -154,7 +154,7 @@ export const messages = {
     "توقف التشغيل بسبب خطأ، لكن لم يصل معه أي سبب. افتح التشغيل لترى ما فعله الوكيل.",
   "error.backend.turnNotStarted": "لم يبدأ المزوّد هذا الدور.",
   "error.backend.turnStartUnconfirmed":
-    "لم يؤكد {provider} في الوقت المحدد أنه بدأ هذه الرسالة. لا يرسلها dani-dex مرة أخرى، حتى لا يتكرر العمل. ينتظر dani-dex حتى 5 دقائق ليبدأ الوكيل.",
+    "لم يؤكد {provider} في الوقت المحدد أنه بدأ هذه الرسالة. لا يرسلها Dani Dex مرة أخرى، حتى لا يتكرر العمل. ينتظر Dani Dex حتى 5 دقائق ليبدأ الوكيل.",
   "error.backend.turnStartAbandoned": "لم يبدأ الوكيل هذه الرسالة خلال 5 دقائق. أرسل الرسالة مرة أخرى.",
   "error.backend.routineResultConnectionOff": "اتصال المراسلة هذا متوقف أو تمت إزالته. اختر مكانًا آخر.",
   "error.backend.routineResultNoDelivery": "لا توجد لهذا التشغيل إجابة لإرسالها مرة أخرى.",
@@ -267,7 +267,7 @@ export const messages = {
   "error.backend.routineFlowHandoffFailed": "تعذّر على المهمة الدورية تمرير العمل إلى هذا الوكيل.",
   "error.backend.mcpServerLimit": "يحتفظ Dani Dex بـ {limit} خوادم MCP كحد أقصى.",
   "error.backend.mcpServerNameTaken": "يوجد بالفعل خادم MCP باسم {name}.",
-  "error.backend.mcpServerInvalid": "لا يمكن لـ dani-dex حفظ إعداد خادم MCP هذا.",
+  "error.backend.mcpServerInvalid": "لا يمكن لـ Dani Dex حفظ إعداد خادم MCP هذا.",
   "error.backend.mcpHeaderNameInvalid":
     "لا يمكن أن تحتوي أسماء الترويسات على مسافات أو رموز مثل : ( ) /. استخدم اسمًا مثل Authorization، وضع المفتاح أو الرمز المميز في القيمة.",
   "error.backend.mcpServerNoAnswer": "لم يُجب الخادم خلال {seconds} ثانية.",
@@ -286,9 +286,9 @@ export const messages = {
   "error.backend.mcpRegistrationRefused":
     "لا يقبل خادم تسجيل الدخول Dani Dex كتطبيق بعد. حسابك ليس السبب. استخدم طريقة أخرى للاتصال، مثل خادم MCP محلي.",
   "error.backend.mcpRegistrationUnavailable":
-    "لا يستطيع خادم تسجيل الدخول تسجيل dani-dex كتطبيق. حسابك ليس السبب. للاتصال، احفظ هذا الخادم في المتجر، التطبيقات، ثم أضف إليه تطبيق تسجيل دخول.",
+    "لا يستطيع خادم تسجيل الدخول تسجيل Dani Dex كتطبيق. حسابك ليس السبب. للاتصال، احفظ هذا الخادم في المتجر، التطبيقات، ثم أضف إليه تطبيق تسجيل دخول.",
   "error.backend.mcpSignInAppNeeded":
-    "لا يستطيع خادم تسجيل الدخول تسجيل dani-dex كتطبيق. حسابك ليس السبب. للاتصال، افتح هذا الخادم في المتجر، التطبيقات، وانقر على اختبار الاتصال، ثم أضف تطبيق تسجيل دخول.",
+    "لا يستطيع خادم تسجيل الدخول تسجيل Dani Dex كتطبيق. حسابك ليس السبب. للاتصال، افتح هذا الخادم في المتجر، التطبيقات، وانقر على اختبار الاتصال، ثم أضف تطبيق تسجيل دخول.",
   "error.backend.mcpSignInAbandonedGeneric": "تم التخلي عن تسجيل الدخول.",
   "error.backend.mcpSignInForgotten": "تم نسيان تسجيل الدخول إلى MCP أثناء تشغيله.",
   "error.backend.mcpSignInAbandoned": "تم التخلي عن تسجيل الدخول إلى MCP.",
@@ -297,7 +297,7 @@ export const messages = {
   "error.backend.mcpSignInRequired": "يطلب منك هذا الخادم تسجيل الدخول. اختر «تسجيل الدخول» للمتابعة في متصفحك.",
   "error.backend.mcpSignInOnHost": "يطلب هذا الخادم تسجيل الدخول. سجّل الدخول إليه في Dani Dex على الحاسوب المضيف.",
   "error.backend.mcpSignInNeedsHttps":
-    "يطلب هذا الخادم تسجيل الدخول، ولا يسجّل dani-dex الدخول إلا عبر https. غيّر URL إلى {url}.",
+    "يطلب هذا الخادم تسجيل الدخول، ولا يسجّل Dani Dex الدخول إلا عبر https. غيّر URL إلى {url}.",
   "error.backend.mcpSignInOtherAddress":
     "يسجّل هذا الخادم الدخول فقط على {url}. غيّر عنوان URL إلى هذا العنوان، ثم سجّل الدخول مرة أخرى.",
   "error.backend.mcpSignInCancelled": "تم إلغاء تسجيل الدخول.",
@@ -314,7 +314,7 @@ export const messages = {
     "لم يبدأ الخادم، لأن تنزيله فشل. تحقّق من الاتصال بالإنترنت، ثم حاول مرة أخرى.",
   "error.backend.mcpServerFailedToStart": "لم يبدأ الخادم: {reason}",
   "error.backend.mcpServerProgramMissing":
-    "تعذّر على dani-dex تشغيل خادم MCP {name}، لأن برنامجه غير مثبّت على الكمبيوتر الذي يشغّل dani-dex. ثبّت التطبيق الذي يوفّر {name} على ذلك الكمبيوتر، أو أوقف {name} في المتجر، التطبيقات.",
+    "تعذّر على Dani Dex تشغيل خادم MCP {name}، لأن برنامجه غير مثبّت على الكمبيوتر الذي يشغّل Dani Dex. ثبّت التطبيق الذي يوفّر {name} على ذلك الكمبيوتر، أو أوقف {name} في المتجر، التطبيقات.",
   "error.backend.mcpServerStartAbandoned":
     "توقف {provider} عن الانتظار قبل أن يبدأ الخادم، لذلك لا يحصل وكلاؤه على أدوات هذا الخادم.",
   "error.backend.mcpServerStoppedDuringCall": "توقف خادم MCP قبل أن يرد على هذا الاستدعاء.",
@@ -407,8 +407,8 @@ export const messages = {
     "يمكن لتطبيق Dani Dex على الهاتف فقط إرسال هذا البلاغ، لأنه يضيف إصدار الهاتف وسجل الدعم. افتح هذه المحادثة على الهاتف. إذا ظهرت لك هذه الرسالة هناك، فحدّث تطبيق الهاتف.",
   "error.backend.takeoverInactive": "تولي التحكم في المتصفح هذا لم يعد نشطًا.",
   "error.backend.authSubmitting": "إرسال المصادقة قيد التنفيذ بالفعل.",
-  "error.backend.apiKeyListFailed": "تعذّر على dani-dex قراءة مفاتيح API المحفوظة.",
-  "error.backend.apiKeySaveFailed": "تعذّر على dani-dex حفظ مفتاح API. حاول مرة أخرى.",
+  "error.backend.apiKeyListFailed": "تعذّر على Dani Dex قراءة مفاتيح API المحفوظة.",
+  "error.backend.apiKeySaveFailed": "تعذّر على Dani Dex حفظ مفتاح API. حاول مرة أخرى.",
   "error.backend.apiKeySaving": "يتم حفظ مفتاح API بالفعل.",
   "error.backend.apiKeyAnswerUnreadable":
     "تعذّر على Dani Dex قراءة مفتاح API. أدخل مفتاحًا من 8000 حرف أو أقل، واختر من يمكنه استخدامه.",
@@ -433,9 +433,9 @@ export const messages = {
   "error.backend.browserProxyUnreachable": "الوكيل {name} لا يستجيب، لذلك لم تُفتح الصفحة.",
   "error.backend.browserProxySignInRefused": "رفض الوكيل {name} تسجيل الدخول، لذلك لم تُفتح الصفحة.",
   "error.backend.browserSystemProxyFailed":
-    "الوكيل في إعدادات الكمبيوتر الذي يشغّل dani-dex لا يستجيب أو رفض الاتصال، لذلك لم تُفتح الصفحة. تحقّق من إعدادات الوكيل في ذلك الكمبيوتر.",
+    "الوكيل في إعدادات الكمبيوتر الذي يشغّل Dani Dex لا يستجيب أو رفض الاتصال، لذلك لم تُفتح الصفحة. تحقّق من إعدادات الوكيل في ذلك الكمبيوتر.",
   "error.backend.browserSystemProxyOrSiteClosed":
-    "أغلق الموقع أو الوكيل في إعدادات الكمبيوتر الذي يشغّل dani-dex الاتصال دون أي رد، لذلك لم تُفتح الصفحة. إذا لم يُفتح أي موقع، فتحقّق من إعدادات الوكيل في ذلك الكمبيوتر.",
+    "أغلق الموقع أو الوكيل في إعدادات الكمبيوتر الذي يشغّل Dani Dex الاتصال دون أي رد، لذلك لم تُفتح الصفحة. إذا لم يُفتح أي موقع، فتحقّق من إعدادات الوكيل في ذلك الكمبيوتر.",
   "error.backend.browserProfileProxyOrSiteClosed":
     "أغلق الموقع أو وكيل ملف تعريف المتصفح هذا الاتصال دون أي رد، لذلك لم تُفتح الصفحة. إذا لم يُفتح أي موقع، فتحقّق من وكيل ملف التعريف.",
   "error.backend.browserProxyComputerUnreachable":

@@ -484,7 +484,7 @@ export const messages = {
   "chat.mcpSignIn.continue": "继续",
   "chat.mcpSignIn.continueNamed": "让助手再次测试 {name}",
   "chat.mcpSignIn.message": "我已登录 MCP 服务器 {name}，请再测试一次。",
-  "chat.mcpSignIn.unavailable": "请在你电脑上的 dani-dex 中登录 {name}：市场，应用，{name}。",
+  "chat.mcpSignIn.unavailable": "请在你电脑上的 Dani Dex 中登录 {name}：市场，应用，{name}。",
   "chat.mcpSignIn.notNeeded": "{name} 现在无需登录即可使用。",
   "chat.mcpSignIn.notNeededOutcome": "无需登录",
   "chat.mcpSignIn.notNeededMessage": "MCP 服务器 {name} 现在无需登录即可使用。请再测试一次。",

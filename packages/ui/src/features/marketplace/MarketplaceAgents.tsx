@@ -186,7 +186,7 @@ function FeatureCard(props: { scope: MarketplaceScope; listing: MarketplaceAgent
         </Text>
       </div>
       <Text as="p" variant="body-sm" class="marketplace-card-body">
-        {props.listing.description}
+        {props.listing.title || props.listing.description}
       </Text>
       <div class="marketplace-card-foot">
         <Text as="span" variant="caption" tone="muted">

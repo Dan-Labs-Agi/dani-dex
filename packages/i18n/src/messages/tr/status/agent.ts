@@ -34,7 +34,7 @@ export const messages = {
   "status.agent.creditsHoldBalance": "Bu işlem {credits} kredi kullanır, bakiye {balance} kredidir.",
   "status.agent.creditsHoldAgentsOff": "Bu sunucudaki ajanlar kredi kullanamaz.",
   "status.agent.screenCapturePermissionNext":
-    "Ardından macOS, dani-dex için Ekran Kaydı'na izin vermenizi isteyebilir.",
+    "Ardından macOS, Dani Dex için Ekran Kaydı'na izin vermenizi isteyebilir.",
   "status.agent.screenCaptureDisplay": "{name} ekranını yakala ve görüntüyü ajanın modeline gönder.",
   "status.agent.screenCaptureWindow": "{name} penceresini yakala ve görüntüyü ajanın modeline gönder.",
   "status.agent.screenCaptureRegion":
@@ -69,21 +69,21 @@ export const messages = {
   "status.agent.workflowDelete":
     "{title} iş akışını çalıştırmaları ve sürümleriyle birlikte silin. Açık adımları durur.",
   "status.agent.deleteAgents": "{agents} ajanlarını sohbetleri ve dosyalarıyla birlikte silin. Bu işlem geri alınamaz.",
-  "status.agent.nearSignatureReceived": "dani-dex imzayı aldı. Bu sekmeyi kapatabilirsiniz.",
-  "status.agent.nearSignatureUnknown": "dani-dex bu imzayı beklemiyor. dani-dex'ta yeniden başlatın.",
+  "status.agent.nearSignatureReceived": "Dani Dex imzayı aldı. Bu sekmeyi kapatabilirsiniz.",
+  "status.agent.nearSignatureUnknown": "Dani Dex bu imzayı beklemiyor. Dani Dex'ta yeniden başlatın.",
   "status.agent.nearPayment": "{domain} için kripto cüzdandan {recipient} alıcısına {amount} {symbol} öde: {reason}",
   "status.agent.nearPaymentSending": "{domain} için {amount} ödeniyor: {reason}",
   "status.agent.nearPaymentPaid": "{domain} için {amount} ödendi: {reason}",
   "status.agent.nearPaymentNotPaid": "Ödenmedi: {domain} için {amount}: {reason}",
   "status.agent.nearPaymentUncertain": "Onaylanmadı: {domain} için {amount}: {reason}",
   "status.agent.nearSummaryCreate":
-    "Tüm ajanlar günde en fazla {amount} USD ödeyebilir. Bunu daha sonra dani-dex'ta değiştirebilirsiniz.",
+    "Tüm ajanlar günde en fazla {amount} USD ödeyebilir. Bunu daha sonra Dani Dex'ta değiştirebilirsiniz.",
   "status.agent.nearSummaryGrant":
-    "Bu dani-dex uygulamasının {days} gün boyunca, kurallarınız dahilinde cüzdandan ödeme yapmasına izin ver.",
+    "Bu Dani Dex uygulamasının {days} gün boyunca, kurallarınız dahilinde cüzdandan ödeme yapmasına izin ver.",
   "status.agent.nearSummaryBudget": "Cüzdanın günlük bütçesini {amount} USD olarak değiştir.",
   "status.agent.nearSummaryAutoPay":
-    "Bir ödeme kuralı izin verdiğinde dani-dex'un imzanız olmadan ödeme yapmasına izin ver. Diğer ödemeler için yine sohbette size sorulur.",
-  "status.agent.nearSummaryManualPay": "Hiç ödeme kuralı kalmadı. dani-dex her ödeme için yeniden imzanızı ister.",
+    "Bir ödeme kuralı izin verdiğinde Dani Dex'un imzanız olmadan ödeme yapmasına izin ver. Diğer ödemeler için yine sohbette size sorulur.",
+  "status.agent.nearSummaryManualPay": "Hiç ödeme kuralı kalmadı. Dani Dex her ödeme için yeniden imzanızı ister.",
   "status.agent.nearSummaryPayment": "{recipient} alıcısına {amount} ödemesini onayla.",
   "status.agent.nearSummaryFreeze": "Siz ödemeleri sürdürene kadar ajanlar bu cüzdandan ödeme yapamaz.",
   "status.agent.nearSummaryUnfreeze": "Ajanlar kurallarınız dahilinde bu cüzdandan yeniden ödeme yapabilir.",

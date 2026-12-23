@@ -10,8 +10,8 @@ export const messages = {
   "error.voice.modelUnavailable": "Голосовая модель недоступна.",
   "error.voice.transcriptionTimedOut": "Время расшифровки голоса истекло.",
   "error.voice.prepareRequired":
-    "Локальная расшифровка голоса недоступна. Выполните `bun run voice:prepare` и перезапустите dani-dex.",
-  "error.voice.transcriptionFailed": "dani-dex не смог расшифровать эту запись.",
+    "Локальная расшифровка голоса недоступна. Выполните `bun run voice:prepare` и перезапустите Dani Dex.",
+  "error.voice.transcriptionFailed": "Dani Dex не смог расшифровать эту запись.",
   "error.voice.videoModelMissing":
     "В разделе «Настройки» → «Голос» не настроена модель распознавания речи для записей.",
   "error.voice.videoModelMissingServer":

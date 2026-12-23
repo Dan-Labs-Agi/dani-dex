@@ -195,7 +195,7 @@ export const messages = defineMessages("agentSettings", {
   "agentSettings.deleteHistory.confirm": "Delete history",
   "agentSettings.deleteHistory.failed": "Could not delete the history.",
   "agentSettings.deleteAgent.title": "Delete agent",
-  "agentSettings.deleteAgent.description": "The agent, its chat, memories, routines, and workspace go from dani-dex.",
+  "agentSettings.deleteAgent.description": "The agent, its chat, memories, routines, and workspace go from Dani Dex.",
   "agentSettings.deleteAgent.button": "Delete",
 
   "agentSettings.fullAccess.title": "Give this agent full access?",

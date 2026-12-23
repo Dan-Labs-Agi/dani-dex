@@ -7,15 +7,15 @@ export const messages = {
   "error.workflow.annotation": "Teksty, notatki i kształty nie mogą mieć połączeń.",
   "error.workflow.port": "Krok nie może przyjąć tego typu danych.",
   "error.workflow.unknownValue":
-    "Ten dani-dex nie zna ustawienia jednego z kroków. Zaktualizuj dani-dex i spróbuj ponownie.",
+    "Ten Dani Dex nie zna ustawienia jednego z kroków. Zaktualizuj Dani Dex i spróbuj ponownie.",
   "error.workflow.branch": "Tylko warunek może mieć połączenia tak i nie.",
   "error.workflow.conditionBranch": "Każde połączenie z warunku musi być tak albo nie.",
   "error.workflow.duplicateEdge": "Te dwa kroki mają już to połączenie.",
   "error.workflow.serverTooOld":
-    "Ten serwer nie obsługuje przepływów pracy. Zaktualizuj dani-dex na komputerze, na którym działa.",
-  "error.workflow.newerSteps": "Ten przepływ ma kroki z nowszej wersji dani-dex. Zaktualizuj dani-dex, aby go zmienić.",
-  "error.workflow.nodeUnsupported": "Ta wersja dani-dex nie może jeszcze uruchamiać kroków obrazu, pliku i wiadomości.",
-  "error.workflow.interrupted": "dani-dex zatrzymał się podczas tego kroku. Uruchom go ponownie.",
+    "Ten serwer nie obsługuje przepływów pracy. Zaktualizuj Dani Dex na komputerze, na którym działa.",
+  "error.workflow.newerSteps": "Ten przepływ ma kroki z nowszej wersji Dani Dex. Zaktualizuj Dani Dex, aby go zmienić.",
+  "error.workflow.nodeUnsupported": "Ta wersja Dani Dex nie może jeszcze uruchamiać kroków obrazu, pliku i wiadomości.",
+  "error.workflow.interrupted": "Dani Dex zatrzymał się podczas tego kroku. Uruchom go ponownie.",
   "error.workflow.agentMissing": "Wybierz agenta dla tego kroku.",
   "error.workflow.handoffFailed": "Dani Dex nie mógł wysłać tego kroku do jego agenta.",
   "error.workflow.agentStepEnded": "Wiadomość do agenta została usunięta, zanim odpowiedział.",
@@ -44,7 +44,7 @@ export const messages = {
   "error.workflow.modelUnavailable": "Model tego kroku jest niedostępny. Wybierz inny model dla tego kroku.",
   "error.workflow.providerBusy": "Dostawca jest zajęty. Poczekaj kilka minut, a potem uruchom krok ponownie.",
   "error.workflow.providerOffline":
-    "dani-dex nie mógł połączyć się z dostawcą. Sprawdź połączenie z internetem, a potem uruchom krok ponownie.",
+    "Dani Dex nie mógł połączyć się z dostawcą. Sprawdź połączenie z internetem, a potem uruchom krok ponownie.",
   "error.workflow.providerBilling":
     "Konto nie ma środków albo jego plan nie obejmuje tego modelu. Sprawdź plan albo wybierz inny model.",
   "error.workflow.modelRefused": "Dostawca nie pozwala na ten model dla tego konta. Wybierz inny model.",

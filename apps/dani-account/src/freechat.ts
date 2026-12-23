@@ -24,13 +24,12 @@ const MODEL_ALIASES: Record<string, string> = {
   [MODELS[0]]: MODELS[0],
   [MODELS[1]]: MODELS[1],
 };
-const MAX_MESSAGES = 32;
-/** Tool results are part of the conversation, so the budget has to hold a few of them. */
-const MAX_CHARS = 24_000;
+const MAX_MESSAGES = 64;
+const MAX_CHARS = 100_000;
 const MAX_IMAGE_URL_CHARS = 24 * 1024 * 1024;
 const MAX_TOOLS = 100;
 const MAX_TOOLS_CHARS = 32_000;
-const MAX_SYSTEM_CHARS = 4_000;
+const MAX_SYSTEM_CHARS = 24_000;
 /**
  * The fast model reasons before it answers, and its reasoning counts against this budget: at 1024 a long answer
  * spent every token thinking and came back empty with finish_reason "length", so Model 1 fell through to the slow
@@ -304,10 +303,11 @@ export async function freeChat(
     return apiError(400, "invalid_tool_choice", "Send auto, none, required, or one function to call.");
   }
   const turns = parseTurns({ ...body, messages: withoutSystem(body) });
-  if (!turns) return apiError(400, "invalid_messages", "Send up to 32 short chat turns that end with a user message.");
+  if (!turns) return apiError(400, "invalid_messages", "Send up to 64 short chat turns that end with a user message.");
   const system = parseSystem(body) ?? DEFAULT_SYSTEM;
   const messages: GatewayChatPayload["messages"] = [{ role: "system", content: system }, ...modelTurns(turns)];
   const deadline = Date.now() + WORKER_CHAIN_MS;
+  let limited = 0;
   for (const model of modelOrder(body)) {
     const remaining = deadline - Date.now();
     if (remaining < 1_000) break;
@@ -330,6 +330,7 @@ export async function freeChat(
         body: JSON.stringify(payload),
         signal: controller.signal,
       });
+      if (response.status === 429) limited += 1;
       if (!response.ok) continue;
       const reply = replyOf(await response.json());
       if (!reply) continue;
@@ -343,5 +344,7 @@ export async function freeChat(
       clearTimeout(timer);
     }
   }
+  if (limited === MODELS.length)
+    return apiError(429, "free_chat_limit", "The free models reached their limit. Try again later.");
   return apiError(503, "free_chat_busy", "Free chat is busy right now. Try again in a minute.");
 }

@@ -7,13 +7,13 @@ export const messages = {
   "error.workflow.annotation": "Testi, note e forme non possono avere connessioni.",
   "error.workflow.port": "Un passaggio non può ricevere questo tipo di input.",
   "error.workflow.unknownValue":
-    "Questo dani-dex non conosce un’impostazione di un passaggio. Aggiorna dani-dex, poi riprova.",
+    "Questo Dani Dex non conosce un’impostazione di un passaggio. Aggiorna Dani Dex, poi riprova.",
   "error.workflow.branch": "Solo una condizione può avere connessioni sì e no.",
   "error.workflow.conditionBranch": "Ogni connessione da una condizione deve essere sì o no.",
   "error.workflow.duplicateEdge": "Questi due passaggi hanno già questa connessione.",
-  "error.workflow.serverTooOld": "Questo server non supporta i workflow. Aggiorna dani-dex sul computer che lo esegue.",
+  "error.workflow.serverTooOld": "Questo server non supporta i workflow. Aggiorna Dani Dex sul computer che lo esegue.",
   "error.workflow.newerSteps":
-    "Questo flusso di lavoro ha passaggi di una versione più recente di dani-dex. Aggiorna dani-dex per modificarlo.",
+    "Questo flusso di lavoro ha passaggi di una versione più recente di Dani Dex. Aggiorna Dani Dex per modificarlo.",
   "error.workflow.nodeUnsupported":
     "Questa versione di Dani Dex non può ancora eseguire passaggi di immagine, file e messaggio.",
   "error.workflow.interrupted": "Dani Dex si è fermato durante questo passaggio. Eseguilo di nuovo.",
@@ -48,7 +48,7 @@ export const messages = {
     "Il modello di questo passaggio non è disponibile. Scegli un altro modello per questo passaggio.",
   "error.workflow.providerBusy": "Il provider è occupato. Attendi qualche minuto, poi esegui di nuovo il passaggio.",
   "error.workflow.providerOffline":
-    "dani-dex non è riuscito a raggiungere il provider. Controlla la connessione a internet, poi esegui di nuovo il passaggio.",
+    "Dani Dex non è riuscito a raggiungere il provider. Controlla la connessione a internet, poi esegui di nuovo il passaggio.",
   "error.workflow.providerBilling":
     "L’account non ha credito, oppure il suo piano non include questo modello. Controlla il piano, oppure scegli un altro modello.",
   "error.workflow.modelRefused": "Il provider non permette questo modello per questo account. Scegli un altro modello.",

@@ -7,14 +7,14 @@ export const messages = {
   "error.workflow.annotation": "Texte, Notizen und Formen können keine Verbindungen haben.",
   "error.workflow.port": "Ein Schritt kann diese Art von Eingabe nicht annehmen.",
   "error.workflow.unknownValue":
-    "Dieses dani-dex kennt eine Einstellung eines Schritts nicht. Aktualisiere dani-dex und versuche es dann erneut.",
+    "Dieses Dani Dex kennt eine Einstellung eines Schritts nicht. Aktualisiere Dani Dex und versuche es dann erneut.",
   "error.workflow.branch": "Nur eine Bedingung kann Ja- und Nein-Verbindungen haben.",
   "error.workflow.conditionBranch": "Jede Verbindung einer Bedingung muss Ja oder Nein sein.",
   "error.workflow.duplicateEdge": "Diese zwei Schritte haben diese Verbindung bereits.",
   "error.workflow.serverTooOld":
-    "Dieser Server unterstützt keine Workflows. Aktualisiere dani-dex auf dem Computer, auf dem er läuft.",
+    "Dieser Server unterstützt keine Workflows. Aktualisiere Dani Dex auf dem Computer, auf dem er läuft.",
   "error.workflow.newerSteps":
-    "Dieser Workflow hat Schritte aus einer neueren dani-dex-Version. Aktualisiere dani-dex, um ihn zu ändern.",
+    "Dieser Workflow hat Schritte aus einer neueren dani-dex-Version. Aktualisiere Dani Dex, um ihn zu ändern.",
   "error.workflow.nodeUnsupported":
     "Diese Version von Dani Dex kann Bild-, Datei- und Nachrichtenschritte noch nicht ausführen.",
   "error.workflow.interrupted": "Dani Dex wurde beendet, während dieser Schritt lief. Führe ihn erneut aus.",
@@ -50,7 +50,7 @@ export const messages = {
   "error.workflow.providerBusy":
     "Der Anbieter ist ausgelastet. Warte einige Minuten und führe den Schritt dann erneut aus.",
   "error.workflow.providerOffline":
-    "dani-dex konnte den Anbieter nicht erreichen. Prüfe die Internetverbindung und führe den Schritt dann erneut aus.",
+    "Dani Dex konnte den Anbieter nicht erreichen. Prüfe die Internetverbindung und führe den Schritt dann erneut aus.",
   "error.workflow.providerBilling":
     "Das Konto hat kein Guthaben, oder sein Tarif enthält dieses Modell nicht. Prüfe den Tarif, oder wähle ein anderes Modell.",
   "error.workflow.modelRefused": "Der Anbieter erlaubt dieses Modell für dieses Konto nicht. Wähle ein anderes Modell.",

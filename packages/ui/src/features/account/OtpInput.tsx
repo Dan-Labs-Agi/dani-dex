@@ -242,7 +242,7 @@ export function OtpInput(props: OtpInputProps) {
     event.preventDefault();
     const slot = event.target instanceof HTMLElement ? event.target.closest<HTMLElement>("[data-otp-index]") : null;
     const requested = slot ? Number.parseInt(slot.dataset.otpIndex ?? "0", 10) : slotIndexAtX(event.clientX);
-    setActive(Math.min(Math.max(Number.isFinite(requested) ? requested : 0, 0), length() - 1));
+    setActive(Math.min(Math.max(Number.isFinite(requested) ? requested : 0, 0), firstEmptySlot(slots())));
     inputElement?.focus();
   }
 

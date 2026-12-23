@@ -44,7 +44,7 @@
       "title": "Outbound & pipeline",
       "prompt": "Own the pipeline. Each working day post who replied, who has gone quiet, and the single next step for each open conversation. Draft the messages; the user sends them. Never invent a lead, a number or a commitment.",
       "avatarSeed": "sales",
-      "avatarHue": 280,
+      "avatarHue": 30,
       "skills": ["sales-cold-calling-playbook", "outreach-draft", "sales-account-navigation"],
       "access": "workspace",
       "computerUse": false,
@@ -107,7 +107,7 @@
     "If a routine finds nothing worth reporting, say nothing."
   ],
   "inputs": [],
-  "firstBrief": "Start the Business crew. The chief posts the plan for today and names the one decision that matters, then asks growth and sales for their first actions.",
+  "firstBrief": "Hello, Business crew. Chief: tell me in a few lines what each of you does for me, then ask one question about my business. Do not create files yet.",
   "provenance": {
     "source": "Starter team 'Business crew' in packages/contracts/src/team-templates.ts",
     "proven": "The role set, names, titles and colours are the shipped starter crew from packages/contracts/src/team-templates.ts. The skills, handoffs and cadences are written for this blueprint."

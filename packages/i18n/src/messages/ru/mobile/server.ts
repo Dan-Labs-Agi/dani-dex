@@ -14,10 +14,10 @@ export const messages = {
   "mobile.server.drawer.hiddenServers": "Скрытые серверы",
   "mobile.server.drawer.hideFailed": "Не удалось скрыть {name}",
   "mobile.server.drawer.showFailed": "Не удалось показать {name}",
-  "mobile.server.drawer.actionFailed": "dani-dex не смог выполнить это действие. Повторите попытку.",
+  "mobile.server.drawer.actionFailed": "Dani Dex не смог выполнить это действие. Повторите попытку.",
   "mobile.server.drawer.moveUp": "Выше",
   "mobile.server.drawer.moveDown": "Ниже",
-  "mobile.server.drawer.orderHint": "dani-dex открывается на первом сервере. Порядок сохраняется на этом устройстве.",
+  "mobile.server.drawer.orderHint": "Dani Dex открывается на первом сервере. Порядок сохраняется на этом устройстве.",
   "mobile.server.drawer.title": "Серверы",
   "mobile.server.drawer.serverSettings": "Настройки сервера",
   "mobile.server.drawer.serverListHint": "Показывает или скрывает серверы",
@@ -43,8 +43,8 @@ export const messages = {
   "mobile.server.drawer.close": "Закрыть список серверов",
   "mobile.server.invite.noExpiry": "{role} · Без срока",
   "mobile.server.invite.expires": "{role} · Действует до {date}",
-  "mobile.server.invite.loadFailed": "dani-dex не удалось загрузить это приглашение.",
-  "mobile.server.invite.joinFailed": "dani-dex не удалось присоединиться к серверу.",
+  "mobile.server.invite.loadFailed": "Dani Dex не удалось загрузить это приглашение.",
+  "mobile.server.invite.joinFailed": "Dani Dex не удалось присоединиться к серверу.",
   "mobile.server.invite.checking": "Проверка приглашения…",
   "mobile.server.invite.unavailable": "Приглашение недоступно",
   "mobile.server.invite.verifying": "Проверяем подлинность сервера.",
@@ -102,7 +102,7 @@ export const messages = {
   "mobile.server.local.optionHint": "На компьютере, где работает {name}, со своими агентами, чатами и файлами.",
   "mobile.server.local.title": "Новый сервер",
   "mobile.server.local.description":
-    "Сервер работает на компьютере, где работает {name}, со своими агентами, чатами и файлами. Он доступен, пока dani-dex работает на этом компьютере.",
+    "Сервер работает на компьютере, где работает {name}, со своими агентами, чатами и файлами. Он доступен, пока Dani Dex работает на этом компьютере.",
   "mobile.server.local.nameLabel": "Имя сервера",
   "mobile.server.local.nameTooShort": "Используйте не менее {limit} символов.",
   "mobile.server.local.create": "Создать",
@@ -114,26 +114,26 @@ export const messages = {
   "mobile.server.local.createdOn": "{name} работает на том же компьютере, что и {computer}.",
   "mobile.server.local.waiting": "Ожидание, пока {name} будет в сети…",
   "mobile.server.local.notPublished":
-    "{name} работает, но этот телефон пока не может его открыть. Убедитесь, что в dani-dex на компьютере, где работает {computer}, выполнен вход и он в сети.",
+    "{name} работает, но этот телефон пока не может его открыть. Убедитесь, что в Dani Dex на компьютере, где работает {computer}, выполнен вход и он в сети.",
   "mobile.server.local.open": "Открыть сервер",
   "mobile.server.local.ownerOnly": "Только владелец может создать сервер на этом компьютере.",
-  "mobile.server.local.unsupported": "Обновите dani-dex на этом компьютере, чтобы создать здесь сервер.",
+  "mobile.server.local.unsupported": "Обновите Dani Dex на этом компьютере, чтобы создать здесь сервер.",
   "mobile.server.local.deleteOffline":
-    "Удалить этот сервер может только его компьютер. Откройте dani-dex на этом компьютере и повторите попытку.",
+    "Удалить этот сервер может только его компьютер. Откройте Dani Dex на этом компьютере и повторите попытку.",
   "mobile.server.hosted.intro.title": "Ваши агенты всегда на связи",
   "mobile.server.hosted.intro.description":
-    "Облачный сервер выполняет ваших агентов и регулярные задачи, когда компьютер выключен. dani-dex настраивает его и поддерживает в рабочем состоянии.",
+    "Облачный сервер выполняет ваших агентов и регулярные задачи, когда компьютер выключен. Dani Dex настраивает его и поддерживает в рабочем состоянии.",
   "mobile.server.hosted.planFacts": "{members} · {storage} · {sites} · {speed}",
   "mobile.server.hosted.steps.title": "Добавьте его на компьютере",
-  "mobile.server.hosted.steps.open": "Откройте dani-dex на компьютере.",
+  "mobile.server.hosted.steps.open": "Откройте Dani Dex на компьютере.",
   "mobile.server.hosted.steps.settings": "Перейдите в «Настройки» → «Облачные серверы».",
   "mobile.server.hosted.steps.add": "Выберите «Добавить сервер» и тариф.",
   "mobile.server.hosted.plansToggle": "Что входит в каждый тариф",
   "mobile.server.hosted.computer.add": "Добавить облачный сервер",
   "mobile.server.hosted.computer.addHint":
-    "В dani-dex откройте «Настройки» → «Облачные серверы» и выберите «Добавить сервер».",
+    "В Dani Dex откройте «Настройки» → «Облачные серверы» и выберите «Добавить сервер».",
   "mobile.server.hosted.computer.change": "Сменить тариф",
-  "mobile.server.hosted.computer.changeHint": "В dani-dex откройте «Настройки» → «Оплата».",
+  "mobile.server.hosted.computer.changeHint": "В Dani Dex откройте «Настройки» → «Оплата».",
   "mobile.server.hosted.yourServers": "Ваши серверы",
   "mobile.server.hosted.currentPlan": "Ваш тариф",
   "mobile.server.hosted.soldOut": "Распродано",
@@ -151,7 +151,7 @@ export const messages = {
   "mobile.server.hosted.paymentTitle": "Ожидание оплаты",
   "mobile.server.hosted.paymentDescription": "Настройка начнётся, когда оплата будет подтверждена.",
   "mobile.server.hosted.progressTitle": "Настройка «{name}»",
-  "mobile.server.hosted.progressDescription": "dani-dex готовит для вас отдельную машину.",
+  "mobile.server.hosted.progressDescription": "Dani Dex готовит для вас отдельную машину.",
   "mobile.server.hosted.closeHint":
     "Можно закрыть это окно. Настройка продолжится, а готовый сервер появится в вашем списке.",
   "mobile.server.hosted.readyTitle": "«{name}» готов",
@@ -159,21 +159,21 @@ export const messages = {
   "mobile.server.hosted.open": "Открыть сервер",
   "mobile.server.hosted.failedTitle": "Не удалось запустить сервер",
   "mobile.server.hosted.failedDescription":
-    "Повторите попытку. Если снова не получится, удалите сервер в настройках dani-dex на компьютере.",
+    "Повторите попытку. Если снова не получится, удалите сервер в настройках Dani Dex на компьютере.",
   "mobile.server.hosted.retrying": "Запуск…",
   "mobile.server.hosted.expiredTitle": "Страница оплаты устарела",
   "mobile.server.hosted.expiredDescription": "Сервер не был оплачен, поэтому он удалён.",
   "mobile.server.hosted.step.payment": "Подтвердить оплату",
   "mobile.server.hosted.step.create": "Создать машину",
-  "mobile.server.hosted.step.start": "Запустить dani-dex",
+  "mobile.server.hosted.step.start": "Запустить Dani Dex",
   "mobile.server.hosted.step.connect": "Подключить к аккаунту",
   "mobile.server.hosted.detail.payment": "Ожидаем Stripe",
   "mobile.server.hosted.detail.reserve": "Резервируем отдельную машину",
-  "mobile.server.hosted.detail.copy": "Копируем dani-dex на машину",
+  "mobile.server.hosted.detail.copy": "Копируем Dani Dex на машину",
   "mobile.server.hosted.detail.key": "Добавляем одноразовый ключ входа",
   "mobile.server.hosted.detail.boot": "Включаем машину",
-  "mobile.server.hosted.detail.app": "Запускаем dani-dex",
-  "mobile.server.hosted.detail.wait": "Ждём ответа dani-dex",
+  "mobile.server.hosted.detail.app": "Запускаем Dani Dex",
+  "mobile.server.hosted.detail.wait": "Ждём ответа Dani Dex",
   "mobile.server.hosted.detail.signIn": "Входим от вашего имени",
   "mobile.server.hosted.detail.publish": "Добавляем сервер в ваш аккаунт",
   "mobile.server.hosted.detail.check": "Проверяем подключение",
@@ -181,7 +181,7 @@ export const messages = {
   "mobile.server.hosted.stepActive": "выполняется",
   "mobile.server.hosted.stepPending": "не начато",
   "mobile.server.hosted.stepFailed": "ошибка",
-  "mobile.server.scan.notInvitation": "Этот QR-код не является приглашением dani-dex.",
+  "mobile.server.scan.notInvitation": "Этот QR-код не является приглашением Dani Dex.",
   "mobile.server.scan.title": "Сканировать приглашение",
   "mobile.server.role.owner": "владелец",
   "mobile.server.role.admin": "администратор",
@@ -233,7 +233,7 @@ export const messages = {
   "mobile.server.routines.status.paused": "Приостановлена",
   "mobile.server.routines.status.failed": "Ошибка",
   "mobile.server.routines.status.completed": "Завершена",
-  "mobile.server.threads.unsupported": "Этот хост не поддерживает ветки. Обновите dani-dex на хосте.",
+  "mobile.server.threads.unsupported": "Этот хост не поддерживает ветки. Обновите Dani Dex на хосте.",
   "mobile.server.threads.ask": "Что нужно сделать?",
   "mobile.server.threads.chooseAgent": "Начать ветку с",
   "mobile.server.threads.agentLabel": "Начать ветку с {name}",
@@ -310,7 +310,7 @@ export const messages = {
     "Сервер остановится и запустится снова. Это займёт около минуты. Текущие ходы агентов остановятся, а участники потеряют соединение, пока сервер не вернётся. Файлы и чаты сохранятся.",
   "mobile.server.settings.restartConfirm": "Перезапустить",
   "mobile.server.settings.restarted": "{name} перезапускается",
-  "mobile.server.settings.restartUnsupported": "Обновите dani-dex на этом сервере, чтобы перезапускать его отсюда.",
+  "mobile.server.settings.restartUnsupported": "Обновите Dani Dex на этом сервере, чтобы перезапускать его отсюда.",
   "mobile.server.settings.leaveTitle": "Покинуть «{name}»?",
   "mobile.server.settings.leaveBody": "Чтобы присоединиться снова, понадобится новое приглашение.",
   "mobile.server.settings.leave": "Покинуть сервер",
@@ -322,7 +322,7 @@ export const messages = {
   "mobile.server.settings.show": "Показать сервер",
   "mobile.server.settings.deleteTitle": "Удалить {name}?",
   "mobile.server.settings.deleteBody":
-    "dani-dex останавливает сервер на его компьютере и перемещает его агентов, чаты и файлы в корзину этого компьютера. Сервер исчезнет из списка серверов на всех ваших устройствах.",
+    "Dani Dex останавливает сервер на его компьютере и перемещает его агентов, чаты и файлы в корзину этого компьютера. Сервер исчезнет из списка серверов на всех ваших устройствах.",
   "mobile.server.settings.delete": "Удалить сервер",
   "mobile.server.settings.name": "Название сервера",
   "mobile.server.settings.nameLength": "Длина — от {min} до {max} символов.",
@@ -335,7 +335,7 @@ export const messages = {
   "mobile.server.settings.identityNotAllowed":
     "Менять название и логотип сервера может только владелец или администратор.",
   "mobile.server.settings.identityUnsupported":
-    "Обновите dani-dex на этом сервере, чтобы менять его название и логотип здесь.",
+    "Обновите Dani Dex на этом сервере, чтобы менять его название и логотип здесь.",
   "mobile.server.settings.identityOffline": "Подключитесь к серверу, чтобы изменить его название и логотип.",
   "mobile.server.settings.appearance": "Форма и цвет",
   "mobile.server.settings.appearanceShape": "Форма",
@@ -406,7 +406,7 @@ export const messages = {
   "mobile.server.storage.category.caches": "Кэш файлов сервера",
   "mobile.server.storage.category.runtimes": "Среды выполнения провайдеров",
   "mobile.server.storage.category.logs": "Журналы",
-  "mobile.server.storage.total": "dani-dex · {name}",
+  "mobile.server.storage.total": "Dani Dex · {name}",
   "mobile.server.storage.used": "Занято",
   "mobile.server.storage.byType": "Хранилище по типам",
   "mobile.server.storage.free": "Свободно на этом диске: {size}",
@@ -432,10 +432,10 @@ export const messages = {
   "mobile.server.storage.clearCategory": "Очистить: {category}",
   "mobile.server.storage.clearTitle.caches": "Очистить кэш файлов сервера?",
   "mobile.server.storage.clearTitle.logs": "Очистить журналы?",
-  "mobile.server.storage.clearBody.caches": "Копии файлов сервера. dani-dex скачает их снова, когда вы их откроете.",
+  "mobile.server.storage.clearBody.caches": "Копии файлов сервера. Dani Dex скачает их снова, когда вы их откроете.",
   "mobile.server.storage.clearBody.logs": "Диагностические журналы. Новые начнут вестись сразу.",
   "mobile.server.storage.clearFailed": "Не удалось очистить данные",
-  "mobile.server.storage.clearFailedBody": "dani-dex не удалось очистить эти данные на сервере.",
+  "mobile.server.storage.clearFailedBody": "Dani Dex не удалось очистить эти данные на сервере.",
   "mobile.server.storage.noFiles": "На этом сервере нет сохранённых файлов.",
   "mobile.server.library.type.all": "Все",
   "mobile.server.library.type.images": "Изображения",
@@ -528,7 +528,7 @@ export const messages = {
   "mobile.server.settings.timezoneUnavailable":
     "Подключитесь к этому серверу как владелец или администратор, чтобы изменить его часовой пояс.",
   "mobile.server.settings.timezoneUnsupported":
-    "Обновите dani-dex на этом сервере, чтобы изменить здесь его часовой пояс.",
+    "Обновите Dani Dex на этом сервере, чтобы изменить здесь его часовой пояс.",
   "mobile.server.settings.signalHomeAutomatic": "Автоматически",
   "mobile.server.settings.signalHomeNearest": "Ближайший сервер Signal",
   "mobile.server.settings.signalHomeInUse": "Используется: {name}",
@@ -537,7 +537,7 @@ export const messages = {
   "mobile.server.settings.signalHomeUnavailable":
     "Подключитесь к этому серверу как владелец или администратор, чтобы сменить его сервер Signal.",
   "mobile.server.settings.signalHomeUnsupported":
-    "Обновите dani-dex на этом сервере, чтобы сменить здесь его сервер Signal.",
+    "Обновите Dani Dex на этом сервере, чтобы сменить здесь его сервер Signal.",
   "mobile.server.settings.signalHomeDescription":
     "Участники подключаются к этому серверу через этот сервер Signal. Сервер Signal с меньшей задержкой даёт более быстрые подключения.",
   "mobile.server.settings.signalHomeFallback":
@@ -558,7 +558,7 @@ export const messages = {
   "mobile.server.settings.voiceModelLoadFailed": "Не удалось загрузить модель распознавания речи сервера.",
   "mobile.server.settings.voiceModelSaveFailed": "Не удалось изменить модель распознавания речи. Попробуйте ещё раз.",
   "mobile.server.settings.voiceModelUnsupported":
-    "Обновите dani-dex на этом сервере, чтобы изменить здесь распознавание речи.",
+    "Обновите Dani Dex на этом сервере, чтобы изменить здесь распознавание речи.",
   "mobile.server.settings.voiceModelReady": "Готово",
   "mobile.server.settings.voiceModelDownloading": "Загрузка: {percent}",
   "mobile.server.settings.voiceModelSize": "Загрузка {size}",
@@ -582,7 +582,7 @@ export const messages = {
     "Сервер использует новый ключ. Приложение перейдёт на него, когда список серверов загрузится снова.",
   "mobile.server.settings.keyChangeFailed": "Не удалось сменить ключ сервера. Попробуйте ещё раз.",
   "mobile.server.settings.keyOwnerOnly": "Сменить ключ сервера может только владелец.",
-  "mobile.server.settings.keyUnsupported": "Обновите dani-dex на этом сервере, чтобы сменить его ключ здесь.",
+  "mobile.server.settings.keyUnsupported": "Обновите Dani Dex на этом сервере, чтобы сменить его ключ здесь.",
   "mobile.server.settings.turnLimit": "Ветки одновременно",
   "mobile.server.settings.turnLimitDescription":
     "Сколько веток агентов может выполняться одновременно на этом сервере. Больше веток — больше памяти.",
@@ -592,7 +592,7 @@ export const messages = {
   "mobile.server.settings.turnLimitsLoadFailed": "Не удалось загрузить ограничения веток этого сервера.",
   "mobile.server.settings.turnLimitsSaveFailed": "Не удалось сохранить ограничение веток. Повторите попытку.",
   "mobile.server.settings.turnLimitsUnsupported":
-    "Обновите dani-dex на этом сервере, чтобы изменить здесь его ограничение веток.",
+    "Обновите Dani Dex на этом сервере, чтобы изменить здесь его ограничение веток.",
   "mobile.server.settings.agentTaskLimit": "Параллельные ветки на агента",
   "mobile.server.settings.agentTaskLimitDescription":
     "Сколько веток одновременно может выполнять каждый агент без собственного ограничения.",
@@ -602,7 +602,7 @@ export const messages = {
   "mobile.server.settings.memoryLimitLoadFailed": "Не удалось загрузить лимит памяти этого сервера.",
   "mobile.server.settings.memoryLimitSaveFailed": "Не удалось сохранить лимит воспоминаний. Повторите попытку.",
   "mobile.server.settings.memoryLimitUnsupported":
-    "Обновите dani-dex на этом сервере, чтобы изменить здесь его лимит воспоминаний.",
+    "Обновите Dani Dex на этом сервере, чтобы изменить здесь его лимит воспоминаний.",
   "mobile.server.settings.mediaApprovalCredits": "Спрашивать, если больше",
   "mobile.server.settings.mediaApprovalCreditsUnit": "кредитов",
   "mobile.server.settings.mediaApprovalCreditsLoadFailed":
@@ -610,7 +610,7 @@ export const messages = {
   "mobile.server.settings.mediaApprovalCreditsSaveFailed":
     "Не удалось сохранить порог подтверждения кредитов. Повторите попытку.",
   "mobile.server.settings.mediaApprovalCreditsUnsupported":
-    "Обновите dani-dex на этом сервере, чтобы изменить здесь его порог подтверждения кредитов.",
+    "Обновите Dani Dex на этом сервере, чтобы изменить здесь его порог подтверждения кредитов.",
   "mobile.server.settings.mediaApprovalAgents": "Агенты могут использовать кредиты",
   "mobile.server.settings.mediaApprovalAgentsSaveFailed":
     "Не удалось изменить использование кредитов агентами. Повторите попытку.",
@@ -644,7 +644,7 @@ export const messages = {
   "mobile.server.settings.remoteChatContentLoadFailed": "Не удалось загрузить настройку внешнего контента.",
   "mobile.server.settings.learningSaveFailed": "Не удалось сохранить этот параметр. Повторите попытку.",
   "mobile.server.settings.learningUnsupported":
-    "Обновите dani-dex на этом сервере, чтобы изменить здесь этот параметр.",
+    "Обновите Dani Dex на этом сервере, чтобы изменить здесь этот параметр.",
   "mobile.server.settings.responseStyleDescription":
     "Естественный: агенты присылают короткие обновления во время работы, и чат их показывает. Классический: агенты отвечают один раз, когда закончат.",
   "mobile.server.settings.responseStyleNatural": "Естественный",
@@ -652,17 +652,17 @@ export const messages = {
   "mobile.server.settings.personalityLoadFailed": "Не удалось загрузить характер сервера.",
   "mobile.server.settings.personalitySaveFailed": "Не удалось сохранить стиль ответов. Повторите попытку.",
   "mobile.server.settings.personalityUnsupported":
-    "Обновите dani-dex на этом сервере, чтобы изменить здесь его стиль ответов.",
+    "Обновите Dani Dex на этом сервере, чтобы изменить здесь его стиль ответов.",
   "mobile.server.settings.agentsUnavailable":
     "Подключитесь к этому серверу как владелец или администратор, чтобы изменить настройки агентов.",
   "mobile.server.route.browserProfiles": "Профили браузера",
   "mobile.server.browserProfiles.unavailable":
     "Управлять профилями браузера сервера в сети может только владелец или администратор.",
   "mobile.server.browserProfiles.unsupported":
-    "Обновите dani-dex на этом сервере, чтобы управлять его профилями браузера здесь.",
+    "Обновите Dani Dex на этом сервере, чтобы управлять его профилями браузера здесь.",
   "mobile.server.browserProfiles.loading": "Загрузка профилей браузера…",
-  "mobile.server.browserProfiles.loadFailed": "dani-dex не удалось загрузить профили браузера.",
-  "mobile.server.browserProfiles.saveFailed": "dani-dex не удалось изменить профиль браузера.",
+  "mobile.server.browserProfiles.loadFailed": "Dani Dex не удалось загрузить профили браузера.",
+  "mobile.server.browserProfiles.saveFailed": "Dani Dex не удалось изменить профиль браузера.",
   "mobile.server.browserProfiles.description":
     "Каждый профиль хранит свои входы, файлы cookie и данные сайтов на компьютере, где работает сервер. Агенты с одним профилем используют общие входы.",
   "mobile.server.browserProfiles.shared": "Общий",
@@ -707,13 +707,13 @@ export const messages = {
   "mobile.server.browserProfiles.deleteBody":
     "Будут удалены входы, файлы cookie и данные сайтов профиля. Его открытые вкладки закроются.",
   "mobile.server.browserProfiles.deleteAgents": "Эти агенты перейдут в общий профиль: {agents}.",
-  "mobile.server.browserProxies.unsupported": "Обновите dani-dex на этом сервере, чтобы управлять его прокси здесь.",
+  "mobile.server.browserProxies.unsupported": "Обновите Dani Dex на этом сервере, чтобы управлять его прокси здесь.",
   "mobile.server.browserProxies.loading": "Загрузка прокси…",
-  "mobile.server.browserProxies.loadFailed": "dani-dex не удалось загрузить прокси.",
-  "mobile.server.browserProxies.saveFailed": "dani-dex не удалось изменить прокси.",
+  "mobile.server.browserProxies.loadFailed": "Dani Dex не удалось загрузить прокси.",
+  "mobile.server.browserProxies.saveFailed": "Dani Dex не удалось изменить прокси.",
   "mobile.server.browserProxies.title": "Прокси",
   "mobile.server.browserProxies.sectionHint":
-    "Профиль с прокси открывает свои страницы через этот прокси. Участник предоставляет компьютер из настольного приложения dani-dex.",
+    "Профиль с прокси открывает свои страницы через этот прокси. Участник предоставляет компьютер из настольного приложения Dani Dex.",
   "mobile.server.browserProxies.limit": "У сервера может быть не более {limit} прокси.",
   "mobile.server.browserProxies.add": "Добавить прокси",
   "mobile.server.browserProxies.new": "Новый прокси",
@@ -746,7 +746,7 @@ export const messages = {
   "mobile.server.browserProxies.addressInvalid":
     "Это не адрес прокси. Используйте socks5://host:1080, http://user:password@host:3128 или host:port:user:password.",
   "mobile.server.browserProxies.computerHint":
-    "Страницы профилей, которые используют этот компьютер, идут через его интернет-подключение, пока его участник предоставляет его в настольном приложении dani-dex. Компьютер открывает только общедоступные интернет-адреса.",
+    "Страницы профилей, которые используют этот компьютер, идут через его интернет-подключение, пока его участник предоставляет его в настольном приложении Dani Dex. Компьютер открывает только общедоступные интернет-адреса.",
   "mobile.server.browserProxies.profilesTitle": "Профили",
   "mobile.server.browserProxies.delete": "Удалить прокси",
   "mobile.server.browserProxies.deleteHint": "Удаление переводит профили этого прокси на «Автоматически».",
@@ -768,11 +768,11 @@ export const messages = {
   "mobile.server.browserProxies.choiceHint":
     "«Автоматически» использует настройки прокси компьютера, на котором работает сервер. Изменение закрывает открытые вкладки профиля.",
   "mobile.server.browserProxies.shareHint":
-    "Чтобы использовать свой компьютер, откройте к нему доступ в настольном приложении dani-dex.",
+    "Чтобы использовать свой компьютер, откройте к нему доступ в настольном приложении Dani Dex.",
   "mobile.server.route.connectors": "Коннекторы",
   "mobile.server.connectors.unavailable":
     "Подключитесь к этому серверу как владелец или администратор, чтобы управлять его коннекторами.",
-  "mobile.server.connectors.unsupported": "Обновите dani-dex на этом сервере, чтобы управлять его коннекторами здесь.",
+  "mobile.server.connectors.unsupported": "Обновите Dani Dex на этом сервере, чтобы управлять его коннекторами здесь.",
   "mobile.server.connectors.loading": "Загрузка коннекторов…",
   "mobile.server.connectors.localOnly": "Только в приложении для компьютера",
   "mobile.server.connectors.statusConnected": "Подключено",
@@ -796,7 +796,7 @@ export const messages = {
   "mobile.server.connectors.bitwarden.description":
     "Заполнять логины в браузере на {host} из Bitwarden или Vaultwarden.",
   "mobile.server.connectors.bitwarden.howItWorks":
-    "{host} входит через свой Bitwarden CLI. В хранилище создайте папку с именем Shared with dani-dex и положите в неё только логины, которые могут использовать агенты. В веб-хранилище откройте Настройки › Безопасность › Ключи и посмотрите ключ API.",
+    "{host} входит через свой Bitwarden CLI. В хранилище создайте папку с именем Shared with Dani Dex и положите в неё только логины, которые могут использовать агенты. В веб-хранилище откройте Настройки › Безопасность › Ключи и посмотрите ключ API.",
   "mobile.server.connectors.bitwarden.serverUrl": "Адрес сервера",
   "mobile.server.connectors.bitwarden.serverUrlHint":
     "Bitwarden или адрес вашего сервера Vaultwarden. {host} должен подключаться к нему по HTTPS.",
@@ -810,7 +810,7 @@ export const messages = {
   "mobile.server.connectors.bitwarden.connectingBody":
     "{host} входит в Bitwarden. Первый вход может занять несколько минут.",
   "mobile.server.connectors.bitwarden.folderTitle": "Общая папка",
-  "mobile.server.connectors.bitwarden.folderName": "Shared with dani-dex",
+  "mobile.server.connectors.bitwarden.folderName": "Shared with Dani Dex",
   "mobile.server.connectors.bitwarden.folderKind": "Папка в Bitwarden",
   "mobile.server.connectors.bitwarden.folderFooter":
     "Переместите логин в эту папку в Bitwarden, чтобы агенты могли входить с его помощью. Уберите его оттуда, чтобы прекратить доступ.",
@@ -821,7 +821,7 @@ export const messages = {
   "mobile.server.connectors.github.title": "GitHub",
   "mobile.server.connectors.github.description":
     "Каждый агент на сервере {host} может работать с вашими репозиториями, задачами и пул-реквестами GitHub, а также с gh и git.",
-  "mobile.server.connectors.github.unavailable": "dani-dex на этом сервере не может подключить GitHub.",
+  "mobile.server.connectors.github.unavailable": "Dani Dex на этом сервере не может подключить GitHub.",
   "mobile.server.connectors.github.connect": "Подключить GitHub",
   "mobile.server.connectors.github.codeTitle": "Введите этот код на GitHub",
   "mobile.server.connectors.github.codeFooter":
@@ -831,12 +831,12 @@ export const messages = {
   "mobile.server.connectors.github.connectedAs": "Подключено как @{login}",
   "mobile.server.connectors.github.chooseRepositories": "Выбрать репозитории",
   "mobile.server.connectors.github.repositoriesFooter":
-    "Агенты могут использовать только те репозитории, где установлено приложение dani-dex GitHub App.",
+    "Агенты могут использовать только те репозитории, где установлено приложение Dani Dex GitHub App.",
   "mobile.server.connectors.github.repositoriesTitle": "Репозитории",
   "mobile.server.connectors.github.repositoriesLoading": "Чтение репозиториев с GitHub",
-  "mobile.server.connectors.github.repositoriesFailed": "dani-dex не удалось прочитать репозитории с GitHub.",
+  "mobile.server.connectors.github.repositoriesFailed": "Dani Dex не удалось прочитать репозитории с GitHub.",
   "mobile.server.connectors.github.noRepositories":
-    "Приложение dani-dex GitHub App пока не установлено ни в один репозиторий.",
+    "Приложение Dani Dex GitHub App пока не установлено ни в один репозиторий.",
   "mobile.server.connectors.github.moreRepositories": {
     one: "И ещё {count} репозиторий",
     few: "И ещё {count} репозитория",
@@ -852,12 +852,12 @@ export const messages = {
   "mobile.server.connectors.github.disconnect": "Отключить GitHub",
   "mobile.server.connectors.github.disconnectTitle": "Отключить GitHub?",
   "mobile.server.connectors.github.disconnectBody":
-    "Вход @{login} будет удалён с {host}, и все агенты потеряют инструменты GitHub, gh и git. Затем откроется GitHub, где можно отозвать доступ dani-dex.",
+    "Вход @{login} будет удалён с {host}, и все агенты потеряют инструменты GitHub, gh и git. Затем откроется GitHub, где можно отозвать доступ Dani Dex.",
   "mobile.server.connectors.onePassword.title": "1Password",
   "mobile.server.connectors.onePassword.description":
-    "Предоставьте dani-dex на {host} доступ к отдельному хранилищу 1Password через сервисный аккаунт, чтобы агенты на {host} могли входить на сайты в его браузере.",
+    "Предоставьте Dani Dex на {host} доступ к отдельному хранилищу 1Password через сервисный аккаунт, чтобы агенты на {host} могли входить на сайты в его браузере.",
   "mobile.server.connectors.onePassword.howItWorks":
-    "На 1Password.com создайте сервисный аккаунт, который может читать только хранилище, открытое для dani-dex, и вставьте сюда его токен. {host} проверяет токен и хранит его; этот телефон его не хранит. Агенты никогда не видят пароль.",
+    "На 1Password.com создайте сервисный аккаунт, который может читать только хранилище, открытое для Dani Dex, и вставьте сюда его токен. {host} проверяет токен и хранит его; этот телефон его не хранит. Агенты никогда не видят пароль.",
   "mobile.server.connectors.onePassword.token": "Токен сервисного аккаунта",
   "mobile.server.connectors.onePassword.tokenPlaceholder": "ops_…",
   "mobile.server.connectors.onePassword.connect": "Подключить 1Password",
@@ -879,9 +879,9 @@ export const messages = {
     "{host} забудет токен. Хранилище и сервисный аккаунт останутся в 1Password; если они больше не нужны, удалите их там.",
   "mobile.server.connectors.protonPass.title": "Proton Pass",
   "mobile.server.connectors.protonPass.description":
-    "Откройте dani-dex на {host} доступ к одному хранилищу Proton Pass, чтобы агенты на {host} могли входить на сайты в его браузере.",
+    "Откройте Dani Dex на {host} доступ к одному хранилищу Proton Pass, чтобы агенты на {host} могли входить на сайты в его браузере.",
   "mobile.server.connectors.protonPass.keyHelp":
-    "Создайте в Proton Pass ключ доступа, который может читать только хранилище, открытое для dani-dex, и вставьте его сюда. {host} хранит ключ; этот телефон — нет.",
+    "Создайте в Proton Pass ключ доступа, который может читать только хранилище, открытое для Dani Dex, и вставьте его сюда. {host} хранит ключ; этот телефон — нет.",
   "mobile.server.connectors.protonPass.keyPlaceholder": "pst_…",
   "mobile.server.connectors.protonPass.plan":
     "Ваш тариф Proton не включает инструмент командной строки Proton Pass. Нужен тариф Proton, который включает Pass Plus. Другие платные тарифы, например Mail Plus, его не включают. Измените тариф аккаунта, затем подключитесь снова.",
@@ -936,7 +936,7 @@ export const messages = {
   },
   "mobile.server.connectors.slack.connect": "Подключить Slack",
   "mobile.server.connectors.slack.connectFooter":
-    "Slack откроется в браузере. Выберите рабочее пространство в правом верхнем углу, затем нажмите «Разрешить». dani-dex устанавливает одно приложение с названием dani-dex, и оно присоединяется ко всем публичным каналам.",
+    "Slack откроется в браузере. Выберите рабочее пространство в правом верхнем углу, затем нажмите «Разрешить». Dani Dex устанавливает одно приложение с названием Dani Dex, и оно присоединяется ко всем публичным каналам.",
   "mobile.server.connectors.slack.add": "Добавить пространство",
   "mobile.server.connectors.slack.limit": {
     one: "Можно подключить не более {count} рабочего пространства.",
@@ -947,14 +947,14 @@ export const messages = {
   "mobile.server.connectors.slack.workspaceTitle": "Рабочее пространство",
   "mobile.server.connectors.slack.workspaceDescription": "Люди упоминают @dani-dex или пишут ему личным сообщением.",
   "mobile.server.connectors.slack.missingScopes":
-    "У dani-dex нет этих разрешений в Slack: {scopes}. Отключите рабочее пространство и подключите его снова.",
-  "mobile.server.connectors.slack.retryAt": "Slack попросил dani-dex подождать. Следующая попытка в {time}.",
+    "У Dani Dex нет этих разрешений в Slack: {scopes}. Отключите рабочее пространство и подключите его снова.",
+  "mobile.server.connectors.slack.retryAt": "Slack попросил Dani Dex подождать. Следующая попытка в {time}.",
   "mobile.server.connectors.slack.helpInvalidToken":
-    "Slack больше не принимает dani-dex в этом рабочем пространстве. Возможно, приложение удалили. Подключите рабочее пространство заново.",
+    "Slack больше не принимает Dani Dex в этом рабочем пространстве. Возможно, приложение удалили. Подключите рабочее пространство заново.",
   "mobile.server.connectors.slack.helpSecretStorage":
-    "dani-dex не может прочитать сохранённые токены на {host}. Отключите рабочее пространство и подключите его снова.",
+    "Dani Dex не может прочитать сохранённые токены на {host}. Отключите рабочее пространство и подключите его снова.",
   "mobile.server.connectors.slack.helpRelay":
-    "dani-dex на {host} не может получать события Slack. На {host} войдите в аккаунт, задайте серверу имя в настройках сервера и не закрывайте dani-dex.",
+    "Dani Dex на {host} не может получать события Slack. На {host} войдите в аккаунт, задайте серверу имя в настройках сервера и не закрывайте Dani Dex.",
   "mobile.server.connectors.slack.helpNotLinked":
     "Это рабочее пространство не связано с {host}. Нажмите «Переподключить», чтобы связать его.",
   "mobile.server.connectors.slack.orchestratorTitle": "Оркестратор Slack",
@@ -963,12 +963,12 @@ export const messages = {
   "mobile.server.connectors.slack.orchestratorNone": "Добавьте Оркестратора Slack, иначе Slack не получит ответа.",
   "mobile.server.connectors.slack.addAgent": "Добавить Оркестратора Slack",
   "mobile.server.connectors.slack.note":
-    "dani-dex сам присоединяется ко всем публичным каналам и к каждому новому. В закрытый канал его нужно пригласить: /invite @dani-dex.",
+    "Dani Dex сам присоединяется ко всем публичным каналам и к каждому новому. В закрытый канал его нужно пригласить: /invite @dani-dex.",
   "mobile.server.connectors.slack.disconnectTitle": "Отключить {workspace}?",
   "mobile.server.connectors.slack.disconnectBody":
-    "dani-dex перестанет отвечать в {workspace} и удалит свой токен Slack с {host}.",
-  "mobile.server.connectors.slack.disconnectKept": "Диалоги и Оркестратор Slack останутся в dani-dex.",
-  "mobile.server.connectors.slack.disconnectDeleted": "Оркестратор Slack и его диалоги будут удалены из dani-dex.",
+    "Dani Dex перестанет отвечать в {workspace} и удалит свой токен Slack с {host}.",
+  "mobile.server.connectors.slack.disconnectKept": "Диалоги и Оркестратор Slack останутся в Dani Dex.",
+  "mobile.server.connectors.slack.disconnectDeleted": "Оркестратор Slack и его диалоги будут удалены из Dani Dex.",
   "mobile.server.connectors.slack.agentPromptTitle": "Добавить Оркестратора Slack?",
   "mobile.server.connectors.slack.agentPromptBody":
     "Этот новый агент отвечает на всё, что люди отправляют @dani-dex в {workspace}.",
@@ -984,7 +984,7 @@ export const messages = {
   },
   "mobile.server.connectors.discord.connect": "Подключить Discord",
   "mobile.server.connectors.discord.connectFooter":
-    "Discord откроется в браузере. Выберите сервер Discord, затем нажмите «Авторизовать». dani-dex добавляет одного бота с названием dani-dex.",
+    "Discord откроется в браузере. Выберите сервер Discord, затем нажмите «Авторизовать». Dani Dex добавляет одного бота с названием Dani Dex.",
   "mobile.server.connectors.discord.add": "Добавить сервер Discord",
   "mobile.server.connectors.discord.limit": {
     one: "Можно подключить не более {count} сервера Discord.",
@@ -994,16 +994,16 @@ export const messages = {
   },
   "mobile.server.connectors.discord.workspaceTitle": "Сервер Discord",
   "mobile.server.connectors.discord.workspaceDescription":
-    "Упомяните @dani-dex в канале. Ответьте dani-dex, чтобы продолжить.",
+    "Упомяните @dani-dex в канале. Ответьте Dani Dex, чтобы продолжить.",
   "mobile.server.connectors.discord.missingScopes":
-    "У dani-dex нет этих разрешений в Discord: {scopes}. Отключите сервер Discord и подключите его снова.",
-  "mobile.server.connectors.discord.retryAt": "Discord попросил dani-dex подождать. Следующая попытка в {time}.",
+    "У Dani Dex нет этих разрешений в Discord: {scopes}. Отключите сервер Discord и подключите его снова.",
+  "mobile.server.connectors.discord.retryAt": "Discord попросил Dani Dex подождать. Следующая попытка в {time}.",
   "mobile.server.connectors.discord.helpInvalidToken":
-    "Discord больше не принимает dani-dex на этом сервере Discord. Возможно, приложение удалили. Подключите сервер Discord заново.",
+    "Discord больше не принимает Dani Dex на этом сервере Discord. Возможно, приложение удалили. Подключите сервер Discord заново.",
   "mobile.server.connectors.discord.helpSecretStorage":
-    "dani-dex не может прочитать сохранённые токены на {host}. Отключите сервер Discord и подключите его снова.",
+    "Dani Dex не может прочитать сохранённые токены на {host}. Отключите сервер Discord и подключите его снова.",
   "mobile.server.connectors.discord.helpRelay":
-    "dani-dex на {host} не может получать события Discord. На {host} войдите в аккаунт, задайте серверу имя в настройках сервера и не закрывайте dani-dex.",
+    "Dani Dex на {host} не может получать события Discord. На {host} войдите в аккаунт, задайте серверу имя в настройках сервера и не закрывайте Dani Dex.",
   "mobile.server.connectors.discord.helpNotLinked":
     "Этот сервер Discord не связан с {host}. Нажмите «Переподключить», чтобы связать его.",
   "mobile.server.connectors.discord.orchestratorTitle": "Оркестратор Discord",
@@ -1012,19 +1012,19 @@ export const messages = {
   "mobile.server.connectors.discord.orchestratorNone":
     "Добавьте Оркестратора Discord, иначе Discord не получит ответа.",
   "mobile.server.connectors.discord.addAgent": "Добавить Оркестратора Discord",
-  "mobile.server.connectors.discord.note": "dani-dex видит каналы, доступные его роли.",
+  "mobile.server.connectors.discord.note": "Dani Dex видит каналы, доступные его роли.",
   "mobile.server.connectors.discord.disconnectTitle": "Отключить {workspace}?",
   "mobile.server.connectors.discord.disconnectBody":
-    "dani-dex перестанет отвечать в {workspace} и удалит подключение к Discord с {host}.",
-  "mobile.server.connectors.discord.disconnectKept": "Диалоги и Оркестратор Discord останутся в dani-dex.",
-  "mobile.server.connectors.discord.disconnectDeleted": "Оркестратор Discord и его диалоги будут удалены из dani-dex.",
+    "Dani Dex перестанет отвечать в {workspace} и удалит подключение к Discord с {host}.",
+  "mobile.server.connectors.discord.disconnectKept": "Диалоги и Оркестратор Discord останутся в Dani Dex.",
+  "mobile.server.connectors.discord.disconnectDeleted": "Оркестратор Discord и его диалоги будут удалены из Dani Dex.",
   "mobile.server.connectors.discord.agentPromptTitle": "Добавить Оркестратора Discord?",
   "mobile.server.connectors.discord.agentPromptBody":
     "Этот новый агент отвечает на всё, что люди отправляют @dani-dex в {workspace}.",
   "mobile.server.connectors.discord.installFailed": "Discord не завершил авторизацию. Повторите попытку.",
   "mobile.server.connectors.telegram.title": "Telegram",
   "mobile.server.connectors.telegram.description":
-    "Добавьте бота dani-dex в группу Telegram или откройте с ним личный чат. Оркестратор Telegram спрашивает нужного агента и отвечает.",
+    "Добавьте бота Dani Dex в группу Telegram или откройте с ним личный чат. Оркестратор Telegram спрашивает нужного агента и отвечает.",
   "mobile.server.connectors.telegram.attention": {
     one: "{count} чат требует внимания",
     few: "{count} чата требуют внимания",
@@ -1036,14 +1036,14 @@ export const messages = {
   "mobile.server.connectors.telegram.groupDescription": "Люди упоминают бота или отвечают на его сообщения.",
   "mobile.server.connectors.telegram.directDescription": "Каждое сообщение в этом чате получает Оркестратор Telegram.",
   "mobile.server.connectors.telegram.helpRemoved":
-    "Бота dani-dex больше нет в этом чате. Отключите чат, затем снова добавьте бота.",
+    "Бота Dani Dex больше нет в этом чате. Отключите чат, затем снова добавьте бота.",
   "mobile.server.connectors.telegram.helpRelay":
-    "dani-dex на {host} не может получать сообщения Telegram. На {host} войдите в аккаунт, задайте серверу имя в настройках сервера и не закрывайте dani-dex.",
+    "Dani Dex на {host} не может получать сообщения Telegram. На {host} войдите в аккаунт, задайте серверу имя в настройках сервера и не закрывайте Dani Dex.",
   "mobile.server.connectors.telegram.helpError":
-    "dani-dex не может связаться с этим чатом. Подключите его заново или отключите чат.",
+    "Dani Dex не может связаться с этим чатом. Подключите его заново или отключите чат.",
   "mobile.server.connectors.telegram.helpNotLinked":
     "Этот чат не связан с {host}. Нажмите «Переподключить», чтобы связать его.",
-  "mobile.server.connectors.telegram.retryAt": "Telegram попросил dani-dex подождать. Следующая попытка в {time}.",
+  "mobile.server.connectors.telegram.retryAt": "Telegram попросил Dani Dex подождать. Следующая попытка в {time}.",
   "mobile.server.connectors.telegram.linkTitle": "Привязать чат",
   "mobile.server.connectors.telegram.linkAnother": "Привязать ещё один чат",
   "mobile.server.connectors.telegram.linkFooter":
@@ -1058,16 +1058,16 @@ export const messages = {
   "mobile.server.connectors.telegram.openDirectChat": "Открыть личный чат",
   "mobile.server.connectors.telegram.orchestratorTitle": "Оркестратор Telegram",
   "mobile.server.connectors.telegram.orchestratorDescription":
-    "Этот агент получает сообщения для dani-dex из всех ваших чатов Telegram. Короткие он обрабатывает сам, остальную работу передаёт нужному агенту и публикует ответ в чате.",
+    "Этот агент получает сообщения для Dani Dex из всех ваших чатов Telegram. Короткие он обрабатывает сам, остальную работу передаёт нужному агенту и публикует ответ в чате.",
   "mobile.server.connectors.telegram.orchestratorNone":
     "Добавьте Оркестратора Telegram, иначе Telegram не получит ответа.",
   "mobile.server.connectors.telegram.addAgent": "Добавить Оркестратора Telegram",
   "mobile.server.connectors.telegram.disconnectTitle": "Отключить {chat}?",
   "mobile.server.connectors.telegram.disconnectBody":
-    "Бот dani-dex покинет {chat}, и dani-dex перестанет там отвечать.",
-  "mobile.server.connectors.telegram.disconnectKept": "Диалоги и Оркестратор Telegram останутся в dani-dex.",
+    "Бот Dani Dex покинет {chat}, и Dani Dex перестанет там отвечать.",
+  "mobile.server.connectors.telegram.disconnectKept": "Диалоги и Оркестратор Telegram останутся в Dani Dex.",
   "mobile.server.connectors.telegram.disconnectDeleted":
-    "Это последний чат, поэтому Оркестратор Telegram и его диалоги будут удалены из dani-dex.",
+    "Это последний чат, поэтому Оркестратор Telegram и его диалоги будут удалены из Dani Dex.",
   "mobile.server.connectors.whatsapp.title": "WhatsApp",
   "mobile.server.connectors.whatsapp.description":
     "Привяжите номер WhatsApp к этому серверу. Оркестратор WhatsApp спрашивает нужного агента и отвечает.",
@@ -1080,29 +1080,29 @@ export const messages = {
   "mobile.server.connectors.whatsapp.numbersTitle": "Номера",
   "mobile.server.connectors.whatsapp.linkNumber": "Привязать номер",
   "mobile.server.connectors.whatsapp.ownNumberNote":
-    "dani-dex получает сообщения из вашего чата «Сообщение себе» и от людей, которым вы разрешили писать.",
+    "Dani Dex получает сообщения из вашего чата «Сообщение себе» и от людей, которым вы разрешили писать.",
   "mobile.server.connectors.whatsapp.dedicatedNote":
-    "dani-dex получает сообщения из вашего чата «Сообщение себе» и от людей, которым вы разрешили писать. Остальные получают код, который нужно передать вам.",
+    "Dani Dex получает сообщения из вашего чата «Сообщение себе» и от людей, которым вы разрешили писать. Остальные получают код, который нужно передать вам.",
   "mobile.server.connectors.whatsapp.helpLoggedOut":
     "WhatsApp удалил этот сервер из связанных устройств. Привяжите номер заново.",
   "mobile.server.connectors.whatsapp.helpError":
-    "dani-dex не может связаться с WhatsApp на этом номере. Переподключите или отключите номер.",
+    "Dani Dex не может связаться с WhatsApp на этом номере. Переподключите или отключите номер.",
   "mobile.server.connectors.whatsapp.helpKeysUnreadable":
-    "dani-dex не может прочитать сохранённые ключи этого номера. Привяжите номер заново.",
-  "mobile.server.connectors.whatsapp.retryAt": "WhatsApp попросил dani-dex подождать. Следующая попытка в {time}.",
+    "Dani Dex не может прочитать сохранённые ключи этого номера. Привяжите номер заново.",
+  "mobile.server.connectors.whatsapp.retryAt": "WhatsApp попросил Dani Dex подождать. Следующая попытка в {time}.",
   "mobile.server.connectors.whatsapp.linkAgain": "Привязать заново",
   "mobile.server.connectors.whatsapp.ownNumber": "Личный номер",
   "mobile.server.connectors.whatsapp.ownNumberDescription":
-    "Писать могут только вы в чате «Сообщение себе» и люди, которым вы разрешили. Другие люди не получают ответа. Если выключено, dani-dex отвечает незнакомым людям кодом.",
+    "Писать могут только вы в чате «Сообщение себе» и люди, которым вы разрешили. Другие люди не получают ответа. Если выключено, Dani Dex отвечает незнакомым людям кодом.",
   "mobile.server.connectors.whatsapp.workingMessage": "Сообщение «Уже работаю…»",
   "mobile.server.connectors.whatsapp.workingMessageDescription":
-    "dani-dex отправляет его, пока агент работает, а затем заменяет ответом. Запрос, который ждёт предыдущий, тоже получает сообщение об ожидании. На личном номере эти сообщения получает только чат «Сообщение себе». Выключите, чтобы отправлять только ответ.",
+    "Dani Dex отправляет его, пока агент работает, а затем заменяет ответом. Запрос, который ждёт предыдущий, тоже получает сообщение об ожидании. На личном номере эти сообщения получает только чат «Сообщение себе». Выключите, чтобы отправлять только ответ.",
   "mobile.server.connectors.whatsapp.statusReactions": "Реакции статуса",
   "mobile.server.connectors.whatsapp.statusReactionsDescription":
-    "dani-dex ставит 👀, когда приходит сообщение, и ✅, когда ответ готов. Выключите, чтобы не отправлять реакции.",
+    "Dani Dex ставит 👀, когда приходит сообщение, и ✅, когда ответ готов. Выключите, чтобы не отправлять реакции.",
   "mobile.server.connectors.whatsapp.orchestratorTitle": "Оркестратор WhatsApp",
   "mobile.server.connectors.whatsapp.orchestratorDescription":
-    "Этот агент получает сообщения для dani-dex со всех ваших привязанных номеров. Короткие он обрабатывает сам, остальную работу передаёт нужному агенту и отвечает в WhatsApp.",
+    "Этот агент получает сообщения для Dani Dex со всех ваших привязанных номеров. Короткие он обрабатывает сам, остальную работу передаёт нужному агенту и отвечает в WhatsApp.",
   "mobile.server.connectors.whatsapp.orchestratorNone":
     "Добавьте Оркестратора WhatsApp, иначе WhatsApp не получит ответа.",
   "mobile.server.connectors.whatsapp.addAgent": "Добавьте Оркестратора WhatsApp",
@@ -1112,14 +1112,14 @@ export const messages = {
   "mobile.server.connectors.whatsapp.linkDescription":
     "Выберите номер, затем привяжите этот сервер в WhatsApp на телефоне.",
   "mobile.server.connectors.whatsapp.codeOnly":
-    "На телефоне привяжите номер кодом привязки. Чтобы сканировать QR-код, используйте dani-dex на компьютере.",
+    "На телефоне привяжите номер кодом привязки. Чтобы сканировать QR-код, используйте Dani Dex на компьютере.",
   "mobile.server.connectors.whatsapp.kindLabel": "Номер",
   "mobile.server.connectors.whatsapp.kindPersonal": "Мой личный номер",
   "mobile.server.connectors.whatsapp.kindPersonalDescription":
-    "dani-dex отвечает только в вашем чате «Сообщение себе» и людям, которым вы разрешили. Другие люди не получают ответа.",
-  "mobile.server.connectors.whatsapp.kindDedicated": "Номер только для dani-dex",
+    "Dani Dex отвечает только в вашем чате «Сообщение себе» и людям, которым вы разрешили. Другие люди не получают ответа.",
+  "mobile.server.connectors.whatsapp.kindDedicated": "Номер только для Dani Dex",
   "mobile.server.connectors.whatsapp.kindDedicatedDescription":
-    "dani-dex отвечает с этого номера каждому незнакомому человеку кодом, который нужно передать вам. Вы одобряете их здесь.",
+    "Dani Dex отвечает с этого номера каждому незнакомому человеку кодом, который нужно передать вам. Вы одобряете их здесь.",
   "mobile.server.connectors.whatsapp.phoneLabel": "Номер телефона",
   "mobile.server.connectors.whatsapp.phoneDescription": "С кодом страны, например +44 7700 900123.",
   "mobile.server.connectors.whatsapp.phoneInvalid": "Введите номер телефона с кодом страны.",
@@ -1139,20 +1139,20 @@ export const messages = {
   "mobile.server.connectors.whatsapp.failedBusy":
     "Уже идёт другая привязка. Дождитесь её завершения и повторите попытку.",
   "mobile.server.connectors.whatsapp.failedUnavailable":
-    "dani-dex не может связаться с WhatsApp. Проверьте подключение к интернету.",
+    "Dani Dex не может связаться с WhatsApp. Проверьте подключение к интернету.",
   "mobile.server.connectors.whatsapp.tryAgain": "Повторить",
   "mobile.server.connectors.whatsapp.agentStepDescription":
-    "Этот новый агент отвечает на сообщения для dani-dex на {number} и на каждом номере, который вы привяжете позже.",
-  "mobile.server.connectors.whatsapp.doneTitle": "dani-dex привязан к {number}",
+    "Этот новый агент отвечает на сообщения для Dani Dex на {number} и на каждом номере, который вы привяжете позже.",
+  "mobile.server.connectors.whatsapp.doneTitle": "Dani Dex привязан к {number}",
   "mobile.server.connectors.whatsapp.done": "Готово",
   "mobile.server.connectors.whatsapp.disconnectTitle": "Отключить {number}?",
   "mobile.server.connectors.whatsapp.disconnectBody":
-    "dani-dex выйдет из WhatsApp на {number}. Если dani-dex был выключен, также удалите устройство в WhatsApp > Связанные устройства.",
+    "Dani Dex выйдет из WhatsApp на {number}. Если Dani Dex был выключен, также удалите устройство в WhatsApp > Связанные устройства.",
   "mobile.server.connectors.whatsapp.disconnectEffect":
     "Люди больше не смогут обращаться к вашим агентам через {number}.",
-  "mobile.server.connectors.whatsapp.removeEffectKept": "Диалоги и Оркестратор WhatsApp останутся в dani-dex.",
+  "mobile.server.connectors.whatsapp.removeEffectKept": "Диалоги и Оркестратор WhatsApp останутся в Dani Dex.",
   "mobile.server.connectors.whatsapp.removeEffectDeleted":
-    "Это последний номер, поэтому Оркестратор WhatsApp и его диалоги будут удалены из dani-dex.",
+    "Это последний номер, поэтому Оркестратор WhatsApp и его диалоги будут удалены из Dani Dex.",
   "mobile.server.connectors.whatsapp.keep": "Оставить привязанным",
   "mobile.server.connectors.whatsapp.sendersTitle": "Кто может писать на {number}",
   "mobile.server.connectors.whatsapp.sendersDescription": "Эти контакты и группы могут поручать работу вашим агентам.",
@@ -1164,7 +1164,7 @@ export const messages = {
   "mobile.server.connectors.whatsapp.makeReadOnly": "Сделать только для чтения",
   "mobile.server.connectors.whatsapp.allowWork": "Разрешить давать задачи",
   "mobile.server.connectors.whatsapp.readOnlyDetail":
-    "Только чтение: агенты могут читать этот чат, а dani-dex никогда в нём не пишет.",
+    "Только чтение: агенты могут читать этот чат, а Dani Dex никогда в нём не пишет.",
   "mobile.server.connectors.whatsapp.addContact": "Добавить контакт",
   "mobile.server.connectors.whatsapp.addGroup": "Добавить группу",
   "mobile.server.connectors.whatsapp.contactTitle": "Добавить контакт",
@@ -1179,7 +1179,7 @@ export const messages = {
     "Участники этой группы могут поручать работу вашим агентам, когда упоминают этот номер или отвечают на его сообщения.",
   "mobile.server.connectors.whatsapp.groupSearch": "Поиск групп",
   "mobile.server.connectors.whatsapp.groupsLoading": "Загрузка групп…",
-  "mobile.server.connectors.whatsapp.groupsLoadFailed": "dani-dex не смог прочитать группы",
+  "mobile.server.connectors.whatsapp.groupsLoadFailed": "Dani Dex не смог прочитать группы",
   "mobile.server.connectors.whatsapp.groupsEmpty": "Этот номер не состоит ни в одной группе.",
   "mobile.server.connectors.whatsapp.groupsNoMatch": "Нет группы с таким названием.",
   "mobile.server.connectors.whatsapp.groupAdded": "Добавлена",
@@ -1208,9 +1208,9 @@ export const messages = {
   "mobile.server.providers.runtimesFailed": "Не удалось получить загрузки этого сервера.",
   "mobile.server.providers.unavailable":
     "Подключитесь к этому серверу как владелец или администратор, чтобы управлять его провайдерами.",
-  "mobile.server.providers.unsupported": "Обновите dani-dex на этом сервере, чтобы управлять здесь его провайдерами.",
+  "mobile.server.providers.unsupported": "Обновите Dani Dex на этом сервере, чтобы управлять здесь его провайдерами.",
   "mobile.server.providers.signInUnsupported": "Этот сервер не может выполнить вход в этого провайдера с телефона.",
-  "mobile.server.providers.actionFailed": "dani-dex не удалось выполнить это действие. Повторите попытку.",
+  "mobile.server.providers.actionFailed": "Dani Dex не удалось выполнить это действие. Повторите попытку.",
   "mobile.server.providers.openFailed": "Не удалось открыть страницу входа.",
   "mobile.server.providers.copyFailed": "Не удалось скопировать код.",
   "mobile.server.providers.statusLabel": "Состояние",
@@ -1219,10 +1219,10 @@ export const messages = {
   "mobile.server.providers.connect": "Подключить",
   "mobile.server.providers.reconnect": "Переподключить",
   "mobile.server.providers.connectHint":
-    "Сервер начинает вход. Затем dani-dex показывает шаги, и вы завершаете их на этом телефоне.",
+    "Сервер начинает вход. Затем Dani Dex показывает шаги, и вы завершаете их на этом телефоне.",
   "mobile.server.providers.relayHint":
-    "dani-dex открывает страницу входа провайдера на этом телефоне. Если нужно скопировать что-то обратно, dani-dex сначала показывает шаги.",
-  "mobile.server.providers.connectOnComputer": "Подключите этого провайдера в dani-dex на компьютере.",
+    "Dani Dex открывает страницу входа провайдера на этом телефоне. Если нужно скопировать что-то обратно, Dani Dex сначала показывает шаги.",
+  "mobile.server.providers.connectOnComputer": "Подключите этого провайдера в Dani Dex на компьютере.",
   "mobile.server.providers.signInTo": "Вход в {name}",
   "mobile.server.providers.starting": "Запуск входа на сервере…",
   "mobile.server.providers.openPage": "Открыть страницу входа",
@@ -1233,15 +1233,15 @@ export const messages = {
     "В ChatGPT на компьютере откройте настройки безопасности и включите вход по коду устройства для Codex. Для рабочего аккаунта его включает администратор рабочего пространства.",
   "mobile.server.providers.codeStepCopy": "Скопируйте код.",
   "mobile.server.providers.codeStepEnter": "Откройте страницу входа и введите код.",
-  "mobile.server.providers.codeStepReturn": "Вернитесь в dani-dex. Вход завершится сам.",
+  "mobile.server.providers.codeStepReturn": "Вернитесь в Dani Dex. Вход завершится сам.",
   "mobile.server.providers.pasteStepSignIn": "Откройте страницу входа и войдите.",
   "mobile.server.providers.pasteStepCopy": "Скопируйте код, который показывает страница.",
-  "mobile.server.providers.pasteStepReturn": "Вернитесь в dani-dex и вставьте код ниже.",
+  "mobile.server.providers.pasteStepReturn": "Вернитесь в Dani Dex и вставьте код ниже.",
   "mobile.server.providers.relayStepSignIn": "Откройте страницу входа и войдите.",
   "mobile.server.providers.relayStepBlank": "Последняя страница не загрузится. Так и должно быть.",
   "mobile.server.providers.relayStepCopy": "Нажмите на адресную строку и скопируйте весь адрес.",
-  "mobile.server.providers.relayStepReturn": "Вернитесь в dani-dex и вставьте адрес ниже.",
-  "mobile.server.providers.linkHint": "Войдите на странице. dani-dex продолжит сам.",
+  "mobile.server.providers.relayStepReturn": "Вернитесь в Dani Dex и вставьте адрес ниже.",
+  "mobile.server.providers.linkHint": "Войдите на странице. Dani Dex продолжит сам.",
   "mobile.server.providers.relayWaiting": "Ожидание страницы входа от сервера…",
   "mobile.server.providers.code": "Код со страницы",
   "mobile.server.providers.codePlaceholder": "Вставьте код сюда",
@@ -1311,7 +1311,7 @@ export const messages = {
   "mobile.server.providers.accountsPooledHint":
     "Агенты используют эти аккаунты вместе. Новый аккаунт входит на своей странице на этом телефоне.",
   "mobile.server.providers.accountsPooledOnComputer":
-    "Агенты используют эти аккаунты вместе. Добавьте аккаунт в dani-dex на компьютере.",
+    "Агенты используют эти аккаунты вместе. Добавьте аккаунт в Dani Dex на компьютере.",
   "mobile.server.providers.inUse": "Используется",
   "mobile.server.providers.notInPool": "Вне пула",
   "mobile.server.providers.leaveOutOfPool": "Исключить из пула",
@@ -1369,7 +1369,7 @@ export const messages = {
   "mobile.server.providers.disconnect": "Отключить",
   "mobile.server.providers.disconnectTitle": "Отключить {name}?",
   "mobile.server.providers.disconnectBody":
-    "dani-dex выходит из {provider} на сервере. Агенты ждут, пока вы снова не подключите {provider}.",
+    "Dani Dex выходит из {provider} на сервере. Агенты ждут, пока вы снова не подключите {provider}.",
   "mobile.server.providers.resetUsage": "Сбросить использование",
   "mobile.server.providers.resettingUsage": "Сброс…",
   "mobile.server.providers.resetUsageTitle": "Сбросить использование {name}?",
@@ -1387,7 +1387,7 @@ export const messages = {
   "mobile.server.providers.sectionRuntime": "Среда выполнения",
   "mobile.server.providers.updateTo": "Обновить до {version}",
   "mobile.server.providers.versionInstalledByUser": "{version} · установлена вами",
-  "mobile.server.providers.versionDownloaded": "{version} · загружена dani-dex",
+  "mobile.server.providers.versionDownloaded": "{version} · загружена Dani Dex",
   "mobile.server.providers.keyFree": "Бесплатно",
   "mobile.server.providers.keyOptional": "Необязательно. Ключ добавляет платные модели.",
   "mobile.server.providers.geminiKeyInUse":
@@ -1411,18 +1411,18 @@ export const messages = {
   "mobile.server.providers.defaultForNew": "По умолчанию для новых агентов",
   "mobile.server.providers.startsWith": "Новые агенты запускаются с {name}.",
   "mobile.server.providers.connectFirst": "Сначала подключите {name}.",
-  "mobile.server.mcp.unsupported": "Обновите dani-dex на этом сервере, чтобы управлять его серверами MCP здесь.",
+  "mobile.server.mcp.unsupported": "Обновите Dani Dex на этом сервере, чтобы управлять его серверами MCP здесь.",
   "mobile.server.mcp.unavailable":
     "Подключитесь к этому серверу как владелец или администратор, чтобы управлять его серверами MCP.",
   "mobile.server.mcp.accessUnsupported":
-    "Обновите dani-dex на этом сервере, чтобы выбирать, кто получает его серверы MCP.",
+    "Обновите Dani Dex на этом сервере, чтобы выбирать, кто получает его серверы MCP.",
   "mobile.server.mcp.loading": "Загрузка серверов MCP…",
   "mobile.server.mcp.gone": "Этого сервера MCP больше нет на этом сервере.",
   "mobile.server.mcp.addTitle": "Добавить сервер MCP",
   "mobile.server.mcp.addConfirm": "Добавить",
   "mobile.server.mcp.name": "Название",
   "mobile.server.mcp.namePlaceholder": "Название сервера MCP",
-  "mobile.server.mcp.nameReserved": "dani-dex уже использует название {name}.",
+  "mobile.server.mcp.nameReserved": "Dani Dex уже использует название {name}.",
   "mobile.server.mcp.transport": "Транспорт",
   "mobile.server.mcp.stdio": "Команда (STDIO)",
   "mobile.server.mcp.http": "URL (HTTP)",
@@ -1432,12 +1432,12 @@ export const messages = {
   "mobile.server.mcp.command": "Команда",
   "mobile.server.mcp.commandHint": "Только программа. Каждое следующее слово укажите в аргументах.",
   "mobile.server.mcp.arguments": "Аргументы",
-  "mobile.server.mcp.argumentsHint": "dani-dex передаёт программе каждый аргумент как одно слово.",
+  "mobile.server.mcp.argumentsHint": "Dani Dex передаёт программе каждый аргумент как одно слово.",
   "mobile.server.mcp.addArgument": "Добавить аргумент",
   "mobile.server.mcp.argument": "Аргумент {position}",
   "mobile.server.mcp.removeArgument": "Удалить аргумент {position}",
   "mobile.server.mcp.environment": "Переменные окружения",
-  "mobile.server.mcp.environmentHint": "dani-dex передаёт эти переменные серверу MCP при запуске.",
+  "mobile.server.mcp.environmentHint": "Dani Dex передаёт эти переменные серверу MCP при запуске.",
   "mobile.server.mcp.addVariable": "Добавить переменную",
   "mobile.server.mcp.variableKey": "Имя переменной {position}",
   "mobile.server.mcp.variableValue": "Значение переменной {position}",
@@ -1453,7 +1453,7 @@ export const messages = {
   "mobile.server.mcp.url": "URL сервера",
   "mobile.server.mcp.urlInvalid": "Введите адрес http или https.",
   "mobile.server.mcp.headers": "Заголовки",
-  "mobile.server.mcp.headersHint": "dani-dex отправляет эти заголовки с каждым запросом.",
+  "mobile.server.mcp.headersHint": "Dani Dex отправляет эти заголовки с каждым запросом.",
   "mobile.server.mcp.addHeader": "Добавить заголовок",
   "mobile.server.mcp.headerName": "Имя заголовка {position}",
   "mobile.server.mcp.headerValue": "Значение заголовка {position}",
@@ -1475,7 +1475,7 @@ export const messages = {
     other: "Подключено · {count} инструмента",
   },
   "mobile.server.mcp.signInOnComputer":
-    "Этот сервер MCP просит войти. Войдите через dani-dex на компьютере и проверьте снова.",
+    "Этот сервер MCP просит войти. Войдите через Dani Dex на компьютере и проверьте снова.",
   "mobile.server.mcp.signIn": "Войти",
   "mobile.server.mcp.signInHere": "Этот сервер MCP просит войти. Нажмите «Войти», затем проверьте снова.",
   "mobile.server.mcp.signedInDescription": "{server} выполнил вход на этот сервер MCP.",
@@ -1543,8 +1543,8 @@ export const messages = {
   "mobile.server.settings.updates": "Обновления",
   "mobile.server.settings.updateAvailable": "Доступно обновление",
   "mobile.server.route.updates": "Обновления",
-  "mobile.server.update.hostTitle": "dani-dex · {name}",
-  "mobile.server.update.version": "dani-dex {version}",
+  "mobile.server.update.hostTitle": "Dani Dex · {name}",
+  "mobile.server.update.version": "Dani Dex {version}",
   "mobile.server.update.status.idle": "Проверьте обновления, чтобы найти последний релиз.",
   "mobile.server.update.status.checking": "Проверка обновлений…",
   "mobile.server.update.status.available": "Доступна версия {version}.",
@@ -1552,28 +1552,28 @@ export const messages = {
   "mobile.server.update.status.downloadingUnknown": "Скачивание {version}…",
   "mobile.server.update.status.ready": "Версия {version} скачана.",
   "mobile.server.update.status.installing": "{name} перезапускается, чтобы установить обновление.",
-  "mobile.server.update.status.upToDate": "На {name} установлена последняя версия dani-dex.",
+  "mobile.server.update.status.upToDate": "На {name} установлена последняя версия Dani Dex.",
   "mobile.server.update.status.checkFailed": "{name} не удалось проверить обновления. Повторите попытку.",
   "mobile.server.update.status.downloadFailed": "{name} не удалось скачать обновление. Повторите попытку.",
   "mobile.server.update.status.installFailed":
-    "{name} не удалось установить обновление. Убедитесь, что другие пользователи этого компьютера не запускают dani-dex, и повторите попытку.",
+    "{name} не удалось установить обновление. Убедитесь, что другие пользователи этого компьютера не запускают Dani Dex, и повторите попытку.",
   "mobile.server.update.releaseCheckFailed":
     "{name} не удалось прочитать ленту релизов. Проверьте сетевое подключение хоста и повторите попытку.",
   "mobile.server.update.releaseUnavailable":
     "Для этой сборки проверка релизов недоступна. Попросите администратора хоста проверить совместимый релиз.",
   "mobile.server.update.externalTitle": "Установкой управляет хост",
   "mobile.server.update.path.hostManager":
-    "dani-dex Host Manager ставит обновления, когда все пользователи свободны. Если обновление не начинается, попросите администратора проверить статус Host Manager.",
+    "Dani Dex Host Manager ставит обновления, когда все пользователи свободны. Если обновление не начинается, попросите администратора проверить статус Host Manager.",
   "mobile.server.update.path.hosted":
     "Облачный сервис скачивает обновления в фоне. Скачанное обновление ставится при следующем запуске сервера. Дождитесь окончания текущей работы, прежде чем остановить и снова запустить сервер. Если версия не меняется, свяжитесь с администратором хоста.",
   "mobile.server.update.path.system":
-    "На хосте выполните sudo dani-dex update, чтобы поставить последний релиз. Команда останавливает dani-dex, поэтому сначала дождитесь окончания текущей работы. Автоматически скачанные обновления ставятся при следующей загрузке.",
+    "На хосте выполните sudo Dani Dex update, чтобы поставить последний релиз. Команда останавливает Dani Dex, поэтому сначала дождитесь окончания текущей работы. Автоматически скачанные обновления ставятся при следующей загрузке.",
   "mobile.server.update.path.container":
-    "На Docker-хосте скачайте новый образ dani-dex и пересоздайте контейнер с теми же томами данных. Сначала дождитесь окончания текущей работы. Сохраните существующие тома, чтобы не потерять данные.",
+    "На Docker-хосте скачайте новый образ Dani Dex и пересоздайте контейнер с теми же томами данных. Сначала дождитесь окончания текущей работы. Сохраните существующие тома, чтобы не потерять данные.",
   "mobile.server.update.path.manual":
-    "Эта установка не может обновить себя сама. Попросите администратора хоста поставить совместимый релиз с github.com/Dan-Labs-Agi/dani-dex/releases. Сохраните существующие данные dani-dex.",
+    "Эта установка не может обновить себя сама. Попросите администратора хоста поставить совместимый релиз с github.com/Dan-Labs-Agi/dani-dex/releases. Сохраните существующие данные Dani Dex.",
   "mobile.server.update.path.unavailable":
-    "Это сборка для разработки. Чтобы проверять обновления, используйте установленный релиз dani-dex.",
+    "Это сборка для разработки. Чтобы проверять обновления, используйте установленный релиз Dani Dex.",
   "mobile.server.update.check": "Проверить обновления",
   "mobile.server.update.start": "Обновить при простое",
   "mobile.server.update.restartNow": "Перезапустить сейчас",
@@ -1584,27 +1584,27 @@ export const messages = {
   "mobile.server.update.automatic": "{name} устанавливает обновления автоматически.",
   "mobile.server.update.autoDownloadTitle": "Скачивать обновления автоматически",
   "mobile.server.update.autoDownloadDescription":
-    "{name} скачивает каждую новую версию dani-dex, как только она выходит.",
+    "{name} скачивает каждую новую версию Dani Dex, как только она выходит.",
   "mobile.server.update.autoInstallTitle": "Устанавливать обновления автоматически",
   "mobile.server.update.autoInstallDescription":
     "{name} перезапустится со скачанным обновлением, когда его агенты простаивают. Участники ненадолго отключатся и подключатся снова автоматически.",
   "mobile.server.update.waitingFor": "Ожидание: {reasons}.",
   "mobile.server.update.disabledTitle": "Удалённые обновления отключены",
   "mobile.server.update.disabledDescription":
-    "Пользователь {name} отключил обновления от участников сервера. Попросите его обновить dani-dex или открыть на своём компьютере «Настройки» > «Обновления» и включить «Разрешить обновления от участников сервера».",
+    "Пользователь {name} отключил обновления от участников сервера. Попросите его обновить Dani Dex или открыть на своём компьютере «Настройки» > «Обновления» и включить «Разрешить обновления от участников сервера».",
   "mobile.server.update.managedTitle": "Обновлениями управляет Host Manager",
   "mobile.server.update.managedDescription":
-    "dani-dex Host Manager обновляет {name}. Обратитесь к администратору хоста.",
+    "Dani Dex Host Manager обновляет {name}. Обратитесь к администратору хоста.",
   "mobile.server.update.unsupportedTitle": "{name} не может обновляться сам",
   "mobile.server.update.unsupportedDescription":
-    "В этой сборке dani-dex нет средства обновления. Установите новую версию на {name}.",
+    "В этой сборке Dani Dex нет средства обновления. Установите новую версию на {name}.",
   "mobile.server.update.restarting": "Перезапуск…",
   "mobile.server.update.loadFailed": "Не удалось загрузить статус обновления {name}.",
-  "mobile.server.update.dialog.offerTitle": "Обновить {name} до dani-dex {version}",
+  "mobile.server.update.dialog.offerTitle": "Обновить {name} до Dani Dex {version}",
   "mobile.server.update.dialog.offerDescription":
-    "{name} использует dani-dex {current}. Сначала скачивается обновление, затем сервер перезапускается.",
+    "{name} использует Dani Dex {current}. Сначала скачивается обновление, затем сервер перезапускается.",
   "mobile.server.update.dialog.offerReadyDescription":
-    "{name} использует dani-dex {current}. Обновление скачано. {name} перезапустится, чтобы установить его.",
+    "{name} использует Dani Dex {current}. Обновление скачано. {name} перезапустится, чтобы установить его.",
   "mobile.server.update.dialog.waitIdleDescription":
     "Перезапуск ждёт завершения ходов агентов и запусков регулярных задач.",
   "mobile.server.update.dialog.updateNow": "Обновить сейчас",
@@ -1620,10 +1620,10 @@ export const messages = {
   "mobile.server.update.reason.fileTransfer": "передача файла",
   "mobile.server.update.reason.browserControl": "управление браузером агентом",
   "mobile.server.update.reason.updateOperation": "другой шаг обновления",
-  "mobile.server.update.reason.initialization": "запуск dani-dex",
+  "mobile.server.update.reason.initialization": "запуск Dani Dex",
   "mobile.server.update.reason.other": "другая работа",
   "mobile.server.update.actionFailed": "Не удалось выполнить действие с сервером.",
-  "mobile.server.update.unavailable": "Подключитесь к этому серверу, чтобы увидеть его обновления dani-dex.",
+  "mobile.server.update.unavailable": "Подключитесь к этому серверу, чтобы увидеть его обновления Dani Dex.",
   "mobile.server.update.loading": "Загрузка обновлений…",
   "mobile.server.route.sites": "Сайты",
   "mobile.server.settings.sites": "Сайты",
@@ -1652,13 +1652,13 @@ export const messages = {
   "mobile.server.sites.deleteDescription": "Этот адрес сразу начнёт возвращать 410 Gone.",
   "mobile.server.sites.deleteFailed": "Не удалось удалить сайт.",
   "mobile.server.sites.openFailed": "Не удалось открыть сайт.",
-  "mobile.server.sites.unsupported": "Обновите dani-dex на этом сервере, чтобы видеть его сайты здесь.",
+  "mobile.server.sites.unsupported": "Обновите Dani Dex на этом сервере, чтобы видеть его сайты здесь.",
   "mobile.server.sites.offline": "Подключитесь к серверу, чтобы увидеть его сайты.",
   "mobile.server.route.roles": "Права доступа",
   "mobile.server.route.role": "Роль",
   "mobile.server.roles.description":
     "Выберите агентов, которыми могут пользоваться участники. Владельцы и администраторы могут пользоваться всеми агентами.",
-  "mobile.server.roles.unsupported": "Обновите dani-dex на этом сервере, чтобы управлять ролями.",
+  "mobile.server.roles.unsupported": "Обновите Dani Dex на этом сервере, чтобы управлять ролями.",
   "mobile.server.roles.unavailable": "Управлять ролями может только владелец или администратор сервера в сети.",
   "mobile.server.roles.loading": "Загрузка ролей…",
   "mobile.server.roles.loadFailed": "Не удалось загрузить роли этого сервера.",
@@ -1708,7 +1708,7 @@ export const messages = {
   "mobile.server.route.audit": "Журнал аудита",
   "mobile.server.audit.description":
     "Изменения участников, ролей и доступа к агентам этого сервера, сначала новые. Хост хранит 500 последних изменений.",
-  "mobile.server.audit.unsupported": "Обновите dani-dex на этом сервере, чтобы увидеть журнал аудита.",
+  "mobile.server.audit.unsupported": "Обновите Dani Dex на этом сервере, чтобы увидеть журнал аудита.",
   "mobile.server.audit.unavailable": "Журнал аудита видит только владелец или администратор сервера в сети.",
   "mobile.server.audit.loading": "Загрузка изменений…",
   "mobile.server.audit.loadFailed": "Не удалось загрузить журнал аудита этого сервера.",
@@ -1735,7 +1735,7 @@ export const messages = {
   "mobile.server.audit.agentLevel": "{agent} для {role}: {change}",
   "mobile.server.settings.importAgents": "Импорт агентов",
   "mobile.server.route.import": "Импорт агентов",
-  "mobile.server.import.unsupported": "Обновите dani-dex на этом сервере, чтобы импортировать агентов отсюда.",
+  "mobile.server.import.unsupported": "Обновите Dani Dex на этом сервере, чтобы импортировать агентов отсюда.",
   "mobile.server.import.unavailable": "Подключитесь к этому серверу, чтобы импортировать агентов.",
   "mobile.server.import.count.agent": {
     one: "{count} агент",
@@ -1775,10 +1775,10 @@ export const messages = {
   },
   "mobile.server.import.sourceTitle": "Где сейчас ваши агенты?",
   "mobile.server.import.sourceLede":
-    "dani-dex скопирует их на этот сервер. Вы увидите каждый элемент, прежде чем что-либо изменится.",
+    "Dani Dex скопирует их на этот сервер. Вы увидите каждый элемент, прежде чем что-либо изменится.",
   "mobile.server.import.hermesNote": "Экспортируйте файл .zip из Hermes.",
   "mobile.server.import.grokNote": "В облаке. Агент экспорта там создаст файл .zip.",
-  "mobile.server.import.transfer": "Другой сервер dani-dex",
+  "mobile.server.import.transfer": "Другой сервер Dani Dex",
   "mobile.server.import.transferNote": "Используйте «Перенос», чтобы перенести агентов и настройки вместе.",
   "mobile.server.import.grokLede":
     "Агент экспорта в Grok Bot упаковывает имена, инструкции, аватары, навыки, регулярные задачи, записи памяти и выбранные вами файлы в один файл .zip.",
@@ -1840,7 +1840,7 @@ export const messages = {
   "mobile.server.route.transferExport": "Экспорт",
   "mobile.server.route.transferImport": "Импорт",
   "mobile.server.route.transferCopy": "Копировать на другой сервер",
-  "mobile.server.transfer.unsupported": "Обновите dani-dex на этом сервере, чтобы выполнить перенос отсюда.",
+  "mobile.server.transfer.unsupported": "Обновите Dani Dex на этом сервере, чтобы выполнить перенос отсюда.",
   "mobile.server.transfer.unavailable":
     "Подключитесь к этому серверу как владелец или администратор, чтобы выполнить перенос.",
   "mobile.server.transfer.title": "Перенос сервера на другой компьютер",
@@ -1884,8 +1884,8 @@ export const messages = {
   "mobile.server.transfer.reading": "Чтение файла…",
   "mobile.server.transfer.sending": "Отправка файла… {percent}%",
   "mobile.server.transfer.openFailed": "Не удалось открыть файл.",
-  "mobile.server.transfer.source": "dani-dex {version} · экспорт {date}",
-  "mobile.server.transfer.sourceNoDate": "dani-dex {version}",
+  "mobile.server.transfer.source": "Dani Dex {version} · экспорт {date}",
+  "mobile.server.transfer.sourceNoDate": "Dani Dex {version}",
   "mobile.server.transfer.importWarnings": "Перед началом импорта",
   "mobile.server.transfer.importAgents": "Агенты в файле",
   "mobile.server.transfer.nameExists": "Имя уже занято",
@@ -1944,7 +1944,7 @@ export const messages = {
     "Подключитесь к другому серверу как владелец или администратор, чтобы скопировать на него агентов.",
   "mobile.server.route.ownerTransfer": "Передать владение",
   "mobile.server.ownerTransfer.unavailable": "Подключитесь к этому серверу как владелец, чтобы передать владение.",
-  "mobile.server.ownerTransfer.hosted": "Этот сервер размещает dani-dex, поэтому его владелец не может смениться.",
+  "mobile.server.ownerTransfer.hosted": "Этот сервер размещает Dani Dex, поэтому его владелец не может смениться.",
   "mobile.server.ownerTransfer.lede":
     "Новый владелец получит письмо и должен принять запрос, войдя с этим адресом. После этого вы будете удалены с сервера.",
   "mobile.server.ownerTransfer.email": "Email нового владельца",
@@ -1970,7 +1970,7 @@ export const messages = {
   "mobile.server.ownerTransfer.cancelFailed": "Передача не отменена.",
   "mobile.server.ownerTransfer.incomingTitle": "Стать владельцем {server}?",
   "mobile.server.ownerTransfer.incomingBody":
-    "{name} хочет сделать вас владельцем {server}. Вы получите полный контроль над сервером, а его агенты, чаты, регулярные задачи и сохранённые входы останутся на нём. {name} теряет доступ. Любой, кто ещё может войти на компьютер, где работает сервер, может пользоваться вашим аккаунтом dani-dex. Смените на нём пароли и SSH-ключи.",
+    "{name} хочет сделать вас владельцем {server}. Вы получите полный контроль над сервером, а его агенты, чаты, регулярные задачи и сохранённые входы останутся на нём. {name} теряет доступ. Любой, кто ещё может войти на компьютер, где работает сервер, может пользоваться вашим аккаунтом Dani Dex. Смените на нём пароли и SSH-ключи.",
   "mobile.server.ownerTransfer.accept": "Принять",
   "mobile.server.ownerTransfer.decline": "Отклонить",
   "mobile.server.ownerTransfer.accepted": "Теперь вы владелец {server}.",

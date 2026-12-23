@@ -2747,7 +2747,14 @@ export class ChannelService {
         continue;
       const task = taskOf(assignment.taskId);
       const result = existing(channelResultId(assignment));
-      if (result?.message.text === message.text && original?.message.status !== "streaming") continue;
+      if (
+        result &&
+        original?.message.status !== "streaming" &&
+        withoutSpaces(result.message.text) === withoutSpaces(message.text)
+      ) {
+        if (!original || original.sequence > result.sequence) continue;
+        message = { ...message, itemType: "commentary" };
+      }
       const end =
         result?.message.turnId === message.turnId
           ? result
@@ -4015,6 +4022,10 @@ function channelNote(
   return read?.(message.turnId, message.id) ?? null;
 }
 
+const withoutSpaces = (text: string): string => text.replace(/\s+/gu, "");
+
+const LINE_LABEL = /\n\s*(?:[-*]\s+)?(?:\*\*|__)?\p{Lu}[^\n:*_ ]{0,30}(?:\*\*|__)?:(?:\*\*|__)?\s+\S/u;
+
 function withoutOwnNameLabel(text: string, name: string, streaming = false): string {
   const own = name.trim().toLocaleLowerCase();
   const match = /^\s*(?:\*\*|__)?([^\n:*_]{1,80}?)\s*(?:\*\*|__)?\s*:\s*(?:\*\*|__)?\s*/u.exec(text);
@@ -4023,6 +4034,7 @@ function withoutOwnNameLabel(text: string, name: string, streaming = false): str
   const word = label.startsWith(`${own} `) ? label.slice(own.length + 1).trim() : null;
   if (label !== own && !(word && OWN_LABEL_WORDS.has(word))) return text;
   const rest = text.slice(match[0].length);
+  if (LINE_LABEL.test(rest)) return text;
   if (rest.trim()) return rest;
   return streaming ? "" : text;
 }

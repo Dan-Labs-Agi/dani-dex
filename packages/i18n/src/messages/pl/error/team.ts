@@ -209,9 +209,9 @@ export const messages = {
   "error.team.providerUseUnsupported": "To połączenie nie obsługuje włączania i wyłączania dostawców.",
   "error.team.providerUseInvalid": "Ten dostawca nie ma przełącznika włączania.",
   "error.team.mediaApprovalChoiceUnsupported":
-    "Ten serwer nie obsługuje wyboru modelu w zatwierdzeniach multimediów. Zaktualizuj dani-dex na serwerze.",
+    "Ten serwer nie obsługuje wyboru modelu w zatwierdzeniach multimediów. Zaktualizuj Dani Dex na serwerze.",
   "error.team.mediaApprovalChoiceInvalid": "Wybór w zatwierdzeniu multimediów jest nieprawidłowy.",
   "error.team.remoteChatContentUnsupported":
-    "To połączenie nie obsługuje ustawienia treści zdalnych. Zaktualizuj dani-dex na serwerze.",
+    "To połączenie nie obsługuje ustawienia treści zdalnych. Zaktualizuj Dani Dex na serwerze.",
   "error.team.remoteChatContentRequired": "Ustawienie treści zdalnych musi być włączone lub wyłączone.",
 } as const satisfies PartialTranslation<typeof source>;

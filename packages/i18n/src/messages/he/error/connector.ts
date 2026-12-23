@@ -8,9 +8,9 @@ export const messages = {
   "error.connector.githubDeviceFlowDisabled": "ה-GitHub App לא מאפשר התחברות מהתקן.",
   "error.connector.githubClientUnknown": "GitHub לא מכיר את ה-Client ID של ה-GitHub App הזה.",
   "error.connector.githubUnexpected": "GitHub שלח תשובה לא צפויה: {detail}",
-  "error.connector.githubUnreachable": "dani-dex לא מצליח להגיע אל GitHub: {detail}",
+  "error.connector.githubUnreachable": "Dani Dex לא מצליח להגיע אל GitHub: {detail}",
   "error.connector.githubOffline":
-    "dani-dex לא מצליח להגיע אל GitHub. יש לבדוק את החיבור לאינטרנט ואת הגדרות ה-DNS של המחשב או השרת שמריץ את dani-dex, ולנסות שוב.",
+    "Dani Dex לא מצליח להגיע אל GitHub. יש לבדוק את החיבור לאינטרנט ואת הגדרות ה-DNS של המחשב או השרת שמריץ את Dani Dex, ולנסות שוב.",
   "error.connector.githubExpired": "החיבור ל-GitHub פג תוקף. יש לחבר את GitHub מחדש.",
   "error.connector.githubFileUnreadable": "קובץ החיבור ל-GitHub אינו קריא.",
   "error.connector.githubFileTooLarge": "קובץ החיבור ל-GitHub גדול מדי.",
@@ -25,7 +25,7 @@ export const messages = {
   "error.connector.linkFileTooLarge": "קובץ החיבור ל-Link גדול מדי.",
   "error.connector.nearSignIn": "יש להתחבר ל-dani-dex כדי להשתמש בארנק הקריפטו.",
   "error.connector.nearServiceUnavailable": "שירות ארנק הקריפטו לא זמין. יש לנסות שוב מאוחר יותר.",
-  "error.connector.nearWalletNotFound": "הארנק הזה לא שייך לחשבון dani-dex הזה או לשרת הזה.",
+  "error.connector.nearWalletNotFound": "הארנק הזה לא שייך לחשבון Dani Dex הזה או לשרת הזה.",
   "error.connector.nearWalletLimit": "יותר מדי ארנקים חדשים היום. יש לנסות שוב מחר.",
   "error.connector.nearProviderBusy": "NEAR Intents לא עונה כרגע. יש לנסות שוב בעוד כמה דקות.",
   "error.connector.nearNoWallet": "לא הוגדר ארנק קריפטו. אפשר להגדיר אותו בהגדרות השרת > כספת > קריפטו.",
@@ -40,7 +40,7 @@ export const messages = {
   "error.connector.nearRecipientInvalid": "{recipient} אינו חשבון NEAR ואינו chain:address.",
   "error.connector.nearRefused": "ה-NEAR Intents Agent API דחה את הבקשה: {detail}",
   "error.connector.nearUnexpected": "ה-NEAR Intents Agent API שלח תשובה לא צפויה: {detail}",
-  "error.connector.nearUnreachable": "dani-dex לא מצליח להגיע אל ה-NEAR Intents Agent API: {detail}",
+  "error.connector.nearUnreachable": "Dani Dex לא מצליח להגיע אל ה-NEAR Intents Agent API: {detail}",
   "error.connector.nearFileUnreadable": "קובץ ארנק הקריפטו אינו קריא.",
   "error.connector.nearFileTooLarge": "קובץ ארנק הקריפטו גדול מדי.",
   "error.connector.nearSigningCanceled": "החתימה בוטלה.",
@@ -51,7 +51,7 @@ export const messages = {
   "error.connector.nearPolicyPending": "שינוי המדיניות לא הסתיים. יש לנסות שוב בעוד כמה דקות.",
   "error.connector.nearDeclined": "הבעלים דחה את התשלום.",
   "error.connector.nearUncertain":
-    "dani-dex לא יודע אם התשלום נשלח. אין לשלם שוב. הבעלים יכול לבדוק את היסטוריית הארנק.",
+    "Dani Dex לא יודע אם התשלום נשלח. אין לשלם שוב. הבעלים יכול לבדוק את היסטוריית הארנק.",
   "error.connector.nearPaymentFailed": "התשלום נכשל: {detail}",
   "error.connector.nearPaymentUnknown": "התשלום הזה כבר לא ממתין לתשובה.",
   "error.connector.nearRuleFull": "בכלל תשלום יכולים להיות לכל היותר {limit} נמענים.",
@@ -74,7 +74,7 @@ export const messages = {
   "error.connector.onePasswordRateLimited": "1Password קיבל יותר מדי בקשות. יש להמתין כמה דקות ולנסות שוב.",
   "error.connector.onePasswordNoVault": "חשבון השירות לא יכול לקרוא אף כספת. יש לתת לו גישה לכספת ולנסות שוב.",
   "error.connector.onePasswordReadFailed":
-    "dani-dex לא יכול לקרוא את פרטי ההתחברות שלך ב-1Password. יש לנתק את 1Password ולחבר אותו שוב.",
+    "Dani Dex לא יכול לקרוא את פרטי ההתחברות שלך ב-1Password. יש לנתק את 1Password ולחבר אותו שוב.",
   "error.connector.onePasswordFileUnreadable": "קובץ החיבור ל-1Password אינו קריא.",
   "error.connector.onePasswordFileTooLarge": "קובץ החיבור ל-1Password גדול מדי.",
   "error.connector.bitwardenFailed":
@@ -86,7 +86,7 @@ export const messages = {
   "error.connector.bitwardenHostInput":
     "יש להזין כתובת שרת HTTPS, את client_id ו-client_secret של מפתח ה-API ואת הסיסמה הראשית.",
   "error.connector.bitwardenHostFailed":
-    "לא ניתן לפתוח את Bitwarden בשרת הזה. יש לבדוק את כתובת השרת, את מפתח ה-API ואת הסיסמה הראשית, ולוודא שתיקייה אחת נקראת Shared with dani-dex. לאחר מכן יש להתחבר שוב.",
+    "לא ניתן לפתוח את Bitwarden בשרת הזה. יש לבדוק את כתובת השרת, את מפתח ה-API ואת הסיסמה הראשית, ולוודא שתיקייה אחת נקראת Shared with Dani Dex. לאחר מכן יש להתחבר שוב.",
   "error.connector.bitwardenHostSignInFailed":
     "לא ניתן להיכנס ל-Bitwarden בשרת הזה. יש לבדוק את כתובת השרת ואת מפתח ה-API ולהתחבר שוב.",
   "error.connector.bitwardenHostUnlockFailed":

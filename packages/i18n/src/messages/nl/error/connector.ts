@@ -8,13 +8,13 @@ export const messages = {
   "error.connector.githubDeviceFlowDisabled": "De GitHub-app staat inloggen via een apparaat niet toe.",
   "error.connector.githubClientUnknown": "GitHub kent de Client ID van deze GitHub-app niet.",
   "error.connector.githubUnexpected": "GitHub gaf een onverwacht antwoord: {detail}",
-  "error.connector.githubUnreachable": "dani-dex kan GitHub niet bereiken: {detail}",
+  "error.connector.githubUnreachable": "Dani Dex kan GitHub niet bereiken: {detail}",
   "error.connector.githubOffline":
-    "dani-dex kan GitHub niet bereiken. Controleer de internetverbinding en de DNS-instellingen van de computer of server waarop dani-dex draait en probeer het opnieuw.",
+    "Dani Dex kan GitHub niet bereiken. Controleer de internetverbinding en de DNS-instellingen van de computer of server waarop Dani Dex draait en probeer het opnieuw.",
   "error.connector.githubExpired": "De verbinding met GitHub is verlopen. Verbind GitHub opnieuw.",
   "error.connector.githubFileUnreadable": "Het verbindingsbestand van GitHub is onleesbaar.",
   "error.connector.githubFileTooLarge": "Het verbindingsbestand van GitHub is te groot.",
-  "error.connector.nearSignIn": "Log in bij dani-dex om de cryptowallet te gebruiken.",
+  "error.connector.nearSignIn": "Log in bij Dani Dex om de cryptowallet te gebruiken.",
   "error.connector.nearServiceUnavailable": "De cryptowalletdienst is niet beschikbaar. Probeer het later opnieuw.",
   "error.connector.nearWalletNotFound": "Deze wallet hoort niet bij dit dani-dex-account of deze server.",
   "error.connector.nearWalletLimit": "Vandaag zijn er te veel nieuwe wallets gemaakt. Probeer het morgen opnieuw.",
@@ -27,13 +27,13 @@ export const messages = {
   "error.connector.nearAgentNotAllowed":
     "Deze agent kan niet betalen uit de cryptowallet. Sta het toe in Serverinstellingen > Kluis > Crypto.",
   "error.connector.nearGrantExpired":
-    "dani-dex heeft geen betaaltoestemming voor de cryptowallet. Verleng die in Serverinstellingen > Kluis > Crypto.",
+    "Dani Dex heeft geen betaaltoestemming voor de cryptowallet. Verleng die in Serverinstellingen > Kluis > Crypto.",
   "error.connector.nearUnknownAsset": "De cryptowallet heeft geen asset {asset}.",
   "error.connector.nearAmountInvalid": "{amount} is geen geldig bedrag in {asset}.",
   "error.connector.nearRecipientInvalid": "{recipient} is geen NEAR-account en geen chain:address.",
   "error.connector.nearRefused": "De NEAR Intents Agent API heeft het verzoek geweigerd: {detail}",
   "error.connector.nearUnexpected": "De NEAR Intents Agent API gaf een onverwacht antwoord: {detail}",
-  "error.connector.nearUnreachable": "dani-dex kan de NEAR Intents Agent API niet bereiken: {detail}",
+  "error.connector.nearUnreachable": "Dani Dex kan de NEAR Intents Agent API niet bereiken: {detail}",
   "error.connector.nearFileUnreadable": "Het cryptowalletbestand is onleesbaar.",
   "error.connector.nearFileTooLarge": "Het cryptowalletbestand is te groot.",
   "error.connector.nearSigningCanceled": "De handtekening is geannuleerd.",
@@ -45,7 +45,7 @@ export const messages = {
   "error.connector.nearPolicyPending": "De regelwijziging is niet afgerond. Probeer het over een paar minuten opnieuw.",
   "error.connector.nearDeclined": "De eigenaar heeft de betaling geweigerd.",
   "error.connector.nearUncertain":
-    "dani-dex weet niet of de betaling is verzonden. Betaal niet opnieuw. De eigenaar kan de geschiedenis van de wallet controleren.",
+    "Dani Dex weet niet of de betaling is verzonden. Betaal niet opnieuw. De eigenaar kan de geschiedenis van de wallet controleren.",
   "error.connector.nearPaymentFailed": "De betaling is mislukt: {detail}",
   "error.connector.nearPaymentUnknown": "Deze betaling wacht niet meer op een antwoord.",
   "error.connector.nearRuleFull": "Een betaalregel kan maximaal {limit} ontvangers hebben.",
@@ -70,7 +70,7 @@ export const messages = {
   "error.connector.onePasswordNoVault":
     "Het serviceaccount kan geen kluis lezen. Geef het toegang tot een kluis en probeer het opnieuw.",
   "error.connector.onePasswordReadFailed":
-    "dani-dex kan je logins in 1Password niet lezen. Verbreek de verbinding met 1Password en maak daarna opnieuw verbinding.",
+    "Dani Dex kan je logins in 1Password niet lezen. Verbreek de verbinding met 1Password en maak daarna opnieuw verbinding.",
   "error.connector.onePasswordFileUnreadable": "Het verbindingsbestand van 1Password is onleesbaar.",
   "error.connector.onePasswordFileTooLarge": "Het verbindingsbestand van 1Password is te groot.",
   "error.connector.bitwardenFailed":
@@ -82,7 +82,7 @@ export const messages = {
   "error.connector.bitwardenHostInput":
     "Voer een HTTPS-serveradres, de client_id en client_secret van de API-sleutel en het hoofdwachtwoord in.",
   "error.connector.bitwardenHostFailed":
-    "Kan Bitwarden niet openen op deze server. Controleer het serveradres, de API-sleutel en het hoofdwachtwoord, en zorg dat één map de naam Shared with dani-dex heeft. Verbind daarna opnieuw.",
+    "Kan Bitwarden niet openen op deze server. Controleer het serveradres, de API-sleutel en het hoofdwachtwoord, en zorg dat één map de naam Shared with Dani Dex heeft. Verbind daarna opnieuw.",
   "error.connector.bitwardenHostSignInFailed":
     "Kan niet inloggen bij Bitwarden op deze server. Controleer het serveradres en de API-sleutel en verbind opnieuw.",
   "error.connector.bitwardenHostUnlockFailed":

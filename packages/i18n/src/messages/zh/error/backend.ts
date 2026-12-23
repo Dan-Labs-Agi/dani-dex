@@ -3,7 +3,7 @@ import type { messages as source } from "../../en/error/backend";
 
 export const messages = {
   "error.backend.eventsUnavailable": "这台主机不支持事件。",
-  "error.backend.databaseIntegrity": "dani-dex 数据库未通过完整性校验。",
+  "error.backend.databaseIntegrity": "Dani Dex 数据库未通过完整性校验。",
   "error.backend.creditsHoldAdminOnly": "只有此服务器的所有者或管理员可以允许助手使用积分。",
   "error.backend.creditsHoldShort": "积分还不够。",
   "error.backend.webhookRouteLimit": "一台主机最多可有 {limit} 个 Webhook 自动化任务。",
@@ -50,9 +50,9 @@ export const messages = {
   "error.backend.browserTeachUnsupported": "此远程主机不支持录制任务。",
   "error.backend.browserUserControlUnsupported": "该远程主机不支持接管浏览器标签页。",
   "error.backend.browserSignInUnsupported": "该远程主机无法接收来自这台电脑的登录。",
-  "error.backend.browserSignInOpenFailed": "dani-dex 无法打开登录窗口。",
-  "error.backend.browserSignInLoadFailed": "dani-dex 无法在登录窗口中加载页面。请检查网络连接，然后再次打开登录窗口。",
-  "error.backend.browserSignInReadFailed": "dani-dex 无法从窗口读取登录信息。",
+  "error.backend.browserSignInOpenFailed": "Dani Dex 无法打开登录窗口。",
+  "error.backend.browserSignInLoadFailed": "Dani Dex 无法在登录窗口中加载页面。请检查网络连接，然后再次打开登录窗口。",
+  "error.backend.browserSignInReadFailed": "Dani Dex 无法从窗口读取登录信息。",
   "error.backend.browserStopUnsupported": "该远程主机无法停止页面加载。",
   "error.backend.browserLocationFailed": "无法为页面设置位置。",
   "error.backend.browserPermissionsUnsupported": "此远程主机无法回应位置请求。",
@@ -67,12 +67,12 @@ export const messages = {
   "error.backend.contextCompactionIneffective":
     "压缩无法缩小这个聊天：压缩两次后，它仍占用模型上下文窗口的 {percent}%，所以 Dani Dex 停止自动压缩。窗口的大部分被工具和指令占用。请关闭这个智能体不需要的 MCP 服务器或电脑操作，或选择窗口更大的模型。然后开始新的聊天。",
   "error.backend.contextCompactionStopped":
-    "此对话的压缩连续失败了两次，因此 dani-dex 停止自动压缩它。每次尝试都会把整个对话发送给模型，并消耗你的套餐额度。选择“立即压缩”重试，或开始新对话。",
+    "此对话的压缩连续失败了两次，因此 Dani Dex 停止自动压缩它。每次尝试都会把整个对话发送给模型，并消耗你的套餐额度。选择“立即压缩”重试，或开始新对话。",
   "error.backend.contextCompactionRetrying":
-    "提供方未能压缩此对话，正在重试。此对话中的新消息会等待压缩结束。如果压缩不能很快结束，dani-dex 会停止它并发送你的消息。",
+    "提供方未能压缩此对话，正在重试。此对话中的新消息会等待压缩结束。如果压缩不能很快结束，Dani Dex 会停止它并发送你的消息。",
   "error.backend.contextCompactionFailed": "压缩此对话失败。对话没有变化。等待中的消息现在会发送给智能体。",
   "error.backend.contextCompactionTimedOut":
-    "压缩此对话超时，因此 dani-dex 已停止它。对话没有变化。等待中的消息现在会发送给智能体。",
+    "压缩此对话超时，因此 Dani Dex 已停止它。对话没有变化。等待中的消息现在会发送给智能体。",
   "error.backend.providerModelAtCapacity":
     "该模型已满载。提供方会在几分钟后重试。要立即继续，请停止本轮并选择其他模型。",
   "error.backend.providerRetrying":
@@ -139,7 +139,7 @@ export const messages = {
   "error.backend.routineRunFailedNoReason": "运行因错误而停止，但没有收到原因。打开这次运行，查看智能体做了什么。",
   "error.backend.turnNotStarted": "服务商未启动本轮对话。",
   "error.backend.turnStartUnconfirmed":
-    "{provider} 未及时确认已开始处理这条消息。为避免重复执行，dani-dex 不会再次发送。dani-dex 最多等待 5 分钟让智能体开始。",
+    "{provider} 未及时确认已开始处理这条消息。为避免重复执行，Dani Dex 不会再次发送。Dani Dex 最多等待 5 分钟让智能体开始。",
   "error.backend.turnStartAbandoned": "智能体在 5 分钟内未开始处理这条消息。请重新发送这条消息。",
   "error.backend.routineResultConnectionOff": "该消息连接已关闭或已移除，请另选投递位置。",
   "error.backend.routineResultNoDelivery": "本次运行没有可再次发送的回答。",
@@ -247,7 +247,7 @@ export const messages = {
   "error.backend.routineFlowHandoffFailed": "自动化任务无法把工作交给该助手。",
   "error.backend.mcpServerLimit": "Dani Dex 最多保留 {limit} 个 MCP 服务器。",
   "error.backend.mcpServerNameTaken": "名为 {name} 的 MCP 服务器已存在。",
-  "error.backend.mcpServerInvalid": "dani-dex 无法保存此 MCP 服务器配置。",
+  "error.backend.mcpServerInvalid": "Dani Dex 无法保存此 MCP 服务器配置。",
   "error.backend.mcpHeaderNameInvalid":
     "标头名称不能包含空格或 : ( ) / 等符号。请使用 Authorization 这样的名称，并将密钥或令牌填入“值”。",
   "error.backend.mcpServerNoAnswer": "服务器未在 {seconds} 秒内响应。",
@@ -266,17 +266,17 @@ export const messages = {
   "error.backend.mcpRegistrationRefused":
     "登录服务器尚未接受 Dani Dex 作为应用，这与你的账号无关。请改用其他连接方式，例如本地 MCP 服务器。",
   "error.backend.mcpRegistrationUnavailable":
-    "登录服务器无法将 dani-dex 注册为应用，这与你的账号无关。要连接，请在 市场、应用 中保存此服务器，然后为它添加登录应用。",
+    "登录服务器无法将 Dani Dex 注册为应用，这与你的账号无关。要连接，请在 市场、应用 中保存此服务器，然后为它添加登录应用。",
   "error.backend.mcpSignInAppNeeded":
-    "登录服务器无法将 dani-dex 注册为应用，这与你的账号无关。要连接，请在 市场、应用 中打开此服务器，点击 测试连接，然后添加登录应用。",
+    "登录服务器无法将 Dani Dex 注册为应用，这与你的账号无关。要连接，请在 市场、应用 中打开此服务器，点击 测试连接，然后添加登录应用。",
   "error.backend.mcpSignInAbandonedGeneric": "登录已放弃。",
   "error.backend.mcpSignInForgotten": "MCP 登录在运行过程中被遗忘。",
   "error.backend.mcpSignInAbandoned": "MCP 登录已放弃。",
   "error.backend.mcpSignInNoBrowser": "该 MCP 登录无法打开浏览器。",
   "error.backend.mcpSignInNotWebPage": "登录地址不是网页。",
   "error.backend.mcpSignInRequired": "该服务器要求登录。请选择“登录”，在浏览器中继续。",
-  "error.backend.mcpSignInOnHost": "该服务器要求登录。请在主机电脑上的 dani-dex 中登录它。",
-  "error.backend.mcpSignInNeedsHttps": "该服务器要求登录，而 dani-dex 仅通过 https 登录。请把地址改为 {url}。",
+  "error.backend.mcpSignInOnHost": "该服务器要求登录。请在主机电脑上的 Dani Dex 中登录它。",
+  "error.backend.mcpSignInNeedsHttps": "该服务器要求登录，而 Dani Dex 仅通过 https 登录。请把地址改为 {url}。",
   "error.backend.mcpSignInOtherAddress": "此服务器只能在 {url} 登录。请将 URL 改为此地址，然后重新登录。",
   "error.backend.mcpSignInCancelled": "登录已取消。",
   "error.backend.mcpSignInTimedOut": "未在浏览器中完成登录。",
@@ -290,7 +290,7 @@ export const messages = {
   "error.backend.mcpServerDownloadFailed": "服务器没有启动，因为下载失败。请检查网络连接，然后重试。",
   "error.backend.mcpServerFailedToStart": "服务器没有启动：{reason}",
   "error.backend.mcpServerProgramMissing":
-    "dani-dex 无法启动 MCP 服务器 {name}，因为运行 dani-dex 的电脑上没有安装它的程序。请在那台电脑上安装提供 {name} 的应用，或在 市场、应用 中关闭 {name}。",
+    "Dani Dex 无法启动 MCP 服务器 {name}，因为运行 Dani Dex 的电脑上没有安装它的程序。请在那台电脑上安装提供 {name} 的应用，或在 市场、应用 中关闭 {name}。",
   "error.backend.mcpServerStartAbandoned": "服务器启动前 {provider} 已停止等待，因此其智能体无法获得此服务器的工具。",
   "error.backend.mcpServerStoppedDuringCall": "MCP 服务器在响应此次调用前停止了。",
   "error.backend.mcpToolSchemaRefused":
@@ -379,8 +379,8 @@ export const messages = {
     "只有 Dani Dex 手机应用可以发送这份报告，因为它会附上手机的版本和支持日志。请在手机上打开此对话。如果在手机上也看到这条消息，请更新手机应用。",
   "error.backend.takeoverInactive": "该浏览器接管已不再有效。",
   "error.backend.authSubmitting": "身份验证正在提交中。",
-  "error.backend.apiKeyListFailed": "dani-dex 无法读取已保存的 API 密钥。",
-  "error.backend.apiKeySaveFailed": "dani-dex 无法保存 API 密钥，请重试。",
+  "error.backend.apiKeyListFailed": "Dani Dex 无法读取已保存的 API 密钥。",
+  "error.backend.apiKeySaveFailed": "Dani Dex 无法保存 API 密钥，请重试。",
   "error.backend.apiKeySaving": "API 密钥正在保存中。",
   "error.backend.apiKeyAnswerUnreadable":
     "Dani Dex 无法读取 API 密钥。请输入不超过 8,000 个字符的密钥，并选择谁可以使用它。",
@@ -404,9 +404,9 @@ export const messages = {
   "error.backend.browserProxyUnreachable": "代理 {name} 没有响应，因此页面没有打开。",
   "error.backend.browserProxySignInRefused": "代理 {name} 拒绝了登录，因此页面没有打开。",
   "error.backend.browserSystemProxyFailed":
-    "运行 dani-dex 的计算机设置中的代理没有响应或拒绝了连接，因此页面没有打开。请检查该计算机的代理设置。",
+    "运行 Dani Dex 的计算机设置中的代理没有响应或拒绝了连接，因此页面没有打开。请检查该计算机的代理设置。",
   "error.backend.browserSystemProxyOrSiteClosed":
-    "网站或运行 dani-dex 的计算机设置中的代理没有应答就关闭了连接，因此页面没有打开。如果所有网站都打不开，请检查该计算机的代理设置。",
+    "网站或运行 Dani Dex 的计算机设置中的代理没有应答就关闭了连接，因此页面没有打开。如果所有网站都打不开，请检查该计算机的代理设置。",
   "error.backend.browserProfileProxyOrSiteClosed":
     "网站或此浏览器配置文件的代理没有应答就关闭了连接，因此页面没有打开。如果所有网站都打不开，请检查该配置文件的代理。",
   "error.backend.browserProxyComputerUnreachable": "此配置文件使用的计算机没有响应，因此页面没有打开。",

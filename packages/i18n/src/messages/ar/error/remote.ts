@@ -93,12 +93,12 @@ export const messages = {
   "error.remote.hostKeyMissing":
     "لا يمكن لـ Dani Dex التحقق من هذا الخادم لأن مفتاح الأمان الخاص به مفقود أو تغيّر. اطلب من مالك الخادم فحص الخادم.",
   "error.remote.connectionNotStarted":
-    "تعذّر على dani-dex بدء الاتصال بهذا الخادم. إذا استمرت المشكلة، فأغلق dani-dex ثم افتحه مرة أخرى.",
+    "تعذّر على Dani Dex بدء الاتصال بهذا الخادم. إذا استمرت المشكلة، فأغلق Dani Dex ثم افتحه مرة أخرى.",
   "error.remote.connectionServiceUnreachable":
-    "لا يستطيع هذا الكمبيوتر الوصول إلى خدمة اتصال dani-dex. تحقّق من اتصاله بالإنترنت. يعيد dani-dex الاتصال تلقائيًا.",
+    "لا يستطيع هذا الكمبيوتر الوصول إلى خدمة اتصال Dani Dex. تحقّق من اتصاله بالإنترنت. يعيد Dani Dex الاتصال تلقائيًا.",
   "error.remote.deviceConnectionServiceUnreachable":
-    "لا يستطيع هذا الجهاز الوصول إلى خدمة اتصال dani-dex. تحقّق من اتصاله بالإنترنت ومن VPN. يعيد dani-dex الاتصال تلقائيًا.",
-  "error.remote.serverAnswerTimeout": "لم يستجب الخادم في الوقت المحدد. يعيد dani-dex الاتصال تلقائيًا.",
+    "لا يستطيع هذا الجهاز الوصول إلى خدمة اتصال Dani Dex. تحقّق من اتصاله بالإنترنت ومن VPN. يعيد Dani Dex الاتصال تلقائيًا.",
+  "error.remote.serverAnswerTimeout": "لم يستجب الخادم في الوقت المحدد. يعيد Dani Dex الاتصال تلقائيًا.",
   "error.remote.signInConnectionClosed":
     "أُغلق الاتصال بالخادم أثناء تسجيل الدخول. إذا تكرر ذلك، فتأكد من صحة التاريخ والوقت على الخادم وعلى هذا الجهاز.",
   "error.remote.connectionCancelled": "أُلغي الاتصال البعيد.",

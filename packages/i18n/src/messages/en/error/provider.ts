@@ -151,7 +151,7 @@ export const messages = defineMessages("error.provider", {
   "error.provider.noModel": "The selected provider has no available model.",
   "error.provider.noModelNamed": "{provider} has no model available.",
   "error.provider.acpModelsNotLoaded": "{provider} could not load its models. Send your message again.",
-  "error.provider.acpNoModels": "ACP CLI did not advertise any ACP models. dani-dex will not guess a fallback model.",
+  "error.provider.acpNoModels": "ACP CLI did not advertise any ACP models. Dani Dex will not guess a fallback model.",
   "error.provider.endpointRemoveBusy": "Wait for the active turn and queue to finish before you remove this endpoint.",
   "error.provider.codexOutdated": "Codex CLI {version} is too old. Dani Dex requires 0.156.0 or newer.",
   "error.provider.codexNotStarted": "Codex CLI was found but could not be started.",
@@ -186,9 +186,9 @@ export const messages = defineMessages("error.provider", {
     "{provider} did not answer in time. The computer may be busy. Refresh the providers to try again.",
   "error.provider.stoppedBeforeStart": "{provider} stopped before this message started. Send the message again.",
   "error.provider.sessionStartTimedOut":
-    "{provider} did not open a new chat in time, so this message did not start. On the computer that runs dani-dex, open Providers, select {provider} and click Restart. Then try again.",
+    "{provider} did not open a new chat in time, so this message did not start. On the computer that runs Dani Dex, open Providers, select {provider} and click Restart. Then try again.",
   "error.provider.sessionResumeTimedOut":
-    "{provider} did not open this chat in time, so this message did not start. On the computer that runs dani-dex, open Providers, select {provider} and click Restart. Then try again.",
+    "{provider} did not open this chat in time, so this message did not start. On the computer that runs Dani Dex, open Providers, select {provider} and click Restart. Then try again.",
   "error.provider.serviceUnreachable":
     "{provider} cannot connect to its service. Check your internet connection. Dani Dex will try again.",
   "error.provider.serviceUnreachableRefresh":
@@ -248,12 +248,12 @@ export const messages = defineMessages("error.provider", {
   "error.provider.opencodeKeyRefused":
     "OpenCode Go refused your saved API key. The key may have expired. Create a new key in OpenCode Console, paste it in the OpenCode settings, then try again.",
   "error.provider.opencodeOwnGoKeyRefused":
-    "OpenCode did not use the key that you saved in dani-dex. It used a different OpenCode Go key that OpenCode keeps itself, and OpenCode Go refused that key. To remove that key, run `opencode auth logout opencode-go` in a terminal on the computer that runs the agent, and choose the key. Then try again.",
+    "OpenCode did not use the key that you saved in Dani Dex. It used a different OpenCode Go key that OpenCode keeps itself, and OpenCode Go refused that key. To remove that key, run `opencode auth logout opencode-go` in a terminal on the computer that runs the agent, and choose the key. Then try again.",
   "error.provider.opencodeGoRequestRefused":
     "OpenCode Go refused the request. A new API key does not fix this. Your OpenCode Go plan may not be active, or OpenCode Go may block your network: some services block VPNs, proxies or some countries. Make sure that your plan is active in OpenCode Console, or turn off the VPN, then try again. You can also choose a different model.",
   "error.provider.opencodeServiceFailure":
     "OpenCode could not complete this turn because its local service failed. Try again. If the error continues, reconnect OpenCode in Settings.",
-  "error.provider.opencodeStillStarting": "OpenCode did not finish loading in time. dani-dex will try again.",
+  "error.provider.opencodeStillStarting": "OpenCode did not finish loading in time. Dani Dex will try again.",
   "error.provider.opencodeRateLimited":
     "The model provider refused the request because of its rate limit. Wait a few minutes or choose another model, then try again.\n{detail}",
   "error.provider.opencodeBilling":
@@ -319,7 +319,7 @@ export const messages = defineMessages("error.provider", {
   "error.provider.channelNoAnswer":
     "{provider} ended the turn with no answer. In the channel, click Continue to run the task again, or Reassign to give it to another member.",
   "error.provider.acpProcessStopped": "{provider} stopped before it answered. Send the message again.",
-  "error.provider.chatgptPageFailed": "dani-dex could not open the ChatGPT connection page.",
+  "error.provider.chatgptPageFailed": "Dani Dex could not open the ChatGPT connection page.",
   "error.provider.noneReady": "No agent provider is ready.",
   "error.provider.claudeTurnActive": "Wait for the active Claude turn before refreshing its context.",
   "error.provider.codexLoginRequired": "Codex requires a ChatGPT subscription login. Run `codex login`.",
@@ -354,7 +354,7 @@ export const messages = defineMessages("error.provider", {
   "error.provider.antigravityHistoryUnreadable":
     "Gemini could not read the saved history of this chat. Dani Dex started a new Gemini session with the chat history. Send your message again.",
   "error.provider.acpTurnStuck":
-    "{provider} did not end its earlier turn, so it did not accept this message. dani-dex started a new {provider} session with the chat history. Send your message again.",
+    "{provider} did not end its earlier turn, so it did not accept this message. Dani Dex started a new {provider} session with the chat history. Send your message again.",
   "error.provider.antigravityLicenseRefused":
     "Google says that your account does not have a license to use this model. Choose another model, then send your message again.\n{detail}",
   "error.provider.antigravityLocationUnsupported":
@@ -405,6 +405,7 @@ export const messages = defineMessages("error.provider", {
   "error.provider.hermesNotStarted": "Dani could not start. Restart Dani Dex and try again.",
   "error.provider.hermesVersionUnreadable": "Unable to read the Dani version.",
   "error.provider.hermesSignIn": "Connect a model in Providers to use Dani.",
+  "error.provider.hermesTurnFailedWithReason": "Dani could not finish this turn. The reply above gives the reason.",
   "error.provider.hermesTurnFailed":
     "Dani could not finish this turn. If its reply gives a reason, do what it says. If not, an MCP server of this agent can be unavailable: check it in Marketplace, Apps, then send your message again.",
   "error.provider.hermesRefused":
@@ -439,7 +440,7 @@ export const messages = defineMessages("error.provider", {
   "error.provider.codexSafetyBlockedKept":
     "{provider} blocked this message because of its safety rules: {reason} If {provider} also blocks your next messages, start a new chat.",
   "error.provider.codexAudioRefused":
-    "This model cannot listen to audio, so it did not accept the sound in this chat. dani-dex started a new Codex session with the chat history. To continue, send your request again and ask the agent to work without the sound. To check sound, select a model that can listen to audio in the agent's model menu.",
+    "This model cannot listen to audio, so it did not accept the sound in this chat. Dani Dex started a new Codex session with the chat history. To continue, send your request again and ask the agent to work without the sound. To check sound, select a model that can listen to audio in the agent's model menu.",
   "error.provider.codexAccountSettingsUnreadable":
     "Codex could not load the settings of your ChatGPT account, so the agent stopped. Try again. If it stops again, select Reconnect for ChatGPT in Server settings → Providers.",
   "error.provider.imageTooSmall":
@@ -447,7 +448,7 @@ export const messages = defineMessages("error.provider", {
   "error.provider.imageTooLarge":
     "The model did not accept an image in this chat because the image is too large. Dani Dex started a new {provider} session with the chat history. Try again.",
   "error.provider.imageCountLimit":
-    "The model did not accept this chat because the chat has too many images. dani-dex started a new {provider} session with the chat history. Try again.",
+    "The model did not accept this chat because the chat has too many images. Dani Dex started a new {provider} session with the chat history. Try again.",
   "error.provider.imageCountLimitRepeated":
     "The model did not accept this chat again: it has too many images. One task opens more images than this model accepts, so a new session does not help. Select New chat and ask the agent to open fewer images in each step, or select a model that accepts more images.",
   "error.provider.imageUnreadable":
@@ -455,20 +456,20 @@ export const messages = defineMessages("error.provider", {
   "error.provider.requestTooLarge":
     "This chat became too large to send to the model. Images in the chat often cause this. Dani Dex started a new {provider} session with the chat history. Try again.",
   "error.provider.opencodeSessionRejected":
-    "OpenCode refused the request and did not give the cause. This can occur in a long chat or after a model change. dani-dex started a new OpenCode session with the chat history. Try again. If the error continues, select a different model or a lower effort.",
+    "OpenCode refused the request and did not give the cause. This can occur in a long chat or after a model change. Dani Dex started a new OpenCode session with the chat history. Try again. If the error continues, select a different model or a lower effort.",
   "error.provider.opencodeInputRefused":
-    "The model refused the content of this chat and did not give the cause. A file in the chat, such as a PDF or an image, can cause this. dani-dex started a new OpenCode session with the chat history. Send your message again without the file, or select a different model.",
+    "The model refused the content of this chat and did not give the cause. A file in the chat, such as a PDF or an image, can cause this. Dani Dex started a new OpenCode session with the chat history. Send your message again without the file, or select a different model.",
   "error.provider.opencodeCompactionFailed":
     "The model could not summarize this long chat to make room in its context window. Dani Dex started a new OpenCode session with the chat history. Try again. If the error continues, select a stronger model.",
   "error.provider.museMcpStartupFault":
     "Muse could not start an MCP server and blocked MCP in this session. Dani Dex started a new Muse session with the chat history. Try again. If the error continues, turn off Computer Use or the failed MCP server for this agent.",
   "error.provider.claudeSessionMissing":
-    "Claude Code could not find the saved session of this chat. dani-dex started a new Claude Code session with the chat history. Try again.",
+    "Claude Code could not find the saved session of this chat. Dani Dex started a new Claude Code session with the chat history. Try again.",
   "error.provider.opencodeSessionMissing":
-    "OpenCode could not find the saved session of this chat. dani-dex started a new OpenCode session with the chat history. Try again.",
+    "OpenCode could not find the saved session of this chat. Dani Dex started a new OpenCode session with the chat history. Try again.",
   "error.provider.grokSignIn": "Run `grok login` or set XAI_API_KEY to use Grok.",
   "error.provider.acpSignInNoStart":
-    "The provider did not start, so the sign-in could not begin. Try again, or restart dani-dex.",
+    "The provider did not start, so the sign-in could not begin. Try again, or restart Dani Dex.",
   "error.provider.acpSignInTimedOut": "The sign-in timed out.",
   "error.provider.acpSignInStopped": "The sign-in stopped before it was complete.",
   "error.provider.geminiNoBrowserUseCode":
@@ -573,13 +574,13 @@ export const messages = defineMessages("error.provider", {
   "error.provider.piOutdated": "Pi {version} is too old. Install Pi 1.1.0 or later for native RPC and MCP support.",
   "error.provider.nativeMissing": "The {provider} CLI is not installed. Download it in Settings.",
   "error.provider.nativeNotStarted":
-    "dani-dex found the {provider} that you installed, but it did not start. Update or reinstall your {provider}, then try again.",
+    "Dani Dex found the {provider} that you installed, but it did not start. Update or reinstall your {provider}, then try again.",
   "error.provider.nativeManagedNotStarted":
-    "{provider} did not start on the computer that runs this server. Restart dani-dex on that computer. If it still does not start, choose Help > Report a problem.",
+    "{provider} did not start on the computer that runs this server. Restart Dani Dex on that computer. If it still does not start, choose Help > Report a problem.",
   "error.provider.nativeVersionUnreadable": "The {provider} CLI version could not be read.",
   "error.provider.piSessionBusy": "Wait for the current Pi turn to finish.",
   "error.provider.acpSessionBusy": "{provider} still finishes a stopped turn. Try again in a moment.",
-  "error.provider.acpSettingsConflict": "{provider} changed this chat while dani-dex applied its settings. Try again.",
+  "error.provider.acpSettingsConflict": "{provider} changed this chat while Dani Dex applied its settings. Try again.",
   "error.provider.acpSessionStale":
     "{provider} could not load the latest version of this chat. Send your message again.",
   "error.provider.acpModelNotOffered":

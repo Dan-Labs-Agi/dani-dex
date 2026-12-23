@@ -3,8 +3,10 @@ import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import type { R2Bucket } from "@cloudflare/workers-types";
 import { isDynamicRecord, isNumber, isString } from "@openbot/contracts/runtime-values";
 import { createOpenBotLogger, toLogValue } from "@openbot/logging";
+import { getPlatformProxy } from "wrangler";
 import { buildProductionCatalog } from "../build/build-production-catalog";
 import { cloudflareAccessHeaders } from "../hosting/cloudflare-access-headers";
 
@@ -95,12 +97,30 @@ export function createPublicationSql(publication: Publication, publishedAt: numb
   return `${statements.join("\n")}\n`;
 }
 
+// Keep one local R2 worker alive for the whole catalog instead of launching Wrangler twice per skill.
+async function localSkillBucket(temporaryRoot: string) {
+  const configPath = join(temporaryRoot, "wrangler.json");
+  await writeFile(
+    configPath,
+    JSON.stringify({
+      name: "local-catalog-seed",
+      compatibility_date: "2026-08-18",
+      r2_buckets: [{ binding: "SKILLS", bucket_name: "openbot-skills-test" }],
+    }),
+  );
+  return getPlatformProxy<{ SKILLS: R2Bucket }>({
+    configPath,
+    persist: { path: join(authApiRoot, ".wrangler", "state", "v3") },
+    envFiles: [],
+    remoteBindings: false,
+  });
+}
+
 export async function publishProductionCatalog(
   apply: boolean,
   target: "local" | "production" = "production",
 ): Promise<void> {
   const mode = target === "local" ? "--local" : "--remote";
-  const bucket = target === "local" ? "openbot-skills-test" : productionBucket;
   const temporaryRoot = await mkdtemp(join(tmpdir(), "openbot-production-publish-"));
   try {
     const artifactRoot = join(temporaryRoot, "artifacts");
@@ -125,31 +145,33 @@ export async function publishProductionCatalog(
       await verifyProductionAdmin(token);
     }
 
-    for (const skill of publication.skills) {
-      await run(wrangler, [
-        "r2",
-        "object",
-        "put",
-        `${bucket}/${remoteBundleKey(skill)}`,
-        mode,
-        "--file",
-        join(artifactRoot, skill.bundle),
-        "--content-type",
-        "application/zip",
-        "--force",
-      ]);
-      await run(wrangler, [
-        "r2",
-        "object",
-        "put",
-        `${bucket}/${remoteIconKey(skill)}`,
-        mode,
-        "--file",
-        join(artifactRoot, skill.icon),
-        "--content-type",
-        "image/svg+xml",
-        "--force",
-      ]);
+    const local = target === "local" ? await localSkillBucket(temporaryRoot) : null;
+    const put = async (key: string, file: string, contentType: string) => {
+      const path = join(artifactRoot, file);
+      if (local) {
+        await local.env.SKILLS.put(key, await readFile(path), { httpMetadata: { contentType } });
+      } else {
+        await run(wrangler, [
+          "r2",
+          "object",
+          "put",
+          `${productionBucket}/${key}`,
+          "--remote",
+          "--file",
+          path,
+          "--content-type",
+          contentType,
+          "--force",
+        ]);
+      }
+    };
+    try {
+      for (const skill of publication.skills) {
+        await put(remoteBundleKey(skill), skill.bundle, "application/zip");
+        await put(remoteIconKey(skill), skill.icon, "image/svg+xml");
+      }
+    } finally {
+      await local?.dispose();
     }
 
     const sqlPath = join(temporaryRoot, "publish.sql");

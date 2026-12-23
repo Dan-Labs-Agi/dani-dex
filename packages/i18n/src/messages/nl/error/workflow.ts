@@ -7,14 +7,14 @@ export const messages = {
   "error.workflow.annotation": "Tekst, notities en vormen kunnen geen verbindingen hebben.",
   "error.workflow.port": "Een stap kan dit type invoer niet aannemen.",
   "error.workflow.unknownValue":
-    "Deze dani-dex kent een instelling van een stap niet. Werk dani-dex bij en probeer het opnieuw.",
+    "Deze Dani Dex kent een instelling van een stap niet. Werk Dani Dex bij en probeer het opnieuw.",
   "error.workflow.branch": "Alleen een voorwaarde kan ja- en nee-verbindingen hebben.",
   "error.workflow.conditionBranch": "Elke verbinding vanuit een voorwaarde moet ja of nee zijn.",
   "error.workflow.duplicateEdge": "Deze twee stappen hebben deze verbinding al.",
   "error.workflow.serverTooOld":
-    "Deze server ondersteunt geen workflows. Werk dani-dex bij op de computer waarop de server draait.",
+    "Deze server ondersteunt geen workflows. Werk Dani Dex bij op de computer waarop de server draait.",
   "error.workflow.newerSteps":
-    "Deze workflow heeft stappen uit een nieuwere dani-dex. Werk dani-dex bij om hem te wijzigen.",
+    "Deze workflow heeft stappen uit een nieuwere Dani Dex. Werk Dani Dex bij om hem te wijzigen.",
   "error.workflow.nodeUnsupported":
     "Deze versie van Dani Dex kan nog geen stappen voor afbeeldingen, bestanden en berichten uitvoeren.",
   "error.workflow.interrupted": "Dani Dex is gestopt terwijl deze stap liep. Voer hem opnieuw uit.",
@@ -48,7 +48,7 @@ export const messages = {
     "Het model van deze stap is niet beschikbaar. Kies een ander model voor deze stap.",
   "error.workflow.providerBusy": "De provider is bezet. Wacht een paar minuten en voer de stap dan opnieuw uit.",
   "error.workflow.providerOffline":
-    "dani-dex kon de provider niet bereiken. Controleer de internetverbinding en voer de stap dan opnieuw uit.",
+    "Dani Dex kon de provider niet bereiken. Controleer de internetverbinding en voer de stap dan opnieuw uit.",
   "error.workflow.providerBilling":
     "Het account heeft geen tegoed, of het abonnement bevat dit model niet. Controleer het abonnement, of kies een ander model.",
   "error.workflow.modelRefused": "De provider staat dit model niet toe voor dit account. Kies een ander model.",
