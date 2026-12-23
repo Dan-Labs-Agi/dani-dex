@@ -86,11 +86,14 @@ function names(text: string): string {
     .replace(/(?<![a-z0-9])__openbot_(?=[a-z])/gu, "__dani_dex_");
 }
 
+const OTHER_LANGUAGE = /^packages\/i18n\/src\/messages\/(?!en\/)/u;
+
 function rebrand(path: string, text: string, constants: RegExp): string {
   const kept: string[] = [];
   const masked = desktopApi(text).replace(keep, (match) => `\uE000${kept.push(match) - 1}\uE000`);
   let next = identifiers(masked, constants);
   if (!matches(path, IDENTIFIERS_ONLY_PATHS)) next = names(next);
+  if (!OTHER_LANGUAGE.test(path)) next = next.replace(/\b([Aa])n(?= [`"']?[Dd]ani[-_ .])/gu, "$1");
   if (COMPARE_PATHS.test(path)) next = next.replace(/(?<![\w/-])openbot(?![\w/-])/gu, "daniDex");
   return next.replace(/\uE000(\d+)\uE000/gu, (_, index) => kept[Number(index)] ?? "");
 }

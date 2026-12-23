@@ -29,7 +29,15 @@ export const IDENTIFIERS_ONLY_PATHS: readonly RegExp[] = [
 export const KEEP: readonly KeepRule[] = [
   {
     why: "The release migrations are frozen and import these two names.",
-    patterns: ["\\bOpenBotMigration\\b"],
+    patterns: ["\\bOpenBotMigration\\b", '"@openbot/logging": "workspace'],
+  },
+  {
+    why: "Old tool names that the code accepts on purpose.",
+    patterns: [
+      '"openbot", "openbot_browser"',
+      "openbot or openbot_browser in place",
+      '"openbot\\.remember", "mcp__openbot__remember"',
+    ],
   },
   {
     why: "Files that are in the data folder of a user.",
