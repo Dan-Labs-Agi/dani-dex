@@ -45,3 +45,4 @@
 - Autopilot stops a costly run early and continues in a new run. It waits longer between runs when a job does not move.
 - Plan, Ask and Auto check each call when an agent sends many calls together.
 - Autopilot finds Dani immediately after the first setup.
+- The chat shows rows that have a | between the cells as a table, also when the agent did not write a full Markdown table.

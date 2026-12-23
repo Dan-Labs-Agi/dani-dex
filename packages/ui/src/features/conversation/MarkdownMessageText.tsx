@@ -23,6 +23,7 @@ import { CodeBlock } from "./CodeBlock";
 import { CodePreview } from "./CodePreview";
 import type { MessageCodeBlock } from "./DataTable";
 import { MathFormula } from "./MathFormula";
+import { findPipeRows } from "./pipe-rows";
 import { linkTitle, MessageLink, RichMessageText, type RichMessageTextProps, safeBrowserUrl } from "./RichMessageText";
 import {
   sameStreamingTailOffsets,
@@ -189,11 +190,27 @@ class LexerCache<T> {
 const lexerCache = new LexerCache<TokensList>();
 const inlineLexerCache = new LexerCache<Token[]>();
 
+function withPipeTables(token: Token): Token[] {
+  const rows = tokenIs(token, "paragraph") ? findPipeRows(token.raw) : null;
+  const table = rows ? markdown.lexer(rows.table)[0] : undefined;
+  if (!rows || !table || !tokenIs(table, "table")) return [token];
+  return [
+    ...markdown.lexer(rows.before),
+    { ...table, raw: rows.raw },
+    ...markdown.lexer(token.raw.slice(rows.before.length + rows.raw.length)).flatMap(withPipeTables),
+  ];
+}
+
+function lexMarkdown(body: string): TokensList {
+  const tokens = markdown.lexer(body);
+  return Object.assign(tokens.flatMap(withPipeTables), { links: tokens.links });
+}
+
 function lexBlockTokens(body: string, cache: boolean): TokensList {
-  if (!cache) return markdown.lexer(body);
+  if (!cache) return lexMarkdown(body);
   const cached = lexerCache.get(body);
   if (cached) return cached;
-  const tokens = markdown.lexer(body);
+  const tokens = lexMarkdown(body);
   lexerCache.set(body, tokens);
   return tokens;
 }
@@ -205,7 +222,7 @@ interface StreamedTokens {
 
 function lexStreamingTokens(body: string, previous: StreamedTokens | undefined): TokensList {
   if (!previous || !body.startsWith(previous.body) || Object.keys(previous.tokens.links).length > 0) {
-    return markdown.lexer(body);
+    return lexMarkdown(body);
   }
   let kept = previous.tokens.length - 1;
   while (kept > 0 && previous.tokens[kept]?.type === "space") kept -= 1;
@@ -221,9 +238,9 @@ function lexStreamingTokens(body: string, previous: StreamedTokens | undefined):
   const settled = previous.tokens.slice(0, kept);
   const settledLength = settled.reduce((length, token) => length + token.raw.length, 0);
   const previousLength = previous.tokens.reduce((length, token) => length + token.raw.length, 0);
-  if (settled.length === 0 || previousLength !== previous.body.length) return markdown.lexer(body);
-  const tail = markdown.lexer(body.slice(settledLength));
-  if (Object.keys(tail.links).length > 0) return markdown.lexer(body);
+  if (settled.length === 0 || previousLength !== previous.body.length) return lexMarkdown(body);
+  const tail = lexMarkdown(body.slice(settledLength));
+  if (Object.keys(tail.links).length > 0) return lexMarkdown(body);
   return Object.assign([...settled, ...tail], { links: tail.links });
 }
 
