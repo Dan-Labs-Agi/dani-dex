@@ -828,6 +828,7 @@ export async function startOperatorService(options: OperatorServiceOptions): Pro
 
   timer = setInterval(() => {
     if (Date.now() >= quietUntil) runNow();
+    else wakeOnTime();
   }, minutes * 60_000);
   void hermes();
   startup = setTimeout(() => {

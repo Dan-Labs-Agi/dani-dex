@@ -41,3 +41,7 @@
 - An agent shows your app connections in one card. Connect one app or all of them there. Dani Dex
   opens each sign-in, waits for it, and tells the agent to continue.
 - The first setup of Dani shows its real progress. Before, the number did not move during the longest download.
+- Autopilot continues a job at the time that it planned.
+- Autopilot stops a costly run early and continues in a new run. It waits longer between runs when a job does not move.
+- Plan, Ask and Auto check each call when an agent sends many calls together.
+- Autopilot finds Dani immediately after the first setup.
