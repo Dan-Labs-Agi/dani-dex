@@ -98,4 +98,5 @@ together. Installed apps update from `https://dl.dani.danlab.dev/desktop/`. See
 
 ## License
 
-PolyForm Noncommercial 1.0.0. See [docs/LICENSE](docs/LICENSE).
+PolyForm Noncommercial 1.0.0. See [LICENSE](LICENSE), and [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES) for the
+parts that other people wrote.

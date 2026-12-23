@@ -1,0 +1,12 @@
+# Dani Dex License
+
+Copyright 2026 Dan Lab
+
+This license covers only the parts of Dani Dex that Dan Lab wrote. You can use those parts under the
+PolyForm Noncommercial License 1.0.0: <https://polyformproject.org/licenses/noncommercial/1.0.0>
+
+Required Notice: Copyright 2026 Dan Lab (https://dani.danlab.dev)
+
+The other parts of Dani Dex belong to other people. This license gives you no rights to those parts.
+Each one stays under its own terms, which are in the file `THIRD_PARTY_NOTICES`. A copy of Dani Dex
+must include that file.

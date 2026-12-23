@@ -262,7 +262,9 @@ export async function buildProductionCatalog(outputArgument?: string): Promise<s
   validateOutputTarget(output);
   const version = catalogVersionNumber(spec.catalogVersion);
   const license = await readFile(join(sourceRoot, "licenses", "APACHE-2.0.txt"), "utf8");
-  const daniDexLicense = await readFile(join(projectRoot, "docs", "LICENSE"), "utf8");
+  const daniDexLicense = (
+    await Promise.all(["LICENSE", "THIRD_PARTY_NOTICES"].map((file) => readFile(join(projectRoot, file), "utf8")))
+  ).join("\n");
   const staging = await mkdtemp(join(tmpdir(), "dani-dex-production-catalog-"));
 
   try {
@@ -364,7 +366,7 @@ async function promptArchive(skill: SkillSpec, license: string, sources: Catalog
   } else validateSkillMarkdown(skill.slug, markdown);
   const notice =
     skill.source === "openbot"
-      ? "Original Skill instructions by the dani-dex team. Licensed under PolyForm Noncommercial 1.0.0 (LICENSE.txt).\n"
+      ? "Skill instructions for dani-dex. The license and the third-party notices are in LICENSE.txt.\n"
       : createSkillNotice(skill, sources[skill.source]);
   const entries: Record<string, [Uint8Array, { mtime: Date }]> = {
     "LICENSE.txt": [utf8Bytes(license), { mtime: zipTimestamp }],

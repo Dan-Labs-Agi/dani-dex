@@ -65,6 +65,8 @@ await Promise.all([
   access(resolve(resourcesPath, "app.asar")),
   access(packagedIconPath),
   access(sourceIconPath),
+  access(resolve(resourcesPath, "LICENSE")),
+  access(resolve(resourcesPath, "THIRD_PARTY_NOTICES")),
   access(resolve(resourcesPath, "licenses/Electron-LICENSE")),
   access(resolve(resourcesPath, "licenses/LICENSES.chromium.html")),
   access(resolve(resourcesPath, "licenses/sherpa-onnx-LICENSE")),
