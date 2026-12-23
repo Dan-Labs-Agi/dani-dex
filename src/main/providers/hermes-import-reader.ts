@@ -23,7 +23,7 @@ const UNSAFE_FILE_PREFIX = sourceText("error.skill.unsafeFile", { name: "" });
 const MAX_TEXT_BYTES = 256 * 1024;
 const MAX_SKILLS = 200;
 const MAX_JOBS = 200;
-const EXPORT_SKILL_NAME = "dani-dex-export";
+const EXPORT_SKILL_NAMES = ["dani-dex-export", "openbot-export"];
 const SKILL_CODE =
   /^(?:scripts|bin)\/|\.(?:sh|bash|zsh|fish|py|js|mjs|cjs|ts|rb|pl|php|ps1|bat|cmd|exe|go|rs|lua|jar)$/iu;
 const LOCAL_DELIVERY = new Set(["", "local", "origin"]);
@@ -244,7 +244,7 @@ const readSkills = Effect.fn("HermesImport.readSkills")(function* (folder: strin
   for (const directory of (yield* skillFolders(folder)).slice(0, MAX_SKILLS)) {
     const text = (yield* readText(join(directory, "SKILL.md"))) ?? "";
     const name = frontmatterName(text) ?? basename(directory);
-    if (name === EXPORT_SKILL_NAME) continue;
+    if (EXPORT_SKILL_NAMES.includes(name)) continue;
     if (bundled.has(name)) {
       builtInSkills += 1;
       continue;

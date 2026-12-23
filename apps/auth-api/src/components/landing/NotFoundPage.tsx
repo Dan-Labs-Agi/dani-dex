@@ -103,7 +103,7 @@ export function NotFoundPage() {
           </div>
           <ol class="not-found-terminal-lines">
             <li class="not-found-line not-found-line-command" style={{ "--line": 0 }}>
-              <span class="not-found-prompt">$</span> openbot open{" "}
+              <span class="not-found-prompt">$</span> dani-dex open{" "}
               <span class="not-found-path">{location().pathname}</span>
             </li>
             <For each={SEARCH_STEPS}>

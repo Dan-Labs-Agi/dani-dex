@@ -16,23 +16,23 @@ long-job; curl -sS -X POST "$(cat "$OPENBOT_AUTOMATION/url")/v1/agents/<agentId>
 
 ## Command line
 
-`openbot-cli` uses this API, so you do not write the requests yourself. It needs Node 18 or later.
+`dani-dex-cli` uses this API, so you do not write the requests yourself. It needs Node 18 or later.
 dani-dex puts it in its resources folder:
 
-- macOS: `/Applications/dani-dex.app/Contents/Resources/cli/openbot-cli.mjs`
-- Linux: `resources/cli/openbot-cli.mjs` in the install folder (for an AppImage, copy it out of the image)
-- Windows: `resources\cli\openbot-cli.mjs` in the install folder. The default folder is
+- macOS: `/Applications/dani-dex.app/Contents/Resources/cli/dani-dex-cli.mjs`
+- Linux: `resources/cli/dani-dex-cli.mjs` in the install folder (for an AppImage, copy it out of the image)
+- Windows: `resources\cli\dani-dex-cli.mjs` in the install folder. The default folder is
   `%LOCALAPPDATA%\Programs\dani-dex`.
 
 ```sh
-alias openbot-cli='node "/Applications/dani-dex.app/Contents/Resources/cli/openbot-cli.mjs"'
-openbot-cli list                                    # the agents with Local scripts on
-openbot-cli run "Ada" "Run the tests and tell me what failed" --wait
-openbot-cli run "Ada" - --wait --json < task.md     # the task from standard input, one JSON answer
-openbot-cli status "Ada" <deliveryId>               # a delivery that an earlier run left
-openbot-cli agent set-account "Ada" <accountId>     # or "default" for the provider's own sign-in
-openbot-cli agent set-model "Ada" claude-opus-5-5 --effort high
-openbot-cli agent new-chat "Ada"                    # the agent forgets the chat; its setup stays
+alias dani-dex-cli='node "/Applications/dani-dex.app/Contents/Resources/cli/dani-dex-cli.mjs"'
+dani-dex-cli list                                    # the agents with Local scripts on
+dani-dex-cli run "Ada" "Run the tests and tell me what failed" --wait
+dani-dex-cli run "Ada" - --wait --json < task.md     # the task from standard input, one JSON answer
+dani-dex-cli status "Ada" <deliveryId>               # a delivery that an earlier run left
+dani-dex-cli agent set-account "Ada" <accountId>     # or "default" for the provider's own sign-in
+dani-dex-cli agent set-model "Ada" claude-opus-5-5 --effort high
+dani-dex-cli agent new-chat "Ada"                    # the agent forgets the chat; its setup stays
 ```
 
 `<agent>` is an agent ID or a name; case is ignored. Without `--wait`, `run` returns when the

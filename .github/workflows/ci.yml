@@ -306,7 +306,7 @@ jobs:
           if-no-files-found: ignore
 
   automation-cli-e2e:
-    # Runs `openbot-cli` with Node against the real Local scripts server on a loopback port, with
+    # Runs `dani-dex-cli` with Node against the real Local scripts server on a loopback port, with
     # an in-memory agent service. It needs no Electron, display or external service.
     name: Local scripts CLI E2E
     needs: detect
