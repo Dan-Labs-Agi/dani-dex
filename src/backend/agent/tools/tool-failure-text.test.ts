@@ -63,8 +63,9 @@ describe("toolCallName", () => {
   });
 
   it("keeps the name of a server that a person added", () => {
-    const own = { type: "toolCall", name: "mcp__dani_deadbeef__remember" };
-    expect(toolCallName(item(own))).toBe("openbot_deadbeef.remember");
+    const server = "openbot_deadbeef";
+    const own = { type: "toolCall", name: `mcp__${server}__remember` };
+    expect(toolCallName(item(own))).toBe(`${server}.remember`);
   });
 
   it("runs a tool that is called by its old name", () => {
