@@ -5,9 +5,9 @@ import {
   type McpKeyValue,
   type McpServerConfig,
   type TeamMemberSummary,
-} from "@openbot/contracts/ipc";
-import { MCP_MEMBER_ACCESS_CAPABILITY } from "@openbot/contracts/team-protocol/current";
-import { sourceText } from "@openbot/i18n/source";
+} from "@dani-dex/contracts/ipc";
+import { MCP_MEMBER_ACCESS_CAPABILITY } from "@dani-dex/contracts/team-protocol/current";
+import { sourceText } from "@dani-dex/i18n/source";
 import { mcpOAuthAccountKey, normalizeResource } from "../../../backend/mcp/mcp-oauth-provider";
 import type { TeamApiMcpServerOwners } from "../dependencies";
 import { HttpError } from "../http-error";

@@ -8,7 +8,7 @@ import {
   type DynamicIslandAction,
   IPC_ENDPOINTS,
   isDynamicIslandPresentation,
-} from "@openbot/contracts/ipc";
+} from "@dani-dex/contracts/ipc";
 import { Effect, Schema } from "effect";
 import { app, BrowserWindow, ipcMain, screen } from "electron";
 import { registerIpcGroup } from "../../../src/main/ipc/define-ipc-group";

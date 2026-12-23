@@ -1,5 +1,5 @@
 import { DurableObject } from "cloudflare:workers";
-import type { RemoteMemberRole } from "@openbot/contracts/signal-protocol/ticket";
+import type { RemoteMemberRole } from "@dani-dex/contracts/signal-protocol/ticket";
 import type { WorkerBindings } from "./types";
 
 export interface HostStateCredential {

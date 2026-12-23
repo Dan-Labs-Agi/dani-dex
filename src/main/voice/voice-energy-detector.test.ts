@@ -5,7 +5,7 @@ import {
   EnergyDetector,
   type EnergyEvent,
   frameLoudness,
-} from "@openbot/contracts/voice-duplex";
+} from "@dani-dex/contracts/voice-duplex";
 import { describe, expect, it } from "vitest";
 
 const loud = new Float32Array(160).fill(0.2);

@@ -1,4 +1,4 @@
-import { PlatformLogo } from "@openbot/brand";
+import { PlatformLogo } from "@dani-dex/brand";
 import { createSignal, createUniqueId, For, onSettled, Show } from "solid-js";
 import { landingAnalytics } from "../../lib/analytics";
 import { ANDROID_APK_AVAILABLE } from "../../lib/android-apk";
@@ -8,7 +8,11 @@ import {
   type DownloadPlatform,
   detectDownloadPlatform,
 } from "../../lib/download-platforms";
-import { EXTERNAL_LINK_REL, OPENBOT_ALTERNATE_DOWNLOAD_LINKS, OPENBOT_ANDROID_APK_LINK } from "../../lib/landing-links";
+import {
+  DANI_DEX_ALTERNATE_DOWNLOAD_LINKS,
+  DANI_DEX_ANDROID_APK_LINK,
+  EXTERNAL_LINK_REL,
+} from "../../lib/landing-links";
 import type { LandingPageText } from "../../lib/landing-page-text";
 import { detectMobilePlatform, MOBILE_APP_ORDER, MOBILE_APPS, type MobilePlatform } from "../../lib/mobile-apps";
 import { LandingIcon } from "./LandingIcon";
@@ -52,7 +56,7 @@ function heroOffer(platform: HeroPlatform, text: LandingPageText): HeroOffer {
     return {
       label: MAC_INTEL_LABEL,
       action: intelMac,
-      href: OPENBOT_ALTERNATE_DOWNLOAD_LINKS.macos,
+      href: DANI_DEX_ALTERNATE_DOWNLOAD_LINKS.macos,
       status: available,
       external: false,
     };
@@ -60,7 +64,7 @@ function heroOffer(platform: HeroPlatform, text: LandingPageText): HeroOffer {
     return {
       label: ANDROID_APK_LABEL,
       action: apk,
-      href: OPENBOT_ANDROID_APK_LINK,
+      href: DANI_DEX_ANDROID_APK_LINK,
       status: available,
       external: false,
     };

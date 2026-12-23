@@ -1,4 +1,4 @@
-import type { TeachStep, TeachTrace } from "@openbot/contracts/ipc";
+import type { TeachStep, TeachTrace } from "@dani-dex/contracts/ipc";
 
 function teachSlug(name: string): string {
   const slug = name

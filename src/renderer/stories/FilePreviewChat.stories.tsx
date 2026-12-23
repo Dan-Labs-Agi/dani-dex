@@ -1,6 +1,6 @@
-import { Bubble, BubbleContent } from "@openbot/ui";
-import type { AgentMessage } from "@openbot/ui/data";
-import { MessageBody } from "@openbot/ui/features/conversation/MessageRendering";
+import { Bubble, BubbleContent } from "@dani-dex/ui";
+import type { AgentMessage } from "@dani-dex/ui/data";
+import { MessageBody } from "@dani-dex/ui/features/conversation/MessageRendering";
 import { createEffect, createSignal, For, Show, untrack } from "solid-js";
 import { fn } from "storybook/test";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";

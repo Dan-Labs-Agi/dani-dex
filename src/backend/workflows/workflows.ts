@@ -1,6 +1,6 @@
-import { isAgentProvider } from "@openbot/contracts/agent-providers";
-import { attachmentMimeTypeForName } from "@openbot/contracts/attachment-files";
-import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
+import { isAgentProvider } from "@dani-dex/contracts/agent-providers";
+import { attachmentMimeTypeForName } from "@dani-dex/contracts/attachment-files";
+import { INPUT_LIMITS } from "@dani-dex/contracts/input-limits";
 import {
   type AgentEvent,
   type AgentReasoningEffort,
@@ -57,10 +57,10 @@ import {
   workflowMediaKind,
   workflowMediaModel,
   workflowMediaSpecs,
-} from "@openbot/contracts/ipc";
-import { type DynamicRecord, isOneOf } from "@openbot/contracts/runtime-values";
-import { sourceText } from "@openbot/i18n/source";
-import { createOpenBotLogger } from "@openbot/logging";
+} from "@dani-dex/contracts/ipc";
+import { type DynamicRecord, isOneOf } from "@dani-dex/contracts/runtime-values";
+import { sourceText } from "@dani-dex/i18n/source";
+import { createDaniDexLogger } from "@dani-dex/logging";
 import {
   Cause,
   Context,
@@ -196,7 +196,7 @@ import {
   usedMediaSettings,
 } from "./workflow-walk";
 
-const logger = createOpenBotLogger("workflows");
+const logger = createDaniDexLogger("workflows");
 
 const GITHUB_CHAIN_RUNS = 3;
 const GITHUB_CHAIN_WINDOW_MS = 10 * 60_000;
@@ -442,7 +442,7 @@ interface WorkflowsShape {
   working(): boolean;
 }
 
-class Workflows extends Context.Service<Workflows, WorkflowsShape>()("openbot/backend/Workflows") {
+class Workflows extends Context.Service<Workflows, WorkflowsShape>()("dani-dex/backend/Workflows") {
   static layer(dependencies: WorkflowsDependencies) {
     return Layer.effect(
       Workflows,

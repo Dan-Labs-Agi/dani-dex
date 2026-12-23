@@ -1,6 +1,6 @@
-import { isNewerMobileVersion } from "@openbot/contracts/mobile-features";
+import { isNewerMobileVersion } from "@dani-dex/contracts/mobile-features";
 import { ANDROID_APK_FIRST_VERSION, MOBILE_LATEST_VERSIONS } from "../server/mobile-features-config";
-import { OPENBOT_LINKS } from "./landing-links";
+import { DANI_DEX_LINKS } from "./landing-links";
 
 export interface AndroidApkRelease {
   tag: string;
@@ -14,7 +14,7 @@ export function androidApkRelease(version: string): AndroidApkRelease {
   if (!VERSION_PATTERN.test(version)) throw new Error(`${version} is not a store version of the Android app.`);
   const tag = `android-v${version}`;
   const asset = `dani-dex-${version}.apk`;
-  return { tag, asset, url: `${OPENBOT_LINKS.releases}/download/${tag}/${asset}` };
+  return { tag, asset, url: `${DANI_DEX_LINKS.releases}/download/${tag}/${asset}` };
 }
 
 export function androidApkVersion(

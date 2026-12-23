@@ -1,4 +1,4 @@
-import { WATCH_RELAY_ROUTES } from "@openbot/contracts/team-protocol/watch-relay-v1";
+import { WATCH_RELAY_ROUTES } from "@dani-dex/contracts/team-protocol/watch-relay-v1";
 import { runCauseEffect } from "../../../backend/effect-boundary";
 import type { TeamApiWatchRelay } from "../dependencies";
 import type { RouteOutcome, TeamApiRequestContext } from "../request-context";

@@ -1,12 +1,12 @@
 import { connect, type Socket } from "node:net";
-import { type DynamicRecord, isDynamicRecord } from "@openbot/contracts/runtime-values";
+import { type DynamicRecord, isDynamicRecord } from "@dani-dex/contracts/runtime-values";
 import { Effect } from "effect";
 import { CuaDriverFailure } from "./cua-driver-effects";
 
 const REQUEST_TIMEOUT_MS = 2_000;
 const MAX_RESPONSE_BYTES = 4_194_304;
-const SESSION_ID = "openbot-highlight";
-const TEACH_SESSION_ID = "openbot-teach";
+const SESSION_ID = "dani-dex-highlight";
+const TEACH_SESSION_ID = "dani-dex-teach";
 const ACTION_TIMEOUT_MS = 30_000;
 export const HIGHLIGHT_OWNER_SHORT_ID = SESSION_ID.slice(-8);
 

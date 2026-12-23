@@ -1,5 +1,5 @@
-import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
-import { ROUTINE_LIMIT_POLICIES, ROUTINE_MISSED_POLICIES, ROUTINE_RUN_PLACES } from "@openbot/contracts/ipc";
+import { INPUT_LIMITS } from "@dani-dex/contracts/input-limits";
+import { ROUTINE_LIMIT_POLICIES, ROUTINE_MISSED_POLICIES, ROUTINE_RUN_PLACES } from "@dani-dex/contracts/ipc";
 import { z } from "zod";
 import { WEBHOOK_EVENT_TYPE_MAX_LENGTH, WEBHOOK_FILTERS_LIMIT } from "./webhook-trigger";
 
@@ -63,7 +63,7 @@ export const routineScheduleZodSchema = z
   .describe("Routine schedule. Weekdays use 0 for Sunday through 6 for Saturday; clock values use HH:mm local time.");
 
 export const ROUTINE_INSTRUCTION_RULE =
-  "Runs start a new session with only recent messages. Write standalone steps: service, tool (e.g. openbot_browser with site and signed-in tab, MCP tool, or teammate), account, what and where to report, and when to report nothing. Never refer to chat or say 'as before'.";
+  "Runs start a new session with only recent messages. Write standalone steps: service, tool (e.g. dani_browser with site and signed-in tab, MCP tool, or teammate), account, what and where to report, and when to report nothing. Never refer to chat or say 'as before'.";
 
 export const routineInstructionZodSchema = z
   .string()

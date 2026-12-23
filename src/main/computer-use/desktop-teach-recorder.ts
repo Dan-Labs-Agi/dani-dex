@@ -5,11 +5,11 @@ import {
   DESKTOP_TEACH_MAX_SCREENS,
   type DesktopTeachRow,
   type DesktopTeachScreen,
-} from "@openbot/contracts/ipc";
-import { type DynamicRecord, isDynamicRecord, isString } from "@openbot/contracts/runtime-values";
-import { createOpenBotLogger } from "@openbot/logging";
+} from "@dani-dex/contracts/ipc";
+import { type DynamicRecord, isDynamicRecord, isString } from "@dani-dex/contracts/runtime-values";
+import { createDaniDexLogger } from "@dani-dex/logging";
 
-const logger = createOpenBotLogger("desktop-teach");
+const logger = createDaniDexLogger("desktop-teach");
 
 /** How often the recording looks at the frontmost window. */
 const POLL_MS = 1_200;

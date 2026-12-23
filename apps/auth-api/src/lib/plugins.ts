@@ -1,9 +1,9 @@
-import { SKILL_CATEGORY_LABELS } from "@openbot/contracts/ipc-skills";
-import { createPluginShareUrl } from "@openbot/contracts/plugin-links";
-import { type DynamicRecord, isDynamicRecord, isString } from "@openbot/contracts/runtime-values";
+import { SKILL_CATEGORY_LABELS } from "@dani-dex/contracts/ipc-skills";
+import { createPluginShareUrl } from "@dani-dex/contracts/plugin-links";
+import { type DynamicRecord, isDynamicRecord, isString } from "@dani-dex/contracts/runtime-values";
 import { MARKETPLACE_APPS_ROUTE } from "./marketplace-routes";
 import { PLUGIN_CATALOG_DETAILS, PLUGIN_CATALOG_INDEX, type PluginCatalogDetail } from "./plugin-catalog.generated";
-import { OPENBOT_SITE_URL, type PageSocialImage } from "./site-metadata";
+import { DANI_DEX_SITE_URL, type PageSocialImage } from "./site-metadata";
 
 export interface SitePlugin extends PluginCatalogDetail {
   featured: boolean;
@@ -157,11 +157,11 @@ export function pluginIconPath(slug: string, appId?: string): string {
   return appId ? `${path}?app=${encodeURIComponent(appId)}` : path;
 }
 
-export function pluginUrl(slug: string, siteUrl: string = OPENBOT_SITE_URL): string {
+export function pluginUrl(slug: string, siteUrl: string = DANI_DEX_SITE_URL): string {
   return new URL(pluginPath(slug), siteUrl).toString();
 }
 
-export function pluginIndexUrl(siteUrl: string = OPENBOT_SITE_URL): string {
+export function pluginIndexUrl(siteUrl: string = DANI_DEX_SITE_URL): string {
   return new URL(MARKETPLACE_APPS_ROUTE, siteUrl).toString();
 }
 

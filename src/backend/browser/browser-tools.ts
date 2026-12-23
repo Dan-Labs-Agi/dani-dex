@@ -1,4 +1,4 @@
-import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
+import { INPUT_LIMITS } from "@dani-dex/contracts/input-limits";
 import {
   BROWSER_TAKEOVER_REASONS,
   isNearRecipient,
@@ -7,10 +7,10 @@ import {
   VAULT_PASSWORD_LIMIT,
   VAULT_TEXT_LIMIT,
   type VaultContactFields,
-} from "@openbot/contracts/ipc";
-import { isDynamicRecord } from "@openbot/contracts/runtime-values";
-import { TWO_STEP_KEY_LIMIT } from "@openbot/contracts/two-step-code";
-import { UI_BLOCK_LIMITS, UI_VAULT_REQUEST_KINDS } from "@openbot/contracts/ui-blocks";
+} from "@dani-dex/contracts/ipc";
+import { isDynamicRecord } from "@dani-dex/contracts/runtime-values";
+import { TWO_STEP_KEY_LIMIT } from "@dani-dex/contracts/two-step-code";
+import { UI_BLOCK_LIMITS, UI_VAULT_REQUEST_KINDS } from "@dani-dex/contracts/ui-blocks";
 import { z } from "zod";
 import { advertisedJsonSchema } from "../agent/tools/advertised-json-schema";
 import {
@@ -20,7 +20,7 @@ import {
 } from "./browser-fill-fields";
 import { repairBrowserStep, repairBrowserToolInput } from "./browser-tool-input";
 
-export const OPENBOT_BROWSER_NAMESPACE = "openbot_browser";
+export const DANI_DEX_BROWSER_NAMESPACE = "dani_browser";
 
 const identifier = z.string().min(1).max(INPUT_LIMITS.identifier);
 const requiredString = (max: number) =>
@@ -602,7 +602,7 @@ export const BROWSER_TOOL_DEFINITIONS = [
 export const BROWSER_DYNAMIC_TOOLS = [
   {
     type: "namespace" as const,
-    name: OPENBOT_BROWSER_NAMESPACE,
+    name: DANI_DEX_BROWSER_NAMESPACE,
     description: "Operate dani-dex's private, persistent native Electron/CDP browser.",
     tools: BROWSER_TOOL_DEFINITIONS.map((definition) => ({
       type: "function" as const,

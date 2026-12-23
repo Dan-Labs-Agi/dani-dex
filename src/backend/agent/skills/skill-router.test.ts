@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { isDynamicRecord } from "@openbot/contracts/runtime-values";
+import { isDynamicRecord } from "@dani-dex/contracts/runtime-values";
 import { describe, expect, it } from "vitest";
 import { parse as parseYaml } from "yaml";
 import { buildRouterIndex, type RouterSkill, routedSkillLine, routeSkill, tokens } from "./skill-router";

@@ -5,7 +5,7 @@ import type {
   ConversationMessageSender,
   SaveAgentProfileInput,
   SidebarLayoutSnapshot,
-} from "@openbot/contracts/ipc";
+} from "@dani-dex/contracts/ipc";
 import {
   agentAutomationAllowed,
   agentComputerUseEnabled,
@@ -13,8 +13,8 @@ import {
   agentQuickAcknowledgementEnabled,
   decodeSaveAgentProfileResult,
   workspaceAccessEnforced,
-} from "@openbot/contracts/ipc";
-import { sourceText } from "@openbot/i18n/source";
+} from "@dani-dex/contracts/ipc";
+import { sourceText } from "@dani-dex/i18n/source";
 import { Effect, Exit, Schema, Semaphore } from "effect";
 import { causeHelpers } from "../../effect-boundary";
 import type { AgentStore } from "../../stores/agent-store";

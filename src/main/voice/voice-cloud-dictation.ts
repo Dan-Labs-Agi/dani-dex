@@ -3,8 +3,8 @@ import {
   type RestVoiceModelId,
   VOICE_KEY_PROVIDER_NAMES,
   type VoiceTranscriptionResult,
-} from "@openbot/contracts/ipc";
-import { sourceText } from "@openbot/i18n/source";
+} from "@dani-dex/contracts/ipc";
+import { sourceText } from "@dani-dex/i18n/source";
 import { Effect, Option, Schema } from "effect";
 import { VoiceOperationError } from "./voice-model-service";
 

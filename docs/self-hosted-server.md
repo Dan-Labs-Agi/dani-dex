@@ -16,7 +16,7 @@ curl -fsSL https://raw.githubusercontent.com/Dan-Labs-Agi/dani-dex/main/scripts/
 sudo dani-dex login
 ```
 
-`openbot login` asks for your email and the code that dani-dex sends to it. After the sign-in, the
+`dani-dex login` asks for your email and the code that dani-dex sends to it. After the sign-in, the
 server shows in the server list of that account. Its name is "dani-dex"; give another one with
 `sudo dani-dex login --name <name>` or `sudo openbot name <name>`. A name has 6 to 32 characters.
 Then connect a provider from the app, as on a hosted server (see
@@ -32,7 +32,7 @@ The app shows one command with a one-time claim of your account:
 ```
 
 Run it on the server, or give it to an AI agent there with Copy for an AI agent. It asks no
-questions. It installs dani-dex, signs the server in with the claim (`openbot login --claim`), waits
+questions. It installs dani-dex, signs the server in with the claim (`dani-dex login --claim`), waits
 until the server is online, and ends with "dani-dex is connected to your account." and exit code 0.
 The app sees the new server in the server list and shows Open server.
 
@@ -42,7 +42,7 @@ The app sees the new server in the server list and shows Open server.
   argument or a sudo variable, because sudo logs both (`COMMAND=` and `ENV=` in `/var/log/auth.log`
   and the journal), and `ps` shows arguments to each user. A command that you paste stays in the
   history of your shell. Make a new command when it expired or when somebody else saw it.
-- The install refuses a claim on a server that is signed in already. Run `sudo openbot logout` first.
+- The install refuses a claim on a server that is signed in already. Run `sudo dani-dex logout` first.
 
 ### Install from a chat
 
@@ -102,7 +102,7 @@ printf '{"email":"%s"}' owner@example.com |
 ```
 
 `server-claims.header` holds one line, `Authorization: Bearer <token>`, so the token is in no process
-argument. `openbot login --claim` reads the claim from standard input, or asks for it without an echo
+argument. `dani-dex login --claim` reads the claim from standard input, or asks for it without an echo
 in a terminal, for the same reason.
 
 - `POST /v2/admin/server-claims` needs the `SERVER_CLAIMS_ADMIN_TOKEN` of the account service. It
@@ -142,16 +142,16 @@ open a database that a newer one migrated. It also refuses a computer that is a 
 | Command | Use |
 | --- | --- |
 | `dani-dex status` | Show the version, the account, the server state, the memory and a staged update. |
-| `openbot login [<email>] [--name <name>]` | Sign in with an email code. |
-| `openbot login --claim [--name <name>]` | Sign in with an operator's one-time claim (see [Sign in with a server claim](#sign-in-with-a-server-claim)). |
-| `openbot mobile-connect` | Show a Mobile Connect QR code for the phone app (see [Phone app](#phone-app)). |
-| `openbot logout` | Sign out. The server is not available until the next sign-in. |
+| `dani-dex login [<email>] [--name <name>]` | Sign in with an email code. |
+| `dani-dex login --claim [--name <name>]` | Sign in with an operator's one-time claim (see [Sign in with a server claim](#sign-in-with-a-server-claim)). |
+| `dani-dex mobile-connect` | Show a Mobile Connect QR code for the phone app (see [Phone app](#phone-app)). |
+| `dani-dex logout` | Sign out. The server is not available until the next sign-in. |
 | `openbot name <name>` | Change the server name. |
 | `dani-dex logs [-f]` | Show the journal of `openbot.service`. |
 | `sudo dani-dex start\|stop\|restart` | Control `openbot.service`. |
 | `sudo dani-dex update` | Download, check and install the newest release now. |
-| `sudo openbot uninstall` | Sign out and remove dani-dex. The data stays (see [Remove](#remove)). |
-| `openbot version` | Show the installed version. |
+| `sudo dani-dex uninstall` | Sign out and remove dani-dex. The data stays (see [Remove](#remove)). |
+| `dani-dex version` | Show the installed version. |
 
 An owner or admin can also restart the server from the app: select Restart server in the server
 menu, or in Server settings on the phone. dani-dex closes, and `openbot.service` starts it again after
@@ -202,7 +202,7 @@ The default size is 1280x800. A [Docker](docker.md#environment) container uses t
 and the same default. A hosted server gives the agents its boat desktop, and this setting does not
 change that desktop.
 
-The display size does not change the dani-dex browser (`openbot_browser`). Its pages have their own
+The display size does not change the dani-dex browser (`dani_browser`). Its pages have their own
 size, 1200x800 when no panel shows them, and its clicks go to page elements.
 
 To use another size, give it at the install with `--display-size 1920x1080`, or write this line in
@@ -281,10 +281,10 @@ A 1280x800 screenshot is not made smaller by any Claude or Codex model.
 ## Phone app
 
 The phone app has no email sign-in. It signs in with a Mobile Connect code. A server has no screen
-for the code, so `openbot mobile-connect` shows it in the terminal:
+for the code, so `dani-dex mobile-connect` shows it in the terminal:
 
-1. Sign in the server with `openbot login`.
-2. Run `openbot mobile-connect`. In a container, run `docker exec -it <container> openbot mobile-connect`.
+1. Sign in the server with `dani-dex login`.
+2. Run `dani-dex mobile-connect`. In a container, run `docker exec -it <container> dani-dex mobile-connect`.
 3. In the phone app, select **Scan QR code** and scan the code in the terminal.
 
 The code signs the phone in to the account of the server. It works for one sign-in and expires after
@@ -298,7 +298,7 @@ already in its server list. Remove a phone from the account in the desktop app, 
 
 ## Remove
 
-`sudo openbot uninstall` signs out, then removes the service, the units, the AppArmor profile, the
+`sudo dani-dex uninstall` signs out, then removes the service, the units, the AppArmor profile, the
 `openbot` command and the server files in `/opt/dani-dex`. It keeps the home folder of the service user
 and the keyring in `/srv/openbot-hosted`. The keyring has the key of the encrypted data in that home
 folder, so keep or delete the two together. `/srv/openbot-keyring` has a copy of the keyring that only
@@ -347,7 +347,7 @@ and each start of dani-dex add one rule to `/etc/apparmor.d/local/bwrap-userns-r
 `priority=1 allow pix /** -> &bwrap,`. The Ubuntu profile of `/usr/bin/bwrap` removes all
 capabilities from the programs that `bwrap` starts, and the Claude sandbox ("Workspace only") needs
 `CAP_SYS_ADMIN` there. With the rule, those programs keep the profile of `bwrap`, for all users of
-the computer. `sudo openbot uninstall` removes the rule.
+the computer. `sudo dani-dex uninstall` removes the rule.
 
 With `mode` set to `self`, `openbot-hosted-server` does not wait for a claim or for a boat desktop.
 It starts a D-Bus session with an unlocked keyring, as on a hosted server, and runs dani-dex under

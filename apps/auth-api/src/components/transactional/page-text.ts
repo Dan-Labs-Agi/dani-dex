@@ -1,6 +1,6 @@
-import type { NearOwnerAction } from "@openbot/contracts/ipc";
-import type { WebMessagingInstallPlatform } from "@openbot/contracts/web-messaging-install";
-import type { AppTranslate } from "@openbot/i18n";
+import type { NearOwnerAction } from "@dani-dex/contracts/ipc";
+import type { WebMessagingInstallPlatform } from "@dani-dex/contracts/web-messaging-install";
+import type { AppTranslate } from "@dani-dex/i18n";
 import { DOWNLOAD_PLATFORMS, type DownloadPlatform } from "../../lib/download-platforms";
 import type { NearSignFailure } from "../../lib/near-sign-actions";
 import type { FailureKind } from "./MessagingConnectPage";

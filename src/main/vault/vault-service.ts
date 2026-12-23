@@ -17,7 +17,7 @@ import {
   type VaultStatus,
   type VaultTwoStepCode,
   vaultItemAllows,
-} from "@openbot/contracts/ipc";
+} from "@dani-dex/contracts/ipc";
 import {
   normalizeTwoStepKey,
   parseTwoStepKey,
@@ -25,9 +25,9 @@ import {
   twoStepCode,
   twoStepKeySecret,
   twoStepRemainingMs,
-} from "@openbot/contracts/two-step-code";
-import { type SourceMessages, sourceText } from "@openbot/i18n/source";
-import { createOpenBotLogger, replaceSecretValueGroup } from "@openbot/logging";
+} from "@dani-dex/contracts/two-step-code";
+import { type SourceMessages, sourceText } from "@dani-dex/i18n/source";
+import { createDaniDexLogger, replaceSecretValueGroup } from "@dani-dex/logging";
 import { Effect, Semaphore } from "effect";
 import {
   type PasswordVault,
@@ -299,7 +299,7 @@ function replaceOrAdd<T extends { id: string }>(items: readonly T[], item: T): T
 
 export const VAULT_CSV_LIMIT = 4 * 1024 * 1024;
 
-const logger = createOpenBotLogger("vault");
+const logger = createDaniDexLogger("vault");
 
 export interface VaultServiceOptions {
   store: VaultStore;

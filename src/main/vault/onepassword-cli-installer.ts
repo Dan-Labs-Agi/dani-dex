@@ -3,7 +3,7 @@ import { createWriteStream } from "node:fs";
 import { chmod, mkdir, rename, rm, stat } from "node:fs/promises";
 import { join } from "node:path";
 import { pipeline } from "node:stream/promises";
-import { sourceText } from "@openbot/i18n/source";
+import { sourceText } from "@dani-dex/i18n/source";
 import { Effect } from "effect";
 import { extractZipFiles } from "../providers/provider-runtime-archive";
 import type { RuntimeTarget } from "../providers/provider-runtime-descriptors";

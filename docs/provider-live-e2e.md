@@ -12,7 +12,7 @@ The runner is the [e2e](https://e2e.com/docs) framework. The files are in `scrip
 1. `scripts/e2e/providers/provider-live-e2e.ts` starts the local account service when this worktree has none,
    builds the desktop app, and runs `e2e run`.
 2. e2e starts one app for each provider (`start-app.ts`), all at the same time. Each app has its own
-   profile in `.openbot-build/provider-live/<provider>/profile` and its own DevTools port.
+   profile in `.dani-build/provider-live/<provider>/profile` and its own DevTools port.
    `OPENBOT_PROVIDER_LIVE_DIR` names another folder for the profiles; CI sets it to a folder outside
    the checkout, because other jobs of the runner clean the checkout.
 3. `provider-answers.e2e.ts` runs one time for each app. It waits until the provider is available,
@@ -42,7 +42,7 @@ card:
   team's test Google account in the dani-dex browser first. On a Mac where the Mail app is set up, an
   agent can also read the developer's own mail, and the report then holds it.
 
-Each task writes `.openbot-build/provider-live-bench/<provider>-<task>.json` with the steps of the
+Each task writes `.dani-build/provider-live-bench/<provider>-<task>.json` with the steps of the
 turn, the answer, the connect cards and the expected value. A turn that waits for the user, such as
 for a sign-in card, stops after 90 seconds with no change.
 
@@ -83,7 +83,7 @@ they need a model of their own.
 
 The app needs an account. It starts with `OPENBOT_DEV_REMOTE_ROLE=host`, which signs a development
 account in on the local account service, as `bun run dev` does. Each app names its own account in
-`OPENBOT_DEV_HOST_EMAIL` (`openbot-live-<provider>@example.com`), and the profile stays between runs
+`OPENBOT_DEV_HOST_EMAIL` (`dani-dex-live-<provider>@example.com`), and the profile stays between runs
 because it holds that sign-in: the account service permits 5 sign-ins for one email in 15 minutes,
 with a wait of up to 60 seconds between two.
 

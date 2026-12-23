@@ -11,15 +11,15 @@ import {
   type RoutineRun,
   routineQuietStepsItemId,
   routineRunConversationEvent,
-} from "@openbot/contracts/ipc";
-import { sourceText } from "@openbot/i18n/source";
-import { teeLogLines } from "@openbot/logging";
+} from "@dani-dex/contracts/ipc";
+import { sourceText } from "@dani-dex/i18n/source";
+import { teeLogLines } from "@dani-dex/logging";
 import { Effect } from "effect";
 import type { AgentBrowserHost } from "../../../src/backend/agent/turns/turn-lifecycle";
 import { installFakeAgent } from "../../provider-fakes/host";
 
-const OUT = resolve(import.meta.dirname, "../../../.openbot-build/routine-report-failure-e2e");
-const root = await mkdtemp(join(tmpdir(), "openbot-routine-failure-"));
+const OUT = resolve(import.meta.dirname, "../../../.dani-build/routine-report-failure-e2e");
+const root = await mkdtemp(join(tmpdir(), "dani-dex-routine-failure-"));
 const userData = join(root, "user-data");
 const home = join(root, "home");
 const fakeHermes = join(root, "hermes");
@@ -36,7 +36,7 @@ const { AgentRoutineStore } = await import("../../../src/backend/stores/agent-ro
 const { AgentStore } = await import("../../../src/backend/stores/agent-store");
 const { runCauseEffect } = await import("../../../src/backend/effect-boundary");
 const { MailboxStore } = await import("../../../src/backend/stores/mailbox-store");
-const { OpenBotDatabase } = await import("../../../src/backend/openbot-database");
+const { DaniDexDatabase } = await import("../../../src/backend/dani-dex-database");
 const { routineFlowRoutines } = await import("../../../src/backend/routine-flows/routine-flow-routines");
 const { RoutineFlowStore } = await import("../../../src/backend/routine-flows/routine-flow-store");
 const { createRoutineFlows } = await import("../../../src/backend/routine-flows/routine-flows");
@@ -90,7 +90,7 @@ const FAKE_PLANNER = `export default (text) => {
   return {
     ...(notice ? { thought: ${JSON.stringify(THOUGHT_TEXT)}, commentary: ${JSON.stringify(NOTICE_TEXT)} } : {}),
     commands: task.includes("RUN-STEP") ? ["ls"] : [],
-    toolItems: task.includes("NO-UPDATE-ITEM") ? ["mcp__openbot__routine_no_update"] : [],
+    toolItems: task.includes("NO-UPDATE-ITEM") ? ["mcp__dani__routine_no_update"] : [],
     calls: turnCalls,
     repeatLastCall: quietLoop,
     hang: task.includes("QUIET-HANG"),
@@ -207,7 +207,7 @@ function pass(name: string, condition: boolean, detail?: unknown) {
 
 await writeFile(fakePlanner, FAKE_PLANNER);
 await installFakeAgent(fakeHermes, "hermes", { FAKE_LOG: fakeLog, FAKE_PLANNER: fakePlanner });
-const database = new OpenBotDatabase(userData);
+const database = new DaniDexDatabase(userData);
 const store = new AgentStore(userData, home, database);
 const mailbox = new MailboxStore(userData, store.sharedRoot, store.database);
 const agents = new AgentService({

@@ -7,10 +7,10 @@ import {
   type McpServerConfig,
   SKILL_CATEGORIES,
   type SkillCategory,
-} from "@openbot/contracts/ipc";
-import type { MarketplaceListingKind } from "@openbot/contracts/marketplace-links";
-import type { TeamBlueprint } from "@openbot/contracts/team-blueprint";
-import { errorReference } from "@openbot/user-errors";
+} from "@dani-dex/contracts/ipc";
+import type { MarketplaceListingKind } from "@dani-dex/contracts/marketplace-links";
+import type { TeamBlueprint } from "@dani-dex/contracts/team-blueprint";
+import { errorReference } from "@dani-dex/user-errors";
 import { createStore, onCleanup, onSettled, untrack } from "solid-js";
 import type { MarketplaceListing } from "./marketplace-listing";
 import type { MarketplaceApp, MarketplaceModel } from "./marketplace-model";
@@ -141,7 +141,7 @@ export function matchesApp(app: MarketplaceApp, query: string): boolean {
   return !text || app.name.toLowerCase().includes(text) || app.tagline.toLowerCase().includes(text);
 }
 
-export const darkLogos = () => document.documentElement.dataset.openbotColorScheme !== "light";
+export const darkLogos = () => document.documentElement.dataset.daniColorScheme !== "light";
 
 const appKey = (name: string) => name.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
 

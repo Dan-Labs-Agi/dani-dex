@@ -16,7 +16,7 @@ import {
   startOpenCodeHarness,
 } from "./opencode-agent-harness";
 
-const OUT = resolve(import.meta.dirname, "../../../.openbot-build/opencode-agent-smoke");
+const OUT = resolve(import.meta.dirname, "../../../.dani-build/opencode-agent-smoke");
 const NL = "\n";
 const SUBAGENT_MARKER = "SMOKE-SUBAGENT";
 const ANSWER = "Blue, please.";
@@ -32,14 +32,14 @@ interface Report {
   firstRequest?: { tools: string[]; skills: string[]; catalog: ReturnType<typeof codeModeCatalog> };
   steps: StepReport[];
   hostRequests: string[];
-  openbotToolCalls: string[];
+  daniDexToolCalls: string[];
   subagentRequests: number;
   file?: string;
   userRules?: { tools: string[]; skills: string[]; catalog: ReturnType<typeof codeModeCatalog>; defaults: Json };
   error?: string;
 }
 
-const report: Report = { passed: false, steps: [], hostRequests: [], openbotToolCalls: [], subagentRequests: 0 };
+const report: Report = { passed: false, steps: [], hostRequests: [], daniDexToolCalls: [], subagentRequests: 0 };
 const harness = await startOpenCodeHarness("opencode-agent-smoke");
 const { workspace } = harness;
 const file = join(workspace, "a.txt");
@@ -58,7 +58,7 @@ const steps: ModelAnswer[] = [
   {
     tool: "execute",
     arguments: {
-      code: 'return await tools.openbot.ask_user({ questions: [{ id: "color", question: "Which color?" }] });',
+      code: 'return await tools.dani.ask_user({ questions: [{ id: "color", question: "Which color?" }] });',
     },
   },
 ];
@@ -76,7 +76,7 @@ function answerHost(client: AgentClient): void {
     report.hostRequests.push(request.method);
     if (request.method === "item/tool/call") {
       const tool = getString(request.params, "tool") ?? "";
-      report.openbotToolCalls.push(`${getString(request.params, "namespace") ?? ""}.${tool}`);
+      report.daniDexToolCalls.push(`${getString(request.params, "namespace") ?? ""}.${tool}`);
       client.respond(request.id, { success: true, contentItems: [{ type: "inputText", text: ANSWER }] });
       return;
     }
@@ -155,7 +155,7 @@ try {
   assert.match(result("grep"), /a\.txt/u);
   assert.ok(report.subagentRequests > 0, "The subagent sent no request.");
   assert.match(result("subagent"), /done/u);
-  assert.deepEqual(report.openbotToolCalls, ["openbot.ask_user"]);
+  assert.deepEqual(report.daniDexToolCalls, ["dani.ask_user"]);
   assert.ok(result("execute").includes(ANSWER), `execute did not return the answer: ${result("execute")}`);
   await runCauseEffect(client.stop());
 

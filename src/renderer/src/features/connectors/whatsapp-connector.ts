@@ -3,10 +3,10 @@ import type {
   StartWhatsAppLinkInput,
   WhatsAppLinkState,
   WhatsAppOverview,
-} from "@openbot/contracts/ipc";
-import { sourceText } from "@openbot/i18n/source";
-import { WHATSAPP_LINK_IDLE } from "@openbot/ui/features/settings/WhatsAppIntegrationPanel";
-import { currentText } from "@openbot/ui/text";
+} from "@dani-dex/contracts/ipc";
+import { sourceText } from "@dani-dex/i18n/source";
+import { WHATSAPP_LINK_IDLE } from "@dani-dex/ui/features/settings/WhatsAppIntegrationPanel";
+import { currentText } from "@dani-dex/ui/text";
 import { createSignal, onCleanup, untrack } from "solid-js";
 import {
   type ConnectorAnalyticsAction,
@@ -35,7 +35,7 @@ export type WhatsAppPort = Pick<
   | "setWhatsAppSenderReadOnly"
 >;
 
-export const whatsappPort = (): WhatsAppPort => window.openbot.messaging;
+export const whatsappPort = (): WhatsAppPort => window.daniDex.messaging;
 
 export type HostWhatsAppApi = Pick<
   MessagingDesktopApi,
@@ -59,7 +59,7 @@ export type HostWhatsAppApi = Pick<
 
 export function hostWhatsAppPort(
   serverId: () => string | undefined,
-  host: () => HostWhatsAppApi = () => window.openbot.messaging,
+  host: () => HostWhatsAppApi = () => window.daniDex.messaging,
 ): WhatsAppPort {
   const call = <T>(method: (api: HostWhatsAppApi, serverId: string) => Promise<T>) => {
     const id = serverId();

@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 
 const ROOT = resolve(import.meta.dirname, "../../..");
-const OUT = join(ROOT, ".openbot-build/team-webrtc-wire-parity-e2e");
+const OUT = join(ROOT, ".dani-build/team-webrtc-wire-parity-e2e");
 const beforeRef = process.argv.find((argument) => argument.startsWith("--before="))?.slice("--before=".length);
 
 type Outcome = { ok: unknown } | { error: string };

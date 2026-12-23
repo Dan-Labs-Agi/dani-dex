@@ -12,7 +12,7 @@ import type {
   HostedSiteConversationEventStatus,
   MessagePinner,
   SentMessageStats,
-} from "@openbot/contracts/ipc";
+} from "@dani-dex/contracts/ipc";
 import { AgentHistoryQueries, type AgentHistorySelection } from "./database/agent-history-queries";
 import { type AgentModelChange, AgentRoster } from "./database/agent-roster";
 import { AgentUsage } from "./database/agent-usage";
@@ -88,7 +88,7 @@ export interface StreamingMessageWrite {
 
 export type StreamingMessageResult = { revision: number } | { error: unknown };
 
-export class OpenBotDatabase {
+export class DaniDexDatabase {
   readonly #core: DatabaseCore;
   readonly usage: AgentUsage;
   readonly #conversations: ConversationQueries;

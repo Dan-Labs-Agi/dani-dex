@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { type FileHandle, mkdir, open, rm } from "node:fs/promises";
 import { join } from "node:path";
-import type { BrowserEnvironment, BrowserRecordingArtifact } from "@openbot/contracts/ipc";
+import type { BrowserEnvironment, BrowserRecordingArtifact } from "@dani-dex/contracts/ipc";
 import { Deferred, Effect, Result, Schema, Semaphore } from "effect";
 import { BrowserWindow, type WebContents } from "electron";
 import { runCauseEffect } from "../effect-boundary";
@@ -20,7 +20,7 @@ const recorderResultSchema = Schema.Struct({
   error: Schema.optional(Schema.NullOr(Schema.String)),
 });
 const recorderStartErrorSchema = Schema.Struct({
-  __openbotRecorderError: Schema.Literal(true),
+  __daniDexRecorderError: Schema.Literal(true),
   name: Schema.String,
   message: Schema.String,
 });
@@ -487,19 +487,19 @@ function startScript(sourceId: string, maxRecordingMs: number, frameSize: Record
       });
       if (state.bytes >= STOP_BYTES) state.stop('size-limit');
     });
-    globalThis.__openbotRecorder = state;
+    globalThis.__daniDexRecorder = state;
     stage = 'start'; recorder.start(1000);
     setTimeout(() => state.stop('duration-limit'), MAX_MS);
     return true;
     } catch (error) {
-      return { __openbotRecorderError: true, name: String(error?.name || 'Error'), message: stage + ': ' + String(error?.message || error) };
+      return { __daniDexRecorderError: true, name: String(error?.name || 'Error'), message: stage + ': ' + String(error?.message || error) };
     }
   })()`;
 }
 
 function stopScript(reason: BrowserRecordingArtifact["stoppedReason"]): string {
   return `(async () => {
-    const state = globalThis.__openbotRecorder;
+    const state = globalThis.__daniDexRecorder;
     if (!state) throw new Error('Recorder is not initialized.');
     state.stop(${JSON.stringify(reason)});
     return state.stopped;

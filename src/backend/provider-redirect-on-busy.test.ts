@@ -1,4 +1,4 @@
-import { agentSteersTurns, providerRedirectsWhenBusy, providerSteersTurns } from "@openbot/contracts/agent-providers";
+import { agentSteersTurns, providerRedirectsWhenBusy, providerSteersTurns } from "@dani-dex/contracts/agent-providers";
 import { describe, expect, it } from "vitest";
 
 describe("redirect when busy", () => {

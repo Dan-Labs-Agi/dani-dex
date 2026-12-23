@@ -1,6 +1,6 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { type AgentModelOption, type AgentSummary, DEFAULT_AGENT_DEFAULTS } from "@openbot/contracts/ipc";
+import { type AgentModelOption, type AgentSummary, DEFAULT_AGENT_DEFAULTS } from "@dani-dex/contracts/ipc";
 import { developerInstructions } from "../../src/backend/agent/instructions/developer-instructions";
 import { listModelsPayload } from "../../src/backend/agent/providers/model-tools";
 import { BUILTIN_TOOL_CATALOG, visibleDynamicTools } from "../../src/backend/agent/tools/tool-catalog";
@@ -8,7 +8,7 @@ import { toolGuidance } from "../../src/backend/agent/tools/tool-guidance";
 import { runDebtRatchet } from "./debt-ratchet";
 
 const ROOT = resolve(import.meta.dirname, "../..");
-const OUT = resolve(ROOT, ".openbot-build/agent-context-budget");
+const OUT = resolve(ROOT, ".dani-build/agent-context-budget");
 
 const agent: AgentSummary = {
   id: "agent-1",

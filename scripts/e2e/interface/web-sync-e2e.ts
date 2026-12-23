@@ -1,26 +1,26 @@
 import assert from "node:assert/strict";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { TEAM_API_ROUTES } from "@openbot/contracts/team-api-routes";
-import { CHANNEL_ROUTES } from "@openbot/contracts/team-protocol/channels-v1";
-import { SIDEBAR_PINS_ROUTES } from "@openbot/contracts/team-protocol/sidebar-pins-v1";
+import { TEAM_API_ROUTES } from "@dani-dex/contracts/team-api-routes";
+import { CHANNEL_ROUTES } from "@dani-dex/contracts/team-protocol/channels-v1";
+import { SIDEBAR_PINS_ROUTES } from "@dani-dex/contracts/team-protocol/sidebar-pins-v1";
 import {
   AGENTS_SYNC_COLLECTION,
   CHANNELS_SYNC_COLLECTION,
   QUEUE_SYNC_COLLECTION,
   SIDEBAR_PINS_SYNC_COLLECTION,
   WORKFLOWS_SYNC_COLLECTION,
-} from "@openbot/contracts/team-protocol/sync-collections";
+} from "@dani-dex/contracts/team-protocol/sync-collections";
 import {
   AGENT_MESSAGES_SYNC_LOG,
   CHANNEL_MESSAGES_SYNC_LOG,
   CHANNEL_PAGE_META_SYNC_COLLECTION,
   CONVERSATION_PAGE_META_SYNC_COLLECTION,
-} from "@openbot/contracts/team-protocol/sync-logs";
-import { WORKFLOWS_ROUTES } from "@openbot/contracts/team-protocol/workflows-v1";
-import { translateFor } from "@openbot/i18n";
-import { createOpenBotLogger } from "@openbot/logging";
-import { type RemoteRequestRecord, routeTemplate } from "@openbot/team-client/sync-profile";
+} from "@dani-dex/contracts/team-protocol/sync-logs";
+import { WORKFLOWS_ROUTES } from "@dani-dex/contracts/team-protocol/workflows-v1";
+import { translateFor } from "@dani-dex/i18n";
+import { createDaniDexLogger } from "@dani-dex/logging";
+import { type RemoteRequestRecord, routeTemplate } from "@dani-dex/team-client/sync-profile";
 import { type Browser, chromium, type Locator, type Page } from "playwright-core";
 import {
   instrumentRemotePeer,
@@ -35,9 +35,9 @@ import { argument, WAIT_MS } from "../messaging/channel-e2e-support";
 
 const NAME = "web-sync";
 const ROOT = resolve(import.meta.dirname, "../../..");
-const OUT = resolve(ROOT, ".openbot-build", `${NAME}-e2e`);
+const OUT = resolve(ROOT, ".dani-build", `${NAME}-e2e`);
 const english = translateFor("en");
-const logger = createOpenBotLogger(NAME);
+const logger = createDaniDexLogger(NAME);
 
 const api = (argument("api") ?? "http://localhost:3100").replace(/\/$/, "");
 const hostCdp = argument("host-cdp");
@@ -123,7 +123,7 @@ async function hostRenderer(): Promise<Page> {
   for (const context of host.contexts())
     for (const candidate of context.pages()) {
       const bridged = await candidate
-        .evaluate(() => typeof window.openbot?.agent?.channelCommand === "function")
+        .evaluate(() => typeof window.daniDex?.agent?.channelCommand === "function")
         .catch(() => false);
       if (bridged) {
         hostPage = candidate;
@@ -135,7 +135,7 @@ async function hostRenderer(): Promise<Page> {
 
 async function hostAgentId(host: Page, name: string): Promise<string> {
   const id = await host.evaluate(
-    async (wanted) => (await window.openbot.agent.listAgents()).find((agent) => agent.name === wanted)?.id ?? null,
+    async (wanted) => (await window.daniDex.agent.listAgents()).find((agent) => agent.name === wanted)?.id ?? null,
     name,
   );
   assert.ok(id, `The host has no agent with the name "${name}".`);
@@ -148,7 +148,7 @@ function renameChannel(from: string, to: string): Change {
     run: async (host) => {
       await host.evaluate(
         async ({ from, to }) => {
-          const agent = window.openbot.agent;
+          const agent = window.daniDex.agent;
           const channel = (await agent.listChannels()).find((item) => item.name === from);
           if (!channel) throw new Error("The host has no channel with this name.");
           const { title, instructions, members, leadAgentId, isolated, browser, icon } = channel;
@@ -180,7 +180,7 @@ function renameAgent(agentId: string, to: string): Change {
   return {
     label: `rename agent to "${to}"`,
     run: async (host) => {
-      await host.evaluate(({ agentId, to }) => window.openbot.agent.updateAgent({ agentId, name: to }), {
+      await host.evaluate(({ agentId, to }) => window.daniDex.agent.updateAgent({ agentId, name: to }), {
         agentId,
         to,
       });
@@ -195,7 +195,7 @@ function setPinned(agentId: string, pinned: boolean): Change {
     run: async (host) => {
       await host.evaluate(
         async ({ agentId, pinned }) => {
-          const agent = window.openbot.agent;
+          const agent = window.daniDex.agent;
           const others = (await agent.getSidebarPins()).items.filter(
             (item) => item.kind !== "agent" || item.id !== agentId,
           );
@@ -215,7 +215,7 @@ function renameWorkflow(workflowId: string, to: string): Change {
   return {
     label: `rename workflow to "${to}"`,
     run: async (host) => {
-      await host.evaluate(({ workflowId, to }) => window.openbot.workflows.rename({ workflowId, title: to }), {
+      await host.evaluate(({ workflowId, to }) => window.daniDex.workflows.rename({ workflowId, title: to }), {
         workflowId,
         to,
       });
@@ -234,7 +234,7 @@ function postChannelMessage(name: string, text: string): Change {
     run: async (host) => {
       await host.evaluate(
         async ({ name, text }) => {
-          const agent = window.openbot.agent;
+          const agent = window.daniDex.agent;
           const channel = (await agent.listChannels()).find((item) => item.name === name);
           if (!channel) throw new Error("The host has no channel with this name.");
           await agent.channelCommand({
@@ -257,7 +257,7 @@ function postChannelMessage(name: string, text: string): Change {
 async function addHostChannel(host: Page, name: string): Promise<string> {
   return host.evaluate(async (name) => {
     const channelId = crypto.randomUUID();
-    await window.openbot.agent.channelCommand({
+    await window.daniDex.agent.channelCommand({
       type: "save",
       operationId: crypto.randomUUID(),
       channelId,
@@ -268,7 +268,7 @@ async function addHostChannel(host: Page, name: string): Promise<string> {
 }
 
 async function deleteHostChannel(host: Page, channelId: string): Promise<void> {
-  await host.evaluate((channelId) => window.openbot.agent.deleteChannel(channelId), channelId);
+  await host.evaluate((channelId) => window.daniDex.agent.deleteChannel(channelId), channelId);
 }
 
 async function showAgents(page: Page): Promise<void> {
@@ -294,7 +294,7 @@ const REACTION = "👍";
 
 async function shownUserMessageId(host: Page, page: Page, agentId: string): Promise<string> {
   const ids = await host.evaluate(async (agentId) => {
-    const conversation = await window.openbot.agent.readConversationPage({ agentId });
+    const conversation = await window.daniDex.agent.readConversationPage({ agentId });
     return conversation.messages
       .filter((message) => message.author === "user" && message.source !== "routine")
       .map((message) => message.id);
@@ -304,7 +304,7 @@ async function shownUserMessageId(host: Page, page: Page, agentId: string): Prom
 }
 
 async function setHostReaction(host: Page, agentId: string, messageId: string, emoji: "👍" | null): Promise<void> {
-  await host.evaluate((input) => window.openbot.agent.setMessageReaction(input), { agentId, messageId, emoji });
+  await host.evaluate((input) => window.daniDex.agent.setMessageReaction(input), { agentId, messageId, emoji });
 }
 
 function reactionOn(page: Page, messageId: string): Locator {
@@ -364,7 +364,7 @@ function steps(): Step[] {
         const id = await hostAgentId(host, agentName);
         const pinned = await host.evaluate(
           async (agentId) =>
-            (await window.openbot.agent.getSidebarPins()).items.some(
+            (await window.daniDex.agent.getSidebarPins()).items.some(
               (item) => item.kind === "agent" && item.id === agentId,
             ),
           id,
@@ -390,7 +390,7 @@ function steps(): Step[] {
       },
       changes: async (host) => {
         const first = await host.evaluate(async () => {
-          const [workflow] = await window.openbot.workflows.list();
+          const [workflow] = await window.daniDex.workflows.list();
           return workflow ? { id: workflow.id, title: workflow.title } : null;
         });
         assert.ok(first, "The host has no workflow. Make one on the dev host first.");
@@ -437,7 +437,7 @@ function steps(): Step[] {
           {
             label: "send one message from the host",
             run: async () => {
-              await host.evaluate(({ agentId, text }) => window.openbot.agent.sendMessage({ agentId, text }), {
+              await host.evaluate(({ agentId, text }) => window.daniDex.agent.sendMessage({ agentId, text }), {
                 agentId: id,
                 text: queueText,
               });

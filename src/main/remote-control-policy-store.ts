@@ -1,5 +1,9 @@
-import { DEFAULT_REMOTE_CONTROL_POLICY, isRemoteControlAccess, type RemoteControlPolicy } from "@openbot/contracts/ipc";
-import { isBoolean, isDynamicRecord } from "@openbot/contracts/runtime-values";
+import {
+  DEFAULT_REMOTE_CONTROL_POLICY,
+  isRemoteControlAccess,
+  type RemoteControlPolicy,
+} from "@dani-dex/contracts/ipc";
+import { isBoolean, isDynamicRecord } from "@dani-dex/contracts/runtime-values";
 import { PreferenceStore } from "./preference-file";
 
 export type RemoteControlPolicyStore = PreferenceStore<RemoteControlPolicy>;

@@ -4,12 +4,12 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { AGENT_PROVIDERS, type AgentEvent, PLAN_CONTINUATION_ITEM_TYPE } from "@openbot/contracts/ipc";
+import { AGENT_PROVIDERS, type AgentEvent, PLAN_CONTINUATION_ITEM_TYPE } from "@dani-dex/contracts/ipc";
 import { Effect } from "effect";
 import type { AgentBrowserHost } from "../../../src/backend/agent/turns/turn-lifecycle";
 
-const OUT = resolve(import.meta.dirname, "../../../.openbot-build/plan-continuation-e2e");
-const root = await mkdtemp(join(tmpdir(), "openbot-plan-continuation-"));
+const OUT = resolve(import.meta.dirname, "../../../.dani-build/plan-continuation-e2e");
+const root = await mkdtemp(join(tmpdir(), "dani-dex-plan-continuation-"));
 const userData = join(root, "user-data");
 const home = join(root, "home");
 const fakeCodex = join(root, "codex");
@@ -26,7 +26,7 @@ const { AgentService } = await import("../../../src/backend/agent/agent-service"
 const { AgentStore } = await import("../../../src/backend/stores/agent-store");
 const { runCauseEffect } = await import("../../../src/backend/effect-boundary");
 const { MailboxStore } = await import("../../../src/backend/stores/mailbox-store");
-const { OpenBotDatabase } = await import("../../../src/backend/openbot-database");
+const { DaniDexDatabase } = await import("../../../src/backend/dani-dex-database");
 
 type StepStatus = "pending" | "inProgress" | "completed";
 
@@ -82,7 +82,7 @@ const finish = (turn) => {
     write({ method: "item/completed", params: { threadId: turn.threadId, turnId: turn.turnId, item: step } });
   });
   const item = { type: "agentMessage", id: "message-" + turn.turnId, text: turn.script.answer || "Done.", phase: "final_answer" };
-  if (turn.script.background) write({ method: "openbot/background-work", params: { threadId: turn.threadId, running: true } });
+  if (turn.script.background) write({ method: "dani-dex/background-work", params: { threadId: turn.threadId, running: true } });
   if (!turn.script.noAnswer) write({ method: "item/completed", params: { threadId: turn.threadId, turnId: turn.turnId, item } });
   write({ method: "turn/completed", params: { threadId: turn.threadId, turn: { id: turn.turnId, status: "completed" } } });
   if (turn.script.background) finishBackground(turn.threadId, turn.script);
@@ -93,7 +93,7 @@ const finishBackground = (threadId, script) => {
   write({ method: "turn/started", params: { threadId, turn: { id: turnId }, unprompted: true } });
   write({ method: "item/completed", params: { threadId, turnId, item: { type: "agentMessage", id: "message-" + turnId, text: script.later || "Done.", phase: "final_answer" } } });
   write({ method: "turn/completed", params: { threadId, turn: { id: turnId, status: "completed" } } });
-  write({ method: "openbot/background-work", params: { threadId, running: false } });
+  write({ method: "dani-dex/background-work", params: { threadId, running: false } });
 };
 const callNext = (turn) => {
   const call = turn.calls.shift();
@@ -105,7 +105,7 @@ const callNext = (turn) => {
   }
   const id = "tool-" + turn.turnId + "-" + turn.calls.length;
   waiting.set(id, turn);
-  write({ id, method: "item/tool/call", params: { threadId: turn.threadId, turnId: turn.turnId, callId: "call-" + id, namespace: "openbot", tool: call.tool, arguments: call.arguments } });
+  write({ id, method: "item/tool/call", params: { threadId: turn.threadId, turnId: turn.turnId, callId: "call-" + id, namespace: "dani", tool: call.tool, arguments: call.arguments } });
 };
 const answer = (message) => {
   const params = message.params || {};
@@ -272,7 +272,7 @@ async function check(name: string, run: () => Promise<unknown>) {
 await writeFile(fakeCodex, FAKE_CODEX, { mode: 0o755 });
 
 function openService() {
-  const database = new OpenBotDatabase(userData);
+  const database = new DaniDexDatabase(userData);
   const store = new AgentStore(userData, home, database);
   const mailbox = new MailboxStore(userData, store.sharedRoot, store.database);
   const service = new AgentService({

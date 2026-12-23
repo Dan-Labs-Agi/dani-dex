@@ -1,10 +1,10 @@
-import { ProviderLogo, type ProviderLogoVariant } from "@openbot/brand";
-import { inferOrganizationFromEmail, onboardingGreetingName } from "@openbot/contracts/google-profile";
-import type { CentralAuthUser } from "@openbot/contracts/ipc";
-import { STARTER_TEAMS, starterTeamById } from "@openbot/contracts/team-templates";
-import { Button, Checkbox, ChevronRight, Spinner } from "@openbot/ui";
-import { AgentAvatar } from "@openbot/ui/features/agents/AgentAvatar";
-import { useText } from "@openbot/ui/text";
+import { ProviderLogo, type ProviderLogoVariant } from "@dani-dex/brand";
+import { inferOrganizationFromEmail, onboardingGreetingName } from "@dani-dex/contracts/google-profile";
+import type { CentralAuthUser } from "@dani-dex/contracts/ipc";
+import { STARTER_TEAMS, starterTeamById } from "@dani-dex/contracts/team-templates";
+import { Button, Checkbox, ChevronRight, Spinner } from "@dani-dex/ui";
+import { AgentAvatar } from "@dani-dex/ui/features/agents/AgentAvatar";
+import { useText } from "@dani-dex/ui/text";
 import { createMemo, createUniqueId, For, Show } from "solid-js";
 import { AnalyticsConsentRow, ConsentNotice } from "./AnalyticsConsent";
 import { OnboardingProfileCard } from "./OnboardingProfileCard";

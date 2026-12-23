@@ -1,6 +1,6 @@
-import { CHANNEL_ASSIGNMENT_LIMIT_ERROR, type ChannelMember, type ChannelTask } from "@openbot/contracts/ipc";
-import { markdownPreviewText } from "@openbot/contracts/markdown-preview-text";
-import { Button, buttonVariants, DropdownMenu } from "@openbot/ui";
+import { CHANNEL_ASSIGNMENT_LIMIT_ERROR, type ChannelMember, type ChannelTask } from "@dani-dex/contracts/ipc";
+import { markdownPreviewText } from "@dani-dex/contracts/markdown-preview-text";
+import { Button, buttonVariants, DropdownMenu } from "@dani-dex/ui";
 import { For, Show } from "solid-js";
 import { useText } from "../../text";
 

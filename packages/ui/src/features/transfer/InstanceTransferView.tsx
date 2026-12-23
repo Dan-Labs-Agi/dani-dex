@@ -1,12 +1,12 @@
-import { type AgentProviderId, agentProviderName } from "@openbot/contracts/agent-providers";
+import { type AgentProviderId, agentProviderName } from "@dani-dex/contracts/agent-providers";
 import type {
   AgentImportPreviewAgent,
   InstanceTransferPreview,
   InstanceTransferResult,
   InstanceTransferSummary,
   InstanceTransferUploadProgress,
-} from "@openbot/contracts/ipc";
-import type { AppFormat, AppTranslate } from "@openbot/i18n";
+} from "@dani-dex/contracts/ipc";
+import type { AppFormat, AppTranslate } from "@dani-dex/i18n";
 import {
   ArrowLeftRight,
   ArrowRight,
@@ -30,7 +30,7 @@ import {
   SwitchField,
   TriangleAlert,
   Upload,
-} from "@openbot/ui";
+} from "@dani-dex/ui";
 import type { JSX } from "@solidjs/web";
 import { createMemo, createSignal, createUniqueId, For, onCleanup, Show, untrack } from "solid-js";
 import { RollingPrice } from "../../rolling-price";

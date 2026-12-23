@@ -1,12 +1,12 @@
 import type {
+  DaniDexDesktopApi,
   MediaApprovalCreditsSetting,
   MediaApprovalCreditsUpdate,
-  OpenBotDesktopApi,
-} from "@openbot/contracts/ipc";
+} from "@dani-dex/contracts/ipc";
 import { createStore } from "solid-js";
 
 export type HostMediaApprovalCreditsCalls = Pick<
-  OpenBotDesktopApi["hostAdmin"],
+  DaniDexDesktopApi["hostAdmin"],
   "getMediaApprovalCredits" | "setMediaApprovalCredits"
 >;
 

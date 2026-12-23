@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
-import { isAvatarHue } from "@openbot/contracts/ipc";
-import type { InstallTeamBlueprintInput } from "@openbot/contracts/team-blueprint";
-import { sourceText } from "@openbot/i18n/source";
+import { isAvatarHue } from "@dani-dex/contracts/ipc";
+import type { InstallTeamBlueprintInput } from "@dani-dex/contracts/team-blueprint";
+import { sourceText } from "@dani-dex/i18n/source";
 import type { AgentService } from "../../backend/agent/agent-service";
 import { runCauseEffect } from "../../backend/effect-boundary";
 import { installLaunchCatalog, listLaunchCatalog } from "../../backend/providers/launch-catalog";

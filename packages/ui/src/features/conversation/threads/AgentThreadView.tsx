@@ -1,4 +1,4 @@
-import { limitedQuoteText } from "@openbot/contracts/chat-tag-references";
+import { limitedQuoteText } from "@dani-dex/contracts/chat-tag-references";
 import type {
   AgentApproval,
   AgentTask,
@@ -8,11 +8,11 @@ import type {
   InstalledSkill,
   QueueDelivery,
   ResponseStyle,
-} from "@openbot/contracts/ipc";
-import type { AppTextKey } from "@openbot/i18n";
-import { isAgentTaskActive } from "@openbot/team-client/agent-tasks";
-import { Button, CopyButton, toast } from "@openbot/ui";
-import { createScrollFades } from "@openbot/ui/components/createScrollFades";
+} from "@dani-dex/contracts/ipc";
+import type { AppTextKey } from "@dani-dex/i18n";
+import { isAgentTaskActive } from "@dani-dex/team-client/agent-tasks";
+import { Button, CopyButton, toast } from "@dani-dex/ui";
+import { createScrollFades } from "@dani-dex/ui/components/createScrollFades";
 import type {
   AgentMessage,
   AgentProfile,
@@ -20,70 +20,70 @@ import type {
   ComposerBrowserTab,
   ComposerMcpServer,
   ComposerThread,
-} from "@openbot/ui/data";
+} from "@dani-dex/ui/data";
 import {
   AgentActivityIndicator,
   type AgentActivityLabel,
   nextAgentActivityLabel,
-} from "@openbot/ui/features/conversation/AgentActivity";
+} from "@dani-dex/ui/features/conversation/AgentActivity";
 import {
   type AgentStep,
   AgentStepsDisclosure,
   type AgentStepsFacts,
   type AgentStepsTrace,
-} from "@openbot/ui/features/conversation/AgentSteps";
+} from "@dani-dex/ui/features/conversation/AgentSteps";
 import {
   AttachmentCards,
   type AttachmentDownloads,
   type AttachmentMediaSource,
-} from "@openbot/ui/features/conversation/AttachmentCards";
-import { AwaitingReplies, type AwaitingReplyItem } from "@openbot/ui/features/conversation/AwaitingReplies";
-import { agentActivityExitDuration } from "@openbot/ui/features/conversation/activity-timing";
-import { branchPointIds } from "@openbot/ui/features/conversation/branch-points";
-import { type ChangeMarkerActions, ChatActionMarker } from "@openbot/ui/features/conversation/ChatActionMarker";
-import { type ChatMessageAuthor, ChatMessageRow } from "@openbot/ui/features/conversation/ChatMessageRow";
-import { ComposerAddMenu } from "@openbot/ui/features/conversation/ComposerAddMenu";
+} from "@dani-dex/ui/features/conversation/AttachmentCards";
+import { AwaitingReplies, type AwaitingReplyItem } from "@dani-dex/ui/features/conversation/AwaitingReplies";
+import { agentActivityExitDuration } from "@dani-dex/ui/features/conversation/activity-timing";
+import { branchPointIds } from "@dani-dex/ui/features/conversation/branch-points";
+import { type ChangeMarkerActions, ChatActionMarker } from "@dani-dex/ui/features/conversation/ChatActionMarker";
+import { type ChatMessageAuthor, ChatMessageRow } from "@dani-dex/ui/features/conversation/ChatMessageRow";
+import { ComposerAddMenu } from "@dani-dex/ui/features/conversation/ComposerAddMenu";
 import {
   ComposerAttachmentRow,
   type ComposerPendingImage,
-} from "@openbot/ui/features/conversation/ComposerAttachmentRow";
+} from "@dani-dex/ui/features/conversation/ComposerAttachmentRow";
 import {
   ComposerEditor,
   type ComposerPasteResult,
   type ComposerSelection,
   type QuoteRequest,
-} from "@openbot/ui/features/conversation/ComposerEditor";
-import { ComposerNotice } from "@openbot/ui/features/conversation/ComposerNotice";
-import { ComposerReplyPreview } from "@openbot/ui/features/conversation/ComposerReplyPreview";
-import { ComposerSendControl } from "@openbot/ui/features/conversation/ComposerSendControl";
-import { ComposerStackCard } from "@openbot/ui/features/conversation/ComposerStackCard";
-import { ContextUsageMeter, type ContextUsageView } from "@openbot/ui/features/conversation/ContextUsage";
-import { ApprovalCard } from "@openbot/ui/features/conversation/ConversationPrompts";
-import { dayMarkerLabel } from "@openbot/ui/features/conversation/chat-day-markers";
-import { CHAT_TIME_GAP_MS, continuesSenderRun } from "@openbot/ui/features/conversation/chat-grouping";
-import type { ImageCopies } from "@openbot/ui/features/conversation/ImageLightbox";
-import type { MediaApprovalControls } from "@openbot/ui/features/conversation/MediaApprovalCard";
+} from "@dani-dex/ui/features/conversation/ComposerEditor";
+import { ComposerNotice } from "@dani-dex/ui/features/conversation/ComposerNotice";
+import { ComposerReplyPreview } from "@dani-dex/ui/features/conversation/ComposerReplyPreview";
+import { ComposerSendControl } from "@dani-dex/ui/features/conversation/ComposerSendControl";
+import { ComposerStackCard } from "@dani-dex/ui/features/conversation/ComposerStackCard";
+import { ContextUsageMeter, type ContextUsageView } from "@dani-dex/ui/features/conversation/ContextUsage";
+import { ApprovalCard } from "@dani-dex/ui/features/conversation/ConversationPrompts";
+import { dayMarkerLabel } from "@dani-dex/ui/features/conversation/chat-day-markers";
+import { CHAT_TIME_GAP_MS, continuesSenderRun } from "@dani-dex/ui/features/conversation/chat-grouping";
+import type { ImageCopies } from "@dani-dex/ui/features/conversation/ImageLightbox";
+import type { MediaApprovalControls } from "@dani-dex/ui/features/conversation/MediaApprovalCard";
 import {
   preferredMessageScrollBehavior,
   ScrollToLatestButton,
-} from "@openbot/ui/features/conversation/MessageNavigation";
+} from "@dani-dex/ui/features/conversation/MessageNavigation";
 import {
   DeleteMessageDialog,
   MessageActions,
   MessageMenu,
   MessageMenuItems,
   type MessageMenuItemsProps,
-} from "@openbot/ui/features/conversation/MessageRendering";
-import { type ChatBubbleStyle, ownMessageAuthor } from "@openbot/ui/features/conversation/own-bubble";
-import { QueuePanel } from "@openbot/ui/features/conversation/QueuePanel";
+} from "@dani-dex/ui/features/conversation/MessageRendering";
+import { type ChatBubbleStyle, ownMessageAuthor } from "@dani-dex/ui/features/conversation/own-bubble";
+import { QueuePanel } from "@dani-dex/ui/features/conversation/QueuePanel";
 import {
   MessageSelectionActions,
   type QuoteShortcutModifier,
-} from "@openbot/ui/features/conversation/SelectionActions";
-import { SubagentGroup } from "@openbot/ui/features/conversation/Subagents";
-import type { SendShortcut } from "@openbot/ui/features/conversation/send-shortcut";
-import { ComposerVoiceControls, type VoicePhase } from "@openbot/ui/features/conversation/VoiceRecordingMorph";
-import { type TextValue, useText } from "@openbot/ui/text";
+} from "@dani-dex/ui/features/conversation/SelectionActions";
+import { SubagentGroup } from "@dani-dex/ui/features/conversation/Subagents";
+import type { SendShortcut } from "@dani-dex/ui/features/conversation/send-shortcut";
+import { ComposerVoiceControls, type VoicePhase } from "@dani-dex/ui/features/conversation/VoiceRecordingMorph";
+import { type TextValue, useText } from "@dani-dex/ui/text";
 import type { JSX } from "@solidjs/web";
 import {
   children,

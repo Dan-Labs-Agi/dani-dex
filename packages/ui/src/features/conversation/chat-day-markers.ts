@@ -1,5 +1,5 @@
-import type { AppFormat, AppTranslate } from "@openbot/i18n";
-import { currentText } from "@openbot/ui/text";
+import type { AppFormat, AppTranslate } from "@dani-dex/i18n";
+import { currentText } from "@dani-dex/ui/text";
 
 export interface DayMarkerOptions {
   now?: Date;

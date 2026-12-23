@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
-import { itemTypeCountsAsUnread } from "@openbot/contracts/conversation-read";
+import { itemTypeCountsAsUnread } from "@dani-dex/contracts/conversation-read";
 import {
   AGENT_RUNTIME_TEXT_LIMIT,
   type ChannelCommand,
@@ -9,20 +9,20 @@ import {
   type SidebarLayoutSnapshot,
   type SidebarPin,
   type TeamMemberSummary,
-} from "@openbot/contracts/ipc";
-import { isDynamicRecord, isNumber, isString } from "@openbot/contracts/runtime-values";
-import { TEAM_API_ROUTES } from "@openbot/contracts/team-api-routes";
-import { CHANNEL_ROUTES } from "@openbot/contracts/team-protocol/channels-v1";
-import { encodeTeamCapabilitiesV10, TEAM_CURRENT_CAPABILITIES } from "@openbot/contracts/team-protocol/current";
-import type { ServerAppearance } from "@openbot/contracts/team-protocol/host-appearance-v1";
+} from "@dani-dex/contracts/ipc";
+import { isDynamicRecord, isNumber, isString } from "@dani-dex/contracts/runtime-values";
+import { TEAM_API_ROUTES } from "@dani-dex/contracts/team-api-routes";
+import { CHANNEL_ROUTES } from "@dani-dex/contracts/team-protocol/channels-v1";
+import { encodeTeamCapabilitiesV10, TEAM_CURRENT_CAPABILITIES } from "@dani-dex/contracts/team-protocol/current";
+import type { ServerAppearance } from "@dani-dex/contracts/team-protocol/host-appearance-v1";
 import {
   TEAM_APP_VERSION_HEADER,
   TEAM_CAPABILITIES_HEADER,
   TEAM_PROTOCOL_VERSION_HEADER,
-} from "@openbot/contracts/team-protocol/v1";
-import { TEAM_ABSENT_CAPABILITIES_HEADER, TEAM_PROTOCOL_V10 } from "@openbot/contracts/team-protocol/v10";
-import type { WatchCommand, WatchErrorCode, WatchResult, WatchSnapshot } from "@openbot/contracts/watch-protocol";
-import { localizeSourceText } from "@openbot/i18n/mobile";
+} from "@dani-dex/contracts/team-protocol/v1";
+import { TEAM_ABSENT_CAPABILITIES_HEADER, TEAM_PROTOCOL_V10 } from "@dani-dex/contracts/team-protocol/v10";
+import type { WatchCommand, WatchErrorCode, WatchResult, WatchSnapshot } from "@dani-dex/contracts/watch-protocol";
+import { localizeSourceText } from "@dani-dex/i18n/mobile";
 import { Effect, Option, Result, Schema } from "effect";
 import type { TeamApiAgents } from "../team-api/dependencies";
 import { seesChannel } from "../team-api/integrations/route-channels";

@@ -15,7 +15,7 @@ import {
   sendPrivateEmail,
 } from "../src/server/smtp-email-delivery";
 
-const OUT = resolve(import.meta.dirname, "../../../.openbot-build/smtp-stall-e2e.json");
+const OUT = resolve(import.meta.dirname, "../../../.dani-build/smtp-stall-e2e.json");
 const CONFIG = {
   host: "relay.example.com",
   port: 465,

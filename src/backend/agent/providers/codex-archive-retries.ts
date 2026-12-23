@@ -1,10 +1,10 @@
 import { readFile, rename, writeFile } from "node:fs/promises";
-import { createOpenBotLogger } from "@openbot/logging";
+import { createDaniDexLogger } from "@dani-dex/logging";
 import { Effect, Option, Result, Schema, Semaphore } from "effect";
 import type { AgentClient, AgentProvider } from "../../providers/agent-client";
 import { isCodexThreadInUse, isMissingProviderSessionError } from "../conversation/thread-items";
 
-const logger = createOpenBotLogger("codex-archive-retries");
+const logger = createDaniDexLogger("codex-archive-retries");
 
 const PendingArchivesFile = Schema.fromJsonString(Schema.Record(Schema.String, Schema.NullOr(Schema.String)));
 

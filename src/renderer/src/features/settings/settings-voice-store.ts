@@ -20,14 +20,14 @@ import {
   type VoiceSettings,
   type VoiceTurnPause,
   type XaiSpeechVoice,
-} from "@openbot/contracts/ipc";
+} from "@dani-dex/contracts/ipc";
 import {
   type CloudVoiceChoice,
   type CloudVoiceProvider,
   normalizeCloudVoice,
-} from "@openbot/contracts/voice-providers";
-import { toast } from "@openbot/ui";
-import { currentText } from "@openbot/ui/text";
+} from "@dani-dex/contracts/voice-providers";
+import { toast } from "@dani-dex/ui";
+import { currentText } from "@dani-dex/ui/text";
 import { createEffect, createStore } from "solid-js";
 import { desktopAnalytics } from "../../analytics";
 import { readAloud, stopSpeech } from "../speech/speech-playback";

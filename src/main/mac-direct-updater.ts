@@ -7,7 +7,7 @@ import { homedir, hostname, tmpdir } from "node:os";
 import { join } from "node:path";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
-import { isNewerRelease } from "@openbot/contracts/release-version";
+import { isNewerRelease } from "@dani-dex/contracts/release-version";
 import type { ProgressInfo, UpdateInfo } from "electron-updater";
 import type { UpdateAdapter, UpdateCancellationToken, UpdateCheckOutcome } from "./updates/update-service";
 

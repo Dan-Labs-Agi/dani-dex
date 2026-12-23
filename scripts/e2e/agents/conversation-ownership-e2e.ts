@@ -2,11 +2,11 @@ import assert from "node:assert/strict";
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import type { AgentSummary, ConversationMessage } from "@openbot/contracts/ipc";
+import type { AgentSummary, ConversationMessage } from "@dani-dex/contracts/ipc";
+import { DaniDexDatabase } from "../../../src/backend/dani-dex-database";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
-import { OpenBotDatabase } from "../../../src/backend/openbot-database";
 
-const REPORT_DIRECTORY = resolve(import.meta.dirname, "../../../.openbot-build/conversation-ownership-e2e");
+const REPORT_DIRECTORY = resolve(import.meta.dirname, "../../../.dani-build/conversation-ownership-e2e");
 const steps: { name: string; passed: boolean; error?: string }[] = [];
 
 function step(name: string, run: () => void): void {
@@ -42,8 +42,8 @@ function message(id: string, createdAt: string, extra: Partial<ConversationMessa
   return { id, author: "user", text: id, status: "completed", createdAt, turnId: `${id}-turn`, ...extra };
 }
 
-const root = await mkdtemp(join(tmpdir(), "openbot-conversation-ownership-"));
-const database = new OpenBotDatabase(root);
+const root = await mkdtemp(join(tmpdir(), "dani-dex-conversation-ownership-"));
+const database = new DaniDexDatabase(root);
 await runCauseEffect(database.initialize());
 try {
   const first = agent("first");

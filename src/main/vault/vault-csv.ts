@@ -1,4 +1,4 @@
-import { sourceText } from "@openbot/i18n/source";
+import { sourceText } from "@dani-dex/i18n/source";
 
 export interface CsvLogin {
   website: string;

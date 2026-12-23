@@ -1,12 +1,12 @@
-import { isDynamicRecord } from "@openbot/contracts/runtime-values";
-import { SLACK_DELIVERY_BODY_BYTES_LIMIT } from "@openbot/contracts/signal-protocol/messages";
+import { isDynamicRecord } from "@dani-dex/contracts/runtime-values";
+import { SLACK_DELIVERY_BODY_BYTES_LIMIT } from "@dani-dex/contracts/signal-protocol/messages";
 import {
   SLACK_EVENTS_PATH,
   SLACK_ROUTE_TEAMS_LIMIT,
   type SlackRouteTeam,
-} from "@openbot/contracts/signal-protocol/slack-route";
-import { SLACK_BOT_SCOPES } from "@openbot/contracts/slack-app";
-import { isRawP256PublicKey, sealSlackWorkspaceGrant } from "@openbot/contracts/slack-workspace-grant";
+} from "@dani-dex/contracts/signal-protocol/slack-route";
+import { SLACK_BOT_SCOPES } from "@dani-dex/contracts/slack-app";
+import { isRawP256PublicKey, sealSlackWorkspaceGrant } from "@dani-dex/contracts/slack-workspace-grant";
 
 export interface SlackEnv {
   DB: D1Database;

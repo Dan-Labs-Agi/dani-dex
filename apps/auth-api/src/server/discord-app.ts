@@ -1,7 +1,7 @@
-import { DISCORD_BOT_PERMISSIONS } from "@openbot/contracts/discord-app";
-import { sealDiscordGuildGrant } from "@openbot/contracts/discord-guild-grant";
-import { isRawP256PublicKey } from "@openbot/contracts/host-grant";
-import { isDynamicRecord, isString } from "@openbot/contracts/runtime-values";
+import { DISCORD_BOT_PERMISSIONS } from "@dani-dex/contracts/discord-app";
+import { sealDiscordGuildGrant } from "@dani-dex/contracts/discord-guild-grant";
+import { isRawP256PublicKey } from "@dani-dex/contracts/host-grant";
+import { isDynamicRecord, isString } from "@dani-dex/contracts/runtime-values";
 import { Effect, Schema } from "effect";
 import { hmacSha256 } from "./crypto";
 import type { RemoteFailure } from "./remote-control-plane";

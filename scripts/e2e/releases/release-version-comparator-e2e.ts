@@ -7,7 +7,7 @@ import { isNewerRelease } from "../../../packages/contracts/src/release-version"
 import { isNewerRelease as isNewerMacHostRelease } from "../../hosting/host-manager-macos";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "../../..");
-const REPORT = join(root, ".openbot-build", "release-version-comparator-e2e.json");
+const REPORT = join(root, ".dani-build", "release-version-comparator-e2e.json");
 const HOSTED_UPDATE = join(root, "scripts", "hosting", "openbot-hosted-update");
 const STABLE = /^\d+\.\d+\.\d+$/u;
 

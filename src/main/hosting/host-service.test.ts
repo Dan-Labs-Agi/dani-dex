@@ -1,6 +1,6 @@
 // @vitest-environment node
 
-import type { CentralAuthUser } from "@openbot/contracts/ipc";
+import type { CentralAuthUser } from "@dani-dex/contracts/ipc";
 import { Effect } from "effect";
 import { describe, expect, it, vi } from "vitest";
 import { RemoteWorkflowError } from "../remote-service-effects";

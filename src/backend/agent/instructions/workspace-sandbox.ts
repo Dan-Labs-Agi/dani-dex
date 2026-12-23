@@ -1,7 +1,7 @@
 import { lstat, readlink, realpath, stat } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, isAbsolute, join, parse, resolve } from "node:path";
-import { type AgentSummary, workspaceAccessEnforced } from "@openbot/contracts/ipc";
+import { type AgentSummary, workspaceAccessEnforced } from "@dani-dex/contracts/ipc";
 import { Effect } from "effect";
 import { isMissingFileError } from "../../files/file-errors";
 import { isPathInside } from "../../lib/path-containment";

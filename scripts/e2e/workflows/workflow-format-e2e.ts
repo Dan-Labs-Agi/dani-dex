@@ -15,14 +15,14 @@ import {
   type WorkflowRunDetail,
   workflowFileHostExport,
   workflowFromFile,
-} from "@openbot/contracts/ipc";
-import { isDynamicRecord } from "@openbot/contracts/runtime-values";
-import { sourceText } from "@openbot/i18n/source";
-import { redactText } from "@openbot/logging";
+} from "@dani-dex/contracts/ipc";
+import { isDynamicRecord } from "@dani-dex/contracts/runtime-values";
+import { sourceText } from "@dani-dex/i18n/source";
+import { redactText } from "@dani-dex/logging";
 import { Effect } from "effect";
 import { decodeRemoteWorkflowDetail } from "../../../packages/team-client/src/workflow-decoding";
+import { DaniDexDatabase } from "../../../src/backend/dani-dex-database";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
-import { OpenBotDatabase } from "../../../src/backend/openbot-database";
 import { WorkflowGitHubStore } from "../../../src/backend/workflows/workflow-github-store";
 import { WorkflowRunStore } from "../../../src/backend/workflows/workflow-run-store";
 import { WorkflowStore } from "../../../src/backend/workflows/workflow-store";
@@ -30,7 +30,7 @@ import { workflowScheduleDueAt } from "../../../src/backend/workflows/workflow-t
 import { createWorkflows, type WorkflowsHandle } from "../../../src/backend/workflows/workflows";
 import { exportWorkflows, importWorkflows } from "../../../src/main/files/instance-transfer-workflows";
 
-const OUT = resolve(import.meta.dirname, "../../../.openbot-build/workflow-format-e2e");
+const OUT = resolve(import.meta.dirname, "../../../.dani-build/workflow-format-e2e");
 const APP_VERSION = String(
   JSON.parse(readFileSync(resolve(import.meta.dirname, "../../../package.json"), "utf8")).version,
 );
@@ -439,13 +439,13 @@ const posts: string[] = [];
 
 interface Host {
   directory: string;
-  database: OpenBotDatabase;
+  database: DaniDexDatabase;
   workflows: WorkflowsHandle;
 }
 
 async function openHost(name: string): Promise<Host> {
-  const directory = await mkdtemp(join(tmpdir(), `openbot-workflow-format-${name}-`));
-  const database = new OpenBotDatabase(directory);
+  const directory = await mkdtemp(join(tmpdir(), `dani-dex-workflow-format-${name}-`));
+  const database = new DaniDexDatabase(directory);
   await Effect.runPromise(database.initialize());
   const addedAt = new Date().toISOString();
   const addConnection = database.connection.prepare(

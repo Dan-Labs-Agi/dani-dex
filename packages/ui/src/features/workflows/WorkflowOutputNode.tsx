@@ -1,5 +1,5 @@
-import type { AppTranslate } from "@openbot/i18n";
-import { Bell, Button, CircleCheck, FileText, Hash, Play, Send, Skeleton } from "@openbot/ui";
+import type { AppTranslate } from "@dani-dex/i18n";
+import { Bell, Button, CircleCheck, FileText, Hash, Play, Send, Skeleton } from "@dani-dex/ui";
 import { Show, untrack } from "solid-js";
 import { useText } from "../../text";
 import { AnswerProblems } from "./workflow-answer-parts";

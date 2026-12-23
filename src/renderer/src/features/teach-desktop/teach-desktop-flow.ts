@@ -1,4 +1,4 @@
-import type { TeachCaptureStatus, TeachTrace } from "@openbot/contracts/ipc";
+import type { TeachCaptureStatus, TeachTrace } from "@dani-dex/contracts/ipc";
 
 /** The calls the recording flow makes. The app port provides them; a test provides fakes. */
 export interface TeachDesktopCalls {

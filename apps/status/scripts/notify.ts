@@ -2,7 +2,7 @@ import { createHash, createHmac } from "node:crypto";
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { parseArgs } from "node:util";
-import { createOpenBotLogger, registerSecretValue } from "@openbot/logging";
+import { createDaniDexLogger, registerSecretValue } from "@dani-dex/logging";
 import { Schema } from "effect";
 import {
   CheckResult,
@@ -16,7 +16,7 @@ import {
   serviceName,
 } from "../src/model";
 
-const logger = createOpenBotLogger("status-notify");
+const logger = createDaniDexLogger("status-notify");
 
 const { values: args } = parseArgs({
   options: {
@@ -370,7 +370,7 @@ async function send(subscription: Subscription, delivery: Delivery): Promise<Out
   const timestamp = String(Math.floor(Date.now() / 1000));
   const headers: Record<string, string> = {
     "Content-Type": "application/json",
-    "User-Agent": "openbot-status-webhook",
+    "User-Agent": "dani-dex-status-webhook",
     "x-openbot-event": delivery.event.type,
     "x-openbot-delivery-id": delivery.id,
     "x-openbot-timestamp": timestamp,

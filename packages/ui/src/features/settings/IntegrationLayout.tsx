@@ -1,5 +1,5 @@
-import { AppLogo } from "@openbot/brand";
-import type { AppTextKey } from "@openbot/i18n";
+import { AppLogo } from "@dani-dex/brand";
+import type { AppTextKey } from "@dani-dex/i18n";
 import {
   Alert,
   AlertActions,
@@ -25,7 +25,7 @@ import {
   Text,
   TriangleAlert,
   X,
-} from "@openbot/ui";
+} from "@dani-dex/ui";
 import type { JSX } from "@solidjs/web";
 import { createSignal, For, Show } from "solid-js";
 import type { AgentProfile } from "../../data";

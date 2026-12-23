@@ -1,6 +1,6 @@
-import { agentAccessRank, CHANNEL_CHATS_CAPABILITY, canAdministerServer } from "@openbot/contracts/ipc";
-import { MESSAGE_DELETE_CAPABILITY, MESSAGE_DELETE_ROUTES } from "@openbot/contracts/team-protocol/message-delete-v1";
-import { sourceText } from "@openbot/i18n/source";
+import { agentAccessRank, CHANNEL_CHATS_CAPABILITY, canAdministerServer } from "@dani-dex/contracts/ipc";
+import { MESSAGE_DELETE_CAPABILITY, MESSAGE_DELETE_ROUTES } from "@dani-dex/contracts/team-protocol/message-delete-v1";
+import { sourceText } from "@dani-dex/i18n/source";
 import type { ChannelService } from "../../../backend/channels/channel-service";
 import { MessageDeleteRefusedError, runMessageDelete } from "../../message-delete-refusal";
 import type { TeamApiAgents } from "../dependencies";

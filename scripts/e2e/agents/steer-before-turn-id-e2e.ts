@@ -4,7 +4,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { AGENT_PROVIDERS } from "@openbot/contracts/ipc";
+import { AGENT_PROVIDERS } from "@dani-dex/contracts/ipc";
 import { Effect } from "effect";
 import type { AgentBrowserHost } from "../../../src/backend/agent/turns/turn-lifecycle";
 import type { AgentCliInfo } from "../../../src/backend/process/cli";
@@ -20,8 +20,8 @@ import type { AgentClient, DiagnosticOrigin } from "../../../src/backend/provide
 import { providerSync } from "../../../src/backend/providers/provider-client-effects";
 import type { ReadProviderHistory } from "../../../src/backend/providers/provider-history";
 
-const OUT = resolve(import.meta.dirname, "../../../.openbot-build/steer-before-turn-id-e2e");
-const root = await mkdtemp(join(tmpdir(), "openbot-steer-before-turn-id-"));
+const OUT = resolve(import.meta.dirname, "../../../.dani-build/steer-before-turn-id-e2e");
+const root = await mkdtemp(join(tmpdir(), "dani-dex-steer-before-turn-id-"));
 const userData = join(root, "user-data");
 const home = join(root, "home");
 const standInLog = join(root, "hermes.jsonl");
@@ -43,7 +43,7 @@ const { AgentService } = await import("../../../src/backend/agent/agent-service"
 const { AgentStore } = await import("../../../src/backend/stores/agent-store");
 const { runCauseEffect } = await import("../../../src/backend/effect-boundary");
 const { MailboxStore } = await import("../../../src/backend/stores/mailbox-store");
-const { OpenBotDatabase } = await import("../../../src/backend/openbot-database");
+const { DaniDexDatabase } = await import("../../../src/backend/dani-dex-database");
 
 interface ClientEvents {
   notification: [notification: AppServerNotification];
@@ -233,7 +233,7 @@ await installFakeAgent(fakeHermes, "hermes", {
   FAKE_STEER_REPLY: STEERED_ANSWER,
   FAKE_BUSY_MARK: BUSY,
 });
-const database = new OpenBotDatabase(userData);
+const database = new DaniDexDatabase(userData);
 const store = new AgentStore(userData, home, database);
 const mailbox = new MailboxStore(userData, store.sharedRoot, store.database);
 const agents = new AgentService({

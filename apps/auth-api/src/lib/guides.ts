@@ -16,7 +16,7 @@ export const GUIDES_COLLECTION: ContentCollection<"guides"> = {
   feedTitle: "dani-dex guides",
   backLabel: "All guides",
   moreTitle: "More guides",
-  imageEyebrow: "OPENBOT · GUIDES",
+  imageEyebrow: "DANI DEX · GUIDES",
   articles: publishedFirst([
     {
       slug: "is-openbot-open-source",

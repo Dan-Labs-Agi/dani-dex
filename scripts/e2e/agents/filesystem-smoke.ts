@@ -1,7 +1,7 @@
 import { access, mkdir, mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { basename, join, resolve } from "node:path";
-import { isString } from "@openbot/contracts/runtime-values";
+import { isString } from "@dani-dex/contracts/runtime-values";
 import {
   codexSandboxConfig,
   codexSandboxMode,
@@ -38,11 +38,11 @@ import { ClaudeAgentClient } from "../../../src/backend/providers/claude/claude-
 import { GrokAgentClient } from "../../../src/backend/providers/grok/grok-client";
 import { NO_PROVIDER_CREDENTIALS, requireProviderDriver } from "../../../src/backend/providers/provider-drivers";
 
-const temporaryRoot = await mkdtemp(join(tmpdir(), "openbot-filesystem-smoke-"));
+const temporaryRoot = await mkdtemp(join(tmpdir(), "dani-dex-filesystem-smoke-"));
 const sharedRoot = join(temporaryRoot, "shared");
 const useImagegen = process.argv.includes("--imagegen");
 const workspaceOnly = process.argv.includes("--workspace-only");
-const reportRoot = resolve(".openbot-build/workspace-only-smoke");
+const reportRoot = resolve(".dani-build/workspace-only-smoke");
 const providers = requestedProviders();
 
 try {

@@ -17,8 +17,8 @@ import { GitHubMcpProxy } from "../../src/main/github-mcp-proxy";
 import { withoutElectronRuntimeFlags } from "../lib/electron-spawn-env";
 
 const projectRoot = join(dirname(fileURLToPath(import.meta.url)), "../..");
-const buildRoot = await mkdtemp(join(tmpdir(), "openbot-tool-result-size-"));
-const reportPath = join(projectRoot, ".openbot-build/tool-result-size/report.json");
+const buildRoot = await mkdtemp(join(tmpdir(), "dani-dex-tool-result-size-"));
+const reportPath = join(projectRoot, ".dani-build/tool-result-size/report.json");
 const runId = randomUUID();
 const measurementSchema = z.union([z.number(), z.boolean(), z.string()]);
 type Measurement = z.infer<typeof measurementSchema>;

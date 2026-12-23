@@ -2,11 +2,11 @@
   display: inline-grid;
   flex: none;
   place-items: center;
-  width: var(--openbot-control-lg);
-  height: var(--openbot-control-lg);
-  border-radius: var(--openbot-radius-md);
-  background: var(--openbot-bg-control-active);
-  color: var(--openbot-text-primary);
+  width: var(--dani-control-lg);
+  height: var(--dani-control-lg);
+  border-radius: var(--dani-radius-md);
+  background: var(--dani-bg-control-active);
+  color: var(--dani-text-primary);
 }
 
 .setting-link-card .setting-link-icon > svg {
@@ -24,11 +24,11 @@
   width: 12px;
   height: 12px;
   flex: none;
-  color: var(--openbot-text-dim);
+  color: var(--dani-text-dim);
 }
 
 .setting-link-card .setting-link-note {
   margin: 0;
-  color: var(--openbot-text-secondary);
-  font-size: var(--openbot-text-sm);
+  color: var(--dani-text-secondary);
+  font-size: var(--dani-text-sm);
 }

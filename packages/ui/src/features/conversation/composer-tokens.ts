@@ -1,7 +1,7 @@
-import { chatTagReferences, referenceName } from "@openbot/contracts/chat-tag-references";
-import type { DraftAttachment } from "@openbot/contracts/ipc";
-import { referenceChipClasses } from "@openbot/ui/reference-chip";
-import { usesTouchLayout } from "@openbot/ui/utils";
+import { chatTagReferences, referenceName } from "@dani-dex/contracts/chat-tag-references";
+import type { DraftAttachment } from "@dani-dex/contracts/ipc";
+import { referenceChipClasses } from "@dani-dex/ui/reference-chip";
+import { usesTouchLayout } from "@dani-dex/ui/utils";
 import { createStaticAvatarSvg } from "../../bloub-avatar";
 import type { ComposerAgent, ComposerBrowserTab, ComposerMcpServer, ComposerSkill, ComposerThread } from "../../data";
 import { currentText } from "../../text";

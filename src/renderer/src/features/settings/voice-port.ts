@@ -1,9 +1,9 @@
-import type { OpenBotDesktopApi } from "@openbot/contracts/ipc";
+import type { DaniDexDesktopApi } from "@dani-dex/contracts/ipc";
 
 interface VoicePort {
-  voice: OpenBotDesktopApi["voice"];
+  voice: DaniDexDesktopApi["voice"];
 }
 
 export function voicePort(): VoicePort {
-  return window.openbot;
+  return window.daniDex;
 }

@@ -12,8 +12,8 @@ import {
   decodeDiscordMessageId,
   decodeDiscordName,
   decodeDiscordRoles,
-} from "@openbot/contracts/signal-protocol/discord-api";
-import { sourceText } from "@openbot/i18n/source";
+} from "@dani-dex/contracts/signal-protocol/discord-api";
+import { sourceText } from "@dani-dex/i18n/source";
 import { Deferred, Effect, Result } from "effect";
 import { causeHelpers } from "../../effect-boundary";
 import { chunkMarkdown } from "../messaging-chunks";

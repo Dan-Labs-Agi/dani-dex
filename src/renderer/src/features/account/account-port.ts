@@ -1,9 +1,9 @@
-import type { OpenBotDesktopApi } from "@openbot/contracts/ipc";
+import type { DaniDexDesktopApi } from "@dani-dex/contracts/ipc";
 
 interface AccountPort {
-  agent: Pick<OpenBotDesktopApi["agent"], "getUsage">;
+  agent: Pick<DaniDexDesktopApi["agent"], "getUsage">;
   auth: Pick<
-    OpenBotDesktopApi["auth"],
+    DaniDexDesktopApi["auth"],
     | "cancelMobileConnect"
     | "createMobileConnect"
     | "createMobileConnectLink"
@@ -27,5 +27,5 @@ interface AccountPort {
 }
 
 export function accountPort(): AccountPort {
-  return window.openbot;
+  return window.daniDex;
 }

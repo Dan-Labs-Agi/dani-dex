@@ -11,11 +11,11 @@ import {
 } from "./content-collection";
 import { PLUGIN_PAGE_SOCIAL_IMAGE, pluginUrl, type SitePlugin } from "./plugins";
 import {
-  OPENBOT_LOGO_URL,
-  OPENBOT_SITE_TITLE,
-  OPENBOT_SITE_URL,
-  OPENBOT_SOCIAL_IMAGE_TAGS,
-  OPENBOT_X_HANDLE,
+  DANI_DEX_LOGO_URL,
+  DANI_DEX_SITE_TITLE,
+  DANI_DEX_SITE_URL,
+  DANI_DEX_SOCIAL_IMAGE_TAGS,
+  DANI_DEX_X_HANDLE,
   pageSocialImageMeta,
 } from "./site-metadata";
 
@@ -46,7 +46,7 @@ export function collectionIndexHead(collection: ContentCollection, siteUrl: stri
   const feed = collectionFeedUrl(collection, siteUrl);
   const image = collection.indexSocialImage
     ? pageSocialImageMeta(collection.indexSocialImage, siteUrl)
-    : OPENBOT_SOCIAL_IMAGE_TAGS;
+    : DANI_DEX_SOCIAL_IMAGE_TAGS;
 
   return {
     meta: [
@@ -61,7 +61,7 @@ export function collectionIndexHead(collection: ContentCollection, siteUrl: stri
       { property: "og:description", content: collection.indexDescription },
       ...image.openGraph,
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:site", content: OPENBOT_X_HANDLE },
+      { name: "twitter:site", content: DANI_DEX_X_HANDLE },
       { name: "twitter:title", content: collection.indexTitle },
       { name: "twitter:description", content: collection.indexDescription },
       ...image.twitter,
@@ -114,7 +114,7 @@ export function articleHead(
       { property: "article:author", content: article.author },
       { property: "article:section", content: collection.name },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:site", content: OPENBOT_X_HANDLE },
+      { name: "twitter:site", content: DANI_DEX_X_HANDLE },
       { name: "twitter:title", content: title },
       { name: "twitter:description", content: article.description },
       { name: "twitter:image", content: image },
@@ -148,8 +148,8 @@ function articleStructuredData(collection: ContentCollection, article: Collectio
     publisher: {
       "@type": "Organization",
       name: "dani-dex",
-      url: OPENBOT_SITE_URL,
-      logo: { "@type": "ImageObject", url: OPENBOT_LOGO_URL, width: 512, height: 512 },
+      url: DANI_DEX_SITE_URL,
+      logo: { "@type": "ImageObject", url: DANI_DEX_LOGO_URL, width: 512, height: 512 },
     },
     mainEntityOfPage: { "@type": "WebPage", "@id": url },
     isAccessibleForFree: true,
@@ -194,7 +194,7 @@ function collectionStructuredData(collection: ContentCollection, siteUrl: string
   return {
     "@context": "https://schema.org",
     "@type": "Blog",
-    name: `${collection.name} — ${OPENBOT_SITE_TITLE}`,
+    name: `${collection.name} — ${DANI_DEX_SITE_TITLE}`,
     description: collection.indexDescription,
     url: collectionIndexUrl(collection, siteUrl),
     blogPost: collection.articles.map((article) => ({
@@ -227,7 +227,7 @@ export function pluginHead(plugin: SitePlugin, siteUrl: string) {
       { property: "og:description", content: description },
       ...image.openGraph,
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:site", content: OPENBOT_X_HANDLE },
+      { name: "twitter:site", content: DANI_DEX_X_HANDLE },
       { name: "twitter:title", content: title },
       { name: "twitter:description", content: description },
       ...image.twitter,
@@ -245,7 +245,7 @@ function pluginStructuredData(plugin: SitePlugin, siteUrl: string) {
     applicationCategory: "DeveloperApplication",
     softwareVersion: plugin.version,
     author: { "@type": "Organization", name: plugin.creatorName },
-    isPartOf: { "@type": "SoftwareApplication", name: "dani-dex", url: OPENBOT_SITE_URL },
+    isPartOf: { "@type": "SoftwareApplication", name: "dani-dex", url: DANI_DEX_SITE_URL },
     mainEntityOfPage: { "@type": "WebPage", "@id": pluginUrl(plugin.slug, siteUrl) },
     url: pluginUrl(plugin.slug, siteUrl),
   };

@@ -9,7 +9,7 @@ import { requireProviderDriver } from "../src/backend/providers/provider-drivers
 import { CustomAgentStore } from "../src/main/providers/custom-agent-store";
 import { installFakeAgent, readJsonl, runTurn, startThread, stopClients, xorCipher } from "./provider-fakes/host";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/harness-prompt-delivery");
+const OUT = resolve(import.meta.dirname, "../.dani-build/harness-prompt-delivery");
 const PHRASES = [
   "no second ask for something already authorized",
   "Signing in, creating an account, filling a form",
@@ -20,7 +20,7 @@ const PHRASES = [
   "Never put secrets in shared tables",
 ];
 
-const root = await mkdtemp(join(tmpdir(), "openbot-prompt-delivery-"));
+const root = await mkdtemp(join(tmpdir(), "dani-dex-prompt-delivery-"));
 const clients = [];
 try {
   const executable = join(root, "bin", "fake-prompt-agent");

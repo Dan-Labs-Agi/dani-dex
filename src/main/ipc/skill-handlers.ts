@@ -1,6 +1,6 @@
-import { isComposioSlug } from "@openbot/contracts/composio-apps";
-import { APP_CONNECTIONS_LIMIT } from "@openbot/contracts/ipc";
-import type { AppTranslate } from "@openbot/i18n";
+import { isComposioSlug } from "@dani-dex/contracts/composio-apps";
+import { APP_CONNECTIONS_LIMIT } from "@dani-dex/contracts/ipc";
+import type { AppTranslate } from "@dani-dex/i18n";
 import { Effect } from "effect";
 import { type BrowserWindow, dialog, type OpenDialogOptions } from "electron";
 import { runCauseEffect } from "../../backend/effect-boundary";

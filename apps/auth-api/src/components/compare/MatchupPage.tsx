@@ -2,9 +2,9 @@ import { Link } from "@tanstack/solid-router";
 import { For, Show } from "solid-js";
 import {
   comparisonScore,
+  DANI_DEX_PLANS,
+  type DaniDexPlan,
   type MatchupComparison,
-  OPENBOT_PLANS,
-  type OpenBotPlan,
 } from "../../content/compare/comparison";
 import { PROVIDER_PAGES, providerPageSlug } from "../../content/providers";
 import { type CollectionArticle, type ContentCollection, formatArticleDate } from "../../lib/content-collection";
@@ -39,9 +39,9 @@ export function MatchupPage(props: MatchupPageProps) {
   const names = () => props.matchup.products.map((product) => product.name);
   const score = () => comparisonScore(props.matchup.rows, ["a", "b"]);
   const topics = () => props.matchup.rows.length;
-  const isCompared = (plan: OpenBotPlan) =>
+  const isCompared = (plan: DaniDexPlan) =>
     props.matchup.products.some((product) => product.provider === plan.provider);
-  const plans = () => [...OPENBOT_PLANS.filter(isCompared), ...OPENBOT_PLANS.filter((plan) => !isCompared(plan))];
+  const plans = () => [...DANI_DEX_PLANS.filter(isCompared), ...DANI_DEX_PLANS.filter((plan) => !isCompared(plan))];
   const setups = () =>
     props.matchup.products.flatMap((product) => {
       const slug = providerPageSlug(product.provider);
@@ -133,7 +133,7 @@ export function MatchupPage(props: MatchupPageProps) {
       <Show when={props.matchup.benchmark}>{(benchmark) => <CompareBenchmark benchmark={benchmark()} />}</Show>
 
       <RevealSection class="compare-plans" titleId="compare-plans-title" title="You don't have to pick one">
-        <p class="compare-plans-lead">{props.matchup.bothInOpenBot}</p>
+        <p class="compare-plans-lead">{props.matchup.bothInDaniDex}</p>
         <ul class="compare-plans-grid">
           <For each={plans()}>
             {(plan, index) => <PlanCard plan={plan} index={index()} highlighted={isCompared(plan)} />}

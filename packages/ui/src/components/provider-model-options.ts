@@ -7,7 +7,7 @@ import type {
   CustomProviderHarness,
   CustomProviderSummary,
   ProviderRuntimeStatus,
-} from "@openbot/contracts/ipc";
+} from "@dani-dex/contracts/ipc";
 import {
   agentProviderName,
   CUSTOM_AGENT_DEFAULT_MODEL,
@@ -17,8 +17,8 @@ import {
   isFreeOpencodeModel,
   isFreeOpencodeModelName,
   isKnownAgentProvider,
-} from "@openbot/contracts/ipc";
-import type { AppTextKey, AppTranslate } from "@openbot/i18n";
+} from "@dani-dex/contracts/ipc";
+import type { AppTextKey, AppTranslate } from "@dani-dex/i18n";
 import { currentText } from "../text";
 
 const EFFORT_LABELS: Partial<Record<string, AppTextKey>> = {

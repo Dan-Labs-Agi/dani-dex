@@ -1,11 +1,11 @@
-import { ProviderLogo } from "@openbot/brand";
-import { creditModelMakerNamed } from "@openbot/contracts/credits";
+import { ProviderLogo } from "@dani-dex/brand";
+import { creditModelMakerNamed } from "@dani-dex/contracts/credits";
 import {
   DEFAULT_PROVIDER_ACCOUNT_ID,
   type WorkflowMediaKind,
   workflowMediaResolutions,
   workflowVideoDurations,
-} from "@openbot/contracts/ipc";
+} from "@dani-dex/contracts/ipc";
 import {
   buttonVariants,
   ChevronDown,
@@ -18,7 +18,7 @@ import {
   Popover,
   Search,
   Tabs,
-} from "@openbot/ui";
+} from "@dani-dex/ui";
 import { createSignal, For, Show } from "solid-js";
 import { isApiKeyAccount, providerAccountName } from "../../components/provider-accounts";
 import { useText } from "../../text";

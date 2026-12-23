@@ -1,9 +1,9 @@
-import { parseSaveAgentInstructionsInput } from "@openbot/contracts/ipc";
+import { parseSaveAgentInstructionsInput } from "@dani-dex/contracts/ipc";
 import {
   AGENT_INSTRUCTIONS_CAPABILITY,
   AGENT_INSTRUCTIONS_ROUTES,
-} from "@openbot/contracts/team-protocol/agent-instructions-v1";
-import { sourceText } from "@openbot/i18n/source";
+} from "@dani-dex/contracts/team-protocol/agent-instructions-v1";
+import { sourceText } from "@dani-dex/i18n/source";
 import { AgentInstructionsRefusedError } from "../../agent-instructions-files";
 import type { TeamApiAdmin } from "../dependencies";
 import { HttpError } from "../http-error";

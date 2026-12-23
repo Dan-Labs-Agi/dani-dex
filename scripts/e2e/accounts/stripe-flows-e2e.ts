@@ -17,16 +17,16 @@ import {
   parseBillingLookupKey,
   storageTierGb,
   storageTierOf,
-} from "@openbot/contracts/billing";
-import { type BillingDetailsRequest, VAT_TAX_RATE } from "@openbot/contracts/billing-details";
+} from "@dani-dex/contracts/billing";
+import { type BillingDetailsRequest, VAT_TAX_RATE } from "@dani-dex/contracts/billing-details";
 import {
   CREDIT_METADATA,
   CREDIT_METADATA_KIND,
   type CreditCheckoutRequest,
   creditLookupKey,
   creditStops,
-} from "@openbot/contracts/credits";
-import { DEFAULT_TEAM_MEMBER_LIMIT } from "@openbot/contracts/input-limits";
+} from "@dani-dex/contracts/credits";
+import { DEFAULT_TEAM_MEMBER_LIMIT } from "@dani-dex/contracts/input-limits";
 import {
   LICENSE_INCLUDED_USERS,
   LICENSE_LOOKUP_KEYS,
@@ -46,8 +46,8 @@ import {
   licensePeriodAmount,
   licensePlanPrice,
   ORDER_METADATA,
-} from "@openbot/contracts/license";
-import { referralShare } from "@openbot/contracts/referral";
+} from "@dani-dex/contracts/license";
+import { referralShare } from "@dani-dex/contracts/referral";
 import { type Browser, chromium } from "playwright-core";
 import { z } from "zod";
 import { readLocalRuntimeVars } from "../../../apps/auth-api/src/server/runtime-env";
@@ -59,7 +59,7 @@ import {
 import { developmentChildEnvironment, loadSharedDevelopmentEnvironment } from "../../dev/development-environment";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "../../..");
-const REPORT = join(ROOT, ".openbot-build", "stripe-flows-e2e.json");
+const REPORT = join(ROOT, ".dani-build", "stripe-flows-e2e.json");
 const SCENARIOS = [
   "renewal",
   "failed-renewal",
@@ -773,7 +773,7 @@ async function payCheckout(
     try {
       await Promise.race([framed.waitFor(), radio.waitFor(), page.locator("#cardNumber").waitFor()]);
     } catch (error) {
-      await page.screenshot({ path: join(ROOT, ".openbot-build", `failed-${screenshot}`), fullPage: true });
+      await page.screenshot({ path: join(ROOT, ".dani-build", `failed-${screenshot}`), fullPage: true });
       throw error;
     }
     const embedded = await framed.isVisible();
@@ -826,7 +826,7 @@ async function payCheckout(
     if ((await save.count()) && (await save.isChecked())) await save.dispatchEvent("click");
     const terms = form.locator(id.terms);
     if ((await terms.count()) && !(await terms.isChecked())) await terms.dispatchEvent("click");
-    await page.screenshot({ path: join(ROOT, ".openbot-build", screenshot) });
+    await page.screenshot({ path: join(ROOT, ".dani-build", screenshot) });
     await form.getByTestId(id.submit).dispatchEvent("click");
     await page.waitForURL((current) => current.origin === returnOrigin, { timeout: 90_000 });
     return new URL(page.url()).pathname;
@@ -887,7 +887,7 @@ async function connectWeb(account: Account, serverId: string, name: string, scre
     const start = Date.now();
     await page.goto(`${account.api}/app`);
     const fail = async (error: unknown) => {
-      await page.screenshot({ path: join(ROOT, ".openbot-build", `failed-${screenshot}`), fullPage: true });
+      await page.screenshot({ path: join(ROOT, ".dani-build", `failed-${screenshot}`), fullPage: true });
       const snapshot = await page.locator("body").ariaSnapshot();
       process.stdout.write(`page: ${page.url()}\n${snapshot}\nconsole:\n${consoleLines.join("\n")}\n`);
       throw error;
@@ -904,7 +904,7 @@ async function connectWeb(account: Account, serverId: string, name: string, scre
       120_000,
     ).catch(fail);
     const connectedAt = Date.now();
-    await page.screenshot({ path: join(ROOT, ".openbot-build", screenshot) });
+    await page.screenshot({ path: join(ROOT, ".dani-build", screenshot) });
     const reported = await waitFor(
       "activity report",
       async () => {
@@ -1039,7 +1039,7 @@ async function waitFor<T>(label: string, check: () => Promise<T | null | undefin
   throw new Error(`Timed out: ${label} (last: ${last})`);
 }
 
-const INVITE_COUPON = "openbot-invite-10-first";
+const INVITE_COUPON = "dani-dex-invite-10-first";
 const inviteSessionSchema = z.object({
   discounts: z.array(z.object({ coupon: z.union([z.string(), z.object({ id: z.string() })]).nullable() })).nullable(),
 });
@@ -4418,7 +4418,7 @@ async function main(args: string[]) {
   if (chrome) await (await chrome).close();
   for (const clock of clocks)
     await stripe("DELETE", `/v1/test_helpers/test_clocks/${clock}`, idSchema).catch(() => null);
-  mkdirSync(join(ROOT, ".openbot-build"), { recursive: true });
+  mkdirSync(join(ROOT, ".dani-build"), { recursive: true });
   const kept = previousSteps().filter((step) => !run.includes(step.scenario));
   writeFileSync(
     REPORT,

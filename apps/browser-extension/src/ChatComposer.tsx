@@ -1,10 +1,10 @@
-import type { AttachmentSummary } from "@openbot/contracts/ipc";
-import { ArrowUp } from "@openbot/ui";
-import { ComposerAttachmentRow } from "@openbot/ui/features/conversation/ComposerAttachmentRow";
-import { ComposerErrorBanner } from "@openbot/ui/features/conversation/ComposerErrorBanner";
-import { ComposerStackCard } from "@openbot/ui/features/conversation/ComposerStackCard";
-import { useText } from "@openbot/ui/text";
-import { appendVoiceTranscript } from "@openbot/ui/voice-recording";
+import type { AttachmentSummary } from "@dani-dex/contracts/ipc";
+import { ArrowUp } from "@dani-dex/ui";
+import { ComposerAttachmentRow } from "@dani-dex/ui/features/conversation/ComposerAttachmentRow";
+import { ComposerErrorBanner } from "@dani-dex/ui/features/conversation/ComposerErrorBanner";
+import { ComposerStackCard } from "@dani-dex/ui/features/conversation/ComposerStackCard";
+import { useText } from "@dani-dex/ui/text";
+import { appendVoiceTranscript } from "@dani-dex/ui/voice-recording";
 import { createEffect, createSignal, onSettled, Show } from "solid-js";
 import { DictationMic, DictationStrip } from "./DictationStrip";
 import { createDictation } from "./dictation";

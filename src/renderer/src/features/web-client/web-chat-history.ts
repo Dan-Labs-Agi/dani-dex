@@ -1,4 +1,4 @@
-import { type DynamicRecord, isDynamicRecord, isNumber, isString } from "@openbot/contracts/runtime-values";
+import { type DynamicRecord, isDynamicRecord, isNumber, isString } from "@dani-dex/contracts/runtime-values";
 import { createEffect, onCleanup, untrack } from "solid-js";
 
 export type WebChatHistoryEntry = { hostId: string; kind: "agent" | "channel"; id: string };

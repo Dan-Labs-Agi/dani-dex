@@ -1,8 +1,8 @@
-import type { OpenBotDesktopApi, ServerSummary } from "@openbot/contracts/ipc";
+import type { DaniDexDesktopApi, ServerSummary } from "@dani-dex/contracts/ipc";
 
 interface ServersPort {
   agent: Pick<
-    OpenBotDesktopApi["agent"],
+    DaniDexDesktopApi["agent"],
     | "getStatus"
     | "listAgents"
     | "listConversationReads"
@@ -26,20 +26,20 @@ interface ServersPort {
     | "saveMcpSignInApp"
     | "removeMcpSignInApp"
   >;
-  events: OpenBotDesktopApi["events"];
-  auth: Pick<OpenBotDesktopApi["auth"], "onEvent">;
-  browser: Pick<OpenBotDesktopApi["browser"], "setVisible">;
+  events: DaniDexDesktopApi["events"];
+  auth: Pick<DaniDexDesktopApi["auth"], "onEvent">;
+  browser: Pick<DaniDexDesktopApi["browser"], "setVisible">;
   hostAdmin: Pick<
-    OpenBotDesktopApi["hostAdmin"],
+    DaniDexDesktopApi["hostAdmin"],
     "cancelUpdate" | "getUpdateStatus" | "restartHost" | "rotateHostKey" | "startUpdate" | "updateIdentity"
   >;
   hostedServers: Pick<
-    OpenBotDesktopApi["hostedServers"],
+    DaniDexDesktopApi["hostedServers"],
     "list" | "openCheckout" | "openCustomCheckout" | "restart" | "wake"
   >;
-  localServers: OpenBotDesktopApi["localServers"];
+  localServers: DaniDexDesktopApi["localServers"];
   host: Pick<
-    OpenBotDesktopApi["host"],
+    DaniDexDesktopApi["host"],
     | "configure"
     | "getRemoteControlPolicy"
     | "getStatus"
@@ -52,13 +52,13 @@ interface ServersPort {
     | "stopRemoteControl"
     | "updateIdentity"
   >;
-  notifications: Pick<OpenBotDesktopApi["notifications"], "onOpened" | "onWorkflowOpened">;
+  notifications: Pick<DaniDexDesktopApi["notifications"], "onOpened" | "onWorkflowOpened">;
   remoteDesktop: Pick<
-    OpenBotDesktopApi["remoteDesktop"],
+    DaniDexDesktopApi["remoteDesktop"],
     "checkSetup" | "connect" | "disconnect" | "list" | "openSetup" | "test"
   >;
   servers: Pick<
-    OpenBotDesktopApi["servers"],
+    DaniDexDesktopApi["servers"],
     | "getPresenceFor"
     | "join"
     | "list"
@@ -76,29 +76,29 @@ interface ServersPort {
 }
 
 export function serversPort(): ServersPort {
-  return window.openbot;
+  return window.daniDex;
 }
 
 export type ServerAdminPort = Pick<
-  OpenBotDesktopApi["host"],
+  DaniDexDesktopApi["host"],
   "getPresence" | "listMembers" | "listInvites" | "createInvite" | "updateMember" | "removeMember" | "revokeInvite"
 >;
 
 export function serverAdminPort(server: Pick<ServerSummary, "id" | "kind">): ServerAdminPort {
-  if (server.kind === "local") return window.openbot.host;
+  if (server.kind === "local") return window.daniDex.host;
   const serverId = server.id;
   return {
-    getPresence: () => window.openbot.servers.getPresenceFor(serverId),
-    listMembers: () => window.openbot.servers.listMembers(serverId),
-    listInvites: () => window.openbot.servers.listInvites(serverId),
-    createInvite: (input) => window.openbot.servers.createInvite(input, serverId),
-    updateMember: (input) => window.openbot.servers.updateMember(input, serverId),
-    removeMember: (memberId) => window.openbot.servers.removeMember(memberId, serverId),
-    revokeInvite: (inviteId) => window.openbot.servers.revokeInvite(inviteId, serverId),
+    getPresence: () => window.daniDex.servers.getPresenceFor(serverId),
+    listMembers: () => window.daniDex.servers.listMembers(serverId),
+    listInvites: () => window.daniDex.servers.listInvites(serverId),
+    createInvite: (input) => window.daniDex.servers.createInvite(input, serverId),
+    updateMember: (input) => window.daniDex.servers.updateMember(input, serverId),
+    removeMember: (memberId) => window.daniDex.servers.removeMember(memberId, serverId),
+    revokeInvite: (inviteId) => window.daniDex.servers.revokeInvite(inviteId, serverId),
   };
 }
 
 export async function activeServerId(): Promise<string> {
-  if (!window.openbot) return "local";
-  return (await window.openbot.servers.list()).find((item) => item.active)?.id ?? "local";
+  if (!window.daniDex) return "local";
+  return (await window.daniDex.servers.list()).find((item) => item.active)?.id ?? "local";
 }

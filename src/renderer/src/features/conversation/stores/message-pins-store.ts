@@ -1,8 +1,8 @@
-import type { PinnedMessage, PinnedMessagesSnapshot } from "@openbot/contracts/ipc";
-import { formatChatTimestamp } from "@openbot/ui/features/conversation/chat-timestamp";
-import type { PinnedMessageItem } from "@openbot/ui/features/conversation/PinnedMessages";
-import { teamMemberName } from "@openbot/ui/features/team/TeamPersonAvatar";
-import { currentText } from "@openbot/ui/text";
+import type { PinnedMessage, PinnedMessagesSnapshot } from "@dani-dex/contracts/ipc";
+import { formatChatTimestamp } from "@dani-dex/ui/features/conversation/chat-timestamp";
+import type { PinnedMessageItem } from "@dani-dex/ui/features/conversation/PinnedMessages";
+import { teamMemberName } from "@dani-dex/ui/features/team/TeamPersonAvatar";
+import { currentText } from "@dani-dex/ui/text";
 import { createEffect, createMemo, createStore } from "solid-js";
 import { actionToast } from "../../../action-toast";
 import type { ConversationMessagePins, ConversationProps } from "../conversation-types";

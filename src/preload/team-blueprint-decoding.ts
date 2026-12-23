@@ -1,10 +1,10 @@
-import { decodeRecord, requiredBoolean, requiredNumber, requiredString } from "@openbot/contracts/ipc-decoding";
-import { isString } from "@openbot/contracts/runtime-values";
+import { decodeRecord, requiredBoolean, requiredNumber, requiredString } from "@dani-dex/contracts/ipc-decoding";
+import { isString } from "@dani-dex/contracts/runtime-values";
 import {
   type InstallTeamBlueprintResult,
   TEAM_BLUEPRINT_SCHEMA_VERSION,
   type TeamBlueprint,
-} from "@openbot/contracts/team-blueprint";
+} from "@dani-dex/contracts/team-blueprint";
 
 function list<T>(value: unknown, decode: (item: unknown) => T): T[] {
   if (!Array.isArray(value)) throw new Error("Invalid team blueprint list.");

@@ -1,5 +1,5 @@
-import { isReleasedRoutineSchedule } from "@openbot/contracts/ipc";
-import { sourceText } from "@openbot/i18n/source";
+import { isReleasedRoutineSchedule } from "@dani-dex/contracts/ipc";
+import { sourceText } from "@dani-dex/i18n/source";
 import { runCauseEffect } from "../../../backend/effect-boundary";
 import { parseCreateRoutine, parseListRoutineRuns, parseUpdateRoutine } from "../../ipc/agent-inputs";
 import type { TeamApiAgents } from "../dependencies";

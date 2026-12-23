@@ -1,8 +1,8 @@
 import {
   LANDING_PREVIEW_READY_MESSAGE,
   LANDING_PREVIEW_START_MESSAGE,
-} from "@openbot/contracts/landing-preview-messages";
-import { prefersReducedMotion } from "@openbot/ui/utils";
+} from "@dani-dex/contracts/landing-preview-messages";
+import { prefersReducedMotion } from "@dani-dex/ui/utils";
 import { onSettled } from "solid-js";
 import { useLandingText } from "./LandingText";
 

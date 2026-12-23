@@ -128,7 +128,7 @@ export function inferNameFromEmail(email: string): string | null {
   if (domain && isReservedEmailDomain(domain)) return null;
   const local = (at >= 0 ? email.slice(0, at) : email).trim().toLowerCase();
   const withoutPlus = local.split("+")[0] ?? "";
-  if (!withoutPlus || GENERIC_LOCAL_PARTS.has(withoutPlus) || withoutPlus.startsWith("openbot-dev-")) return null;
+  if (!withoutPlus || GENERIC_LOCAL_PARTS.has(withoutPlus) || withoutPlus.startsWith("dani-dex-dev-")) return null;
   const parts = withoutPlus
     .split(/[._\-\s]+/u)
     .map((part) => part.replace(/\d+$/u, ""))

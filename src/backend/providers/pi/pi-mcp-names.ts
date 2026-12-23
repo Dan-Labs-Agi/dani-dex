@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { COMPUTER_USE_MCP_SERVER_NAME } from "@openbot/contracts/ipc";
+import { COMPUTER_USE_MCP_SERVER_NAME } from "@dani-dex/contracts/ipc";
 
 export const COMPUTER_USE_GUIDE_URI = "skill://cua-driver/SKILL.md";
 

@@ -1,4 +1,4 @@
-import { isKeyOnlyProvider } from "@openbot/contracts/agent-providers";
+import { isKeyOnlyProvider } from "@dani-dex/contracts/agent-providers";
 import {
   AGENT_PROVIDERS,
   AGENT_REASONING_EFFORTS,
@@ -14,9 +14,16 @@ import {
   type RoutineRunConversationEventStatus,
   type UsageTokens,
   WORKFLOW_RUN_SOURCES,
-} from "@openbot/contracts/ipc";
-import { isBoolean, isDynamicRecord, isFunction, isNumber, isOneOf, isString } from "@openbot/contracts/runtime-values";
-import { normalizeEmailAddress } from "@openbot/contracts/validation";
+} from "@dani-dex/contracts/ipc";
+import {
+  isBoolean,
+  isDynamicRecord,
+  isFunction,
+  isNumber,
+  isOneOf,
+  isString,
+} from "@dani-dex/contracts/runtime-values";
+import { normalizeEmailAddress } from "@dani-dex/contracts/validation";
 import {
   ANALYTICS_GENERATIONS,
   type CauseCode,
@@ -24,7 +31,7 @@ import {
   operationForCode,
   type ReportQueue,
   safeProperties,
-} from "@openbot/telemetry";
+} from "@dani-dex/telemetry";
 import { OpenPanelBase, type OpenPanelOptions } from "@openpanel/web";
 import { Effect, Exit, Scope } from "effect";
 import type { ToolUsageSignal } from "../backend/agent/conversation/thread-items";
@@ -152,7 +159,7 @@ const TOOL_KINDS = [
 ] as const;
 const BUILTIN_TOOL_SERVERS = new Map<string, (typeof TOOL_KINDS)[number]>([
   ["openbot", "openbot"],
-  ["openbot_browser", "browser"],
+  ["dani_browser", "browser"],
   [COMPUTER_USE_MCP_SERVER_NAME, "computer_use"],
 ]);
 const ROUTINE_TERMINAL_STATUSES = ["succeeded", "failed", "interrupted", "cancelled"] as const;

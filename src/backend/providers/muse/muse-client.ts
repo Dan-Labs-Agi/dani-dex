@@ -1,16 +1,16 @@
 import { EventEmitter } from "node:events";
 import { readFile, realpath } from "node:fs/promises";
 import { toNamespacedPath } from "node:path";
+import { attachmentMimeTypeForName } from "@dani-dex/contracts/attachment-files";
+import { isString } from "@dani-dex/contracts/runtime-values";
+import { sourceText } from "@dani-dex/i18n/source";
+import { redactText } from "@dani-dex/logging";
 import {
   type Connection,
   type SendUserTurnOptions,
   type SpawnedMspConnection,
   spawnMspConnection,
 } from "@muse-code/sdk";
-import { attachmentMimeTypeForName } from "@openbot/contracts/attachment-files";
-import { isString } from "@openbot/contracts/runtime-values";
-import { sourceText } from "@openbot/i18n/source";
-import { redactText } from "@openbot/logging";
 import { Effect, Exit, Fiber, Option, Schema, Scope } from "effect";
 import { secretElicitationField } from "../../agent/instructions/prompts";
 import { TurnContext } from "../../agent/turns/turn-context";
@@ -882,7 +882,7 @@ export class MuseAgentClient extends EventEmitter<ClientEvents> implements Agent
     }
     if (method === "session/tokenUsage") {
       const usage = yield* this.#decode(MuseUsage, params);
-      this.#emit("openbot/usage", {
+      this.#emit("dani-dex/usage", {
         threadId: thread.id,
         turnId: usage.turnId,
         usage: {

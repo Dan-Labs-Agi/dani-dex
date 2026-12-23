@@ -1,5 +1,5 @@
+import { sourceText } from "@dani-dex/i18n/source";
 import { type SpawnedMspConnection, spawnMspConnection } from "@muse-code/sdk";
-import { sourceText } from "@openbot/i18n/source";
 import { Effect, Option, Schema } from "effect";
 import { type AgentCliInfo, cliPathEnvironment, cliSpawnTarget } from "../../process/cli";
 import {

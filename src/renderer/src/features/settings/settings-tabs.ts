@@ -1,5 +1,5 @@
-import type { AppInfo } from "@openbot/contracts/ipc";
-import type { AppTextKey } from "@openbot/i18n";
+import type { AppInfo } from "@dani-dex/contracts/ipc";
+import type { AppTextKey } from "@dani-dex/i18n";
 import {
   Bell,
   CircleArrowDown,
@@ -17,8 +17,8 @@ import {
   Smartphone,
   Sparkles,
   UserRound,
-} from "@openbot/ui";
-import { SHORTCUT_COMMANDS, SHORTCUT_TITLES } from "@openbot/ui/features/settings/keyboard-shortcuts";
+} from "@dani-dex/ui";
+import { SHORTCUT_COMMANDS, SHORTCUT_TITLES } from "@dani-dex/ui/features/settings/keyboard-shortcuts";
 
 export type SettingsTab =
   | "general"

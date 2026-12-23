@@ -1,12 +1,12 @@
-import type { OpenBotDesktopApi } from "@openbot/contracts/ipc";
+import type { DaniDexDesktopApi } from "@dani-dex/contracts/ipc";
 
 interface RemoteDesktopPort {
   remoteDesktop: Pick<
-    OpenBotDesktopApi["remoteDesktop"],
+    DaniDexDesktopApi["remoteDesktop"],
     "connect" | "disconnect" | "list" | "onEvent" | "selectDisplay"
   >;
 }
 
 export function remoteDesktopPort(): RemoteDesktopPort {
-  return window.openbot;
+  return window.daniDex;
 }

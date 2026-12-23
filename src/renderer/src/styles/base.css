@@ -13,8 +13,8 @@ body,
 }
 
 body {
-  background: var(--openbot-bg-canvas);
-  color: var(--openbot-text-primary);
+  background: var(--dani-bg-canvas);
+  color: var(--dani-text-primary);
   -webkit-font-smoothing: antialiased;
 }
 

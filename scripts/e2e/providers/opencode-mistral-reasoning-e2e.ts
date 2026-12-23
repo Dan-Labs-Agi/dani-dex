@@ -5,7 +5,7 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { composedCustomModelId } from "@openbot/contracts/ipc";
+import { composedCustomModelId } from "@dani-dex/contracts/ipc";
 import { getArray, getString, isRecord } from "../../../src/backend/protocol";
 import {
   CUSTOM_ENDPOINT_SILENCE_MS,
@@ -13,7 +13,7 @@ import {
   openCodeConfigEnv,
 } from "../../../src/backend/providers/opencode/opencode-config";
 
-const OUT = resolve(import.meta.dirname, "../../../.openbot-build/opencode-mistral-reasoning-e2e");
+const OUT = resolve(import.meta.dirname, "../../../.dani-build/opencode-mistral-reasoning-e2e");
 const binaryArgument = process.argv[2] ?? process.env.OPENBOT_OPENCODE_PATH;
 if (!binaryArgument) throw new Error("Give the OpenCode binary as the first argument or in OPENBOT_OPENCODE_PATH.");
 const binary: string = binaryArgument;
@@ -28,7 +28,7 @@ const OTHER_ENDPOINT = "lab";
 const OTHER_MODEL = "lab-model";
 const REPLY = "e2e reply";
 const VENDOR_MODEL = "@cf/openai/gpt-oss-120b";
-const root = await mkdtemp(join(tmpdir(), "openbot-opencode-mistral-"));
+const root = await mkdtemp(join(tmpdir(), "dani-dex-opencode-mistral-"));
 
 interface CapturedRequest {
   readonly status: number;

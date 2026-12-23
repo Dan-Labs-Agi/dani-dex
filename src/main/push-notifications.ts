@@ -7,19 +7,19 @@ import {
   latestTurnAnswer,
   type ServerNotificationLevel,
   type WorkflowGraph,
-} from "@openbot/contracts/ipc";
-import type { LiveActivityRelayPush } from "@openbot/contracts/live-activity-relay";
+} from "@dani-dex/contracts/ipc";
+import type { LiveActivityRelayPush } from "@dani-dex/contracts/live-activity-relay";
 import {
   type AndroidNotificationRelayPush,
   NOTIFICATION_SEALED_LIMIT,
   type NotificationRelayPush,
   type NotificationSound,
-} from "@openbot/contracts/notification-relay";
-import { TEAM_CHANNEL_ATTENTION_CAPABILITY } from "@openbot/contracts/team-protocol/current";
-import { PUSH_NOTIFICATION_THREADS_CAPABILITY } from "@openbot/contracts/team-protocol/push-notification-threads-v1";
-import { PUSH_NOTIFICATION_WORKFLOWS_CAPABILITY } from "@openbot/contracts/team-protocol/push-notification-workflows-v1";
-import { resolveLocale, translateFor } from "@openbot/i18n";
-import { redactText, toLogValue } from "@openbot/logging";
+} from "@dani-dex/contracts/notification-relay";
+import { TEAM_CHANNEL_ATTENTION_CAPABILITY } from "@dani-dex/contracts/team-protocol/current";
+import { PUSH_NOTIFICATION_THREADS_CAPABILITY } from "@dani-dex/contracts/team-protocol/push-notification-threads-v1";
+import { PUSH_NOTIFICATION_WORKFLOWS_CAPABILITY } from "@dani-dex/contracts/team-protocol/push-notification-workflows-v1";
+import { resolveLocale, translateFor } from "@dani-dex/i18n";
+import { redactText, toLogValue } from "@dani-dex/logging";
 import {
   type AgentNotificationChannel,
   agentEventCanNotify,
@@ -30,19 +30,19 @@ import {
   type ProviderSignInWaitNotice,
   plainPreview,
   teammateTurnCompleted,
-} from "@openbot/team-client/agent-notifications";
+} from "@dani-dex/team-client/agent-notifications";
 import {
   decodeLiveActivityBytes,
   LIVE_ACTIVITY_NONCE_BYTES,
   LIVE_ACTIVITY_SECRET_BYTES,
-} from "@openbot/team-client/live-activity-seal";
+} from "@dani-dex/team-client/live-activity-seal";
 import {
   type PushNotificationContent,
   type PushNotificationKeys,
   type PushNotificationKind,
   pushNotificationKeys,
   sealPushNotification,
-} from "@openbot/team-client/push-notification-seal";
+} from "@dani-dex/team-client/push-notification-seal";
 import { Effect, Exit, Fiber, Result, Schema, Scope } from "effect";
 import type { AgentService } from "../backend/agent/agent-service";
 import type { ProviderSignInWait, ProviderSignInWaits } from "../backend/agent/providers/provider-sign-in-waits";

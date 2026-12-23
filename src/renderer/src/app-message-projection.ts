@@ -1,6 +1,6 @@
-import { feedbackSentIssue } from "@openbot/contracts/feedback";
-import { serverInstallEvent } from "@openbot/contracts/hosted-servers";
-import type { ConversationMessage, ConversationSearchPage, QueueDeliveryStatus } from "@openbot/contracts/ipc";
+import { feedbackSentIssue } from "@dani-dex/contracts/feedback";
+import { serverInstallEvent } from "@dani-dex/contracts/hosted-servers";
+import type { ConversationMessage, ConversationSearchPage, QueueDeliveryStatus } from "@dani-dex/contracts/ipc";
 import {
   AGENT_INSTRUCTIONS_CHANGE_ITEM_TYPE,
   AGENT_WELCOME_ITEM_TYPE,
@@ -26,11 +26,11 @@ import {
   signInFailureProvider,
   skillConversationEvent,
   skillSuggestionEvent,
-} from "@openbot/contracts/ipc";
-import { sourceText as englishSourceText } from "@openbot/i18n/source";
-import { cleanAgentMessageText } from "@openbot/team-client/agent-message-text";
+} from "@dani-dex/contracts/ipc";
+import { sourceText as englishSourceText } from "@dani-dex/i18n/source";
+import { cleanAgentMessageText } from "@dani-dex/team-client/agent-message-text";
 
-export { toAgentProfile } from "@openbot/ui/features/agents/agent-profile";
+export { toAgentProfile } from "@dani-dex/ui/features/agents/agent-profile";
 
 import type {
   AgentDeliveryMarkerStatus,
@@ -39,10 +39,10 @@ import type {
   AgentProfile,
   ChatActionMarkerModel,
   ComposerThreadMessageMatch,
-} from "@openbot/ui/data";
-import { formatChatTimestamp } from "@openbot/ui/features/conversation/chat-timestamp";
-import type { TaskListItem } from "@openbot/ui/features/conversation/TaskList";
-import { currentText } from "@openbot/ui/text";
+} from "@dani-dex/ui/data";
+import { formatChatTimestamp } from "@dani-dex/ui/features/conversation/chat-timestamp";
+import type { TaskListItem } from "@dani-dex/ui/features/conversation/TaskList";
+import { currentText } from "@dani-dex/ui/text";
 import { isRoutineEventItem } from "./features/conversation/conversation-read-state";
 
 function feedbackSentTitle(text: string): string {

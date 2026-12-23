@@ -4,7 +4,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { AGENT_PROVIDERS, defaultProviderModel } from "@openbot/contracts/ipc";
+import { AGENT_PROVIDERS, defaultProviderModel } from "@dani-dex/contracts/ipc";
 import { Effect } from "effect";
 import type { AgentBrowserHost } from "../../../src/backend/agent/turns/turn-lifecycle";
 import type { ClaudeCliInfo } from "../../../src/backend/process/cli";
@@ -20,12 +20,12 @@ import type { ReadProviderHistory } from "../../../src/backend/providers/provide
 
 const EXIT_MID = process.argv.includes("--exit-mid");
 const DROP = EXIT_MID || process.argv.includes("--drop");
-const OUT = resolve(import.meta.dirname, "../../../.openbot-build/claude-late-steer-e2e");
+const OUT = resolve(import.meta.dirname, "../../../.dani-build/claude-late-steer-e2e");
 const REPORT = join(
   OUT,
   EXIT_MID ? "report-idle-release-exit-mid.json" : DROP ? "report-idle-release-exit.json" : "report-idle-release.json",
 );
-const root = await mkdtemp(join(tmpdir(), "openbot-claude-steer-idle-release-"));
+const root = await mkdtemp(join(tmpdir(), "dani-dex-claude-steer-idle-release-"));
 const userData = join(root, "user-data");
 const home = join(root, "home");
 const claudeConfig = join(home, ".claude");
@@ -50,7 +50,7 @@ const { AgentStore } = await import("../../../src/backend/stores/agent-store");
 const { ClaudeAgentClient } = await import("../../../src/backend/providers/claude/claude-client");
 const { runCauseEffect } = await import("../../../src/backend/effect-boundary");
 const { MailboxStore } = await import("../../../src/backend/stores/mailbox-store");
-const { OpenBotDatabase } = await import("../../../src/backend/openbot-database");
+const { DaniDexDatabase } = await import("../../../src/backend/dani-dex-database");
 
 const STAND_IN_CLAUDE = `#!${process.execPath}
 const fs = require("node:fs");
@@ -293,7 +293,7 @@ const events = (): StandInEvent[] =>
     : [];
 
 await writeFile(claudeExecutable, STAND_IN_CLAUDE, { mode: 0o755 });
-const database = new OpenBotDatabase(userData);
+const database = new DaniDexDatabase(userData);
 const store = new AgentStore(userData, home, database);
 const mailbox = new MailboxStore(userData, store.sharedRoot, store.database);
 const agents = new AgentService({

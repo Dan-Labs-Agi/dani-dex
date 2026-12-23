@@ -1,11 +1,11 @@
-import { OfficePreviewTooLargeError } from "@openbot/contracts/office-zip";
+import { OfficePreviewTooLargeError } from "@dani-dex/contracts/office-zip";
 import {
   parseSpreadsheet,
   SPREADSHEET_MAX_COLUMNS,
   SPREADSHEET_MAX_ROWS,
-} from "@openbot/contracts/spreadsheet-workbook";
-import { Button } from "@openbot/ui";
-import { useText } from "@openbot/ui/text";
+} from "@dani-dex/contracts/spreadsheet-workbook";
+import { Button } from "@dani-dex/ui";
+import { useText } from "@dani-dex/ui/text";
 import { createMemo, createSignal, For, Show } from "solid-js";
 
 export interface SpreadsheetFilePreviewProps {

@@ -187,7 +187,7 @@ async function publicManifest(): Promise<Manifest> {
   if (crx.subarray(0, 4).toString("latin1") !== "Cr24" || crx.readUInt32LE(4) !== 3)
     throw new Error("The public package is not a CRX3 file.");
   const zipStart = 12 + crx.readUInt32LE(8);
-  const directory = await mkdtemp(join(tmpdir(), "openbot-public-extension-"));
+  const directory = await mkdtemp(join(tmpdir(), "dani-dex-public-extension-"));
   try {
     const zipPath = join(directory, "public.zip");
     await writeFile(zipPath, crx.subarray(zipStart));

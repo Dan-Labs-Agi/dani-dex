@@ -1,7 +1,7 @@
-import type { CrmProposal } from "@openbot/contracts/ipc";
-import { Button, CircleCheck, IconButton, X } from "@openbot/ui";
-import { AgentAvatar } from "@openbot/ui/features/agents/AgentAvatar";
-import { useText } from "@openbot/ui/text";
+import type { CrmProposal } from "@dani-dex/contracts/ipc";
+import { Button, CircleCheck, IconButton, X } from "@dani-dex/ui";
+import { AgentAvatar } from "@dani-dex/ui/features/agents/AgentAvatar";
+import { useText } from "@dani-dex/ui/text";
 import { createMemo, createSignal, createUniqueId, For, Show } from "solid-js";
 import { AgentAccess, Owner, SideBody } from "./CrmParts";
 import { matches, timeAgo } from "./crm-model";

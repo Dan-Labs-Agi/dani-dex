@@ -5,16 +5,16 @@ import {
   type ExportInstanceInput,
   INSTANCE_TRANSFER_LIMITS,
   type InstanceTransferPreview,
-} from "@openbot/contracts/ipc";
-import { isDynamicRecord, isString } from "@openbot/contracts/runtime-values";
+} from "@dani-dex/contracts/ipc";
+import { isDynamicRecord, isString } from "@dani-dex/contracts/runtime-values";
 import {
   INSTANCE_TRANSFER_CHUNK_BYTES,
   INSTANCE_TRANSFER_CHUNKS_ROUTES,
-} from "@openbot/contracts/team-protocol/instance-transfer-chunks-v1";
-import { INSTANCE_TRANSFER_FULL_COPY_ROUTES } from "@openbot/contracts/team-protocol/instance-transfer-full-copy-v1";
-import { INSTANCE_TRANSFER_REMOTE_BYTES } from "@openbot/contracts/team-protocol/instance-transfer-v1";
-import { sourceText } from "@openbot/i18n/source";
-import { decodeInstanceTransferExportState, fullCopyExportBody } from "@openbot/team-client/team-api-requests";
+} from "@dani-dex/contracts/team-protocol/instance-transfer-chunks-v1";
+import { INSTANCE_TRANSFER_FULL_COPY_ROUTES } from "@dani-dex/contracts/team-protocol/instance-transfer-full-copy-v1";
+import { INSTANCE_TRANSFER_REMOTE_BYTES } from "@dani-dex/contracts/team-protocol/instance-transfer-v1";
+import { sourceText } from "@dani-dex/i18n/source";
+import { decodeInstanceTransferExportState, fullCopyExportBody } from "@dani-dex/team-client/team-api-requests";
 import { Effect, Schedule } from "effect";
 import { type ArchiveOperationError, archiveCall, archiveFailure } from "./archive-effects";
 import { readFully, sha256Hex, writeFully } from "./files/instance-transfer-chunks";

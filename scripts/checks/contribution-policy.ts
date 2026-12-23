@@ -15,7 +15,7 @@ const COMMENT_MARKER = "<!-- contribution-policy -->";
 const COMMENT_AUTHOR = "github-actions[bot]";
 const CLOSE_AFTER_DAYS = 7;
 const FORM_DIR = ".github/ISSUE_TEMPLATE";
-const REPORT_PATH = ".openbot-build/contribution-policy/report.json";
+const REPORT_PATH = ".dani-build/contribution-policy/report.json";
 
 const args = process.argv.slice(2);
 const dryRun = args.includes("--dry-run");

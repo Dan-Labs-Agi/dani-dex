@@ -357,7 +357,7 @@ export const messages = {
   "mobile.settings.profile.shareTitle": "Deel je activiteit",
   "mobile.settings.profile.share.caption": "Mijn laatste zes maanden met Dani Dex",
   "mobile.settings.profile.share.createFailed": "Kan de afbeelding niet maken.",
-  "mobile.settings.profile.share.fileName": "openbot-activiteit.png",
+  "mobile.settings.profile.share.fileName": "dani-dex-activiteit.png",
   "mobile.settings.voice.elevenLabs.keyPlaceholder": "sk_…",
   "mobile.settings.voice.tab.listening": "Luisteren",
   "mobile.settings.voice.tab.speaking": "Spreken",

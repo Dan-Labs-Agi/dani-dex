@@ -5,7 +5,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { createServer, type IncomingMessage, type Server } from "node:http";
 import { createServer as createNetServer } from "node:net";
 import { resolve } from "node:path";
-import { createHostGrantKeyPair } from "@openbot/contracts/host-grant";
+import { createHostGrantKeyPair } from "@dani-dex/contracts/host-grant";
 import {
   GITHUB_DELIVERY_BODY_BYTES_LIMIT,
   GITHUB_DELIVERY_HEADER,
@@ -13,19 +13,19 @@ import {
   GITHUB_EVENTS_PATH,
   GITHUB_ROUTE_AUDIENCE,
   GITHUB_SIGNATURE_HEADER,
-} from "@openbot/contracts/signal-protocol/github-route";
+} from "@dani-dex/contracts/signal-protocol/github-route";
 import {
   createIngressQueueKeyPair,
   importIngressQueuePrivateKey,
   openQueuedDelivery,
-} from "@openbot/contracts/signal-protocol/ingress-queue";
-import { SLACK_EVENTS_PATH } from "@openbot/contracts/signal-protocol/slack-route";
-import { TELEGRAM_ROUTE_AUDIENCE, TELEGRAM_UPDATES_PATH } from "@openbot/contracts/signal-protocol/telegram-route";
+} from "@dani-dex/contracts/signal-protocol/ingress-queue";
+import { SLACK_EVENTS_PATH } from "@dani-dex/contracts/signal-protocol/slack-route";
+import { TELEGRAM_ROUTE_AUDIENCE, TELEGRAM_UPDATES_PATH } from "@dani-dex/contracts/signal-protocol/telegram-route";
 import {
   REMOTE_TICKET_AUDIENCE,
   REMOTE_TICKET_PROTOCOL_VERSION,
   type RemoteTicketClaims,
-} from "@openbot/contracts/signal-protocol/ticket";
+} from "@dani-dex/contracts/signal-protocol/ticket";
 import {
   openWatchReply,
   openWatchRequest,
@@ -37,7 +37,7 @@ import {
   type WatchTicketClaims,
   watchProofMessage,
   watchSealedDigest,
-} from "@openbot/contracts/signal-protocol/watch-relay";
+} from "@dani-dex/contracts/signal-protocol/watch-relay";
 import {
   STANDARD_WEBHOOKS_FORMAT,
   WEBHOOK_DELIVERY_ID_HEADER,
@@ -45,17 +45,17 @@ import {
   WEBHOOK_ROUTE_AUDIENCE,
   WEBHOOK_SIGNATURE_HEADER,
   WEBHOOK_TIMESTAMP_HEADER,
-} from "@openbot/contracts/signal-protocol/webhook-route";
-import type { WatchCommand } from "@openbot/contracts/watch-protocol";
-import { sourceText } from "@openbot/i18n/source";
-import { createOpenBotLogger } from "@openbot/logging";
+} from "@dani-dex/contracts/signal-protocol/webhook-route";
+import type { WatchCommand } from "@dani-dex/contracts/watch-protocol";
+import { sourceText } from "@dani-dex/i18n/source";
+import { createDaniDexLogger } from "@dani-dex/logging";
 import { decodeJwt, exportJWK, type JWTPayload, SignJWT } from "jose";
 
 const ROOT = resolve(import.meta.dirname, "../../..");
-const OUT = resolve(ROOT, ".openbot-build/signal-security-e2e");
+const OUT = resolve(ROOT, ".dani-build/signal-security-e2e");
 const WAIT_MS = 10_000;
 
-const logger = createOpenBotLogger("signal-security-e2e");
+const logger = createDaniDexLogger("signal-security-e2e");
 
 const BOT_ID = "777000111";
 const BOT_TOKEN_SECRET = `AAH-${randomBytes(18).toString("base64url")}`;
@@ -2001,5 +2001,5 @@ const report = {
   ],
 };
 writeFileSync(resolve(OUT, "report.json"), `${JSON.stringify(report, null, 2)}\n`);
-logger.info(`Wrote .openbot-build/signal-security-e2e/report.json: ${report.passed} passed, ${report.failed} failed.`);
+logger.info(`Wrote .dani-build/signal-security-e2e/report.json: ${report.passed} passed, ${report.failed} failed.`);
 process.exit(failed.length === 0 ? 0 : 1);

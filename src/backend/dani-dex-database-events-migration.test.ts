@@ -4,12 +4,12 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import type { AgentSummary } from "@openbot/contracts/ipc";
+import type { AgentSummary } from "@dani-dex/contracts/ipc";
 import { afterEach, describe, expect, it } from "vitest";
 import { ChannelRoutineStore } from "./channels/channel-routine-store";
 import { ChannelStore } from "./channels/channel-store";
+import { DaniDexDatabase } from "./dani-dex-database";
 import { runCauseEffect } from "./effect-boundary";
-import { OpenBotDatabase } from "./openbot-database";
 import { AgentRoutineStore } from "./stores/agent-routine-store";
 
 const roots: string[] = [];
@@ -70,7 +70,7 @@ describe("dani-dex webhook routine migration", () => {
     removeWebhookSchema(legacy);
     legacy.close();
 
-    const migrated = new OpenBotDatabase(root);
+    const migrated = new DaniDexDatabase(root);
     await runCauseEffect(migrated.initialize());
     const migratedRoutines = new AgentRoutineStore(migrated);
     expect(migratedRoutines.get("chief", routine.id)).toMatchObject({
@@ -140,7 +140,7 @@ describe("dani-dex webhook routine migration", () => {
     legacy.exec("CREATE TABLE webhook_receipts_recent (conflict TEXT)");
     legacy.close();
 
-    const failed = new OpenBotDatabase(root);
+    const failed = new DaniDexDatabase(root);
     await expect(runCauseEffect(failed.initialize())).rejects.toThrow("migration to version 30 failed");
     failed.close();
 
@@ -154,7 +154,7 @@ describe("dani-dex webhook routine migration", () => {
     rolledBack.exec("DROP TABLE webhook_receipts_recent");
     rolledBack.close();
 
-    const retried = new OpenBotDatabase(root);
+    const retried = new DaniDexDatabase(root);
     await runCauseEffect(retried.initialize());
     expect(new AgentRoutineStore(retried).get("chief", routine.id)).toMatchObject({
       name: routine.name,
@@ -170,10 +170,10 @@ describe("dani-dex webhook routine migration", () => {
   });
 });
 
-async function createDatabase(): Promise<{ database: OpenBotDatabase; routineStore: AgentRoutineStore }> {
-  const root = await mkdtemp(join(tmpdir(), "openbot-db-events-migration-"));
+async function createDatabase(): Promise<{ database: DaniDexDatabase; routineStore: AgentRoutineStore }> {
+  const root = await mkdtemp(join(tmpdir(), "dani-dex-db-events-migration-"));
   roots.push(root);
-  const database = new OpenBotDatabase(root);
+  const database = new DaniDexDatabase(root);
   await runCauseEffect(database.initialize());
   return { database, routineStore: new AgentRoutineStore(database) };
 }
@@ -204,7 +204,7 @@ function testAgent(): AgentSummary {
     model: "gpt-5.6-luna",
     reasoningEffort: "medium",
     threadId: "openbot-thread-chief",
-    workspacePath: "/tmp/openbot-chief",
+    workspacePath: "/tmp/dani-dex-chief",
     preview: "42",
     updatedAt: "2026-08-18T10:00:01.000Z",
     avatarSeed: "chief",

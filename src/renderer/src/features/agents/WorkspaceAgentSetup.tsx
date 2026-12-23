@@ -4,11 +4,11 @@ import {
   FREE_ROUTE_MODEL_ID,
   FREE_ROUTE_PROVIDER,
   isKnownAgentProvider,
-} from "@openbot/contracts/ipc";
-import { TEAM_AGENT_CREATE_MODEL_CAPABILITY } from "@openbot/contracts/team-protocol/current";
-import { PROVIDER_ACCOUNTS_CAPABILITY } from "@openbot/contracts/team-protocol/provider-accounts-v1";
-import { type CreationModelChoice, resolveCreationModel } from "@openbot/ui/features/agents/agent-creation-model";
-import { FIRST_AGENT_SUGGESTIONS, FirstAgentSetup } from "@openbot/ui/features/agents/FirstAgentSetup";
+} from "@dani-dex/contracts/ipc";
+import { TEAM_AGENT_CREATE_MODEL_CAPABILITY } from "@dani-dex/contracts/team-protocol/current";
+import { PROVIDER_ACCOUNTS_CAPABILITY } from "@dani-dex/contracts/team-protocol/provider-accounts-v1";
+import { type CreationModelChoice, resolveCreationModel } from "@dani-dex/ui/features/agents/agent-creation-model";
+import { FIRST_AGENT_SUGGESTIONS, FirstAgentSetup } from "@dani-dex/ui/features/agents/FirstAgentSetup";
 import { createEffect, createMemo } from "solid-js";
 import { useProviders } from "../../providers";
 import { useAuth } from "../account/account-context";

@@ -11,10 +11,10 @@ import { constants } from "node:fs";
 import { copyFile, mkdir, readFile, rm } from "node:fs/promises";
 import { basename, dirname, join } from "node:path";
 import { promisify } from "node:util";
-import { avatarFileExtension, isAvatarMimeType, isValidAvatarImage } from "@openbot/contracts/avatar-images";
-import { type HostKeyHandover, hostKeyHandoverStatement } from "@openbot/contracts/host-key-handover";
-import { DEFAULT_TEAM_MEMBER_LIMIT, INPUT_LIMITS } from "@openbot/contracts/input-limits";
-import { permanentInviteExpiresAt } from "@openbot/contracts/invite-links";
+import { avatarFileExtension, isAvatarMimeType, isValidAvatarImage } from "@dani-dex/contracts/avatar-images";
+import { type HostKeyHandover, hostKeyHandoverStatement } from "@dani-dex/contracts/host-key-handover";
+import { DEFAULT_TEAM_MEMBER_LIMIT, INPUT_LIMITS } from "@dani-dex/contracts/input-limits";
+import { permanentInviteExpiresAt } from "@dani-dex/contracts/invite-links";
 import {
   type AvatarColor,
   type AvatarImageInput,
@@ -24,11 +24,11 @@ import {
   type TeamMemberSummary,
   type TeamRole,
   type TeamSessionSummary,
-} from "@openbot/contracts/ipc";
-import { isDynamicRecord, isString } from "@openbot/contracts/runtime-values";
-import { type ServerAppearance, serverAppearanceOrNull } from "@openbot/contracts/team-protocol/host-appearance-v1";
-import { normalizeEmailAddress, slugifyTeamServerName } from "@openbot/contracts/validation";
-import { sourceText } from "@openbot/i18n/source";
+} from "@dani-dex/contracts/ipc";
+import { isDynamicRecord, isString } from "@dani-dex/contracts/runtime-values";
+import { type ServerAppearance, serverAppearanceOrNull } from "@dani-dex/contracts/team-protocol/host-appearance-v1";
+import { normalizeEmailAddress, slugifyTeamServerName } from "@dani-dex/contracts/validation";
+import { sourceText } from "@dani-dex/i18n/source";
 import { Context, Deferred, Effect, Layer, Result, Schema } from "effect";
 import {
   isEmptyStoredFile,
@@ -53,7 +53,7 @@ class TeamStoreFiles extends Context.Service<
       options?: WriteJsonFileOptions,
     ): Effect.Effect<void, RemoteWorkflowError>;
   }
->()("openbot/main/TeamStoreFiles") {
+>()("dani-dex/main/TeamStoreFiles") {
   static readonly layer = Layer.succeed(
     TeamStoreFiles,
     TeamStoreFiles.of({

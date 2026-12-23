@@ -11,18 +11,18 @@ import {
   workflowAssetClipMedia,
   workflowCatalogMediaModel,
   workflowCatalogSource,
-} from "@openbot/contracts/ipc";
-import { Spinner } from "@openbot/ui";
-import { providerAvailability, providerTurnedOff } from "@openbot/ui/components/provider-model-options";
-import { WorkflowCanvas } from "@openbot/ui/features/workflows/WorkflowCanvas";
-import type { WorkflowAgentProgress } from "@openbot/ui/features/workflows/workflow-board";
+} from "@dani-dex/contracts/ipc";
+import { Spinner } from "@dani-dex/ui";
+import { providerAvailability, providerTurnedOff } from "@dani-dex/ui/components/provider-model-options";
+import { WorkflowCanvas } from "@dani-dex/ui/features/workflows/WorkflowCanvas";
+import type { WorkflowAgentProgress } from "@dani-dex/ui/features/workflows/workflow-board";
 import {
   WORKFLOW_FEATURES_V1,
   type WorkflowCatalogs,
   type WorkflowFeatures,
-} from "@openbot/ui/features/workflows/workflow-model";
-import type { WorkflowPresence } from "@openbot/ui/features/workflows/workflow-presence";
-import { currentText, useText } from "@openbot/ui/text";
+} from "@dani-dex/ui/features/workflows/workflow-model";
+import type { WorkflowPresence } from "@dani-dex/ui/features/workflows/workflow-presence";
+import { currentText, useText } from "@dani-dex/ui/text";
 import { createEffect, createMemo, createSignal, onCleanup, Show, untrack } from "solid-js";
 import { desktopAnalytics } from "../../analytics";
 import { mediaServiceAccountName, noteMediaStepEnded } from "./workflow-media-credits";
@@ -52,7 +52,7 @@ export function WorkflowsCanvas(props: {
   );
   const [sunra, setSunra] = createSignal(false);
   const [higgsfield, setHiggsfield] = createSignal(false);
-  const [openbot, setOpenbot] = createSignal(false);
+  const [openbot, setDaniDex] = createSignal(false);
   const [serviceAccounts, setServiceAccounts] = createSignal<readonly WorkflowMediaServiceAccount[] | null>(null);
   const [catalog, setCatalog] = createSignal<readonly WorkflowMediaCatalogModel[]>([]);
   const [providersRead, setProvidersRead] = createSignal(false);
@@ -80,7 +80,7 @@ export function WorkflowsCanvas(props: {
         if (disposed) return;
         setSunra(providers.sunra);
         setHiggsfield(providers.higgsfield);
-        setOpenbot(providers.openbot === true);
+        setDaniDex(providers.openbot === true);
         setServiceAccounts(providers.accounts);
         setProvidersRead(true);
         if (providers.openbot === true) readCreditBalance();

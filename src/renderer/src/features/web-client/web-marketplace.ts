@@ -1,9 +1,9 @@
-import { agentTemplateShareOrigin } from "@openbot/contracts/agent-template-links";
-import { decodeHostAddedAgent, type McpServerConfig, type McpTestResult } from "@openbot/contracts/ipc";
-import { AGENT_PERSONAS_ROUTE, decodeAgentPersonasFromHost } from "@openbot/contracts/team-protocol/agent-personas-v1";
-import { sourceText } from "@openbot/i18n";
-import { runTeamEffect } from "@openbot/team-client";
-import { createMarketplaceCatalog } from "@openbot/team-client/marketplace-catalog";
+import { agentTemplateShareOrigin } from "@dani-dex/contracts/agent-template-links";
+import { decodeHostAddedAgent, type McpServerConfig, type McpTestResult } from "@dani-dex/contracts/ipc";
+import { AGENT_PERSONAS_ROUTE, decodeAgentPersonasFromHost } from "@dani-dex/contracts/team-protocol/agent-personas-v1";
+import { sourceText } from "@dani-dex/i18n";
+import { runTeamEffect } from "@dani-dex/team-client";
+import { createMarketplaceCatalog } from "@dani-dex/team-client/marketplace-catalog";
 import {
   cancelMcpSignIn,
   getHostAgentAccess,
@@ -28,9 +28,9 @@ import {
   startMcpSignIn,
   testMcpServer,
   uninstallAgentSkill,
-} from "@openbot/team-client/team-admin-requests";
-import type { TeamApiRequest } from "@openbot/team-client/team-api-requests";
-import { currentText } from "@openbot/ui/text";
+} from "@dani-dex/team-client/team-admin-requests";
+import type { TeamApiRequest } from "@dani-dex/team-client/team-api-requests";
+import { currentText } from "@dani-dex/ui/text";
 import { Effect } from "effect";
 import type { AgentTemplateInstallCalls } from "../agent-templates/agent-templates-port";
 import type { MarketplaceCalls } from "../settings/marketplace-calls";

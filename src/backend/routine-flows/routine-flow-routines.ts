@@ -1,4 +1,4 @@
-import type { RoutineFlowRoutineInfo } from "@openbot/contracts/ipc";
+import type { RoutineFlowRoutineInfo } from "@dani-dex/contracts/ipc";
 import type { OwnedRoutineRecord } from "../routines/routine-store";
 import type { AgentRoutineStore } from "../stores/agent-routine-store";
 import type { RoutineFlowsDependencies } from "./routine-flows";

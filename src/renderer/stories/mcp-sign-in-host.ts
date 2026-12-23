@@ -1,5 +1,5 @@
-import type { BrowserLiveViewEvent } from "@openbot/contracts/ipc";
-import type { BrowserViewRuntime } from "@openbot/ui/features/browser/BrowserLiveView";
+import type { BrowserLiveViewEvent } from "@dani-dex/contracts/ipc";
+import type { BrowserViewRuntime } from "@dani-dex/ui/features/browser/BrowserLiveView";
 import { createStore } from "solid-js";
 
 const WIDTH = 1024;

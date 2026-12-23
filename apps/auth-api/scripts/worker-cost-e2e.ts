@@ -7,7 +7,7 @@ import { join, resolve } from "node:path";
 import { Option, Schema } from "effect";
 
 const ROOT = resolve(import.meta.dirname, "../../..");
-const OUT = join(ROOT, ".openbot-build", "worker-cost");
+const OUT = join(ROOT, ".dani-build", "worker-cost");
 const KEY_ID = "worker-cost-1";
 const EMAIL = "worker-cost@example.test";
 const HOST_ID = "worker-cost-host";
@@ -851,7 +851,7 @@ async function measureBuild(build: Build, options: Options) {
 
 async function prepareBefore(commit: string): Promise<{ build: Build; cleanup: () => Promise<void> }> {
   const sha = (await run("git", ["rev-parse", "--verify", `${commit}^{commit}`], ROOT)).trim();
-  const directory = await mkdtemp(join(tmpdir(), "openbot-worker-cost-"));
+  const directory = await mkdtemp(join(tmpdir(), "dani-dex-worker-cost-"));
   const checkout = join(directory, "checkout");
   await run("git", ["worktree", "add", "--detach", checkout, sha], ROOT);
   const cleanup = async () => {

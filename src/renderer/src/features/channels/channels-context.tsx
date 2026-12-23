@@ -1,16 +1,16 @@
-import { CHANNEL_CHATS_CAPABILITY, CHANNEL_TASK_CANCEL_CAPABILITY } from "@openbot/contracts/ipc";
-import { CHANNEL_BROWSER_CAPABILITY } from "@openbot/contracts/team-protocol/channel-browser-v1";
-import { CHANNEL_FOLDERS_CAPABILITY } from "@openbot/contracts/team-protocol/channel-folders-v1";
-import { CHANNEL_ISOLATION_CAPABILITY } from "@openbot/contracts/team-protocol/channel-isolation-v1";
-import { CHANNEL_PICTURE_CAPABILITY } from "@openbot/contracts/team-protocol/channel-picture-v1";
-import { CHAT_HISTORY_CAPABILITY } from "@openbot/contracts/team-protocol/chat-history-v1";
-import { MESSAGE_DELETE_CAPABILITY } from "@openbot/contracts/team-protocol/message-delete-v1";
-import { CHANNELS_SYNC_COLLECTION } from "@openbot/contracts/team-protocol/sync-collections";
+import { CHANNEL_CHATS_CAPABILITY, CHANNEL_TASK_CANCEL_CAPABILITY } from "@dani-dex/contracts/ipc";
+import { CHANNEL_BROWSER_CAPABILITY } from "@dani-dex/contracts/team-protocol/channel-browser-v1";
+import { CHANNEL_FOLDERS_CAPABILITY } from "@dani-dex/contracts/team-protocol/channel-folders-v1";
+import { CHANNEL_ISOLATION_CAPABILITY } from "@dani-dex/contracts/team-protocol/channel-isolation-v1";
+import { CHANNEL_PICTURE_CAPABILITY } from "@dani-dex/contracts/team-protocol/channel-picture-v1";
+import { CHAT_HISTORY_CAPABILITY } from "@dani-dex/contracts/team-protocol/chat-history-v1";
+import { MESSAGE_DELETE_CAPABILITY } from "@dani-dex/contracts/team-protocol/message-delete-v1";
+import { CHANNELS_SYNC_COLLECTION } from "@dani-dex/contracts/team-protocol/sync-collections";
 import {
   CHANNEL_MESSAGES_SYNC_LOG,
   CHANNEL_PAGE_META_SYNC_COLLECTION,
-} from "@openbot/contracts/team-protocol/sync-logs";
-import { parseSyncName } from "@openbot/contracts/team-protocol/sync-v1";
+} from "@dani-dex/contracts/team-protocol/sync-logs";
+import { parseSyncName } from "@dani-dex/contracts/team-protocol/sync-v1";
 import { createContext, onSettled, type ParentProps, untrack, useContext } from "solid-js";
 import { noteAgentRequest } from "../../agent-requests";
 import { useAuth } from "../account/account-context";
@@ -115,7 +115,7 @@ export function ChannelsProvider(props: ParentProps) {
     },
   });
   onSettled(() =>
-    window.openbot.agent.onSyncChanged((change) => {
+    window.daniDex.agent.onSyncChanged((change) => {
       if (change.serverId !== selectionServerId) return;
       if (change.name === CHANNELS_SYNC_COLLECTION.name) {
         void controller.refresh(undefined, false);

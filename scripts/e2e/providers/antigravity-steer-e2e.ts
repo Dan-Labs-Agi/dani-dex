@@ -8,7 +8,7 @@ import type { AgentClient } from "../../../src/backend/providers/agent-client";
 import { NO_PROVIDER_CREDENTIALS, requireProviderDriver } from "../../../src/backend/providers/provider-drivers";
 import { installFakeAgent, readJsonl, startThread, stopClients } from "../../provider-fakes/host";
 
-const OUT = resolve(import.meta.dirname, "../../../.openbot-build/antigravity-steer-e2e");
+const OUT = resolve(import.meta.dirname, "../../../.dani-build/antigravity-steer-e2e");
 const TURN_TIMEOUT_MS = 60_000;
 const COMMAND_ANSWER = "The build finished: 42 files.";
 const TEST_ANSWER = "The tests passed: 7 of 7.";
@@ -51,7 +51,7 @@ interface Report {
   failure?: string;
 }
 
-const root = await mkdtemp(join(tmpdir(), "openbot-antigravity-steer-e2e-"));
+const root = await mkdtemp(join(tmpdir(), "dani-dex-antigravity-steer-e2e-"));
 process.env.GEMINI_HOME = join(root, "gemini");
 const report: Report = { passed: false };
 const clients: AgentClient[] = [];
@@ -98,7 +98,7 @@ async function startTurn(client: AgentClient, thread: string, log: string, text:
     listener = (notification) => {
       if (getString(notification.params, "threadId") !== thread) return;
       if (notification.method === "turn/started") started += 1;
-      if (notification.method === "openbot/usage") usage += 1;
+      if (notification.method === "dani-dex/usage") usage += 1;
       if (notification.method === "item/completed" && isRecord(notification.params))
         reply += getString(notification.params.item, "text") ?? "";
       if (notification.method === "turn/completed") {

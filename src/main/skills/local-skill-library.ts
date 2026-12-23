@@ -1,10 +1,10 @@
 import { createHash, randomUUID } from "node:crypto";
 import { lstat, mkdir, readdir, readFile, realpath, rename, rm, stat, writeFile } from "node:fs/promises";
 import { isAbsolute, join, relative, resolve, sep } from "node:path";
-import type { AgentSummary, MarketplaceSkillDetail } from "@openbot/contracts/ipc";
-import { isDynamicRecord, isString } from "@openbot/contracts/runtime-values";
-import { sourceText } from "@openbot/i18n/source";
-import { createOpenBotLogger } from "@openbot/logging";
+import type { AgentSummary, MarketplaceSkillDetail } from "@dani-dex/contracts/ipc";
+import { isDynamicRecord, isString } from "@dani-dex/contracts/runtime-values";
+import { sourceText } from "@dani-dex/i18n/source";
+import { createDaniDexLogger } from "@dani-dex/logging";
 import { Effect, Result, Schema, Semaphore } from "effect";
 import { zipSync } from "fflate";
 import { parse as parseYaml } from "yaml";
@@ -20,7 +20,7 @@ import {
   skillZippable,
 } from "./skill-package";
 
-const logger = createOpenBotLogger("local-skill-library");
+const logger = createDaniDexLogger("local-skill-library");
 
 export class LocalSkillLibrary {
   readonly #writes = Semaphore.makeUnsafe(1);

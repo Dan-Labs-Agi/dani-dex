@@ -5,13 +5,13 @@ import { join, resolve } from "node:path";
 import { Effect, Result } from "effect";
 import { ConversationRuntime } from "../../../src/backend/agent/conversation/conversation-runtime";
 import { ProviderRuntime } from "../../../src/backend/agent/providers/provider-runtime";
+import { DaniDexDatabase } from "../../../src/backend/dani-dex-database";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
-import { OpenBotDatabase } from "../../../src/backend/openbot-database";
 import { BUILT_IN_PROVIDER_DRIVERS, NO_PROVIDER_CREDENTIALS } from "../../../src/backend/providers/provider-drivers";
 import { AgentStore } from "../../../src/backend/stores/agent-store";
 import { checkProviderAccountReload } from "./provider-account-reload-e2e";
 
-const OUT = resolve(import.meta.dirname, "../../../.openbot-build/provider-update-busy-e2e");
+const OUT = resolve(import.meta.dirname, "../../../.dani-build/provider-update-busy-e2e");
 const WAIT_MS = 15_000;
 const INSTALLED = "1.5.3";
 const NEWER = "1.5.4";
@@ -80,7 +80,7 @@ interface Report {
   };
 }
 
-const root = await mkdtemp(join(tmpdir(), "openbot-provider-update-busy-e2e-"));
+const root = await mkdtemp(join(tmpdir(), "dani-dex-provider-update-busy-e2e-"));
 const log = join(root, "agy.log");
 const report: Report = { passed: false };
 process.env.FAKE_AGY_LOG = log;
@@ -121,7 +121,7 @@ function install(executable: string, hold = false) {
     });
 }
 
-const store = new AgentStore(join(root, "profile"), join(root, "home"), new OpenBotDatabase(join(root, "profile")));
+const store = new AgentStore(join(root, "profile"), join(root, "home"), new DaniDexDatabase(join(root, "profile")));
 const installedExecutable = await installVersion(INSTALLED);
 const newerExecutable = await installVersion(NEWER);
 const providers = new ProviderRuntime({

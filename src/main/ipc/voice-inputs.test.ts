@@ -1,4 +1,4 @@
-import { DEFAULT_SPEECH_SETTINGS, DUPLEX_CHAT_MODELS } from "@openbot/contracts/ipc";
+import { DEFAULT_SPEECH_SETTINGS, DUPLEX_CHAT_MODELS } from "@dani-dex/contracts/ipc";
 import { describe, expect, it } from "vitest";
 
 import { parseSpeechSettings } from "./voice-inputs";

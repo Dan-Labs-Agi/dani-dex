@@ -1,6 +1,6 @@
-import { AppLogo } from "@openbot/brand";
-import { readFirstTouch } from "@openbot/contracts/first-touch";
-import { isDynamicRecord, isOneOf } from "@openbot/contracts/runtime-values";
+import { AppLogo } from "@dani-dex/brand";
+import { readFirstTouch } from "@dani-dex/contracts/first-touch";
+import { isDynamicRecord, isOneOf } from "@dani-dex/contracts/runtime-values";
 import { createFileRoute } from "@tanstack/solid-router";
 import { onSettled, Show } from "solid-js";
 import { billingReturnText } from "../../components/transactional/page-text";

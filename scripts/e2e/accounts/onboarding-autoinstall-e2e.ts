@@ -11,14 +11,14 @@ import { existsSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { savedCustomModelId } from "@openbot/contracts/ipc";
+import { savedCustomModelId } from "@dani-dex/contracts/ipc";
 import { Effect } from "effect";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
 import { freeRouteEndpoint } from "../../../src/main/free-route-endpoint";
 import { HermesInstaller } from "../../../src/main/providers/hermes-installer";
 import { ProviderRuntimeManager } from "../../../src/main/providers/provider-runtime-manager";
 
-const OUT = resolve(import.meta.dirname, "../../../.openbot-build/onboarding-autoinstall-e2e");
+const OUT = resolve(import.meta.dirname, "../../../.dani-build/onboarding-autoinstall-e2e");
 const ALL_RUNTIMES = ["opencode", "kilocode", "hermes"] as const;
 const RUNTIMES = ALL_RUNTIMES.filter(
   (runtime) => process.env.OPENBOT_E2E_RUNTIMES?.split(",").includes(runtime) ?? true,

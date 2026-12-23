@@ -2,15 +2,15 @@ import {
   AUTOPILOT_CANCEL_ACTION,
   AUTOPILOT_SEND_ACTION,
   autopilotRequestBlockId,
-} from "@openbot/contracts/agent-autopilot-command";
-import type { ConversationMessageSender } from "@openbot/contracts/ipc";
+} from "@dani-dex/contracts/agent-autopilot-command";
+import type { ConversationMessageSender } from "@dani-dex/contracts/ipc";
 import {
   type ConversationUiBlock,
   normalizeConversationUiBlock,
   UI_BLOCK_LIMITS,
   UI_BLOCK_VERSION,
-} from "@openbot/contracts/ui-blocks";
-import { sourceText } from "@openbot/i18n/source";
+} from "@dani-dex/contracts/ui-blocks";
+import { sourceText } from "@dani-dex/i18n/source";
 import type { OperatorBoard, OperatorEvent, OperatorGoal } from "./operator-board";
 
 export interface OperatorChatOrigin {

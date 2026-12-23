@@ -1,8 +1,8 @@
-import type { OpenBotDesktopApi } from "@openbot/contracts/ipc";
+import type { DaniDexDesktopApi } from "@dani-dex/contracts/ipc";
 
 interface TurnsPort {
   agent: Pick<
-    OpenBotDesktopApi["agent"],
+    DaniDexDesktopApi["agent"],
     | "cancelQueuedMessage"
     | "cancelWait"
     | "clearContext"
@@ -29,5 +29,5 @@ interface TurnsPort {
 }
 
 export function turnsPort(): TurnsPort {
-  return window.openbot;
+  return window.daniDex;
 }

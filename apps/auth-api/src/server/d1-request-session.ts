@@ -1,5 +1,5 @@
 import { AsyncLocalStorage } from "node:async_hooks";
-import { ACCOUNT_BOOKMARK_HEADER, isAccountBookmark, newerAccountBookmark } from "@openbot/contracts/account-bookmark";
+import { ACCOUNT_BOOKMARK_HEADER, isAccountBookmark, newerAccountBookmark } from "@dani-dex/contracts/account-bookmark";
 
 const READ_METHODS = new Set(["GET", "HEAD"]);
 const REFUSALS_TO_RECHECK = new Set([403, 404]);

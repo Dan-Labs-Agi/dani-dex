@@ -564,7 +564,7 @@ The optional `phone-feedback-v1` capability (protocol 9 only) adds
 `POST /v1/agent-approvals/send-phone-feedback` (`requestId`, `phone`). `phone` is what only the phone
 has: `platform` (`iOS` or `Android`), `appVersion`, `system`, `network` (the kind of connection and
 the name of the VPN or mesh network that is on, never an address) and `log`, the last redacted lines
-of its support log. An agent's bug report with the surface `Phone app` (`openbot.send_feedback`) waits on an
+of its support log. An agent's bug report with the surface `Phone app` (`dani.send_feedback`) waits on an
 approval whose notice is `status.agent.reportPhoneProblem`. This route answers that approval with
 "accept" and gives the phone's data to the report. The agent service refuses a plain "accept" of such
 an approval on each path (`POST /v1/respond/approval`, the local IPC), with

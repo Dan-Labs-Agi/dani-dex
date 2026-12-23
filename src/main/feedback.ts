@@ -3,11 +3,11 @@ import {
   type FeedbackFacts,
   type FeedbackHost,
   type SimilarFeedbackIssue,
-} from "@openbot/contracts/feedback";
-import type { CentralAuthState } from "@openbot/contracts/ipc";
-import { decodeRecord, requiredNumber, requiredString } from "@openbot/contracts/ipc-decoding";
-import { isDynamicRecord, isString } from "@openbot/contracts/runtime-values";
-import { createOpenBotLogger, toLogValue } from "@openbot/logging";
+} from "@dani-dex/contracts/feedback";
+import type { CentralAuthState } from "@dani-dex/contracts/ipc";
+import { decodeRecord, requiredNumber, requiredString } from "@dani-dex/contracts/ipc-decoding";
+import { isDynamicRecord, isString } from "@dani-dex/contracts/runtime-values";
+import { createDaniDexLogger, toLogValue } from "@dani-dex/logging";
 import { Effect } from "effect";
 import { app } from "electron";
 import { version as developmentVersion } from "../../package.json";
@@ -15,12 +15,12 @@ import type {
   AgentFeedback,
   FeedbackSendResult,
   FeedbackWithdrawResult,
-} from "../backend/agent/tools/openbot-tool-router";
+} from "../backend/agent/tools/dani-dex-tool-router";
 import { type ToolOperationFailed, toToolOperationFailed } from "../backend/agent/tools/tool-operation";
 import type { CentralAuthOperationError } from "./account/central-auth-effects";
 import { authApiErrorCode, authApiRateLimit } from "./account/central-auth-manager";
 
-const logger = createOpenBotLogger("feedback");
+const logger = createDaniDexLogger("feedback");
 
 export function feedbackFacts(host?: FeedbackHost): FeedbackFacts {
   const platform = bugReportPlatform(process.platform);

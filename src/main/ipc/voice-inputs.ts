@@ -34,10 +34,10 @@ import {
   type VoiceStream,
   type VoiceStreamAudio,
   type VoiceTranscriptionInput,
-} from "@openbot/contracts/ipc";
-import { isString } from "@openbot/contracts/runtime-values";
-import { normalizeCloudVoice } from "@openbot/contracts/voice-providers";
-import { sourceText } from "@openbot/i18n/source";
+} from "@dani-dex/contracts/ipc";
+import { isString } from "@dani-dex/contracts/runtime-values";
+import { normalizeCloudVoice } from "@dani-dex/contracts/voice-providers";
+import { sourceText } from "@dani-dex/i18n/source";
 import { parseBaseUrl } from "./custom-provider-inputs";
 import { isObject } from "./validation";
 

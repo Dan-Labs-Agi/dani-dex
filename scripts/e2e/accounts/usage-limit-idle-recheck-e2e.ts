@@ -4,9 +4,9 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { Effect } from "effect";
 
-const OUT = resolve(import.meta.dirname, "../../../.openbot-build/usage-limit-idle-recheck-e2e");
+const OUT = resolve(import.meta.dirname, "../../../.dani-build/usage-limit-idle-recheck-e2e");
 const MODEL = "gpt-5.5";
-const root = await mkdtemp(join(tmpdir(), "openbot-usage-limit-idle-recheck-"));
+const root = await mkdtemp(join(tmpdir(), "dani-dex-usage-limit-idle-recheck-"));
 const home = join(root, "home");
 const logPath = join(root, "protocol.jsonl");
 
@@ -20,7 +20,7 @@ const { ConversationRuntime } = await import("../../../src/backend/agent/convers
 const { ProviderRuntime } = await import("../../../src/backend/agent/providers/provider-runtime");
 const { AgentStore } = await import("../../../src/backend/stores/agent-store");
 const { runCauseEffect } = await import("../../../src/backend/effect-boundary");
-const { OpenBotDatabase } = await import("../../../src/backend/openbot-database");
+const { DaniDexDatabase } = await import("../../../src/backend/dani-dex-database");
 const { BUILT_IN_PROVIDER_DRIVERS, NO_PROVIDER_CREDENTIALS } = await import(
   "../../../src/backend/providers/provider-drivers"
 );
@@ -121,7 +121,7 @@ function reading(usage: { limits: { primary?: { usedPercent: number } | null }[]
 }
 
 const executable = await installFakeCodex(join(root, "codex"));
-const store = new AgentStore(join(root, "profile"), home, new OpenBotDatabase(join(root, "profile")));
+const store = new AgentStore(join(root, "profile"), home, new DaniDexDatabase(join(root, "profile")));
 const providers = new ProviderRuntime({
   offProviders: BUILT_IN_PROVIDER_DRIVERS.map((driver) => driver.id).filter((id) => id !== "codex"),
   conversation: new ConversationRuntime(

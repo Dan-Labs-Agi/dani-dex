@@ -1,5 +1,5 @@
-import { Button } from "@openbot/ui";
-import { useText } from "@openbot/ui/text";
+import { Button } from "@dani-dex/ui";
+import { useText } from "@dani-dex/ui/text";
 import { Show } from "solid-js";
 import { BranchIcon } from "../ConversationIcons";
 

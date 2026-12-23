@@ -1,5 +1,5 @@
 .server-paywall {
-  --server-paywall-glow: var(--openbot-price-accent);
+  --server-paywall-glow: var(--dani-price-accent);
   position: relative;
   isolation: isolate;
   display: grid;
@@ -8,12 +8,12 @@
   flex: 1;
   place-items: center;
   overflow-y: auto;
-  background: var(--openbot-bg-canvas);
-  color: var(--openbot-text-primary);
+  background: var(--dani-bg-canvas);
+  color: var(--dani-text-primary);
 }
 
 .server-paywall-success {
-  --server-paywall-glow: var(--openbot-success-text);
+  --server-paywall-glow: var(--dani-success-text);
 }
 
 .server-paywall::before {
@@ -22,12 +22,12 @@
   inset: 0;
   background: radial-gradient(
     40% 32% at 50% 38%,
-    color-mix(in srgb, var(--server-paywall-glow) 12%, var(--openbot-transparent)),
-    var(--openbot-transparent) 70%
+    color-mix(in srgb, var(--server-paywall-glow) 12%, var(--dani-transparent)),
+    var(--dani-transparent) 70%
   );
   content: "";
   pointer-events: none;
-  transition: background var(--openbot-duration-overlay) var(--openbot-ease-out);
+  transition: background var(--dani-duration-overlay) var(--dani-ease-out);
 }
 
 .server-paywall-shell {
@@ -49,9 +49,9 @@
 .server-paywall-panel h1 {
   max-width: 620px;
   margin: 0;
-  color: var(--openbot-text-primary);
-  font-size: var(--openbot-text-display);
-  font-weight: var(--openbot-weight-medium);
+  color: var(--dani-text-primary);
+  font-size: var(--dani-text-display);
+  font-weight: var(--dani-weight-medium);
   letter-spacing: -0.045em;
   line-height: 1.12;
 }
@@ -59,21 +59,21 @@
 .server-paywall-description {
   max-width: 560px;
   margin: 10px 0 0;
-  color: var(--openbot-text-secondary);
-  font-size: var(--openbot-text-lg);
+  color: var(--dani-text-secondary);
+  font-size: var(--dani-text-lg);
   line-height: 1.45;
 }
 
 .server-paywall-actions {
   display: flex;
   justify-content: center;
-  gap: var(--openbot-space-2);
-  margin-top: var(--openbot-space-8);
+  gap: var(--dani-space-2);
+  margin-top: var(--dani-space-8);
 }
 
 .server-paywall-alert {
   width: min(100%, 680px);
-  margin-top: var(--openbot-space-4);
+  margin-top: var(--dani-space-4);
   text-align: start;
 }
 
@@ -81,15 +81,15 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: var(--openbot-space-3);
-  margin-bottom: var(--openbot-space-8);
+  gap: var(--dani-space-3);
+  margin-bottom: var(--dani-space-8);
 }
 
 .server-paywall-avatar {
   width: 52px;
   height: 52px;
   flex: none;
-  animation: server-paywall-rise var(--openbot-duration-overlay) var(--openbot-ease-out) both;
+  animation: server-paywall-rise var(--dani-duration-overlay) var(--dani-ease-out) both;
 }
 
 .server-paywall-avatar:nth-child(1),
@@ -112,8 +112,8 @@
 
 .server-paywall-crew-cheer .server-paywall-avatar {
   animation:
-    server-paywall-rise var(--openbot-duration-overlay) var(--openbot-ease-out) both,
-    server-paywall-hop 560ms var(--openbot-ease-out) calc(var(--server-paywall-hop-step, 0) * 70ms) 2;
+    server-paywall-rise var(--dani-duration-overlay) var(--dani-ease-out) both,
+    server-paywall-hop 560ms var(--dani-ease-out) calc(var(--server-paywall-hop-step, 0) * 70ms) 2;
 }
 
 .server-paywall-crew-cheer .server-paywall-avatar:nth-child(3),
@@ -137,56 +137,56 @@
 
 .server-paywall-strip {
   width: min(100%, 680px);
-  margin-top: var(--openbot-space-8);
-  padding: var(--openbot-space-6);
+  margin-top: var(--dani-space-8);
+  padding: var(--dani-space-6);
   text-align: start;
 }
 
 .server-paywall-plan {
   display: flex;
   flex-direction: column;
-  gap: var(--openbot-space-4);
+  gap: var(--dani-space-4);
 }
 
 .server-paywall-plan-name {
   display: flex;
   flex-direction: column;
-  gap: var(--openbot-space-0-5);
+  gap: var(--dani-space-0-5);
 }
 
 .server-paywall-plan-name span {
-  color: var(--openbot-price-accent);
-  font-size: var(--openbot-text-sm);
-  font-weight: var(--openbot-weight-medium);
+  color: var(--dani-price-accent);
+  font-size: var(--dani-text-sm);
+  font-weight: var(--dani-weight-medium);
 }
 
 .server-paywall-strip .server-paywall-plan-name h2 {
   margin: 0;
-  font-size: var(--openbot-text-2xl);
+  font-size: var(--dani-text-2xl);
 }
 
 .server-paywall-plan ul {
   display: flex;
   flex-direction: column;
-  gap: var(--openbot-space-2);
+  gap: var(--dani-space-2);
   margin: 0;
   padding: 0;
   list-style: none;
-  color: var(--openbot-text-primary);
-  font-size: var(--openbot-text-md);
+  color: var(--dani-text-primary);
+  font-size: var(--dani-text-md);
 }
 
 .server-paywall-plan li {
   display: flex;
   align-items: center;
-  gap: var(--openbot-space-2);
+  gap: var(--dani-space-2);
 }
 
 .server-paywall-plan li > svg {
   width: 16px;
   height: 16px;
   flex: none;
-  color: var(--openbot-price-accent);
+  color: var(--dani-price-accent);
 }
 
 .server-paywall-details {
@@ -195,9 +195,9 @@
 
 .server-paywall-consent {
   width: min(100%, 680px);
-  margin-top: var(--openbot-space-4);
-  padding-inline: var(--openbot-space-6);
-  font-size: var(--openbot-text-sm);
+  margin-top: var(--dani-space-4);
+  padding-inline: var(--dani-space-6);
+  font-size: var(--dani-text-sm);
   text-align: start;
 }
 
@@ -205,29 +205,29 @@
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: var(--openbot-space-3);
+  gap: var(--dani-space-3);
   margin-inline-start: auto;
 }
 
 .server-paywall-strip .server-paywall-price {
   display: flex;
   align-items: baseline;
-  gap: var(--openbot-space-1-5);
+  gap: var(--dani-space-1-5);
   margin: 0;
   white-space: nowrap;
 }
 
 .server-paywall-price strong {
-  color: var(--openbot-text-primary);
-  font-size: var(--openbot-text-3xl);
-  font-weight: var(--openbot-weight-semibold);
+  color: var(--dani-text-primary);
+  font-size: var(--dani-text-3xl);
+  font-weight: var(--dani-weight-semibold);
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.02em;
 }
 
 .server-paywall-price span {
-  color: var(--openbot-text-secondary);
-  font-size: var(--openbot-text-md);
+  color: var(--dani-text-secondary);
+  font-size: var(--dani-text-md);
 }
 
 .server-paywall .ui-button > svg {

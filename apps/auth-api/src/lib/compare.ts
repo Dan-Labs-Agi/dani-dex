@@ -16,7 +16,7 @@ export const COMPARE_COLLECTION: ContentCollection<"compare"> = {
   feedTitle: "dani-dex comparisons",
   backLabel: "All comparisons",
   moreTitle: "More comparisons",
-  imageEyebrow: "OPENBOT · COMPARE",
+  imageEyebrow: "DANI DEX · COMPARE",
   articles: publishedFirst([
     {
       slug: "paperclip",

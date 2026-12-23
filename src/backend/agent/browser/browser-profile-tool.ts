@@ -1,4 +1,4 @@
-import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
+import { INPUT_LIMITS } from "@dani-dex/contracts/input-limits";
 import {
   type AgentBrowserProfile,
   type AgentSummary,
@@ -7,18 +7,18 @@ import {
   BROWSER_PROFILE_NAME_MAX,
   sameAgentBrowserProfile,
   type UpdateAgentBrowserProfileInput,
-} from "@openbot/contracts/ipc";
-import { sourceText } from "@openbot/i18n/source";
-import { createOpenBotLogger } from "@openbot/logging";
+} from "@dani-dex/contracts/ipc";
+import { sourceText } from "@dani-dex/i18n/source";
+import { createDaniDexLogger } from "@dani-dex/logging";
 import { Effect } from "effect";
 import { z } from "zod";
 import type { DynamicToolCallParams } from "../../protocol";
 import type { ToolApprovalDecision } from "../attention-registry";
 import { profileToolErrorMessage } from "../profiles/profile-tools";
-import { type OpenBotToolResponse, openBotToolFailure, openBotToolResult } from "../routines/routine-tools";
+import { type DaniDexToolResponse, daniDexToolFailure, daniDexToolResult } from "../routines/routine-tools";
 import { ToolOperationFailed, toToolOperationFailed } from "../tools/tool-operation";
 
-const logger = createOpenBotLogger("browser-profile-tool");
+const logger = createDaniDexLogger("browser-profile-tool");
 
 export interface AgentBrowserProfiles {
   list(): { readonly profiles: readonly { readonly id: string; readonly name: string }[] };
@@ -98,14 +98,14 @@ export const handleSetBrowserProfileTool = Effect.fn("SetBrowserProfileTool.hand
   function* (
     params: DynamicToolCallParams,
     options: SetBrowserProfileToolOptions,
-  ): Effect.fn.Return<OpenBotToolResponse, ToolOperationFailed> {
+  ): Effect.fn.Return<DaniDexToolResponse, ToolOperationFailed> {
     const { agentIds, profile, name } = setBrowserProfileToolSchema.parse(params.arguments, { reportInput: true });
     if ((profile === "named") !== (name !== undefined))
-      return openBotToolFailure("Pass name with profile named, and only then.");
+      return daniDexToolFailure("Pass name with profile named, and only then.");
     const profiles = options.profiles;
-    if (!profiles) return openBotToolFailure("This dani-dex has no browser profiles.");
+    if (!profiles) return daniDexToolFailure("This dani-dex has no browser profiles.");
     if (!options.requestedByPerson)
-      return openBotToolFailure(
+      return daniDexToolFailure(
         options.requestersCanAdminister
           ? "Only a person's message, in your dani-dex chat or a thread they opened, can change a browser profile. Tell the user that they can change it in the agent's settings, Advanced, Browser profile."
           : "A server member who is not an owner or admin sent this request. Only an owner or admin can change a browser profile or its proxy, and a member does not see the Browser profile setting. Tell the user to ask an owner or admin of the server to change it.",
@@ -120,7 +120,7 @@ export const handleSetBrowserProfileTool = Effect.fn("SetBrowserProfileTool.hand
     const target: Target =
       name === undefined ? { kind: profile === "own" ? "own" : "shared" } : namedTarget(name, named);
     if (target.kind === "new" && named.length >= BROWSER_PROFILE_LIMIT)
-      return openBotToolFailure(sourceText("error.backend.browserProfileLimit", { limit: BROWSER_PROFILE_LIMIT }));
+      return daniDexToolFailure(sourceText("error.backend.browserProfileLimit", { limit: BROWSER_PROFILE_LIMIT }));
     const wanted = (agent: AgentSummary): boolean => {
       const current = agentBrowserProfile(agent);
       if (target.kind === "new") return true;
@@ -134,16 +134,16 @@ export const handleSetBrowserProfileTool = Effect.fn("SetBrowserProfileTool.hand
     const unchanged = targets
       .filter((agent) => !moving.includes(agent))
       .map((agent) => ({ agentId: agent.id, ok: true as const, unchanged: true as const }));
-    if (moving.length === 0) return openBotToolResult({ status: "unchanged", results: unchanged });
+    if (moving.length === 0) return daniDexToolResult({ status: "unchanged", results: unchanged });
 
     const decision = yield* options.approve(approvalReason(target, moving.map((agent) => agent.name).join(", ")));
     if (decision === "cancel")
-      return openBotToolResult({
+      return daniDexToolResult({
         status: "cancelled",
         next: "Nobody answered the card, so no browser profile changed.",
       });
     if (decision !== "accept")
-      return openBotToolResult({
+      return daniDexToolResult({
         status: "declined",
         next: "The user selected Deny, so no browser profile changed. Do not change it another way, and do not ask again for this request.",
       });
@@ -169,7 +169,7 @@ export const handleSetBrowserProfileTool = Effect.fn("SetBrowserProfileTool.hand
       ),
     );
     const moved = results.filter((result) => result.ok).length;
-    return openBotToolResult({
+    return daniDexToolResult({
       status: "changed",
       ...(target.kind === "new" ? { created: true } : {}),
       moved,

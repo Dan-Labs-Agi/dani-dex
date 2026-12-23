@@ -13,8 +13,8 @@ import {
   isCrmSettings,
   isCrmSourceConnectInput,
   isCrmSourceInput,
-} from "@openbot/contracts/ipc";
-import { registerSecretValue } from "@openbot/logging";
+} from "@dani-dex/contracts/ipc";
+import { registerSecretValue } from "@dani-dex/logging";
 
 export function parseCrmCustomerPage(value: unknown): CrmCustomerPageInput {
   if (!isCrmCustomerPageInput(value)) throw new Error("Invalid CRM customers request.");

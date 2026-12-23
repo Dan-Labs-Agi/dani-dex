@@ -1,6 +1,6 @@
-import type { AgentEvent, ClientAgentSummary } from "@openbot/contracts/ipc";
-import { teammateTurnCompleted } from "@openbot/team-client/agent-notifications";
-import { TASK_SOUND_CHOICES, type TaskSoundChoice } from "@openbot/ui/features/settings/app-settings";
+import type { AgentEvent, ClientAgentSummary } from "@dani-dex/contracts/ipc";
+import { teammateTurnCompleted } from "@dani-dex/team-client/agent-notifications";
+import { TASK_SOUND_CHOICES, type TaskSoundChoice } from "@dani-dex/ui/features/settings/app-settings";
 import { play, unlock } from "cuelume";
 
 const TASK_SOUND_STORAGE_KEY = "openbot:task-sound";

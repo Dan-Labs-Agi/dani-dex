@@ -4,15 +4,15 @@ import { rm, writeFile } from "node:fs/promises";
 import { createConnection } from "node:net";
 import { endianness } from "node:os";
 import { isAbsolute, join } from "node:path";
-import type { AboveAppsSupport } from "@openbot/contracts/ipc";
-import { createOpenBotLogger, toLogValue } from "@openbot/logging";
+import type { AboveAppsSupport } from "@dani-dex/contracts/ipc";
+import { createDaniDexLogger, toLogValue } from "@dani-dex/logging";
 import { Effect, Option, Schema } from "effect";
 import { app } from "electron";
 import { relaunchApp } from "./linux-appimage-relaunch";
 import { onNiriDesktop } from "./linux-tiling-desktop";
 import { x11CompositorRunning } from "./linux-x11-activation";
 
-const logger = createOpenBotLogger("main");
+const logger = createDaniDexLogger("main");
 
 const RESTART_MARKER = "OPENBOT_XWAYLAND_RESTART";
 export type XWaylandRestartReason = "monitor" | "above-apps" | "software-rendering";

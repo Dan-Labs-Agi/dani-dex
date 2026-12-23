@@ -3,6 +3,7 @@ import type {
   ClientAgentSummary,
   ConfigureHostInput,
   CreateTeamInviteInput,
+  DaniDexDesktopApi,
   DirectConversationSnapshot,
   DirectMessage,
   DirectMessageRealtimeEvent,
@@ -11,7 +12,6 @@ import type {
   HostStatus,
   InviteSummary,
   JoinServerInput,
-  OpenBotDesktopApi,
   RemoteControlPolicy,
   RemoteDesktopSession,
   SendDirectMessageInput,
@@ -23,10 +23,10 @@ import type {
   TeamPresenceSnapshot,
   TeamSessionSummary,
   UpdateTeamMemberInput,
-} from "@openbot/contracts/ipc";
-import { DEFAULT_REMOTE_CONTROL_POLICY } from "@openbot/contracts/ipc";
-import type { OwnerTransfer } from "@openbot/contracts/owner-transfer";
-import { sourceText } from "@openbot/i18n/source";
+} from "@dani-dex/contracts/ipc";
+import { DEFAULT_REMOTE_CONTROL_POLICY } from "@dani-dex/contracts/ipc";
+import type { OwnerTransfer } from "@dani-dex/contracts/owner-transfer";
+import { sourceText } from "@dani-dex/i18n/source";
 import {
   STORY_DIRECT_SNAPSHOTS,
   STORY_DIRECT_THREADS,
@@ -139,7 +139,7 @@ export function createMockTeam(
     emit(serverListeners, servers);
   }
 
-  const serversApi: OpenBotDesktopApi["servers"] = {
+  const serversApi: DaniDexDesktopApi["servers"] = {
     setMuted: async ({ serverId, muted, durationMs }) => {
       if (!servers.some((server) => server.id === serverId)) throw new Error("Remote server not found.");
       const notificationsMutedUntil = muted && durationMs !== undefined ? Date.now() + durationMs : null;
@@ -380,7 +380,7 @@ export function createMockTeam(
     },
   };
 
-  const host: OpenBotDesktopApi["host"] = {
+  const host: DaniDexDesktopApi["host"] = {
     getStatus: async () => clone(hostStatus),
     configure: async (input: ConfigureHostInput) => {
       hostStatus = {
@@ -471,7 +471,7 @@ export function createMockTeam(
     },
   };
 
-  const remoteDesktop: OpenBotDesktopApi["remoteDesktop"] = {
+  const remoteDesktop: DaniDexDesktopApi["remoteDesktop"] = {
     checkSetup: async () => ({
       platform: "darwin",
       hostName: "Mac mini",
@@ -516,7 +516,7 @@ export function createMockTeam(
     },
   };
 
-  const localServersApi: OpenBotDesktopApi["localServers"] = {
+  const localServersApi: DaniDexDesktopApi["localServers"] = {
     create: async (name) => {
       const server: ServerSummary = {
         id: `local-server-${servers.length + 1}`,

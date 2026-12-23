@@ -1,4 +1,4 @@
-import { Button, Input, toast } from "@openbot/ui";
+import { Button, Input, toast } from "@dani-dex/ui";
 import { createSignal, Match, onCleanup, Show, Switch } from "solid-js";
 import { appPort } from "../../app-port";
 import { useI18n } from "../../i18n-context";

@@ -1,4 +1,4 @@
-import type { AppTextKey } from "@openbot/i18n";
+import type { AppTextKey } from "@dani-dex/i18n";
 
 export type SidebarListShow = "all" | "agents" | "channels";
 

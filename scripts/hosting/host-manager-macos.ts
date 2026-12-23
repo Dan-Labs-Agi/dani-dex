@@ -2,7 +2,7 @@ import { execFile } from "node:child_process";
 import { chmod, lstat, mkdir, readdir, readlink, rename, rm } from "node:fs/promises";
 import { dirname, join, resolve, sep } from "node:path";
 import { promisify } from "node:util";
-import { isNewerRelease as isNewerSharedRelease } from "@openbot/contracts/release-version";
+import { isNewerRelease as isNewerSharedRelease } from "@dani-dex/contracts/release-version";
 import { z } from "zod";
 import { runCauseEffect } from "../../src/backend/effect-boundary";
 import type { HostManagerOperations } from "../../src/main/hosting/host-manager";
@@ -137,13 +137,13 @@ export async function bundleProcesses(): Promise<Array<{ uid: number; pid: numbe
   return processes;
 }
 
-export async function runningOpenBotProcesses(): Promise<Array<{ uid: number; pid: number }>> {
+export async function runningDaniDexProcesses(): Promise<Array<{ uid: number; pid: number }>> {
   return (await bundleProcesses()).filter((process) => process.main).map(({ uid, pid }) => ({ uid, pid }));
 }
 
 export function macHostOperations(): HostManagerOperations {
   return {
-    runningTenants: runningOpenBotProcesses,
+    runningTenants: runningDaniDexProcesses,
     applicationInUse: async () => (await bundleProcesses()).length !== 0,
     installedVersion: async () => {
       await verifyBundleTree(SHARED_APP, true);

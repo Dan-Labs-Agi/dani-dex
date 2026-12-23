@@ -1,12 +1,12 @@
-import { BILLING_CURRENCIES, type BillingCurrency, isBillingAmount } from "@openbot/contracts/billing";
+import { BILLING_CURRENCIES, type BillingCurrency, isBillingAmount } from "@dani-dex/contracts/billing";
 import {
   convertReferralAmount,
   REFERRAL_SHARE_PERCENT,
   type ReferralMoney,
   referralMinimum,
   referralShare,
-} from "@openbot/contracts/referral";
-import { isOneOf } from "@openbot/contracts/runtime-values";
+} from "@dani-dex/contracts/referral";
+import { isOneOf } from "@dani-dex/contracts/runtime-values";
 import { Effect, Option, Schema } from "effect";
 import { type BillingError, BillingOperationError, billingCall, stripeFailure, stripeRequest } from "./billing-errors";
 import { type PaymentReversal, paymentReversal, withoutTax } from "./billing-sales";

@@ -202,7 +202,7 @@ export const messages = {
   "files.storage.allFiles": "كل الملفات",
   "files.storage.allFilesOn": "كل الملفات على {host}",
   "files.storage.allFilesDescription": "ملفات كل الوكلاء والدردشات",
-  "files.storage.openBotOn": "Dani Dex على {host}",
+  "files.storage.daniDexOn": "Dani Dex على {host}",
   "files.storage.measuring": "جارٍ القياس…",
   "files.storage.measureAgain": "إعادة القياس",
   "files.storage.measuringStorage": "جارٍ قياس التخزين",

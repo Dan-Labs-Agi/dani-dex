@@ -8,9 +8,9 @@ import {
   type CrmPaymentPatch,
   type CrmPlan,
   type CrmPlanPatch,
-} from "@openbot/contracts/ipc";
-import { Button, Checkbox, Dialog, Field, IconButton, Input, Plus, SearchSelect, X } from "@openbot/ui";
-import { useText } from "@openbot/ui/text";
+} from "@dani-dex/contracts/ipc";
+import { Button, Checkbox, Dialog, Field, IconButton, Input, Plus, SearchSelect, X } from "@dani-dex/ui";
+import { useText } from "@dani-dex/ui/text";
 import type { JSX } from "@solidjs/web";
 import { createMemo, createSignal, createStore, createUniqueId, For, Show } from "solid-js";
 import { ChoiceSelect, CrmPopupLayer, LabelledControl, OwnerSelect, usePopupMount } from "./CrmParts";

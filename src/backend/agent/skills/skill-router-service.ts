@@ -1,4 +1,4 @@
-import type { InstalledSkill } from "@openbot/contracts/ipc";
+import type { InstalledSkill } from "@dani-dex/contracts/ipc";
 import { Effect } from "effect";
 import {
   buildRouterIndex,

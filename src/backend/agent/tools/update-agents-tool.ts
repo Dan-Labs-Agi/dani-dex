@@ -4,9 +4,9 @@ import {
   type AgentSummary,
   agentComputerUseEnabled,
   workspaceAccessEnforced,
-} from "@openbot/contracts/ipc";
-import { sourceText } from "@openbot/i18n/source";
-import { createOpenBotLogger } from "@openbot/logging";
+} from "@dani-dex/contracts/ipc";
+import { sourceText } from "@dani-dex/i18n/source";
+import { createDaniDexLogger } from "@dani-dex/logging";
 import { Effect } from "effect";
 import type { DynamicToolCallParams } from "../../protocol";
 import {
@@ -22,11 +22,11 @@ import {
   requestedToolModel,
   requireRunnableChange,
 } from "../providers/model-tools";
-import { type OpenBotToolResponse, openBotToolResult } from "../routines/routine-tools";
-import type { OpenBotToolRouterHooks } from "./openbot-tool-router";
+import { type DaniDexToolResponse, daniDexToolResult } from "../routines/routine-tools";
+import type { DaniDexToolRouterHooks } from "./dani-dex-tool-router";
 import { ToolOperationFailed, toolStep } from "./tool-operation";
 
-const logger = createOpenBotLogger("update-agents-tool");
+const logger = createDaniDexLogger("update-agents-tool");
 
 function agentSettings(agent: AgentSummary, models: AgentModelOption[]) {
   return {
@@ -50,7 +50,7 @@ export const handleUpdateAgentsTool = Effect.fn("UpdateAgentsTool.handle")(
     params: DynamicToolCallParams,
     senderAgentId: string,
     hooks: Pick<
-      OpenBotToolRouterHooks,
+      DaniDexToolRouterHooks,
       | "listAgents"
       | "listModels"
       | "agentModels"
@@ -59,7 +59,7 @@ export const handleUpdateAgentsTool = Effect.fn("UpdateAgentsTool.handle")(
       | "updateAgent"
       | "redactMcp"
     >,
-  ): Effect.fn.Return<OpenBotToolResponse, ToolOperationFailed> {
+  ): Effect.fn.Return<DaniDexToolResponse, ToolOperationFailed> {
     const { agentIds, provider, model, reasoningEffort, access, computerUse, notifications } =
       updateAgentsToolSchema.parse(params.arguments, { reportInput: true });
     const runtimeRequest = { provider, model, reasoningEffort };
@@ -119,7 +119,7 @@ export const handleUpdateAgentsTool = Effect.fn("UpdateAgentsTool.handle")(
       ),
     );
     const updatedCount = results.filter((result) => result.ok).length;
-    return openBotToolResult({ updated: updatedCount, failed: results.length - updatedCount, results });
+    return daniDexToolResult({ updated: updatedCount, failed: results.length - updatedCount, results });
   },
   Effect.catchDefect((cause) => Effect.fail(new ToolOperationFailed({ cause }))),
 );

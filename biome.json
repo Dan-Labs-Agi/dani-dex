@@ -33,7 +33,7 @@
       "!tools/ui-foundation/fixtures",
       "!gateway",
       "!!coverage",
-      "!!.openbot-build",
+      "!!.dani-build",
       "!!scripts/provider-live/.e2e",
       "!!Agents",
       "!!Bots",
@@ -168,7 +168,7 @@
                 "patterns": [
                   {
                     "group": ["**/main/**", "**/backend/**", "**/preload/**"],
-                    "message": "The renderer reaches main only through the IPC contract. Declare a channel in packages/contracts and go through window.openbot."
+                    "message": "The renderer reaches main only through the IPC contract. Declare a channel in packages/contracts and go through window.daniDex."
                   }
                 ]
               }
@@ -246,8 +246,8 @@
                     "group": [
                       "electron",
                       "electron/**",
-                      "@openbot/renderer-preview",
-                      "@openbot/renderer-web",
+                      "@dani-dex/renderer-preview",
+                      "@dani-dex/renderer-web",
                       "**/src/main/**",
                       "**/src/backend/**",
                       "**/src/preload/**",

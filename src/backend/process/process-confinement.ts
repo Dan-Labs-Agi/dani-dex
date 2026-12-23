@@ -11,7 +11,7 @@ import {
 } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
-import { sourceText } from "@openbot/i18n/source";
+import { sourceText } from "@dani-dex/i18n/source";
 import { workspaceTemporaryPaths } from "../agent/instructions/workspace-sandbox";
 import { isPathInside } from "../lib/path-containment";
 

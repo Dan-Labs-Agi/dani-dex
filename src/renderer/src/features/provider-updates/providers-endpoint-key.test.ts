@@ -1,6 +1,6 @@
 // @vitest-environment node
 
-import { endpointNeedsApiKey } from "@openbot/ui/features/provider-updates/provider-update";
+import { endpointNeedsApiKey } from "@dani-dex/ui/features/provider-updates/provider-update";
 import { describe, expect, it } from "vitest";
 
 describe("whether an endpoint needs an API key", () => {

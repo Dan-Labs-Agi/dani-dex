@@ -1,4 +1,4 @@
-import { sourceText } from "@openbot/i18n/source";
+import { sourceText } from "@dani-dex/i18n/source";
 
 /**
  * How long a runtime download waits for the server to answer with headers. The body has its own stall guard, so this

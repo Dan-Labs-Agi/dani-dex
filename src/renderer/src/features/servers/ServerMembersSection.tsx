@@ -1,16 +1,16 @@
-import { isOpenBillingStatus } from "@openbot/contracts/billing";
-import { DEFAULT_TEAM_MEMBER_LIMIT, INPUT_LIMITS } from "@openbot/contracts/input-limits";
-import type { InviteSummary, TeamInviteSummary, TeamPresenceMember, TeamRole } from "@openbot/contracts/ipc";
+import { isOpenBillingStatus } from "@dani-dex/contracts/billing";
+import { DEFAULT_TEAM_MEMBER_LIMIT, INPUT_LIMITS } from "@dani-dex/contracts/input-limits";
+import type { InviteSummary, TeamInviteSummary, TeamPresenceMember, TeamRole } from "@dani-dex/contracts/ipc";
 import {
   LICENSE_INCLUDED_USERS,
   LICENSE_MAX_USERS,
   type License,
   licenseMonthlyAmount,
   licensePlanOf,
-} from "@openbot/contracts/license";
-import { normalizeEmailAddress } from "@openbot/contracts/validation";
-import type { AppTextKey } from "@openbot/i18n";
-import { sourceText } from "@openbot/i18n/source";
+} from "@dani-dex/contracts/license";
+import { normalizeEmailAddress } from "@dani-dex/contracts/validation";
+import type { AppTextKey } from "@dani-dex/i18n";
+import { sourceText } from "@dani-dex/i18n/source";
 import {
   Alert,
   AlertContent,
@@ -50,12 +50,12 @@ import {
   Trash2,
   TriangleAlert,
   UserRound,
-} from "@openbot/ui";
-import { formatMinorMoney } from "@openbot/ui/features/billing/LicenseSection";
-import { MemberRoleMenu } from "@openbot/ui/features/servers/ServerRoles";
-import { teamMemberName } from "@openbot/ui/features/team/TeamPersonAvatar";
-import { useText } from "@openbot/ui/text";
-import { prefersReducedMotion } from "@openbot/ui/utils";
+} from "@dani-dex/ui";
+import { formatMinorMoney } from "@dani-dex/ui/features/billing/LicenseSection";
+import { MemberRoleMenu } from "@dani-dex/ui/features/servers/ServerRoles";
+import { teamMemberName } from "@dani-dex/ui/features/team/TeamPersonAvatar";
+import { useText } from "@dani-dex/ui/text";
+import { prefersReducedMotion } from "@dani-dex/ui/utils";
 import type { JSX } from "@solidjs/web";
 import { createEffect, createMemo, createSignal, createStore, For, onCleanup, Show, untrack } from "solid-js";
 import { desktopAnalytics } from "../../analytics";

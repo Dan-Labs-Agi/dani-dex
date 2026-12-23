@@ -7,7 +7,7 @@ import {
   isSkillCategory,
   type MarketplaceAgentSkill,
   type SkillCategory,
-} from "@openbot/contracts/ipc";
+} from "@dani-dex/contracts/ipc";
 import competitiveIntelBot from "../../marketplace/bot-templates/competitive-intel-bot.json";
 import customerSuccessManagerBot from "../../marketplace/bot-templates/customer-success-manager-bot.json";
 import enterpriseAePrepBot from "../../marketplace/bot-templates/enterprise-ae-prep-bot.json";

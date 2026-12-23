@@ -1,11 +1,11 @@
-import type { AgentStatus } from "@openbot/contracts/ipc";
+import type { AgentStatus } from "@dani-dex/contracts/ipc";
 import {
   PROVIDER_USE_CAPABILITY,
   PROVIDER_USE_LIMIT,
   PROVIDER_USE_ROUTES,
-} from "@openbot/contracts/team-protocol/provider-use-v1";
-import { sourceText } from "@openbot/i18n/source";
-import { redactText } from "@openbot/logging";
+} from "@dani-dex/contracts/team-protocol/provider-use-v1";
+import { sourceText } from "@dani-dex/i18n/source";
+import { redactText } from "@dani-dex/logging";
 import { runCauseEffect } from "../../../backend/effect-boundary";
 import { parseProviderUseInput } from "../../ipc/provider-handlers";
 import type { TeamApiAdmin } from "../dependencies";

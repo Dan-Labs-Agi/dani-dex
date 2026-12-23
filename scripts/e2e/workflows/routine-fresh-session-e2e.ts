@@ -13,14 +13,14 @@ import {
   decodeUsageTokens,
   type McpServerConfig,
   parseRoutineRunConversationEventItemType,
-} from "@openbot/contracts/ipc";
-import type { DynamicRecord } from "@openbot/contracts/runtime-values";
+} from "@dani-dex/contracts/ipc";
+import type { DynamicRecord } from "@dani-dex/contracts/runtime-values";
 import { Effect } from "effect";
 import type { AgentBrowserHost } from "../../../src/backend/agent/turns/turn-lifecycle";
 import { getRecord, getString } from "../../../src/backend/protocol";
 
-const OUT = resolve(import.meta.dirname, "../../../.openbot-build/routine-fresh-session-e2e");
-const root = await mkdtemp(join(tmpdir(), "openbot-routine-session-"));
+const OUT = resolve(import.meta.dirname, "../../../.dani-build/routine-fresh-session-e2e");
+const root = await mkdtemp(join(tmpdir(), "dani-dex-routine-session-"));
 const userData = join(root, "user-data");
 const home = join(root, "home");
 const fakeHermes = join(root, "hermes");
@@ -38,7 +38,7 @@ const { AgentService } = await import("../../../src/backend/agent/agent-service"
 const { AgentStore } = await import("../../../src/backend/stores/agent-store");
 const { runCauseEffect } = await import("../../../src/backend/effect-boundary");
 const { MailboxStore } = await import("../../../src/backend/stores/mailbox-store");
-const { OpenBotDatabase } = await import("../../../src/backend/openbot-database");
+const { DaniDexDatabase } = await import("../../../src/backend/dani-dex-database");
 const { NO_PROVIDER_CREDENTIALS } = await import("../../../src/backend/providers/provider-drivers");
 const { installFakeAgent } = await import("../../provider-fakes/host");
 
@@ -58,7 +58,7 @@ const VAULT_LOGIN = "routine-login";
 const PASSWORD = "fixture-routine-password";
 const CODE = "739182";
 
-const browserCall = (tool: string, args?: DynamicRecord) => ({ server: "openbot_browser", tool, args });
+const browserCall = (tool: string, args?: DynamicRecord) => ({ server: "dani_browser", tool, args });
 const secret = (method: "password" | "authenticator", withCode = false) =>
   browserCall("submit_secret", {
     tabId: "routine-tab",
@@ -253,7 +253,7 @@ function pass(name: string, condition: boolean, detail?: string) {
 
 await writeFile(fakeScenarios, JSON.stringify({ baseTokens: BASE_TOKENS, scenarios }));
 await installFakeAgent(fakeHermes, "hermes", { FAKE_LOG: fakeLog, FAKE_SCENARIOS: fakeScenarios });
-const database = new OpenBotDatabase(userData);
+const database = new DaniDexDatabase(userData);
 const store = new AgentStore(userData, home, database);
 const mailbox = new MailboxStore(userData, store.sharedRoot, store.database);
 const agents = new AgentService({
@@ -505,7 +505,7 @@ try {
     "Secrets stay outside provider input and tool results",
     [PASSWORD, CODE].every((value) => !JSON.stringify(entries).includes(value)),
   );
-  const routineRule = "In a routine run, first check saved logins with openbot_browser.list_logins";
+  const routineRule = "In a routine run, first check saved logins with dani_browser.list_logins";
   pass(
     "Routine sessions receive the saved-login rule",
     routinePrompts.every((entry) => entry.text?.includes(routineRule) && !instructionsOf(entry).includes(routineRule)),

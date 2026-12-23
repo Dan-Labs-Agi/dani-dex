@@ -4,13 +4,13 @@ import { access, lstat, mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
+import { isDynamicRecord, isString } from "@dani-dex/contracts/runtime-values";
+import { createDaniDexLogger, toLogValue } from "@dani-dex/logging";
 import { FuseV1Options, getCurrentFuseWire } from "@electron/fuses";
-import { isDynamicRecord, isString } from "@openbot/contracts/runtime-values";
-import { createOpenBotLogger, toLogValue } from "@openbot/logging";
 import { parse as parseYaml } from "yaml";
 import { isMissingFileError } from "../../src/backend/files/file-errors";
 
-const logger = createOpenBotLogger("verify-windows-package");
+const logger = createDaniDexLogger("verify-windows-package");
 
 const FUSE_DISABLED = 48;
 const FUSE_ENABLED = 49;
@@ -244,7 +244,7 @@ function verifyAuthenticode(path: string, expectedStatus: "NotSigned" | "Valid",
 }
 
 async function verifyLaunch(executable: string): Promise<void> {
-  const userDataPath = await mkdtemp(join(tmpdir(), "openbot-package-smoke-"));
+  const userDataPath = await mkdtemp(join(tmpdir(), "dani-dex-package-smoke-"));
   const child = spawn(executable, [`--user-data-dir=${userDataPath}`], {
     env: {
       ...process.env,

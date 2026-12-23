@@ -5,7 +5,7 @@ import {
   type ChannelFolderList,
   channelFolderCoverage,
   folderInside,
-} from "@openbot/contracts/ipc";
+} from "@dani-dex/contracts/ipc";
 import type { AgentService } from "../backend/agent/agent-service";
 import type { ChannelService } from "../backend/channels/channel-service";
 import type { ChannelStore } from "../backend/channels/channel-store";

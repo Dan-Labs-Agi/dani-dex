@@ -10,21 +10,21 @@ import {
   LOCAL_SERVER_ID,
   type ServerNotificationLevel,
   type ServerSummary,
-} from "@openbot/contracts/ipc";
-import { PUSH_NOTIFICATION_THREADS_CAPABILITY } from "@openbot/contracts/team-protocol/push-notification-threads-v1";
-import { createFormat, translateFor } from "@openbot/i18n";
+} from "@dani-dex/contracts/ipc";
+import { PUSH_NOTIFICATION_THREADS_CAPABILITY } from "@dani-dex/contracts/team-protocol/push-notification-threads-v1";
+import { createFormat, translateFor } from "@dani-dex/i18n";
 import { plugin } from "bun";
 import { Effect } from "effect";
 import { AgentService } from "../../../src/backend/agent/agent-service";
 import type { AgentBrowserHost } from "../../../src/backend/agent/turns/turn-lifecycle";
+import { DaniDexDatabase } from "../../../src/backend/dani-dex-database";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
-import { OpenBotDatabase } from "../../../src/backend/openbot-database";
 import { AgentStore } from "../../../src/backend/stores/agent-store";
 import { MailboxStore } from "../../../src/backend/stores/mailbox-store";
 import { SidebarLayoutStore } from "../../../src/backend/stores/sidebar-layout-store";
 import type { NotificationRelayRequest } from "../../../src/main/push-notifications";
 
-const OUT = resolve(import.meta.dirname, "../../../.openbot-build/desktop-notifications-e2e");
+const OUT = resolve(import.meta.dirname, "../../../.dani-build/desktop-notifications-e2e");
 const APP_VERSION = "0.0.0-e2e";
 const STEP_DEADLINE_MS = 30_000;
 const OWNER_ID = "owner";
@@ -188,7 +188,7 @@ const cipher = {
 };
 const centralAccount = { createTeamAuthTicket: unused, getEmail: () => "e2e@example.invalid" };
 
-const database = new OpenBotDatabase(userData);
+const database = new DaniDexDatabase(userData);
 const agentStore = new AgentStore(userData, join(root, "home"), database);
 const mailbox = new MailboxStore(userData, agentStore.sharedRoot, agentStore.database);
 const sidebar = new SidebarLayoutStore(join(userData, "sidebar-layout.json"));

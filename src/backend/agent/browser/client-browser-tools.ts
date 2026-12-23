@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { isString } from "@openbot/contracts/runtime-values";
+import { isString } from "@dani-dex/contracts/runtime-values";
 import {
   CLIENT_BROWSER_FAILURE_CODES,
   type ClientBrowserCommand,
@@ -7,7 +7,7 @@ import {
   type ClientBrowserResult,
   type ClientBrowserTarget,
   type ClientTab,
-} from "@openbot/contracts/team-protocol/client-browser-v1";
+} from "@dani-dex/contracts/team-protocol/client-browser-v1";
 import { Effect, Schema } from "effect";
 import { type BrowserToolArguments, parseBrowserToolCall } from "../../browser/browser-tools";
 import { type DynamicToolResult, isRecord } from "../../protocol";

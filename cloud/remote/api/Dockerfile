@@ -13,7 +13,7 @@ COPY packages/user-errors/package.json ./packages/user-errors/package.json
 COPY packages/team-client/package.json ./packages/team-client/package.json
 COPY packages/whatsapp/package.json ./packages/whatsapp/package.json
 COPY cloud/remote/api/package.json ./cloud/remote/api/package.json
-RUN bun install --production --ignore-scripts --frozen-lockfile --filter @openbot/remote-api
+RUN bun install --production --ignore-scripts --frozen-lockfile --filter @dani-dex/remote-api
 
 FROM oven/bun:1.4.2-alpine
 WORKDIR /app

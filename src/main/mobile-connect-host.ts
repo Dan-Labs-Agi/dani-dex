@@ -1,5 +1,5 @@
-import type { MobileConnectHostBinding } from "@openbot/contracts/mobile-connect";
-import { sourceText } from "@openbot/i18n/source";
+import type { MobileConnectHostBinding } from "@dani-dex/contracts/mobile-connect";
+import { sourceText } from "@dani-dex/i18n/source";
 import { Effect } from "effect";
 import type { CentralAuthOperationError } from "./account/central-auth-effects";
 import type { CentralAuthManager } from "./account/central-auth-manager";

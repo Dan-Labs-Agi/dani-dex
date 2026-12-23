@@ -5,7 +5,7 @@ import {
   type SkillSuggestionTarget,
   skillConversationEvent,
   skillSuggestionTarget,
-} from "@openbot/contracts/ipc";
+} from "@dani-dex/contracts/ipc";
 import { chatTranscript, promptJson } from "../conversation/side-question";
 
 const WORK_STEP_LIMIT = 80;

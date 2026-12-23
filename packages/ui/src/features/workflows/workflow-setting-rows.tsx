@@ -1,5 +1,5 @@
-import type { MessagingPlatform } from "@openbot/contracts/ipc";
-import { Bot, ChevronDown, DropdownMenu, Hash, Input } from "@openbot/ui";
+import type { MessagingPlatform } from "@dani-dex/contracts/ipc";
+import { Bot, ChevronDown, DropdownMenu, Hash, Input } from "@dani-dex/ui";
 import type { JSX } from "@solidjs/web";
 import { For, Show, untrack } from "solid-js";
 import { useText } from "../../text";

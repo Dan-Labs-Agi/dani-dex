@@ -1,5 +1,5 @@
-import type { TeachTrace } from "@openbot/contracts/ipc";
-import { isDynamicRecord } from "@openbot/contracts/runtime-values";
+import type { TeachTrace } from "@dani-dex/contracts/ipc";
+import { isDynamicRecord } from "@dani-dex/contracts/runtime-values";
 import { type CuaCall, type CuaCallResult, cuaDesktopPort } from "./cua-desktop-port";
 import { desktopReplayExecutor } from "./teach-desktop-executor";
 import { type ReplayResult, replayTrace } from "./teach-replay";

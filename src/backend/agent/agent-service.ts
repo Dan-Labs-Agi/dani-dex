@@ -8,11 +8,11 @@ import {
   agentSteersTurns,
   customAgentIdOfModel,
   providerRedirectsWhenBusy,
-} from "@openbot/contracts/agent-providers";
-import { sortConversationMessages } from "@openbot/contracts/conversation-order";
-import { CREDIT_MEDIA_PREFERRED_MODELS } from "@openbot/contracts/credit-media";
-import { developmentStartingModel } from "@openbot/contracts/development-defaults";
-import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
+} from "@dani-dex/contracts/agent-providers";
+import { sortConversationMessages } from "@dani-dex/contracts/conversation-order";
+import { CREDIT_MEDIA_PREFERRED_MODELS } from "@dani-dex/contracts/credit-media";
+import { developmentStartingModel } from "@dani-dex/contracts/development-defaults";
+import { INPUT_LIMITS } from "@dani-dex/contracts/input-limits";
 import type {
   AgentAnalyticsInput,
   AgentApproval,
@@ -140,7 +140,7 @@ import type {
   VoiceLiveStart,
   WithdrawFeedbackInput,
   WithdrawFeedbackResult,
-} from "@openbot/contracts/ipc";
+} from "@dani-dex/contracts/ipc";
 import {
   AGENT_TASK_LIMIT_DEFAULT,
   type AgentDefaults,
@@ -187,23 +187,23 @@ import {
   type WorkflowMediaSpecs,
   workflowCatalogSource,
   workspaceAccessEnforced,
-} from "@openbot/contracts/ipc";
-import type { DynamicRecord } from "@openbot/contracts/runtime-values";
-import { AGENT_THREAD_READS_LIMIT } from "@openbot/contracts/team-protocol/agent-thread-reads-v1";
-import { browserPermissionRequests } from "@openbot/contracts/team-protocol/browser-permissions-v1";
-import { CLAUDE_API_KEY_ACCOUNT_ID } from "@openbot/contracts/team-protocol/claude-api-key-v1";
-import { ContextCompactRefusedError } from "@openbot/contracts/team-protocol/context-compact-v1";
-import { ContextResetBusyError } from "@openbot/contracts/team-protocol/context-reset-v1";
-import type { QueueEditRequest } from "@openbot/contracts/team-protocol/queue-edit-v1";
+} from "@dani-dex/contracts/ipc";
+import type { DynamicRecord } from "@dani-dex/contracts/runtime-values";
+import { AGENT_THREAD_READS_LIMIT } from "@dani-dex/contracts/team-protocol/agent-thread-reads-v1";
+import { browserPermissionRequests } from "@dani-dex/contracts/team-protocol/browser-permissions-v1";
+import { CLAUDE_API_KEY_ACCOUNT_ID } from "@dani-dex/contracts/team-protocol/claude-api-key-v1";
+import { ContextCompactRefusedError } from "@dani-dex/contracts/team-protocol/context-compact-v1";
+import { ContextResetBusyError } from "@dani-dex/contracts/team-protocol/context-reset-v1";
+import type { QueueEditRequest } from "@dani-dex/contracts/team-protocol/queue-edit-v1";
 import {
   type ConversationUiBlock,
   normalizeConversationUiBlock,
   type UiBlockState,
-} from "@openbot/contracts/ui-blocks";
-import { sourceText } from "@openbot/i18n/source";
-import { createOpenBotLogger, redactText, toLogValue } from "@openbot/logging";
-import { workflowMediaCreditsOf, workflowMediaProvidersOf } from "@openbot/team-client/workflow-decoding";
-import { type CauseCode, classifyFailure, isCauseCode } from "@openbot/telemetry";
+} from "@dani-dex/contracts/ui-blocks";
+import { sourceText } from "@dani-dex/i18n/source";
+import { createDaniDexLogger, redactText, toLogValue } from "@dani-dex/logging";
+import { workflowMediaCreditsOf, workflowMediaProvidersOf } from "@dani-dex/team-client/workflow-decoding";
+import { type CauseCode, classifyFailure, isCauseCode } from "@dani-dex/telemetry";
 import { Cause, Deferred, Effect, Exit, Fiber, Result, Schema, Scope, Semaphore } from "effect";
 import type { AgentTables } from "../agent-data/agent-tables";
 import { type AgentTaskBranchFailed, AgentTasks } from "../agent-tasks/agent-tasks";
@@ -395,9 +395,9 @@ import type { AgentLibraryFolders } from "./skills/library-folder-tools";
 import { routedSkillLine } from "./skills/skill-router";
 import type { LocalSkillTools } from "./skills/skill-tools";
 import { type CreditMediaReport, CreditMediaTools, DEFAULT_MEDIA_APPROVAL_CREDITS } from "./tools/credit-media-tools";
+import { DaniDexToolRouter } from "./tools/dani-dex-tool-router";
 import { McpGateway, type TestMcpServerOptions } from "./tools/mcp-gateway";
 import { agentFallbackMcpServers, mcpServersFromGateway } from "./tools/mcp-tools";
-import { OpenBotToolRouter } from "./tools/openbot-tool-router";
 import type { AgentSidebar } from "./tools/sidebar-tools";
 import { ToolOperationFailed, toToolOperationFailed } from "./tools/tool-operation";
 import { BootRecovery } from "./turns/boot-recovery";
@@ -413,10 +413,10 @@ import { workflowGenerationError, workflowMediaAnswerError, workflowMediaError }
 
 export { AgentLifecycleFailed } from "./agent-service-lifecycle";
 
-const logger = createOpenBotLogger("agent-service");
+const logger = createDaniDexLogger("agent-service");
 
-const routingLogger = createOpenBotLogger("channel-routing");
-const errorLogger = createOpenBotLogger("agent-error");
+const routingLogger = createDaniDexLogger("channel-routing");
+const errorLogger = createDaniDexLogger("agent-error");
 
 const MEDIA_SERVICE_HOSTS: Readonly<Record<WorkflowCatalogProvider, string>> = {
   sunra: SUNRA_MCP_HOST,
@@ -546,7 +546,7 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
   readonly #compaction: ContextCompaction;
   readonly #duplication: DuplicationGate;
   readonly #removal: AgentRemoval;
-  readonly #tools: OpenBotToolRouter;
+  readonly #tools: DaniDexToolRouter;
   readonly #sidebarLayout: AgentSidebar | null;
   readonly #libraryFolders: AgentLibraryFolders | null;
   readonly #localSkillTools: (() => LocalSkillTools) | undefined;
@@ -879,7 +879,7 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
               if (threadId && notification.method === "turn/started") this.#codexIdleSessions.busy(threadId, client);
               else if (threadId) this.#codexIdleSessions.idle(threadId, client);
             }
-            if (notification.method === "openbot/sessionSettings/updated") {
+            if (notification.method === "dani-dex/sessionSettings/updated") {
               const threadId = getString(notification.params, "threadId");
               const agentId = threadId ? this.#conversation.agentForThread(threadId) : undefined;
               if (agentId) this.#emit({ type: "agent-session-settings-changed", agentId });
@@ -2059,7 +2059,7 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
       compaction: this.#compaction,
       apiKeys: options.agentApiKeys ?? null,
       deleteWithRevokedApproval: options.deleteWithRevokedApproval ?? ((_agentId, remove) => remove()),
-      logger: createOpenBotLogger("agent-removal"),
+      logger: createDaniDexLogger("agent-removal"),
       hooks: {
         emit: (event) => this.#emit(event),
         listAgents: () => this.listAgents(),
@@ -2113,7 +2113,7 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
         settleModelMoves: () => this.#endpoints.runExclusive(() => Effect.void),
       },
     });
-    this.#tools = new OpenBotToolRouter({
+    this.#tools = new DaniDexToolRouter({
       capturedSteps: (session) => this.#threads.capturedWorkSteps(session).pipe(toToolOperationFailed),
       store,
       mailbox,

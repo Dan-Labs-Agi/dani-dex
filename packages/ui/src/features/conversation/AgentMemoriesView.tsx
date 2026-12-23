@@ -1,13 +1,13 @@
-import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
-import type { MemoryEntry } from "@openbot/contracts/ipc";
-import type { AppMessages, AppTextKey } from "@openbot/i18n";
-import { Button, Input, Plus, Search, Switch, Textarea } from "@openbot/ui";
+import { INPUT_LIMITS } from "@dani-dex/contracts/input-limits";
+import type { MemoryEntry } from "@dani-dex/contracts/ipc";
+import type { AppMessages, AppTextKey } from "@dani-dex/i18n";
+import { Button, Input, Plus, Search, Switch, Textarea } from "@dani-dex/ui";
 import {
   SettingsLinkGroup,
   SettingsLinkRow,
   SettingsPanelContent,
   SettingsPanelHeader,
-} from "@openbot/ui/components/SettingsPanel";
+} from "@dani-dex/ui/components/SettingsPanel";
 import { createMemo, createSignal, For, Show, untrack } from "solid-js";
 import { useText } from "../../text";
 import { AgentMemoriesEmpty } from "./AgentMemoriesEmpty";

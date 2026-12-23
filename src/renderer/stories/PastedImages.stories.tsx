@@ -2,23 +2,23 @@ import {
   attachmentReferenceIds,
   removeAttachmentReferences,
   serializeAttachmentReference,
-} from "@openbot/contracts/attachment-references";
-import type { DraftAttachment } from "@openbot/contracts/ipc";
-import type { AgentMessage } from "@openbot/ui/data";
-import { ChatMessageRow } from "@openbot/ui/features/conversation/ChatMessageRow";
+} from "@dani-dex/contracts/attachment-references";
+import type { DraftAttachment } from "@dani-dex/contracts/ipc";
+import type { AgentMessage } from "@dani-dex/ui/data";
+import { ChatMessageRow } from "@dani-dex/ui/features/conversation/ChatMessageRow";
 import {
   ComposerAttachmentRow,
   type ComposerPendingImage,
   type ComposerUploadFile,
-} from "@openbot/ui/features/conversation/ComposerAttachmentRow";
-import { ComposerEditor } from "@openbot/ui/features/conversation/ComposerEditor";
+} from "@dani-dex/ui/features/conversation/ComposerAttachmentRow";
+import { ComposerEditor } from "@dani-dex/ui/features/conversation/ComposerEditor";
 import { createSignal } from "solid-js";
 import { fn } from "storybook/test";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import desktopScreenshot from "./assets/remote-desktop-mac-mock.png";
 import { STORY_AGENTS } from "./fixtures";
 
-const logo = new URL("../src/assets/openbot-logo-production.png", import.meta.url).href;
+const logo = new URL("../src/assets/dani-dex-logo-production.png", import.meta.url).href;
 
 function image(id: string, previewUrl: string, name = "image.png"): DraftAttachment {
   return { id, name, size: 151_552, kind: "image", mimeType: "image/png", previewKind: "image", previewUrl };

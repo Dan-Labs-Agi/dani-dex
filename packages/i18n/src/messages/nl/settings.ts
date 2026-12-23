@@ -511,7 +511,7 @@ export const messages = {
   "settings.profile.share.copied": "Afbeelding gekopieerd",
   "settings.profile.share.copyFailed": "Kan de afbeelding niet kopiëren.",
   "settings.profile.share.createFailed": "Kan de afbeelding niet maken.",
-  "settings.profile.share.fileName": "openbot-activiteit.png",
+  "settings.profile.share.fileName": "dani-dex-activiteit.png",
   "settings.profile.share.caption": "Mijn laatste zes maanden met Dani Dex",
   "settings.profile.activity.title": "Activiteit op deze computer",
   "settings.profile.activity.activeDays": {

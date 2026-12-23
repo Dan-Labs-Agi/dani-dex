@@ -1,4 +1,4 @@
-import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
+import { INPUT_LIMITS } from "@dani-dex/contracts/input-limits";
 import {
   isRoutineSchedule,
   ROUTINE_LIMIT_POLICIES,
@@ -9,10 +9,10 @@ import {
   type RoutineMissedPolicy,
   type RoutineRunPlace,
   type RoutineSchedule,
-} from "@openbot/contracts/ipc";
-import { type DynamicRecord, isOneOf, isString } from "@openbot/contracts/runtime-values";
-import { sourceText } from "@openbot/i18n/source";
-import { RoutineInputError } from "@openbot/team-client/routine-schedule";
+} from "@dani-dex/contracts/ipc";
+import { type DynamicRecord, isOneOf, isString } from "@dani-dex/contracts/runtime-values";
+import { sourceText } from "@dani-dex/i18n/source";
+import { RoutineInputError } from "@dani-dex/team-client/routine-schedule";
 import { isRecord } from "../../protocol";
 import { routineScheduleZodSchema } from "../../routines/routine-tool-schema";
 
@@ -117,7 +117,7 @@ export function localTimezone(): string {
   }
 }
 
-export interface OpenBotToolResponse {
+export interface DaniDexToolResponse {
   success: boolean;
   contentItems: Array<{ type: "inputText"; text: string }>;
 }
@@ -139,14 +139,14 @@ export function routineListInstruction(instruction: string) {
   } as const;
 }
 
-export function openBotToolResult(value: unknown): OpenBotToolResponse {
+export function daniDexToolResult(value: unknown): DaniDexToolResponse {
   return {
     success: true,
     contentItems: [{ type: "inputText", text: JSON.stringify(value) }],
   };
 }
 
-export function openBotToolFailure(message: string, details?: Readonly<Record<string, number>>): OpenBotToolResponse {
+export function daniDexToolFailure(message: string, details?: Readonly<Record<string, number>>): DaniDexToolResponse {
   return {
     success: false,
     contentItems: [{ type: "inputText", text: JSON.stringify({ ...details, error: message }) }],

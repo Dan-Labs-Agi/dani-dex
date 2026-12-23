@@ -1,5 +1,5 @@
-import type { BrowserChallenge } from "@openbot/contracts/ipc";
-import { isDynamicRecord, isString } from "@openbot/contracts/runtime-values";
+import type { BrowserChallenge } from "@dani-dex/contracts/ipc";
+import { isDynamicRecord, isString } from "@dani-dex/contracts/runtime-values";
 import { Effect, Option } from "effect";
 import type { WebContents } from "electron";
 import {

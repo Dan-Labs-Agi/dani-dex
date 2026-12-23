@@ -1,6 +1,6 @@
-import { isKeyOnlyProvider, isKnownAgentProvider } from "@openbot/contracts/agent-providers";
-import { providerCliSource } from "@openbot/contracts/cli-version";
-import { bugReportFormUrl } from "@openbot/contracts/feedback";
+import { isKeyOnlyProvider, isKnownAgentProvider } from "@dani-dex/contracts/agent-providers";
+import { providerCliSource } from "@dani-dex/contracts/cli-version";
+import { bugReportFormUrl } from "@dani-dex/contracts/feedback";
 import type {
   AgentProviderId,
   AgentStatus,
@@ -10,36 +10,36 @@ import type {
   ProviderAdminDesktopApi,
   ServerSummary,
   UpdateCustomProviderInput,
-} from "@openbot/contracts/ipc";
-import { decodeRegistryEntries, decodeRegistryInstallResult, decodeRegistryOperations } from "@openbot/contracts/ipc";
-import { ACP_REGISTRY_ROUTES } from "@openbot/contracts/team-protocol/acp-registry-v1";
-import { CLAUDE_API_KEY_CAPABILITY } from "@openbot/contracts/team-protocol/claude-api-key-v1";
-import { CODEX_API_KEY_CAPABILITY } from "@openbot/contracts/team-protocol/codex-api-key-v1";
-import { CUSTOM_AGENTS_CAPABILITY } from "@openbot/contracts/team-protocol/custom-agents-v1";
+} from "@dani-dex/contracts/ipc";
+import { decodeRegistryEntries, decodeRegistryInstallResult, decodeRegistryOperations } from "@dani-dex/contracts/ipc";
+import { ACP_REGISTRY_ROUTES } from "@dani-dex/contracts/team-protocol/acp-registry-v1";
+import { CLAUDE_API_KEY_CAPABILITY } from "@dani-dex/contracts/team-protocol/claude-api-key-v1";
+import { CODEX_API_KEY_CAPABILITY } from "@dani-dex/contracts/team-protocol/codex-api-key-v1";
+import { CUSTOM_AGENTS_CAPABILITY } from "@dani-dex/contracts/team-protocol/custom-agents-v1";
 import {
   CUSTOM_PROVIDER_EDIT_CAPABILITY,
   CUSTOM_PROVIDER_EDIT_ROUTES,
-} from "@openbot/contracts/team-protocol/custom-provider-edit-v1";
+} from "@dani-dex/contracts/team-protocol/custom-provider-edit-v1";
 import {
   CUSTOM_PROVIDER_HARNESS_CHOICE_ALL_CAPABILITY,
   CUSTOM_PROVIDER_HARNESS_CHOICE_CAPABILITY,
   CUSTOM_PROVIDER_HARNESS_CHOICE_ROUTES,
-} from "@openbot/contracts/team-protocol/custom-provider-harness-choice-v1";
+} from "@dani-dex/contracts/team-protocol/custom-provider-harness-choice-v1";
 import {
   CUSTOM_PROVIDER_HARNESS_CAPABILITY,
   CUSTOM_PROVIDER_HARNESS_ROUTES,
-} from "@openbot/contracts/team-protocol/custom-provider-harness-v1";
-import { LIVE_VOICE_ACCOUNT_CAPABILITY } from "@openbot/contracts/team-protocol/live-voice-account-v1";
-import { PROVIDER_ACCOUNT_CODE_CAPABILITY } from "@openbot/contracts/team-protocol/provider-account-code-v1";
-import { PROVIDER_ACCOUNT_KEYS_CAPABILITY } from "@openbot/contracts/team-protocol/provider-account-keys-v1";
-import { PROVIDER_ACCOUNT_MODELS_CAPABILITY } from "@openbot/contracts/team-protocol/provider-account-models-v1";
-import { PROVIDER_ACCOUNT_POOL_STRATEGY_CAPABILITY } from "@openbot/contracts/team-protocol/provider-account-pool-strategy-v1";
-import { PROVIDER_ACCOUNT_POOL_CAPABILITY } from "@openbot/contracts/team-protocol/provider-account-pool-v1";
+} from "@dani-dex/contracts/team-protocol/custom-provider-harness-v1";
+import { LIVE_VOICE_ACCOUNT_CAPABILITY } from "@dani-dex/contracts/team-protocol/live-voice-account-v1";
+import { PROVIDER_ACCOUNT_CODE_CAPABILITY } from "@dani-dex/contracts/team-protocol/provider-account-code-v1";
+import { PROVIDER_ACCOUNT_KEYS_CAPABILITY } from "@dani-dex/contracts/team-protocol/provider-account-keys-v1";
+import { PROVIDER_ACCOUNT_MODELS_CAPABILITY } from "@dani-dex/contracts/team-protocol/provider-account-models-v1";
+import { PROVIDER_ACCOUNT_POOL_STRATEGY_CAPABILITY } from "@dani-dex/contracts/team-protocol/provider-account-pool-strategy-v1";
+import { PROVIDER_ACCOUNT_POOL_CAPABILITY } from "@dani-dex/contracts/team-protocol/provider-account-pool-v1";
 import {
   type ProviderAccountRelay,
   providerAccountRelay,
-} from "@openbot/contracts/team-protocol/provider-account-relays";
-import { PROVIDER_ACCOUNTS_CAPABILITY } from "@openbot/contracts/team-protocol/provider-accounts-v1";
+} from "@dani-dex/contracts/team-protocol/provider-account-relays";
+import { PROVIDER_ACCOUNTS_CAPABILITY } from "@dani-dex/contracts/team-protocol/provider-accounts-v1";
 import {
   decodeDetectedAgents,
   decodeDetectedModelServers,
@@ -47,25 +47,25 @@ import {
   decodeDiscoveredModels,
   PROVIDER_DETECTION_CAPABILITY,
   PROVIDER_DETECTION_ROUTES,
-} from "@openbot/contracts/team-protocol/provider-detection-v1";
-import { peerProviderAccountLimit } from "@openbot/contracts/team-protocol/provider-many-accounts-v2";
-import { providerSignInRelay } from "@openbot/contracts/team-protocol/provider-sign-in-relays";
-import { PROVIDER_SIGN_OUT_CAPABILITY } from "@openbot/contracts/team-protocol/provider-sign-out-v1";
-import { PROVIDER_USAGE_RESET_CAPABILITY } from "@openbot/contracts/team-protocol/provider-usage-reset-v1";
-import { PROVIDER_USE_CAPABILITY } from "@openbot/contracts/team-protocol/provider-use-v1";
-import { PROVIDERS_ADMIN_ROUTES } from "@openbot/contracts/team-protocol/providers-v1";
+} from "@dani-dex/contracts/team-protocol/provider-detection-v1";
+import { peerProviderAccountLimit } from "@dani-dex/contracts/team-protocol/provider-many-accounts-v2";
+import { providerSignInRelay } from "@dani-dex/contracts/team-protocol/provider-sign-in-relays";
+import { PROVIDER_SIGN_OUT_CAPABILITY } from "@dani-dex/contracts/team-protocol/provider-sign-out-v1";
+import { PROVIDER_USAGE_RESET_CAPABILITY } from "@dani-dex/contracts/team-protocol/provider-usage-reset-v1";
+import { PROVIDER_USE_CAPABILITY } from "@dani-dex/contracts/team-protocol/provider-use-v1";
+import { PROVIDERS_ADMIN_ROUTES } from "@dani-dex/contracts/team-protocol/providers-v1";
 import {
   PROVIDERS_RUNTIMES_V2_CAPABILITY,
   PROVIDERS_RUNTIMES_V2_ROUTES,
-} from "@openbot/contracts/team-protocol/providers-v2";
+} from "@dani-dex/contracts/team-protocol/providers-v2";
 import {
   PROVIDERS_SIGN_IN_V3_CAPABILITY,
   PROVIDERS_SIGN_IN_V3_ROUTES,
-} from "@openbot/contracts/team-protocol/providers-v3";
-import { PROVIDERS_V4_CAPABILITY, PROVIDERS_V4_ROUTES } from "@openbot/contracts/team-protocol/providers-v4";
-import { PROVIDERS_V5_CAPABILITY, PROVIDERS_V5_ROUTES } from "@openbot/contracts/team-protocol/providers-v5";
-import { PROVIDERS_V8_CAPABILITY, PROVIDERS_V8_ROUTES } from "@openbot/contracts/team-protocol/providers-v8";
-import { runTeamEffect } from "@openbot/team-client";
+} from "@dani-dex/contracts/team-protocol/providers-v3";
+import { PROVIDERS_V4_CAPABILITY, PROVIDERS_V4_ROUTES } from "@dani-dex/contracts/team-protocol/providers-v4";
+import { PROVIDERS_V5_CAPABILITY, PROVIDERS_V5_ROUTES } from "@dani-dex/contracts/team-protocol/providers-v5";
+import { PROVIDERS_V8_CAPABILITY, PROVIDERS_V8_ROUTES } from "@dani-dex/contracts/team-protocol/providers-v8";
+import { runTeamEffect } from "@dani-dex/team-client";
 import {
   type CustomProviderRoutes,
   cancelProviderAccountCodeLogin,
@@ -112,16 +112,16 @@ import {
   submitProviderAccountCodeLogin,
   submitProviderCodeLogin,
   updateCustomProvider,
-} from "@openbot/team-client/team-admin-requests";
-import type { TeamApiRequest } from "@openbot/team-client/team-api-requests";
-import type { ProviderAccountActions } from "@openbot/ui/components/provider-accounts";
-import { isAgentAccount } from "@openbot/ui/components/provider-accounts";
-import type { AgentProfile } from "@openbot/ui/data";
-import type { BrowserViewRuntime } from "@openbot/ui/features/browser/BrowserLiveView";
-import type { AcpRegistrySettingsApi } from "@openbot/ui/features/custom-providers/AcpRegistrySettings";
-import type { CustomAgentSettingsApi } from "@openbot/ui/features/custom-providers/CustomAgentSettings";
-import { providerDiagnosticsText } from "@openbot/ui/features/provider-diagnostics/provider-diagnostics";
-import { currentText } from "@openbot/ui/text";
+} from "@dani-dex/team-client/team-admin-requests";
+import type { TeamApiRequest } from "@dani-dex/team-client/team-api-requests";
+import type { ProviderAccountActions } from "@dani-dex/ui/components/provider-accounts";
+import { isAgentAccount } from "@dani-dex/ui/components/provider-accounts";
+import type { AgentProfile } from "@dani-dex/ui/data";
+import type { BrowserViewRuntime } from "@dani-dex/ui/features/browser/BrowserLiveView";
+import type { AcpRegistrySettingsApi } from "@dani-dex/ui/features/custom-providers/AcpRegistrySettings";
+import type { CustomAgentSettingsApi } from "@dani-dex/ui/features/custom-providers/CustomAgentSettings";
+import { providerDiagnosticsText } from "@dani-dex/ui/features/provider-diagnostics/provider-diagnostics";
+import { currentText } from "@dani-dex/ui/text";
 import { Effect } from "effect";
 import { createEffect, createMemo, createSignal, untrack } from "solid-js";
 import { createHostAccounts, withHostAccounts, withHostProfileAccount } from "../agents/host-provider-accounts";

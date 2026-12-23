@@ -87,7 +87,7 @@ export async function runBitwardenBrowserSmoke(browser: BrowserHost): Promise<vo
         await waitForPresentedFrame(contents);
         const prepared = await runCauseEffect(
           browser.prepareSecret({
-            namespace: "openbot_browser",
+            namespace: "dani_browser",
             tool: "submit_secret",
             threadId: "secret-thread",
             ownerAgentId: "secret-agent",
@@ -139,7 +139,7 @@ export async function runBitwardenBrowserSmoke(browser: BrowserHost): Promise<vo
     if (await runCauseEffect(vault.secretFor(login.id, ORIGIN, "password")))
       throw new Error("Disconnected vault returned a password.");
     checks.push("disconnect blocks further reads");
-    const directory = join(process.cwd(), ".openbot-build", "bitwarden");
+    const directory = join(process.cwd(), ".dani-build", "bitwarden");
     await mkdir(directory, { recursive: true });
     await writeFile(
       join(directory, "browser-smoke.json"),

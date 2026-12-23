@@ -1,5 +1,5 @@
-import type { AppTextKey } from "@openbot/i18n";
-import { buttonVariants, DropdownMenu, Kbd, MapIcon, Minus, Network, Plus, Scan } from "@openbot/ui";
+import type { AppTextKey } from "@dani-dex/i18n";
+import { buttonVariants, DropdownMenu, Kbd, MapIcon, Minus, Network, Plus, Scan } from "@dani-dex/ui";
 import { For, Show } from "solid-js";
 import { MOD_KEY } from "../../mod-key";
 import { useText } from "../../text";

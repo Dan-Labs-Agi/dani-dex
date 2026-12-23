@@ -5,6 +5,6 @@ interface ImportMetaEnv {
   readonly VITE_OPENBOT_ANALYTICS_URL: string;
 }
 
-declare const __OPENBOT_X_NOTES__: boolean;
+declare const __DANI_DEX_X_NOTES__: boolean;
 
-declare var openbotRefs: Map<string, WeakRef<Element>> | undefined;
+declare var daniDexRefs: Map<string, WeakRef<Element>> | undefined;

@@ -1,5 +1,5 @@
-import { Button } from "@openbot/ui";
-import { PageHeader } from "@openbot/ui/features/window/PageHeader";
+import { Button } from "@dani-dex/ui";
+import { PageHeader } from "@dani-dex/ui/features/window/PageHeader";
 import { fn } from "storybook/test";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 

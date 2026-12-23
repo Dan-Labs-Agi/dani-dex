@@ -5,7 +5,7 @@ import type {
   ConversationPageAnchor,
   ConversationReadState,
   ConversationSearchPage,
-} from "@openbot/contracts/ipc";
+} from "@dani-dex/contracts/ipc";
 import { Effect, Schema } from "effect";
 import { mergeConversationSnapshots } from "../../conversations/conversation-snapshots";
 import { causeHelpers } from "../../effect-boundary";

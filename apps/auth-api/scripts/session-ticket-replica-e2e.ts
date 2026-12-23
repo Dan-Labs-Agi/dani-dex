@@ -3,14 +3,14 @@ import { readdirSync, readFileSync } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { DatabaseSync, type SQLInputValue } from "node:sqlite";
-import { ACCOUNT_BOOKMARK_HEADER } from "@openbot/contracts/account-bookmark";
+import { ACCOUNT_BOOKMARK_HEADER } from "@dani-dex/contracts/account-bookmark";
 import { plugin } from "bun";
 import { Effect, Schema } from "effect";
 import { issueAccessToken } from "../src/server/access-tokens";
 import { sqliteD1 } from "./sqlite-d1";
 
 const ROOT = resolve(import.meta.dirname, "../../..");
-const OUT = join(ROOT, ".openbot-build", process.env.SESSION_TICKET_REPLICA_REPORT ?? "session-ticket-replica-e2e");
+const OUT = join(ROOT, ".dani-build", process.env.SESSION_TICKET_REPLICA_REPORT ?? "session-ticket-replica-e2e");
 const MIGRATIONS = join(ROOT, "apps", "auth-api", "migrations");
 const API = "https://account.openbot.test";
 const NOW = Date.now();

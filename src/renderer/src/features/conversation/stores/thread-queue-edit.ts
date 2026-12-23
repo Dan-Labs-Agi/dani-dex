@@ -1,9 +1,9 @@
-import { agentSteersTurns } from "@openbot/contracts/agent-providers";
-import { attachmentReferenceIds } from "@openbot/contracts/attachment-references";
-import type { AgentTask, QueueDelivery } from "@openbot/contracts/ipc";
-import { isQueueEditRejected } from "@openbot/contracts/team-protocol/queue-edit-v1";
-import type { AgentThreadQueue } from "@openbot/ui/features/conversation/threads/AgentThreadView";
-import { currentText } from "@openbot/ui/text";
+import { agentSteersTurns } from "@dani-dex/contracts/agent-providers";
+import { attachmentReferenceIds } from "@dani-dex/contracts/attachment-references";
+import type { AgentTask, QueueDelivery } from "@dani-dex/contracts/ipc";
+import { isQueueEditRejected } from "@dani-dex/contracts/team-protocol/queue-edit-v1";
+import type { AgentThreadQueue } from "@dani-dex/ui/features/conversation/threads/AgentThreadView";
+import { currentText } from "@dani-dex/ui/text";
 import { createEffect, createSignal } from "solid-js";
 import { actionToast } from "../../../action-toast";
 import {

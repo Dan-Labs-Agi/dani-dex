@@ -1,12 +1,12 @@
-import { isKnownAgentProvider, providerDisplayName } from "@openbot/contracts/agent-providers";
+import { isKnownAgentProvider, providerDisplayName } from "@dani-dex/contracts/agent-providers";
 import {
   type FileQuoteTarget,
   fileQuoteId,
   fileQuoteTarget,
   limitedQuoteText,
   serializeChatTagReference,
-} from "@openbot/contracts/chat-tag-references";
-import { isNarrationItemId } from "@openbot/contracts/conversation-narration";
+} from "@dani-dex/contracts/chat-tag-references";
+import { isNarrationItemId } from "@dani-dex/contracts/conversation-narration";
 import {
   AUTOMATIC_VOICE_LANGUAGE,
   customProviderOfModel,
@@ -14,21 +14,21 @@ import {
   type McpSignInRelayPage,
   relayableSignInLink,
   type UpdateAgentInput,
-} from "@openbot/contracts/ipc";
-import { AGENT_FAST_MODE_CAPABILITY } from "@openbot/contracts/team-protocol/agent-fast-mode-v1";
-import { AGENT_PERSONAS_CAPABILITY, requestedPersonaRole } from "@openbot/contracts/team-protocol/agent-personas-v1";
-import { AGENT_SPEED_CAPABILITY } from "@openbot/contracts/team-protocol/agent-speed-v1";
-import { dialogShown, toast } from "@openbot/ui";
-import type { QuestionPromptComposerAnswer } from "@openbot/ui/components/QuestionPromptBubble";
-import type { AgentMessage } from "@openbot/ui/data";
-import { awaitingReplyEnded } from "@openbot/ui/features/conversation/AwaitingReplies";
-import type { QuoteRequest } from "@openbot/ui/features/conversation/ComposerEditor";
-import type { AgentThreadVoice } from "@openbot/ui/features/conversation/threads/AgentThreadView";
-import { MAIN_THREAD_ID } from "@openbot/ui/features/conversation/threads/thread-types";
-import { currentText } from "@openbot/ui/text";
-import { prefersReducedMotion, usesTouchLayout } from "@openbot/ui/utils";
-import { appendVoiceTranscript } from "@openbot/ui/voice-recording";
-import { errorReference } from "@openbot/user-errors";
+} from "@dani-dex/contracts/ipc";
+import { AGENT_FAST_MODE_CAPABILITY } from "@dani-dex/contracts/team-protocol/agent-fast-mode-v1";
+import { AGENT_PERSONAS_CAPABILITY, requestedPersonaRole } from "@dani-dex/contracts/team-protocol/agent-personas-v1";
+import { AGENT_SPEED_CAPABILITY } from "@dani-dex/contracts/team-protocol/agent-speed-v1";
+import { dialogShown, toast } from "@dani-dex/ui";
+import type { QuestionPromptComposerAnswer } from "@dani-dex/ui/components/QuestionPromptBubble";
+import type { AgentMessage } from "@dani-dex/ui/data";
+import { awaitingReplyEnded } from "@dani-dex/ui/features/conversation/AwaitingReplies";
+import type { QuoteRequest } from "@dani-dex/ui/features/conversation/ComposerEditor";
+import type { AgentThreadVoice } from "@dani-dex/ui/features/conversation/threads/AgentThreadView";
+import { MAIN_THREAD_ID } from "@dani-dex/ui/features/conversation/threads/thread-types";
+import { currentText } from "@dani-dex/ui/text";
+import { prefersReducedMotion, usesTouchLayout } from "@dani-dex/ui/utils";
+import { appendVoiceTranscript } from "@dani-dex/ui/voice-recording";
+import { errorReference } from "@dani-dex/user-errors";
 import type { VirtualItem } from "@tanstack/virtual-core";
 import {
   createContext,

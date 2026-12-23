@@ -1,6 +1,6 @@
-import type { BrowserDisplayState } from "@openbot/contracts/ipc";
-import BrowserLiveView, { browserPageSite } from "@openbot/ui/features/browser/BrowserLiveView";
-import { useText } from "@openbot/ui/text";
+import type { BrowserDisplayState } from "@dani-dex/contracts/ipc";
+import BrowserLiveView, { browserPageSite } from "@dani-dex/ui/features/browser/BrowserLiveView";
+import { useText } from "@dani-dex/ui/text";
 import { render } from "@solidjs/web";
 import { createSignal, onCleanup, onSettled, Show } from "solid-js";
 import "../../styles.css";

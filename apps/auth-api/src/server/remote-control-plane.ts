@@ -1,36 +1,36 @@
-import { BILLING_PLAN_IDS, storageTierGb, storageTierOf } from "@openbot/contracts/billing";
-import { CUSTOM_SERVER_PAID_STATUSES } from "@openbot/contracts/custom-server-plans";
+import { BILLING_PLAN_IDS, storageTierGb, storageTierOf } from "@dani-dex/contracts/billing";
+import { CUSTOM_SERVER_PAID_STATUSES } from "@dani-dex/contracts/custom-server-plans";
 import {
   HOST_KEY_HANDOVER_LIMIT,
   type HostKeyHandover,
   hostKeyHandoverStatement,
-} from "@openbot/contracts/host-key-handover";
-import { DEFAULT_TEAM_MEMBER_LIMIT } from "@openbot/contracts/input-limits";
-import { isAvatarColor } from "@openbot/contracts/ipc";
-import { isSignalHomeId } from "@openbot/contracts/ipc-host-signal-home";
-import type { MobileConnectHostBinding } from "@openbot/contracts/mobile-connect";
-import { INGRESS_TICKET_ROUTES, type IngressTicketRoute } from "@openbot/contracts/remote-control-plane";
-import { type DynamicRecord, isDynamicRecord, isOneOf, isString } from "@openbot/contracts/runtime-values";
-import type { RemoteAuthEvent } from "@openbot/contracts/signal-protocol/auth-events";
+} from "@dani-dex/contracts/host-key-handover";
+import { DEFAULT_TEAM_MEMBER_LIMIT } from "@dani-dex/contracts/input-limits";
+import { isAvatarColor } from "@dani-dex/contracts/ipc";
+import { isSignalHomeId } from "@dani-dex/contracts/ipc-host-signal-home";
+import type { MobileConnectHostBinding } from "@dani-dex/contracts/mobile-connect";
+import { INGRESS_TICKET_ROUTES, type IngressTicketRoute } from "@dani-dex/contracts/remote-control-plane";
+import { type DynamicRecord, isDynamicRecord, isOneOf, isString } from "@dani-dex/contracts/runtime-values";
+import type { RemoteAuthEvent } from "@dani-dex/contracts/signal-protocol/auth-events";
 import {
   DISCORD_ROUTE_AUDIENCE,
   DISCORD_ROUTE_GUILDS_LIMIT,
   DISCORD_ROUTE_TTL_SECONDS,
   type DiscordRouteGuild,
-} from "@openbot/contracts/signal-protocol/discord-route";
+} from "@dani-dex/contracts/signal-protocol/discord-route";
 import {
   GITHUB_ROUTE_AUDIENCE,
   GITHUB_ROUTE_TTL_SECONDS,
   type GitHubRouteRepository,
-} from "@openbot/contracts/signal-protocol/github-route";
-import type { IngressRoute } from "@openbot/contracts/signal-protocol/ingress-queue";
+} from "@dani-dex/contracts/signal-protocol/github-route";
+import type { IngressRoute } from "@dani-dex/contracts/signal-protocol/ingress-queue";
 import {
   SLACK_ROUTE_AUDIENCE,
   SLACK_ROUTE_TEAMS_LIMIT,
   SLACK_ROUTE_TTL_SECONDS,
   type SlackRouteClaims,
   type SlackRouteTeam,
-} from "@openbot/contracts/signal-protocol/slack-route";
+} from "@dani-dex/contracts/signal-protocol/slack-route";
 import {
   TELEGRAM_BOT_ID_PATTERN,
   TELEGRAM_CHAT_ID_PATTERN,
@@ -41,32 +41,32 @@ import {
   TELEGRAM_ROUTE_TTL_SECONDS,
   type TelegramRouteChat,
   type TelegramRouteClaims,
-} from "@openbot/contracts/signal-protocol/telegram-route";
+} from "@dani-dex/contracts/signal-protocol/telegram-route";
 import {
   REMOTE_TICKET_AUDIENCE,
   REMOTE_TICKET_PROTOCOL_VERSION,
   type RemoteMemberRole,
   type RemoteTicketClaims,
-} from "@openbot/contracts/signal-protocol/ticket";
+} from "@dani-dex/contracts/signal-protocol/ticket";
 import {
   WATCH_TICKET_AUDIENCE,
   WATCH_TICKET_TTL_SECONDS,
   type WatchTicketClaims,
-} from "@openbot/contracts/signal-protocol/watch-relay";
+} from "@dani-dex/contracts/signal-protocol/watch-relay";
 import {
   WEBHOOK_ROUTE_AUDIENCE,
   WEBHOOK_ROUTE_ID_PATTERN,
   WEBHOOK_ROUTE_TTL_SECONDS,
   WEBHOOK_ROUTES_LIMIT,
   type WebhookRoute,
-} from "@openbot/contracts/signal-protocol/webhook-route";
+} from "@dani-dex/contracts/signal-protocol/webhook-route";
 import {
   isServerAppearanceColor,
   isServerAppearanceShape,
   type ServerAppearance,
   serverAppearanceOrNull,
-} from "@openbot/contracts/team-protocol/host-appearance-v1";
-import { sourceText } from "@openbot/i18n/source";
+} from "@dani-dex/contracts/team-protocol/host-appearance-v1";
+import { sourceText } from "@dani-dex/i18n/source";
 import { Context, Effect, Layer, Option, Result, Schema } from "effect";
 import { importJWK, type JWK, type JWTPayload, SignJWT } from "jose";
 import {

@@ -3,13 +3,13 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { AGENT_PROVIDERS } from "@openbot/contracts/ipc";
-import { sourceText } from "@openbot/i18n/source";
+import { AGENT_PROVIDERS } from "@dani-dex/contracts/ipc";
+import { sourceText } from "@dani-dex/i18n/source";
 import { Effect } from "effect";
 import type { AgentBrowserHost } from "../../../src/backend/agent/turns/turn-lifecycle";
 
-const OUT = resolve(import.meta.dirname, "../../../.openbot-build/agent-delete-tool-e2e");
-const root = await mkdtemp(join(tmpdir(), "openbot-delete-tool-"));
+const OUT = resolve(import.meta.dirname, "../../../.dani-build/agent-delete-tool-e2e");
+const root = await mkdtemp(join(tmpdir(), "dani-dex-delete-tool-"));
 const userData = join(root, "user-data");
 const home = join(root, "home");
 const fakeHermes = join(root, "hermes");
@@ -24,7 +24,7 @@ const { AgentService } = await import("../../../src/backend/agent/agent-service"
 const { AgentStore } = await import("../../../src/backend/stores/agent-store");
 const { runCauseEffect } = await import("../../../src/backend/effect-boundary");
 const { MailboxStore } = await import("../../../src/backend/stores/mailbox-store");
-const { OpenBotDatabase } = await import("../../../src/backend/openbot-database");
+const { DaniDexDatabase } = await import("../../../src/backend/dani-dex-database");
 const { SidebarLayoutStore } = await import("../../../src/backend/stores/sidebar-layout-store");
 const { LibraryFoldersStore } = await import("../../../src/backend/stores/library-folders-store");
 
@@ -100,7 +100,7 @@ const report: {
 
 const { installFakeAgent } = await import("../../provider-fakes/host");
 await installFakeAgent(fakeHermes, "hermes", { FAKE_LOG: fakeLog, FAKE_CALL_MARK: CALL_MARK });
-const database = new OpenBotDatabase(userData);
+const database = new DaniDexDatabase(userData);
 const store = new AgentStore(userData, home, database);
 const mailbox = new MailboxStore(userData, store.sharedRoot, store.database);
 const sidebar = new SidebarLayoutStore(join(userData, "sidebar-layout.json"));

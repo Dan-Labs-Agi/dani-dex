@@ -1,7 +1,7 @@
 import { mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { isDynamicRecord, isString } from "@openbot/contracts/runtime-values";
-import { createOpenBotLogger, toLogValue } from "@openbot/logging";
+import { isDynamicRecord, isString } from "@dani-dex/contracts/runtime-values";
+import { createDaniDexLogger, toLogValue } from "@dani-dex/logging";
 import { app, type Details, powerMonitor } from "electron";
 import { isMissingFileError } from "../backend/files/file-errors";
 import { countCrashDumps } from "./run-marker";
@@ -20,7 +20,7 @@ const GPU_EXIT_ON_CONTEXT_LOST = 34 << 8;
 const GPU_RESTART_LOOP_LIMIT = 10;
 const GPU_RESTART_LOOP_WINDOW_MS = 60_000;
 
-const logger = createOpenBotLogger("linux-gpu");
+const logger = createDaniDexLogger("linux-gpu");
 
 interface GpuFailureRecord {
   chromium: string;

@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
-import type { HostTimezoneSettings } from "@openbot/contracts/ipc";
-import { isDynamicRecord, isString } from "@openbot/contracts/runtime-values";
-import { sourceText } from "@openbot/i18n/source";
+import type { HostTimezoneSettings } from "@dani-dex/contracts/ipc";
+import { isDynamicRecord, isString } from "@dani-dex/contracts/runtime-values";
+import { sourceText } from "@dani-dex/i18n/source";
 import { Effect, Result, Semaphore } from "effect";
 import { localTimezone } from "../backend/agent/routines/routine-tools";
 import { isMissingFileError } from "../backend/files/file-errors";

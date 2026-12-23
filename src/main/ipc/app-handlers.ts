@@ -1,8 +1,8 @@
 import { join, resolve } from "node:path";
-import { CHROME_EXTENSION_URL } from "@openbot/contracts/browser-extension";
-import { bugReportFormUrl } from "@openbot/contracts/feedback";
-import { HOSTED_SERVER_CONTACT_URL } from "@openbot/contracts/hosted-servers";
-import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
+import { CHROME_EXTENSION_URL } from "@dani-dex/contracts/browser-extension";
+import { bugReportFormUrl } from "@dani-dex/contracts/feedback";
+import { HOSTED_SERVER_CONTACT_URL } from "@dani-dex/contracts/hosted-servers";
+import { INPUT_LIMITS } from "@dani-dex/contracts/input-limits";
 import {
   type AnalyticsPreference,
   type AppInfo,
@@ -13,9 +13,9 @@ import {
   type ExternalLinkBrowser,
   externalLinkAppName,
   GROK_BOT_EXPORT_URL,
-} from "@openbot/contracts/ipc";
-import type { AppTranslate } from "@openbot/i18n";
-import { analyticsOnByDefault } from "@openbot/telemetry";
+} from "@dani-dex/contracts/ipc";
+import type { AppTranslate } from "@dani-dex/i18n";
+import { analyticsOnByDefault } from "@dani-dex/telemetry";
 import { Effect } from "effect";
 import { app, type BrowserWindow, dialog, type OpenDialogOptions, type WebContents } from "electron";
 import { version as developmentVersion } from "../../../package.json";
@@ -37,7 +37,7 @@ import type { LanguageService } from "../language-service";
 import { aboveAppsScreenSupport } from "../linux-wayland-output";
 import type { LogoColorService } from "../logo-color-service";
 import { MAC_PERMISSION_URLS } from "../mac-permission-urls";
-import { exportDiagnostics, exportOpenBotData } from "../maintenance-service";
+import { exportDaniDexData, exportDiagnostics } from "../maintenance-service";
 import { operatorInstalled } from "../operator-service";
 import { isTailscaleConnected } from "../private-network-detection";
 import type { RemoteNetworkRoutePreferenceStore } from "../remote-network-route-preference-store";
@@ -88,7 +88,7 @@ setTeamSkillInstaller(async (slugs) => {
   return { installed: result.installed, existing: result.existing, issues: result.issues };
 });
 
-const OPENBOT_SITE = "https://dani.danlab.dev";
+const DANI_DEX_SITE = "https://dani.danlab.dev";
 
 function draftPost(translate: AppTranslate): string {
   return encodeURIComponent(translate("app.socialFollow.draftPost", { site: "dani.danlab.dev" }));
@@ -116,10 +116,10 @@ const EXTERNAL_DESTINATIONS: Record<ExternalDestination, string | ((translate: A
   reddit: "https://dani.danlab.dev",
   "x-post": (translate) => `https://x.com/intent/post?text=${draftPost(translate)}`,
   "threads-post": (translate) => `https://www.threads.com/intent/post?text=${draftPost(translate)}`,
-  "linkedin-post": `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(OPENBOT_SITE)}`,
+  "linkedin-post": `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(DANI_DEX_SITE)}`,
   "reddit-post": (translate) =>
     `https://www.reddit.com/submit?type=TEXT&title=${encodeURIComponent(translate("app.socialFollow.redditTitle"))}&text=${draftPost(translate)}`,
-  "facebook-post": `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(OPENBOT_SITE)}`,
+  "facebook-post": `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(DANI_DEX_SITE)}`,
   "instagram-post": "https://www.instagram.com/",
   "tiktok-post": "https://www.tiktok.com/upload",
   "grok-bot-export": GROK_BOT_EXPORT_URL,
@@ -372,7 +372,7 @@ export function appIpcHandlers({
     maintenance: {
       exportData: handler(() =>
         runCauseEffect(
-          exportOpenBotData({ service, mailbox, parentWindow: getMainWindow(), translate: language.translate }),
+          exportDaniDexData({ service, mailbox, parentWindow: getMainWindow(), translate: language.translate }),
         ),
       ),
       exportDiagnostics: handler(() =>

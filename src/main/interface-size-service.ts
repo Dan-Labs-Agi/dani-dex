@@ -3,13 +3,13 @@ import {
   type AppInterfaceSizePreference,
   DEFAULT_APP_INTERFACE_SIZE,
   isAppInterfaceSize,
-} from "@openbot/contracts/ipc";
-import { isDynamicRecord } from "@openbot/contracts/runtime-values";
-import { createOpenBotLogger, toLogValue } from "@openbot/logging";
+} from "@dani-dex/contracts/ipc";
+import { isDynamicRecord } from "@dani-dex/contracts/runtime-values";
+import { createDaniDexLogger, toLogValue } from "@dani-dex/logging";
 import { Effect, Semaphore } from "effect";
 import { type PreferenceFileFailure, readPreferenceFile, writePreferenceFile } from "./preference-file";
 
-const logger = createOpenBotLogger("interface-size");
+const logger = createDaniDexLogger("interface-size");
 
 const DEFAULT_PREFERENCE: AppInterfaceSizePreference = { percent: DEFAULT_APP_INTERFACE_SIZE };
 

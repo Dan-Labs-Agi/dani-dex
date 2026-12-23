@@ -1,4 +1,4 @@
-import { redactText } from "@openbot/logging";
+import { redactText } from "@dani-dex/logging";
 
 export type ImportProvider = "Instinct" | "Grok Bot" | "ChatGPT" | "Claude";
 export interface ImportEntry {

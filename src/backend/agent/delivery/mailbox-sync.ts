@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from "node:util";
-import { sortConversationMessages } from "@openbot/contracts/conversation-order";
+import { sortConversationMessages } from "@dani-dex/contracts/conversation-order";
 import {
   type AgentEvent,
   type AgentSummary,
@@ -9,11 +9,11 @@ import {
   type QueueDeliveryStatus,
   type QueueHold,
   type QueueSnapshot,
-} from "@openbot/contracts/ipc";
+} from "@dani-dex/contracts/ipc";
 import { Effect, type Scope } from "effect";
 import { isMailboxMessageCopy } from "../../conversations/conversation-snapshots";
+import type { DaniDexDatabase } from "../../dani-dex-database";
 import { withoutQueuePositions } from "../../database/conversation-writer";
-import type { OpenBotDatabase } from "../../openbot-database";
 import type { MailboxStore } from "../../stores/mailbox-store";
 import type { ConversationRuntime } from "../conversation/conversation-runtime";
 import type { RoutineScheduler } from "../routines/routine-scheduler";
@@ -29,7 +29,7 @@ export interface MailboxSyncHooks {
 }
 
 export interface MailboxSyncOptions {
-  database: OpenBotDatabase;
+  database: DaniDexDatabase;
   mailbox: MailboxStore;
   conversation: ConversationRuntime;
   routines: RoutineScheduler;
@@ -38,7 +38,7 @@ export interface MailboxSyncOptions {
 }
 
 export class MailboxSync {
-  readonly #database: OpenBotDatabase;
+  readonly #database: DaniDexDatabase;
   readonly #mailbox: MailboxStore;
   readonly #conversation: ConversationRuntime;
   readonly #routines: RoutineScheduler;

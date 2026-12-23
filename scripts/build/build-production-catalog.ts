@@ -3,7 +3,7 @@ import { mkdir, mkdtemp, readdir, readFile, rename, rm, stat, writeFile } from "
 import { homedir, tmpdir } from "node:os";
 import { dirname, join, parse, posix, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
+import { INPUT_LIMITS } from "@dani-dex/contracts/input-limits";
 import {
   type AvatarHue,
   isAgentTemplateRoutine,
@@ -11,14 +11,14 @@ import {
   isSkillCategory,
   type MarketplaceAgentRoutine,
   type SkillCategory,
-} from "@openbot/contracts/ipc";
-import { isDynamicRecord, isNumber, isString } from "@openbot/contracts/runtime-values";
-import { createOpenBotLogger, toLogValue } from "@openbot/logging";
+} from "@dani-dex/contracts/ipc";
+import { isDynamicRecord, isNumber, isString } from "@dani-dex/contracts/runtime-values";
+import { createDaniDexLogger, toLogValue } from "@dani-dex/logging";
 import { unzipSync, zipSync } from "fflate";
 import { parse as parseYaml } from "yaml";
 import { BOT_TEMPLATES, botTemplateSnapshot } from "../../src/backend/bot-templates";
 
-const logger = createOpenBotLogger("build-production-catalog");
+const logger = createDaniDexLogger("build-production-catalog");
 
 const scriptRoot = dirname(fileURLToPath(import.meta.url));
 const projectRoot = resolve(scriptRoot, "../..");
@@ -262,8 +262,8 @@ export async function buildProductionCatalog(outputArgument?: string): Promise<s
   validateOutputTarget(output);
   const version = catalogVersionNumber(spec.catalogVersion);
   const license = await readFile(join(sourceRoot, "licenses", "APACHE-2.0.txt"), "utf8");
-  const openbotLicense = await readFile(join(projectRoot, "docs", "LICENSE"), "utf8");
-  const staging = await mkdtemp(join(tmpdir(), "openbot-production-catalog-"));
+  const daniDexLicense = await readFile(join(projectRoot, "docs", "LICENSE"), "utf8");
+  const staging = await mkdtemp(join(tmpdir(), "dani-dex-production-catalog-"));
 
   try {
     const skillOutput = join(staging, "skills");
@@ -278,7 +278,7 @@ export async function buildProductionCatalog(outputArgument?: string): Promise<s
           ? await packArchive(pack, spec.sources[skill.source])
           : skill.source !== "openbot" && isVendored(skill.source)
             ? await vendoredArchive(skill, spec.sources[skill.source], VENDORED[skill.source])
-            : await promptArchive(skill, skill.source === "openbot" ? openbotLicense : license, spec.sources);
+            : await promptArchive(skill, skill.source === "openbot" ? daniDexLicense : license, spec.sources);
       const preview = inspectGeneratedArchive(archive, pack !== undefined || vendored, skill.source === "openbot");
       if (preview.slug !== skill.slug) {
         throw new Error(`Skill folder ${skill.slug} does not match its SKILL.md name (${preview.slug}).`);
@@ -596,7 +596,7 @@ function installedPackPath(path: string, pack: Pack): string | null {
 
 function packNotice(notice: string, pack: Pack, upstream: UpstreamSource): string {
   const prefix = pack.spec.slug;
-  return `${notice.trimEnd()}\n\nOpenBot publishes that plugin at commit \`${upstream.commit}\` as the skill \`${prefix}\`, which installs\neach folder of its \`skills/\` as the skill \`${prefix}-<folder>\`. The changes are: names of other ${prefix}\nskills in links, commands and mentions start with \`${prefix}-\`, \`disable-model-invocation\` is removed, the\n\`${prefix} in dani-dex\` section is added to each \`SKILL.md\`, a skill that names a subagent gets \`agents/\`, links\nto files outside the skills go to the upstream commit, and the index \`SKILL.md\` is added.\n`;
+  return `${notice.trimEnd()}\n\nDani Dex publishes that plugin at commit \`${upstream.commit}\` as the skill \`${prefix}\`, which installs\neach folder of its \`skills/\` as the skill \`${prefix}-<folder>\`. The changes are: names of other ${prefix}\nskills in links, commands and mentions start with \`${prefix}-\`, \`disable-model-invocation\` is removed, the\n\`${prefix} in dani-dex\` section is added to each \`SKILL.md\`, a skill that names a subagent gets \`agents/\`, links\nto files outside the skills go to the upstream commit, and the index \`SKILL.md\` is added.\n`;
 }
 
 function escapeRegExp(value: string): string {

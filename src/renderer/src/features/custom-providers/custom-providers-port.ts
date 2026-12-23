@@ -1,14 +1,14 @@
-import type { CustomProvidersDesktopApi, OpenBotDesktopApi, ProviderAdminDesktopApi } from "@openbot/contracts/ipc";
+import type { CustomProvidersDesktopApi, DaniDexDesktopApi, ProviderAdminDesktopApi } from "@dani-dex/contracts/ipc";
 import type { ProviderDetectionCalls } from "./stores/provider-detection-store";
 
 interface CustomProvidersPort {
-  customProviders: OpenBotDesktopApi["customProviders"];
+  customProviders: DaniDexDesktopApi["customProviders"];
 }
 
 export type CustomProvidersEndpointApi = CustomProvidersDesktopApi;
 
 export function customProvidersPort(): CustomProvidersPort {
-  return window.openbot;
+  return window.daniDex;
 }
 
 export function hostCustomProvidersApi(
@@ -24,11 +24,11 @@ export function hostCustomProvidersApi(
 }
 
 interface ProviderDetectionPort {
-  providerDetection: OpenBotDesktopApi["providerDetection"];
+  providerDetection: DaniDexDesktopApi["providerDetection"];
 }
 
 function providerDetectionPort(): ProviderDetectionPort {
-  return window.openbot;
+  return window.daniDex;
 }
 
 export function desktopProviderDetectionCalls(serverId: string): ProviderDetectionCalls {

@@ -1,12 +1,12 @@
-import type { ChannelMessage } from "@openbot/contracts/ipc";
-import { BookMarked, Bot, CalendarClock, Hash, Server, Sparkles, Store, UsersRound } from "@openbot/ui";
+import type { ChannelMessage } from "@dani-dex/contracts/ipc";
+import { BookMarked, Bot, CalendarClock, Hash, Server, Sparkles, Store, UsersRound } from "@dani-dex/ui";
 import type {
   GlobalSearchAction,
   GlobalSearchFile,
   GlobalSearchPage,
   GlobalSearchRoutine,
-} from "@openbot/ui/components/GlobalSearch";
-import { useText } from "@openbot/ui/text";
+} from "@dani-dex/ui/components/GlobalSearch";
+import { useText } from "@dani-dex/ui/text";
 import { createEffect, createMemo, createSignal, untrack } from "solid-js";
 import { formatMessageTime } from "./app-message-projection";
 import { appPort } from "./app-port";

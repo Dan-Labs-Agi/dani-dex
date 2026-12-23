@@ -1,5 +1,5 @@
 {
-  "name": "@openbot/user-errors",
+  "name": "@dani-dex/user-errors",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -11,9 +11,9 @@
     "typecheck": "bun ../../scripts/checks/type-checker.ts --noEmit -p tsconfig.json"
   },
   "dependencies": {
-    "@openbot/contracts": "workspace:*",
-    "@openbot/i18n": "workspace:*",
-    "@openbot/logging": "workspace:*"
+    "@dani-dex/contracts": "workspace:*",
+    "@dani-dex/i18n": "workspace:*",
+    "@dani-dex/logging": "workspace:*"
   },
   "devDependencies": {
     "typescript": "catalog:",

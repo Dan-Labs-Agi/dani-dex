@@ -1,4 +1,4 @@
-import type { CreditMediaCatalog, CreditMediaModel } from "@openbot/contracts/credit-media";
+import type { CreditMediaCatalog, CreditMediaModel } from "@dani-dex/contracts/credit-media";
 import type { JSX } from "@solidjs/web";
 import { createContext, createSignal, type ParentProps, useContext } from "solid-js";
 

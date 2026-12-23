@@ -133,7 +133,7 @@ shows a black root as if no video came. `xsetroot` gives it an arrow pointer, be
 `scripts/hosting/openbot-desktop` starts Openbox on the agent display, with the configuration and
 the flat light theme in `scripts/hosting/desktop/`. Before Openbox starts, `hsetroot` draws the
 background: the dark color of the app (`#1a1a1a`) with the dani-dex logo (`desktop/openbot-logo.png`,
-the lilac logo with a light name from `@openbot/brand`) in the center, at each display size. Without
+the lilac logo with a light name from `@dani-dex/brand`) in the center, at each display size. Without
 `hsetroot`, the white root stays, because a dark screen with no logo looks like no video.
 
 Windows get title bars, and a click focuses and raises a window. A right-click on the empty screen or
@@ -358,7 +358,7 @@ Codex saves an “Always allow” tool decision only when the MCP server is in a
 configuration layer. A thread configuration alone does not satisfy this check. Before starting or
 resuming a thread with Computer Use, dani-dex registers `computer_use` in the Codex user
 configuration through `config/batchWrite`. The new entry contains only a placeholder command
-(`openbot-mcp`) and `enabled = false`. The write uses the user layer's version, and an existing entry is left unchanged.
+(`dani-dex-mcp`) and `enabled = false`. The write uses the user layer's version, and an existing entry is left unchanged.
 dani-dex does not save the driver socket, environment, or credentials in that entry.
 
 The thread configuration enables the running driver and supplies its current command, arguments,

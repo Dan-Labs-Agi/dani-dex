@@ -85,7 +85,7 @@ function authRetentionDelete(operation: AuthRetentionOperation): string {
 }
 
 class AuthRetentionDatabase extends Context.Service<AuthRetentionDatabase, D1Database>()(
-  "@openbot/auth-api/AuthRetentionDatabase",
+  "@dani-dex/auth-api/AuthRetentionDatabase",
 ) {}
 
 class AuthRetentionError extends Schema.TaggedError<AuthRetentionError>()("AuthRetentionError", {

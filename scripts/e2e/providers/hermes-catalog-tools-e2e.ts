@@ -15,13 +15,13 @@ import type { DynamicToolCallParams } from "../../../src/backend/protocol";
 import { isDynamicToolNamespace } from "../../../src/backend/providers/acp/acp-client";
 import { customAgentFlavor, HERMES_ACP_FLAVOR } from "../../../src/backend/providers/acp/acp-flavor";
 
-const OUT = resolve(import.meta.dirname, "../../../.openbot-build/hermes-catalog-tools-e2e");
+const OUT = resolve(import.meta.dirname, "../../../.dani-build/hermes-catalog-tools-e2e");
 const HERMES_REPO = process.env.HERMES_REPO;
 const HERMES_PYTHON = process.env.HERMES_PYTHON ?? "python3";
 
 const SEARCHES: ReadonlyArray<[string, string]> = [
   ["channel_result", "channel_result"],
-  ["openbot.channel_result", "channel_result"],
+  ["dani.channel_result", "channel_result"],
   ["channel result", "channel_result"],
   ["create workflow", "edit_workflow"],
   ["list agents", "list_agents"],
@@ -66,9 +66,9 @@ print(json.dumps({
     "described": described,
     "calls": {
         "full": call(f"mcp__{openbot}__channel_result", {"text": "Done."}),
-        "dotted": call("openbot.channel_result", {"text": "Done."}),
+        "dotted": call("dani.channel_result", {"text": "Done."}),
         "bare": call("channel_result", {"text": "Done."}),
-        "nested": call(f"mcp__{openbot}__tool_call", {"name": "openbot.channel_result", "arguments": {"text": "Done."}}),
+        "nested": call(f"mcp__{openbot}__tool_call", {"name": "dani.channel_result", "arguments": {"text": "Done."}}),
     },
 }))
 `;
@@ -168,12 +168,12 @@ try {
     tools[server] = (await client.listTools()).tools;
   }
   report.listed = Object.fromEntries(Object.entries(tools).map(([server, list]) => [server, list.length]));
-  const openbotNames = (tools.openbot ?? []).map((tool) => tool.name);
+  const daniDexNames = (tools.dani ?? []).map((tool) => tool.name);
   for (const name of ["channel_result", "channel_reply", "edit_workflow", "tool_call"])
-    assert.ok(openbotNames.includes(name), `The openbot server lists ${name}.`);
+    assert.ok(daniDexNames.includes(name), `The openbot server lists ${name}.`);
   for (const name of ["tool_search", "tool_describe"])
-    assert.ok(!openbotNames.includes(name), `Hermes searches with its own tool, not with dani-dex's ${name}.`);
-  assert.ok(!openbotNames.includes("web_search"), "Hermes keeps its own web search.");
+    assert.ok(!daniDexNames.includes(name), `Hermes searches with its own tool, not with dani-dex's ${name}.`);
+  assert.ok(!daniDexNames.includes("web_search"), "Hermes keeps its own web search.");
 
   await mkdir(OUT, { recursive: true });
   const toolsPath = join(OUT, "listed-tools.json");
@@ -198,7 +198,7 @@ try {
   const describedTools = Object.entries(described.tools);
   assert.equal(describedTools.length, 3, "Hermes describes each tool.");
   for (const name of ["edit_workflow", "send_message"]) {
-    const expected = tools.openbot?.find((tool) => tool.name === name)?.inputSchema.description;
+    const expected = tools.dani?.find((tool) => tool.name === name)?.inputSchema.description;
     assert.ok(typeof expected === "string" && expected.trim(), `${name} has guidance on the MCP server.`);
     const describedTool = describedTools.find(([key]) => key.endsWith(`__${name}`))?.[1];
     assert.equal(describedTool?.parameters.description, expected, `Hermes preserves all ${name} guidance.`);
@@ -216,8 +216,8 @@ try {
   await byServer.get(server)?.callTool({ name: tool, arguments: fullArguments });
   assert.deepEqual(
     report.bridged,
-    [{ namespace: "openbot", tool: "channel_result", arguments: { text: "Done." } }],
-    "The call reaches dani-dex as openbot.channel_result.",
+    [{ namespace: "dani", tool: "channel_result", arguments: { text: "Done." } }],
+    "The call reaches dani-dex as dani.channel_result.",
   );
   report.passed = true;
 } finally {

@@ -2,8 +2,8 @@ import {
   expandAttachmentReferences,
   removeAttachmentReferences,
   serializeAttachmentReference,
-} from "@openbot/contracts/attachment-references";
-import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
+} from "@dani-dex/contracts/attachment-references";
+import { INPUT_LIMITS } from "@dani-dex/contracts/input-limits";
 import type {
   AgentApproval,
   AgentTask,
@@ -14,21 +14,21 @@ import type {
   ConversationSnapshot,
   DraftAttachment,
   ResponseStyle,
-} from "@openbot/contracts/ipc";
-import type { AppTextKey } from "@openbot/i18n";
-import { plainTaskTitle, taskApproval } from "@openbot/team-client/agent-tasks";
-import { retryOperationIds } from "@openbot/team-client/retry-operation-id";
-import type { AgentMessage, AgentProfile } from "@openbot/ui/data";
-import type { AgentTaskWait } from "@openbot/ui/features/conversation/AgentTasks";
-import type { AttachmentDownloads, AttachmentMediaSource } from "@openbot/ui/features/conversation/AttachmentCards";
-import type { ComposerPasteResult, ComposerSelection } from "@openbot/ui/features/conversation/ComposerEditor";
-import type { MediaApprovalControls } from "@openbot/ui/features/conversation/MediaApprovalCard";
-import type { SendShortcut } from "@openbot/ui/features/conversation/send-shortcut";
-import { AgentThreadView, type AgentThreadVoice } from "@openbot/ui/features/conversation/threads/AgentThreadView";
-import { TaskAnswerCard, TaskPanel } from "@openbot/ui/features/tasks/TaskPanel";
-import { TASKS_SIDE_DEFAULT, TASKS_SIDE_MIN, TasksPage, type TasksVoice } from "@openbot/ui/features/tasks/TasksPage";
-import { currentText } from "@openbot/ui/text";
-import { appendVoiceTranscript } from "@openbot/ui/voice-recording";
+} from "@dani-dex/contracts/ipc";
+import type { AppTextKey } from "@dani-dex/i18n";
+import { plainTaskTitle, taskApproval } from "@dani-dex/team-client/agent-tasks";
+import { retryOperationIds } from "@dani-dex/team-client/retry-operation-id";
+import type { AgentMessage, AgentProfile } from "@dani-dex/ui/data";
+import type { AgentTaskWait } from "@dani-dex/ui/features/conversation/AgentTasks";
+import type { AttachmentDownloads, AttachmentMediaSource } from "@dani-dex/ui/features/conversation/AttachmentCards";
+import type { ComposerPasteResult, ComposerSelection } from "@dani-dex/ui/features/conversation/ComposerEditor";
+import type { MediaApprovalControls } from "@dani-dex/ui/features/conversation/MediaApprovalCard";
+import type { SendShortcut } from "@dani-dex/ui/features/conversation/send-shortcut";
+import { AgentThreadView, type AgentThreadVoice } from "@dani-dex/ui/features/conversation/threads/AgentThreadView";
+import { TaskAnswerCard, TaskPanel } from "@dani-dex/ui/features/tasks/TaskPanel";
+import { TASKS_SIDE_DEFAULT, TASKS_SIDE_MIN, TasksPage, type TasksVoice } from "@dani-dex/ui/features/tasks/TasksPage";
+import { currentText } from "@dani-dex/ui/text";
+import { appendVoiceTranscript } from "@dani-dex/ui/voice-recording";
 import type { JSX } from "@solidjs/web";
 import {
   createEffect,

@@ -1,17 +1,17 @@
-import { inferOrganizationFromEmail, onboardingSuggestedName } from "@openbot/contracts/google-profile";
-import type { CentralAuthUser } from "@openbot/contracts/ipc";
-import { AGENT_TASKS_CAPABILITY } from "@openbot/contracts/team-protocol/agent-tasks-v1";
-import { CRM_CAPABILITY } from "@openbot/contracts/team-protocol/crm-v1";
-import { personalizeTeamTemplate, starterTeamById } from "@openbot/contracts/team-templates";
+import { inferOrganizationFromEmail, onboardingSuggestedName } from "@dani-dex/contracts/google-profile";
+import type { CentralAuthUser } from "@dani-dex/contracts/ipc";
+import { AGENT_TASKS_CAPABILITY } from "@dani-dex/contracts/team-protocol/agent-tasks-v1";
+import { CRM_CAPABILITY } from "@dani-dex/contracts/team-protocol/crm-v1";
+import { personalizeTeamTemplate, starterTeamById } from "@dani-dex/contracts/team-templates";
 import {
   ConversationLoadNotice,
   ServerConnectionNotice,
   ServerPanelLoadNotice,
   serverWorkspacePhase,
-} from "@openbot/ui/features/servers/ServerConnectionNotice";
-import { createServerPaywall } from "@openbot/ui/features/servers/ServerPaywall";
-import { serverPlanBlocks, serverPlanScreenShown } from "@openbot/ui/features/servers/ServerPlanEnd";
-import { useText } from "@openbot/ui/text";
+} from "@dani-dex/ui/features/servers/ServerConnectionNotice";
+import { createServerPaywall } from "@dani-dex/ui/features/servers/ServerPaywall";
+import { serverPlanBlocks, serverPlanScreenShown } from "@dani-dex/ui/features/servers/ServerPlanEnd";
+import { useText } from "@dani-dex/ui/text";
 import { createEffect, createMemo, createSignal, Show } from "solid-js";
 import { appPort } from "./app-port";
 import { useAccountUsagePolling } from "./features/account/account-usage-polling";

@@ -1,6 +1,6 @@
-import type { AppInfo, SettingLinkId } from "@openbot/contracts/ipc";
-import type { AppTextKey } from "@openbot/i18n";
-import type { AgentSettingLinkId } from "@openbot/ui/features/conversation/agent-setting-links";
+import type { AppInfo, SettingLinkId } from "@dani-dex/contracts/ipc";
+import type { AppTextKey } from "@dani-dex/i18n";
+import type { AgentSettingLinkId } from "@dani-dex/ui/features/conversation/agent-setting-links";
 import { type SettingsTab, settingsTabShown } from "./settings-tabs";
 
 type CreditsSettingLinkId = "credits.explainer";

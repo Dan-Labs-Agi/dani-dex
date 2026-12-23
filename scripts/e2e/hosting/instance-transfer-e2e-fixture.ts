@@ -4,7 +4,7 @@ import {
   DEFAULT_MACHINE_ALERT_SETTINGS,
   DEFAULT_MEDIA_APPROVAL_CREDITS_SETTING,
   type HostTurnLimitsInput,
-} from "@openbot/contracts/ipc";
+} from "@dani-dex/contracts/ipc";
 import { Effect } from "effect";
 import {
   type InstanceTransferOptions,

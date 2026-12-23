@@ -10,7 +10,7 @@ PIN=""
 
 usage() {
   cat <<'EOF'
-Usage: openbot <command>
+Usage: dani-dex <command>
 
   status                         Show the account and the server.
   login [<email>] [--name <name>]
@@ -218,9 +218,9 @@ check_answer() {
       invalid_email) message="Enter a valid email address." ;;
       invalid_request) message="Enter the sign-in code or the claim." ;;
       invalid_name) message="Enter a server name." ;;
-      signed_in) message="This server is signed in. To use another account, run: openbot logout" ;;
-      account_signed_out | account_code_sent) message="Sign in first with: openbot login" ;;
-      account_error | account_loading) message="dani-dex could not check the account yet. Run: openbot status" ;;
+      signed_in) message="This server is signed in. To use another account, run: dani-dex logout" ;;
+      account_signed_out | account_code_sent) message="Sign in first with: dani-dex login" ;;
+      account_error | account_loading) message="dani-dex could not check the account yet. Run: dani-dex status" ;;
       session_not_storable) message="This server cannot store the session securely. The claim was not used." ;;
       *) message="dani-dex refused the request ($(text_value error))." ;;
     esac
@@ -238,8 +238,8 @@ show_status() {
   echo "dani-dex $(text_value version)"
   case $account in
     signed_in) echo "Account: $(text_value email)" ;;
-    signed_out) echo "Account: signed out. Sign in with: openbot login" ;;
-    code_sent) echo "Account: waiting for a sign-in code. Run: openbot login" ;;
+    signed_out) echo "Account: signed out. Sign in with: dani-dex login" ;;
+    code_sent) echo "Account: waiting for a sign-in code. Run: dani-dex login" ;;
     error) echo "Account: the account server does not answer. $(text_value account_message)" ;;
     *) echo "Account: $account" ;;
   esac
@@ -296,7 +296,7 @@ login_command() {
     check_answer || exit 1
     email=$(text_value email)
   else
-    [ -t 0 ] || fail "Run openbot login in a terminal."
+    [ -t 0 ] || fail "Run dani-dex login in a terminal."
     if [ -z "$email" ]; then read -rp "Email: " email; fi
     control POST /v1/login/start "email=$email" ${name:+"name=$name"}
     check_answer || exit 1
@@ -378,7 +378,7 @@ update_command() {
 }
 
 uninstall_command() {
-  require_host "run openbot logout, then remove the container on the host. The data stays in its volume"
+  require_host "run dani-dex logout, then remove the container on the host. The data stays in its volume"
   require_root uninstall
   local user home reply unit entry
   { [ -r "$INSTALL/hosted/mode" ] && [ "$(<"$INSTALL/hosted/mode")" = self ]; } ||

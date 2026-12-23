@@ -246,7 +246,7 @@ export const messages = {
   "sitePage.marketplace.emptySkillsQuery": "Aucune compétence ne correspond à « {query} ».",
   "sitePage.marketplace.emptyApps": "Aucune app ne correspond.",
   "sitePage.marketplace.breadcrumb": "Fil d’Ariane",
-  "sitePage.marketplace.addToOpenBot": "Ajouter à Dani Dex",
+  "sitePage.marketplace.addToDaniDex": "Ajouter à Dani Dex",
   "sitePage.marketplace.addFromApp":
     "{name} s’ajoute depuis Dani Dex. Installez l’app, puis ouvrez de nouveau ce lien.",
   "sitePage.marketplace.downloadFor": "Télécharger pour {platform}",
@@ -501,7 +501,7 @@ export const messages = {
   "sitePage.site.cta.title": "Rencontrez votre premier coéquipier",
   "sitePage.site.cta.description":
     "Utilisez Codex, Claude, Gemini, Grok ou votre propre modèle avec les forfaits que vous payez déjà, chacun avec son espace de travail et son contexte. Votre travail reste sur votre ordinateur.",
-  "sitePage.site.downloadOpenBot": "Télécharger Dani Dex",
+  "sitePage.site.downloadDaniDex": "Télécharger Dani Dex",
   "sitePage.site.contact": "Contact",
   "sitePage.site.footer.description":
     "Des coéquipiers IA persistants sur votre propre ordinateur. Utilisez Codex, Claude, Gemini, Grok, Muse Code, Pi ou votre propre modèle avec les forfaits que vous payez déjà.",

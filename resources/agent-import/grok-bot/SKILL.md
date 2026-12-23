@@ -1,5 +1,5 @@
 ---
-name: openbot-export
+name: dani-dex-export
 description: Export the user's Grok Bot agents into one .zip file that dani-dex imports, with instructions, avatars, skills, routines, memories, group chats, and optional workspace files. Use when the user asks to export, move, or migrate their agents to dani-dex.
 example-prompt: Export my agents for dani-dex
 ---
@@ -24,7 +24,7 @@ file when the manifest is invalid, so follow the format below exactly.
 
    Do not export the agent that runs this skill. It exists only to make the export, so leave it out
    of the agent list and out of `openbot-import.json`, even when the user asks for all agents. Also
-   leave this skill (`openbot-export`) out of every agent's skills.
+   leave this skill (`dani-dex-export`) out of every agent's skills.
 
    Also list every group chat, where several agents talk together. dani-dex imports a group chat as a
    channel. For each group chat, collect:
@@ -65,8 +65,8 @@ file when the manifest is invalid, so follow the format below exactly.
    user about it in step 7.
 
 6. **Check it** with the checklist below. Then zip the folder contents into
-   `~/Downloads/.openbot-export-<YYYY-MM-DD>.zip.part`. When the zip is complete, rename it to
-   `~/Downloads/openbot-export-<YYYY-MM-DD>.zip`. The rename replaces an older export with the
+   `~/Downloads/.dani-dex-export-<YYYY-MM-DD>.zip.part`. When the zip is complete, rename it to
+   `~/Downloads/dani-dex-export-<YYYY-MM-DD>.zip`. The rename replaces an older export with the
    same name in one step, so dani-dex never reads a half-written file.
 
 7. **Tell the user**, only after the rename, the path, the number of agents and group chats, and
@@ -208,7 +208,7 @@ about each such task in step 7.
 - [ ] Each `key` is unique and 64 characters or fewer, and each path starts with `agents/<key>/`.
 - [ ] Each skill folder has `SKILL.md` with frontmatter.
 - [ ] The agent that runs this skill is not in `openbot-import.json`.
-- [ ] No agent has an `openbot-export` skill folder.
+- [ ] No agent has an `dani-dex-export` skill folder.
 - [ ] Every group chat is in `channels`, unless none of its agents are exported.
 - [ ] Each channel has at least one `members` entry, each member is an agent `key` in this export, and
       `lead` is one of the members or `null`.

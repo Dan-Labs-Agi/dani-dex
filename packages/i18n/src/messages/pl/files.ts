@@ -168,7 +168,7 @@ export const messages = {
   "files.storage.allFiles": "Wszystkie pliki",
   "files.storage.allFilesOn": "Wszystkie pliki na serwerze {host}",
   "files.storage.allFilesDescription": "Pliki wszystkich agentów i czatów",
-  "files.storage.openBotOn": "Dani Dex na serwerze {host}",
+  "files.storage.daniDexOn": "Dani Dex na serwerze {host}",
   "files.storage.measuring": "Mierzenie…",
   "files.storage.measureAgain": "Zmierz ponownie",
   "files.storage.measuringStorage": "Mierzenie miejsca na dysku",

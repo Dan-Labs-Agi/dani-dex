@@ -17,9 +17,9 @@ import {
   parseMediaApprovalCreditsSetting,
   type ServerNotificationLevel,
   type SkillLearningPreference,
-} from "@openbot/contracts/ipc";
-import { isBoolean, isDynamicRecord, isString } from "@openbot/contracts/runtime-values";
-import { sourceText } from "@openbot/i18n/source";
+} from "@dani-dex/contracts/ipc";
+import { isBoolean, isDynamicRecord, isString } from "@dani-dex/contracts/runtime-values";
+import { sourceText } from "@dani-dex/i18n/source";
 import { Effect, Schema } from "effect";
 import {
   parseAgentDefaults,

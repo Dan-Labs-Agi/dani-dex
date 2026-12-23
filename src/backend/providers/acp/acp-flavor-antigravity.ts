@@ -2,8 +2,8 @@ import { closeSync, openSync, readdirSync, readFileSync, readSync, statSync } fr
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { RequestError } from "@agentclientprotocol/sdk";
-import { type SourceMessages, sourceText } from "@openbot/i18n/source";
-import type { CauseCode } from "@openbot/telemetry";
+import { type SourceMessages, sourceText } from "@dani-dex/i18n/source";
+import type { CauseCode } from "@dani-dex/telemetry";
 import {
   GEMINI_INVALID_ARGUMENT,
   GEMINI_INVALID_CREDENTIALS,

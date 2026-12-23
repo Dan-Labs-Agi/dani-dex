@@ -129,7 +129,7 @@ or a run of many turns.
 - Stop each stack you started with `bun run dev:stop`. Leave a stack that
   was live before you started.
 - Never kill by process pattern. Kill only a PID that you started.
-- Screenshots, if any, stay in `.openbot-build/dev-automation/`. Do not commit
+- Screenshots, if any, stay in `.dani-build/dev-automation/`. Do not commit
   them.
 
 ## Step 5 — Report

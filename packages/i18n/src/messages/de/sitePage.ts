@@ -243,7 +243,7 @@ export const messages = {
   "sitePage.marketplace.emptySkillsQuery": "Keine Fähigkeiten passen zu „{query}“.",
   "sitePage.marketplace.emptyApps": "Keine App passt.",
   "sitePage.marketplace.breadcrumb": "Brotkrümelnavigation",
-  "sitePage.marketplace.addToOpenBot": "Zu Dani Dex hinzufügen",
+  "sitePage.marketplace.addToDaniDex": "Zu Dani Dex hinzufügen",
   "sitePage.marketplace.addFromApp":
     "{name} wird in Dani Dex hinzugefügt. Lade die App und öffne diesen Link dann erneut.",
   "sitePage.marketplace.downloadFor": "Für {platform} laden",
@@ -496,7 +496,7 @@ export const messages = {
   "sitePage.site.cta.title": "Lerne dein erstes Teammitglied kennen",
   "sitePage.site.cta.description":
     "Nutze Codex, Claude, Gemini, Grok oder dein eigenes Modell mit den Abos, die du schon bezahlst, jedes mit eigenem Arbeitsbereich und Kontext. Deine Arbeit bleibt auf deinem Computer.",
-  "sitePage.site.downloadOpenBot": "Dani Dex herunterladen",
+  "sitePage.site.downloadDaniDex": "Dani Dex herunterladen",
   "sitePage.site.contact": "Kontakt",
   "sitePage.site.footer.description":
     "Dauerhafte KI-Teammitglieder auf deinem eigenen Computer. Nutze Codex, Claude, Gemini, Grok, Muse Code, Pi oder dein eigenes Modell mit den Abos, die du schon bezahlst.",

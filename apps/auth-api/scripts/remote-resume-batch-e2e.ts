@@ -11,7 +11,7 @@ import {
 import { sqliteD1 } from "./sqlite-d1";
 
 const ROOT = resolve(import.meta.dirname, "../../..");
-const OUT = join(ROOT, ".openbot-build", "remote-resume-batch-e2e");
+const OUT = join(ROOT, ".dani-build", "remote-resume-batch-e2e");
 const MIGRATIONS = join(ROOT, "apps", "auth-api", "migrations");
 const NOW = Date.now();
 const SESSION_EXPIRES_AT = NOW + 86_400_000;

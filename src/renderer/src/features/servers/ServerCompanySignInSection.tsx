@@ -1,4 +1,4 @@
-import type { CompanySignInSettings, OpenBotDesktopApi } from "@openbot/contracts/ipc";
+import type { CompanySignInSettings, DaniDexDesktopApi } from "@dani-dex/contracts/ipc";
 import {
   Badge,
   Button,
@@ -22,13 +22,13 @@ import {
   Text,
   toast,
   X,
-} from "@openbot/ui";
-import { useText } from "@openbot/ui/text";
+} from "@dani-dex/ui";
+import { useText } from "@dani-dex/ui/text";
 import { createEffect, createStore, Show } from "solid-js";
 import type { ServerSettingsSectionHost } from "./server-settings-section";
 
 export type CompanySignInCalls = Pick<
-  OpenBotDesktopApi["auth"],
+  DaniDexDesktopApi["auth"],
   | "getCompanySignIn"
   | "testCompanySignIn"
   | "cancelCompanySignInTest"

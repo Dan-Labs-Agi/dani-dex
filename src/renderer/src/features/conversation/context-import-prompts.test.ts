@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { CONTEXT_IMPORT_PROMPTS, CONTEXT_IMPORT_SOURCES } from "@openbot/contracts/context-import-prompts";
+import { CONTEXT_IMPORT_PROMPTS, CONTEXT_IMPORT_SOURCES } from "@dani-dex/contracts/context-import-prompts";
 import { describe, expect, it } from "vitest";
 import { type ImportProvider, parseImport } from "./context-import";
 

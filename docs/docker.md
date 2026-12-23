@@ -13,7 +13,7 @@ With Docker Compose:
 curl -fsSLO https://raw.githubusercontent.com/Dan-Labs-Agi/dani-dex/main/cloud/docker/compose.yaml
 curl -fsSLO https://raw.githubusercontent.com/Dan-Labs-Agi/dani-dex/main/cloud/docker/seccomp.json
 docker compose up -d
-docker compose exec openbot openbot login
+docker compose exec openbot dani-dex login
 ```
 
 With `docker run`:
@@ -25,7 +25,7 @@ docker run -d --name openbot --restart unless-stopped \
   --shm-size 1g --stop-timeout 60 \
   -v openbot-data:/data \
   ghcr.io/Dan-Labs-Agi/dani-dex:latest
-docker exec -it openbot openbot login
+docker exec -it openbot dani-dex login
 ```
 
 These commands get the files from `main` and run `latest`. To pin a release (see [Tags](#tags)),
@@ -39,8 +39,8 @@ curl -fsSLO https://raw.githubusercontent.com/Dan-Labs-Agi/dani-dex/v0.76.1/dock
 Then set `image: ghcr.io/Dan-Labs-Agi/dani-dex:0.76.1` in `compose.yaml`, or use
 `ghcr.io/Dan-Labs-Agi/dani-dex:0.76.1` in `docker run`.
 
-`openbot login` asks for your email and the code that dani-dex sends to it. An operator who sets up
-the container for somebody else can use `openbot login --claim` instead (see
+`dani-dex login` asks for your email and the code that dani-dex sends to it. An operator who sets up
+the container for somebody else can use `dani-dex login --claim` instead (see
 [server claims](self-hosted-server.md#sign-in-with-a-server-claim)). After the sign-in, the
 server shows in the server list of that account. Then connect a provider from the app, as on a
 [hosted server](hosted-servers.md#providers).
@@ -48,7 +48,7 @@ server shows in the server list of that account. Then connect a provider from th
 To connect the phone app, show a Mobile Connect code in the terminal and scan it with the app:
 
 ```sh
-docker exec -it openbot openbot mobile-connect
+docker exec -it openbot dani-dex mobile-connect
 ```
 
 See [Phone app](self-hosted-server.md#phone-app).
@@ -67,7 +67,7 @@ For Amazon ECS, see [AWS ECS](aws-ecs.md).
 The container publishes no port. dani-dex only connects out: to the account server, to the providers,
 and to Signal and TURN for remote use. The Team API listens on `127.0.0.1` in the container.
 The container does not serve a web interface, except the setup page of
-`OPENBOT_SETUP_PAGE_PORT` (see [Umbrel](umbrel.md#the-setup-page)). After `openbot login`, use
+`OPENBOT_SETUP_PAGE_PORT` (see [Umbrel](umbrel.md#the-setup-page)). After `dani-dex login`, use
 [`dani.danlab.dev/app`](https://dani.danlab.dev/app) with the same account to select the server. A web
 client at your own origin is not included in this image. The
 [self-hosted account service](self-hosting.md#what-changes) is a separate deployment with its own
@@ -154,7 +154,7 @@ In the container, `dani-dex status`, `login`, `mobile-connect`, `logout`, `name`
 | Read the log | `docker logs openbot` |
 | Stop, start, restart | `docker stop openbot`, `docker start openbot`, `docker restart openbot` |
 | Upgrade | `docker compose pull && docker compose up -d`, or pull the image and make the container again with the same volume |
-| Remove | `docker exec openbot openbot logout`, then `docker stop openbot && docker rm openbot`. The data stays in the volume. `docker volume rm openbot-data` deletes it. |
+| Remove | `docker exec openbot dani-dex logout`, then `docker stop openbot && docker rm openbot`. The data stays in the volume. `docker volume rm openbot-data` deletes it. |
 
 ## Several instances on one host
 
@@ -547,7 +547,7 @@ does not use systemd.
   scripts of this image: the start with the sandbox on, `dani-dex status`, a restart, a new container
   on the same volume after a kill, a stop that exits with 0, and the messages for a missing seccomp
   profile and for a volume that the user cannot write. The release workflow also starts each image.
-- Not tested: a sign-in with `openbot login` in a container, remote use of a container from the app,
+- Not tested: a sign-in with `dani-dex login` in a container, remote use of a container from the app,
   Podman, Kubernetes, rootless Docker, and hosts that restrict user namespaces with AppArmor, such as
   Ubuntu 23.10 or newer. On such a host, the container can need an AppArmor profile that permits
   `userns`.

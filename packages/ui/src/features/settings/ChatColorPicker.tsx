@@ -1,6 +1,6 @@
-import { CHAT_COLOR_PRESETS as CHAT_COLORS, type ChatColorPresetId } from "@openbot/brand/chat-colors";
-import { type AvatarColor, isAvatarColor } from "@openbot/contracts/ipc";
-import type { AppTextKey } from "@openbot/i18n";
+import { CHAT_COLOR_PRESETS as CHAT_COLORS, type ChatColorPresetId } from "@dani-dex/brand/chat-colors";
+import { type AvatarColor, isAvatarColor } from "@dani-dex/contracts/ipc";
+import type { AppTextKey } from "@dani-dex/i18n";
 import { createMemo } from "solid-js";
 import { AVATAR_COLOR_CHOICES } from "../../bloub-avatar";
 import { ColorPicker } from "../../color-picker";

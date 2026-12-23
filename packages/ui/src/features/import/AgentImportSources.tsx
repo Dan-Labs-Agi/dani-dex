@@ -1,5 +1,5 @@
-import { ProviderLogo } from "@openbot/brand";
-import { Button, ChevronRight, Monitor } from "@openbot/ui";
+import { ProviderLogo } from "@dani-dex/brand";
+import { Button, ChevronRight, Monitor } from "@dani-dex/ui";
 import type { JSX } from "@solidjs/web";
 import { createUniqueId, Show } from "solid-js";
 import { useText } from "../../text";

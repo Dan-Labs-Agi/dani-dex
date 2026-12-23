@@ -1,4 +1,4 @@
-import { type AgentSummary, DEFAULT_AGENT_DEFAULTS } from "@openbot/contracts/ipc";
+import { type AgentSummary, DEFAULT_AGENT_DEFAULTS } from "@dani-dex/contracts/ipc";
 import { describe, expect, it } from "vitest";
 import { toolGuidance } from "../tools/tool-guidance";
 import {
@@ -76,7 +76,7 @@ describe("a route that cannot carry tools", () => {
 describe("a route that carries tools", () => {
   it("gets the same instructions when tool support is explicit or left at its default", () => {
     expect(instructions(undefined)).toBe(instructions(true));
-    expect(instructions(true)).toContain("openbot.tool_search");
+    expect(instructions(true)).toContain("dani.tool_search");
   });
 
   it("puts the work rule and account signup before tool guidance", () => {
@@ -88,12 +88,12 @@ describe("a route that carries tools", () => {
   it("uses AgentMail first and saves a new login through the Vault", () => {
     expect(ACCOUNT_SIGNUP_RULE).toContain("start with AgentMail when the user does not name a provider");
     expect(ACCOUNT_SIGNUP_RULE).toContain("needs no phone number");
-    expect(ACCOUNT_SIGNUP_RULE).toContain("Call openbot.agentmail_signup");
-    expect(ACCOUNT_SIGNUP_RULE).toContain("Call openbot.agentmail_list_messages");
+    expect(ACCOUNT_SIGNUP_RULE).toContain("Call dani.agentmail_signup");
+    expect(ACCOUNT_SIGNUP_RULE).toContain("Call dani.agentmail_list_messages");
     expect(ACCOUNT_SIGNUP_RULE).toContain("https://www.agentmail.to");
-    expect(ACCOUNT_SIGNUP_RULE).toContain("openbot_browser.save_vault_item kind=login");
-    expect(ACCOUNT_SIGNUP_RULE).toContain("fill it with openbot_browser.submit_secret");
-    expect(toolGuidance("openbot_browser", "open")).toContain(ACCOUNT_SIGNUP_RULE);
+    expect(ACCOUNT_SIGNUP_RULE).toContain("dani_browser.save_vault_item kind=login");
+    expect(ACCOUNT_SIGNUP_RULE).toContain("fill it with dani_browser.submit_secret");
+    expect(toolGuidance("dani_browser", "open")).toContain(ACCOUNT_SIGNUP_RULE);
   });
 
   it("uses takeover only at a required Gmail verification step and checks completion", () => {
@@ -101,7 +101,7 @@ describe("a route that carries tools", () => {
     expect(ACCOUNT_SIGNUP_RULE).toContain("https://accounts.google.com/signup");
     expect(ACCOUNT_SIGNUP_RULE).toContain("only where the flow genuinely allows");
     expect(ACCOUNT_SIGNUP_RULE).toContain(
-      "At a required phone verification, CAPTCHA, or passkey step, stop there and call openbot_browser.request_takeover.",
+      "At a required phone verification, CAPTCHA, or passkey step, stop there and call dani_browser.request_takeover.",
     );
     expect(ACCOUNT_SIGNUP_RULE).toContain("In a routine run, report the step instead.");
     expect(ACCOUNT_SIGNUP_RULE).toContain("Verify the result before you report completion.");

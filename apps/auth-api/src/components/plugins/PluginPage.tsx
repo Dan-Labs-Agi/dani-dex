@@ -1,4 +1,4 @@
-import { createOpenBotPluginUrl, createWebAppPluginPath, pluginLinkText } from "@openbot/contracts/plugin-links";
+import { createDaniDexPluginUrl, createWebAppPluginPath, pluginLinkText } from "@dani-dex/contracts/plugin-links";
 import type { JSX } from "@solidjs/web";
 import { Link } from "@tanstack/solid-router";
 import { For, onSettled, Show } from "solid-js";
@@ -181,7 +181,7 @@ export function PluginPage(props: PluginPageProps) {
                 </div>
               </div>
               <PluginOpenButtons
-                href={createOpenBotPluginUrl(props.plugin.slug)}
+                href={createDaniDexPluginUrl(props.plugin.slug)}
                 browserHref={createWebAppPluginPath(props.plugin.slug)}
                 label="Open in dani-dex"
                 downloadCopy={`${props.plugin.name} installs from inside dani-dex. Get the app, then open this plugin from its Apps tab.`}

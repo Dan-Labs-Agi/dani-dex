@@ -1,4 +1,4 @@
-import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
+import { INPUT_LIMITS } from "@dani-dex/contracts/input-limits";
 import type {
   AgentDefaults,
   AgentDockAction,
@@ -60,7 +60,7 @@ import type {
   UninstallSkillInput,
   UpdatePreferenceChange,
   VerifyEmailCodeInput,
-} from "@openbot/contracts/ipc";
+} from "@dani-dex/contracts/ipc";
 import {
   decodeExternalLinkTarget,
   GITHUB_SKILL_ID_MAX_LENGTH,
@@ -100,8 +100,8 @@ import {
   QUIT_GUARDS,
   RENDERER_TIMING_LIMITS,
   UPDATE_TRACKS,
-} from "@openbot/contracts/ipc";
-import { isReferralCode } from "@openbot/contracts/referral";
+} from "@dani-dex/contracts/ipc";
+import { isReferralCode } from "@dani-dex/contracts/referral";
 import {
   type DynamicRecord,
   isBoolean,
@@ -109,8 +109,8 @@ import {
   isNumber,
   isOneOf,
   isString,
-} from "@openbot/contracts/runtime-values";
-import { validateProfileName } from "@openbot/contracts/validation";
+} from "@dani-dex/contracts/runtime-values";
+import { validateProfileName } from "@dani-dex/contracts/validation";
 import { parseAvatarImage } from "./avatar-inputs";
 import { isObject, optionalBoolean, requireString } from "./validation";
 

@@ -1,8 +1,8 @@
-import type { InstalledSkill, MarketplaceSkillDetail } from "@openbot/contracts/ipc";
-import { Button, ErrorReference, Switch } from "@openbot/ui";
-import { SkillGlyph } from "@openbot/ui/features/conversation/SkillGlyph";
-import { useText } from "@openbot/ui/text";
-import { errorReference } from "@openbot/user-errors";
+import type { InstalledSkill, MarketplaceSkillDetail } from "@dani-dex/contracts/ipc";
+import { Button, ErrorReference, Switch } from "@dani-dex/ui";
+import { SkillGlyph } from "@dani-dex/ui/features/conversation/SkillGlyph";
+import { useText } from "@dani-dex/ui/text";
+import { errorReference } from "@dani-dex/user-errors";
 import { createEffect, createSignal, createStore, For, onSettled, Show } from "solid-js";
 import { SkillPreview } from "../../components/SkillPreview";
 import { skillsPort } from "../../skills-port";

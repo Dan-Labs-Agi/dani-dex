@@ -1,9 +1,9 @@
-import { composioLogoUrl } from "@openbot/contracts/composio-apps";
-import { LOCAL_SERVER_ID } from "@openbot/contracts/ipc";
-import type { AgentMessage } from "@openbot/ui/data";
-import { AppConnectionsCard } from "@openbot/ui/features/conversation/AppConnectionsCard";
-import { darkLogos } from "@openbot/ui/features/marketplace/marketplace-view";
-import { useText } from "@openbot/ui/text";
+import { composioLogoUrl } from "@dani-dex/contracts/composio-apps";
+import { LOCAL_SERVER_ID } from "@dani-dex/contracts/ipc";
+import type { AgentMessage } from "@dani-dex/ui/data";
+import { AppConnectionsCard } from "@dani-dex/ui/features/conversation/AppConnectionsCard";
+import { darkLogos } from "@dani-dex/ui/features/marketplace/marketplace-view";
+import { useText } from "@dani-dex/ui/text";
 import { onSettled } from "solid-js";
 import { appConnectionsCard, connectApps, openSignInAgain, readAppConnections, skipApp } from "./app-connections-flow";
 import { useConversationViewScope } from "./conversation-scope";

@@ -1,4 +1,4 @@
-import { SIGNAL_GO_AWAY_WITHIN_MS_LIMIT } from "@openbot/contracts/signal-protocol/messages";
+import { SIGNAL_GO_AWAY_WITHIN_MS_LIMIT } from "@dani-dex/contracts/signal-protocol/messages";
 import type { Server } from "bun";
 import { z } from "zod";
 import { sameSecret } from "./same-secret";

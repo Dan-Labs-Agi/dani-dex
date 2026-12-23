@@ -11,10 +11,10 @@ import {
   type GitHubConnectorStatus,
   type McpServerConfig,
   type WorkflowGitHubCatalog,
-} from "@openbot/contracts/ipc";
-import { GITHUB_ROUTE_EVENTS } from "@openbot/contracts/signal-protocol/github-route";
-import { sourceText } from "@openbot/i18n/source";
-import { createOpenBotLogger, redactText, registerSecretValue, toLogValue } from "@openbot/logging";
+} from "@dani-dex/contracts/ipc";
+import { GITHUB_ROUTE_EVENTS } from "@dani-dex/contracts/signal-protocol/github-route";
+import { sourceText } from "@dani-dex/i18n/source";
+import { createDaniDexLogger, redactText, registerSecretValue, toLogValue } from "@dani-dex/logging";
 import { Deferred, Effect, Exit, type Layer, Result, Scope, Semaphore } from "effect";
 import { z } from "zod";
 import { writeFileAtomically } from "../backend/lib/atomic-json-file";
@@ -36,7 +36,7 @@ import {
 import { GitHubOperationError, GitHubPlatform, githubCall, toGitHubOperationError } from "./github-effects";
 import { GitHubMcpProxy } from "./github-mcp-proxy";
 
-const logger = createOpenBotLogger("github-connector");
+const logger = createDaniDexLogger("github-connector");
 
 const REFRESH_MARGIN_MS = 10 * 60_000;
 const REFRESH_CHECK_MS = 60_000;

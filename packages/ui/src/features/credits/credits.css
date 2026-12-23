@@ -13,7 +13,7 @@
 @keyframes credit-rise {
   from {
     opacity: 0;
-    translate: 0 var(--openbot-space-3);
+    translate: 0 var(--dani-space-3);
   }
 }
 
@@ -28,14 +28,14 @@
 @keyframes credit-from-end {
   from {
     opacity: 0;
-    translate: var(--openbot-space-6) 0;
+    translate: var(--dani-space-6) 0;
   }
 }
 
 @keyframes credit-from-start {
   from {
     opacity: 0;
-    translate: calc(var(--openbot-space-6) * -1) 0;
+    translate: calc(var(--dani-space-6) * -1) 0;
   }
 }
 
@@ -81,15 +81,15 @@
 }
 
 [data-tier="basic"] {
-  --credit-tier: var(--openbot-credit-basic);
+  --credit-tier: var(--dani-credit-basic);
 }
 
 [data-tier="plus"] {
-  --credit-tier: var(--openbot-credit-plus);
+  --credit-tier: var(--dani-credit-plus);
 }
 
 [data-tier="max"] {
-  --credit-tier: var(--openbot-credit-max);
+  --credit-tier: var(--dani-credit-max);
 }
 
 .credit-icon {
@@ -103,20 +103,20 @@
 .credit-star {
   width: 100%;
   height: 100%;
-  fill: var(--openbot-credit-star-fill);
+  fill: var(--dani-credit-star-fill);
 }
 
 .credit-icon[data-tile] {
   align-items: center;
   justify-content: center;
-  border-radius: var(--openbot-radius-logo);
-  background: var(--openbot-credit-star);
+  border-radius: var(--dani-radius-logo);
+  background: var(--dani-credit-star);
 }
 
 .credit-icon[data-tile] .credit-star {
   width: 64%;
   height: 64%;
-  fill: var(--openbot-credit-tile-ink);
+  fill: var(--dani-credit-tile-ink);
 }
 
 .credit-amount {
@@ -128,9 +128,9 @@
 }
 
 .credit-page {
-  --credit-big: calc(var(--openbot-text-display) * 1.5);
-  --credit-stagger: calc(var(--openbot-duration-fast) / 3);
-  transition: --credit-tier var(--openbot-duration-overlay) var(--openbot-ease-out);
+  --credit-big: calc(var(--dani-text-display) * 1.5);
+  --credit-stagger: calc(var(--dani-duration-fast) / 3);
+  transition: --credit-tier var(--dani-duration-overlay) var(--dani-ease-out);
 }
 
 .credit-roll {
@@ -148,8 +148,8 @@
   inset: 0;
   background: radial-gradient(
     46% 30% at 50% 22%,
-    color-mix(in srgb, var(--credit-tier) 16%, var(--openbot-transparent)),
-    var(--openbot-transparent) 70%
+    color-mix(in srgb, var(--credit-tier) 16%, var(--dani-transparent)),
+    var(--dani-transparent) 70%
   );
   content: "";
   pointer-events: none;
@@ -158,10 +158,10 @@
 .credit-page-body {
   display: grid;
   justify-items: center;
-  gap: var(--openbot-space-8);
+  gap: var(--dani-space-8);
   width: min(100%, 1040px);
   margin: 0 auto;
-  padding: var(--openbot-space-6) var(--openbot-space-8) var(--openbot-space-8);
+  padding: var(--dani-space-6) var(--dani-space-8) var(--dani-space-8);
 }
 
 .credit-target-logo {
@@ -169,59 +169,59 @@
   width: 24px;
   height: 24px;
   padding: 3px;
-  border-radius: var(--openbot-radius-pill);
+  border-radius: var(--dani-radius-pill);
 }
 
 svg.credit-target-logo {
-  background: var(--openbot-bg-control);
-  color: var(--openbot-text-muted);
+  background: var(--dani-bg-control);
+  color: var(--dani-text-muted);
 }
 
 .credit-head {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--openbot-space-3);
+  gap: var(--dani-space-3);
 }
 
 .credit-chip {
   display: inline-flex;
   align-items: center;
-  gap: var(--openbot-space-1);
-  padding: 2px var(--openbot-space-3);
-  border: 1px solid var(--openbot-border-strong);
-  border-radius: var(--openbot-radius-pill);
-  background: var(--openbot-bg-control);
-  color: var(--openbot-text-secondary);
-  font-size: var(--openbot-text-sm);
+  gap: var(--dani-space-1);
+  padding: 2px var(--dani-space-3);
+  border: 1px solid var(--dani-border-strong);
+  border-radius: var(--dani-radius-pill);
+  background: var(--dani-bg-control);
+  color: var(--dani-text-secondary);
+  font-size: var(--dani-text-sm);
   font-variant-numeric: tabular-nums;
-  line-height: var(--openbot-leading-md);
+  line-height: var(--dani-leading-md);
   white-space: nowrap;
 }
 
 .credit-chip-save {
-  animation: credit-pop var(--openbot-duration-overlay) var(--openbot-ease-out) backwards;
+  animation: credit-pop var(--dani-duration-overlay) var(--dani-ease-out) backwards;
   border-color: var(--credit-tier);
   background: var(--credit-tier);
-  color: var(--openbot-text-on-light);
-  font-weight: var(--openbot-weight-bold);
+  color: var(--dani-text-on-light);
+  font-weight: var(--dani-weight-bold);
 }
 
 .credit-facts {
   display: grid;
-  gap: var(--openbot-space-2);
+  gap: var(--dani-space-2);
   margin: 0;
   padding: 0;
-  color: var(--openbot-text-muted);
-  font-size: var(--openbot-text-md);
-  line-height: var(--openbot-leading-md);
+  color: var(--dani-text-muted);
+  font-size: var(--dani-text-md);
+  line-height: var(--dani-leading-md);
   list-style: none;
 }
 
 .credit-facts li {
   display: flex;
   align-items: center;
-  gap: var(--openbot-space-2);
+  gap: var(--dani-space-2);
 }
 
 .credit-facts svg {
@@ -234,18 +234,18 @@ svg.credit-target-logo {
 .credit-price {
   display: flex;
   align-items: baseline;
-  gap: var(--openbot-space-2);
+  gap: var(--dani-space-2);
   margin: 0;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
 .credit-price-was {
-  animation: credit-pop var(--openbot-duration-overlay) var(--openbot-ease-out) backwards;
+  animation: credit-pop var(--dani-duration-overlay) var(--dani-ease-out) backwards;
   color: var(--credit-tier);
-  font-size: var(--openbot-text-2xl);
-  font-weight: var(--openbot-weight-semibold);
-  line-height: var(--openbot-leading-2xl);
+  font-size: var(--dani-text-2xl);
+  font-weight: var(--dani-weight-semibold);
+  line-height: var(--dani-leading-2xl);
   position: relative;
   text-decoration: none;
 }
@@ -254,19 +254,18 @@ svg.credit-target-logo {
   position: absolute;
   inset: calc(50% - 1px) -2px auto;
   height: 2px;
-  border-radius: var(--openbot-radius-pill);
+  border-radius: var(--dani-radius-pill);
   background: currentcolor;
   content: "";
   transform-origin: left center;
-  animation: credit-strike var(--openbot-duration-overlay) var(--openbot-ease-out) var(--openbot-duration-normal)
-    backwards;
+  animation: credit-strike var(--dani-duration-overlay) var(--dani-ease-out) var(--dani-duration-normal) backwards;
 }
 
 .credit-price-now {
-  color: var(--openbot-text-primary);
-  font-size: var(--openbot-text-2xl);
-  font-weight: var(--openbot-weight-semibold);
-  line-height: var(--openbot-leading-2xl);
+  color: var(--dani-text-primary);
+  font-size: var(--dani-text-2xl);
+  font-weight: var(--dani-weight-semibold);
+  line-height: var(--dani-leading-2xl);
 }
 
 .credit-page .credit-pay {
@@ -278,11 +277,11 @@ svg.credit-target-logo {
 .credit-after {
   display: flex;
   align-items: center;
-  gap: var(--openbot-space-2);
+  gap: var(--dani-space-2);
   min-width: 0;
   margin: 0;
-  color: var(--openbot-text-muted);
-  font-size: var(--openbot-text-sm);
+  color: var(--dani-text-muted);
+  font-size: var(--dani-text-sm);
   white-space: nowrap;
 }
 
@@ -295,8 +294,8 @@ svg.credit-target-logo {
 .credit-after-numbers {
   display: inline-flex;
   align-items: center;
-  gap: var(--openbot-space-1);
-  color: var(--openbot-text-primary);
+  gap: var(--dani-space-1);
+  color: var(--dani-text-primary);
   font-variant-numeric: tabular-nums;
 }
 
@@ -304,9 +303,9 @@ svg.credit-target-logo {
   --credit-thumb: 28px;
   display: flex;
   flex-direction: column;
-  gap: var(--openbot-space-2);
+  gap: var(--dani-space-2);
   width: 100%;
-  padding-inline: var(--openbot-space-3);
+  padding-inline: var(--dani-space-3);
 }
 
 .credit-stops {
@@ -322,24 +321,24 @@ svg.credit-target-logo {
   gap: 2px;
   height: auto;
   min-height: 0;
-  padding: 2px var(--openbot-space-1);
-  color: var(--openbot-text-muted);
-  font-size: var(--openbot-text-sm);
+  padding: 2px var(--dani-space-1);
+  color: var(--dani-text-muted);
+  font-size: var(--dani-text-sm);
   font-variant-numeric: tabular-nums;
-  line-height: var(--openbot-leading-sm);
+  line-height: var(--dani-leading-sm);
   translate: -50% 0;
   transform-origin: bottom center;
   transition:
-    color var(--openbot-duration-overlay) var(--openbot-ease-out),
-    scale var(--openbot-duration-overlay) var(--openbot-ease-out);
+    color var(--dani-duration-overlay) var(--dani-ease-out),
+    scale var(--dani-duration-overlay) var(--dani-ease-out);
 }
 
 .credit-page .credit-stop::after {
   width: 1px;
   height: 5px;
-  background: var(--openbot-border-strong);
+  background: var(--dani-border-strong);
   content: "";
-  transition: background-color var(--openbot-duration-overlay) var(--openbot-ease-out);
+  transition: background-color var(--dani-duration-overlay) var(--dani-ease-out);
 }
 
 .credit-page .credit-stop[data-passed]::after,
@@ -348,17 +347,17 @@ svg.credit-target-logo {
 }
 
 .credit-page .credit-stop:hover {
-  background: var(--openbot-transparent);
-  color: var(--openbot-text-primary);
+  background: var(--dani-transparent);
+  color: var(--dani-text-primary);
 }
 
 .credit-page .credit-stop[data-passed] {
-  color: color-mix(in srgb, var(--credit-tier) 85%, var(--openbot-text-muted));
+  color: color-mix(in srgb, var(--credit-tier) 85%, var(--dani-text-muted));
 }
 
 .credit-page .credit-stop[data-active] {
-  color: var(--openbot-text-primary);
-  font-weight: var(--openbot-weight-semibold);
+  color: var(--dani-text-primary);
+  font-weight: var(--dani-weight-semibold);
   scale: 1.12;
 }
 
@@ -375,10 +374,9 @@ svg.credit-target-logo {
   margin-block: calc((var(--credit-thumb) - 10px) / 2);
   background: linear-gradient(
     90deg,
-    color-mix(in srgb, var(--openbot-credit-basic) 18%, var(--openbot-transparent)) 0 var(--credit-plus-at),
-    color-mix(in srgb, var(--openbot-credit-plus) 18%, var(--openbot-transparent)) var(--credit-plus-at)
-      var(--credit-max-at),
-    color-mix(in srgb, var(--openbot-credit-max) 18%, var(--openbot-transparent)) var(--credit-max-at) 100%
+    color-mix(in srgb, var(--dani-credit-basic) 18%, var(--dani-transparent)) 0 var(--credit-plus-at),
+    color-mix(in srgb, var(--dani-credit-plus) 18%, var(--dani-transparent)) var(--credit-plus-at) var(--credit-max-at),
+    color-mix(in srgb, var(--dani-credit-max) 18%, var(--dani-transparent)) var(--credit-max-at) 100%
   );
 }
 
@@ -388,18 +386,18 @@ svg.credit-target-logo {
   border-radius: inherit;
   background: linear-gradient(
     90deg,
-    var(--openbot-credit-basic),
-    var(--openbot-credit-plus) var(--credit-max-at),
-    var(--openbot-credit-max)
+    var(--dani-credit-basic),
+    var(--dani-credit-plus) var(--credit-max-at),
+    var(--dani-credit-max)
   );
-  clip-path: inset(0 calc(100% - var(--credit-pos)) 0 0 round var(--openbot-radius-pill));
+  clip-path: inset(0 calc(100% - var(--credit-pos)) 0 0 round var(--dani-radius-pill));
   content: "";
   pointer-events: none;
-  transition: clip-path var(--openbot-duration-overlay) var(--openbot-ease-out);
+  transition: clip-path var(--dani-duration-overlay) var(--dani-ease-out);
 }
 
 .credit-slider-field .ui-slider-fill {
-  background: var(--openbot-transparent);
+  background: var(--dani-transparent);
 }
 
 .credit-slider-field .ui-slider-thumb {
@@ -409,11 +407,11 @@ svg.credit-target-logo {
   width: var(--credit-thumb);
   height: var(--credit-thumb);
   border: 2px solid var(--credit-tier);
-  background: var(--openbot-surface-light);
+  background: var(--dani-surface-light);
   box-shadow: none;
   transition:
-    left var(--openbot-duration-overlay) var(--openbot-ease-out),
-    scale var(--openbot-duration-slow) var(--openbot-ease-out);
+    left var(--dani-duration-overlay) var(--dani-ease-out),
+    scale var(--dani-duration-slow) var(--dani-ease-out);
 }
 
 .credit-slider-field .ui-slider-thumb[data-dragging] {
@@ -422,7 +420,7 @@ svg.credit-target-logo {
 }
 
 .credit-slider-field .ui-slider-thumb:focus-visible {
-  box-shadow: var(--openbot-focus-ring);
+  box-shadow: var(--dani-focus-ring);
 }
 
 .credit-slider-field .ui-slider-thumb::before,
@@ -431,7 +429,7 @@ svg.credit-target-logo {
   top: calc(50% - 3px);
   width: 6px;
   height: 6px;
-  border-color: var(--openbot-text-on-light);
+  border-color: var(--dani-text-on-light);
   border-style: solid;
   content: "";
 }
@@ -451,81 +449,81 @@ svg.credit-target-logo {
 .credit-packs {
   container: credit-packs / inline-size;
   display: grid;
-  gap: var(--openbot-space-4);
+  gap: var(--dani-space-4);
   width: 100%;
 }
 
 .credit-split {
-  animation: credit-rise var(--openbot-duration-toast-enter) var(--openbot-ease-out) backwards;
-  transition: --credit-tier var(--openbot-duration-overlay) var(--openbot-ease-out);
+  animation: credit-rise var(--dani-duration-toast-enter) var(--dani-ease-out) backwards;
+  transition: --credit-tier var(--dani-duration-overlay) var(--dani-ease-out);
   display: grid;
   grid-template-columns: minmax(0, 1fr) 300px;
   width: 100%;
-  margin-block-end: var(--openbot-space-4);
+  margin-block-end: var(--dani-space-4);
   overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--credit-tier) 30%, var(--openbot-transparent));
-  border-radius: var(--openbot-radius-card);
+  border: 1px solid color-mix(in srgb, var(--credit-tier) 30%, var(--dani-transparent));
+  border-radius: var(--dani-radius-card);
   box-shadow:
-    inset 0 1px 0 color-mix(in srgb, var(--openbot-credit-card-light) 10%, var(--openbot-transparent)),
-    0 0 48px -8px color-mix(in oklab, var(--credit-tier) 28%, var(--openbot-transparent));
+    inset 0 1px 0 color-mix(in srgb, var(--dani-credit-card-light) 10%, var(--dani-transparent)),
+    0 0 48px -8px color-mix(in oklab, var(--credit-tier) 28%, var(--dani-transparent));
   background:
     radial-gradient(
       70% 90% at 0% 0%,
-      color-mix(in srgb, var(--credit-tier) 12%, var(--openbot-transparent)),
-      var(--openbot-transparent) 70%
+      color-mix(in srgb, var(--credit-tier) 12%, var(--dani-transparent)),
+      var(--dani-transparent) 70%
     ),
-    color-mix(in srgb, var(--openbot-bg-canvas) 82%, var(--openbot-transparent));
+    color-mix(in srgb, var(--dani-bg-canvas) 82%, var(--dani-transparent));
 }
 
 .credit-split-main {
   display: grid;
-  gap: var(--openbot-space-6);
-  padding: var(--openbot-space-8);
+  gap: var(--dani-space-6);
+  padding: var(--dani-space-8);
 }
 
 .credit-split-amount {
   display: flex;
   align-items: baseline;
-  gap: var(--openbot-space-2);
-  margin: 0 var(--openbot-space-2) 0 0;
+  gap: var(--dani-space-2);
+  margin: 0 var(--dani-space-2) 0 0;
 }
 
 .credit-split-amount .credit-icon-hero {
   align-self: center;
   width: calc(var(--credit-big) * 0.6);
   height: calc(var(--credit-big) * 0.6);
-  margin-inline-end: var(--openbot-space-1);
+  margin-inline-end: var(--dani-space-1);
 }
 
 .credit-split-number {
-  color: var(--openbot-text-primary);
+  color: var(--dani-text-primary);
   font-size: var(--credit-big);
-  font-weight: var(--openbot-weight-semibold);
+  font-weight: var(--dani-weight-semibold);
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.03em;
   line-height: 1;
 }
 
 .credit-split-number :is(.t-digit-run > span, .t-digit-word) {
-  background: linear-gradient(180deg, var(--openbot-text-primary) 35%, var(--credit-tier));
+  background: linear-gradient(180deg, var(--dani-text-primary) 35%, var(--credit-tier));
   background-clip: text;
-  color: var(--openbot-transparent);
+  color: var(--dani-transparent);
 }
 
 .credit-split-unit {
-  color: var(--openbot-text-muted);
-  font-size: var(--openbot-text-xl);
+  color: var(--dani-text-muted);
+  font-size: var(--dani-text-xl);
 }
 
 .credit-split-side {
   display: grid;
   align-content: center;
   justify-items: center;
-  gap: var(--openbot-space-4);
+  gap: var(--dani-space-4);
   min-width: 0;
-  padding: var(--openbot-space-8) var(--openbot-space-6);
-  border-inline-start: 1px solid var(--openbot-border-strong);
-  background: color-mix(in srgb, var(--credit-tier) 5%, var(--openbot-transparent));
+  padding: var(--dani-space-8) var(--dani-space-6);
+  border-inline-start: 1px solid var(--dani-border-strong);
+  background: color-mix(in srgb, var(--credit-tier) 5%, var(--dani-transparent));
 }
 
 .credit-split-price {
@@ -533,13 +531,13 @@ svg.credit-target-logo {
 }
 
 .credit-split-price .credit-price-was {
-  font-size: var(--openbot-text-3xl);
-  line-height: var(--openbot-leading-3xl);
+  font-size: var(--dani-text-3xl);
+  line-height: var(--dani-leading-3xl);
 }
 
 .credit-split-price .credit-price-now {
-  font-size: var(--openbot-text-display);
-  line-height: var(--openbot-leading-display);
+  font-size: var(--dani-text-display);
+  line-height: var(--dani-leading-display);
 }
 
 .credit-page .credit-split-pay {
@@ -549,19 +547,19 @@ svg.credit-target-logo {
 .credit-pack-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(272px, 1fr));
-  gap: var(--openbot-space-8) var(--openbot-space-6);
-  padding-block-start: var(--openbot-space-3);
+  gap: var(--dani-space-8) var(--dani-space-6);
+  padding-block-start: var(--dani-space-3);
 }
 
 .credit-pack {
-  --credit-light: var(--openbot-credit-card-light);
-  --credit-ink: var(--openbot-credit-card-ink);
+  --credit-light: var(--dani-credit-card-light);
+  --credit-ink: var(--dani-credit-card-ink);
   position: relative;
   display: grid;
   align-content: start;
-  gap: var(--openbot-space-4);
+  gap: var(--dani-space-4);
   min-width: 0;
-  animation: credit-rise var(--openbot-duration-toast-enter) var(--openbot-ease-out) backwards;
+  animation: credit-rise var(--dani-duration-toast-enter) var(--dani-ease-out) backwards;
   animation-delay: calc(var(--credit-order) * var(--credit-stagger));
 }
 
@@ -571,12 +569,8 @@ svg.credit-target-logo {
 .credit-confirm-modal[data-tier] {
   --credit-tier: color-mix(
     in oklch,
-    color-mix(
-      in oklch,
-      var(--openbot-credit-basic),
-      var(--openbot-credit-plus) clamp(0%, var(--credit-step) * 200%, 100%)
-    ),
-    var(--openbot-credit-max) clamp(0%, (var(--credit-step) - 0.5) * 200%, 100%)
+    color-mix(in oklch, var(--dani-credit-basic), var(--dani-credit-plus) clamp(0%, var(--credit-step) * 200%, 100%)),
+    var(--dani-credit-max) clamp(0%, (var(--credit-step) - 0.5) * 200%, 100%)
   );
 }
 
@@ -588,11 +582,11 @@ svg.credit-target-logo {
   position: relative;
   isolation: isolate;
   aspect-ratio: 1.6;
-  border-radius: var(--openbot-radius-xl);
+  border-radius: var(--dani-radius-xl);
   color: var(--credit-light);
   transition:
-    translate var(--openbot-duration-normal) var(--openbot-ease-out),
-    --credit-glow var(--openbot-duration-normal) var(--openbot-ease-out);
+    translate var(--dani-duration-normal) var(--dani-ease-out),
+    --credit-glow var(--dani-duration-normal) var(--dani-ease-out);
 }
 
 .credit-pack-card::before,
@@ -609,8 +603,8 @@ svg.credit-target-logo {
   opacity: var(--credit-glow);
   box-shadow:
     0 0 6px 1px oklch(from var(--credit-tier) calc(l + 0.1) calc(c * 1.2) h),
-    0 0 22px 4px color-mix(in oklab, var(--credit-tier) 70%, var(--openbot-transparent)),
-    0 8px 64px 12px color-mix(in oklab, var(--credit-tier) 32%, var(--openbot-transparent));
+    0 0 22px 4px color-mix(in oklab, var(--credit-tier) 70%, var(--dani-transparent)),
+    0 8px 64px 12px color-mix(in oklab, var(--credit-tier) 32%, var(--dani-transparent));
 }
 
 .credit-pack-card::before {
@@ -619,8 +613,8 @@ svg.credit-target-logo {
   background:
     repeating-linear-gradient(
       -55deg,
-      color-mix(in srgb, var(--credit-light) 6%, var(--openbot-transparent)) 0 14px,
-      var(--openbot-transparent) 14px 28px
+      color-mix(in srgb, var(--credit-light) 6%, var(--dani-transparent)) 0 14px,
+      var(--dani-transparent) 14px 28px
     ),
     linear-gradient(
       180deg,
@@ -630,27 +624,27 @@ svg.credit-target-logo {
       oklch(from var(--credit-tier) calc(l - 0.2) calc(c * 0.9) calc(h - 10))
     );
   box-shadow:
-    inset 0 2px 2px color-mix(in srgb, var(--credit-light) 85%, var(--openbot-transparent)),
-    inset 0 6px 10px -2px color-mix(in srgb, var(--credit-light) 40%, var(--openbot-transparent)),
-    inset 2px 0 4px -1px color-mix(in srgb, var(--credit-light) 35%, var(--openbot-transparent)),
-    inset -2px 0 4px -1px color-mix(in srgb, var(--credit-light) 35%, var(--openbot-transparent)),
-    inset 0 -3px 6px color-mix(in srgb, var(--credit-ink) 22%, var(--openbot-transparent));
+    inset 0 2px 2px color-mix(in srgb, var(--credit-light) 85%, var(--dani-transparent)),
+    inset 0 6px 10px -2px color-mix(in srgb, var(--credit-light) 40%, var(--dani-transparent)),
+    inset 2px 0 4px -1px color-mix(in srgb, var(--credit-light) 35%, var(--dani-transparent)),
+    inset -2px 0 4px -1px color-mix(in srgb, var(--credit-light) 35%, var(--dani-transparent)),
+    inset 0 -3px 6px color-mix(in srgb, var(--credit-ink) 22%, var(--dani-transparent));
   filter: blur(1.4px);
 }
 
 .credit-pack:hover .credit-pack-card {
   --credit-glow: 1;
-  translate: 0 calc(var(--openbot-space-1) * -1);
+  translate: 0 calc(var(--dani-space-1) * -1);
 }
 
 .credit-pack-card > .credit-chip {
   position: absolute;
-  top: var(--openbot-space-4);
-  left: var(--openbot-space-4);
-  border-color: color-mix(in srgb, var(--credit-light) 45%, var(--openbot-transparent));
+  top: var(--dani-space-4);
+  left: var(--dani-space-4);
+  border-color: color-mix(in srgb, var(--credit-light) 45%, var(--dani-transparent));
   background: oklch(from var(--credit-tier) calc(l - 0.34) calc(c * 0.8) h / 0.6);
   color: var(--credit-light);
-  font-weight: var(--openbot-weight-semibold);
+  font-weight: var(--dani-weight-semibold);
 }
 
 .credit-pack-card > .credit-chip .credit-star {
@@ -659,13 +653,13 @@ svg.credit-target-logo {
 
 .credit-pack-sticker {
   position: absolute;
-  top: var(--openbot-space-3);
-  right: calc(var(--openbot-space-4) + 2px);
+  top: var(--dani-space-3);
+  right: calc(var(--dani-space-4) + 2px);
   overflow: visible;
 }
 
 .credit-pack-sticker text {
-  font-weight: var(--openbot-weight-bold);
+  font-weight: var(--dani-weight-bold);
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.045em;
   text-anchor: end;
@@ -676,11 +670,11 @@ svg.credit-target-logo {
 }
 
 .credit-pack-sticker-number {
-  font-size: var(--openbot-text-3xl);
+  font-size: var(--dani-text-3xl);
 }
 
 .credit-pack-sticker-unit {
-  font-size: var(--openbot-text-md);
+  font-size: var(--dani-text-md);
   letter-spacing: -0.01em;
   text-transform: uppercase;
 }
@@ -741,7 +735,7 @@ svg.credit-target-logo {
 
 .credit-emblem-rim {
   fill: none;
-  stroke: color-mix(in srgb, var(--credit-light) 75%, var(--openbot-transparent));
+  stroke: color-mix(in srgb, var(--credit-light) 75%, var(--dani-transparent));
   stroke-width: 0.5;
 }
 
@@ -751,8 +745,8 @@ svg.credit-target-logo {
   transform-box: fill-box;
   transform-origin: center;
   transition:
-    scale var(--openbot-duration-normal) var(--openbot-ease-out),
-    rotate var(--openbot-duration-normal) var(--openbot-ease-out);
+    scale var(--dani-duration-normal) var(--dani-ease-out),
+    rotate var(--dani-duration-normal) var(--dani-ease-out);
 }
 
 .credit-emblem-spark[data-small] {
@@ -766,16 +760,16 @@ svg.credit-target-logo {
 
 .credit-pack-panel {
   position: absolute;
-  right: var(--openbot-space-3);
-  bottom: var(--openbot-space-3);
-  left: var(--openbot-space-3);
+  right: var(--dani-space-3);
+  bottom: var(--dani-space-3);
+  left: var(--dani-space-3);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--openbot-space-2);
+  gap: var(--dani-space-2);
   min-height: 52px;
-  padding-inline: var(--openbot-space-4) var(--openbot-space-3);
-  border-radius: var(--openbot-radius-lg);
+  padding-inline: var(--dani-space-4) var(--dani-space-3);
+  border-radius: var(--dani-radius-lg);
   background: oklch(from var(--credit-tier) calc(l - 0.34) calc(c * 0.8) h / 0.42);
   backdrop-filter: blur(8px);
 }
@@ -785,9 +779,9 @@ svg.credit-target-logo {
 }
 
 .credit-pack-panel .credit-price-was {
-  color: color-mix(in srgb, var(--credit-light) 68%, var(--openbot-transparent));
-  font-size: var(--openbot-text-lg);
-  line-height: var(--openbot-leading-lg);
+  color: color-mix(in srgb, var(--credit-light) 68%, var(--dani-transparent));
+  font-size: var(--dani-text-lg);
+  line-height: var(--dani-leading-lg);
 }
 
 .credit-pack-panel .credit-chip-save {
@@ -800,38 +794,38 @@ svg.credit-target-logo {
   position: absolute;
   top: 0;
   left: 50%;
-  padding: 2px var(--openbot-space-3);
-  border-radius: var(--openbot-radius-pill);
+  padding: 2px var(--dani-space-3);
+  border-radius: var(--dani-radius-pill);
   background: var(--credit-light);
   color: var(--credit-ink);
-  font-size: var(--openbot-text-sm);
-  font-weight: var(--openbot-weight-bold);
+  font-size: var(--dani-text-sm);
+  font-weight: var(--dani-weight-bold);
   letter-spacing: 0.08em;
-  line-height: var(--openbot-leading-sm);
+  line-height: var(--dani-leading-sm);
   text-transform: uppercase;
   white-space: nowrap;
   translate: -50% -50%;
-  animation: credit-pop var(--openbot-duration-overlay) var(--openbot-ease-out) backwards;
-  animation-delay: calc(var(--credit-order) * var(--credit-stagger) + var(--openbot-duration-overlay));
+  animation: credit-pop var(--dani-duration-overlay) var(--dani-ease-out) backwards;
+  animation-delay: calc(var(--credit-order) * var(--credit-stagger) + var(--dani-duration-overlay));
 }
 
 .credit-pack-body {
   display: grid;
   justify-items: start;
-  gap: var(--openbot-space-3);
-  padding-inline: var(--openbot-space-1);
+  gap: var(--dani-space-3);
+  padding-inline: var(--dani-space-1);
 }
 
 .credit-pack-body .credit-facts {
-  gap: var(--openbot-space-1-5);
-  font-size: var(--openbot-text-sm);
+  gap: var(--dani-space-1-5);
+  font-size: var(--dani-text-sm);
 }
 
 .credit-page .credit-pack-pay {
   width: 100%;
   min-width: 0;
   height: 44px;
-  margin-block-start: var(--openbot-space-1);
+  margin-block-start: var(--dani-space-1);
 }
 
 .credit-page .credit-pack-pay::after {
@@ -841,46 +835,46 @@ svg.credit-target-logo {
 }
 
 .credit-pack:hover .hosted-pricing-pill-secondary:not(:disabled) {
-  border-color: color-mix(in srgb, var(--credit-tier) 55%, var(--openbot-transparent));
-  background: color-mix(in srgb, var(--credit-tier) 14%, var(--openbot-transparent));
+  border-color: color-mix(in srgb, var(--credit-tier) 55%, var(--dani-transparent));
+  background: color-mix(in srgb, var(--credit-tier) 14%, var(--dani-transparent));
 }
 
 .credit-header-actions {
   display: flex;
   align-items: center;
-  gap: var(--openbot-space-1);
+  gap: var(--dani-space-1);
 }
 
 .credit-header-actions .ui-button,
 .credit-header-actions .hosted-currency .ui-select-trigger,
 .credit-corner-select {
   display: inline-flex;
-  height: var(--openbot-control-sm);
+  height: var(--dani-control-sm);
   flex: none;
   align-items: center;
-  gap: var(--openbot-space-1-5);
+  gap: var(--dani-space-1-5);
   border: 0;
-  border-radius: var(--openbot-radius-md);
+  border-radius: var(--dani-radius-md);
   outline: 0;
-  background: var(--openbot-transparent);
+  background: var(--dani-transparent);
   box-shadow: none;
-  padding-inline: var(--openbot-space-2);
-  color: var(--openbot-text-secondary);
-  font-family: var(--openbot-font-sans);
-  font-size: var(--openbot-text-sm);
-  font-weight: var(--openbot-weight-medium);
+  padding-inline: var(--dani-space-2);
+  color: var(--dani-text-secondary);
+  font-family: var(--dani-font-sans);
+  font-size: var(--dani-text-sm);
+  font-weight: var(--dani-weight-medium);
 }
 
 .credit-header-icon {
-  color: var(--openbot-text-muted);
+  color: var(--dani-text-muted);
 }
 
 .credit-header-actions .hosted-currency .ui-select-trigger-icon,
 .credit-corner-chevron {
-  width: var(--openbot-icon-sm);
-  height: var(--openbot-icon-sm);
+  width: var(--dani-icon-sm);
+  height: var(--dani-icon-sm);
   flex: none;
-  color: var(--openbot-text-muted);
+  color: var(--dani-text-muted);
 }
 
 .credit-header-actions .hosted-currency {
@@ -890,12 +884,12 @@ svg.credit-target-logo {
 
 .credit-header-actions .hosted-currency .ui-select-trigger {
   width: auto;
-  padding-inline-end: var(--openbot-space-1-5);
+  padding-inline-end: var(--dani-space-1-5);
 }
 
 .credit-header-actions .hosted-currency-locked {
-  height: var(--openbot-control-sm);
-  padding-inline: var(--openbot-space-2);
+  height: var(--dani-control-sm);
+  padding-inline: var(--dani-space-2);
 }
 
 .credit-header-actions .ui-button[aria-expanded="true"],
@@ -904,42 +898,42 @@ svg.credit-target-logo {
 .credit-header-actions .ui-button:focus-visible,
 .credit-header-actions .hosted-currency .ui-select-trigger:focus-visible,
 .credit-corner-select:focus-visible {
-  background: var(--openbot-bg-control-hover);
-  color: var(--openbot-text-primary);
+  background: var(--dani-bg-control-hover);
+  color: var(--dani-text-primary);
 }
 
 .credit-header-actions .ui-button:focus-visible,
 .credit-header-actions .hosted-currency .ui-select-trigger:focus-visible,
 .credit-corner-select:focus-visible {
-  box-shadow: var(--openbot-focus-ring);
+  box-shadow: var(--dani-focus-ring);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .credit-header-actions .ui-button:hover:not(:disabled),
   .credit-header-actions .hosted-currency .ui-select-trigger:hover:not([data-disabled]),
   .credit-corner-select:hover {
-    background: var(--openbot-bg-control-hover);
-    color: var(--openbot-text-primary);
+    background: var(--dani-bg-control-hover);
+    color: var(--dani-text-primary);
   }
 }
 
 .credit-corner {
   display: flex;
   align-items: center;
-  gap: var(--openbot-space-1);
-  padding-inline-start: var(--openbot-space-2);
+  gap: var(--dani-space-1);
+  padding-inline-start: var(--dani-space-2);
 }
 
 .credit-corner-for {
-  color: var(--openbot-text-muted);
-  font-size: var(--openbot-text-sm);
+  color: var(--dani-text-muted);
+  font-size: var(--dani-text-sm);
 }
 
 .credit-corner-select {
   min-width: 0;
   max-width: 320px;
-  padding-inline: var(--openbot-space-1) var(--openbot-space-1-5);
-  color: var(--openbot-text-primary);
+  padding-inline: var(--dani-space-1) var(--dani-space-1-5);
+  color: var(--dani-text-primary);
   cursor: pointer;
 }
 
@@ -952,35 +946,35 @@ svg.credit-target-logo {
 .credit-corner-value {
   display: flex;
   align-items: center;
-  gap: var(--openbot-space-2);
+  gap: var(--dani-space-2);
   min-width: 0;
 }
 
 .credit-corner-name {
   min-width: 0;
   overflow: hidden;
-  font-size: var(--openbot-text-sm);
-  font-weight: var(--openbot-weight-medium);
+  font-size: var(--dani-text-sm);
+  font-weight: var(--dani-weight-medium);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .credit-corner-balance {
-  padding: 1px var(--openbot-space-2);
-  border-radius: var(--openbot-radius-pill);
-  background: var(--openbot-bg-control-active);
-  color: var(--openbot-text-secondary);
-  font-size: var(--openbot-text-sm);
-  font-weight: var(--openbot-weight-medium);
+  padding: 1px var(--dani-space-2);
+  border-radius: var(--dani-radius-pill);
+  background: var(--dani-bg-control-active);
+  color: var(--dani-text-secondary);
+  font-size: var(--dani-text-sm);
+  font-weight: var(--dani-weight-medium);
 }
 
 .credit-picker-menu.search-picker-menu.ui-action-menu {
   width: 340px;
-  max-width: calc(100vw - var(--openbot-space-4));
+  max-width: calc(100vw - var(--dani-space-4));
 }
 
 .credit-picker-menu .search-picker-option[aria-selected="true"] {
-  box-shadow: inset 0 0 0 1px var(--openbot-border-strong);
+  box-shadow: inset 0 0 0 1px var(--dani-border-strong);
 }
 
 .search-picker-option .credit-picker-logo {
@@ -992,14 +986,14 @@ svg.credit-target-logo {
 .credit-picker-role {
   flex: none;
   margin-inline-start: auto;
-  color: var(--openbot-text-muted);
-  font-size: var(--openbot-text-sm);
+  color: var(--dani-text-muted);
+  font-size: var(--dani-text-sm);
 }
 
 .credit-picker-balance {
   flex: none;
-  color: var(--openbot-text-secondary);
-  font-size: var(--openbot-text-sm);
+  color: var(--dani-text-secondary);
+  font-size: var(--dani-text-sm);
   font-variant-numeric: tabular-nums;
 }
 
@@ -1009,8 +1003,8 @@ svg.credit-target-logo {
 }
 
 .credits-section-balance {
-  color: var(--openbot-text-primary);
-  font-weight: var(--openbot-weight-semibold);
+  color: var(--dani-text-primary);
+  font-weight: var(--dani-weight-semibold);
 }
 
 .credit-move-modal {
@@ -1021,20 +1015,20 @@ svg.credit-target-logo {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--openbot-space-2);
+  gap: var(--dani-space-2);
 }
 
 .credit-move-form {
   display: grid;
-  gap: var(--openbot-space-4);
+  gap: var(--dani-space-4);
 }
 
 .credit-move-amount {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: var(--openbot-space-2);
-  padding-block-start: var(--openbot-space-4);
+  gap: var(--dani-space-2);
+  padding-block-start: var(--dani-space-4);
 }
 
 .credit-move-amount-icon {
@@ -1050,27 +1044,27 @@ svg.credit-target-logo {
   height: auto;
   padding: 0;
   border: 0;
-  background: var(--openbot-transparent);
+  background: var(--dani-transparent);
   box-shadow: none;
   field-sizing: content;
-  font-size: var(--openbot-text-display);
-  font-weight: var(--openbot-weight-semibold);
+  font-size: var(--dani-text-display);
+  font-weight: var(--dani-weight-semibold);
   font-variant-numeric: tabular-nums;
   text-align: center;
-  transition: color var(--openbot-duration-hover) ease;
+  transition: color var(--dani-duration-hover) ease;
 }
 
 .credit-move-amount[data-invalid] {
-  animation: credit-shake calc(var(--openbot-duration-normal) * 2) var(--openbot-ease-out);
+  animation: credit-shake calc(var(--dani-duration-normal) * 2) var(--dani-ease-out);
 }
 
 .credit-move-amount[data-invalid] .credit-move-input {
-  color: var(--openbot-danger);
+  color: var(--dani-danger);
 }
 
 .credit-move-max {
   justify-self: center;
-  color: var(--openbot-text-muted);
+  color: var(--dani-text-muted);
   font-variant-numeric: tabular-nums;
 }
 
@@ -1078,8 +1072,8 @@ svg.credit-target-logo {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
-  gap: var(--openbot-space-2);
-  padding-block-end: var(--openbot-space-2);
+  gap: var(--dani-space-2);
+  padding-block-end: var(--dani-space-2);
 }
 
 .credit-move-chip {
@@ -1087,13 +1081,13 @@ svg.credit-target-logo {
   min-width: 0;
   align-items: center;
   justify-content: center;
-  gap: var(--openbot-space-2);
-  padding: var(--openbot-space-2) var(--openbot-space-3);
-  border: 1px solid var(--openbot-border-grouped);
-  border-radius: var(--openbot-radius-pill);
-  background: var(--openbot-bg-grouped);
-  color: var(--openbot-text-primary);
-  font-weight: var(--openbot-weight-medium);
+  gap: var(--dani-space-2);
+  padding: var(--dani-space-2) var(--dani-space-3);
+  border: 1px solid var(--dani-border-grouped);
+  border-radius: var(--dani-radius-pill);
+  background: var(--dani-bg-grouped);
+  color: var(--dani-text-primary);
+  font-weight: var(--dani-weight-medium);
 }
 
 .credit-move-chip-icon {
@@ -1114,21 +1108,21 @@ svg.credit-target-logo {
 }
 
 .credit-move-swap {
-  border-radius: var(--openbot-radius-pill);
-  color: var(--openbot-text-muted);
+  border-radius: var(--dani-radius-pill);
+  color: var(--dani-text-muted);
 }
 
 .credit-move-swap svg {
   rotate: calc(var(--credit-swap-turns, 0) * 180deg);
-  transition: rotate var(--openbot-duration-overlay) var(--openbot-ease-out);
+  transition: rotate var(--dani-duration-overlay) var(--dani-ease-out);
 }
 
 .credit-move-route[data-swapped] > .credit-move-chip:first-child {
-  animation: credit-from-end var(--openbot-duration-overlay) var(--openbot-ease-out);
+  animation: credit-from-end var(--dani-duration-overlay) var(--dani-ease-out);
 }
 
 .credit-move-route[data-swapped] > .credit-move-chip:last-child {
-  animation: credit-from-start var(--openbot-duration-overlay) var(--openbot-ease-out);
+  animation: credit-from-start var(--dani-duration-overlay) var(--dani-ease-out);
 }
 
 .credit-move-submit {
@@ -1136,37 +1130,37 @@ svg.credit-target-logo {
 }
 
 .hosted-upsell-modal.credit-confirm-modal {
-  --credit-stagger: calc(var(--openbot-duration-fast) / 3);
+  --credit-stagger: calc(var(--dani-duration-fast) / 3);
   position: relative;
-  gap: var(--openbot-space-6);
-  padding-block-start: var(--openbot-space-8);
+  gap: var(--dani-space-6);
+  padding-block-start: var(--dani-space-8);
 }
 
 .credit-confirm-modal .hosted-upsell-modal-title {
-  font-size: var(--openbot-text-2xl);
-  line-height: var(--openbot-leading-2xl);
+  font-size: var(--dani-text-2xl);
+  line-height: var(--dani-leading-2xl);
 }
 
 .credit-confirm-close {
   position: absolute;
-  inset: var(--openbot-space-3) var(--openbot-space-3) auto auto;
+  inset: var(--dani-space-3) var(--dani-space-3) auto auto;
 }
 
 .credit-confirm-hero {
   display: grid;
   justify-items: center;
-  gap: var(--openbot-space-3);
+  gap: var(--dani-space-3);
   text-align: center;
 }
 
 .credit-confirm-badge {
-  --credit-light: var(--openbot-credit-card-light);
-  --credit-ink: var(--openbot-credit-card-ink);
+  --credit-light: var(--dani-credit-card-light);
+  --credit-ink: var(--dani-credit-card-ink);
   display: grid;
   place-items: center;
   width: 72px;
   height: 72px;
-  border-radius: var(--openbot-radius-xl);
+  border-radius: var(--dani-radius-xl);
   background: linear-gradient(
     180deg,
     oklch(from var(--credit-tier) calc(l + 0.12) calc(c * 1.1) calc(h + 14)),
@@ -1174,10 +1168,10 @@ svg.credit-target-logo {
     oklch(from var(--credit-tier) calc(l - 0.14) c calc(h - 8))
   );
   box-shadow:
-    inset 0 2px 2px color-mix(in srgb, var(--credit-light) 70%, var(--openbot-transparent)),
-    inset 0 -3px 6px color-mix(in srgb, var(--credit-ink) 22%, var(--openbot-transparent)),
-    0 0 28px 2px color-mix(in oklab, var(--credit-tier) 40%, var(--openbot-transparent));
-  animation: credit-pop var(--openbot-duration-overlay) var(--openbot-ease-out) var(--openbot-duration-fast) backwards;
+    inset 0 2px 2px color-mix(in srgb, var(--credit-light) 70%, var(--dani-transparent)),
+    inset 0 -3px 6px color-mix(in srgb, var(--credit-ink) 22%, var(--dani-transparent)),
+    0 0 28px 2px color-mix(in oklab, var(--credit-tier) 40%, var(--dani-transparent));
+  animation: credit-pop var(--dani-duration-overlay) var(--dani-ease-out) var(--dani-duration-fast) backwards;
 }
 
 .credit-confirm-icon {
@@ -1189,21 +1183,21 @@ svg.credit-target-logo {
 .credit-confirm-summary {
   display: grid;
   margin: 0;
-  border: 1px solid var(--openbot-border-grouped);
-  border-radius: var(--openbot-radius-lg);
-  background: var(--openbot-bg-grouped);
+  border: 1px solid var(--dani-border-grouped);
+  border-radius: var(--dani-radius-lg);
+  background: var(--dani-bg-grouped);
 }
 
 .credit-confirm-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--openbot-space-3);
+  gap: var(--dani-space-3);
   min-height: 48px;
-  padding-block: var(--openbot-space-2);
-  padding-inline: var(--openbot-space-4);
+  padding-block: var(--dani-space-2);
+  padding-inline: var(--dani-space-4);
   font-variant-numeric: tabular-nums;
-  animation: credit-rise var(--openbot-duration-overlay) var(--openbot-ease-out) backwards;
+  animation: credit-rise var(--dani-duration-overlay) var(--dani-ease-out) backwards;
 }
 
 .credit-confirm-row:nth-child(2) {
@@ -1219,31 +1213,31 @@ svg.credit-target-logo {
 }
 
 .credit-confirm-row + .credit-confirm-row {
-  border-top: 1px solid var(--openbot-border-grouped);
+  border-top: 1px solid var(--dani-border-grouped);
 }
 
 .credit-confirm-row dt {
   display: inline-flex;
   align-items: center;
-  gap: var(--openbot-space-2);
-  color: var(--openbot-text-secondary);
+  gap: var(--dani-space-2);
+  color: var(--dani-text-secondary);
 }
 
 .credit-confirm-row dd {
   min-width: 0;
   margin: 0;
-  color: var(--openbot-text-primary);
+  color: var(--dani-text-primary);
 }
 
 .credit-confirm-discount dd {
   color: var(--credit-tier);
-  font-weight: var(--openbot-weight-medium);
+  font-weight: var(--dani-weight-medium);
 }
 
 .credit-confirm-target {
   display: inline-flex;
   align-items: center;
-  gap: var(--openbot-space-2);
+  gap: var(--dani-space-2);
 }
 
 .credit-confirm-target .credit-target-logo {
@@ -1265,9 +1259,9 @@ svg.credit-target-logo {
 
 .credit-confirm-total dt,
 .credit-confirm-total dd {
-  color: var(--openbot-text-primary);
-  font-size: var(--openbot-text-lg);
-  font-weight: var(--openbot-weight-semibold);
+  color: var(--dani-text-primary);
+  font-size: var(--dani-text-lg);
+  font-weight: var(--dani-weight-semibold);
 }
 
 .credit-confirm-pay {
@@ -1287,9 +1281,9 @@ svg.credit-target-logo {
   width: 32px;
   height: 32px;
   flex: none;
-  border-radius: var(--openbot-radius-md);
-  background: var(--openbot-bg-control);
-  color: var(--openbot-text-primary);
+  border-radius: var(--dani-radius-md);
+  background: var(--dani-bg-control);
+  color: var(--dani-text-primary);
 }
 
 .credit-activity-icon svg,
@@ -1301,42 +1295,42 @@ svg.credit-target-logo {
 .credit-activity-title {
   display: inline-flex;
   align-items: center;
-  gap: var(--openbot-space-2);
+  gap: var(--dani-space-2);
   min-width: 0;
 }
 
 .credit-activity-amount {
   font-variant-numeric: tabular-nums;
   font-weight: 600;
-  color: var(--openbot-text-primary);
+  color: var(--dani-text-primary);
   white-space: nowrap;
 }
 
 .credit-activity-amount[data-positive] {
-  color: var(--openbot-success-text);
+  color: var(--dani-success-text);
 }
 
 .credit-activity-amount[data-pending] {
-  color: var(--openbot-text-dim);
+  color: var(--dani-text-dim);
 }
 
 .credit-activity-more {
   justify-self: center;
-  margin-block-start: var(--openbot-space-2);
+  margin-block-start: var(--dani-space-2);
 }
 
 .credit-redeem-confetti .ui-confetti {
-  z-index: calc(var(--openbot-layer-dialog-host) + 1);
+  z-index: calc(var(--dani-layer-dialog-host) + 1);
 }
 
 .hosted-upsell-modal.credit-redeem-modal {
   position: relative;
   width: min(460px, 100%);
-  gap: var(--openbot-space-4);
+  gap: var(--dani-space-4);
   overflow: hidden;
   background:
     radial-gradient(120% 70% at 50% 0%, color-mix(in srgb, var(--credit-tier) 16%, transparent), transparent 70%),
-    var(--openbot-bg-sidebar);
+    var(--dani-bg-sidebar);
 }
 
 .credit-redeem-anchor {
@@ -1358,31 +1352,31 @@ svg.credit-target-logo {
 .credit-redeem-won {
   display: grid;
   justify-items: center;
-  gap: var(--openbot-space-4);
+  gap: var(--dani-space-4);
 }
 
 .credit-redeem-won {
-  gap: var(--openbot-space-3);
-  animation: credit-rise var(--openbot-duration-dialog) var(--openbot-ease-out) both;
+  gap: var(--dani-space-3);
+  animation: credit-rise var(--dani-duration-dialog) var(--dani-ease-out) both;
 }
 
 .credit-redeem-won .credit-move-submit {
-  margin-top: var(--openbot-space-2);
+  margin-top: var(--dani-space-2);
 }
 
 .credit-redeem-field {
   display: grid;
-  gap: var(--openbot-space-1-5);
+  gap: var(--dani-space-1-5);
   width: 100%;
 }
 
 .credit-redeem-modal[data-status="error"] .credit-redeem-field {
-  animation: credit-shake 0.4s var(--openbot-ease-in-out);
+  animation: credit-shake 0.4s var(--dani-ease-in-out);
 }
 
 .credit-redeem-input {
-  font-family: var(--openbot-font-mono);
-  font-size: var(--openbot-text-lg);
+  font-family: var(--dani-font-mono);
+  font-size: var(--dani-text-lg);
   letter-spacing: 0.12em;
   text-align: center;
   text-transform: uppercase;
@@ -1390,8 +1384,8 @@ svg.credit-target-logo {
 
 .credit-redeem-error {
   margin: 0;
-  color: var(--openbot-danger);
-  font-size: var(--openbot-text-sm);
+  color: var(--dani-danger);
+  font-size: var(--dani-text-sm);
   text-align: center;
 }
 
@@ -1412,7 +1406,7 @@ svg.credit-target-logo {
 .credit-redeem-rays {
   position: absolute;
   inset: -40%;
-  border-radius: var(--openbot-radius-pill);
+  border-radius: var(--dani-radius-pill);
   background:
     radial-gradient(closest-side, color-mix(in srgb, var(--credit-tier) 55%, transparent), transparent 70%),
     repeating-conic-gradient(
@@ -1420,7 +1414,7 @@ svg.credit-target-logo {
       color-mix(in srgb, var(--credit-tier) 28%, transparent) 0deg 8deg,
       transparent 8deg 22deg
     );
-  mask-image: radial-gradient(closest-side, var(--openbot-text-primary) 40%, var(--openbot-transparent) 100%);
+  mask-image: radial-gradient(closest-side, var(--dani-text-primary) 40%, var(--dani-transparent) 100%);
   animation: credit-redeem-spin 14s linear infinite;
   pointer-events: none;
 }
@@ -1434,24 +1428,24 @@ svg.credit-target-logo {
   position: relative;
   width: 64%;
   height: 64%;
-  background: linear-gradient(145deg, var(--openbot-credit-star), var(--credit-tier));
-  animation: credit-redeem-burst var(--openbot-duration-dialog) var(--openbot-ease-out) both;
+  background: linear-gradient(145deg, var(--dani-credit-star), var(--credit-tier));
+  animation: credit-redeem-burst var(--dani-duration-dialog) var(--dani-ease-out) both;
 }
 
 .credit-redeem-amount {
   display: flex;
   align-items: baseline;
   justify-content: center;
-  gap: var(--openbot-space-2);
+  gap: var(--dani-space-2);
   margin: 0;
-  font-size: var(--openbot-text-display);
-  font-weight: var(--openbot-weight-semibold);
+  font-size: var(--dani-text-display);
+  font-weight: var(--dani-weight-semibold);
 }
 
 .credit-redeem-count {
-  background: linear-gradient(180deg, var(--openbot-text-primary) 35%, var(--credit-tier));
+  background: linear-gradient(180deg, var(--dani-text-primary) 35%, var(--credit-tier));
   background-clip: text;
-  color: var(--openbot-transparent);
+  color: var(--dani-transparent);
   font-variant-numeric: tabular-nums;
 }
 

@@ -3,9 +3,9 @@ import { createHash } from "node:crypto";
 import { chmod, copyFile, mkdir, readdir, readFile, realpath, stat, writeFile } from "node:fs/promises";
 import { basename, isAbsolute, join, relative, resolve } from "node:path";
 import { promisify } from "node:util";
-import type { AcpRegistryDistribution } from "@openbot/contracts/ipc";
-import { isDynamicRecord, isString } from "@openbot/contracts/runtime-values";
-import { sourceText } from "@openbot/i18n/source";
+import type { AcpRegistryDistribution } from "@dani-dex/contracts/ipc";
+import { isDynamicRecord, isString } from "@dani-dex/contracts/runtime-values";
+import { sourceText } from "@dani-dex/i18n/source";
 import { Effect } from "effect";
 import { checkAcpAgent } from "../../backend/providers/acp/acp-agent-check";
 import {

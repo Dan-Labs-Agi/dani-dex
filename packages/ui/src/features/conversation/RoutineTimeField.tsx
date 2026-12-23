@@ -1,5 +1,5 @@
-import type { AppTextKey } from "@openbot/i18n";
-import { Input, Popover, RadioGroup } from "@openbot/ui";
+import type { AppTextKey } from "@dani-dex/i18n";
+import { Input, Popover, RadioGroup } from "@dani-dex/ui";
 import { createSignal, For, Show } from "solid-js";
 import { useText } from "../../text";
 import { createStableChipAnchor } from "./routine-popover-anchor";

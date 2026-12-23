@@ -1,7 +1,7 @@
-import type { ConversationNearPayment, NearPaymentState } from "@openbot/contracts/ipc";
-import type { UiBlockStatus } from "@openbot/contracts/ui-blocks";
-import type { AppMessages } from "@openbot/i18n";
-import { buttonVariants, CircleAlert, ExternalLink, LabelTooltip, LabelTooltipTrigger } from "@openbot/ui";
+import type { ConversationNearPayment, NearPaymentState } from "@dani-dex/contracts/ipc";
+import type { UiBlockStatus } from "@dani-dex/contracts/ui-blocks";
+import type { AppMessages } from "@dani-dex/i18n";
+import { buttonVariants, CircleAlert, ExternalLink, LabelTooltip, LabelTooltipTrigger } from "@dani-dex/ui";
 import { createEffect, createSignal, Show } from "solid-js";
 import { useText } from "../../text";
 import { UiBlockCard } from "../conversation/ui-blocks/UiBlockCard";

@@ -1,10 +1,10 @@
 import { type ChildProcess, type ChildProcessWithoutNullStreams, spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { EventEmitter } from "node:events";
-import { agentProviderName } from "@openbot/contracts/ipc";
-import { type DynamicRecord, isNumber, isString } from "@openbot/contracts/runtime-values";
-import { sourceText } from "@openbot/i18n/source";
-import { createOpenBotLogger } from "@openbot/logging";
+import { agentProviderName } from "@dani-dex/contracts/ipc";
+import { type DynamicRecord, isNumber, isString } from "@dani-dex/contracts/runtime-values";
+import { sourceText } from "@dani-dex/i18n/source";
+import { createDaniDexLogger } from "@dani-dex/logging";
 import { Effect, Fiber, Result, Schema } from "effect";
 import { isTurnContextBlock } from "../agent/instructions/developer-instructions";
 import { LOG_TIMESTAMP_PREFIX } from "../agent/providers/provider-diagnostics";
@@ -71,7 +71,7 @@ const CODEX_TOOL_STALL_MS = 60 * 60_000;
 const CODEX_STALL_CHECK_MS = 60_000;
 const OUTPUT_ITEM_TYPES: ReadonlySet<unknown> = new Set(["agentMessage", "reasoning", "userMessage", "plan"]);
 
-const logger = createOpenBotLogger("codex-app-server");
+const logger = createDaniDexLogger("codex-app-server");
 
 interface SteerInFlight {
   readonly threadId: string;
@@ -516,7 +516,7 @@ export class CodexAppServerClient extends EventEmitter<ClientEvents> {
     steer.accepted = true;
     if (steer.turnEnd !== "unread") return;
     this.emit("notification", {
-      method: "openbot/unread-steers",
+      method: "dani-dex/unread-steers",
       params: { threadId: steer.threadId, turnId: steer.turnId, unreadSteers: [steer.deliveryId] },
     });
   }

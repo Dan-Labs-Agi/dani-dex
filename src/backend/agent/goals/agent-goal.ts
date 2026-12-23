@@ -1,8 +1,8 @@
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
-import { isDynamicRecord } from "@openbot/contracts/runtime-values";
+import { isDynamicRecord } from "@dani-dex/contracts/runtime-values";
 
-export { parseGoalCommand } from "@openbot/contracts/agent-goal-command";
+export { parseGoalCommand } from "@dani-dex/contracts/agent-goal-command";
 
 /** A standing goal the person set with /goal. It stays until they clear it. */
 export interface AgentGoal {

@@ -22,19 +22,19 @@ import {
   type Routine,
   type SidebarPinsSnapshot,
   type WorkflowSummary,
-} from "@openbot/contracts/ipc";
-import { isDynamicRecord, isString } from "@openbot/contracts/runtime-values";
-import { TEAM_API_ROUTES } from "@openbot/contracts/team-api-routes";
+} from "@dani-dex/contracts/ipc";
+import { isDynamicRecord, isString } from "@dani-dex/contracts/runtime-values";
+import { TEAM_API_ROUTES } from "@dani-dex/contracts/team-api-routes";
 import {
   TEAM_APP_VERSION_HEADER,
   TEAM_CAPABILITIES_HEADER,
   TEAM_PROTOCOL_V9,
   TEAM_PROTOCOL_VERSION_HEADER,
   teamCapabilitiesForProtocol,
-} from "@openbot/contracts/team-protocol";
-import { CHANNEL_ROUTES } from "@openbot/contracts/team-protocol/channels-v1";
-import { MESSAGE_DELETE_ROUTES } from "@openbot/contracts/team-protocol/message-delete-v1";
-import { SIDEBAR_PINS_ROUTES } from "@openbot/contracts/team-protocol/sidebar-pins-v1";
+} from "@dani-dex/contracts/team-protocol";
+import { CHANNEL_ROUTES } from "@dani-dex/contracts/team-protocol/channels-v1";
+import { MESSAGE_DELETE_ROUTES } from "@dani-dex/contracts/team-protocol/message-delete-v1";
+import { SIDEBAR_PINS_ROUTES } from "@dani-dex/contracts/team-protocol/sidebar-pins-v1";
 import {
   AGENTS_SYNC_COLLECTION,
   CHANNELS_SYNC_COLLECTION,
@@ -42,23 +42,23 @@ import {
   ROUTINES_SYNC_COLLECTION,
   SIDEBAR_PINS_SYNC_COLLECTION,
   WORKFLOWS_SYNC_COLLECTION,
-} from "@openbot/contracts/team-protocol/sync-collections";
+} from "@dani-dex/contracts/team-protocol/sync-collections";
 import {
   AGENT_MESSAGES_SYNC_LOG,
   CHANNEL_MESSAGES_SYNC_LOG,
   CHANNEL_PAGE_META_SYNC_COLLECTION,
   CONVERSATION_PAGE_META_SYNC_COLLECTION,
-} from "@openbot/contracts/team-protocol/sync-logs";
-import { SYNC_CAPABILITY, type SyncServerMessage, syncName } from "@openbot/contracts/team-protocol/sync-v1";
-import { WORKFLOWS_ROUTES } from "@openbot/contracts/team-protocol/workflows-v1";
-import { createFormat, translateFor } from "@openbot/i18n";
-import { decodeRemoteWorkflowList } from "@openbot/team-client/workflow-decoding";
+} from "@dani-dex/contracts/team-protocol/sync-logs";
+import { SYNC_CAPABILITY, type SyncServerMessage, syncName } from "@dani-dex/contracts/team-protocol/sync-v1";
+import { WORKFLOWS_ROUTES } from "@dani-dex/contracts/team-protocol/workflows-v1";
+import { createFormat, translateFor } from "@dani-dex/i18n";
+import { decodeRemoteWorkflowList } from "@dani-dex/team-client/workflow-decoding";
 import { plugin } from "bun";
 import { Effect } from "effect";
 import { AgentService } from "../../../src/backend/agent/agent-service";
 import type { AgentBrowserHost } from "../../../src/backend/agent/turns/turn-lifecycle";
+import { DaniDexDatabase } from "../../../src/backend/dani-dex-database";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
-import { OpenBotDatabase } from "../../../src/backend/openbot-database";
 import { AgentStore } from "../../../src/backend/stores/agent-store";
 import { MailboxStore } from "../../../src/backend/stores/mailbox-store";
 import { SidebarLayoutStore } from "../../../src/backend/stores/sidebar-layout-store";
@@ -78,7 +78,7 @@ import { addRemotePreviewUrls, parseRemoteAvatarUrl } from "../../../src/main/re
 import type { RemoteWorkflowError } from "../../../src/main/remote-service-effects";
 import type { TeamApiBrowser } from "../../../src/main/team-api/dependencies";
 
-const OUT = resolve(import.meta.dirname, "../../../.openbot-build/remote-server-sync-e2e");
+const OUT = resolve(import.meta.dirname, "../../../.dani-build/remote-server-sync-e2e");
 const APP_VERSION = "0.0.0-e2e";
 const STEP_DEADLINE_MS = 30_000;
 const OWNER = { username: "owner-user", password: "owner-password-123" };
@@ -297,7 +297,7 @@ const cipher = {
 };
 const centralAccount = { createTeamAuthTicket: unused, getEmail: () => "e2e@example.invalid" };
 
-const database = new OpenBotDatabase(userData);
+const database = new DaniDexDatabase(userData);
 const agentStore = new AgentStore(userData, join(root, "home"), database);
 const mailbox = new MailboxStore(userData, agentStore.sharedRoot, agentStore.database);
 const sidebar = new SidebarLayoutStore(join(userData, "sidebar-layout.json"));

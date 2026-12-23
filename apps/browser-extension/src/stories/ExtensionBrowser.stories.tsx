@@ -1,4 +1,4 @@
-import type { RemoteTeamHost } from "@openbot/team-client/remote-directory";
+import type { RemoteTeamHost } from "@dani-dex/team-client/remote-directory";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { BrowserAsks } from "../BrowserSharing";
 import { ASKS_KEY, type BrowserAsk } from "../client-browser-messages";

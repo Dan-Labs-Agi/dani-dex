@@ -1,14 +1,14 @@
-import type { AvatarMood } from "@openbot/brand/bloub-avatar-motion";
-import type { AgentTask } from "@openbot/contracts/ipc";
-import type { AppTextKey } from "@openbot/i18n";
-import { taskTone } from "@openbot/team-client/agent-tasks";
-import { buttonVariants } from "@openbot/ui";
-import { SwapLabel } from "@openbot/ui/components/SwapLabel";
-import type { AgentProfile } from "@openbot/ui/data";
-import { AgentAvatar } from "@openbot/ui/features/agents/AgentAvatar";
-import { AgentTaskMark, agentTaskStatus } from "@openbot/ui/features/conversation/AgentTasks";
-import { useText } from "@openbot/ui/text";
-import { prefersReducedMotion } from "@openbot/ui/utils";
+import type { AvatarMood } from "@dani-dex/brand/bloub-avatar-motion";
+import type { AgentTask } from "@dani-dex/contracts/ipc";
+import type { AppTextKey } from "@dani-dex/i18n";
+import { taskTone } from "@dani-dex/team-client/agent-tasks";
+import { buttonVariants } from "@dani-dex/ui";
+import { SwapLabel } from "@dani-dex/ui/components/SwapLabel";
+import type { AgentProfile } from "@dani-dex/ui/data";
+import { AgentAvatar } from "@dani-dex/ui/features/agents/AgentAvatar";
+import { AgentTaskMark, agentTaskStatus } from "@dani-dex/ui/features/conversation/AgentTasks";
+import { useText } from "@dani-dex/ui/text";
+import { prefersReducedMotion } from "@dani-dex/ui/utils";
 import { createMemo, createSignal, For, onSettled } from "solid-js";
 
 interface SampleTask {

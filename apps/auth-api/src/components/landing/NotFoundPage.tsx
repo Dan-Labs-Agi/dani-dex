@@ -1,5 +1,5 @@
-import { AppLogo } from "@openbot/brand";
-import { prefersReducedMotion } from "@openbot/ui/utils";
+import { AppLogo } from "@dani-dex/brand";
+import { prefersReducedMotion } from "@dani-dex/ui/utils";
 import { Link, useLocation } from "@tanstack/solid-router";
 import { createSignal, For, onSettled } from "solid-js";
 import { ButtonLink } from "../ui/button";

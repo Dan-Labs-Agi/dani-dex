@@ -4,7 +4,7 @@ import { articleArtPath } from "../../lib/content-collection";
 import { NEWS_COLLECTION } from "../../lib/news";
 
 const AgentAvatar = lazy(() =>
-  import("@openbot/ui/features/agents/AgentAvatar").then((module) => ({ default: module.AgentAvatar })),
+  import("@dani-dex/ui/features/agents/AgentAvatar").then((module) => ({ default: module.AgentAvatar })),
 );
 
 const ART_SLUGS = new Set([

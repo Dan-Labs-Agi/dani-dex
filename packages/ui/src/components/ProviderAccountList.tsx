@@ -3,8 +3,8 @@ import {
   DEFAULT_PROVIDER_ACCOUNT_ID,
   PROVIDER_ACCOUNT_LABEL_MAX_LENGTH,
   type ProviderAccountState,
-} from "@openbot/contracts/ipc";
-import type { AppTextKey } from "@openbot/i18n";
+} from "@dani-dex/contracts/ipc";
+import type { AppTextKey } from "@dani-dex/i18n";
 import {
   Badge,
   buttonVariants,
@@ -16,7 +16,7 @@ import {
   Smartphone,
   Trash2,
   X,
-} from "@openbot/ui";
+} from "@dani-dex/ui";
 import { createSignal, For, Show, untrack } from "solid-js";
 import { useText } from "../text";
 import {

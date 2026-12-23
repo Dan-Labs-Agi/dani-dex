@@ -1,9 +1,9 @@
-import type { DeleteSharedTableInput, OpenBotDesktopApi, SharedTable } from "@openbot/contracts/ipc";
+import type { DaniDexDesktopApi, DeleteSharedTableInput, SharedTable } from "@dani-dex/contracts/ipc";
 
 interface ConversationPort {
-  dynamicIsland: Pick<OpenBotDesktopApi["dynamicIsland"], "openBrowserTakeover">;
+  dynamicIsland: Pick<DaniDexDesktopApi["dynamicIsland"], "openBrowserTakeover">;
   agent: Pick<
-    OpenBotDesktopApi["agent"],
+    DaniDexDesktopApi["agent"],
     | "addPreviewPage"
     | "readAgentSessionSettings"
     | "listAgentNotificationLevels"
@@ -28,7 +28,7 @@ interface ConversationPort {
     | "withdrawFeedback"
   >;
   browser: Pick<
-    OpenBotDesktopApi["browser"],
+    DaniDexDesktopApi["browser"],
     | "capturePreview"
     | "closeWindow"
     | "finishLocalSignIn"
@@ -40,7 +40,7 @@ interface ConversationPort {
     | "stopLiveView"
   >;
   servers: Pick<
-    OpenBotDesktopApi["servers"],
+    DaniDexDesktopApi["servers"],
     | "listDirectThreads"
     | "markDirectRead"
     | "onDirectMessage"
@@ -49,13 +49,13 @@ interface ConversationPort {
     | "sendDirectMessage"
     | "setDirectTyping"
   >;
-  storage: Pick<OpenBotDesktopApi["storage"], "openLocation">;
-  hostAdmin: Pick<OpenBotDesktopApi["hostAdmin"], "getAgentAccess">;
-  browserDock: Pick<OpenBotDesktopApi["browserDock"], "publishPresentation" | "onAction" | "onShown">;
+  storage: Pick<DaniDexDesktopApi["storage"], "openLocation">;
+  hostAdmin: Pick<DaniDexDesktopApi["hostAdmin"], "getAgentAccess">;
+  browserDock: Pick<DaniDexDesktopApi["browserDock"], "publishPresentation" | "onAction" | "onShown">;
 }
 
 export function conversationPort(): ConversationPort {
-  return window.openbot;
+  return window.daniDex;
 }
 
 export function releaseFilePreviewPage(pageUrl: string | undefined): void {

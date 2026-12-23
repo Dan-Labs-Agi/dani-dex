@@ -1,6 +1,6 @@
-export const OPENBOT_MARKETPLACE_ORIGIN = "https://dani.danlab.dev";
-export const OPENBOT_MARKETPLACE_PATH = "/marketplace";
-export const OPENBOT_MARKETPLACE_HOST = "marketplace";
+export const DANI_DEX_MARKETPLACE_ORIGIN = "https://dani.danlab.dev";
+export const DANI_DEX_MARKETPLACE_PATH = "/marketplace";
+export const DANI_DEX_MARKETPLACE_HOST = "marketplace";
 export const WEB_APP_MARKETPLACE_AGENT_PARAM = "marketplaceAgent";
 export const WEB_APP_MARKETPLACE_SKILL_PARAM = "marketplaceSkill";
 
@@ -36,19 +36,19 @@ function assertListing(link: MarketplaceListingLink): void {
 
 export function marketplaceListingPath(link: MarketplaceListingLink): string {
   assertListing(link);
-  return `${OPENBOT_MARKETPLACE_PATH}/${LISTING_SEGMENTS[link.kind]}/${link.id}`;
+  return `${DANI_DEX_MARKETPLACE_PATH}/${LISTING_SEGMENTS[link.kind]}/${link.id}`;
 }
 
 export function createMarketplaceShareUrl(
   link: MarketplaceListingLink,
-  origin: string = OPENBOT_MARKETPLACE_ORIGIN,
+  origin: string = DANI_DEX_MARKETPLACE_ORIGIN,
 ): string {
   if (!isMarketplaceShareOrigin(origin)) throw new Error("The dani-dex Marketplace link origin is invalid.");
   return `${origin}${marketplaceListingPath(link)}`;
 }
 
 function isMarketplaceShareOrigin(origin: string): boolean {
-  if (origin === OPENBOT_MARKETPLACE_ORIGIN) return true;
+  if (origin === DANI_DEX_MARKETPLACE_ORIGIN) return true;
   try {
     const url = new URL(origin);
     return (
@@ -61,9 +61,9 @@ function isMarketplaceShareOrigin(origin: string): boolean {
   }
 }
 
-export function createOpenBotMarketplaceUrl(link: MarketplaceListingLink): string {
+export function createDaniDexMarketplaceUrl(link: MarketplaceListingLink): string {
   assertListing(link);
-  return `openbot://${OPENBOT_MARKETPLACE_HOST}/${LISTING_SEGMENTS[link.kind]}/${link.id}`;
+  return `openbot://${DANI_DEX_MARKETPLACE_HOST}/${LISTING_SEGMENTS[link.kind]}/${link.id}`;
 }
 
 export function createWebAppMarketplacePath(link: MarketplaceListingLink): string {
@@ -89,10 +89,10 @@ export function parseMarketplaceUrl(value: string): MarketplaceListingLink {
     throw new Error("The dani-dex Marketplace link is invalid.");
   }
 
-  const prefix = `${OPENBOT_MARKETPLACE_PATH}/`;
+  const prefix = `${DANI_DEX_MARKETPLACE_PATH}/`;
   const canonical =
-    url.protocol === "https:" && url.origin === OPENBOT_MARKETPLACE_ORIGIN && url.pathname.startsWith(prefix);
-  const customScheme = url.protocol === "openbot:" && url.hostname === OPENBOT_MARKETPLACE_HOST;
+    url.protocol === "https:" && url.origin === DANI_DEX_MARKETPLACE_ORIGIN && url.pathname.startsWith(prefix);
+  const customScheme = url.protocol === "openbot:" && url.hostname === DANI_DEX_MARKETPLACE_HOST;
   if (
     (!canonical && !customScheme) ||
     url.username !== "" ||

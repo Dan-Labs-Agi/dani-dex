@@ -12,8 +12,8 @@ import {
   parseNearRuleInput,
   parseNearWalletCreateInput,
   parseNearWalletStatus,
-} from "@openbot/contracts/ipc";
-import { sourceText } from "@openbot/i18n/source";
+} from "@dani-dex/contracts/ipc";
+import { sourceText } from "@dani-dex/i18n/source";
 import { Effect, Result } from "effect";
 import { z } from "zod";
 import type { NearPaymentPlan, NearPaymentRequest, NearPaymentResult } from "../../../src/backend/near-wallet";
@@ -38,7 +38,7 @@ import {
   withDeadline,
 } from "../../benchmarks/near-wallet-fake-api";
 
-const OUT = resolve(import.meta.dirname, "../../../.openbot-build/near-wallet-e2e");
+const OUT = resolve(import.meta.dirname, "../../../.dani-build/near-wallet-e2e");
 const AGENT_A = "agent-a";
 const AGENT_B = "agent-b";
 const DOMAIN = "api.example.com";
@@ -318,7 +318,7 @@ const statusPath = (correlationId: string) => `/v1/status?correlation_id=${encod
 async function relayScenarios(): Promise<RecordedRequest[]> {
   const api = new FakeAgentApi();
   await api.start();
-  const dir = await mkdtemp(join(tmpdir(), "openbot-near-relay-e2e-"));
+  const dir = await mkdtemp(join(tmpdir(), "dani-dex-near-relay-e2e-"));
   const page = new SigningPage();
   let relay: RelayClient | null = null;
   let wallet: Wallet | null = null;
@@ -492,7 +492,7 @@ async function relayScenarios(): Promise<RecordedRequest[]> {
 
 async function main(): Promise<void> {
   await mkdir(OUT, { recursive: true });
-  const dir = await mkdtemp(join(tmpdir(), "openbot-near-wallet-e2e-"));
+  const dir = await mkdtemp(join(tmpdir(), "dani-dex-near-wallet-e2e-"));
   const storePath = join(dir, "near-wallet.json");
   const api = new FakeAgentApi();
   await api.start();
@@ -648,7 +648,7 @@ async function main(): Promise<void> {
       assert.equal(result.status, "paid");
       assert.equal(transfers.length, 1);
       const transfer = transfers[0];
-      assert.match(transfer?.idempotencyKey ?? "", /^openbot-[0-9a-f-]{36}$/u);
+      assert.match(transfer?.idempotencyKey ?? "", /^dani-dex-[0-9a-f-]{36}$/u);
       assert.equal(transfer?.grantToken, "<grant-token>");
       assert.equal(transfer?.apiKey, "<partner-key>");
       assert.deepEqual(transfer?.body, { asset: USDC, amount: "1500000", recipient: MERCHANT });

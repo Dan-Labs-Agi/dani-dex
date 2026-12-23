@@ -1,5 +1,5 @@
-import type { CentralAuthUser } from "@openbot/contracts/ipc";
-import { isBoolean, isDynamicRecord, isString } from "@openbot/contracts/runtime-values";
+import type { CentralAuthUser } from "@dani-dex/contracts/ipc";
+import { isBoolean, isDynamicRecord, isString } from "@dani-dex/contracts/runtime-values";
 import { decodeSharingEnabled, PRESENCE_KEY, type PresenceAck, SHARING_ENABLED_KEY } from "./client-browser-messages";
 
 export const SESSION_KEY = "openbot.session.v1";

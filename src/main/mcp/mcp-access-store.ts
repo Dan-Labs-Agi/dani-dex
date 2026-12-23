@@ -9,8 +9,8 @@ import {
   parseSetMcpAccessInput,
   type SetMcpAccessInput,
   type TeamMemberSummary,
-} from "@openbot/contracts/ipc";
-import { isDynamicRecord, isNumber } from "@openbot/contracts/runtime-values";
+} from "@dani-dex/contracts/ipc";
+import { isDynamicRecord, isNumber } from "@dani-dex/contracts/runtime-values";
 import { Effect, Result, Schema, Semaphore } from "effect";
 import type { AgentLifecycleFailed } from "../../backend/agent/agent-service";
 import { isMissingFileError } from "../../backend/files/file-errors";

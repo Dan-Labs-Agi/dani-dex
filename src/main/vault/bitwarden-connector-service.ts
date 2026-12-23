@@ -2,9 +2,9 @@ import { execFile } from "node:child_process";
 import { constants } from "node:fs";
 import { access, realpath, rm } from "node:fs/promises";
 import { delimiter, isAbsolute, join } from "node:path";
-import type { BitwardenConnectorStatus, BitwardenHostConnectInput } from "@openbot/contracts/ipc";
-import { sourceText } from "@openbot/i18n/source";
-import { createOpenBotLogger, registerSecretValue, toLogValue } from "@openbot/logging";
+import type { BitwardenConnectorStatus, BitwardenHostConnectInput } from "@dani-dex/contracts/ipc";
+import { sourceText } from "@dani-dex/i18n/source";
+import { createDaniDexLogger, registerSecretValue, toLogValue } from "@dani-dex/logging";
 import { Effect, Exit, Schema, Scope, Semaphore } from "effect";
 import { causeHelpers } from "../../backend/effect-boundary";
 import {
@@ -23,7 +23,7 @@ import {
 } from "../../backend/vault/password-vault";
 import type { BitwardenConnectorRecord, BitwardenConnectorStore } from "./bitwarden-connector-store";
 
-const logger = createOpenBotLogger("bitwarden-connector");
+const logger = createDaniDexLogger("bitwarden-connector");
 const { io: vaultCall } = causeHelpers(PasswordVaultError);
 
 const IDLE_MS = 8 * 60 * 60 * 1000;

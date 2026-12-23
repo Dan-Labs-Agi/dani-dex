@@ -1,10 +1,10 @@
-import { type DynamicRecord, isDynamicRecord, isString } from "@openbot/contracts/runtime-values";
+import { type DynamicRecord, isDynamicRecord, isString } from "@dani-dex/contracts/runtime-values";
 import {
   LIVE_ACTIVITY_PUSH_CAPABILITY,
   LIVE_ACTIVITY_PUSH_ROUTES,
   type LiveActivityPushRegistration,
-} from "@openbot/contracts/team-protocol/live-activity-push-v1";
-import { sourceText } from "@openbot/i18n/source";
+} from "@dani-dex/contracts/team-protocol/live-activity-push-v1";
+import { sourceText } from "@dani-dex/i18n/source";
 import type { LiveActivityPushService } from "../../live-activity-push";
 import { HttpError } from "../http-error";
 import type { RouteOutcome, TeamApiRequestContext } from "../request-context";

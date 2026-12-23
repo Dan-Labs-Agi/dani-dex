@@ -1,4 +1,4 @@
-import { avatarHeadColor } from "@openbot/brand/bloub-avatar";
+import { avatarHeadColor } from "@dani-dex/brand/bloub-avatar";
 import { describe, expect, it } from "vitest";
 import { agentTargetHue, hexHue } from "../../../packages/ui/src/features/agents/agent-colour";
 

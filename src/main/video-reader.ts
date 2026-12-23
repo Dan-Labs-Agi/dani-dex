@@ -4,8 +4,8 @@ import { chmod, mkdir, mkdtemp, readdir, readFile, rename, rm, stat, writeFile }
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
-import { VOICE_AUDIO_LIMITS } from "@openbot/contracts/ipc";
-import { createOpenBotLogger } from "@openbot/logging";
+import { VOICE_AUDIO_LIMITS } from "@dani-dex/contracts/ipc";
+import { createDaniDexLogger } from "@dani-dex/logging";
 import { Effect, Option, Schema, Semaphore } from "effect";
 import { BrowserWindow, session as electronSession, net, type Session } from "electron";
 import {
@@ -20,7 +20,7 @@ import { fileResponse } from "./file-response";
 import type { RuntimeTarget } from "./providers/provider-runtime-descriptors";
 import { downloadArchive } from "./vault/onepassword-cli-installer";
 
-const logger = createOpenBotLogger("video-reader");
+const logger = createDaniDexLogger("video-reader");
 const execFileAsync = promisify(execFile);
 
 const YT_DLP_VERSION = "2026.10.26";
@@ -52,7 +52,7 @@ const MAX_DESCRIPTION_LENGTH = 4_000;
 const MAX_REASON_LENGTH = 300;
 const SAMPLE_RATE = VOICE_AUDIO_LIMITS.sampleRate;
 
-const DECODER_SCRIPT = `window.openbotVideo = {
+const DECODER_SCRIPT = `window.daniDexVideo = {
   async frames(url, count, knownDuration, longSide) {
     const response = await fetch(url);
     if (!response.ok) throw new Error("The video file did not load.");
@@ -164,7 +164,7 @@ function ytDlpReason(error: unknown): string {
     .find((entry) => entry.startsWith("ERROR:"));
   if (!line) return "dani-dex could not get the video from this link.";
   if (YOUTUBE_BOT_CHECK.test(line)) {
-    return "YouTube does not let this computer download its videos: it asks for a sign-in to show that this is not a bot. This often happens on a server. Open the video page with openbot_browser to read it.";
+    return "YouTube does not let this computer download its videos: it asks for a sign-in to show that this is not a bot. This often happens on a server. Open the video page with dani_browser to read it.";
   }
   const message = line.replace(/^ERROR:\s*(\[[^\]]*\]\s*)?([^:\s]+:\s+)?/u, "").trim();
   return `dani-dex could not get the video: ${message}`;
@@ -681,7 +681,7 @@ export class VideoReader implements VideoReaderHost {
     let framesNote: string | null = null;
     if (media.video && frameCount > 0) {
       const result = yield* script(
-        `openbotVideo.frames(${JSON.stringify(`${origin}/video`)}, ${frameCount}, ${knownDuration ?? 0}, ${FRAME_LONG_SIDE})`,
+        `daniDexVideo.frames(${JSON.stringify(`${origin}/video`)}, ${frameCount}, ${knownDuration ?? 0}, ${FRAME_LONG_SIDE})`,
         FramesResult,
         "dani-dex cannot decode the picture of this video.",
       ).pipe(Effect.catchTag("VideoReadFailed", (error) => Effect.succeed(error)));
@@ -698,7 +698,7 @@ export class VideoReader implements VideoReaderHost {
       transcriptNote = "The video has no sound.";
     } else {
       const decoded = yield* script(
-        `openbotVideo.sound(${JSON.stringify(`${origin}/audio`)}, ${SAMPLE_RATE}, ${MAX_TRANSCRIPT_SECONDS})`,
+        `daniDexVideo.sound(${JSON.stringify(`${origin}/audio`)}, ${SAMPLE_RATE}, ${MAX_TRANSCRIPT_SECONDS})`,
         Schema.Number,
         "dani-dex cannot decode the sound of this video.",
       ).pipe(Effect.catchTag("VideoReadFailed", (error) => Effect.succeed(error)));
@@ -713,7 +713,7 @@ export class VideoReader implements VideoReaderHost {
       const partLength = TRANSCRIPT_PART_SECONDS * SAMPLE_RATE;
       for (let start = 0; start < heard; start += partLength) {
         const encoded = yield* script(
-          `openbotVideo.part(${start}, ${partLength})`,
+          `daniDexVideo.part(${start}, ${partLength})`,
           Schema.String,
           "dani-dex cannot decode the sound of this video.",
         ).pipe(Effect.catchTag("VideoReadFailed", (error) => Effect.succeed(error)));

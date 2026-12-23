@@ -22,28 +22,28 @@ import {
   type WorkflowNode,
   workflowFileAssetBytes,
   workflowVideoLengthChoices,
-} from "@openbot/contracts/ipc";
-import { TEAM_API_ROUTES } from "@openbot/contracts/team-api-routes";
+} from "@dani-dex/contracts/ipc";
+import { TEAM_API_ROUTES } from "@dani-dex/contracts/team-api-routes";
 import {
   TEAM_APP_VERSION_HEADER,
   TEAM_CAPABILITIES_HEADER,
   TEAM_PROTOCOL_V1_WEBSOCKET,
   TEAM_PROTOCOL_VERSION_HEADER,
-} from "@openbot/contracts/team-protocol";
-import { AGENT_ACCESS_CODECS, AGENT_ACCESS_ROUTES } from "@openbot/contracts/team-protocol/agent-access-v1";
+} from "@dani-dex/contracts/team-protocol";
+import { AGENT_ACCESS_CODECS, AGENT_ACCESS_ROUTES } from "@dani-dex/contracts/team-protocol/agent-access-v1";
 import {
   decodeTeamProtocolSupportExpanded,
   TEAM_CURRENT_CAPABILITIES,
   teamCapabilitiesForProtocol,
   teamCapabilityHeaders,
-} from "@openbot/contracts/team-protocol/current";
-import { LIBRARY_FOLDERS_ROUTES } from "@openbot/contracts/team-protocol/library-folders-v1";
-import { teamSideRouteCodec } from "@openbot/contracts/team-protocol/side-routes";
-import { STORAGE_ROUTES } from "@openbot/contracts/team-protocol/storage-v1";
-import { STORAGE_WORKFLOW_FILES_CAPABILITY } from "@openbot/contracts/team-protocol/storage-workflow-files-v1";
-import { TEAM_PROTOCOL_V7 } from "@openbot/contracts/team-protocol/v7";
-import { TEAM_PROTOCOL_V9 } from "@openbot/contracts/team-protocol/v9";
-import { TEAM_PROTOCOL_V10 } from "@openbot/contracts/team-protocol/v10";
+} from "@dani-dex/contracts/team-protocol/current";
+import { LIBRARY_FOLDERS_ROUTES } from "@dani-dex/contracts/team-protocol/library-folders-v1";
+import { teamSideRouteCodec } from "@dani-dex/contracts/team-protocol/side-routes";
+import { STORAGE_ROUTES } from "@dani-dex/contracts/team-protocol/storage-v1";
+import { STORAGE_WORKFLOW_FILES_CAPABILITY } from "@dani-dex/contracts/team-protocol/storage-workflow-files-v1";
+import { TEAM_PROTOCOL_V7 } from "@dani-dex/contracts/team-protocol/v7";
+import { TEAM_PROTOCOL_V9 } from "@dani-dex/contracts/team-protocol/v9";
+import { TEAM_PROTOCOL_V10 } from "@dani-dex/contracts/team-protocol/v10";
 import {
   WORKFLOW_PRESENCE_CAPABILITY,
   WORKFLOW_PRESENCE_LIMITS,
@@ -51,91 +51,91 @@ import {
   type WorkflowSpotEvent,
   type WorkflowSpotPoint,
   workflowSpotEvent,
-} from "@openbot/contracts/team-protocol/workflow-presence-v1";
-import { WORKFLOWS_AGENT_FILES_CAPABILITY } from "@openbot/contracts/team-protocol/workflows-agent-files-v1";
-import { WORKFLOWS_ANSWERS_CAPABILITY } from "@openbot/contracts/team-protocol/workflows-answers-v1";
-import { WORKFLOWS_CHANNELS_CAPABILITY } from "@openbot/contracts/team-protocol/workflows-channels-v1";
-import { WORKFLOWS_CHATS_CAPABILITY } from "@openbot/contracts/team-protocol/workflows-chats-v1";
+} from "@dani-dex/contracts/team-protocol/workflow-presence-v1";
+import { WORKFLOWS_AGENT_FILES_CAPABILITY } from "@dani-dex/contracts/team-protocol/workflows-agent-files-v1";
+import { WORKFLOWS_ANSWERS_CAPABILITY } from "@dani-dex/contracts/team-protocol/workflows-answers-v1";
+import { WORKFLOWS_CHANNELS_CAPABILITY } from "@dani-dex/contracts/team-protocol/workflows-channels-v1";
+import { WORKFLOWS_CHATS_CAPABILITY } from "@dani-dex/contracts/team-protocol/workflows-chats-v1";
 import {
   WORKFLOWS_CREDIT_MEDIA_UNAVAILABLE_CAPABILITY,
   WORKFLOWS_CREDIT_MEDIA_UNAVAILABLE_CODECS,
   WORKFLOWS_CREDIT_MEDIA_UNAVAILABLE_ROUTES,
-} from "@openbot/contracts/team-protocol/workflows-credit-media-unavailable-v1";
+} from "@dani-dex/contracts/team-protocol/workflows-credit-media-unavailable-v1";
 import {
   WORKFLOWS_CREDIT_MEDIA_CAPABILITY,
   WORKFLOWS_CREDIT_MEDIA_CODECS,
   WORKFLOWS_CREDIT_MEDIA_ROUTES,
-} from "@openbot/contracts/team-protocol/workflows-credit-media-v1";
+} from "@dani-dex/contracts/team-protocol/workflows-credit-media-v1";
 import {
   WORKFLOWS_HIGGSFIELD_CAPABILITY,
   WORKFLOWS_HIGGSFIELD_CODECS,
   WORKFLOWS_HIGGSFIELD_ROUTES,
-} from "@openbot/contracts/team-protocol/workflows-higgsfield-v1";
-import { WORKFLOWS_MEDIA_ACCOUNT_CAPABILITY } from "@openbot/contracts/team-protocol/workflows-media-account-v1";
+} from "@dani-dex/contracts/team-protocol/workflows-higgsfield-v1";
+import { WORKFLOWS_MEDIA_ACCOUNT_CAPABILITY } from "@dani-dex/contracts/team-protocol/workflows-media-account-v1";
 import {
   WORKFLOWS_MEDIA_CATALOG_CAPABILITY,
   WORKFLOWS_MEDIA_CATALOG_CODECS,
   WORKFLOWS_MEDIA_CATALOG_ROUTES,
-} from "@openbot/contracts/team-protocol/workflows-media-catalog-v1";
+} from "@dani-dex/contracts/team-protocol/workflows-media-catalog-v1";
 import {
   WORKFLOWS_MEDIA_CATALOG_V2_CAPABILITY,
   WORKFLOWS_MEDIA_CATALOG_V2_CODECS,
   WORKFLOWS_MEDIA_CATALOG_V2_ROUTES,
-} from "@openbot/contracts/team-protocol/workflows-media-catalog-v2";
-import { WORKFLOWS_MEDIA_CLIPS_CAPABILITY } from "@openbot/contracts/team-protocol/workflows-media-clips-v1";
+} from "@dani-dex/contracts/team-protocol/workflows-media-catalog-v2";
+import { WORKFLOWS_MEDIA_CLIPS_CAPABILITY } from "@dani-dex/contracts/team-protocol/workflows-media-clips-v1";
 import {
   WORKFLOWS_MEDIA_SERVICE_ACCOUNT_CAPABILITY,
   WORKFLOWS_MEDIA_SERVICE_ACCOUNT_CODECS,
   WORKFLOWS_MEDIA_SERVICE_ACCOUNT_ROUTES,
-} from "@openbot/contracts/team-protocol/workflows-media-service-account-v1";
-import { WORKFLOWS_MEDIA_SIZE_CAPABILITY } from "@openbot/contracts/team-protocol/workflows-media-size-v1";
-import { WORKFLOWS_MEDIA_TRANSPARENT_CAPABILITY } from "@openbot/contracts/team-protocol/workflows-media-transparent-v1";
+} from "@dani-dex/contracts/team-protocol/workflows-media-service-account-v1";
+import { WORKFLOWS_MEDIA_SIZE_CAPABILITY } from "@dani-dex/contracts/team-protocol/workflows-media-size-v1";
+import { WORKFLOWS_MEDIA_TRANSPARENT_CAPABILITY } from "@dani-dex/contracts/team-protocol/workflows-media-transparent-v1";
 import {
   WORKFLOWS_MEDIA_CAPABILITY,
   WORKFLOWS_MEDIA_CODECS,
   WORKFLOWS_MEDIA_ROUTES,
-} from "@openbot/contracts/team-protocol/workflows-media-v1";
+} from "@dani-dex/contracts/team-protocol/workflows-media-v1";
 import {
   WORKFLOWS_PAUSE_CAPABILITY,
   WORKFLOWS_PAUSE_CODECS,
   WORKFLOWS_PAUSE_ROUTES,
-} from "@openbot/contracts/team-protocol/workflows-pause-v1";
+} from "@dani-dex/contracts/team-protocol/workflows-pause-v1";
 import {
   WORKFLOWS_PORTABLE_CAPABILITY,
   WORKFLOWS_PORTABLE_CODECS,
   WORKFLOWS_PORTABLE_ROUTES,
-} from "@openbot/contracts/team-protocol/workflows-portable-v1";
+} from "@dani-dex/contracts/team-protocol/workflows-portable-v1";
 import {
   WORKFLOWS_STEP_SETTINGS_CAPABILITY,
   WORKFLOWS_STEP_SETTINGS_CODECS,
   WORKFLOWS_STEP_SETTINGS_ROUTES,
-} from "@openbot/contracts/team-protocol/workflows-step-settings-v1";
+} from "@dani-dex/contracts/team-protocol/workflows-step-settings-v1";
 import {
   WORKFLOWS_SUNRA_CAPABILITY,
   WORKFLOWS_SUNRA_CODECS,
   WORKFLOWS_SUNRA_ROUTES,
-} from "@openbot/contracts/team-protocol/workflows-sunra-v1";
+} from "@dani-dex/contracts/team-protocol/workflows-sunra-v1";
 import {
   WORKFLOW_STEP_TEXT_LIMIT,
   WORKFLOWS_CAPABILITY,
   WORKFLOWS_CODECS,
   WORKFLOWS_ROUTES,
   workflowsEvent,
-} from "@openbot/contracts/team-protocol/workflows-v1";
-import { sourceText } from "@openbot/i18n/source";
+} from "@dani-dex/contracts/team-protocol/workflows-v1";
+import { sourceText } from "@dani-dex/i18n/source";
 import {
   decodeRemoteWorkflowDetail,
   decodeRemoteWorkflowMediaUnavailable,
   decodeRemoteWorkflowRunDetail,
   decodeRemoteWorkflowVersions,
-} from "@openbot/team-client/workflow-decoding";
+} from "@dani-dex/team-client/workflow-decoding";
 import { plugin } from "bun";
 import { Effect } from "effect";
 import { AgentService } from "../../../src/backend/agent/agent-service";
 import { providerLabel } from "../../../src/backend/agent/conversation/thread-items";
 import type { AgentBrowserHost } from "../../../src/backend/agent/turns/turn-lifecycle";
+import { DaniDexDatabase } from "../../../src/backend/dani-dex-database";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
-import { OpenBotDatabase } from "../../../src/backend/openbot-database";
 import { AgentStore } from "../../../src/backend/stores/agent-store";
 import { LIBRARY_FOLDERS_FILE, LibraryFoldersStore } from "../../../src/backend/stores/library-folders-store";
 import { MailboxStore } from "../../../src/backend/stores/mailbox-store";
@@ -151,7 +151,7 @@ import { LibraryFoldersService } from "../../../src/main/library-folders-service
 import type { TeamApiBrowser } from "../../../src/main/team-api/dependencies";
 import { createWorkflowFileExporter } from "../../../src/main/workflows/workflow-file-export";
 
-const OUT = resolve(import.meta.dirname, "../../../.openbot-build/workflow-team-api-e2e");
+const OUT = resolve(import.meta.dirname, "../../../.dani-build/workflow-team-api-e2e");
 let sunraSignedIn = false;
 let mediaFileId = "e2e-media-file";
 const sharedFileAgents = new Map<string, string>();
@@ -212,7 +212,7 @@ const CINEMA_MODEL: WorkflowMediaCatalogModel = {
 };
 let liveModels: readonly WorkflowMediaCatalogModel[] = [LIVE_MODEL];
 const CREDIT_MODEL: WorkflowMediaCatalogModel = {
-  id: "openbot-video_e2e",
+  id: "dani-dex-video_e2e",
   provider: "openbot",
   providerModel: "video_e2e",
   name: "Video e2e",
@@ -227,7 +227,7 @@ const CREDIT_MODEL: WorkflowMediaCatalogModel = {
 };
 let creditModels: readonly WorkflowMediaCatalogModel[] = [];
 const CREDIT_UNAVAILABLE: WorkflowMediaUnavailableModel = {
-  id: "openbot-kling_e2e",
+  id: "dani-dex-kling_e2e",
   name: "Kling e2e · Omni",
   kinds: ["video"],
 };
@@ -393,7 +393,7 @@ const teamBrowser: TeamApiBrowser = {
   answerHttpSignIn: unused,
 };
 
-const root = await mkdtemp(join(tmpdir(), "openbot-workflow-team-api-"));
+const root = await mkdtemp(join(tmpdir(), "dani-dex-workflow-team-api-"));
 const userData = join(root, "user-data");
 const home = join(root, "home");
 const FAKE_CODEX = `#!/usr/bin/env node
@@ -442,7 +442,7 @@ process.env.OPENBOT_CODEX_PATH = fakeCodex;
 process.env.CODEX_HOME = join(home, ".codex");
 
 interface Host {
-  database: OpenBotDatabase;
+  database: DaniDexDatabase;
   agents: AgentService;
   workflows: WorkflowsHandle;
   workflowStore: WorkflowStore;
@@ -459,7 +459,7 @@ let failingAgent = "";
 const localSpotListeners = new Set<(event: WorkflowSpotEvent) => void>();
 
 async function startHost(): Promise<Host> {
-  const database = new OpenBotDatabase(userData);
+  const database = new DaniDexDatabase(userData);
   const agentStore = new AgentStore(userData, home, database);
   const mailbox = new MailboxStore(userData, agentStore.sharedRoot, agentStore.database);
   const sidebar = new SidebarLayoutStore(join(userData, "sidebar-layout.json"));
@@ -3350,7 +3350,7 @@ try {
         new Map(sources.map((source) => [source.key, assetBytes])),
       );
       assert.ok(filled.ok, JSON.stringify(filled));
-      assert.equal(filled.name, "Portable.openbot-workflow.json");
+      assert.equal(filled.name, "Portable.dani-dex-workflow.json");
       const decoded = decodeWorkflowFile(filled.text);
       assert.ok(decoded.ok, JSON.stringify(decoded));
       assert.equal(decoded.file.title, "Portable");

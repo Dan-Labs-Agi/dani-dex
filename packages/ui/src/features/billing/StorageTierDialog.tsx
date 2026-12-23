@@ -3,8 +3,8 @@ import type {
   BillingInterval,
   BillingStorageUpgrade,
   BillingStorageUpgradeTier,
-} from "@openbot/contracts/billing";
-import { Badge, Button, Dialog, Progress, RadioGroup } from "@openbot/ui";
+} from "@dani-dex/contracts/billing";
+import { Badge, Button, Dialog, Progress, RadioGroup } from "@dani-dex/ui";
 import { createSignal, For, Show } from "solid-js";
 import { useText } from "../../text";
 import { formatMinorMoney } from "./money";

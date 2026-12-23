@@ -103,7 +103,7 @@ Write for someone who has dani-dex open and is trying to complete a task. Use sh
 exact names of buttons, settings and files. Keep product claims tied to the current app. Use `ArticleImage` only
 when the picture adds information that the text does not.
 
-Use `OPENBOT_LINKS` for external links and include useful `alt` text for every image. Do not paste bare URLs into a
+Use `DANI_DEX_LINKS` for external links and include useful `alt` text for every image. Do not paste bare URLs into a
 guide.
 
 ## Security-sensitive changes
@@ -114,7 +114,7 @@ Preserve the following boundaries, and their tests where they exist:
 - Attachment realpath, MIME, size, quota, and managed-protocol checks.
 - Queue serialization, idempotency, crash reconciliation, and atomic persistence.
 - The browser tabs' page preload (`src/preload/browser-page.ts`): it only changes page values in the
-  page world. It has no IPC and exposes no world, so a page gets no `window.openbot` and no path to
+  page world. It has no IPC and exposes no world, so a page gets no `window.daniDex` and no path to
   main. `scripts/checks/verify-preload-bundle.ts` checks this.
 - Secret redaction and agent child-process cleanup.
 

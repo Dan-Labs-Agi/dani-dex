@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/solid-router";
 
-export function WtfIsOpenBot() {
+export function WtfIsDaniDex() {
   return (
     <>
       <p>

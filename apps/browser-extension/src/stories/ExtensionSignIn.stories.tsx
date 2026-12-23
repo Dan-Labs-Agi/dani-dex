@@ -1,4 +1,4 @@
-import type { CentralAuthState } from "@openbot/contracts/ipc";
+import type { CentralAuthState } from "@dani-dex/contracts/ipc";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { MicrophonePage } from "../MicrophonePage";
 import { SignInScreen } from "../SignInScreen";

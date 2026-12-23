@@ -1,4 +1,4 @@
-import type { GitHubDeliveryStatus } from "@openbot/contracts/signal-protocol/github-route";
+import type { GitHubDeliveryStatus } from "@dani-dex/contracts/signal-protocol/github-route";
 import { Effect, Result } from "effect";
 import type { WorkflowsHandle } from "../backend/workflows/workflows";
 import type { CentralAuthOperationError } from "./account/central-auth-effects";

@@ -3,22 +3,22 @@ import { EventEmitter } from "node:events";
 import { chmod, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { agentProviderName, type ProviderAccountState, type ProviderAccountStatus } from "@openbot/contracts/ipc";
-import { sourceText } from "@openbot/i18n/source";
+import { agentProviderName, type ProviderAccountState, type ProviderAccountStatus } from "@dani-dex/contracts/ipc";
+import { sourceText } from "@dani-dex/i18n/source";
 import { Effect } from "effect";
 import { ConversationRuntime } from "../../../src/backend/agent/conversation/conversation-runtime";
 import { ProviderAccountStore } from "../../../src/backend/agent/providers/provider-account-store";
 import { ProviderRuntime } from "../../../src/backend/agent/providers/provider-runtime";
+import { DaniDexDatabase } from "../../../src/backend/dani-dex-database";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
-import { OpenBotDatabase } from "../../../src/backend/openbot-database";
 import { CodexAppServerClient } from "../../../src/backend/providers/app-server-client";
 import { ClaudeAgentClient } from "../../../src/backend/providers/claude/claude-client";
 import { BUILT_IN_PROVIDER_DRIVERS, NO_PROVIDER_CREDENTIALS } from "../../../src/backend/providers/provider-drivers";
 import { AgentStore } from "../../../src/backend/stores/agent-store";
 
 export async function checkProviderAccountReload(): Promise<void> {
-  const OUT = resolve(import.meta.dirname, "../../../.openbot-build/provider-update-busy-e2e");
-  const root = await mkdtemp(join(tmpdir(), "openbot-account-reload-"));
+  const OUT = resolve(import.meta.dirname, "../../../.dani-build/provider-update-busy-e2e");
+  const root = await mkdtemp(join(tmpdir(), "dani-dex-account-reload-"));
   const providersToCheck = ["codex", "claude"] as const;
   type Provider = (typeof providersToCheck)[number];
   const changes = new EventEmitter();
@@ -85,7 +85,7 @@ require("node:readline").createInterface({ input: process.stdin }).on("line", (l
     return join(root, `default-${provider}`);
   }
 
-  const database = new OpenBotDatabase(join(root, "profile"));
+  const database = new DaniDexDatabase(join(root, "profile"));
   const agents = new AgentStore(join(root, "profile"), join(root, "home"), database);
   const accountsPath = join(root, "accounts.json");
   const accountsRoot = join(root, "accounts");

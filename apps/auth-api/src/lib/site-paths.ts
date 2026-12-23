@@ -1,5 +1,5 @@
-import type { TranslatedLocale } from "@openbot/i18n";
-import { appLanguageOption } from "@openbot/i18n/languages";
+import type { TranslatedLocale } from "@dani-dex/i18n";
+import { appLanguageOption } from "@dani-dex/i18n/languages";
 
 export const SITE_LOCALES = [
   "en",

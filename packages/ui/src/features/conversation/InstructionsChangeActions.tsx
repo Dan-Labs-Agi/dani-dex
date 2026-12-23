@@ -1,5 +1,5 @@
-import type { AgentInstructionsChange } from "@openbot/contracts/ipc";
-import { Button, FileText, MarkerIcon, Undo2 } from "@openbot/ui";
+import type { AgentInstructionsChange } from "@dani-dex/contracts/ipc";
+import { Button, FileText, MarkerIcon, Undo2 } from "@dani-dex/ui";
 import type { JSX } from "@solidjs/web";
 import { createSignal, onSettled, Show } from "solid-js";
 import { useText } from "../../text";

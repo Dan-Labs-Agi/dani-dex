@@ -12,9 +12,9 @@ import {
   type SpeechModelStatus,
   type SpeechSettings,
   VOICE_KEY_PROVIDER_NAMES,
-} from "@openbot/contracts/ipc";
-import { sourceText } from "@openbot/i18n/source";
-import { createOpenBotLogger } from "@openbot/logging";
+} from "@dani-dex/contracts/ipc";
+import { sourceText } from "@dani-dex/i18n/source";
+import { createDaniDexLogger } from "@dani-dex/logging";
 import { Effect, Exit, Scope, Semaphore } from "effect";
 import type { SpeechPreferenceStore } from "./speech-preference-store";
 import { savedKeyError, type VoiceApiKeyStore } from "./voice-api-key-store";
@@ -28,7 +28,7 @@ import {
 } from "./voice-model-service";
 import type { VoiceSpeechFailure, VoiceSpeechHostProcess, VoiceSpeechResponse } from "./voice-speech-protocol";
 
-const logger = createOpenBotLogger("voice-speech-service");
+const logger = createDaniDexLogger("voice-speech-service");
 
 const SPEECH_TIMEOUT_MS = 120_000;
 const HOST_IDLE_MS = 60_000;

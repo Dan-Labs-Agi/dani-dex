@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/solid-router";
 import { CommercialLicensePage } from "../components/legal/CommercialLicensePage";
 import { COMMERCIAL_LICENSE_META, COMMERCIAL_LICENSE_ROUTE } from "../lib/commercial-license";
-import { OPENBOT_X_HANDLE, type PageSocialImage, pageSocialImageMeta } from "../lib/site-metadata";
+import { DANI_DEX_X_HANDLE, type PageSocialImage, pageSocialImageMeta } from "../lib/site-metadata";
 
 const COMMERCIAL_LICENSE_SOCIAL_IMAGE: PageSocialImage = {
   path: "/social/commercial-license.jpg",
@@ -25,7 +25,7 @@ export const Route = createFileRoute("/commercial-license")({
         { property: "og:description", content: description },
         ...image.openGraph,
         { name: "twitter:card", content: "summary_large_image" },
-        { name: "twitter:site", content: OPENBOT_X_HANDLE },
+        { name: "twitter:site", content: DANI_DEX_X_HANDLE },
         { name: "twitter:title", content: title },
         { name: "twitter:description", content: description },
         ...image.twitter,

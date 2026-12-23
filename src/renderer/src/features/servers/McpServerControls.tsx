@@ -13,9 +13,9 @@ import {
   SettingsSection,
   Switch,
   Text,
-} from "@openbot/ui";
-import { McpSignInLinkCopy } from "@openbot/ui/features/settings/McpSignInDialog";
-import { useText } from "@openbot/ui/text";
+} from "@dani-dex/ui";
+import { McpSignInLinkCopy } from "@dani-dex/ui/features/settings/McpSignInDialog";
+import { useText } from "@dani-dex/ui/text";
 import { createEffect, createMemo, createStore, Show } from "solid-js";
 import { McpRelaySignIn } from "./McpRelaySignIn";
 import { McpSignInAppSection } from "./McpSignInAppSection";

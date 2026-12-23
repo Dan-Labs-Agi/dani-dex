@@ -5,7 +5,7 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { AGENT_PROVIDERS, defaultProviderModel } from "@openbot/contracts/ipc";
+import { AGENT_PROVIDERS, defaultProviderModel } from "@dani-dex/contracts/ipc";
 import { Effect } from "effect";
 import type { AgentBrowserHost } from "../../../src/backend/agent/turns/turn-lifecycle";
 import type { ClaudeCliInfo } from "../../../src/backend/process/cli";
@@ -20,9 +20,9 @@ import { providerSync } from "../../../src/backend/providers/provider-client-eff
 import type { ReadProviderHistory } from "../../../src/backend/providers/provider-history";
 
 const HELD_TAKEOVER = process.argv.includes("--held=takeover");
-const OUT = resolve(import.meta.dirname, "../../../.openbot-build/claude-steer-now-e2e");
+const OUT = resolve(import.meta.dirname, "../../../.dani-build/claude-steer-now-e2e");
 const REPORT = join(OUT, HELD_TAKEOVER ? "report-takeover.json" : "report.json");
-const root = await mkdtemp(join(tmpdir(), "openbot-claude-steer-now-"));
+const root = await mkdtemp(join(tmpdir(), "dani-dex-claude-steer-now-"));
 const userData = join(root, "user-data");
 const home = join(root, "home");
 const claudeConfig = join(home, ".claude");
@@ -38,7 +38,7 @@ const HELD_TOOL_ID = "toolu_held_command";
 const heldToolEvents: Array<{ method: string; turnId: string | null; status: string | null }> = [];
 const HELD_HOST_TOOL = HELD_TAKEOVER ? "tool_call" : "list_agents";
 const HELD_HOST_ARGUMENTS = HELD_TAKEOVER
-  ? { name: "openbot_browser.request_takeover", arguments: { tabId: "tab-1", reason: "sign-in-blocked" } }
+  ? { name: "dani_browser.request_takeover", arguments: { tabId: "tab-1", reason: "sign-in-blocked" } }
   : {};
 const heldHostToolCalls: Array<{ signal: AbortSignal; answer: (result: unknown) => void }> = [];
 
@@ -64,7 +64,7 @@ const { AgentStore } = await import("../../../src/backend/stores/agent-store");
 const { ClaudeAgentClient } = await import("../../../src/backend/providers/claude/claude-client");
 const { runCauseEffect } = await import("../../../src/backend/effect-boundary");
 const { MailboxStore } = await import("../../../src/backend/stores/mailbox-store");
-const { OpenBotDatabase } = await import("../../../src/backend/openbot-database");
+const { DaniDexDatabase } = await import("../../../src/backend/dani-dex-database");
 
 const STAND_IN_CLAUDE = `#!${process.execPath}
 const fs = require("node:fs");
@@ -311,7 +311,7 @@ async function waitFor<T>(label: string, read: () => T | null | undefined | fals
 }
 
 function startService() {
-  const database = new OpenBotDatabase(userData);
+  const database = new DaniDexDatabase(userData);
   const store = new AgentStore(userData, home, database);
   const mailbox = new MailboxStore(userData, store.sharedRoot, store.database);
   const agents = new AgentService({

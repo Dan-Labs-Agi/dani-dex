@@ -1,8 +1,8 @@
-import { createOpenBotLogger, toLogValue } from "@openbot/logging";
+import { createDaniDexLogger, toLogValue } from "@dani-dex/logging";
 import { Effect, Result } from "effect";
 import { type PasswordVault, PasswordVaultError, type VaultLogin } from "./password-vault";
 
-const logger = createOpenBotLogger("password-vault");
+const logger = createDaniDexLogger("password-vault");
 
 export interface PasswordVaultSource {
   prefix: string;

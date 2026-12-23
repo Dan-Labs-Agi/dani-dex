@@ -1,10 +1,10 @@
-import { avatarHeadColor } from "@openbot/brand/bloub-avatar";
-import type { AgentRuntimeSnapshot, DynamicIslandPresentation } from "@openbot/contracts/ipc";
-import { LIVE_ACTIVITY_SEALED_LIMIT, type LiveActivityRelayPush } from "@openbot/contracts/live-activity-relay";
-import type { LiveActivityPushRegistration } from "@openbot/contracts/team-protocol/live-activity-push-v1";
-import { loadMobileLocale, mobileTranslateFor, resolveLocale } from "@openbot/i18n/mobile";
-import { redactText, toLogValue } from "@openbot/logging";
-import { DynamicIslandCoordinator } from "@openbot/team-client/dynamic-island-coordinator";
+import { avatarHeadColor } from "@dani-dex/brand/bloub-avatar";
+import type { AgentRuntimeSnapshot, DynamicIslandPresentation } from "@dani-dex/contracts/ipc";
+import { LIVE_ACTIVITY_SEALED_LIMIT, type LiveActivityRelayPush } from "@dani-dex/contracts/live-activity-relay";
+import type { LiveActivityPushRegistration } from "@dani-dex/contracts/team-protocol/live-activity-push-v1";
+import { loadMobileLocale, mobileTranslateFor, resolveLocale } from "@dani-dex/i18n/mobile";
+import { redactText, toLogValue } from "@dani-dex/logging";
+import { DynamicIslandCoordinator } from "@dani-dex/team-client/dynamic-island-coordinator";
 import {
   type AgentLiveActivityProps,
   type LiveActivityUnreadAgent,
@@ -12,14 +12,14 @@ import {
   liveActivityIslandText,
   liveActivityShorterProps,
   liveActivityView,
-} from "@openbot/team-client/live-activity-props";
+} from "@dani-dex/team-client/live-activity-props";
 import {
   decodeLiveActivityBytes,
   LIVE_ACTIVITY_NONCE_BYTES,
   type LiveActivityKeys,
   liveActivityKeys,
   sealLiveActivity,
-} from "@openbot/team-client/live-activity-seal";
+} from "@dani-dex/team-client/live-activity-seal";
 import { Effect, Exit, Schema, Scope } from "effect";
 import type { PushNotificationSubject } from "./push-notifications";
 import type { TeamApiAgents } from "./team-api/dependencies";

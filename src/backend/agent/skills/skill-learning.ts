@@ -1,4 +1,4 @@
-import type { AgentSummary, ConversationMessage, SkillConversationEvent } from "@openbot/contracts/ipc";
+import type { AgentSummary, ConversationMessage, SkillConversationEvent } from "@dani-dex/contracts/ipc";
 import { type Effect, Schema } from "effect";
 import { chatTranscript, promptJson } from "../conversation/side-question";
 import type { SkillReviewSuggestion } from "../memory/memory-review-prompt";

@@ -1,12 +1,12 @@
-import { attachmentMimeTypeForName } from "@openbot/contracts/attachment-files";
+import { attachmentMimeTypeForName } from "@dani-dex/contracts/attachment-files";
 import {
   type StoredFileRow,
   WORKFLOW_CLIP_TYPES,
   WORKFLOW_PICTURE_TYPES,
   type WorkflowAssetClipMedia,
   workflowAssetClipMedia,
-} from "@openbot/contracts/ipc";
-import type { AppTextKey } from "@openbot/i18n";
+} from "@dani-dex/contracts/ipc";
+import type { AppTextKey } from "@dani-dex/i18n";
 import {
   AudioLines,
   Button,
@@ -21,7 +21,7 @@ import {
   SlidingTabs,
   toast,
   Upload,
-} from "@openbot/ui";
+} from "@dani-dex/ui";
 import { createSignal, createStore, For, onCleanup, Show, untrack } from "solid-js";
 import { createScrollFades } from "../../components/createScrollFades";
 import { useText } from "../../text";

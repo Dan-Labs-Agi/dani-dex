@@ -8,7 +8,7 @@ import type { AgentClient } from "../../../src/backend/providers/agent-client";
 import { MuseAgentClient } from "../../../src/backend/providers/muse/muse-client";
 import { readJsonl, runTurn, startThread, stopClients } from "../../provider-fakes/host";
 
-const OUT = resolve(import.meta.dirname, "../../../.openbot-build/muse-instructions-once-e2e");
+const OUT = resolve(import.meta.dirname, "../../../.dani-build/muse-instructions-once-e2e");
 const INSTRUCTIONS = "You are a teammate in dani-dex. Memory: the user likes short answers.";
 const CHANGED = `${INSTRUCTIONS} Memory: the user works in Kraków.`;
 
@@ -80,7 +80,7 @@ interface Report {
   memoryPrompts: { texts: string[] }[];
 }
 
-const root = await mkdtemp(join(tmpdir(), "openbot-muse-instructions-e2e-"));
+const root = await mkdtemp(join(tmpdir(), "dani-dex-muse-instructions-e2e-"));
 const report: Report = { passed: false, steps: [], prompts: [], memoryPrompts: [] };
 const clients: AgentClient[] = [];
 

@@ -1,5 +1,5 @@
-import { CHAT_VISUAL_PAGE_LIMIT } from "@openbot/contracts/chat-visual";
-import { ATTACHMENT_LIMITS, INPUT_LIMITS } from "@openbot/contracts/input-limits";
+import { CHAT_VISUAL_PAGE_LIMIT } from "@dani-dex/contracts/chat-visual";
+import { ATTACHMENT_LIMITS, INPUT_LIMITS } from "@dani-dex/contracts/input-limits";
 import {
   type AcknowledgeFailedTurnInput,
   type AgentIpcRequest,
@@ -92,11 +92,11 @@ import {
   type UpdateQueuedMessageInput,
   type UpdateRoutineInput,
   type WithdrawFeedbackInput,
-} from "@openbot/contracts/ipc";
-import { isBoolean, isNumber, isOneOf, isString } from "@openbot/contracts/runtime-values";
-import { AGENT_ACTIVE_QUEUES_LIMIT } from "@openbot/contracts/team-protocol/agent-active-queues-v1";
-import { decodeQueueEditRequest } from "@openbot/contracts/team-protocol/queue-edit-v1";
-import { sourceText } from "@openbot/i18n/source";
+} from "@dani-dex/contracts/ipc";
+import { isBoolean, isNumber, isOneOf, isString } from "@dani-dex/contracts/runtime-values";
+import { AGENT_ACTIVE_QUEUES_LIMIT } from "@dani-dex/contracts/team-protocol/agent-active-queues-v1";
+import { decodeQueueEditRequest } from "@dani-dex/contracts/team-protocol/queue-edit-v1";
+import { sourceText } from "@dani-dex/i18n/source";
 import type { PayloadDecoder } from "../trusted-ipc";
 import { parseAvatarImage } from "./avatar-inputs";
 import { isObject, requireString } from "./validation";

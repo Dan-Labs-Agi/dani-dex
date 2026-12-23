@@ -1,5 +1,24 @@
 import { createHash, randomUUID } from "node:crypto";
 import {
+  isNearTransactionHash,
+  NEAR_WALLET_LIMITS,
+  type NearAgentsInput,
+  type NearAllowPaymentInput,
+  type NearBalance,
+  type NearDepositAddress,
+  type NearDepositAsset,
+  type NearDepositInput,
+  type NearPasskeyBackup,
+  type NearPendingPayment,
+  type NearRuleInput,
+  type NearSigning,
+  type NearWalletCreateInput,
+  type NearWalletState,
+  type NearWalletStatus,
+} from "@dani-dex/contracts/ipc";
+import { sourceText } from "@dani-dex/i18n/source";
+import { createDaniDexLogger, redactText, registerSecretValue, toLogValue } from "@dani-dex/logging";
+import {
   type AgentApi,
   AgentApiError,
   type AgentApiOptions,
@@ -16,25 +35,6 @@ import {
   type StatusResponse,
   type TokenView,
 } from "@near-intents-agent-api/sdk";
-import {
-  isNearTransactionHash,
-  NEAR_WALLET_LIMITS,
-  type NearAgentsInput,
-  type NearAllowPaymentInput,
-  type NearBalance,
-  type NearDepositAddress,
-  type NearDepositAsset,
-  type NearDepositInput,
-  type NearPasskeyBackup,
-  type NearPendingPayment,
-  type NearRuleInput,
-  type NearSigning,
-  type NearWalletCreateInput,
-  type NearWalletState,
-  type NearWalletStatus,
-} from "@openbot/contracts/ipc";
-import { sourceText } from "@openbot/i18n/source";
-import { createOpenBotLogger, redactText, registerSecretValue, toLogValue } from "@openbot/logging";
 import { Duration, Effect, Exit, Fiber, Result, Scope, Semaphore } from "effect";
 import {
   type NearPaymentPlan,
@@ -55,7 +55,7 @@ import {
 } from "./near-wallet-signing";
 import type { NearOwner, NearStoredPayment, NearWalletRecord, NearWalletStore } from "./near-wallet-store";
 
-const logger = createOpenBotLogger("near-wallet");
+const logger = createDaniDexLogger("near-wallet");
 
 const GRANT_DAYS = 30;
 const DAY_MS = 24 * 60 * 60_000;
@@ -1345,7 +1345,7 @@ function mayHaveTakenEffect(error: AgentApiError): boolean {
 }
 
 function newKey(): string {
-  return `openbot-${randomUUID()}`;
+  return `dani-dex-${randomUUID()}`;
 }
 
 function apiDetail(error: AgentApiError): string {

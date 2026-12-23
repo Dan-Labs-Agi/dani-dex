@@ -3,7 +3,7 @@ import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { MANAGED_RUNTIME_PROVIDERS, type ManagedProviderId } from "@openbot/contracts/ipc";
+import { MANAGED_RUNTIME_PROVIDERS, type ManagedProviderId } from "@dani-dex/contracts/ipc";
 import { Effect, Option, Schema } from "effect";
 import lockValue from "../../../native-runtime.lock.json";
 import { isMissingProviderSessionError } from "../../../src/backend/agent/conversation/thread-items";
@@ -26,7 +26,7 @@ import {
 import { parseAgentRuntimeLock } from "../../build/agent-runtime-lock";
 import { runTurn, startThread, stopClients } from "../../provider-fakes/host";
 
-const OUT = resolve(import.meta.dirname, "../../../.openbot-build/provider-cli-canary");
+const OUT = resolve(import.meta.dirname, "../../../.dani-build/provider-cli-canary");
 const REQUEST_TIMEOUT_MS = 120_000;
 const TARGETS: readonly RuntimeTarget[] = ["darwin-arm64", "darwin-x64", "linux-x64", "linux-arm64", "win32-x64"];
 
@@ -80,7 +80,7 @@ function requestedProviders(): ManagedProviderId[] {
   return known.filter((provider) => names.includes(provider));
 }
 
-const root = await mkdtemp(join(tmpdir(), "openbot-provider-cli-canary-"));
+const root = await mkdtemp(join(tmpdir(), "dani-dex-provider-cli-canary-"));
 const report: Report = { passed: false, releases: {}, results: [], failure: null, notCovered: NOT_COVERED };
 const clients: AgentClient[] = [];
 

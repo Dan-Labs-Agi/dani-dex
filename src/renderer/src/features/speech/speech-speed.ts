@@ -1,6 +1,11 @@
-import { nextSpeechSpeed, type OpenBotDesktopApi, type SpeechSettings, type SpeechSpeed } from "@openbot/contracts/ipc";
-import { toast } from "@openbot/ui";
-import { currentText } from "@openbot/ui/text";
+import {
+  type DaniDexDesktopApi,
+  nextSpeechSpeed,
+  type SpeechSettings,
+  type SpeechSpeed,
+} from "@dani-dex/contracts/ipc";
+import { toast } from "@dani-dex/ui";
+import { currentText } from "@dani-dex/ui/text";
 import { createSignal } from "solid-js";
 import { setReplyPlaybackRate } from "./speech-playback";
 import { speechPort } from "./speech-port";
@@ -17,7 +22,7 @@ function apply(next: SpeechSpeed): void {
 }
 
 export function updateSpeechSettings(
-  voice: Pick<OpenBotDesktopApi["voice"], "getSpeechSettings" | "setSpeechSettings">,
+  voice: Pick<DaniDexDesktopApi["voice"], "getSpeechSettings" | "setSpeechSettings">,
   patch: Partial<SpeechSettings>,
 ): Promise<SpeechSettings> {
   const next = saving.then(async () => voice.setSpeechSettings({ ...(await voice.getSpeechSettings()), ...patch }));

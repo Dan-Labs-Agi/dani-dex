@@ -9,9 +9,9 @@ import {
   isReservedMcpServerName,
   type McpServerConfig,
   type McpTransport,
-} from "@openbot/contracts/ipc";
-import { type DynamicRecord, isDynamicRecord } from "@openbot/contracts/runtime-values";
-import { sourceText } from "@openbot/i18n/source";
+} from "@dani-dex/contracts/ipc";
+import { type DynamicRecord, isDynamicRecord } from "@dani-dex/contracts/runtime-values";
+import { sourceText } from "@dani-dex/i18n/source";
 import { Deferred, Effect, Option, Schema } from "effect";
 import { causeHelpers } from "../effect-boundary";
 import { isMissingFileError } from "../files/file-errors";
@@ -121,7 +121,7 @@ export function computerUseParam(params: unknown): boolean {
 }
 
 export function mcpAgentParam(params: unknown): string | null {
-  return isDynamicRecord(params) && typeof params.openbotAgentId === "string" ? params.openbotAgentId : null;
+  return isDynamicRecord(params) && typeof params.daniDexAgentId === "string" ? params.daniDexAgentId : null;
 }
 
 export const usableMcpServers = Effect.fnUntraced(function* (
@@ -433,7 +433,7 @@ export type CodexMcpServer =
     }
   | { url: string; http_headers: Record<string, string> };
 
-export const CODEX_PLACEHOLDER_COMMAND = "openbot-mcp";
+export const CODEX_PLACEHOLDER_COMMAND = "dani-dex-mcp";
 export const CODEX_PLACEHOLDER_URL = "http://127.0.0.1:1";
 
 export type CodexOwnTransports = Readonly<Record<string, McpTransport>>;

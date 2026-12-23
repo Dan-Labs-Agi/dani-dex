@@ -1,9 +1,9 @@
-import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
-import { assignedSkillCount } from "@openbot/contracts/ipc";
-import { Badge, Button, Checkbox, Dialog, IconButton, Input, Plus, Search, Text, X } from "@openbot/ui";
-import { createScrollFades } from "@openbot/ui/components/createScrollFades";
-import { AgentAvatar } from "@openbot/ui/features/agents/AgentAvatar";
-import { useText } from "@openbot/ui/text";
+import { INPUT_LIMITS } from "@dani-dex/contracts/input-limits";
+import { assignedSkillCount } from "@dani-dex/contracts/ipc";
+import { Badge, Button, Checkbox, Dialog, IconButton, Input, Plus, Search, Text, X } from "@dani-dex/ui";
+import { createScrollFades } from "@dani-dex/ui/components/createScrollFades";
+import { AgentAvatar } from "@dani-dex/ui/features/agents/AgentAvatar";
+import { useText } from "@dani-dex/ui/text";
 import type { JSX } from "@solidjs/web";
 import { createSignal, createStore, createUniqueId, For, onCleanup, onSettled, Show, untrack } from "solid-js";
 import { SkillMark } from "./MarketplaceParts";

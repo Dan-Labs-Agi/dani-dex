@@ -1,6 +1,6 @@
-import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
-import { referralCodeFromInput } from "@openbot/contracts/referral";
-import { ArrowRight, Button, Gift, Input, Popover, X } from "@openbot/ui";
+import { INPUT_LIMITS } from "@dani-dex/contracts/input-limits";
+import { referralCodeFromInput } from "@dani-dex/contracts/referral";
+import { ArrowRight, Button, Gift, Input, Popover, X } from "@dani-dex/ui";
 import { createSignal, onSettled, Show, untrack } from "solid-js";
 import { useText } from "../../text";
 

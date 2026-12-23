@@ -1,6 +1,6 @@
-import type { HostedServerEntryPoint } from "@openbot/contracts/hosted-servers";
-import type { PricingOrder } from "@openbot/contracts/license";
-import { serverPlanDeletionDates } from "@openbot/ui/features/servers/ServerPlanEnd";
+import type { HostedServerEntryPoint } from "@dani-dex/contracts/hosted-servers";
+import type { PricingOrder } from "@dani-dex/contracts/license";
+import { serverPlanDeletionDates } from "@dani-dex/ui/features/servers/ServerPlanEnd";
 import { createEffect, createSignal, onCleanup, untrack } from "solid-js";
 import type { AddServerResume } from "../servers/AddServerOverlay";
 import { openServerPlanCheckout, refreshEndedPlansOnFocus } from "../servers/ServerPlanReminder";

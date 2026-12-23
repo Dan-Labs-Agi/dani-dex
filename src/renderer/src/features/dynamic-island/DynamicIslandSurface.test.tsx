@@ -1,5 +1,5 @@
-import { DEFAULT_DYNAMIC_ISLAND_PREFERENCE, IDLE_DYNAMIC_ISLAND_PRESENTATION } from "@openbot/contracts/ipc";
-import { translateFor } from "@openbot/i18n";
+import { DEFAULT_DYNAMIC_ISLAND_PREFERENCE, IDLE_DYNAMIC_ISLAND_PRESENTATION } from "@dani-dex/contracts/ipc";
+import { translateFor } from "@dani-dex/i18n";
 import { fireEvent, render, waitFor } from "@solidjs/testing-library";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -17,7 +17,7 @@ describe("Dynamic island auto-hide", () => {
       onPresentation: vi.fn(() => () => undefined),
       onGeometry: vi.fn(() => () => undefined),
     };
-    vi.stubGlobal("openbot", { dynamicIsland: port });
+    vi.stubGlobal("daniDex", { dynamicIsland: port });
     vi.spyOn(navigator, "platform", "get").mockReturnValue("Linux");
     const { DynamicIslandSurface } = await import("./DynamicIslandSurface");
     vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(() => new DOMRect(20, 0, 120, 6));

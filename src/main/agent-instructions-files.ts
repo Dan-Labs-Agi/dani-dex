@@ -1,5 +1,5 @@
-import type { AgentInstructionsFile, SaveAgentInstructionsInput } from "@openbot/contracts/ipc";
-import { sourceText } from "@openbot/i18n/source";
+import type { AgentInstructionsFile, SaveAgentInstructionsInput } from "@dani-dex/contracts/ipc";
+import { sourceText } from "@dani-dex/i18n/source";
 import { Effect, Result } from "effect";
 import type { AgentService } from "../backend/agent/agent-service";
 import {

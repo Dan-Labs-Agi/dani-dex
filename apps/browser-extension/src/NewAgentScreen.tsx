@@ -1,12 +1,12 @@
-import type { AgentStatus, ClientAgentModelOption } from "@openbot/contracts/ipc";
-import { resolveCreationModel } from "@openbot/ui/features/agents/agent-creation-model";
+import type { AgentStatus, ClientAgentModelOption } from "@dani-dex/contracts/ipc";
+import { resolveCreationModel } from "@dani-dex/ui/features/agents/agent-creation-model";
 import {
   createFirstAgentDraft,
   FIRST_AGENT_SUGGESTIONS,
   type FirstAgentDraft,
   FirstAgentSetup,
-} from "@openbot/ui/features/agents/FirstAgentSetup";
-import { useText } from "@openbot/ui/text";
+} from "@dani-dex/ui/features/agents/FirstAgentSetup";
+import { useText } from "@dani-dex/ui/text";
 import { createMemo, createStore, onSettled } from "solid-js";
 import type { Workspace } from "./workspace";
 

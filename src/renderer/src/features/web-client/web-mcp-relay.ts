@@ -6,9 +6,9 @@ import {
   relayCallbackQuery,
   relayPageUrl,
   type SignInRelayStatus,
-} from "@openbot/contracts/ipc";
-import { sourceText } from "@openbot/i18n/source";
-import { runTeamEffect } from "@openbot/team-client";
+} from "@dani-dex/contracts/ipc";
+import { sourceText } from "@dani-dex/i18n/source";
+import { runTeamEffect } from "@dani-dex/team-client";
 import {
   cancelSignInRelay,
   completeSignInRelay,
@@ -16,8 +16,8 @@ import {
   startLinkSignInRelay,
   startMcpSignInRelay,
   type TeamAdminRequestError,
-} from "@openbot/team-client/team-admin-requests";
-import type { TeamApiRequest } from "@openbot/team-client/team-api-requests";
+} from "@dani-dex/team-client/team-admin-requests";
+import type { TeamApiRequest } from "@dani-dex/team-client/team-api-requests";
 import { Effect } from "effect";
 
 const POLL_MS = 1_000;

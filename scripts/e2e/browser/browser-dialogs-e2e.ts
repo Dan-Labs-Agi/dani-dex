@@ -12,8 +12,8 @@ class FixtureProcessTimeout extends Error {}
 const DIALOG_CASES = 32;
 
 const projectRoot = join(dirname(fileURLToPath(import.meta.url)), "../../..");
-const buildRoot = await mkdtemp(join(tmpdir(), "openbot-dialogs-"));
-const reportPath = join(projectRoot, ".openbot-build/browser-dialogs-e2e/report.json");
+const buildRoot = await mkdtemp(join(tmpdir(), "dani-dex-dialogs-"));
+const reportPath = join(projectRoot, ".dani-build/browser-dialogs-e2e/report.json");
 const runId = randomUUID();
 let sourceSha: string | undefined;
 try {

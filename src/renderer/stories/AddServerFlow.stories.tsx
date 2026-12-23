@@ -1,8 +1,8 @@
-import type { ServerSummary } from "@openbot/contracts/ipc";
-import { Heading, Text, Toaster } from "@openbot/ui";
-import { AddServerDialog, type HostedServerSetupStatus } from "@openbot/ui/features/servers/AddServerDialog";
-import { hostedServerPlansFromCatalog } from "@openbot/ui/features/servers/HostedServerPricing";
-import { ServerRail } from "@openbot/ui/features/servers/ServerRail";
+import type { ServerSummary } from "@dani-dex/contracts/ipc";
+import { Heading, Text, Toaster } from "@dani-dex/ui";
+import { AddServerDialog, type HostedServerSetupStatus } from "@dani-dex/ui/features/servers/AddServerDialog";
+import { hostedServerPlansFromCatalog } from "@dani-dex/ui/features/servers/HostedServerPricing";
+import { ServerRail } from "@dani-dex/ui/features/servers/ServerRail";
 import { createMemo, createSignal, onCleanup, Show } from "solid-js";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { MOCK_HOSTED_SERVER_CATALOG } from "../src/preview/mock-hosted-servers";

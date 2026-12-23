@@ -1,7 +1,7 @@
-import type { RoutineFields } from "@openbot/contracts/ipc";
-import { HostedServerUpsellDialog } from "@openbot/ui/features/servers/HostedServerUpsellDialog";
-import { HostedServerUpsellNotice } from "@openbot/ui/features/servers/HostedServerUpsellNotice";
-import type { HostedUpsellHost } from "@openbot/ui/features/servers/hosted-server-upsell-host";
+import type { RoutineFields } from "@dani-dex/contracts/ipc";
+import { HostedServerUpsellDialog } from "@dani-dex/ui/features/servers/HostedServerUpsellDialog";
+import { HostedServerUpsellNotice } from "@dani-dex/ui/features/servers/HostedServerUpsellNotice";
+import type { HostedUpsellHost } from "@dani-dex/ui/features/servers/hosted-server-upsell-host";
 import { createEffect, createMemo, createSignal, onSettled, Show, untrack } from "solid-js";
 import { usePlatform } from "../../platform";
 import {

@@ -1,10 +1,10 @@
-import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
+import { INPUT_LIMITS } from "@dani-dex/contracts/input-limits";
 import {
   SIDE_QUESTION_CAPABILITY,
   SIDE_QUESTION_THREADS_CAPABILITY,
-} from "@openbot/contracts/team-protocol/side-question-v1";
-import type { SideQuestionExchange } from "@openbot/ui/features/conversation/SideQuestionPanel";
-import { currentText } from "@openbot/ui/text";
+} from "@dani-dex/contracts/team-protocol/side-question-v1";
+import type { SideQuestionExchange } from "@dani-dex/ui/features/conversation/SideQuestionPanel";
+import { currentText } from "@dani-dex/ui/text";
 import type { Store, StoreSetter } from "solid-js";
 import { serverSupportsCapability } from "../../servers/server-capabilities";
 import { conversationPort } from "../conversation-port";

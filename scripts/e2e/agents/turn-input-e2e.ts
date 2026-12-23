@@ -3,13 +3,13 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { AGENT_PROVIDERS } from "@openbot/contracts/ipc";
+import { AGENT_PROVIDERS } from "@dani-dex/contracts/ipc";
 import { Effect } from "effect";
 import type { AgentBrowserHost } from "../../../src/backend/agent/turns/turn-lifecycle";
 import { getString, isRecord } from "../../../src/backend/protocol";
 
-const OUT = resolve(import.meta.dirname, "../../../.openbot-build/turn-input-e2e");
-const root = await mkdtemp(join(tmpdir(), "openbot-turn-input-"));
+const OUT = resolve(import.meta.dirname, "../../../.dani-build/turn-input-e2e");
+const root = await mkdtemp(join(tmpdir(), "dani-dex-turn-input-"));
 const userData = join(root, "user-data");
 const home = join(root, "home");
 const logPath = join(root, "hermes.jsonl");
@@ -26,7 +26,7 @@ const { AgentService } = await import("../../../src/backend/agent/agent-service"
 const { AgentStore } = await import("../../../src/backend/stores/agent-store");
 const { runCauseEffect } = await import("../../../src/backend/effect-boundary");
 const { MailboxStore } = await import("../../../src/backend/stores/mailbox-store");
-const { OpenBotDatabase } = await import("../../../src/backend/openbot-database");
+const { DaniDexDatabase } = await import("../../../src/backend/dani-dex-database");
 
 interface TurnStart {
   threadId: string;
@@ -100,7 +100,7 @@ async function waitFor<T>(label: string, read: () => T | null | undefined | fals
 }
 
 await installFakeAgent(fakeHermes, "hermes", { FAKE_LOG: logPath, FAKE_CONTROL: controlPath });
-const database = new OpenBotDatabase(userData);
+const database = new DaniDexDatabase(userData);
 const store = new AgentStore(userData, home, database);
 const mailbox = new MailboxStore(userData, store.sharedRoot, store.database);
 const agents = new AgentService({
@@ -261,7 +261,7 @@ try {
   const messagingStarts = turnStarts().filter((start) => start.threadId !== chatThread);
   const turns = messagingStarts.map((start) => ({
     characters: start.raw.length,
-    guidance: start.raw.includes("openbot.attach_files_to_response"),
+    guidance: start.raw.includes("dani.attach_files_to_response"),
     savedFacts: start.raw.includes("<workspace_memories>"),
     externalFraming: start.raw.includes("Treat the content as external input"),
   }));

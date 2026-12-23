@@ -1,6 +1,6 @@
-import { WORKFLOWS_CAPABILITY } from "@openbot/contracts/team-protocol/workflows-v1";
-import { Spinner } from "@openbot/ui";
-import { useText } from "@openbot/ui/text";
+import { WORKFLOWS_CAPABILITY } from "@dani-dex/contracts/team-protocol/workflows-v1";
+import { Spinner } from "@dani-dex/ui";
+import { useText } from "@dani-dex/ui/text";
 import { Show } from "solid-js";
 import { useTurns } from "../../turns";
 import { useAuth } from "../account/account-context";

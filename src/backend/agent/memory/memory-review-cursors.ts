@@ -1,9 +1,9 @@
-import { createOpenBotLogger } from "@openbot/logging";
+import { createDaniDexLogger } from "@dani-dex/logging";
 import { Effect, Schema, Semaphore } from "effect";
 import { writeJsonFileAtomically } from "../../lib/atomic-json-file";
 import { readVersionedJsonFile, type VersionedJsonFormat } from "../../stores/versioned-json-store";
 
-const logger = createOpenBotLogger("memory-review");
+const logger = createDaniDexLogger("memory-review");
 
 const StoredMemoryReviewCursors = Schema.Struct({
   version: Schema.Literal(1),

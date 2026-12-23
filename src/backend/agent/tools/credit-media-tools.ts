@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { attachmentMimeTypeForName } from "@openbot/contracts/attachment-files";
+import { attachmentMimeTypeForName } from "@dani-dex/contracts/attachment-files";
 import {
   CREDIT_MEDIA_PROMPT_LIMIT,
   CREDIT_MEDIA_REFERENCE_LIMIT,
@@ -12,8 +12,8 @@ import {
   creditMediaCost,
   creditMediaRequestProblem,
   creditMediaSpendable,
-} from "@openbot/contracts/credit-media";
-import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
+} from "@dani-dex/contracts/credit-media";
+import { INPUT_LIMITS } from "@dani-dex/contracts/input-limits";
 import {
   type ImageGenerationAspectRatio,
   type ImageGenerationInfo,
@@ -23,8 +23,8 @@ import {
   type MediaApprovalChoice,
   type MediaApprovalOffer,
   type VideoGenerationInfo,
-} from "@openbot/contracts/ipc";
-import { sourceText } from "@openbot/i18n/source";
+} from "@dani-dex/contracts/ipc";
+import { sourceText } from "@dani-dex/i18n/source";
 import { Effect, Exit, Fiber, type Scope } from "effect";
 import { z } from "zod";
 import { imageSizeOfBytes } from "../../files/image-size";
@@ -33,7 +33,7 @@ import type { CreditMediaInputRead, CreditMediaWorkflows } from "../../workflows
 import type { CreditAnswerVia, CreditsHoldAnswer, CreditsHoldCall, CreditsHoldWallet } from "../attention-registry";
 import { generatedImageName, generatedVideoName } from "../media/image-generation";
 import type { ImageFitter } from "../media/image-reader";
-import { openBotToolFailure, openBotToolResult } from "../routines/routine-tools";
+import { daniDexToolFailure, daniDexToolResult } from "../routines/routine-tools";
 
 export const LIST_MEDIA_MODELS_TOOL = "list_media_models";
 const GENERATE_IMAGE_TOOL = "generate_image";
@@ -219,7 +219,7 @@ interface PlannedJob {
   freeNote: string | null;
 }
 
-const failure = (message: string) => openBotToolFailure(message);
+const failure = (message: string) => daniDexToolFailure(message);
 
 interface Blocked {
   reason: "balance" | "agentsOff";
@@ -619,7 +619,7 @@ export class CreditMediaTools {
     if (!parsed.success) return failure(z.prettifyError(parsed.error));
     const kind = parsed.data.kind;
     const [models, balance] = yield* Effect.all([media.models(), media.balance()], { concurrency: "unbounded" });
-    return openBotToolResult({
+    return daniDexToolResult({
       balance: balance?.available ?? null,
       ...(balance?.welcome ? { freeCredits: balance.welcome } : {}),
       agentsCanUseCredits: this.#options.agentsAllowed(),
@@ -778,7 +778,7 @@ export class CreditMediaTools {
     run.facts.outcome = "generated";
     const file = shown.success === null ? {} : { file: shown.success };
     if (kind === "image") return this.#imageResult(planned, credits, bytes, size, file);
-    return openBotToolResult({
+    return daniDexToolResult({
       status: "shown",
       model: planned.model.id,
       credits,
@@ -882,7 +882,7 @@ export class CreditMediaTools {
       ...freeNote(planned),
     };
     const fitted = this.#options.fitImage?.(bytes);
-    if (!fitted || typeof fitted === "string") return openBotToolResult(summary);
+    if (!fitted || typeof fitted === "string") return daniDexToolResult(summary);
     return {
       success: true,
       contentItems: [

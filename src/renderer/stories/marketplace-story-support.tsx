@@ -1,4 +1,4 @@
-import { X_AGENT_LISTING_ID, X_EXTENSION_URL } from "@openbot/contracts/browser-extension-x";
+import { X_AGENT_LISTING_ID, X_EXTENSION_URL } from "@dani-dex/contracts/browser-extension-x";
 import {
   AVATAR_HUES,
   type ClientAgentSummary,
@@ -13,12 +13,12 @@ import {
   type McpSignInApp,
   type McpSignInState,
   type SkillCategory,
-} from "@openbot/contracts/ipc";
-import type { McpConnectFlow } from "@openbot/contracts/mcp-connect-flows";
-import { sourceText } from "@openbot/i18n";
-import { CONNECTOR_LISTINGS } from "@openbot/ui/features/connectors/connector-catalog";
-import { Marketplace } from "@openbot/ui/features/marketplace/Marketplace";
-import { AgentsDialog } from "@openbot/ui/features/marketplace/MarketplaceAgentsDialog";
+} from "@dani-dex/contracts/ipc";
+import type { McpConnectFlow } from "@dani-dex/contracts/mcp-connect-flows";
+import { sourceText } from "@dani-dex/i18n";
+import { CONNECTOR_LISTINGS } from "@dani-dex/ui/features/connectors/connector-catalog";
+import { Marketplace } from "@dani-dex/ui/features/marketplace/Marketplace";
+import { AgentsDialog } from "@dani-dex/ui/features/marketplace/MarketplaceAgentsDialog";
 import {
   type MarketplaceAgent,
   type MarketplaceApp,
@@ -27,15 +27,15 @@ import {
   type MarketplaceAppsBlock,
   type MarketplaceModel,
   X_APP_ID,
-} from "@openbot/ui/features/marketplace/marketplace-model";
+} from "@dani-dex/ui/features/marketplace/marketplace-model";
 import {
   createMarketplaceNavigation,
   type MarketplaceNavigation,
-} from "@openbot/ui/features/marketplace/marketplace-view";
-import { McpConnectDialog } from "@openbot/ui/features/settings/McpConnectDialog";
-import type { McpConnectSubject } from "@openbot/ui/features/settings/McpConnectShell";
-import type { MarketplacePluginApp } from "@openbot/ui/features/settings/marketplace-plugins";
-import { currentText } from "@openbot/ui/text";
+} from "@dani-dex/ui/features/marketplace/marketplace-view";
+import { McpConnectDialog } from "@dani-dex/ui/features/settings/McpConnectDialog";
+import type { McpConnectSubject } from "@dani-dex/ui/features/settings/McpConnectShell";
+import type { MarketplacePluginApp } from "@dani-dex/ui/features/settings/marketplace-plugins";
+import { currentText } from "@dani-dex/ui/text";
 import type { JSX } from "@solidjs/web";
 import { createSignal, createStore, onSettled, Show, untrack } from "solid-js";
 import { fn } from "storybook/test";
@@ -53,7 +53,7 @@ import {
   STORY_MARKETPLACE_SKILLS,
   STORY_MCP_SERVERS,
 } from "../src/preview/fixtures";
-import { mockTeamBlueprint } from "../src/preview/mock-openbot";
+import { mockTeamBlueprint } from "../src/preview/mock-dani-dex";
 import { CONNECTED_CONNECTOR_DETAILS, STORY_CONNECTOR_DETAILS, storyConnectorSet } from "./connector-fixtures";
 import { type ConnectOutcome, connectAs, subjectFor } from "./mcp-connect-stage";
 

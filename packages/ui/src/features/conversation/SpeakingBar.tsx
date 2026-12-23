@@ -1,9 +1,9 @@
-import { Button } from "@openbot/ui";
-import type { AgentProfile } from "@openbot/ui/data";
-import { AgentAvatar } from "@openbot/ui/features/agents/AgentAvatar";
-import { StopIcon } from "@openbot/ui/features/conversation/ConversationIcons";
-import { VoiceWaveform } from "@openbot/ui/features/conversation/VoiceRecordingMorph";
-import { useText } from "@openbot/ui/text";
+import { Button } from "@dani-dex/ui";
+import type { AgentProfile } from "@dani-dex/ui/data";
+import { AgentAvatar } from "@dani-dex/ui/features/agents/AgentAvatar";
+import { StopIcon } from "@dani-dex/ui/features/conversation/ConversationIcons";
+import { VoiceWaveform } from "@dani-dex/ui/features/conversation/VoiceRecordingMorph";
+import { useText } from "@dani-dex/ui/text";
 
 export interface SpeakingBarProps {
   agent: AgentProfile;

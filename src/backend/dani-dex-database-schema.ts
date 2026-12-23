@@ -1,14 +1,14 @@
 import type { DatabaseSync } from "node:sqlite";
-import { isDynamicRecord, isNumber } from "@openbot/contracts/runtime-values";
-import { sourceText } from "@openbot/i18n/source";
-import { createOpenBotLogger, toLogValue } from "@openbot/logging";
+import { isDynamicRecord, isNumber } from "@dani-dex/contracts/runtime-values";
+import { sourceText } from "@dani-dex/i18n/source";
+import { createDaniDexLogger, toLogValue } from "@dani-dex/logging";
 import { withTransaction } from "./database/sqlite-transaction";
 import type { OpenBotMigration } from "./migrations/migration";
 import { MIGRATIONS } from "./migrations/registry";
 
 const BASELINE_SCHEMA_VERSION = 8;
 
-export interface OpenBotMigrationOptions {
+export interface DaniDexMigrationOptions {
   appliedAt?: string;
   warn?: (message: string, error: unknown) => void;
   closedCleanly?: boolean;
@@ -16,17 +16,17 @@ export interface OpenBotMigrationOptions {
   migrations?: readonly OpenBotMigration[];
 }
 
-const logger = createOpenBotLogger("openbot-database-schema");
+const logger = createDaniDexLogger("dani-dex-database-schema");
 
 export const LATEST_SCHEMA_VERSION = MIGRATIONS[MIGRATIONS.length - 1]?.version ?? BASELINE_SCHEMA_VERSION;
 
-export function openBotDatabaseNeedsMigration(db: DatabaseSync): boolean {
+export function daniDexDatabaseNeedsMigration(db: DatabaseSync): boolean {
   if (!hasExistingSchema(db)) return true;
   const currentVersion = latestAppliedVersion(readAppliedVersions(db));
   return MIGRATIONS.some((migration) => migration.version > currentVersion);
 }
 
-export function migrateOpenBotDatabase(db: DatabaseSync, options: OpenBotMigrationOptions = {}): void {
+export function migrateDaniDexDatabase(db: DatabaseSync, options: DaniDexMigrationOptions = {}): void {
   const registry = options.migrations ?? MIGRATIONS;
   validateMigrationRegistry(registry);
   const supportedVersion = registry.at(-1)?.version ?? BASELINE_SCHEMA_VERSION;

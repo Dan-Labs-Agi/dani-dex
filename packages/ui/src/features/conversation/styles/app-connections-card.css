@@ -13,10 +13,10 @@
 .app-connections-row {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
-  gap: var(--openbot-space-3);
+  gap: var(--dani-space-3);
   align-items: center;
   min-height: 52px;
-  border-top: 1px solid var(--openbot-border);
+  border-top: 1px solid var(--dani-border);
 }
 
 .app-connections-row:first-child {
@@ -26,7 +26,7 @@
 .app-connections-row .app-connections-icon {
   width: 28px;
   height: 28px;
-  border-radius: var(--openbot-radius-md);
+  border-radius: var(--dani-radius-md);
 }
 
 .app-connections-text {
@@ -36,31 +36,31 @@
 
 .app-connections-name {
   overflow: hidden;
-  color: var(--openbot-text-primary);
-  font-size: var(--openbot-text-md);
+  color: var(--dani-text-primary);
+  font-size: var(--dani-text-md);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .app-connections-status {
-  color: var(--openbot-text-secondary);
-  font-size: var(--openbot-text-sm);
-  line-height: var(--openbot-leading-sm);
+  color: var(--dani-text-secondary);
+  font-size: var(--dani-text-sm);
+  line-height: var(--dani-leading-sm);
   overflow-wrap: anywhere;
 }
 
 .app-connections-actions {
   display: inline-flex;
-  gap: var(--openbot-space-2);
+  gap: var(--dani-space-2);
   align-items: center;
 }
 
 .app-connections-done {
   display: inline-flex;
-  gap: var(--openbot-space-1);
+  gap: var(--dani-space-1);
   align-items: center;
-  color: var(--openbot-success);
-  font-size: var(--openbot-text-sm);
+  color: var(--dani-success);
+  font-size: var(--dani-text-sm);
 }
 
 .app-connections-done > svg {
@@ -70,6 +70,6 @@
 
 .app-connections-note {
   margin: 0;
-  color: var(--openbot-text-secondary);
-  font-size: var(--openbot-text-sm);
+  color: var(--dani-text-secondary);
+  font-size: var(--dani-text-sm);
 }

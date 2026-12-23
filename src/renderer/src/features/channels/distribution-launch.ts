@@ -1,4 +1,4 @@
-import type { ChannelCommand, CreateAgentInput } from "@openbot/contracts/ipc";
+import type { ChannelCommand, CreateAgentInput } from "@dani-dex/contracts/ipc";
 
 const roles = [
   [

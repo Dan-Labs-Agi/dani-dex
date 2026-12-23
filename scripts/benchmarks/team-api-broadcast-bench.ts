@@ -2,13 +2,13 @@ import { randomBytes } from "node:crypto";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
-import type { AgentEvent, AgentRuntimeSnapshot, AgentSummary, ConversationMessage } from "@openbot/contracts/ipc";
-import { isDynamicRecord, isNumber, isString } from "@openbot/contracts/runtime-values";
-import { TEAM_API_ROUTES } from "@openbot/contracts/team-api-routes";
-import { TEAM_PROTOCOL_V1_WEBSOCKET } from "@openbot/contracts/team-protocol";
-import { TEAM_CURRENT_CAPABILITIES } from "@openbot/contracts/team-protocol/current";
-import { createOpenBotLogger } from "@openbot/logging";
+import { INPUT_LIMITS } from "@dani-dex/contracts/input-limits";
+import type { AgentEvent, AgentRuntimeSnapshot, AgentSummary, ConversationMessage } from "@dani-dex/contracts/ipc";
+import { isDynamicRecord, isNumber, isString } from "@dani-dex/contracts/runtime-values";
+import { TEAM_API_ROUTES } from "@dani-dex/contracts/team-api-routes";
+import { TEAM_PROTOCOL_V1_WEBSOCKET } from "@dani-dex/contracts/team-protocol";
+import { TEAM_CURRENT_CAPABILITIES } from "@dani-dex/contracts/team-protocol/current";
+import { createDaniDexLogger } from "@dani-dex/logging";
 import { Effect } from "effect";
 import { runCauseEffect } from "../../src/backend/effect-boundary";
 import { setPerfProbeSink } from "../../src/backend/perf-probe-hooks";
@@ -17,7 +17,7 @@ import { TeamApiServer } from "../../src/main/team-api-server";
 import { TeamStore } from "../../src/main/team-store";
 
 const APP_VERSION = "0.43.0";
-const OUT = resolve(import.meta.dirname, "../../.openbot-build/team-api-broadcast-bench");
+const OUT = resolve(import.meta.dirname, "../../.dani-build/team-api-broadcast-bench");
 const AGENT_ID = "agent-bench";
 const THREAD_ID = "thread-bench";
 const TURN_ID = "turn-bench";
@@ -135,7 +135,7 @@ function benchAgent(): AgentSummary {
     model: "gpt-5",
     reasoningEffort: "medium",
     threadId: THREAD_ID,
-    workspacePath: join(tmpdir(), "openbot-broadcast-bench-workspace"),
+    workspacePath: join(tmpdir(), "dani-dex-broadcast-bench-workspace"),
     preview: "",
     updatedAt: null,
     avatarSeed: AGENT_ID,
@@ -588,7 +588,7 @@ try {
     agents: fakeAgents,
     mailbox,
     browser,
-    logger: createOpenBotLogger("team-api-broadcast-bench", (line) => logged.push(line)),
+    logger: createDaniDexLogger("team-api-broadcast-bench", (line) => logged.push(line)),
   });
   const port = await Effect.runPromise(server.start());
   for (const clientCount of options.clients) {

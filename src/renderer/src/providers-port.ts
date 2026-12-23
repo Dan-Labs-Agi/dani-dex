@@ -1,30 +1,30 @@
-import type { OpenBotDesktopApi } from "@openbot/contracts/ipc";
+import type { DaniDexDesktopApi } from "@dani-dex/contracts/ipc";
 
 interface ProvidersPort {
-  cancelProviderCodeLogin: OpenBotDesktopApi["cancelProviderCodeLogin"];
-  connectProvider: OpenBotDesktopApi["connectProvider"];
-  connectProviderInMainlandChina: OpenBotDesktopApi["connectProviderInMainlandChina"];
-  cancelProviderSignIn: OpenBotDesktopApi["cancelProviderSignIn"];
-  refreshAgentProviders: OpenBotDesktopApi["refreshAgentProviders"];
-  setProviderOn: OpenBotDesktopApi["setProviderOn"];
-  restartProvider: OpenBotDesktopApi["restartProvider"];
-  cancelProviderRestart: OpenBotDesktopApi["cancelProviderRestart"];
-  chooseInstalledCli: OpenBotDesktopApi["chooseInstalledCli"];
-  startProviderCodeLogin: OpenBotDesktopApi["startProviderCodeLogin"];
-  providerRuntimes: OpenBotDesktopApi["providerRuntimes"];
-  connectProviderAccount: OpenBotDesktopApi["connectProviderAccount"];
-  connectProviderAccountKey: OpenBotDesktopApi["connectProviderAccountKey"];
-  cancelProviderAccountSignIn: OpenBotDesktopApi["cancelProviderAccountSignIn"];
-  renameProviderAccount: OpenBotDesktopApi["renameProviderAccount"];
-  removeProviderAccount: OpenBotDesktopApi["removeProviderAccount"];
-  setProviderAccountPool: OpenBotDesktopApi["setProviderAccountPool"];
-  setLiveVoiceAccount: OpenBotDesktopApi["setLiveVoiceAccount"];
-  signOutProvider: OpenBotDesktopApi["signOutProvider"];
-  providerUsageResets: OpenBotDesktopApi["providerUsageResets"];
-  resetProviderUsage: OpenBotDesktopApi["resetProviderUsage"];
-  providerAdmin: OpenBotDesktopApi["providerAdmin"];
+  cancelProviderCodeLogin: DaniDexDesktopApi["cancelProviderCodeLogin"];
+  connectProvider: DaniDexDesktopApi["connectProvider"];
+  connectProviderInMainlandChina: DaniDexDesktopApi["connectProviderInMainlandChina"];
+  cancelProviderSignIn: DaniDexDesktopApi["cancelProviderSignIn"];
+  refreshAgentProviders: DaniDexDesktopApi["refreshAgentProviders"];
+  setProviderOn: DaniDexDesktopApi["setProviderOn"];
+  restartProvider: DaniDexDesktopApi["restartProvider"];
+  cancelProviderRestart: DaniDexDesktopApi["cancelProviderRestart"];
+  chooseInstalledCli: DaniDexDesktopApi["chooseInstalledCli"];
+  startProviderCodeLogin: DaniDexDesktopApi["startProviderCodeLogin"];
+  providerRuntimes: DaniDexDesktopApi["providerRuntimes"];
+  connectProviderAccount: DaniDexDesktopApi["connectProviderAccount"];
+  connectProviderAccountKey: DaniDexDesktopApi["connectProviderAccountKey"];
+  cancelProviderAccountSignIn: DaniDexDesktopApi["cancelProviderAccountSignIn"];
+  renameProviderAccount: DaniDexDesktopApi["renameProviderAccount"];
+  removeProviderAccount: DaniDexDesktopApi["removeProviderAccount"];
+  setProviderAccountPool: DaniDexDesktopApi["setProviderAccountPool"];
+  setLiveVoiceAccount: DaniDexDesktopApi["setLiveVoiceAccount"];
+  signOutProvider: DaniDexDesktopApi["signOutProvider"];
+  providerUsageResets: DaniDexDesktopApi["providerUsageResets"];
+  resetProviderUsage: DaniDexDesktopApi["resetProviderUsage"];
+  providerAdmin: DaniDexDesktopApi["providerAdmin"];
 }
 
 export function providersPort(): ProvidersPort {
-  return window.openbot;
+  return window.daniDex;
 }

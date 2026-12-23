@@ -25,7 +25,7 @@ import {
   TEAM_PROTOCOL_VERSION_HEADER,
   type TeamProtocolV2Json,
   teamProtocolV2AuthenticationTranscript,
-} from "@openbot/contracts/team-protocol";
+} from "@dani-dex/contracts/team-protocol";
 import {
   expandTeamCapabilitiesV10,
   readTeamHostCompatibility,
@@ -35,26 +35,26 @@ import {
   teamCapabilityHeaders,
   teamCapabilityLists,
   teamWebRtcClientProtocol,
-} from "@openbot/contracts/team-protocol/current";
+} from "@dani-dex/contracts/team-protocol/current";
 import {
   decodeServerSafeModeReason,
   SERVER_SAFE_MODE_CAPABILITY,
   SERVER_SAFE_MODE_ROUTES,
   type ServerSafeModeReason,
-} from "@openbot/contracts/team-protocol/server-safe-mode-v1";
-import { teamSideRouteCodec } from "@openbot/contracts/team-protocol/side-routes";
-import { TEAM_PROTOCOL_V9 } from "@openbot/contracts/team-protocol/v9";
-import { encodeTeamProtocolV9WebRtcHttpRequest } from "@openbot/contracts/team-protocol/v9-webrtc-adapter";
-import { decodeTeamProtocolSupportV10, TEAM_PROTOCOL_V10 } from "@openbot/contracts/team-protocol/v10";
-import { decodeTeamProtocolV10WebRtcHttpResponse } from "@openbot/contracts/team-protocol/v10-webrtc-adapter";
-import { sourceText } from "@openbot/i18n/source";
+} from "@dani-dex/contracts/team-protocol/server-safe-mode-v1";
+import { teamSideRouteCodec } from "@dani-dex/contracts/team-protocol/side-routes";
+import { TEAM_PROTOCOL_V9 } from "@dani-dex/contracts/team-protocol/v9";
+import { encodeTeamProtocolV9WebRtcHttpRequest } from "@dani-dex/contracts/team-protocol/v9-webrtc-adapter";
+import { decodeTeamProtocolSupportV10, TEAM_PROTOCOL_V10 } from "@dani-dex/contracts/team-protocol/v10";
+import { decodeTeamProtocolV10WebRtcHttpResponse } from "@dani-dex/contracts/team-protocol/v10-webrtc-adapter";
+import { sourceText } from "@dani-dex/i18n/source";
 import { plugin } from "bun";
 import { Effect, Exit } from "effect";
+import { DaniDexDatabase } from "../../../src/backend/dani-dex-database";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
-import { OpenBotDatabase } from "../../../src/backend/openbot-database";
 import type { TeamWebRtcChannel } from "../../../src/main/team-webrtc-bridge";
 
-const OUT = resolve(import.meta.dirname, "../../../.openbot-build/server-safe-mode-e2e");
+const OUT = resolve(import.meta.dirname, "../../../.dani-build/server-safe-mode-e2e");
 const HOST_VERSION = "0.0.0-e2e";
 const CLIENT_VERSION = "0.74.0";
 const STEP_DEADLINE_MS = 30_000;
@@ -413,7 +413,7 @@ const peers: InstanceType<typeof TeamWebRtcHostPeer>[] = [];
 
 try {
   mkdirSync(userData, { recursive: true });
-  const database = new OpenBotDatabase(userData);
+  const database = new DaniDexDatabase(userData);
   await runCauseEffect(database.initialize());
   const databaseFile = relative(userData, database.path);
   database.close();

@@ -1,5 +1,5 @@
 import { appendFileSync, existsSync, readFileSync } from "node:fs";
-import { type DynamicRecord, isDynamicRecord } from "@openbot/contracts/runtime-values";
+import { type DynamicRecord, isDynamicRecord } from "@dani-dex/contracts/runtime-values";
 import { type AcpParams, type AcpPeer, type AcpRequest, logCall, logEntry, serveFakeAcpAgent } from "../acp-agent";
 
 // A stand-in for the Hermes executable. `hermes acp --version` and `hermes --version`
@@ -196,7 +196,7 @@ async function callTool(
   }
   let answer = await mcp(server, "tools/call", 2, { name, arguments: args });
   if (answer.error && !answer.result)
-    answer = await mcp(server, "tools/call", 3, { name: `openbot.${name}`, arguments: args });
+    answer = await mcp(server, "tools/call", 3, { name: `dani.${name}`, arguments: args });
   if (!answer.result) {
     logResult({ ...trace, turnId, tool: name, args, result: null, error: answer.error ?? "no result" });
     return;
@@ -328,7 +328,7 @@ async function runPlan(peer: AcpPeer, turn: PlannedTurn, plan: TurnPlan, text: s
         status: "failed",
         rawOutput: { isError: true, content: [{ type: "text", text: fails }] },
       });
-      logResult({ turnId, tool: title.replace("mcp__openbot__", ""), args: rawInput, result: null, error: fails });
+      logResult({ turnId, tool: title.replace("mcp__dani__", ""), args: rawInput, result: null, error: fails });
       return;
     }
     const rawOutput = await run();
@@ -343,7 +343,7 @@ async function runPlan(peer: AcpPeer, turn: PlannedTurn, plan: TurnPlan, text: s
   const calls = [...(plan.calls ?? [])];
   for (let call = calls.shift(); call && !turn.stopped; call = calls.shift()) {
     const { tool, arguments: args = {}, fails } = call;
-    await toolItem(`mcp__openbot__${tool}`, "other", () => callTool(sessionId, tool, args, turnId), args, fails);
+    await toolItem(`mcp__dani__${tool}`, "other", () => callTool(sessionId, tool, args, turnId), args, fails);
     if (plan.repeatLastCall && calls.length === 0) {
       calls.push(call);
       await new Promise((done) => setTimeout(done, 200));

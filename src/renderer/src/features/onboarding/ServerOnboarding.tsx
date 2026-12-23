@@ -1,6 +1,6 @@
-import type { AgentModelId, AgentProviderId } from "@openbot/contracts/ipc";
-import { Button, ErrorReference, IconButton, X } from "@openbot/ui";
-import { useText } from "@openbot/ui/text";
+import type { AgentModelId, AgentProviderId } from "@dani-dex/contracts/ipc";
+import { Button, ErrorReference, IconButton, X } from "@dani-dex/ui";
+import { useText } from "@dani-dex/ui/text";
 import { createSignal, createUniqueId, onSettled, Show } from "solid-js";
 import { listenForEscape } from "./onboarding-escape";
 import { createSetupProviders, SetupProviderPicker, type SetupProviderProps } from "./SetupProviderPicker";

@@ -1,28 +1,28 @@
 import { createHash, randomBytes } from "node:crypto";
-import type { DiscordDelivery } from "@openbot/contracts/signal-protocol/discord-api";
-import type { DiscordRouteGuild } from "@openbot/contracts/signal-protocol/discord-route";
-import type { GitHubRouteRepository } from "@openbot/contracts/signal-protocol/github-route";
+import type { DiscordDelivery } from "@dani-dex/contracts/signal-protocol/discord-api";
+import type { DiscordRouteGuild } from "@dani-dex/contracts/signal-protocol/discord-route";
+import type { GitHubRouteRepository } from "@dani-dex/contracts/signal-protocol/github-route";
 import {
   INGRESS_QUEUE_CAPABILITY,
   type IngressRoute,
   isIngressQueueKey,
   type QueuedSignalMessage,
-} from "@openbot/contracts/signal-protocol/ingress-queue";
+} from "@dani-dex/contracts/signal-protocol/ingress-queue";
 import {
   INGRESS_ROUTES_CAPABILITY,
   SIGNAL_GO_AWAY_CAPABILITY,
   SIGNAL_GO_AWAY_WITHIN_MS_LIMIT,
   SIGNAL_HOME_WATCH_CAPABILITY,
   SIGNAL_RESUME_FROM_CAPABILITY,
-} from "@openbot/contracts/signal-protocol/messages";
-import type { SlackRouteTeam } from "@openbot/contracts/signal-protocol/slack-route";
+} from "@dani-dex/contracts/signal-protocol/messages";
+import type { SlackRouteTeam } from "@dani-dex/contracts/signal-protocol/slack-route";
 import {
   TELEGRAM_CAPABILITY,
   TELEGRAM_ROUTE_TTL_SECONDS,
   type TelegramCallResult,
   type TelegramRouteChat,
   telegramRouteChatKey,
-} from "@openbot/contracts/signal-protocol/telegram-route";
+} from "@dani-dex/contracts/signal-protocol/telegram-route";
 import {
   verifyWatchProof,
   WATCH_RELAY_CAPABILITY,
@@ -35,9 +35,9 @@ import {
   watchClockAccepts,
   watchProofMessage,
   watchSealedDigest,
-} from "@openbot/contracts/signal-protocol/watch-relay";
-import type { WebhookRoute, WebhookSignatureFormat } from "@openbot/contracts/signal-protocol/webhook-route";
-import { sourceText } from "@openbot/i18n/source";
+} from "@dani-dex/contracts/signal-protocol/watch-relay";
+import type { WebhookRoute, WebhookSignatureFormat } from "@dani-dex/contracts/signal-protocol/webhook-route";
+import { sourceText } from "@dani-dex/i18n/source";
 import { Context, Deferred, Effect, Fiber, Layer, Result, Schema } from "effect";
 import { type HandedOverQueue, IngressQueue, queueRouteKey, type RouteWake, type RouteWaker } from "./ingress-queue";
 import {
@@ -116,7 +116,7 @@ export interface RemoteTokenProvider {
 }
 
 export class SignalTokens extends Context.Service<SignalTokens, RemoteTokenProvider>()(
-  "@openbot/remote-api/SignalTokens",
+  "@dani-dex/remote-api/SignalTokens",
 ) {
   static layer(provider: RemoteTokenProvider) {
     return Layer.succeed(SignalTokens, provider);

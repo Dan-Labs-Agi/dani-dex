@@ -1,9 +1,9 @@
-import { decodePluginCatalog, PLUGIN_CATALOG_PATH, type PluginCatalog } from "@openbot/contracts/plugin-catalog";
-import { createOpenBotLogger, toLogValue } from "@openbot/logging";
+import { decodePluginCatalog, PLUGIN_CATALOG_PATH, type PluginCatalog } from "@dani-dex/contracts/plugin-catalog";
+import { createDaniDexLogger, toLogValue } from "@dani-dex/logging";
 import { Effect, Schema } from "effect";
 import { type CatalogPluginServer, catalogPluginServersOf } from "../analytics-plugin-catalog";
 
-const logger = createOpenBotLogger("plugin-catalog");
+const logger = createDaniDexLogger("plugin-catalog");
 
 const CATALOG_LIFETIME_MS = 30 * 60 * 1000;
 const CATALOG_REQUEST_TIMEOUT_MS = 10_000;

@@ -1,7 +1,7 @@
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { ConversationSnapshot, QueueDelivery } from "@openbot/contracts/ipc";
+import type { ConversationSnapshot, QueueDelivery } from "@dani-dex/contracts/ipc";
 import { describe, expect, it } from "vitest";
 import type { DeliveryContext } from "../../stores/mailbox-store";
 import { deliveryPromptInput } from "../delivery/delivery-content";

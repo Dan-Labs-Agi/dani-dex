@@ -1,18 +1,18 @@
 import { RequestError } from "@agentclientprotocol/sdk";
-import { isKeyOnlyProvider, isStandaloneBlockedProvider } from "@openbot/contracts/agent-providers";
-import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
+import { isKeyOnlyProvider, isStandaloneBlockedProvider } from "@dani-dex/contracts/agent-providers";
+import { INPUT_LIMITS } from "@dani-dex/contracts/input-limits";
 import {
   type AgentStepActivity,
   agentProviderName,
   COMPUTER_USE_MCP_SERVER_NAME,
   CONVERSATION_TRACE_TEXT_LIMIT,
   DEFAULT_PROVIDER_ACCOUNT_ID,
-} from "@openbot/contracts/ipc";
-import { type DynamicRecord, isString } from "@openbot/contracts/runtime-values";
-import { sourceText } from "@openbot/i18n/source";
-import { redactText } from "@openbot/logging";
-import { classifyFailure } from "@openbot/telemetry";
-import { OPENBOT_BROWSER_NAMESPACE } from "../../browser/browser-tools";
+} from "@dani-dex/contracts/ipc";
+import { type DynamicRecord, isString } from "@dani-dex/contracts/runtime-values";
+import { sourceText } from "@dani-dex/i18n/source";
+import { redactText } from "@dani-dex/logging";
+import { classifyFailure } from "@dani-dex/telemetry";
+import { DANI_DEX_BROWSER_NAMESPACE } from "../../browser/browser-tools";
 import {
   bridgedToolName,
   type DynamicToolCallParams,
@@ -451,23 +451,23 @@ function bridgedTool(item: ThreadItem) {
 
 const TOOL_RESULT_PROGRESS = sourceText("status.agent.toolResultReviewing");
 
-export function openBotTool(item: ThreadItem): string | null {
+export function daniDexTool(item: ThreadItem): string | null {
   const bridged = bridgedToolName(item);
   if (bridged) return bridged.startsWith("openbot.") ? bridged.slice("openbot.".length) : null;
   const acp = acpBridgedTool(item);
   if (acp) return acp.namespace === "openbot" ? acp.tool : null;
-  if (item.type === "toolCall") return /^mcp__openbot__(.+)$/u.exec(getString(item, "name") ?? "")?.[1] ?? null;
+  if (item.type === "toolCall") return /^mcp__dani__(.+)$/u.exec(getString(item, "name") ?? "")?.[1] ?? null;
   if (item.type === "mcpToolCall" && getString(item, "server") !== "openbot") return null;
   return item.type === "dynamicToolCall" || item.type === "mcpToolCall" ? getString(item, "tool") : null;
 }
 
 function browserTool(item: ThreadItem): string | null {
   const bridged = bridgedTool(item);
-  if (bridged) return bridged.namespace === OPENBOT_BROWSER_NAMESPACE ? bridged.tool : null;
+  if (bridged) return bridged.namespace === DANI_DEX_BROWSER_NAMESPACE ? bridged.tool : null;
   if (item.type === "toolCall") {
-    return /^mcp__openbot_browser__(.+)$/u.exec(getString(item, "name") ?? "")?.[1] ?? null;
+    return /^mcp__dani_browser__(.+)$/u.exec(getString(item, "name") ?? "")?.[1] ?? null;
   }
-  if (item.type !== "dynamicToolCall" || getString(item, "namespace") !== OPENBOT_BROWSER_NAMESPACE) return null;
+  if (item.type !== "dynamicToolCall" || getString(item, "namespace") !== DANI_DEX_BROWSER_NAMESPACE) return null;
   return getString(item, "tool");
 }
 
@@ -512,7 +512,7 @@ function messageRecipients(item: ThreadItem): string[] {
 
 export function toolTraceDetail(item: ThreadItem): { command: string | null; recipientAgentIds: string[] | null } {
   const command = getString(item, "command");
-  const recipients = openBotTool(item) === "send_message" ? messageRecipients(item) : [];
+  const recipients = daniDexTool(item) === "send_message" ? messageRecipients(item) : [];
   return { command, recipientAgentIds: recipients.length > 0 ? recipients : null };
 }
 
@@ -608,20 +608,20 @@ export function toolProgressText(item: ThreadItem, completed: boolean): string |
   if (getString(item, "server") === COMPUTER_USE_MCP_SERVER_NAME || descriptor.includes(COMPUTER_USE_MCP_SERVER_NAME)) {
     return sourceText(completed ? "status.computerUse.progressDeciding" : "status.computerUse.progressActing");
   }
-  const openBot = openBotTool(item);
-  if (openBot === "search_memories" || openBot === "list_memories") {
+  const daniDex = daniDexTool(item);
+  if (daniDex === "search_memories" || daniDex === "list_memories") {
     return completed ? null : sourceText("status.agent.memoriesSearching");
   }
-  if (openBot === "history_search" || openBot === "history_read") {
+  if (daniDex === "history_search" || daniDex === "history_read") {
     return completed ? null : sourceText("status.agent.chatsSearching");
   }
-  if (openBot === "remember" || openBot === "forget_memory" || openBot === "set_memory_inclusion") {
+  if (daniDex === "remember" || daniDex === "forget_memory" || daniDex === "set_memory_inclusion") {
     return completed ? TOOL_RESULT_PROGRESS : sourceText("status.agent.memoriesUpdating");
   }
-  if (openBot === "set_backdrop") return completed ? TOOL_RESULT_PROGRESS : sourceText("status.agent.backdropSetting");
-  if (openBot === "read_local_skill") return completed ? TOOL_RESULT_PROGRESS : sourceText("status.agent.skillReading");
-  if (openBot === "send_feedback") return completed ? TOOL_RESULT_PROGRESS : sourceText("status.agent.feedbackSending");
-  if (openBot === "withdraw_feedback")
+  if (daniDex === "set_backdrop") return completed ? TOOL_RESULT_PROGRESS : sourceText("status.agent.backdropSetting");
+  if (daniDex === "read_local_skill") return completed ? TOOL_RESULT_PROGRESS : sourceText("status.agent.skillReading");
+  if (daniDex === "send_feedback") return completed ? TOOL_RESULT_PROGRESS : sourceText("status.agent.feedbackSending");
+  if (daniDex === "withdraw_feedback")
     return completed ? TOOL_RESULT_PROGRESS : sourceText("status.agent.feedbackWithdrawing");
   const skill = getString(item, "name") === "Skill" ? getString(item, "skill") : null;
   if (skill) return completed ? TOOL_RESULT_PROGRESS : sourceText("status.agent.skillUsing", { name: skill });
@@ -672,7 +672,7 @@ const TOOL_USAGE_ACTIVITIES: Readonly<Record<ToolUsageKind, AgentStepActivity>> 
   other: "working",
 };
 
-const READING_OPENBOT_TOOLS = new Set([
+const READING_DANI_DEX_TOOLS = new Set([
   "search_memories",
   "list_memories",
   "read_local_skill",
@@ -684,10 +684,10 @@ export function toolActivity(item: ThreadItem, completed: boolean): AgentStepAct
   if (!isToolItem(item)) return null;
   if (completed) return "reviewing";
   if (browserTool(item) !== null) return "browsing";
-  const openBot = openBotTool(item);
-  if (openBot === "send_message") return "delegating";
-  if (openBot === "web_search") return "searching";
-  if (READING_OPENBOT_TOOLS.has(openBot ?? "")) return "reading";
+  const daniDex = daniDexTool(item);
+  if (daniDex === "send_message") return "delegating";
+  if (daniDex === "web_search") return "searching";
+  if (READING_DANI_DEX_TOOLS.has(daniDex ?? "")) return "reading";
   return TOOL_USAGE_ACTIVITIES[toolUsage(item)?.kind ?? "other"];
 }
 

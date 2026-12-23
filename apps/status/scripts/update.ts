@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { parseArgs } from "node:util";
-import { createOpenBotLogger, registerSecretValue } from "@openbot/logging";
+import { createDaniDexLogger, registerSecretValue } from "@dani-dex/logging";
 import { Schema } from "effect";
 import {
   type CheckDay,
@@ -22,7 +22,7 @@ import {
   statusDates,
 } from "../src/model";
 
-const logger = createOpenBotLogger("status-update");
+const logger = createDaniDexLogger("status-update");
 
 const { values: args } = parseArgs({
   options: {

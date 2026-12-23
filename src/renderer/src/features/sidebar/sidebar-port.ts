@@ -1,16 +1,16 @@
-import type { OpenBotDesktopApi } from "@openbot/contracts/ipc";
+import type { DaniDexDesktopApi } from "@dani-dex/contracts/ipc";
 
 interface SidebarPort {
   agent: Pick<
-    OpenBotDesktopApi["agent"],
+    DaniDexDesktopApi["agent"],
     "getSidebarLayout" | "mutateSidebarLayout" | "getSidebarPins" | "setSidebarPins" | "seedSidebarPins"
   >;
-  storage: Pick<OpenBotDesktopApi["storage"], "getDisk" | "getMachineMetrics">;
-  hostAdmin: Pick<OpenBotDesktopApi["hostAdmin"], "getMachineAlerts">;
+  storage: Pick<DaniDexDesktopApi["storage"], "getDisk" | "getMachineMetrics">;
+  hostAdmin: Pick<DaniDexDesktopApi["hostAdmin"], "getMachineAlerts">;
 }
 
 export type SidebarCardsPort = Pick<SidebarPort, "storage" | "hostAdmin">;
 
 export function sidebarPort(): SidebarPort {
-  return window.openbot;
+  return window.daniDex;
 }

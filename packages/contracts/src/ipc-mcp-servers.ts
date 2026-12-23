@@ -3,7 +3,7 @@ import { isBoolean, isDynamicRecord, isNumber, isOneOf, isString } from "./runti
 
 export const MCP_SERVERS_CAPABILITY = "mcp-servers-v1";
 
-export const RESERVED_MCP_SERVER_NAMES = ["openbot", "openbot_browser"] as const;
+export const RESERVED_MCP_SERVER_NAMES = ["openbot", "dani_browser"] as const;
 
 export const COMPUTER_USE_MCP_SERVER_NAME = "computer_use";
 export const COMPUTER_USE_MCP_SERVER_ID = "openbot-computer-use";

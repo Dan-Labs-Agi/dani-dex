@@ -3,11 +3,11 @@ import { execFileSync } from "node:child_process";
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { isDynamicRecord, isNumber, isString } from "@openbot/contracts/runtime-values";
+import { isDynamicRecord, isNumber, isString } from "@dani-dex/contracts/runtime-values";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
 import { ClaudeAgentClient } from "../../../src/backend/providers/claude/claude-client";
 
-const OUT = resolve(import.meta.dirname, "../../../.openbot-build/claude-windows-cmd-e2e");
+const OUT = resolve(import.meta.dirname, "../../../.dani-build/claude-windows-cmd-e2e");
 
 interface VariantReport {
   name: string;
@@ -101,7 +101,7 @@ function imageName(pid: number): string {
 
 async function runVariant(variant: Variant): Promise<VariantReport> {
   const report: VariantReport = { name: variant.name, passed: false };
-  const root = await mkdtemp(join(tmpdir(), `openbot-claude-windows-cmd-e2e-${variant.name}-`));
+  const root = await mkdtemp(join(tmpdir(), `dani-dex-claude-windows-cmd-e2e-${variant.name}-`));
   let client: ClaudeAgentClient | null = null;
   let standInPid: number | null = null;
   try {

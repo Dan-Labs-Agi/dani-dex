@@ -11,8 +11,8 @@ import {
   WorkflowFolderRefusal,
   type WorkflowFolderRefusalReason,
   type WorkflowFoldersSnapshot,
-} from "@openbot/contracts/ipc";
-import { sourceText } from "@openbot/i18n/source";
+} from "@dani-dex/contracts/ipc";
+import { sourceText } from "@dani-dex/i18n/source";
 import { Effect, Semaphore } from "effect";
 import { StoredStateFailure, storedIO, storedSync } from "../database/stored-state-effects";
 import { writeFileAtomically } from "../lib/atomic-json-file";

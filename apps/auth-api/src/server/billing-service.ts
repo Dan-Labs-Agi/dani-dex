@@ -24,19 +24,19 @@ import {
   storageTierGb,
   storageTierLookupKey,
   storageTierOf,
-} from "@openbot/contracts/billing";
-import type { BillingDetails, BillingDetailsRequest } from "@openbot/contracts/billing-details";
+} from "@dani-dex/contracts/billing";
+import type { BillingDetails, BillingDetailsRequest } from "@dani-dex/contracts/billing-details";
 import {
   CUSTOM_SERVER_METADATA_KIND,
   CUSTOM_SERVER_PAID_STATUSES,
   type CustomServerPlan,
-} from "@openbot/contracts/custom-server-plans";
+} from "@dani-dex/contracts/custom-server-plans";
 import type {
   HostedServerCatalog,
   HostedServerCatalogPlan,
   HostedServerEntryPoint,
   HostedServerPlanPrices,
-} from "@openbot/contracts/hosted-servers";
+} from "@dani-dex/contracts/hosted-servers";
 import {
   LICENSE_METADATA,
   LICENSE_METADATA_KIND,
@@ -44,10 +44,10 @@ import {
   licensePeriodAmount,
   ORDER_METADATA,
   parseLicenseOrder,
-} from "@openbot/contracts/license";
-import type { ReferralMoney } from "@openbot/contracts/referral";
-import { isDynamicRecord, isOneOf, isString } from "@openbot/contracts/runtime-values";
-import { sourceText } from "@openbot/i18n/source";
+} from "@dani-dex/contracts/license";
+import type { ReferralMoney } from "@dani-dex/contracts/referral";
+import { isDynamicRecord, isOneOf, isString } from "@dani-dex/contracts/runtime-values";
+import { sourceText } from "@dani-dex/i18n/source";
 import { Context, Effect, Exit, Layer } from "effect";
 import { SOLD_OUT_PLANS } from "../lib/pricing-page";
 import {

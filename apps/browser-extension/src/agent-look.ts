@@ -1,6 +1,6 @@
-import { avatarHeadColor } from "@openbot/brand/bloub-avatar";
-import type { AvatarColor, ClientAgentSummary } from "@openbot/contracts/ipc";
-import type { AppFormat } from "@openbot/i18n";
+import { avatarHeadColor } from "@dani-dex/brand/bloub-avatar";
+import type { AvatarColor, ClientAgentSummary } from "@dani-dex/contracts/ipc";
+import type { AppFormat } from "@dani-dex/i18n";
 
 export function avatarAgent(agent: ClientAgentSummary, color: AvatarColor | undefined) {
   return { avatarSeed: agent.avatarSeed, avatarHue: agent.avatarHue, avatarColor: color ?? null, avatarUrl: null };

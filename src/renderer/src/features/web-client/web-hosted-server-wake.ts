@@ -1,5 +1,5 @@
-import { parseHostedServerStatus } from "@openbot/contracts/hosted-servers";
-import { createHostedServerStatusCheck, createHostedServerWake } from "@openbot/team-client/hosted-server-wake";
+import { parseHostedServerStatus } from "@dani-dex/contracts/hosted-servers";
+import { createHostedServerStatusCheck, createHostedServerWake } from "@dani-dex/team-client/hosted-server-wake";
 import { Effect } from "effect";
 
 export function createWebHostedServerWake(accountFetch: typeof fetch, now: () => number = Date.now) {

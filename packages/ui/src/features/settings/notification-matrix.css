@@ -1,12 +1,12 @@
 .notification-scope-title {
   display: inline-flex;
   align-items: center;
-  gap: var(--openbot-space-2);
+  gap: var(--dani-space-2);
 }
 
 .notification-matrix {
   display: grid;
-  gap: var(--openbot-space-3);
+  gap: var(--dani-space-3);
 }
 
 .notification-matrix-server-mark {
@@ -16,7 +16,7 @@
 .notification-matrix-server-mark > .server-rail-logo {
   width: 32px;
   height: 32px;
-  border-radius: var(--openbot-radius-md);
+  border-radius: var(--dani-radius-md);
 }
 
 .notification-matrix-agent > .ui-item-media {
@@ -32,27 +32,27 @@
   display: flex;
   width: 100%;
   align-items: center;
-  gap: var(--openbot-space-4);
-  padding: var(--openbot-space-3) var(--openbot-space-4);
+  gap: var(--dani-space-4);
+  padding: var(--dani-space-3) var(--dani-space-4);
   border: 0;
   background: transparent;
-  color: var(--openbot-text-muted);
+  color: var(--dani-text-muted);
   font: inherit;
-  font-size: var(--openbot-text-md);
-  font-weight: var(--openbot-weight-medium);
-  line-height: var(--openbot-leading-md);
+  font-size: var(--dani-text-md);
+  font-weight: var(--dani-weight-medium);
+  line-height: var(--dani-leading-md);
   text-align: start;
   cursor: pointer;
 }
 
 .notification-matrix-add:hover,
 .notification-matrix-add[data-expanded] {
-  background: var(--openbot-bg-control-hover);
-  color: var(--openbot-text-primary);
+  background: var(--dani-bg-control-hover);
+  color: var(--dani-text-primary);
 }
 
 .notification-matrix-add:focus-visible {
-  outline: 1px solid var(--openbot-border-strong);
+  outline: 1px solid var(--dani-border-strong);
   outline-offset: -1px;
 }
 
@@ -63,13 +63,13 @@
   flex: none;
   align-items: center;
   justify-content: center;
-  border: 1px dashed var(--openbot-border-strong);
-  border-radius: var(--openbot-radius-md);
+  border: 1px dashed var(--dani-border-strong);
+  border-radius: var(--dani-radius-md);
 }
 
 .notification-matrix-add-icon > svg {
-  width: var(--openbot-icon-sm);
-  height: var(--openbot-icon-sm);
+  width: var(--dani-icon-sm);
+  height: var(--dani-icon-sm);
 }
 
 .ui-item-description.notification-matrix-notes {

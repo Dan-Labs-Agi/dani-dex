@@ -1,19 +1,19 @@
 import { randomUUID } from "node:crypto";
-import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
+import { INPUT_LIMITS } from "@dani-dex/contracts/input-limits";
 import type {
   AgentApprovalPermissions,
   AgentPromptQuestion,
   AgentPromptResolution,
   RespondToBrowserTakeoverInput,
-} from "@openbot/contracts/ipc";
+} from "@dani-dex/contracts/ipc";
 import {
   COMPUTER_USE_MCP_SERVER_NAME,
   isReservedMcpServerName,
   MCP_ELICITATION_DECISION_QUESTION_ID,
   vaultExpiryText,
-} from "@openbot/contracts/ipc";
-import { type DynamicRecord, isString } from "@openbot/contracts/runtime-values";
-import { decodeSharedLocationAnswer } from "@openbot/contracts/team-protocol/ui-block-location-v1";
+} from "@dani-dex/contracts/ipc";
+import { type DynamicRecord, isString } from "@dani-dex/contracts/runtime-values";
+import { decodeSharedLocationAnswer } from "@dani-dex/contracts/team-protocol/ui-block-location-v1";
 import {
   normalizeUiBlockSpec,
   UI_API_KEY_SCOPE_FIELD_ID,
@@ -27,8 +27,8 @@ import {
   type UiFormField,
   type UiVaultRequestField,
   uiBlockFallbackQuestions,
-} from "@openbot/contracts/ui-blocks";
-import { sourceText } from "@openbot/i18n/source";
+} from "@dani-dex/contracts/ui-blocks";
+import { sourceText } from "@dani-dex/i18n/source";
 import type { BrowserToolArguments } from "../../browser/browser-tools";
 import { type DynamicToolResult, getArray, getRecord, getString, isRecord } from "../../protocol";
 import type { SavedApiKey } from "../agent-api-keys";

@@ -1,6 +1,6 @@
-import type { AgentEvent, CrmCustomer, TeamRealtimeEvent } from "@openbot/contracts/ipc";
-import { CRM_ROUTES, crmEvent } from "@openbot/contracts/team-protocol/crm-v1";
-import { decodeTeamProtocolV2Json } from "@openbot/contracts/team-protocol/v2";
+import type { AgentEvent, CrmCustomer, TeamRealtimeEvent } from "@dani-dex/contracts/ipc";
+import { CRM_ROUTES, crmEvent } from "@dani-dex/contracts/team-protocol/crm-v1";
+import { decodeTeamProtocolV2Json } from "@dani-dex/contracts/team-protocol/v2";
 import {
   decodeRemoteCrmActivityPage,
   decodeRemoteCrmApplyResult,
@@ -8,8 +8,8 @@ import {
   decodeRemoteCrmOverview,
   decodeRemoteCrmPaymentPage,
   decodeRemoteCrmSettings,
-} from "@openbot/team-client/crm-decoding";
-import type { TeamApiRequest } from "@openbot/team-client/team-api-requests";
+} from "@dani-dex/team-client/crm-decoding";
+import type { TeamApiRequest } from "@dani-dex/team-client/team-api-requests";
 import type { CrmHost } from "../crm/crm-port";
 
 interface WebCrmHostOptions {

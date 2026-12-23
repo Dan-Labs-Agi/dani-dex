@@ -1,17 +1,17 @@
-import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
+import { INPUT_LIMITS } from "@dani-dex/contracts/input-limits";
 import type {
   DetectedAcpAgent,
   DetectedModelServer,
   DiscoverModelsInput,
   DiscoverModelsResult,
   ProviderDetectionSettings,
-} from "@openbot/contracts/ipc";
+} from "@dani-dex/contracts/ipc";
 import {
   customProviderEndpointKey,
   DEFAULT_MODEL_SERVERS,
   isNewCustomProviderId,
   sameCustomProviderOrigin,
-} from "@openbot/contracts/ipc";
+} from "@dani-dex/contracts/ipc";
 import { Context, Effect, Exit, Fiber, Layer, ManagedRuntime, Scope } from "effect";
 import { scanAcpAgents } from "../../backend/providers/acp/acp-agent-scan";
 import type { CustomProviderConfig } from "../../backend/providers/opencode/opencode-config";
@@ -86,7 +86,7 @@ class ProviderDiscovery extends Context.Service<
     scanAgents(): Effect.Effect<DetectedAcpAgent[]>;
     discoverModels(input: DiscoverModelsInput): Effect.Effect<DiscoverModelsResult, ProbeError>;
   }
->()("openbot/main/ProviderDiscovery") {
+>()("dani-dex/main/ProviderDiscovery") {
   static layer(dependencies: ProviderDetectionDependencies) {
     return Layer.effect(
       ProviderDiscovery,

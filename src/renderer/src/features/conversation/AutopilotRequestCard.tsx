@@ -1,7 +1,7 @@
-import { autopilotRequestReply } from "@openbot/contracts/agent-autopilot-command";
-import type { ConversationUiBlock, UiBlockResponse, UiBlockState, UiConfirmBlock } from "@openbot/contracts/ui-blocks";
-import { UiConfirmBlock as ConfirmCard } from "@openbot/ui/features/conversation/ui-blocks/UiConfirmBlock";
-import { useText } from "@openbot/ui/text";
+import { autopilotRequestReply } from "@dani-dex/contracts/agent-autopilot-command";
+import type { ConversationUiBlock, UiBlockResponse, UiBlockState, UiConfirmBlock } from "@dani-dex/contracts/ui-blocks";
+import { UiConfirmBlock as ConfirmCard } from "@dani-dex/ui/features/conversation/ui-blocks/UiConfirmBlock";
+import { useText } from "@dani-dex/ui/text";
 import { createSignal } from "solid-js";
 import type { SendMessageResult } from "./conversation-types";
 

@@ -12,13 +12,13 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { createOpenBotLogger } from "@openbot/logging";
+import { createDaniDexLogger } from "@dani-dex/logging";
 import QRCode from "qrcode";
 import { z } from "zod";
 
 const NAME = "openbot-cli-control-replies-e2e";
 const ROOT = resolve(import.meta.dirname, "..", "..");
-const OUT = join(ROOT, ".openbot-build", NAME);
+const OUT = join(ROOT, ".dani-build", NAME);
 const HOSTING = join(ROOT, "scripts", "hosting");
 const DEADLINE_MS = 30_000;
 const ESC = "\u001b";
@@ -28,7 +28,7 @@ const OSC_C1 = "\u009d";
 const QR_COLORS = new RegExp(`${ESC}\\[(0|3[07]|4[07])m`, "gu");
 const NAMESPACE_FLAG = "--in-namespace";
 const ROOT_CASES_START = "openbot-cli-root-cases:";
-const logger = createOpenBotLogger(NAME);
+const logger = createDaniDexLogger(NAME);
 
 function copyWithLines(source: string, target: string, swaps: Record<string, string>) {
   const lines = readFileSync(join(HOSTING, source), "utf8").split("\n");
@@ -198,7 +198,7 @@ async function runRootCasesInNamespace(): Promise<RootResult[]> {
       name: "root: a socket file with no listener does not answer",
       exitCode: 1,
       stdout: [],
-      stderr: ["dani-dex does not answer. Read the log with: openbot logs"],
+      stderr: ["dani-dex does not answer. Read the log with: dani-dex logs"],
       absent: [refused],
     });
     await stop(real);

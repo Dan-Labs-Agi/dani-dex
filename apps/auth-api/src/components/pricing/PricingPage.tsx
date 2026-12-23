@@ -1,9 +1,9 @@
-import type { BillingPlanId } from "@openbot/contracts/billing";
-import { type LicenseTier, pricingOrderSearch } from "@openbot/contracts/license";
-import type { TranslatedLocale } from "@openbot/i18n";
-import { Checkbox } from "@openbot/ui/checkbox";
-import { OrderForm, type OrderFormOrder } from "@openbot/ui/features/billing/OrderForm";
-import { TextProvider, useText } from "@openbot/ui/text";
+import type { BillingPlanId } from "@dani-dex/contracts/billing";
+import { type LicenseTier, pricingOrderSearch } from "@dani-dex/contracts/license";
+import type { TranslatedLocale } from "@dani-dex/i18n";
+import { Checkbox } from "@dani-dex/ui/checkbox";
+import { OrderForm, type OrderFormOrder } from "@dani-dex/ui/features/billing/OrderForm";
+import { TextProvider, useText } from "@dani-dex/ui/text";
 import { Link } from "@tanstack/solid-router";
 import { type Accessor, createSignal, createUniqueId, onSettled, Show } from "solid-js";
 import { landingAnalytics } from "../../lib/analytics";

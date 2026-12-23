@@ -1,5 +1,5 @@
-import type { HostAdminDesktopApi, HostReleaseStatus, HostUpdateStatus } from "@openbot/contracts/ipc";
-import { sourceText } from "@openbot/i18n/source";
+import type { HostAdminDesktopApi, HostReleaseStatus, HostUpdateStatus } from "@dani-dex/contracts/ipc";
+import { sourceText } from "@dani-dex/i18n/source";
 import { clone } from "./mock-support";
 
 export interface MockHostUpdateOptions {

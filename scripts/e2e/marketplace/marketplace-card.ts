@@ -14,7 +14,7 @@ import {
   isAgentTemplateCardPng,
   type MarketplaceAgentDetail,
   type MarketplaceSkillDetail,
-} from "@openbot/contracts/ipc";
+} from "@dani-dex/contracts/ipc";
 import { cloudflareAccessHeaders } from "../../hosting/cloudflare-access-headers";
 import type { MarketplaceCardJob } from "./marketplace-card-page";
 

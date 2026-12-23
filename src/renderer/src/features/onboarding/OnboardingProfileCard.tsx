@@ -1,8 +1,8 @@
-import { inferOrganizationFromEmail, onboardingSuggestedName } from "@openbot/contracts/google-profile";
-import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
-import type { CentralAuthUser } from "@openbot/contracts/ipc";
-import { Badge, Button, Input, UserAvatar } from "@openbot/ui";
-import { useText } from "@openbot/ui/text";
+import { inferOrganizationFromEmail, onboardingSuggestedName } from "@dani-dex/contracts/google-profile";
+import { INPUT_LIMITS } from "@dani-dex/contracts/input-limits";
+import type { CentralAuthUser } from "@dani-dex/contracts/ipc";
+import { Badge, Button, Input, UserAvatar } from "@dani-dex/ui";
+import { useText } from "@dani-dex/ui/text";
 import { createEffect, createMemo, createStore, Show } from "solid-js";
 
 export interface OnboardingProfileCardProps {

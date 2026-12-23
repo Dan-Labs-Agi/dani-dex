@@ -1,17 +1,17 @@
-import type { ProviderAdminDesktopApi } from "@openbot/contracts/ipc";
-import type { ProviderKeyApi } from "@openbot/ui/features/settings/OpenCodeKeyDialog";
+import type { ProviderAdminDesktopApi } from "@dani-dex/contracts/ipc";
+import type { ProviderKeyApi } from "@dani-dex/ui/features/settings/OpenCodeKeyDialog";
 
 export const providerKeyApi: ProviderKeyApi = {
-  getProviderApiKeyState: (provider) => window.openbot.getProviderApiKeyState(provider),
-  setProviderApiKey: (input) => window.openbot.setProviderApiKey(input),
-  clearProviderApiKey: (provider) => window.openbot.clearProviderApiKey(provider),
-  openExternal: (destination) => window.openbot.openExternal(destination),
+  getProviderApiKeyState: (provider) => window.daniDex.getProviderApiKeyState(provider),
+  setProviderApiKey: (input) => window.daniDex.setProviderApiKey(input),
+  clearProviderApiKey: (provider) => window.daniDex.clearProviderApiKey(provider),
+  openExternal: (destination) => window.daniDex.openExternal(destination),
 };
 
 export function hostProviderKeyApi(
   admin: () => ProviderAdminDesktopApi,
   serverId: string,
-  openExternal: ProviderKeyApi["openExternal"] = (destination) => window.openbot.openExternal(destination),
+  openExternal: ProviderKeyApi["openExternal"] = (destination) => window.daniDex.openExternal(destination),
 ): ProviderKeyApi {
   return {
     onHost: true,

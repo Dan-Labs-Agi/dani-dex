@@ -1,6 +1,6 @@
 // @vitest-environment node
 
-import { DuplexPipeline, type DuplexState } from "@openbot/contracts/voice-duplex";
+import { DuplexPipeline, type DuplexState } from "@dani-dex/contracts/voice-duplex";
 import { describe, expect, it } from "vitest";
 
 async function* pieces(parts: string[], signal: AbortSignal, gate?: Promise<void>) {

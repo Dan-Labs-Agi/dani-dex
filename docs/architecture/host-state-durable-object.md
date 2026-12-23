@@ -135,8 +135,8 @@ protocol. The E2E compares the answers of mode `read` with mode `off`.
 
 `bun run test:host-state-sessions` (`apps/auth-api/scripts/host-state-sessions-e2e.ts`) and
 `bun run test:host-state-object` run on local workerd with local D1 and the object. Both are in
-`check:api`. Reports: `.openbot-build/host-state-sessions-e2e/report.json` and
-`.openbot-build/host-state-object-e2e/report.json`.
+`check:api`. Reports: `.dani-build/host-state-sessions-e2e/report.json` and
+`.dani-build/host-state-object-e2e/report.json`.
 
 | Case | Mode `off`: primary queries, rows read | Mode `read`: primary queries, rows read |
 | --- | ---: | ---: |

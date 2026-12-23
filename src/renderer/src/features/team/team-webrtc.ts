@@ -1,5 +1,5 @@
-import { isString } from "@openbot/contracts/runtime-values";
-import { decodeSignalServerMessage } from "@openbot/contracts/signal-protocol/decode";
+import { isString } from "@dani-dex/contracts/runtime-values";
+import { decodeSignalServerMessage } from "@dani-dex/contracts/signal-protocol/decode";
 import {
   SIGNAL_CLIENT_RECONNECT_GRACE_MS,
   SIGNAL_HOME_WATCH_CAPABILITY,
@@ -8,11 +8,11 @@ import {
   SIGNAL_TURN_REFRESH_INTERVAL_MS,
   type SignalClientMessage,
   type SignalServerMessage,
-} from "@openbot/contracts/signal-protocol/messages";
-import { BROWSER_EGRESS_CHANNEL } from "@openbot/contracts/team-protocol/browser-egress-v1";
-import { TEAM_PROTOCOL_V2_CHANNELS } from "@openbot/contracts/team-protocol/v2";
-import { sourceText } from "@openbot/i18n/source";
-import { iceCandidateRoute } from "@openbot/team-client/ice-diagnostics";
+} from "@dani-dex/contracts/signal-protocol/messages";
+import { BROWSER_EGRESS_CHANNEL } from "@dani-dex/contracts/team-protocol/browser-egress-v1";
+import { TEAM_PROTOCOL_V2_CHANNELS } from "@dani-dex/contracts/team-protocol/v2";
+import { sourceText } from "@dani-dex/i18n/source";
+import { iceCandidateRoute } from "@dani-dex/team-client/ice-diagnostics";
 import { encodeTeamWebRtcPayload, TeamWebRtcPayloadDecoder } from "./team-webrtc-framing";
 import { isPrivateNetworkCandidate, privateNetworkSdp } from "./team-webrtc-private-network";
 

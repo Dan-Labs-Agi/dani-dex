@@ -1,12 +1,12 @@
-import type { OnePasswordConnectorStatus } from "@openbot/contracts/ipc";
+import type { OnePasswordConnectorStatus } from "@dani-dex/contracts/ipc";
 import {
   ONEPASSWORD_CONNECTOR_CAPABILITY,
   ONEPASSWORD_CONNECTOR_ROUTES,
   ONEPASSWORD_CONNECTOR_TOKEN_LIMIT,
   ONEPASSWORD_CONNECTOR_VAULT_LIMIT,
   ONEPASSWORD_CONNECTOR_VAULT_NAME_LIMIT,
-} from "@openbot/contracts/team-protocol/onepassword-connector-v1";
-import { sourceText } from "@openbot/i18n/source";
+} from "@dani-dex/contracts/team-protocol/onepassword-connector-v1";
+import { sourceText } from "@dani-dex/i18n/source";
 import { runCauseEffect } from "../../../backend/effect-boundary";
 import type { TeamApiOnePasswordConnector } from "../dependencies";
 import { HttpError } from "../http-error";

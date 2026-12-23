@@ -1,5 +1,5 @@
-import type { AgentModelOption } from "@openbot/contracts/ipc";
-import { requestedPersonaRole } from "@openbot/contracts/team-protocol/agent-personas-v1";
+import type { AgentModelOption } from "@dani-dex/contracts/ipc";
+import { requestedPersonaRole } from "@dani-dex/contracts/team-protocol/agent-personas-v1";
 import { BUSINESS_PERSONAS } from "./persona-business-catalog";
 import { COMMERCIAL_PERSONAS } from "./persona-commercial-catalog";
 import { CORPORATE_PERSONAS } from "./persona-corporate-catalog";
@@ -21,8 +21,8 @@ export const PERSONAS: readonly Persona[] = [
     ].join("\n\n"),
     modelRoute: { provider: "claude", id: "claude-sonnet-5" },
     tools: {
-      "openbot.ask_user": "Confirm entry requirements and the evidence the hiring team can collect.",
-      "openbot.attach_files_to_response": "Share the blank interview guide and scorecard for review.",
+      "dani.ask_user": "Confirm entry requirements and the evidence the hiring team can collect.",
+      "dani.attach_files_to_response": "Share the blank interview guide and scorecard for review.",
     },
     skill: {
       name: "structured-interview",
@@ -46,8 +46,8 @@ export const PERSONAS: readonly Persona[] = [
     ].join("\n\n"),
     modelRoute: { provider: "codex", id: "gpt-6-luna" },
     tools: {
-      "openbot.web_search": "Verify public company triggers and their dates.",
-      "openbot.list_tables": "Find an approved prospect table before querying it.",
+      "dani.web_search": "Verify public company triggers and their dates.",
+      "dani.list_tables": "Find an approved prospect table before querying it.",
     },
     skill: {
       name: "lead-qualification",
@@ -71,8 +71,8 @@ export const PERSONAS: readonly Persona[] = [
     ].join("\n\n"),
     modelRoute: { provider: "dani", id: "dani/auto" },
     tools: {
-      "openbot.query_data": "Check funnel baselines and experiment guardrails in approved data.",
-      "openbot.ask_user": "Confirm the decision threshold and business guardrails.",
+      "dani.query_data": "Check funnel baselines and experiment guardrails in approved data.",
+      "dani.ask_user": "Confirm the decision threshold and business guardrails.",
     },
     skill: {
       name: "growth-experiment",

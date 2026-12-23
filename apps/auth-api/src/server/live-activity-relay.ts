@@ -2,7 +2,7 @@ import {
   LIVE_ACTIVITY_SEALED_LIMIT,
   LIVE_ACTIVITY_TOKEN_PATTERN,
   type LiveActivityRelayPush,
-} from "@openbot/contracts/live-activity-relay";
+} from "@dani-dex/contracts/live-activity-relay";
 import {
   NOTIFICATION_SEALED_LIMIT,
   NOTIFICATION_SOUND_FILES,
@@ -10,9 +10,9 @@ import {
   NOTIFICATION_TOKEN_PATTERN,
   type NotificationRelayPush,
   type NotificationSound,
-} from "@openbot/contracts/notification-relay";
-import { type DynamicRecord, isDynamicRecord, isString } from "@openbot/contracts/runtime-values";
-import { WATCH_WIDGET_PUSH_TOKEN_PATTERN } from "@openbot/contracts/watch-protocol";
+} from "@dani-dex/contracts/notification-relay";
+import { type DynamicRecord, isDynamicRecord, isString } from "@dani-dex/contracts/runtime-values";
+import { WATCH_WIDGET_PUSH_TOKEN_PATTERN } from "@dani-dex/contracts/watch-protocol";
 import { Effect, Schema } from "effect";
 import { importPKCS8, SignJWT } from "jose";
 

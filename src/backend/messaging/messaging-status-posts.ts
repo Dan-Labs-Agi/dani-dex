@@ -1,9 +1,9 @@
 import { readFileSync } from "node:fs";
-import { createOpenBotLogger } from "@openbot/logging";
+import { createDaniDexLogger } from "@dani-dex/logging";
 import { Effect, Schema, Semaphore } from "effect";
 import { writeJsonFileAtomically } from "../lib/atomic-json-file";
 
-const logger = createOpenBotLogger("messaging-status-posts");
+const logger = createDaniDexLogger("messaging-status-posts");
 
 const Target = Schema.Struct({ platformChannelId: Schema.String, replyThreadId: Schema.NullOr(Schema.String) });
 

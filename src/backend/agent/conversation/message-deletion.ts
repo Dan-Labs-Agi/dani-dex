@@ -1,4 +1,8 @@
-import type { ConversationMessage, ConversationSnapshot, DeleteConversationMessageInput } from "@openbot/contracts/ipc";
+import type {
+  ConversationMessage,
+  ConversationSnapshot,
+  DeleteConversationMessageInput,
+} from "@dani-dex/contracts/ipc";
 import { Effect } from "effect";
 import type { AgentTasks } from "../../agent-tasks/agent-tasks";
 import { type MessageDeleteAccess, MessageDeleteRefused } from "../../conversations/message-delete";

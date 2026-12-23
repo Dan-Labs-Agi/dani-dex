@@ -1,16 +1,16 @@
-import { attachmentReferenceIds } from "@openbot/contracts/attachment-references";
-import { serializeChatTagReference } from "@openbot/contracts/chat-tag-references";
-import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
+import { attachmentReferenceIds } from "@dani-dex/contracts/attachment-references";
+import { serializeChatTagReference } from "@dani-dex/contracts/chat-tag-references";
+import { INPUT_LIMITS } from "@dani-dex/contracts/input-limits";
 import {
   type DraftAttachment,
   isAttachmentSummary,
   type MarketplaceSkillDetail,
   SKILL_CREATION_REQUEST,
-} from "@openbot/contracts/ipc";
-import { isDynamicRecord, isString } from "@openbot/contracts/runtime-values";
-import { decodeQueueEditRequest, type QueueEditRequest } from "@openbot/contracts/team-protocol/queue-edit-v1";
-import { skillExamplePrompt } from "@openbot/ui/components/SkillPreview";
-import type { ComposerSelection } from "@openbot/ui/features/conversation/ComposerEditor";
+} from "@dani-dex/contracts/ipc";
+import { isDynamicRecord, isString } from "@dani-dex/contracts/runtime-values";
+import { decodeQueueEditRequest, type QueueEditRequest } from "@dani-dex/contracts/team-protocol/queue-edit-v1";
+import { skillExamplePrompt } from "@dani-dex/ui/components/SkillPreview";
+import type { ComposerSelection } from "@dani-dex/ui/features/conversation/ComposerEditor";
 import type { ComposerDraft } from "./conversation-types";
 
 export const EMPTY_DRAFT: ComposerDraft = {

@@ -1,4 +1,4 @@
-import { type CreditMediaModel, type CreditMediaPrice, creditMediaPrice } from "@openbot/contracts/credit-media";
+import { type CreditMediaModel, type CreditMediaPrice, creditMediaPrice } from "@dani-dex/contracts/credit-media";
 import {
   CREDIT_MEDIA_KINDS,
   CREDIT_MODEL_COSTS,
@@ -6,10 +6,10 @@ import {
   type CreditMediaKind,
   type CreditModelMaker,
   creditModelMakerNamed,
-} from "@openbot/contracts/credits";
-import { CreditIcon } from "@openbot/ui/features/credits/CreditIcon";
-import { MakerLogo } from "@openbot/ui/features/credits/MakerLogo";
-import { Search } from "@openbot/ui/icons";
+} from "@dani-dex/contracts/credits";
+import { CreditIcon } from "@dani-dex/ui/features/credits/CreditIcon";
+import { MakerLogo } from "@dani-dex/ui/features/credits/MakerLogo";
+import { Search } from "@dani-dex/ui/icons";
 import { createMemo, createSignal, For, onSettled, Show } from "solid-js";
 import { landingAnalytics } from "../../lib/analytics";
 import { CREDITS_ROUTE } from "../../lib/credits-page";

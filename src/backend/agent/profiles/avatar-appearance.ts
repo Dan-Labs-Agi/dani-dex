@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { isChiefSeed } from "@openbot/brand/characters";
+import { isChiefSeed } from "@dani-dex/brand/characters";
 import {
   type AgentSummary,
   type AvatarColor,
@@ -8,7 +8,7 @@ import {
   isChiefOnlyAvatarHue,
   nearestAvatarHue,
   OTHER_AGENT_AVATAR_HUES,
-} from "@openbot/contracts/ipc";
+} from "@dani-dex/contracts/ipc";
 
 type AvatarFields = Pick<AgentSummary, "avatarSeed" | "avatarHue" | "avatarColor">;
 type AgentAppearance = AvatarFields & Pick<AgentSummary, "id" | "name">;

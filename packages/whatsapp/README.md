@@ -1,4 +1,4 @@
-# @openbot/whatsapp
+# @dani-dex/whatsapp
 
 The WhatsApp client of the WhatsApp connector: a fork of Baileys without its copyleft parts, dani-dex's
 own Signal-protocol code, and the encrypted store of one linked device. The connector itself

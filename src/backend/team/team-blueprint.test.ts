@@ -2,8 +2,8 @@
 
 import { readdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
-import type { TeamBlueprint } from "@openbot/contracts/team-blueprint";
-import { STARTER_TEAMS } from "@openbot/contracts/team-templates";
+import type { TeamBlueprint } from "@dani-dex/contracts/team-blueprint";
+import { STARTER_TEAMS } from "@dani-dex/contracts/team-templates";
 import { afterEach, describe, expect, it } from "vitest";
 import { fillInputs, installTeam, roomRules, type TeamInstallPort, validateTeamBlueprint } from "./team-blueprint";
 import { setTeamSkillInstaller, teamBlueprintsTool } from "./team-blueprint-tool";

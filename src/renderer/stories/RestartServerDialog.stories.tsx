@@ -1,6 +1,6 @@
-import type { ServerSummary } from "@openbot/contracts/ipc";
-import { Button, Toaster } from "@openbot/ui";
-import { RestartServerDialog } from "@openbot/ui/features/servers/RestartServerDialog";
+import type { ServerSummary } from "@dani-dex/contracts/ipc";
+import { Button, Toaster } from "@dani-dex/ui";
+import { RestartServerDialog } from "@dani-dex/ui/features/servers/RestartServerDialog";
 import { createSignal, onCleanup } from "solid-js";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 

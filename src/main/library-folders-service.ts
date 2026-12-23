@@ -3,7 +3,7 @@ import type {
   LibraryFolderContext,
   LibraryFoldersSnapshot,
   StoredFileWorkflow,
-} from "@openbot/contracts/ipc";
+} from "@dani-dex/contracts/ipc";
 import { Effect } from "effect";
 import type { AgentLibraryFolders, LibraryFileStamp } from "../backend/agent/skills/library-folder-tools";
 import { storedSync } from "../backend/database/stored-state-effects";

@@ -8,7 +8,7 @@ import {
   chatVisualAppTheme,
   chatVisualDocument,
   withoutResourceHints,
-} from "@openbot/contracts/chat-visual";
+} from "@dani-dex/contracts/chat-visual";
 import { isTrustedRendererUrl } from "./trusted-renderer";
 
 const DOCUMENT_MIME_TYPES = new Set(["text/html", "application/xhtml+xml", "image/svg+xml"]);

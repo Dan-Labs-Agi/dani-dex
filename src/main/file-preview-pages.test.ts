@@ -3,7 +3,7 @@
 import { mkdir, mkdtemp, realpath, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { CHAT_VISUAL_PAGE_LIMIT } from "@openbot/contracts/chat-visual";
+import { CHAT_VISUAL_PAGE_LIMIT } from "@dani-dex/contracts/chat-visual";
 import { afterEach, describe, expect, it } from "vitest";
 import { FilePreviewPages } from "./file-preview-pages";
 
@@ -97,7 +97,7 @@ describe("workspace HTML preview pages", () => {
     });
 
     async function reviewFolder() {
-      root = await realpath(await mkdtemp(join(tmpdir(), "openbot-preview-")));
+      root = await realpath(await mkdtemp(join(tmpdir(), "dani-dex-preview-")));
       const folder = join(root, "review");
       await mkdir(join(folder, "images"), { recursive: true });
       await mkdir(join(folder, ".state"));

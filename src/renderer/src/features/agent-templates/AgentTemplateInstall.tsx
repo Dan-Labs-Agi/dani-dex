@@ -1,7 +1,7 @@
-import type { AddedAgent, AgentTemplateDetail, ServerSummary } from "@openbot/contracts/ipc";
-import { classifyFailure } from "@openbot/telemetry";
-import { AgentTemplateInstallDialog } from "@openbot/ui/features/agents/AgentTemplateInstallDialog";
-import { useText } from "@openbot/ui/text";
+import type { AddedAgent, AgentTemplateDetail, ServerSummary } from "@dani-dex/contracts/ipc";
+import { classifyFailure } from "@dani-dex/telemetry";
+import { AgentTemplateInstallDialog } from "@dani-dex/ui/features/agents/AgentTemplateInstallDialog";
+import { useText } from "@dani-dex/ui/text";
 import { createEffect, createStore } from "solid-js";
 import { actionToast } from "../../action-toast";
 import { desktopAnalytics } from "../../analytics";

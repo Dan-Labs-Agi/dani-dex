@@ -1,11 +1,11 @@
 import {
   cloudSpeechModel,
+  type DaniDexDesktopApi,
   DEFAULT_SPEECH_SETTINGS,
   DEFAULT_VOICE_SETTINGS,
   type DictationKeyProvider,
   ELEVENLABS_VOICE_MODEL_ID,
   isLocalVoiceModelId,
-  type OpenBotDesktopApi,
   SPEECH_MODEL_ID,
   type SpeechKeyProvider,
   type SpeechModelStatus,
@@ -20,7 +20,7 @@ import {
   type VoiceServerSettings,
   type VoiceSettings,
   type VoiceStreamTranscript,
-} from "@openbot/contracts/ipc";
+} from "@dani-dex/contracts/ipc";
 import { clone, type Listener, type MockRuntime } from "./mock-support";
 
 export interface MockVoiceOptions {
@@ -157,7 +157,7 @@ export function createMockVoice(options: MockVoiceOptions, { emit, schedule }: M
     }
   };
 
-  const voice: OpenBotDesktopApi["voice"] = {
+  const voice: DaniDexDesktopApi["voice"] = {
     getModelStatus: async () => status(settings.modelId),
     getModelStatuses: async () => VOICE_MODEL_IDS.map(status),
     prepareModel: () => download(settings.modelId),

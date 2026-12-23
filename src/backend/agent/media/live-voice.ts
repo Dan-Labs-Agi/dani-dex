@@ -8,10 +8,10 @@ import type {
   VoiceLiveEvent,
   VoiceLiveSession,
   VoiceLiveStart,
-} from "@openbot/contracts/ipc";
-import { speechTextFromMarkdown } from "@openbot/contracts/speech-text";
-import { isFixedSourceText, matchingSourceKeys, sourceText, sourceTextValues } from "@openbot/i18n/source";
-import { createOpenBotLogger } from "@openbot/logging";
+} from "@dani-dex/contracts/ipc";
+import { speechTextFromMarkdown } from "@dani-dex/contracts/speech-text";
+import { isFixedSourceText, matchingSourceKeys, sourceText, sourceTextValues } from "@dani-dex/i18n/source";
+import { createDaniDexLogger } from "@dani-dex/logging";
 import { Deferred, Effect, Fiber, Schema, Semaphore } from "effect";
 import {
   type AppServerNotification,
@@ -100,7 +100,7 @@ const requestWords = (text: string) =>
     .replace(/[^\p{L}\p{N}]+/gu, " ")
     .trim();
 
-const logger = createOpenBotLogger("live-voice");
+const logger = createDaniDexLogger("live-voice");
 
 class LiveVoiceFailed extends Schema.TaggedError<LiveVoiceFailed>()("LiveVoiceFailed", {
   cause: Schema.Defect(),

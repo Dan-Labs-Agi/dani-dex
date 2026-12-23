@@ -1,9 +1,9 @@
-import type { OpenBotDesktopApi } from "@openbot/contracts/ipc";
+import type { DaniDexDesktopApi } from "@dani-dex/contracts/ipc";
 
 interface DynamicIslandPort {
-  agent: Pick<OpenBotDesktopApi["agent"], "acknowledgeFailedTurn" | "onScopedEvent">;
+  agent: Pick<DaniDexDesktopApi["agent"], "acknowledgeFailedTurn" | "onScopedEvent">;
   dynamicIsland: Pick<
-    OpenBotDesktopApi["dynamicIsland"],
+    DaniDexDesktopApi["dynamicIsland"],
     | "getPreference"
     | "getPresentation"
     | "onAction"
@@ -19,5 +19,5 @@ interface DynamicIslandPort {
 }
 
 export function dynamicIslandPort(): DynamicIslandPort {
-  return window.openbot;
+  return window.daniDex;
 }

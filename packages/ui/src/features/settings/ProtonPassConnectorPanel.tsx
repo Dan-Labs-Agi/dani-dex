@@ -1,4 +1,4 @@
-import type { PasswordManagerStatus } from "@openbot/contracts/ipc";
+import type { PasswordManagerStatus } from "@dani-dex/contracts/ipc";
 import {
   Alert,
   AlertActions,
@@ -24,7 +24,7 @@ import {
   PlushLoader,
   SettingsSection,
   TriangleAlert,
-} from "@openbot/ui";
+} from "@dani-dex/ui";
 import { createEffect, createSignal, Match, Show, Switch } from "solid-js";
 import { useText } from "../../text";
 import { ProtonPassTile } from "./brand-marks";

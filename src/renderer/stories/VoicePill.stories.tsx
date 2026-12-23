@@ -1,8 +1,8 @@
-import { nextSpeechSpeed } from "@openbot/contracts/ipc";
-import { Button } from "@openbot/ui";
-import { defaultTalkKey } from "@openbot/ui/features/conversation/talk-key";
-import { VoicePill } from "@openbot/ui/features/conversation/VoicePill";
-import { useText } from "@openbot/ui/text";
+import { nextSpeechSpeed } from "@dani-dex/contracts/ipc";
+import { Button } from "@dani-dex/ui";
+import { defaultTalkKey } from "@dani-dex/ui/features/conversation/talk-key";
+import { VoicePill } from "@dani-dex/ui/features/conversation/VoicePill";
+import { useText } from "@dani-dex/ui/text";
 import { createSignal, Show, untrack } from "solid-js";
 import { fn } from "storybook/test";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";

@@ -1,8 +1,8 @@
-import type { UpdateStatus } from "@openbot/contracts/ipc";
-import { classifyFailure } from "@openbot/telemetry";
-import { toast } from "@openbot/ui";
-import { restartReasonKey } from "@openbot/ui/features/updates/restart-reasons";
-import { currentText } from "@openbot/ui/text";
+import type { UpdateStatus } from "@dani-dex/contracts/ipc";
+import { classifyFailure } from "@dani-dex/telemetry";
+import { toast } from "@dani-dex/ui";
+import { restartReasonKey } from "@dani-dex/ui/features/updates/restart-reasons";
+import { currentText } from "@dani-dex/ui/text";
 import { type Accessor, createEffect, onCleanup } from "solid-js";
 
 const TOAST_ID = "idle-app-restart";

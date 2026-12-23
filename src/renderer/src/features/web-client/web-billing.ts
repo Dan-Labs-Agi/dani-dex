@@ -1,28 +1,28 @@
-import { parseBillingSessionUrl, parseBillingState } from "@openbot/contracts/billing";
-import { parseBillingDetails } from "@openbot/contracts/billing-details";
-import { type CreditMediaCatalog, parseCreditMediaCatalog } from "@openbot/contracts/credit-media";
+import { parseBillingSessionUrl, parseBillingState } from "@dani-dex/contracts/billing";
+import { parseBillingDetails } from "@dani-dex/contracts/billing-details";
+import { type CreditMediaCatalog, parseCreditMediaCatalog } from "@dani-dex/contracts/credit-media";
 import {
   parseCreditActivity,
   parseCreditCheckoutUrl,
   parseCreditRedeemResult,
   parseCreditsState,
-} from "@openbot/contracts/credits";
+} from "@dani-dex/contracts/credits";
 import {
   PRICING_ORDER_PARAMS,
   type PricingOrder,
   parseLicenseCheckoutUrl,
   parseLicenseState,
   parsePricingOrder,
-} from "@openbot/contracts/license";
-import { readPromotionCode } from "@openbot/contracts/promotion-code";
-import { parseReferralState } from "@openbot/contracts/referral";
-import { isDynamicRecord, isString } from "@openbot/contracts/runtime-values";
-import type { BillingDetailsCalls } from "@openbot/ui/features/billing/BillingDetailsFields";
-import type { BillingCalls } from "@openbot/ui/features/billing/billing-store";
-import type { LicenseCalls } from "@openbot/ui/features/billing/license-store";
-import type { CreditsCalls } from "@openbot/ui/features/credits/credits-store";
-import type { ReferralCalls } from "@openbot/ui/features/referral/referral-store";
-import { currentText } from "@openbot/ui/text";
+} from "@dani-dex/contracts/license";
+import { readPromotionCode } from "@dani-dex/contracts/promotion-code";
+import { parseReferralState } from "@dani-dex/contracts/referral";
+import { isDynamicRecord, isString } from "@dani-dex/contracts/runtime-values";
+import type { BillingDetailsCalls } from "@dani-dex/ui/features/billing/BillingDetailsFields";
+import type { BillingCalls } from "@dani-dex/ui/features/billing/billing-store";
+import type { LicenseCalls } from "@dani-dex/ui/features/billing/license-store";
+import type { CreditsCalls } from "@dani-dex/ui/features/credits/credits-store";
+import type { ReferralCalls } from "@dani-dex/ui/features/referral/referral-store";
+import { currentText } from "@dani-dex/ui/text";
 
 const REQUEST_TIMEOUT_MS = 15_000;
 const DETAILS_SAVE_TIMEOUT_MS = 30_000;

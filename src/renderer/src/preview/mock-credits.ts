@@ -7,9 +7,9 @@ import {
   creditsMovable,
   isCreditCode,
   normalizeCreditCode,
-} from "@openbot/contracts/credits";
-import type { CreditsDesktopApi } from "@openbot/contracts/ipc";
-import { sourceText } from "@openbot/i18n/source";
+} from "@dani-dex/contracts/credits";
+import type { CreditsDesktopApi } from "@dani-dex/contracts/ipc";
+import { sourceText } from "@dani-dex/i18n/source";
 
 const MINUTE_MS = 60 * 1_000;
 const PREVIEW_CODE_CREDITS = 500;

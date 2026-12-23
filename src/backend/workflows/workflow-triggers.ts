@@ -1,13 +1,13 @@
-import type { RoutineSchedule, WorkflowGraph } from "@openbot/contracts/ipc";
-import type { DynamicRecord } from "@openbot/contracts/runtime-values";
-import { createOpenBotLogger } from "@openbot/logging";
+import type { RoutineSchedule, WorkflowGraph } from "@dani-dex/contracts/ipc";
+import type { DynamicRecord } from "@dani-dex/contracts/runtime-values";
+import { createDaniDexLogger } from "@dani-dex/logging";
 import {
   collapseMissedOccurrences,
   nextValidRoutineOccurrence,
   normalizeRoutineSchedule,
   RoutineInputError,
   validateRoutineSchedule,
-} from "@openbot/team-client/routine-schedule";
+} from "@dani-dex/team-client/routine-schedule";
 import { Effect } from "effect";
 import { routineLocalTime } from "../agent/delivery/delivery-content";
 import type { ReceivedWebhookEvent } from "../routines/routine-store";
@@ -16,7 +16,7 @@ import { EXTERNAL_EVENT_END, EXTERNAL_EVENT_START } from "../routines/webhook-tr
 import { nodeTimezone } from "./workflow-graph";
 import type { DueWorkflowTrigger, WorkflowStore } from "./workflow-store";
 
-const logger = createOpenBotLogger("workflow-triggers");
+const logger = createDaniDexLogger("workflow-triggers");
 
 export interface ScheduledWorkflowStart {
   workflowId: string;

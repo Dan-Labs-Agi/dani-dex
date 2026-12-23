@@ -4,17 +4,17 @@ import {
   CHAT_VISUAL_MAX_HEIGHT,
   CHAT_VISUAL_MIN_HEIGHT,
   CHAT_VISUAL_TITLE_LIMIT,
-} from "@openbot/contracts/chat-visual";
+} from "@dani-dex/contracts/chat-visual";
 import {
   BUG_REPORT_AREAS,
   BUG_REPORT_SEVERITIES,
   FEATURE_REQUEST_TYPES,
   FEEDBACK_FINDERS,
   FEEDBACK_SURFACES,
-} from "@openbot/contracts/feedback";
-import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
-import { API_KEY_NAME_PATTERN, CONNECTOR_IDS, VAULT_API_KEY_LIMIT, VAULT_NOTES_LIMIT } from "@openbot/contracts/ipc";
-import { isUiBlockId, UI_BLOCK_LIMITS } from "@openbot/contracts/ui-blocks";
+} from "@dani-dex/contracts/feedback";
+import { INPUT_LIMITS } from "@dani-dex/contracts/input-limits";
+import { API_KEY_NAME_PATTERN, CONNECTOR_IDS, VAULT_API_KEY_LIMIT, VAULT_NOTES_LIMIT } from "@dani-dex/contracts/ipc";
+import { isUiBlockId, UI_BLOCK_LIMITS } from "@dani-dex/contracts/ui-blocks";
 import { z } from "zod";
 import pluginCatalog from "../../resources/plugin-catalog/catalog.json";
 import { AGENTMAIL_TOOL_DEFINITIONS } from "./agent/agentmail-tools";
@@ -92,7 +92,7 @@ import {
 import { teamBlueprintsToolSchema } from "./team/team-blueprint-tool";
 import { WORKFLOW_ANSWER_TOOL_DEFINITION, WORKFLOW_TOOL_DEFINITIONS } from "./workflows/workflow-tools";
 
-interface OpenBotToolDefinition {
+interface DaniDexToolDefinition {
   name: string;
   description: string;
   shape: z.ZodRawShape;
@@ -288,7 +288,7 @@ export const MARKETPLACE_APP_IDS: readonly string[] = [
   ...CONNECTOR_IDS,
 ];
 
-export const OPENBOT_TOOL_DEFINITIONS: readonly OpenBotToolDefinition[] = [
+export const DANI_DEX_TOOL_DEFINITIONS: readonly DaniDexToolDefinition[] = [
   ...AGENTMAIL_TOOL_DEFINITIONS,
   ...CHANNEL_TOOL_DEFINITIONS,
   ...MESSAGING_TOOL_DEFINITIONS,
@@ -386,7 +386,7 @@ export const OPENBOT_TOOL_DEFINITIONS: readonly OpenBotToolDefinition[] = [
   {
     name: "web_search",
     description:
-      "Search the web for current facts. Returns a short answer with source URLs. One question per call. To read or use a page, use openbot_browser.",
+      "Search the web for current facts. Returns a short answer with source URLs. One question per call. To read or use a page, use dani_browser.",
     shape: webSearchToolSchema.shape,
   },
   {
@@ -461,7 +461,7 @@ export const OPENBOT_TOOL_DEFINITIONS: readonly OpenBotToolDefinition[] = [
   {
     name: "update_channel",
     description:
-      "Change or archive a channel from openbot.list_channels, including its picture. Pass only the values to change. Returns the channel.",
+      "Change or archive a channel from dani.list_channels, including its picture. Pass only the values to change. Returns the channel.",
     shape: updateChannelToolSchema.shape,
   },
   {
@@ -918,12 +918,12 @@ export const OPENBOT_TOOL_DEFINITIONS: readonly OpenBotToolDefinition[] = [
   },
 ];
 
-export const OPENBOT_DYNAMIC_TOOLS = {
+export const DANI_DEX_DYNAMIC_TOOLS = {
   type: "namespace",
   name: "openbot",
   description:
     "Attach files to the current response, keep structured data in the shared SQLite database, and work with persistent dani-dex teammates.",
-  tools: OPENBOT_TOOL_DEFINITIONS.map((definition) => ({
+  tools: DANI_DEX_TOOL_DEFINITIONS.map((definition) => ({
     type: "function" as const,
     name: definition.name,
     description: definition.description,

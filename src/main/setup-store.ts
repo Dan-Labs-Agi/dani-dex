@@ -5,8 +5,8 @@ import {
   isAgentModel,
   isAgentProvider,
   type SaveSetupInput,
-} from "@openbot/contracts/ipc";
-import { isDynamicRecord, isNumber, isString } from "@openbot/contracts/runtime-values";
+} from "@dani-dex/contracts/ipc";
+import { isDynamicRecord, isNumber, isString } from "@dani-dex/contracts/runtime-values";
 import { Effect } from "effect";
 import { isMissingFileError } from "../backend/files/file-errors";
 import { type PreferenceFileFailure, readPreferenceFile, writePreferenceFile } from "./preference-file";

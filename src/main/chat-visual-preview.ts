@@ -5,8 +5,8 @@ import {
   type ChatVisualAppearance,
   chatVisualAppTheme,
   chatVisualFrameUrl,
-} from "@openbot/contracts/chat-visual";
-import { redactText } from "@openbot/logging";
+} from "@dani-dex/contracts/chat-visual";
+import { redactText } from "@dani-dex/logging";
 import { Effect, Semaphore } from "effect";
 import { BrowserWindow, session as electronSession, type NativeImage, type Session } from "electron";
 import {
@@ -18,7 +18,7 @@ import {
 import { chatVisualResponse } from "./chat-visual-protocol";
 import { usesX11Windows } from "./linux-wayland-output";
 
-const PREVIEW_PARTITION = "openbot-visual-preview";
+const PREVIEW_PARTITION = "dani-dex-visual-preview";
 const PREVIEW_HOST = "preview";
 const PREVIEW_TIMEOUT = "20 seconds";
 const INITIAL_HEIGHT = 600;

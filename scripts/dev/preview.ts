@@ -1,12 +1,12 @@
 import { spawn } from "node:child_process";
 import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { createOpenBotLogger } from "@openbot/logging";
+import { createDaniDexLogger } from "@dani-dex/logging";
 import { cliSpawnTarget } from "../../src/backend/process/cli";
 import { resolvePackageBin } from "../build/package-bin";
 import { withoutElectronRuntimeFlags } from "../lib/electron-spawn-env";
 
-const logger = createOpenBotLogger("preview");
+const logger = createDaniDexLogger("preview");
 
 const projectRoot = dirname(dirname(dirname(fileURLToPath(import.meta.url))));
 const executable = resolvePackageBin(projectRoot, "electron-vite");

@@ -351,7 +351,7 @@ function reopenWritable(request: AgentDatabaseStatement): Effect.Effect<void> {
 class AgentDatabaseHost extends Context.Service<
   AgentDatabaseHost,
   { execute(request: AgentDatabaseRequest): Effect.Effect<AgentDatabaseRows, HostFailure> }
->()("openbot/agent-data/AgentDatabaseHost") {
+>()("dani-dex/agent-data/AgentDatabaseHost") {
   static readonly layer = Layer.effect(
     AgentDatabaseHost,
     Effect.gen(function* () {

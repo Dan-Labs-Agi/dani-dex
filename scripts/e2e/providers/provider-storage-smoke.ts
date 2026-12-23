@@ -2,9 +2,9 @@ import { randomUUID } from "node:crypto";
 import { mkdir, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { AgentSummary, ConversationMessage } from "@openbot/contracts/ipc";
+import type { AgentSummary, ConversationMessage } from "@dani-dex/contracts/ipc";
+import { DaniDexDatabase } from "../../../src/backend/dani-dex-database";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
-import { OpenBotDatabase } from "../../../src/backend/openbot-database";
 import { type GrokCliInfo, resolveClaudeCli, resolveCodexCli, resolveGrokCli } from "../../../src/backend/process/cli";
 import {
   decodeAccountReadResult,
@@ -21,10 +21,10 @@ import { ClaudeAgentClient } from "../../../src/backend/providers/claude/claude-
 import { GrokAgentClient } from "../../../src/backend/providers/grok/grok-client";
 
 const EXPECTED = "OPENBOT_SQLITE_SMOKE_OK";
-const root = await mkdtemp(join(tmpdir(), "openbot-provider-storage-smoke-"));
+const root = await mkdtemp(join(tmpdir(), "dani-dex-provider-storage-smoke-"));
 
 try {
-  const database = new OpenBotDatabase(join(root, "user-data"));
+  const database = new DaniDexDatabase(join(root, "user-data"));
   await runCauseEffect(database.initialize());
   const grokOnly = process.argv.includes("--grok-only");
   if (!grokOnly) {
@@ -44,7 +44,7 @@ try {
   await rm(root, { recursive: true, force: true });
 }
 
-async function runOptionalGrok(database: OpenBotDatabase): Promise<boolean> {
+async function runOptionalGrok(database: DaniDexDatabase): Promise<boolean> {
   let cli: GrokCliInfo;
   try {
     cli = await runCauseEffect(resolveGrokCli());
@@ -74,7 +74,7 @@ async function runOptionalGrok(database: OpenBotDatabase): Promise<boolean> {
 }
 
 async function runProvider(
-  database: OpenBotDatabase,
+  database: DaniDexDatabase,
   provider: AgentProvider,
   client: AgentClient,
   model: AgentSummary["model"],
@@ -150,7 +150,7 @@ async function runProvider(
       client.request(
         "initialize",
         {
-          clientInfo: { name: "openbot-storage-smoke", version: "1.0.0" },
+          clientInfo: { name: "dani-dex-storage-smoke", version: "1.0.0" },
           capabilities: { experimentalApi: true },
         },
         decodeRecordResponse,

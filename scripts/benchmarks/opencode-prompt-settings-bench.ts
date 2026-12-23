@@ -15,7 +15,7 @@ import {
 } from "../e2e/providers/opencode-agent-harness";
 import { runTurn } from "../provider-fakes/host";
 
-const OUT = resolve(import.meta.dirname, "../../.openbot-build/opencode-prompt-settings-bench");
+const OUT = resolve(import.meta.dirname, "../../.dani-build/opencode-prompt-settings-bench");
 const NL = "\n";
 const run = promisify(execFile);
 const REPLY_PROMPT = "Reply with the single word OK. Do not use any tool.";

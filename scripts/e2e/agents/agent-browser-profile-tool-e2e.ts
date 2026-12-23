@@ -3,8 +3,8 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { type DynamicRecord, isDynamicRecord } from "@openbot/contracts/runtime-values";
-import { sourceText } from "@openbot/i18n/source";
+import { type DynamicRecord, isDynamicRecord } from "@dani-dex/contracts/runtime-values";
+import { sourceText } from "@dani-dex/i18n/source";
 import { Effect } from "effect";
 import { AgentService } from "../../../src/backend/agent/agent-service";
 import type { ToolApprovalDecision } from "../../../src/backend/agent/attention-registry";
@@ -13,17 +13,17 @@ import {
   handleSetBrowserProfileTool,
 } from "../../../src/backend/agent/browser/browser-profile-tool";
 import { profileToolErrorMessage } from "../../../src/backend/agent/profiles/profile-tools";
-import { openBotToolFailure } from "../../../src/backend/agent/routines/routine-tools";
+import { daniDexToolFailure } from "../../../src/backend/agent/routines/routine-tools";
 import type { AgentBrowserHost } from "../../../src/backend/agent/turns/turn-lifecycle";
 import { BrowserProfileStore } from "../../../src/backend/browser-profiles/browser-profile-store";
 import { BrowserProxyStore } from "../../../src/backend/browser-profiles/browser-proxy-store";
+import { DaniDexDatabase } from "../../../src/backend/dani-dex-database";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
-import { OpenBotDatabase } from "../../../src/backend/openbot-database";
 import { AgentStore } from "../../../src/backend/stores/agent-store";
 import { MailboxStore } from "../../../src/backend/stores/mailbox-store";
 import { createBrowserProfileService } from "../../../src/main/browser/browser-profile-service";
 
-const OUT = resolve(import.meta.dirname, "../../../.openbot-build/agent-browser-profile-tool-e2e");
+const OUT = resolve(import.meta.dirname, "../../../.dani-build/agent-browser-profile-tool-e2e");
 const root = await mkdtemp(join(tmpdir(), "openbot-browser-profile-tool-"));
 const userData = join(root, "user-data");
 const home = join(root, "home");
@@ -72,7 +72,7 @@ const agentBrowser: AgentBrowserHost = {
   agentTab: () => null,
 };
 
-const database = new OpenBotDatabase(userData);
+const database = new DaniDexDatabase(userData);
 const store = new AgentStore(userData, home, database);
 const mailbox = new MailboxStore(userData, store.sharedRoot, store.database);
 let agents: AgentService | null = null;
@@ -118,7 +118,7 @@ try {
           threadId: "t",
           turnId: "turn",
           callId: "c",
-          namespace: "openbot",
+          namespace: "dani",
           tool: "set_browser_profile",
           arguments: args,
         },
@@ -134,7 +134,7 @@ try {
             }),
           redactMcp: (text) => text,
         },
-      ).pipe(Effect.catch((failure) => Effect.succeed(openBotToolFailure(profileToolErrorMessage(failure.cause))))),
+      ).pipe(Effect.catch((failure) => Effect.succeed(daniDexToolFailure(profileToolErrorMessage(failure.cause))))),
     );
     const item = response.contentItems[0];
     assert.ok(item && item.type === "inputText", "The answer is text.");

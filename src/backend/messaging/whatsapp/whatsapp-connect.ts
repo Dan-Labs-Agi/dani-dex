@@ -5,10 +5,10 @@ import type {
   WhatsAppGroupList,
   WhatsAppLinkState,
   WhatsAppSender,
-} from "@openbot/contracts/ipc";
-import { MESSAGING_LIMITS } from "@openbot/contracts/ipc";
-import { sourceText } from "@openbot/i18n/source";
-import { newStoreKey } from "@openbot/whatsapp/auth-store";
+} from "@dani-dex/contracts/ipc";
+import { MESSAGING_LIMITS } from "@dani-dex/contracts/ipc";
+import { sourceText } from "@dani-dex/i18n/source";
+import { newStoreKey } from "@dani-dex/whatsapp/auth-store";
 import { Effect, Schema } from "effect";
 import type { MessagingHistoryStore } from "../messaging-history-store";
 import type { MessagingCredentials, MessagingOperationFailed } from "../messaging-service";

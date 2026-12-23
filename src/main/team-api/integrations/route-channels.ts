@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
-import { isAvatarMimeType, isValidAvatarImage } from "@openbot/contracts/avatar-images";
-import { AVATAR_IMAGE_LIMITS, INPUT_LIMITS } from "@openbot/contracts/input-limits";
+import { isAvatarMimeType, isValidAvatarImage } from "@dani-dex/contracts/avatar-images";
+import { AVATAR_IMAGE_LIMITS, INPUT_LIMITS } from "@dani-dex/contracts/input-limits";
 import {
   CHANNEL_CHATS_CAPABILITY,
   CHANNEL_DELETE_CAPABILITY,
@@ -16,20 +16,20 @@ import {
   parseChannelRead,
   settingLinkEvent,
   type TeamRole,
-} from "@openbot/contracts/ipc";
-import type { DynamicRecord } from "@openbot/contracts/runtime-values";
+} from "@dani-dex/contracts/ipc";
+import type { DynamicRecord } from "@dani-dex/contracts/runtime-values";
 import {
   CHANNEL_PICTURE_CAPABILITY,
   CHANNEL_PICTURE_ROUTES,
-} from "@openbot/contracts/team-protocol/channel-picture-v1";
-import { CHANNEL_ROUTES, channelRequest, isChannelSettingsRoute } from "@openbot/contracts/team-protocol/channels-v1";
+} from "@dani-dex/contracts/team-protocol/channel-picture-v1";
+import { CHANNEL_ROUTES, channelRequest, isChannelSettingsRoute } from "@dani-dex/contracts/team-protocol/channels-v1";
 import {
   CHANNEL_PAGE_TASKS_CAPABILITY,
   CHANNEL_SEEN_SUBTASKS_CAPABILITY,
   CHANNEL_TASK_WAITS_CAPABILITY,
-} from "@openbot/contracts/team-protocol/current";
-import { SETTING_LINK_MARKERS_CAPABILITY } from "@openbot/contracts/team-protocol/setting-link-markers-v1";
-import { sourceText } from "@openbot/i18n/source";
+} from "@dani-dex/contracts/team-protocol/current";
+import { SETTING_LINK_MARKERS_CAPABILITY } from "@dani-dex/contracts/team-protocol/setting-link-markers-v1";
+import { sourceText } from "@dani-dex/i18n/source";
 import type { ChannelService } from "../../../backend/channels/channel-service";
 import { runCauseEffect } from "../../../backend/effect-boundary";
 import {

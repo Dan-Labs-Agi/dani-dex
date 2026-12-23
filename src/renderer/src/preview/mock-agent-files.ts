@@ -1,12 +1,12 @@
 import type {
   AttachmentImportEvent,
+  DaniDexDesktopApi,
   FilePreview,
   OpenAttachmentInput,
-  OpenBotDesktopApi,
   OpenSharedFileInput,
   OpenWorkspaceFileInput,
   WorkspaceDirectory,
-} from "@openbot/contracts/ipc";
+} from "@dani-dex/contracts/ipc";
 import { filePreviewForPath } from "../../stories/file-previews";
 import type { Listener } from "./mock-support";
 
@@ -43,7 +43,7 @@ function mockWorkspaceDirectory(path: string): WorkspaceDirectory {
 export function createMockAgentFiles(
   attachmentListeners: Set<Listener<AttachmentImportEvent>>,
 ): Pick<
-  OpenBotDesktopApi["agent"],
+  DaniDexDesktopApi["agent"],
   | "chooseAttachments"
   | "importAttachmentData"
   | "onAttachmentImport"

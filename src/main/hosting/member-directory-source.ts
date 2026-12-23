@@ -1,4 +1,4 @@
-import { isAvatarColor } from "@openbot/contracts/ipc";
+import { isAvatarColor } from "@dani-dex/contracts/ipc";
 import type { RemoteMemberRecord } from "../account/central-auth-records";
 
 /**

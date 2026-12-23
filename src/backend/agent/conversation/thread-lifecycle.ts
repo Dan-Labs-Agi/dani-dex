@@ -17,10 +17,10 @@ import {
   type ResponseStyle,
   routeCarriesTools,
   workspaceAccessEnforced,
-} from "@openbot/contracts/ipc";
-import { type DynamicRecord, isDynamicRecord } from "@openbot/contracts/runtime-values";
-import { sourceText } from "@openbot/i18n/source";
-import { createOpenBotLogger } from "@openbot/logging";
+} from "@dani-dex/contracts/ipc";
+import { type DynamicRecord, isDynamicRecord } from "@dani-dex/contracts/runtime-values";
+import { sourceText } from "@dani-dex/i18n/source";
+import { createDaniDexLogger } from "@dani-dex/logging";
 import { Deferred, Effect, Result, Schema, Semaphore } from "effect";
 import type { ProviderSession } from "../../database/provider-sessions";
 import { causeHelpers } from "../../effect-boundary";
@@ -103,7 +103,7 @@ import {
 import { decodeCapturedSteps, readCapturedSteps } from "./handoff-tool-steps";
 import { isArchivedThreadError, isMissingProviderSessionError, providerLabel } from "./thread-items";
 
-const logger = createOpenBotLogger("thread-lifecycle");
+const logger = createDaniDexLogger("thread-lifecycle");
 
 const CODEX_MCP_ADAPTER_VERSION = 10;
 
@@ -1091,8 +1091,8 @@ export class ThreadLifecycle {
     return client.provider === "codex" || agentComputerUseEnabled(agent) ? {} : { computerUse: false };
   }
 
-  #mcpAgentParam(agent: AgentSummary, client: AgentClient): { openbotAgentId?: string } {
-    return client.provider === "codex" ? {} : { openbotAgentId: agent.id };
+  #mcpAgentParam(agent: AgentSummary, client: AgentClient): { daniDexAgentId?: string } {
+    return client.provider === "codex" ? {} : { daniDexAgentId: agent.id };
   }
 
   #channelToolsParam(client: AgentClient, publicThreadId: string): { channelTools?: true } {

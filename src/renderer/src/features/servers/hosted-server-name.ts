@@ -1,4 +1,4 @@
-import { parseHostedServerName } from "@openbot/contracts/hosted-servers";
+import { parseHostedServerName } from "@dani-dex/contracts/hosted-servers";
 
 export const FALLBACK_SERVER_NAME = "dani-dex";
 

@@ -4,15 +4,15 @@ import {
   DEFAULT_QUIT_GUARD,
   QUIT_GUARDS,
   type QuitGuard,
-} from "@openbot/contracts/ipc";
-import { isDynamicRecord, isOneOf } from "@openbot/contracts/runtime-values";
-import { createOpenBotLogger, toLogValue } from "@openbot/logging";
+} from "@dani-dex/contracts/ipc";
+import { isDynamicRecord, isOneOf } from "@dani-dex/contracts/runtime-values";
+import { createDaniDexLogger, toLogValue } from "@dani-dex/logging";
 import { Effect, Result, Semaphore } from "effect";
 import { isMissingFileError } from "../backend/files/file-errors";
 import type { LoginItem, LoginItemFailure } from "./login-item";
 import { type PreferenceFileFailure, readPreferenceFile, writePreferenceFile } from "./preference-file";
 
-const logger = createOpenBotLogger("app-behavior");
+const logger = createDaniDexLogger("app-behavior");
 
 export class AppBehaviorService {
   readonly #path: string;

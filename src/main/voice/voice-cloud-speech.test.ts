@@ -1,6 +1,6 @@
 // @vitest-environment node
 
-import { CLOUD_SPEECH_MODELS } from "@openbot/contracts/ipc";
+import { CLOUD_SPEECH_MODELS } from "@dani-dex/contracts/ipc";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 import { type SpeechFetch, sarvamAudio, speakInCloud, wavPcm } from "./voice-cloud-speech";

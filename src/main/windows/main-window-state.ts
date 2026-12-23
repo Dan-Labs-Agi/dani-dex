@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { isDynamicRecord, isNumber } from "@openbot/contracts/runtime-values";
+import { isDynamicRecord, isNumber } from "@dani-dex/contracts/runtime-values";
 import { Deferred, Effect } from "effect";
 import type { Rectangle } from "electron";
 import { isMissingFileError } from "../../backend/files/file-errors";

@@ -2,20 +2,20 @@ import assert from "node:assert/strict";
 import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import type { McpServerConfig } from "@openbot/contracts/ipc";
+import type { McpServerConfig } from "@dani-dex/contracts/ipc";
 import {
   decodePluginCatalog,
   PLUGIN_CATALOG_PATH,
   type PluginCatalog,
   pluginsForHost,
   withBundledPlugins,
-} from "@openbot/contracts/plugin-catalog";
-import { teamCapabilitiesForProtocol } from "@openbot/contracts/team-protocol/current";
-import { PLUGIN_CATALOG_CAPABILITY } from "@openbot/contracts/team-protocol/plugin-catalog-v1";
-import { TEAM_PROTOCOL_V9 } from "@openbot/contracts/team-protocol/v9";
-import { TEAM_PROTOCOL_V10 } from "@openbot/contracts/team-protocol/v10";
-import { runTeamEffect } from "@openbot/team-client";
-import { createMarketplaceCatalog } from "@openbot/team-client/marketplace-catalog";
+} from "@dani-dex/contracts/plugin-catalog";
+import { teamCapabilitiesForProtocol } from "@dani-dex/contracts/team-protocol/current";
+import { PLUGIN_CATALOG_CAPABILITY } from "@dani-dex/contracts/team-protocol/plugin-catalog-v1";
+import { TEAM_PROTOCOL_V9 } from "@dani-dex/contracts/team-protocol/v9";
+import { TEAM_PROTOCOL_V10 } from "@dani-dex/contracts/team-protocol/v10";
+import { runTeamEffect } from "@dani-dex/team-client";
+import { createMarketplaceCatalog } from "@dani-dex/team-client/marketplace-catalog";
 import { Effect } from "effect";
 import {
   createPluginCatalogResponder,
@@ -26,7 +26,7 @@ import { PluginCatalogService } from "../../../src/main/skills/plugin-catalog-se
 import { buildPluginCatalog, defaultPluginCatalogPaths } from "../../build/build-plugin-catalog";
 
 const ROOT = resolve(import.meta.dirname, "../../..");
-const OUT = join(ROOT, ".openbot-build", "plugin-catalog-e2e");
+const OUT = join(ROOT, ".dani-build", "plugin-catalog-e2e");
 const BUNDLED_SNAPSHOT = join(ROOT, "resources", "plugin-catalog");
 const HTTP_SLUG = "e2e-remote-http";
 const STDIO_SLUG = "e2e-remote-stdio";
@@ -136,7 +136,7 @@ function slugs(catalog: PluginCatalog): string[] {
 async function main(): Promise<void> {
   await rm(OUT, { recursive: true, force: true });
   await mkdir(OUT, { recursive: true });
-  const work = await mkdtemp(join(tmpdir(), "openbot-plugin-catalog-e2e-"));
+  const work = await mkdtemp(join(tmpdir(), "dani-dex-plugin-catalog-e2e-"));
   const bundledServers = await Effect.runPromise(loadCatalogPluginServers(BUNDLED_SNAPSHOT));
   const bundledSlugs = new Set(bundledServers.map((server) => server.slug));
   const bundledIndex = JSON.parse(await readFile(join(BUNDLED_SNAPSHOT, "catalog.json"), "utf8"));

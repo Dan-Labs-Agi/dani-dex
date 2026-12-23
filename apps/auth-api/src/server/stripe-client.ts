@@ -5,9 +5,9 @@ import {
   type BillingInterval,
   type BillingStorageTier,
   parseStorageTierPrice,
-} from "@openbot/contracts/billing";
-import { LICENSE_LOOKUP_KEYS, LICENSE_METADATA, LICENSE_METADATA_KIND } from "@openbot/contracts/license";
-import { isOneOf } from "@openbot/contracts/runtime-values";
+} from "@dani-dex/contracts/billing";
+import { LICENSE_LOOKUP_KEYS, LICENSE_METADATA, LICENSE_METADATA_KIND } from "@dani-dex/contracts/license";
+import { isOneOf } from "@dani-dex/contracts/runtime-values";
 import { Effect, Option, Result, Schema } from "effect";
 import type { CheckoutTax } from "./billing-tax";
 import { constantTimeEqual, hexToBytes, importHmacSha256Key } from "./crypto";

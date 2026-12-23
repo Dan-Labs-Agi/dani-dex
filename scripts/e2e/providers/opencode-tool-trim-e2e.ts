@@ -4,7 +4,7 @@ import { join, resolve } from "node:path";
 import { runTurn, startThread } from "../../provider-fakes/host";
 import { codeModeCatalog, OPENCODE_MODEL, startOpenCodeHarness } from "./opencode-agent-harness";
 
-const OUT = resolve(import.meta.dirname, "../../../.openbot-build/opencode-tool-trim-e2e");
+const OUT = resolve(import.meta.dirname, "../../../.dani-build/opencode-tool-trim-e2e");
 const NL = "\n";
 const DENIED = [
   "session_move",

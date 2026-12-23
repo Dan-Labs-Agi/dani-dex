@@ -1,5 +1,5 @@
-import type { BillingCurrency } from "@openbot/contracts/billing";
-import { type CreditMediaModel, creditModelCostsLive } from "@openbot/contracts/credit-media";
+import type { BillingCurrency } from "@dani-dex/contracts/billing";
+import { type CreditMediaModel, creditModelCostsLive } from "@dani-dex/contracts/credit-media";
 import {
   CREDIT_CLIP_SECONDS,
   CREDIT_MODEL_COSTS,
@@ -7,8 +7,8 @@ import {
   type CreditModelCost,
   creditStopPrice,
   creditStops,
-} from "@openbot/contracts/credits";
-import type { AppTextKey } from "@openbot/i18n";
+} from "@dani-dex/contracts/credits";
+import type { AppTextKey } from "@dani-dex/i18n";
 import {
   ArrowRight,
   AudioLines,
@@ -21,9 +21,9 @@ import {
   Image,
   MessageCircle,
   X,
-} from "@openbot/ui";
-import { RollingPrice } from "@openbot/ui/rolling-price";
-import { useText } from "@openbot/ui/text";
+} from "@dani-dex/ui";
+import { RollingPrice } from "@dani-dex/ui/rolling-price";
+import { useText } from "@dani-dex/ui/text";
 import { createMemo, createSignal, For, onSettled, Show } from "solid-js";
 import { formatMinorMoney } from "../billing/money";
 import { CreditIcon } from "./CreditIcon";

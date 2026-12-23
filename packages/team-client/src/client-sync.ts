@@ -18,14 +18,14 @@ import {
   type SidebarPinsSnapshot,
   type TeamRole,
   type WorkflowSummary,
-} from "@openbot/contracts/ipc";
-import { isDynamicRecord } from "@openbot/contracts/runtime-values";
-import { TEAM_API_ROUTES } from "@openbot/contracts/team-api-routes";
-import { AGENT_HIDDEN_CAPABILITY } from "@openbot/contracts/team-protocol/agent-hidden-v1";
-import { AGENT_NOTIFICATION_LEVELS_CAPABILITY } from "@openbot/contracts/team-protocol/agent-notification-levels-v1";
-import { CHANNEL_ROUTES } from "@openbot/contracts/team-protocol/channels-v1";
-import { CRM_CAPABILITY, CRM_ROUTES } from "@openbot/contracts/team-protocol/crm-v1";
-import { SIDEBAR_PINS_CAPABILITY } from "@openbot/contracts/team-protocol/sidebar-pins-v1";
+} from "@dani-dex/contracts/ipc";
+import { isDynamicRecord } from "@dani-dex/contracts/runtime-values";
+import { TEAM_API_ROUTES } from "@dani-dex/contracts/team-api-routes";
+import { AGENT_HIDDEN_CAPABILITY } from "@dani-dex/contracts/team-protocol/agent-hidden-v1";
+import { AGENT_NOTIFICATION_LEVELS_CAPABILITY } from "@dani-dex/contracts/team-protocol/agent-notification-levels-v1";
+import { CHANNEL_ROUTES } from "@dani-dex/contracts/team-protocol/channels-v1";
+import { CRM_CAPABILITY, CRM_ROUTES } from "@dani-dex/contracts/team-protocol/crm-v1";
+import { SIDEBAR_PINS_CAPABILITY } from "@dani-dex/contracts/team-protocol/sidebar-pins-v1";
 import {
   AGENTS_SYNC_COLLECTION,
   CHANNELS_SYNC_COLLECTION,
@@ -42,7 +42,7 @@ import {
   type SyncCollectionSpec,
   type SyncLogSpec,
   WORKFLOWS_SYNC_COLLECTION,
-} from "@openbot/contracts/team-protocol/sync-collections";
+} from "@dani-dex/contracts/team-protocol/sync-collections";
 import {
   AGENT_MESSAGES_SYNC_LOG,
   CHANNEL_MESSAGES_SYNC_LOG,
@@ -50,13 +50,13 @@ import {
   type ChannelPageMeta,
   CONVERSATION_PAGE_META_SYNC_COLLECTION,
   type ConversationPageMeta,
-} from "@openbot/contracts/team-protocol/sync-logs";
+} from "@dani-dex/contracts/team-protocol/sync-logs";
 import {
   SYNC_CAPABILITY,
   type SyncClientMessage,
   type SyncServerMessage,
-} from "@openbot/contracts/team-protocol/sync-v1";
-import { WORKFLOWS_CAPABILITY, WORKFLOWS_ROUTES } from "@openbot/contracts/team-protocol/workflows-v1";
+} from "@dani-dex/contracts/team-protocol/sync-v1";
+import { WORKFLOWS_CAPABILITY, WORKFLOWS_ROUTES } from "@dani-dex/contracts/team-protocol/workflows-v1";
 import type { RemoteTeamEvent } from "./remote-peer";
 import { createSyncClient, type SyncClient, type SyncCollection, type SyncLog, type SyncLogEntry } from "./sync-client";
 import { channelPageFromSync, conversationPageFromSync } from "./sync-pages";

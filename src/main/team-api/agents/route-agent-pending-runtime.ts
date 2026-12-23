@@ -4,12 +4,12 @@ import {
   isAgentProvider,
   isReasoningEffort,
   type UpdateAgentInput,
-} from "@openbot/contracts/ipc";
+} from "@dani-dex/contracts/ipc";
 import {
   AGENT_PENDING_RUNTIME_CAPABILITY,
   AGENT_PENDING_RUNTIME_ROUTES,
-} from "@openbot/contracts/team-protocol/agent-pending-runtime-v1";
-import { sourceText } from "@openbot/i18n/source";
+} from "@dani-dex/contracts/team-protocol/agent-pending-runtime-v1";
+import { sourceText } from "@dani-dex/i18n/source";
 import { runCauseEffect } from "../../../backend/effect-boundary";
 import type { TeamApiAgents } from "../dependencies";
 import { HttpError } from "../http-error";

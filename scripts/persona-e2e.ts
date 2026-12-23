@@ -6,7 +6,7 @@ import { chromium } from "playwright-core";
 const [cdpPort, persona = "Product Manager"] = process.argv.slice(2);
 assert.ok(cdpPort, "Pass the CDP port of a signed-in test app, and a persona name if you want a different one.");
 
-const out = join(resolve(import.meta.dirname, ".."), ".openbot-build", "persona-e2e");
+const out = join(resolve(import.meta.dirname, ".."), ".dani-build", "persona-e2e");
 await mkdir(out, { recursive: true });
 const browser = await chromium.connectOverCDP(`http://127.0.0.1:${cdpPort}`);
 try {
@@ -15,7 +15,7 @@ try {
     ?.pages()
     .find((candidate) => ["/", "/index.html"].includes(new URL(candidate.url()).pathname));
   assert.ok(page);
-  const agents = () => page.evaluate(() => window.openbot.agent.listAgents());
+  const agents = () => page.evaluate(() => window.daniDex.agent.listAgents());
   const before = new Set((await agents()).map((agent) => agent.id));
   await page.getByRole("button", { name: "Marketplace", exact: true }).click();
   await page.getByText("Personas", { exact: true }).first().click();
@@ -32,7 +32,7 @@ try {
   while (!answer && !failure && Date.now() < deadline) {
     await page.waitForTimeout(500);
     const { messages } = await page.evaluate(
-      (agentId) => window.openbot.agent.readConversationPage({ agentId, anchor: { type: "latest" }, limit: 20 }),
+      (agentId) => window.daniDex.agent.readConversationPage({ agentId, anchor: { type: "latest" }, limit: 20 }),
       agent.id,
     );
     failure = messages.find((message) => message.status === "failed")?.text;

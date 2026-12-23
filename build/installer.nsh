@@ -8,7 +8,7 @@
 ; files are copied at each install and update, because an update deletes the folder. The installer
 ; makes the folder, so this user owns it and icacls can change it. On a drive with no ACLs, such as
 ; exFAT, icacls fails and the install continues.
-!macro openBotRestrictInstallDirectory
+!macro daniDexRestrictInstallDirectory
   Push $0
   Push $1
   ReadEnvStr $0 USERDOMAIN
@@ -34,7 +34,7 @@
     Quit
   ${endIf}
   CreateDirectory "$INSTDIR"
-  !insertmacro openBotRestrictInstallDirectory
+  !insertmacro daniDexRestrictInstallDirectory
 !macroend
 
 !macro customInstall
@@ -42,8 +42,8 @@
   WriteRegStr SHCTX "Software\Classes\openbot" "URL Protocol" ""
   WriteRegStr SHCTX "Software\Classes\openbot\DefaultIcon" "" "$appExe,0"
   WriteRegStr SHCTX "Software\Classes\openbot\shell\open\command" "" '"$appExe" "%1"'
-  !insertmacro openBotRemoveAppFromDataFolder
-  !insertmacro openBotRemoveAppAboveInstallDirectory
+  !insertmacro daniDexRemoveAppFromDataFolder
+  !insertmacro daniDexRemoveAppAboveInstallDirectory
 !macroend
 
 ; dani-dex keeps the agent workspaces in %USERPROFILE%\dani-dex (`src/backend/stores/agent-store.ts`) and its
@@ -52,7 +52,7 @@
 ; deletes. An installation folder must not be one of these folders or a folder that holds one.
 ; Sets OUT to "1" when the folder in the variable PATH is such a folder, otherwise to "0". A
 ; trailing backslash is removed from PATH. OUT must not be PATH, $R8 or $R9.
-!macro openBotHoldsUserData PATH OUT
+!macro daniDexHoldsUserData PATH OUT
   Push $R8
   Push $R9
   StrCpy ${OUT} "0"
@@ -61,14 +61,14 @@
     StrCpy ${PATH} ${PATH} -1
   ${endIf}
   ${if} ${PATH} != ""
-    !insertmacro openBotHolds ${PATH} "$PROFILE\dani-dex" ${OUT}
-    !insertmacro openBotHolds ${PATH} "$APPDATA\dani-dex" ${OUT}
+    !insertmacro daniDexHolds ${PATH} "$PROFILE\dani-dex" ${OUT}
+    !insertmacro daniDexHolds ${PATH} "$APPDATA\dani-dex" ${OUT}
   ${endIf}
   Pop $R9
   Pop $R8
 !macroend
 
-!macro openBotHolds PATH FOLDER OUT
+!macro daniDexHolds PATH FOLDER OUT
   StrLen $R9 ${PATH}
   StrCpy $R8 "${FOLDER}" $R9
   ${if} $R8 == ${PATH}
@@ -82,9 +82,9 @@
 
 !ifndef BUILD_UNINSTALLER
   ; "1" when the registry names an earlier installation in a folder with user data.
-  Var openBotRegisteredInDataFolder
+  Var daniDexRegisteredInDataFolder
   ; The folder with user data that holds an earlier dani-dex.exe. The update removes that copy.
-  Var openBotDataFolderInstall
+  Var daniDexDataFolderInstall
 
   ; The assisted installer accepted a folder that did not exist yet, so a first installation could go
   ; to %USERPROFILE%\dani-dex, and the app then made the agent folders in it. The earlier uninstaller
@@ -96,18 +96,18 @@
   ; page (`customPageAfterChangeDir`) refuses the folder with user data.
   !macro customInit
     ReadRegStr $1 SHCTX "${INSTALL_REGISTRY_KEY}" InstallLocation
-    !insertmacro openBotHoldsUserData $1 $0
+    !insertmacro daniDexHoldsUserData $1 $0
     ${if} $0 == "1"
-      StrCpy $openBotRegisteredInDataFolder "1"
+      StrCpy $daniDexRegisteredInDataFolder "1"
       ${if} ${FileExists} "$1\${APP_EXECUTABLE_FILENAME}"
-        StrCpy $openBotDataFolderInstall $1
+        StrCpy $daniDexDataFolderInstall $1
       ${endIf}
     ${elseIf} ${FileExists} "$PROFILE\dani-dex\${APP_EXECUTABLE_FILENAME}"
-      StrCpy $openBotDataFolderInstall "$PROFILE\dani-dex"
+      StrCpy $daniDexDataFolderInstall "$PROFILE\dani-dex"
     ${elseIf} ${FileExists} "$APPDATA\dani-dex\${APP_EXECUTABLE_FILENAME}"
-      StrCpy $openBotDataFolderInstall "$APPDATA\dani-dex"
+      StrCpy $daniDexDataFolderInstall "$APPDATA\dani-dex"
     ${endIf}
-    !insertmacro openBotHoldsUserData $INSTDIR $0
+    !insertmacro daniDexHoldsUserData $INSTDIR $0
     ${if} $0 == "1"
       StrCpy $INSTDIR "$LocalAppData\Programs\${APP_FILENAME}"
     ${endIf}
@@ -120,14 +120,14 @@
   ; `uninstallOldVersion` does not run its uninstaller. The uninstaller keeps the default check.
   !macro customCheckAppRunning
     !insertmacro IS_POWERSHELL_AVAILABLE
-    ${if} $openBotRegisteredInDataFolder == "1"
-    ${andIf} $openBotDataFolderInstall != ""
+    ${if} $daniDexRegisteredInDataFolder == "1"
+    ${andIf} $daniDexDataFolderInstall != ""
       Push $INSTDIR
-      StrCpy $INSTDIR "$openBotDataFolderInstall\${APP_EXECUTABLE_FILENAME}"
+      StrCpy $INSTDIR "$daniDexDataFolderInstall\${APP_EXECUTABLE_FILENAME}"
     ${endIf}
     !insertmacro _CHECK_APP_RUNNING
-    ${if} $openBotRegisteredInDataFolder == "1"
-      ${if} $openBotDataFolderInstall != ""
+    ${if} $daniDexRegisteredInDataFolder == "1"
+      ${if} $daniDexDataFolderInstall != ""
         Pop $INSTDIR
       ${endIf}
       DeleteRegKey SHCTX "${UNINSTALL_REGISTRY_KEY}"
@@ -144,21 +144,21 @@
 !endif
 
 ; After the new copy is installed, delete the earlier app from the folder with user data.
-!macro openBotRemoveAppFromDataFolder
-  ${if} $openBotDataFolderInstall != ""
-    !insertmacro openBotRemoveAppFiles $openBotDataFolderInstall
+!macro daniDexRemoveAppFromDataFolder
+  ${if} $daniDexDataFolderInstall != ""
+    !insertmacro daniDexRemoveAppFiles $daniDexDataFolderInstall
   ${endIf}
 !macroend
 
 ; An installation in the default folder whose registry entry is gone, for example after an update
-; that stopped, is installed again in an dani-dex subfolder (`openBotSafeInstallDirectory`). The
+; that stopped, is installed again in an dani-dex subfolder (`daniDexSafeInstallDirectory`). The
 ; earlier copy stays in the default folder, often with files missing, and no update reaches it. Its
 ; login item and shortcuts then open a copy that fails at start. Delete its app files. Only this
 ; user has the default folder, and it holds only dani-dex.
-!macro openBotRemoveAppAboveInstallDirectory
+!macro daniDexRemoveAppAboveInstallDirectory
   ${if} $INSTDIR == "$LocalAppData\Programs\${APP_FILENAME}\${APP_FILENAME}"
   ${andIf} ${FileExists} "$LocalAppData\Programs\${APP_FILENAME}\${APP_EXECUTABLE_FILENAME}"
-    !insertmacro openBotRemoveAppFiles "$LocalAppData\Programs\${APP_FILENAME}"
+    !insertmacro daniDexRemoveAppFiles "$LocalAppData\Programs\${APP_FILENAME}"
   ${endIf}
 !macroend
 
@@ -166,7 +166,7 @@
 ; folders stay. A file that Windows still holds stays too; it does not stop the update. The login
 ; item names the executable (`src/main/login-item.ts`), and Electron calls it by the AppUserModelId:
 ; point it at the new copy, or dani-dex no longer opens at sign-in.
-!macro openBotRemoveAppFiles FOLDER
+!macro daniDexRemoveAppFiles FOLDER
   Push $0
   Push $1
   Push $2
@@ -237,7 +237,7 @@
     ${StdUtils.ExecShellAsUser} $0 "$launchLink" "open" "$1"
   FunctionEnd
 
-  Function openBotSkipFinishPageInUpdate
+  Function daniDexSkipFinishPageInUpdate
     ${if} ${isUpdated}
       ${if} ${isForceRun}
         ; Otherwise the app window opens behind the installer window.
@@ -248,7 +248,7 @@
     ${endIf}
   FunctionEnd
 
-  !define MUI_PAGE_CUSTOMFUNCTION_PRE openBotSkipFinishPageInUpdate
+  !define MUI_PAGE_CUSTOMFUNCTION_PRE daniDexSkipFinishPageInUpdate
   !define MUI_FINISHPAGE_RUN
   !define MUI_FINISHPAGE_RUN_FUNCTION "StartApp"
   !insertmacro MUI_PAGE_FINISH
@@ -266,13 +266,13 @@
 !macro customPageAfterChangeDir
   !include FileFunc.nsh
 
-  Page custom openBotSafeInstallDirectory
+  Page custom daniDexSafeInstallDirectory
 
-  Function openBotSafeInstallDirectory
+  Function daniDexSafeInstallDirectory
     Push $0
     Push $1
     ${if} ${isUpdated}
-      !insertmacro openBotHoldsUserData $INSTDIR $0
+      !insertmacro daniDexHoldsUserData $INSTDIR $0
       ${if} $0 == "1"
         StrCpy $INSTDIR "$LocalAppData\Programs\${APP_FILENAME}"
       ${endIf}
@@ -289,7 +289,7 @@
     ${if} $0 == ""
       StrCpy $INSTDIR "$INSTDIR\${APP_FILENAME}"
     ${endIf}
-    !insertmacro openBotHoldsUserData $INSTDIR $0
+    !insertmacro daniDexHoldsUserData $INSTDIR $0
     ${if} $0 == "1"
       StrCpy $INSTDIR "$LocalAppData\Programs\${APP_FILENAME}"
     ${endIf}

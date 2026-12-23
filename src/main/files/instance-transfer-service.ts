@@ -2,8 +2,8 @@ import { randomUUID } from "node:crypto";
 import { lstat, mkdir, open, readdir, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { basename, dirname, join, relative, resolve, sep } from "node:path";
-import { type AgentProviderId, MANAGED_SKILL_FOLDERS } from "@openbot/contracts/agent-providers";
-import { AVATAR_IMAGE_LIMITS, INPUT_LIMITS } from "@openbot/contracts/input-limits";
+import { type AgentProviderId, MANAGED_SKILL_FOLDERS } from "@dani-dex/contracts/agent-providers";
+import { AVATAR_IMAGE_LIMITS, INPUT_LIMITS } from "@dani-dex/contracts/input-limits";
 import {
   AGENT_IMPORT_LIMITS,
   type AgentImportPreviewAgent,
@@ -67,19 +67,24 @@ import {
   type SidebarPinKind,
   type UpdateAgentInput,
   type UpdateHostIdentityInput,
-} from "@openbot/contracts/ipc";
+} from "@dani-dex/contracts/ipc";
 import {
   type EventRoutine,
   type EventRoutineOwner,
   isEventRoutineTriggerInput,
   type SaveEventRoutineInput,
-} from "@openbot/contracts/ipc-events";
-import { withoutMcpAccountFragment } from "@openbot/contracts/mcp-accounts";
-import { isDynamicRecord, isOneOf } from "@openbot/contracts/runtime-values";
-import { INSTANCE_TRANSFER_REMOTE_BYTES } from "@openbot/contracts/team-protocol/instance-transfer-v1";
-import { sourceText } from "@openbot/i18n/source";
-import { createOpenBotLogger, toLogValue } from "@openbot/logging";
-import { copyManifestBytes, copyTail, ZIP_TAIL_BYTES, zipDirectory } from "@openbot/team-client/instance-transfer-copy";
+} from "@dani-dex/contracts/ipc-events";
+import { withoutMcpAccountFragment } from "@dani-dex/contracts/mcp-accounts";
+import { isDynamicRecord, isOneOf } from "@dani-dex/contracts/runtime-values";
+import { INSTANCE_TRANSFER_REMOTE_BYTES } from "@dani-dex/contracts/team-protocol/instance-transfer-v1";
+import { sourceText } from "@dani-dex/i18n/source";
+import { createDaniDexLogger, toLogValue } from "@dani-dex/logging";
+import {
+  copyManifestBytes,
+  copyTail,
+  ZIP_TAIL_BYTES,
+  zipDirectory,
+} from "@dani-dex/team-client/instance-transfer-copy";
 import { Cause, Deferred, Effect, Exit, Result } from "effect";
 import { Zip, ZipPassThrough, zipSync } from "fflate";
 import { isMissingFileError } from "../../backend/files/file-errors";
@@ -166,7 +171,7 @@ const REMOTE_ARCHIVE: ArchiveLimits = {
   expandedTooLarge: sourceText("error.import.transferRemoteTooLarge"),
   invalid: sourceText("error.import.transferNotFile"),
 };
-const logger = createOpenBotLogger("instance-transfer");
+const logger = createDaniDexLogger("instance-transfer");
 const LOCAL_OWNER = "local";
 
 export interface MemberPreferences<Id> {

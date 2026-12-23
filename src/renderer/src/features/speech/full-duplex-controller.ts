@@ -1,4 +1,4 @@
-import { DuplexPipeline, type DuplexState, EnergyDetector } from "@openbot/contracts/voice-duplex";
+import { DuplexPipeline, type DuplexState, EnergyDetector } from "@dani-dex/contracts/voice-duplex";
 import { encodePcmWav } from "../../voice-recording";
 
 interface FullDuplexPorts {

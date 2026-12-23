@@ -1,5 +1,5 @@
-import { AGENT_PROVIDERS } from "@openbot/contracts/agent-providers";
-import { CUSTOM_PROVIDER_HARNESSES } from "@openbot/contracts/ipc";
+import { AGENT_PROVIDERS } from "@dani-dex/contracts/agent-providers";
+import { CUSTOM_PROVIDER_HARNESSES } from "@dani-dex/contracts/ipc";
 import { describe, expect, it } from "vitest";
 import { BUILT_IN_PROVIDER_DRIVERS, requireProviderDriver } from "./provider-drivers";
 

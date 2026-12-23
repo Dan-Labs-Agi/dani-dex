@@ -1,11 +1,11 @@
-import { ATTACHMENT_LIMITS, INPUT_LIMITS } from "@openbot/contracts/input-limits";
+import { ATTACHMENT_LIMITS, INPUT_LIMITS } from "@dani-dex/contracts/input-limits";
 import type {
   AttachmentImportEvent,
   AttachmentImportProgress,
+  DaniDexDesktopApi,
   DraftAttachment,
   ImportAttachmentsInput,
-  OpenBotDesktopApi,
-} from "@openbot/contracts/ipc";
+} from "@dani-dex/contracts/ipc";
 import { webUtils } from "electron";
 import { clipboardFiles } from "./clipboard-files";
 
@@ -25,7 +25,7 @@ export function createAttachmentImports({
   subscribeProgress,
   importAttachments,
 }: AttachmentImportsOptions): Pick<
-  OpenBotDesktopApi["agent"],
+  DaniDexDesktopApi["agent"],
   "onAttachmentImport" | "retryAttachmentImport" | "discardAttachmentImport"
 > {
   const attachmentImportListeners = new Set<(event: AttachmentImportEvent) => void>();
@@ -128,7 +128,7 @@ export function createAttachmentImports({
   });
   window.addEventListener("change", (event) => {
     const input = event.target;
-    if (!(input instanceof HTMLInputElement) || input.dataset.openbotAttachmentPicker !== "true") return;
+    if (!(input instanceof HTMLInputElement) || input.dataset.daniAttachmentPicker !== "true") return;
     void importFiles([...(input.files ?? [])]);
   });
 

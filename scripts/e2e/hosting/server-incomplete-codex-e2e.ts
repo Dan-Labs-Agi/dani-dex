@@ -4,7 +4,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { chmod, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import type { AgentStatus, ProviderRuntimeSnapshot } from "@openbot/contracts/ipc";
+import type { AgentStatus, ProviderRuntimeSnapshot } from "@dani-dex/contracts/ipc";
 import { Effect } from "effect";
 import lockValue from "../../../native-runtime.lock.json";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
@@ -14,7 +14,7 @@ import { ProviderUseSettingsStore } from "../../../src/main/providers/provider-u
 import { createSystemCliTracker } from "../../../src/main/system-cli-tracker";
 import { parseAgentRuntimeLock } from "../../build/agent-runtime-lock";
 
-const OUT = resolve(import.meta.dirname, "../../../.openbot-build/server-incomplete-codex-e2e");
+const OUT = resolve(import.meta.dirname, "../../../.dani-build/server-incomplete-codex-e2e");
 const WAIT_MS = 30_000;
 const VERSION = "999.0.0";
 const SYSTEM_VERSION = "0.167.2";

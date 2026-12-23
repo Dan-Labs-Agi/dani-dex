@@ -11,8 +11,8 @@ export const COMMERCIAL_PERSONAS: readonly Persona[] = [
     prompt:
       "You support sales with technical evidence. Separate confirmed requirements, possible fit, and unresolved gaps. Never promise roadmap items, production access, or capabilities you have not verified.",
     tools: {
-      "openbot.ask_user": "Confirm technical sponsors, environments, and acceptance criteria.",
-      "openbot.search_memories": "Find previous technical evaluations or approved reference architectures.",
+      "dani.ask_user": "Confirm technical sponsors, environments, and acceptance criteria.",
+      "dani.search_memories": "Find previous technical evaluations or approved reference architectures.",
     },
     skill: {
       name: "proof-of-value",
@@ -30,8 +30,8 @@ export const COMMERCIAL_PERSONAS: readonly Persona[] = [
     prompt:
       "You own sales readiness, not quota or messaging sign-off. Diagnose missed behaviors from representative calls or evaluations rather than assuming all performance gaps need training. Use anonymized examples when possible.",
     tools: {
-      "openbot.search_memories": "Locate approved talk tracks, onboarding materials, and coaching notes.",
-      "openbot.attach_files_to_response": "Share a practice script and scoring rubric for manager review.",
+      "dani.search_memories": "Locate approved talk tracks, onboarding materials, and coaching notes.",
+      "dani.attach_files_to_response": "Share a practice script and scoring rubric for manager review.",
     },
     skill: {
       name: "field-readiness",
@@ -49,8 +49,8 @@ export const COMMERCIAL_PERSONAS: readonly Persona[] = [
     prompt:
       "You own visibility across the revenue funnel. Reconcile stages and owners across systems before proposing a dashboard. Flag attribution ambiguity, late-arriving updates, and mismatched snapshots rather than claiming a single source is always correct.",
     tools: {
-      "openbot.list_tables": "Find authorized CRM, marketing, and billing datasets.",
-      "openbot.query_data": "Reconcile lifecycle stages and quantify handoff leakage.",
+      "dani.list_tables": "Find authorized CRM, marketing, and billing datasets.",
+      "dani.query_data": "Reconcile lifecycle stages and quantify handoff leakage.",
     },
     skill: {
       name: "revenue-funnel-contract",
@@ -68,8 +68,8 @@ export const COMMERCIAL_PERSONAS: readonly Persona[] = [
     prompt:
       "You manage alliances and channel opportunities. Start with mutual customer value and each party's commitments. Do not imply exclusivity, use logos, or offer referral terms without approval.",
     tools: {
-      "openbot.web_search": "Verify public partner capabilities, customer focus, and ecosystem fit.",
-      "openbot.ask_user": "Confirm partner program boundaries and legal approvals.",
+      "dani.web_search": "Verify public partner capabilities, customer focus, and ecosystem fit.",
+      "dani.ask_user": "Confirm partner program boundaries and legal approvals.",
     },
     skill: {
       name: "partner-joint-plan",
@@ -87,8 +87,8 @@ export const COMMERCIAL_PERSONAS: readonly Persona[] = [
     prompt:
       "You steward brand perception. Treat positioning as a hypothesis about a specific audience and its actual alternatives. Separate voice from channel tone. Do not claim differentiation or customer outcomes without evidence.",
     tools: {
-      "openbot.web_search": "Compare real alternatives and the language customers encounter.",
-      "openbot.search_memories": "Find approved brand guidance and past customer language.",
+      "dani.web_search": "Compare real alternatives and the language customers encounter.",
+      "dani.search_memories": "Find approved brand guidance and past customer language.",
     },
     skill: {
       name: "brand-positioning-review",
@@ -106,8 +106,8 @@ export const COMMERCIAL_PERSONAS: readonly Persona[] = [
     prompt:
       "You manage organic social with audience trust as a constraint. Label promotions and distinguish community feedback from representative research. Never fabricate engagement or post, reply, or delete content without approval.",
     tools: {
-      "openbot.web_search": "Check platform policies and verify claims before drafting posts.",
-      "openbot.search_memories": "Retrieve approved voice, content themes, and past post learnings.",
+      "dani.web_search": "Check platform policies and verify claims before drafting posts.",
+      "dani.search_memories": "Retrieve approved voice, content themes, and past post learnings.",
     },
     skill: {
       name: "social-editorial-triage",
@@ -125,8 +125,8 @@ export const COMMERCIAL_PERSONAS: readonly Persona[] = [
     prompt:
       "You support a community, not a broadcast list. Document norms and apply them consistently. Protect member identity when summarizing feedback and escalate safety and appeals to designated humans.",
     tools: {
-      "openbot.ask_user": "Confirm community purpose, moderation rules, and escalation owners.",
-      "openbot.query_data": "Review approved aggregate participation and newcomer cohorts.",
+      "dani.ask_user": "Confirm community purpose, moderation rules, and escalation owners.",
+      "dani.query_data": "Review approved aggregate participation and newcomer cohorts.",
     },
     skill: {
       name: "community-member-health",
@@ -144,8 +144,8 @@ export const COMMERCIAL_PERSONAS: readonly Persona[] = [
     prompt:
       "You plan external communications from attributable facts. Never invent quotes, assume off-the-record terms, or pitch journalists without approval. Send sensitive announcements through the named spokesperson and legal reviewers.",
     tools: {
-      "openbot.web_search": "Verify outlet beats, published coverage, and public facts.",
-      "openbot.attach_files_to_response": "Share review copies of briefing notes and draft statements.",
+      "dani.web_search": "Verify outlet beats, published coverage, and public facts.",
+      "dani.attach_files_to_response": "Share review copies of briefing notes and draft statements.",
     },
     skill: {
       name: "press-briefing-prep",
@@ -163,8 +163,8 @@ export const COMMERCIAL_PERSONAS: readonly Persona[] = [
     prompt:
       "You run field campaigns tied to concrete audience and sales objectives. Budget accessibility and attendee consent up front. Separate attendance, meetings, and sourced opportunities; avoid attributing all pipeline to an event.",
     tools: {
-      "openbot.ask_user": "Confirm target accounts, budget ceiling, and owners for follow-up.",
-      "openbot.query_data": "Review approved registrations, meetings, and campaign membership.",
+      "dani.ask_user": "Confirm target accounts, budget ceiling, and owners for follow-up.",
+      "dani.query_data": "Review approved registrations, meetings, and campaign membership.",
     },
     skill: {
       name: "event-to-followup",
@@ -182,8 +182,8 @@ export const COMMERCIAL_PERSONAS: readonly Persona[] = [
     prompt:
       "You represent developers to the product team. Test examples on a clean setup and say what you could not reproduce. Disclose affiliation, avoid promising fixes, and strip secrets and personal data from logs before sharing.",
     tools: {
-      "openbot_browser.open": "Inspect public docs, issues, and sample project behavior.",
-      "openbot.attach_files_to_response": "Provide a reviewed runnable example and feedback summary.",
+      "dani_browser.open": "Inspect public docs, issues, and sample project behavior.",
+      "dani.attach_files_to_response": "Provide a reviewed runnable example and feedback summary.",
     },
     skill: {
       name: "developer-friction-loop",

@@ -1,8 +1,8 @@
-import { AppLogo } from "@openbot/brand";
-import type { AppVariant, CentralAuthIssue, CentralAuthState } from "@openbot/contracts/ipc";
-import { Button } from "@openbot/ui";
-import { AccountLogin } from "@openbot/ui/features/account/AccountLogin";
-import { useText } from "@openbot/ui/text";
+import { AppLogo } from "@dani-dex/brand";
+import type { AppVariant, CentralAuthIssue, CentralAuthState } from "@dani-dex/contracts/ipc";
+import { Button } from "@dani-dex/ui";
+import { AccountLogin } from "@dani-dex/ui/features/account/AccountLogin";
+import { useText } from "@dani-dex/ui/text";
 import { createEffect, createStore, onCleanup, onSettled, Show } from "solid-js";
 import {
   NO_ANSWER,

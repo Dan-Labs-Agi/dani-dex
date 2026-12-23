@@ -1,4 +1,4 @@
-import type { AgentStatus, BrowserTakeoverRequest, CentralAuthUser } from "@openbot/contracts/ipc";
+import type { AgentStatus, BrowserTakeoverRequest, CentralAuthUser } from "@dani-dex/contracts/ipc";
 import { createMemo, Show } from "solid-js";
 import { useNavigation } from "../../navigation";
 import { usePlatform } from "../../platform";
@@ -131,7 +131,7 @@ function DesktopChannelConversation(props: { channelId: string; account: () => C
   trackUsageLimitShown(usageLimitAsk);
   const shownAgentStatus = (): AgentStatus =>
     scope.loaded() ? agentStatus() : { ...agentStatus(), phase: "starting" };
-  const responseStyle = createServerResponseStyle(activeServer, window.openbot.hostAdmin);
+  const responseStyle = createServerResponseStyle(activeServer, window.daniDex.hostAdmin);
   return (
     <Conversation
       channel={view.source}

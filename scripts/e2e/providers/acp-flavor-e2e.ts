@@ -9,7 +9,7 @@ import { requireProviderDriver } from "../../../src/backend/providers/provider-d
 import { CustomAgentStore } from "../../../src/main/providers/custom-agent-store";
 import { installFakeAgent, readJsonl, startThread, stopClients, xorCipher } from "../../provider-fakes/host";
 
-const OUT = resolve(import.meta.dirname, "../../../.openbot-build/acp-flavor-e2e");
+const OUT = resolve(import.meta.dirname, "../../../.dani-build/acp-flavor-e2e");
 
 const COMMANDS = ["omp", "other-agent"] as const;
 type Command = (typeof COMMANDS)[number];
@@ -41,7 +41,7 @@ interface Report {
   cases: CaseResult[];
 }
 
-const root = await mkdtemp(join(tmpdir(), "openbot-acp-flavor-e2e-"));
+const root = await mkdtemp(join(tmpdir(), "dani-dex-acp-flavor-e2e-"));
 const report: Report = { passed: false, cases: [] };
 const clients: AgentClient[] = [];
 

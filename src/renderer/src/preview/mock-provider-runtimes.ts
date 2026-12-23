@@ -1,10 +1,10 @@
-import { isManagedRuntimeProvider, type ManagedProviderId } from "@openbot/contracts/agent-providers";
+import { isManagedRuntimeProvider, type ManagedProviderId } from "@dani-dex/contracts/agent-providers";
 import type {
   AgentProviderId,
-  OpenBotDesktopApi,
+  DaniDexDesktopApi,
   ProviderRuntimeSnapshot,
   ProviderRuntimeStatus,
-} from "@openbot/contracts/ipc";
+} from "@dani-dex/contracts/ipc";
 import { clone, type Listener, type MockRuntime } from "./mock-support";
 
 export interface MockProviderRuntimeOptions {
@@ -46,7 +46,7 @@ export function createMockProviderRuntimes(options: MockProviderRuntimeOptions, 
     for (const listener of runtimeListeners) listener(clone(runtimeSnapshot));
   };
 
-  const providerRuntimes: OpenBotDesktopApi["providerRuntimes"] = {
+  const providerRuntimes: DaniDexDesktopApi["providerRuntimes"] = {
     getStatus: async () => clone(runtimeSnapshot),
     checkForUpdates: async () => clone(runtimeSnapshot),
     download: async (provider) => {

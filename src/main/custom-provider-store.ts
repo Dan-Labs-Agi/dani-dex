@@ -9,7 +9,7 @@ import type {
   CustomProviderSummary,
   SaveCustomProviderInput,
   UpdateCustomProviderInput,
-} from "@openbot/contracts/ipc";
+} from "@dani-dex/contracts/ipc";
 import {
   CUSTOM_PROVIDER_HARNESSES,
   DEFAULT_CUSTOM_PROVIDER_HARNESS,
@@ -18,9 +18,9 @@ import {
   isCustomProviderMaxOutput,
   isCustomProviderModelEfforts,
   sameCustomProviderOrigin,
-} from "@openbot/contracts/ipc";
-import { sourceText } from "@openbot/i18n/source";
-import { replaceSecretValueGroup } from "@openbot/logging";
+} from "@dani-dex/contracts/ipc";
+import { sourceText } from "@dani-dex/i18n/source";
+import { replaceSecretValueGroup } from "@dani-dex/logging";
 import { Effect, Schema, Semaphore } from "effect";
 import { z } from "zod";
 import { causeHelpers } from "../backend/effect-boundary";

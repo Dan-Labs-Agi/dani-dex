@@ -1,12 +1,12 @@
-import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
-import type { AccountUsage, AgentEvent, AgentRuntimeSnapshot } from "@openbot/contracts/ipc";
+import { INPUT_LIMITS } from "@dani-dex/contracts/input-limits";
+import type { AccountUsage, AgentEvent, AgentRuntimeSnapshot } from "@dani-dex/contracts/ipc";
 import { Effect, Exit, Schema, Scope } from "effect";
 import { causeHelpers } from "../../effect-boundary";
 import type { AgentProvider } from "../../providers/agent-client";
 import type { AgentStore } from "../../stores/agent-store";
 import { agentProviderAccount as accountOf, providerForAgent } from "../conversation/thread-items";
 
-export const USAGE_LIMIT_METHOD = "openbot/usageLimit";
+export const USAGE_LIMIT_METHOD = "dani-dex/usageLimit";
 
 const USAGE_LIMIT_RECHECK_MS = 15 * 60_000;
 

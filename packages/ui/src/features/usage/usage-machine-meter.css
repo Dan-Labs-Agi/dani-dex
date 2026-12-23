@@ -1,19 +1,19 @@
 .usage-machine-icon {
-  width: var(--openbot-icon-sm);
-  height: var(--openbot-icon-sm);
+  width: var(--dani-icon-sm);
+  height: var(--dani-icon-sm);
   flex-shrink: 0;
 }
 
 .usage-machine-trigger {
   flex-shrink: 0;
-  gap: var(--openbot-space-3);
-  color: var(--openbot-text-muted);
+  gap: var(--dani-space-3);
+  color: var(--dani-text-muted);
 }
 
 .usage-machine-item {
   display: inline-flex;
   align-items: center;
-  gap: var(--openbot-space-1-5);
+  gap: var(--dani-space-1-5);
 }
 
 .usage-machine-value {
@@ -21,8 +21,8 @@
 }
 
 .usage-machine-ring {
-  width: var(--openbot-icon-md);
-  --ui-radial-progress-color: var(--openbot-text-secondary);
+  width: var(--dani-icon-md);
+  --ui-radial-progress-color: var(--dani-text-secondary);
 }
 
 .usage-machine-ring .ui-radial-progress-track,
@@ -31,20 +31,20 @@
 }
 
 .usage-machine-ring .ui-radial-progress-track {
-  stroke: var(--openbot-text-dim);
+  stroke: var(--dani-text-dim);
   stroke-opacity: 0.35;
 }
 
 .usage-machine-item[data-tone="warning"] {
-  color: var(--openbot-warning-text);
+  color: var(--dani-warning-text);
 }
 
 .usage-machine-item[data-tone="danger"] {
-  color: var(--openbot-danger-text);
+  color: var(--dani-danger-text);
 }
 
 .ui-popover-menu-surface.usage-machine-popover {
-  animation: ui-select-content-in var(--openbot-duration-dialog) var(--openbot-ease-out) both;
+  animation: ui-select-content-in var(--dani-duration-dialog) var(--dani-ease-out) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -56,40 +56,40 @@
 .usage-machine-popover .usage-machine-detail {
   display: flex;
   flex-direction: column;
-  gap: var(--openbot-space-1-5);
+  gap: var(--dani-space-1-5);
 }
 
 .usage-machine-popover .usage-machine-detail-heading {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--openbot-space-2);
+  gap: var(--dani-space-2);
 }
 
 .usage-machine-popover .usage-machine-detail-name {
   display: inline-flex;
   align-items: center;
-  gap: var(--openbot-space-2);
+  gap: var(--dani-space-2);
 }
 
 .usage-machine-popover .usage-machine-icon {
-  color: var(--openbot-text-secondary);
+  color: var(--dani-text-secondary);
 }
 
 .usage-machine-popover .usage-machine-detail-value {
   display: inline-flex;
   align-items: center;
-  gap: var(--openbot-space-1);
-  color: var(--openbot-text-secondary);
+  gap: var(--dani-space-1);
+  color: var(--dani-text-secondary);
   font-variant-numeric: tabular-nums;
 }
 
 .usage-machine-popover [data-tone="warning"] .usage-machine-detail-value {
-  color: var(--openbot-warning-text);
+  color: var(--dani-warning-text);
 }
 
 .usage-machine-popover [data-tone="danger"] .usage-machine-detail-value {
-  color: var(--openbot-danger-text);
+  color: var(--dani-danger-text);
 }
 
 .usage-machine-popover .usage-machine-bar .ui-progress-track {
@@ -97,32 +97,32 @@
 }
 
 .usage-machine-popover [data-tone="warning"] .ui-progress-fill {
-  background: var(--openbot-warning);
+  background: var(--dani-warning);
 }
 
 .usage-machine-popover [data-tone="danger"] .ui-progress-fill {
-  background: var(--openbot-danger);
+  background: var(--dani-danger);
 }
 
 .usage-machine-popover .context-meter-action.usage-machine-storage {
   height: auto;
   flex-direction: column;
   align-items: stretch;
-  gap: var(--openbot-space-1-5);
-  padding-block: var(--openbot-space-2);
-  color: var(--openbot-text-primary);
+  gap: var(--dani-space-1-5);
+  padding-block: var(--dani-space-2);
+  color: var(--dani-text-primary);
   font-weight: inherit;
   text-align: start;
 }
 
 .usage-machine-popover .usage-machine-storage .usage-machine-chevron {
-  width: var(--openbot-icon-sm);
-  height: var(--openbot-icon-sm);
-  color: var(--openbot-text-muted);
+  width: var(--dani-icon-sm);
+  height: var(--dani-icon-sm);
+  color: var(--dani-text-muted);
 }
 
 .usage-machine-popover .usage-machine-detail-size {
-  color: var(--openbot-text-muted);
-  font-size: var(--openbot-text-sm);
+  color: var(--dani-text-muted);
+  font-size: var(--dani-text-sm);
   font-variant-numeric: tabular-nums;
 }

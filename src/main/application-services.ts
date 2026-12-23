@@ -7,10 +7,10 @@ import { homedir, hostname, tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { createInterface } from "node:readline";
 import type { Readable } from "node:stream";
-import { isKeyOnlyProvider, isManagedRuntimeProvider } from "@openbot/contracts/agent-providers";
-import { leadingAddress } from "@openbot/contracts/chat-tag-references";
-import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
-import { selfHostedApiOrigin } from "@openbot/contracts/invite-links";
+import { isKeyOnlyProvider, isManagedRuntimeProvider } from "@dani-dex/contracts/agent-providers";
+import { leadingAddress } from "@dani-dex/contracts/chat-tag-references";
+import { INPUT_LIMITS } from "@dani-dex/contracts/input-limits";
+import { selfHostedApiOrigin } from "@dani-dex/contracts/invite-links";
 import type {
   AgentStatus,
   AppVariant,
@@ -27,7 +27,7 @@ import type {
   VoiceModelStatus,
   VoiceServerSettings,
   VoiceStreamTranscript,
-} from "@openbot/contracts/ipc";
+} from "@dani-dex/contracts/ipc";
 import {
   agentBrowserProfile,
   agentComputerUseEnabled,
@@ -45,17 +45,17 @@ import {
   isUpdateBusyPhase,
   LOCAL_SERVER_ID,
   latestTurnAnswer,
-} from "@openbot/contracts/ipc";
-import { isValidSemver } from "@openbot/contracts/release-version";
-import { AGENT_TASKS_ROUTES } from "@openbot/contracts/team-protocol/agent-tasks-v1";
-import { CHANNEL_ROUTES } from "@openbot/contracts/team-protocol/channels-v1";
-import { localeDirection } from "@openbot/i18n";
-import { sourceText } from "@openbot/i18n/source";
-import { createOpenBotLogger, redactSecrets, registerSecretValue, toLogValue } from "@openbot/logging";
-import { REMOTE_ACCOUNT_CHECK_INTERVAL_MS } from "@openbot/team-client";
-import { installRemoteSyncProfileSink } from "@openbot/team-client/sync-profile";
-import { ANALYTICS_GENERATIONS, openPanelTransport, ReportQueue } from "@openbot/telemetry";
-import { fileReportStorage } from "@openbot/telemetry/node";
+} from "@dani-dex/contracts/ipc";
+import { isValidSemver } from "@dani-dex/contracts/release-version";
+import { AGENT_TASKS_ROUTES } from "@dani-dex/contracts/team-protocol/agent-tasks-v1";
+import { CHANNEL_ROUTES } from "@dani-dex/contracts/team-protocol/channels-v1";
+import { localeDirection } from "@dani-dex/i18n";
+import { sourceText } from "@dani-dex/i18n/source";
+import { createDaniDexLogger, redactSecrets, registerSecretValue, toLogValue } from "@dani-dex/logging";
+import { REMOTE_ACCOUNT_CHECK_INTERVAL_MS } from "@dani-dex/team-client";
+import { installRemoteSyncProfileSink } from "@dani-dex/team-client/sync-profile";
+import { ANALYTICS_GENERATIONS, openPanelTransport, ReportQueue } from "@dani-dex/telemetry";
+import { fileReportStorage } from "@dani-dex/telemetry/node";
 import { Effect, Fiber, Schema } from "effect";
 import {
   app,
@@ -92,13 +92,13 @@ import { BrowserProxyStore } from "../backend/browser-profiles/browser-proxy-sto
 import { type CrmHandle, createCrm } from "../backend/crm/crm";
 import { CrmError } from "../backend/crm/crm-handle";
 import { stripeSource } from "../backend/crm/crm-stripe";
+import { DaniDexDatabase } from "../backend/dani-dex-database";
 import { diskRestoreEnded, diskRestoring } from "../backend/disk-restore";
 import { runCauseEffect } from "../backend/effect-boundary";
 import { UserFilesBytes } from "../backend/files/user-files-bytes";
 import { McpOAuth } from "../backend/mcp/mcp-oauth-provider";
 import { downloadDiscordAttachment } from "../backend/messaging/discord/discord-driver";
 import type { MessagingService } from "../backend/messaging/messaging-service";
-import { OpenBotDatabase } from "../backend/openbot-database";
 import type { OperatorNotice } from "../backend/operator/operator-chat";
 import { perfTime } from "../backend/perf-probe-hooks";
 import { resolveHermesCli } from "../backend/process/cli";
@@ -484,7 +484,7 @@ import {
   type UpdateAdapter,
   UpdateService,
 } from "./updates/update-service";
-import { listSiblingOpenBotInstances } from "./updates/update-sibling-instances";
+import { listSiblingDaniDexInstances } from "./updates/update-sibling-instances";
 import { managedBitwardenCli } from "./vault/bitwarden-cli-installer";
 import { BitwardenConnectorService } from "./vault/bitwarden-connector-service";
 import { BitwardenConnectorStore } from "./vault/bitwarden-connector-store";
@@ -543,7 +543,7 @@ import { createWorkflowFileExporter, type WorkflowFileExporter } from "./workflo
 import { WorkflowFoldersService } from "./workflows/workflow-folders-service";
 import { sizeWorkflowPicture } from "./workflows/workflow-picture-size";
 
-const logger = createOpenBotLogger("application-services");
+const logger = createDaniDexLogger("application-services");
 const SETUP_FILE = "openbot-setup-v2.json";
 const ANALYTICS_PREFERENCE_FILE = "openbot-analytics-preference-v1.json";
 const ANALYTICS_INVENTORY_FILE = "openbot-analytics-inventory-v1.json";
@@ -1101,7 +1101,7 @@ export async function createApplicationServices({
   const store = new AgentStore(
     app.getPath("userData"),
     homedir(),
-    new OpenBotDatabase(app.getPath("userData"), checkDatabaseIntegrityInHost),
+    new DaniDexDatabase(app.getPath("userData"), checkDatabaseIntegrityInHost),
     () => agentDefaults.get(),
     localServerChild?.agentRoot,
   );
@@ -1655,7 +1655,7 @@ export async function createApplicationServices({
     openExternal: openLink,
     redirectUrl: mcpOAuthRedirect?.redirectUrl ?? MCP_OAUTH_REDIRECT_URL,
     deepLinkRedirectUrl: mcpOAuthDeepLink,
-    logger: createOpenBotLogger("mcp-oauth"),
+    logger: createDaniDexLogger("mcp-oauth"),
   });
   mcpOAuthAuthority = mcpOAuth;
   teardown.push(TEARDOWN_ORDER.mcpOAuth, "MCP token refresh", () => Effect.runPromise(mcpOAuth.close()));
@@ -4089,23 +4089,23 @@ export async function createApplicationServices({
   const voiceModelFetch = (input: string | URL | Request, init?: RequestInit) =>
     net.fetch(input instanceof URL ? input.href : input, init);
   const voice = new VoiceTranscriptionService({
-    resourcesRoot: app.isPackaged ? join(process.resourcesPath, "voice") : resolve(".openbot-build/voice"),
+    resourcesRoot: app.isPackaged ? join(process.resourcesPath, "voice") : resolve(".dani-build/voice"),
     modelDirectories: {
       "parakeet-tdt-0.6b-v3": app.isPackaged
         ? join(app.getPath("userData"), "runtimes", PARAKEET_MODEL_DIRECTORY)
-        : resolve(".openbot-build/voice/model"),
+        : resolve(".dani-build/voice/model"),
       "parakeet-unified-en-0.6b": app.isPackaged
         ? join(app.getPath("userData"), "runtimes", PARAKEET_UNIFIED_MODEL_DIRECTORY)
-        : resolve(".openbot-build/voice", PARAKEET_UNIFIED_MODEL_DIRECTORY),
+        : resolve(".dani-build/voice", PARAKEET_UNIFIED_MODEL_DIRECTORY),
       "bark-3.0-plus": app.isPackaged
         ? join(app.getPath("userData"), "runtimes", BARK_PLUS_MODEL_DIRECTORY)
-        : resolve(".openbot-build/voice", BARK_PLUS_MODEL_DIRECTORY),
+        : resolve(".dani-build/voice", BARK_PLUS_MODEL_DIRECTORY),
       "whisper-turbo": app.isPackaged
         ? join(app.getPath("userData"), "runtimes", WHISPER_TURBO_MODEL_DIRECTORY)
-        : resolve(".openbot-build/voice", WHISPER_TURBO_MODEL_DIRECTORY),
+        : resolve(".dani-build/voice", WHISPER_TURBO_MODEL_DIRECTORY),
       "cohere-transcribe-03-2026": app.isPackaged
         ? join(app.getPath("userData"), "runtimes", COHERE_TRANSCRIBE_MODEL_DIRECTORY)
-        : resolve(".openbot-build/voice", COHERE_TRANSCRIBE_MODEL_DIRECTORY),
+        : resolve(".dani-build/voice", COHERE_TRANSCRIBE_MODEL_DIRECTORY),
     },
     preferences: voicePreferences,
     apiKeys: {
@@ -4134,10 +4134,10 @@ export async function createApplicationServices({
   const speechPreferences = new SpeechPreferenceStore(join(app.getPath("userData"), "speech-preference.json"));
   await runCauseEffect(speechPreferences.load());
   const speech = new VoiceSpeechService({
-    resourcesRoot: app.isPackaged ? join(process.resourcesPath, "voice") : resolve(".openbot-build/voice"),
+    resourcesRoot: app.isPackaged ? join(process.resourcesPath, "voice") : resolve(".dani-build/voice"),
     modelDirectory: app.isPackaged
       ? join(app.getPath("userData"), "runtimes", SUPERTONIC_MODEL_DIRECTORY)
-      : resolve(".openbot-build/voice", SUPERTONIC_MODEL_DIRECTORY),
+      : resolve(".dani-build/voice", SUPERTONIC_MODEL_DIRECTORY),
     preferences: speechPreferences,
     spawnHost: spawnVoiceSpeechHost,
     apiKeys: {
@@ -4212,7 +4212,7 @@ export async function createApplicationServices({
     ...(app.isPackaged
       ? {
           checkSiblingInstances: () =>
-            listSiblingOpenBotInstances({
+            listSiblingDaniDexInstances({
               executablePath: app.getPath("exe"),
               currentPid: process.pid,
               platform: process.platform,

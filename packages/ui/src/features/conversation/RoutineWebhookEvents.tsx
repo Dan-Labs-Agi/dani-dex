@@ -1,5 +1,5 @@
-import { type EventFilterDraft, eventFilterPointerValid } from "@openbot/contracts/event-filter-value";
-import { Button, ChevronDown, ChevronRight, IconButton, Input, Plus, SlidersHorizontal, Text, X } from "@openbot/ui";
+import { type EventFilterDraft, eventFilterPointerValid } from "@dani-dex/contracts/event-filter-value";
+import { Button, ChevronDown, ChevronRight, IconButton, Input, Plus, SlidersHorizontal, Text, X } from "@dani-dex/ui";
 import { createSignal, createUniqueId, For, onSettled, Show } from "solid-js";
 import { useText } from "../../text";
 

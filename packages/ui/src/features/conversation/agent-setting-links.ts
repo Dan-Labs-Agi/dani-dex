@@ -1,5 +1,5 @@
-import type { SettingLinkId } from "@openbot/contracts/ipc";
-import type { AppTextKey } from "@openbot/i18n";
+import type { SettingLinkId } from "@dani-dex/contracts/ipc";
+import type { AppTextKey } from "@dani-dex/i18n";
 
 export type AgentSettingsPage = "permissions" | "folders" | "backup-models" | "advanced";
 

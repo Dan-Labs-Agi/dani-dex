@@ -97,7 +97,7 @@ scoped work with `this.#compaction.clientEnded(client)`. This plan makes
   fake Codex app-server script, builds `AgentService` with a stub `browser:
   AgentBrowserHost` (lines 177-190), drives a compaction with
   `control.json`, waits for state with `waitFor`, and writes
-  `.openbot-build/codex-compaction-queue-e2e/report.json`.
+  `.dani-build/codex-compaction-queue-e2e/report.json`.
   `agents.getRuntimeSnapshot().contextStates` returns the compaction display
   for each agent (`agent-service.ts:1302-1304`).
 
@@ -161,7 +161,7 @@ and change it:
      `packages/contracts` for the exact field names.
   2. `calls.clearControls === 0` before `agents.stop()` runs.
   3. The second message reaches `completed` after Codex restarts.
-- Write `.openbot-build/provider-loss-scope-e2e/report.json` with
+- Write `.dani-build/provider-loss-scope-e2e/report.json` with
   `{ passed, checks: [{ name, passed, detail }] }` and exit non-zero on a failure.
 - Header comment: what the script proves and how to run it
   (`bun scripts/e2e/providers/provider-loss-scope-e2e.ts`).

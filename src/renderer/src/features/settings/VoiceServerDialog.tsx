@@ -8,9 +8,9 @@ import {
   type VoiceServerProbeField,
   type VoiceServerRoutes,
   type VoiceServerSettings,
-} from "@openbot/contracts/ipc";
-import { fitVoiceServerRoutes, shortVoiceServerModel } from "@openbot/contracts/voice-server";
-import type { AppTextKey } from "@openbot/i18n";
+} from "@dani-dex/contracts/ipc";
+import { fitVoiceServerRoutes, shortVoiceServerModel } from "@dani-dex/contracts/voice-server";
+import type { AppTextKey } from "@dani-dex/i18n";
 import {
   Button,
   Dialog,
@@ -28,8 +28,8 @@ import {
   Switch,
   Text,
   X,
-} from "@openbot/ui";
-import { useText } from "@openbot/ui/text";
+} from "@dani-dex/ui";
+import { useText } from "@dani-dex/ui/text";
 import { createSignal, createStore, For, onSettled, Show, untrack } from "solid-js";
 
 const NO_ROUTES: VoiceServerRoutes = {

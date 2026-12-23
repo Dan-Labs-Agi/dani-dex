@@ -1,16 +1,16 @@
 import { randomUUID } from "node:crypto";
-import { isDynamicRecord, isString } from "@openbot/contracts/runtime-values";
+import { isDynamicRecord, isString } from "@dani-dex/contracts/runtime-values";
 import {
   BROWSER_SIGN_IN_STORAGE_ENTRY_LIMIT,
   BROWSER_SIGN_IN_STORAGE_TEXT_LIMIT,
   type BrowserSignInStorage,
   isBrowserSignInOrigin,
-} from "@openbot/contracts/team-protocol/browser-sign-in-storage-v1";
+} from "@dani-dex/contracts/team-protocol/browser-sign-in-storage-v1";
 import {
   type BrowserSignInCookie,
   browserSignInCookieFitsHost,
-} from "@openbot/contracts/team-protocol/browser-sign-in-v1";
-import { sourceText } from "@openbot/i18n/source";
+} from "@dani-dex/contracts/team-protocol/browser-sign-in-v1";
+import { sourceText } from "@dani-dex/i18n/source";
 import { Deferred, Effect, Exit, Schema } from "effect";
 import {
   BrowserWindow,

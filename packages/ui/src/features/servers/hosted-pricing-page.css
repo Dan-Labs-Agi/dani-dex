@@ -13,11 +13,11 @@
   inset: 0;
   z-index: 40;
   height: auto;
-  background: var(--openbot-bg-sidebar);
+  background: var(--dani-bg-sidebar);
 }
 
 .hosted-pricing-header {
-  padding: var(--openbot-space-2) var(--openbot-space-4);
+  padding: var(--dani-space-2) var(--dani-space-4);
 }
 
 .hosted-pricing-header-controls {
@@ -30,15 +30,15 @@
 
 .hosted-pricing-header-controls .order-form-controls {
   flex-wrap: nowrap;
-  gap: var(--openbot-space-2);
+  gap: var(--dani-space-2);
 }
 
 .hosted-pricing-header-controls .order-form-segment {
   padding: 2px;
   border: 0;
-  border-radius: var(--openbot-radius-md);
-  background: var(--openbot-tabs-bar-bg);
-  box-shadow: inset 0 0 0 1px var(--openbot-border);
+  border-radius: var(--dani-radius-md);
+  background: var(--dani-tabs-bar-bg);
+  box-shadow: inset 0 0 0 1px var(--dani-border);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
@@ -48,20 +48,20 @@
   bottom: 2px;
   inset-inline-start: 2px;
   width: calc((100% - 4px) / var(--order-count, 2));
-  border-radius: var(--openbot-radius-sm);
-  background: var(--openbot-tabs-pill-bg);
+  border-radius: var(--dani-radius-sm);
+  background: var(--dani-tabs-pill-bg);
 }
 
 .hosted-pricing-header-controls .order-form-segment-label {
-  min-height: calc(var(--openbot-control-sm) - 4px);
-  padding: 0 var(--openbot-space-3);
-  border-radius: var(--openbot-radius-sm);
-  color: var(--openbot-text-muted);
-  font-size: var(--openbot-text-sm);
+  min-height: calc(var(--dani-control-sm) - 4px);
+  padding: 0 var(--dani-space-3);
+  border-radius: var(--dani-radius-sm);
+  color: var(--dani-text-muted);
+  font-size: var(--dani-text-sm);
 }
 
 .hosted-pricing-header-controls .order-form-segment-option[data-checked] .order-form-segment-label {
-  color: var(--openbot-text-primary);
+  color: var(--dani-text-primary);
 }
 
 .hosted-pricing-header-controls .order-form-currency-select {
@@ -70,13 +70,13 @@
 
 .hosted-pricing-header-controls .order-form-currency-select .ui-select-trigger {
   width: auto;
-  height: var(--openbot-control-sm);
-  padding-inline: var(--openbot-space-3) var(--openbot-space-2);
+  height: var(--dani-control-sm);
+  padding-inline: var(--dani-space-3) var(--dani-space-2);
   border: 0;
-  border-radius: var(--openbot-radius-md);
-  background: var(--openbot-tabs-bar-bg);
-  box-shadow: inset 0 0 0 1px var(--openbot-border);
-  color: var(--openbot-text-primary);
+  border-radius: var(--dani-radius-md);
+  background: var(--dani-tabs-bar-bg);
+  box-shadow: inset 0 0 0 1px var(--dani-border);
+  color: var(--dani-text-primary);
 }
 
 .hosted-pricing-header .add-server-other {
@@ -84,11 +84,11 @@
 }
 
 .hosted-pricing-header .add-server-other .ui-button {
-  height: var(--openbot-control-sm);
-  padding-inline: var(--openbot-space-3);
-  border-radius: var(--openbot-radius-md);
-  color: var(--openbot-text-secondary);
-  font-size: var(--openbot-text-sm);
+  height: var(--dani-control-sm);
+  padding-inline: var(--dani-space-3);
+  border-radius: var(--dani-radius-md);
+  color: var(--dani-text-secondary);
+  font-size: var(--dani-text-sm);
 }
 
 .hosted-pricing-scroll {
@@ -108,7 +108,7 @@
 }
 
 .hosted-pricing-hero .order-form {
-  --order-accent: var(--openbot-price-accent);
+  --order-accent: var(--dani-price-accent);
   --order-pad: 16px;
   --order-text-line: 20px;
 }
@@ -144,8 +144,8 @@
   inset: 0;
   background: radial-gradient(
     36% 26% at 50% 34%,
-    color-mix(in srgb, var(--openbot-price-accent) 14%, var(--openbot-transparent)),
-    var(--openbot-transparent) 70%
+    color-mix(in srgb, var(--dani-price-accent) 14%, var(--dani-transparent)),
+    var(--dani-transparent) 70%
   );
   content: "";
   pointer-events: none;
@@ -156,27 +156,27 @@
   gap: 8px;
   padding: 0 20px;
   border: 0;
-  border-radius: var(--openbot-radius-pill);
-  background: var(--openbot-surface-light);
-  color: var(--openbot-text-on-light);
-  font-size: var(--openbot-text-lg);
+  border-radius: var(--dani-radius-pill);
+  background: var(--dani-surface-light);
+  color: var(--dani-text-on-light);
+  font-size: var(--dani-text-lg);
   font-weight: 500;
 }
 
 .hosted-pricing-pill:hover:not(:disabled) {
-  background: var(--openbot-text-primary);
-  color: var(--openbot-text-on-light);
+  background: var(--dani-text-primary);
+  color: var(--dani-text-on-light);
 }
 
 .hosted-pricing-pill-secondary {
-  border: 1px solid var(--openbot-border-strong);
-  background: var(--openbot-transparent);
-  color: var(--openbot-text-primary);
+  border: 1px solid var(--dani-border-strong);
+  background: var(--dani-transparent);
+  color: var(--dani-text-primary);
 }
 
 .hosted-pricing-pill-secondary:hover:not(:disabled) {
-  background: var(--openbot-bg-surface);
-  color: var(--openbot-text-primary);
+  background: var(--dani-bg-surface);
+  color: var(--dani-text-primary);
 }
 
 .hosted-pricing-cta {
@@ -184,7 +184,7 @@
 }
 
 .hosted-pricing-cta:disabled {
-  background: var(--openbot-surface-light);
+  background: var(--dani-surface-light);
   cursor: not-allowed;
   opacity: 0.45;
 }
@@ -198,23 +198,23 @@
 }
 
 .hosted-pricing-consent-action .billing-details-fields {
-  margin-bottom: var(--openbot-space-2);
+  margin-bottom: var(--dani-space-2);
 }
 
 .hosted-pricing-consent {
   display: flex;
   align-items: flex-start;
   gap: 10px;
-  font-size: var(--openbot-text-md);
+  font-size: var(--dani-text-md);
   line-height: 1.45;
 }
 
 .hosted-pricing-consent .ui-checkbox {
-  margin-top: calc((1lh - var(--openbot-icon-md)) / 2);
+  margin-top: calc((1lh - var(--dani-icon-md)) / 2);
 }
 
 .hosted-pricing-consent label {
-  color: var(--openbot-text-secondary);
+  color: var(--dani-text-secondary);
   cursor: pointer;
 }
 
@@ -223,12 +223,12 @@
   height: auto;
   padding: 0;
   border: 0;
-  background: var(--openbot-transparent);
-  color: var(--openbot-text-primary);
+  background: var(--dani-transparent);
+  color: var(--dani-text-primary);
   font: inherit;
   vertical-align: baseline;
   text-decoration: underline;
-  text-decoration-color: var(--openbot-border-focus);
+  text-decoration-color: var(--dani-border-focus);
   text-underline-offset: 2px;
   cursor: pointer;
 }
@@ -263,11 +263,11 @@
 .hosted-pricing-strip {
   --hosted-pricing-band: linear-gradient(
     105deg,
-    var(--openbot-price-sheen-cool-clear) 38%,
-    var(--openbot-price-sheen-cool-soft) 46%,
-    var(--openbot-price-sheen-light) 50%,
-    var(--openbot-price-sheen-warm-soft) 54%,
-    var(--openbot-price-sheen-warm-clear) 62%
+    var(--dani-price-sheen-cool-clear) 38%,
+    var(--dani-price-sheen-cool-soft) 46%,
+    var(--dani-price-sheen-light) 50%,
+    var(--dani-price-sheen-warm-soft) 54%,
+    var(--dani-price-sheen-warm-clear) 62%
   );
   position: relative;
   isolation: isolate;
@@ -278,24 +278,24 @@
   gap: 16px;
   margin-top: 10px;
   padding: 12px 20px;
-  border: 1px solid var(--openbot-price-rim-under);
-  border-radius: var(--openbot-radius-grouped);
+  border: 1px solid var(--dani-price-rim-under);
+  border-radius: var(--dani-radius-grouped);
   background:
     linear-gradient(
       90deg,
-      var(--openbot-price-sheen-cool-clear),
-      var(--openbot-price-sheen-cool) 35%,
-      var(--openbot-price-sheen-light) 50%,
-      var(--openbot-price-sheen-warm) 65%,
-      var(--openbot-price-sheen-warm-clear)
+      var(--dani-price-sheen-cool-clear),
+      var(--dani-price-sheen-cool) 35%,
+      var(--dani-price-sheen-light) 50%,
+      var(--dani-price-sheen-warm) 65%,
+      var(--dani-price-sheen-warm-clear)
     )
     top center / 70% 1px no-repeat,
     linear-gradient(
       180deg,
-      color-mix(in srgb, var(--openbot-price-rim-under) 35%, var(--openbot-transparent)),
-      var(--openbot-transparent) 70%
+      color-mix(in srgb, var(--dani-price-rim-under) 35%, var(--dani-transparent)),
+      var(--dani-transparent) 70%
     );
-  box-shadow: inset 0 1px 0 var(--openbot-price-rim-under);
+  box-shadow: inset 0 1px 0 var(--dani-price-rim-under);
   overflow: hidden;
 }
 
@@ -319,8 +319,8 @@
   content: "";
   pointer-events: none;
   mask:
-    linear-gradient(var(--openbot-mask-solid) 0 0) content-box exclude,
-    linear-gradient(var(--openbot-mask-solid) 0 0);
+    linear-gradient(var(--dani-mask-solid) 0 0) content-box exclude,
+    linear-gradient(var(--dani-mask-solid) 0 0);
   animation: hosted-pricing-sweep 6s ease-in-out infinite;
 }
 
@@ -328,32 +328,32 @@
   background:
     linear-gradient(
       105deg,
-      var(--openbot-price-sheen-cool-clear) 35%,
-      color-mix(in srgb, var(--openbot-price-sheen-cool) 50%, var(--openbot-price-sheen-cool-clear)) 47%,
-      color-mix(in srgb, var(--openbot-price-sheen-warm) 50%, var(--openbot-price-sheen-warm-clear)) 53%,
-      var(--openbot-price-sheen-warm-clear) 65%
+      var(--dani-price-sheen-cool-clear) 35%,
+      color-mix(in srgb, var(--dani-price-sheen-cool) 50%, var(--dani-price-sheen-cool-clear)) 47%,
+      color-mix(in srgb, var(--dani-price-sheen-warm) 50%, var(--dani-price-sheen-warm-clear)) 53%,
+      var(--dani-price-sheen-warm-clear) 65%
     )
     0 0 / 300% 100% no-repeat,
-    var(--openbot-surface-light);
+    var(--dani-surface-light);
   animation: hosted-pricing-glint 6s ease-in-out infinite;
 }
 
 .hosted-pricing-strip .hosted-pricing-pill:hover {
-  background-color: var(--openbot-text-primary);
+  background-color: var(--dani-text-primary);
 }
 
 .hosted-pricing-strip h2 {
   margin: 0;
-  color: var(--openbot-text-primary);
-  font-size: var(--openbot-text-xl);
+  color: var(--dani-text-primary);
+  font-size: var(--dani-text-xl);
   font-weight: 600;
   letter-spacing: -0.02em;
 }
 
 .hosted-pricing-strip p {
   margin: 2px 0 0;
-  color: var(--openbot-text-muted);
-  font-size: var(--openbot-text-lg);
+  color: var(--dani-text-muted);
+  font-size: var(--dani-text-lg);
   line-height: 1.45;
 }
 

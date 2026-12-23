@@ -1,9 +1,9 @@
-import type { CreditsState } from "@openbot/contracts/credits";
-import { accountUsageProviderRows } from "@openbot/ui/features/account/account-usage-view";
-import { creditsRailWallet } from "@openbot/ui/features/credits/credits-store";
-import { RailMoveCreditsDialog } from "@openbot/ui/features/credits/MoveCreditsDialog";
-import { ServerMenu } from "@openbot/ui/features/servers/ServerMenu";
-import { HelpMenu } from "@openbot/ui/features/updates/HelpMenu";
+import type { CreditsState } from "@dani-dex/contracts/credits";
+import { accountUsageProviderRows } from "@dani-dex/ui/features/account/account-usage-view";
+import { creditsRailWallet } from "@dani-dex/ui/features/credits/credits-store";
+import { RailMoveCreditsDialog } from "@dani-dex/ui/features/credits/MoveCreditsDialog";
+import { ServerMenu } from "@dani-dex/ui/features/servers/ServerMenu";
+import { HelpMenu } from "@dani-dex/ui/features/updates/HelpMenu";
 import {
   type CustomAgentUsageRailRow,
   type MediaCreditsRailRow,
@@ -12,8 +12,8 @@ import {
   type PageRailPage,
   type PageRailPinnablePage,
   type PageRailProps,
-} from "@openbot/ui/features/window/PageRail";
-import { useText } from "@openbot/ui/text";
+} from "@dani-dex/ui/features/window/PageRail";
+import { useText } from "@dani-dex/ui/text";
 import { createSignal, Show } from "solid-js";
 import { fn } from "storybook/test";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";

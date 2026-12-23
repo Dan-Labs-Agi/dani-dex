@@ -98,7 +98,7 @@ Not confirmed: desktop users other than the developer (no central source).
 | 3 | A server stops a start loop and reports the reason through the Team API | DONE: the loop stops (#10775, `932be637d6`); safe mode (#12185, `af09bea47a`); `copy_release` stays a copy (see below) |
 | 4 | Desktop start recovery offers only a release that can open the database | DONE (#10780, `dfca5813c1`) |
 | 5 | Versioned JSON stores keep data after a downgrade; agent-data database has a version | DONE (#10776, `7190edc2a2`) |
-| 6 | No implicit `new OpenBotDatabase()`; one release version comparator | DONE (#10774, `af22902d8f`) |
+| 6 | No implicit `new DaniDexDatabase()`; one release version comparator | DONE (#10774, `af22902d8f`) |
 | 15 | Copy `openbot.db` before a migration (PR #7150) | DROPPED: not practical for large databases (#7150 closed) |
 | 24 | Minimum app version for each surface; blocking "Update required" screen | DONE (#10803, `0428b8e694`; a manual minimum with a 60-day floor) |
 
@@ -184,7 +184,7 @@ build, the OTA bundles, and the commit that `dani.danlab.dev/app` serves.
 
 What the deletion PR must still move, because current code uses it:
 
-- 31 files outside the contracts package import `@openbot/contracts/team-protocol/v2`. Point them at
+- 31 files outside the contracts package import `@dani-dex/contracts/team-protocol/v2`. Point them at
   `team-protocol/webrtc-framing` before `v2.ts` goes.
 - The WebRTC response encoders of protocols 4-8 in `src/main/team-webrtc-host-peer.ts`
   (`webRtcResponseEncoder`, selected by the peer protocol). The v3 encoder is no longer imported there.
@@ -270,7 +270,7 @@ the agent-data database.
 ### 6. Database instances and version comparison
 
 Evidence: `src/backend/stores/mailbox-store.ts` and `src/backend/stores/agent-store.ts` default to
-`new OpenBotDatabase(userDataPath)`. Four release comparators differ: `update-service.ts`
+`new DaniDexDatabase(userDataPath)`. Four release comparators differ: `update-service.ts`
 `isNewerRelease`, `host-release-service.ts` `newerRelease`, `packages/contracts/src/mobile-features.ts`
 `isNewerMobileVersion`, and `newer()` in `scripts/hosting/openbot-hosted-update`.
 
@@ -331,7 +331,7 @@ Measured on 2026-11-18 on a read-only copy of one real desktop profile (the deve
   clean. 2 of 22 `thread-message` attachment rows have no message. These rows have an empty `path`
   by design (`conversation-writer.ts`).
 - **A transfers sweep is not safe.** The desktop app and every dev profile use the same
-  `~/dani-dex/Shared/Transfers` (`openbotRoot` in `agent-store.ts`). On the measured computer, 391
+  `~/dani-dex/Shared/Transfers` (`daniDexRoot` in `agent-store.ts`). On the measured computer, 391
   profile databases use it and 330 name entries in it. The production profile names none of the
   11,462 `generated/` entries; dev profiles name 4,280 of them. A sweep that deletes the entries one
   database does not name deletes files that another profile uses. No `.tmp-*` folder was left.
@@ -404,7 +404,7 @@ servers after v0.73.0 were not measured.
 
 `bun scripts/e2e/agents/thread-event-compaction-large-e2e.ts` (default 1.5 GB, 2026-11-18, Apple silicon) now
 also runs one `VACUUM` after the compaction and checks the rows and the replays again. Report:
-`.openbot-build/thread-event-compaction-large/report.json`. All acceptance checks pass.
+`.dani-build/thread-event-compaction-large/report.json`. All acceptance checks pass.
 
 | Measure | Result |
 |---|---|

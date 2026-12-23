@@ -1368,13 +1368,13 @@ Network traffic can also occur when:
   agent goes into the chat as the member's message, and the agent's text answer goes to OpenAI to be
   spoken. The live transcript goes only to that member's devices and is not saved. The session stops
   when the member ends it, closes the app or loses access;
-- an agent uses the `openbot.web_search` tool. Only agents on a provider with no web search tool of
+- an agent uses the `dani.web_search` tool. Only agents on a provider with no web search tool of
   its own get it. dani-dex starts a separate Codex App Server process, which sends the agent's question
   to OpenAI through the default Codex sign-in of this computer. OpenAI searches the web and returns a
   short answer with source URLs to the agent. Only the question and short dani-dex instructions go to
   OpenAI, not the agent's chat, files or instructions, and not the agent's own provider account.
   OpenAI handles the question under its own policy and the user's ChatGPT plan;
-- an agent uses the `openbot.read_video` tool on a video link. The first time, dani-dex downloads the
+- an agent uses the `dani.read_video` tool on a video link. The first time, dani-dex downloads the
   yt-dlp release that it pins from `github.com`, checks its SHA-256, and keeps it in `runtimes` in the
   application data folder. yt-dlp then requests the video page and the video file from the site of the
   link, as a browser does, with no cookies or sign-in. The file goes to a temporary folder on this

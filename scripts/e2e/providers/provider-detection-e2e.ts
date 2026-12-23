@@ -3,7 +3,7 @@ import { chmod, mkdir, mkdtemp, readFile, rm, stat, utimes, writeFile } from "no
 import { createServer, type IncomingMessage, type Server } from "node:http";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { isDiscoverModelsResult } from "@openbot/contracts/ipc";
+import { isDiscoverModelsResult } from "@dani-dex/contracts/ipc";
 import { Effect } from "effect";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
 import { type CustomProviderCipher, CustomProviderStore } from "../../../src/main/custom-provider-store";
@@ -12,7 +12,7 @@ import { ModelReleaseCatalog } from "../../../src/main/model-visibility";
 import { createProviderDetection } from "../../../src/main/providers/provider-detection";
 import { ProviderDetectionSettingsStore } from "../../../src/main/providers/provider-detection-settings-store";
 
-const OUT = resolve(import.meta.dirname, "../../../.openbot-build/provider-detection-e2e");
+const OUT = resolve(import.meta.dirname, "../../../.dani-build/provider-detection-e2e");
 const KEY = "sk-e2e-endpoint-key";
 const HEADER = { name: "X-Team", value: "e2e-header-value" };
 
@@ -94,7 +94,7 @@ const cipher: CustomProviderCipher = {
   decrypt: (value) => Buffer.from(value.map((byte) => byte ^ 0x5a)).toString("utf8"),
 };
 
-const root = await mkdtemp(join(tmpdir(), "openbot-provider-detection-e2e-"));
+const root = await mkdtemp(join(tmpdir(), "dani-dex-provider-detection-e2e-"));
 const report: Report = { passed: false };
 const servers: FakeServer[] = [];
 

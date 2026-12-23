@@ -1,8 +1,8 @@
 import {
   PROVIDER_HOST_SIGN_IN_CAPABILITY,
   PROVIDER_HOST_SIGN_IN_ROUTES,
-} from "@openbot/contracts/team-protocol/provider-host-sign-in-v1";
-import { sourceText } from "@openbot/i18n/source";
+} from "@dani-dex/contracts/team-protocol/provider-host-sign-in-v1";
+import { sourceText } from "@dani-dex/i18n/source";
 import { runCauseEffect } from "../../../backend/effect-boundary";
 import { parseProviderId } from "../../ipc/app-inputs";
 import type { TeamApiProviderHostSignIns } from "../dependencies";

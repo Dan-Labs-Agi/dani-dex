@@ -1,7 +1,7 @@
-import type { CreditMediaGenerationKind, CreditMediaModel } from "@openbot/contracts/credit-media";
-import type { AgentApproval, MediaApprovalOffer } from "@openbot/contracts/ipc";
-import { ApprovalCard } from "@openbot/ui/features/conversation/ConversationPrompts";
-import type { MediaApprovalControls } from "@openbot/ui/features/conversation/MediaApprovalCard";
+import type { CreditMediaGenerationKind, CreditMediaModel } from "@dani-dex/contracts/credit-media";
+import type { AgentApproval, MediaApprovalOffer } from "@dani-dex/contracts/ipc";
+import { ApprovalCard } from "@dani-dex/ui/features/conversation/ConversationPrompts";
+import type { MediaApprovalControls } from "@dani-dex/ui/features/conversation/MediaApprovalCard";
 import { fn } from "storybook/test";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 

@@ -1,5 +1,5 @@
-import { Button, Heading, Input, Plus, Search, Text } from "@openbot/ui";
-import { useText } from "@openbot/ui/text";
+import { Button, Heading, Input, Plus, Search, Text } from "@dani-dex/ui";
+import { useText } from "@dani-dex/ui/text";
 import type { JSX } from "@solidjs/web";
 import { createEffect, createMemo, createSignal, For, Match, onSettled, Show, Switch, untrack } from "solid-js";
 import { observeOnScreen } from "../../on-screen";

@@ -1,6 +1,6 @@
-import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
-import { isCanonicalInviteUrl } from "@openbot/contracts/invite-links";
-import { isValidHostname as isSharedValidHostname } from "@openbot/contracts/validation";
+import { INPUT_LIMITS } from "@dani-dex/contracts/input-limits";
+import { isCanonicalInviteUrl } from "@dani-dex/contracts/invite-links";
+import { isValidHostname as isSharedValidHostname } from "@dani-dex/contracts/validation";
 import { Effect, Fiber, Option, Result, Schema } from "effect";
 import {
   type ContactMessageEmailInput,
@@ -487,7 +487,7 @@ class SmtpResponseReader {
 }
 
 function createMimeMessage(from: string, message: PreparedEmailMessage): string {
-  const boundary = `openbot-${crypto.randomUUID()}`;
+  const boundary = `dani-dex-${crypto.randomUUID()}`;
   return dotStuff(
     [
       `From: dani-dex <${from}>`,

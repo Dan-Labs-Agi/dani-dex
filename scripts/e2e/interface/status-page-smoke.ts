@@ -5,15 +5,15 @@ import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } fr
 import { createServer, type Server } from "node:http";
 import { extname, resolve } from "node:path";
 import { promisify } from "node:util";
-import { createOpenBotLogger } from "@openbot/logging";
+import { createDaniDexLogger } from "@dani-dex/logging";
 import { chromium } from "playwright-core";
 
-const logger = createOpenBotLogger("status-page-smoke");
+const logger = createDaniDexLogger("status-page-smoke");
 const run = promisify(execFile);
 
 const ROOT = resolve(import.meta.dirname, "../../..");
 const APP = resolve(ROOT, "apps/status");
-const OUT = resolve(ROOT, ".openbot-build/status-page");
+const OUT = resolve(ROOT, ".dani-build/status-page");
 const WORK = resolve(OUT, "work");
 const option = (name: string) => process.argv.find((arg) => arg.startsWith(`--${name}=`))?.slice(name.length + 3);
 const browserExecutable = option("browser-executable");

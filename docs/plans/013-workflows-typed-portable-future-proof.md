@@ -326,7 +326,7 @@ table opens, saves and runs on the current host with no loss. A newer graph roun
 older-format client with no loss. Export, import on a second dev host, export again: same file.
 Extend `scripts/e2e/workflows/workflow-answers-e2e.ts` with branches, joins, loops, skipped sources, retries after
 a spec change, one-step runs, number and list edges, and the Team API path. Writes a JSON report
-under `.openbot-build/`.
+under `.dani-build/`.
 
 ## Format history (input for item 19)
 

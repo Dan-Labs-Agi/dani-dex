@@ -1,5 +1,5 @@
-import { isRemoteNetworkRoute, type RemoteNetworkRoute } from "@openbot/contracts/ipc";
-import { Badge, RadioGroup } from "@openbot/ui";
+import { isRemoteNetworkRoute, type RemoteNetworkRoute } from "@dani-dex/contracts/ipc";
+import { Badge, RadioGroup } from "@dani-dex/ui";
 import { Show } from "solid-js";
 import { useText } from "../../text";
 

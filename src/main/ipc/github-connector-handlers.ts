@@ -3,10 +3,10 @@ import {
   decodeHostGitHubConnectorStatus,
   githubPage,
   withoutGitHubPages,
-} from "@openbot/contracts/ipc";
-import { CONNECTORS_CAPABILITY, CONNECTORS_ROUTES } from "@openbot/contracts/team-protocol/connectors-v1";
-import type { TeamCurrentCapability } from "@openbot/contracts/team-protocol/current";
-import { sourceText } from "@openbot/i18n/source";
+} from "@dani-dex/contracts/ipc";
+import { CONNECTORS_CAPABILITY, CONNECTORS_ROUTES } from "@dani-dex/contracts/team-protocol/connectors-v1";
+import type { TeamCurrentCapability } from "@dani-dex/contracts/team-protocol/current";
+import { sourceText } from "@dani-dex/i18n/source";
 import type { Effect } from "effect";
 import { runCauseEffect } from "../../backend/effect-boundary";
 import type { GitHubConnectorService } from "../github-connector-service";

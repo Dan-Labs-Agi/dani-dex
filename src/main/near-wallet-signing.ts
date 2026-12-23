@@ -1,9 +1,9 @@
 import { createHash, createPublicKey, randomBytes, timingSafeEqual, verify } from "node:crypto";
 import { createServer, type Server } from "node:http";
 import type { Socket } from "node:net";
+import type { NearOwnerAction, NearPasskeyBackup } from "@dani-dex/contracts/ipc";
+import { sourceText } from "@dani-dex/i18n/source";
 import type { Intent, SignedData } from "@near-intents-agent-api/sdk";
-import type { NearOwnerAction, NearPasskeyBackup } from "@openbot/contracts/ipc";
-import { sourceText } from "@openbot/i18n/source";
 import { z } from "zod";
 import { parseDeepLink } from "./deep-link-router";
 import type { NearOwner } from "./near-wallet-store";

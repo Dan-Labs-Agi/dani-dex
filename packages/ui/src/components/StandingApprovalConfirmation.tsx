@@ -1,5 +1,5 @@
-import { ConfirmDialog } from "@openbot/ui";
-import { useText } from "@openbot/ui/text";
+import { ConfirmDialog } from "@dani-dex/ui";
+import { useText } from "@dani-dex/ui/text";
 
 export function StandingApprovalConfirmation(props: {
   open: boolean;

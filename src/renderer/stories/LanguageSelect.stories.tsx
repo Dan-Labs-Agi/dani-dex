@@ -1,4 +1,4 @@
-import type { AppLanguage } from "@openbot/i18n/languages";
+import type { AppLanguage } from "@dani-dex/i18n/languages";
 import {
   Heading,
   Item,
@@ -8,8 +8,8 @@ import {
   ItemGroup,
   ItemTitle,
   SettingsSection,
-} from "@openbot/ui";
-import { LanguageSelect } from "@openbot/ui/features/settings/LanguageSelect";
+} from "@dani-dex/ui";
+import { LanguageSelect } from "@dani-dex/ui/features/settings/LanguageSelect";
 import { createSignal } from "solid-js";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 

@@ -1,47 +1,47 @@
 :root {
-  --ui-menu-radius: var(--openbot-radius-card);
-  --ui-menu-padding: var(--openbot-space-1-5);
-  --ui-menu-item-radius: calc(var(--ui-menu-radius) - var(--ui-menu-padding) + var(--openbot-space-0-5));
-  --ui-menu-inset: calc(var(--openbot-space-2) + var(--openbot-space-0-5));
-  --ui-menu-bg: var(--openbot-bg-sheet);
+  --ui-menu-radius: var(--dani-radius-card);
+  --ui-menu-padding: var(--dani-space-1-5);
+  --ui-menu-item-radius: calc(var(--ui-menu-radius) - var(--ui-menu-padding) + var(--dani-space-0-5));
+  --ui-menu-inset: calc(var(--dani-space-2) + var(--dani-space-0-5));
+  --ui-menu-bg: var(--dani-bg-sheet);
   --ui-popover-frost: 65%;
-  --ui-popover-frost-filter: blur(calc(var(--openbot-space-1) * 8));
+  --ui-popover-frost-filter: blur(calc(var(--dani-space-1) * 8));
   --ui-popover-frost-bg: color-mix(in srgb, var(--ui-menu-bg) var(--ui-popover-frost), transparent);
-  --ui-popover-frost-sunken: color-mix(in srgb, var(--openbot-bg-sheet-inset) 25%, transparent);
-  --ui-menu-edge: color-mix(in srgb, var(--openbot-text-primary) 11%, transparent);
-  --ui-menu-highlight: color-mix(in srgb, var(--openbot-text-primary) 5%, transparent);
-  --ui-menu-shadow: var(--openbot-shadow-menu);
-  --ui-menu-item-hover: color-mix(in srgb, var(--openbot-text-primary) 6%, transparent);
-  --ui-menu-item-selected: color-mix(in srgb, var(--openbot-text-primary) 10%, transparent);
+  --ui-popover-frost-sunken: color-mix(in srgb, var(--dani-bg-sheet-inset) 25%, transparent);
+  --ui-menu-edge: color-mix(in srgb, var(--dani-text-primary) 11%, transparent);
+  --ui-menu-highlight: color-mix(in srgb, var(--dani-text-primary) 5%, transparent);
+  --ui-menu-shadow: var(--dani-shadow-menu);
+  --ui-menu-item-hover: color-mix(in srgb, var(--dani-text-primary) 6%, transparent);
+  --ui-menu-item-selected: color-mix(in srgb, var(--dani-text-primary) 10%, transparent);
   --ui-menu-panel-shadow:
     inset 0 1px 0 var(--ui-menu-highlight), 0 0 0 1px var(--ui-menu-edge), 0 4px 6px -1px var(--ui-menu-shadow),
     0 2px 4px -2px var(--ui-menu-shadow);
   --ui-menu-ease: cubic-bezier(0.16, 1, 0.3, 1);
   --ui-menu-duration: 150ms;
   --ui-submenu-ease: cubic-bezier(0.32, 0.72, 0, 1);
-  --ui-submenu-duration: var(--openbot-duration-slow);
+  --ui-submenu-duration: var(--dani-duration-slow);
 }
 
 .ui-popover-menu-surface {
   border: 0;
-  border-radius: var(--openbot-radius-md);
+  border-radius: var(--dani-radius-md);
   outline: 0;
   background: var(--ui-popover-frost-bg);
   -webkit-backdrop-filter: var(--ui-popover-frost-filter);
   backdrop-filter: var(--ui-popover-frost-filter);
   box-shadow:
     0 0 0 1px var(--ui-menu-edge),
-    0 4px 6px -1px var(--openbot-shadow-popover-ambient),
-    0 2px 4px -2px var(--openbot-shadow-popover-ambient);
-  color: var(--openbot-text-primary);
+    0 4px 6px -1px var(--dani-shadow-popover-ambient),
+    0 2px 4px -2px var(--dani-shadow-popover-ambient);
+  color: var(--dani-text-primary);
 }
 
 .ui-action-menu {
   position: relative;
-  z-index: var(--openbot-layer-popover);
+  z-index: var(--dani-layer-popover);
   width: max-content;
   min-width: 192px;
-  max-width: min(288px, calc(100vw - var(--openbot-space-4)));
+  max-width: min(288px, calc(100vw - var(--dani-space-4)));
   overflow: hidden;
   border: 0;
   border-radius: var(--ui-menu-radius);
@@ -51,12 +51,12 @@
   backdrop-filter: var(--ui-popover-frost-filter);
   box-shadow: var(--ui-menu-panel-shadow);
   padding: var(--ui-menu-padding);
-  color: var(--openbot-text-primary);
+  color: var(--dani-text-primary);
   transform-origin: var(--kb-menu-content-transform-origin, var(--kb-popover-content-transform-origin));
   animation: ui-menu-in var(--ui-menu-duration) var(--ui-menu-ease) both;
 }
 
-:root[data-openbot-no-blur] {
+:root[data-dani-no-blur] {
   --ui-popover-frost: 100%;
 }
 
@@ -73,25 +73,25 @@
   :is([role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"]) {
   display: flex;
   width: 100%;
-  height: var(--openbot-control-md);
-  min-height: var(--openbot-control-md);
+  height: var(--dani-control-md);
+  min-height: var(--dani-control-md);
   align-items: center;
   justify-content: flex-start;
-  gap: var(--openbot-space-2);
+  gap: var(--dani-space-2);
   border: 0;
   border-radius: var(--ui-menu-item-radius);
   outline: 0;
   background: transparent;
-  padding: var(--openbot-space-1-5) var(--ui-menu-inset);
-  color: var(--openbot-text-primary);
-  font-size: var(--openbot-text-lg);
-  font-weight: var(--openbot-weight-regular);
-  line-height: var(--openbot-leading-lg);
+  padding: var(--dani-space-1-5) var(--ui-menu-inset);
+  color: var(--dani-text-primary);
+  font-size: var(--dani-text-lg);
+  font-weight: var(--dani-weight-regular);
+  line-height: var(--dani-leading-lg);
   text-align: start;
   white-space: nowrap;
   transition:
-    background-color var(--openbot-duration-hover) var(--openbot-ease-out),
-    color var(--openbot-duration-hover) var(--openbot-ease-out);
+    background-color var(--dani-duration-hover) var(--dani-ease-out),
+    color var(--dani-duration-hover) var(--dani-ease-out);
 }
 
 .ui-action-menu:not([data-menu-layout="grid"])
@@ -110,12 +110,12 @@
     [aria-expanded="true"]
   ) {
   background: var(--ui-menu-item-hover);
-  color: var(--openbot-text-primary);
+  color: var(--dani-text-primary);
 }
 
 .ui-action-menu:not([data-menu-layout="grid"])
   :is([role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"])[data-disabled] {
-  color: var(--openbot-text-muted);
+  color: var(--dani-text-muted);
   cursor: default;
   opacity: 0.45;
 }
@@ -123,13 +123,13 @@
 .ui-action-menu:not([data-menu-layout="grid"])
   :is([role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"])
   > svg {
-  width: var(--openbot-icon-md);
-  height: var(--openbot-icon-md);
+  width: var(--dani-icon-md);
+  height: var(--dani-icon-md);
   flex: 0 0 auto;
 
   fill: none;
   stroke: currentColor;
-  color: var(--openbot-text-muted);
+  color: var(--dani-text-muted);
   stroke-linecap: round;
   stroke-linejoin: round;
 }
@@ -142,19 +142,19 @@
     [aria-expanded="true"]
   )
   > svg {
-  color: var(--openbot-text-primary);
+  color: var(--dani-text-primary);
 }
 
 .ui-action-menu:not([data-menu-layout="grid"])
   :is([role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"])[data-disabled]
   > svg {
-  color: var(--openbot-text-muted);
+  color: var(--dani-text-muted);
 }
 
 .ui-action-menu:not([data-menu-layout="grid"])
   :is([role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"])
   > svg:not(.ui-glyph-20, .ui-glyph-16) {
-  stroke-width: var(--openbot-icon-stroke);
+  stroke-width: var(--dani-icon-stroke);
 }
 
 .ui-action-menu > hr,
@@ -162,7 +162,7 @@
   height: 1px;
   margin: var(--ui-menu-padding) calc(var(--ui-menu-padding) * -1);
   border: 0;
-  background: var(--openbot-border);
+  background: var(--dani-border);
 }
 
 .ui-action-menu:not([data-menu-layout="grid"])
@@ -170,7 +170,7 @@
 .ui-action-menu:not([data-menu-layout="grid"])
   :is([role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"]).ui-action-menu-danger
   > svg {
-  color: var(--openbot-danger);
+  color: var(--dani-danger);
 }
 
 .ui-action-menu:not([data-menu-layout="grid"])
@@ -179,25 +179,25 @@
     :focus-visible,
     [data-highlighted]
   ) {
-  background: var(--openbot-danger-soft);
-  color: var(--openbot-danger);
+  background: var(--dani-danger-soft);
+  color: var(--dani-danger);
 }
 
 .ui-menu-label {
-  padding: var(--openbot-space-1-5) var(--ui-menu-inset);
-  color: var(--openbot-text-muted);
-  font-size: var(--openbot-text-sm);
-  line-height: var(--openbot-leading-sm);
+  padding: var(--dani-space-1-5) var(--ui-menu-inset);
+  color: var(--dani-text-muted);
+  font-size: var(--dani-text-sm);
+  line-height: var(--dani-leading-sm);
 }
 
 .ui-menu-check {
   display: grid;
-  width: var(--openbot-icon-md);
-  height: var(--openbot-icon-md);
+  width: var(--dani-icon-md);
+  height: var(--dani-icon-md);
   flex: 0 0 auto;
   place-items: center;
-  border: 1px solid color-mix(in srgb, var(--openbot-text-primary) 22%, transparent);
-  border-radius: var(--openbot-radius-pill);
+  border: 1px solid color-mix(in srgb, var(--dani-text-primary) 22%, transparent);
+  border-radius: var(--dani-radius-pill);
   transition:
     background-color var(--ui-menu-duration) ease-out,
     border-color var(--ui-menu-duration) ease-out;
@@ -205,29 +205,29 @@
 
 .ui-menu-check[data-checked] {
   border-color: transparent;
-  background: var(--openbot-text-primary);
+  background: var(--dani-text-primary);
 }
 
 .ui-action-menu:not([data-menu-layout="grid"])
   :is([role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"])
   > .ui-menu-check
   > svg {
-  width: var(--openbot-icon-sm);
-  height: var(--openbot-icon-sm);
+  width: var(--dani-icon-sm);
+  height: var(--dani-icon-sm);
   stroke: var(--ui-menu-bg);
   stroke-width: 2.5;
 }
 
 .ui-menu-trailing {
   margin-inline-start: auto;
-  color: var(--openbot-text-muted);
-  font-size: var(--openbot-text-sm);
+  color: var(--dani-text-muted);
+  font-size: var(--dani-text-sm);
 }
 
 .ui-action-menu:not([data-menu-layout="grid"])
   :is([role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"])
   > svg.ui-menu-trailing {
-  color: var(--openbot-text-muted);
+  color: var(--dani-text-muted);
 }
 
 .ui-motion-tooltip-trigger {
@@ -235,7 +235,7 @@
 }
 
 .ui-motion-tooltip {
-  z-index: var(--openbot-layer-tooltip);
+  z-index: var(--dani-layer-tooltip);
   transform-origin: var(--kb-tooltip-content-transform-origin);
   animation: ui-menu-in var(--ui-submenu-duration) var(--ui-submenu-ease) both;
 }
@@ -250,17 +250,17 @@
 
 .ui-motion-tooltip-label {
   overflow: hidden;
-  max-width: min(240px, calc(100vw - var(--openbot-space-4)));
-  border-radius: var(--openbot-radius-md);
+  max-width: min(240px, calc(100vw - var(--dani-space-4)));
+  border-radius: var(--dani-radius-md);
   background: var(--ui-popover-frost-bg);
   -webkit-backdrop-filter: var(--ui-popover-frost-filter);
   backdrop-filter: var(--ui-popover-frost-filter);
   box-shadow: var(--ui-menu-panel-shadow);
-  padding: var(--openbot-space-1-5) var(--openbot-space-2);
-  color: var(--openbot-text-primary);
-  font-size: var(--openbot-text-sm);
-  font-weight: var(--openbot-weight-medium);
-  line-height: var(--openbot-leading-sm);
+  padding: var(--dani-space-1-5) var(--dani-space-2);
+  color: var(--dani-text-primary);
+  font-size: var(--dani-text-sm);
+  font-weight: var(--dani-weight-medium);
+  line-height: var(--dani-leading-sm);
   overflow-wrap: anywhere;
   pointer-events: none;
 }

@@ -1,5 +1,5 @@
-import { parseHostedServerName } from "@openbot/contracts/hosted-servers";
-import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
+import { parseHostedServerName } from "@dani-dex/contracts/hosted-servers";
+import { INPUT_LIMITS } from "@dani-dex/contracts/input-limits";
 import type {
   AvatarImageInput,
   CentralAuthUser,
@@ -9,9 +9,9 @@ import type {
   TeamInviteSummary,
   TeamPresenceMember,
   UpdateTeamMemberInput,
-} from "@openbot/contracts/ipc";
-import { accountRestartsServer } from "@openbot/ui/features/servers/ServerActionItems";
-import { currentText } from "@openbot/ui/text";
+} from "@dani-dex/contracts/ipc";
+import { accountRestartsServer } from "@dani-dex/ui/features/servers/ServerActionItems";
+import { currentText } from "@dani-dex/ui/text";
 import { createEffect, createMemo, createSignal, flush, onCleanup } from "solid-js";
 import { desktopAnalytics } from "../../analytics";
 import { createSimpleContext } from "../../simple-context";

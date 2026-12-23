@@ -1,11 +1,11 @@
-import type { OpenBotDesktopApi } from "@openbot/contracts/ipc";
+import type { DaniDexDesktopApi } from "@dani-dex/contracts/ipc";
 
 interface ComputerUsePort {
-  computerUse: OpenBotDesktopApi["computerUse"];
-  remoteDesktop: Pick<OpenBotDesktopApi["remoteDesktop"], "checkSetup">;
-  update: Pick<OpenBotDesktopApi["update"], "getStatus" | "restartWhenIdle">;
+  computerUse: DaniDexDesktopApi["computerUse"];
+  remoteDesktop: Pick<DaniDexDesktopApi["remoteDesktop"], "checkSetup">;
+  update: Pick<DaniDexDesktopApi["update"], "getStatus" | "restartWhenIdle">;
 }
 
 export function computerUsePort(): ComputerUsePort {
-  return window.openbot;
+  return window.daniDex;
 }

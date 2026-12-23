@@ -1,4 +1,4 @@
-import type { AgentApproval } from "@openbot/contracts/ipc";
+import type { AgentApproval } from "@dani-dex/contracts/ipc";
 import { createEffect } from "solid-js";
 import { createNearWalletStore } from "../vault/stores/near-wallet-store";
 import { NearPaymentCard } from "./conversation-cards";

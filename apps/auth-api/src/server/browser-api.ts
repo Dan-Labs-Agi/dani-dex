@@ -1,26 +1,26 @@
-import { isAvatarMimeType } from "@openbot/contracts/avatar-images";
-import { parseBillingPortalRequest, parseBillingStorageRequest } from "@openbot/contracts/billing";
-import { parseBillingDetailsRequest } from "@openbot/contracts/billing-details";
-import { WEB_APP_COMPANY_SIGN_IN_ERROR_PARAM } from "@openbot/contracts/company-sign-in";
+import { isAvatarMimeType } from "@dani-dex/contracts/avatar-images";
+import { parseBillingPortalRequest, parseBillingStorageRequest } from "@dani-dex/contracts/billing";
+import { parseBillingDetailsRequest } from "@dani-dex/contracts/billing-details";
+import { WEB_APP_COMPANY_SIGN_IN_ERROR_PARAM } from "@dani-dex/contracts/company-sign-in";
 import {
   CREDITS_UNAVAILABLE_STATE,
   EMPTY_CREDIT_ACTIVITY,
   parseCreditCheckoutRequest,
   parseCreditRedeemRequest,
   parseCreditTransferRequest,
-} from "@openbot/contracts/credits";
-import { parseHostedServerLifecycleInput } from "@openbot/contracts/hosted-servers";
+} from "@dani-dex/contracts/credits";
+import { parseHostedServerLifecycleInput } from "@dani-dex/contracts/hosted-servers";
 import {
   LICENSE_UNAVAILABLE_STATE,
   parseLicenseCheckoutRequest,
   parseLicensePlanRequest,
   parseLicenseRenewalRequest,
   parseLicenseUsersRequest,
-} from "@openbot/contracts/license";
-import { parsePromotionCode } from "@openbot/contracts/promotion-code";
-import { isReferralCode } from "@openbot/contracts/referral";
-import { type DynamicRecord, isBoolean, isNumber, isString } from "@openbot/contracts/runtime-values";
-import { sourceText } from "@openbot/i18n/source";
+} from "@dani-dex/contracts/license";
+import { parsePromotionCode } from "@dani-dex/contracts/promotion-code";
+import { isReferralCode } from "@dani-dex/contracts/referral";
+import { type DynamicRecord, isBoolean, isNumber, isString } from "@dani-dex/contracts/runtime-values";
+import { sourceText } from "@dani-dex/i18n/source";
 import { Cause, Effect } from "effect";
 import { type AccountAttribution, requestFirstTouch } from "./account-attribution";
 import {

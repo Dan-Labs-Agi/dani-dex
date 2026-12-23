@@ -1,4 +1,4 @@
-import { useText } from "@openbot/ui/text";
+import { useText } from "@dani-dex/ui/text";
 import { SetupProviderPicker, type SetupProviders } from "./SetupProviderPicker";
 
 interface FirstRunPlanStepProps {

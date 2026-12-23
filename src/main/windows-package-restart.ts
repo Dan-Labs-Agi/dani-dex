@@ -13,8 +13,8 @@ export const restartOutsideWindowsPackage = Effect.fn("restartOutsideWindowsPack
   delete environment[RESTART_MARKER];
   if (process.platform !== "win32" || !process.windowsStore || restarted) return false;
   const [link, ...rest] = argv.slice(1);
-  const shellOpensInOpenBot = (value: string) => /^openbot:/i.test(value) && !value.includes(",") && isLink(value);
-  if (rest.length > 0 || (link !== undefined && !shellOpensInOpenBot(link))) return false;
+  const shellOpensInDaniDex = (value: string) => /^openbot:/i.test(value) && !value.includes(",") && isLink(value);
+  if (rest.length > 0 || (link !== undefined && !shellOpensInDaniDex(link))) return false;
   const target = link ?? process.execPath;
   const explorer = join(environment.SystemRoot ?? environment.windir ?? "C:\\Windows", "explorer.exe");
   return yield* Effect.callback<boolean>((resume) => {

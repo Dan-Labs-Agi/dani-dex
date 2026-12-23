@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { type AgentSummary, DEFAULT_AGENT_DEFAULTS, routeCarriesTools } from "@openbot/contracts/ipc";
+import { type AgentSummary, DEFAULT_AGENT_DEFAULTS, routeCarriesTools } from "@dani-dex/contracts/ipc";
 import { developerInstructions } from "../../../src/backend/agent/instructions/developer-instructions";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
 import type { AgentClient } from "../../../src/backend/providers/agent-client";
@@ -10,7 +10,7 @@ import { requireProviderDriver } from "../../../src/backend/providers/provider-d
 import { CustomAgentStore } from "../../../src/main/providers/custom-agent-store";
 import { installFakeAgent, readJsonl, runTurn, startThread, stopClients, xorCipher } from "../../provider-fakes/host";
 
-const OUT = resolve(import.meta.dirname, "../../../.openbot-build/acp-instructions-once-e2e");
+const OUT = resolve(import.meta.dirname, "../../../.dani-build/acp-instructions-once-e2e");
 const MODES = ["context", "silent", "memory", "work"] as const;
 type Mode = (typeof MODES)[number];
 
@@ -36,7 +36,7 @@ interface Report {
   agents: Partial<Record<Mode, { steps: Step[]; prompts: Prompt[] }>>;
 }
 
-const root = await mkdtemp(join(tmpdir(), "openbot-acp-instructions-e2e-"));
+const root = await mkdtemp(join(tmpdir(), "dani-dex-acp-instructions-e2e-"));
 const report: Report = { passed: false, agents: {} };
 const clients: AgentClient[] = [];
 

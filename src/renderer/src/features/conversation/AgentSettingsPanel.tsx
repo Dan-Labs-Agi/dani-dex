@@ -1,4 +1,4 @@
-import type { AgentSlackIdentity } from "@openbot/contracts/agent-slack-identity";
+import type { AgentSlackIdentity } from "@dani-dex/contracts/agent-slack-identity";
 import {
   type AgentBrowserProfile,
   agentAutomationAllowed,
@@ -11,29 +11,29 @@ import {
   type ServerNotificationLevel,
   type TestRoutineInput,
   userAssignedSkills,
-} from "@openbot/contracts/ipc";
-import { Blocks, BookMarked, CalendarClock, FileText, Folder, Gauge, Puzzle, Table2, Upload } from "@openbot/ui";
-import { SettingsLinkGroup, SettingsLinkRow } from "@openbot/ui/components/SettingsPanel";
-import type { AgentProfile } from "@openbot/ui/data";
-import type { BrowserProfileSelectProfile } from "@openbot/ui/features/browser/BrowserProfileSelect";
-import { browserProfileProxyNames } from "@openbot/ui/features/browser/BrowserProxies";
+} from "@dani-dex/contracts/ipc";
+import { Blocks, BookMarked, CalendarClock, FileText, Folder, Gauge, Puzzle, Table2, Upload } from "@dani-dex/ui";
+import { SettingsLinkGroup, SettingsLinkRow } from "@dani-dex/ui/components/SettingsPanel";
+import type { AgentProfile } from "@dani-dex/ui/data";
+import type { BrowserProfileSelectProfile } from "@dani-dex/ui/features/browser/BrowserProfileSelect";
+import { browserProfileProxyNames } from "@dani-dex/ui/features/browser/BrowserProxies";
 import {
   type AgentInstructionsCalls,
   AgentInstructionsView,
-} from "@openbot/ui/features/conversation/AgentInstructionsView";
+} from "@dani-dex/ui/features/conversation/AgentInstructionsView";
 import {
   AgentSessionSettings,
   type AgentSessionSettingsApi,
-} from "@openbot/ui/features/conversation/AgentSessionSettings";
+} from "@dani-dex/ui/features/conversation/AgentSessionSettings";
 import SharedAgentSettingsPanel, {
   type AgentBrowserProfileOptions,
   type AgentNotificationLevelOptions,
   type AgentSettingsPanelProps as SharedAgentSettingsPanelProps,
-} from "@openbot/ui/features/conversation/AgentSettingsPanel";
-import { AgentSlackSettings } from "@openbot/ui/features/conversation/AgentSlackSettings";
-import type { AgentSettingLinkId, AgentSettingReveal } from "@openbot/ui/features/conversation/agent-setting-links";
-import { agentFilesLinkValue } from "@openbot/ui/features/files/AgentFilesView";
-import { useText } from "@openbot/ui/text";
+} from "@dani-dex/ui/features/conversation/AgentSettingsPanel";
+import { AgentSlackSettings } from "@dani-dex/ui/features/conversation/AgentSlackSettings";
+import type { AgentSettingLinkId, AgentSettingReveal } from "@dani-dex/ui/features/conversation/agent-setting-links";
+import { agentFilesLinkValue } from "@dani-dex/ui/features/files/AgentFilesView";
+import { useText } from "@dani-dex/ui/text";
 import { createEffect, createMemo, createSignal, createStore, Show, untrack } from "solid-js";
 import { actionToast } from "../../action-toast";
 import { createSidePanelWidth, readSidePanelWidth, saveSidePanelWidth } from "../../components/side-panel-width";

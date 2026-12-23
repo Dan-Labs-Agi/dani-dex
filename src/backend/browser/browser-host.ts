@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { existsSync } from "node:fs";
 import { isIP } from "node:net";
 import { basename, extname, join } from "node:path";
-import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
+import { INPUT_LIMITS } from "@dani-dex/contracts/input-limits";
 import type {
   AgentBrowserProfile,
   BrowserBounds,
@@ -25,22 +25,22 @@ import type {
   BrowserViewTarget,
   BrowserVisibilityInput,
   TeachTrace,
-} from "@openbot/contracts/ipc";
-import { isNumber, isString } from "@openbot/contracts/runtime-values";
-import type { BrowserSignInStorage } from "@openbot/contracts/team-protocol/browser-sign-in-storage-v1";
+} from "@dani-dex/contracts/ipc";
+import { isNumber, isString } from "@dani-dex/contracts/runtime-values";
+import type { BrowserSignInStorage } from "@dani-dex/contracts/team-protocol/browser-sign-in-storage-v1";
 import {
   type BrowserSignInCookie,
   browserSignInCookieFitsHost,
-} from "@openbot/contracts/team-protocol/browser-sign-in-v1";
+} from "@dani-dex/contracts/team-protocol/browser-sign-in-v1";
 import {
   BROWSER_VIEW_CONTEXT_MENU_URL_MAX_LENGTH,
   type BrowserViewContextMenu,
   type BrowserViewCursor,
   type BrowserViewDialog,
   type BrowserViewViewport,
-} from "@openbot/contracts/team-protocol/browser-view-v1";
-import { sourceText } from "@openbot/i18n/source";
-import { createOpenBotLogger, redactText, toLogValue } from "@openbot/logging";
+} from "@dani-dex/contracts/team-protocol/browser-view-v1";
+import { sourceText } from "@dani-dex/i18n/source";
+import { createDaniDexLogger, redactText, toLogValue } from "@dani-dex/logging";
 import { Deferred, Effect, Exit, Fiber, Option, Result, Scope, Semaphore } from "effect";
 import {
   type AuthenticationResponseDetails,
@@ -367,7 +367,7 @@ interface BrowserConsoleMessageDetails {
   sourceId: string;
 }
 
-const logger = createOpenBotLogger("browser-host");
+const logger = createDaniDexLogger("browser-host");
 const BROWSER_WEB_PREFERENCES = {
   sandbox: true,
   contextIsolation: true,
@@ -1047,7 +1047,7 @@ export class BrowserHost {
     this: BrowserHost,
     url: string,
   ): Effect.fn.Return<BrowserTab, BrowserOperationError> {
-    const privateSession = session.fromPartition(`openbot-private-${randomUUID()}`, { cache: false });
+    const privateSession = session.fromPartition(`dani-dex-private-${randomUUID()}`, { cache: false });
     this.#configureSession(privateSession);
     return yield* this.#open(url, null, null, false, true, null, privateSession);
   }).bind(this);

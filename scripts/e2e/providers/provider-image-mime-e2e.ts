@@ -3,8 +3,8 @@ import { createHash } from "node:crypto";
 import { chmod, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
+import { sourceText } from "@dani-dex/i18n/source";
 import { EXPECTED_SCHEMA_FINGERPRINT } from "@muse-code/sdk";
-import { sourceText } from "@openbot/i18n/source";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
 import { type AppServerNotification, getString, isRecord } from "../../../src/backend/protocol";
 import type { AgentClient } from "../../../src/backend/providers/agent-client";
@@ -12,7 +12,7 @@ import { MuseAgentClient } from "../../../src/backend/providers/muse/muse-client
 import { PiAgentClient } from "../../../src/backend/providers/pi/pi-client";
 import { requireProviderDriver } from "../../../src/backend/providers/provider-drivers";
 
-const out = resolve(import.meta.dirname, "../../../.openbot-build/provider-image-mime-e2e");
+const out = resolve(import.meta.dirname, "../../../.dani-build/provider-image-mime-e2e");
 const root = await mkdtemp(join(tmpdir(), "openbot-image-mime-"));
 const consumers = ["acp", "muse", "pi"] as const;
 type Consumer = (typeof consumers)[number];

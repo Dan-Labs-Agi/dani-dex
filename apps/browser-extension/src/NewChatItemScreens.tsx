@@ -1,7 +1,7 @@
-import type { ChannelDraft } from "@openbot/contracts/ipc";
-import { Alert, AlertDescription, ArrowLeft, Button, Checkbox, Field, Input, Search } from "@openbot/ui";
-import { AgentAvatar } from "@openbot/ui/features/agents/AgentAvatar";
-import { useText } from "@openbot/ui/text";
+import type { ChannelDraft } from "@dani-dex/contracts/ipc";
+import { Alert, AlertDescription, ArrowLeft, Button, Checkbox, Field, Input, Search } from "@dani-dex/ui";
+import { AgentAvatar } from "@dani-dex/ui/features/agents/AgentAvatar";
+import { useText } from "@dani-dex/ui/text";
 import type { JSX } from "@solidjs/web";
 import { createMemo, createStore, For, Show } from "solid-js";
 import { avatarAgent } from "./agent-look";

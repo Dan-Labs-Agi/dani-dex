@@ -1,5 +1,5 @@
-import { decodeRecord, requiredBoolean } from "@openbot/contracts/ipc-decoding";
-import { CONNECTORS_ROUTES } from "@openbot/contracts/team-protocol/connectors-v1";
+import { decodeRecord, requiredBoolean } from "@dani-dex/contracts/ipc-decoding";
+import { CONNECTORS_ROUTES } from "@dani-dex/contracts/team-protocol/connectors-v1";
 import { Effect } from "effect";
 import type { ResponseDecoder } from "./remote-servers/remote-host-decoding";
 import type { RemoteRequestInit } from "./remote-servers/remote-server-client";

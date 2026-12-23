@@ -1,4 +1,4 @@
-import type { TeachStep, TeachTrace } from "@openbot/contracts/ipc";
+import type { TeachStep, TeachTrace } from "@dani-dex/contracts/ipc";
 import { parameterName } from "./teach-skill-draft";
 
 /** What a replay needs from the screen. The browser and the desktop each provide one. */

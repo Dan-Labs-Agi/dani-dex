@@ -1,18 +1,18 @@
 import { chmod, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { registerSecretValue } from "@openbot/logging";
+import { registerSecretValue } from "@dani-dex/logging";
 import { Duration, Effect } from "effect";
 import { CliLoginFailed } from "../providers/cli-login-flow";
 
 const POLL = Duration.millis(250);
 
-export function signInPageByOpenBot(
+export function signInPageByDaniDex(
   onHost: boolean,
-  command: { readonly pageByOpenBotOn?: readonly NodeJS.Platform[] },
+  command: { readonly pageByDaniDexOn?: readonly NodeJS.Platform[] },
   platform: NodeJS.Platform = process.platform,
 ): boolean {
-  return onHost || command.pageByOpenBotOn?.includes(platform) === true;
+  return onHost || command.pageByDaniDexOn?.includes(platform) === true;
 }
 
 export const captureBrowser = Effect.fn("captureBrowser")(function* (openPage: (url: string) => Promise<void>) {

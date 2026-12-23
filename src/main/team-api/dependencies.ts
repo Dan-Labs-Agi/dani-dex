@@ -22,10 +22,10 @@ import type {
   UpdateHostIdentityInput,
   VoiceLiveEvent,
   VoiceTranscriptionResult,
-} from "@openbot/contracts/ipc";
-import type { WatchRelaySetup } from "@openbot/contracts/team-protocol/watch-relay-v1";
-import type { WorkflowSpotEvent } from "@openbot/contracts/team-protocol/workflow-presence-v1";
-import type { Logger } from "@openbot/logging";
+} from "@dani-dex/contracts/ipc";
+import type { WatchRelaySetup } from "@dani-dex/contracts/team-protocol/watch-relay-v1";
+import type { WorkflowSpotEvent } from "@dani-dex/contracts/team-protocol/workflow-presence-v1";
+import type { Logger } from "@dani-dex/logging";
 import type { Effect } from "effect";
 import type { AgentService } from "../../backend/agent/agent-service";
 import type { BrowserHost } from "../../backend/browser/browser-host";

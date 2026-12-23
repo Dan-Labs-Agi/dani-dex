@@ -1,10 +1,10 @@
 import { mkdir, readdir, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { decodeSaveAgentProfileResult } from "@openbot/contracts/ipc";
-import { isGeneratedAgentId, isUuidV4 } from "@openbot/contracts/validation";
+import { decodeSaveAgentProfileResult } from "@dani-dex/contracts/ipc";
+import { isGeneratedAgentId, isUuidV4 } from "@dani-dex/contracts/validation";
 import { Effect } from "effect";
+import type { DaniDexDatabase } from "../../dani-dex-database";
 import { StoredStateFailure, storedIO, storedSync } from "../../database/stored-state-effects";
-import type { OpenBotDatabase } from "../../openbot-database";
 
 export class ProfileCreationRecovery {
   constructor(
@@ -27,7 +27,7 @@ export class ProfileCreationRecovery {
 
   recover = Effect.fn("ProfileCreationRecovery.recover")(function* (
     this: ProfileCreationRecovery,
-    database: OpenBotDatabase,
+    database: DaniDexDatabase,
     removeAgent: (agentId: string) => Effect.Effect<void, StoredStateFailure>,
   ) {
     yield* storedIO(() => mkdir(this.root, { recursive: true, mode: 0o700 }));

@@ -1,4 +1,4 @@
-import { autopilotRequestReply, parseAutopilotCommand } from "@openbot/contracts/agent-autopilot-command";
+import { autopilotRequestReply, parseAutopilotCommand } from "@dani-dex/contracts/agent-autopilot-command";
 import { describe, expect, it } from "vitest";
 import {
   type OperatorLatest,

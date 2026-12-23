@@ -1,4 +1,4 @@
-import { LIBRARY_FOLDER_LIMITS, type LibraryFolder } from "@openbot/contracts/ipc";
+import { LIBRARY_FOLDER_LIMITS, type LibraryFolder } from "@dani-dex/contracts/ipc";
 import {
   Archive,
   Button,
@@ -22,9 +22,9 @@ import {
   Trash2,
   UsersRound,
   Waypoints,
-} from "@openbot/ui";
-import type { AgentProfile } from "@openbot/ui/data";
-import { useText } from "@openbot/ui/text";
+} from "@dani-dex/ui";
+import type { AgentProfile } from "@dani-dex/ui/data";
+import { useText } from "@dani-dex/ui/text";
 import type { JSX } from "@solidjs/web";
 import { createMemo, createSignal, For, Show, untrack } from "solid-js";
 import { AgentAvatar } from "../agents/AgentAvatar";

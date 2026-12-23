@@ -1,6 +1,6 @@
-import { CONVERSATION_FILE_SEARCH_CAPABILITY } from "@openbot/contracts/team-protocol/conversation-file-search-v1";
-import { THREAD_MESSAGE_SEARCH_CAPABILITY } from "@openbot/contracts/team-protocol/thread-message-search-v1";
-import type { ComposerThreadMessageMatch } from "@openbot/ui/data";
+import { CONVERSATION_FILE_SEARCH_CAPABILITY } from "@dani-dex/contracts/team-protocol/conversation-file-search-v1";
+import { THREAD_MESSAGE_SEARCH_CAPABILITY } from "@dani-dex/contracts/team-protocol/thread-message-search-v1";
+import type { ComposerThreadMessageMatch } from "@dani-dex/ui/data";
 import { collectThreadMessageMatches, formatMessageTime, toAgentMessage } from "../../app-message-projection";
 import type { WebWorkspace } from "./web-client-context";
 

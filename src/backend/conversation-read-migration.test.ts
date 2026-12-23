@@ -4,11 +4,11 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import type { ConversationSnapshot } from "@openbot/contracts/ipc";
+import type { ConversationSnapshot } from "@dani-dex/contracts/ipc";
 import { afterEach, describe, expect, it } from "vitest";
+import { DaniDexDatabase } from "./dani-dex-database";
+import { migrateDaniDexDatabase } from "./dani-dex-database-schema";
 import { runCauseEffect } from "./effect-boundary";
-import { OpenBotDatabase } from "./openbot-database";
-import { migrateOpenBotDatabase } from "./openbot-database-schema";
 import { ConversationReadStore } from "./stores/conversation-read-store";
 import { directThreadId, TeamChatStore } from "./stores/team-chat-store";
 
@@ -20,7 +20,7 @@ afterEach(async () => {
 
 describe("conversation read-state migration", () => {
   it("baselines agent history that existed before the read-state migration", async () => {
-    const root = await mkdtemp(join(tmpdir(), "openbot-conversation-read-migration-"));
+    const root = await mkdtemp(join(tmpdir(), "dani-dex-conversation-read-migration-"));
     roots.push(root);
     const legacy = legacyDatabase(join(root, "openbot.db"));
     legacy
@@ -85,12 +85,12 @@ describe("conversation read-state migration", () => {
         legacyDirectMessage.createdAt,
         JSON.stringify(legacyDirectMessage),
       );
-    migrateOpenBotDatabase(legacy, {
+    migrateDaniDexDatabase(legacy, {
       appliedAt: "2026-08-19T10:00:00.000Z",
     });
     legacy.close();
 
-    const database = new OpenBotDatabase(root);
+    const database = new DaniDexDatabase(root);
     await runCauseEffect(database.initialize());
     const reads = new ConversationReadStore(database);
     const legacySnapshot = snapshot([message("legacy-answer", "assistant")]);

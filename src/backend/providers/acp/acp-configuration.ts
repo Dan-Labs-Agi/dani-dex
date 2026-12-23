@@ -4,10 +4,10 @@ import {
   type AgentSessionSettingsSnapshot,
   type AgentSessionSettingValue,
   isReasoningEffort,
-} from "@openbot/contracts/ipc";
-import { isString } from "@openbot/contracts/runtime-values";
-import { sourceText } from "@openbot/i18n/source";
-import { createOpenBotLogger } from "@openbot/logging";
+} from "@dani-dex/contracts/ipc";
+import { isString } from "@dani-dex/contracts/runtime-values";
+import { sourceText } from "@dani-dex/i18n/source";
+import { createDaniDexLogger } from "@dani-dex/logging";
 import { Effect, Exit, Fiber, Schedule, type Scope, Semaphore } from "effect";
 import { TimeoutError } from "../../lib/with-timeout";
 import { isRecord } from "../../protocol";
@@ -20,7 +20,7 @@ import {
 } from "../provider-client-effects";
 import type { AcpConnection } from "./acp-connection";
 
-const logger = createOpenBotLogger("provider-runtime");
+const logger = createDaniDexLogger("provider-runtime");
 const MODEL_REASONING_PROBE_BUDGET_MS = 5_000;
 
 const MODEL_REASONING_PROBE_TIMEOUT_MS = 1_000;

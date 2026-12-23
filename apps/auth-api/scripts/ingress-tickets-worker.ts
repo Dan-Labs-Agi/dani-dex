@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { readdir, readFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { parseIngressTicketRoutes } from "@openbot/contracts/remote-control-plane";
+import { parseIngressTicketRoutes } from "@dani-dex/contracts/remote-control-plane";
 import { Cause, Effect, Exit, Schema } from "effect";
 import { RemoteControlPlane, RemoteControlPlaneError } from "../src/server/remote-control-plane";
 import { sqliteD1 } from "./sqlite-d1";

@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
-import { ARTICLE_GRADIENT_BRAND_HEXES } from "@openbot/brand/article-gradient";
-import { avatarHeadColor, serverPlushHex } from "@openbot/brand/bloub-avatar";
-import { coordinatorText } from "@openbot/contracts/coordinator-text";
+import { ARTICLE_GRADIENT_BRAND_HEXES } from "@dani-dex/brand/article-gradient";
+import { avatarHeadColor, serverPlushHex } from "@dani-dex/brand/bloub-avatar";
+import { coordinatorText } from "@dani-dex/contracts/coordinator-text";
 import {
   type AgentApproval,
   type AgentRuntimePrompt,
@@ -14,9 +14,9 @@ import {
   type SidebarPin,
   sidebarFolderParents,
   sidebarFolderPath,
-} from "@openbot/contracts/ipc";
-import { markdownPreviewText } from "@openbot/contracts/markdown-preview-text";
-import type { ServerAppearance } from "@openbot/contracts/team-protocol/host-appearance-v1";
+} from "@dani-dex/contracts/ipc";
+import { markdownPreviewText } from "@dani-dex/contracts/markdown-preview-text";
+import type { ServerAppearance } from "@dani-dex/contracts/team-protocol/host-appearance-v1";
 import {
   WATCH_AGENT_LIMIT,
   WATCH_APPROVAL_LIMIT,
@@ -31,8 +31,8 @@ import {
   watchChannelsWithinLimit,
   watchText,
   watchTimestamp,
-} from "@openbot/contracts/watch-protocol";
-import { type AppFormat, createFormat } from "@openbot/i18n/format";
+} from "@dani-dex/contracts/watch-protocol";
+import { type AppFormat, createFormat } from "@dani-dex/i18n/format";
 import {
   loadMobileLocale,
   localizeSourceText,
@@ -40,8 +40,8 @@ import {
   mobileTranslateFor,
   resolveLocale,
   type TranslatedLocale,
-} from "@openbot/i18n/mobile";
-import { feedbackApproval } from "@openbot/team-client/feedback-approval";
+} from "@dani-dex/i18n/mobile";
+import { feedbackApproval } from "@dani-dex/team-client/feedback-approval";
 import { Effect } from "effect";
 
 const WATCH_TEXT_KEYS = [
@@ -365,7 +365,7 @@ function hostChannel(input: HostWatchSnapshotInput, placed: PlacedChannel): Watc
     server: input.serverName,
     color: lead
       ? avatarHeadColor(lead.avatarSeed, lead.avatarHue, lead.avatarColor ?? null)
-      : ARTICLE_GRADIENT_BRAND_HEXES["--openbot-accent"],
+      : ARTICLE_GRADIENT_BRAND_HEXES["--dani-accent"],
     members: members.slice(0, WATCH_CHANNEL_MEMBERS),
     ...(pinned ? { pinned } : {}),
     ...(folder ? { folder } : {}),
@@ -447,7 +447,7 @@ export function buildHostWatchSnapshot(input: HostWatchSnapshotInput): WatchSnap
     generatedAt: input.now,
     live: true,
     paused: false,
-    accent: ARTICLE_GRADIENT_BRAND_HEXES["--openbot-accent"],
+    accent: ARTICLE_GRADIENT_BRAND_HEXES["--dani-accent"],
     language: text.locale,
     text: watchTexts(text.t, waiting),
     servers: [

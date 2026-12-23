@@ -4,8 +4,8 @@ import {
   type XPageRules,
   type XReplyPayload,
   xPageRulesHash,
-} from "@openbot/contracts/browser-extension-x";
-import { isDynamicRecord, isString } from "@openbot/contracts/runtime-values";
+} from "@dani-dex/contracts/browser-extension-x";
+import { isDynamicRecord, isString } from "@dani-dex/contracts/runtime-values";
 import { track } from "./analytics";
 import { startClientBrowser } from "./client-browser-worker";
 import { openXChat, readSession, readSharingEnabled } from "./extension-storage";
@@ -93,7 +93,7 @@ function fromExtensionPage(sender: chrome.runtime.MessageSender): boolean {
   return Boolean(sender.url?.startsWith(chrome.runtime.getURL("")));
 }
 
-const X_SENT_NOTIFICATION = "openbot-x-sent-";
+const X_SENT_NOTIFICATION = "dani-dex-x-sent-";
 const panels = new Set<chrome.runtime.Port>();
 
 chrome.runtime.onConnect.addListener((port) => {
@@ -181,7 +181,7 @@ function flushOutbox(force = false): Promise<void> {
         if (stillSendable(post, now)) queued.push(post);
         else {
           void track("x_reply_action", { action: "dropped", attempts: post.attempts });
-          if (labels) await notify(`openbot-x-dropped-${post.id}`, labels.droppedTitle, labels.droppedBody, post);
+          if (labels) await notify(`dani-dex-x-dropped-${post.id}`, labels.droppedTitle, labels.droppedBody, post);
         }
       }
       const kept: QueuedPost[] = [];

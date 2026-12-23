@@ -1,4 +1,4 @@
-import { PLUGIN_CATALOG_SCHEMA_VERSION } from "@openbot/contracts/plugin-catalog";
+import { PLUGIN_CATALOG_SCHEMA_VERSION } from "@dani-dex/contracts/plugin-catalog";
 import {
   PLUGIN_CATALOG_DETAILS,
   PLUGIN_CATALOG_INDEX,

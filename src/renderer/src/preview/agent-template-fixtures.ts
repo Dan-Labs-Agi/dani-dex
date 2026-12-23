@@ -1,10 +1,10 @@
-import { createAgentTemplateShareUrl } from "@openbot/contracts/agent-template-links";
+import { createAgentTemplateShareUrl } from "@dani-dex/contracts/agent-template-links";
 import type {
   AgentTemplateDetail,
   AgentTemplatePreview,
   AgentTemplatePublication,
   AgentTemplateSnapshot,
-} from "@openbot/contracts/ipc";
+} from "@dani-dex/contracts/ipc";
 
 const STORY_AGENT_TEMPLATE_ID = "k3VfX9qLm2Rw8TzA1bN5cQ";
 

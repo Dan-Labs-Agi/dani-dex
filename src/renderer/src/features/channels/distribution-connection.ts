@@ -1,5 +1,5 @@
-import type { McpServerConfig, McpSignInState } from "@openbot/contracts/ipc";
-import { isPluginAppConfig, type MarketplacePluginApp } from "@openbot/ui/features/settings/marketplace-plugins";
+import type { McpServerConfig, McpSignInState } from "@dani-dex/contracts/ipc";
+import { isPluginAppConfig, type MarketplacePluginApp } from "@dani-dex/ui/features/settings/marketplace-plugins";
 
 export function hasDistributionConnection(
   app: MarketplacePluginApp,

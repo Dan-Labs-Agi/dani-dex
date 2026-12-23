@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
-import { serverStorageGb } from "@openbot/contracts/billing";
-import { parseHostedServerList } from "@openbot/contracts/hosted-servers";
-import type { CentralAuthState, CentralAuthUser } from "@openbot/contracts/ipc";
+import { serverStorageGb } from "@dani-dex/contracts/billing";
+import { parseHostedServerList } from "@dani-dex/contracts/hosted-servers";
+import type { CentralAuthState, CentralAuthUser } from "@dani-dex/contracts/ipc";
 import { Effect } from "effect";
 import type { CentralAuthManager } from "../account/central-auth-manager";
 import { RemoteWorkflowError, toRemoteWorkflowError } from "../remote-service-effects";

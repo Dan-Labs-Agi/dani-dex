@@ -9,7 +9,7 @@ import type { ProbeRequest } from "./host-state-object-worker";
 const run = promisify(execFile);
 const ROOT = resolve(import.meta.dirname, "../../..");
 const APP = join(ROOT, "apps", "auth-api");
-const OUT = join(ROOT, ".openbot-build", "host-state-object-e2e");
+const OUT = join(ROOT, ".dani-build", "host-state-object-e2e");
 const MIGRATIONS = join(APP, "migrations");
 const WRANGLER = join(ROOT, "node_modules", ".bin", process.platform === "win32" ? "wrangler.cmd" : "wrangler");
 const RECHECK_MS = 10 * 60_000;

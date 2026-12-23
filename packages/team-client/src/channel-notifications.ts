@@ -3,8 +3,8 @@ import type {
   ChannelSummary,
   ClientAgentSummary,
   ServerNotificationLevel,
-} from "@openbot/contracts/ipc";
-import type { AppTranslate } from "@openbot/i18n";
+} from "@dani-dex/contracts/ipc";
+import type { AppTranslate } from "@dani-dex/i18n";
 import { type AgentNotificationChannel, agentNotificationLevel, plainPreview } from "./agent-notifications";
 
 export interface ChannelNotificationContent {

@@ -1,7 +1,7 @@
-import { agentMentionRank } from "@openbot/contracts/agent-mention-rank";
-import { expandAttachmentReferences } from "@openbot/contracts/attachment-references";
-import { expandChatTagReferences } from "@openbot/contracts/chat-tag-references";
-import type { AppTextKey } from "@openbot/i18n";
+import { agentMentionRank } from "@dani-dex/contracts/agent-mention-rank";
+import { expandAttachmentReferences } from "@dani-dex/contracts/attachment-references";
+import { expandChatTagReferences } from "@dani-dex/contracts/chat-tag-references";
+import type { AppTextKey } from "@dani-dex/i18n";
 import {
   ArrowDown,
   ArrowRightToLine,
@@ -19,10 +19,10 @@ import {
   type Settings,
   Spinner,
   Tabs,
-} from "@openbot/ui";
-import type { AgentMessage, AgentProfile } from "@openbot/ui/data";
-import { AgentAvatar } from "@openbot/ui/features/agents/AgentAvatar";
-import { useText } from "@openbot/ui/text";
+} from "@dani-dex/ui";
+import type { AgentMessage, AgentProfile } from "@dani-dex/ui/data";
+import { AgentAvatar } from "@dani-dex/ui/features/agents/AgentAvatar";
+import { useText } from "@dani-dex/ui/text";
 import { Dynamic, type JSX } from "@solidjs/web";
 import {
   type Accessor,

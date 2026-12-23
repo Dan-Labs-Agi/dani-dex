@@ -1,4 +1,4 @@
-import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
+import { INPUT_LIMITS } from "@dani-dex/contracts/input-limits";
 import {
   DEFAULT_PROVIDER_ACCOUNT_ID,
   isWorkflowStepKind,
@@ -13,8 +13,8 @@ import {
   type WorkflowNode,
   type WorkflowStepSource,
   workflowLoopEdges,
-} from "@openbot/contracts/ipc";
-import { redactText } from "@openbot/logging";
+} from "@dani-dex/contracts/ipc";
+import { redactText } from "@dani-dex/logging";
 import { runtimeFields } from "./workflow-graph";
 import { isOpenStep, type StoredWorkflowStep } from "./workflow-run-store";
 

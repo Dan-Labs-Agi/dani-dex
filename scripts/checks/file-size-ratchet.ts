@@ -20,11 +20,11 @@ export function isMeasured(path: string): boolean {
  * already over their recorded number before this branch was cut, so their numbers are what they measure
  * today, with the change that grew each one named here so the debt has an owner:
  *   src/backend/agent/agent-service.ts 8173 - steer-mode redirect (86db85d8), installer-busy guard (b1e37547)
- *   src/backend/agent/tools/openbot-tool-router.ts 4009 - the pr/237 merge (661df901)
+ *   src/backend/agent/tools/dani-dex-tool-router.ts 4009 - the pr/237 merge (661df901)
  *   src/backend/messaging/messaging-service.ts 2588 - early Slack replies in their Dani thread (042bfb9e)
  *   src/renderer/src/features/conversation/conversation-scope.ts 3057 - built-in personas (51f7b0ec)
  *   src/renderer/src/features/settings/marketplace-controller.ts 1898 - built-in personas (51f7b0ec)
- *   src/renderer/src/preview/mock-openbot.ts 4087 - bulk skill import and discovery limits removed (460cb413)
+ *   src/renderer/src/preview/mock-dani-dex.ts 4087 - bulk skill import and discovery limits removed (460cb413)
  */
 export function ratchetProblems(
   sizes: ReadonlyMap<string, number>,

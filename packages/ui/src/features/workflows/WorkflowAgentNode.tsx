@@ -1,5 +1,5 @@
-import { ProviderLogo } from "@openbot/brand";
-import { Bot, Button, buttonVariants, ChevronDown, DropdownMenu, Play, TriangleAlert } from "@openbot/ui";
+import { ProviderLogo } from "@dani-dex/brand";
+import { Bot, Button, buttonVariants, ChevronDown, DropdownMenu, Play, TriangleAlert } from "@dani-dex/ui";
 import { Show, untrack } from "solid-js";
 import type { AgentProfile } from "../../data";
 import { useText } from "../../text";

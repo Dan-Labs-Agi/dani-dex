@@ -1,10 +1,10 @@
-import { parseSaveAgentInstructionsInput } from "@openbot/contracts/ipc";
+import { parseSaveAgentInstructionsInput } from "@dani-dex/contracts/ipc";
 import {
   AGENT_INSTRUCTIONS_CAPABILITY,
   AGENT_INSTRUCTIONS_ROUTES,
-} from "@openbot/contracts/team-protocol/agent-instructions-v1";
-import type { TeamCurrentCapability } from "@openbot/contracts/team-protocol/current";
-import { sourceText } from "@openbot/i18n/source";
+} from "@dani-dex/contracts/team-protocol/agent-instructions-v1";
+import type { TeamCurrentCapability } from "@dani-dex/contracts/team-protocol/current";
+import { sourceText } from "@dani-dex/i18n/source";
 import type { Effect } from "effect";
 import { shell } from "electron";
 import { runCauseEffect } from "../../backend/effect-boundary";

@@ -3,7 +3,7 @@ import { createTranslate, type MessageParams, type Translate } from "./message";
 import { type AppMobileMessages, enMobile } from "./messages/en/mobile";
 import { mobileCatalog } from "./mobile-catalogs";
 
-export { APP_LANGUAGES, type AppLanguage, DEFAULT_APP_LANGUAGE, isAppLanguage } from "@openbot/contracts/app-language";
+export { APP_LANGUAGES, type AppLanguage, DEFAULT_APP_LANGUAGE, isAppLanguage } from "@dani-dex/contracts/app-language";
 export { type AppFormat, createFormat } from "./format";
 export { formatLocale, localeDirection, resolveLocale, TRANSLATED_LOCALES, type TranslatedLocale } from "./locale";
 export { loadMobileLocale } from "./mobile-catalogs";

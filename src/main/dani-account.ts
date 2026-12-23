@@ -6,11 +6,11 @@ import {
   type DaniAccountSyncPage,
   type DaniAccountSyncRecord,
   type DaniAccountUser,
-} from "@openbot/contracts/dani-account";
-import { createOpenBotLogger } from "@openbot/logging";
+} from "@dani-dex/contracts/dani-account";
+import { createDaniDexLogger } from "@dani-dex/logging";
 import { app } from "electron";
 
-const logger = createOpenBotLogger("dani-account");
+const logger = createDaniDexLogger("dani-account");
 
 // Dani account sign-in and sync client for the desktop. The session token
 // arrives on the dani-dex://auth deep link after Google sign-in in the

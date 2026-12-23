@@ -5,15 +5,15 @@ import {
   relayCallbackQuery,
   relayPageUrl,
   type SignInRelayStatus,
-} from "@openbot/contracts/ipc";
-import { SIGN_IN_RELAY_ROUTES } from "@openbot/contracts/team-protocol/sign-in-relay-v1";
-import { sourceText } from "@openbot/i18n/source";
-import { createOpenBotLogger, toLogValue } from "@openbot/logging";
+} from "@dani-dex/contracts/ipc";
+import { SIGN_IN_RELAY_ROUTES } from "@dani-dex/contracts/team-protocol/sign-in-relay-v1";
+import { sourceText } from "@dani-dex/i18n/source";
+import { createDaniDexLogger, toLogValue } from "@dani-dex/logging";
 import { Deferred, Duration, Effect } from "effect";
 import type { LanguageService } from "./language-service";
 import { type LoopbackCallbackServer, startLoopbackCallbackServer } from "./loopback-callback-server";
 
-const logger = createOpenBotLogger("sign-in-relay-client");
+const logger = createDaniDexLogger("sign-in-relay-client");
 
 const POLL = Duration.seconds(1);
 

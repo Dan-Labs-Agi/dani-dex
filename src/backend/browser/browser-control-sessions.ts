@@ -1,4 +1,4 @@
-import type { BrowserControlSession, BrowserControlState } from "@openbot/contracts/ipc";
+import type { BrowserControlSession, BrowserControlState } from "@dani-dex/contracts/ipc";
 import type { DynamicToolCallParams } from "../protocol";
 import { browserControlAction, browserControlDetailAction, controlSessionId } from "./browser-control";
 import type { BrowserToolCall } from "./browser-tools";

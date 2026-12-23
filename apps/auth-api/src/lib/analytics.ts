@@ -6,8 +6,8 @@ import {
   type FirstTouchSourcePlatform,
   firstTouchDay,
   rememberFirstTouch,
-} from "@openbot/contracts/first-touch";
-import { isBoolean, isOneOf } from "@openbot/contracts/runtime-values";
+} from "@dani-dex/contracts/first-touch";
+import { isBoolean, isOneOf } from "@dani-dex/contracts/runtime-values";
 import { OpenPanel, OpenPanelBase, type OpenPanelOptions, type TrackProperties } from "@openpanel/web";
 import { BRAND_ROUTE } from "./brand-page";
 import { CHROME_EXTENSION } from "./browser-extension";
@@ -19,11 +19,11 @@ import { type CollectionId, type ContentCollection, findArticle } from "./conten
 import { DOWNLOAD_PLATFORM_ORDER, type DownloadPlatform } from "./download-platforms";
 import { DPA_ROUTE } from "./dpa";
 import {
-  OPENBOT_ALTERNATE_DOWNLOAD_LINKS,
-  OPENBOT_ANDROID_APK_LINK,
-  OPENBOT_DOWNLOAD_LINKS,
-  OPENBOT_DOWNLOAD_PAGE_LINKS,
-  OPENBOT_LINKS,
+  DANI_DEX_ALTERNATE_DOWNLOAD_LINKS,
+  DANI_DEX_ANDROID_APK_LINK,
+  DANI_DEX_DOWNLOAD_LINKS,
+  DANI_DEX_DOWNLOAD_PAGE_LINKS,
+  DANI_DEX_LINKS,
 } from "./landing-links";
 import { MARKETPLACE_TAB_ROUTES } from "./marketplace-routes";
 import { MOBILE_APPS } from "./mobile-apps";
@@ -132,7 +132,7 @@ type LandingDestination =
   | "claude";
 
 type CollectionIndexRoute = ContentCollection["indexRoute"];
-type DownloadPagePath = (typeof OPENBOT_DOWNLOAD_PAGE_LINKS)[keyof typeof OPENBOT_DOWNLOAD_PAGE_LINKS];
+type DownloadPagePath = (typeof DANI_DEX_DOWNLOAD_PAGE_LINKS)[keyof typeof DANI_DEX_DOWNLOAD_PAGE_LINKS];
 type MarketplaceTabPath = (typeof MARKETPLACE_TAB_ROUTES)[keyof typeof MARKETPLACE_TAB_ROUTES];
 export type LandingScreenPath =
   | "/"
@@ -164,7 +164,7 @@ const FIXED_SCREEN_PATHS = [
   COMMERCIAL_LICENSE_ROUTE,
   DPA_ROUTE,
   CLA_ROUTE,
-  ...Object.values(OPENBOT_DOWNLOAD_PAGE_LINKS),
+  ...Object.values(DANI_DEX_DOWNLOAD_PAGE_LINKS),
   ...Object.values(MARKETPLACE_TAB_ROUTES),
   "/news",
   "/guides",
@@ -212,23 +212,23 @@ function createOpenPanelClient(options: OpenPanelOptions): OpenPanelClient {
 }
 
 const DOWNLOAD_PLATFORMS_BY_HREF = new Map<string, LandingDownloadPlatform>([
-  [OPENBOT_DOWNLOAD_LINKS.macos, "macos"],
-  [OPENBOT_DOWNLOAD_LINKS.windows, "windows"],
-  [OPENBOT_DOWNLOAD_LINKS.linux, "linux"],
-  [OPENBOT_ALTERNATE_DOWNLOAD_LINKS.macos, "macos"],
-  [OPENBOT_ALTERNATE_DOWNLOAD_LINKS.linux, "linux"],
+  [DANI_DEX_DOWNLOAD_LINKS.macos, "macos"],
+  [DANI_DEX_DOWNLOAD_LINKS.windows, "windows"],
+  [DANI_DEX_DOWNLOAD_LINKS.linux, "linux"],
+  [DANI_DEX_ALTERNATE_DOWNLOAD_LINKS.macos, "macos"],
+  [DANI_DEX_ALTERNATE_DOWNLOAD_LINKS.linux, "linux"],
   [MOBILE_APPS.ios.href, "ios"],
   [MOBILE_APPS.android.href, "android"],
-  [OPENBOT_ANDROID_APK_LINK, "android"],
+  [DANI_DEX_ANDROID_APK_LINK, "android"],
   [CHROME_EXTENSION.href, "chrome"],
 ]);
 
 const LINK_DESTINATIONS = new Map<string, LandingDestination>([
-  [OPENBOT_LINKS.download, "download_section"],
-  ...Object.values(OPENBOT_DOWNLOAD_PAGE_LINKS).map((path) => [path, "download_page"] as const),
-  [OPENBOT_LINKS.news, "news"],
-  [OPENBOT_LINKS.guides, "guides"],
-  [OPENBOT_LINKS.contact, "contact"],
+  [DANI_DEX_LINKS.download, "download_section"],
+  ...Object.values(DANI_DEX_DOWNLOAD_PAGE_LINKS).map((path) => [path, "download_page"] as const),
+  [DANI_DEX_LINKS.news, "news"],
+  [DANI_DEX_LINKS.guides, "guides"],
+  [DANI_DEX_LINKS.contact, "contact"],
   [TEAMS_ROUTE, "teams"],
   [PRICING_ROUTE, "pricing"],
   ...TRANSLATED_SITE_LOCALES.flatMap((locale) => [
@@ -236,20 +236,20 @@ const LINK_DESTINATIONS = new Map<string, LandingDestination>([
     [localizedPagePath(locale, "/teams"), "teams"] as const,
     [localizedPagePath(locale, "/pricing"), "pricing"] as const,
   ]),
-  [OPENBOT_LINKS.x, "x"],
-  [OPENBOT_LINKS.linkedin, "linkedin"],
-  [OPENBOT_LINKS.repository, "repository"],
-  [OPENBOT_LINKS.releases, "releases"],
-  [OPENBOT_LINKS.changelog, "releases"],
-  [OPENBOT_LINKS.license, "license"],
-  [OPENBOT_LINKS.privacy, "privacy"],
+  [DANI_DEX_LINKS.x, "x"],
+  [DANI_DEX_LINKS.linkedin, "linkedin"],
+  [DANI_DEX_LINKS.repository, "repository"],
+  [DANI_DEX_LINKS.releases, "releases"],
+  [DANI_DEX_LINKS.changelog, "releases"],
+  [DANI_DEX_LINKS.license, "license"],
+  [DANI_DEX_LINKS.privacy, "privacy"],
   [PRIVACY_POLICY_ROUTE, "privacy"],
-  [OPENBOT_LINKS.documentation, "documentation"],
-  [OPENBOT_LINKS.troubleshooting, "troubleshooting"],
-  [OPENBOT_LINKS.architecture, "architecture"],
-  [OPENBOT_LINKS.contributing, "contributing"],
-  [OPENBOT_LINKS.codex, "codex"],
-  [OPENBOT_LINKS.claude, "claude"],
+  [DANI_DEX_LINKS.documentation, "documentation"],
+  [DANI_DEX_LINKS.troubleshooting, "troubleshooting"],
+  [DANI_DEX_LINKS.architecture, "architecture"],
+  [DANI_DEX_LINKS.contributing, "contributing"],
+  [DANI_DEX_LINKS.codex, "codex"],
+  [DANI_DEX_LINKS.claude, "claude"],
 ]);
 
 const EVENT_PROPERTY_ALLOWLIST = {
@@ -332,7 +332,7 @@ class LandingAnalytics {
         return;
       }
       const href = link?.getAttribute("href");
-      const platform = DOWNLOAD_PLATFORM_ORDER.find((id) => OPENBOT_DOWNLOAD_LINKS[id] === href);
+      const platform = DOWNLOAD_PLATFORM_ORDER.find((id) => DANI_DEX_DOWNLOAD_LINKS[id] === href);
       if (platform) this.#track("join_page_action", { action: "download", platform });
     };
     return this.#replaceClickListener(document, handleClick, "/join");

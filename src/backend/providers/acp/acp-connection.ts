@@ -3,8 +3,8 @@ import { basename } from "node:path";
 import { Readable, Writable } from "node:stream";
 import { promisify } from "node:util";
 import { type Client, ClientSideConnection, ndJsonStream } from "@agentclientprotocol/sdk";
-import { sourceText } from "@openbot/i18n/source";
-import { createOpenBotLogger } from "@openbot/logging";
+import { sourceText } from "@dani-dex/i18n/source";
+import { createDaniDexLogger } from "@dani-dex/logging";
 import { Deferred, Effect } from "effect";
 import { LineTooLongError, limitLineLength, PROVIDER_LINE_LIMIT_BYTES } from "../../lib/jsonl";
 import { type AgentCliInfo, cliPathEnvironment, cliSpawnTarget } from "../../process/cli";
@@ -23,7 +23,7 @@ import { createDiagnosticStream } from "../stderr-diagnostics";
 
 const EXIT_REPORT_WAIT_MS = 2_000;
 const CRASH_LINE = /^(?:F\d{4} \d\d:\d\d:\d\d|FATAL ERROR:|Fatal Python error:|\*\*\* SIG[A-Z]+ .*received)/u;
-const logger = createOpenBotLogger("acp-connection");
+const logger = createDaniDexLogger("acp-connection");
 const execFileAsync = promisify(execFile);
 interface ProcessEnd {
   ending: string;

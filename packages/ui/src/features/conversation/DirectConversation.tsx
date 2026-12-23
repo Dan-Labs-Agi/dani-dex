@@ -1,5 +1,5 @@
-import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
-import type { DirectConversationSnapshot, DirectMessage, TeamPresenceMember } from "@openbot/contracts/ipc";
+import { INPUT_LIMITS } from "@dani-dex/contracts/input-limits";
+import type { DirectConversationSnapshot, DirectMessage, TeamPresenceMember } from "@dani-dex/contracts/ipc";
 import {
   Bubble,
   BubbleContent,
@@ -9,18 +9,18 @@ import {
   MessageFooter,
   MessageGroup,
   Textarea,
-} from "@openbot/ui";
-import { TypingDots } from "@openbot/ui/components/TypingDots";
-import { formatChatTimestamp } from "@openbot/ui/features/conversation/chat-timestamp";
-import { ScrollToLatestButton, scrollToLatestMessage } from "@openbot/ui/features/conversation/MessageNavigation";
+} from "@dani-dex/ui";
+import { TypingDots } from "@dani-dex/ui/components/TypingDots";
+import { formatChatTimestamp } from "@dani-dex/ui/features/conversation/chat-timestamp";
+import { ScrollToLatestButton, scrollToLatestMessage } from "@dani-dex/ui/features/conversation/MessageNavigation";
 import {
   scrollToUnreadBoundary,
   UnreadMessagesBanner,
   UnreadMessagesDivider,
   unreadMessagesDividerIsVisible,
-} from "@openbot/ui/features/conversation/UnreadMessages";
-import { TeamPersonAvatar, teamMemberName } from "@openbot/ui/features/team/TeamPersonAvatar";
-import { type TextValue, useText } from "@openbot/ui/text";
+} from "@dani-dex/ui/features/conversation/UnreadMessages";
+import { TeamPersonAvatar, teamMemberName } from "@dani-dex/ui/features/team/TeamPersonAvatar";
+import { type TextValue, useText } from "@dani-dex/ui/text";
 import { createEffect, createMemo, createSignal, For, onCleanup, onSettled, Show } from "solid-js";
 import { ChatScrollRail, createChatScrollRail, type UnloadedHistory } from "./ChatScrollRail";
 import { calculateChatScrollMargin, chatHistoryBoundaryReached, createChatVirtualizer } from "./createChatVirtualizer";

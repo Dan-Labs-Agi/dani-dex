@@ -118,7 +118,7 @@ mac:
       to: icons/tray
       filter:
         - "*.png"
-    - from: .openbot-build/voice/runtime
+    - from: .dani-build/voice/runtime
       to: voice/runtime
     - from: build/remote-desktop-runtime
       to: remote-desktop-runtime
@@ -154,7 +154,7 @@ win:
       filter:
         - "*.png"
         - "!*-macos-safe-area.png"
-    - from: .openbot-build/voice/runtime
+    - from: .dani-build/voice/runtime
       to: voice/runtime
     - from: build/remote-desktop-runtime
       to: remote-desktop-runtime
@@ -186,7 +186,7 @@ linux:
       filter:
         - "**/*"
         - "!*.ts"
-    - from: .openbot-build/voice/runtime
+    - from: .dani-build/voice/runtime
       to: voice/runtime
     - from: build/remote-desktop-runtime
       to: remote-desktop-runtime

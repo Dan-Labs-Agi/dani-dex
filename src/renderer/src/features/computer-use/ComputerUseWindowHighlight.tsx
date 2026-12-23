@@ -1,5 +1,5 @@
-import type { ComputerUseCoveredArea } from "@openbot/contracts/ipc";
-import { useText } from "@openbot/ui/text";
+import type { ComputerUseCoveredArea } from "@dani-dex/contracts/ipc";
+import { useText } from "@dani-dex/ui/text";
 
 interface ComputerUseWindowHighlightProps {
   windowTitle: string;

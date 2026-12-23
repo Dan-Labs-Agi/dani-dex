@@ -105,7 +105,7 @@ refuse_signed_in() {
   local status
   status=$(server_cmd status 2>/dev/null) || return 0
   if grep -q '^Account: [^ ]*@' <<<"$status"; then
-    fail "This server is signed in to an account. To add it to another account, run \"sudo openbot logout\" and then this command again."
+    fail "This server is signed in to an account. To add it to another account, run \"sudo dani-dex logout\" and then this command again."
   fi
 }
 if [ -n "$claim" ] && { command -v openbot >/dev/null || command -v dani-dex >/dev/null; }; then refuse_signed_in; fi
@@ -117,7 +117,7 @@ if [ "${#missing[@]}" -gt 0 ]; then
   apt-get -o DPkg::Lock::Timeout=600 install -y --no-install-recommends ca-certificates "${missing[@]}"
 fi
 
-work=$(mktemp -d /var/tmp/openbot-install.XXXXXX)
+work=$(mktemp -d /var/tmp/dani-dex-install.XXXXXX)
 trap 'rm -rf "$work"' EXIT
 manifest=$(fetch "$RELEASES/latest/download/$manifest")
 version=$(sed -n 's/^version: *//p' <<<"$manifest" | head -n 1)

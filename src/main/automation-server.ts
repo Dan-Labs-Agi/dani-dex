@@ -2,7 +2,7 @@ import { randomBytes, timingSafeEqual } from "node:crypto";
 import { chmod, mkdir, rm } from "node:fs/promises";
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import { join } from "node:path";
-import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
+import { INPUT_LIMITS } from "@dani-dex/contracts/input-limits";
 import {
   type AgentDefaults,
   type AgentModelOption,
@@ -16,12 +16,12 @@ import {
   type Routine,
   type RoutineRun,
   type UpdateAgentInput,
-} from "@openbot/contracts/ipc";
-import { type DynamicRecord, isDynamicRecord, isString } from "@openbot/contracts/runtime-values";
-import { ContextResetBusyError } from "@openbot/contracts/team-protocol/context-reset-v1";
-import { sourceText } from "@openbot/i18n/source";
-import { createOpenBotLogger, type LogValue, registerSecretValue, toLogValue } from "@openbot/logging";
-import { RoutineInputError } from "@openbot/team-client/routine-schedule";
+} from "@dani-dex/contracts/ipc";
+import { type DynamicRecord, isDynamicRecord, isString } from "@dani-dex/contracts/runtime-values";
+import { ContextResetBusyError } from "@dani-dex/contracts/team-protocol/context-reset-v1";
+import { sourceText } from "@dani-dex/i18n/source";
+import { createDaniDexLogger, type LogValue, registerSecretValue, toLogValue } from "@dani-dex/logging";
+import { RoutineInputError } from "@dani-dex/team-client/routine-schedule";
 import { Effect, Exit, Schema, Scope, Semaphore } from "effect";
 import type { AgentLifecycleFailed, AgentService } from "../backend/agent/agent-service";
 import {
@@ -43,7 +43,7 @@ import { listenLoopback } from "./listen-loopback";
 import { HttpError } from "./team-api/http-error";
 import { approvalDecision, promptAnswers } from "./team-api/request-helpers";
 
-const logger = createOpenBotLogger("automation");
+const logger = createDaniDexLogger("automation");
 
 const HOUR_MS = 60 * 60 * 1000;
 const BODY_LIMIT_BYTES = 32 * 1024;

@@ -1,14 +1,14 @@
-import type { OpenBotDesktopApi } from "@openbot/contracts/ipc";
+import type { DaniDexDesktopApi } from "@dani-dex/contracts/ipc";
 
 interface OnboardingPort {
-  getSetupState: OpenBotDesktopApi["getSetupState"];
-  saveSetup: OpenBotDesktopApi["saveSetup"];
-  onSetupState: OpenBotDesktopApi["onSetupState"];
-  servers: Pick<OpenBotDesktopApi["servers"], "previewInvite">;
-  openUrl: OpenBotDesktopApi["openUrl"];
-  getAnalyticsDefault: OpenBotDesktopApi["getAnalyticsDefault"];
+  getSetupState: DaniDexDesktopApi["getSetupState"];
+  saveSetup: DaniDexDesktopApi["saveSetup"];
+  onSetupState: DaniDexDesktopApi["onSetupState"];
+  servers: Pick<DaniDexDesktopApi["servers"], "previewInvite">;
+  openUrl: DaniDexDesktopApi["openUrl"];
+  getAnalyticsDefault: DaniDexDesktopApi["getAnalyticsDefault"];
 }
 
 export function onboardingPort(): OnboardingPort {
-  return window.openbot;
+  return window.daniDex;
 }

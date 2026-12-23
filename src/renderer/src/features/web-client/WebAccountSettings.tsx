@@ -1,7 +1,7 @@
-import { type AppAppearance, isAppAppearance } from "@openbot/contracts/app-appearance";
-import type { AppLanguage } from "@openbot/contracts/app-language";
-import type { AvatarColor, CentralAuthUser } from "@openbot/contracts/ipc";
-import type { AppTextKey } from "@openbot/i18n";
+import { type AppAppearance, isAppAppearance } from "@dani-dex/contracts/app-appearance";
+import type { AppLanguage } from "@dani-dex/contracts/app-language";
+import type { AvatarColor, CentralAuthUser } from "@dani-dex/contracts/ipc";
+import type { AppTextKey } from "@dani-dex/i18n";
 import {
   Button,
   CreditCard,
@@ -19,25 +19,25 @@ import {
   Tabs,
   toast,
   UserRound,
-} from "@openbot/ui";
-import { documentColorScheme } from "@openbot/ui/document-color-scheme";
-import { ReferralPanel } from "@openbot/ui/features/referral/ReferralPanel";
-import { createReferralStore, type ReferralCalls } from "@openbot/ui/features/referral/referral-store";
-import { AppearanceSelect } from "@openbot/ui/features/settings/AppearanceSelect";
-import { ACTION_SOUND_CHOICES, TASK_SOUND_CHOICES } from "@openbot/ui/features/settings/app-settings";
-import { ChatBackgroundSetting } from "@openbot/ui/features/settings/ChatBackgroundSetting";
-import { ChatBubbleStyleSelect } from "@openbot/ui/features/settings/ChatBubbleStyleSelect";
-import { OwnChatColorTrigger } from "@openbot/ui/features/settings/ChatColorSetting";
-import { LanguageSelect } from "@openbot/ui/features/settings/LanguageSelect";
-import { NotificationMatrix, NotificationScopeTitle } from "@openbot/ui/features/settings/NotificationMatrix";
-import { SendShortcutSelect } from "@openbot/ui/features/settings/SendShortcutSelect";
-import { SettingsDialogShell, type SettingsPagePlacement } from "@openbot/ui/features/settings/SettingsDialogShell";
-import { SettingsProfileTab } from "@openbot/ui/features/settings/SettingsProfileTab";
-import { SidebarChatOrderSelect } from "@openbot/ui/features/settings/SidebarChatOrderSelect";
-import { SoundChoiceSelect } from "@openbot/ui/features/settings/SoundChoiceSelect";
-import { createSettingsProfileStore } from "@openbot/ui/features/settings/stores/profile-store";
-import { TalkKeyRecorder } from "@openbot/ui/features/settings/TalkKeyRecorder";
-import { useText } from "@openbot/ui/text";
+} from "@dani-dex/ui";
+import { documentColorScheme } from "@dani-dex/ui/document-color-scheme";
+import { ReferralPanel } from "@dani-dex/ui/features/referral/ReferralPanel";
+import { createReferralStore, type ReferralCalls } from "@dani-dex/ui/features/referral/referral-store";
+import { AppearanceSelect } from "@dani-dex/ui/features/settings/AppearanceSelect";
+import { ACTION_SOUND_CHOICES, TASK_SOUND_CHOICES } from "@dani-dex/ui/features/settings/app-settings";
+import { ChatBackgroundSetting } from "@dani-dex/ui/features/settings/ChatBackgroundSetting";
+import { ChatBubbleStyleSelect } from "@dani-dex/ui/features/settings/ChatBubbleStyleSelect";
+import { OwnChatColorTrigger } from "@dani-dex/ui/features/settings/ChatColorSetting";
+import { LanguageSelect } from "@dani-dex/ui/features/settings/LanguageSelect";
+import { NotificationMatrix, NotificationScopeTitle } from "@dani-dex/ui/features/settings/NotificationMatrix";
+import { SendShortcutSelect } from "@dani-dex/ui/features/settings/SendShortcutSelect";
+import { SettingsDialogShell, type SettingsPagePlacement } from "@dani-dex/ui/features/settings/SettingsDialogShell";
+import { SettingsProfileTab } from "@dani-dex/ui/features/settings/SettingsProfileTab";
+import { SidebarChatOrderSelect } from "@dani-dex/ui/features/settings/SidebarChatOrderSelect";
+import { SoundChoiceSelect } from "@dani-dex/ui/features/settings/SoundChoiceSelect";
+import { createSettingsProfileStore } from "@dani-dex/ui/features/settings/stores/profile-store";
+import { TalkKeyRecorder } from "@dani-dex/ui/features/settings/TalkKeyRecorder";
+import { useText } from "@dani-dex/ui/text";
 import { createEffect, createSignal, onCleanup, Show } from "solid-js";
 import { readActionSoundChoice, setActionSoundChoice } from "../../action-sounds";
 import { setShowAgentSteps, useShowAgentSteps } from "../../agent-steps-preference";

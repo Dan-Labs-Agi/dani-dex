@@ -6,13 +6,13 @@ import {
   type CreditMediaJob,
   type CreditMediaModel,
   parseCreditMediaJobRequest,
-} from "@openbot/contracts/credit-media";
+} from "@dani-dex/contracts/credit-media";
 import { Effect, Result } from "effect";
 import { CreditMediaWorkflows } from "../../../src/backend/workflows/credit-media";
 import { CentralAuthOperationError } from "../../../src/main/account/central-auth-effects";
 import { createCreditMediaGateway } from "../../../src/main/credit-media-gateway";
 
-const OUT = resolve(import.meta.dirname, "../../../.openbot-build/credit-media-payer-switch-e2e");
+const OUT = resolve(import.meta.dirname, "../../../.dani-build/credit-media-payer-switch-e2e");
 const HOST_ID = "host-1";
 const SERVER = `server:${HOST_ID}`;
 const PERSONAL = "personal";

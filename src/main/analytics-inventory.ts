@@ -5,8 +5,8 @@ import {
   type McpServerConfig,
   RESERVED_MCP_SERVER_NAMES,
   type Routine,
-} from "@openbot/contracts/ipc";
-import { isDynamicRecord, isString } from "@openbot/contracts/runtime-values";
+} from "@dani-dex/contracts/ipc";
+import { isDynamicRecord, isString } from "@dani-dex/contracts/runtime-values";
 import { Effect } from "effect";
 import { isMissingFileError } from "../backend/files/file-errors";
 import type { AnalyticsInventoryDayStore } from "./analytics";

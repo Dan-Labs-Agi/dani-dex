@@ -3,11 +3,11 @@ import { mkdir, readdir, readFile, realpath, writeFile } from "node:fs/promises"
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
-import { createOpenBotLogger, toLogValue } from "@openbot/logging";
+import { createDaniDexLogger, toLogValue } from "@dani-dex/logging";
 import { Effect, Schema } from "effect";
 import { causeHelpers } from "../backend/effect-boundary";
 
-const logger = createOpenBotLogger("linux-desktop-entry");
+const logger = createDaniDexLogger("linux-desktop-entry");
 
 const DESKTOP_FILE_NAME = "openbot.desktop";
 const ICON_FILE_NAME = "openbot.png";

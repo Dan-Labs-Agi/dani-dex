@@ -6,10 +6,10 @@ import { runCauseEffect } from "../../../src/backend/effect-boundary";
 import { runInLoginShell } from "../../../src/backend/process/cli";
 import { ClaudeAgentClient } from "../../../src/backend/providers/claude/claude-client";
 
-const OUT = resolve(import.meta.dirname, "../../../.openbot-build/claude-session-login-path-e2e");
+const OUT = resolve(import.meta.dirname, "../../../.dani-build/claude-session-login-path-e2e");
 const report: { passed: boolean; sessionPath?: string; error?: string } = { passed: false };
 
-const root = await mkdtemp(join(tmpdir(), "openbot-claude-login-path-e2e-"));
+const root = await mkdtemp(join(tmpdir(), "dani-dex-claude-login-path-e2e-"));
 let client: ClaudeAgentClient | null = null;
 let passed = false;
 

@@ -1,10 +1,10 @@
-import type { AddedAgent, McpSignInState, ServerSummary } from "@openbot/contracts/ipc";
-import type { MarketplaceListingLink } from "@openbot/contracts/marketplace-links";
-import type { InstallTeamBlueprintResult } from "@openbot/contracts/team-blueprint";
-import { AGENT_PERSONAS_CAPABILITY } from "@openbot/contracts/team-protocol/agent-personas-v1";
-import { MAC_APPS_LIMIT_CAPABILITY } from "@openbot/contracts/team-protocol/mac-apps-limit-v1";
-import type { BrowserViewRuntime } from "@openbot/ui/features/browser/BrowserLiveView";
-import type { MarketplaceAppsBlock } from "@openbot/ui/features/marketplace/marketplace-model";
+import type { AddedAgent, McpSignInState, ServerSummary } from "@dani-dex/contracts/ipc";
+import type { MarketplaceListingLink } from "@dani-dex/contracts/marketplace-links";
+import type { InstallTeamBlueprintResult } from "@dani-dex/contracts/team-blueprint";
+import { AGENT_PERSONAS_CAPABILITY } from "@dani-dex/contracts/team-protocol/agent-personas-v1";
+import { MAC_APPS_LIMIT_CAPABILITY } from "@dani-dex/contracts/team-protocol/mac-apps-limit-v1";
+import type { BrowserViewRuntime } from "@dani-dex/ui/features/browser/BrowserLiveView";
+import type { MarketplaceAppsBlock } from "@dani-dex/ui/features/marketplace/marketplace-model";
 import type { ComponentProps } from "@solidjs/web";
 import { createEffect, createMemo, createSignal, Loading, omit, Show } from "solid-js";
 import type { AgentTemplateInstallCalls } from "./features/agent-templates/agent-templates-port";

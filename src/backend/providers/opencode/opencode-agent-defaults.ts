@@ -1,11 +1,11 @@
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
-import { createOpenBotLogger, toLogValue } from "@openbot/logging";
+import { createDaniDexLogger, toLogValue } from "@dani-dex/logging";
 import { Option, Schema } from "effect";
 import { openCodeDatabasePath, readOpenCodeDatabase } from "./opencode-usage";
 
-const logger = createOpenBotLogger("opencode-agent-defaults");
+const logger = createDaniDexLogger("opencode-agent-defaults");
 
 type OpenCodeAction = "allow" | "ask" | "deny";
 

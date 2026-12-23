@@ -1,9 +1,9 @@
-import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
+import { INPUT_LIMITS } from "@dani-dex/contracts/input-limits";
 import {
   WORKSPACE_DIRECTORY_CAPABILITY,
   WORKSPACE_DIRECTORY_ROUTES,
-} from "@openbot/contracts/team-protocol/workspace-directory-v1";
-import { sourceText } from "@openbot/i18n/source";
+} from "@dani-dex/contracts/team-protocol/workspace-directory-v1";
+import { sourceText } from "@dani-dex/i18n/source";
 import { runCauseEffect } from "../../../backend/effect-boundary";
 import { WorkspacePathRefused } from "../../../backend/skills/workspace-paths";
 import type { TeamApiAgents } from "../dependencies";

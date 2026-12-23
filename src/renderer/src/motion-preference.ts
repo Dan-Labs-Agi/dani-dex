@@ -1,4 +1,4 @@
-import { NO_BLUR_ATTRIBUTE, STILL_FACES_ATTRIBUTE } from "@openbot/ui/document-rendering";
+import { NO_BLUR_ATTRIBUTE, STILL_FACES_ATTRIBUTE } from "@dani-dex/ui/document-rendering";
 import { createSignal } from "solid-js";
 
 type MotionEffect = "backgroundBlur" | "movingFaces";

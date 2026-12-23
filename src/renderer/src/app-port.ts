@@ -1,45 +1,45 @@
-import type { OpenBotDesktopApi } from "@openbot/contracts/ipc";
+import type { DaniDexDesktopApi } from "@dani-dex/contracts/ipc";
 import type { CompanySignInCalls } from "./features/servers/ServerCompanySignInSection";
 
 interface AppPort {
-  getAppInfo: OpenBotDesktopApi["getAppInfo"];
-  getAppAppearancePreference: OpenBotDesktopApi["getAppAppearancePreference"];
-  getAppInterfaceSizePreference: OpenBotDesktopApi["getAppInterfaceSizePreference"];
-  listRouterSkills: OpenBotDesktopApi["listRouterSkills"];
-  previewSkillRoute: OpenBotDesktopApi["previewSkillRoute"];
-  teachStart: OpenBotDesktopApi["teachStart"];
-  teachAppendStep: OpenBotDesktopApi["teachAppendStep"];
-  teachStop: OpenBotDesktopApi["teachStop"];
-  teachGet: OpenBotDesktopApi["teachGet"];
-  teachList: OpenBotDesktopApi["teachList"];
-  teachDelete: OpenBotDesktopApi["teachDelete"];
-  teachCaptureStart: OpenBotDesktopApi["teachCaptureStart"];
-  teachCaptureStop: OpenBotDesktopApi["teachCaptureStop"];
-  teachCaptureStatus: OpenBotDesktopApi["teachCaptureStatus"];
-  teachDraftSkill: OpenBotDesktopApi["teachDraftSkill"];
-  getLaunchCatalog: OpenBotDesktopApi["getLaunchCatalog"];
-  installLaunchCatalog: OpenBotDesktopApi["installLaunchCatalog"];
-  getAppLanguagePreference: OpenBotDesktopApi["getAppLanguagePreference"];
-  getAppLogoColorPreference: OpenBotDesktopApi["getAppLogoColorPreference"];
-  listInstalledFonts: OpenBotDesktopApi["listInstalledFonts"];
-  onAppAppearancePreference: OpenBotDesktopApi["onAppAppearancePreference"];
-  onAppInterfaceSizePreference: OpenBotDesktopApi["onAppInterfaceSizePreference"];
-  onAppLanguagePreference: OpenBotDesktopApi["onAppLanguagePreference"];
-  onAppLogoColorPreference: OpenBotDesktopApi["onAppLogoColorPreference"];
-  openExternal: OpenBotDesktopApi["openExternal"];
-  getSentMessageStats: OpenBotDesktopApi["getSentMessageStats"];
-  reportRendererTiming: OpenBotDesktopApi["reportRendererTiming"];
-  openUrl: OpenBotDesktopApi["openUrl"];
-  openChatWindow: OpenBotDesktopApi["openChatWindow"];
-  getChatWindows: OpenBotDesktopApi["getChatWindows"];
-  onChatWindows: OpenBotDesktopApi["onChatWindows"];
-  onQuitShortcutHint: OpenBotDesktopApi["onQuitShortcutHint"];
-  setAppAppearancePreference: OpenBotDesktopApi["setAppAppearancePreference"];
-  setAppInterfaceSizePreference: OpenBotDesktopApi["setAppInterfaceSizePreference"];
-  setAppLanguagePreference: OpenBotDesktopApi["setAppLanguagePreference"];
-  setAppLogoColorPreference: OpenBotDesktopApi["setAppLogoColorPreference"];
+  getAppInfo: DaniDexDesktopApi["getAppInfo"];
+  getAppAppearancePreference: DaniDexDesktopApi["getAppAppearancePreference"];
+  getAppInterfaceSizePreference: DaniDexDesktopApi["getAppInterfaceSizePreference"];
+  listRouterSkills: DaniDexDesktopApi["listRouterSkills"];
+  previewSkillRoute: DaniDexDesktopApi["previewSkillRoute"];
+  teachStart: DaniDexDesktopApi["teachStart"];
+  teachAppendStep: DaniDexDesktopApi["teachAppendStep"];
+  teachStop: DaniDexDesktopApi["teachStop"];
+  teachGet: DaniDexDesktopApi["teachGet"];
+  teachList: DaniDexDesktopApi["teachList"];
+  teachDelete: DaniDexDesktopApi["teachDelete"];
+  teachCaptureStart: DaniDexDesktopApi["teachCaptureStart"];
+  teachCaptureStop: DaniDexDesktopApi["teachCaptureStop"];
+  teachCaptureStatus: DaniDexDesktopApi["teachCaptureStatus"];
+  teachDraftSkill: DaniDexDesktopApi["teachDraftSkill"];
+  getLaunchCatalog: DaniDexDesktopApi["getLaunchCatalog"];
+  installLaunchCatalog: DaniDexDesktopApi["installLaunchCatalog"];
+  getAppLanguagePreference: DaniDexDesktopApi["getAppLanguagePreference"];
+  getAppLogoColorPreference: DaniDexDesktopApi["getAppLogoColorPreference"];
+  listInstalledFonts: DaniDexDesktopApi["listInstalledFonts"];
+  onAppAppearancePreference: DaniDexDesktopApi["onAppAppearancePreference"];
+  onAppInterfaceSizePreference: DaniDexDesktopApi["onAppInterfaceSizePreference"];
+  onAppLanguagePreference: DaniDexDesktopApi["onAppLanguagePreference"];
+  onAppLogoColorPreference: DaniDexDesktopApi["onAppLogoColorPreference"];
+  openExternal: DaniDexDesktopApi["openExternal"];
+  getSentMessageStats: DaniDexDesktopApi["getSentMessageStats"];
+  reportRendererTiming: DaniDexDesktopApi["reportRendererTiming"];
+  openUrl: DaniDexDesktopApi["openUrl"];
+  openChatWindow: DaniDexDesktopApi["openChatWindow"];
+  getChatWindows: DaniDexDesktopApi["getChatWindows"];
+  onChatWindows: DaniDexDesktopApi["onChatWindows"];
+  onQuitShortcutHint: DaniDexDesktopApi["onQuitShortcutHint"];
+  setAppAppearancePreference: DaniDexDesktopApi["setAppAppearancePreference"];
+  setAppInterfaceSizePreference: DaniDexDesktopApi["setAppInterfaceSizePreference"];
+  setAppLanguagePreference: DaniDexDesktopApi["setAppLanguagePreference"];
+  setAppLogoColorPreference: DaniDexDesktopApi["setAppLogoColorPreference"];
   agent: Pick<
-    OpenBotDesktopApi["agent"],
+    DaniDexDesktopApi["agent"],
     | "readConversationPage"
     | "searchConversationMessages"
     | "searchConversationFiles"
@@ -47,30 +47,30 @@ interface AppPort {
     | "listAgents"
     | "onScopedEvent"
   >;
-  agentTemplates: Pick<OpenBotDesktopApi["agentTemplates"], "onOpenLink" | "takePendingLink">;
-  acpRegistry: OpenBotDesktopApi["acpRegistry"];
-  hostedSites: OpenBotDesktopApi["hostedSites"];
-  billing: OpenBotDesktopApi["billing"];
-  credits: OpenBotDesktopApi["credits"];
-  referral: OpenBotDesktopApi["referral"];
-  license: OpenBotDesktopApi["license"];
+  agentTemplates: Pick<DaniDexDesktopApi["agentTemplates"], "onOpenLink" | "takePendingLink">;
+  acpRegistry: DaniDexDesktopApi["acpRegistry"];
+  hostedSites: DaniDexDesktopApi["hostedSites"];
+  billing: DaniDexDesktopApi["billing"];
+  credits: DaniDexDesktopApi["credits"];
+  referral: DaniDexDesktopApi["referral"];
+  license: DaniDexDesktopApi["license"];
   auth: CompanySignInCalls &
     Pick<
-      OpenBotDesktopApi["auth"],
+      DaniDexDesktopApi["auth"],
       "listOwnerTransfers" | "acceptOwnerTransfer" | "declineOwnerTransfer" | "onOwnerTransfersChanged"
     >;
-  hostedServers: OpenBotDesktopApi["hostedServers"];
-  routineFeed: OpenBotDesktopApi["routineFeed"];
-  events: OpenBotDesktopApi["events"];
-  plugins: Pick<OpenBotDesktopApi["plugins"], "onOpenListing" | "takePendingListing">;
-  marketplace: Pick<OpenBotDesktopApi["marketplace"], "onOpenListing" | "takePendingListing">;
-  teamBlueprints: OpenBotDesktopApi["teamBlueprints"];
+  hostedServers: DaniDexDesktopApi["hostedServers"];
+  routineFeed: DaniDexDesktopApi["routineFeed"];
+  events: DaniDexDesktopApi["events"];
+  plugins: Pick<DaniDexDesktopApi["plugins"], "onOpenListing" | "takePendingListing">;
+  marketplace: Pick<DaniDexDesktopApi["marketplace"], "onOpenListing" | "takePendingListing">;
+  teamBlueprints: DaniDexDesktopApi["teamBlueprints"];
   servers: Pick<
-    OpenBotDesktopApi["servers"],
+    DaniDexDesktopApi["servers"],
     "onInvite" | "takePendingInvite" | "getOwnerTransfer" | "startOwnerTransfer" | "cancelOwnerTransfer"
   >;
 }
 
 export function appPort(): AppPort {
-  return window.openbot;
+  return window.daniDex;
 }

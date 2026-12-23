@@ -5,8 +5,8 @@ import {
   formatCreditCode,
   isCreditCode,
   normalizeCreditCode,
-} from "@openbot/contracts/credits";
-import { Button, Confetti, Dialog, IconButton, Input, X } from "@openbot/ui";
+} from "@dani-dex/contracts/credits";
+import { Button, Confetti, Dialog, IconButton, Input, X } from "@dani-dex/ui";
 import { type JSX, Portal } from "@solidjs/web";
 import { createSignal, createStore, For, onSettled, Show, untrack } from "solid-js";
 import { RollingPrice } from "../../rolling-price";

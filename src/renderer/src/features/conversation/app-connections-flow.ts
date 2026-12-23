@@ -1,5 +1,5 @@
-import type { ComposioStatus } from "@openbot/contracts/composio-apps";
-import type { AppConnectionState } from "@openbot/ui/features/conversation/AppConnectionsCard";
+import type { ComposioStatus } from "@dani-dex/contracts/composio-apps";
+import type { AppConnectionState } from "@dani-dex/ui/features/conversation/AppConnectionsCard";
 import { createStore } from "solid-js";
 import { skillsPort } from "../../skills-port";
 

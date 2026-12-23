@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { mkdir, writeFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { dirname, join } from "node:path";
-import { redactText } from "@openbot/logging";
+import { redactText } from "@dani-dex/logging";
 import { Effect, Fiber } from "effect";
 import { app, BrowserWindow, webContents } from "electron";
 import { z } from "zod";
@@ -87,7 +87,7 @@ async function main(): Promise<void> {
     const host = browser;
     let turnId = "fixture-turn";
     const params = (tool: string, args: DynamicToolCallParams["arguments"]): DynamicToolCallParams => ({
-      namespace: "openbot_browser",
+      namespace: "dani_browser",
       tool,
       arguments: args,
       ownerAgentId: "fixture-agent",

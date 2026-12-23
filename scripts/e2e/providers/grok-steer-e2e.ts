@@ -8,7 +8,7 @@ import type { AgentClient } from "../../../src/backend/providers/agent-client";
 import { NO_PROVIDER_CREDENTIALS, requireProviderDriver } from "../../../src/backend/providers/provider-drivers";
 import { installFakeAgent, readJsonl, startThread, stopClients } from "../../provider-fakes/host";
 
-const OUT = resolve(import.meta.dirname, "../../../.openbot-build/grok-steer-e2e");
+const OUT = resolve(import.meta.dirname, "../../../.dani-build/grok-steer-e2e");
 const TURN_TIMEOUT_MS = 20_000;
 const PNG = Buffer.from(
   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=",
@@ -33,7 +33,7 @@ interface Report {
   failure?: string;
 }
 
-const root = await mkdtemp(join(tmpdir(), "openbot-grok-steer-e2e-"));
+const root = await mkdtemp(join(tmpdir(), "dani-dex-grok-steer-e2e-"));
 const report: Report = { passed: false };
 const clients: AgentClient[] = [];
 

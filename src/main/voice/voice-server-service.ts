@@ -13,8 +13,8 @@ import {
   type VoiceServerRoutes,
   type VoiceServerSettings,
   type VoiceTranscriptionResult,
-} from "@openbot/contracts/ipc";
-import { isDynamicRecord, isString } from "@openbot/contracts/runtime-values";
+} from "@dani-dex/contracts/ipc";
+import { isDynamicRecord, isString } from "@dani-dex/contracts/runtime-values";
 import {
   decodeVoiceServerWav,
   OPENAI_VOICES,
@@ -23,16 +23,16 @@ import {
   voiceServerHost,
   voiceServerModelLists,
   voiceServerVoiceNames,
-} from "@openbot/contracts/voice-server";
-import { sourceText } from "@openbot/i18n/source";
-import { createOpenBotLogger, registerSecretValue } from "@openbot/logging";
+} from "@dani-dex/contracts/voice-server";
+import { sourceText } from "@dani-dex/i18n/source";
+import { createDaniDexLogger, registerSecretValue } from "@dani-dex/logging";
 import { Effect, Schema } from "effect";
 import { readLimitedBody } from "../../backend/lib/limited-body";
 import { PreferenceStore } from "../preference-file";
 import type { VoiceApiKeyStore } from "./voice-api-key-store";
 import { VoiceOperationError } from "./voice-model-service";
 
-const logger = createOpenBotLogger("voice-server-service");
+const logger = createDaniDexLogger("voice-server-service");
 
 const PROBE_TIMEOUT_MS = 8_000;
 const TRANSCRIPTION_TIMEOUT_MS = 120_000;

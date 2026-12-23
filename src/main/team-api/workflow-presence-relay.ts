@@ -4,7 +4,7 @@ import {
   type WorkflowSpot,
   type WorkflowSpotEvent,
   type WorkflowSpotInput,
-} from "@openbot/contracts/team-protocol/workflow-presence-v1";
+} from "@dani-dex/contracts/team-protocol/workflow-presence-v1";
 
 const RELAY_INTERVAL_MS = 40;
 

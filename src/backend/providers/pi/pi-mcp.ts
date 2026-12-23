@@ -1,13 +1,13 @@
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { COMPUTER_USE_MCP_SERVER_NAME } from "@openbot/contracts/ipc";
+import { COMPUTER_USE_MCP_SERVER_NAME } from "@dani-dex/contracts/ipc";
 import { Effect } from "effect";
+import { DANI_DEX_DYNAMIC_TOOLS } from "../../dani-dex-tools";
 import type { LocalMcpSession } from "../../mcp/local-mcp-bridge";
 import type { ClaudeMcpServer } from "../../mcp/mcp-provider-shapes";
 import { isInheritedProfileValue } from "../../mcp/mcp-redaction";
 import { type StdioMcpRelay, startStdioMcpRelay } from "../../mcp/mcp-stdio-relay";
-import { OPENBOT_DYNAMIC_TOOLS } from "../../openbot-tools";
 import { providerCall } from "../provider-client-effects";
 import { COMPUTER_USE_GUIDE_URI, piMcpServerName } from "./pi-mcp-names";
 
@@ -45,7 +45,7 @@ const EXTENSION = String.raw`export default function (pi) {
 }
 `;
 
-const PI_SEARCH_ONLY_OPENBOT_TOOLS = [
+const PI_SEARCH_ONLY_DANI_DEX_TOOLS = [
   "request_api_key",
   "suggest_marketplace_app",
   "connect_apps",
@@ -53,7 +53,7 @@ const PI_SEARCH_ONLY_OPENBOT_TOOLS = [
 ] as const;
 
 function piToolSearchNote(): string {
-  const openbot = `mcp__${piMcpServerName("local", OPENBOT_DYNAMIC_TOOLS.name)}`;
+  const openbot = `mcp__${piMcpServerName("local", DANI_DEX_DYNAMIC_TOOLS.name)}`;
   return `This search loads only the tools of the servers in <mcp_servers>. It never finds dani-dex or browser tools: find them with ${openbot}__tool_search, and run them with ${openbot}__tool_call.`;
 }
 
@@ -106,7 +106,7 @@ export const createPiMcpExtension = Effect.fn("PiMcp.createExtension")(function*
 ) {
   const root = directory ?? tmpdir();
   yield* providerCall(() => mkdir(root, { recursive: true, mode: 0o700 }));
-  const folder = yield* providerCall(() => mkdtemp(join(root, "openbot-pi-")));
+  const folder = yield* providerCall(() => mkdtemp(join(root, "dani-dex-pi-")));
   const path = join(folder, "mcp.mjs");
   const environment: Record<string, string> = {};
   const secrets: string[] = [];
@@ -160,8 +160,8 @@ export const createPiMcpExtension = Effect.fn("PiMcp.createExtension")(function*
       url: server.url,
       headers: values(Object.fromEntries(server.headers.map(({ name, value }) => [name, value]))),
       exposure: "direct",
-      ...(server.name === OPENBOT_DYNAMIC_TOOLS.name
-        ? { toolExposure: Object.fromEntries(PI_SEARCH_ONLY_OPENBOT_TOOLS.map((tool) => [tool, "hidden"])) }
+      ...(server.name === DANI_DEX_DYNAMIC_TOOLS.name
+        ? { toolExposure: Object.fromEntries(PI_SEARCH_ONLY_DANI_DEX_TOOLS.map((tool) => [tool, "hidden"])) }
         : {}),
     },
   }));

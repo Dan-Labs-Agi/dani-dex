@@ -17,7 +17,7 @@ export const NEWS_COLLECTION: ContentCollection<"news"> = {
   feedTitle: "dani-dex news",
   backLabel: "All news",
   moreTitle: "More from dani-dex",
-  imageEyebrow: "OPENBOT · NEWS",
+  imageEyebrow: "DANI DEX · NEWS",
   articles: publishedFirst([
     {
       slug: "introducing-openbot",

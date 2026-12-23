@@ -1,6 +1,6 @@
-import type { AppTextKey, AppTranslate, TranslatedLocale } from "@openbot/i18n";
-import { localeDirection } from "@openbot/i18n";
-import { createOpenBotLogger, toLogValue } from "@openbot/logging";
+import type { AppTextKey, AppTranslate, TranslatedLocale } from "@dani-dex/i18n";
+import { localeDirection } from "@dani-dex/i18n";
+import { createDaniDexLogger, toLogValue } from "@dani-dex/logging";
 import { app, BrowserWindow, dialog, nativeTheme, session, shell } from "electron";
 import { runCauseEffect } from "../../backend/effect-boundary";
 import { DOWNLOAD_URL, RELEASES_URL } from "../download-url";
@@ -8,7 +8,7 @@ import { exportStartDiagnostics } from "../maintenance-service";
 import type { StartAttemptsSummary } from "../start-attempts";
 import { recoveryPlushSvg } from "../start-recovery-plush";
 
-const logger = createOpenBotLogger("start-recovery");
+const logger = createDaniDexLogger("start-recovery");
 const ACTION_ORIGIN = "https://openbot.invalid";
 const ACTIONS = [
   "retry",
@@ -27,7 +27,7 @@ const ACTION_LABELS: Record<RecoveryAction, AppTextKey> = {
   "open-data-folder": "startup.recoveryOpenDataFolder",
   quit: "startup.recoveryQuit",
 };
-const PARTITION = "openbot-start-recovery";
+const PARTITION = "dani-dex-start-recovery";
 const WINDOW_SHOW_TIMEOUT_MS = 15_000;
 const REPLACED_LOAD_ERROR = -3;
 

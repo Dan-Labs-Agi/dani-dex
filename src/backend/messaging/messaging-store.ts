@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
-import { MESSAGING_PLATFORMS, type MessagingPlatform } from "@openbot/contracts/ipc";
-import { type DynamicRecord, isOneOf } from "@openbot/contracts/runtime-values";
+import { MESSAGING_PLATFORMS, type MessagingPlatform } from "@dani-dex/contracts/ipc";
+import { type DynamicRecord, isOneOf } from "@dani-dex/contracts/runtime-values";
+import type { DaniDexDatabase } from "../dani-dex-database";
 import { deleteAggregateHistory, deleteThreadAttachments } from "../database/database-core";
 import {
   databaseRow,
@@ -11,7 +12,6 @@ import {
 } from "../database/database-rows";
 import { withTransaction } from "../database/sqlite-transaction";
 import { cachedStatement } from "../database/statement-cache";
-import type { OpenBotDatabase } from "../openbot-database";
 
 export interface MessagingConnectionRecord {
   connectionId: string;
@@ -78,9 +78,9 @@ export interface MessagingLinkInput {
 const LINK_LIST_LIMIT = 200;
 
 export class MessagingStore {
-  readonly #database: OpenBotDatabase;
+  readonly #database: DaniDexDatabase;
 
-  constructor(database: OpenBotDatabase) {
+  constructor(database: DaniDexDatabase) {
     this.#database = database;
   }
 

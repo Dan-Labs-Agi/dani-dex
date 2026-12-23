@@ -1,5 +1,9 @@
-import type { CustomProviderSummary, SaveCustomProviderInput, UpdateCustomProviderInput } from "@openbot/contracts/ipc";
-import { migratedFreeRouteModelId } from "@openbot/contracts/ipc";
+import type {
+  CustomProviderSummary,
+  SaveCustomProviderInput,
+  UpdateCustomProviderInput,
+} from "@dani-dex/contracts/ipc";
+import { migratedFreeRouteModelId } from "@dani-dex/contracts/ipc";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 import { freeRouteEndpoint, freeRouteHeaders, freeRouteUrl, seedFreeRouteEndpoint } from "./free-route-endpoint";

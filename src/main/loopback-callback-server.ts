@@ -1,12 +1,12 @@
 import { createServer, type IncomingMessage, type Server } from "node:http";
 import type { Socket } from "node:net";
-import type { AppTextKey } from "@openbot/i18n";
-import { createOpenBotLogger } from "@openbot/logging";
+import type { AppTextKey } from "@dani-dex/i18n";
+import { createDaniDexLogger } from "@dani-dex/logging";
 import { callbackPage } from "./account/callback-page";
 import type { LanguageService } from "./language-service";
 import { listenLoopback, listenLoopbackExact } from "./listen-loopback";
 
-const logger = createOpenBotLogger("loopback-callback-server");
+const logger = createDaniDexLogger("loopback-callback-server");
 
 const LOOPBACK_HOSTS = new Set(["127.0.0.1", "localhost"]);
 

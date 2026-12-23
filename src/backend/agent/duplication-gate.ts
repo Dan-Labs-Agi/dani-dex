@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
-import type { AgentEvent, AgentSummary, SidebarLayoutSnapshot } from "@openbot/contracts/ipc";
-import { sourceText } from "@openbot/i18n/source";
+import type { AgentEvent, AgentSummary, SidebarLayoutSnapshot } from "@dani-dex/contracts/ipc";
+import { sourceText } from "@dani-dex/i18n/source";
 import { Deferred, Effect, Result, Schema } from "effect";
 import { causeHelpers } from "../effect-boundary";
 import { type AgentStore, duplicationProfileSignature } from "../stores/agent-store";

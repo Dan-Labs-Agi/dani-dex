@@ -1,4 +1,4 @@
-import { sourceText } from "@openbot/i18n/source";
+import { sourceText } from "@dani-dex/i18n/source";
 import { createFileRoute } from "@tanstack/solid-router";
 import { Effect } from "effect";
 import { readCreditMediaSubmission } from "../../../../server/credit-media-service";

@@ -1,6 +1,6 @@
-import type { TeamBlueprint } from "@openbot/contracts/team-blueprint";
-import { Button, Heading, Input, Text } from "@openbot/ui";
-import { useText } from "@openbot/ui/text";
+import type { TeamBlueprint } from "@dani-dex/contracts/team-blueprint";
+import { Button, Heading, Input, Text } from "@dani-dex/ui";
+import { useText } from "@dani-dex/ui/text";
 import { createStore, For, Show } from "solid-js";
 import type { MarketplaceScope } from "./marketplace-view";
 

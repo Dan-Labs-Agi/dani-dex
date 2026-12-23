@@ -2,20 +2,20 @@ import type { FooterColumnId, FooterTextId } from "./site-text";
 
 export const EXTERNAL_LINK_REL = "noopener noreferrer";
 
-export const OPENBOT_DOWNLOAD_LINKS = {
+export const DANI_DEX_DOWNLOAD_LINKS = {
   macos: "/download/macos/latest",
   windows: "/download/windows/latest",
   linux: "/download/linux/latest",
 } as const;
 
-export const OPENBOT_ALTERNATE_DOWNLOAD_LINKS = {
+export const DANI_DEX_ALTERNATE_DOWNLOAD_LINKS = {
   macos: "/download/macos/latest?arch=x64",
   linux: "/download/linux/latest?arch=arm64",
 } as const;
 
-export const OPENBOT_ANDROID_APK_LINK = "/download/android/latest";
+export const DANI_DEX_ANDROID_APK_LINK = "/download/android/latest";
 
-export const OPENBOT_DOWNLOAD_PAGE_LINKS = {
+export const DANI_DEX_DOWNLOAD_PAGE_LINKS = {
   hub: "/download",
   macos: "/download/macos",
   windows: "/download/windows",
@@ -24,7 +24,7 @@ export const OPENBOT_DOWNLOAD_PAGE_LINKS = {
   android: "/download/android",
 } as const;
 
-export const OPENBOT_LINKS = {
+export const DANI_DEX_LINKS = {
   contact: "/contact",
   x: "https://x.com/dan2agi",
   linkedin: "https://www.linkedin.com/company/dan-lab",
@@ -102,8 +102,8 @@ export const FOOTER_COLUMNS: readonly FooterColumn[] = [
       { label: { text: "pricing" }, external: false, to: "/pricing" },
       { label: { text: "contact" }, external: false, to: "/contact" },
       { label: { text: "brand" }, external: false, to: "/brand" },
-      { label: { text: "sourceCode" }, external: true, href: OPENBOT_LINKS.repository },
-      { label: { text: "license" }, external: true, href: OPENBOT_LINKS.license },
+      { label: { text: "sourceCode" }, external: true, href: DANI_DEX_LINKS.repository },
+      { label: { text: "license" }, external: true, href: DANI_DEX_LINKS.license },
       { label: { text: "privacy" }, external: false, to: "/privacy-policy" },
       { label: { text: "terms" }, external: false, to: "/terms" },
       { label: { text: "commercialLicense" }, external: false, to: "/commercial-license" },
@@ -114,14 +114,14 @@ export const FOOTER_COLUMNS: readonly FooterColumn[] = [
   {
     id: "resources",
     links: [
-      { label: { text: "documentation" }, external: true, href: OPENBOT_LINKS.documentation },
-      { label: { text: "troubleshooting" }, external: true, href: OPENBOT_LINKS.troubleshooting },
-      { label: { text: "status" }, external: true, href: OPENBOT_LINKS.status },
-      { label: { text: "selfHosted" }, external: true, href: OPENBOT_LINKS.selfHostedServer },
-      { label: { text: "architecture" }, external: true, href: OPENBOT_LINKS.architecture },
-      { label: { text: "contributing" }, external: true, href: OPENBOT_LINKS.contributing },
-      { label: "Codex", external: true, href: OPENBOT_LINKS.codex },
-      { label: "Claude Code", external: true, href: OPENBOT_LINKS.claude },
+      { label: { text: "documentation" }, external: true, href: DANI_DEX_LINKS.documentation },
+      { label: { text: "troubleshooting" }, external: true, href: DANI_DEX_LINKS.troubleshooting },
+      { label: { text: "status" }, external: true, href: DANI_DEX_LINKS.status },
+      { label: { text: "selfHosted" }, external: true, href: DANI_DEX_LINKS.selfHostedServer },
+      { label: { text: "architecture" }, external: true, href: DANI_DEX_LINKS.architecture },
+      { label: { text: "contributing" }, external: true, href: DANI_DEX_LINKS.contributing },
+      { label: "Codex", external: true, href: DANI_DEX_LINKS.codex },
+      { label: "Claude Code", external: true, href: DANI_DEX_LINKS.claude },
     ],
   },
   {

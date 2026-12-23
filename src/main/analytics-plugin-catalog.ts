@@ -1,8 +1,8 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { isReservedMcpServerName, type McpServerConfig } from "@openbot/contracts/ipc";
-import type { CatalogPlugin } from "@openbot/contracts/plugin-catalog";
-import { isDynamicRecord, isString } from "@openbot/contracts/runtime-values";
+import { isReservedMcpServerName, type McpServerConfig } from "@dani-dex/contracts/ipc";
+import type { CatalogPlugin } from "@dani-dex/contracts/plugin-catalog";
+import { isDynamicRecord, isString } from "@dani-dex/contracts/runtime-values";
 import { Effect } from "effect";
 import { analyticsIO, analyticsSync } from "./analytics-effects";
 

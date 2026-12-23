@@ -9,7 +9,7 @@ export const messages = {
   "remoteDesktop.workspaceLabel": "Bediening op afstand",
   "remoteDesktop.displayLabel": "Extern scherm",
   "remoteDesktop.selectDisplay": "Scherm kiezen",
-  "remoteDesktop.backToOpenBot": "Terug naar Dani Dex",
+  "remoteDesktop.backToDaniDex": "Terug naar Dani Dex",
   "remoteDesktop.disconnect": "Verbreken",
   "remoteDesktop.viewerTitle": "Extern Sunshine-bureaublad",
   "remoteDesktop.viewerLoadFailed": "Kan de Moonlight-viewer niet laden.",

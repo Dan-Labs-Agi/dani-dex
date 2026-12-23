@@ -1,6 +1,6 @@
 // @vitest-environment node
 
-import { CLOUD_VOICE_CATALOG, DEFAULT_CLOUD_VOICE, normalizeCloudVoice } from "@openbot/contracts/voice-providers";
+import { CLOUD_VOICE_CATALOG, DEFAULT_CLOUD_VOICE, normalizeCloudVoice } from "@dani-dex/contracts/voice-providers";
 import { describe, expect, it } from "vitest";
 import { gradiumLocales, gradiumVoicesFor } from "./gradium-voice-lists";
 import { GRADIUM_VOICES } from "./gradium-voices";

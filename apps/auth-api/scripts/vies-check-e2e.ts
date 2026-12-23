@@ -7,7 +7,7 @@ import { setCustomerBillingDetails } from "../src/server/billing-tax";
 import { StripeClient } from "../src/server/stripe-client";
 import { ViesClient, type ViesTiming } from "../src/server/vies-client";
 
-const OUT = resolve(import.meta.dirname, "../../../.openbot-build/vies-check-e2e.json");
+const OUT = resolve(import.meta.dirname, "../../../.dani-build/vies-check-e2e.json");
 const TIMING: ViesTiming = { deadlineMs: 1_500, attemptTimeoutMs: 400, minAttemptMs: 100, retryDelayMs: 50 };
 const VAT_ID = "DE123456789";
 const REQUESTER = "PL1234567890";

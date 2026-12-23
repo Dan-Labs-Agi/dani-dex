@@ -1,12 +1,12 @@
-import type { PasswordManagerId, PasswordManagerStatus } from "@openbot/contracts/ipc";
-import { runTeamEffect } from "@openbot/team-client";
+import type { PasswordManagerId, PasswordManagerStatus } from "@dani-dex/contracts/ipc";
+import { runTeamEffect } from "@dani-dex/team-client";
 import {
   connectPasswordManager,
   listPasswordManagers,
   passwordManagerRequest,
   type TeamAdminRequestError,
-} from "@openbot/team-client/team-admin-requests";
-import type { TeamApiRequest } from "@openbot/team-client/team-api-requests";
+} from "@dani-dex/team-client/team-admin-requests";
+import type { TeamApiRequest } from "@dani-dex/team-client/team-api-requests";
 import { Effect } from "effect";
 import { type PasswordManagerPort, polledPasswordManagerPort } from "../connectors/password-manager-port";
 

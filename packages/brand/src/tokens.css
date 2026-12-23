@@ -1,80 +1,80 @@
 :root {
-  --openbot-provider-current: currentcolor;
+  --dani-provider-current: currentcolor;
 
-  --openbot-promo-top: #078bd5;
-  --openbot-promo-bottom: #0670ae;
-  --openbot-promo-accent: #d7ff67;
-  --openbot-promo-accent-hover: #c6f04f;
-  --openbot-promo-on-accent: #101416;
-  --openbot-promo-on-card: #fff;
-  --openbot-promo-dismiss: rgba(255, 255, 255, 0.7);
-  --openbot-promo-dismiss-hover: rgba(255, 255, 255, 0.16);
+  --dani-promo-top: #078bd5;
+  --dani-promo-bottom: #0670ae;
+  --dani-promo-accent: #d7ff67;
+  --dani-promo-accent-hover: #c6f04f;
+  --dani-promo-on-accent: #101416;
+  --dani-promo-on-card: #fff;
+  --dani-promo-dismiss: rgba(255, 255, 255, 0.7);
+  --dani-promo-dismiss-hover: rgba(255, 255, 255, 0.16);
 
-  --openbot-bg-native-canvas: #000000;
-  --openbot-bg-native-sidebar: #000000;
-  --openbot-bg-sheet: #000000;
-  --openbot-bg-grouped: #101010;
-  --openbot-text-grouped-secondary: #96969b;
-  --openbot-border-grouped: #262626;
-  --openbot-radius-grouped: 16px;
-  --openbot-bg-chrome-glass: rgba(16, 16, 16, 0.96);
-  --openbot-border-chrome-glass: rgba(255, 255, 255, 0.08);
+  --dani-bg-native-canvas: #000000;
+  --dani-bg-native-sidebar: #000000;
+  --dani-bg-sheet: #000000;
+  --dani-bg-grouped: #101010;
+  --dani-text-grouped-secondary: #96969b;
+  --dani-border-grouped: #262626;
+  --dani-radius-grouped: 16px;
+  --dani-bg-chrome-glass: rgba(16, 16, 16, 0.96);
+  --dani-border-chrome-glass: rgba(255, 255, 255, 0.08);
 
-  --openbot-bg-canvas: #000000;
-  --openbot-bg-frame: #000000;
-  --openbot-bg-sheet-inset: #0a0a0a;
-  --openbot-bg-canvas-clear: rgba(0, 0, 0, 0);
-  --openbot-bg-sidebar: #000000;
+  --dani-bg-canvas: #000000;
+  --dani-bg-frame: #000000;
+  --dani-bg-sheet-inset: #0a0a0a;
+  --dani-bg-canvas-clear: rgba(0, 0, 0, 0);
+  --dani-bg-sidebar: #000000;
   --openbot-marketplace-detail-bg: #000000;
-  --openbot-bg-surface: #101010;
-  --openbot-bg-surface-raised: #161616;
-  --openbot-bg-control: #121212;
-  --openbot-bg-control-hover: #1a1a1a;
-  --openbot-bg-control-active: #222222;
-  --openbot-tabs-bar-bg: #101010;
-  --openbot-tabs-pill-bg: #222222;
-  --openbot-bg-overlay: rgba(0, 0, 0, 0.92);
-  --openbot-dialog-overlay: rgba(0, 0, 0, 0.1);
-  --openbot-dialog-ring: rgba(255, 255, 255, 0.1);
-  --openbot-bg-glass: rgba(16, 16, 16, 0.76);
+  --dani-bg-surface: #101010;
+  --dani-bg-surface-raised: #161616;
+  --dani-bg-control: #121212;
+  --dani-bg-control-hover: #1a1a1a;
+  --dani-bg-control-active: #222222;
+  --dani-tabs-bar-bg: #101010;
+  --dani-tabs-pill-bg: #222222;
+  --dani-bg-overlay: rgba(0, 0, 0, 0.92);
+  --dani-dialog-overlay: rgba(0, 0, 0, 0.1);
+  --dani-dialog-ring: rgba(255, 255, 255, 0.1);
+  --dani-bg-glass: rgba(16, 16, 16, 0.76);
 
-  --openbot-glass-surface: rgba(255, 255, 255, 0.07);
-  --openbot-glass-surface-hover: rgba(255, 255, 255, 0.11);
-  --openbot-glass-border: rgba(255, 255, 255, 0.18);
-  --openbot-glass-highlight: rgba(255, 255, 255, 0.12);
-  --openbot-glass-shadow: rgba(0, 0, 0, 0.28);
-  --openbot-hero-grid-line: rgba(214, 173, 242, 0.09);
+  --dani-glass-surface: rgba(255, 255, 255, 0.07);
+  --dani-glass-surface-hover: rgba(255, 255, 255, 0.11);
+  --dani-glass-border: rgba(255, 255, 255, 0.18);
+  --dani-glass-highlight: rgba(255, 255, 255, 0.12);
+  --dani-glass-shadow: rgba(0, 0, 0, 0.28);
+  --dani-hero-grid-line: rgba(214, 173, 242, 0.09);
 
-  --openbot-price-metal-high: #4c4c4c;
-  --openbot-price-metal-core: #1f1f1f;
-  --openbot-price-metal-low: #343434;
-  --openbot-price-sheen-cool: rgba(150, 196, 255, 0.92);
-  --openbot-price-sheen-light: rgba(240, 244, 250, 0.98);
-  --openbot-price-sheen-warm: rgba(255, 184, 132, 0.94);
+  --dani-price-metal-high: #4c4c4c;
+  --dani-price-metal-core: #1f1f1f;
+  --dani-price-metal-low: #343434;
+  --dani-price-sheen-cool: rgba(150, 196, 255, 0.92);
+  --dani-price-sheen-light: rgba(240, 244, 250, 0.98);
+  --dani-price-sheen-warm: rgba(255, 184, 132, 0.94);
 
-  --openbot-price-sheen-cool-soft: rgba(150, 196, 255, 0.26);
-  --openbot-price-sheen-warm-soft: rgba(255, 184, 132, 0.28);
-  --openbot-price-sheen-cool-clear: rgba(150, 196, 255, 0);
-  --openbot-price-sheen-warm-clear: rgba(255, 184, 132, 0);
-  --openbot-price-rim: rgba(255, 255, 255, 0.28);
-  --openbot-price-rim-under: rgba(255, 255, 255, 0.1);
+  --dani-price-sheen-cool-soft: rgba(150, 196, 255, 0.26);
+  --dani-price-sheen-warm-soft: rgba(255, 184, 132, 0.28);
+  --dani-price-sheen-cool-clear: rgba(150, 196, 255, 0);
+  --dani-price-sheen-warm-clear: rgba(255, 184, 132, 0);
+  --dani-price-rim: rgba(255, 255, 255, 0.28);
+  --dani-price-rim-under: rgba(255, 255, 255, 0.1);
 
-  --openbot-price-accent: #ec4899;
-  --openbot-credit-basic: #38a8ff;
-  --openbot-credit-plus: #a46cf5;
-  --openbot-credit-max: #ec4899;
-  --openbot-credit-star: #d0afed;
-  --openbot-credit-star-fill: #d0afed;
-  --openbot-credit-tile-ink: #1c1524;
-  --openbot-credit-card-light: #ffffff;
-  --openbot-credit-card-ink: #0a0a0a;
-  --openbot-price-glow: rgba(180, 200, 255, 0.22);
-  --openbot-bg-host-inset: #101216;
-  --openbot-bg-notch: #000000;
-  --openbot-mask-solid: #000000;
-  --openbot-transparent: rgba(0, 0, 0, 0);
+  --dani-price-accent: #ec4899;
+  --dani-credit-basic: #38a8ff;
+  --dani-credit-plus: #a46cf5;
+  --dani-credit-max: #ec4899;
+  --dani-credit-star: #d0afed;
+  --dani-credit-star-fill: #d0afed;
+  --dani-credit-tile-ink: #1c1524;
+  --dani-credit-card-light: #ffffff;
+  --dani-credit-card-ink: #0a0a0a;
+  --dani-price-glow: rgba(180, 200, 255, 0.22);
+  --dani-bg-host-inset: #101216;
+  --dani-bg-notch: #000000;
+  --dani-mask-solid: #000000;
+  --dani-transparent: rgba(0, 0, 0, 0);
 
-  --openbot-wash-front: linear-gradient(
+  --dani-wash-front: linear-gradient(
     to top,
     rgba(111, 255, 196, 0),
     #6fffc4 20%,
@@ -85,9 +85,9 @@
     rgba(255, 184, 117, 0)
   );
 
-  --openbot-color-picker-light: #ffffff;
-  --openbot-color-picker-dark: #000000;
-  --openbot-color-picker-spectrum: linear-gradient(
+  --dani-color-picker-light: #ffffff;
+  --dani-color-picker-dark: #000000;
+  --dani-color-picker-spectrum: linear-gradient(
     to right,
     #ff0000,
     #ffff00,
@@ -97,333 +97,333 @@
     #ff00ff,
     #ff0000
   );
-  --openbot-drawer-scrim: #000000;
-  --openbot-scroll-edge-overlay: rgba(0, 0, 0, 0.72);
-  --openbot-queue-surface: var(--openbot-bg-surface);
-  --openbot-queue-border: var(--openbot-border-strong);
-  --openbot-queue-text: var(--openbot-text-primary);
-  --openbot-queue-action: var(--openbot-text-muted);
-  --openbot-border: rgba(255, 255, 255, 0.08);
-  --openbot-border-strong: rgba(255, 255, 255, 0.12);
+  --dani-drawer-scrim: #000000;
+  --dani-scroll-edge-overlay: rgba(0, 0, 0, 0.72);
+  --dani-queue-surface: var(--dani-bg-surface);
+  --dani-queue-border: var(--dani-border-strong);
+  --dani-queue-text: var(--dani-text-primary);
+  --dani-queue-action: var(--dani-text-muted);
+  --dani-border: rgba(255, 255, 255, 0.08);
+  --dani-border-strong: rgba(255, 255, 255, 0.12);
   --openbot-image-outline: rgba(255, 255, 255, 0.1);
-  --openbot-border-focus: var(--openbot-text-muted);
-  --openbot-text-primary: #ffffff;
-  --openbot-text-on-light: #141414;
-  --openbot-surface-light: #f0f0f0;
+  --dani-border-focus: var(--dani-text-muted);
+  --dani-text-primary: #ffffff;
+  --dani-text-on-light: #141414;
+  --dani-surface-light: #f0f0f0;
 
-  --openbot-action: #f0f0f0;
-  --openbot-action-foreground: #141414;
-  --openbot-qr-background: #ffffff;
+  --dani-action: #f0f0f0;
+  --dani-action-foreground: #141414;
+  --dani-qr-background: #ffffff;
 
-  --openbot-paper: #f0f0f0;
-  --openbot-paper-text: #141414;
-  --openbot-paper-text-muted: rgba(20, 20, 20, 0.52);
-  --openbot-paper-text-dim: rgba(20, 20, 20, 0.36);
-  --openbot-paper-border: rgba(20, 20, 20, 0.14);
-  --openbot-onboarding-desktop-mist: #dbe9ff;
-  --openbot-onboarding-desktop-blue: #7eb4f2;
-  --openbot-onboarding-desktop-indigo: #6f7de8;
-  --openbot-onboarding-window: #f3f5f8;
-  --openbot-text-secondary: #ffffff;
-  --openbot-text-muted: #e6e6e6;
-  --openbot-text-dim: #bdbdbd;
-  --openbot-text-readable: rgba(255, 255, 255, 0.88);
-  --openbot-text-muted-on-light: rgba(20, 20, 20, 0.52);
-  --openbot-text-dim-on-light: rgba(20, 20, 20, 0.36);
-  --openbot-download-card-muted: rgba(20, 20, 20, 0.68);
-  --openbot-download-card-chip: rgba(20, 20, 20, 0.1);
-  --openbot-download-card-border: rgba(20, 20, 20, 0.16);
-  --openbot-download-card-focus: rgba(242, 242, 242, 0.86);
-  --openbot-text-placeholder: #bfbfbf;
-  --openbot-text-on-accent: #ffffff;
-  --openbot-bubble-shade: #000000;
-  --openbot-text-on-status: #07130c;
+  --dani-paper: #f0f0f0;
+  --dani-paper-text: #141414;
+  --dani-paper-text-muted: rgba(20, 20, 20, 0.52);
+  --dani-paper-text-dim: rgba(20, 20, 20, 0.36);
+  --dani-paper-border: rgba(20, 20, 20, 0.14);
+  --dani-onboarding-desktop-mist: #dbe9ff;
+  --dani-onboarding-desktop-blue: #7eb4f2;
+  --dani-onboarding-desktop-indigo: #6f7de8;
+  --dani-onboarding-window: #f3f5f8;
+  --dani-text-secondary: #ffffff;
+  --dani-text-muted: #e6e6e6;
+  --dani-text-dim: #bdbdbd;
+  --dani-text-readable: rgba(255, 255, 255, 0.88);
+  --dani-text-muted-on-light: rgba(20, 20, 20, 0.52);
+  --dani-text-dim-on-light: rgba(20, 20, 20, 0.36);
+  --dani-download-card-muted: rgba(20, 20, 20, 0.68);
+  --dani-download-card-chip: rgba(20, 20, 20, 0.1);
+  --dani-download-card-border: rgba(20, 20, 20, 0.16);
+  --dani-download-card-focus: rgba(242, 242, 242, 0.86);
+  --dani-text-placeholder: #bfbfbf;
+  --dani-text-on-accent: #ffffff;
+  --dani-bubble-shade: #000000;
+  --dani-text-on-status: #07130c;
 
-  --openbot-accent: #007cf7;
-  --openbot-accent-hover: #1f8fff;
-  --openbot-accent-text: #42a0ff;
-  --openbot-accent-soft: rgba(0, 124, 247, 0.16);
-  --openbot-accent-strong: rgba(0, 124, 247, 0.34);
-  --openbot-settings-text-muted: rgba(255, 255, 255, 0.88);
-  --openbot-provider-codex: var(--openbot-text-primary);
-  --openbot-provider-claude: #d97757;
-  --openbot-provider-grok: var(--openbot-text-primary);
-  --openbot-provider-antigravity: #8e75b2;
+  --dani-accent: #007cf7;
+  --dani-accent-hover: #1f8fff;
+  --dani-accent-text: #42a0ff;
+  --dani-accent-soft: rgba(0, 124, 247, 0.16);
+  --dani-accent-strong: rgba(0, 124, 247, 0.34);
+  --dani-settings-text-muted: rgba(255, 255, 255, 0.88);
+  --dani-provider-codex: var(--dani-text-primary);
+  --dani-provider-claude: #d97757;
+  --dani-provider-grok: var(--dani-text-primary);
+  --dani-provider-antigravity: #8e75b2;
 
-  --openbot-chart-series-codex: #d6adf2;
-  --openbot-chart-series-claude: var(--openbot-provider-claude);
-  --openbot-chart-series-grok: #6bc7d9;
-  --openbot-chart-series-extra-1: #d55181;
-  --openbot-chart-series-extra-2: #199e70;
-  --openbot-chart-series-extra-3: #c98500;
-  --openbot-chart-series-extra-4: #3987e5;
-  --openbot-chart-series-other: var(--openbot-text-muted);
+  --dani-chart-series-codex: #d6adf2;
+  --dani-chart-series-claude: var(--dani-provider-claude);
+  --dani-chart-series-grok: #6bc7d9;
+  --dani-chart-series-extra-1: #d55181;
+  --dani-chart-series-extra-2: #199e70;
+  --dani-chart-series-extra-3: #c98500;
+  --dani-chart-series-extra-4: #3987e5;
+  --dani-chart-series-other: var(--dani-text-muted);
 
-  --openbot-chart-storage-workspaces: #3987e5;
-  --openbot-chart-storage-files: #d95926;
-  --openbot-chart-storage-chats: #199e70;
-  --openbot-chart-storage-downloads: #9085e9;
-  --openbot-chart-storage-runtimes: #c98500;
-  --openbot-chart-storage-app: var(--openbot-text-dim);
+  --dani-chart-storage-workspaces: #3987e5;
+  --dani-chart-storage-files: #d95926;
+  --dani-chart-storage-chats: #199e70;
+  --dani-chart-storage-downloads: #9085e9;
+  --dani-chart-storage-runtimes: #c98500;
+  --dani-chart-storage-app: var(--dani-text-dim);
 
-  --openbot-felt-plum-top: rgb(112 80 131);
-  --openbot-felt-plum-bottom: rgb(74 40 92);
-  --openbot-felt-raspberry-top: rgb(245 32 112);
-  --openbot-felt-raspberry-bottom: rgb(180 6 65);
-  --openbot-felt-amber-top: rgb(255 149 17);
-  --openbot-felt-amber-bottom: rgb(203 104 12);
-  --openbot-felt-cream: #f6efe2;
-  --openbot-felt-cream-stroke: #efe4d2;
-  --openbot-logo-production: #d6adf2;
-  --openbot-logo-eye: #040007;
+  --dani-felt-plum-top: rgb(112 80 131);
+  --dani-felt-plum-bottom: rgb(74 40 92);
+  --dani-felt-raspberry-top: rgb(245 32 112);
+  --dani-felt-raspberry-bottom: rgb(180 6 65);
+  --dani-felt-amber-top: rgb(255 149 17);
+  --dani-felt-amber-bottom: rgb(203 104 12);
+  --dani-felt-cream: #f6efe2;
+  --dani-felt-cream-stroke: #efe4d2;
+  --dani-logo-production: #d6adf2;
+  --dani-logo-eye: #040007;
 
-  --openbot-logo-production-eye: var(--openbot-logo-eye);
+  --dani-logo-production-eye: var(--dani-logo-eye);
 
-  --openbot-logo-dev: #e3b866;
-  --openbot-logo-preview: #61c985;
-  --openbot-unread-surface: #74b9ff;
-  --openbot-unread-text: #07131f;
+  --dani-logo-dev: #e3b866;
+  --dani-logo-preview: #61c985;
+  --dani-unread-surface: #74b9ff;
+  --dani-unread-text: #07131f;
 
-  --openbot-success: #31cf76;
-  --openbot-success-text: #31cf76;
-  --openbot-warning-text: #ff9412;
-  --openbot-danger-text: #ff6069;
-  --openbot-success-soft: rgba(49, 207, 118, 0.12);
-  --openbot-success-wash: rgba(49, 207, 118, 0.045);
+  --dani-success: #31cf76;
+  --dani-success-text: #31cf76;
+  --dani-warning-text: #ff9412;
+  --dani-danger-text: #ff6069;
+  --dani-success-soft: rgba(49, 207, 118, 0.12);
+  --dani-success-wash: rgba(49, 207, 118, 0.045);
 
-  --openbot-warning: #ff9412;
-  --openbot-warning-soft: rgba(255, 148, 18, 0.12);
-  --openbot-question-option: #6bc7d9;
-  --openbot-question-option-soft: rgba(107, 199, 217, 0.14);
-  --openbot-question-option-hover: rgba(107, 199, 217, 0.2);
-  --openbot-question-option-pressed: rgba(107, 199, 217, 0.26);
-  --openbot-island-identity-name: var(--openbot-text-primary);
-  --openbot-question-badge-text: #8bdee8;
-  --openbot-question-badge-soft: rgba(107, 199, 217, 0.16);
-  --openbot-message-badge-text: #91c8ff;
-  --openbot-message-badge-soft: rgba(116, 185, 255, 0.16);
+  --dani-warning: #ff9412;
+  --dani-warning-soft: rgba(255, 148, 18, 0.12);
+  --dani-question-option: #6bc7d9;
+  --dani-question-option-soft: rgba(107, 199, 217, 0.14);
+  --dani-question-option-hover: rgba(107, 199, 217, 0.2);
+  --dani-question-option-pressed: rgba(107, 199, 217, 0.26);
+  --dani-island-identity-name: var(--dani-text-primary);
+  --dani-question-badge-text: #8bdee8;
+  --dani-question-badge-soft: rgba(107, 199, 217, 0.16);
+  --dani-message-badge-text: #91c8ff;
+  --dani-message-badge-soft: rgba(116, 185, 255, 0.16);
 
-  --openbot-badge-new: #ff1e5e;
-  --openbot-badge-new-soft: rgba(255, 30, 94, 0.16);
+  --dani-badge-new: #ff1e5e;
+  --dani-badge-new-soft: rgba(255, 30, 94, 0.16);
 
-  --openbot-star: #facc15;
-  --openbot-star-edge: #ca8a04;
+  --dani-star: #facc15;
+  --dani-star-edge: #ca8a04;
 
-  --openbot-media-control-text: #ffffff;
-  --openbot-media-control-muted: rgba(255, 255, 255, 0.78);
-  --openbot-media-control-track: rgba(255, 255, 255, 0.3);
-  --openbot-media-control-hover: rgba(255, 255, 255, 0.16);
-  --openbot-media-control-surface: rgba(0, 0, 0, 0.5);
-  --openbot-media-control-surface-hover: rgba(0, 0, 0, 0.64);
-  --openbot-media-control-scrim: rgba(0, 0, 0, 0.55);
-  --openbot-beam-teal: var(--openbot-file-teal);
-  --openbot-beam-blue: var(--openbot-accent-text);
-  --openbot-beam-pink: var(--openbot-file-pink);
-  --openbot-approval-badge-soft: rgba(255, 148, 18, 0.18);
+  --dani-media-control-text: #ffffff;
+  --dani-media-control-muted: rgba(255, 255, 255, 0.78);
+  --dani-media-control-track: rgba(255, 255, 255, 0.3);
+  --dani-media-control-hover: rgba(255, 255, 255, 0.16);
+  --dani-media-control-surface: rgba(0, 0, 0, 0.5);
+  --dani-media-control-surface-hover: rgba(0, 0, 0, 0.64);
+  --dani-media-control-scrim: rgba(0, 0, 0, 0.55);
+  --dani-beam-teal: var(--dani-file-teal);
+  --dani-beam-blue: var(--dani-accent-text);
+  --dani-beam-pink: var(--dani-file-pink);
+  --dani-approval-badge-soft: rgba(255, 148, 18, 0.18);
 
-  --openbot-danger: #fd2f3b;
-  --openbot-danger-hover: #fd5d67;
-  --openbot-danger-soft: rgba(253, 47, 59, 0.16);
-  --openbot-danger-soft-hover: rgba(253, 47, 59, 0.28);
-  --openbot-danger-focus: rgba(253, 47, 59, 0.4);
-  --openbot-danger-border: rgba(253, 47, 59, 0.5);
+  --dani-danger: #fd2f3b;
+  --dani-danger-hover: #fd5d67;
+  --dani-danger-soft: rgba(253, 47, 59, 0.16);
+  --dani-danger-soft-hover: rgba(253, 47, 59, 0.28);
+  --dani-danger-focus: rgba(253, 47, 59, 0.4);
+  --dani-danger-border: rgba(253, 47, 59, 0.5);
 
-  --openbot-file-blue: #74b9ff;
-  --openbot-file-blue-soft: rgba(116, 185, 255, 0.14);
-  --openbot-file-yellow: #ff9412;
-  --openbot-file-yellow-soft: rgba(255, 148, 18, 0.12);
-  --openbot-file-orange: #f0a06a;
-  --openbot-file-orange-soft: rgba(240, 160, 106, 0.14);
-  --openbot-file-teal: #6bc7d9;
-  --openbot-file-teal-soft: rgba(107, 199, 217, 0.14);
-  --openbot-file-green: #31cf76;
-  --openbot-file-green-soft: rgba(49, 207, 118, 0.12);
-  --openbot-file-red: #fd2f3b;
-  --openbot-file-red-soft: rgba(253, 47, 59, 0.16);
-  --openbot-file-pink: #d98ac9;
-  --openbot-file-pink-soft: rgba(217, 138, 201, 0.14);
-  --openbot-file-default: #42a0ff;
-  --openbot-file-default-soft: rgba(0, 124, 247, 0.14);
-  --openbot-data-table-border: #303030;
-  --openbot-data-table-header-text: #a1a1a1;
-  --openbot-data-table-text: #f5f5f5;
-  --openbot-data-table-outer-border: rgba(255, 255, 255, 0);
-  --openbot-data-table-ring: rgba(255, 255, 255, 0.12);
-  --openbot-shadow-popover-ambient: rgba(0, 0, 0, 0.1);
-  --openbot-shadow-dialog: rgba(0, 0, 0, 0.48);
-  --openbot-shadow-menu: rgba(0, 0, 0, 0.45);
-  --openbot-shadow-dynamic-island: rgba(0, 0, 0, 0.6);
-  --openbot-shadow-ring: rgba(228, 228, 228, 0.04);
-  --openbot-border-on-light: rgba(20, 20, 20, 0.14);
-  --openbot-hover: rgba(255, 255, 255, 0.06);
+  --dani-file-blue: #74b9ff;
+  --dani-file-blue-soft: rgba(116, 185, 255, 0.14);
+  --dani-file-yellow: #ff9412;
+  --dani-file-yellow-soft: rgba(255, 148, 18, 0.12);
+  --dani-file-orange: #f0a06a;
+  --dani-file-orange-soft: rgba(240, 160, 106, 0.14);
+  --dani-file-teal: #6bc7d9;
+  --dani-file-teal-soft: rgba(107, 199, 217, 0.14);
+  --dani-file-green: #31cf76;
+  --dani-file-green-soft: rgba(49, 207, 118, 0.12);
+  --dani-file-red: #fd2f3b;
+  --dani-file-red-soft: rgba(253, 47, 59, 0.16);
+  --dani-file-pink: #d98ac9;
+  --dani-file-pink-soft: rgba(217, 138, 201, 0.14);
+  --dani-file-default: #42a0ff;
+  --dani-file-default-soft: rgba(0, 124, 247, 0.14);
+  --dani-data-table-border: #303030;
+  --dani-data-table-header-text: #a1a1a1;
+  --dani-data-table-text: #f5f5f5;
+  --dani-data-table-outer-border: rgba(255, 255, 255, 0);
+  --dani-data-table-ring: rgba(255, 255, 255, 0.12);
+  --dani-shadow-popover-ambient: rgba(0, 0, 0, 0.1);
+  --dani-shadow-dialog: rgba(0, 0, 0, 0.48);
+  --dani-shadow-menu: rgba(0, 0, 0, 0.45);
+  --dani-shadow-dynamic-island: rgba(0, 0, 0, 0.6);
+  --dani-shadow-ring: rgba(228, 228, 228, 0.04);
+  --dani-border-on-light: rgba(20, 20, 20, 0.14);
+  --dani-hover: rgba(255, 255, 255, 0.06);
 
-  --openbot-font-sans-default:
+  --dani-font-sans-default:
     -apple-system, BlinkMacSystemFont, "Inter Variable", "Segoe UI", "Noto Sans Arabic", sans-serif;
-  --openbot-font-mono-default: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Monaco, Consolas, monospace;
-  --openbot-font-sans: var(--openbot-font-sans-default);
-  --openbot-font-mono: var(--openbot-font-mono-default);
+  --dani-font-mono-default: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Monaco, Consolas, monospace;
+  --dani-font-sans: var(--dani-font-sans-default);
+  --dani-font-mono: var(--dani-font-mono-default);
 
-  --openbot-text-sm: 13px;
-  --openbot-text-md: 14px;
-  --openbot-text-lg: 15px;
-  --openbot-text-xl: 16px;
-  --openbot-text-2xl: 18px;
-  --openbot-text-3xl: 24px;
-  --openbot-leading-sm: 18px;
-  --openbot-leading-md: 20px;
-  --openbot-leading-lg: 22px;
-  --openbot-leading-xl: 22px;
-  --openbot-leading-2xl: 24px;
-  --openbot-leading-3xl: 30px;
+  --dani-text-sm: 13px;
+  --dani-text-md: 14px;
+  --dani-text-lg: 15px;
+  --dani-text-xl: 16px;
+  --dani-text-2xl: 18px;
+  --dani-text-3xl: 24px;
+  --dani-leading-sm: 18px;
+  --dani-leading-md: 20px;
+  --dani-leading-lg: 22px;
+  --dani-leading-xl: 22px;
+  --dani-leading-2xl: 24px;
+  --dani-leading-3xl: 30px;
 
-  --openbot-text-display: 32px;
-  --openbot-text-usage-total: clamp(2rem, 3.5cqi, 2.75rem);
-  --openbot-leading-display: 38px;
-  --openbot-text-hero: clamp(3rem, 8vw, 6.5rem);
+  --dani-text-display: 32px;
+  --dani-text-usage-total: clamp(2rem, 3.5cqi, 2.75rem);
+  --dani-leading-display: 38px;
+  --dani-text-hero: clamp(3rem, 8vw, 6.5rem);
 
-  --openbot-glyph-xs: 7px;
-  --openbot-glyph-sm: 8px;
+  --dani-glyph-xs: 7px;
+  --dani-glyph-sm: 8px;
 
-  --openbot-weight-regular: 400;
-  --openbot-weight-medium: 500;
-  --openbot-weight-semibold: 600;
-  --openbot-weight-bold: 700;
-  --openbot-tracking-tight: -0.1px;
-  --openbot-tracking-normal: 0;
-  --openbot-tracking-wide: 0.02em;
-  --openbot-space-0-5: 2px;
-  --openbot-space-1: 4px;
-  --openbot-space-1-5: 6px;
-  --openbot-space-2: 8px;
-  --openbot-space-3: 12px;
-  --openbot-space-4: 16px;
-  --openbot-space-6: 24px;
-  --openbot-space-8: 32px;
-  --openbot-scrollbar-size: 8px;
-  --openbot-radius-xs: 4px;
-  --openbot-radius-sm: 6px;
-  --openbot-radius-md: 8px;
-  --openbot-radius-lg: 12px;
-  --openbot-radius-card: 14px;
-  --openbot-radius-xl: 20px;
-  --openbot-radius-bubble: 22px;
-  --openbot-radius-bubble-inset: calc(var(--openbot-radius-bubble) - var(--openbot-space-3) - 1px);
-  --openbot-radius-modal: 30px;
-  --openbot-radius-media-preview: calc(var(--openbot-radius-lg) - 1px);
-  --openbot-radius-pill: 999px;
-  --openbot-radius-logo: 20%;
-  --openbot-control-xs: 24px;
-  --openbot-control-sm: 28px;
-  --openbot-control-md: 32px;
-  --openbot-control-lg: 36px;
-  --openbot-control-xl: 40px;
+  --dani-weight-regular: 400;
+  --dani-weight-medium: 500;
+  --dani-weight-semibold: 600;
+  --dani-weight-bold: 700;
+  --dani-tracking-tight: -0.1px;
+  --dani-tracking-normal: 0;
+  --dani-tracking-wide: 0.02em;
+  --dani-space-0-5: 2px;
+  --dani-space-1: 4px;
+  --dani-space-1-5: 6px;
+  --dani-space-2: 8px;
+  --dani-space-3: 12px;
+  --dani-space-4: 16px;
+  --dani-space-6: 24px;
+  --dani-space-8: 32px;
+  --dani-scrollbar-size: 8px;
+  --dani-radius-xs: 4px;
+  --dani-radius-sm: 6px;
+  --dani-radius-md: 8px;
+  --dani-radius-lg: 12px;
+  --dani-radius-card: 14px;
+  --dani-radius-xl: 20px;
+  --dani-radius-bubble: 22px;
+  --dani-radius-bubble-inset: calc(var(--dani-radius-bubble) - var(--dani-space-3) - 1px);
+  --dani-radius-modal: 30px;
+  --dani-radius-media-preview: calc(var(--dani-radius-lg) - 1px);
+  --dani-radius-pill: 999px;
+  --dani-radius-logo: 20%;
+  --dani-control-xs: 24px;
+  --dani-control-sm: 28px;
+  --dani-control-md: 32px;
+  --dani-control-lg: 36px;
+  --dani-control-xl: 40px;
 
-  --openbot-switch-width: 36px;
-  --openbot-switch-height: 20px;
-  --openbot-switch-thumb: 16px;
-  --openbot-switch-inset: 2px;
-  --openbot-switch-sm-width: 24px;
-  --openbot-switch-sm-height: 14px;
-  --openbot-switch-sm-thumb: 12px;
-  --openbot-switch-sm-inset: 1px;
+  --dani-switch-width: 36px;
+  --dani-switch-height: 20px;
+  --dani-switch-thumb: 16px;
+  --dani-switch-inset: 2px;
+  --dani-switch-sm-width: 24px;
+  --dani-switch-sm-height: 14px;
+  --dani-switch-sm-thumb: 12px;
+  --dani-switch-sm-inset: 1px;
 
-  --openbot-icon-stroke: 2;
-  --openbot-icon-stroke-lg: 1.5;
-  --openbot-icon-xs: 12px;
-  --openbot-icon-sm: 14px;
-  --openbot-icon-md: 16px;
-  --openbot-icon-lg: 20px;
-  --openbot-chat-entry-gap: var(--openbot-space-3);
-  --openbot-chat-marker-gap: var(--openbot-space-1);
-  --openbot-chat-marker-height: var(--openbot-control-xs);
-  --openbot-chat-marker-avatar: var(--openbot-icon-md);
-  --openbot-chat-marker-width: 680px;
-  --openbot-duration-fast: 120ms;
-  --openbot-duration-hover: 0ms;
-  --openbot-duration-dialog: 100ms;
-  --openbot-duration-normal: 160ms;
-  --openbot-duration-slow: 200ms;
-  --openbot-duration-overlay: 240ms;
-  --openbot-duration-toast-enter: 340ms;
-  --openbot-duration-toast-exit: 220ms;
-  --openbot-duration-island-content: 340ms;
-  --openbot-duration-island-content-exit: 220ms;
+  --dani-icon-stroke: 2;
+  --dani-icon-stroke-lg: 1.5;
+  --dani-icon-xs: 12px;
+  --dani-icon-sm: 14px;
+  --dani-icon-md: 16px;
+  --dani-icon-lg: 20px;
+  --dani-chat-entry-gap: var(--dani-space-3);
+  --dani-chat-marker-gap: var(--dani-space-1);
+  --dani-chat-marker-height: var(--dani-control-xs);
+  --dani-chat-marker-avatar: var(--dani-icon-md);
+  --dani-chat-marker-width: 680px;
+  --dani-duration-fast: 120ms;
+  --dani-duration-hover: 0ms;
+  --dani-duration-dialog: 100ms;
+  --dani-duration-normal: 160ms;
+  --dani-duration-slow: 200ms;
+  --dani-duration-overlay: 240ms;
+  --dani-duration-toast-enter: 340ms;
+  --dani-duration-toast-exit: 220ms;
+  --dani-duration-island-content: 340ms;
+  --dani-duration-island-content-exit: 220ms;
 
-  --openbot-agent-activity-show-delay: 750ms;
-  --openbot-agent-activity-exit-delay: 500ms;
-  --openbot-loading-indicator-delay: 400ms;
-  --openbot-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-  --openbot-ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
-  --openbot-shadow-raised: 0 12px 32px var(--openbot-shadow-popover-ambient);
-  --openbot-shadow-card: 0 0 0 transparent;
-  --openbot-shadow-overlay: 0 12px 32px rgba(0, 0, 0, 0.48);
-  --openbot-focus-ring: 0 0 0 1px var(--openbot-border-focus);
-  --openbot-layer-dropdown: 40;
-  --openbot-layer-popover: 60;
-  --openbot-layer-dialog: 100;
+  --dani-agent-activity-show-delay: 750ms;
+  --dani-agent-activity-exit-delay: 500ms;
+  --dani-loading-indicator-delay: 400ms;
+  --dani-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --dani-ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --dani-shadow-raised: 0 12px 32px var(--dani-shadow-popover-ambient);
+  --dani-shadow-card: 0 0 0 transparent;
+  --dani-shadow-overlay: 0 12px 32px rgba(0, 0, 0, 0.48);
+  --dani-focus-ring: 0 0 0 1px var(--dani-border-focus);
+  --dani-layer-dropdown: 40;
+  --dani-layer-popover: 60;
+  --dani-layer-dialog: 100;
 
-  --openbot-layer-dialog-host: calc(var(--openbot-layer-dialog) + var(--openbot-layer-popover));
-  --openbot-layer-toast: 120;
+  --dani-layer-dialog-host: calc(var(--dani-layer-dialog) + var(--dani-layer-popover));
+  --dani-layer-toast: 120;
 
-  --openbot-layer-tooltip: 240;
+  --dani-layer-tooltip: 240;
 }
 
 [data-provider] {
-  --openbot-provider-current: currentcolor;
+  --dani-provider-current: currentcolor;
 }
 
 [data-provider="codex"] {
-  --openbot-provider-current: var(--openbot-provider-codex);
+  --dani-provider-current: var(--dani-provider-codex);
 }
 
 [data-provider="claude"] {
-  --openbot-provider-current: var(--openbot-provider-claude);
+  --dani-provider-current: var(--dani-provider-claude);
 }
 
 [data-provider="grok"] {
-  --openbot-provider-current: var(--openbot-provider-grok);
+  --dani-provider-current: var(--dani-provider-grok);
 }
 
 [data-provider="opencode"] {
-  --openbot-provider-current: var(--openbot-text-primary);
+  --dani-provider-current: var(--dani-text-primary);
 }
 
 [data-provider="antigravity"] {
-  --openbot-provider-current: var(--openbot-provider-antigravity);
+  --dani-provider-current: var(--dani-provider-antigravity);
 }
 
 [data-provider="cursor"] {
-  --openbot-provider-current: var(--openbot-text-primary);
+  --dani-provider-current: var(--dani-text-primary);
 }
 
 [data-provider="cline"] {
-  --openbot-provider-current: var(--openbot-text-primary);
+  --dani-provider-current: var(--dani-text-primary);
 }
 
 [data-provider="kimi"] {
-  --openbot-provider-current: var(--openbot-text-primary);
+  --dani-provider-current: var(--dani-text-primary);
 }
 
 [data-provider="devin"] {
-  --openbot-provider-current: var(--openbot-text-primary);
+  --dani-provider-current: var(--dani-text-primary);
 }
 
 [data-provider="copilot"] {
-  --openbot-provider-current: var(--openbot-text-primary);
+  --dani-provider-current: var(--dani-text-primary);
 }
 
 [data-provider="mistral"] {
-  --openbot-provider-current: var(--openbot-text-primary);
+  --dani-provider-current: var(--dani-text-primary);
 }
 
 [data-provider="acp"] {
-  --openbot-provider-current: var(--openbot-text-primary);
+  --dani-provider-current: var(--dani-text-primary);
 }
 
 [data-provider="sunra"] {
-  --openbot-provider-current: var(--openbot-text-primary);
+  --dani-provider-current: var(--dani-text-primary);
 }
 
 [data-provider="higgsfield"] {
-  --openbot-provider-current: var(--openbot-text-primary);
+  --dani-provider-current: var(--dani-text-primary);
 }

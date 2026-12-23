@@ -5,9 +5,9 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { afterEach, describe, expect, it } from "vitest";
+import { migrateDaniDexDatabase } from "./dani-dex-database-schema";
+import recordedSchemaHistory from "./dani-dex-database-schema-history.json";
 import { readAppliedVersions, readNormalizedDeclarations } from "./migration-harness";
-import { migrateOpenBotDatabase } from "./openbot-database-schema";
-import recordedSchemaHistory from "./openbot-database-schema-history.json";
 
 const appliedAt = "2026-09-03T10:00:00.000Z";
 
@@ -53,7 +53,7 @@ describe("dani-dex database migration history", () => {
     const missing = Object.fromEntries(unrecorded.map((version) => [version, actual[version]]));
     expect(
       unrecorded,
-      `Add each new migration to openbot-database-schema-history.json: ${JSON.stringify(missing, null, 2)}`,
+      `Add each new migration to dani-dex-database-schema-history.json: ${JSON.stringify(missing, null, 2)}`,
     ).toEqual([]);
   });
 });
@@ -119,7 +119,7 @@ async function schemaChangesByVersion(): Promise<Record<string, SchemaChanges>> 
       BEGIN SELECT RAISE(ABORT, '${STOP_MESSAGE}'); END;
     `);
     try {
-      migrateOpenBotDatabase(database, { appliedAt });
+      migrateDaniDexDatabase(database, { appliedAt });
     } catch (error) {
       if (!(error instanceof Error && error.cause instanceof Error && error.cause.message.includes(STOP_MESSAGE))) {
         throw error;
@@ -153,12 +153,12 @@ function diffDeclarations(before: ReadonlyMap<string, string>, after: ReadonlyMa
 
 async function newInstallDatabase(): Promise<DatabaseSync> {
   const database = await openDatabase();
-  migrateOpenBotDatabase(database, { appliedAt });
+  migrateDaniDexDatabase(database, { appliedAt });
   return database;
 }
 
 async function openDatabase(): Promise<DatabaseSync> {
-  const root = await mkdtemp(join(tmpdir(), "openbot-schema-parity-"));
+  const root = await mkdtemp(join(tmpdir(), "dani-dex-schema-parity-"));
   roots.push(root);
   const database = new DatabaseSync(join(root, "openbot.db"));
   connections.push(database);

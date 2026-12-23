@@ -2,7 +2,7 @@ import { type ChildProcess, spawn } from "node:child_process";
 import { EventEmitter } from "node:events";
 import { join } from "node:path";
 import { PassThrough } from "node:stream";
-import { createOpenBotLogger, toLogValue } from "@openbot/logging";
+import { createDaniDexLogger, toLogValue } from "@dani-dex/logging";
 import { utilityProcess } from "electron";
 import type { LaunchedProcess, ProcessLaunchOptions } from "../backend/process/process-launch";
 import {
@@ -11,7 +11,7 @@ import {
   type ProcessLauncherRequest,
 } from "./process-launcher-protocol";
 
-const logger = createOpenBotLogger("process-launcher");
+const logger = createDaniDexLogger("process-launcher");
 
 const MAX_FAILED_HOST_STARTS = 3;
 

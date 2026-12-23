@@ -3,13 +3,13 @@ import { createHash } from "node:crypto";
 import { chmod, mkdir, mkdtemp, readFile, rm, stat, utimes, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
-import type { AgentProviderId, ManagedProviderId } from "@openbot/contracts/agent-providers";
+import type { AgentProviderId, ManagedProviderId } from "@dani-dex/contracts/agent-providers";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
 import { chooseInstalledFirst, resolveCodexCli } from "../../../src/backend/process/cli";
 import { INSTALL_RECORD } from "../../../src/main/providers/provider-runtime-descriptors";
 import { ProviderRuntimeManager } from "../../../src/main/providers/provider-runtime-manager";
 
-const OUT = resolve(import.meta.dirname, "../../../.openbot-build/provider-runtime-remove-e2e");
+const OUT = resolve(import.meta.dirname, "../../../.dani-build/provider-runtime-remove-e2e");
 const DAY_MS = 24 * 60 * 60 * 1000;
 const OFF: ManagedProviderId = "cursor";
 const ON: ManagedProviderId = "opencode";
@@ -58,7 +58,7 @@ interface Report {
   choice?: Record<string, { source: string; version: string; passedOver: string | null }>;
 }
 
-const root = await mkdtemp(join(tmpdir(), "openbot-provider-runtime-remove-e2e-"));
+const root = await mkdtemp(join(tmpdir(), "dani-dex-provider-runtime-remove-e2e-"));
 const store = join(root, "provider-runtimes");
 const downloads = join(root, "downloads");
 const report: Report = { passed: false };

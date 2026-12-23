@@ -1,9 +1,9 @@
 import { randomUUID } from "node:crypto";
 import { realpathSync } from "node:fs";
 import { basename, dirname, isAbsolute, join, normalize, sep } from "node:path";
-import { chatTagReferences, leadingAddress } from "@openbot/contracts/chat-tag-references";
-import { isNarrationItemId } from "@openbot/contracts/conversation-narration";
-import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
+import { chatTagReferences, leadingAddress } from "@dani-dex/contracts/chat-tag-references";
+import { isNarrationItemId } from "@dani-dex/contracts/conversation-narration";
+import { INPUT_LIMITS } from "@dani-dex/contracts/input-limits";
 import {
   type AgentAccessLevel,
   type AgentEvent,
@@ -36,16 +36,16 @@ import {
   ROUTINE_QUIET_ANSWER_ITEM_TYPE,
   settingLinkEvent,
   type UpdateChannelMemoryInput,
-} from "@openbot/contracts/ipc";
-import { type DynamicRecord, isDynamicRecord, isString } from "@openbot/contracts/runtime-values";
-import { isFixedSourceText, matchingSourceKeys, type SourceMessages, sourceText } from "@openbot/i18n/source";
-import { createOpenBotLogger } from "@openbot/logging";
-import type { CauseCode } from "@openbot/telemetry";
+} from "@dani-dex/contracts/ipc";
+import { type DynamicRecord, isDynamicRecord, isString } from "@dani-dex/contracts/runtime-values";
+import { isFixedSourceText, matchingSourceKeys, type SourceMessages, sourceText } from "@dani-dex/i18n/source";
+import { createDaniDexLogger } from "@dani-dex/logging";
+import type { CauseCode } from "@dani-dex/telemetry";
 import { Deferred, Effect, Exit, Fiber, Result, Schema, Scope } from "effect";
 import { setChannelFolderSource } from "../agent/instructions/workspace-sandbox";
 import { isTextAnswer } from "../agent/routines/routine-quiet-runs";
 import { type MessageDeleteAccess, MessageDeleteRefused } from "../conversations/message-delete";
-import type { OpenBotDatabase } from "../openbot-database";
+import type { DaniDexDatabase } from "../dani-dex-database";
 import type { DeliveryContext, MailboxStore } from "../stores/mailbox-store";
 import { extractJsonObject, StructuredOutputError } from "../structured-output";
 import { type ChannelOperationError, channelFailure, channelResult, channelSync } from "./channel-effects";
@@ -79,7 +79,7 @@ import { ChannelMemoryStore } from "./channel-memory-store";
 import { CHANNEL_REPLY_ID_PREFIX, channelReplyExpectedResult, checkChannelReply, isReplyTask } from "./channel-replies";
 import { type ChannelAssignment, type ChannelContext, ChannelStore } from "./channel-store";
 
-const logger = createOpenBotLogger("channel-service");
+const logger = createDaniDexLogger("channel-service");
 
 export interface ChannelHooks {
   agents(): AgentSummary[];
@@ -220,7 +220,7 @@ export class ChannelService {
   readonly #resumedDeliveries = new Set<string>();
 
   constructor(
-    database: OpenBotDatabase,
+    database: DaniDexDatabase,
     readonly mailbox: MailboxStore,
     readonly images: ChannelImages,
     readonly hooks: ChannelHooks,

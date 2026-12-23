@@ -1,9 +1,9 @@
-import { AppLogo } from "@openbot/brand";
-import { SocialNetworkMark } from "@openbot/ui/features/social-follow/social-marks";
+import { AppLogo } from "@dani-dex/brand";
+import { SocialNetworkMark } from "@dani-dex/ui/features/social-follow/social-marks";
 import type { JSX } from "@solidjs/web";
 import { Link } from "@tanstack/solid-router";
 import { For, Show } from "solid-js";
-import { EXTERNAL_LINK_REL, FOOTER_COLUMNS, type FooterLink, OPENBOT_LINKS } from "../../lib/landing-links";
+import { DANI_DEX_LINKS, EXTERNAL_LINK_REL, FOOTER_COLUMNS, type FooterLink } from "../../lib/landing-links";
 import { localizedPath } from "../../lib/site-paths";
 import { createLandingReveal } from "./createLandingReveal";
 import { LandingIcon } from "./LandingIcon";
@@ -27,9 +27,9 @@ function pathMark(path: string) {
 }
 
 const SOCIALS: readonly FooterSocial[] = [
-  { label: "GitHub", href: OPENBOT_LINKS.repository, Mark: pathMark(GITHUB_MARK_PATH) },
-  { label: "X", href: OPENBOT_LINKS.x, Mark: () => <SocialNetworkMark network="x" /> },
-  { label: "LinkedIn", href: OPENBOT_LINKS.linkedin, Mark: () => <SocialNetworkMark network="linkedin" /> },
+  { label: "GitHub", href: DANI_DEX_LINKS.repository, Mark: pathMark(GITHUB_MARK_PATH) },
+  { label: "X", href: DANI_DEX_LINKS.x, Mark: () => <SocialNetworkMark network="x" /> },
+  { label: "LinkedIn", href: DANI_DEX_LINKS.linkedin, Mark: () => <SocialNetworkMark network="linkedin" /> },
 ];
 
 export function LandingFooter() {

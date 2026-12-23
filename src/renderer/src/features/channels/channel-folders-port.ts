@@ -1,15 +1,15 @@
-import type { OpenBotDesktopApi } from "@openbot/contracts/ipc";
-import type { ChannelFolderCalls } from "@openbot/ui/features/channels/ChannelFolders";
+import type { DaniDexDesktopApi } from "@dani-dex/contracts/ipc";
+import type { ChannelFolderCalls } from "@dani-dex/ui/features/channels/ChannelFolders";
 
 export type ChannelFoldersApi = Pick<
-  OpenBotDesktopApi["agent"],
+  DaniDexDesktopApi["agent"],
   "listChannelFolders" | "addChannelFolder" | "removeChannelFolder" | "browseChannelFolders"
 >;
 
 export type ChannelFoldersMode = "local" | "remote";
 
 export function localChannelFolderCalls(
-  api: ChannelFoldersApi & Pick<OpenBotDesktopApi["agent"], "chooseChannelFolder">,
+  api: ChannelFoldersApi & Pick<DaniDexDesktopApi["agent"], "chooseChannelFolder">,
 ): ChannelFolderCalls {
   return {
     list: (channelId) => api.listChannelFolders(channelId),

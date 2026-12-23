@@ -1,6 +1,6 @@
 import {
+  type DaniDexDesktopApi,
   LOCAL_SERVER_ID,
-  type OpenBotDesktopApi,
   type RoutineFields,
   type RoutineLimitPolicy,
   type RoutineMissedPolicy,
@@ -13,10 +13,10 @@ import {
   type RoutineSchedule,
   type SetRoutineResultDestinationInput,
   type TestRoutineInput,
-} from "@openbot/contracts/ipc";
-import type { EventRoutine, EventRoutineOwner, EventRoutineTriggerInput } from "@openbot/contracts/ipc-events";
-import { ROUTINES_SYNC_COLLECTION } from "@openbot/contracts/team-protocol/sync-collections";
-import { parseSyncName } from "@openbot/contracts/team-protocol/sync-v1";
+} from "@dani-dex/contracts/ipc";
+import type { EventRoutine, EventRoutineOwner, EventRoutineTriggerInput } from "@dani-dex/contracts/ipc-events";
+import { ROUTINES_SYNC_COLLECTION } from "@dani-dex/contracts/team-protocol/sync-collections";
+import { parseSyncName } from "@dani-dex/contracts/team-protocol/sync-v1";
 import type { EventRoutinesApi, RoutineWebhooksApi } from "./routine-webhooks-api";
 
 interface RoutineSaveInput {
@@ -81,7 +81,7 @@ function agentRoutineResults(agentId: string, serverId?: string | RoutineResults
       destination: (routineId) => serverId.destination({ agentId, routineId }),
       setDestination: (routineId, destination) => serverId.setDestination({ agentId, routineId, destination }),
     };
-  const api = window.openbot.routineResults;
+  const api = window.daniDex.routineResults;
   const server = serverId ?? LOCAL_SERVER_ID;
   const destinations: RoutineResultsPort = {
     options: () => api.options(server),
@@ -97,16 +97,16 @@ function agentRoutineResults(agentId: string, serverId?: string | RoutineResults
 }
 
 export type AgentRoutinesApi = Pick<
-  OpenBotDesktopApi["agent"],
+  DaniDexDesktopApi["agent"],
   "listRoutines" | "listRoutineRuns" | "createRoutine" | "updateRoutine" | "deleteRoutine" | "testRoutine" | "onEvent"
 > &
-  Partial<Pick<OpenBotDesktopApi["agent"], "onSyncChanged">>;
+  Partial<Pick<DaniDexDesktopApi["agent"], "onSyncChanged">>;
 
 export function agentRoutinesPort(
   agentId: string,
   runCommand?: (input: TestRoutineInput) => Promise<string>,
   localHost = false,
-  api: AgentRoutinesApi = window.openbot.agent,
+  api: AgentRoutinesApi = window.daniDex.agent,
   runPlace = localHost,
   resultsServerId?: string | RoutineResultsCalls,
   onceSchedule = localHost,
@@ -156,7 +156,7 @@ export function agentRoutinesPort(
 }
 
 export type ChannelRoutinesApi = Pick<
-  OpenBotDesktopApi["agent"],
+  DaniDexDesktopApi["agent"],
   | "listChannelRoutines"
   | "listChannelRoutineRuns"
   | "createChannelRoutine"
@@ -168,7 +168,7 @@ export type ChannelRoutinesApi = Pick<
 
 export function channelRoutinesPort(
   channelId: string,
-  api: ChannelRoutinesApi = window.openbot.agent,
+  api: ChannelRoutinesApi = window.daniDex.agent,
   localHost = false,
   onceSchedule = localHost,
 ): RoutinesPort {

@@ -6,9 +6,9 @@ import {
   type WorkflowNode,
   type WorkflowSlackAction,
   type WorkflowSlackEmoji,
-} from "@openbot/contracts/ipc";
-import { type DynamicRecord, isDynamicRecord, isOneOf, isString } from "@openbot/contracts/runtime-values";
-import { sourceText } from "@openbot/i18n/source";
+} from "@dani-dex/contracts/ipc";
+import { type DynamicRecord, isDynamicRecord, isOneOf, isString } from "@dani-dex/contracts/runtime-values";
+import { sourceText } from "@dani-dex/i18n/source";
 import type { MessagingSlackMention, MessagingSlackSend } from "../messaging/messaging-threads";
 import { EXTERNAL_EVENT_END, EXTERNAL_EVENT_START } from "../routines/webhook-trigger";
 import { withoutEvents } from "./github-output";

@@ -1,30 +1,30 @@
-import type { OpenBotDesktopApi } from "@openbot/contracts/ipc";
+import type { DaniDexDesktopApi } from "@dani-dex/contracts/ipc";
 
 interface SettingsPort {
-  getAgentDefaults: OpenBotDesktopApi["getAgentDefaults"];
-  getAgentMemoryLimitPreference: OpenBotDesktopApi["getAgentMemoryLimitPreference"];
-  getAnalyticsPreference: OpenBotDesktopApi["getAnalyticsPreference"];
-  getAppBehaviorPreference: OpenBotDesktopApi["getAppBehaviorPreference"];
-  getApprovalAutomation: OpenBotDesktopApi["getApprovalAutomation"];
-  getBusyMessageModePreference: OpenBotDesktopApi["getBusyMessageModePreference"];
-  getExternalLinkPreference: OpenBotDesktopApi["getExternalLinkPreference"];
-  listExternalLinkBrowsers: OpenBotDesktopApi["listExternalLinkBrowsers"];
-  chooseExternalLinkApp: OpenBotDesktopApi["chooseExternalLinkApp"];
-  onExternalLinkFallback: OpenBotDesktopApi["onExternalLinkFallback"];
-  getRemoteNetworkRoute: OpenBotDesktopApi["getRemoteNetworkRoute"];
-  getRemoteSessionReusePreference: OpenBotDesktopApi["getRemoteSessionReusePreference"];
-  onAgentMemoryLimitPreference: OpenBotDesktopApi["onAgentMemoryLimitPreference"];
-  onAnalyticsPreference: OpenBotDesktopApi["onAnalyticsPreference"];
-  onApprovalAutomation: OpenBotDesktopApi["onApprovalAutomation"];
-  onOpenSettings: OpenBotDesktopApi["onOpenSettings"];
-  onOpenUpdateSettings: OpenBotDesktopApi["onOpenUpdateSettings"];
-  setAnalyticsPreference: OpenBotDesktopApi["setAnalyticsPreference"];
-  setAppBehaviorPreference: OpenBotDesktopApi["setAppBehaviorPreference"];
-  setExternalLinkPreference: OpenBotDesktopApi["setExternalLinkPreference"];
-  setRemoteNetworkRoute: OpenBotDesktopApi["setRemoteNetworkRoute"];
-  setRemoteSessionReusePreference: OpenBotDesktopApi["setRemoteSessionReusePreference"];
+  getAgentDefaults: DaniDexDesktopApi["getAgentDefaults"];
+  getAgentMemoryLimitPreference: DaniDexDesktopApi["getAgentMemoryLimitPreference"];
+  getAnalyticsPreference: DaniDexDesktopApi["getAnalyticsPreference"];
+  getAppBehaviorPreference: DaniDexDesktopApi["getAppBehaviorPreference"];
+  getApprovalAutomation: DaniDexDesktopApi["getApprovalAutomation"];
+  getBusyMessageModePreference: DaniDexDesktopApi["getBusyMessageModePreference"];
+  getExternalLinkPreference: DaniDexDesktopApi["getExternalLinkPreference"];
+  listExternalLinkBrowsers: DaniDexDesktopApi["listExternalLinkBrowsers"];
+  chooseExternalLinkApp: DaniDexDesktopApi["chooseExternalLinkApp"];
+  onExternalLinkFallback: DaniDexDesktopApi["onExternalLinkFallback"];
+  getRemoteNetworkRoute: DaniDexDesktopApi["getRemoteNetworkRoute"];
+  getRemoteSessionReusePreference: DaniDexDesktopApi["getRemoteSessionReusePreference"];
+  onAgentMemoryLimitPreference: DaniDexDesktopApi["onAgentMemoryLimitPreference"];
+  onAnalyticsPreference: DaniDexDesktopApi["onAnalyticsPreference"];
+  onApprovalAutomation: DaniDexDesktopApi["onApprovalAutomation"];
+  onOpenSettings: DaniDexDesktopApi["onOpenSettings"];
+  onOpenUpdateSettings: DaniDexDesktopApi["onOpenUpdateSettings"];
+  setAnalyticsPreference: DaniDexDesktopApi["setAnalyticsPreference"];
+  setAppBehaviorPreference: DaniDexDesktopApi["setAppBehaviorPreference"];
+  setExternalLinkPreference: DaniDexDesktopApi["setExternalLinkPreference"];
+  setRemoteNetworkRoute: DaniDexDesktopApi["setRemoteNetworkRoute"];
+  setRemoteSessionReusePreference: DaniDexDesktopApi["setRemoteSessionReusePreference"];
   agent: Pick<
-    OpenBotDesktopApi["agent"],
+    DaniDexDesktopApi["agent"],
     | "listAgents"
     | "updateAgent"
     | "listAgentNotificationLevels"
@@ -33,13 +33,13 @@ interface SettingsPort {
     | "onSyncChanged"
   >;
   dynamicIsland: Pick<
-    OpenBotDesktopApi["dynamicIsland"],
+    DaniDexDesktopApi["dynamicIsland"],
     "getBuiltInDisplayGeometry" | "getPreference" | "onPreference" | "setPreference" | "setXWayland"
   >;
-  notifications: Pick<OpenBotDesktopApi["notifications"], "getPreference" | "openSettings" | "setPreference" | "test">;
-  update: Pick<OpenBotDesktopApi["update"], "getPreference" | "onPreference" | "setPreference">;
+  notifications: Pick<DaniDexDesktopApi["notifications"], "getPreference" | "openSettings" | "setPreference" | "test">;
+  update: Pick<DaniDexDesktopApi["update"], "getPreference" | "onPreference" | "setPreference">;
 }
 
 export function settingsPort(): SettingsPort {
-  return window.openbot;
+  return window.daniDex;
 }

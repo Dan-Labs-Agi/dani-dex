@@ -1,4 +1,4 @@
-import { AppLogo } from "@openbot/brand";
+import { AppLogo } from "@dani-dex/brand";
 import type { JSX } from "@solidjs/web";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import "../../styles.css";
@@ -8,7 +8,7 @@ import aThread from "../../content/guides/media/openbot-101/a-thread.webp";
 import pickAModel from "../../content/guides/media/openbot-101/pick-a-model.webp";
 import { formatArticleDate } from "../../lib/content-collection";
 import { GUIDES_COLLECTION } from "../../lib/guides";
-import { EXTERNAL_LINK_REL, OPENBOT_LINKS } from "../../lib/landing-links";
+import { DANI_DEX_LINKS, EXTERNAL_LINK_REL } from "../../lib/landing-links";
 import { Button } from "../ui/button";
 import { ArticleGradient } from "./ArticleGradient";
 import { ArticleImage } from "./ArticleMedia";
@@ -33,7 +33,7 @@ function StoryHeader() {
       </a>
       <div class="site-header-actions">
         <Button
-          href={OPENBOT_LINKS.contact}
+          href={DANI_DEX_LINKS.contact}
           target="_blank"
           rel={EXTERNAL_LINK_REL}
           variant="secondary"

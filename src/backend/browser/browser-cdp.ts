@@ -9,11 +9,11 @@ import type {
   BrowserLocation,
   BrowserSnapshot,
   BrowserTarget,
-} from "@openbot/contracts/ipc";
-import { type DynamicRecord, isBoolean, isDynamicRecord, isNumber, isString } from "@openbot/contracts/runtime-values";
-import { BROWSER_VIEW_MAX_CLIPBOARD_TEXT } from "@openbot/contracts/team-protocol/browser-view-v1";
-import { sourceText } from "@openbot/i18n/source";
-import { redactText } from "@openbot/logging";
+} from "@dani-dex/contracts/ipc";
+import { type DynamicRecord, isBoolean, isDynamicRecord, isNumber, isString } from "@dani-dex/contracts/runtime-values";
+import { BROWSER_VIEW_MAX_CLIPBOARD_TEXT } from "@dani-dex/contracts/team-protocol/browser-view-v1";
+import { sourceText } from "@dani-dex/i18n/source";
+import { redactText } from "@dani-dex/logging";
 import { Deferred, Effect, Exit, Fiber, Option, Scope } from "effect";
 import type { NativeImage, WebContents } from "electron";
 import { BROWSER_VALUE_TOO_LARGE } from "../providers/model-text-limit";
@@ -113,7 +113,7 @@ const BROWSER_LOCATION_DEFAULT_ACCURACY = 50;
 const PAGE_ANSWER_WAIT_MS = 2_000;
 const PAGE_ANSWER_RETRY_MS = 100;
 const MAX_RESULT_BYTES = 64 * 1024;
-const DOCUMENT_ID_PROPERTY = "__openbot_browser_document_id__";
+const DOCUMENT_ID_PROPERTY = "__dani_dex_browser_document_id__";
 const MAX_SNAPSHOT_FRAMES = 12;
 const DOM_QUIET_MS = 250;
 const CHOOSER_WAIT_MS = 5_000;
@@ -232,23 +232,23 @@ const MAX_FOCUSED_FRAME_DEPTH = 8;
 const CLICK_PRESS_ATTEMPTS = 3;
 
 const COUNT_TYPED_KEYS = `
-  globalThis.openbotTypedKeys?.view.removeEventListener('keydown', globalThis.openbotTypedKeys.listener, true);
+  globalThis.daniDexTypedKeys?.view.removeEventListener('keydown', globalThis.daniDexTypedKeys.listener, true);
   const typedKeys = {
     view: this.ownerDocument.defaultView, count: 0, text: 'value' in this ? String(this.value) : this.textContent,
     listener: () => { typedKeys.count += 1; },
   };
   typedKeys.view.addEventListener('keydown', typedKeys.listener, true);
-  globalThis.openbotTypedKeys = typedKeys;`;
+  globalThis.daniDexTypedKeys = typedKeys;`;
 const TYPED_KEY_ARRIVED_FUNCTION = `function(expected) {
-  const typedKeys = globalThis.openbotTypedKeys;
+  const typedKeys = globalThis.daniDexTypedKeys;
   if (!typedKeys) return true;
   typedKeys.view.removeEventListener('keydown', typedKeys.listener, true);
-  globalThis.openbotTypedKeys = undefined;
+  globalThis.daniDexTypedKeys = undefined;
   const text = 'value' in this ? String(this.value) : this.textContent;
   return typedKeys.count >= expected || text !== typedKeys.text;
 }`;
 const SAVE_TYPED_TEXT_FUNCTION = `function() {
-  if (globalThis.openbotTypedKeys) globalThis.openbotTypedKeys.text = 'value' in this ? String(this.value) : this.textContent;
+  if (globalThis.daniDexTypedKeys) globalThis.daniDexTypedKeys.text = 'value' in this ? String(this.value) : this.textContent;
 }`;
 const PASTE_APPLY_WAIT_MS = 1000;
 const PASTE_HANDLER_WAIT_MS = 50;

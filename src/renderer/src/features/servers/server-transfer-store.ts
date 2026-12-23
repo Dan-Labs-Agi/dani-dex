@@ -1,26 +1,26 @@
 import type {
+  DaniDexDesktopApi,
   InstanceTransferPreview,
   InstanceTransferResult,
   InstanceTransferSummary,
-  OpenBotDesktopApi,
-} from "@openbot/contracts/ipc";
-import { toast } from "@openbot/ui";
+} from "@dani-dex/contracts/ipc";
+import { toast } from "@dani-dex/ui";
 import type {
   InstanceExportOptions,
   InstanceExportPhase,
   InstanceImportPhase,
   InstanceTransferScreen,
   TransferUploadState,
-} from "@openbot/ui/features/transfer/InstanceTransferView";
-import { currentText } from "@openbot/ui/text";
+} from "@dani-dex/ui/features/transfer/InstanceTransferView";
+import { currentText } from "@dani-dex/ui/text";
 import { createEffect, createStore, onCleanup } from "solid-js";
 import { desktopAnalytics } from "../../analytics";
 
 export type ServerTransferCalls = Omit<
-  OpenBotDesktopApi["instanceTransfer"],
+  DaniDexDesktopApi["instanceTransfer"],
   "showExport" | "copy" | "onUploadProgress"
 > &
-  Partial<Pick<OpenBotDesktopApi["instanceTransfer"], "showExport" | "onUploadProgress">>;
+  Partial<Pick<DaniDexDesktopApi["instanceTransfer"], "showExport" | "onUploadProgress">>;
 
 interface ServerTransferState {
   screen: InstanceTransferScreen;

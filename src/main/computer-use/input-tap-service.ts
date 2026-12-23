@@ -1,6 +1,6 @@
 import { type ChildProcessWithoutNullStreams, spawn } from "node:child_process";
 import { createInterface } from "node:readline";
-import type { TeachCaptureStatus, TeachTrace } from "@openbot/contracts/ipc";
+import type { TeachCaptureStatus, TeachTrace } from "@dani-dex/contracts/ipc";
 import { InputTapSteps, parseInputTapLine } from "../../backend/teach/input-tap-parser";
 import type { TeachTraceStore } from "../../backend/teach/teach-trace-store";
 import type { DesktopTeachRecorder } from "./desktop-teach-recorder";

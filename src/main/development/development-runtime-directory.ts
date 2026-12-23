@@ -14,11 +14,11 @@ export function devRuntimeDirectory(
   }
   if (platform === "win32") {
     const localAppData = environment.LOCALAPPDATA?.trim() || win32.join(homeDirectory, "AppData", "Local");
-    return win32.join(localAppData, "dani-dex", "openbot-dev-instances");
+    return win32.join(localAppData, "dani-dex", "dani-dex-dev-instances");
   }
   if (platform === "darwin") return posix.join(homeDirectory, "Library", "Caches", "dani-dex", "dev");
   const runtimeDirectory = environment.XDG_RUNTIME_DIR?.trim();
-  if (runtimeDirectory && posix.isAbsolute(runtimeDirectory)) return posix.join(runtimeDirectory, "openbot-dev");
+  if (runtimeDirectory && posix.isAbsolute(runtimeDirectory)) return posix.join(runtimeDirectory, "dani-dex-dev");
   return posix.join(homeDirectory, ".cache", "openbot", "dev");
 }
 

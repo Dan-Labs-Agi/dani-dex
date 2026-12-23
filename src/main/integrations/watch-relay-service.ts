@@ -1,4 +1,4 @@
-import type { TeamMemberSummary } from "@openbot/contracts/ipc";
+import type { TeamMemberSummary } from "@dani-dex/contracts/ipc";
 import {
   openWatchRequest,
   sealWatchReply,
@@ -10,10 +10,10 @@ import {
   watchClockAccepts,
   watchProofMessage,
   watchSealedDigest,
-} from "@openbot/contracts/signal-protocol/watch-relay";
-import type { WatchRelaySetup } from "@openbot/contracts/team-protocol/watch-relay-v1";
-import type { WatchCommand } from "@openbot/contracts/watch-protocol";
-import { createOpenBotLogger, toLogValue } from "@openbot/logging";
+} from "@dani-dex/contracts/signal-protocol/watch-relay";
+import type { WatchRelaySetup } from "@dani-dex/contracts/team-protocol/watch-relay-v1";
+import type { WatchCommand } from "@dani-dex/contracts/watch-protocol";
+import { createDaniDexLogger, toLogValue } from "@dani-dex/logging";
 import { Effect, Exit, Result } from "effect";
 import type { WatchIngressAnswer, WatchIngressDelivery } from "../hosting/signal-ingress";
 import type { PreferenceStore } from "../preference-file";
@@ -26,7 +26,7 @@ import type {
 import type { WatchRelayKey, WatchRelayWanted } from "./watch-relay-key";
 import { shrunkWatchSnapshots } from "./watch-relay-snapshot";
 
-const logger = createOpenBotLogger("watch-relay");
+const logger = createDaniDexLogger("watch-relay");
 
 const REPLAY_WINDOW_MS = 10 * 60_000;
 const REPLAY_LIMIT = 10_000;

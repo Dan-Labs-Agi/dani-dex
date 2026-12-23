@@ -1,5 +1,5 @@
 import { spawn } from "node:child_process";
-import { sourceText } from "@openbot/i18n/source";
+import { sourceText } from "@dani-dex/i18n/source";
 import { Deferred, Effect } from "effect";
 import { cliSpawnTarget } from "../../backend/process/cli";
 import { stopWindowsProcessTree } from "../../backend/process/windows-process-tree";

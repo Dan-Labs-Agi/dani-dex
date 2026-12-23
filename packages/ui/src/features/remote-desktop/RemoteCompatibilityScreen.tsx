@@ -1,6 +1,6 @@
-import type { ServerSummary } from "@openbot/contracts/ipc";
-import { Alert, AlertContent, AlertDescription, Button } from "@openbot/ui";
-import { useText } from "@openbot/ui/text";
+import type { ServerSummary } from "@dani-dex/contracts/ipc";
+import { Alert, AlertContent, AlertDescription, Button } from "@dani-dex/ui";
+import { useText } from "@dani-dex/ui/text";
 import { For, Show } from "solid-js";
 
 export function RemoteCompatibilityScreen(props: { server: ServerSummary; onRetry: () => Promise<void> }) {

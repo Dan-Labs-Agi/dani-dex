@@ -38,7 +38,7 @@ Usage: openbot-instance <command>
   upgrade <name> | --all      Pull the image and make the container again.
   update-request <name>       Run by openbot-instance-update@<name>.service when the app asks
                               for an update.
-  run <name> <command>        Run `openbot <command>` in the instance, for example
+  run <name> <command>        Run `dani-dex <command>` in the instance, for example
                               status, login, mobile-connect or name.
   backup <name> [--verify]    Stop the instance, copy /data to OPENBOT_BACKUP_DIR, and start it
                               again. With --verify, then verify the new backup.

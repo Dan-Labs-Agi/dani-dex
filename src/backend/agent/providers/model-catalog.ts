@@ -1,6 +1,6 @@
-import type { AgentModelOption, ProviderModelSource } from "@openbot/contracts/ipc";
-import { isAgentModel, isReasoningEffort } from "@openbot/contracts/ipc";
-import { createOpenBotLogger, registerPublicValues } from "@openbot/logging";
+import type { AgentModelOption, ProviderModelSource } from "@dani-dex/contracts/ipc";
+import { isAgentModel, isReasoningEffort } from "@dani-dex/contracts/ipc";
+import { createDaniDexLogger, registerPublicValues } from "@dani-dex/logging";
 import { Effect, Result } from "effect";
 import { providerCheckTimeoutMs } from "../../disk-restore";
 import { decodeModelListResponse, type ModelListResponse } from "../../protocol";
@@ -19,7 +19,7 @@ import { isProviderTimeout } from "./provider-status";
 
 type ProviderModelCatalog = NonNullable<BuiltInProviderDriver["catalog"]>;
 
-const logger = createOpenBotLogger("provider-runtime");
+const logger = createDaniDexLogger("provider-runtime");
 const MODEL_METADATA_FALLBACKS = [...FALLBACK_MODELS, ...OPENCODE_FREE_MODEL_FALLBACKS];
 
 function isOlderListing(

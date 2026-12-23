@@ -1,6 +1,6 @@
 import { uptime } from "node:os";
 import { join, resolve } from "node:path";
-import { parseInviteUrl, selfHostedApiOrigin } from "@openbot/contracts/invite-links";
+import { parseInviteUrl, selfHostedApiOrigin } from "@dani-dex/contracts/invite-links";
 import {
   type AgentEvent,
   type AgentSummary,
@@ -11,11 +11,11 @@ import {
   IPC_ENDPOINTS,
   LOCAL_SERVER_ID,
   type QuitGuard,
-} from "@openbot/contracts/ipc";
-import { createFormat, localeDirection, resolveLocale, translateFor, withHourCycle } from "@openbot/i18n";
-import { localizeSourceText } from "@openbot/i18n/source";
-import { createOpenBotLogger, toLogValue } from "@openbot/logging";
-import { createRemoteDirectoryRefresh } from "@openbot/team-client/remote-directory";
+} from "@dani-dex/contracts/ipc";
+import { createFormat, localeDirection, resolveLocale, translateFor, withHourCycle } from "@dani-dex/i18n";
+import { localizeSourceText } from "@dani-dex/i18n/source";
+import { createDaniDexLogger, toLogValue } from "@dani-dex/logging";
+import { createRemoteDirectoryRefresh } from "@dani-dex/team-client/remote-directory";
 import { Effect, Semaphore } from "effect";
 import {
   app,
@@ -37,9 +37,9 @@ import {
 } from "electron";
 import { localTimezone } from "../backend/agent/routines/routine-tools";
 import { replaceInvalidLinuxSystemLanguages } from "../backend/browser/browser-policy";
+import { LATEST_SCHEMA_VERSION, NewerDatabaseError } from "../backend/dani-dex-database-schema";
 import { setDiskRestoreProbe } from "../backend/disk-restore";
 import { runCauseEffect } from "../backend/effect-boundary";
-import { LATEST_SCHEMA_VERSION, NewerDatabaseError } from "../backend/openbot-database-schema";
 import { perfTime } from "../backend/perf-probe-hooks";
 import { OWNER_NOTIFICATION_KEY } from "./agent-notification-level-store";
 import { watchAppArchive } from "./app-archive-watch";
@@ -203,7 +203,7 @@ import { restartOutsideWindowsPackage } from "./windows-package-restart";
 guardConsoleOutput([process.stdout, process.stderr], () => {
   if (!app.isPackaged) app.quit();
 });
-const logger = createOpenBotLogger("main");
+const logger = createDaniDexLogger("main");
 
 let crashTrace: TraceFile | null = null;
 let runMarker: RunMarker | null = null;

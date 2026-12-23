@@ -1,4 +1,4 @@
-import { isDynamicRecord } from "@openbot/contracts/runtime-values";
+import { isDynamicRecord } from "@dani-dex/contracts/runtime-values";
 
 const COLLAPSED_KEY = "openbot:library-collapsed-rows";
 const FAVORITES_KEY = "openbot:library-favorites";

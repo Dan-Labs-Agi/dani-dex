@@ -1,14 +1,14 @@
-import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
+import { INPUT_LIMITS } from "@dani-dex/contracts/input-limits";
 import type {
   AgentEvent,
   AgentTask,
   AgentTasksSnapshot,
   ArchivedAgentTasksCursor,
   ConversationSnapshot,
-} from "@openbot/contracts/ipc";
-import type { AppTextKey } from "@openbot/i18n";
-import { retryOperationIds } from "@openbot/team-client/retry-operation-id";
-import { currentText } from "@openbot/ui/text";
+} from "@dani-dex/contracts/ipc";
+import type { AppTextKey } from "@dani-dex/i18n";
+import { retryOperationIds } from "@dani-dex/team-client/retry-operation-id";
+import { currentText } from "@dani-dex/ui/text";
 import { createEffect, createMemo, createStore, untrack } from "solid-js";
 import { actionToast } from "../../action-toast";
 import { desktopAnalytics } from "../../analytics";

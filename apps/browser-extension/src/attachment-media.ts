@@ -1,8 +1,8 @@
-import { attachmentMimeTypeForName, playableMediaKind } from "@openbot/contracts/attachment-files";
-import type { AttachmentSummary } from "@openbot/contracts/ipc";
-import { base64ToBytes, bytesToBase64 } from "@openbot/team-client/base64";
-import { MOBILE_ATTACHMENT_BYTES } from "@openbot/team-client/remote-peer";
-import type { AttachmentMediaSource } from "@openbot/ui/features/conversation/AttachmentCards";
+import { attachmentMimeTypeForName, playableMediaKind } from "@dani-dex/contracts/attachment-files";
+import type { AttachmentSummary } from "@dani-dex/contracts/ipc";
+import { base64ToBytes, bytesToBase64 } from "@dani-dex/team-client/base64";
+import { MOBILE_ATTACHMENT_BYTES } from "@dani-dex/team-client/remote-peer";
+import type { AttachmentMediaSource } from "@dani-dex/ui/features/conversation/AttachmentCards";
 import { createSignal } from "solid-js";
 
 export interface HostFile {

@@ -10,7 +10,7 @@ disk and container on first use. Allow for the compressed disk, extracted disk, 
 From the dani-dex checkout, run the three-task deterministic smoke test:
 
 ```sh
-/path/to/OSWorld/.venv/bin/python scripts/osworld_bench.py --osworld /path/to/OSWorld --smoke --output .openbot-build/osworld-smoke
+/path/to/OSWorld/.venv/bin/python scripts/osworld_bench.py --osworld /path/to/OSWorld --smoke --output .dani-build/osworld-smoke
 ```
 
 The replay sends a fixed action sequence to the benchmark guest. It tests guest reset, screenshot
@@ -65,7 +65,7 @@ and action space, not a full OSWorld leaderboard score.
 ```sh
 /path/to/OSWorld/.venv/bin/python -B scripts/osworld_rsi.py \
   --osworld /path/to/OSWorld --model 1 --max-steps 8 \
-  --output .openbot-build/osworld-rsi-01
+  --output .dani-build/osworld-rsi-01
 ```
 
 The loop measures the incumbent, reads its action rejection and termination counts, and proposes
@@ -100,8 +100,8 @@ model, tasks and step cap it was measured on.
 
 ```sh
 /path/to/OSWorld/.venv/bin/python -B scripts/osworld_rsi.py \
-  --osworld /path/to/OSWorld --model 1 --max-steps 8 --sim .openbot-build/sim.json \
-  --output .openbot-build/osworld-rsi-02
+  --osworld /path/to/OSWorld --model 1 --max-steps 8 --sim .dani-build/sim.json \
+  --output .dani-build/osworld-rsi-02
 ```
 
 With `--sim`, the same change is not measured twice: an overlay already measured without a gain under

@@ -1,5 +1,5 @@
-import { BuyCreditsPage } from "@openbot/ui/features/credits/BuyCreditsPage";
-import { createCreditsStore } from "@openbot/ui/features/credits/credits-store";
+import { BuyCreditsPage } from "@dani-dex/ui/features/credits/BuyCreditsPage";
+import { createCreditsStore } from "@dani-dex/ui/features/credits/credits-store";
 import { appPort } from "../../app-port";
 import { useCreditModels } from "../credits/credits-context";
 import { useWindowPage } from "./window-page-context";

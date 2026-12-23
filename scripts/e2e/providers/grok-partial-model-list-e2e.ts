@@ -3,13 +3,13 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { AGENT_PROVIDERS } from "@openbot/contracts/ipc";
+import { AGENT_PROVIDERS } from "@dani-dex/contracts/ipc";
 import { Effect } from "effect";
 import type { AgentBrowserHost } from "../../../src/backend/agent/turns/turn-lifecycle";
 import { installFakeAgent, readJsonl } from "../../provider-fakes/host";
 
-const OUT = resolve(import.meta.dirname, "../../../.openbot-build/grok-partial-model-list-e2e");
-const root = await mkdtemp(join(tmpdir(), "openbot-grok-partial-list-"));
+const OUT = resolve(import.meta.dirname, "../../../.dani-build/grok-partial-model-list-e2e");
+const root = await mkdtemp(join(tmpdir(), "dani-dex-grok-partial-list-"));
 const userData = join(root, "user-data");
 const home = join(root, "home");
 const fakeGrok = join(root, "grok");
@@ -26,7 +26,7 @@ const { AgentService } = await import("../../../src/backend/agent/agent-service"
 const { AgentStore } = await import("../../../src/backend/stores/agent-store");
 const { runCauseEffect } = await import("../../../src/backend/effect-boundary");
 const { MailboxStore } = await import("../../../src/backend/stores/mailbox-store");
-const { OpenBotDatabase } = await import("../../../src/backend/openbot-database");
+const { DaniDexDatabase } = await import("../../../src/backend/dani-dex-database");
 
 interface SetupLine {
   event: string;
@@ -78,7 +78,7 @@ const report: {
 
 writeFileSync(controlPath, JSON.stringify({ partial: 0 }));
 await installFakeAgent(fakeGrok, "grok-partial-list", { FAKE_LOG: logPath, FAKE_CONTROL: controlPath });
-const database = new OpenBotDatabase(userData);
+const database = new DaniDexDatabase(userData);
 const store = new AgentStore(userData, home, database);
 const mailbox = new MailboxStore(userData, store.sharedRoot, store.database);
 const agents = new AgentService({

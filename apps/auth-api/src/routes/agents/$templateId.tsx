@@ -1,10 +1,10 @@
-import type { AgentTemplateDetail } from "@openbot/contracts/ipc";
+import type { AgentTemplateDetail } from "@dani-dex/contracts/ipc";
 import { createFileRoute, notFound } from "@tanstack/solid-router";
 import { AgentTemplateNotSharedPage } from "../../components/agents/AgentTemplateNotSharedPage";
 import { AgentTemplatePage } from "../../components/agents/AgentTemplatePage";
 import { agentTemplatePath } from "../../lib/agent-template-path";
 import { readAgentTemplate } from "../../lib/agent-templates";
-import { OPENBOT_SOCIAL_IMAGE_ALT, OPENBOT_SOCIAL_IMAGE_URL } from "../../lib/site-metadata";
+import { DANI_DEX_SOCIAL_IMAGE_ALT, DANI_DEX_SOCIAL_IMAGE_URL } from "../../lib/site-metadata";
 
 async function loadAgentTemplate(templateId: string): Promise<AgentTemplateDetail> {
   const template = await readAgentTemplate({ data: templateId });
@@ -13,8 +13,8 @@ async function loadAgentTemplate(templateId: string): Promise<AgentTemplateDetai
 }
 
 async function agentTemplateHead(template: AgentTemplateDetail, siteUrl: string) {
-  const { AGENT_TEMPLATE_CARD } = await import("@openbot/contracts/ipc");
-  const { markdownPreviewText } = await import("@openbot/contracts/markdown-preview-text");
+  const { AGENT_TEMPLATE_CARD } = await import("@dani-dex/contracts/ipc");
+  const { markdownPreviewText } = await import("@dani-dex/contracts/markdown-preview-text");
   const url = new URL(agentTemplatePath(template.id), siteUrl).toString();
   const title = `${template.name} — dani-dex agent`;
   const description = template.title || markdownPreviewText(template.description).slice(0, 200);
@@ -23,7 +23,7 @@ async function agentTemplateHead(template: AgentTemplateDetail, siteUrl: string)
         url: new URL(template.cardUrl, siteUrl).toString(),
         alt: `${template.name}, an dani-dex agent by ${template.creatorName}`,
       }
-    : { url: OPENBOT_SOCIAL_IMAGE_URL, alt: OPENBOT_SOCIAL_IMAGE_ALT };
+    : { url: DANI_DEX_SOCIAL_IMAGE_URL, alt: DANI_DEX_SOCIAL_IMAGE_ALT };
   return {
     meta: [
       { title },

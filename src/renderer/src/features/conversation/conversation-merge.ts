@@ -1,4 +1,4 @@
-import type { ConversationPage } from "@openbot/contracts/ipc";
+import type { ConversationPage } from "@dani-dex/contracts/ipc";
 
 type ConversationPageMerge = "replace" | "older" | "latest";
 

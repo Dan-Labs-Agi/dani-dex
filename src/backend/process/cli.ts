@@ -4,21 +4,21 @@ import { access, lstat, open, realpath, stat } from "node:fs/promises";
 import { homedir } from "node:os";
 import { basename, delimiter, dirname, extname, isAbsolute, join, posix, resolve, win32 } from "node:path";
 import { promisify, stripVTControlCharacters } from "node:util";
-import { olderVersion } from "@openbot/contracts/cli-version";
-import { type AgentProviderId, agentProviderName } from "@openbot/contracts/ipc";
-import { isDynamicRecord } from "@openbot/contracts/runtime-values";
-import { sourceText } from "@openbot/i18n/source";
-import { createOpenBotLogger } from "@openbot/logging";
+import { olderVersion } from "@dani-dex/contracts/cli-version";
+import { type AgentProviderId, agentProviderName } from "@dani-dex/contracts/ipc";
+import { isDynamicRecord } from "@dani-dex/contracts/runtime-values";
+import { sourceText } from "@dani-dex/i18n/source";
+import { createDaniDexLogger } from "@dani-dex/logging";
 import { Deferred, Effect, Fiber, Option, Result, type Scope } from "effect";
 import { providerCheckTimeoutMs } from "../disk-restore";
 import type { SignInRegion } from "../providers/kimi/kimi-region";
 import { type ProviderClientOperationError, providerCall, providerFailure } from "../providers/provider-client-effects";
 import { PROVIDER_PROCESS_GROUP, readProcessGroupOutput } from "../providers/provider-process-group";
 
-export { compareReleases, isVersion, olderVersion } from "@openbot/contracts/cli-version";
+export { compareReleases, isVersion, olderVersion } from "@dani-dex/contracts/cli-version";
 
 const execFileAsync = promisify(execFile);
-const logger = createOpenBotLogger("provider-runtime");
+const logger = createDaniDexLogger("provider-runtime");
 const loggedStartFailures = new Set<string>();
 const MINIMUM_CODEX_VERSION = [0, 156, 0] as const;
 const MINIMUM_CLAUDE_VERSION = [2, 1, 232] as const;

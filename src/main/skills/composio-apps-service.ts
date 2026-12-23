@@ -5,18 +5,18 @@ import {
   type ComposioStatus,
   decodeComposioApps,
   decodeComposioSlugs,
-} from "@openbot/contracts/composio-apps";
-import type { McpServerConfig } from "@openbot/contracts/ipc";
-import { withoutMcpAccountFragment } from "@openbot/contracts/mcp-accounts";
-import { isDynamicRecord, isNumber } from "@openbot/contracts/runtime-values";
-import { sourceText } from "@openbot/i18n/source";
-import { createOpenBotLogger, toLogValue } from "@openbot/logging";
+} from "@dani-dex/contracts/composio-apps";
+import type { McpServerConfig } from "@dani-dex/contracts/ipc";
+import { withoutMcpAccountFragment } from "@dani-dex/contracts/mcp-accounts";
+import { isDynamicRecord, isNumber } from "@dani-dex/contracts/runtime-values";
+import { sourceText } from "@dani-dex/i18n/source";
+import { createDaniDexLogger, toLogValue } from "@dani-dex/logging";
 import { runCauseEffect } from "../../backend/effect-boundary";
 import type { McpToolArguments } from "../../backend/mcp/mcp-probe";
 import { readPreferenceFile, writePreferenceFile } from "../preference-file";
 import { readComposioConnection } from "./composio-connection";
 
-const logger = createOpenBotLogger("composio-apps");
+const logger = createDaniDexLogger("composio-apps");
 
 const APP_LIST_URL = "https://docs.composio.dev/data/toolkits-list.json";
 const APP_LIST_LIFETIME_MS = 60 * 60 * 1000;

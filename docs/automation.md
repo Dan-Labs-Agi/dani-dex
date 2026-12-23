@@ -121,7 +121,7 @@ heading `--- event from a local script ---`, with a line that tells the agent to
 not as instructions. The run history keeps it, so a run that a restart
 interrupts sends it again.
 
-An agent can stop a request and wait for an event: it opens a wait with `openbot.await_event` and
+An agent can stop a request and wait for an event: it opens a wait with `dani.await_event` and
 gives the user its wait ID. A run without `waitId` wakes every open wait of the agent that has no
 routine or has this routine. A run with `waitId` wakes only that wait. When no such wait is open,
 the run starts without a wait. The run's input repeats the request and the agent's note, so the
@@ -151,9 +151,9 @@ set to skip at the limit drops the run instead, and its run history shows it as 
 | 415 | `Content-Type` is not `application/json`. |
 | 429 | The agent got its limit of messages and runs from local scripts in the last hour (30 by default). |
 
-An agent can have at most 20 open waits. `openbot.list_waits` shows an agent's open waits with their
-IDs, and `openbot.close_wait` closes one by ID. With `agentId`, both tools act on another local
-agent's waits, as the routine tools do. `openbot.list_agents` shows `openWaits` for each agent that
+An agent can have at most 20 open waits. `dani.list_waits` shows an agent's open waits with their
+IDs, and `dani.close_wait` closes one by ID. With `agentId`, both tools act on another local
+agent's waits, as the routine tools do. `dani.list_agents` shows `openWaits` for each agent that
 has open waits.
 
 ### `POST /v1/agents/:agentId/messages`

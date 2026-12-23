@@ -1,13 +1,13 @@
-import { DEFAULT_APP_LANGUAGE } from "@openbot/contracts/app-language";
-import { loadLocale, resolveLocale } from "@openbot/i18n";
+import { DEFAULT_APP_LANGUAGE } from "@dani-dex/contracts/app-language";
+import { loadLocale, resolveLocale } from "@dani-dex/i18n";
 import { createLazyFileRoute } from "@tanstack/solid-router";
 import { createSignal, lazy, onSettled, Show } from "solid-js";
 
-const OpenBotPlayground = lazy(() =>
+const DaniDexPlayground = lazy(() =>
   Promise.all([
-    import("@openbot/renderer-preview"),
+    import("@dani-dex/renderer-preview"),
     loadLocale(resolveLocale(DEFAULT_APP_LANGUAGE, navigator.language)).catch(() => undefined),
-  ]).then(([module]) => ({ default: module.OpenBotPlayground })),
+  ]).then(([module]) => ({ default: module.DaniDexPlayground })),
 );
 
 export const Route = createLazyFileRoute("/app-preview")({ component: AppPreviewPage });
@@ -19,12 +19,12 @@ export function AppPreviewPage() {
   });
 
   return (
-    <div id="root" class="openbot-playground-root" data-preview-variant="landing">
+    <div id="root" class="dani-dex-playground-root" data-preview-variant="landing">
       <Show
         when={mounted()}
-        fallback={<div class="openbot-playground-loading" role="status" aria-label="Loading dani-dex preview" />}
+        fallback={<div class="dani-dex-playground-loading" role="status" aria-label="Loading dani-dex preview" />}
       >
-        <OpenBotPlayground variant="landing" />
+        <DaniDexPlayground variant="landing" />
       </Show>
     </div>
   );

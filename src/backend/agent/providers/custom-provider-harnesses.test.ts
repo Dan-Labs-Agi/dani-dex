@@ -1,4 +1,4 @@
-import { agentProviderDescriptor } from "@openbot/contracts/agent-providers";
+import { agentProviderDescriptor } from "@dani-dex/contracts/agent-providers";
 import {
   CUSTOM_PROVIDER_DEFAULT_INPUTS,
   CUSTOM_PROVIDER_HARNESS_INPUT_KINDS,
@@ -6,7 +6,7 @@ import {
   CUSTOM_PROVIDER_HARNESSES,
   customProviderHarnessesFor,
   preferredCustomProviderHarness,
-} from "@openbot/contracts/ipc";
+} from "@dani-dex/contracts/ipc";
 import { describe, expect, it } from "vitest";
 
 describe("custom provider harnesses", () => {

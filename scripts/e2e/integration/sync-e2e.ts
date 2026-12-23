@@ -5,7 +5,7 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { isDeepStrictEqual } from "node:util";
-import { createInviteUrl, parseInviteUrl } from "@openbot/contracts/invite-links";
+import { createInviteUrl, parseInviteUrl } from "@dani-dex/contracts/invite-links";
 import {
   AGENT_PROVIDERS,
   type AgentEvent,
@@ -13,31 +13,31 @@ import {
   CHANNEL_CHATS_CAPABILITY,
   CHANNEL_DELETE_CAPABILITY,
   type SidebarPinsSnapshot,
-} from "@openbot/contracts/ipc";
-import { type DynamicRecord, isDynamicRecord } from "@openbot/contracts/runtime-values";
-import { TEAM_API_ROUTES } from "@openbot/contracts/team-api-routes";
+} from "@dani-dex/contracts/ipc";
+import { type DynamicRecord, isDynamicRecord } from "@dani-dex/contracts/runtime-values";
+import { TEAM_API_ROUTES } from "@dani-dex/contracts/team-api-routes";
 import {
   TEAM_APP_VERSION_HEADER,
   TEAM_CAPABILITIES_HEADER,
   TEAM_PROTOCOL_V1_WEBSOCKET,
   TEAM_PROTOCOL_VERSION_HEADER,
-} from "@openbot/contracts/team-protocol";
-import { AGENT_HIDDEN_CAPABILITY, AGENT_HIDDEN_ROUTES } from "@openbot/contracts/team-protocol/agent-hidden-v1";
+} from "@dani-dex/contracts/team-protocol";
+import { AGENT_HIDDEN_CAPABILITY, AGENT_HIDDEN_ROUTES } from "@dani-dex/contracts/team-protocol/agent-hidden-v1";
 import {
   AGENT_NOTIFICATION_LEVELS_CAPABILITY,
   AGENT_NOTIFICATION_LEVELS_ROUTES,
-} from "@openbot/contracts/team-protocol/agent-notification-levels-v1";
-import { CHANNEL_ROUTES } from "@openbot/contracts/team-protocol/channels-v1";
-import { CRM_CAPABILITY, CRM_ROUTES } from "@openbot/contracts/team-protocol/crm-v1";
+} from "@dani-dex/contracts/team-protocol/agent-notification-levels-v1";
+import { CHANNEL_ROUTES } from "@dani-dex/contracts/team-protocol/channels-v1";
+import { CRM_CAPABILITY, CRM_ROUTES } from "@dani-dex/contracts/team-protocol/crm-v1";
 import {
   encodeTeamCapabilitiesV10,
   TEAM_CONVERSATION_UNREAD_CAPABILITY,
-} from "@openbot/contracts/team-protocol/current";
+} from "@dani-dex/contracts/team-protocol/current";
 import {
   SIDEBAR_FOLDERS_CAPABILITY,
   SIDEBAR_FOLDERS_ROUTES,
-} from "@openbot/contracts/team-protocol/sidebar-folders-v1";
-import { SIDEBAR_PINS_CAPABILITY, SIDEBAR_PINS_ROUTES } from "@openbot/contracts/team-protocol/sidebar-pins-v1";
+} from "@dani-dex/contracts/team-protocol/sidebar-folders-v1";
+import { SIDEBAR_PINS_CAPABILITY, SIDEBAR_PINS_ROUTES } from "@dani-dex/contracts/team-protocol/sidebar-pins-v1";
 import {
   AGENTS_SYNC_COLLECTION,
   CHANNELS_SYNC_COLLECTION,
@@ -51,23 +51,23 @@ import {
   SIDEBAR_PINS_SYNC_COLLECTION,
   type SyncCollectionSpec,
   WORKFLOWS_SYNC_COLLECTION,
-} from "@openbot/contracts/team-protocol/sync-collections";
+} from "@dani-dex/contracts/team-protocol/sync-collections";
 import {
   decodeSyncServerMessage,
   SYNC_CAPABILITY,
   type SyncKeyVersion,
   type SyncServerMessage,
-} from "@openbot/contracts/team-protocol/sync-v1";
-import { TEAM_OPEN_PROVIDERS_CAPABILITY } from "@openbot/contracts/team-protocol/v8";
-import { TEAM_ABSENT_CAPABILITIES_HEADER, TEAM_PROTOCOL_V10 } from "@openbot/contracts/team-protocol/v10";
-import { WORKFLOWS_CAPABILITY, WORKFLOWS_ROUTES } from "@openbot/contracts/team-protocol/workflows-v1";
-import { createSyncClient, type SyncClient } from "@openbot/team-client/sync-client";
+} from "@dani-dex/contracts/team-protocol/sync-v1";
+import { TEAM_OPEN_PROVIDERS_CAPABILITY } from "@dani-dex/contracts/team-protocol/v8";
+import { TEAM_ABSENT_CAPABILITIES_HEADER, TEAM_PROTOCOL_V10 } from "@dani-dex/contracts/team-protocol/v10";
+import { WORKFLOWS_CAPABILITY, WORKFLOWS_ROUTES } from "@dani-dex/contracts/team-protocol/workflows-v1";
+import { createSyncClient, type SyncClient } from "@dani-dex/team-client/sync-client";
 import { Effect } from "effect";
 import { AgentService } from "../../../src/backend/agent/agent-service";
 import type { AgentBrowserHost } from "../../../src/backend/agent/turns/turn-lifecycle";
 import { type CrmHandle, createCrm } from "../../../src/backend/crm/crm";
+import { DaniDexDatabase } from "../../../src/backend/dani-dex-database";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
-import { OpenBotDatabase } from "../../../src/backend/openbot-database";
 import { AgentStore } from "../../../src/backend/stores/agent-store";
 import { MailboxStore } from "../../../src/backend/stores/mailbox-store";
 import { SidebarLayoutStore } from "../../../src/backend/stores/sidebar-layout-store";
@@ -83,7 +83,7 @@ import type { TeamApiAgentAccess, TeamApiBrowser, TeamApiOptions } from "../../.
 import { TeamApiServer } from "../../../src/main/team-api-server";
 import { TeamStore } from "../../../src/main/team-store";
 
-const OUT = resolve(import.meta.dirname, "../../../.openbot-build/sync");
+const OUT = resolve(import.meta.dirname, "../../../.dani-build/sync");
 const HOST_VERSION = "0.0.0-e2e";
 const OWNER = { username: "owner-user", password: "owner-password-123" };
 const MEMBER = { username: "member-user", password: "member-password-123" };
@@ -290,7 +290,7 @@ const agentAccess: TeamApiAgentAccess = {
   copyAgent: () => Effect.die(new Error("Not used by this check.")),
 };
 
-const root = await mkdtemp(join(tmpdir(), "openbot-sync-"));
+const root = await mkdtemp(join(tmpdir(), "dani-dex-sync-"));
 const fakeCodex = join(root, "codex");
 const turnGate = join(root, "turn-gate");
 const turnRelease = join(turnGate, "release");
@@ -301,7 +301,7 @@ process.env.CODEX_HOME = join(root, "home", ".codex");
 process.env.OPENBOT_CODEX_PATH = fakeCodex;
 writeFileSync(fakeCodex, fakeCodexSource(turnGate, turnRelease), { mode: 0o755 });
 const userData = join(root, "user-data");
-const database = new OpenBotDatabase(userData);
+const database = new DaniDexDatabase(userData);
 const agentStore = new AgentStore(userData, join(root, "home"), database);
 const mailbox = new MailboxStore(userData, agentStore.sharedRoot, agentStore.database);
 const sidebar = new SidebarLayoutStore(join(userData, "sidebar-layout.json"));

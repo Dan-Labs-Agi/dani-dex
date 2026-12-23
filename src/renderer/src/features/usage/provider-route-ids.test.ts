@@ -1,7 +1,7 @@
 // @vitest-environment node
-import type { ClientAgentModelOption } from "@openbot/contracts/ipc";
-import { findModelOption } from "@openbot/ui/components/provider-accounts";
-import { sameModelRoute } from "@openbot/ui/components/provider-model-options";
+import type { ClientAgentModelOption } from "@dani-dex/contracts/ipc";
+import { findModelOption } from "@dani-dex/ui/components/provider-accounts";
+import { sameModelRoute } from "@dani-dex/ui/components/provider-model-options";
 import { describe, expect, it } from "vitest";
 
 const ONE = "custom:dani-free:dani-free-auto";

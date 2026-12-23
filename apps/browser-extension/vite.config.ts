@@ -25,7 +25,7 @@ const X_CONTENT_SCRIPT = "x-content.js";
 
 function extensionManifest(apiUrl: string, webUrl: string, development: boolean): Plugin {
   return {
-    name: "openbot-extension-manifest",
+    name: "dani-dex-extension-manifest",
     generateBundle() {
       const hostPermissions = [`${new URL(apiUrl).origin}/*`];
       if (development) hostPermissions.push("http://localhost/*", "http://127.0.0.1/*");
@@ -77,19 +77,19 @@ function extensionManifest(apiUrl: string, webUrl: string, development: boolean)
 
 function xContentScript(development: boolean): Plugin {
   return {
-    name: "openbot-x-content-script",
+    name: "dani-dex-x-content-script",
     apply: "build",
     async closeBundle() {
       await build({
         configFile: false,
         logLevel: "warn",
-        define: { __OPENBOT_X_NOTES__: JSON.stringify(development) },
+        define: { __DANI_DEX_X_NOTES__: JSON.stringify(development) },
         build: {
           outDir: "dist",
           emptyOutDir: false,
           minify: !development,
           sourcemap: development ? "inline" : false,
-          lib: { entry: "src/x-content.ts", formats: ["iife"], name: "openbotX", fileName: () => X_CONTENT_SCRIPT },
+          lib: { entry: "src/x-content.ts", formats: ["iife"], name: "daniDexX", fileName: () => X_CONTENT_SCRIPT },
         },
       });
     },

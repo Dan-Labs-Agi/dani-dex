@@ -1,6 +1,16 @@
-import { AppLogo } from "@openbot/brand";
-import { Button, buttonVariants, Download, ErrorReference, Heading, Link2, RefreshCw, Server, Text } from "@openbot/ui";
-import { useText } from "@openbot/ui/text";
+import { AppLogo } from "@dani-dex/brand";
+import {
+  Button,
+  buttonVariants,
+  Download,
+  ErrorReference,
+  Heading,
+  Link2,
+  RefreshCw,
+  Server,
+  Text,
+} from "@dani-dex/ui";
+import { useText } from "@dani-dex/ui/text";
 import { Show } from "solid-js";
 
 export function WebConnectComputer(props: {

@@ -3,19 +3,19 @@ import {
   eventFilterDraft,
   eventFilterDraftsValid,
   eventFiltersFromDrafts,
-} from "@openbot/contracts/event-filter-value";
+} from "@dani-dex/contracts/event-filter-value";
 import type {
   EventFilter,
   EventRoutine,
   EventRoutineOwner,
   RoutineWebhookTrigger,
-} from "@openbot/contracts/ipc-events";
+} from "@dani-dex/contracts/ipc-events";
 import {
   RoutineWebhookCard,
   type RoutineWebhookCardProps,
   type RoutineWebhookCardState,
-} from "@openbot/ui/features/conversation/RoutineWebhookCard";
-import { useText } from "@openbot/ui/text";
+} from "@dani-dex/ui/features/conversation/RoutineWebhookCard";
+import { useText } from "@dani-dex/ui/text";
 import { createEffect, createMemo, createStore } from "solid-js";
 import type { EventRoutinesApi } from "./routine-webhooks-api";
 import { agentRoutinesPort } from "./routines-port";

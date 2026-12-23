@@ -1,4 +1,4 @@
-import type { BrowserTarget } from "@openbot/contracts/ipc";
+import type { BrowserTarget } from "@dani-dex/contracts/ipc";
 import { Effect, type Fiber } from "effect";
 import type { DynamicToolResult } from "../protocol";
 import type { VaultCardSecret } from "../vault/vault-items";

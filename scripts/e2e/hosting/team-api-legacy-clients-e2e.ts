@@ -10,7 +10,7 @@ import {
   type AgentModelOption,
   BROWSER_SECRET_RESPONSE_PATH,
   LEGACY_AGENT_REASONING_EFFORTS,
-} from "@openbot/contracts/ipc";
+} from "@dani-dex/contracts/ipc";
 import {
   createTeamProtocolV2Request,
   createTeamProtocolV8Event,
@@ -42,10 +42,10 @@ import {
   TEAM_PROTOCOL_VERSION_HEADER,
   teamCapabilitiesForProtocol,
   teamProtocolV2AuthenticationTranscript,
-} from "@openbot/contracts/team-protocol";
-import { AGENT_BACKGROUND_WORK_CAPABILITY } from "@openbot/contracts/team-protocol/agent-background-work-v1";
-import { AGENT_NOTIFICATION_LEVELS_CAPABILITY } from "@openbot/contracts/team-protocol/agent-notification-levels-v1";
-import { teamProtocolCapabilityLimit } from "@openbot/contracts/team-protocol/capability-limits";
+} from "@dani-dex/contracts/team-protocol";
+import { AGENT_BACKGROUND_WORK_CAPABILITY } from "@dani-dex/contracts/team-protocol/agent-background-work-v1";
+import { AGENT_NOTIFICATION_LEVELS_CAPABILITY } from "@dani-dex/contracts/team-protocol/agent-notification-levels-v1";
+import { teamProtocolCapabilityLimit } from "@dani-dex/contracts/team-protocol/capability-limits";
 import {
   AGENT_ERROR_LINK_CAPABILITY,
   BROWSER_VAULT_SKIP_CAPABILITY,
@@ -55,32 +55,32 @@ import {
   TEAM_WEB_CLIENT_PROTOCOL,
   TEAM_WEBRTC_CLIENT_PROTOCOL,
   teamWebRtcClientProtocol,
-} from "@openbot/contracts/team-protocol/current";
+} from "@dani-dex/contracts/team-protocol/current";
 import {
   TEAM_REASONING_EFFORTS,
   TEAM_REASONING_EFFORTS_CAPABILITY,
-} from "@openbot/contracts/team-protocol/reasoning-efforts-v1";
-import { TEAM_PI_MUSE_CAPABILITY } from "@openbot/contracts/team-protocol/v7";
-import { decodeTeamProtocolV8CurrentHttpResponse } from "@openbot/contracts/team-protocol/v8-adapter";
-import { decodeTeamProtocolSupportV8Base } from "@openbot/contracts/team-protocol/v8-base";
+} from "@dani-dex/contracts/team-protocol/reasoning-efforts-v1";
+import { TEAM_PI_MUSE_CAPABILITY } from "@dani-dex/contracts/team-protocol/v7";
+import { decodeTeamProtocolV8CurrentHttpResponse } from "@dani-dex/contracts/team-protocol/v8-adapter";
+import { decodeTeamProtocolSupportV8Base } from "@dani-dex/contracts/team-protocol/v8-base";
 import {
   decodeTeamProtocolV8BaseCurrentEvent,
   encodeTeamProtocolV8BaseCurrentEvent,
-} from "@openbot/contracts/team-protocol/v8-base-adapter";
+} from "@dani-dex/contracts/team-protocol/v8-base-adapter";
 import {
   decodeTeamProtocolSupportV9,
   TEAM_LONG_CAPABILITY_LISTS_CAPABILITY,
   TEAM_PROTOCOL_V9,
   TEAM_PROTOCOL_V9_CAPABILITY_LIMIT,
-} from "@openbot/contracts/team-protocol/v9";
-import { TEAM_PROTOCOL_V10 } from "@openbot/contracts/team-protocol/v10";
-import { sourceText } from "@openbot/i18n/source";
+} from "@dani-dex/contracts/team-protocol/v9";
+import { TEAM_PROTOCOL_V10 } from "@dani-dex/contracts/team-protocol/v10";
+import { sourceText } from "@dani-dex/i18n/source";
 import { plugin } from "bun";
 import { Effect } from "effect";
 import { AgentService } from "../../../src/backend/agent/agent-service";
 import type { AgentBrowserHost } from "../../../src/backend/agent/turns/turn-lifecycle";
+import { DaniDexDatabase } from "../../../src/backend/dani-dex-database";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
-import { OpenBotDatabase } from "../../../src/backend/openbot-database";
 import { AgentStore } from "../../../src/backend/stores/agent-store";
 import { MailboxStore } from "../../../src/backend/stores/mailbox-store";
 import { SidebarLayoutStore } from "../../../src/backend/stores/sidebar-layout-store";
@@ -88,7 +88,7 @@ import type { TeamApiBrowser } from "../../../src/main/team-api/dependencies";
 import type { TeamWebRtcChannel } from "../../../src/main/team-webrtc-bridge";
 import { fixture, isRecord, type Json, type JsonObject, record, text } from "./team-api-legacy-fixtures";
 
-const OUT = resolve(import.meta.dirname, "../../../.openbot-build/team-api-legacy-clients-e2e");
+const OUT = resolve(import.meta.dirname, "../../../.dani-build/team-api-legacy-clients-e2e");
 const HOST_VERSION = "0.0.0-e2e";
 const STEP_DEADLINE_MS = 30_000;
 const CLIENT_VERSION = "0.3.5";
@@ -342,7 +342,7 @@ class LoopbackBridge extends TeamWebRtcBridge {
 const root = await mkdtemp(join(tmpdir(), "openbot-team-api-legacy-"));
 const userData = join(root, "user-data");
 const home = join(root, "home");
-const database = new OpenBotDatabase(userData);
+const database = new DaniDexDatabase(userData);
 const agentStore = new AgentStore(userData, home, database);
 const mailbox = new MailboxStore(userData, agentStore.sharedRoot, agentStore.database);
 const sidebar = new SidebarLayoutStore(join(userData, "sidebar-layout.json"));

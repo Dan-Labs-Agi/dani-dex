@@ -1,8 +1,8 @@
 import "./store-scene.css";
-import { ArrowLeft, ArrowRight, Lock, PanelRight, Pin, Plus, Puzzle, Search, Star, X } from "@openbot/ui";
+import { ArrowLeft, ArrowRight, Lock, PanelRight, Pin, Plus, Puzzle, Search, Star, X } from "@dani-dex/ui";
 import type { JSX } from "@solidjs/web";
 import { For, Show } from "solid-js";
-import openBotIcon from "../../public/icons/icon-32.png";
+import daniDexIcon from "../../public/icons/icon-32.png";
 
 export interface SceneTab {
   title: string;
@@ -40,7 +40,7 @@ export function BrowserScene(props: { tabs: SceneTab[]; url: string; page: JSX.E
             <Star size={14} class="scene-star" />
           </div>
           <Puzzle size={16} />
-          <img src={openBotIcon} alt="" class="scene-ext-icon" />
+          <img src={daniDexIcon} alt="" class="scene-ext-icon" />
           <PanelRight size={16} />
           <span class="scene-profile">S</span>
         </div>
@@ -48,7 +48,7 @@ export function BrowserScene(props: { tabs: SceneTab[]; url: string; page: JSX.E
           <div class="scene-page">{props.page}</div>
           <aside class="scene-side">
             <div class="scene-side-head">
-              <img src={openBotIcon} alt="" />
+              <img src={daniDexIcon} alt="" />
               <span>dani-dex</span>
               <Pin size={14} class="scene-side-pin" />
               <X size={15} />

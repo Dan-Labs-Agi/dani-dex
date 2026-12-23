@@ -1,7 +1,7 @@
 import { lstatSync, realpathSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
-import type { AgentMode } from "@openbot/contracts/ipc";
-import { type DynamicRecord, isDynamicRecord, isString } from "@openbot/contracts/runtime-values";
+import type { AgentMode } from "@dani-dex/contracts/ipc";
+import { type DynamicRecord, isDynamicRecord, isString } from "@dani-dex/contracts/runtime-values";
 import { isPathInside } from "../../lib/path-containment";
 
 export type ToolDecision = "allow" | "ask" | "deny";
@@ -74,7 +74,7 @@ export const PLAN_MODE_MESSAGE =
   "Plan mode is on, so this call did not run. You can read and search. You cannot change files, run commands that change things, or act in connected apps. Give the user your plan as the answer, then stop. To let you do it, the user changes the mode next to the message box.";
 
 export const SIGN_IN_MESSAGE =
-  "This call did not run. Do not make or write sign-in links. Call openbot.connect_apps with all the apps that you need: it shows the user one card with Connect buttons, and dani-dex sends you a message when they are connected.";
+  "This call did not run. Do not make or write sign-in links. Call dani.connect_apps with all the apps that you need: it shows the user one card with Connect buttons, and dani-dex sends you a message when they are connected.";
 
 const READ_TOOLS = new Set([
   "agent",

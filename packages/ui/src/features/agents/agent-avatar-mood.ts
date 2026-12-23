@@ -1,6 +1,6 @@
-import type { AvatarMood } from "@openbot/brand/bloub-avatar-motion";
-import type { AgentApproval, QueueSnapshot } from "@openbot/contracts/ipc";
-import { isAgentWorking } from "@openbot/ui/features/sidebar/sidebar-agent-states";
+import type { AvatarMood } from "@dani-dex/brand/bloub-avatar-motion";
+import type { AgentApproval, QueueSnapshot } from "@dani-dex/contracts/ipc";
+import { isAgentWorking } from "@dani-dex/ui/features/sidebar/sidebar-agent-states";
 
 export interface AgentAvatarMoodsInput {
   agentIds: readonly string[];

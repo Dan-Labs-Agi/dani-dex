@@ -2,7 +2,7 @@ import {
   createAgentTemplateShareUrl,
   isAgentTemplateId,
   isAgentTemplateShareOrigin,
-} from "@openbot/contracts/agent-template-links";
+} from "@dani-dex/contracts/agent-template-links";
 import {
   type AgentPublicationPreview,
   type AgentSubmission,
@@ -36,17 +36,17 @@ import {
   type SkillPackagePreview,
   type SkillSubmission,
   toAgentTemplateSnapshot,
-} from "@openbot/contracts/ipc";
+} from "@dani-dex/contracts/ipc";
 import {
   decodeRecord,
   nullableString,
   requiredBoolean,
   requiredNumber,
   requiredString,
-} from "@openbot/contracts/ipc-decoding";
-import { decodePluginCatalog, type PluginCatalog } from "@openbot/contracts/plugin-catalog";
-import { isBoolean, isDynamicRecord, isNumber, isOneOf, isString } from "@openbot/contracts/runtime-values";
-import type { AgentPersonaListing } from "@openbot/contracts/team-protocol/agent-personas-v1";
+} from "@dani-dex/contracts/ipc-decoding";
+import { decodePluginCatalog, type PluginCatalog } from "@dani-dex/contracts/plugin-catalog";
+import { isBoolean, isDynamicRecord, isNumber, isOneOf, isString } from "@dani-dex/contracts/runtime-values";
+import type { AgentPersonaListing } from "@dani-dex/contracts/team-protocol/agent-personas-v1";
 export function decodePersonasFromMain(value: unknown): AgentPersonaListing[] {
   if (!Array.isArray(value)) throw new Error("Invalid persona catalogue from main.");
   return value.map((row: unknown) => {

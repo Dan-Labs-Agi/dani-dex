@@ -1,5 +1,5 @@
-import { coordinatorText } from "@openbot/contracts/coordinator-text";
-import { Badge, buttonVariants, ContextMenu } from "@openbot/ui";
+import { coordinatorText } from "@dani-dex/contracts/coordinator-text";
+import { Badge, buttonVariants, ContextMenu } from "@dani-dex/ui";
 import { createMemo, createSignal, For, Match, Show, Switch } from "solid-js";
 import { useText } from "../../text";
 import { ChannelAvatar } from "../channels/ChannelAvatar";

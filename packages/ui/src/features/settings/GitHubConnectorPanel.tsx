@@ -1,5 +1,5 @@
-import type { GitHubConnectorRepositories, GitHubConnectorStatus } from "@openbot/contracts/ipc";
-import type { AppTextKey } from "@openbot/i18n";
+import type { GitHubConnectorRepositories, GitHubConnectorStatus } from "@dani-dex/contracts/ipc";
+import type { AppTextKey } from "@dani-dex/i18n";
 import {
   Alert,
   AlertActions,
@@ -26,7 +26,7 @@ import {
   Text,
   TriangleAlert,
   UserAvatar,
-} from "@openbot/ui";
+} from "@dani-dex/ui";
 import { createEffect, createMemo, createSignal, For, Match, Show, Switch } from "solid-js";
 import { useText } from "../../text";
 import { GitHubTile } from "./brand-marks";

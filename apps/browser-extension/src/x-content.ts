@@ -5,11 +5,11 @@ import {
   type XPageRules,
   type XPost,
   type XReplyPayload,
-} from "@openbot/contracts/browser-extension-x";
+} from "@dani-dex/contracts/browser-extension-x";
 import { decodeXRules, decodeXStatus, X_MESSAGE, type XRequest, type XStatus } from "./x-messages";
 
-const STATE = "data-openbot-x";
-const PASS = "data-openbot-x-pass";
+const STATE = "data-dani-x";
+const PASS = "data-dani-x-pass";
 const READY_MS = 30_000;
 const NOT_READY_MS = 5_000;
 const BUTTON_DEPTH = 40;
@@ -90,7 +90,7 @@ async function ask<T>(message: XRequest, decode: (value: unknown) => T): Promise
 }
 
 function note(text: string) {
-  if (__OPENBOT_X_NOTES__) console.info(`[dani-dex] ${text}`);
+  if (__DANI_DEX_X_NOTES__) console.info(`[dani-dex] ${text}`);
 }
 
 function explain(reason: string) {

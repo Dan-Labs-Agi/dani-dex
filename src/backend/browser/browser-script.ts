@@ -1,5 +1,5 @@
+import type { BrowserJsonValue, BrowserSnapshot } from "@dani-dex/contracts/ipc";
 import releaseSyncVariant from "@jitl/quickjs-wasmfile-release-sync";
-import type { BrowserJsonValue, BrowserSnapshot } from "@openbot/contracts/ipc";
 import { Effect, Result } from "effect";
 import {
   newQuickJSWASMModuleFromVariant,

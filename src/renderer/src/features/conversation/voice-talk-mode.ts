@@ -1,4 +1,4 @@
-import type { VoiceTalkMode } from "@openbot/ui/features/conversation/VoicePill";
+import type { VoiceTalkMode } from "@dani-dex/ui/features/conversation/VoicePill";
 import { createSignal } from "solid-js";
 
 const VOICE_TALK_MODE_STORAGE_KEY = "openbot:voice-talk-mode";

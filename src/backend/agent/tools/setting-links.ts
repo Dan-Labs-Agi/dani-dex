@@ -1,10 +1,10 @@
-import { AGENT_PROVIDERS } from "@openbot/contracts/agent-providers";
+import { AGENT_PROVIDERS } from "@dani-dex/contracts/agent-providers";
 import {
   AGENT_PERMISSION_LEVELS,
   type AgentPermissionLevel,
   SETTING_LINK_IDS,
   type SettingLinkId,
-} from "@openbot/contracts/ipc";
+} from "@dani-dex/contracts/ipc";
 
 interface SettingLinkEntry {
   title: string;

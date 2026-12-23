@@ -1,4 +1,4 @@
-import type { RouterSkillEntry, SkillRoutePreview } from "@openbot/contracts/ipc";
+import type { RouterSkillEntry, SkillRoutePreview } from "@dani-dex/contracts/ipc";
 import { buildRouterIndex, type RouterCandidate, routeSkill } from "./skill-router";
 
 function entry(candidate: RouterCandidate) {

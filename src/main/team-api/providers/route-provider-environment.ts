@@ -1,10 +1,10 @@
-import { isProviderEnvironmentProvider, type ProviderEnvironmentVariableInput } from "@openbot/contracts/ipc";
-import { isDynamicRecord, isString } from "@openbot/contracts/runtime-values";
+import { isProviderEnvironmentProvider, type ProviderEnvironmentVariableInput } from "@dani-dex/contracts/ipc";
+import { isDynamicRecord, isString } from "@dani-dex/contracts/runtime-values";
 import {
   PROVIDER_ENVIRONMENT_CAPABILITY,
   PROVIDER_ENVIRONMENT_ROUTES,
-} from "@openbot/contracts/team-protocol/provider-environment-v1";
-import { sourceText } from "@openbot/i18n/source";
+} from "@dani-dex/contracts/team-protocol/provider-environment-v1";
+import { sourceText } from "@dani-dex/i18n/source";
 import { runCauseEffect } from "../../../backend/effect-boundary";
 import { ProviderEnvironmentRefused } from "../../providers/provider-environment-store";
 import type { TeamApiAdmin } from "../dependencies";

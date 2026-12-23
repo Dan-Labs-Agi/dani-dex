@@ -10,31 +10,31 @@ import { AIWorkspaceVsChat } from "./ai-workspace-vs-chat";
 import { FixAgentErrors } from "./fix-agent-errors";
 import { ImportGrokBotAgents } from "./import-grok-bot-agents";
 import { ImportHermesAgents } from "./import-hermes-agents";
-import { InstallOpenBotVPS } from "./install-openbot-vps";
-import { IsOpenBotOpenSource } from "./is-openbot-open-source";
-import { OpenBot101 } from "./openbot-101";
-import { OpenBotHostedServers } from "./openbot-hosted-servers";
-import { OpenBotMarketplace } from "./openbot-marketplace";
+import { InstallDaniDexVPS } from "./install-openbot-vps";
+import { IsDaniDexOpenSource } from "./is-openbot-open-source";
+import { DaniDex101 } from "./openbot-101";
+import { DaniDexHostedServers } from "./openbot-hosted-servers";
+import { DaniDexMarketplace } from "./openbot-marketplace";
 import { WhatAreAIAgents } from "./what-are-ai-agents";
-import { WtfIsOpenBot } from "./wtf-is-openbot";
+import { WtfIsDaniDex } from "./wtf-is-openbot";
 
 export const GUIDE_BODIES: Readonly<Record<string, ArticleBody>> = {
-  "is-openbot-open-source": IsOpenBotOpenSource,
+  "is-openbot-open-source": IsDaniDexOpenSource,
   "fix-agent-errors": FixAgentErrors,
   "ai-agent-workflows": AIAgentWorkflows,
   "ai-agent-productivity": AIAgentProductivity,
   "ai-agent-workflow": AIAgentWorkflow,
   "ai-teammates-vs-ai-chatbots": AITeammatesVsAIChatbots,
   "ai-workspace-vs-chat": AIWorkspaceVsChat,
-  "install-openbot-vps": InstallOpenBotVPS,
+  "install-openbot-vps": InstallDaniDexVPS,
   "import-hermes-agents": ImportHermesAgents,
   "import-grok-bot-agents": ImportGrokBotAgents,
   "ai-agents-examples": AIAgentsExamples,
   "ai-agents-vs-agentic-ai": AIAgentsVsAgenticAI,
   "agentic-ai-definition": AgenticAIDefinition,
   "what-are-ai-agents": WhatAreAIAgents,
-  "openbot-101": OpenBot101,
-  "openbot-hosted-servers": OpenBotHostedServers,
-  "openbot-marketplace": OpenBotMarketplace,
-  "wtf-is-openbot": WtfIsOpenBot,
+  "openbot-101": DaniDex101,
+  "openbot-hosted-servers": DaniDexHostedServers,
+  "openbot-marketplace": DaniDexMarketplace,
+  "wtf-is-openbot": WtfIsDaniDex,
 };

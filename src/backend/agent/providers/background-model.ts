@@ -3,7 +3,7 @@ import {
   type AgentModelOption,
   type AgentSummary,
   defaultProviderModel,
-} from "@openbot/contracts/ipc";
+} from "@dani-dex/contracts/ipc";
 import { inputPrice } from "../usage/usage-pricing";
 
 export function backgroundModel(agent: AgentSummary, models: readonly AgentModelOption[]): AgentModelOption | null {

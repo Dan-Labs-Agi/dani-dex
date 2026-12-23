@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { type DynamicRecord, isDynamicRecord } from "@openbot/contracts/runtime-values";
+import { type DynamicRecord, isDynamicRecord } from "@dani-dex/contracts/runtime-values";
 import { Effect, Result } from "effect";
 import { isMissingFileError } from "../files/file-errors";
 import { isEmptyStoredFile, setAsideDamagedFile } from "../lib/atomic-json-file";

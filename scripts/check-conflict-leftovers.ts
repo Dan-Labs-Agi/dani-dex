@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { createOpenBotLogger } from "@openbot/logging";
+import { createDaniDexLogger } from "@dani-dex/logging";
 
 /**
  * A merge that hit a conflict leaves .orig and .rej files behind, and nothing stopped them being committed:
@@ -8,7 +8,7 @@ import { createOpenBotLogger } from "@openbot/logging";
  */
 const LEFTOVER = /\.(orig|rej)$/u;
 
-const logger = createOpenBotLogger("check-conflict-leftovers");
+const logger = createDaniDexLogger("check-conflict-leftovers");
 
 const result = spawnSync("git", ["ls-files", "-z"], { encoding: "utf8" });
 if (result.status !== 0) {

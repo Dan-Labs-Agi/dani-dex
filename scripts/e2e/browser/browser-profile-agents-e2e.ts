@@ -3,14 +3,14 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import type { AgentBrowserProfile } from "@openbot/contracts/ipc";
+import type { AgentBrowserProfile } from "@dani-dex/contracts/ipc";
 import { Effect } from "effect";
 import { AgentService } from "../../../src/backend/agent/agent-service";
 import type { AgentBrowserHost } from "../../../src/backend/agent/turns/turn-lifecycle";
 import { BrowserProfileStore } from "../../../src/backend/browser-profiles/browser-profile-store";
 import { BrowserProxyStore } from "../../../src/backend/browser-profiles/browser-proxy-store";
+import { DaniDexDatabase } from "../../../src/backend/dani-dex-database";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
-import { OpenBotDatabase } from "../../../src/backend/openbot-database";
 import { AgentStore } from "../../../src/backend/stores/agent-store";
 import { MailboxStore } from "../../../src/backend/stores/mailbox-store";
 import {
@@ -18,7 +18,7 @@ import {
   createBrowserProfileService,
 } from "../../../src/main/browser/browser-profile-service";
 
-const OUT = resolve(import.meta.dirname, "../../../.openbot-build/browser-profile-agents-e2e");
+const OUT = resolve(import.meta.dirname, "../../../.dani-build/browser-profile-agents-e2e");
 const root = await mkdtemp(join(tmpdir(), "openbot-browser-profile-agents-"));
 const userData = join(root, "user-data");
 const home = join(root, "home");
@@ -58,14 +58,14 @@ const agentBrowser: AgentBrowserHost = {
 };
 
 interface Host {
-  database: OpenBotDatabase;
+  database: DaniDexDatabase;
   store: AgentStore;
   agents: AgentService;
   profiles: BrowserProfileService;
 }
 
 async function startHost(): Promise<Host> {
-  const database = new OpenBotDatabase(userData);
+  const database = new DaniDexDatabase(userData);
   const store = new AgentStore(userData, home, database);
   const mailbox = new MailboxStore(userData, store.sharedRoot, store.database);
   await runCauseEffect(store.initialize());

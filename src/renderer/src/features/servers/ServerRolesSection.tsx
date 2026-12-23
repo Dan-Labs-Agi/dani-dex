@@ -2,18 +2,18 @@ import type {
   AgentAccessChange,
   AgentAccessRole,
   AgentAccessSnapshot,
-  OpenBotDesktopApi,
-} from "@openbot/contracts/ipc";
-import { AGENT_ACCESS_CAPABILITY } from "@openbot/contracts/team-protocol/agent-access-v1";
-import { Alert, AlertContent, AlertDescription } from "@openbot/ui";
-import { type RoleAgent, type ServerRolePage, ServerRolesPanel } from "@openbot/ui/features/servers/ServerRoles";
-import { useText } from "@openbot/ui/text";
+  DaniDexDesktopApi,
+} from "@dani-dex/contracts/ipc";
+import { AGENT_ACCESS_CAPABILITY } from "@dani-dex/contracts/team-protocol/agent-access-v1";
+import { Alert, AlertContent, AlertDescription } from "@dani-dex/ui";
+import { type RoleAgent, type ServerRolePage, ServerRolesPanel } from "@dani-dex/ui/features/servers/ServerRoles";
+import { useText } from "@dani-dex/ui/text";
 import type { JSX } from "@solidjs/web";
 import { createEffect, createStore, Show, untrack } from "solid-js";
 import { serverCanAdminister } from "./server-capabilities";
 import type { ServerSettingsSectionHost } from "./server-settings-section";
 
-export type HostAgentAccessCalls = Pick<OpenBotDesktopApi["hostAdmin"], "getAgentAccess" | "setAgentAccess">;
+export type HostAgentAccessCalls = Pick<DaniDexDesktopApi["hostAdmin"], "getAgentAccess" | "setAgentAccess">;
 
 export interface ServerAgentAccessOptions {
   calls?: HostAgentAccessCalls;
@@ -51,7 +51,7 @@ function copyChange(snapshot: AgentAccessSnapshot): AgentAccessChange {
 export function createServerRolesSection(host: ServerSettingsSectionHost, visible: () => boolean): ServerRolesSection {
   const { t, errorMessage } = useText();
   const { props, configured, actionsAvailable, busy, run } = host;
-  const calls = (): HostAgentAccessCalls => props.agentAccess?.calls ?? window.openbot.hostAdmin;
+  const calls = (): HostAgentAccessCalls => props.agentAccess?.calls ?? window.daniDex.hostAdmin;
   const [state, setState] = createStore<RolesState>({
     snapshot: null,
     agents: [],

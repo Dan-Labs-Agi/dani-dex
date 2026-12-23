@@ -1,3 +1,4 @@
+import { DISCORD_GATEWAY_INTENTS, DISCORD_MESSAGE_CONTENT_INTENT } from "@dani-dex/contracts/discord-app";
 import { DiscordAPIError, HTTPError, RateLimitError, REST, RequestMethod } from "@discordjs/rest";
 import {
   CloseCodes,
@@ -6,7 +7,6 @@ import {
   WebSocketShardEvents,
   WebSocketShardStatus,
 } from "@discordjs/ws";
-import { DISCORD_GATEWAY_INTENTS, DISCORD_MESSAGE_CONTENT_INTENT } from "@openbot/contracts/discord-app";
 import { GatewayCloseCodes } from "discord-api-types/v10";
 import { Context, Effect, Fiber, FiberSet, Layer, Schedule, Schema } from "effect";
 import type { DiscordBotConfig } from "./config";
@@ -94,7 +94,7 @@ export interface DiscordGatewayHandoff {
 export class DiscordGateway extends Context.Service<
   DiscordGateway,
   { readonly api: DiscordApi; readonly handOver: Effect.Effect<DiscordGatewayHandoff> }
->()("@openbot/remote-api/DiscordGateway") {
+>()("@dani-dex/remote-api/DiscordGateway") {
   static layer(
     config: DiscordBotConfig,
     signal: SignalService,

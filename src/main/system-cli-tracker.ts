@@ -1,5 +1,5 @@
-import { isManagedRuntimeProvider, type ManagedProviderId } from "@openbot/contracts/agent-providers";
-import type { AgentProviderStatus, AgentStatus } from "@openbot/contracts/ipc";
+import { isManagedRuntimeProvider, type ManagedProviderId } from "@dani-dex/contracts/agent-providers";
+import type { AgentProviderStatus, AgentStatus } from "@dani-dex/contracts/ipc";
 import { Effect } from "effect";
 import { CodexCliError, resolveClaudeCli, resolveCodexCli } from "../backend/process/cli";
 import type { ProviderRuntimeManager } from "./providers/provider-runtime-manager";

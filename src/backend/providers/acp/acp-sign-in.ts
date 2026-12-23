@@ -3,9 +3,9 @@ import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { delimiter, join } from "node:path";
 import { createInterface } from "node:readline";
-import { type DynamicRecord, isDynamicRecord } from "@openbot/contracts/runtime-values";
-import { sourceText } from "@openbot/i18n/source";
-import { createOpenBotLogger, registerSecretValue } from "@openbot/logging";
+import { type DynamicRecord, isDynamicRecord } from "@dani-dex/contracts/runtime-values";
+import { sourceText } from "@dani-dex/i18n/source";
+import { createDaniDexLogger, registerSecretValue } from "@dani-dex/logging";
 import { Effect, Fiber } from "effect";
 import { cliSpawnTarget } from "../../process/cli";
 import { stopProcessTree } from "../../process/windows-process-tree";
@@ -17,7 +17,7 @@ import {
 } from "../provider-client-effects";
 import { type ProviderTempOptions, spawnWithProviderTemp } from "../provider-temp";
 
-const logger = createOpenBotLogger("acp-sign-in");
+const logger = createDaniDexLogger("acp-sign-in");
 
 type AcpMessage =
   | { id: number; method: "initialize" | "logout" | "authenticate" | AcpExtensionMethod; params: DynamicRecord }
@@ -43,7 +43,7 @@ function acpArgv(argv: AcpArgv, env: Readonly<Record<string, string | undefined>
   return typeof argv === "function" ? argv(env) : argv;
 }
 
-export function googleSignInByOpenBot(onHost: boolean): boolean {
+export function googleSignInByDaniDex(onHost: boolean): boolean {
   return onHost || process.platform !== "win32";
 }
 

@@ -1,12 +1,12 @@
 // @vitest-environment node
 
-import { cloudSpeechModel } from "@openbot/contracts/ipc";
+import { cloudSpeechModel } from "@dani-dex/contracts/ipc";
 import {
   CLOUD_VOICE_CATALOG,
   DEFAULT_CLOUD_VOICE,
   gradiumPaddingBonus,
   normalizeCloudVoice,
-} from "@openbot/contracts/voice-providers";
+} from "@dani-dex/contracts/voice-providers";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 import { speakInCloud } from "./voice-cloud-speech";

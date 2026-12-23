@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { sortConversationMessages } from "@openbot/contracts/conversation-order";
+import { sortConversationMessages } from "@dani-dex/contracts/conversation-order";
 import {
   type AgentEvent,
   type AgentSummary,
@@ -7,12 +7,12 @@ import {
   type ConversationMessage,
   type ConversationSnapshot,
   type QueueDeliveryStatus,
-} from "@openbot/contracts/ipc";
-import { sourceText } from "@openbot/i18n/source";
-import { createOpenBotLogger } from "@openbot/logging";
+} from "@dani-dex/contracts/ipc";
+import { sourceText } from "@dani-dex/i18n/source";
+import { createDaniDexLogger } from "@dani-dex/logging";
+import type { DaniDexDatabase } from "../../dani-dex-database";
 import { isTurnEndEvent, withoutQueuePositions } from "../../database/conversation-writer";
 import { withTransaction } from "../../database/sqlite-transaction";
-import type { OpenBotDatabase } from "../../openbot-database";
 import { perfCount, perfTimed } from "../../perf-probe-hooks";
 import type { AgentClient } from "../../providers/agent-client";
 import type { AgentStore } from "../../stores/agent-store";
@@ -31,12 +31,12 @@ const CONVERSATION_CACHE_TOTAL_BYTES_LIMIT = 64 * 1024 * 1024;
 const UNSTORED_SENDS_WARNING_COUNT = 10;
 const UNSTORED_SENDS_WARNING_INTERVAL_MS = 60_000;
 
-const logger = createOpenBotLogger("conversation-runtime");
+const logger = createDaniDexLogger("conversation-runtime");
 
-const openTransactions = new WeakMap<OpenBotDatabase, TransactionScope>();
+const openTransactions = new WeakMap<DaniDexDatabase, TransactionScope>();
 
 export function withDatabaseTransaction<T>(
-  database: OpenBotDatabase,
+  database: DaniDexDatabase,
   work: () => T,
   onRollback?: () => void,
   onCommit?: () => void,

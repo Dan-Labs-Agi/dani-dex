@@ -1,6 +1,6 @@
-import { ConfirmDialog, ErrorReference } from "@openbot/ui";
-import { AgentAvatar } from "@openbot/ui/features/agents/AgentAvatar";
-import { errorReference, type UserErrorDetails } from "@openbot/user-errors";
+import { ConfirmDialog, ErrorReference } from "@dani-dex/ui";
+import { AgentAvatar } from "@dani-dex/ui/features/agents/AgentAvatar";
+import { errorReference, type UserErrorDetails } from "@dani-dex/user-errors";
 import { createSignal } from "solid-js";
 import type { AgentProfile } from "../../data";
 import { useText } from "../../text";

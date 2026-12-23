@@ -7,7 +7,7 @@ import type {
   TeachStepInput,
   TeachTrace,
   TeachTraceSummary,
-} from "@openbot/contracts/ipc";
+} from "@dani-dex/contracts/ipc";
 import { z } from "zod";
 
 export const MAX_TEACH_STEPS = 500;

@@ -15,6 +15,6 @@
     "typescript": "^5.6.0"
   },
   "dependencies": {
-    "@openbot/contracts": "workspace:*"
+    "@dani-dex/contracts": "workspace:*"
   }
 }

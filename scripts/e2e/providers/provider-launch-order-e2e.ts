@@ -5,8 +5,8 @@ import { join, resolve } from "node:path";
 import { Effect } from "effect";
 import { ConversationRuntime } from "../../../src/backend/agent/conversation/conversation-runtime";
 import { ProviderRuntime } from "../../../src/backend/agent/providers/provider-runtime";
+import { DaniDexDatabase } from "../../../src/backend/dani-dex-database";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
-import { OpenBotDatabase } from "../../../src/backend/openbot-database";
 import { CodexAppServerClient } from "../../../src/backend/providers/app-server-client";
 import {
   BUILT_IN_PROVIDER_DRIVERS,
@@ -15,7 +15,7 @@ import {
 } from "../../../src/backend/providers/provider-drivers";
 import { AgentStore } from "../../../src/backend/stores/agent-store";
 
-const OUT = resolve(import.meta.dirname, "../../../.openbot-build/provider-launch-order-e2e");
+const OUT = resolve(import.meta.dirname, "../../../.dani-build/provider-launch-order-e2e");
 
 const FAKE_PI = `#!${process.execPath}
 const fs = require("node:fs");
@@ -72,7 +72,7 @@ interface Report {
   error?: string;
 }
 
-const root = await mkdtemp(join(tmpdir(), "openbot-provider-launch-order-e2e-"));
+const root = await mkdtemp(join(tmpdir(), "dani-dex-provider-launch-order-e2e-"));
 const log = join(root, "launch.log");
 const pi = join(root, "bin", "pi");
 const codex = join(root, "bin", "codex");
@@ -87,7 +87,7 @@ process.env.FAKE_LAUNCH_LOG = log;
 
 const started = async () => (await readFile(log, "utf8").catch(() => "")).split("\n").filter(Boolean);
 
-const store = new AgentStore(join(root, "profile"), join(root, "home"), new OpenBotDatabase(join(root, "profile")));
+const store = new AgentStore(join(root, "profile"), join(root, "home"), new DaniDexDatabase(join(root, "profile")));
 const chatReady: Promise<{ started: string[]; codex: string | null }>[] = [];
 const codexAtReadyHook: (string | null)[] = [];
 const providers = new ProviderRuntime({

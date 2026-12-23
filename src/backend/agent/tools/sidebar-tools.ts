@@ -1,9 +1,9 @@
-import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
-import type { SidebarLayoutAction } from "@openbot/contracts/ipc";
+import { INPUT_LIMITS } from "@dani-dex/contracts/input-limits";
+import type { SidebarLayoutAction } from "@dani-dex/contracts/ipc";
 import { Effect } from "effect";
 import { z } from "zod";
 import type { SidebarLayoutStore } from "../../stores/sidebar-layout-store";
-import { openBotToolFailure, openBotToolResult } from "../routines/routine-tools";
+import { daniDexToolFailure, daniDexToolResult } from "../routines/routine-tools";
 import { ToolOperationFailed, toolStep, toToolOperationFailed } from "./tool-operation";
 
 const sectionId = z.string().min(1).max(INPUT_LIMITS.identifier);
@@ -52,9 +52,7 @@ export const handleSidebarTool = Effect.fn("SidebarTools.handle")(function* (
     case "assign_agent_section": {
       const assignment = yield* toolStep(() => assignAgentSectionToolSchema.parse(args));
       if (!agentIds().has(assignment.agentId) && !channelIds().has(assignment.agentId))
-        return openBotToolFailure(
-          "Unknown agent or channel. Use an id from openbot.list_agents or openbot.list_channels.",
-        );
+        return daniDexToolFailure("Unknown agent or channel. Use an id from dani.list_agents or dani.list_channels.");
       action = { type: "assign", ...assignment };
       break;
     }
@@ -64,11 +62,11 @@ export const handleSidebarTool = Effect.fn("SidebarTools.handle")(function* (
   if (!sidebar) return yield* new ToolOperationFailed({ cause: new Error("Sidebar sections are unavailable.") });
   const targetSectionId = action && "sectionId" in action ? action.sectionId : null;
   if (targetSectionId !== null && !sidebar.getSnapshot().sections.some((section) => section.id === targetSectionId))
-    return openBotToolFailure(
-      `Unknown sidebar section "${targetSectionId}". Use a sectionId from openbot.list_sections, not a section name.`,
+    return daniDexToolFailure(
+      `Unknown sidebar section "${targetSectionId}". Use a sectionId from dani.list_sections, not a section name.`,
     );
   const layout = action
     ? yield* sidebar.mutate(action, new Set([...agentIds(), ...channelIds()])).pipe(toToolOperationFailed)
     : sidebar.getSnapshot();
-  return openBotToolResult(layout);
+  return daniDexToolResult(layout);
 });

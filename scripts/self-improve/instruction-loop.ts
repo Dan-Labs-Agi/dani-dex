@@ -16,7 +16,7 @@ import {
 const ROOT = resolve(import.meta.dirname, "../..");
 const SOURCE = resolve(ROOT, "src/backend/agent/instructions/developer-instructions.ts");
 const LEDGER = resolve(import.meta.dirname, "ledger.json");
-const REPLIES = resolve(ROOT, ".openbot-build/self-improve/replies.json");
+const REPLIES = resolve(ROOT, ".dani-build/self-improve/replies.json");
 
 const MAX_CALLS = 160;
 const RUN_MS = Number(process.env.LOOP_SECONDS ?? 55) * 1_000;

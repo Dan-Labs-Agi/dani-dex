@@ -215,7 +215,7 @@ const answer = (message) => {
   const params = message.params || {};
   switch (message.method) {
     case "initialize":
-      sideProcess = (params.clientInfo || {}).name === "openbot-profile";
+      sideProcess = (params.clientInfo || {}).name === "dani-dex-profile";
       return write({ id: message.id, result: {} });
     case "account/read": return write({ id: message.id, result: { account: { type: "chatgpt", email: "codex@example.com" } } });
     case "account/rateLimits/read": return write({ id: message.id, result: { rateLimits: { limitId: "codex", primary: null, secondary: null }, rateLimitsByLimitId: null } });

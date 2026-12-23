@@ -3,16 +3,16 @@ import {
   decodeXReplyPayload,
   type XPageRules,
   type XReplyPayload,
-} from "@openbot/contracts/browser-extension-x";
-import { isDynamicRecord, isString } from "@openbot/contracts/runtime-values";
+} from "@dani-dex/contracts/browser-extension-x";
+import { isDynamicRecord, isString } from "@dani-dex/contracts/runtime-values";
 
-export const X_MESSAGE = "openbot-x";
-export const X_OFFSCREEN_MESSAGE = "openbot-x-offscreen";
-export const X_PANEL_MESSAGE = "openbot-x-panel";
-export const PANEL_PORT = "openbot-panel";
-export const OPEN_X_CHAT_MESSAGE = "openbot-open-x-chat";
-export const OUTBOX_FLUSH_MESSAGE = "openbot-x-outbox-flush";
-export const STORAGE_MESSAGE = "openbot-storage";
+export const X_MESSAGE = "dani-dex-x";
+export const X_OFFSCREEN_MESSAGE = "dani-dex-x-offscreen";
+export const X_PANEL_MESSAGE = "dani-dex-x-panel";
+export const PANEL_PORT = "dani-dex-panel";
+export const OPEN_X_CHAT_MESSAGE = "dani-dex-open-x-chat";
+export const OUTBOX_FLUSH_MESSAGE = "dani-dex-x-outbox-flush";
+export const STORAGE_MESSAGE = "dani-dex-storage";
 
 export type StorageRequest =
   | { kind: typeof STORAGE_MESSAGE; op: "get"; keys: string | string[] | null }

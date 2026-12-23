@@ -24,13 +24,13 @@ import {
   type SessionUpdate,
   type ToolCallLocation,
 } from "@agentclientprotocol/sdk";
-import { agentProviderName } from "@openbot/contracts/agent-providers";
-import { attachmentMimeTypeForName } from "@openbot/contracts/attachment-files";
-import type { AgentSessionSettingsSnapshot, AgentSessionSettingValue, McpServerConfig } from "@openbot/contracts/ipc";
-import { type DynamicRecord, isBoolean, isString } from "@openbot/contracts/runtime-values";
-import { type SourceMessages, sourceText } from "@openbot/i18n/source";
-import { createOpenBotLogger, redactText } from "@openbot/logging";
-import { type CauseCode, classifyFailure } from "@openbot/telemetry";
+import { agentProviderName } from "@dani-dex/contracts/agent-providers";
+import { attachmentMimeTypeForName } from "@dani-dex/contracts/attachment-files";
+import type { AgentSessionSettingsSnapshot, AgentSessionSettingValue, McpServerConfig } from "@dani-dex/contracts/ipc";
+import { type DynamicRecord, isBoolean, isString } from "@dani-dex/contracts/runtime-values";
+import { type SourceMessages, sourceText } from "@dani-dex/i18n/source";
+import { createDaniDexLogger, redactText } from "@dani-dex/logging";
+import { type CauseCode, classifyFailure } from "@dani-dex/telemetry";
 import { Deferred, Effect, Exit, Fiber, Option, Result, Scope, Semaphore } from "effect";
 import { acpPlanSteps, PLAN_UPDATED_METHOD } from "../../agent/goals/plan-updates";
 import { GATE_RULE_SUFFIX } from "../../agent/goals/tool-gate";
@@ -157,7 +157,7 @@ import {
   isUnloadableSession,
 } from "./acp-request-failures";
 
-const logger = createOpenBotLogger("acp-client");
+const logger = createDaniDexLogger("acp-client");
 
 /**
  * The harness sometimes re-sends the whole answer it has just streamed, with a blank line in front of it. Appending
@@ -320,7 +320,7 @@ interface AcpTurn {
   answer: Deferred.Deferred<void>;
   retrying?: "agent" | "model";
   waitingOnUser: number;
-  openbotToolCalls: number;
+  daniDexToolCalls: number;
   awaitingCommands: boolean;
   ownReply: "none" | "reported" | "open" | "ended";
   abandoned: boolean;
@@ -453,16 +453,16 @@ interface HistoryReplay {
   error: unknown;
 }
 
-export const OPENBOT_ACP_CLIENT_CAPABILITIES = {
+export const DANI_DEX_ACP_CLIENT_CAPABILITIES = {
   fs: { readTextFile: false, writeTextFile: false },
   terminal: false,
   elicitation: { form: {} },
   session: { configOptions: { boolean: {} } },
 } as const;
 
-export const OPENBOT_ACP_CLIENT_INFO = { name: "openbot", title: "dani-dex", version: "0.1.0" } as const;
+export const DANI_DEX_ACP_CLIENT_INFO = { name: "openbot", title: "dani-dex", version: "0.1.0" } as const;
 
-const START_MODELS_PARAM = "openbotStartModels";
+const START_MODELS_PARAM = "daniDexStartModels";
 
 export function withStartModels(params: unknown): DynamicRecord {
   return { ...(isRecord(params) ? params : {}), [START_MODELS_PARAM]: true };
@@ -625,7 +625,7 @@ export class AcpAgentClient extends EventEmitter<ClientEvents> {
           dynamicTools: released.dynamicTools,
           runtimeWorkspaceRoots: released.workspaceRoots,
           computerUse: released.computerUse,
-          openbotAgentId: released.agentId ?? undefined,
+          daniDexAgentId: released.agentId ?? undefined,
         },
         true,
       ),
@@ -997,7 +997,7 @@ export class AcpAgentClient extends EventEmitter<ClientEvents> {
 
   #publishSessionSettings(thread: AcpThread): void {
     this.emit("notification", {
-      method: "openbot/sessionSettings/updated",
+      method: "dani-dex/sessionSettings/updated",
       params: { threadId: thread.id, ...this.#configuration.sessionSettings(thread.configOptions) },
     });
   }
@@ -1010,7 +1010,7 @@ export class AcpAgentClient extends EventEmitter<ClientEvents> {
     thread.instructionsSent = null;
     this.#turnContext.resend(thread.id);
     this.emit("notification", {
-      method: "openbot/context-compaction",
+      method: "dani-dex/context-compaction",
       params: { threadId: thread.id, status: "completed" },
     });
   }
@@ -1626,11 +1626,11 @@ export class AcpAgentClient extends EventEmitter<ClientEvents> {
       connection.initialize({
         protocolVersion: 1,
         clientCapabilities: this.#flavor.childSessionUpdates
-          ? { ...OPENBOT_ACP_CLIENT_CAPABILITIES, _meta: { [OPENCODE_CHILD_SESSION_UPDATES]: true } }
+          ? { ...DANI_DEX_ACP_CLIENT_CAPABILITIES, _meta: { [OPENCODE_CHILD_SESSION_UPDATES]: true } }
           : this.#flavor.clientMeta
-            ? { ...OPENBOT_ACP_CLIENT_CAPABILITIES, _meta: this.#flavor.clientMeta }
-            : OPENBOT_ACP_CLIENT_CAPABILITIES,
-        clientInfo: this.#flavor.clientInfo ?? OPENBOT_ACP_CLIENT_INFO,
+            ? { ...DANI_DEX_ACP_CLIENT_CAPABILITIES, _meta: this.#flavor.clientMeta }
+            : DANI_DEX_ACP_CLIENT_CAPABILITIES,
+        clientInfo: this.#flavor.clientInfo ?? DANI_DEX_ACP_CLIENT_INFO,
       }),
     );
   }
@@ -1682,7 +1682,7 @@ export class AcpAgentClient extends EventEmitter<ClientEvents> {
         dynamicTools: thread.dynamicTools,
         runtimeWorkspaceRoots: thread.workspaceRoots,
         computerUse: thread.computerUse,
-        openbotAgentId: thread.agentId ?? undefined,
+        daniDexAgentId: thread.agentId ?? undefined,
         model: thread.currentModelId,
       },
       true,
@@ -1765,7 +1765,7 @@ export class AcpAgentClient extends EventEmitter<ClientEvents> {
     );
   }
 
-  #openBotToolsDropped(thread: AcpThread): boolean {
+  #daniDexToolsDropped(thread: AcpThread): boolean {
     const limit = this.#flavor.mcpConnectLimitMs;
     if (limit === undefined || !this.#supportsSessionResume || Date.now() - thread.mcpSentAt < limit) return false;
     if (thread.mcp.servers.length === 0 || thread.mcp.listedWithin(0, Number.POSITIVE_INFINITY)) return false;
@@ -2783,7 +2783,7 @@ export class AcpAgentClient extends EventEmitter<ClientEvents> {
       answered: false,
       answer: Deferred.makeUnsafe(),
       waitingOnUser: 0,
-      openbotToolCalls: 0,
+      daniDexToolCalls: 0,
       awaitingCommands: false,
       ownReply: "none",
       abandoned: false,
@@ -3004,7 +3004,7 @@ export class AcpAgentClient extends EventEmitter<ClientEvents> {
         !turn.providerError &&
         !turn.stopped &&
         response.stopReason === "end_turn" &&
-        (!thread.mcpListed || this.#openBotToolsDropped(thread))
+        (!thread.mcpListed || this.#daniDexToolsDropped(thread))
       ) {
         turn.failureCause = "unknown";
         turn.providerError = sourceText("error.provider.acpToolsNotLoaded", { provider: this.#label });
@@ -3098,7 +3098,7 @@ export class AcpAgentClient extends EventEmitter<ClientEvents> {
     const usage = this.#flavor.promptUsage ? this.#flavor.promptUsage(response) : response.usage;
     if (!usage) return;
     this.emit("notification", {
-      method: "openbot/usage",
+      method: "dani-dex/usage",
       params: {
         threadId: thread.id,
         turnId: turn.id,
@@ -3195,7 +3195,7 @@ export class AcpAgentClient extends EventEmitter<ClientEvents> {
           if (retryId !== null && Result.isFailure(result) && this.#flavor.sessionBusy?.(result.failure.cause)) {
             // Hermes never admitted this prompt. Return it now: stopping the run discards its unread steers.
             this.emit("notification", {
-              method: "openbot/unread-steers",
+              method: "dani-dex/unread-steers",
               params: { threadId: thread.id, turnId: turn.id, unreadSteers: [retryId] },
             });
             return Deferred.succeed(reply, null);
@@ -3653,7 +3653,7 @@ export class AcpAgentClient extends EventEmitter<ClientEvents> {
 
   #emitTurnProgress(thread: AcpThread, turn: AcpTurn, detail: string): void {
     this.emit("notification", {
-      method: "openbot/turn-progress",
+      method: "dani-dex/turn-progress",
       params: { threadId: thread.id, turnId: turn.id, detail },
     });
   }
@@ -4103,7 +4103,7 @@ export class AcpAgentClient extends EventEmitter<ClientEvents> {
   #silenceLimit(turn: AcpTurn, limit: number): number {
     if (turn.waitingOnUser > 0) return Number.POSITIVE_INFINITY;
     if (turn.toolItems.size === 0) return limit;
-    if (turn.openbotToolCalls > 0 || this.#flavor.openToolStallMs === undefined) return Number.POSITIVE_INFINITY;
+    if (turn.daniDexToolCalls > 0 || this.#flavor.openToolStallMs === undefined) return Number.POSITIVE_INFINITY;
     return Math.max(limit, this.#flavor.openToolStallMs);
   }
 
@@ -4767,7 +4767,7 @@ export class AcpAgentClient extends EventEmitter<ClientEvents> {
   #showCommandWait(thread: AcpThread, shown: boolean): void {
     if (thread.showsCommandWait === shown) return;
     thread.showsCommandWait = shown;
-    this.emit("notification", { method: "openbot/background-work", params: { threadId: thread.id, running: shown } });
+    this.emit("notification", { method: "dani-dex/background-work", params: { threadId: thread.id, running: shown } });
   }
 
   wakesAfterBackgroundWork(threadId: string): Effect.Effect<boolean, ProviderClientOperationError> {
@@ -5004,7 +5004,7 @@ export class AcpAgentClient extends EventEmitter<ClientEvents> {
           ].filter((ms) => ms !== undefined)
         : [];
     const ownTurn = turn?.id === params.turnId ? turn : null;
-    if (ownTurn) ownTurn.openbotToolCalls += 1;
+    if (ownTurn) ownTurn.daniDexToolCalls += 1;
     const result = yield* this.#serverRequests
       .call(
         "item/tool/call",
@@ -5019,7 +5019,7 @@ export class AcpAgentClient extends EventEmitter<ClientEvents> {
         Effect.ensuring(
           Effect.sync(() => {
             if (!ownTurn) return;
-            ownTurn.openbotToolCalls -= 1;
+            ownTurn.daniDexToolCalls -= 1;
             ownTurn.lastActivityAt = Date.now();
           }),
         ),

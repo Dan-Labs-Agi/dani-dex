@@ -2,7 +2,7 @@ import { type ChildProcess, spawn } from "node:child_process";
 import { existsSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { createOpenBotLogger, toLogValue } from "@openbot/logging";
+import { createDaniDexLogger, toLogValue } from "@dani-dex/logging";
 import { cliSpawnTarget } from "../../src/backend/process/cli";
 import { resolvePackageBin } from "../build/package-bin";
 import { withDevPortAllocation } from "../dev-automation/port-allocation";
@@ -16,7 +16,7 @@ import {
 } from "../dev-automation/stack-registry";
 import { findAvailablePort, stopOwnedProcesses } from "./dev-services";
 
-const logger = createOpenBotLogger("dev-storybook");
+const logger = createDaniDexLogger("dev-storybook");
 
 const scriptsRoot = dirname(fileURLToPath(import.meta.url));
 const projectRoot = resolve(scriptsRoot, "../..");

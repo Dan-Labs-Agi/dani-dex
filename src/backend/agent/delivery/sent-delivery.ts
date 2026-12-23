@@ -1,4 +1,4 @@
-import type { QueuedMessageReceipt } from "@openbot/contracts/ipc";
+import type { QueuedMessageReceipt } from "@dani-dex/contracts/ipc";
 
 export type AgentMessageSteer =
   | "steered"

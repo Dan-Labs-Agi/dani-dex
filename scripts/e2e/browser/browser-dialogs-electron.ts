@@ -7,8 +7,8 @@ import {
   type BrowserViewDialog,
   decodeBrowserViewHostMessage,
   encodeBrowserViewInput,
-} from "@openbot/contracts/team-protocol/browser-view-v1";
-import { redactText } from "@openbot/logging";
+} from "@dani-dex/contracts/team-protocol/browser-view-v1";
+import { redactText } from "@dani-dex/logging";
 import { Effect } from "effect";
 import {
   app,
@@ -129,7 +129,7 @@ async function main(): Promise<void> {
     ): Promise<DynamicToolResult> =>
       Effect.runPromise(
         host.handleDynamicTool({
-          namespace: "openbot_browser",
+          namespace: "dani_browser",
           tool,
           arguments: args,
           ownerAgentId: "fixture-agent",

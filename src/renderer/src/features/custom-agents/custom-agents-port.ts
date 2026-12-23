@@ -4,18 +4,18 @@ import {
   type CustomAgentResult,
   type CustomAgentSummary,
   type CustomAgentUsage,
+  type DaniDexDesktopApi,
   type DeleteCustomAgentInput,
   LOCAL_SERVER_ID,
-  type OpenBotDesktopApi,
   type SaveCustomAgentInput,
-} from "@openbot/contracts/ipc";
+} from "@dani-dex/contracts/ipc";
 
 interface CustomAgentsPort {
-  customAgents: OpenBotDesktopApi["customAgents"];
+  customAgents: DaniDexDesktopApi["customAgents"];
 }
 
 function customAgentsPort(): CustomAgentsPort {
-  return window.openbot;
+  return window.daniDex;
 }
 
 export interface CustomAgentsEndpointApi {

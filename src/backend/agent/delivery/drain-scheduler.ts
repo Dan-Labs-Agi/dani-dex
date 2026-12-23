@@ -9,10 +9,10 @@ import {
   type ConversationMessage,
   routeCarriesTools,
   skillConversationEventItemType,
-} from "@openbot/contracts/ipc";
-import { isFixedSourceText, matchingSourceKeys, sourceText } from "@openbot/i18n/source";
-import { createOpenBotLogger } from "@openbot/logging";
-import { classifyUserError } from "@openbot/user-errors";
+} from "@dani-dex/contracts/ipc";
+import { isFixedSourceText, matchingSourceKeys, sourceText } from "@dani-dex/i18n/source";
+import { createDaniDexLogger } from "@dani-dex/logging";
+import { classifyUserError } from "@dani-dex/user-errors";
 import { Deferred, Effect, Result, Schema } from "effect";
 import type { ChannelService } from "../../channels/channel-service";
 import { incomingAgentExchange } from "../../conversations/conversation-snapshots";
@@ -93,7 +93,7 @@ import type { MailboxSync } from "./mailbox-sync";
 
 export const REMOVED_ENDPOINT_MESSAGE = sourceText("error.agent.endpointRemoved");
 
-const logger = createOpenBotLogger("drain-scheduler");
+const logger = createDaniDexLogger("drain-scheduler");
 const CHANNEL_START_FAILED = "The provider could not start this assignment. Resume to try again.";
 const PROVIDER_MISSING_KEYS: ReadonlySet<string> = new Set([
   "error.provider.codexMissing",

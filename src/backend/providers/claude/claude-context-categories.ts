@@ -1,4 +1,4 @@
-import type { AgentContextCategory, AgentContextCategoryUsage } from "@openbot/contracts/ipc";
+import type { AgentContextCategory, AgentContextCategoryUsage } from "@dani-dex/contracts/ipc";
 import { Option, Schema } from "effect";
 
 const Count = Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0));

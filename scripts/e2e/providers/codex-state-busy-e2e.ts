@@ -2,14 +2,14 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { chmod, mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { sourceText } from "@openbot/i18n/source";
+import { sourceText } from "@dani-dex/i18n/source";
 import { Effect, Result } from "effect";
 
-const OUT = resolve(import.meta.dirname, "../../../.openbot-build/codex-state-busy-e2e");
+const OUT = resolve(import.meta.dirname, "../../../.dani-build/codex-state-busy-e2e");
 const REQUEST_TIMEOUT_MS = 1_000;
 const SLOW_INITIALIZE_MS = 2_500;
 const LONG_START_TIMEOUT_MS = 8_000;
-const root = await mkdtemp(join(tmpdir(), "openbot-codex-state-busy-"));
+const root = await mkdtemp(join(tmpdir(), "dani-dex-codex-state-busy-"));
 const home = join(root, "home");
 const logPath = join(root, "protocol.jsonl");
 const modePath = join(root, "mode.json");
@@ -26,7 +26,7 @@ const { ConversationRuntime } = await import("../../../src/backend/agent/convers
 const { ProviderRuntime } = await import("../../../src/backend/agent/providers/provider-runtime");
 const { AgentStore } = await import("../../../src/backend/stores/agent-store");
 const { runCauseEffect } = await import("../../../src/backend/effect-boundary");
-const { OpenBotDatabase } = await import("../../../src/backend/openbot-database");
+const { DaniDexDatabase } = await import("../../../src/backend/dani-dex-database");
 const { BUILT_IN_PROVIDER_DRIVERS, NO_PROVIDER_CREDENTIALS } = await import(
   "../../../src/backend/providers/provider-drivers"
 );
@@ -119,7 +119,7 @@ async function installFakeCodex(directory: string): Promise<string> {
 }
 
 function runtime(executable: string) {
-  const store = new AgentStore(join(root, "profile"), home, new OpenBotDatabase(join(root, "profile")));
+  const store = new AgentStore(join(root, "profile"), home, new DaniDexDatabase(join(root, "profile")));
   const providers = new ProviderRuntime({
     offProviders: BUILT_IN_PROVIDER_DRIVERS.map((driver) => driver.id).filter(
       (id) => id !== "codex" && id !== "opencode",

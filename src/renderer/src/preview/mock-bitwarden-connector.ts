@@ -1,10 +1,10 @@
 import {
   type BitwardenConnectorStatus,
+  type DaniDexDesktopApi,
   DISCONNECTED_BITWARDEN_CONNECTOR,
-  type OpenBotDesktopApi,
-} from "@openbot/contracts/ipc";
+} from "@dani-dex/contracts/ipc";
 
-export function createMockBitwardenConnector(): OpenBotDesktopApi["bitwardenConnector"] {
+export function createMockBitwardenConnector(): DaniDexDesktopApi["bitwardenConnector"] {
   let status: BitwardenConnectorStatus = DISCONNECTED_BITWARDEN_CONNECTOR;
   let host: BitwardenConnectorStatus = DISCONNECTED_BITWARDEN_CONNECTOR;
   const listeners = new Set<(status: BitwardenConnectorStatus) => void>();

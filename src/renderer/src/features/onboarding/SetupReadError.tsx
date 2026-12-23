@@ -1,6 +1,6 @@
-import { AppLogo } from "@openbot/brand";
-import { Button, ErrorReference } from "@openbot/ui";
-import { useText } from "@openbot/ui/text";
+import { AppLogo } from "@dani-dex/brand";
+import { Button, ErrorReference } from "@dani-dex/ui";
+import { useText } from "@dani-dex/ui/text";
 import { usePlatform } from "../../platform";
 import { useSetup } from "./onboarding-context";
 

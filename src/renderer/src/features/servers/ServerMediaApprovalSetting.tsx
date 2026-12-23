@@ -1,6 +1,6 @@
-import { isMediaApprovalCredits, type MediaApprovalCreditsUpdate } from "@openbot/contracts/ipc";
-import { Input, Item, ItemActions, ItemContent, ItemDescription, ItemTitle, Switch } from "@openbot/ui";
-import { useText } from "@openbot/ui/text";
+import { isMediaApprovalCredits, type MediaApprovalCreditsUpdate } from "@dani-dex/contracts/ipc";
+import { Input, Item, ItemActions, ItemContent, ItemDescription, ItemTitle, Switch } from "@dani-dex/ui";
+import { useText } from "@dani-dex/ui/text";
 import { createEffect, createSignal, Show, untrack } from "solid-js";
 import {
   forgetMediaApprovalCredits,
@@ -31,7 +31,7 @@ export function ServerMediaApprovalSetting(
   },
 ) {
   const { t, errorMessage } = useText();
-  const calls = (): HostMediaApprovalCreditsCalls => props.calls ?? window.openbot.hostAdmin;
+  const calls = (): HostMediaApprovalCreditsCalls => props.calls ?? window.daniDex.hostAdmin;
   const settings = () => mediaApprovalCredits(props.serverId);
   const [draft, setDraft] = createSignal<string | null>(null);
   const [loadError, setLoadError] = createSignal<string | null>(null);

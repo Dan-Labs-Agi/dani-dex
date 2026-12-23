@@ -1,5 +1,5 @@
-import { createOpenBotLogger } from "@openbot/logging";
-import type { WhatsAppAuthStore } from "@openbot/whatsapp/auth-store";
+import { createDaniDexLogger } from "@dani-dex/logging";
+import type { WhatsAppAuthStore } from "@dani-dex/whatsapp/auth-store";
 import {
   type AnyMessageContent,
   type BaileysEventMap,
@@ -22,12 +22,12 @@ import {
   type WAMessage,
   type WAMessageKey,
   type WAVersion,
-} from "@openbot/whatsapp/baileys";
+} from "@dani-dex/whatsapp/baileys";
 import { Effect } from "effect";
 import { MessagingAdapterError, WhatsAppRefusedError } from "../messaging-types";
 import type { WhatsAppUpsertWindow } from "./whatsapp-events";
 
-const logger = createOpenBotLogger("whatsapp");
+const logger = createDaniDexLogger("whatsapp");
 
 export interface WhatsAppSocket {
   ev: { on<T extends keyof BaileysEventMap>(event: T, listener: (arg: BaileysEventMap[T]) => void): void };

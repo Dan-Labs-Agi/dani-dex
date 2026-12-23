@@ -13,9 +13,9 @@ import {
   DEFAULT_PROVIDER_ACCOUNT_ID,
   defaultProviderModel,
   MODEL_SWITCH_ITEM_TYPES,
-} from "@openbot/contracts/ipc";
-import { isDynamicRecord } from "@openbot/contracts/runtime-values";
-import { sourceText } from "@openbot/i18n/source";
+} from "@dani-dex/contracts/ipc";
+import { isDynamicRecord } from "@dani-dex/contracts/runtime-values";
+import { sourceText } from "@dani-dex/i18n/source";
 import { Effect } from "effect";
 import type { AgentBrowserHost } from "../../../src/backend/agent/turns/turn-lifecycle";
 import type { ClaudeCliInfo } from "../../../src/backend/process/cli";
@@ -29,8 +29,8 @@ import type { AgentClient, DiagnosticOrigin } from "../../../src/backend/provide
 import { providerSync } from "../../../src/backend/providers/provider-client-effects";
 import type { ReadProviderHistory } from "../../../src/backend/providers/provider-history";
 
-const OUT = resolve(import.meta.dirname, "../../../.openbot-build/backup-model-failover-e2e");
-const root = await mkdtemp(join(tmpdir(), "openbot-backup-model-failover-"));
+const OUT = resolve(import.meta.dirname, "../../../.dani-build/backup-model-failover-e2e");
+const root = await mkdtemp(join(tmpdir(), "dani-dex-backup-model-failover-"));
 const userData = join(root, "user-data");
 const home = join(root, "home");
 const turnLog = join(root, "claude-turns.jsonl");
@@ -65,7 +65,7 @@ const { ClaudeAgentClient } = await import("../../../src/backend/providers/claud
 const { CodexAppServerClient } = await import("../../../src/backend/providers/app-server-client");
 const { runCauseEffect } = await import("../../../src/backend/effect-boundary");
 const { MailboxStore } = await import("../../../src/backend/stores/mailbox-store");
-const { OpenBotDatabase } = await import("../../../src/backend/openbot-database");
+const { DaniDexDatabase } = await import("../../../src/backend/dani-dex-database");
 const { importProviderHistory } = await import("../../../src/backend/providers/provider-history-import");
 
 const STAND_IN_CLAUDE = `#!/usr/bin/env node
@@ -556,7 +556,7 @@ interface CodexTurn {
 await writeFile(claudeExecutable, STAND_IN_CLAUDE, { mode: 0o755 });
 await writeFile(codexExecutable, STAND_IN_CODEX, { mode: 0o755 });
 failing([]);
-const database = new OpenBotDatabase(userData);
+const database = new DaniDexDatabase(userData);
 const clients: ClaudeStandIn[] = [];
 const events: AgentEvent[] = [];
 
@@ -625,7 +625,7 @@ async function callTool(tool: string, args: unknown) {
   client.emit("request", {
     id,
     method: "item/tool/call",
-    params: { threadId: thread, turnId: "e2e-turn", callId: id, namespace: "openbot", tool, arguments: args },
+    params: { threadId: thread, turnId: "e2e-turn", callId: id, namespace: "dani", tool, arguments: args },
   });
   const answer = await waitFor(`${tool} to answer`, () => client.toolAnswers.get(id));
   assert.ok(isDynamicRecord(answer) && Array.isArray(answer.contentItems), `${tool} answers with content.`);

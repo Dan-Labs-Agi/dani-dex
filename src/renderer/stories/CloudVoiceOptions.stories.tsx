@@ -2,8 +2,8 @@ import {
   type CloudVoiceChoice,
   type CloudVoiceProvider,
   DEFAULT_CLOUD_VOICE,
-} from "@openbot/contracts/voice-providers";
-import { Heading } from "@openbot/ui";
+} from "@dani-dex/contracts/voice-providers";
+import { Heading } from "@dani-dex/ui";
 import { createSignal } from "solid-js";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { CloudVoiceOptions } from "../src/features/settings/CloudVoiceOptions";

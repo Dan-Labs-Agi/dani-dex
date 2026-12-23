@@ -1,4 +1,4 @@
-import type { NearOwnerAction } from "@openbot/contracts/ipc";
+import type { NearOwnerAction } from "@dani-dex/contracts/ipc";
 
 export type NearJsonValue = string | number | boolean | null | NearJsonValue[] | NearJsonObject;
 export interface NearJsonObject {

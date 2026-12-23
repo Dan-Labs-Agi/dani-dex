@@ -1,6 +1,6 @@
 import { type ChildProcess, spawn } from "node:child_process";
-import { agentProviderDescriptor } from "@openbot/contracts/ipc";
-import { sourceText } from "@openbot/i18n/source";
+import { agentProviderDescriptor } from "@dani-dex/contracts/ipc";
+import { sourceText } from "@dani-dex/i18n/source";
 import { Deferred, Effect, Fiber } from "effect";
 import { type AgentCliInfo, cliSpawnTarget } from "../../process/cli";
 import { stopProcessTree } from "../../process/windows-process-tree";

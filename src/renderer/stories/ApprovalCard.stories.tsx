@@ -1,7 +1,7 @@
-import { type BugReport, type FeatureRequest, type Feedback, feedbackPreview } from "@openbot/contracts/feedback";
-import type { AgentApproval } from "@openbot/contracts/ipc";
-import { sourceText } from "@openbot/i18n/source";
-import { ApprovalCard } from "@openbot/ui/features/conversation/ConversationPrompts";
+import { type BugReport, type FeatureRequest, type Feedback, feedbackPreview } from "@dani-dex/contracts/feedback";
+import type { AgentApproval } from "@dani-dex/contracts/ipc";
+import { sourceText } from "@dani-dex/i18n/source";
+import { ApprovalCard } from "@dani-dex/ui/features/conversation/ConversationPrompts";
 import { fn } from "storybook/test";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 
@@ -154,7 +154,7 @@ export const ReportProblemWithErrors: Story = {
     approval: feedbackApproval(
       preview({
         ...bugReport,
-        recentErrors: "openbot.history_search: The query is too long.\nThe provider stopped: 529 Overloaded",
+        recentErrors: "dani.history_search: The query is too long.\nThe provider stopped: 529 Overloaded",
         sameAs: 6812,
       }),
     ),

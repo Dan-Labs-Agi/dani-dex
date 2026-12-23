@@ -1,11 +1,11 @@
 import { createServer, type Server } from "node:http";
-import { HOSTED_ATTEMPT_MS } from "@openbot/contracts/dani-turn-budget";
-import type { DynamicRecord } from "@openbot/contracts/runtime-values";
-import { createOpenBotLogger } from "@openbot/logging";
+import { HOSTED_ATTEMPT_MS } from "@dani-dex/contracts/dani-turn-budget";
+import type { DynamicRecord } from "@dani-dex/contracts/runtime-values";
+import { createDaniDexLogger } from "@dani-dex/logging";
 import { TEXT_ONLY_INSTRUCTIONS } from "../../backend/agent/profiles/profile-generation";
 import { freeChatUrl, freeRouteCloudUrl } from "../free-route-endpoint";
 
-const logger = createOpenBotLogger("dani-hosted-proxy");
+const logger = createDaniDexLogger("dani-hosted-proxy");
 
 const HOSTED_PROXY_PORT = 4191;
 /**

@@ -90,7 +90,7 @@ answers at least one account), and Connect. The service keeps only the token in
 `@1password/sdk` and implements `PasswordVault` (`src/backend/vault/password-vault.ts`). The developer
 instructions tell agents about the vault only while `PasswordVault.connected()` is true, read at
 each session start and resume, because most users have no vault. The agent service
-uses it in two places: `openbot_browser.list_logins` returns the logins saved for the tab's HTTPS
+uses it in two places: `dani_browser.list_logins` returns the logins saved for the tab's HTTPS
 site (id, title, username), and `AttentionRegistry` answers a `submit_secret` password or
 authenticator request for a saved login by filling it through the same `prepareSecret` path as the
 secure card, with no card. While agent code from `evaluate` can still run in the page,
@@ -137,7 +137,7 @@ The session key can decrypt the wider vault; the folder limit is enforced by dan
 All local agents share this grant. Prompt injection can still use an approved account on its own
 site; this feature does not authorize or constrain actions after sign-in.
 
-API keys that a task needs, such as for a script or a service, use `openbot.request_api_key`. The
+API keys that a task needs, such as for a script or a service, use `dani.request_api_key`. The
 router builds a `form` UI block with one required secret field (`apiKeyFormSpec` in
 `src/backend/agent/instructions/prompts.ts`), so every client that shows `ask_ui` shows it; no IPC or Team API
 contract changed. When the Vault is ready, the form also has a segmented "Save for" field: "All agents
@@ -157,9 +157,9 @@ value is registered for log redaction when it is saved and at startup, and the s
 secret field value. `list_api_keys` and `remove_api_key` are the reverse actions, and deleting the agent
 deletes its folder. The form is refused in Slack, Discord and Telegram chats.
 
-When the agent already has a secret, such as one that the user pasted in the chat, `openbot.save_api_key`
+When the agent already has a secret, such as one that the user pasted in the chat, `dani.save_api_key`
 saves it in the encrypted Vault as an `apiKey` item for every agent (`VaultItems.saveApiKey`), and
-`openbot_browser.save_vault_item kind=login` saves a website password (`VaultItems.saveLogin`). Both
+`dani_browser.save_vault_item kind=login` saves a website password (`VaultItems.saveLogin`). Both
 register a value of 8 or more characters for log redaction when the call arrives, before any check;
 the Vault registers a shorter value when it saves it. Both work only when a
 person's message in this computer's dani-dex chat started the turn, as for workflow changes: an

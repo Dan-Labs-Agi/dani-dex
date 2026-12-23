@@ -1,5 +1,5 @@
-import type { ComposioStatus } from "@openbot/contracts/composio-apps";
-import type { FeedbackFacts } from "@openbot/contracts/feedback";
+import type { ComposioStatus } from "@dani-dex/contracts/composio-apps";
+import type { FeedbackFacts } from "@dani-dex/contracts/feedback";
 import type {
   AgentAccessLevel,
   AgentModelId,
@@ -11,7 +11,7 @@ import type {
   PasswordManagerId,
   ResponseStyle,
   SkillLearningMode,
-} from "@openbot/contracts/ipc";
+} from "@dani-dex/contracts/ipc";
 import type { Effect } from "effect";
 import type { AgentTables } from "../agent-data/agent-tables";
 import type { UserBrowsingLog } from "../browser/user-browsing-log";
@@ -54,9 +54,9 @@ import type { SkillRouter } from "./skills/skill-router-service";
 import type { LocalSkillTools } from "./skills/skill-tools";
 import type { SetCommitCoAuthor } from "./tools/commit-co-author-tool";
 import type { CreditAsksPerson } from "./tools/credit-media-tools";
+import type { AgentFeedback, AgentServerClaims, McpServerOwnerHooks } from "./tools/dani-dex-tool-router";
 import type { GitHubConnectorSource } from "./tools/mcp-gateway";
 import type { MarketplaceAppServer } from "./tools/mcp-tools";
-import type { AgentFeedback, AgentServerClaims, McpServerOwnerHooks } from "./tools/openbot-tool-router";
 import type { AgentSidebar } from "./tools/sidebar-tools";
 import type { AgentBrowserHost } from "./turns/turn-lifecycle";
 

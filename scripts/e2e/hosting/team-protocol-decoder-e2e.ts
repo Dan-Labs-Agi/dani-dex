@@ -12,8 +12,8 @@ import {
   decodeTeamProtocolV3CurrentHttpRequest,
   TEAM_PROTOCOL_V1,
   TEAM_PROTOCOL_V3,
-} from "@openbot/contracts/team-protocol";
-import { TEAM_PROTOCOL_CAPABILITY_LIMITS } from "@openbot/contracts/team-protocol/capability-limits";
+} from "@dani-dex/contracts/team-protocol";
+import { TEAM_PROTOCOL_CAPABILITY_LIMITS } from "@dani-dex/contracts/team-protocol/capability-limits";
 import { decodeTeamProtocolV4BaseCurrentHttpRequest } from "../../../packages/contracts/src/team-protocol/v4-base-adapter";
 import { decodeTeamProtocolV5BaseCurrentHttpRequest } from "../../../packages/contracts/src/team-protocol/v5-base-adapter";
 import {
@@ -38,7 +38,7 @@ import { decodePersonasFromMain } from "../../../src/preload/skills-decoding";
 
 const ROOT = resolve(import.meta.dirname, "../../..");
 const FIXTURE_PATH = resolve(ROOT, "packages/contracts/src/team-protocol/fixtures/decoder-edge-cases.json");
-const REPORT_PATH = resolve(ROOT, ".openbot-build/team-protocol-decoder-e2e/report.json");
+const REPORT_PATH = resolve(ROOT, ".dani-build/team-protocol-decoder-e2e/report.json");
 const fixture = JSON.parse(await readFile(FIXTURE_PATH, "utf8"));
 
 const steps: { name: string; passed: boolean; error?: string }[] = [];
@@ -162,7 +162,7 @@ step("capability and absent lists enforce released limits", () => {
   );
 });
 
-await mkdir(resolve(ROOT, ".openbot-build/team-protocol-decoder-e2e"), { recursive: true });
+await mkdir(resolve(ROOT, ".dani-build/team-protocol-decoder-e2e"), { recursive: true });
 const failed = steps.filter((entry) => !entry.passed);
 await writeFile(REPORT_PATH, `${JSON.stringify({ passed: failed.length === 0, steps }, null, 2)}\n`);
 for (const entry of failed) process.stderr.write(`FAIL ${entry.name}: ${entry.error}\n`);

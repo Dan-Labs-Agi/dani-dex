@@ -19,23 +19,23 @@ import { tmpdir } from "node:os";
 import { basename, join, resolve } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { setTimeout as sleep } from "node:timers/promises";
-import { LOCAL_SERVER_ID, type OpenBotDesktopApi } from "@openbot/contracts/ipc";
-import { isNumber } from "@openbot/contracts/runtime-values";
-import { createOpenBotLogger } from "@openbot/logging";
+import { type DaniDexDesktopApi, LOCAL_SERVER_ID } from "@dani-dex/contracts/ipc";
+import { isNumber } from "@dani-dex/contracts/runtime-values";
+import { createDaniDexLogger } from "@dani-dex/logging";
 import { type Browser, chromium, type Page } from "playwright-core";
 import { z } from "zod";
-import { migrateOpenBotDatabase } from "../../../src/backend/openbot-database-schema";
+import { migrateDaniDexDatabase } from "../../../src/backend/dani-dex-database-schema";
 import { RUN_MARKER_FILE } from "../../../src/main/run-marker";
 
 declare global {
   interface Window {
-    openbot: OpenBotDesktopApi;
+    daniDex: DaniDexDesktopApi;
   }
 }
 
-const logger = createOpenBotLogger("release-upgrade-e2e");
+const logger = createDaniDexLogger("release-upgrade-e2e");
 const REPOSITORY = "Dan-Labs-Agi/dani-dex";
-const OUT = resolve(import.meta.dirname, "../../../.openbot-build/release-upgrade-e2e");
+const OUT = resolve(import.meta.dirname, "../../../.dani-build/release-upgrade-e2e");
 const LAUNCH_LIMIT_MS = 5 * 60_000;
 const TURN_LIMIT_MS = 2 * 60_000;
 const QUIT_LIMIT_MS = 2 * 60_000;
@@ -437,10 +437,10 @@ async function launch(): Promise<RunningApp> {
     async () => {
       try {
         return await page.evaluate(async () => {
-          if (typeof window.openbot === "undefined") return null;
-          if ("agent" in window.openbot && "listAgents" in window.openbot.agent)
-            await window.openbot.agent.listAgents();
-          else await window.openbot.getAppInfo();
+          if (typeof window.daniDex === "undefined") return null;
+          if ("agent" in window.daniDex && "listAgents" in window.daniDex.agent)
+            await window.daniDex.agent.listAgents();
+          else await window.daniDex.getAppInfo();
           return true;
         });
       } catch {
@@ -578,10 +578,10 @@ interface Seed {
 
 async function readSeedApi(page: Page): Promise<SeedApi> {
   return page.evaluate(() => {
-    const agent = "agent" in window.openbot ? window.openbot.agent : null;
+    const agent = "agent" in window.daniDex ? window.daniDex.agent : null;
     return {
-      updatePreference: "update" in window.openbot && "setPreference" in window.openbot.update,
-      customAgents: "customAgents" in window.openbot && agent !== null && "createAgent" in agent,
+      updatePreference: "update" in window.daniDex && "setPreference" in window.daniDex.update,
+      customAgents: "customAgents" in window.daniDex && agent !== null && "createAgent" in agent,
       memories: agent !== null && "createMemory" in agent && "listMemories" in agent,
       channels: agent !== null && "channelCommand" in agent && "listChannels" in agent && "readChannel" in agent,
     };
@@ -605,7 +605,7 @@ async function seed(page: Page): Promise<Seed> {
   };
 
   if (api.updatePreference) {
-    await page.evaluate(() => window.openbot.update.setPreference({ autoDownload: false, autoInstall: false }));
+    await page.evaluate(() => window.daniDex.update.setPreference({ autoDownload: false, autoInstall: false }));
   }
   if (!api.customAgents) return seeded;
 
@@ -613,7 +613,7 @@ async function seed(page: Page): Promise<Seed> {
   await writeFile(fakeAgentPath, FAKE_AGENT);
   await page.evaluate(
     ({ id, command, script, server }) =>
-      window.openbot.customAgents.save(
+      window.daniDex.customAgents.save(
         { id, name: "Upgrade check", command, args: [script], env: [], usagePrompt: null },
         server,
       ),
@@ -625,7 +625,7 @@ async function seed(page: Page): Promise<Seed> {
       try {
         return await page.evaluate(
           ({ name, model }) =>
-            window.openbot.agent.createAgent({
+            window.daniDex.agent.createAgent({
               name,
               description: "Made by the release upgrade check.",
               avatarSeed: name.toLowerCase().replaceAll(" ", "-"),
@@ -660,7 +660,7 @@ async function seed(page: Page): Promise<Seed> {
 
   for (const agentId of api.memories ? agentIds : []) {
     const memory = await page.evaluate(
-      (id) => window.openbot.agent.createMemory({ agentId: id, text: "The release upgrade check made this memory." }),
+      (id) => window.daniDex.agent.createMemory({ agentId: id, text: "The release upgrade check made this memory." }),
       agentId,
     );
     seeded.memoryIds.push(memory.id);
@@ -670,7 +670,7 @@ async function seed(page: Page): Promise<Seed> {
   const channelId = randomUUID();
   await page.evaluate(
     ({ channelId, agentIds }) =>
-      window.openbot.agent.channelCommand({
+      window.daniDex.agent.channelCommand({
         type: "save",
         operationId: crypto.randomUUID(),
         channelId,
@@ -686,7 +686,7 @@ async function seed(page: Page): Promise<Seed> {
   );
   await page.evaluate(
     ({ channelId, recipient }) =>
-      window.openbot.agent.channelCommand({
+      window.daniDex.agent.channelCommand({
         type: "send",
         operationId: crypto.randomUUID(),
         channelId,
@@ -698,7 +698,7 @@ async function seed(page: Page): Promise<Seed> {
     { channelId, recipient: agentIds[0] ?? null },
   );
   const channelMessages = await waitFor("the answer in the channel", TURN_LIMIT_MS, async () => {
-    const channelPage = await page.evaluate((id) => window.openbot.agent.readChannel({ channelId: id }), channelId);
+    const channelPage = await page.evaluate((id) => window.daniDex.agent.readChannel({ channelId: id }), channelId);
     const answered = channelPage.messages.some(
       (entry) => entry.author.kind === "agent" && entry.message.status === "completed" && entry.message.text.length > 0,
     );
@@ -713,7 +713,7 @@ async function seed(page: Page): Promise<Seed> {
 
 async function searchSeedMessages(page: Page, agentId: string) {
   const found = await page.evaluate(
-    (id) => window.openbot.agent.searchConversationMessages({ query: "upgradecheck", agentId: id, limit: 100 }),
+    (id) => window.daniDex.agent.searchConversationMessages({ query: "upgradecheck", agentId: id, limit: 100 }),
     agentId,
   );
   return found.results.filter((result) => result.agentId === agentId).map((result) => result.message);
@@ -721,7 +721,7 @@ async function searchSeedMessages(page: Page, agentId: string) {
 
 async function readSeed(page: Page, seeded: Seed): Promise<Counts> {
   const { api } = seeded;
-  const agents = seeded.agentIds.length > 0 ? await page.evaluate(() => window.openbot.agent.listAgents()) : [];
+  const agents = seeded.agentIds.length > 0 ? await page.evaluate(() => window.daniDex.agent.listAgents()) : [];
   const agentIds = new Set(agents.map((agent) => agent.id));
   let agentMessages = 0;
   let memories = 0;
@@ -730,21 +730,21 @@ async function readSeed(page: Page, seeded: Seed): Promise<Counts> {
     const messageIds = new Set((await searchSeedMessages(page, agentId)).map((message) => message.id));
     agentMessages += seeded.agentMessageIds.filter((id) => messageIds.has(id)).length;
     if (!api.memories) continue;
-    const memoryList = await page.evaluate((id) => window.openbot.agent.listMemories(id), agentId);
+    const memoryList = await page.evaluate((id) => window.daniDex.agent.listMemories(id), agentId);
     const memoryIds = new Set(memoryList.map((memory) => memory.id));
     memories += seeded.memoryIds.filter((id) => memoryIds.has(id)).length;
   }
   const { channelId } = seeded;
-  const channels = channelId ? await page.evaluate(() => window.openbot.agent.listChannels()) : [];
+  const channels = channelId ? await page.evaluate(() => window.daniDex.agent.listChannels()) : [];
   const channelFound = channels.some((channel) => channel.id === channelId);
   let channelMessages = 0;
   if (channelId && channelFound) {
-    const channelPage = await page.evaluate((id) => window.openbot.agent.readChannel({ channelId: id }), channelId);
+    const channelPage = await page.evaluate((id) => window.daniDex.agent.readChannel({ channelId: id }), channelId);
     const messageIds = new Set(channelPage.messages.map((entry) => entry.id));
     channelMessages = seeded.channelMessageIds.filter((id) => messageIds.has(id)).length;
   }
   const customAgents = api.customAgents
-    ? await page.evaluate((server) => window.openbot.customAgents.list(server), LOCAL_SERVER_ID)
+    ? await page.evaluate((server) => window.daniDex.customAgents.list(server), LOCAL_SERVER_ID)
     : [];
   const workspaceFolders = (await listWorkspaces()).filter((name) => !earlierWorkspaces.has(name)).length;
   return {
@@ -763,7 +763,7 @@ async function listWorkspaces(): Promise<string[]> {
 }
 
 async function readAppVersion(page: Page): Promise<string> {
-  return (await page.evaluate(() => window.openbot.getAppInfo())).version;
+  return (await page.evaluate(() => window.daniDex.getAppInfo())).version;
 }
 
 async function openDatabaseCopy(name: string): Promise<DatabaseSync> {
@@ -819,7 +819,7 @@ async function checkDatabase(
   previousRowCounts: ReadonlyMap<string, number>,
 ): Promise<DatabaseReport> {
   const fresh = new DatabaseSync(":memory:");
-  migrateOpenBotDatabase(fresh);
+  migrateDaniDexDatabase(fresh);
   const expectedVersions = appliedVersions(fresh);
   const expectedTables = tableColumns(fresh);
   fresh.close();

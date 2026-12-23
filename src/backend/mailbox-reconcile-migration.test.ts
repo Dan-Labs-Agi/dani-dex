@@ -3,13 +3,13 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync, type StatementSync } from "node:sqlite";
-import type { AgentSummary, ConversationMessage } from "@openbot/contracts/ipc";
+import type { AgentSummary, ConversationMessage } from "@dani-dex/contracts/ipc";
 import { afterEach, describe, expect, it } from "vitest";
 import { CRM_TABLES_AFTER_MIGRATION } from "./crm/crm-schema";
+import { DaniDexDatabase } from "./dani-dex-database";
+import { migrateDaniDexDatabase } from "./dani-dex-database-schema";
 import { runCauseEffect } from "./effect-boundary";
 import { THREAD_EVENT_COMPACTION_TABLES_AFTER_MIGRATION } from "./migrations/0065-thread-event-compaction";
-import { OpenBotDatabase } from "./openbot-database";
-import { migrateOpenBotDatabase } from "./openbot-database-schema";
 
 const databases: DatabaseSync[] = [];
 const roots: string[] = [];
@@ -31,7 +31,7 @@ function databaseAt(version: number): DatabaseSync {
 function migrateUpTo(db: DatabaseSync, version: number): void {
   db.exec(`CREATE TEMP TRIGGER stop_at_version BEFORE INSERT ON schema_migrations WHEN new.version > ${version}
     BEGIN SELECT RAISE(ABORT, 'fixture stop'); END;`);
-  expect(() => migrateOpenBotDatabase(db)).toThrow(`migration to version ${version + 1} failed`);
+  expect(() => migrateDaniDexDatabase(db)).toThrow(`migration to version ${version + 1} failed`);
   db.exec("DROP TRIGGER stop_at_version");
 }
 
@@ -127,7 +127,7 @@ describe("mailbox reconcile cleanup migration", () => {
       seed(db);
       if (version < 38) migrateUpTo(db, 38);
       const before = contents(db);
-      migrateOpenBotDatabase(db);
+      migrateDaniDexDatabase(db);
       expect(contents(db)).toEqual(withoutRepeats(before));
       expect(db.prepare("SELECT MAX(version) AS version FROM schema_migrations").get()).toEqual({ version: 71 });
       expect(db.prepare("SELECT name FROM sqlite_temp_master").all()).toEqual([]);
@@ -143,12 +143,12 @@ describe("mailbox reconcile cleanup migration", () => {
     const before = contents(db);
     db.exec(`CREATE TEMP TRIGGER fail_marker BEFORE INSERT ON schema_migrations WHEN new.version=39
       BEGIN SELECT RAISE(ABORT, 'late failure'); END;`);
-    expect(() => migrateOpenBotDatabase(db)).toThrow("migration to version 39 failed");
+    expect(() => migrateDaniDexDatabase(db)).toThrow("migration to version 39 failed");
     expect(contents(db)).toEqual(before);
     expect(db.prepare("SELECT version FROM schema_migrations WHERE version=39").all()).toEqual([]);
     expect(db.prepare("PRAGMA foreign_keys").get()).toEqual({ foreign_keys: 1 });
     db.exec("DROP TRIGGER fail_marker");
-    migrateOpenBotDatabase(db);
+    migrateDaniDexDatabase(db);
     expect(contents(db)).toEqual(withoutRepeats(before));
   });
 
@@ -157,16 +157,16 @@ describe("mailbox reconcile cleanup migration", () => {
     seed(db);
     const before = contents(db);
     db.exec("INSERT INTO schema_migrations VALUES(72,'now')");
-    expect(() => migrateOpenBotDatabase(db)).toThrow("newer than this application supports");
+    expect(() => migrateDaniDexDatabase(db)).toThrow("newer than this application supports");
     db.exec("DELETE FROM schema_migrations WHERE version=72; DELETE FROM schema_migrations WHERE version=20");
-    expect(() => migrateOpenBotDatabase(db)).toThrow("missing version 20");
+    expect(() => migrateDaniDexDatabase(db)).toThrow("missing version 20");
     expect(contents(db)).toEqual(before);
   });
 
   it("keeps the messages and what a replay rebuilds from the writes of a page read", async () => {
-    const root = await mkdtemp(join(tmpdir(), "openbot-db-mailbox-reconcile-"));
+    const root = await mkdtemp(join(tmpdir(), "dani-dex-db-mailbox-reconcile-"));
     roots.push(root);
-    const database = new OpenBotDatabase(root);
+    const database = new DaniDexDatabase(root);
     await runCauseEffect(database.initialize());
     const agent = testAgent();
     database.replaceAgents("mailbox-reconcile-agents", [agent], "agents.imported");
@@ -199,7 +199,7 @@ describe("mailbox reconcile cleanup migration", () => {
       "DELETE FROM schema_migrations WHERE version IN (38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71)",
     );
     legacy.close();
-    const migrated = new OpenBotDatabase(root);
+    const migrated = new DaniDexDatabase(root);
     await runCauseEffect(migrated.initialize());
     expect(migrated.connection.prepare("SELECT * FROM projection_thread_messages ORDER BY ordinal").all()).toEqual(
       rows,
@@ -234,7 +234,7 @@ function testAgent(): AgentSummary {
     model: "gpt-5.6-luna",
     reasoningEffort: "medium",
     threadId: "openbot-thread-chief",
-    workspacePath: "/tmp/openbot-chief",
+    workspacePath: "/tmp/dani-dex-chief",
     preview: "42",
     updatedAt: "2026-08-18T10:00:01.000Z",
     avatarSeed: "chief",

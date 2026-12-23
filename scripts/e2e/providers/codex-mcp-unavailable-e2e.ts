@@ -3,7 +3,7 @@ import { mkdir, mkdtemp, realpath, rm, writeFile } from "node:fs/promises";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { sourceText } from "@openbot/i18n/source";
+import { sourceText } from "@dani-dex/i18n/source";
 import {
   MCP_PROVIDER_FAILURE_TEXT,
   mcpProviderFailureKind,
@@ -15,7 +15,7 @@ import type { AgentClient } from "../../../src/backend/providers/agent-client";
 import { NO_PROVIDER_CREDENTIALS, requireProviderDriver } from "../../../src/backend/providers/provider-drivers";
 import { startThread, stopClients } from "../../provider-fakes/host";
 
-const OUT = resolve(import.meta.dirname, "../../../.openbot-build/codex-mcp-unavailable-e2e");
+const OUT = resolve(import.meta.dirname, "../../../.dani-build/codex-mcp-unavailable-e2e");
 const NL = String.fromCharCode(10);
 const STATUS_TIMEOUT_MS = 90_000;
 
@@ -35,7 +35,7 @@ interface Report {
 }
 
 const report: Report = { passed: false, mcpRequests: 0, cases: [] };
-const root = await realpath(await mkdtemp(join(tmpdir(), "openbot-codex-mcp-unavailable-e2e-")));
+const root = await realpath(await mkdtemp(join(tmpdir(), "dani-dex-codex-mcp-unavailable-e2e-")));
 const clients: AgentClient[] = [];
 const saved = { ...process.env };
 

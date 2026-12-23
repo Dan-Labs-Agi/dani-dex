@@ -1,4 +1,4 @@
-import { decodeWatchTicketRequest } from "@openbot/contracts/signal-protocol/watch-relay";
+import { decodeWatchTicketRequest } from "@dani-dex/contracts/signal-protocol/watch-relay";
 import { createFileRoute } from "@tanstack/solid-router";
 import { Effect } from "effect";
 import { runApiResponse } from "../../../../server/effect-runtime";

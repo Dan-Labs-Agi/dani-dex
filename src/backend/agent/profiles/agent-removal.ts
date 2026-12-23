@@ -1,6 +1,6 @@
-import type { AgentEvent, AgentSummary } from "@openbot/contracts/ipc";
-import { sourceText } from "@openbot/i18n/source";
-import type { Logger } from "@openbot/logging";
+import type { AgentEvent, AgentSummary } from "@dani-dex/contracts/ipc";
+import { sourceText } from "@dani-dex/i18n/source";
+import type { Logger } from "@dani-dex/logging";
 import { Cause, Effect, Exit, Option, Result, Schema } from "effect";
 import type { ChannelService } from "../../channels/channel-service";
 import { causeHelpers } from "../../effect-boundary";

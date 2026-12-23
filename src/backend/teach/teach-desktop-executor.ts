@@ -1,5 +1,5 @@
-import type { TeachStep, TeachTarget } from "@openbot/contracts/ipc";
-import { isDynamicRecord } from "@openbot/contracts/runtime-values";
+import type { TeachStep, TeachTarget } from "@dani-dex/contracts/ipc";
+import { isDynamicRecord } from "@dani-dex/contracts/runtime-values";
 import type { ReplayExecutor } from "./teach-replay";
 
 /** One element of a window's accessibility tree, as the desktop driver reads it. */

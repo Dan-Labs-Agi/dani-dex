@@ -1,10 +1,10 @@
-import type { ClaudeCompactWindowSetting, OpenBotDesktopApi } from "@openbot/contracts/ipc";
-import type { ProviderClaudeCompactWindow } from "@openbot/ui/features/settings/ProviderSettingsPage";
-import { useText } from "@openbot/ui/text";
+import type { ClaudeCompactWindowSetting, DaniDexDesktopApi } from "@dani-dex/contracts/ipc";
+import type { ProviderClaudeCompactWindow } from "@dani-dex/ui/features/settings/ProviderSettingsPage";
+import { useText } from "@dani-dex/ui/text";
 import { createHostSetting } from "./host-setting-state";
 
 export type HostClaudeCompactWindowCalls = Pick<
-  OpenBotDesktopApi["hostAdmin"],
+  DaniDexDesktopApi["hostAdmin"],
   "getClaudeCompactWindow" | "setClaudeCompactWindow"
 >;
 
@@ -21,7 +21,7 @@ export function createProviderClaudeCompactWindow(
   status: () => unknown,
 ): () => ProviderClaudeCompactWindow | undefined {
   const { t } = useText();
-  const calls = (): HostClaudeCompactWindowCalls => source()?.calls ?? window.openbot.hostAdmin;
+  const calls = (): HostClaudeCompactWindowCalls => source()?.calls ?? window.daniDex.hostAdmin;
   const setting = createHostSetting<ClaudeCompactWindowSetting, number | null>({
     serverId: () => source()?.serverId,
     status,

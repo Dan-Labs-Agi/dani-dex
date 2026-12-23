@@ -1,9 +1,9 @@
-import { createOpenBotLogger, toLogValue } from "@openbot/logging";
+import { createDaniDexLogger, toLogValue } from "@dani-dex/logging";
 import { Duration, Effect, Exit, Fiber, Scope } from "effect";
 import type { BrowserHost } from "../../backend/browser/browser-host";
 import { runCauseEffect } from "../../backend/effect-boundary";
 
-const logger = createOpenBotLogger("host-sign-in-pages");
+const logger = createDaniDexLogger("host-sign-in-pages");
 
 const RESULT_KEPT_MS = 60_000;
 

@@ -4,8 +4,8 @@ import type {
   BrowserProfileSummary,
   BrowserProxyComputer,
   BrowserProxySummary,
-} from "@openbot/contracts/ipc";
-import { currentText } from "@openbot/ui/text";
+} from "@dani-dex/contracts/ipc";
+import { currentText } from "@dani-dex/ui/text";
 import { createStore } from "solid-js";
 import type { BrowserProfileCalls } from "../browser-profiles-port";
 

@@ -9,11 +9,11 @@ import { emptyStoredRemoteServers } from "../../../src/main/remote-servers/remot
 import { TeamStore } from "../../../src/main/team-store";
 
 const ROOT = resolve(import.meta.dirname, "../../..");
-const OUT = join(ROOT, ".openbot-build", "zero-filled-settings-e2e");
+const OUT = join(ROOT, ".dani-build", "zero-filled-settings-e2e");
 const ZEROS = "\0".repeat(4_096);
 const cipher = { encrypt: (value: string) => Buffer.from(value), decrypt: (value: Buffer) => value.toString() };
 
-const root = await mkdtemp(join(tmpdir(), "openbot-zero-filled-"));
+const root = await mkdtemp(join(tmpdir(), "dani-dex-zero-filled-"));
 const results: { name: string; passed: boolean; detail: string | undefined }[] = [];
 
 async function check(name: string, run: () => Promise<string | undefined>): Promise<void> {

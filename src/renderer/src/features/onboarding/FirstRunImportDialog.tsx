@@ -1,5 +1,5 @@
-import { Dialog, IconButton, X } from "@openbot/ui";
-import { useText } from "@openbot/ui/text";
+import { Dialog, IconButton, X } from "@dani-dex/ui";
+import { useText } from "@dani-dex/ui/text";
 import { ContextImportPanel } from "../conversation/ContextImportPanel";
 import { saveEntriesOnce } from "../conversation/context-import-save";
 import { agentMemoriesPort } from "../conversation/memories-port";

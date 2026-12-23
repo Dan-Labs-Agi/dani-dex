@@ -23,7 +23,7 @@ import type {
   ProviderCodeLoginStart,
   ProviderUsageResetOutcome,
   ProviderUsageResets,
-} from "@openbot/contracts/ipc";
+} from "@dani-dex/contracts/ipc";
 import {
   AGENT_PROVIDERS,
   accountUsageCoversModel,
@@ -39,11 +39,11 @@ import {
   isStandaloneBlockedProvider,
   usageQuotaForModel,
   workspaceAccessEnforced,
-} from "@openbot/contracts/ipc";
-import { matchingSourceKeys, sourceText } from "@openbot/i18n/source";
-import { createOpenBotLogger, redactText } from "@openbot/logging";
-import { classifyFailure } from "@openbot/telemetry";
-import { classifyUserError } from "@openbot/user-errors";
+} from "@dani-dex/contracts/ipc";
+import { matchingSourceKeys, sourceText } from "@dani-dex/i18n/source";
+import { createDaniDexLogger, redactText } from "@dani-dex/logging";
+import { classifyFailure } from "@dani-dex/telemetry";
+import { classifyUserError } from "@dani-dex/user-errors";
 import { Deferred, Effect, Exit, Fiber, Result, Schema, Scope, Semaphore } from "effect";
 import { DISK_RESTORE_WAIT_MS, diskRestoring, providerCheckTimeoutMs } from "../../disk-restore";
 import { causeHelpers } from "../../effect-boundary";
@@ -76,7 +76,7 @@ import {
   isOpenCodeStarting,
   OPENCODE_INTERNAL_FAILURE,
 } from "../../providers/acp/acp-flavor-opencode";
-import { devinSignInPageRelayed, googleSignInByOpenBot, startAcpAuthentication } from "../../providers/acp/acp-sign-in";
+import { devinSignInPageRelayed, googleSignInByDaniDex, startAcpAuthentication } from "../../providers/acp/acp-sign-in";
 import { savedCustomAgents } from "../../providers/acp/custom-acp-agent-child";
 import { CUSTOM_AGENT_MODELS_LISTED } from "../../providers/acp/custom-acp-agents-client";
 import {
@@ -104,7 +104,7 @@ import { ProviderTempDiskSpaceError } from "../../providers/provider-temp";
 import { startProviderTerminalLogin } from "../../providers/provider-terminal-login";
 import { shortenDiagnostic } from "../../providers/stderr-diagnostics";
 import { recordRestartActivity } from "../../restart-activity";
-import { captureBrowser, signInPageByOpenBot } from "../browser/browser-capture";
+import { captureBrowser, signInPageByDaniDex } from "../browser/browser-capture";
 import type { ConversationRuntime } from "../conversation/conversation-runtime";
 import { providerForAgent, providerLabel } from "../conversation/thread-items";
 import type { FailureContext } from "../failure-signal";
@@ -144,8 +144,8 @@ import {
 import { isProviderTimeout, providerFailureStatus, setProviderStatus, updateProviderStatus } from "./provider-status";
 import { isUnusableProviderCli } from "./unusable-provider-cli";
 
-const logger = createOpenBotLogger("provider-runtime");
-const stderrLogger = createOpenBotLogger("provider-stderr");
+const logger = createDaniDexLogger("provider-runtime");
+const stderrLogger = createDaniDexLogger("provider-stderr");
 
 const ACCOUNT_USAGE_READ_TIMEOUT_MS = 30_000;
 const START_ACCOUNT_READ_TIMEOUT_MS = 5_000;
@@ -1671,7 +1671,7 @@ export class ProviderRuntime implements ProviderPort {
         yield* this.#cliLogin
           .start(provider, (cli) =>
             Effect.gen(function* () {
-              const browser = signInPageByOpenBot(onHost, signIn.command) ? yield* captureBrowser(openExternal) : {};
+              const browser = signInPageByDaniDex(onHost, signIn.command) ? yield* captureBrowser(openExternal) : {};
               return yield* spawnCliSignIn(cli, signIn.command, region, browser);
             }),
           )
@@ -1708,7 +1708,7 @@ export class ProviderRuntime implements ProviderPort {
                   }
                 : {}),
               privateTemp: temp && { ...temp, provider: providerLabel(provider) },
-              ...(provider === "antigravity" && googleSignInByOpenBot(onHost)
+              ...(provider === "antigravity" && googleSignInByDaniDex(onHost)
                 ? { openSignInPage: { site: "google", open: openExternal } }
                 : {}),
               ...(provider === "devin" && onHost && devinSignInPageRelayed()

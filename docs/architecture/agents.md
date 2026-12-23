@@ -121,7 +121,7 @@ answers it names those turns (`continues` on `turn/started`). A task that a suba
 its own subagent (`parent_task_id`) counts for the turn that started that subagent. When each of them ended quiet, the
 turn can end quiet in the same way: the no-update tool accepts the call, and its text answers become
 quiet answers (#10847). Work that ends while that turn runs goes to it too
-(`openbot/turn-continues`). Work of a person's request, or of an unknown turn, keeps the answer in
+(`dani-dex/turn-continues`). Work of a person's request, or of an unknown turn, keeps the answer in
 the chat. That answer is the first one after the request. Work that a turn of the provider's own
 started can end quiet too, so a watcher that a person started and that wakes again does not post each
 time; a result that the agent writes without the no-update call still shows (#11090). On the first
@@ -186,7 +186,7 @@ thread. The routine settings show a switch for it on this computer's host, and o
 the optional `routine-run-place-v1` capability (`packages/contracts/src/team-protocol/routine-run-place-v1.ts`,
 host route `routeRoutineRunPlace` in `src/main/team-api/workflows/route-routine-run-place.ts`). The released
 routine routes and the `events-v1` and `routine-recovery-v1` routes do not carry `runIn`, so the remote
-adapters (main IPC for desktop, `@openbot/team-client` for `/app`) read the places on their own list
+adapters (main IPC for desktop, `@dani-dex/team-client` for `/app`) read the places on their own list
 route and send a change to the set route after the save. Any member reads the places of an agent that
 they can see; a change needs manage access. The host saves the stored record again with only the new
 place, for schedule and webhook routines. A save without `runIn`, or to a host without the capability,
@@ -234,7 +234,7 @@ scheduled run that drives a desktop app has no person to continue the step in th
 routine thread and the chat of one agent can then drive the screen at the same time, as two agents
 can. A channel thread keeps Computer Use too (see [channels](channels-and-messaging.md)). Only
 `start_task` tasks and branches run without it. The runs of a routine thread also keep the tools of
-the chat that side threads do not have: `OpenBotToolRouter` does not count a routine thread as an
+the chat that side threads do not have: `DaniDexToolRouter` does not count a routine thread as an
 execution thread, so a run can call `await_event` and `start_task`. A side thread that the user
 opened can call `await_event` too, but not `start_task`. A thread that the agent started cannot. A wait keeps no thread column: `AgentWaits`
 finds the side thread from the mailbox message of the wait's request. `RoutineScheduler` sends a run
@@ -329,7 +329,7 @@ changed, on this computer and on a joined host.
   the document, catalogs, run state and callbacks as props. Edits stay local for fast drags and
   undo, and the canvas gives the new document after each history step.
   `src/renderer/src/features/workflows/` holds `WorkflowsPage.tsx`, `workflows-port.ts` (the port
-  over `window.openbot.workflows`) and `workflows-controller.ts`. The controller is the same for the
+  over `window.daniDex.workflows`) and `workflows-controller.ts`. The controller is the same for the
   page and the stories. It saves the graph 400 ms after the last edit, one save at a time on its
   base revision. A failed save keeps the edit for the next save. A change from another device, a
   conflict or a restore loads the graph again, and undo on the canvas gets the edits back.
@@ -620,7 +620,7 @@ A new agent starts with a setup message from `agentWelcomeMessage`
 (`packages/contracts/src/agent-welcome.ts`), not with a message from the user. The chat does not show
 it; until the welcome turn starts, the queue snapshot reports `welcome: true` and the chat shows the
 agent's working line. The agent writes in the app language, or in the language of its profile. Its welcome is the text
-of one question (`AskUserQuestion` on Claude, `openbot.ask_user` on other providers) with three first
+of one question (`AskUserQuestion` on Claude, `dani.ask_user` on other providers) with three first
 tasks and free text. The answered question card keeps that text, so the welcome stays in the chat
 after the answer; text written before a question goes back into the turn's steps. When the iPhone
 onboarding has a first task, the setup message asks only for a welcome, and the task follows as the
@@ -765,7 +765,7 @@ at once and shows an Undo toast; when the toast ends, `AgentService.deleteTask` 
 messages and deletes the thread with its conversation, attachments, event history and provider
 session. It refuses a thread with a running turn. The main thread has no archive, rename or delete.
 
-An agent reads its other conversations with `openbot.history_search` and `openbot.history_read`
+An agent reads its other conversations with `dani.history_search` and `dani.history_read`
 (`src/backend/agent/tools/history-tools.ts`). Memory keeps facts, not a log of work, so these tools answer
 "what did we do today?". `history_search` without `query` lists the own chat (`taskId` `main`) and the
 side threads, open and archived, with activity since `after` (`24h`, `7d`, a date or an ISO time),
@@ -775,7 +775,7 @@ threads, and gives each match from another conversation its `taskId` (`searchAll
 continues only the current conversation. With `query` or with `history_read`, a `taskId` names one
 conversation; a `taskId` without `query` reads that conversation's newest messages. Models often skip the tool
 description, so the search of all conversations makes their first call work. Each conversation is
-readable only after its latest context reset. The router (`openbot-tool-router.ts`) allows a
+readable only after its latest context reset. The router (`dani-dex-tool-router.ts`) allows a
 `taskId`, the list and the search of all conversations only from the own chat or a side thread of the
 same agent: a messaging chat, where other people write, searches only itself, and a channel gets no
 history.
@@ -902,7 +902,7 @@ agents of the active server and opens a task beside the list in `AgentThreadView
 The panel archives, restores and opens the task in the chat. A read there marks the thread read. A running
 task that waits for an approval, a question or a browser takeover goes to Needs you; the chat answers a
 question or takeover, so the panel links there. The Tasks page and the phone share the section and title
-rules in `@openbot/team-client/agent-tasks`.
+rules in `@dani-dex/team-client/agent-tasks`.
 On the phone, the server drawer opens the Tasks screen (`apps/mobile/src/app/(app)/server-tasks.tsx`) when
 the host serves the capability. A task opens as a full screen (`apps/mobile/src/app/(app)/task/[taskId].tsx`)
 with the message list and header of the agent's chat, the task actions in place of the browser
@@ -968,12 +968,12 @@ the user can ask for a detailed coordination report.
 
 An agent does not refuse a task, or say that it has no access to a service, before it tries each
 path. When the task is outside its profile, or names a service that a teammate may own, it calls
-`openbot.list_agents` first and delegates to a teammate whose name, title or description covers
+`dani.list_agents` first and delegates to a teammate whose name, title or description covers
 the work. In a channel task it delegates only to a channel member. MCP servers are host-global, so
 a specialist teammate differs only by its profile, skills and memories. Otherwise the agent uses its
 connected MCP servers, its skills, the embedded browser and Computer Use.
 
-A sign-in page does not stop it: it calls `openbot_browser.request_takeover`. The request shows in
+A sign-in page does not stop it: it calls `dani_browser.request_takeover`. The request shows in
 the agent's conversation, and in the dynamic island when the agent's notifications are on, also for
 delegated work. A routine run reports the sign-in instead, because nobody may answer; a requester in
 a routine run says so in the delegated message. The tool returns only after the user answers, which
@@ -1020,7 +1020,7 @@ checked unless a tool result or a reply shows it. When nothing works, the agent 
 and the one action that unblocks it; for a service with a plugin, that action is to install or
 enable the plugin. It can offer to create a specialist teammate, but it creates one only after the user agrees.
 
-An agent that delegates work can follow and stop it. `openbot.list_agents` reports each agent's
+An agent that delegates work can follow and stop it. `dani.list_agents` reports each agent's
 description to 300 characters (`read_agent` returns all of it), its
 `status` (a starting delivery and a context compaction count as `working`), `queuedMessages`
 (channel work excluded), `turnStartedAt`, `waitingFor`, and `lastActivityAt`. A turn that waits for
@@ -1030,7 +1030,7 @@ turn of the agent, such as a channel turn, can still work. A detached question h
 does not count. `turnStartedAt` and `lastActivityAt` come from the provider
 notifications that `TurnLifecycle` sees; they are in memory only, so after a restart
 `lastActivityAt` falls back to the newest message for the agent. dani-dex does not record which
-files a turn changed. `openbot.interrupt_agent` (`src/backend/agent/tools/agent-interrupt-tool.ts`)
+files a turn changed. `dani.interrupt_agent` (`src/backend/agent/tools/agent-interrupt-tool.ts`)
 refuses the caller itself, a channel turn, and a turn that any delivery other than the caller's
 started, so an agent cannot stop work from the user, a routine, or another agent. It cancels the
 caller's queued requests to the target before it sends `turn/interrupt`, because the interrupted
@@ -1209,7 +1209,7 @@ steer in a turn of its own (`moveSteerToTurn`). Until a result or a `command_lif
 limit does not close the thread before Claude answers it (#16361). A result that lists no uuids, or a
 stop, clears the list. When the thread closes with a steer that is still unread, `restoreUnsteered` puts
 the message back in the queue: through `unreadSteers` of `turn/completed` when the closing turn holds the
-steer, so the failed turn does not mark it failed, otherwise through `openbot/unread-steers`.
+steer, so the failed turn does not mark it failed, otherwise through `dani-dex/unread-steers`.
 `scripts/e2e/providers/claude-steer-idle-release-e2e.ts` checks both paths. When the turn ends as interrupted before a reply (a
 stop, or an exit of the provider process), the sender gets an dani-dex note (`MailboxStore.answerFailedRequest`), and does not wait for a result that
 never comes. Routine runs, channel work and messages from Slack, Telegram or
@@ -1296,15 +1296,15 @@ Practitioner discussions, such as [this archived r/FPandA discussion](https://re
 ## Prompt-driven agent profiles
 
 Users create and edit agent profiles by asking an agent in the normal desktop or mobile
-conversation. `openbot.create_agent` creates a persistent teammate with instructions and a first
-task; `openbot.update_profile` changes an existing agent's name, title, instructions, generated
+conversation. `dani.create_agent` creates a persistent teammate with instructions and a first
+task; `dani.update_profile` changes an existing agent's name, title, instructions, generated
 or custom avatar, provider, model, reasoning effort, account, backup models, access, Computer Use, or notifications. `avatarPath` accepts a local PNG, JPEG, or WebP file up to 512 KB, with relative
 paths resolved from the calling agent’s workspace. The agent uses its available tools to resize or
 compress a copy when needed. dani-dex validates the prepared file before profile changes and copies
 it into managed avatar storage. Generated avatar settings remove the custom image. Both run through
 the existing agent service and validate arguments before changing state.
-`openbot.create_agent` also accepts an optional `provider`, `model` and `reasoningEffort`. The
-read-only `openbot.list_models` returns the models of each provider that the model picker shows, with
+`dani.create_agent` also accepts an optional `provider`, `model` and `reasoningEffort`. The
+read-only `dani.list_models` returns the models of each provider that the model picker shows, with
 their reasoning efforts and the default model for a request that names only a provider. With no
 `query`, a provider lists its default model, the models that local agents use as their model or as a
 backup model, then its first catalog models up to 8 models in total; `omittedModels` counts the
@@ -1328,18 +1328,18 @@ When the caller's provider no longer lists its model, the new agent starts on th
 When that provider lists no model now, or the caller is a custom agent, the call fails and asks the
 caller to try again or to name a model: an empty or partial list is no proof that the model is gone (#11033).
 Creation stays this small. The calling agent then configures the new agent, or any other local
-agent, with the same tools that act on itself. `openbot.read_agent` returns one agent's setup:
+agent, with the same tools that act on itself. `dani.read_agent` returns one agent's setup:
 profile, runtime, access, Computer Use, notifications, auto-approve, installed skills, routines,
 and the names and transports of the MCP servers it gets. It does not return MCP commands,
 environment values, URLs, or headers, because they can hold secrets. `install_local_skill`,
 `set_skill_enabled`, `uninstall_skill`, and the routine tools take an optional `agentId`; without
 it they act on the caller. `uninstall_skill` never removes skill files that the user changed.
-`openbot.update_agents` gives several agents the same provider, model, reasoning effort, access,
+`dani.update_agents` gives several agents the same provider, model, reasoning effort, access,
 Computer Use, or notifications setting in one call. Each agent gets the checks of `update_profile`
 and its own `updateAgent` write, in order. A failure for one agent does not stop or undo the others,
 and the result reports `ok` with the new settings, or the error, for each agent id. A provider or
 model that is not listed fails the whole call before any write.
-`openbot.delete_agent` deletes up to 20 other local agents in one call, with their chats and files,
+`dani.delete_agent` deletes up to 20 other local agents in one call, with their chats and files,
 through the same steps as the app's Delete agent: `AgentService.deleteAgent`, then the sidebar and
 Library places. A deletion cannot be undone, so the tool asks the owner on one owner-only card
 that names the agents, also when the agent has Full access, and a member cannot answer it. Only a
@@ -1352,7 +1352,7 @@ accept it deletes the agents one after the other and reports `ok` or the error f
 the sidebar or Library cleanup fails after an agent is deleted, the tool logs it and reports the
 agent as deleted; the next start removes the places of agents that are gone. `scripts/e2e/agents/agent-delete-tool-e2e.ts`
 checks these rules.
-`openbot.set_commit_co_author` turns off, or on again, the `commitCoAuthor` agent default: the
+`dani.set_commit_co_author` turns off, or on again, the `commitCoAuthor` agent default: the
 dani-dex co-author trailer that the developer instructions tell each agent to add to its git commits.
 It writes through the same `AgentDefaultsSettings.update` as Server settings › Agent defaults and the
 `agent-defaults-v1` host route, so every agent gets the change. The setting applies to every agent,
@@ -1368,7 +1368,7 @@ the access and Computer Use limits of the agent that creates it, so a Workspace-
 get around its sandbox through a teammate. There is no creation step for skills or routines in
 the UI.
 The other providers receive the dynamic tool definitions; Claude exposes the same operations through
-its SDK MCP bridge. `src/backend/openbot-tools.ts` owns the tool names, descriptions, and Zod
+its SDK MCP bridge. `src/backend/dani-dex-tools.ts` owns the tool names, descriptions, and Zod
 argument shapes used by both declarations. It reuses the profile, section, and routine schemas.
 Claude uses the SDK’s `AskUserQuestion` flow instead of the `ask_user` MCP tool.
 There is no separate prompt-generation button or review dialog.
@@ -1396,14 +1396,14 @@ The optional `bubbles` argument (`yours`, `agents`: `#rrggbb`) goes in the page 
 client gets the colors with the page file and the protocol does not change. `WindowBackdrop` reads
 them with `chatBackdropBubbles` while that page shows and sets them in
 `features/window/backdrop-bubbles.tsx`; the render root gives them to `ChatMessageRow` through the
-`BackdropBubbles` context of `@openbot/ui`. They replace the chat color of the reader's own bubbles
+`BackdropBubbles` context of `@dani-dex/ui`. They replace the chat color of the reader's own bubbles
 and of agent bubbles, not the saved agent `chatColor`. A built-in scene or a picture has no bubble
 colors.
 
 `html_render` publishes a visual reply: an HTML page that shows above the agent's reply. On desktop
 and in the web client, a button on the page opens it as a file tab of the side panel too. The router
 stores the page as a generated `text/html` attachment and adds an assistant message with the item
-type `visual-reply:<height>` and the page title as its text (`@openbot/contracts/chat-visual`). A
+type `visual-reply:<height>` and the page title as its text (`@dani-dex/contracts/chat-visual`). A
 client that does not know the item type shows the title and the file. A visual message is not
 readable: unread counts, latest-message previews and mobile read state skip it. The desktop serves
 the page on `openbot-visual:` (`openbot-remote-visual:` for a remote host) with

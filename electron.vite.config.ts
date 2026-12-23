@@ -13,7 +13,7 @@ const rendererPort = readRendererPort(process.env.OPENBOT_DEV_RENDERER_PORT);
 const devWatch = { exclude: ["**/node_modules/**"] };
 
 const benchBuild = process.env.OPENBOT_BENCH_BUILD === "1";
-const perfProbesDefine = { __OPENBOT_PERF_PROBES__: JSON.stringify(benchBuild) };
+const perfProbesDefine = { __DANI_DEX_PERF_PROBES__: JSON.stringify(benchBuild) };
 
 const SIGNALS_CHUNK = "signals";
 
@@ -33,14 +33,14 @@ export default defineConfig({
       externalizeDepsPlugin({
         exclude: [
           "@norbert_bodziony/bloub",
-          "@openbot/brand",
-          "@openbot/contracts",
-          "@openbot/i18n",
-          "@openbot/logging",
-          "@openbot/team-client",
-          "@openbot/telemetry",
-          "@openbot/user-errors",
-          "@openbot/whatsapp",
+          "@dani-dex/brand",
+          "@dani-dex/contracts",
+          "@dani-dex/i18n",
+          "@dani-dex/logging",
+          "@dani-dex/team-client",
+          "@dani-dex/telemetry",
+          "@dani-dex/user-errors",
+          "@dani-dex/whatsapp",
         ],
       }),
     ],
@@ -61,7 +61,7 @@ export default defineConfig({
     },
   },
   preload: {
-    plugins: [externalizeDepsPlugin({ exclude: ["@openbot/contracts"] })],
+    plugins: [externalizeDepsPlugin({ exclude: ["@dani-dex/contracts"] })],
     build: {
       watch: devWatch,
       rollupOptions: {
@@ -116,7 +116,7 @@ export default defineConfig({
 
 function buildTeachInputTap(): Plugin {
   return {
-    name: "openbot-build-teach-input-tap",
+    name: "dani-dex-build-teach-input-tap",
     buildStart() {
       this.addWatchFile(resolve("native/input-tap/main.swift"));
       execFileSync("sh", [resolve("scripts/build/build-input-tap.sh")], { stdio: "inherit" });
@@ -126,7 +126,7 @@ function buildTeachInputTap(): Plugin {
 
 function benchBuildMarker(): Plugin {
   return {
-    name: "openbot-bench-build-marker",
+    name: "dani-dex-bench-build-marker",
     apply: "build",
     writeBundle(options) {
       if (!benchBuild || !options.dir) return;

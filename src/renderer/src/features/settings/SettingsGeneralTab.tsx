@@ -5,8 +5,8 @@ import {
   type AvatarColor,
   QUIT_GUARDS,
   type QuitGuard,
-} from "@openbot/contracts/ipc";
-import type { AppTextKey } from "@openbot/i18n";
+} from "@dani-dex/contracts/ipc";
+import type { AppTextKey } from "@dani-dex/i18n";
 import {
   Item,
   ItemActions,
@@ -22,19 +22,19 @@ import {
   SettingsSection,
   SwitchField,
   toast,
-} from "@openbot/ui";
-import { documentColorScheme } from "@openbot/ui/document-color-scheme";
-import { AppearanceSelect } from "@openbot/ui/features/settings/AppearanceSelect";
-import type { GeneralSettingsValue } from "@openbot/ui/features/settings/app-settings";
-import { ChatBackgroundSetting } from "@openbot/ui/features/settings/ChatBackgroundSetting";
-import { ChatBubbleStyleSelect } from "@openbot/ui/features/settings/ChatBubbleStyleSelect";
-import { OwnChatColorTrigger } from "@openbot/ui/features/settings/ChatColorSetting";
-import { FontSelect } from "@openbot/ui/features/settings/FontSelect";
-import { LanguageSelect } from "@openbot/ui/features/settings/LanguageSelect";
-import { LogoColorPicker } from "@openbot/ui/features/settings/LogoColorPicker";
-import { SendShortcutSelect } from "@openbot/ui/features/settings/SendShortcutSelect";
-import { SidebarChatOrderSelect } from "@openbot/ui/features/settings/SidebarChatOrderSelect";
-import { useText } from "@openbot/ui/text";
+} from "@dani-dex/ui";
+import { documentColorScheme } from "@dani-dex/ui/document-color-scheme";
+import { AppearanceSelect } from "@dani-dex/ui/features/settings/AppearanceSelect";
+import type { GeneralSettingsValue } from "@dani-dex/ui/features/settings/app-settings";
+import { ChatBackgroundSetting } from "@dani-dex/ui/features/settings/ChatBackgroundSetting";
+import { ChatBubbleStyleSelect } from "@dani-dex/ui/features/settings/ChatBubbleStyleSelect";
+import { OwnChatColorTrigger } from "@dani-dex/ui/features/settings/ChatColorSetting";
+import { FontSelect } from "@dani-dex/ui/features/settings/FontSelect";
+import { LanguageSelect } from "@dani-dex/ui/features/settings/LanguageSelect";
+import { LogoColorPicker } from "@dani-dex/ui/features/settings/LogoColorPicker";
+import { SendShortcutSelect } from "@dani-dex/ui/features/settings/SendShortcutSelect";
+import { SidebarChatOrderSelect } from "@dani-dex/ui/features/settings/SidebarChatOrderSelect";
+import { useText } from "@dani-dex/ui/text";
 import { createUniqueId, Show } from "solid-js";
 import { useInstalledFonts } from "../../app-fonts";
 import { useAppearanceChoice } from "../../appearance-choice";

@@ -1,5 +1,5 @@
-import type { AppFontFamily } from "@openbot/contracts/app-appearance";
-import { SearchSelect } from "@openbot/ui";
+import type { AppFontFamily } from "@dani-dex/contracts/app-appearance";
+import { SearchSelect } from "@dani-dex/ui";
 import type { JSX } from "@solidjs/web";
 import { createMemo } from "solid-js";
 import { useText } from "../../text";
@@ -11,8 +11,8 @@ interface FontOption {
 const DEFAULT_OPTION: FontOption = { font: null };
 
 const DEFAULT_FONTS = {
-  interface: "var(--openbot-font-sans-default)",
-  code: "var(--openbot-font-mono-default)",
+  interface: "var(--dani-font-sans-default)",
+  code: "var(--dani-font-mono-default)",
 } as const;
 
 export interface FontSelectProps {

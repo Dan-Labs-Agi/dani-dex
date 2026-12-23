@@ -1,5 +1,5 @@
 {
-  "name": "@openbot/telemetry",
+  "name": "@dani-dex/telemetry",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -13,7 +13,7 @@
     "typecheck": "bun ../../scripts/checks/type-checker.ts --noEmit -p tsconfig.json"
   },
   "dependencies": {
-    "@openbot/contracts": "workspace:*",
+    "@dani-dex/contracts": "workspace:*",
     "effect": "catalog:"
   },
   "devDependencies": {

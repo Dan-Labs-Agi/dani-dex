@@ -13,7 +13,7 @@ describe("Dani follow-up messages", () => {
 
 describe("Dani follow-up gate", () => {
   it("lets queue controls try to steer on dani and hermes", async () => {
-    const { agentSteersTurns } = await import("@openbot/contracts/agent-providers");
+    const { agentSteersTurns } = await import("@dani-dex/contracts/agent-providers");
     for (const provider of ["dani", "hermes"] as const)
       expect(agentSteersTurns({ provider, model: "custom:dani-auto" }, [])).toBe(true);
   });

@@ -1,5 +1,5 @@
-import { toast } from "@openbot/ui";
-import { currentText } from "@openbot/ui/text";
+import { toast } from "@dani-dex/ui";
+import { currentText } from "@dani-dex/ui/text";
 import { type Accessor, createEffect, createSignal, onCleanup } from "solid-js";
 
 export interface HostRestartView {

@@ -1,4 +1,4 @@
-import type { LaunchCatalogResult, RouterSkillEntry, SkillRoutePreview } from "@openbot/contracts/ipc";
+import type { LaunchCatalogResult, RouterSkillEntry, SkillRoutePreview } from "@dani-dex/contracts/ipc";
 import {
   Button,
   Input,
@@ -11,7 +11,7 @@ import {
   SettingsSection,
   Textarea,
   toast,
-} from "@openbot/ui";
+} from "@dani-dex/ui";
 import { createEffect, createSignal, For, Show } from "solid-js";
 import { appPort } from "../../app-port";
 import { useI18n } from "../../i18n-context";

@@ -6,11 +6,11 @@ import {
   RequestError,
   type SessionUpdate,
 } from "@agentclientprotocol/sdk";
-import { agentProviderName } from "@openbot/contracts/agent-providers";
-import { TURN_STALL_MS } from "@openbot/contracts/dani-turn-budget";
-import type { DynamicRecord } from "@openbot/contracts/runtime-values";
-import { sourceText } from "@openbot/i18n/source";
-import { type CauseCode, classifyFailure } from "@openbot/telemetry";
+import { agentProviderName } from "@dani-dex/contracts/agent-providers";
+import { TURN_STALL_MS } from "@dani-dex/contracts/dani-turn-budget";
+import type { DynamicRecord } from "@dani-dex/contracts/runtime-values";
+import { sourceText } from "@dani-dex/i18n/source";
+import { type CauseCode, classifyFailure } from "@dani-dex/telemetry";
 import { PLAN_APPROVE, PLAN_STOP, PLAN_UNANSWERED, planApprovalQuestion } from "../../agent/goals/plan-approval";
 import type { GeneratedMediaKind } from "../../agent/media/image-generation";
 import { grokMcpServerName } from "../../mcp/mcp-provider-shapes";

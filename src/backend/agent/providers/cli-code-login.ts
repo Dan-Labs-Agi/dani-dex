@@ -1,7 +1,7 @@
 import { type ChildProcess, spawn } from "node:child_process";
-import { pasteCodeSignInSupported } from "@openbot/contracts/agent-providers";
-import { sourceText } from "@openbot/i18n/source";
-import { registerSecretValue } from "@openbot/logging";
+import { pasteCodeSignInSupported } from "@dani-dex/contracts/agent-providers";
+import { sourceText } from "@dani-dex/i18n/source";
+import { registerSecretValue } from "@dani-dex/logging";
 import { Deferred, Effect, Fiber, Option, Schema } from "effect";
 import { shellQuote } from "../../automation-command";
 import { cliSpawnTarget } from "../../process/cli";

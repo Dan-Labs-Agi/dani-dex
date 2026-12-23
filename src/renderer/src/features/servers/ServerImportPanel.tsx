@@ -2,22 +2,22 @@ import type {
   AgentImportPreview,
   AgentImportResult,
   AgentImportSkillSource,
+  DaniDexDesktopApi,
   HermesImportPreview,
-  OpenBotDesktopApi,
-} from "@openbot/contracts/ipc";
-import { classifyFailure } from "@openbot/telemetry";
-import { AgentImportSources } from "@openbot/ui/features/import/AgentImportSources";
+} from "@dani-dex/contracts/ipc";
+import { classifyFailure } from "@dani-dex/telemetry";
+import { AgentImportSources } from "@dani-dex/ui/features/import/AgentImportSources";
 import {
   type AgentImportPhase,
   type AgentImportSetup,
   AgentImportView,
-} from "@openbot/ui/features/import/AgentImportView";
+} from "@dani-dex/ui/features/import/AgentImportView";
 import {
   type HermesImportPhase,
   type HermesImportSelection,
   HermesImportView,
-} from "@openbot/ui/features/import/HermesImportView";
-import { useText } from "@openbot/ui/text";
+} from "@dani-dex/ui/features/import/HermesImportView";
+import { useText } from "@dani-dex/ui/text";
 import { createEffect, createSignal, createStore, Match, onSettled, Switch } from "solid-js";
 import { actionToast } from "../../action-toast";
 
@@ -54,10 +54,10 @@ function readSetup(source: AgentImportSkillSource, folder: boolean): AgentImport
 
 type HermesCall = "readHermes" | "chooseHermes" | "applyHermes" | "discardHermes";
 
-export type AgentImportCalls = Omit<OpenBotDesktopApi["agentImport"], HermesCall> & {
+export type AgentImportCalls = Omit<DaniDexDesktopApi["agentImport"], HermesCall> & {
   openExportAgent(): void;
-  hermes?: Pick<OpenBotDesktopApi["agentImport"], Exclude<HermesCall, "chooseHermes">> &
-    Partial<Pick<OpenBotDesktopApi["agentImport"], "chooseHermes">>;
+  hermes?: Pick<DaniDexDesktopApi["agentImport"], Exclude<HermesCall, "chooseHermes">> &
+    Partial<Pick<DaniDexDesktopApi["agentImport"], "chooseHermes">>;
 };
 
 export type HermesFolderPlace = "computer" | "server";
@@ -69,9 +69,9 @@ export interface ServerImportOptions {
 }
 
 const desktopCalls = (): AgentImportCalls => ({
-  ...window.openbot.agentImport,
-  openExportAgent: () => void window.openbot.openExternal("grok-bot-export"),
-  hermes: window.openbot.agentImport,
+  ...window.daniDex.agentImport,
+  openExportAgent: () => void window.daniDex.openExternal("grok-bot-export"),
+  hermes: window.daniDex.agentImport,
 });
 
 interface ImportState {

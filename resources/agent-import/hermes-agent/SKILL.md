@@ -1,5 +1,5 @@
 ---
-name: openbot-export
+name: dani-dex-export
 description: Export the user's Hermes Agent profiles into one .zip file that dani-dex imports, with each profile's persona, memories, skills, and cron jobs. Use when the user asks to export, move, or migrate their Hermes agents to dani-dex.
 example-prompt: Export my agents for dani-dex
 ---
@@ -28,7 +28,7 @@ the format below exactly.
    - `skills/`: each folder with a `SKILL.md`, at `skills/<name>/` or `skills/<category>/<name>/`.
      Skip folders whose name starts with `.`. Skip each skill whose frontmatter `name` is in
      `skills/.bundled_manifest` (one `name:hash` per line): those come with Hermes. Skip this skill
-     (`openbot-export`).
+     (`dani-dex-export`).
    - `cron/jobs.json`: `{"jobs": [...]}`. Each job has `name`, `prompt`, `schedule`, `enabled` and
      `state`.
 
@@ -63,11 +63,11 @@ the format below exactly.
    `openbot-import.json` last.
 
 7. **Check it** with the checklist below. Then zip the folder contents into
-   `~/Downloads/.openbot-export-hermes-<YYYY-MM-DD>.zip.part`, with `openbot-import.json` at the
+   `~/Downloads/.dani-dex-export-hermes-<YYYY-MM-DD>.zip.part`, with `openbot-import.json` at the
    root of the zip. Python works everywhere:
    `python3 -c "import shutil,sys; shutil.make_archive(sys.argv[1], 'zip', sys.argv[2])" <base> <folder>`
    writes `<base>.zip`, so rename it to the `.zip.part` name. When the zip is complete, rename it
-   to `~/Downloads/openbot-export-hermes-<YYYY-MM-DD>.zip`. The rename replaces an older export with
+   to `~/Downloads/dani-dex-export-hermes-<YYYY-MM-DD>.zip`. The rename replaces an older export with
    the same name in one step, so dani-dex never reads a half-written file. Then delete the
    temporary folder.
 
@@ -152,7 +152,7 @@ schedule and tells the user; the rest of the agent still imports.
 - [ ] `openbot-import.json` is at the root of the zip, not inside a subfolder.
 - [ ] `format` is `openbot-agent-import`, `version` is `1`, and `source.app` is `hermes-agent`.
 - [ ] Each `key` is unique and 64 characters or fewer, and each path starts with `agents/<key>/`.
-- [ ] Each skill folder has `SKILL.md` with frontmatter, and no skill is `openbot-export`.
+- [ ] Each skill folder has `SKILL.md` with frontmatter, and no skill is `dani-dex-export`.
 - [ ] No skill that comes with Hermes is in the export.
 - [ ] No secrets, `.env` files, `auth.json`, keys or nested archives.
 - [ ] No `.git`, `node_modules`, `.venv`, `venv` or `__pycache__` folders.

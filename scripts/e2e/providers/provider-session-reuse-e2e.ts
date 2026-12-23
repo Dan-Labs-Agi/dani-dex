@@ -12,7 +12,7 @@ import {
   type AgentProviderId,
   defaultProviderModel,
   type McpServerConfig,
-} from "@openbot/contracts/ipc";
+} from "@dani-dex/contracts/ipc";
 import { Effect } from "effect";
 import type { AgentClientFactory } from "../../../src/backend/agent/providers/provider-runtime";
 import type { AgentBrowserHost } from "../../../src/backend/agent/turns/turn-lifecycle";
@@ -27,8 +27,8 @@ import type { AgentClient, DiagnosticOrigin } from "../../../src/backend/provide
 import { providerSync } from "../../../src/backend/providers/provider-client-effects";
 import type { ReadProviderHistory } from "../../../src/backend/providers/provider-history";
 
-const OUT = resolve(import.meta.dirname, "../../../.openbot-build/provider-session-reuse-e2e");
-const root = await mkdtemp(join(tmpdir(), "openbot-session-reuse-"));
+const OUT = resolve(import.meta.dirname, "../../../.dani-build/provider-session-reuse-e2e");
+const root = await mkdtemp(join(tmpdir(), "dani-dex-session-reuse-"));
 const home = join(root, "home");
 const claudeExecutable = join(root, "claude");
 const claudeSpawns = join(root, "claude-spawns.jsonl");
@@ -56,7 +56,7 @@ const { AgentStore } = await import("../../../src/backend/stores/agent-store");
 const { ClaudeAgentClient } = await import("../../../src/backend/providers/claude/claude-client");
 const { runCauseEffect } = await import("../../../src/backend/effect-boundary");
 const { MailboxStore } = await import("../../../src/backend/stores/mailbox-store");
-const { OpenBotDatabase } = await import("../../../src/backend/openbot-database");
+const { DaniDexDatabase } = await import("../../../src/backend/dani-dex-database");
 const { CODEX_PLACEHOLDER_COMMAND, codexMcpServerKey } = await import("../../../src/backend/mcp/mcp-provider-shapes");
 const { CURRENT_MESSAGE_SEPARATOR, HANDOFF_START } = await import(
   "../../../src/backend/agent/delivery/delivery-content"
@@ -394,7 +394,7 @@ async function runCase(
 ): Promise<void> {
   const result: CaseReport = { name, passed: false, details: {} };
   report.cases.push(result);
-  const database = new OpenBotDatabase(join(root, `user-data-${name}`));
+  const database = new DaniDexDatabase(join(root, `user-data-${name}`));
   const store = new AgentStore(database.userDataPath, home, database);
   const mailbox = new MailboxStore(database.userDataPath, store.sharedRoot, store.database);
   const agents = new AgentService({

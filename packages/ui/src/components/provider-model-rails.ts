@@ -9,7 +9,7 @@ import type {
   CustomProviderSummary,
   ProviderAccountStatus,
   ProviderRuntimeStatus,
-} from "@openbot/contracts/ipc";
+} from "@dani-dex/contracts/ipc";
 import {
   agentProviderCliName,
   agentProviderName,
@@ -22,8 +22,8 @@ import {
   isHiddenProvider,
   isKnownAgentProvider,
   PICKER_PROVIDERS,
-} from "@openbot/contracts/ipc";
-import type { AppTranslate } from "@openbot/i18n";
+} from "@dani-dex/contracts/ipc";
+import type { AppTranslate } from "@dani-dex/i18n";
 import { createMemo } from "solid-js";
 import type { TextValue } from "../text";
 import { isApiKeyAccount, providerAccountName } from "./provider-accounts";

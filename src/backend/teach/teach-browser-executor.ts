@@ -1,5 +1,5 @@
-import type { BrowserTarget, TeachStep, TeachTarget } from "@openbot/contracts/ipc";
-import { isDynamicRecord } from "@openbot/contracts/runtime-values";
+import type { BrowserTarget, TeachStep, TeachTarget } from "@dani-dex/contracts/ipc";
+import { isDynamicRecord } from "@dani-dex/contracts/runtime-values";
 import type { ReplayExecutor } from "./teach-replay";
 
 /** What the browser replay needs from the embedded browser. The wiring supplies it from the browser engine. */

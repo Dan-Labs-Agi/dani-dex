@@ -1,5 +1,5 @@
-import type { LaunchCatalogResult } from "@openbot/contracts/ipc";
-import { sourceText } from "@openbot/i18n/source";
+import type { LaunchCatalogResult } from "@dani-dex/contracts/ipc";
+import { sourceText } from "@dani-dex/i18n/source";
 import { z } from "zod";
 import { fillInputs, memberDescription, roomRules, validateTeamBlueprint } from "./team-blueprint";
 import { TEAM_BLUEPRINTS } from "./team-blueprints";

@@ -1,5 +1,5 @@
-import type { CreateRoutineInput } from "@openbot/contracts/ipc";
-import type { TeamBlueprintScheduleCadence } from "@openbot/contracts/team-blueprint";
+import type { CreateRoutineInput } from "@dani-dex/contracts/ipc";
+import type { TeamBlueprintScheduleCadence } from "@dani-dex/contracts/team-blueprint";
 
 /**
  * The routine a crew member gets on install: its task line alone as the instruction, its cadence as the schedule.

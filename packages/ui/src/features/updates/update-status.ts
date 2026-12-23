@@ -1,6 +1,6 @@
-import type { UpdateStatus } from "@openbot/contracts/ipc";
-import { isUpdateActivePhase, isUpdateBusyPhase } from "@openbot/contracts/ipc";
-import type { AppTextKey } from "@openbot/i18n";
+import type { UpdateStatus } from "@dani-dex/contracts/ipc";
+import { isUpdateActivePhase, isUpdateBusyPhase } from "@dani-dex/contracts/ipc";
+import type { AppTextKey } from "@dani-dex/i18n";
 import { currentText, type TextValue } from "../../text";
 
 export interface UpdateStatusPresentation {

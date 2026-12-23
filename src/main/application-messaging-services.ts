@@ -1,9 +1,9 @@
 import { join } from "node:path";
-import { decodeRecord, requiredString } from "@openbot/contracts/ipc-decoding";
-import { sourceText } from "@openbot/i18n/source";
-import { type Logger, toLogValue } from "@openbot/logging";
-import { makeWASocket } from "@openbot/whatsapp/baileys";
-import { makeOpenBotSignalRepository } from "@openbot/whatsapp/signal-repository";
+import { decodeRecord, requiredString } from "@dani-dex/contracts/ipc-decoding";
+import { sourceText } from "@dani-dex/i18n/source";
+import { type Logger, toLogValue } from "@dani-dex/logging";
+import { makeWASocket } from "@dani-dex/whatsapp/baileys";
+import { makeDaniDexSignalRepository } from "@dani-dex/whatsapp/signal-repository";
 import { Effect } from "effect";
 import { app, session } from "electron";
 import type { AgentService } from "../backend/agent/agent-service";
@@ -100,7 +100,7 @@ export async function createMessagingServices({
   const whatsapp = new WhatsAppRuntime({
     root: join(app.getPath("userData"), "whatsapp"),
     createSocket: (config) => makeWASocket(config),
-    makeSignalRepository: makeOpenBotSignalRepository,
+    makeSignalRepository: makeDaniDexSignalRepository,
   });
   const messaging = new MessagingService({
     threads: service.messaging,

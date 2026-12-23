@@ -1,5 +1,5 @@
-import type { BrowserElement, BrowserJsonValue, BrowserSnapshot } from "@openbot/contracts/ipc";
-import { isString } from "@openbot/contracts/runtime-values";
+import type { BrowserElement, BrowserJsonValue, BrowserSnapshot } from "@dani-dex/contracts/ipc";
+import { isString } from "@dani-dex/contracts/runtime-values";
 import type { DynamicToolResult } from "../protocol";
 import {
   BROWSER_STRING_MORE,

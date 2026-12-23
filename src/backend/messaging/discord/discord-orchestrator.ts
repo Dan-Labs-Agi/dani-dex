@@ -1,5 +1,5 @@
-import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
-import { sourceText } from "@openbot/i18n/source";
+import { INPUT_LIMITS } from "@dani-dex/contracts/input-limits";
+import { sourceText } from "@dani-dex/i18n/source";
 
 const DISCORD_ORCHESTRATOR_DESCRIPTION = `You are the Discord Orchestrator of this dani-dex team. Every message that mentions @dani-dex in a Discord server comes to you first, and Discord shows your replies as "dani-dex".
 

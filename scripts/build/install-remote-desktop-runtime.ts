@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { createOpenBotLogger } from "@openbot/logging";
+import { createDaniDexLogger } from "@dani-dex/logging";
 import { z } from "zod";
 import {
   listArchiveEntries,
@@ -26,7 +26,7 @@ const githubReleaseSchema = z.object({
 type GitHubRelease = z.infer<typeof githubReleaseSchema>;
 type GitHubReleaseAsset = GitHubRelease["assets"][number];
 
-const logger = createOpenBotLogger("install-remote-desktop-runtime");
+const logger = createDaniDexLogger("install-remote-desktop-runtime");
 
 export async function installRemoteDesktopRuntime(
   input: {
@@ -91,7 +91,7 @@ export async function installRemoteDesktopRuntime(
   const archiveBytes = await download(releaseFetch, archiveAsset.url, "Runtime asset");
   if (sha256(archiveBytes) !== artifact.sha256) throw new Error(`The ${target} runtime archive checksum is invalid.`);
 
-  const temporaryRoot = await mkdtemp(join(tmpdir(), "openbot-runtime-install-"));
+  const temporaryRoot = await mkdtemp(join(tmpdir(), "dani-dex-runtime-install-"));
   try {
     const archive = join(temporaryRoot, artifact.asset);
     const extracted = join(temporaryRoot, "extracted");

@@ -1,6 +1,6 @@
 import { RequestError } from "@agentclientprotocol/sdk";
-import { type CauseCode, classifyFailure, httpStatusCause, structuredCause } from "@openbot/telemetry";
-import { classifyUserError } from "@openbot/user-errors";
+import { type CauseCode, classifyFailure, httpStatusCause, structuredCause } from "@dani-dex/telemetry";
+import { classifyUserError } from "@dani-dex/user-errors";
 import { isRecord } from "../../protocol";
 import { AgentProcessExitError } from "../agent-client";
 import type { AcpFlavor } from "./acp-flavor";

@@ -4,8 +4,8 @@ import {
   type NearOwnerAction,
   type NearPasskeyChoice,
   type NearWalletStatus,
-} from "@openbot/contracts/ipc";
-import { Button, Field, Input, NativeSelect, RadioGroup, Text } from "@openbot/ui";
+} from "@dani-dex/contracts/ipc";
+import { Button, Field, Input, NativeSelect, RadioGroup, Text } from "@dani-dex/ui";
 import type { JSX } from "@solidjs/web";
 import { createEffect, createSignal, createStore, For, Match, Show, Switch, untrack } from "solid-js";
 import { useText } from "../../text";

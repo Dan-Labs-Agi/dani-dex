@@ -3,11 +3,11 @@ import { type ChildProcess, spawn, spawnSync } from "node:child_process";
 import { mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
-import { createOpenBotLogger } from "@openbot/logging";
+import { createDaniDexLogger } from "@dani-dex/logging";
 
 const NAME = "hosted-watchdog-e2e";
 const ROOT = resolve(import.meta.dirname, "../../..");
-const OUT = join(ROOT, ".openbot-build", NAME);
+const OUT = join(ROOT, ".dani-build", NAME);
 const LAUNCHER = join(ROOT, "scripts", "hosting", "openbot-hosted-server");
 const RUN_MARKER = "openbot-run-marker-v1.json";
 const START_ATTEMPTS = "openbot-start-attempts-v1.json";
@@ -19,7 +19,7 @@ const POLL_MS = 50;
 const HEARTBEAT_LOOP =
   'i=0; while :; do i=$((i + 1)); printf \'{"state":"%s","beat":%s}\\n\' "$2" "$i" >"$1.tmp" && /bin/mv -f "$1.tmp" "$1"; sleep 0.2; done';
 const IDLE_LOOP = "while :; do sleep 0.2; done";
-const logger = createOpenBotLogger(NAME);
+const logger = createDaniDexLogger(NAME);
 
 rmSync(OUT, { recursive: true, force: true });
 mkdirSync(OUT, { recursive: true });

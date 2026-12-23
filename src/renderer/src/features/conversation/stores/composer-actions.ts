@@ -1,30 +1,30 @@
-import { parseAutopilotCommand } from "@openbot/contracts/agent-autopilot-command";
-import { isModelFreeGoalCommand } from "@openbot/contracts/agent-goal-command";
-import { agentSteersTurns } from "@openbot/contracts/agent-providers";
-import { rasterImageMimeType } from "@openbot/contracts/attachment-files";
+import { parseAutopilotCommand } from "@dani-dex/contracts/agent-autopilot-command";
+import { isModelFreeGoalCommand } from "@dani-dex/contracts/agent-goal-command";
+import { agentSteersTurns } from "@dani-dex/contracts/agent-providers";
+import { rasterImageMimeType } from "@dani-dex/contracts/attachment-files";
 import {
   attachmentReferenceIds,
   expandAttachmentReferences,
   rewriteAttachmentReferences,
   serializeAttachmentReference,
-} from "@openbot/contracts/attachment-references";
-import { fileQuoteTarget } from "@openbot/contracts/chat-tag-references";
-import { ATTACHMENT_LIMITS, INPUT_LIMITS } from "@openbot/contracts/input-limits";
+} from "@dani-dex/contracts/attachment-references";
+import { fileQuoteTarget } from "@dani-dex/contracts/chat-tag-references";
+import { ATTACHMENT_LIMITS, INPUT_LIMITS } from "@dani-dex/contracts/input-limits";
 import {
   type AttachmentDataInput,
   type DraftAttachment,
   LOCAL_SERVER_ID,
   type QueueDelivery,
-} from "@openbot/contracts/ipc";
-import { TEAM_MESSAGE_CLIENT_ID_CAPABILITY } from "@openbot/contracts/team-protocol/current";
-import { isQueueEditRejected, TEAM_QUEUE_EDIT_CAPABILITY } from "@openbot/contracts/team-protocol/queue-edit-v1";
-import type { QuestionPromptComposerAnswer } from "@openbot/ui/components/QuestionPromptBubble";
+} from "@dani-dex/contracts/ipc";
+import { TEAM_MESSAGE_CLIENT_ID_CAPABILITY } from "@dani-dex/contracts/team-protocol/current";
+import { isQueueEditRejected, TEAM_QUEUE_EDIT_CAPABILITY } from "@dani-dex/contracts/team-protocol/queue-edit-v1";
+import type { QuestionPromptComposerAnswer } from "@dani-dex/ui/components/QuestionPromptBubble";
 import {
   type ComposerPasteResult,
   type ComposerSelection,
   expandComposerMentions,
-} from "@openbot/ui/features/conversation/ComposerEditor";
-import { currentText } from "@openbot/ui/text";
+} from "@dani-dex/ui/features/conversation/ComposerEditor";
+import { currentText } from "@dani-dex/ui/text";
 import { playActionSound } from "../../../action-sounds";
 import { claimDictatedSend, forgetDictatedMessage } from "../../speech/speech-replies";
 import { rememberAttachmentKinds } from "../attachment-analytics";

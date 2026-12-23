@@ -953,7 +953,7 @@ jobs:
           done
           echo "$status"
           grep -Fxq "dani-dex $RELEASE_VERSION" <<<"$status"
-          grep -Fxq "Account: signed out. Sign in with: openbot login" <<<"$status"
+          grep -Fxq "Account: signed out. Sign in with: dani-dex login" <<<"$status"
           docker stop --time 60 openbot
           test "$(docker inspect openbot --format '{{.State.ExitCode}}')" = 0
 

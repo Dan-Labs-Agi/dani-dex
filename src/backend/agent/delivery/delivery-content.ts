@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { join } from "node:path";
-import { attachmentReferenceIds, expandAttachmentReferences } from "@openbot/contracts/attachment-references";
-import { chatTagReferences, expandChatTagReferences } from "@openbot/contracts/chat-tag-references";
+import { attachmentReferenceIds, expandAttachmentReferences } from "@dani-dex/contracts/attachment-references";
+import { chatTagReferences, expandChatTagReferences } from "@dani-dex/contracts/chat-tag-references";
 import type {
   AgentSummary,
   AgentWait,
@@ -11,10 +11,10 @@ import type {
   QueueDelivery,
   RoutineRun,
   WorkflowRunSource,
-} from "@openbot/contracts/ipc";
-import { ROUTINE_MISSED_COUNT_LIMIT } from "@openbot/contracts/ipc";
-import { sourceText } from "@openbot/i18n/source";
-import { redactSecrets, redactText } from "@openbot/logging";
+} from "@dani-dex/contracts/ipc";
+import { ROUTINE_MISSED_COUNT_LIMIT } from "@dani-dex/contracts/ipc";
+import { sourceText } from "@dani-dex/i18n/source";
+import { redactSecrets, redactText } from "@dani-dex/logging";
 import { wokenWaitsPromptText } from "../../agent-waits/agent-waits";
 import { QUIET_ANSWER } from "../../messaging/messaging-prompt";
 import { homeSkillRoot, homeSkillTagSlug } from "../../skills/home-skills";
@@ -228,7 +228,7 @@ const RESULT_FORMAT =
   "Reply in three lines: Status: done | partial | blocked, Result: <concrete outcome>, Evidence: <file, test, command, or none>.";
 const NO_ANSWER_REASON = ": the request to them ended before they answered. Do not wait for them.";
 const STILL_WORKING_FROM = "No answer yet from ";
-const EXTERNAL_CHAT_ANSWER = `This turn runs in an external chat, such as WhatsApp, Slack or Telegram. dani-dex posts your written answer there, and the people in it read it. Put the result only in openbot.send_message. When only a person in that chat can give what you need, ask them for it in your written answer, in plain words. Otherwise answer only ${QUIET_ANSWER}: nothing is posted.`;
+const EXTERNAL_CHAT_ANSWER = `This turn runs in an external chat, such as WhatsApp, Slack or Telegram. dani-dex posts your written answer there, and the people in it read it. Put the result only in dani.send_message. When only a person in that chat can give what you need, ask them for it in your written answer, in plain words. Otherwise answer only ${QUIET_ANSWER}: nothing is posted.`;
 const EXTERNAL_CHAT_RESULT =
   "dani-dex posts your written answer in the external chat of this turn, such as WhatsApp, Slack or Telegram, and the people in it read it. Give them the result in your own voice, as your instructions say. Do not name the teammate or say that a teammate did the work, unless your instructions tell you to.";
 const STILL_WORKING_REASON = ": they still work on the request. Their answer comes in a later turn.";
@@ -342,7 +342,7 @@ function userFramedTeammateText(
   return [
     `${teammate} sent you this request through dani-dex:`,
     displayText,
-    `Do it, then send the result to ${senderName} with openbot.send_message: recipientAgentIds ["${senderAgentId}"], replyToMessageId "${delivery.messageId}", expectsReply false. ${RESULT_FORMAT}`,
+    `Do it, then send the result to ${senderName} with dani.send_message: recipientAgentIds ["${senderAgentId}"], replyToMessageId "${delivery.messageId}", expectsReply false. ${RESULT_FORMAT}`,
   ].join("\n");
 }
 
@@ -380,26 +380,26 @@ function taskReportFraming(taskId: string, report: TaskReportState | null, waiti
   const name = report ? `"${report.title}" (taskId ${taskId})` : `taskId ${taskId}`;
   const status =
     report?.outcome === "failed"
-      ? `Task report from dani-dex: task ${name}, which you started with openbot.start_task, failed. The text below is its error or last answer.`
+      ? `Task report from dani-dex: task ${name}, which you started with dani.start_task, failed. The text below is its error or last answer.`
       : report?.outcome === "stopped"
-        ? `Task report from dani-dex: the user stopped task ${name}, which you started with openbot.start_task. Do not start it again unless the user asks. The text below is its last answer, so part of the work can be done.`
+        ? `Task report from dani-dex: the user stopped task ${name}, which you started with dani.start_task. Do not start it again unless the user asks. The text below is its last answer, so part of the work can be done.`
         : report?.outcome === "interrupted"
-          ? `Task report from dani-dex: task ${name}, which you started with openbot.start_task, stopped before it finished. The text below is its last answer, or its title when it gave none, so part of the work can be done.`
+          ? `Task report from dani-dex: task ${name}, which you started with dani.start_task, stopped before it finished. The text below is its last answer, or its title when it gave none, so part of the work can be done.`
           : report === null || report.closed
-            ? `Task report from dani-dex: task ${name}, which you started with openbot.start_task, is closed. The text below is its last answer, or its title when it gave none.`
-            : `Task report from dani-dex: task ${name}, which you started with openbot.start_task, ended its turn. The text below is its final answer.`;
+            ? `Task report from dani-dex: task ${name}, which you started with dani.start_task, is closed. The text below is its last answer, or its title when it gave none.`
+            : `Task report from dani-dex: task ${name}, which you started with dani.start_task, ended its turn. The text below is its final answer.`;
   const running = report?.stillRunning.length
     ? [`Still running: ${report.stillRunning.map((other) => `"${other.title}" (taskId ${other.taskId})`).join(", ")}.`]
     : [];
   return [
     status,
-    `The user can read the whole task in its tab. When the text ends with "${TASK_REPORT_CUT_MARK}", it is cut: openbot.history_read with this taskId gives the rest.`,
+    `The user can read the whole task in its tab. When the text ends with "${TASK_REPORT_CUT_MARK}", it is cut: dani.history_read with this taskId gives the rest.`,
     ...running,
-    "While other tasks still run, tell the user in one line what is done, and give all results together after the last report. To continue a task, call openbot.message_task with {taskId, text}. To stop one, call openbot.close_task with {taskId}.",
+    "While other tasks still run, tell the user in one line what is done, and give all results together after the last report. To continue a task, call dani.message_task with {taskId, text}. To stop one, call dani.close_task with {taskId}.",
     ...(waiting.length === 0
       ? []
       : [
-          `${waiting.join(", ")} wait for the result of the request that you started this task for. dani-dex sends your final answer of this turn to them as your reply, so write it for them. ${RESULT_FORMAT} Do not send it with openbot.send_message.`,
+          `${waiting.join(", ")} wait for the result of the request that you started this task for. dani-dex sends your final answer of this turn to them as your reply, so write it for them. ${RESULT_FORMAT} Do not send it with dani.send_message.`,
         ]),
   ];
 }
@@ -407,7 +407,7 @@ function taskReportFraming(taskId: string, report: TaskReportState | null, waiti
 export const TASK_REPORT_CUT_MARK = "[…]";
 
 const FROM_CHROME_NOTE =
-  'The person sent this message from their own Chrome, through the dani-dex extension. For web work in this turn, use that Chrome, not the dani-dex browser: openbot_browser list_tabs lists its open tabs (ids start with "chrome:", the first is the tab that the person looks at), and open with browser "chrome" opens a page there.';
+  'The person sent this message from their own Chrome, through the dani-dex extension. For web work in this turn, use that Chrome, not the dani-dex browser: dani_browser list_tabs lists its open tabs (ids start with "chrome:", the first is the tab that the person looks at), and open with browser "chrome" opens a page there.';
 
 export function deliveryPromptInput(context: DeliveryContext, sources: DeliveryPromptSources): DeliveryInputItem[] {
   const { delivery, managedAttachments } = context;
@@ -453,16 +453,16 @@ export function deliveryPromptInput(context: DeliveryContext, sources: DeliveryP
     delivery.replyToMessageId
   ) {
     text = [
-      "This is the result of the request that you sent to an dani-dex channel with openbot.send_to_channel. You did that channel work yourself, in the channel.",
-      "Give the result to the user naturally now. Do not do the work again here, do not send the request again, and do not answer with openbot.send_message. For a blocked or paused status, tell the user what stopped and what they can do in the channel.",
+      "This is the result of the request that you sent to an dani-dex channel with dani.send_to_channel. You did that channel work yourself, in the channel.",
+      "Give the result to the user naturally now. Do not do the work again here, do not send the request again, and do not answer with dani.send_message. For a blocked or paused status, tell the user what stopped and what they can do in the channel.",
       USER_LANGUAGE_LINE,
       COLLABORATOR_SEPARATOR,
       displayText,
     ].join("\n");
   } else if (delivery.sender.kind === "agent" && delivery.sender.agentId === delivery.recipientAgentId) {
     text = [
-      "This message comes from your own chat, which started this task with openbot.start_task. The task is a separate conversation beside that chat.",
-      "Do the work here, and do not end your turn while background work of yours still runs. End with a compact result that has the data your chat needs, without your steps: dani-dex sends your final answer to your chat. Do not send it with openbot.send_message.",
+      "This message comes from your own chat, which started this task with dani.start_task. The task is a separate conversation beside that chat.",
+      "Do the work here, and do not end your turn while background work of yours still runs. End with a compact result that has the data your chat needs, without your steps: dani-dex sends your final answer to your chat. Do not send it with dani.send_message.",
       COLLABORATOR_SEPARATOR,
       displayText,
     ].join("\n");
@@ -489,7 +489,7 @@ export function deliveryPromptInput(context: DeliveryContext, sources: DeliveryP
           routine
             ? `This replies to a message you sent in a run of your routine "${routine.routineName}". That run has ended, so its task is below. Continue that task from this result now: do its next steps, such as a request to the next teammate, before you end this turn. ${externalChatResult ?? "Then give the result to the user naturally, starting with the teammate's name."}`
             : `This replies to a message you sent. ${externalChatResult ?? "Give the result to the user naturally, starting with the teammate's name."}`,
-          "For partial or blocked work, you still own the request: finish the rest yourself, with a follow-up, or with a better teammate; do not repeat a failed call unchanged. Give the user the blocker and its Unblock action only when the user must act. When dani-dex has a plugin for the service and it is not in your tools, call openbot.suggest_marketplace_app and end your answer with the next field of its result.",
+          "For partial or blocked work, you still own the request: finish the rest yourself, with a follow-up, or with a better teammate; do not repeat a failed call unchanged. Give the user the blocker and its Unblock action only when the user must act. When dani-dex has a plugin for the service and it is not in your tools, call dani.suggest_marketplace_app and end your answer with the next field of its result.",
           `Reply to the teammate only for another requested action or new information that unblocks its work, with replyToMessageId "${delivery.messageId}", never with the same request or an acknowledgement.`,
           USER_LANGUAGE_LINE,
         ]
@@ -503,13 +503,13 @@ export function deliveryPromptInput(context: DeliveryContext, sources: DeliveryP
             USER_LANGUAGE_LINE,
           ]
         : [
-            `Finish the whole request, then send a concise result to ${senderName} with openbot.send_message: recipientAgentIds ["${senderAgentId}"], replyToMessageId "${delivery.messageId}", expectsReply false.`,
+            `Finish the whole request, then send a concise result to ${senderName} with dani.send_message: recipientAgentIds ["${senderAgentId}"], replyToMessageId "${delivery.messageId}", expectsReply false.`,
             "When something fails, find the cause and try other ways first. Status: blocked only when the sender or the user must act.",
-            `${RESULT_FORMAT} When blocked, add Unblock: <the one action that unblocks the task>; when dani-dex has a plugin for the service and it is not in your tools, call openbot.suggest_marketplace_app, and that action is the next field of its result.`,
+            `${RESULT_FORMAT} When blocked, add Unblock: <the one action that unblocks the task>; when dani-dex has a plugin for the service and it is not in your tools, call dani.suggest_marketplace_app, and that action is the next field of its result.`,
             "Never acknowledge without a Status line.",
             sources.externalChat
               ? EXTERNAL_CHAT_ANSWER
-              : "The user does not see your written answer to this request. When only the user can give what you need, call openbot.ask_user (Claude: AskUserQuestion) and wait; never ask the user in a written answer.",
+              : "The user does not see your written answer to this request. When only the user can give what you need, call dani.ask_user (Claude: AskUserQuestion) and wait; never ask the user in a written answer.",
           ];
     text = [
       `${TEAMMATE_HEADER} ${senderName} (${senderAgentId}).`,
@@ -560,7 +560,7 @@ export function deliveryPromptInput(context: DeliveryContext, sources: DeliveryP
       ...(canPause
         ? [
             "Do not create, delete, or test routines, and do not change other routines, during this run.",
-            `When the task says to stop after a condition and the condition is met, pause this routine: call openbot.update_routine with routineId "${delivery.sender.routineId}" and active false, then give your report. Make no other change to this routine.`,
+            `When the task says to stop after a condition and the condition is met, pause this routine: call dani.update_routine with routineId "${delivery.sender.routineId}" and active false, then give your report. Make no other change to this routine.`,
             `A failure or a blocker, such as a file or a service that you cannot reach, is not a stop condition: keep this routine on, and call the ${ROUTINE_REPORT_FAILURE_TOOL} tool.`,
             `Nothing to report is not a stop condition either: keep this routine on. A run that pauses this routine must say so in a short report, so do not call the ${ROUTINE_NO_UPDATE_TOOL} tool after a pause.`,
           ]
@@ -569,7 +569,7 @@ export function deliveryPromptInput(context: DeliveryContext, sources: DeliveryP
       ...(sources.skippedRoutineRuns ? [skippedRoutineRunsNote(sources.skippedRoutineRuns)] : []),
       "Nobody answers you during this run. Do all of the task in this turn: do not stop after a step to report progress or to ask whether to continue.",
       `A request to a teammate is not a failure: finish the parts that do not need its reply, then end this turn. The reply starts a turn that continues this task. Do not call the ${ROUTINE_REPORT_FAILURE_TOOL} tool only because a reply has not come yet.`,
-      "A task can tell you to remind the user or to send the user a message. When it names no other place, write that message as your final answer. dani-dex shows your final answer to the user in this chat. openbot.send_message sends to other agents, not to the user.",
+      "A task can tell you to remind the user or to send the user a message. When it names no other place, write that message as your final answer. dani-dex shows your final answer to the user in this chat. dani.send_message sends to other agents, not to the user.",
       testRun
         ? "This is a manual Test run. Report the action and result even when a normal scheduled run would suppress a notification because there is no change."
         : sources.skippedRoutineRuns
@@ -684,7 +684,7 @@ function taggedAgentsNote(
   if (!agents.length) return null;
   return [
     `The user tagged these agents in this message: ${agents.join(", ")}. Only you received the message.`,
-    "When the user wants a tagged agent to do or know something, send that agent your own message with openbot.send_message, with its id in recipientAgentIds, and tell the user that you sent it. When the user only names the agent, send nothing.",
+    "When the user wants a tagged agent to do or know something, send that agent your own message with dani.send_message, with its id in recipientAgentIds, and tell the user that you sent it. When the user only names the agent, send nothing.",
   ].join(" ");
 }
 

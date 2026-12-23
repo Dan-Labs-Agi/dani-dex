@@ -1,6 +1,6 @@
-import { CREDIT_WELCOME, type CreditExpiring, creditsFromTenths, creditTenths } from "@openbot/contracts/credits";
-import { LICENSE_TIERS, licenseMonthlyCredits } from "@openbot/contracts/license";
-import { isOneOf } from "@openbot/contracts/runtime-values";
+import { CREDIT_WELCOME, type CreditExpiring, creditsFromTenths, creditTenths } from "@dani-dex/contracts/credits";
+import { LICENSE_TIERS, licenseMonthlyCredits } from "@dani-dex/contracts/license";
+import { isOneOf } from "@dani-dex/contracts/runtime-values";
 import { Effect } from "effect";
 import { type AccountAnalytics, NO_ACCOUNT_ANALYTICS } from "./account-analytics";
 import { type BillingError, type BillingOperationError, billingCall } from "./billing-errors";

@@ -3,9 +3,9 @@ import type {
   DynamicIslandAgentIdentity,
   DynamicIslandPresentation,
   DynamicIslandPromptItem,
-} from "@openbot/contracts/ipc";
-import type { DynamicIslandViewState } from "@openbot/ui";
-import { OpenBotDynamicIsland } from "@openbot/ui/features/dynamic-island/OpenBotDynamicIsland";
+} from "@dani-dex/contracts/ipc";
+import type { DynamicIslandViewState } from "@dani-dex/ui";
+import { DaniDexDynamicIsland } from "@dani-dex/ui/features/dynamic-island/DaniDexDynamicIsland";
 import type { JSX } from "@solidjs/web";
 import { createMemo, createSignal } from "solid-js";
 import { fn } from "storybook/test";
@@ -38,7 +38,7 @@ function DynamicIslandDemo(props: DynamicIslandDemoProps): JSX.Element {
     <DynamicIslandDisplayComparison
       defaultState={props.defaultState}
       renderIsland={(preview) => (
-        <OpenBotDynamicIsland
+        <DaniDexDynamicIsland
           presentation={presentation()}
           state={preview.state()}
           displayMode={preview.displayMode}
@@ -313,7 +313,7 @@ export const OpenChatReturnsToIdle: Story = {
       renderIsland={(preview) => {
         const [presentation, setPresentation] = createSignal(presentationFor("chat", "standard", "single"));
         return (
-          <OpenBotDynamicIsland
+          <DaniDexDynamicIsland
             presentation={presentation()}
             state={preview.state()}
             displayMode={preview.displayMode}

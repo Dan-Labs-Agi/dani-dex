@@ -1,14 +1,14 @@
-import type { CentralAuthUser } from "@openbot/contracts/ipc";
+import type { CentralAuthUser } from "@dani-dex/contracts/ipc";
 import {
   heatLevel,
   heatmapMonths,
   heatmapWeeks,
   type ProfileDay,
   type ProfileStats,
-} from "@openbot/team-client/profile-stats";
-import { userInitials } from "@openbot/ui";
-import { usageCompact } from "@openbot/ui/features/usage/usage-format";
-import { currentText } from "@openbot/ui/text";
+} from "@dani-dex/team-client/profile-stats";
+import { userInitials } from "@dani-dex/ui";
+import { usageCompact } from "@dani-dex/ui/features/usage/usage-format";
+import { currentText } from "@dani-dex/ui/text";
 import { drawLogo, ellipsize, FONT } from "../agent-templates/agent-template-card";
 
 const WIDTH = 1200;
@@ -62,14 +62,14 @@ function shareColors(): ShareColors {
     return value;
   };
   return {
-    surface: token("--openbot-paper"),
-    text: token("--openbot-paper-text"),
-    muted: token("--openbot-paper-text-muted"),
-    border: token("--openbot-paper-border"),
-    accent: token("--openbot-accent"),
-    accentSoft: token("--openbot-accent-soft"),
-    logo: token("--openbot-logo-production"),
-    logoEye: token("--openbot-logo-production-eye"),
+    surface: token("--dani-paper"),
+    text: token("--dani-paper-text"),
+    muted: token("--dani-paper-text-muted"),
+    border: token("--dani-paper-border"),
+    accent: token("--dani-accent"),
+    accentSoft: token("--dani-accent-soft"),
+    logo: token("--dani-logo-production"),
+    logoEye: token("--dani-logo-production-eye"),
   };
 }
 

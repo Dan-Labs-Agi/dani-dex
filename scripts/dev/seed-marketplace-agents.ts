@@ -3,7 +3,7 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import type { AvatarHue, MarketplaceAgentRoutine, MarketplaceAgentSkill } from "@openbot/contracts/ipc";
+import type { AvatarHue, MarketplaceAgentRoutine, MarketplaceAgentSkill } from "@dani-dex/contracts/ipc";
 
 interface SeedAgent {
   slug: string;
@@ -174,7 +174,7 @@ const agents: SeedAgent[] = [
 async function main(): Promise<void> {
   await runWrangler(["d1", "migrations", "apply", "openbot-auth", "--local"]);
   await import("./seed-marketplace-skills");
-  const staging = await mkdtemp(join(tmpdir(), "openbot-agent-seed-"));
+  const staging = await mkdtemp(join(tmpdir(), "dani-dex-agent-seed-"));
   try {
     const sqlPath = join(staging, "seed.sql");
     await writeFile(sqlPath, seedSql());

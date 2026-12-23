@@ -13,17 +13,17 @@ import type {
   SaveRoutineFlowPositionInput,
   StopRoutineFlowRunInput,
   UpdateRoutineFlowLinkInput,
-} from "@openbot/contracts/ipc";
-import { sourceText } from "@openbot/i18n/source";
-import { createOpenBotLogger } from "@openbot/logging";
-import { nextValidRoutineOccurrence, routineOnceInstant } from "@openbot/team-client/routine-schedule";
+} from "@dani-dex/contracts/ipc";
+import { sourceText } from "@dani-dex/i18n/source";
+import { createDaniDexLogger } from "@dani-dex/logging";
+import { nextValidRoutineOccurrence, routineOnceInstant } from "@dani-dex/team-client/routine-schedule";
 import { Context, Effect, Exit, Layer, ManagedRuntime, Schema, Scope, Semaphore } from "effect";
 import { quietRoutineRun } from "../agent/routines/routine-quiet-runs";
 import { coalescedPasses } from "../lib/coalesced-passes";
 import { routineFlowDepths } from "./routine-flow-graph";
 import { RoutineFlowError, type RoutineFlowRun, type RoutineFlowStore } from "./routine-flow-store";
 
-const logger = createOpenBotLogger("routine-flows");
+const logger = createDaniDexLogger("routine-flows");
 
 const SWEEP_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
 const FULL_SWEEP_INTERVAL_MS = 30 * 60 * 1000;
@@ -87,7 +87,7 @@ export function routineFlowNoticeEvent(event: AgentEvent): boolean {
   return event.type === "turn-completed" || event.type === "queue-changed" || event.type === "routines-changed";
 }
 
-class RoutineFlows extends Context.Service<RoutineFlows, RoutineFlowsShape>()("openbot/backend/RoutineFlows") {
+class RoutineFlows extends Context.Service<RoutineFlows, RoutineFlowsShape>()("dani-dex/backend/RoutineFlows") {
   static layer(dependencies: RoutineFlowsDependencies) {
     return Layer.effect(
       RoutineFlows,

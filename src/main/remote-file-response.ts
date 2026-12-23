@@ -1,4 +1,4 @@
-import { sourceText } from "@openbot/i18n/source";
+import { sourceText } from "@dani-dex/i18n/source";
 import type { RemoteFileProgress } from "./remote-service-effects";
 
 export async function countedResponseBytes(

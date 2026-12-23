@@ -1,9 +1,9 @@
 import { createHash, createHmac, webcrypto } from "node:crypto";
 import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { isDynamicRecord } from "@openbot/contracts/runtime-values";
-import { decodeSignalServerMessage } from "@openbot/contracts/signal-protocol/decode";
-import { createSlackWorkspaceKeyPair, openSlackWorkspaceGrant } from "@openbot/contracts/slack-workspace-grant";
+import { isDynamicRecord } from "@dani-dex/contracts/runtime-values";
+import { decodeSignalServerMessage } from "@dani-dex/contracts/signal-protocol/decode";
+import { createSlackWorkspaceKeyPair, openSlackWorkspaceGrant } from "@dani-dex/contracts/slack-workspace-grant";
 import { build } from "esbuild";
 import { convertV4MiniflareOptions, Miniflare, Response } from "miniflare";
 import { afterAll, beforeAll, expect, it } from "vitest";

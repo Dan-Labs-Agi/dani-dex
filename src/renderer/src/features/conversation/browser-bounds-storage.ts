@@ -1,4 +1,4 @@
-import type { BrowserBounds } from "@openbot/contracts/ipc";
+import type { BrowserBounds } from "@dani-dex/contracts/ipc";
 
 export const BROWSER_PIP_STORAGE_KEY = "openbot:browser-pip-native-bounds";
 export const BROWSER_WINDOW_STORAGE_KEY = "openbot:browser-window-bounds";

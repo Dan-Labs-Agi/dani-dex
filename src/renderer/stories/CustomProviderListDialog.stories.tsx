@@ -1,6 +1,6 @@
-import type { CustomProviderSummary } from "@openbot/contracts/ipc";
-import { CustomProviderListDialog } from "@openbot/ui/features/custom-providers/CustomProviderListDialog";
-import { useText } from "@openbot/ui/text";
+import type { CustomProviderSummary } from "@dani-dex/contracts/ipc";
+import { CustomProviderListDialog } from "@dani-dex/ui/features/custom-providers/CustomProviderListDialog";
+import { useText } from "@dani-dex/ui/text";
 import { fn } from "storybook/test";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 

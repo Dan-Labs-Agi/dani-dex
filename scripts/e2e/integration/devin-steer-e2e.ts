@@ -8,7 +8,7 @@ import type { AgentClient } from "../../../src/backend/providers/agent-client";
 import { NO_PROVIDER_CREDENTIALS, requireProviderDriver } from "../../../src/backend/providers/provider-drivers";
 import { installFakeAgent, readJsonl, startThread, stopClients } from "../../provider-fakes/host";
 
-const OUT = resolve(import.meta.dirname, "../../../.openbot-build/devin-steer-e2e");
+const OUT = resolve(import.meta.dirname, "../../../.dani-build/devin-steer-e2e");
 const TURN_TIMEOUT_MS = 20_000;
 
 interface LogEntry {
@@ -37,7 +37,7 @@ interface Report {
   failure?: string;
 }
 
-const root = await mkdtemp(join(tmpdir(), "openbot-devin-steer-e2e-"));
+const root = await mkdtemp(join(tmpdir(), "dani-dex-devin-steer-e2e-"));
 const report: Report = { passed: false };
 const clients: AgentClient[] = [];
 
@@ -82,7 +82,7 @@ async function startTurn(client: AgentClient, thread: string, log: string, text:
     listener = (notification) => {
       if (getString(notification.params, "threadId") !== thread) return;
       if (notification.method === "turn/started") started += 1;
-      if (notification.method === "openbot/usage") {
+      if (notification.method === "dani-dex/usage") {
         const tokens = getRecord(notification.params, "usage")?.inputTokens;
         usage.push(typeof tokens === "number" ? tokens : null);
       }

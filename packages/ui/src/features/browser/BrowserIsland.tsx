@@ -1,13 +1,13 @@
-import type { BrowserDockIsland, LocalBrowserSecretResponse } from "@openbot/contracts/ipc";
-import { Button, LoaderCircle, MousePointer2, X } from "@openbot/ui";
-import { QuestionPromptBubble } from "@openbot/ui/components/QuestionPromptBubble";
-import type { ComposerAgent } from "@openbot/ui/data";
-import { AgentAvatar } from "@openbot/ui/features/agents/AgentAvatar";
-import { BrowserSecretCard, type BrowserSecretVault } from "@openbot/ui/features/conversation/BrowserSecretCard";
-import { ApprovalCard } from "@openbot/ui/features/conversation/ConversationPrompts";
-import { RichMessageText } from "@openbot/ui/features/conversation/RichMessageText";
-import type { SendShortcut } from "@openbot/ui/features/conversation/send-shortcut";
-import { useText } from "@openbot/ui/text";
+import type { BrowserDockIsland, LocalBrowserSecretResponse } from "@dani-dex/contracts/ipc";
+import { Button, LoaderCircle, MousePointer2, X } from "@dani-dex/ui";
+import { QuestionPromptBubble } from "@dani-dex/ui/components/QuestionPromptBubble";
+import type { ComposerAgent } from "@dani-dex/ui/data";
+import { AgentAvatar } from "@dani-dex/ui/features/agents/AgentAvatar";
+import { BrowserSecretCard, type BrowserSecretVault } from "@dani-dex/ui/features/conversation/BrowserSecretCard";
+import { ApprovalCard } from "@dani-dex/ui/features/conversation/ConversationPrompts";
+import { RichMessageText } from "@dani-dex/ui/features/conversation/RichMessageText";
+import type { SendShortcut } from "@dani-dex/ui/features/conversation/send-shortcut";
+import { useText } from "@dani-dex/ui/text";
 import { Match, Show, Switch } from "solid-js";
 import type { MediaApprovalControls } from "../conversation/MediaApprovalCard";
 

@@ -1,13 +1,13 @@
-import type { ServerSummary } from "@openbot/contracts/ipc";
-import { classifyFailure } from "@openbot/telemetry";
+import type { ServerSummary } from "@dani-dex/contracts/ipc";
+import { classifyFailure } from "@dani-dex/telemetry";
 import {
   type ServerPlanEnd,
   ServerPlanEndedDialog,
   serverPlanBlocks,
   serverPlanDaysLeft,
   serverPlanEnds,
-} from "@openbot/ui/features/servers/ServerPlanEnd";
-import { currentText } from "@openbot/ui/text";
+} from "@dani-dex/ui/features/servers/ServerPlanEnd";
+import { currentText } from "@dani-dex/ui/text";
 import { createEffect, createStore } from "solid-js";
 import { z } from "zod";
 import { actionToast } from "../../action-toast";

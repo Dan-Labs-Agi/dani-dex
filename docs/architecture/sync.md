@@ -396,7 +396,7 @@ invalid host message.
 `bun run test:sync` (`scripts/e2e/integration/sync-e2e.ts`) starts a host and checks the subscribe diff, the push
 before each reload event, an update, a visibility change, the barrier, a reconnect with `have` and
 with a log cursor, older log pages, the team-client store with `mutate`, `sync-unavailable`, and
-the refusals. The report is `.openbot-build/sync/report.json`.
+the refusals. The report is `.dani-build/sync/report.json`.
 
 For each collection, the check also compares the subscribe rows with the HTTP route, pushes a
 change through a Team API route, and sends a change that must reach only the right viewer or scope.
@@ -416,7 +416,7 @@ with `loadOlder` and a change to a loaded older row. It also rebuilds the latest
 pages from the logs, the meta collections and the references, and compares them with the HTTP
 pages: at first, after a new message, a reaction, a turn start and end, a read mark and a quoted
 reply to a message outside the window, and for an older agent page with its references. The
-report is `.openbot-build/sync/log-report.json`.
+report is `.dani-build/sync/log-report.json`.
 
 `bun run test:remote-sync-webrtc` (`scripts/e2e/hosting/remote-server-sync-webrtc-e2e.ts`) joins a host with
 `RemoteServerManager` over the `webrtc-v2` transport. Two loopback bridges carry the data channel
@@ -425,4 +425,4 @@ counts the sync `event-control` and `event` frames and the host HTTP calls. It c
 channel sync, a live change, a drop and a reconnect that gets only the diff, a lost sync event frame
 that causes `event-reset` and a resubscribe, and the `agent-messages.v1` log before and after a
 reconnect. It does not run ICE, DTLS or Signal. The report is
-`.openbot-build/remote-server-sync-webrtc-e2e/report.json`.
+`.dani-build/remote-server-sync-webrtc-e2e/report.json`.

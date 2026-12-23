@@ -3,12 +3,12 @@ import {
   type BillingStorageUpgradeTier,
   isOpenBillingStatus,
   serverStorageGb,
-} from "@openbot/contracts/billing";
-import type { ServerSummary } from "@openbot/contracts/ipc";
-import type { BillingCalls } from "@openbot/ui/features/billing/billing-store";
-import { StorageTierDialog } from "@openbot/ui/features/billing/StorageTierDialog";
-import type { SidebarStorageLevel } from "@openbot/ui/features/sidebar/SidebarStorageCard";
-import { useText } from "@openbot/ui/text";
+} from "@dani-dex/contracts/billing";
+import type { ServerSummary } from "@dani-dex/contracts/ipc";
+import type { BillingCalls } from "@dani-dex/ui/features/billing/billing-store";
+import { StorageTierDialog } from "@dani-dex/ui/features/billing/StorageTierDialog";
+import type { SidebarStorageLevel } from "@dani-dex/ui/features/sidebar/SidebarStorageCard";
+import { useText } from "@dani-dex/ui/text";
 import { createEffect, createStore, Show, untrack } from "solid-js";
 import { usePlatform } from "../../platform";
 import { readUpgradeOffered, writeUpgradeOffered } from "./storage-card";

@@ -1,10 +1,10 @@
-declare module "@openbot/renderer-preview" {
+declare module "@dani-dex/renderer-preview" {
   import type { JSX } from "@solidjs/web";
 
-  export interface OpenBotPlaygroundProps {
+  export interface DaniDexPlaygroundProps {
     variant?: "default" | "landing";
     theme?: "dark" | "light";
   }
 
-  export function OpenBotPlayground(props: OpenBotPlaygroundProps): JSX.Element;
+  export function DaniDexPlayground(props: DaniDexPlaygroundProps): JSX.Element;
 }

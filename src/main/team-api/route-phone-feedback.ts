@@ -1,6 +1,6 @@
-import { parseFeedbackPhone } from "@openbot/contracts/feedback";
-import { PHONE_FEEDBACK_CAPABILITY, PHONE_FEEDBACK_ROUTES } from "@openbot/contracts/team-protocol/phone-feedback-v1";
-import { sourceText } from "@openbot/i18n/source";
+import { parseFeedbackPhone } from "@dani-dex/contracts/feedback";
+import { PHONE_FEEDBACK_CAPABILITY, PHONE_FEEDBACK_ROUTES } from "@dani-dex/contracts/team-protocol/phone-feedback-v1";
+import { sourceText } from "@dani-dex/i18n/source";
 import {
   ForbiddenAttentionAnswer,
   InactiveAttentionRequest,

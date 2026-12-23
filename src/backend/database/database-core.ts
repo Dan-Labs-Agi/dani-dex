@@ -6,9 +6,9 @@ import { DatabaseSync, type StatementSync } from "node:sqlite";
 import { Effect, Result } from "effect";
 import {
   assertQuickCheckResult,
-  migrateOpenBotDatabase,
-  openBotDatabaseNeedsMigration,
-} from "../openbot-database-schema";
+  daniDexDatabaseNeedsMigration,
+  migrateDaniDexDatabase,
+} from "../dani-dex-database-schema";
 import { databaseRow, errorCode, requiredNumberColumn, requiredStringColumn } from "./database-rows";
 import { withTransaction } from "./sqlite-transaction";
 import { cachedStatement, forgetStatements } from "./statement-cache";
@@ -73,7 +73,7 @@ export class DatabaseCore {
         });
         const checkIntegrity = this.#checkIntegrity;
         const problems =
-          closedCleanly || !checkIntegrity || (yield* storedSync(() => openBotDatabaseNeedsMigration(db)))
+          closedCleanly || !checkIntegrity || (yield* storedSync(() => daniDexDatabaseNeedsMigration(db)))
             ? null
             : yield* checkIntegrity(this.path);
         if (problems) yield* storedSync(() => assertQuickCheckResult(problems));
@@ -194,7 +194,7 @@ export class DatabaseCore {
   }
 
   #migrate(closedCleanly: boolean): void {
-    migrateOpenBotDatabase(this.connection, { closedCleanly });
+    migrateDaniDexDatabase(this.connection, { closedCleanly });
   }
 }
 

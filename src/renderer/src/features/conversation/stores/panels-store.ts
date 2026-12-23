@@ -1,4 +1,4 @@
-import { isOpenableAttachmentName } from "@openbot/contracts/attachment-files";
+import { isOpenableAttachmentName } from "@dani-dex/contracts/attachment-files";
 import {
   type AttachmentSummary,
   type BrowserBounds,
@@ -6,15 +6,15 @@ import {
   type FileAction,
   type FilePreview,
   type WorkspaceDirectory,
-} from "@openbot/contracts/ipc";
-import { ATTACHMENT_PREVIEW_CAPABILITY } from "@openbot/contracts/team-protocol/attachment-preview-v1";
-import { matchingSourceKeys } from "@openbot/i18n";
-import type { AgentSettingLinkId, AgentSettingReveal } from "@openbot/ui/features/conversation/agent-setting-links";
-import type { ImageCopies } from "@openbot/ui/features/conversation/ImageLightbox";
-import type { MessageImageFile } from "@openbot/ui/features/conversation/MarkdownMessageText";
-import { isSidePanelPane } from "@openbot/ui/features/conversation/SidePanel";
-import { currentText } from "@openbot/ui/text";
-import { normalizeMessage } from "@openbot/user-errors/reference";
+} from "@dani-dex/contracts/ipc";
+import { ATTACHMENT_PREVIEW_CAPABILITY } from "@dani-dex/contracts/team-protocol/attachment-preview-v1";
+import { matchingSourceKeys } from "@dani-dex/i18n";
+import type { AgentSettingLinkId, AgentSettingReveal } from "@dani-dex/ui/features/conversation/agent-setting-links";
+import type { ImageCopies } from "@dani-dex/ui/features/conversation/ImageLightbox";
+import type { MessageImageFile } from "@dani-dex/ui/features/conversation/MarkdownMessageText";
+import { isSidePanelPane } from "@dani-dex/ui/features/conversation/SidePanel";
+import { currentText } from "@dani-dex/ui/text";
+import { normalizeMessage } from "@dani-dex/user-errors/reference";
 import { createEffect, createMemo, createSignal, onCleanup, type Store, type StoreSetter, untrack } from "solid-js";
 import { createScopeGuard } from "../../../scope-lifetime";
 import { serverSupportsCapability } from "../../servers/server-capabilities";
@@ -104,9 +104,9 @@ interface PanelsStoreDeps {
   setRightPanels: (update: (current: Record<string, RightPanelMode>) => Record<string, RightPanelMode>) => void;
   panels: Store<SidePanelsState>;
   setPanels: StoreSetter<SidePanelsState>;
-  settingsProvider: () => import("@openbot/contracts/ipc").AgentProviderId;
-  settingsModel: () => import("@openbot/contracts/ipc").AgentModelId;
-  settingsReasoning: () => import("@openbot/contracts/ipc").AgentReasoningEffort;
+  settingsProvider: () => import("@dani-dex/contracts/ipc").AgentProviderId;
+  settingsModel: () => import("@dani-dex/contracts/ipc").AgentModelId;
+  settingsReasoning: () => import("@dani-dex/contracts/ipc").AgentReasoningEffort;
   setBrowserPipBounds: (bounds: BrowserBounds | null) => void;
   browserWindowOpen: () => boolean;
   setBrowserWindowOpen: (open: boolean) => void;

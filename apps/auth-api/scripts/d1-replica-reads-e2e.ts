@@ -3,7 +3,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { ACCOUNT_BOOKMARK_HEADER } from "@openbot/contracts/account-bookmark";
+import { ACCOUNT_BOOKMARK_HEADER } from "@dani-dex/contracts/account-bookmark";
 import { Effect } from "effect";
 import { ownAccountReadsFor } from "../src/server/auth-service";
 import { D1AuthRepository } from "../src/server/d1-auth-repository";
@@ -11,7 +11,7 @@ import { observedD1 } from "../src/server/observed-d1";
 import { sqliteD1 } from "./sqlite-d1";
 
 const ROOT = resolve(import.meta.dirname, "../../..");
-const OUT = join(ROOT, ".openbot-build", "d1-replica-reads-e2e");
+const OUT = join(ROOT, ".dani-build", "d1-replica-reads-e2e");
 const MIGRATIONS = join(ROOT, "apps", "auth-api", "migrations");
 const NOW = Date.parse("2026-11-27T13:00:00Z");
 const DAY_MS = 24 * 60 * 60 * 1000;

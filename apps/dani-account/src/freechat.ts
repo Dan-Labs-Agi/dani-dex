@@ -1,5 +1,5 @@
-import { WORKER_CHAIN_MS } from "@openbot/contracts/dani-turn-budget";
-import type { DynamicRecord } from "@openbot/contracts/runtime-values";
+import { WORKER_CHAIN_MS } from "@dani-dex/contracts/dani-turn-budget";
+import type { DynamicRecord } from "@dani-dex/contracts/runtime-values";
 
 // Hosted free chat for the phone app when the computer is off. Signed-in users only.
 // Uses free models only. Model names never leave the worker.

@@ -4,12 +4,12 @@ import {
   parseReadMediaApprovalInput,
   parseRespondToCreditsHoldInput,
   parseRespondToMediaApprovalInput,
-} from "@openbot/contracts/ipc";
+} from "@dani-dex/contracts/ipc";
 import {
   MEDIA_APPROVAL_CHOICE_CAPABILITY,
   MEDIA_APPROVAL_CHOICE_ROUTES,
-} from "@openbot/contracts/team-protocol/media-approval-choice-v1";
-import { sourceText } from "@openbot/i18n/source";
+} from "@dani-dex/contracts/team-protocol/media-approval-choice-v1";
+import { sourceText } from "@dani-dex/i18n/source";
 import {
   ForbiddenAttentionAnswer,
   InactiveAttentionRequest,

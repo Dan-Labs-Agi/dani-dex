@@ -3,15 +3,15 @@ import type {
   AgentRuntimeSnapshot,
   ClientAgentSummary,
   ServerNotificationLevel,
-} from "@openbot/contracts/ipc";
-import type { AppTranslate } from "@openbot/i18n";
+} from "@dani-dex/contracts/ipc";
+import type { AppTranslate } from "@dani-dex/i18n";
 import {
   type AgentNotificationChannel,
   notificationForAgentEvent,
   notificationRequestKey,
   settledRequestKeys,
-} from "@openbot/team-client/agent-notifications";
-import type { ChannelNotificationContent } from "@openbot/team-client/channel-notifications";
+} from "@dani-dex/team-client/agent-notifications";
+import type { ChannelNotificationContent } from "@dani-dex/team-client/channel-notifications";
 
 const PERMISSION_ASKED_KEY = "openbot.web.notification-permission-asked";
 const FOCUSED_TAB_KEY = "openbot.web.focused-tab";

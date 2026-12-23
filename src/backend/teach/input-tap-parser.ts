@@ -1,5 +1,5 @@
-import type { TeachStepInput } from "@openbot/contracts/ipc";
-import { isDynamicRecord } from "@openbot/contracts/runtime-values";
+import type { TeachStepInput } from "@dani-dex/contracts/ipc";
+import { isDynamicRecord } from "@dani-dex/contracts/runtime-values";
 
 type TapContext = { app?: string; window?: string; role?: string; label?: string };
 

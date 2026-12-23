@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/solid-router";
-import { OPENBOT_LINKS } from "../../lib/landing-links";
+import { DANI_DEX_LINKS } from "../../lib/landing-links";
 
-export function InstallOpenBotVPS() {
+export function InstallDaniDexVPS() {
   return (
     <>
       <p>
@@ -123,7 +123,7 @@ export function InstallOpenBotVPS() {
 
       <p>
         This option needs Docker Engine and the Docker Compose plugin on the VPS. If they are not installed, follow the{" "}
-        <a href={OPENBOT_LINKS.dockerInstallUbuntu} rel="noopener noreferrer" target="_blank">
+        <a href={DANI_DEX_LINKS.dockerInstallUbuntu} rel="noopener noreferrer" target="_blank">
           Docker installation instructions for Ubuntu
         </a>{" "}
         first.
@@ -156,7 +156,7 @@ export function InstallOpenBotVPS() {
       <pre>
         <code>
           {
-            'sudo docker compose exec openbot openbot login --name "dani-dex VPS"\nsudo docker compose exec openbot dani-dex status'
+            'sudo docker compose exec openbot dani-dex login --name "dani-dex VPS"\nsudo docker compose exec openbot dani-dex status'
           }
         </code>
       </pre>
@@ -367,7 +367,7 @@ export function InstallOpenBotVPS() {
       <h2>If the server does not appear</h2>
 
       <p>
-        Check that you completed <code>openbot login</code> on the VPS and that the app uses the same email account. A
+        Check that you completed <code>dani-dex login</code> on the VPS and that the app uses the same email account. A
         successful installation alone does not sign the server in.
       </p>
 
@@ -380,7 +380,7 @@ export function InstallOpenBotVPS() {
       <p>
         If the container reports a user-namespace or sandbox problem, check that it uses the official security profile.
         Some VPS hosts restrict user namespaces or apply extra AppArmor rules. Keep the sandbox enabled and follow the{" "}
-        <a href={OPENBOT_LINKS.dockerDocumentation} rel="noopener noreferrer" target="_blank">
+        <a href={DANI_DEX_LINKS.dockerDocumentation} rel="noopener noreferrer" target="_blank">
           container documentation
         </a>{" "}
         for those host limits.

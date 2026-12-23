@@ -9,7 +9,7 @@ import { RemoteControlPlane } from "../src/server/remote-control-plane";
 
 const run = promisify(execFile);
 const ROOT = resolve(import.meta.dirname, "../../..");
-const OUT = join(ROOT, ".openbot-build", "remote-membership-race-e2e");
+const OUT = join(ROOT, ".dani-build", "remote-membership-race-e2e");
 const MIGRATIONS = join(ROOT, "apps", "auth-api", "migrations");
 const WRANGLER = join(ROOT, "node_modules", ".bin", process.platform === "win32" ? "wrangler.cmd" : "wrangler");
 const HOUR = 60 * 60 * 1000;

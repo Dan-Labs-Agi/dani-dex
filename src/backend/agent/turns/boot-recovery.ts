@@ -4,9 +4,9 @@ import {
   type ConversationMessage,
   isAgentAnswer,
   PLAN_CONTINUATION_ITEM_TYPE,
-} from "@openbot/contracts/ipc";
-import { sourceText } from "@openbot/i18n/source";
-import { createOpenBotLogger, toLogValue } from "@openbot/logging";
+} from "@dani-dex/contracts/ipc";
+import { sourceText } from "@dani-dex/i18n/source";
+import { createDaniDexLogger, toLogValue } from "@dani-dex/logging";
 import { Cause, Duration, Effect, Schema } from "effect";
 import { mergeConversationSnapshots } from "../../conversations/conversation-snapshots";
 import { compactThreadEvents } from "../../database/thread-event-compaction-run";
@@ -35,8 +35,8 @@ import { stopRunningSubagents } from "../subagent-updates";
 
 type UnresolvedDelivery = DeliveryContext["delivery"];
 
-const logger = createOpenBotLogger("provider-history");
-const eventLogger = createOpenBotLogger("thread-event-compaction");
+const logger = createDaniDexLogger("provider-history");
+const eventLogger = createDaniDexLogger("thread-event-compaction");
 const THREAD_EVENT_COMPACTION_INTERVAL = Duration.hours(6);
 
 export interface BootRecoveryHooks {

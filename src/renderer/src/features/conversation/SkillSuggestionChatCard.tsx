@@ -1,11 +1,11 @@
-import type { SkillSuggestionEvent } from "@openbot/contracts/ipc";
-import { toast } from "@openbot/ui";
-import type { AgentMessage } from "@openbot/ui/data";
+import type { SkillSuggestionEvent } from "@dani-dex/contracts/ipc";
+import { toast } from "@dani-dex/ui";
+import type { AgentMessage } from "@dani-dex/ui/data";
 import {
   MarketplaceSuggestionCard,
   type MarketplaceSuggestionSkillAction,
-} from "@openbot/ui/features/conversation/MarketplaceSuggestionCard";
-import { useText } from "@openbot/ui/text";
+} from "@dani-dex/ui/features/conversation/MarketplaceSuggestionCard";
+import { useText } from "@dani-dex/ui/text";
 import { createSignal } from "solid-js";
 import { dismissMarketplaceSuggestion, marketplaceSuggestionDismissed } from "./marketplace-suggestion-dismissals";
 

@@ -776,7 +776,7 @@ the guard, so `trigger` must install it. Then it damages the keyring as the serv
 service and checks that the session opens: the incident of 2026-11-25 (with a control run without the
 guard, in which the session does not open), a changed password, a removed password, a damaged
 keyring file and a `safeStorage` item deleted over D-Bus. It also checks that an item that another
-program adds stays. It writes `.openbot-build/hosted-keyring-guard-e2e/report.json` and the journal.
+program adds stays. It writes `.dani-build/hosted-keyring-guard-e2e/report.json` and the journal.
 
 dani-dex redeems the claim only when `safeStorage` works. After the first redeem the claim works
 for 10 more minutes, so a server whose response was lost can redeem it again; each redeem revokes the
@@ -935,7 +935,7 @@ holds it:
    message or thread reply from a person; a Discord mention or button press; a Telegram message or
    button press.
 3. For such an event and a server that starts, Signal keeps the delivery frame, sealed to the host's
-   queue key (`@openbot/contracts/signal-protocol/ingress-queue`), in memory for at most 10 minutes
+   queue key (`@dani-dex/contracts/signal-protocol/ingress-queue`), in memory for at most 10 minutes
    (64 events and 192 KB for each host). Slack gets 200, so it does not send the event again. Because
    the start runs after the answer and can fail, Signal asks for the start again once a minute while
    the host has kept events. Signal
@@ -1116,7 +1116,7 @@ server that runs already, see [The plan of a custom server](#the-plan-of-a-custo
 - A run that stops can run again with the same arguments: it continues with the same reference,
   does not install again when the owner is signed in, and stops when another account is signed in.
 - Its output has no email and no key. The report of the checks is in
-  `.openbot-build/leaseweb-bootstrap/`.
+  `.dani-build/leaseweb-bootstrap/`.
 
 The steps of the command:
 
@@ -1774,7 +1774,7 @@ Tested on 2026-11-11 on one VPS (FRA-01, 6 vCPU, 16 GiB, Ubuntu 24.04, dani-dex 
 
 - `bun scripts/hosting/leaseweb-bootstrap-e2e.ts --host=root@<address> --restart=yes` passed its 75
   checks. It runs the bootstrap two times, connects as the service user and as root, stops the rules,
-  and restarts the server. The report is in `.openbot-build/leaseweb-bootstrap/`.
+  and restarts the server. The report is in `.dani-build/leaseweb-bootstrap/`.
 - Rescue: `attachIso` with `GRML` and then `reboot` started the GRML system. Its console gave a root
   shell with no password, and `mount -o ro,noload /dev/sda2` showed the files of the server. After
   `detachIso` and `reboot`, Ubuntu started 173 seconds after the call, and dani-dex was online 55
@@ -1800,7 +1800,7 @@ sales organization (locations FRA-01, FRA-10 and FRA-14), did not order a server
   `leaseweb-bootstrap-e2e.ts --restart=yes` passed its 75 checks. Ubuntu 26.04 has the `install`
   command of uutils, which refuses `/dev/stdin` as the source when the target exists; the bootstrap
   thus writes its files with `cat`. The bootstrap with this change was not run again on Ubuntu 24.04.
-- On Ubuntu 26.04, the server signed in with `openbot login`, and the web client connected to it. An
+- On Ubuntu 26.04, the server signed in with `dani-dex login`, and the web client connected to it. An
   agent with a free OpenCode model ran a shell command as the service user and read a web page. After
   a restart, the server was online again with no new sign-in, and the agent had its chat. The log
   has `Failed to resolve address for turn.openbot.run` lines when a client connects, although the

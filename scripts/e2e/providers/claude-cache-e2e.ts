@@ -9,7 +9,7 @@ import { resolveClaudeCli } from "../../../src/backend/process/cli";
 import { type AppServerNotification, getRecord, getString } from "../../../src/backend/protocol";
 import { ClaudeAgentClient } from "../../../src/backend/providers/claude/claude-client";
 
-const OUT = resolve(import.meta.dirname, "../../../.openbot-build/claude-cache-e2e");
+const OUT = resolve(import.meta.dirname, "../../../.dani-build/claude-cache-e2e");
 const MODEL = "claude-haiku-5-5";
 const PROMPT = "Reply with the single word OK. Do not use any tool.";
 
@@ -64,7 +64,7 @@ const only = process.argv.find((arg) => arg.startsWith("--variant="))?.slice("--
 const variants = only ? VARIANTS.filter((variant) => variant.name === only) : VARIANTS;
 if (variants.length === 0) throw new Error(`Unknown variant: ${only}`);
 
-const root = await realpath(await mkdtemp(join(tmpdir(), "openbot-claude-cache-e2e-")));
+const root = await realpath(await mkdtemp(join(tmpdir(), "dani-dex-claude-cache-e2e-")));
 const cli = await runCauseEffect(resolveClaudeCli());
 const report: {
   cli: { executable: string; version: string };

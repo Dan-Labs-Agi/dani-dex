@@ -1,10 +1,10 @@
 // @vitest-environment node
 import { DatabaseSync, type SQLOutputValue } from "node:sqlite";
 import { afterEach, describe, expect, it } from "vitest";
+import { LATEST_SCHEMA_VERSION, migrateDaniDexDatabase, NewerDatabaseError } from "./dani-dex-database-schema";
 import { releasedDatabaseCases } from "./migration-harness";
 import { migration as progressMigration } from "./migrations/0065-thread-event-compaction";
 import { MIGRATIONS } from "./migrations/registry";
-import { LATEST_SCHEMA_VERSION, migrateOpenBotDatabase, NewerDatabaseError } from "./openbot-database-schema";
 
 const databases: DatabaseSync[] = [];
 afterEach(() => {
@@ -28,13 +28,13 @@ function databaseAt(version: number): DatabaseSync {
 function migrateUpTo(db: DatabaseSync, version: number): void {
   db.exec(`CREATE TEMP TRIGGER stop_at_version BEFORE INSERT ON schema_migrations WHEN new.version > ${version}
     BEGIN SELECT RAISE(ABORT, 'fixture stop'); END;`);
-  expect(() => migrateOpenBotDatabase(db)).toThrow(`migration to version ${version + 1} failed`);
+  expect(() => migrateDaniDexDatabase(db)).toThrow(`migration to version ${version + 1} failed`);
   db.exec("DROP TRIGGER stop_at_version");
 }
 
 function migrateToProgressTable(db: DatabaseSync): void {
   if (LATEST_SCHEMA_VERSION > 65) migrateUpTo(db, 65);
-  else migrateOpenBotDatabase(db);
+  else migrateDaniDexDatabase(db);
 }
 
 function seed(db: DatabaseSync, version: number): void {
@@ -111,7 +111,7 @@ describe("thread event compaction progress migration", () => {
     const before = contents(db);
     db.exec(`CREATE TEMP TRIGGER fail_marker BEFORE INSERT ON schema_migrations WHEN new.version=65
       BEGIN SELECT RAISE(ABORT, 'late failure'); END;`);
-    expect(() => migrateOpenBotDatabase(db)).toThrow("migration to version 65 failed");
+    expect(() => migrateDaniDexDatabase(db)).toThrow("migration to version 65 failed");
     expect(contents(db)).toEqual(before);
     expect(progressObjects(db)).toEqual([]);
     expect(db.prepare("SELECT version FROM schema_migrations WHERE version=65").all()).toEqual([]);
@@ -127,10 +127,10 @@ describe("thread event compaction progress migration", () => {
     seed(db, 64);
     const before = contents(db);
     db.prepare("INSERT INTO schema_migrations VALUES(?, 'now')").run(LATEST_SCHEMA_VERSION + 1);
-    expect(() => migrateOpenBotDatabase(db)).toThrow(NewerDatabaseError);
+    expect(() => migrateDaniDexDatabase(db)).toThrow(NewerDatabaseError);
     db.prepare("DELETE FROM schema_migrations WHERE version = ?").run(LATEST_SCHEMA_VERSION + 1);
     db.exec("DELETE FROM schema_migrations WHERE version=20");
-    expect(() => migrateOpenBotDatabase(db)).toThrow("missing version 20");
+    expect(() => migrateDaniDexDatabase(db)).toThrow("missing version 20");
     expect(contents(db)).toEqual(before);
     expect(progressObjects(db)).toEqual([]);
   });
@@ -159,19 +159,19 @@ describe("thread event compaction progress migration", () => {
 
     const db = databaseAt(64);
     seed(db, 64);
-    migrateOpenBotDatabase(db);
+    migrateDaniDexDatabase(db);
     db.prepare("INSERT INTO thread_event_compaction VALUES ('thread-1', 1, ?)").run(NOW);
     const after = contents(db);
 
     const olderMigrations = MIGRATIONS.filter((entry) => entry.version <= olderNewest);
-    expect(() => migrateOpenBotDatabase(db, { migrations: olderMigrations })).toThrow(NewerDatabaseError);
+    expect(() => migrateDaniDexDatabase(db, { migrations: olderMigrations })).toThrow(NewerDatabaseError);
     expect(contents(db)).toEqual(after);
   });
 
   it("adds the empty table to a new database", () => {
     const db = new DatabaseSync(":memory:");
     databases.push(db);
-    migrateOpenBotDatabase(db);
+    migrateDaniDexDatabase(db);
     expect(progressObjects(db)).toEqual([
       { type: "index", name: "sqlite_autoindex_thread_event_compaction_1" },
       { type: "table", name: "thread_event_compaction" },

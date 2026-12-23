@@ -1,6 +1,6 @@
-import { type HostSignalHomeSettings, isSignalHomeId } from "@openbot/contracts/ipc";
-import { isDynamicRecord } from "@openbot/contracts/runtime-values";
-import { sourceText } from "@openbot/i18n/source";
+import { type HostSignalHomeSettings, isSignalHomeId } from "@dani-dex/contracts/ipc";
+import { isDynamicRecord } from "@dani-dex/contracts/runtime-values";
+import { sourceText } from "@dani-dex/i18n/source";
 import { Effect, Schema } from "effect";
 import { signalHttpOrigin } from "../integrations/telegram-files";
 import { PreferenceStore, readPreferenceFile } from "../preference-file";

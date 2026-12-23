@@ -62,9 +62,9 @@ Read the last version that the store published from the public package. Do not g
 records it.
 
 ```bash
-curl -sSL -o /tmp/openbot-public.crx \
+curl -sSL -o /tmp/dani-dex-public.crx \
   'https://clients2.google.com/service/update2/crx?response=redirect&prodversion=142.0&acceptformat=crx3&x=id%3Deggdpikcggoicfcfdpdihfkinajchpfj%26uc'
-unzip -p /tmp/openbot-public.crx manifest.json | jq -r .version
+unzip -p /tmp/dani-dex-public.crx manifest.json | jq -r .version
 ```
 
 The range is `v<last published>..v<new version>`. The new version must be a released tag that
@@ -84,7 +84,7 @@ git diff --name-status v<last>..v<new> -- apps/browser-extension packages/contra
 Then find what the extension imports from outside these paths, and add it:
 
 ```bash
-git grep --no-color -h -o -E "from \"(@openbot/[a-z0-9-]+|\.\./\.\./[^\"]+)" -- apps/browser-extension | sort -u
+git grep --no-color -h -o -E "from \"(@dani-dex/[a-z0-9-]+|\.\./\.\./[^\"]+)" -- apps/browser-extension | sort -u
 ```
 
 Route each changed file to a gate, or dismiss it with a reason that you can state. `packages/ui`
@@ -201,7 +201,7 @@ Always triggered. The fakes do not prove that the zip works in Chrome.
 
 Run `bun scripts/e2e/interface/browser-extension-e2e.ts --agent=<agent id> --auth-api=<url>` against this
 worktree's `bun run dev` stack (the `smoke` skill starts it). It writes its report under
-`.openbot-build/`. Then load `apps/browser-extension/dist` from the production build with
+`.dani-build/`. Then load `apps/browser-extension/dist` from the production build with
 **Load unpacked** in a Chrome profile of its own, and check that the side panel opens and shows the
 sign-in screen. A failure that the range causes is a **stop**. A dev stack that does not start is
 **needs a human**.

@@ -1,16 +1,16 @@
-import { type CustomServerPlan, optionalCustomServerPayment } from "@openbot/contracts/custom-server-plans";
-import { type HostKeyHandover, optionalHostKeyHandovers } from "@openbot/contracts/host-key-handover";
+import { type CustomServerPlan, optionalCustomServerPayment } from "@dani-dex/contracts/custom-server-plans";
+import { type HostKeyHandover, optionalHostKeyHandovers } from "@dani-dex/contracts/host-key-handover";
 import {
   createInviteUrl,
+  DANI_DEX_CONTROL_PLANE_ORIGIN,
+  DANI_DEX_INVITE_ORIGIN,
   type InviteLinkOptions,
   inviteUseCount,
   isPermanentInvite,
-  OPENBOT_CONTROL_PLANE_ORIGIN,
-  OPENBOT_INVITE_ORIGIN,
   parseInviteUrl,
   selfHostedApiOrigin,
-} from "@openbot/contracts/invite-links";
-import type { MobileConnectHostBinding } from "@openbot/contracts/mobile-connect";
+} from "@dani-dex/contracts/invite-links";
+import type { MobileConnectHostBinding } from "@dani-dex/contracts/mobile-connect";
 import {
   type AcceptedOwnerTransfer,
   decodeAcceptedOwnerTransfer,
@@ -19,15 +19,15 @@ import {
   decodeOwnerTransfer,
   decodePendingOwnerTransfer,
   type OwnerTransfer,
-} from "@openbot/contracts/owner-transfer";
-import { decodeRemoteSession, decodeRemoteSessionTicket } from "@openbot/contracts/remote-control-plane";
-import { isBoolean, isDynamicRecord, isNumber, isString } from "@openbot/contracts/runtime-values";
+} from "@dani-dex/contracts/owner-transfer";
+import { decodeRemoteSession, decodeRemoteSessionTicket } from "@dani-dex/contracts/remote-control-plane";
+import { isBoolean, isDynamicRecord, isNumber, isString } from "@dani-dex/contracts/runtime-values";
 import {
   optionalServerAppearanceField,
   type ServerAppearance,
-} from "@openbot/contracts/team-protocol/host-appearance-v1";
-import { sourceText } from "@openbot/i18n/source";
-import { referenceFrom, safeReference } from "@openbot/user-errors/reference";
+} from "@dani-dex/contracts/team-protocol/host-appearance-v1";
+import { sourceText } from "@dani-dex/i18n/source";
+import { referenceFrom, safeReference } from "@dani-dex/user-errors/reference";
 import { Deferred, Effect, Schema, Semaphore } from "effect";
 import { accountAccessTokens } from "./account-access-token";
 import { accountBookmarkHeaders, rememberAccountBookmark } from "./account-bookmark";
@@ -494,8 +494,8 @@ export class RemoteTeamDirectoryClient {
 
   #inviteApiUrl(): string {
     const url = new URL(this.#apiUrl);
-    return this.#authentication.kind === "browser" && url.origin === OPENBOT_INVITE_ORIGIN
-      ? new URL(OPENBOT_CONTROL_PLANE_ORIGIN).toString()
+    return this.#authentication.kind === "browser" && url.origin === DANI_DEX_INVITE_ORIGIN
+      ? new URL(DANI_DEX_CONTROL_PLANE_ORIGIN).toString()
       : url.toString();
   }
 

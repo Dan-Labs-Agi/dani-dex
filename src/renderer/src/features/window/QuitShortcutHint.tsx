@@ -1,7 +1,7 @@
-import type { ClientAgentSummary } from "@openbot/contracts/ipc";
-import { AgentAvatar } from "@openbot/ui/features/agents/AgentAvatar";
-import { channelActivitySentence } from "@openbot/ui/features/channels/ChannelActivityIndicator";
-import { useText } from "@openbot/ui/text";
+import type { ClientAgentSummary } from "@dani-dex/contracts/ipc";
+import { AgentAvatar } from "@dani-dex/ui/features/agents/AgentAvatar";
+import { channelActivitySentence } from "@dani-dex/ui/features/channels/ChannelActivityIndicator";
+import { useText } from "@dani-dex/ui/text";
 import { For, onSettled, Show } from "solid-js";
 import { quitShortcutHintAgents, watchQuitShortcutHint } from "../../quit-shortcut-hint";
 

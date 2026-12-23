@@ -1,5 +1,5 @@
-import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
-import { LOCAL_SERVER_LIMIT } from "@openbot/contracts/ipc";
+import { INPUT_LIMITS } from "@dani-dex/contracts/input-limits";
+import { LOCAL_SERVER_LIMIT } from "@dani-dex/contracts/ipc";
 import {
   Alert,
   AlertContent,
@@ -12,7 +12,7 @@ import {
   Input,
   OctagonX,
   TriangleAlert,
-} from "@openbot/ui";
+} from "@dani-dex/ui";
 import { createSignal, Show } from "solid-js";
 import { useText } from "../../text";
 

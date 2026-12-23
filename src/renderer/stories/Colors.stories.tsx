@@ -1,32 +1,32 @@
-import { Badge, Heading, Text } from "@openbot/ui";
+import { Badge, Heading, Text } from "@dani-dex/ui";
 import type { JSX } from "@solidjs/web";
 import { createEffect, createSignal, For } from "solid-js";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 
 const colors = [
-  ["Canvas", "--openbot-bg-canvas"],
-  ["Surface", "--openbot-bg-surface"],
-  ["Control", "--openbot-bg-control"],
-  ["Border", "--openbot-border-strong"],
-  ["Accent", "--openbot-accent"],
-  ["Success", "--openbot-success"],
-  ["Warning", "--openbot-warning"],
-  ["Danger", "--openbot-danger"],
+  ["Canvas", "--dani-bg-canvas"],
+  ["Surface", "--dani-bg-surface"],
+  ["Control", "--dani-bg-control"],
+  ["Border", "--dani-border-strong"],
+  ["Accent", "--dani-accent"],
+  ["Success", "--dani-success"],
+  ["Warning", "--dani-warning"],
+  ["Danger", "--dani-danger"],
 ] as const;
 
 const accentBlue = [
-  ["Accent", "--openbot-accent", "Filled buttons, switches, the send control"],
-  ["Accent hover", "--openbot-accent-hover", "Hover on a filled control"],
-  ["Accent text", "--openbot-accent-text", "Links, and the blue word in a badge"],
-  ["Accent soft", "--openbot-accent-soft", "Badge and selected-row fills"],
-  ["Accent strong", "--openbot-accent-strong", "Selection rings, glows and gradient stops"],
-  ["Border focus", "--openbot-border-focus", "Focus ring on an interactive edge"],
-  ["Focus tint", "--openbot-focus-tint", "The ring's outer glow"],
+  ["Accent", "--dani-accent", "Filled buttons, switches, the send control"],
+  ["Accent hover", "--dani-accent-hover", "Hover on a filled control"],
+  ["Accent text", "--dani-accent-text", "Links, and the blue word in a badge"],
+  ["Accent soft", "--dani-accent-soft", "Badge and selected-row fills"],
+  ["Accent strong", "--dani-accent-strong", "Selection rings, glows and gradient stops"],
+  ["Border focus", "--dani-border-focus", "Focus ring on an interactive edge"],
+  ["Focus tint", "--dani-focus-tint", "The ring's outer glow"],
 ] as const;
 
 const accentPink = [
-  ["Badge new", "--openbot-badge-new", "The word in a New pill"],
-  ["Badge new soft", "--openbot-badge-new-soft", "Its fill"],
+  ["Badge new", "--dani-badge-new", "The word in a New pill"],
+  ["Badge new soft", "--dani-badge-new-soft", "Its fill"],
 ] as const;
 
 const meta = {

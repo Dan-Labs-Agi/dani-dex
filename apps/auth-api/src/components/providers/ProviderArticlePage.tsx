@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/solid-router";
 import { For, Show } from "solid-js";
-import { OPENBOT_PLANS, type OpenBotPlan } from "../../content/compare/comparison";
-import { OPENBOT_ADDS, type ProviderPage } from "../../content/providers/provider-page";
+import { DANI_DEX_PLANS, type DaniDexPlan } from "../../content/compare/comparison";
+import { DANI_DEX_ADDS, type ProviderPage } from "../../content/providers/provider-page";
 import { COMPARE_COLLECTION } from "../../lib/compare";
 import {
   type CollectionArticle,
@@ -23,12 +23,12 @@ export interface ProviderArticlePageProps {
 }
 
 export function ProviderArticlePage(props: ProviderArticlePageProps) {
-  const isThisProvider = (plan: OpenBotPlan) => plan.provider === props.page.provider;
+  const isThisProvider = (plan: DaniDexPlan) => plan.provider === props.page.provider;
   const plans = () => [
-    ...OPENBOT_PLANS.filter(isThisProvider),
-    ...OPENBOT_PLANS.filter((plan) => !isThisProvider(plan)),
+    ...DANI_DEX_PLANS.filter(isThisProvider),
+    ...DANI_DEX_PLANS.filter((plan) => !isThisProvider(plan)),
   ];
-  const adds = () => [...props.page.adds, ...OPENBOT_ADDS];
+  const adds = () => [...props.page.adds, ...DANI_DEX_ADDS];
   const comparisons = () =>
     props.page.comparisons.flatMap((slug) => {
       const article = findArticle(COMPARE_COLLECTION, slug);

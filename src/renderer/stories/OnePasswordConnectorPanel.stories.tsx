@@ -2,8 +2,8 @@ import {
   DISCONNECTED_ONEPASSWORD_CONNECTOR,
   type OnePasswordConnectorStatus,
   type OnePasswordSetup,
-} from "@openbot/contracts/ipc";
-import { OnePasswordConnectorPanel } from "@openbot/ui/features/settings/OnePasswordConnectorPanel";
+} from "@dani-dex/contracts/ipc";
+import { OnePasswordConnectorPanel } from "@dani-dex/ui/features/settings/OnePasswordConnectorPanel";
 import { fn } from "storybook/test";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { SettledArgs } from "./settled-args";

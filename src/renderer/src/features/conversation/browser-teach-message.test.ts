@@ -1,5 +1,5 @@
-import type { BrowserTeachStep } from "@openbot/contracts/ipc";
-import { translateFor } from "@openbot/i18n";
+import type { BrowserTeachStep } from "@dani-dex/contracts/ipc";
+import { translateFor } from "@dani-dex/i18n";
 import { describe, expect, it } from "vitest";
 import { browserTeachSteps } from "./browser-teach-message";
 

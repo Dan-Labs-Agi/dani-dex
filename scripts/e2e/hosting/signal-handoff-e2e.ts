@@ -5,25 +5,25 @@ import { createServer, type IncomingMessage, type Server } from "node:http";
 import { createServer as createNetServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import type { RemoteAuthEvent } from "@openbot/contracts/signal-protocol/auth-events";
+import type { RemoteAuthEvent } from "@dani-dex/contracts/signal-protocol/auth-events";
 import {
   REMOTE_TICKET_AUDIENCE,
   REMOTE_TICKET_PROTOCOL_VERSION,
   type RemoteRole,
-} from "@openbot/contracts/signal-protocol/ticket";
+} from "@dani-dex/contracts/signal-protocol/ticket";
 import {
   WEBHOOK_DELIVERY_ID_HEADER,
   WEBHOOK_EVENTS_PATH,
   WEBHOOK_ROUTE_AUDIENCE,
   WEBHOOK_SIGNATURE_HEADER,
   WEBHOOK_TIMESTAMP_HEADER,
-} from "@openbot/contracts/signal-protocol/webhook-route";
-import { createOpenBotLogger } from "@openbot/logging";
+} from "@dani-dex/contracts/signal-protocol/webhook-route";
+import { createDaniDexLogger } from "@dani-dex/logging";
 import { exportJWK, type JWTPayload, SignJWT } from "jose";
 import { WebSocketServer } from "ws";
 
 const ROOT = resolve(import.meta.dirname, "../../..");
-const OUT = resolve(ROOT, ".openbot-build/signal-handoff");
+const OUT = resolve(ROOT, ".dani-build/signal-handoff");
 const WAIT_MS = 20_000;
 const DRAIN_SECONDS = 2;
 const SNAPSHOT_SECONDS = 1;
@@ -37,7 +37,7 @@ const REVOKED_HOST_ID = "host-handoff-revoked";
 const DISCORD_APPLICATION_ID = "123456789012345678";
 const DISCORD_SESSION_ID = `discord-session-${randomBytes(6).toString("hex")}`;
 
-const logger = createOpenBotLogger("signal-handoff-e2e");
+const logger = createDaniDexLogger("signal-handoff-e2e");
 const AUTH_WEBHOOK_SECRET = randomBytes(32).toString("base64url");
 const SESSION_SECRET = randomBytes(32).toString("base64url");
 const HANDOFF_TOKEN = randomBytes(32).toString("base64url");

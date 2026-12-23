@@ -6,24 +6,24 @@ import {
   type ServerNotificationLevel,
   type SetAgentNotificationLevelInput,
   type TeamRealtimeEvent,
-} from "@openbot/contracts/ipc";
-import { guardedListDecoder } from "@openbot/contracts/ipc-decoding";
-import { TEAM_API_ROUTES } from "@openbot/contracts/team-api-routes";
-import { AGENT_NOTIFICATION_LEVELS_CAPABILITY } from "@openbot/contracts/team-protocol/agent-notification-levels-v1";
-import { SERVER_SAFE_MODE_CAPABILITY } from "@openbot/contracts/team-protocol/server-safe-mode-v1";
-import { runTeamEffect } from "@openbot/team-client";
-import { agentEventCanNotify } from "@openbot/team-client/agent-notifications";
-import type { RemoteTeamHost } from "@openbot/team-client/remote-directory";
-import type { createRemoteTeamPeer, RemoteTeamPeerActions } from "@openbot/team-client/remote-peer";
-import { createRemoteConnectionRecovery } from "@openbot/team-client/remote-recovery";
+} from "@dani-dex/contracts/ipc";
+import { guardedListDecoder } from "@dani-dex/contracts/ipc-decoding";
+import { TEAM_API_ROUTES } from "@dani-dex/contracts/team-api-routes";
+import { AGENT_NOTIFICATION_LEVELS_CAPABILITY } from "@dani-dex/contracts/team-protocol/agent-notification-levels-v1";
+import { SERVER_SAFE_MODE_CAPABILITY } from "@dani-dex/contracts/team-protocol/server-safe-mode-v1";
+import { runTeamEffect } from "@dani-dex/team-client";
+import { agentEventCanNotify } from "@dani-dex/team-client/agent-notifications";
+import type { RemoteTeamHost } from "@dani-dex/team-client/remote-directory";
+import type { createRemoteTeamPeer, RemoteTeamPeerActions } from "@dani-dex/team-client/remote-peer";
+import { createRemoteConnectionRecovery } from "@dani-dex/team-client/remote-recovery";
 import {
   listAgentNotificationLevels,
   setAgentNotificationLevel,
   setOwnServerNotificationLevel,
-} from "@openbot/team-client/team-admin-requests";
-import type { TeamApiRequest } from "@openbot/team-client/team-api-requests";
-import { currentText } from "@openbot/ui/text";
-import { referenceFrom } from "@openbot/user-errors";
+} from "@dani-dex/team-client/team-admin-requests";
+import type { TeamApiRequest } from "@dani-dex/team-client/team-api-requests";
+import { currentText } from "@dani-dex/ui/text";
+import { referenceFrom } from "@dani-dex/user-errors";
 import { Effect } from "effect";
 import { readWebHostCompatibility } from "./web-host-compatibility";
 import {

@@ -4,8 +4,8 @@ import type {
   LicenseRenewalRequest,
   LicenseState,
   LicenseUsersRequest,
-} from "@openbot/contracts/license";
-import { classifyFailure } from "@openbot/telemetry";
+} from "@dani-dex/contracts/license";
+import { classifyFailure } from "@dani-dex/telemetry";
 import { createStore } from "solid-js";
 import { currentText } from "../../text";
 import { toast } from "../../toast";

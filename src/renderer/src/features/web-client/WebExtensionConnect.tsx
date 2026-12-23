@@ -1,8 +1,8 @@
-import { AppLogo } from "@openbot/brand";
-import type { AppVariant } from "@openbot/contracts/ipc";
-import { isDynamicRecord, isString } from "@openbot/contracts/runtime-values";
-import { Button } from "@openbot/ui";
-import { useText } from "@openbot/ui/text";
+import { AppLogo } from "@dani-dex/brand";
+import type { AppVariant } from "@dani-dex/contracts/ipc";
+import { isDynamicRecord, isString } from "@dani-dex/contracts/runtime-values";
+import { Button } from "@dani-dex/ui";
+import { useText } from "@dani-dex/ui/text";
 import { createSignal, onSettled, Show } from "solid-js";
 import {
   answerExtensionTab,

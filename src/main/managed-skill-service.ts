@@ -1,9 +1,9 @@
 import { lstat, mkdir, readdir, readFile, realpath, rename, unlink, writeFile } from "node:fs/promises";
 import { dirname, join, relative, resolve, sep } from "node:path";
-import { agentProviderDescriptor, MANAGED_SKILL_FOLDERS } from "@openbot/contracts/agent-providers";
-import type { AgentSummary, InstalledSkill } from "@openbot/contracts/ipc";
-import { isDynamicRecord } from "@openbot/contracts/runtime-values";
-import { createOpenBotLogger, toLogValue } from "@openbot/logging";
+import { agentProviderDescriptor, MANAGED_SKILL_FOLDERS } from "@dani-dex/contracts/agent-providers";
+import type { AgentSummary, InstalledSkill } from "@dani-dex/contracts/ipc";
+import { isDynamicRecord } from "@dani-dex/contracts/runtime-values";
+import { createDaniDexLogger, toLogValue } from "@dani-dex/logging";
 import { Effect, Result, Schema } from "effect";
 import { parse as parseYaml } from "yaml";
 import { causeHelpers } from "../backend/effect-boundary";
@@ -20,7 +20,7 @@ export const MANAGED_SKILL_SLUGS: ReadonlySet<string> = new Set([
 ]);
 export const OWNERSHIP_MARKER = SKILL_OWNERSHIP_MARKER;
 
-const logger = createOpenBotLogger("managed-skill-service");
+const logger = createDaniDexLogger("managed-skill-service");
 
 interface SyncTargetsResult {
   collisions: string[];

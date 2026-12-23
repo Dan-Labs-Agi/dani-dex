@@ -8,7 +8,7 @@ const WORKTREE_EVENT = "openbot:dev-worktree";
 
 export function devWorktree(projectRoot: string): Plugin {
   return {
-    name: "openbot-dev-worktree",
+    name: "dani-dex-dev-worktree",
     apply: "serve",
     configureServer(server) {
       const gitDirectory = findGitDirectory(projectRoot);

@@ -1,7 +1,7 @@
 // @vitest-environment node
 
-import type { AgentProviderId, ProviderRuntimeStatus } from "@openbot/contracts/ipc";
-import { presentProviderUpdate } from "@openbot/ui/features/provider-updates/provider-update";
+import type { AgentProviderId, ProviderRuntimeStatus } from "@dani-dex/contracts/ipc";
+import { presentProviderUpdate } from "@dani-dex/ui/features/provider-updates/provider-update";
 import { describe, expect, it } from "vitest";
 
 const runtime = (over: Partial<ProviderRuntimeStatus>): ProviderRuntimeStatus => ({

@@ -3,8 +3,8 @@ import {
   agentProviderName,
   agentSteersTurns,
   foreignProvider,
-} from "@openbot/contracts/agent-providers";
-import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
+} from "@dani-dex/contracts/agent-providers";
+import { INPUT_LIMITS } from "@dani-dex/contracts/input-limits";
 import {
   type AgentBackupModels,
   type AgentBrowserProfile,
@@ -41,8 +41,8 @@ import {
   type UpdateAgentInput,
   widensAgentPermission,
   workspaceAccessEnforced,
-} from "@openbot/contracts/ipc";
-import type { AppTextKey } from "@openbot/i18n";
+} from "@dani-dex/contracts/ipc";
+import type { AppTextKey } from "@dani-dex/i18n";
 import {
   ArrowLeftRight,
   Bell,
@@ -63,12 +63,12 @@ import {
   Switch,
   Text,
   toast,
-} from "@openbot/ui";
-import { normalizeAvatarFile } from "@openbot/ui/avatar-image";
-import { type AvatarColorChoice, isAvatarColorChoice } from "@openbot/ui/bloub-avatar";
-import { ProviderModelPicker } from "@openbot/ui/components/ProviderModelPicker";
-import { findModelOption } from "@openbot/ui/components/provider-accounts";
-import { ResizableTextarea } from "@openbot/ui/components/ResizableTextarea";
+} from "@dani-dex/ui";
+import { normalizeAvatarFile } from "@dani-dex/ui/avatar-image";
+import { type AvatarColorChoice, isAvatarColorChoice } from "@dani-dex/ui/bloub-avatar";
+import { ProviderModelPicker } from "@dani-dex/ui/components/ProviderModelPicker";
+import { findModelOption } from "@dani-dex/ui/components/provider-accounts";
+import { ResizableTextarea } from "@dani-dex/ui/components/ResizableTextarea";
 import {
   SettingsField,
   SettingsLinkGroup,
@@ -76,16 +76,16 @@ import {
   SettingsPanel,
   SettingsPanelContent,
   SettingsPanelHeader,
-} from "@openbot/ui/components/SettingsPanel";
-import type { AgentProfile } from "@openbot/ui/data";
-import { AgentAvatar } from "@openbot/ui/features/agents/AgentAvatar";
-import { InstructionsLimit, instructionsTooLong } from "@openbot/ui/features/agents/InstructionsLimit";
+} from "@dani-dex/ui/components/SettingsPanel";
+import type { AgentProfile } from "@dani-dex/ui/data";
+import { AgentAvatar } from "@dani-dex/ui/features/agents/AgentAvatar";
+import { InstructionsLimit, instructionsTooLong } from "@dani-dex/ui/features/agents/InstructionsLimit";
 import {
   type BrowserProfileChoice,
   BrowserProfileSelect,
   type BrowserProfileSelectProfile,
-} from "@openbot/ui/features/browser/BrowserProfileSelect";
-import { errorReference } from "@openbot/user-errors";
+} from "@dani-dex/ui/features/browser/BrowserProfileSelect";
+import { errorReference } from "@dani-dex/user-errors";
 import type { JSX } from "@solidjs/web";
 import { createEffect, createMemo, createSignal, createStore, onCleanup, onSettled, Show, untrack } from "solid-js";
 import { freeRouteName } from "../../components/provider-model-rails";

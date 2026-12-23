@@ -13,8 +13,8 @@ description: "Draft a reply to a customer support ticket that states what is kno
 
 ## Inputs
 
-1. **The ticket.** Tool path: the helpdesk or shared inbox in a signed-in tab (`openbot_browser.list_tabs` first),
-   or the tools of an installed plugin; `openbot.tool_search` does not list them. Paste path: the message text the user gives.
+1. **The ticket.** Tool path: the helpdesk or shared inbox in a signed-in tab (`dani_browser.list_tabs` first),
+   or the tools of an installed plugin; `dani.tool_search` does not list them. Paste path: the message text the user gives.
 2. **Product facts.** The help center, documentation, release notes or status page, read in the browser, or text
    the user gives.
 3. **Policy.** The written refund, credit, SLA or exception policy. Without one, you can promise nothing about

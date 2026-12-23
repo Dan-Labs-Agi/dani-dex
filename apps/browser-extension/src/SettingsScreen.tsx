@@ -1,5 +1,5 @@
-import { ArrowLeft, ChevronDown, Globe2, SwitchField, Trash2 } from "@openbot/ui";
-import { useText } from "@openbot/ui/text";
+import { ArrowLeft, ChevronDown, Globe2, SwitchField, Trash2 } from "@dani-dex/ui";
+import { useText } from "@dani-dex/ui/text";
 import { createSignal, createUniqueId, For, onSettled, Show } from "solid-js";
 import { analyticsLinked, setAnalyticsLinked } from "./analytics";
 import { removeAllowedSite, setSharingEnabled, siteName, useAllowedSites, useSharingEnabled } from "./BrowserSharing";

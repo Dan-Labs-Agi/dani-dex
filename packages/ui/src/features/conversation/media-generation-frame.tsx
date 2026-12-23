@@ -1,5 +1,5 @@
-import type { ImageGenerationAspectRatio } from "@openbot/contracts/ipc";
-import { CircleAlert } from "@openbot/ui";
+import type { ImageGenerationAspectRatio } from "@dani-dex/contracts/ipc";
+import { CircleAlert } from "@dani-dex/ui";
 import { For } from "solid-js";
 
 export type MediaGenerationStatus = "generating" | "completed" | "failed" | "interrupted";

@@ -1,11 +1,11 @@
-import { isChiefSeed } from "@openbot/brand/characters";
+import { isChiefSeed } from "@dani-dex/brand/characters";
 import {
   AVATAR_HUES,
   CHIEF_ONLY_AVATAR_HUES,
   isChiefOnlyAvatarColor,
   isChiefOnlyAvatarHue,
   OTHER_AGENT_AVATAR_HUES,
-} from "@openbot/contracts/ipc";
+} from "@dani-dex/contracts/ipc";
 import { describe, expect, it } from "vitest";
 
 describe("purple and the crown belong to Chief of Staff", () => {

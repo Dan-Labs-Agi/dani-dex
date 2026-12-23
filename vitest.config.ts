@@ -54,7 +54,7 @@ export default defineConfig({
       ...configDefaults.exclude,
       "apps/auth-api/**",
       "tests/visual/**",
-      ".openbot-build/**",
+      ".dani-build/**",
       "**/.worktrees/**",
       "**/.claude/worktrees/**",
       "**/.codex/**",

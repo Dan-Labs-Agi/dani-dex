@@ -1,4 +1,4 @@
-import { SIDEBAR_UNASSIGNED_SECTION_ID, type SidebarLayoutSnapshot } from "@openbot/contracts/ipc";
+import { SIDEBAR_UNASSIGNED_SECTION_ID, type SidebarLayoutSnapshot } from "@dani-dex/contracts/ipc";
 import { CHIEF_SEED } from "../agents/character-faces";
 import type { SidebarPinnedItem } from "./sidebar-pins";
 

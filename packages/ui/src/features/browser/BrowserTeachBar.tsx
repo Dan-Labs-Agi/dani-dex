@@ -1,4 +1,4 @@
-import { useText } from "@openbot/ui/text";
+import { useText } from "@dani-dex/ui/text";
 import { createEffect, createSignal, Show } from "solid-js";
 import { Button } from "../../button";
 import { Square, X } from "../../icons";

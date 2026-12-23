@@ -3,10 +3,10 @@ import {
   type BrowserDesktopApi,
   type BrowserLiveViewDialog,
   type BrowserLiveViewInput,
-} from "@openbot/contracts/ipc";
-import { AlertDialog, Button, ErrorReference, Globe2, toast } from "@openbot/ui";
-import { useText } from "@openbot/ui/text";
-import { errorReference } from "@openbot/user-errors";
+} from "@dani-dex/contracts/ipc";
+import { AlertDialog, Button, ErrorReference, Globe2, toast } from "@dani-dex/ui";
+import { useText } from "@dani-dex/ui/text";
+import { errorReference } from "@dani-dex/user-errors";
 import { createEffect, createSignal, createStore, onCleanup, Show } from "solid-js";
 
 const ALT = 1;

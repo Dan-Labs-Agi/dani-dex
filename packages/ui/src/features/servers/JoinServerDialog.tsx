@@ -1,8 +1,8 @@
-import { AppLogo } from "@openbot/brand";
-import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
-import { isNeverExpiringInvite } from "@openbot/contracts/invite-links";
-import type { InvitePreview, JoinServerInput } from "@openbot/contracts/ipc";
-import type { AppFormat, AppTranslate } from "@openbot/i18n";
+import { AppLogo } from "@dani-dex/brand";
+import { INPUT_LIMITS } from "@dani-dex/contracts/input-limits";
+import { isNeverExpiringInvite } from "@dani-dex/contracts/invite-links";
+import type { InvitePreview, JoinServerInput } from "@dani-dex/contracts/ipc";
+import type { AppFormat, AppTranslate } from "@dani-dex/i18n";
 import {
   Alert,
   AlertContent,
@@ -19,9 +19,9 @@ import {
   OctagonX,
   Text,
   X,
-} from "@openbot/ui";
-import { motionDuration, prefersReducedMotion } from "@openbot/ui/utils";
-import type { UserErrorDetails } from "@openbot/user-errors";
+} from "@dani-dex/ui";
+import { motionDuration, prefersReducedMotion } from "@dani-dex/ui/utils";
+import type { UserErrorDetails } from "@dani-dex/user-errors";
 import { createSignal, onCleanup, onSettled, Show, untrack } from "solid-js";
 import { useText } from "../../text";
 

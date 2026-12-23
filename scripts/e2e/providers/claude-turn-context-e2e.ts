@@ -4,7 +4,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { AGENT_PROVIDERS, defaultProviderModel } from "@openbot/contracts/ipc";
+import { AGENT_PROVIDERS, defaultProviderModel } from "@dani-dex/contracts/ipc";
 import { Effect } from "effect";
 import { isTurnContextBlock } from "../../../src/backend/agent/instructions/developer-instructions";
 import type { AgentBrowserHost } from "../../../src/backend/agent/turns/turn-lifecycle";
@@ -19,8 +19,8 @@ import type { AgentClient, DiagnosticOrigin } from "../../../src/backend/provide
 import { providerSync } from "../../../src/backend/providers/provider-client-effects";
 import type { ReadProviderHistory } from "../../../src/backend/providers/provider-history";
 
-const OUT = resolve(import.meta.dirname, "../../../.openbot-build/claude-turn-context-e2e");
-const root = await mkdtemp(join(tmpdir(), "openbot-claude-turn-context-"));
+const OUT = resolve(import.meta.dirname, "../../../.dani-build/claude-turn-context-e2e");
+const root = await mkdtemp(join(tmpdir(), "dani-dex-claude-turn-context-"));
 const home = join(root, "home");
 const messageLog = join(root, "claude-messages.jsonl");
 const claudeExecutable = join(root, "claude");
@@ -38,7 +38,7 @@ const { AgentStore } = await import("../../../src/backend/stores/agent-store");
 const { ClaudeAgentClient } = await import("../../../src/backend/providers/claude/claude-client");
 const { runCauseEffect } = await import("../../../src/backend/effect-boundary");
 const { MailboxStore } = await import("../../../src/backend/stores/mailbox-store");
-const { OpenBotDatabase } = await import("../../../src/backend/openbot-database");
+const { DaniDexDatabase } = await import("../../../src/backend/dani-dex-database");
 
 const STAND_IN_CLAUDE = `#!${process.execPath}
 const fs = require("node:fs");
@@ -251,7 +251,7 @@ await writeFile(claudeExecutable, STAND_IN_CLAUDE, { mode: 0o755 });
 
 async function run(release: "before" | "after"): Promise<void> {
   const userData = join(root, `user-data-${release}`);
-  const database = new OpenBotDatabase(userData);
+  const database = new DaniDexDatabase(userData);
   const store = new AgentStore(userData, home, database);
   const mailbox = new MailboxStore(userData, store.sharedRoot, store.database);
   const agents = new AgentService({

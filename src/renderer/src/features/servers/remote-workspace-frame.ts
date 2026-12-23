@@ -10,8 +10,8 @@ import {
   isHiddenAgent,
   isSidebarLayoutSnapshot,
   type SidebarLayoutSnapshot,
-} from "@openbot/contracts/ipc";
-import { isDynamicRecord, isNumber, isString } from "@openbot/contracts/runtime-values";
+} from "@dani-dex/contracts/ipc";
+import { isDynamicRecord, isNumber, isString } from "@dani-dex/contracts/runtime-values";
 
 interface RemoteWorkspaceFrame {
   agents: ClientAgentSummary[];

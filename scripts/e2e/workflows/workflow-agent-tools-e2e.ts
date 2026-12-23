@@ -10,8 +10,8 @@ import {
   discoverTools,
   resolveDeferredTool,
 } from "../../../src/backend/agent/tools/tool-catalog";
+import { DaniDexDatabase } from "../../../src/backend/dani-dex-database";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
-import { OpenBotDatabase } from "../../../src/backend/openbot-database";
 import type { DynamicToolCallParams } from "../../../src/backend/protocol";
 import { WorkflowGitHubStore } from "../../../src/backend/workflows/workflow-github-store";
 import { WorkflowRunStore } from "../../../src/backend/workflows/workflow-run-store";
@@ -20,7 +20,7 @@ import { handleWorkflowTool } from "../../../src/backend/workflows/workflow-tool
 import { workflowScheduleDueAt } from "../../../src/backend/workflows/workflow-triggers";
 import { createWorkflows, type WorkflowsHandle } from "../../../src/backend/workflows/workflows";
 
-const OUT = resolve(import.meta.dirname, "../../../.openbot-build/workflow-agent-tools-e2e");
+const OUT = resolve(import.meta.dirname, "../../../.dani-build/workflow-agent-tools-e2e");
 const WAIT_MS = 5_000;
 const AGENTS = new Set(["agent-research"]);
 const TITLE_ANSWER = "A red bicycle at dawn";
@@ -101,13 +101,13 @@ const params = (tool: string, args: unknown): DynamicToolCallParams => ({
   threadId: "thread-e2e",
   turnId: "turn-e2e",
   callId: crypto.randomUUID(),
-  namespace: "openbot",
+  namespace: "dani",
   tool,
   arguments: args,
 });
 
-const directory = await mkdtemp(join(tmpdir(), "openbot-workflow-agent-tools-"));
-const database = new OpenBotDatabase(directory);
+const directory = await mkdtemp(join(tmpdir(), "dani-dex-workflow-agent-tools-"));
+const database = new DaniDexDatabase(directory);
 let workflows: WorkflowsHandle | null = null;
 
 const handoffs: string[] = [];
@@ -155,8 +155,8 @@ async function call(
   callKey = `call-${++calls}`,
 ): Promise<{ ok: boolean; value: unknown }> {
   assert.ok(workflows);
-  const resolved = resolveDeferredTool(params("tool_call", { name: `openbot.${name}`, arguments: args }), "codex");
-  assert.ok(resolved, `tool_call refused openbot.${name}`);
+  const resolved = resolveDeferredTool(params("tool_call", { name: `dani.${name}`, arguments: args }), "codex");
+  assert.ok(resolved, `tool_call refused dani.${name}`);
   const response = await runCauseEffect(
     handleWorkflowTool(
       resolved.tool,
@@ -238,15 +238,15 @@ try {
   );
   check(
     "a canvas search keeps the browser and routine schemas that it finds",
-    ["openbot_browser.click", "openbot.connect_routine_agents", "openbot.edit_workflow"].every((name) =>
+    ["dani_browser.click", "dani.connect_routine_agents", "dani.edit_workflow"].every((name) =>
       otherReady.includes(name),
     ),
     otherReady,
   );
-  const mixed = discoverTools(params("tool_search", { queries: ["workflow", "openbot_browser.snapshot"] }), "codex");
+  const mixed = discoverTools(params("tool_search", { queries: ["workflow", "dani_browser.snapshot"] }), "codex");
   check(
     "a workflow search keeps the schema of a tool that another query names exactly",
-    mixed.tools.some((tool) => tool.name === "openbot_browser.snapshot" && "inputSchema" in tool),
+    mixed.tools.some((tool) => tool.name === "dani_browser.snapshot" && "inputSchema" in tool),
     mixed.tools.map((tool) => tool.name),
   );
   check(
@@ -254,9 +254,9 @@ try {
     search.call?.includes("tool_call") === true && !("note" in search),
     search,
   );
-  const alias = resolveDeferredTool(params("tool_call", { tool: "openbot.list_workflows", arguments: {} }), "codex");
+  const alias = resolveDeferredTool(params("tool_call", { tool: "dani.list_workflows", arguments: {} }), "codex");
   check("tool_call accepts the qualified name as tool", alias?.tool === "list_workflows", alias);
-  const mcpName = resolveDeferredTool(params("tool_call", { name: "mcp__openbot__list_workflows" }), "acp");
+  const mcpName = resolveDeferredTool(params("tool_call", { name: "mcp__dani__list_workflows" }), "acp");
   check(
     "tool_call accepts an MCP tool name and no arguments",
     mcpName?.tool === "list_workflows" && JSON.stringify(mcpName.arguments) === "{}",
@@ -266,7 +266,7 @@ try {
   const bareError = resolveDeferredTool(bareName, "acp") ? null : deferredCallArgumentsError(bareName, "acp");
   check(
     "tool_call names the catalog tool for a name without its namespace",
-    bareError?.includes("openbot.list_workflows") === true,
+    bareError?.includes("dani.list_workflows") === true,
     bareError,
   );
 
@@ -312,7 +312,7 @@ try {
   );
   const typed = resolveDeferredTool(
     params("tool_call", {
-      name: "openbot.read_workflow_runs",
+      name: "dani.read_workflow_runs",
       arguments: { workflowId: "12", runId: "true", limit: "1" },
     }),
     "codex",
@@ -323,7 +323,7 @@ try {
     typed?.arguments,
   );
   const untyped = resolveDeferredTool(
-    params("tool_call", { name: "openbot.read_workflow_runs", arguments: { workflowId, limit: "1.5", x: "2" } }),
+    params("tool_call", { name: "dani.read_workflow_runs", arguments: { workflowId, limit: "1.5", x: "2" } }),
     "codex",
   );
   check(

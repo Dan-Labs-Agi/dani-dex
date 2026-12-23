@@ -4,9 +4,9 @@ import {
   imageAspectRatioOf,
   imagePixelSizeText,
   type VideoGenerationInfo,
-} from "@openbot/contracts/ipc";
-import { isNumber, isString } from "@openbot/contracts/runtime-values";
-import { sourceText } from "@openbot/i18n/source";
+} from "@dani-dex/contracts/ipc";
+import { isNumber, isString } from "@dani-dex/contracts/runtime-values";
+import { sourceText } from "@dani-dex/i18n/source";
 import { Effect, Exit, Fiber, Result, Schema, Scope } from "effect";
 import { newAssistantMessage } from "../../conversations/conversation-snapshots";
 import { causeHelpers } from "../../effect-boundary";

@@ -1,7 +1,7 @@
-import type { AgentImportResult } from "@openbot/contracts/ipc";
-import { AgentImportSources } from "@openbot/ui/features/import/AgentImportSources";
-import { AgentImportView } from "@openbot/ui/features/import/AgentImportView";
-import { HermesImportView } from "@openbot/ui/features/import/HermesImportView";
+import type { AgentImportResult } from "@dani-dex/contracts/ipc";
+import { AgentImportSources } from "@dani-dex/ui/features/import/AgentImportSources";
+import { AgentImportView } from "@dani-dex/ui/features/import/AgentImportView";
+import { HermesImportView } from "@dani-dex/ui/features/import/HermesImportView";
 import type { JSX } from "@solidjs/web";
 import { createSignal } from "solid-js";
 import { fn } from "storybook/test";

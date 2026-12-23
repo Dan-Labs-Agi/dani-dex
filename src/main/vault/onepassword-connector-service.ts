@@ -8,9 +8,9 @@ import {
   type OnePasswordConnectInput,
   type OnePasswordConnectorStatus,
   type OnePasswordSetup,
-} from "@openbot/contracts/ipc";
-import { sourceText } from "@openbot/i18n/source";
-import { createOpenBotLogger, redactText, registerSecretValue, toLogValue } from "@openbot/logging";
+} from "@dani-dex/contracts/ipc";
+import { sourceText } from "@dani-dex/i18n/source";
+import { createDaniDexLogger, redactText, registerSecretValue, toLogValue } from "@dani-dex/logging";
 import { Deferred, Effect, Exit, Schedule, Scope, Semaphore } from "effect";
 import { z } from "zod";
 import {
@@ -26,7 +26,7 @@ import { installedManagedCli, installOnePasswordCli } from "./onepassword-cli-in
 import type { OnePasswordConnectorRecord, OnePasswordConnectorStore } from "./onepassword-connector-store";
 import { OnePasswordOperationError, onePasswordCall, onePasswordDecode } from "./onepassword-effects";
 
-const logger = createOpenBotLogger("onepassword-connector");
+const logger = createDaniDexLogger("onepassword-connector");
 
 const ONEPASSWORD_SHARED_VAULT = "Shared with dani-dex";
 const MIN_CLI_VERSION = [2, 18] as const;

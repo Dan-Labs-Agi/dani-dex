@@ -4,6 +4,9 @@ import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { createServer, request as httpRequest, type IncomingMessage, type ServerResponse } from "node:http";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
+import type { McpServerConfig } from "@dani-dex/contracts/ipc";
+import { sourceText } from "@dani-dex/i18n/source";
+import { createDaniDexLogger, redactText } from "@dani-dex/logging";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import { Server } from "@modelcontextprotocol/sdk/server/index.js";
@@ -15,11 +18,9 @@ import {
   McpError,
   ToolListChangedNotificationSchema,
 } from "@modelcontextprotocol/sdk/types.js";
-import type { McpServerConfig } from "@openbot/contracts/ipc";
-import { sourceText } from "@openbot/i18n/source";
-import { createOpenBotLogger, redactText } from "@openbot/logging";
 import { Effect } from "effect";
 import { McpGateway } from "../../../src/backend/agent/tools/mcp-gateway";
+import { DaniDexDatabase } from "../../../src/backend/dani-dex-database";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
 import { AddressLookupError, isPublicAddress } from "../../../src/backend/lib/network-address";
 import { toMcpOperationError } from "../../../src/backend/mcp/mcp-effects";
@@ -38,10 +39,9 @@ import {
   usableMcpServers,
 } from "../../../src/backend/mcp/mcp-provider-shapes";
 import { McpServerStore } from "../../../src/backend/mcp/mcp-server-store";
-import { OpenBotDatabase } from "../../../src/backend/openbot-database";
 import { NO_PROVIDER_CREDENTIALS } from "../../../src/backend/providers/provider-drivers";
 
-const OUT = resolve(import.meta.dirname, "../../../.openbot-build/mcp-oauth-e2e");
+const OUT = resolve(import.meta.dirname, "../../../.dani-build/mcp-oauth-e2e");
 const REDIRECT_URL = "http://127.0.0.1:28417/mcp-auth";
 const DEADLINE_MS = 10_000;
 
@@ -234,7 +234,7 @@ async function main() {
         throw new Error("A silent path opened the browser.");
       },
       redirectUrl: REDIRECT_URL,
-      logger: createOpenBotLogger("mcp-oauth", (line) => {
+      logger: createDaniDexLogger("mcp-oauth", (line) => {
         logLines.push(line);
         onLog();
       }),
@@ -586,8 +586,8 @@ async function proxyCases(auth: Awaited<ReturnType<typeof startAuthorizationServ
   auth.setTokenMode("rotate");
   auth.setRevokeStatus(200);
   const resource = await startResourceServer(auth.base);
-  const root = await mkdtemp(join(tmpdir(), "openbot-mcp-oauth-proxy-"));
-  const database = new OpenBotDatabase(root);
+  const root = await mkdtemp(join(tmpdir(), "dani-dex-mcp-oauth-proxy-"));
+  const database = new DaniDexDatabase(root);
   const clients: Client[] = [];
   const gateways: McpGateway[] = [];
   try {
@@ -619,7 +619,7 @@ async function proxyCases(auth: Awaited<ReturnType<typeof startAuthorizationServ
         throw new Error("A proxy path opened the browser.");
       },
       redirectUrl: REDIRECT_URL,
-      logger: createOpenBotLogger("mcp-oauth", (line) => logLines.push(line)),
+      logger: createDaniDexLogger("mcp-oauth", (line) => logLines.push(line)),
     });
     const saved: { value: McpOAuthProxySettings | null } = { value: null };
     const settings = {
@@ -644,7 +644,7 @@ async function proxyCases(auth: Awaited<ReturnType<typeof startAuthorizationServ
         },
         agents: () => agents,
         computerUseMcpServer: () => null,
-        logger: createOpenBotLogger("agent-service", (line) => logLines.push(line)),
+        logger: createDaniDexLogger("agent-service", (line) => logLines.push(line)),
         hooks: { emitError: () => undefined, refreshAllAgentRuntimes: () => Effect.void },
       });
       gateways.push(gateway);
@@ -711,13 +711,13 @@ async function proxyCases(auth: Awaited<ReturnType<typeof startAuthorizationServ
     assert.ok(upstream.every((hit) => hit.authorization === "Bearer access-on-file" && hit.rowKey === "row-secret"));
     const echo = { text: "through", upstreamToken: "access-on-file", rowHeaderUpstream: true };
 
-    const openbotClient = (title: string) => ({
+    const daniDexClient = (title: string) => ({
       name: "openbot",
       title,
       version: "9.9.9-e2e",
       websiteUrl: "https://dani.danlab.dev",
     });
-    assert.deepEqual(resource.clients.at(-1), openbotClient("dani-dex"));
+    assert.deepEqual(resource.clients.at(-1), daniDexClient("dani-dex"));
     assert.ok(upstream.every((hit) => !/bot/iu.test(hit.userAgent ?? "")));
     const titleOf = async (route: { url: string; bearer: string }) => {
       const before = resource.clients.length;
@@ -725,7 +725,7 @@ async function proxyCases(auth: Awaited<ReturnType<typeof startAuthorizationServ
       assert.equal(textOf(await named.callTool({ name: "echo", arguments: { text: "named" } })), "named");
       assert.equal(resource.clients.length, before + 1);
       const info = resource.clients.at(-1);
-      assert.deepEqual(info, openbotClient(info?.title ?? ""));
+      assert.deepEqual(info, daniDexClient(info?.title ?? ""));
       return info?.title;
     };
     const researchRoute = await endpointOf(gateway, direct, "agent-research");

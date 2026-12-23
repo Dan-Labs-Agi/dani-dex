@@ -9,7 +9,7 @@ import {
   type ExternalLinkTarget,
   type QuitGuard,
   type UpdateTrack,
-} from "@openbot/contracts/ipc";
+} from "@dani-dex/contracts/ipc";
 import type { SendShortcutMode } from "../conversation/send-shortcut";
 
 export type { SendShortcutMode };

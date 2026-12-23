@@ -1,6 +1,6 @@
-import type { AgentPersonaListing } from "@openbot/contracts/team-protocol/agent-personas-v1";
-import { Bot, Button, Heading, Text } from "@openbot/ui";
-import { useText } from "@openbot/ui/text";
+import type { AgentPersonaListing } from "@dani-dex/contracts/team-protocol/agent-personas-v1";
+import { Bot, Button, Heading, Text } from "@dani-dex/ui";
+import { useText } from "@dani-dex/ui/text";
 import { createEffect, createStore, For, Match, Show, Switch } from "solid-js";
 import { DetailState, MissingNotice } from "./MarketplaceParts";
 import { MarketplaceSearch } from "./MarketplaceSkills";

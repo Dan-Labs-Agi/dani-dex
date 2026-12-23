@@ -1,15 +1,15 @@
-import { leadingAddress } from "@openbot/contracts/chat-tag-references";
+import { leadingAddress } from "@dani-dex/contracts/chat-tag-references";
 import {
   type AgentApproval,
   type AgentEvent,
   type BrowserTakeoverRequest,
   type CreditsHoldAction,
   channelBrowserAgent,
-} from "@openbot/contracts/ipc";
-import type { AgentMessage } from "@openbot/ui/data";
-import { unloadedHistory } from "@openbot/ui/features/conversation/ChatScrollRail";
-import type { MediaApprovalControls } from "@openbot/ui/features/conversation/MediaApprovalCard";
-import { useText } from "@openbot/ui/text";
+} from "@dani-dex/contracts/ipc";
+import type { AgentMessage } from "@dani-dex/ui/data";
+import { unloadedHistory } from "@dani-dex/ui/features/conversation/ChatScrollRail";
+import type { MediaApprovalControls } from "@dani-dex/ui/features/conversation/MediaApprovalCard";
+import { useText } from "@dani-dex/ui/text";
 import { createEffect, createMemo } from "solid-js";
 import { agentMessagesEqual } from "../../app-message-projection";
 import { channelAwaitingReplies } from "../../awaiting-replies";

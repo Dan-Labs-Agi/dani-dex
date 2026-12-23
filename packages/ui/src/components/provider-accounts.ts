@@ -1,4 +1,4 @@
-import { agentProviderDescriptor, isAgentProvider } from "@openbot/contracts/agent-providers";
+import { agentProviderDescriptor, isAgentProvider } from "@dani-dex/contracts/agent-providers";
 import {
   type AgentProviderId,
   type ClientAgentModelOption,
@@ -7,9 +7,9 @@ import {
   type ProviderAccountStatus,
   type ProviderUsageResetOutcome,
   type ProviderUsageResets,
-} from "@openbot/contracts/ipc";
-import { CLAUDE_API_KEY_ACCOUNT_ID } from "@openbot/contracts/team-protocol/claude-api-key-v1";
-import type { AppTranslate } from "@openbot/i18n";
+} from "@dani-dex/contracts/ipc";
+import { CLAUDE_API_KEY_ACCOUNT_ID } from "@dani-dex/contracts/team-protocol/claude-api-key-v1";
+import type { AppTranslate } from "@dani-dex/i18n";
 import { sameModelRoute } from "./provider-model-options";
 
 export interface ProviderPickerAccount extends ProviderAccountStatus {

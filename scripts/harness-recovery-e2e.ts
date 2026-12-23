@@ -8,7 +8,7 @@ import { requireProviderDriver } from "../src/backend/providers/provider-drivers
 import { CustomAgentStore } from "../src/main/providers/custom-agent-store";
 import { installFakeAgent, readJsonl, runTurn, startThread, stopClients, xorCipher } from "./provider-fakes/host";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/harness-recovery-e2e");
+const OUT = resolve(import.meta.dirname, "../.dani-build/harness-recovery-e2e");
 
 type Step = { say?: string; fail?: { code: number; message: string }; exit?: boolean };
 
@@ -173,7 +173,7 @@ interface Row {
 }
 
 const rows: Row[] = [];
-const root = await mkdtemp(join(tmpdir(), "openbot-harness-recovery-"));
+const root = await mkdtemp(join(tmpdir(), "dani-dex-harness-recovery-"));
 const clients: AgentClient[] = [];
 
 try {

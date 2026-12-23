@@ -4,16 +4,16 @@ import {
   type BillingServerPlan,
   billingListPrices,
   storageTierGb,
-} from "@openbot/contracts/billing";
+} from "@dani-dex/contracts/billing";
 import {
   HOSTED_PLAN_SIZE,
   type HostedServerCatalog,
   type HostedServerState,
   type HostedServerSummary,
-} from "@openbot/contracts/hosted-servers";
-import type { HostedServersDesktopApi } from "@openbot/contracts/ipc";
+} from "@dani-dex/contracts/hosted-servers";
+import type { HostedServersDesktopApi } from "@dani-dex/contracts/ipc";
 
-import { sourceText } from "@openbot/i18n/source";
+import { sourceText } from "@dani-dex/i18n/source";
 
 const CREATED_AT = "2026-09-20T09:30:00.000Z";
 const MOCK_STEP_MS = 4_000;

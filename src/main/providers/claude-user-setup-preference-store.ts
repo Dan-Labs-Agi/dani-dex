@@ -1,5 +1,5 @@
-import { type ClaudeUserSetupSetting, DEFAULT_CLAUDE_USER_SETUP } from "@openbot/contracts/ipc";
-import { isBoolean, isDynamicRecord } from "@openbot/contracts/runtime-values";
+import { type ClaudeUserSetupSetting, DEFAULT_CLAUDE_USER_SETUP } from "@dani-dex/contracts/ipc";
+import { isBoolean, isDynamicRecord } from "@dani-dex/contracts/runtime-values";
 import { Effect } from "effect";
 import { PreferenceStore } from "../preference-file";
 

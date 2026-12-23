@@ -7,15 +7,15 @@ import {
   type ProviderEnvironmentProvider,
   type ProviderEnvironmentUpdate,
   providerEnvironmentProblem,
-} from "@openbot/contracts/ipc";
-import { isDynamicRecord, isString } from "@openbot/contracts/runtime-values";
-import { sourceText } from "@openbot/i18n/source";
+} from "@dani-dex/contracts/ipc";
+import { isDynamicRecord, isString } from "@dani-dex/contracts/runtime-values";
+import { sourceText } from "@dani-dex/i18n/source";
 import { Effect, Schema, Semaphore } from "effect";
 import { PreferenceStore } from "../preference-file";
 import {
   CredentialFileTooLarge,
   type CredentialStoreFailure,
-  type OpenBotSecretName,
+  type DaniDexSecretName,
   type ProviderCredentialStore,
 } from "./provider-credential-store";
 
@@ -29,7 +29,7 @@ interface StoredEnvironment {
   providers: Partial<Record<ProviderEnvironmentProvider, StoredVariable[]>>;
 }
 
-export function providerEnvironmentSecret(provider: ProviderEnvironmentProvider, name: string): OpenBotSecretName {
+export function providerEnvironmentSecret(provider: ProviderEnvironmentProvider, name: string): DaniDexSecretName {
   return `openbot:provider-env:${provider}:${name}`;
 }
 

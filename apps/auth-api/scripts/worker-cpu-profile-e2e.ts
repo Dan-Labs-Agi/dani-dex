@@ -7,7 +7,7 @@ import { Option, Schema } from "effect";
 
 const ROOT = resolve(import.meta.dirname, "../../..");
 const APP = join(ROOT, "apps", "auth-api");
-const OUT = join(ROOT, ".openbot-build", "worker-cpu");
+const OUT = join(ROOT, ".dani-build", "worker-cpu");
 const STATE = join(OUT, "state");
 const BUILT_CONFIG = join(APP, "dist", "server", "wrangler.json");
 const KEY_ID = "worker-cpu-profile-1";

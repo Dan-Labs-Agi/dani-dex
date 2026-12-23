@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { DatabaseSync, type SQLInputValue } from "node:sqlite";
-import { ACCOUNT_BOOKMARK_HEADER } from "@openbot/contracts/account-bookmark";
+import { ACCOUNT_BOOKMARK_HEADER } from "@dani-dex/contracts/account-bookmark";
 import { Effect, Exit } from "effect";
 import { BillingService } from "../src/server/billing-service";
 import { withD1RequestSession } from "../src/server/d1-request-session";
@@ -15,7 +15,7 @@ const MIGRATIONS = join(ROOT, "apps", "auth-api", "migrations");
 const OUT_ARGUMENT = process.argv.find((argument) => argument.startsWith("--out="));
 const REPORT = OUT_ARGUMENT
   ? resolve(OUT_ARGUMENT.slice("--out=".length))
-  : join(ROOT, ".openbot-build", "host-replica-reads-e2e", "report.json");
+  : join(ROOT, ".dani-build", "host-replica-reads-e2e", "report.json");
 const REQUESTS = 100;
 const REPLICA_LAG_MS = 20_000;
 const POOL_SEEN_WRITE_AFTER_MS = 60_000;

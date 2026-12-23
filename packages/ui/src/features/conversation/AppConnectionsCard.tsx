@@ -1,4 +1,4 @@
-import { Button, Check, Spinner } from "@openbot/ui";
+import { Button, Check, Spinner } from "@dani-dex/ui";
 import { For, Match, Show, Switch } from "solid-js";
 import { useText } from "../../text";
 import { PluginIcon } from "../marketplace/PluginIcon";

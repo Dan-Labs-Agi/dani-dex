@@ -3,7 +3,7 @@ import type {
   BrowserWindowAction,
   BrowserWindowEvent,
   BrowserWindowModel,
-} from "@openbot/contracts/ipc";
+} from "@dani-dex/contracts/ipc";
 import { Effect, Schema } from "effect";
 import { BrowserWindow, screen } from "electron";
 import type { BrowserHost } from "../../backend/browser/browser-host";

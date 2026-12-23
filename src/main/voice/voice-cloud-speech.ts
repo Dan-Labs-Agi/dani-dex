@@ -6,15 +6,15 @@ import {
   type SpeechLanguage,
   VOICE_KEY_PROVIDER_NAMES,
   type XaiSpeechVoice,
-} from "@openbot/contracts/ipc";
-import { type CloudVoiceOptions, DEFAULT_CLOUD_VOICE, gradiumPaddingBonus } from "@openbot/contracts/voice-providers";
-import { sourceText } from "@openbot/i18n/source";
-import { createOpenBotLogger } from "@openbot/logging";
+} from "@dani-dex/contracts/ipc";
+import { type CloudVoiceOptions, DEFAULT_CLOUD_VOICE, gradiumPaddingBonus } from "@dani-dex/contracts/voice-providers";
+import { sourceText } from "@dani-dex/i18n/source";
+import { createDaniDexLogger } from "@dani-dex/logging";
 import { Effect, Option, Schema } from "effect";
 import { readLimitedBody } from "../../backend/lib/limited-body";
 import { VoiceOperationError } from "./voice-model-service";
 
-const logger = createOpenBotLogger("voice-cloud-speech");
+const logger = createDaniDexLogger("voice-cloud-speech");
 
 const SPEECH_TIMEOUT_MS = 60_000;
 const SPEECH_BODY_LIMIT = 16 * 1024 * 1024;

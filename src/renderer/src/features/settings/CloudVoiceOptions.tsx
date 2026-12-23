@@ -2,7 +2,7 @@ import {
   CLOUD_VOICE_CATALOG,
   type CloudVoiceChoice,
   type CloudVoiceProvider,
-} from "@openbot/contracts/voice-providers";
+} from "@dani-dex/contracts/voice-providers";
 import {
   Input,
   Item,
@@ -14,8 +14,8 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@openbot/ui";
-import { useText } from "@openbot/ui/text";
+} from "@dani-dex/ui";
+import { useText } from "@dani-dex/ui/text";
 import { createSignal, Show } from "solid-js";
 import { type GradiumVoiceList, gradiumLocales, gradiumVoicesFor } from "./gradium-voice-lists";
 

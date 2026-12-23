@@ -6,11 +6,11 @@ import {
   isAgentAnswer,
   latestTurnAnswer,
   type SpeechLanguage,
-} from "@openbot/contracts/ipc";
-import { speechLanguageOf } from "@openbot/contracts/speech-language";
-import { speechTextFromMarkdown } from "@openbot/contracts/speech-text";
-import { toast } from "@openbot/ui";
-import { currentText } from "@openbot/ui/text";
+} from "@dani-dex/contracts/ipc";
+import { speechLanguageOf } from "@dani-dex/contracts/speech-language";
+import { speechTextFromMarkdown } from "@dani-dex/contracts/speech-text";
+import { toast } from "@dani-dex/ui";
+import { currentText } from "@dani-dex/ui/text";
 import { desktopAnalytics } from "../../analytics";
 import { followSpeechModel, speechModelFindsLanguage } from "./speech-model";
 import {

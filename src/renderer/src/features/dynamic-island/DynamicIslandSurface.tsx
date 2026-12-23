@@ -3,13 +3,13 @@ import type {
   DynamicIslandAction,
   DynamicIslandPreference,
   DynamicIslandPresentation,
-} from "@openbot/contracts/ipc";
-import { DEFAULT_DYNAMIC_ISLAND_PREFERENCE, IDLE_DYNAMIC_ISLAND_PRESENTATION } from "@openbot/contracts/ipc";
-import { presentationPriority } from "@openbot/team-client/dynamic-island-presentation";
-import type { DynamicIslandNotchSize, DynamicIslandStateChangeReason, DynamicIslandViewState } from "@openbot/ui";
-import { OpenBotDynamicIsland } from "@openbot/ui/features/dynamic-island/OpenBotDynamicIsland";
-import { useText } from "@openbot/ui/text";
-import { errorReference, type UserErrorDetails } from "@openbot/user-errors";
+} from "@dani-dex/contracts/ipc";
+import { DEFAULT_DYNAMIC_ISLAND_PREFERENCE, IDLE_DYNAMIC_ISLAND_PRESENTATION } from "@dani-dex/contracts/ipc";
+import { presentationPriority } from "@dani-dex/team-client/dynamic-island-presentation";
+import type { DynamicIslandNotchSize, DynamicIslandStateChangeReason, DynamicIslandViewState } from "@dani-dex/ui";
+import { DaniDexDynamicIsland } from "@dani-dex/ui/features/dynamic-island/DaniDexDynamicIsland";
+import { useText } from "@dani-dex/ui/text";
+import { errorReference, type UserErrorDetails } from "@dani-dex/user-errors";
 import { createEffect, createSignal, onSettled, Show } from "solid-js";
 import { currentDevicePlatform } from "../../send-shortcut-preference";
 import { windowShape } from "../../window-shape";
@@ -328,7 +328,7 @@ export function DynamicIslandSurface() {
           onPointerDown={(event) => void requestKeyboard(event)}
         >
           <Show when={!tucked()} fallback={<div class="dynamic-island-tuck" aria-hidden="true" />}>
-            <OpenBotDynamicIsland
+            <DaniDexDynamicIsland
               presentation={presentation()}
               state={viewState()}
               displayMode={displayMode}

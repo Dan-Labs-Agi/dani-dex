@@ -16,8 +16,8 @@ import type {
   RespondToPromptInput,
   SendMessageInput,
   TeamMemberSummary,
-} from "@openbot/contracts/ipc";
-import { isDynamicRecord } from "@openbot/contracts/runtime-values";
+} from "@dani-dex/contracts/ipc";
+import { isDynamicRecord } from "@dani-dex/contracts/runtime-values";
 import {
   openWatchReply,
   sealWatchRequest,
@@ -26,21 +26,21 @@ import {
   type WatchRelayRequest,
   watchProofMessage,
   watchSealedDigest,
-} from "@openbot/contracts/signal-protocol/watch-relay";
-import { TEAM_API_ROUTES } from "@openbot/contracts/team-api-routes";
-import { encodeTeamCapabilitiesV10, TEAM_CURRENT_CAPABILITIES } from "@openbot/contracts/team-protocol/current";
+} from "@dani-dex/contracts/signal-protocol/watch-relay";
+import { TEAM_API_ROUTES } from "@dani-dex/contracts/team-api-routes";
+import { encodeTeamCapabilitiesV10, TEAM_CURRENT_CAPABILITIES } from "@dani-dex/contracts/team-protocol/current";
 import {
   TEAM_APP_VERSION_HEADER,
   TEAM_CAPABILITIES_HEADER,
   TEAM_PROTOCOL_VERSION_HEADER,
-} from "@openbot/contracts/team-protocol/v1";
-import { TEAM_ABSENT_CAPABILITIES_HEADER, TEAM_PROTOCOL_V10 } from "@openbot/contracts/team-protocol/v10";
+} from "@dani-dex/contracts/team-protocol/v1";
+import { TEAM_ABSENT_CAPABILITIES_HEADER, TEAM_PROTOCOL_V10 } from "@dani-dex/contracts/team-protocol/v10";
 import {
   decodeWatchRelaySetup,
   WATCH_RELAY_ROUTES,
   WATCH_RELAY_TEAM_CAPABILITY,
-} from "@openbot/contracts/team-protocol/watch-relay-v1";
-import type { WatchCommand, WatchResult, WatchSnapshot } from "@openbot/contracts/watch-protocol";
+} from "@dani-dex/contracts/team-protocol/watch-relay-v1";
+import type { WatchCommand, WatchResult, WatchSnapshot } from "@dani-dex/contracts/watch-protocol";
 import { plugin } from "bun";
 import { Effect } from "effect";
 import { exportJWK, generateKeyPair, SignJWT } from "jose";
@@ -49,15 +49,15 @@ import type { ApprovalResponder, PromptResponder } from "../../../src/backend/ag
 import type { AgentBrowserHost } from "../../../src/backend/agent/turns/turn-lifecycle";
 import { ChannelImages } from "../../../src/backend/channels/channel-images";
 import { ChannelService } from "../../../src/backend/channels/channel-service";
+import { DaniDexDatabase } from "../../../src/backend/dani-dex-database";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
-import { OpenBotDatabase } from "../../../src/backend/openbot-database";
 import { AgentStore } from "../../../src/backend/stores/agent-store";
 import { MailboxStore } from "../../../src/backend/stores/mailbox-store";
 import { SidebarLayoutStore } from "../../../src/backend/stores/sidebar-layout-store";
 import { SidebarPinStore } from "../../../src/main/appearance/sidebar-pin-store";
 import type { TeamApiBrowser } from "../../../src/main/team-api/dependencies";
 
-const OUT = resolve(import.meta.dirname, "../../../.openbot-build/watch-relay-host-e2e");
+const OUT = resolve(import.meta.dirname, "../../../.dani-build/watch-relay-host-e2e");
 const APP_VERSION = "0.0.0-e2e";
 const STEP_DEADLINE_MS = 30_000;
 const AUTH_URL = "https://auth.watch-e2e.invalid";
@@ -210,7 +210,7 @@ const teamBrowser: TeamApiBrowser = {
   answerViewDialog: unused,
 };
 
-const database = new OpenBotDatabase(userData);
+const database = new DaniDexDatabase(userData);
 const agentStore = new AgentStore(userData, join(root, "home"), database);
 const mailbox = new MailboxStore(userData, agentStore.sharedRoot, agentStore.database);
 const sidebar = new SidebarLayoutStore(join(userData, "sidebar-layout.json"));

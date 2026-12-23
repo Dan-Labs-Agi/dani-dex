@@ -5,9 +5,9 @@ import type {
   CustomAgentSummary,
   CustomAgentUsage,
   SaveCustomAgentInput,
-} from "@openbot/contracts/ipc";
-import { isNewCustomAgentId } from "@openbot/contracts/ipc";
-import { sourceText } from "@openbot/i18n/source";
+} from "@dani-dex/contracts/ipc";
+import { isNewCustomAgentId } from "@dani-dex/contracts/ipc";
+import { sourceText } from "@dani-dex/i18n/source";
 import { Effect, Semaphore } from "effect";
 import { AgentLifecycleFailed, type AgentService } from "../../backend/agent/agent-service";
 import { agentLaunchPath } from "../../backend/process/cli";

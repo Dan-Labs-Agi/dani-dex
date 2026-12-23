@@ -59,11 +59,11 @@ continue without the user.
 
 Before you write UI, list the parts that already exist:
 
-- Primitives from `@openbot/ui` (`packages/ui/src/`).
-- Feature components from `@openbot/ui/features/<domain>/...`.
+- Primitives from `@dani-dex/ui` (`packages/ui/src/`).
+- Feature components from `@dani-dex/ui/features/<domain>/...`.
 - For public web: existing site components and classes in
   `apps/auth-api/src/components/` and `apps/auth-api/src/styles.css`. Import
-  only explicit `@openbot/ui/...` subpaths there. The `@openbot/ui` barrel
+  only explicit `@dani-dex/ui/...` subpaths there. The `@dani-dex/ui` barrel
   fails the Worker typecheck.
 - Data that already exists, such as plans, prices, and limits in
   `packages/contracts`. Use the real values, not invented ones.
@@ -215,7 +215,7 @@ Run these checks one at a time:
    The story ID is the title and the export name in kebab case, for example
    `prototypes-pricing-page--plan-cards`.
 5. Take a screenshot of each variant with the Playwright or Chrome DevTools
-   tools. Save them in `.openbot-build/prototypes/<feature>/`
+   tools. Save them in `.dani-build/prototypes/<feature>/`
    (git ignores this directory), for example `a-plan-cards.png`. Use a
    desktop width (1440 px). For public web only, also use a phone width (390 px).
    Desktop and web client UI get no phone-width screenshot.

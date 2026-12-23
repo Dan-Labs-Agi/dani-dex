@@ -1,10 +1,10 @@
 import { PRIVACY_POLICY_META, PRIVACY_POLICY_ROUTE } from "./privacy-policy";
-import { OPENBOT_LEGAL_SOCIAL_IMAGE, OPENBOT_X_HANDLE, pageSocialImageMeta } from "./site-metadata";
+import { DANI_DEX_LEGAL_SOCIAL_IMAGE, DANI_DEX_X_HANDLE, pageSocialImageMeta } from "./site-metadata";
 
 export function privacyPolicyHead(siteUrl: string) {
   const url = new URL(PRIVACY_POLICY_ROUTE, siteUrl).toString();
   const { title, description } = PRIVACY_POLICY_META;
-  const image = pageSocialImageMeta(OPENBOT_LEGAL_SOCIAL_IMAGE, siteUrl);
+  const image = pageSocialImageMeta(DANI_DEX_LEGAL_SOCIAL_IMAGE, siteUrl);
   return {
     meta: [
       { title },
@@ -17,7 +17,7 @@ export function privacyPolicyHead(siteUrl: string) {
       { property: "og:description", content: description },
       ...image.openGraph,
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:site", content: OPENBOT_X_HANDLE },
+      { name: "twitter:site", content: DANI_DEX_X_HANDLE },
       { name: "twitter:title", content: title },
       { name: "twitter:description", content: description },
       ...image.twitter,

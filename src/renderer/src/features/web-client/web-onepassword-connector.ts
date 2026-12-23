@@ -1,6 +1,6 @@
-import { runTeamEffect } from "@openbot/team-client";
-import { onePasswordConnectorRequest } from "@openbot/team-client/team-admin-requests";
-import type { TeamApiRequest } from "@openbot/team-client/team-api-requests";
+import { runTeamEffect } from "@dani-dex/team-client";
+import { onePasswordConnectorRequest } from "@dani-dex/team-client/team-admin-requests";
+import type { TeamApiRequest } from "@dani-dex/team-client/team-api-requests";
 import { Effect } from "effect";
 import {
   type OnePasswordConnectorPort,

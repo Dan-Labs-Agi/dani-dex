@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { sourceText } from "@openbot/i18n/source";
+import { sourceText } from "@dani-dex/i18n/source";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
 import type { AgentCliInfo } from "../../../src/backend/process/cli";
 import type { AgentClient } from "../../../src/backend/providers/agent-client";
@@ -16,7 +16,7 @@ import {
   type TurnResult,
 } from "../../provider-fakes/host";
 
-const OUT = resolve(import.meta.dirname, "../../../.openbot-build/antigravity-expired-token-e2e");
+const OUT = resolve(import.meta.dirname, "../../../.dani-build/antigravity-expired-token-e2e");
 const FAIL_LIMIT_MS = 20_000;
 
 interface LogEntry {
@@ -34,7 +34,7 @@ interface Report {
   error?: string;
 }
 
-const root = await mkdtemp(join(tmpdir(), "openbot-antigravity-expired-token-e2e-"));
+const root = await mkdtemp(join(tmpdir(), "dani-dex-antigravity-expired-token-e2e-"));
 const report: Report = { passed: false };
 const clients: AgentClient[] = [];
 process.env.GEMINI_HOME = join(root, "gemini");

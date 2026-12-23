@@ -23,7 +23,7 @@ export function stopFullDuplex(): void {
 /** Opens the microphone and runs the full-duplex loop until stopFullDuplex is called. */
 export async function startFullDuplex(onState?: (state: string) => void): Promise<void> {
   if (running) return;
-  const voice = window.openbot.voice;
+  const voice = window.daniDex.voice;
   const stream = await navigator.mediaDevices.getUserMedia({
     audio: { echoCancellation: true, noiseSuppression: true },
     video: false,

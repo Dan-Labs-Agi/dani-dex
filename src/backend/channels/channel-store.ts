@@ -19,10 +19,11 @@ import {
   SETTING_LINK_ITEM_TYPE_PREFIX,
   SIGNED_OUT_CHANNEL_MEMBER_ID,
   withBrowserMember,
-} from "@openbot/contracts/ipc";
-import { markdownPreviewText } from "@openbot/contracts/markdown-preview-text";
-import { type DynamicRecord, isDynamicRecord, isString } from "@openbot/contracts/runtime-values";
-import { sourceText } from "@openbot/i18n/source";
+} from "@dani-dex/contracts/ipc";
+import { markdownPreviewText } from "@dani-dex/contracts/markdown-preview-text";
+import { type DynamicRecord, isDynamicRecord, isString } from "@dani-dex/contracts/runtime-values";
+import { sourceText } from "@dani-dex/i18n/source";
+import type { DaniDexDatabase } from "../dani-dex-database";
 import { deleteAggregateHistory, deleteReceiptsOf, deleteThreadAttachments } from "../database/database-core";
 import {
   databaseRow,
@@ -34,7 +35,6 @@ import {
 import { currentConversationMessage } from "../database/legacy-conversation-message";
 import { withTransaction } from "../database/sqlite-transaction";
 import { cachedStatement } from "../database/statement-cache";
-import type { OpenBotDatabase } from "../openbot-database";
 import { revokeRoutineWebhooks } from "../routines/webhook-route-store";
 import { changesModelContent } from "./channel-history";
 
@@ -222,7 +222,7 @@ export class ChannelStore {
   #memberFolders: { connection: DatabaseSync; folders: ReadonlyMap<string, readonly string[]> } | null = null;
 
   constructor(
-    readonly database: OpenBotDatabase,
+    readonly database: DaniDexDatabase,
     private readonly memberFoldersChanged: (agentIds: readonly string[]) => void = () => {},
   ) {}
 

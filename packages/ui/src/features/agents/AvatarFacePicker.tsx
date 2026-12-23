@@ -1,6 +1,6 @@
-import { type AvatarColor, type AvatarHue, isChiefOnlyAvatarHue } from "@openbot/contracts/ipc";
-import { Button } from "@openbot/ui";
-import { AVATAR_COLOR_CHOICES, type AvatarColorChoice } from "@openbot/ui/bloub-avatar";
+import { type AvatarColor, type AvatarHue, isChiefOnlyAvatarHue } from "@dani-dex/contracts/ipc";
+import { Button } from "@dani-dex/ui";
+import { AVATAR_COLOR_CHOICES, type AvatarColorChoice } from "@dani-dex/ui/bloub-avatar";
 import { For } from "solid-js";
 import { useText } from "../../text";
 import { AgentAvatar } from "./AgentAvatar";

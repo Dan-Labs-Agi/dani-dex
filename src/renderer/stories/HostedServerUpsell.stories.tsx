@@ -1,6 +1,6 @@
-import { HostedServerUpsellDialog } from "@openbot/ui/features/servers/HostedServerUpsellDialog";
-import { HostedServerUpsellNotice } from "@openbot/ui/features/servers/HostedServerUpsellNotice";
-import { ServerConnectionNotice } from "@openbot/ui/features/servers/ServerConnectionNotice";
+import { HostedServerUpsellDialog } from "@dani-dex/ui/features/servers/HostedServerUpsellDialog";
+import { HostedServerUpsellNotice } from "@dani-dex/ui/features/servers/HostedServerUpsellNotice";
+import { ServerConnectionNotice } from "@dani-dex/ui/features/servers/ServerConnectionNotice";
 import { fn } from "storybook/test";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 

@@ -243,7 +243,7 @@ To check the desktop send paths, start the dev app with
 `bun run test:analytics-redaction -- --allow-mutations`. The app sends its analytics and failure
 reports to that local capture server instead of OpenPanel. The script seeds a secret marker into an
 agent, an MCP server, a routine and browser addresses, and checks that no captured request holds it.
-It writes `.openbot-build/analytics-redaction-e2e/report.json`. A packaged build ignores the setting,
+It writes `.dani-build/analytics-redaction-e2e/report.json`. A packaged build ignores the setting,
 and only a loopback `http:` origin is accepted.
 
 ## Required dashboards

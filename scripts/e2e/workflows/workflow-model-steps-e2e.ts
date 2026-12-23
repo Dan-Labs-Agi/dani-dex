@@ -2,20 +2,20 @@ import assert from "node:assert/strict";
 import { chmod, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { type AgentModelOption, analyticsRange, isAgentModel, WORKFLOWS_USAGE_ID } from "@openbot/contracts/ipc";
-import { sourceText } from "@openbot/i18n/source";
+import { type AgentModelOption, analyticsRange, isAgentModel, WORKFLOWS_USAGE_ID } from "@dani-dex/contracts/ipc";
+import { sourceText } from "@dani-dex/i18n/source";
 import { Effect } from "effect";
 import { ProfileClients } from "../../../src/backend/agent/profiles/profile-clients";
 import { WarmGenerations } from "../../../src/backend/agent/turns/warm-generations";
 import { workflowUsageObserver } from "../../../src/backend/agent/usage/usage-collection";
 import { workflowGenerationError } from "../../../src/backend/agent/workflow-generation-error";
+import { DaniDexDatabase } from "../../../src/backend/dani-dex-database";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
-import { OpenBotDatabase } from "../../../src/backend/openbot-database";
 import type { AgentCliInfo } from "../../../src/backend/process/cli";
 import type { AgentClient } from "../../../src/backend/providers/agent-client";
 import { NO_PROVIDER_CREDENTIALS, requireProviderDriver } from "../../../src/backend/providers/provider-drivers";
 
-const OUT = resolve(import.meta.dirname, "../../../.openbot-build/workflow-model-steps-e2e");
+const OUT = resolve(import.meta.dirname, "../../../.dani-build/workflow-model-steps-e2e");
 
 const FAKE_AGY = `#!/usr/bin/env node
 const fs = require("node:fs");
@@ -102,11 +102,11 @@ const check = (name: string, ok: boolean, detail?: unknown) => {
   report.checks.push(name);
 };
 
-const root = await mkdtemp(join(tmpdir(), "openbot-workflow-model-steps-e2e-"));
+const root = await mkdtemp(join(tmpdir(), "dani-dex-workflow-model-steps-e2e-"));
 const log = join(root, "agy.jsonl");
 process.env.FAKE_AGY_LOG = log;
 process.env.GEMINI_HOME = join(root, "gemini");
-const database = new OpenBotDatabase(join(root, "profile"));
+const database = new DaniDexDatabase(join(root, "profile"));
 const clients: AgentClient[] = [];
 
 async function readLog(): Promise<LogEntry[]> {

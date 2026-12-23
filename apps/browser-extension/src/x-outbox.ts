@@ -1,5 +1,5 @@
-import { decodeXReplyPayload, type XReplyPayload } from "@openbot/contracts/browser-extension-x";
-import { isDynamicRecord, isString } from "@openbot/contracts/runtime-values";
+import { decodeXReplyPayload, type XReplyPayload } from "@dani-dex/contracts/browser-extension-x";
+import { isDynamicRecord, isString } from "@dani-dex/contracts/runtime-values";
 
 export const OUTBOX_KEY = "openbot.x-outbox.v1";
 const OUTBOX_LIFE_MS = 7 * 24 * 60 * 60 * 1_000;

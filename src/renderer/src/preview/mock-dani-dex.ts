@@ -1,6 +1,6 @@
-import { AGENT_MEMORY_CONTEXT_BUDGET_BYTES, essentialMemoryBytes } from "@openbot/contracts/agent-memory-context";
-import { feedbackSentIssue, feedbackWithdrawnItemType } from "@openbot/contracts/feedback";
-import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
+import { AGENT_MEMORY_CONTEXT_BUDGET_BYTES, essentialMemoryBytes } from "@dani-dex/contracts/agent-memory-context";
+import { feedbackSentIssue, feedbackWithdrawnItemType } from "@dani-dex/contracts/feedback";
+import { INPUT_LIMITS } from "@dani-dex/contracts/input-limits";
 import type {
   AcpRegistryEntry,
   AgentProviderRef,
@@ -11,7 +11,7 @@ import type {
   McpSignInApp,
   McpSignInAppState,
   ServerNotificationLevel,
-} from "@openbot/contracts/ipc";
+} from "@dani-dex/contracts/ipc";
 import {
   type AccountUsage,
   AGENT_DEFAULT_KEYS,
@@ -87,6 +87,7 @@ import {
   type CustomProviderSummary,
   channelFolderCoverage,
   createMcpServerId,
+  type DaniDexDesktopApi,
   DEFAULT_AGENT_ACCESS,
   DEFAULT_AGENT_DEFAULTS,
   DEFAULT_AGENT_MEMORY_LIMIT,
@@ -151,7 +152,6 @@ import {
   type MessagePinner,
   nextBrowserProfileHue,
   normalizeMcpConfig,
-  type OpenBotDesktopApi,
   type PinnedMessage,
   type PinnedMessagesSnapshot,
   PLAN_CONTINUATION_ITEM_TYPE,
@@ -199,10 +199,10 @@ import {
   type UpdatePreference,
   type UpdateQueuedMessageInput,
   type UpdateStatus,
-} from "@openbot/contracts/ipc";
-import type { TeamBlueprint } from "@openbot/contracts/team-blueprint";
-import { ACTIVE_QUEUE_STATUSES } from "@openbot/contracts/team-protocol/agent-active-queues-v1";
-import { sourceText } from "@openbot/i18n/source";
+} from "@dani-dex/contracts/ipc";
+import type { TeamBlueprint } from "@dani-dex/contracts/team-blueprint";
+import { ACTIVE_QUEUE_STATUSES } from "@dani-dex/contracts/team-protocol/agent-active-queues-v1";
+import { sourceText } from "@dani-dex/i18n/source";
 import moneyHungryDog from "../../../../marketplace/team-blueprints/money-hungry-dog.json";
 import {
   AGENT_IMPORT_PREVIEW,
@@ -278,7 +278,7 @@ import { createMockVault } from "./mock-vault";
 import { createMockVoice, type MockVoiceOptions } from "./mock-voice";
 import { type MockWorkflowSeed, mockWorkflows } from "./mock-workflows";
 
-export interface MockOpenBotOptions
+export interface MockDaniDexOptions
   extends MockProviderRuntimeOptions,
     MockVoiceOptions,
     MockAuthOptions,
@@ -378,8 +378,8 @@ function mockCustomProviderModels(provider: CustomProviderSummary): ClientAgentM
   });
 }
 
-export interface MockOpenBotControls {
-  api: OpenBotDesktopApi;
+export interface MockDaniDexControls {
+  api: DaniDexDesktopApi;
   emitAgentEvent: (event: AgentEvent) => void;
   onLatestConversationOpened: (listener: (agentId: string) => void) => () => void;
   onLatestDirectConversationOpened: (listener: (memberId: string) => void) => () => void;
@@ -447,7 +447,7 @@ export const mockTeamBlueprint: TeamBlueprint = {
   agents: moneyHungryDog.agents.map((agent) => ({ ...agent, access: "workspace" })),
 };
 
-export function createMockOpenBot(options: MockOpenBotOptions = {}): MockOpenBotControls {
+export function createMockDaniDex(options: MockDaniDexOptions = {}): MockDaniDexControls {
   const appInfo = clone(options.appInfo ?? STORY_APP_INFO);
   let setupState = clone<AppSetupState>(
     options.setupState ?? { completed: true, preferredProvider: "codex", preferredModel: null },
@@ -1316,7 +1316,7 @@ export function createMockOpenBot(options: MockOpenBotOptions = {}): MockOpenBot
     }
   }
 
-  const api: OpenBotDesktopApi = {
+  const api: DaniDexDesktopApi = {
     getAppInfo: async () => clone(appInfo),
     getSetupState: async () => clone(setupState),
     saveSetup: async ({ preferredProvider, preferredModel }) => {
@@ -4010,7 +4010,7 @@ export function createMockOpenBot(options: MockOpenBotOptions = {}): MockOpenBot
         }),
       export: async () => ({
         saved: true,
-        fileName: `openbot-transfer-${new Date().toISOString().slice(0, 10)}.zip`,
+        fileName: `dani-dex-transfer-${new Date().toISOString().slice(0, 10)}.zip`,
         warnings: [],
       }),
       showExport: async () => undefined,

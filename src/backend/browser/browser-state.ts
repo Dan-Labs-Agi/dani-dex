@@ -1,8 +1,8 @@
 import { createHash } from "node:crypto";
-import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
-import { type BrowserBounds, type BrowserEnvironment, isBrowserProfileId } from "@openbot/contracts/ipc";
-import { type DynamicRecord, isBoolean, isNumber, isString } from "@openbot/contracts/runtime-values";
-import { legacyAgentId } from "@openbot/contracts/validation";
+import { INPUT_LIMITS } from "@dani-dex/contracts/input-limits";
+import { type BrowserBounds, type BrowserEnvironment, isBrowserProfileId } from "@dani-dex/contracts/ipc";
+import { type DynamicRecord, isBoolean, isNumber, isString } from "@dani-dex/contracts/runtime-values";
+import { legacyAgentId } from "@dani-dex/contracts/validation";
 import { Effect } from "effect";
 import { isRecord } from "../protocol";
 import { readVersionedJsonFile, type VersionedJsonFormat } from "../stores/versioned-json-store";

@@ -3,8 +3,8 @@ import {
   type AgentContextCategory,
   type AgentContextCompactionReason,
   type AgentContextState,
-} from "@openbot/contracts/ipc";
-import type { AppTextKey } from "@openbot/i18n";
+} from "@dani-dex/contracts/ipc";
+import type { AppTextKey } from "@dani-dex/i18n";
 import {
   Button,
   CircleCheck,
@@ -17,8 +17,8 @@ import {
   RadialProgress,
   type RadialProgressTone,
   TriangleAlert,
-} from "@openbot/ui";
-import { ContentExitMotion } from "@openbot/ui/menu-motion";
+} from "@dani-dex/ui";
+import { ContentExitMotion } from "@dani-dex/ui/menu-motion";
 import { createEffect, createSignal, For, Match, Show, Switch } from "solid-js";
 import type { AgentProfile } from "../../data";
 import { useText } from "../../text";

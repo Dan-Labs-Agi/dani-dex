@@ -1,8 +1,8 @@
 import { spawnSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { createHostGrantKeyPair } from "@openbot/contracts/host-grant";
-import { isDynamicRecord } from "@openbot/contracts/runtime-values";
+import { createHostGrantKeyPair } from "@dani-dex/contracts/host-grant";
+import { isDynamicRecord } from "@dani-dex/contracts/runtime-values";
 import {
   openWatchRequest,
   sealWatchReply,
@@ -10,11 +10,11 @@ import {
   watchProofMessage,
   watchSealedDigest,
   watchTicketProofMessage,
-} from "@openbot/contracts/signal-protocol/watch-relay";
-import type { WatchCommand } from "@openbot/contracts/watch-protocol";
+} from "@dani-dex/contracts/signal-protocol/watch-relay";
+import type { WatchCommand } from "@dani-dex/contracts/watch-protocol";
 
 const ROOT = resolve(import.meta.dirname, "../../..");
-const OUT = join(ROOT, ".openbot-build", "watch-crypto-interop-e2e");
+const OUT = join(ROOT, ".dani-build", "watch-crypto-interop-e2e");
 const BINARY = join(OUT, "watch-crypto-interop");
 const SOURCES = [
   join(ROOT, "apps/mobile/targets/watch/WatchCrypto.swift"),

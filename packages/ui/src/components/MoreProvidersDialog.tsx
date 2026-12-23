@@ -1,6 +1,6 @@
-import { ProviderLogo } from "@openbot/brand";
-import type { AgentProviderId } from "@openbot/contracts/ipc";
-import { Button, Dialog, IconButton, Input, SlidersHorizontal, X } from "@openbot/ui";
+import { ProviderLogo } from "@dani-dex/brand";
+import type { AgentProviderId } from "@dani-dex/contracts/ipc";
+import { Button, Dialog, IconButton, Input, SlidersHorizontal, X } from "@dani-dex/ui";
 import { createSignal, For, Show } from "solid-js";
 import { useText } from "../text";
 

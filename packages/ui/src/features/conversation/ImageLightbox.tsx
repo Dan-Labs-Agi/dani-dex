@@ -1,8 +1,8 @@
-import { knownImageSize } from "@openbot/contracts/image-size";
-import type { AttachmentSummary } from "@openbot/contracts/ipc";
-import { ATTACHMENT_PREVIEW_EDGE } from "@openbot/contracts/team-protocol/attachment-preview-v1";
-import { Button, ChevronLeft, ChevronRight, Dialog, Spinner, toast, X } from "@openbot/ui";
-import { prefersReducedMotion } from "@openbot/ui/utils";
+import { knownImageSize } from "@dani-dex/contracts/image-size";
+import type { AttachmentSummary } from "@dani-dex/contracts/ipc";
+import { ATTACHMENT_PREVIEW_EDGE } from "@dani-dex/contracts/team-protocol/attachment-preview-v1";
+import { Button, ChevronLeft, ChevronRight, Dialog, Spinner, toast, X } from "@dani-dex/ui";
+import { prefersReducedMotion } from "@dani-dex/ui/utils";
 import {
   createEffect,
   createMemo,

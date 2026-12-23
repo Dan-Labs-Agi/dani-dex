@@ -1,5 +1,5 @@
-import { Button, Heading, Text, UsersRound } from "@openbot/ui";
-import { useText } from "@openbot/ui/text";
+import { Button, Heading, Text, UsersRound } from "@dani-dex/ui";
+import { useText } from "@dani-dex/ui/text";
 import { For, Match, Switch } from "solid-js";
 import type { BrowseLists } from "./MarketplaceBrowse";
 import { MarketplaceSearch } from "./MarketplaceSkills";

@@ -1,21 +1,21 @@
-import type { MessagingPlatform } from "@openbot/contracts/ipc";
+import type { MessagingPlatform } from "@dani-dex/contracts/ipc";
 import {
   INGRESS_TICKET_ROUTES,
   type IngressRouteResult,
   type IngressRouteTicket,
   type IngressTicketRoute,
   type IngressTickets,
-} from "@openbot/contracts/remote-control-plane";
-import { isDynamicRecord, isNumber, isString } from "@openbot/contracts/runtime-values";
-import { decodeSignalServerMessage } from "@openbot/contracts/signal-protocol/decode";
-import { type DiscordApiRequest, decodeDiscordApiError } from "@openbot/contracts/signal-protocol/discord-api";
-import { DISCORD_API_PATH } from "@openbot/contracts/signal-protocol/discord-route";
-import type { GitHubDeliveryStatus } from "@openbot/contracts/signal-protocol/github-route";
+} from "@dani-dex/contracts/remote-control-plane";
+import { isDynamicRecord, isNumber, isString } from "@dani-dex/contracts/runtime-values";
+import { decodeSignalServerMessage } from "@dani-dex/contracts/signal-protocol/decode";
+import { type DiscordApiRequest, decodeDiscordApiError } from "@dani-dex/contracts/signal-protocol/discord-api";
+import { DISCORD_API_PATH } from "@dani-dex/contracts/signal-protocol/discord-route";
+import type { GitHubDeliveryStatus } from "@dani-dex/contracts/signal-protocol/github-route";
 import {
   INGRESS_QUEUE_CAPABILITY,
   openQueuedDelivery,
   type QueuedSignalMessage,
-} from "@openbot/contracts/signal-protocol/ingress-queue";
+} from "@dani-dex/contracts/signal-protocol/ingress-queue";
 import {
   INGRESS_ROUTES_CAPABILITY,
   SIGNAL_PROTOCOL_VERSION,
@@ -23,19 +23,19 @@ import {
   type SignalServerMessage,
   SLACK_DELIVERY_RESPONSE_BYTES_LIMIT,
   type WebhookDeliveryStatus,
-} from "@openbot/contracts/signal-protocol/messages";
+} from "@dani-dex/contracts/signal-protocol/messages";
 import {
   TELEGRAM_CAPABILITY,
   type TelegramCallMethod,
   type TelegramCallParams,
   type TelegramCallResult,
-} from "@openbot/contracts/signal-protocol/telegram-route";
-import type { WatchRelayHostStatus } from "@openbot/contracts/signal-protocol/watch-relay";
+} from "@dani-dex/contracts/signal-protocol/telegram-route";
+import type { WatchRelayHostStatus } from "@dani-dex/contracts/signal-protocol/watch-relay";
 import {
   STANDARD_WEBHOOKS_FORMAT,
   type WebhookSignatureFormat,
-} from "@openbot/contracts/signal-protocol/webhook-route";
-import { createOpenBotLogger, toLogValue } from "@openbot/logging";
+} from "@dani-dex/contracts/signal-protocol/webhook-route";
+import { createDaniDexLogger, toLogValue } from "@dani-dex/logging";
 import { Context, Deferred, Effect, Exit, Layer, ManagedRuntime, Option, Result, Scope, Semaphore } from "effect";
 import { HttpsProxyAgent } from "https-proxy-agent";
 import { decodeJwt } from "jose";
@@ -57,7 +57,7 @@ import type { IngressQueueKey } from "../ingress-queue-key";
 import { downloadTelegramFile, signalHttpOrigin, uploadTelegramFile } from "../integrations/telegram-files";
 import { RemoteWorkflowError, remoteDecode } from "../remote-service-effects";
 
-const logger = createOpenBotLogger("signal-ingress");
+const logger = createDaniDexLogger("signal-ingress");
 
 const CERTIFICATE_ERROR_CODES: ReadonlySet<string> = new Set([
   "CERT_CHAIN_TOO_LONG",
@@ -190,7 +190,7 @@ class SignalIngressAccount extends Context.Service<
       routes: readonly IngressTicketRoute[],
     ): Effect.Effect<IngressTickets | "unsupported", RemoteWorkflowError>;
   }
->()("openbot/main/SignalIngressAccount") {
+>()("dani-dex/main/SignalIngressAccount") {
   static layer(options: SignalIngressOptions) {
     return Layer.succeed(
       SignalIngressAccount,

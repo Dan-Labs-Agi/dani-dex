@@ -1,5 +1,5 @@
-import type { AppTranslate } from "@openbot/i18n";
-import { Button, CornerDownLeft, X } from "@openbot/ui";
+import type { AppTranslate } from "@dani-dex/i18n";
+import { Button, CornerDownLeft, X } from "@dani-dex/ui";
 import { Show } from "solid-js";
 import { useText } from "../../text";
 import { prefersReducedMotion } from "../../utils";

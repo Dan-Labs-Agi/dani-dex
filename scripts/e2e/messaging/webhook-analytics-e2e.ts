@@ -4,15 +4,15 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { AGENT_PROVIDERS } from "@openbot/contracts/ipc";
-import { WEBHOOK_DELIVERY_BODY_BYTES_LIMIT } from "@openbot/contracts/signal-protocol/messages";
-import { WEBHOOK_ROUTES_LIMIT } from "@openbot/contracts/signal-protocol/webhook-route";
+import { AGENT_PROVIDERS } from "@dani-dex/contracts/ipc";
+import { WEBHOOK_DELIVERY_BODY_BYTES_LIMIT } from "@dani-dex/contracts/signal-protocol/messages";
+import { WEBHOOK_ROUTES_LIMIT } from "@dani-dex/contracts/signal-protocol/webhook-route";
 import { Effect } from "effect";
 import type { AgentBrowserHost } from "../../../src/backend/agent/turns/turn-lifecycle";
 import type { HostOpenPanelClient } from "../../../src/main/analytics";
 
-const OUT = resolve(import.meta.dirname, "../../../.openbot-build/webhook-analytics-e2e");
-const root = await mkdtemp(join(tmpdir(), "openbot-webhook-analytics-"));
+const OUT = resolve(import.meta.dirname, "../../../.dani-build/webhook-analytics-e2e");
+const root = await mkdtemp(join(tmpdir(), "dani-dex-webhook-analytics-"));
 const userData = join(root, "user-data");
 const home = join(root, "home");
 const fakeCodex = join(root, "codex");
@@ -26,7 +26,7 @@ const { AgentService } = await import("../../../src/backend/agent/agent-service"
 const { AgentStore } = await import("../../../src/backend/stores/agent-store");
 const { runCauseEffect } = await import("../../../src/backend/effect-boundary");
 const { MailboxStore } = await import("../../../src/backend/stores/mailbox-store");
-const { OpenBotDatabase } = await import("../../../src/backend/openbot-database");
+const { DaniDexDatabase } = await import("../../../src/backend/dani-dex-database");
 const { HostAnalytics } = await import("../../../src/main/analytics");
 const { agentWebhookRoutineWriter, HostEventsService } = await import("../../../src/main/hosting/host-events-service");
 const { webhookFailureCode } = await import("../../../src/renderer/src/webhook-failure-code");
@@ -180,7 +180,7 @@ const DELIVERY_KEYS = new Set([
 ]);
 
 await writeFile(fakeCodex, FAKE_CODEX, { mode: 0o755 });
-const database = new OpenBotDatabase(userData);
+const database = new DaniDexDatabase(userData);
 const store = new AgentStore(userData, home, database);
 const mailbox = new MailboxStore(userData, store.sharedRoot, store.database);
 let principal: string | null = "account-1";

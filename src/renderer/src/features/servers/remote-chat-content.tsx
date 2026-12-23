@@ -1,4 +1,4 @@
-import type { HostRemoteChatContent, RemoteChatContentChange } from "@openbot/contracts/ipc";
+import type { HostRemoteChatContent, RemoteChatContentChange } from "@dani-dex/contracts/ipc";
 import { createContext, createSignal, type ParentProps, useContext } from "solid-js";
 
 interface RemoteChatContentCalls {

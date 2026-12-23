@@ -1,7 +1,7 @@
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
-import { isDynamicRecord, isNumber, isString } from "@openbot/contracts/runtime-values";
-import type { Logger } from "@openbot/logging";
+import { isDynamicRecord, isNumber, isString } from "@dani-dex/contracts/runtime-values";
+import type { Logger } from "@dani-dex/logging";
 import { type Browser, chromium, type Page } from "playwright-core";
 import { PROCESS_TABLE_PS_ARGS, parseProcessTable } from "./cpu-sampling";
 import { describeTarget, findMainPages } from "./page-url";
@@ -151,7 +151,7 @@ export interface RendererCandidate {
   evaluate: (probe: string) => Promise<unknown>;
 }
 
-const BRIDGE_PROBE = "typeof window.openbot";
+const BRIDGE_PROBE = "typeof window.daniDex";
 
 export async function findRendererPages<T extends RendererCandidate>(
   pages: T[],

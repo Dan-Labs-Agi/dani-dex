@@ -1,4 +1,4 @@
-import { type AgentModelId, type AgentProviderId, defaultProviderModel, isAgentModel } from "@openbot/contracts/ipc";
+import { type AgentModelId, type AgentProviderId, defaultProviderModel, isAgentModel } from "@dani-dex/contracts/ipc";
 
 /** The endpoint inside a model id: "custom:<endpoint>:<model>", or "<endpoint>/<model>" from a harness that uses that form. */
 export function endpointOfAgentModel(model: string | null | undefined): string | null {

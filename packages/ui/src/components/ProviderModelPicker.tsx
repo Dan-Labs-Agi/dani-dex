@@ -1,4 +1,4 @@
-import { endpointBrand, endpointMonogram, ProviderLogo } from "@openbot/brand";
+import { endpointBrand, endpointMonogram, ProviderLogo } from "@dani-dex/brand";
 import type {
   AccountUsage,
   AccountUsageWindow,
@@ -11,15 +11,15 @@ import type {
   CustomProviderSummary,
   ForeignProviderId,
   ProviderRuntimeStatus,
-} from "@openbot/contracts/ipc";
+} from "@dani-dex/contracts/ipc";
 import {
   DEFAULT_PROVIDER_ACCOUNT_ID,
   isCustomProviderHarness,
   isReasoningEffort,
   providerDisplayName,
-} from "@openbot/contracts/ipc";
-import type { AppTextKey, AppTranslate } from "@openbot/i18n";
-import { planLimitWindowKind, spentUsageWindow, usageTone } from "@openbot/team-client/plan-limits";
+} from "@dani-dex/contracts/ipc";
+import type { AppTextKey, AppTranslate } from "@dani-dex/i18n";
+import { planLimitWindowKind, spentUsageWindow, usageTone } from "@dani-dex/team-client/plan-limits";
 import {
   Badge,
   Button,
@@ -41,9 +41,9 @@ import {
   Text,
   Tooltip,
   Zap,
-} from "@openbot/ui";
-import { ContentExitMotion } from "@openbot/ui/menu-motion";
-import { cx } from "@openbot/ui/utils";
+} from "@dani-dex/ui";
+import { ContentExitMotion } from "@dani-dex/ui/menu-motion";
+import { cx } from "@dani-dex/ui/utils";
 import type { JSX } from "@solidjs/web";
 import { createEffect, createMemo, createSignal, For, onSettled, Show, untrack } from "solid-js";
 import { formatUsageReset, usageWindowLabel } from "../features/account/account-usage-view";

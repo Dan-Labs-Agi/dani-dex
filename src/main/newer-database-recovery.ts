@@ -1,9 +1,9 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
-import type { UpdateStatus } from "@openbot/contracts/ipc";
-import { isNewerRelease, isValidSemver } from "@openbot/contracts/release-version";
-import type { AppTranslate } from "@openbot/i18n";
-import { createOpenBotLogger, toLogValue } from "@openbot/logging";
+import type { UpdateStatus } from "@dani-dex/contracts/ipc";
+import { isNewerRelease, isValidSemver } from "@dani-dex/contracts/release-version";
+import type { AppTranslate } from "@dani-dex/i18n";
+import { createDaniDexLogger, toLogValue } from "@dani-dex/logging";
 import { Effect } from "effect";
 import { app, type BrowserWindow, dialog, shell } from "electron";
 import { runCauseEffect } from "../backend/effect-boundary";
@@ -18,12 +18,12 @@ import {
   UPDATE_INSTALL_TIMEOUT_MS,
   UpdateService,
 } from "./updates/update-service";
-import { listSiblingOpenBotInstances } from "./updates/update-sibling-instances";
+import { listSiblingDaniDexInstances } from "./updates/update-sibling-instances";
 
-const logger = createOpenBotLogger("update");
+const logger = createDaniDexLogger("update");
 const STALLED_INSTALL_DIALOG_MS = 10 * 60_000;
 const GUIDE_URL =
-  "https://github.com/Dan-Labs-Agi/dani-dex/blob/main/docs/TROUBLESHOOTING.md#openbot-says-a-newer-version-saved-your-data";
+  "https://github.com/Dan-Labs-Agi/dani-dex/blob/main/docs/TROUBLESHOOTING.md#dani-dex-says-a-newer-version-saved-your-data";
 
 interface NewerDatabaseRecoveryOptions {
   window: BrowserWindow | null;
@@ -81,7 +81,7 @@ async function createRecoveryUpdater(
     autoDownload: true,
     beforeInstall: () => beforeInstall(UPDATE_INSTALL_TIMEOUT_MS + STALLED_INSTALL_DIALOG_MS),
     checkSiblingInstances: () =>
-      listSiblingOpenBotInstances({
+      listSiblingDaniDexInstances({
         executablePath: app.getPath("exe"),
         currentPid: process.pid,
         platform: process.platform,

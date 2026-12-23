@@ -1,5 +1,5 @@
-import type { BrowserTakeoverRequest, QueueDelivery } from "@openbot/contracts/ipc";
-import { BrowserDock } from "@openbot/ui/features/browser/BrowserDock";
+import type { BrowserTakeoverRequest, QueueDelivery } from "@dani-dex/contracts/ipc";
+import { BrowserDock } from "@dani-dex/ui/features/browser/BrowserDock";
 import { fn } from "storybook/test";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { requireFixture, STORY_AGENTS } from "./fixtures";

@@ -422,5 +422,5 @@ export function installPerfProbes(): void {
   patchTimers();
   loopDelay.enable();
   setPerfProbeSink(sink);
-  Object.assign(globalThis, { __openbotPerfProbes: { reset, snapshot, explain, processKinds } });
+  Object.assign(globalThis, { __daniDexPerfProbes: { reset, snapshot, explain, processKinds } });
 }

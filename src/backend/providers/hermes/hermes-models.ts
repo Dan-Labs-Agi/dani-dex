@@ -1,8 +1,8 @@
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { isDynamicRecord } from "@openbot/contracts/runtime-values";
-import { createOpenBotLogger } from "@openbot/logging";
+import { isDynamicRecord } from "@dani-dex/contracts/runtime-values";
+import { createDaniDexLogger } from "@dani-dex/logging";
 import { parse as parseYaml, stringify as stringifyYaml } from "yaml";
 import { hermesHome } from "../../process/process-confinement";
 import { homeSkillRoot } from "../../skills/home-skills";
@@ -13,7 +13,7 @@ import {
   hermesEndpointSettings,
 } from "./hermes-settings";
 
-const logger = createOpenBotLogger("provider-runtime");
+const logger = createDaniDexLogger("provider-runtime");
 
 /**
  * One upstream behind a model the app shows. The display name is all a user

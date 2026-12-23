@@ -1,7 +1,7 @@
-import { hostedPlanDisk } from "@openbot/contracts/hosted-servers";
-import type { ServerSummary, StorageDisk } from "@openbot/contracts/ipc";
-import { STORAGE_DISK_CAPABILITY } from "@openbot/contracts/team-protocol/storage-disk-v1";
-import type { SidebarStorageLevel } from "@openbot/ui/features/sidebar/SidebarStorageCard";
+import { hostedPlanDisk } from "@dani-dex/contracts/hosted-servers";
+import type { ServerSummary, StorageDisk } from "@dani-dex/contracts/ipc";
+import { STORAGE_DISK_CAPABILITY } from "@dani-dex/contracts/team-protocol/storage-disk-v1";
+import type { SidebarStorageLevel } from "@dani-dex/ui/features/sidebar/SidebarStorageCard";
 import { createMemo, createSignal, untrack } from "solid-js";
 import { createUsageRefreshPoll } from "../account/usage-refresh-poll";
 import { canManageStorage, hostedPlanStorageGb } from "../files/storage-usage";

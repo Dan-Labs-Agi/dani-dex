@@ -9,7 +9,7 @@ import { build, type Plugin } from "esbuild";
 
 const run = promisify(execFile);
 const ROOT = resolve(import.meta.dirname, "../../..");
-const OUT = join(ROOT, ".openbot-build", "session-cache-e2e");
+const OUT = join(ROOT, ".dani-build", "session-cache-e2e");
 const APP = join(ROOT, "apps", "auth-api");
 const WRANGLER = join(ROOT, "node_modules", ".bin", process.platform === "win32" ? "wrangler.cmd" : "wrangler");
 const BASELINE_REF = process.env.SESSION_CACHE_E2E_BASELINE ?? "origin/main";

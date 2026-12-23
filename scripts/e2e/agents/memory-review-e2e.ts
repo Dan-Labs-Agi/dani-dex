@@ -10,15 +10,15 @@ import {
   CONVERSATION_MEMORY_CHANGES_ITEM_TYPE,
   type SkillConversationEvent,
   type SkillLearningMode,
-} from "@openbot/contracts/ipc";
+} from "@dani-dex/contracts/ipc";
 import { Effect } from "effect";
 import { backgroundModel } from "../../../src/backend/agent/providers/background-model";
 import type { LearnedSkillDraft, SkillLearner } from "../../../src/backend/agent/skills/skill-learning";
 import type { LocalSkillTools } from "../../../src/backend/agent/skills/skill-tools";
 import type { AgentBrowserHost } from "../../../src/backend/agent/turns/turn-lifecycle";
 
-const OUT = resolve(import.meta.dirname, "../../../.openbot-build/memory-review-e2e");
-const root = await mkdtemp(join(tmpdir(), "openbot-memory-review-"));
+const OUT = resolve(import.meta.dirname, "../../../.dani-build/memory-review-e2e");
+const root = await mkdtemp(join(tmpdir(), "dani-dex-memory-review-"));
 const userData = join(root, "user-data");
 const home = join(root, "home");
 const fakeHermes = join(root, "hermes");
@@ -46,7 +46,7 @@ const { AgentStore } = await import("../../../src/backend/stores/agent-store");
 const { runCauseEffect } = await import("../../../src/backend/effect-boundary");
 const { MailboxStore } = await import("../../../src/backend/stores/mailbox-store");
 const { USER_BROWSING_RETENTION_MS, UserBrowsingLog } = await import("../../../src/backend/browser/user-browsing-log");
-const { OpenBotDatabase } = await import("../../../src/backend/openbot-database");
+const { DaniDexDatabase } = await import("../../../src/backend/dani-dex-database");
 const { installFakeAgent } = await import("../../provider-fakes/host");
 
 const toolCall = (tool: "remember" | "search_memories" | "revise_skill", args: Record<string, string | number>) =>
@@ -237,7 +237,7 @@ let browsingNow = Date.now();
 const userBrowsing = new UserBrowsingLog(browsingFile, () => browsingNow);
 
 function open() {
-  const database = new OpenBotDatabase(userData);
+  const database = new DaniDexDatabase(userData);
   const store = new AgentStore(userData, home, database);
   const mailbox = new MailboxStore(userData, store.sharedRoot, store.database);
   const service = new AgentService({

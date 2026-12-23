@@ -6,15 +6,15 @@ import type {
   CreditMediaFailureReason,
   CreditMediaJobRequest,
   CreditMediaModel,
-} from "@openbot/contracts/credit-media";
+} from "@dani-dex/contracts/credit-media";
 import {
   isWorkflowMediaCatalogModel,
   type WorkflowMediaKind,
   type WorkflowMediaSpecs,
   workflowCatalogMediaModel,
   workflowMediaSpecs,
-} from "@openbot/contracts/ipc";
-import { sourceText } from "@openbot/i18n/source";
+} from "@dani-dex/contracts/ipc";
+import { sourceText } from "@dani-dex/i18n/source";
 import { Effect, Result } from "effect";
 import {
   type CreditMediaGateway,
@@ -24,7 +24,7 @@ import {
   CreditMediaWorkflows,
 } from "../../../src/backend/workflows/credit-media";
 
-const OUT = resolve(import.meta.dirname, "../../../.openbot-build/credit-media-workflow-e2e");
+const OUT = resolve(import.meta.dirname, "../../../.dani-build/credit-media-workflow-e2e");
 const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3, 4]);
 
 const checks: { name: string; passed: boolean; detail?: unknown }[] = [];
@@ -160,7 +160,7 @@ function specs(fields: Partial<WorkflowMediaSpecs> = {}): WorkflowMediaSpecs {
   return { aspect: "1:1", duration: 6, resolution: null, transparent: false, size: null, options: [], ...fields };
 }
 
-const root = await mkdtemp(join(tmpdir(), "openbot-credit-media-workflow-e2e-"));
+const root = await mkdtemp(join(tmpdir(), "dani-dex-credit-media-workflow-e2e-"));
 const attachments = new Map<string, { path: string; mimeType: string }>();
 for (const [id, mimeType] of [
   ["a", "image/png"],
@@ -209,7 +209,7 @@ async function flow() {
   check(
     "a model with no route stays by workflow id and full name, apart from the models that can run",
     JSON.stringify(listed.unavailable) ===
-      JSON.stringify([{ id: "openbot-kling-omni", name: "Kling 4.0 · Omni", kinds: ["video"] }]) &&
+      JSON.stringify([{ id: "dani-dex-kling-omni", name: "Kling 4.0 · Omni", kinds: ["video"] }]) &&
       entry("kling-omni") === undefined,
     { unavailable: listed.unavailable },
   );

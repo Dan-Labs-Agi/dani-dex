@@ -1,7 +1,7 @@
-import { isDynamicIslandServerVisible } from "@openbot/contracts/ipc";
-import { DynamicIslandCoordinator } from "@openbot/team-client/dynamic-island-coordinator";
-import type { DynamicIslandText } from "@openbot/team-client/dynamic-island-presentation";
-import { currentText } from "@openbot/ui/text";
+import { isDynamicIslandServerVisible } from "@dani-dex/contracts/ipc";
+import { DynamicIslandCoordinator } from "@dani-dex/team-client/dynamic-island-coordinator";
+import type { DynamicIslandText } from "@dani-dex/team-client/dynamic-island-presentation";
+import { currentText } from "@dani-dex/ui/text";
 import { createEffect, flush, onCleanup, onSettled, untrack } from "solid-js";
 import { usePlatform } from "../../platform";
 import { createSimpleContext } from "../../simple-context";

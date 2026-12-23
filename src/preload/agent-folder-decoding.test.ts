@@ -6,7 +6,7 @@ import {
   decodeAgentFolderChangeFromMain,
   decodeAgentFolderListFromMain,
   isAgentAdditionalFolders,
-} from "@openbot/contracts/ipc";
+} from "@dani-dex/contracts/ipc";
 import { describe, expect, it } from "vitest";
 
 const LIST = {

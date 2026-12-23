@@ -2,9 +2,9 @@ import { readdirSync, readFileSync } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import type { BillingPlanId } from "@openbot/contracts/billing";
-import { HOSTED_PLAN_SIZE } from "@openbot/contracts/hosted-servers";
-import { isDynamicRecord } from "@openbot/contracts/runtime-values";
+import type { BillingPlanId } from "@dani-dex/contracts/billing";
+import { HOSTED_PLAN_SIZE } from "@dani-dex/contracts/hosted-servers";
+import { isDynamicRecord } from "@dani-dex/contracts/runtime-values";
 import { Effect, Result } from "effect";
 import {
   ACCOUNT_ANALYTICS_SCHEMA_VERSION,
@@ -16,7 +16,7 @@ import { HostedServerService } from "../src/server/hosted-server-service";
 import { sqliteD1 } from "./sqlite-d1";
 
 const ROOT = resolve(import.meta.dirname, "../../..");
-const OUT = join(ROOT, ".openbot-build", "hosted-pool-assignment-e2e");
+const OUT = join(ROOT, ".dani-build", "hosted-pool-assignment-e2e");
 const MIGRATIONS = join(ROOT, "apps", "auth-api", "migrations");
 const ALERT_URL = "https://alerts.example/webhook";
 const OWNER = {

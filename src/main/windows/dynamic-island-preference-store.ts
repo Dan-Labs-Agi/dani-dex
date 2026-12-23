@@ -4,8 +4,8 @@ import {
   type DynamicIslandPreference,
   isDynamicIslandServerVisibility,
   isDynamicIslandSizePercent,
-} from "@openbot/contracts/ipc";
-import { isBoolean, isDynamicRecord } from "@openbot/contracts/runtime-values";
+} from "@dani-dex/contracts/ipc";
+import { isBoolean, isDynamicRecord } from "@dani-dex/contracts/runtime-values";
 import { Effect } from "effect";
 import { isMissingFileError } from "../../backend/files/file-errors";
 import { type PreferenceFileFailure, readPreferenceFile, writePreferenceFile } from "../preference-file";

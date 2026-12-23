@@ -1,8 +1,8 @@
-import { ErrorReference, IconButton, X } from "@openbot/ui";
-import { createScrollFades } from "@openbot/ui/components/createScrollFades";
-import { PageHeader, type PageHeaderParent } from "@openbot/ui/features/window/PageHeader";
-import { useText } from "@openbot/ui/text";
-import { holdFlag } from "@openbot/ui/utils";
+import { ErrorReference, IconButton, X } from "@dani-dex/ui";
+import { createScrollFades } from "@dani-dex/ui/components/createScrollFades";
+import { PageHeader, type PageHeaderParent } from "@dani-dex/ui/features/window/PageHeader";
+import { useText } from "@dani-dex/ui/text";
+import { holdFlag } from "@dani-dex/ui/utils";
 import { createEffect, Match, onCleanup, onSettled, Show, Switch } from "solid-js";
 import { MarketplaceAgentPage } from "./MarketplaceAgentPage";
 import { AgentGroupPage } from "./MarketplaceAgents";

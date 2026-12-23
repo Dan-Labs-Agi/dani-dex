@@ -1,7 +1,7 @@
-import type { BillingCurrency } from "@openbot/contracts/billing";
-import { Button } from "@openbot/ui";
-import { OrderForm, type OrderFormOrder } from "@openbot/ui/features/billing/OrderForm";
-import { useText } from "@openbot/ui/text";
+import type { BillingCurrency } from "@dani-dex/contracts/billing";
+import { Button } from "@dani-dex/ui";
+import { OrderForm, type OrderFormOrder } from "@dani-dex/ui/features/billing/OrderForm";
+import { useText } from "@dani-dex/ui/text";
 import type { Accessor } from "solid-js";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { MOCK_HOSTED_SERVER_CATALOG } from "../src/preview/mock-hosted-servers";

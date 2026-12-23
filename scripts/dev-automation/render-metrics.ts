@@ -1,4 +1,4 @@
-import { isDynamicRecord, isNumber, isString } from "@openbot/contracts/runtime-values";
+import { isDynamicRecord, isNumber, isString } from "@dani-dex/contracts/runtime-values";
 import type { CDPSession, Page } from "playwright-core";
 import type { MetricValues } from "./bench-stats";
 import type { InspectorClient } from "./inspector-client";
@@ -25,7 +25,7 @@ const PERFORMANCE_METRICS: readonly [string, string, number][] = [
   ["TaskDuration", "render.taskMs", 1000],
 ];
 const TOP_CALLS = 25;
-const PAGE_STATE = "__openbotBenchRender";
+const PAGE_STATE = "__daniDexBenchRender";
 
 function installObservers(frames: boolean): string {
   return `(() => {

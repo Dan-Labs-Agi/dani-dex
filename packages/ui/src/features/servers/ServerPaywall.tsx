@@ -1,11 +1,11 @@
-import type { AvatarMood } from "@openbot/brand/bloub-avatar-motion";
-import { type BillingDetails, isWithdrawalConsumer } from "@openbot/contracts/billing-details";
+import type { AvatarMood } from "@dani-dex/brand/bloub-avatar-motion";
+import { type BillingDetails, isWithdrawalConsumer } from "@dani-dex/contracts/billing-details";
 import type {
   CustomServerCheckoutRequest,
   CustomServerCheckoutResult,
   CustomServerPlan,
-} from "@openbot/contracts/custom-server-plans";
-import type { AgentStepActivity, AvatarHue, ServerSummary } from "@openbot/contracts/ipc";
+} from "@dani-dex/contracts/custom-server-plans";
+import type { AgentStepActivity, AvatarHue, ServerSummary } from "@dani-dex/contracts/ipc";
 import {
   Alert,
   AlertContent,
@@ -21,7 +21,7 @@ import {
   LifeBuoy,
   MemoryStick,
   RefreshCw,
-} from "@openbot/ui";
+} from "@dani-dex/ui";
 import { createEffect, createSignal, createUniqueId, For, Match, onCleanup, onSettled, Show, Switch } from "solid-js";
 import { useText } from "../../text";
 import { AgentAvatar } from "../agents/AgentAvatar";

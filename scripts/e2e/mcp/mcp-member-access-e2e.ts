@@ -11,44 +11,44 @@ import {
   type McpServerConfig,
   type McpSignInState,
   type TestMcpServerInput,
-} from "@openbot/contracts/ipc";
-import { mcpAccountFragment } from "@openbot/contracts/mcp-accounts";
-import { TEAM_API_ROUTES } from "@openbot/contracts/team-api-routes";
-import { TEAM_APP_VERSION_HEADER, TEAM_PROTOCOL_VERSION_HEADER } from "@openbot/contracts/team-protocol";
+} from "@dani-dex/contracts/ipc";
+import { mcpAccountFragment } from "@dani-dex/contracts/mcp-accounts";
+import { TEAM_API_ROUTES } from "@dani-dex/contracts/team-api-routes";
+import { TEAM_APP_VERSION_HEADER, TEAM_PROTOCOL_VERSION_HEADER } from "@dani-dex/contracts/team-protocol";
 import {
   MCP_MEMBER_ACCESS_CAPABILITY,
   teamCapabilitiesForProtocol,
   teamCapabilityHeaders,
-} from "@openbot/contracts/team-protocol/current";
-import { MCP_ACCESS_CAPABILITY, MCP_ACCESS_ROUTES } from "@openbot/contracts/team-protocol/mcp-access-v1";
-import { MCP_SIGN_IN_APP_ROUTES } from "@openbot/contracts/team-protocol/mcp-sign-in-app-v1";
-import { MCP_SIGN_IN_ROUTES } from "@openbot/contracts/team-protocol/mcp-sign-in-v1";
-import { MCP_ROUTES } from "@openbot/contracts/team-protocol/mcp-v1";
+} from "@dani-dex/contracts/team-protocol/current";
+import { MCP_ACCESS_CAPABILITY, MCP_ACCESS_ROUTES } from "@dani-dex/contracts/team-protocol/mcp-access-v1";
+import { MCP_SIGN_IN_APP_ROUTES } from "@dani-dex/contracts/team-protocol/mcp-sign-in-app-v1";
+import { MCP_SIGN_IN_ROUTES } from "@dani-dex/contracts/team-protocol/mcp-sign-in-v1";
+import { MCP_ROUTES } from "@dani-dex/contracts/team-protocol/mcp-v1";
 import {
   PROVIDER_SIGN_IN_RELAY_V2_CAPABILITY,
   PROVIDER_SIGN_IN_RELAY_V2_ROUTES,
-} from "@openbot/contracts/team-protocol/provider-sign-in-relay-v2";
+} from "@dani-dex/contracts/team-protocol/provider-sign-in-relay-v2";
 import {
   SIGN_IN_RELAY_DEEP_LINK_CAPABILITY,
   SIGN_IN_RELAY_DEEP_LINK_ROUTES,
-} from "@openbot/contracts/team-protocol/sign-in-relay-deep-link-v1";
-import { SIGN_IN_RELAY_ROUTES } from "@openbot/contracts/team-protocol/sign-in-relay-v1";
-import { TEAM_PROTOCOL_V9 } from "@openbot/contracts/team-protocol/v9";
-import { TEAM_PROTOCOL_V10 } from "@openbot/contracts/team-protocol/v10";
-import { sourceText } from "@openbot/i18n/source";
+} from "@dani-dex/contracts/team-protocol/sign-in-relay-deep-link-v1";
+import { SIGN_IN_RELAY_ROUTES } from "@dani-dex/contracts/team-protocol/sign-in-relay-v1";
+import { TEAM_PROTOCOL_V9 } from "@dani-dex/contracts/team-protocol/v9";
+import { TEAM_PROTOCOL_V10 } from "@dani-dex/contracts/team-protocol/v10";
+import { sourceText } from "@dani-dex/i18n/source";
 import { plugin } from "bun";
 import { Effect } from "effect";
 import { AgentService } from "../../../src/backend/agent/agent-service";
 import type { AgentBrowserHost } from "../../../src/backend/agent/turns/turn-lifecycle";
+import { DaniDexDatabase } from "../../../src/backend/dani-dex-database";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
 import { McpServerStore } from "../../../src/backend/mcp/mcp-server-store";
-import { OpenBotDatabase } from "../../../src/backend/openbot-database";
 import { AgentStore } from "../../../src/backend/stores/agent-store";
 import { MailboxStore } from "../../../src/backend/stores/mailbox-store";
 import { SidebarLayoutStore } from "../../../src/backend/stores/sidebar-layout-store";
 import type { TeamApiBrowser, TeamApiMcpSignIns, TeamApiSignInRelay } from "../../../src/main/team-api/dependencies";
 
-const OUT = resolve(import.meta.dirname, "../../../.openbot-build/mcp-member-access-e2e");
+const OUT = resolve(import.meta.dirname, "../../../.dani-build/mcp-member-access-e2e");
 const HOST_VERSION = "0.0.0-e2e";
 const OWNER = { username: "owner-user", password: "owner-password-123" };
 const MEMBER = { username: "member-user", password: "member-password-123" };
@@ -220,12 +220,12 @@ const relay: TeamApiSignInRelay = {
   cancel: unused,
 };
 
-const root = await mkdtemp(join(tmpdir(), "openbot-mcp-member-access-"));
+const root = await mkdtemp(join(tmpdir(), "dani-dex-mcp-member-access-"));
 const userData = join(root, "user-data");
 const home = join(root, "home");
 
 interface Host {
-  database: OpenBotDatabase;
+  database: DaniDexDatabase;
   agentStore: AgentStore;
   agents: AgentService;
   server: InstanceType<typeof TeamApiServer>;
@@ -237,7 +237,7 @@ interface Host {
 let host: Host | null = null;
 
 async function startHost(withAccess = false): Promise<Host> {
-  const database = new OpenBotDatabase(userData);
+  const database = new DaniDexDatabase(userData);
   const agentStore = new AgentStore(userData, home, database);
   const mailbox = new MailboxStore(userData, agentStore.sharedRoot, agentStore.database);
   const sidebar = new SidebarLayoutStore(join(userData, "sidebar-layout.json"));

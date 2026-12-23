@@ -1,8 +1,8 @@
-import { type AgentTemplatePreview, isAgentTemplateCardPng } from "@openbot/contracts/ipc";
-import { classifyFailure } from "@openbot/telemetry";
-import { toast } from "@openbot/ui";
-import { PublishAgentDialog } from "@openbot/ui/features/agents/PublishAgentDialog";
-import { currentText } from "@openbot/ui/text";
+import { type AgentTemplatePreview, isAgentTemplateCardPng } from "@dani-dex/contracts/ipc";
+import { classifyFailure } from "@dani-dex/telemetry";
+import { toast } from "@dani-dex/ui";
+import { PublishAgentDialog } from "@dani-dex/ui/features/agents/PublishAgentDialog";
+import { currentText } from "@dani-dex/ui/text";
 import { createStore } from "solid-js";
 import { actionToast } from "../../action-toast";
 import { type DesktopAnalyticsProperties, desktopAnalytics } from "../../analytics";

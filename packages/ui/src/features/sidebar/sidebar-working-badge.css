@@ -1,8 +1,8 @@
 .agent-row-agent-status-working {
   width: 30px;
   height: 16px;
-  border-radius: var(--openbot-radius-pill);
-  background: var(--openbot-bg-surface);
+  border-radius: var(--dani-radius-pill);
+  background: var(--dani-bg-surface);
   box-shadow: none;
 }
 
@@ -15,18 +15,18 @@
 .agent-row-agent-status-working .agent-row-thinking-dots i {
   width: 7px;
   height: 7px;
-  border-radius: var(--openbot-radius-pill);
-  background: var(--openbot-accent);
+  border-radius: var(--dani-radius-pill);
+  background: var(--dani-accent);
   transform-origin: 50% 100%;
   animation: none;
 }
 
 .agent-row-agent-status-working .agent-row-thinking-dots i:nth-child(2) {
-  background: var(--openbot-success);
+  background: var(--dani-success);
 }
 
 .agent-row-agent-status-working .agent-row-thinking-dots i:nth-child(3) {
-  background: var(--openbot-warning);
+  background: var(--dani-warning);
 }
 
 @media (prefers-reduced-motion: no-preference) {

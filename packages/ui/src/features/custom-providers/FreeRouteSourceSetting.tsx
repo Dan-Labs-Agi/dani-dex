@@ -1,4 +1,4 @@
-import { Button, ItemGroup, SettingsSection, Text } from "@openbot/ui";
+import { Button, ItemGroup, SettingsSection, Text } from "@dani-dex/ui";
 import { For, Show } from "solid-js";
 import { useText } from "../../text";
 

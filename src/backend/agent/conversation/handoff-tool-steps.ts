@@ -1,5 +1,5 @@
-import { type DynamicRecord, isNumber, isString } from "@openbot/contracts/runtime-values";
-import { redactText } from "@openbot/logging";
+import { type DynamicRecord, isNumber, isString } from "@dani-dex/contracts/runtime-values";
+import { redactText } from "@dani-dex/logging";
 import { Effect } from "effect";
 import { getArray, getRecord, getString, isRecord } from "../../protocol";
 import type { AgentClient } from "../../providers/agent-client";

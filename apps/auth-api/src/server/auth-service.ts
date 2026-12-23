@@ -1,8 +1,8 @@
-import { ACCOUNT_BOOKMARK_HEADER, isAccountBookmark } from "@openbot/contracts/account-bookmark";
-import type { FirstTouch } from "@openbot/contracts/first-touch";
-import { type AvatarColor, isAvatarColor } from "@openbot/contracts/ipc";
-import type { MobileConnectHostBinding } from "@openbot/contracts/mobile-connect";
-import { type DynamicRecord, isBoolean, isNumber, isString } from "@openbot/contracts/runtime-values";
+import { ACCOUNT_BOOKMARK_HEADER, isAccountBookmark } from "@dani-dex/contracts/account-bookmark";
+import type { FirstTouch } from "@dani-dex/contracts/first-touch";
+import { type AvatarColor, isAvatarColor } from "@dani-dex/contracts/ipc";
+import type { MobileConnectHostBinding } from "@dani-dex/contracts/mobile-connect";
+import { type DynamicRecord, isBoolean, isNumber, isString } from "@dani-dex/contracts/runtime-values";
 import {
   isUuidV4,
   normalizeEmailAddress,
@@ -10,7 +10,7 @@ import {
   ONE_TIME_CODE_ALPHABET,
   ONE_TIME_CODE_LENGTH,
   validateProfileName,
-} from "@openbot/contracts/validation";
+} from "@dani-dex/contracts/validation";
 import { Context, Effect, Layer, Result, Schema } from "effect";
 import { type AccessTokenCheck, checkAccessToken, type IssuedAccessToken, issueAccessToken } from "./access-tokens";
 import { type AccountAnalytics, type AccountSurface, NO_ACCOUNT_ANALYTICS } from "./account-analytics";
@@ -104,7 +104,7 @@ class AuthDependencies extends Context.Service<
     accessTokenSecret: string | null;
     sourceIpAllowances: Pick<SourceIpAllowances, "signIn" | "ticket">;
   }
->()("@openbot/auth-api/AuthDependencies") {}
+>()("@dani-dex/auth-api/AuthDependencies") {}
 
 export interface AnalyticsAnswer {
   enabled: boolean;

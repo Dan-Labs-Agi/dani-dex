@@ -8,7 +8,7 @@ import {
   type PinnedMessage,
   type PinnedMessagesSnapshot,
   type SetMessagePinnedInput,
-} from "@openbot/contracts/ipc";
+} from "@dani-dex/contracts/ipc";
 import { Effect } from "effect";
 import type { AgentTasks } from "../../agent-tasks/agent-tasks";
 import { MessagePinRefused } from "../../conversations/message-pins";

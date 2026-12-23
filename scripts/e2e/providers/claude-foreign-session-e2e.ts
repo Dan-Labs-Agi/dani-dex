@@ -4,7 +4,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { AGENT_PROVIDERS, type AgentSummary, defaultProviderModel } from "@openbot/contracts/ipc";
+import { AGENT_PROVIDERS, type AgentSummary, defaultProviderModel } from "@dani-dex/contracts/ipc";
 import { Effect } from "effect";
 import type { AgentBrowserHost } from "../../../src/backend/agent/turns/turn-lifecycle";
 import type { ClaudeCliInfo } from "../../../src/backend/process/cli";
@@ -20,8 +20,8 @@ import type { AgentClient, DiagnosticOrigin } from "../../../src/backend/provide
 import { providerFailure, providerSync, requiredString } from "../../../src/backend/providers/provider-client-effects";
 import type { ReadProviderHistory } from "../../../src/backend/providers/provider-history";
 
-const OUT = resolve(import.meta.dirname, "../../../.openbot-build/claude-foreign-session-e2e");
-const root = await mkdtemp(join(tmpdir(), "openbot-claude-foreign-session-"));
+const OUT = resolve(import.meta.dirname, "../../../.dani-build/claude-foreign-session-e2e");
+const root = await mkdtemp(join(tmpdir(), "dani-dex-claude-foreign-session-"));
 const userData = join(root, "user-data");
 const home = join(root, "home");
 const spawnLog = join(root, "claude-spawns.jsonl");
@@ -41,7 +41,7 @@ const { AgentStore } = await import("../../../src/backend/stores/agent-store");
 const { ClaudeAgentClient } = await import("../../../src/backend/providers/claude/claude-client");
 const { runCauseEffect } = await import("../../../src/backend/effect-boundary");
 const { MailboxStore } = await import("../../../src/backend/stores/mailbox-store");
-const { OpenBotDatabase } = await import("../../../src/backend/openbot-database");
+const { DaniDexDatabase } = await import("../../../src/backend/dani-dex-database");
 
 const STAND_IN_CLAUDE = `#!${process.execPath}
 const fs = require("node:fs");
@@ -297,7 +297,7 @@ async function settle<T>(label: string, read: () => T | null | undefined | false
 
 await writeFile(claudeExecutable, STAND_IN_CLAUDE, { mode: 0o755 });
 await writeFile(opencodeExecutable, "#!/bin/sh\necho 1.14.0\n", { mode: 0o755 });
-const database = new OpenBotDatabase(userData);
+const database = new DaniDexDatabase(userData);
 const store = new AgentStore(userData, home, database);
 const mailbox = new MailboxStore(userData, store.sharedRoot, store.database);
 const agents = new AgentService({

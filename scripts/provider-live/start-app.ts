@@ -216,7 +216,7 @@ const app = spawn(
       ELECTRON_RENDERER_URL: rendererUrl,
       OPENBOT_DEV_REMOTE_DEBUGGING_PORT: String(debuggingPort),
       OPENBOT_DEV_REMOTE_ROLE: "host",
-      OPENBOT_DEV_HOST_EMAIL: `openbot-live-${provider}@example.com`,
+      OPENBOT_DEV_HOST_EMAIL: `dani-dex-live-${provider}@example.com`,
     },
     stdio: "inherit",
     detached: true,

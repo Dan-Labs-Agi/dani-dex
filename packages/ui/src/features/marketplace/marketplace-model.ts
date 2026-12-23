@@ -10,15 +10,15 @@ import type {
   McpServerAccess,
   McpServerConfig,
   SkillCategory,
-} from "@openbot/contracts/ipc";
-import type { MarketplaceListingLink } from "@openbot/contracts/marketplace-links";
-import type { McpConnectFlow } from "@openbot/contracts/mcp-connect-flows";
+} from "@dani-dex/contracts/ipc";
+import type { MarketplaceListingLink } from "@dani-dex/contracts/marketplace-links";
+import type { McpConnectFlow } from "@dani-dex/contracts/mcp-connect-flows";
 import type {
   InstallTeamBlueprintInput,
   InstallTeamBlueprintResult,
   TeamBlueprint,
-} from "@openbot/contracts/team-blueprint";
-import type { AgentPersonaListing } from "@openbot/contracts/team-protocol/agent-personas-v1";
+} from "@dani-dex/contracts/team-blueprint";
+import type { AgentPersonaListing } from "@dani-dex/contracts/team-protocol/agent-personas-v1";
 import type { JSX } from "@solidjs/web";
 import type { ConnectorDetail } from "../connectors/ConnectorDetailPanel";
 import type { ConnectorId } from "../connectors/connectors";

@@ -38,7 +38,7 @@ table, IPC channel or product string, or when a term in the code disagrees with 
   answers in its own execution thread (`projection_messaging_threads`, `MessagingLink`). A Slack
   channel is a `platformChannelId`, never a **channel**.
 - **dani-dex credits**: prepaid points that an account buys with Stripe Checkout for its own balance
-  or for a server, and that an owner moves between the two (`@openbot/contracts/credits`,
+  or for a server, and that an owner moves between the two (`@dani-dex/contracts/credits`,
   `CreditsState`, `CreditServerWallet`, `credits.*` IPC, `v1/me/credits`, D1 `credit_purchases` and
   `credit_ledger`, Stripe lookup keys `openbot_credits_<n>`). They are not the Stripe customer
   credit of invite links (`billing-referral.ts`), the usage credits of `usage-credits-v1`, or the media credits of a provider

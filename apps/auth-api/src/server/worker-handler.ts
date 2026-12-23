@@ -1,7 +1,7 @@
 import { Effect, Result } from "effect";
 import { routeRequest as routeHostedSiteRequest } from "../../../site-router/src/index";
 import { passkeyWalletHostResponse } from "../lib/near-sign-csp";
-import { OPENBOT_SECURITY_HEADERS, OPENBOT_SITE_URL } from "../lib/site-metadata";
+import { DANI_DEX_SECURITY_HEADERS, DANI_DEX_SITE_URL } from "../lib/site-metadata";
 import { checkAccessToken, isAccessToken } from "./access-tokens";
 import { sendAccountActivitySnapshots } from "./account-activity";
 import { createAccountAnalytics, createAccountEventDelivery } from "./account-analytics";
@@ -98,7 +98,7 @@ export function createWorkerHandler(
     context: WorkerExecutionContext | undefined,
   ): Promise<Response> {
     const bindings = workerBindings.DB ? { ...workerBindings, DB: observedD1(workerBindings.DB) } : workerBindings;
-    const hostRedirect = canonicalHostRedirect(request) ?? passkeyWalletHostResponse(request, OPENBOT_SITE_URL);
+    const hostRedirect = canonicalHostRedirect(request) ?? passkeyWalletHostResponse(request, DANI_DEX_SITE_URL);
     if (hostRedirect) return hostRedirect;
     if (isMissingAssetRequest(request)) return missingAssetResponse();
     if (request.method === "GET" && new URL(request.url).pathname === "/billing/checkout-return") {
@@ -238,7 +238,7 @@ const STRICT_TRANSPORT_SECURITY = "Strict-Transport-Security";
 function withStrictTransportSecurity(response: Response): Response {
   if (response.status === 101 || response.headers.has(STRICT_TRANSPORT_SECURITY)) return response;
   const copy = new Response(response.body, response);
-  copy.headers.set(STRICT_TRANSPORT_SECURITY, OPENBOT_SECURITY_HEADERS[STRICT_TRANSPORT_SECURITY]);
+  copy.headers.set(STRICT_TRANSPORT_SECURITY, DANI_DEX_SECURITY_HEADERS[STRICT_TRANSPORT_SECURITY]);
   return copy;
 }
 

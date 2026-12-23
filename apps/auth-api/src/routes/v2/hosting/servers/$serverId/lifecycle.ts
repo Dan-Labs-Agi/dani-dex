@@ -1,5 +1,5 @@
-import { parseHostedServerLifecycleInput } from "@openbot/contracts/hosted-servers";
-import { sourceText } from "@openbot/i18n/source";
+import { parseHostedServerLifecycleInput } from "@dani-dex/contracts/hosted-servers";
+import { sourceText } from "@dani-dex/i18n/source";
 import { createFileRoute } from "@tanstack/solid-router";
 import { Effect } from "effect";
 import { runApiResponse } from "../../../../../server/effect-runtime";

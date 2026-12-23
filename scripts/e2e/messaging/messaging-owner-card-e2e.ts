@@ -3,14 +3,14 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { bugReportPlatform, type Feedback, type FeedbackPhone } from "@openbot/contracts/feedback";
-import { AGENT_PROVIDERS } from "@openbot/contracts/ipc";
-import { sourceText } from "@openbot/i18n/source";
+import { bugReportPlatform, type Feedback, type FeedbackPhone } from "@dani-dex/contracts/feedback";
+import { AGENT_PROVIDERS } from "@dani-dex/contracts/ipc";
+import { sourceText } from "@dani-dex/i18n/source";
 import { Effect } from "effect";
 import type { AgentBrowserHost } from "../../../src/backend/agent/turns/turn-lifecycle";
 
-const OUT = resolve(import.meta.dirname, "../../../.openbot-build/messaging-owner-card-e2e");
-const root = await mkdtemp(join(tmpdir(), "openbot-messaging-owner-card-"));
+const OUT = resolve(import.meta.dirname, "../../../.dani-build/messaging-owner-card-e2e");
+const root = await mkdtemp(join(tmpdir(), "dani-dex-messaging-owner-card-"));
 const userData = join(root, "user-data");
 const home = join(root, "home");
 const fakeHermes = join(root, "hermes");
@@ -25,7 +25,7 @@ const { AgentService } = await import("../../../src/backend/agent/agent-service"
 const { AgentStore } = await import("../../../src/backend/stores/agent-store");
 const { runCauseEffect } = await import("../../../src/backend/effect-boundary");
 const { MailboxStore } = await import("../../../src/backend/stores/mailbox-store");
-const { OpenBotDatabase } = await import("../../../src/backend/openbot-database");
+const { DaniDexDatabase } = await import("../../../src/backend/dani-dex-database");
 
 const CALL_MARK = "FEEDBACK-CALL";
 const PERSON = { id: "local", name: "Alex" };
@@ -100,7 +100,7 @@ const report: {
 const { installFakeAgent } = await import("../../provider-fakes/host");
 await installFakeAgent(fakeHermes, "hermes", { FAKE_LOG: fakeLog, FAKE_CALL_MARK: CALL_MARK });
 const sent: Feedback[] = [];
-const database = new OpenBotDatabase(userData);
+const database = new DaniDexDatabase(userData);
 const store = new AgentStore(userData, home, database);
 const mailbox = new MailboxStore(userData, store.sharedRoot, store.database);
 const agents = new AgentService({

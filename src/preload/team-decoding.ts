@@ -1,4 +1,4 @@
-import { parseCustomServerPlan } from "@openbot/contracts/custom-server-plans";
+import { parseCustomServerPlan } from "@dani-dex/contracts/custom-server-plans";
 import {
   type DirectConversationPage,
   type DirectConversationReadState,
@@ -30,7 +30,7 @@ import {
   type TeamPresenceSnapshot,
   type TeamRole,
   type TeamSessionSummary,
-} from "@openbot/contracts/ipc";
+} from "@dani-dex/contracts/ipc";
 import {
   decodeList,
   decodeRecord,
@@ -40,9 +40,9 @@ import {
   requiredBoolean,
   requiredNumber,
   requiredString,
-} from "@openbot/contracts/ipc-decoding";
-import { type DynamicRecord, isBoolean, isNumber, isOneOf, isString } from "@openbot/contracts/runtime-values";
-import { type ServerAppearance, serverAppearanceOrNull } from "@openbot/contracts/team-protocol/host-appearance-v1";
+} from "@dani-dex/contracts/ipc-decoding";
+import { type DynamicRecord, isBoolean, isNumber, isOneOf, isString } from "@dani-dex/contracts/runtime-values";
+import { type ServerAppearance, serverAppearanceOrNull } from "@dani-dex/contracts/team-protocol/host-appearance-v1";
 
 const HOST_PHASES = ["unconfigured", "idle", "starting", "online", "stopping", "error"] as const;
 const TEAM_ROLES = ["owner", "admin", "member"] as const;

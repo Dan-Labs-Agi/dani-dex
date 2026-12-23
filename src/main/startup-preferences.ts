@@ -1,5 +1,5 @@
 import { join } from "node:path";
-import { loadLocale, resolveLocale } from "@openbot/i18n";
+import { loadLocale, resolveLocale } from "@dani-dex/i18n";
 import { Effect } from "effect";
 import { runCauseEffect } from "../backend/effect-boundary";
 import { readSavedTransparentWindow } from "./appearance/appearance-service";

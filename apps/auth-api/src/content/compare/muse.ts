@@ -1,11 +1,11 @@
-import { OPENBOT_LINKS } from "../../lib/landing-links";
-import { type Comparison, OPENBOT_TEXT } from "./comparison";
+import { DANI_DEX_LINKS } from "../../lib/landing-links";
+import { type Comparison, DANI_DEX_TEXT } from "./comparison";
 
 export const MUSE_COMPARISON: Comparison = {
   rival: { name: "Muse", mark: "muse" },
   answer:
     "For most people who want agents for their work, dani-dex is the better choice: your agents use the AI plans you already pay for, such as ChatGPT, Claude, Gemini or Grok, or your own model. They run on your own computer, and the app is free. Choose Muse if you want one personal assistant from Meta that runs on Meta's cloud and helps with email and purchases.",
-  chooseOpenBot: [
+  chooseDaniDex: [
     "You already pay for ChatGPT, Claude, Gemini, Grok, Cursor, Cline or Muse Code, or you run your own model.",
     "Your files and chats must stay on your own computer, not on Meta's cloud.",
     "You want a team of agents that give work to each other, not one assistant.",
@@ -22,107 +22,107 @@ export const MUSE_COMPARISON: Comparison = {
     {
       icon: "cpu",
       topic: "Models and plans",
-      openbot: OPENBOT_TEXT.models,
+      daniDex: DANI_DEX_TEXT.models,
       rival: "Muse Spark, Meta's own model. Meta states no choice of other models.",
-      better: "openbot",
+      better: "daniDex",
     },
     {
       icon: "laptop",
       topic: "Where agents work",
-      openbot: "On the computer that runs dani-dex.",
+      daniDex: "On the computer that runs dani-dex.",
       rival:
         "On a dedicated cloud computer that Meta hosts, the Muse Secure VM. With your permission, Muse for Mac can also use the apps on your Mac.",
-      better: "openbot",
+      better: "daniDex",
     },
     {
       icon: "cloud",
       topic: "When your computer is off",
-      openbot: OPENBOT_TEXT.offline,
+      daniDex: DANI_DEX_TEXT.offline,
       rival: "Muse keeps working after you close the app. You keep no computer on.",
     },
     {
       icon: "phone",
       topic: "Remote access",
-      openbot: OPENBOT_TEXT.remote,
+      daniDex: DANI_DEX_TEXT.remote,
       rival: "You reach Muse through its apps, the web and WhatsApp. Your data stays on your cloud computer at Meta.",
-      better: "openbot",
+      better: "daniDex",
     },
     {
       icon: "refresh",
       topic: "Backup models",
-      openbot: OPENBOT_TEXT.backupModels,
+      daniDex: DANI_DEX_TEXT.backupModels,
       rival:
         "Muse uses only Muse Spark, Meta's own model. At the usage limit, you upgrade or wait for the limit to reset. Meta states no backup model.",
-      better: "openbot",
+      better: "daniDex",
     },
     {
       icon: "key",
       topic: "Logins and payments",
-      openbot: OPENBOT_TEXT.logins,
+      daniDex: DANI_DEX_TEXT.logins,
       rival:
         "Muse keeps your logins in a store that the agent cannot read. At checkout, it makes a one-time card number, so the agent and the shop never see your card. You approve each purchase.",
     },
     {
       icon: "mic",
       topic: "Voice",
-      openbot: OPENBOT_TEXT.voice,
+      daniDex: DANI_DEX_TEXT.voice,
       rival:
         "Meta showed a Muse that you talk to in real time, but gives no date. Meta states no voice mode in the Muse app today.",
-      better: "openbot",
+      better: "daniDex",
     },
     {
       icon: "contact",
       topic: "Chat apps",
-      openbot: OPENBOT_TEXT.chatApps,
+      daniDex: DANI_DEX_TEXT.chatApps,
       rival: "WhatsApp. Meta states no other chat app.",
     },
     {
       icon: "users",
       topic: "Teams",
-      openbot:
+      daniDex:
         "Many agents, each with its own job. They give work to each other in shared channels, and coworkers can join one team host. Roles set which agents each member can view, chat with or manage.",
       rival: "One personal agent, with side chats for separate topics. Meta states no team or multi-agent features.",
-      better: "openbot",
+      better: "daniDex",
     },
     {
       icon: "lock",
       topic: "Your data",
-      openbot:
+      daniDex:
         "Workspaces, chats and files stay in a database on your computer. The provider you choose gets the requests you send.",
       rival:
         "Your data and the sign-ins of connected services are on your cloud computer at Meta. By default, Meta can use your Muse conversations to train its AI models; you can turn this off.",
-      better: "openbot",
+      better: "daniDex",
     },
     {
       icon: "tag",
       topic: "Price and account",
-      openbot:
+      daniDex:
         "Free for noncommercial use; commercial use needs a license. Your agents use the plans you already pay for.",
       rival:
         "Free with a weekly usage limit. Power costs $20 a month and Maximum $100 a month. Needs an account, and is for people aged 18 or more in the US and Canada.",
-      better: "openbot",
+      better: "daniDex",
     },
     {
       icon: "globe",
       topic: "Where you can use it",
-      openbot: OPENBOT_TEXT.regions,
+      daniDex: DANI_DEX_TEXT.regions,
       rival:
         "Only in the US and Canada, for people 18 and over. Meta says Muse comes to more markets, but gives no countries or dates.",
-      better: "openbot",
+      better: "daniDex",
     },
     {
       icon: "devices",
       topic: "Apps",
-      openbot: OPENBOT_TEXT.apps,
+      daniDex: DANI_DEX_TEXT.apps,
       rival:
         "iPhone, Android, Mac, the web and WhatsApp. Meta's AI glasses are next. A Windows or Linux app: not stated by Meta.",
     },
     {
       icon: "code",
       topic: "Source code",
-      openbot: "On GitHub, under the PolyForm Noncommercial License 1.0.0.",
+      daniDex: "On GitHub, under the PolyForm Noncommercial License 1.0.0.",
       rival: "Not stated by Meta.",
-      better: "openbot",
+      better: "daniDex",
     },
   ],
   intro:
@@ -130,40 +130,40 @@ export const MUSE_COMPARISON: Comparison = {
   sections: [
     {
       title: "Models and the plans you pay for",
-      openbot: OPENBOT_TEXT.plansSection,
+      daniDex: DANI_DEX_TEXT.plansSection,
       rival:
         "Muse runs on Muse Spark, Meta's own model, and Meta states no way to use a different one. You pay Meta for use: Muse is free with a weekly limit, and the Power and Maximum plans give more Muse tokens each week. A plan that you already pay for at another AI company does not apply.",
-      better: "openbot",
+      better: "daniDex",
     },
     {
       title: "Where the work happens",
-      openbot: OPENBOT_TEXT.workSection,
+      daniDex: DANI_DEX_TEXT.workSection,
       rival:
         "Each Muse lives on its own cloud computer, the Muse Secure VM: a Linux computer with a browser and storage that Meta hosts. Your data and the sign-ins of the services you connect are kept there. Muse keeps working after you close the app. With your permission, Muse for Mac can also use the apps on your Mac.",
-      better: "openbot",
+      better: "daniDex",
     },
     {
       title: "Phones and remote access",
-      openbot: OPENBOT_TEXT.phonesSection,
+      daniDex: DANI_DEX_TEXT.phonesSection,
       rival:
         "Muse has apps for iPhone and Android, a web app, a Mac app, and a chat in WhatsApp. Meta says Muse comes to its AI glasses in the coming months. Muse itself and your data stay on your cloud computer at Meta.",
-      better: "openbot",
+      better: "daniDex",
     },
     {
       title: "One assistant or a team",
-      openbot:
+      daniDex:
         "In dani-dex, each agent has a name, a job and its own workspace. A lead agent can give parts of a task to other agents in a shared channel. You follow their work and step in when a decision needs you. For a team of people, one computer runs the host and the others join it; the chats and files stay on the host. Roles set which agents each member can view, chat with or manage.",
       rival:
         "Muse is one personal agent for each person. Side chats keep separate topics apart. Meta describes no way to run several agents, to let agents work together, or to share an agent with coworkers.",
-      better: "openbot",
+      better: "daniDex",
     },
     {
       title: "Data and privacy",
-      openbot:
+      daniDex:
         "dani-dex keeps workspaces, conversations, attachments and browser data in a SQLite database on the computer that runs it. dani-dex keeps no other copy. On a hosted dani-dex server, the database is on that server in the EU. An account holds only your profile, team memberships, invitations, sign-in sessions and the settings that let devices find each other.",
       rival:
         "Muse keeps your data on your cloud computer at Meta. A separate agent, Sentinel, must approve each action through a connected service and all network traffic, and Muse asks you before sensitive actions such as an email or a purchase. By default, Meta can use your conversations to train its models; you can turn this off in Settings. Meta says it does not give Muse conversations or VM data to its ad systems. A Confidential VM that stops Meta from reading the data in your VM is planned for later in 2026.",
-      better: "openbot",
+      better: "daniDex",
     },
   ],
   faq: [
@@ -179,7 +179,7 @@ export const MUSE_COMPARISON: Comparison = {
     },
     {
       question: "Can I use my ChatGPT, Claude or Gemini subscription with dani-dex?",
-      answer: OPENBOT_TEXT.plansFaq,
+      answer: DANI_DEX_TEXT.plansFaq,
     },
     {
       question: "Can dani-dex run Muse?",
@@ -239,8 +239,8 @@ export const MUSE_COMPARISON: Comparison = {
     { label: "Muse Privacy Policy", url: "https://muse.ai/privacy" },
     { label: "Muse Terms", url: "https://muse.ai/terms" },
     { label: "Muse product page", url: "https://ai.meta.com/muse/" },
-    { label: "dani-dex privacy notes", url: OPENBOT_LINKS.privacy },
-    { label: "dani-dex source code", url: OPENBOT_LINKS.repository },
+    { label: "dani-dex privacy notes", url: DANI_DEX_LINKS.privacy },
+    { label: "dani-dex source code", url: DANI_DEX_LINKS.repository },
   ],
   checkedAt: "2026-10-02",
 };

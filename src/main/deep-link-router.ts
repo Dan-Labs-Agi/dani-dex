@@ -1,8 +1,8 @@
-import { parseAgentTemplateUrl } from "@openbot/contracts/agent-template-links";
-import { parseDaniAccountAuthDeepLink } from "@openbot/contracts/dani-account";
-import { type InviteLinkOptions, parseInviteUrl } from "@openbot/contracts/invite-links";
-import { type MarketplaceListingLink, parseMarketplaceUrl } from "@openbot/contracts/marketplace-links";
-import { parsePluginUrl } from "@openbot/contracts/plugin-links";
+import { parseAgentTemplateUrl } from "@dani-dex/contracts/agent-template-links";
+import { parseDaniAccountAuthDeepLink } from "@dani-dex/contracts/dani-account";
+import { type InviteLinkOptions, parseInviteUrl } from "@dani-dex/contracts/invite-links";
+import { type MarketplaceListingLink, parseMarketplaceUrl } from "@dani-dex/contracts/marketplace-links";
+import { parsePluginUrl } from "@dani-dex/contracts/plugin-links";
 
 export type DeepLink =
   | { kind: "account-auth"; token: string }

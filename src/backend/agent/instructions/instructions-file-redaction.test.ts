@@ -1,4 +1,4 @@
-import { registerSecretValue } from "@openbot/logging";
+import { registerSecretValue } from "@dani-dex/logging";
 import { describe, expect, it } from "vitest";
 import { instructionsFileUpdate } from "./developer-instructions";
 

@@ -3,14 +3,14 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { DISCORD_GATEWAY_INTENTS, DISCORD_MESSAGE_CONTENT_INTENT } from "@openbot/contracts/discord-app";
-import { isDiscordRoleList } from "@openbot/contracts/ipc";
+import { DISCORD_GATEWAY_INTENTS, DISCORD_MESSAGE_CONTENT_INTENT } from "@dani-dex/contracts/discord-app";
+import { isDiscordRoleList } from "@dani-dex/contracts/ipc";
 import {
   decodeDiscordApiError,
   decodeDiscordChannels,
   decodeDiscordDelivery,
   decodeDiscordHistory,
-} from "@openbot/contracts/signal-protocol/discord-api";
+} from "@dani-dex/contracts/signal-protocol/discord-api";
 import { Effect } from "effect";
 import {
   type DiscordRestRequest,
@@ -20,6 +20,7 @@ import {
 import { DiscordState } from "../../../cloud/remote/api/src/discord-events";
 import { AgentService } from "../../../src/backend/agent/agent-service";
 import type { AgentBrowserHost } from "../../../src/backend/agent/turns/turn-lifecycle";
+import { DaniDexDatabase } from "../../../src/backend/dani-dex-database";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
 import { discordDriver } from "../../../src/backend/messaging/discord/discord-driver";
 import { type MessagingCredentials, MessagingService } from "../../../src/backend/messaging/messaging-service";
@@ -30,15 +31,14 @@ import {
   MessagingAdapterError,
   type MessagingIngress,
 } from "../../../src/backend/messaging/messaging-types";
-import { OpenBotDatabase } from "../../../src/backend/openbot-database";
 import { AgentStore } from "../../../src/backend/stores/agent-store";
 import { MailboxStore } from "../../../src/backend/stores/mailbox-store";
 import { SidebarLayoutStore } from "../../../src/backend/stores/sidebar-layout-store";
 import { parseSetDiscordAccessInput } from "../../../src/main/ipc/messaging-inputs";
 
-const OUT = resolve(import.meta.dirname, "../../../.openbot-build/messaging-discord-access-e2e");
+const OUT = resolve(import.meta.dirname, "../../../.dani-build/messaging-discord-access-e2e");
 const REPORT = join(OUT, "report.json");
-const root = await mkdtemp(join(tmpdir(), "openbot-messaging-discord-access-"));
+const root = await mkdtemp(join(tmpdir(), "dani-dex-messaging-discord-access-"));
 const userData = join(root, "user-data");
 const home = join(root, "home");
 const APP = "300000000000000001";
@@ -276,7 +276,7 @@ interface Booted {
 }
 
 async function boot<T>(use: (services: Booted) => Promise<T>): Promise<T> {
-  const database = new OpenBotDatabase(userData);
+  const database = new DaniDexDatabase(userData);
   const store = new AgentStore(userData, home, database);
   const mailbox = new MailboxStore(userData, store.sharedRoot, store.database);
   const sidebar = new SidebarLayoutStore(join(userData, "sidebar-layout.json"));

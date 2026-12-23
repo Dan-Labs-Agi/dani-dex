@@ -2,6 +2,10 @@ import { basename } from "node:path";
 import type { Readable } from "node:stream";
 import { StringDecoder } from "node:string_decoder";
 import { stripVTControlCharacters } from "node:util";
+import { INPUT_LIMITS } from "@dani-dex/contracts/input-limits";
+import type { McpServerConfig } from "@dani-dex/contracts/ipc";
+import { isDynamicRecord } from "@dani-dex/contracts/runtime-values";
+import { sourceText } from "@dani-dex/i18n/source";
 import {
   Client as ModernClient,
   StreamableHTTPClientTransport as ModernHttpTransport,
@@ -20,10 +24,6 @@ import {
 } from "@modelcontextprotocol/sdk/server/auth/errors.js";
 import type { FetchLike, Transport } from "@modelcontextprotocol/sdk/shared/transport.js";
 import { type CallToolRequest, ErrorCode, McpError } from "@modelcontextprotocol/sdk/types.js";
-import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
-import type { McpServerConfig } from "@openbot/contracts/ipc";
-import { isDynamicRecord } from "@openbot/contracts/runtime-values";
-import { sourceText } from "@openbot/i18n/source";
 import { Effect, Result, Schema } from "effect";
 import { z } from "zod";
 import { causeHelpers } from "../effect-boundary";
@@ -353,7 +353,7 @@ function probeSecrets(server: UsableMcpServer, signIn: McpSignIn | null): string
   return [...values, ...(signIn?.secrets() ?? [])];
 }
 
-const PROBE_CLIENT_INFO = { name: "openbot-probe", version: "1" };
+const PROBE_CLIENT_INFO = { name: "dani-dex-probe", version: "1" };
 
 const connectAndCountEffect = Effect.fnUntraced(function* (
   server: ResolvedMcpServer,

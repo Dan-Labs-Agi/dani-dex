@@ -4,32 +4,32 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { AGENT_PROVIDERS, type AgentEvent, type HiddenAgentsSnapshot } from "@openbot/contracts/ipc";
-import { TEAM_API_ROUTES } from "@openbot/contracts/team-api-routes";
+import { AGENT_PROVIDERS, type AgentEvent, type HiddenAgentsSnapshot } from "@dani-dex/contracts/ipc";
+import { TEAM_API_ROUTES } from "@dani-dex/contracts/team-api-routes";
 import {
   TEAM_APP_VERSION_HEADER,
   TEAM_CAPABILITIES_HEADER,
   TEAM_PROTOCOL_V1_WEBSOCKET,
   TEAM_PROTOCOL_VERSION_HEADER,
-} from "@openbot/contracts/team-protocol";
+} from "@dani-dex/contracts/team-protocol";
 import {
   AGENT_HIDDEN_CAPABILITY,
   AGENT_HIDDEN_CODECS,
   AGENT_HIDDEN_ROUTES,
   agentHiddenEvent,
-} from "@openbot/contracts/team-protocol/agent-hidden-v1";
-import { TEAM_PROTOCOL_V10 } from "@openbot/contracts/team-protocol/v10";
-import { sourceText } from "@openbot/i18n/source";
+} from "@dani-dex/contracts/team-protocol/agent-hidden-v1";
+import { TEAM_PROTOCOL_V10 } from "@dani-dex/contracts/team-protocol/v10";
+import { sourceText } from "@dani-dex/i18n/source";
 import { plugin } from "bun";
 import { Effect } from "effect";
 import type { AgentService as AgentServiceType } from "../../../src/backend/agent/agent-service";
 import type { AgentBrowserHost } from "../../../src/backend/agent/turns/turn-lifecycle";
-import type { OpenBotDatabase as OpenBotDatabaseType } from "../../../src/backend/openbot-database";
+import type { DaniDexDatabase as DaniDexDatabaseType } from "../../../src/backend/dani-dex-database";
 import { getString } from "../../../src/backend/protocol";
 import type { MailboxStore as MailboxStoreType } from "../../../src/backend/stores/mailbox-store";
 import type { TeamApiBrowser } from "../../../src/main/team-api/dependencies";
 
-const OUT = resolve(import.meta.dirname, "../../../.openbot-build/agent-hide-restore-e2e");
+const OUT = resolve(import.meta.dirname, "../../../.dani-build/agent-hide-restore-e2e");
 const HOST_VERSION = "0.0.0-e2e";
 const OWNER = { username: "owner-user", password: "owner-password-123" };
 const MEMBER = { username: "member-user", password: "member-password-123" };
@@ -37,7 +37,7 @@ const STEP_DEADLINE_MS = 30_000;
 const DAY = "2031-05-05";
 const at = (time: string) => new Date(`${DAY}T${time}:00.000Z`);
 
-const root = await mkdtemp(join(tmpdir(), "openbot-agent-hide-"));
+const root = await mkdtemp(join(tmpdir(), "dani-dex-agent-hide-"));
 const userData = join(root, "user-data");
 const home = join(root, "home");
 const fakeHermes = join(root, "hermes");
@@ -55,7 +55,7 @@ const { AgentService } = await import("../../../src/backend/agent/agent-service"
 const { AgentStore } = await import("../../../src/backend/stores/agent-store");
 const { runCauseEffect } = await import("../../../src/backend/effect-boundary");
 const { MailboxStore } = await import("../../../src/backend/stores/mailbox-store");
-const { OpenBotDatabase } = await import("../../../src/backend/openbot-database");
+const { DaniDexDatabase } = await import("../../../src/backend/dani-dex-database");
 const { SidebarLayoutStore } = await import("../../../src/backend/stores/sidebar-layout-store");
 
 plugin({
@@ -198,7 +198,7 @@ const teamBrowser: TeamApiBrowser = {
 };
 
 interface Host {
-  database: OpenBotDatabaseType;
+  database: DaniDexDatabaseType;
   agents: AgentServiceType;
   mailbox: MailboxStoreType;
   server: InstanceType<typeof TeamApiServer>;
@@ -211,7 +211,7 @@ let host: Host | null = null;
 const sockets: WebSocket[] = [];
 
 async function startHost(mode: "app" | "stores-only" = "app"): Promise<Host> {
-  const database = new OpenBotDatabase(userData);
+  const database = new DaniDexDatabase(userData);
   const agentStore = new AgentStore(userData, home, database);
   const mailbox = new MailboxStore(userData, agentStore.sharedRoot, agentStore.database);
   const sidebar = new SidebarLayoutStore(join(userData, "sidebar-layout.json"));

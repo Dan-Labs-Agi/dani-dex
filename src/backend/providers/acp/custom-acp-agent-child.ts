@@ -1,4 +1,4 @@
-import { sourceText } from "@openbot/i18n/source";
+import { sourceText } from "@dani-dex/i18n/source";
 import { confineSpawnTarget, customAgentStatePaths, type ProcessConfinement } from "../../process/process-confinement";
 import type { AgentClient } from "../agent-client";
 import { discoveryFolder } from "../provider-discovery-folder";

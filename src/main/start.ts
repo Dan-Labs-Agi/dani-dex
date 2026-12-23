@@ -1,4 +1,4 @@
-import { resolveLocale, translateFor } from "@openbot/i18n";
+import { resolveLocale, translateFor } from "@dani-dex/i18n";
 import { app, dialog, shell } from "electron";
 import { DOWNLOAD_URL } from "./download-url";
 
@@ -34,7 +34,7 @@ async function showDamagedInstallation(): Promise<void> {
 
 performance.mark("openbot:start-entry");
 
-if (__OPENBOT_PERF_PROBES__ && !app.isPackaged && process.env.OPENBOT_PERF_PROBES === "1") {
+if (__DANI_DEX_PERF_PROBES__ && !app.isPackaged && process.env.OPENBOT_PERF_PROBES === "1") {
   const { installPerfProbes } = await import("./lifecycle/perf-probes-install");
   installPerfProbes();
 }

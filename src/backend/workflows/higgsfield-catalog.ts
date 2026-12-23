@@ -12,8 +12,8 @@ import {
   type WorkflowMediaKind,
   type WorkflowMediaMode,
   type WorkflowMediaOption,
-} from "@openbot/contracts/ipc";
-import { type DynamicRecord, isDynamicRecord } from "@openbot/contracts/runtime-values";
+} from "@dani-dex/contracts/ipc";
+import { type DynamicRecord, isDynamicRecord } from "@dani-dex/contracts/runtime-values";
 
 export interface HiggsfieldPlan {
   referenceRole: string | null;

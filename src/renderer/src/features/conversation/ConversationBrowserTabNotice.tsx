@@ -1,9 +1,9 @@
-import type { BrowserTab } from "@openbot/contracts/ipc";
-import { Button } from "@openbot/ui";
-import { useBrowserTabTitle } from "@openbot/ui/features/browser/BrowserTabIcon";
-import { ComposerNotice } from "@openbot/ui/features/conversation/ComposerNotice";
-import { ComposerStackCard } from "@openbot/ui/features/conversation/ComposerStackCard";
-import { useText } from "@openbot/ui/text";
+import type { BrowserTab } from "@dani-dex/contracts/ipc";
+import { Button } from "@dani-dex/ui";
+import { useBrowserTabTitle } from "@dani-dex/ui/features/browser/BrowserTabIcon";
+import { ComposerNotice } from "@dani-dex/ui/features/conversation/ComposerNotice";
+import { ComposerStackCard } from "@dani-dex/ui/features/conversation/ComposerStackCard";
+import { useText } from "@dani-dex/ui/text";
 import { usePlatform } from "../../platform";
 import { useConversationViewScope } from "./conversation-scope";
 import { openBrowserTabInMainWindow } from "./open-browser-tab-in-main-window";

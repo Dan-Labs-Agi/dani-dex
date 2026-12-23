@@ -20,7 +20,7 @@ export interface RoundupPageProps {
 }
 
 function appMark(app: RoundupApp) {
-  return app.mark === "openbot" ? undefined : app.mark;
+  return app.mark === "daniDex" ? undefined : app.mark;
 }
 
 export function RoundupPage(props: RoundupPageProps) {

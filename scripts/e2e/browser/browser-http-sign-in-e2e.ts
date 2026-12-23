@@ -10,8 +10,8 @@ import { withoutElectronRuntimeFlags } from "../../lib/electron-spawn-env";
 class FixtureProcessTimeout extends Error {}
 
 const projectRoot = join(dirname(fileURLToPath(import.meta.url)), "../../..");
-const buildRoot = await mkdtemp(join(tmpdir(), "openbot-http-sign-in-"));
-const reportPath = join(projectRoot, ".openbot-build/browser-http-sign-in-e2e/report.json");
+const buildRoot = await mkdtemp(join(tmpdir(), "dani-dex-http-sign-in-"));
+const reportPath = join(projectRoot, ".dani-build/browser-http-sign-in-e2e/report.json");
 const runId = randomUUID();
 let sourceSha: string | undefined;
 try {

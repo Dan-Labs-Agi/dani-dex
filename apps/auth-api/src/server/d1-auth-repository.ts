@@ -1,5 +1,5 @@
-import { type AvatarColor, isAvatarColor } from "@openbot/contracts/ipc";
-import type { AccountSession, MobileConnectHostBinding } from "@openbot/contracts/mobile-connect";
+import { type AvatarColor, isAvatarColor } from "@dani-dex/contracts/ipc";
+import type { AccountSession, MobileConnectHostBinding } from "@dani-dex/contracts/mobile-connect";
 import { Context, Effect, Layer, Schema } from "effect";
 import { sha256 } from "./crypto";
 import { primaryD1, replicaD1 } from "./observed-d1";

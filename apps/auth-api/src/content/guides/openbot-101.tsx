@@ -1,13 +1,13 @@
 import { Link } from "@tanstack/solid-router";
 import { ArticleImage } from "../../components/content/ArticleMedia";
-import { EXTERNAL_LINK_REL, OPENBOT_LINKS } from "../../lib/landing-links";
+import { DANI_DEX_LINKS, EXTERNAL_LINK_REL } from "../../lib/landing-links";
 import aChannel from "./media/openbot-101/a-channel.webp";
 import aRoutine from "./media/openbot-101/a-routine.webp";
 import agentCollaboration from "./media/openbot-101/agent-collaboration.png";
 import agentPermissions from "./media/openbot-101/agent-permissions.png";
 import providers from "./media/openbot-101/providers.png";
 
-export function OpenBot101() {
+export function DaniDex101() {
   return (
     <>
       <p>
@@ -23,11 +23,11 @@ export function OpenBot101() {
       <p>
         dani-dex is a workspace for AI agents that run on your computer or a server you connect to. You can use
         providers such as{" "}
-        <a href={OPENBOT_LINKS.codex} target="_blank" rel={EXTERNAL_LINK_REL}>
+        <a href={DANI_DEX_LINKS.codex} target="_blank" rel={EXTERNAL_LINK_REL}>
           ChatGPT through Codex
         </a>
         ,{" "}
-        <a href={OPENBOT_LINKS.claude} target="_blank" rel={EXTERNAL_LINK_REL}>
+        <a href={DANI_DEX_LINKS.claude} target="_blank" rel={EXTERNAL_LINK_REL}>
           Claude Code
         </a>
         , Gemini, Grok and OpenCode, or connect a supported API endpoint. dani-dex handles the provider tools behind the
@@ -76,13 +76,13 @@ export function OpenBot101() {
       <p>
         dani-dex runs on macOS 13 or newer on Apple silicon or Intel, Windows 10 or newer on x64, and x64 or arm64 Linux
         as an AppImage. Grab the installer from{" "}
-        <a href={OPENBOT_LINKS.releases} target="_blank" rel={EXTERNAL_LINK_REL}>
+        <a href={DANI_DEX_LINKS.releases} target="_blank" rel={EXTERNAL_LINK_REL}>
           GitHub Releases
         </a>
         . The Windows installer is not code-signed yet, so SmartScreen can warn about a new release. Check the release
         checksum before you run it. On Ubuntu 23.10 or newer and on Debian 13, the AppImage needs an AppArmor profile
         first.{" "}
-        <a href={OPENBOT_LINKS.documentation} target="_blank" rel={EXTERNAL_LINK_REL}>
+        <a href={DANI_DEX_LINKS.documentation} target="_blank" rel={EXTERNAL_LINK_REL}>
           The README
         </a>{" "}
         has the two commands that install it.
@@ -134,7 +134,7 @@ export function OpenBot101() {
       </p>
       <p>
         What the application sends, and what it never sends, is written down in{" "}
-        <a href={OPENBOT_LINKS.privacy} target="_blank" rel={EXTERNAL_LINK_REL}>
+        <a href={DANI_DEX_LINKS.privacy} target="_blank" rel={EXTERNAL_LINK_REL}>
           the privacy document
         </a>
         .
@@ -220,11 +220,11 @@ export function OpenBot101() {
       <p>
         <Link to="/news">The news section</Link> is where I write about the decisions behind these parts.{" "}
         <Link to="/guides">The guides section</Link> is where the how-to pages collect. The{" "}
-        <a href={OPENBOT_LINKS.repository} target="_blank" rel={EXTERNAL_LINK_REL}>
+        <a href={DANI_DEX_LINKS.repository} target="_blank" rel={EXTERNAL_LINK_REL}>
           repository
         </a>{" "}
         holds the code, and{" "}
-        <a href={OPENBOT_LINKS.releases} target="_blank" rel={EXTERNAL_LINK_REL}>
+        <a href={DANI_DEX_LINKS.releases} target="_blank" rel={EXTERNAL_LINK_REL}>
           the releases page
         </a>{" "}
         holds every build.

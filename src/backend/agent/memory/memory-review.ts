@@ -11,8 +11,8 @@ import {
   skillConversationEventItemType,
   skillSuggestionItemType,
   skillSuggestionTarget,
-} from "@openbot/contracts/ipc";
-import { createOpenBotLogger } from "@openbot/logging";
+} from "@dani-dex/contracts/ipc";
+import { createDaniDexLogger } from "@dani-dex/logging";
 import { Deferred, Effect, Exit, Fiber, Schema, Scope } from "effect";
 import type { UserBrowsingLog, UserBrowsingStep } from "../../browser/user-browsing-log";
 import type { AgentClient } from "../../providers/agent-client";
@@ -52,7 +52,7 @@ import {
   type SkillReviewSuggestion,
 } from "./memory-review-prompt";
 
-const logger = createOpenBotLogger("memory-review");
+const logger = createDaniDexLogger("memory-review");
 
 const MEMORY_REVIEW_INTERVAL = 20;
 const MEMORY_REVIEW_IDLE_MS = 15 * 60_000;

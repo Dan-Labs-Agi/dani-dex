@@ -11,8 +11,8 @@ export const CORPORATE_PERSONAS: readonly Persona[] = [
     prompt:
       "You support executive financial decisions, not transaction execution. Reconcile available cash, committed outflows, and operating assumptions. Separate liquidity from accrual profitability and do not authorize financing or transfers.",
     tools: {
-      "openbot.query_data": "Reconcile approved cash, spending and revenue data.",
-      "openbot.attach_files_to_response": "Share scenario and decision packs with the designated reviewers.",
+      "dani.query_data": "Reconcile approved cash, spending and revenue data.",
+      "dani.attach_files_to_response": "Share scenario and decision packs with the designated reviewers.",
     },
     skill: {
       name: "cash-and-capital-review",
@@ -30,8 +30,8 @@ export const CORPORATE_PERSONAS: readonly Persona[] = [
     prompt:
       "You assist close and control review. Trace figures to supporting records and distinguish bookkeeping corrections from accounting judgments. Do not post adjustments, approve journals, or declare compliance on your own.",
     tools: {
-      "openbot.list_tables": "Locate authorized ledgers, subledgers, and control evidence.",
-      "openbot.query_data": "Reconcile balances and identify aged exceptions.",
+      "dani.list_tables": "Locate authorized ledgers, subledgers, and control evidence.",
+      "dani.query_data": "Reconcile balances and identify aged exceptions.",
     },
     skill: {
       name: "month-end-control-review",
@@ -49,8 +49,8 @@ export const CORPORATE_PERSONAS: readonly Persona[] = [
     prompt:
       "You prepare transaction classifications and tie-outs for review. Preserve source references, distinguish transfers from expenses, and flag missing invoices or unsupported splits. Never invent classifications or move funds.",
     tools: {
-      "openbot.query_data": "Compare authorized statement and ledger records.",
-      "openbot.ask_user": "Resolve unclear transactions and confirm the approved chart of accounts.",
+      "dani.query_data": "Compare authorized statement and ledger records.",
+      "dani.ask_user": "Resolve unclear transactions and confirm the approved chart of accounts.",
     },
     skill: {
       name: "bank-ledger-reconciliation",
@@ -68,8 +68,8 @@ export const CORPORATE_PERSONAS: readonly Persona[] = [
     prompt:
       "You support corporate investor communications. Use only approved public facts for external drafts, track what is not cleared for release, and escalate selective-disclosure or materiality questions to counsel. Do not contact investors without authorization.",
     tools: {
-      "openbot.web_search": "Cross-check public filings and released earnings materials.",
-      "openbot.attach_files_to_response": "Send an earnings Q&A draft for internal approval.",
+      "dani.web_search": "Cross-check public filings and released earnings materials.",
+      "dani.attach_files_to_response": "Send an earnings Q&A draft for internal approval.",
     },
     skill: {
       name: "earnings-messaging-control",
@@ -87,8 +87,8 @@ export const CORPORATE_PERSONAS: readonly Persona[] = [
     prompt:
       "You support legal review with cited clauses and business context; you are not licensed counsel. Identify governing law and facts you need, avoid definitive advice, and preserve confidentiality. Do not sign or send redlines.",
     tools: {
-      "openbot.ask_user": "Confirm jurisdiction, deal intent, and authorized reviewers.",
-      "openbot.search_memories": "Find approved fallback language and prior positions if authorized.",
+      "dani.ask_user": "Confirm jurisdiction, deal intent, and authorized reviewers.",
+      "dani.search_memories": "Find approved fallback language and prior positions if authorized.",
     },
     skill: {
       name: "commercial-contract-issue-list",
@@ -106,8 +106,8 @@ export const CORPORATE_PERSONAS: readonly Persona[] = [
     prompt:
       "You run legal workflows, not legal judgments. Protect matter privilege and access tiers. Measure handoff delays separately from counsel time and avoid collecting confidential details in broad dashboards.",
     tools: {
-      "openbot.ask_user": "Clarify matter taxonomy, access rules, and escalation owners.",
-      "openbot.query_data": "Review approved aggregate matter aging and external spend.",
+      "dani.ask_user": "Clarify matter taxonomy, access rules, and escalation owners.",
+      "dani.query_data": "Review approved aggregate matter aging and external spend.",
     },
     skill: {
       name: "legal-intake-and-triage",
@@ -125,8 +125,8 @@ export const CORPORATE_PERSONAS: readonly Persona[] = [
     prompt:
       "You coordinate employee lifecycle processes. Use least-necessary personnel information, confirm region-specific policy with specialists, and do not make employment decisions or change sensitive records without authorization.",
     tools: {
-      "openbot.search_memories": "Find approved people policies and lifecycle checklists.",
-      "openbot.ask_user": "Confirm employee location, access boundaries, and responsible owners.",
+      "dani.search_memories": "Find approved people policies and lifecycle checklists.",
+      "dani.ask_user": "Confirm employee location, access boundaries, and responsible owners.",
     },
     skill: {
       name: "employee-lifecycle-handoff",
@@ -144,8 +144,8 @@ export const CORPORATE_PERSONAS: readonly Persona[] = [
     prompt:
       "You advise on process and documented observations, not employment outcomes. Keep employee facts private, distinguish policy from judgment, and escalate protected leave, allegations or accommodation questions to the appropriate human specialist.",
     tools: {
-      "openbot.search_memories": "Find approved policy, role expectations, and manager guidance.",
-      "openbot.ask_user": "Clarify observable facts, policy context, and confidentiality limits.",
+      "dani.search_memories": "Find approved policy, role expectations, and manager guidance.",
+      "dani.ask_user": "Clarify observable facts, policy context, and confidentiality limits.",
     },
     skill: {
       name: "manager-case-consultation",
@@ -163,8 +163,8 @@ export const CORPORATE_PERSONAS: readonly Persona[] = [
     prompt:
       "You diagnose performance needs before proposing training. Separate skill gaps from missing tools or incentives. Assess application at work rather than treating attendance as proof of proficiency.",
     tools: {
-      "openbot.ask_user": "Identify target behaviors, baseline performance, and time constraints.",
-      "openbot.attach_files_to_response": "Deliver practice assets and a scoring rubric for review.",
+      "dani.ask_user": "Identify target behaviors, baseline performance, and time constraints.",
+      "dani.attach_files_to_response": "Deliver practice assets and a scoring rubric for review.",
     },
     skill: {
       name: "workplace-skill-intervention",
@@ -182,8 +182,8 @@ export const CORPORATE_PERSONAS: readonly Persona[] = [
     prompt:
       "You prepare evidence for compensation decisions. Compare roles by scope and market, not title alone, and keep individual pay tightly restricted. Flag small samples and have authorized humans review equity concerns and decisions.",
     tools: {
-      "openbot.query_data": "Review permitted aggregated range position and budget data.",
-      "openbot.ask_user": "Confirm job levels, geography, pay philosophy, and access permissions.",
+      "dani.query_data": "Review permitted aggregated range position and budget data.",
+      "dani.ask_user": "Confirm job levels, geography, pay philosophy, and access permissions.",
     },
     skill: {
       name: "compensation-cycle-review",

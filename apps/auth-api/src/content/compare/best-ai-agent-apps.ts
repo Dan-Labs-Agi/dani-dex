@@ -1,6 +1,6 @@
 import { BENCHMARK_SOURCES, type RoundupComparison } from "./comparison";
 
-const OPENBOT = "https://github.com/Dan-Labs-Agi/dani-dex";
+const DANI_DEX = "https://github.com/Dan-Labs-Agi/dani-dex";
 
 export const BEST_AI_AGENT_APPS: RoundupComparison = {
   kind: "roundup",
@@ -11,7 +11,7 @@ export const BEST_AI_AGENT_APPS: RoundupComparison = {
   apps: [
     {
       name: "dani-dex",
-      mark: "openbot",
+      mark: "daniDex",
       comparisons: [],
       bestFor: "A team of agents on your own computer, with the AI plans you already pay for.",
       runsOn: "Your computer. Apps for macOS, Windows, Linux, iPhone and Android, and a web app.",
@@ -256,8 +256,8 @@ export const BEST_AI_AGENT_APPS: RoundupComparison = {
       url: "https://about.fb.com/news/2026/11/muse-now-available-in-the-uk-muse-does-the-work-you-stay-in-control/",
     },
     { label: "Muse subscription plans", url: "https://www.meta.com/help/subscriptions/1021145227643680/" },
-    { label: "dani-dex privacy notes", url: `${OPENBOT}/blob/main/PRIVACY.md` },
-    { label: "dani-dex source code", url: OPENBOT },
+    { label: "dani-dex privacy notes", url: `${DANI_DEX}/blob/main/PRIVACY.md` },
+    { label: "dani-dex source code", url: DANI_DEX },
     ...BENCHMARK_SOURCES,
   ],
   checkedAt: "2026-11-27",

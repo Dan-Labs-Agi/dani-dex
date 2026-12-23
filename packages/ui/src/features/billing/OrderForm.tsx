@@ -3,8 +3,8 @@ import {
   type BillingCurrency,
   type BillingInterval,
   type BillingPlanId,
-} from "@openbot/contracts/billing";
-import { catalogCurrencies, type HostedServerCatalogPlan } from "@openbot/contracts/hosted-servers";
+} from "@dani-dex/contracts/billing";
+import { catalogCurrencies, type HostedServerCatalogPlan } from "@dani-dex/contracts/hosted-servers";
 import {
   LICENSE_BUNDLE_DISCOUNT_PERCENT,
   LICENSE_INCLUDED_USERS,
@@ -17,11 +17,11 @@ import {
   licenseMonthlyPrice,
   licenseOrderMonthly,
   type PricingOrder,
-} from "@openbot/contracts/license";
-import type { AppTextKey } from "@openbot/i18n";
-import { Button } from "@openbot/ui/button";
-import { RadioGroup } from "@openbot/ui/complex";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@openbot/ui/select";
+} from "@dani-dex/contracts/license";
+import type { AppTextKey } from "@dani-dex/i18n";
+import { Button } from "@dani-dex/ui/button";
+import { RadioGroup } from "@dani-dex/ui/complex";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@dani-dex/ui/select";
 import { type JSX, Portal } from "@solidjs/web";
 import { type Accessor, createEffect, createMemo, createSignal, createUniqueId, For, Show, untrack } from "solid-js";
 import { RollingPrice } from "../../rolling-price";

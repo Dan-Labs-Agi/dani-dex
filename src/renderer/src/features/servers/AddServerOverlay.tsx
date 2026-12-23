@@ -3,30 +3,30 @@ import {
   type BillingInterval,
   type BillingPlanId,
   isOpenBillingStatus,
-} from "@openbot/contracts/billing";
-import { type BillingDetails, isWithdrawalConsumer } from "@openbot/contracts/billing-details";
+} from "@dani-dex/contracts/billing";
+import { type BillingDetails, isWithdrawalConsumer } from "@dani-dex/contracts/billing-details";
 import type {
   HostedServerCatalog,
   HostedServerCatalogPlan,
   HostedServerEntryPoint,
   HostedServerList,
   HostedServerSummary,
-} from "@openbot/contracts/hosted-servers";
-import type { HostedServersDesktopApi, LicenseDesktopApi, ServerSummary } from "@openbot/contracts/ipc";
-import type { LicenseOrder, LicenseState, PricingOrder } from "@openbot/contracts/license";
-import { classifyFailure } from "@openbot/telemetry";
+} from "@dani-dex/contracts/hosted-servers";
+import type { HostedServersDesktopApi, LicenseDesktopApi, ServerSummary } from "@dani-dex/contracts/ipc";
+import type { LicenseOrder, LicenseState, PricingOrder } from "@dani-dex/contracts/license";
+import { classifyFailure } from "@dani-dex/telemetry";
 import {
   type BillingDetailsCalls,
   type BillingDetailsDraft,
   billingDetailsDraft,
   saveBillingDetails,
-} from "@openbot/ui/features/billing/BillingDetailsFields";
+} from "@dani-dex/ui/features/billing/BillingDetailsFields";
 import type {
   CreatedHostedServer,
   CreateHostedServerInput,
   HostedServerSetupStatus,
-} from "@openbot/ui/features/servers/AddServerDialog";
-import type { OrderConsent } from "@openbot/ui/features/servers/HostedPricingPage";
+} from "@dani-dex/ui/features/servers/AddServerDialog";
+import type { OrderConsent } from "@dani-dex/ui/features/servers/HostedPricingPage";
 import {
   guessHostedCurrency,
   HOSTED_BILLING_CURRENCY,
@@ -35,9 +35,9 @@ import {
   type HostedServerPlan,
   hostedCurrencies,
   hostedServerPlansFromCatalog,
-} from "@openbot/ui/features/servers/HostedServerPricing";
-import { currentText, useText } from "@openbot/ui/text";
-import type { UserErrorDetails } from "@openbot/user-errors";
+} from "@dani-dex/ui/features/servers/HostedServerPricing";
+import { currentText, useText } from "@dani-dex/ui/text";
+import type { UserErrorDetails } from "@dani-dex/user-errors";
 import { Portal } from "@solidjs/web";
 import { createEffect, createSignal, createStore, Loading, onSettled, type ParentProps, Show, untrack } from "solid-js";
 import { actionToast } from "../../action-toast";

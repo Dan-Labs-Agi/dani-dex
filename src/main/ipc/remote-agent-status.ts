@@ -1,10 +1,10 @@
-import { type AgentStatus, decodeProviderModelSources, withModelSources } from "@openbot/contracts/ipc";
-import { TEAM_API_ROUTES } from "@openbot/contracts/team-api-routes";
-import type { TeamCurrentCapability } from "@openbot/contracts/team-protocol/current";
+import { type AgentStatus, decodeProviderModelSources, withModelSources } from "@dani-dex/contracts/ipc";
+import { TEAM_API_ROUTES } from "@dani-dex/contracts/team-api-routes";
+import type { TeamCurrentCapability } from "@dani-dex/contracts/team-protocol/current";
 import {
   PROVIDER_MODEL_SOURCE_CAPABILITY,
   PROVIDER_MODEL_SOURCE_ROUTES,
-} from "@openbot/contracts/team-protocol/provider-model-source-v1";
+} from "@dani-dex/contracts/team-protocol/provider-model-source-v1";
 import { Effect } from "effect";
 import { decodeAgentStatusFromHost } from "../remote-servers/remote-agent-decoding";
 import type { ResponseDecoder } from "../remote-servers/remote-host-decoding";

@@ -1,6 +1,6 @@
-import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
-import type { AvatarImageInput, ServerAppearance } from "@openbot/contracts/ipc";
-import { REMOTE_CHAT_CONTENT_CAPABILITY } from "@openbot/contracts/team-protocol/remote-chat-content-v1";
+import { INPUT_LIMITS } from "@dani-dex/contracts/input-limits";
+import type { AvatarImageInput, ServerAppearance } from "@dani-dex/contracts/ipc";
+import { REMOTE_CHAT_CONTENT_CAPABILITY } from "@dani-dex/contracts/team-protocol/remote-chat-content-v1";
 import {
   Button,
   buttonVariants,
@@ -17,13 +17,13 @@ import {
   Popover,
   SettingsSection,
   Text,
-} from "@openbot/ui";
-import { avatarImageDataUrl, normalizeAvatarFile } from "@openbot/ui/avatar-image";
-import { LeaveServerDialog } from "@openbot/ui/features/servers/LeaveServerDialog";
-import { ServerAppearancePicker } from "@openbot/ui/features/servers/ServerAppearancePicker";
-import { ServerLogo } from "@openbot/ui/features/servers/ServerLogo";
-import { ServerPlushLogo } from "@openbot/ui/server-plush-logo";
-import { useText } from "@openbot/ui/text";
+} from "@dani-dex/ui";
+import { avatarImageDataUrl, normalizeAvatarFile } from "@dani-dex/ui/avatar-image";
+import { LeaveServerDialog } from "@dani-dex/ui/features/servers/LeaveServerDialog";
+import { ServerAppearancePicker } from "@dani-dex/ui/features/servers/ServerAppearancePicker";
+import { ServerLogo } from "@dani-dex/ui/features/servers/ServerLogo";
+import { ServerPlushLogo } from "@dani-dex/ui/server-plush-logo";
+import { useText } from "@dani-dex/ui/text";
 import type { JSX } from "@solidjs/web";
 import { type Accessor, createStore, Show, snapshot } from "solid-js";
 import { actionToast } from "../../action-toast";

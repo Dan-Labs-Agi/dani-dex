@@ -6,23 +6,23 @@ import { createServer, type IncomingMessage, type Server } from "node:http";
 import { createServer as createNetServer } from "node:net";
 import { networkInterfaces } from "node:os";
 import { resolve } from "node:path";
-import { decodeSignalServerMessage } from "@openbot/contracts/signal-protocol/decode";
+import { decodeSignalServerMessage } from "@dani-dex/contracts/signal-protocol/decode";
 import {
   SIGNAL_GO_AWAY_CAPABILITY,
   SIGNAL_RESUME_FROM_CAPABILITY,
   type SignalServerMessage,
-} from "@openbot/contracts/signal-protocol/messages";
-import { REMOTE_TICKET_AUDIENCE, REMOTE_TICKET_PROTOCOL_VERSION } from "@openbot/contracts/signal-protocol/ticket";
-import { createOpenBotLogger } from "@openbot/logging";
+} from "@dani-dex/contracts/signal-protocol/messages";
+import { REMOTE_TICKET_AUDIENCE, REMOTE_TICKET_PROTOCOL_VERSION } from "@dani-dex/contracts/signal-protocol/ticket";
+import { createDaniDexLogger } from "@dani-dex/logging";
 import { exportJWK, SignJWT } from "jose";
 
 const ROOT = resolve(import.meta.dirname, "../../..");
-const OUT = resolve(ROOT, ".openbot-build/signal-cross-home");
+const OUT = resolve(ROOT, ".dani-build/signal-cross-home");
 const WAIT_MS = 15_000;
 const RETRY_MS = 200;
 const GO_AWAY_WITHIN_MS = 1_000;
 
-const logger = createOpenBotLogger("signal-cross-home-e2e");
+const logger = createDaniDexLogger("signal-cross-home-e2e");
 
 const SESSION_SECRET = randomBytes(32).toString("base64url");
 const AUTH_WEBHOOK_SECRET = randomBytes(32).toString("base64url");
@@ -992,5 +992,5 @@ const report = {
   skipped,
 };
 writeFileSync(resolve(OUT, "report.json"), `${JSON.stringify(report, null, 2)}\n`);
-logger.info(`Wrote .openbot-build/signal-cross-home/report.json: ${report.passed} passed, ${report.failed} failed.`);
+logger.info(`Wrote .dani-build/signal-cross-home/report.json: ${report.passed} passed, ${report.failed} failed.`);
 process.exit(failed.length === 0 ? 0 : 1);

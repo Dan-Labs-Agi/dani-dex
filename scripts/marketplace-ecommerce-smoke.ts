@@ -26,7 +26,7 @@ const newSkills = [
   "sku-demand-forecast",
 ];
 
-const reportDirectory = resolve(import.meta.dirname, "../.openbot-build/marketplace-ecommerce");
+const reportDirectory = resolve(import.meta.dirname, "../.dani-build/marketplace-ecommerce");
 await mkdir(reportDirectory, { recursive: true });
 const staging = await mkdtemp(join(reportDirectory, "catalog-"));
 

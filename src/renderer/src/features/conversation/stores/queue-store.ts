@@ -1,6 +1,6 @@
-import type { QueueDelivery } from "@openbot/contracts/ipc";
-import { awaitingReplyEnded } from "@openbot/ui/features/conversation/AwaitingReplies";
-import { agentActivityExitDuration } from "@openbot/ui/features/conversation/activity-timing";
+import type { QueueDelivery } from "@dani-dex/contracts/ipc";
+import { awaitingReplyEnded } from "@dani-dex/ui/features/conversation/AwaitingReplies";
+import { agentActivityExitDuration } from "@dani-dex/ui/features/conversation/activity-timing";
 import { type Accessor, createEffect, createMemo, createSignal, onCleanup, untrack } from "solid-js";
 import { agentAwaitingReplies } from "../../../awaiting-replies";
 import { activeQueueDeliveries, presentQueueDeliveries, queuedDeliveriesInOrder } from "../../../queue-reconciliation";

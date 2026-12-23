@@ -1,8 +1,8 @@
 import { createHash, randomBytes } from "node:crypto";
-import { redactSecrets, registerSecretValue } from "@openbot/logging";
+import { redactSecrets, registerSecretValue } from "@dani-dex/logging";
 import { Effect, Result } from "effect";
 import { z } from "zod";
-import { openBotToolFailure, openBotToolResult } from "./routines/routine-tools";
+import { daniDexToolFailure, daniDexToolResult } from "./routines/routine-tools";
 
 export const AGENTMAIL_SIGNUP_TOOL = "agentmail_signup";
 export const AGENTMAIL_LIST_MESSAGES_TOOL = "agentmail_list_messages";
@@ -13,7 +13,7 @@ export const AGENTMAIL_TOOLS = [AGENTMAIL_SIGNUP_TOOL, AGENTMAIL_LIST_MESSAGES_T
 const CLAIM_URL = "https://console.agentmail.to/claim";
 
 const CLAIM_STEPS =
-  "Ask the user for the 6-digit code AgentMail sends their email address, then call openbot.agentmail_verify with it. Until the inbox is verified, AgentMail holds mail from other senders out of sight.";
+  "Ask the user for the 6-digit code AgentMail sends their email address, then call dani.agentmail_verify with it. Until the inbox is verified, AgentMail holds mail from other senders out of sight.";
 
 const UNCLAIMED_NOTICE =
   "This inbox is unclaimed, and AgentMail holds mail from other senders out of sight until a human claims it. An empty list does not mean nobody wrote. Tell the user the inbox is unclaimed and cannot receive readable mail yet.";
@@ -143,14 +143,14 @@ export const runAgentMailTool = Effect.fn("AgentMail.tool")(
     agentId: string,
     keys: AgentMailKeyStore | null,
   ) {
-    if (!keys?.available()) return openBotToolFailure("The secure AgentMail key store is unavailable.");
+    if (!keys?.available()) return daniDexToolFailure("The secure AgentMail key store is unavailable.");
     if (tool === AGENTMAIL_SIGNUP_TOOL) {
       const input = signupInput.safeParse(args);
-      if (!input.success) return openBotToolFailure("Send the user's email address as humanEmail, or no arguments.");
+      if (!input.success) return daniDexToolFailure("Send the user's email address as humanEmail, or no arguments.");
       const username = `dani-${randomBytes(8).toString("hex")}`;
       const humanEmail = input.data.humanEmail;
       if (humanEmail?.includes("+"))
-        return openBotToolFailure(
+        return daniDexToolFailure(
           "Send the user's real email address, not a plus-address or an alias: AgentMail normalises those to the base address and refuses the signup as already existing.",
         );
       const result = yield* request(
@@ -164,11 +164,11 @@ export const runAgentMailTool = Effect.fn("AgentMail.tool")(
       );
       if (!result.data) {
         if (result.errorCode === "already_exists")
-          return openBotToolFailure(
+          return daniDexToolFailure(
             "AgentMail refused the signup because that email address is already bound to an existing organization. Ask the user to sign in at https://console.agentmail.to to reach it, or use a different address. Do not retry signup.",
             { httpStatus: result.status },
           );
-        return openBotToolFailure("AgentMail did not confirm signup. Do not retry automatically.", {
+        return daniDexToolFailure("AgentMail did not confirm signup. Do not retry automatically.", {
           httpStatus: result.status,
         });
       }
@@ -176,10 +176,10 @@ export const runAgentMailTool = Effect.fn("AgentMail.tool")(
       registerSecretValue(key);
       const stored = yield* Effect.result(keys.setSecrets([[keyName(agentId, inboxId), key]]));
       if (Result.isFailure(stored))
-        return openBotToolFailure(
+        return daniDexToolFailure(
           "AgentMail created the inbox, but dani-dex could not save its key. Do not retry signup automatically.",
         );
-      return openBotToolResult({
+      return daniDexToolResult({
         inboxId: safeText(inboxId, key),
         organizationId: safeText(organizationId, key),
         ...(inboxId.includes("@") ? { emailAddress: safeText(inboxId, key) } : {}),
@@ -187,17 +187,17 @@ export const runAgentMailTool = Effect.fn("AgentMail.tool")(
         ...(humanEmail ? { humanEmail: safeText(humanEmail, key) } : {}),
         claim: { ...claimState(false), codeSent: Boolean(humanEmail) },
         notice: humanEmail
-          ? `This inbox is unverified. AgentMail sent a 6-digit code to ${humanEmail}; ask the user for it and call openbot.agentmail_verify with it. Until then AgentMail holds mail from other senders out of sight, so an empty list does not mean nobody wrote.`
+          ? `This inbox is unverified. AgentMail sent a 6-digit code to ${humanEmail}; ask the user for it and call dani.agentmail_verify with it. Until then AgentMail holds mail from other senders out of sight, so an empty list does not mean nobody wrote.`
           : `${UNCLAIMED_NOTICE} ${CLAIM_STEPS}`,
       });
     }
 
     if (tool === AGENTMAIL_VERIFY_TOOL) {
       const input = verifyInput.safeParse(args);
-      if (!input.success) return openBotToolFailure("Provide the inbox ID and the 6-digit code the user received.");
+      if (!input.success) return daniDexToolFailure("Provide the inbox ID and the 6-digit code the user received.");
       const { inboxId, code } = input.data;
       const key = keys.secret(keyName(agentId, inboxId));
-      if (!key) return openBotToolFailure("This agent has no saved AgentMail key for that inbox.");
+      if (!key) return daniDexToolFailure("This agent has no saved AgentMail key for that inbox.");
       const result = yield* request(
         `${API}/agent/verify`,
         {
@@ -208,10 +208,10 @@ export const runAgentMailTool = Effect.fn("AgentMail.tool")(
         verifyResponse,
       );
       if (!result.data)
-        return openBotToolFailure("AgentMail did not accept the code. Ask the user to check it, then try once more.", {
+        return daniDexToolFailure("AgentMail did not accept the code. Ask the user to check it, then try once more.", {
           httpStatus: result.status,
         });
-      return openBotToolResult({
+      return daniDexToolResult({
         inboxId: safeText(inboxId, key),
         claim: claimState(result.data.verified),
         ...(result.data.verified
@@ -221,11 +221,11 @@ export const runAgentMailTool = Effect.fn("AgentMail.tool")(
     }
 
     const input = listInput.safeParse(args);
-    if (!input.success) return openBotToolFailure("Provide an inbox ID.");
+    if (!input.success) return daniDexToolFailure("Provide an inbox ID.");
     const { inboxId } = input.data;
     const limit = 20;
     const key = keys.secret(keyName(agentId, inboxId));
-    if (!key) return openBotToolFailure("This agent has no saved AgentMail key for that inbox.");
+    if (!key) return daniDexToolFailure("This agent has no saved AgentMail key for that inbox.");
     const result = yield* request(
       `${API}/inboxes/${encodeURIComponent(inboxId)}/messages?limit=${limit}`,
       {
@@ -233,7 +233,7 @@ export const runAgentMailTool = Effect.fn("AgentMail.tool")(
       },
       messagesResponse,
     );
-    if (!result.data) return openBotToolFailure("AgentMail did not return messages.", { httpStatus: result.status });
+    if (!result.data) return daniDexToolFailure("AgentMail did not return messages.", { httpStatus: result.status });
     const organization = yield* request(
       `${API}/organizations`,
       { headers: { Authorization: `Bearer ${key}` } },
@@ -241,7 +241,7 @@ export const runAgentMailTool = Effect.fn("AgentMail.tool")(
     );
     const verified = organization.data?.agent_verified;
     const held = verified === false && result.data.count === 0;
-    return openBotToolResult({
+    return daniDexToolResult({
       count: result.data.count,
       messages: result.data.messages.map(({ message_id, from, subject, preview, timestamp }) => ({
         id: safeText(message_id, key),
@@ -254,5 +254,5 @@ export const runAgentMailTool = Effect.fn("AgentMail.tool")(
       ...(held ? { notice: `${UNCLAIMED_NOTICE} ${CLAIM_STEPS}` } : {}),
     });
   },
-  Effect.catch((message) => Effect.succeed(openBotToolFailure(message))),
+  Effect.catch((message) => Effect.succeed(daniDexToolFailure(message))),
 );

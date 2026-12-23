@@ -1,4 +1,4 @@
-import { type CreditMediaCatalog, parseCreditMediaCatalog } from "@openbot/contracts/credit-media";
+import { type CreditMediaCatalog, parseCreditMediaCatalog } from "@dani-dex/contracts/credit-media";
 import {
   type CreditActivity,
   type CreditCheckoutRequest,
@@ -10,8 +10,8 @@ import {
   parseCreditCheckoutUrl,
   parseCreditRedeemResult,
   parseCreditsState,
-} from "@openbot/contracts/credits";
-import { sourceText } from "@openbot/i18n/source";
+} from "@dani-dex/contracts/credits";
+import { sourceText } from "@dani-dex/i18n/source";
 import { Effect, type Layer } from "effect";
 import {
   type AccountRequestClient,

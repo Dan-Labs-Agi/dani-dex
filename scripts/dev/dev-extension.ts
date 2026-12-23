@@ -3,17 +3,17 @@ import { spawn, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join, resolve } from "node:path";
-import { translateFor } from "@openbot/i18n";
+import { translateFor } from "@dani-dex/i18n";
 import { chromium } from "playwright-core";
 import { readDevStackRecords } from "../dev-automation/stack-registry";
 import { argument } from "../e2e/messaging/channel-e2e-support";
 
 const ROOT = resolve(import.meta.dirname, "../..");
 const EXTENSION = resolve(ROOT, "apps/browser-extension");
-const PROFILE = resolve(ROOT, ".openbot-build/dev-extension-chrome");
+const PROFILE = resolve(ROOT, ".dani-build/dev-extension-chrome");
 const WAIT_MS = 60_000;
 const english = translateFor("en");
-const email = argument("email") ?? "openbot-dev-host@example.com";
+const email = argument("email") ?? "dani-dex-dev-host@example.com";
 const signedOut = process.argv.includes("--signed-out");
 
 const stack = readDevStackRecords().find((record) => resolve(record.projectRoot) === ROOT);

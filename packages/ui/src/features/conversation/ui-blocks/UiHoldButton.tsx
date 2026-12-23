@@ -1,4 +1,4 @@
-import { Button, type ButtonProps } from "@openbot/ui";
+import { Button, type ButtonProps } from "@dani-dex/ui";
 import type { JSX } from "@solidjs/web";
 import { createSignal, onCleanup } from "solid-js";
 

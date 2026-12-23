@@ -2,11 +2,11 @@ import type { ChildProcess } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { createServer } from "node:net";
 import { join } from "node:path";
-import { createOpenBotLogger } from "@openbot/logging";
+import { createDaniDexLogger } from "@dani-dex/logging";
 
 import { closeTunnels, openTunnel, signalTunnelUrl, type TunnelledSpec } from "./dev-tunnels";
 
-const logger = createOpenBotLogger("dev-slack");
+const logger = createDaniDexLogger("dev-slack");
 
 const SLACK_FILE = ".env.slack-dev";
 const SLACK_KEYS = ["OPENBOT_DEV_SLACK_SIGNING_SECRET"] as const;

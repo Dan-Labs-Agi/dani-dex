@@ -74,7 +74,7 @@
 }
 
 .agent-avatar:not(.agent-avatar-on-screen) :is(.agent-avatar-body, .agent-avatar-blink),
-:root[data-openbot-ambient-motion-paused] .agent-avatar :is(.agent-avatar-body, .agent-avatar-blink) {
+:root[data-dani-ambient-motion-paused] .agent-avatar :is(.agent-avatar-body, .agent-avatar-blink) {
   animation-play-state: paused;
 }
 

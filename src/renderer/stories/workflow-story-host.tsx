@@ -6,19 +6,19 @@ import {
   type WorkflowRunPage,
   type WorkflowVersion,
   workflowAssetType,
-} from "@openbot/contracts/ipc";
-import { accountUsageProviderRows } from "@openbot/ui/features/account/account-usage-view";
-import { Sidebar } from "@openbot/ui/features/sidebar/Sidebar";
-import { HelpMenu } from "@openbot/ui/features/updates/HelpMenu";
-import { PageRail, type PageRailPage } from "@openbot/ui/features/window/PageRail";
-import { WorkflowCanvas } from "@openbot/ui/features/workflows/WorkflowCanvas";
+} from "@dani-dex/contracts/ipc";
+import { accountUsageProviderRows } from "@dani-dex/ui/features/account/account-usage-view";
+import { Sidebar } from "@dani-dex/ui/features/sidebar/Sidebar";
+import { HelpMenu } from "@dani-dex/ui/features/updates/HelpMenu";
+import { PageRail, type PageRailPage } from "@dani-dex/ui/features/window/PageRail";
+import { WorkflowCanvas } from "@dani-dex/ui/features/workflows/WorkflowCanvas";
 import {
   WORKFLOW_FEATURES_V1,
   type WorkflowCatalogs,
   type WorkflowFeatures,
-} from "@openbot/ui/features/workflows/workflow-model";
-import type { WorkflowPresence } from "@openbot/ui/features/workflows/workflow-presence";
-import type { WorkflowRunView } from "@openbot/ui/features/workflows/workflow-run-view";
+} from "@dani-dex/ui/features/workflows/workflow-model";
+import type { WorkflowPresence } from "@dani-dex/ui/features/workflows/workflow-presence";
+import type { WorkflowRunView } from "@dani-dex/ui/features/workflows/workflow-run-view";
 import type { JSX } from "@solidjs/web";
 import { createSignal, Show, untrack } from "solid-js";
 import { fn } from "storybook/test";

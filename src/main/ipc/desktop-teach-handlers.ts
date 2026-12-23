@@ -1,5 +1,5 @@
-import type { DesktopTeachScreen, DesktopTeachStopInput } from "@openbot/contracts/ipc";
-import { isDynamicRecord } from "@openbot/contracts/runtime-values";
+import type { DesktopTeachScreen, DesktopTeachStopInput } from "@dani-dex/contracts/ipc";
+import { isDynamicRecord } from "@dani-dex/contracts/runtime-values";
 import { handler, type IpcGroupHandlers, payloadHandler } from "./define-ipc-group";
 
 export interface DesktopTeachIpcDependencies {

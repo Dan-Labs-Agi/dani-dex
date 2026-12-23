@@ -1,4 +1,4 @@
-import type { TeachTrace } from "@openbot/contracts/ipc";
+import type { TeachTrace } from "@dani-dex/contracts/ipc";
 import { describe, expect, it } from "vitest";
 import { readSkillFrontmatter } from "../skills/skill-frontmatter";
 import { teachSkillDraft } from "./teach-skill-draft";

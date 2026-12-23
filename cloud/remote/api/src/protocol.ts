@@ -2,18 +2,18 @@ import {
   type SignalClientMessage,
   type SignalServerMessage,
   SLACK_DELIVERY_RESPONSE_BYTES_LIMIT,
-} from "@openbot/contracts/signal-protocol/messages";
+} from "@dani-dex/contracts/signal-protocol/messages";
 import {
   TELEGRAM_BOT_ID_PATTERN,
   TELEGRAM_TEXT_LIMIT,
   type TelegramCallMethod,
   type TelegramCallParams,
-} from "@openbot/contracts/signal-protocol/telegram-route";
+} from "@dani-dex/contracts/signal-protocol/telegram-route";
 import {
   isWatchRelaySealed,
   WATCH_RELAY_REPLY_SEALED_LIMIT,
   type WatchRelayHostStatus,
-} from "@openbot/contracts/signal-protocol/watch-relay";
+} from "@dani-dex/contracts/signal-protocol/watch-relay";
 import { z } from "zod";
 
 export type {
@@ -24,7 +24,7 @@ export type {
   SlackDeliveryKind,
   SlackDeliveryStatus,
   WebhookDeliveryStatus,
-} from "@openbot/contracts/signal-protocol/messages";
+} from "@dani-dex/contracts/signal-protocol/messages";
 export {
   SIGNAL_CLIENT_RECONNECT_GRACE_MS,
   SIGNAL_DEFAULT_RECONNECT_GRACE_MS,
@@ -32,12 +32,12 @@ export {
   SIGNAL_SESSIONS_ENDED_LIMIT,
   SIGNAL_TURN_CREDENTIAL_TTL_SECONDS,
   SLACK_DELIVERY_BODY_BYTES_LIMIT,
-} from "@openbot/contracts/signal-protocol/messages";
-export type { RemoteTicketClaims } from "@openbot/contracts/signal-protocol/ticket";
+} from "@dani-dex/contracts/signal-protocol/messages";
+export type { RemoteTicketClaims } from "@dani-dex/contracts/signal-protocol/ticket";
 export {
   REMOTE_TICKET_AUDIENCE,
   REMOTE_TICKET_PROTOCOL_VERSION,
-} from "@openbot/contracts/signal-protocol/ticket";
+} from "@dani-dex/contracts/signal-protocol/ticket";
 
 const identifierSchema = z
   .string()

@@ -1,6 +1,6 @@
-import { DESKTOP_TEACH_MAX_ROWS, type DesktopTeachScreen } from "@openbot/contracts/ipc";
-import { decodeList, decodeRecord, requiredNumber, requiredString } from "@openbot/contracts/ipc-decoding";
-import { isString } from "@openbot/contracts/runtime-values";
+import { DESKTOP_TEACH_MAX_ROWS, type DesktopTeachScreen } from "@dani-dex/contracts/ipc";
+import { decodeList, decodeRecord, requiredNumber, requiredString } from "@dani-dex/contracts/ipc-decoding";
+import { isString } from "@dani-dex/contracts/runtime-values";
 
 export function decodeDesktopTeachScreens(value: unknown): DesktopTeachScreen[] {
   return decodeList(value, "desktop teach screens", (entry) => {

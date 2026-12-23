@@ -1,18 +1,18 @@
-import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
+import { INPUT_LIMITS } from "@dani-dex/contracts/input-limits";
 import type {
   QueueDelivery,
   QueueSnapshot,
   ReorderQueueInput,
   SteerQueuedMessageInput,
   UpdateQueuedMessageInput,
-} from "@openbot/contracts/ipc";
-import { TEAM_QUEUE_WINDOW_CAPABILITY } from "@openbot/contracts/team-protocol/current";
+} from "@dani-dex/contracts/ipc";
+import { TEAM_QUEUE_WINDOW_CAPABILITY } from "@dani-dex/contracts/team-protocol/current";
 import {
   decodeQueueEditRequest,
   QueueEditRejectedError,
   TEAM_QUEUE_EDIT_CAPABILITY,
-} from "@openbot/contracts/team-protocol/queue-edit-v1";
-import { sourceText } from "@openbot/i18n/source";
+} from "@dani-dex/contracts/team-protocol/queue-edit-v1";
+import { sourceText } from "@dani-dex/i18n/source";
 import { SteerUnsupportedError } from "../../../backend/agent/delivery/queue-controls";
 import { runCauseEffect } from "../../../backend/effect-boundary";
 import type { TeamApiAgents } from "../dependencies";

@@ -13,7 +13,7 @@ import {
   type CreditMediaUnavailableModel,
   creditMediaCost,
   creditMediaRequiredInput,
-} from "@openbot/contracts/credit-media";
+} from "@dani-dex/contracts/credit-media";
 import {
   WORKFLOW_CREDIT_MODEL_PREFIX,
   WORKFLOW_MEDIA_ASPECTS,
@@ -26,9 +26,9 @@ import {
   type WorkflowMediaKind,
   type WorkflowMediaPriceRequest,
   type WorkflowMediaSpecs,
-} from "@openbot/contracts/ipc";
-import { isOneOf } from "@openbot/contracts/runtime-values";
-import { sourceText } from "@openbot/i18n/source";
+} from "@dani-dex/contracts/ipc";
+import { isOneOf } from "@dani-dex/contracts/runtime-values";
+import { sourceText } from "@dani-dex/i18n/source";
 import { Duration, Effect, Schema, Semaphore } from "effect";
 import { type McpMediaDependencies, type McpMediaFailed, mediaFail, mediaFailed } from "./mcp-media";
 import type { MediaPictureRole } from "./workflow-walk";
@@ -515,7 +515,7 @@ export class CreditMediaWorkflows {
       .store({
         bytes: made.bytes,
         kind: request.kind,
-        name: `openbot-${request.kind}.${extension}`,
+        name: `dani-dex-${request.kind}.${extension}`,
         mimeType: made.mimeType,
       })
       .pipe(Effect.mapError(() => mediaFailed()));

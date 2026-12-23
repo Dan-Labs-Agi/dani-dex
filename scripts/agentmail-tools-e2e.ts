@@ -13,7 +13,7 @@ import { visibleDynamicTools } from "../src/backend/agent/tools/tool-catalog";
 import { ProviderCredentialStore } from "../src/main/providers/provider-credential-store";
 
 const live = process.argv.includes("--live");
-const output = join(import.meta.dirname, "../.openbot-build");
+const output = join(import.meta.dirname, "../.dani-build");
 await mkdir(output, { recursive: true });
 const root = await mkdtemp(join(output, "agentmail-"));
 const path = join(root, "credentials.json");

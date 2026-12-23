@@ -1,11 +1,11 @@
-import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
-import type { AgentModelOption } from "@openbot/contracts/ipc";
+import { INPUT_LIMITS } from "@dani-dex/contracts/input-limits";
+import type { AgentModelOption } from "@dani-dex/contracts/ipc";
 import {
   isFreeKilocodeModel,
   isFreeOpencodeModel,
   KILOCODE_RECOMMENDED_FREE_MODELS,
   OPENCODE_RECOMMENDED_FREE_MODELS,
-} from "@openbot/contracts/ipc";
+} from "@dani-dex/contracts/ipc";
 import type { ModelListResponse } from "../../protocol";
 import type { AgentProvider } from "../../providers/agent-client";
 

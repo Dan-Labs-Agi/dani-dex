@@ -8,12 +8,12 @@ import { type AntigravityCliInfo, resolveAntigravityCli } from "../../../src/bac
 import type { AgentClient } from "../../../src/backend/providers/agent-client";
 import { NO_PROVIDER_CREDENTIALS, requireProviderDriver } from "../../../src/backend/providers/provider-drivers";
 
-const OUT = resolve(import.meta.dirname, "../../../.openbot-build/antigravity-login-path-e2e");
+const OUT = resolve(import.meta.dirname, "../../../.dani-build/antigravity-login-path-e2e");
 const ROOT_VARIABLE = "OPENBOT_ANTIGRAVITY_LOGIN_PATH_E2E_ROOT";
-const MCP_COMMAND = "openbot-e2e-mcp-server";
+const MCP_COMMAND = "dani-dex-e2e-mcp-server";
 
 if (process.env[ROOT_VARIABLE] === undefined) {
-  const root = await mkdtemp(join(tmpdir(), "openbot-antigravity-login-path-e2e-"));
+  const root = await mkdtemp(join(tmpdir(), "dani-dex-antigravity-login-path-e2e-"));
   const home = join(root, "home");
   await mkdir(home, { recursive: true });
   await writeFile(join(home, ".bash_profile"), `export PATH="${join(home, "tools")}:/usr/bin:/bin"\n`);

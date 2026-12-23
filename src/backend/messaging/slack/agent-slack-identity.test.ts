@@ -6,7 +6,7 @@ import {
   slackBotName,
   slackIdentityProblems,
   slackSessionKey,
-} from "@openbot/contracts/agent-slack-identity";
+} from "@dani-dex/contracts/agent-slack-identity";
 import { describe, expect, it } from "vitest";
 
 describe("agent slack identity", () => {

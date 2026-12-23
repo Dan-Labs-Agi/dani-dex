@@ -1,11 +1,11 @@
+import { ATTACHMENT_LIMITS } from "@dani-dex/contracts/input-limits";
+import type { WorkflowMediaKind } from "@dani-dex/contracts/ipc";
+import { type DynamicRecord, isDynamicRecord } from "@dani-dex/contracts/runtime-values";
+import { sourceText } from "@dani-dex/i18n/source";
 import { UnauthorizedError } from "@modelcontextprotocol/sdk/client/auth.js";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport, StreamableHTTPError } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import type { Transport } from "@modelcontextprotocol/sdk/shared/transport.js";
-import { ATTACHMENT_LIMITS } from "@openbot/contracts/input-limits";
-import type { WorkflowMediaKind } from "@openbot/contracts/ipc";
-import { type DynamicRecord, isDynamicRecord } from "@openbot/contracts/runtime-values";
-import { sourceText } from "@openbot/i18n/source";
 import { type Duration, Effect, Schema } from "effect";
 import { readLimitedBody } from "../lib/limited-body";
 import { hostAddresses, isPublicAddress, systemAddressLookup } from "../lib/network-address";

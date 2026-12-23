@@ -1,5 +1,5 @@
-import type { AttachmentSummary, FilePreview, OpenBotDesktopApi } from "@openbot/contracts/ipc";
-import type { AttachmentMediaSource } from "@openbot/ui/features/conversation/AttachmentCards";
+import type { AttachmentSummary, DaniDexDesktopApi, FilePreview } from "@dani-dex/contracts/ipc";
+import type { AttachmentMediaSource } from "@dani-dex/ui/features/conversation/AttachmentCards";
 import type { ChannelMemoriesApi } from "../conversation/memories-port";
 import type { EventRoutinesApi } from "../conversation/routine-webhooks-api";
 import type { ChannelRoutinesApi } from "../conversation/routines-port";
@@ -7,7 +7,7 @@ import type { ChannelFoldersApi } from "./channel-folders-port";
 
 export interface ChannelsPort {
   agent: Pick<
-    OpenBotDesktopApi["agent"],
+    DaniDexDesktopApi["agent"],
     | "channelCommand"
     | "chooseAttachments"
     | "listChannels"
@@ -20,35 +20,35 @@ export interface ChannelsPort {
   > &
     ChannelMemoriesApi &
     ChannelRoutinesApi &
-    Partial<Pick<OpenBotDesktopApi["agent"], "discardDraftAttachment" | "downloadAttachments">> &
-    Partial<Pick<OpenBotDesktopApi["agent"], "deleteChannelMessage">> &
-    Partial<Pick<OpenBotDesktopApi["agent"], "setChannelImage">> &
+    Partial<Pick<DaniDexDesktopApi["agent"], "discardDraftAttachment" | "downloadAttachments">> &
+    Partial<Pick<DaniDexDesktopApi["agent"], "deleteChannelMessage">> &
+    Partial<Pick<DaniDexDesktopApi["agent"], "setChannelImage">> &
     Partial<
       Pick<
-        OpenBotDesktopApi["agent"],
+        DaniDexDesktopApi["agent"],
         "readMediaApproval" | "respondToMediaApproval" | "respondToCreditsHold" | "setCreditsAskMuted"
       >
     > &
-    Partial<ChannelFoldersApi & Pick<OpenBotDesktopApi["agent"], "chooseChannelFolder">> &
+    Partial<ChannelFoldersApi & Pick<DaniDexDesktopApi["agent"], "chooseChannelFolder">> &
     Partial<
       Pick<
-        OpenBotDesktopApi["agent"],
+        DaniDexDesktopApi["agent"],
         "clearChannelContext" | "compactChannelContext" | "channelCompactAvailability" | "deleteChannelHistory"
       >
     >;
   eventRoutines?: EventRoutinesApi | undefined;
-  browser: Pick<OpenBotDesktopApi["browser"], "capturePreview">;
-  openUrl: OpenBotDesktopApi["openUrl"];
+  browser: Pick<DaniDexDesktopApi["browser"], "capturePreview">;
+  openUrl: DaniDexDesktopApi["openUrl"];
   fileActions: "native" | "browser";
   previewAttachment?: (attachment: AttachmentSummary) => Promise<FilePreview>;
   attachmentMedia?: AttachmentMediaSource;
   visualPage?: (attachment: AttachmentSummary) => Promise<string>;
   importAttachments?: (files: File[]) => Promise<AttachmentSummary[]>;
-  onAttachmentImport?: OpenBotDesktopApi["agent"]["onAttachmentImport"];
+  onAttachmentImport?: DaniDexDesktopApi["agent"]["onAttachmentImport"];
 }
 
 export function channelsPort(): ChannelsPort {
-  const api = window.openbot;
+  const api = window.daniDex;
   return {
     agent: api.agent,
     browser: api.browser,

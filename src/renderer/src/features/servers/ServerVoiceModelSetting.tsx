@@ -5,9 +5,9 @@ import {
   isLocalVoiceModelId,
   type LocalVoiceModelId,
   VOICE_MODELS,
-} from "@openbot/contracts/ipc";
-import { ItemDescription, ItemGroup, SettingsSection } from "@openbot/ui";
-import { useText } from "@openbot/ui/text";
+} from "@dani-dex/contracts/ipc";
+import { ItemDescription, ItemGroup, SettingsSection } from "@dani-dex/ui";
+import { useText } from "@dani-dex/ui/text";
 import { createEffect, createMemo, createSignal, Show, untrack } from "solid-js";
 import {
   MODEL_DESCRIPTION,
@@ -35,7 +35,7 @@ export function ServerVoiceModelSetting(
   },
 ) {
   const { t, errorMessage } = useText();
-  const calls = (): HostVoiceModelCalls => props.calls ?? window.openbot.hostAdmin;
+  const calls = (): HostVoiceModelCalls => props.calls ?? window.daniDex.hostAdmin;
   const [snapshot, setSnapshot] = createSignal<HostVoiceModel | null>(null);
   const [loadError, setLoadError] = createSignal<string | null>(null);
   let generation = 0;

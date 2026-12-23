@@ -1,9 +1,9 @@
-import type { AgentTaskInput, OpenBotDesktopApi } from "@openbot/contracts/ipc";
+import type { AgentTaskInput, DaniDexDesktopApi } from "@dani-dex/contracts/ipc";
 import { noteAgentRequest } from "../../agent-requests";
 
 export interface AgentTasksPort
   extends Pick<
-    OpenBotDesktopApi["agent"],
+    DaniDexDesktopApi["agent"],
     | "closeTask"
     | "deleteTask"
     | "listTasks"
@@ -14,7 +14,7 @@ export interface AgentTasksPort
     | "startTask"
     | "stopTask"
   > {
-  listTaskReads?: OpenBotDesktopApi["agent"]["listTaskReads"];
+  listTaskReads?: DaniDexDesktopApi["agent"]["listTaskReads"];
   sendToTask(
     input: AgentTaskInput & {
       text: string;
@@ -23,17 +23,17 @@ export interface AgentTasksPort
       clientMessageId: string;
     },
   ): Promise<unknown>;
-  runQueuedMessageAsTask?: OpenBotDesktopApi["agent"]["runQueuedMessageAsTask"];
-  listArchivedTasks?: OpenBotDesktopApi["agent"]["listArchivedTasks"];
-  readTaskPage?: OpenBotDesktopApi["agent"]["readTaskPage"];
-  readTaskAround?: OpenBotDesktopApi["agent"]["readTaskAround"];
-  branchTask?: OpenBotDesktopApi["agent"]["branchTask"];
+  runQueuedMessageAsTask?: DaniDexDesktopApi["agent"]["runQueuedMessageAsTask"];
+  listArchivedTasks?: DaniDexDesktopApi["agent"]["listArchivedTasks"];
+  readTaskPage?: DaniDexDesktopApi["agent"]["readTaskPage"];
+  readTaskAround?: DaniDexDesktopApi["agent"]["readTaskAround"];
+  branchTask?: DaniDexDesktopApi["agent"]["branchTask"];
   deleteTaskMessage?: ((input: { agentId: string; taskId: string; messageId: string }) => Promise<void>) | undefined;
-  queue?: Pick<OpenBotDesktopApi["agent"], "cancelQueuedMessage" | "steerQueuedMessage" | "reorderQueue"> | undefined;
+  queue?: Pick<DaniDexDesktopApi["agent"], "cancelQueuedMessage" | "steerQueuedMessage" | "reorderQueue"> | undefined;
 }
 
 export function agentTasksPort(server: string): AgentTasksPort {
-  const { agent } = window.openbot;
+  const { agent } = window.daniDex;
   return {
     listTasks: (agentId) => agent.listTasks(agentId, server),
     listArchivedTasks: (input) => agent.listArchivedTasks(input, server),

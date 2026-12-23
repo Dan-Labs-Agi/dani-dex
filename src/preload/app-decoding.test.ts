@@ -12,7 +12,7 @@ import type {
   TeachTraceSummary,
   UpdateStatus,
   WorkflowNotificationOpenedEvent,
-} from "@openbot/contracts/ipc";
+} from "@dani-dex/contracts/ipc";
 import { describe, expect, it } from "vitest";
 import {
   decodeAccountSessions,

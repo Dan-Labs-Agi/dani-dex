@@ -1,11 +1,11 @@
 // @vitest-environment node
 
-import { parseBillingState } from "@openbot/contracts/billing";
-import { parseBillingDetails as parseDetails } from "@openbot/contracts/billing-details";
-import { parseCreditActivity, parseCreditsState } from "@openbot/contracts/credits";
-import { parseHostedServerCatalog, parseHostedServerList } from "@openbot/contracts/hosted-servers";
-import { parseHostedSiteList } from "@openbot/contracts/hosted-sites";
-import { parseLicenseState } from "@openbot/contracts/license";
+import { parseBillingState } from "@dani-dex/contracts/billing";
+import { parseBillingDetails as parseDetails } from "@dani-dex/contracts/billing-details";
+import { parseCreditActivity, parseCreditsState } from "@dani-dex/contracts/credits";
+import { parseHostedServerCatalog, parseHostedServerList } from "@dani-dex/contracts/hosted-servers";
+import { parseHostedSiteList } from "@dani-dex/contracts/hosted-sites";
+import { parseLicenseState } from "@dani-dex/contracts/license";
 import { describe, expect, it } from "vitest";
 import { freeAccountState } from "../../apps/dani-account/src/free-state";
 

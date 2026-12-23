@@ -4,9 +4,9 @@ import {
   CHAT_VISUAL_STATIC_SANDBOX,
   type ChatVisualKey,
   parseChatVisualMessage,
-} from "@openbot/contracts/chat-visual";
-import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
-import { ChatVisual } from "@openbot/ui/features/conversation/ChatVisual";
+} from "@dani-dex/contracts/chat-visual";
+import { INPUT_LIMITS } from "@dani-dex/contracts/input-limits";
+import { ChatVisual } from "@dani-dex/ui/features/conversation/ChatVisual";
 import { render, screen, waitFor } from "@solidjs/testing-library";
 import { afterEach, describe, expect, it, vi } from "vitest";
 

@@ -1,4 +1,4 @@
-import type { TeachCaptureStatus, TeachTrace } from "@openbot/contracts/ipc";
+import type { TeachCaptureStatus, TeachTrace } from "@dani-dex/contracts/ipc";
 import { describe, expect, it } from "vitest";
 import { discardTeachDesktop, startTeachDesktop, stopTeachDesktop, type TeachDesktopCalls } from "./teach-desktop-flow";
 

@@ -1,9 +1,9 @@
 import { isNotFound } from "@tanstack/solid-router";
 import {
-  OPENBOT_SOCIAL_IMAGE_ALT,
-  OPENBOT_SOCIAL_IMAGE_META,
-  OPENBOT_SOCIAL_IMAGE_URL,
-  OPENBOT_X_HANDLE,
+  DANI_DEX_SOCIAL_IMAGE_ALT,
+  DANI_DEX_SOCIAL_IMAGE_META,
+  DANI_DEX_SOCIAL_IMAGE_URL,
+  DANI_DEX_X_HANDLE,
   type PageSocialImage,
   pageSocialImageMeta,
 } from "../../lib/site-metadata";
@@ -22,7 +22,7 @@ function pageMeta(url: string, text: MarketplaceHeadText) {
     { property: "og:title", content: text.title },
     { property: "og:description", content: text.description },
     { name: "twitter:card", content: "summary_large_image" },
-    { name: "twitter:site", content: OPENBOT_X_HANDLE },
+    { name: "twitter:site", content: DANI_DEX_X_HANDLE },
     { name: "twitter:title", content: text.title },
     { name: "twitter:description", content: text.description },
   ];
@@ -52,7 +52,7 @@ export interface MarketplaceListingHeadInput {
 
 export async function marketplaceListingHead(input: MarketplaceListingHeadInput, siteUrl: string) {
   const url = new URL(input.path, siteUrl).toString();
-  const { AGENT_TEMPLATE_CARD } = await import("@openbot/contracts/ipc");
+  const { AGENT_TEMPLATE_CARD } = await import("@dani-dex/contracts/ipc");
   const cardUrl = input.cardUrl ? new URL(input.cardUrl, siteUrl).toString() : null;
   const card = cardUrl
     ? [
@@ -65,9 +65,9 @@ export async function marketplaceListingHead(input: MarketplaceListingHeadInput,
         { name: "twitter:image:alt", content: input.text.imageAlt },
       ]
     : [
-        ...OPENBOT_SOCIAL_IMAGE_META,
-        { name: "twitter:image", content: OPENBOT_SOCIAL_IMAGE_URL },
-        { name: "twitter:image:alt", content: OPENBOT_SOCIAL_IMAGE_ALT },
+        ...DANI_DEX_SOCIAL_IMAGE_META,
+        { name: "twitter:image", content: DANI_DEX_SOCIAL_IMAGE_URL },
+        { name: "twitter:image:alt", content: DANI_DEX_SOCIAL_IMAGE_ALT },
       ];
   return {
     meta: [...pageMeta(url, input.text), ...(input.pending ? [NOINDEX] : []), ...card],

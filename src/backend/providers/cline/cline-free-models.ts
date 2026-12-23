@@ -1,9 +1,9 @@
-import { isAgentModel } from "@openbot/contracts/ipc";
-import { createOpenBotLogger } from "@openbot/logging";
+import { isAgentModel } from "@dani-dex/contracts/ipc";
+import { createDaniDexLogger } from "@dani-dex/logging";
 import { Effect, Schema } from "effect";
 import type { AcpModel } from "../acp/acp-configuration";
 
-const logger = createOpenBotLogger("provider-runtime");
+const logger = createDaniDexLogger("provider-runtime");
 
 export const CLINE_RECOMMENDED_MODELS_URL = "https://api.cline.bot/api/v1/ai/cline/recommended-models";
 

@@ -1,6 +1,6 @@
-import { AppLogo, type AppLogoVariant, ProviderLogo } from "@openbot/brand";
-import type { CreditMediaModel } from "@openbot/contracts/credit-media";
-import { usagePaceRemainingPercent, usageTone } from "@openbot/team-client/plan-limits";
+import { AppLogo, type AppLogoVariant, ProviderLogo } from "@dani-dex/brand";
+import type { CreditMediaModel } from "@dani-dex/contracts/credit-media";
+import { usagePaceRemainingPercent, usageTone } from "@dani-dex/team-client/plan-limits";
 import {
   Bot,
   BriefcaseBusiness,
@@ -24,10 +24,10 @@ import {
   Store,
   toast,
   Waypoints,
-} from "@openbot/ui";
-import { AccountUsageDetails, AccountUsageWindowList } from "@openbot/ui/features/account/AccountUsageDetails";
-import { type AccountUsageProviderRow, accountUsageRowKey } from "@openbot/ui/features/account/account-usage-view";
-import { useText } from "@openbot/ui/text";
+} from "@dani-dex/ui";
+import { AccountUsageDetails, AccountUsageWindowList } from "@dani-dex/ui/features/account/AccountUsageDetails";
+import { type AccountUsageProviderRow, accountUsageRowKey } from "@dani-dex/ui/features/account/account-usage-view";
+import { useText } from "@dani-dex/ui/text";
 import { Dynamic, type JSX } from "@solidjs/web";
 import { createMemo, createSignal, For, onCleanup, onSettled, Show } from "solid-js";
 import { CreditIcon } from "../credits/CreditIcon";

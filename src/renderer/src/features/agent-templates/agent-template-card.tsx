@@ -1,6 +1,6 @@
-import { AppLogo } from "@openbot/brand";
-import { AGENT_TEMPLATE_CARD, type AgentTemplatePreview } from "@openbot/contracts/ipc";
-import { avatarHeadColor, createStaticAvatarSvg } from "@openbot/ui/bloub-avatar";
+import { AppLogo } from "@dani-dex/brand";
+import { AGENT_TEMPLATE_CARD, type AgentTemplatePreview } from "@dani-dex/contracts/ipc";
+import { avatarHeadColor, createStaticAvatarSvg } from "@dani-dex/ui/bloub-avatar";
 import { render } from "@solidjs/web";
 import { flush } from "solid-js";
 import { loadImage, loadSvg, withAlpha } from "../../avatar-canvas";
@@ -48,12 +48,12 @@ function themeColors(): ThemeColors {
     return value;
   };
   return {
-    canvas: token("--openbot-bg-native-canvas"),
-    primary: token("--openbot-text-primary"),
-    secondary: token("--openbot-text-secondary"),
-    muted: token("--openbot-text-muted"),
-    logo: token("--openbot-logo-production"),
-    logoEye: token("--openbot-logo-production-eye"),
+    canvas: token("--dani-bg-native-canvas"),
+    primary: token("--dani-text-primary"),
+    secondary: token("--dani-text-secondary"),
+    muted: token("--dani-text-muted"),
+    logo: token("--dani-logo-production"),
+    logoEye: token("--dani-logo-production-eye"),
   };
 }
 

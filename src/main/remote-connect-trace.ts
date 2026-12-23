@@ -1,4 +1,4 @@
-import { ticketSignalHome } from "@openbot/contracts/signal-protocol/ticket";
+import { ticketSignalHome } from "@dani-dex/contracts/signal-protocol/ticket";
 import { quantize } from "./lifecycle/resource-summary";
 import type { TraceSpan } from "./lifecycle/trace-file";
 

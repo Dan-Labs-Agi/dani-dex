@@ -1,16 +1,16 @@
-import { customAgentIdOfModel } from "@openbot/contracts/agent-providers";
-import { developmentStartingModel } from "@openbot/contracts/development-defaults";
-import type { AgentModelId, AgentModelOption, AgentProviderStatus, CreateAgentInput } from "@openbot/contracts/ipc";
-import { defaultProviderModel, isFreeModel, PICKER_PROVIDERS } from "@openbot/contracts/ipc";
-import { sourceText } from "@openbot/i18n/source";
-import { createOpenBotLogger } from "@openbot/logging";
+import { customAgentIdOfModel } from "@dani-dex/contracts/agent-providers";
+import { developmentStartingModel } from "@dani-dex/contracts/development-defaults";
+import type { AgentModelId, AgentModelOption, AgentProviderStatus, CreateAgentInput } from "@dani-dex/contracts/ipc";
+import { defaultProviderModel, isFreeModel, PICKER_PROVIDERS } from "@dani-dex/contracts/ipc";
+import { sourceText } from "@dani-dex/i18n/source";
+import { createDaniDexLogger } from "@dani-dex/logging";
 import type { AgentProvider } from "../../providers/agent-client";
 import { DEFAULT_AGENT_PROVIDER } from "../../stores/agent-store";
 import { providerLabel } from "../conversation/thread-items";
 import { AgentSettingsRefused } from "../profiles/agent-settings-refused";
 import { providerCanRun, providerNotReadyText } from "./model-tools";
 
-const logger = createOpenBotLogger("model-choice");
+const logger = createDaniDexLogger("model-choice");
 
 /**
  * The ids the app's own hosted route serves. The managed harness lists its whole catalogue beside them, and a

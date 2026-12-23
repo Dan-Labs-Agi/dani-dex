@@ -1,4 +1,4 @@
-import type { AvatarColor, AvatarHue } from "@openbot/contracts/ipc";
+import type { AvatarColor, AvatarHue } from "@dani-dex/contracts/ipc";
 import { characterFaceUrl } from "./features/agents/character-faces";
 
 export type AvatarMotion = "hover" | "always" | "idle";
@@ -20,14 +20,14 @@ export {
   isAvatarColorChoice,
   SUPPORTED_AVATAR_SILHOUETTES,
   type SupportedAvatarSilhouetteId,
-} from "@openbot/brand/bloub-avatar";
+} from "@dani-dex/brand/bloub-avatar";
 export {
   type AvatarMood,
   avatarMoodIsBusy,
   avatarMoodPresentation,
   SHAPE_SAFE_STATES,
   type ShapeSafeStateId,
-} from "@openbot/brand/bloub-avatar-motion";
+} from "@dani-dex/brand/bloub-avatar-motion";
 
 export function createStaticAvatarSvg(
   seed: string,

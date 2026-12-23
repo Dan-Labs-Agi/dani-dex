@@ -1,10 +1,10 @@
 import { createHash, randomUUID } from "node:crypto";
 import { mkdir, readFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
-import { playableMediaKind } from "@openbot/contracts/attachment-files";
-import { rewriteAttachmentReferences } from "@openbot/contracts/attachment-references";
-import type { ImageSize } from "@openbot/contracts/image-size";
-import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
+import { playableMediaKind } from "@dani-dex/contracts/attachment-files";
+import { rewriteAttachmentReferences } from "@dani-dex/contracts/attachment-references";
+import type { ImageSize } from "@dani-dex/contracts/image-size";
+import { INPUT_LIMITS } from "@dani-dex/contracts/input-limits";
 import type {
   AgentRuntimeWorkItem,
   AgentTaskAwaitedReply,
@@ -22,7 +22,7 @@ import type {
   QueuedMessageReceipt,
   QueueSnapshot,
   QueueSteerFallback,
-} from "@openbot/contracts/ipc";
+} from "@dani-dex/contracts/ipc";
 import {
   AGENT_EXCHANGE_ITEM_TYPE,
   AGENT_RUNTIME_ATTENTION_LIMIT,
@@ -33,11 +33,11 @@ import {
   isConversationMessageSender,
   isMessageReaction,
   QUEUE_STEER_FALLBACKS,
-} from "@openbot/contracts/ipc";
-import { type DynamicRecord, isNumber, isOneOf, isString } from "@openbot/contracts/runtime-values";
-import { QueueEditRejectedError } from "@openbot/contracts/team-protocol/queue-edit-v1";
-import { sourceText } from "@openbot/i18n/source";
-import { createOpenBotLogger, redactText } from "@openbot/logging";
+} from "@dani-dex/contracts/ipc";
+import { type DynamicRecord, isNumber, isOneOf, isString } from "@dani-dex/contracts/runtime-values";
+import { QueueEditRejectedError } from "@dani-dex/contracts/team-protocol/queue-edit-v1";
+import { sourceText } from "@dani-dex/i18n/source";
+import { createDaniDexLogger, redactText } from "@dani-dex/logging";
 import { Effect, Result } from "effect";
 import { StoredStateFailure, storedIO, storedSync, toStoredStateFailure } from "../database/stored-state-effects";
 import {
@@ -54,14 +54,14 @@ export type { ExportedAttachmentFile, GeneratedAttachmentSource } from "../files
 
 import { MailboxDeliveryGate } from "../conversations/mailbox-delivery-gate";
 import { runIdOrigins } from "../conversations/message-run-ids";
+import type { DaniDexDatabase } from "../dani-dex-database";
 import { routineNameInLimit } from "../database/legacy-conversation-message";
 import { type MailboxRowLookup, mailboxReactionRowKey } from "../database/mailbox-projection";
 import { isEmptyStoredFile, parseStoredJson } from "../lib/atomic-json-file";
-import type { OpenBotDatabase } from "../openbot-database";
 import { isRecord } from "../protocol";
 import { recordRestartActivity } from "../restart-activity";
 
-const logger = createOpenBotLogger("mailbox-store");
+const logger = createDaniDexLogger("mailbox-store");
 const MAX_ATTACHMENTS = INPUT_LIMITS.attachments;
 const FAILED_REQUEST_REASON_LIMIT = 2_000;
 const FAILED_REQUEST_KEY_PREFIX = "failed-request:";
@@ -317,7 +317,7 @@ export const MESSAGING_LANE = "\u0001messaging";
 export class MailboxStore {
   readonly #statePath: string;
   readonly #files: AttachmentFiles;
-  readonly #database: OpenBotDatabase;
+  readonly #database: DaniDexDatabase;
   readonly #queueUpdates = new Set<string>();
   #usesMessagingLane: (agentId: string, linkId: string) => boolean = () => true;
   readonly #editHolds = new Map<string, { editId: string; startedAt: number }>();
@@ -348,7 +348,7 @@ export class MailboxStore {
     reactionKeys: new Set<string>(),
   };
 
-  constructor(userDataPath: string, sharedRoot: string, database: OpenBotDatabase) {
+  constructor(userDataPath: string, sharedRoot: string, database: DaniDexDatabase) {
     this.#statePath = join(userDataPath, "mailbox.json");
     this.#files = new AttachmentFiles({ userDataPath, sharedRoot });
     this.#database = database;

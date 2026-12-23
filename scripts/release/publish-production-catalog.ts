@@ -4,13 +4,13 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { R2Bucket } from "@cloudflare/workers-types";
-import { isDynamicRecord, isNumber, isString } from "@openbot/contracts/runtime-values";
-import { createOpenBotLogger, toLogValue } from "@openbot/logging";
+import { isDynamicRecord, isNumber, isString } from "@dani-dex/contracts/runtime-values";
+import { createDaniDexLogger, toLogValue } from "@dani-dex/logging";
 import { getPlatformProxy } from "wrangler";
 import { buildProductionCatalog } from "../build/build-production-catalog";
 import { cloudflareAccessHeaders } from "../hosting/cloudflare-access-headers";
 
-const logger = createOpenBotLogger("publish-production-catalog");
+const logger = createDaniDexLogger("publish-production-catalog");
 
 const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const authApiRoot = join(projectRoot, "apps", "auth-api");
@@ -121,7 +121,7 @@ export async function publishProductionCatalog(
   target: "local" | "production" = "production",
 ): Promise<void> {
   const mode = target === "local" ? "--local" : "--remote";
-  const temporaryRoot = await mkdtemp(join(tmpdir(), "openbot-production-publish-"));
+  const temporaryRoot = await mkdtemp(join(tmpdir(), "dani-dex-production-publish-"));
   try {
     const artifactRoot = join(temporaryRoot, "artifacts");
     await buildProductionCatalog(artifactRoot);
@@ -192,7 +192,7 @@ interface CatalogListing {
 }
 
 export async function unpublishedCatalogEntries(): Promise<string[]> {
-  const temporaryRoot = await mkdtemp(join(tmpdir(), "openbot-production-catalog-check-"));
+  const temporaryRoot = await mkdtemp(join(tmpdir(), "dani-dex-production-catalog-check-"));
   try {
     const artifactRoot = join(temporaryRoot, "artifacts");
     await buildProductionCatalog(artifactRoot);

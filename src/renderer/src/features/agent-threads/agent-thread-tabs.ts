@@ -1,7 +1,7 @@
-import type { AgentTask } from "@openbot/contracts/ipc";
-import { TOAST_DURATION, toast } from "@openbot/ui";
-import { DRAFT_THREAD_ID, MAIN_THREAD_ID } from "@openbot/ui/features/conversation/threads/thread-types";
-import { currentText } from "@openbot/ui/text";
+import type { AgentTask } from "@dani-dex/contracts/ipc";
+import { TOAST_DURATION, toast } from "@dani-dex/ui";
+import { DRAFT_THREAD_ID, MAIN_THREAD_ID } from "@dani-dex/ui/features/conversation/threads/thread-types";
+import { currentText } from "@dani-dex/ui/text";
 import { createEffect, createSignal, onCleanup, untrack } from "solid-js";
 import { createScopeGuard } from "../../scope-lifetime";
 import type { AgentTasks } from "../agent-tasks/agent-tasks-state";

@@ -5,7 +5,7 @@ import type { RemoteTeamHost } from "../../../packages/team-client/src/remote-di
 import { createRemoteTeamPeer, type RemoteTeamPeerActions } from "../../../packages/team-client/src/remote-peer";
 
 const ROOT = resolve(import.meta.dirname, "../../..");
-const OUT = join(ROOT, ".openbot-build", "web-hidden-host-peers-e2e");
+const OUT = join(ROOT, ".dani-build", "web-hidden-host-peers-e2e");
 const WEB_HOST_CONNECTIONS = join(ROOT, "src/renderer/src/features/web-client/web-host-connections.ts");
 
 type AcquireHostLock = (accountId: string, hostId: string, options?: { wait?: AbortSignal }) => Promise<() => void>;

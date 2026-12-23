@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import type { McpServerConfig } from "@openbot/contracts/ipc";
+import type { McpServerConfig } from "@dani-dex/contracts/ipc";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
 import type { McpServerDrop } from "../../../src/backend/mcp/mcp-provider-shapes";
 import type { AgentClient } from "../../../src/backend/providers/agent-client";
@@ -10,7 +10,7 @@ import { requireProviderDriver } from "../../../src/backend/providers/provider-d
 import { CustomAgentStore } from "../../../src/main/providers/custom-agent-store";
 import { installFakeAgent, readJsonl, runTurn, startThread, stopClients, xorCipher } from "../../provider-fakes/host";
 
-const OUT = resolve(import.meta.dirname, "../../../.openbot-build/acp-mcp-server-names-e2e");
+const OUT = resolve(import.meta.dirname, "../../../.dani-build/acp-mcp-server-names-e2e");
 
 interface SessionRequest {
   method: string;
@@ -24,7 +24,7 @@ interface Report {
   reply?: string;
 }
 
-const root = await mkdtemp(join(tmpdir(), "openbot-acp-mcp-names-e2e-"));
+const root = await mkdtemp(join(tmpdir(), "dani-dex-acp-mcp-names-e2e-"));
 const report: Report = { passed: false };
 const clients: AgentClient[] = [];
 

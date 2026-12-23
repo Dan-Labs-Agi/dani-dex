@@ -1,5 +1,5 @@
-import type { AgentStatus, CustomProviderSummary } from "@openbot/contracts/ipc";
-import { translateFor } from "@openbot/i18n";
+import type { AgentStatus, CustomProviderSummary } from "@dani-dex/contracts/ipc";
+import { translateFor } from "@dani-dex/i18n";
 import { createRoot } from "solid-js";
 import { describe, expect, it } from "vitest";
 import { createProviderModelRails } from "./provider-model-rails";

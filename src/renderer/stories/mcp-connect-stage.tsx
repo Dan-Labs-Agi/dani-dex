@@ -1,9 +1,9 @@
-import type { McpServerConfig, McpTestResult } from "@openbot/contracts/ipc";
-import type { McpKeyFlow } from "@openbot/contracts/mcp-connect-flows";
-import { Button, Text } from "@openbot/ui";
-import type { McpConnectSubject } from "@openbot/ui/features/settings/McpConnectShell";
-import type { MarketplacePluginApp } from "@openbot/ui/features/settings/marketplace-plugins";
-import { holdFlag } from "@openbot/ui/utils";
+import type { McpServerConfig, McpTestResult } from "@dani-dex/contracts/ipc";
+import type { McpKeyFlow } from "@dani-dex/contracts/mcp-connect-flows";
+import { Button, Text } from "@dani-dex/ui";
+import type { McpConnectSubject } from "@dani-dex/ui/features/settings/McpConnectShell";
+import type { MarketplacePluginApp } from "@dani-dex/ui/features/settings/marketplace-plugins";
+import { holdFlag } from "@dani-dex/ui/utils";
 import type { JSX } from "@solidjs/web";
 import { createSignal, onCleanup, Show } from "solid-js";
 import { createPluginAppConfig } from "../src/features/settings/marketplace-plugin-catalog";

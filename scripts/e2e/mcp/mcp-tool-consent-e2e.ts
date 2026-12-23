@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { join, resolve } from "node:path";
-import type { AgentEvent, AgentPromptQuestion, ConversationSnapshot } from "@openbot/contracts/ipc";
+import type { AgentEvent, AgentPromptQuestion, ConversationSnapshot } from "@dani-dex/contracts/ipc";
 import { Effect } from "effect";
 import { AttentionRegistry } from "../../../src/backend/agent/attention-registry";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
@@ -18,7 +18,7 @@ import {
 import { CodexAppServerClient } from "../../../src/backend/providers/app-server-client";
 import { ApprovalAutomation } from "../../../src/main/approval-automation-store";
 
-const OUT = resolve(import.meta.dirname, "../../../.openbot-build/mcp-tool-consent-e2e");
+const OUT = resolve(import.meta.dirname, "../../../.dani-build/mcp-tool-consent-e2e");
 const DECISION = "mcp-elicitation-decision";
 const NL = String.fromCharCode(10);
 

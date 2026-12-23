@@ -1,7 +1,7 @@
-import { CONTEXT_IMPORT_PROMPTS, type ContextImportSource } from "@openbot/contracts/context-import-prompts";
-import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
-import { Button, Textarea } from "@openbot/ui";
-import { useText } from "@openbot/ui/text";
+import { CONTEXT_IMPORT_PROMPTS, type ContextImportSource } from "@dani-dex/contracts/context-import-prompts";
+import { INPUT_LIMITS } from "@dani-dex/contracts/input-limits";
+import { Button, Textarea } from "@dani-dex/ui";
+import { useText } from "@dani-dex/ui/text";
 import { createStore, For, onSettled, Show, untrack } from "solid-js";
 import { type ImportEntry, type ImportProvider, parseImport, redactImportText } from "./context-import";
 

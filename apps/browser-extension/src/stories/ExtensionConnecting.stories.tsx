@@ -1,5 +1,5 @@
-import type { CentralAuthUser } from "@openbot/contracts/ipc";
-import type { RemoteTeamHost } from "@openbot/team-client/remote-directory";
+import type { CentralAuthUser } from "@dani-dex/contracts/ipc";
+import type { RemoteTeamHost } from "@dani-dex/team-client/remote-directory";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { ConnectingScreen } from "../ConnectingScreen";
 import { NoServersScreen } from "../NoServersScreen";

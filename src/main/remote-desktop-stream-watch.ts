@@ -1,4 +1,4 @@
-import { sourceText } from "@openbot/i18n/source";
+import { sourceText } from "@dani-dex/i18n/source";
 
 const STALL_MS = 20_000;
 const FIRST_FRAME_MS = 60_000;

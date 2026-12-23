@@ -10,20 +10,20 @@ import type {
   UpdateFailureCode,
   UpdateStatus,
   UpdateTrack,
-} from "@openbot/contracts/ipc";
-import { isUpdateBusyPhase } from "@openbot/contracts/ipc";
-import { isNewerRelease } from "@openbot/contracts/release-version";
-import { sourceText } from "@openbot/i18n/source";
-import { createOpenBotLogger, toLogValue } from "@openbot/logging";
+} from "@dani-dex/contracts/ipc";
+import { isUpdateBusyPhase } from "@dani-dex/contracts/ipc";
+import { isNewerRelease } from "@dani-dex/contracts/release-version";
+import { sourceText } from "@dani-dex/i18n/source";
+import { createDaniDexLogger, toLogValue } from "@dani-dex/logging";
 import { Cause, Deferred, Effect, Exit, Fiber, Result, Schema, Scope, Semaphore } from "effect";
 import type { ProgressInfo, UpdateInfo } from "electron-updater";
 import type { HostUpdateState } from "../../../packages/contracts/src/host-manager";
 import { causeHelpers } from "../../backend/effect-boundary";
 import { verifyWindowsUpdateSignature } from "../windows-update-signature";
 import { writeUpdateHandover, writeUpdateInstallRecord } from "./update-install-guard";
-import type { OpenBotSiblingInstance, SiblingScanFailed } from "./update-sibling-instances";
+import type { DaniDexSiblingInstance, SiblingScanFailed } from "./update-sibling-instances";
 
-const logger = createOpenBotLogger("update");
+const logger = createDaniDexLogger("update");
 
 export type UpdateCancellationToken = {
   readonly cancelled: boolean;
@@ -104,7 +104,7 @@ export function electronUpdaterCacheDirectory(): string {
       : process.platform === "darwin"
         ? join(homedir(), "Library", "Caches")
         : process.env.XDG_CACHE_HOME || join(homedir(), ".cache");
-  return join(root, "openbot-updater");
+  return join(root, "dani-dex-updater");
 }
 
 type UpdateOperation = "check" | "download" | "install";
@@ -119,7 +119,7 @@ interface UpdateServiceOptions {
   enabled: boolean;
   autoDownload: boolean;
   beforeInstall: () => Promise<void>;
-  checkSiblingInstances?: (() => Effect.Effect<readonly OpenBotSiblingInstance[], SiblingScanFailed>) | undefined;
+  checkSiblingInstances?: (() => Effect.Effect<readonly DaniDexSiblingInstance[], SiblingScanFailed>) | undefined;
   currentUid?: number | undefined;
   platform?: NodeJS.Platform;
   appBundlePath?: string | undefined;
@@ -591,7 +591,7 @@ export class UpdateService extends EventEmitter<UpdateServiceEvents> {
     return Effect.gen({ self: this }, function* () {
       this.#pendingInstallRequests += 1;
       const siblings = yield* Effect.suspend(
-        () => this.#options.checkSiblingInstances?.() ?? Effect.succeed<readonly OpenBotSiblingInstance[]>([]),
+        () => this.#options.checkSiblingInstances?.() ?? Effect.succeed<readonly DaniDexSiblingInstance[]>([]),
       ).pipe(
         Effect.mapError(({ cause }) => new UpdateOperationFailure({ cause })),
         Effect.ensuring(
@@ -665,7 +665,7 @@ export class UpdateService extends EventEmitter<UpdateServiceEvents> {
     }).pipe(Effect.uninterruptible);
   }
 
-  #siblingSessionMessage(siblings: readonly OpenBotSiblingInstance[]): string {
+  #siblingSessionMessage(siblings: readonly DaniDexSiblingInstance[]): string {
     const currentUid = this.#options.currentUid;
     if (currentUid !== undefined && siblings.every((sibling) => sibling.uid === currentUid)) {
       return sourceText("error.update.siblingSessionSameAccount");

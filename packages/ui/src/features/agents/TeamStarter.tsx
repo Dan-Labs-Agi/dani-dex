@@ -1,5 +1,5 @@
-import type { TeamTemplate } from "@openbot/contracts/team-templates";
-import { Button, Heading, Text } from "@openbot/ui";
+import type { TeamTemplate } from "@dani-dex/contracts/team-templates";
+import { Button, Heading, Text } from "@dani-dex/ui";
 import { For } from "solid-js";
 import { useText } from "../../text";
 import { AgentAvatar } from "./AgentAvatar";
@@ -30,7 +30,7 @@ export function TeamStarter(props: TeamStarterProps) {
               gap: "8px",
               padding: "12px",
               border: "1px solid var(--border, #8884)",
-              "border-radius": "var(--openbot-radius-card)",
+              "border-radius": "var(--dani-radius-card)",
             }}
           >
             <Heading as="h3" size="sm">

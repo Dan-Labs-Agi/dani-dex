@@ -1,4 +1,4 @@
-import type { AcceptedOwnerTransfer, OwnerTransfer } from "@openbot/contracts/owner-transfer";
+import type { AcceptedOwnerTransfer, OwnerTransfer } from "@dani-dex/contracts/owner-transfer";
 import {
   Alert,
   AlertContent,
@@ -9,8 +9,8 @@ import {
   Dialog,
   TriangleAlert,
   toast,
-} from "@openbot/ui";
-import { useText } from "@openbot/ui/text";
+} from "@dani-dex/ui";
+import { useText } from "@dani-dex/ui/text";
 import { createEffect, createMemo, createStore, Show } from "solid-js";
 
 interface OwnerTransferPromptCalls {

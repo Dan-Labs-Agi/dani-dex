@@ -1,7 +1,7 @@
-import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
-import type { MemoryEntry } from "@openbot/contracts/ipc";
-import { sourceText } from "@openbot/i18n/source";
-import type { OpenBotDatabase } from "../openbot-database";
+import { INPUT_LIMITS } from "@dani-dex/contracts/input-limits";
+import type { MemoryEntry } from "@dani-dex/contracts/ipc";
+import { sourceText } from "@dani-dex/i18n/source";
+import type { DaniDexDatabase } from "../dani-dex-database";
 import { MemoryStore, type MemoryTables } from "../stores/memory-store";
 
 const MESSAGING_MEMORY_TABLES: MemoryTables = {
@@ -14,7 +14,7 @@ const MESSAGING_MEMORY_TABLES: MemoryTables = {
 };
 
 export class MessagingMemoryStore extends MemoryStore {
-  constructor(database: OpenBotDatabase) {
+  constructor(database: DaniDexDatabase) {
     super(database, MESSAGING_MEMORY_TABLES);
   }
 

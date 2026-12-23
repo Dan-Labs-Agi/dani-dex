@@ -63,7 +63,7 @@ try {
   );
   const body = await response.json();
   const report = JSON.stringify({ route: legacy ? "free-chat" : "free-pool", attempts, status: response.status, body });
-  const out = resolve(import.meta.dir, "../../../.openbot-build");
+  const out = resolve(import.meta.dir, "../../../.dani-build");
   await mkdir(out, { recursive: true });
   await writeFile(resolve(out, legacy ? "model2-fallback-legacy-e2e.json" : "model2-fallback-e2e.json"), `${report}\n`);
   console.log(report);

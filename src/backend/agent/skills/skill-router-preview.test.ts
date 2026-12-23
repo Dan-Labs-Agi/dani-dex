@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { isDynamicRecord } from "@openbot/contracts/runtime-values";
+import { isDynamicRecord } from "@dani-dex/contracts/runtime-values";
 import { describe, expect, it } from "vitest";
 import { parse as parseYaml } from "yaml";
 import { listLaunchCatalog } from "../../providers/launch-catalog";

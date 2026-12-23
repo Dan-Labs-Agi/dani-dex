@@ -1,7 +1,7 @@
-import type { WithdrawFeedbackStatus } from "@openbot/contracts/ipc";
-import { Heading, Text } from "@openbot/ui";
-import type { AgentProfile, ChatActionMarkerModel } from "@openbot/ui/data";
-import { ChatActionMarker } from "@openbot/ui/features/conversation/ChatActionMarker";
+import type { WithdrawFeedbackStatus } from "@dani-dex/contracts/ipc";
+import { Heading, Text } from "@dani-dex/ui";
+import type { AgentProfile, ChatActionMarkerModel } from "@dani-dex/ui/data";
+import { ChatActionMarker } from "@dani-dex/ui/features/conversation/ChatActionMarker";
 import { createSignal } from "solid-js";
 import { fn } from "storybook/test";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";

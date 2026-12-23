@@ -2,13 +2,13 @@ import { randomBytes } from "node:crypto";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { createOpenBotLogger } from "@openbot/logging";
+import { createDaniDexLogger } from "@dani-dex/logging";
 import { Effect } from "effect";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
 import { resolveRemoteDesktopRuntime } from "../../../src/main/remote-desktop-runtime-artifact";
 import { SunshineMoonlightRuntime } from "../../../src/main/sunshine-moonlight-runtime";
 
-const logger = createOpenBotLogger("remote-desktop-runtime-smoke");
+const logger = createDaniDexLogger("remote-desktop-runtime-smoke");
 
 if (process.platform !== "darwin" && process.platform !== "linux") {
   throw new Error("The local runtime smoke test supports macOS and Linux only.");
@@ -30,7 +30,7 @@ const runtime = new SunshineMoonlightRuntime({
   stateDirectory,
   platform: process.platform,
   credentials: {
-    username: process.env.OPENBOT_SMOKE_USERNAME ?? `openbot-${randomBytes(8).toString("hex")}`,
+    username: process.env.OPENBOT_SMOKE_USERNAME ?? `dani-dex-${randomBytes(8).toString("hex")}`,
     password: process.env.OPENBOT_SMOKE_PASSWORD ?? randomBytes(24).toString("base64url"),
   },
   getDisplays: () => [{ id: "1", label: "Primary display", width: 1920, height: 1080, primary: true }],

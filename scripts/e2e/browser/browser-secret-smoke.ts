@@ -48,7 +48,7 @@ async function runFrameScenario(browser: BrowserHost): Promise<void> {
       if (!password || !submit) throw new Error(`The ${path} snapshot does not show the frame's fields.`);
       const prepared = await runCauseEffect(
         browser.prepareSecret({
-          namespace: "openbot_browser",
+          namespace: "dani_browser",
           tool: "submit_secret",
           threadId: "secret-thread",
           ownerAgentId: "secret-agent",
@@ -88,9 +88,9 @@ async function runFrameScenario(browser: BrowserHost): Promise<void> {
     report.completed === true &&
     report.snapshotHasValue === false &&
     report.otherSiteRefused === true;
-  await mkdir(".openbot-build", { recursive: true });
+  await mkdir(".dani-build", { recursive: true });
   await writeFile(
-    ".openbot-build/browser-secret-frame.json",
+    ".dani-build/browser-secret-frame.json",
     JSON.stringify({ status: passed ? "passed" : "issues_found", ...report }, null, 2),
   );
   if (!passed) throw new Error(`Secure fill in a frame is wrong: ${JSON.stringify(report)}`);
@@ -121,7 +121,7 @@ async function failedFillEndsView(browser: BrowserHost): Promise<string | null> 
     try {
       const handoff = await runCauseEffect(
         browser.prepareSecret({
-          namespace: "openbot_browser",
+          namespace: "dani_browser",
           tool: "submit_secret",
           threadId: "secret-thread",
           ownerAgentId: "secret-agent",
@@ -203,7 +203,7 @@ async function runLiveViewScenario(browser: BrowserHost): Promise<void> {
     await nextFrame("before the card");
     const handoff = await runCauseEffect(
       browser.prepareSecret({
-        namespace: "openbot_browser",
+        namespace: "dani_browser",
         tool: "submit_secret",
         threadId: "secret-thread",
         ownerAgentId: "secret-agent",
@@ -245,8 +245,8 @@ async function runLiveViewScenario(browser: BrowserHost): Promise<void> {
       secretInPage: page.includes(secret),
       failedFillViewEnded,
     };
-    await mkdir(".openbot-build", { recursive: true });
-    await writeFile(".openbot-build/browser-secret-live-view.json", JSON.stringify(report, null, 2));
+    await mkdir(".dani-build", { recursive: true });
+    await writeFile(".dani-build/browser-secret-live-view.json", JSON.stringify(report, null, 2));
     if (report.status !== "passed")
       throw new Error(`The live view did not stay usable around a password card: ${JSON.stringify(report)}`);
   } finally {
@@ -405,7 +405,7 @@ export async function runSecretHandoffScenario(browser: BrowserHost, localOrigin
       if (!tabContents) throw new Error(`Missing ${path} fixture.`);
       await waitForPresentedFrame(tabContents);
       const params: DynamicToolCallParams = {
-        namespace: "openbot_browser",
+        namespace: "dani_browser",
         tool: "submit_secret",
         threadId: "secret-thread",
         ownerAgentId: "secret-agent",
@@ -466,7 +466,7 @@ export async function runSecretHandoffScenario(browser: BrowserHost, localOrigin
         const label = `${selector} with submission=${submission} and vault=${vault}`;
         const prepared = await runCauseEffect(
           browser.prepareSecret({
-            namespace: "openbot_browser",
+            namespace: "dani_browser",
             tool: "submit_secret",
             threadId: "secret-thread",
             ownerAgentId: "secret-agent",
@@ -514,7 +514,7 @@ export async function runSecretHandoffScenario(browser: BrowserHost, localOrigin
         await waitForPresentedFrame(contents);
         const handoff = await runCauseEffect(
           browser.prepareSecret({
-            namespace: "openbot_browser",
+            namespace: "dani_browser",
             tool: "submit_secret",
             threadId: "secret-thread",
             ownerAgentId: "secret-agent",
@@ -553,7 +553,7 @@ export async function runSecretHandoffScenario(browser: BrowserHost, localOrigin
         if (!contents) throw new Error("Missing combined sign-in fixture.");
         await waitForPresentedFrame(contents);
         const params = ({ saved = true, codeSelector = "#combined-code" } = {}): DynamicToolCallParams => ({
-          namespace: "openbot_browser",
+          namespace: "dani_browser",
           tool: "submit_secret",
           threadId: "secret-thread",
           ownerAgentId: "secret-agent",
@@ -611,7 +611,7 @@ export async function runSecretHandoffScenario(browser: BrowserHost, localOrigin
       try {
         const handoff = await runCauseEffect(
           browser.prepareSecret({
-            namespace: "openbot_browser",
+            namespace: "dani_browser",
             tool: "submit_secret",
             threadId: "secret-thread",
             ownerAgentId: "secret-agent",
@@ -665,7 +665,7 @@ export async function runSecretHandoffScenario(browser: BrowserHost, localOrigin
       try {
         const handoff = await runCauseEffect(
           browser.prepareSecret({
-            namespace: "openbot_browser",
+            namespace: "dani_browser",
             tool: "submit_secret",
             threadId: "secret-thread",
             ownerAgentId: "secret-agent",
@@ -699,7 +699,7 @@ export async function runSecretHandoffScenario(browser: BrowserHost, localOrigin
       try {
         const handoff = await runCauseEffect(
           browser.prepareSecret({
-            namespace: "openbot_browser",
+            namespace: "dani_browser",
             tool: "submit_secret",
             threadId: "secret-thread",
             ownerAgentId: "secret-agent",
@@ -744,7 +744,7 @@ export async function runSecretHandoffScenario(browser: BrowserHost, localOrigin
       try {
         const failure = await runCauseEffect(
           browser.prepareSecret({
-            namespace: "openbot_browser",
+            namespace: "dani_browser",
             tool: "submit_secret",
             threadId: "secret-thread",
             ownerAgentId: "secret-agent",
@@ -783,7 +783,7 @@ export async function runSecretHandoffScenario(browser: BrowserHost, localOrigin
         await waitForPresentedFrame(signupContents);
         const result = await runCauseEffect(
           browser.prepareSecret({
-            namespace: "openbot_browser",
+            namespace: "dani_browser",
             tool: "submit_secret",
             threadId: "secret-thread",
             ownerAgentId: "secret-agent",
@@ -817,9 +817,9 @@ export async function runSecretHandoffScenario(browser: BrowserHost, localOrigin
       }
     }
     if (!vaultFillable) throw new Error("A sign-up password and confirmation were not vault-fillable.");
-    await mkdir(".openbot-build", { recursive: true });
+    await mkdir(".dani-build", { recursive: true });
     await writeFile(
-      ".openbot-build/browser-secret-confirm-password.json",
+      ".dani-build/browser-secret-confirm-password.json",
       JSON.stringify({ status: "passed", vaultFillable, signup }, null, 2),
     );
     const mirroredTab = await runCauseEffect(
@@ -831,7 +831,7 @@ export async function runSecretHandoffScenario(browser: BrowserHost, localOrigin
       await waitForPresentedFrame(mirroredContents);
       const handoff = await runCauseEffect(
         browser.prepareSecret({
-          namespace: "openbot_browser",
+          namespace: "dani_browser",
           tool: "submit_secret",
           threadId: "secret-thread",
           ownerAgentId: "secret-agent",
@@ -873,8 +873,8 @@ export async function runSecretHandoffScenario(browser: BrowserHost, localOrigin
         fieldEmpty: page.value === "" && !page.attribute,
         snapshotHasValue: snapshot.includes(secret),
       };
-      await mkdir(".openbot-build", { recursive: true });
-      await writeFile(".openbot-build/browser-secret-mirrored-value.json", JSON.stringify(report, null, 2));
+      await mkdir(".dani-build", { recursive: true });
+      await writeFile(".dani-build/browser-secret-mirrored-value.json", JSON.stringify(report, null, 2));
       if (report.status !== "passed")
         throw new Error(`A same-document sign-in lost its answer: ${JSON.stringify(report)}`);
     } finally {
@@ -893,7 +893,7 @@ export async function runSecretHandoffScenario(browser: BrowserHost, localOrigin
       );
       const handoff = await runCauseEffect(
         browser.prepareSecret({
-          namespace: "openbot_browser",
+          namespace: "dani_browser",
           tool: "submit_secret",
           threadId: "secret-thread",
           ownerAgentId: "secret-agent",
@@ -923,7 +923,7 @@ export async function runSecretHandoffScenario(browser: BrowserHost, localOrigin
       const tool = (name: string, args: DynamicToolCallParams["arguments"]) =>
         runCauseEffect(
           browser.handleDynamicTool({
-            namespace: "openbot_browser",
+            namespace: "dani_browser",
             tool: name,
             threadId: "secret-thread",
             ownerAgentId: "secret-agent",
@@ -982,8 +982,8 @@ export async function runSecretHandoffScenario(browser: BrowserHost, localOrigin
         cssTargetRefused,
         refClickWorks,
       };
-      await mkdir(".openbot-build", { recursive: true });
-      await writeFile(".openbot-build/browser-secret-dialog.json", JSON.stringify(report, null, 2));
+      await mkdir(".dani-build", { recursive: true });
+      await writeFile(".dani-build/browser-secret-dialog.json", JSON.stringify(report, null, 2));
       if (report.status !== "passed")
         throw new Error(`A password fill in a dialog lost the dialog or showed the value: ${JSON.stringify(report)}`);
     } finally {
@@ -997,7 +997,7 @@ export async function runSecretHandoffScenario(browser: BrowserHost, localOrigin
       if (!stuckContents) throw new Error("Missing takeover view fixture.");
       const handoff = await runCauseEffect(
         browser.prepareSecret({
-          namespace: "openbot_browser",
+          namespace: "dani_browser",
           tool: "submit_secret",
           threadId: "secret-thread",
           ownerAgentId: "secret-agent",
@@ -1051,8 +1051,8 @@ export async function runSecretHandoffScenario(browser: BrowserHost, localOrigin
         takeoverViewFrames: frames > 0,
         secretInPage: page.includes(secret),
       };
-      await mkdir(".openbot-build", { recursive: true });
-      await writeFile(".openbot-build/browser-secret-takeover-view.json", JSON.stringify(report, null, 2));
+      await mkdir(".dani-build", { recursive: true });
+      await writeFile(".dani-build/browser-secret-takeover-view.json", JSON.stringify(report, null, 2));
       if (report.status !== "passed")
         throw new Error(`The takeover view of a protected tab is wrong: ${JSON.stringify(report)}`);
     } finally {
@@ -1069,7 +1069,7 @@ export async function runSecretHandoffScenario(browser: BrowserHost, localOrigin
         if (!lostContents) throw new Error("Missing failed fill fixture.");
         const handoff = await runCauseEffect(
           browser.prepareSecret({
-            namespace: "openbot_browser",
+            namespace: "dani_browser",
             tool: "submit_secret",
             threadId: "secret-thread",
             ownerAgentId: "secret-agent",
@@ -1109,7 +1109,7 @@ export async function runSecretHandoffScenario(browser: BrowserHost, localOrigin
         );
         const closed = await runCauseEffect(
           browser.handleDynamicTool({
-            namespace: "openbot_browser",
+            namespace: "dani_browser",
             tool: "close_tab",
             threadId: "secret-thread",
             ownerAgentId: "secret-agent",
@@ -1143,7 +1143,7 @@ export async function runSecretHandoffScenario(browser: BrowserHost, localOrigin
       if (!heldContents) throw new Error("Missing failed fill fixture.");
       const handoff = await runCauseEffect(
         browser.prepareSecret({
-          namespace: "openbot_browser",
+          namespace: "dani_browser",
           tool: "submit_secret",
           threadId: "secret-thread",
           ownerAgentId: "secret-agent",
@@ -1160,7 +1160,7 @@ export async function runSecretHandoffScenario(browser: BrowserHost, localOrigin
       const tool = (name: string, args: DynamicToolCallParams["arguments"]) =>
         runCauseEffect(
           browser.handleDynamicTool({
-            namespace: "openbot_browser",
+            namespace: "dani_browser",
             tool: name,
             threadId: "secret-thread",
             ownerAgentId: "secret-agent",
@@ -1203,8 +1203,8 @@ export async function runSecretHandoffScenario(browser: BrowserHost, localOrigin
       status: Object.values(lostResults).every((result) => result.passed) ? "passed" : "issues_found",
       ...lostResults,
     };
-    await mkdir(".openbot-build", { recursive: true });
-    await writeFile(".openbot-build/browser-secret-ended-fill.json", JSON.stringify(lostReport, null, 2));
+    await mkdir(".dani-build", { recursive: true });
+    await writeFile(".dani-build/browser-secret-ended-fill.json", JSON.stringify(lostReport, null, 2));
     if (lostReport.status !== "passed")
       throw new Error(`A tab stayed locked after its saved login ended: ${JSON.stringify(lostReport)}`);
     await runLiveViewScenario(browser);

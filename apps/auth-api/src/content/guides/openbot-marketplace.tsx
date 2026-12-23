@@ -6,7 +6,7 @@ import marketplaceMenu from "./media/openbot-marketplace/marketplace-menu.png";
 
 const GUIDE_TITLE = "How to Use the dani-dex Marketplace: Agents, Skills, and Plugins";
 
-export function OpenBotMarketplace() {
+export function DaniDexMarketplace() {
   return (
     <>
       <p>

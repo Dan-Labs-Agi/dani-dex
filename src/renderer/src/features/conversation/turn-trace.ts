@@ -1,6 +1,6 @@
-import type { AgentProfile } from "@openbot/ui/data";
-import type { AgentStepsTrace } from "@openbot/ui/features/conversation/AgentSteps";
-import { useText } from "@openbot/ui/text";
+import type { AgentProfile } from "@dani-dex/ui/data";
+import type { AgentStepsTrace } from "@dani-dex/ui/features/conversation/AgentSteps";
+import { useText } from "@dani-dex/ui/text";
 import { currentDevicePlatform } from "../../send-shortcut-preference";
 import type { createTurnSteps } from "./turn-steps";
 

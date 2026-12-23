@@ -1,4 +1,4 @@
-import type { AgentModelOption } from "@openbot/contracts/ipc";
+import type { AgentModelOption } from "@dani-dex/contracts/ipc";
 
 export interface Persona {
   id: string;

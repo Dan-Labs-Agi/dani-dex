@@ -1,10 +1,10 @@
-import type { DynamicRecord } from "@openbot/contracts/runtime-values";
+import type { DynamicRecord } from "@dani-dex/contracts/runtime-values";
 import {
   SIGNAL_PROTOCOL_VERSION,
   type SignalServerMessage,
   SLACK_DELIVERY_RESPONSE_BYTES_LIMIT,
-} from "@openbot/contracts/signal-protocol/messages";
-import type { SlackRouteTeam } from "@openbot/contracts/signal-protocol/slack-route";
+} from "@dani-dex/contracts/signal-protocol/messages";
+import type { SlackRouteTeam } from "@dani-dex/contracts/signal-protocol/slack-route";
 
 type SlackDelivery = Extract<SignalServerMessage, { type: "slack-delivery" }>;
 

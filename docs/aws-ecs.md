@@ -119,7 +119,7 @@ then:
 
 ```sh
 aws ecs execute-command --cluster openbot --task <task ID> --container openbot \
-  --interactive --command "openbot login"
+  --interactive --command "dani-dex login"
 ```
 
 `dani-dex status`, `logout` and `name` work in the same way. The log is in the CloudWatch log group

@@ -1,7 +1,7 @@
-import type { AgentWelcomeUser } from "@openbot/contracts/agent-welcome";
-import type { CreateAgentInput } from "@openbot/contracts/ipc";
-import { createAgentInitialMessage } from "@openbot/ui/features/agents/agent-initial-message";
-import type { FirstAgentDraft } from "@openbot/ui/features/agents/FirstAgentSetup";
+import type { AgentWelcomeUser } from "@dani-dex/contracts/agent-welcome";
+import type { CreateAgentInput } from "@dani-dex/contracts/ipc";
+import { createAgentInitialMessage } from "@dani-dex/ui/features/agents/agent-initial-message";
+import type { FirstAgentDraft } from "@dani-dex/ui/features/agents/FirstAgentSetup";
 
 export type NewAgentDraft = Pick<FirstAgentDraft, "name" | "purpose" | "avatarSeed" | "avatarHue" | "avatarColor"> &
   Partial<Pick<FirstAgentDraft, "provider" | "model" | "reasoningEffort" | "providerAccountId">>;

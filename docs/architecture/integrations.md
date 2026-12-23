@@ -407,7 +407,7 @@ is one folder per plugin in [`marketplace/plugin-catalog/`](../../marketplace/pl
    leaves out the vendor icon addresses: the phone loads icons from `/plugins/icon/<slug>?app=<id>`.
 5. For an `http` server, run `bun run test:mcp-catalog`
    ([`mcp-catalog-smoke.ts`](../../scripts/e2e/mcp/mcp-catalog-smoke.ts)). It connects to the live servers
-   with no account and writes `.openbot-build/mcp-catalog-smoke/report.json`. It needs the network,
+   with no account and writes `.dani-build/mcp-catalog-smoke/report.json`. It needs the network,
    so it is a manual run and not a CI gate.
 
 The smoke checks an `http` server with no `auth` or with a `link` flow. It skips `stdio` servers and
@@ -749,7 +749,7 @@ Team API adapters stay while a release in the support window speaks them (see [T
    [`team-admin-requests.ts`](../../packages/team-client/src/team-admin-requests.ts), and gate them
    on the host's capabilities in the web client.
 8. **Bootstrap.** Make sure that the capability is not in bootstrap.
-9. **Text.** Error messages use `sourceText(key)` with keys in all languages of `@openbot/i18n`.
+9. **Text.** Error messages use `sourceText(key)` with keys in all languages of `@dani-dex/i18n`.
 
 ## Test a sign-in through a joined server
 
@@ -794,10 +794,10 @@ There are three parts:
 
 - **Content script** (`src/x-content.ts`, built as one IIFE file, `x-content.js`). It finds the parts of
   an X page with CSS selectors only. When a reply mentions @OpenBot_ and the server answers `ready`, it
-  sets `data-openbot-x` on the reply button, and CSS gives the button the dani-dex look and motion. A
+  sets `data-dani-x` on the reply button, and CSS gives the button the dani-dex look and motion. A
   click (or Cmd/Ctrl+Enter) is stopped in the capture phase. The script reads the post, the posts above
   it and the author's next posts (no replies by other people), gives them to the worker, and clicks the
-  button again with `data-openbot-x-pass`, so X posts the reply at once.
+  button again with `data-dani-x-pass`, so X posts the reply at once.
   Each part has selectors for the earlier X web app (`data-testid`) and for the X web app of November
   2026, which has no test ids: its text box is a `textarea`, so the script reads its value. That app
   shows no `<time datetime>`, so the time comes from the status ID in the post link (an X ID holds its

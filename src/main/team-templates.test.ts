@@ -4,8 +4,8 @@ import {
   inferNameFromEmail,
   inferOrganizationFromEmail,
   onboardingSuggestedName,
-} from "@openbot/contracts/google-profile";
-import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
+} from "@dani-dex/contracts/google-profile";
+import { INPUT_LIMITS } from "@dani-dex/contracts/input-limits";
 import {
   DEFAULT_STARTER_TEAM_ID,
   personalizeTeamTemplate,
@@ -14,7 +14,7 @@ import {
   TEAM_SHARED_RULES,
   teamInstallPlan,
   teamTemplateProblem,
-} from "@openbot/contracts/team-templates";
+} from "@dani-dex/contracts/team-templates";
 import { describe, expect, it } from "vitest";
 
 describe("starter teams", () => {
@@ -66,12 +66,12 @@ describe("starter teams", () => {
   });
 
   it("ignores synthetic dev fallback names and reserved example domains during onboarding", () => {
-    expect(inferOrganizationFromEmail("openbot-dev-host@example.com", "example.com")).toBeNull();
-    expect(inferNameFromEmail("openbot-dev-host@example.com")).toBeNull();
+    expect(inferOrganizationFromEmail("dani-dex-dev-host@example.com", "example.com")).toBeNull();
+    expect(inferNameFromEmail("dani-dex-dev-host@example.com")).toBeNull();
     expect(
       onboardingSuggestedName({
-        email: "openbot-dev-host@example.com",
-        name: "Openbot Dev Host",
+        email: "dani-dex-dev-host@example.com",
+        name: "DaniDex Dev Host",
       }),
     ).toBe("");
     expect(

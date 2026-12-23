@@ -1,5 +1,5 @@
-import { SwitchField } from "@openbot/ui";
-import { useText } from "@openbot/ui/text";
+import { SwitchField } from "@dani-dex/ui";
+import { useText } from "@dani-dex/ui/text";
 import { setMotionEffect, useMotionEffect } from "../../motion-preference";
 
 export function MotionSwitches() {

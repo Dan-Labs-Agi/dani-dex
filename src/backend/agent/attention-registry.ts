@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
-import type { CreditMediaGenerationKind } from "@openbot/contracts/credit-media";
-import type { FeedbackPhone } from "@openbot/contracts/feedback";
+import type { CreditMediaGenerationKind } from "@dani-dex/contracts/credit-media";
+import type { FeedbackPhone } from "@dani-dex/contracts/feedback";
 import type {
   AgentApproval,
   AgentApprovalKind,
@@ -22,7 +22,7 @@ import type {
   RespondToCreditsHoldInput,
   RespondToMediaApprovalInput,
   RespondToPromptInput,
-} from "@openbot/contracts/ipc";
+} from "@dani-dex/contracts/ipc";
 import {
   AGENT_RUNTIME_ATTENTION_LIMIT,
   AGENT_WELCOME_ITEM_TYPE,
@@ -30,9 +30,9 @@ import {
   cardBrand,
   NEAR_PAYMENT_ITEM_TYPE,
   NEAR_WALLET_LIMITS,
-} from "@openbot/contracts/ipc";
-import { type DynamicRecord, isDynamicRecord, isOneOf, isString } from "@openbot/contracts/runtime-values";
-import { normalizeTwoStepKey, twoStepKeySecret } from "@openbot/contracts/two-step-code";
+} from "@dani-dex/contracts/ipc";
+import { type DynamicRecord, isDynamicRecord, isOneOf, isString } from "@dani-dex/contracts/runtime-values";
+import { normalizeTwoStepKey, twoStepKeySecret } from "@dani-dex/contracts/two-step-code";
 import {
   type ConversationUiBlock,
   normalizeConversationUiBlock,
@@ -54,9 +54,9 @@ import {
   uiBlockResponseFromAnswers,
   uiConfirmPreviewEdit,
   validateUiBlockResponse,
-} from "@openbot/contracts/ui-blocks";
-import { sourceText } from "@openbot/i18n/source";
-import { createOpenBotLogger, redactText, registerSecretValue, toLogValue } from "@openbot/logging";
+} from "@dani-dex/contracts/ui-blocks";
+import { sourceText } from "@dani-dex/i18n/source";
+import { createDaniDexLogger, redactText, registerSecretValue, toLogValue } from "@dani-dex/logging";
 import { Deferred, Effect, Option, Result, Schema } from "effect";
 import { getDomain } from "tldts";
 import { type BrowserOperationError, browserFailure, secureInputFailure } from "../browser/browser-effects";
@@ -144,7 +144,7 @@ import {
 import { nearPaymentText } from "./near-payment-message";
 import { compactRuntimeApproval, compactRuntimeQuestion } from "./turns/runtime-snapshot";
 
-const logger = createOpenBotLogger("attention-registry");
+const logger = createDaniDexLogger("attention-registry");
 
 interface PendingPrompt {
   client: AgentClient;
@@ -280,7 +280,7 @@ interface MediaApprovalAnswer {
   readonly via: CreditAnswerVia;
 }
 
-const TOOL_APPROVAL_METHOD = "openbot/tool-approval";
+const TOOL_APPROVAL_METHOD = "dani-dex/tool-approval";
 const MESSAGING_QUESTION_REFUSED =
   "This conversation is in an external chat, where nobody can answer a question card. Ask the question in your answer: the person replies in the conversation.";
 const MESSAGING_REQUEST_CARD_REFUSED =
@@ -831,7 +831,7 @@ export class AttentionRegistry {
         .map((pending) => ({
           requestId: this.#localHandle(pending),
           questions: structuredClone(pending.questions),
-          requiresOpenBot: pending.questions.some(localQuestionNeedsOpenBot),
+          requiresOpenBot: pending.questions.some(localQuestionNeedsDaniDex),
         })),
       approvals: [...this.#approvals.values()]
         .filter((pending) => pending.approval.agentId === agentId)
@@ -851,7 +851,7 @@ export class AttentionRegistry {
       const pending = [...this.#prompts.values()].find(
         (entry) => entry.agentId === agentId && this.#localHandles.get(entry) === input.requestId,
       );
-      if (!pending || pending.questions.some(localQuestionNeedsOpenBot)) {
+      if (!pending || pending.questions.some(localQuestionNeedsDaniDex)) {
         return yield* attentionStep(() => {
           throw new InactiveAttentionRequest(sourceText("error.backend.promptInactive"));
         });
@@ -3103,7 +3103,7 @@ class AttentionOperationFailed extends Schema.TaggedError<AttentionOperationFail
   cause: Schema.Defect(),
 }) {}
 
-function localQuestionNeedsOpenBot(question: AgentPromptQuestion): boolean {
+function localQuestionNeedsDaniDex(question: AgentPromptQuestion): boolean {
   return (
     question.isSecret ||
     redactText(question.id) !== question.id ||

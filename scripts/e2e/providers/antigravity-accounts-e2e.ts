@@ -2,18 +2,18 @@ import assert from "node:assert/strict";
 import { chmod, mkdir, mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import type { ProviderAccountStatus } from "@openbot/contracts/ipc";
-import { sourceText } from "@openbot/i18n/source";
+import type { ProviderAccountStatus } from "@dani-dex/contracts/ipc";
+import { sourceText } from "@dani-dex/i18n/source";
 import { Cause, Effect, Exit } from "effect";
 import { ConversationRuntime } from "../../../src/backend/agent/conversation/conversation-runtime";
 import { ProviderAccountStore } from "../../../src/backend/agent/providers/provider-account-store";
 import { ProviderRuntime } from "../../../src/backend/agent/providers/provider-runtime";
+import { DaniDexDatabase } from "../../../src/backend/dani-dex-database";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
-import { OpenBotDatabase } from "../../../src/backend/openbot-database";
 import { BUILT_IN_PROVIDER_DRIVERS, NO_PROVIDER_CREDENTIALS } from "../../../src/backend/providers/provider-drivers";
 import { AgentStore } from "../../../src/backend/stores/agent-store";
 
-const OUT = resolve(import.meta.dirname, "../../../.openbot-build/antigravity-accounts-e2e");
+const OUT = resolve(import.meta.dirname, "../../../.dani-build/antigravity-accounts-e2e");
 const SAVED_KEY = "fake-gemini-key-for-the-first-account";
 const GOOGLE_PAGE = "https://accounts.google.com/o/oauth2/auth?client_id=fake&state=fake&prompt=consent";
 const GOOGLE_PAGE_WITH_CHOOSER =
@@ -173,7 +173,7 @@ interface Report {
   sameLogin?: { ownEmailAtStart: string | null; error: string; stored: number; rows: number };
 }
 
-const root = await mkdtemp(join(tmpdir(), "openbot-antigravity-accounts-e2e-"));
+const root = await mkdtemp(join(tmpdir(), "dani-dex-antigravity-accounts-e2e-"));
 const log = join(root, "agy.jsonl");
 const approve = join(root, "approve");
 const defaultHome = join(root, "default-gemini");
@@ -234,7 +234,7 @@ async function legacyFolder(folder: string, refreshToken: string, signIn?: strin
   return legacy;
 }
 
-const database = new OpenBotDatabase(join(root, "profile"));
+const database = new DaniDexDatabase(join(root, "profile"));
 const agents = new AgentStore(join(root, "profile"), join(root, "home"), database);
 
 const busyAgents = new Set<string>();

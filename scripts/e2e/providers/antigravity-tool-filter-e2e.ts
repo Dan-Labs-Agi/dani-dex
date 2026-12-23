@@ -8,7 +8,7 @@ import type { AgentClient } from "../../../src/backend/providers/agent-client";
 import { NO_PROVIDER_CREDENTIALS, requireProviderDriver } from "../../../src/backend/providers/provider-drivers";
 import { readJsonl, startThread, stopClients } from "../../provider-fakes/host";
 
-const OUT = resolve(import.meta.dirname, "../../../.openbot-build/antigravity-tool-filter-e2e");
+const OUT = resolve(import.meta.dirname, "../../../.dani-build/antigravity-tool-filter-e2e");
 const NL = String.fromCharCode(10);
 const DISABLED = ["schedule", "run_workflow"];
 
@@ -61,7 +61,7 @@ interface Report {
 }
 
 const report: Report = { passed: false, cases: [] };
-const root = await mkdtemp(join(tmpdir(), "openbot-antigravity-filter-e2e-"));
+const root = await mkdtemp(join(tmpdir(), "dani-dex-antigravity-filter-e2e-"));
 const clients: AgentClient[] = [];
 process.env.GEMINI_HOME = join(root, "gemini");
 

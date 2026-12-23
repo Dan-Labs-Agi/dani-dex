@@ -5,9 +5,9 @@ import {
   type WorkflowAnswerSource,
   type WorkflowAnswerType,
   type WorkflowNodeKind,
-} from "@openbot/contracts/ipc";
-import type { AppTextKey, AppTranslate } from "@openbot/i18n";
-import { Braces, IconButton, Listbox, Popover } from "@openbot/ui";
+} from "@dani-dex/contracts/ipc";
+import type { AppTextKey, AppTranslate } from "@dani-dex/i18n";
+import { Braces, IconButton, Listbox, Popover } from "@dani-dex/ui";
 import { createEffect, createMemo, createSignal, createUniqueId, Show, untrack } from "solid-js";
 import { referenceChipClasses } from "../../reference-chip";
 import { useText } from "../../text";

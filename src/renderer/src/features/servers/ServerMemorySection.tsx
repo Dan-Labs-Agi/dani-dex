@@ -1,6 +1,6 @@
-import type { TeamCurrentCapability } from "@openbot/contracts/team-protocol/current";
-import { ItemGroup, SettingsSection } from "@openbot/ui";
-import { useText } from "@openbot/ui/text";
+import type { TeamCurrentCapability } from "@dani-dex/contracts/team-protocol/current";
+import { ItemGroup, SettingsSection } from "@dani-dex/ui";
+import { useText } from "@dani-dex/ui/text";
 import type { JSX } from "@solidjs/web";
 import { type Accessor, Show } from "solid-js";
 import { ServerBrowsingMemorySetting } from "./ServerBrowsingMemorySetting";

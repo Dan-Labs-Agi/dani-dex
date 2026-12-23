@@ -3,37 +3,37 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
-import type { McpServerConfig, McpSignInState } from "@openbot/contracts/ipc";
-import { TEAM_API_ROUTES } from "@openbot/contracts/team-api-routes";
+import { INPUT_LIMITS } from "@dani-dex/contracts/input-limits";
+import type { McpServerConfig, McpSignInState } from "@dani-dex/contracts/ipc";
+import { TEAM_API_ROUTES } from "@dani-dex/contracts/team-api-routes";
 import {
   TEAM_APP_VERSION_HEADER,
   TEAM_CAPABILITIES_HEADER,
   TEAM_PROTOCOL_VERSION_HEADER,
-} from "@openbot/contracts/team-protocol";
-import { teamCapabilitiesForProtocol } from "@openbot/contracts/team-protocol/current";
+} from "@dani-dex/contracts/team-protocol";
+import { teamCapabilitiesForProtocol } from "@dani-dex/contracts/team-protocol/current";
 import {
   MCP_FROZEN_SERVERS_LIST_LIMIT,
   MCP_MANY_SERVERS_CAPABILITY,
   MCP_MANY_SERVERS_LIST_LIMIT,
-} from "@openbot/contracts/team-protocol/mcp-many-servers-v1";
-import { MCP_SIGN_IN_ROUTES } from "@openbot/contracts/team-protocol/mcp-sign-in-v1";
-import { MCP_ROUTES, mcpResponse } from "@openbot/contracts/team-protocol/mcp-v1";
-import { teamSideRouteCodec } from "@openbot/contracts/team-protocol/side-routes";
-import { TEAM_PROTOCOL_V9 } from "@openbot/contracts/team-protocol/v9";
-import { sourceText } from "@openbot/i18n/source";
+} from "@dani-dex/contracts/team-protocol/mcp-many-servers-v1";
+import { MCP_SIGN_IN_ROUTES } from "@dani-dex/contracts/team-protocol/mcp-sign-in-v1";
+import { MCP_ROUTES, mcpResponse } from "@dani-dex/contracts/team-protocol/mcp-v1";
+import { teamSideRouteCodec } from "@dani-dex/contracts/team-protocol/side-routes";
+import { TEAM_PROTOCOL_V9 } from "@dani-dex/contracts/team-protocol/v9";
+import { sourceText } from "@dani-dex/i18n/source";
 import { plugin } from "bun";
 import { Effect } from "effect";
 import { AgentService } from "../../../src/backend/agent/agent-service";
 import type { AgentBrowserHost } from "../../../src/backend/agent/turns/turn-lifecycle";
+import { DaniDexDatabase } from "../../../src/backend/dani-dex-database";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
-import { OpenBotDatabase } from "../../../src/backend/openbot-database";
 import { AgentStore } from "../../../src/backend/stores/agent-store";
 import { MailboxStore } from "../../../src/backend/stores/mailbox-store";
 import { SidebarLayoutStore } from "../../../src/backend/stores/sidebar-layout-store";
 import type { TeamApiBrowser, TeamApiMcpSignIns } from "../../../src/main/team-api/dependencies";
 
-const OUT = resolve(import.meta.dirname, "../../../.openbot-build/mcp-many-servers-e2e");
+const OUT = resolve(import.meta.dirname, "../../../.dani-build/mcp-many-servers-e2e");
 const HOST_VERSION = "0.0.0-e2e";
 const OWNER = { username: "owner-user", password: "owner-password-123" };
 const STEP_DEADLINE_MS = 60_000;
@@ -173,12 +173,12 @@ function signInList(): McpSignInState[] {
     .map((server) => ({ mcpServerId: server.id, signedIn: false }));
 }
 
-const root = await mkdtemp(join(tmpdir(), "openbot-mcp-many-servers-"));
+const root = await mkdtemp(join(tmpdir(), "dani-dex-mcp-many-servers-"));
 const userData = join(root, "user-data");
 const home = join(root, "home");
 
 interface Host {
-  database: OpenBotDatabase;
+  database: DaniDexDatabase;
   agents: AgentService;
   server: InstanceType<typeof TeamApiServer>;
   team: InstanceType<typeof TeamStore>;
@@ -188,7 +188,7 @@ interface Host {
 let host: Host | null = null;
 
 async function startHost(): Promise<Host> {
-  const database = new OpenBotDatabase(userData);
+  const database = new DaniDexDatabase(userData);
   const agentStore = new AgentStore(userData, home, database);
   const mailbox = new MailboxStore(userData, agentStore.sharedRoot, agentStore.database);
   const sidebar = new SidebarLayoutStore(join(userData, "sidebar-layout.json"));

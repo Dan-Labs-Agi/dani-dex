@@ -86,7 +86,7 @@ describe("agentmail_signup", () => {
     expect(result.success).toBe(true);
     expect(result.parsed.inboxId).toBe(INBOX);
     expect(result.parsed.claim).toMatchObject({ verified: false, mailHeld: true });
-    expect(result.parsed.claim.claimSteps).toContain("openbot.agentmail_verify");
+    expect(result.parsed.claim.claimSteps).toContain("dani.agentmail_verify");
     expect(result.parsed.notice).toContain("unclaimed");
     expect(result.parsed.notice).toContain("holds mail from other senders");
     expect(result.text).not.toContain(KEY);
@@ -175,9 +175,9 @@ describe("agentmail_signup guards", () => {
 describe("the account signup instruction", () => {
   it("walks the user through email, code and verified state in the app", async () => {
     const { ACCOUNT_SIGNUP_RULE } = await import("./instructions/developer-instructions");
-    expect(ACCOUNT_SIGNUP_RULE).toContain("openbot.ask_ui");
+    expect(ACCOUNT_SIGNUP_RULE).toContain("dani.ask_ui");
     expect(ACCOUNT_SIGNUP_RULE).toContain("humanEmail");
-    expect(ACCOUNT_SIGNUP_RULE).toContain("openbot.agentmail_verify");
+    expect(ACCOUNT_SIGNUP_RULE).toContain("dani.agentmail_verify");
     expect(ACCOUNT_SIGNUP_RULE).toContain("verified");
   });
 });

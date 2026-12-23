@@ -1,10 +1,10 @@
 import { verify } from "node:crypto";
-import { REMOTE_ACCOUNT_CHECK_INTERVAL_MS } from "@openbot/team-client";
+import { REMOTE_ACCOUNT_CHECK_INTERVAL_MS } from "@dani-dex/team-client";
 import {
   followHostKeyHandovers,
   type HostKeySignatureCheck,
   hostKeyChangedAt,
-} from "@openbot/team-client/host-key-handover";
+} from "@dani-dex/team-client/host-key-handover";
 import { Effect } from "effect";
 import type { RemoteHostSummary } from "../account/central-auth-records";
 import type { RemoteWorkflowError } from "../remote-service-effects";

@@ -1,6 +1,6 @@
-import type { AgentEvent, TeamRealtimeEvent } from "@openbot/contracts/ipc";
-import { isDynamicRecord, isNumber, isString } from "@openbot/contracts/runtime-values";
-import { decodeSignalServerMessage } from "@openbot/contracts/signal-protocol/decode";
+import type { AgentEvent, TeamRealtimeEvent } from "@dani-dex/contracts/ipc";
+import { isDynamicRecord, isNumber, isString } from "@dani-dex/contracts/runtime-values";
+import { decodeSignalServerMessage } from "@dani-dex/contracts/signal-protocol/decode";
 import {
   SIGNAL_DEFAULT_RECONNECT_GRACE_MS,
   SIGNAL_HOME_WATCH_CAPABILITY,
@@ -9,9 +9,9 @@ import {
   SIGNAL_TURN_REFRESH_INTERVAL_MS,
   type SignalClientMessage,
   type SignalServerMessage,
-} from "@openbot/contracts/signal-protocol/messages";
-import { ticketExpiresAtMs, ticketNamesSignalHome } from "@openbot/contracts/signal-protocol/ticket";
-import { TEAM_API_ROUTES } from "@openbot/contracts/team-api-routes";
+} from "@dani-dex/contracts/signal-protocol/messages";
+import { ticketExpiresAtMs, ticketNamesSignalHome } from "@dani-dex/contracts/signal-protocol/ticket";
+import { TEAM_API_ROUTES } from "@dani-dex/contracts/team-api-routes";
 import {
   decodeTeamProtocolSupportExpanded,
   decodeTeamProtocolV2AuthFrame,
@@ -34,34 +34,34 @@ import {
   teamCapabilityLists,
   teamProtocolV2AuthenticationTranscript,
   teamWebRtcClientProtocol,
-} from "@openbot/contracts/team-protocol";
-import { addAttachmentDimensions } from "@openbot/contracts/team-protocol/attachment-dimensions-v1";
-import type { LiveVoiceEvent } from "@openbot/contracts/team-protocol/live-voice-v1";
-import { addNearPayments } from "@openbot/contracts/team-protocol/near-payment-v1";
-import { optionalTeamEvent, optionalTeamEventToCurrent } from "@openbot/contracts/team-protocol/optional-events";
-import { addPromptQuestionDetails } from "@openbot/contracts/team-protocol/prompt-detail-v1";
-import { teamSideRouteCodec } from "@openbot/contracts/team-protocol/side-routes";
-import { addSkillSuggestionNames } from "@openbot/contracts/team-protocol/skill-learning-v1";
+} from "@dani-dex/contracts/team-protocol";
+import { addAttachmentDimensions } from "@dani-dex/contracts/team-protocol/attachment-dimensions-v1";
+import type { LiveVoiceEvent } from "@dani-dex/contracts/team-protocol/live-voice-v1";
+import { addNearPayments } from "@dani-dex/contracts/team-protocol/near-payment-v1";
+import { optionalTeamEvent, optionalTeamEventToCurrent } from "@dani-dex/contracts/team-protocol/optional-events";
+import { addPromptQuestionDetails } from "@dani-dex/contracts/team-protocol/prompt-detail-v1";
+import { teamSideRouteCodec } from "@dani-dex/contracts/team-protocol/side-routes";
+import { addSkillSuggestionNames } from "@dani-dex/contracts/team-protocol/skill-learning-v1";
 import {
   decodeSyncServerMessage,
   type SyncClientMessage,
   type SyncServerMessage,
-} from "@openbot/contracts/team-protocol/sync-v1";
-import { addUiBlockAutoAnswers } from "@openbot/contracts/team-protocol/ui-block-auto-answer-v1";
-import { addUiBlockLocationRequests } from "@openbot/contracts/team-protocol/ui-block-location-v1";
-import { addUiBlockVaultRequests } from "@openbot/contracts/team-protocol/ui-block-vault-v1";
+} from "@dani-dex/contracts/team-protocol/sync-v1";
+import { addUiBlockAutoAnswers } from "@dani-dex/contracts/team-protocol/ui-block-auto-answer-v1";
+import { addUiBlockLocationRequests } from "@dani-dex/contracts/team-protocol/ui-block-location-v1";
+import { addUiBlockVaultRequests } from "@dani-dex/contracts/team-protocol/ui-block-vault-v1";
 import {
   type TeamProtocolV1CurrentEventControl,
   toWireTeamProtocolV1ClientEvent,
-} from "@openbot/contracts/team-protocol/v1-adapter";
-import { TEAM_PROTOCOL_V9 } from "@openbot/contracts/team-protocol/v9";
+} from "@dani-dex/contracts/team-protocol/v1-adapter";
+import { TEAM_PROTOCOL_V9 } from "@dani-dex/contracts/team-protocol/v9";
 import {
   WORKFLOW_SPOT_CONTROL,
   type WorkflowSpotControl,
   type WorkflowSpotInput,
-} from "@openbot/contracts/team-protocol/workflow-presence-v1";
-import { sourceText } from "@openbot/i18n/source";
-import { errorReference, referenceFrom } from "@openbot/user-errors/reference";
+} from "@dani-dex/contracts/team-protocol/workflow-presence-v1";
+import { sourceText } from "@dani-dex/i18n/source";
+import { errorReference, referenceFrom } from "@dani-dex/user-errors/reference";
 import { Context, Deferred, Effect, Exit, Layer, ManagedRuntime, Result, Schema, Scope, Semaphore } from "effect";
 import { base64ToBytes, base64UrlToBytes, bytesToBase64Url } from "./base64";
 import { createEd25519Identity, type Ed25519Identity, signEd25519, verifyEd25519Pem } from "./ed25519";
@@ -482,7 +482,7 @@ class RemotePeerIO extends Context.Service<
     teamEvent(hostId: string, event: RemoteTeamEvent): Effect.Effect<void, RemotePeerError>;
     syncEvent(hostId: string, event: SyncServerMessage): Effect.Effect<void, RemotePeerError>;
   }
->()("@openbot/team-client/RemotePeerIO") {
+>()("@dani-dex/team-client/RemotePeerIO") {
   static layer(actions: ActionsRef) {
     return Layer.succeed(
       RemotePeerIO,

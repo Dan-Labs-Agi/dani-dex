@@ -3,15 +3,15 @@ import { once } from "node:events";
 import { mkdirSync, renameSync, writeFileSync } from "node:fs";
 import { createServer, type Server } from "node:http";
 import { dirname } from "node:path";
-import type { AgentMode } from "@openbot/contracts/ipc";
-import { type DynamicRecord, isDynamicRecord, isNumber, isString } from "@openbot/contracts/runtime-values";
-import { createOpenBotLogger, registerSecretValue, toLogValue } from "@openbot/logging";
+import type { AgentMode } from "@dani-dex/contracts/ipc";
+import { type DynamicRecord, isDynamicRecord, isNumber, isString } from "@dani-dex/contracts/runtime-values";
+import { createDaniDexLogger, registerSecretValue, toLogValue } from "@dani-dex/logging";
 import { appActionReads } from "../backend/agent/goals/tool-gate";
 import type { McpToolArguments } from "../backend/mcp/mcp-probe";
 import type { AppToolOutcome } from "./skills/composio-apps-service";
 import { composioAnswer } from "./skills/composio-connection";
 
-const logger = createOpenBotLogger("operator-apps");
+const logger = createDaniDexLogger("operator-apps");
 
 const MAX_REQUEST_BYTES = 256 * 1024;
 const MAX_SEARCH_TEXT = 14_000;

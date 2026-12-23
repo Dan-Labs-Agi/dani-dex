@@ -1,11 +1,11 @@
-import { AGENT_MEMORY_CONTEXT_BUDGET_BYTES } from "@openbot/contracts/agent-memory-context";
-import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
+import { AGENT_MEMORY_CONTEXT_BUDGET_BYTES } from "@dani-dex/contracts/agent-memory-context";
+import { INPUT_LIMITS } from "@dani-dex/contracts/input-limits";
 import {
   type AgentSummary,
   type ConversationMessage,
   isLocalLibrarySkill,
   SKILL_DESCRIPTION_MAX_LENGTH,
-} from "@openbot/contracts/ipc";
+} from "@dani-dex/contracts/ipc";
 import { Schema } from "effect";
 import type { UserBrowsingStep } from "../../browser/user-browsing-log";
 import { chatTranscript, promptJson } from "../conversation/side-question";

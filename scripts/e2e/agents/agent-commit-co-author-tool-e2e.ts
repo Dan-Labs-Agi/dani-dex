@@ -3,28 +3,28 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { OPENBOT_COMMIT_TRAILER } from "@openbot/contracts/ipc";
-import { type DynamicRecord, isDynamicRecord } from "@openbot/contracts/runtime-values";
-import { sourceText } from "@openbot/i18n/source";
+import { DANI_DEX_COMMIT_TRAILER } from "@dani-dex/contracts/ipc";
+import { type DynamicRecord, isDynamicRecord } from "@dani-dex/contracts/runtime-values";
+import { sourceText } from "@dani-dex/i18n/source";
 import { Effect } from "effect";
 import { AgentService } from "../../../src/backend/agent/agent-service";
 import type { ToolApprovalDecision } from "../../../src/backend/agent/attention-registry";
 import { developerInstructions } from "../../../src/backend/agent/instructions/developer-instructions";
 import { PROFILE_TOOL_NAMES, profileToolErrorMessage } from "../../../src/backend/agent/profiles/profile-tools";
-import { openBotToolFailure } from "../../../src/backend/agent/routines/routine-tools";
+import { daniDexToolFailure } from "../../../src/backend/agent/routines/routine-tools";
 import { handleSetCommitCoAuthorTool } from "../../../src/backend/agent/tools/commit-co-author-tool";
 import type { AgentBrowserHost } from "../../../src/backend/agent/turns/turn-lifecycle";
+import { DaniDexDatabase } from "../../../src/backend/dani-dex-database";
+import { DANI_DEX_TOOL_DEFINITIONS } from "../../../src/backend/dani-dex-tools";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
-import { OpenBotDatabase } from "../../../src/backend/openbot-database";
-import { OPENBOT_TOOL_DEFINITIONS } from "../../../src/backend/openbot-tools";
 import { AgentStore } from "../../../src/backend/stores/agent-store";
 import { MailboxStore } from "../../../src/backend/stores/mailbox-store";
 import { createAgentDefaultsPreferenceStore } from "../../../src/main/agent-defaults-preference-store";
 import { createAgentDefaultsSettings } from "../../../src/main/agent-defaults-settings";
 import { BusyMessageModePreferenceStore } from "../../../src/main/busy-message-mode-preference-store";
 
-const OUT = resolve(import.meta.dirname, "../../../.openbot-build/agent-commit-co-author-tool-e2e");
-const root = await mkdtemp(join(tmpdir(), "openbot-commit-co-author-tool-"));
+const OUT = resolve(import.meta.dirname, "../../../.dani-build/agent-commit-co-author-tool-e2e");
+const root = await mkdtemp(join(tmpdir(), "dani-dex-commit-co-author-tool-"));
 const userData = join(root, "user-data");
 const home = join(root, "home");
 mkdirSync(home, { recursive: true });
@@ -75,7 +75,7 @@ const agentBrowser: AgentBrowserHost = {
 
 const defaultsPath = join(userData, "openbot-agent-defaults-v1.json");
 const agentDefaults = createAgentDefaultsPreferenceStore(defaultsPath);
-const database = new OpenBotDatabase(userData);
+const database = new DaniDexDatabase(userData);
 const store = new AgentStore(userData, home, database, () => agentDefaults.get());
 const mailbox = new MailboxStore(userData, store.sharedRoot, store.database);
 let agents: AgentService | null = null;
@@ -104,7 +104,7 @@ try {
           threadId: "t",
           turnId: "turn",
           callId: "c",
-          namespace: "openbot",
+          namespace: "dani",
           tool: "set_commit_co_author",
           arguments: args,
         },
@@ -118,7 +118,7 @@ try {
               return answer;
             }),
         },
-      ).pipe(Effect.catch((failure) => Effect.succeed(openBotToolFailure(profileToolErrorMessage(failure.cause))))),
+      ).pipe(Effect.catch((failure) => Effect.succeed(daniDexToolFailure(profileToolErrorMessage(failure.cause))))),
     );
     const item = response.contentItems[0];
     assert.ok(item && item.type === "inputText", "The answer is text.");
@@ -134,13 +134,13 @@ try {
   };
 
   await step("Agents get the tool, and the prompt names it while the trailer is on", async () => {
-    assert.ok(OPENBOT_TOOL_DEFINITIONS.some((tool) => tool.name === "set_commit_co_author"));
+    assert.ok(DANI_DEX_TOOL_DEFINITIONS.some((tool) => tool.name === "set_commit_co_author"));
     assert.ok(PROFILE_TOOL_NAMES.has("set_commit_co_author"), "A failure goes back to the agent to correct.");
     assert.equal(store.agentDefaults().commitCoAuthor, true, "The trailer is on by default.");
     const text = prompt();
-    assert.ok(text.includes(OPENBOT_COMMIT_TRAILER));
-    assert.ok(text.includes("openbot.set_commit_co_author"));
-    assert.ok(text.includes(`trailer once: ${OPENBOT_COMMIT_TRAILER}\n`), "No period follows the trailer.");
+    assert.ok(text.includes(DANI_DEX_COMMIT_TRAILER));
+    assert.ok(text.includes("dani.set_commit_co_author"));
+    assert.ok(text.includes(`trailer once: ${DANI_DEX_COMMIT_TRAILER}\n`), "No period follows the trailer.");
     return { commitCoAuthor: true };
   });
 
@@ -175,7 +175,7 @@ try {
     assert.equal(value.enabled, false);
     assert.equal(store.agentDefaults().commitCoAuthor, false);
     assert.equal(saved(), false, "The preference file keeps the change.");
-    assert.ok(!prompt().includes(OPENBOT_COMMIT_TRAILER), "The prompt no longer asks for the trailer.");
+    assert.ok(!prompt().includes(DANI_DEX_COMMIT_TRAILER), "The prompt no longer asks for the trailer.");
     return value;
   });
 
@@ -201,7 +201,7 @@ try {
     assert.equal(value.status, "changed");
     assert.equal(cards.at(-1), sourceText("status.agent.commitCoAuthorOn"));
     assert.equal(saved(), true);
-    assert.ok(prompt().includes(OPENBOT_COMMIT_TRAILER));
+    assert.ok(prompt().includes(DANI_DEX_COMMIT_TRAILER));
     return value;
   });
 

@@ -5,7 +5,7 @@ import { z } from "zod";
 import { startDaniHostedProxy } from "../../../src/main/providers/dani-hosted-proxy";
 import { startLocalAccountService } from "../accounts/local-account-service";
 
-const out = resolve(import.meta.dirname, "../../../.openbot-build/free-route-live-e2e");
+const out = resolve(import.meta.dirname, "../../../.dani-build/free-route-live-e2e");
 await rm(out, { recursive: true, force: true });
 await mkdir(out, { recursive: true });
 

@@ -1,5 +1,5 @@
-import type { SettingsPagePlacement } from "@openbot/ui/features/settings/SettingsDialogShell";
-import { cx } from "@openbot/ui/utils";
+import type { SettingsPagePlacement } from "@dani-dex/ui/features/settings/SettingsDialogShell";
+import { cx } from "@dani-dex/ui/utils";
 import type { JSX } from "@solidjs/web";
 import { createSignal } from "solid-js";
 import { SettingsPageFrame } from "../src/features/window/SettingsPageFrame";

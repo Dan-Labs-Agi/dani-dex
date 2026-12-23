@@ -13,7 +13,7 @@ import {
 } from "../../../src/backend/mcp/local-mcp-bridge";
 import { isRecord } from "../../../src/backend/protocol";
 
-const OUT = resolve(import.meta.dirname, "../../../.openbot-build/acp-mcp-shared-token-e2e");
+const OUT = resolve(import.meta.dirname, "../../../.dani-build/acp-mcp-shared-token-e2e");
 
 interface Report {
   passed: boolean;

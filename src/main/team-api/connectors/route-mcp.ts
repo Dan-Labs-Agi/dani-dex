@@ -1,10 +1,10 @@
-import { MCP_SERVERS_CAPABILITY } from "@openbot/contracts/ipc";
+import { MCP_SERVERS_CAPABILITY } from "@dani-dex/contracts/ipc";
 import {
   MCP_FROZEN_SERVERS_LIST_LIMIT,
   MCP_MANY_SERVERS_CAPABILITY,
-} from "@openbot/contracts/team-protocol/mcp-many-servers-v1";
-import { MCP_ROUTES, mcpRequest } from "@openbot/contracts/team-protocol/mcp-v1";
-import { sourceText } from "@openbot/i18n/source";
+} from "@dani-dex/contracts/team-protocol/mcp-many-servers-v1";
+import { MCP_ROUTES, mcpRequest } from "@dani-dex/contracts/team-protocol/mcp-v1";
+import { sourceText } from "@dani-dex/i18n/source";
 import { runCauseEffect } from "../../../backend/effect-boundary";
 import {
   parseRemoveMcpServer,

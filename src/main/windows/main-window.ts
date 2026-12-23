@@ -10,10 +10,10 @@ import {
   LOCAL_SERVER_ID,
   type MacPermissionId,
   type QuitGuard,
-} from "@openbot/contracts/ipc";
-import type { AppTextKey, AppTranslate, LayoutDirection } from "@openbot/i18n";
-import { sourceText } from "@openbot/i18n/source";
-import { createOpenBotLogger, toLogValue } from "@openbot/logging";
+} from "@dani-dex/contracts/ipc";
+import type { AppTextKey, AppTranslate, LayoutDirection } from "@dani-dex/i18n";
+import { sourceText } from "@dani-dex/i18n/source";
+import { createDaniDexLogger, toLogValue } from "@dani-dex/logging";
 import { Effect } from "effect";
 import {
   app,
@@ -69,7 +69,7 @@ import { followAppearance, followWindowGlass, glassWindowOptions, windowBackgrou
 import { followWindowButtonSide, WINDOW_BUTTON_INSET } from "./window-buttons";
 
 const MAIN_WINDOW_DARK_BACKGROUND = "#000000";
-const logger = createOpenBotLogger("main-window");
+const logger = createDaniDexLogger("main-window");
 
 const FIRST_LOAD_ATTEMPTS = 3;
 const SANDBOXED_RENDERER_BLOCKED_EXIT_CODE = -2147483645;

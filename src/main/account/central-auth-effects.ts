@@ -1,4 +1,4 @@
-import { accountBookmarkHeaders, rememberAccountBookmark } from "@openbot/team-client/account-bookmark";
+import { accountBookmarkHeaders, rememberAccountBookmark } from "@dani-dex/team-client/account-bookmark";
 import { Context, Effect, Layer, Schema } from "effect";
 import { causeHelpers } from "../../backend/effect-boundary";
 
@@ -16,7 +16,7 @@ export class CentralAuthTransport extends Context.Service<
   {
     fetch(input: string | URL | Request, init?: RequestInit): Effect.Effect<Response, CentralAuthOperationError>;
   }
->()("openbot/main/CentralAuthTransport") {
+>()("dani-dex/main/CentralAuthTransport") {
   static layer(fetcher: (input: string | URL | Request, init?: RequestInit) => Promise<Response>) {
     return Layer.succeed(
       CentralAuthTransport,

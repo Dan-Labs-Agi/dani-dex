@@ -6,8 +6,8 @@ import { Effect } from "effect";
 import { ConversationRuntime } from "../../../src/backend/agent/conversation/conversation-runtime";
 import { ModelCatalog } from "../../../src/backend/agent/providers/model-catalog";
 import { ProviderRuntime } from "../../../src/backend/agent/providers/provider-runtime";
+import { DaniDexDatabase } from "../../../src/backend/dani-dex-database";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
-import { OpenBotDatabase } from "../../../src/backend/openbot-database";
 import { getRecord, getString } from "../../../src/backend/protocol";
 import type { AgentClient, AgentProvider } from "../../../src/backend/providers/agent-client";
 import {
@@ -18,7 +18,7 @@ import {
 import { AgentStore } from "../../../src/backend/stores/agent-store";
 import { installFakeAgent, stopClients } from "../../provider-fakes/host";
 
-const OUT = resolve(import.meta.dirname, "../../../.openbot-build/pi-slow-start-e2e");
+const OUT = resolve(import.meta.dirname, "../../../.dani-build/pi-slow-start-e2e");
 
 interface CatalogCase {
   timedOut: boolean;
@@ -42,7 +42,7 @@ interface Report {
   failure?: string;
 }
 
-const root = await mkdtemp(join(tmpdir(), "openbot-pi-slow-start-e2e-"));
+const root = await mkdtemp(join(tmpdir(), "dani-dex-pi-slow-start-e2e-"));
 const report: Report = { passed: false };
 const clients: AgentClient[] = [];
 
@@ -92,7 +92,7 @@ async function readOverlappingPasses(requestTimeoutMs: number): Promise<NonNulla
   const saved = names.map((name) => [name, process.env[name]] as const);
   const listeners = new Set<() => void>();
   const shownErrors: string[] = [];
-  let database: OpenBotDatabase | null = null;
+  let database: DaniDexDatabase | null = null;
   let providers: ProviderRuntime | null = null;
   try {
     await installFakeAgent(pi, "pi-slow-start", { FAKE_GATE_FILE: gate, FAKE_MODEL_FILE: model });
@@ -103,7 +103,7 @@ async function readOverlappingPasses(requestTimeoutMs: number): Promise<NonNulla
     process.env.OPENBOT_PI_PATH = pi;
     process.env.PI_CODING_AGENT_DIR = piDirectory;
     const profile = join(root, "runtime", "profile");
-    database = new OpenBotDatabase(profile);
+    database = new DaniDexDatabase(profile);
     const store = new AgentStore(profile, join(root, "runtime", "home"), database);
     const runtime = new ProviderRuntime({
       offProviders: BUILT_IN_PROVIDER_DRIVERS.map((driver) => driver.id).filter((id) => id !== "pi"),

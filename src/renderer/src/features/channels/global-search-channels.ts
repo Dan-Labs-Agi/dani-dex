@@ -1,6 +1,6 @@
-import { coordinatorText } from "@openbot/contracts/coordinator-text";
-import type { ChannelMessage, ChannelSummary } from "@openbot/contracts/ipc";
-import type { GlobalSearchChannel } from "@openbot/ui/components/GlobalSearch";
+import { coordinatorText } from "@dani-dex/contracts/coordinator-text";
+import type { ChannelMessage, ChannelSummary } from "@dani-dex/contracts/ipc";
+import type { GlobalSearchChannel } from "@dani-dex/ui/components/GlobalSearch";
 
 export function globalSearchChannels(
   channels: ChannelSummary[],

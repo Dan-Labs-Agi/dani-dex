@@ -1,6 +1,9 @@
-import { AVATAR_COLOR_CHOICES, type ServerPlushColor, serverPlushColor } from "@openbot/brand/bloub-avatar";
-import { isServerAppearanceColor, SERVER_APPEARANCE_SHAPES } from "@openbot/contracts/team-protocol/host-appearance-v1";
-import { Heading, ServerPlushLogo, Text } from "@openbot/ui";
+import { AVATAR_COLOR_CHOICES, type ServerPlushColor, serverPlushColor } from "@dani-dex/brand/bloub-avatar";
+import {
+  isServerAppearanceColor,
+  SERVER_APPEARANCE_SHAPES,
+} from "@dani-dex/contracts/team-protocol/host-appearance-v1";
+import { Heading, ServerPlushLogo, Text } from "@dani-dex/ui";
 import { For } from "solid-js";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 
@@ -29,10 +32,7 @@ export const Single: Story = {};
 export const Gallery: Story = {
   parameters: { layout: "fullscreen" },
   render: () => (
-    <main
-      class="min-h-screen p-8"
-      style={{ background: "var(--openbot-bg-canvas)", color: "var(--openbot-text-primary)" }}
-    >
+    <main class="min-h-screen p-8" style={{ background: "var(--dani-bg-canvas)", color: "var(--dani-text-primary)" }}>
       <div class="mx-auto grid max-w-5xl gap-6">
         <header class="grid gap-2">
           <Heading as="h1" size="lg">
@@ -44,7 +44,7 @@ export const Gallery: Story = {
             {(item) => (
               <article
                 class="grid justify-items-center gap-4 rounded-2xl p-5"
-                style={{ background: "var(--openbot-bg-surface)", "box-shadow": "0 0 0 1px var(--openbot-border)" }}
+                style={{ background: "var(--dani-bg-surface)", "box-shadow": "0 0 0 1px var(--dani-border)" }}
               >
                 <ServerPlushLogo seed={item.seed} class="[--server-plush-logo-size:96px]" />
                 <div class="flex items-center gap-3">
@@ -71,10 +71,7 @@ const SHAPE_COLORS: Array<`#${string}` | null> = [
 export const Shapes: Story = {
   parameters: { layout: "fullscreen" },
   render: () => (
-    <main
-      class="min-h-screen p-8"
-      style={{ background: "var(--openbot-bg-canvas)", color: "var(--openbot-text-primary)" }}
-    >
+    <main class="min-h-screen p-8" style={{ background: "var(--dani-bg-canvas)", color: "var(--dani-text-primary)" }}>
       <div class="grid gap-3">
         <For each={SERVER_APPEARANCE_SHAPES}>
           {(shape) => (

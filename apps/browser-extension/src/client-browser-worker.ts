@@ -1,4 +1,4 @@
-import { isDynamicRecord } from "@openbot/contracts/runtime-values";
+import { isDynamicRecord } from "@dani-dex/contracts/runtime-values";
 import {
   CLIENT_BROWSER_COMMAND_TIMEOUT_MS,
   CLIENT_BROWSER_LIMITS,
@@ -6,7 +6,7 @@ import {
   type ClientBrowserCommandEvent,
   type ClientBrowserPresence,
   type ClientTab,
-} from "@openbot/contracts/team-protocol/client-browser-v1";
+} from "@dani-dex/contracts/team-protocol/client-browser-v1";
 import { track } from "./analytics";
 import { BrowserCommandError, installExecutor, isWebUrl, runCommand } from "./client-browser-executor";
 import {
@@ -20,13 +20,13 @@ import {
   BROWSER_PRESENCE_MESSAGE,
   BROWSER_RUN_MESSAGE,
   type BrowserAsk,
+  DANI_DEX_GROUP_TITLE,
   decodeAnswer,
   decodeAsks,
   decodeRunRequest,
   decodeSharingEnabled,
   decodeSharingGroupId,
   decodeSites,
-  OPENBOT_GROUP_TITLE,
   SHARING_ENABLED_KEY,
   SHARING_KEY,
   SITES_KEY,
@@ -90,7 +90,7 @@ async function findGroup(saved: number | null): Promise<number | null> {
     const group = await chrome.tabGroups.get(saved).catch(() => null);
     if (group) return group.id;
   }
-  return (await chrome.tabGroups.query({ title: OPENBOT_GROUP_TITLE }))[0]?.id ?? null;
+  return (await chrome.tabGroups.query({ title: DANI_DEX_GROUP_TITLE }))[0]?.id ?? null;
 }
 
 async function sharedGroupId(): Promise<number | null> {
@@ -133,11 +133,11 @@ async function presence(): Promise<ClientBrowserPresence> {
 async function addToGroup(tabId: number): Promise<number | null> {
   const tab = await chrome.tabs.get(tabId);
   if (tab.groupId !== chrome.tabGroups.TAB_GROUP_ID_NONE) return null;
-  const [inWindow] = await chrome.tabGroups.query({ title: OPENBOT_GROUP_TITLE, windowId: tab.windowId });
+  const [inWindow] = await chrome.tabGroups.query({ title: DANI_DEX_GROUP_TITLE, windowId: tab.windowId });
   const next = inWindow
     ? await chrome.tabs.group({ tabIds: [tabId], groupId: inWindow.id })
     : await chrome.tabs.group({ tabIds: [tabId], createProperties: { windowId: tab.windowId } });
-  await chrome.tabGroups.update(next, { title: OPENBOT_GROUP_TITLE, color: GROUP_COLOR });
+  await chrome.tabGroups.update(next, { title: DANI_DEX_GROUP_TITLE, color: GROUP_COLOR });
   await writeSharingGroupId(next);
   return next;
 }

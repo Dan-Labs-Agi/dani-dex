@@ -10,7 +10,7 @@ import type {
   CustomProviderHarness,
   ProviderAccountStatus,
   UpdateAgentInput,
-} from "@openbot/contracts/ipc";
+} from "@dani-dex/contracts/ipc";
 import {
   AGENT_PROVIDERS,
   composedCustomModelId,
@@ -19,8 +19,8 @@ import {
   isDownloadableProvider,
   runtimeProviderOf,
   sameAgentModelChoice,
-} from "@openbot/contracts/ipc";
-import { sourceText } from "@openbot/i18n/source";
+} from "@dani-dex/contracts/ipc";
+import { sourceText } from "@dani-dex/i18n/source";
 import type { AgentProvider } from "../../providers/agent-client";
 import { isEncodedModelOf } from "../../providers/encoded-model-id";
 import { providerLabel } from "../conversation/thread-items";

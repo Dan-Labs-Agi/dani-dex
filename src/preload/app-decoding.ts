@@ -1,7 +1,7 @@
-import { isAgentTemplateId } from "@openbot/contracts/agent-template-links";
-import { type BillingState, parseBillingState } from "@openbot/contracts/billing";
-import { type BillingDetails, parseBillingDetails } from "@openbot/contracts/billing-details";
-import { type CreditMediaCatalog, parseCreditMediaCatalog } from "@openbot/contracts/credit-media";
+import { isAgentTemplateId } from "@dani-dex/contracts/agent-template-links";
+import { type BillingState, parseBillingState } from "@dani-dex/contracts/billing";
+import { type BillingDetails, parseBillingDetails } from "@dani-dex/contracts/billing-details";
+import { type CreditMediaCatalog, parseCreditMediaCatalog } from "@dani-dex/contracts/credit-media";
 import {
   type CreditActivity,
   type CreditRedeemResult,
@@ -9,11 +9,11 @@ import {
   parseCreditActivity,
   parseCreditRedeemResult,
   parseCreditsState,
-} from "@openbot/contracts/credits";
+} from "@dani-dex/contracts/credits";
 import {
   type CustomServerCheckoutResult,
   parseCustomServerCheckoutResult,
-} from "@openbot/contracts/custom-server-plans";
+} from "@dani-dex/contracts/custom-server-plans";
 import {
   type HostedServerCatalog,
   type HostedServerList,
@@ -23,8 +23,8 @@ import {
   parseHostedServerSummary,
   parseServerClaim,
   type ServerClaim,
-} from "@openbot/contracts/hosted-servers";
-import { parseHostedSiteList, parseHostedSiteSummary } from "@openbot/contracts/hosted-sites";
+} from "@dani-dex/contracts/hosted-servers";
+import { parseHostedSiteList, parseHostedSiteSummary } from "@dani-dex/contracts/hosted-sites";
 import {
   type AccountSession,
   AGENT_DEFAULT_KEYS,
@@ -164,7 +164,7 @@ import {
   type VoiceStreamTranscript,
   type VoiceTranscriptionResult,
   type WorkflowNotificationOpenedEvent,
-} from "@openbot/contracts/ipc";
+} from "@dani-dex/contracts/ipc";
 import {
   decodeList,
   decodeRecord,
@@ -176,16 +176,16 @@ import {
   requiredBoolean,
   requiredNumber,
   requiredString,
-} from "@openbot/contracts/ipc-decoding";
-import { type LicenseState, parseLicenseState } from "@openbot/contracts/license";
+} from "@dani-dex/contracts/ipc-decoding";
+import { type LicenseState, parseLicenseState } from "@dani-dex/contracts/license";
 import {
   isMarketplaceAgentId,
   isMarketplaceSkillSlug,
   type MarketplaceListingLink,
-} from "@openbot/contracts/marketplace-links";
-import { decodeOwnerTransfer, type OwnerTransfer } from "@openbot/contracts/owner-transfer";
-import { isPluginSlug } from "@openbot/contracts/plugin-links";
-import { parseReferralState, type ReferralState } from "@openbot/contracts/referral";
+} from "@dani-dex/contracts/marketplace-links";
+import { decodeOwnerTransfer, type OwnerTransfer } from "@dani-dex/contracts/owner-transfer";
+import { isPluginSlug } from "@dani-dex/contracts/plugin-links";
+import { parseReferralState, type ReferralState } from "@dani-dex/contracts/referral";
 import {
   type DynamicRecord,
   isBoolean,
@@ -193,8 +193,8 @@ import {
   isNumber,
   isOneOf,
   isString,
-} from "@openbot/contracts/runtime-values";
-import { normalizeCloudVoice } from "@openbot/contracts/voice-providers";
+} from "@dani-dex/contracts/runtime-values";
+import { normalizeCloudVoice } from "@dani-dex/contracts/voice-providers";
 import { decodeDesktopTeachScreens } from "./desktop-teach-decoding";
 
 export function decodeAppInfo(value: unknown): AppInfo {

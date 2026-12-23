@@ -75,7 +75,7 @@ Copied rows:
 - `projection_thread_messages`: one copy of each kept row with a **new message id**, the same
   `turn_id`, `author`, `item_type`, `created_at`, `ordinal`, order keys and `message_json` (with its
   `id` changed). New ids are necessary because `projection_reactions` is keyed by
-  `(agent_id, message_id, …)` (`openbot-database-schema.ts:268-277`): the same id would share
+  `(agent_id, message_id, …)` (`dani-dex-database-schema.ts:268-277`): the same id would share
   reactions between source and branch. Reactions are not copied.
 - `projection_turns` is not copied: `turn_id` is a global primary key (`:195`). Copied rows keep the
   `turn_id` text for grouping only. **Check during implementation**: every reader that joins messages
@@ -172,7 +172,7 @@ or as a short developer note for a native fork. Rewind is a separate feature.
 
 ## 3. SQLite migration 48
 
-Rules: `src/backend/AGENTS.md`. Latest version today: 47 (`openbot-database-schema.ts:869-875`).
+Rules: `src/backend/AGENTS.md`. Latest version today: 47 (`dani-dex-database-schema.ts:869-875`).
 
 - Migration 48: three `ALTER TABLE projection_agent_threads ADD COLUMN … TEXT` statements. No table
   rebuild, no foreign-key pause, no data change: every existing row gets null.
@@ -181,7 +181,7 @@ Rules: `src/backend/AGENTS.md`. Latest version today: 47 (`openbot-database-sche
 - `AGENT_THREAD_SCHEMA_SQL` (the latest schema for new databases) gets the same three columns **at
   the end of the column list**, so that the parity test sees the same `sqlite_master` SQL as an
   upgraded database.
-- Add `"48"` to `openbot-database-schema-history.json` (the parity test prints the entry).
+- Add `"48"` to `dani-dex-database-schema-history.json` (the parity test prints the entry).
 - Schema marker and DDL in one transaction, as the framework does.
 - Vitest (permitted: migration area), in the shape of `src/backend/agent-thread-migration.test.ts`:
   data-preservation fixtures for every released schema 8 to 47, late-failure rollback and retry,
@@ -206,8 +206,8 @@ No other table changes. Copied messages, events and generated attachment records
   `error.backend.branchRemoteUnsupported`.
 - Preload: `decodeAgentTask` for the result.
 - Backend: `AgentService.branchTask` as a named `Effect.fn`, typed errors (`Schema.TaggedError`):
-  source not found, turn running, limit reached. Public error codes map to `@openbot/i18n` keys.
-- Preview mock `src/renderer/src/preview/mock-openbot.ts`: a real branch: copy the mock messages up to
+  source not found, turn running, limit reached. Public error codes map to `@dani-dex/i18n` keys.
+- Preview mock `src/renderer/src/preview/mock-dani-dex.ts`: a real branch: copy the mock messages up to
   the point, add the task, emit `agent-tasks-changed`.
 
 ### Team API (joined desktop, web, mobile)
@@ -231,7 +231,7 @@ Released protocols are frozen (`packages/contracts/AGENTS.md`). New optional cap
 |---|---|---|
 | Desktop renderer, local server | Yes | Menu item, IPC, tab opens with focus. |
 | Desktop renderer, joined server | Yes, when the host has the capability | Same, over Team API. |
-| Web client (`apps/auth-api` loads `@openbot/renderer-web`) | Yes, when the host has the capability | `webAgentTasksPort` gets an optional `branchTask`. |
+| Web client (`apps/auth-api` loads `@dani-dex/renderer-web`) | Yes, when the host has the capability | `webAgentTasksPort` gets an optional `branchTask`. |
 | Mobile (`apps/mobile`) | **Later** | An optional Branch button in `ChatMessageActions` (`chat-message-actions.tsx:63-256`), then `router.push("/task/[taskId]")`. Hermes puts it in the "More actions" menu on touch. |
 | Hosted site router, Signal | No change | — |
 | Docs | Yes | `docs/architecture/agents.md` "Agent threads", `docs/glossary.md` ("branch": a side thread with copied history; not a git branch). `PRIVACY.md`: no change, no new outbound data. |
@@ -315,7 +315,7 @@ Open:
 - E2E `scripts/e2e/agents/agent-threads-branch-e2e.ts`, modelled on `scripts/e2e/agents/agent-threads-e2e.ts`: branch from
   the main chat and from a side thread, check copied rows and attachments, delete the source and open
   the branch attachment, send a message and check the provider got the history. JSON report in
-  `.openbot-build/`.
+  `.dani-build/`.
 - Narrow checks only: `bun run test:changed`, `bun run typecheck:node`, `bun run typecheck:renderer`,
   one at a time.
 

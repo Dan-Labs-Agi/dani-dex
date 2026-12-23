@@ -1,4 +1,4 @@
-import { type DynamicRecord, isBoolean, isDynamicRecord, isNumber, isString } from "@openbot/contracts/runtime-values";
+import { type DynamicRecord, isBoolean, isDynamicRecord, isNumber, isString } from "@dani-dex/contracts/runtime-values";
 import {
   CLIENT_BROWSER_LIMITS,
   type ClientBrowserCommand,
@@ -6,7 +6,7 @@ import {
   type ClientBrowserResult,
   type ClientBrowserTarget,
   type ClientTab,
-} from "@openbot/contracts/team-protocol/client-browser-v1";
+} from "@dani-dex/contracts/team-protocol/client-browser-v1";
 import type { AskKind } from "./client-browser-messages";
 
 const ATTACH_IDLE_MS = 30_000;
@@ -617,7 +617,7 @@ function pageSnapshot(input: { text: number; elements: number; interactive: stri
     return text.length > max ? `${text.slice(0, max - 1)}…` : text;
   };
   const refs = new Map<string, WeakRef<Element>>();
-  globalThis.openbotRefs = refs;
+  globalThis.daniDexRefs = refs;
   const lines: string[] = [];
   let count = 0;
   for (const element of document.querySelectorAll(input.interactive)) {
@@ -678,7 +678,7 @@ async function pageOverlay(input: {
   x: number;
   y: number;
 }) {
-  const TAG = "openbot-agent-overlay";
+  const TAG = "dani-dex-agent-overlay";
   const ACCENT = "214 173 242";
   const EDGE = "217 138 201";
   const INK = "#040007";
@@ -859,7 +859,7 @@ function pageLocate(input: { target: ClientBrowserTarget; focus: boolean; intera
       .trim();
   let element: Element | null = null;
   if ("ref" in target) {
-    const found = globalThis.openbotRefs?.get(target.ref)?.deref();
+    const found = globalThis.daniDexRefs?.get(target.ref)?.deref();
     element = found?.isConnected ? found : null;
   } else if ("css" in target) {
     try {

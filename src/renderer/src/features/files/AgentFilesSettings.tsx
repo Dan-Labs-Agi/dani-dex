@@ -1,5 +1,5 @@
-import { canPreviewAttachment, type StoredFileRow } from "@openbot/contracts/ipc";
-import { AgentFilesView } from "@openbot/ui/features/files/AgentFilesView";
+import { canPreviewAttachment, type StoredFileRow } from "@dani-dex/contracts/ipc";
+import { AgentFilesView } from "@dani-dex/ui/features/files/AgentFilesView";
 import type { FilesPort } from "./files-port";
 import type { StorageUsageResource } from "./storage-usage";
 

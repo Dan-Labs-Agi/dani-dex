@@ -7,30 +7,30 @@ import {
   isClientAgentModelOption,
   type UpdateAgentAdminSettingsInput,
   type UpdateAgentInput,
-} from "@openbot/contracts/ipc";
-import { guardedListDecoder } from "@openbot/contracts/ipc-decoding";
-import { TEAM_API_ROUTES } from "@openbot/contracts/team-api-routes";
-import { AGENT_ADMIN_CAPABILITY } from "@openbot/contracts/team-protocol/agent-admin-v1";
-import { AGENT_COLORS_CAPABILITY } from "@openbot/contracts/team-protocol/agent-colors-v1";
+} from "@dani-dex/contracts/ipc";
+import { guardedListDecoder } from "@dani-dex/contracts/ipc-decoding";
+import { TEAM_API_ROUTES } from "@dani-dex/contracts/team-api-routes";
+import { AGENT_ADMIN_CAPABILITY } from "@dani-dex/contracts/team-protocol/agent-admin-v1";
+import { AGENT_COLORS_CAPABILITY } from "@dani-dex/contracts/team-protocol/agent-colors-v1";
 import {
   AGENT_PENDING_RUNTIME_CAPABILITY,
   AGENT_PENDING_RUNTIME_ROUTES,
   pendingRuntimeUpdateBody,
-} from "@openbot/contracts/team-protocol/agent-pending-runtime-v1";
-import { CHAT_COLORS_CAPABILITY } from "@openbot/contracts/team-protocol/chat-colors-v1";
-import { CHAT_HISTORY_CAPABILITY, CHAT_HISTORY_ROUTES } from "@openbot/contracts/team-protocol/chat-history-v1";
-import { CONTEXT_RESET_CAPABILITY, CONTEXT_RESET_ROUTES } from "@openbot/contracts/team-protocol/context-reset-v1";
-import type { TeamProtocolV2Json } from "@openbot/contracts/team-protocol/v2";
-import { runTeamEffect } from "@openbot/team-client";
-import { bytesToBase64 } from "@openbot/team-client/base64";
+} from "@dani-dex/contracts/team-protocol/agent-pending-runtime-v1";
+import { CHAT_COLORS_CAPABILITY } from "@dani-dex/contracts/team-protocol/chat-colors-v1";
+import { CHAT_HISTORY_CAPABILITY, CHAT_HISTORY_ROUTES } from "@dani-dex/contracts/team-protocol/chat-history-v1";
+import { CONTEXT_RESET_CAPABILITY, CONTEXT_RESET_ROUTES } from "@dani-dex/contracts/team-protocol/context-reset-v1";
+import type { TeamProtocolV2Json } from "@dani-dex/contracts/team-protocol/v2";
+import { runTeamEffect } from "@dani-dex/team-client";
+import { bytesToBase64 } from "@dani-dex/team-client/base64";
 import {
   getAgentAdminSettings,
   setAgentChatColor,
   setAgentColor,
   updateAgentAdminSettings,
-} from "@openbot/team-client/team-admin-requests";
-import type { TeamApiRequest } from "@openbot/team-client/team-api-requests";
-import { currentText } from "@openbot/ui/text";
+} from "@dani-dex/team-client/team-admin-requests";
+import type { TeamApiRequest } from "@dani-dex/team-client/team-api-requests";
+import { currentText } from "@dani-dex/ui/text";
 
 const decodeModels = guardedListDecoder(isClientAgentModelOption, "models");
 const ignore = () => null;

@@ -241,7 +241,7 @@ export const messages = {
   "sitePage.marketplace.emptySkillsQuery": "Geen vaardigheden passen bij ‘{query}’.",
   "sitePage.marketplace.emptyApps": "Geen app past.",
   "sitePage.marketplace.breadcrumb": "Kruimelpad",
-  "sitePage.marketplace.addToOpenBot": "Toevoegen aan Dani Dex",
+  "sitePage.marketplace.addToDaniDex": "Toevoegen aan Dani Dex",
   "sitePage.marketplace.addFromApp":
     "Je voegt {name} toe vanuit Dani Dex. Download de app en open deze link daarna opnieuw.",
   "sitePage.marketplace.downloadFor": "Downloaden voor {platform}",
@@ -494,7 +494,7 @@ export const messages = {
   "sitePage.site.cta.title": "Maak kennis met je eerste teamgenoot",
   "sitePage.site.cta.description":
     "Draai Codex, Claude, Gemini, Grok of je eigen model met de abonnementen die je al betaalt, elk met een eigen werkruimte en context. Je werk blijft op je computer.",
-  "sitePage.site.downloadOpenBot": "Dani Dex downloaden",
+  "sitePage.site.downloadDaniDex": "Dani Dex downloaden",
   "sitePage.site.contact": "Contact",
   "sitePage.site.footer.description":
     "Blijvende AI-teamgenoten op je eigen computer. Draai Codex, Claude, Gemini, Grok, Muse Code, Pi of je eigen model met de abonnementen die je al betaalt.",

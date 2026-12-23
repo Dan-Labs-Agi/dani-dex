@@ -16,29 +16,29 @@ import {
   type ProviderRuntimeStatus,
   type SaveCustomProviderInput,
   savedCustomModelId,
-} from "@openbot/contracts/ipc";
-import type { AppTextKey } from "@openbot/i18n";
+} from "@dani-dex/contracts/ipc";
+import type { AppTextKey } from "@dani-dex/i18n";
 import {
   type ProviderConnection,
   ProviderPicker,
   type ProviderPickerOption,
-} from "@openbot/ui/components/ProviderPicker";
-import { freeModelsReady, servesCustomProvider } from "@openbot/ui/components/provider-row";
+} from "@dani-dex/ui/components/ProviderPicker";
+import { freeModelsReady, servesCustomProvider } from "@dani-dex/ui/components/provider-row";
 import {
   CustomProviderDialog,
   type CustomProviderHarnessChoice,
-} from "@openbot/ui/features/custom-providers/CustomProviderDialog";
-import { CustomProviderListDialog } from "@openbot/ui/features/custom-providers/CustomProviderListDialog";
-import { DetectedProviders } from "@openbot/ui/features/custom-providers/DetectedProviders";
-import type { DetectedProviderApi, ProviderDetection } from "@openbot/ui/features/custom-providers/detected-providers";
+} from "@dani-dex/ui/features/custom-providers/CustomProviderDialog";
+import { CustomProviderListDialog } from "@dani-dex/ui/features/custom-providers/CustomProviderListDialog";
+import { DetectedProviders } from "@dani-dex/ui/features/custom-providers/DetectedProviders";
+import type { DetectedProviderApi, ProviderDetection } from "@dani-dex/ui/features/custom-providers/detected-providers";
 import {
   isKeyDialogProvider,
   type KeyDialogProvider,
   OpenCodeKeyDialog,
   type ProviderKeyApi,
-} from "@openbot/ui/features/settings/OpenCodeKeyDialog";
-import { useText } from "@openbot/ui/text";
-import { errorReference, type UserErrorDetails } from "@openbot/user-errors";
+} from "@dani-dex/ui/features/settings/OpenCodeKeyDialog";
+import { useText } from "@dani-dex/ui/text";
+import { errorReference, type UserErrorDetails } from "@dani-dex/user-errors";
 import { createEffect, createMemo, createSignal, onCleanup, Show, untrack } from "solid-js";
 import { ProviderSignInDialogs } from "../../components/ProviderSignInDialogs";
 import type { ProviderConnectionApi } from "../../components/provider-connection-api";

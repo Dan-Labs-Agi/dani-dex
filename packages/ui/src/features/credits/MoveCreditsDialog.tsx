@@ -4,8 +4,8 @@ import {
   type CreditTransferDirection,
   creditsFromTenths,
   creditTenths,
-} from "@openbot/contracts/credits";
-import { ArrowLeftRight, Button, Dialog, IconButton, Input, ServerPlushLogo, X } from "@openbot/ui";
+} from "@dani-dex/contracts/credits";
+import { ArrowLeftRight, Button, Dialog, IconButton, Input, ServerPlushLogo, X } from "@dani-dex/ui";
 import type { JSX } from "@solidjs/web";
 import { createSignal, Show, untrack } from "solid-js";
 import { useText } from "../../text";

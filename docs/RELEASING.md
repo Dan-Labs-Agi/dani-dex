@@ -121,7 +121,7 @@ any pending create needs one before removing it by hand.
 
 A successful job reports the selected version in its Actions summary. Verify the first rollout by
 creating a temporary production server and checking its initial installed version. Record the
-result under `.openbot-build/`; remove only that temporary server after the check. This remote check
+result under `.dani-build/`; remove only that temporary server after the check. This remote check
 is separate from local checks and requires production access.
 
 ## Windows signing
@@ -893,7 +893,7 @@ MAIN="$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")"
   bun scripts/release/release-health.ts <version>
 ```
 
-It prints a table per platform and for servers, and writes `.openbot-build/release-health/report.json`.
+It prints a table per platform and for servers, and writes `.dani-build/release-health/report.json`.
 The metrics are finished starts, crashes, startup crashes, quit hangs, and update arrivals: the share
 of the computers that started an update install and then started a version other than the one that
 installed it, before the end of the window. An install of an older release that a computer downloaded
@@ -984,7 +984,7 @@ public release, starts it on a new profile, makes two agents with an answered ch
 channel and a custom agent, and quits it. It then installs the new build over it as an update does,
 starts it on the same profile, and checks the version, the schema version, every migration, table and
 column, `PRAGMA integrity_check`, the foreign keys, and that the seeded data is still there. A failure
-stops the release before `publish`. The report is `.openbot-build/release-upgrade-e2e/report.json`,
+stops the release before `publish`. The report is `.dani-build/release-upgrade-e2e/report.json`,
 with counts only. The script does not use the real `electron-updater` download: its header says why.
 
 `Release upgrade history` (`.github/workflows/release-upgrade-history.yml`) runs the same script each

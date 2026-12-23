@@ -1,16 +1,16 @@
 import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { LEGACY_MEMBER_LIMITS } from "@openbot/contracts/billing";
-import { HOST_KEY_HANDOVER_LIMIT } from "@openbot/contracts/host-key-handover";
-import { DEFAULT_TEAM_MEMBER_LIMIT } from "@openbot/contracts/input-limits";
+import { LEGACY_MEMBER_LIMITS } from "@dani-dex/contracts/billing";
+import { HOST_KEY_HANDOVER_LIMIT } from "@dani-dex/contracts/host-key-handover";
+import { DEFAULT_TEAM_MEMBER_LIMIT } from "@dani-dex/contracts/input-limits";
 import { Effect } from "effect";
 import { observedD1 } from "../src/server/observed-d1";
 import { RemoteControlPlane } from "../src/server/remote-control-plane";
 import { sqliteD1 } from "./sqlite-d1";
 
 const ROOT = resolve(import.meta.dirname, "../../..");
-const OUT = join(ROOT, ".openbot-build", "host-list-batch-e2e");
+const OUT = join(ROOT, ".dani-build", "host-list-batch-e2e");
 const MIGRATIONS = join(ROOT, "apps", "auth-api", "migrations");
 const NOW = Date.parse("2026-11-27T13:00:00Z");
 const DAY_MS = 24 * 60 * 60 * 1000;

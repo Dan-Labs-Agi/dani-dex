@@ -14,7 +14,7 @@ import { createWorkerHandler } from "../src/server/worker-handler";
 import { sqliteD1 } from "./sqlite-d1";
 
 const ROOT = resolve(import.meta.dirname, "../../..");
-const OUT = join(ROOT, ".openbot-build", "auth-retention-e2e");
+const OUT = join(ROOT, ".dani-build", "auth-retention-e2e");
 const MIGRATIONS = join(ROOT, "apps", "auth-api", "migrations");
 const NOW = Date.UTC(2026, 10, 28, 12, 35);
 const HOUR = 60 * 60_000;

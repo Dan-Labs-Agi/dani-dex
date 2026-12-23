@@ -3,14 +3,14 @@ import { readdirSync, readFileSync } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { CREDIT_METADATA, CREDIT_METADATA_KIND } from "@openbot/contracts/credits";
-import { licensePeriodAmount } from "@openbot/contracts/license";
+import { CREDIT_METADATA, CREDIT_METADATA_KIND } from "@dani-dex/contracts/credits";
+import { licensePeriodAmount } from "@dani-dex/contracts/license";
 import { Effect } from "effect";
 import { createHostedBilling } from "../src/server/hosted-billing";
 import { sqliteD1 } from "./sqlite-d1";
 
 const ROOT = resolve(import.meta.dirname, "../../..");
-const OUT = join(ROOT, ".openbot-build", "purchase-alert-e2e");
+const OUT = join(ROOT, ".dani-build", "purchase-alert-e2e");
 const MIGRATIONS = join(ROOT, "apps", "auth-api", "migrations");
 const ALERT_URL = "https://alerts.example/webhook";
 const WEBHOOK_SECRET = "whsec_test";

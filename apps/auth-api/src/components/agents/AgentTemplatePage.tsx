@@ -1,6 +1,6 @@
-import { createOpenBotAgentTemplateUrl, createWebAppAgentTemplatePath } from "@openbot/contracts/agent-template-links";
-import type { AgentTemplateDetail } from "@openbot/contracts/ipc";
-import { markdownPlainText, markdownPreviewText } from "@openbot/contracts/markdown-preview-text";
+import { createDaniDexAgentTemplateUrl, createWebAppAgentTemplatePath } from "@dani-dex/contracts/agent-template-links";
+import type { AgentTemplateDetail } from "@dani-dex/contracts/ipc";
+import { markdownPlainText, markdownPreviewText } from "@dani-dex/contracts/markdown-preview-text";
 import { Link } from "@tanstack/solid-router";
 import { createMemo, createSignal, For, Loading, lazy, onSettled, Show } from "solid-js";
 import { agentTemplatePath } from "../../lib/agent-template-path";
@@ -10,10 +10,10 @@ import { SiteHeader } from "../landing/SiteHeader";
 import { PluginOpenButtons } from "../plugins/PluginOpenButtons";
 
 const AgentAvatar = lazy(() =>
-  import("@openbot/ui/features/agents/AgentAvatar").then((module) => ({ default: module.AgentAvatar })),
+  import("@dani-dex/ui/features/agents/AgentAvatar").then((module) => ({ default: module.AgentAvatar })),
 );
 const MarkdownMessageText = lazy(() =>
-  import("@openbot/ui/features/conversation/MarkdownMessageText").then((module) => ({
+  import("@dani-dex/ui/features/conversation/MarkdownMessageText").then((module) => ({
     default: module.MarkdownMessageText,
   })),
 );
@@ -30,7 +30,7 @@ export function AgentTemplatePage(props: AgentTemplatePageProps) {
   let description: HTMLParagraphElement | undefined;
   onSettled(() => {
     setMounted(true);
-    void import("@openbot/brand/bloub-avatar").then(({ avatarHeadColor }) =>
+    void import("@dani-dex/brand/bloub-avatar").then(({ avatarHeadColor }) =>
       setAccent(avatarHeadColor(props.template.avatarSeed, props.template.avatarHue)),
     );
     if (description) setClamped(description.scrollHeight > description.clientHeight + 1);
@@ -39,7 +39,7 @@ export function AgentTemplatePage(props: AgentTemplatePageProps) {
 
   const preview = createMemo(() => markdownPreviewText(props.template.description));
   const hasMore = () => clamped() || preview() !== props.template.description.replace(/\s+/gu, " ").trim();
-  const openUrl = () => createOpenBotAgentTemplateUrl(props.template.id);
+  const openUrl = () => createDaniDexAgentTemplateUrl(props.template.id);
   const counts = () =>
     [countLabel(props.template.skills.length, "skill"), countLabel(props.template.routines.length, "routine")].filter(
       (label): label is string => label !== null,

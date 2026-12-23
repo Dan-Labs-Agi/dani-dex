@@ -1,4 +1,4 @@
-import { CHARACTER_SEEDS, CHIEF_SEED, characterIndex, OPTIONAL_CHARACTER_SEEDS } from "@openbot/brand/characters";
+import { CHARACTER_SEEDS, CHIEF_SEED, characterIndex, OPTIONAL_CHARACTER_SEEDS } from "@dani-dex/brand/characters";
 
 // The seven original characters at 768px. Each is split into a body, two feet and a waving arm so the
 // parts can move on their own. The body also has a blink frame and a happy face (the sunglasses one has neither).

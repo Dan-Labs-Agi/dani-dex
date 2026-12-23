@@ -1,4 +1,4 @@
-import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
+import { INPUT_LIMITS } from "@dani-dex/contracts/input-limits";
 import {
   AGENT_PROVIDERS,
   type AgentModelId,
@@ -8,10 +8,10 @@ import {
   type DesktopPlatform,
   type InvitePreview,
   type JoinServerInput,
-} from "@openbot/contracts/ipc";
-import { Button, Dialog, ErrorReference, Textarea } from "@openbot/ui";
-import { InvitePreviewCard } from "@openbot/ui/features/servers/JoinServerDialog";
-import { useText } from "@openbot/ui/text";
+} from "@dani-dex/contracts/ipc";
+import { Button, Dialog, ErrorReference, Textarea } from "@dani-dex/ui";
+import { InvitePreviewCard } from "@dani-dex/ui/features/servers/JoinServerDialog";
+import { useText } from "@dani-dex/ui/text";
 import { createEffect, createMemo, createSignal, onSettled, Show, untrack } from "solid-js";
 import { ComputerUseSetup } from "../computer-use/ComputerUseSetup";
 import {

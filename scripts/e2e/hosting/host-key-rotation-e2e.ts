@@ -5,18 +5,18 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { decodeHostKeyHandover, type HostKeyHandover } from "@openbot/contracts/host-key-handover";
-import { decodeRecord, requiredString } from "@openbot/contracts/ipc-decoding";
-import { verifyEd25519Base64Url } from "@openbot/team-client/ed25519";
+import { decodeHostKeyHandover, type HostKeyHandover } from "@dani-dex/contracts/host-key-handover";
+import { decodeRecord, requiredString } from "@dani-dex/contracts/ipc-decoding";
+import { verifyEd25519Base64Url } from "@dani-dex/team-client/ed25519";
 import {
   followHostKeyHandovers,
   hostKeyChangedAt,
   remoteHostFingerprint,
-} from "@openbot/team-client/host-key-handover";
+} from "@dani-dex/team-client/host-key-handover";
 import { Effect } from "effect";
 import { verifyHostKeySignature } from "../../../src/main/remote-servers/remote-server-host-directory";
 
-const OUT = resolve(import.meta.dirname, "../../../.openbot-build/host-key-rotation-e2e");
+const OUT = resolve(import.meta.dirname, "../../../.dani-build/host-key-rotation-e2e");
 const HOST_LINE = "host-key-rotation ";
 const STEP_DEADLINE_MS = 30_000;
 

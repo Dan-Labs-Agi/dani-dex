@@ -1,9 +1,9 @@
-import type { HostTimezoneSettings, OpenBotDesktopApi } from "@openbot/contracts/ipc";
-import { Item, ItemActions, ItemContent, ItemDescription, ItemTitle, SearchSelect } from "@openbot/ui";
-import { useText } from "@openbot/ui/text";
+import type { DaniDexDesktopApi, HostTimezoneSettings } from "@dani-dex/contracts/ipc";
+import { Item, ItemActions, ItemContent, ItemDescription, ItemTitle, SearchSelect } from "@dani-dex/ui";
+import { useText } from "@dani-dex/ui/text";
 import { createEffect, createSignal, Show, untrack } from "solid-js";
 
-export type HostTimezoneCalls = Pick<OpenBotDesktopApi["hostAdmin"], "getTimezone" | "setTimezone">;
+export type HostTimezoneCalls = Pick<DaniDexDesktopApi["hostAdmin"], "getTimezone" | "setTimezone">;
 
 export interface ServerTimezoneOptions {
   calls?: HostTimezoneCalls;
@@ -44,7 +44,7 @@ export function ServerTimezoneSetting(
   },
 ) {
   const { t, errorMessage, locale } = useText();
-  const calls = (): HostTimezoneCalls => props.calls ?? window.openbot.hostAdmin;
+  const calls = (): HostTimezoneCalls => props.calls ?? window.daniDex.hostAdmin;
   const [settings, setSettings] = createSignal<HostTimezoneSettings | null>(null);
   const [loadError, setLoadError] = createSignal<string | null>(null);
   let generation = 0;

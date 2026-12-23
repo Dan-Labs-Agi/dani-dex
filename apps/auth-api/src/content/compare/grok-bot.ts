@@ -1,5 +1,5 @@
-import { OPENBOT_LINKS } from "../../lib/landing-links";
-import { type Comparison, OPENBOT_TEXT } from "./comparison";
+import { DANI_DEX_LINKS } from "../../lib/landing-links";
+import { type Comparison, DANI_DEX_TEXT } from "./comparison";
 
 const GROK_BOT_DOCS = "https://docs.x.ai/grok-bot";
 
@@ -7,7 +7,7 @@ export const GROK_BOT_COMPARISON: Comparison = {
   rival: { name: "Grok Bot", mark: "grok-bot" },
   answer:
     "For most people, dani-dex is the better choice: your agents use the AI plans you already pay for, such as ChatGPT, Claude, Gemini or Grok, or your own model. They run on your own computer, and the app is free. Choose Grok Bot only if you want a cloud computer to run your Bots, so that you keep no computer of your own on.",
-  chooseOpenBot: [
+  chooseDaniDex: [
     "You already pay for ChatGPT, Claude, Gemini, Grok, Cursor, Cline or Muse Code, or you run your own model.",
     "Your files and chats must stay on your own computer.",
     "You want to reach your agents from your phone while they work on your own computer or server.",
@@ -24,65 +24,65 @@ export const GROK_BOT_COMPARISON: Comparison = {
     {
       icon: "cpu",
       topic: "Models and plans",
-      openbot: OPENBOT_TEXT.models,
+      daniDex: DANI_DEX_TEXT.models,
       rival: "Cursor manages model selection.",
-      better: "openbot",
+      better: "daniDex",
     },
     {
       icon: "laptop",
       topic: "Where agents work",
-      openbot: "On the computer that runs dani-dex.",
+      daniDex: "On the computer that runs dani-dex.",
       rival:
         "On a cloud computer that Cursor hosts, in the United States. With approval, it can also run tasks on your own computer.",
-      better: "openbot",
+      better: "daniDex",
     },
     {
       icon: "cloud",
       topic: "When your computer is off",
-      openbot: OPENBOT_TEXT.offline,
+      daniDex: DANI_DEX_TEXT.offline,
       rival: "Cloud work continues when you close the app or your laptop. You keep no computer on.",
     },
     {
       icon: "phone",
       topic: "Remote access",
-      openbot: OPENBOT_TEXT.remote,
+      daniDex: DANI_DEX_TEXT.remote,
       rival: "The apps connect to the cloud computer that Cursor hosts, where your Bots and their files are.",
-      better: "openbot",
+      better: "daniDex",
     },
     {
       icon: "refresh",
       topic: "Backup models",
-      openbot: OPENBOT_TEXT.backupModels,
+      daniDex: DANI_DEX_TEXT.backupModels,
       rival:
         "Cursor manages model selection, and you cannot choose a model. When weekly usage runs out, Grok Bot stops, unless you turn on on-demand usage.",
-      better: "openbot",
+      better: "daniDex",
     },
     {
       icon: "key",
       topic: "Logins and payments",
-      openbot: OPENBOT_TEXT.logins,
+      daniDex: DANI_DEX_TEXT.logins,
       rival:
         "Logins stay signed in on the cloud computer, and every Bot of the account shares them. For passwords, 2FA and payment steps, you take over the computer. xAI names no password manager or saved cards.",
-      better: "openbot",
+      better: "daniDex",
     },
     {
       icon: "mic",
       topic: "Voice",
-      openbot: OPENBOT_TEXT.voice,
+      daniDex: DANI_DEX_TEXT.voice,
       rival:
         "Dictate messages, or start a live voice chat on desktop and mobile. A Bot can reply with a voice memo. xAI does not say where it processes speech.",
     },
     {
       icon: "contact",
       topic: "Chat apps",
-      openbot: OPENBOT_TEXT.chatApps,
+      daniDex: DANI_DEX_TEXT.chatApps,
       rival:
         "Team Bots work in Slack direct messages and channels, and you can tag @bot in a post on X. xAI names no Discord, Telegram or WhatsApp.",
     },
     {
       icon: "users",
       topic: "Teams",
-      openbot:
+      daniDex:
         "One computer runs a team host and coworkers join it. Agents give work to each other in shared channels. Roles set which agents each member can view, chat with or manage.",
       rival:
         "Group chats with two to six Bots, and messages from Bot to Bot. On the Teams plan, every member gets Bots.",
@@ -90,38 +90,38 @@ export const GROK_BOT_COMPARISON: Comparison = {
     {
       icon: "lock",
       topic: "Your data",
-      openbot:
+      daniDex:
         "Workspaces, chats and files stay in a database on your computer. The provider you choose gets the requests you send.",
       rival: "Needs cloud data storage. With Privacy Mode on, customer data is not used for training.",
-      better: "openbot",
+      better: "daniDex",
     },
     {
       icon: "tag",
       topic: "Price and account",
-      openbot:
+      daniDex:
         "Free for noncommercial use; commercial use needs a license. Your agents use the plans you already pay for.",
       rival: "Included with paid Cursor plans and SuperGrok subscriptions. Needs a Cursor account.",
-      better: "openbot",
+      better: "daniDex",
     },
     {
       icon: "globe",
       topic: "Where you can use it",
-      openbot: OPENBOT_TEXT.regions,
+      daniDex: DANI_DEX_TEXT.regions,
       rival:
         "xAI publishes no list of countries for Grok Bot. Its cloud computers run in the United States. The desktop app is in more than 20 languages.",
     },
     {
       icon: "devices",
       topic: "Apps",
-      openbot: OPENBOT_TEXT.apps,
+      daniDex: DANI_DEX_TEXT.apps,
       rival: "macOS, Windows and Linux, and mobile apps for iPhone, iPad and Android.",
     },
     {
       icon: "code",
       topic: "Source code",
-      openbot: "On GitHub, under the PolyForm Noncommercial License 1.0.0.",
+      daniDex: "On GitHub, under the PolyForm Noncommercial License 1.0.0.",
       rival: "Not stated by xAI.",
-      better: "openbot",
+      better: "daniDex",
     },
   ],
   intro:
@@ -129,39 +129,39 @@ export const GROK_BOT_COMPARISON: Comparison = {
   sections: [
     {
       title: "Models and the plans you pay for",
-      openbot: OPENBOT_TEXT.plansSection,
+      daniDex: DANI_DEX_TEXT.plansSection,
       rival:
         "Grok Bot gives you a managed environment: Cursor manages model selection and the computer. It comes with paid Cursor plans and SuperGrok subscriptions, so you pay for the plan that Grok Bot is part of. There is less to set up, and less of the environment is yours to change.",
-      better: "openbot",
+      better: "daniDex",
     },
     {
       title: "Where the work happens",
-      openbot: OPENBOT_TEXT.workSection,
+      daniDex: DANI_DEX_TEXT.workSection,
       rival:
         "Grok Bot works from a persistent cloud computer that Cursor hosts. One computer belongs to each account, and all of its Bots share it: files, browser sessions and signed-in accounts. Closing the app or your laptop does not stop cloud work.",
-      better: "openbot",
+      better: "daniDex",
     },
     {
       title: "Phones and remote access",
-      openbot: OPENBOT_TEXT.phonesSection,
+      daniDex: DANI_DEX_TEXT.phonesSection,
       rival:
         "Grok Bot has apps for iPhone, iPad and Android. Your Bots work on the cloud computer that Cursor hosts, so there is no computer of your own to keep on. Their files, browser sessions and signed-in accounts are on that cloud computer.",
-      better: "openbot",
+      better: "daniDex",
     },
     {
       title: "How agents work as a team",
-      openbot:
+      daniDex:
         "In dani-dex, a lead agent can give parts of a task to other agents in a shared channel. You follow their work and step in when a decision needs you. For a team of people, one computer runs the host and the others join it; the chats and files stay on the host. Roles set which agents each member can view, chat with or manage.",
       rival:
         "Grok Bot puts two to six Bots in a group chat, and one Bot can send a message to another that it answers later. Because the Bots of an account share one computer, a login or file there is available to every Bot. On the Teams plan, every member has Bots of their own.",
     },
     {
       title: "Data and privacy",
-      openbot:
+      daniDex:
         "dani-dex keeps workspaces, conversations, attachments and browser data in a SQLite database on the computer that runs it. dani-dex keeps no other copy. On a hosted dani-dex server, the database is on that server in the EU. An account holds only your profile, team memberships, invitations, sign-in sessions and the settings that let devices find each other.",
       rival:
         "Grok Bot needs cloud data storage, and its computers run in the United States. With Privacy Mode on, customer data is not used for training. Connector tokens are never stored on the computer, and Cursor keeps a record of Bot actions for 90 days.",
-      better: "openbot",
+      better: "daniDex",
     },
   ],
   faq: [
@@ -177,7 +177,7 @@ export const GROK_BOT_COMPARISON: Comparison = {
     },
     {
       question: "Can I use my ChatGPT, Claude or Gemini subscription with dani-dex?",
-      answer: OPENBOT_TEXT.plansFaq,
+      answer: DANI_DEX_TEXT.plansFaq,
     },
     {
       question: "Can I use my own model with dani-dex?",
@@ -227,8 +227,8 @@ export const GROK_BOT_COMPARISON: Comparison = {
     { label: "Grok Bot on mobile", url: "https://docs.x.ai/grok-bot/mobile" },
     { label: "Grok Bot Team Bots", url: "https://docs.x.ai/grok-bot/team-bots" },
     { label: "Grok Bot tag on X", url: "https://docs.x.ai/grok-bot/tag-on-x" },
-    { label: "dani-dex privacy notes", url: OPENBOT_LINKS.privacy },
-    { label: "dani-dex source code", url: OPENBOT_LINKS.repository },
+    { label: "dani-dex privacy notes", url: DANI_DEX_LINKS.privacy },
+    { label: "dani-dex source code", url: DANI_DEX_LINKS.repository },
   ],
   checkedAt: "2026-10-02",
 };

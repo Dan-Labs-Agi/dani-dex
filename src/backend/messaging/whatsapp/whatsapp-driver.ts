@@ -1,15 +1,15 @@
 import { chmod, copyFile, stat } from "node:fs/promises";
 import { extname } from "node:path";
-import { parseWhatsAppPhoneNumber } from "@openbot/contracts/ipc";
-import { sourceText } from "@openbot/i18n/source";
-import { WhatsAppStoreUnreadable } from "@openbot/whatsapp/auth-store";
+import { parseWhatsAppPhoneNumber } from "@dani-dex/contracts/ipc";
+import { sourceText } from "@dani-dex/i18n/source";
+import { WhatsAppStoreUnreadable } from "@dani-dex/whatsapp/auth-store";
 import {
   type AnyMessageContent,
   isJidGroup,
   type MiscMessageGenerationOptions,
   type WAMessage,
   type WAMessageKey,
-} from "@openbot/whatsapp/baileys";
+} from "@dani-dex/whatsapp/baileys";
 import { Effect, Result } from "effect";
 import { imageSize } from "../../files/image-size";
 import type { MessagingAnswerFile } from "../messaging-threads";

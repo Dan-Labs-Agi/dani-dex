@@ -3,16 +3,16 @@ import { readFileSync } from "node:fs";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { join } from "node:path";
-import type { AgentProviderId } from "@openbot/contracts/agent-providers";
-import type { DynamicRecord } from "@openbot/contracts/runtime-values";
+import type { AgentProviderId } from "@dani-dex/contracts/agent-providers";
+import type { DynamicRecord } from "@dani-dex/contracts/runtime-values";
 import { CODEX_FEATURES_CONFIG } from "../../../src/backend/agent/conversation/thread-lifecycle";
 import { generateTextWithoutTools } from "../../../src/backend/agent/profiles/profile-generation";
 import { readCodexMcpConfig } from "../../../src/backend/agent/providers/codex-mcp-config";
 import { codexPromptSettings } from "../../../src/backend/agent/providers/codex-prompt-settings";
 import { discoverTools, resolveDeferredTool, visibleDynamicTools } from "../../../src/backend/agent/tools/tool-catalog";
+import { webSearchToolSchema } from "../../../src/backend/dani-dex-tools";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
 import { codexDisabledServers, toMcpShapeFailed } from "../../../src/backend/mcp/mcp-provider-shapes";
-import { webSearchToolSchema } from "../../../src/backend/openbot-tools";
 import type { CodexCliInfo } from "../../../src/backend/process/cli";
 import {
   type DynamicToolCallParams,
@@ -76,7 +76,7 @@ export async function makeGitWorkspace(workspace: string): Promise<(...args: str
   return git;
 }
 
-export function openbotConfig(read: DynamicRecord | null, promptSettings = true) {
+export function daniDexConfig(read: DynamicRecord | null, promptSettings = true) {
   return {
     tools: { update_plan: { enabled: true }, experimental_request_user_input: { enabled: false } },
     ...CODEX_FEATURES_CONFIG,
@@ -270,7 +270,7 @@ export function toolCallParams(params: DynamicRecord): DynamicToolCallParams {
     threadId: getString(params, "threadId") ?? "",
     turnId: getString(params, "turnId") ?? "",
     callId: getString(params, "callId") ?? "",
-    namespace: "openbot",
+    namespace: "dani",
     tool: getString(params, "tool") ?? "",
     arguments: params.arguments,
   };

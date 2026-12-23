@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import { mkdirSync } from "node:fs";
 import { resolve } from "node:path";
-import { translateFor } from "@openbot/i18n";
-import type { RemoteRequestRecord } from "@openbot/team-client/sync-profile";
+import { translateFor } from "@dani-dex/i18n";
+import type { RemoteRequestRecord } from "@dani-dex/team-client/sync-profile";
 import type { BrowserContext, Page } from "playwright-core";
 import { WAIT_MS } from "../messaging/channel-e2e-support";
 
-export const DEV_HOST_EMAIL = "openbot-dev-host@example.com";
+export const DEV_HOST_EMAIL = "dani-dex-dev-host@example.com";
 const english = translateFor("en");
 
 declare global {
@@ -45,7 +45,7 @@ export async function instrumentRemotePeer(context: BrowserContext, latencyMs: n
   await context.addInitScript((halfTrip: number) => {
     const collected: NonNullable<Window["__syncPerfSink"]> = { records: [], open: 0 };
     window.__syncPerfSink = collected;
-    globalThis.__openbotSyncProfile = {
+    globalThis.__daniDexSyncProfile = {
       started() {
         collected.open += 1;
       },

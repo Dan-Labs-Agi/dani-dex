@@ -1,7 +1,7 @@
-import { decodeSignalServerMessage } from "@openbot/contracts/signal-protocol/decode";
-import type { SignalClientMessage, SignalServerMessage } from "@openbot/contracts/signal-protocol/messages";
-import { TEAM_PROTOCOL_V2_CHANNELS } from "@openbot/contracts/team-protocol/webrtc-framing";
-import { encodeTeamWebRtcPayload, TeamWebRtcPayloadDecoder } from "@openbot/team-client";
+import { decodeSignalServerMessage } from "@dani-dex/contracts/signal-protocol/decode";
+import type { SignalClientMessage, SignalServerMessage } from "@dani-dex/contracts/signal-protocol/messages";
+import { TEAM_PROTOCOL_V2_CHANNELS } from "@dani-dex/contracts/team-protocol/webrtc-framing";
+import { encodeTeamWebRtcPayload, TeamWebRtcPayloadDecoder } from "@dani-dex/team-client";
 import { type BridgeCommand, CLIENT_RECONFIRM_MS } from "../../../src/renderer/src/features/team/team-webrtc";
 import { advanceClock, realClearTimeout, realSetTimeout } from "./signal-revoked-session-clock";
 

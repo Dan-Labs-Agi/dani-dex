@@ -3,7 +3,7 @@ import {
   agentProviderName,
   isHiddenProvider,
   isStandaloneBlockedProvider,
-} from "@openbot/contracts/agent-providers";
+} from "@dani-dex/contracts/agent-providers";
 import { describe, expect, it } from "vitest";
 import { moveToHermes } from "../../stores/agent-store";
 

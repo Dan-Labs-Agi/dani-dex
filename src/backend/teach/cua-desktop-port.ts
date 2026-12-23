@@ -1,4 +1,4 @@
-import { isDynamicRecord } from "@openbot/contracts/runtime-values";
+import { isDynamicRecord } from "@dani-dex/contracts/runtime-values";
 import type { DesktopElement, DesktopReplayPort, DesktopWindow } from "./teach-desktop-executor";
 
 /** What one cua-driver tool call returns, reduced to what replay needs. The wiring maps the MCP result onto it. */

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import type { ConversationSubagent } from "@openbot/contracts/ipc";
+import type { ConversationSubagent } from "@dani-dex/contracts/ipc";
 import { SUBAGENTS_UPDATED_METHOD, subagentsFromNotification } from "../../../src/backend/agent/subagent-updates";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
 import type { AgentCliInfo } from "../../../src/backend/process/cli";
@@ -13,7 +13,7 @@ import type { AgentClient } from "../../../src/backend/providers/agent-client";
 import { NO_PROVIDER_CREDENTIALS, requireProviderDriver } from "../../../src/backend/providers/provider-drivers";
 import { installFakeAgent, readJsonl, runTurn, startThread, stopClients } from "../../provider-fakes/host";
 
-const OUT = resolve(import.meta.dirname, "../../../.openbot-build/acp-subagents-e2e");
+const OUT = resolve(import.meta.dirname, "../../../.dani-build/acp-subagents-e2e");
 const WAIT_MS = 20_000;
 
 interface Card {
@@ -33,7 +33,7 @@ interface Report {
   openCodeAskedForChildUpdates: boolean | null;
 }
 
-const root = await mkdtemp(join(tmpdir(), "openbot-acp-subagents-e2e-"));
+const root = await mkdtemp(join(tmpdir(), "dani-dex-acp-subagents-e2e-"));
 const report: Report = { passed: false, cards: {}, notifications: {}, openCodeAskedForChildUpdates: null };
 const clients: AgentClient[] = [];
 

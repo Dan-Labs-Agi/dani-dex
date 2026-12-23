@@ -4,11 +4,11 @@ import type {
   WorkflowGitHubEvent,
   WorkflowGitHubLabel,
   WorkflowGitHubRepositoryOptions,
-} from "@openbot/contracts/ipc";
-import { WORKFLOW_GITHUB_OPTION_LIMIT } from "@openbot/contracts/ipc";
-import { type DynamicRecord, isDynamicRecord } from "@openbot/contracts/runtime-values";
-import { sourceText } from "@openbot/i18n/source";
-import { redactText } from "@openbot/logging";
+} from "@dani-dex/contracts/ipc";
+import { WORKFLOW_GITHUB_OPTION_LIMIT } from "@dani-dex/contracts/ipc";
+import { type DynamicRecord, isDynamicRecord } from "@dani-dex/contracts/runtime-values";
+import { sourceText } from "@dani-dex/i18n/source";
+import { redactText } from "@dani-dex/logging";
 import { Effect, Option } from "effect";
 import { z } from "zod";
 import type { MessagingAdapterError } from "../backend/messaging/messaging-types";

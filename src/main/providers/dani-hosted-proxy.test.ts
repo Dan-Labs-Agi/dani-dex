@@ -1,7 +1,7 @@
 // @vitest-environment node
 
-import { routeCarriesTools } from "@openbot/contracts/ipc";
-import { isDynamicRecord } from "@openbot/contracts/runtime-values";
+import { routeCarriesTools } from "@dani-dex/contracts/ipc";
+import { isDynamicRecord } from "@dani-dex/contracts/runtime-values";
 import { describe, expect, it, vi } from "vitest";
 import {
   askHostedFreeChat,

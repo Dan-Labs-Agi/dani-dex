@@ -1,4 +1,4 @@
-import { WORKER_CHAIN_MS } from "@openbot/contracts/dani-turn-budget";
+import { WORKER_CHAIN_MS } from "@dani-dex/contracts/dani-turn-budget";
 
 export const DANI_FREE_MODEL = "dani-free";
 

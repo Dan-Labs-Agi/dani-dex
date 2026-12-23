@@ -13,11 +13,14 @@ import {
   type ProviderModelSourceEntry,
   type TeamMemberSummary,
   withModelSources,
-} from "@openbot/contracts/ipc";
-import { TEAM_API_ROUTES } from "@openbot/contracts/team-api-routes";
-import { AGENT_USAGE_LIMIT_ROUTES, type AgentUsageLimits } from "@openbot/contracts/team-protocol/agent-usage-limit-v1";
-import { AGENT_WAITS_ROUTES, decodeAgentWaitsResponse } from "@openbot/contracts/team-protocol/agent-waits-v1";
-import { PROVIDER_MODEL_SOURCE_ROUTES } from "@openbot/contracts/team-protocol/provider-model-source-v1";
+} from "@dani-dex/contracts/ipc";
+import { TEAM_API_ROUTES } from "@dani-dex/contracts/team-api-routes";
+import {
+  AGENT_USAGE_LIMIT_ROUTES,
+  type AgentUsageLimits,
+} from "@dani-dex/contracts/team-protocol/agent-usage-limit-v1";
+import { AGENT_WAITS_ROUTES, decodeAgentWaitsResponse } from "@dani-dex/contracts/team-protocol/agent-waits-v1";
+import { PROVIDER_MODEL_SOURCE_ROUTES } from "@dani-dex/contracts/team-protocol/provider-model-source-v1";
 import { Deferred, Effect, Result } from "effect";
 import { decodeConversationPageFromHost } from "../remote-conversation-decoding";
 import type { RemoteWorkflowError } from "../remote-service-effects";

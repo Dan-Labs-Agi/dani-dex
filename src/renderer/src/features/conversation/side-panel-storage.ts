@@ -1,5 +1,5 @@
-import { isAttachmentSummary } from "@openbot/contracts/ipc";
-import { isDynamicRecord, isString } from "@openbot/contracts/runtime-values";
+import { isAttachmentSummary } from "@dani-dex/contracts/ipc";
+import { isDynamicRecord, isString } from "@dani-dex/contracts/runtime-values";
 import { createEffect, type Store } from "solid-js";
 import { readRestoreLastWorkspace } from "../../restore-workspace-preference";
 import type { RightPanelMode } from "./conversation-types";

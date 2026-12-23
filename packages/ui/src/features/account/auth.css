@@ -1,7 +1,7 @@
 .account-login-screen,
 .initial-setup-screen {
   position: absolute;
-  z-index: var(--openbot-layer-dialog);
+  z-index: var(--dani-layer-dialog);
   inset: 0;
   min-height: 100vh;
   display: grid;
@@ -12,13 +12,13 @@
 
 .account-login-screen {
   grid-template-rows: minmax(0, 1fr) auto;
-  padding: 32px 24px var(--openbot-space-4);
-  background: var(--openbot-bg-canvas);
+  padding: 32px 24px var(--dani-space-4);
+  background: var(--dani-bg-canvas);
 }
 
 .initial-setup-screen {
   padding: 52px 24px 32px;
-  background: radial-gradient(circle at 50% 18%, var(--openbot-hover), transparent 34%), var(--openbot-bg-canvas);
+  background: radial-gradient(circle at 50% 18%, var(--dani-hover), transparent 34%), var(--dani-bg-canvas);
 }
 
 .account-login-shell {
@@ -43,11 +43,11 @@
 }
 
 .account-login-wordmark {
-  color: var(--openbot-text-primary);
-  font-size: var(--openbot-text-display);
+  color: var(--dani-text-primary);
+  font-size: var(--dani-text-display);
   font-weight: 620;
   letter-spacing: -0.015em;
-  line-height: var(--openbot-leading-display);
+  line-height: var(--dani-leading-display);
 }
 
 .account-login {
@@ -60,8 +60,8 @@
 
 .account-login h1 {
   margin: 0;
-  color: var(--openbot-text-primary);
-  font-size: var(--openbot-text-3xl);
+  color: var(--dani-text-primary);
+  font-size: var(--dani-text-3xl);
   font-weight: 580;
   letter-spacing: -0.035em;
   line-height: 30px;
@@ -69,28 +69,28 @@
 
 .account-login-description {
   margin: 8px 0 0;
-  color: var(--openbot-text-secondary);
-  font-size: var(--openbot-text-lg);
+  color: var(--dani-text-secondary);
+  font-size: var(--dani-text-lg);
   line-height: 21px;
 }
 
 .account-login-description strong {
-  color: var(--openbot-text-primary);
+  color: var(--dani-text-primary);
   font-weight: 560;
 }
 
 .account-login-error {
   margin: 0;
-  color: var(--openbot-danger);
-  font-size: var(--openbot-text-sm);
+  color: var(--dani-danger);
+  font-size: var(--dani-text-sm);
   line-height: 17px;
   text-align: start;
 }
 
 .account-login-error {
-  border-color: var(--openbot-danger-soft);
-  background: var(--openbot-danger-soft);
-  color: var(--openbot-danger);
+  border-color: var(--dani-danger-soft);
+  background: var(--dani-danger-soft);
+  color: var(--dani-danger);
 }
 
 .account-login > .account-login-error {
@@ -104,8 +104,8 @@
   justify-content: center;
   gap: 9px;
   margin-top: 28px;
-  color: var(--openbot-text-muted);
-  font-size: var(--openbot-text-md);
+  color: var(--dani-text-muted);
+  font-size: var(--dani-text-md);
 }
 
 .account-login-spinner,
@@ -113,9 +113,9 @@
   width: 14px;
   height: 14px;
   flex: 0 0 auto;
-  border: 1.5px solid var(--openbot-border-strong);
+  border: 1.5px solid var(--dani-border-strong);
   border-top-color: currentColor;
-  border-radius: var(--openbot-radius-pill);
+  border-radius: var(--dani-radius-pill);
   animation: account-login-spin 900ms linear infinite;
 }
 
@@ -131,21 +131,21 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  border: 1px solid var(--openbot-border-strong);
-  border-radius: var(--openbot-radius-md);
-  background: var(--openbot-surface-light);
-  color: var(--openbot-text-on-light);
-  font-size: var(--openbot-text-md);
+  border: 1px solid var(--dani-border-strong);
+  border-radius: var(--dani-radius-md);
+  background: var(--dani-surface-light);
+  color: var(--dani-text-on-light);
+  font-size: var(--dani-text-md);
   font-weight: 650;
   transition:
-    background-color var(--openbot-duration-hover) ease,
-    border-color var(--openbot-duration-hover) ease,
-    transform var(--openbot-duration-fast) cubic-bezier(0.23, 1, 0.32, 1);
+    background-color var(--dani-duration-hover) ease,
+    border-color var(--dani-duration-hover) ease,
+    transform var(--dani-duration-fast) cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 .account-login-primary {
-  background: var(--openbot-surface-light);
-  color: var(--openbot-text-on-light);
+  background: var(--dani-surface-light);
+  color: var(--dani-text-on-light);
 }
 
 .account-login > .account-login-primary {
@@ -172,8 +172,8 @@
 
 .account-login-local-data {
   margin: 4px 0 0;
-  color: var(--openbot-text-muted);
-  font-size: var(--openbot-text-sm);
+  color: var(--dani-text-muted);
+  font-size: var(--dani-text-sm);
   line-height: 17px;
   text-align: center;
   text-wrap: balance;
@@ -188,41 +188,41 @@
 .account-login-email-field {
   display: grid;
   grid-template-rows: auto 0px;
-  transition: grid-template-rows var(--openbot-duration-fast) ease-out var(--revert-dur, 280ms);
+  transition: grid-template-rows var(--dani-duration-fast) ease-out var(--revert-dur, 280ms);
 }
 
 .account-login-email-field.is-error {
   grid-template-rows: auto 24px;
-  transition: grid-template-rows var(--openbot-duration-fast) ease-out;
+  transition: grid-template-rows var(--dani-duration-fast) ease-out;
 }
 
 .account-login-form input:not(.otp-input-native) {
   width: 100%;
   height: 44px;
-  border: 1px solid var(--openbot-border-strong);
-  border-radius: var(--openbot-radius-md);
+  border: 1px solid var(--dani-border-strong);
+  border-radius: var(--dani-radius-md);
   outline: 0;
-  background: var(--openbot-bg-control);
+  background: var(--dani-bg-control);
   padding: 0 12px;
-  color: var(--openbot-text-primary);
-  font-size: var(--openbot-text-lg);
+  color: var(--dani-text-primary);
+  font-size: var(--dani-text-lg);
   transition:
-    border-color var(--openbot-duration-hover) ease,
-    background-color var(--openbot-duration-hover) ease,
-    box-shadow var(--openbot-duration-hover) ease;
+    border-color var(--dani-duration-hover) ease,
+    background-color var(--dani-duration-hover) ease,
+    box-shadow var(--dani-duration-hover) ease;
 }
 
 .account-login-form input:not(.otp-input-native):focus {
-  border-color: var(--openbot-border-focus);
-  background: var(--openbot-bg-surface);
+  border-color: var(--dani-border-focus);
+  background: var(--dani-bg-surface);
 }
 
 .account-login-form input:not(.otp-input-native)[aria-invalid="true"] {
-  border-color: var(--openbot-danger);
+  border-color: var(--dani-danger);
 }
 
 .account-login-form input:not(.otp-input-native)::placeholder {
-  color: var(--openbot-text-placeholder);
+  color: var(--dani-text-placeholder);
 }
 
 .account-login-field-error {
@@ -230,8 +230,8 @@
   height: 16px;
   overflow: hidden;
   margin: 8px 0 0;
-  color: var(--openbot-danger);
-  font-size: var(--openbot-text-sm);
+  color: var(--dani-danger);
+  font-size: var(--dani-text-sm);
   line-height: 16px;
   text-align: start;
   text-overflow: ellipsis;
@@ -239,7 +239,7 @@
 }
 
 .account-login-form input:not(.otp-input-native).t-input.is-error {
-  border-color: var(--openbot-danger);
+  border-color: var(--dani-danger);
 }
 
 .account-login-primary:disabled,
@@ -252,7 +252,7 @@
 
 .account-login-code-actions {
   width: 100%;
-  min-height: var(--openbot-control-sm);
+  min-height: var(--dani-control-sm);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -273,10 +273,10 @@
 
 .account-login-language {
   position: absolute;
-  top: var(--openbot-space-4);
-  inset-inline-end: var(--openbot-space-6);
+  top: var(--dani-space-4);
+  inset-inline-end: var(--dani-space-6);
   width: auto;
-  color: var(--openbot-text-muted);
+  color: var(--dani-text-muted);
   -webkit-app-region: no-drag;
 }
 
@@ -284,9 +284,9 @@
   width: 100%;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  gap: var(--openbot-space-4);
+  gap: var(--dani-space-4);
   align-items: center;
-  margin-top: var(--openbot-space-6);
+  margin-top: var(--dani-space-6);
   -webkit-app-region: no-drag;
 }
 
@@ -311,34 +311,34 @@
 
 .account-login-quiet {
   display: inline-flex;
-  height: var(--openbot-control-sm);
+  height: var(--dani-control-sm);
   align-items: center;
-  gap: var(--openbot-space-1-5);
+  gap: var(--dani-space-1-5);
   border: 0;
-  border-radius: var(--openbot-radius-sm);
+  border-radius: var(--dani-radius-sm);
   background: transparent;
-  padding: 0 var(--openbot-space-1-5);
-  margin-inline-start: calc(var(--openbot-space-1-5) * -1);
-  color: var(--openbot-text-muted);
+  padding: 0 var(--dani-space-1-5);
+  margin-inline-start: calc(var(--dani-space-1-5) * -1);
+  color: var(--dani-text-muted);
   font: inherit;
-  font-size: var(--openbot-text-sm);
+  font-size: var(--dani-text-sm);
   cursor: pointer;
-  transition: color var(--openbot-duration-hover) ease;
+  transition: color var(--dani-duration-hover) ease;
 }
 
 .account-login-quiet:hover,
 .account-login-quiet[data-expanded],
 .account-login-quiet[data-has-code] {
-  color: var(--openbot-text-primary);
+  color: var(--dani-text-primary);
 }
 
 .account-login-quiet:focus-visible {
-  outline: 1px solid var(--openbot-border-focus);
+  outline: 1px solid var(--dani-border-focus);
   outline-offset: 0;
 }
 
 .account-login-quiet[data-has-code] {
-  animation: account-login-invite-pop 420ms var(--openbot-ease-out) both;
+  animation: account-login-invite-pop 420ms var(--dani-ease-out) both;
 }
 
 @keyframes account-login-invite-pop {
@@ -351,50 +351,50 @@
   display: flex;
   min-width: 0;
   align-items: center;
-  gap: var(--openbot-space-1);
+  gap: var(--dani-space-1);
 }
 
 .account-login-invite-code {
-  font-family: var(--openbot-font-mono);
+  font-family: var(--dani-font-mono);
   letter-spacing: 0.02em;
 }
 
 .account-login-invite-remove {
-  color: var(--openbot-text-muted);
+  color: var(--dani-text-muted);
 }
 
 .account-login-invite-popover.ui-action-menu {
   --ui-menu-panel-shadow: inset 0 1px 0 var(--ui-menu-highlight), 0 0 0 1px var(--ui-menu-edge);
 
-  z-index: calc(var(--openbot-layer-dialog) + var(--openbot-layer-popover) + 1);
+  z-index: calc(var(--dani-layer-dialog) + var(--dani-layer-popover) + 1);
   width: 288px;
   max-width: none;
   overflow: visible;
-  padding: var(--openbot-space-1-5);
+  padding: var(--dani-space-1-5);
 }
 
 .account-login-invite-entry {
   display: grid;
-  gap: var(--openbot-space-1-5);
+  gap: var(--dani-space-1-5);
 }
 
 .account-login-invite-field {
   display: flex;
-  height: var(--openbot-control-md);
+  height: var(--dani-control-md);
   align-items: center;
   border: 1px solid var(--ui-menu-edge);
-  border-radius: var(--openbot-radius-md);
+  border-radius: var(--dani-radius-md);
   background: var(--ui-menu-item-hover);
   padding-inline-end: 3px;
-  transition: border-color var(--openbot-duration-hover) ease;
+  transition: border-color var(--dani-duration-hover) ease;
 }
 
 .account-login-invite-field:focus-within {
-  border-color: var(--openbot-border-focus);
+  border-color: var(--dani-border-focus);
 }
 
 .account-login-invite-field[data-invalid] {
-  border-color: var(--openbot-danger);
+  border-color: var(--dani-danger);
 }
 
 .account-login-invite-field input {
@@ -405,22 +405,22 @@
   outline: 0;
   background: transparent;
   box-shadow: none;
-  padding: 0 var(--openbot-space-2);
-  color: var(--openbot-text-primary);
-  font-family: var(--openbot-font-mono);
-  font-size: var(--openbot-text-md);
+  padding: 0 var(--dani-space-2);
+  color: var(--dani-text-primary);
+  font-family: var(--dani-font-mono);
+  font-size: var(--dani-text-md);
 }
 
 .account-login-invite-field input::placeholder {
-  color: var(--openbot-text-placeholder);
-  font-family: var(--openbot-font-sans);
+  color: var(--dani-text-placeholder);
+  font-family: var(--dani-font-sans);
 }
 
 .account-login-invite-error {
   margin: 0;
   padding-inline: 2px;
-  color: var(--openbot-danger);
-  font-size: var(--openbot-text-sm);
+  color: var(--dani-danger);
+  font-size: var(--dani-text-sm);
   line-height: 16px;
 }
 
@@ -432,21 +432,21 @@
 
 .account-login-development-code {
   margin: 0;
-  color: var(--openbot-warning);
+  color: var(--dani-warning);
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: var(--openbot-text-sm);
+  font-size: var(--dani-text-sm);
   line-height: 16px;
   text-align: start;
 }
 
 @media (hover: hover) and (pointer: fine) {
   .account-login-primary:hover:not(:disabled, [aria-disabled="true"]) {
-    background: var(--openbot-text-primary);
+    background: var(--dani-text-primary);
   }
 
   .account-login-form input:not(.otp-input-native):hover:not(:focus) {
-    border-color: var(--openbot-border-strong);
-    background: var(--openbot-bg-surface);
+    border-color: var(--dani-border-strong);
+    background: var(--dani-bg-surface);
   }
 }
 
@@ -481,8 +481,8 @@
   align-items: center;
   gap: 7px;
   overflow: hidden;
-  color: var(--openbot-text-muted);
-  font-size: var(--openbot-text-sm);
+  color: var(--dani-text-muted);
+  font-size: var(--dani-text-sm);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -491,27 +491,27 @@
   width: 6px;
   height: 6px;
   flex: 0 0 auto;
-  border-radius: var(--openbot-radius-pill);
-  background: var(--openbot-success);
-  box-shadow: 0 0 0 3px var(--openbot-success-soft);
+  border-radius: var(--dani-radius-pill);
+  background: var(--dani-success);
+  box-shadow: 0 0 0 3px var(--dani-success-soft);
 }
 
 .initial-setup-signout,
 .initial-setup-back {
   border: 0;
   background: transparent;
-  color: var(--openbot-text-muted);
+  color: var(--dani-text-muted);
 }
 
 .initial-setup-signout {
   margin-inline-start: 2px;
   padding: 5px 7px;
-  font-size: var(--openbot-text-sm);
+  font-size: var(--dani-text-sm);
 }
 
 .initial-setup-signout:hover,
 .initial-setup-back:hover {
-  color: var(--openbot-text-secondary);
+  color: var(--dani-text-secondary);
 }
 
 .initial-setup-back {
@@ -520,12 +520,12 @@
   display: grid;
   place-items: center;
   margin-inline-end: 3px;
-  border-radius: var(--openbot-radius-pill);
+  border-radius: var(--dani-radius-pill);
   padding: 0;
 }
 
 .initial-setup-back:hover {
-  background: var(--openbot-hover);
+  background: var(--dani-hover);
 }
 
 .initial-setup-back svg {
@@ -534,13 +534,13 @@
   stroke: currentcolor;
   stroke-linecap: round;
   stroke-linejoin: round;
-  stroke-width: var(--openbot-icon-stroke-lg);
+  stroke-width: var(--dani-icon-stroke-lg);
 }
 
 .initial-setup-eyebrow {
   margin: 0 0 9px;
   color: var(--text-muted);
-  font-size: var(--openbot-text-sm);
+  font-size: var(--dani-text-sm);
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -549,7 +549,7 @@
 .initial-setup h1 {
   margin: 0;
   color: var(--text-primary);
-  font-size: var(--openbot-text-display);
+  font-size: var(--dani-text-display);
   font-weight: 560;
   letter-spacing: -0.035em;
   line-height: 1.1;
@@ -559,7 +559,7 @@
   max-width: 540px;
   margin: 12px 0 0;
   color: var(--text-secondary);
-  font-size: var(--openbot-text-lg);
+  font-size: var(--dani-text-lg);
   line-height: 1.55;
 }
 
@@ -578,27 +578,27 @@
   grid-template-columns: 48px minmax(0, 1fr) 20px;
   align-items: center;
   gap: 15px;
-  border: 1px solid var(--openbot-border);
-  border-radius: var(--openbot-radius-lg);
-  background: var(--openbot-bg-canvas);
+  border: 1px solid var(--dani-border);
+  border-radius: var(--dani-radius-lg);
+  background: var(--dani-bg-canvas);
   padding: 15px 17px;
-  color: var(--openbot-text-primary);
+  color: var(--dani-text-primary);
   text-align: start;
   transition:
-    border-color var(--openbot-duration-hover) ease,
-    background-color var(--openbot-duration-hover) ease,
-    transform var(--openbot-duration-hover) ease;
+    border-color var(--dani-duration-hover) ease,
+    background-color var(--dani-duration-hover) ease,
+    transform var(--dani-duration-hover) ease;
 }
 
 .setup-route-button:hover {
-  border-color: var(--openbot-text-dim);
-  background: var(--openbot-bg-sidebar);
+  border-color: var(--dani-text-dim);
+  background: var(--dani-bg-sidebar);
   transform: translateY(-1px);
 }
 
 .setup-route-button:active {
   transform: translateY(0);
-  transition-duration: var(--openbot-duration-hover), var(--openbot-duration-hover), var(--openbot-duration-fast);
+  transition-duration: var(--dani-duration-hover), var(--dani-duration-hover), var(--dani-duration-fast);
 }
 
 .setup-route-icon {
@@ -607,10 +607,10 @@
   height: 46px;
   display: grid;
   place-items: center;
-  border: 1px solid var(--openbot-border);
-  border-radius: var(--openbot-radius-lg);
-  background: var(--openbot-hover);
-  color: var(--openbot-text-secondary);
+  border: 1px solid var(--dani-border);
+  border-radius: var(--dani-radius-lg);
+  background: var(--dani-hover);
+  color: var(--dani-text-secondary);
 }
 
 .setup-route-icon svg {
@@ -619,7 +619,7 @@
   stroke: currentcolor;
   stroke-linecap: round;
   stroke-linejoin: round;
-  stroke-width: var(--openbot-icon-stroke-lg);
+  stroke-width: var(--dani-icon-stroke-lg);
 }
 
 .setup-route-icon i {
@@ -628,13 +628,13 @@
   bottom: -2px;
   width: 9px;
   height: 9px;
-  border: 2px solid var(--openbot-bg-canvas);
-  border-radius: var(--openbot-radius-pill);
-  background: var(--openbot-accent);
+  border: 2px solid var(--dani-bg-canvas);
+  border-radius: var(--dani-radius-pill);
+  background: var(--dani-accent);
 }
 
 .setup-route-icon-local i {
-  background: var(--openbot-success);
+  background: var(--dani-success);
 }
 
 .setup-route-copy {
@@ -643,23 +643,23 @@
 }
 
 .setup-route-copy strong {
-  font-size: var(--openbot-text-lg);
+  font-size: var(--dani-text-lg);
   font-weight: 600;
 }
 
 .setup-route-copy small {
-  color: var(--openbot-text-muted);
-  font-size: var(--openbot-text-sm);
+  color: var(--dani-text-muted);
+  font-size: var(--dani-text-sm);
   line-height: 17px;
 }
 
 .setup-route-arrow {
   width: 19px;
   fill: none;
-  stroke: var(--openbot-text-muted);
+  stroke: var(--dani-text-muted);
   stroke-linecap: round;
   stroke-linejoin: round;
-  transition: transform var(--openbot-duration-hover) ease;
+  transition: transform var(--dani-duration-hover) ease;
 }
 
 .setup-route-button:hover .setup-route-arrow {
@@ -683,21 +683,21 @@
 .setup-remote-form label {
   display: grid;
   gap: 7px;
-  color: var(--openbot-text-secondary);
-  font-size: var(--openbot-text-sm);
+  color: var(--dani-text-secondary);
+  font-size: var(--dani-text-sm);
   font-weight: 560;
 }
 
 .setup-remote-form input,
 .setup-remote-form textarea {
   width: 100%;
-  border: 1px solid var(--openbot-border);
-  border-radius: var(--openbot-radius-lg);
+  border: 1px solid var(--dani-border);
+  border-radius: var(--dani-radius-lg);
   outline: 0;
-  background: var(--openbot-bg-canvas);
+  background: var(--dani-bg-canvas);
   padding: 11px 12px;
-  color: var(--openbot-text-primary);
-  font-size: var(--openbot-text-md);
+  color: var(--dani-text-primary);
+  font-size: var(--dani-text-md);
   line-height: 18px;
   resize: none;
 }
@@ -708,19 +708,19 @@
 
 .setup-remote-form input:focus,
 .setup-remote-form textarea:focus {
-  border-color: var(--openbot-text-dim);
-  background: var(--openbot-bg-sidebar);
+  border-color: var(--dani-text-dim);
+  background: var(--dani-bg-sidebar);
 }
 
 .setup-remote-form input::placeholder,
 .setup-remote-form textarea::placeholder {
-  color: var(--openbot-text-dim);
+  color: var(--dani-text-dim);
 }
 
 .setup-remote-note {
   margin: -2px 1px 0;
-  color: var(--openbot-text-muted);
-  font-size: var(--openbot-text-sm);
+  color: var(--dani-text-muted);
+  font-size: var(--dani-text-sm);
   line-height: 16px;
 }
 
@@ -729,12 +729,12 @@
   border: 0;
   background: transparent;
   padding: 0;
-  color: var(--openbot-text-muted);
-  font-size: var(--openbot-text-sm);
+  color: var(--dani-text-muted);
+  font-size: var(--dani-text-sm);
 }
 
 .setup-remote-change:hover:not(:disabled) {
-  color: var(--openbot-text-secondary);
+  color: var(--dani-text-secondary);
 }
 
 .provider-picker {
@@ -756,7 +756,7 @@
   margin-bottom: 7px;
   padding: 0;
   color: var(--text-secondary);
-  font-size: var(--openbot-text-sm);
+  font-size: var(--dani-text-sm);
   font-weight: 560;
 }
 
@@ -765,7 +765,7 @@
   min-height: 25px;
   align-items: center;
   justify-content: space-between;
-  gap: var(--openbot-space-2);
+  gap: var(--dani-space-2);
   margin-bottom: 7px;
 }
 
@@ -775,21 +775,21 @@
 
 .ui-button.provider-picker-refresh {
   min-height: 25px;
-  gap: var(--openbot-space-1);
-  border-radius: var(--openbot-radius-md);
-  color: var(--openbot-text-muted);
-  padding-inline: var(--openbot-space-2);
+  gap: var(--dani-space-1);
+  border-radius: var(--dani-radius-md);
+  color: var(--dani-text-muted);
+  padding-inline: var(--dani-space-2);
 }
 
 .ui-button.provider-picker-refresh:hover:not(:disabled, [aria-disabled="true"]) {
-  color: var(--openbot-text-primary);
+  color: var(--dani-text-primary);
 }
 
 .provider-picker-list {
   overflow: hidden;
-  border: 1px solid var(--openbot-border-strong);
-  border-radius: var(--openbot-radius-md);
-  background: var(--openbot-bg-sidebar);
+  border: 1px solid var(--dani-border-strong);
+  border-radius: var(--dani-radius-md);
+  background: var(--dani-bg-sidebar);
 }
 
 .provider-picker-option {
@@ -814,27 +814,27 @@
 }
 
 .provider-picker-option {
-  border-color: var(--openbot-border);
-  background: var(--openbot-bg-control);
-  color: var(--openbot-text-secondary);
+  border-color: var(--dani-border);
+  background: var(--dani-bg-control);
+  color: var(--dani-text-secondary);
 }
 
 .provider-picker-option + .provider-picker-option,
 .provider-picker-option-custom {
-  border-top: 1px solid var(--openbot-border);
+  border-top: 1px solid var(--dani-border);
 }
 
 .provider-picker-option:hover:not(.provider-picker-option-unavailable),
 .provider-picker-option:focus-within {
-  background: var(--openbot-hover);
+  background: var(--dani-hover);
 }
 
 .provider-picker-option-selected {
-  background: var(--openbot-hover);
+  background: var(--dani-hover);
 }
 
 .provider-picker-option-unavailable {
-  color: var(--openbot-text-muted);
+  color: var(--dani-text-muted);
 }
 
 .provider-picker-option-unavailable .provider-picker-option-selection {
@@ -846,14 +846,14 @@
 }
 
 .provider-picker-option-selectable-unavailable:hover {
-  background: var(--openbot-hover);
+  background: var(--dani-hover);
 }
 
 .provider-picker-option input {
   width: 14px;
   height: 14px;
   margin: 0;
-  accent-color: var(--openbot-text-primary);
+  accent-color: var(--dani-text-primary);
 }
 
 .provider-picker-actions {
@@ -865,18 +865,18 @@
   min-width: 58px;
   min-height: 28px;
   margin-inline-end: 8px;
-  border-radius: var(--openbot-radius-md);
+  border-radius: var(--dani-radius-md);
   padding-inline: 9px;
 }
 
 .ui-button.provider-picker-connect {
-  background: var(--openbot-accent);
-  color: var(--openbot-text-primary);
+  background: var(--dani-accent);
+  color: var(--dani-text-primary);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .ui-button.provider-picker-connect:hover:not(:disabled):not([data-disabled]) {
-    background: var(--openbot-accent-hover);
+    background: var(--dani-accent-hover);
   }
 }
 
@@ -884,15 +884,15 @@
   width: 18px;
   height: 18px;
   overflow: visible;
-  fill: var(--openbot-provider-current);
+  fill: var(--dani-provider-current);
 }
 
 .provider-picker-custom-mark {
   width: 18px;
   height: 18px;
   grid-column: 2;
-  color: var(--openbot-text-secondary);
-  stroke-width: var(--openbot-icon-stroke-lg);
+  color: var(--dani-text-secondary);
+  stroke-width: var(--dani-icon-stroke-lg);
 }
 
 .provider-picker-option-unavailable .provider-picker-logo,
@@ -901,7 +901,7 @@
 }
 
 .provider-picker-option-runtime {
-  color: var(--openbot-text-primary);
+  color: var(--dani-text-primary);
 }
 
 .provider-picker-option-runtime .provider-picker-logo {
@@ -921,21 +921,21 @@
 }
 
 .provider-picker-name {
-  font-size: var(--openbot-text-md);
+  font-size: var(--dani-text-md);
   font-weight: 530;
   line-height: 18px;
 }
 
 .provider-picker-email {
   color: var(--text-muted);
-  font-size: var(--openbot-text-sm);
+  font-size: var(--dani-text-sm);
   line-height: 15px;
 }
 
 .provider-picker-check-error {
   overflow: hidden;
-  color: var(--openbot-warning);
-  font-size: var(--openbot-text-sm);
+  color: var(--dani-warning);
+  font-size: var(--dani-text-sm);
   line-height: 15px;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -956,13 +956,13 @@
 }
 
 .provider-picker-option-selected .provider-picker-email {
-  color: var(--openbot-text-readable);
+  color: var(--dani-text-readable);
 }
 
 .provider-picker-add-account svg {
-  width: var(--openbot-icon-sm);
-  height: var(--openbot-icon-sm);
-  stroke-width: var(--openbot-icon-stroke);
+  width: var(--dani-icon-sm);
+  height: var(--dani-icon-sm);
+  stroke-width: var(--dani-icon-stroke);
 }
 
 .provider-picker-accounts {
@@ -990,7 +990,7 @@
 }
 
 .provider-picker-account + .provider-picker-account {
-  border-top: 1px solid var(--openbot-border);
+  border-top: 1px solid var(--dani-border);
 }
 
 .provider-picker-account-copy {
@@ -1018,7 +1018,7 @@
 .provider-picker-version {
   overflow: hidden;
   color: var(--text-muted);
-  font-size: var(--openbot-text-sm);
+  font-size: var(--dani-text-sm);
   font-variant-numeric: tabular-nums;
   line-height: 16px;
   text-overflow: ellipsis;
@@ -1026,7 +1026,7 @@
 }
 
 .provider-picker-option-selected .provider-picker-version {
-  color: var(--openbot-text-readable);
+  color: var(--dani-text-readable);
 }
 
 .provider-picker-status {
@@ -1034,14 +1034,14 @@
   align-items: center;
   gap: 6px;
   color: var(--text-muted);
-  font-size: var(--openbot-text-sm);
+  font-size: var(--dani-text-sm);
   line-height: 16px;
   white-space: nowrap;
 }
 
 .provider-picker-custom-count {
   color: var(--text-muted);
-  font-size: var(--openbot-text-sm);
+  font-size: var(--dani-text-sm);
   line-height: 16px;
   white-space: nowrap;
 }
@@ -1049,68 +1049,68 @@
 .ui-button.provider-picker-custom-count {
   min-height: 28px;
   margin-inline-end: 8px;
-  border-radius: var(--openbot-radius-md);
+  border-radius: var(--dani-radius-md);
   padding-inline: 9px;
   color: var(--text-muted);
-  font-size: var(--openbot-text-sm);
+  font-size: var(--dani-text-sm);
 }
 
 .provider-picker-status-available {
-  color: var(--openbot-success);
+  color: var(--dani-success);
 }
 
 .provider-picker-status-sign-in-required,
 .provider-picker-status-outdated,
 .provider-picker-status-update-available {
-  color: var(--openbot-warning);
+  color: var(--dani-warning);
 }
 
 .provider-picker-status-ready {
-  color: var(--openbot-success);
+  color: var(--dani-success);
 }
 
 .provider-picker-status-download-error {
-  color: var(--openbot-danger);
+  color: var(--dani-danger);
 }
 
 .provider-picker-status-finishing {
-  color: var(--openbot-warning);
+  color: var(--dani-warning);
 }
 
 .provider-picker-status-not-installed,
 .provider-picker-status-checking,
 .provider-picker-status-error {
-  color: var(--openbot-text-muted);
+  color: var(--dani-text-muted);
 }
 
 .provider-picker-status i {
   width: 5px;
   height: 5px;
   flex: 0 0 auto;
-  border-radius: var(--openbot-radius-pill);
-  background: var(--openbot-text-dim);
+  border-radius: var(--dani-radius-pill);
+  background: var(--dani-text-dim);
 }
 
 .provider-picker-status-available i {
-  background: var(--openbot-success);
+  background: var(--dani-success);
 }
 
 .provider-picker-status-sign-in-required i,
 .provider-picker-status-outdated i,
 .provider-picker-status-update-available i {
-  background: var(--openbot-warning);
+  background: var(--dani-warning);
 }
 
 .provider-picker-status-not-installed i,
 .provider-picker-status-checking i,
 .provider-picker-status-error i {
-  background: var(--openbot-text-dim);
+  background: var(--dani-text-dim);
 }
 
 .provider-picker-hint {
   margin: 7px 0 0;
   color: var(--text-muted);
-  font-size: var(--openbot-text-sm);
+  font-size: var(--dani-text-sm);
   line-height: 16px;
 }
 
@@ -1119,7 +1119,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--openbot-space-2);
+  gap: var(--dani-space-2);
   margin-top: 7px;
 }
 
@@ -1129,9 +1129,9 @@
 
 .ui-button.provider-picker-more {
   flex: 0 0 auto;
-  gap: var(--openbot-space-1-5);
+  gap: var(--dani-space-1-5);
   margin-inline-start: auto;
-  margin-inline-end: calc(var(--openbot-space-2) * -1);
+  margin-inline-end: calc(var(--dani-space-2) * -1);
 }
 
 .provider-picker-logo-stack {
@@ -1146,9 +1146,9 @@
   height: 20px;
   display: grid;
   place-items: center;
-  border-radius: var(--openbot-radius-pill);
-  background: var(--openbot-bg-control-active);
-  box-shadow: 0 0 0 2px var(--openbot-bg-canvas);
+  border-radius: var(--dani-radius-pill);
+  background: var(--dani-bg-control-active);
+  box-shadow: 0 0 0 2px var(--dani-bg-canvas);
 }
 
 .provider-picker-logo-stack-mark + .provider-picker-logo-stack-mark {
@@ -1168,27 +1168,27 @@
 
 .custom-provider-dialog.provider-more-dialog {
   width: min(400px, 100%);
-  max-height: min(600px, calc(100dvh - min(14vh, 120px) - var(--openbot-space-6)));
-  padding: var(--openbot-space-2);
+  max-height: min(600px, calc(100dvh - min(14vh, 120px) - var(--dani-space-6)));
+  padding: var(--dani-space-2);
 }
 
 .provider-more-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding-block: var(--openbot-space-1);
-  padding-inline: var(--openbot-space-3) var(--openbot-space-1);
+  padding-block: var(--dani-space-1);
+  padding-inline: var(--dani-space-3) var(--dani-space-1);
 }
 
 .provider-more-title {
   margin: 0;
-  font-size: var(--openbot-text-lg);
-  font-weight: var(--openbot-weight-semibold);
+  font-size: var(--dani-text-lg);
+  font-weight: var(--dani-weight-semibold);
 }
 
 .ui-input.provider-more-search {
   flex-shrink: 0;
-  margin: var(--openbot-space-1) 0 var(--openbot-space-2);
+  margin: var(--dani-space-1) 0 var(--dani-space-2);
 }
 
 .provider-more-search::-webkit-search-cancel-button {
@@ -1207,10 +1207,10 @@
   grid-template-columns: 18px minmax(0, 1fr);
   justify-content: stretch;
   align-items: center;
-  gap: var(--openbot-space-3);
-  padding: var(--openbot-space-2) var(--openbot-space-3);
+  gap: var(--dani-space-3);
+  padding: var(--dani-space-2) var(--dani-space-3);
   border: 0;
-  border-radius: var(--openbot-radius-md);
+  border-radius: var(--dani-radius-md);
   color: inherit;
   font: inherit;
   line-height: normal;
@@ -1219,7 +1219,7 @@
 }
 
 .ui-button.provider-more-row:focus-visible {
-  outline: 2px solid var(--openbot-border-focus);
+  outline: 2px solid var(--dani-border-focus);
   outline-offset: -2px;
 }
 
@@ -1229,22 +1229,22 @@
 
 .provider-more-divider {
   height: 1px;
-  margin: var(--openbot-space-1) var(--openbot-space-3);
+  margin: var(--dani-space-1) var(--dani-space-3);
   border: 0;
-  background: var(--openbot-border);
+  background: var(--dani-border);
 }
 
 .provider-more-empty {
   margin: 0;
-  padding: var(--openbot-space-2) var(--openbot-space-3);
-  color: var(--openbot-text-muted);
-  font-size: var(--openbot-text-sm);
+  padding: var(--dani-space-2) var(--dani-space-3);
+  color: var(--dani-text-muted);
+  font-size: var(--dani-text-sm);
 }
 
 .initial-setup-error {
   margin: 12px 2px 0;
-  color: var(--openbot-danger);
-  font-size: var(--openbot-text-md);
+  color: var(--dani-danger);
+  font-size: var(--dani-text-md);
   line-height: 1.45;
 }
 
@@ -1257,24 +1257,24 @@
 
 .initial-setup-save {
   min-height: 40px;
-  border: 1px solid var(--openbot-border-strong);
-  border-radius: var(--openbot-radius-md);
+  border: 1px solid var(--dani-border-strong);
+  border-radius: var(--dani-radius-md);
   padding: 12px 18px;
-  font-size: var(--openbot-text-md);
+  font-size: var(--dani-text-md);
   font-weight: 620;
 }
 
 .initial-setup-save {
   min-width: 180px;
-  background: var(--openbot-text-primary);
-  color: var(--openbot-bg-sidebar);
+  background: var(--dani-text-primary);
+  color: var(--dani-bg-sidebar);
   transition:
-    transform var(--openbot-duration-normal) ease,
-    background var(--openbot-duration-hover) ease;
+    transform var(--dani-duration-normal) ease,
+    background var(--dani-duration-hover) ease;
 }
 
 .initial-setup-save:hover:not(:disabled) {
-  background: var(--openbot-text-primary);
+  background: var(--dani-text-primary);
 }
 
 .initial-setup-save:disabled {
@@ -1334,17 +1334,17 @@
 @media (prefers-reduced-motion: no-preference) {
   .account-login,
   .initial-setup {
-    animation: setup-enter var(--openbot-duration-overlay) cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    animation: setup-enter var(--dani-duration-overlay) cubic-bezier(0.2, 0.8, 0.2, 1) both;
   }
 
   .account-login[data-transition="forward"] .account-login-title,
   .account-login[data-transition="forward"] .account-login-description {
-    animation: account-login-copy-forward var(--openbot-duration-overlay) var(--openbot-ease-out) both;
+    animation: account-login-copy-forward var(--dani-duration-overlay) var(--dani-ease-out) both;
   }
 
   .account-login[data-transition="back"] .account-login-title,
   .account-login[data-transition="back"] .account-login-description {
-    animation: account-login-copy-back var(--openbot-duration-overlay) var(--openbot-ease-out) both;
+    animation: account-login-copy-back var(--dani-duration-overlay) var(--dani-ease-out) both;
   }
 
   .account-login[data-transition] .account-login-description {
@@ -1353,11 +1353,11 @@
 
   .account-login[data-transition="forward"]
     .account-login-form:is([data-auth-panel="code"], [data-auth-panel="company"]) {
-    animation: account-login-panel-forward var(--openbot-duration-overlay) 32ms var(--openbot-ease-out) both;
+    animation: account-login-panel-forward var(--dani-duration-overlay) 32ms var(--dani-ease-out) both;
   }
 
   .account-login[data-transition="back"] .account-login-form[data-auth-panel="email"] {
-    animation: account-login-panel-back var(--openbot-duration-overlay) 32ms var(--openbot-ease-out) both;
+    animation: account-login-panel-back var(--dani-duration-overlay) 32ms var(--dani-ease-out) both;
   }
 
   .account-login:dir(rtl)[data-transition="forward"] :is(.account-login-title, .account-login-description) {
@@ -1436,12 +1436,12 @@ button {
 button:not(.ui-button):focus-visible,
 input:not(.ui-input):focus-visible,
 textarea:not(.ui-textarea):focus-visible {
-  outline: 2px solid var(--openbot-border-focus);
+  outline: 2px solid var(--dani-border-focus);
   outline-offset: 2px;
 }
 
 ::selection {
-  background: var(--openbot-accent-strong);
+  background: var(--dani-accent-strong);
 }
 
 * {
@@ -1457,28 +1457,23 @@ textarea:not(.ui-textarea):focus-visible {
   -webkit-mask-image: linear-gradient(
     to bottom,
     transparent 0,
-    var(--openbot-text-primary) 18px,
-    var(--openbot-text-primary) 100%
+    var(--dani-text-primary) 18px,
+    var(--dani-text-primary) 100%
   );
-  mask-image: linear-gradient(
-    to bottom,
-    transparent 0,
-    var(--openbot-text-primary) 18px,
-    var(--openbot-text-primary) 100%
-  );
+  mask-image: linear-gradient(to bottom, transparent 0, var(--dani-text-primary) 18px, var(--dani-text-primary) 100%);
 }
 
 .scroll-fade-bottom:not(.scroll-fade-top) {
   -webkit-mask-image: linear-gradient(
     to bottom,
-    var(--openbot-text-primary) 0,
-    var(--openbot-text-primary) calc(100% - 18px),
+    var(--dani-text-primary) 0,
+    var(--dani-text-primary) calc(100% - 18px),
     transparent 100%
   );
   mask-image: linear-gradient(
     to bottom,
-    var(--openbot-text-primary) 0,
-    var(--openbot-text-primary) calc(100% - 18px),
+    var(--dani-text-primary) 0,
+    var(--dani-text-primary) calc(100% - 18px),
     transparent 100%
   );
 }
@@ -1487,15 +1482,15 @@ textarea:not(.ui-textarea):focus-visible {
   -webkit-mask-image: linear-gradient(
     to bottom,
     transparent 0,
-    var(--openbot-text-primary) 18px,
-    var(--openbot-text-primary) calc(100% - 18px),
+    var(--dani-text-primary) 18px,
+    var(--dani-text-primary) calc(100% - 18px),
     transparent 100%
   );
   mask-image: linear-gradient(
     to bottom,
     transparent 0,
-    var(--openbot-text-primary) 18px,
-    var(--openbot-text-primary) calc(100% - 18px),
+    var(--dani-text-primary) 18px,
+    var(--dani-text-primary) calc(100% - 18px),
     transparent 100%
   );
 }
@@ -1506,7 +1501,7 @@ body,
 .app-frame,
 .conversation-panel,
 .direct-conversation {
-  background: var(--openbot-bg-canvas);
+  background: var(--dani-bg-canvas);
 }
 
 .panel-edge,
@@ -1516,7 +1511,7 @@ body,
 .browser-panel,
 .remote-desktop-workspace,
 .provider-picker-list {
-  border-color: var(--openbot-border);
+  border-color: var(--dani-border);
 }
 
 .search-field,
@@ -1528,9 +1523,9 @@ body,
 .setup-remote-form input,
 .setup-remote-form textarea,
 .account-login-form input {
-  border-color: var(--openbot-border);
-  background: var(--openbot-bg-surface);
-  color: var(--openbot-text-primary);
+  border-color: var(--dani-border);
+  background: var(--dani-bg-surface);
+  color: var(--dani-text-primary);
 }
 
 .search-field:focus-within,
@@ -1542,8 +1537,8 @@ body,
 .setup-remote-form input:focus,
 .setup-remote-form textarea:focus,
 .account-login-form input:focus {
-  border-color: var(--openbot-border-focus);
-  background: var(--openbot-bg-surface-raised);
+  border-color: var(--dani-border-focus);
+  background: var(--dani-bg-surface-raised);
 }
 
 .search-field input::placeholder,
@@ -1554,85 +1549,85 @@ body,
 .setup-remote-form input::placeholder,
 .setup-remote-form textarea::placeholder,
 .account-login-form input::placeholder {
-  color: var(--openbot-text-placeholder);
+  color: var(--dani-text-placeholder);
 }
 
 .provider-picker-option-selected,
 .provider-model-option-selected {
-  border-color: var(--openbot-border-focus);
-  background: var(--openbot-accent-soft);
-  color: var(--openbot-text-primary);
+  border-color: var(--dani-border-focus);
+  background: var(--dani-accent-soft);
+  color: var(--dani-text-primary);
 }
 
 .provider-model-option {
-  border-color: var(--openbot-border);
-  background: var(--openbot-bg-control);
-  color: var(--openbot-text-secondary);
+  border-color: var(--dani-border);
+  background: var(--dani-bg-control);
+  color: var(--dani-text-secondary);
 }
 
 .provider-picker-option:hover:not(.provider-picker-option-unavailable),
 .provider-picker-option:focus-within,
 .provider-model-option:hover,
 .provider-model-option:focus-visible {
-  background: var(--openbot-bg-control-hover);
-  color: var(--openbot-text-primary);
+  background: var(--dani-bg-control-hover);
+  color: var(--dani-text-primary);
 }
 
 .voice-button,
 .voice-button-active,
 .initial-setup-save {
-  background: var(--openbot-surface-light);
-  color: var(--openbot-text-on-light);
+  background: var(--dani-surface-light);
+  color: var(--dani-text-on-light);
 }
 
 .voice-button:hover,
 .voice-button-active:hover,
 .initial-setup-save:hover:not(:disabled),
 .account-login-primary:hover:not(:disabled, [aria-disabled="true"]) {
-  background: var(--openbot-text-primary);
-  color: var(--openbot-text-on-light);
+  background: var(--dani-text-primary);
+  color: var(--dani-text-on-light);
 }
 
 .remote-desktop-overlay > button,
 .remote-desktop-overlay > button:hover {
-  border-color: var(--openbot-border-strong);
-  background: var(--openbot-bg-control-hover);
-  color: var(--openbot-text-primary);
+  border-color: var(--dani-border-strong);
+  background: var(--dani-bg-control-hover);
+  color: var(--dani-text-primary);
 }
 
 .remote-desktop-overlay > button:hover {
-  background: var(--openbot-bg-control-active);
+  background: var(--dani-bg-control-active);
 }
 
 .initial-setup-error {
-  border-color: var(--openbot-danger-soft);
-  background: var(--openbot-danger-soft);
-  color: var(--openbot-danger);
+  border-color: var(--dani-danger-soft);
+  background: var(--dani-danger-soft);
+  color: var(--dani-danger);
 }
 
 .setup-route-button,
 .setup-route-icon,
 .setup-remote-form input,
 .setup-remote-form textarea {
-  border-color: var(--openbot-border);
-  background: var(--openbot-bg-surface);
+  border-color: var(--dani-border);
+  background: var(--dani-bg-surface);
 }
 
 .setup-route-button:hover,
 .setup-route-button:focus-visible {
-  border-color: var(--openbot-border-focus);
-  background: var(--openbot-bg-surface-raised);
+  border-color: var(--dani-border-focus);
+  background: var(--dani-bg-surface-raised);
 }
 
 .setup-route-icon-local i,
 .provider-picker-status-available i {
-  color: var(--openbot-success);
+  color: var(--dani-success);
 }
 
 .account-login-development-code,
 .provider-picker-status-sign-in-required i,
 .provider-picker-status-outdated i {
-  color: var(--openbot-warning);
+  color: var(--dani-warning);
 }
 
 .account-login-code-action-change > svg[class~="lucide-arrow-left"]:dir(rtl) {
@@ -1646,6 +1641,6 @@ body,
 .account-login-or {
   margin: 0;
   text-align: center;
-  font-size: var(--openbot-text-sm);
+  font-size: var(--dani-text-sm);
   opacity: 0.6;
 }

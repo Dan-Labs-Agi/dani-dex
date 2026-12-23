@@ -1,15 +1,15 @@
 import { randomBytes } from "node:crypto";
 import { chmod, mkdir, readFile, rm } from "node:fs/promises";
 import { join } from "node:path";
-import { AGENT_PROVIDERS, type AgentProviderId } from "@openbot/contracts/agent-providers";
+import { AGENT_PROVIDERS, type AgentProviderId } from "@dani-dex/contracts/agent-providers";
 import {
   DEFAULT_PROVIDER_ACCOUNT_ID,
   isProviderAccountPoolStrategy,
   MAX_PROVIDER_ACCOUNTS,
   PROVIDER_ACCOUNT_LABEL_MAX_LENGTH,
   type ProviderAccountPoolStrategy,
-} from "@openbot/contracts/ipc";
-import { sourceText } from "@openbot/i18n/source";
+} from "@dani-dex/contracts/ipc";
+import { sourceText } from "@dani-dex/i18n/source";
 import { Effect, Schema, Semaphore } from "effect";
 import { causeHelpers } from "../../effect-boundary";
 import { isMissingFileError } from "../../files/file-errors";

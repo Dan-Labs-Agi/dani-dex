@@ -1,13 +1,13 @@
-import { feedbackSentIssue, feedbackSentItemType, feedbackWithdrawnItemType } from "@openbot/contracts/feedback";
-import type { ConversationMessage, WithdrawFeedbackInput } from "@openbot/contracts/ipc";
-import { sourceText } from "@openbot/i18n/source";
-import { createOpenBotLogger, toLogValue } from "@openbot/logging";
+import { feedbackSentIssue, feedbackSentItemType, feedbackWithdrawnItemType } from "@dani-dex/contracts/feedback";
+import type { ConversationMessage, WithdrawFeedbackInput } from "@dani-dex/contracts/ipc";
+import { sourceText } from "@dani-dex/i18n/source";
+import { createDaniDexLogger, toLogValue } from "@dani-dex/logging";
 import { Effect } from "effect";
 import type { AgentTasks } from "../agent-tasks/agent-tasks";
 import { type StoredStateFailure, storedSync } from "../database/stored-state-effects";
 import type { AgentStore } from "../stores/agent-store";
 import type { ConversationRuntime } from "./conversation/conversation-runtime";
-import type { AgentFeedback, FeedbackWithdrawResult } from "./tools/openbot-tool-router";
+import type { AgentFeedback, FeedbackWithdrawResult } from "./tools/dani-dex-tool-router";
 import type { ToolOperationFailed } from "./tools/tool-operation";
 
 export interface FeedbackWithdrawalOptions {
@@ -25,7 +25,7 @@ interface CardTarget {
 export type FeedbackCardWithdrawResult = FeedbackWithdrawResult | { readonly status: "notFound" };
 
 const FEEDBACK_WITHDRAWN_EVENT = "feedback.withdrawn";
-const logger = createOpenBotLogger("feedback-withdrawal");
+const logger = createDaniDexLogger("feedback-withdrawal");
 
 function cardTitle(text: string): string {
   const prefix = sourceText("status.agent.feedbackSent", { title: "" });

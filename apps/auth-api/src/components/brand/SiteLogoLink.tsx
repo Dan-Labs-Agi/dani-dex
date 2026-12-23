@@ -1,5 +1,5 @@
+import { AppLogo } from "@dani-dex/brand";
 import { ContextMenu } from "@kobalte/core/context-menu";
-import { AppLogo } from "@openbot/brand";
 import { Link, useRouter } from "@tanstack/solid-router";
 import { BRAND_ROUTE } from "../../lib/brand-page";
 import { localizedPath } from "../../lib/site-paths";

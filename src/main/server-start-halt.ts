@@ -1,7 +1,7 @@
 import { readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { Effect, Option, Schema } from "effect";
-import { NewerDatabaseError } from "../backend/openbot-database-schema";
+import { NewerDatabaseError } from "../backend/dani-dex-database-schema";
 
 export const START_LOOP_EXIT_CODE = 78;
 const START_HALT_FILE = "openbot-start-halt-v1.json";

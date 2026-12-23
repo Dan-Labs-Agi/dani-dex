@@ -849,7 +849,7 @@ export const messages = defineMessages("server", {
   "server.setup.online": "{name} is online",
   "server.setup.starting": "{name} is starting",
   "server.setup.openApp": "Open Dani Dex",
-  "server.setup.signOutDescription": "To use another account, run openbot logout in a terminal of the container.",
+  "server.setup.signOutDescription": "To use another account, run dani-dex logout in a terminal of the container.",
   "server.setup.errorCompany": "This email signs in through your company. Use another email.",
   "server.setup.errorRefused": "Dani Dex refused the request.",
   "server.setup.errorNoAnswer": "Dani Dex does not answer. Reload the page.",

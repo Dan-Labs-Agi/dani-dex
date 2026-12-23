@@ -1,8 +1,8 @@
 import { randomBytes } from "node:crypto";
 import { EventEmitter } from "node:events";
 import { dirname, join } from "node:path";
-import type { HostKeyHandover } from "@openbot/contracts/host-key-handover";
-import { createInviteUrl, selfHostedApiOrigin } from "@openbot/contracts/invite-links";
+import type { HostKeyHandover } from "@dani-dex/contracts/host-key-handover";
+import { createInviteUrl, selfHostedApiOrigin } from "@dani-dex/contracts/invite-links";
 import type {
   AgentEvent,
   AgentTaskReadState,
@@ -40,7 +40,7 @@ import type {
   TeamSessionSummary,
   UpdateHostIdentityInput,
   UpdateTeamMemberInput,
-} from "@openbot/contracts/ipc";
+} from "@dani-dex/contracts/ipc";
 import {
   type AgentAccessLevel,
   agentAccessRank,
@@ -51,13 +51,13 @@ import {
   type ServerAuditName,
   SIGNED_OUT_CHANNEL_MEMBER_ID,
   type WorkflowGraph,
-} from "@openbot/contracts/ipc";
-import type { LiveActivityRelayPush } from "@openbot/contracts/live-activity-relay";
-import type { ServerAppearance } from "@openbot/contracts/team-protocol/host-appearance-v1";
-import type { HostRestartState } from "@openbot/contracts/team-protocol/host-update-v1";
-import type { WorkflowSpotEvent, WorkflowSpotInput } from "@openbot/contracts/team-protocol/workflow-presence-v1";
-import { sourceText } from "@openbot/i18n/source";
-import { createOpenBotLogger, toLogValue } from "@openbot/logging";
+} from "@dani-dex/contracts/ipc";
+import type { LiveActivityRelayPush } from "@dani-dex/contracts/live-activity-relay";
+import type { ServerAppearance } from "@dani-dex/contracts/team-protocol/host-appearance-v1";
+import type { HostRestartState } from "@dani-dex/contracts/team-protocol/host-update-v1";
+import type { WorkflowSpotEvent, WorkflowSpotInput } from "@dani-dex/contracts/team-protocol/workflow-presence-v1";
+import { sourceText } from "@dani-dex/i18n/source";
+import { createDaniDexLogger, toLogValue } from "@dani-dex/logging";
 import {
   Cause,
   Context,
@@ -115,9 +115,9 @@ import { TeamWebRtcHostGateway } from "../team-webrtc-host-gateway";
 import { windowsSessionDisconnected } from "../windows-session-state";
 import * as directory from "./member-directory-source";
 
-export const DEVELOPMENT_REMOTE_CLIENT_USERNAME = "openbot-dev-client";
+export const DEVELOPMENT_REMOTE_CLIENT_USERNAME = "dani-dex-dev-client";
 
-const logger = createOpenBotLogger("host-service");
+const logger = createDaniDexLogger("host-service");
 const REMOTE_CONTROL_QUESTION_MS = 30_000;
 
 interface HostEvents {
@@ -314,7 +314,7 @@ class HostApiRuntime extends Context.Service<
   {
     start(): Effect.Effect<number, RemoteWorkflowError>;
   }
->()("openbot/main/HostApiRuntime") {}
+>()("dani-dex/main/HostApiRuntime") {}
 
 export class HostService extends EventEmitter<HostEvents> {
   readonly #options: Required<Pick<HostServiceOptions, "localDevelopmentHost">> &
@@ -1270,7 +1270,7 @@ export class HostService extends EventEmitter<HostEvents> {
       if (!identity || !apiUrl)
         return yield* new RemoteWorkflowError({ cause: new Error("The local development host is not ready.") });
       const username = DEVELOPMENT_REMOTE_CLIENT_USERNAME;
-      const password = "openbot-local-development-client";
+      const password = "dani-dex-local-development-client";
       const authenticated = yield* this.#options.store.login(username, password).pipe(
         Effect.catch(() =>
           Effect.gen({ self: this }, function* () {

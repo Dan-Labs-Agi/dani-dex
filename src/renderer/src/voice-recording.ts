@@ -1,4 +1,4 @@
-import { encodePcm16 } from "@openbot/ui/voice-recording";
+import { encodePcm16 } from "@dani-dex/ui/voice-recording";
 
 export function encodePcmWav(samples: Float32Array, sampleRate: number): Uint8Array {
   const output = new Uint8Array(44 + samples.length * 2);

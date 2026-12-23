@@ -1,7 +1,7 @@
-import { resolveAppLanguageFromLocale } from "@openbot/contracts/google-profile";
-import { AppLoadingScreen } from "@openbot/ui/features/account/AppLoadingScreen";
-import { UpdateRequiredScreen } from "@openbot/ui/features/updates/UpdateRequiredScreen";
-import { useText } from "@openbot/ui/text";
+import { resolveAppLanguageFromLocale } from "@dani-dex/contracts/google-profile";
+import { AppLoadingScreen } from "@dani-dex/ui/features/account/AppLoadingScreen";
+import { UpdateRequiredScreen } from "@dani-dex/ui/features/updates/UpdateRequiredScreen";
+import { useText } from "@dani-dex/ui/text";
 import { createEffect, createMemo, createSignal, Loading, Show } from "solid-js";
 import { appPort } from "./app-port";
 import { useAuth } from "./features/account/account-context";

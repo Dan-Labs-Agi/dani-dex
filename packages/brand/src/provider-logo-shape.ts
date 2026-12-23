@@ -61,7 +61,7 @@ const HIGGSFIELD_PATH =
 
 const KILOCODE_PATH = "M13 2 4 14h6l-1 8 9-12h-6l1-8Z";
 
-const OPENBOT_PATH =
+const DANI_DEX_PATH =
   "M50 0H190A50 50 0 0 1 240 50V190A50 50 0 0 1 190 240H50A50 50 0 0 1 0 190V50A50 50 0 0 1 50 0Z" +
   "M35.93 122.88L36.48 108.04L43.55 93.61L64.69 81.41L79.67 83.11L91.58 90.74L97.66 98.76L100.43 105.4L101.97 112.04L101.83 122.52L94.14 140.23L73.01 152.43L55.08 149.51L46.9 143.83L42.44 138.88L38.9 132.69Z" +
   "M137.55 117.43L138.3 109.53L140.83 101.52L145.65 93.61L166.79 81.41L175.58 81.46L183.18 83.63L189.67 87.33L197.88 95.78L201.52 102.48L204.07 112.08L203.51 124.75L199.82 134.98L169.28 152.61L159.14 150.37L149.03 143.86L142.92 136.32L139.67 129.39Z";
@@ -146,13 +146,13 @@ export function providerLogoShape(provider: ProviderLogoVariant): ProviderLogoSh
     case "hermes":
       return { viewBox: GRID_24, paths: HERMES_PATHS.map((d) => ({ d, evenOdd: true })) };
     case "dani":
-      return { viewBox: "0 0 240 240", paths: [{ d: OPENBOT_PATH, evenOdd: true }] };
+      return { viewBox: "0 0 240 240", paths: [{ d: DANI_DEX_PATH, evenOdd: true }] };
     case "sunra":
       return { viewBox: "0 0 32 32", paths: SUNRA_PATHS.map((d) => ({ d })) };
     case "higgsfield":
       return { viewBox: "0 0 20 20", paths: [{ d: HIGGSFIELD_PATH }] };
     case "openbot":
-      return { viewBox: "0 0 240 240", paths: [{ d: OPENBOT_PATH, evenOdd: true }] };
+      return { viewBox: "0 0 240 240", paths: [{ d: DANI_DEX_PATH, evenOdd: true }] };
     case "acp":
     case "openinstinct":
     case "pi":

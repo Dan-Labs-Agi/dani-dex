@@ -1,41 +1,41 @@
 import {
   LANDING_PREVIEW_READY_MESSAGE,
   LANDING_PREVIEW_START_MESSAGE,
-} from "@openbot/contracts/landing-preview-messages";
-import { prefersReducedMotion } from "@openbot/ui/utils";
+} from "@dani-dex/contracts/landing-preview-messages";
+import { prefersReducedMotion } from "@dani-dex/ui/utils";
 import type { JSX } from "@solidjs/web";
 import { onCleanup, onSettled } from "solid-js";
 import { App } from "../App";
 import { syncColorScheme } from "../color-scheme";
 import { syncLogoColor } from "../logo-color";
 import { createLandingPreviewOptions } from "./landing-fixtures";
-import { createMockOpenBot, type MockOpenBotControls, type MockOpenBotOptions } from "./mock-openbot";
+import { createMockDaniDex, type MockDaniDexControls, type MockDaniDexOptions } from "./mock-dani-dex";
 
 const LANDING_PREVIEW_READY_RETRY_MS = 250;
 
-interface OpenBotPlaygroundDependencies {
-  createMock: (options?: MockOpenBotOptions) => MockOpenBotControls;
+interface DaniDexPlaygroundDependencies {
+  createMock: (options?: MockDaniDexOptions) => MockDaniDexControls;
   loadLandingController?: () => Promise<typeof import("./landing-demo")>;
   renderApp: () => JSX.Element;
 }
 
-export interface OpenBotPlaygroundProps {
-  dependencies?: OpenBotPlaygroundDependencies;
-  options?: MockOpenBotOptions | undefined;
+export interface DaniDexPlaygroundProps {
+  dependencies?: DaniDexPlaygroundDependencies;
+  options?: MockDaniDexOptions | undefined;
   variant?: "default" | "landing";
   theme?: "dark" | "light";
 }
 
-export function OpenBotPlayground(props: OpenBotPlaygroundProps) {
+export function DaniDexPlayground(props: DaniDexPlaygroundProps) {
   const landingPreview = props.variant === "landing";
   const dependencies = props.dependencies ?? {
-    createMock: createMockOpenBot,
+    createMock: createMockDaniDex,
     renderApp: () => <App landingPreview={landingPreview} />,
   };
-  const previousApi = window.openbot;
+  const previousApi = window.daniDex;
   const landingOptions = landingPreview ? createLandingPreviewOptions(new Date()) : undefined;
   const mock = dependencies.createMock(landingOptions ?? props.options);
-  window.openbot = mock.api;
+  window.daniDex = mock.api;
   let landingController: { activate: () => void; dispose: () => void } | null = null;
   let controllerLoading: Promise<void> | null = null;
   let disposed = false;
@@ -100,7 +100,7 @@ export function OpenBotPlayground(props: OpenBotPlaygroundProps) {
     disposed = true;
     landingController?.dispose();
     mock.dispose();
-    if (window.openbot === mock.api) window.openbot = previousApi;
+    if (window.daniDex === mock.api) window.daniDex = previousApi;
   });
 
   return dependencies.renderApp();

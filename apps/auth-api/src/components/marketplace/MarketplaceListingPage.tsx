@@ -1,14 +1,14 @@
-import type { MarketplaceAgentSkill, MarketplaceSkillSummary } from "@openbot/contracts/ipc";
-import type { SkillCategory } from "@openbot/contracts/ipc-skills";
+import type { MarketplaceAgentSkill, MarketplaceSkillSummary } from "@dani-dex/contracts/ipc";
+import type { SkillCategory } from "@dani-dex/contracts/ipc-skills";
 import {
-  createOpenBotMarketplaceUrl,
+  createDaniDexMarketplaceUrl,
   createWebAppMarketplacePath,
   type MarketplaceListingLink,
-} from "@openbot/contracts/marketplace-links";
-import type { AppTranslate, TranslatedLocale } from "@openbot/i18n";
-import { routineScheduleSummary } from "@openbot/ui/features/conversation/routine-schedule-ui";
-import { CATEGORY_LABELS } from "@openbot/ui/features/marketplace/marketplace-listing";
-import { type TextValue, useText } from "@openbot/ui/text";
+} from "@dani-dex/contracts/marketplace-links";
+import type { AppTranslate, TranslatedLocale } from "@dani-dex/i18n";
+import { routineScheduleSummary } from "@dani-dex/ui/features/conversation/routine-schedule-ui";
+import { CATEGORY_LABELS } from "@dani-dex/ui/features/marketplace/marketplace-listing";
+import { type TextValue, useText } from "@dani-dex/ui/text";
 import type { JSX } from "@solidjs/web";
 import { Link } from "@tanstack/solid-router";
 import { For, onSettled, Show } from "solid-js";
@@ -156,9 +156,9 @@ function ListingActions(props: { link: MarketplaceListingLink; name: string }) {
   return (
     <div class="marketplace-site-actions">
       <PluginOpenButtons
-        href={createOpenBotMarketplaceUrl(props.link)}
+        href={createDaniDexMarketplaceUrl(props.link)}
         browserHref={createWebAppMarketplacePath(props.link)}
-        label={t("sitePage.marketplace.addToOpenBot")}
+        label={t("sitePage.marketplace.addToDaniDex")}
         downloadCopy={t("sitePage.marketplace.addFromApp", { name: props.name })}
         text={buttonText()}
       />

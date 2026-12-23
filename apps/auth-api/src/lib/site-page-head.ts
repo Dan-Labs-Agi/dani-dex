@@ -1,5 +1,5 @@
 import { SITE_OPEN_GRAPH_LOCALES } from "./site-locale";
-import { OPENBOT_X_HANDLE, type PageSocialImage, pageSocialImageMeta } from "./site-metadata";
+import { DANI_DEX_X_HANDLE, type PageSocialImage, pageSocialImageMeta } from "./site-metadata";
 import { type EnglishPagePath, pagePaths, SITE_LOCALES, type SiteLocale, siteHreflang } from "./site-paths";
 
 export interface SitePageHead {
@@ -27,7 +27,7 @@ export function sitePageHead(siteUrl: string, head: SitePageHead) {
       { property: "og:description", content: head.description },
       ...image.openGraph,
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:site", content: OPENBOT_X_HANDLE },
+      { name: "twitter:site", content: DANI_DEX_X_HANDLE },
       { name: "twitter:title", content: head.title },
       { name: "twitter:description", content: head.description },
       ...image.twitter,

@@ -1,4 +1,4 @@
-import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
+import { INPUT_LIMITS } from "@dani-dex/contracts/input-limits";
 import {
   CONVERSATION_MEMORY_CHANGES_ITEM_TYPE,
   CONVERSATION_PLAN_ITEM_TYPE,
@@ -9,8 +9,8 @@ import {
   type ConversationTraceStep,
   type ConversationTraceStepKind,
   type ConversationTurnTrace,
-} from "@openbot/contracts/ipc";
-import { redactText } from "@openbot/logging";
+} from "@dani-dex/contracts/ipc";
+import { redactText } from "@dani-dex/logging";
 
 export interface ToolOutcome {
   tool: string | null;

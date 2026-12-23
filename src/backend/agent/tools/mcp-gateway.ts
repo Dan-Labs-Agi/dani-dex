@@ -12,11 +12,11 @@ import type {
   SetMcpServerEnabledInput,
   SignOutMcpServerInput,
   TestMcpServerInput,
-} from "@openbot/contracts/ipc";
-import { GITHUB_CONNECTOR_MCP_SERVER_ID, mcpConfigErrors, normalizeMcpConfig } from "@openbot/contracts/ipc";
-import { mcpAccountFragment, mcpAccountUrl, withoutMcpAccountFragment } from "@openbot/contracts/mcp-accounts";
-import { matchingSourceKeys, sourceText, sourceTextValues } from "@openbot/i18n/source";
-import { type Logger, redactSecrets, toLogValue } from "@openbot/logging";
+} from "@dani-dex/contracts/ipc";
+import { GITHUB_CONNECTOR_MCP_SERVER_ID, mcpConfigErrors, normalizeMcpConfig } from "@dani-dex/contracts/ipc";
+import { mcpAccountFragment, mcpAccountUrl, withoutMcpAccountFragment } from "@dani-dex/contracts/mcp-accounts";
+import { matchingSourceKeys, sourceText, sourceTextValues } from "@dani-dex/i18n/source";
+import { type Logger, redactSecrets, toLogValue } from "@dani-dex/logging";
 import { Effect, Exit, Result, Schema, Scope } from "effect";
 import { causeHelpers } from "../../effect-boundary";
 import { type McpOperationError, mcpCall } from "../../mcp/mcp-effects";

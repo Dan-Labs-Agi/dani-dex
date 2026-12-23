@@ -1,9 +1,9 @@
-import type { OpenBotDesktopApi } from "@openbot/contracts/ipc";
+import type { DaniDexDesktopApi } from "@dani-dex/contracts/ipc";
 
 interface TeamPort {
-  servers: Pick<OpenBotDesktopApi["servers"], "onPresence" | "setTyping">;
+  servers: Pick<DaniDexDesktopApi["servers"], "onPresence" | "setTyping">;
 }
 
 export function teamPort(): TeamPort {
-  return window.openbot;
+  return window.daniDex;
 }

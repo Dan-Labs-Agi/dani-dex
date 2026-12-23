@@ -3,29 +3,29 @@ import { type ChildProcess, spawn } from "node:child_process";
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { homedir, tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import type { Routine, RoutineSchedule } from "@openbot/contracts/ipc";
-import { isDynamicRecord, isString } from "@openbot/contracts/runtime-values";
-import { redactText } from "@openbot/logging";
+import type { Routine, RoutineSchedule } from "@dani-dex/contracts/ipc";
+import { isDynamicRecord, isString } from "@dani-dex/contracts/runtime-values";
+import { redactText } from "@dani-dex/logging";
 import { Deferred, Effect } from "effect";
 import { ConversationRuntime } from "../../../src/backend/agent/conversation/conversation-runtime";
 import { RoutineScheduler } from "../../../src/backend/agent/routines/routine-scheduler";
 import { AgentWaitStore } from "../../../src/backend/agent-waits/agent-wait-store";
 import { AgentWaits } from "../../../src/backend/agent-waits/agent-waits";
+import { DaniDexDatabase } from "../../../src/backend/dani-dex-database";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
-import { OpenBotDatabase } from "../../../src/backend/openbot-database";
 import { RoutineTimer } from "../../../src/backend/routines/routine-timer";
 import { AgentRoutineStore } from "../../../src/backend/stores/agent-routine-store";
 import { AgentStore } from "../../../src/backend/stores/agent-store";
 import { MailboxStore } from "../../../src/backend/stores/mailbox-store";
 
 const ROOT = resolve(import.meta.dirname, "../../..");
-const OUT = join(ROOT, ".openbot-build", "routine-due-revalidation-e2e");
+const OUT = join(ROOT, ".dani-build", "routine-due-revalidation-e2e");
 const DEADLINE_MS = 10_000;
 const OUTPUT_BYTES = 256 * 1024;
 const CRASH_EXIT = 86;
 
 interface Fixture {
-  database: OpenBotDatabase;
+  database: DaniDexDatabase;
   store: AgentStore;
   mailbox: MailboxStore;
   conversation: ConversationRuntime;
@@ -82,7 +82,7 @@ async function within<T>(operation: Promise<T>, name: string, milliseconds = DEA
 }
 
 async function openFixture(root: string): Promise<Fixture> {
-  const database = new OpenBotDatabase(join(root, "state"));
+  const database = new DaniDexDatabase(join(root, "state"));
   const store = new AgentStore(join(root, "state"), join(root, "home"), database);
   const mailbox = new MailboxStore(join(root, "state"), store.sharedRoot, database);
   let conversation: ConversationRuntime | undefined;
@@ -413,7 +413,7 @@ function safe(value: string): string {
 }
 
 async function newRoot(): Promise<string> {
-  const root = await mkdtemp(join(tmpdir(), "openbot-routine-due-"));
+  const root = await mkdtemp(join(tmpdir(), "dani-dex-routine-due-"));
   ownedRoots.push(root);
   return root;
 }

@@ -1,6 +1,6 @@
-import { isAvatarMimeType } from "@openbot/contracts/avatar-images";
-import type { AvatarImageInput } from "@openbot/contracts/ipc";
-import { isUuidV4 } from "@openbot/contracts/validation";
+import { isAvatarMimeType } from "@dani-dex/contracts/avatar-images";
+import type { AvatarImageInput } from "@dani-dex/contracts/ipc";
+import { isUuidV4 } from "@dani-dex/contracts/validation";
 
 export function agentAvatarUrl(agentId: string, version: string, mimeType: string): string {
   const url = new URL(`openbot-avatar://agent/${encodeURIComponent(agentId)}`);

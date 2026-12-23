@@ -1,6 +1,6 @@
-import { isBoolean, isDynamicRecord, isNumber, isOneOf, isString } from "@openbot/contracts/runtime-values";
-import { normalizeEmailAddress } from "@openbot/contracts/validation";
-import { analyticsOnByDefault, currentAnalyticsInstallId, newAnalyticsInstallId } from "@openbot/telemetry";
+import { isBoolean, isDynamicRecord, isNumber, isOneOf, isString } from "@dani-dex/contracts/runtime-values";
+import { normalizeEmailAddress } from "@dani-dex/contracts/validation";
+import { analyticsOnByDefault, currentAnalyticsInstallId, newAnalyticsInstallId } from "@dani-dex/telemetry";
 import { ASK_CHOICES, ASK_KINDS, type AskChoice, type AskKind } from "./client-browser-messages";
 import { type ExtensionSession, readSession, saveSession } from "./extension-storage";
 

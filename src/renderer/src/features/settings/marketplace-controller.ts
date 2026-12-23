@@ -1,11 +1,11 @@
-import { X_AGENT_LISTING_ID, X_EXTENSION_URL } from "@openbot/contracts/browser-extension-x";
+import { X_AGENT_LISTING_ID, X_EXTENSION_URL } from "@dani-dex/contracts/browser-extension-x";
 import {
   COMPOSIO_PLUGIN_SLUG,
   type ComposioApp,
   composioAppId,
   composioLogoUrl,
-} from "@openbot/contracts/composio-apps";
-import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
+} from "@dani-dex/contracts/composio-apps";
+import { INPUT_LIMITS } from "@dani-dex/contracts/input-limits";
 import type {
   AddedAgent,
   ClientAgentSummary,
@@ -27,7 +27,7 @@ import type {
   McpSignInState,
   McpTestResult,
   SaveMcpSignInAppInput,
-} from "@openbot/contracts/ipc";
+} from "@dani-dex/contracts/ipc";
 import {
   assignedSkillCount,
   DEFAULT_MCP_SERVER_ACCESS,
@@ -37,24 +37,24 @@ import {
   isRemovableSkill,
   isSkillEnabled,
   mcpConfigErrors,
-} from "@openbot/contracts/ipc";
-import { createMarketplaceShareUrl, type MarketplaceListingLink } from "@openbot/contracts/marketplace-links";
+} from "@dani-dex/contracts/ipc";
+import { createMarketplaceShareUrl, type MarketplaceListingLink } from "@dani-dex/contracts/marketplace-links";
 import {
   mcpAccountFragment,
   mcpAccountUrl,
   sameSignInAddress,
   withOwnMcpAccount,
-} from "@openbot/contracts/mcp-accounts";
-import { type McpConnectFlow, mcpFlowFields, savedKeyFlow } from "@openbot/contracts/mcp-connect-flows";
-import { createPluginShareUrl } from "@openbot/contracts/plugin-links";
-import type { InstallTeamBlueprintInput, InstallTeamBlueprintResult } from "@openbot/contracts/team-blueprint";
-import { TOAST_DURATION, toast } from "@openbot/ui";
-import type { BrowserViewRuntime } from "@openbot/ui/features/browser/BrowserLiveView";
-import { connectorSummary } from "@openbot/ui/features/connectors/ConnectorDetailPanel";
-import { CONNECTOR_LISTINGS } from "@openbot/ui/features/connectors/connector-catalog";
-import { isConnectorId } from "@openbot/ui/features/connectors/connectors";
-import { safeBrowserUrl } from "@openbot/ui/features/conversation/RichMessageText";
-import { appCategoryLabel } from "@openbot/ui/features/marketplace/marketplace-listing";
+} from "@dani-dex/contracts/mcp-accounts";
+import { type McpConnectFlow, mcpFlowFields, savedKeyFlow } from "@dani-dex/contracts/mcp-connect-flows";
+import { createPluginShareUrl } from "@dani-dex/contracts/plugin-links";
+import type { InstallTeamBlueprintInput, InstallTeamBlueprintResult } from "@dani-dex/contracts/team-blueprint";
+import { TOAST_DURATION, toast } from "@dani-dex/ui";
+import type { BrowserViewRuntime } from "@dani-dex/ui/features/browser/BrowserLiveView";
+import { connectorSummary } from "@dani-dex/ui/features/connectors/ConnectorDetailPanel";
+import { CONNECTOR_LISTINGS } from "@dani-dex/ui/features/connectors/connector-catalog";
+import { isConnectorId } from "@dani-dex/ui/features/connectors/connectors";
+import { safeBrowserUrl } from "@dani-dex/ui/features/conversation/RichMessageText";
+import { appCategoryLabel } from "@dani-dex/ui/features/marketplace/marketplace-listing";
 import type {
   AgentListingState,
   GithubSkillRead,
@@ -70,20 +70,20 @@ import type {
   MarketplaceSkillChange,
   MarketplaceSkillRef,
   SkillRead,
-} from "@openbot/ui/features/marketplace/marketplace-model";
-import { pluginNeedsMac, X_APP_ID } from "@openbot/ui/features/marketplace/marketplace-model";
-import { composioCategoryLabel, darkLogos, serverAddress } from "@openbot/ui/features/marketplace/marketplace-view";
-import type { McpConnectSubject } from "@openbot/ui/features/settings/McpConnectShell";
+} from "@dani-dex/ui/features/marketplace/marketplace-model";
+import { pluginNeedsMac, X_APP_ID } from "@dani-dex/ui/features/marketplace/marketplace-model";
+import { composioCategoryLabel, darkLogos, serverAddress } from "@dani-dex/ui/features/marketplace/marketplace-view";
+import type { McpConnectSubject } from "@dani-dex/ui/features/settings/McpConnectShell";
 import {
   currentPluginAppConfig,
   isPluginAppConfig,
   type MarketplacePluginApp,
   type MarketplacePluginDetail,
   type MarketplacePluginPrompt,
-} from "@openbot/ui/features/settings/marketplace-plugins";
-import type { PluginUninstallPlan } from "@openbot/ui/features/settings/PluginUninstallDialog";
-import { currentText, useText } from "@openbot/ui/text";
-import { errorReference } from "@openbot/user-errors";
+} from "@dani-dex/ui/features/settings/marketplace-plugins";
+import type { PluginUninstallPlan } from "@dani-dex/ui/features/settings/PluginUninstallDialog";
+import { currentText, useText } from "@dani-dex/ui/text";
+import { errorReference } from "@dani-dex/user-errors";
 import { createEffect, createMemo, createSignal, createStore, onCleanup, untrack } from "solid-js";
 import { actionToast } from "../../action-toast";
 import { desktopAnalytics } from "../../analytics";

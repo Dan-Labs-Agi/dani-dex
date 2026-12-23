@@ -1,7 +1,7 @@
 import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { decodeIncomingOwnerTransfers, decodeListedOwnerTransfers } from "@openbot/contracts/owner-transfer";
+import { decodeIncomingOwnerTransfers, decodeListedOwnerTransfers } from "@dani-dex/contracts/owner-transfer";
 import { Effect, Exit } from "effect";
 import type { HostStateStore } from "../src/server/host-state";
 import { observedD1 } from "../src/server/observed-d1";
@@ -10,7 +10,7 @@ import type { AuthUser } from "../src/server/types";
 import { sqliteD1 } from "./sqlite-d1";
 
 const ROOT = resolve(import.meta.dirname, "../../..");
-const OUT = join(ROOT, ".openbot-build", "owner-transfer-host-list-e2e");
+const OUT = join(ROOT, ".dani-build", "owner-transfer-host-list-e2e");
 const MIGRATIONS = join(ROOT, "apps", "auth-api", "migrations");
 const NOW = Date.parse("2026-11-28T10:00:00Z");
 const DAY_MS = 24 * 60 * 60 * 1000;

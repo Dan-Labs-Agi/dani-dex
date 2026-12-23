@@ -1,5 +1,5 @@
-import { UPDATE_TRACKS, type UpdatePreference, type UpdatePreferenceChange } from "@openbot/contracts/ipc";
-import { isBoolean, isDynamicRecord, isOneOf } from "@openbot/contracts/runtime-values";
+import { UPDATE_TRACKS, type UpdatePreference, type UpdatePreferenceChange } from "@dani-dex/contracts/ipc";
+import { isBoolean, isDynamicRecord, isOneOf } from "@dani-dex/contracts/runtime-values";
 import { Effect, Semaphore } from "effect";
 import { isMissingFileError } from "../../backend/files/file-errors";
 import { readPreferenceFile, writePreferenceFile } from "../preference-file";

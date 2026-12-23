@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import type { McpServerConfig } from "@openbot/contracts/ipc";
-import { sourceText } from "@openbot/i18n/source";
+import type { McpServerConfig } from "@dani-dex/contracts/ipc";
+import { sourceText } from "@dani-dex/i18n/source";
 import { Effect } from "effect";
 import { unzipSync } from "fflate";
 import { loadCatalogPluginServers } from "../../../src/main/analytics-plugin-catalog";
@@ -12,7 +12,7 @@ import type { InstanceTransferOptions } from "../../../src/main/files/instance-t
 import { emptyInstanceTransferService } from "./instance-transfer-e2e-fixture";
 
 const run = Effect.runPromise;
-const OUT = resolve(import.meta.dirname, "../../../.openbot-build/instance-transfer-mcp-address-e2e");
+const OUT = resolve(import.meta.dirname, "../../../.dani-build/instance-transfer-mcp-address-e2e");
 const SECRET = "Zk9TqW3mVb7XpL2nR8cY";
 const LINEAR = "https://mcp.linear.app/mcp";
 const ACCOUNT = `${LINEAR}#account-second`;
@@ -110,7 +110,7 @@ async function importFile(
   };
 }
 
-const root = await mkdtemp(join(tmpdir(), "openbot-transfer-mcp-"));
+const root = await mkdtemp(join(tmpdir(), "dani-dex-transfer-mcp-"));
 try {
   const catalog = await run(
     loadCatalogPluginServers(resolve(import.meta.dirname, "../../../resources/plugin-catalog")),

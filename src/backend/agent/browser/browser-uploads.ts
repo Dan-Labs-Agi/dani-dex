@@ -3,8 +3,8 @@ import { chmod, mkdir, mkdtemp, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
 import { pipeline } from "node:stream/promises";
-import { ATTACHMENT_LIMITS } from "@openbot/contracts/input-limits";
-import { createOpenBotLogger, redactText } from "@openbot/logging";
+import { ATTACHMENT_LIMITS } from "@dani-dex/contracts/input-limits";
+import { createDaniDexLogger, redactText } from "@dani-dex/logging";
 import { Effect, Exit, Fiber, Scope } from "effect";
 import type { BrowserOperationError } from "../../browser/browser-effects";
 import { parseBrowserToolArguments } from "../../browser/browser-tools";
@@ -76,7 +76,7 @@ const removeUploadRoot = Effect.fn("BrowserUploads.removeRoot")((path: string) =
   ),
 );
 
-const logger = createOpenBotLogger("browser-uploads");
+const logger = createDaniDexLogger("browser-uploads");
 
 const MAX_BROWSER_UPLOAD_INPUTS_PER_TAB = 10;
 const MAX_BROWSER_UPLOAD_BYTES_PER_TAB = ATTACHMENT_LIMITS.totalBytes;

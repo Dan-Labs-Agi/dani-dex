@@ -1,4 +1,4 @@
-import type { HostAdminDesktopApi, HostTimezoneSettings } from "@openbot/contracts/ipc";
+import type { HostAdminDesktopApi, HostTimezoneSettings } from "@dani-dex/contracts/ipc";
 
 export function createMockHostTimezone(): Pick<HostAdminDesktopApi, "getTimezone" | "setTimezone"> {
   const settings: HostTimezoneSettings = { timezone: null, systemTimezone: "UTC" };

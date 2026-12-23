@@ -1,5 +1,5 @@
-import { disconnectedPasswordManager, type PasswordManagerStatus } from "@openbot/contracts/ipc";
-import { ProtonPassConnectorPanel } from "@openbot/ui/features/settings/ProtonPassConnectorPanel";
+import { disconnectedPasswordManager, type PasswordManagerStatus } from "@dani-dex/contracts/ipc";
+import { ProtonPassConnectorPanel } from "@dani-dex/ui/features/settings/ProtonPassConnectorPanel";
 import { fn } from "storybook/test";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { SettledArgs } from "./settled-args";

@@ -1,11 +1,11 @@
-import { providerDisplayName } from "@openbot/contracts/agent-providers";
+import { providerDisplayName } from "@dani-dex/contracts/agent-providers";
 import {
   type AgentEvent,
   type AgentRuntimeSnapshot,
   type AttachmentSummary,
   type ConversationMessage,
   LOCAL_SERVER_ID,
-} from "@openbot/contracts/ipc";
+} from "@dani-dex/contracts/ipc";
 import {
   AGENTS_SYNC_COLLECTION,
   CONVERSATION_READS_SYNC_COLLECTION,
@@ -14,16 +14,16 @@ import {
   ROUTINES_SYNC_COLLECTION,
   SIDEBAR_LAYOUT_SYNC_COLLECTION,
   SIDEBAR_PINS_SYNC_COLLECTION,
-} from "@openbot/contracts/team-protocol/sync-collections";
-import { parseSyncName } from "@openbot/contracts/team-protocol/sync-v1";
-import { cleanAgentMessageText } from "@openbot/team-client/agent-message-text";
-import { agentNotificationLevel } from "@openbot/team-client/agent-notifications";
-import { reconcileQueuesWithRuntimeWork } from "@openbot/team-client/dynamic-island-coordinator";
-import { approvalIsCut } from "@openbot/team-client/runtime-attention";
-import { classifyFailure } from "@openbot/telemetry";
-import { toast } from "@openbot/ui";
-import { currentText } from "@openbot/ui/text";
-import { classifyUserError } from "@openbot/user-errors";
+} from "@dani-dex/contracts/team-protocol/sync-collections";
+import { parseSyncName } from "@dani-dex/contracts/team-protocol/sync-v1";
+import { cleanAgentMessageText } from "@dani-dex/team-client/agent-message-text";
+import { agentNotificationLevel } from "@dani-dex/team-client/agent-notifications";
+import { reconcileQueuesWithRuntimeWork } from "@dani-dex/team-client/dynamic-island-coordinator";
+import { approvalIsCut } from "@dani-dex/team-client/runtime-attention";
+import { classifyFailure } from "@dani-dex/telemetry";
+import { toast } from "@dani-dex/ui";
+import { currentText } from "@dani-dex/ui/text";
+import { classifyUserError } from "@dani-dex/user-errors";
 import { flush, onSettled } from "solid-js";
 import { showNewAgentBackdrop } from "../../agent-backdrops";
 import { withoutAgent } from "../../app-message-projection";

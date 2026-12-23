@@ -30,7 +30,7 @@ describe("operator lock", () => {
     for (const name of [
       "terminal",
       "mcp__editor_broker_26486d13__use_apps",
-      "mcp__editor_openbot_26486d13__use_app",
+      "mcp__editor_dani_26486d13__use_app",
       "mcp__editor_broker_XYZ__notify",
       "xmcp__editor_broker_26486d13__notify",
     ])

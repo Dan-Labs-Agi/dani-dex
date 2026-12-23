@@ -1,14 +1,14 @@
-import { rankAgentMentions } from "@openbot/contracts/agent-mention-rank";
-import { attachmentReferenceIds, expandAttachmentReferences } from "@openbot/contracts/attachment-references";
+import { rankAgentMentions } from "@dani-dex/contracts/agent-mention-rank";
+import { attachmentReferenceIds, expandAttachmentReferences } from "@dani-dex/contracts/attachment-references";
 import {
   EVERYONE_MENTION,
   expandChatTagReferences,
   serializeChatTagReference,
-} from "@openbot/contracts/chat-tag-references";
-import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
-import type { DraftAttachment } from "@openbot/contracts/ipc";
-import { AppWindow, Badge, Blocks, Listbox, ListChecks, Puzzle, Split, UsersRound, Zap } from "@openbot/ui";
-import { usesTouchLayout } from "@openbot/ui/utils";
+} from "@dani-dex/contracts/chat-tag-references";
+import { INPUT_LIMITS } from "@dani-dex/contracts/input-limits";
+import type { DraftAttachment } from "@dani-dex/contracts/ipc";
+import { AppWindow, Badge, Blocks, Listbox, ListChecks, Puzzle, Split, UsersRound, Zap } from "@dani-dex/ui";
+import { usesTouchLayout } from "@dani-dex/ui/utils";
 import { Dynamic, type JSX, Portal } from "@solidjs/web";
 import {
   createEffect,
@@ -94,7 +94,7 @@ import {
 } from "./mention-picker-motion";
 import { isSendShortcutKey, type SendShortcut } from "./send-shortcut";
 
-const COMMAND_HIGHLIGHT = "openbot-composer-command";
+const COMMAND_HIGHLIGHT = "dani-dex-composer-command";
 
 function commandHighlightRange() {
   let shown: Range | null = null;

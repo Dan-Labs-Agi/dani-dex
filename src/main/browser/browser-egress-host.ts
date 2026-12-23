@@ -1,5 +1,5 @@
 import { EventEmitter } from "node:events";
-import { isBrowserEgressTargetHost } from "@openbot/contracts/team-protocol/browser-egress-v1";
+import { isBrowserEgressTargetHost } from "@dani-dex/contracts/team-protocol/browser-egress-v1";
 import { Effect } from "effect";
 import { RelayAddressRefused, type RelayExit } from "../../backend/browser-profiles/browser-proxy-relay";
 import type { TeamWebRtcBridge } from "../team-webrtc-bridge";

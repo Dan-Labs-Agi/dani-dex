@@ -204,7 +204,7 @@
     $("otp").focus();
   });
   $("openApp").addEventListener("click", () => {
-    // Same shape the desktop app writes (contracts invite-links.ts createOpenBotInviteUrl), so the
+    // Same shape the desktop app writes (contracts invite-links.ts createDaniDexInviteUrl), so the
     // app can verify the host key against the fingerprint before joining.
     const deep = new URL("openbot://join");
     for (const field of ["api", "fingerprint", "invite", "server"]) {

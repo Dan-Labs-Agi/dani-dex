@@ -1,8 +1,8 @@
 import { readFile, stat } from "node:fs/promises";
 import { isAbsolute, relative, resolve } from "node:path";
-import { CHAT_VISUAL_PAGE_LIMIT, isChatVisualMimeType } from "@openbot/contracts/chat-visual";
-import { LOCAL_SERVER_ID } from "@openbot/contracts/ipc";
-import { createOpenBotLogger, toLogValue } from "@openbot/logging";
+import { CHAT_VISUAL_PAGE_LIMIT, isChatVisualMimeType } from "@dani-dex/contracts/chat-visual";
+import { LOCAL_SERVER_ID } from "@dani-dex/contracts/ipc";
+import { createDaniDexLogger, toLogValue } from "@dani-dex/logging";
 import { app, session } from "electron";
 import type { AgentService } from "../backend/agent/agent-service";
 import { runCauseEffect } from "../backend/effect-boundary";
@@ -84,7 +84,7 @@ export function configureAttachmentProtocol({
   remoteServers,
   attachmentPreviews,
 }: AttachmentProtocolDependencies): void {
-  const logger = createOpenBotLogger("attachment-protocol");
+  const logger = createDaniDexLogger("attachment-protocol");
   session.defaultSession.protocol.handle("openbot-attachment", async (request) => {
     try {
       const url = new URL(request.url);

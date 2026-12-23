@@ -4,7 +4,7 @@ import {
   type HostedSiteRouteManifest,
   hostedSiteBlockKey,
   hostedSiteRouteKey,
-} from "@openbot/contracts/hosted-sites";
+} from "@dani-dex/contracts/hosted-sites";
 import { Context, Effect, Layer, Schema } from "effect";
 
 const SITE_METADATA_CACHE_TTL_SECONDS = 20;
@@ -61,7 +61,7 @@ class SiteStorage extends Context.Service<
   {
     get(key: string, options?: R2GetOptions): Effect.Effect<R2ObjectBody | R2Object | null, SiteStorageError>;
   }
->()("@openbot/site-router/SiteStorage") {
+>()("@dani-dex/site-router/SiteStorage") {
   static layer(bucket: SiteBucket) {
     return Layer.succeed(
       SiteStorage,

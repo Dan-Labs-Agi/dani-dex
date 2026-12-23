@@ -1,13 +1,13 @@
 import { Link } from "@tanstack/solid-router";
-import { EXTERNAL_LINK_REL, OPENBOT_LINKS } from "../../lib/landing-links";
+import { DANI_DEX_LINKS, EXTERNAL_LINK_REL } from "../../lib/landing-links";
 
-export function IsOpenBotOpenSource() {
+export function IsDaniDexOpenSource() {
   return (
     <>
       <p>
         Yes, the source code of dani-dex is public. The full code of the desktop app, the server and the mobile app is
         on{" "}
-        <a href={OPENBOT_LINKS.repository} target="_blank" rel={EXTERNAL_LINK_REL}>
+        <a href={DANI_DEX_LINKS.repository} target="_blank" rel={EXTERNAL_LINK_REL}>
           GitHub
         </a>
         . You can read it, build it, change it and run it for free for noncommercial use.
@@ -15,7 +15,7 @@ export function IsOpenBotOpenSource() {
 
       <p>
         The license is the{" "}
-        <a href={OPENBOT_LINKS.license} target="_blank" rel={EXTERNAL_LINK_REL}>
+        <a href={DANI_DEX_LINKS.license} target="_blank" rel={EXTERNAL_LINK_REL}>
           PolyForm Noncommercial License 1.0.0
         </a>
         . It is not an OSI-approved open source license, because commercial use needs a separate license. Many people
@@ -107,11 +107,11 @@ export function IsOpenBotOpenSource() {
 
       <p>
         The repository is{" "}
-        <a href={OPENBOT_LINKS.repository} target="_blank" rel={EXTERNAL_LINK_REL}>
+        <a href={DANI_DEX_LINKS.repository} target="_blank" rel={EXTERNAL_LINK_REL}>
           github.com/Dan-Labs-Agi/dani-dex
         </a>
         . The ready-to-use builds for macOS, Windows and Linux are on the{" "}
-        <a href={OPENBOT_LINKS.releases} target="_blank" rel={EXTERNAL_LINK_REL}>
+        <a href={DANI_DEX_LINKS.releases} target="_blank" rel={EXTERNAL_LINK_REL}>
           Releases
         </a>{" "}
         page and on the <Link to="/download">Download</Link> page. To run dani-dex on a server, read{" "}

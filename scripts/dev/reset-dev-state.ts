@@ -2,7 +2,7 @@ import { lstat, rm } from "node:fs/promises";
 import { homedir } from "node:os";
 import { dirname, parse, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { createOpenBotLogger, toLogValue } from "@openbot/logging";
+import { createDaniDexLogger, toLogValue } from "@dani-dex/logging";
 import { isMissingFileError } from "../../src/backend/files/file-errors";
 import { type DevelopmentProfile, developmentUserDataName } from "../../src/main/development/development-profile";
 import { readScriptArguments } from "../lib/script-arguments";
@@ -11,7 +11,7 @@ import { cleanupSeedOwnedTransfers, isDevelopmentProfileActive } from "./seed-de
 
 export { resolveDevelopmentAppDataRoot } from "./development-state-paths";
 
-const logger = createOpenBotLogger("reset-dev-state");
+const logger = createDaniDexLogger("reset-dev-state");
 
 const developmentProfiles = ["app", "test-client"] as const satisfies readonly DevelopmentProfile[];
 const legacyDevelopmentStateNames = ["dani-dex Dev Host"] as const;

@@ -1,14 +1,14 @@
-import type { AppLogoVariant } from "@openbot/brand";
+import type { AppLogoVariant } from "@dani-dex/brand";
 import type {
   AgentModelId,
   AgentProviderId,
   AppSetupState,
   CentralAuthUser,
   DesktopPlatform,
-} from "@openbot/contracts/ipc";
-import { DEFAULT_STARTER_TEAM_ID } from "@openbot/contracts/team-templates";
-import { Button, ErrorReference } from "@openbot/ui";
-import { useText } from "@openbot/ui/text";
+} from "@dani-dex/contracts/ipc";
+import { DEFAULT_STARTER_TEAM_ID } from "@dani-dex/contracts/team-templates";
+import { Button, ErrorReference } from "@dani-dex/ui";
+import { useText } from "@dani-dex/ui/text";
 import { createEffect, createSignal, createStore, createUniqueId, For, Match, Show, Switch, untrack } from "solid-js";
 import { desktopAnalytics } from "../../analytics";
 import { ComputerUseSetup } from "../computer-use/ComputerUseSetup";

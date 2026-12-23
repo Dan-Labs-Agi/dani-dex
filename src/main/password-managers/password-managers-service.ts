@@ -4,8 +4,8 @@ import {
   type PasswordManagerConnectMethod,
   type PasswordManagerId,
   type PasswordManagerStatus,
-} from "@openbot/contracts/ipc";
-import { sourceText } from "@openbot/i18n/source";
+} from "@dani-dex/contracts/ipc";
+import { sourceText } from "@dani-dex/i18n/source";
 import { Effect } from "effect";
 import { PASSWORD_MANAGER_BRANDS } from "../../backend/vault/password-vault";
 import type { PasswordVaultSource } from "../../backend/vault/password-vault-router";

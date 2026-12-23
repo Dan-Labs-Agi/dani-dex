@@ -6,10 +6,10 @@ import { cp, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { homedir, totalmem } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
-import type { AgentProviderStatus, ProviderRuntimeStatus } from "@openbot/contracts/ipc";
-import { isBoolean, isDynamicRecord, isString } from "@openbot/contracts/runtime-values";
-import { sourceText } from "@openbot/i18n/source";
-import { createOpenBotLogger, redactText, toLogValue } from "@openbot/logging";
+import type { AgentProviderStatus, ProviderRuntimeStatus } from "@dani-dex/contracts/ipc";
+import { isBoolean, isDynamicRecord, isString } from "@dani-dex/contracts/runtime-values";
+import { sourceText } from "@dani-dex/i18n/source";
+import { createDaniDexLogger, redactText, toLogValue } from "@dani-dex/logging";
 import { Deferred, Effect, Exit, Fiber, Schedule, Scope } from "effect";
 import { configuredCliPath, resolveHermesCli } from "../../backend/process/cli";
 import { heartbeatInstallerStage } from "../../backend/process/process-confinement";
@@ -18,7 +18,7 @@ import { applyHarnessPatch, HARNESS_PATCH_DIRECTORY } from "./hermes-harness-pat
 import { ProviderRuntimeFailure, runtimeIO, runtimeSync } from "./provider-runtime-effects";
 import { readLimitedBody } from "./provider-runtime-releases";
 
-const logger = createOpenBotLogger("hermes-installer");
+const logger = createDaniDexLogger("hermes-installer");
 
 export const HERMES_INSTALLER = {
   version: "0.22.7",

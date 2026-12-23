@@ -1,10 +1,10 @@
-import type { BillingDetails } from "@openbot/contracts/billing-details";
-import type { LicenseDesktopApi } from "@openbot/contracts/ipc";
-import { type License, type LicensePlan, type LicenseState, licenseMonthlyAmount } from "@openbot/contracts/license";
-import { BillingPanel } from "@openbot/ui/features/billing/BillingPanel";
-import { createBillingStore } from "@openbot/ui/features/billing/billing-store";
-import { LicenseSection } from "@openbot/ui/features/billing/LicenseSection";
-import { createLicenseStore } from "@openbot/ui/features/billing/license-store";
+import type { BillingDetails } from "@dani-dex/contracts/billing-details";
+import type { LicenseDesktopApi } from "@dani-dex/contracts/ipc";
+import { type License, type LicensePlan, type LicenseState, licenseMonthlyAmount } from "@dani-dex/contracts/license";
+import { BillingPanel } from "@dani-dex/ui/features/billing/BillingPanel";
+import { createBillingStore } from "@dani-dex/ui/features/billing/billing-store";
+import { LicenseSection } from "@dani-dex/ui/features/billing/LicenseSection";
+import { createLicenseStore } from "@dani-dex/ui/features/billing/license-store";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { createMockBilling, previewBillingServers } from "../src/preview/mock-billing";
 import { createMockLicense, previewLicenseUsers } from "../src/preview/mock-license";

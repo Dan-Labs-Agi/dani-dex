@@ -1,7 +1,7 @@
-import { agentProviderDescriptor } from "@openbot/contracts/ipc";
-import { ProviderCodeLoginDialog } from "@openbot/ui/components/ProviderCodeLoginDialog";
-import { ProviderUseAppDialog } from "@openbot/ui/components/ProviderUseAppDialog";
-import { useText } from "@openbot/ui/text";
+import { agentProviderDescriptor } from "@dani-dex/contracts/ipc";
+import { ProviderCodeLoginDialog } from "@dani-dex/ui/components/ProviderCodeLoginDialog";
+import { ProviderUseAppDialog } from "@dani-dex/ui/components/ProviderUseAppDialog";
+import { useText } from "@dani-dex/ui/text";
 import { Show } from "solid-js";
 import type { ProviderCodeLoginOpener, ProviderConnectionApi } from "./provider-connection-api";
 

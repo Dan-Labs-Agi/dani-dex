@@ -3,7 +3,7 @@ import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { AGENT_PROVIDERS, skillConversationEvent } from "@openbot/contracts/ipc";
+import { AGENT_PROVIDERS, skillConversationEvent } from "@dani-dex/contracts/ipc";
 import { Effect } from "effect";
 import { strFromU8, unzipSync } from "fflate";
 import { parse as parseYaml } from "yaml";
@@ -11,8 +11,8 @@ import type { AgentBrowserHost } from "../../../src/backend/agent/turns/turn-lif
 import { getString, isRecord } from "../../../src/backend/protocol";
 import { buildProductionCatalog } from "../../build/build-production-catalog";
 
-const OUT = resolve(import.meta.dirname, "../../../.openbot-build/skill-router-e2e");
-const root = await mkdtemp(join(tmpdir(), "openbot-skill-router-"));
+const OUT = resolve(import.meta.dirname, "../../../.dani-build/skill-router-e2e");
+const root = await mkdtemp(join(tmpdir(), "dani-dex-skill-router-"));
 const userData = join(root, "user-data");
 const home = join(root, "home");
 const logPath = join(root, "hermes.jsonl");
@@ -29,7 +29,7 @@ const { AgentService } = await import("../../../src/backend/agent/agent-service"
 const { AgentStore } = await import("../../../src/backend/stores/agent-store");
 const { runCauseEffect } = await import("../../../src/backend/effect-boundary");
 const { MailboxStore } = await import("../../../src/backend/stores/mailbox-store");
-const { OpenBotDatabase } = await import("../../../src/backend/openbot-database");
+const { DaniDexDatabase } = await import("../../../src/backend/dani-dex-database");
 const { SkillRouter } = await import("../../../src/backend/agent/skills/skill-router-service");
 
 interface TurnStart {
@@ -168,7 +168,7 @@ const catalog = skillFiles(CATALOG).flatMap((file) => {
 });
 
 await installFakeAgent(fakeHermes, "hermes", { FAKE_LOG: logPath, FAKE_CONTROL: controlPath });
-const database = new OpenBotDatabase(userData);
+const database = new DaniDexDatabase(userData);
 const store = new AgentStore(userData, home, database);
 const mailbox = new MailboxStore(userData, store.sharedRoot, store.database);
 const agents = new AgentService({

@@ -1,35 +1,35 @@
 import { faqStructuredData, type LandingQuestion } from "./landing-faq";
-import { OPENBOT_ALTERNATE_DOWNLOAD_LINKS, OPENBOT_DOWNLOAD_LINKS, OPENBOT_LINKS } from "./landing-links";
+import { DANI_DEX_ALTERNATE_DOWNLOAD_LINKS, DANI_DEX_DOWNLOAD_LINKS, DANI_DEX_LINKS } from "./landing-links";
 
-export const OPENBOT_SITE_URL = "https://dani.danlab.dev/";
-export const OPENBOT_SITE_TITLE = "dani-dex: Run a team of AI agents on your computer";
-export const OPENBOT_SITE_DESCRIPTION =
+export const DANI_DEX_SITE_URL = "https://dani.danlab.dev/";
+export const DANI_DEX_SITE_TITLE = "dani-dex: Run a team of AI agents on your computer";
+export const DANI_DEX_SITE_DESCRIPTION =
   "A free desktop app that runs AI agents as a team on your own computer, with the ChatGPT, Claude, Gemini or Grok plan you already pay for, or your own model.";
-export const OPENBOT_SOCIAL_IMAGE_URL = `${OPENBOT_SITE_URL}openbot-social.png`;
-export const OPENBOT_X_HANDLE = "@dan2agi";
-const OPENBOT_X_URL = "https://x.com/dan2agi";
-const OPENBOT_REPOSITORY_URL = "https://github.com/Dan-Labs-Agi/dani-dex";
-const OPENBOT_PRODUCT_HUNT_URL = "https://www.producthunt.com/products/openbot-3";
-const OPENBOT_LICENSE_URL = "https://polyformproject.org/licenses/noncommercial/1.0.0/";
-const OPENBOT_ORGANIZATION_ID = `${OPENBOT_SITE_URL}#organization`;
-const OPENBOT_WEBSITE_ID = `${OPENBOT_SITE_URL}#website`;
-const OPENBOT_APPLICATION_ID = `${OPENBOT_SITE_URL}#app`;
-export const OPENBOT_LOGO_URL = `${OPENBOT_SITE_URL}icon-512x512.png`;
-export const OPENBOT_SOCIAL_IMAGE_ALT = "Meet dani-dex on a dark grid background";
+export const DANI_DEX_SOCIAL_IMAGE_URL = `${DANI_DEX_SITE_URL}openbot-social.png`;
+export const DANI_DEX_X_HANDLE = "@dan2agi";
+const DANI_DEX_X_URL = "https://x.com/dan2agi";
+const DANI_DEX_REPOSITORY_URL = "https://github.com/Dan-Labs-Agi/dani-dex";
+const DANI_DEX_PRODUCT_HUNT_URL = "https://www.producthunt.com/products/openbot-3";
+const DANI_DEX_LICENSE_URL = "https://polyformproject.org/licenses/noncommercial/1.0.0/";
+const DANI_DEX_ORGANIZATION_ID = `${DANI_DEX_SITE_URL}#organization`;
+const DANI_DEX_WEBSITE_ID = `${DANI_DEX_SITE_URL}#website`;
+const DANI_DEX_APPLICATION_ID = `${DANI_DEX_SITE_URL}#app`;
+export const DANI_DEX_LOGO_URL = `${DANI_DEX_SITE_URL}icon-512x512.png`;
+export const DANI_DEX_SOCIAL_IMAGE_ALT = "Meet dani-dex on a dark grid background";
 
-export const OPENBOT_SOCIAL_IMAGE_META = [
-  { property: "og:image", content: OPENBOT_SOCIAL_IMAGE_URL },
+export const DANI_DEX_SOCIAL_IMAGE_META = [
+  { property: "og:image", content: DANI_DEX_SOCIAL_IMAGE_URL },
   { property: "og:image:type", content: "image/png" },
   { property: "og:image:width", content: "1600" },
   { property: "og:image:height", content: "900" },
-  { property: "og:image:alt", content: OPENBOT_SOCIAL_IMAGE_ALT },
+  { property: "og:image:alt", content: DANI_DEX_SOCIAL_IMAGE_ALT },
 ] as const;
 
-export const OPENBOT_SOCIAL_IMAGE_TAGS = {
-  openGraph: OPENBOT_SOCIAL_IMAGE_META,
+export const DANI_DEX_SOCIAL_IMAGE_TAGS = {
+  openGraph: DANI_DEX_SOCIAL_IMAGE_META,
   twitter: [
-    { name: "twitter:image", content: OPENBOT_SOCIAL_IMAGE_URL },
-    { name: "twitter:image:alt", content: OPENBOT_SOCIAL_IMAGE_ALT },
+    { name: "twitter:image", content: DANI_DEX_SOCIAL_IMAGE_URL },
+    { name: "twitter:image:alt", content: DANI_DEX_SOCIAL_IMAGE_ALT },
   ],
 } as const;
 
@@ -38,7 +38,7 @@ export interface PageSocialImage {
   alt: string;
 }
 
-export const OPENBOT_LEGAL_SOCIAL_IMAGE: PageSocialImage = {
+export const DANI_DEX_LEGAL_SOCIAL_IMAGE: PageSocialImage = {
   path: "/social/legal.jpg",
   alt: "Plain terms. No surprises. dani-dex agents beside a paper map",
 };
@@ -60,26 +60,26 @@ export function pageSocialImageMeta(image: PageSocialImage, siteUrl: string) {
   } as const;
 }
 
-const OPENBOT_PRODUCTION_HOSTS = new Set(["dani.danlab.dev", "api.openbot.run"]);
+const DANI_DEX_PRODUCTION_HOSTS = new Set(["dani.danlab.dev", "api.openbot.run"]);
 
 export function siteUrlForPage(pageUrl: URL): string {
-  return OPENBOT_PRODUCTION_HOSTS.has(pageUrl.hostname) ? OPENBOT_SITE_URL : `${pageUrl.origin}/`;
+  return DANI_DEX_PRODUCTION_HOSTS.has(pageUrl.hostname) ? DANI_DEX_SITE_URL : `${pageUrl.origin}/`;
 }
 
-export interface OpenBotApplicationFacts {
+export interface DaniDexApplicationFacts {
   version: string;
   screenshot: string;
 }
 
-export function openBotSoftwareApplication(facts: OpenBotApplicationFacts) {
+export function daniDexSoftwareApplication(facts: DaniDexApplicationFacts) {
   return {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
-    "@id": OPENBOT_APPLICATION_ID,
+    "@id": DANI_DEX_APPLICATION_ID,
     name: "dani-dex",
-    url: OPENBOT_SITE_URL,
-    image: OPENBOT_SOCIAL_IMAGE_URL,
-    description: OPENBOT_SITE_DESCRIPTION,
+    url: DANI_DEX_SITE_URL,
+    image: DANI_DEX_SOCIAL_IMAGE_URL,
+    description: DANI_DEX_SITE_DESCRIPTION,
     applicationCategory: "DeveloperApplication",
     applicationSubCategory: "AI agent app",
     operatingSystem: [
@@ -88,12 +88,12 @@ export function openBotSoftwareApplication(facts: OpenBotApplicationFacts) {
       "Linux (x64 or arm64)",
     ],
     downloadUrl: [
-      OPENBOT_DOWNLOAD_LINKS.macos,
-      OPENBOT_ALTERNATE_DOWNLOAD_LINKS.macos,
-      OPENBOT_DOWNLOAD_LINKS.windows,
-      OPENBOT_DOWNLOAD_LINKS.linux,
-      OPENBOT_ALTERNATE_DOWNLOAD_LINKS.linux,
-    ].map((path) => new URL(path, OPENBOT_SITE_URL).toString()),
+      DANI_DEX_DOWNLOAD_LINKS.macos,
+      DANI_DEX_ALTERNATE_DOWNLOAD_LINKS.macos,
+      DANI_DEX_DOWNLOAD_LINKS.windows,
+      DANI_DEX_DOWNLOAD_LINKS.linux,
+      DANI_DEX_ALTERNATE_DOWNLOAD_LINKS.linux,
+    ].map((path) => new URL(path, DANI_DEX_SITE_URL).toString()),
     featureList: [
       "Runs Codex, Claude Code, Gemini (Antigravity), Grok and OpenCode agents",
       "Uses your ChatGPT, Claude, Google AI Pro or Ultra, or Grok plan",
@@ -111,34 +111,34 @@ export function openBotSoftwareApplication(facts: OpenBotApplicationFacts) {
     },
     softwareVersion: facts.version,
     screenshot: facts.screenshot,
-    license: OPENBOT_LICENSE_URL,
-    publisher: { "@id": OPENBOT_ORGANIZATION_ID },
-    sameAs: [OPENBOT_REPOSITORY_URL, OPENBOT_X_URL, OPENBOT_LINKS.linkedin, OPENBOT_PRODUCT_HUNT_URL],
+    license: DANI_DEX_LICENSE_URL,
+    publisher: { "@id": DANI_DEX_ORGANIZATION_ID },
+    sameAs: [DANI_DEX_REPOSITORY_URL, DANI_DEX_X_URL, DANI_DEX_LINKS.linkedin, DANI_DEX_PRODUCT_HUNT_URL],
   } as const;
 }
 
-export type OpenBotSoftwareApplication = ReturnType<typeof openBotSoftwareApplication>;
+export type DaniDexSoftwareApplication = ReturnType<typeof daniDexSoftwareApplication>;
 
-const OPENBOT_ORGANIZATION = {
+const DANI_DEX_ORGANIZATION = {
   "@context": "https://schema.org",
   "@type": "Organization",
-  "@id": OPENBOT_ORGANIZATION_ID,
+  "@id": DANI_DEX_ORGANIZATION_ID,
   name: "dani-dex",
-  url: OPENBOT_SITE_URL,
-  logo: OPENBOT_LOGO_URL,
-  sameAs: [OPENBOT_REPOSITORY_URL, OPENBOT_X_URL, OPENBOT_LINKS.linkedin, OPENBOT_PRODUCT_HUNT_URL],
+  url: DANI_DEX_SITE_URL,
+  logo: DANI_DEX_LOGO_URL,
+  sameAs: [DANI_DEX_REPOSITORY_URL, DANI_DEX_X_URL, DANI_DEX_LINKS.linkedin, DANI_DEX_PRODUCT_HUNT_URL],
 } as const;
 
-const OPENBOT_WEBSITE = {
+const DANI_DEX_WEBSITE = {
   "@context": "https://schema.org",
   "@type": "WebSite",
-  "@id": OPENBOT_WEBSITE_ID,
+  "@id": DANI_DEX_WEBSITE_ID,
   name: "dani-dex",
-  url: OPENBOT_SITE_URL,
-  publisher: { "@id": OPENBOT_ORGANIZATION_ID },
+  url: DANI_DEX_SITE_URL,
+  publisher: { "@id": DANI_DEX_ORGANIZATION_ID },
 } as const;
 
-export const OPENBOT_SECURITY_HEADERS = {
+export const DANI_DEX_SECURITY_HEADERS = {
   "Permissions-Policy": "camera=(), geolocation=(), microphone=(), payment=(), usb=()",
   "Referrer-Policy": "strict-origin-when-cross-origin",
   "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
@@ -146,13 +146,13 @@ export const OPENBOT_SECURITY_HEADERS = {
   "X-Frame-Options": "SAMEORIGIN",
 } as const;
 
-export function openBotRootHead(interLatinFont: string) {
+export function daniDexRootHead(interLatinFont: string) {
   return {
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: OPENBOT_SITE_TITLE },
-      { name: "description", content: OPENBOT_SITE_DESCRIPTION },
+      { title: DANI_DEX_SITE_TITLE },
+      { name: "description", content: DANI_DEX_SITE_DESCRIPTION },
       { name: "application-name", content: "dani-dex" },
       { name: "color-scheme", content: "dark" },
       { name: "theme-color", content: "#1a1a1a" },
@@ -173,7 +173,7 @@ export function openBotRootHead(interLatinFont: string) {
   };
 }
 
-const OPENBOT_HOME_SOCIAL_IMAGE: PageSocialImage = {
+const DANI_DEX_HOME_SOCIAL_IMAGE: PageSocialImage = {
   path: "/social/home.jpg",
   alt: "Models come and go. Your team stays. dani-dex agents on a paper planet",
 };
@@ -187,17 +187,17 @@ export interface HomePageHead {
   alternates: readonly { hreflang: string; path: string }[];
 }
 
-export function openBotHomeHead(application: OpenBotSoftwareApplication, siteUrl: string, page: HomePageHead) {
-  const image = pageSocialImageMeta(OPENBOT_HOME_SOCIAL_IMAGE, siteUrl);
-  const url = new URL(page.path, OPENBOT_SITE_URL).toString();
+export function daniDexHomeHead(application: DaniDexSoftwareApplication, siteUrl: string, page: HomePageHead) {
+  const image = pageSocialImageMeta(DANI_DEX_HOME_SOCIAL_IMAGE, siteUrl);
+  const url = new URL(page.path, DANI_DEX_SITE_URL).toString();
   const [fallback] = page.alternates;
   return {
     meta: [
       { title: page.title },
       { name: "description", content: page.description },
       { "script:ld+json": application },
-      { "script:ld+json": OPENBOT_ORGANIZATION },
-      { "script:ld+json": OPENBOT_WEBSITE },
+      { "script:ld+json": DANI_DEX_ORGANIZATION },
+      { "script:ld+json": DANI_DEX_WEBSITE },
       { property: "og:type", content: "website" },
       { property: "og:site_name", content: "dani-dex" },
       { property: "og:locale", content: page.openGraphLocale },
@@ -206,7 +206,7 @@ export function openBotHomeHead(application: OpenBotSoftwareApplication, siteUrl
       { property: "og:description", content: page.description },
       ...image.openGraph,
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:site", content: OPENBOT_X_HANDLE },
+      { name: "twitter:site", content: DANI_DEX_X_HANDLE },
       { name: "twitter:title", content: page.title },
       { name: "twitter:description", content: page.description },
       ...image.twitter,
@@ -217,10 +217,10 @@ export function openBotHomeHead(application: OpenBotSoftwareApplication, siteUrl
       ...page.alternates.map((alternate) => ({
         rel: "alternate",
         hreflang: alternate.hreflang,
-        href: new URL(alternate.path, OPENBOT_SITE_URL).toString(),
+        href: new URL(alternate.path, DANI_DEX_SITE_URL).toString(),
       })),
       ...(fallback
-        ? [{ rel: "alternate", hreflang: "x-default", href: new URL(fallback.path, OPENBOT_SITE_URL).toString() }]
+        ? [{ rel: "alternate", hreflang: "x-default", href: new URL(fallback.path, DANI_DEX_SITE_URL).toString() }]
         : []),
     ],
   };

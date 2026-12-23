@@ -1,57 +1,57 @@
-import type { AgentProviderId } from "@openbot/contracts/agent-providers";
-import { chatVisualReply } from "@openbot/contracts/chat-visual";
+import type { AgentProviderId } from "@dani-dex/contracts/agent-providers";
+import { chatVisualReply } from "@dani-dex/contracts/chat-visual";
 import {
   type AgentApproval,
   type ConversationMessageSender,
   LOCAL_SERVER_ID,
   type MessageReaction,
-} from "@openbot/contracts/ipc";
-import { speechTextFromMarkdown } from "@openbot/contracts/speech-text";
-import { FEEDBACK_WITHDRAW_CAPABILITY } from "@openbot/contracts/team-protocol/feedback-withdraw-v1";
-import type { ConversationUiBlock } from "@openbot/contracts/ui-blocks";
-import { feedbackApproval } from "@openbot/team-client/feedback-approval";
-import { Button } from "@openbot/ui";
-import type { AgentMessage, ChatActionMarkerModel, MessageKind } from "@openbot/ui/data";
-import { ChannelActivityIndicator, type ChannelWorker } from "@openbot/ui/features/channels/ChannelActivityIndicator";
-import { AgentActivityIndicator, nextAgentActivityLabel } from "@openbot/ui/features/conversation/AgentActivity";
-import { AgentChatEmptyState } from "@openbot/ui/features/conversation/AgentChatEmptyState";
+} from "@dani-dex/contracts/ipc";
+import { speechTextFromMarkdown } from "@dani-dex/contracts/speech-text";
+import { FEEDBACK_WITHDRAW_CAPABILITY } from "@dani-dex/contracts/team-protocol/feedback-withdraw-v1";
+import type { ConversationUiBlock } from "@dani-dex/contracts/ui-blocks";
+import { feedbackApproval } from "@dani-dex/team-client/feedback-approval";
+import { Button } from "@dani-dex/ui";
+import type { AgentMessage, ChatActionMarkerModel, MessageKind } from "@dani-dex/ui/data";
+import { ChannelActivityIndicator, type ChannelWorker } from "@dani-dex/ui/features/channels/ChannelActivityIndicator";
+import { AgentActivityIndicator, nextAgentActivityLabel } from "@dani-dex/ui/features/conversation/AgentActivity";
+import { AgentChatEmptyState } from "@dani-dex/ui/features/conversation/AgentChatEmptyState";
 import {
   type AgentStep,
   AgentStepsDisclosure,
   type AgentStepsTrace,
-} from "@openbot/ui/features/conversation/AgentSteps";
-import { AttachmentCards } from "@openbot/ui/features/conversation/AttachmentCards";
-import { agentActivityExitDelay, agentActivityExitDuration } from "@openbot/ui/features/conversation/activity-timing";
-import { UsageLimitAskCard } from "@openbot/ui/features/conversation/BackupModels";
-import { branchPointIds } from "@openbot/ui/features/conversation/branch-points";
-import { ChatActionMarker } from "@openbot/ui/features/conversation/ChatActionMarker";
-import { type ChatMessageAuthor, ChatMessageRow } from "@openbot/ui/features/conversation/ChatMessageRow";
-import { ChatRowBoundary } from "@openbot/ui/features/conversation/ChatRowBoundary";
-import { ChatScrollRail, createChatScrollRail } from "@openbot/ui/features/conversation/ChatScrollRail";
-import { ChatSearch } from "@openbot/ui/features/conversation/ChatSearch";
-import { ContextCompactionMarker, type ContextCompactionView } from "@openbot/ui/features/conversation/ContextUsage";
-import { dayMarkerLabel } from "@openbot/ui/features/conversation/chat-day-markers";
-import { CHAT_TIME_GAP_MS, continuesSenderRun } from "@openbot/ui/features/conversation/chat-grouping";
-import { type MessageImageFile, markdownPlainText } from "@openbot/ui/features/conversation/MarkdownMessageText";
-import { ReplyReturnButton, ScrollToLatestButton } from "@openbot/ui/features/conversation/MessageNavigation";
+} from "@dani-dex/ui/features/conversation/AgentSteps";
+import { AttachmentCards } from "@dani-dex/ui/features/conversation/AttachmentCards";
+import { agentActivityExitDelay, agentActivityExitDuration } from "@dani-dex/ui/features/conversation/activity-timing";
+import { UsageLimitAskCard } from "@dani-dex/ui/features/conversation/BackupModels";
+import { branchPointIds } from "@dani-dex/ui/features/conversation/branch-points";
+import { ChatActionMarker } from "@dani-dex/ui/features/conversation/ChatActionMarker";
+import { type ChatMessageAuthor, ChatMessageRow } from "@dani-dex/ui/features/conversation/ChatMessageRow";
+import { ChatRowBoundary } from "@dani-dex/ui/features/conversation/ChatRowBoundary";
+import { ChatScrollRail, createChatScrollRail } from "@dani-dex/ui/features/conversation/ChatScrollRail";
+import { ChatSearch } from "@dani-dex/ui/features/conversation/ChatSearch";
+import { ContextCompactionMarker, type ContextCompactionView } from "@dani-dex/ui/features/conversation/ContextUsage";
+import { dayMarkerLabel } from "@dani-dex/ui/features/conversation/chat-day-markers";
+import { CHAT_TIME_GAP_MS, continuesSenderRun } from "@dani-dex/ui/features/conversation/chat-grouping";
+import { type MessageImageFile, markdownPlainText } from "@dani-dex/ui/features/conversation/MarkdownMessageText";
+import { ReplyReturnButton, ScrollToLatestButton } from "@dani-dex/ui/features/conversation/MessageNavigation";
 import {
   DeleteMessageDialog,
   MessageActions,
   MessageMenu,
   MessageMenuItems,
   type MessageMenuItemsProps,
-} from "@openbot/ui/features/conversation/MessageRendering";
-import { countableTimelineMessage } from "@openbot/ui/features/conversation/new-message-tally";
-import { ownMessageAuthor } from "@openbot/ui/features/conversation/own-bubble";
-import { PendingSendStatus } from "@openbot/ui/features/conversation/PendingSendStatus";
-import { SubagentDock, SubagentGroup } from "@openbot/ui/features/conversation/Subagents";
-import { TaskList } from "@openbot/ui/features/conversation/TaskList";
-import { MAIN_THREAD_ID } from "@openbot/ui/features/conversation/threads/thread-types";
-import { UnreadMessagesBanner, UnreadMessagesDivider } from "@openbot/ui/features/conversation/UnreadMessages";
-import { VoicePlayer } from "@openbot/ui/features/conversation/VoicePlayer";
-import { teamMemberName } from "@openbot/ui/features/team/TeamPersonAvatar";
-import { NearPaymentRecordCard } from "@openbot/ui/features/vault/NearPaymentRecordCard";
-import { useText } from "@openbot/ui/text";
+} from "@dani-dex/ui/features/conversation/MessageRendering";
+import { countableTimelineMessage } from "@dani-dex/ui/features/conversation/new-message-tally";
+import { ownMessageAuthor } from "@dani-dex/ui/features/conversation/own-bubble";
+import { PendingSendStatus } from "@dani-dex/ui/features/conversation/PendingSendStatus";
+import { SubagentDock, SubagentGroup } from "@dani-dex/ui/features/conversation/Subagents";
+import { TaskList } from "@dani-dex/ui/features/conversation/TaskList";
+import { MAIN_THREAD_ID } from "@dani-dex/ui/features/conversation/threads/thread-types";
+import { UnreadMessagesBanner, UnreadMessagesDivider } from "@dani-dex/ui/features/conversation/UnreadMessages";
+import { VoicePlayer } from "@dani-dex/ui/features/conversation/VoicePlayer";
+import { teamMemberName } from "@dani-dex/ui/features/team/TeamPersonAvatar";
+import { NearPaymentRecordCard } from "@dani-dex/ui/features/vault/NearPaymentRecordCard";
+import { useText } from "@dani-dex/ui/text";
 import { createEffect, createMemo, createSignal, For, Loading, onSettled, Show, untrack } from "solid-js";
 import { useShowAgentSteps } from "../../agent-steps-preference";
 import { planItems, planTitle, replacedPlanIds } from "../../app-message-projection";
@@ -627,7 +627,7 @@ export function ConversationTimeline() {
       return {
         agentId,
         serverId: server.id,
-        listRuns: (input) => window.openbot.agent.listRoutineRuns(input, server.id),
+        listRuns: (input) => window.daniDex.agent.listRoutineRuns(input, server.id),
       };
     },
     { equals: (left, right) => left?.agentId === right?.agentId && left?.serverId === right?.serverId },

@@ -94,7 +94,7 @@ export function ImportGrokBotAgents() {
 
       <p>
         When the export finishes, the agent should give you one file in <strong>Downloads</strong>, named like{" "}
-        <code>openbot-export-2026-10-27.zip</code>. The date in the name depends on when you export it.
+        <code>dani-dex-export-2026-10-27.zip</code>. The date in the name depends on when you export it.
       </p>
 
       <p>

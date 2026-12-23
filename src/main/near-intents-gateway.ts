@@ -1,4 +1,4 @@
-import { sourceText } from "@openbot/i18n/source";
+import { sourceText } from "@dani-dex/i18n/source";
 import { Effect } from "effect";
 import type { CentralAuthManager, RelayCaller } from "./account/central-auth-manager";
 

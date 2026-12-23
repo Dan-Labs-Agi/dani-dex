@@ -9,7 +9,7 @@ import {
   type SyncName,
   type SyncServerMessage,
   type SyncUpsert,
-} from "@openbot/contracts/team-protocol/sync-v1";
+} from "@dani-dex/contracts/team-protocol/sync-v1";
 
 type MaybePromise<T> = T | Promise<T>;
 

@@ -1,4 +1,4 @@
-import { agentSteersTurns } from "@openbot/contracts/agent-providers";
+import { agentSteersTurns } from "@dani-dex/contracts/agent-providers";
 import {
   type ConversationMessage,
   type ConversationMessageSender,
@@ -9,10 +9,10 @@ import {
   type SteerQueuedMessageInput,
   skillConversationEventItemType,
   type UpdateQueuedMessageInput,
-} from "@openbot/contracts/ipc";
-import { QueueEditRejectedError, type QueueEditRequest } from "@openbot/contracts/team-protocol/queue-edit-v1";
-import { sourceText } from "@openbot/i18n/source";
-import { createOpenBotLogger } from "@openbot/logging";
+} from "@dani-dex/contracts/ipc";
+import { QueueEditRejectedError, type QueueEditRequest } from "@dani-dex/contracts/team-protocol/queue-edit-v1";
+import { sourceText } from "@dani-dex/i18n/source";
+import { createDaniDexLogger } from "@dani-dex/logging";
 import { Effect, Schema } from "effect";
 import type { ChannelAssignment } from "../../channels/channel-store";
 import { promptMessage } from "../../conversations/conversation-snapshots";
@@ -33,7 +33,7 @@ import { agentNamesById, deliveryPromptInput, type TagReferenceSource } from "./
 import { type DrainScheduler, REMOVED_ENDPOINT_MESSAGE, type SkillRouteNote } from "./drain-scheduler";
 import type { MailboxSync } from "./mailbox-sync";
 
-const logger = createOpenBotLogger("queue-controls");
+const logger = createDaniDexLogger("queue-controls");
 
 export interface QueueControlsHooks {
   channelAssignment(deliveryId: string): ChannelAssignment | null;

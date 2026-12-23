@@ -20,7 +20,7 @@ import type {
   QueueSnapshot,
   SidebarLayoutSnapshot,
   UsageCredits,
-} from "@openbot/contracts/ipc";
+} from "@dani-dex/contracts/ipc";
 import {
   type AgentSessionSettings,
   type ChannelFolderChange,
@@ -69,18 +69,18 @@ import {
   isRoutineRun,
   isSidebarLayoutSnapshot,
   isSidebarPinsSnapshot,
-} from "@openbot/contracts/ipc";
-import { decodeRecord, guardedDecoder, guardedListDecoder } from "@openbot/contracts/ipc-decoding";
-import { isBoolean, isDynamicRecord, isNumber, isString } from "@openbot/contracts/runtime-values";
+} from "@dani-dex/contracts/ipc";
+import { decodeRecord, guardedDecoder, guardedListDecoder } from "@dani-dex/contracts/ipc-decoding";
+import { isBoolean, isDynamicRecord, isNumber, isString } from "@dani-dex/contracts/runtime-values";
 import {
   type AgentPersonaListing,
   decodeAgentPersonasFromHost,
-} from "@openbot/contracts/team-protocol/agent-personas-v1";
-import { isAgentThreadBranchLinks } from "@openbot/contracts/team-protocol/agent-thread-branches-v1";
-import { isAgentThreadQueues } from "@openbot/contracts/team-protocol/agent-thread-queue-v1";
-import { isAgentThreadRequests } from "@openbot/contracts/team-protocol/agent-thread-requests-v1";
-import { isAgentUsageLimits } from "@openbot/contracts/team-protocol/agent-usage-limit-v1";
-import { decodeProviderUseResponse } from "@openbot/contracts/team-protocol/provider-use-v1";
+} from "@dani-dex/contracts/team-protocol/agent-personas-v1";
+import { isAgentThreadBranchLinks } from "@dani-dex/contracts/team-protocol/agent-thread-branches-v1";
+import { isAgentThreadQueues } from "@dani-dex/contracts/team-protocol/agent-thread-queue-v1";
+import { isAgentThreadRequests } from "@dani-dex/contracts/team-protocol/agent-thread-requests-v1";
+import { isAgentUsageLimits } from "@dani-dex/contracts/team-protocol/agent-usage-limit-v1";
+import { decodeProviderUseResponse } from "@dani-dex/contracts/team-protocol/provider-use-v1";
 
 export const decodeAgentHostSettingsFromHost = guardedDecoder(isAgentHostSettings, "agent host settings response");
 export const decodeRemoteAgentColors = guardedDecoder(isAgentColors, "agent colors response");

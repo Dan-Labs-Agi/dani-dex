@@ -6,13 +6,13 @@ import {
   AUTOPILOT_SEND_ACTION,
   type AutopilotCommand,
   parseAutopilotCommand,
-} from "@openbot/contracts/agent-autopilot-command";
-import type { AgentMode } from "@openbot/contracts/ipc";
-import { isDynamicRecord, isString } from "@openbot/contracts/runtime-values";
-import type { ConversationUiBlock, UiBlockState } from "@openbot/contracts/ui-blocks";
-import { sourceText } from "@openbot/i18n/source";
-import { createOpenBotLogger } from "@openbot/logging";
-import type { CauseCode } from "@openbot/telemetry";
+} from "@dani-dex/contracts/agent-autopilot-command";
+import type { AgentMode } from "@dani-dex/contracts/ipc";
+import { isDynamicRecord, isString } from "@dani-dex/contracts/runtime-values";
+import type { ConversationUiBlock, UiBlockState } from "@dani-dex/contracts/ui-blocks";
+import { sourceText } from "@dani-dex/i18n/source";
+import { createDaniDexLogger } from "@dani-dex/logging";
+import type { CauseCode } from "@dani-dex/telemetry";
 import { Effect } from "effect";
 import { isMissingFileError } from "../backend/files/file-errors";
 import {
@@ -51,7 +51,7 @@ import {
 import { OperatorApps, type OperatorAppsOptions } from "./operator-apps";
 import { PreferenceStore } from "./preference-file";
 
-const logger = createOpenBotLogger("operator");
+const logger = createDaniDexLogger("operator");
 
 const DEFAULT_INTERVAL_MINUTES = 5;
 const MINIMUM_INTERVAL_MINUTES = 3;

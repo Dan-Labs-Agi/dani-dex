@@ -3,12 +3,12 @@ import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import type { OwnerTransfer } from "@openbot/contracts/owner-transfer";
+import type { OwnerTransfer } from "@dani-dex/contracts/owner-transfer";
 import { plugin } from "bun";
 import { Effect } from "effect";
 
 const ROOT = resolve(import.meta.dirname, "../../..");
-const OUT = join(ROOT, ".openbot-build", "owner-transfer-host-drop-e2e");
+const OUT = join(ROOT, ".dani-build", "owner-transfer-host-drop-e2e");
 const SESSION_TOKEN = "s".repeat(48);
 const HOST_ID = "00000000-0000-4000-8000-0000000000d1";
 const OLD_DROP_RECHECK_MAX_MS = 30_000;
@@ -63,7 +63,7 @@ const { RemoteServerManager } = await import("../../../src/main/remote-servers/r
 const { RemoteWorkflowError } = await import("../../../src/main/remote-service-effects");
 const { TeamWebRtcBridge } = await import("../../../src/main/team-webrtc-bridge");
 const { TeamWebRtcClientTransport } = await import("../../../src/main/team-webrtc-client-transport");
-const { RemoteTeamDirectoryClient } = await import("@openbot/team-client/remote-directory");
+const { RemoteTeamDirectoryClient } = await import("@dani-dex/team-client/remote-directory");
 
 const steps: { name: string; passed: boolean; detail?: unknown; error?: string }[] = [];
 const requests = new Map<string, number>();
@@ -188,7 +188,7 @@ function claimWatchDelays(): { delays: number[]; refreshes: number; stoppedOnCla
 await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
 const address = server.address();
 assert.ok(address && typeof address === "object");
-const root = await mkdtemp(join(tmpdir(), "openbot-owner-transfer-drop-"));
+const root = await mkdtemp(join(tmpdir(), "dani-dex-owner-transfer-drop-"));
 const storagePath = join(root, "session.bin");
 await writeFile(
   storagePath,

@@ -47,7 +47,7 @@ continue without the user.
 3. Read the watch code for the feature in `apps/mobile/targets/watch/`:
    the screen (`AgentListView.swift`, `AgentPage.swift`, `QuestionViews.swift`,
    `ComposeViews.swift`, `StatusViews.swift`, and so on), the routes in
-   `OpenBotWatchApp.swift`, and the state in `WatchSession.swift`. For a
+   `DaniDexWatchApp.swift`, and the state in `WatchSession.swift`. For a
    complication, read `apps/mobile/targets/watch-complication/`. Note:
    - what the user can do now, and with which control;
    - the data that the screen shows, and its source;
@@ -145,8 +145,8 @@ directions. Build them.
 ### File
 
 Make one self-contained file:
-`.openbot-build/prototypes/<feature>/prototype.html` (git ignores
-`.openbot-build/`). Put the CSS and the JavaScript inline. Do not load fonts,
+`.dani-build/prototypes/<feature>/prototype.html` (git ignores
+`.dani-build/`). Put the CSS and the JavaScript inline. Do not load fonts,
 scripts, images or styles from the network, and do not import repository
 code. Put pictures (agent avatars, the reference screenshot) in the file as
 data URIs, or draw them with CSS.

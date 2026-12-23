@@ -1,4 +1,4 @@
-import { ProviderLogo } from "@openbot/brand";
+import { ProviderLogo } from "@dani-dex/brand";
 import {
   isConnectedAccountProvider,
   isHiddenProvider,
@@ -6,7 +6,7 @@ import {
   isManagedRuntimeProvider,
   isStandaloneBlockedProvider,
   type ManagedProviderId,
-} from "@openbot/contracts/agent-providers";
+} from "@dani-dex/contracts/agent-providers";
 import {
   type AgentModelId,
   type AgentProviderId,
@@ -33,8 +33,8 @@ import {
   type ProviderUsageResetOutcome,
   type ProviderUsageResets,
   providerEnvironmentProblem,
-} from "@openbot/contracts/ipc";
-import type { AppFormat, AppMessages, AppTextKey, AppTranslate } from "@openbot/i18n";
+} from "@dani-dex/contracts/ipc";
+import type { AppFormat, AppMessages, AppTextKey, AppTranslate } from "@dani-dex/i18n";
 import {
   Badge,
   Button,
@@ -82,7 +82,7 @@ import {
   Trash2,
   UserRoundPlus,
   X,
-} from "@openbot/ui";
+} from "@dani-dex/ui";
 import type { JSX } from "@solidjs/web";
 import { createEffect, createMemo, createSignal, createStore, For, onCleanup, Show, untrack } from "solid-js";
 import { ProviderAccountRenameField } from "../../components/ProviderAccountList";

@@ -1,8 +1,8 @@
-import type { IdleRestartTarget, OpenBotDesktopApi, UpdateStatus } from "@openbot/contracts/ipc";
+import type { DaniDexDesktopApi, IdleRestartTarget, UpdateStatus } from "@dani-dex/contracts/ipc";
 
 interface UpdatesPort {
   update: Pick<
-    OpenBotDesktopApi["update"],
+    DaniDexDesktopApi["update"],
     | "check"
     | "download"
     | "getStatus"
@@ -16,7 +16,7 @@ interface UpdatesPort {
 }
 
 export function updatesPort(): UpdatesPort {
-  return window.openbot;
+  return window.daniDex;
 }
 
 export function idleRestartTarget(status: UpdateStatus): IdleRestartTarget {

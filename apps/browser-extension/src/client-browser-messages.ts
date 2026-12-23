@@ -1,10 +1,10 @@
-import { isDynamicRecord, isNumber, isOneOf, isString } from "@openbot/contracts/runtime-values";
+import { isDynamicRecord, isNumber, isOneOf, isString } from "@dani-dex/contracts/runtime-values";
 import {
   CLIENT_BROWSER_LIMITS,
   type ClientBrowserCommand,
   type ClientBrowserCommandEvent,
   clientBrowserCommandEvent,
-} from "@openbot/contracts/team-protocol/client-browser-v1";
+} from "@dani-dex/contracts/team-protocol/client-browser-v1";
 
 export const BROWSER_RUN_MESSAGE = "openbot-browser-run";
 export const BROWSER_PRESENCE_MESSAGE = "openbot-browser-presence";
@@ -18,7 +18,7 @@ export const SITES_KEY = "openbot.client-browser.sites.v1";
 export const ASKS_KEY = "openbot.client-browser.asks.v1";
 export const PRESENCE_KEY = "openbot.client-browser.presence.v1";
 
-export const OPENBOT_GROUP_TITLE = "dani-dex";
+export const DANI_DEX_GROUP_TITLE = "dani-dex";
 
 export const ASK_KINDS = ["site", "password", "payment", "download", "sign-in"] as const;
 export type AskKind = (typeof ASK_KINDS)[number];

@@ -4,13 +4,13 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { AGENT_PROVIDERS, LIBRARY_FOLDER_LIMITS, libraryFolderPath, STORAGE_LIMITS } from "@openbot/contracts/ipc";
+import { AGENT_PROVIDERS, LIBRARY_FOLDER_LIMITS, libraryFolderPath, STORAGE_LIMITS } from "@dani-dex/contracts/ipc";
 import { Effect } from "effect";
 import { z } from "zod";
 import type { AgentBrowserHost } from "../../../src/backend/agent/turns/turn-lifecycle";
 
-const OUT = resolve(import.meta.dirname, "../../../.openbot-build/library-folders-e2e");
-const root = await mkdtemp(join(tmpdir(), "openbot-library-folders-"));
+const OUT = resolve(import.meta.dirname, "../../../.dani-build/library-folders-e2e");
+const root = await mkdtemp(join(tmpdir(), "dani-dex-library-folders-"));
 const userData = join(root, "user-data");
 const home = join(root, "home");
 const fakeHermes = join(root, "hermes");
@@ -27,7 +27,7 @@ const { AgentStore } = await import("../../../src/backend/stores/agent-store");
 const { runCauseEffect } = await import("../../../src/backend/effect-boundary");
 const { LIBRARY_FOLDERS_FILE, LibraryFoldersStore } = await import("../../../src/backend/stores/library-folders-store");
 const { MailboxStore } = await import("../../../src/backend/stores/mailbox-store");
-const { OpenBotDatabase } = await import("../../../src/backend/openbot-database");
+const { DaniDexDatabase } = await import("../../../src/backend/dani-dex-database");
 const { StorageUsageScanner, StorageUsageService } = await import("../../../src/backend/storage-usage");
 const { LibraryFoldersService } = await import("../../../src/main/library-folders-service");
 type WorkflowFileOwner = import("../../../src/backend/workflows/workflow-file-owners").WorkflowFileOwner;
@@ -169,7 +169,7 @@ const storedSchema = z.object({
 });
 
 async function startHost(directory: string, withFolders: boolean) {
-  const database = new OpenBotDatabase(directory);
+  const database = new DaniDexDatabase(directory);
   const store = new AgentStore(directory, home, database);
   const mailbox = new MailboxStore(directory, store.sharedRoot, store.database);
   const foldersPath = join(directory, LIBRARY_FOLDERS_FILE);

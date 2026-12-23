@@ -1,12 +1,12 @@
-import type { ServerSummary } from "@openbot/contracts/ipc";
+import type { ServerSummary } from "@dani-dex/contracts/ipc";
 import {
   type CatalogPlugin,
   type PluginCatalog,
   pluginsForHost,
   withBundledPlugins,
-} from "@openbot/contracts/plugin-catalog";
-import { createPluginShareUrl } from "@openbot/contracts/plugin-links";
-import type { MarketplacePluginDetail } from "@openbot/ui/features/settings/marketplace-plugins";
+} from "@dani-dex/contracts/plugin-catalog";
+import { createPluginShareUrl } from "@dani-dex/contracts/plugin-links";
+import type { MarketplacePluginDetail } from "@dani-dex/ui/features/settings/marketplace-plugins";
 import { createSignal } from "solid-js";
 import { serverSupportsCapability } from "../servers/server-capabilities";
 import { MARKETPLACE_PLUGINS } from "./marketplace-plugin-catalog";

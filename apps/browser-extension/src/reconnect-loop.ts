@@ -1,4 +1,4 @@
-import { REMOTE_RETRY_DELAYS_MS, remoteCooldownDelay } from "@openbot/team-client/remote-recovery";
+import { REMOTE_RETRY_DELAYS_MS, remoteCooldownDelay } from "@dani-dex/team-client/remote-recovery";
 
 export type ReconnectTimers = (run: () => void, delayMs: number) => () => void;
 

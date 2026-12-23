@@ -32,8 +32,8 @@ The server gets the name `dani-dex`. To change it, open Server Settings in the a
 
 The setup page can only show the status and sign the server in. To sign out, or to use another
 account, open a terminal of the app in Umbrel (Settings › Advanced settings › Terminal) and run
-`openbot logout`. The other commands of [Commands](docker.md#commands), such as
-`openbot mobile-connect` and `openbot login --claim`, are also there.
+`dani-dex logout`. The other commands of [Commands](docker.md#commands), such as
+`dani-dex mobile-connect` and `dani-dex login --claim`, are also there.
 
 ## The setup page
 
@@ -80,7 +80,7 @@ bun scripts/release/umbrel-app.ts --version <x.y.z> [--id <app id>]
 bun scripts/release/umbrel-app.ts --version <x.y.z> --official [--submission <pull request URL>]
 ```
 
-The script writes `.openbot-build/umbrel/<app id>`: the manifest and the Compose file with the app id,
+The script writes `.dani-build/umbrel/<app id>`: the manifest and the Compose file with the app id,
 the version and the digest of the image index on GHCR, the empty `data` folder, the `pre-start` hook
 and `seccomp.json`. Copy the folder to an app store, with the app id as its name. The app id is `openbot` by default. In a community
 app store, the app id must start with the id of the store. The release must contain the setup page:
@@ -121,7 +121,7 @@ Write these reasons in the pull request, because Umbrel asks for them:
   Settings. With `on-failure`, the app then stays stopped.
 
 `bun run test:server-setup-page` runs the setup page with a fake account service in Chrome and
-writes `.openbot-build/server-setup-page-e2e/report.json`.
+writes `.dani-build/server-setup-page-e2e/report.json`.
 
 ## Tests on umbrelOS
 
@@ -133,7 +133,7 @@ Desktop on macOS), with the setup page of this branch on the 0.71.0 image:
 - Without an Umbrel sign-in, the app port sends the browser to the Umbrel sign-in. After it, the setup
   page shows the sign-in screen of dani-dex.
 - After a restart of the app in umbreld, the data and `openbot.db` stay.
-- `openbot logout` runs in the app container.
+- `dani-dex logout` runs in the app container.
 - Umbrel's linter (`lint:apps`) shows no errors on the `--official` app with a submission URL.
 
 ## Not confirmed
@@ -144,7 +144,7 @@ Desktop on macOS), with the setup page of this branch on the 0.71.0 image:
 - AppArmor was not checked. The kernel of the test has no AppArmor. On a host with AppArmor rules that
   refuse user namespaces, the container stops at its start, as on Ubuntu 23.10 or newer (see
   [Not confirmed](docker.md#not-confirmed)).
-- The Terminal page of Umbrel was not opened. `openbot logout` was run with `docker exec` in the app
+- The Terminal page of Umbrel was not opened. `dani-dex logout` was run with `docker exec` in the app
   container.
 - The store was added with the API of umbreld, not in the App Store page. The store has no app before
   the first release with the setup page, so the test copied the app into the clone of the store.

@@ -1,5 +1,5 @@
-import { agentProviderDescriptor } from "@openbot/contracts/agent-providers";
-import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
+import { agentProviderDescriptor } from "@dani-dex/contracts/agent-providers";
+import { INPUT_LIMITS } from "@dani-dex/contracts/input-limits";
 import type {
   AccountUsage,
   AgentModelId,
@@ -13,10 +13,10 @@ import type {
   CustomAgentSummary,
   CustomProviderSummary,
   ProviderRuntimeStatus,
-} from "@openbot/contracts/ipc";
-import type { AppTextKey, AppTranslate } from "@openbot/i18n";
-import { Button, Field, Input, Textarea, toast } from "@openbot/ui";
-import { avatarImageDataUrl, normalizeAvatarFile } from "@openbot/ui/avatar-image";
+} from "@dani-dex/contracts/ipc";
+import type { AppTextKey, AppTranslate } from "@dani-dex/i18n";
+import { Button, Field, Input, Textarea, toast } from "@dani-dex/ui";
+import { avatarImageDataUrl, normalizeAvatarFile } from "@dani-dex/ui/avatar-image";
 import { createSignal, For, onSettled, Show } from "solid-js";
 import { AVATAR_COLOR_CHOICES, avatarHeadColor, isAvatarColorChoice } from "../../bloub-avatar";
 import { ProviderModelPicker } from "../../components/ProviderModelPicker";

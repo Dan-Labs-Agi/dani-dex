@@ -1,5 +1,5 @@
-import type { TeamPresenceMember } from "@openbot/contracts/ipc";
-import { Button, LabelTooltipTrigger } from "@openbot/ui";
+import type { TeamPresenceMember } from "@dani-dex/contracts/ipc";
+import { Button, LabelTooltipTrigger } from "@dani-dex/ui";
 import { createMemo, createSignal, For, onSettled, Show } from "solid-js";
 import { avatarHeadColor } from "../../bloub-avatar";
 import { useText } from "../../text";
@@ -147,7 +147,7 @@ export function BuilderCursor(props: {
       color={props.spot.color}
       at={props.spot.at}
       glide={props.glide}
-      ease="var(--openbot-ease-in-out)"
+      ease="var(--dani-ease-in-out)"
       leaving={props.spot.leaving}
       room={props.room}
     />

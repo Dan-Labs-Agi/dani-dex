@@ -1,8 +1,8 @@
 import { env, waitUntil } from "cloudflare:workers";
-import { CREDIT_MEDIA_HOST_HEADER, CREDIT_MEDIA_HOST_TOKEN_HEADER } from "@openbot/contracts/credit-media";
-import { FEEDBACK_REPOSITORY } from "@openbot/contracts/feedback";
-import { HOSTING_DEVELOPER_KEY_HEADER } from "@openbot/contracts/hosted-servers";
-import { isDynamicRecord, isString } from "@openbot/contracts/runtime-values";
+import { CREDIT_MEDIA_HOST_HEADER, CREDIT_MEDIA_HOST_TOKEN_HEADER } from "@dani-dex/contracts/credit-media";
+import { FEEDBACK_REPOSITORY } from "@dani-dex/contracts/feedback";
+import { HOSTING_DEVELOPER_KEY_HEADER } from "@dani-dex/contracts/hosted-servers";
+import { isDynamicRecord, isString } from "@dani-dex/contracts/runtime-values";
 import { Effect } from "effect";
 import { isAccessToken } from "./access-tokens";
 import { type AccountAnalytics, createAccountAnalytics } from "./account-analytics";

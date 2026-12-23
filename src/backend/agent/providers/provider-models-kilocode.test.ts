@@ -1,6 +1,6 @@
 // @vitest-environment node
 
-import { isFreeKilocodeModel } from "@openbot/contracts/agent-providers";
+import { isFreeKilocodeModel } from "@dani-dex/contracts/agent-providers";
 import { describe, expect, it } from "vitest";
 import { BUILT_IN_PROVIDER_DRIVERS } from "../../providers/provider-drivers";
 import { modelsAfterKilocodeDiscoveryFailure, PREFERRED_MODEL_ORDER } from "./provider-models";

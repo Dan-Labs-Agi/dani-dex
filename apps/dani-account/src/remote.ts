@@ -3,9 +3,9 @@
 // Remote pairing + remote desktop control plane for Dani Dex.
 // Implements the contracts the existing client uses (mobile-connect, remote sessions,
 // signal relay). Media and control run peer to peer over WebRTC; this only signals.
-import { type DynamicRecord, isDynamicRecord } from "@openbot/contracts/runtime-values";
-import { SIGNAL_PROTOCOL_VERSION, type SignalServerMessage } from "@openbot/contracts/signal-protocol/messages";
-import { SLACK_ROUTE_AUDIENCE, SLACK_ROUTE_TTL_SECONDS } from "@openbot/contracts/signal-protocol/slack-route";
+import { type DynamicRecord, isDynamicRecord } from "@dani-dex/contracts/runtime-values";
+import { SIGNAL_PROTOCOL_VERSION, type SignalServerMessage } from "@dani-dex/contracts/signal-protocol/messages";
+import { SLACK_ROUTE_AUDIENCE, SLACK_ROUTE_TTL_SECONDS } from "@dani-dex/contracts/signal-protocol/slack-route";
 import { handleSlack, listSlackTeams, type SlackEnv, slackError, slackUnavailable } from "./slack";
 import { SlackRelay } from "./slack-relay";
 import { iceServers as turnIceServers } from "./turn";

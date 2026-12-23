@@ -5,13 +5,13 @@ import {
   type WorkflowFoldersSnapshot,
   type WorkflowGraph,
   workflowFolderActionWorkflowIds,
-} from "@openbot/contracts/ipc";
+} from "@dani-dex/contracts/ipc";
 import {
   WORKFLOW_FOLDERS_CAPABILITY,
   WORKFLOW_FOLDERS_ROUTES,
-} from "@openbot/contracts/team-protocol/workflow-folders-v1";
-import { WORKFLOWS_CAPABILITY } from "@openbot/contracts/team-protocol/workflows-v1";
-import { sourceText } from "@openbot/i18n/source";
+} from "@dani-dex/contracts/team-protocol/workflow-folders-v1";
+import { WORKFLOWS_CAPABILITY } from "@dani-dex/contracts/team-protocol/workflows-v1";
+import { sourceText } from "@dani-dex/i18n/source";
 import { WorkflowFolderChangeRefused } from "../../../backend/stores/workflow-folders-store";
 import type { TeamApiAgents, TeamApiWorkflowFolders, TeamApiWorkflows } from "../dependencies";
 import { HttpError } from "../http-error";

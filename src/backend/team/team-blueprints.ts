@@ -1,4 +1,4 @@
-import { TEAM_BLUEPRINT_SCHEMA_VERSION, type TeamBlueprint } from "@openbot/contracts/team-blueprint";
+import { TEAM_BLUEPRINT_SCHEMA_VERSION, type TeamBlueprint } from "@dani-dex/contracts/team-blueprint";
 import { z } from "zod";
 import brainKeeper from "../../../marketplace/team-blueprints/brain-keeper.json";
 import businessCrew from "../../../marketplace/team-blueprints/business-crew.json";

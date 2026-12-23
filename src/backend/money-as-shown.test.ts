@@ -1,4 +1,4 @@
-import { readMoneyAsShown } from "@openbot/contracts/ipc";
+import { readMoneyAsShown } from "@dani-dex/contracts/ipc";
 import { describe, expect, it } from "vitest";
 
 describe("money as the page showed it", () => {

@@ -1,9 +1,9 @@
-import type { BrowserPreview, BrowserTab } from "@openbot/contracts/ipc";
-import { Button, Maximize2, Monitor, Skeleton, X } from "@openbot/ui";
-import { PanelResizer } from "@openbot/ui/components/PanelResizer";
-import { SETTINGS_PANEL_DEFAULT } from "@openbot/ui/components/SettingsPanel";
-import { useText } from "@openbot/ui/text";
-import { holdFlag } from "@openbot/ui/utils";
+import type { BrowserPreview, BrowserTab } from "@dani-dex/contracts/ipc";
+import { Button, Maximize2, Monitor, Skeleton, X } from "@dani-dex/ui";
+import { PanelResizer } from "@dani-dex/ui/components/PanelResizer";
+import { SETTINGS_PANEL_DEFAULT } from "@dani-dex/ui/components/SettingsPanel";
+import { useText } from "@dani-dex/ui/text";
+import { holdFlag } from "@dani-dex/ui/utils";
 import type { JSX } from "@solidjs/web";
 import { createEffect, createMemo, createSignal, createStore, For, onSettled, Show, untrack } from "solid-js";
 

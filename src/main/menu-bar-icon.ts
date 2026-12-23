@@ -1,4 +1,4 @@
-import type { Logger } from "@openbot/logging";
+import type { Logger } from "@dani-dex/logging";
 import { app, type NativeImage, nativeImage } from "electron";
 import { resolveMenuBarIconPath } from "./app-icon";
 

@@ -4,8 +4,8 @@ import type {
   ChannelRoutineRunStatus,
   CreateChannelRoutineInput,
   UpdateChannelRoutineInput,
-} from "@openbot/contracts/ipc";
-import type { OpenBotDatabase } from "../openbot-database";
+} from "@dani-dex/contracts/ipc";
+import type { DaniDexDatabase } from "../dani-dex-database";
 import {
   type DueRoutine,
   type ImportedRoutineRun,
@@ -26,7 +26,7 @@ export interface DueChannelRoutine {
 }
 
 export class ChannelRoutineStore extends RoutineStore {
-  constructor(database: OpenBotDatabase) {
+  constructor(database: DaniDexDatabase) {
     super(database, ROUTINE_TABLES.channel);
   }
 

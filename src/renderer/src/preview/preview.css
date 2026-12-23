@@ -1,70 +1,70 @@
 @import "../styles.css";
 @source "../";
 
-.openbot-playground-root {
+.dani-dex-playground-root {
   width: 100%;
   height: 100%;
   overflow: hidden;
-  background: var(--openbot-bg-canvas);
+  background: var(--dani-bg-canvas);
 }
 
-.openbot-playground-loading {
+.dani-dex-playground-loading {
   width: 100%;
   height: 100%;
-  background: var(--openbot-bg-canvas);
+  background: var(--dani-bg-canvas);
 }
 
-.openbot-playground-root .unread-messages-banner {
+.dani-dex-playground-root .unread-messages-banner {
   display: none;
 }
 
 @media (max-width: 640px) {
-  .openbot-playground-root .app-frame,
-  .openbot-playground-root .app-frame-with-server-rail {
+  .dani-dex-playground-root .app-frame,
+  .dani-dex-playground-root .app-frame-with-server-rail {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: 68px minmax(0, 1fr);
   }
 
-  .openbot-playground-root .server-rail,
-  .openbot-playground-root .left-panel-resizer,
-  .openbot-playground-root .sidebar-topbar,
-  .openbot-playground-root .sidebar-search-wrap,
-  .openbot-playground-root .sidebar-list-context-trigger,
-  .openbot-playground-root .sidebar-chat-group > header {
+  .dani-dex-playground-root .server-rail,
+  .dani-dex-playground-root .left-panel-resizer,
+  .dani-dex-playground-root .sidebar-topbar,
+  .dani-dex-playground-root .sidebar-search-wrap,
+  .dani-dex-playground-root .sidebar-list-context-trigger,
+  .dani-dex-playground-root .sidebar-chat-group > header {
     display: none;
   }
 
-  .openbot-playground-root .sidebar {
+  .dani-dex-playground-root .sidebar {
     grid-column: 1;
     grid-row: 1;
     flex-direction: row;
     border-inline-end: 0;
-    border-bottom: 1px solid var(--openbot-border);
+    border-bottom: 1px solid var(--dani-border);
   }
 
-  .openbot-playground-root .agent-list,
-  .openbot-playground-root .sidebar-compact .agent-list {
+  .dani-dex-playground-root .agent-list,
+  .dani-dex-playground-root .sidebar-compact .agent-list {
     display: flex;
     overflow-x: auto;
     overflow-y: hidden;
     align-items: center;
     justify-content: center;
-    gap: var(--openbot-space-1-5);
-    padding: var(--openbot-space-2) var(--openbot-space-3);
+    gap: var(--dani-space-1-5);
+    padding: var(--dani-space-2) var(--dani-space-3);
   }
 
-  .openbot-playground-root .agent-list-content,
-  .openbot-playground-root .sidebar-chat-group,
-  .openbot-playground-root .sidebar-section-collapse,
-  .openbot-playground-root .sidebar-section-body {
+  .dani-dex-playground-root .agent-list-content,
+  .dani-dex-playground-root .sidebar-chat-group,
+  .dani-dex-playground-root .sidebar-section-collapse,
+  .dani-dex-playground-root .sidebar-section-body {
     display: flex;
     align-items: center;
-    gap: var(--openbot-space-1-5);
+    gap: var(--dani-space-1-5);
     margin: 0;
   }
 
-  .openbot-playground-root .agent-row,
-  .openbot-playground-root .sidebar-compact .agent-row {
+  .dani-dex-playground-root .agent-row,
+  .dani-dex-playground-root .sidebar-compact .agent-row {
     --agent-row-avatar-size: 36px;
     --sidebar-pinned-avatar-size: 36px;
 
@@ -75,17 +75,17 @@
     padding: 6px;
   }
 
-  .openbot-playground-root .sidebar-compact .agent-row-avatar {
+  .dani-dex-playground-root .sidebar-compact .agent-row-avatar {
     transform: none;
   }
 
-  .openbot-playground-root .agent-row-copy {
+  .dani-dex-playground-root .agent-row-copy {
     display: none;
   }
 
-  .openbot-playground-root .app-frame-panes,
-  .openbot-playground-root .conversation-panel,
-  .openbot-playground-root .app-frame-with-server-rail .conversation-panel {
+  .dani-dex-playground-root .app-frame-panes,
+  .dani-dex-playground-root .conversation-panel,
+  .dani-dex-playground-root .app-frame-with-server-rail .conversation-panel {
     grid-column: 1;
     grid-row: 2;
   }

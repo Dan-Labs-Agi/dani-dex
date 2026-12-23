@@ -1,4 +1,4 @@
-import type { ChannelMessage } from "@openbot/contracts/ipc";
+import type { ChannelMessage } from "@dani-dex/contracts/ipc";
 
 interface ChannelPageMerge {
   messages: ChannelMessage[];

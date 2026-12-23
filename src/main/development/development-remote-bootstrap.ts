@@ -13,8 +13,8 @@ import { developmentRemoteConnectionPath } from "./development-runtime-directory
 export type DevelopmentRemoteRole = "host" | "client";
 export type DevelopmentClientTransport = "http" | "webrtc";
 
-const DEVELOPMENT_HOST_EMAIL = "openbot-dev-host@example.com";
-const DEVELOPMENT_CLIENT_EMAIL = "openbot-dev-client@example.com";
+const DEVELOPMENT_HOST_EMAIL = "dani-dex-dev-host@example.com";
+const DEVELOPMENT_CLIENT_EMAIL = "dani-dex-dev-client@example.com";
 
 export function readDevelopmentClientTransport(value: string | undefined): DevelopmentClientTransport {
   return value === "webrtc" ? "webrtc" : "http";

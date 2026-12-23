@@ -12,9 +12,9 @@ import type {
   RemoteDesktopSession,
   RemoteDesktopSetupStatus,
   RemoteDesktopTestStatus,
-} from "@openbot/contracts/ipc";
-import { TEAM_API_ROUTES } from "@openbot/contracts/team-api-routes";
-import { sourceText } from "@openbot/i18n/source";
+} from "@dani-dex/contracts/ipc";
+import { TEAM_API_ROUTES } from "@dani-dex/contracts/team-api-routes";
+import { sourceText } from "@dani-dex/i18n/source";
 import { Context, Deferred, Effect, Exit, Fiber, Layer, Result, Schema, Scope } from "effect";
 import type * as Ws from "ws";
 import { z } from "zod";
@@ -146,7 +146,7 @@ class ScreenDependencies extends Context.Service<
     credentials(): Effect.Effect<{ username: string; password: string }, RemoteWorkflowError>;
     iceServers(): Effect.Effect<RemoteDesktopIceServer[], RemoteWorkflowError>;
   }
->()("openbot/main/ScreenDependencies") {
+>()("dani-dex/main/ScreenDependencies") {
   static layer(options: RemoteScreenGatewayOptions) {
     return Layer.succeed(
       ScreenDependencies,

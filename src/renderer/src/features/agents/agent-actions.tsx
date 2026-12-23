@@ -1,19 +1,22 @@
-import { inferOrganizationFromEmail, onboardingSuggestedName } from "@openbot/contracts/google-profile";
-import type { ClientAgentSummary } from "@openbot/contracts/ipc";
-import { AGENT_WELCOME_CAPABILITY, TEAM_AGENT_CREATE_MODEL_CAPABILITY } from "@openbot/contracts/team-protocol/current";
-import { type TeamTemplate, teamInstallPlan } from "@openbot/contracts/team-templates";
-import { classifyFailure } from "@openbot/telemetry";
-import { toast } from "@openbot/ui";
-import type { AgentProfile } from "@openbot/ui/data";
+import { inferOrganizationFromEmail, onboardingSuggestedName } from "@dani-dex/contracts/google-profile";
+import type { ClientAgentSummary } from "@dani-dex/contracts/ipc";
+import {
+  AGENT_WELCOME_CAPABILITY,
+  TEAM_AGENT_CREATE_MODEL_CAPABILITY,
+} from "@dani-dex/contracts/team-protocol/current";
+import { type TeamTemplate, teamInstallPlan } from "@dani-dex/contracts/team-templates";
+import { classifyFailure } from "@dani-dex/telemetry";
+import { toast } from "@dani-dex/ui";
+import type { AgentProfile } from "@dani-dex/ui/data";
 import {
   AGENT_DELETE_UNDO_MS,
   AgentDeleteUndoToast,
   startUndoCountdown,
   type UndoCountdown,
-} from "@openbot/ui/features/agents/AgentDeleteUndoToast";
-import type { FirstAgentDraft } from "@openbot/ui/features/agents/FirstAgentSetup";
-import { duplicateSection as duplicateSectionWith } from "@openbot/ui/features/sidebar/duplicate-section";
-import { currentText } from "@openbot/ui/text";
+} from "@dani-dex/ui/features/agents/AgentDeleteUndoToast";
+import type { FirstAgentDraft } from "@dani-dex/ui/features/agents/FirstAgentSetup";
+import { duplicateSection as duplicateSectionWith } from "@dani-dex/ui/features/sidebar/duplicate-section";
+import { currentText } from "@dani-dex/ui/text";
 import { createEffect, createSignal, onCleanup, untrack } from "solid-js";
 import { actionToast } from "../../action-toast";
 import { desktopAnalytics } from "../../analytics";

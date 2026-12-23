@@ -1,10 +1,10 @@
-import type { AttachmentSummary, ConversationMessage } from "@openbot/contracts/ipc";
-import { parseRoutineRunConversationEventItemType, routineRunConversationEventItemType } from "@openbot/contracts/ipc";
+import type { AttachmentSummary, ConversationMessage } from "@dani-dex/contracts/ipc";
+import { parseRoutineRunConversationEventItemType, routineRunConversationEventItemType } from "@dani-dex/contracts/ipc";
 import { Effect, Schema } from "effect";
 import type { AgentThreadRecord, AgentThreadStore } from "../agent-threads/agent-thread-store";
 import { copyBranchMessages } from "../agent-threads/agent-thread-store";
+import type { DaniDexDatabase } from "../dani-dex-database";
 import { databaseRows, decodeConversationMessageJson, requiredStringColumn } from "../database/database-rows";
-import type { OpenBotDatabase } from "../openbot-database";
 import type { MailboxStore } from "../stores/mailbox-store";
 
 export const HISTORY_IMPORTED_EVENT = "thread.history-imported";
@@ -42,7 +42,7 @@ export class AgentHistoryTransferFailed extends Schema.TaggedError<AgentHistoryT
 ) {}
 
 export interface AgentHistoryTransferOptions {
-  database: OpenBotDatabase;
+  database: DaniDexDatabase;
   threads: AgentThreadStore;
   mailbox: Pick<
     MailboxStore,

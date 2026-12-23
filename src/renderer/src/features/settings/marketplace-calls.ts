@@ -1,17 +1,17 @@
-import type { ComposioApp, ComposioConnectState } from "@openbot/contracts/composio-apps";
+import type { ComposioApp, ComposioConnectState } from "@dani-dex/contracts/composio-apps";
 import type {
   AddedAgent,
   InstallMarketplaceAgentInput,
   McpAccessSnapshot,
   McpSignInRelayPage,
   SetMcpAccessInput,
-} from "@openbot/contracts/ipc";
-import type { PluginCatalog } from "@openbot/contracts/plugin-catalog";
+} from "@dani-dex/contracts/ipc";
+import type { PluginCatalog } from "@dani-dex/contracts/plugin-catalog";
 import type {
   InstallTeamBlueprintInput,
   InstallTeamBlueprintResult,
   TeamBlueprint,
-} from "@openbot/contracts/team-blueprint";
+} from "@dani-dex/contracts/team-blueprint";
 import { appPort } from "../../app-port";
 import { type AgentSkillCalls, agentSkillCalls, type SkillsPort, skillsPort } from "../../skills-port";
 

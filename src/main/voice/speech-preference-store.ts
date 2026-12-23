@@ -9,9 +9,9 @@ import {
   isVoiceTurnPause,
   isXaiSpeechVoice,
   type SpeechSettings,
-} from "@openbot/contracts/ipc";
-import { isDynamicRecord } from "@openbot/contracts/runtime-values";
-import { normalizeCloudVoice } from "@openbot/contracts/voice-providers";
+} from "@dani-dex/contracts/ipc";
+import { isDynamicRecord } from "@dani-dex/contracts/runtime-values";
+import { normalizeCloudVoice } from "@dani-dex/contracts/voice-providers";
 import { Effect, Result, Semaphore } from "effect";
 import { isMissingFileError } from "../../backend/files/file-errors";
 import { type PreferenceFileFailure, readPreferenceFile, writePreferenceFile } from "../preference-file";

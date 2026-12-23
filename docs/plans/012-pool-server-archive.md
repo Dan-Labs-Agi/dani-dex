@@ -121,7 +121,7 @@ in the GitHub `cloudflare-production` Environment, and the deploy makes them Wor
   prepare, seed, export, reinstall, import, start. 6 of 6 checks pass: same archive sha256, 446 facts
   (file sha256, type, mode, owner, link, crontab) with none missing or added, dani-dex runs after the
   import. Archive 116 MB; export 56 s, upload and import 39 s, reinstall and prepare 202 s. Report:
-  `.openbot-build/pool-archive-e2e.json`.
+  `.dani-build/pool-archive-e2e.json`.
 - **Timing (2026-11-19, `--extra-gb=5`)**: 5.75 GB server, 5.80 GB archive in 56 parts, 9 of 9 checks
   pass (54,094 facts). Export, encrypt and upload 661 s (8.8 MB/s, one part at a time); download and
   decrypt 269 s; import 349 s, of which `tar --extract` is 347 s; reinstall and prepare 312 s. The

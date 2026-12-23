@@ -3,8 +3,8 @@
 // Dani Dex account + sync Worker. One Google account = one user id on mobile and desktop.
 // Secrets and provider tokens are never synced: kinds below are the only accepted ones.
 
-import { extractGoogleLoginProfile, inferOrganizationFromEmail } from "@openbot/contracts/google-profile";
-import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
+import { extractGoogleLoginProfile, inferOrganizationFromEmail } from "@dani-dex/contracts/google-profile";
+import { INPUT_LIMITS } from "@dani-dex/contracts/input-limits";
 import { CHIEF_PNG_BASE64 } from "./brand-asset";
 import { emailStart, emailVerify } from "./emailcode";
 import { type FreePoolEnv, freePoolRoute } from "./free-pool-route";

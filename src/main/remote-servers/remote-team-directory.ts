@@ -1,12 +1,12 @@
-import { createInviteUrl, isValidRemoteApiUrl, selfHostedApiOrigin } from "@openbot/contracts/invite-links";
+import { createInviteUrl, isValidRemoteApiUrl, selfHostedApiOrigin } from "@dani-dex/contracts/invite-links";
 import type {
   InviteSummary,
   TeamInviteSummary,
   TeamMemberSummary,
   UpdateTeamMemberInput,
-} from "@openbot/contracts/ipc";
-import { TEAM_API_ROUTES } from "@openbot/contracts/team-api-routes";
-import { sourceText } from "@openbot/i18n/source";
+} from "@dani-dex/contracts/ipc";
+import { TEAM_API_ROUTES } from "@dani-dex/contracts/team-api-routes";
+import { sourceText } from "@dani-dex/i18n/source";
 import { Effect } from "effect";
 import type { CentralAuthOperationError } from "../account/central-auth-effects";
 import type { RemoteInviteRecord, RemoteMemberRecord } from "../account/central-auth-records";

@@ -1,4 +1,4 @@
-import { customAgentIdOfModel } from "@openbot/contracts/agent-providers";
+import { customAgentIdOfModel } from "@dani-dex/contracts/agent-providers";
 import type {
   AgentSessionSettings,
   AgentSessionSettingsSnapshot,
@@ -6,8 +6,8 @@ import type {
   AgentSummary,
   ResetAgentSessionSettingInput,
   SetAgentSessionSettingInput,
-} from "@openbot/contracts/ipc";
-import { sourceText } from "@openbot/i18n/source";
+} from "@dani-dex/contracts/ipc";
+import { sourceText } from "@dani-dex/i18n/source";
 import { Effect, Fiber, Schema } from "effect";
 import type { AgentClient } from "../../providers/agent-client";
 import type { AgentStore } from "../../stores/agent-store";

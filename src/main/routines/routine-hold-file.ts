@@ -1,5 +1,5 @@
 import { readFileSync, rmSync, writeFileSync } from "node:fs";
-import { isDynamicRecord, isString } from "@openbot/contracts/runtime-values";
+import { isDynamicRecord, isString } from "@dani-dex/contracts/runtime-values";
 import { isMissingFileError } from "../../backend/files/file-errors";
 import type { RoutineHoldWindow } from "../../backend/routines/routine-store";
 

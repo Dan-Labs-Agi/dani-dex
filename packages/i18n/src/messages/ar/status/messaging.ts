@@ -52,7 +52,7 @@ export const messages = {
     "👋 *Dani Dex متصل*\n\nاكتب هنا لتسأل وكلاءك. يجيب WhatsApp Orchestrator، أو يسند العمل إلى الوكيل المناسب.\n\nأرسل *stop* لإيقاف طلب.",
   "status.messaging.whatsappWelcomeDedicated":
     "👋 *Dani Dex متصل*\n\nيستطيع الأشخاص الذين تسمح لهم في Dani Dex الكتابة الآن إلى هذا الرقم. يحصل الشخص الجديد على رمز: وافق عليه في Dani Dex ضمن الطلبات.\n\nأرسل *stop* لإيقاف طلب.",
-  "status.messaging.whatsappOtherOpenBot":
+  "status.messaging.whatsappOtherDaniDex":
     "يوجد Dani Dex آخر مرتبط برقم واتساب هذا، لذلك قد تصلك إجابتان. لإصلاح ذلك، افتح الأجهزة المرتبطة في واتساب على هاتفك وسجّل الخروج من Dani Dex الذي لا تستخدمه.",
   "status.messaging.whatsappPaused":
     "توقّف Dani Dex عن الرد هنا لمدة 10 دقائق: وصلت رسائل كثيرة جدًا في وقت قصير. إذا كان Dani Dex آخر مرتبطًا بهذا الرقم، فافتح الأجهزة المرتبطة في واتساب على هاتفك وسجّل الخروج من Dani Dex الذي لا تستخدمه.",

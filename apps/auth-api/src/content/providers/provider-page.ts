@@ -1,5 +1,5 @@
 import type { LandingIconName } from "../../components/landing/LandingIcon";
-import type { ComparisonQuestion, ComparisonSource, OpenBotPlan } from "../compare/comparison";
+import type { ComparisonQuestion, ComparisonSource, DaniDexPlan } from "../compare/comparison";
 
 export interface ProviderAdd {
   icon: LandingIconName;
@@ -14,7 +14,7 @@ interface ProviderOfficialApp {
 }
 
 export interface ProviderPage {
-  provider: OpenBotPlan["provider"];
+  provider: DaniDexPlan["provider"];
   name: string;
   answer: string;
   connect: string;
@@ -27,19 +27,19 @@ export interface ProviderPage {
   checkedAt: string;
 }
 
-const OPENBOT_PHONE_ADD: ProviderAdd = {
+const DANI_DEX_PHONE_ADD: ProviderAdd = {
   icon: "phone",
   title: "Your agents on your phone",
   text: "The dani-dex apps for iPhone and Android connect to the computer that runs your agents, over an encrypted connection, with no VPN. Remote access needs an dani-dex account.",
 };
 
-export const OPENBOT_ADDS: readonly ProviderAdd[] = [
+export const DANI_DEX_ADDS: readonly ProviderAdd[] = [
   {
     icon: "users",
     title: "A team, not one chat",
     text: "Each agent has its own job and workspace. A lead agent gives parts of a task to other agents in a shared channel, and you step in when a decision needs you.",
   },
-  OPENBOT_PHONE_ADD,
+  DANI_DEX_PHONE_ADD,
   {
     icon: "blocks",
     title: "Change the provider, keep the work",

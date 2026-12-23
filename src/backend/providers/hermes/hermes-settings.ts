@@ -2,8 +2,8 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { isDynamicRecord } from "@openbot/contracts/runtime-values";
-import { createOpenBotLogger } from "@openbot/logging";
+import { isDynamicRecord } from "@dani-dex/contracts/runtime-values";
+import { createDaniDexLogger } from "@dani-dex/logging";
 import { isMap, isSeq, parseDocument, parse as parseYaml, stringify as stringifyYaml } from "yaml";
 import { TOOL_GATE_CONFIG_FILE } from "../../agent/goals/tool-gate";
 import { HERMES_SHARED_ROOT_ENV, hermesHome, hermesSharedRoot } from "../../process/process-confinement";
@@ -11,7 +11,7 @@ import { homeSkillRoot } from "../../skills/home-skills";
 import { syncSharedHermesAuth } from "./hermes-auth-sync";
 import { ensureModelDefault } from "./hermes-model-default";
 
-const logger = createOpenBotLogger("provider-runtime");
+const logger = createDaniDexLogger("provider-runtime");
 
 export interface HermesAgentSettings {
   readonly coding_context?: "auto" | "focus" | "on" | "off";

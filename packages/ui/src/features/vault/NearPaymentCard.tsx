@@ -1,6 +1,6 @@
-import { NEAR_RULE_DAILY_USD, type NearPendingPayment, type NearWalletStatus } from "@openbot/contracts/ipc";
-import { classifyFailure } from "@openbot/telemetry";
-import { Button, toast } from "@openbot/ui";
+import { NEAR_RULE_DAILY_USD, type NearPendingPayment, type NearWalletStatus } from "@dani-dex/contracts/ipc";
+import { classifyFailure } from "@dani-dex/telemetry";
+import { Button, toast } from "@dani-dex/ui";
 import { createSignal, Show } from "solid-js";
 import { useText } from "../../text";
 import { UiBlockCard } from "../conversation/ui-blocks/UiBlockCard";

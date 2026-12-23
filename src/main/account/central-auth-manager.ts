@@ -2,10 +2,10 @@ import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { EventEmitter } from "node:events";
 import { chmod, mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
-import { companySignInErrorKey } from "@openbot/contracts/company-sign-in";
-import { CREDIT_MEDIA_HOST_HEADER, CREDIT_MEDIA_HOST_TOKEN_HEADER } from "@openbot/contracts/credit-media";
-import type { HostKeyHandover } from "@openbot/contracts/host-key-handover";
-import { parseHostedServerClaim } from "@openbot/contracts/hosted-servers";
+import { companySignInErrorKey } from "@dani-dex/contracts/company-sign-in";
+import { CREDIT_MEDIA_HOST_HEADER, CREDIT_MEDIA_HOST_TOKEN_HEADER } from "@dani-dex/contracts/credit-media";
+import type { HostKeyHandover } from "@dani-dex/contracts/host-key-handover";
+import { parseHostedServerClaim } from "@dani-dex/contracts/hosted-servers";
 import type {
   AvatarColor,
   AvatarImageInput,
@@ -17,21 +17,21 @@ import type {
   MobileConnectedDevice,
   MobileConnectLink,
   MobileConnectTicket,
-} from "@openbot/contracts/ipc";
+} from "@dani-dex/contracts/ipc";
 import {
   decodeCompanySignInScimToken,
   decodeCompanySignInSettings,
   isSignalHomeId,
   type TestCompanySignInInput,
   type TestCompanySignInResult,
-} from "@openbot/contracts/ipc";
-import { decodeRecord, requiredString } from "@openbot/contracts/ipc-decoding";
-import type { LiveActivityRelayPush } from "@openbot/contracts/live-activity-relay";
+} from "@dani-dex/contracts/ipc";
+import { decodeRecord, requiredString } from "@dani-dex/contracts/ipc-decoding";
+import type { LiveActivityRelayPush } from "@dani-dex/contracts/live-activity-relay";
 import {
   createMobileConnectUrl,
   isMobileConnectHostBinding,
   type MobileConnectHostBinding,
-} from "@openbot/contracts/mobile-connect";
+} from "@dani-dex/contracts/mobile-connect";
 import {
   type AcceptedOwnerTransfer,
   decodeAcceptedOwnerTransfer,
@@ -40,7 +40,7 @@ import {
   decodeOwnerTransfer,
   decodePendingOwnerTransfer,
   type OwnerTransfer,
-} from "@openbot/contracts/owner-transfer";
+} from "@dani-dex/contracts/owner-transfer";
 import {
   decodeIngressTickets,
   decodeRemoteSession,
@@ -49,21 +49,21 @@ import {
   type IngressTickets,
   type RemoteSession,
   type RemoteSessionTicket,
-} from "@openbot/contracts/remote-control-plane";
-import { isDynamicRecord, isNumber, isString } from "@openbot/contracts/runtime-values";
-import { TELEGRAM_LINK_CODE_PATTERN } from "@openbot/contracts/signal-protocol/telegram-route";
+} from "@dani-dex/contracts/remote-control-plane";
+import { isDynamicRecord, isNumber, isString } from "@dani-dex/contracts/runtime-values";
+import { TELEGRAM_LINK_CODE_PATTERN } from "@dani-dex/contracts/signal-protocol/telegram-route";
 import {
   REMOTE_TICKET_AUDIENCE,
   type RemoteMemberRole,
   type RemoteTicketClaims,
-} from "@openbot/contracts/signal-protocol/ticket";
-import { WATCH_TICKET_AUDIENCE, type WatchTicketClaims } from "@openbot/contracts/signal-protocol/watch-relay";
-import type { ServerAppearance } from "@openbot/contracts/team-protocol/host-appearance-v1";
-import { sourceText } from "@openbot/i18n/source";
-import { createOpenBotLogger, toLogValue } from "@openbot/logging";
-import { AccountAccessTokens, isAccountAccessTokenExpired } from "@openbot/team-client/account-access-token";
-import { ListedOwnerTransfers } from "@openbot/team-client/listed-owner-transfers";
-import { referenceFrom, safeReference } from "@openbot/user-errors";
+} from "@dani-dex/contracts/signal-protocol/ticket";
+import { WATCH_TICKET_AUDIENCE, type WatchTicketClaims } from "@dani-dex/contracts/signal-protocol/watch-relay";
+import type { ServerAppearance } from "@dani-dex/contracts/team-protocol/host-appearance-v1";
+import { sourceText } from "@dani-dex/i18n/source";
+import { createDaniDexLogger, toLogValue } from "@dani-dex/logging";
+import { AccountAccessTokens, isAccountAccessTokenExpired } from "@dani-dex/team-client/account-access-token";
+import { ListedOwnerTransfers } from "@dani-dex/team-client/listed-owner-transfers";
+import { referenceFrom, safeReference } from "@dani-dex/user-errors";
 import { Deferred, Duration, Effect, Exit, type Layer, Result, Schema, Semaphore } from "effect";
 import { createLocalJWKSet, type JWTPayload, jwtVerify } from "jose";
 import { z } from "zod";
@@ -132,7 +132,7 @@ interface StoredMobileConnectLink {
 
 const MOBILE_CONNECT_LINK_TOKEN = /^[A-Za-z0-9_-]{32,128}$/u;
 
-const logger = createOpenBotLogger("central-auth");
+const logger = createDaniDexLogger("central-auth");
 
 type StoredSessionStage = "read" | "decrypt" | "decode" | "encrypt" | "write";
 

@@ -1,13 +1,13 @@
 import { createFileRoute } from "@tanstack/solid-router";
 import { TermsPage } from "../components/legal/TermsPage";
-import { OPENBOT_LEGAL_SOCIAL_IMAGE, OPENBOT_X_HANDLE, pageSocialImageMeta } from "../lib/site-metadata";
+import { DANI_DEX_LEGAL_SOCIAL_IMAGE, DANI_DEX_X_HANDLE, pageSocialImageMeta } from "../lib/site-metadata";
 import { TERMS_META, TERMS_ROUTE } from "../lib/terms";
 
 export const Route = createFileRoute("/terms")({
   head: ({ match }) => {
     const url = new URL(TERMS_ROUTE, match.context.siteUrl).toString();
     const { title, description } = TERMS_META;
-    const image = pageSocialImageMeta(OPENBOT_LEGAL_SOCIAL_IMAGE, match.context.siteUrl);
+    const image = pageSocialImageMeta(DANI_DEX_LEGAL_SOCIAL_IMAGE, match.context.siteUrl);
     return {
       meta: [
         { title },
@@ -20,7 +20,7 @@ export const Route = createFileRoute("/terms")({
         { property: "og:description", content: description },
         ...image.openGraph,
         { name: "twitter:card", content: "summary_large_image" },
-        { name: "twitter:site", content: OPENBOT_X_HANDLE },
+        { name: "twitter:site", content: DANI_DEX_X_HANDLE },
         { name: "twitter:title", content: title },
         { name: "twitter:description", content: description },
         ...image.twitter,

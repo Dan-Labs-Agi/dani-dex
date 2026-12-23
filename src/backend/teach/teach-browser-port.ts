@@ -1,4 +1,4 @@
-import type { BrowserTarget } from "@openbot/contracts/ipc";
+import type { BrowserTarget } from "@dani-dex/contracts/ipc";
 import type { BrowserCdpEngine } from "../browser/browser-cdp";
 import { runCauseEffect } from "../effect-boundary";
 import type { BrowserReplayPort } from "./teach-browser-executor";

@@ -1,4 +1,4 @@
-import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
+import { INPUT_LIMITS } from "@dani-dex/contracts/input-limits";
 import type {
   CreateLocalSkillInput,
   InstalledSkill,
@@ -10,9 +10,9 @@ import type {
   TeachSkillDraft,
   TeachTraceSummary,
   UninstallSkillInput,
-} from "@openbot/contracts/ipc";
-import { GITHUB_SKILL_ID_MAX_LENGTH } from "@openbot/contracts/ipc";
-import { sourceText } from "@openbot/i18n/source";
+} from "@dani-dex/contracts/ipc";
+import { GITHUB_SKILL_ID_MAX_LENGTH } from "@dani-dex/contracts/ipc";
+import { sourceText } from "@dani-dex/i18n/source";
 import { Effect } from "effect";
 import { z } from "zod";
 import { ToolOperationFailed, toolStep } from "../tools/tool-operation";

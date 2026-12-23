@@ -4,11 +4,11 @@ import { EventEmitter } from "node:events";
 import { access, open, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { dirname, isAbsolute, join, resolve } from "node:path";
-import { agentProviderName, type KeyOnlyProviderId } from "@openbot/contracts/agent-providers";
-import { type DynamicRecord, isBoolean, isString } from "@openbot/contracts/runtime-values";
-import { sourceText } from "@openbot/i18n/source";
-import { createOpenBotLogger, type LogValue, redactSecrets, redactText } from "@openbot/logging";
-import { type CauseCode, classifyFailure, httpStatusCause, structuredCause } from "@openbot/telemetry";
+import { agentProviderName, type KeyOnlyProviderId } from "@dani-dex/contracts/agent-providers";
+import { type DynamicRecord, isBoolean, isString } from "@dani-dex/contracts/runtime-values";
+import { sourceText } from "@dani-dex/i18n/source";
+import { createDaniDexLogger, type LogValue, redactSecrets, redactText } from "@dani-dex/logging";
+import { type CauseCode, classifyFailure, httpStatusCause, structuredCause } from "@dani-dex/telemetry";
 import { Cause, Effect, Exit, Option, Schema, Scope, Semaphore } from "effect";
 import { CONTEXT_COMPACTION_THRESHOLD } from "../../agent/instructions/context-compaction";
 import { withoutTurnContext } from "../../agent/instructions/developer-instructions";
@@ -78,7 +78,7 @@ import { piMessageItems, piPrompt, piShellCommand, piText } from "./pi-messages"
 import { PI_REQUEST_TIMEOUT_MS, PiProcessClosedError, PiRpc } from "./pi-rpc";
 import { piWindowsShellArguments } from "./pi-windows-shell";
 
-const logger = createOpenBotLogger("provider-runtime");
+const logger = createDaniDexLogger("provider-runtime");
 
 const extensionModels = new Set<string>();
 
@@ -1025,7 +1025,7 @@ export class PiAgentClient extends EventEmitter<ClientEvents> implements AgentCl
 
   #notify(method: string, thread: PiThread, params: DynamicRecord): void {
     const safe =
-      method === "openbot/usage" ||
+      method === "dani-dex/usage" ||
       method === "thread/tokenUsage/updated" ||
       method === "turn/started" ||
       method === "turn/completed"
@@ -1178,7 +1178,7 @@ export class PiAgentClient extends EventEmitter<ClientEvents> implements AgentCl
         }));
       }),
       Effect.map(({ tokens, cost }) =>
-        this.#notify("openbot/usage", thread, {
+        this.#notify("dani-dex/usage", thread, {
           usage: {
             inputTokens: tokens.input + tokens.cacheRead + tokens.cacheWrite,
             outputTokens: tokens.output,

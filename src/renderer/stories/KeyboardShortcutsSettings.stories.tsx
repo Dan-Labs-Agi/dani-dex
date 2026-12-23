@@ -1,12 +1,12 @@
-import { Heading } from "@openbot/ui";
-import { KeyboardShortcutsSettings } from "@openbot/ui/features/settings/KeyboardShortcutsSettings";
+import { Heading } from "@dani-dex/ui";
+import { KeyboardShortcutsSettings } from "@dani-dex/ui/features/settings/KeyboardShortcutsSettings";
 import type {
   ShortcutChord,
   ShortcutCommand,
   ShortcutEnvironment,
   ShortcutOverrides,
-} from "@openbot/ui/features/settings/keyboard-shortcuts";
-import { withShortcut } from "@openbot/ui/features/settings/keyboard-shortcuts";
+} from "@dani-dex/ui/features/settings/keyboard-shortcuts";
+import { withShortcut } from "@dani-dex/ui/features/settings/keyboard-shortcuts";
 import { createSignal } from "solid-js";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 

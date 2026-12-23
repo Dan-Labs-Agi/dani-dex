@@ -1,5 +1,5 @@
 import { join } from "node:path";
-import { sourceText } from "@openbot/i18n/source";
+import { sourceText } from "@dani-dex/i18n/source";
 import { app, net } from "electron";
 import type { CompanySignInBrowser } from "../company-sign-in-browser";
 import {

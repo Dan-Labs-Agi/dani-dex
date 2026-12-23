@@ -3,7 +3,7 @@ import { spawnSync } from "node:child_process";
 import { chmod, mkdir, mkdtemp, readdir, readFile, readlink, rm, stat, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { type AgentSummary, DEFAULT_AGENT_DEFAULTS } from "@openbot/contracts/ipc";
+import { type AgentSummary, DEFAULT_AGENT_DEFAULTS } from "@dani-dex/contracts/ipc";
 import { displayMessageReferences } from "../../../src/backend/agent/delivery/delivery-content";
 import { developerInstructions } from "../../../src/backend/agent/instructions/developer-instructions";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
@@ -12,11 +12,11 @@ import { listHomeSkills } from "../../../src/backend/skills/home-skills";
 import { listHomeFolderSkills } from "../../../src/main/skills/skill-folder-discovery";
 
 const SIGN_IN_TOKEN = "e2e-sign-in-token";
-const OUT = resolve(import.meta.dirname, "../../../.openbot-build/home-agent-skills-e2e");
+const OUT = resolve(import.meta.dirname, "../../../.dani-build/home-agent-skills-e2e");
 const ROOT_VARIABLE = "OPENBOT_HOME_SKILLS_E2E_ROOT";
 
 if (!process.env[ROOT_VARIABLE]) {
-  const root = await mkdtemp(join(tmpdir(), "openbot-home-skills-e2e-"));
+  const root = await mkdtemp(join(tmpdir(), "dani-dex-home-skills-e2e-"));
   const child = spawnSync(process.execPath, [import.meta.filename], {
     stdio: "inherit",
     env: { ...process.env, HOME: join(root, "home"), OPENBOT_REAL_HOME: process.env.HOME ?? "", [ROOT_VARIABLE]: root },

@@ -1,5 +1,5 @@
-import { type MobilePlatformLogoVariant, PlatformLogo } from "@openbot/brand";
-import { Button, IconButton, X } from "@openbot/ui";
+import { type MobilePlatformLogoVariant, PlatformLogo } from "@dani-dex/brand";
+import { Button, IconButton, X } from "@dani-dex/ui";
 import { createSignal, For, onSettled } from "solid-js";
 import type { AgentProfile } from "../../data";
 import { useText } from "../../text";

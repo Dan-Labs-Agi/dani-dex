@@ -3,7 +3,7 @@ import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import type { McpServerConfig } from "@openbot/contracts/ipc";
+import type { McpServerConfig } from "@dani-dex/contracts/ipc";
 import { visibleDynamicTools } from "../../../src/backend/agent/tools/tool-catalog";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
 import { resolvePiCli } from "../../../src/backend/process/cli";
@@ -12,7 +12,7 @@ import type { CustomProviderConfig } from "../../../src/backend/providers/openco
 import { requireProviderDriver } from "../../../src/backend/providers/provider-drivers";
 import { runTurn, stopClients } from "../../provider-fakes/host";
 
-const OUT = resolve(import.meta.dirname, "../../../.openbot-build/pi-mcp-deferred-e2e");
+const OUT = resolve(import.meta.dirname, "../../../.dani-build/pi-mcp-deferred-e2e");
 const NL = String.fromCharCode(10);
 const TOOL = "ping_fixture";
 
@@ -47,7 +47,7 @@ interface Report {
 }
 
 const report: Report = { passed: false, requests: [] };
-const root = await mkdtemp(join(tmpdir(), "openbot-pi-deferred-e2e-"));
+const root = await mkdtemp(join(tmpdir(), "dani-dex-pi-deferred-e2e-"));
 const clients: AgentClient[] = [];
 const systems: string[] = [];
 
@@ -185,11 +185,11 @@ try {
   assert.ok(first.includes("tool_search"), `The first request has no tool_search: ${first.join(", ")}`);
   assert.ok(bridge(first).length > 0, `The first request declares no dani-dex tool: ${first.join(", ")}`);
   assert.equal(external(second).length, 1, `tool_search did not load the user's tool: ${second.join(", ")}`);
-  const openbotSearch = bridge(first).find((name) => name.endsWith("__tool_search"));
-  assert.ok(openbotSearch, `The first request has no dani-dex tool_search: ${first.join(", ")}`);
+  const daniDexSearch = bridge(first).find((name) => name.endsWith("__tool_search"));
+  assert.ok(daniDexSearch, `The first request has no dani-dex tool_search: ${first.join(", ")}`);
   assert.ok(
-    report.toolResults?.includes(`find them with ${openbotSearch},`),
-    `Pi's tool_search result does not name ${openbotSearch}: ${report.toolResults}`,
+    report.toolResults?.includes(`find them with ${daniDexSearch},`),
+    `Pi's tool_search result does not name ${daniDexSearch}: ${report.toolResults}`,
   );
   report.servers = systems[0]?.match(/<mcp_servers>[\s\S]*?<\/mcp_servers>/u)?.[0] ?? "";
   assert.match(report.servers, /\(tool_search\): fixture$/mu, "The system prompt does not name the server.");

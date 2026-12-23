@@ -1,7 +1,7 @@
 import { mkdirSync, mkdtempSync, realpathSync, symlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { AGENT_MODES, type AgentMode } from "@openbot/contracts/ipc";
+import { AGENT_MODES, type AgentMode } from "@dani-dex/contracts/ipc";
 import { describe, expect, it } from "vitest";
 import { asksFirst, decideTool, gatedTool, SIGN_IN_MESSAGE } from "./tool-gate";
 
@@ -24,10 +24,10 @@ describe("tool gate", () => {
     ["terminal", { command: "git status" }],
     [execute, slugs("GMAIL_FETCH_EMAILS", "GITHUB_LIST_REPOSITORY_ISSUES")],
     ["mcp__composio__COMPOSIO_SEARCH_TOOLS", {}],
-    ["mcp__openbot__ask_user", {}],
-    ["mcp__openbot__ask_ui", {}],
-    ["tool_call", { name: "mcp__openbot__ask_ui", arguments: {} }],
-    ["tool_call", { calls: [{ name: "mcp__editor_openbot_1a2b3c4d__ask_ui", arguments: {} }] }],
+    ["mcp__dani__ask_user", {}],
+    ["mcp__dani__ask_ui", {}],
+    ["tool_call", { name: "mcp__dani__ask_ui", arguments: {} }],
+    ["tool_call", { calls: [{ name: "mcp__editor_dani_1a2b3c4d__ask_ui", arguments: {} }] }],
   ])("lets every mode read with %s", (name, input) => {
     for (const mode of ["plan", "ask", "auto", "bypass"] as const) expect(decide(mode, name, input)).toBe("allow");
   });
@@ -47,7 +47,7 @@ describe("tool gate", () => {
     ["tool_call", { calls: [{ name: execute, arguments: slugs("SLACK_SEND_MESSAGE") }] }],
     ["tool_call", { calls: JSON.stringify([{ name: "read_file" }, { name: "write_file", arguments: "{}" }]) }],
     ["tool_call", { calls: "broken" }],
-    ["mcp__openbot__create_agent", {}],
+    ["mcp__dani__create_agent", {}],
     ["some_new_tool", {}],
   ])("blocks a change in plan mode with %s", (name, input) => {
     expect(decide("plan", name, input)).toBe("deny");

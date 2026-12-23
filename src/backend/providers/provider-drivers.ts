@@ -12,9 +12,9 @@ import {
   type PromptCacheTtl,
   type ProviderEnvironmentProvider,
   type ProviderModelSource,
-} from "@openbot/contracts/ipc";
-import { sourceText } from "@openbot/i18n/source";
-import { createOpenBotLogger } from "@openbot/logging";
+} from "@dani-dex/contracts/ipc";
+import { sourceText } from "@dani-dex/i18n/source";
+import { createDaniDexLogger } from "@dani-dex/logging";
 import { Effect } from "effect";
 import type { ToolGate } from "../agent/goals/tool-gate";
 import type { ImageFitter } from "../agent/media/image-reader";
@@ -167,7 +167,7 @@ interface ProviderCliCommand {
   readonly timeoutMs: number;
   readonly closeInput?: true;
   readonly acpLogout?: true | AcpExtensionMethod;
-  readonly pageByOpenBotOn?: readonly NodeJS.Platform[];
+  readonly pageByDaniDexOn?: readonly NodeJS.Platform[];
   readonly failureText?: (output: string) => string | null;
 }
 
@@ -239,7 +239,7 @@ const CLAUDE_SIGN_IN: ProviderCliCommand = {
   argv: ["auth", "login", "--claudeai"],
   env: CLAUDE_COMMAND_ENV,
   timeoutMs: CLI_LOGIN_TIMEOUT_MS,
-  pageByOpenBotOn: ["win32", "darwin"],
+  pageByDaniDexOn: ["win32", "darwin"],
   failureText: claudeSignInFailure,
 };
 
@@ -754,7 +754,7 @@ function piProfileClient(
   });
 }
 
-const logger = createOpenBotLogger("provider-runtime");
+const logger = createDaniDexLogger("provider-runtime");
 
 const daniModelResolutions = new Map<string, ResolvedModelRoute>();
 
@@ -921,7 +921,7 @@ export const BUILT_IN_PROVIDER_DRIVERS: readonly BuiltInProviderDriver[] = [
     catalog: { paged: true, modelFields: serviceTierFields, source: readCodexModelSource, relistWhileRunning: true },
     resolveCli: resolveCodexCli,
     createClient: (cli, requestTimeoutMs, context) => {
-      const { SSL_CERT_FILE: _openBotRoots, ...serverEnvironment } = context.serverEnvironment ?? {};
+      const { SSL_CERT_FILE: _daniDexRoots, ...serverEnvironment } = context.serverEnvironment ?? {};
       const variables = context.providerEnvironment?.("codex") ?? {};
       const overrides = codexVariableOverrides(variables);
       return new CodexAppServerClient(

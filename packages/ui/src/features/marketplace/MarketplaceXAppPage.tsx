@@ -1,6 +1,6 @@
-import { X_AGENT_LISTING_ID } from "@openbot/contracts/browser-extension-x";
-import type { MarketplaceAgentDetail } from "@openbot/contracts/ipc";
-import type { AppTextKey } from "@openbot/i18n";
+import { X_AGENT_LISTING_ID } from "@dani-dex/contracts/browser-extension-x";
+import type { MarketplaceAgentDetail } from "@dani-dex/contracts/ipc";
+import type { AppTextKey } from "@dani-dex/i18n";
 import {
   Alert,
   AlertContent,
@@ -22,8 +22,8 @@ import {
   SettingsSection,
   Spinner,
   Text,
-} from "@openbot/ui";
-import { useText } from "@openbot/ui/text";
+} from "@dani-dex/ui";
+import { useText } from "@dani-dex/ui/text";
 import type { JSX } from "@solidjs/web";
 import { createSignal, For, Match, onSettled, Show, Switch, untrack } from "solid-js";
 import { AgentAvatar } from "../agents/AgentAvatar";

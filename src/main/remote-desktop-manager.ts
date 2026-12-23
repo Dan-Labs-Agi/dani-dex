@@ -4,7 +4,7 @@ import {
   type RemoteDesktopConnectInput,
   type RemoteDesktopConnectResult,
   type RemoteDesktopSession,
-} from "@openbot/contracts/ipc";
+} from "@dani-dex/contracts/ipc";
 import { Effect, Result } from "effect";
 import { RemoteRequestError } from "./remote-servers/remote-server-errors";
 import type { RemoteWorkflowError } from "./remote-service-effects";

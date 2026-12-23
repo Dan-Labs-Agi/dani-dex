@@ -1,10 +1,10 @@
-import { isDynamicRecord, isNumber } from "@openbot/contracts/runtime-values";
-import { createOpenBotLogger } from "@openbot/logging";
+import { isDynamicRecord, isNumber } from "@dani-dex/contracts/runtime-values";
+import { createDaniDexLogger } from "@dani-dex/logging";
 import { PreferenceStore } from "../preference-file";
 import type { SecretCipher } from "../providers/provider-credential-store";
 import { loadStoredP256Key, type StoredP256Key } from "../stored-p256-key";
 
-const logger = createOpenBotLogger("watch-relay-key");
+const logger = createDaniDexLogger("watch-relay-key");
 
 export type WatchRelayKey = StoredP256Key;
 

@@ -1,9 +1,9 @@
 import { constants } from "node:fs";
 import { lstat, open, realpath } from "node:fs/promises";
 import { basename, isAbsolute } from "node:path";
-import { sortConversationMessages } from "@openbot/contracts/conversation-order";
-import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
-import type { AgentEvent, AttachmentSummary, ConversationSnapshot } from "@openbot/contracts/ipc";
+import { sortConversationMessages } from "@dani-dex/contracts/conversation-order";
+import { INPUT_LIMITS } from "@dani-dex/contracts/input-limits";
+import type { AgentEvent, AttachmentSummary, ConversationSnapshot } from "@dani-dex/contracts/ipc";
 import { Deferred, Effect, Result } from "effect";
 import {
   type AttachmentOperationError,
@@ -21,7 +21,7 @@ import {
 import type { GeneratedAttachmentSource, MailboxStore } from "../../stores/mailbox-store";
 import type { ConversationRuntime } from "../conversation/conversation-runtime";
 import { effectiveAgentFolders } from "../instructions/workspace-sandbox";
-import { type OpenBotToolResponse, openBotToolResult } from "../routines/routine-tools";
+import { type DaniDexToolResponse, daniDexToolResult } from "../routines/routine-tools";
 import { type AgentLibraryFolders, placeInLibraryFolder } from "../skills/library-folder-tools";
 
 export interface AttachmentGatewayHooks {
@@ -52,7 +52,7 @@ export class AttachmentGateway {
   readonly #sharedRoot: string;
   readonly #libraryFolders: AgentLibraryFolders | null;
   readonly #hooks: AttachmentGatewayHooks;
-  readonly #inFlight = new Map<string, Deferred.Deferred<OpenBotToolResponse, AttachmentOperationError>>();
+  readonly #inFlight = new Map<string, Deferred.Deferred<DaniDexToolResponse, AttachmentOperationError>>();
 
   constructor(options: AttachmentGatewayOptions) {
     this.#conversation = options.conversation;
@@ -72,7 +72,7 @@ export class AttachmentGateway {
   ) {
     const inFlight = this.#inFlight.get(messageId);
     if (inFlight) return yield* Deferred.await(inFlight);
-    const completion = Deferred.makeUnsafe<OpenBotToolResponse, AttachmentOperationError>();
+    const completion = Deferred.makeUnsafe<DaniDexToolResponse, AttachmentOperationError>();
     this.#inFlight.set(messageId, completion);
     const exit = yield* Effect.exit(this.#attachFilesToResponse(senderAgentId, params, paths, messageId, folder));
     yield* Deferred.done(completion, exit);
@@ -178,7 +178,7 @@ export class AttachmentGateway {
     return { attachments, shown };
   });
 
-  pendingCommands(): Effect.Effect<OpenBotToolResponse, AttachmentOperationError>[] {
+  pendingCommands(): Effect.Effect<DaniDexToolResponse, AttachmentOperationError>[] {
     return [...this.#inFlight.values()].map(Deferred.await);
   }
 
@@ -193,7 +193,7 @@ export class AttachmentGateway {
     paths: string[],
     messageId: string,
     folder: string | undefined,
-  ): Effect.fn.Return<OpenBotToolResponse, AttachmentOperationError> {
+  ): Effect.fn.Return<DaniDexToolResponse, AttachmentOperationError> {
     const publicThreadId = this.#conversation.publicThreadId(senderAgentId, params.threadId);
     const snapshot = this.#conversation.ensureSnapshot(senderAgentId, publicThreadId);
     const existing = snapshot.messages.find((message) => message.id === messageId);
@@ -270,7 +270,7 @@ export class AttachmentGateway {
     attachments: readonly { id: string; name: string }[],
     alreadyShown: readonly { id: string; name: string }[],
     folder: string | undefined,
-  ): Effect.fn.Return<OpenBotToolResponse, AttachmentOperationError> {
+  ): Effect.fn.Return<DaniDexToolResponse, AttachmentOperationError> {
     const placed =
       folder === undefined
         ? null
@@ -281,7 +281,7 @@ export class AttachmentGateway {
             [...attachments, ...alreadyShown].map((attachment) => attachment.id),
           );
     return yield* attachmentCall(() =>
-      openBotToolResult({
+      daniDexToolResult({
         status: "attached",
         ...(messageId === null ? {} : { messageId }),
         attachments: attachments.map((attachment) => ({ id: attachment.id, name: attachment.name })),

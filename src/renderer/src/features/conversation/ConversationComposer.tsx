@@ -1,7 +1,7 @@
-import { parseAutopilotCommand } from "@openbot/contracts/agent-autopilot-command";
-import { isModelFreeGoalCommand } from "@openbot/contracts/agent-goal-command";
-import { type AgentProviderId, agentSteersTurns, isKnownAgentProvider } from "@openbot/contracts/agent-providers";
-import { supportedAttachmentExtensions } from "@openbot/contracts/attachment-files";
+import { parseAutopilotCommand } from "@dani-dex/contracts/agent-autopilot-command";
+import { isModelFreeGoalCommand } from "@dani-dex/contracts/agent-goal-command";
+import { type AgentProviderId, agentSteersTurns, isKnownAgentProvider } from "@dani-dex/contracts/agent-providers";
+import { supportedAttachmentExtensions } from "@dani-dex/contracts/attachment-files";
 import {
   type AccountUsageLimit,
   type AgentWait,
@@ -20,7 +20,7 @@ import {
   routineRunsTurn,
   savedCustomModelId,
   VOICE_MODELS,
-} from "@openbot/contracts/ipc";
+} from "@dani-dex/contracts/ipc";
 import {
   TEAM_ANY_FILE_ATTACHMENTS_CAPABILITY,
   TEAM_EML_ATTACHMENTS_CAPABILITY,
@@ -28,36 +28,36 @@ import {
   TEAM_MP4_ATTACHMENTS_CAPABILITY,
   TEAM_SVG_ATTACHMENTS_CAPABILITY,
   TEAM_ZIP_ATTACHMENTS_CAPABILITY,
-} from "@openbot/contracts/team-protocol/current";
-import { sourceText } from "@openbot/i18n/source";
-import { spentUsageWindow } from "@openbot/team-client/plan-limits";
-import { Button, CopyButton, Input, toast } from "@openbot/ui";
-import { AwaitingReplies } from "@openbot/ui/features/conversation/AwaitingReplies";
-import { ComposerAddMenu } from "@openbot/ui/features/conversation/ComposerAddMenu";
-import { ComposerAttachmentRow } from "@openbot/ui/features/conversation/ComposerAttachmentRow";
-import { ComposerEditor } from "@openbot/ui/features/conversation/ComposerEditor";
-import { ComposerErrorBanner } from "@openbot/ui/features/conversation/ComposerErrorBanner";
-import { ComposerModeMenu } from "@openbot/ui/features/conversation/ComposerModeMenu";
+} from "@dani-dex/contracts/team-protocol/current";
+import { sourceText } from "@dani-dex/i18n/source";
+import { spentUsageWindow } from "@dani-dex/team-client/plan-limits";
+import { Button, CopyButton, Input, toast } from "@dani-dex/ui";
+import { AwaitingReplies } from "@dani-dex/ui/features/conversation/AwaitingReplies";
+import { ComposerAddMenu } from "@dani-dex/ui/features/conversation/ComposerAddMenu";
+import { ComposerAttachmentRow } from "@dani-dex/ui/features/conversation/ComposerAttachmentRow";
+import { ComposerEditor } from "@dani-dex/ui/features/conversation/ComposerEditor";
+import { ComposerErrorBanner } from "@dani-dex/ui/features/conversation/ComposerErrorBanner";
+import { ComposerModeMenu } from "@dani-dex/ui/features/conversation/ComposerModeMenu";
 import {
   ComposerNotice,
   ComposerSignInNotice,
   ComposerUpdateNotice,
   ComposerUsageLimitNotice,
-} from "@openbot/ui/features/conversation/ComposerNotice";
-import { ComposerReplyPreview } from "@openbot/ui/features/conversation/ComposerReplyPreview";
-import { ComposerSendControl, type ComposerSendVoice } from "@openbot/ui/features/conversation/ComposerSendControl";
-import { ComposerStackCard } from "@openbot/ui/features/conversation/ComposerStackCard";
+} from "@dani-dex/ui/features/conversation/ComposerNotice";
+import { ComposerReplyPreview } from "@dani-dex/ui/features/conversation/ComposerReplyPreview";
+import { ComposerSendControl, type ComposerSendVoice } from "@dani-dex/ui/features/conversation/ComposerSendControl";
+import { ComposerStackCard } from "@dani-dex/ui/features/conversation/ComposerStackCard";
 import {
   ComposerCompactionNotice,
   ContextUsageMeter,
   contextUsageView,
-} from "@openbot/ui/features/conversation/ContextUsage";
-import { LOCAL_AGENT_COMMANDS } from "@openbot/ui/features/conversation/composer-picker";
-import { type OpenWaitItem, OpenWaits } from "@openbot/ui/features/conversation/OpenWaits";
-import { SpeakingBar } from "@openbot/ui/features/conversation/SpeakingBar";
-import { ComposerVoiceControls } from "@openbot/ui/features/conversation/VoiceRecordingMorph";
-import { useText } from "@openbot/ui/text";
-import { usesTouchLayout } from "@openbot/ui/utils";
+} from "@dani-dex/ui/features/conversation/ContextUsage";
+import { LOCAL_AGENT_COMMANDS } from "@dani-dex/ui/features/conversation/composer-picker";
+import { type OpenWaitItem, OpenWaits } from "@dani-dex/ui/features/conversation/OpenWaits";
+import { SpeakingBar } from "@dani-dex/ui/features/conversation/SpeakingBar";
+import { ComposerVoiceControls } from "@dani-dex/ui/features/conversation/VoiceRecordingMorph";
+import { useText } from "@dani-dex/ui/text";
+import { usesTouchLayout } from "@dani-dex/ui/utils";
 import { createEffect, createMemo, createSignal, createStore, Loading, lazy, Show, snapshot } from "solid-js";
 import { reportErrorBanner, reportNotification } from "../../error-reports";
 import { usePlatform } from "../../platform";
@@ -952,7 +952,7 @@ export function ConversationComposer() {
               multiple
               hidden
               tabindex={-1}
-              data-openbot-attachment-picker={props.runtime ? undefined : "true"}
+              data-dani-attachment-picker={props.runtime ? undefined : "true"}
               onChange={(event) => {
                 if (props.runtime?.importFiles)
                   void props.runtime.importFiles(Array.from(event.currentTarget.files ?? []));
@@ -1050,7 +1050,7 @@ function openWaitItems(waits: readonly AgentWait[], queue: QueueSnapshot | undef
 }
 
 const QueuePanel = lazy(() =>
-  import("@openbot/ui/features/conversation/QueuePanel").then((module) => ({ default: module.QueuePanel })),
+  import("@dani-dex/ui/features/conversation/QueuePanel").then((module) => ({ default: module.QueuePanel })),
 );
 
 function whisperModelBytes(): number {

@@ -24,8 +24,8 @@ export default defineConfig(({ command }) => {
     resolve: {
       dedupe: ["solid-js", "@solidjs/web", "@solidjs/signals"],
       alias: {
-        "@openbot/renderer-preview": rendererPreviewAlias,
-        "@openbot/renderer-web": rendererWebAlias,
+        "@dani-dex/renderer-preview": rendererPreviewAlias,
+        "@dani-dex/renderer-web": rendererWebAlias,
       },
     },
     optimizeDeps: {
@@ -78,7 +78,7 @@ function readApiPort(value: string | undefined): number {
 
 function developmentLanGuard(): Plugin {
   return {
-    name: "openbot-development-lan-guard",
+    name: "dani-dex-development-lan-guard",
     configureServer(server) {
       server.middlewares.use((request, response, next) => {
         if (developmentNetworkRequestAllowed(request.socket.remoteAddress, request.url ?? "/")) {
@@ -102,7 +102,7 @@ function bloubServerBuild(): Plugin {
   );
   const serverFiles = new Set(serverEntries.values());
   return {
-    name: "openbot-bloub-server-build",
+    name: "dani-dex-bloub-server-build",
     enforce: "pre",
     applyToEnvironment: (environment) => environment.name === "ssr",
     resolveId(source) {

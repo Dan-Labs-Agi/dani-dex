@@ -1,5 +1,5 @@
 import { randomBytes, randomUUID } from "node:crypto";
-import type { WorkflowTriggerInput, WorkflowWebhookSecret } from "@openbot/contracts/ipc";
+import type { WorkflowTriggerInput, WorkflowWebhookSecret } from "@dani-dex/contracts/ipc";
 import type {
   AgentWebhookSecret,
   EventFilter,
@@ -14,17 +14,17 @@ import type {
   SaveEventRoutineInput,
   SetWebhookSecretInput,
   WebhookTestResult,
-} from "@openbot/contracts/ipc-events";
-import { isEventJsonValue } from "@openbot/contracts/ipc-events";
-import { type DynamicRecord, isDynamicRecord, isString } from "@openbot/contracts/runtime-values";
+} from "@dani-dex/contracts/ipc-events";
+import { isEventJsonValue } from "@dani-dex/contracts/ipc-events";
+import { type DynamicRecord, isDynamicRecord, isString } from "@dani-dex/contracts/runtime-values";
 import {
   WEBHOOK_DELIVERY_BODY_BYTES_LIMIT,
   type WebhookDeliveryStatus,
-} from "@openbot/contracts/signal-protocol/messages";
-import { STANDARD_WEBHOOKS_FORMAT, WEBHOOK_ROUTES_LIMIT } from "@openbot/contracts/signal-protocol/webhook-route";
-import { sourceText } from "@openbot/i18n/source";
-import { createOpenBotLogger, registerSecretValue } from "@openbot/logging";
-import { RoutineInputError } from "@openbot/team-client/routine-schedule";
+} from "@dani-dex/contracts/signal-protocol/messages";
+import { STANDARD_WEBHOOKS_FORMAT, WEBHOOK_ROUTES_LIMIT } from "@dani-dex/contracts/signal-protocol/webhook-route";
+import { sourceText } from "@dani-dex/i18n/source";
+import { createDaniDexLogger, registerSecretValue } from "@dani-dex/logging";
+import { RoutineInputError } from "@dani-dex/team-client/routine-schedule";
 import { Effect, Semaphore } from "effect";
 import type { AgentApiKeys } from "../../backend/agent/agent-api-keys";
 import { RoutineOperationFailed } from "../../backend/agent/routines/routine-scheduler";
@@ -53,7 +53,7 @@ import {
 } from "./host-events-api";
 import type { WebhookIngressDelivery } from "./signal-ingress";
 
-const logger = createOpenBotLogger("host-events");
+const logger = createDaniDexLogger("host-events");
 const DEFAULT_ACTIVITY_LIMIT = 50;
 const DEFAULT_RUN_LIMIT = 10;
 const TEST_EVENT_TYPE = "openbot.test";
@@ -452,7 +452,7 @@ export class HostEventsService implements HostEventsApi {
       JSON.stringify({ type: eventType, data: testEventData(routine.trigger.filters) }),
     );
     const timestamp = String(Math.floor(Date.now() / 1000));
-    const deliveryId = `openbot-test-${randomUUID()}`;
+    const deliveryId = `dani-dex-test-${randomUUID()}`;
     const { status, received } = yield* this.#deliver(
       {
         routeId: route.routeId,

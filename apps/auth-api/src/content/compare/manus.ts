@@ -1,5 +1,5 @@
-import { OPENBOT_LINKS } from "../../lib/landing-links";
-import { type Comparison, OPENBOT_TEXT } from "./comparison";
+import { DANI_DEX_LINKS } from "../../lib/landing-links";
+import { type Comparison, DANI_DEX_TEXT } from "./comparison";
 
 const MANUS_HELP = "https://help.manus.im/en/articles";
 
@@ -7,7 +7,7 @@ export const MANUS_COMPARISON: Comparison = {
   rival: { name: "Manus", mark: "manus" },
   answer:
     "Choose dani-dex if you want your agents on your own computer, with the AI plans you already pay for, such as ChatGPT, Claude, Gemini or Grok: the app is free. Choose Manus if you want a general agent that works in its own cloud computer, keeps working with no computer of yours on, and chooses the model for you.",
-  chooseOpenBot: [
+  chooseDaniDex: [
     "You already pay for ChatGPT, Claude, Gemini, Grok, Cursor, Cline or Muse Code, or you run your own model.",
     "Your files and chats must stay on your own computer, not in a cloud in the US or Singapore.",
     "You want a team of coding agents that give work to each other, each with its own job.",
@@ -24,107 +24,107 @@ export const MANUS_COMPARISON: Comparison = {
     {
       icon: "cpu",
       topic: "Models and plans",
-      openbot: OPENBOT_TEXT.models,
+      daniDex: DANI_DEX_TEXT.models,
       rival:
         "Manus chooses the model for each task. You choose Manus 2.0 Lite, Manus 2.0 or Manus 2.0 Max. Manus states no way to use your own AI plan, API key or model.",
-      better: "openbot",
+      better: "daniDex",
     },
     {
       icon: "laptop",
       topic: "Where agents work",
-      openbot: "On the computer that runs dani-dex.",
+      daniDex: "On the computer that runs dani-dex.",
       rival:
         "In a cloud sandbox that Manus runs, by default. With the desktop app, Manus can also run commands in the folders that you allow on your Mac or Windows PC.",
-      better: "openbot",
+      better: "daniDex",
     },
     {
       icon: "cloud",
       topic: "When your computer is off",
-      openbot: OPENBOT_TEXT.offline,
+      daniDex: DANI_DEX_TEXT.offline,
       rival:
         "Cloud tasks keep working after you close the app, and scheduled tasks run while you are offline. Tasks on your own computer need it on.",
     },
     {
       icon: "phone",
       topic: "Remote access",
-      openbot: OPENBOT_TEXT.remote,
+      daniDex: DANI_DEX_TEXT.remote,
       rival:
         "Apps for iPhone and Android and a web app. You can also give tasks in Telegram, WhatsApp Business, LINE, Slack or email. The tasks and their files stay in Manus's cloud.",
     },
     {
       icon: "refresh",
       topic: "Backup models",
-      openbot: OPENBOT_TEXT.backupModels,
+      daniDex: DANI_DEX_TEXT.backupModels,
       rival:
         "Manus chooses the model for each task. With Manus Flex, you can use your own API key. Manus states no move to a backup model.",
-      better: "openbot",
+      better: "daniDex",
     },
     {
       icon: "key",
       topic: "Logins and payments",
-      openbot: OPENBOT_TEXT.logins,
+      daniDex: DANI_DEX_TEXT.logins,
       rival:
         "You sign in to sites yourself in Manus's cloud browser, and Manus keeps the session but not your password. You take over the browser for codes and CAPTCHAs. Manus states no password manager or saved cards.",
-      better: "openbot",
+      better: "daniDex",
     },
     {
       icon: "mic",
       topic: "Voice",
-      openbot: OPENBOT_TEXT.voice,
+      daniDex: DANI_DEX_TEXT.voice,
       rival:
         "You can give a voice command in the phone app, and Manus writes out the voice messages that you send in chat apps. Manus states no reading of replies aloud.",
-      better: "openbot",
+      better: "daniDex",
     },
     {
       icon: "contact",
       topic: "Chat apps",
-      openbot: OPENBOT_TEXT.chatApps,
+      daniDex: DANI_DEX_TEXT.chatApps,
       rival: "Slack, Telegram, LINE and email. Cue, its app for personal agents, also connects to iMessage.",
     },
     {
       icon: "users",
       topic: "Teams",
-      openbot: OPENBOT_TEXT.teams,
+      daniDex: DANI_DEX_TEXT.teams,
       rival:
         "Wide Research runs many agents in parallel on one task. Up to 50 people can work in one task, and the Team plan pools credits across seats.",
     },
     {
       icon: "lock",
       topic: "Your data",
-      openbot:
+      daniDex:
         "Workspaces, chats and files stay in a database on your computer. The provider you choose gets the requests you send. Product analytics, with no chat content, are on by default and linked to your account when you sign in; you can turn them off.",
       rival:
         "Tasks, files and the commands the agent runs are stored in Manus's cloud, in the US and Singapore. Its terms give Manus a permanent license to use your content, in aggregate, to improve the service.",
-      better: "openbot",
+      better: "daniDex",
     },
     {
       icon: "tag",
       topic: "Price and account",
-      openbot:
+      daniDex:
         "Free for noncommercial use; commercial use needs a license. Your agents use the plans you already pay for.",
       rival:
         "Free with 300 credits a day. Pro plans from $20 to $200 a month, and the Team plan from $20 a seat. Needs an account, and is for people aged 18 or more.",
-      better: "openbot",
+      better: "daniDex",
     },
     {
       icon: "globe",
       topic: "Where you can use it",
-      openbot: OPENBOT_TEXT.regions,
+      daniDex: DANI_DEX_TEXT.regions,
       rival:
         "Worldwide, except countries under a US embargo, for people 18 and over. Its data is stored in the US and Singapore. The website is in 17 languages.",
     },
     {
       icon: "devices",
       topic: "Apps",
-      openbot: OPENBOT_TEXT.apps,
+      daniDex: DANI_DEX_TEXT.apps,
       rival: "macOS and Windows, apps for iPhone and Android, and the web. A Linux desktop app: not stated by Manus.",
     },
     {
       icon: "code",
       topic: "Source code",
-      openbot: "On GitHub, under the PolyForm Noncommercial License 1.0.0.",
+      daniDex: "On GitHub, under the PolyForm Noncommercial License 1.0.0.",
       rival: "Closed source. Its terms prohibit reverse engineering.",
-      better: "openbot",
+      better: "daniDex",
     },
   ],
   intro:
@@ -132,37 +132,37 @@ export const MANUS_COMPARISON: Comparison = {
   sections: [
     {
       title: "Models and the plans you pay for",
-      openbot: OPENBOT_TEXT.plansSection,
+      daniDex: DANI_DEX_TEXT.plansSection,
       rival:
         "Manus says it is LLM-agnostic: it chooses the right model for each task, so you do not have to. It does not name the models. You choose only between its own tiers: the free plan gets Manus 2.0 Lite in Agent mode, and paid plans also get Manus 2.0 and Manus 2.0 Max. You pay Manus in credits, and a plan that you already pay for at another AI company does not apply.",
-      better: "openbot",
+      better: "daniDex",
     },
     {
       title: "Where the work happens",
-      openbot: OPENBOT_TEXT.workSection,
+      daniDex: DANI_DEX_TEXT.workSection,
       rival:
         "By default, each Manus task works in a temporary sandbox: a virtual computer with internet access in Manus's cloud. A Cloud Computer that stays on costs $30 or $50 a month more. Cloud tasks and scheduled tasks keep running while you are offline. Since March 2026, the desktop app for macOS and Windows can also let Manus run commands in the folders that you allow on your own computer; those tasks need that computer on.",
-      better: "openbot",
+      better: "daniDex",
     },
     {
       title: "Phones and remote access",
-      openbot: OPENBOT_TEXT.phonesSection,
+      daniDex: DANI_DEX_TEXT.phonesSection,
       rival:
         "Manus has apps for iPhone and Android and a web app. You can also give it tasks in Telegram, WhatsApp Business, LINE or Slack, or by email; one messaging app at a time for each workspace. The work itself happens in Manus's cloud, or on your computer when you use the desktop app.",
     },
     {
       title: "How agents work as a team",
-      openbot: OPENBOT_TEXT.teamSection,
+      daniDex: DANI_DEX_TEXT.teamSection,
       rival:
         "Manus is one agent that can split a large task: Wide Research starts hundreds of independent agents that work in parallel. Paid plans run up to 20 tasks at the same time. Up to 50 people can work in one task, and only the owner of the task pays the credits. The Team plan pools credits and adds single sign-on; the owner of a team can see all the session data of its members.",
     },
     {
       title: "Data and privacy",
-      openbot:
+      daniDex:
         "dani-dex keeps workspaces, conversations, attachments and browser data in a SQLite database on the computer that runs it. dani-dex keeps no other copy. On a hosted dani-dex server, the database is on that server in the EU. An account holds your profile, team memberships, invitations, sign-in sessions, the settings that let devices find each other, and any agent templates that you publish. Product analytics, which never include chat content, are on by default and linked to your account when you sign in; you can turn them off in Settings.",
       rival:
         "Manus stores your data in the US and Singapore. Its privacy policy says that it collects the files of each task, the shell commands the agent runs and their output, and the code. Manus says its model providers do not train on your data. For individual plans, it states no training opt-out, and its terms give Manus a permanent license to use your content, in aggregate, to improve the service. The Team plan says Manus does not train models on your data.",
-      better: "openbot",
+      better: "daniDex",
     },
   ],
   faq: [
@@ -178,7 +178,7 @@ export const MANUS_COMPARISON: Comparison = {
     },
     {
       question: "Can I use my ChatGPT, Claude or Gemini subscription with dani-dex?",
-      answer: OPENBOT_TEXT.plansFaq,
+      answer: DANI_DEX_TEXT.plansFaq,
     },
     {
       question: "Can I use my own AI plan or model with Manus?",
@@ -264,8 +264,8 @@ export const MANUS_COMPARISON: Comparison = {
       label: "Cue messaging apps",
       url: "https://help.manus.im/en/articles/14178640-can-i-connect-multiple-messaging-agents-at-once-in-cue",
     },
-    { label: "dani-dex privacy notes", url: OPENBOT_LINKS.privacy },
-    { label: "dani-dex source code", url: OPENBOT_LINKS.repository },
+    { label: "dani-dex privacy notes", url: DANI_DEX_LINKS.privacy },
+    { label: "dani-dex source code", url: DANI_DEX_LINKS.repository },
   ],
   checkedAt: "2026-10-02",
 };

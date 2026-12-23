@@ -12,10 +12,10 @@ import {
   workflowAssetClipMedia,
   workflowAssetType,
   workflowInputAnswerFields,
-} from "@openbot/contracts/ipc";
-import { ATTACHMENT_PREVIEW_EDGE } from "@openbot/contracts/team-protocol/attachment-preview-v1";
-import type { AppTextKey, AppTranslate } from "@openbot/i18n";
-import { Button, Kbd, LabelTooltip, Repeat, X } from "@openbot/ui";
+} from "@dani-dex/contracts/ipc";
+import { ATTACHMENT_PREVIEW_EDGE } from "@dani-dex/contracts/team-protocol/attachment-preview-v1";
+import type { AppTextKey, AppTranslate } from "@dani-dex/i18n";
+import { Button, Kbd, LabelTooltip, Repeat, X } from "@dani-dex/ui";
 import type { JSX } from "@solidjs/web";
 import {
   createContext,

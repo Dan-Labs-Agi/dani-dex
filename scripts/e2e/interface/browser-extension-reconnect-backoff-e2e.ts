@@ -3,7 +3,7 @@ import { join, resolve } from "node:path";
 import { createReconnectLoop, type ReconnectTimers } from "../../../apps/browser-extension/src/reconnect-loop";
 
 const ROOT = resolve(import.meta.dirname, "../../..");
-const OUT = join(ROOT, ".openbot-build", "browser-extension-reconnect-backoff-e2e");
+const OUT = join(ROOT, ".dani-build", "browser-extension-reconnect-backoff-e2e");
 const FULL_JITTER = 0.99999;
 
 const checks: { name: string; passed: boolean; detail?: unknown }[] = [];

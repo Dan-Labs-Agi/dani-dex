@@ -9,7 +9,7 @@ import { resolveCodexCli } from "../../../src/backend/process/cli";
 import { decodeRecordResponse, getRecord, getString } from "../../../src/backend/protocol";
 import { CodexAppServerClient } from "../../../src/backend/providers/app-server-client";
 
-const OUT = resolve(import.meta.dirname, "../../../.openbot-build/codex-prompt-trim-e2e");
+const OUT = resolve(import.meta.dirname, "../../../.dani-build/codex-prompt-trim-e2e");
 const NL = String.fromCharCode(10);
 const DEADLINE_MS = 60_000;
 
@@ -111,7 +111,7 @@ await rm(OUT, { recursive: true, force: true });
 await mkdir(OUT, { recursive: true });
 const cli = await runCauseEffect(resolveCodexCli());
 const model = await startFakeModel();
-const root = await mkdtemp(join(tmpdir(), "openbot-codex-trim-e2e-"));
+const root = await mkdtemp(join(tmpdir(), "dani-dex-codex-trim-e2e-"));
 const results: Record<string, Recorded | undefined> = {};
 const report: {
   passed: boolean;

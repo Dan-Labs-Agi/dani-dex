@@ -1,7 +1,7 @@
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { redactText } from "@openbot/logging";
+import { redactText } from "@dani-dex/logging";
 import { Effect } from "effect";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { BrowserDiagnostics } from "../../backend/browser/browser-diagnostics";
@@ -36,7 +36,7 @@ const client: OnePasswordClient = {
 let directory: string;
 
 beforeEach(async () => {
-  directory = await mkdtemp(join(tmpdir(), "openbot-onepassword-redaction-"));
+  directory = await mkdtemp(join(tmpdir(), "dani-dex-onepassword-redaction-"));
 });
 
 afterEach(async () => {

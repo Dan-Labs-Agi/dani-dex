@@ -9,10 +9,10 @@ import {
   nextBrowserProfileHue,
   parseBrowserProxyAddress,
   type ServerAuditEntry,
-} from "@openbot/contracts/ipc";
-import type { OwnerTransfer } from "@openbot/contracts/owner-transfer";
-import { sourceText } from "@openbot/i18n/source";
-import { Toaster } from "@openbot/ui";
+} from "@dani-dex/contracts/ipc";
+import type { OwnerTransfer } from "@dani-dex/contracts/owner-transfer";
+import { sourceText } from "@dani-dex/i18n/source";
+import { Toaster } from "@dani-dex/ui";
 import { createSignal, createStore } from "solid-js";
 import { fn } from "storybook/test";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";

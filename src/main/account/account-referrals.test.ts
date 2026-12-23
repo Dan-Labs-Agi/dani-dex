@@ -1,7 +1,7 @@
 // @vitest-environment node
 
 import { DatabaseSync } from "node:sqlite";
-import { parseReferralState, referralCodeFromInput } from "@openbot/contracts/referral";
+import { parseReferralState, referralCodeFromInput } from "@dani-dex/contracts/referral";
 import { describe, expect, it } from "vitest";
 import {
   canRedeem,

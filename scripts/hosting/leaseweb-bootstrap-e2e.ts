@@ -3,11 +3,11 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
-import { createOpenBotLogger } from "@openbot/logging";
+import { createDaniDexLogger } from "@dani-dex/logging";
 
-const logger = createOpenBotLogger("leaseweb-bootstrap-e2e");
+const logger = createDaniDexLogger("leaseweb-bootstrap-e2e");
 const BOOTSTRAP = join(import.meta.dirname, "leaseweb-bootstrap.sh");
-const REPORT_DIRECTORY = join(process.cwd(), ".openbot-build", "leaseweb-bootstrap");
+const REPORT_DIRECTORY = join(process.cwd(), ".dani-build", "leaseweb-bootstrap");
 const SSH_OPTIONS = ["-o", "BatchMode=yes", "-o", "ConnectTimeout=8", "-o", "ServerAliveInterval=15"];
 const STATE_FILE = "/etc/openbot/egress-router";
 const OPERATOR_KEYS = "/etc/ssh/openbot-operator-keys/root";
@@ -39,7 +39,7 @@ mail_rejects() { nft list chain inet openbot_egress output | sed -n 's/.*tcp dpo
 monotonic() { systemctl show "$1" -p "$2" --value; }
 echo "bootId=$(</proc/sys/kernel/random/boot_id)"
 echo "serviceUser=$user"
-echo "openbotPid=$(systemctl show openbot.service -p MainPID --value)"
+echo "daniDexPid=$(systemctl show openbot.service -p MainPID --value)"
 echo "openbot=$(systemctl is-active openbot.service)"
 echo "rules=$(systemctl is-active openbot-egress-firewall.service)"
 echo "updates=$(systemctl is-active unattended-upgrades.service)"
@@ -82,7 +82,7 @@ echo "kernelRunning=$(uname -r)"
 echo "kernelArguments=$(tr ' ' '\\n' </proc/cmdline | grep -v -E '^(BOOT_IMAGE=.*|root=.*)$' | paste -sd' ' -)"
 echo "rulesLoaded=$(monotonic openbot-egress-firewall.service ExecMainExitTimestampMonotonic)"
 echo "networkStarted=$(monotonic systemd-networkd.service ExecMainStartTimestampMonotonic)"
-echo "server=$(runuser -u "$user" -- openbot status 2>/dev/null | sed -n 's/^Server: //p')"
+echo "server=$(runuser -u "$user" -- dani-dex status 2>/dev/null | sed -n 's/^Server: //p')"
 `;
 
 type Facts = Record<string, string>;
@@ -129,7 +129,7 @@ async function main(): Promise<void> {
       if (result.code !== 0) logger.error("The bootstrap failed.", { stderr: result.stderr.slice(-2000) });
     }
     const hardened = await probe(options.host);
-    expect("dani-dex keeps its process through the bootstrap", hardened.openbotPid, start.openbotPid ?? "");
+    expect("dani-dex keeps its process through the bootstrap", hardened.daniDexPid, start.daniDexPid ?? "");
     expectHardened(expect, "bootstrap", hardened, server);
     expect("SSH offers keys only", await offeredLoginMethods(options.host), "publickey");
     expect("an operator key signs in as root", await signIn(`root@${address}`, operator.path), "root");
@@ -322,7 +322,7 @@ async function waitForBoot(host: string, lastBootId: string): Promise<string> {
 
 async function waitForServer(host: string, server: string): Promise<void> {
   const deadline = Date.now() + WAIT_DEADLINE_MS;
-  const command = `runuser -u "$(</opt/dani-dex/hosted/service-user)" -- openbot status 2>/dev/null | sed -n 's/^Server: //p'`;
+  const command = `runuser -u "$(</opt/dani-dex/hosted/service-user)" -- dani-dex status 2>/dev/null | sed -n 's/^Server: //p'`;
   while (Date.now() < deadline) {
     const result = await ssh(host, command);
     if (result.code === 0 && result.stdout.trim() === server) return;

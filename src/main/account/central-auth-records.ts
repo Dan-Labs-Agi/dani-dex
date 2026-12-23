@@ -1,18 +1,18 @@
-import { type CustomServerPlan, optionalCustomServerPayment } from "@openbot/contracts/custom-server-plans";
-import { type HostKeyHandover, optionalHostKeyHandovers } from "@openbot/contracts/host-key-handover";
-import { inviteUseCount, isPermanentInvite } from "@openbot/contracts/invite-links";
+import { type CustomServerPlan, optionalCustomServerPayment } from "@dani-dex/contracts/custom-server-plans";
+import { type HostKeyHandover, optionalHostKeyHandovers } from "@dani-dex/contracts/host-key-handover";
+import { inviteUseCount, isPermanentInvite } from "@dani-dex/contracts/invite-links";
 import {
   type AvatarColor,
   type CentralAuthUser,
   isAvatarColor,
   type MobileConnectedDevice,
-} from "@openbot/contracts/ipc";
-import { decodeRecord, requiredString } from "@openbot/contracts/ipc-decoding";
-import { type DynamicRecord, isBoolean, isNumber, isString } from "@openbot/contracts/runtime-values";
+} from "@dani-dex/contracts/ipc";
+import { decodeRecord, requiredString } from "@dani-dex/contracts/ipc-decoding";
+import { type DynamicRecord, isBoolean, isNumber, isString } from "@dani-dex/contracts/runtime-values";
 import {
   optionalServerAppearanceField,
   type ServerAppearance,
-} from "@openbot/contracts/team-protocol/host-appearance-v1";
+} from "@dani-dex/contracts/team-protocol/host-appearance-v1";
 
 export interface RegisteredRemoteHost {
   hostId: string;

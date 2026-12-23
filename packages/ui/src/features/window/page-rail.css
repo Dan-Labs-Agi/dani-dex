@@ -6,7 +6,7 @@
   flex-direction: column;
   justify-content: space-between;
   align-items: center;
-  padding: calc(var(--left-header-height, 38px) + var(--openbot-space-1)) 0 var(--openbot-space-3);
+  padding: calc(var(--left-header-height, 38px) + var(--dani-space-1)) 0 var(--dani-space-3);
   -webkit-app-region: drag;
 }
 
@@ -24,26 +24,26 @@
 
 .window-rail-logo .app-logo {
   display: block;
-  width: var(--openbot-icon-lg);
-  height: var(--openbot-icon-lg);
+  width: var(--dani-icon-lg);
+  height: var(--dani-icon-lg);
 }
 
 .window-rail-logo-link {
   display: flex;
-  border-radius: var(--openbot-radius-logo);
+  border-radius: var(--dani-radius-logo);
   -webkit-app-region: no-drag;
 }
 
 .window-rail-logo-link:focus-visible {
   outline: 0;
-  box-shadow: var(--openbot-focus-ring);
+  box-shadow: var(--dani-focus-ring);
 }
 
 .window-rail-group {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--openbot-space-1-5);
+  gap: var(--dani-space-1-5);
 
   -webkit-app-region: no-drag;
 }
@@ -53,7 +53,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--openbot-space-1-5);
+  gap: var(--dani-space-1-5);
 }
 
 .window-rail-server-slot {
@@ -65,38 +65,38 @@
 }
 
 .window-rail-server-slot::before {
-  width: var(--openbot-space-6);
+  width: var(--dani-space-6);
   height: 1px;
-  margin-block: var(--openbot-space-0-5);
-  background: var(--openbot-border);
+  margin-block: var(--dani-space-0-5);
+  background: var(--dani-border);
   content: "";
 }
 
 .window-rail-button.window-rail-server > .server-menu-mark {
-  width: var(--openbot-space-6);
-  height: var(--openbot-space-6);
+  width: var(--dani-space-6);
+  height: var(--dani-space-6);
 }
 
 .window-rail-button.window-rail-server > .window-rail-server-sleep {
   position: absolute;
-  inset-block-end: var(--openbot-space-1);
-  inset-inline-end: var(--openbot-space-1);
+  inset-block-end: var(--dani-space-1);
+  inset-inline-end: var(--dani-space-1);
 }
 
 .window-rail-button {
-  --openbot-icon-stroke: var(--openbot-icon-stroke-lg);
+  --dani-icon-stroke: var(--dani-icon-stroke-lg);
 
   position: relative;
   display: flex;
-  width: var(--openbot-control-lg);
-  height: var(--openbot-control-lg);
+  width: var(--dani-control-lg);
+  height: var(--dani-control-lg);
   align-items: center;
   justify-content: center;
   border: 0;
-  border-radius: var(--openbot-radius-lg);
+  border-radius: var(--dani-radius-lg);
   background: transparent;
   padding: 0;
-  color: var(--openbot-text-muted);
+  color: var(--dani-text-muted);
   font: inherit;
   cursor: pointer;
   -webkit-app-region: no-drag;
@@ -104,34 +104,34 @@
 
 @media (hover: hover) and (pointer: fine) {
   .window-rail-button:hover {
-    background: var(--openbot-bg-control-hover);
-    color: var(--openbot-text-primary);
+    background: var(--dani-bg-control-hover);
+    color: var(--dani-text-primary);
   }
 }
 
 .window-rail-button[aria-current="page"],
 .window-rail-button[aria-current="page"]:hover:not(:disabled):not([data-disabled]) {
-  background: var(--openbot-bg-control-active);
-  color: var(--openbot-text-primary);
+  background: var(--dani-bg-control-active);
+  color: var(--dani-text-primary);
 }
 
 .window-rail-button:focus-visible {
   outline: 0;
-  box-shadow: var(--openbot-focus-ring);
+  box-shadow: var(--dani-focus-ring);
 }
 
 .window-rail-button svg {
-  width: var(--openbot-icon-lg);
-  height: var(--openbot-icon-lg);
+  width: var(--dani-icon-lg);
+  height: var(--dani-icon-lg);
 }
 .window-rail-notice {
   position: absolute;
-  top: var(--openbot-space-1-5);
-  inset-inline-end: var(--openbot-space-1-5);
-  width: var(--openbot-space-2);
-  height: var(--openbot-space-2);
-  border-radius: var(--openbot-radius-pill);
-  background: var(--openbot-badge-new);
+  top: var(--dani-space-1-5);
+  inset-inline-end: var(--dani-space-1-5);
+  width: var(--dani-space-2);
+  height: var(--dani-space-2);
+  border-radius: var(--dani-radius-pill);
+  background: var(--dani-badge-new);
 }
 
 .window-rail-usage-card .account-usage-refresh {
@@ -158,10 +158,10 @@
   scrollbar-width: none;
   mask-image: linear-gradient(
     to bottom,
-    var(--openbot-transparent),
-    var(--openbot-text-primary) var(--window-rail-usage-fade-top),
-    var(--openbot-text-primary) calc(100% - var(--window-rail-usage-fade-bottom)),
-    var(--openbot-transparent)
+    var(--dani-transparent),
+    var(--dani-text-primary) var(--window-rail-usage-fade-top),
+    var(--dani-text-primary) calc(100% - var(--window-rail-usage-fade-bottom)),
+    var(--dani-transparent)
   );
 }
 
@@ -170,22 +170,22 @@
 }
 
 .window-rail-usage-card .account-usage-providers.scroll-fade-top {
-  --window-rail-usage-fade-top: calc(var(--openbot-space-1) * 6);
+  --window-rail-usage-fade-top: calc(var(--dani-space-1) * 6);
 }
 
 .window-rail-usage-card .account-usage-providers.scroll-fade-bottom {
-  --window-rail-usage-fade-bottom: calc(var(--openbot-space-1) * 6);
+  --window-rail-usage-fade-bottom: calc(var(--dani-space-1) * 6);
 }
 
 .window-rail-button.window-rail-usage {
-  border-radius: var(--openbot-radius-pill);
+  border-radius: var(--dani-radius-pill);
 }
 
 .window-rail-button .window-rail-usage-logo {
-  width: var(--openbot-icon-xs);
-  height: var(--openbot-icon-xs);
+  width: var(--dani-icon-xs);
+  height: var(--dani-icon-xs);
   overflow: visible;
-  fill: var(--openbot-provider-current);
+  fill: var(--dani-provider-current);
 }
 
 .window-rail-usage-track {
@@ -194,46 +194,46 @@
 }
 
 .window-rail-usage-arc {
-  stroke: var(--openbot-success);
+  stroke: var(--dani-success);
 }
 
 .window-rail-usage-arc[data-usage-tone="warning"] {
-  stroke: var(--openbot-warning);
+  stroke: var(--dani-warning);
 }
 
 .window-rail-usage-arc[data-usage-tone="critical"] {
-  stroke: var(--openbot-danger);
+  stroke: var(--dani-danger);
 }
 
 .window-rail-usage-pace {
-  stroke: var(--openbot-text-primary);
+  stroke: var(--dani-text-primary);
 }
 
 .window-rail-usage-more .window-rail-usage-count {
-  color: var(--openbot-text-secondary);
-  font-size: var(--openbot-text-sm);
-  font-weight: var(--openbot-weight-semibold);
+  color: var(--dani-text-secondary);
+  font-size: var(--dani-text-sm);
+  font-weight: var(--dani-weight-semibold);
   font-variant-numeric: tabular-nums;
 }
 
 .window-rail-button.window-rail-credits {
   height: auto;
   flex-direction: column;
-  gap: var(--openbot-space-1);
-  padding-block: var(--openbot-space-1-5);
+  gap: var(--dani-space-1);
+  padding-block: var(--dani-space-1-5);
 }
 
 .window-rail-button .window-rail-credits-logo {
-  width: var(--openbot-icon-sm);
-  height: var(--openbot-icon-sm);
+  width: var(--dani-icon-sm);
+  height: var(--dani-icon-sm);
   overflow: visible;
-  fill: var(--openbot-provider-current);
+  fill: var(--dani-provider-current);
 }
 
 .window-rail-credits-count {
-  color: var(--openbot-text-secondary);
-  font-size: var(--openbot-text-sm);
-  font-weight: var(--openbot-weight-semibold);
+  color: var(--dani-text-secondary);
+  font-size: var(--dani-text-sm);
+  font-weight: var(--dani-weight-semibold);
   font-variant-numeric: tabular-nums;
   line-height: 1;
 }
@@ -246,8 +246,8 @@
 
 .credit-rail-icon .credit-icon {
   transition:
-    rotate var(--openbot-duration-overlay) var(--openbot-ease-out),
-    scale var(--openbot-duration-overlay) var(--openbot-ease-out);
+    rotate var(--dani-duration-overlay) var(--dani-ease-out),
+    scale var(--dani-duration-overlay) var(--dani-ease-out);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -269,11 +269,11 @@
 }
 
 .window-rail-credits-count[data-usage-tone="warning"] {
-  color: var(--openbot-warning-text);
+  color: var(--dani-warning-text);
 }
 
 .window-rail-credits-count[data-usage-tone="critical"] {
-  color: var(--openbot-danger-text);
+  color: var(--dani-danger-text);
 }
 
 .window-rail-credits-badge {
@@ -286,42 +286,42 @@
   height: 12px;
   padding: 0 2px;
   box-sizing: border-box;
-  border-radius: var(--openbot-radius-pill);
-  background: var(--openbot-bg-control);
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--openbot-text-primary) 10%, transparent);
-  color: var(--openbot-text-primary);
-  font-size: var(--openbot-glyph-sm);
-  font-weight: var(--openbot-weight-medium);
+  border-radius: var(--dani-radius-pill);
+  background: var(--dani-bg-control);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--dani-text-primary) 10%, transparent);
+  color: var(--dani-text-primary);
+  font-size: var(--dani-glyph-sm);
+  font-weight: var(--dani-weight-medium);
   font-variant-numeric: tabular-nums;
   line-height: 1;
 }
 
 .window-rail-button .window-rail-agent-usage-logo {
-  width: var(--openbot-icon-md);
-  height: var(--openbot-icon-md);
+  width: var(--dani-icon-md);
+  height: var(--dani-icon-md);
 }
 
 .window-rail-agent-usage {
   display: grid;
-  padding-inline: var(--openbot-space-1);
-  gap: var(--openbot-space-1);
+  padding-inline: var(--dani-space-1);
+  gap: var(--dani-space-1);
 }
 
 .window-rail-agent-usage-text {
   margin: 0;
-  color: var(--openbot-text-secondary);
-  font-size: var(--openbot-text-sm);
-  line-height: var(--openbot-leading-sm);
+  color: var(--dani-text-secondary);
+  font-size: var(--dani-text-sm);
+  line-height: var(--dani-leading-sm);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 
 .window-rail-more-menu .window-rail-more-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) var(--openbot-control-md);
+  grid-template-columns: minmax(0, 1fr) var(--dani-control-md);
   align-items: center;
   border-radius: var(--ui-menu-item-radius);
-  transition: background-color var(--openbot-duration-hover) var(--openbot-ease-out);
+  transition: background-color var(--dani-duration-hover) var(--dani-ease-out);
 }
 
 .ui-action-menu.window-rail-more-menu .window-rail-more-row:is(:hover, :has([data-highlighted])) {
@@ -353,12 +353,12 @@
 }
 
 .window-rail-more-menu .window-rail-more-row[data-pinned] .window-rail-more-pin > .agent-context-icon {
-  color: var(--openbot-text-primary);
+  color: var(--dani-text-primary);
 }
 
 .ui-action-menu.window-rail-more-menu
   .window-rail-more-row:is(:hover, :has([data-highlighted]))
   > [role="menuitem"]
   > .agent-context-icon {
-  color: var(--openbot-text-primary);
+  color: var(--dani-text-primary);
 }

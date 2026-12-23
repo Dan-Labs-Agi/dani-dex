@@ -13,9 +13,9 @@ import {
   workflowGraphPlaceholders,
   workflowIdFields,
   workflowIdFollowsTrigger,
-} from "@openbot/contracts/ipc";
-import { type DynamicRecord, isDynamicRecord } from "@openbot/contracts/runtime-values";
-import { sourceText } from "@openbot/i18n/source";
+} from "@dani-dex/contracts/ipc";
+import { type DynamicRecord, isDynamicRecord } from "@dani-dex/contracts/runtime-values";
+import { sourceText } from "@dani-dex/i18n/source";
 import { Effect, Result } from "effect";
 import { parseCreateWorkflow } from "../ipc/workflow-inputs";
 import { reason } from "./instance-transfer-preferences";

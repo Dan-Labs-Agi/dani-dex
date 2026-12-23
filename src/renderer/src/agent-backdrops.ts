@@ -1,7 +1,7 @@
-import { chatBackdropPage, chatBackdropRequesters } from "@openbot/contracts/chat-visual";
-import { toast } from "@openbot/ui";
-import { type ChatBackdropChoice, customBackdropChoice } from "@openbot/ui/features/conversation/chat-backdrop";
-import { currentText } from "@openbot/ui/text";
+import { chatBackdropPage, chatBackdropRequesters } from "@dani-dex/contracts/chat-visual";
+import { toast } from "@dani-dex/ui";
+import { type ChatBackdropChoice, customBackdropChoice } from "@dani-dex/ui/features/conversation/chat-backdrop";
+import { currentText } from "@dani-dex/ui/text";
 import { setChatBackdrop, useChatBackdrop } from "./chat-backdrop-preference";
 import { addCustomBackdrop, readCustomBackdrop } from "./custom-backdrops";
 

@@ -4,7 +4,7 @@ import {
   type HostTurnLimits,
   type HostTurnLimitsInput,
   parseHostTurnLimitsInput,
-} from "@openbot/contracts/ipc";
+} from "@dani-dex/contracts/ipc";
 
 export function createMockHostTurnLimits(
   changed: () => void,

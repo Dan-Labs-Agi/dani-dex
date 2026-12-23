@@ -5,41 +5,44 @@ import type {
   ServerCompatibility,
   ServerSummary,
   TeamPresenceSnapshot,
-} from "@openbot/contracts/ipc";
-import { decodeRecord } from "@openbot/contracts/ipc-decoding";
-import { isString } from "@openbot/contracts/runtime-values";
-import { TEAM_API_ROUTES } from "@openbot/contracts/team-api-routes";
-import { addAttachmentDimensions } from "@openbot/contracts/team-protocol/attachment-dimensions-v1";
+} from "@dani-dex/contracts/ipc";
+import { decodeRecord } from "@dani-dex/contracts/ipc-decoding";
+import { isString } from "@dani-dex/contracts/runtime-values";
+import { TEAM_API_ROUTES } from "@dani-dex/contracts/team-api-routes";
+import { addAttachmentDimensions } from "@dani-dex/contracts/team-protocol/attachment-dimensions-v1";
 import {
   supportsTeamCapability,
   type TeamCurrentCapability,
   teamCapabilitiesForProtocol,
-} from "@openbot/contracts/team-protocol/current";
-import type { HostAppearanceEvent } from "@openbot/contracts/team-protocol/host-appearance-v1";
-import type { HostRestartEvent } from "@openbot/contracts/team-protocol/host-update-v1";
-import type { LiveVoiceEvent } from "@openbot/contracts/team-protocol/live-voice-v1";
-import type { MachineAlertEvent } from "@openbot/contracts/team-protocol/machine-resources-v1";
-import { optionalTeamEvent, optionalTeamEventToCurrent } from "@openbot/contracts/team-protocol/optional-events";
+} from "@dani-dex/contracts/team-protocol/current";
+import type { HostAppearanceEvent } from "@dani-dex/contracts/team-protocol/host-appearance-v1";
+import type { HostRestartEvent } from "@dani-dex/contracts/team-protocol/host-update-v1";
+import type { LiveVoiceEvent } from "@dani-dex/contracts/team-protocol/live-voice-v1";
+import type { MachineAlertEvent } from "@dani-dex/contracts/team-protocol/machine-resources-v1";
+import { optionalTeamEvent, optionalTeamEventToCurrent } from "@dani-dex/contracts/team-protocol/optional-events";
 import {
   addPromptQuestionDetails,
   TEAM_PROMPT_DETAIL_CAPABILITY,
-} from "@openbot/contracts/team-protocol/prompt-detail-v1";
-import { addSkillSuggestionNames, SKILL_LEARNING_CAPABILITY } from "@openbot/contracts/team-protocol/skill-learning-v1";
+} from "@dani-dex/contracts/team-protocol/prompt-detail-v1";
+import {
+  addSkillSuggestionNames,
+  SKILL_LEARNING_CAPABILITY,
+} from "@dani-dex/contracts/team-protocol/skill-learning-v1";
 import {
   decodeSyncServerMessage,
   SYNC_CAPABILITY,
   type SyncClientMessage,
   type SyncServerMessage,
-} from "@openbot/contracts/team-protocol/sync-v1";
-import { TEAM_PROTOCOL_V1_WEBSOCKET } from "@openbot/contracts/team-protocol/v1";
+} from "@dani-dex/contracts/team-protocol/sync-v1";
+import { TEAM_PROTOCOL_V1_WEBSOCKET } from "@dani-dex/contracts/team-protocol/v1";
 import {
   encodeTeamProtocolV1CurrentClientEvent,
   type TeamProtocolV1CurrentClientEvent,
-} from "@openbot/contracts/team-protocol/v1-adapter";
-import { decodeTeamProtocolV8BaseCurrentEvent } from "@openbot/contracts/team-protocol/v8-base-adapter";
-import type { WorkflowSpotControl } from "@openbot/contracts/team-protocol/workflow-presence-v1";
-import { sourceText } from "@openbot/i18n/source";
-import { referenceFrom } from "@openbot/user-errors";
+} from "@dani-dex/contracts/team-protocol/v1-adapter";
+import { decodeTeamProtocolV8BaseCurrentEvent } from "@dani-dex/contracts/team-protocol/v8-base-adapter";
+import type { WorkflowSpotControl } from "@dani-dex/contracts/team-protocol/workflow-presence-v1";
+import { sourceText } from "@dani-dex/i18n/source";
+import { referenceFrom } from "@dani-dex/user-errors";
 import { Effect, Exit, Result, Scope } from "effect";
 import { RemoteWorkflowError, remoteDecode } from "../remote-service-effects";
 import { RemoteProtocolError, RemoteRequestError } from "./remote-server-errors";

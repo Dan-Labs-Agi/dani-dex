@@ -1,5 +1,5 @@
-import { ROUTINE_QUIET_ANSWER_ITEM_TYPE } from "@openbot/contracts/ipc";
-import type { AgentMessage } from "@openbot/ui/data";
+import { ROUTINE_QUIET_ANSWER_ITEM_TYPE } from "@dani-dex/contracts/ipc";
+import type { AgentMessage } from "@dani-dex/ui/data";
 
 export interface TimelineRow {
   id: string;

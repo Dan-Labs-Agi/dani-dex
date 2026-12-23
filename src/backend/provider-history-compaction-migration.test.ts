@@ -1,10 +1,10 @@
 // @vitest-environment node
 import { DatabaseSync, type SQLOutputValue } from "node:sqlite";
 import { afterEach, describe, expect, it } from "vitest";
+import { LATEST_SCHEMA_VERSION, migrateDaniDexDatabase, NewerDatabaseError } from "./dani-dex-database-schema";
 import { releasedDatabaseCases } from "./migration-harness";
 import { migration as compactionMigration } from "./migrations/0064-provider-history-compaction";
 import { MIGRATIONS } from "./migrations/registry";
-import { LATEST_SCHEMA_VERSION, migrateOpenBotDatabase, NewerDatabaseError } from "./openbot-database-schema";
 
 const databases: DatabaseSync[] = [];
 afterEach(() => {
@@ -25,13 +25,13 @@ function databaseAt(version: number): DatabaseSync {
 function migrateUpTo(db: DatabaseSync, version: number): void {
   db.exec(`CREATE TEMP TRIGGER stop_at_version BEFORE INSERT ON schema_migrations WHEN new.version > ${version}
     BEGIN SELECT RAISE(ABORT, 'fixture stop'); END;`);
-  expect(() => migrateOpenBotDatabase(db)).toThrow(`migration to version ${version + 1} failed`);
+  expect(() => migrateDaniDexDatabase(db)).toThrow(`migration to version ${version + 1} failed`);
   db.exec("DROP TRIGGER stop_at_version");
 }
 
 function migrateToCompactionMarker(db: DatabaseSync): void {
   if (LATEST_SCHEMA_VERSION > 64) migrateUpTo(db, 64);
-  else migrateOpenBotDatabase(db);
+  else migrateDaniDexDatabase(db);
 }
 
 function seed(db: DatabaseSync, version: number): void {
@@ -105,7 +105,7 @@ describe("provider history compaction marker migration", () => {
     const before = contents(db);
     db.exec(`CREATE TEMP TRIGGER fail_marker BEFORE INSERT ON schema_migrations WHEN new.version=64
       BEGIN SELECT RAISE(ABORT, 'late failure'); END;`);
-    expect(() => migrateOpenBotDatabase(db)).toThrow("migration to version 64 failed");
+    expect(() => migrateDaniDexDatabase(db)).toThrow("migration to version 64 failed");
     expect(contents(db)).toEqual(before);
     expect(markers(db)).toEqual([]);
     expect(db.prepare("PRAGMA foreign_keys").get()).toEqual({ foreign_keys: 1 });
@@ -120,10 +120,10 @@ describe("provider history compaction marker migration", () => {
     seed(db, 63);
     const before = contents(db);
     db.prepare("INSERT INTO schema_migrations VALUES(?, 'now')").run(LATEST_SCHEMA_VERSION + 1);
-    expect(() => migrateOpenBotDatabase(db)).toThrow(NewerDatabaseError);
+    expect(() => migrateDaniDexDatabase(db)).toThrow(NewerDatabaseError);
     db.prepare("DELETE FROM schema_migrations WHERE version = ?").run(LATEST_SCHEMA_VERSION + 1);
     db.exec("DELETE FROM schema_migrations WHERE version=20");
-    expect(() => migrateOpenBotDatabase(db)).toThrow("missing version 20");
+    expect(() => migrateDaniDexDatabase(db)).toThrow("missing version 20");
     expect(contents(db)).toEqual(before);
     expect(markers(db)).toEqual([]);
   });
@@ -139,19 +139,19 @@ describe("provider history compaction marker migration", () => {
 
     const db = databaseAt(63);
     seed(db, 63);
-    migrateOpenBotDatabase(db);
+    migrateDaniDexDatabase(db);
     db.prepare("UPDATE provider_history_staging SET item_json = ?").run(JSON.stringify(`sha256:${"0".repeat(64)}`));
     const after = contents(db);
 
     const olderMigrations = MIGRATIONS.filter((entry) => entry.version <= olderNewest);
-    expect(() => migrateOpenBotDatabase(db, { migrations: olderMigrations })).toThrow(NewerDatabaseError);
+    expect(() => migrateDaniDexDatabase(db, { migrations: olderMigrations })).toThrow(NewerDatabaseError);
     expect(contents(db)).toEqual(after);
   });
 
   it("stamps the marker on a new database", () => {
     const db = new DatabaseSync(":memory:");
     databases.push(db);
-    migrateOpenBotDatabase(db);
+    migrateDaniDexDatabase(db);
     expect(markers(db)).toEqual([{ version: 64 }]);
     expectHealthy(db, LATEST_SCHEMA_VERSION);
   });

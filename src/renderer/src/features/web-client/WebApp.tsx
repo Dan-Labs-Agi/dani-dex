@@ -1,26 +1,29 @@
-import { agentTemplateIdFromWebAppSearch, WEB_APP_AGENT_TEMPLATE_PARAM } from "@openbot/contracts/agent-template-links";
-import { companySignInErrorKey, WEB_APP_COMPANY_SIGN_IN_ERROR_PARAM } from "@openbot/contracts/company-sign-in";
-import { type FirstTouch, readFirstTouch } from "@openbot/contracts/first-touch";
-import { inviteUrlFromWebAppSearch, WEB_APP_INVITE_FIELDS } from "@openbot/contracts/invite-links";
-import { type AppVariant, type CentralAuthState, type CentralAuthUser, isAvatarColor } from "@openbot/contracts/ipc";
+import {
+  agentTemplateIdFromWebAppSearch,
+  WEB_APP_AGENT_TEMPLATE_PARAM,
+} from "@dani-dex/contracts/agent-template-links";
+import { companySignInErrorKey, WEB_APP_COMPANY_SIGN_IN_ERROR_PARAM } from "@dani-dex/contracts/company-sign-in";
+import { type FirstTouch, readFirstTouch } from "@dani-dex/contracts/first-touch";
+import { inviteUrlFromWebAppSearch, WEB_APP_INVITE_FIELDS } from "@dani-dex/contracts/invite-links";
+import { type AppVariant, type CentralAuthState, type CentralAuthUser, isAvatarColor } from "@dani-dex/contracts/ipc";
 import {
   type MarketplaceListingLink,
   marketplaceListingFromWebAppSearch,
   WEB_APP_MARKETPLACE_AGENT_PARAM,
   WEB_APP_MARKETPLACE_SKILL_PARAM,
-} from "@openbot/contracts/marketplace-links";
-import { pluginSlugFromWebAppSearch, WEB_APP_PLUGIN_PARAM } from "@openbot/contracts/plugin-links";
-import { forgetReferralCode, readReferralCode } from "@openbot/contracts/referral";
-import { isBoolean, isDynamicRecord, isString } from "@openbot/contracts/runtime-values";
-import { formatLocale, resolveLocale } from "@openbot/i18n";
-import { sourceText } from "@openbot/i18n/source";
-import { accountBookmarkHeaders, rememberAccountBookmark } from "@openbot/team-client/account-bookmark";
-import { markRemoteSync } from "@openbot/team-client/sync-profile";
-import { classifyFailure } from "@openbot/telemetry";
-import { NotificationObserver, Toaster, toast } from "@openbot/ui";
-import { AccountLogin } from "@openbot/ui/features/account/AccountLogin";
-import { AppLoadingScreen } from "@openbot/ui/features/account/AppLoadingScreen";
-import { currentText } from "@openbot/ui/text";
+} from "@dani-dex/contracts/marketplace-links";
+import { pluginSlugFromWebAppSearch, WEB_APP_PLUGIN_PARAM } from "@dani-dex/contracts/plugin-links";
+import { forgetReferralCode, readReferralCode } from "@dani-dex/contracts/referral";
+import { isBoolean, isDynamicRecord, isString } from "@dani-dex/contracts/runtime-values";
+import { formatLocale, resolveLocale } from "@dani-dex/i18n";
+import { sourceText } from "@dani-dex/i18n/source";
+import { accountBookmarkHeaders, rememberAccountBookmark } from "@dani-dex/team-client/account-bookmark";
+import { markRemoteSync } from "@dani-dex/team-client/sync-profile";
+import { classifyFailure } from "@dani-dex/telemetry";
+import { NotificationObserver, Toaster, toast } from "@dani-dex/ui";
+import { AccountLogin } from "@dani-dex/ui/features/account/AccountLogin";
+import { AppLoadingScreen } from "@dani-dex/ui/features/account/AppLoadingScreen";
+import { currentText } from "@dani-dex/ui/text";
 import { Dynamic } from "@solidjs/web";
 import { createEffect, createSignal, createStore, flush, onSettled, Show } from "solid-js";
 import type { DesktopAnalyticsProperties } from "../../analytics";

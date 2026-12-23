@@ -3,17 +3,17 @@ import { createHmac, randomBytes } from "node:crypto";
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
-import { AGENT_PROVIDERS } from "@openbot/contracts/ipc";
-import { SLACK_BOT_SCOPES } from "@openbot/contracts/slack-app";
+import { AGENT_PROVIDERS } from "@dani-dex/contracts/ipc";
+import { SLACK_BOT_SCOPES } from "@dani-dex/contracts/slack-app";
 import { serve } from "bun";
 import { verifySlackSignature } from "../../cloud/remote/api/src/tokens";
 import { AgentService } from "../../src/backend/agent/agent-service";
 import type { AgentBrowserHost } from "../../src/backend/agent/turns/turn-lifecycle";
+import { DaniDexDatabase } from "../../src/backend/dani-dex-database";
 import { runCauseEffect } from "../../src/backend/effect-boundary";
 import { type MessagingCredentials, MessagingService } from "../../src/backend/messaging/messaging-service";
 import type { MessagingIngress } from "../../src/backend/messaging/messaging-types";
 import { slackDriver } from "../../src/backend/messaging/slack/slack-driver";
-import { OpenBotDatabase } from "../../src/backend/openbot-database";
 import { AgentStore } from "../../src/backend/stores/agent-store";
 import { MailboxStore } from "../../src/backend/stores/mailbox-store";
 import { SidebarLayoutStore } from "../../src/backend/stores/sidebar-layout-store";
@@ -142,7 +142,7 @@ export async function checkSlackConversations(
     },
   });
 
-  const database = new OpenBotDatabase(userData);
+  const database = new DaniDexDatabase(userData);
   const store = new AgentStore(userData, home, database);
   const mailbox = new MailboxStore(userData, store.sharedRoot, store.database);
   const sidebar = new SidebarLayoutStore(join(userData, "sidebar-layout.json"));

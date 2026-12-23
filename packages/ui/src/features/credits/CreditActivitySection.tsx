@@ -1,4 +1,4 @@
-import { type CreditActivityEntry, type CreditsState, creditModelMakerNamed } from "@openbot/contracts/credits";
+import { type CreditActivityEntry, type CreditsState, creditModelMakerNamed } from "@dani-dex/contracts/credits";
 import {
   ArrowDown,
   ArrowUp,
@@ -18,7 +18,7 @@ import {
   SettingsSection,
   SlidingTabs,
   Text,
-} from "@openbot/ui";
+} from "@dani-dex/ui";
 import type { JSX } from "@solidjs/web";
 import { createMemo, createSignal, For, Match, Show, Switch } from "solid-js";
 import { useText } from "../../text";

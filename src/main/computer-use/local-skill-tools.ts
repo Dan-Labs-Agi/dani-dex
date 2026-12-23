@@ -1,7 +1,7 @@
 import { join, posix } from "node:path";
-import { MANAGED_SKILL_FOLDERS } from "@openbot/contracts/agent-providers";
-import type { InstalledSkill, TeachTrace } from "@openbot/contracts/ipc";
-import { registerPublicValues } from "@openbot/logging";
+import { MANAGED_SKILL_FOLDERS } from "@dani-dex/contracts/agent-providers";
+import type { InstalledSkill, TeachTrace } from "@dani-dex/contracts/ipc";
+import { registerPublicValues } from "@dani-dex/logging";
 import { Effect } from "effect";
 import type { LocalSkillTools } from "../../backend/agent/skills/skill-tools";
 import { ToolOperationFailed, toToolOperationFailed } from "../../backend/agent/tools/tool-operation";

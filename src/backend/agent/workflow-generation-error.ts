@@ -1,6 +1,6 @@
-import { isFixedSourceText, sourceText } from "@openbot/i18n/source";
-import { redactText } from "@openbot/logging";
-import { type CauseCode, classifyFailure } from "@openbot/telemetry";
+import { isFixedSourceText, sourceText } from "@dani-dex/i18n/source";
+import { redactText } from "@dani-dex/logging";
+import { type CauseCode, classifyFailure } from "@dani-dex/telemetry";
 import type { AgentProvider } from "../providers/agent-client";
 import { providerLabel } from "./conversation/thread-items";
 import { isSpentBalanceDiagnostic } from "./providers/provider-diagnostics";

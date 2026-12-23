@@ -6,11 +6,11 @@ import {
   relayableSignInLink,
   type SignInRelayStatus,
   type TestMcpServerInput,
-} from "@openbot/contracts/ipc";
-import type { ProviderAccountRelayProvider } from "@openbot/contracts/team-protocol/provider-account-relays";
-import type { ProviderSignInRelayProvider } from "@openbot/contracts/team-protocol/provider-sign-in-relays";
-import { sourceText } from "@openbot/i18n/source";
-import { registerSecretValue } from "@openbot/logging";
+} from "@dani-dex/contracts/ipc";
+import type { ProviderAccountRelayProvider } from "@dani-dex/contracts/team-protocol/provider-account-relays";
+import type { ProviderSignInRelayProvider } from "@dani-dex/contracts/team-protocol/provider-sign-in-relays";
+import { sourceText } from "@dani-dex/i18n/source";
+import { registerSecretValue } from "@dani-dex/logging";
 import { Duration, Effect, Schema } from "effect";
 import { causeHelpers } from "../backend/effect-boundary";
 import type { McpHostSignIns } from "./mcp/mcp-host-sign-ins";

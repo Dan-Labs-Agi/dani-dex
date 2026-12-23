@@ -1,8 +1,8 @@
-import { DEFAULT_PROVIDER_ACCOUNT_ID } from "@openbot/contracts/ipc";
-import { spentUsageWindow, usageTone } from "@openbot/team-client/plan-limits";
-import { sameModelRoute } from "@openbot/ui/components/provider-model-options";
-import { accountUsageProviderRows, formatUsageReset } from "@openbot/ui/features/account/account-usage-view";
-import { useText } from "@openbot/ui/text";
+import { DEFAULT_PROVIDER_ACCOUNT_ID } from "@dani-dex/contracts/ipc";
+import { spentUsageWindow, usageTone } from "@dani-dex/team-client/plan-limits";
+import { sameModelRoute } from "@dani-dex/ui/components/provider-model-options";
+import { accountUsageProviderRows, formatUsageReset } from "@dani-dex/ui/features/account/account-usage-view";
+import { useText } from "@dani-dex/ui/text";
 import { createMemo } from "solid-js";
 import { useTurns } from "../../turns";
 import { useAuth } from "../account/account-context";

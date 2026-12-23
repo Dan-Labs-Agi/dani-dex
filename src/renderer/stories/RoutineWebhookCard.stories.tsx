@@ -1,5 +1,8 @@
-import type { EventFilterDraft } from "@openbot/contracts/event-filter-value";
-import { RoutineWebhookCard, type RoutineWebhookCardProps } from "@openbot/ui/features/conversation/RoutineWebhookCard";
+import type { EventFilterDraft } from "@dani-dex/contracts/event-filter-value";
+import {
+  RoutineWebhookCard,
+  type RoutineWebhookCardProps,
+} from "@dani-dex/ui/features/conversation/RoutineWebhookCard";
 import { createSignal } from "solid-js";
 import { fn } from "storybook/test";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
@@ -39,7 +42,7 @@ function CardStage(props: RoutineWebhookCardProps) {
 const meta = {
   title: "Routines/Webhook card",
   render: (args) => (
-    <main style={{ width: "min(560px, 100vw)", padding: "var(--openbot-space-4)" }}>
+    <main style={{ width: "min(560px, 100vw)", padding: "var(--dani-space-4)" }}>
       <CardStage {...args} />
     </main>
   ),

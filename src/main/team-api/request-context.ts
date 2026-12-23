@@ -1,5 +1,5 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
-import type { AgentAccessLevel, TeamMemberSummary } from "@openbot/contracts/ipc";
+import type { AgentAccessLevel, TeamMemberSummary } from "@dani-dex/contracts/ipc";
 
 export type RouteOutcome = "handled" | "unmatched";
 

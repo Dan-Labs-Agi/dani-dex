@@ -20,22 +20,22 @@ import {
   type SidebarLayoutSnapshot,
   type SidebarPinsSnapshot,
   type WorkflowSummary,
-} from "@openbot/contracts/ipc";
-import { type DynamicRecord, isDynamicRecord } from "@openbot/contracts/runtime-values";
-import { TEAM_API_ROUTES } from "@openbot/contracts/team-api-routes";
-import { AGENT_HIDDEN_CAPABILITY, AGENT_HIDDEN_ROUTES } from "@openbot/contracts/team-protocol/agent-hidden-v1";
+} from "@dani-dex/contracts/ipc";
+import { type DynamicRecord, isDynamicRecord } from "@dani-dex/contracts/runtime-values";
+import { TEAM_API_ROUTES } from "@dani-dex/contracts/team-api-routes";
+import { AGENT_HIDDEN_CAPABILITY, AGENT_HIDDEN_ROUTES } from "@dani-dex/contracts/team-protocol/agent-hidden-v1";
 import {
   AGENT_NOTIFICATION_LEVELS_CAPABILITY,
   AGENT_NOTIFICATION_LEVELS_ROUTES,
-} from "@openbot/contracts/team-protocol/agent-notification-levels-v1";
-import { CHANNEL_ROUTES } from "@openbot/contracts/team-protocol/channels-v1";
-import { CRM_CAPABILITY, CRM_ROUTES } from "@openbot/contracts/team-protocol/crm-v1";
-import { type TeamCurrentCapability, teamCapabilitiesForProtocol } from "@openbot/contracts/team-protocol/current";
+} from "@dani-dex/contracts/team-protocol/agent-notification-levels-v1";
+import { CHANNEL_ROUTES } from "@dani-dex/contracts/team-protocol/channels-v1";
+import { CRM_CAPABILITY, CRM_ROUTES } from "@dani-dex/contracts/team-protocol/crm-v1";
+import { type TeamCurrentCapability, teamCapabilitiesForProtocol } from "@dani-dex/contracts/team-protocol/current";
 import {
   SIDEBAR_FOLDERS_CAPABILITY,
   SIDEBAR_FOLDERS_ROUTES,
-} from "@openbot/contracts/team-protocol/sidebar-folders-v1";
-import { SIDEBAR_PINS_CAPABILITY, SIDEBAR_PINS_ROUTES } from "@openbot/contracts/team-protocol/sidebar-pins-v1";
+} from "@dani-dex/contracts/team-protocol/sidebar-folders-v1";
+import { SIDEBAR_PINS_CAPABILITY, SIDEBAR_PINS_ROUTES } from "@dani-dex/contracts/team-protocol/sidebar-pins-v1";
 import {
   AGENTS_SYNC_COLLECTION,
   CHANNELS_SYNC_COLLECTION,
@@ -52,7 +52,7 @@ import {
   type SyncLogSpec,
   WORKFLOWS_SYNC_COLLECTION,
   wireSyncBody,
-} from "@openbot/contracts/team-protocol/sync-collections";
+} from "@dani-dex/contracts/team-protocol/sync-collections";
 import {
   AGENT_MESSAGES_SYNC_LOG,
   CHANNEL_MESSAGES_SYNC_LOG,
@@ -60,21 +60,26 @@ import {
   type ChannelPageMeta,
   CONVERSATION_PAGE_META_SYNC_COLLECTION,
   type ConversationPageMeta,
-} from "@openbot/contracts/team-protocol/sync-logs";
+} from "@dani-dex/contracts/team-protocol/sync-logs";
 import {
   isSyncName,
   SYNC_CAPABILITY,
   type SyncClientMessage,
   type SyncServerMessage,
   syncName,
-} from "@openbot/contracts/team-protocol/sync-v1";
-import { TEAM_PROTOCOL_V10 } from "@openbot/contracts/team-protocol/v10";
-import { WORKFLOWS_CAPABILITY, WORKFLOWS_ROUTES } from "@openbot/contracts/team-protocol/workflows-v1";
-import { createOpenBotLogger, toLogValue } from "@openbot/logging";
-import { decodeRemoteCrmCustomerPage } from "@openbot/team-client/crm-decoding";
-import { createSyncClient, type SyncClient, type SyncCollection, type SyncLog } from "@openbot/team-client/sync-client";
-import { channelPageFromSync, conversationPageFromSync } from "@openbot/team-client/sync-pages";
-import { decodeRemoteWorkflowList } from "@openbot/team-client/workflow-decoding";
+} from "@dani-dex/contracts/team-protocol/sync-v1";
+import { TEAM_PROTOCOL_V10 } from "@dani-dex/contracts/team-protocol/v10";
+import { WORKFLOWS_CAPABILITY, WORKFLOWS_ROUTES } from "@dani-dex/contracts/team-protocol/workflows-v1";
+import { createDaniDexLogger, toLogValue } from "@dani-dex/logging";
+import { decodeRemoteCrmCustomerPage } from "@dani-dex/team-client/crm-decoding";
+import {
+  createSyncClient,
+  type SyncClient,
+  type SyncCollection,
+  type SyncLog,
+} from "@dani-dex/team-client/sync-client";
+import { channelPageFromSync, conversationPageFromSync } from "@dani-dex/team-client/sync-pages";
+import { decodeRemoteWorkflowList } from "@dani-dex/team-client/workflow-decoding";
 import { Effect } from "effect";
 import { decodeConversationPageFromHost, decodeConversationReadStates } from "../remote-conversation-decoding";
 import {
@@ -89,7 +94,7 @@ import {
 import { decodeRemoteBody } from "./remote-server-http";
 import { addRemotePreviewUrls } from "./remote-server-urls";
 
-const logger = createOpenBotLogger("remote-sync");
+const logger = createDaniDexLogger("remote-sync");
 
 const REMOTE_SYNC_SCOPES_PER_SERVER = 8;
 export const REMOTE_SYNC_CONVERSATION_ROWS = 50;

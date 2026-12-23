@@ -1,4 +1,4 @@
-import type { AgentApproval, AgentMode, ApprovalAutomationPreference } from "@openbot/contracts/ipc";
+import type { AgentApproval, AgentMode, ApprovalAutomationPreference } from "@dani-dex/contracts/ipc";
 import { Effect } from "effect";
 
 export interface ApprovalAutomationPolicy {

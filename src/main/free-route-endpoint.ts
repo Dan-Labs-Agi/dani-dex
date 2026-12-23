@@ -1,4 +1,8 @@
-import type { CustomProviderSummary, SaveCustomProviderInput, UpdateCustomProviderInput } from "@openbot/contracts/ipc";
+import type {
+  CustomProviderSummary,
+  SaveCustomProviderInput,
+  UpdateCustomProviderInput,
+} from "@dani-dex/contracts/ipc";
 import { Effect } from "effect";
 
 const FREE_ROUTE_ENDPOINT_ID = "dani-free";

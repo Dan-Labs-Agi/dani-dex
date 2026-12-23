@@ -13,7 +13,7 @@ import {
 import type { AgentClient } from "../../../src/backend/providers/agent-client";
 import { NO_PROVIDER_CREDENTIALS, requireProviderDriver } from "../../../src/backend/providers/provider-drivers";
 
-const OUT = resolve(import.meta.dirname, "../../../.openbot-build/acp-effort-variants-e2e");
+const OUT = resolve(import.meta.dirname, "../../../.dani-build/acp-effort-variants-e2e");
 
 const FAKE_AGY = `#!/usr/bin/env node
 const fs = require("node:fs");
@@ -164,7 +164,7 @@ interface Report {
   provider?: { models: string[]; discoveryRequests: number };
 }
 
-const root = await mkdtemp(join(tmpdir(), "openbot-acp-effort-variants-e2e-"));
+const root = await mkdtemp(join(tmpdir(), "dani-dex-acp-effort-variants-e2e-"));
 const log = join(root, "agy.jsonl");
 const report: Report = { passed: false };
 const clients: AgentClient[] = [];

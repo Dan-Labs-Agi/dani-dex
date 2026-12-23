@@ -1,12 +1,12 @@
-import { knownImageSize } from "@openbot/contracts/image-size";
+import { knownImageSize } from "@dani-dex/contracts/image-size";
 import {
   type AttachmentSummary,
   type ImageGenerationAspectRatio,
   imageAspectRatioOf,
   imagePixelSize,
-} from "@openbot/contracts/ipc";
-import { ATTACHMENT_PREVIEW_EDGE } from "@openbot/contracts/team-protocol/attachment-preview-v1";
-import { Button, Download, Maximize2 } from "@openbot/ui";
+} from "@dani-dex/contracts/ipc";
+import { ATTACHMENT_PREVIEW_EDGE } from "@dani-dex/contracts/team-protocol/attachment-preview-v1";
+import { Button, Download, Maximize2 } from "@dani-dex/ui";
 import { createEffect, createSignal, Show, untrack } from "solid-js";
 import { useText } from "../../text";
 import {

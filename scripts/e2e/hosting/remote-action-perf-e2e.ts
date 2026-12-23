@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { translateFor } from "@openbot/i18n";
-import { createOpenBotLogger } from "@openbot/logging";
-import type { RemoteRequestRecord } from "@openbot/team-client/sync-profile";
+import { translateFor } from "@dani-dex/i18n";
+import { createDaniDexLogger } from "@dani-dex/logging";
+import type { RemoteRequestRecord } from "@dani-dex/team-client/sync-profile";
 import { type Browser, chromium, type ElementHandle, type Locator, type Page } from "playwright-core";
 import { type Spread, spread } from "../../dev-automation/bench-stats";
 import { argument, WAIT_MS } from "../messaging/channel-e2e-support";
@@ -28,13 +28,13 @@ const ROOT = resolve(import.meta.dirname, "../../..");
 const READY_MARK = "openbot:remote-workspace-ready";
 const QUIET_MS = 700;
 const english = translateFor("en");
-const logger = createOpenBotLogger(NAME);
+const logger = createDaniDexLogger(NAME);
 
 const runs = Number(argument("runs") ?? "5");
 assert.ok(Number.isInteger(runs) && runs >= 1, "--runs takes a whole number, 1 or more.");
 const label = argument("label") ?? "baseline";
 assert.match(label, /^\w[\w.-]*$/, "--label takes a folder name, not a path.");
-const OUT = resolve(ROOT, ".openbot-build", NAME, label);
+const OUT = resolve(ROOT, ".dani-build", NAME, label);
 const api = (argument("api") ?? "http://localhost:3100").replace(/\/$/, "");
 const latencyMs = Number(argument("latency") ?? "200");
 assert.ok(Number.isInteger(latencyMs) && latencyMs >= 0, "--latency takes a whole number of milliseconds.");
@@ -172,7 +172,7 @@ const routineToggle = (state: { before: boolean | null }): Step => ({
 });
 
 const HOST_RENAME = `async ({ from, to }) => {
-  const agent = window.openbot.agent;
+  const agent = window.daniDex.agent;
   const channel = (await agent.listChannels()).find((item) => item.name === from);
   if (!channel) throw new Error("The host has no channel with this name.");
   const { title, instructions, members, leadAgentId, isolated, browser, icon } = channel;
@@ -196,7 +196,7 @@ async function hostRenderer(): Promise<Page> {
   for (const context of host.contexts())
     for (const candidate of context.pages()) {
       const bridged = await candidate
-        .evaluate("typeof window.openbot?.agent?.channelCommand === 'function'")
+        .evaluate("typeof window.daniDex?.agent?.channelCommand === 'function'")
         .catch(() => false);
       if (bridged === true) {
         hostPage = candidate;

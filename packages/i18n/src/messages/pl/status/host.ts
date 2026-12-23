@@ -7,7 +7,7 @@ export const messages = {
   "status.host.identityUpdated": "Zaktualizowano tożsamość serwera.",
   "status.host.starting": "Uruchamianie hosta WebRTC…",
   "status.host.ready": "Ten Dani Dex jest gotowy na połączenia WebRTC.",
-  "status.host.signalLost": "Inne urządzenia nie mogą teraz połączyć się z tym OpenBotem. Łączy się ponownie.",
+  "status.host.signalLost": "Inne urządzenia nie mogą teraz połączyć się z tym Dani Dex. Łączy się ponownie.",
   "status.host.stopping": "Ustawianie tego serwera Dani Dex jako prywatnego…",
   "status.host.private": "Ten Dani Dex jest prywatny.",
   "status.host.removed": "Ten Dani Dex został usunięty z Twojego konta. Opublikuj go ponownie, aby go udostępnić.",

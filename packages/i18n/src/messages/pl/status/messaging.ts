@@ -54,7 +54,7 @@ export const messages = {
     "👋 *Dani Dex jest połączony*\n\nNapisz tutaj, aby poprosić swoich agentów. WhatsApp Orchestrator odpowiada albo przekazuje pracę właściwemu agentowi.\n\nWyślij *stop*, aby zatrzymać prośbę.",
   "status.messaging.whatsappWelcomeDedicated":
     "👋 *Dani Dex jest połączony*\n\nOsoby, na które pozwolisz w Dani Dex, mogą już pisać na ten numer. Nowa osoba dostaje kod: zatwierdź go w Dani Dex w sekcji Prośby.\n\nWyślij *stop*, aby zatrzymać prośbę.",
-  "status.messaging.whatsappOtherOpenBot":
+  "status.messaging.whatsappOtherDaniDex":
     "Z tym numerem WhatsApp jest połączony inny Dani Dex, więc możesz dostać dwie odpowiedzi. Aby to naprawić, otwórz Połączone urządzenia w WhatsAppie na telefonie i wyloguj Dani Dex, którego nie używasz.",
   "status.messaging.whatsappPaused":
     "Dani Dex przestał tu odpowiadać na 10 minut: w krótkim czasie przyszło za dużo wiadomości. Jeśli z tym numerem jest połączony inny Dani Dex, otwórz Połączone urządzenia w WhatsAppie na telefonie i wyloguj Dani Dex, którego nie używasz.",

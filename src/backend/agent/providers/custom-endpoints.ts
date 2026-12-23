@@ -4,7 +4,7 @@ import type {
   AgentReasoningEffort,
   AgentSummary,
   UpdateAgentInput,
-} from "@openbot/contracts/ipc";
+} from "@dani-dex/contracts/ipc";
 import {
   CUSTOM_AGENT_DEFAULT_MODEL,
   CUSTOM_PROVIDER_HARNESSES,
@@ -16,8 +16,8 @@ import {
   isReasoningEffort,
   PICKER_PROVIDERS,
   savedCustomModelId,
-} from "@openbot/contracts/ipc";
-import { sourceText } from "@openbot/i18n/source";
+} from "@dani-dex/contracts/ipc";
+import { sourceText } from "@dani-dex/i18n/source";
 import { Effect, Exit, Schema, Semaphore } from "effect";
 import { causeHelpers } from "../../effect-boundary";
 import type { AgentProvider } from "../../providers/agent-client";

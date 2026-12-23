@@ -1,4 +1,4 @@
-import type { TranslatedLocale } from "@openbot/i18n";
+import type { TranslatedLocale } from "@dani-dex/i18n";
 import { createIsomorphicFn } from "@tanstack/solid-start";
 import { getRequestHeader } from "@tanstack/solid-start/server";
 import { cookieValue, firstTranslated, serverRequestLocale } from "./request-locale-headers";

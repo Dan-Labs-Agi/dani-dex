@@ -1,7 +1,7 @@
-import { AGENT_MODES, type AgentMode } from "@openbot/contracts/ipc";
-import type { AppTextKey } from "@openbot/i18n";
-import { Check, ChevronDown, ConfirmDialog, DropdownMenu, toast } from "@openbot/ui";
-import { useText } from "@openbot/ui/text";
+import { AGENT_MODES, type AgentMode } from "@dani-dex/contracts/ipc";
+import type { AppTextKey } from "@dani-dex/i18n";
+import { Check, ChevronDown, ConfirmDialog, DropdownMenu, toast } from "@dani-dex/ui";
+import { useText } from "@dani-dex/ui/text";
 import { createSignal, For, Show } from "solid-js";
 
 export interface ComposerModeMenuProps {

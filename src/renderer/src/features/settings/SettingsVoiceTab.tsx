@@ -31,10 +31,10 @@ import {
   WHISPER_LANGUAGES,
   type WhisperLanguage,
   XAI_SPEECH_VOICES,
-} from "@openbot/contracts/ipc";
-import { isCloudVoiceProvider, normalizeCloudVoice } from "@openbot/contracts/voice-providers";
-import { shortVoiceServerModel, voiceServerHost } from "@openbot/contracts/voice-server";
-import type { AppTextKey } from "@openbot/i18n";
+} from "@dani-dex/contracts/ipc";
+import { isCloudVoiceProvider, normalizeCloudVoice } from "@dani-dex/contracts/voice-providers";
+import { shortVoiceServerModel, voiceServerHost } from "@dani-dex/contracts/voice-server";
+import type { AppTextKey } from "@dani-dex/i18n";
 import {
   Button,
   Item,
@@ -52,9 +52,9 @@ import {
   SettingsSection,
   Square,
   SwitchField,
-} from "@openbot/ui";
-import { TalkKeyRecorder } from "@openbot/ui/features/settings/TalkKeyRecorder";
-import { useText } from "@openbot/ui/text";
+} from "@dani-dex/ui";
+import { TalkKeyRecorder } from "@dani-dex/ui/features/settings/TalkKeyRecorder";
+import { useText } from "@dani-dex/ui/text";
 import { createMemo, createSignal, Show } from "solid-js";
 import { setVoiceTalkKey, useVoiceTalkKey } from "../conversation/voice-talk-key";
 import type { CodexLiveAccess } from "../speech/codex-live-access";

@@ -8,8 +8,8 @@ import { type AppServerNotification, getString, isRecord } from "../../../src/ba
 import type { AgentClient } from "../../../src/backend/providers/agent-client";
 import { requireProviderDriver } from "../../../src/backend/providers/provider-drivers";
 
-const out = resolve(import.meta.dirname, "../../../.openbot-build/acp-audio-input-e2e");
-const root = await mkdtemp(join(tmpdir(), "openbot-acp-audio-"));
+const out = resolve(import.meta.dirname, "../../../.dani-build/acp-audio-input-e2e");
+const root = await mkdtemp(join(tmpdir(), "dani-dex-acp-audio-"));
 const MB = 1024 * 1024;
 
 const childSource = String.raw`

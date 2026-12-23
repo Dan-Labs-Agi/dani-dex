@@ -1,5 +1,5 @@
-import { avatarHeadColor } from "@openbot/brand/bloub-avatar";
-import type { AvatarColor, AvatarHue } from "@openbot/contracts/ipc";
+import { avatarHeadColor } from "@dani-dex/brand/bloub-avatar";
+import type { AvatarColor, AvatarHue } from "@dani-dex/contracts/ipc";
 
 export function hexHue(color: string): number | null {
   const match = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(color);

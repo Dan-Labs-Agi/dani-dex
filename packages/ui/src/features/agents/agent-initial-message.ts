@@ -1,5 +1,5 @@
-import { type AgentWelcomeUser, agentWelcomeMessage } from "@openbot/contracts/agent-welcome";
-import { appLanguageOption } from "@openbot/i18n/languages";
+import { type AgentWelcomeUser, agentWelcomeMessage } from "@dani-dex/contracts/agent-welcome";
+import { appLanguageOption } from "@dani-dex/i18n/languages";
 import { currentText } from "../../text";
 import type { FirstAgentDraft } from "./FirstAgentSetup";
 

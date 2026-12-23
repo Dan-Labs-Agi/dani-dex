@@ -142,7 +142,7 @@ first and then the sent credit. The scenario moves `ready_at` in D1, because the
 not the Stripe test clock.
 
 The `portal` scenario prints a Customer Portal cancel page and waits until you use it. Then it checks
-that the plan change flow of an old app opens the Portal home, and that the Portal has no plan change. The report goes to `.openbot-build/stripe-flows-e2e.json`.
+that the plan change flow of an old app opens the Portal home, and that the Portal has no plan change. The report goes to `.dani-build/stripe-flows-e2e.json`.
 
 The `boat` scenario runs only when you name it. It pays for a server, waits until dani-dex in the VM
 signs in and publishes the host, restarts the service to check the stored session, and deletes the

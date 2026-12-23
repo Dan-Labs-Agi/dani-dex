@@ -1,14 +1,14 @@
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { createOpenBotLogger } from "@openbot/logging";
+import { createDaniDexLogger } from "@dani-dex/logging";
 import { Effect } from "effect";
 import { RemoteWorkflowError } from "../../../src/main/remote-service-effects";
 import { TeamStore } from "../../../src/main/team-store";
 import { TeamWebRtcBridge } from "../../../src/main/team-webrtc-bridge";
 import { TeamWebRtcHostGateway } from "../../../src/main/team-webrtc-host-gateway";
 
-const OUT = resolve(import.meta.dirname, "../../../.openbot-build/host-signal-home-follow-e2e");
+const OUT = resolve(import.meta.dirname, "../../../.dani-build/host-signal-home-follow-e2e");
 const HOST_ID = "host-signal-home-follow-e2e";
 const SIGNAL_URLS = { a: "wss://signal-a.e2e.invalid", b: "wss://signal-b.e2e.invalid" };
 const MOVE_WAIT_MS = 30_000;
@@ -16,7 +16,7 @@ const POLL_MS = 50;
 
 type SignalHome = keyof typeof SIGNAL_URLS;
 
-const logger = createOpenBotLogger("host-signal-home-follow-e2e");
+const logger = createDaniDexLogger("host-signal-home-follow-e2e");
 
 interface Check {
   name: string;

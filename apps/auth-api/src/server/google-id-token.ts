@@ -7,7 +7,7 @@
  * email claim are validated.
  */
 
-import { extractGoogleLoginProfile, type GoogleLoginProfile } from "@openbot/contracts/google-profile";
+import { extractGoogleLoginProfile, type GoogleLoginProfile } from "@dani-dex/contracts/google-profile";
 
 const GOOGLE_JWKS_URL = "https://www.googleapis.com/oauth2/v3/certs";
 const GOOGLE_ISSUERS = new Set(["accounts.google.com", "https://accounts.google.com"]);

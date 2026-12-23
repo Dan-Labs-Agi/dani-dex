@@ -1,7 +1,7 @@
-import type { ConnectTelegramChatInput, MessagingConnection } from "@openbot/contracts/ipc";
-import { TELEGRAM_ORCHESTRATOR_AVATAR } from "@openbot/contracts/telegram-app";
-import type { AppTextKey } from "@openbot/i18n";
-import { Button, ExternalLink, ItemGroup, SettingsSection } from "@openbot/ui";
+import type { ConnectTelegramChatInput, MessagingConnection } from "@dani-dex/contracts/ipc";
+import { TELEGRAM_ORCHESTRATOR_AVATAR } from "@dani-dex/contracts/telegram-app";
+import type { AppTextKey } from "@dani-dex/i18n";
+import { Button, ExternalLink, ItemGroup, SettingsSection } from "@dani-dex/ui";
 import { createEffect, createSignal, For, Match, Switch } from "solid-js";
 import { useText } from "../../text";
 import { TelegramTile } from "./brand-marks";

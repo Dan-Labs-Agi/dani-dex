@@ -1,4 +1,4 @@
-import type { BrowserTarget, TeachStep, TeachTrace } from "@openbot/contracts/ipc";
+import type { BrowserTarget, TeachStep, TeachTrace } from "@dani-dex/contracts/ipc";
 import { describe, expect, it } from "vitest";
 import { type BrowserReplayPort, browserReplayExecutor, browserTargetOf } from "./teach-browser-executor";
 import { replayTrace } from "./teach-replay";

@@ -1,5 +1,5 @@
-import type { CreditMediaInputRole, CreditMediaJobStatus } from "@openbot/contracts/credit-media";
-import { type DynamicRecord, isDynamicRecord, isNumber, isString } from "@openbot/contracts/runtime-values";
+import type { CreditMediaInputRole, CreditMediaJobStatus } from "@dani-dex/contracts/credit-media";
+import { type DynamicRecord, isDynamicRecord, isNumber, isString } from "@dani-dex/contracts/runtime-values";
 import { Effect } from "effect";
 import {
   inputsOf,

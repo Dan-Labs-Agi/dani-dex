@@ -1,10 +1,10 @@
-import { TEAM_API_ROUTES } from "@openbot/contracts/team-api-routes";
-import { AGENT_MEMORIES_CAPABILITY } from "@openbot/contracts/team-protocol/agent-memories-v1";
+import { TEAM_API_ROUTES } from "@dani-dex/contracts/team-api-routes";
+import { AGENT_MEMORIES_CAPABILITY } from "@dani-dex/contracts/team-protocol/agent-memories-v1";
 import {
   readAgentMemories,
   readAgentMemorySelection,
   setAgentMemoryInclusion,
-} from "@openbot/team-client/team-api-requests";
+} from "@dani-dex/team-client/team-api-requests";
 import type { AgentService } from "../../backend/agent/agent-service";
 import { runCauseEffect } from "../../backend/effect-boundary";
 import { decodeAgentMemory } from "../remote-servers/remote-agent-decoding";

@@ -1,6 +1,17 @@
-import { type WorkflowMediaInput, workflowCatalogSource } from "@openbot/contracts/ipc";
-import type { AppTranslate } from "@openbot/i18n";
-import { Button, Download, Film, Image, Maximize2, Mic, RotateCcw, Square, Textarea, TriangleAlert } from "@openbot/ui";
+import { type WorkflowMediaInput, workflowCatalogSource } from "@dani-dex/contracts/ipc";
+import type { AppTranslate } from "@dani-dex/i18n";
+import {
+  Button,
+  Download,
+  Film,
+  Image,
+  Maximize2,
+  Mic,
+  RotateCcw,
+  Square,
+  Textarea,
+  TriangleAlert,
+} from "@dani-dex/ui";
 import type { JSX } from "@solidjs/web";
 import { createEffect, createSignal, Show, untrack } from "solid-js";
 import { useText } from "../../text";

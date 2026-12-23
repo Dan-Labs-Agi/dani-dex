@@ -4,8 +4,8 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { AGENT_PROVIDERS, type AgentEvent } from "@openbot/contracts/ipc";
-import { uiBlockAnswersFromResponse } from "@openbot/contracts/ui-blocks";
+import { AGENT_PROVIDERS, type AgentEvent } from "@dani-dex/contracts/ipc";
+import { uiBlockAnswersFromResponse } from "@dani-dex/contracts/ui-blocks";
 import { Effect } from "effect";
 import { z } from "zod";
 import { messages as channelText } from "../../../packages/i18n/src/messages/en/channel";
@@ -15,8 +15,8 @@ import {
   distributionGrantCommand,
 } from "../../../src/renderer/src/features/channels/distribution-launch";
 
-const OUT = resolve(import.meta.dirname, "../../../.openbot-build/agent-channel-create-e2e");
-const root = await mkdtemp(join(tmpdir(), "openbot-channel-create-"));
+const OUT = resolve(import.meta.dirname, "../../../.dani-build/agent-channel-create-e2e");
+const root = await mkdtemp(join(tmpdir(), "dani-dex-channel-create-"));
 const userData = join(root, "user-data");
 const home = join(root, "home");
 const fakeHermes = join(root, "hermes");
@@ -32,7 +32,7 @@ const { AgentStore } = await import("../../../src/backend/stores/agent-store");
 const { handleChannelAgentTool } = await import("../../../src/backend/agent/tools/channel-agent-tools");
 const { runCauseEffect } = await import("../../../src/backend/effect-boundary");
 const { MailboxStore } = await import("../../../src/backend/stores/mailbox-store");
-const { OpenBotDatabase } = await import("../../../src/backend/openbot-database");
+const { DaniDexDatabase } = await import("../../../src/backend/dani-dex-database");
 const { API_KEY_FIELD_ID, API_KEY_SCOPE_FIELD_ID, apiKeyFormSpec } = await import(
   "../../../src/backend/agent/instructions/prompts"
 );
@@ -144,7 +144,7 @@ const vault = new VaultService({
   canPersist: () => true,
 });
 await Effect.runPromise(vault.load());
-const database = new OpenBotDatabase(userData);
+const database = new DaniDexDatabase(userData);
 const store = new AgentStore(userData, home, database);
 const mailbox = new MailboxStore(userData, store.sharedRoot, store.database);
 const agents = new AgentService({
@@ -649,7 +649,7 @@ try {
     threadId: "retry-thread",
     turnId: "retry-turn",
     callId: "retry-call",
-    namespace: "openbot",
+    namespace: "dani",
     tool: "create_channel",
     arguments: { name: "retry", memberAgentIds: [lead.id, writer.id], icon: { name: "star", hue: 55 } },
   };
@@ -810,7 +810,7 @@ try {
       readFileSync(join(recruiter.workspacePath, ".agents/skills/structured-interview/SKILL.md"), "utf8").includes(
         "score independently",
       ) &&
-      readFileSync(join(recruiter.workspacePath, "AGENTS.md"), "utf8").includes("openbot.ask_user") &&
+      readFileSync(join(recruiter.workspacePath, "AGENTS.md"), "utf8").includes("dani.ask_user") &&
       recruiterChat.messages.some((message) => message.author === "assistant" && message.status === "completed"),
   );
   const coordinatorChat = await runCauseEffect(agents.readConversation(lead.id));
@@ -856,7 +856,7 @@ try {
       readFileSync(
         join(reliabilityAgent.workspacePath, ".agents/skills/slo-and-incident-review/SKILL.md"),
         "utf8",
-      ).includes("openbot.query_data") &&
+      ).includes("dani.query_data") &&
       reliabilityChat.messages.some((message) => message.author === "assistant" && message.status === "completed"),
   );
 

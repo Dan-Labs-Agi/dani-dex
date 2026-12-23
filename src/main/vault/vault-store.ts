@@ -1,6 +1,6 @@
 import { readFile, rm } from "node:fs/promises";
-import { sourceText } from "@openbot/i18n/source";
-import { createOpenBotLogger } from "@openbot/logging";
+import { sourceText } from "@dani-dex/i18n/source";
+import { createDaniDexLogger } from "@dani-dex/logging";
 import { Effect, Result, Schema, Semaphore } from "effect";
 import { causeHelpers } from "../../backend/effect-boundary";
 import { writeJsonFileAtomically } from "../../backend/lib/atomic-json-file";
@@ -84,7 +84,7 @@ const envelopeSchema = Schema.Struct({ version: Schema.Literal(1), record: Schem
 
 const MAX_VAULT_ENVELOPE_BYTES = 4 * 1024 * 1024;
 
-const logger = createOpenBotLogger("vault");
+const logger = createDaniDexLogger("vault");
 
 function unreadable() {
   return new PasswordVaultError({ cause: new Error(sourceText("error.vault.unreadable")) });

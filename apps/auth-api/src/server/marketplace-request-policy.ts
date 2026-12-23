@@ -1,4 +1,4 @@
-import { PLUGIN_CATALOG_PATH } from "@openbot/contracts/plugin-catalog";
+import { PLUGIN_CATALOG_PATH } from "@dani-dex/contracts/plugin-catalog";
 import { Effect, Schema } from "effect";
 import { requestSourceIp } from "./source-ip";
 import type { WorkerBindings } from "./types";

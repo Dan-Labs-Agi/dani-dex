@@ -1,16 +1,19 @@
-import { isKnownAgentProvider } from "@openbot/contracts/agent-providers";
-import type { AccountUsage, AgentStatus, ClientAgentModelOption, CustomProviderSummary } from "@openbot/contracts/ipc";
-import { AGENT_WELCOME_CAPABILITY, TEAM_AGENT_CREATE_MODEL_CAPABILITY } from "@openbot/contracts/team-protocol/current";
-import { type CreationPreference, resolveCreationModel } from "@openbot/ui/features/agents/agent-creation-model";
-import { createAgentInitialMessage } from "@openbot/ui/features/agents/agent-initial-message";
+import { isKnownAgentProvider } from "@dani-dex/contracts/agent-providers";
+import type { AccountUsage, AgentStatus, ClientAgentModelOption, CustomProviderSummary } from "@dani-dex/contracts/ipc";
+import {
+  AGENT_WELCOME_CAPABILITY,
+  TEAM_AGENT_CREATE_MODEL_CAPABILITY,
+} from "@dani-dex/contracts/team-protocol/current";
+import { type CreationPreference, resolveCreationModel } from "@dani-dex/ui/features/agents/agent-creation-model";
+import { createAgentInitialMessage } from "@dani-dex/ui/features/agents/agent-initial-message";
 import {
   createAdditionalAgentDraft,
   createFirstAgentDraft,
   FIRST_AGENT_SUGGESTIONS,
   type FirstAgentDraft,
   FirstAgentSetup,
-} from "@openbot/ui/features/agents/FirstAgentSetup";
-import { useText } from "@openbot/ui/text";
+} from "@dani-dex/ui/features/agents/FirstAgentSetup";
+import { useText } from "@dani-dex/ui/text";
 import { createEffect, createStore, onSettled } from "solid-js";
 import type { WebWorkspaceRuntime } from "./web-runtime";
 

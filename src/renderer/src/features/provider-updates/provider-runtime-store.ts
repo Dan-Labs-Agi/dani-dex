@@ -10,14 +10,14 @@ import {
   type ProviderRuntimesDesktopApi,
   runtimeProviderOf,
   type ServerSummary,
-} from "@openbot/contracts/ipc";
-import { matchingSourceKeys } from "@openbot/i18n";
+} from "@dani-dex/contracts/ipc";
+import { matchingSourceKeys } from "@dani-dex/i18n";
 import {
   type ProviderUpdate,
   providerUpdateAvailable,
   providerUpdatesToAnnounce,
-} from "@openbot/ui/features/provider-updates/provider-update";
-import { currentText } from "@openbot/ui/text";
+} from "@dani-dex/ui/features/provider-updates/provider-update";
+import { currentText } from "@dani-dex/ui/text";
 import { createEffect, createSignal, flush, onSettled } from "solid-js";
 import { desktopAnalytics } from "../../analytics";
 import { FALLBACK_PROVIDER_RUNTIMES } from "../../app-defaults";

@@ -3,8 +3,8 @@ import {
   createStoredHostGrantKeyPair,
   importHostGrantPrivateKey,
   isRawP256PublicKey,
-} from "@openbot/contracts/host-grant";
-import { registerSecretValue } from "@openbot/logging";
+} from "@dani-dex/contracts/host-grant";
+import { registerSecretValue } from "@dani-dex/logging";
 import { Effect } from "effect";
 import { z } from "zod";
 import { writeFileAtomically } from "../backend/lib/atomic-json-file";

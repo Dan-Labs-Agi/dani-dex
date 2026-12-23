@@ -1,10 +1,10 @@
-import { AppLogo, type MobilePlatformLogoVariant, PlatformLogo } from "@openbot/brand";
-import type { AppVariant } from "@openbot/contracts/ipc";
-import type { AppTextKey } from "@openbot/i18n";
-import { Button } from "@openbot/ui";
-import { ANDROID_PLAY_STORE_URL } from "@openbot/ui/features/mobile-app/android-play-store";
-import { IOS_APP_STORE_URL } from "@openbot/ui/features/mobile-app/ios-app-store";
-import { useText } from "@openbot/ui/text";
+import { AppLogo, type MobilePlatformLogoVariant, PlatformLogo } from "@dani-dex/brand";
+import type { AppVariant } from "@dani-dex/contracts/ipc";
+import type { AppTextKey } from "@dani-dex/i18n";
+import { Button } from "@dani-dex/ui";
+import { ANDROID_PLAY_STORE_URL } from "@dani-dex/ui/features/mobile-app/android-play-store";
+import { IOS_APP_STORE_URL } from "@dani-dex/ui/features/mobile-app/ios-app-store";
+import { useText } from "@dani-dex/ui/text";
 import { For } from "solid-js";
 
 const PRODUCT_NAME = "dani-dex";

@@ -1,4 +1,4 @@
-import { Button, Minus, Plus } from "@openbot/ui";
+import { Button, Minus, Plus } from "@dani-dex/ui";
 import { useText } from "../../text";
 
 export interface Camera {

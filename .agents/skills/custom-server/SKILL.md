@@ -18,7 +18,7 @@ they do. This skill adds the rules for an agent.
 - Take only a VPS with no reference. Never take a VPS with a reference, also `pool`. The
   command refuses both.
 - The repository is public. Do not write a customer name, an email, an address or a VPS ID in a
-  commit, a PR, an issue or a document. Logs go in `.openbot-build/custom/`, which git ignores.
+  commit, a PR, an issue or a document. Logs go in `.dani-build/custom/`, which git ignores.
 - Never print a token or a password. Load the environment as the docs say, with the root `.env.keys`
   of the main checkout: a worktree has none.
 - `--apply` changes production. Show the plan of the dry run and get the developer's approval first.
@@ -36,7 +36,7 @@ they do. This skill adds the rules for an agent.
 2. Run the command without `--apply`. Show the plan: the reference, the hostname, the server
    name and the offer. Do not show the email in a message that other people can read.
 3. After approval, run it with `--apply`, and write the output to
-   `.openbot-build/custom/run-<VPS ID>.log`.
+   `.dani-build/custom/run-<VPS ID>.log`.
 4. When it stops, read the error and run the same command again. It continues from the step where it
    stopped. Known causes, both temporary:
    - A Leaseweb API call times out.

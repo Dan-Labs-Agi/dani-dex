@@ -13,7 +13,7 @@ assert.equal(process.platform, "linux");
 assert.ok(process.env.DISPLAY);
 
 const root = resolve(import.meta.dirname, "..");
-const out = join(root, ".openbot-build", "computer-use-goal-e2e");
+const out = join(root, ".dani-build", "computer-use-goal-e2e");
 await mkdir(out, { recursive: true });
 const prefix = await mkdtemp(join(out, "run-"));
 const socketDir = join(prefix, "cua");
@@ -66,10 +66,10 @@ try {
     ?.pages()
     .find((candidate) => ["/", "/index.html"].includes(new URL(candidate.url()).pathname));
   assert.ok(page);
-  await page.waitForFunction(() => typeof window.openbot?.agent?.sendMessage === "function");
-  const computerUseStatus = await page.evaluate(async () => (await window.openbot.computerUse.getState()).status);
+  await page.waitForFunction(() => typeof window.daniDex?.agent?.sendMessage === "function");
+  const computerUseStatus = await page.evaluate(async () => (await window.daniDex.computerUse.getState()).status);
   assert.equal(computerUseStatus, "ready");
-  const providerPhase = await page.evaluate(async () => (await window.openbot.agent.getStatus()).phase);
+  const providerPhase = await page.evaluate(async () => (await window.daniDex.agent.getStatus()).phase);
   const textbox = page.getByRole("textbox", { name: "Message Chief" });
   const send = page.getByRole("button", { name: "Send message", exact: true });
   const goalResults = [

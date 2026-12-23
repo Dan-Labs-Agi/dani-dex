@@ -1,7 +1,7 @@
 import { cp, lstat, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join, relative, sep } from "node:path";
-import type { LaunchCatalogResult } from "@openbot/contracts/ipc";
-import { isDynamicRecord } from "@openbot/contracts/runtime-values";
+import type { LaunchCatalogResult } from "@dani-dex/contracts/ipc";
+import { isDynamicRecord } from "@dani-dex/contracts/runtime-values";
 import { readSkillFrontmatter } from "../skills/skill-frontmatter";
 
 /** Written into each skill folder this module copies, so a later run knows the folder is its own. */

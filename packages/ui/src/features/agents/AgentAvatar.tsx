@@ -1,7 +1,7 @@
+import type { AvatarMood } from "@dani-dex/brand/bloub-avatar-motion";
+import type { AgentStepActivity, AvatarColor, AvatarHue } from "@dani-dex/contracts/ipc";
 import type { ExpressionId } from "@norbert_bodziony/bloub";
 import type { PlushTransition } from "@norbert_bodziony/bloub/plush";
-import type { AvatarMood } from "@openbot/brand/bloub-avatar-motion";
-import type { AgentStepActivity, AvatarColor, AvatarHue } from "@openbot/contracts/ipc";
 import type { JSX } from "@solidjs/web";
 import { createEffect, createMemo, createSignal, onSettled, Show } from "solid-js";
 import daniChief from "../../assets/plush/dani-chief.webp";

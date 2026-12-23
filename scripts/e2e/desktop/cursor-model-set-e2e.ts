@@ -14,7 +14,7 @@ import {
   type TurnResult,
 } from "../../provider-fakes/host";
 
-const OUT = resolve(import.meta.dirname, "../../../.openbot-build/cursor-model-set-e2e");
+const OUT = resolve(import.meta.dirname, "../../../.dani-build/cursor-model-set-e2e");
 const MEDIUM = "gpt-5.6-sol[context=272k,reasoning=medium,fast=false]";
 const HIGH = "gpt-5.6-sol[context=272k,reasoning=high,fast=false]";
 
@@ -35,7 +35,7 @@ interface Report {
   steps: Step[];
 }
 
-const root = await mkdtemp(join(tmpdir(), "openbot-cursor-model-set-e2e-"));
+const root = await mkdtemp(join(tmpdir(), "dani-dex-cursor-model-set-e2e-"));
 const report: Report = { passed: false, steps: [] };
 const clients: AgentClient[] = [];
 

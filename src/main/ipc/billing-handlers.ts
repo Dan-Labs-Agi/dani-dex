@@ -1,6 +1,6 @@
-import { parseBillingPortalRequest, parseBillingStorageRequest } from "@openbot/contracts/billing";
-import { parseBillingDetailsRequest } from "@openbot/contracts/billing-details";
-import { sourceText } from "@openbot/i18n/source";
+import { parseBillingPortalRequest, parseBillingStorageRequest } from "@dani-dex/contracts/billing";
+import { parseBillingDetailsRequest } from "@dani-dex/contracts/billing-details";
+import { sourceText } from "@dani-dex/i18n/source";
 import { runCauseEffect } from "../../backend/effect-boundary";
 import type { BillingDesktopService } from "../billing-service";
 import { handler, type IpcGroupHandlers, payloadHandler } from "./define-ipc-group";

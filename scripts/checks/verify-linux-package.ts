@@ -4,13 +4,13 @@ import { access, cp, lstat, mkdtemp, readdir, readFile, rm } from "node:fs/promi
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
+import { isDynamicRecord, isNumber, isString } from "@dani-dex/contracts/runtime-values";
+import { createDaniDexLogger, toLogValue } from "@dani-dex/logging";
 import { FuseV1Options, getCurrentFuseWire } from "@electron/fuses";
-import { isDynamicRecord, isNumber, isString } from "@openbot/contracts/runtime-values";
-import { createOpenBotLogger, toLogValue } from "@openbot/logging";
 import { isMissingFileError } from "../../src/backend/files/file-errors";
 import { elfSearchPaths, ORIGIN_SEARCH_PATH } from "../build/elf-search-paths";
 
-const logger = createOpenBotLogger("verify-linux-package");
+const logger = createDaniDexLogger("verify-linux-package");
 
 const launchStepLimitMs = 5 * 60_000;
 
@@ -264,7 +264,7 @@ async function readAsarFile(archive: string, name: string): Promise<string> {
 }
 
 async function verifyLaunchOutsideRepository(): Promise<void> {
-  const copiedAppPath = await mkdtemp(join(tmpdir(), "openbot-package-copy-"));
+  const copiedAppPath = await mkdtemp(join(tmpdir(), "dani-dex-package-copy-"));
   try {
     await cp(appPath, copiedAppPath, { recursive: true, verbatimSymlinks: true });
     await verifyLaunch(resolve(copiedAppPath, "openbot"));
@@ -277,7 +277,7 @@ async function verifyLaunch(executable: string): Promise<void> {
   if (!process.env.DISPLAY && !process.env.WAYLAND_DISPLAY) {
     throw new Error("The launch check needs a display. Run it under `xvfb-run -a`.");
   }
-  const userDataPath = await mkdtemp(join(tmpdir(), "openbot-package-smoke-"));
+  const userDataPath = await mkdtemp(join(tmpdir(), "dani-dex-package-smoke-"));
   const child = spawn(executable, [`--user-data-dir=${userDataPath}`], {
     env: launchEnvironment(userDataPath),
     stdio: ["ignore", "ignore", "pipe"],

@@ -1,5 +1,5 @@
-import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
-import { sourceText } from "@openbot/i18n/source";
+import { INPUT_LIMITS } from "@dani-dex/contracts/input-limits";
+import { sourceText } from "@dani-dex/i18n/source";
 
 const WHATSAPP_ORCHESTRATOR_DESCRIPTION = `You are the WhatsApp Orchestrator of this dani-dex team. Every WhatsApp message that reaches the dani-dex user's agents comes to you first: a message in the owner's own "Message yourself" chat, a direct message from a person the owner allowed, or a mention or a reply in a group the owner allowed. WhatsApp shows your replies as the linked WhatsApp number.
 

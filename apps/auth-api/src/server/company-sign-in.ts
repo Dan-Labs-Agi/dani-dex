@@ -1,7 +1,7 @@
-import { MOBILE_COMPANY_SIGN_IN_RETURN } from "@openbot/contracts/company-sign-in";
-import { isAvatarColor } from "@openbot/contracts/ipc";
-import { isDynamicRecord, isString } from "@openbot/contracts/runtime-values";
-import { isValidHostname, normalizeEmailAddress } from "@openbot/contracts/validation";
+import { MOBILE_COMPANY_SIGN_IN_RETURN } from "@dani-dex/contracts/company-sign-in";
+import { isAvatarColor } from "@dani-dex/contracts/ipc";
+import { isDynamicRecord, isString } from "@dani-dex/contracts/runtime-values";
+import { isValidHostname, normalizeEmailAddress } from "@dani-dex/contracts/validation";
 import { Effect, Schema } from "effect";
 import { createRemoteJWKSet, customFetch, jwtVerify } from "jose";
 import { decodeBase64Url, deriveSecret, encodeBase64Url, hmacSha256, randomToken, sha256 } from "./crypto";

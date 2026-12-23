@@ -1,15 +1,15 @@
-import type { OpenBotDesktopApi, ServerAuditEntry } from "@openbot/contracts/ipc";
-import { SERVER_AUDIT_CAPABILITY } from "@openbot/contracts/team-protocol/server-audit-v1";
-import { Alert, AlertContent, AlertDescription } from "@openbot/ui";
-import { ServerAuditLogPanel } from "@openbot/ui/features/servers/ServerAuditLog";
-import type { RoleAgent } from "@openbot/ui/features/servers/ServerRoles";
-import { useText } from "@openbot/ui/text";
+import type { DaniDexDesktopApi, ServerAuditEntry } from "@dani-dex/contracts/ipc";
+import { SERVER_AUDIT_CAPABILITY } from "@dani-dex/contracts/team-protocol/server-audit-v1";
+import { Alert, AlertContent, AlertDescription } from "@dani-dex/ui";
+import { ServerAuditLogPanel } from "@dani-dex/ui/features/servers/ServerAuditLog";
+import type { RoleAgent } from "@dani-dex/ui/features/servers/ServerRoles";
+import { useText } from "@dani-dex/ui/text";
 import type { JSX } from "@solidjs/web";
 import { createEffect, createStore, Show, untrack } from "solid-js";
 import { serverCanAdminister } from "./server-capabilities";
 import type { ServerSettingsSectionHost } from "./server-settings-section";
 
-export type HostServerAuditCalls = Pick<OpenBotDesktopApi["hostAdmin"], "getAuditLog">;
+export type HostServerAuditCalls = Pick<DaniDexDesktopApi["hostAdmin"], "getAuditLog">;
 
 export interface ServerAuditOptions {
   calls?: HostServerAuditCalls;
@@ -31,7 +31,7 @@ export interface ServerAuditSection {
 export function createServerAuditSection(host: ServerSettingsSectionHost, visible: () => boolean): ServerAuditSection {
   const { t, errorMessage } = useText();
   const { props, configured, actionsAvailable } = host;
-  const calls = (): HostServerAuditCalls => props.serverAudit?.calls ?? window.openbot.hostAdmin;
+  const calls = (): HostServerAuditCalls => props.serverAudit?.calls ?? window.daniDex.hostAdmin;
   const [state, setState] = createStore<AuditState>({ entries: null, agents: [], loadError: null });
   let generation = 0;
 

@@ -1,4 +1,4 @@
-import { isDynamicRecord, isNumber } from "@openbot/contracts/runtime-values";
+import { isDynamicRecord, isNumber } from "@dani-dex/contracts/runtime-values";
 import { createSignal } from "solid-js";
 
 export const SIDE_SPLIT_MIN = 120;

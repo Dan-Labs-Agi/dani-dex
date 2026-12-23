@@ -1,6 +1,6 @@
-import { type AgentProviderId, agentProviderName, KEY_ONLY_PROVIDERS } from "@openbot/contracts/agent-providers";
-import { isNarrationItemId } from "@openbot/contracts/conversation-narration";
-import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
+import { type AgentProviderId, agentProviderName, KEY_ONLY_PROVIDERS } from "@dani-dex/contracts/agent-providers";
+import { isNarrationItemId } from "@dani-dex/contracts/conversation-narration";
+import { INPUT_LIMITS } from "@dani-dex/contracts/input-limits";
 import {
   type AgentEvent,
   type AgentStepActivity,
@@ -26,12 +26,12 @@ import {
   PLAN_CONTINUATION_ITEM_TYPE,
   type QueueDelivery,
   SIGN_IN_FAILURE_ITEM_TYPE_PREFIX,
-} from "@openbot/contracts/ipc";
-import { type DynamicRecord, isString } from "@openbot/contracts/runtime-values";
-import { sourceText } from "@openbot/i18n/source";
-import { createOpenBotLogger, redactText } from "@openbot/logging";
-import { type CauseCode, classifyFailure, isCauseCode } from "@openbot/telemetry";
-import { userErrorMessage } from "@openbot/user-errors";
+} from "@dani-dex/contracts/ipc";
+import { type DynamicRecord, isString } from "@dani-dex/contracts/runtime-values";
+import { sourceText } from "@dani-dex/i18n/source";
+import { createDaniDexLogger, redactText } from "@dani-dex/logging";
+import { type CauseCode, classifyFailure, isCauseCode } from "@dani-dex/telemetry";
+import { userErrorMessage } from "@dani-dex/user-errors";
 import { Cause, Deferred, Effect, Exit, Schedule, Schema, Scope } from "effect";
 import type { BrowserOperationError } from "../../browser/browser-effects";
 import type { BrowserDynamicToolHooks } from "../../browser/browser-tool-actions";
@@ -67,9 +67,9 @@ import type { DeltaBuffer } from "../conversation/delta-buffer";
 import { readCapturedSteps } from "../conversation/handoff-tool-steps";
 import { shellReadPaths, shellWorkFolders, ThreadFileHistory } from "../conversation/thread-file-history";
 import {
+  daniDexTool,
   isNonActionableCodexWarning,
   isToolItem,
-  openBotTool,
   refusedSessionFailure,
   type ToolUsageSignal,
   toolActivity,
@@ -139,7 +139,7 @@ import { collectProviderUsage } from "../usage/usage-collection";
 import { USAGE_LIMIT_METHOD, type UsageLimitGate } from "../usage/usage-limit-gate";
 import { type ToolOutcome, TurnTraces, traceMessage } from "./turn-traces";
 
-const logger = createOpenBotLogger("turn-lifecycle");
+const logger = createDaniDexLogger("turn-lifecycle");
 const RETRY_NOTICE_ATTEMPTS = 3;
 const CAPACITY_CAUSE: CauseCode = "provider_unavailable";
 const MODEL_AT_CAPACITY = /\bmodel is at capacity\b/iu;
@@ -1328,7 +1328,7 @@ export class TurnLifecycle {
     if (
       threadId &&
       agentId &&
-      ["turn/started", "thread/tokenUsage/updated", "openbot/usage", "model/rerouted"].includes(notification.method)
+      ["turn/started", "thread/tokenUsage/updated", "dani-dex/usage", "model/rerouted"].includes(notification.method)
     ) {
       const usage = this.#usageSession(agentId, threadId, source);
       if (usage) {
@@ -1629,7 +1629,7 @@ export class TurnLifecycle {
           );
         return;
       }
-      case "openbot/turn-continues": {
+      case "dani-dex/turn-continues": {
         const turnId = getString(params, "turnId") ?? "";
         const running = this.#runningTurns.get(turnId);
         if (!running) return;
@@ -1639,14 +1639,14 @@ export class TurnLifecycle {
           this.#noteSelfStartedOrigins(turnId, [...(this.#selfStartedOrigins.get(turnId) ?? []), origin]);
         return;
       }
-      case "openbot/unread-steers": {
+      case "dani-dex/unread-steers": {
         const turnId = getString(params, "turnId");
         if (!threadId || !agentId || !turnId) return;
         yield* this.#requeueUnreadSteers(agentId, threadId, turnId, getArray(params, "unreadSteers").filter(isString));
         this.#hooks.scheduleDrain(agentId);
         return;
       }
-      case "openbot/background-work": {
+      case "dani-dex/background-work": {
         if (!threadId || !agentId) return;
         const runs = isRecord(params) && params.running === true;
         if (runs)
@@ -1661,7 +1661,7 @@ export class TurnLifecycle {
         this.#hooks.emitRuntimeSnapshot();
         return;
       }
-      case "openbot/context-compaction": {
+      case "dani-dex/context-compaction": {
         if (!threadId || !agentId || this.#conversation.openClientFor(threadId) !== source) return;
         const status = getString(params, "status");
         if (status !== "running" && status !== "completed" && status !== "failed") return;
@@ -1672,7 +1672,7 @@ export class TurnLifecycle {
         this.#compaction.observeCompaction(threadId, status, "none");
         return;
       }
-      case "openbot/turn-progress": {
+      case "dani-dex/turn-progress": {
         const turnId = getString(params, "turnId");
         const detail = getString(params, "detail");
         if (!threadId || !agentId || !turnId || !detail || !this.#runningTurns.has(turnId)) return;
@@ -3909,12 +3909,12 @@ const NARRATION_KEEPING_TOOLS = new Set([
 function keepsNarration(item: DynamicRecord, completed: boolean): boolean {
   const threadItem = toThreadItem(item);
   if (threadItem === null) return false;
-  const tool = openBotTool(threadItem);
+  const tool = daniDexTool(threadItem);
   if (tool !== null) return NARRATION_KEEPING_TOOLS.has(tool);
   if (threadItem.type !== "toolCall" || getString(threadItem, "name") !== "execute") return false;
   if (!completed) return true;
   const calls = getArray(getRecord(getRecord(threadItem, "result"), "metadata"), "toolCalls");
-  return calls.length > 0 && calls.every((call) => NARRATION_KEEPING_TOOLS.has(codeModeOpenBotTool(call) ?? ""));
+  return calls.length > 0 && calls.every((call) => NARRATION_KEEPING_TOOLS.has(codeModeDaniDexTool(call) ?? ""));
 }
 
 const CHANNEL_RESULT_NAME = /(?:^|[._])channel_result$/u;
@@ -3924,7 +3924,7 @@ const CODE_CHANNEL_RESULT_CALL = /\bchannel_result\s*\(|["'`]openbot\.channel_re
 function channelNoteStep(item: DynamicRecord): "result" | "other" | null {
   const threadItem = toThreadItem(item);
   if (threadItem === null || !isToolItem(threadItem)) return null;
-  if (openBotTool(threadItem) === "channel_result") return "result";
+  if (daniDexTool(threadItem) === "channel_result") return "result";
   if (threadItem.type !== "toolCall") return "other";
   const name = getString(threadItem, "name") ?? "";
   if (name === "execute") {
@@ -3939,15 +3939,15 @@ function channelNoteStep(item: DynamicRecord): "result" | "other" | null {
   return CHANNEL_RESULT_NAME.test(called) ? "result" : "other";
 }
 
-function codeModeOpenBotTool(call: unknown): string | null {
+function codeModeDaniDexTool(call: unknown): string | null {
   const tool = getString(call, "tool");
-  const name = tool === "openbot.tool_call" ? getString(getRecord(call, "input"), "name") : tool;
+  const name = tool === "dani.tool_call" ? getString(getRecord(call, "input"), "name") : tool;
   return name?.startsWith("openbot.") ? name.slice("openbot.".length) : null;
 }
 
 function isUserReactionCall(item: DynamicRecord): boolean {
   const threadItem = toThreadItem(item);
-  return threadItem !== null && openBotTool(threadItem) === "react_to_user_message";
+  return threadItem !== null && daniDexTool(threadItem) === "react_to_user_message";
 }
 
 function isEmptyAnswer(item: { type?: unknown; phase?: unknown; text?: unknown }): boolean {

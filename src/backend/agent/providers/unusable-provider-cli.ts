@@ -1,6 +1,6 @@
-import { createOpenBotLogger } from "@openbot/logging";
+import { createDaniDexLogger } from "@dani-dex/logging";
 
-const logger = createOpenBotLogger("provider-runtimes");
+const logger = createDaniDexLogger("provider-runtimes");
 
 /**
  * A provider CLI that is present on the machine but cannot be used.

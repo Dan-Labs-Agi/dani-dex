@@ -1,5 +1,5 @@
-import type { MarketplaceAgentSummary } from "@openbot/contracts/ipc";
-import { translateFor } from "@openbot/i18n";
+import type { MarketplaceAgentSummary } from "@dani-dex/contracts/ipc";
+import { translateFor } from "@dani-dex/i18n";
 import type { JSX } from "@solidjs/web";
 import {
   createMemoryHistory,

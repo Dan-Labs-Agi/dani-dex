@@ -1,6 +1,6 @@
-import type { AgentApproval, BrowserTakeoverRequest } from "@openbot/contracts/ipc";
-import type { AgentProfile } from "@openbot/ui/data";
-import type { SidebarApproval, SidebarAttention } from "@openbot/ui/features/sidebar/sidebar-agent-states";
+import type { AgentApproval, BrowserTakeoverRequest } from "@dani-dex/contracts/ipc";
+import type { AgentProfile } from "@dani-dex/ui/data";
+import type { SidebarApproval, SidebarAttention } from "@dani-dex/ui/features/sidebar/sidebar-agent-states";
 import { attentionAgentId, type PendingAttentionPrompts } from "./agent-runtime-snapshot";
 
 interface AgentThreadAttentionInput {

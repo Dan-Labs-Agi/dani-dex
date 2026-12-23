@@ -13,7 +13,7 @@ export interface EmailEnv {
 type Json = (b: unknown, s?: number) => Response;
 type Err = (s: number, c: string, m: string) => Response;
 
-import { inferOrganizationFromEmail } from "@openbot/contracts/google-profile";
+import { inferOrganizationFromEmail } from "@dani-dex/contracts/google-profile";
 import { recordReferral } from "./referrals";
 
 const enc = new TextEncoder();

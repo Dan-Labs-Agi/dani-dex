@@ -5,8 +5,8 @@ import {
   type CrmSourceError,
   type CrmSourceKind,
   type CrmSourceSyncState,
-} from "@openbot/contracts/ipc";
-import { type DynamicRecord, isString } from "@openbot/contracts/runtime-values";
+} from "@dani-dex/contracts/ipc";
+import { type DynamicRecord, isString } from "@dani-dex/contracts/runtime-values";
 import { databaseRow, databaseRows, optionalStringColumn, requiredStringColumn } from "../database/database-rows";
 import { type CrmDetails, type CrmStore, CrmWrite, crmRefused, newCrmId } from "./crm-store";
 

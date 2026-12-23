@@ -5,7 +5,7 @@ import {
   DEFAULT_MODEL_SERVERS,
   PROVIDER_MODEL_SOURCE_NAME_LIMIT,
   type ProviderModelSource,
-} from "@openbot/contracts/ipc";
+} from "@dani-dex/contracts/ipc";
 import { Effect } from "effect";
 import { decodeRecordResponse, getRecord, getString, isRecord } from "../../protocol";
 import type { AgentClient } from "../../providers/agent-client";

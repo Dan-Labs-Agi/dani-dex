@@ -1,5 +1,5 @@
-import type { DirectMessage } from "@openbot/contracts/ipc";
-import { DirectConversation } from "@openbot/ui/features/conversation/DirectConversation";
+import type { DirectMessage } from "@dani-dex/contracts/ipc";
+import { DirectConversation } from "@dani-dex/ui/features/conversation/DirectConversation";
 import { createEffect, createSignal } from "solid-js";
 import { fn } from "storybook/test";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";

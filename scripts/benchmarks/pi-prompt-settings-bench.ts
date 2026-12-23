@@ -10,7 +10,7 @@ import { type AppServerNotification, getRecord, getString } from "../../src/back
 import { requireProviderDriver } from "../../src/backend/providers/provider-drivers";
 import { stopClients } from "../provider-fakes/host";
 
-const OUT = resolve(import.meta.dirname, "../../.openbot-build/pi-prompt-settings-bench");
+const OUT = resolve(import.meta.dirname, "../../.dani-build/pi-prompt-settings-bench");
 const REPLY_PROMPT = "Reply with the single word OK. Do not use any tool.";
 const TASK_PROMPT =
   "Read notes.md and count.txt. Then reply with one line: the title of notes.md and the number in count.txt. " +
@@ -60,16 +60,19 @@ const DEFERRED = (...tools: string[]): BridgeChange => ({
 const VARIANTS: Variant[] = [
   { name: "current" },
   { name: "with-pi-docs-section", extension: DOCS_EXTENSION },
-  { name: "with-all-openbot-tools", bridge: { toolExposure: null } },
+  { name: "with-all-dani-dex-tools", bridge: { toolExposure: null } },
   { name: "before", extension: DOCS_EXTENSION, bridge: { toolExposure: null } },
   { name: "no-llama-cpp", settings: { extensions: ["-builtin:llama.cpp"] } },
   { name: "no-codemode", settings: { extensions: ["-builtin:codemode"] } },
   { name: "no-tool-search", settings: { extensions: ["-builtin:tool-search"] } },
   { name: "no-prompt-templates", flags: ["--no-prompt-templates"] },
   { name: "no-skills", flags: ["--no-skills"] },
-  { name: "two-openbot-tools-deferred", bridge: DEFERRED("request_api_key", "suggest_marketplace_app") },
+  { name: "two-dani-dex-tools-deferred", bridge: DEFERRED("request_api_key", "suggest_marketplace_app") },
   { name: "ask-ui-deferred-too", bridge: DEFERRED("ask_ui", "request_api_key", "suggest_marketplace_app") },
-  { name: "all-openbot-tools-deferred", bridge: { exposure: "deferred", toolExposure: null, description: "dani-dex" } },
+  {
+    name: "all-dani-dex-tools-deferred",
+    bridge: { exposure: "deferred", toolExposure: null, description: "dani-dex" },
+  },
 ];
 
 const MEASURE_EXTENSION = `import { appendFileSync } from "node:fs";
@@ -136,7 +139,7 @@ const KEY = process.env.INCEPTION_API_KEY?.trim();
 if (!KEY) throw new Error("Set INCEPTION_API_KEY to an Inception key.");
 delete process.env.INCEPTION_API_KEY;
 
-const root = await realpath(await mkdtemp(join(tmpdir(), "openbot-pi-prompt-bench-")));
+const root = await realpath(await mkdtemp(join(tmpdir(), "dani-dex-pi-prompt-bench-")));
 const cli = await runCauseEffect(resolvePiCli({ bundledExecutable: process.env.PI_CLI }));
 const report: { cli: { executable: string; version: string }; model: string; tokensUsed: number; runs: RunReport[] } = {
   cli: { executable: cli.executable, version: cli.version },

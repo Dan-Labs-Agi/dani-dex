@@ -1,4 +1,4 @@
-import type { TeachStep, TeachTrace } from "@openbot/contracts/ipc";
+import type { TeachStep, TeachTrace } from "@dani-dex/contracts/ipc";
 import { describe, expect, it } from "vitest";
 import { type ReplayExecutor, replayParameters, replayTrace } from "./teach-replay";
 

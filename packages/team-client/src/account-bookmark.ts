@@ -1,4 +1,4 @@
-import { ACCOUNT_BOOKMARK_HEADER, newerAccountBookmark } from "@openbot/contracts/account-bookmark";
+import { ACCOUNT_BOOKMARK_HEADER, newerAccountBookmark } from "@dani-dex/contracts/account-bookmark";
 
 const bookmarks = new Map<string, string>();
 

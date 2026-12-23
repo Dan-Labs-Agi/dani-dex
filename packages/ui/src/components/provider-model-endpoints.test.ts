@@ -1,4 +1,4 @@
-import type { CustomProviderHarness } from "@openbot/contracts/ipc";
+import type { CustomProviderHarness } from "@dani-dex/contracts/ipc";
 import { describe, expect, it } from "vitest";
 import {
   endpointIdOfModel,

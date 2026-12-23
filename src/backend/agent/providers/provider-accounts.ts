@@ -1,5 +1,5 @@
 import { spawn } from "node:child_process";
-import type { AgentProviderId } from "@openbot/contracts/agent-providers";
+import type { AgentProviderId } from "@dani-dex/contracts/agent-providers";
 import {
   type AccountUsage,
   type AccountUsageLimit,
@@ -15,15 +15,15 @@ import {
   type ProviderUsageResetOutcome,
   type ProviderUsageResets,
   usageQuotaForModel,
-} from "@openbot/contracts/ipc";
-import { CLAUDE_API_KEY_ACCOUNT_ID } from "@openbot/contracts/team-protocol/claude-api-key-v1";
-import { sourceText } from "@openbot/i18n/source";
-import { createOpenBotLogger } from "@openbot/logging";
+} from "@dani-dex/contracts/ipc";
+import { CLAUDE_API_KEY_ACCOUNT_ID } from "@dani-dex/contracts/team-protocol/claude-api-key-v1";
+import { sourceText } from "@dani-dex/i18n/source";
+import { createDaniDexLogger } from "@dani-dex/logging";
 import { Cause, Deferred, Effect, Exit, Fiber, Schema, type Scope, Semaphore } from "effect";
 import { type AgentCliInfo, cliPathEnvironment, cliSpawnTarget } from "../../process/cli";
 import { stopProcessTree } from "../../process/windows-process-tree";
 import { type AccountReadResult, CLAUDE_CLI_API_KEY_ACCOUNT_TYPE } from "../../protocol";
-import { googleSignInByOpenBot, startAcpAuthentication } from "../../providers/acp/acp-sign-in";
+import { googleSignInByDaniDex, startAcpAuthentication } from "../../providers/acp/acp-sign-in";
 import type { AgentClient } from "../../providers/agent-client";
 import { ProviderSignInError } from "../../providers/provider-client-effects";
 import {
@@ -34,7 +34,7 @@ import {
 } from "../../providers/provider-drivers";
 import type { ProviderTempOptions } from "../../providers/provider-temp";
 import { shortenDiagnostic } from "../../providers/stderr-diagnostics";
-import { captureBrowser, signInPageByOpenBot } from "../browser/browser-capture";
+import { captureBrowser, signInPageByDaniDex } from "../browser/browser-capture";
 import { providerLabel } from "../conversation/thread-items";
 import { usageWindowResetSince } from "../usage/account-usage";
 import { UsageReadGate } from "../usage/usage-read-gate";
@@ -42,7 +42,7 @@ import { type CliCodeLogin, type CliCodePrompt, pasteCodeLoginSupported, startCl
 import type { ProviderAccountStore, StoredProviderAccount, StoredProviderAccountPool } from "./provider-account-store";
 import { ProviderProcessFailed, waitForSignInProcess, waitForSuccessfulProcess } from "./provider-status";
 
-const logger = createOpenBotLogger("provider-accounts");
+const logger = createDaniDexLogger("provider-accounts");
 
 const ACCOUNT_CHECK_TTL_MS = 5 * 60_000;
 const ACCOUNT_CLI_CONCURRENCY = 4;
@@ -309,11 +309,11 @@ export class ProviderAccounts {
             timeoutMs: command.timeoutMs,
             ...(added ? {} : { logout: true }),
             privateTemp: this.#host.signInTemp(provider),
-            ...(googleSignInByOpenBot(onHost) ? { openSignInPage: { site: "google", open: openExternal } } : {}),
+            ...(googleSignInByDaniDex(onHost) ? { openSignInPage: { site: "google", open: openExternal } } : {}),
           });
           return yield* login.done;
         }
-        const browser = signInPageByOpenBot(onHost, command) ? yield* captureBrowser(openExternal) : {};
+        const browser = signInPageByDaniDex(onHost, command) ? yield* captureBrowser(openExternal) : {};
         const target = cliSpawnTarget(cli.executable, command.argv);
         const child = yield* Effect.acquireRelease(
           Effect.sync(() =>

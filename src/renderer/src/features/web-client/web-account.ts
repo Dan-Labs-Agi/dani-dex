@@ -1,6 +1,6 @@
-import type { AccountSession, AvatarColor, AvatarImageInput } from "@openbot/contracts/ipc";
-import { isBoolean, isDynamicRecord, isNumber, isString } from "@openbot/contracts/runtime-values";
-import { currentText } from "@openbot/ui/text";
+import type { AccountSession, AvatarColor, AvatarImageInput } from "@dani-dex/contracts/ipc";
+import { isBoolean, isDynamicRecord, isNumber, isString } from "@dani-dex/contracts/runtime-values";
+import { currentText } from "@dani-dex/ui/text";
 
 export interface WebAccountCalls {
   updateName: (name: string) => Promise<void>;

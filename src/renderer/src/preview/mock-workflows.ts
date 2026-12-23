@@ -1,9 +1,9 @@
 import {
   applyWorkflowFolderAction,
+  type DaniDexDesktopApi,
   EMPTY_WORKFLOW_FOLDERS,
   isWorkflowStepKind,
   nodeAgentId,
-  type OpenBotDesktopApi,
   prunedWorkflowFolders,
   type StartWorkflowRunInput,
   WORKFLOW_AUTO_VERSION_INTERVAL_MS,
@@ -33,18 +33,18 @@ import {
   workflowFixedCatalogModel,
   workflowGitHubTriggerRepositories,
   workflowGraphFormat,
-} from "@openbot/contracts/ipc";
-import { sourceText } from "@openbot/i18n/source";
-import { nextValidRoutineOccurrence } from "@openbot/team-client/routine-schedule";
-import { workflowMediaCreditsOf, workflowMediaProvidersOf } from "@openbot/team-client/workflow-decoding";
+} from "@dani-dex/contracts/ipc";
+import { sourceText } from "@dani-dex/i18n/source";
+import { nextValidRoutineOccurrence } from "@dani-dex/team-client/routine-schedule";
+import { workflowMediaCreditsOf, workflowMediaProvidersOf } from "@dani-dex/team-client/workflow-decoding";
 
 const PREVIEW_HOOKS = "https://hooks.openbot.run/wf";
 
 const PREVIEW_GITHUB_CATALOG: WorkflowGitHubCatalog = {
   connected: true,
   repositories: [
-    { fullName: "openbot-preview/app", private: false, canWrite: true, events: true },
-    { fullName: "openbot-preview/docs", private: true, canWrite: false, events: true },
+    { fullName: "dani-dex-preview/app", private: false, canWrite: true, events: true },
+    { fullName: "dani-dex-preview/docs", private: true, canWrite: false, events: true },
   ],
 };
 
@@ -60,7 +60,7 @@ const PREVIEW_GITHUB_OPTIONS: WorkflowGitHubRepositoryOptions = {
 function previewItem(node: WorkflowNode, number: number, title: string): WorkflowGitHubItem {
   const repositories = workflowGitHubTriggerRepositories(node.fields);
   return {
-    repository: repositories[number % Math.max(repositories.length, 1)] ?? "openbot-preview/app",
+    repository: repositories[number % Math.max(repositories.length, 1)] ?? "dani-dex-preview/app",
     number,
     pullRequest: false,
     title,
@@ -196,7 +196,7 @@ export function mockWorkflows(
   seeds: readonly MockWorkflowSeed[],
   emit: (workflowId: string) => void,
   emitFolders: () => void = () => undefined,
-): OpenBotDesktopApi["workflows"] {
+): DaniDexDesktopApi["workflows"] {
   const records = new Map<string, MockWorkflowRecord>();
   const stamp = () => new Date().toISOString();
   const webhooks = new Set<string>();

@@ -16,35 +16,35 @@ import {
   type WorkflowSaveResult,
   type WorkflowStep,
   type WorkflowSummary,
-} from "@openbot/contracts/ipc";
+} from "@dani-dex/contracts/ipc";
 import {
   WORKFLOW_PRESENCE_LIMITS,
   type WorkflowSpot,
   type WorkflowSpotEvent,
   type WorkflowSpotInput,
-} from "@openbot/contracts/team-protocol/workflow-presence-v1";
-import type { AppTextKey } from "@openbot/i18n";
-import { toast } from "@openbot/ui";
-import type { WorkflowCanvasProps } from "@openbot/ui/features/workflows/WorkflowCanvas";
-import type { WorkflowCanvasTabs } from "@openbot/ui/features/workflows/WorkflowTabs";
-import type { WorkflowBuild } from "@openbot/ui/features/workflows/workflow-build";
+} from "@dani-dex/contracts/team-protocol/workflow-presence-v1";
+import type { AppTextKey } from "@dani-dex/i18n";
+import { toast } from "@dani-dex/ui";
+import type { WorkflowCanvasProps } from "@dani-dex/ui/features/workflows/WorkflowCanvas";
+import type { WorkflowCanvasTabs } from "@dani-dex/ui/features/workflows/WorkflowTabs";
+import type { WorkflowBuild } from "@dani-dex/ui/features/workflows/workflow-build";
 import {
   EMPTY_GITHUB_HISTORY,
   githubItemUrl,
   type WorkflowGitHubCanvas,
-} from "@openbot/ui/features/workflows/workflow-github";
-import { stableJson } from "@openbot/ui/features/workflows/workflow-history";
-import { mergeWorkflowGraphs } from "@openbot/ui/features/workflows/workflow-merge";
+} from "@dani-dex/ui/features/workflows/workflow-github";
+import { stableJson } from "@dani-dex/ui/features/workflows/workflow-history";
+import { mergeWorkflowGraphs } from "@dani-dex/ui/features/workflows/workflow-merge";
 import type {
   WorkflowChannel,
   WorkflowDiscordServer,
   WorkflowPlace,
   WorkflowSlackWorkspace,
   WorkflowTelegramChat,
-} from "@openbot/ui/features/workflows/workflow-model";
-import type { WorkflowOwnSpot } from "@openbot/ui/features/workflows/workflow-presence";
-import { EMPTY_WORKFLOW_RUN_VIEW, sameWorkflowStep } from "@openbot/ui/features/workflows/workflow-run-view";
-import { useText } from "@openbot/ui/text";
+} from "@dani-dex/ui/features/workflows/workflow-model";
+import type { WorkflowOwnSpot } from "@dani-dex/ui/features/workflows/workflow-presence";
+import { EMPTY_WORKFLOW_RUN_VIEW, sameWorkflowStep } from "@dani-dex/ui/features/workflows/workflow-run-view";
+import { useText } from "@dani-dex/ui/text";
 import { createEffect, createMemo, createSignal, onSettled, untrack } from "solid-js";
 import { agentAskedHere } from "../../agent-requests";
 import type { DesktopAnalyticsScope, WorkflowAnalyticsAction } from "../../analytics";

@@ -1,9 +1,9 @@
-import { AppLogo } from "@openbot/brand";
+import { AppLogo } from "@dani-dex/brand";
 import {
   WEB_MESSAGING_INSTALL_KEY_PREFIX,
   type WebMessagingInstallPlatform,
-} from "@openbot/contracts/web-messaging-install";
-import { DiscordMark, SlackMark } from "@openbot/ui/features/settings/brand-marks";
+} from "@dani-dex/contracts/web-messaging-install";
+import { DiscordMark, SlackMark } from "@dani-dex/ui/features/settings/brand-marks";
 import type { JSX } from "@solidjs/web";
 import { createSignal, onSettled, Show } from "solid-js";
 import { handOffToWebClient } from "../landing/web-messaging-handoff";

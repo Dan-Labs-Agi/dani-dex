@@ -1,5 +1,5 @@
-import type { AgentSessionSettings as Settings } from "@openbot/contracts/ipc";
-import { AgentSessionSettings } from "@openbot/ui/features/conversation/AgentSessionSettings";
+import type { AgentSessionSettings as Settings } from "@dani-dex/contracts/ipc";
+import { AgentSessionSettings } from "@dani-dex/ui/features/conversation/AgentSessionSettings";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 
 const snapshot: Settings = {

@@ -1,21 +1,21 @@
 import { describe, expect, it } from "vitest";
 import {
   ACP_SESSION_PROCESS_START_TIMEOUT_MS,
+  DANI_DEX_ACP_CLIENT_CAPABILITIES,
+  DANI_DEX_ACP_CLIENT_INFO,
   isDynamicToolNamespace,
-  OPENBOT_ACP_CLIENT_CAPABILITIES,
-  OPENBOT_ACP_CLIENT_INFO,
   withStartModels,
 } from "./acp-client";
 
 describe("ACP client contract", () => {
   it("never claims file or terminal access it does not serve", () => {
-    expect(OPENBOT_ACP_CLIENT_CAPABILITIES.fs).toEqual({ readTextFile: false, writeTextFile: false });
-    expect(OPENBOT_ACP_CLIENT_CAPABILITIES.terminal).toBe(false);
+    expect(DANI_DEX_ACP_CLIENT_CAPABILITIES.fs).toEqual({ readTextFile: false, writeTextFile: false });
+    expect(DANI_DEX_ACP_CLIENT_CAPABILITIES.terminal).toBe(false);
   });
 
   it("names itself with the product title", () => {
-    expect(OPENBOT_ACP_CLIENT_INFO.title).toBe("dani-dex");
-    expect(OPENBOT_ACP_CLIENT_INFO.version).toMatch(/^\d+\.\d+\.\d+$/u);
+    expect(DANI_DEX_ACP_CLIENT_INFO.title).toBe("dani-dex");
+    expect(DANI_DEX_ACP_CLIENT_INFO.version).toMatch(/^\d+\.\d+\.\d+$/u);
   });
 
   it("gives a session process time to start", () => {

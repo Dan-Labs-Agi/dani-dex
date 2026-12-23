@@ -3,8 +3,8 @@ import { mkdir, mkdtemp, realpath, rm, writeFile } from "node:fs/promises";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import type { McpServerConfig } from "@openbot/contracts/ipc";
-import { sourceText } from "@openbot/i18n/source";
+import type { McpServerConfig } from "@dani-dex/contracts/ipc";
+import { sourceText } from "@dani-dex/i18n/source";
 import { mcpProviderFailureKind } from "../../../src/backend/agent/providers/provider-diagnostics";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
 import type { McpServerDrop } from "../../../src/backend/mcp/mcp-provider-shapes";
@@ -13,7 +13,7 @@ import type { AgentClient } from "../../../src/backend/providers/agent-client";
 import { requireProviderDriver } from "../../../src/backend/providers/provider-drivers";
 import { startThread, stopClients } from "../../provider-fakes/host";
 
-const OUT = resolve(import.meta.dirname, "../../../.openbot-build/grok-mcp-sign-in-e2e");
+const OUT = resolve(import.meta.dirname, "../../../.dani-build/grok-mcp-sign-in-e2e");
 const NL = String.fromCharCode(10);
 const NAME = "metricool";
 const STATUS_TIMEOUT_MS = 60_000;
@@ -28,7 +28,7 @@ interface Report {
 }
 
 const report: Report = { passed: false, drops: [], diagnostics: [], mcpRequests: 0 };
-const root = await realpath(await mkdtemp(join(tmpdir(), "openbot-grok-mcp-sign-in-e2e-")));
+const root = await realpath(await mkdtemp(join(tmpdir(), "dani-dex-grok-mcp-sign-in-e2e-")));
 const clients: AgentClient[] = [];
 const saved = { ...process.env };
 

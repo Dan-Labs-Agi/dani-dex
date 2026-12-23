@@ -24,7 +24,7 @@ const KONAMI = [
   "a",
 ];
 const CYCLE: readonly GlassShape[] = ["lens", "diamond", "prism", "torus", "blob", "pill"];
-const PARTY_TOKEN = "--openbot-logo-production";
+const PARTY_TOKEN = "--dani-logo-production";
 const WHITE = "#ffffff";
 const SHAKE_TRAVEL = 30;
 const SHAKE_FLIPS = 4;

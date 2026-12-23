@@ -17,46 +17,46 @@ import {
   type SaveCustomProviderInput,
   savedCustomModelId,
   type UpdateCustomProviderInput,
-} from "@openbot/contracts/ipc";
-import { Text } from "@openbot/ui";
-import type { ProviderAccountActions } from "@openbot/ui/components/provider-accounts";
-import { servesCustomProvider } from "@openbot/ui/components/provider-row";
-import type { AccountUsageProviderRow } from "@openbot/ui/features/account/account-usage-view";
+} from "@dani-dex/contracts/ipc";
+import { Text } from "@dani-dex/ui";
+import type { ProviderAccountActions } from "@dani-dex/ui/components/provider-accounts";
+import { servesCustomProvider } from "@dani-dex/ui/components/provider-row";
+import type { AccountUsageProviderRow } from "@dani-dex/ui/features/account/account-usage-view";
 import {
   AcpRegistrySettings,
   type AcpRegistrySettingsApi,
-} from "@openbot/ui/features/custom-providers/AcpRegistrySettings";
+} from "@dani-dex/ui/features/custom-providers/AcpRegistrySettings";
 import {
   CustomAgentSettings,
   type CustomAgentSettingsApi,
-} from "@openbot/ui/features/custom-providers/CustomAgentSettings";
-import { CustomProviderDialog } from "@openbot/ui/features/custom-providers/CustomProviderDialog";
-import { CustomProviderPresetDialog } from "@openbot/ui/features/custom-providers/CustomProviderPresetDialog";
-import { savedCustomProviderDraft } from "@openbot/ui/features/custom-providers/custom-provider-form";
-import { localServerProbes, presetSetupProvider } from "@openbot/ui/features/custom-providers/custom-provider-presets";
-import { DetectedProviderSetup } from "@openbot/ui/features/custom-providers/DetectedProviderSetup";
-import { DetectedProviders } from "@openbot/ui/features/custom-providers/DetectedProviders";
+} from "@dani-dex/ui/features/custom-providers/CustomAgentSettings";
+import { CustomProviderDialog } from "@dani-dex/ui/features/custom-providers/CustomProviderDialog";
+import { CustomProviderPresetDialog } from "@dani-dex/ui/features/custom-providers/CustomProviderPresetDialog";
+import { savedCustomProviderDraft } from "@dani-dex/ui/features/custom-providers/custom-provider-form";
+import { localServerProbes, presetSetupProvider } from "@dani-dex/ui/features/custom-providers/custom-provider-presets";
+import { DetectedProviderSetup } from "@dani-dex/ui/features/custom-providers/DetectedProviderSetup";
+import { DetectedProviders } from "@dani-dex/ui/features/custom-providers/DetectedProviders";
 import type {
   DetectedProvider,
   DetectedProviderApi,
   ProviderDetection,
-} from "@openbot/ui/features/custom-providers/detected-providers";
+} from "@dani-dex/ui/features/custom-providers/detected-providers";
 import {
   type FreeRouteSourceChoice,
   FreeRouteSourceSetting,
   freeRouteHeaderInputs,
   freeRouteSourceOf,
-} from "@openbot/ui/features/custom-providers/FreeRouteSourceSetting";
+} from "@dani-dex/ui/features/custom-providers/FreeRouteSourceSetting";
 import {
   ProviderDetectionSettings,
   type ProviderDetectionSettingsValue,
-} from "@openbot/ui/features/custom-providers/ProviderDetectionSettings";
+} from "@dani-dex/ui/features/custom-providers/ProviderDetectionSettings";
 import {
   isKeyDialogProvider,
   type KeyDialogProvider,
   OpenCodeKeyDialog,
   type ProviderKeyApi,
-} from "@openbot/ui/features/settings/OpenCodeKeyDialog";
+} from "@dani-dex/ui/features/settings/OpenCodeKeyDialog";
 import {
   type ProviderClaudeCompactWindow,
   type ProviderClaudeUserSetup,
@@ -66,8 +66,8 @@ import {
   type ProviderPromptCache,
   type ProviderSettingsDetail,
   ProviderSettingsPage,
-} from "@openbot/ui/features/settings/ProviderSettingsPage";
-import { useText } from "@openbot/ui/text";
+} from "@dani-dex/ui/features/settings/ProviderSettingsPage";
+import { useText } from "@dani-dex/ui/text";
 import type { JSX } from "@solidjs/web";
 import { createEffect, createMemo, createSignal, createStore, Show, untrack } from "solid-js";
 import { ProviderSignInDialogs } from "../../components/ProviderSignInDialogs";

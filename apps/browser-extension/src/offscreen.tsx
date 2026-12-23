@@ -1,7 +1,7 @@
-import type { XReplyPayload } from "@openbot/contracts/browser-extension-x";
-import { isDynamicRecord } from "@openbot/contracts/runtime-values";
-import { formatLocale, loadLocale, resolveLocale } from "@openbot/i18n";
-import { currentText, TextProvider } from "@openbot/ui/text";
+import type { XReplyPayload } from "@dani-dex/contracts/browser-extension-x";
+import { isDynamicRecord } from "@dani-dex/contracts/runtime-values";
+import { formatLocale, loadLocale, resolveLocale } from "@dani-dex/i18n";
+import { currentText, TextProvider } from "@dani-dex/ui/text";
 import { render } from "@solidjs/web";
 import { type ClientBrowserLink, createClientBrowserLink } from "./client-browser-link";
 import {

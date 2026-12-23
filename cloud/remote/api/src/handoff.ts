@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import type { DiscordDelivery } from "@openbot/contracts/signal-protocol/discord-api";
+import type { DiscordDelivery } from "@dani-dex/contracts/signal-protocol/discord-api";
 import type { Server } from "bun";
 import { Effect, type ManagedRuntime } from "effect";
 import {

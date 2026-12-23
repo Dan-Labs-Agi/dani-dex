@@ -17,9 +17,9 @@ import {
 } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { basename, dirname, isAbsolute, join, relative, resolve } from "node:path";
-import { avatarFileExtension, isValidAvatarImage } from "@openbot/contracts/avatar-images";
-import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
-import type { AgentProfileDraft } from "@openbot/contracts/ipc";
+import { avatarFileExtension, isValidAvatarImage } from "@dani-dex/contracts/avatar-images";
+import { INPUT_LIMITS } from "@dani-dex/contracts/input-limits";
+import type { AgentProfileDraft } from "@dani-dex/contracts/ipc";
 import {
   AGENT_FOLDER_LIMIT,
   AGENT_PROVIDERS,
@@ -66,11 +66,11 @@ import {
   type SaveAgentProfileResult,
   type SidebarLayoutSnapshot,
   type UpdateAgentInput,
-} from "@openbot/contracts/ipc";
-import { type DynamicRecord, isBoolean, isNumber, isOneOf, isString } from "@openbot/contracts/runtime-values";
-import { isGeneratedAgentId, isUuidV4, legacyAgentId } from "@openbot/contracts/validation";
-import { sourceText } from "@openbot/i18n/source";
-import { createOpenBotLogger, toLogValue } from "@openbot/logging";
+} from "@dani-dex/contracts/ipc";
+import { type DynamicRecord, isBoolean, isNumber, isOneOf, isString } from "@dani-dex/contracts/runtime-values";
+import { isGeneratedAgentId, isUuidV4, legacyAgentId } from "@dani-dex/contracts/validation";
+import { sourceText } from "@dani-dex/i18n/source";
+import { createDaniDexLogger, toLogValue } from "@dani-dex/logging";
 import { Effect, Result, Semaphore, Stream } from "effect";
 import { agentAvatarUrl, parseAgentAvatarUrl } from "../agent/agent-avatar-url";
 import {
@@ -82,11 +82,11 @@ import {
 import { ProfileCreationRecovery } from "../agent/profiles/profile-creation-recovery";
 import { defaultModelFor } from "../agent/providers/default-model";
 import { automationRoot } from "../automation-command";
+import { type DaniDexDatabase, type ProviderSession, stableThreadId } from "../dani-dex-database";
 import type { AgentModelChange } from "../database/agent-roster";
 import { StoredStateFailure, storedIO, storedSync } from "../database/stored-state-effects";
 import { isEmptyStoredFile, isHeldTargetError, parseStoredJson, writeFileAtomically } from "../lib/atomic-json-file";
 import { isPathInside } from "../lib/path-containment";
-import { type OpenBotDatabase, type ProviderSession, stableThreadId } from "../openbot-database";
 import { isRecord } from "../protocol";
 
 type StoredAgent = AgentSummary & { access: AgentAccess; computerUse: boolean };
@@ -158,7 +158,7 @@ const LEGACY_AGENTS_STATE_KEY = "bots";
 const LEGACY_AGENTS_IMPORT_COMMAND_ID = "legacy-import:bots:v1";
 const CLAUDE_FAST_MODE_RESET_COMMAND_ID = "agent-fast-mode:claude-reset:v1";
 
-const logger = createOpenBotLogger("agent-store");
+const logger = createDaniDexLogger("agent-store");
 
 const fsPromisesWithoutAsarArchives: typeof nodeFsPromises = process.versions.electron
   ? createRequire(import.meta.url)("original-fs").promises
@@ -211,7 +211,7 @@ export class AgentStore {
   readonly #duplicationsRoot: string;
   readonly #automationRoot: string;
   readonly #profileCreationRecovery: ProfileCreationRecovery;
-  readonly #database: OpenBotDatabase;
+  readonly #database: DaniDexDatabase;
   #state: StoredState = { version: 2, examplesInitialized: false, agents: [] };
   readonly #avatarUpdateQueue = Semaphore.makeUnsafe(1);
   readonly #creationQueue = Semaphore.makeUnsafe(1);
@@ -221,15 +221,15 @@ export class AgentStore {
   constructor(
     userDataPath: string,
     homePath: string,
-    database: OpenBotDatabase,
+    database: DaniDexDatabase,
     agentDefaults: () => AgentDefaults = () => DEFAULT_AGENT_DEFAULTS,
-    openbotRoot = join(homePath, "dani-dex"),
+    daniDexRoot = join(homePath, "dani-dex"),
   ) {
     this.#statePath = join(userDataPath, LEGACY_AGENTS_STATE_FILE);
-    this.#agentsRoot = join(openbotRoot, "Agents");
-    this.#legacyAgentsRoot = join(openbotRoot, "Bots");
-    this.#sharedRoot = join(openbotRoot, "Shared");
-    this.#downloadsRoot = join(openbotRoot, "Downloads");
+    this.#agentsRoot = join(daniDexRoot, "Agents");
+    this.#legacyAgentsRoot = join(daniDexRoot, "Bots");
+    this.#sharedRoot = join(daniDexRoot, "Shared");
+    this.#downloadsRoot = join(daniDexRoot, "Downloads");
     this.#avatarsRoot = join(userDataPath, "avatars", "agents");
     this.channelImagesRoot = join(userDataPath, "avatars", "channels");
     this.#duplicationsRoot = join(userDataPath, "agent-duplications");
@@ -246,7 +246,7 @@ export class AgentStore {
     return this.#agentDefaults();
   }
 
-  get database(): OpenBotDatabase {
+  get database(): DaniDexDatabase {
     return this.#database;
   }
 

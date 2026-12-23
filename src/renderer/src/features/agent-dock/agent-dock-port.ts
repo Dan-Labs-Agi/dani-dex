@@ -1,10 +1,10 @@
-import type { OpenBotDesktopApi } from "@openbot/contracts/ipc";
+import type { DaniDexDesktopApi } from "@dani-dex/contracts/ipc";
 
 interface AgentDockPort {
-  agentDock: OpenBotDesktopApi["agentDock"];
-  agent: Pick<OpenBotDesktopApi["agent"], "respondToBrowserSecret">;
+  agentDock: DaniDexDesktopApi["agentDock"];
+  agent: Pick<DaniDexDesktopApi["agent"], "respondToBrowserSecret">;
 }
 
 export function agentDockPort(): AgentDockPort {
-  return window.openbot;
+  return window.daniDex;
 }

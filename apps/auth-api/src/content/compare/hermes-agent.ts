@@ -1,5 +1,5 @@
-import { OPENBOT_LINKS } from "../../lib/landing-links";
-import { type Comparison, OPENBOT_TEXT } from "./comparison";
+import { DANI_DEX_LINKS } from "../../lib/landing-links";
+import { type Comparison, DANI_DEX_TEXT } from "./comparison";
 
 const HERMES_DOCS = "https://hermes-agent.nousresearch.com/docs";
 
@@ -7,7 +7,7 @@ export const HERMES_AGENT_COMPARISON: Comparison = {
   rival: { name: "Hermes Agent", mark: "hermes-agent" },
   answer:
     "Both apps run AI agents on your own computer. Choose dani-dex if you want Codex, Claude Code, Gemini and Grok CLI to work as a team with the plans you already pay for, including Claude Pro or Max and Google AI Pro, and to reach them from iPhone and Android apps. Choose Hermes Agent if you want an open-source agent under the MIT license that learns skills over time and talks to you in messaging apps such as WhatsApp or Signal.",
-  chooseOpenBot: [
+  chooseDaniDex: [
     "You pay for Claude Pro or Max, or Google AI Pro or Ultra, and want your agents to use that plan.",
     "You want Codex, Claude Code, Gemini, Grok CLI, Cursor CLI, Cline, Pi and Muse Code as agents in one team, each with its own job.",
     "You want iPhone and Android apps that connect to your own computer.",
@@ -25,73 +25,73 @@ export const HERMES_AGENT_COMPARISON: Comparison = {
     {
       icon: "cpu",
       topic: "Models and plans",
-      openbot: OPENBOT_TEXT.models,
+      daniDex: DANI_DEX_TEXT.models,
       rival:
         "API keys from many providers, OpenRouter, and local models. Sign in with ChatGPT, SuperGrok or GitHub Copilot. As its model, a Claude plan works only on Max with extra usage credits; a consumer Gemini plan does not work.",
-      better: "openbot",
+      better: "daniDex",
     },
     {
       icon: "laptop",
       topic: "Where agents work",
-      openbot: "On the computer that runs dani-dex.",
+      daniDex: "On the computer that runs dani-dex.",
       rival:
         "On your computer, a server, or in Docker. Hermes Cloud, which Nous Research hosts, costs a daily price plus the models you use.",
     },
     {
       icon: "cloud",
       topic: "When your computer is off",
-      openbot: OPENBOT_TEXT.offline,
+      daniDex: DANI_DEX_TEXT.offline,
       rival:
         "Scheduled tasks run on the server or cloud computer that runs Hermes. On a laptop, they stop while Hermes is stopped.",
     },
     {
       icon: "phone",
       topic: "Remote access",
-      openbot: OPENBOT_TEXT.remote,
+      daniDex: DANI_DEX_TEXT.remote,
       rival:
         "Messaging apps such as Telegram, WhatsApp, Signal and Slack, which carry your messages. No native iPhone or Android app is stated.",
-      better: "openbot",
+      better: "daniDex",
     },
     {
       icon: "refresh",
       topic: "Backup models",
-      openbot: OPENBOT_TEXT.backupModels,
+      daniDex: DANI_DEX_TEXT.backupModels,
       rival:
         "When a provider has rate limits or server errors, Hermes Agent moves to backup models from other providers by itself, in the order that you set.",
     },
     {
       icon: "key",
       topic: "Logins and payments",
-      openbot: OPENBOT_TEXT.logins,
+      daniDex: DANI_DEX_TEXT.logins,
       rival:
         "An encrypted vault on your computer keeps logins, payment cards and addresses. Passwords and card numbers go only into the page, and Hermes asks you before each card fill. It also uses 1Password or Bitwarden.",
     },
     {
       icon: "mic",
       topic: "Voice",
-      openbot: OPENBOT_TEXT.voice,
+      daniDex: DANI_DEX_TEXT.voice,
       rival:
         "Push-to-talk in the terminal, and spoken replies in Telegram and Discord. Speech recognition can run on your computer with no API key.",
     },
     {
       icon: "contact",
       topic: "Chat apps",
-      openbot: OPENBOT_TEXT.chatApps,
+      daniDex: DANI_DEX_TEXT.chatApps,
       rival: "Telegram, Discord, Slack, WhatsApp, Signal, SMS, email, Matrix and about 20 more.",
       better: "rival",
     },
     {
       icon: "users",
       topic: "Teams",
-      openbot: OPENBOT_TEXT.teams,
+      daniDex: DANI_DEX_TEXT.teams,
       rival:
         "10 subagents at once by default, and you can set more. Bots with their own roles talk in group chats of up to six. Several people can use one Hermes instance through messaging apps, with an allowlist.",
-      better: "openbot",
+      better: "daniDex",
     },
     {
       icon: "lock",
       topic: "Your data",
-      openbot:
+      daniDex:
         "Workspaces, chats and files stay in a database on your computer. The provider you choose gets the requests you send.",
       rival:
         "Conversations, memory and skills stay in ~/.hermes on your computer, with no telemetry. The provider you choose gets the requests you send.",
@@ -99,7 +99,7 @@ export const HERMES_AGENT_COMPARISON: Comparison = {
     {
       icon: "tag",
       topic: "Price and account",
-      openbot:
+      daniDex:
         "Free for noncommercial use; commercial use needs a license. Your agents use the plans you already pay for.",
       rival:
         "Free under the MIT license, also for commercial use. No account is necessary. You pay your model provider, and Hermes Cloud if you use it.",
@@ -108,21 +108,21 @@ export const HERMES_AGENT_COMPARISON: Comparison = {
     {
       icon: "globe",
       topic: "Where you can use it",
-      openbot: OPENBOT_TEXT.regions,
+      daniDex: DANI_DEX_TEXT.regions,
       rival:
         "Anywhere: you run it yourself. Hermes Cloud uses the nearest of 14 locations in Europe, North America, Asia and Australia. The interface is in 17 languages.",
     },
     {
       icon: "devices",
       topic: "Apps",
-      openbot: OPENBOT_TEXT.apps,
+      daniDex: DANI_DEX_TEXT.apps,
       rival:
         "A command line, a terminal UI, a web dashboard, and Hermes Desktop for macOS, Windows and Linux. The command line also runs on Android in Termux. No iPhone or Android app is stated.",
     },
     {
       icon: "code",
       topic: "Source code",
-      openbot: "On GitHub, under the PolyForm Noncommercial License 1.0.0.",
+      daniDex: "On GitHub, under the PolyForm Noncommercial License 1.0.0.",
       rival: "On GitHub, under the MIT License.",
     },
   ],
@@ -131,34 +131,34 @@ export const HERMES_AGENT_COMPARISON: Comparison = {
   sections: [
     {
       title: "Models and the plans you pay for",
-      openbot: OPENBOT_TEXT.plansSection,
+      daniDex: DANI_DEX_TEXT.plansSection,
       rival:
         "Hermes Agent calls a model through an API. It works with many providers, OpenRouter and Nous Portal, and with local models on any OpenAI-compatible server, such as Ollama or vLLM. It can sign in with a ChatGPT account, a SuperGrok or X Premium+ subscription, or GitHub Copilot. As its own model, a Claude plan works only on Max, and then it uses only the extra usage credits that you buy; with Claude Pro, you need an API key. There is no way to use a consumer Gemini plan: Gemini needs a Google API key.",
-      better: "openbot",
+      better: "daniDex",
     },
     {
       title: "Where the work happens",
-      openbot: OPENBOT_TEXT.workSection,
+      daniDex: DANI_DEX_TEXT.workSection,
       rival:
         "Hermes Agent runs on your computer, on a server, or in Docker. Its commands can run on that computer, in Docker, over SSH, or in cloud sandboxes such as Modal and Daytona. Hermes Cloud runs it on a computer that Nous Research hosts, for a daily price, and the models and tools it uses cost extra. On a laptop, tasks stop while Hermes is stopped.",
     },
     {
       title: "Phones and remote access",
-      openbot: OPENBOT_TEXT.phonesSection,
+      daniDex: DANI_DEX_TEXT.phonesSection,
       rival:
         "Hermes Agent reaches your phone through messaging apps: Telegram, WhatsApp, Signal, Slack, SMS, email, iMessage through BlueBubbles, and many more. Your messages then go through the messaging service that you choose. Hermes Desktop can also connect to a Hermes backend on another computer. The documentation states no native iPhone or Android app.",
-      better: "openbot",
+      better: "daniDex",
     },
     {
       title: "How agents work as a team",
-      openbot: OPENBOT_TEXT.teamSection,
+      daniDex: DANI_DEX_TEXT.teamSection,
       rival:
         "Hermes Agent starts up to 10 subagents at once by default, and you can set a higher limit. In Bot Mode, each Bot has its own role, model, memory and skills; Bots talk in group chats of up to six and send messages to each other. Bundled skills can give coding work to Claude Code, Codex or OpenCode. Several people can use one Hermes instance through messaging apps such as Slack or Telegram, and an allowlist controls who can talk to it.",
-      better: "openbot",
+      better: "daniDex",
     },
     {
       title: "Data and privacy",
-      openbot:
+      daniDex:
         "dani-dex keeps workspaces, conversations, attachments and browser data in a SQLite database on the computer that runs it. dani-dex keeps no other copy. On a hosted dani-dex server, the database is on that server in the EU. An account holds only your profile, team memberships, invitations, sign-in sessions and the settings that let devices find each other.",
       rival:
         "Hermes Agent keeps conversations, memory and skills in ~/.hermes on the computer that runs it, with its sessions in SQLite. Nous Research says Hermes Agent collects no telemetry, usage data or analytics, and API calls go only to the provider that you set up.",
@@ -182,7 +182,7 @@ export const HERMES_AGENT_COMPARISON: Comparison = {
     },
     {
       question: "Can I use my ChatGPT, Claude or Gemini subscription with dani-dex?",
-      answer: OPENBOT_TEXT.plansFaq,
+      answer: DANI_DEX_TEXT.plansFaq,
     },
     {
       question: "Can I use local models?",
@@ -245,8 +245,8 @@ export const HERMES_AGENT_COMPARISON: Comparison = {
       label: "Hermes Agent voice mode",
       url: "https://hermes-agent.nousresearch.com/docs/user-guide/features/voice-mode",
     },
-    { label: "dani-dex privacy notes", url: OPENBOT_LINKS.privacy },
-    { label: "dani-dex source code", url: OPENBOT_LINKS.repository },
+    { label: "dani-dex privacy notes", url: DANI_DEX_LINKS.privacy },
+    { label: "dani-dex source code", url: DANI_DEX_LINKS.repository },
   ],
   checkedAt: "2026-10-02",
 };

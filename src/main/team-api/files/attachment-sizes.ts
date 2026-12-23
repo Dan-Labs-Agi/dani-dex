@@ -1,5 +1,5 @@
-import type { ImageSize } from "@openbot/contracts/image-size";
-import type { AttachmentSizeLookup } from "@openbot/contracts/team-protocol/attachment-dimensions-v1";
+import type { ImageSize } from "@dani-dex/contracts/image-size";
+import type { AttachmentSizeLookup } from "@dani-dex/contracts/team-protocol/attachment-dimensions-v1";
 import { Effect, Semaphore } from "effect";
 import { IMAGE_HEADER_READ_CONCURRENCY, readImageHeaderSize } from "../../../backend/files/image-header-size";
 

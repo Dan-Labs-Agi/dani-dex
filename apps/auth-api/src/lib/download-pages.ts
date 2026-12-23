@@ -2,14 +2,14 @@ import { ANDROID_APK_AVAILABLE } from "./android-apk";
 import { DOWNLOAD_PLATFORM_ORDER, type DownloadPlatform } from "./download-platforms";
 import { faqStructuredData, type LandingQuestion } from "./landing-faq";
 import {
-  OPENBOT_ALTERNATE_DOWNLOAD_LINKS,
-  OPENBOT_ANDROID_APK_LINK,
-  OPENBOT_DOWNLOAD_LINKS,
-  OPENBOT_DOWNLOAD_PAGE_LINKS,
+  DANI_DEX_ALTERNATE_DOWNLOAD_LINKS,
+  DANI_DEX_ANDROID_APK_LINK,
+  DANI_DEX_DOWNLOAD_LINKS,
+  DANI_DEX_DOWNLOAD_PAGE_LINKS,
 } from "./landing-links";
 import { MOBILE_APP_ORDER, MOBILE_APPS, type MobilePlatform } from "./mobile-apps";
-import { OPENBOT_SITE_URL, OPENBOT_X_HANDLE, type PageSocialImage, pageSocialImageMeta } from "./site-metadata";
-import { OPENBOT_SOFTWARE_APPLICATION } from "./software-application";
+import { DANI_DEX_SITE_URL, DANI_DEX_X_HANDLE, type PageSocialImage, pageSocialImageMeta } from "./site-metadata";
+import { DANI_DEX_SOFTWARE_APPLICATION } from "./software-application";
 
 export const DOWNLOAD_PAGES_UPDATED_AT = "2026-10-15";
 
@@ -92,7 +92,7 @@ const ANDROID_APK = {
     label: "Download the APK",
     shortLabel: "APK",
     detail: "For a phone with no Google Play",
-    href: OPENBOT_ANDROID_APK_LINK,
+    href: DANI_DEX_ANDROID_APK_LINK,
   },
   section: {
     title: "Install from the APK",
@@ -145,13 +145,13 @@ export const DOWNLOAD_PAGES: Record<DownloadPagePlatform, DownloadPageContent> =
         label: "Download for Apple silicon",
         shortLabel: "Apple silicon",
         detail: "For a Mac with M1 or newer",
-        href: OPENBOT_DOWNLOAD_LINKS.macos,
+        href: DANI_DEX_DOWNLOAD_LINKS.macos,
       },
       {
         label: "Download for Intel Mac",
         shortLabel: "Intel",
         detail: "For a Mac with an Intel processor",
-        href: OPENBOT_ALTERNATE_DOWNLOAD_LINKS.macos,
+        href: DANI_DEX_ALTERNATE_DOWNLOAD_LINKS.macos,
       },
     ],
     specs: [
@@ -200,7 +200,7 @@ export const DOWNLOAD_PAGES: Record<DownloadPagePlatform, DownloadPageContent> =
         label: "Download for Windows",
         shortLabel: "Windows x64",
         detail: "For a PC with a 64-bit Intel or AMD processor",
-        href: OPENBOT_DOWNLOAD_LINKS.windows,
+        href: DANI_DEX_DOWNLOAD_LINKS.windows,
       },
     ],
     specs: [
@@ -249,13 +249,13 @@ export const DOWNLOAD_PAGES: Record<DownloadPagePlatform, DownloadPageContent> =
         label: "Download for Linux x64",
         shortLabel: "x64",
         detail: "When uname -m shows x86_64",
-        href: OPENBOT_DOWNLOAD_LINKS.linux,
+        href: DANI_DEX_DOWNLOAD_LINKS.linux,
       },
       {
         label: "Download for Linux arm64",
         shortLabel: "arm64",
         detail: "When uname -m shows aarch64",
-        href: OPENBOT_ALTERNATE_DOWNLOAD_LINKS.linux,
+        href: DANI_DEX_ALTERNATE_DOWNLOAD_LINKS.linux,
       },
     ],
     specs: [
@@ -426,10 +426,10 @@ const DOWNLOAD_SOCIAL_IMAGE: PageSocialImage = {
 };
 
 export function downloadPagePath(platform: DownloadPagePlatform | "hub"): string {
-  return OPENBOT_DOWNLOAD_PAGE_LINKS[platform];
+  return DANI_DEX_DOWNLOAD_PAGE_LINKS[platform];
 }
 
-export function downloadPageUrl(platform: DownloadPagePlatform | "hub", siteUrl: string = OPENBOT_SITE_URL): string {
+export function downloadPageUrl(platform: DownloadPagePlatform | "hub", siteUrl: string = DANI_DEX_SITE_URL): string {
   return new URL(downloadPagePath(platform), siteUrl).toString();
 }
 
@@ -458,11 +458,11 @@ export function downloadPageHead(platform: DownloadPagePlatform | "hub", siteUrl
   const url = downloadPageUrl(platform, siteUrl);
   const application = page
     ? {
-        ...OPENBOT_SOFTWARE_APPLICATION,
+        ...DANI_DEX_SOFTWARE_APPLICATION,
         operatingSystem: page.operatingSystem,
         downloadUrl: page.installers.map((installer) => new URL(installer.href, siteUrl).toString()),
       }
-    : OPENBOT_SOFTWARE_APPLICATION;
+    : DANI_DEX_SOFTWARE_APPLICATION;
   const image = pageSocialImageMeta(DOWNLOAD_SOCIAL_IMAGE, siteUrl);
 
   return {
@@ -477,7 +477,7 @@ export function downloadPageHead(platform: DownloadPagePlatform | "hub", siteUrl
       { property: "og:description", content: description },
       ...image.openGraph,
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:site", content: OPENBOT_X_HANDLE },
+      { name: "twitter:site", content: DANI_DEX_X_HANDLE },
       { name: "twitter:title", content: title },
       { name: "twitter:description", content: description },
       ...image.twitter,

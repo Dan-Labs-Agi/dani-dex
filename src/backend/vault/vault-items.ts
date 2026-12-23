@@ -5,7 +5,7 @@ import type {
   VaultItemOrigin,
   VaultSaveInput,
   VaultStatus,
-} from "@openbot/contracts/ipc";
+} from "@dani-dex/contracts/ipc";
 import type { Effect } from "effect";
 import type { PasswordVaultError } from "./password-vault";
 

@@ -1,4 +1,4 @@
-import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
+import { INPUT_LIMITS } from "@dani-dex/contracts/input-limits";
 import {
   isGitHubRepositoryName,
   WORKFLOW_GITHUB_ACTIONS,
@@ -9,9 +9,9 @@ import {
   type WorkflowGraph,
   type WorkflowNode,
   workflowListField,
-} from "@openbot/contracts/ipc";
-import { isOneOf, isString } from "@openbot/contracts/runtime-values";
-import { sourceText } from "@openbot/i18n/source";
+} from "@dani-dex/contracts/ipc";
+import { isOneOf, isString } from "@dani-dex/contracts/runtime-values";
+import { sourceText } from "@dani-dex/i18n/source";
 import { EXTERNAL_EVENT_END, EXTERNAL_EVENT_START } from "../routines/webhook-trigger";
 import { extractJsonObject, StructuredOutputError } from "../structured-output";
 import { githubObjectKey, githubTriggerRepositories } from "./github-matching";

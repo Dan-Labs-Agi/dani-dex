@@ -3,7 +3,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { chmod, mkdir, mkdtemp, readFile, realpath, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { openBotToolFailure, openBotToolResult } from "../../../src/backend/agent/routines/routine-tools";
+import { daniDexToolFailure, daniDexToolResult } from "../../../src/backend/agent/routines/routine-tools";
 import { discoverTools, resolveDeferredTool, visibleDynamicTools } from "../../../src/backend/agent/tools/tool-catalog";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
 import { resolvePiCli } from "../../../src/backend/process/cli";
@@ -17,7 +17,7 @@ import {
 import { requireProviderDriver } from "../../../src/backend/providers/provider-drivers";
 import { stopClients } from "../../provider-fakes/host";
 
-const OUT = resolve(import.meta.dirname, "../../../.openbot-build/pi-agent-smoke");
+const OUT = resolve(import.meta.dirname, "../../../.dani-build/pi-agent-smoke");
 const SEARCH_ONLY = ["request_api_key", "suggest_marketplace_app"];
 const TURN_DEADLINE_MS = 10 * 60_000;
 
@@ -81,7 +81,7 @@ const git = (cwd: string, ...args: string[]) =>
     encoding: "utf8",
   });
 
-const root = await realpath(await mkdtemp(join(tmpdir(), "openbot-pi-agent-smoke-")));
+const root = await realpath(await mkdtemp(join(tmpdir(), "dani-dex-pi-agent-smoke-")));
 const agent = join(root, "agent");
 const workspace = join(root, "workspace");
 await mkdir(agent, { recursive: true });
@@ -155,18 +155,18 @@ client.on("request", (request) => {
   try {
     if (params.tool === "tool_search") {
       hostTools.push("tool_search");
-      return client.respond(request.id, openBotToolResult(discoverTools(params, "pi")));
+      return client.respond(request.id, daniDexToolResult(discoverTools(params, "pi")));
     }
     if (params.tool === "tool_call") {
       const resolved = resolveDeferredTool(params, "pi");
       hostTools.push(resolved?.tool ?? "tool_call:invalid");
-      if (!resolved) return client.respond(request.id, openBotToolFailure("Unknown tool."));
-      return client.respond(request.id, openBotToolResult({ shown: true, tool: resolved.tool }));
+      if (!resolved) return client.respond(request.id, daniDexToolFailure("Unknown tool."));
+      return client.respond(request.id, daniDexToolResult({ shown: true, tool: resolved.tool }));
     }
     hostTools.push(params.tool);
-    return client.respond(request.id, openBotToolFailure("This smoke answers only tool_search and tool_call."));
+    return client.respond(request.id, daniDexToolFailure("This smoke answers only tool_search and tool_call."));
   } catch (error) {
-    return client.respond(request.id, openBotToolFailure(error instanceof Error ? error.message : String(error)));
+    return client.respond(request.id, daniDexToolFailure(error instanceof Error ? error.message : String(error)));
   }
 });
 client.start();

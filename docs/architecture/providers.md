@@ -38,13 +38,13 @@ queries that contain each word of the tool name without its namespace, include t
 without a describe step. Each model step sends the full context again, so one step less saves more
 input than the added schema costs. A query word that is only in the namespace, or one shared verb
 such as "read", does not make a result strong. The other results have a short description only. When a
-strong result is an `openbot_browser` tool, the results also include `openbot_browser.run_script` with its
+strong result is an `dani_browser` tool, the results also include `dani_browser.run_script` with its
 schema. Agents search for the single actions that they know, such as click, and otherwise do not find the
 multi-step tool (see [Browser](browser.md)). The instructions
 tell the agent to describe a tool only when no search result gave its schema. A search with ready schemas, and each
 `tool_describe` result, starts with a `call` note: the tools are not direct tools, so run them with `tool_call`.
 Claude loads its own deferred tools with a search and then calls them directly, and it called a found
-`openbot.list_workflows` as `mcp__openbot__list_workflows`. A search that names a workflow does not get the
+`dani.list_workflows` as `mcp__dani__list_workflows`. A search that names a workflow does not get the
 browser note. `tool_describe` accepts `names`, or
 one `name` string, and returns the original schemas for up to ten qualified names, plus guidance from
 `agent/tool-guidance.ts`. Identical guidance appears once per response. The initial catalog lists
@@ -84,24 +84,24 @@ user, project and local settings, so the client leaves out a skill override for 
 of the same name, and each key that a settings file that the query loads sets. Git instructions and the built-in
 `general-purpose`, `Explore`, `Plan` and `web-fetch` agents stay. `bun run bench:claude-prompt-settings`
 runs real Haiku turns and reports the prompt tokens, tools, and skills of each settings variant in
-`.openbot-build/claude-prompt-settings-bench/report.json`. `bun run smoke:claude-agent` runs one agent
+`.dani-build/claude-prompt-settings-bench/report.json`. `bun run smoke:claude-agent` runs one agent
 session through the core tools, a subagent, a skill, a deferred tool, and a commit, and writes
-`.openbot-build/claude-agent-smoke/report-setup-<on|off>.json`.
+`.dani-build/claude-agent-smoke/report-setup-<on|off>.json`.
 
 Pi adds its own system prompt, tools, and skill listing to each request of the Pi-based providers
 (`pi`, `inception`, `deepseek`, `openrouter`). The MCP extension of `pi-mcp.ts` removes Pi's `<docs>`
 section, which gives the paths of Pi's own documentation, from the copy of the messages that each
 request gets (`context_with_system`). A prompt returned from `before_agent_start` would also drop the
 `<mcp_servers>` section that names the user's deferred servers. The dani-dex bridge hides
-`request_api_key` and `suggest_marketplace_app` from Pi (`PI_SEARCH_ONLY_OPENBOT_TOOLS`). The agent
+`request_api_key` and `suggest_marketplace_app` from Pi (`PI_SEARCH_ONLY_DANI_DEX_TOOLS`). The agent
 finds and runs these two tools through dani-dex's `tool_search` and `tool_call`. They are `hidden`, not
 `deferred`: a deferred tool adds Pi's own `tool_search` and an `<mcp_servers>` line. `ask_ui` stays
 declared for its confirm card. The user's Pi settings, extensions, and skills stay, and a user extension
 can still change the prompt. `bun run bench:pi-prompt-settings`
 runs real Mercury turns and reports the system prompt sections, tools, and prompt tokens of each
-variant in `.openbot-build/pi-prompt-settings-bench/report.json`. `bun run smoke:pi-agent` runs one
+variant in `.dani-build/pi-prompt-settings-bench/report.json`. `bun run smoke:pi-agent` runs one
 agent session through the core tools, a commit, and a hidden tool, checks each request, and writes
-`.openbot-build/pi-agent-smoke/report.json`.
+`.dani-build/pi-agent-smoke/report.json`.
 
 Codex adds its own base prompt, tools, and skill listing to each Codex request.
 `agent/codex-prompt-settings.ts` turns off `features.tool_suggest` and `features.recommended_plugins`,
@@ -113,13 +113,13 @@ entries go first and dani-dex adds only the skills that no entry names. On Codex
 Luna these settings remove about 1,050 input tokens from each request: `request_plugin_install` about 430
 and the five skills about 620. Skill descriptions (about 2,950 tokens) and image generation (about 600)
 stay, as agent capabilities. `bun run bench:codex-prompt-settings` runs real turns and writes
-`.openbot-build/codex-prompt-settings-bench/report.json`. `bun run smoke:codex-agent` runs one thread
+`.dani-build/codex-prompt-settings-bench/report.json`. `bun run smoke:codex-agent` runs one thread
 through `update_plan`, the shell, `apply_patch`, a subagent, a skill, a deferred dani-dex tool, Codex's
-own web search, and a commit, and writes `.openbot-build/codex-agent-smoke/report.json`.
+own web search, and a commit, and writes `.dani-build/codex-agent-smoke/report.json`.
 
 Codex keeps its own inline web search (`web__run`, about 2,450 tokens in each request). Agents on a
 provider with no web search of its own (the Pi-based providers and custom ACP agents) get the deferred
-`openbot.web_search` instead (`AgentService.searchWeb`; `OWN_WEB_SEARCH_PROVIDERS` in
+`dani.web_search` instead (`AgentService.searchWeb`; `OWN_WEB_SEARCH_PROVIDERS` in
 `agent/tool-catalog.ts` lists the providers whose CLI searches). It
 runs one side Codex thread that can only search the web (`generateTextWithoutTools` in `webSearch` mode)
 on the Codex sign-in of this computer, and returns a short answer with source URLs. A search has two
@@ -127,11 +127,11 @@ requests, about 13,500 input tokens on GPT-6 Luna. The side thread turns off the
 environment, collaboration and skill texts (about 2,060 tokens in each request), and all toolless
 threads set `agents.enabled = false`: the model catalog turns on the multi-agent tools for each GPT-6
 model, and only this key turns them off (about 1,560 tokens). `bun run bench:codex-web-search` (writes
-`.openbot-build/codex-web-search-bench/report.json`) compares both on a Codex agent, in a chat of seven
-turns with three searches: `openbot.web_search` used 7% fewer input tokens but 8% more uncached tokens,
+`.dani-build/codex-web-search-bench/report.json`) compares both on a Codex agent, in a chat of seven
+turns with three searches: `dani.web_search` used 7% fewer input tokens but 8% more uncached tokens,
 because the first request of each side thread misses the prompt cache, and each search turn took 9.5 to
 12 seconds against 4 to 6 seconds inline. Both gave the same answers. For that reason a Codex agent does
-not get `openbot.web_search`.
+not get `dani.web_search`.
 
 ## History retrieval and replacement sessions
 
@@ -643,7 +643,7 @@ slow backfill (the first start after a hosted server's restore) starts the lease
 default is not a learned wait: a timeout after it gives the next start `LONG_START_TIMEOUT_MS` again,
 not twice that time.
 
-Every runtime the store reaches is on this computer: `window.openbot.providerRuntimes` addresses no
+Every runtime the store reaches is on this computer: `window.daniDex.providerRuntimes` addresses no
 other one, while the agent status beside it describes whichever server is open. The store therefore
 takes `isLocalServer`, and a workspace on another computer announces no offer and starts no update -
 the same rule the provider row and the picker already follow. A server switch rebuilds that store,
@@ -713,9 +713,9 @@ catalog shows 14 of 16 dani-dex tools, not 13, and `search` still finds the othe
 a one-reply request goes from 5,987 to 5,288 o200k tokens (−11.7%), and a read-then-reply task from
 12,130 to 10,732. `bun run bench:opencode-prompt-settings` runs the real driver and CLI against a fake
 model on loopback in temporary XDG folders and reports the tokens, tools, skills and catalog of each
-variant in `.openbot-build/opencode-prompt-settings-bench/report.json`. `bun run smoke:opencode-agent`
+variant in `.dani-build/opencode-prompt-settings-bench/report.json`. `bun run smoke:opencode-agent`
 runs one agent turn with the core tools, a subagent and an dani-dex tool through `execute`, then checks
-that global and project rules of the user win, in `.openbot-build/opencode-agent-smoke/report.json`.
+that global and project rules of the user win, in `.dani-build/opencode-agent-smoke/report.json`.
 
 Grok `agent stdio` ignores `--tools` and `--disallowed-tools`, so only environment and `config.toml`
 switches remove a Grok feature. At each spawn, `grok-client.ts` turns off four features that an
@@ -1017,7 +1017,7 @@ page, registers it as a secret, and opens it in the desktop browser or in the ho
 failed browser launch gives an actionable error; the OAuth link and browser error details are not
 logged. On Windows the CLI runs `C:\Windows\System32\rundll32.exe url.dll,FileProtocolHandler` by its
 absolute path, so a folder on `PATH` cannot catch the link. There dani-dex makes no opener folder
-(`googleSignInByOpenBot`): the page opens from the CLI itself. A remote host cannot relay it, as
+(`googleSignInByDaniDex`): the page opens from the CLI itself. A remote host cannot relay it, as
 with 1.4.5 (#4521), so dani-dex refuses a sign-in from another device before the process starts, and
 a Reconnect does not sign the account out. A relayed sign-in from the desktop app that runs a server
 on this computer is not from another device: its Team API session is a password session of the
@@ -1545,7 +1545,7 @@ protocols below 8 hide Hermes; protocol 8 and newer carry it as any other provid
 dani-dex gives its Hermes agents two `agent` settings, `HERMES_AGENT_SETTINGS` in
 `src/backend/providers/hermes/hermes-settings.ts`: `coding_context: focus` shows the skills of non-coding categories
 by name only, and `disabled_toolsets: [browser]` removes the Hermes browser tools, because each agent
-has `openbot_browser`. `hermesSettingsEnvironment` writes them to a `config.yaml` in
+has `dani_browser`. `hermesSettingsEnvironment` writes them to a `config.yaml` in
 `<provider state>/hermes-settings/<hash>/` and sets `HERMES_MANAGED_DIR` to that folder. Hermes
 merges a managed `config.yaml` over the user's, and a Hermes process that saves its settings removes
 the managed keys from the user's file. So dani-dex sets only the keys that the user's `config.yaml`
@@ -1557,7 +1557,7 @@ user's file when the Hermes process starts, so a key that the user adds while an
 only after the next start, and a settings save of that process can remove it from the user's file.
 `bun run bench:hermes-prompt-settings` measures each setting with real
 turns on a free Nous Portal model in a temporary Hermes profile, and writes
-`.openbot-build/hermes-prompt-settings-bench/report.json`. On Hermes 0.21.5 the two settings take a
+`.dani-build/hermes-prompt-settings-bench/report.json`. On Hermes 0.21.5 the two settings take a
 reply from 14,524 to 12,159 prompt tokens (−16%). A Hermes home outside `~/.hermes` installs its
 own runtime and rewrites the shared `hermes` launchers, so the bench uses a profile, which shares the
 user's runtime, and stops when the launchers change.
@@ -1565,7 +1565,7 @@ user's runtime, and stops when the launchers change.
 Hermes hides all MCP tools behind its own `tool_search`, `tool_describe` and `tool_call`. In Hermes
 0.23.1, the default `tools.tool_search.enabled: auto` is the same as `on`, and a session cannot turn it
 off. Behind dani-dex's own search, the model had to find dani-dex's `tool_call` with the Hermes search,
-and the Hermes `tool_call` refused `openbot.channel_result` (#9312). So the Hermes flavors, also that of
+and the Hermes `tool_call` refused `dani.channel_result` (#9312). So the Hermes flavors, also that of
 a custom `hermes` agent, set `catalogAsMcpTools`: `AcpClient` gives the bridge `withCatalogTools`,
 which adds each catalog tool to its namespace and removes dani-dex's `tool_search` and `tool_describe`.
 dani-dex's `tool_call` stays for the instructions that name it. Hermes names a tool
@@ -1576,7 +1576,7 @@ get it too, because dani-dex's `tool_describe` is not listed. The browser core g
 first browser result (`browserToolsPrimer`), as for the other providers. With the Hermes search off,
 the model gets all tools: about 230 KB of schemas with 142 catalog tools. `bun run test:hermes-catalog-tools`
 (`HERMES_REPO`, `HERMES_PYTHON`) gives the tools of the real bridge to the tool search of a Hermes
-checkout and writes `.openbot-build/hermes-catalog-tools-e2e/report.json`.
+checkout and writes `.dani-build/hermes-catalog-tools-e2e/report.json`.
 
 ### Custom agents
 
@@ -2005,7 +2005,7 @@ Muse profile generation fails before the CLI starts. The pinned native host stil
 MCP servers with `--disable-shell`, `--disable-write`, empty hooks, and session `mcpServers: {}`.
 It cannot meet the tool-free profile requirement. Generate the profile with another provider,
 then select Muse for the agent. The local echo test and synthetic MCP marker record this limit in
-`.openbot-build/muse-check/profile-mcp.mjs` and `profile-mcp-report.json`; this is not a live model
+`.dani-build/muse-check/profile-mcp.mjs` and `profile-mcp-report.json`; this is not a live model
 authentication test.
 
 Managed Muse downloads use the official stable-channel manifest and artifact SHA-256 values.

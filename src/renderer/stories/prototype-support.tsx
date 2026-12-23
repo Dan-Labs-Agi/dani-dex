@@ -2,17 +2,17 @@ import { type JSX, Portal } from "@solidjs/web";
 import { createStore, onSettled, Show, untrack } from "solid-js";
 import { App } from "../src/App";
 import { skipStartupSplash } from "../src/AppView";
-import { createMockOpenBot, type MockOpenBotControls, type MockOpenBotOptions } from "../src/preview/mock-openbot";
-import { OpenBotPlayground } from "../src/preview/OpenBotPlayground";
+import { DaniDexPlayground } from "../src/preview/DaniDexPlayground";
+import { createMockDaniDex, type MockDaniDexControls, type MockDaniDexOptions } from "../src/preview/mock-dani-dex";
 
-export function PrototypeApp(props: { options?: MockOpenBotOptions; setup?: (mock: MockOpenBotControls) => void }) {
+export function PrototypeApp(props: { options?: MockDaniDexOptions; setup?: (mock: MockDaniDexControls) => void }) {
   skipStartupSplash();
   return (
-    <OpenBotPlayground
+    <DaniDexPlayground
       options={props.options}
       dependencies={{
         createMock: (options) => {
-          const mock = createMockOpenBot(options);
+          const mock = createMockDaniDex(options);
           untrack(() => props.setup)?.(mock);
           return mock;
         },

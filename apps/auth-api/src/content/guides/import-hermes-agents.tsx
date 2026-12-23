@@ -157,9 +157,9 @@ export function ImportHermesAgents() {
       </p>
 
       <p>
-        Save it at <code>~/.hermes/skills/openbot-export/SKILL.md</code>. If your Hermes installation uses a different
-        home folder, put it in that folder under <code>skills/openbot-export/SKILL.md</code>. Create the{" "}
-        <code>openbot-export</code> folder if needed.
+        Save it at <code>~/.hermes/skills/dani-dex-export/SKILL.md</code>. If your Hermes installation uses a different
+        home folder, put it in that folder under <code>skills/dani-dex-export/SKILL.md</code>. Create the{" "}
+        <code>dani-dex-export</code> folder if needed.
       </p>
 
       <p>
@@ -175,12 +175,12 @@ export function ImportHermesAgents() {
       </p>
 
       <pre>
-        <code>/openbot-export</code>
+        <code>/dani-dex-export</code>
       </pre>
 
       <p>
         Choose the profiles you want to export and wait for the completed ZIP in Downloads. Its name will look like{" "}
-        <code>openbot-export-hermes-2026-10-28.zip</code>.
+        <code>dani-dex-export-hermes-2026-10-28.zip</code>.
       </p>
 
       <p>

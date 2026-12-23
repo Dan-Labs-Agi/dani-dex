@@ -1,13 +1,13 @@
-import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
-import { isAvatarHue, isAvatarSeed } from "@openbot/contracts/ipc";
-import { isDynamicRecord } from "@openbot/contracts/runtime-values";
+import { INPUT_LIMITS } from "@dani-dex/contracts/input-limits";
+import { isAvatarHue, isAvatarSeed } from "@dani-dex/contracts/ipc";
+import { isDynamicRecord } from "@dani-dex/contracts/runtime-values";
 import {
   BLUEPRINT_PROMPT_MAX,
   TEAM_BLUEPRINT_SCHEMA_VERSION,
   type TeamBlueprint,
   type TeamBlueprintScheduleCadence,
-} from "@openbot/contracts/team-blueprint";
-import { TEAM_SHARED_RULES } from "@openbot/contracts/team-templates";
+} from "@dani-dex/contracts/team-blueprint";
+import { TEAM_SHARED_RULES } from "@dani-dex/contracts/team-templates";
 
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/u;
 const VERSION = /^\d+\.\d+\.\d+$/u;

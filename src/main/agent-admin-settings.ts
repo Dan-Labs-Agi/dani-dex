@@ -4,8 +4,8 @@ import {
   agentAutoApprovalEnabled,
   DEFAULT_AGENT_ACCESS,
   type UpdateAgentAdminSettingsInput,
-} from "@openbot/contracts/ipc";
-import { sourceText } from "@openbot/i18n/source";
+} from "@dani-dex/contracts/ipc";
+import { sourceText } from "@dani-dex/i18n/source";
 import { Effect, Schema, Semaphore } from "effect";
 import type { AgentService } from "../backend/agent/agent-service";
 import { causeHelpers } from "../backend/effect-boundary";

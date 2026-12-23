@@ -1,4 +1,4 @@
-import { AppLogo } from "@openbot/brand";
+import { AppLogo } from "@dani-dex/brand";
 import type {
   AgentImportResult,
   HermesImportItem,
@@ -6,8 +6,8 @@ import type {
   HermesImportPreview,
   HermesImportProfile,
   HermesImportReason,
-} from "@openbot/contracts/ipc";
-import type { AppFormat, AppTextKey, AppTranslate } from "@openbot/i18n";
+} from "@dani-dex/contracts/ipc";
+import type { AppFormat, AppTextKey, AppTranslate } from "@dani-dex/i18n";
 import {
   ArrowLeft,
   Badge,
@@ -25,7 +25,7 @@ import {
   SlidersHorizontal,
   SlidingTabs,
   TriangleAlert,
-} from "@openbot/ui";
+} from "@dani-dex/ui";
 import { createMemo, createSignal, createUniqueId, For, Show } from "solid-js";
 import { useText } from "../../text";
 import { AgentAvatar } from "../agents/AgentAvatar";

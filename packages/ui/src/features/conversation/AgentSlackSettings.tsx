@@ -1,4 +1,4 @@
-import type { AgentSlackIdentity } from "@openbot/contracts/agent-slack-identity";
+import type { AgentSlackIdentity } from "@dani-dex/contracts/agent-slack-identity";
 import type { JSX } from "@solidjs/web";
 import { Show } from "solid-js";
 import { Button } from "../../button";

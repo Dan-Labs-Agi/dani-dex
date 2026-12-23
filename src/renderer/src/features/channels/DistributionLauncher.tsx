@@ -1,7 +1,7 @@
-import type { ClientAgentSummary, CreateAgentInput, McpSignInState, ServerSummary } from "@openbot/contracts/ipc";
-import { CHANNEL_BROWSER_CAPABILITY } from "@openbot/contracts/team-protocol/channel-browser-v1";
-import { Alert, AlertDescription, Button, Dialog } from "@openbot/ui";
-import { useText } from "@openbot/ui/text";
+import type { ClientAgentSummary, CreateAgentInput, McpSignInState, ServerSummary } from "@dani-dex/contracts/ipc";
+import { CHANNEL_BROWSER_CAPABILITY } from "@dani-dex/contracts/team-protocol/channel-browser-v1";
+import { Alert, AlertDescription, Button, Dialog } from "@dani-dex/ui";
+import { useText } from "@dani-dex/ui/text";
 import { createStore, onCleanup, onSettled, Show } from "solid-js";
 import { serverCanManageMcp, serverSupportsCapability } from "../servers/server-capabilities";
 import type { MarketplaceCalls } from "../settings/marketplace-calls";
