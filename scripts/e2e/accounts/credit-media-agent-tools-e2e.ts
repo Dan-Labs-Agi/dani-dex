@@ -343,7 +343,7 @@ async function call(
 
 async function flow() {
   check(
-    "the openbot namespace lists list_media_models, generate_image and generate_video",
+    "the dani namespace lists list_media_models, generate_image and generate_video",
     CREDIT_MEDIA_TOOL_DEFINITIONS.every((definition) =>
       DANI_DEX_TOOL_DEFINITIONS.some((tool) => tool.name === definition.name),
     ),

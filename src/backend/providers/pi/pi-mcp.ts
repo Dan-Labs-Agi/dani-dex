@@ -53,8 +53,8 @@ const PI_SEARCH_ONLY_DANI_DEX_TOOLS = [
 ] as const;
 
 function piToolSearchNote(): string {
-  const openbot = `mcp__${piMcpServerName("local", DANI_DEX_DYNAMIC_TOOLS.name)}`;
-  return `This search loads only the tools of the servers in <mcp_servers>. It never finds dani-dex or browser tools: find them with ${openbot}__tool_search, and run them with ${openbot}__tool_call.`;
+  const daniDex = `mcp__${piMcpServerName("local", DANI_DEX_DYNAMIC_TOOLS.name)}`;
+  return `This search loads only the tools of the servers in <mcp_servers>. It never finds dani-dex or browser tools: find them with ${daniDex}__tool_search, and run them with ${daniDex}__tool_call.`;
 }
 
 function piSkillReadNote(): string {

@@ -52,7 +52,7 @@ export function WorkflowsCanvas(props: {
   );
   const [sunra, setSunra] = createSignal(false);
   const [higgsfield, setHiggsfield] = createSignal(false);
-  const [openbot, setDaniDex] = createSignal(false);
+  const [daniDex, setDaniDex] = createSignal(false);
   const [serviceAccounts, setServiceAccounts] = createSignal<readonly WorkflowMediaServiceAccount[] | null>(null);
   const [catalog, setCatalog] = createSignal<readonly WorkflowMediaCatalogModel[]>([]);
   const [providersRead, setProvidersRead] = createSignal(false);
@@ -143,7 +143,7 @@ export function WorkflowsCanvas(props: {
       }
       if (!ended) return;
       noteMediaStepEnded();
-      if (openbot()) readCreditBalance();
+      if (daniDex()) readCreditBalance();
     },
   );
   window.addEventListener("focus", readMediaProviders);
@@ -205,7 +205,7 @@ export function WorkflowsCanvas(props: {
           ...(accounts ? { accounts } : {}),
         }));
       };
-      const credit = openbot()
+      const credit = daniDex()
         ? catalog()
             .filter((entry) => entry.provider === "openbot")
             .flatMap((entry) => workflowCatalogMediaModel(entry) ?? [])
@@ -217,7 +217,7 @@ export function WorkflowsCanvas(props: {
     },
     get unavailableModels() {
       if (!props.host.mediaSupported()) return [];
-      const hidden = openbot()
+      const hidden = daniDex()
         ? []
         : catalog()
             .filter((entry) => entry.provider === "openbot")
@@ -228,7 +228,7 @@ export function WorkflowsCanvas(props: {
       return props.host.mediaSupported() ? props.host.workflows.mediaPrice : undefined;
     },
     get creditBalance() {
-      return openbot() ? creditBalance() : null;
+      return daniDex() ? creditBalance() : null;
     },
     get mediaSize() {
       return props.host.mediaSizeSupported();

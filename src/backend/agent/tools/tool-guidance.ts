@@ -81,7 +81,7 @@ function browserGuidance(tool: string, options: ToolGuidanceOptions): string[] {
 }
 
 function daniDexGuidance(namespace: string, tool: string): string {
-  if (namespace !== "openbot") return "";
+  if (namespace !== "dani") return "";
   switch (tool) {
     case "list_tables":
     case "query_data":

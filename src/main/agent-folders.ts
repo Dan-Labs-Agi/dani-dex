@@ -90,12 +90,12 @@ export async function isProtectedFolder(
   sharedRoot: string,
   userDataPath: string,
 ): Promise<boolean> {
-  const [openbot, userData] = await Promise.all([realFolder(dirname(sharedRoot)), realFolder(userDataPath)]);
+  const [daniDex, userData] = await Promise.all([realFolder(dirname(sharedRoot)), realFolder(userDataPath)]);
   return (
     parse(path).root === path ||
     folderInside(userData, path) ||
-    folderInside(openbot, path) ||
-    [openbot, userData, ...roots].some((root) => folderInside(path, root))
+    folderInside(daniDex, path) ||
+    [daniDex, userData, ...roots].some((root) => folderInside(path, root))
   );
 }
 

@@ -561,7 +561,7 @@ try {
   assert.equal(githubRemoved.approvals.length, 0);
 
   const reserved = await call("a reserved name is refused", "save_mcp_server", {
-    name: "openbot",
+    name: "dani",
     url: servers.open.url,
   });
   assert.equal(reserved.success, false);

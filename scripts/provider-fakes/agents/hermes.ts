@@ -10,7 +10,7 @@ import { type AcpParams, type AcpPeer, type AcpRequest, logCall, logEntry, serve
 //                   Each tool call is logged as {turnId, result: {success, contentItems}, error}.
 //   FAKE_INPUTS     optional JSONL log of {text} per prompt, when FAKE_LOG is kept for tool results only.
 //   FAKE_CALL_MARK  a prompt holding this text and <<ARGS{"__tool": "...", ...}ARGS>> calls that tool on the
-//                   app's "openbot" MCP server and answers once the call returns.
+//                   app's "dani" MCP server and answers once the call returns.
 //   FAKE_HOLD_MARK  a prompt holding this text waits for cancellation or a scripted steer.
 //   FAKE_STEER_REPLY  answer a held prompt and its steer together.
 //   FAKE_BUSY_MARK  refuse a steer containing this text while the original prompt is held.
@@ -167,7 +167,7 @@ async function callTool(
   name: string,
   args: DynamicRecord,
   turnId: string,
-  serverName = "openbot",
+  serverName = "dani",
   scenarioCall = false,
 ): Promise<void> {
   logCall({ turnId, tool: name, args });

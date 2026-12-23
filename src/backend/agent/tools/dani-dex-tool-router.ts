@@ -122,6 +122,7 @@ import { type MessagingThreads, PLATFORM_NAMES } from "../../messaging/messaging
 import { isMessagingOutboundCall } from "../../messaging/messaging-tools";
 import {
   type AppServerRequest,
+  currentToolName,
   type DynamicToolCallParams,
   type DynamicToolResult,
   isRecord,
@@ -740,9 +741,12 @@ export class DaniDexToolRouter {
           return;
         case "item/tool/call": {
           if (!isDynamicToolCall(request.params)) throw new Error("Invalid dynamic tool request.");
-          let params = this.#asSubagentParent(request.params);
+          let params = this.#asSubagentParent({
+            ...request.params,
+            namespace: request.params.namespace && currentToolName(request.params.namespace),
+          });
           const fromSubagent = params.threadId !== request.params.threadId;
-          if (params.namespace === "openbot") {
+          if (params.namespace === "dani") {
             const { threadId } = params;
             const invalid = (text = sourceText("error.agent.toolRequestInvalid")) => {
               const note = this.#deferredMcpNote(client, threadId);
@@ -808,7 +812,7 @@ export class DaniDexToolRouter {
               params = resolved;
             }
           }
-          if (params.namespace === "openbot" && (params.tool === "history_search" || params.tool === "history_read")) {
+          if (params.namespace === "dani" && (params.tool === "history_search" || params.tool === "history_read")) {
             const scope = this.#conversation.historyScope(params.threadId, client);
             if (!scope || this.#channels.store.channelForThread(scope.threadId)) {
               client.respond(request.id, daniDexToolFailure(sourceText("error.agent.historyUnavailable")));
@@ -1015,7 +1019,7 @@ export class DaniDexToolRouter {
             client.respond(toolRequest.id, this.#withBrowserPrimer(toolRequest.params.threadId, result));
             return;
           }
-          if (toolRequest.params.namespace === "openbot") {
+          if (toolRequest.params.namespace === "dani") {
             if (toolRequest.params.tool === "ask_user") {
               this.#attention.surfaceDynamicPrompt(client, toolRequest);
               return;
@@ -2638,7 +2642,7 @@ export class DaniDexToolRouter {
         return daniDexToolResult({
           status: "keys_unreadable",
           app: args.app,
-          next: `${name} was connected on this server, but dani-dex cannot read its saved keys now, so the connection does not run and the openbot.messaging tools cannot use it. Do not say that ${name} is connected. The card is in the chat. End your answer: tell the user in plain words that dani-dex cannot read the saved keys of ${name}, and that they must connect it again with the card, or in Marketplace > Apps > ${name}, as the panel there shows.`,
+          next: `${name} was connected on this server, but dani-dex cannot read its saved keys now, so the connection does not run and the dani.messaging tools cannot use it. Do not say that ${name} is connected. The card is in the chat. End your answer: tell the user in plain words that dani-dex cannot read the saved keys of ${name}, and that they must connect it again with the card, or in Marketplace > Apps > ${name}, as the panel there shows.`,
         });
       }
       const installed = this.#marketplaceAppServer(args.app);

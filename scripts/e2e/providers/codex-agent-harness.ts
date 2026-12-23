@@ -145,7 +145,7 @@ export async function startCodexAgent(
   const request = (method: string, params: unknown) =>
     runCauseEffect(client.request(method, params, decodeRecordResponse));
   await request("initialize", {
-    clientInfo: { name: "openbot", title: "dani-dex", version: "0.0.0" },
+    clientInfo: { name: "dani-dex", title: "dani-dex", version: "0.0.0" },
     capabilities: { experimentalApi: true },
   });
   client.notify("initialized");
@@ -165,7 +165,7 @@ export async function startCodexAgent(
         approvalPolicy: "on-request",
         sandbox: "danger-full-access",
         developerInstructions: DEVELOPER_INSTRUCTIONS,
-        serviceName: "openbot",
+        serviceName: "dani-dex",
         dynamicTools: visibleDynamicTools(catalog),
       });
       const thread = getRecord(started, "thread");

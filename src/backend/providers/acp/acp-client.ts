@@ -460,7 +460,7 @@ export const DANI_DEX_ACP_CLIENT_CAPABILITIES = {
   session: { configOptions: { boolean: {} } },
 } as const;
 
-export const DANI_DEX_ACP_CLIENT_INFO = { name: "openbot", title: "dani-dex", version: "0.1.0" } as const;
+export const DANI_DEX_ACP_CLIENT_INFO = { name: "dani-dex", title: "dani-dex", version: "0.1.0" } as const;
 
 const START_MODELS_PARAM = "daniDexStartModels";
 

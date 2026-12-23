@@ -543,15 +543,21 @@ export function getRecord(record: unknown, key: string): DynamicRecord | null {
 }
 
 export function bridgedToolName(item: ThreadItem): string | null {
-  const tool = getString(item, "tool") ?? getString(item, "name");
+  const tool = currentToolName(getString(item, "tool") ?? getString(item, "name") ?? "");
   if (tool !== "tool_call" && tool !== "mcp__dani__tool_call") return null;
   const args = getRecord(item, "arguments");
   const name = getString(args, "name") ?? getString(args, "tool");
   return name === null ? null : qualifiedToolName(name);
 }
 
+const OLD_TOOL_SERVER = /^((?:mcp__)?(?:editor_)?)openbot(?=(?:_browser)?(?:$|\.|__))/u;
+
+export function currentToolName(name: string): string {
+  return name.replace(OLD_TOOL_SERVER, "$1dani");
+}
+
 export function qualifiedToolName(name: string): string {
-  const trimmed = name.trim();
+  const trimmed = currentToolName(name.trim());
   const mcp = /^(?:mcp__)?([A-Za-z0-9_-]+?)__([A-Za-z0-9_-]+)$/.exec(trimmed);
   return mcp ? `${mcp[1]}.${mcp[2]}` : trimmed;
 }

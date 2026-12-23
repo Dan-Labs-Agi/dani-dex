@@ -55,9 +55,9 @@ for (const [path, endpoint] of HAND_WRITTEN_METHODS) {
 }
 const exposed = new Map<string, BridgeMethod>();
 for (const world of main.worlds.keys()) {
-  if (world !== "openbot") failures.push(`index.cjs exposes window.${world}; only window.daniDex is allowed.`);
+  if (world !== "daniDex") failures.push(`index.cjs exposes window.${world}; only window.daniDex is allowed.`);
 }
-if (main.worlds.has("openbot")) collectMethods(main.worlds.get("openbot"), "", exposed);
+if (main.worlds.has("daniDex")) collectMethods(main.worlds.get("daniDex"), "", exposed);
 else failures.push("index.cjs does not expose window.daniDex.");
 for (const path of exposed.keys()) {
   if (!expected.has(path) && !HAND_WRITTEN_METHODS.has(path)) {

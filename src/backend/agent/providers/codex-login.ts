@@ -349,7 +349,7 @@ function initializeLoginClient(client: AgentClient): Effect.Effect<void, CodexLo
       .request(
         "initialize",
         {
-          clientInfo: { name: "openbot", title: "dani-dex", version: "0.1.0" },
+          clientInfo: { name: "dani-dex", title: "dani-dex", version: "0.1.0" },
           capabilities: { experimentalApi: true, mcpServerOpenaiFormElicitation: true },
         },
         decodeRecordResponse,

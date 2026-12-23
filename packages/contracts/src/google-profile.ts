@@ -182,7 +182,7 @@ function isSyntheticDevName(name: string, email: string): boolean {
   const at = email.lastIndexOf("@");
   const domain = at >= 0 ? normalizeDomain(email.slice(at + 1)) : null;
   if (!domain || !isReservedEmailDomain(domain)) return false;
-  return /^openbot\s+dev\b/iu.test(name.trim());
+  return /^(?:openbot|dani[- ]?dex)\s+dev\b/iu.test(name.trim());
 }
 
 export function onboardingSuggestedName(user: {

@@ -152,7 +152,7 @@ export const callMcpServerTool = Effect.fnUntraced(function* (
     Effect.acquireUseRelease(
       Effect.try({
         try: () => ({
-          client: new Client({ name: "openbot", version: "1" }, { capabilities: {} }),
+          client: new Client({ name: "dani-dex", version: "1" }, { capabilities: {} }),
           transport: createTransport(server, null, (challenge) => {
             seen.challenge = challenge;
           }),

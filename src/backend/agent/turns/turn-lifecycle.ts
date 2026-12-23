@@ -40,6 +40,7 @@ import { causeHelpers, reportOriginalFailure } from "../../effect-boundary";
 import { perfCount } from "../../perf-probe-hooks";
 import {
   type AppServerNotification,
+  currentToolName,
   type DynamicToolCallParams,
   type DynamicToolResult,
   decodeAccountLoginCompletedResult,
@@ -3919,7 +3920,7 @@ function keepsNarration(item: DynamicRecord, completed: boolean): boolean {
 
 const CHANNEL_RESULT_NAME = /(?:^|[._])channel_result$/u;
 const BRIDGE_TOOL = /(?:^|[._])(?:tool_call|use_tool)$/u;
-const CODE_CHANNEL_RESULT_CALL = /\bchannel_result\s*\(|["'`]openbot\.channel_result["'`]/u;
+const CODE_CHANNEL_RESULT_CALL = /\bchannel_result\s*\(|["'`](?:openbot|dani)\.channel_result["'`]/u;
 
 function channelNoteStep(item: DynamicRecord): "result" | "other" | null {
   const threadItem = toThreadItem(item);
@@ -3940,9 +3941,9 @@ function channelNoteStep(item: DynamicRecord): "result" | "other" | null {
 }
 
 function codeModeDaniDexTool(call: unknown): string | null {
-  const tool = getString(call, "tool");
-  const name = tool === "dani.tool_call" ? getString(getRecord(call, "input"), "name") : tool;
-  return name?.startsWith("openbot.") ? name.slice("openbot.".length) : null;
+  const tool = currentToolName(getString(call, "tool") ?? "");
+  const name = tool === "dani.tool_call" ? currentToolName(getString(getRecord(call, "input"), "name") ?? "") : tool;
+  return name.startsWith("dani.") ? name.slice("dani.".length) : null;
 }
 
 function isUserReactionCall(item: DynamicRecord): boolean {

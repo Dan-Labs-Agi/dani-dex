@@ -121,7 +121,7 @@ const answer = (message) => {
           callId: "call-" + turnId,
           namespace: "dani",
           tool: "tool_call",
-          arguments: { name: "openbot." + __tool, arguments: args },
+          arguments: { name: "dani." + __tool, arguments: args },
         },
       });
     }

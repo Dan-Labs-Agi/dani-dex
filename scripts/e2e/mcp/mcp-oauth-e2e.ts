@@ -712,7 +712,7 @@ async function proxyCases(auth: Awaited<ReturnType<typeof startAuthorizationServ
     const echo = { text: "through", upstreamToken: "access-on-file", rowHeaderUpstream: true };
 
     const daniDexClient = (title: string) => ({
-      name: "openbot",
+      name: "dani-dex",
       title,
       version: "9.9.9-e2e",
       websiteUrl: "https://dani.danlab.dev",

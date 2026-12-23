@@ -23,7 +23,7 @@ interface Report {
 
 const namespace: DynamicToolNamespace = {
   type: "namespace",
-  name: "openbot",
+  name: "dani",
   tools: [{ type: "function", name: "whoami", inputSchema: { type: "object", properties: {} } }],
 };
 

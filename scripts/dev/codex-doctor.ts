@@ -15,7 +15,7 @@ try {
     client.request(
       "initialize",
       {
-        clientInfo: { name: "openbot_doctor", title: "dani-dex Doctor", version: "0.1.0" },
+        clientInfo: { name: "dani_dex_doctor", title: "dani-dex Doctor", version: "0.1.0" },
         capabilities: { experimentalApi: true },
       },
       decodeRecordResponse,

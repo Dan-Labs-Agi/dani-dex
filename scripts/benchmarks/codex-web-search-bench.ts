@@ -24,7 +24,7 @@ const argument = (name: string) => process.argv.find((arg) => arg.startsWith(`--
 const MODEL = argument("model") ?? "gpt-6-luna";
 const RUNS = Number(argument("runs") ?? 2);
 const OUT = resolve(import.meta.dirname, "../../.dani-build/codex-web-search-bench");
-const VARIANTS = ["inline", "openbot"] as const;
+const VARIANTS = ["inline", "dani"] as const;
 type Variant = (typeof VARIANTS)[number];
 
 async function fetchVersion(url: string, read: (body: unknown) => string | null | undefined): Promise<string> {
@@ -236,7 +236,7 @@ const failures = [
     .map((entry) => `inline run ${entry.run}: no web__run`),
   ...runs
     .filter((entry) => entry.variant !== "inline" && entry.webRun)
-    .map((entry) => `openbot run ${entry.run}: web__run declared`),
+    .map((entry) => `dani run ${entry.run}: web__run declared`),
   ...runs.flatMap((entry) =>
     entry.turns.filter((turn) => turn.error).map((turn) => `${entry.variant} run ${entry.run}: ${turn.error}`),
   ),
@@ -244,7 +244,7 @@ const failures = [
     .filter(
       (entry) => entry.variant !== "inline" && entry.turns.some((turn) => turn.expected && turn.searches.length === 0),
     )
-    .map((entry) => `openbot run ${entry.run}: a search turn called no dani.web_search`),
+    .map((entry) => `dani run ${entry.run}: a search turn called no dani.web_search`),
 ];
 const report = { codexVersion: cli.version, model: MODEL, expected, medians, failures, runs };
 mkdirSync(OUT, { recursive: true });

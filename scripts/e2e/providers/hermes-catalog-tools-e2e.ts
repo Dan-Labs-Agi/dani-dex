@@ -51,9 +51,9 @@ assembled = ts.assemble_tool_defs(defs, context_length=200000, config=config)
 search_tool = next(d["function"] for d in assembled.tool_defs if d["function"]["name"] == "tool_search")
 searches = {q: json.loads(ts.dispatch_tool_search({"queries": [q]}, current_tool_defs=defs, config=config))["results"][0]["matches"]
             for q in listed["queries"]}
-openbot = next(n for n, s in servers.items() if s == "openbot")
+daniDex = next(n for n, s in servers.items() if s == "dani")
 described = json.loads(ts.dispatch_tool_describe(
-    {"names": [f"mcp__{openbot}__channel_result", f"mcp__{openbot}__edit_workflow", f"mcp__{openbot}__send_message"]},
+    {"names": [f"mcp__{daniDex}__channel_result", f"mcp__{daniDex}__edit_workflow", f"mcp__{daniDex}__send_message"]},
     current_tool_defs=defs, config=config))
 session = ts.session_tool_names(defs)
 call = lambda name, arguments: list(ts.resolve_underlying_call({"calls": [{"name": name, "arguments": arguments}]}, session))
@@ -61,14 +61,14 @@ print(json.dumps({
     "servers": servers,
     "activated": assembled.activated,
     "visible": [d["function"]["name"] for d in assembled.tool_defs],
-    "listsChannelResult": f"mcp__{openbot}__channel_result" in search_tool["description"],
+    "listsChannelResult": f"mcp__{daniDex}__channel_result" in search_tool["description"],
     "searches": searches,
     "described": described,
     "calls": {
-        "full": call(f"mcp__{openbot}__channel_result", {"text": "Done."}),
+        "full": call(f"mcp__{daniDex}__channel_result", {"text": "Done."}),
         "dotted": call("dani.channel_result", {"text": "Done."}),
         "bare": call("channel_result", {"text": "Done."}),
-        "nested": call(f"mcp__{openbot}__tool_call", {"name": "dani.channel_result", "arguments": {"text": "Done."}}),
+        "nested": call(f"mcp__{daniDex}__tool_call", {"name": "dani.channel_result", "arguments": {"text": "Done."}}),
     },
 }))
 `;
@@ -170,7 +170,7 @@ try {
   report.listed = Object.fromEntries(Object.entries(tools).map(([server, list]) => [server, list.length]));
   const daniDexNames = (tools.dani ?? []).map((tool) => tool.name);
   for (const name of ["channel_result", "channel_reply", "edit_workflow", "tool_call"])
-    assert.ok(daniDexNames.includes(name), `The openbot server lists ${name}.`);
+    assert.ok(daniDexNames.includes(name), `The dani server lists ${name}.`);
   for (const name of ["tool_search", "tool_describe"])
     assert.ok(!daniDexNames.includes(name), `Hermes searches with its own tool, not with dani-dex's ${name}.`);
   assert.ok(!daniDexNames.includes("web_search"), "Hermes keeps its own web search.");

@@ -363,7 +363,7 @@ function clientInfo(client: McpOAuthProxyClient, agentKey: string | null): Clien
         .trim()
     : null;
   return {
-    name: "openbot",
+    name: "dani-dex",
     title: name ? `${name} (dani-dex)` : "dani-dex",
     version: client.version,
     websiteUrl: "https://dani.danlab.dev",

@@ -10,7 +10,7 @@ import {
 import { CHANNEL_TOOL_DEFINITIONS } from "../../channels/channel-tools";
 import { DANI_DEX_DYNAMIC_TOOLS, DANI_DEX_TOOL_DEFINITIONS } from "../../dani-dex-tools";
 import type { DynamicToolNamespace } from "../../mcp/local-mcp-bridge";
-import { type DynamicToolCallParams, isRecord, qualifiedToolName } from "../../protocol";
+import { currentToolName, type DynamicToolCallParams, isRecord, qualifiedToolName } from "../../protocol";
 import { AGENTMAIL_LIST_MESSAGES_TOOL, AGENTMAIL_SIGNUP_TOOL, AGENTMAIL_VERIFY_TOOL } from "../agentmail-tools";
 import { advertisedJsonSchema } from "./advertised-json-schema";
 import { nullStructuredItemPaths, withSchemaTypes } from "./schema-typed-arguments";
@@ -150,7 +150,7 @@ function dynamicTools(definitions: ReturnType<typeof toolDefinitions>) {
   return [
     {
       type: "namespace" as const,
-      name: "openbot",
+      name: DANI_DEX_DYNAMIC_TOOLS.name,
       description: "dani-dex tools. Search, then call other built-in and browser tools.",
       tools: definitions.map((definition) => ({
         type: "function" as const,
@@ -282,7 +282,7 @@ export function withChannelTools(namespaces: readonly DynamicToolNamespace[]): D
 }
 
 export function claudeBridgedToolName(name: string, input: unknown): string {
-  if (name !== "mcp__dani__tool_call") return name;
+  if (currentToolName(name) !== "mcp__dani__tool_call") return name;
   const called = bridgedName(input);
   const entry = called ? catalogEntry(BUILTIN_TOOL_CATALOG, called) : undefined;
   return entry ? `mcp__${entry.namespace}__${entry.tool}` : name;
@@ -438,7 +438,7 @@ function calledName(call: { name?: string | undefined; tool?: string | undefined
 
 function callsDiscoveryTool(envelope: unknown): boolean {
   const named = bridgedName(envelope);
-  return named !== null && /^openbot\.tool_(?:search|describe)$/.test(qualifiedToolName(named));
+  return named !== null && /^dani\.tool_(?:search|describe)$/.test(qualifiedToolName(named));
 }
 
 export function deferredCallArgumentsError(
@@ -602,7 +602,7 @@ export function discoverTools(params: DynamicToolCallParams, provider: AgentProv
 }
 
 function isDiscoveryTool(name: string): boolean {
-  return /^openbot\.tool_(?:search|describe|call)$/.test(qualifiedToolName(name));
+  return /^dani\.tool_(?:search|describe|call)$/.test(qualifiedToolName(name));
 }
 
 export function mayNameMcpTool(names: readonly string[]): boolean {

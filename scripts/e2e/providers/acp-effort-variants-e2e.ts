@@ -247,8 +247,8 @@ try {
   const clientNames = discovery.filter((entry) => entry.event === "initialize").map((entry) => entry.value);
   assert.ok(clientNames.length > 0, "The discovery process is initialized.");
   assert.ok(
-    clientNames.every((name) => name === "openbot"),
-    "dani-dex names itself openbot to the Antigravity CLI 1.5, which offers Claude and GPT models to every client.",
+    clientNames.every((name) => name === "dani-dex"),
+    "dani-dex names itself dani-dex to the Antigravity CLI 1.5, which offers Claude and GPT models to every client.",
   );
   const discoveryEndsOn: Record<string, string | null> = {};
   for (const entry of discovery) if (entry.event === "set") discoveryEndsOn[entry.sessionId] = entry.model;

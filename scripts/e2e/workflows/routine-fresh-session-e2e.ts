@@ -74,7 +74,7 @@ const scenarios = [
   {
     mark: SECOND_MARK,
     reply: "Second routine report: the docs are current.",
-    calls: [{ server: "openbot", tool: "await_event", args: { note: "Report when the docs change." } }],
+    calls: [{ server: "dani", tool: "await_event", args: { note: "Report when the docs change." } }],
   },
   { mark: SUBAGENT_MARK, delegate: "Check the logs", holdFile: subagentHold },
   {

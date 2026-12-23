@@ -192,16 +192,16 @@ export async function startOpenCodeHarness(name: string): Promise<OpenCodeHarnes
   };
 }
 
-export function codeModeCatalog(system: string): { openbot: string[]; opencode: string[]; header: string | null } {
+export function codeModeCatalog(system: string): { dani: string[]; opencode: string[]; header: string | null } {
   const names = (namespace: string) => [
     ...new Set(
       [...system.matchAll(new RegExp(`tools\\.${namespace}\\.([a-z_]+)\\(`, "gu"))].map((match) => match[1] ?? ""),
     ),
   ];
   return {
-    openbot: names("openbot").sort(),
+    dani: names("dani").sort(),
     opencode: names("opencode").sort(),
-    header: system.match(/- openbot \(([^)]*)\)/u)?.[1] ?? null,
+    header: system.match(/- dani \(([^)]*)\)/u)?.[1] ?? null,
   };
 }
 

@@ -4,9 +4,9 @@ import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 import { keepSkillIdsReadable } from "./local-skill-tools";
 
-const SAVED_PASSWORD = "openbot";
-const CURATED_ID = "openbot-curated-skill-daily-brief";
-const GITHUB_ID = `github:openbot/skills@${"a".repeat(40)}:skills/dani-dex-notes`;
+const SAVED_PASSWORD = "dani-dex";
+const CURATED_ID = "dani-dex-curated-skill-daily-brief";
+const GITHUB_ID = `github:dani-dex/skills@${"a".repeat(40)}:skills/dani-dex-notes`;
 const WORKSPACE_ID = "home:dani-dex-notes";
 
 function installed(skillId: string, origin: NonNullable<InstalledSkill["origin"]>): InstalledSkill {

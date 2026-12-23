@@ -23,8 +23,8 @@ const processServers = new Map();
 let opened = 0;
 log({ event: "start" });
 async function callWhoami(sessionId) {
-  const own = sessions.get(sessionId).find((server) => server.name === "openbot");
-  const server = sharing === "process" ? processServers.get("openbot") : own;
+  const own = sessions.get(sessionId).find((server) => server.name === "dani");
+  const server = sharing === "process" ? processServers.get("dani") : own;
   const { Client } = await import(pathToFileURL(clientPath).href);
   const { StreamableHTTPClientTransport } = await import(pathToFileURL(transportPath).href);
   const headers = Object.fromEntries(server.headers.map((header) => [header.name, header.value]));
@@ -75,7 +75,7 @@ lines.on("line", (line) => {
 
 const whoamiTools = {
   type: "namespace",
-  name: "openbot",
+  name: "dani",
   tools: [{ type: "function", name: "whoami", inputSchema: { type: "object", properties: {} } }],
 };
 

@@ -17,7 +17,7 @@ import { AgentSettingsRefused } from "../../../src/backend/agent/profiles/agent-
 import { AutomationServer, type UpdatedAgent } from "../../../src/main/automation-server";
 
 const OUT = resolve(import.meta.dirname, "../../../.dani-build/automation-cli-e2e");
-const CLI = resolve(import.meta.dirname, "../../../resources/cli/openbot-cli.mjs");
+const CLI = resolve(import.meta.dirname, "../../../resources/cli/dani-dex-cli.mjs");
 
 interface Check {
   name: string;
@@ -86,7 +86,7 @@ function deliveryState(
   return { ...base, status: "completed", error: null };
 }
 
-const root = mkdtempSync(join(tmpdir(), "openbot-cli-e2e-"));
+const root = mkdtempSync(join(tmpdir(), "dani-dex-cli-e2e-"));
 const options: ConstructorParameters<typeof AutomationServer>[0] = {
   root,
   listAgents: () => agents,

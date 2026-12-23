@@ -148,7 +148,7 @@ try {
       await runCauseEffect(
         client.request(
           "initialize",
-          { clientInfo: { name: "openbot_e2e", title: "dani-dex E2E", version: "0.0.0" }, capabilities: {} },
+          { clientInfo: { name: "dani_dex_e2e", title: "dani-dex E2E", version: "0.0.0" }, capabilities: {} },
           decodeRecordResponse,
         ),
       );

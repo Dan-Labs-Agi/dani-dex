@@ -173,7 +173,7 @@ async function world(tabId: number, fresh: boolean): Promise<number> {
   const frame = isDynamicRecord(tree.frameTree) ? tree.frameTree.frame : null;
   if (!isDynamicRecord(frame) || !isString(frame.id))
     throw new BrowserCommandError("failed", "The page has no frame yet.");
-  const created = await send(tabId, "Page.createIsolatedWorld", { frameId: frame.id, worldName: "openbot" });
+  const created = await send(tabId, "Page.createIsolatedWorld", { frameId: frame.id, worldName: "dani-dex" });
   if (!isNumber(created.executionContextId))
     throw new BrowserCommandError("failed", "Chrome did not make a script context for the page.");
   worlds.set(tabId, created.executionContextId);

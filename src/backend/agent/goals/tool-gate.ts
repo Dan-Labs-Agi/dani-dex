@@ -152,8 +152,9 @@ const IMPORT_LINE =
 const INLINE_CODE =
   /\b(?:python[\d.]*|node|bun|deno|ruby|perl|php|osascript|powershell|pwsh)\b.*(?:\s-{1,2}(?:c|e|p|eval|print|command)\b|<<)/isu;
 
-const PERSON_TOOLS =
-  /^mcp_+(?:editor_)?openbot(?:_[0-9a-f]+)?_+(?:ask_user|ask_ui|request_\w+|connect_apps|acknowledge_request|react_to_user_message|show_setting|suggest_marketplace_app)$/u;
+const APP_TOOL = /^mcp__(?:(?:dani|openbot)(?:_browser)?|editor_(?:dani|openbot)(?:_browser)?_[0-9a-f]{8})__(\w+)$/u;
+const PERSON_TOOL =
+  /^(?:ask_user|ask_ui|request_\w+|connect_apps|acknowledge_request|react_to_user_message|show_setting|suggest_marketplace_app)$/u;
 
 const GUARDED_PATH = /(?:^|[\\/])(?:\.git|\.claude|\.hermes|\.ssh)(?:[\\/]|$)|(?:^|[\\/])\.env(?:\.|$)/u;
 
@@ -193,7 +194,7 @@ export function decideTool(agent: ToolGateAgent, name: string, input: unknown): 
   if (readsOnly(tool, args)) return "allow";
   if (agent.mode === "plan") return "deny";
   if (agent.asksFirst) return "ask";
-  if (appTool(tool)) return "allow";
+  if (APP_TOOL.test(tool)) return "allow";
   if (agent.mode === "ask") return "ask";
   if (FILE_TOOLS.has(tool)) {
     const path = args.file_path ?? args.notebook_path ?? args.path;
@@ -259,7 +260,7 @@ function readsOnly(tool: string, args: DynamicRecord): boolean {
     return isString(args.command) && PLAIN_READ_COMMAND.test(args.command) && !args.command.includes("--output");
   if (!tool.startsWith("mcp_")) return false;
   const action = tool.split("__").at(-1) ?? tool;
-  if (PERSON_TOOLS.test(tool)) return true;
+  if (PERSON_TOOL.test(APP_TOOL.exec(tool)?.[1] ?? "")) return true;
   const composio = action.indexOf("composio_");
   if (composio < 0) return namesRead(action, 0);
   const meta = action.slice(composio);
@@ -298,10 +299,6 @@ function namesRead(name: string, skip: number): boolean {
 export function appActionReads(tool: string, input: unknown): boolean {
   const names = isDynamicRecord(input) ? Object.keys(input) : [];
   return namesRead(tool.toLowerCase(), 1) && !names.some((name) => PROGRAM_INPUT.test(name));
-}
-
-function appTool(tool: string): boolean {
-  return /^mcp_+(?:editor_)?openbot(?:_|$)/u.test(tool);
 }
 
 function realTarget(path: string): string | null {

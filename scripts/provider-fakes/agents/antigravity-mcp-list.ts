@@ -43,7 +43,7 @@ async function mcpRequest(
 }
 
 async function callDaniDexTool(sessionId: string): Promise<boolean | null> {
-  const server = (servers.get(sessionId) ?? []).find((entry) => entry.type === "http" && entry.name === "openbot");
+  const server = (servers.get(sessionId) ?? []).find((entry) => entry.type === "http" && entry.name === "dani");
   if (!server) return null;
   await mcpRequest(server, "initialize", 1);
   logCall({ tool: "list_agents", args: {} });
@@ -57,7 +57,7 @@ async function callDaniDexTool(sessionId: string): Promise<boolean | null> {
 async function listDaniDexTools(sessionId: string): Promise<number> {
   let count = 0;
   for (const server of servers.get(sessionId) ?? []) {
-    if (server.type !== "http" || !server.name.startsWith("openbot")) continue;
+    if (server.type !== "http" || !server.name.startsWith("dani")) continue;
     await mcpRequest(server, "initialize", 1);
     count += toolCount(await mcpRequest(server, "tools/list", 2));
   }

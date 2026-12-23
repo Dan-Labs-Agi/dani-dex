@@ -89,7 +89,7 @@ const answer = (message) => {
           callId: "call-" + turnId,
           namespace: "dani",
           tool: "tool_call",
-          arguments: { name: "openbot." + call.tool, arguments: call.args },
+          arguments: { name: "dani." + call.tool, arguments: call.args },
         },
       });
     }

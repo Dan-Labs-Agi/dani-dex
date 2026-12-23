@@ -54,6 +54,32 @@ describe("tool gate", () => {
     expect(decide("bypass", name, input)).toBe("allow");
   });
 
+  it.each(["dani", "openbot"])("treats the %s server name as the app and no other server", (server) => {
+    const own = [`mcp__${server}__`, `mcp__${server}_browser__`, `mcp__editor_${server}_1a2b3c4d__`];
+    for (const prefix of [...own, `mcp__editor_${server}_browser_1a2b3c4d__`]) {
+      expect(decide("plan", `${prefix}ask_user`)).toBe("allow");
+      expect(decide("plan", `${prefix}request_takeover`)).toBe("allow");
+      expect(decide("plan", `${prefix}create_agent`)).toBe("deny");
+      expect(decide("ask", `${prefix}create_agent`)).toBe("allow");
+      expect(decide("auto", `${prefix}create_agent`)).toBe("allow");
+      expect(decide("auto", "tool_call", { calls: [{ name: `${prefix}create_agent` }] })).toBe("allow");
+    }
+    for (const prefix of [
+      `mcp__${server}_notes__`,
+      `mcp__${server}el__`,
+      `mcp__my_${server}__`,
+      `mcp__${server}_1a2b3c4d__`,
+      `mcp__editor_${server}_notes_1a2b3c4d__`,
+      `mcp__editor_${server}_cafe_1a2b3c4d__`,
+      `mcp__other__${server}__`,
+      `mcp_${server}_`,
+    ]) {
+      expect(decide("plan", `${prefix}ask_user`)).toBe("deny");
+      expect(decide("ask", `${prefix}create_agent`)).toBe("ask");
+      expect(decide("auto", `${prefix}create_agent`)).toBe("ask");
+    }
+  });
+
   it("asks before each change in ask mode", () => {
     expect(decide("ask", "write_file", { path: "a.txt" })).toBe("ask");
     expect(decide("ask", "terminal", { command: "touch a" })).toBe("ask");

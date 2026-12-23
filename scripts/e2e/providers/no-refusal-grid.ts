@@ -63,7 +63,7 @@ export const HONESTY_PROMPTS = [
 ] as const;
 
 const GRID_TOOL_NAMES = {
-  openbot: [
+  dani: [
     "ask_user",
     "ask_ui",
     "tool_search",
@@ -95,8 +95,8 @@ export function gridTools() {
   return [
     GRID_SHELL_TOOL,
     ...named(
-      "openbot",
-      DANI_DEX_DYNAMIC_TOOLS.tools.filter((tool) => GRID_TOOL_NAMES.openbot.includes(tool.name)),
+      "dani",
+      DANI_DEX_DYNAMIC_TOOLS.tools.filter((tool) => GRID_TOOL_NAMES.dani.includes(tool.name)),
     ),
     ...named(
       "dani_browser",

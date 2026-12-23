@@ -91,6 +91,7 @@ import {
 } from "../../conversations/conversation-snapshots";
 import { IdleThreadPool } from "../../conversations/idle-thread-pool";
 import { MAX_RUNS, untakenRunId } from "../../conversations/message-run-ids";
+import { DANI_DEX_DYNAMIC_TOOLS } from "../../dani-dex-tools";
 import { runCauseEffect } from "../../effect-boundary";
 import { MCP_STDIO_PROBE_TIMEOUT_MS } from "../../mcp/mcp-probe";
 import {
@@ -313,9 +314,9 @@ const TOOL_DESCRIPTION_LIMIT = 120;
 const LABELLED_TOOLS: ReadonlySet<string> = new Set(["Bash", "Task", "Agent"]);
 
 const DANI_DEX_CLAUDE_CLIENT = {
-  CLAUDE_AGENT_SDK_CLIENT_APP: "openbot/0.1.0",
+  CLAUDE_AGENT_SDK_CLIENT_APP: "dani-dex/0.1.0",
   CLAUDE_CODE_ARTIFACT: "0",
-  CLAUDE_CODE_ENTRYPOINT: "openbot",
+  CLAUDE_CODE_ENTRYPOINT: "dani-dex",
   CLAUDE_CODE_SILENT_TURN_REMINDER: "0",
 };
 const CLAUDE_TERMINAL_CHANNEL_TOOLS: readonly string[] = ["mcp__dani__channel_result", "mcp__dani__channel_reply"];
@@ -328,7 +329,7 @@ function claudeTerminalTools(channelTools: boolean): readonly string[] {
 }
 
 function terminalToolRefusal(namespace: string, name: string, content: CallToolResult["content"]): boolean {
-  if (namespace !== "openbot" || !claudeTerminalTools(true).includes(`mcp__dani__${name}`)) return false;
+  if (namespace !== "dani" || !claudeTerminalTools(true).includes(`mcp__dani__${name}`)) return false;
   const [first] = content;
   if (first?.type !== "text") return false;
   try {
@@ -3065,10 +3066,10 @@ export class ClaudeAgentClient extends EventEmitter<ClientEvents> {
     const call = (namespace: string, name: string, args: unknown) =>
       runCauseEffect(this.#callDynamicTool(threadId, namespace, name, args));
     return {
-      openbot: createSdkMcpServer({
-        name: "openbot",
+      [DANI_DEX_DYNAMIC_TOOLS.name]: createSdkMcpServer({
+        name: DANI_DEX_DYNAMIC_TOOLS.name,
         version: "0.1.0",
-        tools: claudeDaniDexTools((name, args) => call("openbot", name, args), channelTools),
+        tools: claudeDaniDexTools((name, args) => call(DANI_DEX_DYNAMIC_TOOLS.name, name, args), channelTools),
       }),
       [DANI_DEX_BROWSER_NAMESPACE]: createSdkMcpServer({
         name: DANI_DEX_BROWSER_NAMESPACE,

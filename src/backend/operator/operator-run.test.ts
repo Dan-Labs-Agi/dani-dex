@@ -43,7 +43,7 @@ describe("operator lock", () => {
   it("accepts a /tools answer only when it shows the broker's toolset alone", () => {
     expect(toolsLocked("Enabled toolsets: mcp-editor_broker_58e27b08\n")).toBe(true);
     expect(toolsLocked("")).toBe(false);
-    expect(toolsLocked("Enabled toolsets: mcp-editor_broker_58e27b08, mcp-editor_openbot_1a2b3c4d")).toBe(false);
+    expect(toolsLocked("Enabled toolsets: mcp-editor_broker_58e27b08, mcp-editor_dani_1a2b3c4d")).toBe(false);
     expect(toolsLocked("Available tools (18):\n  terminal: process_manage, terminal")).toBe(false);
   });
 });

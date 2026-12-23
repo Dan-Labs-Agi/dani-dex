@@ -97,7 +97,7 @@ globalThis.fetch = Object.assign(
 );
 
 try {
-  const tools = visibleDynamicTools("codex").find((group) => group.name === "openbot")?.tools;
+  const tools = visibleDynamicTools("codex").find((group) => group.name === "dani")?.tools;
   assert.ok(tools?.some(({ name }) => name === AGENTMAIL_SIGNUP_TOOL));
   assert.ok(tools?.some(({ name }) => name === AGENTMAIL_LIST_MESSAGES_TOOL));
   if (!live) {

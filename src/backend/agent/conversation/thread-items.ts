@@ -13,8 +13,10 @@ import { sourceText } from "@dani-dex/i18n/source";
 import { redactText } from "@dani-dex/logging";
 import { classifyFailure } from "@dani-dex/telemetry";
 import { DANI_DEX_BROWSER_NAMESPACE } from "../../browser/browser-tools";
+import { DANI_DEX_DYNAMIC_TOOLS } from "../../dani-dex-tools";
 import {
   bridgedToolName,
+  currentToolName,
   type DynamicToolCallParams,
   getArray,
   getRecord,
@@ -401,12 +403,12 @@ export function toolUsage(item: ThreadItem): ToolUsage | null {
   const codexKind = CODEX_ITEM_KINDS.get(item.type);
   if (codexKind) return { kind: codexKind, failed };
   if (item.type === "mcpToolCall") {
-    const server = getString(item, "server");
+    const server = currentToolName(getString(item, "server") ?? "");
     const tool = getString(item, "tool");
     return { kind: "mcp", ...(server ? { server } : {}), ...(tool ? { tool } : {}), failed };
   }
   if (item.type === "dynamicToolCall") {
-    const namespace = getString(item, "namespace");
+    const namespace = currentToolName(getString(item, "namespace") ?? "");
     const tool = getString(item, "tool");
     return namespace
       ? { kind: "mcp", server: namespace, ...(tool ? { tool } : {}), failed }
@@ -418,7 +420,7 @@ export function toolUsage(item: ThreadItem): ToolUsage | null {
   const name = getString(item, "name") ?? "";
   const claudeKind = CLAUDE_TOOL_KINDS.get(name);
   if (claudeKind) return { kind: claudeKind, failed };
-  const mcp = /^mcp__(.+?)__(.+)$/u.exec(name);
+  const mcp = /^mcp__(.+?)__(.+)$/u.exec(currentToolName(name));
   if (!mcp?.[1] || !mcp[2]) return { kind: "other", failed };
   if (mcp[2].includes("__")) return { kind: "mcp", failed };
   return { kind: "mcp", server: mcp[1], tool: mcp[2], failed };
@@ -429,12 +431,12 @@ const ACP_MCP_TITLE = /^Run mcp_(.+?)\??$/u;
 function acpBridgedTool(item: ThreadItem) {
   if (item.type !== "toolCall" || getString(item, "toolKind") === null) return undefined;
   const args = getRecord(item, "arguments");
-  const server = getString(args, "ServerName");
+  const server = currentToolName(getString(args, "ServerName") ?? "");
   const tool = getString(args, "ToolName");
-  const title = ACP_MCP_TITLE.exec(getString(item, "name") ?? "")?.[1];
+  const title = ACP_MCP_TITLE.exec(getString(item, "name") ?? "")?.[1]?.replace(/^openbot_/u, "dani_");
   const named = server && tool ? `${server}_${tool}` : title;
   if (!named) return undefined;
-  if (named === "openbot_tool_call") {
+  if (named === "dani_tool_call") {
     const input = server && tool ? getRecord(args, "Arguments") : args;
     const called = getString(input, "name") ?? getString(input, "tool");
     return called ? BUILTIN_TOOL_CATALOG.find((entry) => entry.name === qualifiedToolName(called)) : undefined;
@@ -453,11 +455,13 @@ const TOOL_RESULT_PROGRESS = sourceText("status.agent.toolResultReviewing");
 
 export function daniDexTool(item: ThreadItem): string | null {
   const bridged = bridgedToolName(item);
-  if (bridged) return bridged.startsWith("openbot.") ? bridged.slice("openbot.".length) : null;
+  if (bridged) return bridged.startsWith("dani.") ? bridged.slice("dani.".length) : null;
   const acp = acpBridgedTool(item);
-  if (acp) return acp.namespace === "openbot" ? acp.tool : null;
-  if (item.type === "toolCall") return /^mcp__dani__(.+)$/u.exec(getString(item, "name") ?? "")?.[1] ?? null;
-  if (item.type === "mcpToolCall" && getString(item, "server") !== "openbot") return null;
+  if (acp) return acp.namespace === DANI_DEX_DYNAMIC_TOOLS.name ? acp.tool : null;
+  if (item.type === "toolCall")
+    return /^mcp__dani__(.+)$/u.exec(currentToolName(getString(item, "name") ?? ""))?.[1] ?? null;
+  if (item.type === "mcpToolCall" && currentToolName(getString(item, "server") ?? "") !== DANI_DEX_DYNAMIC_TOOLS.name)
+    return null;
   return item.type === "dynamicToolCall" || item.type === "mcpToolCall" ? getString(item, "tool") : null;
 }
 
@@ -465,9 +469,13 @@ function browserTool(item: ThreadItem): string | null {
   const bridged = bridgedTool(item);
   if (bridged) return bridged.namespace === DANI_DEX_BROWSER_NAMESPACE ? bridged.tool : null;
   if (item.type === "toolCall") {
-    return /^mcp__dani_browser__(.+)$/u.exec(getString(item, "name") ?? "")?.[1] ?? null;
+    return /^mcp__dani_browser__(.+)$/u.exec(currentToolName(getString(item, "name") ?? ""))?.[1] ?? null;
   }
-  if (item.type !== "dynamicToolCall" || getString(item, "namespace") !== DANI_DEX_BROWSER_NAMESPACE) return null;
+  if (
+    item.type !== "dynamicToolCall" ||
+    currentToolName(getString(item, "namespace") ?? "") !== DANI_DEX_BROWSER_NAMESPACE
+  )
+    return null;
   return getString(item, "tool");
 }
 

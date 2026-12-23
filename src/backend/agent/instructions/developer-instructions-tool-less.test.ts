@@ -45,7 +45,14 @@ describe("a route that cannot carry tools", () => {
   const toolLess = instructions(false);
 
   it("is told nothing that names a tool", () => {
-    for (const fragment of ["openbot.", "openbot_", "tool_search", "tool_call", "before the first tool call"]) {
+    for (const fragment of [
+      "dani.tool",
+      "dani_",
+      "openbot",
+      "tool_search",
+      "tool_call",
+      "before the first tool call",
+    ]) {
       expect(toolLess).not.toContain(fragment);
     }
   });
