@@ -56,8 +56,15 @@ describe("toolCallName", () => {
       expect(toolCallName(item(saved))).toBe("dani.remember");
       expect(daniDexTool(item(saved))).toBe("remember");
     }
+    const hermes = { type: "toolCall", name: `mcp__editor_${server}_1a2b3c4d__remember` };
+    expect(toolCallName(item(hermes))).toBe("editor_dani_1a2b3c4d.remember");
     const open = { type: "dynamicToolCall", namespace: `${server}_browser`, tool: "open" };
     expect(toolCallName(item(open))).toBe("dani_browser.open");
+  });
+
+  it("keeps the name of a server that a person added", () => {
+    const own = { type: "toolCall", name: "mcp__dani_deadbeef__remember" };
+    expect(toolCallName(item(own))).toBe("openbot_deadbeef.remember");
   });
 
   it("runs a tool that is called by its old name", () => {

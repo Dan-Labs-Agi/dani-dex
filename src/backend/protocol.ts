@@ -550,10 +550,11 @@ export function bridgedToolName(item: ThreadItem): string | null {
   return name === null ? null : qualifiedToolName(name);
 }
 
-const OLD_TOOL_SERVER = /^((?:mcp__)?(?:editor_)?)openbot(?=(?:_browser)?(?:$|\.|__))/u;
+const OLD_TOOL_SERVER =
+  /(?<=^(?:mcp__)?)openbot(?=(?:_browser)?(?:$|\.|__))|(?<=^(?:mcp__)?editor_)openbot(?=(?:_browser)?(?:_[0-9a-f]{8})?(?:$|\.|__))/u;
 
 export function currentToolName(name: string): string {
-  return name.replace(OLD_TOOL_SERVER, "$1dani");
+  return name.replace(OLD_TOOL_SERVER, "dani");
 }
 
 export function qualifiedToolName(name: string): string {

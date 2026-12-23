@@ -36,6 +36,7 @@ Shared/
 !apps/mobile/src/shared/**
 index-*.css
 .dani-browser-test/
+.openbot-build/
 .dani-build/
 /scripts/provider-live/.e2e/
 /apps/auth-api/src/vendor/laser-flow/

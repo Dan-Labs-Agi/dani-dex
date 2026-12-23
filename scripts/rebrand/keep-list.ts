@@ -32,9 +32,10 @@ export const KEEP: readonly KeepRule[] = [
     patterns: ["\\bOpenBotMigration\\b"],
   },
   {
-    why: "Old tool names that the code accepts on purpose.",
+    why: "Old names that the code accepts on purpose.",
     patterns: [
       '"openbot", "openbot_browser"',
+      "\\.openbot-build/\\n(?=\\.dani-build/)",
       "openbot or openbot_browser in place",
       '"openbot\\.remember", "mcp__openbot__remember"',
     ],
