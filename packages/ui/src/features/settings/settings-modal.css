@@ -832,6 +832,7 @@
 
 .settings-modal-page
   :is(
+    .billing-panel,
     .provider-settings-stack,
     .vault-panel,
     .near-wallet-page,
@@ -841,8 +842,8 @@
   gap: var(--dani-space-8);
 }
 
-.settings-modal-page .billing-panel > .ui-settings-section {
-  margin-block-end: var(--dani-space-4);
+.settings-modal-page .billing-license-divider {
+  margin: 0;
 }
 
 .settings-page-heading,

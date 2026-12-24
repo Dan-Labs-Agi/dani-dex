@@ -10,19 +10,14 @@
   padding: var(--dani-space-8);
 }
 
-.billing-toolbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+.billing-plans > .ui-settings-section-header {
   flex-wrap: wrap;
-  gap: var(--dani-space-3);
-  min-height: 32px;
 }
 
-.billing-toolbar .ui-button {
-  max-width: 100%;
-  height: auto;
-  white-space: normal;
+.billing-plans-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dani-space-4);
 }
 
 .billing-empty {
