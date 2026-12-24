@@ -829,10 +829,6 @@
   .agent-activity-shine {
     display: none;
   }
-
-  .agent-activity-words {
-    animation-name: agent-activity-words-fade;
-  }
 }
 
 .agent-activity-icon {
@@ -851,6 +847,12 @@
   animation: agent-activity-words-enter var(--dani-duration-enter) var(--dani-ease-out) backwards;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .agent-activity-words {
+    animation-name: agent-activity-words-fade;
+  }
 }
 
 .agent-activity-entry[data-work="waiting"] .agent-activity-words {
