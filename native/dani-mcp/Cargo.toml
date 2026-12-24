@@ -11,7 +11,7 @@ tokio = { version = "1", features = ["macros", "rt-multi-thread", "signal", "io-
 tower = "0.5"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-reqwest = { version = "0.12", features = ["json"] }
+reqwest = { version = "0.12", default-features = false, features = ["charset", "http2", "json", "system-proxy"] }
 jsonwebtoken = "9"
 base64 = "0.22.1"
 uuid = { version = "1", features = ["v4"] }
@@ -28,6 +28,12 @@ rmcp = { version = "2.1", features = [
 ] }
 rusqlite = { version = "0.44.0", features = ["bundled"] }
 sha2 = "0.11.3"
+
+[target.'cfg(target_os = "linux")'.dependencies]
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls-native-roots"] }
+
+[target.'cfg(not(target_os = "linux"))'.dependencies]
+reqwest = { version = "0.12", default-features = false, features = ["default-tls"] }
 
 [profile.release]
 lto = true
