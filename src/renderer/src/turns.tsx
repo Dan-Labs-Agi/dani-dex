@@ -27,6 +27,7 @@ import { useAgents } from "./features/agents/agents-context";
 import { createApprovalControls } from "./features/conversation/approval-controls";
 import { agentConversationKey, promptRequestKey } from "./features/conversation/conversation-keys";
 import type { PromptAnswerOptions } from "./features/conversation/conversation-types";
+import { createNearPayments } from "./features/conversation/near-payments";
 import type { TurnProgress, TurnStepLines } from "./features/conversation/turn-step-lines";
 import { useDynamicIsland } from "./features/dynamic-island/dynamic-island-context";
 import { useServers } from "./features/servers/servers-context";
@@ -117,11 +118,13 @@ const Turns = createSimpleContext({
         at: Date.now(),
       });
     }
+    const { payment } = createNearPayments(() => activeServer()?.kind === "local");
     const approvalControls = createApprovalControls({
       server: activeServer,
       agents: agentList,
       approvals,
       autoApproves: agentAutoApproves,
+      isPayment: (approval) => payment(approval) !== undefined,
       answers: approvalAnswers,
       respond: (...answer) => respondToApprovalRequest(...answer),
     });

@@ -21,6 +21,7 @@ interface ApprovalControlsSource {
   agents: () => readonly AgentProfile[];
   approvals: () => readonly AgentApproval[];
   autoApproves: (agentId: string) => boolean;
+  isPayment: (approval: AgentApproval) => boolean;
   answers: ApprovalAnswers;
   respond: (
     agentId: string,
@@ -110,7 +111,7 @@ export function createApprovalControls(source: ApprovalControlsSource) {
         .length,
     alwaysAllow: (approval) => {
       const server = source.server();
-      if (!server || levelOf(approval.agentId) !== "ask") return undefined;
+      if (!server || source.isPayment(approval) || levelOf(approval.agentId) !== "ask") return undefined;
       const { agentId, turnId, requestId } = approval;
       return async () => {
         if (!(await source.respond(agentId, requestId, "accept", { silent: true }))) return false;
