@@ -6,6 +6,7 @@
   "category": "automation",
   "creatorName": "Smartlead",
   "iconUrl": "https://cdn.prod.website-files.com/6204a703ff61516512c04f55/6a6af43a690fcb45072c8410_512.png",
+  "composioSlug": "smartlead",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-reply-rates", "text": "Which campaigns had the highest reply rate last week?" },

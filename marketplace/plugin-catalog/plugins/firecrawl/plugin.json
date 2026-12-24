@@ -6,6 +6,7 @@
   "category": "research",
   "creatorName": "Firecrawl",
   "iconUrl": "https://www.firecrawl.dev/favicon.ico",
+  "composioSlug": "firecrawl",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-scrape", "text": "Extract the pricing table from this page as structured data." },

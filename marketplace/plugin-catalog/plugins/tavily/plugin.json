@@ -6,6 +6,7 @@
   "category": "research",
   "creatorName": "Tavily",
   "iconUrl": "https://www.tavily.com/apple-icon.png",
+  "composioSlug": "tavily",
   "version": "1.0.0",
   "prompts": [
     {

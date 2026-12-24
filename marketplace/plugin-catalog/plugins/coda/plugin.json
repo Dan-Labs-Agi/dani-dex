@@ -6,6 +6,7 @@
   "category": "documents",
   "creatorName": "Superhuman",
   "iconUrl": "https://avatars.githubusercontent.com/u/7737862?s=256&v=4",
+  "composioSlug": "coda",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-summary", "text": "Summarize the project plan doc in Coda." },

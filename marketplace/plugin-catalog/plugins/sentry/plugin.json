@@ -6,6 +6,7 @@
   "category": "coding",
   "creatorName": "Sentry",
   "iconUrl": "https://sentry.io/favicon.ico",
+  "composioSlug": "sentry",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-new-errors", "text": "What new errors appeared since yesterday's deploy?" },

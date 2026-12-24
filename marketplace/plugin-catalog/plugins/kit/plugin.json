@@ -6,6 +6,7 @@
   "category": "productivity",
   "creatorName": "Kit",
   "iconUrl": "https://kit.com/favicon.ico",
+  "composioSlug": "kit",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-growth", "text": "How many subscribers did I gain this month, and from which forms?" },

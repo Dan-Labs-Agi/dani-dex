@@ -6,6 +6,7 @@
   "category": "productivity",
   "creatorName": "Superhuman",
   "iconUrl": "https://superhumanstatic.com/super-funnel/main/public/images/v4/favicons/superhuman-apple-touch-icon.png",
+  "composioSlug": "superhuman_docs_mcp",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-inbox-summary", "text": "Summarize the unread emails from this morning that need a reply." },

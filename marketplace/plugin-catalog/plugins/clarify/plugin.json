@@ -6,6 +6,7 @@
   "category": "data-analytics",
   "creatorName": "Searis",
   "iconUrl": "https://cdn.prod.website-files.com/6aa46e94abf07cb2df2e9aef/6ac0ffbae88ea428fe23ff0f_512.png",
+  "composioSlug": "clarify_mcp",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-trend", "text": "How did the temperature signals at this site change over the last 24 hours?" },

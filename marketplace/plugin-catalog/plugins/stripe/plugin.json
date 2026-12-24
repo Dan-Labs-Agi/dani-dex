@@ -6,6 +6,7 @@
   "category": "other",
   "creatorName": "Stripe",
   "iconUrl": "https://stripe.com/favicon.ico",
+  "composioSlug": "stripe",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-payment", "text": "Look up this payment and explain why it failed." },

@@ -6,6 +6,7 @@
   "category": "other",
   "creatorName": "Wellness Project",
   "iconUrl": "https://wellnessproject.ai/apple-icon.png",
+  "composioSlug": "wellness_project_mcp",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-training-week", "text": "Summarize my training volume this week compared with last week." },

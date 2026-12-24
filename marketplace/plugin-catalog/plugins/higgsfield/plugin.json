@@ -6,6 +6,7 @@
   "category": "design",
   "creatorName": "Higgsfield",
   "iconUrl": "https://higgsfield.ai/apple-touch-icon.png",
+  "composioSlug": "higgsfield",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-credits", "text": "How many Higgsfield credits do I have?" },

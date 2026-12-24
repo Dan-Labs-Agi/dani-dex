@@ -6,6 +6,7 @@
   "category": "data-analytics",
   "creatorName": "Airtable",
   "iconUrl": "https://static.airtable.com/images/favicon/baymax/apple-touch-icon.png",
+  "composioSlug": "airtable",
   "version": "1.0.1",
   "prompts": [
     { "id": "prompt-bases", "text": "What bases do I have access to?" },

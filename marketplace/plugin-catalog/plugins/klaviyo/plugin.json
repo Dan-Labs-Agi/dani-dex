@@ -6,6 +6,7 @@
   "category": "productivity",
   "creatorName": "Klaviyo",
   "iconUrl": "https://avatars.githubusercontent.com/u/1947230?s=256&v=4",
+  "composioSlug": "klaviyo",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-campaign-report", "text": "Which email campaigns had the highest revenue last month?" },

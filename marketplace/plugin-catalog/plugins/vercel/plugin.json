@@ -6,6 +6,7 @@
   "category": "coding",
   "creatorName": "Vercel",
   "iconUrl": "https://assets.vercel.com/image/upload/q_auto/front/favicon/vercel/apple-touch-icon-256x256.png",
+  "composioSlug": "vercel",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-failed-build", "text": "Why did the last production deployment fail?" },

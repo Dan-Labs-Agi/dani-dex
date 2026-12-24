@@ -6,6 +6,7 @@
   "category": "documents",
   "creatorName": "GitBook",
   "iconUrl": "https://avatars.githubusercontent.com/u/7111340?s=256&v=4",
+  "composioSlug": "gitbook_mcp",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-search-docs", "text": "Search our GitBook docs for how API keys are rotated." },

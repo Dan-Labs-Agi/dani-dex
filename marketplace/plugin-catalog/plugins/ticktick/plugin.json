@@ -6,6 +6,7 @@
   "category": "productivity",
   "creatorName": "TickTick",
   "iconUrl": "https://ticktick.com/static/img/apple-touch-icon.png",
+  "composioSlug": "ticktick",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-today", "text": "Which TickTick tasks are due today?" },

@@ -6,6 +6,7 @@
   "category": "data-analytics",
   "creatorName": "Adobe",
   "iconUrl": "https://www.adobe.com/favicon.ico",
+  "composioSlug": "adobe",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-top-pages", "text": "Which pages had the most visits last week?" },

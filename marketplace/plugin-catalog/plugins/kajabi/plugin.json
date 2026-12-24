@@ -6,6 +6,7 @@
   "category": "productivity",
   "creatorName": "Kajabi",
   "iconUrl": "https://cdn.prod.website-files.com/693317e747432cd054b3bdc6/693318d5adf6755726c17fae_Dark.png",
+  "composioSlug": "kajabi",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-products", "text": "List my products and courses and how many members each one has." },

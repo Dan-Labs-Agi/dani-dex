@@ -6,6 +6,7 @@
   "category": "research",
   "creatorName": "Upstash",
   "iconUrl": "https://context7.com/favicon.ico",
+  "composioSlug": "context7_mcp",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-api-check", "text": "What is the current API for virtualized lists in this framework?" },

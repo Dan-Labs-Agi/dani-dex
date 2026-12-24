@@ -6,6 +6,7 @@
   "category": "data-analytics",
   "creatorName": "Alpha Vantage",
   "iconUrl": "https://www.alphavantage.co/static/img/favicon.ico",
+  "composioSlug": "alpha_vantage",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-quote", "text": "What is the latest price and daily change for MSFT?" },

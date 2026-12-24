@@ -6,6 +6,7 @@
   "category": "coding",
   "creatorName": "Algolia",
   "iconUrl": "https://avatars.githubusercontent.com/u/2034458?s=256&v=4",
+  "composioSlug": "algolia",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-no-results", "text": "Which search queries returned no results last week?" },

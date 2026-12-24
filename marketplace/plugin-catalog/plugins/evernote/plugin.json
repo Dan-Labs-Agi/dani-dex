@@ -6,6 +6,7 @@
   "category": "documents",
   "creatorName": "Evernote",
   "iconUrl": "https://evernote.com/images/evernote-logo-ios.png",
+  "composioSlug": "evernote_mcp",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-search", "text": "Find my Evernote notes about the kitchen renovation." },

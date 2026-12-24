@@ -6,6 +6,7 @@
   "category": "coding",
   "creatorName": "Twilio",
   "iconUrl": "https://www.twilio.com/content/dam/twilio-com/core-assets/social/apple-touch-icon.png",
+  "composioSlug": "twilio",
   "version": "1.0.0",
   "prompts": [
     {
