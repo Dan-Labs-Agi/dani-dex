@@ -30,6 +30,7 @@ async function open() {
       const { autoApprove = false } = agentModeUpdate(agentId, mode);
       return runCauseEffect(automation.set({ agentId, autoApprove, mode }));
     },
+    grant: (agentId: string, autoApprove: boolean) => runCauseEffect(automation.set({ agentId, autoApprove })),
     autoApproves: (agentId: string) => automation.autoApproves(agentId),
   };
 }
@@ -48,7 +49,7 @@ describe("the saved modes of the agents", () => {
     expect(readdirSync(folder)).toEqual([V3_FILE]);
 
     await automation.choose("asks", "yolo");
-    expect(readdirSync(folder)).toEqual([V3_FILE, APPROVAL_AUTOMATION_FILE]);
+    expect(readdirSync(folder).sort()).toEqual([V3_FILE, APPROVAL_AUTOMATION_FILE]);
     expect(text(V3_FILE)).toBe(VERSION_3);
     expect(JSON.parse(text(APPROVAL_AUTOMATION_FILE))).toEqual({
       version: 4,
@@ -81,6 +82,16 @@ describe("the saved modes of the agents", () => {
     expect(automation.autoApproves("full")).toBe(false);
     await automation.choose("full", "ask");
     expect((await open()).modes().full).toBe("ask");
+  });
+
+  it("ends YOLO when Settings or another client saves a permission without a mode", async () => {
+    const automation = await open();
+    await automation.choose("asks", "yolo");
+    await automation.grant("asks", false);
+    expect((await open()).modes().asks).toBe("ask");
+    await automation.choose("asks", "yolo");
+    await automation.grant("asks", true);
+    expect((await open()).modes().asks).toBe("bypass");
   });
 
   it("gives no agent more than Ask when a mode is not known, and leaves the file as it is", async () => {
