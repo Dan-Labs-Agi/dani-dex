@@ -99,6 +99,7 @@
   );
   --dani-drawer-scrim: #000000;
   --dani-scroll-edge-overlay: rgba(0, 0, 0, 0.72);
+  --dani-scrollbar-thumb: rgba(255, 255, 255, 0.38);
   --dani-queue-surface: var(--dani-bg-surface);
   --dani-queue-border: var(--dani-border-strong);
   --dani-queue-text: var(--dani-text-primary);
