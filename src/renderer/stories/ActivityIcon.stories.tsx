@@ -1,9 +1,10 @@
 import { ACTIVITY_ICON_WORDS, ActivityIcon, type ActivityIconKind } from "@dani-dex/ui/activity-icon";
+import { AmbientMotion } from "@dani-dex/ui/ambient-motion";
 import { useText } from "@dani-dex/ui/text";
-import { createSignal, For, onSettled } from "solid-js";
+import { createSignal, For, onSettled, Show } from "solid-js";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 
-const KINDS: readonly ActivityIconKind[] = [
+const LOOPS: readonly ActivityIconKind[] = [
   "think",
   "read",
   "search",
@@ -12,10 +13,17 @@ const KINDS: readonly ActivityIconKind[] = [
   "web",
   "app",
   "helper",
-  "wait",
-  "done",
-  "failed",
+  "plan",
+  "schedule",
+  "memory",
+  "skill",
+  "picture",
+  "voice",
+  "queued",
+  "steer",
 ];
+
+const KINDS: readonly ActivityIconKind[] = [...LOOPS, "wait", "done", "failed"];
 
 const meta = {
   title: "Foundations/ActivityIcon",
@@ -55,6 +63,31 @@ export const EveryKind: Story = {
   },
 };
 
+export const PlaysOnce: Story = {
+  args: { kind: "plan", state: "once" },
+  render: () => {
+    const [round, setRound] = createSignal(1);
+    onSettled(() => {
+      const timer = window.setInterval(() => setRound((value) => value + 1), 4_000);
+      return () => window.clearInterval(timer);
+    });
+    return (
+      <Show when={round()} keyed>
+        <IconRow state="once" />
+      </Show>
+    );
+  },
+};
+
+export const ReducedMotion: Story = {
+  args: { kind: "think" },
+  render: () => (
+    <AmbientMotion when={false}>
+      <IconRow state="run" />
+    </AmbientMotion>
+  ),
+};
+
 export const ChangesKind: Story = {
   args: { kind: "think" },
   render: () => {
@@ -75,12 +108,14 @@ export const ComesToRest: Story = {
       const timer = window.setInterval(() => setResting((value) => !value), 1_700);
       return () => window.clearInterval(timer);
     });
-    return (
-      <div style={{ display: "flex", gap: "var(--dani-space-4)" }}>
-        <For each={KINDS.slice(0, 8)}>
-          {(kind) => <ActivityIcon kind={kind} size={20} state={resting() ? "rest" : "run"} />}
-        </For>
-      </div>
-    );
+    return <IconRow state={resting() ? "rest" : "run"} />;
   },
 };
+
+function IconRow(props: { state: "run" | "once" | "rest" }) {
+  return (
+    <div style={{ display: "flex", gap: "var(--dani-space-4)" }}>
+      <For each={LOOPS}>{(kind) => <ActivityIcon kind={kind} size={20} state={props.state} />}</For>
+    </div>
+  );
+}

@@ -29,7 +29,7 @@ Most motion stays below 300 ms. Two kinds of motion are longer, because the eye 
 
 A loop has its own time. The loops of `ActivityIcon`, its check and its shake use the `--dani-agent-activity-*` tokens.
 
-`ActivityIcon` shows the kind of work that an agent does. It has eleven drawings. They are our own, because the parts of a Lucide icon cannot move one by one. It moves only while the work runs, and it stands still with reduced motion, in a window without focus and off screen. Do not put a second loader beside it. Put the words beside the icon, because the icon is hidden from screen readers.
+`ActivityIcon` shows the kind of work that an agent does. It has nineteen drawings. They are our own, because the parts of a Lucide icon cannot move one by one. Its `state` sets the motion. `run` moves while the work runs. `once` is for a thing that arrives in the chat: the icon plays one time and then rests. `rest` is for all that was there before. The icon stands still with reduced motion, in a window without focus and off screen. Do not put a second loader beside it. Put the words beside the icon, because the icon is hidden from screen readers.
 
 `WorkLine` is the one line of a turn. It stands above the answer from the start of the turn to its end, and it does not move. Its first part is the icon of the current step. When a step ends, its still icon joins the stack beside it: one icon for each kind of work, the newest first, four at most, then a number. The end mark comes from the result of the turn, not from the result of a step. A new step does not open or close the list of steps. The status text for screen readers has no count while the turn runs, so it changes only with the kind of work, a wait and the end.
 
