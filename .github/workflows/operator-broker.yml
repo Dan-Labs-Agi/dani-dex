@@ -2,6 +2,7 @@ name: Autopilot broker
 
 on:
   push:
+    branches: ["**"]
     paths:
       - ".github/workflows/operator-broker.yml"
       - "build/licenses/operator-broker-*"
