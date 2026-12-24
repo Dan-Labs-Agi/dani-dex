@@ -1604,7 +1604,7 @@ export const BUILT_IN_PROVIDER_DRIVERS: readonly BuiltInProviderDriver[] = [
     createClient: (cli, timeout, context, confinement) =>
       new AcpAgentClient(cli, timeout, {
         provider: "dani",
-        flavor: HERMES_ACP_FLAVOR,
+        flavor: { ...HERMES_ACP_FLAVOR, streamAnswerBeforePromptReturns: true },
         argv: HERMES_ARGV,
         env: {},
         ...(confinement
