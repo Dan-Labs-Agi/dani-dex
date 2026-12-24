@@ -1051,6 +1051,11 @@ fieldset.wfn-picker-group {
   stroke: none;
 }
 
+.wfn-picker-tile > .wfn-app-logo {
+  width: var(--dani-icon-md);
+  height: var(--dani-icon-md);
+}
+
 .wfn-picker-tile > .maker-logo {
   width: var(--dani-icon-md);
   height: var(--dani-icon-md);
@@ -3146,11 +3151,10 @@ fieldset.wfn-picker-group {
   gap: var(--dani-space-2);
 }
 
-.wfn-github-mark {
+.wfn-app-logo {
   flex: none;
   width: var(--dani-icon-xs);
   height: var(--dani-icon-xs);
-  fill: currentcolor;
 }
 
 .wfn-settings {

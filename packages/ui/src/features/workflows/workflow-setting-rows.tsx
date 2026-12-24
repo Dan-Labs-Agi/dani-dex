@@ -1,9 +1,8 @@
-import type { MessagingPlatform } from "@dani-dex/contracts/ipc";
 import { Bot, ChevronDown, DropdownMenu, Hash, Input } from "@dani-dex/ui";
 import type { JSX } from "@solidjs/web";
 import { For, Show, untrack } from "solid-js";
 import { useText } from "../../text";
-import { DiscordMark, SlackMark, TelegramMark, WhatsAppMark } from "../settings/brand-marks";
+import { ConnectorLogo } from "../connectors/connector-catalog";
 import { createPickerFades, type PickerGroup, PickerHeading, PickerMenu, PickerRow } from "./WorkflowPicker";
 import { useBoard, type WfnFieldValue } from "./workflow-board";
 import { asString, type Choice, placeKey, useField, usePlace } from "./workflow-node-parts";
@@ -266,13 +265,6 @@ export function PlaceRow(props: {
   );
 }
 
-const PLATFORM_MARKS: Record<MessagingPlatform, (props: { class?: string }) => JSX.Element> = {
-  slack: SlackMark,
-  discord: DiscordMark,
-  telegram: TelegramMark,
-  whatsapp: WhatsAppMark,
-};
-
 const channelKey = (channelId: string) => JSON.stringify([channelId]);
 
 export function OutputChannelRow(props: {
@@ -298,12 +290,11 @@ export function OutputChannelRow(props: {
   const connections = () => {
     const groups = new Map<string, { label: string; choices: Choice<string>[] }>();
     for (const entry of board.catalogs().places) {
-      const Mark = PLATFORM_MARKS[entry.platform];
       const group = groups.get(entry.connectionId) ?? { label: entry.connection, choices: [] };
       group.choices.push({
         value: placeKey(entry.connectionId, entry.placeId),
         label: entry.name,
-        icon: () => <Mark class="wfn-github-mark" />,
+        icon: () => <ConnectorLogo id={entry.platform} class="wfn-app-logo" />,
       });
       groups.set(entry.connectionId, group);
     }

@@ -53,7 +53,7 @@ import {
 import type { JSX } from "@solidjs/web";
 import { createMemo, createSignal, For, Show } from "solid-js";
 import { useText } from "../../text";
-import { GitHubMark } from "../settings/brand-marks";
+import { ConnectorLogo } from "../connectors/connector-catalog";
 import { GitHubConnectDialog } from "../settings/GitHubConnectorPanel";
 import { PickerActions, PickerChecks, type PickerChip, type PickerGroup } from "./WorkflowPicker";
 import { useBoard } from "./workflow-board";
@@ -62,7 +62,7 @@ import { asString, type Choice, oneOf, useField, useTextField } from "./workflow
 import { InputRow, SettingListRow, SettingRow, SettingsFoot, useListField } from "./workflow-setting-rows";
 
 export function GitHubIcon() {
-  return <GitHubMark class="wfn-github-mark" />;
+  return <ConnectorLogo id="github" class="wfn-app-logo" />;
 }
 
 const EVENT_ICONS: Record<WorkflowGitHubEvent, () => JSX.Element> = {
