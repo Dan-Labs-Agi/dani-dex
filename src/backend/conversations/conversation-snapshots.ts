@@ -311,8 +311,12 @@ function reconcileClaudeHistoryMessages(
   const storedMessages = new Map(stored.map((message) => [message.id, message]));
   const turns = new Map<string, ConversationMessage[]>();
   const storedNarrationTurns = new Set<string>();
+  const storedAnswers = new Map<string, { index: number; message: ConversationMessage }>();
   for (const message of stored) {
     if (!message.turnId) continue;
+    const index = claudeTextIndex(message.id, message.turnId);
+    if (index > 0) storedNarrationTurns.add(message.turnId);
+    if (index > (storedAnswers.get(message.turnId)?.index ?? -1)) storedAnswers.set(message.turnId, { index, message });
     const quietNarration =
       message.itemType === ROUTINE_QUIET_ANSWER_ITEM_TYPE && message.id.startsWith(`${message.turnId}:narration:`);
     if (isClaudeNarration(message) || quietNarration) storedNarrationTurns.add(message.turnId);
@@ -360,7 +364,7 @@ function reconcileClaudeHistoryMessages(
     }
   }
   for (const [turnId, parts] of turns) {
-    const answer = storedMessages.get(`${turnId}:assistant`);
+    const answer = storedAnswers.get(turnId)?.message;
     if (!answer || !isClaudeAnswer(answer) || answer.turnId !== turnId) continue;
     const text = parts.map((part) => part.text).join("");
     const narration = importedNarration.get(turnId) ?? [];
@@ -393,11 +397,11 @@ function reconcileClaudeHistoryMessages(
       }
       continue;
     }
-    const answer = storedMessages.get(`${turnId}:assistant`);
+    const answer = storedAnswers.get(turnId)?.message;
     if (answer?.author !== "assistant" || answer.itemType !== "agentMessage" || answer.turnId !== turnId) continue;
     if (narration.some((part) => storedMessages.has(part.id))) continue;
     const text = narration.map((part) => part.text).join("");
-    if (!answer.text || answer.text !== text) continue;
+    if (!answer.text || !text.startsWith(answer.text)) continue;
     const first = narration[0];
     const last = narration.at(-1);
     if (!first || !last) continue;
@@ -408,6 +412,12 @@ function reconcileClaudeHistoryMessages(
     ...imported.filter((message) => !omitted.has(message.id)).map((message) => replacements.get(message.id) ?? message),
     ...appended,
   ];
+}
+
+function claudeTextIndex(messageId: string, turnId: string): number {
+  const first = `${turnId}:assistant`;
+  if (messageId === first) return 0;
+  return messageId.startsWith(`${first}:`) ? Number(messageId.slice(first.length + 1)) : -1;
 }
 
 function isClaudeNarration(message: ConversationMessage): boolean {

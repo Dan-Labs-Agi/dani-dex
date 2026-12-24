@@ -453,18 +453,16 @@ function readStoredTurnMessages(
   turnId: string,
   imported: readonly ConversationMessage[],
 ): ConversationMessage[] {
-  const identityRows = database.connection
-    .prepare(
-      `SELECT message_id FROM projection_thread_messages
-       WHERE thread_id = ? AND turn_id = ?
-         AND substr(message_id, 1, ?) = ?
-       LIMIT 1`,
-    )
-    .all(threadId, turnId, `${turnId}:narration:`.length, `${turnId}:narration:`);
-  const identityIds = identityRows.flatMap((row) => {
-    const value = databaseRow(row);
-    if (!value) return [];
-    return [requiredStringColumn(value, "message_id")];
+  const lastItem = database.connection.prepare(
+    `SELECT message_id FROM projection_thread_messages
+     WHERE thread_id = ? AND turn_id = ?
+       AND substr(message_id, 1, ?) = ?
+     ORDER BY length(message_id) DESC, message_id DESC
+     LIMIT 1`,
+  );
+  const identityIds = [`${turnId}:narration:`, `${turnId}:assistant:`].flatMap((prefix) => {
+    const row = databaseRow(lastItem.get(threadId, turnId, prefix.length, prefix));
+    return row ? [requiredStringColumn(row, "message_id")] : [];
   });
   const ids = [
     ...new Set([
