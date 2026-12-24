@@ -40,7 +40,7 @@ async function run(): Promise<void> {
   const page = session.page;
   page.setDefaultTimeout(15_000);
 
-  const strip = page.locator(".composer-strip");
+  const strip = page.locator(".composer-strip").filter({ visible: true });
   const menu = page.getByRole("menu", { name: "Work in a folder", exact: true });
   const trigger = strip.getByRole("button", { name: /^Work in a folder/u });
   const row = (name: string) => menu.getByRole("menuitemcheckbox", { name, exact: true });
@@ -90,15 +90,30 @@ async function run(): Promise<void> {
     );
   }
 
-  async function send(text: string): Promise<void> {
-    await message.fill(text);
-    await message.press("Enter");
+  async function send(text: string, box = message): Promise<void> {
+    await box.fill(text);
+    await box.press("Enter");
     await strip.waitFor({ state: "detached" });
+  }
+
+  async function threadsDone(count: number): Promise<void> {
+    await waitFor(
+      page,
+      `${count} finished threads`,
+      () => page.evaluate((id) => window.daniDex.agent.listTasks(id), agentId),
+      ({ tasks }) => tasks.filter((task) => task.state === "idle" && task.outcome === "completed").length === count,
+    );
   }
 
   let agentId = "";
   let otherId = "";
   const message = page.getByRole("textbox", { name: `Message ${AGENT_NAME}`, exact: true });
+  const newThreadMessage = page.getByRole("textbox", {
+    name: english("conversation.threads.view.newPlaceholder", { name: AGENT_NAME }),
+    exact: true,
+  });
+  const chatList = page.getByRole("navigation", { name: "Chat list", exact: true });
+  const agentRow = chatList.getByRole("button", { name: new RegExp(`^${AGENT_NAME},`, "u") });
 
   try {
     const other = (await agents()).find((agent) => (agent.additionalFolders ?? []).length === 0);
@@ -121,10 +136,7 @@ async function run(): Promise<void> {
       reasoningEffort: "low",
     } as const);
     agentId = created.id;
-    await page
-      .getByRole("navigation", { name: "Chat list", exact: true })
-      .getByRole("button", { name: new RegExp(`^${AGENT_NAME},`, "u") })
-      .click();
+    await agentRow.click();
     await message.waitFor();
     await turnDone(1);
     const greeting = await page.evaluate((id) => window.daniDex.agent.readConversation(id), agentId);
@@ -224,6 +236,31 @@ async function run(): Promise<void> {
     await turnDone(3);
     assert.equal(await strip.count(), 0);
     results.push("The row goes again with the first message after New chat.");
+
+    await agentRow.click({ button: "right" });
+    await page.getByRole("menuitem", { name: english("sidebar.agentMenu.newThread"), exact: true }).click();
+    await newThreadMessage.waitFor();
+    await buttonShows("2 folders");
+    await buttonShows("Connect apps");
+    await page.screenshot({ path: resolve(out, "new-thread.png") });
+    results.push("The row shows in a new thread of an agent that has messages in its chat.");
+    await trigger.click();
+    await menu.getByText(english("composer.folders.scope", { agent: AGENT_NAME }), { exact: true }).waitFor();
+    await row("Invoices").click();
+    await buttonShows("Website");
+    assert.deepEqual(await folders(agentId), [website]);
+    results.push("The menu of a new thread changes the folders of the agent, and says so.");
+    await send("Read the notes in a thread.", newThreadMessage);
+    await threadsDone(1);
+    assert.equal(await strip.count(), 0);
+    results.push("The row goes with the first message of the thread, and stays away after the answer.");
+    await chatList
+      .getByRole("list", { name: english("sidebar.threads.label", { name: AGENT_NAME }), exact: true })
+      .getByRole("button", { name: new RegExp(`^${english("sidebar.agentMenu.newThread")}`, "u") })
+      .click();
+    await newThreadMessage.waitFor();
+    await buttonShows("Website");
+    results.push("The row shows after New thread under the agent in the sidebar.");
 
     passed = true;
   } finally {

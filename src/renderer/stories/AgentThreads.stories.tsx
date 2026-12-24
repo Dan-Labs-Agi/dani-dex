@@ -6,7 +6,18 @@ import { AGENT_ID, TABS_KEY, THREAD_OPTIONS, THREAD_QUEUE_OPTIONS, UNREAD_OPTION
 import { createAppDom, openChat, PrototypeApp } from "./prototype-support";
 import "./agent-threads-story.css";
 
-function AgentThreadsApp(props: { open: string[]; active: string | null; options?: MockDaniDexOptions }) {
+function openNewThread(root: HTMLElement, id: string): boolean {
+  const row = root.querySelector<HTMLElement>(`[data-chat-id="${CSS.escape(id)}"] .sidebar-thread-new`);
+  row?.click();
+  return row !== null;
+}
+
+function AgentThreadsApp(props: {
+  open: string[];
+  active: string | null;
+  options?: MockDaniDexOptions;
+  newThread?: boolean;
+}) {
   const options = props.options ?? THREAD_OPTIONS;
   localStorage.setItem(
     TABS_KEY,
@@ -16,8 +27,10 @@ function AgentThreadsApp(props: { open: string[]; active: string | null; options
   onSettled(() => {
     const root = app.dom.root;
     if (!root) return;
+    const steps = props.newThread ? [openChat, openNewThread] : [openChat];
     const observer = new MutationObserver(() => {
-      if (openChat(root, AGENT_ID)) observer.disconnect();
+      if (steps[0]?.(root, AGENT_ID)) steps.shift();
+      if (steps.length === 0) observer.disconnect();
     });
     observer.observe(root, { subtree: true, childList: true });
     return () => observer.disconnect();
@@ -50,6 +63,8 @@ export const UnreadThreads: Story = {
 export const SideThread: Story = {
   render: () => <AgentThreadsApp open={["pricing", "competitors"]} active="pricing" />,
 };
+
+export const NewThread: Story = { render: () => <AgentThreadsApp open={["pricing"]} active={null} newThread /> };
 
 export const ThreadWithQueue: Story = {
   render: () => <AgentThreadsApp open={["competitors"]} active="competitors" options={THREAD_QUEUE_OPTIONS} />,
