@@ -208,14 +208,18 @@ const context = createSimpleContext({
           ? serverSettings.serverSettingsRestoreTarget()
           : settings.appSettingsRestoreTarget();
         settings.openAppSettings(restore, view.tab);
-      } else if (untrack(serverSettings.serverSettingsOpen)) {
-        wantedView = view;
-        serverSettings.showServerSection(view.section ?? null);
       } else {
-        const serverId = untrack(servers).find(({ id }) => id === view.serverId)?.id ?? untrack(activeServerId);
+        const open = untrack(serverSettings.serverSettingsOpen);
+        const shownId = open ? untrack(serverSettings.serverSettingsTargetId) : null;
+        const wantedId = untrack(servers).find(({ id }) => id === view.serverId)?.id;
+        const serverId = wantedId ?? shownId ?? untrack(activeServerId);
         if (!serverId) return;
         wantedView = view;
-        serverSettings.openServerSettings(serverId, settings.appSettingsRestoreTarget(), view.section ?? null);
+        if (serverId === shownId) serverSettings.showServerSection(view.section ?? null);
+        else {
+          const restore = open ? serverSettings.serverSettingsRestoreTarget() : settings.appSettingsRestoreTarget();
+          serverSettings.openServerSettings(serverId, restore, view.section ?? null);
+        }
       }
     }
 
