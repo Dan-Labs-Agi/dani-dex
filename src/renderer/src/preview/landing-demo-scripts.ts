@@ -1,5 +1,6 @@
 import type {
   AgentPromptQuestion,
+  AgentStepActivity,
   AttachmentSummary,
   ConversationPlan,
   ConversationPlanStep,
@@ -16,7 +17,7 @@ type LandingSubagent = Omit<ConversationSubagent, "startedAt" | "endedAt" | "err
 
 export type LandingSceneStep =
   | { at: number; kind: "user"; text: string }
-  | { at: number; kind: "progress"; detail: string }
+  | { at: number; kind: "progress"; activity: AgentStepActivity; detail: string }
   | { at: number; kind: "commentary"; text: string }
   | { at: number; kind: "memory"; text: string }
   | { at: number; kind: "plan"; plan: ConversationPlan }
@@ -100,7 +101,7 @@ const ATLAS_SCENE: LandingDemoScene = {
   agentId: LANDING_LEAD_AGENT_ID,
   steps: [
     { at: 300, kind: "user", text: "Plan Friday's launch with the team: the banner, the launch post and the socials." },
-    { at: 900, kind: "progress", detail: "Reading launch-brief.md" },
+    { at: 900, kind: "progress", activity: "reading", detail: "Reading launch-brief.md" },
     { at: 1_300, kind: "commentary", text: "Reading the launch brief and this week's team updates." },
     { at: 1_800, kind: "memory", text: "Launches go out on Friday at 10:00 CET, after the Thursday review." },
     { at: 2_200, kind: "plan", plan: launchPlan(0) },
@@ -260,7 +261,7 @@ const ATLAS_SCENE: LandingDemoScene = {
       autoAnswerAfter: 2_800,
     },
     { at: 8_100, kind: "plan", plan: launchPlan(4) },
-    { at: 8_400, kind: "progress", detail: "Writing the launch plan" },
+    { at: 8_400, kind: "progress", activity: "editing", detail: "Writing the launch plan" },
     {
       at: 8_800,
       kind: "answer",
@@ -287,9 +288,9 @@ const SCOUT_SCENE: LandingDemoScene = {
   agentId: "scout",
   steps: [
     { at: 200, kind: "user", text: "Could anything steal our news on Friday?" },
-    { at: 600, kind: "progress", detail: "Searching the web: launch events this Friday" },
+    { at: 600, kind: "progress", activity: "searching", detail: "Searching the web: launch events this Friday" },
     { at: 1_100, kind: "commentary", text: "Searched 14 sources: changelogs, event pages and launch posts." },
-    { at: 1_600, kind: "progress", detail: "Reading 6 pages" },
+    { at: 1_600, kind: "progress", activity: "browsing", detail: "Reading 6 pages" },
     {
       at: 2_100,
       kind: "answer",
@@ -312,9 +313,9 @@ const FORGE_SCENE: LandingDemoScene = {
   agentId: "forge",
   steps: [
     { at: 200, kind: "user", text: "Show me the launch banner before it ships." },
-    { at: 600, kind: "progress", detail: "Editing site/sections/launch-banner.html" },
+    { at: 600, kind: "progress", activity: "editing", detail: "Editing site/sections/launch-banner.html" },
     { at: 1_100, kind: "commentary", text: "Built the banner and checked it at 1440 px and 390 px." },
-    { at: 1_600, kind: "progress", detail: "Ran the site checks: 52 passed" },
+    { at: 1_600, kind: "progress", activity: "running", detail: "Ran the site checks: 52 passed" },
     {
       at: 2_100,
       kind: "answer",
@@ -340,9 +341,14 @@ const PULSE_SCENE: LandingDemoScene = {
   agentId: "pulse",
   steps: [
     { at: 200, kind: "user", text: "How did people react to the teaser?" },
-    { at: 600, kind: "progress", detail: "Searching X: posts about the teaser in the last 24 hours" },
+    {
+      at: 600,
+      kind: "progress",
+      activity: "searching",
+      detail: "Searching X: posts about the teaser in the last 24 hours",
+    },
     { at: 1_100, kind: "commentary", text: "Read 212 posts and replies about the teaser." },
-    { at: 1_600, kind: "progress", detail: "Grouping the posts by topic" },
+    { at: 1_600, kind: "progress", activity: "working", detail: "Grouping the posts by topic" },
     {
       at: 2_100,
       kind: "answer",
@@ -369,24 +375,29 @@ export const LANDING_DEMO_SCENES: Record<string, LandingDemoScene> = {
   [PULSE_SCENE.agentId]: PULSE_SCENE,
 };
 
-export const LANDING_TYPED_REPLIES: Record<string, { progress: string; answer: string }> = {
-  atlas: {
-    progress: "Checking Friday's launch plan",
-    answer: "Got it. I added this to Friday's launch plan, and I will check it with the team at Thursday's review.",
-  },
-  scout: {
-    progress: "Searching the web",
-    answer: "Noted. I will add this to today's competitor scan and send you the sources.",
-  },
-  forge: {
-    progress: "Reading the repository",
-    answer: "On it. I will make the change in a branch and send you the PR when the checks pass.",
-  },
-  pulse: {
-    progress: "Searching X",
-    answer: "Good call. I will watch the reactions to this and tell you if anything changes before Friday.",
-  },
-};
+export const LANDING_TYPED_REPLIES: Record<string, { activity: AgentStepActivity; progress: string; answer: string }> =
+  {
+    atlas: {
+      activity: "reading",
+      progress: "Checking Friday's launch plan",
+      answer: "Got it. I added this to Friday's launch plan, and I will check it with the team at Thursday's review.",
+    },
+    scout: {
+      activity: "searching",
+      progress: "Searching the web",
+      answer: "Noted. I will add this to today's competitor scan and send you the sources.",
+    },
+    forge: {
+      activity: "reading",
+      progress: "Reading the repository",
+      answer: "On it. I will make the change in a branch and send you the PR when the checks pass.",
+    },
+    pulse: {
+      activity: "searching",
+      progress: "Searching X",
+      answer: "Good call. I will watch the reactions to this and tell you if anything changes before Friday.",
+    },
+  };
 
 export interface LandingDirectDemoScript {
   memberId: string;

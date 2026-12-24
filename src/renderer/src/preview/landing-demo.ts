@@ -1,5 +1,6 @@
 import {
   AGENT_EXCHANGE_ITEM_TYPE,
+  type AgentStepActivity,
   type ClientAgentSummary,
   CONVERSATION_MEMORY_CHANGES_ITEM_TYPE,
   CONVERSATION_PLAN_ITEM_TYPE,
@@ -10,6 +11,7 @@ import {
   type DirectMessage,
   type QueueDelivery,
 } from "@dani-dex/contracts/ipc";
+import { sourceText } from "@dani-dex/i18n/source";
 import {
   LANDING_DEMO_SCENES,
   LANDING_DIRECT_DEMO_SCRIPTS,
@@ -64,6 +66,7 @@ type SelectedConversation = { kind: "agent"; id: string } | { kind: "direct"; id
 const STREAM_CHUNK_SIZE = 24;
 const STREAM_CHUNK_DELAY_MS = 45;
 const SCENE_END_DELAY_MS = 300;
+const TOOL_DURATION_MS = 400;
 
 function runPrefix(runId: number): string {
   return `${LANDING_SCRIPT_MESSAGE_PREFIX}${runId}:`;
@@ -165,6 +168,24 @@ export function createLandingDemoController(
 
   function emitTurnCompleted(agentId: string, turnId: string, status: "completed" | "interrupted"): void {
     mock.emitAgentEvent({ type: "turn-completed", agentId, threadId: threadIdOf(agentId), turnId, status });
+  }
+
+  function emitTurnProgress(
+    run: SceneRun,
+    step: { detail: string; activity: AgentStepActivity; running?: boolean },
+  ): void {
+    mock.emitAgentEvent({
+      type: "turn-progress",
+      agentId: run.agentId,
+      threadId: threadIdOf(run.agentId),
+      turnId: run.turnId,
+      ...step,
+    });
+  }
+
+  function finishTool(run: SceneRun): void {
+    if (run.turnActive)
+      emitTurnProgress(run, { detail: sourceText("status.agent.toolResultReviewing"), activity: "reviewing" });
   }
 
   function completeMainTurn(run: SceneRun): void {
@@ -443,13 +464,8 @@ export function createLandingDemoController(
         return;
       case "progress":
         if (!run.instant && run.turnActive) {
-          mock.emitAgentEvent({
-            type: "turn-progress",
-            agentId: run.agentId,
-            threadId: threadIdOf(run.agentId),
-            turnId: run.turnId,
-            detail: step.detail,
-          });
+          emitTurnProgress(run, { detail: step.detail, activity: step.activity, running: true });
+          schedule(run, () => finishTool(run), TOOL_DURATION_MS);
         }
         return;
       case "commentary":
@@ -659,7 +675,7 @@ export function createLandingDemoController(
       createRun(
         sent.agentId,
         [
-          { at: 300, kind: "progress", detail: reply.progress },
+          { at: 300, kind: "progress", activity: reply.activity, detail: reply.progress },
           { at: 900, kind: "answer", text: reply.answer },
         ],
         false,
