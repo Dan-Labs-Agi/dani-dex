@@ -1522,8 +1522,9 @@ of that app starts from a half-patched checkout. A repair does the same before `
 changes the checkout only when it made the install (its installer script is in the download folder), no
 `OPENBOT_HERMES_PATH` is set, and the checkout is at the pinned commit. The patch must apply fully. If not, the app
 changes nothing, writes one warning with the reason, and starts Hermes as it is. The gateway of Hermes can
-live after the app closes. The app asks an idle gateway of its own home to stop first. While
-a gateway still works, the app leaves the checkout as it is and tries again at its next start.
+live after the app closes. The app asks an idle gateway of its own home to stop first, and waits up to
+20 seconds more for its process to end. It does not kill the process. While a gateway still works, the app
+leaves the checkout as it is and tries again at its next start.
 
 Sign in runs `hermes auth add nous --type oauth`, the Nous Portal device-code login. Its first
 question imports shared Nous credentials, and EOF answers yes, so the code sign-in closes the CLI's

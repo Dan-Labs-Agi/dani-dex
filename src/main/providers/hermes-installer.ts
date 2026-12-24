@@ -5,6 +5,7 @@ import { createWriteStream, existsSync, mkdirSync } from "node:fs";
 import { cp, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { homedir, totalmem } from "node:os";
 import { join } from "node:path";
+import { setTimeout as sleep } from "node:timers/promises";
 import { promisify } from "node:util";
 import type { AgentProviderStatus, ProviderRuntimeStatus } from "@dani-dex/contracts/ipc";
 import { isBoolean, isDynamicRecord, isString } from "@dani-dex/contracts/runtime-values";
@@ -56,6 +57,8 @@ const LOGGED_OUTPUT = 16_000;
 const EXIT_PIPE_WAIT_MS = 2_000;
 const COMMAND_TIMEOUT_MS = 20_000;
 const GATEWAY_STOP_TIMEOUT_MS = 45_000;
+const GATEWAY_EXIT_CHECKS = 40;
+const GATEWAY_EXIT_CHECK_MS = 500;
 /**
  * Where the stage currently running keeps its process-group id. A stage runs in its own process group, so it
  * outlives an app that is killed or restarted; the next run then builds against a tree another process is
@@ -494,15 +497,18 @@ export class HermesInstaller extends EventEmitter<{ status: [] }> {
   }
 
   async #endIdleGateway(checkout: string): Promise<boolean> {
-    if (await gatewayRuns(hermesHomeDirectory())) return false;
+    if (processRuns(await gatewayPid(hermesHomeDirectory()))) return false;
     const paths = hermesIsolationPaths(process.env, this.#providerStateDirectory);
-    if (!paths || !(await gatewayRuns(paths.HERMES_HOME))) return true;
-    await runCommand([hermesLauncher(checkout), "gateway", "stop"], {
+    const pid = paths && (await gatewayPid(paths.HERMES_HOME));
+    if (!paths || !processRuns(pid)) return true;
+    const stop = await runCommand([hermesLauncher(checkout), "gateway", "stop"], {
       cwd: paths.HERMES_HOME,
       env: { ...stageEnvironment(), ...paths },
       timeout: GATEWAY_STOP_TIMEOUT_MS,
     });
-    return !(await gatewayRuns(paths.HERMES_HOME));
+    const checks = stop.code === 0 ? GATEWAY_EXIT_CHECKS : 0;
+    for (let check = 0; check < checks && processRuns(pid); check += 1) await sleep(GATEWAY_EXIT_CHECK_MS);
+    return !processRuns(pid);
   }
 
   #installerScript(): string {
@@ -644,11 +650,19 @@ function hermesLauncher(checkout: string): string {
   return join(checkout, ".hermes", "bin", "hermes");
 }
 
-async function gatewayRuns(home: string): Promise<boolean> {
+async function gatewayPid(home: string): Promise<number | null> {
   try {
     const record = JSON.parse(await readFile(join(home, "gateway.pid"), "utf8"));
     const pid = Number(isDynamicRecord(record) ? record.pid : record);
-    if (!Number.isInteger(pid) || pid <= 1) return false;
+    return Number.isInteger(pid) && pid > 1 ? pid : null;
+  } catch {
+    return null;
+  }
+}
+
+function processRuns(pid: number | null): boolean {
+  if (!pid) return false;
+  try {
     process.kill(pid, 0);
     return true;
   } catch (error) {

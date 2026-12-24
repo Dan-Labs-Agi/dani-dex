@@ -198,6 +198,17 @@ describe.skipIf(process.platform === "win32")("prepareInstalledHarness", () => {
     expect(await dani.text()).toBe("new\n");
   });
 
+  it("waits for a gateway that ends after the stop command", async () => {
+    const dani = await installedDani();
+    await dani.gateway(
+      `pid="$(sed 's/[^0-9]//g' "$HERMES_HOME/gateway.pid")"; rm "$HERMES_HOME/gateway.pid"
+(sleep 1; echo ended > '${dani.root}/ended'; kill -9 "$pid") </dev/null >/dev/null 2>&1 &`,
+    );
+    await dani.installer.prepareInstalledHarness();
+    expect(await readFile(join(dani.root, "ended"), "utf8")).toBe("ended\n");
+    expect(await dani.text()).toBe("new\n");
+  });
+
   it("keeps the checkout while the gateway still works", async () => {
     const dani = await installedDani();
     await dani.gateway("exit 1");
