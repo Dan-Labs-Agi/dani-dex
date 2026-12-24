@@ -175,7 +175,13 @@ export function AccountRow(
                 {notice()}
               </span>
               <span>{t("app.rail.settings")}</span>
-              <Show when={props.menu.settingsKeys}>{(keys) => <span class="ui-menu-trailing">{keys()}</span>}</Show>
+              <Show when={props.menu.settingsKeys}>
+                {(keys) => (
+                  <span class="ui-menu-trailing">
+                    <bdi dir="ltr">{keys()}</bdi>
+                  </span>
+                )}
+              </Show>
             </DropdownMenu.Item>
             <UsageEntry
               usageRows={props.usageRows}
