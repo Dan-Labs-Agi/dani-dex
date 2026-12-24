@@ -30,8 +30,6 @@ export const messages = {
   "island.action.openDetails": "Details openen",
   "island.action.takeOver": "Overnemen",
   "island.action.reviewInDaniDex": "Bekijk in Dani Dex",
-  "island.action.decline": "Weigeren",
-  "island.action.approve": "Goedkeuren",
   "island.action.later": "Later",
   "island.action.dismiss": "Sluiten",
   "island.action.answerInDaniDex": "Antwoord in Dani Dex",

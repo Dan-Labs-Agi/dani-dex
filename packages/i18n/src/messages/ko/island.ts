@@ -30,8 +30,6 @@ export const messages = {
   "island.action.openDetails": "상세 보기",
   "island.action.takeOver": "직접 진행",
   "island.action.reviewInDaniDex": "Dani Dex에서 검토",
-  "island.action.decline": "거절",
-  "island.action.approve": "승인",
   "island.action.later": "나중에",
   "island.action.dismiss": "닫기",
   "island.action.answerInDaniDex": "Dani Dex에서 답변",

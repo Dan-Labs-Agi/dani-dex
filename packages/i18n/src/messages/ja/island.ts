@@ -30,8 +30,6 @@ export const messages = {
   "island.action.openDetails": "詳細を開く",
   "island.action.takeOver": "引き継ぐ",
   "island.action.reviewInDaniDex": "Dani Dex で確認",
-  "island.action.decline": "拒否",
-  "island.action.approve": "承認",
   "island.action.later": "後で",
   "island.action.dismiss": "閉じる",
   "island.action.answerInDaniDex": "Dani Dex で回答",

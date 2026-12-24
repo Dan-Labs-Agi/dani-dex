@@ -29,8 +29,6 @@ export const messages = defineMessages("island", {
   "island.action.openDetails": "Open details",
   "island.action.takeOver": "Take over",
   "island.action.reviewInDaniDex": "Review in Dani Dex",
-  "island.action.decline": "Decline",
-  "island.action.approve": "Approve",
   "island.action.later": "Later",
   "island.action.dismiss": "Dismiss",
   "island.action.answerInDaniDex": "Answer in Dani Dex",

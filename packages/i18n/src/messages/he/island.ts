@@ -34,8 +34,6 @@ export const messages = {
   "island.action.openDetails": "פתיחת הפרטים",
   "island.action.takeOver": "השתלטות",
   "island.action.reviewInDaniDex": "סקירה ב-dani-dex",
-  "island.action.decline": "דחייה",
-  "island.action.approve": "אישור",
   "island.action.later": "מאוחר יותר",
   "island.action.dismiss": "סגירה",
   "island.action.answerInDaniDex": "מענה ב-dani-dex",

@@ -30,8 +30,6 @@ export const messages = {
   "island.action.openDetails": "打开详情",
   "island.action.takeOver": "接管",
   "island.action.reviewInDaniDex": "在 Dani Dex 中审核",
-  "island.action.decline": "拒绝",
-  "island.action.approve": "批准",
   "island.action.later": "稍后",
   "island.action.dismiss": "关闭",
   "island.action.answerInDaniDex": "在 Dani Dex 中回答",
