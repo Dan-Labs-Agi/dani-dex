@@ -3934,7 +3934,7 @@ export class AcpAgentClient extends EventEmitter<ClientEvents> {
       id: update?.id ?? turn.itemId,
       type: "agentMessage",
       phase,
-      text: turn.text,
+      text: update?.text ?? turn.text,
       ...(failureReport ? { failureReport: true } : {}),
     } satisfies ThreadItem;
     turn.messages.push(item);
