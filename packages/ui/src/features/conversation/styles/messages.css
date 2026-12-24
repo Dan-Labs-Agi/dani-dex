@@ -394,6 +394,7 @@
   --message-plain-success: var(--dani-success);
   --message-plain-warning: var(--dani-warning);
   --message-plain-danger: var(--dani-danger);
+  --message-plain-scrollbar-thumb: var(--dani-scrollbar-thumb);
 }
 
 :root .ui-bubble.message-bubble-colored.message-bubble-solid.message-bubble-solid-deep {
@@ -414,6 +415,7 @@
   --dani-success: var(--message-solid-text);
   --dani-warning: var(--message-solid-text);
   --dani-danger: var(--message-solid-text);
+  --dani-scrollbar-thumb: var(--message-solid-text);
   color: var(--message-solid-text);
 }
 
@@ -441,6 +443,7 @@
   --dani-success: var(--message-plain-success);
   --dani-warning: var(--message-plain-warning);
   --dani-danger: var(--message-plain-danger);
+  --dani-scrollbar-thumb: var(--message-plain-scrollbar-thumb);
   color: var(--dani-text-primary);
 }
 
