@@ -3,6 +3,7 @@ import { clearTextLength } from "@dani-dex/ui/features/conversation/streaming-te
 import { createEffect, createSignal, onCleanup, untrack } from "solid-js";
 
 const STALE_STREAM_MS = 3_000;
+const SINGLE_TOKEN = /^\s*[!-~]*\s*$/u;
 const READABLE_TEXT = /[\p{L}\p{N}][^\p{L}\p{N}]*[\p{L}\p{N}]/u;
 
 export function heldWhileWritten(message: AgentMessage): boolean {
@@ -13,6 +14,10 @@ export function heldWhileWritten(message: AgentMessage): boolean {
     !message.imageGeneration &&
     !message.videoGeneration
   );
+}
+
+function showsWhileWritten(text: string): boolean {
+  return READABLE_TEXT.test(text) && !SINGLE_TOKEN.test(text);
 }
 
 export function createTurnStreamHold(
@@ -37,7 +42,7 @@ export function createTurnStreamHold(
   });
   return (message) =>
     heldWhileWritten(message) &&
-    !READABLE_TEXT.test(message.body.slice(0, clearTextLength(message.body))) &&
+    !showsWhileWritten(message.body.slice(0, clearTextLength(message.body))) &&
     (message.turnId === undefined
       ? Boolean(activeTurnId()) || endingTurnIds().size > 0
       : message.turnId === activeTurnId() || endingTurnIds().has(message.turnId));
