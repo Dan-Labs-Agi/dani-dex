@@ -1,25 +1,25 @@
 :root[data-dani-color-scheme="light"] {
   color-scheme: light;
 
-  --dani-bg-canvas: #ffffff;
-  --dani-bg-canvas-clear: rgba(255, 255, 255, 0);
-  --dani-bg-frame: #f6f6f7;
-  --dani-bg-sidebar: #f6f6f7;
-  --dani-bg-native-sidebar: #f6f6f7;
+  --dani-bg-canvas: #f5f5f6;
+  --dani-bg-canvas-clear: rgba(245, 245, 246, 0);
+  --dani-bg-frame: #e8e8eb;
+  --dani-bg-sidebar: #f5f5f6;
+  --dani-bg-native-sidebar: #f5f5f6;
   --dani-bg-sheet: #ffffff;
   --dani-bg-sheet-inset: #f0f0f2;
-  --dani-bg-grouped: #f6f6f7;
+  --dani-bg-grouped: #ffffff;
   --dani-text-grouped-secondary: #6b6b70;
   --dani-border-grouped: #e3e3e6;
   --openbot-marketplace-detail-bg: #ececee;
-  --dani-bg-surface: #f6f6f7;
-  --dani-bg-surface-raised: #efeff1;
+  --dani-bg-surface: #ffffff;
+  --dani-bg-surface-raised: #fcfcfc;
   --dani-bg-control: #ffffff;
-  --dani-bg-control-hover: #ececef;
-  --dani-bg-control-active: #e3e3e7;
-  --dani-tabs-bar-bg: #ececef;
+  --dani-bg-control-hover: #f0f0f2;
+  --dani-bg-control-active: #e8e8eb;
+  --dani-tabs-bar-bg: #ececee;
   --dani-tabs-pill-bg: #ffffff;
-  --dani-bg-overlay: rgba(255, 255, 255, 0.92);
+  --dani-bg-overlay: rgba(245, 245, 246, 0.92);
   --dani-dialog-overlay: rgba(20, 20, 20, 0.32);
   --dani-dialog-ring: rgba(20, 20, 20, 0.12);
   --dani-bg-glass: rgba(255, 255, 255, 0.76);
@@ -28,7 +28,7 @@
   --dani-glass-border: rgba(20, 20, 20, 0.12);
   --dani-glass-highlight: rgba(255, 255, 255, 0.6);
   --dani-glass-shadow: transparent;
-  --dani-scroll-edge-overlay: rgba(255, 255, 255, 0.72);
+  --dani-scroll-edge-overlay: rgba(245, 245, 246, 0.72);
   --dani-scrollbar-thumb: rgba(20, 20, 20, 0.52);
 
   --dani-border: rgba(20, 20, 20, 0.09);
