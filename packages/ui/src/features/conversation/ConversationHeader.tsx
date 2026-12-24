@@ -1,5 +1,4 @@
-import { Badge, Button, Clock3, Lock } from "@dani-dex/ui";
-import { ProviderModelPicker } from "@dani-dex/ui/components/ProviderModelPicker";
+import { Button, Lock } from "@dani-dex/ui";
 import type { AgentProfile } from "@dani-dex/ui/data";
 import { AgentAvatar } from "@dani-dex/ui/features/agents/AgentAvatar";
 import { agentAccessLockLabel } from "@dani-dex/ui/features/agents/agent-access";
@@ -7,15 +6,12 @@ import { RemoteDesktopIcon } from "@dani-dex/ui/features/conversation/Conversati
 import { PinnedMessages, type PinnedMessagesProps } from "@dani-dex/ui/features/conversation/PinnedMessages";
 import { TabShape } from "@dani-dex/ui/features/conversation/TabShape";
 import { useText } from "@dani-dex/ui/text";
-import type { ComponentProps, JSX } from "@solidjs/web";
+import type { JSX } from "@solidjs/web";
 import { createEffect, onSettled, Show } from "solid-js";
-import { modelPickerFit } from "./model-picker-fit";
 
 export interface ConversationHeaderProps {
   agent: AgentProfile | null | undefined;
   title?: JSX.Element | undefined;
-  modelPicker: ComponentProps<typeof ProviderModelPicker>;
-  pendingModel?: ConversationHeaderPendingModel | undefined;
   onSettingsIntent: () => void;
   onOpenSettings: () => void;
   onOpenChat?: (() => void) | undefined;
@@ -23,11 +19,6 @@ export interface ConversationHeaderProps {
   pinnedMessages?: PinnedMessagesProps | undefined;
   threads?: JSX.Element | undefined;
   titleSelected?: boolean | undefined;
-}
-
-export interface ConversationHeaderPendingModel {
-  running: string;
-  next: string;
 }
 
 export interface ConversationHeaderRemoteControl {
@@ -91,38 +82,12 @@ function AgentTitle(props: { title: string }) {
   );
 }
 
-function fitHeaderPicker(header: HTMLElement) {
-  const parts = () =>
-    header.querySelectorAll<HTMLElement>(
-      ":scope > .conversation-heading-group, :scope > .conversation-header-actions, :scope > .conversation-header-actions > *",
-    );
-  const overflows = () => [...parts()].some((part) => part.scrollWidth - part.clientWidth > 1);
-  const picker = modelPickerFit(header, overflows, () => measure());
-  const measure = () => {
-    for (const part of parts()) observer.observe(part);
-    const row = header.querySelector(":scope > .conversation-heading-group > .agent-threads-header");
-    if (row) observer.observe(row);
-    if (header.querySelector('.agent-threads-tabs, .agent-threads-header:not([data-mode="tabs"])')) return;
-    if (header.querySelector(".provider-model-trigger")) picker.fit();
-    else delete header.dataset.modelFit;
-  };
-  const observer = new ResizeObserver(measure);
-  observer.observe(header);
-  measure();
-  return () => {
-    observer.disconnect();
-    picker.stop();
-  };
-}
-
 export function ConversationHeader(props: ConversationHeaderProps) {
   const { t } = useText();
   const titleTab = () => (props.titleSelected === undefined ? undefined : "");
   const titleSelected = () => (props.titleSelected ? "" : undefined);
-  let header: HTMLElement | undefined;
-  onSettled(() => (header ? fitHeaderPicker(header) : undefined));
   return (
-    <header ref={header} class="window-drag conversation-header">
+    <header class="window-drag conversation-header">
       <div class="conversation-heading-group">
         <Show when={props.agent} fallback={props.title}>
           {(agent) => (
@@ -156,21 +121,6 @@ export function ConversationHeader(props: ConversationHeaderProps) {
         {props.threads}
       </div>
       <div class="conversation-header-actions no-drag">
-        <Show when={props.agent && props.pendingModel}>
-          {(change) => {
-            const detail = () => t("conversation.header.modelNextTurnDetail", change());
-            return (
-              <Badge variant="info-light" class="conversation-model-pending" role="status" title={detail()}>
-                <Clock3 aria-hidden="true" />
-                {t("conversation.header.modelNextTurn")}
-                <span class="sr-only">{detail()}</span>
-              </Badge>
-            );
-          }}
-        </Show>
-        <Show when={props.agent}>
-          <ProviderModelPicker {...props.modelPicker} />
-        </Show>
         <Show when={props.remoteControl}>
           {(control) => (
             <Button

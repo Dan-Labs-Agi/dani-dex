@@ -2,7 +2,7 @@ import { ConversationHeader } from "@dani-dex/ui/features/conversation/Conversat
 import type { PinnedMessageItem } from "@dani-dex/ui/features/conversation/PinnedMessages";
 import { fn } from "storybook/test";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
-import { STORY_AGENT, STORY_AGENT_STATUS, STORY_AGENTS, STORY_MODELS, storyRuntimeSettings } from "./fixtures";
+import { STORY_AGENT, STORY_AGENTS } from "./fixtures";
 
 const STORY_PINS: PinnedMessageItem[] = [
   {
@@ -60,15 +60,6 @@ const meta = {
     agent: STORY_AGENT,
     onSettingsIntent: fn(),
     onOpenSettings: fn(),
-    modelPicker: {
-      provider: storyRuntimeSettings(STORY_AGENT).provider,
-      value: STORY_AGENT.model,
-      reasoningEffort: STORY_AGENT.reasoningEffort,
-      modelOptions: STORY_MODELS,
-      agentStatus: STORY_AGENT_STATUS,
-      onChange: fn(),
-      onReasoningEffortChange: fn(),
-    },
   },
   parameters: { layout: "fullscreen", a11y: { test: "error" } },
 } satisfies Meta<typeof ConversationHeader>;
@@ -88,35 +79,6 @@ export const OfflineHost: Story = {
 };
 export const AgentUsingBrowser: Story = {
   args: { sidePanel: { open: true, actingAgentName: STORY_AGENT.name, onToggle: fn() } },
-};
-export const ModelAfterThisTurn: Story = {
-  args: {
-    pendingModel: { running: "GPT-5.6 Luna", next: "GPT-5.6 Terra" },
-    modelPicker: {
-      provider: STORY_AGENT.provider,
-      value: "gpt-5.6-terra",
-      reasoningEffort: STORY_AGENT.reasoningEffort,
-      modelOptions: STORY_MODELS,
-      agentStatus: STORY_AGENT_STATUS,
-      onChange: fn(),
-      onReasoningEffortChange: fn(),
-    },
-  },
-};
-export const ProviderAfterThisTurn: Story = {
-  args: {
-    pendingModel: { running: "Codex · GPT-5.6 Luna", next: "Grok · Grok 4.6" },
-    modelPicker: {
-      provider: "grok",
-      value: "grok-4.6",
-      reasoningEffort: STORY_AGENT.reasoningEffort,
-      modelOptions: STORY_MODELS,
-      agentStatus: STORY_AGENT_STATUS,
-      accountChoice: true,
-      onChange: fn(),
-      onReasoningEffortChange: fn(),
-    },
-  },
 };
 export const PinnedMessages: Story = { args: { pinnedMessages: pinnedMessages(STORY_PINS) } };
 export const ManyPinnedMessages: Story = { args: { pinnedMessages: pinnedMessages(MANY_STORY_PINS) } };

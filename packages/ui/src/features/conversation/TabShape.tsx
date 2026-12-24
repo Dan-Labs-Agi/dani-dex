@@ -5,13 +5,12 @@ const WATCHED_ATTRIBUTES = [
   "data-selected",
   "data-fold",
   "data-mode",
-  "data-model-fit",
   "data-dragged",
   "style",
   "hidden",
 ];
 
-const FIT_ATTRIBUTES = new Set(["data-fold", "data-mode", "data-model-fit"]);
+const FIT_ATTRIBUTES = new Set(["data-fold", "data-mode"]);
 
 const TRAILING_EDGE_DELAY = "70ms";
 

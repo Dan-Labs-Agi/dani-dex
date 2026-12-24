@@ -11,18 +11,13 @@ const MINIMAL_BELOW = 48;
 
 type RowFold = "name" | "new" | "list" | "all";
 
-function rowFold(
-  width: number,
-  chevron: number,
-  start: number,
-  avatarEnd: number,
-  button: number,
-): RowFold | undefined {
+function rowFold(width: number, start: number, avatarEnd: number, button: number): RowFold | undefined {
   const pair = 2 * button + 3;
   if (width - start >= pair) return undefined;
-  if (width - avatarEnd >= pair) return "name";
-  if (width + chevron - avatarEnd >= button) return "new";
-  if (width + chevron - avatarEnd >= -1) return "list";
+  const room = width - avatarEnd;
+  if (room >= pair) return "name";
+  if (room >= button) return "new";
+  if (room >= -1) return "list";
   return "all";
 }
 
@@ -30,19 +25,6 @@ function rowMode(free: number): ThreadRowMode {
   if (free < MINIMAL_BELOW) return "minimal";
   if (free < COMPACT_BELOW) return "compact";
   return "tabs";
-}
-
-function pickerRoom(header: Element | null): number {
-  const trigger = header?.querySelector(".provider-model-trigger");
-  if (!trigger) return 0;
-  const gap = Number.parseFloat(getComputedStyle(trigger).columnGap) || 0;
-  let room = 0;
-  for (const part of trigger.querySelectorAll(".provider-model-trigger-name, .provider-model-trigger-effort")) {
-    if (part.getClientRects().length === 0) continue;
-    room +=
-      part.getBoundingClientRect().width + gap + (Number.parseFloat(getComputedStyle(part).marginInlineStart) || 0);
-  }
-  return Math.max(0, room);
 }
 
 function NewThreadButton(props: { disabled: boolean; onNew: () => void }) {
@@ -73,7 +55,6 @@ function ThreadRow(props: ThreadHeaderProps) {
     const group = row?.parentElement;
     if (!row || !group) return;
     let start = 0;
-    let chevronRoom = 0;
     const measure = () => {
       if (!row) return;
       const buttons = row.querySelectorAll(".agent-threads-icon-button");
@@ -84,23 +65,14 @@ function ThreadRow(props: ThreadHeaderProps) {
       const toEnd = (rect: DOMRect) => (rightToLeft ? box.right - rect.left : rect.right - box.left);
       const titleRoom = group.querySelector(".conversation-agent-title-room")?.getBoundingClientRect().width ?? 0;
       if (measured() !== "minimal") start = fromStart(row.getBoundingClientRect()) - titleRoom;
-      const header = row.closest(".conversation-header");
-      const chevron = header?.querySelector(".provider-model-trigger > .provider-model-chevron");
-      if (chevron && chevron.getClientRects().length > 0) {
-        const gap = Number.parseFloat(getComputedStyle(chevron.parentElement ?? chevron).columnGap) || 0;
-        chevronRoom = chevron.getBoundingClientRect().width + gap;
-      }
-      const folded = fold();
-      const chevronHidden = mode() === "minimal" && folded !== undefined && folded !== "name";
-      const width = box.width - (chevronHidden ? chevronRoom : 0);
-      const room = pickerRoom(header);
-      const free = width - start - 2 * (button + 3) + room;
+      const width = box.width;
+      const free = width - start - 2 * (button + 3);
       setMode(rowMode(free));
       const title = group.firstElementChild;
       const avatar = title?.querySelector(".agent-avatar")?.getBoundingClientRect();
       const padding = title ? Number.parseFloat(getComputedStyle(title).paddingInlineStart) || 0 : 0;
       const avatarEnd = avatar ? toEnd(avatar) + padding + 1 : start;
-      setFold(rowFold(width, chevronRoom, start, avatarEnd, button));
+      setFold(rowFold(width, start, avatarEnd, button));
     };
     const observer = new ResizeObserver(measure);
     observer.observe(group);

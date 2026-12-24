@@ -453,7 +453,7 @@
     gap: var(--dani-space-2);
   }
 
-  .app-window > .app-frame-edge .conversation-header :is(.provider-model-trigger, .header-panel-toggle),
+  .app-window > .app-frame-edge .conversation-header .header-panel-toggle,
   .app-window > .app-frame-edge .side-panel-toggle-slot > .side-panel-toggle {
     height: var(--dani-control-sm);
     border-color: transparent;
@@ -477,7 +477,7 @@
   }
 
   @media (hover: hover) and (pointer: fine) {
-    .app-window > .app-frame-edge .conversation-header :is(.provider-model-trigger, .header-panel-toggle):hover,
+    .app-window > .app-frame-edge .conversation-header .header-panel-toggle:hover,
     .app-window > .app-frame-edge .side-panel-toggle-slot > .side-panel-toggle:hover {
       border-color: transparent;
       background: var(--dani-bg-control-hover);
@@ -488,7 +488,7 @@
   .app-window
     > .app-frame-edge
     .conversation-header
-    :is(.provider-model-trigger, .header-panel-toggle):is([aria-expanded="true"], [data-expanded]):not(
+    .header-panel-toggle:is([aria-expanded="true"], [data-expanded]):not(
       .computer-button-agent-active,
       .side-panel-toggle
     ) {
