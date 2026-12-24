@@ -454,8 +454,9 @@ function SingleChatActionMarker(
   const running = () => props.marker.kind === "routine-run" && props.marker.status === "running";
   const hasRun = createMemo<boolean>((seen) => seen === true || running());
   const workState = () => {
+    const played = hasRun();
     if (running()) return "run";
-    return props.announce && !hasRun() ? "once" : "rest";
+    return props.announce && !played ? "once" : "rest";
   };
   const [historyExpanded, setHistoryExpanded] = createSignal(false);
   const [historyMounted, setHistoryMounted] = createSignal(false);
