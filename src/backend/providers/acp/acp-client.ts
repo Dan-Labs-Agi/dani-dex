@@ -333,6 +333,7 @@ interface AcpTurn {
   messageChunks: number;
   lastChunkAt: number | null;
   shownLength: number;
+  steeredAt: number;
   wake: boolean;
   beforeWakeEcho: SessionUpdate[] | null;
 }
@@ -2800,6 +2801,7 @@ export class AcpAgentClient extends EventEmitter<ClientEvents> {
       messageChunks: 0,
       lastChunkAt: null,
       shownLength: 0,
+      steeredAt: 0,
       wake,
       beforeWakeEcho: wake ? [] : null,
     };
@@ -3773,6 +3775,7 @@ export class AcpAgentClient extends EventEmitter<ClientEvents> {
         if (turn.text.trim() && !/^\s/u.test(text))
           text = `${turn.text.endsWith("\n\n") ? "" : turn.text.endsWith("\n") ? "\n" : "\n\n"}${text}`;
         turn.steerBoundary = false;
+        turn.steeredAt = turn.messages.length;
       }
       if (this.#flavor.resendsAnswer && text) {
         turn.messageChunks = turn.text && messageId && messageId === turn.textMessageId ? turn.messageChunks + 1 : 1;
@@ -3928,7 +3931,9 @@ export class AcpAgentClient extends EventEmitter<ClientEvents> {
       }
     }
     if (!turn.text) return;
-    const repeated = phase === "final_answer" && this.#flavor.resendsAnswer ? repeatedUpdateIndex(turn) : -1;
+    const { resendsAnswer, streamAnswerBeforePromptReturns } = this.#flavor;
+    const mergesUpdate = phase === "final_answer" && resendsAnswer && streamAnswerBeforePromptReturns;
+    const repeated = mergesUpdate ? repeatedUpdateIndex(turn) : -1;
     const [update] = repeated < 0 ? [] : turn.messages.splice(repeated, 1);
     const item = {
       id: update?.id ?? turn.itemId,

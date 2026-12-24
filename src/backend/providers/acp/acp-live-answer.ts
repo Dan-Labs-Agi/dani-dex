@@ -5,6 +5,7 @@ interface OpenAnswer {
   text: string;
   lastChunkAt: number | null;
   shownLength: number;
+  steeredAt: number;
   messages: readonly ThreadItem[];
 }
 
@@ -16,11 +17,11 @@ export function resentAnswer({ text, lastChunkAt }: OpenAnswer): string | null {
   return `\n${last}\n`.includes(`\n${streamed}\n`) ? last : null;
 }
 
-export function repeatedUpdateIndex({ id, text, shownLength, messages }: OpenAnswer): number {
+export function repeatedUpdateIndex({ id, text, shownLength, steeredAt, messages }: OpenAnswer): number {
   const answer = text.trim();
   if (!answer || shownLength > 0) return -1;
-  return messages.findLastIndex(
-    (message) =>
-      message.type === "agentMessage" && message.id?.startsWith(`${id}:assistant`) && message.text?.trim() === answer,
+  const last = messages.findLastIndex(
+    (message) => message.type === "agentMessage" && message.id?.startsWith(`${id}:assistant`),
   );
+  return last >= steeredAt && messages[last]?.text?.trim() === answer ? last : -1;
 }
