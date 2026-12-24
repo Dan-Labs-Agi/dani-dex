@@ -156,6 +156,7 @@
     "install:remote-desktop-runtime": "bun scripts/build/install-remote-desktop-runtime.ts",
     "prepare:remote-desktop-runtime": "bun scripts/build/prepare-remote-desktop-runtime.ts",
     "build:operator-broker": "bun scripts/build/build-operator-broker.ts",
+    "licenses:operator-broker": "bun scripts/build/write-operator-broker-licenses.ts",
     "prepare:cua-driver": "bun scripts/build/install-cua-driver.ts",
     "package:remote-desktop-runtime": "bun scripts/build/package-remote-desktop-runtime.ts",
     "install:codex-runtime": "bun scripts/build/install-codex-runtime.ts",
