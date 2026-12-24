@@ -1,4 +1,4 @@
-import { HelpMenu, type HelpMenuNews } from "@dani-dex/ui/features/updates/HelpMenu";
+import { HelpMenu, type HelpMenuNews, type HelpMenuProps } from "@dani-dex/ui/features/updates/HelpMenu";
 import { whatsNewEntry } from "@dani-dex/ui/features/updates/whats-new";
 import { createSignal } from "solid-js";
 import { desktopAnalytics } from "../../analytics";
@@ -12,12 +12,14 @@ type HelpLink = "changelog" | "guides" | "report-problem" | "feedback";
 
 const HELP_NEWS_COUNT = 3;
 
-export function RailHelpMenu(props: {
+interface RailHelpProps {
   version: string | null;
   onOpenWhatsNew: () => void;
   onOpenLink: (destination: HelpLink) => void;
   onOpenUrl: (url: string) => Promise<void>;
-}) {
+}
+
+export function createRailHelp(props: RailHelpProps): HelpMenuProps {
   const i18n = useI18n();
   const creditModels = useCreditModels();
   const [news, setNews] = createSignal<readonly HelpMenuNews[]>([]);
@@ -54,19 +56,25 @@ export function RailHelpMenu(props: {
     }
   }
 
-  return (
-    <HelpMenu
-      news={news()}
-      creditModels={creditModels()}
-      triggerClass="window-rail-button"
-      onOpen={() => void loadNews()}
-      onOpenWhatsNew={props.onOpenWhatsNew}
-      onOpenChangelog={() => openLink("changelog")}
-      onOpenGuides={() => openLink("guides")}
-      onReportProblem={() => openLink("report-problem")}
-      onSendFeedback={() => openLink("feedback")}
-      onOpenCreditsExplainer={() => desktopAnalytics.track("help_link_opened", { destination: "credits-explainer" })}
-      onOpenCreditPrices={() => openCreditPrices(props.onOpenUrl)}
-    />
-  );
+  return {
+    get news() {
+      return news();
+    },
+    get creditModels() {
+      return creditModels();
+    },
+    triggerClass: "window-rail-button",
+    onOpen: () => void loadNews(),
+    onOpenWhatsNew: () => props.onOpenWhatsNew(),
+    onOpenChangelog: () => openLink("changelog"),
+    onOpenGuides: () => openLink("guides"),
+    onReportProblem: () => openLink("report-problem"),
+    onSendFeedback: () => openLink("feedback"),
+    onOpenCreditsExplainer: () => desktopAnalytics.track("help_link_opened", { destination: "credits-explainer" }),
+    onOpenCreditPrices: () => openCreditPrices(props.onOpenUrl),
+  };
+}
+
+export function RailHelpMenu(props: RailHelpProps) {
+  return <HelpMenu {...createRailHelp(props)} />;
 }

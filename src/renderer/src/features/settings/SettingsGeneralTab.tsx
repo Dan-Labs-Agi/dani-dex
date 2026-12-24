@@ -41,7 +41,7 @@ import { useAppearanceChoice } from "../../appearance-choice";
 import { setChatBubbleStyle, useChatBubbleStyle } from "../../chat-bubble-style-preference";
 import { useI18n } from "../../i18n-context";
 import { useInterfaceSizeChoice } from "../../interface-size";
-import { useLayout } from "../../layout";
+import { SIDEBAR_FORMS, type SidebarForm, useLayout } from "../../layout";
 import { useLogoColorChoice } from "../../logo-color";
 import { ChatBackdropSetting } from "./ChatBackdropSetting";
 import { ExternalLinkSelect } from "./ExternalLinkSelect";
@@ -49,6 +49,11 @@ import { MotionSwitches } from "./MotionSwitches";
 
 const interfaceSizeOptions = [...APP_INTERFACE_SIZES];
 const quitGuardOptions = [...QUIT_GUARDS];
+const sidebarFormOptions = [...SIDEBAR_FORMS];
+const SIDEBAR_FORM_LABEL = {
+  one: "settings.sidebarForm.one",
+  rail: "settings.sidebarForm.rail",
+} as const satisfies Record<SidebarForm, AppTextKey>;
 export const QUIT_GUARD_LABEL = {
   working: "settings.quitGuard.working",
   always: "settings.quitGuard.always",
@@ -387,13 +392,42 @@ function AppearanceRows(props: SettingsGeneralTabProps) {
               </Select>
             </ItemActions>
           </Item>
-          <SwitchField
-            data-settings-row="settings.iconNames.title"
-            checked={layout.railNames()}
-            onChange={layout.setRailNames}
-            label={i18n.t("settings.iconNames.title")}
-            description={i18n.t("settings.iconNames.description")}
-          />
+          <Item data-settings-row="settings.sidebarForm.title" class="settings-modal-row">
+            <ItemContent>
+              <ItemTitle>{i18n.t("settings.sidebarForm.title")}</ItemTitle>
+              <ItemDescription>{i18n.t("settings.sidebarForm.description")}</ItemDescription>
+            </ItemContent>
+            <ItemActions>
+              <Select<SidebarForm>
+                class="settings-modal-select"
+                options={sidebarFormOptions}
+                value={layout.sidebarForm()}
+                onChange={(form) => form && layout.setSidebarForm(form)}
+                placement="bottom-end"
+                itemComponent={(selectProps) => (
+                  <SelectItem item={selectProps.item}>
+                    {i18n.t(SIDEBAR_FORM_LABEL[selectProps.item.rawValue])}
+                  </SelectItem>
+                )}
+              >
+                <SelectTrigger size="sm" aria-label={i18n.t("settings.sidebarForm.title")}>
+                  <SelectValue<SidebarForm>>
+                    {(state) => i18n.t(SIDEBAR_FORM_LABEL[state.selectedOption()])}
+                  </SelectValue>
+                </SelectTrigger>
+                <SelectContent mount={props.selectMount} />
+              </Select>
+            </ItemActions>
+          </Item>
+          <Show when={layout.sidebarForm() === "rail"}>
+            <SwitchField
+              data-settings-row="settings.iconNames.title"
+              checked={layout.railNames()}
+              onChange={layout.setRailNames}
+              label={i18n.t("settings.iconNames.title")}
+              description={i18n.t("settings.iconNames.description")}
+            />
+          </Show>
           <Item data-settings-row="settings.interfaceFont.title" class="settings-modal-row">
             <ItemContent>
               <ItemTitle id={interfaceFontTitleId}>{i18n.t("settings.interfaceFont.title")}</ItemTitle>

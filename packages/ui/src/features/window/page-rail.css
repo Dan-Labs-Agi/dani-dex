@@ -182,43 +182,29 @@
   --window-rail-usage-fade-bottom: calc(var(--dani-space-1) * 6);
 }
 
-.window-rail-button.window-rail-usage {
-  border-radius: var(--dani-radius-pill);
+.window-rail-usage:empty {
+  display: none;
 }
 
-.window-rail-button .window-rail-usage-logo {
-  width: var(--dani-icon-xs);
-  height: var(--dani-icon-xs);
-  overflow: visible;
-  fill: var(--dani-provider-current);
+.window-rail .usage-summary-trigger {
+  width: var(--dani-control-lg);
+  height: var(--dani-control-lg);
+  border-radius: var(--dani-radius-lg);
 }
 
-.window-rail-usage-track {
-  stroke: currentcolor;
-  opacity: 0.15;
+.window-rail .usage-summary-ring {
+  width: var(--dani-icon-lg);
+  height: var(--dani-icon-lg);
 }
 
-.window-rail-usage-arc {
-  stroke: var(--dani-success);
+:root:has(.window-rail .usage-summary-trigger) .usage-summary-card {
+  --window-rail-card-start: calc(var(--kb-popper-anchor-width, var(--dani-control-lg)) + var(--dani-space-3));
+
+  translate: var(--window-rail-card-start) calc(var(--dani-control-lg) + var(--dani-space-2));
 }
 
-.window-rail-usage-arc[data-usage-tone="warning"] {
-  stroke: var(--dani-warning);
-}
-
-.window-rail-usage-arc[data-usage-tone="critical"] {
-  stroke: var(--dani-danger);
-}
-
-.window-rail-usage-pace {
-  stroke: var(--dani-text-primary);
-}
-
-.window-rail-usage-more .window-rail-usage-count {
-  color: var(--dani-text-secondary);
-  font-size: var(--dani-text-sm);
-  font-weight: var(--dani-weight-semibold);
-  font-variant-numeric: tabular-nums;
+:root:has(.window-rail .usage-summary-trigger) .usage-summary-card:dir(rtl) {
+  translate: calc(-1 * var(--window-rail-card-start)) calc(var(--dani-control-lg) + var(--dani-space-2));
 }
 
 .window-rail-button.window-rail-credits {
@@ -241,36 +227,6 @@
   font-weight: var(--dani-weight-semibold);
   font-variant-numeric: tabular-nums;
   line-height: 1;
-}
-
-.credit-rail-tile {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.credit-rail-icon .credit-icon {
-  transition:
-    rotate var(--dani-duration-overlay) var(--dani-ease-out),
-    scale var(--dani-duration-overlay) var(--dani-ease-out);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .credit-rail-icon:hover .credit-icon {
-    rotate: 90deg;
-    scale: 1.12;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .credit-rail-icon .credit-icon {
-    transition: none;
-  }
-
-  .credit-rail-icon:hover .credit-icon {
-    rotate: none;
-    scale: none;
-  }
 }
 
 .window-rail-credits-count[data-usage-tone="warning"] {
@@ -299,26 +255,6 @@
   font-weight: var(--dani-weight-medium);
   font-variant-numeric: tabular-nums;
   line-height: 1;
-}
-
-.window-rail-button .window-rail-agent-usage-logo {
-  width: var(--dani-icon-md);
-  height: var(--dani-icon-md);
-}
-
-.window-rail-agent-usage {
-  display: grid;
-  padding-inline: var(--dani-space-1);
-  gap: var(--dani-space-1);
-}
-
-.window-rail-agent-usage-text {
-  margin: 0;
-  color: var(--dani-text-secondary);
-  font-size: var(--dani-text-sm);
-  line-height: var(--dani-leading-sm);
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
 }
 
 .window-rail-more-menu .window-rail-more-row {
@@ -381,9 +317,16 @@
     gap: var(--dani-space-1);
   }
 
-  .window-rail[data-names] :is(.window-rail-usage, .window-rail-credits),
   .window-rail[data-names] .window-rail-server-slot::before {
     margin-inline: auto;
+  }
+
+  .window-rail[data-names] .usage-summary-trigger {
+    width: 100%;
+  }
+
+  :root:has(.window-rail[data-names] .usage-summary-trigger) .usage-summary-card {
+    --window-rail-card-start: calc(var(--kb-popper-anchor-width, var(--dani-control-lg)) + var(--dani-space-1));
   }
 
   .window-rail[data-names] .window-rail-button:has(> .window-rail-name) {
@@ -425,24 +368,5 @@
   .window-rail[data-names] .window-rail-server > .server-plan-trigger-count {
     inset-block-end: var(--dani-leading-sm);
     inset-inline-end: calc(50% - 22px);
-  }
-
-  .window-rail[data-names] .credits-rail-chip .credits-rail-tile {
-    height: var(--dani-icon-lg);
-    background: transparent;
-  }
-
-  .window-rail[data-names] .credits-rail-chip .credits-rail-count {
-    margin-top: -1px;
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    .window-rail[data-names] .credits-rail-chip:hover {
-      background: var(--dani-bg-control-hover);
-    }
-  }
-
-  .window-rail[data-names] .credits-rail-chip:is([data-open], [aria-current="page"]) {
-    background: var(--dani-bg-control-active);
   }
 }

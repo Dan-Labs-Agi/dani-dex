@@ -14,6 +14,7 @@ import { WorkspaceLeftPanelResizer } from "./WorkspaceLeftPanelResizer";
 type WorkspaceFrameProps = ParentProps<
   {
     compact: boolean;
+    oneSidebar?: boolean;
     hidden?: boolean;
     blockedServer: ServerSummary | null;
     paywall?: ServerPaywall;
@@ -39,6 +40,7 @@ export function WorkspaceFrame(props: WorkspaceFrameProps) {
   const rest = omit(
     props,
     "compact",
+    "oneSidebar",
     "hidden",
     "blockedServer",
     "paywall",
@@ -66,6 +68,7 @@ export function WorkspaceFrame(props: WorkspaceFrameProps) {
   const fullScreen = () => planScreenShown() || paywallView() !== null;
   const leftPanelWidth = () => {
     if (fullScreen()) return 0;
+    if (props.oneSidebar && props.compact) return 0;
     return compactWidth() ? LEFT_PANEL_COMPACT : layout.leftPanelWidth();
   };
 
@@ -99,6 +102,7 @@ export function WorkspaceFrame(props: WorkspaceFrameProps) {
         {
           "app-frame-sidebar-compact": props.compact,
           "app-frame-sidebar-closed": layout.sidebarClosed(),
+          "app-frame-one-sidebar": props.oneSidebar === true,
           "app-frame-edge": platform.appInfo() !== null,
           "app-frame-with-server-rail": layout.serverRailVisible(),
           "app-frame-page-open": fullPageOpen(),

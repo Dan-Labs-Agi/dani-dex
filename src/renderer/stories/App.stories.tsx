@@ -3,8 +3,16 @@ import type { ServerView } from "@dani-dex/ui/features/servers/ServerMenu";
 import { onCleanup } from "solid-js";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { App } from "../src/App";
-import { LEFT_PANEL_COLLAPSED_STORAGE_KEY, SERVER_VIEW_STORAGE_KEY } from "../src/layout-constants";
+import type { SidebarForm } from "../src/layout";
+import {
+  LAST_LOOK_STORAGE_KEY,
+  LEFT_PANEL_CLOSED_STORAGE_KEY,
+  LEFT_PANEL_COLLAPSED_STORAGE_KEY,
+  SERVER_VIEW_STORAGE_KEY,
+  SIDEBAR_FORM_STORAGE_KEY,
+} from "../src/layout-constants";
 import { DaniDexPlayground } from "../src/preview/DaniDexPlayground";
+import { landingRuntimeSnapshot } from "../src/preview/landing-fixtures";
 import { createMockDaniDex, type MockDaniDexOptions } from "../src/preview/mock-dani-dex";
 import { STORY_AGENT_STATUS, STORY_AGENT_SUMMARIES, STORY_APP_INFO, STORY_MODELS, STORY_SERVERS } from "./fixtures";
 import { PrototypeApp } from "./prototype-support";
@@ -48,6 +56,95 @@ export const ExpandedSidebar: Story = {
 
 export const ServerRailView: Story = {
   render: () => <SidebarStatePlayground compact={false} serverView="rail" />,
+};
+
+const LINUX_APP_INFO = { ...STORY_APP_INFO, platform: "linux" } as const;
+
+function SidebarFormPlayground(props: {
+  form: SidebarForm;
+  closed?: boolean;
+  serverView?: ServerView;
+  options?: MockDaniDexOptions;
+}) {
+  useStoredLayoutValue(SIDEBAR_FORM_STORAGE_KEY, props.form);
+  useStoredLayoutValue(LEFT_PANEL_CLOSED_STORAGE_KEY, String(props.closed === true));
+  useStoredLayoutValue(LEFT_PANEL_COLLAPSED_STORAGE_KEY, "false");
+  useStoredLayoutValue(SERVER_VIEW_STORAGE_KEY, props.serverView ?? "menu");
+  return <DaniDexPlayground options={{ appInfo: LINUX_APP_INFO, ...props.options }} />;
+}
+
+export const OneSidebar: Story = {
+  render: () => <SidebarFormPlayground form="one" />,
+};
+
+export const OneSidebarClosed: Story = {
+  render: () => <SidebarFormPlayground form="one" closed />,
+};
+
+export const OneSidebarServerList: Story = {
+  render: () => <SidebarFormPlayground form="one" serverView="rail" />,
+};
+
+export const OneSidebarMac: Story = {
+  render: () => <SidebarFormPlayground form="one" options={{ appInfo: STORY_APP_INFO }} />,
+};
+
+export const OneSidebarMacClosed: Story = {
+  render: () => <SidebarFormPlayground form="one" closed options={{ appInfo: STORY_APP_INFO }} />,
+};
+
+export const IconRailAndList: Story = {
+  render: () => <SidebarFormPlayground form="rail" />,
+};
+
+const AWAY_MS = 2 * 60 * 60_000;
+const workingServerId = storyLocalServer.id;
+
+function WorkingAgentsPlayground(props: { form: SidebarForm; closed?: boolean }) {
+  useStoredLayoutValue(
+    LAST_LOOK_STORAGE_KEY,
+    JSON.stringify({ seenAt: Date.now() - AWAY_MS, servers: { [workingServerId]: { known: [] } } }),
+  );
+  return (
+    <SidebarFormPlayground
+      form={props.form}
+      closed={props.closed === true}
+      options={{
+        runtimeSnapshot: {
+          ...landingRuntimeSnapshot(STORY_AGENT_SUMMARIES, {}),
+          activeTurns: [{ agentId: "sales", threadId: "thread-sales", turnId: "turn-sales" }],
+          failedTurns: [{ agentId: "research", turnId: "turn-research" }],
+          pendingApprovals: [
+            {
+              requestId: "approval-chief",
+              agentId: "chief",
+              threadId: "thread-chief",
+              turnId: "turn-chief",
+              kind: "command",
+              command: "ls -la invoices/2026-q3",
+              cwd: "~/work/finance",
+              reason: null,
+              grantRoot: null,
+              permissions: null,
+              truncated: false,
+            },
+          ],
+        },
+      }}
+    />
+  );
+}
+
+export const OneSidebarWithWork: Story = {
+  render: () => <WorkingAgentsPlayground form="one" />,
+};
+
+export const OneSidebarWithWorkClosed: Story = {
+  render: () => <WorkingAgentsPlayground form="one" closed />,
+};
+
+export const IconRailAndListWithWork: Story = {
+  render: () => <WorkingAgentsPlayground form="rail" />,
 };
 
 const SLOW_REMOTE_LOAD_MS = 15_000;

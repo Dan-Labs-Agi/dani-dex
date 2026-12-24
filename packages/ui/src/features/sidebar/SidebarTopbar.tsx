@@ -1,14 +1,19 @@
 import { ArrowLeft, ArrowRight, Button, CircleFadingArrowUp, IconButton, PanelLeft, Puzzle } from "@dani-dex/ui";
+import type { JSX } from "@solidjs/web";
 import { Show } from "solid-js";
 import { useText } from "../../text";
 import { ServerMenu } from "../servers/ServerMenu";
-import { RunningNow } from "./RunningNow";
 import { useSidebarScope } from "./sidebar-scope";
 
-export function SidebarTopbar() {
-  const { props, runningNowOpen, setRunningNowOpen } = useSidebarScope();
+export function SidebarTopbar(slots: { runningNow: JSX.Element }) {
+  const { props } = useSidebarScope();
   const { t } = useText();
-  const toggleLabel = () => (props.compact ? t("sidebar.topbar.expand") : t("sidebar.topbar.collapse"));
+  const notice = () => (props.compact ? props.pageRail?.notice() : undefined);
+  const toggleLabel = () => {
+    if (!props.compact) return t("sidebar.topbar.collapse");
+    const waiting = notice();
+    return waiting ? `${t("sidebar.topbar.expand")}. ${waiting}` : t("sidebar.topbar.expand");
+  };
   const toggleSidebar = () => (props.compact ? props.onExpand() : props.onCollapse?.());
   const updateButton = () => (
     <Show when={props.serverUpdate}>
@@ -99,16 +104,7 @@ export function SidebarTopbar() {
             );
           }}
         </Show>
-        <Show when={props.runningNow}>
-          {(running) => (
-            <RunningNow
-              running={running()}
-              agents={props.agents}
-              open={runningNowOpen()}
-              onOpenChange={setRunningNowOpen}
-            />
-          )}
-        </Show>
+        <Show when={props.compact || !props.pageRail}>{slots.runningNow}</Show>
         <Show when={!props.compact}>{updateButton()}</Show>
         <Show when={props.compact || props.onCollapse}>
           <Button
@@ -123,10 +119,20 @@ export function SidebarTopbar() {
             title={toggleLabel()}
           >
             <PanelLeft aria-hidden="true" />
+            <Show when={notice()}>
+              <span class="window-rail-notice" aria-hidden="true" />
+            </Show>
           </Button>
         </Show>
         <Show when={props.compact}>{updateButton()}</Show>
-        <Show when={!props.compact && props.marketplaceSupported !== false && props.serverMenu?.view !== "menu"}>
+        <Show
+          when={
+            !props.compact &&
+            props.marketplaceSupported !== false &&
+            !props.pageRail &&
+            props.serverMenu?.view !== "menu"
+          }
+        >
           <Button
             variant="ghost"
             type="button"

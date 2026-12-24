@@ -4,13 +4,17 @@ import { CRM_CAPABILITY } from "@dani-dex/contracts/team-protocol/crm-v1";
 import { creditsRailWallet } from "@dani-dex/ui/features/credits/credits-store";
 import { RailMoveCreditsDialog } from "@dani-dex/ui/features/credits/MoveCreditsDialog";
 import { ServerMenu } from "@dani-dex/ui/features/servers/ServerMenu";
-import { PageRail, type PageRailPage } from "@dani-dex/ui/features/window/PageRail";
+import { fixedShortcutChords, shortcutText } from "@dani-dex/ui/features/settings/keyboard-shortcuts";
+import { HelpMenu } from "@dani-dex/ui/features/updates/HelpMenu";
+import { PageRail, type PageRailPage, type PageRailProps } from "@dani-dex/ui/features/window/PageRail";
 import { useText } from "@dani-dex/ui/text";
 import { createSignal, Show } from "solid-js";
 import { appPort } from "../../app-port";
+import { shortcutEnvironment } from "../../keyboard-shortcut-preference";
 import { useLayout } from "../../layout";
 import { WorkflowsPage } from "../../lazy-views";
 import { usePlatform } from "../../platform";
+import { useAuth } from "../account/account-context";
 import { useCreditModels } from "../credits/credits-context";
 import { useCustomAgents } from "../custom-agents/custom-agents-context";
 import { serverHasStorage } from "../files/storage-usage";
@@ -31,10 +35,10 @@ import { usePlanLimitRows } from "../usage/plan-limit-rows";
 import { useUsage } from "../usage/usage-context";
 import { createWorkflowMediaCredits } from "../workflows/workflow-media-credits";
 import { desktopMediaCredits } from "../workflows/workflows-port";
-import { RailHelpMenu } from "./RailHelpMenu";
+import { createRailHelp } from "./RailHelpMenu";
 import { useWindowPage } from "./window-page-context";
 
-export function WorkspacePageRail(props: { hidden: boolean }) {
+export function WorkspacePageRail(props: { hidden?: boolean; children?: PageRailProps["children"] }) {
   const text = useText();
   const windowPage = useWindowPage();
   const { openAppSettings, setSkillsMarketplaceOpen, setPendingPluginSlug, setPendingPluginConnect } = useSettings();
@@ -48,6 +52,30 @@ export function WorkspacePageRail(props: { hidden: boolean }) {
   const platform = usePlatform();
   const serverActions = useServerActions();
   const { openServerSettings, serverSettingsTarget, serverSettingsShownSection } = useServerSettings();
+  const auth = useAuth();
+  const help = createRailHelp({
+    get version() {
+      return whatsNew.state.version;
+    },
+    onOpenWhatsNew: whatsNew.reopen,
+    onOpenLink: (destination) => void appPort().openExternal(destination),
+    onOpenUrl: appPort().openUrl,
+  });
+  const settingsKeys = () => {
+    const environment = shortcutEnvironment();
+    const [keys] = fixedShortcutChords("openSettings", environment);
+    return keys && shortcutText(keys, environment.platform, text.t);
+  };
+  const accountMenu = () => {
+    const account = auth.visibleSignedInAccount();
+    if (!account) return undefined;
+    return {
+      account,
+      help,
+      settingsKeys: settingsKeys(),
+      onSignOut: platform.landingPreview ? undefined : auth.logoutCentralAccount,
+    };
+  };
   const logo = () => {
     const info = platform.appInfo();
     return info && info.platform !== "darwin" ? { variant: info.variant } : undefined;
@@ -111,53 +139,53 @@ export function WorkspacePageRail(props: { hidden: boolean }) {
     return page === "pricing" ? null : page;
   };
   return (
-    <PageRail
-      hidden={props.hidden}
-      names={layout.railNames()}
-      usageRows={usageRows()}
-      current={current()}
-      pinned={layout.railPinned()}
-      onPinChange={layout.setRailPinned}
-      customAgentUsage={localAgentUsage()}
-      mediaCredits={mediaCredits()}
-      creditModels={creditModels()}
-      onMediaCredits={(provider) => {
-        windowPage.leavePricing();
-        setPendingPluginConnect(false);
-        setPendingPluginSlug(provider);
-        setSkillsMarketplaceOpen(true);
-      }}
-      onAgents={() => windowPage.showAgents()}
-      onWorkflows={() => windowPage.openWorkflows(null)}
-      onPreloadWorkflows={() => void WorkflowsPage.preload()}
-      onSchedule={windowPage.openSchedule}
-      onTasks={tasksAvailable() ? windowPage.openTasks : undefined}
-      onUsage={windowPage.openUsage}
-      onLibrary={serverHasStorage(activeServer()) ? windowPage.openLibrary : undefined}
-      onProviders={openProviders()}
-      onCrm={crmRailAction()}
-      onCrmConnectors={crmConnectorsAction()}
-      onCredits={creditsRailAction()}
-      creditBalance={creditWallet()?.balance}
-      creditWelcome={creditWallet()?.welcome}
-      creditWalletName={creditWallet()?.name}
-      onCreditMove={creditMoveAction()}
-      onCreditPrices={() => openCreditPrices(appPort().openUrl)}
-      creditAgents={creditAgents.agents()}
-      onCreditAgentsChange={creditAgents.change()}
-      creditAsk={creditAgents.ask()}
-      onCreditAskChange={creditAgents.changeAsk()}
-      hiddenItems={layout.railHidden()}
-      onHiddenChange={layout.setRailHidden}
-      onMarketplace={() => {
-        windowPage.leavePricing();
-        setSkillsMarketplaceOpen(true);
-      }}
-      onSettings={(button) => (updateNotice() ? openAppSettings(button, "updates") : windowPage.openSettings(button))}
-      settingsNotice={updateNotice()}
-      logo={logo()}
-      server={
-        <>
+    <>
+      <PageRail
+        hidden={props.hidden === true}
+        names={layout.railNames()}
+        usageRows={usageRows()}
+        current={current()}
+        pinned={layout.railPinned()}
+        onPinChange={layout.setRailPinned}
+        customAgentUsage={localAgentUsage()}
+        mediaCredits={mediaCredits()}
+        creditModels={creditModels()}
+        onMediaCredits={(provider) => {
+          windowPage.leavePricing();
+          setPendingPluginConnect(false);
+          setPendingPluginSlug(provider);
+          setSkillsMarketplaceOpen(true);
+        }}
+        onAgents={() => windowPage.showAgents()}
+        onWorkflows={() => windowPage.openWorkflows(null)}
+        onPreloadWorkflows={() => void WorkflowsPage.preload()}
+        onSchedule={windowPage.openSchedule}
+        onTasks={tasksAvailable() ? windowPage.openTasks : undefined}
+        onUsage={windowPage.openUsage}
+        onLibrary={serverHasStorage(activeServer()) ? windowPage.openLibrary : undefined}
+        onProviders={openProviders()}
+        onCrm={crmRailAction()}
+        onCrmConnectors={crmConnectorsAction()}
+        onCredits={creditsRailAction()}
+        creditBalance={creditWallet()?.balance}
+        creditWelcome={creditWallet()?.welcome}
+        creditWalletName={creditWallet()?.name}
+        onCreditMove={creditMoveAction()}
+        onCreditPrices={() => openCreditPrices(appPort().openUrl)}
+        creditAgents={creditAgents.agents()}
+        onCreditAgentsChange={creditAgents.change()}
+        creditAsk={creditAgents.ask()}
+        onCreditAskChange={creditAgents.changeAsk()}
+        hiddenItems={layout.railHidden()}
+        onHiddenChange={layout.setRailHidden}
+        onMarketplace={() => {
+          windowPage.leavePricing();
+          setSkillsMarketplaceOpen(true);
+        }}
+        onSettings={(button) => (updateNotice() ? openAppSettings(button, "updates") : windowPage.openSettings(button))}
+        settingsNotice={updateNotice()}
+        logo={logo()}
+        server={
           <Show when={platform.appInfo()}>
             <ServerMenu
               rail
@@ -175,26 +203,22 @@ export function WorkspacePageRail(props: { hidden: boolean }) {
               {...serverActions.callbacks}
             />
           </Show>
-          <Show when={movingCredits() ? creditWallet()?.movable : null}>
-            {(wallet) => (
-              <RailMoveCreditsDialog
-                calls={() => appPort().credits}
-                server={wallet()}
-                onChange={windowPage.adoptCredits}
-                onClose={() => setMovingCredits(false)}
-              />
-            )}
-          </Show>
-        </>
-      }
-      help={
-        <RailHelpMenu
-          version={whatsNew.state.version}
-          onOpenWhatsNew={whatsNew.reopen}
-          onOpenLink={(destination) => void appPort().openExternal(destination)}
-          onOpenUrl={appPort().openUrl}
-        />
-      }
-    />
+        }
+        help={<HelpMenu {...help} />}
+        accountMenu={accountMenu()}
+      >
+        {props.children}
+      </PageRail>
+      <Show when={movingCredits() ? creditWallet()?.movable : null}>
+        {(wallet) => (
+          <RailMoveCreditsDialog
+            calls={() => appPort().credits}
+            server={wallet()}
+            onChange={windowPage.adoptCredits}
+            onClose={() => setMovingCredits(false)}
+          />
+        )}
+      </Show>
+    </>
   );
 }

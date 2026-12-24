@@ -10,6 +10,9 @@ import {
   LEFT_PANEL_MAX,
   LEFT_PANEL_MIN,
   LEFT_PANEL_STORAGE_KEY,
+  ONE_SIDEBAR_CLOSE_THRESHOLD,
+  ONE_SIDEBAR_MIN,
+  ONE_SIDEBAR_OPEN_THRESHOLD,
 } from "./layout-constants";
 
 export function WorkspaceLeftPanelResizer() {
@@ -24,18 +27,19 @@ export function WorkspaceLeftPanelResizer() {
       direction="left"
       value={layout.leftPanelWidth()}
       defaultValue={LEFT_PANEL_DEFAULT}
-      min={LEFT_PANEL_MIN}
+      min={layout.oneSidebar() ? ONE_SIDEBAR_MIN : LEFT_PANEL_MIN}
       max={LEFT_PANEL_MAX}
       onResize={layout.setLeftPanelWidth}
       onResizeEnd={(value) => savePanelWidth(LEFT_PANEL_STORAGE_KEY, value)}
       snap={{
-        compactValue: LEFT_PANEL_COMPACT,
+        compactValue: layout.oneSidebar() ? 0 : LEFT_PANEL_COMPACT,
         compact: layout.leftPanelCompact(),
-        collapseThreshold: LEFT_PANEL_COLLAPSE_THRESHOLD,
-        expandThreshold: LEFT_PANEL_EXPAND_THRESHOLD,
+        collapseThreshold: layout.oneSidebar() ? ONE_SIDEBAR_CLOSE_THRESHOLD : LEFT_PANEL_COLLAPSE_THRESHOLD,
+        expandThreshold: layout.oneSidebar() ? ONE_SIDEBAR_OPEN_THRESHOLD : LEFT_PANEL_EXPAND_THRESHOLD,
         onCompactChange: (compact) => {
-          if (compact) layout.setSidebarCollapsed(true);
-          else layout.expandSidebar();
+          if (!compact) layout.expandSidebar();
+          else if (layout.oneSidebar()) layout.setSidebarClosed(true);
+          else layout.setSidebarCollapsed(true);
         },
       }}
     />

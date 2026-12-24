@@ -1,5 +1,6 @@
 import { Bot, Button, CheckCheck, ContextMenu, FolderPlus, Hash } from "@dani-dex/ui";
-import { For, Show } from "solid-js";
+import { Dynamic } from "@solidjs/web";
+import { For, type ParentProps, Show } from "solid-js";
 import { useText } from "../../text";
 import { SidebarChannelRow } from "./SidebarChannelRow";
 import { SidebarChatOrderSubmenu } from "./SidebarChatOrderSubmenu";
@@ -11,13 +12,38 @@ import { SidebarUnreadGroup, SidebarWaitingGroup } from "./SidebarWaitingGroup";
 import { SIDEBAR_NO_LIST_FILTER } from "./sidebar-list-filter";
 import { useSidebarScope } from "./sidebar-scope";
 
-export function SidebarNav() {
+export function SidebarScroller(props: ParentProps<{ as: "nav" | "div" }>) {
   const {
     draggingKind,
     dropSidebarNativeDrag,
+    handleListDragLeave,
+    scrollFades,
+    setAgentListElement,
+    updateSidebarNativeDrag,
+  } = useSidebarScope();
+  const { t } = useText();
+  return (
+    <Dynamic
+      component={props.as}
+      ref={setAgentListElement}
+      aria-label={props.as === "nav" ? t("sidebar.nav.label") : undefined}
+      class={["agent-list", scrollFades.classes()]}
+      style={{ "--agent-list-stuck-height": `${scrollFades.stuckHeight()}px` }}
+      data-sidebar-dragging={draggingKind()}
+      onDragOver={updateSidebarNativeDrag}
+      onDragLeave={handleListDragLeave}
+      onDrop={dropSidebarNativeDrag}
+      onScroll={scrollFades.measure}
+    >
+      {props.children}
+    </Dynamic>
+  );
+}
+
+export function SidebarNavItems() {
+  const {
     filteredChats,
     orderedPeople,
-    handleListDragLeave,
     layoutMutable,
     listFiltered,
     pending,
@@ -25,12 +51,10 @@ export function SidebarNav() {
     reorderAnnouncement,
     resolvedPinnedItems,
     scrollFades,
-    setAgentListElement,
     setListFilter,
     shownPeople,
     startCreateSection,
     unreadChats,
-    updateSidebarNativeDrag,
     userHiddenAgentList,
     waitingChats,
   } = useSidebarScope();
@@ -41,17 +65,7 @@ export function SidebarNav() {
     unreadChats().length === 0 &&
     filteredChats().length === 0;
   return (
-    <nav
-      ref={setAgentListElement}
-      aria-label={t("sidebar.nav.label")}
-      class={["agent-list", scrollFades.classes()]}
-      style={{ "--agent-list-stuck-height": `${scrollFades.stuckHeight()}px` }}
-      data-sidebar-dragging={draggingKind()}
-      onDragOver={updateSidebarNativeDrag}
-      onDragLeave={handleListDragLeave}
-      onDrop={dropSidebarNativeDrag}
-      onScroll={scrollFades.measure}
-    >
+    <>
       <div ref={scrollFades.watch} class="agent-list-content">
         <Show when={listFiltered() && noChatShows() && (props.showPeople === false || shownPeople().length === 0)}>
           <div class="sidebar-filter-empty">
@@ -141,6 +155,6 @@ export function SidebarNav() {
           </ContextMenu.Portal>
         </ContextMenu.Root>
       </Show>
-    </nav>
+    </>
   );
 }

@@ -66,7 +66,7 @@ mock. The separate web preview implements the browser runtime with that same moc
   pins (`openbot:rail-pins`). Each icon has the name of its page below it. A window that is narrower
   than 1060 px, or too low for all the names, shows only the icons. The names can also be turned off
   in Preferences, and on the desktop in Settings > Appearance. This browser keeps that choice too
-  (`RAIL_NAMES_STORAGE_KEY`). The usage rings have no name. Settings opens a page with the desktop
+  (`RAIL_NAMES_STORAGE_KEY`). The usage ring has no name. Settings opens a page with the desktop
   Profile tab
   (with Sign out), Preferences (the interface language and the completion sound), and a Billing
   button below the tabs. The server menu opens the Server settings page of the connected host.
@@ -364,7 +364,8 @@ older hosts keep a read-only default layout. Late responses from a previous host
 layout revisions after a newer event, cannot replace the current layout. Pins and collapsed
 sections use the desktop's `createSidebarPreferences`, scoped to the account and host.
 
-The page rail shows the usage rings and the Usage page in the web client. Usage comes from the existing host Team API, with the same contract validation, refresh
+The page rail shows one usage ring and the Usage page in the web client. The ring shows the most used
+limit. Its card lists all limits, custom agents, media credits and the credits. Usage comes from the existing host Team API, with the same contract validation, refresh
 controls, and visual components as desktop. Switching hosts clears usage and rejects stale UI
 updates. The web preview uses the desktop mock for usage and sidebar layout too.
 

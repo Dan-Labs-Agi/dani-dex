@@ -20,12 +20,14 @@ import {
   LEFT_PANEL_STORAGE_KEY,
   MAC_SERVER_RAIL_WIDTH,
   NARROW_SERVER_RAIL_WIDTH,
+  ONE_SIDEBAR_MIN,
   RAIL_HIDDEN_STORAGE_KEY,
   RAIL_NAMES_STORAGE_KEY,
   RAIL_PINS_STORAGE_KEY,
   SERVER_RAIL_WIDTH,
   SERVER_VIEW_STORAGE_KEY,
   SIDEBAR_CHAT_ORDER_STORAGE_KEY,
+  SIDEBAR_FORM_STORAGE_KEY,
 } from "./layout-constants";
 import { usePlatform } from "./platform";
 import { createSimpleContext } from "./simple-context";
@@ -80,6 +82,13 @@ function readRailNames(): boolean {
   return window.localStorage.getItem(RAIL_NAMES_STORAGE_KEY) !== "false";
 }
 
+export const SIDEBAR_FORMS = ["one", "rail"] as const;
+export type SidebarForm = (typeof SIDEBAR_FORMS)[number];
+
+function readSidebarForm(): SidebarForm {
+  return window.localStorage.getItem(SIDEBAR_FORM_STORAGE_KEY) === "one" ? "one" : "rail";
+}
+
 function readSidebarChatOrder(): SidebarChatOrder {
   try {
     const saved = window.localStorage.getItem(SIDEBAR_CHAT_ORDER_STORAGE_KEY);
@@ -93,8 +102,13 @@ const Layout = createSimpleContext({
   name: "Layout",
   init: () => {
     const platform = usePlatform();
-    const [leftPanelWidth, setLeftPanelWidth] = createSignal(
+    const [sidebarForm, setSidebarFormSignal] = createSignal<SidebarForm>(readSidebarForm());
+    const oneSidebar = createMemo(() => sidebarForm() === "one" && platform.chatWindow === null);
+    const [chosenLeftPanelWidth, setLeftPanelWidth] = createSignal(
       readPanelWidth(LEFT_PANEL_STORAGE_KEY, LEFT_PANEL_DEFAULT, LEFT_PANEL_MIN, LEFT_PANEL_MAX),
+    );
+    const leftPanelWidth = createMemo(() =>
+      oneSidebar() ? Math.max(ONE_SIDEBAR_MIN, chosenLeftPanelWidth()) : chosenLeftPanelWidth(),
     );
     const [leftPanelCollapsed, setLeftPanelCollapsed] = createSignal(
       window.localStorage.getItem(LEFT_PANEL_COLLAPSED_STORAGE_KEY) === "true",
@@ -115,10 +129,11 @@ const Layout = createSimpleContext({
     });
     const [railNames, setRailNamesSignal] = createSignal(readRailNames());
     const [leftPanelAutoCompact, setLeftPanelAutoCompact] = createSignal(false);
-    const [sidebarClosed, setSidebarClosedSignal] = createSignal(
+    const [sidebarClosedByUser, setSidebarClosedSignal] = createSignal(
       window.localStorage.getItem(LEFT_PANEL_CLOSED_STORAGE_KEY) === "true",
     );
-    const leftPanelNarrow = createMemo(() => leftPanelCollapsed() || leftPanelAutoCompact());
+    const sidebarClosed = createMemo(() => sidebarClosedByUser() || (oneSidebar() && leftPanelAutoCompact()));
+    const leftPanelNarrow = createMemo(() => !oneSidebar() && (leftPanelCollapsed() || leftPanelAutoCompact()));
     const leftPanelCompact = createMemo(() => sidebarClosed() || leftPanelNarrow());
     const serverRailVisible = createMemo(
       () => platform.appInfo() !== null && platform.chatWindow === null && serverView() === "rail",
@@ -144,6 +159,7 @@ const Layout = createSimpleContext({
       if (event.key === null || event.key === RAIL_PINS_STORAGE_KEY) setRailPinChoices(readRailPinChoices());
       if (event.key === null || event.key === RAIL_HIDDEN_STORAGE_KEY) setRailHiddenChoices(readRailHiddenChoices());
       if (event.key === null || event.key === RAIL_NAMES_STORAGE_KEY) setRailNamesSignal(readRailNames());
+      if (event.key === null || event.key === SIDEBAR_FORM_STORAGE_KEY) setSidebarFormSignal(readSidebarForm());
       if (event.key === null || event.key === SIDEBAR_CHAT_ORDER_STORAGE_KEY)
         setSidebarChatOrderSignal(readSidebarChatOrder());
     }
@@ -196,13 +212,21 @@ const Layout = createSimpleContext({
       window.localStorage.setItem(RAIL_NAMES_STORAGE_KEY, String(names));
     }
 
+    function setSidebarForm(form: SidebarForm): void {
+      setSidebarFormSignal(form);
+      window.localStorage.setItem(SIDEBAR_FORM_STORAGE_KEY, form);
+    }
+
     function expandSidebar(): void {
       setSidebarClosed(false);
-      setSidebarCollapsed(false);
+      if (!oneSidebar()) setSidebarCollapsed(false);
       setLeftPanelAutoCompact(false);
     }
 
     return {
+      sidebarForm,
+      setSidebarForm,
+      oneSidebar,
       leftPanelWidth,
       setLeftPanelWidth,
       leftPanelCompact,

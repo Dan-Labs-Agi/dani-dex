@@ -5,6 +5,7 @@ import { useText } from "@dani-dex/ui/text";
 import type { JSX } from "@solidjs/web";
 import { createSignal, createUniqueId, onCleanup, Show } from "solid-js";
 import { RailName } from "../window/RailName";
+import { useRailPlace } from "../window/rail-place";
 import { CreditIcon } from "./CreditIcon";
 import { CreditsExplainerDialog } from "./CreditsExplainerDialog";
 import "./credits-rail.css";
@@ -153,6 +154,7 @@ function CreditsCardContent(props: {
 
 export function CreditsRailChip(props: CreditsRailChipProps) {
   const { t, format } = useText();
+  const inFoot = useRailPlace() === "foot";
   const card = createHoverCard();
   let anchor: HTMLButtonElement | undefined;
   let content: HTMLElement | undefined;
@@ -223,7 +225,7 @@ export function CreditsRailChip(props: CreditsRailChipProps) {
           if (!open) card.close();
         }}
         anchorRef={() => anchor}
-        placement="right-end"
+        placement={inFoot ? "top-start" : "right-end"}
         gutter={10}
         modal={false}
       >
