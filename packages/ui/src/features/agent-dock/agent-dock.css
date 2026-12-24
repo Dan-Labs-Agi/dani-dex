@@ -436,7 +436,7 @@
 }
 
 .agent-dock-icon:hover {
-  background: var(--dani-bg-surface);
+  background: var(--dani-bg-surface-raised);
   color: var(--dani-text-primary);
 }
 
@@ -527,6 +527,10 @@
   flex: none;
   font-size: var(--dani-text-md);
   overflow-wrap: anywhere;
+}
+
+.agent-dock-bubble.ui-bubble-variant-muted > .ui-bubble-content {
+  background: var(--dani-bg-surface-raised);
 }
 
 .agent-dock-bubble[data-pending] {
@@ -683,7 +687,7 @@
   margin: 0 var(--dani-space-3);
   border-radius: var(--dani-radius-lg);
   padding: var(--dani-space-2) var(--dani-space-2) var(--dani-space-2) var(--dani-space-3);
-  background: var(--dani-bg-surface);
+  background: var(--dani-bg-surface-raised);
   font-size: var(--dani-text-sm);
 }
 
