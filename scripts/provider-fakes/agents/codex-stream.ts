@@ -12,6 +12,12 @@ interface Step {
   phase?: string;
   tool?: string;
   plan?: string;
+  item?: JsonObject;
+  ms?: number;
+  end?: JsonObject;
+  denied?: JsonObject;
+  ask?: { method: string; params: JsonObject };
+  fail?: string;
 }
 
 type JsonValue = string | number | boolean | null | undefined | JsonValue[] | JsonObject;
@@ -23,6 +29,7 @@ interface CodexRequest {
   id?: number | string;
   method?: string;
   params?: { threadId?: string; turnId?: string };
+  result?: { decision?: string };
 }
 
 const PIECE_MS = 12;
@@ -39,8 +46,15 @@ const config = {
 };
 const write = (message: JsonObject) => process.stdout.write(`${JSON.stringify(message)}\n`);
 const pause = (ms: number) => new Promise((done) => setTimeout(done, ms));
+const waiting = new Map<number | string, (result: CodexRequest["result"]) => void>();
 let threads = 0;
 let turns = 0;
+
+function ask(method: string, params: JsonObject): Promise<CodexRequest["result"]> {
+  const id = `ask-${waiting.size + 1}-${Date.now()}`;
+  write({ id, method, params });
+  return new Promise((answered) => waiting.set(id, answered));
+}
 
 async function runTurn(threadId: string | undefined, turnId: string): Promise<void> {
   const steps: Step[] = JSON.parse(readFileSync(process.env.FAKE_STEPS_FILE ?? "", "utf8"));
@@ -62,6 +76,20 @@ async function runTurn(threadId: string | undefined, turnId: string): Promise<vo
       notify("item/started", { item: { ...item, status: "inProgress" } });
       await pause(TOOL_MS);
       notify("item/completed", { item: { ...item, status: "completed", exitCode: 0 } });
+    }
+    const itemId = `step-${id}`;
+    if (step.item) notify("item/started", { item: { ...step.item, id: itemId, status: "inProgress" } });
+    await pause(step.ms ?? PIECE_MS);
+    const answer = step.ask && (await ask(step.ask.method, { threadId, turnId, itemId, ...step.ask.params }));
+    if (step.item) {
+      const end = answer?.decision === "decline" ? step.denied : step.end;
+      notify("item/completed", { item: { ...step.item, id: itemId, status: "completed", ...end } });
+    }
+    if (step.fail) {
+      const error = { message: step.fail };
+      notify("error", { error, willRetry: false });
+      write({ method: "turn/completed", params: { threadId, turn: { id: turnId, status: "failed", error } } });
+      return;
     }
   }
   write({ method: "turn/completed", params: { threadId, turn: { id: turnId, status: "completed" } } });
@@ -108,7 +136,12 @@ function result(request: CodexRequest): JsonObject {
 
 createInterface({ input: process.stdin }).on("line", (line) => {
   const request: CodexRequest = JSON.parse(line);
-  if (request.id === undefined || !request.method) return;
+  if (request.id === undefined) return;
+  if (!request.method) {
+    waiting.get(request.id)?.(request.result);
+    waiting.delete(request.id);
+    return;
+  }
   if (request.method !== "turn/start") return void write({ id: request.id, result: result(request) });
   turns += 1;
   const threadId = request.params?.threadId;

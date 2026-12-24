@@ -7,6 +7,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { AGENT_PROVIDERS, defaultProviderModel } from "@dani-dex/contracts/ipc";
 import { Effect } from "effect";
+import type { ToolGate } from "../../../src/backend/agent/goals/tool-gate";
 import type { AgentBrowserHost } from "../../../src/backend/agent/turns/turn-lifecycle";
 import type { ClaudeCliInfo } from "../../../src/backend/process/cli";
 import type {
@@ -15,6 +16,7 @@ import type {
   RequestId,
   ResponseDecoder,
 } from "../../../src/backend/protocol";
+import { getString } from "../../../src/backend/protocol";
 import type { AgentClient, DiagnosticOrigin } from "../../../src/backend/providers/agent-client";
 import { providerSync } from "../../../src/backend/providers/provider-client-effects";
 import type { ReadProviderHistory } from "../../../src/backend/providers/provider-history";
@@ -68,6 +70,12 @@ const save = (entry) => {
   parentUuid = entry.uuid;
 };
 const frame = (message) => ({ uuid: randomUUID(), parent_tool_use_id: null, session_id: sessionId, ...message });
+const waiting = new Map();
+const canUse = (tool_name, input, tool_use_id) => new Promise((answered) => {
+  const request_id = randomUUID();
+  waiting.set(request_id, answered);
+  write({ type: "control_request", request_id, request: { subtype: "can_use_tool", tool_name, input, tool_use_id } });
+});
 let interrupted = false;
 class Interrupted extends Error {}
 const gate = async (name) => {
@@ -96,15 +104,26 @@ const turnOf = (prompt) => {
     write(frame({ type: "assistant", uuid, message }));
   };
   const confirmText = (text) => confirm([{ type: "text", text }]);
-  const tool = (name, input, output, toolUseResult) => {
+  const callTool = (name, input) => {
     const id = "toolu_" + randomUUID();
     write(event({ type: "content_block_start", index: 1, content_block: { type: "tool_use", id, name, input: {} } }));
     confirm([{ type: "tool_use", id, name, input }]);
+    return id;
+  };
+  const endTool = (id, output, toolUseResult, is_error = false) => {
     const uuid = randomUUID();
-    const message = { role: "user", content: [{ type: "tool_result", tool_use_id: id, content: output }] };
+    const message = { role: "user", content: [{ type: "tool_result", tool_use_id: id, content: output, is_error }] };
     save({ type: "user", uuid, message });
     write(frame({ type: "user", uuid, message, tool_use_result: toolUseResult ?? output }));
     return id;
+  };
+  const tool = (name, input, output, toolUseResult, failed) =>
+    endTool(callTool(name, input), output, toolUseResult, failed);
+  const askedTool = async (name, input, output) => {
+    const id = callTool(name, input);
+    const answer = await canUse(name, input, id);
+    const denied = answer.behavior === "deny";
+    endTool(id, denied ? answer.message : output, undefined, denied);
   };
   const think = (thinking) => write(event({ type: "content_block_start", index: 1, content_block: { type: "thinking", thinking: "" } }),
     event({ type: "content_block_delta", index: 1, delta: { type: "thinking_delta", thinking } }));
@@ -114,7 +133,7 @@ const turnOf = (prompt) => {
     confirmText(text);
     result({ subtype: "success", is_error: false, result: text, terminal_reason: "completed" });
   };
-  return { open, words, say: (text) => write(words(text)), confirmText, tool, think, result, done };
+  return { open, words, say: (text) => write(words(text)), confirmText, tool, askedTool, think, result, done };
 };
 const scenarios = {
   async tool({ open, say, confirmText, tool, done }) {
@@ -205,6 +224,25 @@ const scenarios = {
     think("There is nothing to add.");
     result({ subtype: "success", is_error: false, result: "", terminal_reason: "completed" });
   },
+  async steps({ open, tool, askedTool, done }) {
+    open();
+    const options = [{ label: "Blue", description: "The sky" }, { label: "Red", description: "The rose" }];
+    await askedTool("AskUserQuestion", { questions: [{ header: "Color", question: "Which color?", options }] }, "Blue");
+    open();
+    await askedTool("Bash", { command: "rm -rf build" }, "");
+    open();
+    tool("Bash", { command: "bun test" }, "Exit code 1\\n2 tests failed", undefined, true);
+    open();
+    tool("Edit", { file_path: "/tmp/a.txt" }, "The text is not in the file.", undefined, true);
+    open();
+    tool("Edit", { file_path: "/tmp/a.txt" }, "Done.");
+    open();
+    tool("Skill", { skill: "weekly-report" }, "Read.");
+    open();
+    tool("mcp__linear__create_issue", {}, "Made.");
+    open();
+    done("The steps are done.");
+  },
   async other({ open, say, done }) {
     open();
     say("Done.");
@@ -238,6 +276,9 @@ process.stdin.on("data", (chunk) => {
     if (message.type === "control_request") {
       if (message.request?.subtype === "interrupt") interrupted = true;
       write({ type: "control_response", response: { subtype: "success", request_id: message.request_id, response: {} } });
+    } else if (message.type === "control_response") {
+      waiting.get(message.response.request_id)?.(message.response.response);
+      waiting.delete(message.response.request_id);
     } else if (message.type === "user") running = running.then(() => run(message));
   }
 });
@@ -260,7 +301,27 @@ class ClaudeStandIn extends EventEmitter<ClientEvents> implements AgentClient {
 
   constructor(cli: ClaudeCliInfo) {
     super();
-    this.#real = new ClaudeAgentClient(cli);
+    const gate: ToolGate = ({ input }) => ({
+      decision: getString(input, "command")?.startsWith("rm ") ? "ask" : "allow",
+      message: "rm -rf build",
+    });
+    this.#real = new ClaudeAgentClient(
+      cli,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      gate,
+    );
     this.provisionalAnswers = this.#real.provisionalAnswers;
     this.readHistory = this.#real.readHistory;
     this.#real.on("notification", (notification) => this.emit("notification", notification));
@@ -600,6 +661,47 @@ try {
     channelTexts(silentId).includes("The second run answers."),
   );
   report.checks.silentChannel = channelTexts(silentId);
+
+  const marks: string[] = [];
+  let lastCount: number | undefined;
+  agents.on("event", (event) => {
+    if (event.type === "approval")
+      void runCauseEffect(agents.respondToApproval({ requestId: event.approval.requestId, decision: "decline" }));
+    if (event.type === "prompt")
+      void runCauseEffect(
+        agents.respondToPrompt({ requestId: event.requestId, answers: { [event.questions[0]?.id ?? ""]: ["Blue"] } }),
+      );
+    if (event.type !== "turn-progress") return;
+    lastCount = event.steps;
+    if (event.ended) marks.push(event.declined ? "declined" : event.failed ? "failed" : "worked");
+  });
+  await send("steps");
+  const counted = await ended("The steps are done.");
+  const trace = database
+    .readConversation(agent.id, threadId)
+    .messages.find((message) => message.turnId === counted.turnId && message.trace)?.trace;
+  assert.ok(trace, "The chat keeps the steps of the turn.");
+  report.checks.steps = trace.steps
+    .filter((step) => step.kind === "tool")
+    .map((step) =>
+      [
+        step.app ? `${step.activity}:${step.app}` : step.activity,
+        ...(["failed", "declined", "retried", "failedForGood"] as const).filter((mark) => step[mark]),
+      ].join(" "),
+    );
+  assert.deepEqual(report.checks.steps, [
+    "working",
+    "running failed declined",
+    "running failed",
+    "editing failed retried",
+    "editing",
+    "skill",
+    "app:linear",
+  ]);
+  assert.deepEqual(marks, ["worked", "declined", "worked", "failed", "worked", "worked", "worked"]);
+  assert.equal(lastCount, 7, "An answered question that is a tool call counts one time.");
+  assert.equal(trace.stepCount, 7);
+  assert.equal(trace.result, "completed");
   report.passed = true;
 } catch (error) {
   report.error = error instanceof Error ? (error.stack ?? error.message) : String(error);
