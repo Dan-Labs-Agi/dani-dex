@@ -8566,6 +8566,7 @@
     "tr",
     "zh"
   ],
+  "status.agent.imageMaking": ["ar", "de", "es", "fr", "he", "it", "ja", "ko", "nl", "pl", "pt", "ru", "tr", "zh"],
   "status.agent.importedChatTitle": [
     "ar",
     "de",
@@ -9318,6 +9319,7 @@
   "status.agent.vaultField.website": ["de", "es", "fr", "it", "ja", "ko", "pl", "pt", "ru", "tr"],
   "status.agent.vaultSave": ["de", "es", "fr", "it", "ja", "ko", "pl", "pt", "ru", "tr"],
   "status.agent.vaultUpdated": ["de", "es", "fr", "it", "ja", "ko", "pl", "pt", "ru", "tr"],
+  "status.agent.videoMaking": ["ar", "de", "es", "fr", "he", "it", "ja", "ko", "nl", "pl", "pt", "ru", "tr", "zh"],
   "uiBlock.choice.shortcutHint": ["de", "es", "fr", "it", "ja", "pt", "tr"],
   "uiBlock.choice.submit": ["de", "es", "fr", "it", "ja", "pt", "tr"],
   "uiBlock.confirm.accept": ["de", "es", "fr", "it", "ja", "pt", "tr"],
