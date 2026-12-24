@@ -1,0 +1,47 @@
+name: Autopilot broker
+
+on:
+  push:
+    paths:
+      - ".github/workflows/operator-broker.yml"
+      - "build/licenses/operator-broker-*"
+      - "native/dani-mcp/**"
+      - "scripts/build/build-operator-broker.ts"
+      - "scripts/build/write-operator-broker-licenses.ts"
+      - "scripts/checks/verify-operator-broker.ts"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: operator-broker-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build the broker (${{ matrix.runner }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-15, macos-15-intel, windows-2025, windows-latest, ubuntu-24.04, ubuntu-24.04-arm]
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Bun
+        uses: ./.github/actions/setup-bun
+        with:
+          install: ignore-scripts
+
+      - name: Build the broker, then check that it runs
+        run: bun run build:operator-broker
+
+      - name: Run the tests of the broker
+        if: runner.os == 'Linux'
+        working-directory: native/dani-mcp
+        run: cargo test --locked
