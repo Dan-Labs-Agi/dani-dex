@@ -467,6 +467,7 @@
     "test:web-sync": "bun scripts/e2e/interface/web-sync-e2e.ts",
     "test:sidebar-threads": "bun scripts/e2e/interface/sidebar-threads-e2e.ts",
     "test:needs-you": "bun scripts/e2e/interface/needs-you-e2e.ts",
+    "test:away-card": "bun scripts/e2e/interface/away-card-e2e.ts",
     "test:extension-sync": "bun scripts/e2e/interface/browser-extension-sync-e2e.ts",
     "test:server-mute": "bun scripts/e2e/hosting/server-mute-e2e.ts",
     "test:desktop-notifications": "bun scripts/e2e/desktop/desktop-notifications-e2e.ts",

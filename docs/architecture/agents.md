@@ -915,6 +915,15 @@ run waits for an approval, and it has its own row in "Needs you". A pinned agent
 when only pinned agents wait, "Needs you" shows its heading and the count. The panel answers a command approval, or one question with at most four
 options, after 3 seconds, so "Undo" can stop the answer. All other requests open their chat, and so does
 the MCP consent question, because its "Always allow" is a lasting grant.
+
+The card "Since you last looked" stands at the top of the sidebar. `src/renderer/src/features/away/` keeps the
+time of the last focus of the window in local storage, with the requests and the failed turns that were known
+then for each server. After 30 minutes or more without focus, the card lists the chats and threads that
+finished, failed or wait since that time. It uses only the state that the client holds, so it does not list
+finished channel tasks, workflow runs and Autopilot jobs. A time comes from the server, so for a joined
+server it can be some minutes off. The list does not grow after the user is back. "Decide" opens the panel of
+"Running now", and "Got it" closes the card. The compact sidebar does not show the card.
+
 On the phone, the server drawer opens the Tasks screen (`apps/mobile/src/app/(app)/server-tasks.tsx`) when
 the host serves the capability. A task opens as a full screen (`apps/mobile/src/app/(app)/task/[taskId].tsx`)
 with the message list and header of the agent's chat, the task actions in place of the browser
