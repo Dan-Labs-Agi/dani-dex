@@ -349,6 +349,10 @@
   background: var(--dani-border);
 }
 
+.composer-mode[data-mode="plan"] {
+  color: var(--dani-accent-text);
+}
+
 .composer-mode[data-mode="yolo"],
 .composer-mode-menu.ui-action-menu > [role="menuitemradio"][data-mode="yolo"] :is(.composer-mode-icon, strong) {
   color: var(--dani-caution-text);
