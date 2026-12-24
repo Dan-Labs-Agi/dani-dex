@@ -127,7 +127,9 @@ function LimitLine(props: {
           </span>
         )}
       </Show>
-      <strong class="usage-summary-limit-value">{used(props.remainingPercent)}</strong>
+      <strong class="usage-summary-limit-value">
+        <bdi>{used(props.remainingPercent)}</bdi>
+      </strong>
       <span
         class="usage-summary-bar"
         title={props.pacePercent == null ? undefined : t("account.usage.card.pace")}
