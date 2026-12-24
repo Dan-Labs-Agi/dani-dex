@@ -1,7 +1,7 @@
 import { Button, X } from "@dani-dex/ui";
 import { useText } from "@dani-dex/ui/text";
 import type { JSX } from "@solidjs/web";
-import { onCleanup, Show } from "solid-js";
+import { onCleanup, onSettled, Show } from "solid-js";
 
 function focusedOpener(): Element | null {
   const active = document.activeElement;
@@ -23,6 +23,14 @@ export function WindowPageCard(props: { closeButton: boolean; onClose: () => voi
   const { t } = useText();
   const opener = focusedOpener();
   let card!: HTMLDivElement;
+  let pressClosesPopup = false;
+  onSettled(() => {
+    const readPopup = () => {
+      pressClosesPopup = card.querySelector('[aria-haspopup][aria-expanded="true"]') !== null;
+    };
+    window.addEventListener("pointerdown", readPopup, true);
+    return () => window.removeEventListener("pointerdown", readPopup, true);
+  });
   onCleanup(() => {
     if (opener instanceof HTMLElement) returnFocus(opener);
   });
@@ -31,8 +39,12 @@ export function WindowPageCard(props: { closeButton: boolean; onClose: () => voi
       <div
         class="window-page-veil"
         aria-hidden="true"
+        onMouseDown={(event) => {
+          if (pressClosesPopup) event.preventDefault();
+        }}
         onClick={() => {
-          if (!card.querySelector("[data-holds-page]")) props.onClose();
+          if (pressClosesPopup || card.querySelector("[data-holds-page]")) return;
+          props.onClose();
         }}
       />
       <div ref={card} class="window-page window-page-card">
