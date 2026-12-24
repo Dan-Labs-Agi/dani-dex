@@ -288,20 +288,21 @@
   inset-inline: 1px 0;
 }
 
-.app-window > .app-frame.app-frame-edge.app-frame-one-sidebar > .window-page .hosted-pricing-header {
+.app-window > .app-frame.app-frame-edge.app-frame-one-sidebar > .window-page .credit-page > .hosted-pricing-header {
   height: auto;
   flex-wrap: wrap;
   row-gap: 0;
 }
 
-.app-window > .app-frame.app-frame-edge.app-frame-one-sidebar > .window-page .hosted-pricing-header > * {
+.app-window > .app-frame.app-frame-edge.app-frame-one-sidebar > .window-page .credit-page > .hosted-pricing-header > * {
   min-height: calc(var(--left-header-height) - 2px);
 }
 
 .app-window
   > .app-frame.app-frame-edge.app-frame-one-sidebar
   > .window-page
-  .hosted-pricing-header
+  .credit-page
+  > .hosted-pricing-header
   > :not(.page-header-identity) {
   flex: 0 1 auto;
   flex-wrap: wrap;
