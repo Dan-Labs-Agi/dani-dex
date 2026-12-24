@@ -26,8 +26,8 @@
   align-items: center;
   border: 0;
   border-radius: var(--dani-radius-lg) var(--dani-radius-lg) var(--dani-radius-md) var(--dani-radius-md);
-  background: var(--dani-accent-strong);
-  box-shadow: 0 0 0 1px var(--dani-accent-soft);
+  background: var(--dani-bg-surface);
+  box-shadow: inset 0 0 0 1px var(--dani-border);
   -webkit-backdrop-filter: blur(var(--dani-space-3));
   backdrop-filter: blur(var(--dani-space-3));
   padding: calc(var(--dani-space-1) + 1px) var(--dani-space-1-5) calc(var(--dani-space-4) + var(--dani-space-1) - 1px);
@@ -323,7 +323,7 @@
   min-height: 0;
   margin: var(--dani-space-2);
   border-radius: var(--dani-radius-lg);
-  box-shadow: inset 0 0 0 1px var(--dani-accent-soft);
+  box-shadow: inset 0 0 0 1px var(--dani-border);
   padding-block: var(--dani-space-1-5);
   padding-inline: var(--dani-space-3) var(--dani-space-1-5);
 }

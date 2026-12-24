@@ -1386,6 +1386,16 @@ button.chat-action-target:active,
   max-width: var(--message-wide-bubble-width);
 }
 
+.message-entry-agent .ui-bubble-variant-muted:not(.message-bubble-colored) > .ui-bubble-content:not(.ui-block-content) {
+  border-radius: 0;
+  background: transparent;
+  padding-inline: 0;
+}
+
+.message-entry-agent .ui-bubble-variant-muted:not(.message-bubble-colored) > .ui-bubble-reactions {
+  inset-inline: 0 auto;
+}
+
 .message-entry .ui-bubble:has(.image-generation) {
   width: min(420px, 100%);
   max-width: min(420px, 100%);

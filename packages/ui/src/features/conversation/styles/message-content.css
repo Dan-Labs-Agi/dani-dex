@@ -9,7 +9,7 @@
 .message-copy {
   margin: 0;
   font-size: var(--dani-text-lg);
-  line-height: 20px;
+  line-height: var(--dani-leading-2xl);
   overflow-wrap: anywhere;
   white-space: pre-line;
   user-select: text;
