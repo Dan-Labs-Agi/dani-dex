@@ -51,7 +51,7 @@ import {
   isRecord,
   type ThreadItem,
 } from "../../protocol";
-import type { AgentClient } from "../../providers/agent-client";
+import { type AgentClient, liveTextIsWork } from "../../providers/agent-client";
 import type { AgentStore } from "../../stores/agent-store";
 import {
   AUTO_RESULT_KEY_PREFIX,
@@ -1294,7 +1294,7 @@ export class TurnLifecycle {
       snapshot.messages.push(message);
     }
     const written = delta.trim() !== "";
-    const answers = message.itemType !== "commentary" && this.#runningTurns.get(turnId)?.client.provider !== "claude";
+    const answers = message.itemType !== "commentary" && liveTextIsWork(this.#runningTurns.get(turnId)?.client);
     this.#markProduced(turnId, notification.method === "item/agentMessage/delta" && written && answers, written);
     this.#traces.observe(
       turnId,
