@@ -45,7 +45,7 @@ import {
 import { ContentExitMotion } from "@dani-dex/ui/menu-motion";
 import { cx } from "@dani-dex/ui/utils";
 import type { JSX } from "@solidjs/web";
-import { createEffect, createMemo, createSignal, For, onSettled, Show, untrack } from "solid-js";
+import { createEffect, createMemo, createSignal, For, omit, onSettled, Show, untrack } from "solid-js";
 import { formatUsageReset, usageWindowLabel } from "../features/account/account-usage-view";
 import { endpointNeedsApiKey } from "../features/provider-updates/provider-update";
 import { currentText, useText } from "../text";
@@ -85,6 +85,7 @@ interface ProviderModelPickerProps {
   modelOptions: ClientAgentModelOption[];
   agentStatus: AgentStatus;
   variant?: "pill" | "field";
+  placement?: "bottom-end" | "top-end" | undefined;
   ariaLabel?: string;
   label?: string;
   icon?: JSX.Element;
@@ -317,7 +318,7 @@ export function ProviderModelPicker(props: ProviderModelPickerProps) {
       const target = event.target;
       if (
         !open() ||
-        (target instanceof Node && root?.contains(target)) ||
+        (target instanceof Node && (root?.contains(target) || popover?.contains(target))) ||
         (target instanceof Element && target.closest(".provider-model-effort-content"))
       ) {
         return;
@@ -487,7 +488,13 @@ export function ProviderModelPicker(props: ProviderModelPickerProps) {
       ref={(element) => (root = element)}
       class={["provider-model-picker", { "provider-model-picker-field": field() }]}
     >
-      <Popover.Root open={open()} onOpenChange={setPickerOpen} placement="bottom-end" gutter={8} sameWidth={field()}>
+      <Popover.Root
+        open={open()}
+        onOpenChange={setPickerOpen}
+        placement={props.placement ?? "bottom-end"}
+        gutter={8}
+        sameWidth={field()}
+      >
         <Popover.Trigger
           ref={trigger}
           type="button"
@@ -561,7 +568,8 @@ export function ProviderModelPicker(props: ProviderModelPickerProps) {
           <ChevronDownIcon />
         </Popover.Trigger>
 
-        <Popover.Content
+        <PickerPanel
+          portaled={props.placement === "top-end"}
           ref={(element) => (popover = element)}
           class="provider-model-popover"
           aria-hidden={open() ? undefined : "true"}
@@ -1350,9 +1358,22 @@ export function ProviderModelPicker(props: ProviderModelPickerProps) {
               }}
             </For>
           </Tabs.Root>
-        </Popover.Content>
+        </PickerPanel>
       </Popover.Root>
     </div>
+  );
+}
+
+type PickerPanelProps = Parameters<typeof Popover.Content<"div">>[0] & { portaled: boolean };
+
+function PickerPanel(props: PickerPanelProps) {
+  const content = omit(props, "portaled");
+  return (
+    <Show when={props.portaled} fallback={<Popover.Content {...content} />}>
+      <Popover.Portal>
+        <Popover.Content {...content} />
+      </Popover.Portal>
+    </Show>
   );
 }
 
