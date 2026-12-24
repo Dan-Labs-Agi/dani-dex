@@ -32,7 +32,8 @@ page.setDefaultTimeout(15_000);
 const card = page.locator(".window-page-card");
 const veil = page.locator(".window-page-veil");
 const chatList = page.getByRole("navigation", { name: t("sidebar.nav.label"), exact: true });
-const rail = page.getByRole("navigation", { name: t("app.rail.label"), exact: true });
+const pageButton = (name: RegExp) =>
+  page.locator(".window-rail-button").and(page.getByRole("button", { name })).first();
 const pages = [
   {
     name: "settings",
@@ -95,8 +96,8 @@ try {
   composer = field;
 
   for (const { name, button, heading } of pages) {
-    const trigger = rail.getByRole("button", { name: button }).first();
-    assert.ok(await trigger.isVisible(), `Pin ${name} to the rail first.`);
+    const trigger = pageButton(button);
+    assert.ok(await trigger.isVisible(), `Pin the ${name} page first.`);
     for (const { name: closer, close } of closers) {
       await trigger.click();
       await heading.waitFor();
@@ -117,7 +118,7 @@ try {
   }
 
   const [settings, usage, marketplace] = pages;
-  await rail.getByRole("button", { name: settings.button }).first().click();
+  await pageButton(settings.button).click();
   const search = page.getByRole("searchbox", { name: t("app.settingsPage.search") });
   await search.fill("theme");
   await page.keyboard.press("Escape");
@@ -127,7 +128,7 @@ try {
   await card.waitFor({ state: "detached" });
   results.push("Escape clears the search text first and closes settings after that.");
 
-  await rail.getByRole("button", { name: usage.button }).first().click();
+  await pageButton(usage.button).click();
   const period = card.getByRole("button", { name: t("usage.panel.period") });
   await period.click();
   const list = page.getByRole("listbox");
@@ -140,7 +141,7 @@ try {
   await card.waitFor({ state: "detached" });
   results.push("Escape closes an open list first and closes usage after that.");
 
-  await rail.getByRole("button", { name: usage.button }).first().click();
+  await pageButton(usage.button).click();
   await period.click();
   await list.waitFor();
   await clickVeil();
@@ -151,18 +152,18 @@ try {
   await card.waitFor({ state: "detached" });
   results.push("A click outside closes an open list first and closes usage after that.");
 
-  await rail.getByRole("button", { name: settings.button }).first().click();
+  await pageButton(settings.button).click();
   await settings.heading.waitFor();
-  await rail.getByRole("button", { name: usage.button }).first().click();
+  await pageButton(usage.button).click();
   await usage.heading.waitFor();
   assert.equal(await settings.heading.count(), 0);
   await chatRow(agent.name).click();
   await card.waitFor({ state: "detached" });
   assert.equal((await field.innerText()).trim(), DRAFT);
-  results.push("The rail changes the page in the card, and a click on a chat closes the card.");
+  results.push("A page button changes the page in the card, and a click on a chat closes the card.");
 
   await page.setViewportSize({ width: 960, height: 640 });
-  await rail.getByRole("button", { name: marketplace.button }).first().click();
+  await pageButton(marketplace.button).click();
   await marketplace.heading.waitFor();
   const title = card.getByRole("heading", { level: 2, name: t("marketplace.title"), exact: true });
   const kinds = card.getByRole("navigation", { name: t("marketplace.kinds"), exact: true });

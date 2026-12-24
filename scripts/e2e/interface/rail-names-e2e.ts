@@ -5,6 +5,7 @@ import { translateFor } from "@dani-dex/i18n";
 import { createDaniDexLogger } from "@dani-dex/logging";
 import { type Browser, chromium, type Page } from "playwright-core";
 import { developmentInstanceIdForWorktree } from "../../../src/main/development/development-profile";
+import { SIDEBAR_FORM_STORAGE_KEY } from "../../../src/renderer/src/layout-constants";
 import { seedDevelopmentState } from "../../dev/seed-dev-state";
 import { ensureBenchAuthApi, signInBenchAccount } from "../../dev-automation/bench-auth";
 import { writeFakeCodex } from "../../dev-automation/bench-fake-codex";
@@ -191,6 +192,8 @@ function pass(step: string): void {
 
 async function run(page: Page): Promise<void> {
   await page.setViewportSize(LARGE);
+  await page.evaluate((key) => window.localStorage.setItem(key, "rail"), SIDEBAR_FORM_STORAGE_KEY);
+  await reload(page);
   await expectNames(page, true);
   await expectWholeNames(page);
   await page.screenshot({ path: join(OUT, "names.png") });

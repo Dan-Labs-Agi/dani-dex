@@ -152,13 +152,25 @@ function pass(step: string): void {
 async function firstRun(page: Page): Promise<{ agent: SidebarAgent; other: SidebarAgent }> {
   const [agent, other] = await sidebarAgents(page);
   assert.ok(agent && other, "The seeded profile shows fewer than two agents.");
+  await agentButton(page, other).click();
   await runThread(page, agent, FAILED, "failed");
   for (const title of THREADS) await runThread(page, agent, title);
+  await threadList(page, other).waitFor({ timeout: WAIT_MS });
+  assert.equal(await threadList(page, agent).count(), 0, "An agent that is not chosen shows its threads.");
+  pass("Only the chosen agent shows its threads.");
 
+  await agentButton(page, agent).click();
   const list = threadList(page, agent);
   for (const title of THREADS) await threadButton(list, title).waitFor({ timeout: WAIT_MS });
   await foldButton(page, agent, true).waitFor({ timeout: WAIT_MS });
-  pass("The list is open without a click, and each unread thread is in it.");
+  await list
+    .getByRole("listitem")
+    .first()
+    .getByRole("button", { name: new RegExp(`^${literal(english("sidebar.agentMenu.newThread"))}`, "u") })
+    .waitFor({ timeout: WAIT_MS });
+  pass(
+    "A click on the agent opens the list. The row for a new thread is first, and each unread thread is in the list.",
+  );
 
   await agentButton(page, agent).click({ button: "right" });
   await page.getByRole("menuitem", { name: english("sidebar.agentMenu.markRead"), exact: true }).click();
@@ -205,10 +217,10 @@ async function firstRun(page: Page): Promise<{ agent: SidebarAgent; other: Sideb
 }
 
 async function secondRun(page: Page, agent: SidebarAgent, other: SidebarAgent): Promise<void> {
+  await agentButton(page, agent).click();
   await foldButton(page, agent, false).waitFor({ timeout: WAIT_MS });
   pass("The closed list stays closed after a restart.");
 
-  await agentButton(page, agent).click();
   const waiting = "Waiting thread";
   await startThread(page, other, `${FAKE_CODEX_APPROVAL_MARKER} List the files.`, waiting);
   const marked = agentButton(page, other, english("sidebar.state.waitingApproval"));

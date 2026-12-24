@@ -186,7 +186,7 @@ async function run(page: Page, codexLog: string): Promise<void> {
   await button(page, "sidebar.runningNow.seeAll").click();
   await pill(page, running(3)).waitFor({ timeout: WAIT_MS });
   await page.screenshot({ path: join(OUT, "covered.png") });
-  pass("The pill stays in view when the Threads page covers the sidebar.");
+  pass("The pill stays in view when the Threads page is open.");
 }
 
 async function main(): Promise<void> {

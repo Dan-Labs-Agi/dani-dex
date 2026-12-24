@@ -111,8 +111,8 @@ async function openSettings(page: Page) {
     await title.waitFor({ state: "hidden" });
   }
   await page
-    .getByRole("navigation", { name: t("app.rail.label") })
-    .getByRole("button", { name: new RegExp(`^${t("app.rail.settings")}(?:\\.|$)`, "u") })
+    .locator(".window-rail-button")
+    .and(page.getByRole("button", { name: new RegExp(`^${t("app.rail.settings")}(?:\\.|$)`, "u") }))
     .click();
   await title.waitFor();
   const tasks = page.getByRole("list", { name: t("settings.home.tasks") });
