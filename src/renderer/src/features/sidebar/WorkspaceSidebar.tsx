@@ -9,6 +9,7 @@ import { type SidebarPromoCard, SidebarPromoDeck } from "@dani-dex/ui/features/s
 import { sidebarAgentOrder } from "@dani-dex/ui/features/sidebar/sidebar-agent-order";
 import { sidebarChannelWaits } from "@dani-dex/ui/features/sidebar/sidebar-agent-states";
 import { teamMemberName } from "@dani-dex/ui/features/team/TeamPersonAvatar";
+import type { PageRailParts } from "@dani-dex/ui/features/window/PageRail";
 import { useText } from "@dani-dex/ui/text";
 import { createEffect, createMemo, createSignal, onSettled, Show } from "solid-js";
 import { appPort } from "../../app-port";
@@ -38,6 +39,7 @@ import { useServers } from "../servers/servers-context";
 import { useSettings } from "../settings/settings-context";
 import { usePresence } from "../team/team-context";
 import { SidebarUpdateIsland } from "../updates/SidebarUpdateIsland";
+import { WorkspacePageRail } from "../window/WorkspacePageRail";
 import { useWindowPage } from "../window/window-page-context";
 import { DevWorktreeLabel } from "./DevWorktreeLabel";
 import { createRunningNow } from "./running-now";
@@ -48,7 +50,7 @@ import { useSidebar } from "./sidebar-context";
 const MOBILE_APP_DISMISSED_STORAGE_KEY = "openbot:mobile-app-card-dismissed";
 const CHROME_EXTENSION_DISMISSED_STORAGE_KEY = "openbot:chrome-extension-card-dismissed";
 
-export function WorkspaceSidebar(props: { peopleEnabled: boolean }) {
+export function WorkspaceSidebar(props: { peopleEnabled: boolean; oneSidebar: boolean }) {
   const { t } = useText();
   const layout = useLayout();
   const platform = usePlatform();
@@ -233,175 +235,181 @@ export function WorkspaceSidebar(props: { peopleEnabled: boolean }) {
         }),
   );
 
+  const sidebar = (pageRail?: PageRailParts) => (
+    <Sidebar
+      pageRail={pageRail}
+      channels={visibleChannels()}
+      deletedChannels={sidebarChannels().filter((channel) => channel.archived)}
+      activeChannelId={channels.state.selectedId}
+      onSelectChannel={(id) => void channels.open(id)}
+      onEditChannel={(id) => void channels.editChannel(id)}
+      onDeleteChannel={channels.deletionSupported() ? channels.remove : undefined}
+      onRestoreChannel={channels.deletionSupported() ? channels.restore : undefined}
+      showingArchivedChannels={channelsListed() && channels.state.archived}
+      onToggleArchivedChannels={channelsListed() ? channels.toggleArchived : undefined}
+      onCreateChannel={channelsListed() ? channels.create : undefined}
+      onMarkAllRead={() => {
+        void markAllAgentMessagesRead();
+        void channels.markAllRead();
+      }}
+      hasUnread={
+        agentList().some((agent) => !userPausedAgentIds().has(agent.id) && (agentUnreadReplies()[agent.id] ?? 0) > 0) ||
+        channels.hasUnread()
+      }
+      serverName={activeServer()?.name ?? t("sidebar.topbar.localServer")}
+      onOpenServerSettings={(trigger) => {
+        const server = activeServer();
+        if (server) openServerSettings(server.id, trigger);
+      }}
+      chatHistory={{
+        back: backTarget(),
+        forward: chatName(chatHistory.next()),
+        keys: chatHistoryKeys(t),
+        onBack: chatHistory.goBack,
+        onForward: chatHistory.goForward,
+      }}
+      serverUpdate={(() => {
+        const server = activeServer();
+        const badge = server ? serverUpdateBadge(server.id) : null;
+        return server && badge ? { ...badge, onOpen: () => void showServerUpdate(server.id) } : undefined;
+      })()}
+      topbarDetail={<DevWorktreeLabel />}
+      serverMenu={
+        platform.appInfo()
+          ? {
+              servers: serverActions.orderedServers(),
+              view: layout.serverView(),
+              onViewChange: layout.setServerView,
+              onSelect: serverActions.select,
+              onAdd: serverActions.add,
+              onCreateLocal: serverActions.addMenuCreateLocal(),
+              onInstallServer: serverActions.addMenuInstallServer(),
+              addCreatesServer: serverActions.addCreatesServer(),
+              hiddenServers: serverActions.hiddenServers(),
+              credits: windowPage.creditsMenu(),
+              ...serverActions.callbacks,
+            }
+          : undefined
+      }
+      agents={agentList()}
+      activeAgentId={activeAgentId()}
+      showPeople={props.peopleEnabled}
+      people={directPeople()}
+      directThreads={directThreads()}
+      activeDirectMemberId={activeDirectMemberId()}
+      agentStates={sidebarAgentStates()}
+      channelWaits={channelWaits()}
+      runningNow={runningNow()}
+      away={away()}
+      channelPreviewsPending={!channels.state.listed}
+      agentMoods={agentMoods()}
+      layout={sidebarLayout()}
+      layoutMutable={activeServerSupportsCapability("sidebar-layout")}
+      chatOrder={layout.sidebarChatOrder()}
+      onChatOrderChange={layout.setSidebarChatOrder}
+      tabIds={sidebarTabIds()}
+      onTabIdsChange={setSidebarTabIds}
+      foldersSupported={activeServerSupportsCapability("sidebar-folders-v1")}
+      collapsedSectionIds={collapsedSidebarSectionIds()}
+      onMutateLayout={mutateSidebarLayout}
+      sectionDuplicateSupported={
+        activeServerSupportsCapability("agent-duplication") && activeServerSupportsCapability("sidebar-layout")
+      }
+      duplicatingSectionIds={duplicatingSectionIds()}
+      onDuplicateSection={duplicateSection}
+      onToggleSection={toggleSidebarSection}
+      pinnedItems={pinnedSidebarItems()}
+      peopleOrder={sidebarPeopleOrder()}
+      onPin={pinSidebarItem}
+      onUnpin={unpinSidebarItem}
+      onReorderPinned={reorderPinnedSidebarItems}
+      onReorderPeople={reorderSidebarPeople}
+      onSelectAgent={(agentId) =>
+        selectAgent(
+          agentId,
+          agentTabToOpen(
+            agentThreads,
+            conversationPanels,
+            agentId,
+            sidebarAgentStates()[agentId],
+            agentChatShown(agentId),
+          ),
+        )
+      }
+      onSelectPerson={(memberId) => void selectDirectMember(memberId)}
+      onPreloadDirectConversation={props.peopleEnabled ? () => void DirectConversation.preload() : undefined}
+      onCreateAgent={() => {
+        channels.close();
+        openAgentSetup();
+      }}
+      onEditAgent={editAgent}
+      duplicateSupported={activeServerSupportsCapability("agent-duplication")}
+      duplicatingAgentIds={duplicatingAgentIds()}
+      onDuplicateAgent={duplicateAgent}
+      onDeleteAgent={deleteAgent}
+      userHiddenAgents={userHiddenAgents()}
+      userHiddenAgentsWork={userHiddenAgentsWork()}
+      unreadAgentIds={unreadAgentIds()}
+      onMarkAgentRead={(agentId) => void markAgentChatRead(agentId)}
+      onMarkAgentUnread={
+        activeServerSupportsCapability(CONVERSATION_UNREAD_FROM_CAPABILITY)
+          ? (agentId) => void markAgentChatUnread(agentId)
+          : undefined
+      }
+      mutedAgentIds={muteSupported() ? mutedAgentIds() : undefined}
+      onSetAgentMuted={muteSupported() ? (agentId, muted) => void setAgentMuted(agentId, muted) : undefined}
+      onHideAgent={hideAllowed() ? (agentId) => void setAgentHiddenByUser(agentId, true) : undefined}
+      onRestoreAgent={hideAllowed() ? (agentId) => void setAgentHiddenByUser(agentId, false) : undefined}
+      onNewAgentThread={newAgentThread()}
+      agentThreads={sideThreads()}
+      onOpenAgentWindow={
+        platform.landingPreview
+          ? undefined
+          : (agentId) => void appPort().openChatWindow({ serverId: activeServerId(), agentId })
+      }
+      windowAgentIds={windowAgentIds()}
+      compact={layout.leftPanelCompact()}
+      onExpand={layout.expandSidebar}
+      onCollapse={() => layout.setSidebarClosed(true)}
+      onOpenSearch={() => setGlobalSearchVisibility(true)}
+      footer={
+        <>
+          <SidebarAlertCards
+            cards={alertCards}
+            serverName={activeServer()?.name ?? ""}
+            members={teamPresence().members}
+            onOpenStorage={(serverId) => openServerSettings(serverId, null, "storage")}
+          />
+          <Show when={!platform.landingPreview && !alertCards.shown()}>
+            <SidebarPromoDeck cards={promoCards()} />
+          </Show>
+          <SidebarUpdateIsland />
+        </>
+      }
+      onOpenMarketplace={() => setSkillsMarketplaceOpen(true)}
+      agentsConnecting={agentListConnecting()}
+      emptyAction={
+        agentList().length === 0 && agentListSettled()
+          ? {
+              label: t("sidebar.empty.firstAgent"),
+              avatarSeed: agentSetupDraft().avatarSeed,
+              avatarHue: agentSetupDraft().avatarHue,
+              avatarColor: agentSetupDraft().avatarColor ?? null,
+              onSelect: () => {
+                channels.close();
+                openAgentSetup();
+              },
+            }
+          : undefined
+      }
+    />
+  );
+
   return (
     <>
-      <Sidebar
-        channels={visibleChannels()}
-        deletedChannels={sidebarChannels().filter((channel) => channel.archived)}
-        activeChannelId={channels.state.selectedId}
-        onSelectChannel={(id) => void channels.open(id)}
-        onEditChannel={(id) => void channels.editChannel(id)}
-        onDeleteChannel={channels.deletionSupported() ? channels.remove : undefined}
-        onRestoreChannel={channels.deletionSupported() ? channels.restore : undefined}
-        showingArchivedChannels={channelsListed() && channels.state.archived}
-        onToggleArchivedChannels={channelsListed() ? channels.toggleArchived : undefined}
-        onCreateChannel={channelsListed() ? channels.create : undefined}
-        onMarkAllRead={() => {
-          void markAllAgentMessagesRead();
-          void channels.markAllRead();
-        }}
-        hasUnread={
-          agentList().some(
-            (agent) => !userPausedAgentIds().has(agent.id) && (agentUnreadReplies()[agent.id] ?? 0) > 0,
-          ) || channels.hasUnread()
-        }
-        serverName={activeServer()?.name ?? t("sidebar.topbar.localServer")}
-        onOpenServerSettings={(trigger) => {
-          const server = activeServer();
-          if (server) openServerSettings(server.id, trigger);
-        }}
-        chatHistory={{
-          back: backTarget(),
-          forward: chatName(chatHistory.next()),
-          keys: chatHistoryKeys(t),
-          onBack: chatHistory.goBack,
-          onForward: chatHistory.goForward,
-        }}
-        serverUpdate={(() => {
-          const server = activeServer();
-          const badge = server ? serverUpdateBadge(server.id) : null;
-          return server && badge ? { ...badge, onOpen: () => void showServerUpdate(server.id) } : undefined;
-        })()}
-        topbarDetail={<DevWorktreeLabel />}
-        serverMenu={
-          platform.appInfo()
-            ? {
-                servers: serverActions.orderedServers(),
-                view: layout.serverView(),
-                onViewChange: layout.setServerView,
-                onSelect: serverActions.select,
-                onAdd: serverActions.add,
-                onCreateLocal: serverActions.addMenuCreateLocal(),
-                onInstallServer: serverActions.addMenuInstallServer(),
-                addCreatesServer: serverActions.addCreatesServer(),
-                hiddenServers: serverActions.hiddenServers(),
-                credits: windowPage.creditsMenu(),
-                ...serverActions.callbacks,
-              }
-            : undefined
-        }
-        agents={agentList()}
-        activeAgentId={activeAgentId()}
-        showPeople={props.peopleEnabled}
-        people={directPeople()}
-        directThreads={directThreads()}
-        activeDirectMemberId={activeDirectMemberId()}
-        agentStates={sidebarAgentStates()}
-        channelWaits={channelWaits()}
-        runningNow={runningNow()}
-        away={away()}
-        channelPreviewsPending={!channels.state.listed}
-        agentMoods={agentMoods()}
-        layout={sidebarLayout()}
-        layoutMutable={activeServerSupportsCapability("sidebar-layout")}
-        chatOrder={layout.sidebarChatOrder()}
-        onChatOrderChange={layout.setSidebarChatOrder}
-        tabIds={sidebarTabIds()}
-        onTabIdsChange={setSidebarTabIds}
-        foldersSupported={activeServerSupportsCapability("sidebar-folders-v1")}
-        collapsedSectionIds={collapsedSidebarSectionIds()}
-        onMutateLayout={mutateSidebarLayout}
-        sectionDuplicateSupported={
-          activeServerSupportsCapability("agent-duplication") && activeServerSupportsCapability("sidebar-layout")
-        }
-        duplicatingSectionIds={duplicatingSectionIds()}
-        onDuplicateSection={duplicateSection}
-        onToggleSection={toggleSidebarSection}
-        pinnedItems={pinnedSidebarItems()}
-        peopleOrder={sidebarPeopleOrder()}
-        onPin={pinSidebarItem}
-        onUnpin={unpinSidebarItem}
-        onReorderPinned={reorderPinnedSidebarItems}
-        onReorderPeople={reorderSidebarPeople}
-        onSelectAgent={(agentId) =>
-          selectAgent(
-            agentId,
-            agentTabToOpen(
-              agentThreads,
-              conversationPanels,
-              agentId,
-              sidebarAgentStates()[agentId],
-              agentChatShown(agentId),
-            ),
-          )
-        }
-        onSelectPerson={(memberId) => void selectDirectMember(memberId)}
-        onPreloadDirectConversation={props.peopleEnabled ? () => void DirectConversation.preload() : undefined}
-        onCreateAgent={() => {
-          channels.close();
-          openAgentSetup();
-        }}
-        onEditAgent={editAgent}
-        duplicateSupported={activeServerSupportsCapability("agent-duplication")}
-        duplicatingAgentIds={duplicatingAgentIds()}
-        onDuplicateAgent={duplicateAgent}
-        onDeleteAgent={deleteAgent}
-        userHiddenAgents={userHiddenAgents()}
-        userHiddenAgentsWork={userHiddenAgentsWork()}
-        unreadAgentIds={unreadAgentIds()}
-        onMarkAgentRead={(agentId) => void markAgentChatRead(agentId)}
-        onMarkAgentUnread={
-          activeServerSupportsCapability(CONVERSATION_UNREAD_FROM_CAPABILITY)
-            ? (agentId) => void markAgentChatUnread(agentId)
-            : undefined
-        }
-        mutedAgentIds={muteSupported() ? mutedAgentIds() : undefined}
-        onSetAgentMuted={muteSupported() ? (agentId, muted) => void setAgentMuted(agentId, muted) : undefined}
-        onHideAgent={hideAllowed() ? (agentId) => void setAgentHiddenByUser(agentId, true) : undefined}
-        onRestoreAgent={hideAllowed() ? (agentId) => void setAgentHiddenByUser(agentId, false) : undefined}
-        onNewAgentThread={newAgentThread()}
-        agentThreads={sideThreads()}
-        onOpenAgentWindow={
-          platform.landingPreview
-            ? undefined
-            : (agentId) => void appPort().openChatWindow({ serverId: activeServerId(), agentId })
-        }
-        windowAgentIds={windowAgentIds()}
-        compact={layout.leftPanelCompact()}
-        onExpand={layout.expandSidebar}
-        onCollapse={() => layout.setSidebarClosed(true)}
-        onOpenSearch={() => setGlobalSearchVisibility(true)}
-        footer={
-          <>
-            <SidebarAlertCards
-              cards={alertCards}
-              serverName={activeServer()?.name ?? ""}
-              members={teamPresence().members}
-              onOpenStorage={(serverId) => openServerSettings(serverId, null, "storage")}
-            />
-            <Show when={!platform.landingPreview && !alertCards.shown()}>
-              <SidebarPromoDeck cards={promoCards()} />
-            </Show>
-            <SidebarUpdateIsland />
-          </>
-        }
-        onOpenMarketplace={() => setSkillsMarketplaceOpen(true)}
-        agentsConnecting={agentListConnecting()}
-        emptyAction={
-          agentList().length === 0 && agentListSettled()
-            ? {
-                label: t("sidebar.empty.firstAgent"),
-                avatarSeed: agentSetupDraft().avatarSeed,
-                avatarHue: agentSetupDraft().avatarHue,
-                avatarColor: agentSetupDraft().avatarColor ?? null,
-                onSelect: () => {
-                  channels.close();
-                  openAgentSetup();
-                },
-              }
-            : undefined
-        }
-      />
+      <Show when={props.oneSidebar} fallback={sidebar()}>
+        <WorkspacePageRail>{sidebar}</WorkspacePageRail>
+      </Show>
       <ServerUpgradeOffer
         billing={appPort().billing}
         card={alertCards.storageCard.card()}

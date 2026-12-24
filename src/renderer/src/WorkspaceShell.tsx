@@ -190,6 +190,7 @@ export function WorkspaceShell(props: {
     errorMessage: (error) => errorMessage(error, t("server.paywall.checkoutFailed")),
   });
   const fullScreenServer = () => planScreenShown() || paywall.server() !== null;
+  const oneSidebar = () => layout.oneSidebar() && !fullScreenServer();
   const blockedRemoteServer = createMemo(() => {
     const paywallServer = paywall.server();
     if (paywallServer) return paywallServer;
@@ -392,10 +393,13 @@ export function WorkspaceShell(props: {
     <ConnectorsProvider>
       <WindowBackdrop remoteContent={servers().every((server) => remoteChatContent.enabled(server.id))} />
       <div class="app-window">
-        <WorkspacePageRail hidden={chatWindow || remoteDesktopWorkspaceVisible()} />
+        <Show when={!oneSidebar()}>
+          <WorkspacePageRail hidden={chatWindow || remoteDesktopWorkspaceVisible()} />
+        </Show>
         <WorkspaceFrame
           class={chatWindow ? "app-frame-chat-window" : windowAgentDock() ? "app-frame-agent-dock" : undefined}
           compact={layout.leftPanelCompact()}
+          oneSidebar={oneSidebar()}
           initialLoading={!serversLoaded() || !scope.connection.synced}
           connection={
             <>
@@ -430,7 +434,7 @@ export function WorkspaceShell(props: {
             <Show when={!chatWindow}>
               <WorkspaceServerRail />
               <Show when={!fullScreenServer()}>
-                <WorkspaceSidebar peopleEnabled={activePeopleEnabled()} />
+                <WorkspaceSidebar peopleEnabled={activePeopleEnabled()} oneSidebar={oneSidebar()} />
               </Show>
             </Show>
           }
