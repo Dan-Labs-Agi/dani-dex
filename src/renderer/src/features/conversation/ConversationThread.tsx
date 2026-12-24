@@ -341,7 +341,7 @@ export function ConversationThread() {
             newerMessages={current().threads.newerMessages}
             stepsAbove={turnSteps.stepsAbove}
             factsAbove={turnSteps.factsAbove}
-            traceAbove={turnTrace}
+            traceAbove={turnTrace.traceAbove}
             activeSteps={turnSteps.activeSteps()}
             backgroundWorkSince={threadBackgroundWorkSince(current().threads.open?.id)}
             stepsOpenByDefault={showAgentSteps()}

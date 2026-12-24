@@ -843,7 +843,7 @@ export function TasksView(props: TasksViewProps) {
               attention={answerCard(agent().name)}
               stepsAbove={turnSteps.stepsAbove}
               factsAbove={turnSteps.factsAbove}
-              traceAbove={turnTrace}
+              traceAbove={turnTrace.traceAbove}
               activeSteps={turnSteps.activeSteps()}
               stepsOpenByDefault={showAgentSteps()}
               sendShortcut={props.sendShortcut}

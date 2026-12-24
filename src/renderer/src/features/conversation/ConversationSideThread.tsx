@@ -325,7 +325,7 @@ export function ConversationSideThread(props: { threadId: string; resizer: JSX.E
             focusMessage={current().thread.focusMessage}
             stepsAbove={turnSteps.stepsAbove}
             factsAbove={turnSteps.factsAbove}
-            traceAbove={turnTrace}
+            traceAbove={turnTrace.traceAbove}
             activeSteps={turnSteps.activeSteps()}
             backgroundWorkSince={threadBackgroundWorkSince(current().thread.task?.id)}
             stepsOpenByDefault={showAgentSteps()}

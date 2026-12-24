@@ -506,25 +506,15 @@ export function createConversationViewScope(props: ConversationProps) {
     turnRuntimes: resources.turnRuntimes,
   });
   const {
+    activeActivityDetail,
     renderedAgentActivity,
     activityClock,
     writingAnswer,
-    agentActivitySpaceReserved,
-    setAgentActivitySpaceReserved,
     agentActivity,
     runningTurnRuntime,
     providerSilentMinutes,
     providerOffline,
   } = activity;
-  createEffect(
-    () =>
-      !channel && currentPendingSends().length > 0
-        ? agentConversationKey(props.server?.id ?? "local", props.agent?.id ?? "")
-        : undefined,
-    (sendingChat) => {
-      if (sendingChat) setAgentActivitySpaceReserved(true);
-    },
-  );
   const agentProviderName = () => {
     const agent = props.agent;
     if (!agent) return undefined;
@@ -1404,7 +1394,6 @@ export function createConversationViewScope(props: ConversationProps) {
   const { updateRuntimeSettings, selectAndConfirmModel, selectAndConfirmReasoning } = settings;
   let scrollElement: HTMLDivElement | undefined;
   let virtualRoot: HTMLDivElement | undefined;
-  let agentActivitySlot: HTMLDivElement | undefined;
   let liveBlock: HTMLDivElement | undefined;
   let requiredInteractionElement: HTMLElement | undefined;
   let scrollResizeObserver: ResizeObserver | undefined;
@@ -1513,7 +1502,7 @@ export function createConversationViewScope(props: ConversationProps) {
   function pushConversationBottom(element: HTMLDivElement): boolean {
     const list = virtualRoot;
     if (props.responseStyle !== "natural" || !list) return false;
-    if (!agentActivitySlot?.querySelector(".agent-activity-entry")) return false;
+    if (!untrack(renderedAgentActivity) && !liveBlock?.querySelector(".agent-activity-entry")) return false;
     const distance = latestScrollTop(element) - element.scrollTop;
     if (distance <= 1 || distance > element.clientHeight || followAtOnce() || prefersReducedMotion()) return false;
     stopChatGlides();
@@ -1806,7 +1795,6 @@ export function createConversationViewScope(props: ConversationProps) {
     });
     if (scrollElement) scrollResizeObserver.observe(scrollElement);
     if (virtualRoot) scrollResizeObserver.observe(virtualRoot);
-    if (agentActivitySlot) scrollResizeObserver.observe(agentActivitySlot);
     if (liveBlock) scrollResizeObserver.observe(liveBlock);
     if (requiredInteractionElement) scrollResizeObserver.observe(requiredInteractionElement);
     requestAnimationFrame(() => {
@@ -2641,10 +2629,6 @@ export function createConversationViewScope(props: ConversationProps) {
     animatedUnreadBoundary = boundary;
     return true;
   };
-  const setAgentActivitySlotElement = (element: HTMLDivElement) => {
-    agentActivitySlot = element;
-    scrollResizeObserver?.observe(element);
-  };
   const setLiveBlockElement = (element: HTMLDivElement) => {
     liveBlock = element;
     scrollResizeObserver?.observe(element);
@@ -2734,7 +2718,6 @@ export function createConversationViewScope(props: ConversationProps) {
     openSideQuestion,
     askSideQuestion,
     conversationPanelElement,
-    setAgentActivitySlotElement,
     setBrowserSurfaceElement,
     setBrowserPaneSurfaceElement,
     releaseBrowserPaneSurface,
@@ -2769,7 +2752,8 @@ export function createConversationViewScope(props: ConversationProps) {
     canTypePersona,
     canSubmitPersona,
     providerUpdateRequired,
-    agentActivitySpaceReserved,
+    activeActivityDetail,
+    activeDeliveries,
     activateBrowserTab,
     showBrowserTabOf,
     browserTabOwner,

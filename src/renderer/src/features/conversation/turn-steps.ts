@@ -6,7 +6,7 @@ import { type AgentStep, type AgentStepsFacts, countToolSteps } from "@dani-dex/
 import { silentAgentAnswer } from "@dani-dex/ui/features/conversation/new-message-tally";
 import type { TraceSpan } from "@dani-dex/ui/features/conversation/TraceWaterfall";
 import { createEffect, createMemo, createSignal } from "solid-js";
-import type { TurnStepLine, TurnStepLines } from "./turn-step-lines";
+import type { TurnEnd, TurnStepLine, TurnStepLines } from "./turn-step-lines";
 
 const NO_STEPS: AgentStep[] = [];
 
@@ -194,6 +194,16 @@ function turnWork(
   return writing ? { state: "writing", kind: "edit", ...counted } : { state: "working", kind: "think", ...counted };
 }
 
+function endedKinds(steps: readonly AgentStep[], turnEnded: boolean): ActivityIconKind[] {
+  const progress = steps.filter((step) => step.kind === "progress");
+  const kinds = progress.flatMap(({ activity, endedAt }, index) =>
+    activity && activity !== "failed" && (turnEnded || endedAt !== undefined || index < progress.length - 1)
+      ? [activity]
+      : [],
+  );
+  return [...new Set(kinds)];
+}
+
 export function createWorkKinds(
   activeTurns: () => Record<string, string | null>,
   lines: () => TurnStepLines,
@@ -233,6 +243,15 @@ function resultEnd(line: TurnStepLine): number {
   return (line.endedAt ?? Number.NEGATIVE_INFINITY) + RESULT_SHOWN_MS;
 }
 
+function messageEnd(message: AgentMessage): TurnEnd | undefined {
+  const kind = message.kind ?? "text";
+  if (message.author !== "agent" || message.exchange || message.imageGeneration || message.videoGeneration)
+    return undefined;
+  if (kind !== "text" && kind !== "thinking" && kind !== "plan") return undefined;
+  if (message.status === "Failed") return "failed";
+  return message.status === "Stopped" ? "stopped" : undefined;
+}
+
 export function isTurnAnswer(message: AgentMessage): boolean {
   return message.author === "agent" && message.kind === "text" && !silentAgentAnswer(message);
 }
@@ -255,6 +274,7 @@ export function createTurnSteps(deps: {
     const traces = new Map<string, ConversationTurnTrace>();
     const sent = new Map<string, AgentMessage[]>();
     const replies = new Map<string, AgentMessage[]>();
+    const ends = new Map<string, TurnEnd>();
     for (const message of deps.messages()) {
       const replyTo = message.exchange?.direction === "incoming" ? message.exchange.replyToMessageId : null;
       if (replyTo) replies.set(replyTo, [...(replies.get(replyTo) ?? []), message]);
@@ -264,6 +284,8 @@ export function createTurnSteps(deps: {
         sent.set(turnId, [...(sent.get(turnId) ?? []), message]);
       if (message.createdAt && !startTimes.has(turnId)) startTimes.set(turnId, message.createdAt);
       if (message.trace) traces.set(turnId, message.trace);
+      const end = messageEnd(message);
+      if (end) ends.set(turnId, end);
       if (message.kind === "thinking") thinking.set(turnId, message);
       else if (message.kind === "memory-changes") memory.set(turnId, message);
       else if (message.kind === "subagents") subagents.set(turnId, message);
@@ -277,7 +299,7 @@ export function createTurnSteps(deps: {
     const lines = deps.lines() ?? {};
     for (const turnId of lists.keys())
       if (!thinking.has(turnId) && !memory.has(turnId) && !lines[turnId] && !traces.has(turnId)) lists.delete(turnId);
-    return { thinking, memory, subagents, answers, silent, answerTimes, startTimes, traces, sent, replies };
+    return { thinking, memory, subagents, answers, silent, answerTimes, startTimes, traces, sent, replies, ends };
   });
 
   function timedSteps(turnId: string): TimedStep[] {
@@ -355,6 +377,27 @@ export function createTurnSteps(deps: {
     return { timed, stored, ran, answerAt, turnStart, turnEnd };
   }
 
+  function endedWork(turnId: string): AgentWork {
+    const { answers, ends } = sources();
+    const { startedAt, endedAt, end } = deps.lines()?.[turnId] ?? {};
+    const state = end ?? ends.get(turnId) ?? (answers.has(turnId) ? "done" : "ended");
+    const timed = startedAt !== undefined && endedAt !== undefined;
+    return {
+      state,
+      kind: state === "failed" || state === "stopped" ? "failed" : "done",
+      steps: countToolSteps(stepsOf(turnId)),
+      ms: timed ? endedAt - startedAt : (factsOf(turnId)?.durationMs ?? 0),
+    };
+  }
+
+  function factsOf(turnId: string | undefined): AgentStepsFacts | undefined {
+    const turn = turnId === undefined ? undefined : turnBounds(turnId);
+    if (!turn) return undefined;
+    const failedSteps = turn.stored?.steps.filter((step) => step.failed === true).length ?? 0;
+    const failedSubagents = turn.ran.filter(({ subagent }) => subagent.status === "failed").length;
+    return { durationMs: turn.turnEnd - turn.turnStart, failed: failedSteps + failedSubagents };
+  }
+
   const turnOfAnswer = createMemo(() => {
     const active = deps.activeTurnId();
     const { answers, silent, thinking } = sources();
@@ -370,9 +413,12 @@ export function createTurnSteps(deps: {
       const turnId = deps.activeTurnId();
       return turnId && sources().answers.has(turnId) ? NO_STEPS : stepsOf(turnId);
     }),
-    work(turnId: string | null | undefined, moment: TurnMoment): AgentWork {
-      const startedAt = turnId ? (deps.lines()?.[turnId]?.startedAt ?? turnBounds(turnId)?.turnStart) : undefined;
-      return turnWork(stepsOf(turnId), startedAt, moment);
+    work(turnId: string, moment: TurnMoment | undefined): AgentWork {
+      if (!moment) return endedWork(turnId);
+      return turnWork(stepsOf(turnId), deps.lines()?.[turnId]?.startedAt ?? turnBounds(turnId)?.turnStart, moment);
+    },
+    workKinds(turnId: string, ended: boolean): ActivityIconKind[] {
+      return endedKinds(stepsOf(turnId), ended);
     },
     workingSteps(turnIds: readonly string[]): AgentStep[] {
       const { answers } = sources();
@@ -385,15 +431,12 @@ export function createTurnSteps(deps: {
       return steps.length > 0 ? steps : undefined;
     },
     factsAbove(messageId: string | undefined): AgentStepsFacts | undefined {
-      const turnId = messageId === undefined ? undefined : turnOfAnswer().get(messageId);
-      const turn = turnId === undefined ? undefined : turnBounds(turnId);
-      if (!turn) return undefined;
-      const failedSteps = turn.stored?.steps.filter((step) => step.failed === true).length ?? 0;
-      const failedSubagents = turn.ran.filter(({ subagent }) => subagent.status === "failed").length;
-      return { durationMs: turn.turnEnd - turn.turnStart, failed: failedSteps + failedSubagents };
+      return factsOf(messageId === undefined ? undefined : turnOfAnswer().get(messageId));
     },
-    traceAbove(messageId: string | undefined, labels: TraceLabels): TraceSpan[] {
-      const turnId = messageId === undefined ? undefined : turnOfAnswer().get(messageId);
+    turnAbove(messageId: string | undefined): string | undefined {
+      return messageId === undefined ? undefined : turnOfAnswer().get(messageId);
+    },
+    traceOf(turnId: string | undefined, labels: TraceLabels): TraceSpan[] {
       const turn = turnId === undefined ? undefined : turnBounds(turnId);
       if (!turnId || !turn) return [];
       const { sent, replies } = sources();

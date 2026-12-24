@@ -23,6 +23,8 @@ export function answerStartOffset(element: HTMLDivElement, messageId: string): n
   const marker = element.querySelector<HTMLElement>(`[data-chat-search-message="${CSS.escape(messageId)}"]`);
   const row = marker?.closest<HTMLElement>(".virtual-chat-row") ?? marker;
   if (!row) return undefined;
-  const top = row.getBoundingClientRect().top - element.getBoundingClientRect().top + element.scrollTop;
+  const above = row.previousElementSibling;
+  const start = above?.querySelector(".work-line") ? above : row;
+  const top = start.getBoundingClientRect().top - element.getBoundingClientRect().top + element.scrollTop;
   return Math.max(0, top - ANSWER_START_GAP_PX);
 }

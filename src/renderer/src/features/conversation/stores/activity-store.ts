@@ -37,7 +37,6 @@ interface ActivityStoreDeps {
 
 export function createActivityStore(deps: ActivityStoreDeps) {
   const [renderedAgentActivity, setRenderedAgentActivity] = createSignal<RenderedAgentActivity | null>(null);
-  const [agentActivitySpaceReserved, setAgentActivitySpaceReserved] = createSignal(false);
   const streamingAgentMessage = createMemo(() => {
     for (let index = deps.props.messages.length - 1; index >= 0; index -= 1) {
       const message = deps.props.messages[index];
@@ -137,7 +136,6 @@ export function createActivityStore(deps: ActivityStoreDeps) {
       clearAgentActivityExitTimer();
       const opened = chat !== openChat;
       openChat = chat;
-      if (opened) setAgentActivitySpaceReserved(Boolean(activityId));
       if (activityId) {
         const current = untrack(renderedAgentActivity);
         const nextActivity = {
@@ -147,17 +145,14 @@ export function createActivityStore(deps: ActivityStoreDeps) {
           phase: "active" as const,
         };
         if (current?.agent?.id === agent?.id || opened || waitsForUser) {
-          setAgentActivitySpaceReserved(true);
           setRenderedAgentActivity(nextActivity);
           return;
         }
         const showDelay = agentActivityShowDelay();
         agentActivityShowTimer = window.setTimeout(() => {
           agentActivityShowTimer = undefined;
-          if (untrack(activeActivityId) === activityId) {
-            setAgentActivitySpaceReserved(true);
+          if (untrack(activeActivityId) === activityId)
             setRenderedAgentActivity({ ...nextActivity, detail: untrack(activeActivityDetail) });
-          }
         }, showDelay);
         return;
       }
@@ -272,8 +267,6 @@ export function createActivityStore(deps: ActivityStoreDeps) {
   return {
     renderedAgentActivity,
     setRenderedAgentActivity,
-    agentActivitySpaceReserved,
-    setAgentActivitySpaceReserved,
     streamingAgentMessage,
     activeActivityId,
     activeActivityDetail,
