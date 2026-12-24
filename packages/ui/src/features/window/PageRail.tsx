@@ -32,8 +32,10 @@ import { Dynamic, type JSX } from "@solidjs/web";
 import { createMemo, createSignal, For, onCleanup, onSettled, Show, untrack } from "solid-js";
 import { CreditIcon } from "../credits/CreditIcon";
 import { CreditsRailChip } from "../credits/CreditsRailChip";
+import { type AccountMenu, AccountRow } from "./AccountRow";
 import { RailName } from "./RailName";
 import { RailPlace, useRailPlace } from "./rail-place";
+import { UsageSummary } from "./UsageSummary";
 
 interface RailMenuItem {
   label: string;
@@ -565,6 +567,7 @@ export interface PageRailProps {
   onSettings: (button: HTMLElement) => void;
   settingsNotice?: string | undefined;
   help: JSX.Element;
+  accountMenu?: AccountMenu | undefined;
   server?: JSX.Element;
   logo?: { variant: AppLogoVariant; href?: string | undefined } | undefined;
   children?: ((parts: PageRailParts) => JSX.Element) | undefined;
@@ -798,7 +801,7 @@ export function PageRail(props: PageRailProps) {
         open: onSchedule,
       });
     }
-    list.push({ id: "usage", label: t("app.rail.usage"), icon: ChartArea, open: props.onUsage });
+    if (!ownPlaces) list.push({ id: "usage", label: t("app.rail.usage"), icon: ChartArea, open: props.onUsage });
     const onLibrary = props.onLibrary;
     if (onLibrary) {
       list.push({ id: "library", label: t("app.rail.library"), icon: GalleryVerticalEnd, open: onLibrary });
@@ -847,6 +850,10 @@ export function PageRail(props: PageRailProps) {
       </For>
       <RailMoreMenu pages={pages()} current={props.current} pinned={props.pinned} onPinChange={props.onPinChange} />
     </>
+  );
+  const shownCredits = () => (shown("credits") ? props.onCredits : undefined);
+  const usageSummary = () => (
+    <UsageSummary {...props} onCredits={shownCredits()} creditsCurrent={props.current === "credits"} />
   );
   const usageButtons = () => (
     <>
@@ -946,15 +953,29 @@ export function PageRail(props: PageRailProps) {
         </RailPlace>
       ),
       foot: () => (
-        <RailPlace value="foot">
-          <ContextMenu.Root modal={false}>
-            <ContextMenu.Trigger class="window-rail-group window-rail-foot" disabled={!props.onHiddenChange}>
-              <div class="window-rail-foot-usage">{usageButtons()}</div>
-              {helpAndSettings()}
-            </ContextMenu.Trigger>
-            {itemsMenu()}
-          </ContextMenu.Root>
-        </RailPlace>
+        <ContextMenu.Root modal={false}>
+          <ContextMenu.Trigger class="window-rail-foot account-foot" disabled={!props.onHiddenChange}>
+            <Show when={props.accountMenu}>
+              {(menu) => (
+                <AccountRow
+                  menu={menu()}
+                  helpShown={shown("help")}
+                  current={props.current}
+                  usageRows={props.usageRows}
+                  mediaCredits={props.mediaCredits}
+                  onUsage={props.onUsage}
+                  onSettings={props.onSettings}
+                  settingsNotice={props.settingsNotice}
+                  onCredits={shownCredits()}
+                  creditBalance={props.creditBalance}
+                >
+                  {usageSummary()}
+                </AccountRow>
+              )}
+            </Show>
+          </ContextMenu.Trigger>
+          {itemsMenu()}
+        </ContextMenu.Root>
       ),
       notice: () => props.settingsNotice,
     });

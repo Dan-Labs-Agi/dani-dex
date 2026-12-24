@@ -1,11 +1,11 @@
 import type { CreditMediaModel } from "@dani-dex/contracts/credit-media";
-import { BookOpen, Bug, CircleQuestionMark, DropdownMenu, Gift, Megaphone, MotionTooltip } from "@dani-dex/ui";
-import { createSignal, For, Show } from "solid-js";
+import { CircleQuestionMark, DropdownMenu, MotionTooltip } from "@dani-dex/ui";
+import { createSignal } from "solid-js";
 import { useText } from "../../text";
-import { CreditIcon } from "../credits/CreditIcon";
 import { CreditsExplainerDialog } from "../credits/CreditsExplainerDialog";
 import { RailName } from "../window/RailName";
 import { useRailPlace } from "../window/rail-place";
+import { HelpMenuEntries, SendFeedbackEntry } from "./HelpMenuEntries";
 
 export interface HelpMenuNews {
   headline: string;
@@ -26,13 +26,8 @@ export interface HelpMenuProps {
   creditModels?: readonly CreditMediaModel[] | undefined;
 }
 
-function releaseDate(value: string): Date {
-  const [year = 0, month = 1, day = 1] = value.split("-").map(Number);
-  return new Date(year, month - 1, day);
-}
-
 export function HelpMenu(props: HelpMenuProps) {
-  const { t, format } = useText();
+  const { t } = useText();
   const place = useRailPlace();
   const [open, setOpen] = createSignal(false);
   const [explaining, setExplaining] = createSignal(false);
@@ -58,44 +53,8 @@ export function HelpMenu(props: HelpMenuProps) {
         </MotionTooltip>
         <DropdownMenu.Portal>
           <DropdownMenu.Content class="agent-context-menu help-menu" aria-label={t("app.help.label")}>
-            <Show when={props.news.length > 0}>
-              <div class="ui-menu-label" aria-hidden="true">
-                {t("app.help.whatsNew")}
-              </div>
-              <For each={props.news}>
-                {(item) => (
-                  <DropdownMenu.Item class="help-menu-news" onSelect={() => props.onOpenWhatsNew()}>
-                    <span class="help-menu-news-headline" title={item.headline}>
-                      {item.headline}
-                    </span>
-                    <span class="ui-menu-trailing">
-                      {format.date(releaseDate(item.date), { month: "short", day: "numeric" })}
-                    </span>
-                  </DropdownMenu.Item>
-                )}
-              </For>
-            </Show>
-            <DropdownMenu.Item onSelect={() => props.onOpenChangelog()}>
-              <Gift class="agent-context-icon size-4" aria-hidden="true" />
-              <span>{t("app.help.changelog")}</span>
-            </DropdownMenu.Item>
-            <DropdownMenu.Separator />
-            <DropdownMenu.Item onSelect={() => props.onOpenGuides()}>
-              <BookOpen class="agent-context-icon size-4" aria-hidden="true" />
-              <span>{t("app.help.guides")}</span>
-            </DropdownMenu.Item>
-            <DropdownMenu.Item onSelect={explain}>
-              <CreditIcon class="agent-context-icon size-4" />
-              <span>{t("billing.credits.explainer.title")}</span>
-            </DropdownMenu.Item>
-            <DropdownMenu.Item onSelect={() => props.onReportProblem()}>
-              <Bug class="agent-context-icon size-4" aria-hidden="true" />
-              <span>{t("app.help.reportProblem")}</span>
-            </DropdownMenu.Item>
-            <DropdownMenu.Item onSelect={() => props.onSendFeedback()}>
-              <Megaphone class="agent-context-icon size-4" aria-hidden="true" />
-              <span>{t("account.menu.sendFeedback")}</span>
-            </DropdownMenu.Item>
+            <HelpMenuEntries help={props} onExplainCredits={explain} />
+            <SendFeedbackEntry help={props} />
           </DropdownMenu.Content>
         </DropdownMenu.Portal>
       </DropdownMenu.Root>

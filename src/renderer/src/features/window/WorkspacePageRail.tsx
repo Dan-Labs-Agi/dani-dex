@@ -4,13 +4,17 @@ import { CRM_CAPABILITY } from "@dani-dex/contracts/team-protocol/crm-v1";
 import { creditsRailWallet } from "@dani-dex/ui/features/credits/credits-store";
 import { RailMoveCreditsDialog } from "@dani-dex/ui/features/credits/MoveCreditsDialog";
 import { ServerMenu } from "@dani-dex/ui/features/servers/ServerMenu";
+import { fixedShortcutChords, shortcutText } from "@dani-dex/ui/features/settings/keyboard-shortcuts";
+import { HelpMenu } from "@dani-dex/ui/features/updates/HelpMenu";
 import { PageRail, type PageRailPage, type PageRailProps } from "@dani-dex/ui/features/window/PageRail";
 import { useText } from "@dani-dex/ui/text";
 import { createSignal, Show } from "solid-js";
 import { appPort } from "../../app-port";
+import { shortcutEnvironment } from "../../keyboard-shortcut-preference";
 import { useLayout } from "../../layout";
 import { WorkflowsPage } from "../../lazy-views";
 import { usePlatform } from "../../platform";
+import { useAuth } from "../account/account-context";
 import { useCreditModels } from "../credits/credits-context";
 import { useCustomAgents } from "../custom-agents/custom-agents-context";
 import { serverHasStorage } from "../files/storage-usage";
@@ -31,7 +35,7 @@ import { usePlanLimitRows } from "../usage/plan-limit-rows";
 import { useUsage } from "../usage/usage-context";
 import { createWorkflowMediaCredits } from "../workflows/workflow-media-credits";
 import { desktopMediaCredits } from "../workflows/workflows-port";
-import { RailHelpMenu } from "./RailHelpMenu";
+import { createRailHelp } from "./RailHelpMenu";
 import { useWindowPage } from "./window-page-context";
 
 export function WorkspacePageRail(props: { hidden?: boolean; children?: PageRailProps["children"] }) {
@@ -48,6 +52,30 @@ export function WorkspacePageRail(props: { hidden?: boolean; children?: PageRail
   const platform = usePlatform();
   const serverActions = useServerActions();
   const { openServerSettings, serverSettingsTarget, serverSettingsShownSection } = useServerSettings();
+  const auth = useAuth();
+  const help = createRailHelp({
+    get version() {
+      return whatsNew.state.version;
+    },
+    onOpenWhatsNew: whatsNew.reopen,
+    onOpenLink: (destination) => void appPort().openExternal(destination),
+    onOpenUrl: appPort().openUrl,
+  });
+  const settingsKeys = () => {
+    const environment = shortcutEnvironment();
+    const [keys] = fixedShortcutChords("openSettings", environment);
+    return keys && shortcutText(keys, environment.platform, text.t);
+  };
+  const accountMenu = () => {
+    const account = auth.visibleSignedInAccount();
+    if (!account) return undefined;
+    return {
+      account,
+      help,
+      settingsKeys: settingsKeys(),
+      onSignOut: platform.landingPreview ? undefined : auth.logoutCentralAccount,
+    };
+  };
   const logo = () => {
     const info = platform.appInfo();
     return info && info.platform !== "darwin" ? { variant: info.variant } : undefined;
@@ -176,14 +204,8 @@ export function WorkspacePageRail(props: { hidden?: boolean; children?: PageRail
             />
           </Show>
         }
-        help={
-          <RailHelpMenu
-            version={whatsNew.state.version}
-            onOpenWhatsNew={whatsNew.reopen}
-            onOpenLink={(destination) => void appPort().openExternal(destination)}
-            onOpenUrl={appPort().openUrl}
-          />
-        }
+        help={<HelpMenu {...help} />}
+        accountMenu={accountMenu()}
       >
         {props.children}
       </PageRail>

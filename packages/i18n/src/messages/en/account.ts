@@ -1,6 +1,9 @@
 import { defineMessages } from "../../message";
 
 export const messages = defineMessages("account", {
+  "account.menu.label": "Account menu for {name}",
+  "account.menu.labelNotice": "Account menu for {name}. {notice}",
+  "account.menu.usageResets": "{percent} · resets {time}",
   "account.menu.billing": "Billing",
   "account.menu.sendFeedback": "Send feedback",
   "account.menu.signOut": "Sign out",
