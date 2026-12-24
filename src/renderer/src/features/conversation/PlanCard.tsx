@@ -24,7 +24,8 @@ export function PlanCard(own: {
   facts: ReturnType<ReturnType<typeof createPlanFacts>>;
   turnSteps: ReturnType<typeof createTurnSteps>;
 }) {
-  const { activityClock, agentReady, channel, props, sendCardMessage } = useConversationViewScope();
+  const { activityClock, agentReady, agentStarting, channel, props, providerUpdateRequired, sendCardMessage } =
+    useConversationViewScope();
   const { t } = useText();
   const workWords = useWorkWords();
   const turnId = untrack(() => own.message.turnId ?? "");
@@ -57,10 +58,7 @@ export function PlanCard(own: {
     if (running()) return line.work().state === "waiting" ? "waiting" : "running";
     return stopped() ? "stopped" : "ended";
   };
-  const totalMs = () =>
-    channel && running()
-      ? own.turnSteps.work(turnId, { waiting: false, writing: false, now: now() }).ms
-      : line.work().ms;
+  const canSend = () => (agentReady() || agentStarting()) && !providerUpdateRequired();
   const continueFrom = (step: number) => {
     const text = own.plan.steps[step - 1]?.text;
     if (text && !sent()) setSent(sendCardMessage(t("chat.plan.continueMessage", { step, text })));
@@ -71,9 +69,9 @@ export function PlanCard(own: {
       title={planTitle(own.plan, stopped())}
       defaultOpen={untrack(running)}
       run={run()}
-      ms={totalMs()}
+      ms={channel && running() ? undefined : line.work().ms}
       onContinue={channel || props.activeTurnId ? undefined : continueFrom}
-      continueDisabled={sent() || !agentReady()}
+      continueDisabled={sent() || !canSend()}
     />
   );
 }
