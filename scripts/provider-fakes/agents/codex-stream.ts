@@ -12,6 +12,7 @@ interface Step {
   phase?: string;
   tool?: string;
   plan?: string;
+  steer?: "read" | "unread";
 }
 
 type JsonValue = string | number | boolean | null | undefined | JsonValue[] | JsonObject;
@@ -22,7 +23,7 @@ interface JsonObject {
 interface CodexRequest {
   id?: number | string;
   method?: string;
-  params?: { threadId?: string; turnId?: string };
+  params?: { threadId?: string; turnId?: string; expectedTurnId?: string; input?: JsonValue };
 }
 
 const PIECE_MS = 12;
@@ -39,12 +40,15 @@ const config = {
 };
 const write = (message: JsonObject) => process.stdout.write(`${JSON.stringify(message)}\n`);
 const pause = (ms: number) => new Promise((done) => setTimeout(done, ms));
+const steers = new Map<string | undefined, ReturnType<typeof Promise.withResolvers<JsonValue>>>();
 let threads = 0;
 let turns = 0;
 
 async function runTurn(threadId: string | undefined, turnId: string): Promise<void> {
   const steps: Step[] = JSON.parse(readFileSync(process.env.FAKE_STEPS_FILE ?? "", "utf8"));
   const notify = (method: string, params: JsonObject) => write({ method, params: { threadId, turnId, ...params } });
+  const steer = Promise.withResolvers<JsonValue>();
+  steers.set(turnId, steer);
   for (const [index, step] of steps.entries()) {
     const id = `msg_${turns.toString(16)}${index.toString(16).padStart(4, "0")}`;
     if (step.say) {
@@ -55,6 +59,13 @@ async function runTurn(threadId: string | undefined, turnId: string): Promise<vo
         await pause(PIECE_MS);
       }
       notify("item/completed", { item: { ...item, text: step.say, phase: step.phase } });
+    }
+    if (step.steer) {
+      const item = { type: "userMessage", id: `steer-${id}`, content: await steer.promise };
+      if (step.steer === "read") {
+        notify("item/started", { item });
+        notify("item/completed", { item });
+      }
     }
     if (step.plan) notify("turn/plan/updated", { plan: [{ step: step.plan, status: "completed" }] });
     if (step.tool) {
@@ -109,6 +120,7 @@ function result(request: CodexRequest): JsonObject {
 createInterface({ input: process.stdin }).on("line", (line) => {
   const request: CodexRequest = JSON.parse(line);
   if (request.id === undefined || !request.method) return;
+  if (request.method === "turn/steer") steers.get(request.params?.expectedTurnId)?.resolve(request.params?.input);
   if (request.method !== "turn/start") return void write({ id: request.id, result: result(request) });
   turns += 1;
   const threadId = request.params?.threadId;
