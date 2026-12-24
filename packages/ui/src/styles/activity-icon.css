@@ -33,7 +33,7 @@
   animation: activity-icon-leave var(--dani-duration-normal) var(--dani-ease-out) forwards;
 }
 
-.activity-icon-face svg {
+.activity-icon .activity-icon-face svg {
   display: block;
   width: var(--activity-icon-size);
   height: var(--activity-icon-size);

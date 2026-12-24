@@ -1,6 +1,6 @@
 import type { AppTextKey } from "@dani-dex/i18n";
 import { Clock3, Hourglass, Split, X } from "@dani-dex/ui";
-import { TypingDots } from "@dani-dex/ui/components/TypingDots";
+import { ActivityIcon } from "@dani-dex/ui/activity-icon";
 import { SidebarWaitIcon } from "@dani-dex/ui/features/sidebar/SidebarAgentIndicator";
 import type { SidebarWaitReason } from "@dani-dex/ui/features/sidebar/sidebar-types";
 import { type TextValue, useText } from "@dani-dex/ui/text";
@@ -46,12 +46,12 @@ function waitReason(status: ThreadMark): SidebarWaitReason | undefined {
   return status.kind === "waiting" ? status.reason : undefined;
 }
 
-function StatusBadge(props: { status: ThreadMark }) {
+function StatusBadge(props: { status: ThreadMark; ended?: boolean }) {
   return (
     <span class="agent-threads-tab-mark" data-kind={props.status.kind}>
       <Show when={props.status.kind === "working"}>
-        <span class="agent-threads-state agent-threads-state-working">
-          <TypingDots class="agent-row-thinking-dots" />
+        <span class="agent-threads-state">
+          <ActivityIcon kind="think" state={props.ended ? "rest" : "run"} />
         </span>
       </Show>
       <Show when={waitReason(props.status)}>
@@ -92,7 +92,7 @@ function StatusIcon(props: { status: ThreadMark }) {
   const open = () => (props.status.kind === "idle" ? undefined : "");
   return (
     <span class="agent-threads-tab-mark-slot" data-open={open()} aria-hidden="true">
-      <StatusBadge status={shown()} />
+      <StatusBadge status={shown()} ended={props.status.kind === "idle"} />
     </span>
   );
 }

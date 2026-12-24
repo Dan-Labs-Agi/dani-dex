@@ -55,19 +55,6 @@
   }
 }
 
-@keyframes agent-activity-dot {
-  0%,
-  60%,
-  100% {
-    opacity: 0.34;
-    transform: translateY(0);
-  }
-  30% {
-    opacity: 1;
-    transform: translateY(-2px);
-  }
-}
-
 @keyframes agent-picker-in {
   from {
     opacity: 0;
@@ -112,7 +99,6 @@
   .agent-activity-entry,
   .agent-activity-content,
   .agent-activity-avatar,
-  .agent-row-thinking-dots i,
   .agent-row-agent-status-responded,
   .agent-row-agent-status-unread,
   .mention-picker,

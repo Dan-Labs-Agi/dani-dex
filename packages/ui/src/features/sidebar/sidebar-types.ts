@@ -10,6 +10,7 @@ import type {
 } from "@dani-dex/contracts/ipc";
 import type { AppTextKey } from "@dani-dex/i18n";
 import type { JSX } from "@solidjs/web";
+import type { ActivityIconKind } from "../../activity-icon";
 import type { AvatarMood } from "../../bloub-avatar";
 import type { AgentProfile } from "../../data";
 import type { ThreadItem } from "../conversation/threads/thread-types";
@@ -153,7 +154,7 @@ export type SidebarWaitReason = "question" | "approval" | "takeover";
 
 export type SidebarAgentState =
   | { kind: "waiting"; reason: SidebarWaitReason; detail: string | null }
-  | { kind: "working" }
+  | { kind: "working"; activity?: ActivityIconKind | undefined }
   | { kind: "responded" }
   | { kind: "unread"; count: number }
   | { kind: "routine"; phase: SidebarRoutinePhase; count: number }

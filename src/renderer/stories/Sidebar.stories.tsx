@@ -24,7 +24,7 @@ import { requireFixture, STORY_AGENTS, STORY_DIRECT_THREADS, STORY_PRESENCE, STO
 import { SettledArgs } from "./settled-args";
 
 const agentStates: Record<string, SidebarAgentState> = {
-  chief: { kind: "working" },
+  chief: { kind: "working", activity: "read" },
   research: { kind: "unread", count: 3 },
   sales: { kind: "routine", phase: "running", count: 1 },
 };

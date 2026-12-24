@@ -194,6 +194,19 @@ export function turnWork(
   return writing ? { state: "writing", kind: "edit", ...counted } : { state: "working", kind: "think", ...counted };
 }
 
+export function workKinds(
+  activeTurns: Record<string, string | null>,
+  lines: TurnStepLines,
+): Record<string, ActivityIconKind> {
+  const kinds: Record<string, ActivityIconKind> = {};
+  for (const [agentId, turnId] of Object.entries(activeTurns)) {
+    const line = turnId ? lines[turnId]?.lines.at(-1) : undefined;
+    if (line)
+      kinds[agentId] = turnWork([lineStep(line)], undefined, { waiting: false, writing: false, now: line.at }).kind;
+  }
+  return kinds;
+}
+
 export function isTurnAnswer(message: AgentMessage): boolean {
   return message.author === "agent" && message.kind === "text" && !silentAgentAnswer(message);
 }

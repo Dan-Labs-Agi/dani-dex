@@ -1,3 +1,4 @@
+import type { ActivityIconKind } from "@dani-dex/ui/activity-icon";
 import { computeAgentAvatarMoods } from "@dani-dex/ui/features/agents/agent-avatar-mood";
 import { computeSidebarAgentStates } from "@dani-dex/ui/features/sidebar/sidebar-agent-states";
 import type { SidebarAgentState } from "@dani-dex/ui/features/sidebar/sidebar-types";
@@ -5,14 +6,24 @@ import { createMemo } from "solid-js";
 import { useTurns } from "../../turns";
 import { useAgentTasks } from "../agent-tasks/agent-tasks-context";
 import { useConversation } from "../conversation/conversation-context";
+import { workKinds } from "../conversation/turn-steps";
 import { attentionByAgent, keepEqualRecord } from "./agent-runtime-snapshot";
 import { agentThreadAttention } from "./agent-thread-attention";
 import { useAgents } from "./agents-context";
 
 export function createAgentActivity() {
   const { agentList } = useAgents();
-  const { activeTurns, subagentTurns, queues, failedTurns, usageLimits, pendingPrompts, pendingApprovals, approvals } =
-    useTurns();
+  const {
+    activeTurns,
+    subagentTurns,
+    turnStepLines,
+    queues,
+    failedTurns,
+    usageLimits,
+    pendingPrompts,
+    pendingApprovals,
+    approvals,
+  } = useTurns();
   const { unreadReplies, recentReplies } = useConversation();
   const agentTasks = useAgentTasks();
 
@@ -28,12 +39,17 @@ export function createAgentActivity() {
     return keepPrevious(previous, turns);
   });
 
+  const activities = createMemo((previous?: Record<string, ActivityIconKind>) =>
+    keepPrevious(previous, workKinds(workingTurns(), turnStepLines())),
+  );
+
   const agentStates = createMemo((previous?: Record<string, SidebarAgentState>) =>
     keepPrevious(
       previous,
       computeSidebarAgentStates({
         agentIds: agentList().map((agent) => agent.id),
         activeTurns: workingTurns(),
+        activities: activities(),
         queues: queues(),
         unreadReplies: unreadReplies(),
         unreadThreadReplies: agentTasks.unreadTotals(),
