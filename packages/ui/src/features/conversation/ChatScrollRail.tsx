@@ -298,14 +298,16 @@ export function ChatScrollRail(props: ChatScrollRailProps) {
         schedule(false);
       };
       const onPointerMove = (event: PointerEvent) => {
-        if (event.pointerType === "touch" || !nav) return;
+        if (!nav) return;
         nearBox ??= nav.getBoundingClientRect();
         const box = nearBox;
         const dx = Math.max(box.left - event.clientX, 0, event.clientX - box.right);
         const dy = Math.max(box.top - event.clientY, 0, event.clientY - box.bottom);
         setNear(dx <= NEAR_PX && dy <= NEAR_PX);
       };
-      const onPointerLeave = () => setNear(false);
+      const onPointerLeave = (event: PointerEvent) => {
+        if (event.pointerType !== "touch") setNear(false);
+      };
       const onKey = (event: KeyboardEvent) => {
         if (SCROLL_KEYS.has(event.key) && !editable(event.target)) onInput();
       };
