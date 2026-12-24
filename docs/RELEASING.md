@@ -1016,8 +1016,11 @@ mkdir -p ~/upgrade-test
 TMPDIR=~/upgrade-test bun scripts/e2e/releases/release-upgrade-e2e.ts macos --new=<path>/dani-dex-<version>-arm64.zip
 ```
 
-The test uses its own profile and home folder in the work folder, and removes them at the end. The
-Windows test installs dani-dex for the user, so it runs only on a GitHub Actions runner.
+The test uses its own profile and home folder in the work folder, and removes them at the end. macOS
+itself still writes for the real user: the preferences file and the saved window state of dani-dex,
+and the application that opens `dani-dex://` links. Start the installed dani-dex once after the test
+to correct the links. The Windows test installs dani-dex for the user, so it runs only on a GitHub
+Actions runner.
 
 `Release upgrade history` (`.github/workflows/release-upgrade-history.yml`) runs the same script each
 week and on demand, outside the release time. It installs the newest public release over the oldest
