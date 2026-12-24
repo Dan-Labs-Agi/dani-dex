@@ -11,7 +11,9 @@ interface Step {
   startPhase?: string;
   phase?: string;
   tool?: string;
-  plan?: string;
+  plan?: string | { step: string; status: string }[];
+  waitMs?: number;
+  end?: "interrupted" | "failed";
   steer?: "read" | "unread";
 }
 
@@ -67,7 +69,11 @@ async function runTurn(threadId: string | undefined, turnId: string): Promise<vo
         notify("item/completed", { item });
       }
     }
-    if (step.plan) notify("turn/plan/updated", { plan: [{ step: step.plan, status: "completed" }] });
+    if (step.plan) {
+      const plan = typeof step.plan === "string" ? [{ step: step.plan, status: "completed" }] : step.plan;
+      notify("turn/plan/updated", { plan });
+    }
+    if (step.waitMs) await pause(step.waitMs);
     if (step.tool) {
       const item = { type: "commandExecution", id: `command-${id}`, command: step.tool, cwd: "/tmp" };
       notify("item/started", { item: { ...item, status: "inProgress" } });
@@ -75,7 +81,8 @@ async function runTurn(threadId: string | undefined, turnId: string): Promise<vo
       notify("item/completed", { item: { ...item, status: "completed", exitCode: 0 } });
     }
   }
-  write({ method: "turn/completed", params: { threadId, turn: { id: turnId, status: "completed" } } });
+  const status = steps.findLast((step) => step.end)?.end ?? "completed";
+  write({ method: "turn/completed", params: { threadId, turn: { id: turnId, status } } });
 }
 
 function result(request: CodexRequest): JsonObject {
