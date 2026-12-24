@@ -539,17 +539,32 @@ const storyThreads: Record<string, ThreadItem[]> = {
 
 function storyAgentThreads(): SidebarAgentThreads {
   return {
+    generation: 0,
     threads: (agentId) => storyThreads[agentId] ?? [],
     openId: (agentId) => (agentId === "chief" ? "chief-board" : undefined),
+    hasDraft: (agentId) => agentId === "research",
     load: fn(),
     onOpen: fn(),
     onNew: fn(),
+    onRename: fn(),
+    onOpenBeside: fn(),
+    onArchive: fn(),
+    onDelete: fn(),
   };
 }
 
 export const AgentThreads: Story = {
-  args: { agentThreads: storyAgentThreads(), pinnedItems: pinnedOne },
+  args: { agentThreads: storyAgentThreads(), pinnedItems: [] },
   decorators: [(Story) => <div style={{ width: "280px", height: "100vh" }}>{Story()}</div>],
+};
+
+export const AgentThreadsPinned: Story = {
+  args: { ...AgentThreads.args, pinnedItems: pinnedOne },
+  decorators: [(Story) => <div style={{ width: "280px", height: "100vh" }}>{Story()}</div>],
+};
+
+export const AgentThreadsCompact: Story = {
+  args: { ...AgentThreads.args, compact: true },
 };
 
 export const AgentLongLabels: Story = {

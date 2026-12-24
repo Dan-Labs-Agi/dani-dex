@@ -38,6 +38,7 @@ export function createAgentThreadTabs(options: AgentThreadTabsOptions) {
   const [hidden, setHidden] = createSignal<ReadonlySet<string>>(new Set());
   const seen = new Set<string>();
   const [messageFocus, setMessageFocus] = createSignal<ThreadMessageFocus | null>(null);
+  const [besideRequest, setBesideRequest] = createSignal<{ agentId: string; id: string } | null>(null);
   const sessionStart = new Date().toISOString();
 
   const storedTabs = (agentId: string): AgentThreadTabs => tabsByServer()[serverId()]?.[agentId] ?? NO_TABS;
@@ -156,6 +157,11 @@ export function createAgentThreadTabs(options: AgentThreadTabsOptions) {
       active: active === id || active === MAIN_THREAD_ID ? null : active,
       side: [...keptSideIds(agentId).filter((entry) => entry !== id), id],
     });
+  }
+
+  function openBeside(agentId: string, id: string): void {
+    toSide(agentId, id);
+    setBesideRequest({ agentId, id });
   }
 
   function toChat(agentId: string, id: string): void {
@@ -454,6 +460,9 @@ export function createAgentThreadTabs(options: AgentThreadTabsOptions) {
     closeToTheRight,
     move,
     toSide,
+    openBeside,
+    besideRequest,
+    endBesideRequest: () => setBesideRequest(null),
     toChat,
     closeSide,
     moveSide,

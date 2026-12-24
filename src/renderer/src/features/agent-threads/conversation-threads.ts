@@ -70,6 +70,7 @@ export function conversationThreads(input: ConversationThreadsInput): Conversati
     return newer ? { loading: newer.loading, onLoad: () => void tasks.loadLatest(agentId, taskId) } : undefined;
   };
   const focus = tabs.messageFocus();
+  const beside = tabs.besideRequest();
   const sideThread = (id: string): SideThread | undefined => {
     const task = list.find((entry) => entry.id === id);
     if (!task) return undefined;
@@ -136,6 +137,8 @@ export function conversationThreads(input: ConversationThreadsInput): Conversati
     side: {
       tabs: threadLists({ ...listInput, open: tabs.sideIds(agentId), draft: false }).tabs,
       thread: sideThread,
+      requested: beside?.agentId === agentId ? beside.id : undefined,
+      onRequested: tabs.endBesideRequest,
       onToSide: (id) => tabs.toSide(agentId, id),
       onToChat: (id) => tabs.toChat(agentId, id),
       onClose: (id) => tabs.closeSide(agentId, id),

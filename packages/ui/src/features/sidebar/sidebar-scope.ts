@@ -17,14 +17,6 @@ export function createSidebarScope(props: SidebarProps) {
   const { announce, announceError, reorderAnnouncement } = createSidebarAnnouncementStore();
   let dragActive = () => false;
   const [pointerInList, setPointerInList] = createSignal(false);
-  const [threadsOpenIds, setThreadsOpenIds] = createSignal<ReadonlySet<string>>(new Set());
-  const agentThreadsOpen = (agentId: string) => threadsOpenIds().has(agentId);
-  const toggleAgentThreads = (agentId: string) =>
-    setThreadsOpenIds((current) => {
-      const next = new Set(current);
-      if (!next.delete(agentId)) next.add(agentId);
-      return next;
-    });
   const {
     assignedSectionId,
     chatIsUnread,
@@ -206,7 +198,6 @@ export function createSidebarScope(props: SidebarProps) {
   };
 
   return {
-    agentThreadsOpen,
     assignChatSection,
     cancelSectionEditor,
     closeDelete,
@@ -279,7 +270,6 @@ export function createSidebarScope(props: SidebarProps) {
     startRenameSection,
     startSectionDragging,
     stopSidebarDragging,
-    toggleAgentThreads,
     unreadChats,
     updateSectionEditorName,
     updateSidebarNativeDrag,

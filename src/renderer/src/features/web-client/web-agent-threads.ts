@@ -52,6 +52,8 @@ import { onCleanup, untrack } from "solid-js";
 import type { AgentTasksPort } from "../agent-tasks/agent-tasks-port";
 import { createAgentTasks, isAgentTaskEvent } from "../agent-tasks/agent-tasks-state";
 import { createAgentThreadTabs } from "../agent-threads/agent-thread-tabs";
+import type { ThreadWaits } from "../agent-threads/conversation-threads";
+import { createSideThreadWaits } from "../agent-threads/sidebar-agent-threads";
 import type { WebWorkspace } from "./web-client-context";
 
 export function withoutPreviewUrls(snapshot: ConversationSnapshot): ConversationSnapshot {
@@ -152,6 +154,7 @@ export function createWebAgentThreads(options: {
     activeAgentId: () => workspace.state.selectedId ?? undefined,
     queuedMessageMovable: () => workspace.state.capabilities.includes(AGENT_QUEUE_TASK_CAPABILITY),
     available: () => workspace.state.capabilities.includes(AGENT_TASKS_CAPABILITY),
+    connected: () => workspace.state.status === "online",
     editable: () => workspace.state.capabilities.includes(AGENT_THREADS_CAPABILITY),
     readable: () => workspace.state.capabilities.includes(AGENT_THREAD_READS_CAPABILITY),
     branchable,
@@ -177,5 +180,10 @@ export function createWebAgentThreads(options: {
       else if (isAgentTaskEvent(event)) tasks.applyEvent(event);
     }),
   );
-  return { tasks, tabs };
+  const waits = (): ThreadWaits => ({
+    approvals: workspace.state.approvals,
+    prompts: workspace.state.prompts,
+    takeovers: workspace.state.takeovers,
+  });
+  return { tasks, tabs, waits, threadWaits: createSideThreadWaits(tasks, waits) };
 }

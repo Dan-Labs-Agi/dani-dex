@@ -15,6 +15,7 @@ import {
 import { Show } from "solid-js";
 import type { AgentProfile } from "../../data";
 import { useText } from "../../text";
+import { SidebarThreadsSubmenu } from "./SidebarAgentThreads";
 import { DeleteIcon, EditIcon } from "./SidebarIcons";
 import { SidebarMoveToSubmenu } from "./SidebarMoveToSubmenu";
 import type { SidebarPinnedItem } from "./sidebar-pins";
@@ -76,6 +77,9 @@ export function SidebarAgentContextMenu(menuProps: { agent: AgentProfile; pinned
               <span>{t("sidebar.agentMenu.newThread")}</span>
             </ContextMenu.Item>
           )}
+        </Show>
+        <Show when={!menuProps.userHidden && (menuProps.pinned || props.compact)}>
+          <SidebarThreadsSubmenu agentId={menuProps.agent.id} />
         </Show>
         <Show when={!menuProps.userHidden && props.onOpenAgentWindow}>
           {(open) => (

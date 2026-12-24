@@ -176,7 +176,6 @@ import { LicenseSection } from "@dani-dex/ui/features/billing/LicenseSection";
 import { createLicenseStore } from "@dani-dex/ui/features/billing/license-store";
 import { unloadedHistory } from "@dani-dex/ui/features/conversation/ChatScrollRail";
 import type { MediaApprovalControls } from "@dani-dex/ui/features/conversation/MediaApprovalCard";
-import { MAIN_THREAD_ID } from "@dani-dex/ui/features/conversation/threads/thread-types";
 import { BuyCreditsPage } from "@dani-dex/ui/features/credits/BuyCreditsPage";
 import { CreditActivitySection } from "@dani-dex/ui/features/credits/CreditActivitySection";
 import { CreditsSection } from "@dani-dex/ui/features/credits/CreditsSection";
@@ -260,7 +259,7 @@ import {
 } from "../../WorkspaceOverlayViews";
 import { createUsageRefreshPoll } from "../account/usage-refresh-poll";
 import { conversationThreads } from "../agent-threads/conversation-threads";
-import { sidebarAgentThreads } from "../agent-threads/sidebar-agent-threads";
+import { agentTabToOpen, sidebarAgentThreads } from "../agent-threads/sidebar-agent-threads";
 import {
   agentErrorDetails,
   claimErrorToast,
@@ -2401,7 +2400,6 @@ function WebWorkspaceFrame(props: WebWorkspaceProps) {
       ),
     };
   });
-  const sidebarAgentStates = createMemo(() => computeSidebarAgentStates(sidebarActivity()));
   const sidebarChannelWaitStates = createMemo(() =>
     sidebarChannelWaits({
       channels: channelsListed() ? channels.state.channels : [],
@@ -2542,14 +2540,14 @@ function WebWorkspaceFrame(props: WebWorkspaceProps) {
       if (agentId) await markAgentUnread(agentId, () => workspace.markUnreadFrom(agentId, messageId));
     };
   });
-  const sidebarUnreadAgentIds = createMemo(
-    () => new Set(Object.entries(workspace.state.reads).flatMap(([id, read]) => (read.unreadCount > 0 ? [id] : []))),
-  );
   const markSidebarAgentRead = () =>
     workspace.state.status === "online"
       ? (agentId: string) => {
           if (heldUnreadAgentId() === agentId) setHeldUnreadAgentId(null);
-          void workspace.markAgentRead(agentId).catch(() =>
+          void Promise.all([
+            (workspace.state.reads[agentId]?.unreadCount ?? 0) > 0 ? workspace.markAgentRead(agentId) : undefined,
+            agentThreads()?.tasks.markAllTasksRead(agentId),
+          ]).catch(() =>
             actionToast.error(t("chat.unread.markReadFailed"), {
               report: { operation: "other", source: "action", cause_code: "unknown" },
             }),
@@ -2693,6 +2691,21 @@ function WebWorkspaceFrame(props: WebWorkspaceProps) {
     return ask && agent ? { agentId: agent.id, ask } : undefined;
   });
   const sidebarActiveAgentId = () => (tasksOpen() || channelOpen() ? "" : (workspace.state.selectedId ?? ""));
+  const unreadThreadReplies = createMemo(() => agentThreads()?.tasks.unreadTotals() ?? {});
+  const sidebarUnreadAgentIds = createMemo(
+    () =>
+      new Set([
+        ...Object.entries(workspace.state.reads).flatMap(([id, read]) => (read.unreadCount > 0 ? [id] : [])),
+        ...Object.keys(unreadThreadReplies()),
+      ]),
+  );
+  const sidebarAgentStates = createMemo(() =>
+    computeSidebarAgentStates({
+      ...sidebarActivity(),
+      threadWaits: agentThreads()?.threadWaits() ?? {},
+      unreadThreadReplies: unreadThreadReplies(),
+    }),
+  );
   const sidebarThreads = createMemo(() => {
     const current = agentThreads();
     if (!current) return undefined;
@@ -2704,14 +2717,14 @@ function WebWorkspaceFrame(props: WebWorkspaceProps) {
       tasks: current.tasks,
       tabs: current.tabs,
       activeAgentId: sidebarActiveAgentId,
-      waits: () => ({
-        approvals: workspace.state.approvals,
-        prompts: workspace.state.prompts,
-        takeovers: workspace.state.takeovers,
-      }),
+      waits: current.waits,
       openThread: (agentId, threadId) => {
         current.tabs.open(agentId, threadId);
         openChat(agentId);
+      },
+      openBeside: (agentId, threadId) => {
+        openChat(agentId);
+        current.tabs.openBeside(agentId, threadId);
       },
       onNew: (agentId) => {
         openChat(agentId);
@@ -3440,7 +3453,11 @@ function WebWorkspaceFrame(props: WebWorkspaceProps) {
                       onMarkAllRead={
                         workspace.state.status === "online"
                           ? () => {
-                              void workspace.markAllRead().catch(() =>
+                              const { tasks } = agentThreads() ?? {};
+                              void Promise.all([
+                                workspace.markAllRead(),
+                                ...Object.keys(unreadThreadReplies()).map((id) => tasks?.markAllTasksRead(id)),
+                              ]).catch(() =>
                                 actionToast.error(t("chat.unread.markReadFailed"), {
                                   report: { operation: "other", source: "action", cause_code: "unknown" },
                                 }),
@@ -3454,8 +3471,7 @@ function WebWorkspaceFrame(props: WebWorkspaceProps) {
                       onMarkAgentUnread={markSidebarAgentUnread()}
                       hasUnread={
                         workspace.state.agents.some(
-                          (agent) =>
-                            !pausedAgentIds().has(agent.id) && (workspace.state.reads[agent.id]?.unreadCount ?? 0) > 0,
+                          (agent) => !pausedAgentIds().has(agent.id) && sidebarUnreadAgentIds().has(agent.id),
                         ) || channels.hasUnread()
                       }
                       serverName={workspace.state.host?.name ?? "dani-dex"}
@@ -3514,8 +3530,10 @@ function WebWorkspaceFrame(props: WebWorkspaceProps) {
                       onReorderPinned={workspace.preferences.reorderPinnedSidebarItems}
                       onReorderPeople={() => {}}
                       onSelectAgent={(id) => {
-                        if (id === sidebarActiveAgentId() && !pageCovered())
-                          agentThreads()?.tabs.open(id, MAIN_THREAD_ID);
+                        const tabs = agentThreads()?.tabs;
+                        const shown = id === sidebarActiveAgentId() && !pageCovered();
+                        const tab = tabs && agentTabToOpen(tabs, controller, id, sidebarAgentStates()[id], shown);
+                        if (tab !== undefined) tabs?.open(id, tab);
                         setMobilePane("conversation");
                         void select(id);
                       }}

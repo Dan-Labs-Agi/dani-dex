@@ -18,6 +18,10 @@ import type { SidebarPinnedItem } from "./sidebar-pins";
 
 export const SIDEBAR_HIDDEN_GROUP_OPEN_ID = "hidden-agents:open";
 
+export function sidebarAgentThreadsId(agentId: string): string {
+  return `agent-threads:${agentId}`;
+}
+
 export type SidebarChatOrder = "manual" | "recent" | "unread-group" | "unread-first";
 
 export const SIDEBAR_CHAT_ORDERS = [
@@ -130,11 +134,15 @@ export interface SidebarProps {
 }
 
 export interface SidebarAgentThreads {
+  generation: number;
   threads: (agentId: string) => readonly ThreadItem[];
   openId: (agentId: string) => string | undefined;
+  hasDraft: (agentId: string) => boolean;
   load: (agentId: string) => void;
   onOpen: (agentId: string, threadId: string) => void;
   onNew?: ((agentId: string) => void) | undefined;
+  onRename?: ((agentId: string, threadId: string, title: string) => void) | undefined;
+  onOpenBeside?: ((agentId: string, threadId: string) => void) | undefined;
   onArchive?: ((agentId: string, threadId: string) => void) | undefined;
   onDelete?: ((agentId: string, threadId: string) => void) | undefined;
 }
@@ -152,10 +160,10 @@ export type SidebarRoutinePhase = "running" | "queued" | "failed";
 export type SidebarWaitReason = "question" | "approval" | "takeover";
 
 export type SidebarAgentState =
-  | { kind: "waiting"; reason: SidebarWaitReason; detail: string | null }
+  | { kind: "waiting"; reason: SidebarWaitReason; detail: string | null; threadId?: string | undefined }
   | { kind: "working" }
   | { kind: "responded" }
-  | { kind: "unread"; count: number }
+  | { kind: "unread"; count: number; threadsOnly?: boolean | undefined }
   | { kind: "routine"; phase: SidebarRoutinePhase; count: number }
   | { kind: "limited"; resetsAt: number | null };
 

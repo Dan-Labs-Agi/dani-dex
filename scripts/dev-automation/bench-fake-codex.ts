@@ -3,6 +3,9 @@ import { join } from "node:path";
 
 export type FakeCodexCorpus = "words" | "markdown";
 
+export const FAKE_CODEX_APPROVAL_MARKER = "[ask-approval]";
+export const FAKE_CODEX_FAILURE_MARKER = "[fail-turn]";
+
 export interface FakeCodexOptions {
   deltaMs: number;
   deltas: number;
@@ -123,6 +126,7 @@ let threads = 0;
 let turns = 0;
 let sideProcess = false;
 const running = new Map();
+const approvals = new Map();
 process.stdout.on("error", (error) => {
   if (error.code === "EPIPE") process.exit(0);
   throw error;
@@ -238,6 +242,16 @@ const answer = (message) => {
       write({ id: message.id, result: { turn: { id: turnId, status: "inProgress", items: [] } } });
       write({ method: "turn/started", params: { threadId: params.threadId, turn: { id: turnId } } });
       if (sideProcess) return answerSideTurn(params.threadId, turnId);
+      const input = JSON.stringify(params.input || []);
+      if (input.includes(${JSON.stringify(FAKE_CODEX_FAILURE_MARKER)})) {
+        const turn = { id: turnId, status: "failed", error: { message: "The test provider failed." } };
+        return write({ method: "turn/completed", params: { threadId: params.threadId, turn } });
+      }
+      if (input.includes(${JSON.stringify(FAKE_CODEX_APPROVAL_MARKER)})) {
+        const id = "approval-" + turnId;
+        approvals.set(id, () => stream(params.threadId, turnId));
+        return write({ id, method: "item/commandExecution/requestApproval", params: { threadId: params.threadId, turnId, itemId: "command-" + turnId, command: "ls -la", cwd: "/tmp", alwaysAsk: true } });
+      }
       return stream(params.threadId, turnId);
     }
     case "turn/interrupt": {
@@ -260,6 +274,11 @@ process.stdin.on("data", (chunk) => {
     if (!line) continue;
     const message = JSON.parse(line);
     if (message.method && message.id !== undefined) answer(message);
+    else if (approvals.has(message.id)) {
+      const resume = approvals.get(message.id);
+      approvals.delete(message.id);
+      resume();
+    }
   }
 });
 process.stdin.on("end", () => process.exit(0));

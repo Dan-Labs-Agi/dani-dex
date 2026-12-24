@@ -1,6 +1,6 @@
 .sidebar-threads-toggle {
   position: absolute;
-  top: 9px;
+  top: 31px;
   inset-inline-end: 6px;
   display: inline-flex;
   width: 22px;
@@ -12,10 +12,7 @@
   background: transparent;
   padding: 0;
   color: var(--dani-text-muted);
-  opacity: 0;
-  transition:
-    opacity var(--dani-duration-fast) var(--dani-ease-out),
-    background-color var(--dani-duration-hover) ease;
+  transition: background-color var(--dani-duration-hover) ease;
 }
 
 .sidebar-threads-toggle-icon {
@@ -28,23 +25,12 @@
   color: var(--dani-text-primary);
 }
 
-.sidebar-agent-item:hover > .sidebar-threads-toggle,
-.sidebar-threads-toggle:focus-visible,
-.sidebar-threads-toggle[data-open] {
-  opacity: 1;
-}
-
 .sidebar-threads-toggle[data-open] .sidebar-threads-toggle-icon {
   transform: rotate(180deg);
 }
 
-.sidebar-agent-item:has(> .sidebar-threads-toggle):is(
-    :hover,
-    :has(> .sidebar-threads-toggle:focus-visible),
-    :has(> .sidebar-threads-toggle[data-open])
-  )
-  :is(.agent-row-time, .agent-row-wait-chip) {
-  visibility: hidden;
+.sidebar-agent-item:has(> .sidebar-threads-toggle) .agent-row-preview {
+  max-width: calc(100% - var(--dani-space-6));
 }
 
 .sidebar-agent-item:has(.sidebar-threads[data-open] [aria-current]) .agent-row-active {
@@ -75,9 +61,12 @@
   display: flex;
   flex-direction: column;
   gap: 1px;
-  margin: 0;
+  margin-block: 0 var(--dani-space-1-5);
+  margin-inline: 30px 0;
+  border-inline-start: 1px solid var(--dani-border);
   list-style: none;
-  padding: 0 0 6px;
+  padding-block: 0;
+  padding-inline: var(--dani-space-2) 0;
 }
 
 .sidebar-thread-item {
@@ -118,6 +107,10 @@
   color: var(--dani-text-primary);
 }
 
+.sidebar-thread-rename.ui-input {
+  margin-block: 1px;
+}
+
 .sidebar-thread-icon {
   display: inline-flex;
   width: 16px;
@@ -147,7 +140,8 @@
   white-space: nowrap;
 }
 
-.sidebar-thread-more {
+.sidebar-thread-more,
+.sidebar-thread-new {
   color: var(--dani-text-muted);
 }
 
@@ -155,6 +149,7 @@
   transform: rotate(180deg);
 }
 
+.sidebar-threads-menu.ui-action-menu,
 .sidebar-threads-card.ui-action-menu {
   width: 304px;
   max-width: 304px;
