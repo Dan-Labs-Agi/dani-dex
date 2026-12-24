@@ -180,8 +180,8 @@
   position: relative;
   z-index: 11;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   max-width: none;
-  min-height: 96px;
   gap: 4px;
   margin: 0 auto;
   border: 1px solid var(--dani-border-strong);
@@ -257,6 +257,56 @@
   gap: 6px;
 }
 
+.composer-toolbar[data-model-measure] {
+  width: max-content;
+}
+
+.composer-toolbar > .composer-primary-actions {
+  min-width: 0;
+  justify-content: flex-end;
+  margin-inline-start: auto;
+}
+
+.composer-toolbar > .composer-primary-actions > :not(.composer-model) {
+  flex: none;
+}
+
+.composer-model {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 6px;
+}
+
+.composer-model-pending {
+  flex: none;
+  gap: 4px;
+}
+
+.composer-model-pending svg {
+  width: 12px;
+  height: 12px;
+}
+
+.composer-toolbar:is([data-model-fit="cut"], [data-model-fit="icon"]) .composer-model-pending-text {
+  display: none;
+}
+
+.composer-model .provider-model-trigger {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+
+.composer-model .provider-model-trigger:is(:hover, [aria-expanded="true"]):not(:disabled) {
+  border-color: transparent;
+  background: var(--dani-hover);
+}
+
+.composer-toolbar:is([data-model-fit="cut"], [data-model-fit="icon"]) .provider-model-trigger-name {
+  max-width: 72px;
+}
+
 .composer-mode {
   display: inline-flex;
   height: 28px;
@@ -272,6 +322,11 @@
   white-space: nowrap;
 }
 
+.composer-toolbar:is([data-model-fit="no-model"], [data-model-fit="no-mode"]) .composer-model,
+.composer-toolbar[data-model-fit="no-mode"] .composer-mode {
+  display: none;
+}
+
 .composer-mode:hover,
 .composer-mode[data-expanded] {
   background: var(--dani-hover);
@@ -282,7 +337,7 @@
 }
 
 .composer-mode[data-mode="bypass"] {
-  color: var(--dani-warning-text);
+  color: var(--dani-danger-text);
 }
 
 .composer-mode svg {
@@ -295,7 +350,7 @@
   max-width: calc(100vw - 24px);
 }
 
-.composer-mode-menu.ui-action-menu > [role="menuitem"] {
+.composer-mode-menu.ui-action-menu > [role="menuitemradio"] {
   height: auto;
   align-items: center;
   gap: 12px;
@@ -303,7 +358,7 @@
   white-space: normal;
 }
 
-.composer-mode-menu.ui-action-menu > [role="menuitem"] > .composer-mode-option {
+.composer-mode-menu.ui-action-menu > [role="menuitemradio"] > .composer-mode-option {
   display: grid;
   min-width: 0;
   flex: 1;
@@ -627,9 +682,9 @@
 
 .composer-toolbar {
   display: flex;
+  min-width: 0;
   min-height: 28px;
   align-items: center;
-  justify-content: space-between;
   gap: 8px;
 }
 
@@ -771,28 +826,29 @@
   padding: 4px 0;
 }
 
-.composer[data-compact] .composer-editor-surface:has(.composer-mention-token) {
-  padding-block: 2px;
-  line-height: 24px;
-}
-
 .composer[data-compact] .composer-editor-placeholder {
   top: 4px;
   inset-inline-start: 0;
 }
 
-.composer[data-has-attachments] .composer-input-label,
-.composer[data-has-attachments] .composer-editor-root,
-.composer[data-has-attachments] .composer-editor-surface {
+.composer:not([data-compact]) .composer-input-label,
+.composer:not([data-compact]) .composer-editor-root,
+.composer:not([data-compact]) .composer-editor-surface {
   min-height: 28px;
 }
 
-.composer[data-has-attachments] .composer-editor-surface {
+.composer:not([data-compact]) .composer-editor-surface {
   padding: 4px;
 }
 
-.composer[data-has-attachments] .composer-editor-placeholder {
+.composer:not([data-compact]) .composer-editor-placeholder {
   top: 4px;
+}
+
+.composer[data-compact] .composer-editor-surface:has(.composer-mention-token),
+.composer:not([data-compact]) .composer-editor-surface:has(.composer-mention-token) {
+  padding-block: 2px;
+  line-height: 24px;
 }
 
 .composer-editor-root[data-size="compact"],
@@ -810,11 +866,7 @@
 }
 
 .composer[data-resizing] {
-  min-height: 0;
   overflow: clip;
-}
-
-.composer[data-resizing][data-compact] {
   align-content: end;
 }
 
@@ -1288,7 +1340,11 @@
   align-self: start;
 }
 
-.composer[data-resizing]:not([data-compact]) .composer-input-label {
+.composer[data-rows-resizing]:not([data-compact]) {
+  align-content: end;
+}
+
+.composer[data-resizing] .composer-input-label {
   min-height: 0;
   align-items: flex-start;
   overflow: clip;

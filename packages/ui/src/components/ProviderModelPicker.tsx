@@ -50,6 +50,7 @@ import { formatUsageReset, usageWindowLabel } from "../features/account/account-
 import { endpointNeedsApiKey } from "../features/provider-updates/provider-update";
 import { currentText, useText } from "../text";
 import { createScrollFades } from "./createScrollFades";
+import { ProviderPickerPanel } from "./ProviderPickerPanel";
 import { findModelOption, isApiKeyAccount, providerAccountName } from "./provider-accounts";
 import {
   friendlyModelId,
@@ -85,6 +86,7 @@ interface ProviderModelPickerProps {
   modelOptions: ClientAgentModelOption[];
   agentStatus: AgentStatus;
   variant?: "pill" | "field";
+  placement?: "bottom-end" | "top-end" | undefined;
   ariaLabel?: string;
   label?: string;
   icon?: JSX.Element;
@@ -317,7 +319,7 @@ export function ProviderModelPicker(props: ProviderModelPickerProps) {
       const target = event.target;
       if (
         !open() ||
-        (target instanceof Node && root?.contains(target)) ||
+        (target instanceof Node && (root?.contains(target) || popover?.contains(target))) ||
         (target instanceof Element && target.closest(".provider-model-effort-content"))
       ) {
         return;
@@ -487,7 +489,13 @@ export function ProviderModelPicker(props: ProviderModelPickerProps) {
       ref={(element) => (root = element)}
       class={["provider-model-picker", { "provider-model-picker-field": field() }]}
     >
-      <Popover.Root open={open()} onOpenChange={setPickerOpen} placement="bottom-end" gutter={8} sameWidth={field()}>
+      <Popover.Root
+        open={open()}
+        onOpenChange={setPickerOpen}
+        placement={props.placement ?? "bottom-end"}
+        gutter={8}
+        sameWidth={field()}
+      >
         <Popover.Trigger
           ref={trigger}
           type="button"
@@ -561,7 +569,8 @@ export function ProviderModelPicker(props: ProviderModelPickerProps) {
           <ChevronDownIcon />
         </Popover.Trigger>
 
-        <Popover.Content
+        <ProviderPickerPanel
+          portaled={props.placement === "top-end"}
           ref={(element) => (popover = element)}
           class="provider-model-popover"
           aria-hidden={open() ? undefined : "true"}
@@ -1350,7 +1359,7 @@ export function ProviderModelPicker(props: ProviderModelPickerProps) {
               }}
             </For>
           </Tabs.Root>
-        </Popover.Content>
+        </ProviderPickerPanel>
       </Popover.Root>
     </div>
   );

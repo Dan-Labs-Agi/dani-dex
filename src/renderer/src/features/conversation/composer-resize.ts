@@ -1,6 +1,4 @@
-import { createEffect, createSignal, onSettled } from "solid-js";
-
-const WRAPPED_SURFACE_HEIGHT_PX = 39;
+import { createEffect, onSettled } from "solid-js";
 
 type ComposerResizeInput = {
   full: () => boolean;
@@ -9,13 +7,11 @@ type ComposerResizeInput = {
 };
 
 export function createComposerResize(input: ComposerResizeInput) {
-  const [wrappedIn, setWrappedIn] = createSignal<ReadonlySet<string>>(new Set());
   let composer: HTMLElement | undefined;
   let paintedHeight = 0;
   let paintedWrapHeight = 0;
 
-  const wrapped = () => wrappedIn().has(input.conversationKey());
-  const expanded = () => input.full() || wrapped();
+  const shape = () => (input.full() ? "full" : input.empty() ? "empty" : "text");
 
   let measureFrame: number | undefined;
 
@@ -68,36 +64,15 @@ export function createComposerResize(input: ComposerResizeInput) {
     element.style.height = `${to}px`;
   }
 
-  function readWrap(): boolean {
-    if (!composer || expanded() || input.empty()) return false;
-    const surface = composer.querySelector(".composer-editor-surface");
-    if (!surface || surface.scrollHeight < WRAPPED_SURFACE_HEIGHT_PX) return false;
-    const key = input.conversationKey();
-    setWrappedIn((keys) => new Set(keys).add(key));
-    return true;
-  }
-
-  createEffect(
-    () => ({ empty: input.empty(), conversation: input.conversationKey() }),
-    ({ empty, conversation }) => {
-      if (!empty || !wrappedIn().has(conversation)) return;
-      setWrappedIn((keys) => {
-        const next = new Set(keys);
-        next.delete(conversation);
-        return next;
-      });
-    },
-  );
-
   let shownConversation: string | undefined;
-  let shownExpanded: boolean | undefined;
+  let shownShape: string | undefined;
   createEffect(
-    () => ({ open: expanded(), conversation: input.conversationKey() }),
-    ({ open, conversation }) => {
+    () => ({ next: shape(), conversation: input.conversationKey() }),
+    ({ next, conversation }) => {
       const sameConversation = shownConversation === conversation;
-      const changed = shownExpanded !== undefined && shownExpanded !== open;
+      const changed = shownShape !== undefined && shownShape !== next;
       shownConversation = conversation;
-      shownExpanded = open;
+      shownShape = next;
       if (!changed) return;
       if (sameConversation) resize();
       else finishResize();
@@ -109,7 +84,6 @@ export function createComposerResize(input: ComposerResizeInput) {
     if (!element) return;
     const wrap = element.closest<HTMLElement>(".composer-wrap");
     const observer = new ResizeObserver((entries) => {
-      if (readWrap()) return;
       for (const entry of entries) {
         const height = entry.borderBoxSize[0]?.blockSize ?? entry.target.getBoundingClientRect().height;
         if (entry.target === element) paintedHeight = height;
@@ -134,7 +108,6 @@ export function createComposerResize(input: ComposerResizeInput) {
   });
 
   return {
-    expanded,
     ref(element: HTMLElement) {
       composer = element;
     },

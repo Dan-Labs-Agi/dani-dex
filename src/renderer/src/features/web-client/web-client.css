@@ -223,10 +223,6 @@
     gap: var(--dani-space-1);
   }
 
-  .web-app-frame[data-web-mobile-pane="conversation"] .conversation-header .provider-model-trigger {
-    max-width: 132px;
-  }
-
   .web-app-frame[data-web-mobile-pane="conversation"] .conversation-panel[data-settings-panel] .settings-panel {
     width: 100%;
   }

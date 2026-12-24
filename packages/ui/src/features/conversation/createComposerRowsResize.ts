@@ -5,6 +5,7 @@ const ONE_ROW_MAX_PX = 40;
 
 export function createComposerRowsResize(key?: () => string) {
   let form: HTMLElement | undefined;
+  let label: HTMLElement | undefined;
   let paintedHeight = 0;
   let paintedKey: string | undefined;
   let animation: Animation | undefined;
@@ -37,6 +38,11 @@ export function createComposerRowsResize(key?: () => string) {
     });
   });
 
+  function measure(): void {
+    rows.disconnect();
+    if (label) rows.observe(label);
+  }
+
   onCleanup(() => {
     rows.disconnect();
     animation?.cancel();
@@ -47,8 +53,9 @@ export function createComposerRowsResize(key?: () => string) {
       form = element;
     },
     label(element: HTMLElement) {
-      rows.disconnect();
-      rows.observe(element);
+      label = element;
+      measure();
     },
+    measure,
   };
 }

@@ -14,7 +14,6 @@ import {
 import { useText } from "@dani-dex/ui/text";
 import type { JSX } from "@solidjs/web";
 import { createSignal, For, flush, onSettled, Show } from "solid-js";
-import { modelPickerFit } from "../model-picker-fit";
 import { ThreadStatusText, ThreadTabIcon, threadAttention } from "./ThreadStatusMark";
 import { ThreadTabGhost } from "./ThreadTabGhost";
 import { ThreadTitle } from "./ThreadTitle";
@@ -154,17 +153,7 @@ export function ThreadTabs(props: ThreadHeaderProps) {
       element.toggleAttribute("data-more-before", element.scrollLeft > 1);
       element.toggleAttribute("data-more-after", element.scrollLeft < max - 1);
     };
-    const header = element.closest<HTMLElement>(".conversation-header");
-    const overflows = () => {
-      if (element.scrollWidth - element.clientWidth > 1) return true;
-      const tab = element.querySelector<HTMLElement>(".agent-threads-tab");
-      return (
-        tab !== null && tab.getBoundingClientRect().width < Number.parseFloat(getComputedStyle(tab).maxWidth) - 0.5
-      );
-    };
-    const picker = header ? modelPickerFit(header, overflows, () => measure()) : undefined;
     const measure = () => {
-      picker?.fit();
       const tab = element.querySelector<HTMLElement>('.agent-threads-tab[aria-selected="true"]');
       if (!tab) {
         setFill((current) => ({ x: current.x, width: 0 }));
@@ -182,7 +171,6 @@ export function ThreadTabs(props: ThreadHeaderProps) {
     const focusSelected = () => element.querySelector<HTMLElement>('.agent-threads-tab[aria-selected="true"]')?.focus();
     const resize = new ResizeObserver(measure);
     resize.observe(element);
-    if (header) resize.observe(header);
     const observeTabs = () => {
       for (const tab of element.querySelectorAll(".agent-threads-tab")) resize.observe(tab);
     };
@@ -405,7 +393,6 @@ export function ThreadTabs(props: ThreadHeaderProps) {
       window.removeEventListener("pointercancel", onDragEnd);
       if (drag) cancelAnimationFrame(drag.frame);
       if (drag?.away) setCarriedThreadTab(null);
-      picker?.stop();
       document.removeEventListener("focusin", keepFocus);
       document.removeEventListener("pointerdown", onPointer, true);
     };

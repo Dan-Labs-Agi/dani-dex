@@ -22,6 +22,7 @@ import { remoteAgentError } from "../agents/agent-error-text";
 import { useRemoteChatContent } from "../servers/remote-chat-content";
 import { useThreadAppConnectionsCard } from "./AppConnectionsChatCard";
 import { useThreadVisualReplyCard } from "./ChatVisualReply";
+import { ComposerModeControl, ComposerModelControl } from "./ComposerRuntimeControls";
 import { latestVisibleAgentMessageId } from "./conversation-read-state";
 import { conversationRuntime } from "./conversation-runtime";
 import { useConversationViewScope } from "./conversation-scope";
@@ -308,6 +309,8 @@ export function ConversationSideThread(props: { threadId: string; resizer: JSX.E
                 () => current().thread.onRespondApproval("decline", failureToast("prompt.approval.answerFailed")),
               )
             }
+            modeControl={<ComposerModeControl />}
+            modelControl={<ComposerModelControl />}
             context={contextUsageView(current().thread.contextState)}
             onCompactContext={current().thread.onCompactContext}
             waitsForAnswer={waitsForAnswer()}

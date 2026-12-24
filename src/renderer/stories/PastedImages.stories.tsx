@@ -75,10 +75,9 @@ function Composer(props: {
     const referenced = attachmentReferenceIds(value());
     return attachments().filter((file) => file.kind === "image" || !referenced.has(file.id));
   };
-  const hasRow = () => row().length > 0 || (props.pending?.length ?? 0) > 0 || uploads().length > 0;
   return (
     <div class="composer-wrap" style={{ width: props.width, "max-width": "calc(100vw - 32px)" }}>
-      <div class="composer" data-has-attachments={hasRow() ? "" : undefined}>
+      <div class="composer">
         <ComposerAttachmentRow
           attachments={row()}
           pending={props.pending}

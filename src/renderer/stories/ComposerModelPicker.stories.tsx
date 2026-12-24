@@ -1,0 +1,76 @@
+import type { AgentContextState, AgentMode, AgentPendingRuntime } from "@dani-dex/contracts/ipc";
+import { createMemo, createSignal } from "solid-js";
+import type { Meta, StoryObj } from "storybook-solidjs-vite";
+import { StoryConversation } from "./conversation-story-support";
+import { STORY_AGENT } from "./fixtures";
+
+const THREAD_ID = "story-composer-thread";
+const CONTEXT_STATE: AgentContextState = {
+  agentId: STORY_AGENT.id,
+  threadId: THREAD_ID,
+  usage: { usedTokens: 168_400, windowTokens: 272_000, autoCompactAt: 0.8, nativeManaged: false },
+  compaction: null,
+};
+
+function Composer(props: {
+  width: string;
+  height: string;
+  mode: AgentMode;
+  pendingRuntime?: AgentPendingRuntime | undefined;
+  recordingSeconds?: number | undefined;
+}) {
+  const [mode, setMode] = createSignal(() => props.mode);
+  const agent = createMemo(() => ({
+    ...STORY_AGENT,
+    threadId: THREAD_ID,
+    ...(props.pendingRuntime ? { pendingRuntime: props.pendingRuntime } : {}),
+  }));
+  return (
+    <section style={{ width: props.width, height: props.height, "max-width": "100vw", overflow: "hidden" }}>
+      <StoryConversation
+        agent={agent()}
+        activeTurnId={props.pendingRuntime ? "story-running-turn" : null}
+        agentMode={mode()}
+        onUpdateAgentPermissions={async (input) => {
+          if (input.mode) setMode(input.mode);
+        }}
+        contextState={CONTEXT_STATE}
+        recordingSeconds={props.recordingSeconds}
+      />
+    </section>
+  );
+}
+
+const CHAT_WINDOW = { width: "380px", height: "480px" };
+const SIDE_PANEL = { width: "360px", height: "720px" };
+const NEXT_MODEL: AgentPendingRuntime = {
+  provider: "codex",
+  model: "gpt-5.6-terra",
+  reasoningEffort: STORY_AGENT.reasoningEffort,
+};
+
+const meta = {
+  title: "Conversation/ComposerModelPicker",
+  component: Composer,
+  args: { width: "760px", height: "720px", mode: "ask" },
+  parameters: { layout: "fullscreen", a11y: { test: "error" } },
+} satisfies Meta<typeof Composer>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+export const Default: Story = {};
+export const Bypass: Story = { args: { mode: "bypass" } };
+export const ModelAfterThisTurn: Story = { args: { pendingRuntime: NEXT_MODEL } };
+export const ProviderAfterThisTurn: Story = {
+  args: { pendingRuntime: { ...NEXT_MODEL, provider: "grok", model: "grok-4.6" } },
+};
+export const Recording: Story = { args: { recordingSeconds: 7 } };
+export const ChatWindow: Story = { args: CHAT_WINDOW };
+export const ChatWindowModelAfterThisTurn: Story = { args: { ...CHAT_WINDOW, pendingRuntime: NEXT_MODEL } };
+export const ChatWindowRecording: Story = { args: { ...CHAT_WINDOW, recordingSeconds: 7 } };
+export const SidePanelWidth: Story = { args: SIDE_PANEL };
+export const SidePanelWidthRecording: Story = { args: { ...SIDE_PANEL, recordingSeconds: 7 } };
+export const SidePanelWidthRecordingLastSeconds: Story = {
+  args: { ...SIDE_PANEL, mode: "bypass", recordingSeconds: 113 },
+};

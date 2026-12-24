@@ -21,6 +21,7 @@ import { remoteAgentError } from "../agents/agent-error-text";
 import { useRemoteChatContent } from "../servers/remote-chat-content";
 import { useThreadAppConnectionsCard } from "./AppConnectionsChatCard";
 import { useThreadVisualReplyCard } from "./ChatVisualReply";
+import { ComposerModeControl, ComposerModelControl } from "./ComposerRuntimeControls";
 import { ConversationBrowserLocation } from "./ConversationBrowserLocation";
 import { ConversationBrowserTakeover } from "./ConversationBrowserTakeover";
 import { ConversationQuestionPrompt } from "./ConversationQuestionPrompt";
@@ -325,6 +326,8 @@ export function ConversationThread() {
                 () => current().threads.onRespondApproval("decline", failureToast("prompt.approval.answerFailed")),
               )
             }
+            modeControl={<ComposerModeControl />}
+            modelControl={<ComposerModelControl />}
             context={contextUsageView(current().threads.contextState)}
             onCompactContext={current().threads.onCompactContext}
             waitsForAnswer={props.prompt !== undefined || props.browserTakeover !== undefined}
