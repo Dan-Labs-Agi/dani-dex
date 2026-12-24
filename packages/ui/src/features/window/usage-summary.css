@@ -64,8 +64,8 @@
   font-variant-numeric: tabular-nums;
 }
 
-.usage-summary-tooltip-limit {
-  text-wrap: balance;
+.ui-motion-tooltip-label:has(> span > .usage-summary-tooltip-limit) {
+  max-width: min(320px, calc(100vw - var(--dani-space-4)));
 }
 
 .usage-summary-tooltip-reset {
