@@ -46,6 +46,7 @@ interface AgentUsagePanelProps {
   onBack: () => void;
   port?: UsagePort;
   machine?: JSX.Element;
+  limits?: JSX.Element;
 }
 interface UsageState {
   range: HostAnalyticsInput;
@@ -250,6 +251,7 @@ export function AgentUsagePanel(props: AgentUsagePanelProps) {
         </div>
       </PageHeader>
       <div ref={reportBody} class="agent-usage-body" aria-busy={state.phase === "loading" ? "true" : "false"}>
+        {props.limits}
         <Show when={state.phase === "loading" && !state.result}>
           <div class="agent-usage-loading" role="status">
             <span>{t("usage.panel.loading")}</span>

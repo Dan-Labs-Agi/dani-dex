@@ -1,18 +1,44 @@
 import { emptyAnalyticsTotals, type HostAnalytics, type MachineMetrics } from "@dani-dex/contracts/ipc";
+import { UsageLimits } from "@dani-dex/ui/features/usage/UsageLimits";
 import { UsageMachineMeter } from "@dani-dex/ui/features/usage/UsageMachineMeter";
-import { onCleanup } from "solid-js";
+import { createSignal, onCleanup } from "solid-js";
 import { fn } from "storybook/test";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { AgentUsagePanel } from "../src/features/usage/AgentUsagePanel";
 import { PlatformProvider } from "../src/platform";
 import { mockHostAnalytics } from "../src/preview/mock-agent-analytics";
 import { createMockDaniDex } from "./mock-dani-dex";
+import { customAgentRows, longRows, manyRows, mediaCreditRows } from "./usage-limit-rows";
+
+function StoryLimits(props: { rows: "many" | "long" }) {
+  const [agents, setAgents] = createSignal(true);
+  const [ask, setAsk] = createSignal(false);
+  return (
+    <UsageLimits
+      usageRows={props.rows === "many" ? manyRows : longRows}
+      customAgentUsage={customAgentRows}
+      mediaCredits={mediaCreditRows}
+      onMediaCredits={fn()}
+      onCredits={fn()}
+      creditBalance={1_799}
+      creditWelcome={500}
+      creditWalletName="Studio server"
+      creditAgents={agents()}
+      onCreditAgentsChange={setAgents}
+      creditAsk={ask()}
+      onCreditAskChange={setAsk}
+      onCreditMove={fn()}
+      onCreditPrices={fn()}
+    />
+  );
+}
 
 function UsageStory(props: {
   state: "ready" | "empty" | "loading" | "error" | "unsupported" | "large" | "small" | "long";
   narrow?: boolean;
   agentId?: string;
   machine?: "normal" | "high";
+  limits?: "many" | "long";
 }) {
   const previous = window.daniDex;
   const mock = createMockDaniDex();
@@ -57,6 +83,10 @@ function UsageStory(props: {
     const load = props.machine;
     return load && <UsageMachineMeter metrics={machineMetrics(load)} onOpenStorage={fn()} />;
   };
+  const limits = () => {
+    const rows = props.limits;
+    return rows && <StoryLimits rows={rows} />;
+  };
   return (
     <PlatformProvider>
       <main
@@ -73,6 +103,7 @@ function UsageStory(props: {
           agentId={props.agentId}
           onBack={fn()}
           machine={machine()}
+          limits={limits()}
         />
       </main>
     </PlatformProvider>
@@ -116,3 +147,7 @@ export const SingleAgent: Story = { args: { agentId: "chief" } };
 export const Machine: Story = { args: { machine: "normal" } };
 export const MachineHigh: Story = { args: { machine: "high" } };
 export const MachineNarrow: Story = { args: { machine: "normal", narrow: true } };
+
+export const Limits: Story = { args: { limits: "many" } };
+export const LimitsLongNames: Story = { args: { limits: "long" } };
+export const LimitsRightToLeft: Story = { args: { limits: "many" }, globals: { locale: "ar" } };

@@ -51,6 +51,7 @@ export const messages = defineMessages("account", {
   "account.usage.card.open": "Open usage",
   "account.usage.card.openService": "Open {name}",
   "account.usage.card.teamCredits": "{credits} of {quota} team credits left",
+  "account.usage.card.mediaCreditsLeft": "Media credits left",
   "account.usage.card.pace": "The mark shows an even pace",
   "account.update.failedRetry": "Update failed. Try again.",
   "account.update.managedByHost": "Managed by host",

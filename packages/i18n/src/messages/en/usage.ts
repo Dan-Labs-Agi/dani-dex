@@ -64,6 +64,7 @@ export const messages = defineMessages("usage", {
     "API-equivalent token cost in USD. This is an estimate, not a subscription charge. Separate tool and media fees are not calculated. Unknown prices and incomplete usage stay unavailable. Shares use known amounts only; partial data can understate totals.",
   "usage.about.tokens":
     "Token counts do not include cache reads. Each model request in a turn reads the cached conversation again, so cache reads can be many times larger than the other tokens. Totals show them as Cached input.",
+  "usage.limits.title": "Limits",
   "usage.panel.label": "Agent usage",
   "usage.panel.title": "Usage",
   "usage.panel.allAgents": "All agents",
