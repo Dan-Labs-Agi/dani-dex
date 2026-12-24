@@ -424,7 +424,7 @@ export function UsageSummary(props: UsageSummaryProps) {
   const rows = createMemo(() => reportingRows(props.usageRows));
   const top = createMemo(() => {
     const limits: TopLimit[] = rows().flatMap((row) =>
-      row.windows.map((window) => ({
+      (row.ringWindows.length > 0 ? row.ringWindows : row.windows).map((window) => ({
         name: t("account.usage.window.group", { group: row.name, window: window.label }),
         remainingPercent: window.remainingPercent,
         resetsAtLabel: window.resetsAtLabel,
