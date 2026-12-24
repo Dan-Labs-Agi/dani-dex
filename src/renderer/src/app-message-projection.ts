@@ -97,11 +97,7 @@ export function toAgentMessage(message: ConversationMessage, ownerAgentId?: stri
         ? `Queued #${message.delivery.position}`
         : message.delivery?.status === "cancelled"
           ? "Cancelled"
-          : message.status === "failed"
-            ? "Failed"
-            : message.status === "interrupted"
-              ? "Stopped"
-              : undefined;
+          : endedStatus(message);
   return {
     id: message.id,
     ...(message.turnId === undefined ? {} : { turnId: message.turnId }),
@@ -147,6 +143,11 @@ export function toAgentMessage(message: ConversationMessage, ownerAgentId?: stri
     ...(message.trace === undefined ? {} : { trace: message.trace }),
     ...(status === undefined ? {} : { status }),
   };
+}
+
+function endedStatus({ status }: ConversationMessage): "Failed" | "Stopped" | undefined {
+  if (status === "failed") return "Failed";
+  return status === "interrupted" ? "Stopped" : undefined;
 }
 
 function messagePlan(message: ConversationMessage): AgentMessagePlan | null {
@@ -215,6 +216,7 @@ export function toAgentMessages(
       existing.itemCreatedAt = [...(existing.itemCreatedAt ?? []), message.createdAt];
       existing.itemStreaming = [...(existing.itemStreaming ?? []), message.status === "streaming"];
       existing.streaming = existing.streaming || message.status === "streaming";
+      existing.status = endedStatus(message) ?? existing.status;
       if (message.trace) existing.trace = message.trace;
       continue;
     }
@@ -234,6 +236,7 @@ export function toAgentMessages(
       itemIds: [message.id],
       itemCreatedAt: [message.createdAt],
       itemStreaming: [message.status === "streaming"],
+      status: endedStatus(message),
       ...(message.trace === undefined ? {} : { trace: message.trace }),
     };
     thinkingByTurn.set(key, thinking);

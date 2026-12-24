@@ -680,6 +680,7 @@ export function createWebWorkspace(
         } else if (event.type === "conversation-delta") {
           applyDelta(event);
         } else if (event.type === "turn-completed") {
+          setStepLines((current) => noteTurnEvent(current, event));
           setState((draft) => {
             if (draft.progress[event.agentId]?.turnId === event.turnId) delete draft.progress[event.agentId];
             draft.approvals = draft.approvals.filter(
