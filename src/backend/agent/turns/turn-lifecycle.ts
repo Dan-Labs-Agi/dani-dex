@@ -3,7 +3,7 @@ import { isNarrationItemId } from "@dani-dex/contracts/conversation-narration";
 import { INPUT_LIMITS } from "@dani-dex/contracts/input-limits";
 import {
   type AgentEvent,
-  type AgentStepActivity,
+  type AgentStepKind,
   type AgentSummary,
   agentProviderDescriptor,
   type BrowserControlState,
@@ -74,13 +74,11 @@ import {
   isToolItem,
   refusedSessionFailure,
   type ToolUsageSignal,
-  toolActivity,
   toolCallName,
   toolFailed,
-  toolFailureText,
-  toolProgressText,
   toolResultText,
   toolTraceDetail,
+  toolTryName,
   toolUsage,
   toThreadItem,
 } from "../conversation/thread-items";
@@ -108,6 +106,7 @@ import type { ImageGenRuntime } from "../media/image-gen-runtime";
 import { markIncompleteMediaGeneration } from "../media/image-generation";
 import type { AgentMemories } from "../memory/agent-memories";
 import { memoryChangesMessage } from "../memory/memory-changes-message";
+import type { PersonAnswer } from "../person-answers";
 import {
   GEMINI_INVALID_CREDENTIALS,
   isBalanceDiagnostic,
@@ -143,6 +142,7 @@ import { collectProviderUsage } from "../usage/usage-collection";
 import { USAGE_LIMIT_METHOD, type UsageLimitGate } from "../usage/usage-limit-gate";
 import { dropPlaceholderAnswers, isEmptyAttemptText } from "./attempt-text";
 import { endedTaskReportNote, noResultNote } from "./teammate-notes";
+import { type ToolStep, toolStep } from "./tool-steps";
 import { type ToolOutcome, TurnTraces, traceMessage } from "./turn-traces";
 
 const logger = createDaniDexLogger("turn-lifecycle");
@@ -475,6 +475,7 @@ export class TurnLifecycle {
     this.#usageLimits = options.usageLimits;
     this.#planContinuation = options.planContinuation;
     this.#hooks = options.hooks;
+    this.#attention.onAnswer = (answer) => this.#applyAnswer(answer);
     this.#mailbox.useTaskRunsInProvider((agentId, taskId) => this.#taskRunsInProvider(agentId, taskId));
   }
 
@@ -2478,7 +2479,7 @@ export class TurnLifecycle {
               ),
             )
           : "";
-        if (trace) this.#attachTrace(snapshot.messages, agentId, turnId, trace);
+        if (trace) this.#attachTrace(snapshot.messages, agentId, turnId, trace, "interrupted");
         const traceSteps = trace
           ? trace.steps
               .filter((step) => step.kind === "tool")
@@ -2671,7 +2672,7 @@ export class TurnLifecycle {
         (this.#mailbox.awaitsTeammate(agentId, laneTaskId, null) ||
           this.#teammateWorksInBackground(agentId, laneTaskId));
       const turnPlan = snapshot.messages.find((message) => message.id === `${turnId}:plan`)?.plan ?? null;
-      const toolSteps = trace?.steps.filter((step) => step.kind === "tool") ?? [];
+      const toolSteps = trace?.steps.filter((step) => toolOutcomes.has(step.id)) ?? [];
       const finishCheck: FinishCheckMode =
         latestAssistant === undefined ||
         this.#hooks.checkFinish === undefined ||
@@ -2837,7 +2838,7 @@ export class TurnLifecycle {
           ? quietRunStepsMessage(turnId, trace, noUpdateSteps)
           : null;
       if (quietRunSteps) snapshot.messages.push(quietRunSteps);
-      if (trace) this.#attachTrace(snapshot.messages, agentId, turnId, trace);
+      if (trace) this.#attachTrace(snapshot.messages, agentId, turnId, trace, outcome);
       const memoryLine = memoryChangesMessage(turnId, memoryChanges, (text) => this.#hooks.redactMcp(text));
       if (memoryLine) snapshot.messages.push(memoryLine);
       if (instructionsChange) snapshot.messages.push(instructionsChangeMessage(turnId, instructionsChange));
@@ -3010,7 +3011,7 @@ export class TurnLifecycle {
         this.#mailboxSync.syncDeliveryMessage(closed, delivery.id);
         changedIds.add(delivery.id);
       }
-      const traced = trace && this.#attachTrace(closed.messages, agentId, turnId, trace);
+      const traced = trace && this.#attachTrace(closed.messages, agentId, turnId, trace, terminal);
       if (traced) changedIds.add(traced.id);
       if (closed.activeTurnId === turnId) closed.activeTurnId = null;
       closed.revision = this.#store.database.persistConversationChanges({
@@ -3507,39 +3508,28 @@ export class TurnLifecycle {
   ) {
     const usage = completed ? toolUsage(item) : null;
     if (usage) this.#hooks.emitToolUsage({ ...usage, agentId, turnId });
-    if (yield* this.#images.handleItem(agentId, threadId, turnId, item, completed)) return;
-    const toolProgress = toolProgressText(item, completed);
-    const openTools = this.#runningTurns.get(turnId)?.openTools;
-    let lastToolClosed = false;
-    if (openTools && isToolItem(item) && isString(item.id)) {
-      if (completed) lastToolClosed = openTools.delete(item.id) && openTools.size === 0;
-      else openTools.add(item.id);
-    }
-    const failure = completed ? toolFailureText(item, (text) => this.#hooks.redactMcp(text)) : null;
-    this.#observeTraceStep(turnId, item, completed, toolProgress, failure);
-    if (toolProgress) {
-      const activity = toolActivity(item, completed);
+    const media = yield* this.#images.handleItem(agentId, threadId, turnId, item, completed);
+    const step = toolStep(item, completed, (text) => this.#hooks.redactMcp(text));
+    if (step) {
+      const openTools = this.#runningTurns.get(turnId)?.openTools;
+      if (openTools && !media && isString(item.id)) {
+        if (completed) openTools.delete(item.id);
+        else openTools.add(item.id);
+      }
+      this.#observeToolStep(turnId, item, completed, step);
       this.#emitTurnProgress(
         agentId,
         this.#conversation.publicThreadId(agentId, threadId),
         turnId,
-        toolProgress,
-        activity,
-        failure,
-      );
-      return;
-    }
-    if (lastToolClosed) {
-      this.#emitTurnProgress(
-        agentId,
-        this.#conversation.publicThreadId(agentId, threadId),
-        turnId,
-        sourceText("status.agent.toolResultReviewing"),
-        "reviewing",
+        step.detail,
+        completed ? "reviewing" : step.activity,
+        step.error,
+        getString(item, "id"),
       );
       return;
     }
     if (item.type !== "agentMessage" || !isString(item.id)) return;
+    this.#traces.observe(turnId, item.id, item.phase === "commentary" ? "reasoning" : "message", { completed });
     const snapshot = this.#conversation.ensureSnapshot(agentId, threadId);
     let message = snapshot.messages.find((candidate) => candidate.id === item.id);
     if (!message) {
@@ -3731,43 +3721,49 @@ export class TurnLifecycle {
     this.#conversation.emitConversation(snapshot);
   }
 
-  #observeTraceStep(
-    turnId: string,
-    item: ThreadItem,
-    completed: boolean,
-    toolProgress: string | null,
-    failure: string | null,
-  ): void {
+  #observeToolStep(turnId: string, item: ThreadItem, completed: boolean, step: ToolStep): void {
     if (!isString(item.id)) return;
-    if (isToolItem(item)) {
-      if (isNoUpdateToolCall(item))
-        this.#noUpdateSteps.set(turnId, (this.#noUpdateSteps.get(turnId) ?? new Set()).add(item.id));
-      const failed = completed && toolFailed(item);
-      this.#traces.observe(turnId, item.id, "tool", {
-        completed,
-        failed,
-        text: toolProgress,
-        activity: toolActivity(item, false),
-        error: failure,
-        ...toolTraceDetail(item),
-        ...(this.#hooks.checkFinish === undefined
-          ? {}
-          : {
-              tool: toolCallName(item),
-              result: completed ? toolResultText(item, (text) => redactText(this.#hooks.redactMcp(text))) : null,
-              shell: isShellCommand(item),
-            }),
-      });
-    } else if (item.type === "agentMessage")
-      this.#traces.observe(turnId, item.id, item.phase === "commentary" ? "reasoning" : "message", { completed });
+    if (isNoUpdateToolCall(item))
+      this.#noUpdateSteps.set(turnId, (this.#noUpdateSteps.get(turnId) ?? new Set()).add(item.id));
+    this.#traces.observe(turnId, item.id, "tool", {
+      completed,
+      failed: completed && (toolFailed(item) || step.end === "failed"),
+      text: step.detail,
+      activity: step.activity,
+      app: step.app,
+      sameTool: toolTryName(item),
+      end: step.end,
+      error: step.error,
+      ...toolTraceDetail(item),
+      ...(this.#hooks.checkFinish === undefined || !isToolItem(item)
+        ? {}
+        : {
+            tool: toolCallName(item),
+            result: completed ? toolResultText(item, (text) => redactText(this.#hooks.redactMcp(text))) : null,
+            shell: isShellCommand(item),
+          }),
+    });
+  }
+
+  #applyAnswer(answer: PersonAnswer): void {
+    if (answer.question === null) {
+      this.#traces.decline(answer);
+      return;
+    }
+    const { agentId, threadId, turnId, question } = answer;
+    const stepId = this.#traces.answer(answer, question);
+    if (stepId !== null) this.#emitTurnProgress(agentId, threadId, turnId, question.text, "working", null, stepId);
   }
 
   #attachTrace(
     messages: ConversationMessage[],
     agentId: string,
     turnId: string,
-    trace: ConversationTurnTrace,
+    taken: ConversationTurnTrace,
+    status: string,
   ): ConversationMessage | undefined {
+    const result = status === "failed" || status === "interrupted" ? status : "completed";
+    const trace: ConversationTurnTrace = { ...taken, result };
     const message = traceMessage(messages, turnId);
     if (!message) return undefined;
     let usage: { tokens: number; cachedInput: number; costUsd: number | null } | null = null;
@@ -3788,8 +3784,9 @@ export class TurnLifecycle {
     threadId: string,
     turnId: string,
     text: string,
-    activity: AgentStepActivity | null = null,
+    activity: AgentStepKind | null = null,
     error: string | null = null,
+    stepId: string | null = null,
   ): void {
     const running = (this.#runningTurns.get(turnId)?.openTools.size ?? 0) > 0;
     this.#hooks.emit({
@@ -3801,6 +3798,7 @@ export class TurnLifecycle {
       ...(running ? { running } : {}),
       ...(activity ? { activity } : {}),
       ...(error ? { error } : {}),
+      ...this.#traces.progress(turnId, stepId),
     });
   }
 }

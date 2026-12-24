@@ -1,5 +1,6 @@
 import { INPUT_LIMITS } from "@dani-dex/contracts/input-limits";
 import {
+  type AgentStepProgress,
   CONVERSATION_MEMORY_CHANGES_ITEM_TYPE,
   CONVERSATION_PLAN_ITEM_TYPE,
   CONVERSATION_SUBAGENTS_ITEM_TYPE,
@@ -11,6 +12,7 @@ import {
   type ConversationTurnTrace,
 } from "@dani-dex/contracts/ipc";
 import { redactText } from "@dani-dex/logging";
+import type { ToolStepEnd } from "../conversation/thread-items";
 
 export interface ToolOutcome {
   tool: string | null;
@@ -18,17 +20,38 @@ export interface ToolOutcome {
   shell: boolean;
 }
 
+export interface AnsweredCall {
+  turnId: string;
+  itemId: string | null;
+  callId: string | null;
+}
+
+interface ToolTry {
+  tool: string | null;
+  earlierFailures: readonly string[];
+}
+
 interface RunningTrace {
   startedAt: string;
   steps: Map<string, ConversationTraceStep>;
   outcomes: Map<string, ToolOutcome>;
+  tries: Map<string, ToolTry>;
+  toolFailures: Set<string>;
+  declinedItems: Set<string>;
 }
 
 export class TurnTraces {
   readonly #turns = new Map<string, RunningTrace>();
 
   begin(turnId: string, startedAt: string): void {
-    this.#turns.set(turnId, { startedAt, steps: new Map(), outcomes: new Map() });
+    this.#turns.set(turnId, {
+      startedAt,
+      steps: new Map(),
+      outcomes: new Map(),
+      tries: new Map(),
+      toolFailures: new Set(),
+      declinedItems: new Set(),
+    });
   }
 
   observe(
@@ -41,8 +64,11 @@ export class TurnTraces {
       text?: string | null;
       command?: string | null;
       activity?: string | null;
+      app?: string | null;
       recipientAgentIds?: string[] | null;
       error?: string | null;
+      sameTool?: string | null;
+      end?: ToolStepEnd | null;
       tool?: string | null;
       result?: string | null;
       shell?: boolean;
@@ -53,23 +79,24 @@ export class TurnTraces {
     const now = new Date().toISOString();
     let step = trace.steps.get(itemId);
     if (!step) {
-      if (trace.steps.size >= CONVERSATION_TRACE_STEP_LIMIT) return;
       step = { id: itemId, kind, startedAt: now, endedAt: null };
       trace.steps.set(itemId, step);
     }
     if (step.kind !== "tool") step.kind = kind;
+    if (step.kind === "tool") this.#observeTry(trace, step, event.sameTool ?? null, event.end ?? null);
     if (kind === "tool" && step.text === undefined && event.text)
       step.text = event.text.slice(0, CONVERSATION_TRACE_TEXT_LIMIT);
     const command = event.command?.trim();
     if (kind === "tool" && step.command === undefined && command)
       step.command = redactText(command).slice(0, CONVERSATION_TRACE_TEXT_LIMIT);
     if (kind === "tool" && step.activity === undefined && event.activity) step.activity = event.activity;
+    if (kind === "tool" && step.app === undefined && event.app) step.app = event.app;
     if (kind === "tool" && step.recipientAgentIds === undefined && event.recipientAgentIds?.length)
       step.recipientAgentIds = [...event.recipientAgentIds];
     if (kind === "tool" && step.error === undefined && event.error) step.error = event.error;
     if (event.completed && step.endedAt === null) step.endedAt = now;
     if (event.completed && event.failed) step.failed = true;
-    if (step.kind === "tool" && (event.tool || event.result || event.shell)) {
+    if (step.kind === "tool" && event.shell !== undefined) {
       const outcome = trace.outcomes.get(itemId);
       trace.outcomes.set(itemId, {
         tool: outcome?.tool ?? event.tool ?? null,
@@ -77,6 +104,54 @@ export class TurnTraces {
         shell: event.shell === true || outcome?.shell === true,
       });
     }
+  }
+
+  #observeTry(trace: RunningTrace, step: ConversationTraceStep, tool: string | null, end: ToolStepEnd | null): void {
+    const known = trace.tries.get(step.id) ?? { tool, earlierFailures: [...trace.toolFailures] };
+    const attempt = { ...known, tool: known.tool ?? tool };
+    trace.tries.set(step.id, attempt);
+    if (trace.declinedItems.delete(step.id) || end === "declined") step.declined = true;
+    if (end === "failed") trace.toolFailures.add(step.id);
+    if (end !== "worked" || step.declined || attempt.tool === null) return;
+    for (const id of attempt.earlierFailures) {
+      const failed = trace.steps.get(id);
+      if (failed && !failed.declined && trace.tries.get(id)?.tool === attempt.tool) failed.retried = true;
+    }
+  }
+
+  decline(call: AnsweredCall): void {
+    const trace = this.#turns.get(call.turnId);
+    if (!trace) return;
+    const step = calledStep(trace, call);
+    if (step) step.declined = true;
+    else if (call.itemId) trace.declinedItems.add(call.itemId);
+  }
+
+  answer(call: AnsweredCall, question: { id: string; text: string }): string | null {
+    const trace = this.#turns.get(call.turnId);
+    if (!trace || calledStep(trace, call)) return null;
+    const stepId = call.itemId ?? question.id;
+    this.observe(call.turnId, stepId, "tool", { completed: true, text: question.text, activity: "working" });
+    return stepId;
+  }
+
+  progress(turnId: string, stepId: string | null): AgentStepProgress {
+    const trace = this.#turns.get(turnId);
+    if (!trace) return {};
+    const step = stepId === null ? undefined : trace.steps.get(stepId);
+    return {
+      steps: trace.tries.size,
+      startedAt: trace.startedAt,
+      ...(step?.kind === "tool"
+        ? {
+            stepId: step.id,
+            ...(step.activity ? { stepActivity: step.activity } : {}),
+            ...(step.app ? { app: step.app } : {}),
+            ...(step.endedAt === null ? {} : { ended: true }),
+            ...(step.declined ? { declined: true } : trace.toolFailures.has(step.id) ? { failed: true } : {}),
+          }
+        : {}),
+    };
   }
 
   toolOutcomes(turnId: string): ReadonlyMap<string, ToolOutcome> {
@@ -87,7 +162,16 @@ export class TurnTraces {
     const trace = this.#turns.get(turnId);
     this.#turns.delete(turnId);
     if (!trace) return null;
-    return { startedAt: trace.startedAt, endedAt, steps: [...trace.steps.values()] };
+    for (const id of trace.toolFailures) {
+      const step = trace.steps.get(id);
+      if (step && !step.declined && !step.retried) step.failedForGood = true;
+    }
+    return {
+      startedAt: trace.startedAt,
+      endedAt,
+      steps: [...trace.steps.values()].slice(0, CONVERSATION_TRACE_STEP_LIMIT),
+      stepCount: trace.tries.size,
+    };
   }
 
   drop(turnId: string): void {
@@ -97,6 +181,12 @@ export class TurnTraces {
   clear(): void {
     this.#turns.clear();
   }
+}
+
+function calledStep(trace: RunningTrace, call: AnsweredCall): ConversationTraceStep | null {
+  const named = trace.steps.get(call.itemId ?? call.callId ?? "");
+  if (named || call.itemId) return named ?? null;
+  return [...trace.steps.values()].findLast((step) => step.kind === "tool" && step.endedAt === null) ?? null;
 }
 
 export function traceMessage(

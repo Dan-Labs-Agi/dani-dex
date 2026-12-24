@@ -32,6 +32,7 @@ import { sourceText } from "@dani-dex/i18n/source";
 import type { BrowserToolArguments } from "../../browser/browser-tools";
 import { type DynamicToolResult, getArray, getRecord, getString, isRecord } from "../../protocol";
 import type { SavedApiKey } from "../agent-api-keys";
+import { CODEX_APPS_MCP_SERVER_NAME } from "../conversation/thread-items";
 
 const MCP_ELICITATION_ALLOW_ONCE = "Allow once";
 const MCP_ELICITATION_ALLOW_ALWAYS = "Always allow";
@@ -236,8 +237,6 @@ export function mcpElicitationQuestions(params: unknown): AgentPromptQuestion[] 
       : elicitationFieldQuestions(params, serverName ?? "This plugin");
   return validPromptQuestions(questions) ? questions : null;
 }
-
-const CODEX_APPS_MCP_SERVER_NAME = "codex_apps";
 
 export function declinedMcpElicitationText(params: unknown): string {
   const serverName = elicitationServerName(params);
