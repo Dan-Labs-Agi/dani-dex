@@ -13,7 +13,7 @@ export const messages = defineMessages("onboarding", {
   "onboarding.setup.title": "Where will Dani Dex run?",
   "onboarding.setup.localDescription": "Agents, conversations, and files stay on this computer.",
   "onboarding.setup.remoteDescription": "Use an invitation from the person who runs your Dani Dex host.",
-  "onboarding.setup.description": "Use this computer, or connect to an Dani Dex host that runs somewhere else.",
+  "onboarding.setup.description": "Use this computer, or connect to a Dani Dex host that runs somewhere else.",
   "onboarding.setup.back": "Back to connection choice",
   "onboarding.setup.signOut": "Sign out",
   "onboarding.setup.eyebrow": "Dani Dex setup",
