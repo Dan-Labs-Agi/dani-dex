@@ -1446,11 +1446,10 @@ export function createConversationViewScope(props: ConversationProps) {
   let chatGlideAfter = Number.POSITIVE_INFINITY;
   let sentMessagePinUntil = 0;
   let answerStartFrame: number | undefined;
-  let answerStartHeld = false;
+  let appChosePlace = false;
   function followSentMessage(newTurnRow: string | undefined): void {
     const makesRoom = !channel && newTurnRow !== undefined;
-    const readerChosePlace = !stickToLatest && !answerStartHeld && !unreadOpening.holding;
-    if (!channel && !makesRoom && readerChosePlace) return;
+    if (!channel && !makesRoom && !stickToLatest && !appChosePlace) return;
     setStickToLatest(true);
     stopChatGlides();
     sentMessagePinUntil = makesRoom ? 0 : performance.now() + SENT_MESSAGE_PIN_MS;
@@ -2116,7 +2115,7 @@ export function createConversationViewScope(props: ConversationProps) {
           if (!stickToLatest && start !== undefined) element.scrollTop = start;
         } else if (start !== undefined && !readerLeftLatest && start < element.scrollHeight - element.clientHeight) {
           leaveLatest();
-          answerStartHeld = true;
+          appChosePlace = true;
           element.scrollTop = start;
           place(true);
         } else if (stickToLatest) glideConversationBottom(element);
@@ -2164,6 +2163,7 @@ export function createConversationViewScope(props: ConversationProps) {
       if (boundaryIndex === undefined) return;
       unreadOpening.pending = false;
       unreadOpening.holding = true;
+      appChosePlace = true;
       stickToLatest = false;
       if (latestScrollFrame !== undefined) cancelAnimationFrame(latestScrollFrame);
       if (latestScrollSettleFrame !== undefined) cancelAnimationFrame(latestScrollSettleFrame);
@@ -2550,7 +2550,7 @@ export function createConversationViewScope(props: ConversationProps) {
   }
   function stopFollowingLatest() {
     stickToLatest = false;
-    answerStartHeld = false;
+    appChosePlace = false;
     unreadOpening.holding = false;
     if (latestScrollFrame !== undefined) cancelAnimationFrame(latestScrollFrame);
     if (latestScrollSettleFrame !== undefined) cancelAnimationFrame(latestScrollSettleFrame);
@@ -2565,7 +2565,7 @@ export function createConversationViewScope(props: ConversationProps) {
       stopFollowingLatest();
       updateScrollFade(scrollElement);
     } else if (scrollElement.scrollTop > lastScrollTop) {
-      answerStartHeld = false;
+      appChosePlace = false;
       unreadOpening.holding = false;
     }
   }
@@ -2587,7 +2587,7 @@ export function createConversationViewScope(props: ConversationProps) {
     if (moved < 0 && (readerDragging || intent?.up === true)) leaveLatest();
     else if (moved > 0 && (readerDragging || intent?.up === false)) {
       readerLeftLatest = false;
-      answerStartHeld = false;
+      appChosePlace = false;
       unreadOpening.holding = false;
     }
     if (!readerLeftLatest && element.scrollHeight - element.scrollTop - element.clientHeight <= 80) {
