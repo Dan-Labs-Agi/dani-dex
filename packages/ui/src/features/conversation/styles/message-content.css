@@ -694,10 +694,7 @@
   visibility: hidden;
 }
 
-.message-content-resize[aria-busy="true"]
-  > .message-content-blocks
-  > :last-child
-  :is(.message-data-table, .message-markdown-table) {
+.message-content-resize[aria-busy="true"] :is(.message-data-table, .message-markdown-table) {
   table-layout: fixed;
 }
 
