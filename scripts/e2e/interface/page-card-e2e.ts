@@ -172,7 +172,7 @@ try {
     await kinds.boundingBox(),
   ];
   assert.ok(cardBox && titleBox && kindsBox);
-  assert.ok(cardBox.width <= 720, "The card is not narrow at the smallest window.");
+  assert.ok(cardBox.width <= 720, "Open the sidebar at its default width first.");
   assert.ok(titleBox.width > 40 && titleBox.height > 10, "The narrow card hides the marketplace title.");
   assert.ok(titleBox.y >= cardBox.y && titleBox.y + titleBox.height <= kindsBox.y, "The title is not in the top row.");
   await page.screenshot({ path: resolve(OUT, "marketplace-narrow.png") });
