@@ -17,8 +17,9 @@ import { type TextValue, useText } from "../../text";
 import { CreditsExplainerDialog } from "../credits/CreditsExplainerDialog";
 import type { HelpMenuProps } from "../updates/HelpMenu";
 import { HelpMenuEntries, SendFeedbackEntry } from "../updates/HelpMenuEntries";
+import { limitState } from "../usage/usage-limit-view";
 import type { PageRailProps } from "./PageRail";
-import { topUsageLimit, UsageLimitRing, usageLimitState } from "./usage-top-limit";
+import { topUsageLimit, UsageLimitRing } from "./usage-top-limit";
 import "./account-row.css";
 
 const DAY_MS = 86_400_000;
@@ -57,7 +58,7 @@ function UsageEntry(props: Pick<PageRailProps, "usageRows" | "mediaCredits" | "c
             <span class="ui-menu-trailing account-menu-usage" title={limit().name}>
               <UsageLimitRing
                 usedPercent={100 - limit().remainingPercent}
-                state={usageLimitState(limit().remainingPercent)}
+                state={limitState(limit().remainingPercent)}
               />
               <bdi>{day() ? t("account.menu.usageResets", { percent: percent(), time: day() ?? "" }) : percent()}</bdi>
             </span>

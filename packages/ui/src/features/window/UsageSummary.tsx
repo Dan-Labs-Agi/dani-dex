@@ -7,20 +7,17 @@ import { useText } from "../../text";
 import { type AccountUsageProviderRow, accountUsageRowKey } from "../account/account-usage-view";
 import { createResetClock, UsageBar, useUsedPercent } from "../usage/UsageLimits";
 import {
-  type LimitState,
   limitState,
   mediaCreditsRemaining,
   mostUsedMediaCredits,
-  mostUsedRingWindow,
   mostUsedWindow,
   reportingRows,
   usageResetInText,
   usageResetsAtText,
 } from "../usage/usage-limit-view";
 import type { CustomAgentUsageRailRow, MediaCreditsRailRow, PageRailProps } from "./PageRail";
+import { topUsageLimit, UsageLimitRing } from "./usage-top-limit";
 import "./usage-summary.css";
-
-const RING_CAP = 1.45;
 
 export type UsageSummaryProps = Pick<
   PageRailProps,
@@ -41,40 +38,6 @@ export type UsageSummaryProps = Pick<
   | "onCreditPrices"
   | "creditModels"
 > & { creditsCurrent: boolean };
-
-interface TopLimit {
-  name: string;
-  remainingPercent: number;
-  resetsAtLabel: string | null;
-}
-
-function UsageRing(props: { usedPercent: number | undefined; state: LimitState; unavailable: boolean }) {
-  return (
-    <svg class="usage-summary-ring" viewBox="0 0 24 24" aria-hidden="true" data-state={props.state}>
-      <circle
-        class="usage-summary-ring-track"
-        cx="12"
-        cy="12"
-        r="11"
-        pathLength={100}
-        stroke-dasharray={props.unavailable ? "4 6" : undefined}
-      />
-      <Show when={props.usedPercent}>
-        {(used) => (
-          <circle
-            class="usage-summary-ring-arc"
-            cx="12"
-            cy="12"
-            r="11"
-            pathLength={100}
-            stroke-dasharray={used() >= 100 ? "100 0" : `${Math.max(0.01, used() - 2 * RING_CAP)} 100`}
-            stroke-dashoffset={used() >= 100 ? 0 : -RING_CAP}
-          />
-        )}
-      </Show>
-    </svg>
-  );
-}
 
 function OverallRow(props: {
   provider: ProviderLogoVariant;
@@ -287,23 +250,7 @@ export function UsageSummary(props: UsageSummaryProps) {
   const [open, setOpen] = createSignal(false);
   let ring: HTMLElement | undefined;
   const rows = createMemo(() => reportingRows(props.usageRows));
-  const top = createMemo(() => {
-    const limits = rows().flatMap((row): TopLimit[] => {
-      const window = mostUsedRingWindow(row);
-      if (!window) return [];
-      const name = t("account.usage.window.group", { group: row.name, window: window.label });
-      return [{ name, remainingPercent: window.remainingPercent, resetsAtLabel: window.resetsAtLabel }];
-    });
-    for (const row of props.mediaCredits ?? []) {
-      const remainingPercent = mediaCreditsRemaining(row);
-      if (row.quota === null || remainingPercent === null) continue;
-      limits.push({ name: row.name, remainingPercent, resetsAtLabel: null });
-    }
-    return limits.reduce<TopLimit | undefined>(
-      (most, limit) => (most && most.remainingPercent <= limit.remainingPercent ? most : limit),
-      undefined,
-    );
-  });
+  const top = createMemo(() => topUsageLimit(props.usageRows, props.mediaCredits ?? [], t));
   const unavailable = () => top() === undefined && rows().length > 0;
   const shown = () =>
     rows().length + (props.customAgentUsage?.length ?? 0) + (props.mediaCredits?.length ?? 0) > 0 ||
@@ -366,7 +313,7 @@ export function UsageSummary(props: UsageSummaryProps) {
             aria-label={label()}
             data-current={props.creditsCurrent ? "" : undefined}
           >
-            <UsageRing
+            <UsageLimitRing
               usedPercent={top() && 100 - (top()?.remainingPercent ?? 100)}
               state={limitState(top()?.remainingPercent ?? 100)}
               unavailable={unavailable()}

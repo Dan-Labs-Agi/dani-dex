@@ -139,49 +139,6 @@
   background: var(--dani-badge-new);
 }
 
-.window-rail-usage-card .account-usage-refresh {
-  display: none;
-}
-
-.account-usage-popover.window-rail-usage-card {
-  display: flex;
-  overflow: hidden;
-  flex-direction: column;
-  transition: none;
-  transform-origin: var(--kb-tooltip-content-transform-origin);
-}
-
-.window-rail-usage-card .account-usage-popover-header {
-  flex: none;
-}
-
-.window-rail-usage-card .account-usage-providers {
-  --window-rail-usage-fade-top: 0px;
-  --window-rail-usage-fade-bottom: 0px;
-  min-height: 0;
-  overflow-y: auto;
-  scrollbar-width: none;
-  mask-image: linear-gradient(
-    to bottom,
-    var(--dani-transparent),
-    var(--dani-text-primary) var(--window-rail-usage-fade-top),
-    var(--dani-text-primary) calc(100% - var(--window-rail-usage-fade-bottom)),
-    var(--dani-transparent)
-  );
-}
-
-.window-rail-usage-card .account-usage-providers::-webkit-scrollbar {
-  display: none;
-}
-
-.window-rail-usage-card .account-usage-providers.scroll-fade-top {
-  --window-rail-usage-fade-top: calc(var(--dani-space-1) * 6);
-}
-
-.window-rail-usage-card .account-usage-providers.scroll-fade-bottom {
-  --window-rail-usage-fade-bottom: calc(var(--dani-space-1) * 6);
-}
-
 .window-rail-usage:empty {
   display: none;
 }
@@ -205,56 +162,6 @@
 
 :root:has(.window-rail .usage-summary-trigger) .usage-summary-card:dir(rtl) {
   translate: calc(-1 * var(--window-rail-card-start)) calc(var(--dani-control-lg) + var(--dani-space-2));
-}
-
-.window-rail-button.window-rail-credits {
-  height: auto;
-  flex-direction: column;
-  gap: var(--dani-space-1);
-  padding-block: var(--dani-space-1-5);
-}
-
-.window-rail-button .window-rail-credits-logo {
-  width: var(--dani-icon-sm);
-  height: var(--dani-icon-sm);
-  overflow: visible;
-  fill: var(--dani-provider-current);
-}
-
-.window-rail-credits-count {
-  color: var(--dani-text-secondary);
-  font-size: var(--dani-text-sm);
-  font-weight: var(--dani-weight-semibold);
-  font-variant-numeric: tabular-nums;
-  line-height: 1;
-}
-
-.window-rail-credits-count[data-usage-tone="warning"] {
-  color: var(--dani-warning-text);
-}
-
-.window-rail-credits-count[data-usage-tone="critical"] {
-  color: var(--dani-danger-text);
-}
-
-.window-rail-credits-badge {
-  position: absolute;
-  top: 1px;
-  right: 1px;
-  display: grid;
-  place-items: center;
-  min-width: 12px;
-  height: 12px;
-  padding: 0 2px;
-  box-sizing: border-box;
-  border-radius: var(--dani-radius-pill);
-  background: var(--dani-bg-control);
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--dani-text-primary) 10%, transparent);
-  color: var(--dani-text-primary);
-  font-size: var(--dani-glyph-sm);
-  font-weight: var(--dani-weight-medium);
-  font-variant-numeric: tabular-nums;
-  line-height: 1;
 }
 
 .window-rail-more-menu .window-rail-more-row {

@@ -7,7 +7,7 @@ import { useText } from "@dani-dex/ui/text";
 import type { JSX } from "@solidjs/web";
 import { createEffect, createSignal, For, onCleanup, Show, untrack } from "solid-js";
 import type { AgentProfile } from "../../data";
-import { CreditsBuyButton } from "../credits/CreditsRailChip";
+import { CreditsBuyButton } from "../credits/CreditsBuyButton";
 import { UiBlockCard } from "./ui-blocks/UiBlockCard";
 
 const THANKS_MS = 1_400;

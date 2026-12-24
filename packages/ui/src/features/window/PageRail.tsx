@@ -1,6 +1,5 @@
-import { AppLogo, type AppLogoVariant, ProviderLogo } from "@dani-dex/brand";
+import { AppLogo, type AppLogoVariant } from "@dani-dex/brand";
 import type { CreditMediaModel } from "@dani-dex/contracts/credit-media";
-import { usageTone } from "@dani-dex/team-client/plan-limits";
 import {
   Bot,
   BriefcaseBusiness,
@@ -25,7 +24,6 @@ import {
   toast,
   Waypoints,
 } from "@dani-dex/ui";
-import { AccountUsageWindowList } from "@dani-dex/ui/features/account/AccountUsageDetails";
 import type { AccountUsageProviderRow } from "@dani-dex/ui/features/account/account-usage-view";
 import { useText } from "@dani-dex/ui/text";
 import { Dynamic, type JSX } from "@solidjs/web";
@@ -70,9 +68,7 @@ function RailContextMenu(props: {
 function RailButton(props: {
   label: string;
   name?: string | undefined;
-  card?: () => JSX.Element;
   current?: boolean;
-  class?: string;
   menu?: readonly RailMenuItem[] | undefined;
   onClick: (button: HTMLElement) => void;
   onPreload?: (() => void) | undefined;
@@ -90,7 +86,7 @@ function RailButton(props: {
     <Button
       variant="ghost"
       type="button"
-      class={props.class ? `window-rail-button ${props.class}` : "window-rail-button"}
+      class="window-rail-button"
       aria-label={props.label}
       aria-current={props.current ? "page" : undefined}
       onPointerEnter={() => props.onPreload?.()}
@@ -130,26 +126,9 @@ function RailButton(props: {
     </Show>
   );
   return (
-    <Show
-      when={props.card}
-      fallback={
-        <MotionTooltip content={props.label} placement="right" suppressed={menuOpen() || place === "rows"}>
-          {button()}
-        </MotionTooltip>
-      }
-    >
-      {(card) => (
-        <MotionTooltip
-          content={card()()}
-          class="ui-popover-menu-surface account-usage-popover window-rail-usage-card"
-          placement="right-end"
-          openDelay={250}
-          closeDelay={75}
-        >
-          {button()}
-        </MotionTooltip>
-      )}
-    </Show>
+    <MotionTooltip content={props.label} placement="right" suppressed={menuOpen() || place === "rows"}>
+      {button()}
+    </MotionTooltip>
   );
 }
 
@@ -168,84 +147,6 @@ export interface MediaCreditsRailRow {
   available: number;
   quota: number | null;
   number?: number | undefined;
-}
-
-function mediaCreditsPercent(row: MediaCreditsRailRow): number {
-  const quota = row.quota ?? 0;
-  return quota > 0 ? Math.min(100, Math.round((row.available / quota) * 100)) : 0;
-}
-
-function mediaCreditsTone(row: MediaCreditsRailRow) {
-  if (row.quota !== null) return usageTone(mediaCreditsPercent(row));
-  return row.available > 0 ? "neutral" : "critical";
-}
-
-export function MediaCreditsButton(props: { row: MediaCreditsRailRow; onOpen: (button: HTMLElement) => void }) {
-  const { t, format } = useText();
-  const percent = () => mediaCreditsPercent(props.row);
-  const label = () => {
-    const credits = format.number(props.row.available);
-    const quota = props.row.quota;
-    return quota !== null
-      ? t("app.rail.mediaCreditsQuota", { name: props.row.name, credits, quota: format.number(quota) })
-      : t("app.rail.mediaCredits", { name: props.row.name, credits });
-  };
-  return (
-    <RailButton
-      label={label()}
-      card={() => (
-        <ul class="account-usage-providers" aria-label={props.row.name}>
-          <li class="account-usage-provider">
-            <ProviderLogo provider={props.row.provider} class="account-usage-provider-logo" />
-            <Show
-              when={props.row.quota !== null}
-              fallback={
-                <>
-                  <span class="account-usage-provider-copy">
-                    <strong class="account-usage-provider-name">{props.row.name}</strong>
-                    <span class="account-usage-provider-meta">{t("app.rail.mediaCreditsMeta")}</span>
-                  </span>
-                  <strong class="account-usage-provider-remaining">{format.number(props.row.available)}</strong>
-                </>
-              }
-            >
-              <strong class="account-usage-provider-name">{props.row.name}</strong>
-              <AccountUsageWindowList
-                windows={[
-                  {
-                    label: t("app.rail.mediaCreditsWindow", {
-                      credits: format.number(props.row.available),
-                      quota: format.number(props.row.quota ?? 0),
-                    }),
-                    remainingPercent: percent(),
-                    tone: usageTone(percent()),
-                    durationMins: null,
-                    resetsAt: null,
-                    resetsAtLabel: null,
-                  },
-                ]}
-                now={Date.now()}
-              />
-            </Show>
-          </li>
-        </ul>
-      )}
-      class="window-rail-credits"
-      onClick={props.onOpen}
-    >
-      <ProviderLogo provider={props.row.provider} class="window-rail-credits-logo" />
-      <span class="window-rail-credits-count" data-usage-tone={mediaCreditsTone(props.row)} aria-hidden="true">
-        {format.compact(props.row.available)}
-      </span>
-      <Show when={props.row.number}>
-        {(number) => (
-          <span class="window-rail-credits-badge" aria-hidden="true">
-            {number()}
-          </span>
-        )}
-      </Show>
-    </RailButton>
-  );
 }
 
 export type PageRailPage =
@@ -637,31 +538,29 @@ export function PageRail(props: PageRailProps) {
         </RailPlace>
       ),
       foot: () => (
-        <RailPlace value="foot">
-          <ContextMenu.Root modal={false}>
-            <ContextMenu.Trigger class="window-rail-foot account-foot" disabled={!props.onHiddenChange}>
-              <Show when={props.accountMenu}>
-                {(menu) => (
-                  <AccountRow
-                    menu={menu()}
-                    helpShown={shown("help")}
-                    current={props.current}
-                    usageRows={props.usageRows}
-                    mediaCredits={props.mediaCredits}
-                    onUsage={props.onUsage}
-                    onSettings={props.onSettings}
-                    settingsNotice={props.settingsNotice}
-                    onCredits={shownCredits()}
-                    creditBalance={props.creditBalance}
-                  >
-                    {usageSummary()}
-                  </AccountRow>
-                )}
-              </Show>
-            </ContextMenu.Trigger>
-            {itemsMenu()}
-          </ContextMenu.Root>
-        </RailPlace>
+        <ContextMenu.Root modal={false}>
+          <ContextMenu.Trigger class="window-rail-foot account-foot" disabled={!props.onHiddenChange}>
+            <Show when={props.accountMenu}>
+              {(menu) => (
+                <AccountRow
+                  menu={menu()}
+                  helpShown={shown("help")}
+                  current={props.current}
+                  usageRows={props.usageRows}
+                  mediaCredits={props.mediaCredits}
+                  onUsage={props.onUsage}
+                  onSettings={props.onSettings}
+                  settingsNotice={props.settingsNotice}
+                  onCredits={shownCredits()}
+                  creditBalance={props.creditBalance}
+                >
+                  {usageSummary()}
+                </AccountRow>
+              )}
+            </Show>
+          </ContextMenu.Trigger>
+          {itemsMenu()}
+        </ContextMenu.Root>
       ),
       notice: () => props.settingsNotice,
     });

@@ -4,7 +4,6 @@ import { createSignal } from "solid-js";
 import { useText } from "../../text";
 import { CreditsExplainerDialog } from "../credits/CreditsExplainerDialog";
 import { RailName } from "../window/RailName";
-import { useRailPlace } from "../window/rail-place";
 import { HelpMenuEntries, SendFeedbackEntry } from "./HelpMenuEntries";
 
 export interface HelpMenuNews {
@@ -28,7 +27,6 @@ export interface HelpMenuProps {
 
 export function HelpMenu(props: HelpMenuProps) {
   const { t } = useText();
-  const place = useRailPlace();
   const [open, setOpen] = createSignal(false);
   const [explaining, setExplaining] = createSignal(false);
   const explain = () => {
@@ -38,14 +36,14 @@ export function HelpMenu(props: HelpMenuProps) {
   return (
     <>
       <DropdownMenu.Root
-        placement={place === "foot" ? "top-end" : "right-end"}
+        placement="right-end"
         gutter={10}
         onOpenChange={(next) => {
           setOpen(next);
           if (next) props.onOpen?.();
         }}
       >
-        <MotionTooltip content={t("app.help.label")} placement={place === "foot" ? "top" : "right"} suppressed={open()}>
+        <MotionTooltip content={t("app.help.label")} placement="right" suppressed={open()}>
           <DropdownMenu.Trigger class={props.triggerClass} aria-label={t("app.help.label")}>
             <CircleQuestionMark aria-hidden="true" />
             <RailName>{t("app.help.label")}</RailName>

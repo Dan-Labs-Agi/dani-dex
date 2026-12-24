@@ -1,13 +1,11 @@
-import { usageTone } from "@dani-dex/team-client/plan-limits";
 import { Show } from "solid-js";
 import type { TextValue } from "../../text";
 import type { AccountUsageProviderRow } from "../account/account-usage-view";
+import { type LimitState, mediaCreditsRemaining, mostUsedRingWindow, reportingRows } from "../usage/usage-limit-view";
 import type { MediaCreditsRailRow } from "./PageRail";
 import "./usage-summary.css";
 
 const RING_CAP = 1.45;
-
-type UsageLimitState = "neutral" | "warning" | "critical";
 
 interface TopUsageLimit {
   name: string;
@@ -16,38 +14,21 @@ interface TopUsageLimit {
   resetsAtLabel: string | null;
 }
 
-export function usageLimitState(remainingPercent: number): UsageLimitState {
-  if (remainingPercent <= 0) return "critical";
-  return usageTone(remainingPercent) === "neutral" ? "neutral" : "warning";
-}
-
-function reportingRows(usageRows: readonly AccountUsageProviderRow[]): AccountUsageProviderRow[] {
-  const rows = usageRows.filter((row) => row.reportsUsage && (row.windows.length > 0 || row.readFailed));
-  const owner = (row: AccountUsageProviderRow) =>
-    rows.find((other) => other.accountId === null && other.provider === row.sharedQuotaWith);
-  return rows.filter((row) => !owner(row)).flatMap((row) => [row, ...rows.filter((other) => owner(other) === row)]);
-}
-
-function teamCreditsRemaining(row: MediaCreditsRailRow, quota: number): number {
-  return quota > 0 ? Math.min(100, Math.round((row.available / quota) * 100)) : 0;
-}
-
 export function topUsageLimit(
   usageRows: readonly AccountUsageProviderRow[],
   mediaCredits: readonly MediaCreditsRailRow[],
   t: TextValue["t"],
 ): TopUsageLimit | undefined {
-  const limits: TopUsageLimit[] = reportingRows(usageRows).flatMap((row) =>
-    (row.ringWindows.length > 0 ? row.ringWindows : row.windows).map((window) => ({
-      name: t("account.usage.window.group", { group: row.name, window: window.label }),
-      remainingPercent: window.remainingPercent,
-      resetsAt: window.resetsAt,
-      resetsAtLabel: window.resetsAtLabel,
-    })),
-  );
+  const limits = reportingRows(usageRows).flatMap((row): TopUsageLimit[] => {
+    const window = mostUsedRingWindow(row);
+    if (!window) return [];
+    const name = t("account.usage.window.group", { group: row.name, window: window.label });
+    const { remainingPercent, resetsAt, resetsAtLabel } = window;
+    return [{ name, remainingPercent, resetsAt, resetsAtLabel }];
+  });
   for (const row of mediaCredits) {
-    if (row.quota === null) continue;
-    const remainingPercent = teamCreditsRemaining(row, row.quota);
+    const remainingPercent = mediaCreditsRemaining(row);
+    if (row.quota === null || remainingPercent === null) continue;
     limits.push({ name: row.name, remainingPercent, resetsAt: null, resetsAtLabel: null });
   }
   return limits.reduce<TopUsageLimit | undefined>(
@@ -56,10 +37,17 @@ export function topUsageLimit(
   );
 }
 
-export function UsageLimitRing(props: { usedPercent: number; state: UsageLimitState }) {
+export function UsageLimitRing(props: { usedPercent: number | undefined; state: LimitState; unavailable?: boolean }) {
   return (
     <svg class="usage-summary-ring" viewBox="0 0 24 24" aria-hidden="true" data-state={props.state}>
-      <circle class="usage-summary-ring-track" cx="12" cy="12" r="11" pathLength={100} />
+      <circle
+        class="usage-summary-ring-track"
+        cx="12"
+        cy="12"
+        r="11"
+        pathLength={100}
+        stroke-dasharray={props.unavailable ? "4 6" : undefined}
+      />
       <Show when={props.usedPercent}>
         {(used) => (
           <circle

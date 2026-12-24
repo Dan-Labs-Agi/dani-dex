@@ -240,29 +240,6 @@
   padding: 0;
 }
 
-.app-frame-one-sidebar .window-rail-foot .window-rail-button:is(.window-rail-usage, .window-rail-credits) {
-  gap: var(--dani-space-1);
-  padding-inline: var(--dani-space-1);
-}
-
-.app-frame-one-sidebar .window-rail-foot .window-rail-credits-badge {
-  position: static;
-}
-
-.app-frame-one-sidebar .window-rail-foot .credits-rail-chip {
-  gap: var(--dani-space-0-5);
-}
-
-.app-frame-one-sidebar .window-rail-foot .credits-rail-tile {
-  width: var(--dani-control-sm);
-  height: var(--dani-control-sm);
-  border-radius: var(--dani-radius-md);
-}
-
-.app-frame-one-sidebar .window-rail-foot .credits-rail-count {
-  margin-top: 0;
-}
-
 .app-window > .app-frame.app-frame-one-sidebar:not(.app-frame-sidebar-closed) > .sidebar > :not(.sidebar-topbar),
 .app-window > .app-frame.app-frame-one-sidebar:not(.app-frame-sidebar-closed) > .left-panel-resizer {
   visibility: visible;
