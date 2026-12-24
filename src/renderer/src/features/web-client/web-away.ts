@@ -1,6 +1,6 @@
 import type { AgentRuntimeSnapshot } from "@dani-dex/contracts/ipc";
 import type { SidebarAway, SidebarRunningNow } from "@dani-dex/ui/features/sidebar/sidebar-types";
-import { createMemo, createSignal, onSettled } from "solid-js";
+import { createMemo, createSignal, onCleanup } from "solid-js";
 import { toAgentMessages } from "../../app-message-projection";
 import { appendLatestRuntimeMessages } from "../agents/agent-runtime-snapshot";
 import { createAway } from "../away/away";
@@ -17,7 +17,7 @@ export function createWebAway(input: {
   const { state, onHostEvent } = input.workspace;
   const serverId = () => state.host?.hostId;
   const [latest, setLatest] = createSignal<{ hostId: string | undefined; snapshot: AgentRuntimeSnapshot }>();
-  onSettled(() =>
+  onCleanup(
     onHostEvent((event) => {
       if (event.type === "runtime-snapshot") setLatest({ hostId: serverId(), snapshot: event.snapshot });
     }),

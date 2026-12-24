@@ -6,7 +6,8 @@ import { type Absence, changeAbsence, type LastLook, lookAgain, readLastLook, wr
 
 const START_MS = 8_000;
 const LOOK_MS = 60_000;
-const COLLECT_MS = 15_000;
+const COLLECT_MS = 30_000;
+const RETURN_CLICK_MS = 400;
 
 export function createAway(input: {
   serverId: () => string | undefined;
@@ -67,16 +68,22 @@ export function createAway(input: {
     const lookWithFocus = () => {
       if (document.hasFocus()) look();
     };
+    let returned: number | undefined;
+    const lookAfterClick = () => {
+      window.clearTimeout(returned);
+      returned = window.setTimeout(look, RETURN_CLICK_MS);
+    };
     lookWithFocus();
     const start = window.setTimeout(() => setStarted(true), START_MS);
     const timer = window.setInterval(lookWithFocus, LOOK_MS);
-    window.addEventListener("focus", look);
+    window.addEventListener("focus", lookAfterClick);
     window.addEventListener("blur", look);
     window.addEventListener("pagehide", lookWithFocus);
     return () => {
       window.clearTimeout(start);
+      window.clearTimeout(returned);
       window.clearInterval(timer);
-      window.removeEventListener("focus", look);
+      window.removeEventListener("focus", lookAfterClick);
       window.removeEventListener("blur", look);
       window.removeEventListener("pagehide", lookWithFocus);
     };
