@@ -680,8 +680,7 @@
 
 .message-entry-agent
   .ui-bubble:has(
-    [data-streamed]
-      > .message-content-blocks
+    .message-content-resize[aria-busy="true"]
       :is(.message-data-table-scroll, .message-markdown-table-scroll, .message-markdown-image)
   ) {
   --message-wide-block-contain: none;
@@ -695,17 +694,21 @@
   visibility: hidden;
 }
 
-[data-streamed] :is(.message-data-table, .message-markdown-table) {
+.message-content-resize[aria-busy="true"]
+  > .message-content-blocks
+  > :last-child
+  :is(.message-data-table, .message-markdown-table) {
   table-layout: fixed;
 }
 
-[data-streamed] :is(.message-markdown-image, .message-markdown-image-button) {
+.message-content-resize[aria-busy="true"] :is(.message-markdown-image, .message-markdown-image-button) {
   width: min(100%, 420px);
 }
 
-[data-streamed] .message-markdown-image {
+.message-content-resize[aria-busy="true"] .message-markdown-image {
   aspect-ratio: 16 / 10;
   background: var(--dani-bg-control);
+  object-fit: scale-down;
 }
 
 .message-entry-agent
