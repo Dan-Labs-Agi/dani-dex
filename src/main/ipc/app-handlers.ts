@@ -14,7 +14,6 @@ import {
   externalLinkAppName,
   GROK_BOT_EXPORT_URL,
 } from "@dani-dex/contracts/ipc";
-import type { AppTranslate } from "@dani-dex/i18n";
 import { analyticsOnByDefault } from "@dani-dex/telemetry";
 import { Effect } from "effect";
 import { app, type BrowserWindow, dialog, type OpenDialogOptions, type WebContents } from "electron";
@@ -88,13 +87,7 @@ setTeamSkillInstaller(async (slugs) => {
   return { installed: result.installed, existing: result.existing, issues: result.issues };
 });
 
-const DANI_DEX_SITE = "https://dani.danlab.dev";
-
-function draftPost(translate: AppTranslate): string {
-  return encodeURIComponent(translate("app.socialFollow.draftPost", { site: "dani.danlab.dev" }));
-}
-
-const EXTERNAL_DESTINATIONS: Record<ExternalDestination, string | ((translate: AppTranslate) => string)> = {
+const EXTERNAL_DESTINATIONS: Record<ExternalDestination, string | (() => string)> = {
   "agent-setup": "https://github.com/Dan-Labs-Agi/dani-dex/blob/main/docs/TROUBLESHOOTING.md",
   "opencode-install": "https://opencode.ai/docs/",
   "opencode-auth": "https://opencode.ai/auth",
@@ -107,21 +100,6 @@ const EXTERNAL_DESTINATIONS: Record<ExternalDestination, string | ((translate: A
   guides: "https://dani.danlab.dev/guides",
   discord: "https://dani.danlab.dev",
   github: "https://github.com/Dan-Labs-Agi/dani-dex",
-  x: "https://dani.danlab.dev",
-  threads: "https://www.threads.com/@dani.danlab.dev",
-  instagram: "https://www.instagram.com/dani.danlab.dev/",
-  tiktok: "https://www.tiktok.com/@dani.danlab.dev",
-  facebook: "https://dani.danlab.dev",
-  linkedin: "https://dani.danlab.dev",
-  reddit: "https://dani.danlab.dev",
-  "x-post": (translate) => `https://x.com/intent/post?text=${draftPost(translate)}`,
-  "threads-post": (translate) => `https://www.threads.com/intent/post?text=${draftPost(translate)}`,
-  "linkedin-post": `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(DANI_DEX_SITE)}`,
-  "reddit-post": (translate) =>
-    `https://www.reddit.com/submit?type=TEXT&title=${encodeURIComponent(translate("app.socialFollow.redditTitle"))}&text=${draftPost(translate)}`,
-  "facebook-post": `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(DANI_DEX_SITE)}`,
-  "instagram-post": "https://www.instagram.com/",
-  "tiktok-post": "https://www.tiktok.com/upload",
   "grok-bot-export": GROK_BOT_EXPORT_URL,
   "hosted-server-contact": HOSTED_SERVER_CONTACT_URL,
   download: DOWNLOAD_URL,
@@ -339,7 +317,7 @@ export function appIpcHandlers({
       }),
       openExternal: payloadHandler(parseExternalDestination, (parsed) => {
         const target = EXTERNAL_DESTINATIONS[parsed];
-        return openLink(typeof target === "string" ? target : target(language.translate));
+        return openLink(typeof target === "string" ? target : target());
       }),
       getSentMessageStats: handler(() => service.readSentMessageStats()),
       openUrl: payloadHandler(stringPayload("URL", INPUT_LIMITS.browserUrl), (url) => openHttpLink(url, openLink)),
