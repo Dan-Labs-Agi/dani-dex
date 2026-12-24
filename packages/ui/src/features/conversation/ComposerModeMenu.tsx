@@ -7,6 +7,7 @@ import { createSignal, For, Show } from "solid-js";
 export interface ComposerModeMenuProps {
   mode: AgentMode;
   modes: readonly AgentMode[];
+  asksWhenTold: boolean;
   onChange: (mode: AgentMode) => Promise<void>;
 }
 
@@ -69,7 +70,9 @@ export function ComposerModeMenu(props: ComposerModeMenuProps) {
         tone="default"
         initialFocus="cancel"
         title={t("composer.mode.bypassTitle")}
-        description={t("composer.mode.bypassDescription")}
+        description={t(
+          props.asksWhenTold ? "composer.mode.bypassDescriptionAskFirst" : "composer.mode.bypassDescription",
+        )}
         cancelLabel={t("common.cancel")}
         confirmLabel={t("composer.mode.bypassConfirm")}
         onCancel={() => setConfirming(false)}

@@ -393,6 +393,8 @@ try {
   if (startMode !== "YOLO") {
     await pickMode("YOLO");
     const question = page.getByRole("alertdialog", { name: "Switch this agent to YOLO?", exact: true });
+    await question.waitFor();
+    assert.equal(((await question.textContent()) ?? "").includes("“ask me first”"), modes.includes("Auto"));
     await question.getByRole("button", { name: "Cancel", exact: true }).click();
     await question.waitFor({ state: "hidden" });
     assert.equal(await modeButton.getAttribute("aria-label"), `Mode: ${startMode}`);

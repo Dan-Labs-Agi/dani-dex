@@ -118,6 +118,8 @@ export const messages = defineMessages("composer", {
   "composer.mode.failed": "The mode did not change. Try again.",
   "composer.mode.bypassTitle": "Switch this agent to YOLO?",
   "composer.mode.bypassDescription":
+    "In YOLO the agent runs commands, changes files, and sends messages in your connected apps without asking.",
+  "composer.mode.bypassDescriptionAskFirst":
     "In YOLO the agent runs commands, changes files, and sends messages in your connected apps without asking. If you write “ask me first” in a message, it still asks.",
   "composer.mode.bypassConfirm": "Use YOLO",
   "composer.add.label": "Add to prompt",
