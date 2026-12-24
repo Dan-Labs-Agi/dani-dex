@@ -1,0 +1,77 @@
+.composer-strip {
+  display: flex;
+  height: var(--dani-control-xs);
+  align-items: center;
+  gap: var(--dani-space-2);
+  margin-top: var(--dani-space-1);
+}
+
+.composer-strip .composer-strip-button {
+  min-width: 0;
+  flex: 0 1 auto;
+  border-radius: var(--dani-radius-pill);
+  font-size: var(--dani-text-sm);
+}
+
+.composer-strip .composer-strip-button > span {
+  overflow: hidden;
+  max-width: 240px;
+  line-height: var(--dani-leading-sm);
+  text-overflow: ellipsis;
+}
+
+.composer-strip .composer-strip-button > svg {
+  width: var(--dani-icon-sm);
+  height: var(--dani-icon-sm);
+  flex: none;
+}
+
+.composer-strip-apps {
+  margin-inline-start: auto;
+}
+
+.composer-folder-menu.ui-action-menu {
+  display: flex;
+  min-width: 240px;
+  max-height: min(380px, calc(100dvh - 16px), var(--kb-popper-content-available-height, 380px));
+  flex-direction: column;
+}
+
+.composer-folder-menu.ui-action-menu > :not(.composer-folder-list) {
+  flex: none;
+}
+
+.composer-folder-menu .composer-folder-search {
+  margin: calc(var(--ui-menu-padding) * -1) calc(var(--ui-menu-padding) * -1) var(--ui-menu-padding);
+}
+
+.composer-folder-search-input,
+.composer-folder-search-input:focus,
+.composer-folder-search-input:focus-visible {
+  border: 0;
+  outline: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.composer-folder-head {
+  display: grid;
+}
+
+.composer-folder-head > strong {
+  color: var(--dani-text-primary);
+  font-weight: var(--dani-weight-medium);
+}
+
+.composer-folder-list {
+  min-height: 0;
+  flex: 0 1 auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.composer-folder-list [role="menuitemcheckbox"] > .composer-folder-parent {
+  flex: 0 1000 auto;
+  color: var(--dani-text-muted);
+  font-size: var(--dani-text-sm);
+}

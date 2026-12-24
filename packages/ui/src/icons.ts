@@ -75,6 +75,7 @@ export { default as Folder } from "lucide-solid/icons/folder";
 export { default as FolderInput } from "lucide-solid/icons/folder-input";
 export { default as FolderOpen } from "lucide-solid/icons/folder-open";
 export { default as FolderPlus } from "lucide-solid/icons/folder-plus";
+export { default as FolderX } from "lucide-solid/icons/folder-x";
 export { default as GalleryVerticalEnd } from "lucide-solid/icons/gallery-vertical-end";
 export { default as Gauge } from "lucide-solid/icons/gauge";
 export { default as Gift } from "lucide-solid/icons/gift";
