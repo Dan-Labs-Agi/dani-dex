@@ -204,6 +204,8 @@ export const WorkspaceFileLinks: Story = {
         "",
         "1. Run `echo three > third.txt` in the working folder.",
         "2. Read the file back with `cat third.txt`, then open `third.txt` or `Q3 report.pdf`.",
+        "3. On Windows, run `Test-Path third.txt`, `Rename-Item a.txt b.txt` or `type third.txt`.",
+        "4. The other files are `meeting notes.md`, `Terms & Conditions.pdf` and `./My Docs/plan.md`.",
       ].join("\n"),
       status: undefined,
       attachments: [],
