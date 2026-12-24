@@ -38,7 +38,7 @@ const STATE_LABEL = {
 
 const GENERAL_AGENT_TYPE = "general-purpose";
 
-function createClock(running: () => boolean) {
+export function createClock(running: () => boolean) {
   const [now, setNow] = createSignal(Date.now());
   createEffect(running, (active) => {
     setNow(Date.now());

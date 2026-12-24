@@ -9,6 +9,7 @@ import type {
   TeamPresenceMember,
 } from "@dani-dex/contracts/ipc";
 import type { AppTextKey } from "@dani-dex/i18n";
+import type { RunningJob, RunningWork, WorkAnswer, WorkPlace, WorkRequest } from "@dani-dex/team-client/running-work";
 import type { JSX } from "@solidjs/web";
 import type { ActivityIconKind } from "../../activity-icon";
 import type { AvatarMood } from "../../bloub-avatar";
@@ -72,6 +73,7 @@ export interface SidebarProps {
   activeDirectMemberId: string | null;
   agentStates: Record<string, SidebarAgentState>;
   channelWaits?: Record<string, SidebarChannelWait> | undefined;
+  runningNow?: SidebarRunningNow | undefined;
   channelPreviewsPending?: boolean | undefined;
   agentMoods: Record<string, AvatarMood>;
   layout: SidebarLayoutSnapshot;
@@ -132,6 +134,22 @@ export interface SidebarProps {
         onSelect: () => void;
       }
     | undefined;
+}
+
+export interface RunningJobFacts {
+  activity: ActivityIconKind;
+  progress?: string | undefined;
+  steps?: number | undefined;
+  startedAt?: number | undefined;
+  plan?: { done: number; total: number } | undefined;
+}
+
+export interface SidebarRunningNow {
+  work: RunningWork;
+  facts: (job: RunningJob) => RunningJobFacts;
+  onOpen: (place: WorkPlace) => void;
+  onAnswer: (request: WorkRequest, answer: WorkAnswer) => Promise<boolean>;
+  onSeeAll?: (() => void) | undefined;
 }
 
 export interface SidebarAgentThreads {

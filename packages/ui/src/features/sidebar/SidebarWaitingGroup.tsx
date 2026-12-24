@@ -9,14 +9,20 @@ import { useSidebarScope } from "./sidebar-scope";
 import type { SidebarChatItem } from "./sidebar-types";
 
 export function SidebarWaitingGroup() {
-  const { waitingChats } = useSidebarScope();
+  const { props, waitingChats } = useSidebarScope();
   const { t } = useText();
+  const requests = () => props.runningNow?.work.requests.length;
   return (
     <SidebarChatGroup
       chats={waitingChats()}
-      count={waitingChats().length}
+      count={requests() ?? waitingChats().length}
+      more={props.runningNow?.work.more}
       title={t("sidebar.waiting.title")}
-      label={t("sidebar.waiting.label", { count: waitingChats().length })}
+      label={
+        requests() === undefined
+          ? t("sidebar.waiting.label", { count: waitingChats().length })
+          : t("sidebar.waiting.requests", { count: requests() ?? 0 })
+      }
     />
   );
 }
@@ -61,6 +67,7 @@ export function SidebarUnreadGroup() {
 function SidebarChatGroup(props: {
   chats: SidebarChatItem[];
   count: number;
+  more?: boolean | undefined;
   title: string;
   label: string;
   class?: string;
@@ -72,6 +79,7 @@ function SidebarChatGroup(props: {
       <Show when={props.count > 0}>
         <span class="sidebar-waiting-group-count" aria-hidden="true">
           {props.count}
+          {props.more ? "+" : ""}
         </span>
       </Show>
     </h2>
