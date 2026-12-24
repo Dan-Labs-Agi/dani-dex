@@ -21,6 +21,7 @@ export type AgentStep =
       endedAt?: number | undefined;
       error?: string | undefined;
     }
+  | { id: string; kind: "note"; text: string }
   | { id: string; kind: "memory"; change: ConversationMemoryChange }
   | { id: string; kind: "memory-summary"; text: string };
 
@@ -60,6 +61,7 @@ export function AgentStepList(props: {
   const capped = () => contentHeight() > STEPS_MAX_HEIGHT;
   const scrolls = () => !props.live && capped();
   const offset = () => (props.live && capped() ? STEPS_MAX_HEIGHT - contentHeight() : 0);
+  const newestStep = createMemo(() => props.steps.findLastIndex((step) => step.kind !== "note"));
   return (
     <section
       id={props.id}
@@ -78,7 +80,9 @@ export function AgentStepList(props: {
               data-step-id={step().id}
               data-focused={props.focus?.id === step().id ? "" : undefined}
             >
-              <StepIcon step={step()} newest={props.live && index() === props.steps.length - 1} />
+              <Show when={step().kind !== "note"} fallback={<span class="agent-step-icon" aria-hidden="true" />}>
+                <StepIcon step={step()} newest={props.live && index() === newestStep()} />
+              </Show>
               <StepBody step={step()} />
             </li>
           )}
@@ -112,6 +116,18 @@ function stepBody(step: AgentStep, text: TextValue): JSX.Element {
           )}
         </Show>
         {change.action === "forgotten" ? <s dir="auto">{change.text}</s> : <span dir="auto">{change.text}</span>}
+      </span>
+    );
+  }
+  if (step.kind === "note") {
+    return (
+      <span class="agent-step-note">
+        <span class="agent-step-note-word">{text.t("chat.row.givenToAgent")}</span>
+        <Show when={step.text.trim()}>
+          <span class="agent-step-note-text" dir="auto">
+            {step.text}
+          </span>
+        </Show>
       </span>
     );
   }

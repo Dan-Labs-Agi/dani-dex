@@ -1,3 +1,5 @@
+import { expandAttachmentReferences } from "@dani-dex/contracts/attachment-references";
+import { expandChatTagReferences } from "@dani-dex/contracts/chat-tag-references";
 import { analyticsTokens, type ConversationTurnTrace } from "@dani-dex/contracts/ipc";
 import type { ActivityIconKind } from "@dani-dex/ui/activity-icon";
 import type { AgentMessage } from "@dani-dex/ui/data";
@@ -9,6 +11,7 @@ import { createEffect, createMemo, createSignal } from "solid-js";
 import { activityIcon, type TurnEnd, type TurnStepLine, type TurnStepLines } from "./turn-step-lines";
 
 const NO_STEPS: AgentStep[] = [];
+const noteArrivals = new Map<string, number>();
 
 export const SUBAGENT_SPAN_PREFIX = "subagent:";
 const REPLY_SPAN_PREFIX = "reply:";
@@ -52,7 +55,7 @@ interface TraceLabels {
   agentNames: (ids: readonly string[]) => string;
 }
 
-type TimedStep = { step: AgentStep; at: number };
+type TimedStep = { step: AgentStep; at: number; windowClock?: boolean };
 
 export function lineStep({ id, text, activity, endedAt, error }: TurnStepLine): AgentStep {
   return { id, kind: "progress", text, activity, endedAt, error };
@@ -258,13 +261,36 @@ export function isTurnAnswer(message: AgentMessage): boolean {
   return message.author === "agent" && message.kind === "text" && !silentAgentAnswer(message);
 }
 
+export function sentByPerson(message: AgentMessage): boolean {
+  return message.author === "you" && !message.routine && !message.exchange;
+}
+
+function noteKey(note: AgentMessage): string {
+  return `${note.id}@${note.createdAt}`;
+}
+
+function withNotes(timed: readonly TimedStep[], notes: readonly AgentMessage[]): TimedStep[] {
+  const placed = [...timed];
+  for (const note of notes) {
+    const given = Date.parse(note.createdAt ?? "") || Number.POSITIVE_INFINITY;
+    const arrived = noteArrivals.get(noteKey(note)) ?? given;
+    let index = placed.findLastIndex(({ windowClock, at }) => windowClock && at <= arrived) + 1;
+    for (let next = placed[index]; next && !next.windowClock && next.at <= given; next = placed[index]) index += 1;
+    const text = expandAttachmentReferences(expandChatTagReferences(note.body));
+    placed.splice(index, 0, { step: { id: note.id, kind: "note", text }, at: given });
+  }
+  return placed;
+}
+
 export function createTurnSteps(deps: {
   messages: () => readonly AgentMessage[];
   lines: () => TurnStepLines | undefined;
   activeTurnId: () => string | null | undefined;
+  joinedServer?: () => boolean;
 }) {
   const seenAt = new Map<string, number>();
   const lists = new Map<string, AgentStep[]>();
+  let openedTurns: ReadonlySet<string> = new Set();
   const sources = createMemo(() => {
     const thinking = new Map<string, AgentMessage>();
     const memory = new Map<string, AgentMessage>();
@@ -277,6 +303,7 @@ export function createTurnSteps(deps: {
     const sent = new Map<string, AgentMessage[]>();
     const replies = new Map<string, AgentMessage[]>();
     const ends = new Map<string, TurnEnd>();
+    const notes = new Map<string, AgentMessage[]>();
     for (const message of deps.messages()) {
       const replyTo = message.exchange?.direction === "incoming" ? message.exchange.replyToMessageId : null;
       if (replyTo) replies.set(replyTo, [...(replies.get(replyTo) ?? []), message]);
@@ -288,6 +315,11 @@ export function createTurnSteps(deps: {
       if (message.trace) traces.set(turnId, message.trace);
       const end = messageEnd(message);
       if (end) ends.set(turnId, end);
+      if (message.steered && sentByPerson(message)) {
+        notes.set(turnId, [...(notes.get(turnId) ?? []), message]);
+        if (deps.joinedServer?.() && openedTurns.has(turnId) && !noteArrivals.has(noteKey(message)))
+          noteArrivals.set(noteKey(message), Date.now());
+      }
       if (message.kind === "thinking") thinking.set(turnId, message);
       else if (message.kind === "memory-changes") memory.set(turnId, message);
       else if (message.kind === "subagents") subagents.set(turnId, message);
@@ -301,7 +333,21 @@ export function createTurnSteps(deps: {
     const lines = deps.lines() ?? {};
     for (const turnId of lists.keys())
       if (!thinking.has(turnId) && !memory.has(turnId) && !lines[turnId] && !traces.has(turnId)) lists.delete(turnId);
-    return { thinking, memory, subagents, answers, silent, answerTimes, startTimes, traces, sent, replies, ends };
+    openedTurns = new Set(startTimes.keys());
+    return {
+      thinking,
+      memory,
+      subagents,
+      answers,
+      silent,
+      answerTimes,
+      startTimes,
+      traces,
+      sent,
+      replies,
+      ends,
+      notes,
+    };
   });
 
   function timedSteps(turnId: string): TimedStep[] {
@@ -318,7 +364,7 @@ export function createTurnSteps(deps: {
       timed.push({ step: { id, kind: "thinking", text }, at });
     }
     const lines = deps.lines()?.[turnId]?.lines ?? [];
-    for (const line of lines) timed.push({ step: lineStep(line), at: line.at });
+    for (const line of lines) timed.push({ step: lineStep(line), at: line.at, windowClock: true });
     if (lines.length === 0) {
       for (const step of sources().traces.get(turnId)?.steps ?? []) {
         const at = Date.parse(step.startedAt);
@@ -340,9 +386,11 @@ export function createTurnSteps(deps: {
 
   function stepsOf(turnId: string | null | undefined): AgentStep[] {
     if (!turnId) return [];
-    const { memory } = sources();
-    const steps = timedSteps(turnId).map(({ step }) => step);
+    const { memory, notes } = sources();
+    const timed = timedSteps(turnId);
     const changes = memory.get(turnId);
+    const given = timed.length > 0 || changes ? (notes.get(turnId) ?? []) : [];
+    const steps = withNotes(timed, given).map(({ step }) => step);
     if (changes?.memoryChanges) {
       for (const [index, change] of changes.memoryChanges.entries())
         steps.push({ id: `${changes.id}:${index}`, kind: "memory", change });

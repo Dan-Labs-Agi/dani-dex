@@ -1,7 +1,7 @@
 import type { AgentMessage } from "@dani-dex/ui/data";
 import { silentAgentAnswer } from "@dani-dex/ui/features/conversation/new-message-tally";
 import { quietRunStepsRow } from "./routine-run-timeline";
-import { isTurnAnswer } from "./turn-steps";
+import { isTurnAnswer, sentByPerson } from "./turn-steps";
 
 interface TurnFacts {
   answered: boolean;
@@ -115,10 +115,6 @@ export function turnLineRow(
     ...(beside.createdAt === undefined ? {} : { createdAt: beside.createdAt }),
     ...(itemIds === undefined ? {} : { itemIds }),
   };
-}
-
-function sentByPerson(message: AgentMessage): boolean {
-  return message.author === "you" && !message.routine && !message.exchange;
 }
 
 function startsTurn(row: AgentMessage): boolean {
