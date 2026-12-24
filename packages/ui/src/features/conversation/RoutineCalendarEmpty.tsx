@@ -77,9 +77,6 @@ const SAMPLE_RUNS: SampleRun[] = [
 
 const STEP_MS = 2200;
 const LIFE = 3;
-const WRITE_START_MS = 900;
-const MS_PER_CHAR = 55;
-const LINE_GAP_MS = 160;
 
 export interface RoutineCalendarEmptyProps {
   days: CalendarDay[];
@@ -214,7 +211,6 @@ function RoutineCalendarEmptyRun(props: {
   agent: RoutineCalendarAgent | undefined;
 }) {
   const { t, format } = useText();
-  const lines = () => t(props.run.note).split("\n");
   const time = () => {
     const [hour = 0, minute = 0] = props.run.time.split(":").map(Number);
     return format.date(new Date(Date.UTC(2000, 0, 3, hour, minute)), {
@@ -222,18 +218,6 @@ function RoutineCalendarEmptyRun(props: {
       minute: "2-digit",
       timeZone: "UTC",
     });
-  };
-  const lineDelays = createMemo(() => {
-    let written = 0;
-    return lines().map((line, index) => {
-      const delay = WRITE_START_MS + written * MS_PER_CHAR + index * LINE_GAP_MS;
-      written += line.length;
-      return delay;
-    });
-  });
-  const underlineDelay = () => {
-    const chars = lines().reduce((sum, line) => sum + line.length, 0);
-    return WRITE_START_MS + chars * MS_PER_CHAR + lines().length * LINE_GAP_MS;
   };
   return (
     <div
@@ -262,30 +246,7 @@ function RoutineCalendarEmptyRun(props: {
           <Show when={props.agent}>{(agent) => <AgentAvatar agent={agent()} class="routine-planner-avatar" />}</Show>
         </span>
       </span>
-      <p class="routine-planner-hand routine-planner-empty-note">
-        <For each={lines()}>
-          {(line, index) => (
-            <span
-              class="routine-planner-empty-line"
-              style={{
-                "--routine-planner-empty-delay": `${lineDelays()[index()] ?? 0}ms`,
-                "--routine-planner-empty-length": `${line.length * MS_PER_CHAR}ms`,
-              }}
-            >
-              {line}
-            </span>
-          )}
-        </For>
-        <svg
-          class="routine-planner-empty-underline"
-          aria-hidden="true"
-          viewBox="0 0 100 8"
-          preserveAspectRatio="none"
-          style={{ "--routine-planner-empty-delay": `${underlineDelay()}ms` }}
-        >
-          <path d="M2 5 C 22 2, 42 7, 62 4 S 90 3, 98 5" pathLength="1" />
-        </svg>
-      </p>
+      <p class="routine-planner-empty-note">{t(props.run.note)}</p>
     </div>
   );
 }
