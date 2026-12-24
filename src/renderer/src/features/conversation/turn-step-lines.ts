@@ -1,9 +1,4 @@
-import {
-  type AgentEvent,
-  type AgentStepActivity,
-  type AgentTurnCompletedEvent,
-  agentStepActivity,
-} from "@dani-dex/contracts/ipc";
+import type { AgentEvent, AgentStepActivity, AgentTurnCompletedEvent } from "@dani-dex/contracts/ipc";
 import { sourceText } from "@dani-dex/i18n/source";
 import { cleanAgentMessageText } from "@dani-dex/team-client/agent-message-text";
 import type { ActivityIconKind } from "@dani-dex/ui/activity-icon";
@@ -45,7 +40,9 @@ type TurnCompleted = Pick<AgentTurnCompletedEvent, "type" | "turnId" | "status" 
 const TURN_LIMIT = 200;
 const LINE_LIMIT = 200;
 
-const ACTIVITY_ICONS: Record<Exclude<AgentStepActivity, "reviewing">, ActivityIconKind> = {
+type StepWord = Exclude<AgentStepActivity, "reviewing"> | "computer" | "media" | "memory" | "skill" | "app";
+
+const STEP_ICONS: Readonly<Record<StepWord, ActivityIconKind>> = {
   searching: "search",
   browsing: "web",
   reading: "read",
@@ -53,11 +50,17 @@ const ACTIVITY_ICONS: Record<Exclude<AgentStepActivity, "reviewing">, ActivityIc
   editing: "edit",
   delegating: "helper",
   working: "app",
+  computer: "app",
+  media: "picture",
+  memory: "memory",
+  skill: "skill",
+  app: "app",
 };
 
-export function activityIcon(value: string | undefined): ActivityIconKind | undefined {
-  const activity = agentStepActivity(value);
-  return activity && activity !== "reviewing" ? ACTIVITY_ICONS[activity] : undefined;
+const ICON_BY_WORD = new Map<string, ActivityIconKind>(Object.entries(STEP_ICONS));
+
+export function activityIcon(word: string | undefined): ActivityIconKind | undefined {
+  return word === undefined ? undefined : ICON_BY_WORD.get(word);
 }
 
 export function turnProgress(event: TurnProgressed): TurnProgress {
@@ -84,13 +87,11 @@ export function noteTurnEvent(
     return withTurn(turns, event.turnId, { ...turn, endedAt: at, end, lines: endLastLine(turn.lines, at) });
   }
   const text = cleanAgentMessageText(event.detail);
-  const activity = agentStepActivity(event.activity);
-  const icon = activityIcon(event.activity);
   const failed = Boolean(event.error) || text === sourceText("status.agent.toolStepFailed");
   const last = turn.lines.at(-1);
   if (last && last.endedAt === undefined && last.text === text && last.error === event.error) return turns;
   const lines = event.running ? turn.lines : endLastLine(turn.lines, at);
-  if (!text.trim() || (activity === "reviewing" && !failed)) {
+  if (!text.trim() || (event.activity === "reviewing" && !failed)) {
     return lines === turn.lines ? turns : withTurn(turns, event.turnId, { ...turn, lines });
   }
   const line: TurnStepLine = {
@@ -98,8 +99,7 @@ export function noteTurnEvent(
     text,
     at,
     ...(event.error ? { error: event.error } : {}),
-    ...(icon ? { activity: icon } : {}),
-    ...(!activity && event.activity ? { activity: "app" } : {}),
+    ...(event.activity ? { activity: activityIcon(event.activity) ?? "app" } : {}),
     ...(failed ? { activity: "failed", endedAt: at } : {}),
   };
   return withTurn(turns, event.turnId, { ...turn, lines: [...lines, line].slice(-LINE_LIMIT) });
