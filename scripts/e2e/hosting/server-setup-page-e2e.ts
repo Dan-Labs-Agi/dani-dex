@@ -246,7 +246,7 @@ try {
     await codeInput.fill(CODE.replace("-", ""));
     await tab.getByRole("heading", { name: `${SERVER_NAME} is online` }).waitFor({ timeout: 30_000 });
     await tab.getByText(`Signed in as ${EMAIL}`).waitFor();
-    const appLink = await tab.getByRole("link", { name: "Open dani-dex" }).getAttribute("href");
+    const appLink = await tab.getByRole("link", { name: "Open Dani Dex" }).getAttribute("href");
     assert.equal(appLink, "https://dani.danlab.dev/app");
     await settledScreenshot(tab, join(OUT, "3-online.png"));
     assert.equal(hostStatus.serverName, SERVER_NAME);
