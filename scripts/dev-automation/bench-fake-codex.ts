@@ -4,6 +4,7 @@ import { join } from "node:path";
 export type FakeCodexCorpus = "words" | "markdown";
 
 export const FAKE_CODEX_APPROVAL_MARKER = "[ask-approval]";
+export const FAKE_CODEX_FAILURE_MARKER = "[fail-turn]";
 
 export interface FakeCodexOptions {
   deltaMs: number;
@@ -241,7 +242,12 @@ const answer = (message) => {
       write({ id: message.id, result: { turn: { id: turnId, status: "inProgress", items: [] } } });
       write({ method: "turn/started", params: { threadId: params.threadId, turn: { id: turnId } } });
       if (sideProcess) return answerSideTurn(params.threadId, turnId);
-      if (JSON.stringify(params.input || []).includes(${JSON.stringify(FAKE_CODEX_APPROVAL_MARKER)})) {
+      const input = JSON.stringify(params.input || []);
+      if (input.includes(${JSON.stringify(FAKE_CODEX_FAILURE_MARKER)})) {
+        const turn = { id: turnId, status: "failed", error: { message: "The test provider failed." } };
+        return write({ method: "turn/completed", params: { threadId: params.threadId, turn } });
+      }
+      if (input.includes(${JSON.stringify(FAKE_CODEX_APPROVAL_MARKER)})) {
         const id = "approval-" + turnId;
         approvals.set(id, () => stream(params.threadId, turnId));
         return write({ id, method: "item/commandExecution/requestApproval", params: { threadId: params.threadId, turnId, itemId: "command-" + turnId, command: "ls -la", cwd: "/tmp", alwaysAsk: true } });

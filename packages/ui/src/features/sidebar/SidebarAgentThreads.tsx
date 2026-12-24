@@ -31,9 +31,7 @@ const RECENT_LIMIT = 4;
 const RENAME_FOCUS_GUARD = 400;
 
 function staysShown(thread: ThreadItem, openId: string | undefined): boolean {
-  return (
-    thread.id === openId || threadBusy(thread.status) || thread.status.kind === "queued" || (thread.unread ?? 0) > 0
-  );
+  return thread.id === openId || thread.status.kind !== "idle" || (thread.unread ?? 0) > 0;
 }
 
 function ThreadRename(props: { title: string; onFinish: (title: string | null, refocus: boolean) => void }) {

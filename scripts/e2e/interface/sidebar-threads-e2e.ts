@@ -8,7 +8,11 @@ import { type Browser, chromium, type Locator, type Page } from "playwright-core
 import { developmentInstanceIdForWorktree } from "../../../src/main/development/development-profile";
 import { seedDevelopmentState } from "../../dev/seed-dev-state";
 import { ensureBenchAuthApi, signInBenchAccount } from "../../dev-automation/bench-auth";
-import { FAKE_CODEX_APPROVAL_MARKER, writeFakeCodex } from "../../dev-automation/bench-fake-codex";
+import {
+  FAKE_CODEX_APPROVAL_MARKER,
+  FAKE_CODEX_FAILURE_MARKER,
+  writeFakeCodex,
+} from "../../dev-automation/bench-fake-codex";
 import { type BenchApp, launchBenchApp } from "../../dev-automation/bench-launch";
 import { verifyBrowserOwnership } from "../../dev-automation/cdp-client";
 import { literal } from "../hosting/remote-perf-support";
@@ -21,6 +25,7 @@ const APP_DATA = join(HOME, ".config");
 const INSTANCE_ID = developmentInstanceIdForWorktree(`${ROOT}#${NAME}`);
 const WAIT_MS = 60_000;
 const THREADS = ["Alpha", "Bravo", "Charlie", "Delta", "Echo"].map((word) => `${word} thread`);
+const FAILED = "Failed thread";
 const RECENT = 4;
 
 const english = translateFor("en");
@@ -120,11 +125,17 @@ async function startThread(page: Page, agent: SidebarAgent, text: string, title:
   return task.id;
 }
 
-async function runThread(page: Page, agent: SidebarAgent, title: string): Promise<void> {
-  const id = await startThread(page, agent, `Write a short text. ${title}`, title);
+async function runThread(
+  page: Page,
+  agent: SidebarAgent,
+  title: string,
+  outcome: "completed" | "failed" = "completed",
+): Promise<void> {
+  const text = outcome === "failed" ? FAKE_CODEX_FAILURE_MARKER : "Write a short text.";
+  const id = await startThread(page, agent, `${text} ${title}`, title);
   await until(`the end of ${title}`, async () => {
     const { tasks } = await agentCall<AgentTasksSnapshot>(page, "listTasks", agent.id);
-    return tasks.find((task) => task.id === id)?.state === "idle" || null;
+    return tasks.some((task) => task.id === id && task.state === "idle" && task.outcome === outcome) || null;
   });
 }
 
@@ -137,6 +148,7 @@ function pass(step: string): void {
 async function firstRun(page: Page): Promise<{ agent: SidebarAgent; other: SidebarAgent }> {
   const [agent, other] = await sidebarAgents(page);
   assert.ok(agent && other, "The seeded profile shows fewer than two agents.");
+  await runThread(page, agent, FAILED, "failed");
   for (const title of THREADS) await runThread(page, agent, title);
 
   const list = threadList(page, agent);
@@ -152,6 +164,9 @@ async function firstRun(page: Page): Promise<{ agent: SidebarAgent; other: Sideb
   });
   await more.waitFor({ timeout: WAIT_MS });
   pass("Mark as read reads the threads too, and the list shows the 4 newest threads.");
+
+  await threadButton(list, FAILED).waitFor({ timeout: WAIT_MS });
+  pass("A failed thread stays in the list when it is older than the 4 newest threads.");
 
   const oldest = THREADS[0];
   const newest = THREADS.at(-1);
