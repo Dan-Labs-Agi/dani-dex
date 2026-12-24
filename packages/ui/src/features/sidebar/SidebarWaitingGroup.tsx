@@ -1,15 +1,15 @@
 import type { WorkRequest } from "@dani-dex/team-client/running-work";
 import { Button, CheckCheck, ContextMenu, EyeOff, Workflow } from "@dani-dex/ui";
 import type { JSX } from "@solidjs/web";
-import { For, Match, Show, Switch } from "solid-js";
+import { createMemo, For, Match, Show, Switch } from "solid-js";
 import { useText } from "../../text";
-import { SidebarWaitChip, SidebarWaitTooltip } from "./SidebarAgentIndicator";
+import { SidebarAgentIndicator, SidebarWaitChip, SidebarWaitTooltip } from "./SidebarAgentIndicator";
 import { SidebarAgentRow } from "./SidebarAgentRow";
 import { SidebarChannelRow } from "./SidebarChannelRow";
 import { SidebarChatOrderSubmenu } from "./SidebarChatOrderSubmenu";
 import { SIDEBAR_WAIT_TITLE } from "./sidebar-filtering";
 import { useSidebarScope } from "./sidebar-scope";
-import type { SidebarChatItem } from "./sidebar-types";
+import type { SidebarChannelWait, SidebarChatItem } from "./sidebar-types";
 
 export function SidebarWaitingGroup() {
   const { listFiltered, props, waitingChats } = useSidebarScope();
@@ -43,13 +43,16 @@ function SidebarWorkflowRequestRow(rowProps: { request: WorkRequest }) {
   const { t } = useText();
   const title = () => (rowProps.request.place.kind === "workflow" ? rowProps.request.place.title : "");
   const state = () => t(SIDEBAR_WAIT_TITLE[rowProps.request.reason]);
+  const wait = createMemo(
+    (): SidebarChannelWait => ({
+      kind: "waiting",
+      reason: rowProps.request.reason,
+      detail: rowProps.request.detail,
+    }),
+  );
   return (
     <div class="sidebar-agent-item">
-      <SidebarWaitTooltip
-        wait={{ kind: "waiting", reason: rowProps.request.reason, detail: rowProps.request.detail }}
-        menuOpen={false}
-        name={props.compact ? title() : undefined}
-      >
+      <SidebarWaitTooltip wait={wait()} menuOpen={false} name={props.compact ? title() : undefined}>
         <Button
           variant="ghost"
           type="button"
@@ -60,6 +63,7 @@ function SidebarWorkflowRequestRow(rowProps: { request: WorkRequest }) {
         >
           <span class="agent-row-avatar sidebar-waiting-workflow" aria-hidden="true">
             <Workflow />
+            <SidebarAgentIndicator state={wait} />
           </span>
           <span class="agent-row-copy">
             <span class="agent-row-heading">
