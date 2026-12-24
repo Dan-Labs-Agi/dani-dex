@@ -80,8 +80,8 @@ export function createApprovalControls(source: ApprovalControlsSource) {
 
   async function setLevel(server: ServerSummary, agentId: string, level: "ask" | "full"): Promise<void> {
     const input = agentPermissionUpdate(agentId, level);
-    if (server.kind === "local") await agentsPort().agent.updateAgentAdminSettings(input);
-    else adoptSettings(agentId, await agentsPort().agent.updateAgentAdminSettings(input, server.id));
+    const settings = await agentsPort().agent.updateAgentAdminSettings(input, server.id);
+    if (server.kind !== "local") adoptSettings(agentId, settings);
   }
 
   function resultOf(answer: AnsweredApproval): ApprovalResult {
