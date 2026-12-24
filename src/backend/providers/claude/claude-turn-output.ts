@@ -1,3 +1,5 @@
+import { randomUUID } from "node:crypto";
+import { startsNoUpdateAnswer } from "../../agent/routines/routine-quiet-runs";
 import type { AppServerNotification } from "../../protocol";
 
 export interface ClaudeTurnOutputOptions {
@@ -17,11 +19,13 @@ export class ClaudeTurnOutput {
   readonly #turnId: string;
   readonly #emit: (notification: AppServerNotification) => void;
   readonly #reasoningItemId: string;
+  #itemId: string;
+  #narrationCount = 0;
   #text = "";
-  #seenText = "";
+  #shownText = "";
+  #cutText = "";
   #publishedText = "";
   #lastNarration: { id: string; text: string } | null = null;
-  #narrationCount = 0;
   readonly #confirmedTexts = new Map<string, string>();
   #thinking = "";
   #thinkingStarted = false;
@@ -35,46 +39,64 @@ export class ClaudeTurnOutput {
     this.#turnId = options.turnId;
     this.#emit = options.emit;
     this.#reasoningItemId = `${options.turnId}:reasoning`;
+    this.#itemId = `${options.turnId}:assistant`;
   }
 
   get hasText(): boolean {
-    return this.#seenText.length > 0;
+    return this.#seenText().length > 0;
   }
 
-  appendText(delta: string): void {
+  startMessage(): void {
+    const confirmedText = this.#confirmedText();
+    if (this.#seenText().length <= confirmedText.length || !confirmedText.startsWith(this.#publishedText)) return;
+    this.#text = confirmedText.slice(this.#publishedText.length);
+    this.#cutText = this.#shownText;
+  }
+
+  streamText(delta: string): void {
     this.#text += delta;
-    this.#seenText += delta;
+    this.#showText();
+  }
+
+  appendText(text: string): void {
+    this.#cutText = "";
+    this.#text += text;
   }
 
   confirmText(messageUuid: string, text: string): void {
+    this.#cutText = "";
     this.#confirmedTexts.set(messageUuid, text);
     this.reconcileText();
   }
 
   reconcileText(): void {
-    const completeText = [...this.#confirmedTexts.values()].join("");
-    if (completeText.startsWith(this.#seenText)) {
-      this.appendText(completeText.slice(this.#seenText.length));
-      return;
-    }
-    if (completeText.length === 0) return;
+    const completeText = this.#confirmedText();
+    if (this.#seenText().startsWith(completeText)) return;
     if (completeText.startsWith(this.#publishedText)) {
       this.#text = completeText.slice(this.#publishedText.length);
-      this.#seenText = completeText;
       return;
     }
     this.#correctNarration(completeText);
   }
 
   closeNarration(): void {
+    if (this.#text.length < this.#cutText.length) this.#keepUnconfirmedText();
     if (!this.#text) return;
     const text = this.#text;
-    const id = `${this.#turnId}:narration:${this.#narrationCount}`;
+    const id = this.#itemId;
     this.#emitItem("item/completed", { id, phase: "commentary", text });
     this.#lastNarration = { id, text };
     this.#narrationCount += 1;
+    this.#itemId = `${this.#turnId}:assistant:${this.#narrationCount}`;
     this.#publishedText += text;
     this.#text = "";
+    this.#shownText = "";
+    this.#cutText = "";
+  }
+
+  closeInterruptedText(): void {
+    this.#keepUnconfirmedText();
+    this.closeNarration();
   }
 
   appendThinking(key: string, delta: string): void {
@@ -101,7 +123,38 @@ export class ClaudeTurnOutput {
   finish(): void {
     if (this.#thinkingStarted)
       this.#emitItem("item/completed", { id: this.#reasoningItemId, phase: "commentary", text: this.#thinking });
-    this.#emitItem("item/completed", { id: `${this.#turnId}:assistant`, text: this.#text });
+    const text = this.#text.length < this.#cutText.length ? this.#cutText : this.#text;
+    this.#emitItem("item/completed", { id: this.#itemId, text });
+  }
+
+  #seenText(): string {
+    return `${this.#publishedText}${this.#text}`;
+  }
+
+  #confirmedText(): string {
+    return [...this.#confirmedTexts.values()].join("");
+  }
+
+  #showText(): void {
+    const text = this.#text;
+    const shown = this.#shownText;
+    if (text.length <= shown.length) return;
+    if (!shown && (startsNoUpdateAnswer(text) || !/[\p{L}\p{N}]/u.test(text))) return;
+    if (!text.startsWith(shown)) this.#emitItem("item/started", { id: this.#itemId, text });
+    else {
+      if (!shown) this.#emitItem("item/started", { id: this.#itemId });
+      this.#emitDelta(this.#itemId, text.slice(shown.length));
+    }
+    this.#shownText = text;
+  }
+
+  #keepUnconfirmedText(): void {
+    if (this.#text.length < this.#cutText.length) this.#text = this.#cutText;
+    this.#cutText = "";
+    const seenText = this.#seenText();
+    const confirmedText = this.#confirmedText();
+    if (seenText.startsWith(confirmedText))
+      this.#confirmedTexts.set(randomUUID(), seenText.slice(confirmedText.length));
   }
 
   #correctNarration(completeText: string): void {
@@ -115,14 +168,13 @@ export class ClaudeTurnOutput {
     last.text = corrected;
     this.#publishedText = `${prefix}${corrected}`;
     this.#text = completeText.slice(prefix.length + corrected.length);
-    this.#seenText = completeText;
     this.#emitItem("item/completed", { id: last.id, phase: "commentary", text: corrected });
   }
 
   #setThinkingBlock(key: string, text: string, streamed: boolean): void {
     if (!text || this.#thinkingBlocks.get(key) === text) return;
     const begins = !this.#thinkingBlocks.has(key);
-    if (streamed && begins) this.closeNarration();
+    if (streamed && begins && this.#text) this.closeNarration();
     this.#thinkingBlocks.set(key, text);
     if (begins) this.#thinkingTail = key;
     const thinking = [...this.#thinkingBlocks.values()].join("\n");

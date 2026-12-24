@@ -73,6 +73,11 @@ export function isNoUpdateAnswer(text: string): boolean {
   return answer === ROUTINE_NO_UPDATE_MARKER || answer.toLowerCase() === HERMES_SILENT_MARKER;
 }
 
+export function startsNoUpdateAnswer(text: string): boolean {
+  const start = text.trim();
+  return ROUTINE_NO_UPDATE_MARKER.startsWith(start) || HERMES_SILENT_MARKER.startsWith(start.toLowerCase());
+}
+
 export function settleQuietRoutineTurn(
   snapshot: ConversationSnapshot,
   turnId: string,

@@ -682,6 +682,7 @@ export class ClaudeAgentClient extends EventEmitter<ClientEvents> {
   readonly structuredOutput = true;
   #queryRestarts = 0;
   readonly provider: AgentProvider = "claude";
+  readonly provisionalAnswers = true;
   readonly #cli: ClaudeCliInfo;
   readonly #sdkLaunch: ClaudeSdkLaunch;
   readonly #createQuery: QueryFactory;
@@ -2315,6 +2316,7 @@ export class ClaudeAgentClient extends EventEmitter<ClientEvents> {
       const block = isRecord(event) ? event.content_block : null;
       if (isRecord(event) && event.type === "message_start") {
         this.#closeBlockedReply(runtime);
+        runtime.activeTurn?.output.startMessage();
         runtime.streamMessage = { id: getString(event.message, "id"), thinkingBlocks: new Map<number, string>() };
       } else if (
         isRecord(event) &&
@@ -2332,7 +2334,7 @@ export class ClaudeAgentClient extends EventEmitter<ClientEvents> {
         runtime.activeTurn?.output.closeNarration();
       } else if (event && isRecord(event) && event.type === "content_block_delta" && isRecord(delta)) {
         if (delta.type === "text_delta" && isString(delta.text)) {
-          this.#outputTurn(runtime).output.appendText(delta.text);
+          this.#outputTurn(runtime).output.streamText(delta.text);
         } else if (delta.type === "thinking_delta" && isString(delta.thinking)) {
           this.#outputTurn(runtime).output.appendThinking(
             this.#streamThinkingBlock(runtime, event.index, false),
@@ -2511,6 +2513,7 @@ export class ClaudeAgentClient extends EventEmitter<ClientEvents> {
       turn.toolCalls.clear();
       for (const hostToolCall of turn.hostToolCalls) hostToolCall.abort();
       turn.hostToolCalls.clear();
+      turn.output.closeInterruptedText();
       queryLogger.info("Claude stopped its running tools to take a steered message.", { threadId: runtime.id });
       return;
     }
