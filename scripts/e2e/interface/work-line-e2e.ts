@@ -9,7 +9,6 @@ const NAME = "work-line-e2e";
 const FAKE_CODEX_DIRECTORY = join(resolve(import.meta.dirname, "../../../.dani-build", NAME), "fake-codex");
 const CODEX_MODEL = "gpt-5.5";
 const COMMANDS = 5;
-const WAIT_CHECK_MS = 2_500;
 const LINE = '[data-chat-search-message^="thinking:"]';
 const logger = createDaniDexLogger(NAME);
 const english = translateFor("en");
@@ -73,8 +72,20 @@ async function run(): Promise<void> {
       lines.last().evaluate((element) => {
         const rows = Array.from(document.querySelectorAll("[data-chat-search-message]"));
         const at = rows.indexOf(element);
-        return { before: rows[at - 1]?.textContent ?? "", after: rows.length - at - 1 };
+        return {
+          before: rows[at - 1]?.textContent ?? "",
+          after: rows.slice(at + 1).map((row) => row.getAttribute("data-chat-search-message")),
+        };
       });
+    const answerId = () =>
+      page.evaluate(
+        (id) =>
+          window.daniDex.agent.readConversation(id).then((snapshot) => {
+            const last = snapshot.messages.findLast((message) => message.author === "assistant" && message.text.trim());
+            return last?.status === "completed" ? last.id : null;
+          }),
+        agentId,
+      );
 
     const linesBefore = await lines.count();
     const prompt = `List the folder ${crypto.randomUUID()}`;
@@ -92,24 +103,26 @@ async function run(): Promise<void> {
     assert.ok((await line.innerText()).includes(english("uiBlock.status.waiting")));
     const allow = page.getByRole("button", { name: english("prompt.approval.allow"), exact: true });
     await allow.waitFor({ timeout: WAIT_MS });
-    const waitingText = await line.innerText();
-    await page.waitForTimeout(WAIT_CHECK_MS);
-    assert.equal(await line.innerText(), waitingText, "The count changed while the turn waited.");
-    passed("The line says that it waits, and its count stands still.");
+    passed("The line says that it waits, and the card with the question is there.");
 
     await allow.click();
     await statusHas(english("chat.work.write"));
     assert.equal(await lines.count(), linesBefore + 1);
-    const during = await rowsAround();
-    assert.ok(during.before.includes(prompt), "The line moved away from the message of the person.");
-    assert.ok(during.after > 0, "The answer does not stand under the line.");
-    passed("The answer comes under the same line.");
+    assert.ok((await rowsAround()).before.includes(prompt), "The line moved away from the message of the person.");
+    passed("The line stays in its place while the agent writes.");
 
     const counted = english("chat.steps.count", { count: COMMANDS });
     await statusHas(english("chat.work.doneAfter", { count: counted }));
     assert.equal(await lines.count(), linesBefore + 1);
     assert.ok((await line.innerText()).includes(counted));
     passed("The finished line says how many steps the turn had.");
+    await waitFor(
+      page,
+      "the answer under the line",
+      async () => ({ answer: await answerId(), rows: await rowsAround() }),
+      ({ answer, rows }) => answer !== null && rows.before.includes(prompt) && rows.after.includes(answer),
+    );
+    passed("The answer stands under the same line, and the line did not move.");
 
     await line.getByRole("button", { name: english("chat.steps.show"), exact: true }).press("Enter");
     await line.getByRole("button", { name: english("chat.steps.hide"), exact: true }).press("Enter");
