@@ -77,7 +77,16 @@ function result(request: CodexRequest): JsonObject {
         rateLimitsByLimitId: null,
       };
     case "model/list":
-      return { data: [{ model: process.env.FAKE_MODEL, displayName: "Fake model" }] };
+      return {
+        data: [
+          {
+            model: process.env.FAKE_MODEL,
+            displayName: "Fake model",
+            supportedReasoningEfforts: [{ reasoningEffort: "low" }],
+            defaultReasoningEffort: "low",
+          },
+        ],
+      };
     case "plugin/list":
       return { marketplaces: [] };
     case "config/read":
