@@ -20,6 +20,7 @@ import { useServers } from "../servers/servers-context";
 import type { SettingChoice, SettingOption } from "./setting-choices";
 import {
   buildSettingsIndex,
+  type OfferWords,
   offeredValue,
   type SettingsSearchEntry,
   searchSettings,
@@ -27,7 +28,7 @@ import {
 } from "./settings-search";
 import { navItems, type SettingsTab, settingsRowShown, settingsTabShown } from "./settings-tabs";
 import { SETTINGS_TASKS, type SettingsTask } from "./settings-tasks";
-import { SERVER_SECTION_WORDS, SETTING_WORDS, SETTINGS_PAGE_WORDS } from "./settings-words";
+import { SERVER_SECTION_WORDS, SETTING_NAMES, SETTING_WORDS, SETTINGS_PAGE_WORDS } from "./settings-words";
 
 type SettingsTarget =
   | { kind: "row"; tab: SettingsTab; anchor: string }
@@ -93,7 +94,9 @@ export function useSettingsSearch(choices: () => readonly SettingChoice[]) {
     const optionLabels = new Map<string, string>();
     for (const choice of choices()) {
       const id = `${choice.tab}:${choice.anchor}`;
-      const labels = choice.options.flatMap((option) => (option.generic ? [] : [option.label, option.words ?? ""]));
+      const labels = choice.options.flatMap((option) =>
+        option.turns ? (option.words ?? "") : [option.label, option.words ?? ""],
+      );
       optionLabels.set(id, [optionLabels.get(id) ?? "", ...labels].join(" "));
     }
     return navItems
@@ -108,7 +111,7 @@ export function useSettingsSearch(choices: () => readonly SettingChoice[]) {
             .map((row): SettingsSearchEntry<SettingsHit> => {
               const anchor = row.anchor ?? row.titleKey;
               const id = `${item.value}:${anchor}`;
-              const rowWords = SETTING_WORDS[row.titleKey];
+              const wordKeys = [SETTING_WORDS[row.titleKey], SETTING_NAMES[row.titleKey]];
               return {
                 item: {
                   id,
@@ -118,7 +121,7 @@ export function useSettingsSearch(choices: () => readonly SettingChoice[]) {
                   icon: item.icon,
                 },
                 title: t(row.titleKey),
-                words: `${rowWords ? t(rowWords) : ""} ${optionLabels.get(id) ?? ""}`,
+                words: [...wordKeys.map((key) => (key ? t(key) : "")), optionLabels.get(id) ?? ""].join(" "),
                 page: pageWords,
                 help: row.descriptionKey ? t(row.descriptionKey) : "",
               };
@@ -216,7 +219,11 @@ export function useSettingsSearch(choices: () => readonly SettingChoice[]) {
   }
 
   const smallWords = createMemo(() => new Set(searchTokens(t("settings.words.small"))));
-  const switchWords = createMemo(() => new Set(searchTokens(`${t("settings.words.on")} ${t("settings.words.off")}`)));
+  const offerWords = createMemo((): OfferWords => {
+    const on = new Set(searchTokens(`${t("settings.words.on")} ${t("settings.home.on")}`));
+    const off = new Set(searchTokens(`${t("settings.words.off")} ${t("settings.home.off")}`));
+    return { small: new Set([...smallWords(), ...on, ...off]), on, off };
+  });
   const index = createMemo(() =>
     buildSettingsIndex([...personalEntries(), ...serverEntries(), ...taskEntries(), ...marketplaceEntries()]),
   );
@@ -224,12 +231,11 @@ export function useSettingsSearch(choices: () => readonly SettingChoice[]) {
     choices()
       .filter((choice) => choice.options.length > 0)
       .map((choice) => {
-        const wordsKey = SETTING_WORDS[choice.anchor];
-        const page = navItems.find((item) => item.value === choice.tab);
+        const namesKey = SETTING_NAMES[choice.anchor];
         return {
           choice,
           title: choice.title,
-          words: `${wordsKey ? t(wordsKey) : ""} ${page ? t(page.titleKey) : ""}`,
+          names: namesKey ? t(namesKey) : "",
           options: choice.options,
         };
       }),
@@ -238,7 +244,7 @@ export function useSettingsSearch(choices: () => readonly SettingChoice[]) {
   return {
     search: (query: string) => searchSettings(index(), query, smallWords()),
     offer: (query: string): { choice: SettingChoice; option: SettingOption } | null => {
-      const found = offeredValue(offers(), query, index().vocabulary, smallWords(), switchWords());
+      const found = offeredValue(offers(), query, offerWords());
       const option = found?.row.choice.options[found.option];
       return found && option ? { choice: found.row.choice, option } : null;
     },

@@ -28,14 +28,20 @@ interface SettingsSearchHits<Item> {
 export interface OfferedOption {
   label: string;
   words?: string | undefined;
-  generic?: boolean | undefined;
+  turns?: "on" | "off" | undefined;
   active: boolean;
 }
 
 interface OfferedRow {
   title: string;
-  words: string;
+  names: string;
   options: readonly OfferedOption[];
+}
+
+export interface OfferWords {
+  small: ReadonlySet<string>;
+  on: ReadonlySet<string>;
+  off: ReadonlySet<string>;
 }
 
 function normalToken(token: string): string {
@@ -149,39 +155,41 @@ export function searchSettings<Item>(
   return { items, corrected: changed && items.length > 0 ? corrected.join(" ") : null };
 }
 
-function hasToken(tokens: readonly string[], needle: string): boolean {
-  return tokens.some((token) => token === needle || (needle.length > 2 && token.startsWith(needle)));
+function sameTokens(name: readonly string[], said: ReadonlySet<string>): boolean {
+  return new Set(name).size === said.size && name.every((token) => said.has(token));
 }
 
 export function offeredValue<Row extends OfferedRow>(
   rows: readonly Row[],
   query: string,
-  vocabulary: ReadonlySet<string>,
-  smallWords: ReadonlySet<string>,
-  switchWords: ReadonlySet<string>,
+  words: OfferWords,
 ): { row: Row; option: number } | null {
   const typed = searchTokens(query);
-  const tokens = typed.map((token) => (smallWords.has(token) ? token : (nearestWord(token, vocabulary) ?? token)));
-  let best: { row: Row; option: number } | null = null;
-  let bestScore = 0;
-  for (const row of rows) {
-    const title = searchTokens(row.title);
-    const words = searchTokens(row.words);
-    for (const [position, option] of row.options.entries()) {
-      const value = searchTokens(`${option.label} ${option.words ?? ""}`);
-      const named = tokens.filter(
-        (token) => value.includes(token) && (!smallWords.has(token) || switchWords.has(token)),
-      );
-      if (named.length === 0) continue;
-      const rest = tokens.filter((token) => !value.includes(token) && !smallWords.has(token));
-      const namesValue = !option.generic && named.some((token) => !smallWords.has(token));
-      if (rest.length === 0 && !namesValue) continue;
-      if (!rest.every((token) => hasToken(title, token) || hasToken(words, token))) continue;
-      const score = named.length * 10 + rest.filter((token) => hasToken(title, token)).length * 4 + rest.length + 1;
-      if (score <= bestScore) continue;
-      best = { row, option: position };
-      bestScore = score;
-    }
-  }
-  return best && !best.row.options[best.option]?.active ? best : null;
+  const offs = typed.filter((token) => words.off.has(token)).length;
+  const on = typed.some((token) => words.on.has(token));
+  if (offs > 1 || (offs === 1 && on)) return null;
+  const turns = offs === 1 ? "off" : on ? "on" : null;
+  const content = (tokens: readonly string[]) => tokens.filter((token) => !words.small.has(token));
+  const namesIn = (text: string) => text.split(",").map((name) => content(searchTokens(name)));
+  const said = new Set(content(typed));
+  if (said.size === 0) return null;
+
+  const found = rows.flatMap((row) => {
+    const names = [content(searchTokens(row.title)), ...namesIn(row.names)];
+    const about = new Set(names.flat());
+    const named = names.some((name) => sameTokens(name, said));
+    const namesValue = (option: OfferedOption) =>
+      [content(searchTokens(option.turns ? "" : option.label)), ...namesIn(option.words ?? "")].some((value) => {
+        if (value.length === 0 || !value.every((token) => said.has(token))) return false;
+        const rest = [...said].filter((token) => !value.includes(token));
+        return rest.length > 0 ? rest.every((token) => about.has(token)) : option.words !== undefined;
+      });
+    return row.options.flatMap((option, position) =>
+      (turns !== null && named && option.turns === turns) || (turns !== "off" && namesValue(option))
+        ? [{ row, option: position }]
+        : [],
+    );
+  });
+  const [only] = found;
+  return only && found.length === 1 && !only.row.options[only.option]?.active ? only : null;
 }

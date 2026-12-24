@@ -65,6 +65,22 @@ export const SETTING_WORDS: Partial<Record<AppTextKey, AppTextKey>> = {
   "settings.updates.allowRemote.title": "settings.words.allowRemote",
 };
 
+export const SETTING_NAMES: Partial<Record<AppTextKey, AppTextKey>> = {
+  "settings.showAgentSteps.title": "settings.names.agentSteps",
+  "settings.appearance.theme.title": "settings.names.theme",
+  "settings.appearance.transparentWindow.title": "settings.names.transparentWindow",
+  "settings.interfaceSize.title": "settings.names.interfaceSize",
+  "settings.backgroundBlur.title": "settings.names.blur",
+  "settings.movingFaces.title": "settings.names.faces",
+  "settings.desktopNotifications.title": "settings.names.desktopNotifications",
+  "settings.notificationPreview.title": "settings.names.preview",
+  "settings.taskSound.title": "settings.names.taskSound",
+  "settings.keepAwake.title": "settings.names.keepAwake",
+  "settings.notch.show.title": "settings.names.island",
+  "settings.notch.show.titleTopOfScreen": "settings.names.island",
+  "settings.agentDock.show.title": "settings.names.dock",
+};
+
 export const SETTINGS_PAGE_WORDS: Partial<Record<SettingsTab, AppTextKey>> = {
   general: "settings.words.pageGeneral",
   appearance: "settings.words.pageAppearance",

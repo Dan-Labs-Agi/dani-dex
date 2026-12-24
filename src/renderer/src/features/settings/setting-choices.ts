@@ -117,7 +117,7 @@ interface ChoiceInput<Value> {
   label: (value: Value) => string;
   options?: readonly Value[];
   words?: (value: Value) => string | undefined;
-  generic?: boolean;
+  turns?: (value: Value) => OfferedOption["turns"];
   set: (value: Value) => void;
   resetPatch?: Partial<GeneralSettingsValue>;
 }
@@ -158,7 +158,7 @@ export function useSettingChoices() {
       options: (input.options ?? []).map((option) => ({
         label: input.label(option),
         words: input.words?.(option),
-        generic: input.generic,
+        turns: input.turns?.(option),
         active: option === input.value,
         set: set(option),
       })),
@@ -169,10 +169,9 @@ export function useSettingChoices() {
   }
 
   const switchLabel = (on: boolean) => t(on ? "settings.home.on" : "settings.home.off");
-  const switchWords = (on: boolean) => t(on ? "settings.words.on" : "settings.words.off");
 
-  function toggle(input: Omit<ChoiceInput<boolean>, "label" | "options" | "words" | "generic">): SettingChoice {
-    return choice({ ...input, label: switchLabel, options: [true, false], words: switchWords, generic: true });
+  function toggle(input: Omit<ChoiceInput<boolean>, "label" | "options" | "words" | "turns">): SettingChoice {
+    return choice({ ...input, label: switchLabel, options: [true, false], turns: (on) => (on ? "on" : "off") });
   }
 
   type SwitchKey = {
@@ -203,8 +202,7 @@ export function useSettingChoices() {
 
   function themeWords(value: AppearanceSelectValue): string | undefined {
     if (value === "light") return t("settings.words.light");
-    if (value === "dark") return t("settings.words.dark");
-    return value === "system" ? t("settings.words.system") : undefined;
+    return value === "dark" ? t("settings.words.dark") : undefined;
   }
 
   function linkLabel(target: ExternalLinkTarget): string {
@@ -419,6 +417,7 @@ export function useSettingChoices() {
         options: TASK_SOUND_CHOICES,
         label: (sound) => t(SOUND_CHOICE_NAME[sound]),
         words: (sound) => (sound === "off" ? t("settings.words.silent") : undefined),
+        turns: (sound) => (sound === "off" ? "off" : undefined),
         set: (taskSound) => update({ taskSound }),
         resetPatch: { taskSound: DEFAULT_GENERAL_SETTINGS.taskSound },
       }),
@@ -429,7 +428,7 @@ export function useSettingChoices() {
         fallback: "off",
         options: ACTION_SOUND_CHOICES,
         label: (sound) => t(SOUND_CHOICE_NAME[sound]),
-        words: (sound) => (sound === "off" ? t("settings.words.off") : undefined),
+        turns: (sound) => (sound === "off" ? "off" : undefined),
         set: (sound) => update(sound === "off" ? { soundFeedback: false } : { soundFeedback: true, soundTheme: sound }),
         resetPatch: { soundFeedback: false, soundTheme: DEFAULT_GENERAL_SETTINGS.soundTheme },
       }),
