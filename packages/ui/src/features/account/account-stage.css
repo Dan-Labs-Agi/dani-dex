@@ -32,6 +32,12 @@
   margin: -8px -16px -16px;
 }
 
+.account-stage[data-ambient-motion="paused"]
+  .agent-avatar
+  :is(.agent-avatar-body, .agent-avatar-blink, .agent-avatar-arm) {
+  animation-play-state: paused;
+}
+
 .account-stage .account-login-wordmark {
   font-size: var(--dani-text-3xl);
   line-height: var(--dani-leading-3xl);

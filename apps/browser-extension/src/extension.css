@@ -360,6 +360,10 @@ textarea:focus-visible {
   overflow: visible;
 }
 
+.agent-avatar:not(.account-login-logo) :is(.agent-avatar-body, .agent-avatar-blink, .agent-avatar-arm) {
+  animation: none;
+}
+
 .agent-avatar > svg {
   display: block;
   width: 128%;
