@@ -1,4 +1,4 @@
-import { agentProviderDescriptor } from "@dani-dex/contracts/ipc";
+import { agentProviderDescriptor, type ServerSummary } from "@dani-dex/contracts/ipc";
 import { ArrowLeft, Button, CornerDownLeft } from "@dani-dex/ui";
 import { waitForSettingRow } from "@dani-dex/ui/features/conversation/agent-setting-links";
 import type { SettingsPagePlacement, SettingsPageView } from "@dani-dex/ui/features/settings/SettingsDialogShell";
@@ -46,6 +46,7 @@ function markRow(root: HTMLElement, panel: string, anchor: string): boolean {
 
 function useSettingsNavigation(kind: SettingsKind, query: () => string) {
   const windowPage = useWindowPage();
+  const { serverSettingsTargetId } = useServerSettings();
   const [content, setContent] = createSignal<HTMLElement | undefined>();
   const first: SettingsView = { place: kind, kind: kind === "personal" ? "home" : "all" };
   const view = createMemo(() => {
@@ -60,10 +61,11 @@ function useSettingsNavigation(kind: SettingsKind, query: () => string) {
     const current = untrack(view);
     const words = untrack(query);
     const sideways = current.kind === "page" && next.kind === "page" && !words.trim();
+    const serverId = kind === "server" ? untrack(serverSettingsTargetId) : null;
     windowPage.showSettingsView({
       ...next,
       listTop: list()?.scrollTop,
-      from: sideways ? current.from : { ...current, query: words },
+      from: sideways ? current.from : { ...current, query: words, serverId },
     });
   };
   const back = () => windowPage.showSettingsView(untrack(view).from ?? { place: "personal", kind: "home" });
@@ -298,10 +300,9 @@ function useOpenHit(go: (view: NextView) => void) {
   };
 }
 
-function useMoreHits() {
+function useMoreHits(server: () => ServerSummary | undefined) {
   const { t } = useText();
-  const { activeServer } = useServers();
-  const { tabShown, sectionShown } = useSettingsPlaces();
+  const { tabShown, sectionShown } = useSettingsPlaces(server);
   const tabHit = (tab: SettingsTab): SettingsHit => {
     const item = navItem(tab);
     return {
@@ -317,7 +318,7 @@ function useMoreHits() {
       id: `section:${item.value}`,
       target: { kind: "section", section: item.value, anchor: undefined },
       title: t(SERVER_SECTIONS[item.value].title),
-      place: activeServer()?.name ?? "",
+      place: server()?.name ?? "",
       icon: item.icon,
     }));
   return {
@@ -358,7 +359,7 @@ function PersonalPage() {
   const finder = useSettingsSearch(choices);
   const cards = useTaskCards(choices);
   const openHit = useOpenHit(go);
-  const { moreHits, tabHit } = useMoreHits();
+  const { moreHits, tabHit } = useMoreHits(activeServer);
 
   createEffect(windowPage.settingsView, (shown) => {
     setQuery(shown.query ?? "");
@@ -608,15 +609,15 @@ function ServerPage() {
   const { t } = useText();
   const windowPage = useWindowPage();
   const serverSettings = useServerSettings();
-  const { sectionShown } = useSettingsPlaces();
+  const { sectionShown } = useSettingsPlaces(serverSettings.serverSettingsTarget);
   const [query, setQuery] = createSignal(untrack(windowPage.settingsView).query ?? "");
   const [searched, setSearched] = usePausedText(query);
   const navigation = useSettingsNavigation("server", query);
   const { view, go, back } = navigation;
   const { choices } = useSettingChoices();
-  const finder = useSettingsSearch(choices);
+  const finder = useSettingsSearch(choices, serverSettings.serverSettingsTarget);
   const openHit = useOpenHit(go);
-  const { moreHits } = useMoreHits();
+  const { moreHits } = useMoreHits(serverSettings.serverSettingsTarget);
   createEffect(windowPage.settingsView, (shown) => {
     setQuery(shown.query ?? "");
   });

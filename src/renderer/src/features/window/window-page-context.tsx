@@ -57,6 +57,7 @@ export interface SettingsView {
   kind: "home" | "all" | "page" | "task";
   tab?: SettingsTab | undefined;
   section?: ServerSettingsSection | undefined;
+  serverId?: string | null | undefined;
   task?: SettingsTaskId | undefined;
   row?: string | undefined;
   query?: string | undefined;
@@ -70,7 +71,7 @@ const context = createSimpleContext({
     const settings = useSettings();
     const serverSettings = useServerSettings();
     const usage = useUsage();
-    const { activeServerId, hostStatus } = useServers();
+    const { servers, activeServerId, hostStatus } = useServers();
     const { signedInAccount } = useAuth();
     const credits = createCreditsSummary(
       () => appPort().credits,
@@ -211,7 +212,7 @@ const context = createSimpleContext({
         wantedView = view;
         serverSettings.showServerSection(view.section ?? null);
       } else {
-        const serverId = untrack(activeServerId);
+        const serverId = untrack(servers).find(({ id }) => id === view.serverId)?.id ?? untrack(activeServerId);
         if (!serverId) return;
         wantedView = view;
         serverSettings.openServerSettings(serverId, settings.appSettingsRestoreTarget(), view.section ?? null);
