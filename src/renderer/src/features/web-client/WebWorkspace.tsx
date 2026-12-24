@@ -183,7 +183,6 @@ import {
   type CreditsMenu,
   createCreditsStore,
   createCreditsSummary,
-  creditsRailWallet,
 } from "@dani-dex/ui/features/credits/credits-store";
 import { RailMoveCreditsDialog } from "@dani-dex/ui/features/credits/MoveCreditsDialog";
 import { LeaveServerDialog } from "@dani-dex/ui/features/servers/LeaveServerDialog";
@@ -208,6 +207,7 @@ import {
   sidebarAgentWaits,
   sidebarChannelWaits,
 } from "@dani-dex/ui/features/sidebar/sidebar-agent-states";
+import { UsageLimits } from "@dani-dex/ui/features/usage/UsageLimits";
 import { PageRail, type PageRailPage } from "@dani-dex/ui/features/window/PageRail";
 import { useText } from "@dani-dex/ui/text";
 import { Effect } from "effect";
@@ -301,6 +301,7 @@ import {
 import { webEventRoutinesApi } from "../conversation/routine-webhooks-api";
 import { createWorkKinds } from "../conversation/turn-steps";
 import { trackUsageLimitShown, usageLimitAskFrom } from "../conversation/usage-limit-ask";
+import { createCreditsCard } from "../credits/credits-card";
 import { CreditModelsProvider, createCreditModels, useCreditModels } from "../credits/credits-context";
 import { createCrmEnabled } from "../crm/crm-enabled";
 import type { FilesPort } from "../files/files-port";
@@ -309,8 +310,6 @@ import { createRoutineTimezonePrompt } from "../schedule/routine-timezone-prompt
 import type { ScheduleRoutine } from "../schedule/SchedulePanel";
 import { scheduleRoutinePorts } from "../schedule/schedule-routine-create";
 import { AddServerOverlay, type AddServerResume } from "../servers/AddServerOverlay";
-import { createCreditAgentsRail } from "../servers/credit-agents-rail";
-import { openCreditPrices } from "../servers/credit-prices";
 import { createHostedUpsellOffline, HostedServerUpsell } from "../servers/hosted-server-upsell-controller";
 import { mcpSignInRecord } from "../servers/mcp-servers";
 import { type HostMediaApprovalCreditsCalls, saveMediaApprovalCredits } from "../servers/media-approval-credits-store";
@@ -1294,6 +1293,10 @@ function WebWorkspaceFrame(props: WebWorkspaceProps) {
     setHostPage(null);
     setMarketplaceOpen(true);
   }
+  function openMediaService(appId: "sunra" | "higgsfield") {
+    setSuggestedApp({ appId, connect: false });
+    openMarketplace();
+  }
   function openAccountSettings() {
     setMobilePane("conversation");
     setHostPage(null);
@@ -1375,7 +1378,10 @@ function WebWorkspaceFrame(props: WebWorkspaceProps) {
     syncedList: async () => (await workspace.runtime.syncedWorkflows?.()) ?? null,
   });
   const mediaCredits = createWorkflowMediaCredits(
-    () => (page() === "workflows" && workspace.state.status === "online" ? (server()?.id ?? null) : null),
+    () =>
+      (page() === "workflows" || page() === "usage") && workspace.state.status === "online"
+        ? (server()?.id ?? null)
+        : null,
     () => workflowHost.workflows.mediaCredits(),
   );
   const librarySupported = () => workspace.state.capabilities.includes(STORAGE_CAPABILITY);
@@ -1517,14 +1523,7 @@ function WebWorkspaceFrame(props: WebWorkspaceProps) {
       if (event.type === "openbot-credits-changed") creditsSummary.refresh();
     }),
   );
-  const creditWallet = () => creditsRailWallet(creditsSummary.state(), server() ?? null, null);
   const [movingCredits, setMovingCredits] = createSignal(false);
-  function creditsRailAction(): (() => void) | undefined {
-    return creditsSummary.available() ? () => openCredits(creditWallet()?.serverId ?? null) : undefined;
-  }
-  function creditMoveAction(): (() => void) | undefined {
-    return creditWallet()?.movable ? () => setMovingCredits(true) : undefined;
-  }
   function creditsMenu(): CreditsMenu {
     return { state: creditsSummary.state(), onOpen: openCredits, onRefresh: creditsSummary.refresh };
   }
@@ -1814,14 +1813,19 @@ function WebWorkspaceFrame(props: WebWorkspaceProps) {
         setHostMediaApprovalCredits(hostRequest(serverId), update).pipe(Effect.mapError((error) => error.cause)),
       ),
   };
-  const creditAgents = createCreditAgentsRail({
+  const creditsCard = createCreditsCard({
+    state: creditsSummary.state,
+    available: creditsSummary.available,
     server,
-    shown: () => creditsRailAction() !== undefined,
+    localServerId: () => null,
     calls: hostMediaApprovalCreditsCalls,
     asks: {
       readMuted: () => workspace.readCreditsAskMuted(),
       setMuted: (muted) => workspace.setCreditsAskMuted(muted),
     },
+    onBuy: openCredits,
+    onMove: () => setMovingCredits(true),
+    openUrl: openWebLink,
   });
   const hostMemoryReviewCalls: HostMemoryReviewCalls = {
     getMemoryReview: async (serverId) =>
@@ -3111,7 +3115,7 @@ function WebWorkspaceFrame(props: WebWorkspaceProps) {
               current={railPage()}
               pinned={layout.railPinned()}
               onPinChange={layout.setRailPinned}
-              creditModels={creditModels()}
+              {...creditsCard.card}
               usageRows={usageRows()}
               onAgents={showAgentsPage}
               onTasks={
@@ -3136,21 +3140,8 @@ function WebWorkspaceFrame(props: WebWorkspaceProps) {
                 const id = server()?.id;
                 if (id) void openHostPage(id, "usage", button);
               }}
-              mediaCredits={mediaCredits()}
-              onMediaCredits={(provider) => {
-                setSuggestedApp({ appId: provider, connect: false });
-                openMarketplace();
-              }}
-              onCredits={creditsRailAction()}
-              creditBalance={creditWallet()?.balance}
-              creditWelcome={creditWallet()?.welcome}
-              creditWalletName={creditWallet()?.name}
-              onCreditMove={creditMoveAction()}
-              onCreditPrices={() => openCreditPrices(openWebLink)}
-              creditAgents={creditAgents.agents()}
-              onCreditAgentsChange={creditAgents.change()}
-              creditAsk={creditAgents.ask()}
-              onCreditAskChange={creditAgents.changeAsk()}
+              mediaCredits={page() === "workflows" ? mediaCredits() : undefined}
+              onMediaCredits={openMediaService}
               hiddenItems={layout.railHidden()}
               onHiddenChange={layout.setRailHidden}
               onMarketplace={workspace.state.status === "online" ? openMarketplace : undefined}
@@ -3170,7 +3161,7 @@ function WebWorkspaceFrame(props: WebWorkspaceProps) {
                     credits={creditsMenu()}
                     {...serverActionCallbacks}
                   />
-                  <Show when={movingCredits() ? creditWallet()?.movable : null}>
+                  <Show when={movingCredits() ? creditsCard.wallet()?.movable : null}>
                     {(wallet) => (
                       <RailMoveCreditsDialog
                         calls={() => creditsCalls}
@@ -3366,6 +3357,14 @@ function WebWorkspaceFrame(props: WebWorkspaceProps) {
                             serverId={target().id}
                             hostName={target().name}
                             onBack={closeHostPage}
+                            limits={
+                              <UsageLimits
+                                {...creditsCard.card}
+                                usageRows={usageRows()}
+                                mediaCredits={mediaCredits()}
+                                onMediaCredits={openMediaService}
+                              />
+                            }
                           />
                         </Loading>
                       }
