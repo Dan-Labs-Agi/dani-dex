@@ -58,10 +58,8 @@ const service = new AgentService({
   store,
   mailbox,
   browser,
-  preferredProvider: "codex",
-  // Every provider is off except codex, and codex is folded into the Dani harness by the store, so
-  // nothing this profile can run is available: the hosted route is what is missing.
-  offProviders: AGENT_PROVIDERS.filter((provider) => provider !== "codex"),
+  preferredProvider: "grok",
+  offProviders: AGENT_PROVIDERS.filter((provider) => provider !== "grok"),
   finishCheck: true,
 });
 const events: AgentEvent[] = [];
@@ -97,7 +95,7 @@ try {
     const error = errors.find((candidate) => candidate.agentId === agent.id);
     assert.ok(error, "An error event carries the reason.");
     assert.equal(error.code, "provider_waiting", "The reason is the waiting one, not a failure.");
-    assert.match(error.message, /Dani/, "The reason names the provider.");
+    assert.match(error.message, /not connected/, "The reason says that a provider is not connected.");
     assert.ok(error.message.trim().length > 10, "The reason is a sentence, not a code.");
     return { code: error.code, message: error.message };
   });
