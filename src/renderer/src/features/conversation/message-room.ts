@@ -1,4 +1,5 @@
-const ROOM_TOP_INSET_PX = 8;
+import { VIEW_TOP_GAP_PX } from "./answer-start";
+
 const FOLLOW_DISTANCE_PX = 80;
 
 type RoomStep = "follow" | "glide" | "align" | "stay";
@@ -61,7 +62,7 @@ export function createMessageRoom(deps: {
       hide();
       return;
     }
-    const top = Math.max(0, Math.round(rowTop) - ROOM_TOP_INSET_PX);
+    const top = Math.max(0, Math.round(rowTop) - VIEW_TOP_GAP_PX);
     if (top === messageTop) return;
     if (messageTop === undefined) entering = true;
     else if (element.scrollTop >= messageTop - 1) shifted = true;

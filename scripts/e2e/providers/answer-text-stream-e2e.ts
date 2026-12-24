@@ -313,7 +313,7 @@ function checkAnswerRule(): void {
 }
 
 function checkMessageRoom(): void {
-  const rows = new Map([["first", 1_208]]);
+  const rows = new Map([["first", 1_216]]);
   let contentEnd = 1_300;
   let roomTop: number | undefined;
   let written = 0;
@@ -352,7 +352,7 @@ function checkMessageRoom(): void {
     assert.equal(followed(), "stay", "The answer grows into the room, and the view does not move.");
     assert.equal(element.scrollTop, 1_200, "The message keeps its place while the answer grows.");
   }
-  rows.set("first", 1_258);
+  rows.set("first", 1_266);
   assert.equal(followed(), "align", "When a row above gets taller, the view moves with the message.");
   assert.equal(element.scrollTop, 1_250, "The message keeps its place on the screen.");
   contentEnd = 2_100;
@@ -362,7 +362,7 @@ function checkMessageRoom(): void {
   element.scrollTop = 1_250;
   room.open("second");
   assert.equal(followed(), "stay", "The old room stays until the row of the next message is drawn.");
-  rows.set("second", 1_408);
+  rows.set("second", 1_416);
   contentEnd = 1_460;
   assert.equal(followed(), "glide", "The next message gets its own room.");
   assert.equal(element.scrollTop, 1_400, "The next message stands near the top.");
@@ -371,12 +371,12 @@ function checkMessageRoom(): void {
   rows.delete("second");
   assert.equal(followed(), "follow", "Without its message the room is gone.");
   assert.equal(element.scrollHeight, contentEnd, "No empty area stays without the message.");
-  rows.set("second", 1_408);
+  rows.set("second", 1_416);
   assert.equal(followed(), "glide", "The room comes back with its message.");
   room.close();
   assert.equal(element.scrollHeight, contentEnd, "A chat that is opened again has no free room.");
   assert.equal(room.step(), "follow", "A chat that is opened again follows its newest line.");
-  rows.set("tall", 1_408);
+  rows.set("tall", 1_416);
   contentEnd = 2_500;
   room.open("tall");
   assert.equal(followed(), "follow", "A message that is taller than the view gets no room.");
