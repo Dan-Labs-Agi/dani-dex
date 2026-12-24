@@ -9,10 +9,15 @@ const SENTENCE_END = /(?:^|\s)[\p{L}\p{N}'’-]+[.!?,;…]$/u;
 const FENCE_LINE = /^(?:[ \t>]|[-+*] |\d{1,9}[.)] )*(`{3,}|~{3,})(.*)$/u;
 const CLOSING_FENCE_LINE = /^[ \t>]*(?:`+|~+)[ \t]*$/u;
 const TABLE_LINE = /^[ \t>]*\|/u;
-const SIGNS_ONLY_LINE = /^[ \t]*(?:(?:[-+*>]|\d{1,9}[.)]|#{1,6})[ \t]*)+(?:\[[ xX]\][ \t]*)?$|^[ \t]*[-=*_]+[ \t]*$/u;
+const SIGNS_ONLY_LINE = /^[ \t]*(?:(?:[-+*>#]|\d{1,9}[.)])[ \t]*)+(?:\[[ xX]\][ \t]*)?$|^[ \t]*[-=*_]+[ \t]*$/u;
 const BLOCK_START_LINE = /^[ \t>]*(?:[-+*]|\d{1,9}[.)]|#{1,6})[ \t]|^[ \t]*>/u;
 const TRAILING_MARKS = /(^|\s)[*_~`]+\s*$/u;
 const PLAIN_ADDRESS = /https?:\/\/[^\s<>]+/uy;
+
+interface Fences {
+  open: boolean;
+  closedAt: number;
+}
 
 interface InlineMarks {
   open: string[];
@@ -23,7 +28,8 @@ export function clearTextLength(body: string): number {
   const lastLine = body.lastIndexOf("\n") + 1;
   const last = body.slice(lastLine);
   const earlierLines = body.slice(0, lastLine).split("\n").slice(0, -1);
-  if (insideFence(earlierLines)) {
+  const fences = readFences(earlierLines);
+  if (fences.open) {
     let end = CLOSING_FENCE_LINE.test(last) ? lastLine : body.length;
     while (body[end - 1] === "\n") end -= 1;
     return end;
@@ -32,7 +38,7 @@ export function clearTextLength(body: string): number {
   const table = tableWaitsAt(earlierLines, last, lastLine);
   if (table !== undefined) return table;
   let end = wordEnd(body, lastLine);
-  const block = lastBlockStart(body.slice(0, end));
+  const block = Math.max(fences.closedAt, lastBlockStart(body.slice(0, end)));
   const waitsAt = inlineMarks(body.slice(block, end)).waitsAt;
   if (waitsAt !== undefined) end = block + waitsAt - trailingMarks(body.slice(block, block + waitsAt));
   const line = body.lastIndexOf("\n", end - 1) + 1;
@@ -40,8 +46,9 @@ export function clearTextLength(body: string): number {
 }
 
 export function closeOpenMarks(text: string): { text: string; added: number } {
-  if (insideFence(text.split("\n"))) return { text, added: 0 };
-  const start = lastBlockStart(text);
+  const fences = readFences(text.split("\n"));
+  if (fences.open) return { text, added: 0 };
+  const start = Math.max(Math.min(fences.closedAt, text.length), lastBlockStart(text));
   const open = inlineMarks(text.slice(start)).open;
   const hanging = trailingMarks(text.slice(start));
   if (open.length === 0 && hanging === 0) return { text, added: 0 };
@@ -60,13 +67,19 @@ function openingFence(line: string): string | undefined {
   return mark?.startsWith("`") && rest.includes("`") ? undefined : mark;
 }
 
-function insideFence(lines: readonly string[]): boolean {
+function readFences(lines: readonly string[]): Fences {
   let fence: string | undefined;
+  let closedAt = 0;
+  let lineEnd = 0;
   for (const line of lines) {
+    lineEnd += line.length + 1;
     if (fence === undefined) fence = openingFence(line);
-    else if (CLOSING_FENCE_LINE.test(line) && line.includes(fence)) fence = undefined;
+    else if (CLOSING_FENCE_LINE.test(line) && line.includes(fence)) {
+      fence = undefined;
+      closedAt = lineEnd;
+    }
   }
-  return fence !== undefined;
+  return { open: fence !== undefined, closedAt };
 }
 
 function tableWaitsAt(earlierLines: readonly string[], last: string, lastLine: number): number | undefined {
