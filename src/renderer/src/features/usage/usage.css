@@ -80,6 +80,9 @@
 .agent-usage :is(h3, .agent-usage-hero):focus {
   outline: none;
 }
+.settings-page-content .agent-usage [data-search-match] {
+  box-shadow: 0 0 0 var(--dani-space-2) var(--dani-bg-control-active);
+}
 .agent-usage-notice {
   color: var(--dani-text-secondary);
   font-size: var(--dani-text-md);
