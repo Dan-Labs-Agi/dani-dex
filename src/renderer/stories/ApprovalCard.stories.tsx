@@ -18,10 +18,12 @@ const approval: AgentApproval = {
   permissions: null,
 };
 
+const agent = { name: "Chief", avatarSeed: "chief", avatarHue: null, avatarUrl: null };
+
 const meta = {
   title: "Conversation/ApprovalCard",
   component: ApprovalCard,
-  args: { approval, onApprove: fn(async () => false), onReject: fn(async () => false) },
+  args: { approval, agent, onApprove: fn(async () => false), onReject: fn(async () => false) },
   decorators: [
     (Story) => (
       <main class="foundation-story">
@@ -87,9 +89,17 @@ export const Narrow: Story = {
   ],
 };
 export const AlwaysAllow: Story = {
-  args: { agentName: "Chief", onAlwaysAllow: fn(async () => false) },
+  args: { onAlwaysAllow: fn(async () => false) },
 };
-export const WithoutAlwaysAllow: Story = { args: { agentName: "Chief" } };
+export const SeveralWait: Story = {
+  args: {
+    media: {
+      read: async () => ({ media: null, hold: null }),
+      allow: async () => false,
+      approvals: { waiting: () => 3, alwaysAllow: () => async () => false, results: () => [] },
+    },
+  },
+};
 
 const sentFacts = {
   platform: "macOS",
@@ -140,17 +150,15 @@ const preview = (feedback: Feedback) =>
     sameAs: (issue) => sourceText("status.agent.feedbackSameAs", { issue: String(issue) }),
   });
 export const ReportProblem: Story = {
-  args: { agentName: "Chief", approval: feedbackApproval(preview(bugReport)) },
+  args: { approval: feedbackApproval(preview(bugReport)) },
 };
 export const SendIdea: Story = {
   args: {
-    agentName: "Chief",
     approval: feedbackApproval(preview(featureRequest), sourceText("status.agent.sendIdea")),
   },
 };
 export const ReportProblemWithErrors: Story = {
   args: {
-    agentName: "Chief",
     approval: feedbackApproval(
       preview({
         ...bugReport,
@@ -162,7 +170,6 @@ export const ReportProblemWithErrors: Story = {
 };
 export const ReportPhoneProblem: Story = {
   args: {
-    agentName: "Chief",
     approval: feedbackApproval(
       preview({
         ...bugReport,
@@ -178,5 +185,5 @@ export const ReportPhoneProblem: Story = {
   },
 };
 export const SendingFeedback: Story = {
-  args: { agentName: "Chief", approval: feedbackApproval(preview(bugReport)), sending: true },
+  args: { approval: feedbackApproval(preview(bugReport)), sending: true },
 };

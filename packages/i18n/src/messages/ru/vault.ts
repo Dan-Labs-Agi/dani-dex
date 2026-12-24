@@ -126,8 +126,6 @@ export const messages = {
     "Агенты больше не смогут платить из этого кошелька, и Dani Dex забудет его. Средства останутся в кошельке на NEAR Intents.",
   "vault.near.payment": "{amount} {symbol}",
   "vault.near.overLimit": "Сверх дневного лимита",
-  "vault.near.approve": "Одобрить",
-  "vault.near.reject": "Отклонить",
   "vault.near.paying": "Оплата {amount}",
   "vault.near.paid": "Оплачено {amount}",
   "vault.near.notPaid": "Не оплачено: {amount}",

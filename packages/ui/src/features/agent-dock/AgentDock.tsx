@@ -1110,6 +1110,7 @@ export function AgentDock(props: AgentDockProps) {
 
   const closeOnEscape = (event: KeyboardEvent) => {
     if (event.key !== "Escape" || !state.open || event.defaultPrevented) return;
+    if (event.target instanceof Element && event.target.closest(".ui-confirm-dialog")) return;
     event.preventDefault();
     closeChat();
   };

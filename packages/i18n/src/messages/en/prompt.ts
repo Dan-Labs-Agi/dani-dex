@@ -24,6 +24,19 @@ export const messages = defineMessages("prompt", {
   "prompt.approval.allow": "Allow",
   "prompt.approval.alwaysAllow": "Always allow",
   "prompt.approval.deny": "Deny",
+  "prompt.approval.position": "{position} of {count}",
+  "prompt.approval.fullAccess":
+    "Always allow gives {name} full access: commands, tools and file changes run without asking you.",
+  "prompt.approval.fullAccessUnnamed":
+    "Always allow gives this agent full access: commands, tools and file changes run without asking you.",
+  "prompt.approval.result.allowed": "Allowed.",
+  "prompt.approval.result.always": "Always allowed.",
+  "prompt.approval.result.denied": "Denied.",
+  "prompt.approval.result.once": "{name} may do this once.",
+  "prompt.approval.result.fullAccess": "{name} has full access.",
+  "prompt.approval.result.asksAgain": "{name} asks you again from now on.",
+  "prompt.approval.result.goesOn": "{name} goes on without it.",
+  "prompt.approval.result.undoFailed": "Could not set the agent back to Ask. Try again.",
   "prompt.approval.cut":
     "This card shows only the start of the request, so it offers only Deny. If Allow does not show soon, update Dani Dex on the server.",
   "prompt.approval.report.bugHeadline": "Found a bug? Let's get it fixed.",

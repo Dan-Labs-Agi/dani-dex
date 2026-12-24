@@ -44,8 +44,6 @@ export const messages = {
   "island.action.openDetails": "فتح التفاصيل",
   "island.action.takeOver": "تولٍّ",
   "island.action.reviewInDaniDex": "المراجعة في Dani Dex",
-  "island.action.decline": "رفض",
-  "island.action.approve": "موافقة",
   "island.action.later": "لاحقًا",
   "island.action.dismiss": "تجاهل",
   "island.action.answerInDaniDex": "الإجابة في Dani Dex",

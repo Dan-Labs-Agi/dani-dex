@@ -22,7 +22,9 @@ import {
   mediaApprovalCandidate,
 } from "@dani-dex/ui/features/conversation/MediaApprovalCard";
 import { type TextValue, useText } from "@dani-dex/ui/text";
-import { createEffect, createMemo, createSignal, For, Show, untrack } from "solid-js";
+import { createEffect, createMemo, createSignal, createUniqueId, For, Show, untrack } from "solid-js";
+import { type ApprovalAgent, ApprovalAgentRow } from "./ApprovalAgent";
+import type { ApprovalControls } from "./approval-results";
 import { CreditsHoldCard } from "./CreditsHoldCard";
 import { UiBlockCard } from "./ui-blocks/UiBlockCard";
 
@@ -31,17 +33,25 @@ export function ApprovalCard(props: {
   onApprove: () => Promise<boolean>;
   onReject: () => Promise<boolean>;
   onAlwaysAllow?: (() => Promise<boolean>) | undefined;
-  agentName?: string | undefined;
+  agent?: ApprovalAgent | undefined;
   sending?: boolean | undefined;
   media?: MediaApprovalControls | undefined;
+  approvals?: ApprovalControls | undefined;
 }) {
   const { t, errorMessage, sourceText } = useText();
+  const fullAccessId = createUniqueId();
   const [submitting, setSubmitting] = createSignal(false);
   const [accepting, setAccepting] = createSignal(false);
   const [confirmingAlways, setConfirmingAlways] = createSignal(false);
   let alwaysAllowButton: HTMLButtonElement | undefined;
   const report = createMemo(() => feedbackApproval(props.approval));
   const cut = () => approvalIsCut(props.approval);
+  const approvals = () => props.approvals ?? props.media?.approvals;
+  const grantAlways = () => props.onAlwaysAllow ?? approvals()?.alwaysAllow(props.approval);
+  const standing = () => grantAlways() !== undefined && !cut();
+  const who = () => <ApprovalAgentRow agent={props.agent} count={approvals()?.waiting(props.approval)} />;
+  const fullAccess = () =>
+    props.agent ? t("prompt.approval.fullAccess", { name: props.agent.name }) : t("prompt.approval.fullAccessUnnamed");
   const mediaSource = () => {
     const media = props.media;
     const approval = props.approval;
@@ -103,7 +113,7 @@ export function ApprovalCard(props: {
     }
   };
   const alwaysAllow = async () => {
-    const grant = props.onAlwaysAllow;
+    const grant = grantAlways();
     if (!grant || submitting()) return;
     setConfirmingAlways(false);
     setSubmitting(true);
@@ -132,7 +142,8 @@ export function ApprovalCard(props: {
             {(offer) => (
               <MediaApprovalCard
                 offer={offer()}
-                agentName={props.agentName}
+                who={who()}
+                agentName={props.agent?.name}
                 submitting={submitting()}
                 onDeny={() => void submit("decline")}
                 onAllow={(choice) => void submit("accept", choice)}
@@ -144,10 +155,18 @@ export function ApprovalCard(props: {
             <UiBlockCard
               class="approval-card"
               status="pending"
+              who={who()}
               title={t(approvalTitle(props.approval))}
               subtitle={props.approval.reason ? sourceText(props.approval.reason) : undefined}
               busy={submitting()}
               waiting
+              footerStart={
+                <Show when={standing()}>
+                  <p id={fullAccessId} class="approval-full-access">
+                    {fullAccess()}
+                  </p>
+                </Show>
+              }
               actions={
                 <>
                   <Button
@@ -161,12 +180,13 @@ export function ApprovalCard(props: {
                   >
                     {t("prompt.approval.deny")}
                   </Button>
-                  <Show when={props.onAlwaysAllow && !cut()}>
+                  <Show when={standing()}>
                     <Button
                       ref={alwaysAllowButton}
                       variant="secondary"
                       size="sm"
                       type="button"
+                      aria-describedby={fullAccessId}
                       disabled={submitting()}
                       onClick={() => setConfirmingAlways(true)}
                     >
@@ -212,7 +232,7 @@ export function ApprovalCard(props: {
             </UiBlockCard>
             <StandingApprovalConfirmation
               open={confirmingAlways()}
-              agentName={props.agentName}
+              agentName={props.agent?.name}
               onCancel={() => setConfirmingAlways(false)}
               onConfirm={() => void alwaysAllow()}
               restoreFocusTarget={alwaysAllowButton}

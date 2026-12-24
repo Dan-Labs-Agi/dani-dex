@@ -125,7 +125,7 @@ export function AgentDockSurface() {
 
   const perform = (action: AgentDockAction) => agentDockPort().agentDock.performAction(action);
 
-  const menuOpen = () => document.querySelector(".ui-action-menu") !== null;
+  const menuOpen = () => document.querySelector(".ui-action-menu, .ui-confirm-dialog") !== null;
   const inUse = () => pointerIn || near || chatOpen || dragging || shelfShown || menuOpen();
   const stopTuckTimer = () => {
     clearTimeout(tuckTimer);
@@ -391,6 +391,10 @@ export function AgentDockSurface() {
         working: chat.working,
         wait: chat.wait,
         approval: chat.approval ? { approval: shownApproval(chat.approval), attempt: chat.approval.attempt } : null,
+        approvalLines: chat.approvalLines.map(({ before, undo, ...line }) => ({
+          before,
+          result: undo ? { ...line, undo: () => undoAlwaysAllow(chat.seat.id) } : line,
+        })),
         prompt: chat.prompt,
         takeover: chat.takeover,
         usageLimit: chat.usageLimit,
@@ -398,6 +402,15 @@ export function AgentDockSurface() {
     }
     return bySeat;
   });
+  async function undoAlwaysAllow(agentId: string): Promise<void> {
+    const server = presentation()?.serverId;
+    if (server) await perform({ type: "undo-always-allow", serverId: server, agentId });
+  }
+  const dockApproval = (approval: AgentApproval) =>
+    presentation()?.chats.find(
+      (chat) =>
+        chat.approval?.approval.agentId === approval.agentId && chat.approval.approval.requestId === approval.requestId,
+    )?.approval;
   const agents = createMemo(() => [...(presentation()?.agents ?? [])]);
   const results = createMemo(() => [...(presentation()?.results ?? [])]);
   const chat = (seat: AgentDockSeatRef): AgentDockChatModel =>
@@ -420,6 +433,22 @@ export function AgentDockSurface() {
         decision,
       });
       return true;
+    },
+    approvals: {
+      waiting: (approval) => dockApproval(approval)?.waiting ?? 1,
+      alwaysAllow: (approval) =>
+        dockApproval(approval)?.alwaysAllow
+          ? async () => {
+              await perform({
+                type: "always-allow-approval",
+                serverId: server,
+                agentId: approval.agentId,
+                requestId: approval.requestId,
+              });
+              return true;
+            }
+          : undefined,
+      results: () => [],
     },
     prompt: async (prompt, answers) => {
       await perform({

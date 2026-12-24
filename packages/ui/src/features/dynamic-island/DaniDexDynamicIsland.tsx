@@ -1283,11 +1283,11 @@ export function ApprovalContent(props: {
           <p>{t("island.approval.openOnDesktop")}</p>
         </Show>
         <Button size="sm" variant="ghost" onClick={() => respond("decline")}>
-          {t("island.action.decline")}
+          {t("prompt.approval.deny")}
         </Button>
         <Show when={!props.item.truncated}>
           <Button size="sm" onClick={() => respond("accept")}>
-            {t("island.action.approve")}
+            {t("prompt.approval.allow")}
           </Button>
         </Show>
       </div>

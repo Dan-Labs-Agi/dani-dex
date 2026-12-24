@@ -1,0 +1,32 @@
+.approval-result {
+  display: flex;
+  min-width: 0;
+  min-height: var(--dani-control-sm);
+  align-items: center;
+  gap: var(--dani-space-2);
+  color: var(--dani-text-dim);
+  font-size: var(--dani-text-md);
+  line-height: var(--dani-leading-md);
+}
+
+.approval-result[data-enters] {
+  animation: approval-card-in var(--dani-duration-slow) var(--dani-ease-out) both;
+}
+
+.approval-result > p {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.approval-result strong {
+  color: var(--dani-text-primary);
+  font-weight: var(--dani-weight-regular);
+}
+
+.approval-result-icon {
+  width: var(--dani-icon-md);
+  height: var(--dani-icon-md);
+  flex: none;
+  color: var(--dani-text-primary);
+}

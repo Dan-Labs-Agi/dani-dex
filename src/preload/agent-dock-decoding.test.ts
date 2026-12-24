@@ -104,6 +104,15 @@ const USAGE_LIMIT: AgentDockUsageLimit = {
   attempt: 0,
 };
 
+const APPROVAL_LINE = {
+  turnId: "turn-1",
+  agentName: "Mira",
+  outcome: "always",
+  at: 1_766_000_000_000,
+  undo: true,
+  before: "message-1",
+} as const;
+
 const PRESENTATION: AgentDockPresentation = {
   serverId: "local",
   display: { kind: "display", id: 69733382 },
@@ -136,6 +145,7 @@ const PRESENTATION: AgentDockPresentation = {
       working: false,
       wait: null,
       approval: null,
+      approvalLines: [APPROVAL_LINE],
       prompt: null,
       takeover: null,
       usageLimit: null,
@@ -164,7 +174,8 @@ const PRESENTATION: AgentDockPresentation = {
       ],
       working: true,
       wait: "approval",
-      approval: { approval: APPROVAL, attempt: 1, cut: true },
+      approval: { approval: APPROVAL, attempt: 1, cut: true, waiting: 3, alwaysAllow: true },
+      approvalLines: [],
       prompt: { ...PROMPT, attempt: 2 },
       takeover: TAKEOVER,
       usageLimit: null,
@@ -290,12 +301,20 @@ describe("agent dock decoding", () => {
   it("rejects a chat approval that is not whole or has no cut mark, and a chat without the approval field", () => {
     const chat = PRESENTATION.chats[1];
     if (!chat) throw new Error("The presentation fixture has no channel chat.");
+    const whole = { approval: APPROVAL, attempt: 0, cut: false, waiting: 1, alwaysAllow: false };
+    expect(
+      decodeAgentDockPresentation({ ...PRESENTATION, chats: [{ ...chat, approval: whole }] })?.chats[0]?.approval,
+    ).toEqual(whole);
     for (const approval of [
-      { approval: { ...APPROVAL, kind: "network" }, attempt: 0, cut: false },
-      { approval: APPROVAL, attempt: -1, cut: false },
-      { approval: APPROVAL, cut: false },
-      { approval: APPROVAL, attempt: 0 },
-      { approval: APPROVAL, attempt: 0, cut: "yes" },
+      { ...whole, approval: { ...APPROVAL, kind: "network" } },
+      { ...whole, attempt: -1 },
+      { ...whole, attempt: undefined },
+      { ...whole, cut: undefined },
+      { ...whole, cut: "yes" },
+      { ...whole, waiting: -1 },
+      { ...whole, waiting: undefined },
+      { ...whole, alwaysAllow: undefined },
+      { ...whole, alwaysAllow: "yes" },
     ]) {
       expect(() => decodeAgentDockPresentation({ ...PRESENTATION, chats: [{ ...chat, approval }] })).toThrow(
         "Invalid agent dock presentation.",
@@ -305,6 +324,24 @@ describe("agent dock decoding", () => {
     expect(() => decodeAgentDockPresentation({ ...PRESENTATION, chats: [withoutApproval] })).toThrow(
       "Invalid agent dock presentation.",
     );
+  });
+
+  it("rejects an approval line that is not whole and more lines than messages", () => {
+    const chat = PRESENTATION.chats[0];
+    for (const approvalLines of [
+      undefined,
+      [{ ...APPROVAL_LINE, outcome: "approved" }],
+      [{ ...APPROVAL_LINE, turnId: "" }],
+      [{ ...APPROVAL_LINE, agentName: "n".repeat(INPUT_LIMITS.agentName + 1) }],
+      [{ ...APPROVAL_LINE, at: -1 }],
+      [{ ...APPROVAL_LINE, undo: undefined }],
+      [{ ...APPROVAL_LINE, before: "" }],
+      Array.from({ length: AGENT_DOCK_LIMITS.messages + 1 }, () => APPROVAL_LINE),
+    ]) {
+      expect(() => decodeAgentDockPresentation({ ...PRESENTATION, chats: [{ ...chat, approvalLines }] })).toThrow(
+        "Invalid agent dock presentation.",
+      );
+    }
   });
 
   it("keeps a visual reply mark and rejects one that is not a boolean", () => {
@@ -490,6 +527,18 @@ describe("agent dock decoding", () => {
       { ...respond, decision: "always" },
       { ...respond, agentId: "" },
       { ...respond, requestId: null },
+    ]) {
+      expect(() => decodeAgentDockAction(bad)).toThrow("Invalid agent dock action.");
+    }
+    const alwaysAllow = { type: "always-allow-approval", serverId: "local", agentId: "agent-1", requestId: 7 };
+    const undoAlwaysAllow = { type: "undo-always-allow", serverId: "local", agentId: "agent-1" };
+    for (const good of [alwaysAllow, undoAlwaysAllow]) expect(decodeAgentDockAction(good)).toEqual(good);
+    for (const bad of [
+      { ...alwaysAllow, requestId: null },
+      { ...alwaysAllow, agentId: "" },
+      { ...alwaysAllow, serverId: "" },
+      { ...undoAlwaysAllow, agentId: undefined },
+      { ...undoAlwaysAllow, serverId: undefined },
     ]) {
       expect(() => decodeAgentDockAction(bad)).toThrow("Invalid agent dock action.");
     }

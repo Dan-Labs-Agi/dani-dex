@@ -10,12 +10,14 @@ import { desktopMediaApprovalDefault } from "./media-approval-default";
 export function useDesktopMediaApproval(): MediaApprovalControls {
   const { activeServer, activeServerId } = useServers();
   const { agentList } = useAgents();
-  const { readMediaApproval, respondToMediaApproval, respondToCreditsHold, setCreditsAskMuted } = useTurns();
+  const { readMediaApproval, respondToMediaApproval, respondToCreditsHold, setCreditsAskMuted, approvalControls } =
+    useTurns();
   const windowPage = useWindowPage();
   return trackedMediaApproval(
     {
       read: readMediaApproval,
       allow: respondToMediaApproval,
+      approvals: approvalControls.controls,
       setDefault: desktopMediaApprovalDefault(activeServerId),
       hold: creditsHoldControls({
         agents: agentList,

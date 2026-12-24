@@ -277,8 +277,6 @@ export const messages = {
     "הסוכנים לא יוכלו עוד לשלם מהארנק הזה, ו-dani-dex ישכח אותו. הכספים נשארים בארנק ב-NEAR Intents.",
   "vault.near.payment": "{amount} {symbol}",
   "vault.near.overLimit": "מעל המגבלה היומית",
-  "vault.near.approve": "אישור",
-  "vault.near.reject": "דחייה",
   "vault.near.paying": "משלם {amount}",
   "vault.near.paid": "שולם {amount}",
   "vault.near.notPaid": "לא שולם: {amount}",

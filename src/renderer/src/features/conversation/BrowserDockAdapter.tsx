@@ -1,5 +1,6 @@
 import { agentSteersTurns } from "@dani-dex/contracts/agent-providers";
 import {
+  type AgentApproval,
   BROWSER_DOCK_LIMITS,
   type BrowserDockAction,
   type BrowserDockAgent,
@@ -13,6 +14,8 @@ import {
   routineRunsTurn,
 } from "@dani-dex/contracts/ipc";
 import { BROWSER_USER_CONTROL_CAPABILITY } from "@dani-dex/contracts/team-protocol/browser-user-control-v1";
+import { classifyFailure } from "@dani-dex/telemetry";
+import { toast } from "@dani-dex/ui";
 import type { ComposerAgent, ComposerMcpServer, ComposerSkill } from "@dani-dex/ui/data";
 import { BrowserDock, type BrowserIslandContent } from "@dani-dex/ui/features/browser/BrowserDock";
 import { browserActionLabel } from "@dani-dex/ui/features/browser/browser-action-labels";
@@ -49,7 +52,7 @@ export function BrowserDockAdapter(adapterProps: { tab: BrowserTab | undefined; 
     openExternalMessageUrl,
     setActiveRightPanel,
   } = useConversationViewScope();
-  const { t } = useText();
+  const { t, errorMessage } = useText();
   const control = () => (adapterProps.tab ? browserControlForTab(adapterProps.tab) : undefined);
   const working = () => Boolean(props.activeTurnId) || control()?.phase === "acting";
   const [handoffPending, setHandoffPending] = createSignal(false);
@@ -89,11 +92,19 @@ export function BrowserDockAdapter(adapterProps: { tab: BrowserTab | undefined; 
       isBrowserDockIsland(card);
     return { prompt, first: fromField ? first : undefined, card: inDock ? card : undefined };
   });
+  const alwaysAllowFor = (current: AgentApproval) =>
+    props.onAlwaysAllowApproval ?? props.mediaApproval?.approvals?.alwaysAllow(current);
   const approval = createMemo(() => {
     const current = props.approval;
     if (!current || current.agentId !== props.agent?.id) return undefined;
     if (answered().has(approvalCardKey(current))) return undefined;
-    const card: BrowserIslandContent = { kind: "approval", approval: current, attempt: attempt() };
+    const card: BrowserIslandContent = {
+      kind: "approval",
+      approval: current,
+      attempt: attempt(),
+      waiting: props.mediaApproval?.approvals?.waiting(current) ?? 1,
+      alwaysAllow: alwaysAllowFor(current) !== undefined,
+    };
     return isBrowserDockIsland(card) ? card : undefined;
   });
   const reply = createMemo(() => {
@@ -207,6 +218,17 @@ export function BrowserDockAdapter(adapterProps: { tab: BrowserTab | undefined; 
     if (current?.kind !== "approval" || String(current.approval.requestId) !== String(requestId)) return false;
     const key = approvalCardKey(current.approval);
     const done = await sendAnswer(key, () => props.onRespondToApproval(decision));
+    if (done) forgetAnswered(key);
+    return done;
+  }
+
+  async function alwaysAllowApproval(requestId: string | number): Promise<boolean> {
+    const current = approval();
+    if (current?.kind !== "approval" || String(current.approval.requestId) !== String(requestId)) return false;
+    const grant = alwaysAllowFor(current.approval);
+    if (!grant) return false;
+    const key = approvalCardKey(current.approval);
+    const done = await sendAnswer(key, grant);
     if (done) forgetAnswered(key);
     return done;
   }
@@ -329,6 +351,13 @@ export function BrowserDockAdapter(adapterProps: { tab: BrowserTab | undefined; 
       case "respond-approval":
         void respondApproval(action.requestId, action.decision);
         return;
+      case "always-allow-approval":
+        void alwaysAllowApproval(action.requestId).catch((error: unknown) =>
+          toast.error(errorMessage(error, t("prompt.approval.grantFailed")), {
+            report: { operation: "turn", source: "system", cause_code: classifyFailure(error) },
+          }),
+        );
+        return;
       case "open-chat":
         setActiveRightPanel("browser");
         return;
@@ -390,6 +419,7 @@ export function BrowserDockAdapter(adapterProps: { tab: BrowserTab | undefined; 
             onRespondSecret={(input) => conversationRuntime(props).agent.respondToBrowserSecret(input)}
             onAnswerPrompt={answerPrompt}
             onRespondApproval={respondApproval}
+            onAlwaysAllowApproval={alwaysAllowApproval}
             media={props.mediaApproval}
             onDismissReply={dismissReply}
             onOpenChat={() => setActiveRightPanel("browser")}

@@ -110,8 +110,6 @@ export const messages = {
     "에이전트가 더 이상 이 지갑으로 결제할 수 없고, Dani Dex은 이 지갑을 잊어요. 자금은 NEAR Intents의 지갑에 그대로 남아요.",
   "vault.near.payment": "{amount} {symbol}",
   "vault.near.overLimit": "일일 한도 초과",
-  "vault.near.approve": "승인",
-  "vault.near.reject": "거절",
   "vault.near.paying": "{amount} 결제 중",
   "vault.near.paid": "{amount} 결제됨",
   "vault.near.notPaid": "결제 안 됨: {amount}",

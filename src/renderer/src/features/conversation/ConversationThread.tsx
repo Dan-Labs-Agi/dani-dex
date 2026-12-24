@@ -86,7 +86,11 @@ export function ConversationThread() {
   const threadBackgroundWorkSince = (taskId: string | undefined) =>
     taskId === undefined ? undefined : props.backgroundWorkSince?.(taskId);
   const { t, errorMessage } = useText();
-  const { card: nearPaymentCard } = useNearPaymentApproval(() => props.server?.kind === "local" && !props.runtime);
+  const { card: nearPaymentCard } = useNearPaymentApproval(
+    () => props.server?.kind === "local" && !props.runtime,
+    () => props.agents,
+    () => props.mediaApproval,
+  );
   const [picker, setPicker] = createSignal<HTMLInputElement>();
   const failureToast = (fallback: AppTextKey) => ({
     onError: (error: unknown) => {
@@ -95,6 +99,7 @@ export function ConversationThread() {
       });
     },
   });
+  const paymentAnswer = () => ({ ...failureToast("prompt.approval.answerFailed"), silent: true });
   const takeoverShown = () => props.browserTakeover !== undefined || browserTakeoverResolution() !== null;
   const locationAsked = () => browserTabs().some((tab) => tab.permissionRequest !== undefined);
   const hasAttention = createMemo(() => takeoverShown() || locationAsked() || props.prompt !== undefined);
@@ -322,8 +327,8 @@ export function ConversationThread() {
             approvalCard={(approval) =>
               nearPaymentCard(
                 approval,
-                () => current().threads.onRespondApproval("accept", failureToast("prompt.approval.answerFailed")),
-                () => current().threads.onRespondApproval("decline", failureToast("prompt.approval.answerFailed")),
+                () => current().threads.onRespondApproval("accept", paymentAnswer()),
+                () => current().threads.onRespondApproval("decline", paymentAnswer()),
               )
             }
             modeControl={<ComposerModeControl />}

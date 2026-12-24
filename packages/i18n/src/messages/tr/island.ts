@@ -30,8 +30,6 @@ export const messages = {
   "island.action.openDetails": "Ayrıntıları aç",
   "island.action.takeOver": "Devral",
   "island.action.reviewInDaniDex": "Dani Dex'ta incele",
-  "island.action.decline": "Reddet",
-  "island.action.approve": "Onayla",
   "island.action.later": "Daha sonra",
   "island.action.dismiss": "Kapat",
   "island.action.answerInDaniDex": "Dani Dex'ta yanıtla",

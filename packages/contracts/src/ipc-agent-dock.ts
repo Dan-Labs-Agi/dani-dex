@@ -104,6 +104,19 @@ export interface AgentDockApproval {
   approval: AgentApproval;
   attempt: number;
   cut: boolean;
+  waiting: number;
+  alwaysAllow: boolean;
+}
+
+export const AGENT_DOCK_APPROVAL_OUTCOMES = ["allowed", "always", "asks-again", "denied"] as const;
+
+export interface AgentDockApprovalLine {
+  turnId: string;
+  agentName: string;
+  outcome: (typeof AGENT_DOCK_APPROVAL_OUTCOMES)[number];
+  at: number;
+  undo: boolean;
+  before: string | null;
 }
 
 export interface AgentDockPrompt {
@@ -184,6 +197,7 @@ export interface AgentDockChat {
   working: boolean;
   wait: AgentDockWaitReason | null;
   approval: AgentDockApproval | null;
+  approvalLines: AgentDockApprovalLine[];
   prompt: AgentDockPrompt | null;
   takeover: AgentDockTakeover | null;
   usageLimit: AgentDockUsageLimit | null;
@@ -281,6 +295,8 @@ export type AgentDockAction =
       requestId: string | number;
       decision: "accept" | "decline";
     }
+  | { type: "always-allow-approval"; serverId: string; agentId: string; requestId: string | number }
+  | { type: "undo-always-allow"; serverId: string; agentId: string }
   | {
       type: "answer-prompt";
       serverId: string;
@@ -386,6 +402,10 @@ export function isAgentDockAction(value: unknown): value is AgentDockAction {
         isRequestId(value.requestId) &&
         isOneOf(["accept", "decline"] as const, value.decision)
       );
+    case "always-allow-approval":
+      return isIdentifier(value.agentId) && isRequestId(value.requestId);
+    case "undo-always-allow":
+      return isIdentifier(value.agentId);
     case "answer-prompt":
       return (
         isIdentifier(value.agentId) &&
@@ -576,6 +596,7 @@ function isChat(value: unknown): value is AgentDockChat {
     isBoolean(value.working) &&
     (value.wait === null || isOneOf(AGENT_DOCK_WAIT_REASONS, value.wait)) &&
     (value.approval === null || isApproval(value.approval)) &&
+    isList(value.approvalLines, AGENT_DOCK_LIMITS.messages, isApprovalLine) &&
     (value.prompt === null || isPrompt(value.prompt)) &&
     (value.takeover === null || isTakeover(value.takeover)) &&
     (value.usageLimit === null || isUsageLimit(value.usageLimit))
@@ -617,7 +638,26 @@ function isThreadStatus(value: unknown): value is AgentDockThreadStatus {
 }
 
 function isApproval(value: unknown): value is AgentDockApproval {
-  return isDynamicRecord(value) && isAgentApproval(value.approval) && isCount(value.attempt) && isBoolean(value.cut);
+  return (
+    isDynamicRecord(value) &&
+    isAgentApproval(value.approval) &&
+    isCount(value.attempt) &&
+    isBoolean(value.cut) &&
+    isCount(value.waiting) &&
+    isBoolean(value.alwaysAllow)
+  );
+}
+
+function isApprovalLine(value: unknown): value is AgentDockApprovalLine {
+  return (
+    isDynamicRecord(value) &&
+    isIdentifier(value.turnId) &&
+    isBoundedString(value.agentName, INPUT_LIMITS.agentName) &&
+    isOneOf(AGENT_DOCK_APPROVAL_OUTCOMES, value.outcome) &&
+    integerInRange(value.at, 0, Number.MAX_SAFE_INTEGER) &&
+    isBoolean(value.undo) &&
+    (value.before === null || isIdentifier(value.before))
+  );
 }
 
 function isPrompt(value: unknown): value is AgentDockPrompt {

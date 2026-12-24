@@ -59,7 +59,7 @@ export type BrowserDockIsland =
   | { kind: "activity"; control: "user" | "request" }
   | { kind: "secret"; request: BrowserTakeoverRequest }
   | { kind: "prompt"; requestId: string | number; questions: AgentPromptQuestion[]; attempt: number }
-  | { kind: "approval"; approval: AgentApproval; attempt: number }
+  | { kind: "approval"; approval: AgentApproval; attempt: number; waiting: number; alwaysAllow: boolean }
   | { kind: "reply"; id: string; body: string; question?: boolean; answerInChat?: boolean };
 
 export type BrowserDockSendShortcut = "enter" | "meta-enter" | "ctrl-enter";
@@ -98,6 +98,7 @@ export type BrowserDockAction =
   | { type: "dismiss-reply"; id: string }
   | { type: "answer-prompt"; requestId: string | number; answers: Record<string, string[]> }
   | { type: "respond-approval"; requestId: string | number; decision: "accept" | "decline" }
+  | { type: "always-allow-approval"; requestId: string | number }
   | { type: "open-chat" }
   | { type: "select-agent"; agentId: string }
   | { type: "open-link"; url: string };
@@ -164,6 +165,8 @@ export function isBrowserDockAction(value: unknown): value is BrowserDockAction 
       return isRequestId(value.requestId) && isPromptAnswers(value.answers);
     case "respond-approval":
       return isRequestId(value.requestId) && isOneOf(["accept", "decline"] as const, value.decision);
+    case "always-allow-approval":
+      return isRequestId(value.requestId);
     case "select-agent":
       return isIdentifier(value.agentId);
     case "open-link":
@@ -305,7 +308,12 @@ export function isBrowserDockIsland(value: unknown): value is BrowserDockIsland 
         isCount(value.attempt)
       );
     case "approval":
-      return isAgentApproval(value.approval) && isCount(value.attempt);
+      return (
+        isAgentApproval(value.approval) &&
+        isCount(value.attempt) &&
+        isCount(value.waiting) &&
+        isBoolean(value.alwaysAllow)
+      );
     case "reply":
       return (
         isIdentifier(value.id) &&

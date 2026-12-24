@@ -38,7 +38,11 @@ export function TasksPanel(props: TasksPanelProps) {
   const { approvals, pendingPrompts, respondToApprovalRequest } = useTurns();
   const threads = useAgentTasks();
   const mediaApproval = useDesktopMediaApproval();
-  const { card: nearPaymentCard } = useNearPaymentApproval(() => props.serverId === LOCAL_SERVER_ID);
+  const { card: nearPaymentCard } = useNearPaymentApproval(
+    () => props.serverId === LOCAL_SERVER_ID,
+    agentList,
+    () => mediaApproval,
+  );
   const tabs = useAgentThreads();
   const { selectAgent } = useNavigation();
   const platform = usePlatform();
@@ -62,8 +66,9 @@ export function TasksPanel(props: TasksPanelProps) {
     },
   });
 
-  const respondApproval = (approval: AgentApproval, decision: "accept" | "decline") =>
+  const respondApproval = (approval: AgentApproval, decision: "accept" | "decline", silent = false) =>
     respondToApprovalRequest(approval.agentId, approval.requestId, decision, {
+      silent,
       onError: (error) => {
         const { t, errorMessage } = currentText();
         actionToast.error(errorMessage(error, t("app.errorStatus.approval")));
@@ -95,12 +100,12 @@ export function TasksPanel(props: TasksPanelProps) {
       sendShortcut={deviceSendShortcut(platform.appInfo()?.platform)}
       responseStyle={responseStyle()}
       onRead={(input, messageId) => threads.markTaskRead(input.agentId, input.taskId, messageId)}
-      onRespondApproval={respondApproval}
+      onRespondApproval={(approval, decision) => respondApproval(approval, decision)}
       approvalCard={(approval) =>
         nearPaymentCard(
           approval,
-          () => respondApproval(approval, "accept"),
-          () => respondApproval(approval, "decline"),
+          () => respondApproval(approval, "accept", true),
+          () => respondApproval(approval, "decline", true),
         )
       }
     />

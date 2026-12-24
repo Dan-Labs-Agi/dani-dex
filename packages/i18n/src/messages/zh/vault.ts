@@ -233,8 +233,6 @@ export const messages = {
     "助手将无法再从此钱包付款，Dani Dex 也会忘记它。资金仍保留在 NEAR Intents 上的钱包中。",
   "vault.near.payment": "{amount} {symbol}",
   "vault.near.overLimit": "超出每日限额",
-  "vault.near.approve": "批准",
-  "vault.near.reject": "拒绝",
   "vault.near.paying": "正在支付 {amount}",
   "vault.near.paid": "已支付 {amount}",
   "vault.near.notPaid": "未支付：{amount}",

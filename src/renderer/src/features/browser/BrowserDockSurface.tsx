@@ -161,6 +161,7 @@ export function BrowserDockSurface() {
             onRespondSecret={(input) => browserDockPort().agent.respondToBrowserSecret(input, LOCAL_SERVER_ID)}
             onAnswerPrompt={(requestId, answers) => send({ type: "answer-prompt", requestId, answers })}
             onRespondApproval={(requestId, decision) => send({ type: "respond-approval", requestId, decision })}
+            onAlwaysAllowApproval={(requestId) => send({ type: "always-allow-approval", requestId })}
             onDismissReply={(id) => perform({ type: "dismiss-reply", id })}
             onOpenChat={() => perform({ type: "open-chat" })}
             onSelectAgent={(agentId) => perform({ type: "select-agent", agentId })}

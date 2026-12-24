@@ -107,6 +107,14 @@
   margin: 0;
 }
 
+.browser-dock-island-card .approval-card {
+  --approval-body-height: 140px;
+}
+
+.browser-dock-island-card .approval-agent {
+  display: none;
+}
+
 .browser-dock-island-activity {
   display: flex;
   align-items: center;

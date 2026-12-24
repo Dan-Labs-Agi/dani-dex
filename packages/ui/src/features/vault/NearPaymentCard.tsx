@@ -3,12 +3,15 @@ import { classifyFailure } from "@dani-dex/telemetry";
 import { Button, toast } from "@dani-dex/ui";
 import { createSignal, Show } from "solid-js";
 import { useText } from "../../text";
+import { type ApprovalAgent, ApprovalAgentRow } from "../conversation/ApprovalAgent";
 import { UiBlockCard } from "../conversation/ui-blocks/UiBlockCard";
 import { NearDomainDialog } from "./near-wallet-dialogs";
 import { type NearWalletActions, SiteIcon } from "./near-wallet-parts";
 
 export interface NearPaymentCardProps {
   payment: NearPendingPayment;
+  agent?: ApprovalAgent | undefined;
+  count?: number | undefined;
   status: NearWalletStatus;
   actions: NearWalletActions;
   onApprove: () => Promise<boolean>;
@@ -80,7 +83,7 @@ export function NearPaymentCard(props: NearPaymentCardProps) {
         disabled={submitting()}
         onClick={() => void answer(props.onReject)}
       >
-        {t("vault.near.reject")}
+        {t("prompt.approval.deny")}
       </Button>
       <Show when={canAllow()}>
         <Button type="button" variant="secondary" size="sm" disabled={submitting()} onClick={() => setAllowing(true)}>
@@ -88,7 +91,7 @@ export function NearPaymentCard(props: NearPaymentCardProps) {
         </Button>
       </Show>
       <Button type="button" size="sm" disabled={submitting()} onClick={() => void answer(props.onApprove)}>
-        {t("vault.near.approve")}
+        {t("prompt.approval.allow")}
       </Button>
     </Show>
   );
@@ -96,8 +99,9 @@ export function NearPaymentCard(props: NearPaymentCardProps) {
   return (
     <>
       <UiBlockCard
-        class="near-chat-card"
+        class="near-chat-card near-payment-request"
         status="pending"
+        who={<ApprovalAgentRow agent={props.agent} count={props.count} />}
         icon={icon()}
         title={t("vault.near.payment", { amount: props.payment.amount, symbol: props.payment.symbol })}
         subtitle={subtitle()}

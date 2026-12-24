@@ -362,6 +362,8 @@ export function ConversationTimeline() {
   const messageImageFiles = props.runtime ? undefined : createMessageImageFiles(runtime.agent);
   const { payment: nearPayment, wallet: nearWallet } = useNearPaymentApproval(
     () => props.server?.kind === "local" && !props.runtime,
+    () => props.agents,
+    () => props.mediaApproval,
   );
   const autopilotRequest = (message: AgentMessage | undefined) =>
     message && !channel && !props.runtime && (props.server?.id ?? LOCAL_SERVER_ID) === LOCAL_SERVER_ID
@@ -391,7 +393,6 @@ export function ConversationTimeline() {
       else controller.appendPluginPrompt(target, t("chat.feedbackSent.removePrompt", { number }));
     };
   });
-  const interactionAgentName = () => (channel ? channel.interactionAgentName() : props.agent?.name);
 
   const [sendingFeedback, setSendingFeedback] = createSignal<{
     approval: AgentApproval;
@@ -404,10 +405,12 @@ export function ConversationTimeline() {
     if (props.messages.length !== held.rows || props.activeTurnId !== held.turnId) return undefined;
     return held.approval;
   });
+  const approvalAgent = (approval: AgentApproval) =>
+    props.agents.find((agent) => agent.id === approval.agentId) ?? props.agent;
   const approvalCard = (approval: AgentApproval) => (
     <ApprovalCard
       approval={approval}
-      agentName={interactionAgentName()}
+      agent={approvalAgent(approval)}
       sending={heldFeedback() !== undefined}
       onApprove={() => approve(approval)}
       onReject={() => props.onRespondToApproval("decline")}
@@ -1824,10 +1827,12 @@ export function ConversationTimeline() {
                     {(payment) => (
                       <NearPaymentCard
                         payment={payment()}
+                        agent={approvalAgent(approval)}
+                        count={props.mediaApproval?.approvals?.waiting(approval)}
                         status={nearWallet.state.status}
                         actions={nearWallet.actions}
-                        onApprove={() => approve(approval)}
-                        onReject={() => props.onRespondToApproval("decline")}
+                        onApprove={() => props.onRespondToApproval("accept", { silent: true })}
+                        onReject={() => props.onRespondToApproval("decline", { silent: true })}
                       />
                     )}
                   </Show>

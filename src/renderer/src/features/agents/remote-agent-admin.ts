@@ -45,7 +45,7 @@ type RemoteAgentAdminCalls = Pick<
   | "updateAgentFastMode"
 >;
 
-function serverCanAdministerAgents(server: ServerSummary | undefined): server is ServerSummary {
+export function serverCanAdministerAgents(server: ServerSummary | undefined): server is ServerSummary {
   return serverCanAdminister(server, AGENT_ADMIN_CAPABILITY);
 }
 
@@ -390,6 +390,10 @@ export function createRemoteAgentAdmin(
       );
       if (fastModeKey() === JSON.stringify([server.id, agentId])) fastModeReadGeneration += 1;
       acceptFastMode(JSON.stringify([server.id, agentId]), settings);
+    },
+    adopt(agentId: string, settings: AgentAdminSettings): void {
+      const server = target()?.server;
+      if (server) accept(JSON.stringify([server.id, agentId]), settings);
     },
     settings: (): AgentAdminSettings | null => (state.key !== null && state.key === key() ? state.settings : null),
     autoApproves: (): boolean | undefined => {

@@ -40,13 +40,3 @@
   flex: 0 0 auto;
   stroke-width: var(--dani-icon-stroke);
 }
-
-.conversation-interaction-spinner {
-  animation: ui-spin 1s linear infinite;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .conversation-interaction-spinner {
-    animation: none;
-  }
-}

@@ -136,6 +136,7 @@ function StoryDock(props: { island: BrowserDockIsland; working: boolean }) {
       onRespondSecret={fn(async () => undefined)}
       onAnswerPrompt={fn(answer)}
       onRespondApproval={fn(answer)}
+      onAlwaysAllowApproval={fn(answer)}
       onDismissReply={fn()}
       onSelectAgent={fn()}
       onOpenLink={fn()}
@@ -185,6 +186,8 @@ export const AgentNeedsApproval: Story = {
       <StoryDock
         island={{
           kind: "approval",
+          waiting: 1,
+          alwaysAllow: true,
           attempt: 0,
           approval: {
             requestId: "approval-1",
