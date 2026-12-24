@@ -1,5 +1,5 @@
 import { AgentActivityIndicator } from "@dani-dex/ui/features/conversation/AgentActivity";
-import { type AgentStep, AgentStepsDisclosure } from "@dani-dex/ui/features/conversation/AgentSteps";
+import { type AgentStep, AgentStepsDisclosure, countToolSteps } from "@dani-dex/ui/features/conversation/AgentSteps";
 import { createSignal, onSettled } from "solid-js";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { STORY_AGENTS } from "./fixtures";
@@ -10,17 +10,18 @@ const STEPS: AgentStep[] = [
     kind: "thinking",
     text: "The user wants this week planned. I check what I already know about their routine first.",
   },
-  { id: "p1", kind: "progress", text: "Searching its memories…" },
+  { id: "p1", kind: "progress", text: "Searching its memories…", activity: "read" },
   { id: "p2", kind: "progress", text: "Searched its memories: 3 found" },
-  { id: "p3", kind: "progress", text: "Using the skill todoist-cli…" },
-  { id: "p4", kind: "progress", text: "Gathering the relevant information…" },
-  { id: "p5", kind: "progress", text: "Reviewing the information I gathered…" },
+  { id: "p3", kind: "progress", text: "Using the skill todoist-cli…", activity: "app" },
+  { id: "p4", kind: "progress", text: "Listing the open tasks…", activity: "run" },
+  { id: "p5", kind: "progress", text: "Searching sources…", activity: "search" },
+  { id: "p7", kind: "progress", text: "Asking Scout for the calendar…", activity: "helper" },
   {
     id: "t2",
     kind: "thinking",
     text: "Two tasks are overdue. Friday has no meetings, so the deep-work block fits there.",
   },
-  { id: "p6", kind: "progress", text: "Updating its memories…" },
+  { id: "p6", kind: "progress", text: "Updating its memories…", activity: "app" },
 ];
 
 const MEMORY: AgentStep[] = [
@@ -70,8 +71,7 @@ export const Running: Story = {
       <div style={{ width: "640px" }}>
         <AgentActivityIndicator
           agent={STORY_AGENTS[0]}
-          label="Working on it…"
-          detail="Gathering the relevant information…"
+          work={{ state: "working", kind: "run", steps: countToolSteps(STEPS.slice(0, shown())), ms: shown() * 4_000 }}
           steps={STEPS.slice(0, shown())}
           stepsOpenByDefault
         />
@@ -85,8 +85,7 @@ export const RunningClosed: Story = {
     <div style={{ width: "640px" }}>
       <AgentActivityIndicator
         agent={STORY_AGENTS[0]}
-        label="Working on it…"
-        detail="Gathering the relevant information…"
+        work={{ state: "working", kind: "app", steps: countToolSteps(STEPS), ms: 32_000 }}
         steps={STEPS}
       />
     </div>
@@ -129,19 +128,21 @@ export const FailedSteps: Story = {
     <div style={{ width: "640px" }}>
       <AgentStepsDisclosure
         steps={[
-          { id: "p1", kind: "progress", text: "Working through the next tool-assisted step…" },
+          { id: "p1", kind: "progress", text: "Working through the next tool-assisted step…", activity: "app" },
           {
             id: "p2",
             kind: "progress",
             text: "A tool step failed; reviewing the result and deciding what to try next…",
+            activity: "failed",
             error:
               "Error: ENOENT: no such file or directory, open '/Users/me/project/config/settings.json'\n    at Object.openSync (node:fs:573:3)",
           },
-          { id: "p3", kind: "progress", text: "Working through the next tool-assisted step…" },
+          { id: "p3", kind: "progress", text: "Working through the next tool-assisted step…", activity: "app" },
           {
             id: "p4",
             kind: "progress",
             text: "A tool step failed; reviewing the result and deciding what to try next…",
+            activity: "failed",
             error: "npm ERR! code E404\nnpm ERR! 404 Not Found - GET https://registry.npmjs.org/@acme%2fwidgets",
           },
         ]}

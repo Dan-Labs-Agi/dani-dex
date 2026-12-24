@@ -3,7 +3,7 @@ import { ArrowLeft, Check, ChevronDown, Plus, Settings } from "@dani-dex/ui";
 import { QuestionPromptBubble } from "@dani-dex/ui/components/QuestionPromptBubble";
 import { AgentAvatar } from "@dani-dex/ui/features/agents/AgentAvatar";
 import { toAgentProfile } from "@dani-dex/ui/features/agents/agent-profile";
-import { AgentActivityIndicator, nextAgentActivityLabel } from "@dani-dex/ui/features/conversation/AgentActivity";
+import { AgentActivityIndicator } from "@dani-dex/ui/features/conversation/AgentActivity";
 import { AttachmentCards } from "@dani-dex/ui/features/conversation/AttachmentCards";
 import { MarkdownMessageText } from "@dani-dex/ui/features/conversation/MarkdownMessageText";
 import { safeBrowserUrl } from "@dani-dex/ui/features/conversation/RichMessageText";
@@ -69,10 +69,6 @@ function ChatView(props: ChatScreenProps & { chat: OpenChat; agent: ClientAgentS
     return !(last && last.author !== "user" && last.status === "streaming");
   };
   const profile = createMemo(() => toAgentProfile({ ...props.agent, avatarColor: color() ?? null }));
-  const activityLabel = createMemo(() => {
-    void props.chat.activeTurnId;
-    return nextAgentActivityLabel();
-  });
   const mentionAgents = createMemo(() => composerAgents(state().agents, state().colors));
   function openLink(url: string) {
     const safe = safeBrowserUrl(url);
@@ -258,7 +254,7 @@ function ChatView(props: ChatScreenProps & { chat: OpenChat; agent: ClientAgentS
           </For>
         </Show>
         <Show when={answering()}>
-          <AgentActivityIndicator agent={profile()} label={activityLabel()} />
+          <AgentActivityIndicator agent={profile()} />
         </Show>
         <For each={prompts()} keyed={(prompt) => String(prompt.requestId)}>
           {(prompt) => (

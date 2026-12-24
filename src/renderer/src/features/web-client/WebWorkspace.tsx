@@ -299,6 +299,7 @@ import {
   readerCanDeleteMessage,
 } from "../conversation/message-delete-access";
 import { webEventRoutinesApi } from "../conversation/routine-webhooks-api";
+import { createWorkKinds } from "../conversation/turn-steps";
 import { trackUsageLimitShown, usageLimitAskFrom } from "../conversation/usage-limit-ask";
 import { CreditModelsProvider, createCreditModels, useCreditModels } from "../credits/credits-context";
 import { createCrmEnabled } from "../crm/crm-enabled";
@@ -2400,6 +2401,7 @@ function WebWorkspaceFrame(props: WebWorkspaceProps) {
       ),
     };
   });
+  const workKinds = createWorkKinds(() => sidebarActivity().activeTurns, workspace.stepLines);
   const sidebarChannelWaitStates = createMemo(() =>
     sidebarChannelWaits({
       channels: channelsListed() ? channels.state.channels : [],
@@ -2702,6 +2704,7 @@ function WebWorkspaceFrame(props: WebWorkspaceProps) {
   const sidebarAgentStates = createMemo(() =>
     computeSidebarAgentStates({
       ...sidebarActivity(),
+      activities: workKinds(),
       threadWaits: agentThreads()?.threadWaits() ?? {},
       unreadThreadReplies: unreadThreadReplies(),
     }),
@@ -4206,11 +4209,6 @@ function WebWorkspaceFrame(props: WebWorkspaceProps) {
                   activityRunning={
                     workspace.state.selectedId
                       ? workspace.state.progress[workspace.state.selectedId]?.running
-                      : undefined
-                  }
-                  activityKind={
-                    workspace.state.selectedId
-                      ? workspace.state.progress[workspace.state.selectedId]?.activity
                       : undefined
                   }
                   backgroundWorkSince={(taskId) => {

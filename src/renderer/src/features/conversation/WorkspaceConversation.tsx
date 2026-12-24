@@ -603,7 +603,6 @@ export function WorkspaceConversation(props: { account: () => CentralAuthUser })
         subagentTurnId={stoppableSubagentTurn(activeAgent())}
         activityDetail={activeAgent() ? turnProgress()[activeAgent()?.id ?? ""]?.detail : undefined}
         activityRunning={activeAgent() ? turnProgress()[activeAgent()?.id ?? ""]?.running : undefined}
-        activityKind={activeAgent() ? turnProgress()[activeAgent()?.id ?? ""]?.activity : undefined}
         backgroundWorkSince={(taskId) => {
           const agentId = activeAgent()?.id;
           return agentId ? backgroundWork()[backgroundWorkKey(agentId, taskId)] : undefined;

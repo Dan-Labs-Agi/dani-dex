@@ -21,11 +21,7 @@ import type {
   ComposerMcpServer,
   ComposerThread,
 } from "@dani-dex/ui/data";
-import {
-  AgentActivityIndicator,
-  type AgentActivityLabel,
-  nextAgentActivityLabel,
-} from "@dani-dex/ui/features/conversation/AgentActivity";
+import { AgentActivityIndicator } from "@dani-dex/ui/features/conversation/AgentActivity";
 import {
   type AgentStep,
   AgentStepsDisclosure,
@@ -341,9 +337,7 @@ export function AgentThreadView(props: AgentThreadViewProps) {
     newer.onLoad();
   }
   let shownTaskId = untrack(() => props.task?.id);
-  const rotatingActivityLabel = nextAgentActivityLabel();
   const plainActivity = () => props.responseStyle === "natural";
-  const activityLabel = (): AgentActivityLabel => (plainActivity() ? "Thinking it through…" : rotatingActivityLabel);
   const fades = createScrollFades();
   createEffect(
     () => props.task?.id,
@@ -625,11 +619,6 @@ export function AgentThreadView(props: AgentThreadViewProps) {
   const shownRow = (message: AgentMessage) =>
     shownInThread(message) || (message.kind === "thinking" && props.stepsAbove?.(message.id) !== undefined);
   const shownRows = createMemo(() => props.messages.filter(shownRow));
-  const turnOutputShown = (turnId: string | null) =>
-    turnId !== null &&
-    shownRows().some(
-      (message) => message.turnId === turnId && message.author === "agent" && message.kind !== "thinking",
-    );
   const holdsSenderRun = (message: AgentMessage) =>
     message.kind !== "thinking" &&
     message.kind !== "plan" &&
@@ -980,12 +969,10 @@ export function AgentThreadView(props: AgentThreadViewProps) {
               <div class="virtual-chat-row virtual-chat-row-activity">
                 <AgentActivityIndicator
                   agent={props.agent}
-                  label={activityLabel()}
                   detail={task().progress}
                   steps={props.activeSteps}
                   stepsOpenByDefault={props.stepsOpenByDefault}
                   plain={plainActivity()}
-                  outputShown={turnOutputShown(task().activeTurnId)}
                 />
               </div>
             )}
@@ -995,7 +982,6 @@ export function AgentThreadView(props: AgentThreadViewProps) {
               <div class="virtual-chat-row virtual-chat-row-activity">
                 <AgentActivityIndicator
                   agent={props.agent}
-                  label={rotatingActivityLabel}
                   detail={t("chat.activity.backgroundWork")}
                   since={since()}
                 />

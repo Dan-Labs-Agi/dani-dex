@@ -12,16 +12,9 @@ import type { ConversationUiBlock } from "@dani-dex/contracts/ui-blocks";
 import { feedbackApproval } from "@dani-dex/team-client/feedback-approval";
 import { Button } from "@dani-dex/ui";
 import type { AgentMessage, ChatActionMarkerModel, MessageKind } from "@dani-dex/ui/data";
-import { ChannelActivityIndicator, type ChannelWorker } from "@dani-dex/ui/features/channels/ChannelActivityIndicator";
-import { AgentActivityIndicator, nextAgentActivityLabel } from "@dani-dex/ui/features/conversation/AgentActivity";
 import { AgentChatEmptyState } from "@dani-dex/ui/features/conversation/AgentChatEmptyState";
-import {
-  type AgentStep,
-  AgentStepsDisclosure,
-  type AgentStepsTrace,
-} from "@dani-dex/ui/features/conversation/AgentSteps";
+import { AgentStepsDisclosure, type AgentStepsTrace } from "@dani-dex/ui/features/conversation/AgentSteps";
 import { AttachmentCards } from "@dani-dex/ui/features/conversation/AttachmentCards";
-import { agentActivityExitDelay, agentActivityExitDuration } from "@dani-dex/ui/features/conversation/activity-timing";
 import { UsageLimitAskCard } from "@dani-dex/ui/features/conversation/BackupModels";
 import { branchPointIds } from "@dani-dex/ui/features/conversation/branch-points";
 import { ChatActionMarker } from "@dani-dex/ui/features/conversation/ChatActionMarker";
@@ -52,7 +45,7 @@ import { VoicePlayer } from "@dani-dex/ui/features/conversation/VoicePlayer";
 import { teamMemberName } from "@dani-dex/ui/features/team/TeamPersonAvatar";
 import { NearPaymentRecordCard } from "@dani-dex/ui/features/vault/NearPaymentRecordCard";
 import { useText } from "@dani-dex/ui/text";
-import { createEffect, createMemo, createSignal, For, Loading, onSettled, Show, untrack } from "solid-js";
+import { createMemo, createSignal, For, Loading, onSettled, Show, untrack } from "solid-js";
 import { useShowAgentSteps } from "../../agent-steps-preference";
 import { planItems, planTitle, replacedPlanIds } from "../../app-message-projection";
 import { useChatBubbleStyle } from "../../chat-bubble-style-preference";
@@ -80,6 +73,7 @@ import { groupedMessageIds } from "./agent-message-timeline";
 import { ChatVisualReply, shownVisualReply } from "./ChatVisualReply";
 import { ConversationBrowserLocation } from "./ConversationBrowserLocation";
 import { ConversationBrowserTakeover } from "./ConversationBrowserTakeover";
+import { ConversationLiveActivity } from "./ConversationLiveActivity";
 import { ConversationQuestionPrompt } from "./ConversationQuestionPrompt";
 import { chatSearchCanOpen, chatSearchOpensMessage } from "./chat-search";
 import {
@@ -152,7 +146,6 @@ const REPLY_KINDS: ReadonlySet<MessageKind> = new Set(["text", "question"]);
 export function ConversationTimeline() {
   const {
     activeChatSearchIndex,
-    agentActivitySpaceReserved,
     attachmentAction,
     attachmentDownloads,
     imageCopies,
@@ -211,11 +204,6 @@ export function ConversationTimeline() {
     reactToMessage,
     withPendingReaction,
     renderedAgentActivity,
-    activeStepActivity,
-    activeTurnOutputShown,
-    providerOffline,
-    providerSilentMinutes,
-    agentProviderName,
     replyJump,
     replyToMessage,
     addPageText,
@@ -233,7 +221,6 @@ export function ConversationTimeline() {
     unreadDividerVisible,
     updateScrollFade,
     updateUnreadDividerVisibility,
-    setAgentActivitySlotElement,
     setChatSearchInputElement,
     setScrollElement,
     setStickToLatest,
@@ -250,10 +237,6 @@ export function ConversationTimeline() {
   const controller = useConversationController();
   const remoteChatContent = useRemoteChatContent();
   const remoteContentShown = () => remoteChatContent.enabled(props.server?.id ?? LOCAL_SERVER_ID);
-  const waitingProviderName = () => {
-    const waiting = providerSilentMinutes() !== null || providerOffline();
-    return waiting ? agentProviderName() : undefined;
-  };
   const readAloudAction = (message: AgentMessage) => {
     const agentId = props.agent?.id;
     if (props.runtime || !agentId || message.author !== "agent" || message.streaming || !message.body.trim()) return;
@@ -759,42 +742,6 @@ export function ConversationTimeline() {
       if (shownSubagentId() !== subagentId) toggleSubagentPanel(subagentId);
     },
   });
-  const plainActivity = () => !channel && props.responseStyle === "natural";
-  const channelWorkingSteps = createMemo(() => (channel ? turnSteps.workingSteps(channel.workingTurns()) : []));
-  const [channelActivity, setChannelActivity] = createSignal<{
-    workers: ChannelWorker[];
-    steps: readonly AgentStep[];
-    phase: "active" | "exiting";
-  } | null>(null);
-  createEffect(
-    (): ChannelWorker[] => channel?.workers() ?? [],
-    (workers) => {
-      if (workers.length > 0) {
-        setChannelActivity({
-          workers,
-          steps: untrack(channelWorkingSteps),
-          phase: "active",
-        });
-        return;
-      }
-      if (!untrack(channelActivity)) return;
-      let exitTimer: number | undefined;
-      const delayTimer = window.setTimeout(() => {
-        setChannelActivity((latest) => latest && { ...latest, phase: "exiting" });
-        exitTimer = window.setTimeout(() => setChannelActivity(null), agentActivityExitDuration());
-      }, agentActivityExitDelay());
-      return () => {
-        window.clearTimeout(delayTimer);
-        window.clearTimeout(exitTimer);
-      };
-    },
-  );
-  createEffect(channelWorkingSteps, (steps) => {
-    if (untrack(channelActivity)?.phase === "active" && untrack(() => channel?.workers().length))
-      setChannelActivity((latest) => latest && { ...latest, steps });
-  });
-  const backgroundWorkLabel = nextAgentActivityLabel();
-  const backgroundWorkSince = () => (props.activeTurnId ? undefined : props.backgroundWorkSince?.(null));
   const emptyAgent = createMemo(() =>
     !channel &&
     timelineMessages().length === 0 &&
@@ -1893,59 +1840,7 @@ export function ConversationTimeline() {
               <ConversationBrowserTakeover />
               <ConversationBrowserLocation />
             </Show>
-            <div
-              class="agent-activity-slot"
-              data-reserved={agentActivitySpaceReserved() ? "true" : "false"}
-              ref={setAgentActivitySlotElement}
-            >
-              <Show
-                when={!channel}
-                fallback={
-                  <Show when={channelActivity()}>
-                    {(activity) => (
-                      <ChannelActivityIndicator
-                        workers={activity().workers}
-                        steps={activity().steps}
-                        phase={activity().phase}
-                        stepsOpenByDefault={showAgentSteps()}
-                      />
-                    )}
-                  </Show>
-                }
-              >
-                <Show
-                  when={renderedAgentActivity()}
-                  fallback={
-                    <Show when={backgroundWorkSince()}>
-                      {(since) => (
-                        <AgentActivityIndicator
-                          agent={props.agent}
-                          detail={t("chat.activity.backgroundWork")}
-                          label={backgroundWorkLabel}
-                          since={since()}
-                        />
-                      )}
-                    </Show>
-                  }
-                >
-                  {(activity) => (
-                    <AgentActivityIndicator
-                      agent={activity().agent}
-                      detail={activity().detail}
-                      label={activity().label}
-                      phase={activity().phase}
-                      since={activity().since}
-                      steps={turnSteps.activeSteps()}
-                      stepsOpenByDefault={showAgentSteps()}
-                      waitingFor={waitingProviderName()}
-                      plain={plainActivity()}
-                      outputShown={activeTurnOutputShown()}
-                      activity={activeStepActivity()}
-                    />
-                  )}
-                </Show>
-              </Show>
-            </div>
+            <ConversationLiveActivity turnSteps={turnSteps} />
           </div>
         </Show>
       </div>

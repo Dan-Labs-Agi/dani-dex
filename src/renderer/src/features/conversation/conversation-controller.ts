@@ -6,7 +6,6 @@ import type {
   BrowserTab,
   MarketplaceSkillDetail,
 } from "@dani-dex/contracts/ipc";
-import type { AgentActivityLabel } from "@dani-dex/ui/features/conversation/AgentActivity";
 import { currentText } from "@dani-dex/ui/text";
 import type { UserErrorDetails } from "@dani-dex/user-errors";
 import { createEffect, createSignal, createStore, onCleanup, untrack } from "solid-js";
@@ -65,7 +64,6 @@ function draftWithoutFix(text: string, fix: FeedbackFix): string {
 }
 
 interface ConversationResources {
-  agentActivityLabels: Map<string, { activityId: string; label: AgentActivityLabel }>;
   turnRuntimes: Map<string, TurnRuntime>;
   browserOpenRequests: Map<
     string,
@@ -279,7 +277,6 @@ export function createStableConversationState(
   );
   const [sidePanelWidth, setSidePanelWidth] = createSignal(readSidePanelWidth());
   const resources: ConversationResources = {
-    agentActivityLabels: new Map(),
     turnRuntimes: new Map(),
     browserOpenRequests: new Map(),
     importTargetAgents: new Map<string, { agentId: string; serverId: string }>(),

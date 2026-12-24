@@ -53,7 +53,6 @@ import {
 import { HOST_RESTART_CAPABILITY } from "@dani-dex/contracts/team-protocol/host-restart-v1";
 import { MESSAGE_DELETE_CAPABILITY } from "@dani-dex/contracts/team-protocol/message-delete-v1";
 import { SIDEBAR_PINS_CAPABILITY } from "@dani-dex/contracts/team-protocol/sidebar-pins-v1";
-import { cleanAgentMessageText } from "@dani-dex/team-client/agent-message-text";
 import { createFocusUsePing } from "@dani-dex/team-client/focus-use";
 import { WAKE_RECONNECT_DELAY_MS } from "@dani-dex/team-client/hosted-server-wake";
 import type { RemoteTeamHost } from "@dani-dex/team-client/remote-directory";
@@ -97,7 +96,7 @@ import {
   sameReadState,
 } from "../conversation/conversation-read-state";
 import type { PromptAnswerOptions } from "../conversation/conversation-types";
-import { appendTurnStepLine, type TurnStepLines } from "../conversation/turn-step-lines";
+import { noteTurnEvent, type TurnProgress, type TurnStepLines, turnProgress } from "../conversation/turn-step-lines";
 import {
   deleteRemoteWorkspaceFrame,
   deleteRemoteWorkspaceFrames,
@@ -180,7 +179,7 @@ interface WebWorkspaceState {
   queues: Record<string, QueueSnapshot>;
   approvals: Array<AgentApproval | AgentRuntimeApproval>;
   prompts: Array<Extract<AgentEvent, { type: "prompt" }>>;
-  progress: Record<string, { turnId: string; detail: string; running?: boolean; activity?: string }>;
+  progress: Record<string, TurnProgress>;
   takeovers: BrowserTakeoverRequest[];
   contextStates: Record<string, AgentContextState>;
   threadContextStates: Record<string, AgentContextState>;
@@ -670,20 +669,14 @@ export function createWebWorkspace(
           });
         } else if (event.type === "turn-progress") {
           setState((draft) => {
-            draft.progress[event.agentId] = {
-              turnId: event.turnId,
-              detail: cleanAgentMessageText(event.detail),
-              ...(event.running ? { running: true } : {}),
-              ...(event.activity ? { activity: event.activity } : {}),
-            };
+            draft.progress[event.agentId] = turnProgress(event);
           });
-          setStepLines((current) =>
-            appendTurnStepLine(current, event.turnId, cleanAgentMessageText(event.detail), event.error),
-          );
+          setStepLines((current) => noteTurnEvent(current, event));
         } else if (event.type === "turn-started") {
           setState((draft) => {
             delete draft.progress[event.agentId];
           });
+          setStepLines((current) => noteTurnEvent(current, event));
         } else if (event.type === "conversation-delta") {
           applyDelta(event);
         } else if (event.type === "turn-completed") {

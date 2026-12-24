@@ -346,7 +346,10 @@
   --dani-duration-dialog: 100ms;
   --dani-duration-normal: 160ms;
   --dani-duration-slow: 200ms;
+  --dani-duration-enter: 220ms;
   --dani-duration-overlay: 240ms;
+  --dani-duration-fold: 320ms;
+  --dani-duration-glide: 420ms;
   --dani-duration-toast-enter: 340ms;
   --dani-duration-toast-exit: 220ms;
   --dani-duration-island-content: 340ms;
@@ -354,6 +357,13 @@
 
   --dani-agent-activity-show-delay: 750ms;
   --dani-agent-activity-exit-delay: 500ms;
+  --dani-agent-activity-loop: 2200ms;
+  --dani-agent-activity-loop-slow: 2400ms;
+  --dani-agent-activity-loop-pass: 2000ms;
+  --dani-agent-activity-loop-quick: 1800ms;
+  --dani-agent-activity-nudge: 1200ms;
+  --dani-agent-activity-check: 280ms;
+  --dani-agent-activity-shake: 420ms;
   --dani-loading-indicator-delay: 400ms;
   --dani-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --dani-ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);

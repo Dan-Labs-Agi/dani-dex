@@ -21,6 +21,8 @@ import { accountBookmarkHeaders, rememberAccountBookmark } from "@dani-dex/team-
 import { markRemoteSync } from "@dani-dex/team-client/sync-profile";
 import { classifyFailure } from "@dani-dex/telemetry";
 import { NotificationObserver, Toaster, toast } from "@dani-dex/ui";
+import { AmbientMotion } from "@dani-dex/ui/ambient-motion";
+import { documentFocused } from "@dani-dex/ui/document-focus";
 import { AccountLogin } from "@dani-dex/ui/features/account/AccountLogin";
 import { AppLoadingScreen } from "@dani-dex/ui/features/account/AppLoadingScreen";
 import { currentText } from "@dani-dex/ui/text";
@@ -185,7 +187,9 @@ function takeStartLink(): WebAppStart | null {
 export function WebApp(props: { createRuntime?: WebRuntimeFactory } = {}) {
   return (
     <WindowBackdropBubbles>
-      <WebAppContent {...props} />
+      <AmbientMotion when={documentFocused()}>
+        <WebAppContent {...props} />
+      </AmbientMotion>
     </WindowBackdropBubbles>
   );
 }

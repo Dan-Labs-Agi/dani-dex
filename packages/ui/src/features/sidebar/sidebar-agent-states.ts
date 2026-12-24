@@ -1,4 +1,5 @@
 import { type AgentTask, type ChannelSummary, type QueueSnapshot, queueHoldWorker } from "@dani-dex/contracts/ipc";
+import type { ActivityIconKind } from "../../activity-icon";
 import type { SidebarAgentState, SidebarChannelWait, SidebarRoutinePhase } from "./sidebar-types";
 
 export type SidebarAttention =
@@ -14,6 +15,7 @@ export interface SidebarApproval {
 export interface SidebarAgentStatesInput {
   agentIds: readonly string[];
   activeTurns: Record<string, string | null>;
+  activities?: Record<string, ActivityIconKind>;
   queues: Record<string, QueueSnapshot>;
   unreadReplies: Record<string, number>;
   unreadThreadReplies?: Record<string, number>;
@@ -45,8 +47,9 @@ export function computeSidebarAgentStates(input: SidebarAgentStatesInput): Recor
     const unread = input.unreadReplies[agentId] ?? 0;
     const unreadInThreads = input.unreadThreadReplies?.[agentId] ?? 0;
     if (marked) states[agentId] = marked;
-    else if (isAgentWorking(agentId, input.activeTurns, input.queues)) states[agentId] = { kind: "working" };
-    else if (unread > 0) states[agentId] = { kind: "unread", count: unread + unreadInThreads };
+    else if (isAgentWorking(agentId, input.activeTurns, input.queues)) {
+      states[agentId] = { kind: "working", activity: input.activities?.[agentId] };
+    } else if (unread > 0) states[agentId] = { kind: "unread", count: unread + unreadInThreads };
     else if (unreadInThreads > 0) states[agentId] = { kind: "unread", count: unreadInThreads, threadsOnly: true };
     else if (input.recentReplies[agentId]) states[agentId] = { kind: "responded" };
   }

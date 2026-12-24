@@ -72,8 +72,8 @@
 }
 
 .agent-step-icon {
-  width: var(--dani-icon-xs);
-  height: var(--dani-icon-xs);
+  width: var(--dani-icon-md);
+  height: var(--dani-icon-md);
   flex: 0 0 auto;
   color: var(--dani-text-muted);
 }
@@ -167,17 +167,12 @@
 }
 
 .agent-step .agent-step-icon {
-  margin-top: 2px;
+  margin-top: calc((var(--dani-leading-sm) - var(--dani-icon-md)) / 2);
 }
 
 .agent-step[data-kind="thinking"] .agent-step-text {
   color: var(--dani-text-muted);
   font-style: italic;
-}
-
-.agent-step-text.agent-activity-label {
-  display: inline;
-  -webkit-line-clamp: unset;
 }
 
 .agent-step-memory {

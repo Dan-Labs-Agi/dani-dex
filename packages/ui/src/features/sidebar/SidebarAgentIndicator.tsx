@@ -1,10 +1,9 @@
 import { Clock3, MessageCircleQuestionMark, MousePointer2, ShieldCheck, X } from "@dani-dex/ui";
 import type { JSX } from "@solidjs/web";
-import { createEffect, createMemo, createSignal, onSettled, Show, untrack } from "solid-js";
+import { createEffect, createMemo, createSignal, Show, untrack } from "solid-js";
+import { ActivityIcon, type ActivityIconKind } from "../../activity-icon";
 import type { AvatarMood } from "../../bloub-avatar";
-import { TypingDots } from "../../components/TypingDots";
 import type { AgentProfile } from "../../data";
-import { observeOnScreen } from "../../on-screen";
 import { useText } from "../../text";
 import { prefersReducedMotion } from "../../utils";
 import { AgentAvatar } from "../agents/AgentAvatar";
@@ -22,6 +21,10 @@ function isFeltBadge(state: SidebarAgentState | undefined): boolean {
 
 function entersWithMotion(state: SidebarAgentState): boolean {
   return state.kind === "responded" || state.kind === "waiting" || isFeltBadge(state);
+}
+
+function workingKind(state: SidebarAgentState): ActivityIconKind | undefined {
+  return state.kind === "working" ? (state.activity ?? "think") : undefined;
 }
 
 function badgeKey(state: SidebarAgentState | undefined): string | undefined {
@@ -198,8 +201,6 @@ export function SidebarAgentIndicator(props: { state: () => SidebarAgentState | 
     <Show when={shown()}>
       {(state) => {
         const current = () => held() ?? state();
-        const [onScreen, setOnScreen] = createSignal(true);
-        onSettled(() => (badge ? observeOnScreen(badge, setOnScreen) : undefined));
         return (
           <span
             ref={badge}
@@ -212,16 +213,13 @@ export function SidebarAgentIndicator(props: { state: () => SidebarAgentState | 
                 "agent-row-agent-status-bumping": phase() === "bump",
                 "agent-row-agent-status-bumping-b": phase() === "bump-b",
                 "agent-row-agent-status-leaving": phase() === "out",
-                "agent-row-agent-status-still": !onScreen(),
               },
             ]}
             aria-hidden="true"
             onAnimationEnd={animationEnded}
             onAnimationCancel={animationCancelled}
           >
-            <Show when={current().kind === "working"}>
-              <TypingDots class="agent-row-thinking-dots" />
-            </Show>
+            <Show when={workingKind(current())}>{(kind) => <ActivityIcon kind={kind()} />}</Show>
             <Show
               when={
                 routinePhase(current()) === "running" ||

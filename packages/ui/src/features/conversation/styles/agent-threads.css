@@ -454,12 +454,6 @@
   pointer-events: none;
 }
 
-.agent-threads-state-working {
-  width: 24px;
-  background: var(--dani-bg-control);
-  color: var(--dani-text-secondary);
-}
-
 @keyframes agent-threads-tab-in {
   from {
     opacity: 0;

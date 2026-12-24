@@ -159,7 +159,6 @@ export interface ConversationProps {
   subagentTurnId?: string | null | undefined;
   activityDetail?: string | undefined;
   activityRunning?: boolean | undefined;
-  activityKind?: string | undefined;
   backgroundWorkSince?: ((taskId: string | null) => number | undefined) | undefined;
   turnStepLines?: TurnStepLines | undefined;
   skillsMarketplaceOpen?: boolean | undefined;

@@ -16,7 +16,6 @@ import {
   SIDEBAR_PINS_SYNC_COLLECTION,
 } from "@dani-dex/contracts/team-protocol/sync-collections";
 import { parseSyncName } from "@dani-dex/contracts/team-protocol/sync-v1";
-import { cleanAgentMessageText } from "@dani-dex/team-client/agent-message-text";
 import { agentNotificationLevel } from "@dani-dex/team-client/agent-notifications";
 import { reconcileQueuesWithRuntimeWork } from "@dani-dex/team-client/dynamic-island-coordinator";
 import { approvalIsCut } from "@dani-dex/team-client/runtime-attention";
@@ -44,7 +43,7 @@ import { useConversationController } from "../conversation/conversation-controll
 import { agentConversationKey, composerDraftKey, promptRequestKey } from "../conversation/conversation-keys";
 import { latestIncomingConversationMessage } from "../conversation/conversation-read-state";
 import { noteSocialFollowReplyCompleted } from "../conversation/social-follow-prompt";
-import { appendTurnStepLine } from "../conversation/turn-step-lines";
+import { noteTurnEvent, turnProgress } from "../conversation/turn-step-lines";
 import { serverCanManageMcp } from "../servers/server-capabilities";
 import { useServers } from "../servers/servers-context";
 import { useSettings } from "../settings/settings-context";
@@ -279,25 +278,11 @@ export function AgentEventBridge() {
           );
         return;
       case "turn-progress": {
-        const detail = cleanAgentMessageText(event.detail);
+        const progress = turnProgress(event);
         setTurnProgress((current) => {
-          const progress = current[event.agentId];
-          if (
-            progress?.turnId === event.turnId &&
-            progress.detail === detail &&
-            progress.running === (event.running ? true : undefined) &&
-            progress.activity === (event.activity || undefined)
-          ) {
-            return;
-          }
-          current[event.agentId] = {
-            turnId: event.turnId,
-            detail,
-            ...(event.running ? { running: true } : {}),
-            ...(event.activity ? { activity: event.activity } : {}),
-          };
+          if (!sameData(current[event.agentId], progress)) current[event.agentId] = progress;
         });
-        setTurnStepLines((current) => appendTurnStepLine(current, event.turnId, detail, event.error));
+        setTurnStepLines((current) => noteTurnEvent(current, event));
         return;
       }
       case "queue-changed":
@@ -339,6 +324,7 @@ export function AgentEventBridge() {
         setTurnProgress((current) => {
           delete current[event.agentId];
         });
+        setTurnStepLines((current) => noteTurnEvent(current, event));
         clearRecentReply(event.agentId);
         setFailedTurns((current) => withoutAgent(current, event.agentId));
         setActiveTurns((current) =>

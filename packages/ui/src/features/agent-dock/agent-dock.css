@@ -657,36 +657,10 @@
 
 .agent-dock-typing {
   display: flex;
-  padding-block: var(--dani-space-1);
-}
-
-.agent-dock-typing-dots {
-  display: inline-flex;
   align-items: center;
-  gap: 4px;
-}
-
-.agent-dock-typing-dots i {
-  width: 6px;
-  height: 6px;
-  border-radius: var(--dani-radius-pill);
-  background: var(--dani-text-muted);
-  animation: agent-dock-dot 1s var(--dani-ease-in-out) infinite;
-}
-
-.agent-dock-typing-dots i:nth-child(2) {
-  animation-delay: 0.15s;
-}
-
-.agent-dock-typing-dots i:nth-child(3) {
-  animation-delay: 0.3s;
-}
-
-@keyframes agent-dock-dot {
-  50% {
-    opacity: 0.3;
-    transform: translateY(-3px);
-  }
+  gap: var(--dani-space-2);
+  color: var(--dani-text-secondary);
+  padding-block: var(--dani-space-1);
 }
 
 .agent-dock-sr {
@@ -871,18 +845,13 @@
   scale: -1 1;
 }
 
-.agent-dock[data-ambient-motion="paused"] :is(.agent-row-thinking-dots i, .agent-dock-typing-dots i) {
-  animation-play-state: paused;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .agent-dock-handle-arc,
   .agent-dock-scroll-thumb {
     transition: none;
   }
 
-  .agent-dock-chat,
-  .agent-dock-typing-dots i {
+  .agent-dock-chat {
     animation: none;
   }
 

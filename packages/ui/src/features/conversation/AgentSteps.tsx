@@ -2,18 +2,25 @@ import type { ConversationMemoryChange } from "@dani-dex/contracts/ipc";
 import { countConversationMemoryChanges } from "@dani-dex/contracts/ipc";
 import type { JSX } from "@solidjs/web";
 import { createEffect, createMemo, createSignal, createUniqueId, For, onSettled, Show } from "solid-js";
+import { ActivityIcon, type ActivityIconKind } from "../../activity-icon";
 import { Badge } from "../../badge";
 import { Button } from "../../button";
-import { Brain, ChevronRight, Puzzle, Sparkles } from "../../icons";
+import { Brain, ChevronRight } from "../../icons";
 import { type TextValue, useText } from "../../text";
 import { prefersReducedMotion } from "../../utils";
-import { ActivityShine } from "./ActivityShine";
 import { useDuration } from "./Subagents";
 import { type TraceKeyboard, type TraceSpan, TraceWaterfallDialog } from "./TraceWaterfall";
 
 export type AgentStep =
   | { id: string; kind: "thinking"; text: string }
-  | { id: string; kind: "progress"; text: string; error?: string | undefined }
+  | {
+      id: string;
+      kind: "progress";
+      text: string;
+      activity?: ActivityIconKind | undefined;
+      endedAt?: number | undefined;
+      error?: string | undefined;
+    }
   | { id: string; kind: "memory"; change: ConversationMemoryChange }
   | { id: string; kind: "memory-summary"; text: string };
 
@@ -71,8 +78,8 @@ export function AgentStepList(props: {
               data-step-id={step().id}
               data-focused={props.focus?.id === step().id ? "" : undefined}
             >
-              <StepIcon kind={step().kind} />
-              <StepBody step={step()} newest={props.live && index() === props.steps.length - 1} />
+              <StepIcon step={step()} newest={props.live && index() === props.steps.length - 1} />
+              <StepBody step={step()} />
             </li>
           )}
         </For>
@@ -81,17 +88,17 @@ export function AgentStepList(props: {
   );
 }
 
-function StepBody(props: { step: AgentStep; newest: boolean }) {
+function StepBody(props: { step: AgentStep }) {
   const text = useText();
   const failure = () => (props.step.kind === "progress" && props.step.error ? props.step : undefined);
   return (
-    <Show when={failure()} fallback={stepBody(props.step, props.newest, text)}>
-      {(step) => <FailedStep text={text.sourceText(step().text)} error={step().error} newest={props.newest} />}
+    <Show when={failure()} fallback={stepBody(props.step, text)}>
+      {(step) => <FailedStep text={text.sourceText(step().text)} error={step().error} />}
     </Show>
   );
 }
 
-function stepBody(step: AgentStep, newest: boolean, text: TextValue): JSX.Element {
+function stepBody(step: AgentStep, text: TextValue): JSX.Element {
   if (step.kind === "memory") {
     const change = step.change;
     return (
@@ -110,22 +117,15 @@ function stepBody(step: AgentStep, newest: boolean, text: TextValue): JSX.Elemen
   }
   if (step.kind === "thinking") {
     return (
-      <span class={["agent-step-text", { "agent-activity-label": newest }]} dir="auto">
+      <span class="agent-step-text" dir="auto">
         {step.text}
-        {newest && <ActivityShine text={step.text} />}
       </span>
     );
   }
-  const label = text.sourceText(step.text);
-  return (
-    <span class={["agent-step-text", { "agent-activity-label": newest }]}>
-      {label}
-      {newest && <ActivityShine text={label} />}
-    </span>
-  );
+  return <span class="agent-step-text">{text.sourceText(step.text)}</span>;
 }
 
-function FailedStep(props: { text: string; error: string | undefined; newest: boolean }) {
+function FailedStep(props: { text: string; error: string | undefined }) {
   const { t } = useText();
   const outputId = createUniqueId();
   const [open, setOpen] = createSignal(false);
@@ -134,12 +134,7 @@ function FailedStep(props: { text: string; error: string | undefined; newest: bo
   const label = () => t(open() ? "chat.steps.hideError" : "chat.steps.showError");
   return (
     <div class="agent-step-failed">
-      <span class={["agent-step-text", { "agent-activity-label": props.newest }]}>
-        {props.text}
-        <Show when={props.newest}>
-          <ActivityShine text={props.text} />
-        </Show>
-      </span>
+      <span class="agent-step-text">{props.text}</span>
       <Button
         type="button"
         variant="ghost"
@@ -160,22 +155,34 @@ function FailedStep(props: { text: string; error: string | undefined; newest: bo
   );
 }
 
-function StepIcon(props: { kind: AgentStep["kind"] }) {
+function StepIcon(props: { step: AgentStep; newest: boolean }) {
+  const kind = (): ActivityIconKind | null => {
+    if (props.step.kind === "thinking") return "think";
+    if (props.step.kind !== "progress") return null;
+    return props.step.error ? "failed" : (props.step.activity ?? "app");
+  };
+  const ended = () => props.step.kind === "progress" && props.step.endedAt !== undefined;
   return (
-    <>
-      {props.kind === "thinking" ? (
-        <Sparkles class="agent-step-icon" aria-hidden="true" />
-      ) : props.kind === "progress" ? (
-        <Puzzle class="agent-step-icon" aria-hidden="true" />
-      ) : (
-        <Brain class="agent-step-icon" aria-hidden="true" />
+    <Show when={kind()} fallback={<Brain class="agent-step-icon" aria-hidden="true" />}>
+      {(shown) => (
+        <ActivityIcon kind={shown()} state={props.newest && !ended() ? "run" : "rest"} class="agent-step-icon" />
       )}
-    </>
+    </Show>
   );
 }
 
+export function countToolSteps(steps: readonly AgentStep[]): number {
+  return steps.filter((step) => step.kind === "progress" && step.activity && step.activity !== "failed").length;
+}
+
+function workSummary(steps: readonly AgentStep[], text: TextValue): string | null {
+  const tools = countToolSteps(steps) || steps.filter((step) => step.kind === "progress").length;
+  if (tools > 0) return text.t("chat.steps.count", { count: tools });
+  const thoughts = steps.filter((step) => step.kind === "thinking").length;
+  return thoughts > 0 ? text.t("chat.steps.thoughts", { count: thoughts }) : null;
+}
+
 function stepsSummary(steps: readonly AgentStep[], text: TextValue): string {
-  const work = steps.filter((step) => step.kind === "thinking" || step.kind === "progress").length;
   const changes = steps.flatMap((step) => (step.kind === "memory" ? [step.change] : []));
   const counts = countConversationMemoryChanges(changes);
   const memory = text.format.list(
@@ -188,7 +195,7 @@ function stepsSummary(steps: readonly AgentStep[], text: TextValue): string {
   );
   const fallback = steps.find((step) => step.kind === "memory-summary");
   return [
-    work > 0 ? text.t("chat.steps.count", { count: work }) : null,
+    workSummary(steps, text),
     changes.length > 0 ? text.t("chat.steps.memory", { changes: memory }) : null,
     fallback?.kind === "memory-summary" ? text.sourceText(fallback.text) : null,
   ]

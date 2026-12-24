@@ -25,9 +25,9 @@ import {
   X,
 } from "@dani-dex/ui";
 import { createMemo, For, onCleanup, Show } from "solid-js";
+import { ActivityIcon } from "../../activity-icon";
 import { createScrollFades } from "../../components/createScrollFades";
 import { QuestionPromptBubble } from "../../components/QuestionPromptBubble";
-import { TypingDots } from "../../components/TypingDots";
 import type { AgentMessage, ComposerAgent } from "../../data";
 import { useText } from "../../text";
 import { AgentAvatar } from "../agents/AgentAvatar";
@@ -624,7 +624,8 @@ export function AgentDockChat(props: {
               <Bubble align="start" variant="muted" class="agent-dock-bubble">
                 <BubbleContent>
                   <span class="agent-dock-typing" role="status">
-                    <TypingDots class="agent-dock-typing-dots" />
+                    <ActivityIcon kind="think" />
+                    <span aria-hidden="true">{t("agent.dock.working")}</span>
                     <span class="agent-dock-sr">
                       {channel() ? t("agent.dock.working") : t("agent.dock.writing", { name: name() })}
                     </span>

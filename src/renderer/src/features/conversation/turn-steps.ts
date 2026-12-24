@@ -1,10 +1,12 @@
 import { analyticsTokens, type ConversationTurnTrace } from "@dani-dex/contracts/ipc";
+import type { ActivityIconKind } from "@dani-dex/ui/activity-icon";
 import type { AgentMessage } from "@dani-dex/ui/data";
-import type { AgentStep, AgentStepsFacts } from "@dani-dex/ui/features/conversation/AgentSteps";
+import type { AgentWork } from "@dani-dex/ui/features/conversation/AgentActivity";
+import { type AgentStep, type AgentStepsFacts, countToolSteps } from "@dani-dex/ui/features/conversation/AgentSteps";
 import { silentAgentAnswer } from "@dani-dex/ui/features/conversation/new-message-tally";
 import type { TraceSpan } from "@dani-dex/ui/features/conversation/TraceWaterfall";
-import { createMemo } from "solid-js";
-import type { TurnStepLines } from "./turn-step-lines";
+import { createEffect, createMemo, createSignal } from "solid-js";
+import type { TurnStepLine, TurnStepLines } from "./turn-step-lines";
 
 const NO_STEPS: AgentStep[] = [];
 
@@ -18,7 +20,10 @@ function sameSteps(left: readonly AgentStep[], right: readonly AgentStep[]): boo
       const other = right[index];
       if (other?.id !== step.id || other.kind !== step.kind) return false;
       if (step.kind === "memory" && other.kind === "memory" && other.change.action !== step.change.action) return false;
-      if (step.kind === "progress" && other.kind === "progress" && other.error !== step.error) return false;
+      if (step.kind === "progress" && other.kind === "progress") {
+        if (other.error !== step.error || other.activity !== step.activity || other.endedAt !== step.endedAt)
+          return false;
+      }
       return stepText(other) === stepText(step);
     })
   );
@@ -48,6 +53,15 @@ interface TraceLabels {
 }
 
 type TimedStep = { step: AgentStep; at: number };
+
+export function lineStep({ id, text, activity, endedAt, error }: TurnStepLine): AgentStep {
+  return { id, kind: "progress", text, activity, endedAt, error };
+}
+
+function traceStepActivity(step: ConversationTurnTrace["steps"][number]): ActivityIconKind {
+  if (step.command) return "run";
+  return step.recipientAgentIds?.length ? "helper" : "app";
+}
 
 function storedSpans(
   trace: ConversationTurnTrace,
@@ -154,6 +168,71 @@ function guessedSpans(timed: readonly TimedStep[], lastEnd: number, labels: Trac
   return spans;
 }
 
+interface TurnMoment {
+  waiting: boolean;
+  writing: boolean;
+  now: number;
+}
+
+const RESULT_SHOWN_MS = 1_500;
+
+function turnWork(
+  steps: readonly AgentStep[],
+  startedAt: number | undefined,
+  { waiting, writing, now }: TurnMoment,
+): AgentWork {
+  const counted = { steps: countToolSteps(steps), ms: startedAt === undefined ? 0 : Math.max(0, now - startedAt) };
+  if (waiting) return { state: "waiting", kind: "wait", ...counted };
+  const last = steps.findLast((step) => step.kind === "thinking" || step.kind === "progress");
+  if (last?.kind === "progress" && last.activity !== "failed") {
+    const { activity, endedAt, text } = last;
+    if (activity && (endedAt === undefined || (!writing && now - endedAt < RESULT_SHOWN_MS)))
+      return { state: "working", kind: activity, ...counted };
+    if (!activity && endedAt === undefined && !writing)
+      return { state: "working", kind: "app", notice: text, ...counted };
+  }
+  return writing ? { state: "writing", kind: "edit", ...counted } : { state: "working", kind: "think", ...counted };
+}
+
+export function createWorkKinds(
+  activeTurns: () => Record<string, string | null>,
+  lines: () => TurnStepLines,
+): () => Record<string, ActivityIconKind> {
+  const [now, setNow] = createSignal(Date.now());
+  const newest = createMemo(() => {
+    const turns = lines();
+    return Object.entries(activeTurns()).flatMap(([agentId, turnId]) => {
+      const line = turnId ? turns[turnId]?.lines.at(-1) : undefined;
+      return line ? [{ agentId, line }] : [];
+    });
+  });
+  createEffect(
+    () =>
+      Math.min(
+        ...newest()
+          .map(({ line }) => resultEnd(line))
+          .filter((end) => end > now()),
+      ),
+    (end) => {
+      if (!Number.isFinite(end)) return;
+      const timer = window.setTimeout(() => setNow(end), end - Date.now());
+      return () => window.clearTimeout(timer);
+    },
+  );
+  return createMemo(() =>
+    Object.fromEntries(
+      newest().map(({ agentId, line }) => [
+        agentId,
+        turnWork([lineStep(line)], undefined, { waiting: false, writing: false, now: now() }).kind,
+      ]),
+    ),
+  );
+}
+
+function resultEnd(line: TurnStepLine): number {
+  return (line.endedAt ?? Number.NEGATIVE_INFINITY) + RESULT_SHOWN_MS;
+}
+
 export function isTurnAnswer(message: AgentMessage): boolean {
   return message.author === "agent" && message.kind === "text" && !silentAgentAnswer(message);
 }
@@ -214,16 +293,20 @@ export function createTurnSteps(deps: {
       seenAt.set(id, at);
       timed.push({ step: { id, kind: "thinking", text }, at });
     }
-    const lines = deps.lines()?.[turnId] ?? [];
-    for (const line of lines) {
-      timed.push({ step: { id: line.id, kind: "progress", text: line.text, error: line.error }, at: line.at });
-    }
+    const lines = deps.lines()?.[turnId]?.lines ?? [];
+    for (const line of lines) timed.push({ step: lineStep(line), at: line.at });
     if (lines.length === 0) {
       for (const step of sources().traces.get(turnId)?.steps ?? []) {
         const at = Date.parse(step.startedAt);
         if (step.kind !== "tool" || !step.text?.trim() || !Number.isFinite(at)) continue;
         timed.push({
-          step: { id: `${turnId}:trace:${step.id}`, kind: "progress", text: step.text, error: step.error },
+          step: {
+            id: `${turnId}:trace:${step.id}`,
+            kind: "progress",
+            text: step.text,
+            activity: traceStepActivity(step),
+            error: step.error,
+          },
           at,
         });
       }
@@ -287,6 +370,10 @@ export function createTurnSteps(deps: {
       const turnId = deps.activeTurnId();
       return turnId && sources().answers.has(turnId) ? NO_STEPS : stepsOf(turnId);
     }),
+    work(turnId: string | null | undefined, moment: TurnMoment): AgentWork {
+      const startedAt = turnId ? (deps.lines()?.[turnId]?.startedAt ?? turnBounds(turnId)?.turnStart) : undefined;
+      return turnWork(stepsOf(turnId), startedAt, moment);
+    },
     workingSteps(turnIds: readonly string[]): AgentStep[] {
       const { answers } = sources();
       const turns = turnIds.filter((turnId) => !answers.has(turnId));

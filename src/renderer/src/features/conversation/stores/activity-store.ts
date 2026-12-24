@@ -1,12 +1,5 @@
-import {
-  type AgentModelId,
-  type AgentProviderRef,
-  type AgentReasoningEffort,
-  type AgentStepActivity,
-  agentStepActivity,
-} from "@dani-dex/contracts/ipc";
-import type { AgentMessage, AgentProfile } from "@dani-dex/ui/data";
-import { type AgentActivityLabel, nextAgentActivityLabel } from "@dani-dex/ui/features/conversation/AgentActivity";
+import type { AgentModelId, AgentProviderRef, AgentReasoningEffort } from "@dani-dex/contracts/ipc";
+import type { AgentProfile } from "@dani-dex/ui/data";
 import {
   agentActivityExitDelay,
   agentActivityExitDuration,
@@ -16,6 +9,7 @@ import { currentText } from "@dani-dex/ui/text";
 import { createEffect, createMemo, createSignal, onCleanup, untrack } from "solid-js";
 import { agentConversationKey } from "../conversation-keys";
 import type { ConversationProps } from "../conversation-types";
+import { isTurnAnswer } from "../turn-steps";
 
 const PROVIDER_SILENT_AFTER_MS = 60_000;
 const OFFLINE_SILENT_AFTER_MS = 5_000;
@@ -24,9 +18,7 @@ interface RenderedAgentActivity {
   activityId: string;
   agent: AgentProfile | undefined;
   detail: string | null;
-  since: number;
   phase: "active" | "exiting";
-  label: AgentActivityLabel;
 }
 
 export interface TurnRuntime {
@@ -40,8 +32,6 @@ export interface TurnRuntime {
 interface ActivityStoreDeps {
   props: ConversationProps;
   activeDeliveries: () => Array<{ id: string; turnId?: string | null }>;
-  shownMessages: () => readonly AgentMessage[];
-  agentActivityLabels: Map<string, { activityId: string; label: AgentActivityLabel }>;
   turnRuntimes: Map<string, TurnRuntime>;
 }
 
@@ -56,6 +46,10 @@ export function createActivityStore(deps: ActivityStoreDeps) {
     }
     return null;
   });
+  const writingAnswer = () => {
+    const message = streamingAgentMessage();
+    return message !== null && isTurnAnswer(message) && message.body.trim() !== "";
+  };
   const heldByOwnChannelWork = createMemo(() => {
     const hold = deps.props.queue?.hold;
     if (hold?.reason !== "channel-task" || hold.agentId !== deps.props.agent?.id) return null;
@@ -77,41 +71,13 @@ export function createActivityStore(deps: ActivityStoreDeps) {
     if (current?.agent?.id === agentId) return current.activityId;
     return `${agentId}:message:${streamingMessage.id}`;
   });
-  const turnOutputShown = () => {
-    if (deps.props.activityDetail?.trim()) return true;
-    const turnId = deps.activeDeliveries()[0]?.turnId ?? deps.props.activeTurnId;
-    if (!turnId) return false;
-    const rows = deps.shownMessages();
-    for (let index = rows.length - 1; index >= 0; index -= 1) {
-      const row = rows[index];
-      if (row?.turnId === turnId && row.author === "agent" && row.kind !== "thinking") return true;
-    }
-    return false;
-  };
-  const activityOutput = createMemo<{ activityId: string | null; shown: boolean }>(
-    (previous) => {
-      const activityId = activeActivityId();
-      if (!activityId) return previous ?? { activityId: null, shown: false };
-      if (previous?.activityId === activityId && previous.shown) return previous;
-      return { activityId, shown: turnOutputShown() };
-    },
-    { lazy: true },
-  );
-  const activeTurnOutputShown = () => activityOutput().shown;
   const activeActivityDetail = createMemo(() => {
     if (deps.props.prompt) return currentText().t("chat.activity.waitingForAnswer");
     if (deps.props.approval) return currentText().t("chat.activity.waitingForApproval");
     if (deps.props.browserTakeover) return currentText().t("chat.activity.waitingForBrowser");
     const hold = heldByOwnChannelWork();
     if (hold) return currentText().t("chat.activity.workingIn", { channel: hold.channelName });
-    const progress = deps.props.activityDetail?.trim();
-    // The status line reports what the app is doing, never what the model says it is doing: repeating its prose here
-    // presented a sentence about reading a file as though the read were happening.
-    return progress ? currentText().sourceText(progress) : null;
-  });
-  const activeStepActivity = createMemo((): AgentStepActivity | null => {
-    if (deps.props.prompt || deps.props.approval || deps.props.browserTakeover || heldByOwnChannelWork()) return null;
-    return agentStepActivity(deps.props.activityKind);
+    return null;
   });
   const agentActivity = createMemo<"Working" | null>(() => (activeActivityId() ? "Working" : null));
   const runningTurnRuntime = createMemo<TurnRuntime | null>(() => {
@@ -134,19 +100,6 @@ export function createActivityStore(deps: ActivityStoreDeps) {
     }));
     deps.turnRuntimes.set(key, runtime);
     return runtime;
-  });
-  const activityLabel = createMemo<AgentActivityLabel | null>(() => {
-    const agentId = deps.props.agent?.id;
-    const activityId = activeActivityId();
-    if (!agentId || !activityId) return null;
-    const previous = deps.agentActivityLabels.get(agentId);
-    if (previous?.activityId === activityId) return previous.label;
-    const label: AgentActivityLabel =
-      !deps.props.channel && deps.props.responseStyle === "natural"
-        ? "Thinking it through…"
-        : nextAgentActivityLabel(previous?.label);
-    deps.agentActivityLabels.set(agentId, { activityId, label });
-    return label;
   });
   let agentActivityShowTimer: number | undefined;
   let agentActivityExitDelayTimer: number | undefined;
@@ -176,25 +129,22 @@ export function createActivityStore(deps: ActivityStoreDeps) {
       activityId: activeActivityId(),
       agent: deps.props.agent,
       chat: chat(),
-      label: activityLabel(),
       waitsForUser: waitsForUser(),
     }),
-    ({ activityId, agent, chat, label, waitsForUser }) => {
+    ({ activityId, agent, chat, waitsForUser }) => {
       clearAgentActivityShowTimer();
       clearAgentActivityExitDelayTimer();
       clearAgentActivityExitTimer();
       const opened = chat !== openChat;
       openChat = chat;
-      if (opened) setAgentActivitySpaceReserved(Boolean(activityId && label));
-      if (activityId && label) {
+      if (opened) setAgentActivitySpaceReserved(Boolean(activityId));
+      if (activityId) {
         const current = untrack(renderedAgentActivity);
         const nextActivity = {
           activityId,
           agent,
           detail: untrack(activeActivityDetail),
-          since: current?.activityId === activityId ? current.since : Date.now(),
           phase: "active" as const,
-          label,
         };
         if (current?.agent?.id === agent?.id || opened || waitsForUser) {
           setAgentActivitySpaceReserved(true);
@@ -245,9 +195,7 @@ export function createActivityStore(deps: ActivityStoreDeps) {
     ({ activityId, detail }) => {
       if (!activityId) return;
       setRenderedAgentActivity((current) =>
-        current?.activityId === activityId && current.detail !== detail
-          ? { ...current, detail, since: Date.now() }
-          : current,
+        current?.activityId === activityId && current.detail !== detail ? { ...current, detail } : current,
       );
     },
   );
@@ -269,7 +217,7 @@ export function createActivityStore(deps: ActivityStoreDeps) {
     const parts: unknown[] = [
       turnId,
       deps.props.activityDetail,
-      deps.props.turnStepLines?.[turnId]?.at(-1)?.id,
+      deps.props.turnStepLines?.[turnId]?.lines.at(-1)?.id,
       compactionRunning(),
     ];
     for (let index = deps.props.messages.length - 1; index >= 0; index -= 1) {
@@ -288,6 +236,12 @@ export function createActivityStore(deps: ActivityStoreDeps) {
     setLastTurnUpdateAt(Date.now());
   });
   const [clock, setClock] = createSignal(Date.now());
+  createEffect(
+    () => [chat(), deps.props.activeTurnId].join("\u0000"),
+    () => {
+      setClock(Date.now());
+    },
+  );
   createEffect(waitsForProvider, (waiting) => {
     if (!waiting) return;
     setLastTurnUpdateAt(Date.now());
@@ -323,10 +277,9 @@ export function createActivityStore(deps: ActivityStoreDeps) {
     streamingAgentMessage,
     activeActivityId,
     activeActivityDetail,
-    activeStepActivity,
-    activeTurnOutputShown,
+    activityClock: clock,
     agentActivity,
-    activityLabel,
+    writingAnswer,
     runningTurnRuntime,
     providerSilentMinutes,
     providerOffline,

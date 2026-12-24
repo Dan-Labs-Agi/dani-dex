@@ -10,6 +10,7 @@
 @import "./styles/theme-sweep.css";
 @import "@dani-dex/ui/styles/sliding-tabs.css";
 @import "@dani-dex/ui/styles/action-menu.css";
+@import "@dani-dex/ui/styles/activity-icon.css";
 @import "@dani-dex/ui/styles/confetti.css";
 @import "@dani-dex/ui/features/dynamic-island/dynamic-island.css";
 @import "@dani-dex/ui/features/dynamic-island/dynamic-island-surface.css";

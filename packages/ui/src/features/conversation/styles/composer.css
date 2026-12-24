@@ -28,7 +28,6 @@
 
 :root[data-dani-ambient-motion-paused]
   :is(
-    .agent-row-thinking-dots i,
     .agent-activity-shine,
     .agent-activity-shine-text,
     .image-generation-glow,
@@ -48,7 +47,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .agent-row-thinking-dots i,
   .team-typing-dots i,
   .image-generation-dots,
   .image-generation-glow,
