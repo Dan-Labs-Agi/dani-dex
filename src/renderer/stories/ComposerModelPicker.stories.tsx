@@ -60,7 +60,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
-export const Bypass: Story = { args: { mode: "bypass" } };
+export const Bypass: Story = { name: "YOLO", args: { mode: "bypass" } };
 export const ModelAfterThisTurn: Story = { args: { pendingRuntime: NEXT_MODEL } };
 export const ProviderAfterThisTurn: Story = {
   args: { pendingRuntime: { ...NEXT_MODEL, provider: "grok", model: "grok-4.6" } },

@@ -386,18 +386,18 @@ try {
   await modeButton.click();
   await modeItems.first().waitFor();
   const modes = await modeItems.locator("strong").allTextContents();
-  assert.deepEqual(modes, modes.length === 2 ? ["Ask", "Bypass"] : ["Ask", "Auto", "Plan", "Bypass"]);
+  assert.deepEqual(modes, modes.length === 2 ? ["Ask", "YOLO"] : ["Ask", "Auto", "Plan", "YOLO"]);
   await page.screenshot({ path: resolve(out, "mode-menu.png") });
   await page.keyboard.press("Escape");
   await modeItems.first().waitFor({ state: "detached" });
-  if (startMode !== "Bypass") {
-    await pickMode("Bypass");
-    const question = page.getByRole("alertdialog", { name: "Let this agent work without asking?", exact: true });
+  if (startMode !== "YOLO") {
+    await pickMode("YOLO");
+    const question = page.getByRole("alertdialog", { name: "Switch this agent to YOLO?", exact: true });
     await question.getByRole("button", { name: "Cancel", exact: true }).click();
     await question.waitFor({ state: "hidden" });
     assert.equal(await modeButton.getAttribute("aria-label"), `Mode: ${startMode}`);
-    results.push("The mode menu has its modes in order. Bypass asks first, and Cancel keeps the mode.");
-    const nextMode = modes.find((mode) => mode !== startMode && mode !== "Bypass");
+    results.push("The mode menu has its modes in order. YOLO asks first, and Cancel keeps the mode.");
+    const nextMode = modes.find((mode) => mode !== startMode && mode !== "YOLO");
     if (nextMode) {
       await pickMode(nextMode);
       await page.getByRole("button", { name: `Mode: ${nextMode}`, exact: true }).waitFor();
