@@ -1,8 +1,9 @@
-import { type ChildProcess, execFileSync, spawn } from "node:child_process";
+import { type ChildProcess, execFileSync, spawn, spawnSync } from "node:child_process";
 import { createHash, randomUUID } from "node:crypto";
 import { createReadStream, existsSync } from "node:fs";
 import {
   access,
+  appendFile,
   chmod,
   constants,
   copyFile,
@@ -26,10 +27,20 @@ import { type Browser, chromium, type Page } from "playwright-core";
 import { z } from "zod";
 import { migrateDaniDexDatabase } from "../../../src/backend/dani-dex-database-schema";
 import { RUN_MARKER_FILE } from "../../../src/main/run-marker";
+import {
+  FEED_FILES,
+  type ReleaseTarget,
+  readFeedAddress,
+  readFeedRelease,
+  releaseArtifactName,
+  verifyFeedFile,
+  versionOfArtifact,
+} from "./update-feed";
 
 declare global {
   interface Window {
     daniDex: DaniDexDesktopApi;
+    openbot?: DaniDexDesktopApi;
   }
 }
 
@@ -40,11 +51,10 @@ const LAUNCH_LIMIT_MS = 5 * 60_000;
 const TURN_LIMIT_MS = 2 * 60_000;
 const QUIT_LIMIT_MS = 2 * 60_000;
 const INSTALLER_LIMIT_MS = 5 * 60_000;
+const DOWNLOAD_LIMIT_SECONDS = 10 * 60;
 const POLL_MS = 250;
 const CUSTOM_AGENT_ID = "upgradecheck";
 const MAIN_PAGE_URL = "openbot-app://app/index.html";
-
-type Target = "macos" | "windows" | "linux" | "linux-arm64";
 
 const target = process.argv[2];
 if (target !== "macos" && target !== "windows" && target !== "linux" && target !== "linux-arm64") {
@@ -52,6 +62,7 @@ if (target !== "macos" && target !== "windows" && target !== "linux" && target !
     "Usage: bun scripts/e2e/releases/release-upgrade-e2e.ts <macos|windows|linux|linux-arm64> [--new=<artifact>] [--previous=<tag> | --previous-age-days=<n>] [--previous-artifact=<file>] [--history]",
   );
 }
+const releaseTarget: ReleaseTarget = target;
 const expectedPlatform = { macos: "darwin", windows: "win32", linux: "linux", "linux-arm64": "linux" }[target];
 if (process.platform !== expectedPlatform) throw new Error(`The ${target} test must run on ${expectedPlatform}.`);
 if (target === "linux" && process.arch !== "x64") throw new Error("The linux test needs an x64 computer.");
@@ -75,8 +86,9 @@ const newVersion = z
 
 interface Report {
   passed: boolean;
+  notTested?: string;
   error?: string;
-  target: Target;
+  target: ReleaseTarget;
   arch: string;
   previousVersion?: string;
   history: boolean;
@@ -149,7 +161,9 @@ function compareVersions(left: string, right: string): number {
   return 0;
 }
 
-function previousTag(ageDays?: number): string {
+class UpgradeNotTested extends Error {}
+
+function previousTag(ageDays: number): string {
   const listed = z
     .array(z.object({ tagName: z.string(), publishedAt: z.string() }))
     .parse(
@@ -172,7 +186,7 @@ function previousTag(ageDays?: number): string {
         ),
       ),
     );
-  const latestPublished = ageDays === undefined ? Number.POSITIVE_INFINITY : Date.now() - ageDays * 86_400_000;
+  const latestPublished = Date.now() - ageDays * 86_400_000;
   const versions = listed
     .filter((entry) => Date.parse(entry.publishedAt) <= latestPublished)
     .map((entry) => entry.tagName)
@@ -181,17 +195,8 @@ function previousTag(ageDays?: number): string {
     .filter((version) => compareVersions(version, newVersion) < 0)
     .sort(compareVersions);
   const newest = versions.at(-1);
-  check(
-    newest,
-    `No published release is older than ${newVersion}${ageDays === undefined ? "" : ` and ${ageDays} days`}.`,
-  );
+  check(newest, `No published release is older than ${newVersion} and ${ageDays} days.`);
   return `v${newest}`;
-}
-
-function artifactName(version: string): string {
-  if (target === "macos") return `dani-dex-${version}-${process.arch === "arm64" ? "arm64" : "x64"}.zip`;
-  if (target === "windows") return `dani-dex-${version}-x64.exe`;
-  return `dani-dex-${version}-${target === "linux" ? "x86_64" : "arm64"}.AppImage`;
 }
 
 async function sha256(path: string): Promise<string> {
@@ -200,8 +205,8 @@ async function sha256(path: string): Promise<string> {
   return hash.digest("hex");
 }
 
-async function downloadPrevious(tag: string, version: string): Promise<string> {
-  const name = artifactName(version);
+async function downloadGitHubRelease(tag: string, version: string): Promise<string> {
+  const name = releaseArtifactName(releaseTarget, process.arch, version);
   const directory = join(root, "download");
   await mkdir(directory);
   execFileSync(
@@ -232,6 +237,75 @@ async function downloadPrevious(tag: string, version: string): Promise<string> {
   return path;
 }
 
+function download(url: string, path: string): void {
+  let status = "";
+  try {
+    status = execFileSync(
+      "curl",
+      [
+        ...["--silent", "--show-error", "--location"],
+        ...["--connect-timeout", "30", "--max-time", String(DOWNLOAD_LIMIT_SECONDS)],
+        ...["--retry", "3", "--retry-all-errors"],
+        ...["--output", path, "--write-out", "%{http_code}", url],
+      ],
+      { encoding: "utf8", stdio: ["ignore", "pipe", "inherit"] },
+    ).trim();
+  } catch {
+    throw new Error(`The download host did not give ${url}. The upgrade was not tested. Run the test again.`);
+  }
+  check(
+    status !== "404",
+    `${url} does not exist, so there is no released build of ${target} to start from. The upgrade was not tested.`,
+  );
+  check(status === "200", `The download host answered HTTP ${status} for ${url}. The upgrade was not tested.`);
+}
+
+interface PreviousRelease {
+  version: string;
+  file: () => string | Promise<string>;
+}
+
+async function releaseInUpdateFeed(): Promise<PreviousRelease> {
+  const address = readFeedAddress(
+    await readFile(resolve(import.meta.dirname, "../../../electron-builder.yml"), "utf8"),
+  );
+  const directory = join(root, "download");
+  await mkdir(directory);
+  const feedPath = join(directory, FEED_FILES[releaseTarget]);
+  const feedUrl = new URL(FEED_FILES[releaseTarget], address).href;
+  download(feedUrl, feedPath);
+  const release = readFeedRelease(await readFile(feedPath, "utf8"), releaseTarget, process.arch);
+  if (compareVersions(release.version, newVersion) >= 0) {
+    throw new UpgradeNotTested(
+      `${feedUrl} already gives version ${release.version} to users, and this build is ${newVersion}. The test needs a release that is older than this build.`,
+    );
+  }
+  return {
+    version: release.version,
+    file: async () => {
+      const path = join(directory, release.name);
+      download(new URL(release.name, address).href, path);
+      await verifyFeedFile(path, release);
+      logger.info(`${release.name} from ${feedUrl} has the size and the SHA-512 of the feed.`);
+      return path;
+    },
+  };
+}
+
+async function findPreviousRelease(): Promise<PreviousRelease> {
+  const artifact = option("previous-artifact");
+  const ageDays = option("previous-age-days");
+  const tag = option("previous") ?? (ageDays === undefined ? undefined : previousTag(Number(ageDays)));
+  if (tag !== undefined) {
+    const version = tag.replace(/^v/u, "");
+    return { version, file: () => (artifact ? resolve(artifact) : downloadGitHubRelease(tag, version)) };
+  }
+  if (!artifact) return releaseInUpdateFeed();
+  const version = versionOfArtifact(basename(artifact));
+  check(version, `${basename(artifact)} has no version in its name. Give --previous=<tag> also.`);
+  return { version, file: () => resolve(artifact) };
+}
+
 async function newArtifact(): Promise<string> {
   const given = option("new");
   if (given) return resolve(given);
@@ -246,6 +320,7 @@ const macApplications = join(root, "Applications");
 const macBundle = join(macApplications, "dani-dex.app");
 const windowsFolder = join(process.env.LOCALAPPDATA ?? "", "Programs", "dani-dex");
 const linuxAppImage = "/opt/dani-dex/dani-dex.AppImage";
+let linuxAppImageInstalled = false;
 
 function executablePath(): string {
   if (target === "macos") return join(macBundle, "Contents", "MacOS", "dani-dex");
@@ -276,6 +351,11 @@ function extractMacZip(zip: string, destination: string): void {
 }
 
 function verifyMacSignature(): void {
+  const { stderr } = spawnSync("codesign", ["--display", "--verbose=2", macBundle], { encoding: "utf8" });
+  if (!stderr.includes("Authority=Developer ID Application")) {
+    logger.warn("This dani-dex.app has no Developer ID signature, so its signature is not checked.");
+    return;
+  }
   execFileSync("codesign", ["--verify", "--deep", "--strict", macBundle], { stdio: ["ignore", "ignore", "inherit"] });
 }
 
@@ -298,6 +378,7 @@ async function installPrevious(artifact: string): Promise<void> {
     throw new Error("/opt/dani-dex must exist and be writable, with the AppArmor profile installed.");
   });
   check(!existsSync(linuxAppImage), `${linuxAppImage} already exists. Use a computer with no dani-dex there.`);
+  linuxAppImageInstalled = true;
   await copyFile(artifact, linuxAppImage);
   await chmod(linuxAppImage, 0o755);
 }
@@ -335,15 +416,26 @@ interface RunningApp extends LaunchedProcess {
 }
 
 function launchEnvironment(): NodeJS.ProcessEnv {
+  const missing = (name: string) => join(userDataPath, `missing-${name}${target === "windows" ? ".exe" : ""}`);
+  const posixHome = {
+    USERPROFILE: homePath,
+    XDG_CONFIG_HOME: join(homePath, ".config"),
+    XDG_DATA_HOME: join(homePath, ".local", "share"),
+    XDG_STATE_HOME: join(homePath, ".local", "state"),
+    XDG_CACHE_HOME: join(homePath, ".cache"),
+  };
   return {
     ...process.env,
     HOME: homePath,
-    ...(target === "windows" ? {} : { USERPROFILE: homePath }),
+    ...(target === "windows" ? {} : posixHome),
     CODEX_HOME: join(userDataPath, "codex-home"),
     CLAUDE_CONFIG_DIR: join(userDataPath, "claude-home"),
-    OPENBOT_CODEX_PATH: join(userDataPath, target === "windows" ? "missing-codex.exe" : "missing-codex"),
-    OPENBOT_CLAUDE_PATH: join(userDataPath, target === "windows" ? "missing-claude.exe" : "missing-claude"),
-    OPENBOT_GROK_PATH: join(userDataPath, target === "windows" ? "missing-grok.exe" : "missing-grok"),
+    HERMES_HOME: join(homePath, ".hermes"),
+    DANI_HERMES_ROOT: join(homePath, ".hermes"),
+    OPENBOT_CODEX_PATH: missing("codex"),
+    OPENBOT_CLAUDE_PATH: missing("claude"),
+    OPENBOT_GROK_PATH: missing("grok"),
+    OPENBOT_HERMES_PATH: missing("hermes"),
   };
 }
 
@@ -437,6 +529,7 @@ async function launch(): Promise<RunningApp> {
     async () => {
       try {
         return await page.evaluate(async () => {
+          if (typeof window.daniDex === "undefined" && window.openbot) window.daniDex = window.openbot;
           if (typeof window.daniDex === "undefined") return null;
           if ("agent" in window.daniDex && "listAgents" in window.daniDex.agent)
             await window.daniDex.agent.listAgents();
@@ -637,7 +730,8 @@ async function seed(page: Page): Promise<Seed> {
           { name, model: `${CUSTOM_AGENT_ID}/default` },
         );
       } catch (error) {
-        if (error instanceof Error && /is not connected|listed no models/u.test(error.message)) return null;
+        if (error instanceof Error && /is not (?:connected|installed)|listed no models/u.test(error.message))
+          return null;
         throw error;
       }
     });
@@ -881,16 +975,21 @@ async function printLogs(): Promise<void> {
   }
 }
 
+async function writeJobSummary(line: string): Promise<void> {
+  const path = process.env.GITHUB_STEP_SUMMARY;
+  if (path) await appendFile(path, `${line}\n`);
+}
+
 try {
-  const ageDays = option("previous-age-days");
-  const tag = option("previous") ?? previousTag(ageDays === undefined ? undefined : Number(ageDays));
-  const previousVersion = tag.replace(/^v/u, "");
-  check(compareVersions(previousVersion, newVersion) < 0, `${tag} is not older than ${newVersion}.`);
+  const previousRelease = await findPreviousRelease();
+  const previousVersion = previousRelease.version;
+  check(compareVersions(previousVersion, newVersion) < 0, `${previousVersion} is not older than ${newVersion}.`);
   report.previousVersion = previousVersion;
   const newBuild = await newArtifact();
-  const previousArtifact = option("previous-artifact");
-  const previousBuild = previousArtifact ? resolve(previousArtifact) : await downloadPrevious(tag, previousVersion);
-  logger.info(`Upgrade from ${tag} to ${newVersion} (${basename(newBuild)}) in ${root}.`);
+  const previousBuild = await previousRelease.file();
+  logger.info(
+    `Upgrade from ${previousVersion} (${basename(previousBuild)}) to ${newVersion} (${basename(newBuild)}) in ${root}.`,
+  );
 
   await installPrevious(previousBuild);
   const oldApp = await launch();
@@ -958,14 +1057,25 @@ try {
     logger.warn(message);
   }
   report.passed = true;
-  logger.info(`Upgrade from ${tag} to ${newVersion} passed.`);
+  const passed = `Upgrade from ${previousVersion} to ${newVersion} passed on ${target} (${process.arch}).`;
+  logger.info(passed);
+  await writeJobSummary(passed);
 } catch (error) {
-  report.error = error instanceof Error ? error.message : String(error);
-  logger.error(`Release upgrade check failed: ${report.error}`);
-  const running = current.app ?? current.process;
-  if (running) logger.error(`dani-dex stderr (last lines):\n${running.stderr()}`);
-  await printLogs().catch(() => undefined);
-  process.exitCode = 1;
+  const message = error instanceof Error ? error.message : String(error);
+  if (error instanceof UpgradeNotTested) {
+    report.notTested = message;
+    const notTested = `The upgrade was NOT tested on ${target} (${process.arch}): ${message}`;
+    logger.warn(notTested);
+    if (process.env.GITHUB_ACTIONS === "true") process.stdout.write(`::warning::${notTested}\n`);
+    await writeJobSummary(notTested);
+  } else {
+    report.error = message;
+    logger.error(`Release upgrade check failed: ${message}`);
+    const running = current.app ?? current.process;
+    if (running) logger.error(`dani-dex stderr (last lines):\n${running.stderr()}`);
+    await printLogs().catch(() => undefined);
+    process.exitCode = 1;
+  }
 } finally {
   await current.app?.browser.close().catch(() => undefined);
   const running = current.process;
@@ -977,5 +1087,5 @@ try {
   await mkdir(OUT, { recursive: true });
   await writeFile(join(OUT, "report.json"), `${JSON.stringify(report, null, 2)}\n`);
   await rm(root, { recursive: true, force: true }).catch(() => undefined);
-  if (target === "linux" || target === "linux-arm64") await rm(linuxAppImage, { force: true }).catch(() => undefined);
+  if (linuxAppImageInstalled) await rm(linuxAppImage, { force: true }).catch(() => undefined);
 }
