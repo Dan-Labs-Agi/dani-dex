@@ -1,5 +1,6 @@
 import type { AttachmentSummary, ImageGenerationAspectRatio } from "@dani-dex/contracts/ipc";
 import { createEffect, createStore, Show, untrack } from "solid-js";
+import { ActivityIcon } from "../../activity-icon";
 import { useText } from "../../text";
 import type { AttachmentMediaSource } from "./AttachmentCards";
 import {
@@ -187,8 +188,11 @@ export function VideoGeneration(props: VideoGenerationProps) {
       </VideoStage>
       <Show when={!ready()}>
         <figcaption class="media-generation-meta">
-          <span class="media-generation-label" data-shine={generating() ? "" : undefined}>
-            {label()}
+          <span class="media-generation-head">
+            <ActivityIcon kind="picture" state={generating() ? "run" : "rest"} />
+            <span class="media-generation-label" data-shine={generating() ? "" : undefined}>
+              {label()}
+            </span>
           </span>
           <Show when={failed()}>
             <span class="media-generation-error" role="alert">

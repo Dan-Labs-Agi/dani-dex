@@ -11,6 +11,7 @@ import {
 } from "@dani-dex/ui";
 import type { JSX } from "@solidjs/web";
 import { children, createMemo, For, Show } from "solid-js";
+import { ActivityIcon } from "../../activity-icon";
 import { avatarHeadColor } from "../../bloub-avatar";
 import type { AgentMessage, AgentProfile } from "../../data";
 import { useText } from "../../text";
@@ -324,7 +325,10 @@ export function ChatMessageRow(props: ChatMessageRowProps): JSX.Element {
           <Show when={props.actionRow !== false && beside()}>{actionRow()}</Show>
         </div>
         <Show when={person() && props.message.steered}>
-          <span class="message-given">{t("chat.row.givenToAgent")}</span>
+          <span class="message-given">
+            <ActivityIcon kind="steer" state={props.animate ? "once" : "rest"} />
+            {t("chat.row.givenToAgent")}
+          </span>
         </Show>
         <Show when={props.actionRow !== false && !beside()}>{actionRow()}</Show>
       </MessageContent>
