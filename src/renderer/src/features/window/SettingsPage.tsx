@@ -1,4 +1,4 @@
-import { agentProviderDescriptor, type ServerSummary } from "@dani-dex/contracts/ipc";
+import { agentProviderDescriptor, isStandaloneBlockedProvider, type ServerSummary } from "@dani-dex/contracts/ipc";
 import { ArrowLeft, Button, CornerDownLeft } from "@dani-dex/ui";
 import { waitForSettingRow } from "@dani-dex/ui/features/conversation/agent-setting-links";
 import type { SettingsPagePlacement, SettingsPageView } from "@dani-dex/ui/features/settings/SettingsDialogShell";
@@ -224,7 +224,7 @@ function useTaskCards(choices: ReturnType<typeof useSettingChoices>["choices"]) 
   const { t, format } = useText();
   const settings = useSettings();
   const { activeServer } = useServers();
-  const { agentStatus } = useAgents();
+  const { agentStatus, modelOptions } = useAgents();
   const { teamPresence } = usePresence();
   const { taskShown } = useSettingsPlaces();
   const labelOf = (id: string) => choices().find((choice) => choice.known && choice.id === id)?.valueLabel;
@@ -233,7 +233,13 @@ function useTaskCards(choices: ReturnType<typeof useSettingChoices>["choices"]) 
     const providers = agentStatus().providers;
     if (!providers || providers.some((provider) => provider.state === "checking")) return null;
     const names = providers
-      .filter((provider) => provider.state === "available" && !provider.off)
+      .filter(
+        (provider) =>
+          !isStandaloneBlockedProvider(provider.id) &&
+          provider.state === "available" &&
+          !provider.off &&
+          modelOptions().some((model) => model.provider === provider.id && model.listing !== "kept"),
+      )
       .map((provider) => provider.displayName ?? agentProviderDescriptor(provider.id).displayName);
     if (names.length === 0) return t("settings.task.models.none");
     return names.length > 2
