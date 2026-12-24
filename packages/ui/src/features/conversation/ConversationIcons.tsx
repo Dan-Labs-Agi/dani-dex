@@ -90,15 +90,6 @@ export function BranchIcon() {
   );
 }
 
-export function QueueIcon() {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 20 20" class="ui-glyph-20">
-      <path d="M4.5 4.5v8.25a2 2 0 0 0 2 2h8.75" />
-      <path d="m12.25 11.75 3 3-3 3" />
-    </svg>
-  );
-}
-
 export function TrashIcon() {
   return (
     <svg aria-hidden="true" viewBox="0 0 20 20" class="ui-glyph-20">
