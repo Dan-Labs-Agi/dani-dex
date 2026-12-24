@@ -252,6 +252,7 @@ export function createSidebarDragEngine(deps: SidebarDragEngineDeps) {
       canPinDraggedItem,
       geometry: dragGeometry,
       personSlots: personDragSlots,
+      pinnedRows: oneSidebar(),
       pinnedSlots: pinnedDragSlots,
       sectionAcceptsChat,
       sectionScrollDelta: scrollTop - sectionDragStartScrollTop,
