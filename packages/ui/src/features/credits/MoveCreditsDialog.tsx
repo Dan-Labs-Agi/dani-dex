@@ -7,7 +7,8 @@ import {
 } from "@dani-dex/contracts/credits";
 import { ArrowLeftRight, Button, Dialog, IconButton, Input, ServerPlushLogo, X } from "@dani-dex/ui";
 import type { JSX } from "@solidjs/web";
-import { createSignal, Show, untrack } from "solid-js";
+import { createSignal, onCleanup, Show, untrack } from "solid-js";
+import { returnFocus } from "../../components/return-focus";
 import { useText } from "../../text";
 import { CreditIcon } from "./CreditIcon";
 import {
@@ -195,5 +196,7 @@ export function RailMoveCreditsDialog(props: {
 }): JSX.Element {
   const store = createCreditsStore(props.calls, () => true, props.onChange);
   const server = () => creditsServer(store.state.credits, props.server.serverId) ?? props.server;
+  const opener = document.activeElement;
+  onCleanup(() => returnFocus(opener));
   return <MoveCreditsDialog store={store} server={server()} direction="to_server" onClose={props.onClose} />;
 }

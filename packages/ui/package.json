@@ -479,6 +479,7 @@
     "./features/window/UsageSummary": "./src/features/window/UsageSummary.tsx",
     "./features/usage/AgentUsageReport": "./src/features/usage/AgentUsageReport.tsx",
     "./features/usage/UsageChart": "./src/features/usage/UsageChart.tsx",
+    "./features/usage/UsageLimits": "./src/features/usage/UsageLimits.tsx",
     "./features/usage/UsageMachineMeter": "./src/features/usage/UsageMachineMeter.tsx",
     "./features/usage/UsageProviderMark": "./src/features/usage/UsageProviderMark.tsx",
     "./features/usage/usage-format": "./src/features/usage/usage-format.ts",

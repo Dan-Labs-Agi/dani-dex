@@ -6,6 +6,7 @@ import { SchedulePanel } from "../schedule/SchedulePanel";
 import { useServers } from "../servers/servers-context";
 import { UsageMachine } from "../usage/UsageMachine";
 import { useUsage } from "../usage/usage-context";
+import { WorkspaceUsageLimits } from "../usage/WorkspaceUsageLimits";
 import { CreditsPage } from "./CreditsPage";
 import { SettingsPage } from "./SettingsPage";
 import { type SettingsKind, useWindowPage } from "./window-page-context";
@@ -46,6 +47,7 @@ export function WindowPageView() {
                     agentId={usage.state.agentId}
                     onBack={usage.closeUsage}
                     machine={<UsageMachine serverId={serverId()} />}
+                    limits={<WorkspaceUsageLimits serverId={serverId()} />}
                   />
                 </Loading>
               }
