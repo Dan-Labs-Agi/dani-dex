@@ -41,6 +41,11 @@ const { createTurnStreamHold }: { createTurnStreamHold: (activeTurnId: () => str
 const uiModule = (path: string) => import(resolve(import.meta.dirname, "../../../packages/ui/src", path));
 const { messageContentBlocks }: { messageContentBlocks: (body: string, streaming: boolean) => ContentBlock[] } =
   await uiModule("features/conversation/DataTable.tsx");
+const { messageLinks }: { messageLinks: (blocks: ContentBlock[]) => AnswerLink[] } = await uiModule(
+  "features/conversation/MarkdownMessageText.tsx",
+);
+const { linkHost, writtenAddress }: { linkHost: (url: string) => string; writtenAddress: WrittenAddress } =
+  await uiModule("features/conversation/answer-links.ts");
 const { createScrollStore }: { createScrollStore: (deps: MainChat) => { shownMessages: () => Row[] } } =
   await rendererModule("features/conversation/stores/scroll-store.ts");
 
@@ -65,6 +70,11 @@ interface ContentBlock {
   headers?: string[];
   rows?: string[][];
 }
+interface AnswerLink {
+  label: string;
+  url: string;
+}
+type WrittenAddress = (text: string, url: string) => { scheme: string; host: string; path: string } | null;
 interface MainChat {
   props: {
     messages: Row[];
@@ -129,6 +139,17 @@ Some snake_case_name and __init__ file. 中文**粗体**文字，然后继续。
 - [x] Closed task
 
 The last line is done.`;
+const LINKED_ANSWER = `Start with https://example.com/guide and then read [the **full** guide](https://example.com/guide).
+
+| Page | Note |
+| --- | --- |
+| [Notes](https://docs.example.org/notes) | [1] is not a link |
+
+\`https://code.example\` and a picture ![Cat](https://example.com/cat.png), a [file](/home/me/plan.md) and me@example.com.
+
+\`\`\`
+https://fence.example
+\`\`\``;
 const STEPS = [
   { say: FIRST_NOTE, startPhase: "commentary", phase: "commentary" },
   { tool: "cat notes.md" },
@@ -211,6 +232,41 @@ function checkEveryCut(): void {
     html = next;
   }
   assert.equal(shown, ANSWER.length, "The whole answer shows at its end.");
+}
+
+function checkLinks(): void {
+  const links = (text: string) => messageLinks(messageContentBlocks(text, false)).map(({ label, url }) => [label, url]);
+  assert.deepEqual(
+    links(LINKED_ANSWER),
+    [
+      ["the full guide", "https://example.com/guide"],
+      ["Notes", "https://docs.example.org/notes"],
+    ],
+    "The list has each web address of the text once, with its words, and no code, picture, file or [1].",
+  );
+  assert.deepEqual(
+    links(ANSWER),
+    [
+      ["the full guide", "https://example.com/guide/a_b_c?x=1"],
+      ["", "https://example.com/docs_x/y"],
+    ],
+    "An address that the agent wrote has no title.",
+  );
+  assert.deepEqual(writtenAddress("https://www.example.com/a?b=1", "https://www.example.com/a?b=1"), {
+    scheme: "https://www.",
+    host: "example.com",
+    path: "/a?b=1",
+  });
+  for (const [text, url, host] of [
+    ["https://bank.example", "https://evil.example/", "evil.example"],
+    ["https://bank.example@evil.example/", "https://bank.example@evil.example/", "evil.example"],
+    ["example.com", "https://example.co/", "example.co"],
+    ["example.com/safe", "https://example.com/other", "example.com"],
+    ["localhost", "http://localhost:3000/", "localhost:3000"],
+  ] as const) {
+    assert.equal(writtenAddress(text, url), null, `${text} stays as words, because the link opens another address.`);
+    assert.equal(linkHost(url), host, `The chip of ${text} names the site that opens.`);
+  }
 }
 
 const unused = () => Effect.die(new Error("Not used by this check."));
@@ -302,6 +358,7 @@ function mainChatRows(messages: Row[], agentId: string, activeTurnId: string | n
 }
 
 checkEveryCut();
+checkLinks();
 writeFileSync(stepsFile, JSON.stringify(STEPS));
 await installFakeAgent(executable, "codex-stream", {
   FAKE_STEPS_FILE: stepsFile,
