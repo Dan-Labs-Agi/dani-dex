@@ -697,7 +697,9 @@ function MarkdownInline(props: {
             );
           case "codespan": {
             if (!tokenIs(token, "codespan")) return token.raw;
-            const file = mentionedFileTarget(token.text, props.content.fileDirectory);
+            const file = isCommandLine(token.text)
+              ? null
+              : mentionedFileTarget(token.text, props.content.fileDirectory);
             const openShared = props.content.onOpenSharedFile;
             const openWorkspace = props.content.onOpenWorkspaceFile;
             return file && file.kind === "shared" && openShared ? (
@@ -1209,7 +1211,7 @@ function mentionedFileTarget(
   directory: FileDirectoryContext | null,
 ): (FileDirectoryContext & { asWritten?: string }) | null {
   const path = value.trim();
-  if (isCommandLine(path) || (!isFileReference(path) && !absoluteFilePath(path))) return null;
+  if (!isFileReference(path) && !absoluteFilePath(path)) return null;
   const shared = sharedFileTarget(path);
   if (shared) return { path: shared, kind: "shared" };
   if (ABSOLUTE_PATH.test(path)) {
