@@ -96,7 +96,7 @@
   margin-inline-start: calc(-1 * (var(--dani-space-3) + 1px));
 }
 
-.account-stage .account-login-local-data {
+.account-stage .account-login-legal .account-login-local-data {
   padding-inline-start: calc(var(--dani-icon-sm) + var(--dani-space-1-5));
   line-height: var(--dani-leading-sm);
   text-indent: calc(-1 * (var(--dani-icon-sm) + var(--dani-space-1-5)));
