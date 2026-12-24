@@ -286,7 +286,6 @@
 
   grid-column: -2 / -1;
   inset-inline: 1px 0;
-  container-type: inline-size;
 }
 
 .app-frame-one-sidebar[data-window-page-kind="agents"] .conversation-panel > .conversation-header {
@@ -385,7 +384,7 @@
   --sidebar-running-now-width: calc(2 * var(--dani-control-sm) + var(--dani-space-1));
 }
 
-@container (max-width: 760px) {
+@container credit-packs (max-width: 820px) {
   .app-frame-one-sidebar > .window-page .credit-split {
     grid-template-columns: minmax(0, 1fr);
   }
