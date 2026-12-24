@@ -3248,7 +3248,8 @@ fieldset.wfn-picker-group {
   font-weight: var(--dani-weight-regular);
 }
 
-.wfn-row-value > svg {
+.wfn-row-value > svg,
+.wfn-row-value > .wfn-app-logo {
   flex: none;
   width: var(--dani-icon-sm);
   height: var(--dani-icon-sm);
@@ -4296,7 +4297,8 @@ svg.wfn-shape-surface {
   height: var(--wfn-answer-glyph);
 }
 
-.wfn-settings-head .wfn-row-value > svg {
+.wfn-settings-head .wfn-row-value > svg,
+.wfn-settings-head .wfn-row-value > .wfn-app-logo {
   box-sizing: content-box;
   width: var(--dani-icon-sm);
   height: var(--dani-icon-sm);
