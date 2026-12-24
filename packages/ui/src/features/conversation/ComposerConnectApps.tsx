@@ -13,13 +13,13 @@ const LOGO_LIMIT = 3;
 const NAME_LIMIT = 8;
 
 const [logoLoaded, setLogoLoaded] = createStore<Record<string, boolean>>({});
-const loadingLogos = new Set<string>();
+const askedLogos = new Set<string>();
 
 function loadLogo(url: string): void {
-  if (logoLoaded[url] || loadingLogos.has(url)) return;
-  loadingLogos.add(url);
+  if (askedLogos.has(url)) return;
+  askedLogos.add(url);
   const settle = (loaded: boolean) => {
-    loadingLogos.delete(url);
+    if (!loaded) askedLogos.delete(url);
     setLogoLoaded((draft) => {
       draft[url] = loaded;
     });
