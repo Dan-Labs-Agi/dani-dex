@@ -12,7 +12,7 @@ import { installFakeAgent } from "../../provider-fakes/host";
 import { assertOnlyGrows, ChatWindow } from "./live-answer-window";
 
 const OUT = resolve(import.meta.dirname, "../../../.dani-build/dani-live-answer-e2e");
-const root = await mkdtemp(join(process.env.DANI_E2E_ROOT ?? tmpdir(), "dani-dex-dani-live-answer-"));
+const root = await mkdtemp(join(tmpdir(), "dani-dex-dani-live-answer-"));
 const userData = join(root, "user-data");
 const home = join(root, "home");
 const gatesDir = join(root, "gates");
@@ -167,22 +167,17 @@ try {
     assertOnlyGrows(text, window.texts.get(message.id) ?? []);
     return message;
   };
+  const isText = (message: { itemType?: string | undefined; text: string }) =>
+    ["agentMessage", "final_answer", "commentary"].includes(message.itemType ?? "agentMessage") &&
+    message.text.trim() !== "";
   const turnTexts = (turnId: string | undefined) =>
     [...window.messages.values()]
-      .filter(
-        (message) =>
-          message.turnId === turnId &&
-          (message.itemType === undefined ||
-            message.itemType === "agentMessage" ||
-            message.itemType === "final_answer" ||
-            message.itemType === "commentary") &&
-          message.text.trim(),
-      )
+      .filter((message) => message.turnId === turnId && isText(message))
       .map((message) => message.text);
   const storedTexts = (turnId: string | undefined) =>
     database
       .readConversation(agent.id, threadId)
-      .messages.filter((message) => message.turnId === turnId && message.author === "assistant" && message.text.trim())
+      .messages.filter((message) => message.turnId === turnId && message.author === "assistant" && isText(message))
       .map((message) => message.text);
   const neverTwice = (text: string) => {
     assert.equal(window.mostCopies(text), 1, `"${text}" never shows two times at the same moment.`);
@@ -273,19 +268,6 @@ try {
   assert.ok(!shownTexts().includes("[[no-"), "A part of the no-update marker never shows.");
   report.checks.marker = shownTexts().filter((text) => text.startsWith("[["));
 
-  await send("failure");
-  await atGate("failure");
-  openGate("failure");
-  const failure = await waitFor("the failure text", () =>
-    shownTexts().find((text) => text.startsWith("Dani could not answer this request.")),
-  );
-  await waitFor("the failed turn to end", idle);
-  assert.ok(
-    shownTexts().every((text) => !text.includes("custom:dani-free-auto")),
-    "The raw failure text of the provider never shows.",
-  );
-  report.checks.failure = [failure];
-
   const person = { id: "local", name: "Alex" };
   const channelId = randomUUID();
   await runCauseEffect(
@@ -343,6 +325,19 @@ try {
   );
   report.checks.channelBefore = channelBefore;
   report.checks.channelAfter = channelTexts();
+
+  await send("failure");
+  await atGate("failure");
+  openGate("failure");
+  const failure = await waitFor("the failure text", () =>
+    shownTexts().find((text) => text.startsWith("Dani could not answer this request.")),
+  );
+  await waitFor("the failed turn to end", idle);
+  assert.ok(
+    shownTexts().every((text) => !text.includes("custom:dani-free-auto")),
+    "The raw failure text of the provider never shows.",
+  );
+  report.checks.failure = [failure];
   report.passed = true;
 } catch (error) {
   report.error = error instanceof Error ? (error.stack ?? error.message) : String(error);
