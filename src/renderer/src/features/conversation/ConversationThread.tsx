@@ -85,7 +85,10 @@ export function ConversationThread() {
   const threadBackgroundWorkSince = (taskId: string | undefined) =>
     taskId === undefined ? undefined : props.backgroundWorkSince?.(taskId);
   const { t, errorMessage } = useText();
-  const { card: nearPaymentCard } = useNearPaymentApproval(() => props.server?.kind === "local" && !props.runtime);
+  const { card: nearPaymentCard } = useNearPaymentApproval(
+    () => props.server?.kind === "local" && !props.runtime,
+    () => props.agents,
+  );
   const [picker, setPicker] = createSignal<HTMLInputElement>();
   const failureToast = (fallback: AppTextKey) => ({
     onError: (error: unknown) => {

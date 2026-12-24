@@ -111,8 +111,6 @@ export const messages = {
     "エージェントはこのウォレットから支払えなくなり、Dani Dex はこのウォレットの情報を消去します。資金は NEAR Intents 上のウォレットに残ります。",
   "vault.near.payment": "{amount} {symbol}",
   "vault.near.overLimit": "1 日の上限を超えています",
-  "vault.near.approve": "承認",
-  "vault.near.reject": "拒否",
   "vault.near.paying": "{amount} を支払い中",
   "vault.near.paid": "{amount} を支払い済み",
   "vault.near.notPaid": "未払い: {amount}",

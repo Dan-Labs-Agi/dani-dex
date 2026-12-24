@@ -112,8 +112,6 @@ export const messages = {
     "Ajanlar artık bu cüzdandan ödeme yapamaz ve Dani Dex onu unutur. Fonlar NEAR Intents'teki cüzdanda kalır.",
   "vault.near.payment": "{amount} {symbol}",
   "vault.near.overLimit": "Günlük limitin üzerinde",
-  "vault.near.approve": "Onayla",
-  "vault.near.reject": "Reddet",
   "vault.near.paying": "{amount} ödeniyor",
   "vault.near.paid": "{amount} ödendi",
   "vault.near.notPaid": "Ödenmedi: {amount}",

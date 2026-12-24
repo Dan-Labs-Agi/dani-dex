@@ -292,8 +292,6 @@ export const messages = {
     "لن يتمكن الوكلاء من الدفع من هذه المحفظة بعد الآن، وسينساها Dani Dex. تبقى الأموال في المحفظة على NEAR Intents.",
   "vault.near.payment": "{amount} {symbol}",
   "vault.near.overLimit": "تجاوز الحد اليومي",
-  "vault.near.approve": "موافقة",
-  "vault.near.reject": "رفض",
   "vault.near.paying": "جارٍ دفع {amount}",
   "vault.near.paid": "تم دفع {amount}",
   "vault.near.notPaid": "لم يُدفع: {amount}",

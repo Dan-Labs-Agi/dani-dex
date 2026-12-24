@@ -38,7 +38,7 @@ export function TasksPanel(props: TasksPanelProps) {
   const { approvals, pendingPrompts, respondToApprovalRequest } = useTurns();
   const threads = useAgentTasks();
   const mediaApproval = useDesktopMediaApproval();
-  const { card: nearPaymentCard } = useNearPaymentApproval(() => props.serverId === LOCAL_SERVER_ID);
+  const { card: nearPaymentCard } = useNearPaymentApproval(() => props.serverId === LOCAL_SERVER_ID, agentList);
   const tabs = useAgentThreads();
   const { selectAgent } = useNavigation();
   const platform = usePlatform();

@@ -120,8 +120,6 @@ export const messages = {
     "Agenten können nicht mehr aus dieser Wallet zahlen, und Dani Dex vergisst sie. Das Guthaben bleibt in der Wallet auf NEAR Intents.",
   "vault.near.payment": "{amount} {symbol}",
   "vault.near.overLimit": "Über dem Tageslimit",
-  "vault.near.approve": "Genehmigen",
-  "vault.near.reject": "Ablehnen",
   "vault.near.paying": "Zahle {amount}",
   "vault.near.paid": "{amount} gezahlt",
   "vault.near.notPaid": "Nicht gezahlt: {amount}",

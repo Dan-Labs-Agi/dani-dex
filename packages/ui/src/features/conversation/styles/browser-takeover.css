@@ -171,20 +171,65 @@
   animation: approval-card-in var(--dani-duration-slow) var(--dani-ease-out) both;
 }
 
-.conversation-scroll > .conversation-live:has(> .approval-card) {
+.conversation-scroll > .conversation-live:has(> :is(.approval-card, .near-chat-card)),
+.agent-thread-scroll .virtual-chat-row:has(> :is(.approval-card, .near-chat-card)) {
   position: sticky;
   bottom: 0;
   z-index: 5;
   background: var(--dani-bg-canvas);
 }
 
-.conversation-live > .approval-card > .ui-block-content > .ui-block-body {
-  max-height: 40vh;
+:is(.approval-card, .near-chat-card)[data-status="pending"] > .ui-block-content {
+  border-color: color-mix(in srgb, var(--dani-warning) 55%, var(--dani-border));
+}
+
+.approval-card > .ui-block-content > .ui-block-body {
+  max-height: var(--approval-body-height, 40vh);
   overflow-y: auto;
 }
 
-.conversation-live > .approval-card > .ui-block-content > .ui-block-body > * {
+.approval-card > .ui-block-content > .ui-block-body > * {
   flex-shrink: 0;
+}
+
+.approval-agent {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: var(--dani-space-2);
+}
+
+.approval-agent-avatar {
+  width: var(--dani-control-xs);
+  height: var(--dani-control-xs);
+  flex: none;
+}
+
+.approval-agent > strong {
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--dani-text-md);
+  font-weight: var(--dani-weight-medium);
+  line-height: var(--dani-leading-md);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.approval-position {
+  flex: none;
+  color: var(--dani-text-dim);
+  font-size: var(--dani-text-sm);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--dani-leading-sm);
+  white-space: nowrap;
+}
+
+.approval-full-access {
+  flex: 1 1 100%;
+  margin: 0;
+  color: var(--dani-text-muted);
+  font-size: var(--dani-text-sm);
+  line-height: var(--dani-leading-md);
 }
 
 .approval-button {

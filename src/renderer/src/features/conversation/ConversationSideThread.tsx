@@ -72,7 +72,10 @@ export function ConversationSideThread(props: { threadId: string; resizer: JSX.E
   const threadBackgroundWorkSince = (taskId: string | undefined) =>
     taskId === undefined ? undefined : view.backgroundWorkSince?.(taskId);
   const { t, errorMessage } = useText();
-  const { card: nearPaymentCard } = useNearPaymentApproval(() => view.server?.kind === "local" && !view.runtime);
+  const { card: nearPaymentCard } = useNearPaymentApproval(
+    () => view.server?.kind === "local" && !view.runtime,
+    () => view.agents,
+  );
   const failureToast = (fallback: AppTextKey) => ({
     onError: (error: unknown) => {
       actionToast.error(errorMessage(error, t(fallback)), {

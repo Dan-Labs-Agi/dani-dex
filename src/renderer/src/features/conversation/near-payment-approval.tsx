@@ -1,11 +1,12 @@
 import type { AgentApproval } from "@dani-dex/contracts/ipc";
+import type { AgentProfile } from "@dani-dex/ui/data";
 import { createEffect } from "solid-js";
 import { createNearWalletStore } from "../vault/stores/near-wallet-store";
 import { NearPaymentCard } from "./conversation-cards";
 
 type ApprovalAnswer = () => Promise<boolean>;
 
-export function useNearPaymentApproval(local: () => boolean) {
+export function useNearPaymentApproval(local: () => boolean, agents: () => readonly AgentProfile[]) {
   const wallet = createNearWalletStore();
   createEffect(local, (enabled) => {
     if (!enabled) return;
@@ -24,6 +25,7 @@ export function useNearPaymentApproval(local: () => boolean) {
     return (
       <NearPaymentCard
         payment={pending}
+        agent={agents().find((agent) => agent.id === approval.agentId)}
         status={wallet.state.status}
         actions={wallet.actions}
         onApprove={onApprove}

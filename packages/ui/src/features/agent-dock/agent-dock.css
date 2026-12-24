@@ -549,6 +549,10 @@
   margin: 0;
 }
 
+.agent-dock-card .approval-card {
+  --approval-body-height: 140px;
+}
+
 .agent-dock-card .ui-block-card.ui-bubble > .ui-block-content > .ui-block-card-footer > .ui-block-actions {
   flex: 1 1 100%;
 }

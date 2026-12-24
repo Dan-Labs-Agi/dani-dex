@@ -1,22 +1,13 @@
 import type { UiBlockStatus } from "@dani-dex/contracts/ui-blocks";
-import {
-  Badge,
-  Bubble,
-  BubbleContent,
-  Button,
-  Check,
-  CircleCheck,
-  Clock3,
-  LoaderCircle,
-  Spinner,
-  X,
-} from "@dani-dex/ui";
+import { Badge, Bubble, BubbleContent, Button, Check, CircleCheck, Clock3, X } from "@dani-dex/ui";
 import type { JSX } from "@solidjs/web";
 import { children, createUniqueId, Match, Show, Switch, untrack } from "solid-js";
+import { ActivityIcon } from "../../../activity-icon";
 import { useText } from "../../../text";
 import { cx } from "../../../utils";
 
 export interface UiBlockCardProps {
+  who?: JSX.Element | undefined;
   title?: JSX.Element | undefined;
   subtitle?: JSX.Element | undefined;
   status: UiBlockStatus;
@@ -70,6 +61,16 @@ function UiBlockOutcome(props: { status: UiBlockStatus; outcome?: string | undef
   );
 }
 
+function UiBlockWaiting(props: { label: string | undefined }) {
+  const { t } = useText();
+  return (
+    <Badge variant="warning-light" class="ui-block-status conversation-interaction-status" role="status">
+      <ActivityIcon kind="wait" />
+      {props.label ?? t("uiBlock.status.waiting")}
+    </Badge>
+  );
+}
+
 function filled(nodes: unknown[]): boolean {
   return nodes.some((node) => node !== undefined && node !== null && node !== false && node !== "");
 }
@@ -77,11 +78,13 @@ function filled(nodes: unknown[]): boolean {
 export function UiBlockCard(props: UiBlockCardProps) {
   const { t } = useText();
   const titleId = createUniqueId();
+  const who = children(() => props.who);
   const title = children(() => props.title);
   const subtitle = children(() => props.subtitle);
   const icon = children(() => props.icon);
   const outcomeIcon = children(() => props.outcomeIcon);
   const actions = children(() => props.actions);
+  const hasWho = () => filled(who.toArray());
   const hasTitle = () => filled(title.toArray());
   const pending = () => props.status === "pending";
   const waiting = () => props.waiting === true && pending() && props.busy !== true;
@@ -104,7 +107,23 @@ export function UiBlockCard(props: UiBlockCardProps) {
         aria-labelledby={hasTitle() ? titleId : undefined}
         aria-busy={props.busy ? "true" : undefined}
       >
-        <Show when={hasTitle() || filled(subtitle.toArray()) || filled(icon.toArray()) || waiting() || headerOutcome()}>
+        <Show when={hasWho()}>
+          <div class="ui-block-who">
+            {who()}
+            <Show when={waiting()}>
+              <UiBlockWaiting label={props.waitingLabel} />
+            </Show>
+          </div>
+        </Show>
+        <Show
+          when={
+            hasTitle() ||
+            filled(subtitle.toArray()) ||
+            filled(icon.toArray()) ||
+            (waiting() && !hasWho()) ||
+            headerOutcome()
+          }
+        >
           <header class="ui-block-header">
             {icon()}
             <div class="ui-block-heading">
@@ -117,11 +136,8 @@ export function UiBlockCard(props: UiBlockCardProps) {
                 <p class="ui-block-subtitle">{subtitle()}</p>
               </Show>
             </div>
-            <Show when={waiting()}>
-              <Badge variant="warning-light" class="ui-block-status conversation-interaction-status" role="status">
-                <LoaderCircle class="conversation-interaction-spinner" data-icon="inline-start" aria-hidden="true" />
-                {props.waitingLabel ?? t("uiBlock.status.waiting")}
-              </Badge>
+            <Show when={waiting() && !hasWho()}>
+              <UiBlockWaiting label={props.waitingLabel} />
             </Show>
             <Show when={headerOutcome()}>
               <Badge
@@ -154,7 +170,6 @@ export function UiBlockCard(props: UiBlockCardProps) {
             {props.footerStart}
             <Show when={props.busy}>
               <span class="ui-block-sending" role="status">
-                <Spinner size="sm" />
                 {t("common.sending")}
               </span>
             </Show>

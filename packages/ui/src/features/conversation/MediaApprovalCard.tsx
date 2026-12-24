@@ -491,6 +491,7 @@ interface CardState {
 
 export function MediaApprovalCard(props: {
   offer: MediaApprovalOffer;
+  who?: JSX.Element | undefined;
   agentName?: string | undefined;
   submitting: boolean;
   onDeny: () => void;
@@ -566,6 +567,7 @@ export function MediaApprovalCard(props: {
     <UiBlockCard
       class="approval-card media-approval-card"
       status="pending"
+      who={props.who}
       title={title()}
       subtitle={props.offer.prompt}
       busy={props.submitting}

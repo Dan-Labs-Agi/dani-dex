@@ -994,7 +994,7 @@ export function AgentThreadView(props: AgentThreadViewProps) {
                 {props.approvalCard?.(approval) ?? (
                   <ApprovalCard
                     approval={approval}
-                    agentName={props.agent.name}
+                    agent={props.agent}
                     onApprove={() => props.onRespondApproval("accept")}
                     onReject={() => props.onRespondApproval("decline")}
                     media={props.media}

@@ -252,8 +252,6 @@ export const messages = {
     "Agents kunnen niet meer uit deze wallet betalen, en Dani Dex vergeet hem. Het geld blijft in de wallet op NEAR Intents.",
   "vault.near.payment": "{amount} {symbol}",
   "vault.near.overLimit": "Boven de daglimiet",
-  "vault.near.approve": "Goedkeuren",
-  "vault.near.reject": "Afwijzen",
   "vault.near.paying": "{amount} betalen",
   "vault.near.paid": "{amount} betaald",
   "vault.near.notPaid": "Niet betaald: {amount}",

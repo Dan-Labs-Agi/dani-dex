@@ -221,6 +221,7 @@ export function AgentDockChat(props: {
         : props.agents.find((candidate) => candidate.id === senderId);
     return chatBubbleColor(null, { kind: "agent", agent });
   };
+  const approvalAgent = (agentId: string) => props.agents.find((agent) => agent.id === agentId);
   const approval = () => (props.answers ? (props.chat.approval ?? undefined) : undefined);
   const approvalKey = () => {
     const current = approval();
@@ -611,6 +612,7 @@ export function AgentDockChat(props: {
                     <div class="agent-dock-card">
                       <ApprovalCard
                         approval={current().approval}
+                        agent={approvalAgent(current().approval.agentId)}
                         onApprove={() => respond(current().approval, "accept")}
                         onReject={() => respond(current().approval, "decline")}
                         media={props.answers?.media}

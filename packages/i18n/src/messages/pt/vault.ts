@@ -111,8 +111,6 @@ export const messages = {
     "Os agentes não poderão mais pagar por esta carteira, e o Dani Dex vai esquecê-la. Os fundos continuam na carteira no NEAR Intents.",
   "vault.near.payment": "{amount} {symbol}",
   "vault.near.overLimit": "Acima do limite diário",
-  "vault.near.approve": "Aprovar",
-  "vault.near.reject": "Rejeitar",
   "vault.near.paying": "Pagando {amount}",
   "vault.near.paid": "Pago {amount}",
   "vault.near.notPaid": "Não pago: {amount}",

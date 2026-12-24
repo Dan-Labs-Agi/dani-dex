@@ -112,8 +112,6 @@ export const messages = {
     "Gli agenti non potranno più pagare da questo wallet e Dani Dex lo dimenticherà. I fondi restano nel wallet su NEAR Intents.",
   "vault.near.payment": "{amount} {symbol}",
   "vault.near.overLimit": "Oltre il limite giornaliero",
-  "vault.near.approve": "Approva",
-  "vault.near.reject": "Rifiuta",
   "vault.near.paying": "Pagamento di {amount}",
   "vault.near.paid": "Pagato {amount}",
   "vault.near.notPaid": "Non pagato: {amount}",

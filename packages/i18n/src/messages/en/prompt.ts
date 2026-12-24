@@ -24,6 +24,11 @@ export const messages = defineMessages("prompt", {
   "prompt.approval.allow": "Allow",
   "prompt.approval.alwaysAllow": "Always allow",
   "prompt.approval.deny": "Deny",
+  "prompt.approval.position": "{position} of {count}",
+  "prompt.approval.fullAccess":
+    "Always allow gives {name} full access: commands, tools and file changes run without asking you.",
+  "prompt.approval.fullAccessUnnamed":
+    "Always allow gives this agent full access: commands, tools and file changes run without asking you.",
   "prompt.approval.cut":
     "This card shows only the start of the request, so it offers only Deny. If Allow does not show soon, update Dani Dex on the server.",
   "prompt.approval.report.bugHeadline": "Found a bug? Let's get it fixed.",
