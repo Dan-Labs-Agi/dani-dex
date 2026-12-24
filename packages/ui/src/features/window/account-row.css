@@ -74,7 +74,6 @@
 
 .account-row-name {
   min-width: 0;
-  flex: 1;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -84,6 +83,7 @@
   width: var(--dani-icon-sm);
   height: var(--dani-icon-sm);
   flex: none;
+  margin-inline-start: auto;
   color: var(--dani-text-grouped-secondary);
   stroke-width: var(--dani-icon-stroke);
 }
@@ -148,6 +148,7 @@
 
 .account-menu-head {
   display: grid;
+  justify-items: start;
   gap: var(--dani-space-0-5);
   padding: var(--dani-space-1-5) var(--ui-menu-inset);
   font-size: var(--dani-text-sm);
@@ -156,7 +157,7 @@
 
 .account-menu-name,
 .account-menu-address {
-  min-width: 0;
+  max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
