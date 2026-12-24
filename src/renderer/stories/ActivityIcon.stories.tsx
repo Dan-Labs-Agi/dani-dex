@@ -73,7 +73,7 @@ export const PlaysOnce: Story = {
     });
     return (
       <Show when={round()} keyed>
-        <IconRow state="once" />
+        <IconRow kinds={LOOPS} state="once" />
       </Show>
     );
   },
@@ -83,7 +83,7 @@ export const ReducedMotion: Story = {
   args: { kind: "think" },
   render: () => (
     <AmbientMotion when={false}>
-      <IconRow state="run" />
+      <IconRow kinds={KINDS} state="run" />
     </AmbientMotion>
   ),
 };
@@ -108,14 +108,14 @@ export const ComesToRest: Story = {
       const timer = window.setInterval(() => setResting((value) => !value), 1_700);
       return () => window.clearInterval(timer);
     });
-    return <IconRow state={resting() ? "rest" : "run"} />;
+    return <IconRow kinds={LOOPS} state={resting() ? "rest" : "run"} />;
   },
 };
 
-function IconRow(props: { state: "run" | "once" | "rest" }) {
+function IconRow(props: { kinds: readonly ActivityIconKind[]; state: "run" | "once" | "rest" }) {
   return (
     <div style={{ display: "flex", gap: "var(--dani-space-4)" }}>
-      <For each={LOOPS}>{(kind) => <ActivityIcon kind={kind} size={20} state={props.state} />}</For>
+      <For each={props.kinds}>{(kind) => <ActivityIcon kind={kind} size={20} state={props.state} />}</For>
     </div>
   );
 }
