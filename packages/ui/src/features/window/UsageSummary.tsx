@@ -11,6 +11,7 @@ import {
   limitState,
   mediaCreditsRemaining,
   mostUsedMediaCredits,
+  mostUsedRingWindow,
   mostUsedWindow,
   reportingRows,
   usageResetInText,
@@ -288,7 +289,7 @@ export function UsageSummary(props: UsageSummaryProps) {
   const rows = createMemo(() => reportingRows(props.usageRows));
   const top = createMemo(() => {
     const limits = rows().flatMap((row): TopLimit[] => {
-      const window = mostUsedWindow(row);
+      const window = mostUsedRingWindow(row);
       if (!window) return [];
       const name = t("account.usage.window.group", { group: row.name, window: window.label });
       return [{ name, remainingPercent: window.remainingPercent, resetsAtLabel: window.resetsAtLabel }];

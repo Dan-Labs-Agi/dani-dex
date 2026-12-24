@@ -21,12 +21,19 @@ export function reportingRows(usageRows: readonly AccountUsageProviderRow[]): Ac
   return rows.filter((row) => !owner(row)).flatMap((row) => [row, ...rows.filter((other) => owner(other) === row)]);
 }
 
-export function mostUsedWindow(row: AccountUsageProviderRow): AccountUsageWindowRow | undefined {
-  const windows = row.ringWindows.length > 0 ? row.ringWindows : row.windows;
+function leastRemainingWindow(windows: readonly AccountUsageWindowRow[]): AccountUsageWindowRow | undefined {
   return windows.reduce<AccountUsageWindowRow | undefined>(
     (most, window) => (most && most.remainingPercent <= window.remainingPercent ? most : window),
     undefined,
   );
+}
+
+export function mostUsedWindow(row: AccountUsageProviderRow): AccountUsageWindowRow | undefined {
+  return leastRemainingWindow([...row.windows, ...row.ringWindows]);
+}
+
+export function mostUsedRingWindow(row: AccountUsageProviderRow): AccountUsageWindowRow | undefined {
+  return leastRemainingWindow(row.ringWindows.length > 0 ? row.ringWindows : row.windows);
 }
 
 export function mediaCreditsRemaining(row: MediaCreditsRailRow): number | null {
