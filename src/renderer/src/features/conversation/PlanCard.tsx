@@ -2,11 +2,10 @@ import type { AgentMessage, AgentMessagePlan } from "@dani-dex/ui/data";
 import { createElapsed } from "@dani-dex/ui/features/conversation/AgentActivity";
 import { TaskList } from "@dani-dex/ui/features/conversation/TaskList";
 import { useWorkWords } from "@dani-dex/ui/features/conversation/WorkLine";
-import { useText } from "@dani-dex/ui/text";
 import { createMemo, createSignal, untrack } from "solid-js";
-import { planItems, planTitle, replacedPlanIds } from "../../app-message-projection";
+import { planContinueMessage, planItems, planTitle, replacedPlanIds } from "../../app-message-projection";
 import { useConversationViewScope } from "./conversation-scope";
-import { createPlanWatch, planStepKeys, planStepMs } from "./plan-times";
+import { createPlanWatch, planRun, planStepKeys, planStepMs } from "./plan-times";
 import { useTurnWork } from "./TurnLine";
 import type { createTurnSteps } from "./turn-steps";
 
@@ -26,7 +25,6 @@ export function PlanCard(own: {
 }) {
   const { activityClock, agentReady, agentStarting, channel, props, providerUpdateRequired, sendCardMessage } =
     useConversationViewScope();
-  const { t } = useText();
   const workWords = useWorkWords();
   const turnId = untrack(() => own.message.turnId ?? "");
   const line = useTurnWork({ turnId, turnSteps: untrack(() => own.turnSteps) });
@@ -34,13 +32,15 @@ export function PlanCard(own: {
   const running = () => own.message.streaming === true;
   const channelClock = createElapsed(() => (channel && running() ? 0 : undefined));
   const now = () => (channel ? channelClock() : activityClock());
-  const stopped = createMemo(
-    () =>
-      own.plan.stopped &&
-      !own.facts.replaced.has(own.message.id) &&
-      props.turnStepLines?.[turnId]?.end !== "ended" &&
-      own.plan.steps.some((step) => step.status !== "completed"),
+  const run = createMemo(() =>
+    planRun(own.plan, {
+      streaming: running(),
+      waiting: line.work().state === "waiting",
+      replaced: own.facts.replaced.has(own.message.id),
+      end: props.turnStepLines?.[turnId]?.end,
+    }),
   );
+  const stopped = () => run() === "stopped";
   const words = () => workWords({ work: line.work(), detail: line.notice(), waitingFor: line.waitingFor() });
   const items = createMemo(() => {
     const times = own.facts.times.get(own.message.id);
@@ -54,14 +54,10 @@ export function PlanCard(own: {
       };
     });
   });
-  const run = () => {
-    if (running()) return line.work().state === "waiting" ? "waiting" : "running";
-    return stopped() ? "stopped" : "ended";
-  };
   const canSend = () => (agentReady() || agentStarting()) && !providerUpdateRequired();
   const continueFrom = (step: number) => {
-    const text = own.plan.steps[step - 1]?.text;
-    if (text && !sent()) setSent(sendCardMessage(t("chat.plan.continueMessage", { step, text })));
+    const message = planContinueMessage(own.plan, step);
+    if (message && !sent()) setSent(sendCardMessage(message));
   };
   return (
     <TaskList

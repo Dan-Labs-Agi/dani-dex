@@ -1,6 +1,7 @@
-import type { AgentMessage } from "@dani-dex/ui/data";
+import type { AgentMessage, AgentMessagePlan } from "@dani-dex/ui/data";
+import type { TurnEnd } from "./turn-step-lines";
 
-type PlanStep = NonNullable<AgentMessage["plan"]>["steps"][number];
+type PlanStep = AgentMessagePlan["steps"][number];
 
 interface PlanStepTime {
   status: PlanStep["status"];
@@ -8,7 +9,7 @@ interface PlanStepTime {
   endedAt?: number | undefined;
 }
 
-export type PlanTimes = ReadonlyMap<string, PlanStepTime>;
+type PlanTimes = ReadonlyMap<string, PlanStepTime>;
 
 const SETTLE_MS = 5_000;
 const records = new Map<string, PlanTimes>();
@@ -22,7 +23,7 @@ export function planStepKeys(steps: readonly Pick<PlanStep, "text">[]): string[]
   });
 }
 
-export function notePlanSteps(
+function notePlanSteps(
   previous: PlanTimes | undefined,
   steps: readonly Pick<PlanStep, "text" | "status">[],
   { at, sees }: { at: number; sees: boolean },
@@ -62,6 +63,15 @@ export function createPlanWatch() {
     watched = next;
     return times;
   };
+}
+
+export function planRun(
+  plan: AgentMessagePlan,
+  turn: { streaming: boolean; waiting: boolean; replaced: boolean; end: TurnEnd | undefined },
+): "running" | "waiting" | "stopped" | "ended" {
+  if (turn.streaming) return turn.waiting ? "waiting" : "running";
+  const open = plan.steps.some(({ status }) => status !== "completed");
+  return plan.stopped && !turn.replaced && turn.end !== "ended" && open ? "stopped" : "ended";
 }
 
 export function planStepMs(time: PlanStepTime | undefined, now: number): number | undefined {

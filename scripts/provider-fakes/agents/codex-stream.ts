@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { createInterface } from "node:readline";
 
 if (process.argv.includes("--version")) {
@@ -12,7 +12,7 @@ interface Step {
   phase?: string;
   tool?: string;
   plan?: string | { step: string; status: string }[];
-  ms?: number;
+  gate?: string;
   status?: "interrupted" | "failed";
   steer?: "read" | "unread";
 }
@@ -30,6 +30,7 @@ interface CodexRequest {
 
 const PIECE_MS = 12;
 const TOOL_MS = 200;
+const GATE_MS = 10;
 const config = {
   config: { mcp_servers: {} },
   layers: [
@@ -73,7 +74,7 @@ async function runTurn(threadId: string | undefined, turnId: string): Promise<vo
       const plan = typeof step.plan === "string" ? [{ step: step.plan, status: "completed" }] : step.plan;
       notify("turn/plan/updated", { plan });
     }
-    if (step.ms) await pause(step.ms);
+    while (step.gate && !existsSync(step.gate)) await pause(GATE_MS);
     if (step.tool) {
       const item = { type: "commandExecution", id: `command-${id}`, command: step.tool, cwd: "/tmp" };
       notify("item/started", { item: { ...item, status: "inProgress" } });

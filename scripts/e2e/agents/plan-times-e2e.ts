@@ -8,6 +8,7 @@ import {
   type AgentEvent,
   type ConversationMessage,
   type ConversationPlanStep,
+  type ConversationTurnTrace,
   defaultProviderModel,
 } from "@dani-dex/contracts/ipc";
 import { Effect } from "effect";
@@ -38,6 +39,7 @@ interface Row {
   createdAt?: string;
   streaming?: boolean;
   plan?: Plan;
+  trace?: ConversationTurnTrace;
 }
 interface StepTime {
   status: string;
@@ -45,15 +47,15 @@ interface StepTime {
   endedAt?: number;
 }
 type Times = ReadonlyMap<string, StepTime>;
-type Lines = Readonly<Record<string, { startedAt?: number; end?: string }>>;
+type TurnEnd = "done" | "failed" | "stopped" | "ended";
+type Lines = Readonly<Record<string, { startedAt?: number; end?: TurnEnd }>>;
 type TurnEvent = Extract<AgentEvent, { type: "turn-started" | "turn-progress" | "turn-completed" }>;
 interface PlanTimesModule {
   createPlanWatch: () => (messages: readonly Row[], at: number) => ReadonlyMap<string, Times>;
-  notePlanSteps: (
-    previous: Times | undefined,
-    steps: readonly { text: string; status: string }[],
-    moment: { at: number; sees: boolean },
-  ) => Times;
+  planRun: (
+    plan: Plan,
+    turn: { streaming: boolean; waiting: boolean; replaced: boolean; end: TurnEnd | undefined },
+  ) => string;
   planStepKeys: (steps: readonly { text: string }[]) => string[];
   planStepMs: (time: StepTime | undefined, now: number) => number | undefined;
 }
@@ -61,19 +63,20 @@ interface PlanTimesModule {
 Object.assign(globalThis, { window: { document: {}, navigator: { userAgent: "" } } });
 const rendererModule = (path: string) => import(resolve(import.meta.dirname, "../../../src/renderer/src", path));
 const {
+  planContinueMessage,
   planItems,
   planTitle,
   replacedPlanIds,
   toAgentMessages,
 }: {
+  planContinueMessage: (plan: Plan, step: number) => string | undefined;
   planItems: (plan: Plan, streaming: boolean, stopped: boolean) => { label: string; state: string; stopped: boolean }[];
   planTitle: (plan: Plan, stopped: boolean) => string;
   replacedPlanIds: (messages: readonly Row[]) => ReadonlySet<string>;
   toAgentMessages: (messages: readonly ConversationMessage[], agentId: string) => Row[];
 } = await rendererModule("app-message-projection.ts");
-const { noteTurnEvent }: { noteTurnEvent: (lines: Lines, event: TurnEvent) => Lines } = await rendererModule(
-  "features/conversation/turn-step-lines.ts",
-);
+const { noteTurnEvent }: { noteTurnEvent: (lines: Lines, event: TurnEvent, at: number) => Lines } =
+  await rendererModule("features/conversation/turn-step-lines.ts");
 const {
   createTurnSteps,
 }: {
@@ -95,9 +98,9 @@ const { MailboxStore } = await import("../../../src/backend/stores/mailbox-store
 const { DaniDexDatabase } = await import("../../../src/backend/dani-dex-database");
 
 const STEPS = ["Read the notes", "Compare the two lists", "Write the new list", "Check the names", "Tell the person"];
-const FIRST_MS = 1_300;
-const SECOND_MS = 2_600;
-const LAST_MS = 300;
+const FIRST_MS = 4_000;
+const SECOND_MS = 7_000;
+const LAST_MS = 2_000;
 const planAt = (running: number) => ({
   plan: STEPS.map((step, index) => ({
     step,
@@ -108,11 +111,12 @@ const pause = (ms: number) => new Promise((done) => setTimeout(done, ms));
 const say = (text: string, phase = "final_answer") => ({ say: text, startPhase: phase, phase });
 
 interface CaseReport {
-  early: (number | undefined)[];
-  later: (number | undefined)[];
-  kept: (number | undefined)[];
+  whileStep2Runs: (number | undefined)[];
+  aSecondLater: (number | undefined)[];
+  afterTheStop: (number | undefined)[];
   totalMs: number;
   totalAfterReloadMs: number;
+  nextMessage: string;
 }
 const report: { cases: Record<string, CaseReport | string>; passed: boolean; error?: string } = {
   cases: {},
@@ -161,30 +165,54 @@ function planOf(messages: readonly Row[]): { row: Row; plan: Plan } {
   return { row, plan: row.plan };
 }
 
+const planCreatedAt = (messages: readonly Row[]) =>
+  Date.parse(messages.findLast(({ kind }) => kind === "plan")?.createdAt ?? "");
+
+function runOf(messages: readonly Row[], lines: Lines): string {
+  const { row, plan } = planOf(messages);
+  return planTimes.planRun(plan, {
+    streaming: row.streaming === true,
+    waiting: false,
+    replaced: replacedPlanIds(messages).has(row.id),
+    end: lines[row.turnId ?? ""]?.end,
+  });
+}
+
+const marksOf = ({ row, plan }: { row: Row; plan: Plan }, run: string) =>
+  planItems(plan, row.streaming === true, run === "stopped").map((item) =>
+    item.stopped ? "stopped here" : item.state,
+  );
+
 function openWindow(agentId: string) {
   return createRoot((dispose) => {
     const [messages, setMessages] = createSignal<readonly Row[]>([]);
     const [lines, setLines] = createSignal<Lines>({});
+    let passed = 0;
+    const now = () => planCreatedAt(messages()) + passed;
     const watch = planTimes.createPlanWatch();
-    const times = createMemo(() => watch(messages(), Date.now()));
+    const times = createMemo(() => watch(messages(), now()));
     const steps = createTurnSteps({ messages, lines, activeTurnId: () => null });
     return {
       dispose,
       messages,
       lines,
       steps,
+      pass: (ms: number) => {
+        passed += ms;
+      },
       receive: (event: AgentEvent) => {
         if (event.type === "conversation" && event.snapshot.agentId === agentId)
           setMessages(toAgentMessages(event.snapshot.messages, agentId));
         else if (event.type === "turn-started" || event.type === "turn-progress" || event.type === "turn-completed")
-          setLines((current) => noteTurnEvent(current, event));
+          setLines((current) => noteTurnEvent(current, event, passed));
         flush();
       },
-      stepMs: (now: number) => {
+      stepMs: (later = 0) => {
         const { row, plan } = planOf(messages());
         const keys = planTimes.planStepKeys(plan.steps);
-        return keys.map((key) => planTimes.planStepMs(times().get(row.id)?.get(key), now));
+        return keys.map((key) => planTimes.planStepMs(times().get(row.id)?.get(key), now() + later));
       },
+      run: () => runOf(messages(), lines()),
     };
   });
 }
@@ -196,9 +224,6 @@ async function until(done: () => boolean | Promise<boolean>, what: string): Prom
     await pause(20);
   }
 }
-
-const near = (value: number | undefined, expected: number) =>
-  value !== undefined && value >= expected - 250 && value <= expected + 1_200;
 
 async function stoppedAtStepThree(status: "interrupted" | "failed"): Promise<void> {
   writeFileSync(stepsFile, JSON.stringify([say("Ready.")]));
@@ -220,6 +245,11 @@ async function stoppedAtStepThree(status: "interrupted" | "failed"): Promise<voi
     }, "the end of the turns");
   await idle();
   const window = openWindow(agent.id);
+  const gate = (step: number) => join(root, `${status}-${step}.go`);
+  const openGate = (step: number, ms: number) => {
+    window.pass(ms);
+    writeFileSync(gate(step), "");
+  };
   agents.on("event", window.receive);
   try {
     writeFileSync(
@@ -227,11 +257,11 @@ async function stoppedAtStepThree(status: "interrupted" | "failed"): Promise<voi
       JSON.stringify([
         planAt(1),
         say("I read the notes first.", "commentary"),
-        { ms: FIRST_MS },
+        { gate: gate(2) },
         planAt(2),
-        { ms: SECOND_MS },
+        { gate: gate(3) },
         planAt(3),
-        { ms: LAST_MS, status },
+        { gate: gate(4), status },
       ]),
     );
     await runCauseEffect(agents.sendMessage({ agentId: agent.id, text: "Make the new list." }));
@@ -239,39 +269,37 @@ async function stoppedAtStepThree(status: "interrupted" | "failed"): Promise<voi
       const plan = window.messages().findLast((message) => message.kind === "plan")?.plan;
       return plan?.steps[step - 1]?.status === "inProgress";
     };
+    await until(() => runs(1), "step 1 runs");
+    openGate(2, FIRST_MS);
     await until(() => runs(2), "step 2 runs");
-    const whileItRuns = window.messages();
-    const { row, plan } = planOf(whileItRuns);
-    assert.equal(row.streaming, true);
+    const { row, plan } = planOf(window.messages());
+    assert.equal(window.run(), "running");
     assert.equal(planTitle(plan, false), "Plan · 5 steps");
+    assert.deepEqual(marksOf({ row, plan }, window.run()), ["done", "active", "pending", "pending", "pending"]);
+    const whileStep2Runs = window.stepMs();
+    const aSecondLater = window.stepMs(1_000);
+    assert.deepEqual(whileStep2Runs, [FIRST_MS, 0, undefined, undefined, undefined]);
     assert.deepEqual(
-      planItems(plan, true, false).map(({ state }) => state),
-      ["done", "active", "pending", "pending", "pending"],
+      aSecondLater,
+      [FIRST_MS, 1_000, undefined, undefined, undefined],
+      "Only the time of the running step rises.",
     );
-    const early = window.stepMs(Date.now());
-    await pause(1_100);
-    const later = window.stepMs(Date.now());
-    assert.ok(near(early[0], FIRST_MS), `Step 1 keeps its time: ${early[0]}.`);
-    assert.equal(later[0], early[0], "The time of a done step stands still.");
-    assert.ok((later[1] ?? 0) >= (early[1] ?? 0) + 1_000, "The time of the running step rises.");
-    assert.deepEqual(later.slice(2), [undefined, undefined, undefined], "A step that waits has no time.");
 
+    openGate(3, SECOND_MS);
+    await until(() => runs(3), "step 3 runs");
+    openGate(4, LAST_MS);
     await idle();
     const stopped = planOf(window.messages());
     const turnId = stopped.row.turnId ?? "";
-    assert.equal(stopped.plan.stopped, true);
-    assert.equal(replacedPlanIds(window.messages()).has(stopped.row.id), false);
+    const stoppedMarks = ["done", "done", "stopped here", "pending", "pending"];
+    assert.equal(window.run(), "stopped");
     assert.equal(planTitle(stopped.plan, true), "Plan · 5 steps · Stopped");
-    assert.deepEqual(
-      planItems(stopped.plan, false, true).map((item) => (item.stopped ? "stopped here" : item.state)),
-      ["done", "done", "stopped here", "pending", "pending"],
-    );
-    const kept = window.stepMs(Date.now());
-    assert.ok(near(kept[1], SECOND_MS), `Step 2 keeps its time: ${kept[1]}.`);
-    assert.equal(kept[0], early[0]);
+    assert.deepEqual(marksOf(stopped, window.run()), stoppedMarks);
+    const afterTheStop = window.stepMs();
+    assert.deepEqual(afterTheStop.slice(0, 2), [FIRST_MS, SECOND_MS], "Done steps keep their times.");
     const line = window.steps.work(turnId, undefined);
     assert.equal(line.state, status === "failed" ? "failed" : "stopped");
-    assert.ok(near(line.ms, FIRST_MS + SECOND_MS + LAST_MS), `The line of the turn has the total time: ${line.ms}.`);
+    assert.equal(line.ms, FIRST_MS + SECOND_MS + LAST_MS, "The line of the turn has the total time.");
 
     const stored = toAgentMessages((await runCauseEffect(agents.readConversation(agent.id))).messages, agent.id);
     const afterReload = createRoot((dispose) => {
@@ -281,15 +309,12 @@ async function stoppedAtStepThree(status: "interrupted" | "failed"): Promise<voi
       dispose();
       return { times, total };
     });
+    const trace = stored.find((message) => message.turnId === turnId && message.trace)?.trace;
+    assert.ok(trace?.endedAt, "The app keeps the start and the end of the turn.");
     assert.equal(afterReload.times, undefined, "After a reload no step has a time.");
-    assert.deepEqual(
-      planItems(planOf(stored).plan, false, true).map((item) => (item.stopped ? "stopped here" : item.state)),
-      ["done", "done", "stopped here", "pending", "pending"],
-    );
-    assert.ok(
-      near(afterReload.total.ms, FIRST_MS + SECOND_MS + LAST_MS),
-      `Total after a reload: ${afterReload.total.ms}.`,
-    );
+    assert.equal(runOf(stored, {}), "stopped");
+    assert.deepEqual(marksOf(planOf(stored), runOf(stored, {})), stoppedMarks);
+    assert.equal(afterReload.total.ms, Date.parse(trace.endedAt) - Date.parse(trace.startedAt));
 
     const watch = reloadedPlanTimes.createPlanWatch();
     const at = Date.now() + 60_000;
@@ -315,56 +340,93 @@ async function stoppedAtStepThree(status: "interrupted" | "failed"): Promise<voi
     assert.deepEqual(caughtUp.slice(2, 4), [undefined, undefined], "A change that comes with the reload is not timed.");
     assert.equal(step(5, at + 30_000)[4], 0);
 
+    const nextMessage = planContinueMessage(stopped.plan, 3);
+    assert.ok(nextMessage);
+    assert.equal(nextMessage, `Continue with step 3: ${STEPS[2]}`);
     writeFileSync(stepsFile, JSON.stringify([say("I go on with step 3.")]));
-    await runCauseEffect(agents.sendMessage({ agentId: agent.id, text: `Continue with step 3: ${STEPS[2]}` }));
+    await runCauseEffect(agents.sendMessage({ agentId: agent.id, text: nextMessage }));
     await idle();
-    assert.equal(
-      replacedPlanIds(window.messages()).has(stopped.row.id),
-      true,
-      "After the next turn the old plan does not offer to go on.",
-    );
-    report.cases[status] = { early, later, kept, totalMs: line.ms, totalAfterReloadMs: afterReload.total.ms };
+    assert.equal(window.run(), "ended", "After the next turn the old plan does not offer to go on.");
+    report.cases[status] = {
+      whileStep2Runs,
+      aSecondLater,
+      afterTheStop,
+      totalMs: line.ms,
+      totalAfterReloadMs: afterReload.total.ms,
+      nextMessage,
+    };
   } finally {
     agents.off("event", window.receive);
     window.dispose();
   }
 }
 
-function changedPlans(): void {
-  const { notePlanSteps, planStepKeys, planStepMs } = planTimes;
-  const note = (previous: Times | undefined, at: number, ...steps: [string, string][]) =>
-    notePlanSteps(
-      previous,
-      steps.map(([text, status]) => ({ text, status })),
-      { at, sees: true },
-    );
-  const ms = (times: Times, text: string, now: number, copy = 1) => planStepMs(times.get(`${copy}:${text}`), now);
-  assert.deepEqual(planStepKeys([{ text: "A" }, { text: "A" }]), ["1:A", "2:A"]);
+const planOfSteps = (steps: readonly [string, ConversationPlanStep["status"]][], stopped = false): Plan => ({
+  explanation: null,
+  steps: steps.map(([text, status], index) => ({ id: `${index}`, text, status })),
+  stopped,
+});
 
-  const first = note(undefined, 0, ["A", "inProgress"], ["B", "pending"]);
-  const moved = note(first, 4_000, ["New", "pending"], ["A", "completed"], ["B", "inProgress"]);
-  assert.equal(ms(moved, "A", 9_000), 4_000, "A step keeps its time when the agent puts a step before it.");
-  assert.equal(ms(moved, "B", 9_000), 5_000);
-  const renamed = note(moved, 9_000, ["New", "pending"], ["A", "completed"], ["B, in full", "inProgress"]);
-  assert.equal(ms(renamed, "B, in full", 12_000), undefined, "New words for the running step do not start a new time.");
-  const jumped = note(first, 4_000, ["A", "completed"], ["B", "completed"]);
-  assert.equal(ms(jumped, "B", 9_000), undefined, "A step that was never seen at work has no time.");
-  const twice = note(
-    note(undefined, 0, ["A", "inProgress"], ["A", "pending"]),
-    2_000,
-    ["A", "completed"],
-    ["A", "inProgress"],
-  );
-  assert.deepEqual(
-    [ms(twice, "A", 5_000), ms(twice, "A", 5_000, 2)],
-    [2_000, 3_000],
-    "Two equal steps have two times.",
-  );
+function changedPlans(): void {
+  const { createPlanWatch, planStepKeys, planStepMs } = planTimes;
+  assert.deepEqual(planStepKeys([{ text: "A" }, { text: "A" }]), ["1:A", "2:A"]);
+  const open = (id: string) => {
+    const watch = createPlanWatch();
+    return (at: number, ...steps: [string, ConversationPlanStep["status"]][]) => {
+      const row = { id, kind: "plan", createdAt: new Date(0).toISOString(), streaming: true, plan: planOfSteps(steps) };
+      const times = watch([row], at).get(id);
+      return (text: string, now: number, copy = 1) => planStepMs(times?.get(`${copy}:${text}`), now);
+    };
+  };
+
+  const note = open("changed");
+  note(0, ["A", "inProgress"], ["B", "pending"]);
+  const moved = note(4_000, ["New", "pending"], ["A", "completed"], ["B", "inProgress"]);
+  assert.equal(moved("A", 9_000), 4_000, "A step keeps its time when the agent puts a step before it.");
+  assert.equal(moved("B", 9_000), 5_000);
+  const renamed = note(9_000, ["New", "pending"], ["A", "completed"], ["B, in full", "inProgress"]);
+  assert.equal(renamed("B, in full", 12_000), undefined, "New words for the running step do not start a new time.");
+
+  const jump = open("jumped");
+  jump(0, ["A", "inProgress"], ["B", "pending"]);
+  const jumped = jump(4_000, ["A", "completed"], ["B", "completed"]);
+  assert.equal(jumped("B", 9_000), undefined, "A step that was never seen at work has no time.");
+
+  const repeat = open("twice");
+  repeat(0, ["A", "inProgress"], ["A", "pending"]);
+  const twice = repeat(2_000, ["A", "completed"], ["A", "inProgress"]);
+  assert.deepEqual([twice("A", 5_000), twice("A", 5_000, 2)], [2_000, 3_000], "Two equal steps have two times.");
   report.cases["changed plans"] = "passed";
+}
+
+function endsOfThePlan(): void {
+  const turn = { streaming: false, waiting: false, replaced: false, end: undefined };
+  const steps: [string, ConversationPlanStep["status"]][] = [
+    ["A", "completed"],
+    ["B", "inProgress"],
+  ];
+  const cut = planOfSteps(steps, true);
+  const { planRun } = planTimes;
+  assert.equal(planRun(cut, turn), "stopped");
+  assert.equal(
+    planRun(cut, { ...turn, end: "ended" }),
+    "ended",
+    "A turn that the app itself continues is not stopped.",
+  );
+  assert.equal(planRun(cut, { ...turn, replaced: true }), "ended");
+  assert.equal(
+    planRun(planOfSteps(steps.slice(0, 1), true), turn),
+    "ended",
+    "A plan with no open step is not stopped.",
+  );
+  assert.equal(planRun(planOfSteps(steps), turn), "ended", "A turn that ended well is not stopped.");
+  assert.equal(planRun(planOfSteps(steps), { ...turn, streaming: true, waiting: true }), "waiting");
+  report.cases["ends of the plan"] = "passed";
 }
 
 try {
   changedPlans();
+  endsOfThePlan();
   await runCauseEffect(agents.initialize());
   await stoppedAtStepThree("interrupted");
   await stoppedAtStepThree("failed");

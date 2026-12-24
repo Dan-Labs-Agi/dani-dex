@@ -190,6 +190,11 @@ export function planTitle(plan: AgentMessagePlan, stopped: boolean): string {
   return title ? t("chat.plan.titled", { count, title }) : t("chat.plan.title", { count });
 }
 
+export function planContinueMessage(plan: AgentMessagePlan, step: number): string | undefined {
+  const text = plan.steps[step - 1]?.text;
+  return text && currentText().t("chat.plan.continueMessage", { step, text });
+}
+
 export function toAgentMessages(
   messages: readonly ConversationMessage[],
   ownerAgentId?: string,
