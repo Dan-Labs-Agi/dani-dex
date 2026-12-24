@@ -13,7 +13,7 @@ import {
   isAgentApproval,
   isBrowserTakeoverRequest,
 } from "./ipc-approvals";
-import { isBoundedString, isIdentifier } from "./ipc-bounded-values";
+import { integerInRange, isBoundedString, isIdentifier } from "./ipc-bounded-values";
 import type { BrowserControlState, BrowserTab } from "./ipc-browser";
 import { type AgentChatColorEntry, isChatColors, type MemberChatColorEntry } from "./ipc-chat-colors";
 import { type AgentPromptQuestion, isAgentPromptQuestion, isConversationMessage } from "./ipc-conversation-messages";
@@ -30,12 +30,12 @@ import { isQueueSnapshot, type QueueSnapshot } from "./ipc-queue";
 import { isSidebarLayoutSnapshot, type SidebarLayoutSnapshot } from "./ipc-sidebar-layout";
 import { isSidebarPinsSnapshot, type SidebarPin } from "./ipc-sidebar-pins";
 import type { ServerNotificationLevel } from "./ipc-team-host";
-import { isBoolean, isDynamicRecord, isNumber, isString } from "./runtime-values";
+import { type DynamicRecord, isBoolean, isDynamicRecord, isNumber, isString } from "./runtime-values";
 import { isWorkflowSpotEvent, type WorkflowSpotEvent } from "./team-protocol/workflow-presence-v1";
 
 export type AgentTurnOrigin = "user" | "routine" | "agent" | "unknown";
 
-export const AGENT_STEP_ACTIVITIES = [
+const SHOWN_STEP_ACTIVITIES = [
   "searching",
   "browsing",
   "reading",
@@ -45,10 +45,36 @@ export const AGENT_STEP_ACTIVITIES = [
   "working",
   "reviewing",
 ] as const;
-export type AgentStepActivity = (typeof AGENT_STEP_ACTIVITIES)[number];
+export const AGENT_STEP_ACTIVITIES = [...SHOWN_STEP_ACTIVITIES, "computer", "media", "memory", "skill", "app"] as const;
+export type AgentStepKind = (typeof AGENT_STEP_ACTIVITIES)[number];
+export type AgentStepActivity = (typeof SHOWN_STEP_ACTIVITIES)[number];
 
 export function agentStepActivity(value: string | undefined): AgentStepActivity | null {
-  return AGENT_STEP_ACTIVITIES.find((activity) => activity === value) ?? null;
+  return SHOWN_STEP_ACTIVITIES.find((activity) => activity === value) ?? null;
+}
+
+export interface AgentStepProgress {
+  stepId?: string;
+  stepActivity?: string;
+  app?: string;
+  ended?: true;
+  failed?: true;
+  declined?: true;
+  steps?: number;
+  startedAt?: string;
+}
+
+function isAgentStepProgress(value: DynamicRecord): boolean {
+  return (
+    (value.stepId === undefined || isIdentifier(value.stepId)) &&
+    (value.stepActivity === undefined || isBoundedString(value.stepActivity, INPUT_LIMITS.identifier)) &&
+    (value.app === undefined || isBoundedString(value.app, INPUT_LIMITS.identifier)) &&
+    (value.ended === undefined || value.ended === true) &&
+    (value.failed === undefined || value.failed === true) &&
+    (value.declined === undefined || value.declined === true) &&
+    (value.steps === undefined || integerInRange(value.steps, 0, Number.MAX_SAFE_INTEGER)) &&
+    (value.startedAt === undefined || isBoundedString(value.startedAt, 160))
+  );
 }
 
 function isAgentTurnOrigin(value: unknown): value is AgentTurnOrigin {
@@ -130,7 +156,7 @@ export type AgentEvent =
       createdAt: string;
       revision: number;
     }
-  | {
+  | ({
       type: "turn-progress";
       agentId: string;
       threadId: string;
@@ -139,7 +165,7 @@ export type AgentEvent =
       running?: boolean;
       activity?: string;
       error?: string;
-    }
+    } & AgentStepProgress)
   | { type: "turn-started"; agentId: string; threadId: string; turnId: string; origin?: AgentTurnOrigin }
   | AgentTurnCompletedEvent
   | { type: "thread-turn-completed"; taskId: string; routine: boolean; turn: AgentTurnCompletedEvent }
@@ -325,7 +351,8 @@ export function isAgentEvent(value: unknown): value is AgentEvent {
         value.detail.length <= INPUT_LIMITS.promptQuestion &&
         (value.running === undefined || typeof value.running === "boolean") &&
         (value.activity === undefined || isBoundedString(value.activity, INPUT_LIMITS.identifier)) &&
-        (value.error === undefined || isBoundedString(value.error, CONVERSATION_TRACE_TEXT_LIMIT))
+        (value.error === undefined || isBoundedString(value.error, CONVERSATION_TRACE_TEXT_LIMIT)) &&
+        isAgentStepProgress(value)
       );
     case "thread-turn-completed":
       return (
