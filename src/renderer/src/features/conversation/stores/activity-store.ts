@@ -236,6 +236,12 @@ export function createActivityStore(deps: ActivityStoreDeps) {
     setLastTurnUpdateAt(Date.now());
   });
   const [clock, setClock] = createSignal(Date.now());
+  createEffect(
+    () => [chat(), deps.props.activeTurnId].join("\u0000"),
+    () => {
+      setClock(Date.now());
+    },
+  );
   createEffect(waitsForProvider, (waiting) => {
     if (!waiting) return;
     setLastTurnUpdateAt(Date.now());
