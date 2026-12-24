@@ -3,7 +3,14 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { AGENT_MODES, type AgentMode } from "@dani-dex/contracts/ipc";
 import { describe, expect, it } from "vitest";
-import { asksFirst, decideTool, gatedTool, SIGN_IN_MESSAGE, UNNAMED_CALL_MESSAGE } from "./tool-gate";
+import {
+  asksFirst,
+  BROKEN_CALL_MESSAGE,
+  decideTool,
+  gatedTool,
+  SIGN_IN_MESSAGE,
+  UNNAMED_CALL_MESSAGE,
+} from "./tool-gate";
 
 const base = realpathSync(mkdtempSync(join(tmpdir(), "tool-gate-")));
 const workspacePath = join(base, "work");
@@ -137,7 +144,7 @@ describe("tool gate", () => {
 
   it.each([
     [{}],
-    [{ calls: "broken" }],
+    [{ calls: "[{}]" }],
     [{ calls: [{ arguments: {} }] }],
     [{ calls: [{ name: "write_file", arguments: {} }, {}] }],
   ])("returns a call that names no tool to the agent: %j", (input) => {
@@ -148,6 +155,30 @@ describe("tool gate", () => {
           { threadId: "t", name: "tool_call", input, asksForEdits: true },
         ),
       ).toEqual({ decision: "deny", message: UNNAMED_CALL_MESSAGE });
+  });
+
+  it("tells the agent when the calls text is not valid JSON", () => {
+    const calls = '[{"name": "mcp__editor_dani_1__connect_apps", "arguments": {"apps": ["gmail"]}]';
+    const verdict = (mode: AgentMode, input: unknown) =>
+      gatedTool({ mode, workspacePath, roots: [workspacePath] }, { threadId: "t", name: "tool_call", input });
+    for (const mode of AGENT_MODES) {
+      expect(verdict(mode, { calls })).toEqual({ decision: "deny", message: BROKEN_CALL_MESSAGE });
+      expect(verdict(mode, { calls: `${calls.slice(0, -1)}}]` }).message).not.toBe(BROKEN_CALL_MESSAGE);
+    }
+  });
+
+  it("sends the connection tool of the engine to the connect card in every mode", () => {
+    const input = { action: "connect", connectors: ["gmail"] };
+    for (const mode of AGENT_MODES) {
+      for (const call of [
+        { name: "manage_connections", input },
+        { name: "tool_call", input: { calls: [{ name: "manage_connections", arguments: input }] } },
+      ])
+        expect(gatedTool({ mode, workspacePath, roots: [workspacePath] }, { threadId: "t", ...call })).toEqual({
+          decision: "deny",
+          message: SIGN_IN_MESSAGE,
+        });
+    }
   });
 
   it("sends sign-in links to the connect card in every mode", () => {

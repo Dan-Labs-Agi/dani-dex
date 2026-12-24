@@ -80,6 +80,9 @@ export const UNNAMED_CALL_MESSAGE =
   "This call did not run, because it does not name a tool. Send it again with the exact name of the tool and its arguments.";
 const UNNAMED_CALL = "mcp_unknown";
 
+export const BROKEN_CALL_MESSAGE =
+  'This call did not run, because the value of calls is not valid JSON. Send calls as an array, not as text, in this form: {"calls":[{"name":"the exact tool name","arguments":{}}]}';
+
 const READ_TOOLS = new Set([
   "agent",
   "askuserquestion",
@@ -127,6 +130,7 @@ const FILE_TOOLS = new Set(["edit", "multiedit", "notebookedit", "patch", "write
 const COMMAND_TOOLS = new Set(["bash", "terminal"]);
 const COMPOSIO_READS = new Set(["composio_search_tools", "composio_get_tool_schemas", "composio_wait_for_connections"]);
 const COMPOSIO_CONNECTIONS = "composio_manage_connections";
+const ENGINE_CONNECTIONS = "manage_connections";
 const CONNECTION_CARE = new Set(["list", "remove", "delete", "disconnect", "rename", "set_default"]);
 const COMPOSIO_EXECUTE = "composio_multi_execute_tool";
 
@@ -171,6 +175,7 @@ export function asksFirst(text: string): boolean {
 
 export function gatedTool(agent: ToolGateAgent, call: ToolCall): ToolVerdict {
   if (opensSignIn(call.name.toLowerCase(), call.input)) return { decision: "deny", message: SIGN_IN_MESSAGE };
+  if (callsAreBroken(call.name.toLowerCase(), call.input)) return { decision: "deny", message: BROKEN_CALL_MESSAGE };
   if (namesNoTool(call.name.toLowerCase(), call.input)) return { decision: "deny", message: UNNAMED_CALL_MESSAGE };
   const decision =
     call.asksForEdits && !agent.asksFirst && agent.mode !== "plan" && isFileTool(call.name)
@@ -290,15 +295,26 @@ function opensSignIn(tool: string, input: unknown): boolean {
   const wrapped = wrappedCalls(tool, args);
   if (wrapped) return wrapped.some((call) => opensSignIn(call.name.toLowerCase(), call.input));
   return (
-    tool.startsWith("mcp_") &&
-    tool.endsWith(COMPOSIO_CONNECTIONS) &&
-    connectionActions(args).some((action) => !CONNECTION_CARE.has(action))
+    tool === ENGINE_CONNECTIONS ||
+    (tool.startsWith("mcp_") &&
+      tool.endsWith(COMPOSIO_CONNECTIONS) &&
+      connectionActions(args).some((action) => !CONNECTION_CARE.has(action)))
   );
+}
+
+function callsAreBroken(tool: string, input: unknown): boolean {
+  if (tool !== "tool_call" || !isDynamicRecord(input) || !isString(input.calls)) return false;
+  try {
+    JSON.parse(input.calls);
+    return false;
+  } catch {
+    return true;
+  }
 }
 
 function namesNoTool(tool: string, input: unknown): boolean {
   const wrapped = wrappedCalls(tool, isDynamicRecord(input) ? input : {});
-  return wrapped !== null && wrapped.some((call) => call.name === UNNAMED_CALL);
+  return wrapped?.some((call) => call.name === UNNAMED_CALL) ?? false;
 }
 
 function namesRead(name: string, skip: number): boolean {

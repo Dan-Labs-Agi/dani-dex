@@ -1432,6 +1432,7 @@ export function createConversationViewScope(props: ConversationProps) {
   let scrollElement: HTMLDivElement | undefined;
   let virtualRoot: HTMLDivElement | undefined;
   let agentActivitySlot: HTMLDivElement | undefined;
+  let liveBlock: HTMLDivElement | undefined;
   let requiredInteractionElement: HTMLElement | undefined;
   let scrollResizeObserver: ResizeObserver | undefined;
   let unreadMessagesDivider: HTMLDivElement | undefined;
@@ -1833,6 +1834,7 @@ export function createConversationViewScope(props: ConversationProps) {
     if (scrollElement) scrollResizeObserver.observe(scrollElement);
     if (virtualRoot) scrollResizeObserver.observe(virtualRoot);
     if (agentActivitySlot) scrollResizeObserver.observe(agentActivitySlot);
+    if (liveBlock) scrollResizeObserver.observe(liveBlock);
     if (requiredInteractionElement) scrollResizeObserver.observe(requiredInteractionElement);
     requestAnimationFrame(() => {
       if (!scrollElement) return;
@@ -2670,6 +2672,10 @@ export function createConversationViewScope(props: ConversationProps) {
     agentActivitySlot = element;
     scrollResizeObserver?.observe(element);
   };
+  const setLiveBlockElement = (element: HTMLDivElement) => {
+    liveBlock = element;
+    scrollResizeObserver?.observe(element);
+  };
   const setRequiredInteractionElement = (element: HTMLElement | undefined) => {
     if (requiredInteractionElement) scrollResizeObserver?.unobserve(requiredInteractionElement);
     requiredInteractionElement = element;
@@ -3004,6 +3010,7 @@ export function createConversationViewScope(props: ConversationProps) {
     setExpandedEmojiMessageId,
     setOpenReactionMessageId,
     setRequiredInteractionElement,
+    setLiveBlockElement,
     registerPromptComposerAnswer,
     keepUnsentPromptAnswer,
     handleRoutineSettingsRequest,

@@ -52,6 +52,8 @@
 - Autopilot finds Dani immediately after the first setup.
 - The chat shows rows that have a | between the cells as a table, also when the agent did not write a full Markdown table.
 - The Allow and Deny buttons of an approval stay in view when the chat is long or you read older messages.
-- An approval no longer shows the text `mcp_unknown {}`. A call that names no tool goes back to the agent.
+- An approval no longer shows the text `mcp_unknown {}`. A call that names no tool, or that has text that is not valid JSON, goes back to the agent with the reason.
+- In an older chat, an agent that tries the connection tool of the engine is sent to the connect card.
+- The chat moves down to an approval when it appears.
 - A crew channel no longer asks who must answer when your message starts with the names, as in "Sales and Growth:".
-- A picture that does not load no longer stops Dani from starting.
+- Dani starts its agents without a wait for each picture in the window.

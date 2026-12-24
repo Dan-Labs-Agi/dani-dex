@@ -706,7 +706,7 @@ export function agentIpcHandlers({
       channelCommand: scopedHandler(parseChannelCommand, {
         local: async (input) => {
           if (input.type === "read") closeChatNotifications(LOCAL_SERVER_ID, { channelId: input.channelId });
-          else await agentsStarted();
+          if (input.type === "send") await agentsStarted();
           return runCauseEffect(service.channels.command(input, host.channelActor()));
         },
         remote: async (input, serverId) => {

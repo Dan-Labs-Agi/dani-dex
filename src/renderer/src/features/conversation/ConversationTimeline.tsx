@@ -227,6 +227,7 @@ export function ConversationTimeline() {
     setExpandedEmojiMessageId,
     setOpenReactionMessageId,
     setRequiredInteractionElement,
+    setLiveBlockElement,
     registerPromptComposerAnswer,
     showScrollToLatest,
     unreadDividerVisible,
@@ -1846,7 +1847,7 @@ export function ConversationTimeline() {
               }}
             </For>
           </div>
-          <div class="conversation-live">
+          <div class="conversation-live" ref={setLiveBlockElement}>
             <Show when={!compactionBefore()}>
               <CompactionMarker />
             </Show>
