@@ -6,18 +6,17 @@ import { desktopCrmHost } from "../crm/crm-port";
 import { serverCanAdminister } from "../servers/server-capabilities";
 import { useServers } from "../servers/servers-context";
 
-type HostPaneView = "usage" | "schedule" | "tasks" | "workflows" | "library" | "crm";
+type HostPaneView = "schedule" | "tasks" | "workflows" | "library" | "crm";
 
 const context = createSimpleContext({
   name: "UsageProvider",
   init: () => {
     const [state, setState] = createStore<{
       serverId: string | null;
-      agentId?: string | undefined;
       view: HostPaneView;
     }>({
       serverId: null,
-      view: "usage",
+      view: "schedule",
     });
     const [workflowRequest, setWorkflowRequest] = createSignal<{ serverId: string; workflowId: string }>();
     const [crmConnectorsRequest, setCrmConnectorsRequest] = createSignal<string>();
@@ -34,18 +33,12 @@ const context = createSimpleContext({
     );
     let trigger: HTMLElement | null = null;
 
-    function open(view: HostPaneView, serverId: string, source: HTMLElement | null, agentId?: string) {
+    function open(view: HostPaneView, serverId: string, source: HTMLElement | null) {
       trigger = source;
       setState((draft) => {
         draft.serverId = serverId;
-        if (agentId === undefined) delete draft.agentId;
-        else draft.agentId = agentId;
         draft.view = view;
       });
-    }
-
-    function openUsage(serverId: string, source: HTMLElement | null, agentId?: string) {
-      open("usage", serverId, source, agentId);
     }
 
     function openSchedule(serverId: string, source: HTMLElement | null) {
@@ -86,13 +79,11 @@ const context = createSimpleContext({
       setCrmConnectorsRequest(undefined);
       setState((draft) => {
         draft.serverId = null;
-        delete draft.agentId;
       });
     }
 
     return {
       state,
-      openUsage,
       openSchedule,
       openTasks,
       openWorkflows,
