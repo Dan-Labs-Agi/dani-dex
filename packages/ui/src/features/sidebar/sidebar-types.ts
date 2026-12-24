@@ -158,7 +158,7 @@ export type SidebarRoutinePhase = "running" | "queued" | "failed";
 export type SidebarWaitReason = "question" | "approval" | "takeover";
 
 export type SidebarAgentState =
-  | { kind: "waiting"; reason: SidebarWaitReason; detail: string | null }
+  | { kind: "waiting"; reason: SidebarWaitReason; detail: string | null; threadId?: string | undefined }
   | { kind: "working" }
   | { kind: "responded" }
   | { kind: "unread"; count: number }

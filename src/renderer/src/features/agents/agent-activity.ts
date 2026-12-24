@@ -4,6 +4,8 @@ import type { SidebarAgentState } from "@dani-dex/ui/features/sidebar/sidebar-ty
 import { createMemo } from "solid-js";
 import { useTurns } from "../../turns";
 import { useAgentTasks } from "../agent-tasks/agent-tasks-context";
+import type { ThreadWaits } from "../agent-threads/conversation-threads";
+import { createSideThreadWaits } from "../agent-threads/sidebar-agent-threads";
 import { useConversation } from "../conversation/conversation-context";
 import { attentionByAgent, keepEqualRecord } from "./agent-runtime-snapshot";
 import { agentThreadAttention } from "./agent-thread-attention";
@@ -28,6 +30,16 @@ export function createAgentActivity() {
     return keepPrevious(previous, turns);
   });
 
+  const waits = createMemo((): ThreadWaits => {
+    const prompts = Object.values(pendingPrompts());
+    return {
+      prompts: prompts.flatMap((event) => (event?.type === "prompt" ? [event] : [])),
+      takeovers: prompts.flatMap((event) => (event?.type === "browser-takeover-requested" ? [event.request] : [])),
+      approvals: approvals(),
+    };
+  });
+  const threadWaits = createSideThreadWaits(agentTasks, waits);
+
   const agentStates = createMemo((previous?: Record<string, SidebarAgentState>) =>
     keepPrevious(
       previous,
@@ -39,6 +51,7 @@ export function createAgentActivity() {
         unreadThreadReplies: agentTasks.unreadTotals(),
         recentReplies: recentReplies(),
         ...agentThreadAttention({ agents: agentList(), pendingPrompts: pendingPrompts(), approvals: approvals() }),
+        threadWaits: threadWaits(),
         failedTurns: failedTurns(),
         usageLimits: usageLimits(),
       }),
@@ -60,7 +73,7 @@ export function createAgentActivity() {
     ),
   );
 
-  return { workingTurns, agentStates, agentMoods };
+  return { workingTurns, waits, agentStates, agentMoods };
 }
 
 function keepPrevious<Value>(

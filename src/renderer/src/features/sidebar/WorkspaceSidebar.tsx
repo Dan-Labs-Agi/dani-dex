@@ -2,7 +2,6 @@ import type { ChatWindowTarget } from "@dani-dex/contracts/ipc";
 import { AGENT_NOTIFICATION_LEVELS_CAPABILITY } from "@dani-dex/contracts/team-protocol/agent-notification-levels-v1";
 import { CONVERSATION_UNREAD_FROM_CAPABILITY } from "@dani-dex/contracts/team-protocol/conversation-unread-from-v1";
 import { AGENT_HIDDEN_CAPABILITY } from "@dani-dex/contracts/team-protocol/current";
-import { MAIN_THREAD_ID } from "@dani-dex/ui/features/conversation/threads/thread-types";
 import { Sidebar } from "@dani-dex/ui/features/sidebar/Sidebar";
 import { SidebarChromeExtensionCard } from "@dani-dex/ui/features/sidebar/SidebarChromeExtensionCard";
 import { SidebarMobileAppCard } from "@dani-dex/ui/features/sidebar/SidebarMobileAppCard";
@@ -18,12 +17,10 @@ import { useLayout } from "../../layout";
 import { DirectConversation } from "../../lazy-views";
 import { useNavigation } from "../../navigation";
 import { usePlatform } from "../../platform";
-import { useTurns } from "../../turns";
 import { useAuth } from "../account/account-context";
 import { useAgentTasks } from "../agent-tasks/agent-tasks-context";
 import { useAgentThreads } from "../agent-threads/agent-threads-context";
-import type { ThreadWaits } from "../agent-threads/conversation-threads";
-import { sidebarAgentThreads } from "../agent-threads/sidebar-agent-threads";
+import { agentTabToOpen, sidebarAgentThreads } from "../agent-threads/sidebar-agent-threads";
 import { useAgentActions } from "../agents/agent-actions";
 import { createAgentActivity } from "../agents/agent-activity";
 import { useAgents } from "../agents/agents-context";
@@ -97,7 +94,6 @@ export function WorkspaceSidebar(props: { peopleEnabled: boolean }) {
   const muteSupported = () => activeServerSupportsCapability(AGENT_NOTIFICATION_LEVELS_CAPABILITY);
   const hideAllowed = () =>
     activeServerSupportsCapability(AGENT_HIDDEN_CAPABILITY) && serverRoleCanAdminister(activeServer());
-  const { pendingPrompts, approvals } = useTurns();
   const { agentUnreadReplies, markAgentChatRead, markAgentChatUnread, markAllAgentMessagesRead } = useConversation();
   const { directPeople, teamPresence } = usePresence();
   const { activeDirectMember, activeDirectMemberId, directThreads } = useDirectMessages();
@@ -211,16 +207,7 @@ export function WorkspaceSidebar(props: { peopleEnabled: boolean }) {
         : [];
   const visibleChannels = createMemo(() => sidebarChannels().filter((channel) => !channel.archived));
 
-  const { agentStates: sidebarAgentStates, agentMoods } = createAgentActivity();
-
-  const waits = createMemo((): ThreadWaits => {
-    const prompts = Object.values(pendingPrompts());
-    return {
-      prompts: prompts.flatMap((event) => (event?.type === "prompt" ? [event] : [])),
-      takeovers: prompts.flatMap((event) => (event?.type === "browser-takeover-requested" ? [event.request] : [])),
-      approvals: approvals(),
-    };
-  });
+  const { waits, agentStates: sidebarAgentStates, agentMoods } = createAgentActivity();
   const channelWaits = createMemo(() => sidebarChannelWaits({ channels: visibleChannels(), ...waits() }));
   const activeAgentId = () => (activeDirectMember() || channels.state.selectedId ? "" : (activeAgent()?.id ?? ""));
   const agentChatShown = (agentId: string) => agentId === activeAgentId() && !windowPage.conversationCovered();
@@ -325,7 +312,12 @@ export function WorkspaceSidebar(props: { peopleEnabled: boolean }) {
         onUnpin={unpinSidebarItem}
         onReorderPinned={reorderPinnedSidebarItems}
         onReorderPeople={reorderSidebarPeople}
-        onSelectAgent={(agentId) => selectAgent(agentId, agentChatShown(agentId) ? MAIN_THREAD_ID : undefined)}
+        onSelectAgent={(agentId) =>
+          selectAgent(
+            agentId,
+            agentTabToOpen(agentThreads, agentId, sidebarAgentStates()[agentId], agentChatShown(agentId)),
+          )
+        }
         onSelectPerson={(memberId) => void selectDirectMember(memberId)}
         onPreloadDirectConversation={props.peopleEnabled ? () => void DirectConversation.preload() : undefined}
         onCreateAgent={() => {

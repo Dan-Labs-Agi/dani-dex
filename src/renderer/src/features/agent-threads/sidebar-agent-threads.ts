@@ -1,6 +1,8 @@
 import { sideThreadItem } from "@dani-dex/ui/features/conversation/threads/thread-items";
 import { MAIN_THREAD_ID } from "@dani-dex/ui/features/conversation/threads/thread-types";
-import type { SidebarAgentThreads } from "@dani-dex/ui/features/sidebar/sidebar-types";
+import { sidebarThreadWaits } from "@dani-dex/ui/features/sidebar/sidebar-agent-states";
+import type { SidebarAgentState, SidebarAgentThreads } from "@dani-dex/ui/features/sidebar/sidebar-types";
+import { createEffect, createMemo } from "solid-js";
 import type { AgentTasks } from "../agent-tasks/agent-tasks-state";
 import type { AgentThreadTabsState } from "./agent-thread-tabs";
 import { type ThreadWaits, taskWaitsFor } from "./conversation-threads";
@@ -41,4 +43,32 @@ export function sidebarAgentThreads(input: SidebarAgentThreadsInput): SidebarAge
     onArchive: (agentId, threadId) => void tabs.archive(agentId, threadId),
     onDelete: editable ? (agentId, threadId) => void tabs.remove(agentId, threadId) : undefined,
   };
+}
+
+export function createSideThreadWaits(tasks: AgentTasks, waits: () => ThreadWaits) {
+  const agentIds = createMemo(() => {
+    const { approvals, prompts, takeovers } = waits();
+    return [...new Set([...approvals, ...prompts, ...takeovers].map((request) => request.agentId))];
+  });
+  createEffect(
+    () => ({ ids: agentIds(), generation: tasks.listGeneration() }),
+    ({ ids }) => {
+      for (const agentId of ids) tasks.ensureTasks(agentId);
+    },
+  );
+  return createMemo(() =>
+    sidebarThreadWaits({ ...waits(), tasks: agentIds().flatMap((agentId) => tasks.snapshot(agentId)?.tasks ?? []) }),
+  );
+}
+
+export function agentTabToOpen(
+  tabs: AgentThreadTabsState,
+  agentId: string,
+  state: SidebarAgentState | undefined,
+  shown: boolean,
+): string | undefined {
+  const waiting = state?.kind === "waiting" ? (state.threadId ?? MAIN_THREAD_ID) : undefined;
+  const onScreen = shown ? [tabs.activeId(agentId), ...tabs.sideIds(agentId)] : [];
+  if (waiting !== undefined && !onScreen.includes(waiting)) return waiting;
+  return shown ? MAIN_THREAD_ID : undefined;
 }

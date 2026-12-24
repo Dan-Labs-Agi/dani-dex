@@ -1,4 +1,4 @@
-import { type ChannelSummary, type QueueSnapshot, queueHoldWorker } from "@dani-dex/contracts/ipc";
+import { type AgentTask, type ChannelSummary, type QueueSnapshot, queueHoldWorker } from "@dani-dex/contracts/ipc";
 import type { SidebarAgentState, SidebarChannelWait, SidebarRoutinePhase } from "./sidebar-types";
 
 export type SidebarAttention =
@@ -20,6 +20,7 @@ export interface SidebarAgentStatesInput {
   recentReplies: Record<string, boolean>;
   pendingPrompts: Record<string, SidebarAttention | undefined>;
   pendingApprovals: Record<string, SidebarApproval | undefined>;
+  threadWaits?: Record<string, SidebarChannelWait>;
   failedTurns: Record<string, string | undefined>;
   usageLimits?: Record<string, number | null>;
 }
@@ -55,10 +56,11 @@ export type SidebarAgentWait = Extract<SidebarAgentState, { kind: "waiting" | "l
 
 export function sidebarAgentWait(
   agentId: string,
-  input: Pick<SidebarAgentStatesInput, "pendingPrompts" | "pendingApprovals" | "usageLimits">,
+  input: Pick<SidebarAgentStatesInput, "pendingPrompts" | "pendingApprovals" | "threadWaits" | "usageLimits">,
 ): SidebarAgentWait | undefined {
   return (
     waitingState(input.pendingPrompts[agentId], input.pendingApprovals[agentId]) ??
+    input.threadWaits?.[agentId] ??
     limitedState(input.usageLimits, agentId)
   );
 }
@@ -127,14 +129,40 @@ interface SidebarThreadRequest {
   threadId?: string | undefined;
 }
 
-interface SidebarChannelWaitsInput {
-  channels: readonly Pick<ChannelSummary, "id" | "archived" | "threads">[];
+interface SidebarThreadRequests {
   prompts: readonly (SidebarThreadRequest & { questions?: readonly { question: string }[] })[];
   takeovers: readonly SidebarThreadRequest[];
   approvals: readonly (SidebarThreadRequest & Pick<SidebarApproval, "command" | "reason">)[];
 }
 
-export function sidebarChannelWaits(input: SidebarChannelWaitsInput): Record<string, SidebarChannelWait> {
+function eachThreadWait(input: SidebarThreadRequests, mark: (key: string, wait: SidebarChannelWait) => void): void {
+  const visit = (request: SidebarThreadRequest, wait: SidebarChannelWait) => {
+    if (request.threadId !== undefined) mark(threadKey(request.agentId, request.threadId), wait);
+  };
+  for (const prompt of input.prompts) visit(prompt, questionWait(prompt.questions));
+  for (const takeover of input.takeovers) visit(takeover, TAKEOVER_WAIT);
+  for (const approval of input.approvals) visit(approval, approvalWait(approval));
+}
+
+export function sidebarThreadWaits(
+  input: SidebarThreadRequests & { tasks: readonly Pick<AgentTask, "id" | "agentId" | "threadId" | "state">[] },
+): Record<string, SidebarChannelWait> {
+  const taskByThread = new Map(
+    input.tasks
+      .filter((task) => task.state !== "closed")
+      .map((task) => [threadKey(task.agentId, task.threadId), task] as const),
+  );
+  const waits: Record<string, SidebarChannelWait> = {};
+  eachThreadWait(input, (key, wait) => {
+    const task = taskByThread.get(key);
+    if (task && !waits[task.agentId]) waits[task.agentId] = { ...wait, threadId: task.id };
+  });
+  return waits;
+}
+
+export function sidebarChannelWaits(
+  input: SidebarThreadRequests & { channels: readonly Pick<ChannelSummary, "id" | "archived" | "threads">[] },
+): Record<string, SidebarChannelWait> {
   const channelByThread = new Map<string, string>();
   for (const channel of input.channels) {
     if (channel.archived) continue;
@@ -142,14 +170,10 @@ export function sidebarChannelWaits(input: SidebarChannelWaitsInput): Record<str
       channelByThread.set(threadKey(thread.agentId, thread.threadId), channel.id);
   }
   const waits: Record<string, SidebarChannelWait> = {};
-  const mark = (request: SidebarThreadRequest, wait: () => SidebarChannelWait) => {
-    if (request.threadId === undefined) return;
-    const channelId = channelByThread.get(threadKey(request.agentId, request.threadId));
-    if (channelId && !waits[channelId]) waits[channelId] = wait();
-  };
-  for (const prompt of input.prompts) mark(prompt, () => questionWait(prompt.questions));
-  for (const takeover of input.takeovers) mark(takeover, () => TAKEOVER_WAIT);
-  for (const approval of input.approvals) mark(approval, () => approvalWait(approval));
+  eachThreadWait(input, (key, wait) => {
+    const channelId = channelByThread.get(key);
+    if (channelId && !waits[channelId]) waits[channelId] = wait;
+  });
   return waits;
 }
 

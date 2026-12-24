@@ -559,7 +559,7 @@ function createServerDock(serverId: string, options: { readWhenHidden: boolean }
         : null,
       messages: agentMessages(seat.id),
       working: draft ? false : thread ? isAgentTaskActive(thread) : Boolean(workingTurns()[seat.id]),
-      wait: state?.kind === "waiting" ? state.reason : null,
+      wait: !draft && state?.kind === "waiting" && state.threadId === thread?.id ? state.reason : null,
       approval: approvalOf(seat),
       prompt: promptOf(seat),
       takeover: takeoverOf(seat),
@@ -745,6 +745,7 @@ function createServerDock(serverId: string, options: { readWhenHidden: boolean }
     },
     mainTabOf(agentId: string): string | undefined {
       const state = agentStates()[agentId];
+      if (state?.kind === "waiting") return state.threadId;
       if (state?.kind !== "unread" || state.count > 0) return undefined;
       let newest: { id: string; updatedAt: string } | undefined;
       for (const task of agentTasks.snapshot(agentId)?.tasks ?? []) {
