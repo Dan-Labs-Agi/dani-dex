@@ -1,9 +1,9 @@
 import { randomUUID } from "node:crypto";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { type AcpPeer, type AcpRequest, serveFakeAcpAgent } from "../acp-agent";
 
-export type HermesStep = { say: string } | { gate: string } | { tool: string } | { fail: string };
+export type HermesStep = { say: string } | { gate: string } | { tool: string } | { plan: string } | { fail: string };
 
 if (process.argv.includes("--version")) {
   process.stdout.write("Hermes Agent v0.22.7\n");
@@ -19,7 +19,6 @@ const stoppedSessions = new Set<string>();
 let sessions = 0;
 
 async function passesGate(sessionId: string, name: string): Promise<boolean> {
-  writeFileSync(join(GATES, `${name}.at`), "");
   while (!existsSync(join(GATES, `${name}.go`))) {
     if (stoppedSessions.has(sessionId)) return false;
     await new Promise((done) => setTimeout(done, 10));
@@ -47,7 +46,12 @@ async function runScript(request: AcpRequest, peer: AcpPeer, sessionId: string, 
       });
       messageId = randomUUID();
       peer.update(sessionId, { sessionUpdate: "tool_call_update", toolCallId, status: "completed" });
-    } else if ("gate" in step) {
+    } else if ("plan" in step)
+      peer.update(sessionId, {
+        sessionUpdate: "plan",
+        entries: [{ content: step.plan, priority: "medium", status: "pending" }],
+      });
+    else if ("gate" in step) {
       if (await passesGate(sessionId, step.gate)) continue;
       peer.reply(request, { stopReason: "cancelled" });
       return;

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
-import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -51,7 +51,15 @@ const scripts: Readonly<Record<string, readonly HermesStep[]>> = {
     { gate: "tool-answer" },
     { say: "one file." },
   ],
-  again: [{ say: REPORT_TEXT }, { tool: "write_file" }, { gate: "again" }, { say: REPORT_TEXT }, { gate: "again-end" }],
+  again: [{ say: REPORT_TEXT }, { tool: "write_file" }, { gate: "again" }, { say: REPORT_TEXT }],
+  earlier: [
+    { say: "Done." },
+    { tool: "write_file" },
+    { say: "I will check it." },
+    { tool: "read_file" },
+    { gate: "earlier" },
+    { say: "Done." },
+  ],
   update: [
     { say: "Not " },
     { say: "yet." },
@@ -60,9 +68,10 @@ const scripts: Readonly<Record<string, readonly HermesStep[]>> = {
     { gate: "update" },
     { say: "Now it is." },
   ],
-  marker: [{ say: "[[no-" }, { gate: "marker" }, { say: "update]]" }],
+  marker: [{ say: "[[no-" }, { plan: "The marker is sent." }, { gate: "marker" }, { say: "update]]" }],
   failure: [
     { say: "The model call failed.\n\nProvider said: HTTP 422: custom:dani-free-auto refused this request" },
+    { plan: "The failure text is sent." },
     { gate: "failure" },
     { fail: "format_error" },
   ],
@@ -97,21 +106,14 @@ const browser: AgentBrowserHost = {
   agentTab: () => null,
 };
 
-const pause = (ms: number) => new Promise((done) => setTimeout(done, ms));
-
 async function waitFor<T>(label: string, read: () => T | null | undefined | false, timeoutMs = 30_000): Promise<T> {
   const deadline = Date.now() + timeoutMs;
   for (;;) {
     const value = read();
     if (value) return value;
     if (Date.now() > deadline) throw new Error(`Timed out waiting for ${label}.`);
-    await pause(25);
+    await new Promise((done) => setTimeout(done, 25));
   }
-}
-
-async function atGate(name: string): Promise<void> {
-  await waitFor(`the fake agent at ${name}`, () => existsSync(join(gatesDir, `${name}.at`)));
-  await pause(500);
 }
 
 const openGate = (name: string) => writeFileSync(join(gatesDir, `${name}.go`), "");
@@ -167,6 +169,12 @@ try {
     assertOnlyGrows(text, window.texts.get(message.id) ?? []);
     return message;
   };
+  const shownTexts = () => [...window.texts.values()].flat();
+  const shortUpdate = (text: string) =>
+    waitFor(`the short update "${text}"`, () => {
+      const found = window.find(text);
+      return found?.itemType === "commentary" ? found : null;
+    });
   const isText = (message: { itemType?: string | undefined; text: string }) =>
     ["agentMessage", "final_answer", "commentary"].includes(message.itemType ?? "agentMessage") &&
     message.text.trim() !== "";
@@ -212,10 +220,7 @@ try {
   await send("tool");
   const early = await live("I will look ");
   openGate("tool-text");
-  const update = await waitFor("the short update", () => {
-    const found = window.find(WORKING_TEXT);
-    return found?.itemType === "commentary" ? found : null;
-  });
+  const update = await shortUpdate(WORKING_TEXT);
   assert.equal(update.id, early.id, "The text that a person saw becomes the short update.");
   openGate("tool-end");
   const partial = await live("There is ");
@@ -228,13 +233,8 @@ try {
   report.checks.tool = turnTexts(answer.turnId);
 
   await send("again");
-  await atGate("again");
-  const before = await waitFor("the text before the tool call", () => window.find(REPORT_TEXT));
-  assert.equal(before.itemType, "commentary", "The text before the tool call is a short update.");
+  const before = await shortUpdate(REPORT_TEXT);
   openGate("again");
-  await atGate("again-end");
-  neverTwice(REPORT_TEXT);
-  openGate("again-end");
   const repeated = await ended(REPORT_TEXT);
   assert.equal(repeated.id, before.id, "The short update becomes the answer.");
   assert.deepEqual(turnTexts(repeated.turnId), [REPORT_TEXT], "The text before a tool call shows one time.");
@@ -242,9 +242,19 @@ try {
   neverTwice(REPORT_TEXT);
   report.checks.again = turnTexts(repeated.turnId);
 
+  await send("earlier");
+  await shortUpdate("I will check it.");
+  openGate("earlier");
+  const later = await ended("Done.");
+  assert.deepEqual(
+    turnTexts(later.turnId),
+    ["Done.", "I will check it.", "Done."],
+    "An answer that repeats an earlier short update stays a message of its own.",
+  );
+  report.checks.earlier = turnTexts(later.turnId);
+
   await send("update");
-  await atGate("update");
-  assert.equal(window.find("Not yet.")?.itemType, "commentary", "A repeated short update keeps one copy.");
+  await shortUpdate("Not yet.");
   openGate("update");
   const afterUpdate = await ended("Now it is.");
   assert.deepEqual(turnTexts(afterUpdate.turnId), ["Not yet.", "Now it is."], "Each text shows one time.");
@@ -261,10 +271,9 @@ try {
   assert.deepEqual(window.vanished, [], "No text that a person saw goes away.");
 
   await send("marker");
-  await atGate("marker");
+  await waitFor("the update after the marker", () => shownTexts().includes("- [ ] The marker is sent."));
   openGate("marker");
   await waitFor("the marker turn to end", idle);
-  const shownTexts = () => [...window.texts.values()].flat();
   assert.ok(!shownTexts().includes("[[no-"), "A part of the no-update marker never shows.");
   report.checks.marker = shownTexts().filter((text) => text.startsWith("[["));
 
@@ -327,7 +336,7 @@ try {
   report.checks.channelAfter = channelTexts();
 
   await send("failure");
-  await atGate("failure");
+  await waitFor("the update after the failure text", () => shownTexts().includes("- [ ] The failure text is sent."));
   openGate("failure");
   const failure = await waitFor("the failure text", () =>
     shownTexts().find((text) => text.startsWith("Dani could not answer this request.")),
