@@ -55,6 +55,9 @@ const { teammateMessageRow }: { teammateMessageRow: (message: Row) => Row } = aw
 );
 const { createScrollStore }: { createScrollStore: (deps: MainChat) => { shownMessages: () => Row[] } } =
   await rendererModule("features/conversation/stores/scroll-store.ts");
+const { createMessageRoom }: { createMessageRoom: (deps: RoomDeps) => MessageRoom } = await rendererModule(
+  "features/conversation/message-room.ts",
+);
 
 type Hold = (message: Row, rows: () => readonly Row[]) => boolean;
 interface Row {
@@ -82,6 +85,24 @@ interface AnswerLink {
   url: string;
 }
 type WrittenAddress = (text: string, url: string) => { scheme: string; host: string; path: string } | null;
+interface RoomDeps {
+  scrollElement: () => FakeScroller;
+  rowTop: (rowKey: string) => number | undefined;
+}
+interface MessageRoom {
+  open: (rowKey: string) => void;
+  close: () => void;
+  settle: () => void;
+  step: () => "follow" | "glide" | "align" | "stay";
+}
+interface FakeScroller {
+  scrollTop: number;
+  clientHeight: number;
+  readonly scrollHeight: number;
+  style: { setProperty: (name: string, value: string) => void };
+  setAttribute: () => void;
+  removeAttribute: () => void;
+}
 interface MainChat {
   props: {
     messages: Row[];
@@ -291,6 +312,76 @@ function checkAnswerRule(): void {
     assert.ok(!isAnswer(message), `${name} is not an answer.`);
 }
 
+function checkMessageRoom(): void {
+  const rows = new Map([["first", 1_208]]);
+  let contentEnd = 1_300;
+  let roomTop: number | undefined;
+  let written = 0;
+  const element: FakeScroller = {
+    scrollTop: 500,
+    clientHeight: 800,
+    get scrollHeight() {
+      return Math.max(contentEnd, roomTop === undefined ? 0 : roomTop + this.clientHeight);
+    },
+    style: {
+      setProperty: (_name, value) => {
+        written = Number.parseInt(value, 10);
+      },
+    },
+    setAttribute: () => {
+      roomTop = written;
+    },
+    removeAttribute: () => {
+      roomTop = undefined;
+    },
+  };
+  const room = createMessageRoom({ scrollElement: () => element, rowTop: (key) => rows.get(key) });
+  const followed = () => {
+    const step = room.step();
+    if (step !== "stay") {
+      element.scrollTop = element.scrollHeight - element.clientHeight;
+      room.settle();
+    }
+    return step;
+  };
+  assert.equal(followed(), "follow", "Before a message is sent, the chat follows its newest line.");
+  room.open("first");
+  assert.equal(followed(), "glide", "A new message moves up once.");
+  assert.equal(element.scrollTop, 1_200, "The new message stands near the top.");
+  for (contentEnd = 1_340; contentEnd <= 2_000; contentEnd += 20) {
+    assert.equal(followed(), "stay", "The answer grows into the room, and the view does not move.");
+    assert.equal(element.scrollTop, 1_200, "The message keeps its place while the answer grows.");
+  }
+  rows.set("first", 1_258);
+  assert.equal(followed(), "align", "When a row above gets taller, the view moves with the message.");
+  assert.equal(element.scrollTop, 1_250, "The message keeps its place on the screen.");
+  contentEnd = 2_100;
+  assert.equal(followed(), "follow", "An answer that is taller than the room is followed.");
+  assert.equal(element.scrollTop, 1_300, "The newest line is in view.");
+  contentEnd = 1_400;
+  element.scrollTop = 1_250;
+  room.open("second");
+  assert.equal(followed(), "stay", "The old room stays until the row of the next message is drawn.");
+  rows.set("second", 1_408);
+  contentEnd = 1_460;
+  assert.equal(followed(), "glide", "The next message gets its own room.");
+  assert.equal(element.scrollTop, 1_400, "The next message stands near the top.");
+  element.scrollTop = 1_360;
+  assert.equal(followed(), "stay", "A person who moved the view a little keeps this place.");
+  rows.delete("second");
+  assert.equal(followed(), "follow", "Without its message the room is gone.");
+  assert.equal(element.scrollHeight, contentEnd, "No empty area stays without the message.");
+  rows.set("second", 1_408);
+  assert.equal(followed(), "glide", "The room comes back with its message.");
+  room.close();
+  assert.equal(element.scrollHeight, contentEnd, "A chat that is opened again has no free room.");
+  assert.equal(room.step(), "follow", "A chat that is opened again follows its newest line.");
+  rows.set("tall", 1_408);
+  contentEnd = 2_500;
+  room.open("tall");
+  assert.equal(followed(), "follow", "A message that is taller than the view gets no room.");
+}
+
 const unused = () => Effect.die(new Error("Not used by this check."));
 const browser: AgentBrowserHost = {
   listTabs: () => [],
@@ -382,6 +473,7 @@ function mainChatRows(messages: Row[], agentId: string, activeTurnId: string | n
 checkEveryCut();
 checkLinks();
 checkAnswerRule();
+checkMessageRoom();
 writeFileSync(stepsFile, JSON.stringify(STEPS));
 await installFakeAgent(executable, "codex-stream", {
   FAKE_STEPS_FILE: stepsFile,
