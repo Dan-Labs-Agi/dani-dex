@@ -731,6 +731,7 @@ function MarkdownInline(props: {
             return url ? (
               <MessageLink
                 url={url}
+                written={token.text}
                 title={token.title || linkTitle(token.text, url)}
                 isolate={linkTitle(token.text, token.href) === undefined}
                 favicon={props.content.linkFavicons !== false && props.content.remoteContent === true}

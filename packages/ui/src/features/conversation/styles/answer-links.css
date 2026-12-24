@@ -1,0 +1,43 @@
+.message-link-chip {
+  display: inline-block;
+  width: auto;
+  max-width: 240px;
+  height: auto;
+  margin: 0;
+  overflow: hidden;
+  padding: 0 var(--dani-space-1-5);
+  font-weight: var(--dani-weight-medium);
+  line-height: var(--dani-leading-sm);
+  text-overflow: ellipsis;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.message-link-chip[data-host] {
+  margin-inline-start: var(--dani-space-1);
+}
+
+.message-link-chip[data-host]::after {
+  direction: ltr;
+  unicode-bidi: isolate;
+  content: attr(data-host);
+}
+
+.message-link:hover .message-link-chip,
+.message-link:focus-visible .message-link-chip {
+  background: var(--dani-accent-soft);
+  color: var(--dani-accent-text);
+}
+
+.message-link-scheme {
+  display: inline-block;
+  width: 1px;
+  overflow: hidden;
+  margin-inline-end: -1px;
+  clip-path: inset(50%);
+  vertical-align: bottom;
+}
+
+.message-link-path {
+  opacity: 0.72;
+}

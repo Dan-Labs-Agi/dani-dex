@@ -28,6 +28,7 @@ import { createEffect, createMemo, createSignal, createUniqueId, For, Match, Sho
 import type { AgentMessage, AgentProfile } from "../../data";
 import { useText } from "../../text";
 import { AttachmentCards, type AttachmentDownloads, type AttachmentMediaSource } from "./AttachmentCards";
+import { MessageLinkLookContext } from "./answer-links";
 import { CodeBlock } from "./CodeBlock";
 import { CodePreview } from "./CodePreview";
 import { ComparisonTable } from "./ComparisonTable";
@@ -227,6 +228,7 @@ export function MessageBody(props: {
     untrack(() => props.animate),
   );
   const streamedBody = streamingBody.body;
+  const linkLook = untrack(() => (props.message.author === "agent" ? "chip" : "plain"));
   const referenceOpens = () => Boolean(props.onOpenReference);
   const referenceTextId = `message-reply-${createUniqueId()}`;
   const selectionInstruction = createMemo(() =>
@@ -653,104 +655,106 @@ export function MessageBody(props: {
         ref={(element) => (messageContentResize = element)}
       >
         <div class="message-content-blocks" ref={(element) => (messageContent = element)}>
-          <StreamingRevealContext value={streamingBody.trail}>
-            <Show when={props.message.author === "agent" ? streamedBody() : props.message.body}>
-              <For each={contentBlocks()} keyed={false}>
-                {(block, index) => (
-                  <Switch>
-                    <Match when={comparisonTableContent(block())}>
-                      {(table) => (
-                        <ComparisonTable
-                          table={table()}
-                          renderCell={renderMarkdownInline}
-                          selectionMessageId={props.message.streaming !== true ? props.message.id : undefined}
-                        />
-                      )}
-                    </Match>
-                    <Match when={dataTableContent(block())}>
-                      {(table) => (
-                        <DataTable
-                          table={table()}
-                          renderCell={renderMarkdownInline}
-                          selectionMessageId={props.message.streaming !== true ? props.message.id : undefined}
-                        />
-                      )}
-                    </Match>
-                    <Match when={codeContent(block())}>
-                      {(code) => (
-                        <div
-                          data-selection-message-id={props.message.streaming !== true ? props.message.id : undefined}
-                        >
-                          <Show
-                            when={chatPreviewKind(code().language)}
-                            fallback={
-                              <CodeBlock
-                                block={code()}
-                                streaming={props.message.streaming === true && index === contentBlocks().length - 1}
-                              />
-                            }
-                          >
-                            {(preview) => (
-                              <CodePreview
-                                block={code()}
-                                kind={preview()}
-                                streaming={props.message.streaming === true && index === contentBlocks().length - 1}
-                                onOpenLink={props.onOpenLink}
-                                remoteContent={props.remoteContent}
-                              />
-                            )}
-                          </Show>
-                        </div>
-                      )}
-                    </Match>
-                    <Match when={textContent(block())}>
-                      {(text) => (
-                        <div
-                          class="message-copy message-markdown"
-                          data-selection-message-id={props.message.streaming !== true ? props.message.id : undefined}
-                        >
-                          <MarkdownMessageText
-                            body={text().text}
-                            agents={props.agents}
-                            skills={props.skills}
-                            attachments={props.message.attachments}
-                            citations={props.message.citations}
-                            onSelectAgent={props.onSelectAgent}
-                            onOpenLink={props.onOpenLink}
-                            onOpenAttachment={openAttachment}
-                            onOpenImage={openMarkdownImage}
-                            onOpenSharedFile={props.onOpenSharedFile}
-                            onOpenWorkspaceFile={props.onOpenWorkspaceFile}
-                            onOpenQuote={props.onOpenQuote}
-                            onOpenTag={props.onOpenTag}
-                            showCitationFooter={index === lastTextBlockIndex()}
-                            streaming={props.message.streaming === true && index === contentBlocks().length - 1}
-                            streamingTailAfter={textTailAfter()[index]}
-                            remoteContent={props.remoteContent}
+          <MessageLinkLookContext value={linkLook}>
+            <StreamingRevealContext value={streamingBody.trail}>
+              <Show when={props.message.author === "agent" ? streamedBody() : props.message.body}>
+                <For each={contentBlocks()} keyed={false}>
+                  {(block, index) => (
+                    <Switch>
+                      <Match when={comparisonTableContent(block())}>
+                        {(table) => (
+                          <ComparisonTable
+                            table={table()}
+                            renderCell={renderMarkdownInline}
+                            selectionMessageId={props.message.streaming !== true ? props.message.id : undefined}
                           />
-                        </div>
-                      )}
-                    </Match>
-                  </Switch>
-                )}
-              </For>
-              <Show when={longMessage() && props.showFull !== true}>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  type="button"
-                  class="message-show-full"
-                  aria-expanded={expanded() ? "true" : "false"}
-                  onClick={toggleExpanded}
-                >
-                  {expanded() ? t("chat.message.showLess") : t("chat.message.showFull")}
-                </Button>
+                        )}
+                      </Match>
+                      <Match when={dataTableContent(block())}>
+                        {(table) => (
+                          <DataTable
+                            table={table()}
+                            renderCell={renderMarkdownInline}
+                            selectionMessageId={props.message.streaming !== true ? props.message.id : undefined}
+                          />
+                        )}
+                      </Match>
+                      <Match when={codeContent(block())}>
+                        {(code) => (
+                          <div
+                            data-selection-message-id={props.message.streaming !== true ? props.message.id : undefined}
+                          >
+                            <Show
+                              when={chatPreviewKind(code().language)}
+                              fallback={
+                                <CodeBlock
+                                  block={code()}
+                                  streaming={props.message.streaming === true && index === contentBlocks().length - 1}
+                                />
+                              }
+                            >
+                              {(preview) => (
+                                <CodePreview
+                                  block={code()}
+                                  kind={preview()}
+                                  streaming={props.message.streaming === true && index === contentBlocks().length - 1}
+                                  onOpenLink={props.onOpenLink}
+                                  remoteContent={props.remoteContent}
+                                />
+                              )}
+                            </Show>
+                          </div>
+                        )}
+                      </Match>
+                      <Match when={textContent(block())}>
+                        {(text) => (
+                          <div
+                            class="message-copy message-markdown"
+                            data-selection-message-id={props.message.streaming !== true ? props.message.id : undefined}
+                          >
+                            <MarkdownMessageText
+                              body={text().text}
+                              agents={props.agents}
+                              skills={props.skills}
+                              attachments={props.message.attachments}
+                              citations={props.message.citations}
+                              onSelectAgent={props.onSelectAgent}
+                              onOpenLink={props.onOpenLink}
+                              onOpenAttachment={openAttachment}
+                              onOpenImage={openMarkdownImage}
+                              onOpenSharedFile={props.onOpenSharedFile}
+                              onOpenWorkspaceFile={props.onOpenWorkspaceFile}
+                              onOpenQuote={props.onOpenQuote}
+                              onOpenTag={props.onOpenTag}
+                              showCitationFooter={index === lastTextBlockIndex()}
+                              streaming={props.message.streaming === true && index === contentBlocks().length - 1}
+                              streamingTailAfter={textTailAfter()[index]}
+                              remoteContent={props.remoteContent}
+                            />
+                          </div>
+                        )}
+                      </Match>
+                    </Switch>
+                  )}
+                </For>
+                <Show when={longMessage() && props.showFull !== true}>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    type="button"
+                    class="message-show-full"
+                    aria-expanded={expanded() ? "true" : "false"}
+                    onClick={toggleExpanded}
+                  >
+                    {expanded() ? t("chat.message.showLess") : t("chat.message.showFull")}
+                  </Button>
+                </Show>
+                <Show when={selectionInstruction()}>
+                  {(selection) => <blockquote class="message-selection-quote">{selection().quote}</blockquote>}
+                </Show>
               </Show>
-              <Show when={selectionInstruction()}>
-                {(selection) => <blockquote class="message-selection-quote">{selection().quote}</blockquote>}
-              </Show>
-            </Show>
-          </StreamingRevealContext>
+            </StreamingRevealContext>
+          </MessageLinkLookContext>
         </div>
       </div>
       <Show when={generatedImageShown() && props.message.imageGeneration}>

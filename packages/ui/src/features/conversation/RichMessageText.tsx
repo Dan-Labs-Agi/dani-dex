@@ -5,12 +5,13 @@ import { AppWindow, Blocks, Button, Puzzle, Split, TextQuote } from "@dani-dex/u
 import { ReferenceChip } from "@dani-dex/ui/reference-chip";
 import { usesTouchLayout } from "@dani-dex/ui/utils";
 import type { JSX } from "@solidjs/web";
-import { createMemo, createSignal, createUniqueId, For, Show, untrack } from "solid-js";
+import { createMemo, createSignal, createUniqueId, For, Show, untrack, useContext } from "solid-js";
 import type { ComposerAgent, ComposerSkill, MessageCitation } from "../../data";
 import { useText } from "../../text";
 import { AgentAvatar } from "../agents/AgentAvatar";
 import { AnchoredTooltip } from "./AnchoredTooltip";
 import { AttachmentReferenceVisual, attachmentReferenceTone } from "./AttachmentReference";
+import { linkHost, MessageLinkLookContext, writtenAddress } from "./answer-links";
 import { LinkIcon } from "./ConversationIcons";
 import { messageFileReferences } from "./FileReference";
 import {
@@ -145,6 +146,7 @@ export function RichMessageText(props: RichMessageTextProps) {
             return (
               <MessageLink
                 url={part.url}
+                written={part.text}
                 title={linkTitle(part.text, part.url)}
                 isolate={linkTitle(part.text, part.url) === undefined}
                 favicon={props.linkFavicons !== false && props.remoteContent === true}
@@ -265,7 +267,7 @@ export function RichMessageText(props: RichMessageTextProps) {
                 <span class="message-citation-separator" aria-hidden="true">
                   ·
                 </span>
-                <span class="message-citation-ref-host">{citation.host ?? citationHost(citation.url)}</span>
+                <span class="message-citation-ref-host">{citation.host ?? linkHost(citation.url)}</span>
                 <span class="message-citation-arrow" aria-hidden="true">
                   <CitationArrowIcon />
                 </span>
@@ -309,14 +311,52 @@ function StreamingTailText(props: { body: string; after: number }) {
   );
 }
 
+export function MessageLinkIcon(props: { url: string; favicon: boolean | undefined }) {
+  return (
+    <span class="message-link-icon" aria-hidden="true">
+      <LinkIcon />
+      <Show when={props.favicon !== false}>
+        <img
+          src={faviconUrl(props.url)}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          referrerpolicy="no-referrer"
+          onError={(event) => event.currentTarget.remove()}
+        />
+      </Show>
+    </span>
+  );
+}
+
 export function MessageLink(props: {
   url: string;
+  written?: string;
   title?: string | undefined;
   children: JSX.Element;
   favicon?: boolean;
   isolate?: boolean | undefined;
   onOpenLink: (url: string) => void;
 }) {
+  const look = useContext(MessageLinkLookContext);
+  if (look === "words") return <>{props.children}</>;
+  const chip = look === "chip";
+  const address = createMemo(() => (chip ? writtenAddress(props.written ?? "", props.url) : null));
+  const icon = () => <MessageLinkIcon url={props.url} favicon={props.favicon} />;
+  const wordsWithChip = () => (
+    <>
+      <MessageLinkLookContext value="words">{props.children}</MessageLinkLookContext>
+      <span class="message-citation-mark message-link-chip" data-host={linkHost(props.url)}>
+        {icon()}
+      </span>
+    </>
+  );
+  const plainLink = () => (
+    <>
+      {icon()}
+      {props.children}
+    </>
+  );
   return (
     <a
       class="message-link"
@@ -324,26 +364,22 @@ export function MessageLink(props: {
       dir={props.isolate ? "auto" : undefined}
       data-cuelume-navigate=""
       data-cuelume-emphasis="subtle"
-      title={props.title}
+      title={props.title ?? (chip ? props.url : undefined)}
       onClick={(event) => {
         event.preventDefault();
         props.onOpenLink(props.url);
       }}
     >
-      <span class="message-link-icon" aria-hidden="true">
-        <LinkIcon />
-        <Show when={props.favicon !== false}>
-          <img
-            src={faviconUrl(props.url)}
-            alt=""
-            loading="lazy"
-            decoding="async"
-            referrerpolicy="no-referrer"
-            onError={(event) => event.currentTarget.remove()}
-          />
-        </Show>
-      </span>
-      {props.children}
+      <Show when={address()} fallback={chip ? wordsWithChip() : plainLink()}>
+        {(written) => (
+          <span class="message-citation-mark message-link-chip" dir="ltr">
+            {icon()}
+            <span class="message-link-scheme">{written().scheme}</span>
+            {written().host}
+            <span class="message-link-path">{written().path}</span>
+          </span>
+        )}
+      </Show>
     </a>
   );
 }
@@ -530,14 +566,6 @@ export function safeBrowserUrl(value: string): string | null {
 
 function faviconUrl(value: string): string {
   return `${new URL(value).origin}/favicon.ico`;
-}
-
-function citationHost(value: string): string {
-  try {
-    return new URL(value).hostname.replace(/^www\./u, "");
-  } catch {
-    return value;
-  }
 }
 
 function CitationArrowIcon() {
