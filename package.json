@@ -398,6 +398,7 @@
     "test:claude-live-answer": "bun scripts/e2e/providers/claude-live-answer-e2e.ts",
     "test:dani-live-answer": "bun scripts/e2e/providers/dani-live-answer-e2e.ts",
     "test:answer-text-stream": "bun --conditions=solid scripts/e2e/providers/answer-text-stream-e2e.ts",
+    "test:turn-steps": "bun --conditions=solid scripts/e2e/providers/turn-steps-e2e.ts",
     "test:answer-links": "bun scripts/e2e/interface/answer-links-e2e.ts",
     "test:question-steer-order": "bun scripts/e2e/integration/question-steer-order-e2e.ts",
     "test:steer-before-turn-id": "bun scripts/e2e/agents/steer-before-turn-id-e2e.ts",
