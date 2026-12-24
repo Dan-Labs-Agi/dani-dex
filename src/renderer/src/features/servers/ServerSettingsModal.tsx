@@ -204,6 +204,10 @@ export function ServerSettingsModal(props: ServerSettingsModalProps) {
     return value === "providers" ? providerDetail() : null;
   };
   const crumbDetail = () => (view()?.parts() ? null : detailOf(section()));
+  function openSection(value: ServerSettingsSection): void {
+    setSection(value);
+    untrack(view)?.onOpen(value);
+  }
   const [busy, setBusy] = createSignal<string | null>(null);
   const [modalElement, setModalElement] = createSignal<HTMLElement | undefined>();
   const [toastHeight, setToastHeight] = createSignal(0);
@@ -378,10 +382,8 @@ export function ServerSettingsModal(props: ServerSettingsModalProps) {
       if (request === handledOpenFirstRequest) return;
       handledOpenFirstRequest = request;
       const first = untrack(matchingSections)[0];
-      if (first) {
-        setSection(first.value);
-        untrack(view)?.onOpen(first.value);
-      } else if (untrack(marketplaceAppsMatches)) untrack(() => props.onOpenMarketplaceApps?.());
+      if (first) openSection(first.value);
+      else if (untrack(marketplaceAppsMatches)) untrack(() => props.onOpenMarketplaceApps?.());
       else return;
       untrack(() => props.onFirstSectionOpened?.());
     },
@@ -394,7 +396,7 @@ export function ServerSettingsModal(props: ServerSettingsModalProps) {
   const members = createServerMembersSection(
     host,
     {
-      onSetUpDesktop: () => setSection("desktop"),
+      onSetUpDesktop: () => openSection("desktop"),
       saveIdentityDraft: general.saveIdentityDraft,
     },
     roles,
@@ -505,18 +507,21 @@ export function ServerSettingsModal(props: ServerSettingsModalProps) {
     },
   );
 
-  createEffect(
-    () =>
-      view()
-        ?.parts()
-        ?.map((part) => navSections().find((item) => item.value === part.panel))
-        .find((item) => item && detailOf(item.value))?.value,
-    (detailed) => {
-      if (!detailed) return;
-      setSection(detailed);
-      untrack(view)?.onOpen(detailed);
-    },
-  );
+  const gatheredDetail = createMemo(() => {
+    const parts = view()?.parts();
+    return parts ? (parts.find((part) => detailOf(part.panel))?.panel ?? "") : null;
+  });
+  createEffect(gatheredDetail, (detailed, before) => {
+    if (!detailed) return;
+    if (typeof before === "string") {
+      const item = SERVER_NAV_SECTIONS.find((entry) => entry.value === detailed);
+      if (item) openSection(item.value);
+      return;
+    }
+    untrack(() => {
+      for (const part of view()?.parts() ?? []) detailOf(part.panel)?.back();
+    });
+  });
 
   const requestedSection = createMemo(() => (props.open ? availableInitialSection() : null));
   createEffect(
@@ -847,7 +852,7 @@ export function ServerSettingsModal(props: ServerSettingsModalProps) {
                     {...agentImport()}
                     hermes={hermesFolderPlace()}
                     onServer={!local()}
-                    onOpenTransfer={props.instanceTransfer ? () => setSection("transfer") : undefined}
+                    onOpenTransfer={props.instanceTransfer ? () => openSection("transfer") : undefined}
                     onDetailChange={setImportDetail}
                   />
                 )}
