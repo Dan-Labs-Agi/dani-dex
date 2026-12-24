@@ -84,7 +84,7 @@ export type HarnessPatchOptions = {
   patchDirectory: string;
   run: (argv: string[], options: { cwd: string }) => Promise<{ code: number; output: string }>;
   /** Test seam: the shipped patch is the default. */
-  patch?: HarnessPatchSpec;
+  patch?: HarnessPatchSpec | undefined;
   now?: () => Date;
 };
 
