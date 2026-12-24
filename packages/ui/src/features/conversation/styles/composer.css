@@ -281,6 +281,7 @@
 .composer-model-pending {
   flex: none;
   gap: 4px;
+  text-rendering: auto;
 }
 
 .composer-model-pending svg {
@@ -319,6 +320,7 @@
   background: transparent;
   color: var(--dani-text-primary);
   font-size: var(--dani-text-sm);
+  line-height: var(--dani-leading-sm);
   white-space: nowrap;
 }
 
