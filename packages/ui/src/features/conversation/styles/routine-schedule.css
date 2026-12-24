@@ -29,7 +29,7 @@
   gap: var(--dani-space-2);
   border: 1px solid var(--dani-border-strong);
   border-radius: var(--dani-radius-md);
-  background: var(--dani-shadow-popover-ambient);
+  background: var(--dani-bg-control);
   padding: var(--dani-space-1);
   transition: border-color var(--dani-duration-hover) ease;
 }
@@ -507,7 +507,7 @@
   min-width: 0;
   border: 1px solid var(--dani-border-strong);
   border-radius: var(--dani-radius-md);
-  background: var(--dani-shadow-popover-ambient);
+  background: var(--dani-bg-control);
 }
 
 .routine-trigger-card-header {
