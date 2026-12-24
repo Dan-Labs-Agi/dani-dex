@@ -5,12 +5,14 @@ import type { SettingsPagePlacement } from "@dani-dex/ui/features/settings/Setti
 import { useText } from "@dani-dex/ui/text";
 import type { JSX } from "@solidjs/web";
 import { flush, onSettled, Show } from "solid-js";
+import type { SettingsView } from "./window-page-context";
 
 export function SettingsPageFrame(props: {
   heading: JSX.Element;
   children?: JSX.Element;
   sectionsHidden?: boolean;
   footer?: JSX.Element;
+  view?: SettingsView["kind"] | "search" | undefined;
   onMounts: (mounts: SettingsPagePlacement | undefined) => void;
   onEscape: () => void;
   onClose: () => void;
@@ -42,7 +44,7 @@ export function SettingsPageFrame(props: {
   });
 
   return (
-    <div class="settings-page" ref={root}>
+    <div class="settings-page" data-settings-view={props.view} ref={root}>
       <div class="settings-page-nav">
         {props.heading}
         {props.children}

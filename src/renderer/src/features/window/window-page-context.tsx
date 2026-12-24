@@ -1,12 +1,15 @@
 import { type CreditsMenu, createCreditsSummary } from "@dani-dex/ui/features/credits/credits-store";
 import type { SettingsPageBack, SettingsPagePlacement } from "@dani-dex/ui/features/settings/SettingsDialogShell";
-import { createEffect, createMemo, createSignal, onCleanup, untrack } from "solid-js";
+import { createEffect, createMemo, createSignal, flush, onCleanup, untrack } from "solid-js";
 import { appPort } from "../../app-port";
 import { createSimpleContext } from "../../simple-context";
 import { useAuth } from "../account/account-context";
 import { useServerSettings } from "../servers/server-settings";
+import type { ServerSettingsSection } from "../servers/server-settings-sections";
 import { useServers } from "../servers/servers-context";
 import { useSettings } from "../settings/settings-context";
+import type { SettingsTab } from "../settings/settings-tabs";
+import type { SettingsTaskId } from "../settings/settings-tasks";
 import { useUsage } from "../usage/usage-context";
 
 export type WindowPage =
@@ -38,6 +41,17 @@ export interface PricingPagePlacement {
 
 export type SettingsKind = "personal" | "server";
 
+export interface SettingsView {
+  place: SettingsKind;
+  kind: "home" | "all" | "page" | "task";
+  tab?: SettingsTab | undefined;
+  section?: ServerSettingsSection | undefined;
+  task?: SettingsTaskId | undefined;
+  row?: string | undefined;
+  query?: string | undefined;
+  from?: SettingsView | undefined;
+}
+
 const context = createSimpleContext({
   name: "WindowPageProvider",
   init: () => {
@@ -56,6 +70,7 @@ const context = createSimpleContext({
       }),
     );
     const [settingsMounts, setSettingsMounts] = createSignal<SettingsPagePlacement | undefined>();
+    const [settingsView, setSettingsView] = createSignal<SettingsView>({ place: "personal", kind: "home" });
     const [serverSettingsQuery, setServerSettingsQuery] = createSignal("");
     const [openFirstServerSectionRequest, setOpenFirstServerSectionRequest] = createSignal(0);
 
@@ -101,6 +116,8 @@ const context = createSimpleContext({
 
     createEffect(settings.appSettingsOpenRequest, (request, previous) => {
       if (previous === undefined || request === previous) return;
+      const tab = untrack(settings.appSettingsTab);
+      setSettingsView(tab ? { place: "personal", kind: "page", tab } : { place: "personal", kind: "home" });
       leavePricing();
       closeCredits();
       usage.dismissUsage();
@@ -110,6 +127,8 @@ const context = createSimpleContext({
 
     createEffect(serverSettings.serverSettingsOpenRequest, (request, previous) => {
       if (previous === undefined || request === previous) return;
+      const section = untrack(serverSettings.serverSettingsSection);
+      setSettingsView(section ? { place: "server", kind: "page", section } : { place: "server", kind: "all" });
       leavePricing();
       closeCredits();
       usage.dismissUsage();
@@ -160,6 +179,23 @@ const context = createSimpleContext({
       return page() === "server-settings" ? serverBack() : null;
     }
 
+    function showSettingsView(view: SettingsView): void {
+      if (view.place === "personal") {
+        const restore = untrack(serverSettings.serverSettingsOpen)
+          ? serverSettings.serverSettingsRestoreTarget()
+          : settings.appSettingsRestoreTarget();
+        settings.openAppSettings(restore, view.tab);
+      } else if (untrack(serverSettings.serverSettingsOpen)) {
+        serverSettings.showServerSection(view.section ?? null);
+      } else {
+        const serverId = untrack(activeServerId);
+        if (!serverId) return;
+        serverSettings.openServerSettings(serverId, settings.appSettingsRestoreTarget(), view.section ?? null);
+      }
+      flush();
+      setSettingsView(view);
+    }
+
     function openCredits(serverId: string | null) {
       leavePricing();
       usage.dismissUsage();
@@ -174,6 +210,8 @@ const context = createSimpleContext({
       conversationCovered: () => page() !== "agents",
       setSettingsMounts,
       settingsPlacement,
+      settingsView,
+      showSettingsView,
       serverSettingsQuery,
       setServerSettingsQuery: (query: string) => setServerSettingsQuery(query),
       openFirstServerSectionRequest,

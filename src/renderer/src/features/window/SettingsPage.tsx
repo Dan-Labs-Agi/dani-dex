@@ -1,25 +1,26 @@
-import type { AppTextKey } from "@dani-dex/i18n";
-import { Button, Server, Store } from "@dani-dex/ui";
-import { CONNECTOR_LISTINGS } from "@dani-dex/ui/features/connectors/connector-catalog";
-import type { ConnectorId } from "@dani-dex/ui/features/connectors/connectors";
+import { agentProviderDescriptor } from "@dani-dex/contracts/ipc";
+import { ArrowLeft, Button, CornerDownLeft } from "@dani-dex/ui";
 import { waitForSettingRow } from "@dani-dex/ui/features/conversation/agent-setting-links";
-import { createEffect, createSignal, For, flush, onCleanup, Show } from "solid-js";
-import { useI18n } from "../../i18n-context";
-import { usePlatform } from "../../platform";
-import { useAuth } from "../account/account-context";
-import { useConnectors } from "../connectors/connectors-context";
-import { canManageStorage, serverHasBackgroundProcesses } from "../files/storage-usage";
-import type { ServerSettingsSection } from "../servers/ServerSettingsModal";
 import {
-  activeServerHasProviderSettings,
-  PROVIDER_SEARCH_NAMES,
-  serverHasAgentDefaults,
-  serverSupportsCapability,
-} from "../servers/server-capabilities";
+  SettingsNavGroupLabel,
+  type SettingsPagePlacement,
+  type SettingsPageView,
+} from "@dani-dex/ui/features/settings/SettingsDialogShell";
+import { useText } from "@dani-dex/ui/text";
+import type { JSX } from "@solidjs/web";
+import { createEffect, createMemo, createSignal, For, flush, onCleanup, Show, untrack } from "solid-js";
+import { useAuth } from "../account/account-context";
+import { useAgents } from "../agents/agents-context";
 import { useServerSettings } from "../servers/server-settings";
+import { SERVER_NAV_SECTIONS, SERVER_SECTIONS, type ServerSettingsSection } from "../servers/server-settings-sections";
 import { useServers } from "../servers/servers-context";
+import { SettingsHome, type SettingsTaskCard } from "../settings/SettingsHome";
+import { useSettingChoices } from "../settings/setting-choices";
 import { useSettings } from "../settings/settings-context";
-import { navItem, navItems, type SettingsTab, settingsRowShown, settingsTabShown } from "../settings/settings-tabs";
+import { type SettingsHit, useSettingsPlaces, useSettingsSearch } from "../settings/settings-search-index";
+import { navItem, navItems, type SettingsTab } from "../settings/settings-tabs";
+import { SETTINGS_TASKS, type SettingsTask, settingsTask } from "../settings/settings-tasks";
+import { usePresence } from "../team/team-context";
 import {
   openFirstSettingsSection,
   PersonalSettingsLink,
@@ -28,231 +29,452 @@ import {
   SettingsPageFrame,
   SettingsSearchField,
 } from "./SettingsPageFrame";
-import { type SettingsKind, useWindowPage } from "./window-page-context";
+import { type SettingsKind, type SettingsView, useWindowPage } from "./window-page-context";
 
-type PersonalRow = {
-  tab: SettingsTab;
-  titleKey: AppTextKey;
-  descriptionKey?: AppTextKey;
-  anchor?: AppTextKey;
-  macOS?: boolean;
-};
+const ROW_LIMIT = 14;
+const LINK_LIMIT = 6;
+const SEARCH_PAUSE_MS = 120;
 
-type ServerRow = {
-  section: ServerSettingsSection;
-  titleKey: AppTextKey;
-  descriptionKey?: AppTextKey;
-  searchKeys?: readonly AppTextKey[];
-  searchNames?: readonly string[];
-};
+type NextView = Omit<SettingsView, "from">;
 
-type MarketplaceRow = { app: ConnectorId | null; titleKey: AppTextKey; descriptionKey?: AppTextKey };
-
-type SearchRow = PersonalRow | ServerRow | MarketplaceRow;
-
-const SEARCH_ROWS: ReadonlyArray<PersonalRow> = navItems.flatMap((item) => [
-  { tab: item.value, titleKey: item.titleKey, descriptionKey: item.descriptionKey },
-  ...item.rows.map((row) => ({ tab: item.value, ...row, anchor: row.titleKey })),
-]);
-
-const PROVIDERS_ROW: ServerRow = {
-  section: "providers",
-  titleKey: "server.settings.providersTitle",
-  descriptionKey: "server.settings.providersDescription",
-  searchKeys: ["provider.settings.accounts", "provider.account.add"],
-  searchNames: PROVIDER_SEARCH_NAMES,
-};
-
-const IMPORT_ROW: ServerRow = {
-  section: "import",
-  titleKey: "server.settings.importTitle",
-  descriptionKey: "server.settings.importDescription",
-};
-
-const AGENTS_ROWS: ReadonlyArray<ServerRow> = [
-  {
-    section: "agents",
-    titleKey: "server.settings.agentDefaultsTitle",
-    descriptionKey: "server.settings.agentsDescription",
-  },
-  { section: "agents", titleKey: "agentSettings.automation.title" },
-  { section: "agents", titleKey: "agentSettings.agentNewChat.title" },
-  { section: "agents", titleKey: "agentSettings.quickAcknowledgement.title" },
-  { section: "agents", titleKey: "settings.busyMessage.title", descriptionKey: "settings.busyMessage.description" },
-];
-
-const BACKGROUND_PROCESSES_ROW: ServerRow = {
-  section: "storage",
-  titleKey: "settings.backgroundProcesses.title",
-  descriptionKey: "settings.backgroundProcesses.description",
-};
-
-const MARKETPLACE_APPS_ROW: MarketplaceRow = { app: null, titleKey: "app.settingsPage.marketplaceApps" };
-
-const SEARCH_LIMIT = 12;
-
-function rankRows(query: string, rows: ReadonlyArray<SearchRow>, text: (key: AppTextKey) => string): SearchRow[] {
-  const needle = query.toLocaleLowerCase();
-  const score = (row: SearchRow) => {
-    const title = text(row.titleKey).toLocaleLowerCase();
-    if (title.startsWith(needle)) return 0;
-    if (title.includes(needle)) return 1;
-    const described = [
-      ...(row.descriptionKey ? [text(row.descriptionKey)] : []),
-      ...("section" in row ? [...(row.searchKeys ?? []).map(text), ...(row.searchNames ?? [])] : []),
-    ];
-    return described.some((words) => words.toLocaleLowerCase().includes(needle)) ? 2 : 3;
-  };
-  return rows
-    .map((row) => ({ row, rank: score(row) }))
-    .filter((entry) => entry.rank < 3)
-    .sort((a, b) => a.rank - b.rank)
-    .slice(0, SEARCH_LIMIT)
-    .map((entry) => entry.row);
+function clearMarks(root: HTMLElement): void {
+  for (const marked of root.querySelectorAll("[data-search-match]")) marked.removeAttribute("data-search-match");
 }
 
-export function SettingsPage(props: { kind: SettingsKind }) {
-  const i18n = useI18n();
+function markRow(root: HTMLElement, panel: string, anchor: string): boolean {
+  const selector: string = `.settings-modal-tab-panel[data-tab="${panel}"] [data-settings-row="${anchor}"]`;
+  const found = root.querySelector(selector);
+  const target = found?.closest(".settings-modal-card > *") ?? found;
+  if (!(target instanceof HTMLElement)) return false;
+  clearMarks(root);
+  target.setAttribute("data-search-match", "");
+  target.scrollIntoView({ block: "center" });
+  target.querySelector<HTMLElement>("button, input, select, [tabindex]")?.focus({ preventScroll: true });
+  return true;
+}
+
+function useSettingsNavigation(kind: SettingsKind, query: () => string) {
   const windowPage = useWindowPage();
-  const settings = useSettings();
-  const serverSettings = useServerSettings();
-  const platform = usePlatform();
-  const connectors = useConnectors();
-  const { activeServer } = useServers();
-  const { signedInAccount } = useAuth();
-  const [personalQuery, setPersonalQuery] = createSignal("");
-  const query = () => (props.kind === "personal" ? personalQuery() : windowPage.serverSettingsQuery());
-  const setQuery = (value: string) =>
-    props.kind === "personal" ? setPersonalQuery(value) : windowPage.setServerSettingsQuery(value);
-  onCleanup(() => windowPage.setServerSettingsQuery(""));
-  const tabShown = (tab: SettingsTab) =>
-    settingsTabShown(tab, { platform: platform.appInfo()?.platform, chatWindow: platform.chatWindow !== null });
-  const searchRows = (): SearchRow[] => {
-    const server = activeServer();
-    const personal = SEARCH_ROWS.filter(
-      (row) => tabShown(row.tab) && settingsRowShown(row, platform.appInfo()?.platform),
-    );
-    if (!server) return personal;
-    return [
-      ...personal,
-      ...(activeServerHasProviderSettings(server) ? [PROVIDERS_ROW] : []),
-      ...(serverSupportsCapability(server, "agent-import-v1") ? [IMPORT_ROW] : []),
-      ...(serverHasAgentDefaults(server) ? AGENTS_ROWS : []),
-      ...(serverHasBackgroundProcesses(server) &&
-      canManageStorage(server) &&
-      (server.kind === "local" || server.state === "online")
-        ? [BACKGROUND_PROCESSES_ROW]
-        : []),
-      MARKETPLACE_APPS_ROW,
-      ...connectors.active.available().map(
-        ({ id }): MarketplaceRow => ({
-          app: id,
-          titleKey: CONNECTOR_LISTINGS[id].title,
-          descriptionKey: CONNECTOR_LISTINGS[id].tagline,
-        }),
-      ),
-    ];
-  };
-  const results = () =>
-    props.kind === "personal" && query().trim() ? rankRows(query().trim(), searchRows(), (key) => i18n.t(key)) : null;
-  const resultStatus = () => {
-    const rows = results();
-    if (!rows) return "";
-    return rows.length > 0
-      ? i18n.t("app.settingsPage.resultCount", { count: rows.length })
-      : i18n.t("app.settingsPage.noResults");
-  };
-  let content: HTMLElement | undefined;
-  const [contentElement, setContentElement] = createSignal<HTMLElement | undefined>();
-  let nav: HTMLElement | undefined;
+  const [content, setContent] = createSignal<HTMLElement | undefined>();
+  const first: SettingsView = { place: kind, kind: kind === "personal" ? "home" : "all" };
+  const view = createMemo(() => {
+    const current = windowPage.settingsView();
+    return current.place === kind ? current : first;
+  });
+  let backButton: HTMLButtonElement | undefined;
+  let searchField: HTMLDivElement | undefined;
 
-  const openResult = (row: SearchRow) => {
-    setQuery("");
-    if ("app" in row) {
-      settings.setPendingPluginConnect(false);
-      settings.setPendingPluginSlug(row.app);
-      settings.setSkillsMarketplaceOpen(true);
-      return;
-    }
-    if ("section" in row) {
-      const server = activeServer();
-      if (server) serverSettings.openServerSettings(server.id, null, row.section);
-      return;
-    }
-    settings.openAppSettings(null, undefined);
-    flush();
-    settings.openAppSettings(null, row.tab);
-    flush();
-    if (!content) return;
-    for (const marked of content.querySelectorAll("[data-search-match]")) marked.removeAttribute("data-search-match");
-    if (row.anchor) markRow(content, row.tab, row.anchor);
-  };
+  const go = (next: NextView) =>
+    windowPage.showSettingsView({ ...next, from: { ...untrack(view), query: untrack(query) } });
+  const back = () => windowPage.showSettingsView(untrack(view).from ?? { place: "personal", kind: "home" });
+  const focusSearch = () => searchField?.querySelector("input")?.focus();
 
-  const markRow = (root: HTMLElement, tab: SettingsTab, anchor: AppTextKey): boolean => {
-    const selector: string = `.settings-modal-tab-panel[data-tab="${tab}"] [data-settings-row="${anchor}"]`;
-    const found = root.querySelector(selector);
-    const target = found?.closest(".settings-modal-card > *") ?? found;
-    if (!(target instanceof HTMLElement)) return false;
-    for (const marked of root.querySelectorAll("[data-search-match]")) marked.removeAttribute("data-search-match");
-    target.setAttribute("data-search-match", "");
-    target.scrollIntoView({ block: "center" });
-    target.querySelector<HTMLElement>("button, input, select, [tabindex]")?.focus({ preventScroll: true });
-    return true;
-  };
-
-  let handledRowNonce = 0;
   createEffect(
-    () => ({ request: settings.appSettingRowRequest(), root: contentElement() }),
-    ({ request, root }) => {
-      if (props.kind !== "personal" || !request || !root || request.nonce === handledRowNonce) return;
-      handledRowNonce = request.nonce;
-      if (markRow(root, request.tab, request.anchor)) return;
-      return waitForSettingRow(root, () => markRow(root, request.tab, request.anchor));
+    () => ({ shown: view(), root: content() }),
+    ({ shown, root }) => {
+      if (!root) return;
+      clearMarks(root);
+      const panel = shown.tab ?? shown.section;
+      const row = shown.row;
+      if (panel && row) {
+        if (markRow(root, panel, row)) return;
+        backButton?.focus();
+        return waitForSettingRow(root, () => markRow(root, panel, row));
+      }
+      if (shown.kind === "home" || shown.query) focusSearch();
+      else backButton?.focus();
     },
   );
 
+  const focusOnSlash = (event: KeyboardEvent) => {
+    const target = event.target instanceof HTMLElement ? event.target : null;
+    if (event.key !== "/" || event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (target?.closest("input, textarea, select, [contenteditable], [role=dialog], [role=alertdialog]")) return;
+    event.preventDefault();
+    focusSearch();
+  };
+  document.addEventListener("keydown", focusOnSlash);
+  onCleanup(() => document.removeEventListener("keydown", focusOnSlash));
+
+  return {
+    view,
+    go,
+    back,
+    content,
+    setContent,
+    setBackButton: (element: HTMLButtonElement) => (backButton = element),
+    setSearchField: (element: HTMLDivElement) => (searchField = element),
+  };
+}
+
+function SettingsBar(props: {
+  back: (() => void) | null;
+  onBackButton: (element: HTMLButtonElement) => void;
+  onField: (element: HTMLDivElement) => void;
+  children: JSX.Element;
+}) {
+  const { t } = useText();
+  return (
+    <div class="settings-page-bar" ref={(element) => props.onField(element)}>
+      <Show when={props.back}>
+        {(back) => (
+          <Button
+            ref={(element: HTMLButtonElement) => {
+              props.onBackButton(element);
+            }}
+            variant="ghost"
+            size="icon-lg"
+            type="button"
+            class="settings-page-back"
+            aria-label={t("settings.home.backTo")}
+            onClick={() => back()()}
+          >
+            <ArrowLeft aria-hidden="true" />
+          </Button>
+        )}
+      </Show>
+      {props.children}
+    </div>
+  );
+}
+
+function SettingsLinks(props: {
+  title?: string | undefined;
+  first?: boolean;
+  hits: readonly SettingsHit[];
+  onOpen: (hit: SettingsHit) => void;
+}) {
+  return (
+    <section class="settings-page-links" data-first={props.first ? "" : undefined} aria-label={props.title}>
+      <Show when={props.title}>{(title) => <h3 class="settings-page-links-title">{title()}</h3>}</Show>
+      <ul class="settings-page-results">
+        <For each={props.hits} keyed={(hit) => hit.id}>
+          {(hit) => {
+            const Icon = untrack(hit).icon;
+            return (
+              <li>
+                <Button variant="ghost" type="button" class="settings-page-result" onClick={() => props.onOpen(hit())}>
+                  <span class="settings-page-result-section">
+                    <Icon aria-hidden="true" />
+                    {hit().place}
+                  </span>
+                  <span class="settings-page-result-title">{hit().title}</span>
+                </Button>
+              </li>
+            );
+          }}
+        </For>
+      </ul>
+    </section>
+  );
+}
+
+function useTaskCards(choices: ReturnType<typeof useSettingChoices>["choices"]) {
+  const { t, format } = useText();
+  const settings = useSettings();
+  const { activeServer } = useServers();
+  const { agentStatus } = useAgents();
+  const { teamPresence } = usePresence();
+  const { taskShown } = useSettingsPlaces();
+  const labelOf = (id: string) => choices().find((choice) => choice.id === id)?.valueLabel ?? "";
+
+  function modelState(): string | null {
+    const providers = agentStatus().providers;
+    if (!providers || providers.some((provider) => provider.state === "checking")) return null;
+    const names = providers
+      .filter((provider) => provider.state === "available" && !provider.off)
+      .map((provider) => provider.displayName ?? agentProviderDescriptor(provider.id).displayName);
+    if (names.length === 0) return t("settings.task.models.none");
+    return names.length > 2
+      ? t("settings.task.models.count", { count: names.length })
+      : t("settings.task.models.connected", { names: format.list(names) });
+  }
+
+  function state(task: SettingsTask): string | null {
+    const server = activeServer();
+    switch (task.id) {
+      case "looks":
+        return t("settings.task.looks.now", {
+          theme: labelOf("appearance:settings.appearance.theme.title"),
+          size: labelOf("appearance:settings.interfaceSize.title"),
+          language: labelOf("appearance:settings.language.title"),
+        });
+      case "quiet": {
+        const sound = labelOf("notifications:settings.taskSound.title");
+        return settings.generalSettings().desktopNotifications
+          ? t("settings.task.quiet.on", { sound })
+          : t("settings.task.quiet.off", { sound });
+      }
+      case "models":
+        return modelState();
+      case "control":
+        if (server?.kind === "local" || server?.role === "owner") return t("settings.task.control.owner");
+        if (server?.role === "admin") return t("settings.task.control.admin");
+        return server?.role === "member" ? t("settings.task.control.member") : null;
+      case "data":
+        if (!server) return null;
+        return server.kind === "local"
+          ? t("settings.task.data.computer")
+          : t("settings.task.data.server", { server: server.name });
+      case "people": {
+        const count = teamPresence().members.length;
+        return count > 0 ? t("settings.task.people.count", { count }) : null;
+      }
+    }
+  }
+
+  return (): SettingsTaskCard[] => SETTINGS_TASKS.filter(taskShown).map((task) => ({ task, state: state(task) }));
+}
+
+function useOpenHit(go: (view: NextView) => void) {
+  const settings = useSettings();
+  return ({ target }: SettingsHit) => {
+    if (target.kind === "app") {
+      settings.setPendingPluginConnect(false);
+      settings.setPendingPluginSlug(target.app);
+      settings.setSkillsMarketplaceOpen(true);
+    } else if (target.kind === "task") {
+      go({ place: target.task.rows.length > 0 ? "personal" : "server", kind: "task", task: target.task.id });
+    } else if (target.kind === "section") {
+      go({ place: "server", kind: "page", section: target.section, row: target.anchor });
+    } else {
+      go({
+        place: "personal",
+        kind: "page",
+        tab: target.tab,
+        row: target.kind === "row" ? target.anchor : undefined,
+      });
+    }
+  };
+}
+
+function useMoreHits() {
+  const { t } = useText();
+  const { activeServer } = useServers();
+  const { tabShown, sectionShown } = useSettingsPlaces();
+  const tabHit = (tab: SettingsTab): SettingsHit => {
+    const item = navItem(tab);
+    return {
+      id: `page:${tab}`,
+      target: { kind: "page", tab },
+      title: t(item.titleKey),
+      place: t(item.group ?? "app.settingsPage.title"),
+      icon: item.icon,
+    };
+  };
+  const sectionHits = (sections: readonly ServerSettingsSection[]): SettingsHit[] =>
+    SERVER_NAV_SECTIONS.filter((item) => sections.includes(item.value) && sectionShown(item.value)).map((item) => ({
+      id: `section:${item.value}`,
+      target: { kind: "section", section: item.value, anchor: undefined },
+      title: t(SERVER_SECTIONS[item.value].title),
+      place: activeServer()?.name ?? "",
+      icon: item.icon,
+    }));
+  return (task: SettingsTask): SettingsHit[] => [
+    ...task.moreTabs.filter(tabShown).map(tabHit),
+    ...sectionHits(task.moreSections),
+  ];
+}
+
+export function SettingsPage(props: { kind: SettingsKind }) {
+  return (
+    <Show when={props.kind === "personal"} fallback={<ServerPage />}>
+      <PersonalPage />
+    </Show>
+  );
+}
+
+function PersonalPage() {
+  const { t } = useText();
+  const windowPage = useWindowPage();
+  const settings = useSettings();
+  const { activeServer } = useServers();
+  const { tabShown, sectionShown } = useSettingsPlaces();
+  const [query, setQuery] = createSignal(untrack(windowPage.settingsView).query ?? "");
+  const [searched, setSearched] = createSignal(untrack(query).trim());
+  const [rowLimit, setRowLimit] = createSignal(ROW_LIMIT);
+  const [rowCounts, setRowCounts] = createSignal<Readonly<Record<string, number>>>({});
+  const [done, setDone] = createSignal<{ query: string; name: string; value: string; undo: () => void } | null>(null);
+  const navigation = useSettingsNavigation("personal", query);
+  const { view, go, back } = navigation;
+  const { choices, changed, resetAll } = useSettingChoices();
+  const finder = useSettingsSearch(choices);
+  const cards = useTaskCards(choices);
+  const openHit = useOpenHit(go);
+  const moreHits = useMoreHits();
+
+  createEffect(windowPage.settingsView, (shown) => {
+    setQuery(shown.query ?? "");
+  });
+  createEffect(query, (text) => {
+    const next = text.trim();
+    const timer = window.setTimeout(() => setSearched(next), next ? SEARCH_PAUSE_MS : 0);
+    return () => window.clearTimeout(timer);
+  });
+  createEffect(searched, () => {
+    setRowLimit(ROW_LIMIT);
+  });
+
+  const searching = () => query().trim() !== "";
+  const mode = () => (searching() ? "search" : view().kind);
+  const task = () => {
+    const id = view().task;
+    return !searching() && view().kind === "task" && id ? settingsTask(id) : null;
+  };
+  const hits = createMemo(() => finder.search(searched()));
+  const rowHits = createMemo(() =>
+    hits().items.flatMap((hit) => (hit.target.kind === "row" ? [{ hit, target: hit.target }] : [])),
+  );
+  const linkHits = createMemo(() =>
+    hits()
+      .items.filter((hit) => hit.target.kind !== "row")
+      .slice(0, LINK_LIMIT),
+  );
+  const offer = createMemo(() => (searching() ? finder.offer(query()) : null));
+  const lastDone = () => (done()?.query === query().trim() ? done() : null);
+
+  const parts = createMemo(() => {
+    if (searching()) {
+      const panels = new Map<string, string[]>();
+      for (const { target } of rowHits().slice(0, rowLimit()))
+        panels.set(target.tab, [...(panels.get(target.tab) ?? []), target.anchor]);
+      return [...panels].map(([panel, rows]) => ({ panel, rows }));
+    }
+    const shown = task();
+    return shown
+      ? shown.rows.filter(({ tab }) => tabShown(tab)).map(({ tab, anchors }) => ({ panel: tab, rows: anchors }))
+      : null;
+  });
+  const shownRows = () => (parts() ?? []).reduce((sum, part) => sum + (rowCounts()[part.panel] ?? 0), 0);
+  const nothing = () => searching() && searched() !== "" && linkHits().length === 0 && shownRows() === 0;
+  const resultStatus = () => {
+    if (!searching()) return "";
+    const count = shownRows() + linkHits().length;
+    return count > 0 ? t("app.settingsPage.resultCount", { count }) : t("app.settingsPage.noResults");
+  };
+
+  function openTab(tab: string): void {
+    const item = navItems.find((entry) => entry.value === tab);
+    if (item) go({ place: "personal", kind: "page", tab: item.value });
+  }
+
+  function acceptOffer(): void {
+    const found = offer();
+    if (!found) return;
+    const { choice } = found;
+    found.option.set();
+    setDone({ query: query().trim(), name: choice.title, value: found.option.label, undo: choice.restore });
+  }
+
+  function openFirst(): void {
+    if (offer()) {
+      acceptOffer();
+      return;
+    }
+    setSearched(query().trim());
+    flush();
+    const first = hits().items[0];
+    if (!first) return;
+    const root = navigation.content();
+    if (first.target.kind === "row" && root && markRow(root, first.target.tab, first.target.anchor)) return;
+    openHit(first);
+  }
+
+  const pageView: SettingsPageView = {
+    key: () => `${mode()}:${view().tab ?? ""}:${view().task ?? ""}:${searching() ? searched() : ""}`,
+    title: () => {
+      if (searching()) {
+        const words = hits().corrected;
+        return words ? t("settings.home.resultsFor", { words }) : t("settings.home.results");
+      }
+      const shown = task();
+      return shown ? t(shown.titleKey) : null;
+    },
+    description: () => {
+      const shown = task();
+      if (shown) return t(shown.descriptionKey);
+      return searching() ? resultStatus() : null;
+    },
+    parts,
+    onOpen: openTab,
+    onRows: (panel, count) => {
+      if (untrack(rowCounts)[panel] !== count) setRowCounts((counts) => ({ ...counts, [panel]: count }));
+    },
+    more: () => (
+      <Show
+        when={searching()}
+        fallback={
+          <Show when={task()}>
+            {(shown) => <SettingsLinks title={t("settings.home.more")} hits={moreHits(shown())} onOpen={openHit} />}
+          </Show>
+        }
+      >
+        <Show when={linkHits().length > 0}>
+          <SettingsLinks first={hits().items[0]?.target.kind !== "row"} hits={linkHits()} onOpen={openHit} />
+        </Show>
+        <Show when={rowHits().length > rowLimit()}>
+          <Button
+            variant="outline"
+            type="button"
+            class="settings-page-more"
+            onClick={() => setRowLimit(rowHits().length)}
+          >
+            {t("settings.home.showMore", { count: rowHits().length - rowLimit() })}
+          </Button>
+        </Show>
+        <Show when={nothing()}>
+          <div class="settings-page-nothing">
+            <p>{t("settings.home.nothing", { query: searched() })}</p>
+            <Button variant="outline" type="button" onClick={() => go({ place: "personal", kind: "all" })}>
+              {t("settings.home.all")}
+            </Button>
+          </div>
+        </Show>
+      </Show>
+    ),
+  };
+
+  const serverSections = () => SERVER_NAV_SECTIONS.filter((item) => sectionShown(item.value));
+
   return (
     <SettingsPageFrame
+      view={mode()}
       heading={
-        <Show
-          when={props.kind === "personal"}
-          fallback={
-            <Show when={serverSettings.serverSettingsTarget()}>
-              {(server) => <ServerSettingsPageTitle server={server()} />}
-            </Show>
-          }
-        >
-          <h1 class="settings-page-title" tabindex={-1}>
-            {i18n.t("app.settingsPage.title")}
-          </h1>
-        </Show>
+        <h1 class="settings-page-title" tabindex={-1}>
+          {t("app.settingsPage.title")}
+        </h1>
       }
-      sectionsHidden={results() !== null}
       footer={
-        <Show
-          when={props.kind === "personal"}
-          fallback={
-            <PersonalSettingsLink
-              account={signedInAccount()}
-              onOpen={() => settings.openAppSettings(serverSettings.serverSettingsRestoreTarget())}
-            />
-          }
-        >
-          <Show when={activeServer()}>
-            {(server) => (
-              <ServerSettingsLink
-                server={server()}
-                onOpen={() => serverSettings.openServerSettings(server().id, settings.appSettingsRestoreTarget())}
-              />
-            )}
-          </Show>
+        <Show when={mode() === "all" ? activeServer() : undefined}>
+          {(server) => (
+            <>
+              <SettingsNavGroupLabel label={t("settings.home.onServer", { server: server().name })} />
+              <div class="settings-modal-nav">
+                <For each={serverSections()} keyed={(item) => item.value}>
+                  {(item) => {
+                    const Icon = untrack(item).icon;
+                    return (
+                      <Button
+                        variant="ghost"
+                        type="button"
+                        class="settings-modal-nav-item"
+                        onClick={() => go({ place: "server", kind: "page", section: item().value })}
+                      >
+                        <Icon aria-hidden="true" />
+                        <span>{t(SERVER_SECTIONS[item().value].title)}</span>
+                      </Button>
+                    );
+                  }}
+                </For>
+              </div>
+              <ServerSettingsLink server={server()} onOpen={() => go({ place: "server", kind: "all" })} />
+            </>
+          )}
         </Show>
       }
       onMounts={(mounts) => {
-        content = mounts?.content;
-        setContentElement(mounts?.content);
-        nav = mounts?.nav;
-        windowPage.setSettingsMounts(mounts);
+        navigation.setContent(mounts?.content);
+        windowPage.setSettingsMounts(withView(mounts, pageView));
       }}
       onEscape={() => {
         if (query()) setQuery("");
@@ -260,65 +482,175 @@ export function SettingsPage(props: { kind: SettingsKind }) {
       }}
       onClose={windowPage.showAgents}
     >
-      <SettingsSearchField
-        value={query()}
-        onInput={setQuery}
-        onEnter={() => {
-          if (props.kind === "server") {
-            openFirstSettingsSection(nav, windowPage.openFirstServerSection, query);
-            return;
-          }
-          const top = results()?.[0];
-          if (top) openResult(top);
-        }}
-      />
-      <Show when={props.kind === "personal"}>
-        <span class="sr-only" role="status">
-          {resultStatus()}
-        </span>
-        <Show when={results()}>
-          {(rows) => (
-            <Show
-              when={rows().length > 0}
-              fallback={<p class="settings-page-empty">{i18n.t("app.settingsPage.noResults")}</p>}
-            >
-              <ul class="settings-page-results" aria-label={i18n.t("app.settingsPage.results")}>
-                <For each={rows()}>
-                  {(row) => {
-                    const tab = "section" in row || "app" in row ? null : navItem(row.tab);
-                    const marketplace = "app" in row;
-                    const PlaceIcon = tab ? tab.icon : marketplace ? Store : Server;
-                    const place = () =>
-                      tab
-                        ? i18n.t(tab.titleKey)
-                        : marketplace
-                          ? i18n.t("marketplace.title")
-                          : (activeServer()?.name ?? "");
-                    const titleKey =
-                      "section" in row || "app" in row || row.anchor ? row.titleKey : navItem(row.tab).descriptionKey;
-                    return (
-                      <li>
-                        <Button
-                          variant="ghost"
-                          type="button"
-                          class="settings-page-result"
-                          onClick={() => openResult(row)}
-                        >
-                          <span class="settings-page-result-section">
-                            <PlaceIcon aria-hidden="true" />
-                            {place()}
-                          </span>
-                          <span class="settings-page-result-title">{i18n.t(titleKey)}</span>
-                        </Button>
-                      </li>
-                    );
-                  }}
-                </For>
-              </ul>
+      <SettingsBar
+        back={searching() ? () => setQuery("") : view().kind === "home" ? null : back}
+        onBackButton={navigation.setBackButton}
+        onField={navigation.setSearchField}
+      >
+        <SettingsSearchField value={query()} onInput={setQuery} onEnter={openFirst} />
+      </SettingsBar>
+      <span class="sr-only" role="status">
+        {resultStatus()}
+      </span>
+      <Show when={searching()}>
+        <Show
+          when={offer()}
+          fallback={
+            <Show when={lastDone()}>
+              {(change) => (
+                <div class="settings-page-offer" role="status">
+                  <span>{t("settings.home.done", { name: change().name, value: change().value })}</span>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    type="button"
+                    onClick={() => {
+                      change().undo();
+                      setDone(null);
+                    }}
+                  >
+                    {t("settings.home.undo")}
+                  </Button>
+                </div>
+              )}
             </Show>
+          }
+        >
+          {(found) => (
+            <Button variant="ghost" type="button" class="settings-page-offer" onClick={acceptOffer}>
+              <CornerDownLeft aria-hidden="true" />
+              <span>{t("settings.home.offer", { name: found().choice.title, value: found().option.label })}</span>
+              <kbd>{t("settings.home.offerKey")}</kbd>
+            </Button>
           )}
         </Show>
       </Show>
+      <Show when={mode() === "home"}>
+        <SettingsHome
+          cards={cards()}
+          changed={changed().map((choice) => ({ ...choice, page: t(navItem(choice.tab).titleKey) }))}
+          onOpenTask={(shown) =>
+            go({ place: shown.rows.length > 0 ? "personal" : "server", kind: "task", task: shown.id })
+          }
+          onOpenSetting={(id) => {
+            const choice = choices().find((item) => item.id === id);
+            if (choice) go({ place: "personal", kind: "page", tab: choice.tab, row: choice.anchor });
+          }}
+          onResetAll={() => resetAll(untrack(changed))}
+          onOpenAll={() => go({ place: "personal", kind: "all" })}
+        />
+      </Show>
+      <Show when={mode() === "all"}>
+        <h2 class="settings-page-heading">{t("settings.home.all")}</h2>
+      </Show>
+      <SettingsRowRequests root={navigation.content} settings={settings} />
+    </SettingsPageFrame>
+  );
+}
+
+function withView(mounts: SettingsPagePlacement | undefined, view: SettingsPageView) {
+  return mounts ? { ...mounts, view } : undefined;
+}
+
+function SettingsRowRequests(props: { root: () => HTMLElement | undefined; settings: ReturnType<typeof useSettings> }) {
+  let handledRowNonce = 0;
+  createEffect(
+    () => ({ request: props.settings.appSettingRowRequest(), root: props.root() }),
+    ({ request, root }) => {
+      if (!request || !root || request.nonce === handledRowNonce) return;
+      handledRowNonce = request.nonce;
+      if (markRow(root, request.tab, request.anchor)) return;
+      return waitForSettingRow(root, () => markRow(root, request.tab, request.anchor));
+    },
+  );
+  return null;
+}
+
+function ServerPage() {
+  const { t } = useText();
+  const windowPage = useWindowPage();
+  const settings = useSettings();
+  const serverSettings = useServerSettings();
+  const { signedInAccount } = useAuth();
+  const { sectionShown } = useSettingsPlaces();
+  const query = windowPage.serverSettingsQuery;
+  const setQuery = windowPage.setServerSettingsQuery;
+  const navigation = useSettingsNavigation("server", query);
+  const { view, go, back } = navigation;
+  const openHit = useOpenHit(go);
+  const moreHits = useMoreHits();
+  let nav: HTMLElement | undefined;
+  onCleanup(() => setQuery(""));
+  createEffect(windowPage.settingsView, (shown) => {
+    setQuery(shown.query ?? "");
+  });
+
+  const mode = () => (query().trim() ? "all" : view().kind);
+  const task = () => {
+    const id = view().task;
+    return mode() === "task" && id ? settingsTask(id) : null;
+  };
+  const parts = createMemo(
+    () =>
+      task()
+        ?.sections.filter(sectionShown)
+        .map((panel) => ({ panel, rows: null })) ?? null,
+  );
+  const pageView: SettingsPageView = {
+    key: () => `${mode()}:${view().section ?? ""}:${view().task ?? ""}`,
+    title: () => {
+      const shown = task();
+      return shown ? t(shown.titleKey) : null;
+    },
+    description: () => {
+      const shown = task();
+      return shown ? t(shown.descriptionKey) : null;
+    },
+    parts,
+    onOpen: (section) => {
+      const item = SERVER_NAV_SECTIONS.find((entry) => entry.value === section);
+      if (item) go({ place: "server", kind: "page", section: item.value });
+    },
+    onRows: () => undefined,
+    more: () => (
+      <Show when={task()}>
+        {(shown) => <SettingsLinks title={t("settings.home.more")} hits={moreHits(shown())} onOpen={openHit} />}
+      </Show>
+    ),
+  };
+
+  return (
+    <SettingsPageFrame
+      view={mode()}
+      heading={
+        <Show when={serverSettings.serverSettingsTarget()}>
+          {(server) => <ServerSettingsPageTitle server={server()} />}
+        </Show>
+      }
+      footer={
+        <PersonalSettingsLink
+          account={signedInAccount()}
+          onOpen={() => settings.openAppSettings(serverSettings.serverSettingsRestoreTarget())}
+        />
+      }
+      onMounts={(mounts) => {
+        nav = mounts?.nav;
+        navigation.setContent(mounts?.content);
+        windowPage.setSettingsMounts(withView(mounts, pageView));
+      }}
+      onEscape={() => {
+        if (query()) setQuery("");
+        else windowPage.showAgents();
+      }}
+      onClose={windowPage.showAgents}
+    >
+      <SettingsBar back={back} onBackButton={navigation.setBackButton} onField={navigation.setSearchField}>
+        <SettingsSearchField
+          value={query()}
+          onInput={setQuery}
+          onEnter={() => openFirstSettingsSection(nav, windowPage.openFirstServerSection, query)}
+        />
+      </SettingsBar>
     </SettingsPageFrame>
   );
 }

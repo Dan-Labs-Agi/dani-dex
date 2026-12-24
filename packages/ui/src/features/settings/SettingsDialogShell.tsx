@@ -3,10 +3,26 @@ import { cx, prefersReducedMotion } from "@dani-dex/ui/utils";
 import { type JSX, Portal } from "@solidjs/web";
 import { createEffect, createSignal, createUniqueId, onCleanup, Show, untrack } from "solid-js";
 
+export interface SettingsPagePart {
+  panel: string;
+  rows: readonly string[] | null;
+}
+
+export interface SettingsPageView {
+  key: () => string;
+  title: () => string | null;
+  description: () => string | null;
+  parts: () => readonly SettingsPagePart[] | null;
+  onOpen: (panel: string) => void;
+  onRows: (panel: string, count: number) => void;
+  more: () => JSX.Element;
+}
+
 export interface SettingsPagePlacement {
   nav: HTMLElement;
   content: HTMLElement;
   path: HTMLElement;
+  view?: SettingsPageView | undefined;
   onBack?: (back: SettingsPageBack | null) => void;
 }
 
@@ -104,6 +120,7 @@ export function SettingsNavGroupLabel(props: { label: string }) {
 export function SettingsDialogShell(props: SettingsDialogShellProps) {
   const titleId = createUniqueId();
   const descriptionId = createUniqueId();
+  const gathers = () => Boolean(props.page?.view?.parts());
   const pathTitle = () => props.crumb?.title ?? props.title;
   const pathParents = (): PageHeaderParent[] => {
     const crumb = props.crumb;
@@ -144,7 +161,7 @@ export function SettingsDialogShell(props: SettingsDialogShellProps) {
   }
 
   createEffect(
-    () => props.contentKey,
+    () => `${props.page?.view?.key() ?? ""}|${props.contentKey}`,
     () => {
       if (scrollElement) scrollElement.scrollTop = 0;
       queueMicrotask(updateScrollFades);
@@ -195,6 +212,7 @@ export function SettingsDialogShell(props: SettingsDialogShellProps) {
             <section
               ref={(element) => props.onContentElement?.(element)}
               class={cx("settings-modal settings-modal-page", props.class)}
+              data-parts={gathers() ? "" : undefined}
               aria-labelledby={titleId}
               aria-describedby={descriptionId}
             >
@@ -209,21 +227,24 @@ export function SettingsDialogShell(props: SettingsDialogShellProps) {
                     />
                   </Portal>
                 </Show>
-                <p id={descriptionId} class="settings-page-description">
-                  {props.description}
-                </p>
                 <div
                   class="settings-modal-scroll-frame"
                   data-scroll-up={canScrollUp() ? "" : undefined}
                   data-scroll-down={canScrollDown() ? "" : undefined}
                 >
                   <div ref={registerScrollElement} class="settings-modal-content" onScroll={updateScrollFades}>
-                    <Show when={!props.crumb}>
-                      <h2 id={titleId} class="settings-page-heading">
-                        {props.title}
-                      </h2>
-                    </Show>
+                    <header class="settings-page-intro" hidden={Boolean(props.crumb)}>
+                      <Show when={!props.crumb}>
+                        <h2 id={titleId} class="settings-page-heading">
+                          {page().view?.title() ?? props.title}
+                        </h2>
+                      </Show>
+                      <p id={descriptionId} class="settings-page-description">
+                        {page().view?.description() ?? props.description}
+                      </p>
+                    </header>
                     {props.children}
+                    <Show when={!props.crumb && gathers()}>{page().view?.more()}</Show>
                   </div>
                 </div>
                 <div class="settings-modal-footer">{props.footer}</div>
