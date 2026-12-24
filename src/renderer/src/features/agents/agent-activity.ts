@@ -6,7 +6,7 @@ import { createMemo } from "solid-js";
 import { useTurns } from "../../turns";
 import { useAgentTasks } from "../agent-tasks/agent-tasks-context";
 import { useConversation } from "../conversation/conversation-context";
-import { workKinds } from "../conversation/turn-steps";
+import { createWorkKinds } from "../conversation/turn-steps";
 import { attentionByAgent, keepEqualRecord } from "./agent-runtime-snapshot";
 import { agentThreadAttention } from "./agent-thread-attention";
 import { useAgents } from "./agents-context";
@@ -39,9 +39,8 @@ export function createAgentActivity() {
     return keepPrevious(previous, turns);
   });
 
-  const activities = createMemo((previous?: Record<string, ActivityIconKind>) =>
-    keepPrevious(previous, workKinds(workingTurns(), turnStepLines())),
-  );
+  const workKinds = createWorkKinds(workingTurns, turnStepLines);
+  const activities = createMemo((previous?: Record<string, ActivityIconKind>) => keepPrevious(previous, workKinds()));
 
   const agentStates = createMemo((previous?: Record<string, SidebarAgentState>) =>
     keepPrevious(

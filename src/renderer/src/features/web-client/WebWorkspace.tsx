@@ -300,7 +300,7 @@ import {
   readerCanDeleteMessage,
 } from "../conversation/message-delete-access";
 import { webEventRoutinesApi } from "../conversation/routine-webhooks-api";
-import { workKinds } from "../conversation/turn-steps";
+import { createWorkKinds } from "../conversation/turn-steps";
 import { trackUsageLimitShown, usageLimitAskFrom } from "../conversation/usage-limit-ask";
 import { CreditModelsProvider, createCreditModels, useCreditModels } from "../credits/credits-context";
 import { createCrmEnabled } from "../crm/crm-enabled";
@@ -2402,11 +2402,9 @@ function WebWorkspaceFrame(props: WebWorkspaceProps) {
       ),
     };
   });
+  const workKinds = createWorkKinds(() => sidebarActivity().activeTurns, workspace.stepLines);
   const sidebarAgentStates = createMemo(() =>
-    computeSidebarAgentStates({
-      ...sidebarActivity(),
-      activities: workKinds(sidebarActivity().activeTurns, workspace.stepLines()),
-    }),
+    computeSidebarAgentStates({ ...sidebarActivity(), activities: workKinds() }),
   );
   const sidebarChannelWaitStates = createMemo(() =>
     sidebarChannelWaits({

@@ -5,7 +5,7 @@ import type { AgentWork } from "@dani-dex/ui/features/conversation/AgentActivity
 import { type AgentStep, type AgentStepsFacts, countToolSteps } from "@dani-dex/ui/features/conversation/AgentSteps";
 import { silentAgentAnswer } from "@dani-dex/ui/features/conversation/new-message-tally";
 import type { TraceSpan } from "@dani-dex/ui/features/conversation/TraceWaterfall";
-import { createMemo } from "solid-js";
+import { createEffect, createMemo, createSignal } from "solid-js";
 import type { TurnStepLine, TurnStepLines } from "./turn-step-lines";
 
 const NO_STEPS: AgentStep[] = [];
@@ -54,7 +54,7 @@ interface TraceLabels {
 
 type TimedStep = { step: AgentStep; at: number };
 
-function lineStep({ id, text, activity, endedAt, error }: TurnStepLine): AgentStep {
+export function lineStep({ id, text, activity, endedAt, error }: TurnStepLine): AgentStep {
   return { id, kind: "progress", text, activity, endedAt, error };
 }
 
@@ -194,17 +194,43 @@ function turnWork(
   return writing ? { state: "writing", kind: "edit", ...counted } : { state: "working", kind: "think", ...counted };
 }
 
-export function workKinds(
-  activeTurns: Record<string, string | null>,
-  lines: TurnStepLines,
-): Record<string, ActivityIconKind> {
-  const kinds: Record<string, ActivityIconKind> = {};
-  for (const [agentId, turnId] of Object.entries(activeTurns)) {
-    const line = turnId ? lines[turnId]?.lines.at(-1) : undefined;
-    if (line)
-      kinds[agentId] = turnWork([lineStep(line)], undefined, { waiting: false, writing: false, now: line.at }).kind;
-  }
-  return kinds;
+export function createWorkKinds(
+  activeTurns: () => Record<string, string | null>,
+  lines: () => TurnStepLines,
+): () => Record<string, ActivityIconKind> {
+  const [now, setNow] = createSignal(Date.now());
+  const newest = createMemo(() => {
+    const turns = lines();
+    return Object.entries(activeTurns()).flatMap(([agentId, turnId]) => {
+      const line = turnId ? turns[turnId]?.lines.at(-1) : undefined;
+      return line ? [{ agentId, line }] : [];
+    });
+  });
+  createEffect(
+    () =>
+      Math.min(
+        ...newest()
+          .map(({ line }) => resultEnd(line))
+          .filter((end) => end > now()),
+      ),
+    (end) => {
+      if (!Number.isFinite(end)) return;
+      const timer = window.setTimeout(() => setNow(end), end - Date.now());
+      return () => window.clearTimeout(timer);
+    },
+  );
+  return createMemo(() =>
+    Object.fromEntries(
+      newest().map(({ agentId, line }) => [
+        agentId,
+        turnWork([lineStep(line)], undefined, { waiting: false, writing: false, now: now() }).kind,
+      ]),
+    ),
+  );
+}
+
+function resultEnd(line: TurnStepLine): number {
+  return (line.endedAt ?? Number.NEGATIVE_INFINITY) + RESULT_SHOWN_MS;
 }
 
 export function isTurnAnswer(message: AgentMessage): boolean {
