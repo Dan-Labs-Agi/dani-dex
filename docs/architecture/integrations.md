@@ -492,9 +492,13 @@ object with the Composio slug. A caller does not choose the picture. The part us
 
 1. The Composio logo of `composioSlug`, in its light or its dark form.
 2. The mark in `BUNDLED_APP_MARKS` ([`brand-marks.tsx`](../../packages/ui/src/features/settings/brand-marks.tsx)),
-   which needs no network. It also shows when the Composio logo is still not there after one second.
+   which needs no network.
 3. The `iconUrl` of the catalog entry, when the app has no bundled mark.
 4. A glyph.
+
+A picture has a time limit, because a blocked host can give no answer and no error for minutes. The limit starts when the
+picture comes on the screen. It is one second for an app with a bundled mark, and four seconds for all other apps. After
+the limit, the part shows the next source and keeps the request open. When the Composio logo comes later, it takes its place.
 
 A logo that is a full square with its own background fills the box. All other logos keep an inner space. The host sends
 no CORS header, so the window cannot read the pixels.

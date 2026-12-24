@@ -48,18 +48,8 @@
   outline-offset: -1px;
 }
 
-.composio-logo-loading {
+.composio-logo-waiting {
   display: none;
-}
-
-.composio-logo-stand-in {
-  animation: composio-logo-stand-in 1ms 1s both;
-}
-
-@keyframes composio-logo-stand-in {
-  from {
-    visibility: hidden;
-  }
 }
 
 .integration-logo-tile > .composio-logo {

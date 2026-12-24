@@ -1,7 +1,8 @@
 import { composioLogoUrl } from "@dani-dex/contracts/composio-apps";
 import { Puzzle } from "@dani-dex/ui";
-import { createSignal, Show } from "solid-js";
+import { createSignal, For, onSettled, Show } from "solid-js";
 import { documentColorScheme } from "../../document-color-scheme";
+import { observeOnScreen } from "../../on-screen";
 import { cx } from "../../utils";
 import { BUNDLED_APP_MARKS } from "../settings/brand-marks";
 import { LogoTile, type LogoTileSize } from "../settings/IntegrationLayout";
@@ -15,48 +16,91 @@ export interface AppLogoSource {
 
 const FULL_SQUARE_LOGOS: ReadonlySet<string> = new Set(fullSquareLogos);
 
+const MARK_WAIT_MS = 1_000;
+const ADDRESS_WAIT_MS = 4_000;
+
+function LogoImage(props: {
+  url: string;
+  waitMs: number;
+  class: string;
+  onLoad: () => void;
+  onError: () => void;
+  onLate: () => void;
+}) {
+  let image: HTMLImageElement | undefined;
+  onSettled(() => {
+    if (!image) return;
+    let timer: number | undefined;
+    const leaveScreen = observeOnScreen(image, (onScreen) => {
+      window.clearTimeout(timer);
+      if (onScreen) timer = window.setTimeout(() => props.onLate(), props.waitMs);
+    });
+    return () => {
+      leaveScreen();
+      window.clearTimeout(timer);
+    };
+  });
+  return (
+    <img
+      ref={(element) => {
+        image = element;
+      }}
+      class={props.class}
+      src={props.url}
+      alt=""
+      loading="lazy"
+      draggable={false}
+      onLoad={() => props.onLoad()}
+      onError={() => props.onError()}
+    />
+  );
+}
+
 export function ComposioLogo(props: { app: AppLogoSource | null | undefined; class?: string | undefined }) {
   const [failed, setFailed] = createSignal<readonly string[]>([]);
-  const [loaded, setLoaded] = createSignal<string | null>(null);
+  const [loaded, setLoaded] = createSignal<readonly string[]>([]);
+  const [late, setLate] = createSignal<readonly string[]>([]);
   const bundledMark = () => BUNDLED_APP_MARKS.get(props.app?.bundledMark ?? props.app?.composioSlug ?? "");
   const composioUrl = () => {
     const slug = props.app?.composioSlug;
     return slug ? composioLogoUrl(slug, documentColorScheme() === "dark") : null;
   };
-  const src = () =>
-    [composioUrl(), bundledMark() ? null : props.app?.iconUrl].find((url) => url && !failed().includes(url)) ?? null;
-  const fullSquare = () => {
-    const name = src() === composioUrl() ? props.app?.composioSlug : src();
+  const sources = () =>
+    [composioUrl(), bundledMark() ? null : props.app?.iconUrl].flatMap((url) =>
+      url && !failed().includes(url) ? [url] : [],
+    );
+  const shown = () => sources().find((url) => loaded().includes(url) || !late().includes(url));
+  const requested = () => {
+    const last = shown();
+    return last ? sources().slice(0, sources().indexOf(last) + 1) : sources();
+  };
+  const fullSquare = (url: string) => {
+    const name = url === composioUrl() ? props.app?.composioSlug : url;
     return Boolean(name && FULL_SQUARE_LOGOS.has(name));
   };
-  const standIn = () => (src() === null || src() !== loaded() ? bundledMark() : undefined);
   return (
     <>
-      <Show when={src()} keyed>
+      <For each={requested()}>
         {(url) => (
-          <img
+          <LogoImage
+            url={url}
+            waitMs={bundledMark() ? MARK_WAIT_MS : ADDRESS_WAIT_MS}
             class={cx(
               "composio-logo",
-              fullSquare() && "composio-logo-full",
-              standIn() && "composio-logo-loading",
+              fullSquare(url) && "composio-logo-full",
+              url !== shown() && "composio-logo-waiting",
               props.class,
             )}
-            src={url}
-            alt=""
-            loading={bundledMark() ? "eager" : "lazy"}
-            draggable={false}
-            onLoad={() => setLoaded(url)}
+            onLoad={() => setLoaded((urls) => [...urls, url])}
             onError={() => setFailed((urls) => [...urls, url])}
+            onLate={() => setLate((urls) => [...urls, url])}
           />
         )}
-      </Show>
-      <Show when={standIn()} keyed>
-        {(Mark) => (
-          <Mark class={cx("composio-logo composio-logo-full", src() && "composio-logo-stand-in", props.class)} />
-        )}
-      </Show>
-      <Show when={src() === null && !bundledMark()}>
-        <Puzzle class={props.class} aria-hidden="true" />
+      </For>
+      <Show when={shown() === undefined}>
+        <Show when={bundledMark()} fallback={<Puzzle class={props.class} aria-hidden="true" />} keyed>
+          {(Mark) => <Mark class={cx("composio-logo composio-logo-full", props.class)} />}
+        </Show>
       </Show>
     </>
   );

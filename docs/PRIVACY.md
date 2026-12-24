@@ -1261,10 +1261,11 @@ Network traffic can also occur when:
 - a user or an agent visits a page in the embedded browser;
 - a page, card or workflow step shows the logo of an app. The desktop app and the browser client read the picture from
   `logos.composio.dev`, with the Composio name of the app in the address, also when the user has no Composio account.
-  When Composio has no logo for the app, or its picture does not load, they read the app's own icon from the address in
-  the Marketplace catalog, such as the app maker's site. For Slack, Discord, Telegram, WhatsApp, GitHub, 1Password,
-  Bitwarden, X, Stripe and Composio the second source is a mark that is part of dani-dex, not an address. Proton Pass
-  has only such a mark, so its logo needs no request. They send no account data;
+  When Composio has no logo for the app, or its picture does not load or is not there after four seconds on the screen,
+  they read the app's own icon from the address in the Marketplace catalog, such as the app maker's site. For Slack,
+  Discord, Telegram, WhatsApp, GitHub, 1Password, Bitwarden, X, Stripe and Composio the second source is a mark that is
+  part of dani-dex, not an address. Proton Pass has only such a mark, so its logo needs no request. They send no account
+  data;
 - a user submits text that is not a web address in the browser address bar, which sends the query to Google Search;
 - a user clicks a web link in a chat of the desktop app or the web client, and it opens in the
   system browser or a new browser tab. dani-dex adds `utm_source=dani-dex` to the address, so the
