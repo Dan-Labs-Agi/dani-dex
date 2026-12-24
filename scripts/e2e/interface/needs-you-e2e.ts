@@ -98,9 +98,12 @@ const both = (jobs: number, requests: number) =>
 const pill = (page: Page, name: string) => sidebar(page).getByRole("button", { name, exact: true });
 const panel = (page: Page, name: string) => page.getByRole("dialog", { name, exact: true });
 const openButton = (page: Page, name: string) =>
-  page.getByRole("button", { name: english("sidebar.runningNow.open", { name }), exact: true });
+  page.getByRole("dialog").getByRole("button", { name: english("sidebar.runningNow.open", { name }), exact: true });
 const button = (page: Page, key: "prompt.approval.allow" | "sidebar.runningNow.undo" | "sidebar.runningNow.seeAll") =>
   page.getByRole("dialog").getByRole("button", { name: english(key), exact: true });
+
+const waitingGroup = (page: Page) =>
+  sidebar(page).getByRole("region", { name: english("sidebar.waiting.requests", { count: 1 }), exact: true });
 
 async function sidebarAgents(page: Page): Promise<SidebarAgent[]> {
   const ids = await sidebar(page)
@@ -130,9 +133,7 @@ async function run(page: Page): Promise<void> {
   await pill(page, both(2, 1)).waitFor({ timeout: WAIT_MS });
   pass("The pill counts a chat and a thread that run, and one request.");
 
-  await sidebar(page)
-    .getByRole("region", { name: english("sidebar.waiting.requests", { count: 1 }), exact: true })
-    .waitFor({ timeout: WAIT_MS });
+  await waitingGroup(page).getByText(second.name).first().waitFor({ timeout: WAIT_MS });
   pass("The Needs you group counts the request.");
 
   await pill(page, both(2, 1)).click();
@@ -147,9 +148,7 @@ async function run(page: Page): Promise<void> {
 
   await pill(page, both(2, 1)).click();
   await openButton(page, second.name).click();
-  await sidebar(page)
-    .locator(`.sidebar-agent-item[data-chat-id=${JSON.stringify(second.id)}] [aria-pressed="true"]`)
-    .waitFor({ timeout: WAIT_MS });
+  await waitingGroup(page).locator('[aria-pressed="true"]').waitFor({ timeout: WAIT_MS });
   pass("Open on a request shows the chat of the agent that asks.");
 
   await pill(page, both(2, 1)).click();
