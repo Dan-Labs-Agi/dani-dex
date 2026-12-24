@@ -34,23 +34,39 @@ const { QUIET_ANSWER } = await import("../../../src/backend/messaging/messaging-
 const rendererModule = (path: string) => import(resolve(import.meta.dirname, "../../../src/renderer/src", path));
 const { toAgentMessages }: { toAgentMessages: (messages: ConversationMessage[], agentId: string) => Row[] } =
   await rendererModule("app-message-projection.ts");
-const {
-  naturalThreadRows,
-}: { naturalThreadRows: (messages: Row[], provider: "codex", held: (message: Row) => boolean) => Row[] } =
+const { naturalThreadRows }: { naturalThreadRows: (messages: Row[], provider: "codex", held: Hold) => Row[] } =
   await rendererModule("features/conversation/narration-rows.ts");
-const {
-  createTurnStreamHold,
-}: { createTurnStreamHold: (activeTurnId: () => string | null) => (message: Row) => boolean } = await rendererModule(
-  "features/conversation/turn-stream-hold.ts",
-);
+const { createTurnStreamHold }: { createTurnStreamHold: (activeTurnId: () => string | null) => Hold } =
+  await rendererModule("features/conversation/turn-stream-hold.ts");
+const { createScrollStore }: { createScrollStore: (deps: MainChat) => { shownMessages: () => Row[] } } =
+  await rendererModule("features/conversation/stores/scroll-store.ts");
 
+type Hold = (message: Row, rows: () => readonly Row[]) => boolean;
 interface Row {
   id: string;
   turnId?: string;
   author: string;
   kind?: string;
+  itemType?: string;
   body: string;
   streaming?: boolean;
+  routine?: { runId: string };
+  exchange?: { direction: "incoming"; replyToMessageId: string | null };
+}
+
+interface MainChat {
+  props: {
+    messages: Row[];
+    activeTurnId: string | null;
+    responseStyle: "natural";
+    agent: { id: string; provider: "codex" };
+  };
+  pendingMessages: () => Row[];
+  handedOverRowKeys: () => ReadonlyMap<string, string>;
+  elements: Record<"scrollElement" | "virtualRoot" | "unreadMessagesDivider", () => undefined>;
+  sticky: { getStickToLatest: () => boolean; getCurrentUnreadCount: () => number };
+  markingRead: () => boolean;
+  drawLatestFirst: () => boolean;
 }
 
 const FIRST_NOTE = "Let me look at the **release notes** first.";
@@ -80,6 +96,19 @@ export async function start(path: string) {
   const x = \`a \${path}\`;
 }
 \`\`\`
+
+1. Run this in the folder:
+    \`\`\`bash
+    npm install
+    \`\`\`
+2. Then read the log.
+
+~~~bash
+echo "**not bold** [1"
+~~~
+The log starts with **one banner** line.
+
+${"#".repeat(40)} Build log ${"#".repeat(40)}
 
 Some snake_case_name and __init__ file. 中文**粗体**文字，然后继续。 The interval [0, 1) stays. It costs $5 and $$x + y$$ too. \\(a + b\\) end.
 
@@ -125,10 +154,20 @@ const openHtml = (text: string) =>
     .trimEnd();
 
 function checkEveryCut(): void {
+  const started = performance.now();
+  clearTextLength(`${"#".repeat(28)} Build `);
+  assert.ok(performance.now() - started < 500, "A line of many signs does not stop the window.");
   let shown = 0;
   let html = "";
   for (let end = 1; end <= ANSWER.length; end += 1) {
-    const clear = clearTextLength(ANSWER.slice(0, end));
+    const written = ANSWER.slice(0, end);
+    if (/\n *(?:`{3}|~{3})$/u.test(written))
+      assert.doesNotMatch(
+        openHtml(closeOpenMarks(written).text),
+        /`{3}|~{3}/u,
+        `Cut ${end} shows the fence of a code block.`,
+      );
+    const clear = clearTextLength(written);
     report.longestWait = Math.max(report.longestWait, end - Math.max(clear, shown));
     if (clear <= shown) continue;
     shown = clear;
@@ -166,6 +205,72 @@ const browser: AgentBrowserHost = {
   agentTab: () => null,
 };
 
+function checkHold(held: Hold, turnId: string): void {
+  const text = (body: string, turn = turnId): Row => ({
+    id: "text",
+    turnId: turn,
+    author: "agent",
+    kind: "text",
+    body,
+    streaming: true,
+  });
+  const person: Row = { id: "person", turnId, author: "you", kind: "text", body: "Look at the notes." };
+  const update: Row = { ...text(FIRST_NOTE), id: "update", itemType: "commentary", streaming: false };
+  for (const marker of [ROUTINE_NO_UPDATE_MARKER, "[SILENT]", QUIET_ANSWER])
+    for (const written of [...marker].map((_, end) => marker.slice(0, end + 1)).concat(`${marker} `, `${marker}\n`))
+      assert.ok(
+        held(text(written), () => [person]),
+        `${JSON.stringify(written)} does not show while the agent writes it.`,
+      );
+  assert.ok(!held(text(SECOND_NOTE), () => [person, update]), "A new text shows while the agent writes it.");
+  const repeated = FIRST_NOTE.slice(0, 24).replace(" ", "\n");
+  assert.ok(
+    held(text(repeated), () => [person, update]),
+    "A text that repeats an update waits, also with another line break.",
+  );
+  assert.ok(
+    !held(text(repeated, "ended-turn"), () => [{ ...update, turnId: "ended-turn" }]),
+    "A text of a turn that ended is not hidden, also when it repeats an update.",
+  );
+  const routine: Row = { ...person, id: "routine", routine: { runId: "run" } };
+  const incoming = (replyToMessageId: string | null): Row => ({
+    ...person,
+    id: "teammate",
+    exchange: { direction: "incoming", replyToMessageId },
+  });
+  for (const input of [routine, incoming(null)]) {
+    assert.ok(
+      held(text(SECOND_NOTE), () => [input]),
+      `The text of a ${input.id} turn shows when it is complete.`,
+    );
+    assert.ok(
+      !held(text(SECOND_NOTE), () => [input, person]),
+      `The text of a ${input.id} turn shows at once when the person writes in it.`,
+    );
+  }
+  assert.ok(
+    !held(text(SECOND_NOTE), () => [incoming("request")]),
+    "The answer after the reply of a teammate shows while the agent writes it.",
+  );
+}
+
+function mainChatRows(messages: Row[], agentId: string, activeTurnId: string | null): Row[] {
+  const none = () => undefined;
+  return createRoot((dispose) => {
+    const rows = createScrollStore({
+      props: { messages, activeTurnId, responseStyle: "natural", agent: { id: agentId, provider: "codex" } },
+      pendingMessages: () => [],
+      handedOverRowKeys: () => new Map(),
+      elements: { scrollElement: none, virtualRoot: none, unreadMessagesDivider: none },
+      sticky: { getStickToLatest: () => true, getCurrentUnreadCount: () => 0 },
+      markingRead: () => false,
+      drawLatestFirst: () => false,
+    }).shownMessages();
+    dispose();
+    return rows;
+  });
+}
+
 checkEveryCut();
 writeFileSync(stepsFile, JSON.stringify(STEPS));
 await installFakeAgent(executable, "codex-stream", {
@@ -194,29 +299,31 @@ try {
       provider: "codex",
     }),
   );
-  let activeTurnId: string | null = null;
+  let activeTurnId: string | null = "checked-turn";
   const held = createRoot(() => createTurnStreamHold(() => activeTurnId));
-  activeTurnId = "quiet-turn";
-  for (const marker of [ROUTINE_NO_UPDATE_MARKER, "[SILENT]", QUIET_ANSWER])
-    for (const written of [...marker].map((_, end) => marker.slice(0, end + 1)).concat(`${marker} `, `${marker}\n`))
-      assert.ok(
-        held({ id: "quiet", turnId: activeTurnId, author: "agent", kind: "text", body: written, streaming: true }),
-        `${JSON.stringify(written)} does not show while the agent writes it.`,
-      );
+  checkHold(held, activeTurnId);
   const lengths = new Map<string, number>();
   let before: ShownRow[] = [];
   const deadline = Date.now() + 60_000;
   for (;;) {
     const conversation = await runCauseEffect(agents.readConversation(agent.id));
     activeTurnId = conversation.activeTurnId ?? null;
-    const rows = naturalThreadRows(toAgentMessages(conversation.messages, agent.id), "codex", held)
-      .filter((row) => row.kind !== "thinking" && row.author === "agent")
-      .map((row): ShownRow => {
-        const clear = row.streaming === true && row.kind === "text" ? clearTextLength(row.body) : row.body.length;
-        const length = Math.max(clear, lengths.get(row.id) ?? 0);
-        lengths.set(row.id, length);
-        return { id: row.id, kind: row.kind, text: row.body.slice(0, length) };
-      });
+    const messages = toAgentMessages(conversation.messages, agent.id);
+    const agentRow = (row: Row) => row.kind !== "thinking" && row.author === "agent";
+    const threadRows = naturalThreadRows(messages, "codex", held).filter(agentRow);
+    assert.deepEqual(
+      mainChatRows(messages, agent.id, activeTurnId)
+        .filter(agentRow)
+        .map((row) => row.id),
+      threadRows.map((row) => row.id),
+      "The main chat shows the same rows as a thread.",
+    );
+    const rows = threadRows.map((row): ShownRow => {
+      const clear = row.streaming === true && row.kind === "text" ? clearTextLength(row.body) : row.body.length;
+      const length = Math.max(clear, lengths.get(row.id) ?? 0);
+      lengths.set(row.id, length);
+      return { id: row.id, kind: row.kind, text: row.body.slice(0, length) };
+    });
     assert.deepEqual(
       rows.slice(0, before.length).map((row) => row.id),
       before.map((row) => row.id),
