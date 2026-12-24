@@ -111,6 +111,7 @@ interface WebAccountSettingsProps {
   notifications: WebNotificationSettings;
   notificationFocusRequest?: { serverId: string; nonce: number } | null | undefined;
   keyboardFocusRequest?: number | null | undefined;
+  restoreFocusTarget: HTMLElement | null;
   tab: WebAccountSettingsTab;
   onTabChange: (tab: WebAccountSettingsTab) => void;
   usageAvailable: boolean;
@@ -192,6 +193,7 @@ export default function WebAccountSettings(props: WebAccountSettingsProps) {
         class="app-settings-modal-shell"
         open={props.open}
         page={props.page}
+        restoreFocusTarget={props.restoreFocusTarget}
         title={t(navItem().titleKey)}
         description={t(navItem().descriptionKey)}
         contentKey={activeTab()}

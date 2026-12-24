@@ -942,6 +942,7 @@ function WebWorkspaceFrame(props: WebWorkspaceProps) {
   let notificationFocusNonce = 0;
   const [keyboardFocusRequest, setKeyboardFocusRequest] = createSignal<number | null>(null);
   let keyboardFocusNonce = 0;
+  const [accountSettingsOpener, setAccountSettingsOpener] = createSignal<HTMLElement | null>(null);
   const [accountSettingsTab, setAccountSettingsTab] = createSignal<WebAccountSettingsTab>("profile");
   const usageShown = () => page() === "settings" && accountSettingsTab() === "usage";
   createEffect(accountSettingsOpen, (open) => {
@@ -1301,6 +1302,7 @@ function WebWorkspaceFrame(props: WebWorkspaceProps) {
     openMarketplace();
   }
   function openAccountSettings() {
+    setAccountSettingsOpener(document.activeElement instanceof HTMLElement ? document.activeElement : null);
     setMobilePane("conversation");
     setHostPage(null);
     setMarketplaceOpen(false);
@@ -3697,6 +3699,7 @@ function WebWorkspaceFrame(props: WebWorkspaceProps) {
                         notifications={notificationSettings}
                         notificationFocusRequest={notificationFocusRequest()}
                         keyboardFocusRequest={keyboardFocusRequest()}
+                        restoreFocusTarget={accountSettingsOpener()}
                         tab={accountSettingsTab()}
                         onTabChange={setAccountSettingsTab}
                         usageAvailable={server() !== undefined}
