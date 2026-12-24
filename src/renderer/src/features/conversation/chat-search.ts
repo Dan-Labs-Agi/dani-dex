@@ -46,7 +46,7 @@ export function renderChatSearchHighlights(matches: ChatSearchMatch[], currentIn
   registry.set(CURRENT_HIGHLIGHT, active);
 }
 
-const HIDDEN_TEXT = '[aria-hidden="true"], .sr-only, .message-actions';
+const HIDDEN_TEXT = '[aria-hidden="true"], .sr-only, .message-actions, .message-answer-links';
 
 const LINE_CONTAINER_TAGS = new Set([
   "ADDRESS",

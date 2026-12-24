@@ -27,6 +27,7 @@ import type { JSX } from "@solidjs/web";
 import { createEffect, createMemo, createSignal, createUniqueId, For, Match, Show, Switch, untrack } from "solid-js";
 import type { AgentMessage, AgentProfile } from "../../data";
 import { useText } from "../../text";
+import { AnswerLinks } from "./AnswerLinks";
 import { AttachmentCards, type AttachmentDownloads, type AttachmentMediaSource } from "./AttachmentCards";
 import { MessageLinkLookContext } from "./answer-links";
 import { CodeBlock } from "./CodeBlock";
@@ -58,6 +59,7 @@ import {
   MarkdownMessageText,
   type MessageImageFile,
   messageImageFiles,
+  messageLinks,
 } from "./MarkdownMessageText";
 import { ReplyQuote } from "./ReplyQuote";
 import { clearTextLength } from "./streaming-text";
@@ -103,6 +105,11 @@ function cssDurationMs(style: CSSStyleDeclaration, property: string, fallback: n
   const amount = Number.parseFloat(value);
   if (!Number.isFinite(amount)) return fallback;
   return value.endsWith("s") && !value.endsWith("ms") ? amount * 1000 : amount;
+}
+
+function finishedAnswer(message: AgentMessage): string {
+  const answer = message.author === "agent" && message.kind !== "error" && message.itemType !== "commentary";
+  return answer && message.streaming !== true ? message.body : "";
 }
 
 const PAUSED_STREAM_MS = 600;
@@ -354,6 +361,10 @@ export function MessageBody(props: {
       };
     },
   );
+  const answerText = createMemo(() => finishedAnswer(props.message));
+  const answerLinks = createMemo(() => messageLinks(messageContentBlocks(answerText(), false)));
+  const writtenHere = createMemo((before?: boolean) => before === true || props.message.streaming === true);
+  const answerLinksShown = () => answerLinks().length > 1 && !(writtenHere() && streamingBody.trail().length > 0);
   const namedImageFilesSettled = () => namedImageFiles().length === 0 || settledImageFiles() === namedImageFiles();
   const isPlayableMedia = (attachment: AttachmentSummary) =>
     playableMediaKind(attachment.mimeType || attachmentMimeTypeForName(attachment.name)) !== null;
@@ -647,6 +658,14 @@ export function MessageBody(props: {
           <Info class="message-reply-unavailable-icon" aria-hidden="true" />
           {t("chat.reply.originalUnavailable")}
         </p>
+      </Show>
+      <Show when={answerLinksShown()}>
+        <AnswerLinks
+          links={answerLinks()}
+          opens={writtenHere()}
+          favicons={props.remoteContent === true}
+          onOpenLink={props.onOpenLink}
+        />
       </Show>
       <div
         class="message-content-resize"
