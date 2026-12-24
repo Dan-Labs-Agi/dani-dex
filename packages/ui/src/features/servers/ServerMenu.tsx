@@ -20,6 +20,7 @@ import { createEffect, createSignal, For, Show, untrack } from "solid-js";
 import { useText } from "../../text";
 import { CreditAmount, CreditIcon } from "../credits/CreditIcon";
 import type { CreditsMenu } from "../credits/credits-store";
+import { RailName } from "../window/RailName";
 import { type ServerActionCallbacks, ServerActionItems } from "./ServerActionItems";
 import {
   ServerPlanBanner,
@@ -246,11 +247,14 @@ export function ServerMenu(props: ServerMenuProps) {
       <Show
         when={!rail}
         fallback={
-          <Show when={activeSleep()}>
-            {(sleep) => (
-              <span class="server-menu-sleep window-rail-server-sleep" data-state={sleep()} aria-hidden="true" />
-            )}
-          </Show>
+          <>
+            <Show when={activeSleep()}>
+              {(sleep) => (
+                <span class="server-menu-sleep window-rail-server-sleep" data-state={sleep()} aria-hidden="true" />
+              )}
+            </Show>
+            <RailName>{props.serverName}</RailName>
+          </>
         }
       >
         <SwapLabel class="sidebar-server-name-label" text={props.serverName} from={shownBefore?.name} dir="auto" />

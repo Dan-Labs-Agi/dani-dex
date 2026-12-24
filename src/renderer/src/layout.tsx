@@ -21,6 +21,7 @@ import {
   MAC_SERVER_RAIL_WIDTH,
   NARROW_SERVER_RAIL_WIDTH,
   RAIL_HIDDEN_STORAGE_KEY,
+  RAIL_NAMES_STORAGE_KEY,
   RAIL_PINS_STORAGE_KEY,
   SERVER_RAIL_WIDTH,
   SERVER_VIEW_STORAGE_KEY,
@@ -75,6 +76,10 @@ function readRailHiddenChoices(): RailPinChoices {
   return readRailChoices(RAIL_HIDDEN_STORAGE_KEY);
 }
 
+function readRailNames(): boolean {
+  return window.localStorage.getItem(RAIL_NAMES_STORAGE_KEY) !== "false";
+}
+
 function readSidebarChatOrder(): SidebarChatOrder {
   try {
     const saved = window.localStorage.getItem(SIDEBAR_CHAT_ORDER_STORAGE_KEY);
@@ -108,6 +113,7 @@ const Layout = createSimpleContext({
       const choices = railHiddenChoices();
       return PAGE_RAIL_HIDEABLE_ITEMS.filter((item) => choices[item] === true);
     });
+    const [railNames, setRailNamesSignal] = createSignal(readRailNames());
     const [leftPanelAutoCompact, setLeftPanelAutoCompact] = createSignal(false);
     const [sidebarClosed, setSidebarClosedSignal] = createSignal(
       window.localStorage.getItem(LEFT_PANEL_CLOSED_STORAGE_KEY) === "true",
@@ -137,6 +143,7 @@ const Layout = createSimpleContext({
     function readRailPinsFromStorage(event: StorageEvent): void {
       if (event.key === null || event.key === RAIL_PINS_STORAGE_KEY) setRailPinChoices(readRailPinChoices());
       if (event.key === null || event.key === RAIL_HIDDEN_STORAGE_KEY) setRailHiddenChoices(readRailHiddenChoices());
+      if (event.key === null || event.key === RAIL_NAMES_STORAGE_KEY) setRailNamesSignal(readRailNames());
       if (event.key === null || event.key === SIDEBAR_CHAT_ORDER_STORAGE_KEY)
         setSidebarChatOrderSignal(readSidebarChatOrder());
     }
@@ -184,6 +191,11 @@ const Layout = createSimpleContext({
       } catch {}
     }
 
+    function setRailNames(names: boolean): void {
+      setRailNamesSignal(names);
+      window.localStorage.setItem(RAIL_NAMES_STORAGE_KEY, String(names));
+    }
+
     function expandSidebar(): void {
       setSidebarClosed(false);
       setSidebarCollapsed(false);
@@ -208,6 +220,8 @@ const Layout = createSimpleContext({
       setRailPinned,
       railHidden,
       setRailHidden,
+      railNames,
+      setRailNames,
     };
   },
 });

@@ -113,6 +113,7 @@ export function WorkspacePageRail(props: { hidden: boolean }) {
   return (
     <PageRail
       hidden={props.hidden}
+      names={layout.railNames()}
       usageRows={usageRows()}
       current={current()}
       pinned={layout.railPinned()}

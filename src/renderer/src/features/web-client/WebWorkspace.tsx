@@ -3106,6 +3106,7 @@ function WebWorkspaceFrame(props: WebWorkspaceProps) {
           >
             <PageRail
               hidden={false}
+              names={layout.railNames()}
               logo={{ variant: "production", href: "/" }}
               current={railPage()}
               pinned={layout.railPinned()}

@@ -5,6 +5,7 @@ import { useText } from "../../text";
 import { CreditIcon } from "../credits/CreditIcon";
 import { CreditsExplainerDialog } from "../credits/CreditsExplainerDialog";
 import { DiscordMark } from "../settings/brand-marks";
+import { RailName } from "../window/RailName";
 
 export interface HelpMenuNews {
   headline: string;
@@ -52,6 +53,7 @@ export function HelpMenu(props: HelpMenuProps) {
         <MotionTooltip content={t("app.help.label")} suppressed={open()}>
           <DropdownMenu.Trigger class={props.triggerClass} aria-label={t("app.help.label")}>
             <CircleQuestionMark aria-hidden="true" />
+            <RailName>{t("app.help.label")}</RailName>
           </DropdownMenu.Trigger>
         </MotionTooltip>
         <DropdownMenu.Portal>

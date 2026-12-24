@@ -32,6 +32,7 @@ import { Dynamic, type JSX } from "@solidjs/web";
 import { createMemo, createSignal, For, onCleanup, onSettled, Show } from "solid-js";
 import { CreditIcon } from "../credits/CreditIcon";
 import { CreditsRailChip } from "../credits/CreditsRailChip";
+import { RailName } from "./RailName";
 
 interface RailMenuItem {
   label: string;
@@ -67,6 +68,7 @@ function RailContextMenu(props: {
 
 function RailButton(props: {
   label: string;
+  name?: string | undefined;
   card?: () => JSX.Element;
   current?: boolean;
   class?: string;
@@ -76,6 +78,12 @@ function RailButton(props: {
   children: JSX.Element;
 }) {
   const [menuOpen, setMenuOpen] = createSignal(false);
+  const content = () => (
+    <>
+      {props.children}
+      <Show when={props.name}>{(name) => <RailName>{name()}</RailName>}</Show>
+    </>
+  );
   const plain = () => (
     <Button
       variant="ghost"
@@ -87,7 +95,7 @@ function RailButton(props: {
       onFocus={() => props.onPreload?.()}
       onClick={(event) => props.onClick(event.currentTarget)}
     >
-      {props.children}
+      {content()}
     </Button>
   );
   const button = () => (
@@ -111,7 +119,7 @@ function RailButton(props: {
                 if (event.currentTarget instanceof HTMLElement) props.onClick(event.currentTarget);
               }}
             >
-              {props.children}
+              {content()}
             </ContextMenu.Trigger>
             <RailContextMenu label={props.label} items={items()} button={() => element} />
           </ContextMenu.Root>
@@ -322,6 +330,8 @@ function MoreUsageRings(props: { rings: readonly UsageRing[]; onOpen: (button: H
 
 const START_RING_PLACES = 5;
 const RAIL_MIN_FREE = 12;
+const RAIL_NAME_ROOM = 10;
+const RINGS_BESIDE_NAMES = 2;
 
 export interface CustomAgentUsageRailRow {
   id: string;
@@ -402,7 +412,13 @@ function CreditsRailButton(props: {
         />
       }
     >
-      <RailButton label={t("app.rail.credits")} class="credit-rail-icon" current={props.current} onClick={props.onOpen}>
+      <RailButton
+        label={t("app.rail.credits")}
+        name={t("app.rail.credits")}
+        class="credit-rail-icon"
+        current={props.current}
+        onClick={props.onOpen}
+      >
         <span class="credit-rail-tile">
           <CreditIcon />
         </span>
@@ -508,6 +524,7 @@ export type PageRailHideableItem = (typeof PAGE_RAIL_HIDEABLE_ITEMS)[number];
 
 export interface PageRailProps {
   hidden: boolean;
+  names?: boolean | undefined;
   current: PageRailPage | null;
   pinned: readonly PageRailPinnablePage[];
   onPinChange: (page: PageRailPinnablePage, pinned: boolean) => void;
@@ -588,6 +605,7 @@ function RailMoreMenu(props: {
           aria-current={currentInMenu() ? "page" : undefined}
         >
           <Ellipsis aria-hidden="true" />
+          <RailName>{t("app.rail.more")}</RailName>
         </DropdownMenu.Trigger>
       </MotionTooltip>
       <DropdownMenu.Portal>
@@ -694,6 +712,7 @@ export function PageRail(props: PageRailProps) {
       .map((row) => ({ row, shared: rows.filter((other) => owner(other) === row), accounts: [] }));
   });
   const [ringSlots, setRingSlots] = createSignal(START_RING_PLACES);
+  const [namesFit, setNamesFit] = createSignal(true);
   const ringLayout = createMemo(() => {
     if (rings().length <= ringSlots()) return { shown: rings(), more: [] };
     const all = providerRings(rings());
@@ -709,9 +728,9 @@ export function PageRail(props: PageRailProps) {
     if (!rail || !pageGroup || !railEnd || !endGroup) return;
     const [nav, pagesBox, endBox, end] = [rail, pageGroup, railEnd, endGroup];
     const measure = () => {
-      const button = end.lastElementChild;
-      if (!(button instanceof HTMLElement) || nav.hidden) return;
-      const slot = button.offsetHeight + Number.parseFloat(getComputedStyle(end).rowGap);
+      if (nav.hidden) return;
+      const ring = end.querySelector<HTMLElement>(".window-rail-usage");
+      const slot = ring ? ring.offsetHeight + Number.parseFloat(getComputedStyle(end).rowGap) : 0;
       const rendered = ringLayout().shown.length + (ringLayout().more.length > 0 ? 1 : 0);
       const endWithoutRings = endBox.offsetHeight - rendered * slot;
       const free =
@@ -720,7 +739,11 @@ export function PageRail(props: PageRailProps) {
         pagesBox.getBoundingClientRect().bottom -
         endWithoutRings -
         RAIL_MIN_FREE;
-      setRingSlots(Math.max(1, Math.floor(free / slot)));
+      const names = nav.querySelectorAll<HTMLElement>(".window-rail-name");
+      const named = names[0] !== undefined && names[0].offsetHeight > 0;
+      const freeWithNames = named ? free : free - names.length * RAIL_NAME_ROOM;
+      setNamesFit(freeWithNames >= Math.min(rings().length, RINGS_BESIDE_NAMES) * slot);
+      if (slot > 0) setRingSlots(Math.max(1, Math.floor(free / slot)));
     };
     let frame = 0;
     const observer = new ResizeObserver(() => {
@@ -791,6 +814,7 @@ export function PageRail(props: PageRailProps) {
         class="window-rail"
         aria-label={t("app.rail.label")}
         hidden={props.hidden}
+        data-names={props.names && namesFit() ? "" : undefined}
         disabled={!props.onHiddenChange}
         ref={(element: HTMLElement) => {
           rail = element;
@@ -803,13 +827,19 @@ export function PageRail(props: PageRailProps) {
             pageGroup = element;
           }}
         >
-          <RailButton label={t("app.rail.agents")} current={props.current === "agents"} onClick={props.onAgents}>
+          <RailButton
+            label={t("app.rail.agents")}
+            name={t("app.rail.agents")}
+            current={props.current === "agents"}
+            onClick={props.onAgents}
+          >
             <Bot aria-hidden="true" />
           </RailButton>
           <For each={pages().filter((page) => props.pinned.includes(page.id))} keyed={(page) => page.id}>
             {(page) => (
               <RailButton
                 label={page().label}
+                name={page().label}
                 current={props.current === page().id}
                 menu={[
                   ...(page().menu ?? []),
@@ -872,6 +902,7 @@ export function PageRail(props: PageRailProps) {
               {(onMarketplace) => (
                 <RailButton
                   label={t("app.rail.marketplace")}
+                  name={t("app.rail.marketplace")}
                   current={props.current === "marketplace"}
                   onClick={() => onMarketplace()()}
                 >
@@ -886,6 +917,7 @@ export function PageRail(props: PageRailProps) {
                   ? t("app.rail.settingsNotice", { notice: props.settingsNotice })
                   : t("app.rail.settings")
               }
+              name={t("app.rail.settings")}
               current={props.current === "settings"}
               onClick={props.onSettings}
             >
