@@ -1424,15 +1424,6 @@ textarea:not(.ui-textarea):focus-visible {
   background: var(--dani-accent-strong);
 }
 
-* {
-  scrollbar-width: none;
-}
-
-::-webkit-scrollbar {
-  width: 0;
-  height: 0;
-}
-
 .scroll-fade-top:not(.scroll-fade-bottom) {
   -webkit-mask-image: linear-gradient(
     to bottom,
