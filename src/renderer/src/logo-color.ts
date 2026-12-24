@@ -38,12 +38,14 @@ export function syncLogoColor(): () => void {
 
 export function useLogoColorChoice() {
   const [color, setColor] = createSignal<AppLogoColor>(DEFAULT_APP_LOGO_COLOR);
+  const [loaded, setLoaded] = createSignal(false);
   let confirmed: AppLogoColor = DEFAULT_APP_LOGO_COLOR;
   let latestRequest = 0;
   let pending = 0;
 
   function confirm(next: AppLogoColor): void {
     confirmed = next;
+    setLoaded(true);
     if (pending === 0) setColor(next);
   }
 
@@ -73,5 +75,5 @@ export function useLogoColorChoice() {
     return appPort().onAppLogoColorPreference((preference) => confirm(preference.color));
   });
 
-  return { color, changeColor };
+  return { loaded, color, changeColor };
 }

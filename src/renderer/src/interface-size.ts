@@ -4,12 +4,14 @@ import { appPort } from "./app-port";
 
 export function useInterfaceSizeChoice() {
   const [percent, setPercent] = createSignal<AppInterfaceSize>(DEFAULT_APP_INTERFACE_SIZE);
+  const [loaded, setLoaded] = createSignal(false);
   let confirmed: AppInterfaceSize = DEFAULT_APP_INTERFACE_SIZE;
   let latestRequest = 0;
   let pending = 0;
 
   function confirm(next: AppInterfaceSize): void {
     confirmed = next;
+    setLoaded(true);
     if (pending === 0) setPercent(next);
   }
 
@@ -39,5 +41,5 @@ export function useInterfaceSizeChoice() {
     return appPort().onAppInterfaceSizePreference((preference) => confirm(preference.percent));
   });
 
-  return { percent, changePercent };
+  return { loaded, percent, changePercent };
 }

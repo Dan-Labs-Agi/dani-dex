@@ -20,16 +20,7 @@ import type {
   ServerSummary,
   UpdateStatus,
 } from "@dani-dex/contracts/ipc";
-import {
-  Alert,
-  AlertActions,
-  AlertContent,
-  AlertDescription,
-  AlertIcon,
-  Button,
-  Tabs,
-  TriangleAlert,
-} from "@dani-dex/ui";
+import { Tabs } from "@dani-dex/ui";
 import { BillingPanel } from "@dani-dex/ui/features/billing/BillingPanel";
 import { createBillingStore } from "@dani-dex/ui/features/billing/billing-store";
 import { LicenseSection } from "@dani-dex/ui/features/billing/LicenseSection";
@@ -61,6 +52,7 @@ import type { CodexLiveAccess } from "../speech/codex-live-access";
 import type { LiveVoiceAccountChoice } from "./LiveVoiceAccountRow";
 import { licenseContactUs, trackLicenseEvent } from "./license-analytics";
 import { createNotificationLevelsStore } from "./notification-levels-store";
+import { PreferencesLoadAlert } from "./PreferencesLoadAlert";
 import { createProfileActivityStore } from "./profile-activity-store";
 import { renderProfileShareImage } from "./profile-share-image";
 import { type AgentDockSettingsModel, SettingsAgentDockTab } from "./SettingsAgentDockTab";
@@ -241,25 +233,7 @@ export function SettingsModal(props: SettingsModalProps) {
   };
 
   const preferencesLoadError = () => (
-    <Show when={props.preferencesLoadFailed}>
-      <Alert tone="danger" role="alert" report={{ operation: "settings", source: "system", cause_code: "unknown" }}>
-        <AlertIcon>
-          <TriangleAlert aria-hidden="true" />
-        </AlertIcon>
-        <AlertContent>
-          <AlertDescription>{i18n.t("settings.preferences.loadFailed")}</AlertDescription>
-        </AlertContent>
-        <Show when={props.onRetryPreferencesLoad}>
-          {(retry) => (
-            <AlertActions>
-              <Button type="button" variant="outline" size="sm" onClick={() => retry()()}>
-                {i18n.t("common.retry")}
-              </Button>
-            </AlertActions>
-          )}
-        </Show>
-      </Alert>
-    </Show>
+    <PreferencesLoadAlert failed={props.preferencesLoadFailed} onRetry={props.onRetryPreferencesLoad} />
   );
 
   function updateSetting<Key extends keyof GeneralSettingsValue>(key: Key, value: GeneralSettingsValue[Key]): void {

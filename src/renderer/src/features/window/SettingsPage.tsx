@@ -14,6 +14,7 @@ import { useAgents } from "../agents/agents-context";
 import { useServerSettings } from "../servers/server-settings";
 import { SERVER_NAV_SECTIONS, SERVER_SECTIONS, type ServerSettingsSection } from "../servers/server-settings-sections";
 import { useServers } from "../servers/servers-context";
+import { PreferencesLoadAlert } from "../settings/PreferencesLoadAlert";
 import { SettingsHome, type SettingsTaskCard } from "../settings/SettingsHome";
 import { useSettingChoices } from "../settings/setting-choices";
 import { useSettings } from "../settings/settings-context";
@@ -177,7 +178,7 @@ function useTaskCards(choices: ReturnType<typeof useSettingChoices>["choices"]) 
   const { agentStatus } = useAgents();
   const { teamPresence } = usePresence();
   const { taskShown } = useSettingsPlaces();
-  const labelOf = (id: string) => choices().find((choice) => choice.id === id)?.valueLabel ?? "";
+  const labelOf = (id: string) => choices().find((choice) => choice.known && choice.id === id)?.valueLabel;
 
   function modelState(): string | null {
     const providers = agentStatus().providers;
@@ -194,14 +195,15 @@ function useTaskCards(choices: ReturnType<typeof useSettingChoices>["choices"]) 
   function state(task: SettingsTask): string | null {
     const server = activeServer();
     switch (task.id) {
-      case "looks":
-        return t("settings.task.looks.now", {
-          theme: labelOf("appearance:settings.appearance.theme.title"),
-          size: labelOf("appearance:settings.interfaceSize.title"),
-          language: labelOf("appearance:settings.language.title"),
-        });
+      case "looks": {
+        const theme = labelOf("appearance:settings.appearance.theme.title");
+        const size = labelOf("appearance:settings.interfaceSize.title");
+        const language = labelOf("appearance:settings.language.title");
+        return theme && size && language ? t("settings.task.looks.now", { theme, size, language }) : null;
+      }
       case "quiet": {
         const sound = labelOf("notifications:settings.taskSound.title");
+        if (!sound || !settings.preferencesLoaded()) return null;
         return settings.generalSettings().desktopNotifications
           ? t("settings.task.quiet.on", { sound })
           : t("settings.task.quiet.off", { sound });
@@ -291,6 +293,7 @@ export function SettingsPage(props: { kind: SettingsKind }) {
 function PersonalPage() {
   const { t } = useText();
   const windowPage = useWindowPage();
+  const settings = useSettings();
   const { activeServer } = useServers();
   const { tabShown, sectionShown } = useSettingsPlaces();
   const [query, setQuery] = createSignal(untrack(windowPage.settingsView).query ?? "");
@@ -512,6 +515,9 @@ function PersonalPage() {
       <span class="sr-only" role="status">
         {resultStatus()}
       </span>
+      <Show when={mode() !== "page" && mode() !== "all"}>
+        <PreferencesLoadAlert failed={settings.preferencesLoadFailed()} onRetry={settings.reloadPreferences} />
+      </Show>
       <Show when={searching()}>
         <Show
           when={offer()}

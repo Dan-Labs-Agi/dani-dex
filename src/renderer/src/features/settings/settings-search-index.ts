@@ -229,7 +229,7 @@ export function useSettingsSearch(choices: () => readonly SettingChoice[]) {
   );
   const offers = createMemo(() =>
     choices()
-      .filter((choice) => choice.options.length > 0)
+      .filter((choice) => choice.known && choice.options.length > 0)
       .map((choice) => {
         const namesKey = SETTING_NAMES[choice.anchor];
         return {

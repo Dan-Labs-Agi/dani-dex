@@ -699,6 +699,7 @@ const Settings = createSimpleContext({
 
     return {
       analyticsPreferenceLoaded,
+      preferencesLoaded: () => preferencesLoad() === "loaded",
       preferencesLoadFailed: () => preferencesLoad() === "failed",
       reloadPreferences: loadPreferences,
       generalSettings,

@@ -86,6 +86,15 @@ import type { OfferedOption } from "./settings-search";
 import { type SettingsTab, settingsTabShown } from "./settings-tabs";
 
 const DEFAULT_CHAT_ORDER = "unread-group";
+const READ_AT_START: ReadonlySet<string> = new Set<keyof GeneralSettingsValue>([
+  "sendShortcut",
+  "restoreLastWorkspace",
+  "showAgentSteps",
+  "compactMessageActions",
+  "taskSound",
+  "soundFeedback",
+  "soundTheme",
+]);
 const DOCK_PLACEMENTS: readonly AgentDockPlacement[] = ["screen", "window"];
 const DOCK_EDGES: readonly AgentDockEdge[] = ["right", "left"];
 
@@ -101,6 +110,7 @@ export interface SettingChoice {
   valueLabel: string;
   defaultLabel: string;
   changed: boolean;
+  known: boolean;
   options: readonly SettingOption[];
   restore: () => void;
   reset: (() => void) | undefined;
@@ -118,6 +128,7 @@ interface ChoiceInput<Value> {
   options?: readonly Value[];
   words?: (value: Value) => string | undefined;
   turns?: (value: Value) => OfferedOption["turns"];
+  known?: boolean;
   set: (value: Value) => void;
   resetPatch?: Partial<GeneralSettingsValue>;
 }
@@ -144,9 +155,13 @@ export function useSettingChoices() {
   const update = (patch: Partial<GeneralSettingsValue>) =>
     settings.updateGeneralSettings({ ...untrack(settings.generalSettings), ...patch });
 
+  const readAlready = (patch: Partial<GeneralSettingsValue> = {}) =>
+    settings.preferencesLoaded() || Object.keys(patch).every((key) => READ_AT_START.has(key));
+
   function choice<Value extends string | number | boolean | null>(input: ChoiceInput<Value>): SettingChoice {
     const title = t(input.titleKey ?? input.anchor);
     const set = (value: Value) => () => input.set(value);
+    const known = input.known ?? readAlready(input.resetPatch);
     return {
       id: `${input.tab}:${input.titleKey ?? input.anchor}`,
       tab: input.tab,
@@ -154,7 +169,8 @@ export function useSettingChoices() {
       title,
       valueLabel: input.label(input.value),
       defaultLabel: input.label(input.fallback),
-      changed: input.value !== input.fallback,
+      changed: known && input.value !== input.fallback,
+      known,
       options: (input.options ?? []).map((option) => ({
         label: input.label(option),
         words: input.words?.(option),
@@ -272,6 +288,7 @@ export function useSettingChoices() {
         tab: "appearance",
         anchor: "settings.appearance.theme.title",
         value: appearance.theme(),
+        known: appearance.loaded(),
         fallback: DEFAULT_APP_APPEARANCE,
         options: APP_APPEARANCES,
         label: themeLabel,
@@ -284,6 +301,7 @@ export function useSettingChoices() {
               tab: "appearance",
               anchor: "settings.appearance.transparentWindow.title",
               value: appearance.transparentWindow(),
+              known: appearance.loaded(),
               fallback: DEFAULT_TRANSPARENT_WINDOW,
               set: appearance.changeTransparentWindow,
             }),
@@ -293,6 +311,7 @@ export function useSettingChoices() {
         tab: "appearance",
         anchor: "settings.logoColor.title",
         value: logoColor.color(),
+        known: logoColor.loaded(),
         fallback: DEFAULT_APP_LOGO_COLOR,
         options: APP_LOGO_COLORS,
         label: (color) => t(LOGO_COLOR_LABEL[color]),
@@ -320,6 +339,7 @@ export function useSettingChoices() {
         anchor: "settings.chatBackground.title",
         titleKey: "settings.chatBackground.light",
         value: appearance.chatBackgroundLight(),
+        known: appearance.loaded(),
         fallback: null,
         label: background,
         set: appearance.changeChatBackgroundLight,
@@ -329,6 +349,7 @@ export function useSettingChoices() {
         anchor: "settings.chatBackground.title",
         titleKey: "settings.chatBackground.dark",
         value: appearance.chatBackgroundDark(),
+        known: appearance.loaded(),
         fallback: null,
         label: background,
         set: appearance.changeChatBackgroundDark,
@@ -362,6 +383,7 @@ export function useSettingChoices() {
         tab: "appearance",
         anchor: "settings.interfaceSize.title",
         value: interfaceSize.percent(),
+        known: interfaceSize.loaded(),
         fallback: DEFAULT_APP_INTERFACE_SIZE,
         options: APP_INTERFACE_SIZES,
         label: percent,
@@ -371,6 +393,7 @@ export function useSettingChoices() {
         tab: "appearance",
         anchor: "settings.interfaceFont.title",
         value: appearance.interfaceFont(),
+        known: appearance.loaded(),
         fallback: null,
         label: (font) =>
           font ?? t(systemFont ? "settings.interfaceFont.defaultSystem" : "settings.interfaceFont.default"),
@@ -380,6 +403,7 @@ export function useSettingChoices() {
         tab: "appearance",
         anchor: "settings.codeFont.title",
         value: appearance.codeFont(),
+        known: appearance.loaded(),
         fallback: null,
         label: (font) => font ?? t("settings.codeFont.default"),
         set: appearance.changeCodeFont,
@@ -608,6 +632,7 @@ export function useSettingChoices() {
         valueLabel: shortcutLabel(command, t),
         defaultLabel: shortcutText(usual, environment.platform, t),
         changed: true,
+        known: true,
         options: [],
         restore: () => setShortcut(command, own),
         reset: refused ? undefined : () => setShortcut(command, null),

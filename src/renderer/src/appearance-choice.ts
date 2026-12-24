@@ -64,6 +64,7 @@ function saveTheme(next: AppearanceSelectValue): Promise<AppearanceSelectValue> 
 export function useAppearanceChoice() {
   const theme = optimisticChoice<AppearanceSelectValue>(DEFAULT_APP_APPEARANCE, saveTheme);
   const [palettes, setPalettes] = createSignal<AppThemePalette[]>([], { equals: sameThemePalettes });
+  const [loaded, setLoaded] = createSignal(false);
   const transparentWindow = optimisticChoice<boolean>(DEFAULT_TRANSPARENT_WINDOW, (next) =>
     appPort()
       .setAppAppearancePreference({ transparentWindow: next })
@@ -97,6 +98,7 @@ export function useAppearanceChoice() {
     chatBackgroundDark.confirm(preference.chatBackgroundDark);
     interfaceFont.confirm(preference.interfaceFont);
     codeFont.confirm(preference.codeFont);
+    setLoaded(true);
   };
 
   onSettled(() => {
@@ -108,6 +110,7 @@ export function useAppearanceChoice() {
   });
 
   return {
+    loaded,
     theme: theme.value,
     changeTheme: theme.change,
     palettes,
