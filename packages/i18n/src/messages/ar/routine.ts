@@ -405,7 +405,7 @@ export const messages = {
   "routine.webhook.stepSecret": "أضف سر التوقيع إلى المرسل",
   "routine.webhook.stepSecretHint": "يوقّع المرسل كل طلب بهذا السر. يرفض Dani Dex أي طلب بلا توقيع صالح.",
   "routine.webhook.howToSign": "كيفية توقيع طلب",
-  "routine.webhook.howToSignHint": "احفظ السر في OPENBOT_WEBHOOK_SECRET لدى المرسل. لا تضعه في الشيفرة.",
+  "routine.webhook.howToSignHint": "احفظ السر في DANI_DEX_WEBHOOK_SECRET لدى المرسل. لا تضعه في الشيفرة.",
   "routine.webhook.stepTest": "إرسال حدث تجريبي",
   "routine.webhook.stepTestHint":
     "يوقّع Dani Dex حدثًا يطابق هذه المهمة الدورية ويتلقاه كطلب حقيقي. تعمل المهمة الدورية مرة واحدة.",
