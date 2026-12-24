@@ -5,6 +5,22 @@ type PromptMarkers = Record<string, string | undefined>;
 
 const NO_MARKERS: PromptMarkers = {};
 
+const NO_ANSWERS: readonly AnsweredApproval[] = [];
+const KEPT_ANSWERS = 200;
+
+export interface AnsweredApproval {
+  agentId: string;
+  turnId: string;
+  requestId: string;
+  outcome: "allowed" | "always" | "denied";
+  at: number;
+}
+
+export interface ApprovalAnswers {
+  list: () => readonly AnsweredApproval[];
+  add: (answer: AnsweredApproval) => void;
+}
+
 interface ServerPromptMarkers {
   presentedPromptResolutions: () => PromptMarkers;
   setPresentedPromptResolutions: (update: (current: PromptMarkers) => PromptMarkers) => void;
@@ -29,7 +45,22 @@ const AnsweredPrompts = createSimpleContext({
       };
     }
 
-    return { promptMarkersFor };
+    const [answersByServer, setAnswersByServer] = createSignal<Record<string, readonly AnsweredApproval[] | undefined>>(
+      {},
+    );
+
+    function approvalAnswersFor(serverId: string): ApprovalAnswers {
+      return {
+        list: () => answersByServer()[serverId] ?? NO_ANSWERS,
+        add: (answer) =>
+          setAnswersByServer((current) => ({
+            ...current,
+            [serverId]: [...(current[serverId] ?? NO_ANSWERS), answer].slice(-KEPT_ANSWERS),
+          })),
+      };
+    }
+
+    return { promptMarkersFor, approvalAnswersFor };
   },
 });
 

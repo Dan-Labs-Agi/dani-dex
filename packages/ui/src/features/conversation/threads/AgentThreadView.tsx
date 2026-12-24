@@ -28,6 +28,7 @@ import {
   type AgentStepsFacts,
   type AgentStepsTrace,
 } from "@dani-dex/ui/features/conversation/AgentSteps";
+import { ApprovalResultLine } from "@dani-dex/ui/features/conversation/ApprovalResultLine";
 import {
   AttachmentCards,
   type AttachmentDownloads,
@@ -35,6 +36,7 @@ import {
 } from "@dani-dex/ui/features/conversation/AttachmentCards";
 import { AwaitingReplies, type AwaitingReplyItem } from "@dani-dex/ui/features/conversation/AwaitingReplies";
 import { agentActivityExitDuration } from "@dani-dex/ui/features/conversation/activity-timing";
+import { placeApprovalResults } from "@dani-dex/ui/features/conversation/approval-results";
 import { branchPointIds } from "@dani-dex/ui/features/conversation/branch-points";
 import { type ChangeMarkerActions, ChatActionMarker } from "@dani-dex/ui/features/conversation/ChatActionMarker";
 import { type ChatMessageAuthor, ChatMessageRow } from "@dani-dex/ui/features/conversation/ChatMessageRow";
@@ -619,6 +621,16 @@ export function AgentThreadView(props: AgentThreadViewProps) {
   const shownRow = (message: AgentMessage) =>
     shownInThread(message) || (message.kind === "thinking" && props.stepsAbove?.(message.id) !== undefined);
   const shownRows = createMemo(() => props.messages.filter(shownRow));
+  const approvalResults = createMemo(() => {
+    const task = props.task;
+    const results = task && props.media?.approvals?.results(task.agentId);
+    return results?.length ? placeApprovalResults(shownRows(), results, task?.activeTurnId) : [];
+  });
+  const approvalResultsBefore = (rowId: string | null) => (
+    <For each={approvalResults().filter((placed) => placed.before === rowId)} keyed={(placed) => placed.result.turnId}>
+      {(placed) => <ApprovalResultLine result={placed().result} />}
+    </For>
+  );
   const holdsSenderRun = (message: AgentMessage) =>
     message.kind !== "thinking" &&
     message.kind !== "plan" &&
@@ -863,6 +875,7 @@ export function AgentThreadView(props: AgentThreadViewProps) {
                     )}
                   </Show>
                   <Show when={!stepsInRow()}>{stepsDisclosure()}</Show>
+                  {approvalResultsBefore(message().id)}
                   <Show when={message().kind !== "thinking" && agentMessageMarker(message())}>
                     {(marker) => (
                       <article data-chat-search-message={message().id}>
@@ -987,6 +1000,9 @@ export function AgentThreadView(props: AgentThreadViewProps) {
                 />
               </div>
             )}
+          </Show>
+          <Show when={approvalResults().some((placed) => placed.before === null)}>
+            <div class="virtual-chat-row">{approvalResultsBefore(null)}</div>
           </Show>
           <Show keyed when={props.approval}>
             {(approval) => (

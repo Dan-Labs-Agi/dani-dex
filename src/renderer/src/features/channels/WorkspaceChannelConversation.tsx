@@ -65,7 +65,7 @@ function DesktopChannelConversation(props: { channelId: string; account: () => C
     openAppSettingRow,
   } = useSettings();
   const { agentStatus, agentList, updateAgent, setAgentAvatar, userPausedAgentIds } = useAgents();
-  const { approvals, pendingPrompts, usageLimits } = useTurns();
+  const { approvals, approvalControls, pendingPrompts, usageLimits } = useTurns();
   const {
     browserTabs,
     activeBrowserTabId,
@@ -201,6 +201,7 @@ function DesktopChannelConversation(props: { channelId: string; account: () => C
       onRespondToApproval={view.onRespondToApproval}
       mediaApproval={{
         ...view.mediaApproval,
+        approvals: approvalControls.controls,
         setDefault: desktopMediaApprovalDefault(activeServerId),
         hold: creditsHoldControls({
           agents: agentList,

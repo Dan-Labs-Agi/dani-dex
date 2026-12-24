@@ -75,6 +75,7 @@ export function ConversationSideThread(props: { threadId: string; resizer: JSX.E
   const { card: nearPaymentCard } = useNearPaymentApproval(
     () => view.server?.kind === "local" && !view.runtime,
     () => view.agents,
+    () => view.mediaApproval,
   );
   const failureToast = (fallback: AppTextKey) => ({
     onError: (error: unknown) => {
@@ -83,6 +84,7 @@ export function ConversationSideThread(props: { threadId: string; resizer: JSX.E
       });
     },
   });
+  const paymentAnswer = () => ({ ...failureToast("prompt.approval.answerFailed"), silent: true });
   const thread = (): SideThread | undefined => view.threads?.side.thread(props.threadId);
   const item = () => view.threads?.side.tabs.find((tab) => tab.id === props.threadId);
   const awaiting = createMemo(() => threadAwaitingReplies(thread()?.task, view.agents, view.agentWaits));
@@ -307,8 +309,8 @@ export function ConversationSideThread(props: { threadId: string; resizer: JSX.E
             approvalCard={(approval) =>
               nearPaymentCard(
                 approval,
-                () => current().thread.onRespondApproval("accept", failureToast("prompt.approval.answerFailed")),
-                () => current().thread.onRespondApproval("decline", failureToast("prompt.approval.answerFailed")),
+                () => current().thread.onRespondApproval("accept", paymentAnswer()),
+                () => current().thread.onRespondApproval("decline", paymentAnswer()),
               )
             }
             context={contextUsageView(current().thread.contextState)}

@@ -33,7 +33,6 @@ export function ApprovalCard(props: {
   onReject: () => Promise<boolean>;
   onAlwaysAllow?: (() => Promise<boolean>) | undefined;
   agent?: ApprovalAgent | undefined;
-  count?: number | undefined;
   sending?: boolean | undefined;
   media?: MediaApprovalControls | undefined;
 }) {
@@ -45,8 +44,9 @@ export function ApprovalCard(props: {
   let alwaysAllowButton: HTMLButtonElement | undefined;
   const report = createMemo(() => feedbackApproval(props.approval));
   const cut = () => approvalIsCut(props.approval);
-  const standing = () => props.onAlwaysAllow !== undefined && !cut();
-  const who = () => <ApprovalAgentRow agent={props.agent} count={props.count} />;
+  const grantAlways = () => props.onAlwaysAllow ?? props.media?.approvals?.alwaysAllow(props.approval);
+  const standing = () => grantAlways() !== undefined && !cut();
+  const who = () => <ApprovalAgentRow agent={props.agent} count={props.media?.approvals?.waiting(props.approval)} />;
   const fullAccess = () =>
     props.agent ? t("prompt.approval.fullAccess", { name: props.agent.name }) : t("prompt.approval.fullAccessUnnamed");
   const mediaSource = () => {
@@ -110,7 +110,7 @@ export function ApprovalCard(props: {
     }
   };
   const alwaysAllow = async () => {
-    const grant = props.onAlwaysAllow;
+    const grant = grantAlways();
     if (!grant || submitting()) return;
     setConfirmingAlways(false);
     setSubmitting(true);

@@ -42,6 +42,7 @@ import { createPickerFades } from "@dani-dex/ui/features/workflows/WorkflowPicke
 import { useText } from "@dani-dex/ui/text";
 import type { JSX } from "@solidjs/web";
 import { createMemo, createSignal, createStore, Show, untrack } from "solid-js";
+import type { ApprovalControls } from "./approval-results";
 import type { CreditsHoldControls } from "./CreditsHoldCard";
 import { UiBlockCard } from "./ui-blocks/UiBlockCard";
 
@@ -50,6 +51,7 @@ export interface MediaApprovalControls {
   allow: (approval: AgentApproval, choice: MediaApprovalChoice) => Promise<boolean>;
   setDefault?: ((kind: CreditMediaGenerationKind, model: string | null) => Promise<void>) | undefined;
   hold?: CreditsHoldControls | undefined;
+  approvals?: ApprovalControls | undefined;
 }
 
 export function mediaApprovalCandidate(approval: AgentApproval): boolean {

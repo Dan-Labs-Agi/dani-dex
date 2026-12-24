@@ -1,7 +1,8 @@
 import type { AgentStepsTrace } from "@dani-dex/ui/features/conversation/AgentSteps";
+import { ApprovalResultLine } from "@dani-dex/ui/features/conversation/ApprovalResultLine";
 import { WorkLine } from "@dani-dex/ui/features/conversation/WorkLine";
 import { useText } from "@dani-dex/ui/text";
-import { createMemo } from "solid-js";
+import { createMemo, Show } from "solid-js";
 import { useShowAgentSteps } from "../../agent-steps-preference";
 import { useConversationViewScope } from "./conversation-scope";
 import type { createTurnSteps } from "./turn-steps";
@@ -43,17 +44,25 @@ export function TurnLine(own: {
   const waitingFor = () =>
     active() && (providerSilentMinutes() !== null || providerOffline()) ? agentProviderName() : undefined;
   const trace = () => (active() ? undefined : own.trace);
+  const approvalResult = createMemo(() =>
+    props.agent
+      ? props.mediaApproval?.approvals?.results(props.agent.id).find((result) => result.turnId === own.turnId)
+      : undefined,
+  );
   return (
-    <WorkLine
-      agentName={props.agent?.name}
-      work={work()}
-      detail={notice()}
-      waitingText={waitingText()}
-      waitingFor={waitingFor()}
-      kinds={own.turnSteps.workKinds(own.turnId, !active())}
-      steps={own.turnSteps.stepsOfTurn(own.turnId)}
-      stepsOpenByDefault={showAgentSteps()}
-      trace={trace()}
-    />
+    <>
+      <WorkLine
+        agentName={props.agent?.name}
+        work={work()}
+        detail={notice()}
+        waitingText={waitingText()}
+        waitingFor={waitingFor()}
+        kinds={own.turnSteps.workKinds(own.turnId, !active())}
+        steps={own.turnSteps.stepsOfTurn(own.turnId)}
+        stepsOpenByDefault={showAgentSteps()}
+        trace={trace()}
+      />
+      <Show when={approvalResult()}>{(result) => <ApprovalResultLine result={result()} />}</Show>
+    </>
   );
 }

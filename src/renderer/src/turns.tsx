@@ -12,6 +12,7 @@ import type {
   RoutineFields,
 } from "@dani-dex/contracts/ipc";
 import type { AgentActiveQueues } from "@dani-dex/contracts/team-protocol/agent-active-queues-v1";
+import { feedbackApproval } from "@dani-dex/team-client/feedback-approval";
 import { approvalIsCut, withWholeApproval } from "@dani-dex/team-client/runtime-attention";
 import { currentText } from "@dani-dex/ui/text";
 import { createEffect, createMemo, createSignal, createStore, untrack } from "solid-js";
@@ -23,11 +24,13 @@ import {
   seededAttentionPrompts,
 } from "./features/agents/agent-runtime-snapshot";
 import { useAgents } from "./features/agents/agents-context";
+import { createApprovalControls } from "./features/conversation/approval-controls";
 import { agentConversationKey, promptRequestKey } from "./features/conversation/conversation-keys";
 import type { PromptAnswerOptions } from "./features/conversation/conversation-types";
 import type { TurnProgress, TurnStepLines } from "./features/conversation/turn-step-lines";
 import { useDynamicIsland } from "./features/dynamic-island/dynamic-island-context";
 import { useServers } from "./features/servers/servers-context";
+import { useSettings } from "./features/settings/settings-context";
 import { cancelQueueEdit, type QueueEdit, queueWithEdit, reorderQueueEdit, steerQueueEdit } from "./queue-optimistic";
 import { queuedDeliveriesInOrder } from "./queue-reconciliation";
 import { isQuietSteerRefusal } from "./quiet-steer-refusal";
@@ -43,6 +46,7 @@ const Turns = createSimpleContext({
   init: () => {
     const { activeServerId, activeServer } = useServers();
     const { dynamicIslandCoordinator } = useDynamicIsland();
+    const { agentAutoApproves } = useSettings();
     const { activeAgent, activeAgentId, agentList, agentListSettled, agentStatus, appendUiError } = useAgents();
     const scopeIsCurrent = createScopeGuard();
     const agentPhase = createMemo(() => agentStatus().phase);
@@ -76,6 +80,7 @@ const Turns = createSimpleContext({
       submittedPromptRequests,
       setSubmittedPromptRequests,
     } = useAnsweredPrompts().promptMarkersFor(scopeServerId);
+    const approvalAnswers = useAnsweredPrompts().approvalAnswersFor(scopeServerId);
     const [pendingPrompts, setPendingPrompts] = createSignal<PendingAttentionPrompts>(
       untrack(() =>
         seededAttentionPrompts(seed?.pendingPrompts, presentedPromptResolutions(), submittedPromptRequests()),
@@ -101,6 +106,25 @@ const Turns = createSimpleContext({
           : current,
       );
     }
+    function closeApproval(approval: AgentApproval, decision: "accept" | "decline"): void {
+      forgetApproval(approval.agentId, approval.requestId);
+      if (feedbackApproval(approval)) return;
+      approvalAnswers.add({
+        agentId: approval.agentId,
+        turnId: approval.turnId,
+        requestId: String(approval.requestId),
+        outcome: decision === "accept" ? "allowed" : "denied",
+        at: Date.now(),
+      });
+    }
+    const approvalControls = createApprovalControls({
+      server: activeServer,
+      agents: agentList,
+      approvals,
+      autoApproves: agentAutoApproves,
+      answers: approvalAnswers,
+      respond: (...answer) => respondToApprovalRequest(...answer),
+    });
     const wholeApprovalReads = new Set<string>();
     createEffect(
       () => approvals().filter(approvalIsCut),
@@ -334,7 +358,8 @@ const Turns = createSimpleContext({
           requestId: approval.requestId,
           decision,
         });
-        forgetApproval(agentId, approval.requestId);
+        if (options?.silent) forgetApproval(agentId, approval.requestId);
+        else closeApproval(approval, decision);
         analytics.track("agent_input_action", { kind: "approval", decision, result: "succeeded" });
         return true;
       } catch (error) {
@@ -380,7 +405,7 @@ const Turns = createSimpleContext({
           requestId: approval.requestId,
           choice,
         });
-        forgetApproval(approval.agentId, approval.requestId);
+        closeApproval(approval, "accept");
         analytics.track("agent_input_action", { kind: "approval", decision: "accept", result: "succeeded" });
         return true;
       } catch (error) {
@@ -395,11 +420,11 @@ const Turns = createSimpleContext({
       }
     }
 
-    async function respondToApproval(decision: "accept" | "decline"): Promise<boolean> {
+    async function respondToApproval(decision: "accept" | "decline", options?: PromptAnswerOptions): Promise<boolean> {
       const agent = activeAgent();
       const approval = agent ? approvalOfThread(agent.id, agent.threadId) : undefined;
       if (!agent || !approval) return false;
-      return respondToApprovalRequest(agent.id, approval.requestId, decision);
+      return respondToApprovalRequest(agent.id, approval.requestId, decision, options);
     }
 
     async function respondToBrowserTakeover(
@@ -693,6 +718,7 @@ const Turns = createSimpleContext({
       setApprovals,
       pendingApprovals,
       approvalOfThread,
+      approvalControls,
       forgetApproval,
       completedTurnByAgent,
       queueSnapshotRequests,

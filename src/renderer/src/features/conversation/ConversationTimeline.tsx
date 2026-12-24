@@ -362,6 +362,7 @@ export function ConversationTimeline() {
   const { payment: nearPayment, wallet: nearWallet } = useNearPaymentApproval(
     () => props.server?.kind === "local" && !props.runtime,
     () => props.agents,
+    () => props.mediaApproval,
   );
   const autopilotRequest = (message: AgentMessage | undefined) =>
     message && !channel && !props.runtime && (props.server?.id ?? LOCAL_SERVER_ID) === LOCAL_SERVER_ID
@@ -1833,10 +1834,11 @@ export function ConversationTimeline() {
                       <NearPaymentCard
                         payment={payment()}
                         agent={approvalAgent(approval)}
+                        count={props.mediaApproval?.approvals?.waiting(approval)}
                         status={nearWallet.state.status}
                         actions={nearWallet.actions}
-                        onApprove={() => approve(approval)}
-                        onReject={() => props.onRespondToApproval("decline")}
+                        onApprove={() => props.onRespondToApproval("accept", { silent: true })}
+                        onReject={() => props.onRespondToApproval("decline", { silent: true })}
                       />
                     )}
                   </Show>

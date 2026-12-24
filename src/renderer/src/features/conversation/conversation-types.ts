@@ -75,6 +75,7 @@ export type BrowserTakeoverRequest = Extract<AgentEvent, { type: "browser-takeov
 
 export interface PromptAnswerOptions {
   onError?: ((error: unknown) => void) | undefined;
+  silent?: boolean | undefined;
 }
 
 export interface ConversationChannelSource {
@@ -224,7 +225,7 @@ export interface ConversationProps {
   onTypingChange: (agentId: string, typing: boolean) => void;
   onAnswerPrompt: (answers: Record<string, string[]>, options?: PromptAnswerOptions) => Promise<boolean>;
   onPromptResolutionPresented?: ((agentId: string, turnId: string, requestId: string | number) => void) | undefined;
-  onRespondToApproval: (decision: "accept" | "decline") => Promise<boolean>;
+  onRespondToApproval: (decision: "accept" | "decline", options?: PromptAnswerOptions) => Promise<boolean>;
   onAlwaysAllowApproval?: (() => Promise<boolean>) | undefined;
   mediaApproval?: MediaApprovalControls | undefined;
   agentAutoApproves?: boolean | undefined;

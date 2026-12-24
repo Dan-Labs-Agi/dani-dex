@@ -1,8 +1,6 @@
 import { type AgentProviderId, isKeyOnlyProvider, isKnownAgentProvider } from "@dani-dex/contracts/agent-providers";
 import {
   type AgentModelChoice,
-  agentPermissionLevel,
-  agentPermissionUpdate,
   type CentralAuthUser,
   DEFAULT_AGENT_ACCESS,
   sameAgentModelChoice,
@@ -19,14 +17,13 @@ import type { UsageLimitAskCardProps } from "@dani-dex/ui/features/conversation/
 import { unloadedHistory } from "@dani-dex/ui/features/conversation/ChatScrollRail";
 import { sidebarAgentWaits } from "@dani-dex/ui/features/sidebar/sidebar-agent-states";
 import { useText } from "@dani-dex/ui/text";
-import { createMemo } from "solid-js";
+import { createEffect, createMemo } from "solid-js";
 import { ProviderSignInDialogs } from "../../components/ProviderSignInDialogs";
 import { useNavigation } from "../../navigation";
 import { usePlatform } from "../../platform";
 import { useProviders } from "../../providers";
 import { withoutSideThreadTurns } from "../../queue-reconciliation";
 import { quitShortcutHintShown } from "../../quit-shortcut-hint";
-import { createScopeGuard } from "../../scope-lifetime";
 import { useTurns } from "../../turns";
 import { turnsPort } from "../../turns-port";
 import { useAuth } from "../account/account-context";
@@ -79,7 +76,6 @@ import {
 import { trackUsageLimitShown, usageLimitAskFrom } from "./usage-limit-ask";
 
 export function WorkspaceConversation(props: { account: () => CentralAuthUser }) {
-  const scopeIsCurrent = createScopeGuard();
   const serverScope = useServerScope();
   const platform = usePlatform();
   const connectors = useConnectors();
@@ -141,6 +137,7 @@ export function WorkspaceConversation(props: { account: () => CentralAuthUser })
     pendingPrompts,
     approvals,
     approvalOfThread,
+    approvalControls,
     activeTurns,
     turnProgress,
     turnStepLines,
@@ -312,8 +309,22 @@ export function WorkspaceConversation(props: { account: () => CentralAuthUser })
 
   async function writeAgentPermissions(input: UpdateAgentAdminSettingsInput): Promise<void> {
     if (activeServer()?.kind === "local") await agentsPort().agent.updateAgentAdminSettings(input);
-    else await remoteAgentAdmin.update(input);
+    else {
+      await remoteAgentAdmin.update(input);
+      const settings = remoteAgentSettings();
+      if (settings && activeAgent()?.id === input.agentId) approvalControls.adoptSettings(input.agentId, settings);
+    }
   }
+  createEffect(
+    () => {
+      const agentId = activeAgent()?.id;
+      const settings = agentId === undefined ? undefined : approvalControls.settingsOf(agentId);
+      return agentId !== undefined && settings ? { agentId, settings } : undefined;
+    },
+    (written) => {
+      if (written) remoteAgentAdmin.adopt(written.agentId, written.settings);
+    },
+  );
 
   const activeAgentAutoApproves = () =>
     activeServer()?.kind === "local" ? agentAutoApproves(activeAgent()?.id ?? "") : remoteAgentAdmin.autoApproves();
@@ -324,21 +335,6 @@ export function WorkspaceConversation(props: { account: () => CentralAuthUser })
     const mode = agentModeOf(agent.id);
     return (agent.access ?? DEFAULT_AGENT_ACCESS) === "workspace" && mode !== "plan" ? "auto" : mode;
   };
-
-  const alwaysAllowApproval = createMemo(() => {
-    const agent = conversationAgent();
-    const approval = activeApproval();
-    const autoApprove = activeAgentAutoApproves();
-    if (!agent || !approval || !permissionsEditable() || autoApprove === undefined) return undefined;
-    const access = agent.access ?? DEFAULT_AGENT_ACCESS;
-    if (agentPermissionLevel({ access, autoApprove }) !== "ask") return undefined;
-    return async () => {
-      if (!(await respondToApprovalRequest(agent.id, approval.requestId, "accept"))) return false;
-      if (!scopeIsCurrent()) return true;
-      await writeAgentPermissions(agentPermissionUpdate(agent.id, "full"));
-      return true;
-    };
-  });
 
   const composerSignIn = () => {
     const provider = conversationAgent()?.provider;
@@ -655,7 +651,6 @@ export function WorkspaceConversation(props: { account: () => CentralAuthUser })
         onAnswerPrompt={(answers, options) => answerPrompt(answers, options, openThreadId())}
         onPromptResolutionPresented={presentPromptResolution}
         onRespondToApproval={respondToApproval}
-        onAlwaysAllowApproval={alwaysAllowApproval()}
         mediaApproval={mediaApproval}
         agentAutoApproves={activeAgentAutoApproves()}
         agentMode={activeAgentMode()}

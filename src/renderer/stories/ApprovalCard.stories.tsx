@@ -92,7 +92,13 @@ export const AlwaysAllow: Story = {
   args: { onAlwaysAllow: fn(async () => false) },
 };
 export const SeveralWait: Story = {
-  args: { count: 3, onAlwaysAllow: fn(async () => false) },
+  args: {
+    media: {
+      read: async () => ({ media: null, hold: null }),
+      allow: async () => false,
+      approvals: { waiting: () => 3, alwaysAllow: () => async () => false, results: () => [] },
+    },
+  },
 };
 
 const sentFacts = {
