@@ -27,7 +27,7 @@ export function AgentSlackSettings(props: AgentSlackSettingsProps): JSX.Element 
   const state = () => props.identity.state;
   return (
     <section class="agent-slack-settings" aria-label={t("agentSettings.slack.title")}>
-      <h3 class="agent-slack-title">{t("agentSettings.slack.title")}</h3>
+      <h3 class="settings-link-section-title">{t("agentSettings.slack.title")}</h3>
       <p class="agent-slack-name">{t("agentSettings.slack.name", { name: props.identity.name })}</p>
       <p class="agent-slack-hint">{t("agentSettings.slack.sameName")}</p>
       <p class="agent-slack-status" role="status">

@@ -48,7 +48,7 @@ function ChannelPanelBody() {
           deleteHistory={fn(async () => {})}
         />
         <section class="channel-members" aria-label="Members">
-          <h3 class="channel-members-title">Members</h3>
+          <h3 class="settings-link-section-title">Members</h3>
           <ItemGroup class="channel-member-list">
             {members.map((agent) => (
               <ChannelMemberRow
@@ -144,7 +144,7 @@ export const ChannelSettingsWithoutMembers: Story = {
               <Input aria-label="Channel name" value="Project Falcon" onValueChange={fn()} />
             </SettingsField>
             <section class="channel-members" aria-label="Members">
-              <h3 class="channel-members-title">Members</h3>
+              <h3 class="settings-link-section-title">Members</h3>
               <ItemGroup class="channel-member-list">
                 <button type="button" class={buttonVariants({ variant: "ghost", class: "channel-member-add" })}>
                   <Plus aria-hidden="true" />

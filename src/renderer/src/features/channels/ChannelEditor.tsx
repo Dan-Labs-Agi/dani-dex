@@ -433,7 +433,7 @@ export function ChannelEditor(props: ChannelEditorProps) {
         )}
       </Show>
       <section class="channel-members" aria-label={t("channel.members.title")}>
-        <h3 class="channel-members-title">{t("channel.members.title")}</h3>
+        <h3 class="settings-link-section-title">{t("channel.members.title")}</h3>
         <ItemGroup class="channel-member-list">
           <For each={members()}>
             {(entry) => (

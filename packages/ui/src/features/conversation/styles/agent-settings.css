@@ -427,6 +427,14 @@
   line-height: var(--dani-leading-md);
 }
 
+.agent-routine-editor .agent-routine-history h3 {
+  margin-block-end: var(--dani-space-2);
+  color: var(--dani-text-primary);
+  font-size: var(--dani-text-2xl);
+  font-weight: var(--dani-weight-bold);
+  line-height: var(--dani-leading-2xl);
+}
+
 .agent-routine-event-filter {
   display: grid;
   grid-template-columns: minmax(0, 3fr) minmax(0, 2fr) auto;
@@ -1536,15 +1544,20 @@
   flex-direction: column;
   align-items: flex-start;
   gap: var(--dani-space-1);
-  padding: 8px 12px 12px;
-}
-
-.agent-slack-title {
-  margin: 0;
 }
 
 .agent-slack-name,
 .agent-slack-hint,
 .agent-slack-status {
-  margin: 0;
+  margin-block: 0;
+  margin-inline: var(--dani-space-1) 0;
+  font-size: var(--dani-text-md);
+  line-height: var(--dani-leading-md);
+}
+
+.agent-slack-hint,
+.agent-slack-status {
+  color: var(--dani-text-muted);
+  font-size: var(--dani-text-sm);
+  line-height: var(--dani-leading-sm);
 }
