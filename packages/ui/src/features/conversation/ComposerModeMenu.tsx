@@ -17,6 +17,7 @@ const MODE_TEXT = {
   plan: { label: "composer.mode.plan", detail: "composer.mode.planDetail" },
   ask: { label: "composer.mode.ask", detail: "composer.mode.askDetail" },
   auto: { label: "composer.mode.auto", detail: "composer.mode.autoDetail" },
+  yolo: { label: "composer.mode.auto", detail: "composer.mode.autoDetail" },
   bypass: { label: "composer.mode.bypass", detail: "composer.mode.bypassDetail" },
 } as const satisfies Record<AgentMode, { label: AppTextKey; detail: AppTextKey }>;
 
