@@ -29,8 +29,8 @@ Rules for a new entry:
 
 - One app per plugin. Skills stay `[]` until pinned skill versions exist.
 - `composioSlug` is the name of the app at Composio. The app shows the logo of that
-  slug. Leave the field out when Composio has no logo for the app. Look at the
-  picture first: [App logos](../../docs/architecture/integrations.md#app-logos).
+  slug. Leave the field out when Composio has no logo for the app: the app then
+  shows `iconUrl`. Look at the picture first: [App logos](../../docs/architecture/integrations.md#app-logos).
 - No secret values anywhere in this directory. Auth declares where a
   credential goes (`header` for http, `env` for stdio); the user types the
   value in the connect dialog.

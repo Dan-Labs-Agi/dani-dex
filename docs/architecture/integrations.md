@@ -381,7 +381,8 @@ is one folder per plugin in [`marketplace/plugin-catalog/`](../../marketplace/pl
    `catalog.json`. The fields are `slug`, `name`, `tagline`, `description`, `category`,
    `creatorName`, `iconUrl`, `composioSlug`, `version`, `prompts`, `apps`, `skills` (`[]` for now) and
    the policy URLs. `composioSlug` gives the app its logo (see [App logos](#app-logos)). Leave it out when
-   Composio has no logo for the app. The types are in [`scripts/build/build-plugin-catalog.ts`](../../scripts/build/build-plugin-catalog.ts).
+   Composio has no logo for the app: the app then shows `iconUrl`. The types are in
+   [`scripts/build/build-plugin-catalog.ts`](../../scripts/build/build-plugin-catalog.ts).
 2. Each app has a `server`: `http` with a `url`, or `stdio` with a `command` and `args`. Its `auth`
    names how the user connects:
    - `link`: a browser sign-in. dani-dex is the OAuth client (`McpOAuth` in
@@ -483,20 +484,31 @@ page opens in this computer's browser through the relay.
 
 ### App logos
 
-The desktop app and the web client show the logo of an app only from Composio, through one part:
+The desktop app and the web client show the logo of an app through one part:
 [`ComposioLogo.tsx`](../../packages/ui/src/features/connectors/ComposioLogo.tsx). `ComposioLogoTile` is the
 logo in its box, in the sizes `sm`, `md` and `lg`. `ComposioLogo` is the picture only, for a place that has
-its own box. The part takes the Composio slug and picks the light or the dark picture. It shows a glyph when
-there is no slug or when the picture does not load. The slug comes from `composioSlug` in the catalog entry,
-or from `CONNECTOR_LISTINGS` for a connector.
+its own box. The part takes an `AppLogoSource`: a catalog entry, a connector of `CONNECTOR_LISTINGS`, or an
+object with the Composio slug. A caller does not choose the picture. The part uses the first of these that it can show:
+
+1. The Composio logo of `composioSlug`, in its light or its dark form.
+2. The mark in `BUNDLED_APP_MARKS` ([`brand-marks.tsx`](../../packages/ui/src/features/settings/brand-marks.tsx)),
+   which needs no network. It also shows when the Composio logo is still not there after one second.
+3. The `iconUrl` of the catalog entry, when the app has no bundled mark.
+4. A glyph.
+
+A logo that is a full square with its own background fills the box. All other logos keep an inner space. The host sends
+no CORS header, so the window cannot read the pixels.
+[`full-square-logos.json`](../../packages/ui/src/features/connectors/full-square-logos.json) lists the full squares: the
+Composio slug, or the `iconUrl` for an app's own icon. A picture is a full square when the middle of each of its four
+sides is opaque. A logo that is not in the list keeps the inner space, so add the slug of a new full square.
 
 - The logo address answers an unknown slug with status 200 and a gray grid. So look at the picture of a new
   slug (`https://logos.composio.dev/api/<slug>`, also with `?theme=dark`), and compare it with the brand.
 - The Worker serves `composioSlug` too, so an entry that comes after a release has its logo at once. `null` means
-  that the app has no logo. When an older Worker does not send the field, or the value is not a valid slug, the
+  that the app has no Composio logo. When an older Worker does not send the field, or the value is not a valid slug, the
   window uses the slug of its own bundled entry.
-- `iconUrl` stays in the entry: released clients refuse an entry without it, and the public site and the phone
-  use it.
+- `iconUrl` stays in the entry: it is the second source, released clients refuse an entry without it, and the public
+  site and the phone use it.
 
 ## Add a connector
 
@@ -532,7 +544,8 @@ To add a connector:
    no surface has its own gate.
 5. Add its name, tagline, Marketplace category and Composio slug to `CONNECTOR_LISTINGS` in
    [`connector-catalog.tsx`](../../packages/ui/src/features/connectors/connector-catalog.tsx), its
-   panel to `ConnectorDetail` and `ConnectorDetailPanel`, and its row state to `connectorSummary`.
+   mark to `BUNDLED_APP_MARKS`, its panel to `ConnectorDetail` and `ConnectorDetailPanel`, and its row
+   state to `connectorSummary`.
 6. Add a controller (`ConnectorController` in
    [`connector-controller.ts`](../../src/renderer/src/features/connectors/connector-controller.ts)),
    with `createConnectorActions` for its actions, and create it in `createConnectorSet` in
