@@ -1,11 +1,18 @@
 import assert from "node:assert/strict";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
+import type { AppAppearance, DaniDexDesktopApi } from "@dani-dex/contracts/ipc";
 import { translateFor } from "@dani-dex/i18n";
 import { createDaniDexLogger } from "@dani-dex/logging";
 import type { Page } from "playwright-core";
 import { assertMutationAllowed, connectToDevApp } from "../../dev-automation/cdp-client";
 import { readDevInstanceRecords } from "../../dev-automation/instance-registry";
+
+declare global {
+  interface Window {
+    daniDex: DaniDexDesktopApi;
+  }
+}
 
 const OUT = resolve(import.meta.dirname, "../../../.dani-build/settings-rows-e2e");
 const SETTINGS_TABS_URL = "/src/features/settings/settings-tabs.ts";
@@ -112,6 +119,16 @@ async function declaredRows(page: Page): Promise<TabRows[]> {
   );
 }
 
+async function savedTheme(page: Page): Promise<AppAppearance> {
+  return (await page.evaluate(() => window.daniDex.getAppAppearancePreference())).appearance;
+}
+
+async function themeBecomes(page: Page, theme: AppAppearance): Promise<boolean> {
+  const deadline = Date.now() + 5_000;
+  while (Date.now() < deadline) if ((await savedTheme(page)) === theme) return true;
+  return false;
+}
+
 async function appears(page: Page, anchor: string): Promise<boolean> {
   return row(page, anchor)
     .first()
@@ -133,12 +150,14 @@ page.setDefaultTimeout(15_000);
 const failures: string[] = [];
 const absent: string[] = [];
 let shown = 0;
+let before: string[] = [];
+const theme = await savedTheme(page);
 try {
   assert.equal(await page.evaluate(() => document.documentElement.lang), "en", "Set the app language to English.");
   await openSettings(page);
   if (!(await searchField(page).evaluate((field) => field === document.activeElement)))
     failures.push("The search field does not have the focus when the settings open.");
-  const before = await changedSettings(page);
+  before = await changedSettings(page);
   assert.ok(!before.includes(THEME_SETTING), "Set the theme to its default value first.");
 
   for (const { tab, rows } of await declaredRows(page)) {
@@ -175,18 +194,25 @@ try {
   await page.locator("button.settings-page-offer").waitFor();
   await searchField(page).press("Enter");
   await page.getByRole("button", { name: t("settings.home.undo"), exact: true }).waitFor();
+  if (!(await themeBecomes(page, "light"))) failures.push("Enter did not set the theme.");
   await openSettings(page);
   const themeRow = page.locator(`[data-changed-setting="${THEME_SETTING}"]`);
   await themeRow.waitFor();
   await themeRow.getByRole("button", { name: t("settings.home.reset") }).click();
   await themeRow.waitFor({ state: "detached" });
+  if (!(await themeBecomes(page, theme))) failures.push("Reset did not put the default theme back.");
   const after = await changedSettings(page);
   if (after.join() !== before.join()) failures.push(`Reset left other changes: ${after.join(", ")}.`);
 } finally {
+  if ((await savedTheme(page)) !== theme)
+    await page.evaluate((appearance) => window.daniDex.setAppAppearancePreference({ appearance }), theme);
   await session.close();
 }
 
-writeFileSync(resolve(OUT, "report.json"), `${JSON.stringify({ shown, absent, failures }, null, 2)}\n`);
+writeFileSync(
+  resolve(OUT, "report.json"),
+  `${JSON.stringify({ changedAtStart: before, shown, absent, failures }, null, 2)}\n`,
+);
 logger.info(`${shown} rows shown, ${absent.length} not present in this state`);
 if (failures.length > 0) {
   logger.error("the settings rows are not complete", failures);
