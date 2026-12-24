@@ -25,6 +25,7 @@ import type { MessageCodeBlock } from "./DataTable";
 import { MathFormula } from "./MathFormula";
 import { findPipeRows } from "./pipe-rows";
 import { linkTitle, MessageLink, RichMessageText, type RichMessageTextProps, safeBrowserUrl } from "./RichMessageText";
+import { closeOpenMarks } from "./streaming-text";
 import {
   sameStreamingTailOffsets,
   streamingTailInside,
@@ -221,9 +222,7 @@ interface StreamedTokens {
 }
 
 function lexStreamingTokens(body: string, previous: StreamedTokens | undefined): TokensList {
-  if (!previous || !body.startsWith(previous.body) || Object.keys(previous.tokens.links).length > 0) {
-    return lexMarkdown(body);
-  }
+  if (!previous || Object.keys(previous.tokens.links).length > 0) return lexMarkdown(body);
   let kept = previous.tokens.length - 1;
   while (kept > 0 && previous.tokens[kept]?.type === "space") kept -= 1;
   while (kept > 0 && previous.tokens[kept]?.type !== "space") kept -= 1;
@@ -239,6 +238,7 @@ function lexStreamingTokens(body: string, previous: StreamedTokens | undefined):
   const settledLength = settled.reduce((length, token) => length + token.raw.length, 0);
   const previousLength = previous.tokens.reduce((length, token) => length + token.raw.length, 0);
   if (settled.length === 0 || previousLength !== previous.body.length) return lexMarkdown(body);
+  if (!body.startsWith(previous.body.slice(0, settledLength))) return lexMarkdown(body);
   const tail = lexMarkdown(body.slice(settledLength));
   if (Object.keys(tail.links).length > 0) return lexMarkdown(body);
   return Object.assign([...settled, ...tail], { links: tail.links });
@@ -254,8 +254,11 @@ function lexInlineTokens(body: string): Token[] {
 
 export function MarkdownMessageText(props: MarkdownMessageTextProps) {
   let streamed: StreamedTokens | undefined;
+  const closed = createMemo(() =>
+    props.streaming === true ? closeOpenMarks(props.body) : { text: props.body, added: 0 },
+  );
   const tokens = createMemo(() => {
-    const body = props.body;
+    const body = closed().text;
     if (props.streaming !== true) {
       streamed = undefined;
       return lexBlockTokens(body, true);
@@ -264,6 +267,8 @@ export function MarkdownMessageText(props: MarkdownMessageTextProps) {
     streamed = { body, tokens };
     return tokens;
   });
+  const tailAfter = () =>
+    props.streamingTailAfter === undefined ? undefined : props.streamingTailAfter - closed().added;
   const shownTokens = createMemo((): TokensList => {
     const all = tokens();
     if (props.excerpt !== true) return all;
@@ -302,7 +307,7 @@ export function MarkdownMessageText(props: MarkdownMessageTextProps) {
         linkDefinitions={JSON.stringify(shownTokens().links)}
         content={contentProps()}
         streaming={props.streaming}
-        streamingTailAfter={props.streamingTailAfter}
+        streamingTailAfter={tailAfter()}
       />
       <Show when={props.showCitationFooter !== false && (props.citations?.length ?? 0) > 0}>
         <RichMessageText {...contentProps()} body="" />
@@ -414,7 +419,6 @@ function MarkdownBlock(props: {
           <MarkdownInline
             tokens={token.tokens}
             content={props.content}
-            streaming={props.streaming}
             streamingTailAfter={tailInside(token, token.tokens, props.streamingTailAfter)}
           />
         </Dynamic>
@@ -427,7 +431,6 @@ function MarkdownBlock(props: {
           <MarkdownInline
             tokens={token.tokens}
             content={props.content}
-            streaming={props.streaming}
             streamingTailAfter={tailInside(token, token.tokens, props.streamingTailAfter)}
           />
         </p>
@@ -440,7 +443,7 @@ function MarkdownBlock(props: {
           <MarkdownBlocks
             tokens={token.tokens}
             content={props.content}
-            streaming={props.streaming === true && !containerClosesFinalNestedTable(token)}
+            streaming={props.streaming}
             streamingTailAfter={tailInside(token, token.tokens, props.streamingTailAfter)}
           />
         </blockquote>
@@ -452,7 +455,7 @@ function MarkdownBlock(props: {
         <MarkdownList
           token={token}
           content={props.content}
-          streaming={props.streaming === true && !containerClosesFinalNestedTable(token)}
+          streaming={props.streaming}
           streamingTailAfter={props.streamingTailAfter}
         />
       );
@@ -487,7 +490,7 @@ function MarkdownBlock(props: {
     }
     case "table": {
       if (!tokenIs(token, "table")) return token.raw;
-      return <MarkdownTable token={token} content={props.content} streaming={props.streaming} />;
+      return <MarkdownTable token={token} content={props.content} />;
     }
     case "hr":
       return <hr />;
@@ -503,27 +506,14 @@ function MarkdownBlock(props: {
         <MarkdownInline
           tokens={token.tokens}
           content={props.content}
-          streaming={props.streaming}
           streamingTailAfter={tailInside(token, token.tokens, props.streamingTailAfter)}
         />
       ) : (
-        <RichText
-          body={token.text}
-          content={props.content}
-          streaming={props.streaming}
-          streamingTailAfter={props.streamingTailAfter}
-        />
+        <RichText body={token.text} content={props.content} streamingTailAfter={props.streamingTailAfter} />
       );
     }
     default:
-      return (
-        <RichText
-          body={token.raw}
-          content={props.content}
-          streaming={props.streaming}
-          streamingTailAfter={props.streamingTailAfter}
-        />
-      );
+      return <RichText body={token.raw} content={props.content} streamingTailAfter={props.streamingTailAfter} />;
   }
 }
 
@@ -601,12 +591,9 @@ function MarkdownList(props: {
   );
 }
 
-function MarkdownTable(props: { token: Tokens.Table; content: MarkdownContentProps; streaming?: boolean | undefined }) {
+function MarkdownTable(props: { token: Tokens.Table; content: MarkdownContentProps }) {
   const headers = createMemo(() => props.token.header);
   const rows = createMemo(() => props.token.rows);
-  const streamingCellIndex = createMemo(() =>
-    props.streaming === true ? activeStreamingTableCellIndex(props.token) : -1,
-  );
   const { t } = useText();
   return (
     <ScrollEdges
@@ -633,16 +620,12 @@ function MarkdownTable(props: { token: Tokens.Table; content: MarkdownContentPro
         </thead>
         <tbody>
           <For each={rows()}>
-            {(row, rowIndex) => (
+            {(row) => (
               <tr>
                 <For each={row}>
-                  {(cell, cellIndex) => (
+                  {(cell) => (
                     <td data-align={cell.align ?? "left"}>
-                      <MarkdownInline
-                        tokens={cell.tokens}
-                        content={props.content}
-                        streaming={rowIndex() === rows().length - 1 && cellIndex() === streamingCellIndex()}
-                      />
+                      <MarkdownInline tokens={cell.tokens} content={props.content} />
                     </td>
                   )}
                 </For>
@@ -658,7 +641,6 @@ function MarkdownTable(props: { token: Tokens.Table; content: MarkdownContentPro
 function MarkdownInline(props: {
   tokens: Token[];
   content: MarkdownContentProps;
-  streaming?: boolean | undefined;
   streamingTailAfter?: number | undefined;
 }) {
   const { t } = useText();
@@ -666,11 +648,8 @@ function MarkdownInline(props: {
   const tailAfter = createTailOffsets(tokens, () => props.streamingTailAfter);
   const renderedTokens = createMemo(() => {
     const values = tokens();
-    const markerTokenIndexes =
-      props.streaming === true ? incompleteEmphasisMarkerTokenIndexes(values) : new Set<number>();
     return values.map((token, index) => ({
       token,
-      streaming: markerTokenIndexes.has(index),
       semanticTag: index > 0 && textTokenEndsWithTagMarker(values[index - 1]) ? semanticChatTag(token) : null,
       precedesSemanticTag: textTokenEndsWithTagMarker(token) && semanticChatTag(values[index + 1]) !== null,
     }));
@@ -825,14 +804,12 @@ function MarkdownInline(props: {
               <MarkdownInline
                 tokens={token.tokens}
                 content={props.content}
-                streaming={item.streaming}
                 streamingTailAfter={tailInside(token, token.tokens, after())}
               />
             ) : (
               <RichText
                 body={item.precedesSemanticTag ? token.text.slice(0, -1) : token.text}
                 content={props.content}
-                streaming={item.streaming}
                 streamingTailAfter={after()}
               />
             );
@@ -977,112 +954,15 @@ function MarkdownImage(props: {
   );
 }
 
-function RichText(props: {
-  body: string;
-  content: MarkdownContentProps;
-  streaming?: boolean | undefined;
-  streamingTailAfter?: number | undefined;
-}) {
+function RichText(props: { body: string; content: MarkdownContentProps; streamingTailAfter?: number | undefined }) {
   return (
     <RichMessageText
       {...props.content}
-      body={props.streaming ? hideIncompleteEmphasisMarker(props.body) : props.body}
+      body={props.body}
       showCitationFooter={false}
       streamingTailAfter={props.streamingTailAfter}
     />
   );
-}
-
-function hideIncompleteEmphasisMarker(body: string): string {
-  const characters = [...body];
-  const markers = incompleteEmphasisMarkers(characters);
-  for (const marker of markers.reverse()) characters.splice(marker.index, marker.length);
-  return characters.join("");
-}
-
-function incompleteEmphasisMarkerTokenIndexes(tokens: Token[]): Set<number> {
-  const characters: string[] = [];
-  const owners: number[] = [];
-  for (const [tokenIndex, token] of tokens.entries()) {
-    for (const character of [...token.raw]) {
-      characters.push(character);
-      owners.push(token.type === "text" ? tokenIndex : -1);
-    }
-  }
-  const markers = incompleteEmphasisMarkers(
-    characters,
-    (start, end) => owners[start] !== -1 && owners[start] === owners[end - 1],
-  );
-  return new Set(
-    markers
-      .map((marker) => owners[marker.index])
-      .filter((owner): owner is number => owner !== undefined && owner !== -1),
-  );
-}
-
-function incompleteEmphasisMarkers(
-  characters: string[],
-  eligible: (start: number, end: number) => boolean = () => true,
-): Array<{ index: number; length: number }> {
-  const markers: Array<{ index: number; length: number }> = [];
-  for (let index = 0; index < characters.length; ) {
-    const delimiter = characters[index];
-    if (delimiter !== "*" && delimiter !== "_") {
-      index += 1;
-      continue;
-    }
-    let runEnd = index + 1;
-    while (characters[runEnd] === delimiter) runEnd += 1;
-    const previous = characters[index - 1];
-    const next = characters[runEnd];
-    if (eligible(index, runEnd) && canOpenEmphasisDelimiter(delimiter, previous, next)) {
-      markers.push({ index, length: runEnd - index });
-    }
-    index = runEnd;
-  }
-  return markers;
-}
-
-function canOpenEmphasisDelimiter(delimiter: "*" | "_", previous: string | undefined, next: string | undefined) {
-  if (next === undefined) {
-    return previous === undefined || isMarkdownWhitespace(previous) || isMarkdownPunctuation(previous);
-  }
-  return (
-    isLeftFlankingMarkdownDelimiter(previous, next) &&
-    (delimiter === "*" ||
-      !isRightFlankingMarkdownDelimiter(previous, next) ||
-      (previous !== undefined && isMarkdownPunctuation(previous)))
-  );
-}
-
-function isLeftFlankingMarkdownDelimiter(previous: string | undefined, next: string | undefined): boolean {
-  return (
-    next !== undefined &&
-    !isMarkdownWhitespace(next) &&
-    (!isMarkdownPunctuation(next) ||
-      previous === undefined ||
-      isMarkdownWhitespace(previous) ||
-      isMarkdownPunctuation(previous))
-  );
-}
-
-function isRightFlankingMarkdownDelimiter(previous: string | undefined, next: string | undefined): boolean {
-  return (
-    previous !== undefined &&
-    !isMarkdownWhitespace(previous) &&
-    (!isMarkdownPunctuation(previous) ||
-      next === undefined ||
-      isMarkdownWhitespace(next) ||
-      isMarkdownPunctuation(next))
-  );
-}
-
-function isMarkdownWhitespace(value: string): boolean {
-  return /\s/u.test(value);
-}
-
-function isMarkdownPunctuation(value: string): boolean {
-  return /[\p{P}\p{S}]/u.test(value);
 }
 
 function lastRenderableTokenIndex(tokens: Token[]): number {
@@ -1100,28 +980,6 @@ function activeStreamingBlockTokenIndex(tokens: Token[]): number {
   return index;
 }
 
-function activeStreamingTableCellIndex(token: Tokens.Table): number {
-  const row = token.rows.at(-1);
-  if (!row || /\n[\t ]*$/u.test(token.raw)) return -1;
-  const sourceRow = token.raw.split("\n").at(-1)?.trimEnd();
-  if (!sourceRow) return -1;
-
-  const finalCharacterIndex = sourceRow.length - 1;
-  if (sourceRow[finalCharacterIndex] === "|" && !isEscapedMarkdownCharacter(sourceRow, finalCharacterIndex)) {
-    return -1;
-  }
-
-  let sourceIndex = sourceRow.search(/\S/u);
-  if (sourceIndex === -1) return -1;
-  if (sourceRow[sourceIndex] === "|") sourceIndex += 1;
-
-  let cellIndex = 0;
-  for (; sourceIndex < sourceRow.length; sourceIndex += 1) {
-    if (sourceRow[sourceIndex] === "|" && !isEscapedMarkdownCharacter(sourceRow, sourceIndex)) cellIndex += 1;
-  }
-  return cellIndex < row.length ? cellIndex : -1;
-}
-
 function holdsTable(tokens: readonly Token[]): boolean {
   return tokens.some(
     (token) =>
@@ -1133,36 +991,6 @@ function holdsTable(tokens: readonly Token[]): boolean {
 
 function holdsTableAttribute(tokens: readonly Token[]): "" | undefined {
   return holdsTable(tokens) ? "" : undefined;
-}
-
-function containerClosesFinalNestedTable(token: Tokens.Blockquote | Tokens.List): boolean {
-  if (!/\n[\t ]*$/u.test(token.raw)) return false;
-  return finalNestedBlockToken(token) === "table";
-}
-
-function finalNestedBlockToken(token: Tokens.Blockquote | Tokens.List): Token["type"] | undefined {
-  if (tokenIs(token, "list")) {
-    const item = token.items.at(-1);
-    if (!item) return token.type;
-    return finalNestedTokenType(item.tokens);
-  }
-  return finalNestedTokenType(token.tokens);
-}
-
-function finalNestedTokenType(tokens: Token[]): Token["type"] | undefined {
-  const index = lastRenderableTokenIndex(tokens);
-  const token = tokens[index];
-  if (!token) return undefined;
-  if (tokenIs(token, "blockquote") || tokenIs(token, "list")) return finalNestedBlockToken(token);
-  return token.type;
-}
-
-function isEscapedMarkdownCharacter(value: string, index: number): boolean {
-  let slashCount = 0;
-  for (let slashIndex = index - 1; slashIndex >= 0 && value[slashIndex] === "\\"; slashIndex -= 1) {
-    slashCount += 1;
-  }
-  return slashCount % 2 === 1;
 }
 
 export function markdownPlainText(body: string): string {
