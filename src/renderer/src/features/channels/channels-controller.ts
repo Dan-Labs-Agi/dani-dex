@@ -710,7 +710,8 @@ export function createChannelsController(env: ChannelsEnvironment) {
     open,
     editChannel: async (channelId: string) => {
       if (!supported()) return;
-      if (state.selectedId !== channelId) await open(channelId);
+      if (state.selectedId === channelId) env.beforeOpen();
+      else await open(channelId);
       if (state.page?.channel.id !== channelId || state.page.channel.archived) return;
       setState((state) => {
         state.editing = "settings";
