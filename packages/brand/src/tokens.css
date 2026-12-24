@@ -343,7 +343,10 @@
   --dani-duration-dialog: 100ms;
   --dani-duration-normal: 160ms;
   --dani-duration-slow: 200ms;
+  --dani-duration-enter: 220ms;
   --dani-duration-overlay: 240ms;
+  --dani-duration-fold: 320ms;
+  --dani-duration-glide: 420ms;
   --dani-duration-toast-enter: 340ms;
   --dani-duration-toast-exit: 220ms;
   --dani-duration-island-content: 340ms;
