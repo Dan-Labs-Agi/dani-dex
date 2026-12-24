@@ -3219,6 +3219,7 @@ export class TurnLifecycle {
       turnId,
       status: "interrupted",
       origin: deliveries[0]?.delivery.sender.kind ?? "unknown",
+      requeued: true,
     });
   }, Effect.uninterruptible);
 

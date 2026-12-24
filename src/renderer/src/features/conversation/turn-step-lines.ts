@@ -40,7 +40,7 @@ type TurnProgressed = Pick<
   Extract<AgentEvent, { type: "turn-progress" }>,
   "type" | "turnId" | "detail" | "running" | "activity" | "error"
 >;
-type TurnCompleted = Pick<AgentTurnCompletedEvent, "type" | "turnId" | "status" | "continues">;
+type TurnCompleted = Pick<AgentTurnCompletedEvent, "type" | "turnId" | "status" | "continues" | "requeued">;
 
 const TURN_LIMIT = 200;
 const LINE_LIMIT = 200;
@@ -99,8 +99,8 @@ export function noteTurnEvent(
   return withTurn(turns, event.turnId, { ...turn, lines: [...lines, line].slice(-LINE_LIMIT) });
 }
 
-function turnEnd({ status, continues }: TurnCompleted): TurnEnd {
-  if (continues) return "ended";
+function turnEnd({ status, continues, requeued }: TurnCompleted): TurnEnd {
+  if (continues || requeued) return "ended";
   if (status === "completed") return "done";
   return status === "failed" ? "failed" : "stopped";
 }
