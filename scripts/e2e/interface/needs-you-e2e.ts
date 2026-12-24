@@ -110,9 +110,14 @@ const button = (
 const waitingGroup = (page: Page) =>
   sidebar(page).getByRole("region", { name: english("sidebar.waiting.requests", { count: 1 }), exact: true });
 
-async function approvalDecisions(codexLog: string): Promise<string[]> {
-  const entries = await readJsonl<{ approvalAnswered?: string; decision?: string }>(codexLog);
-  return entries.flatMap((entry) => (entry.approvalAnswered && entry.decision ? [entry.decision] : []));
+function approvalDecisions(codexLog: string): Promise<string[]> {
+  return until("the answer that the agent gets", async () => {
+    const entries = await readJsonl<{ approvalAnswered?: string; decision?: string }>(codexLog);
+    const decisions = entries.flatMap(({ approvalAnswered, decision }) =>
+      approvalAnswered && decision ? [decision] : [],
+    );
+    return decisions.length > 0 ? decisions : null;
+  });
 }
 
 async function sidebarAgents(page: Page): Promise<SidebarAgent[]> {
