@@ -64,7 +64,7 @@ export function placeTurnLines(
   );
   const lastRows = new Map(rows.flatMap((row, index) => (row.turnId ? [[row.turnId, index] as const] : [])));
   const placed = new Set<string>();
-  return rows.flatMap((row, index) => {
+  const lined = rows.flatMap((row, index) => {
     const turnId = row.turnId;
     if (!turnId || placed.has(turnId) || !turns.has(turnId)) return [row];
     const starts = startsTurn(row);
@@ -73,6 +73,20 @@ export function placeTurnLines(
     const line = turnLineRow(turnId, row, quietIds.get(turnId));
     return starts ? [row, line] : [line, row];
   });
+  const order = new Map<string, number>();
+  for (const [index, message] of messages.entries()) {
+    order.set(message.id, index);
+    if (message.turnId && !order.has(turnLineId(message.turnId))) order.set(turnLineId(message.turnId), index);
+  }
+  for (const [index, message] of messages.entries()) {
+    const turnId = message.turnId;
+    if (!turnId || placed.has(turnId) || !turns.has(turnId)) continue;
+    if (message.kind !== "thinking" && message.kind !== "memory-changes") continue;
+    placed.add(turnId);
+    const next = lined.findIndex((row) => (order.get(row.id) ?? -1) > index);
+    lined.splice(next < 0 ? lined.length : next, 0, turnLineRow(turnId, message, quietIds.get(turnId)));
+  }
+  return lined;
 }
 
 export function turnLineRow(
