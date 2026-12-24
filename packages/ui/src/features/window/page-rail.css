@@ -383,11 +383,12 @@
 
   .window-rail[data-names] :is(.window-rail-usage, .window-rail-credits),
   .window-rail[data-names] .window-rail-server-slot::before {
-    align-self: center;
+    margin-inline: auto;
   }
 
   .window-rail[data-names] .window-rail-button:has(> .window-rail-name) {
     width: auto;
+    flex-grow: 1;
     height: auto;
     flex-direction: column;
     gap: 0;
