@@ -198,7 +198,7 @@
 }
 
 :root:has(.window-rail .usage-summary-trigger[data-expanded]) .usage-summary-card {
-  --window-rail-card-start: calc(var(--dani-control-lg) + var(--dani-space-3));
+  --window-rail-card-start: calc(var(--kb-popper-anchor-width, var(--dani-control-lg)) + var(--dani-space-3));
 
   translate: var(--window-rail-card-start) calc(var(--dani-control-lg) + var(--dani-space-2));
 }
@@ -317,9 +317,16 @@
     gap: var(--dani-space-1);
   }
 
-  .window-rail[data-names] .window-rail-usage,
   .window-rail[data-names] .window-rail-server-slot::before {
     margin-inline: auto;
+  }
+
+  .window-rail[data-names] .usage-summary-trigger {
+    width: 100%;
+  }
+
+  :root:has(.window-rail[data-names] .usage-summary-trigger[data-expanded]) .usage-summary-card {
+    --window-rail-card-start: calc(var(--kb-popper-anchor-width, var(--dani-control-lg)) + var(--dani-space-1));
   }
 
   .window-rail[data-names] .window-rail-button:has(> .window-rail-name) {
