@@ -293,7 +293,8 @@
   height: 12px;
 }
 
-.composer-toolbar:is([data-model-fit="cut"], [data-model-fit="icon"]) .composer-model-pending-text {
+.composer-toolbar:is([data-model-fit="cut"], [data-model-fit="mode-icon"], [data-model-fit="icon"])
+  .composer-model-pending-text {
   display: none;
 }
 
@@ -308,7 +309,8 @@
   background: var(--dani-hover);
 }
 
-.composer-toolbar:is([data-model-fit="cut"], [data-model-fit="icon"]) .provider-model-trigger-name {
+.composer-toolbar:is([data-model-fit="cut"], [data-model-fit="mode-icon"], [data-model-fit="icon"])
+  .provider-model-trigger-name {
   max-width: 72px;
 }
 
@@ -319,99 +321,87 @@
   align-items: center;
   gap: var(--dani-space-1-5);
   border: 0;
-  border-radius: var(--dani-radius-pill);
+  border-radius: var(--dani-radius-md);
   padding: 0 8px;
-  background: transparent;
+  background: var(--dani-hover);
   color: var(--dani-text-primary);
   font-size: var(--dani-text-sm);
   line-height: var(--dani-leading-sm);
   white-space: nowrap;
 }
 
-.composer-toolbar[data-model-fit] .composer-mode {
-  gap: var(--dani-space-1);
-  padding-inline: var(--dani-space-1) 0;
-}
-
-.composer-toolbar[data-model-fit] .composer-mode-chevron {
-  margin-inline-start: calc(var(--dani-space-1) * -1);
-}
-
-.composer-toolbar[data-model-fit="mode-icon"] .composer-mode {
+.composer-toolbar:is([data-model-fit="mode-icon"], [data-model-fit="icon"], [data-model-fit="no-model"])
+  .composer-mode {
   width: 28px;
   justify-content: center;
   padding: 0;
 }
 
-.composer-toolbar[data-model-fit="mode-icon"] :is(.composer-mode-name, .composer-mode-chevron),
-.composer-toolbar:is([data-model-fit="no-model"], [data-model-fit="mode-icon"], [data-model-fit="no-mode"])
-  .composer-model,
+.composer-toolbar:is([data-model-fit="mode-icon"], [data-model-fit="icon"], [data-model-fit="no-model"])
+  .composer-mode-name,
+.composer-toolbar:is([data-model-fit="no-model"], [data-model-fit="no-mode"]) .composer-model,
 .composer-toolbar[data-model-fit="no-mode"] .composer-mode {
   display: none;
 }
 
 .composer-mode:hover,
 .composer-mode[data-expanded] {
-  background: var(--dani-hover);
+  background: var(--dani-border);
 }
 
-.composer-mode[data-mode="plan"] {
-  color: var(--dani-accent-text);
+.composer-mode[data-mode="yolo"],
+.composer-mode-menu.ui-action-menu > [role="menuitemradio"][data-mode="yolo"] :is(.composer-mode-icon, strong) {
+  color: var(--dani-caution-text);
 }
 
-.composer-mode[data-mode="bypass"] {
+.composer-mode[data-mode="bypass"],
+.composer-mode-menu.ui-action-menu > [role="menuitemradio"][data-mode="bypass"] :is(.composer-mode-icon, strong) {
   color: var(--dani-danger-text);
-}
-
-.composer-mode > svg {
-  flex: none;
 }
 
 .composer-mode-icon {
   width: var(--dani-icon-md);
   height: var(--dani-icon-md);
-}
-
-.composer-mode-chevron {
-  width: var(--dani-icon-sm);
-  height: var(--dani-icon-sm);
+  flex: none;
 }
 
 .composer-mode-menu.ui-action-menu {
-  width: 344px;
+  width: 570px;
   max-width: calc(100vw - 24px);
+  max-height: min(calc(100dvh - 16px), var(--kb-popper-content-available-height, 100dvh));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.composer-mode-menu > .ui-menu-label,
+.composer-mode-option > span {
+  color: var(--dani-text-grouped-secondary);
 }
 
 .composer-mode-menu.ui-action-menu > [role="menuitemradio"] {
   height: auto;
-  align-items: center;
+  align-items: flex-start;
   padding-block: 8px;
-  line-height: 1.35;
   white-space: normal;
 }
 
-.composer-mode-menu.ui-action-menu > [role="menuitemradio"] > .composer-mode-icon {
-  align-self: flex-start;
-  margin-block-start: calc((1lh - var(--dani-icon-md)) / 2);
-  color: inherit;
-}
-
-.composer-mode-menu.ui-action-menu > [role="menuitemradio"] > .composer-mode-option + svg {
-  margin-inline-start: var(--dani-space-1);
+.composer-mode-menu.ui-action-menu > [role="menuitemradio"] > svg {
+  margin-block-start: calc((var(--dani-leading-lg) - var(--dani-icon-md)) / 2);
 }
 
 .composer-mode-menu.ui-action-menu > [role="menuitemradio"] > .composer-mode-option {
   display: grid;
-  min-width: 0;
   flex: 1;
   gap: 2px;
-  overflow: visible;
-  white-space: normal;
+}
+
+.composer-mode-option > strong {
+  font-weight: var(--dani-weight-medium);
 }
 
 .composer-mode-option > span {
-  color: var(--dani-text-muted);
   font-size: var(--dani-text-sm);
+  line-height: var(--dani-leading-sm);
 }
 
 .voice-model-progress {

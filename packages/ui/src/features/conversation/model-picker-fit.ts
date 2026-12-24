@@ -1,4 +1,4 @@
-const MODEL_FIT: readonly string[] = ["full", "tight", "short", "cut", "icon", "no-model", "mode-icon", "no-mode"];
+const MODEL_FIT: readonly string[] = ["full", "tight", "short", "cut", "mode-icon", "icon", "no-model", "no-mode"];
 
 function recordingGrowth(row: HTMLElement): number {
   const morph = row.querySelector<HTMLElement>(".voice-morph[data-recording]");
