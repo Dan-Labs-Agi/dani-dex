@@ -31,6 +31,7 @@ export const SETTINGS_TASKS: readonly SettingsTask[] = [
           "settings.bubbleStyle.title",
           "settings.language.title",
           "settings.interfaceSize.title",
+          "settings.sidebarForm.title",
           "settings.interfaceFont.title",
           "settings.backgroundBlur.title",
           "settings.movingFaces.title",
