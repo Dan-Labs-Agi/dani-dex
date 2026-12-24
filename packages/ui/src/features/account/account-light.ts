@@ -7,7 +7,7 @@ export interface AccountLightColors {
   night: string;
 }
 
-export interface AccountLightFrame {
+interface AccountLightFrame {
   width: number;
   height: number;
   time: number;
