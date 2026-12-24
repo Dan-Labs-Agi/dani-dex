@@ -79,7 +79,7 @@ export function noteTurnEvent(
     at,
     ...(event.error ? { error: event.error } : {}),
     ...(activity && activity !== "reviewing" ? { activity: ACTIVITY_ICONS[activity] } : {}),
-    ...(!activity && event.running ? { activity: "app" } : {}),
+    ...(!activity && event.activity ? { activity: "app" } : {}),
     ...(failed ? { activity: "failed", endedAt: at } : {}),
   };
   return withTurn(turns, event.turnId, { ...turn, lines: [...lines, line].slice(-LINE_LIMIT) });
