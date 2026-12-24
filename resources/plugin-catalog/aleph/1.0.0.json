@@ -6,6 +6,7 @@
   "category": "data-analytics",
   "creatorName": "Aleph",
   "iconUrl": "https://cdn.prod.website-files.com/6778d1207e03199a243dafef/6ababa65cb4c65e204c52e53_aleph-icon-512.png",
+  "composioSlug": null,
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-variance", "text": "Explain the variance between budget and actuals for last quarter." },
@@ -28,6 +29,5 @@
   ],
   "websiteUrl": "https://www.getaleph.com",
   "privacyPolicyUrl": "https://www.getaleph.com/privacy-policy",
-  "termsUrl": "https://www.getaleph.com/terms-of-service",
-  "skills": []
+  "termsUrl": "https://www.getaleph.com/terms-of-service"
 }

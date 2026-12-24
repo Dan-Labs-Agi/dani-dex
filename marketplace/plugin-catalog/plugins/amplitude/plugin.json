@@ -6,6 +6,7 @@
   "category": "data-analytics",
   "creatorName": "Amplitude",
   "iconUrl": "https://avatars.githubusercontent.com/u/2291562?s=256&v=4",
+  "composioSlug": "amplitude",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-retention", "text": "How did week-one retention change after the last release?" },

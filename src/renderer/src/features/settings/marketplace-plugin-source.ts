@@ -1,4 +1,4 @@
-import type { ServerSummary } from "@dani-dex/contracts/ipc";
+import type { McpServerConfig, ServerSummary } from "@dani-dex/contracts/ipc";
 import {
   type CatalogPlugin,
   type PluginCatalog,
@@ -6,7 +6,7 @@ import {
   withBundledPlugins,
 } from "@dani-dex/contracts/plugin-catalog";
 import { createPluginShareUrl } from "@dani-dex/contracts/plugin-links";
-import type { MarketplacePluginDetail } from "@dani-dex/ui/features/settings/marketplace-plugins";
+import { isPluginAppConfig, type MarketplacePluginDetail } from "@dani-dex/ui/features/settings/marketplace-plugins";
 import { createSignal } from "solid-js";
 import { serverSupportsCapability } from "../servers/server-capabilities";
 import { MARKETPLACE_PLUGINS } from "./marketplace-plugin-catalog";
@@ -15,12 +15,20 @@ const CATALOG_LIFETIME_MS = 30 * 60 * 1000;
 
 const BUNDLED_SLUGS: ReadonlySet<string> = new Set(MARKETPLACE_PLUGINS.map((plugin) => plugin.slug));
 
+const COMPOSIO_SLUGS: ReadonlyMap<string, string | null> = new Map(
+  MARKETPLACE_PLUGINS.map((plugin) => [plugin.slug, plugin.composioSlug]),
+);
+
 const [loadedPlugins, setLoadedPlugins] = createSignal<readonly MarketplacePluginDetail[] | null>(null);
 let loadedAt = Number.NEGATIVE_INFINITY;
 let pending: Promise<void> | null = null;
 
 export function marketplacePlugins(): readonly MarketplacePluginDetail[] {
   return loadedPlugins() ?? MARKETPLACE_PLUGINS;
+}
+
+export function appLogoOfServer(config: McpServerConfig): MarketplacePluginDetail | undefined {
+  return marketplacePlugins().find((entry) => entry.apps.some((app) => isPluginAppConfig(config, app)));
 }
 
 export function marketplacePluginsForServer(server: ServerSummary | undefined): MarketplacePluginDetail[] {
@@ -53,6 +61,7 @@ function marketplacePluginDetail(plugin: CatalogPlugin): MarketplacePluginDetail
     description: plugin.description,
     category: plugin.category,
     creatorName: plugin.creatorName,
+    composioSlug: plugin.composioSlug === undefined ? (COMPOSIO_SLUGS.get(plugin.slug) ?? null) : plugin.composioSlug,
     iconUrl: plugin.iconUrl,
     version: plugin.version,
     prompts: plugin.prompts,

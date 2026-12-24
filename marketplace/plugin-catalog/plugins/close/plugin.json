@@ -6,6 +6,7 @@
   "category": "productivity",
   "creatorName": "Close",
   "iconUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/7f/a9/a1/7fa9a154-25db-df87-4e7e-532e9be4661a/AppIcon-0-0-1x_U007ephone-0-6-0-85-220.png/512x512bb.jpg",
+  "composioSlug": "close",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-stale", "text": "Which open opportunities had no activity in the last two weeks?" },

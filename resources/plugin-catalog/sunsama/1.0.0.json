@@ -6,6 +6,7 @@
   "category": "productivity",
   "creatorName": "Sunsama",
   "iconUrl": "https://pub-f7ae218077e542729e28e6f8f45a9a40.r2.dev/images/62f64efc18d02fdccc4c7723_favicon.ico",
+  "composioSlug": null,
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-today", "text": "What is on my plan for today, and how much time is planned?" },
@@ -31,6 +32,5 @@
   ],
   "websiteUrl": "https://www.sunsama.com",
   "privacyPolicyUrl": "https://www.sunsama.com/privacy",
-  "termsUrl": "https://www.sunsama.com/terms",
-  "skills": []
+  "termsUrl": "https://www.sunsama.com/terms"
 }

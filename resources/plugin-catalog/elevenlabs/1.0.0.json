@@ -6,6 +6,7 @@
   "category": "design",
   "creatorName": "ElevenLabs",
   "iconUrl": "https://elevenlabs.io/favicon.ico",
+  "composioSlug": "elevenlabs",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-speech", "text": "Read this paragraph aloud with a calm ElevenLabs voice and give me the audio." },
@@ -28,6 +29,5 @@
   ],
   "websiteUrl": "https://elevenlabs.io",
   "privacyPolicyUrl": "https://elevenlabs.io/privacy-policy",
-  "termsUrl": "https://elevenlabs.io/terms-of-use",
-  "skills": []
+  "termsUrl": "https://elevenlabs.io/terms-of-use"
 }

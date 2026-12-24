@@ -6,6 +6,7 @@
   "category": "data-analytics",
   "creatorName": "Massive",
   "iconUrl": "https://massive.com/brands/favicon-massive.png",
+  "composioSlug": "massive_mcp",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-daily-bars", "text": "Show the daily closing prices of AAPL for the last month." },

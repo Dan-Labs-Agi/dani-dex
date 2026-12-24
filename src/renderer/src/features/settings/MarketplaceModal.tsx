@@ -231,7 +231,7 @@ export function MarketplaceModal(props: MarketplaceModalProps) {
                   {(page) => (
                     <McpSignInPageDialog
                       name={pending.subject.name}
-                      iconUrl={pending.subject.iconUrl}
+                      logo={pending.subject.logo}
                       hostName={props.pluginHostName ?? ""}
                       page={page}
                       onCancel={controller.cancelSignIn}
@@ -242,7 +242,7 @@ export function MarketplaceModal(props: MarketplaceModalProps) {
                   {(relay) => (
                     <McpSignInRelayDialog
                       name={pending.subject.name}
-                      iconUrl={pending.subject.iconUrl}
+                      logo={pending.subject.logo}
                       hostName={props.pluginHostName ?? ""}
                       page={relay.page}
                       onOpen={controller.openSignInRelay}

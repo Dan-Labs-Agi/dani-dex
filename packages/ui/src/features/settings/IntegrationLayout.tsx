@@ -30,12 +30,19 @@ import type { JSX } from "@solidjs/web";
 import { createSignal, For, Show } from "solid-js";
 import type { AgentProfile } from "../../data";
 import { useText } from "../../text";
+import { cx } from "../../utils";
 
 export type IntegrationAgent = Pick<AgentProfile, "id" | "name" | "avatarSeed" | "avatarHue" | "avatarUrl">;
 
-export function LogoTile(props: { children: JSX.Element; size?: "md" | "lg" }) {
+export type LogoTileSize = "sm" | "md" | "lg";
+
+export function LogoTile(props: {
+  children: JSX.Element;
+  size?: LogoTileSize | undefined;
+  class?: string | undefined;
+}) {
   return (
-    <span class="integration-logo-tile" data-size={props.size ?? "md"}>
+    <span class={cx("integration-logo-tile", props.class)} data-size={props.size ?? "md"}>
       {props.children}
     </span>
   );

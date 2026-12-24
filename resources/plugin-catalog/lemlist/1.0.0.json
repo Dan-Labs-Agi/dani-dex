@@ -6,6 +6,7 @@
   "category": "productivity",
   "creatorName": "lemlist",
   "iconUrl": "https://www.lemlist.com/favicon.ico",
+  "composioSlug": "lemlist",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-campaign-stats", "text": "Compare the reply rates of my active campaigns." },
@@ -28,6 +29,5 @@
   ],
   "websiteUrl": "https://www.lemlist.com",
   "privacyPolicyUrl": "https://www.lemlist.com/legal/privacy-policy",
-  "termsUrl": "https://www.lemlist.com/legal/terms",
-  "skills": []
+  "termsUrl": "https://www.lemlist.com/legal/terms"
 }

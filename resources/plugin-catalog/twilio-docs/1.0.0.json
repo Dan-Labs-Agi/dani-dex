@@ -6,6 +6,7 @@
   "category": "coding",
   "creatorName": "Twilio",
   "iconUrl": "https://www.twilio.com/content/dam/twilio-com/core-assets/social/apple-touch-icon.png",
+  "composioSlug": "twilio",
   "version": "1.0.0",
   "prompts": [
     {
@@ -26,6 +27,5 @@
   ],
   "websiteUrl": "https://www.twilio.com",
   "privacyPolicyUrl": "https://www.twilio.com/en-us/legal/privacy",
-  "termsUrl": "https://www.twilio.com/en-us/legal/tos",
-  "skills": []
+  "termsUrl": "https://www.twilio.com/en-us/legal/tos"
 }

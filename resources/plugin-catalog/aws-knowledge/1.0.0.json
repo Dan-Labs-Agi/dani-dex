@@ -6,6 +6,7 @@
   "category": "coding",
   "creatorName": "Amazon Web Services",
   "iconUrl": "https://a0.awsstatic.com/libra-css/images/site/touch-icon-ipad-144-smile.png",
+  "composioSlug": null,
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-region", "text": "Is Amazon Bedrock available in eu-central-1?" },
@@ -23,6 +24,5 @@
   ],
   "websiteUrl": "https://aws.amazon.com",
   "privacyPolicyUrl": "https://aws.amazon.com/privacy/",
-  "termsUrl": "https://aws.amazon.com/terms/",
-  "skills": []
+  "termsUrl": "https://aws.amazon.com/terms/"
 }

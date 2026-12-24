@@ -6,6 +6,7 @@
   "category": "data-analytics",
   "creatorName": "Helium 10",
   "iconUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/75/34/66/75346691-9022-825b-29ab-300fbbf28116/AppIcon-0-0-1x_U007emarketing-0-6-0-85-220.png/512x512bb.jpg",
+  "composioSlug": null,
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-keywords", "text": "Find high-volume keywords for a stainless steel water bottle on Amazon US." },
@@ -31,6 +32,5 @@
   ],
   "websiteUrl": "https://www.helium10.com",
   "privacyPolicyUrl": "https://www.helium10.com/privacy-policy/",
-  "termsUrl": "https://www.helium10.com/terms-and-conditions/",
-  "skills": []
+  "termsUrl": "https://www.helium10.com/terms-and-conditions/"
 }

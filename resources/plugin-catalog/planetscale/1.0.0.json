@@ -6,6 +6,7 @@
   "category": "coding",
   "creatorName": "PlanetScale",
   "iconUrl": "https://planetscale.com/apple-touch-icon.png",
+  "composioSlug": "planetscale",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-databases", "text": "List my databases and their branches." },
@@ -28,6 +29,5 @@
   ],
   "websiteUrl": "https://planetscale.com",
   "privacyPolicyUrl": "https://planetscale.com/legal/privacy",
-  "termsUrl": "https://planetscale.com/legal/agreement",
-  "skills": []
+  "termsUrl": "https://planetscale.com/legal/agreement"
 }

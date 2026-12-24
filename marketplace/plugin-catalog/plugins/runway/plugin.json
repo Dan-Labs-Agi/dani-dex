@@ -6,6 +6,7 @@
   "category": "design",
   "creatorName": "Runway",
   "iconUrl": "https://runway.com/icon.png",
+  "composioSlug": "runway",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-product-image", "text": "Generate a square product image of a ceramic mug on a wooden table." },

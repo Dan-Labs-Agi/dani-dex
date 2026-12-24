@@ -6,6 +6,7 @@
   "category": "other",
   "creatorName": "Tessie",
   "iconUrl": "https://cdn.prod.website-files.com/636438cc25b4915a5b7bc573/6552b78d94db7398c3281d27_square_crop_centered.png",
+  "composioSlug": null,
   "version": "1.1.0",
   "prompts": [
     { "id": "prompt-battery", "text": "What is my car's battery level and range right now?" },
@@ -45,6 +46,5 @@
   ],
   "websiteUrl": "https://www.tessie.com",
   "privacyPolicyUrl": "https://www.tessie.com/privacy",
-  "termsUrl": "https://www.tessie.com/terms",
-  "skills": []
+  "termsUrl": "https://www.tessie.com/terms"
 }

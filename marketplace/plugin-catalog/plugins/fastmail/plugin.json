@@ -6,6 +6,7 @@
   "category": "productivity",
   "creatorName": "Fastmail",
   "iconUrl": "https://www.fastmail.com/apple-touch-icon.png",
+  "composioSlug": "fastmail_mcp",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-inbox-summary", "text": "Summarize the unread email in my inbox from today." },

@@ -6,6 +6,7 @@
   "category": "automation",
   "creatorName": "TinyFish",
   "iconUrl": "https://www.tinyfish.ai/favicon-for-app/apple-icon.png",
+  "composioSlug": "tinyfish",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-compare-prices", "text": "Compare the listed prices for this laptop model on three retail sites." },

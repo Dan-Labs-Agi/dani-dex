@@ -38,6 +38,7 @@ const AAVE: MarketplacePluginDetail = {
   category: "data-analytics",
   creatorName: "Avara",
   iconUrl: "https://aave.com/images/icon-aave.png",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     { id: "prompt-stablecoin-yield", text: "Where can I earn the most on stablecoins across Aave right now?" },
@@ -53,7 +54,6 @@ const AAVE: MarketplacePluginDetail = {
       name: "Aave",
       description:
         "Live V3 and V4 markets, wallet positions, DAO governance, and prepared transactions, over one MCP server.",
-      iconUrl: "https://aave.com/images/icon-aave.png",
       server: { name: "aave", transport: "http", url: "https://mcp.aave.com/mcp" },
     },
   ],
@@ -77,6 +77,7 @@ const CANVA: MarketplacePluginDetail = {
   category: "design",
   creatorName: "Canva",
   iconUrl: "https://static.canva.com/static/images/apple-touch-icon-180x180.png",
+  composioSlug: "canva",
   version: "1.0.0",
   prompts: [
     { id: "prompt-recent-design", text: "Show me my most recently edited Canva design." },
@@ -89,7 +90,6 @@ const CANVA: MarketplacePluginDetail = {
       name: "Canva",
       description:
         "Design creation and editing, library search, asset and brand management, exports, and comments, over one MCP server.",
-      iconUrl: "https://static.canva.com/static/images/apple-touch-icon-180x180.png",
       server: {
         name: "canva",
         transport: "http",
@@ -118,6 +118,7 @@ const LINEAR: MarketplacePluginDetail = {
   category: "coding",
   creatorName: "Linear",
   iconUrl: "https://linear.app/favicon.ico",
+  composioSlug: "linear",
   version: "1.0.0",
   prompts: [
     { id: "prompt-my-week", text: "What is assigned to me this week?" },
@@ -130,7 +131,6 @@ const LINEAR: MarketplacePluginDetail = {
       name: "Linear",
       description:
         "Issue search, triage, status updates, and issue creation, over Linear's MCP server with browser sign-in.",
-      iconUrl: "https://linear.app/favicon.ico",
       server: {
         name: "linear",
         transport: "http",
@@ -159,6 +159,7 @@ const NOTION: MarketplacePluginDetail = {
   category: "productivity",
   creatorName: "Notion",
   iconUrl: "https://www.notion.com/front-static/logo-ios.png",
+  composioSlug: "notion",
   version: "1.0.0",
   prompts: [
     { id: "prompt-find-spec", text: "Find the current launch spec and summarize the open questions." },
@@ -171,7 +172,6 @@ const NOTION: MarketplacePluginDetail = {
       name: "Notion",
       description:
         "Page search, reading, writing, and workspace navigation, over Notion's MCP server with browser sign-in.",
-      iconUrl: "https://www.notion.com/front-static/logo-ios.png",
       server: {
         name: "notion",
         transport: "http",
@@ -200,6 +200,7 @@ const OBSIDIAN: MarketplacePluginDetail = {
   category: "productivity",
   creatorName: "Obsidian",
   iconUrl: "https://obsidian.md/apple-touch-icon.png",
+  composioSlug: null,
   version: "1.1.0",
   prompts: [
     { id: "prompt-recall", text: "What do my notes say about the decisions on this project?" },
@@ -211,7 +212,6 @@ const OBSIDIAN: MarketplacePluginDetail = {
       id: "app-obsidian-mcp",
       name: "Obsidian",
       description: "Note search, reading and editing, over a local MCP server with the Local REST API plugin key.",
-      iconUrl: "https://obsidian.md/apple-touch-icon.png",
       server: {
         name: "obsidian",
         transport: "stdio",
@@ -258,6 +258,7 @@ const ATLASSIAN: MarketplacePluginDetail = {
   category: "productivity",
   creatorName: "Atlassian",
   iconUrl: "https://www.atlassian.com/favicon.ico",
+  composioSlug: "atlassian_mcp",
   version: "1.0.0",
   prompts: [
     { id: "prompt-assigned", text: "Which open Jira work items are assigned to me?" },
@@ -269,7 +270,6 @@ const ATLASSIAN: MarketplacePluginDetail = {
       id: "app-atlassian-mcp",
       name: "Atlassian",
       description: "Jira, Confluence, and Bitbucket, over Atlassian's MCP server with browser sign-in.",
-      iconUrl: "https://www.atlassian.com/favicon.ico",
       server: {
         name: "atlassian",
         transport: "http",
@@ -298,6 +298,7 @@ const TODOIST: MarketplacePluginDetail = {
   category: "productivity",
   creatorName: "Doist",
   iconUrl: "https://www.todoist.com/static/apple-touch-icon.png",
+  composioSlug: "todoist",
   version: "1.0.0",
   prompts: [
     { id: "prompt-today", text: "Which Todoist tasks are due today?" },
@@ -309,7 +310,6 @@ const TODOIST: MarketplacePluginDetail = {
       id: "app-todoist-mcp",
       name: "Todoist",
       description: "Tasks, projects, and reminders, over Todoist's MCP server with browser sign-in.",
-      iconUrl: "https://www.todoist.com/static/apple-touch-icon.png",
       server: {
         name: "todoist",
         transport: "http",
@@ -338,6 +338,7 @@ const TICKTICK: MarketplacePluginDetail = {
   category: "productivity",
   creatorName: "TickTick",
   iconUrl: "https://ticktick.com/static/img/apple-touch-icon.png",
+  composioSlug: "ticktick",
   version: "1.0.0",
   prompts: [
     { id: "prompt-today", text: "Which TickTick tasks are due today?" },
@@ -349,7 +350,6 @@ const TICKTICK: MarketplacePluginDetail = {
       id: "app-ticktick-mcp",
       name: "TickTick",
       description: "Tasks, lists, habits and focus records, over TickTick's MCP server with browser sign-in.",
-      iconUrl: "https://ticktick.com/static/img/apple-touch-icon.png",
       server: {
         name: "ticktick",
         transport: "http",
@@ -378,6 +378,7 @@ const TRELLO: MarketplacePluginDetail = {
   category: "productivity",
   creatorName: "Atlassian",
   iconUrl: "https://trello.com/favicon.ico",
+  composioSlug: "trello",
   version: "1.0.0",
   prompts: [
     { id: "prompt-my-cards", text: "Which Trello cards are assigned to me?" },
@@ -389,7 +390,6 @@ const TRELLO: MarketplacePluginDetail = {
       id: "app-trello-mcp",
       name: "Trello",
       description: "Boards, lists, and cards, over Trello's MCP server with browser sign-in.",
-      iconUrl: "https://trello.com/favicon.ico",
       server: {
         name: "trello",
         transport: "http",
@@ -418,6 +418,7 @@ const COBRAIN: MarketplacePluginDetail = {
   category: "productivity",
   creatorName: "Cobrain",
   iconUrl: "https://cobrain.space/apple-icon.png",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     { id: "prompt-start-session", text: "Load my Cobrain context for this project before we start." },
@@ -429,7 +430,6 @@ const COBRAIN: MarketplacePluginDetail = {
       id: "app-cobrain-mcp",
       name: "Cobrain",
       description: "Read, search and write notes in your Cobrain brain over one MCP server.",
-      iconUrl: "https://cobrain.space/apple-icon.png",
       server: {
         name: "cobrain",
         transport: "http",
@@ -458,6 +458,7 @@ const HONCHO: MarketplacePluginDetail = {
   category: "productivity",
   creatorName: "Plastic Labs",
   iconUrl: "https://honcho.dev/favicon.ico",
+  composioSlug: "honcho",
   version: "1.0.0",
   prompts: [
     { id: "prompt-recall", text: "Ask Honcho what it knows about how I like to work before we start." },
@@ -469,7 +470,6 @@ const HONCHO: MarketplacePluginDetail = {
       id: "app-honcho-mcp",
       name: "Honcho",
       description: "Save and query long-term memory in your Honcho workspaces over one MCP server.",
-      iconUrl: "https://honcho.dev/favicon.ico",
       server: {
         name: "honcho",
         transport: "http",
@@ -517,6 +517,7 @@ const HINDSIGHT: MarketplacePluginDetail = {
   category: "productivity",
   creatorName: "Vectorize",
   iconUrl: "https://ui.hindsight.vectorize.io/apple-touch-icon.png",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     { id: "prompt-recall", text: "Recall from Hindsight what we know about this project before we start." },
@@ -531,7 +532,6 @@ const HINDSIGHT: MarketplacePluginDetail = {
       id: "app-hindsight-mcp",
       name: "Hindsight",
       description: "Retain, recall and reflect on memories in your Hindsight Cloud banks over one MCP server.",
-      iconUrl: "https://ui.hindsight.vectorize.io/apple-touch-icon.png",
       server: {
         name: "hindsight",
         transport: "http",
@@ -579,6 +579,7 @@ const MEM0: MarketplacePluginDetail = {
   category: "productivity",
   creatorName: "Mem0",
   iconUrl: "https://app.mem0.ai/apple-icon.png",
+  composioSlug: "mem0",
   version: "1.0.0",
   prompts: [
     { id: "prompt-recall", text: "Search Mem0 for what you know about my current projects before we start." },
@@ -594,7 +595,6 @@ const MEM0: MarketplacePluginDetail = {
       name: "Mem0",
       description:
         "Add, search, update and delete memories in your Mem0 account over Mem0's MCP server with browser sign-in.",
-      iconUrl: "https://app.mem0.ai/apple-icon.png",
       server: {
         name: "mem0",
         transport: "http",
@@ -623,6 +623,7 @@ const FIGMA: MarketplacePluginDetail = {
   category: "design",
   creatorName: "Figma",
   iconUrl: "https://static.figma.com/app/icon/2/icon-256.png",
+  composioSlug: "figma",
   version: "1.1.0",
   prompts: [
     { id: "prompt-handoff", text: "Hand off the checkout file: list screens, components, and styles." },
@@ -635,7 +636,6 @@ const FIGMA: MarketplacePluginDetail = {
       name: "Figma",
       description:
         "Design context, metadata, variables and screenshots, over the MCP server in the Figma desktop app. Read-only for now.",
-      iconUrl: "https://static.figma.com/app/icon/2/icon-256.png",
       server: {
         name: "figma-desktop",
         transport: "http",
@@ -678,6 +678,7 @@ const FIGMA_REMOTE: MarketplacePluginDetail = {
   category: "design",
   creatorName: "Figma",
   iconUrl: "https://static.figma.com/app/icon/2/icon-256.png",
+  composioSlug: "figma",
   version: "1.0.0",
   prompts: [
     { id: "prompt-handoff", text: "Hand off the checkout file: list screens, components, and styles." },
@@ -689,7 +690,6 @@ const FIGMA_REMOTE: MarketplacePluginDetail = {
       id: "app-figma-remote-mcp",
       name: "Figma (remote)",
       description: "Design context and screenshots from Figma's hosted server. Sign in with Figma.",
-      iconUrl: "https://static.figma.com/app/icon/2/icon-256.png",
       server: {
         name: "figma",
         transport: "http",
@@ -718,6 +718,7 @@ const PAPER: MarketplacePluginDetail = {
   category: "design",
   creatorName: "Paper",
   iconUrl: "https://paper.design/apple-touch-icon.png",
+  composioSlug: "paper_mcp",
   version: "1.0.1",
   prompts: [
     { id: "prompt-implement", text: "Implement the selected Paper frame in this codebase, with our code conventions." },
@@ -730,7 +731,6 @@ const PAPER: MarketplacePluginDetail = {
       name: "Paper",
       description:
         "Reads and writes the open Paper Desktop file, over the local MCP server that the Paper CLI relays. Needs Paper Desktop with a file open.",
-      iconUrl: "https://paper.design/apple-touch-icon.png",
       server: { name: "paper", transport: "stdio", command: "~/.paper/bin/paper", args: ["mcp"] },
     },
   ],
@@ -754,6 +754,7 @@ const HIGGSFIELD: MarketplacePluginDetail = {
   category: "design",
   creatorName: "Higgsfield",
   iconUrl: "https://higgsfield.ai/apple-touch-icon.png",
+  composioSlug: "higgsfield",
   version: "1.0.0",
   prompts: [
     { id: "prompt-credits", text: "How many Higgsfield credits do I have?" },
@@ -766,7 +767,6 @@ const HIGGSFIELD: MarketplacePluginDetail = {
       name: "Higgsfield",
       description:
         "Image, video and audio generation, characters, credits and assets, over Higgsfield's MCP server with browser sign-in.",
-      iconUrl: "https://higgsfield.ai/apple-touch-icon.png",
       server: {
         name: "higgsfield",
         transport: "http",
@@ -795,6 +795,7 @@ const SUNRA: MarketplacePluginDetail = {
   category: "design",
   creatorName: "Sunra",
   iconUrl: "https://sunra.ai/apple-icon.png",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     { id: "prompt-balance", text: "How many Sunra credits do I have?" },
@@ -807,7 +808,6 @@ const SUNRA: MarketplacePluginDetail = {
       name: "Sunra",
       description:
         "Image, video, audio and 3D generation, credits and results, over Sunra's MCP server with browser sign-in.",
-      iconUrl: "https://sunra.ai/apple-icon.png",
       server: {
         name: "sunra",
         transport: "http",
@@ -836,6 +836,7 @@ const ELEVENLABS: MarketplacePluginDetail = {
   category: "design",
   creatorName: "ElevenLabs",
   iconUrl: "https://elevenlabs.io/favicon.ico",
+  composioSlug: "elevenlabs",
   version: "1.0.0",
   prompts: [
     { id: "prompt-speech", text: "Read this paragraph aloud with a calm ElevenLabs voice and give me the audio." },
@@ -848,7 +849,6 @@ const ELEVENLABS: MarketplacePluginDetail = {
       name: "ElevenLabs",
       description:
         "Text to speech, voices, and voice agent management, over ElevenLabs' MCP server with browser sign-in.",
-      iconUrl: "https://elevenlabs.io/favicon.ico",
       server: {
         name: "elevenlabs",
         transport: "http",
@@ -877,6 +877,7 @@ const APPLE_APPS: MarketplacePluginDetail = {
   category: "productivity",
   creatorName: "MrGo2",
   iconUrl: "https://www.apple.com/apple-touch-icon.png",
+  composioSlug: "apple",
   version: "1.1.1",
   prompts: [
     { id: "prompt-unread", text: "Summarize my unread email in Apple Mail from today." },
@@ -892,7 +893,6 @@ const APPLE_APPS: MarketplacePluginDetail = {
       name: "Apple apps",
       description:
         "Mail, Calendar, Contacts, Reminders, Notes, Messages and Safari, over the local mcp-icloud server. Needs macOS and Automation access.",
-      iconUrl: "https://www.apple.com/apple-touch-icon.png",
       server: { name: "apple-apps", transport: "stdio", command: "npx", args: ["-y", "mcp-icloud@2.1.4"] },
       macAutomation: ["calendar", "contacts", "mail", "notes", "reminders", "messages", "safari"],
     },
@@ -917,6 +917,7 @@ const SENTRY: MarketplacePluginDetail = {
   category: "coding",
   creatorName: "Sentry",
   iconUrl: "https://sentry.io/favicon.ico",
+  composioSlug: "sentry",
   version: "1.0.0",
   prompts: [
     { id: "prompt-new-errors", text: "What new errors appeared since yesterday's deploy?" },
@@ -928,7 +929,6 @@ const SENTRY: MarketplacePluginDetail = {
       id: "app-sentry-mcp",
       name: "Sentry",
       description: "Error search, issue inspection, and release health, over Sentry's MCP server with browser sign-in.",
-      iconUrl: "https://sentry.io/favicon.ico",
       server: {
         name: "sentry",
         transport: "http",
@@ -957,6 +957,7 @@ const APPSIGNAL: MarketplacePluginDetail = {
   category: "coding",
   creatorName: "AppSignal",
   iconUrl: "https://www.appsignal.com/favicon.ico",
+  composioSlug: "appsignal",
   version: "1.0.0",
   prompts: [
     { id: "prompt-new-errors", text: "Which new errors did my production app get since the last deploy?" },
@@ -969,7 +970,6 @@ const APPSIGNAL: MarketplacePluginDetail = {
       name: "AppSignal",
       description:
         "Error incidents, performance, logs, metrics and dashboards, over AppSignal's MCP server with browser sign-in.",
-      iconUrl: "https://www.appsignal.com/favicon.ico",
       server: {
         name: "appsignal",
         transport: "http",
@@ -998,6 +998,7 @@ const GITLAB: MarketplacePluginDetail = {
   category: "coding",
   creatorName: "GitLab",
   iconUrl: "https://avatars.githubusercontent.com/u/1086321?s=256&v=4",
+  composioSlug: "gitlab",
   version: "1.0.0",
   prompts: [
     { id: "prompt-review-queue", text: "Which merge requests wait for my review?" },
@@ -1010,7 +1011,6 @@ const GITLAB: MarketplacePluginDetail = {
       name: "GitLab",
       description:
         "Projects, issues, merge requests, repositories and CI pipelines, over GitLab's MCP server with browser sign-in.",
-      iconUrl: "https://avatars.githubusercontent.com/u/1086321?s=256&v=4",
       server: {
         name: "gitlab",
         transport: "http",
@@ -1039,6 +1039,7 @@ const VERCEL: MarketplacePluginDetail = {
   category: "coding",
   creatorName: "Vercel",
   iconUrl: "https://assets.vercel.com/image/upload/q_auto/front/favicon/vercel/apple-touch-icon-256x256.png",
+  composioSlug: "vercel",
   version: "1.0.0",
   prompts: [
     { id: "prompt-failed-build", text: "Why did the last production deployment fail?" },
@@ -1051,7 +1052,6 @@ const VERCEL: MarketplacePluginDetail = {
       name: "Vercel",
       description:
         "Projects, deployments, build logs, and runtime logs, over Vercel's MCP server with browser sign-in.",
-      iconUrl: "https://assets.vercel.com/image/upload/q_auto/front/favicon/vercel/apple-touch-icon-256x256.png",
       server: {
         name: "vercel",
         transport: "http",
@@ -1080,6 +1080,7 @@ const CLOUDFLARE: MarketplacePluginDetail = {
   category: "coding",
   creatorName: "Cloudflare",
   iconUrl: "https://developers.cloudflare.com/favicon.png",
+  composioSlug: "cloudflare",
   version: "1.0.1",
   prompts: [
     { id: "prompt-workers", text: "Which Workers are deployed in my Cloudflare account?" },
@@ -1091,7 +1092,6 @@ const CLOUDFLARE: MarketplacePluginDetail = {
       id: "app-cloudflare-mcp",
       name: "Cloudflare",
       description: "Workers, DNS, storage, and logs, over Cloudflare's API MCP server with browser sign-in.",
-      iconUrl: "https://developers.cloudflare.com/favicon.png",
       server: {
         name: "cloudflare",
         transport: "http",
@@ -1120,6 +1120,7 @@ const SUPABASE: MarketplacePluginDetail = {
   category: "coding",
   creatorName: "Supabase",
   iconUrl: "https://supabase.com/favicon/favicon.ico",
+  composioSlug: "supabase",
   version: "1.0.0",
   prompts: [
     { id: "prompt-projects", text: "Which projects are in my Supabase organization?" },
@@ -1131,7 +1132,6 @@ const SUPABASE: MarketplacePluginDetail = {
       id: "app-supabase-mcp",
       name: "Supabase",
       description: "Databases, logs, and edge functions, over Supabase's MCP server with browser sign-in.",
-      iconUrl: "https://supabase.com/favicon/favicon.ico",
       server: {
         name: "supabase",
         transport: "http",
@@ -1160,6 +1160,7 @@ const NEON: MarketplacePluginDetail = {
   category: "coding",
   creatorName: "Neon",
   iconUrl: "https://neon.com/apple-touch-icon.png",
+  composioSlug: "neon",
   version: "1.0.0",
   prompts: [
     { id: "prompt-projects", text: "Which projects and branches are in my Neon account?" },
@@ -1174,7 +1175,6 @@ const NEON: MarketplacePluginDetail = {
       id: "app-neon-mcp",
       name: "Neon",
       description: "Postgres projects, branches, SQL, and migrations, over Neon's MCP server with browser sign-in.",
-      iconUrl: "https://neon.com/apple-touch-icon.png",
       server: {
         name: "neon",
         transport: "http",
@@ -1203,6 +1203,7 @@ const PRISMA: MarketplacePluginDetail = {
   category: "coding",
   creatorName: "Prisma",
   iconUrl: "https://www.prisma.io/apple-icon.png",
+  composioSlug: "prisma",
   version: "1.0.0",
   prompts: [
     { id: "prompt-databases", text: "Which databases are in my Prisma workspace?" },
@@ -1214,7 +1215,6 @@ const PRISMA: MarketplacePluginDetail = {
       id: "app-prisma-mcp",
       name: "Prisma",
       description: "Databases, SQL, backups, and Compute apps, over Prisma's MCP server with browser sign-in.",
-      iconUrl: "https://www.prisma.io/apple-icon.png",
       server: {
         name: "prisma",
         transport: "http",
@@ -1243,6 +1243,7 @@ const NETLIFY: MarketplacePluginDetail = {
   category: "coding",
   creatorName: "Netlify",
   iconUrl: "https://www.netlify.com/favicon/apple-touch-icon.png",
+  composioSlug: "netlify_mcp",
   version: "1.0.0",
   prompts: [
     { id: "prompt-latest-deploy", text: "What is the status of the latest deploy of each of my Netlify projects?" },
@@ -1255,7 +1256,6 @@ const NETLIFY: MarketplacePluginDetail = {
       name: "Netlify",
       description:
         "Projects, deploys, request logs, and site settings, over Netlify's MCP server with browser sign-in.",
-      iconUrl: "https://www.netlify.com/favicon/apple-touch-icon.png",
       server: {
         name: "netlify",
         transport: "http",
@@ -1284,6 +1284,7 @@ const RAILWAY: MarketplacePluginDetail = {
   category: "coding",
   creatorName: "Railway",
   iconUrl: "https://railway.com/apple-touch-icon.png",
+  composioSlug: "railway",
   version: "1.0.0",
   prompts: [
     { id: "prompt-projects", text: "Which projects and services are in my Railway workspace?" },
@@ -1295,7 +1296,6 @@ const RAILWAY: MarketplacePluginDetail = {
       id: "app-railway-mcp",
       name: "Railway",
       description: "Projects, services, and deployments, over Railway's MCP server with browser sign-in.",
-      iconUrl: "https://railway.com/apple-touch-icon.png",
       server: {
         name: "railway",
         transport: "http",
@@ -1324,6 +1324,7 @@ const RENDER: MarketplacePluginDetail = {
   category: "coding",
   creatorName: "Render",
   iconUrl: "https://avatars.githubusercontent.com/u/114033652?s=256&v=4",
+  composioSlug: "render",
   version: "1.0.0",
   prompts: [
     { id: "prompt-services", text: "Which services are in my Render workspace?" },
@@ -1335,7 +1336,6 @@ const RENDER: MarketplacePluginDetail = {
       id: "app-render-mcp",
       name: "Render",
       description: "Services, deploys, logs, and metrics, over Render's MCP server with an API key.",
-      iconUrl: "https://avatars.githubusercontent.com/u/114033652?s=256&v=4",
       server: {
         name: "render",
         transport: "http",
@@ -1382,6 +1382,7 @@ const CLOUD66: MarketplacePluginDetail = {
   category: "coding",
   creatorName: "Cloud 66",
   iconUrl: "https://app.cloud66.com/favicon.ico",
+  composioSlug: "cloud_66",
   version: "1.0.0",
   prompts: [
     { id: "prompt-applications", text: "Which applications are in my Cloud 66 accounts?" },
@@ -1394,7 +1395,6 @@ const CLOUD66: MarketplacePluginDetail = {
       name: "Cloud 66",
       description:
         "Applications, deployments, servers, clouds and clusters, over Cloud 66's MCP server with browser sign-in.",
-      iconUrl: "https://app.cloud66.com/favicon.ico",
       server: {
         name: "cloud66",
         transport: "http",
@@ -1423,6 +1423,7 @@ const CONTEXT7: MarketplacePluginDetail = {
   category: "research",
   creatorName: "Upstash",
   iconUrl: "https://context7.com/favicon.ico",
+  composioSlug: "context7_mcp",
   version: "1.0.0",
   prompts: [
     { id: "prompt-api-check", text: "What is the current API for virtualized lists in this framework?" },
@@ -1434,7 +1435,6 @@ const CONTEXT7: MarketplacePluginDetail = {
       id: "app-context7-mcp",
       name: "Context7",
       description: "Current library documentation lookup, over the Context7 MCP server with no sign-in.",
-      iconUrl: "https://context7.com/favicon.ico",
       server: { name: "context7", transport: "http", url: "https://mcp.context7.com/mcp" },
     },
   ],
@@ -1458,6 +1458,7 @@ const HUGGINGFACE: MarketplacePluginDetail = {
   category: "research",
   creatorName: "Hugging Face",
   iconUrl: "https://huggingface.co/favicon.ico",
+  composioSlug: "hugging_face",
   version: "1.0.0",
   prompts: [
     { id: "prompt-models", text: "Find small open models for speech recognition on Hugging Face." },
@@ -1469,7 +1470,6 @@ const HUGGINGFACE: MarketplacePluginDetail = {
       id: "app-huggingface-mcp",
       name: "Hugging Face",
       description: "Model, dataset, Space, paper, and docs search, over Hugging Face's MCP server with no sign-in.",
-      iconUrl: "https://huggingface.co/favicon.ico",
       server: { name: "huggingface", transport: "http", url: "https://huggingface.co/mcp" },
     },
   ],
@@ -1493,6 +1493,7 @@ const STRIPE: MarketplacePluginDetail = {
   category: "other",
   creatorName: "Stripe",
   iconUrl: "https://stripe.com/favicon.ico",
+  composioSlug: "stripe",
   version: "1.0.0",
   prompts: [
     { id: "prompt-payment", text: "Look up this payment and explain why it failed." },
@@ -1504,7 +1505,6 @@ const STRIPE: MarketplacePluginDetail = {
       id: "app-stripe-mcp",
       name: "Stripe",
       description: "Payment, customer, and invoice lookup, over Stripe's MCP server with browser sign-in.",
-      iconUrl: "https://stripe.com/favicon.ico",
       server: {
         name: "stripe",
         transport: "http",
@@ -1533,6 +1533,7 @@ const REVENUECAT: MarketplacePluginDetail = {
   category: "other",
   creatorName: "RevenueCat",
   iconUrl: "https://www.revenuecat.com/favicon/favicon-192x192.png",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     { id: "prompt-offerings", text: "Which offerings and packages does my RevenueCat project have?" },
@@ -1545,7 +1546,6 @@ const REVENUECAT: MarketplacePluginDetail = {
       name: "RevenueCat",
       description:
         "Products, entitlements, offerings, paywalls and metrics, over RevenueCat's MCP server with a secret API key.",
-      iconUrl: "https://www.revenuecat.com/favicon/favicon-192x192.png",
       server: {
         name: "revenuecat",
         transport: "http",
@@ -1592,6 +1592,7 @@ const POSTHOG: MarketplacePluginDetail = {
   category: "data-analytics",
   creatorName: "PostHog",
   iconUrl: "https://app.posthog.com/static/icons/apple-touch-icon.png",
+  composioSlug: "posthog",
   version: "1.0.0",
   prompts: [
     { id: "prompt-funnel", text: "How does the signup funnel look for the last 14 days?" },
@@ -1603,7 +1604,6 @@ const POSTHOG: MarketplacePluginDetail = {
       id: "app-posthog-mcp",
       name: "PostHog",
       description: "Event, funnel, and feature-flag access, over PostHog's MCP server with a personal API key.",
-      iconUrl: "https://app.posthog.com/static/icons/apple-touch-icon.png",
       server: {
         name: "posthog",
         transport: "http",
@@ -1650,6 +1650,7 @@ const AIRTABLE: MarketplacePluginDetail = {
   category: "data-analytics",
   creatorName: "Airtable",
   iconUrl: "https://static.airtable.com/images/favicon/baymax/apple-touch-icon.png",
+  composioSlug: "airtable",
   version: "1.0.1",
   prompts: [
     { id: "prompt-bases", text: "What bases do I have access to?" },
@@ -1661,7 +1662,6 @@ const AIRTABLE: MarketplacePluginDetail = {
       id: "app-airtable-mcp",
       name: "Airtable",
       description: "Base listing and record access, over a local MCP server with an Airtable API key.",
-      iconUrl: "https://static.airtable.com/images/favicon/baymax/apple-touch-icon.png",
       server: {
         name: "airtable",
         transport: "stdio",
@@ -1700,6 +1700,7 @@ const FIRECRAWL: MarketplacePluginDetail = {
   category: "research",
   creatorName: "Firecrawl",
   iconUrl: "https://www.firecrawl.dev/favicon.ico",
+  composioSlug: "firecrawl",
   version: "1.0.0",
   prompts: [
     { id: "prompt-scrape", text: "Extract the pricing table from this page as structured data." },
@@ -1711,7 +1712,6 @@ const FIRECRAWL: MarketplacePluginDetail = {
       id: "app-firecrawl-mcp",
       name: "Firecrawl",
       description: "Page scraping, extraction, and web search, over a local MCP server with a Firecrawl API key.",
-      iconUrl: "https://www.firecrawl.dev/favicon.ico",
       server: {
         name: "firecrawl",
         transport: "stdio",
@@ -1759,6 +1759,7 @@ const BRAVE_SEARCH: MarketplacePluginDetail = {
   creatorName: "Brave",
   iconUrl:
     "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/9e/b3/b2/9eb3b277-5183-0072-1921-39787c42ab35/AppIcon-0-0-1x_U007epad-0-1-0-sRGB-85-220.png/512x512bb.jpg",
+  composioSlug: "brave_search",
   version: "1.0.0",
   prompts: [
     { id: "prompt-search", text: "What are reviewers saying about this framework version?" },
@@ -1770,8 +1771,6 @@ const BRAVE_SEARCH: MarketplacePluginDetail = {
       id: "app-brave-search-mcp",
       name: "Brave Search",
       description: "Web and local search, over a local MCP server with a Brave API key.",
-      iconUrl:
-        "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/9e/b3/b2/9eb3b277-5183-0072-1921-39787c42ab35/AppIcon-0-0-1x_U007epad-0-1-0-sRGB-85-220.png/512x512bb.jpg",
       server: {
         name: "brave-search",
         transport: "stdio",
@@ -1812,6 +1811,7 @@ const RESEND: MarketplacePluginDetail = {
   category: "automation",
   creatorName: "Resend",
   iconUrl: "https://resend.com/static/favicons/favicon.ico",
+  composioSlug: "resend",
   version: "1.0.0",
   prompts: [
     { id: "prompt-send", text: "Send the launch announcement draft to the beta list." },
@@ -1823,7 +1823,6 @@ const RESEND: MarketplacePluginDetail = {
       id: "app-resend-mcp",
       name: "Resend",
       description: "Email sending and delivery checks, over a local MCP server with a Resend API key.",
-      iconUrl: "https://resend.com/static/favicons/favicon.ico",
       server: {
         name: "resend",
         transport: "stdio",
@@ -1864,6 +1863,7 @@ const OMNISEND: MarketplacePluginDetail = {
   category: "automation",
   creatorName: "Omnisend",
   iconUrl: "https://www.omnisend.com/wp-content/uploads/2022/07/cropped-favi-192x192.png",
+  composioSlug: "omnisend",
   version: "1.1.0",
   prompts: [
     { id: "prompt-last-campaign", text: "How did last week's campaigns perform compared to the week before?" },
@@ -1876,7 +1876,6 @@ const OMNISEND: MarketplacePluginDetail = {
       name: "Omnisend",
       description:
         "Campaigns, automations, contacts, segments, forms and reports, over Omnisend's MCP server with an API key.",
-      iconUrl: "https://www.omnisend.com/wp-content/uploads/2022/07/cropped-favi-192x192.png",
       server: {
         name: "omnisend",
         transport: "http",
@@ -1921,6 +1920,7 @@ const POSTIZ: MarketplacePluginDetail = {
   category: "automation",
   creatorName: "Postiz",
   iconUrl: "https://postiz.com/favicon.ico",
+  composioSlug: "postiz_mcp",
   version: "1.0.0",
   prompts: [
     { id: "prompt-channels", text: "Which social media channels are connected to Postiz?" },
@@ -1933,7 +1933,6 @@ const POSTIZ: MarketplacePluginDetail = {
       name: "Postiz",
       description:
         "Channels, drafts, scheduled posts and media, over Postiz's MCP server with browser sign-in or an API key.",
-      iconUrl: "https://postiz.com/favicon.ico",
       server: {
         name: "postiz",
         transport: "http",
@@ -1980,6 +1979,7 @@ const TRYPOST: MarketplacePluginDetail = {
   category: "automation",
   creatorName: "TryPost",
   iconUrl: "https://app.trypost.it/images/integrations/openbot.png",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     { id: "prompt-week", text: "Which posts are scheduled for this week?" },
@@ -1991,7 +1991,6 @@ const TRYPOST: MarketplacePluginDetail = {
       id: "app-trypost-mcp",
       name: "TryPost",
       description: "Channels, posts, queue, ideas and analytics, over TryPost's MCP server with browser sign-in.",
-      iconUrl: "https://app.trypost.it/images/integrations/openbot.png",
       server: {
         name: "trypost",
         transport: "http",
@@ -2020,6 +2019,7 @@ const COMPOSIO: MarketplacePluginDetail = {
   category: "automation",
   creatorName: "Composio",
   iconUrl: "https://composio.dev/favicon.ico",
+  composioSlug: "composio",
   version: "1.2.0",
   prompts: [
     { id: "prompt-inbox", text: "Summarize my unread email and draft replies to the urgent ones." },
@@ -2032,7 +2032,6 @@ const COMPOSIO: MarketplacePluginDetail = {
       name: "Composio",
       description:
         "The apps you connect in your Composio account. An agent asks you to connect an app when it needs it.",
-      iconUrl: "https://composio.dev/favicon.ico",
       server: {
         name: "composio",
         transport: "http",
@@ -2078,6 +2077,7 @@ const CLICKUP: MarketplacePluginDetail = {
   category: "productivity",
   creatorName: "ClickUp",
   iconUrl: "https://clickup.com/favicons/apple-touch-icon.png",
+  composioSlug: "clickup",
   version: "1.0.0",
   prompts: [
     { id: "prompt-find-tasks", text: "Find my open ClickUp tasks due this week." },
@@ -2089,7 +2089,6 @@ const CLICKUP: MarketplacePluginDetail = {
       id: "app-clickup-mcp",
       name: "ClickUp",
       description: "Tasks, docs, comments, chat and time tracking, over ClickUp's MCP server with browser sign-in.",
-      iconUrl: "https://clickup.com/favicons/apple-touch-icon.png",
       server: {
         name: "clickup",
         transport: "http",
@@ -2119,6 +2118,7 @@ const COINBASE: MarketplacePluginDetail = {
   creatorName: "Coinbase",
   iconUrl:
     "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/78/92/8c/78928ca2-63ef-1ae1-4b55-2be4bdc8f2e4/AppIcon-0-0-1x_U007ephone-0-1-0-85-220.png/512x512bb.jpg",
+  composioSlug: "coinbase",
   version: "1.0.0",
   prompts: [
     { id: "prompt-balances", text: "What are my Coinbase balances in each portfolio?" },
@@ -2131,8 +2131,6 @@ const COINBASE: MarketplacePluginDetail = {
       name: "Coinbase",
       description:
         "Prices, balances, portfolios, orders and conversions, over Coinbase's MCP server with browser sign-in.",
-      iconUrl:
-        "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/78/92/8c/78928ca2-63ef-1ae1-4b55-2be4bdc8f2e4/AppIcon-0-0-1x_U007ephone-0-1-0-85-220.png/512x512bb.jpg",
       server: {
         name: "coinbase",
         transport: "http",
@@ -2161,6 +2159,7 @@ const ROBINHOOD: MarketplacePluginDetail = {
   category: "data-analytics",
   creatorName: "Robinhood",
   iconUrl: "https://robinhood.com/favicon.ico",
+  composioSlug: "robinhood",
   version: "1.0.0",
   prompts: [
     { id: "prompt-positions", text: "Summarize my Robinhood positions and how they moved today." },
@@ -2172,7 +2171,6 @@ const ROBINHOOD: MarketplacePluginDetail = {
       id: "app-robinhood-mcp",
       name: "Robinhood",
       description: "Accounts, positions, market data and trades, over Robinhood's MCP server with browser sign-in.",
-      iconUrl: "https://robinhood.com/favicon.ico",
       server: {
         name: "robinhood",
         transport: "http",
@@ -2201,6 +2199,7 @@ const PLUGIN_1INCH: MarketplacePluginDetail = {
   category: "coding",
   creatorName: "1inch",
   iconUrl: "https://business.1inch.com/favicon/apple-touch-icon.png",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     { id: "prompt-swap-api", text: "How do I get a swap quote with the 1inch API? Show the request parameters." },
@@ -2212,7 +2211,6 @@ const PLUGIN_1INCH: MarketplacePluginDetail = {
       id: "app-1inch-mcp",
       name: "1inch",
       description: "1inch documentation search and SDK examples, over the 1inch MCP server with no sign-in.",
-      iconUrl: "https://business.1inch.com/favicon/apple-touch-icon.png",
       server: { name: "1inch", transport: "http", url: "https://api.1inch.com/mcp/protocol" },
     },
   ],
@@ -2236,6 +2234,7 @@ const PLUGIN_21ST: MarketplacePluginDetail = {
   category: "coding",
   creatorName: "21st",
   iconUrl: "https://21st.dev/apple-touch-icon.png",
+  composioSlug: "21st_mcp",
   version: "1.0.0",
   prompts: [
     { id: "prompt-pricing-table", text: "Find a pricing table component that fits this landing page." },
@@ -2247,7 +2246,6 @@ const PLUGIN_21ST: MarketplacePluginDetail = {
       id: "app-21st-mcp",
       name: "21st",
       description: "UI component search and install, over 21st's MCP server with browser sign-in.",
-      iconUrl: "https://21st.dev/apple-touch-icon.png",
       server: {
         name: "21st",
         transport: "http",
@@ -2276,6 +2274,7 @@ const PLUGIN_2CHAT: MarketplacePluginDetail = {
   category: "productivity",
   creatorName: "2Chat",
   iconUrl: "https://2chat.co/favicon/apple-touch-icon.png",
+  composioSlug: "_2chat",
   version: "1.0.0",
   prompts: [
     { id: "prompt-unread", text: "Summarize the WhatsApp conversations that have no reply yet." },
@@ -2287,7 +2286,6 @@ const PLUGIN_2CHAT: MarketplacePluginDetail = {
       id: "app-2chat-mcp",
       name: "2Chat",
       description: "WhatsApp, SMS, contact, and call tools, over 2Chat's MCP server with browser sign-in.",
-      iconUrl: "https://2chat.co/favicon/apple-touch-icon.png",
       server: {
         name: "2chat",
         transport: "http",
@@ -2316,6 +2314,7 @@ const ADOBE_ANALYTICS: MarketplacePluginDetail = {
   category: "data-analytics",
   creatorName: "Adobe",
   iconUrl: "https://www.adobe.com/favicon.ico",
+  composioSlug: "adobe",
   version: "1.0.0",
   prompts: [
     { id: "prompt-top-pages", text: "Which pages had the most visits last week?" },
@@ -2328,7 +2327,6 @@ const ADOBE_ANALYTICS: MarketplacePluginDetail = {
       name: "Adobe Analytics",
       description:
         "Report suites, reports, segments and Workspace projects, over Adobe's MCP server with browser sign-in.",
-      iconUrl: "https://www.adobe.com/favicon.ico",
       server: {
         name: "adobe-analytics",
         transport: "http",
@@ -2357,6 +2355,7 @@ const ADSPIRER: MarketplacePluginDetail = {
   category: "data-analytics",
   creatorName: "Adspirer",
   iconUrl: "https://www.adspirer.com/apple-icon.png",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     { id: "prompt-weekly", text: "How did my Google Ads campaigns perform last week compared to the week before?" },
@@ -2368,7 +2367,6 @@ const ADSPIRER: MarketplacePluginDetail = {
       id: "app-adspirer-mcp",
       name: "Adspirer",
       description: "Ad account reporting and campaign management, over Adspirer's MCP server with browser sign-in.",
-      iconUrl: "https://www.adspirer.com/apple-icon.png",
       server: {
         name: "adspirer",
         transport: "http",
@@ -2397,6 +2395,7 @@ const AFFINITY: MarketplacePluginDetail = {
   category: "productivity",
   creatorName: "Affinity",
   iconUrl: "https://cdn.prod.website-files.com/69e63af550c7ba21cdac9029/6a4bc0ce05a6646b5e61fbd1_Light.png",
+  composioSlug: "affinity",
   version: "1.0.0",
   prompts: [
     { id: "prompt-who-knows", text: "Who on my team has the strongest connection to this company?" },
@@ -2408,7 +2407,6 @@ const AFFINITY: MarketplacePluginDetail = {
       id: "app-affinity-mcp",
       name: "Affinity",
       description: "CRM search, notes, and list updates, over Affinity's MCP server with browser sign-in.",
-      iconUrl: "https://cdn.prod.website-files.com/69e63af550c7ba21cdac9029/6a4bc0ce05a6646b5e61fbd1_Light.png",
       server: {
         name: "affinity",
         transport: "http",
@@ -2437,6 +2435,7 @@ const AGENTMAIL: MarketplacePluginDetail = {
   category: "automation",
   creatorName: "AgentMail",
   iconUrl: "https://www.agentmail.to/favicon.ico",
+  composioSlug: "agent_mail",
   version: "1.0.0",
   prompts: [
     { id: "prompt-new-inbox", text: "Create an inbox for the support agent." },
@@ -2448,7 +2447,6 @@ const AGENTMAIL: MarketplacePluginDetail = {
       id: "app-agentmail-mcp",
       name: "AgentMail",
       description: "Inbox, thread, and message tools, over AgentMail's MCP server with browser sign-in.",
-      iconUrl: "https://www.agentmail.to/favicon.ico",
       server: {
         name: "agentmail",
         transport: "http",
@@ -2477,6 +2475,7 @@ const AHREFS: MarketplacePluginDetail = {
   category: "research",
   creatorName: "Ahrefs",
   iconUrl: "https://static.ahrefs.com/apple-touch-icon.png?v=2",
+  composioSlug: "ahrefs",
   version: "1.0.0",
   prompts: [
     { id: "prompt-keywords", text: "Find low-difficulty keywords about home espresso machines." },
@@ -2488,7 +2487,6 @@ const AHREFS: MarketplacePluginDetail = {
       id: "app-ahrefs-mcp",
       name: "Ahrefs",
       description: "Keyword, backlink, and site research, over Ahrefs's MCP server with browser sign-in.",
-      iconUrl: "https://static.ahrefs.com/apple-touch-icon.png?v=2",
       server: {
         name: "ahrefs",
         transport: "http",
@@ -2518,6 +2516,7 @@ const AIRWALLEX: MarketplacePluginDetail = {
   creatorName: "Airwallex",
   iconUrl:
     "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/90/b5/18/90b5186a-c2cc-d29d-9511-832e2292175a/AppIcon-0-0-1x_U007epad-0-1-0-85-220.png/512x512bb.jpg",
+  composioSlug: "airwallex",
   version: "1.0.0",
   prompts: [
     { id: "prompt-balances", text: "What are my balances in each currency today?" },
@@ -2530,8 +2529,6 @@ const AIRWALLEX: MarketplacePluginDetail = {
       name: "Airwallex",
       description:
         "Balances, transactions, reports, beneficiaries, and cards, over Airwallex's MCP server with browser sign-in.",
-      iconUrl:
-        "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/90/b5/18/90b5186a-c2cc-d29d-9511-832e2292175a/AppIcon-0-0-1x_U007epad-0-1-0-85-220.png/512x512bb.jpg",
       server: {
         name: "airwallex",
         transport: "http",
@@ -2560,6 +2557,7 @@ const AKIFLOW: MarketplacePluginDetail = {
   category: "productivity",
   creatorName: "Akiflow",
   iconUrl: "https://framerusercontent.com/images/6iPdkAmt5PSRYjZma5sMZn2QrhM.png",
+  composioSlug: "akiflow_mcp",
   version: "1.0.0",
   prompts: [
     { id: "prompt-today", text: "What is on my plan for today?" },
@@ -2571,7 +2569,6 @@ const AKIFLOW: MarketplacePluginDetail = {
       id: "app-akiflow-mcp",
       name: "Akiflow",
       description: "Task, calendar, and planning tools, over Akiflow's MCP server with browser sign-in.",
-      iconUrl: "https://framerusercontent.com/images/6iPdkAmt5PSRYjZma5sMZn2QrhM.png",
       server: {
         name: "akiflow",
         transport: "http",
@@ -2600,6 +2597,7 @@ const ALEPH: MarketplacePluginDetail = {
   category: "data-analytics",
   creatorName: "Aleph",
   iconUrl: "https://cdn.prod.website-files.com/6778d1207e03199a243dafef/6ababa65cb4c65e204c52e53_aleph-icon-512.png",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     { id: "prompt-variance", text: "Explain the variance between budget and actuals for last quarter." },
@@ -2611,8 +2609,6 @@ const ALEPH: MarketplacePluginDetail = {
       id: "app-aleph-mcp",
       name: "Aleph",
       description: "Financial data and report queries, over Aleph's MCP server with browser sign-in.",
-      iconUrl:
-        "https://cdn.prod.website-files.com/6778d1207e03199a243dafef/6ababa65cb4c65e204c52e53_aleph-icon-512.png",
       server: {
         name: "aleph",
         transport: "http",
@@ -2641,6 +2637,7 @@ const ALGOLIA: MarketplacePluginDetail = {
   category: "coding",
   creatorName: "Algolia",
   iconUrl: "https://avatars.githubusercontent.com/u/2034458?s=256&v=4",
+  composioSlug: "algolia",
   version: "1.0.0",
   prompts: [
     { id: "prompt-no-results", text: "Which search queries returned no results last week?" },
@@ -2652,7 +2649,6 @@ const ALGOLIA: MarketplacePluginDetail = {
       id: "app-algolia-mcp",
       name: "Algolia",
       description: "Index search, settings, and analytics, over Algolia's MCP server with browser sign-in.",
-      iconUrl: "https://avatars.githubusercontent.com/u/2034458?s=256&v=4",
       server: {
         name: "algolia",
         transport: "http",
@@ -2681,6 +2677,7 @@ const ALLO: MarketplacePluginDetail = {
   category: "productivity",
   creatorName: "Allo",
   iconUrl: "https://www.withallo.com/favicon.ico",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     { id: "prompt-missed", text: "Which calls did I miss today, and what did the callers want?" },
@@ -2692,7 +2689,6 @@ const ALLO: MarketplacePluginDetail = {
       id: "app-allo-mcp",
       name: "Allo",
       description: "Call, SMS, and contact tools, over Allo's MCP server with browser sign-in.",
-      iconUrl: "https://www.withallo.com/favicon.ico",
       server: {
         name: "allo",
         transport: "http",
@@ -2721,6 +2717,7 @@ const ALPHAVANTAGE: MarketplacePluginDetail = {
   category: "data-analytics",
   creatorName: "Alpha Vantage",
   iconUrl: "https://www.alphavantage.co/static/img/favicon.ico",
+  composioSlug: "alpha_vantage",
   version: "1.0.0",
   prompts: [
     { id: "prompt-quote", text: "What is the latest price and daily change for MSFT?" },
@@ -2732,7 +2729,6 @@ const ALPHAVANTAGE: MarketplacePluginDetail = {
       id: "app-alphavantage-mcp",
       name: "Alpha Vantage",
       description: "Market prices, fundamentals, and indicators, over Alpha Vantage's MCP server with browser sign-in.",
-      iconUrl: "https://www.alphavantage.co/static/img/favicon.ico",
       server: {
         name: "alphavantage",
         transport: "http",
@@ -2761,6 +2757,7 @@ const AMPLEMARKET: MarketplacePluginDetail = {
   category: "research",
   creatorName: "Amplemarket",
   iconUrl: "https://cdn.prod.website-files.com/6350808bc45bd0c902af10e6/6703a3a5c41d8b7f3d96c0ce_am-webclip-256.png",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     {
@@ -2775,8 +2772,6 @@ const AMPLEMARKET: MarketplacePluginDetail = {
       id: "app-amplemarket-mcp",
       name: "Amplemarket",
       description: "Lead search, enrichment, and outreach data, over Amplemarket's MCP server with browser sign-in.",
-      iconUrl:
-        "https://cdn.prod.website-files.com/6350808bc45bd0c902af10e6/6703a3a5c41d8b7f3d96c0ce_am-webclip-256.png",
       server: {
         name: "amplemarket",
         transport: "http",
@@ -2805,6 +2800,7 @@ const AMPLITUDE: MarketplacePluginDetail = {
   category: "data-analytics",
   creatorName: "Amplitude",
   iconUrl: "https://avatars.githubusercontent.com/u/2291562?s=256&v=4",
+  composioSlug: "amplitude",
   version: "1.0.0",
   prompts: [
     { id: "prompt-retention", text: "How did week-one retention change after the last release?" },
@@ -2816,7 +2812,6 @@ const AMPLITUDE: MarketplacePluginDetail = {
       id: "app-amplitude-mcp",
       name: "Amplitude",
       description: "Product analytics queries and charts, over Amplitude's MCP server with browser sign-in.",
-      iconUrl: "https://avatars.githubusercontent.com/u/2291562?s=256&v=4",
       server: {
         name: "amplitude",
         transport: "http",
@@ -2845,6 +2840,7 @@ const ANDO: MarketplacePluginDetail = {
   category: "productivity",
   creatorName: "Ando",
   iconUrl: "https://www.ando.so/icon.png",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     { id: "prompt-catch-up", text: "Summarize what happened in the product channel today." },
@@ -2856,7 +2852,6 @@ const ANDO: MarketplacePluginDetail = {
       id: "app-ando-mcp",
       name: "Ando",
       description: "Channel, thread, and message tools, over Ando's MCP server with browser sign-in.",
-      iconUrl: "https://www.ando.so/icon.png",
       server: {
         name: "ando",
         transport: "http",
@@ -2885,6 +2880,7 @@ const APIFY: MarketplacePluginDetail = {
   category: "research",
   creatorName: "Apify",
   iconUrl: "https://apify.com/apple-icon.png?apple-icon.1qabm0kj8blk6.png?dpl=a834cddc87",
+  composioSlug: "apify",
   version: "1.0.0",
   prompts: [
     { id: "prompt-find-actor", text: "Find an Actor that extracts reviews from Google Maps." },
@@ -2896,7 +2892,6 @@ const APIFY: MarketplacePluginDetail = {
       id: "app-apify-mcp",
       name: "Apify",
       description: "Actor search, runs, and dataset results, over Apify's MCP server with browser sign-in.",
-      iconUrl: "https://apify.com/apple-icon.png?apple-icon.1qabm0kj8blk6.png?dpl=a834cddc87",
       server: {
         name: "apify",
         transport: "http",
@@ -2925,6 +2920,7 @@ const APOLLO: MarketplacePluginDetail = {
   category: "research",
   creatorName: "Apollo.io",
   iconUrl: "https://www.apollo.io/apple-icon.png",
+  composioSlug: "apollo",
   version: "1.0.0",
   prompts: [
     { id: "prompt-find-contacts", text: "Find VPs of engineering at fintech companies in London." },
@@ -2936,7 +2932,6 @@ const APOLLO: MarketplacePluginDetail = {
       id: "app-apollo-mcp",
       name: "Apollo",
       description: "Contact search, enrichment, and sequences, over Apollo's MCP server with browser sign-in.",
-      iconUrl: "https://www.apollo.io/apple-icon.png",
       server: {
         name: "apollo",
         transport: "http",
@@ -2965,6 +2960,7 @@ const ARTIE: MarketplacePluginDetail = {
   category: "data-analytics",
   creatorName: "Artie",
   iconUrl: "https://www.artie.com/apple-icon.png",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     { id: "prompt-status", text: "Which of my pipelines have errors or lag right now?" },
@@ -2976,7 +2972,6 @@ const ARTIE: MarketplacePluginDetail = {
       id: "app-artie-mcp",
       name: "Artie",
       description: "Pipeline setup, status, and management, over Artie's MCP server with browser sign-in.",
-      iconUrl: "https://www.artie.com/apple-icon.png",
       server: {
         name: "artie",
         transport: "http",
@@ -3005,6 +3000,7 @@ const ATLAN: MarketplacePluginDetail = {
   category: "data-analytics",
   creatorName: "Atlan",
   iconUrl: "https://atlan.com/favicon-96x96.png",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     { id: "prompt-find-table", text: "Which table holds the certified revenue numbers?" },
@@ -3016,7 +3012,6 @@ const ATLAN: MarketplacePluginDetail = {
       id: "app-atlan-mcp",
       name: "Atlan",
       description: "Asset search, lineage, and metadata, over Atlan's MCP server with browser sign-in.",
-      iconUrl: "https://atlan.com/favicon-96x96.png",
       server: {
         name: "atlan",
         transport: "http",
@@ -3046,6 +3041,7 @@ const ATTIO: MarketplacePluginDetail = {
   creatorName: "Attio",
   iconUrl:
     "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/4f/b8/5d/4fb85d1f-cdcb-578f-ad1e-376174daaa60/AppIcon-0-0-1x_U007ephone-0-1-85-220.png/512x512bb.jpg",
+  composioSlug: "attio",
   version: "1.0.0",
   prompts: [
     { id: "prompt-stale-deals", text: "Which open deals had no activity in the last two weeks?" },
@@ -3057,8 +3053,6 @@ const ATTIO: MarketplacePluginDetail = {
       id: "app-attio-mcp",
       name: "Attio",
       description: "Record search, deal updates, notes, and tasks, over Attio's MCP server with browser sign-in.",
-      iconUrl:
-        "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/4f/b8/5d/4fb85d1f-cdcb-578f-ad1e-376174daaa60/AppIcon-0-0-1x_U007ephone-0-1-85-220.png/512x512bb.jpg",
       server: {
         name: "attio",
         transport: "http",
@@ -3087,6 +3081,7 @@ const AWS_KNOWLEDGE: MarketplacePluginDetail = {
   category: "coding",
   creatorName: "Amazon Web Services",
   iconUrl: "https://a0.awsstatic.com/libra-css/images/site/touch-icon-ipad-144-smile.png",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     { id: "prompt-region", text: "Is Amazon Bedrock available in eu-central-1?" },
@@ -3099,7 +3094,6 @@ const AWS_KNOWLEDGE: MarketplacePluginDetail = {
       name: "AWS Knowledge",
       description:
         "AWS documentation search and regional availability, over the AWS Knowledge MCP server with no sign-in.",
-      iconUrl: "https://a0.awsstatic.com/libra-css/images/site/touch-icon-ipad-144-smile.png",
       server: { name: "aws-knowledge", transport: "http", url: "https://knowledge-mcp.global.api.aws" },
     },
   ],
@@ -3124,6 +3118,7 @@ const BASE44: MarketplacePluginDetail = {
   creatorName: "Base44",
   iconUrl:
     "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/3b/b0/3f/3bb03faa-e63d-0fb0-9918-c92a4c4e3c41/AppIcon-0-0-1x_U007epad-0-1-85-220.png/512x512bb.jpg",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     { id: "prompt-list-apps", text: "List my Base44 apps and when each one changed last." },
@@ -3135,8 +3130,6 @@ const BASE44: MarketplacePluginDetail = {
       id: "app-base44-mcp",
       name: "Base44",
       description: "Project, app code, and platform tools, over Base44's MCP server with browser sign-in.",
-      iconUrl:
-        "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/3b/b0/3f/3bb03faa-e63d-0fb0-9918-c92a4c4e3c41/AppIcon-0-0-1x_U007epad-0-1-85-220.png/512x512bb.jpg",
       server: {
         name: "base44",
         transport: "http",
@@ -3165,6 +3158,7 @@ const BASECAMP: MarketplacePluginDetail = {
   category: "productivity",
   creatorName: "37signals",
   iconUrl: "https://basecamp.com/assets/images/general/apple-touch-icon.png",
+  composioSlug: "basecamp",
   version: "1.0.0",
   prompts: [
     { id: "prompt-catch-up", text: "Catch me up on the website redesign project this week." },
@@ -3176,7 +3170,6 @@ const BASECAMP: MarketplacePluginDetail = {
       id: "app-basecamp-mcp",
       name: "Basecamp",
       description: "Project, to-do, and message tools, over Basecamp's MCP server with browser sign-in.",
-      iconUrl: "https://basecamp.com/assets/images/general/apple-touch-icon.png",
       server: {
         name: "basecamp",
         transport: "http",
@@ -3205,6 +3198,7 @@ const BEEHIIV: MarketplacePluginDetail = {
   category: "productivity",
   creatorName: "beehiiv",
   iconUrl: "https://avatars.githubusercontent.com/u/73256842?s=256&v=4",
+  composioSlug: "beehiiv",
   version: "1.0.0",
   prompts: [
     { id: "prompt-top-posts", text: "Which of my last ten posts had the best open and click rates?" },
@@ -3216,7 +3210,6 @@ const BEEHIIV: MarketplacePluginDetail = {
       id: "app-beehiiv-mcp",
       name: "beehiiv",
       description: "Post, subscriber, and analytics tools, over beehiiv's MCP server with browser sign-in.",
-      iconUrl: "https://avatars.githubusercontent.com/u/73256842?s=256&v=4",
       server: {
         name: "beehiiv",
         transport: "http",
@@ -3245,6 +3238,7 @@ const BETTERSTACK: MarketplacePluginDetail = {
   category: "coding",
   creatorName: "Better Stack",
   iconUrl: "https://betterstack.com/assets/favicon-64296699.png",
+  composioSlug: "better_stack",
   version: "1.0.0",
   prompts: [
     { id: "prompt-incidents", text: "Which incidents are open, and what caused them?" },
@@ -3256,7 +3250,6 @@ const BETTERSTACK: MarketplacePluginDetail = {
       id: "app-betterstack-mcp",
       name: "Better Stack",
       description: "Monitor, incident, and log tools, over Better Stack's MCP server with browser sign-in.",
-      iconUrl: "https://betterstack.com/assets/favicon-64296699.png",
       server: {
         name: "betterstack",
         transport: "http",
@@ -3285,6 +3278,7 @@ const BIRD: MarketplacePluginDetail = {
   category: "automation",
   creatorName: "Bird",
   iconUrl: "https://bird.com/favicon-light.png",
+  composioSlug: "bird_mcp",
   version: "1.0.0",
   prompts: [
     { id: "prompt-delivery", text: "Why did the last password reset email to this address fail?" },
@@ -3296,7 +3290,6 @@ const BIRD: MarketplacePluginDetail = {
       id: "app-bird-mcp",
       name: "Bird",
       description: "Messaging, domain, number, and delivery tools, over Bird's MCP server with browser sign-in.",
-      iconUrl: "https://bird.com/favicon-light.png",
       server: {
         name: "bird",
         transport: "http",
@@ -3325,6 +3318,7 @@ const BLOTATO: MarketplacePluginDetail = {
   category: "automation",
   creatorName: "Blotato",
   iconUrl: "https://www.blotato.com/favicon.webp",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     { id: "prompt-draft-thread", text: "Draft a LinkedIn post from this blog article." },
@@ -3336,7 +3330,6 @@ const BLOTATO: MarketplacePluginDetail = {
       id: "app-blotato-mcp",
       name: "Blotato",
       description: "Post drafting, scheduling, and publishing, over Blotato's MCP server with browser sign-in.",
-      iconUrl: "https://www.blotato.com/favicon.webp",
       server: {
         name: "blotato",
         transport: "http",
@@ -3365,6 +3358,7 @@ const BREX: MarketplacePluginDetail = {
   category: "other",
   creatorName: "Brex",
   iconUrl: "https://www.brex.com/favicon.ico",
+  composioSlug: "brex",
   version: "1.0.0",
   prompts: [
     { id: "prompt-missing-receipts", text: "Which of my expenses this month are missing receipts?" },
@@ -3376,7 +3370,6 @@ const BREX: MarketplacePluginDetail = {
       id: "app-brex-mcp",
       name: "Brex",
       description: "Expense, card, transaction, and bill lookup, over Brex's MCP server with browser sign-in.",
-      iconUrl: "https://www.brex.com/favicon.ico",
       server: {
         name: "brex",
         transport: "http",
@@ -3405,6 +3398,7 @@ const BRIGHTDATA: MarketplacePluginDetail = {
   category: "research",
   creatorName: "Bright Data",
   iconUrl: "https://brightdata.com/wp-content/themes/brightdata/assets/images/favicon.png",
+  composioSlug: "brightdata",
   version: "1.0.0",
   prompts: [
     { id: "prompt-search", text: "Search the web for recent reviews of this product and summarize them." },
@@ -3420,7 +3414,6 @@ const BRIGHTDATA: MarketplacePluginDetail = {
       name: "Bright Data",
       description:
         "Web search, page scraping, and structured web data, over Bright Data's MCP server with browser sign-in.",
-      iconUrl: "https://brightdata.com/wp-content/themes/brightdata/assets/images/favicon.png",
       server: {
         name: "brightdata",
         transport: "http",
@@ -3449,6 +3442,7 @@ const BROWSERLESS: MarketplacePluginDetail = {
   category: "automation",
   creatorName: "Browserless",
   iconUrl: "https://avatars.githubusercontent.com/u/51244358?s=256&v=4",
+  composioSlug: "browserless",
   version: "1.0.0",
   prompts: [
     { id: "prompt-read-page", text: "Open this page in a browser and give me its main text." },
@@ -3461,7 +3455,6 @@ const BROWSERLESS: MarketplacePluginDetail = {
       name: "Browserless",
       description:
         "Hosted browser sessions, page content, screenshots, and PDFs, over Browserless' MCP server with browser sign-in.",
-      iconUrl: "https://avatars.githubusercontent.com/u/51244358?s=256&v=4",
       server: {
         name: "browserless",
         transport: "http",
@@ -3490,6 +3483,7 @@ const BUFFER: MarketplacePluginDetail = {
   category: "automation",
   creatorName: "Buffer",
   iconUrl: "https://buffer.com/icons/apple-touch-icon.png",
+  composioSlug: "buffer",
   version: "1.0.0",
   prompts: [
     { id: "prompt-queue", text: "What is in my Buffer queue for this week?" },
@@ -3501,7 +3495,6 @@ const BUFFER: MarketplacePluginDetail = {
       id: "app-buffer-mcp",
       name: "Buffer",
       description: "Channels, queue, drafts, ideas, and post analytics, over Buffer's MCP server with browser sign-in.",
-      iconUrl: "https://buffer.com/icons/apple-touch-icon.png",
       server: {
         name: "buffer",
         transport: "http",
@@ -3530,6 +3523,7 @@ const BUILDKITE: MarketplacePluginDetail = {
   category: "coding",
   creatorName: "Buildkite",
   iconUrl: "https://buildkite.com/apple-touch-icon.png",
+  composioSlug: "buildkite",
   version: "1.0.0",
   prompts: [
     { id: "prompt-failed-build", text: "Why did the latest build on main fail?" },
@@ -3541,7 +3535,6 @@ const BUILDKITE: MarketplacePluginDetail = {
       id: "app-buildkite-mcp",
       name: "Buildkite",
       description: "Pipelines, builds, job logs, and test results, over Buildkite's MCP server with browser sign-in.",
-      iconUrl: "https://buildkite.com/apple-touch-icon.png",
       server: {
         name: "buildkite",
         transport: "http",
@@ -3570,6 +3563,7 @@ const CALENDLY: MarketplacePluginDetail = {
   category: "productivity",
   creatorName: "Calendly",
   iconUrl: "https://calendly.com/media/favicon/apple-touch-icon.png",
+  composioSlug: "calendly",
   version: "1.0.0",
   prompts: [
     { id: "prompt-week", text: "Which Calendly meetings do I have this week?" },
@@ -3582,7 +3576,6 @@ const CALENDLY: MarketplacePluginDetail = {
       name: "Calendly",
       description:
         "Availability, scheduled events, and booking links, over Calendly's MCP server with browser sign-in.",
-      iconUrl: "https://calendly.com/media/favicon/apple-touch-icon.png",
       server: {
         name: "calendly",
         transport: "http",
@@ -3611,6 +3604,7 @@ const CARTESIA: MarketplacePluginDetail = {
   category: "design",
   creatorName: "Cartesia",
   iconUrl: "https://www.cartesia.ai/favicon.ico",
+  composioSlug: "cartesia",
   version: "1.0.0",
   prompts: [
     { id: "prompt-speech", text: "Read this paragraph aloud with a warm Cartesia voice and give me the audio." },
@@ -3623,7 +3617,6 @@ const CARTESIA: MarketplacePluginDetail = {
       name: "Cartesia",
       description:
         "Text to speech, transcription, and voice management, over Cartesia's MCP server with browser sign-in.",
-      iconUrl: "https://www.cartesia.ai/favicon.ico",
       server: {
         name: "cartesia",
         transport: "http",
@@ -3652,6 +3645,7 @@ const CIRCLEBACK: MarketplacePluginDetail = {
   category: "productivity",
   creatorName: "Circleback",
   iconUrl: "https://circleback.ai/apple-touch-icon.png",
+  composioSlug: "circleback_mcp",
   version: "1.0.0",
   prompts: [
     { id: "prompt-last-meeting", text: "Summarize my last meeting with Acme and its action items." },
@@ -3663,7 +3657,6 @@ const CIRCLEBACK: MarketplacePluginDetail = {
       id: "app-circleback-mcp",
       name: "Circleback",
       description: "Meetings, notes, transcripts, and action items, over Circleback's MCP server with browser sign-in.",
-      iconUrl: "https://circleback.ai/apple-touch-icon.png",
       server: {
         name: "circleback",
         transport: "http",
@@ -3692,6 +3685,7 @@ const CLARIFY: MarketplacePluginDetail = {
   category: "data-analytics",
   creatorName: "Searis",
   iconUrl: "https://cdn.prod.website-files.com/6aa46e94abf07cb2df2e9aef/6ac0ffbae88ea428fe23ff0f_512.png",
+  composioSlug: "clarify_mcp",
   version: "1.0.0",
   prompts: [
     { id: "prompt-trend", text: "How did the temperature signals at this site change over the last 24 hours?" },
@@ -3703,7 +3697,6 @@ const CLARIFY: MarketplacePluginDetail = {
       id: "app-clarify-mcp",
       name: "Clarify",
       description: "Industrial signals, time series, and events, over Clarify's MCP server with browser sign-in.",
-      iconUrl: "https://cdn.prod.website-files.com/6aa46e94abf07cb2df2e9aef/6ac0ffbae88ea428fe23ff0f_512.png",
       server: {
         name: "clarify",
         transport: "http",
@@ -3732,6 +3725,7 @@ const CLERK: MarketplacePluginDetail = {
   category: "coding",
   creatorName: "Clerk",
   iconUrl: "https://avatars.githubusercontent.com/u/49538330?s=256&v=4",
+  composioSlug: "clerk",
   version: "1.0.0",
   prompts: [
     { id: "prompt-apps", text: "List my Clerk applications and their instances." },
@@ -3743,7 +3737,6 @@ const CLERK: MarketplacePluginDetail = {
       id: "app-clerk-mcp",
       name: "Clerk",
       description: "Applications, authentication settings, and users, over Clerk's MCP server with browser sign-in.",
-      iconUrl: "https://avatars.githubusercontent.com/u/49538330?s=256&v=4",
       server: {
         name: "clerk",
         transport: "http",
@@ -3772,6 +3765,7 @@ const CLICKHOUSE: MarketplacePluginDetail = {
   category: "data-analytics",
   creatorName: "ClickHouse",
   iconUrl: "https://clickhouse.com/favicon.ico",
+  composioSlug: "clickhouse",
   version: "1.0.0",
   prompts: [
     { id: "prompt-tables", text: "Which tables are in the analytics database of my production service?" },
@@ -3784,7 +3778,6 @@ const CLICKHOUSE: MarketplacePluginDetail = {
       name: "ClickHouse Cloud",
       description:
         "Services, schemas, read-only queries, and costs, over ClickHouse Cloud's MCP server with browser sign-in.",
-      iconUrl: "https://clickhouse.com/favicon.ico",
       server: {
         name: "clickhouse",
         transport: "http",
@@ -3814,6 +3807,7 @@ const CLOSE: MarketplacePluginDetail = {
   creatorName: "Close",
   iconUrl:
     "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/7f/a9/a1/7fa9a154-25db-df87-4e7e-532e9be4661a/AppIcon-0-0-1x_U007ephone-0-6-0-85-220.png/512x512bb.jpg",
+  composioSlug: "close",
   version: "1.0.0",
   prompts: [
     { id: "prompt-stale", text: "Which open opportunities had no activity in the last two weeks?" },
@@ -3825,8 +3819,6 @@ const CLOSE: MarketplacePluginDetail = {
       id: "app-close-mcp",
       name: "Close",
       description: "Leads, contacts, opportunities, and activities, over Close's MCP server with browser sign-in.",
-      iconUrl:
-        "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/7f/a9/a1/7fa9a154-25db-df87-4e7e-532e9be4661a/AppIcon-0-0-1x_U007ephone-0-6-0-85-220.png/512x512bb.jpg",
       server: {
         name: "close",
         transport: "http",
@@ -3855,6 +3847,7 @@ const CLOUDINARY: MarketplacePluginDetail = {
   category: "design",
   creatorName: "Cloudinary",
   iconUrl: "https://cloudinary.com/favicon.ico",
+  composioSlug: "cloudinary",
   version: "1.0.0",
   prompts: [
     { id: "prompt-find", text: "Find the product images tagged summer in my Cloudinary account." },
@@ -3866,7 +3859,6 @@ const CLOUDINARY: MarketplacePluginDetail = {
       id: "app-cloudinary-mcp",
       name: "Cloudinary",
       description: "Asset search, upload, tagging, and folders, over Cloudinary's MCP server with browser sign-in.",
-      iconUrl: "https://cloudinary.com/favicon.ico",
       server: {
         name: "cloudinary",
         transport: "http",
@@ -3895,6 +3887,7 @@ const CODA: MarketplacePluginDetail = {
   category: "documents",
   creatorName: "Superhuman",
   iconUrl: "https://avatars.githubusercontent.com/u/7737862?s=256&v=4",
+  composioSlug: "coda",
   version: "1.0.0",
   prompts: [
     { id: "prompt-summary", text: "Summarize the project plan doc in Coda." },
@@ -3906,7 +3899,6 @@ const CODA: MarketplacePluginDetail = {
       id: "app-coda-mcp",
       name: "Coda",
       description: "Docs, pages, and tables, over Coda's MCP server with browser sign-in.",
-      iconUrl: "https://avatars.githubusercontent.com/u/7737862?s=256&v=4",
       server: {
         name: "coda",
         transport: "http",
@@ -3936,6 +3928,7 @@ const COINGECKO: MarketplacePluginDetail = {
   creatorName: "CoinGecko",
   iconUrl:
     "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/0a/b6/e7/0ab6e79d-7aee-d6dd-f978-88e5763e5af6/CoinGecko_Liquid_Glass-0-0-1x_U007epad-0-1-0-sRGB-85-220.png/512x512bb.jpg",
+  composioSlug: "coingecko",
   version: "1.0.0",
   prompts: [
     { id: "prompt-price", text: "What are the current prices of Bitcoin and Ethereum in EUR?" },
@@ -3947,8 +3940,6 @@ const COINGECKO: MarketplacePluginDetail = {
       id: "app-coingecko-mcp",
       name: "CoinGecko",
       description: "Crypto prices and market data, over the CoinGecko MCP server with no sign-in.",
-      iconUrl:
-        "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/0a/b6/e7/0ab6e79d-7aee-d6dd-f978-88e5763e5af6/CoinGecko_Liquid_Glass-0-0-1x_U007epad-0-1-0-sRGB-85-220.png/512x512bb.jpg",
       server: { name: "coingecko", transport: "http", url: "https://mcp.api.coingecko.com/mcp" },
     },
   ],
@@ -3972,6 +3963,7 @@ const COINMARKETCAP: MarketplacePluginDetail = {
   category: "data-analytics",
   creatorName: "CoinMarketCap",
   iconUrl: "https://coinmarketcap.com/apple-touch-icon.png",
+  composioSlug: "coinmarketcap",
   version: "1.0.0",
   prompts: [
     {
@@ -3990,7 +3982,6 @@ const COINMARKETCAP: MarketplacePluginDetail = {
       name: "CoinMarketCap",
       description:
         "Crypto prices, market data, indicators and news, over CoinMarketCap's MCP server with browser sign-in or an API key.",
-      iconUrl: "https://coinmarketcap.com/apple-touch-icon.png",
       server: {
         name: "coinmarketcap",
         transport: "http",
@@ -4036,6 +4027,7 @@ const CONVEX: MarketplacePluginDetail = {
   category: "coding",
   creatorName: "Convex",
   iconUrl: "https://www.convex.dev/favicon.ico",
+  composioSlug: "convex",
   version: "1.0.0",
   prompts: [
     { id: "prompt-new-app", text: "Start a new Convex app for a shared to-do list with sign-in." },
@@ -4047,7 +4039,6 @@ const CONVEX: MarketplacePluginDetail = {
       id: "app-convex-mcp",
       name: "Convex",
       description: "Convex app setup and scaling guidance, over the Convex MCP server with no sign-in.",
-      iconUrl: "https://www.convex.dev/favicon.ico",
       server: { name: "convex", transport: "http", url: "https://mcp.convex.dev/mcp" },
     },
   ],
@@ -4071,6 +4062,7 @@ const CRAFT: MarketplacePluginDetail = {
   category: "documents",
   creatorName: "Craft Docs",
   iconUrl: "https://www.craft.do/images/favicon-large.png",
+  composioSlug: "craft_mcp",
   version: "1.0.0",
   prompts: [
     { id: "prompt-search", text: "Find my Craft notes about the Q3 roadmap." },
@@ -4082,7 +4074,6 @@ const CRAFT: MarketplacePluginDetail = {
       id: "app-craft-mcp",
       name: "Craft",
       description: "Documents, search, and tasks, over Craft's MCP server with browser sign-in.",
-      iconUrl: "https://www.craft.do/images/favicon-large.png",
       server: {
         name: "craft",
         transport: "http",
@@ -4111,6 +4102,7 @@ const CRUSTDATA: MarketplacePluginDetail = {
   category: "research",
   creatorName: "Crustdata",
   iconUrl: "https://framerusercontent.com/images/E8mnzGlBd4YPo1cPiZk7sGel9Y.png",
+  composioSlug: "crustdata",
   version: "1.0.0",
   prompts: [
     { id: "prompt-companies", text: "Find Series A fintech companies in Berlin with 50 to 200 employees." },
@@ -4123,7 +4115,6 @@ const CRUSTDATA: MarketplacePluginDetail = {
       name: "Crustdata",
       description:
         "Company and people search, enrichment, jobs, and posts, over Crustdata's MCP server with browser sign-in.",
-      iconUrl: "https://framerusercontent.com/images/E8mnzGlBd4YPo1cPiZk7sGel9Y.png",
       server: {
         name: "crustdata",
         transport: "http",
@@ -4152,6 +4143,7 @@ const CUSTOMERIO: MarketplacePluginDetail = {
   category: "automation",
   creatorName: "Customer.io",
   iconUrl: "https://customer.io/favicon-96x96.png",
+  composioSlug: "customerio",
   version: "1.0.0",
   prompts: [
     { id: "prompt-campaigns", text: "How did my active Customer.io campaigns perform last month?" },
@@ -4164,7 +4156,6 @@ const CUSTOMERIO: MarketplacePluginDetail = {
       name: "Customer.io",
       description:
         "People, segments, campaigns, and message metrics, over Customer.io's MCP server with browser sign-in.",
-      iconUrl: "https://customer.io/favicon-96x96.png",
       server: {
         name: "customerio",
         transport: "http",
@@ -4193,6 +4184,7 @@ const DART: MarketplacePluginDetail = {
   category: "productivity",
   creatorName: "Dart",
   iconUrl: "https://cdn.prod.website-files.com/659e83b16fe25e7824e48b3a/65ce9b667ac4c3ae776ba117_apple.png",
+  composioSlug: "dart",
   version: "1.0.0",
   prompts: [
     { id: "prompt-mine", text: "Which Dart tasks are assigned to me this week?" },
@@ -4204,7 +4196,6 @@ const DART: MarketplacePluginDetail = {
       id: "app-dart-mcp",
       name: "Dart",
       description: "Tasks, projects, and docs, over Dart's MCP server with browser sign-in.",
-      iconUrl: "https://cdn.prod.website-files.com/659e83b16fe25e7824e48b3a/65ce9b667ac4c3ae776ba117_apple.png",
       server: {
         name: "dart",
         transport: "http",
@@ -4233,6 +4224,7 @@ const DATADOG: MarketplacePluginDetail = {
   category: "coding",
   creatorName: "Datadog",
   iconUrl: "https://www.datadoghq.com/favicon.ico",
+  composioSlug: "datadog",
   version: "1.0.0",
   prompts: [
     { id: "prompt-errors", text: "Which services had the most errors in the last hour?" },
@@ -4244,7 +4236,6 @@ const DATADOG: MarketplacePluginDetail = {
       id: "app-datadog-mcp",
       name: "Datadog",
       description: "Logs, metrics, traces, monitors, and incidents, over Datadog's MCP server with browser sign-in.",
-      iconUrl: "https://www.datadoghq.com/favicon.ico",
       server: {
         name: "datadog",
         transport: "http",
@@ -4273,6 +4264,7 @@ const DATADOG_EU: MarketplacePluginDetail = {
   category: "coding",
   creatorName: "Datadog",
   iconUrl: "https://www.datadoghq.com/favicon.ico",
+  composioSlug: "datadog",
   version: "1.0.0",
   prompts: [
     { id: "prompt-errors", text: "Which services had the most errors in the last hour?" },
@@ -4284,7 +4276,6 @@ const DATADOG_EU: MarketplacePluginDetail = {
       id: "app-datadog-eu-mcp",
       name: "Datadog EU",
       description: "Logs, metrics, traces, monitors, and incidents, over Datadog's EU MCP server with browser sign-in.",
-      iconUrl: "https://www.datadoghq.com/favicon.ico",
       server: {
         name: "datadog-eu",
         transport: "http",
@@ -4313,6 +4304,7 @@ const DATAFORSEO: MarketplacePluginDetail = {
   category: "research",
   creatorName: "DataForSEO",
   iconUrl: "https://dataforseo.com/wp-content/uploads/2022/04/cropped-favicon_512-1-192x192.png",
+  composioSlug: "dataforseo",
   version: "1.0.0",
   prompts: [
     { id: "prompt-keywords", text: "What is the monthly search volume for these keywords in the US?" },
@@ -4325,7 +4317,6 @@ const DATAFORSEO: MarketplacePluginDetail = {
       name: "DataForSEO",
       description:
         "Search results, keywords, backlinks, and rankings, over DataForSEO's MCP server with browser sign-in.",
-      iconUrl: "https://dataforseo.com/wp-content/uploads/2022/04/cropped-favicon_512-1-192x192.png",
       server: {
         name: "dataforseo",
         transport: "http",
@@ -4354,6 +4345,7 @@ const DEALROOM: MarketplacePluginDetail = {
   category: "research",
   creatorName: "Dealroom.co",
   iconUrl: "https://dealroom.co/favicon.ico",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     { id: "prompt-rounds", text: "Which climate tech startups in Europe raised a Series A this quarter?" },
@@ -4366,7 +4358,6 @@ const DEALROOM: MarketplacePluginDetail = {
       name: "Dealroom",
       description:
         "Companies, investors, funding rounds, and founders, over Dealroom's MCP server with browser sign-in.",
-      iconUrl: "https://dealroom.co/favicon.ico",
       server: {
         name: "dealroom",
         transport: "http",
@@ -4395,6 +4386,7 @@ const DEEPLEDGER: MarketplacePluginDetail = {
   category: "other",
   creatorName: "DeepLedger",
   iconUrl: "https://deepledger.ai/favicon.ico",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     { id: "prompt-pnl", text: "Show the profit and loss report for last month." },
@@ -4406,7 +4398,6 @@ const DEEPLEDGER: MarketplacePluginDetail = {
       id: "app-deepledger-mcp",
       name: "DeepLedger",
       description: "Bookkeeping, reports, and month-end close, over DeepLedger's MCP server with browser sign-in.",
-      iconUrl: "https://deepledger.ai/favicon.ico",
       server: {
         name: "deepledger",
         transport: "http",
@@ -4435,6 +4426,7 @@ const DEEPWIKI: MarketplacePluginDetail = {
   category: "coding",
   creatorName: "Cognition",
   iconUrl: "https://avatars.githubusercontent.com/u/163493330?s=128&v=4",
+  composioSlug: "deepwiki_mcp",
   version: "1.0.0",
   prompts: [
     { id: "prompt-architecture", text: "Explain the architecture of the facebook/react repository." },
@@ -4446,7 +4438,6 @@ const DEEPWIKI: MarketplacePluginDetail = {
       id: "app-deepwiki-mcp",
       name: "DeepWiki",
       description: "Repository documentation and code questions, over the DeepWiki MCP server with no sign-in.",
-      iconUrl: "https://avatars.githubusercontent.com/u/163493330?s=128&v=4",
       server: { name: "deepwiki", transport: "http", url: "https://mcp.deepwiki.com/mcp" },
     },
   ],
@@ -4470,6 +4461,7 @@ const DIDA365: MarketplacePluginDetail = {
   category: "productivity",
   creatorName: "Hangzhou Suishouji Network Technology",
   iconUrl: "https://cncdn.dida365.com/web/static/img/apple-touch-icon-152x152.png",
+  composioSlug: "ticktick",
   version: "1.0.0",
   prompts: [
     { id: "prompt-today", text: "Which DIDA tasks are due today?" },
@@ -4481,7 +4473,6 @@ const DIDA365: MarketplacePluginDetail = {
       id: "app-dida365-mcp",
       name: "DIDA",
       description: "Tasks and lists, over DIDA's MCP server with browser sign-in.",
-      iconUrl: "https://cncdn.dida365.com/web/static/img/apple-touch-icon-152x152.png",
       server: {
         name: "dida365",
         transport: "http",
@@ -4510,6 +4501,7 @@ const DIGITALOCEAN: MarketplacePluginDetail = {
   category: "coding",
   creatorName: "DigitalOcean",
   iconUrl: "https://assets.digitalocean.com/favicon.ico",
+  composioSlug: "digital_ocean",
   version: "1.0.0",
   prompts: [
     { id: "prompt-droplets", text: "List my Droplets and their regions and sizes." },
@@ -4522,7 +4514,6 @@ const DIGITALOCEAN: MarketplacePluginDetail = {
       name: "DigitalOcean",
       description:
         "Apps, Droplets, databases, and other cloud resources, over DigitalOcean's MCP server with browser sign-in.",
-      iconUrl: "https://assets.digitalocean.com/favicon.ico",
       server: {
         name: "digitalocean",
         transport: "http",
@@ -4551,6 +4542,7 @@ const DROPBOX: MarketplacePluginDetail = {
   category: "documents",
   creatorName: "Dropbox",
   iconUrl: "https://cfl.dropboxstatic.com/static/metaserver/static/images/favicon.ico",
+  composioSlug: "dropbox",
   version: "1.0.0",
   prompts: [
     { id: "prompt-find", text: "Find the latest version of the Q3 report in my Dropbox." },
@@ -4562,7 +4554,6 @@ const DROPBOX: MarketplacePluginDetail = {
       id: "app-dropbox-mcp",
       name: "Dropbox",
       description: "File search, reading, upload, and sharing, over Dropbox's MCP server with browser sign-in.",
-      iconUrl: "https://cfl.dropboxstatic.com/static/metaserver/static/images/favicon.ico",
       server: {
         name: "dropbox",
         transport: "http",
@@ -4591,6 +4582,7 @@ const EDEN: MarketplacePluginDetail = {
   category: "productivity",
   creatorName: "Eden",
   iconUrl: "https://eden.so/apple-touch-icon.png",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     { id: "prompt-trends", text: "Which posts in my niche performed best this week?" },
@@ -4602,7 +4594,6 @@ const EDEN: MarketplacePluginDetail = {
       id: "app-eden-mcp",
       name: "Eden",
       description: "Post research, analytics, drafts, and scheduling, over Eden's MCP server with browser sign-in.",
-      iconUrl: "https://eden.so/apple-touch-icon.png",
       server: {
         name: "eden",
         transport: "http",
@@ -4631,6 +4622,7 @@ const ERA: MarketplacePluginDetail = {
   category: "productivity",
   creatorName: "Era",
   iconUrl: "https://era.app/favicon.ico",
+  composioSlug: "era_context_mcp",
   version: "1.0.0",
   prompts: [
     { id: "prompt-spending", text: "How much did I spend on restaurants last month?" },
@@ -4642,7 +4634,6 @@ const ERA: MarketplacePluginDetail = {
       id: "app-era-mcp",
       name: "Era",
       description: "Accounts, transactions, and insights, over Era's MCP server with browser sign-in.",
-      iconUrl: "https://era.app/favicon.ico",
       server: {
         name: "era",
         transport: "http",
@@ -4671,6 +4662,7 @@ const ETORO: MarketplacePluginDetail = {
   category: "data-analytics",
   creatorName: "eToro",
   iconUrl: "https://www.etoro.com/wp-content/uploads/favicons/favicon.ico",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     { id: "prompt-portfolio", text: "Summarize my eToro portfolio and how it moved today." },
@@ -4682,7 +4674,6 @@ const ETORO: MarketplacePluginDetail = {
       id: "app-etoro-mcp",
       name: "eToro",
       description: "Portfolio, positions, and Public API routes, over eToro's MCP server with browser sign-in.",
-      iconUrl: "https://www.etoro.com/wp-content/uploads/favicons/favicon.ico",
       server: {
         name: "etoro",
         transport: "http",
@@ -4711,6 +4702,7 @@ const EVERNOTE: MarketplacePluginDetail = {
   category: "documents",
   creatorName: "Evernote",
   iconUrl: "https://evernote.com/images/evernote-logo-ios.png",
+  composioSlug: "evernote_mcp",
   version: "1.0.0",
   prompts: [
     { id: "prompt-search", text: "Find my Evernote notes about the kitchen renovation." },
@@ -4722,7 +4714,6 @@ const EVERNOTE: MarketplacePluginDetail = {
       id: "app-evernote-mcp",
       name: "Evernote",
       description: "Note search, reading, and creation, over Evernote's MCP server with browser sign-in.",
-      iconUrl: "https://evernote.com/images/evernote-logo-ios.png",
       server: {
         name: "evernote",
         transport: "http",
@@ -4750,6 +4741,7 @@ const EXA: MarketplacePluginDetail = {
   category: "research",
   creatorName: "Exa",
   iconUrl: "https://exa.ai/images/favicon-32x32.png",
+  composioSlug: "exa",
   version: "1.0.0",
   prompts: [
     { id: "prompt-find-papers", text: "Find recent papers on retrieval-augmented generation evaluation." },
@@ -4761,7 +4753,6 @@ const EXA: MarketplacePluginDetail = {
       id: "app-exa-mcp",
       name: "Exa",
       description: "Web search and page reading, over the Exa MCP server with no sign-in.",
-      iconUrl: "https://exa.ai/images/favicon-32x32.png",
       server: { name: "exa", transport: "http", url: "https://mcp.exa.ai/mcp" },
     },
   ],
@@ -4785,6 +4776,7 @@ const EXCALIDRAW: MarketplacePluginDetail = {
   category: "design",
   creatorName: "Excalidraw",
   iconUrl: "https://excalidraw.com/apple-touch-icon.png",
+  composioSlug: "excalidraw_mcp",
   version: "1.0.0",
   prompts: [
     {
@@ -4799,7 +4791,6 @@ const EXCALIDRAW: MarketplacePluginDetail = {
       id: "app-excalidraw-mcp",
       name: "Excalidraw",
       description: "Diagram drawing and export, over the Excalidraw MCP server with no sign-in.",
-      iconUrl: "https://excalidraw.com/apple-touch-icon.png",
       server: { name: "excalidraw", transport: "http", url: "https://mcp.excalidraw.com/mcp" },
     },
   ],
@@ -4824,6 +4815,7 @@ const EXTEND: MarketplacePluginDetail = {
   creatorName: "Extend",
   iconUrl:
     "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/d8/85/10/d885108f-802a-1620-923f-08d99dec774b/AppIcon-0-0-1x_U007emarketing-0-3-0-sRGB-85-220.png/512x512bb.jpg",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     { id: "prompt-card-spend", text: "Which virtual cards had the most spend this month?" },
@@ -4835,8 +4827,6 @@ const EXTEND: MarketplacePluginDetail = {
       id: "app-extend-mcp",
       name: "Extend",
       description: "Virtual card, transaction, and receipt lookups, over Extend's MCP server with browser sign-in.",
-      iconUrl:
-        "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/d8/85/10/d885108f-802a-1620-923f-08d99dec774b/AppIcon-0-0-1x_U007emarketing-0-3-0-sRGB-85-220.png/512x512bb.jpg",
       server: {
         name: "extend",
         transport: "http",
@@ -4865,6 +4855,7 @@ const FAL: MarketplacePluginDetail = {
   category: "design",
   creatorName: "fal",
   iconUrl: "https://cdn.prod.website-files.com/6a72ef21c470312422dea9b3/6adae13a70a66b6d479f659e_fal-icon-favicon.png",
+  composioSlug: "fal_ai",
   version: "1.0.0",
   prompts: [
     { id: "prompt-find-model", text: "Which fal models can turn a product photo into a short video?" },
@@ -4879,8 +4870,6 @@ const FAL: MarketplacePluginDetail = {
       id: "app-fal-mcp",
       name: "fal",
       description: "Model search and image, video, and audio generation, over fal's MCP server with browser sign-in.",
-      iconUrl:
-        "https://cdn.prod.website-files.com/6a72ef21c470312422dea9b3/6adae13a70a66b6d479f659e_fal-icon-favicon.png",
       server: {
         name: "fal",
         transport: "http",
@@ -4909,6 +4898,7 @@ const FANVUE: MarketplacePluginDetail = {
   category: "other",
   creatorName: "Fanvue",
   iconUrl: "https://www.fanvue.com/media/home/apple-touch-icon.png",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     { id: "prompt-earnings", text: "How did my earnings this month compare with last month?" },
@@ -4920,7 +4910,6 @@ const FANVUE: MarketplacePluginDetail = {
       id: "app-fanvue-mcp",
       name: "Fanvue",
       description: "Earnings, subscriber, message, and post access, over Fanvue's MCP server with browser sign-in.",
-      iconUrl: "https://www.fanvue.com/media/home/apple-touch-icon.png",
       server: {
         name: "fanvue",
         transport: "http",
@@ -4949,6 +4938,7 @@ const FASTMAIL: MarketplacePluginDetail = {
   category: "productivity",
   creatorName: "Fastmail",
   iconUrl: "https://www.fastmail.com/apple-touch-icon.png",
+  composioSlug: "fastmail_mcp",
   version: "1.0.0",
   prompts: [
     { id: "prompt-inbox-summary", text: "Summarize the unread email in my inbox from today." },
@@ -4960,7 +4950,6 @@ const FASTMAIL: MarketplacePluginDetail = {
       id: "app-fastmail-mcp",
       name: "Fastmail",
       description: "Mail, calendar, and contacts access, over Fastmail's MCP server with browser sign-in.",
-      iconUrl: "https://www.fastmail.com/apple-touch-icon.png",
       server: {
         name: "fastmail",
         transport: "http",
@@ -4989,6 +4978,7 @@ const FATHOM: MarketplacePluginDetail = {
   category: "productivity",
   creatorName: "Fathom",
   iconUrl: "https://cdn.prod.website-files.com/6899da9beccbdbe92be49b5d/6a4282cf5eaacfd4a9c45526_fathom_favicon.png",
+  composioSlug: "fathom",
   version: "1.0.0",
   prompts: [
     { id: "prompt-last-call", text: "Summarize my last customer call and list the action items." },
@@ -5001,8 +4991,6 @@ const FATHOM: MarketplacePluginDetail = {
       name: "Fathom",
       description:
         "Meeting search, summaries, transcripts, and action items, over Fathom's MCP server with browser sign-in.",
-      iconUrl:
-        "https://cdn.prod.website-files.com/6899da9beccbdbe92be49b5d/6a4282cf5eaacfd4a9c45526_fathom_favicon.png",
       server: {
         name: "fathom",
         transport: "http",
@@ -5031,6 +5019,7 @@ const FEISHU: MarketplacePluginDetail = {
   category: "productivity",
   creatorName: "Feishu",
   iconUrl: "https://www.feishu.cn/favicon.ico",
+  composioSlug: "lark",
   version: "1.0.0",
   prompts: [
     { id: "prompt-doc-summary", text: "Summarize the Feishu document about the Q3 launch plan." },
@@ -5042,7 +5031,6 @@ const FEISHU: MarketplacePluginDetail = {
       id: "app-feishu-mcp",
       name: "Feishu",
       description: "Cloud document, message, and group access, over Feishu's MCP server with browser sign-in.",
-      iconUrl: "https://www.feishu.cn/favicon.ico",
       server: {
         name: "feishu",
         transport: "http",
@@ -5071,6 +5059,7 @@ const FELLOW: MarketplacePluginDetail = {
   category: "productivity",
   creatorName: "Fellow",
   iconUrl: "https://framerusercontent.com/images/W3zP48ABQ5JvFZqDFzSM0WCWKg.png",
+  composioSlug: "fellow_ai_mcp",
   version: "1.0.0",
   prompts: [
     { id: "prompt-open-actions", text: "Which action items from my meetings this week are still open?" },
@@ -5082,7 +5071,6 @@ const FELLOW: MarketplacePluginDetail = {
       id: "app-fellow-mcp",
       name: "Fellow",
       description: "Meeting summaries, transcripts, and action items, over Fellow's MCP server with browser sign-in.",
-      iconUrl: "https://framerusercontent.com/images/W3zP48ABQ5JvFZqDFzSM0WCWKg.png",
       server: {
         name: "fellow",
         transport: "http",
@@ -5112,6 +5100,7 @@ const FIREFLIES: MarketplacePluginDetail = {
   creatorName: "Fireflies.ai",
   iconUrl:
     "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/9c/f8/a6/9cf8a6d8-e782-75a0-40b5-6a7e24e49f88/AppIcon-0-0-1x_U007epad-0-1-85-220.png/512x512bb.jpg",
+  composioSlug: "fireflies",
   version: "1.0.0",
   prompts: [
     { id: "prompt-recent-meetings", text: "List my meetings from this week with a one-line summary of each." },
@@ -5124,8 +5113,6 @@ const FIREFLIES: MarketplacePluginDetail = {
       name: "Fireflies.ai",
       description:
         "Transcript search, summaries, and action items, over Fireflies.ai's MCP server with browser sign-in.",
-      iconUrl:
-        "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/9c/f8/a6/9cf8a6d8-e782-75a0-40b5-6a7e24e49f88/AppIcon-0-0-1x_U007epad-0-1-85-220.png/512x512bb.jpg",
       server: {
         name: "fireflies",
         transport: "http",
@@ -5154,6 +5141,7 @@ const FLOOT: MarketplacePluginDetail = {
   category: "coding",
   creatorName: "Floot",
   iconUrl: "https://floot.com/favicon.ico",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     { id: "prompt-new-app", text: "Build a Floot app that tracks my team's weekly goals." },
@@ -5165,7 +5153,6 @@ const FLOOT: MarketplacePluginDetail = {
       id: "app-floot-mcp",
       name: "Floot",
       description: "App creation, edits, runs, and publishing, over Floot's MCP server with browser sign-in.",
-      iconUrl: "https://floot.com/favicon.ico",
       server: {
         name: "floot",
         transport: "http",
@@ -5195,6 +5182,7 @@ const FOLK: MarketplacePluginDetail = {
   creatorName: "folk",
   iconUrl:
     "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/69/d2/d1/69d2d138-46bf-eb1f-ff76-1cae782f8d10/AppIcon-0-0-1x_U007ephone-0-1-85-220.png/512x512bb.jpg",
+  composioSlug: "folk",
   version: "1.0.0",
   prompts: [
     { id: "prompt-find-contact", text: "Find the people at Acme in my folk workspace and when I last talked to them." },
@@ -5206,8 +5194,6 @@ const FOLK: MarketplacePluginDetail = {
       id: "app-folk-mcp",
       name: "folk",
       description: "People, company, note, and deal access, over folk's MCP server with browser sign-in.",
-      iconUrl:
-        "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/69/d2/d1/69d2d138-46bf-eb1f-ff76-1cae782f8d10/AppIcon-0-0-1x_U007ephone-0-1-85-220.png/512x512bb.jpg",
       server: {
         name: "folk",
         transport: "http",
@@ -5236,6 +5222,7 @@ const FREEE: MarketplacePluginDetail = {
   category: "other",
   creatorName: "freee",
   iconUrl: "https://avatars.githubusercontent.com/u/13896447?s=256&v=4",
+  composioSlug: "freee",
   version: "1.0.0",
   prompts: [
     { id: "prompt-monthly-pl", text: "Summarize this month's income and expenses in freee accounting." },
@@ -5247,7 +5234,6 @@ const FREEE: MarketplacePluginDetail = {
       id: "app-freee-mcp",
       name: "freee",
       description: "Accounting, invoice, HR, and time-tracking access, over freee's MCP server with browser sign-in.",
-      iconUrl: "https://avatars.githubusercontent.com/u/13896447?s=256&v=4",
       server: {
         name: "freee",
         transport: "http",
@@ -5277,6 +5263,7 @@ const FUTU: MarketplacePluginDetail = {
   creatorName: "Futu",
   iconUrl:
     "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/67/1c/d9/671cd94a-e08f-5702-e614-1013e8bdd98b/AppIcon-NiuNiu-Universal-0-0-1x_U007epad-0-1-sRGB-85-220.png/512x512bb.jpg",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     { id: "prompt-quote", text: "What is the latest quote and day range for Tencent (00700)?" },
@@ -5288,8 +5275,6 @@ const FUTU: MarketplacePluginDetail = {
       id: "app-futu-mcp",
       name: "Futu",
       description: "Quotes, market data, and portfolio access, over Futu's MCP server with browser sign-in.",
-      iconUrl:
-        "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/67/1c/d9/671cd94a-e08f-5702-e614-1013e8bdd98b/AppIcon-NiuNiu-Universal-0-0-1x_U007epad-0-1-sRGB-85-220.png/512x512bb.jpg",
       server: {
         name: "futu",
         transport: "http",
@@ -5318,6 +5303,7 @@ const GITBOOK: MarketplacePluginDetail = {
   category: "documents",
   creatorName: "GitBook",
   iconUrl: "https://avatars.githubusercontent.com/u/7111340?s=256&v=4",
+  composioSlug: "gitbook_mcp",
   version: "1.0.0",
   prompts: [
     { id: "prompt-search-docs", text: "Search our GitBook docs for how API keys are rotated." },
@@ -5329,7 +5315,6 @@ const GITBOOK: MarketplacePluginDetail = {
       id: "app-gitbook-mcp",
       name: "GitBook",
       description: "Documentation search and page access, over GitBook's MCP server with browser sign-in.",
-      iconUrl: "https://avatars.githubusercontent.com/u/7111340?s=256&v=4",
       server: {
         name: "gitbook",
         transport: "http",
@@ -5359,6 +5344,7 @@ const GODADDY: MarketplacePluginDetail = {
   creatorName: "GoDaddy",
   iconUrl:
     "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/71/70/4f/71704f77-7c26-d166-ec77-ebcf5235e269/GoDaddy-App-Icon-0-0-1x_U007epad-0-1-0-0-85-220.png/512x512bb.jpg",
+  composioSlug: "godaddy_mcp",
   version: "1.0.0",
   prompts: [
     { id: "prompt-availability", text: "Is northwind-bakery.com available? Check the .com, .co, and .shop names too." },
@@ -5373,8 +5359,6 @@ const GODADDY: MarketplacePluginDetail = {
       id: "app-godaddy-mcp",
       name: "GoDaddy",
       description: "Domain availability checks and name suggestions, over the GoDaddy MCP server with no sign-in.",
-      iconUrl:
-        "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/71/70/4f/71704f77-7c26-d166-ec77-ebcf5235e269/GoDaddy-App-Icon-0-0-1x_U007epad-0-1-0-0-85-220.png/512x512bb.jpg",
       server: { name: "godaddy", transport: "http", url: "https://mcp.godaddy.com" },
     },
   ],
@@ -5398,6 +5382,7 @@ const GOJIBERRY: MarketplacePluginDetail = {
   category: "research",
   creatorName: "Gojiberry",
   iconUrl: "https://app.gojiberry.ai/favicon.ico",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     { id: "prompt-new-leads", text: "Which leads showed buying signals this week?" },
@@ -5409,7 +5394,6 @@ const GOJIBERRY: MarketplacePluginDetail = {
       id: "app-gojiberry-mcp",
       name: "Gojiberry",
       description: "Lead signal, enrichment, and campaign access, over Gojiberry's MCP server with browser sign-in.",
-      iconUrl: "https://app.gojiberry.ai/favicon.ico",
       server: {
         name: "gojiberry",
         transport: "http",
@@ -5439,6 +5423,7 @@ const GRAFANA: MarketplacePluginDetail = {
   creatorName: "Grafana Labs",
   iconUrl:
     "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/1a/d7/9d/1ad79d36-8142-fb4a-0b83-61747215388e/AppIcon-0-0-1x_U007ephone-0-1-sRGB-85-220.png/512x512bb.jpg",
+  composioSlug: "grafana",
   version: "1.0.0",
   prompts: [
     { id: "prompt-firing-alerts", text: "Which alerts are firing right now and since when?" },
@@ -5450,8 +5435,6 @@ const GRAFANA: MarketplacePluginDetail = {
       id: "app-grafana-mcp",
       name: "Grafana Cloud",
       description: "Dashboard, metric, log, and alert access, over Grafana Labs' MCP server with browser sign-in.",
-      iconUrl:
-        "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/1a/d7/9d/1ad79d36-8142-fb4a-0b83-61747215388e/AppIcon-0-0-1x_U007ephone-0-1-sRGB-85-220.png/512x512bb.jpg",
       server: {
         name: "grafana",
         transport: "http",
@@ -5480,6 +5463,7 @@ const GRANOLA: MarketplacePluginDetail = {
   category: "productivity",
   creatorName: "Granola",
   iconUrl: "https://www.granola.ai/favicon/apple-touch-icon.png",
+  composioSlug: "granola_mcp",
   version: "1.0.0",
   prompts: [
     { id: "prompt-week-recap", text: "Recap my meetings this week and the decisions we made." },
@@ -5491,7 +5475,6 @@ const GRANOLA: MarketplacePluginDetail = {
       id: "app-granola-mcp",
       name: "Granola",
       description: "Meeting note and transcript search, over Granola's MCP server with browser sign-in.",
-      iconUrl: "https://www.granola.ai/favicon/apple-touch-icon.png",
       server: {
         name: "granola",
         transport: "http",
@@ -5520,6 +5503,7 @@ const GREENHOUSE: MarketplacePluginDetail = {
   category: "productivity",
   creatorName: "Greenhouse",
   iconUrl: "https://cdn.prod.website-files.com/6668a687e71e2722fccb8357/679a83f9b21b5caab0c682c9_GH-logo-web.png",
+  composioSlug: "greenhouse",
   version: "1.0.0",
   prompts: [
     { id: "prompt-open-jobs", text: "List my open jobs and how many active candidates each has." },
@@ -5535,7 +5519,6 @@ const GREENHOUSE: MarketplacePluginDetail = {
       name: "Greenhouse",
       description:
         "Job, candidate, application, and feedback access, over Greenhouse's MCP server with browser sign-in.",
-      iconUrl: "https://cdn.prod.website-files.com/6668a687e71e2722fccb8357/679a83f9b21b5caab0c682c9_GH-logo-web.png",
       server: {
         name: "greenhouse",
         transport: "http",
@@ -5565,6 +5548,7 @@ const GURU: MarketplacePluginDetail = {
   creatorName: "Guru",
   iconUrl:
     "https://cdn.prod.website-files.com/5d8d029013ffd80bbb91320d/6216a21ee8829c7531435bc8_Guru_G_Black%202256.png",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     { id: "prompt-policy", text: "What is our travel expense policy according to Guru?" },
@@ -5576,8 +5560,6 @@ const GURU: MarketplacePluginDetail = {
       id: "app-guru-mcp",
       name: "Guru",
       description: "Knowledge search, answers, and card drafts, over Guru's MCP server with browser sign-in.",
-      iconUrl:
-        "https://cdn.prod.website-files.com/5d8d029013ffd80bbb91320d/6216a21ee8829c7531435bc8_Guru_G_Black%202256.png",
       server: {
         name: "guru",
         transport: "http",
@@ -5607,6 +5589,7 @@ const HARMONIC: MarketplacePluginDetail = {
   creatorName: "Harmonic",
   iconUrl:
     "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/84/11/02/8411025a-7712-ec5b-cbe7-9b5039030f94/AppIcon-0-0-1x_U007ephone-0-1-0-85-220.png/512x512bb.jpg",
+  composioSlug: "harmonic",
   version: "1.0.0",
   prompts: [
     {
@@ -5621,8 +5604,6 @@ const HARMONIC: MarketplacePluginDetail = {
       id: "app-harmonic-mcp",
       name: "Harmonic",
       description: "Company, people, and investor search, over Harmonic's MCP server with browser sign-in.",
-      iconUrl:
-        "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/84/11/02/8411025a-7712-ec5b-cbe7-9b5039030f94/AppIcon-0-0-1x_U007ephone-0-1-0-85-220.png/512x512bb.jpg",
       server: {
         name: "harmonic",
         transport: "http",
@@ -5652,6 +5633,7 @@ const HELIUM10: MarketplacePluginDetail = {
   creatorName: "Helium 10",
   iconUrl:
     "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/75/34/66/75346691-9022-825b-29ab-300fbbf28116/AppIcon-0-0-1x_U007emarketing-0-6-0-85-220.png/512x512bb.jpg",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     { id: "prompt-keywords", text: "Find high-volume keywords for a stainless steel water bottle on Amazon US." },
@@ -5663,8 +5645,6 @@ const HELIUM10: MarketplacePluginDetail = {
       id: "app-helium10-mcp",
       name: "Helium 10",
       description: "Product, keyword, and seller data access, over Helium 10's MCP server with browser sign-in.",
-      iconUrl:
-        "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/75/34/66/75346691-9022-825b-29ab-300fbbf28116/AppIcon-0-0-1x_U007emarketing-0-6-0-85-220.png/512x512bb.jpg",
       server: {
         name: "helium10",
         transport: "http",
@@ -5693,6 +5673,7 @@ const HELPSCOUT: MarketplacePluginDetail = {
   category: "productivity",
   creatorName: "Help Scout",
   iconUrl: "https://www.helpscout.com/images/favicon/apple-touch-icon.png",
+  composioSlug: "help_scout",
   version: "1.0.0",
   prompts: [
     { id: "prompt-top-issues", text: "What were the most common customer issues this week?" },
@@ -5707,7 +5688,6 @@ const HELPSCOUT: MarketplacePluginDetail = {
       id: "app-helpscout-mcp",
       name: "Help Scout",
       description: "Conversation search, reports, and Docs search, over Help Scout's MCP server with browser sign-in.",
-      iconUrl: "https://www.helpscout.com/images/favicon/apple-touch-icon.png",
       server: {
         name: "helpscout",
         transport: "http",
@@ -5736,6 +5716,7 @@ const HEX: MarketplacePluginDetail = {
   category: "data-analytics",
   creatorName: "Hex Technologies",
   iconUrl: "https://hex.tech/favicon-96x96.png",
+  composioSlug: "hex",
   version: "1.0.0",
   prompts: [
     { id: "prompt-find-project", text: "Find the Hex project that tracks weekly active users." },
@@ -5747,7 +5728,6 @@ const HEX: MarketplacePluginDetail = {
       id: "app-hex-mcp",
       name: "Hex",
       description: "Project search, results, and data questions, over Hex's MCP server with browser sign-in.",
-      iconUrl: "https://hex.tech/favicon-96x96.png",
       server: {
         name: "hex",
         transport: "http",
@@ -5777,6 +5757,7 @@ const HEYREACH: MarketplacePluginDetail = {
   creatorName: "HeyReach",
   iconUrl:
     "https://cdn.prod.website-files.com/6a295ff72cf042cd2bb5d03a/6a2961149bef90a92f912aea_HQ-Favicon-1000x1000.png",
+  composioSlug: "heyreach",
   version: "1.0.0",
   prompts: [
     { id: "prompt-campaign-stats", text: "How are my active campaigns doing on acceptance and reply rates?" },
@@ -5788,8 +5769,6 @@ const HEYREACH: MarketplacePluginDetail = {
       id: "app-heyreach-mcp",
       name: "HeyReach",
       description: "Campaign, lead list, and conversation access, over HeyReach's MCP server with browser sign-in.",
-      iconUrl:
-        "https://cdn.prod.website-files.com/6a295ff72cf042cd2bb5d03a/6a2961149bef90a92f912aea_HQ-Favicon-1000x1000.png",
       server: {
         name: "heyreach",
         transport: "http",
@@ -5818,6 +5797,7 @@ const HIGHLEVEL: MarketplacePluginDetail = {
   category: "productivity",
   creatorName: "HighLevel",
   iconUrl: "https://storage.googleapis.com/msgsndr/knES3eSWYIsc5YSZ3YLl/media/62b48689c85eccb36ca941fc.png",
+  composioSlug: "highlevel_mcp",
   version: "1.1.0",
   prompts: [
     { id: "prompt-new-leads", text: "List the contacts that were added this week." },
@@ -5830,7 +5810,6 @@ const HIGHLEVEL: MarketplacePluginDetail = {
       name: "HighLevel",
       description:
         "Contact, conversation, opportunity, and calendar access, over HighLevel's MCP server with a Private Integration token.",
-      iconUrl: "https://storage.googleapis.com/msgsndr/knES3eSWYIsc5YSZ3YLl/media/62b48689c85eccb36ca941fc.png",
       server: {
         name: "highlevel",
         transport: "http",
@@ -5883,6 +5862,7 @@ const HOSPITABLE: MarketplacePluginDetail = {
   category: "productivity",
   creatorName: "Hospitable",
   iconUrl: "https://framerusercontent.com/images/JXdZWJdlR7H6AvJLRxqTcU8Qqo.png",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     { id: "prompt-check-ins", text: "Which guests check in this week, and at which properties?" },
@@ -5895,7 +5875,6 @@ const HOSPITABLE: MarketplacePluginDetail = {
       name: "Hospitable",
       description:
         "Properties, reservations, calendars, and guest messages, over Hospitable's MCP server with browser sign-in.",
-      iconUrl: "https://framerusercontent.com/images/JXdZWJdlR7H6AvJLRxqTcU8Qqo.png",
       server: {
         name: "hospitable",
         transport: "http",
@@ -5924,6 +5903,7 @@ const HOSTINGER: MarketplacePluginDetail = {
   category: "coding",
   creatorName: "Hostinger",
   iconUrl: "https://avatars.githubusercontent.com/u/2630767?s=256&v=4",
+  composioSlug: "hostinger",
   version: "1.0.0",
   prompts: [
     { id: "prompt-domains", text: "List my domains and show which ones expire in the next 60 days." },
@@ -5935,7 +5915,6 @@ const HOSTINGER: MarketplacePluginDetail = {
       id: "app-hostinger-mcp",
       name: "Hostinger",
       description: "Hosting, domains, DNS, and VPS management, over Hostinger's MCP server with browser sign-in.",
-      iconUrl: "https://avatars.githubusercontent.com/u/2630767?s=256&v=4",
       server: {
         name: "hostinger",
         transport: "http",
@@ -5964,6 +5943,7 @@ const HUBSPOT: MarketplacePluginDetail = {
   category: "productivity",
   creatorName: "HubSpot",
   iconUrl: "https://www.hubspot.com/hubfs/HubSpot_Logos/HubSpot-Inversed-Favicon.png",
+  composioSlug: "hubspot",
   version: "1.0.0",
   prompts: [
     { id: "prompt-deals", text: "Summarize my open deals by stage and amount." },
@@ -5976,7 +5956,6 @@ const HUBSPOT: MarketplacePluginDetail = {
       name: "HubSpot",
       description:
         "CRM search, record and association updates, notes and tasks, over HubSpot's local MCP server with a service key.",
-      iconUrl: "https://www.hubspot.com/hubfs/HubSpot_Logos/HubSpot-Inversed-Favicon.png",
       server: {
         name: "hubspot",
         transport: "stdio",
@@ -6023,6 +6002,7 @@ const IBKR: MarketplacePluginDetail = {
   category: "data-analytics",
   creatorName: "Interactive Brokers",
   iconUrl: "https://www.interactivebrokers.com/images/web/favicons/home-screen-icon-192x192.png",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     { id: "prompt-positions", text: "Summarize my current positions and their unrealized profit and loss." },
@@ -6035,7 +6015,6 @@ const IBKR: MarketplacePluginDetail = {
       name: "IBKR",
       description:
         "Positions, balances, orders, and market data, over Interactive Brokers' MCP server with browser sign-in.",
-      iconUrl: "https://www.interactivebrokers.com/images/web/favicons/home-screen-icon-192x192.png",
       server: {
         name: "ibkr",
         transport: "http",
@@ -6064,6 +6043,7 @@ const IFTTT: MarketplacePluginDetail = {
   category: "automation",
   creatorName: "IFTTT",
   iconUrl: "https://ifttt.com/favicon.ico",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     { id: "prompt-services", text: "Which of my connected services can you use through IFTTT?" },
@@ -6075,7 +6055,6 @@ const IFTTT: MarketplacePluginDetail = {
       id: "app-ifttt-mcp",
       name: "IFTTT",
       description: "Actions in connected services and applet creation, over IFTTT's MCP server with browser sign-in.",
-      iconUrl: "https://ifttt.com/favicon.ico",
       server: {
         name: "ifttt",
         transport: "http",
@@ -6104,6 +6083,7 @@ const INCIDENTIO: MarketplacePluginDetail = {
   category: "coding",
   creatorName: "incident.io",
   iconUrl: "https://incident.io/apple-touch-icon.png",
+  composioSlug: "incident_io",
   version: "1.0.0",
   prompts: [
     { id: "prompt-open-incidents", text: "List the open incidents and their severity." },
@@ -6116,7 +6096,6 @@ const INCIDENTIO: MarketplacePluginDetail = {
       name: "incident.io",
       description:
         "Incidents, alerts, on-call schedules, and catalog, over incident.io's MCP server with browser sign-in.",
-      iconUrl: "https://incident.io/apple-touch-icon.png",
       server: {
         name: "incidentio",
         transport: "http",
@@ -6145,6 +6124,7 @@ const INSTANTLY: MarketplacePluginDetail = {
   category: "productivity",
   creatorName: "Instantly",
   iconUrl: "https://avatars.githubusercontent.com/u/218805310?s=256&v=4",
+  composioSlug: "instantly",
   version: "1.0.0",
   prompts: [
     { id: "prompt-campaign-stats", text: "Compare the open and reply rates of my active campaigns." },
@@ -6159,7 +6139,6 @@ const INSTANTLY: MarketplacePluginDetail = {
       id: "app-instantly-mcp",
       name: "Instantly",
       description: "Campaigns, leads, and analytics, over Instantly's MCP server with browser sign-in.",
-      iconUrl: "https://avatars.githubusercontent.com/u/218805310?s=256&v=4",
       server: {
         name: "instantly",
         transport: "http",
@@ -6188,6 +6167,7 @@ const INTERCOM: MarketplacePluginDetail = {
   category: "productivity",
   creatorName: "Intercom",
   iconUrl: "https://www.intercom.com/intercom-marketing-site/favicons/favicon.ico",
+  composioSlug: "intercom",
   version: "1.0.0",
   prompts: [
     { id: "prompt-open-conversations", text: "Summarize the open conversations from the last 24 hours." },
@@ -6199,7 +6179,6 @@ const INTERCOM: MarketplacePluginDetail = {
       id: "app-intercom-mcp",
       name: "Intercom",
       description: "Conversation, ticket, and contact search, over Intercom's MCP server with browser sign-in.",
-      iconUrl: "https://www.intercom.com/intercom-marketing-site/favicons/favicon.ico",
       server: {
         name: "intercom",
         transport: "http",
@@ -6228,6 +6207,7 @@ const INVIDEO: MarketplacePluginDetail = {
   category: "design",
   creatorName: "invideo",
   iconUrl: "https://invideo.io/apple-touch-icon.png",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     { id: "prompt-explainer", text: "Make a 60-second explainer video about how our app syncs files." },
@@ -6239,7 +6219,6 @@ const INVIDEO: MarketplacePluginDetail = {
       id: "app-invideo-mcp",
       name: "invideo",
       description: "Video generation from scripts and prompts, over invideo's MCP server with browser sign-in.",
-      iconUrl: "https://invideo.io/apple-touch-icon.png",
       server: {
         name: "invideo",
         transport: "http",
@@ -6268,6 +6247,7 @@ const JOBTREAD: MarketplacePluginDetail = {
   category: "productivity",
   creatorName: "JobTread",
   iconUrl: "https://www.jobtread.com/apple-touch-icon.png",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     { id: "prompt-active-jobs", text: "List my active jobs and their current status." },
@@ -6279,7 +6259,6 @@ const JOBTREAD: MarketplacePluginDetail = {
       id: "app-jobtread-mcp",
       name: "JobTread",
       description: "Jobs, budgets, daily logs, and tasks, over JobTread's MCP server with browser sign-in.",
-      iconUrl: "https://www.jobtread.com/apple-touch-icon.png",
       server: {
         name: "jobtread",
         transport: "http",
@@ -6308,6 +6287,7 @@ const KAJABI: MarketplacePluginDetail = {
   category: "productivity",
   creatorName: "Kajabi",
   iconUrl: "https://cdn.prod.website-files.com/693317e747432cd054b3bdc6/693318d5adf6755726c17fae_Dark.png",
+  composioSlug: "kajabi",
   version: "1.0.0",
   prompts: [
     { id: "prompt-products", text: "List my products and courses and how many members each one has." },
@@ -6319,7 +6299,6 @@ const KAJABI: MarketplacePluginDetail = {
       id: "app-kajabi-mcp",
       name: "Kajabi",
       description: "Products, courses, contacts, and offers, over Kajabi's MCP server with browser sign-in.",
-      iconUrl: "https://cdn.prod.website-files.com/693317e747432cd054b3bdc6/693318d5adf6755726c17fae_Dark.png",
       server: {
         name: "kajabi",
         transport: "http",
@@ -6348,6 +6327,7 @@ const KENSHO: MarketplacePluginDetail = {
   category: "data-analytics",
   creatorName: "Kensho Technologies",
   iconUrl: "https://kensho.com/favicon.ico",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     { id: "prompt-financials", text: "Show the revenue and operating margin of Microsoft for the last five years." },
@@ -6359,7 +6339,6 @@ const KENSHO: MarketplacePluginDetail = {
       id: "app-kensho-mcp",
       name: "Kensho",
       description: "Company financials, transcripts, and market data, over Kensho's MCP server with browser sign-in.",
-      iconUrl: "https://kensho.com/favicon.ico",
       server: {
         name: "kensho",
         transport: "http",
@@ -6388,6 +6367,7 @@ const KIT: MarketplacePluginDetail = {
   category: "productivity",
   creatorName: "Kit",
   iconUrl: "https://kit.com/favicon.ico",
+  composioSlug: "kit",
   version: "1.0.0",
   prompts: [
     { id: "prompt-growth", text: "How many subscribers did I gain this month, and from which forms?" },
@@ -6399,7 +6379,6 @@ const KIT: MarketplacePluginDetail = {
       id: "app-kit-mcp",
       name: "Kit",
       description: "Subscribers, tags, sequences, and broadcast drafts, over Kit's MCP server with browser sign-in.",
-      iconUrl: "https://kit.com/favicon.ico",
       server: {
         name: "kit",
         transport: "http",
@@ -6428,6 +6407,7 @@ const KLAVIYO: MarketplacePluginDetail = {
   category: "productivity",
   creatorName: "Klaviyo",
   iconUrl: "https://avatars.githubusercontent.com/u/1947230?s=256&v=4",
+  composioSlug: "klaviyo",
   version: "1.0.0",
   prompts: [
     { id: "prompt-campaign-report", text: "Which email campaigns had the highest revenue last month?" },
@@ -6442,7 +6422,6 @@ const KLAVIYO: MarketplacePluginDetail = {
       id: "app-klaviyo-mcp",
       name: "Klaviyo",
       description: "Campaigns, flows, segments, and reports, over Klaviyo's MCP server with browser sign-in.",
-      iconUrl: "https://avatars.githubusercontent.com/u/1947230?s=256&v=4",
       server: {
         name: "klaviyo",
         transport: "http",
@@ -6472,6 +6451,7 @@ const KNOWIFY: MarketplacePluginDetail = {
   creatorName: "Knowify",
   iconUrl:
     "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/a1/ec/6a/a1ec6a35-0919-3461-bb60-12a380637d44/AppIcon-0-0-1x_U007epad-0-1-85-220.png/512x512bb.jpg",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     { id: "prompt-active-jobs", text: "List my active jobs and how much of each budget is used." },
@@ -6483,8 +6463,6 @@ const KNOWIFY: MarketplacePluginDetail = {
       id: "app-knowify-mcp",
       name: "Knowify",
       description: "Jobs, clients, estimates, and invoices, over Knowify's MCP server with browser sign-in.",
-      iconUrl:
-        "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/a1/ec/6a/a1ec6a35-0919-3461-bb60-12a380637d44/AppIcon-0-0-1x_U007epad-0-1-85-220.png/512x512bb.jpg",
       server: {
         name: "knowify",
         transport: "http",
@@ -6513,6 +6491,7 @@ const KRISP: MarketplacePluginDetail = {
   category: "productivity",
   creatorName: "Krisp",
   iconUrl: "https://krisp.ai/wp-content/uploads/2023/12/cropped-favicon-1-192x192.png",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     { id: "prompt-action-items", text: "List the action items from my meetings this week." },
@@ -6527,7 +6506,6 @@ const KRISP: MarketplacePluginDetail = {
       id: "app-krisp-mcp",
       name: "Krisp",
       description: "Meeting transcripts, summaries, and action items, over Krisp's MCP server with browser sign-in.",
-      iconUrl: "https://krisp.ai/wp-content/uploads/2023/12/cropped-favicon-1-192x192.png",
       server: {
         name: "krisp",
         transport: "http",
@@ -6556,6 +6534,7 @@ const LARK: MarketplacePluginDetail = {
   category: "documents",
   creatorName: "Lark Technologies",
   iconUrl: "https://www.larksuite.com/favicon.ico",
+  composioSlug: "lark",
   version: "1.0.0",
   prompts: [
     { id: "prompt-find-doc", text: "Find the latest product roadmap doc and summarize it." },
@@ -6567,7 +6546,6 @@ const LARK: MarketplacePluginDetail = {
       id: "app-lark-mcp",
       name: "Lark",
       description: "Docs, group chats, and user search, over Lark's MCP server with browser sign-in.",
-      iconUrl: "https://www.larksuite.com/favicon.ico",
       server: {
         name: "lark",
         transport: "http",
@@ -6596,6 +6574,7 @@ const LAUNCHDARKLY: MarketplacePluginDetail = {
   category: "coding",
   creatorName: "LaunchDarkly",
   iconUrl: "https://avatars.githubusercontent.com/u/8039656?s=256&v=4",
+  composioSlug: "launch_darkly",
   version: "1.0.0",
   prompts: [
     { id: "prompt-stale-flags", text: "Which feature flags have not changed in 90 days and are safe to clean up?" },
@@ -6610,7 +6589,6 @@ const LAUNCHDARKLY: MarketplacePluginDetail = {
       id: "app-launchdarkly-mcp",
       name: "LaunchDarkly",
       description: "Feature flags, segments, and AI configs, over LaunchDarkly's MCP server with browser sign-in.",
-      iconUrl: "https://avatars.githubusercontent.com/u/8039656?s=256&v=4",
       server: {
         name: "launchdarkly",
         transport: "http",
@@ -6639,6 +6617,7 @@ const LEMLIST: MarketplacePluginDetail = {
   category: "productivity",
   creatorName: "lemlist",
   iconUrl: "https://www.lemlist.com/favicon.ico",
+  composioSlug: "lemlist",
   version: "1.0.0",
   prompts: [
     { id: "prompt-campaign-stats", text: "Compare the reply rates of my active campaigns." },
@@ -6650,7 +6629,6 @@ const LEMLIST: MarketplacePluginDetail = {
       id: "app-lemlist-mcp",
       name: "lemlist",
       description: "Campaigns, leads, and statistics, over lemlist's MCP server with browser sign-in.",
-      iconUrl: "https://www.lemlist.com/favicon.ico",
       server: {
         name: "lemlist",
         transport: "http",
@@ -6680,6 +6658,7 @@ const LITTLEBIRD: MarketplacePluginDetail = {
   creatorName: "Littlebird",
   iconUrl:
     "https://cdn.prod.website-files.com/694043d273dceabab479f631/6a55a1a9ae6577ed7ad07aa1_69603245cff328dc64a18f61_Base%20Icon%20%5BDO%20NOT%20EDIT%5D%206.png",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     { id: "prompt-decisions", text: "What did we decide about the pricing change last week?" },
@@ -6691,8 +6670,6 @@ const LITTLEBIRD: MarketplacePluginDetail = {
       id: "app-littlebird-mcp",
       name: "Littlebird",
       description: "Search of meetings, decisions, and past work, over Littlebird's MCP server with browser sign-in.",
-      iconUrl:
-        "https://cdn.prod.website-files.com/694043d273dceabab479f631/6a55a1a9ae6577ed7ad07aa1_69603245cff328dc64a18f61_Base%20Icon%20%5BDO%20NOT%20EDIT%5D%206.png",
       server: {
         name: "littlebird",
         transport: "http",
@@ -6721,6 +6698,7 @@ const LOCALMCP: MarketplacePluginDetail = {
   category: "productivity",
   creatorName: "Colibird",
   iconUrl: "https://www.local-mcp.com/icon-192.png",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     { id: "prompt-calendar", text: "What is on my calendar tomorrow?" },
@@ -6732,7 +6710,6 @@ const LOCALMCP: MarketplacePluginDetail = {
       id: "app-localmcp-mcp",
       name: "LMCP",
       description: "Mail, calendar, and files on the user's computer, over Colibird's MCP server with browser sign-in.",
-      iconUrl: "https://www.local-mcp.com/icon-192.png",
       server: {
         name: "localmcp",
         transport: "http",
@@ -6761,6 +6738,7 @@ const LONGBRIDGE: MarketplacePluginDetail = {
   category: "data-analytics",
   creatorName: "Longbridge",
   iconUrl: "https://assets.wbrks.com/assets/manifest-icons/icon-152x152.png",
+  composioSlug: "longbridge_mcp",
   version: "1.0.0",
   prompts: [
     { id: "prompt-positions", text: "Summarize my positions and their profit and loss today." },
@@ -6772,7 +6750,6 @@ const LONGBRIDGE: MarketplacePluginDetail = {
       id: "app-longbridge-mcp",
       name: "Longbridge",
       description: "Quotes, market data, positions, and balances, over Longbridge's MCP server with browser sign-in.",
-      iconUrl: "https://assets.wbrks.com/assets/manifest-icons/icon-152x152.png",
       server: {
         name: "longbridge",
         transport: "http",
@@ -6802,6 +6779,7 @@ const LOVABLE: MarketplacePluginDetail = {
   creatorName: "Lovable",
   iconUrl:
     "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/a7/07/33/a707336e-9828-a75d-44a6-927076691dfd/app-icon-0-0-1x_U007epad-0-0-0-1-0-85-220.png/512x512bb.jpg",
+  composioSlug: "lovable",
   version: "1.0.0",
   prompts: [
     { id: "prompt-projects", text: "List my Lovable projects and when each one was last changed." },
@@ -6813,8 +6791,6 @@ const LOVABLE: MarketplacePluginDetail = {
       id: "app-lovable-mcp",
       name: "Lovable",
       description: "Project creation, build requests, and analytics, over Lovable's MCP server with browser sign-in.",
-      iconUrl:
-        "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/a7/07/33/a707336e-9828-a75d-44a6-927076691dfd/app-icon-0-0-1x_U007epad-0-0-0-1-0-85-220.png/512x512bb.jpg",
       server: {
         name: "lovable",
         transport: "http",
@@ -6843,6 +6819,7 @@ const LUSHA: MarketplacePluginDetail = {
   category: "research",
   creatorName: "Lusha",
   iconUrl: "https://www.lusha.com/wp-content/uploads/2020/09/cropped-Favicon-192x192.png",
+  composioSlug: "lusha",
   version: "1.0.0",
   prompts: [
     { id: "prompt-company", text: "Find the size, industry, and location of the company Acme Robotics." },
@@ -6857,7 +6834,6 @@ const LUSHA: MarketplacePluginDetail = {
       id: "app-lusha-mcp",
       name: "Lusha",
       description: "Contact and company search and enrichment, over Lusha's MCP server with browser sign-in.",
-      iconUrl: "https://www.lusha.com/wp-content/uploads/2020/09/cropped-Favicon-192x192.png",
       server: {
         name: "lusha",
         transport: "http",
@@ -6886,6 +6862,7 @@ const MAGICPATTERNS: MarketplacePluginDetail = {
   category: "design",
   creatorName: "Magic Patterns",
   iconUrl: "https://www.magicpatterns.com/apple-icon.png",
+  composioSlug: "magic_patterns_mcp",
   version: "1.0.0",
   prompts: [
     { id: "prompt-dashboard", text: "Design a settings page for a project management app." },
@@ -6897,7 +6874,6 @@ const MAGICPATTERNS: MarketplacePluginDetail = {
       id: "app-magicpatterns-mcp",
       name: "Magic Patterns",
       description: "UI design and prototype generation, over Magic Patterns' MCP server with browser sign-in.",
-      iconUrl: "https://www.magicpatterns.com/apple-icon.png",
       server: {
         name: "magicpatterns",
         transport: "http",
@@ -6926,6 +6902,7 @@ const MAGNIFIC: MarketplacePluginDetail = {
   category: "design",
   creatorName: "Magnific",
   iconUrl: "https://media.magnific.com/magnific-favicons/apple-touch-icon.png?w=180&v=2",
+  composioSlug: "magnific",
   version: "1.0.0",
   prompts: [
     { id: "prompt-hero-image", text: "Generate a hero image of a calm workspace at sunrise." },
@@ -6937,7 +6914,6 @@ const MAGNIFIC: MarketplacePluginDetail = {
       id: "app-magnific-mcp",
       name: "Magnific",
       description: "Image and video generation and upscaling, over Magnific's MCP server with browser sign-in.",
-      iconUrl: "https://media.magnific.com/magnific-favicons/apple-touch-icon.png?w=180&v=2",
       server: {
         name: "magnific",
         transport: "http",
@@ -6966,6 +6942,7 @@ const MAILERLITE: MarketplacePluginDetail = {
   category: "productivity",
   creatorName: "MailerLite",
   iconUrl: "https://avatars.githubusercontent.com/u/1104512?s=256&v=4",
+  composioSlug: "mailerlite",
   version: "1.0.0",
   prompts: [
     { id: "prompt-campaign-stats", text: "Compare the open and click rates of my last five campaigns." },
@@ -6978,7 +6955,6 @@ const MAILERLITE: MarketplacePluginDetail = {
       name: "MailerLite",
       description:
         "Subscribers, groups, campaigns, and automations, over MailerLite's MCP server with browser sign-in.",
-      iconUrl: "https://avatars.githubusercontent.com/u/1104512?s=256&v=4",
       server: {
         name: "mailerlite",
         transport: "http",
@@ -7008,6 +6984,7 @@ const MAKE: MarketplacePluginDetail = {
   creatorName: "Make",
   iconUrl:
     "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/a6/10/3a/a6103aa2-67be-7823-c860-326e3df1ae14/AppIcon-0-0-1x_U007emarketing-0-6-0-sRGB-85-220.png/512x512bb.jpg",
+  composioSlug: "make",
   version: "1.0.0",
   prompts: [
     { id: "prompt-scenarios", text: "List my active scenarios and which ones failed this week." },
@@ -7019,8 +6996,6 @@ const MAKE: MarketplacePluginDetail = {
       id: "app-make-mcp",
       name: "Make",
       description: "Scenario search and runs, over Make's MCP server with browser sign-in.",
-      iconUrl:
-        "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/a6/10/3a/a6103aa2-67be-7823-c860-326e3df1ae14/AppIcon-0-0-1x_U007emarketing-0-6-0-sRGB-85-220.png/512x512bb.jpg",
       server: {
         name: "make",
         transport: "http",
@@ -7049,6 +7024,7 @@ const MASSIVE: MarketplacePluginDetail = {
   category: "data-analytics",
   creatorName: "Massive",
   iconUrl: "https://massive.com/brands/favicon-massive.png",
+  composioSlug: "massive_mcp",
   version: "1.0.0",
   prompts: [
     { id: "prompt-daily-bars", text: "Show the daily closing prices of AAPL for the last month." },
@@ -7060,7 +7036,6 @@ const MASSIVE: MarketplacePluginDetail = {
       id: "app-massive-mcp",
       name: "Massive",
       description: "Stock, options, forex, and crypto market data, over Massive's MCP server with browser sign-in.",
-      iconUrl: "https://massive.com/brands/favicon-massive.png",
       server: {
         name: "massive",
         transport: "http",
@@ -7090,6 +7065,7 @@ const MEM: MarketplacePluginDetail = {
   creatorName: "Mem",
   iconUrl:
     "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/83/28/66/83286612-9476-6bf1-72a5-db2c6f460175/AppIcon-0-0-1x_U007epad-0-1-85-220.png/512x512bb.jpg",
+  composioSlug: "mem",
   version: "1.0.0",
   prompts: [
     { id: "prompt-find-notes", text: "Find my notes about the Q3 planning meeting and summarize them." },
@@ -7101,8 +7077,6 @@ const MEM: MarketplacePluginDetail = {
       id: "app-mem-mcp",
       name: "Mem",
       description: "Note search, reading, note creation, and collections, over Mem's MCP server with browser sign-in.",
-      iconUrl:
-        "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/83/28/66/83286612-9476-6bf1-72a5-db2c6f460175/AppIcon-0-0-1x_U007epad-0-1-85-220.png/512x512bb.jpg",
       server: {
         name: "mem",
         transport: "http",
@@ -7131,6 +7105,7 @@ const MERCURY: MarketplacePluginDetail = {
   category: "other",
   creatorName: "Mercury",
   iconUrl: "https://mercury.com/apple-icon.png",
+  composioSlug: "mercury_mcp",
   version: "1.0.0",
   prompts: [
     { id: "prompt-balances", text: "What are the current balances of my Mercury accounts?" },
@@ -7143,7 +7118,6 @@ const MERCURY: MarketplacePluginDetail = {
       name: "Mercury",
       description:
         "Balances, transactions, cards, and payment requests, over Mercury's MCP server with browser sign-in.",
-      iconUrl: "https://mercury.com/apple-icon.png",
       server: {
         name: "mercury",
         transport: "http",
@@ -7173,6 +7147,7 @@ const META_ADS: MarketplacePluginDetail = {
   creatorName: "Meta",
   iconUrl:
     "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/ae/e1/2b/aee12bef-5d1f-62dc-1e55-f18ef82c4f93/AppIcon-MetaBrand-0-0-1x_U007epad-0-1-0-85-220.png/512x512bb.jpg",
+  composioSlug: "metaads",
   version: "1.0.0",
   prompts: [
     {
@@ -7187,8 +7162,6 @@ const META_ADS: MarketplacePluginDetail = {
       id: "app-meta-ads-mcp",
       name: "Meta Ads",
       description: "Campaign reporting and campaign management, over Meta's MCP server with browser sign-in.",
-      iconUrl:
-        "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/ae/e1/2b/aee12bef-5d1f-62dc-1e55-f18ef82c4f93/AppIcon-MetaBrand-0-0-1x_U007epad-0-1-0-85-220.png/512x512bb.jpg",
       server: {
         name: "meta-ads",
         transport: "http",
@@ -7217,6 +7190,7 @@ const METRICOOL: MarketplacePluginDetail = {
   category: "data-analytics",
   creatorName: "Metricool",
   iconUrl: "https://metricool.com/wp-content/uploads/cropped-web-app-manifest-512x512-1-192x192.png",
+  composioSlug: "metricool_mcp",
   version: "1.0.0",
   prompts: [
     { id: "prompt-best-posts", text: "Which of my Instagram posts had the most engagement last month?" },
@@ -7231,7 +7205,6 @@ const METRICOOL: MarketplacePluginDetail = {
       id: "app-metricool-mcp",
       name: "Metricool",
       description: "Social analytics and post planning, over Metricool's MCP server with browser sign-in.",
-      iconUrl: "https://metricool.com/wp-content/uploads/cropped-web-app-manifest-512x512-1-192x192.png",
       server: {
         name: "metricool",
         transport: "http",
@@ -7260,6 +7233,7 @@ const MIRO: MarketplacePluginDetail = {
   category: "design",
   creatorName: "Miro",
   iconUrl: "https://framerusercontent.com/images/6FBG66PBxjV2QFaDfIdUi5mi9A.png",
+  composioSlug: "miro",
   version: "1.0.0",
   prompts: [
     { id: "prompt-summarize-board", text: "Summarize the sticky notes on my retrospective board." },
@@ -7271,7 +7245,6 @@ const MIRO: MarketplacePluginDetail = {
       id: "app-miro-mcp",
       name: "Miro",
       description: "Board reading and diagram creation, over Miro's MCP server with browser sign-in.",
-      iconUrl: "https://framerusercontent.com/images/6FBG66PBxjV2QFaDfIdUi5mi9A.png",
       server: {
         name: "miro",
         transport: "http",
@@ -7300,6 +7273,7 @@ const MIXPANEL: MarketplacePluginDetail = {
   category: "data-analytics",
   creatorName: "Mixpanel",
   iconUrl: "https://framerusercontent.com/images/j6EPdIw4BKPE9dPx3zrTjkkAM14.png",
+  composioSlug: "mixpanel",
   version: "1.0.0",
   prompts: [
     { id: "prompt-signups", text: "How many sign-ups did we get each week this quarter?" },
@@ -7311,7 +7285,6 @@ const MIXPANEL: MarketplacePluginDetail = {
       id: "app-mixpanel-mcp",
       name: "Mixpanel",
       description: "Event, funnel, and retention queries, over Mixpanel's MCP server with browser sign-in.",
-      iconUrl: "https://framerusercontent.com/images/j6EPdIw4BKPE9dPx3zrTjkkAM14.png",
       server: {
         name: "mixpanel",
         transport: "http",
@@ -7340,6 +7313,7 @@ const MOBBIN: MarketplacePluginDetail = {
   category: "design",
   creatorName: "Mobbin",
   iconUrl: "https://mobbin.com/mobbin-marketing-pages/images/apple-touch-icon.png",
+  composioSlug: "mobbin",
   version: "1.0.0",
   prompts: [
     { id: "prompt-onboarding", text: "Show me onboarding flows from popular finance apps." },
@@ -7351,7 +7325,6 @@ const MOBBIN: MarketplacePluginDetail = {
       id: "app-mobbin-mcp",
       name: "Mobbin",
       description: "Screen, flow, and UI element search, over Mobbin's MCP server with browser sign-in.",
-      iconUrl: "https://mobbin.com/mobbin-marketing-pages/images/apple-touch-icon.png",
       server: {
         name: "mobbin",
         transport: "http",
@@ -7380,6 +7353,7 @@ const MONARCH: MarketplacePluginDetail = {
   category: "other",
   creatorName: "Monarch",
   iconUrl: "https://www.monarch.com/apple-touch-icon.png",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     { id: "prompt-spending", text: "How much did I spend on dining out last month?" },
@@ -7391,7 +7365,6 @@ const MONARCH: MarketplacePluginDetail = {
       id: "app-monarch-mcp",
       name: "Monarch",
       description: "Accounts, transactions, budgets, and cash flow, over Monarch's MCP server with browser sign-in.",
-      iconUrl: "https://www.monarch.com/apple-touch-icon.png",
       server: {
         name: "monarch",
         transport: "http",
@@ -7421,6 +7394,7 @@ const MONDAY: MarketplacePluginDetail = {
   creatorName: "monday.com",
   iconUrl:
     "https://cdn.prod.website-files.com/656da6fea306219773d04208/65af6bd6e742d497b5f23f69_645898132bbaac20f1963919_256x256.png",
+  composioSlug: "monday",
   version: "1.0.0",
   prompts: [
     { id: "prompt-my-items", text: "What items are assigned to me and due this week?" },
@@ -7436,8 +7410,6 @@ const MONDAY: MarketplacePluginDetail = {
       name: "monday.com",
       description:
         "Board and item reading, item creation, and updates, over monday.com's MCP server with browser sign-in.",
-      iconUrl:
-        "https://cdn.prod.website-files.com/656da6fea306219773d04208/65af6bd6e742d497b5f23f69_645898132bbaac20f1963919_256x256.png",
       server: {
         name: "monday",
         transport: "http",
@@ -7467,6 +7439,7 @@ const MOOMOO: MarketplacePluginDetail = {
   creatorName: "moomoo",
   iconUrl:
     "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/97/e3/1b/97e31b3b-f16c-238b-0c73-f70da6f0a3da/AppIcon-MooMoo-0-0-1x_U007epad-0-1-sRGB-85-220.png/512x512bb.jpg",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     { id: "prompt-quote", text: "What is the latest quote for AAPL and how did it move today?" },
@@ -7478,8 +7451,6 @@ const MOOMOO: MarketplacePluginDetail = {
       id: "app-moomoo-mcp",
       name: "moomoo",
       description: "Market data, positions, and orders, over moomoo's MCP server with browser sign-in.",
-      iconUrl:
-        "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/97/e3/1b/97e31b3b-f16c-238b-0c73-f70da6f0a3da/AppIcon-MooMoo-0-0-1x_U007epad-0-1-sRGB-85-220.png/512x512bb.jpg",
       server: {
         name: "moomoo",
         transport: "http",
@@ -7508,6 +7479,7 @@ const MURAL: MarketplacePluginDetail = {
   category: "design",
   creatorName: "Mural",
   iconUrl: "https://cdn.prod.website-files.com/62e11362da2667ac3d0e6ed5/638f8a64c53eead78bc582a7_Favicon_256x.png",
+  composioSlug: "mural",
   version: "1.0.0",
   prompts: [
     { id: "prompt-summarize", text: "Summarize the ideas on my brainstorming mural." },
@@ -7519,7 +7491,6 @@ const MURAL: MarketplacePluginDetail = {
       id: "app-mural-mcp",
       name: "Mural",
       description: "Mural reading and canvas editing, over Mural's MCP server with browser sign-in.",
-      iconUrl: "https://cdn.prod.website-files.com/62e11362da2667ac3d0e6ed5/638f8a64c53eead78bc582a7_Favicon_256x.png",
       server: {
         name: "mural",
         transport: "http",
@@ -7548,6 +7519,7 @@ const NAVAN: MarketplacePluginDetail = {
   category: "data-analytics",
   creatorName: "Navan",
   iconUrl: "https://navan.com/favicon.ico",
+  composioSlug: "navan",
   version: "1.0.0",
   prompts: [
     { id: "prompt-travel-spend", text: "What did our team spend on travel last quarter?" },
@@ -7559,7 +7531,6 @@ const NAVAN: MarketplacePluginDetail = {
       id: "app-navan-mcp",
       name: "Navan",
       description: "Travel and expense reporting, over Navan's MCP server with browser sign-in.",
-      iconUrl: "https://navan.com/favicon.ico",
       server: {
         name: "navan",
         transport: "http",
@@ -7589,6 +7560,7 @@ const NORTHBEAM: MarketplacePluginDetail = {
   creatorName: "Northbeam",
   iconUrl:
     "https://cdn.prod.website-files.com/63ce823acf939e1e64f927c4/63ce8880c8b33a63342faa54_Group%202072747819%20(1).png",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     { id: "prompt-roas", text: "What was ROAS by channel over the last 30 days?" },
@@ -7600,8 +7572,6 @@ const NORTHBEAM: MarketplacePluginDetail = {
       id: "app-northbeam-mcp",
       name: "Northbeam",
       description: "Attribution and channel performance reporting, over Northbeam's MCP server with browser sign-in.",
-      iconUrl:
-        "https://cdn.prod.website-files.com/63ce823acf939e1e64f927c4/63ce8880c8b33a63342faa54_Group%202072747819%20(1).png",
       server: {
         name: "northbeam",
         transport: "http",
@@ -7630,6 +7600,7 @@ const OMNEKY: MarketplacePluginDetail = {
   category: "design",
   creatorName: "Omneky",
   iconUrl: "https://www.omneky.com/apple-icon.png",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     { id: "prompt-brand", text: "Summarize the brand guidelines saved in my Omneky account." },
@@ -7641,7 +7612,6 @@ const OMNEKY: MarketplacePluginDetail = {
       id: "app-omneky-mcp",
       name: "Omneky",
       description: "Brand data and ad creative generation, over Omneky's MCP server with browser sign-in.",
-      iconUrl: "https://www.omneky.com/apple-icon.png",
       server: {
         name: "omneky",
         transport: "http",
@@ -7670,6 +7640,7 @@ const OPENART: MarketplacePluginDetail = {
   category: "design",
   creatorName: "OpenArt",
   iconUrl: "https://openart.ai/pageforge-assets/favicon/apple-touch-icon.png",
+  composioSlug: "openart_mcp",
   version: "1.0.0",
   prompts: [
     { id: "prompt-image", text: "Generate a watercolor illustration of a lighthouse at sunset." },
@@ -7681,7 +7652,6 @@ const OPENART: MarketplacePluginDetail = {
       id: "app-openart-mcp",
       name: "OpenArt",
       description: "Image and video generation, over OpenArt's MCP server with browser sign-in.",
-      iconUrl: "https://openart.ai/pageforge-assets/favicon/apple-touch-icon.png",
       server: {
         name: "openart",
         transport: "http",
@@ -7710,6 +7680,7 @@ const OPUSCLIP: MarketplacePluginDetail = {
   category: "design",
   creatorName: "OpusClip",
   iconUrl: "https://cdn.prod.website-files.com/6388604483b03a9ecb34d695/6435197bfb1d6e486e04c37b_webclip.png",
+  composioSlug: "opus_clip",
   version: "1.0.0",
   prompts: [
     { id: "prompt-clip", text: "Make short clips from this podcast episode link." },
@@ -7721,7 +7692,6 @@ const OPUSCLIP: MarketplacePluginDetail = {
       id: "app-opusclip-mcp",
       name: "OpusClip",
       description: "Clip generation and project access, over OpusClip's MCP server with browser sign-in.",
-      iconUrl: "https://cdn.prod.website-files.com/6388604483b03a9ecb34d695/6435197bfb1d6e486e04c37b_webclip.png",
       server: {
         name: "opusclip",
         transport: "http",
@@ -7750,6 +7720,7 @@ const OTTER: MarketplacePluginDetail = {
   category: "productivity",
   creatorName: "Otter.ai",
   iconUrl: "https://cdn.prod.website-files.com/618e9316785b3582a5178502/618e943a80919a98b5e9bf69_apple-icon.png",
+  composioSlug: "otter_ai_mcp",
   version: "1.0.0",
   prompts: [
     { id: "prompt-last-meeting", text: "Summarize my last meeting and list the action items." },
@@ -7761,7 +7732,6 @@ const OTTER: MarketplacePluginDetail = {
       id: "app-otter-mcp",
       name: "Otter.ai",
       description: "Meeting search and transcript reading, over Otter.ai's MCP server with browser sign-in.",
-      iconUrl: "https://cdn.prod.website-files.com/618e9316785b3582a5178502/618e943a80919a98b5e9bf69_apple-icon.png",
       server: {
         name: "otter",
         transport: "http",
@@ -7790,6 +7760,7 @@ const PANDADOC: MarketplacePluginDetail = {
   category: "documents",
   creatorName: "PandaDoc",
   iconUrl: "https://developers.pandadoc.com/apple-touch-icon.png?v=b9ba294dfee0",
+  composioSlug: "pandadoc",
   version: "1.0.0",
   prompts: [
     { id: "prompt-status", text: "Which of my documents are waiting for a signature?" },
@@ -7802,7 +7773,6 @@ const PANDADOC: MarketplacePluginDetail = {
       name: "PandaDoc",
       description:
         "Document and template access and document creation, over PandaDoc's MCP server with browser sign-in.",
-      iconUrl: "https://developers.pandadoc.com/apple-touch-icon.png?v=b9ba294dfee0",
       server: {
         name: "pandadoc",
         transport: "http",
@@ -7831,6 +7801,7 @@ const PARALLEL: MarketplacePluginDetail = {
   category: "research",
   creatorName: "Parallel Web Systems",
   iconUrl: "https://parallel.ai/apple-icon.png",
+  composioSlug: "parallel",
   version: "1.0.0",
   prompts: [
     { id: "prompt-search", text: "Find the latest release notes for PostgreSQL and summarize the new features." },
@@ -7846,7 +7817,6 @@ const PARALLEL: MarketplacePluginDetail = {
       name: "Parallel",
       description:
         "Web search, page extraction, and web-grounded answers, over the Parallel MCP server with no sign-in.",
-      iconUrl: "https://parallel.ai/apple-icon.png",
       server: { name: "parallel", transport: "http", url: "https://mcp.parallel.ai/mcp" },
     },
   ],
@@ -7870,6 +7840,7 @@ const PENNYLANE: MarketplacePluginDetail = {
   category: "other",
   creatorName: "Pennylane",
   iconUrl: "https://www.pennylane.com/favicon.ico",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     { id: "prompt-unpaid", text: "List customer invoices that are overdue." },
@@ -7881,7 +7852,6 @@ const PENNYLANE: MarketplacePluginDetail = {
       id: "app-pennylane-mcp",
       name: "Pennylane",
       description: "Invoice, transaction, and ledger reading, over Pennylane's MCP server with browser sign-in.",
-      iconUrl: "https://www.pennylane.com/favicon.ico",
       server: {
         name: "pennylane",
         transport: "http",
@@ -7910,6 +7880,7 @@ const PICSART: MarketplacePluginDetail = {
   category: "design",
   creatorName: "Picsart",
   iconUrl: "https://avatars.githubusercontent.com/u/5361798?s=256&v=4",
+  composioSlug: "picsart_mcp",
   version: "1.0.0",
   prompts: [
     { id: "prompt-remove-bg", text: "Remove the background from this product photo." },
@@ -7921,7 +7892,6 @@ const PICSART: MarketplacePluginDetail = {
       id: "app-picsart-mcp",
       name: "Picsart",
       description: "Image, video, and audio generation and editing, over Picsart's MCP server with browser sign-in.",
-      iconUrl: "https://avatars.githubusercontent.com/u/5361798?s=256&v=4",
       server: {
         name: "picsart",
         transport: "http",
@@ -7951,6 +7921,7 @@ const PIPEDRIVE: MarketplacePluginDetail = {
   creatorName: "Pipedrive",
   iconUrl:
     "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/7d/43/00/7d43004f-75f0-48b0-cd19-469cc0f738f3/AppIcon-0-0-1x_U007epad-0-1-sRGB-85-220.png/512x512bb.jpg",
+  composioSlug: "pipedrive",
   version: "1.0.0",
   prompts: [
     { id: "prompt-pipeline", text: "Summarize my open deals by stage and value." },
@@ -7962,8 +7933,6 @@ const PIPEDRIVE: MarketplacePluginDetail = {
       id: "app-pipedrive-mcp",
       name: "Pipedrive",
       description: "Deal, contact, and activity management, over Pipedrive's MCP server with browser sign-in.",
-      iconUrl:
-        "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/7d/43/00/7d43004f-75f0-48b0-cd19-469cc0f738f3/AppIcon-0-0-1x_U007epad-0-1-sRGB-85-220.png/512x512bb.jpg",
       server: {
         name: "pipedrive",
         transport: "http",
@@ -7992,6 +7961,7 @@ const PLANETSCALE: MarketplacePluginDetail = {
   category: "coding",
   creatorName: "PlanetScale",
   iconUrl: "https://planetscale.com/apple-touch-icon.png",
+  composioSlug: "planetscale",
   version: "1.0.0",
   prompts: [
     { id: "prompt-databases", text: "List my databases and their branches." },
@@ -8004,7 +7974,6 @@ const PLANETSCALE: MarketplacePluginDetail = {
       name: "PlanetScale",
       description:
         "Database, branch, schema, and query insight access, over PlanetScale's MCP server with browser sign-in.",
-      iconUrl: "https://planetscale.com/apple-touch-icon.png",
       server: {
         name: "planetscale",
         transport: "http",
@@ -8033,6 +8002,7 @@ const PLANNINGCENTER: MarketplacePluginDetail = {
   category: "productivity",
   creatorName: "Planning Center",
   iconUrl: "https://avatars.githubusercontent.com/u/8658275?s=256&v=4",
+  composioSlug: "planning_center",
   version: "1.0.0",
   prompts: [
     { id: "prompt-sunday", text: "Who is scheduled to serve this Sunday, and who has not confirmed?" },
@@ -8044,7 +8014,6 @@ const PLANNINGCENTER: MarketplacePluginDetail = {
       id: "app-planningcenter-mcp",
       name: "Planning Center",
       description: "People, services, groups, and giving data, over Planning Center's MCP server with browser sign-in.",
-      iconUrl: "https://avatars.githubusercontent.com/u/8658275?s=256&v=4",
       server: {
         name: "planningcenter",
         transport: "http",
@@ -8073,6 +8042,7 @@ const PLAUD: MarketplacePluginDetail = {
   category: "productivity",
   creatorName: "Plaud",
   iconUrl: "https://www.plaud.ai/cdn/shop/files/plaud-fa.png?crop=center&height=180&v=1765790183&width=180",
+  composioSlug: "plaud",
   version: "1.0.0",
   prompts: [
     { id: "prompt-latest", text: "Summarize my most recent recording." },
@@ -8084,7 +8054,6 @@ const PLAUD: MarketplacePluginDetail = {
       id: "app-plaud-mcp",
       name: "Plaud",
       description: "Recording search, transcripts, and summaries, over Plaud's MCP server with browser sign-in.",
-      iconUrl: "https://www.plaud.ai/cdn/shop/files/plaud-fa.png?crop=center&height=180&v=1765790183&width=180",
       server: {
         name: "plaud",
         transport: "http",
@@ -8113,6 +8082,7 @@ const POSTMAN: MarketplacePluginDetail = {
   category: "coding",
   creatorName: "Postman",
   iconUrl: "https://www.postman.com/_mk-www-next/icons/apple-touch-icon.png",
+  composioSlug: "postman",
   version: "1.0.0",
   prompts: [
     { id: "prompt-collections", text: "List the collections in my team workspace." },
@@ -8125,7 +8095,6 @@ const POSTMAN: MarketplacePluginDetail = {
       name: "Postman",
       description:
         "Workspace, collection, environment, and spec access, over Postman's MCP server with browser sign-in.",
-      iconUrl: "https://www.postman.com/_mk-www-next/icons/apple-touch-icon.png",
       server: {
         name: "postman",
         transport: "http",
@@ -8154,6 +8123,7 @@ const PROFOUND: MarketplacePluginDetail = {
   category: "data-analytics",
   creatorName: "Profound",
   iconUrl: "https://static.tryprofound.com/favicons/v1/production/apple-touch-icon.png",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     { id: "prompt-visibility", text: "How did our brand visibility in AI answers change this month?" },
@@ -8165,7 +8135,6 @@ const PROFOUND: MarketplacePluginDetail = {
       id: "app-profound-mcp",
       name: "Profound",
       description: "Visibility, citation, and prompt reporting, over Profound's MCP server with browser sign-in.",
-      iconUrl: "https://static.tryprofound.com/favicons/v1/production/apple-touch-icon.png",
       server: {
         name: "profound",
         transport: "http",
@@ -8195,6 +8164,7 @@ const PUBLIC: MarketplacePluginDetail = {
   creatorName: "Public",
   iconUrl:
     "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/9e/3a/fd/9e3afdec-0f26-740b-bc67-2e3c62bf8f97/AppIconProd-0-0-1x_U007epad-0-1-0-sRGB-85-220.png/512x512bb.jpg",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     { id: "prompt-portfolio", text: "Summarize my Public portfolio and how it moved today." },
@@ -8206,8 +8176,6 @@ const PUBLIC: MarketplacePluginDetail = {
       id: "app-public-mcp",
       name: "Public",
       description: "Accounts, portfolio, market data and orders, over Public's MCP server with browser sign-in.",
-      iconUrl:
-        "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/9e/3a/fd/9e3afdec-0f26-740b-bc67-2e3c62bf8f97/AppIconProd-0-0-1x_U007epad-0-1-0-sRGB-85-220.png/512x512bb.jpg",
       server: {
         name: "public",
         transport: "http",
@@ -8236,6 +8204,7 @@ const PYLON: MarketplacePluginDetail = {
   category: "productivity",
   creatorName: "Pylon",
   iconUrl: "https://avatars.githubusercontent.com/u/117772394?s=256&v=4",
+  composioSlug: "pylon_mcp",
   version: "1.0.0",
   prompts: [
     { id: "prompt-waiting", text: "Which high-priority issues are still waiting on our reply?" },
@@ -8247,7 +8216,6 @@ const PYLON: MarketplacePluginDetail = {
       id: "app-pylon-mcp",
       name: "Pylon",
       description: "Support issues, accounts, and contacts, over Pylon's MCP server with browser sign-in.",
-      iconUrl: "https://avatars.githubusercontent.com/u/117772394?s=256&v=4",
       server: {
         name: "pylon",
         transport: "http",
@@ -8277,6 +8245,7 @@ const QONTO: MarketplacePluginDetail = {
   creatorName: "Qonto",
   iconUrl:
     "https://qonto.com/blog/assets/apple-touch-icon-4d8a168a3ba8d53fa08beaf4d665da32d9a43f49b88fa9f08d3017e23663ef53.png",
+  composioSlug: "qonto",
   version: "1.0.0",
   prompts: [
     { id: "prompt-balances", text: "What is the balance of each of my Qonto accounts?" },
@@ -8288,8 +8257,6 @@ const QONTO: MarketplacePluginDetail = {
       id: "app-qonto-mcp",
       name: "Qonto",
       description: "Accounts, cards, and transactions, over Qonto's MCP server with browser sign-in.",
-      iconUrl:
-        "https://qonto.com/blog/assets/apple-touch-icon-4d8a168a3ba8d53fa08beaf4d665da32d9a43f49b88fa9f08d3017e23663ef53.png",
       server: {
         name: "qonto",
         transport: "http",
@@ -8318,6 +8285,7 @@ const QUO: MarketplacePluginDetail = {
   category: "productivity",
   creatorName: "Quo",
   iconUrl: "https://cdn.prod.website-files.com/6899ec2c2b29c1edf8c20f15/690d1eb54b67bdcacae054b6_quo-ios-256.png",
+  composioSlug: "quo",
   version: "1.0.0",
   prompts: [
     { id: "prompt-missed-calls", text: "Summarize the calls I missed yesterday." },
@@ -8329,7 +8297,6 @@ const QUO: MarketplacePluginDetail = {
       id: "app-quo-mcp",
       name: "Quo",
       description: "Calls, messages, transcripts, and contacts, over Quo's MCP server with browser sign-in.",
-      iconUrl: "https://cdn.prod.website-files.com/6899ec2c2b29c1edf8c20f15/690d1eb54b67bdcacae054b6_quo-ios-256.png",
       server: {
         name: "quo",
         transport: "http",
@@ -8359,6 +8326,7 @@ const RAINDROP: MarketplacePluginDetail = {
   creatorName: "Raindrop.io",
   iconUrl:
     "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/49/b9/ba/49b9baac-3b05-16fa-3fc4-5cf90840efb0/AppIcon-0-0-1x_U007epad-0-1-85-220.png/512x512bb.jpg",
+  composioSlug: "raindrop",
   version: "1.0.0",
   prompts: [
     { id: "prompt-find-saved", text: "Find my saved articles about TypeScript performance." },
@@ -8370,8 +8338,6 @@ const RAINDROP: MarketplacePluginDetail = {
       id: "app-raindrop-mcp",
       name: "Raindrop.io",
       description: "Bookmarks, collections, tags, and highlights, over Raindrop.io's MCP server with browser sign-in.",
-      iconUrl:
-        "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/49/b9/ba/49b9baac-3b05-16fa-3fc4-5cf90840efb0/AppIcon-0-0-1x_U007epad-0-1-85-220.png/512x512bb.jpg",
       server: {
         name: "raindrop",
         transport: "http",
@@ -8400,6 +8366,7 @@ const RAMP: MarketplacePluginDetail = {
   category: "other",
   creatorName: "Ramp",
   iconUrl: "https://ramp.com/apple-touch-icon.png",
+  composioSlug: "ramp",
   version: "1.0.0",
   prompts: [
     { id: "prompt-missing-receipts", text: "Which of my card transactions this month are missing receipts?" },
@@ -8411,7 +8378,6 @@ const RAMP: MarketplacePluginDetail = {
       id: "app-ramp-mcp",
       name: "Ramp",
       description: "Transactions, cards, and bills, over Ramp's MCP server with browser sign-in.",
-      iconUrl: "https://ramp.com/apple-touch-icon.png",
       server: {
         name: "ramp",
         transport: "http",
@@ -8441,6 +8407,7 @@ const READAI: MarketplacePluginDetail = {
   creatorName: "Read AI",
   iconUrl:
     "https://cdn.prod.website-files.com/614e5e239ea0f25fe5b6a797/615f71de842b191ea061fda6_ReadLogomark_256x256.png",
+  composioSlug: "read_ai_mcp",
   version: "1.0.0",
   prompts: [
     { id: "prompt-yesterday", text: "Summarize my meetings from yesterday." },
@@ -8452,8 +8419,6 @@ const READAI: MarketplacePluginDetail = {
       id: "app-readai-mcp",
       name: "Read AI",
       description: "Meeting reports, transcripts, and action items, over Read AI's MCP server with browser sign-in.",
-      iconUrl:
-        "https://cdn.prod.website-files.com/614e5e239ea0f25fe5b6a797/615f71de842b191ea061fda6_ReadLogomark_256x256.png",
       server: {
         name: "readai",
         transport: "http",
@@ -8482,6 +8447,7 @@ const READWISE: MarketplacePluginDetail = {
   category: "research",
   creatorName: "Readwise",
   iconUrl: "https://readwise.io/favicon.ico",
+  composioSlug: "readwise_reader",
   version: "1.0.0",
   prompts: [
     { id: "prompt-topic-highlights", text: "Find my highlights about habit formation." },
@@ -8493,7 +8459,6 @@ const READWISE: MarketplacePluginDetail = {
       id: "app-readwise-mcp",
       name: "Readwise",
       description: "Highlights and Reader documents, over Readwise's MCP server with browser sign-in.",
-      iconUrl: "https://readwise.io/favicon.ico",
       server: {
         name: "readwise",
         transport: "http",
@@ -8522,6 +8487,7 @@ const REFERO: MarketplacePluginDetail = {
   category: "design",
   creatorName: "Refero",
   iconUrl: "https://refero.design/apple-icon-180x180.png",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     { id: "prompt-onboarding", text: "Find onboarding screens from fintech apps." },
@@ -8533,7 +8499,6 @@ const REFERO: MarketplacePluginDetail = {
       id: "app-refero-mcp",
       name: "Refero",
       description: "Design reference search, over Refero's MCP server with browser sign-in.",
-      iconUrl: "https://refero.design/apple-icon-180x180.png",
       server: {
         name: "refero",
         transport: "http",
@@ -8562,6 +8527,7 @@ const RESTREAM: MarketplacePluginDetail = {
   category: "productivity",
   creatorName: "Restream",
   iconUrl: "https://restream.io/apple-touch-icon.png",
+  composioSlug: "restream",
   version: "1.0.0",
   prompts: [
     { id: "prompt-upcoming", text: "List my upcoming scheduled streams." },
@@ -8573,7 +8539,6 @@ const RESTREAM: MarketplacePluginDetail = {
       id: "app-restream-mcp",
       name: "Restream",
       description: "Events, destinations, recordings, and analytics, over Restream's MCP server with browser sign-in.",
-      iconUrl: "https://restream.io/apple-touch-icon.png",
       server: {
         name: "restream",
         transport: "http",
@@ -8602,6 +8567,7 @@ const RIVERSIDE: MarketplacePluginDetail = {
   category: "design",
   creatorName: "Riverside",
   iconUrl: "https://cdn.prod.website-files.com/685be7dcd32275d3830651d3/685be7dcd32275d383065e48_RS_favicon.png",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     { id: "prompt-find-topic", text: "Find where my guest talked about pricing in last week's episode." },
@@ -8613,7 +8579,6 @@ const RIVERSIDE: MarketplacePluginDetail = {
       id: "app-riverside-mcp",
       name: "Riverside",
       description: "Recordings, clips, and transcripts, over Riverside's MCP server with browser sign-in.",
-      iconUrl: "https://cdn.prod.website-files.com/685be7dcd32275d3830651d3/685be7dcd32275d383065e48_RS_favicon.png",
       server: {
         name: "riverside",
         transport: "http",
@@ -8642,6 +8607,7 @@ const ROAM: MarketplacePluginDetail = {
   category: "productivity",
   creatorName: "Roam Research",
   iconUrl: "https://roamresearch.com/assets/astro-192.png",
+  composioSlug: "roam",
   version: "1.0.0",
   prompts: [
     { id: "prompt-daily-notes", text: "What did I write in my daily notes this week?" },
@@ -8653,7 +8619,6 @@ const ROAM: MarketplacePluginDetail = {
       id: "app-roam-mcp",
       name: "Roam Research",
       description: "Graph search, pages, and blocks, over Roam Research's MCP server with browser sign-in.",
-      iconUrl: "https://roamresearch.com/assets/astro-192.png",
       server: {
         name: "roam",
         transport: "http",
@@ -8683,6 +8648,7 @@ const RUNPOD: MarketplacePluginDetail = {
   creatorName: "Runpod",
   iconUrl:
     "https://cdn.prod.website-files.com/69ce570adca53340abab8376/69e08b4ced16e020149fc61d_favicon_www_runpod_io_256x256.png",
+  composioSlug: "runpod",
   version: "1.0.0",
   prompts: [
     { id: "prompt-running-pods", text: "List my running pods and their GPU types." },
@@ -8694,8 +8660,6 @@ const RUNPOD: MarketplacePluginDetail = {
       id: "app-runpod-mcp",
       name: "Runpod",
       description: "Pods, serverless endpoints, templates, and volumes, over Runpod's MCP server with browser sign-in.",
-      iconUrl:
-        "https://cdn.prod.website-files.com/69ce570adca53340abab8376/69e08b4ced16e020149fc61d_favicon_www_runpod_io_256x256.png",
       server: {
         name: "runpod",
         transport: "http",
@@ -8724,6 +8688,7 @@ const RUNWAY: MarketplacePluginDetail = {
   category: "design",
   creatorName: "Runway",
   iconUrl: "https://runway.com/icon.png",
+  composioSlug: "runway",
   version: "1.0.0",
   prompts: [
     { id: "prompt-product-image", text: "Generate a square product image of a ceramic mug on a wooden table." },
@@ -8735,7 +8700,6 @@ const RUNWAY: MarketplacePluginDetail = {
       id: "app-runway-mcp",
       name: "Runway",
       description: "Image and video generation, over Runway's MCP server with browser sign-in.",
-      iconUrl: "https://runway.com/icon.png",
       server: {
         name: "runway",
         transport: "http",
@@ -8764,6 +8728,7 @@ const RYZE: MarketplacePluginDetail = {
   category: "data-analytics",
   creatorName: "Ryze AI",
   iconUrl: "https://www.get-ryze.ai/favicon.ico",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     {
@@ -8778,7 +8743,6 @@ const RYZE: MarketplacePluginDetail = {
       id: "app-ryze-mcp",
       name: "Ryze AI",
       description: "Google Ads and Meta Ads analytics, over Ryze AI's MCP server with browser sign-in.",
-      iconUrl: "https://www.get-ryze.ai/favicon.ico",
       server: {
         name: "ryze",
         transport: "http",
@@ -8807,6 +8771,7 @@ const SALESLOFT: MarketplacePluginDetail = {
   category: "productivity",
   creatorName: "Salesloft",
   iconUrl: "https://www.salesloft.com/apple-touch-icon.png",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     { id: "prompt-stale-deals", text: "Which of my deals have had no activity in two weeks?" },
@@ -8818,7 +8783,6 @@ const SALESLOFT: MarketplacePluginDetail = {
       id: "app-salesloft-mcp",
       name: "Salesloft",
       description: "People, accounts, cadences, calls, and deals, over Salesloft's MCP server with browser sign-in.",
-      iconUrl: "https://www.salesloft.com/apple-touch-icon.png",
       server: {
         name: "salesloft",
         transport: "http",
@@ -8847,6 +8811,7 @@ const SANITY: MarketplacePluginDetail = {
   category: "coding",
   creatorName: "Sanity",
   iconUrl: "https://www.sanity.io/favicon.ico",
+  composioSlug: "sanity",
   version: "1.0.0",
   prompts: [
     { id: "prompt-recent-posts", text: "List the blog posts published this month in my production dataset." },
@@ -8858,7 +8823,6 @@ const SANITY: MarketplacePluginDetail = {
       id: "app-sanity-mcp",
       name: "Sanity",
       description: "GROQ queries, documents, and docs search, over Sanity's MCP server with browser sign-in.",
-      iconUrl: "https://www.sanity.io/favicon.ico",
       server: {
         name: "sanity",
         transport: "http",
@@ -8887,6 +8851,7 @@ const SCRAPECREATORS: MarketplacePluginDetail = {
   category: "research",
   creatorName: "Scrape Creators",
   iconUrl: "https://scrapecreators.com/apple-touch-icon.png",
+  composioSlug: "scrapecreators",
   version: "1.0.0",
   prompts: [
     { id: "prompt-latest-posts", text: "Get the latest 10 posts from the @nasa Instagram account." },
@@ -8898,7 +8863,6 @@ const SCRAPECREATORS: MarketplacePluginDetail = {
       id: "app-scrapecreators-mcp",
       name: "Scrape Creators",
       description: "Public social media profiles and posts, over Scrape Creators' MCP server with browser sign-in.",
-      iconUrl: "https://scrapecreators.com/apple-touch-icon.png",
       server: {
         name: "scrapecreators",
         transport: "http",
@@ -8927,6 +8891,7 @@ const SEARCHATLAS: MarketplacePluginDetail = {
   category: "research",
   creatorName: "Search Atlas",
   iconUrl: "https://searchatlas.com/favicon.ico",
+  composioSlug: "searchatlas_mcp",
   version: "1.0.0",
   prompts: [
     { id: "prompt-lost-rank", text: "Which keywords for my site lost rank this week?" },
@@ -8938,7 +8903,6 @@ const SEARCHATLAS: MarketplacePluginDetail = {
       id: "app-searchatlas-mcp",
       name: "Search Atlas",
       description: "SEO, site audit, content, and PPC data, over Search Atlas' MCP server with browser sign-in.",
-      iconUrl: "https://searchatlas.com/favicon.ico",
       server: {
         name: "searchatlas",
         transport: "http",
@@ -8967,6 +8931,7 @@ const SEMRUSH: MarketplacePluginDetail = {
   category: "research",
   creatorName: "Semrush",
   iconUrl: "https://www.semrush.com/__static__/apple-touch-icon.fe16ae843d17.png",
+  composioSlug: "semrush",
   version: "1.0.0",
   prompts: [
     { id: "prompt-competitors", text: "Which domains compete with notion.so in organic search?" },
@@ -8978,7 +8943,6 @@ const SEMRUSH: MarketplacePluginDetail = {
       id: "app-semrush-mcp",
       name: "Semrush",
       description: "Keyword, domain, backlink, and traffic data, over Semrush's MCP server with browser sign-in.",
-      iconUrl: "https://www.semrush.com/__static__/apple-touch-icon.fe16ae843d17.png",
       server: {
         name: "semrush",
         transport: "http",
@@ -9007,6 +8971,7 @@ const SERANKING: MarketplacePluginDetail = {
   category: "research",
   creatorName: "SE Ranking",
   iconUrl: "https://avatars.githubusercontent.com/u/236332241?s=256&v=4",
+  composioSlug: "se_ranking",
   version: "1.0.0",
   prompts: [
     { id: "prompt-rankings", text: "How did my tracked keywords move this week?" },
@@ -9018,7 +8983,6 @@ const SERANKING: MarketplacePluginDetail = {
       id: "app-seranking-mcp",
       name: "SE Ranking",
       description: "Keyword, backlink, competitor, and audit data, over SE Ranking's MCP server with browser sign-in.",
-      iconUrl: "https://avatars.githubusercontent.com/u/236332241?s=256&v=4",
       server: {
         name: "seranking",
         transport: "http",
@@ -9047,6 +9011,7 @@ const SERVICEM8: MarketplacePluginDetail = {
   category: "productivity",
   creatorName: "ServiceM8",
   iconUrl: "https://cdn.prod.website-files.com/57d7ef8b3d16a9a554f037bf/57d7ef8c3d16a9a554f03886_webclip.png",
+  composioSlug: "servicem8",
   version: "1.0.0",
   prompts: [
     { id: "prompt-tomorrow", text: "Which jobs are scheduled for tomorrow?" },
@@ -9058,7 +9023,6 @@ const SERVICEM8: MarketplacePluginDetail = {
       id: "app-servicem8-mcp",
       name: "ServiceM8",
       description: "Jobs, clients, quotes, and scheduling, over ServiceM8's MCP server with browser sign-in.",
-      iconUrl: "https://cdn.prod.website-files.com/57d7ef8b3d16a9a554f037bf/57d7ef8c3d16a9a554f03886_webclip.png",
       server: {
         name: "servicem8",
         transport: "http",
@@ -9087,6 +9051,7 @@ const SMARTLEAD: MarketplacePluginDetail = {
   category: "automation",
   creatorName: "Smartlead",
   iconUrl: "https://cdn.prod.website-files.com/6204a703ff61516512c04f55/6a6af43a690fcb45072c8410_512.png",
+  composioSlug: "smartlead",
   version: "1.0.0",
   prompts: [
     { id: "prompt-reply-rates", text: "Which campaigns had the highest reply rate last week?" },
@@ -9101,7 +9066,6 @@ const SMARTLEAD: MarketplacePluginDetail = {
       id: "app-smartlead-mcp",
       name: "Smartlead",
       description: "Campaigns, leads, and deliverability, over Smartlead's MCP server with browser sign-in.",
-      iconUrl: "https://cdn.prod.website-files.com/6204a703ff61516512c04f55/6a6af43a690fcb45072c8410_512.png",
       server: {
         name: "smartlead",
         transport: "http",
@@ -9130,6 +9094,7 @@ const SNAPTRADE: MarketplacePluginDetail = {
   category: "data-analytics",
   creatorName: "SnapTrade",
   iconUrl: "https://snaptrade.com/favicon.ico",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     { id: "prompt-positions", text: "Summarize my positions across all my connected brokerage accounts." },
@@ -9141,7 +9106,6 @@ const SNAPTRADE: MarketplacePluginDetail = {
       id: "app-snaptrade-mcp",
       name: "SnapTrade",
       description: "Balances, positions, orders, and activity, over SnapTrade's MCP server with browser sign-in.",
-      iconUrl: "https://snaptrade.com/favicon.ico",
       server: {
         name: "snaptrade",
         transport: "http",
@@ -9170,6 +9134,7 @@ const SONARQUBE: MarketplacePluginDetail = {
   category: "coding",
   creatorName: "SonarSource",
   iconUrl: "https://www.sonarsource.com/app-icon.png",
+  composioSlug: "sonarcloud",
   version: "1.0.0",
   prompts: [
     { id: "prompt-quality-gate", text: "Did the quality gate pass on the main branch of my project?" },
@@ -9182,7 +9147,6 @@ const SONARQUBE: MarketplacePluginDetail = {
       name: "SonarQube Cloud",
       description:
         "Issues, security hotspots, and quality gates, over SonarQube Cloud's MCP server with browser sign-in.",
-      iconUrl: "https://www.sonarsource.com/app-icon.png",
       server: {
         name: "sonarqube",
         transport: "http",
@@ -9211,6 +9175,7 @@ const SPACEFAST: MarketplacePluginDetail = {
   category: "productivity",
   creatorName: "Automattic",
   iconUrl: "https://spacefast.com/apple-touch-icon.png;sf-icon",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     { id: "prompt-publish-report", text: "Publish this report as a Space." },
@@ -9222,7 +9187,6 @@ const SPACEFAST: MarketplacePluginDetail = {
       id: "app-spacefast-mcp",
       name: "Spacefast",
       description: "Space publishing and updates, over Spacefast's MCP server with browser sign-in.",
-      iconUrl: "https://spacefast.com/apple-touch-icon.png;sf-icon",
       server: {
         name: "spacefast",
         transport: "http",
@@ -9251,6 +9215,7 @@ const SPEKO: MarketplacePluginDetail = {
   category: "automation",
   creatorName: "Speko",
   iconUrl: "https://speko.ai/apple-icon.png",
+  composioSlug: "speko",
   version: "1.0.0",
   prompts: [
     { id: "prompt-list-agents", text: "List my voice agents and their phone numbers." },
@@ -9262,7 +9227,6 @@ const SPEKO: MarketplacePluginDetail = {
       id: "app-speko-mcp",
       name: "Speko",
       description: "Voice agents, calls, and knowledge bases, over Speko's MCP server with browser sign-in.",
-      iconUrl: "https://speko.ai/apple-icon.png",
       server: {
         name: "speko",
         transport: "http",
@@ -9291,6 +9255,7 @@ const SQUARE: MarketplacePluginDetail = {
   category: "other",
   creatorName: "Block",
   iconUrl: "https://squareup.com/favicon.ico",
+  composioSlug: "square",
   version: "1.0.0",
   prompts: [
     { id: "prompt-sales", text: "What were my total sales yesterday?" },
@@ -9302,7 +9267,6 @@ const SQUARE: MarketplacePluginDetail = {
       id: "app-square-mcp",
       name: "Square",
       description: "Payments, orders, catalog, and customers, over Square's MCP server with browser sign-in.",
-      iconUrl: "https://squareup.com/favicon.ico",
       server: {
         name: "square",
         transport: "http",
@@ -9331,6 +9295,7 @@ const STATSIG: MarketplacePluginDetail = {
   category: "coding",
   creatorName: "Statsig",
   iconUrl: "https://statsig.com/images/favicons/favicon256.png",
+  composioSlug: "statsig",
   version: "1.0.0",
   prompts: [
     {
@@ -9349,7 +9314,6 @@ const STATSIG: MarketplacePluginDetail = {
       name: "Statsig",
       description:
         "Feature gate, experiment, and metric lookup and edits, over Statsig's MCP server with browser sign-in.",
-      iconUrl: "https://statsig.com/images/favicons/favicon256.png",
       server: {
         name: "statsig",
         transport: "http",
@@ -9378,6 +9342,7 @@ const SUNSAMA: MarketplacePluginDetail = {
   category: "productivity",
   creatorName: "Sunsama",
   iconUrl: "https://pub-f7ae218077e542729e28e6f8f45a9a40.r2.dev/images/62f64efc18d02fdccc4c7723_favicon.ico",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     { id: "prompt-today", text: "What is on my plan for today, and how much time is planned?" },
@@ -9392,7 +9357,6 @@ const SUNSAMA: MarketplacePluginDetail = {
       id: "app-sunsama-mcp",
       name: "Sunsama",
       description: "Daily plan, task, and subtask management, over Sunsama's MCP server with browser sign-in.",
-      iconUrl: "https://pub-f7ae218077e542729e28e6f8f45a9a40.r2.dev/images/62f64efc18d02fdccc4c7723_favicon.ico",
       server: {
         name: "sunsama",
         transport: "http",
@@ -9421,6 +9385,7 @@ const SUPERHUMAN: MarketplacePluginDetail = {
   category: "productivity",
   creatorName: "Superhuman",
   iconUrl: "https://superhumanstatic.com/super-funnel/main/public/images/v4/favicons/superhuman-apple-touch-icon.png",
+  composioSlug: "superhuman_docs_mcp",
   version: "1.0.0",
   prompts: [
     { id: "prompt-inbox-summary", text: "Summarize the unread emails from this morning that need a reply." },
@@ -9433,8 +9398,6 @@ const SUPERHUMAN: MarketplacePluginDetail = {
       name: "Superhuman Mail",
       description:
         "Inbox search, thread reading, reply drafts, and calendar lookup, over Superhuman's MCP server with browser sign-in.",
-      iconUrl:
-        "https://superhumanstatic.com/super-funnel/main/public/images/v4/favicons/superhuman-apple-touch-icon.png",
       server: {
         name: "superhuman",
         transport: "http",
@@ -9463,6 +9426,7 @@ const SUPERME: MarketplacePluginDetail = {
   category: "research",
   creatorName: "SuperMe",
   iconUrl: "https://www.superme.ai/apple-touch-icon.png",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     { id: "prompt-pricing-advice", text: "Ask people who have run B2B startups how they set their first prices." },
@@ -9480,7 +9444,6 @@ const SUPERME: MarketplacePluginDetail = {
       id: "app-superme-mcp",
       name: "SuperMe",
       description: "Questions to experts' AI profiles, over SuperMe's MCP server with browser sign-in.",
-      iconUrl: "https://www.superme.ai/apple-touch-icon.png",
       server: {
         name: "superme",
         transport: "http",
@@ -9509,6 +9472,7 @@ const SUPERMEMORY: MarketplacePluginDetail = {
   category: "productivity",
   creatorName: "Supermemory",
   iconUrl: "https://supermemory.ai/apple-touch-icon.png",
+  composioSlug: "supermemory",
   version: "1.0.0",
   prompts: [
     { id: "prompt-recall", text: "What do you remember about my preferences for code reviews?" },
@@ -9520,7 +9484,6 @@ const SUPERMEMORY: MarketplacePluginDetail = {
       id: "app-supermemory-mcp",
       name: "Supermemory",
       description: "Memory save and recall, over Supermemory's MCP server with browser sign-in.",
-      iconUrl: "https://supermemory.ai/apple-touch-icon.png",
       server: {
         name: "supermemory",
         transport: "http",
@@ -9549,6 +9512,7 @@ const SVELTE: MarketplacePluginDetail = {
   category: "coding",
   creatorName: "Svelte",
   iconUrl: "https://svelte.dev/favicon.png",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     { id: "prompt-runes", text: "How do I migrate this component from stores to runes?" },
@@ -9561,7 +9525,6 @@ const SVELTE: MarketplacePluginDetail = {
       name: "Svelte",
       description:
         "Svelte documentation, component checks, and Playground links, over the Svelte MCP server with no sign-in.",
-      iconUrl: "https://svelte.dev/favicon.png",
       server: { name: "svelte", transport: "http", url: "https://mcp.svelte.dev/mcp" },
     },
   ],
@@ -9585,6 +9548,7 @@ const SYNCRO: MarketplacePluginDetail = {
   category: "productivity",
   creatorName: "Syncro",
   iconUrl: "https://syncrosecure.com/wp-content/uploads/2024/09/Favicon-300x300.png",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     { id: "prompt-open-tickets", text: "Which open tickets have had no update for three days?" },
@@ -9596,7 +9560,6 @@ const SYNCRO: MarketplacePluginDetail = {
       id: "app-syncro-mcp",
       name: "Syncro",
       description: "Ticket, customer, asset, and invoice access, over Syncro's MCP server with browser sign-in.",
-      iconUrl: "https://syncrosecure.com/wp-content/uploads/2024/09/Favicon-300x300.png",
       server: {
         name: "syncro",
         transport: "http",
@@ -9625,6 +9588,7 @@ const TABLEAU: MarketplacePluginDetail = {
   category: "data-analytics",
   creatorName: "Tableau",
   iconUrl: "https://avatars.githubusercontent.com/u/828667?s=128&v=4",
+  composioSlug: "tableau",
   version: "1.0.0",
   prompts: [
     {
@@ -9640,7 +9604,6 @@ const TABLEAU: MarketplacePluginDetail = {
       name: "Tableau",
       description:
         "Data source queries, workbook and view lookup, and Pulse metrics, over Tableau's MCP server with browser sign-in.",
-      iconUrl: "https://avatars.githubusercontent.com/u/828667?s=128&v=4",
       server: {
         name: "tableau",
         transport: "http",
@@ -9669,6 +9632,7 @@ const TAVILY: MarketplacePluginDetail = {
   category: "research",
   creatorName: "Tavily",
   iconUrl: "https://www.tavily.com/apple-icon.png",
+  composioSlug: "tavily",
   version: "1.0.0",
   prompts: [
     { id: "prompt-news", text: "Search for this week's news about EU AI regulation and summarize it with sources." },
@@ -9680,7 +9644,6 @@ const TAVILY: MarketplacePluginDetail = {
       id: "app-tavily-mcp",
       name: "Tavily",
       description: "Web search, page extraction, and site crawling, over Tavily's MCP server with browser sign-in.",
-      iconUrl: "https://www.tavily.com/apple-icon.png",
       server: {
         name: "tavily",
         transport: "http",
@@ -9710,6 +9673,7 @@ const TESSIE: MarketplacePluginDetail = {
   creatorName: "Tessie",
   iconUrl:
     "https://cdn.prod.website-files.com/636438cc25b4915a5b7bc573/6552b78d94db7398c3281d27_square_crop_centered.png",
+  composioSlug: null,
   version: "1.1.0",
   prompts: [
     { id: "prompt-battery", text: "What is my car's battery level and range right now?" },
@@ -9721,8 +9685,6 @@ const TESSIE: MarketplacePluginDetail = {
       id: "app-tessie-mcp",
       name: "Tessie",
       description: "Vehicle state, drive history, and vehicle commands, over Tessie's MCP server with an access token.",
-      iconUrl:
-        "https://cdn.prod.website-files.com/636438cc25b4915a5b7bc573/6552b78d94db7398c3281d27_square_crop_centered.png",
       server: {
         name: "tessie",
         transport: "http",
@@ -9768,6 +9730,7 @@ const TINYFISH: MarketplacePluginDetail = {
   category: "automation",
   creatorName: "TinyFish",
   iconUrl: "https://www.tinyfish.ai/favicon-for-app/apple-icon.png",
+  composioSlug: "tinyfish",
   version: "1.0.0",
   prompts: [
     { id: "prompt-compare-prices", text: "Compare the listed prices for this laptop model on three retail sites." },
@@ -9779,7 +9742,6 @@ const TINYFISH: MarketplacePluginDetail = {
       id: "app-tinyfish-mcp",
       name: "TinyFish",
       description: "Web search, page fetch, and browser agents, over TinyFish's MCP server with browser sign-in.",
-      iconUrl: "https://www.tinyfish.ai/favicon-for-app/apple-icon.png",
       server: {
         name: "tinyfish",
         transport: "http",
@@ -9808,6 +9770,7 @@ const TRADINGVIEW: MarketplacePluginDetail = {
   category: "data-analytics",
   creatorName: "TradingView",
   iconUrl: "https://static.tradingview.com/static/images/favicon/apple-touch-icon-180x180.png",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     { id: "prompt-symbol-overview", text: "Give me an overview of AAPL's price action over the last month." },
@@ -9819,7 +9782,6 @@ const TRADINGVIEW: MarketplacePluginDetail = {
       id: "app-tradingview-mcp",
       name: "TradingView",
       description: "Market data and technical analysis, over TradingView's MCP server with browser sign-in.",
-      iconUrl: "https://static.tradingview.com/static/images/favicon/apple-touch-icon-180x180.png",
       server: {
         name: "tradingview",
         transport: "http",
@@ -9848,6 +9810,7 @@ const TRANSCRIPTAPI: MarketplacePluginDetail = {
   category: "research",
   creatorName: "TranscriptAPI",
   iconUrl: "https://transcriptapi.com/brand/logo-180.png",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     { id: "prompt-summarize-video", text: "Get the transcript of this YouTube video and summarize the main points." },
@@ -9859,7 +9822,6 @@ const TRANSCRIPTAPI: MarketplacePluginDetail = {
       id: "app-transcriptapi-mcp",
       name: "TranscriptAPI",
       description: "YouTube transcripts and video search, over TranscriptAPI's MCP server with browser sign-in.",
-      iconUrl: "https://transcriptapi.com/brand/logo-180.png",
       server: {
         name: "transcriptapi",
         transport: "http",
@@ -9888,6 +9850,7 @@ const TRUTHIFI: MarketplacePluginDetail = {
   category: "data-analytics",
   creatorName: "Truthifi",
   iconUrl: "https://framerusercontent.com/images/u37AxMviOa9x9r67PQkR35LJQ.png",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     { id: "prompt-allocation", text: "What is my current asset allocation across all accounts?" },
@@ -9899,7 +9862,6 @@ const TRUTHIFI: MarketplacePluginDetail = {
       id: "app-truthifi-mcp",
       name: "Truthifi",
       description: "Read-only investment account data, over Truthifi's MCP server with browser sign-in.",
-      iconUrl: "https://framerusercontent.com/images/u37AxMviOa9x9r67PQkR35LJQ.png",
       server: {
         name: "truthifi",
         transport: "http",
@@ -9928,6 +9890,7 @@ const TURSO: MarketplacePluginDetail = {
   category: "coding",
   creatorName: "Turso",
   iconUrl: "https://avatars.githubusercontent.com/u/139391156?s=256&v=4",
+  composioSlug: "turso",
   version: "1.0.0",
   prompts: [
     { id: "prompt-list-dbs", text: "List my Turso databases and the regions they run in." },
@@ -9939,7 +9902,6 @@ const TURSO: MarketplacePluginDetail = {
       id: "app-turso-mcp",
       name: "Turso",
       description: "Database management and SQL queries, over Turso's MCP server with browser sign-in.",
-      iconUrl: "https://avatars.githubusercontent.com/u/139391156?s=256&v=4",
       server: {
         name: "turso",
         transport: "http",
@@ -9968,6 +9930,7 @@ const TWILIO_DOCS: MarketplacePluginDetail = {
   category: "coding",
   creatorName: "Twilio",
   iconUrl: "https://www.twilio.com/content/dam/twilio-com/core-assets/social/apple-touch-icon.png",
+  composioSlug: "twilio",
   version: "1.0.0",
   prompts: [
     { id: "prompt-send-sms", text: "What parameters does the Twilio API need to send an SMS with a status callback?" },
@@ -9979,7 +9942,6 @@ const TWILIO_DOCS: MarketplacePluginDetail = {
       id: "app-twilio-docs-mcp",
       name: "Twilio Docs",
       description: "Twilio documentation and API schema lookup, over the Twilio MCP server with no sign-in.",
-      iconUrl: "https://www.twilio.com/content/dam/twilio-com/core-assets/social/apple-touch-icon.png",
       server: { name: "twilio-docs", transport: "http", url: "https://mcp.twilio.com/docs" },
     },
   ],
@@ -10003,6 +9965,7 @@ const TYPEFORM: MarketplacePluginDetail = {
   category: "productivity",
   creatorName: "Typeform",
   iconUrl: "https://cdn.prod.website-files.com/66ffe2174aa8e8d5661c2708/68b6f00951eb33cd19b77288_Frame%201867174.png",
+  composioSlug: "typeform",
   version: "1.0.0",
   prompts: [
     {
@@ -10017,8 +9980,6 @@ const TYPEFORM: MarketplacePluginDetail = {
       id: "app-typeform-mcp",
       name: "Typeform",
       description: "Form creation and response analysis, over Typeform's MCP server with browser sign-in.",
-      iconUrl:
-        "https://cdn.prod.website-files.com/66ffe2174aa8e8d5661c2708/68b6f00951eb33cd19b77288_Frame%201867174.png",
       server: {
         name: "typeform",
         transport: "http",
@@ -10047,6 +10008,7 @@ const TYPEFULLY: MarketplacePluginDetail = {
   category: "productivity",
   creatorName: "Typefully",
   iconUrl: "https://typefully.com/icon/apple-icon.png",
+  composioSlug: "typefully",
   version: "1.0.0",
   prompts: [
     { id: "prompt-thread-draft", text: "Draft a thread about what we shipped this week from these release notes." },
@@ -10058,7 +10020,6 @@ const TYPEFULLY: MarketplacePluginDetail = {
       id: "app-typefully-mcp",
       name: "Typefully",
       description: "Draft writing, queue management, and scheduling, over Typefully's MCP server with browser sign-in.",
-      iconUrl: "https://typefully.com/icon/apple-icon.png",
       server: {
         name: "typefully",
         transport: "http",
@@ -10087,6 +10048,7 @@ const UBERSUGGEST: MarketplacePluginDetail = {
   category: "data-analytics",
   creatorName: "NP Digital",
   iconUrl: "https://ubersuggest.com/apple-icon.png",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     { id: "prompt-keywords", text: "Find keyword ideas for project management software with their search volume." },
@@ -10099,7 +10061,6 @@ const UBERSUGGEST: MarketplacePluginDetail = {
       name: "Ubersuggest",
       description:
         "Keyword, traffic, backlink, and site audit data, over NP Digital's MCP server with browser sign-in.",
-      iconUrl: "https://ubersuggest.com/apple-icon.png",
       server: {
         name: "ubersuggest",
         transport: "http",
@@ -10128,6 +10089,7 @@ const UPWORK: MarketplacePluginDetail = {
   category: "other",
   creatorName: "Upwork",
   iconUrl: "https://avatars.githubusercontent.com/u/11737042?s=256&v=4",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     {
@@ -10143,7 +10105,6 @@ const UPWORK: MarketplacePluginDetail = {
       name: "Upwork",
       description:
         "Job and talent search, job post drafts, and proposal review, over Upwork's MCP server with browser sign-in.",
-      iconUrl: "https://avatars.githubusercontent.com/u/11737042?s=256&v=4",
       server: {
         name: "upwork",
         transport: "http",
@@ -10172,6 +10133,7 @@ const VIDEOGEN: MarketplacePluginDetail = {
   category: "design",
   creatorName: "VideoGen",
   iconUrl: "https://videogen.io/favicon.ico",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     { id: "prompt-explainer", text: "Make a 60-second explainer video from this product description." },
@@ -10183,7 +10145,6 @@ const VIDEOGEN: MarketplacePluginDetail = {
       id: "app-videogen-mcp",
       name: "VideoGen",
       description: "Video, image, and voiceover generation, over VideoGen's MCP server with browser sign-in.",
-      iconUrl: "https://videogen.io/favicon.ico",
       server: {
         name: "videogen",
         transport: "http",
@@ -10212,6 +10173,7 @@ const VIDIQ: MarketplacePluginDetail = {
   category: "data-analytics",
   creatorName: "vidIQ",
   iconUrl: "https://vidiq.com/favicons/apple-icon-180x180.png",
+  composioSlug: "vidiq_mcp",
   version: "1.0.0",
   prompts: [
     { id: "prompt-top-videos", text: "Which of my videos got the most views in the last 90 days?" },
@@ -10223,7 +10185,6 @@ const VIDIQ: MarketplacePluginDetail = {
       id: "app-vidiq-mcp",
       name: "vidIQ",
       description: "YouTube channel analytics and keyword research, over vidIQ's MCP server with browser sign-in.",
-      iconUrl: "https://vidiq.com/favicons/apple-icon-180x180.png",
       server: {
         name: "vidiq",
         transport: "http",
@@ -10252,6 +10213,7 @@ const WEBFLOW: MarketplacePluginDetail = {
   category: "design",
   creatorName: "Webflow",
   iconUrl: "https://cdn.prod.website-files.com/686294e263eb7e215bd232f7/686d53d0446d4237b2f38c5f_webclip.png",
+  composioSlug: "webflow",
   version: "1.0.0",
   prompts: [
     { id: "prompt-cms-items", text: "List the draft items in the blog collection and when they were last edited." },
@@ -10263,7 +10225,6 @@ const WEBFLOW: MarketplacePluginDetail = {
       id: "app-webflow-mcp",
       name: "Webflow",
       description: "Site, page, and CMS management, over Webflow's MCP server with browser sign-in.",
-      iconUrl: "https://cdn.prod.website-files.com/686294e263eb7e215bd232f7/686d53d0446d4237b2f38c5f_webclip.png",
       server: {
         name: "webflow",
         transport: "http",
@@ -10292,6 +10253,7 @@ const WELLNESSPROJECT: MarketplacePluginDetail = {
   category: "other",
   creatorName: "Wellness Project",
   iconUrl: "https://wellnessproject.ai/apple-icon.png",
+  composioSlug: "wellness_project_mcp",
   version: "1.0.0",
   prompts: [
     { id: "prompt-training-week", text: "Summarize my training volume this week compared with last week." },
@@ -10304,7 +10266,6 @@ const WELLNESSPROJECT: MarketplacePluginDetail = {
       name: "Wellness Project",
       description:
         "Workout, nutrition, sleep, and wearable data, over Wellness Project's MCP server with browser sign-in.",
-      iconUrl: "https://wellnessproject.ai/apple-icon.png",
       server: {
         name: "wellnessproject",
         transport: "http",
@@ -10333,6 +10294,7 @@ const WHOP: MarketplacePluginDetail = {
   category: "other",
   creatorName: "Whop",
   iconUrl: "https://whop.com/apple-icon.png",
+  composioSlug: "whop",
   version: "1.0.0",
   prompts: [
     { id: "prompt-members", text: "How many active memberships does each of my products have?" },
@@ -10344,7 +10306,6 @@ const WHOP: MarketplacePluginDetail = {
       id: "app-whop-mcp",
       name: "Whop",
       description: "Live Whop data and documentation search, over Whop's MCP server with browser sign-in.",
-      iconUrl: "https://whop.com/apple-icon.png",
       server: {
         name: "whop",
         transport: "http",
@@ -10373,6 +10334,7 @@ const WINDSOR: MarketplacePluginDetail = {
   category: "data-analytics",
   creatorName: "Windsor.ai",
   iconUrl: "https://windsor.ai/wp-content/uploads/2020/02/favicon-310-300x300.png",
+  composioSlug: "windsor_ai",
   version: "1.0.0",
   prompts: [
     { id: "prompt-ad-spend", text: "Compare ad spend and conversions across Google Ads and Meta Ads last month." },
@@ -10384,7 +10346,6 @@ const WINDSOR: MarketplacePluginDetail = {
       id: "app-windsor-mcp",
       name: "Windsor.ai",
       description: "Marketing and analytics data queries, over Windsor.ai's MCP server with browser sign-in.",
-      iconUrl: "https://windsor.ai/wp-content/uploads/2020/02/favicon-310-300x300.png",
       server: {
         name: "windsor",
         transport: "http",
@@ -10414,6 +10375,7 @@ const WITHINGS: MarketplacePluginDetail = {
   creatorName: "Withings",
   iconUrl:
     "https://www.withings.com/cdn/shop/files/favicon_www_withings_com_64x64_213c642c-0ccc-4d46-ab87-f3e7cf7ec36d.png",
+  composioSlug: "withings",
   version: "1.0.0",
   prompts: [
     { id: "prompt-weight-trend", text: "How has my weight changed over the last three months?" },
@@ -10425,8 +10387,6 @@ const WITHINGS: MarketplacePluginDetail = {
       id: "app-withings-mcp",
       name: "Withings",
       description: "Weight, blood pressure, sleep, and activity data, over Withings's MCP server with browser sign-in.",
-      iconUrl:
-        "https://www.withings.com/cdn/shop/files/favicon_www_withings_com_64x64_213c642c-0ccc-4d46-ab87-f3e7cf7ec36d.png",
       server: {
         name: "withings",
         transport: "http",
@@ -10455,6 +10415,7 @@ const WIX: MarketplacePluginDetail = {
   category: "coding",
   creatorName: "Wix",
   iconUrl: "https://www.wix.com/favicon.ico",
+  composioSlug: "wix",
   version: "1.0.0",
   prompts: [
     { id: "prompt-list-sites", text: "List the sites in my Wix account and when each one was last published." },
@@ -10467,7 +10428,6 @@ const WIX: MarketplacePluginDetail = {
       name: "Wix",
       description:
         "Wix documentation search, site lookup, and site API calls, over Wix's MCP server with browser sign-in.",
-      iconUrl: "https://www.wix.com/favicon.ico",
       server: {
         name: "wix",
         transport: "http",
@@ -10496,6 +10456,7 @@ const WORDPRESS: MarketplacePluginDetail = {
   category: "productivity",
   creatorName: "Automattic",
   iconUrl: "https://wordpress.com/favicon.ico",
+  composioSlug: "wordpress_com",
   version: "1.0.0",
   prompts: [
     { id: "prompt-recent-posts", text: "List my ten most recent posts and their publish status." },
@@ -10507,7 +10468,6 @@ const WORDPRESS: MarketplacePluginDetail = {
       id: "app-wordpress-mcp",
       name: "WordPress.com",
       description: "Site, post, and comment access, over WordPress.com's MCP server with browser sign-in.",
-      iconUrl: "https://wordpress.com/favicon.ico",
       server: {
         name: "wordpress",
         transport: "http",
@@ -10536,6 +10496,7 @@ const WORKABLE: MarketplacePluginDetail = {
   category: "productivity",
   creatorName: "Workable",
   iconUrl: "https://www.workable.com/static/apple-touch-icon.png",
+  composioSlug: "workable",
   version: "1.0.0",
   prompts: [
     { id: "prompt-open-jobs", text: "List our open jobs and how many candidates are in each stage." },
@@ -10550,7 +10511,6 @@ const WORKABLE: MarketplacePluginDetail = {
       id: "app-workable-mcp",
       name: "Workable",
       description: "Job, candidate, and HR record access, over Workable's MCP server with browser sign-in.",
-      iconUrl: "https://www.workable.com/static/apple-touch-icon.png",
       server: {
         name: "workable",
         transport: "http",
@@ -10579,6 +10539,7 @@ const WORKOS: MarketplacePluginDetail = {
   category: "coding",
   creatorName: "WorkOS",
   iconUrl: "https://workos.com/favicon.ico",
+  composioSlug: "workos",
   version: "1.0.0",
   prompts: [
     { id: "prompt-draft-sso", text: "Which SSO connections are still in draft, and for which organizations?" },
@@ -10590,7 +10551,6 @@ const WORKOS: MarketplacePluginDetail = {
       id: "app-workos-mcp",
       name: "WorkOS",
       description: "Organization, user, SSO, and directory management, over WorkOS's MCP server with browser sign-in.",
-      iconUrl: "https://workos.com/favicon.ico",
       server: {
         name: "workos",
         transport: "http",
@@ -10619,6 +10579,7 @@ const WPVIBE: MarketplacePluginDetail = {
   category: "productivity",
   creatorName: "SeedProd",
   iconUrl: "https://wpvibe.ai/wp-content/uploads/2026/06/cropped-favicon-transparent-192x192.png",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     { id: "prompt-seo-audit", text: "Which published posts have no meta description?" },
@@ -10630,7 +10591,6 @@ const WPVIBE: MarketplacePluginDetail = {
       id: "app-wpvibe-mcp",
       name: "WPVibe",
       description: "WordPress content, media, and store access, over WPVibe's MCP server with browser sign-in.",
-      iconUrl: "https://wpvibe.ai/wp-content/uploads/2026/06/cropped-favicon-transparent-192x192.png",
       server: {
         name: "wpvibe",
         transport: "http",
@@ -10659,6 +10619,7 @@ const YNAB: MarketplacePluginDetail = {
   category: "productivity",
   creatorName: "YNAB",
   iconUrl: "https://cdn.prod.website-files.com/640f69143ec11b21d42015c6/6732b255e4999d561f33e7bb_Frame%202%20(1).png",
+  composioSlug: "ynab",
   version: "1.0.0",
   prompts: [
     { id: "prompt-overspent", text: "Which categories are overspent this month?" },
@@ -10670,8 +10631,6 @@ const YNAB: MarketplacePluginDetail = {
       id: "app-ynab-mcp",
       name: "YNAB",
       description: "Budget, category, and transaction lookup, over YNAB's MCP server with browser sign-in.",
-      iconUrl:
-        "https://cdn.prod.website-files.com/640f69143ec11b21d42015c6/6732b255e4999d561f33e7bb_Frame%202%20(1).png",
       server: {
         name: "ynab",
         transport: "http",
@@ -10700,6 +10659,7 @@ const YOU: MarketplacePluginDetail = {
   category: "research",
   creatorName: "You.com",
   iconUrl: "https://you.com/apple-icon.png?apple-icon.04pft1wem7rx8.png",
+  composioSlug: "yousearch",
   version: "1.0.0",
   prompts: [
     { id: "prompt-news", text: "What changed in EU AI regulation this month? Cite the sources." },
@@ -10711,7 +10671,6 @@ const YOU: MarketplacePluginDetail = {
       id: "app-you-mcp",
       name: "You.com",
       description: "Web search, page contents, and research, over You.com's MCP server with browser sign-in.",
-      iconUrl: "https://you.com/apple-icon.png?apple-icon.04pft1wem7rx8.png",
       server: {
         name: "you",
         transport: "http",
@@ -10740,6 +10699,7 @@ const ZAPIER: MarketplacePluginDetail = {
   category: "automation",
   creatorName: "Zapier",
   iconUrl: "https://zapier.com/favicon.ico",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     { id: "prompt-list-actions", text: "Which Zapier actions can you use for me right now?" },
@@ -10754,7 +10714,6 @@ const ZAPIER: MarketplacePluginDetail = {
       id: "app-zapier-mcp",
       name: "Zapier",
       description: "Actions in connected apps, over Zapier's MCP server with browser sign-in.",
-      iconUrl: "https://zapier.com/favicon.ico",
       server: {
         name: "zapier",
         transport: "http",
@@ -10783,6 +10742,7 @@ const ZOOMINFO: MarketplacePluginDetail = {
   category: "research",
   creatorName: "ZoomInfo",
   iconUrl: "https://www.zoominfo.com/favicon.ico",
+  composioSlug: "zoominfo",
   version: "1.0.0",
   prompts: [
     { id: "prompt-company-profile", text: "Give me a profile of Acme Robotics: size, industry, and recent funding." },
@@ -10797,7 +10757,6 @@ const ZOOMINFO: MarketplacePluginDetail = {
       id: "app-zoominfo-mcp",
       name: "ZoomInfo",
       description: "Company and contact search and enrichment, over ZoomInfo's MCP server with browser sign-in.",
-      iconUrl: "https://www.zoominfo.com/favicon.ico",
       server: {
         name: "zoominfo",
         transport: "http",

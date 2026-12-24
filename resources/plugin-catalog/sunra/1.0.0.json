@@ -6,6 +6,7 @@
   "category": "design",
   "creatorName": "Sunra",
   "iconUrl": "https://sunra.ai/apple-icon.png",
+  "composioSlug": null,
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-balance", "text": "How many Sunra credits do I have?" },
@@ -28,6 +29,5 @@
   ],
   "websiteUrl": "https://sunra.ai",
   "privacyPolicyUrl": "https://sunra.ai/privacy",
-  "termsUrl": "https://sunra.ai/terms",
-  "skills": []
+  "termsUrl": "https://sunra.ai/terms"
 }

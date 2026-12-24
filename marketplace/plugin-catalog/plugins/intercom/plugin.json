@@ -6,6 +6,7 @@
   "category": "productivity",
   "creatorName": "Intercom",
   "iconUrl": "https://www.intercom.com/intercom-marketing-site/favicons/favicon.ico",
+  "composioSlug": "intercom",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-open-conversations", "text": "Summarize the open conversations from the last 24 hours." },

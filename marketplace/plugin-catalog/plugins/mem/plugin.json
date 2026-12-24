@@ -6,6 +6,7 @@
   "category": "productivity",
   "creatorName": "Mem",
   "iconUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/83/28/66/83286612-9476-6bf1-72a5-db2c6f460175/AppIcon-0-0-1x_U007epad-0-1-85-220.png/512x512bb.jpg",
+  "composioSlug": "mem",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-find-notes", "text": "Find my notes about the Q3 planning meeting and summarize them." },

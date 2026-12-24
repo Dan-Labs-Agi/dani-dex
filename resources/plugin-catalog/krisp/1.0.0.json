@@ -6,6 +6,7 @@
   "category": "productivity",
   "creatorName": "Krisp",
   "iconUrl": "https://krisp.ai/wp-content/uploads/2023/12/cropped-favicon-1-192x192.png",
+  "composioSlug": null,
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-action-items", "text": "List the action items from my meetings this week." },
@@ -31,6 +32,5 @@
   ],
   "websiteUrl": "https://krisp.ai",
   "privacyPolicyUrl": "https://krisp.ai/privacy-policy/",
-  "termsUrl": "https://krisp.ai/terms-of-use/",
-  "skills": []
+  "termsUrl": "https://krisp.ai/terms-of-use/"
 }

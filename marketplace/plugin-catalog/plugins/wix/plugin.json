@@ -6,6 +6,7 @@
   "category": "coding",
   "creatorName": "Wix",
   "iconUrl": "https://www.wix.com/favicon.ico",
+  "composioSlug": "wix",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-list-sites", "text": "List the sites in my Wix account and when each one was last published." },

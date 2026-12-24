@@ -6,6 +6,7 @@
   "category": "coding",
   "creatorName": "DigitalOcean",
   "iconUrl": "https://assets.digitalocean.com/favicon.ico",
+  "composioSlug": "digital_ocean",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-droplets", "text": "List my Droplets and their regions and sizes." },
@@ -28,6 +29,5 @@
   ],
   "websiteUrl": "https://www.digitalocean.com",
   "privacyPolicyUrl": "https://www.digitalocean.com/legal/privacy-policy",
-  "termsUrl": "https://www.digitalocean.com/legal/terms-of-service-agreement",
-  "skills": []
+  "termsUrl": "https://www.digitalocean.com/legal/terms-of-service-agreement"
 }

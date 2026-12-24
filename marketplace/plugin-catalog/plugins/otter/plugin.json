@@ -6,6 +6,7 @@
   "category": "productivity",
   "creatorName": "Otter.ai",
   "iconUrl": "https://cdn.prod.website-files.com/618e9316785b3582a5178502/618e943a80919a98b5e9bf69_apple-icon.png",
+  "composioSlug": "otter_ai_mcp",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-last-meeting", "text": "Summarize my last meeting and list the action items." },

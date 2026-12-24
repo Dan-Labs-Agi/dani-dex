@@ -6,6 +6,7 @@
   "category": "productivity",
   "creatorName": "Restream",
   "iconUrl": "https://restream.io/apple-touch-icon.png",
+  "composioSlug": "restream",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-upcoming", "text": "List my upcoming scheduled streams." },
@@ -28,6 +29,5 @@
   ],
   "websiteUrl": "https://restream.io",
   "privacyPolicyUrl": "https://restream.io/privacy-policy",
-  "termsUrl": "https://restream.io/terms-of-service",
-  "skills": []
+  "termsUrl": "https://restream.io/terms-of-service"
 }

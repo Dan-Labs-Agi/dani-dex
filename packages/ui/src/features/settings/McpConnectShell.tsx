@@ -1,13 +1,14 @@
 import type { McpServerConfig, McpTestResult } from "@dani-dex/contracts/ipc";
-import { Alert, AlertContent, AlertDescription, AlertIcon, AlertTitle, Button, OctagonX, Puzzle } from "@dani-dex/ui";
+import { Alert, AlertContent, AlertDescription, AlertIcon, AlertTitle, Button, OctagonX } from "@dani-dex/ui";
 import type { JSX } from "@solidjs/web";
-import { createSignal, createStore, onCleanup, Show } from "solid-js";
+import { createStore, onCleanup, Show } from "solid-js";
 import { useText } from "../../text";
+import { type AppLogoSource, ComposioLogo } from "../connectors/ComposioLogo";
 import { WizardDialog } from "./IntegrationLayout";
 
 export interface McpConnectSubject {
   name: string;
-  iconUrl: string | null;
+  logo: AppLogoSource | undefined;
   config: McpServerConfig;
   next?: string | undefined;
 }
@@ -87,16 +88,6 @@ export interface McpConnectShellProps
   onCancelBusy?: (() => void) | undefined;
 }
 
-export function McpConnectMark(props: { iconUrl: string | null | undefined }) {
-  const [failed, setFailed] = createSignal<string | null>(null);
-  const url = () => (props.iconUrl && props.iconUrl !== failed() ? props.iconUrl : null);
-  return (
-    <Show when={url()} fallback={<Puzzle aria-hidden="true" />} keyed>
-      {(src) => <img src={src} alt="" onError={() => setFailed(src)} />}
-    </Show>
-  );
-}
-
 export function McpConnectShell(props: McpConnectShellProps) {
   const { t } = useText();
   const close = () => {
@@ -115,7 +106,7 @@ export function McpConnectShell(props: McpConnectShellProps) {
       closeDisabled={stuck()}
       dismissible={!props.busy()}
       onClose={close}
-      logo={<McpConnectMark iconUrl={props.subject.iconUrl} />}
+      logo={<ComposioLogo app={props.subject.logo} />}
       link={props.state.phase === "failed" ? "broken" : "connecting"}
       title={t("mcp.connect.title", { name: props.subject.name })}
       description={props.description}

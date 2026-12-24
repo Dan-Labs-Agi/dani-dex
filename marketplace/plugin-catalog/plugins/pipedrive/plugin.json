@@ -6,6 +6,7 @@
   "category": "productivity",
   "creatorName": "Pipedrive",
   "iconUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/7d/43/00/7d43004f-75f0-48b0-cd19-469cc0f738f3/AppIcon-0-0-1x_U007epad-0-1-sRGB-85-220.png/512x512bb.jpg",
+  "composioSlug": "pipedrive",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-pipeline", "text": "Summarize my open deals by stage and value." },

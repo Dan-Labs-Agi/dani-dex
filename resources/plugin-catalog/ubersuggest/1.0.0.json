@@ -6,6 +6,7 @@
   "category": "data-analytics",
   "creatorName": "NP Digital",
   "iconUrl": "https://ubersuggest.com/apple-icon.png",
+  "composioSlug": null,
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-keywords", "text": "Find keyword ideas for project management software with their search volume." },
@@ -28,6 +29,5 @@
   ],
   "websiteUrl": "https://ubersuggest.com",
   "privacyPolicyUrl": "https://npdigital.com/privacy-notice/",
-  "termsUrl": "https://neilpatel.com/terms/",
-  "skills": []
+  "termsUrl": "https://neilpatel.com/terms/"
 }

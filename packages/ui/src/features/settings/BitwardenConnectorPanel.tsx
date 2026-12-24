@@ -2,7 +2,7 @@ import type { BitwardenConnectorStatus, BitwardenHostConnectInput } from "@dani-
 import { Button, Field, Input, ItemGroup, SettingsSection, Text } from "@dani-dex/ui";
 import { createSignal, Show } from "solid-js";
 import { useText } from "../../text";
-import { BitwardenTile } from "./brand-marks";
+import { ConnectorLogo } from "../connectors/connector-catalog";
 import { IntegrationPage, type IntegrationPageSlots } from "./IntegrationLayout";
 import {
   SharedVaultSection,
@@ -66,7 +66,7 @@ export function BitwardenConnectorPanel(props: BitwardenConnectorPanelProps) {
   return (
     <IntegrationPage
       class="bitwarden-connector"
-      logo={<BitwardenTile />}
+      logo={<ConnectorLogo id="bitwarden" />}
       name={t("connector.bitwarden.title")}
       subtitle={
         props.hostName

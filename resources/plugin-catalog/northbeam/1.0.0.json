@@ -6,6 +6,7 @@
   "category": "data-analytics",
   "creatorName": "Northbeam",
   "iconUrl": "https://cdn.prod.website-files.com/63ce823acf939e1e64f927c4/63ce8880c8b33a63342faa54_Group%202072747819%20(1).png",
+  "composioSlug": null,
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-roas", "text": "What was ROAS by channel over the last 30 days?" },
@@ -28,6 +29,5 @@
   ],
   "websiteUrl": "https://www.northbeam.io",
   "privacyPolicyUrl": "https://www.northbeam.io/privacy",
-  "termsUrl": "https://www.northbeam.io/terms-conditions",
-  "skills": []
+  "termsUrl": "https://www.northbeam.io/terms-conditions"
 }

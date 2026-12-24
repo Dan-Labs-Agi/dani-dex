@@ -6,6 +6,7 @@
   "category": "productivity",
   "creatorName": "Supermemory",
   "iconUrl": "https://supermemory.ai/apple-touch-icon.png",
+  "composioSlug": "supermemory",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-recall", "text": "What do you remember about my preferences for code reviews?" },

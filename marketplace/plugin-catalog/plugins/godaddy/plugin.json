@@ -6,6 +6,7 @@
   "category": "other",
   "creatorName": "GoDaddy",
   "iconUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/71/70/4f/71704f77-7c26-d166-ec77-ebcf5235e269/GoDaddy-App-Icon-0-0-1x_U007epad-0-1-0-0-85-220.png/512x512bb.jpg",
+  "composioSlug": "godaddy_mcp",
   "version": "1.0.0",
   "prompts": [
     {

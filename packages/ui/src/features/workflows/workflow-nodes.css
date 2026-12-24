@@ -1051,6 +1051,11 @@ fieldset.wfn-picker-group {
   stroke: none;
 }
 
+.wfn-picker-tile > .wfn-app-logo {
+  width: var(--dani-icon-md);
+  height: var(--dani-icon-md);
+}
+
 .wfn-picker-tile > .maker-logo {
   width: var(--dani-icon-md);
   height: var(--dani-icon-md);
@@ -3146,11 +3151,10 @@ fieldset.wfn-picker-group {
   gap: var(--dani-space-2);
 }
 
-.wfn-github-mark {
+.wfn-app-logo {
   flex: none;
   width: var(--dani-icon-xs);
   height: var(--dani-icon-xs);
-  fill: currentcolor;
 }
 
 .wfn-settings {
@@ -3244,7 +3248,8 @@ fieldset.wfn-picker-group {
   font-weight: var(--dani-weight-regular);
 }
 
-.wfn-row-value > svg {
+.wfn-row-value > svg,
+.wfn-row-value > .wfn-app-logo {
   flex: none;
   width: var(--dani-icon-sm);
   height: var(--dani-icon-sm);
@@ -4292,7 +4297,8 @@ svg.wfn-shape-surface {
   height: var(--wfn-answer-glyph);
 }
 
-.wfn-settings-head .wfn-row-value > svg {
+.wfn-settings-head .wfn-row-value > svg,
+.wfn-settings-head .wfn-row-value > .wfn-app-logo {
   box-sizing: content-box;
   width: var(--dani-icon-sm);
   height: var(--dani-icon-sm);
@@ -4301,6 +4307,12 @@ svg.wfn-shape-surface {
   background: color-mix(in srgb, var(--wfn-kind) 16%, transparent);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--wfn-kind) 14%, transparent);
   color: var(--wfn-kind);
+}
+
+.wfn-settings-head .wfn-row-value > .composio-logo-full {
+  width: calc(var(--dani-icon-sm) + 2 * var(--dani-space-1));
+  height: calc(var(--dani-icon-sm) + 2 * var(--dani-space-1));
+  padding: 0;
 }
 
 .wfn-stage .wfn-toolbar .wfn-tool-action svg {
@@ -4318,6 +4330,12 @@ svg.wfn-shape-surface {
   width: var(--dani-icon-md);
   height: var(--dani-icon-md);
   stroke-width: var(--dani-icon-stroke);
+}
+
+:is(.wfn-picker.ui-action-menu, .wfn-drop-menu) .wfn-picker-tile > .composio-logo-full {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
 }
 
 .wfn-picker.ui-action-menu .wfn-picker-heading > svg {

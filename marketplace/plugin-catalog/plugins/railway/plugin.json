@@ -6,6 +6,7 @@
   "category": "coding",
   "creatorName": "Railway",
   "iconUrl": "https://railway.com/apple-touch-icon.png",
+  "composioSlug": "railway",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-projects", "text": "Which projects and services are in my Railway workspace?" },

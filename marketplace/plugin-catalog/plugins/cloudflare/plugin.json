@@ -6,6 +6,7 @@
   "category": "coding",
   "creatorName": "Cloudflare",
   "iconUrl": "https://developers.cloudflare.com/favicon.png",
+  "composioSlug": "cloudflare",
   "version": "1.0.1",
   "prompts": [
     { "id": "prompt-workers", "text": "Which Workers are deployed in my Cloudflare account?" },

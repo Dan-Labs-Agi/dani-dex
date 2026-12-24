@@ -6,6 +6,7 @@
   "category": "productivity",
   "creatorName": "Knowify",
   "iconUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/a1/ec/6a/a1ec6a35-0919-3461-bb60-12a380637d44/AppIcon-0-0-1x_U007epad-0-1-85-220.png/512x512bb.jpg",
+  "composioSlug": null,
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-active-jobs", "text": "List my active jobs and how much of each budget is used." },
@@ -28,6 +29,5 @@
   ],
   "websiteUrl": "https://knowify.com",
   "privacyPolicyUrl": "https://knowify.com/privacy-policy/",
-  "termsUrl": "https://knowify.com/terms-of-service/",
-  "skills": []
+  "termsUrl": "https://knowify.com/terms-of-service/"
 }

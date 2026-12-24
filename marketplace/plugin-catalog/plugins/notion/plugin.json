@@ -6,6 +6,7 @@
   "category": "productivity",
   "creatorName": "Notion",
   "iconUrl": "https://www.notion.com/front-static/logo-ios.png",
+  "composioSlug": "notion",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-find-spec", "text": "Find the current launch spec and summarize the open questions." },

@@ -65,7 +65,6 @@ export interface MarketplacePluginApp {
   id: string;
   name: string;
   description: string;
-  iconUrl: string | null;
   server: MarketplacePluginServer;
   macAutomation?: readonly MacAutomationTarget[];
 }
@@ -86,7 +85,8 @@ export interface MarketplacePluginSummary {
   category: SkillCategory;
   creatorName: string;
   creatorAvatarUrl?: string | null;
-  iconUrl: string | null;
+  composioSlug: string | null;
+  iconUrl?: string | null;
   version: string;
   installs: number;
   featured: boolean;

@@ -6,6 +6,7 @@
   "category": "research",
   "creatorName": "Ahrefs",
   "iconUrl": "https://static.ahrefs.com/apple-touch-icon.png?v=2",
+  "composioSlug": "ahrefs",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-keywords", "text": "Find low-difficulty keywords about home espresso machines." },

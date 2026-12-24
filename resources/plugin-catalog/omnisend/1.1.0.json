@@ -6,6 +6,7 @@
   "category": "automation",
   "creatorName": "Omnisend",
   "iconUrl": "https://www.omnisend.com/wp-content/uploads/2022/07/cropped-favi-192x192.png",
+  "composioSlug": "omnisend",
   "version": "1.1.0",
   "prompts": [
     { "id": "prompt-last-campaign", "text": "How did last week's campaigns perform compared to the week before?" },
@@ -44,6 +45,5 @@
   ],
   "websiteUrl": "https://www.omnisend.com",
   "privacyPolicyUrl": "https://www.omnisend.com/privacy/",
-  "termsUrl": "https://www.omnisend.com/terms/",
-  "skills": []
+  "termsUrl": "https://www.omnisend.com/terms/"
 }

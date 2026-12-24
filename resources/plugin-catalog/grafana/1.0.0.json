@@ -6,6 +6,7 @@
   "category": "coding",
   "creatorName": "Grafana Labs",
   "iconUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/1a/d7/9d/1ad79d36-8142-fb4a-0b83-61747215388e/AppIcon-0-0-1x_U007ephone-0-1-sRGB-85-220.png/512x512bb.jpg",
+  "composioSlug": "grafana",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-firing-alerts", "text": "Which alerts are firing right now and since when?" },
@@ -28,6 +29,5 @@
   ],
   "websiteUrl": "https://grafana.com",
   "privacyPolicyUrl": "https://grafana.com/legal/privacy-policy/",
-  "termsUrl": "https://grafana.com/legal/terms/",
-  "skills": []
+  "termsUrl": "https://grafana.com/legal/terms/"
 }

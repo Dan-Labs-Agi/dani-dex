@@ -6,6 +6,7 @@
   "category": "productivity",
   "creatorName": "SeedProd",
   "iconUrl": "https://wpvibe.ai/wp-content/uploads/2026/06/cropped-favicon-transparent-192x192.png",
+  "composioSlug": null,
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-seo-audit", "text": "Which published posts have no meta description?" },
@@ -28,6 +29,5 @@
   ],
   "websiteUrl": "https://wpvibe.ai",
   "privacyPolicyUrl": "https://wpvibe.ai/privacy/",
-  "termsUrl": "https://wpvibe.ai/terms/",
-  "skills": []
+  "termsUrl": "https://wpvibe.ai/terms/"
 }

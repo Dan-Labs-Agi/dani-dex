@@ -6,6 +6,7 @@
   "category": "automation",
   "creatorName": "AgentMail",
   "iconUrl": "https://www.agentmail.to/favicon.ico",
+  "composioSlug": "agent_mail",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-new-inbox", "text": "Create an inbox for the support agent." },

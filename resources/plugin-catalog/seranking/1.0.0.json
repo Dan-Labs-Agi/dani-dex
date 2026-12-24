@@ -6,6 +6,7 @@
   "category": "research",
   "creatorName": "SE Ranking",
   "iconUrl": "https://avatars.githubusercontent.com/u/236332241?s=256&v=4",
+  "composioSlug": "se_ranking",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-rankings", "text": "How did my tracked keywords move this week?" },
@@ -28,6 +29,5 @@
   ],
   "websiteUrl": "https://seranking.com",
   "privacyPolicyUrl": "https://seranking.com/legal/privacy-statement.html",
-  "termsUrl": "https://seranking.com/legal/terms-of-service.html",
-  "skills": []
+  "termsUrl": "https://seranking.com/legal/terms-of-service.html"
 }

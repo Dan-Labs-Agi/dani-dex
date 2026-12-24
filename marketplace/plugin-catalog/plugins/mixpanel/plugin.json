@@ -6,6 +6,7 @@
   "category": "data-analytics",
   "creatorName": "Mixpanel",
   "iconUrl": "https://framerusercontent.com/images/j6EPdIw4BKPE9dPx3zrTjkkAM14.png",
+  "composioSlug": "mixpanel",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-signups", "text": "How many sign-ups did we get each week this quarter?" },

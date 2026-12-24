@@ -6,6 +6,7 @@
   "category": "automation",
   "creatorName": "Speko",
   "iconUrl": "https://speko.ai/apple-icon.png",
+  "composioSlug": "speko",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-list-agents", "text": "List my voice agents and their phone numbers." },
@@ -28,6 +29,5 @@
   ],
   "websiteUrl": "https://speko.ai",
   "privacyPolicyUrl": "https://speko.ai/privacy-policy",
-  "termsUrl": "https://speko.ai/terms-of-service",
-  "skills": []
+  "termsUrl": "https://speko.ai/terms-of-service"
 }

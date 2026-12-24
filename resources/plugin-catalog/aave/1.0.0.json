@@ -6,6 +6,7 @@
   "category": "data-analytics",
   "creatorName": "Avara",
   "iconUrl": "https://aave.com/images/icon-aave.png",
+  "composioSlug": null,
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-stablecoin-yield", "text": "Where can I earn the most on stablecoins across Aave right now?" },
@@ -26,6 +27,5 @@
   ],
   "websiteUrl": "https://aave.com",
   "privacyPolicyUrl": "https://aave.com/privacy",
-  "termsUrl": "https://aave.com/terms",
-  "skills": []
+  "termsUrl": "https://aave.com/terms"
 }

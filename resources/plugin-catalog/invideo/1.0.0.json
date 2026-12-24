@@ -6,6 +6,7 @@
   "category": "design",
   "creatorName": "invideo",
   "iconUrl": "https://invideo.io/apple-touch-icon.png",
+  "composioSlug": null,
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-explainer", "text": "Make a 60-second explainer video about how our app syncs files." },
@@ -28,6 +29,5 @@
   ],
   "websiteUrl": "https://invideo.io",
   "privacyPolicyUrl": "https://invideo.io/privacy-policy/",
-  "termsUrl": "https://invideo.io/terms-of-service/",
-  "skills": []
+  "termsUrl": "https://invideo.io/terms-of-service/"
 }

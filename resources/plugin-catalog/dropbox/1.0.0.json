@@ -6,6 +6,7 @@
   "category": "documents",
   "creatorName": "Dropbox",
   "iconUrl": "https://cfl.dropboxstatic.com/static/metaserver/static/images/favicon.ico",
+  "composioSlug": "dropbox",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-find", "text": "Find the latest version of the Q3 report in my Dropbox." },
@@ -28,6 +29,5 @@
   ],
   "websiteUrl": "https://www.dropbox.com",
   "privacyPolicyUrl": "https://www.dropbox.com/privacy",
-  "termsUrl": "https://www.dropbox.com/terms",
-  "skills": []
+  "termsUrl": "https://www.dropbox.com/terms"
 }

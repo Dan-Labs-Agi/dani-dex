@@ -6,6 +6,7 @@
   "category": "productivity",
   "creatorName": "Quo",
   "iconUrl": "https://cdn.prod.website-files.com/6899ec2c2b29c1edf8c20f15/690d1eb54b67bdcacae054b6_quo-ios-256.png",
+  "composioSlug": "quo",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-missed-calls", "text": "Summarize the calls I missed yesterday." },

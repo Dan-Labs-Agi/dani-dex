@@ -6,6 +6,7 @@
   "category": "productivity",
   "creatorName": "Doist",
   "iconUrl": "https://www.todoist.com/static/apple-touch-icon.png",
+  "composioSlug": "todoist",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-today", "text": "Which Todoist tasks are due today?" },
@@ -28,6 +29,5 @@
   ],
   "websiteUrl": "https://www.todoist.com",
   "privacyPolicyUrl": "https://www.todoist.com/privacy",
-  "termsUrl": "https://www.todoist.com/terms-of-service",
-  "skills": []
+  "termsUrl": "https://www.todoist.com/terms-of-service"
 }

@@ -6,6 +6,7 @@
   "category": "productivity",
   "creatorName": "Dart",
   "iconUrl": "https://cdn.prod.website-files.com/659e83b16fe25e7824e48b3a/65ce9b667ac4c3ae776ba117_apple.png",
+  "composioSlug": "dart",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-mine", "text": "Which Dart tasks are assigned to me this week?" },
@@ -28,6 +29,5 @@
   ],
   "websiteUrl": "https://www.dartai.com",
   "privacyPolicyUrl": "https://app.dartai.com/legal/privacy-policy",
-  "termsUrl": "https://app.dartai.com/legal/terms-of-use",
-  "skills": []
+  "termsUrl": "https://app.dartai.com/legal/terms-of-use"
 }

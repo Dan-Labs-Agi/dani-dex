@@ -6,6 +6,7 @@
   "category": "productivity",
   "creatorName": "Syncro",
   "iconUrl": "https://syncrosecure.com/wp-content/uploads/2024/09/Favicon-300x300.png",
+  "composioSlug": null,
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-open-tickets", "text": "Which open tickets have had no update for three days?" },
@@ -28,6 +29,5 @@
   ],
   "websiteUrl": "https://syncrosecure.com",
   "privacyPolicyUrl": "https://syncrosecure.com/privacy-policy/",
-  "termsUrl": "https://syncrosecure.com/terms-of-service/",
-  "skills": []
+  "termsUrl": "https://syncrosecure.com/terms-of-service/"
 }

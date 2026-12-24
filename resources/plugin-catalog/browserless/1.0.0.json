@@ -6,6 +6,7 @@
   "category": "automation",
   "creatorName": "Browserless",
   "iconUrl": "https://avatars.githubusercontent.com/u/51244358?s=256&v=4",
+  "composioSlug": "browserless",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-read-page", "text": "Open this page in a browser and give me its main text." },
@@ -28,6 +29,5 @@
   ],
   "websiteUrl": "https://www.browserless.io",
   "privacyPolicyUrl": "https://www.browserless.io/privacy-policy",
-  "termsUrl": "https://www.browserless.io/terms-of-service",
-  "skills": []
+  "termsUrl": "https://www.browserless.io/terms-of-service"
 }

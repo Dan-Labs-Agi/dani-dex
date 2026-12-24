@@ -6,6 +6,7 @@
   "category": "productivity",
   "creatorName": "Raindrop.io",
   "iconUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/49/b9/ba/49b9baac-3b05-16fa-3fc4-5cf90840efb0/AppIcon-0-0-1x_U007epad-0-1-85-220.png/512x512bb.jpg",
+  "composioSlug": "raindrop",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-find-saved", "text": "Find my saved articles about TypeScript performance." },
@@ -28,6 +29,5 @@
   ],
   "websiteUrl": "https://raindrop.io",
   "privacyPolicyUrl": "https://help.raindrop.io/privacy",
-  "termsUrl": "https://help.raindrop.io/terms",
-  "skills": []
+  "termsUrl": "https://help.raindrop.io/terms"
 }

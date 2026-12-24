@@ -6,6 +6,7 @@
   "category": "research",
   "creatorName": "Amplemarket",
   "iconUrl": "https://cdn.prod.website-files.com/6350808bc45bd0c902af10e6/6703a3a5c41d8b7f3d96c0ce_am-webclip-256.png",
+  "composioSlug": null,
   "version": "1.0.0",
   "prompts": [
     {
@@ -31,6 +32,5 @@
   ],
   "websiteUrl": "https://www.amplemarket.com",
   "privacyPolicyUrl": "https://www.amplemarket.com/legal/privacy",
-  "termsUrl": "https://www.amplemarket.com/legal/terms",
-  "skills": []
+  "termsUrl": "https://www.amplemarket.com/legal/terms"
 }

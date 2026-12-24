@@ -6,6 +6,7 @@
   "category": "data-analytics",
   "creatorName": "Navan",
   "iconUrl": "https://navan.com/favicon.ico",
+  "composioSlug": "navan",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-travel-spend", "text": "What did our team spend on travel last quarter?" },

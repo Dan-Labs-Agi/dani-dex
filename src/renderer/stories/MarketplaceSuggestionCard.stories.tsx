@@ -18,12 +18,6 @@ function tile(svg: string): string {
   )}`;
 }
 
-const PASSWORDS_ICON = tile(
-  '<rect width="80" height="80" rx="18" fill="#1a1a1a"/><circle cx="40" cy="40" r="22" fill="none" stroke="#fff" stroke-width="5"/><rect x="36" y="26" width="8" height="18" rx="2" fill="#fff"/><rect x="36" y="46" width="8" height="8" rx="2" fill="#fff"/>',
-);
-const LINEAR_ICON = tile(
-  '<rect width="80" height="80" rx="18" fill="#2f2f46"/><text x="40" y="43" text-anchor="middle" dominant-baseline="middle" font-size="42">📐</text>',
-);
 const NOTES_ICON = tile(
   '<rect width="80" height="80" rx="18" fill="#3b2f1a"/><text x="40" y="43" text-anchor="middle" dominant-baseline="middle" font-size="42">📝</text>',
 );
@@ -40,7 +34,7 @@ const meta = {
     kind: "app",
     name: "1Password",
     description: "Share a dedicated 1Password vault with your agent through a service account.",
-    iconUrl: PASSWORDS_ICON,
+    logo: { composioSlug: "1password" },
     state: "available",
     onConnect: fn(),
     onOpenDetails: fn(),
@@ -68,7 +62,7 @@ export const NeedsAttention: Story = {
     kind: "app",
     name: "Linear",
     description: "Issues, cycles and project status",
-    iconUrl: LINEAR_ICON,
+    logo: { composioSlug: "linear" },
     state: "attention",
   },
 };
@@ -127,7 +121,7 @@ export const NarrowNoIcon: Story = {
   args: {
     name: "Company password manager for the finance team",
     description: "Share one dedicated vault of the finance team with your agent through a service account.",
-    iconUrl: null,
+    logo: undefined,
   },
   render: (args) => (
     <main style={{ width: "320px", padding: "var(--dani-space-4)" }}>

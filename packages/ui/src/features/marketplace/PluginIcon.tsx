@@ -1,7 +1,7 @@
-import { Blocks, Puzzle } from "@dani-dex/ui";
+import { Blocks } from "@dani-dex/ui";
 import { createMemo, createSignal, Show } from "solid-js";
 
-export function PluginIcon(props: { iconUrl: string | null; fallback?: "plugin" | "skill"; class?: string }) {
+export function PluginIcon(props: { iconUrl: string | null; class?: string }) {
   const [failedUrl, setFailedUrl] = createSignal<string | null>(null);
   const iconUrl = createMemo(() => {
     const url = props.iconUrl;
@@ -9,7 +9,7 @@ export function PluginIcon(props: { iconUrl: string | null; fallback?: "plugin" 
   });
   return (
     <span class={props.class ? `skills-marketplace-icon ${props.class}` : "skills-marketplace-icon"}>
-      <Show when={iconUrl()} fallback={props.fallback === "skill" ? <Blocks /> : <Puzzle />} keyed>
+      <Show when={iconUrl()} fallback={<Blocks />} keyed>
         {(url) => <img src={url} alt="" onError={() => setFailedUrl(url)} />}
       </Show>
     </span>

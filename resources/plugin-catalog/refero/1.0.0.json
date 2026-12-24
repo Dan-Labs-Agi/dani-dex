@@ -6,6 +6,7 @@
   "category": "design",
   "creatorName": "Refero",
   "iconUrl": "https://refero.design/apple-icon-180x180.png",
+  "composioSlug": null,
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-onboarding", "text": "Find onboarding screens from fintech apps." },
@@ -28,6 +29,5 @@
   ],
   "websiteUrl": "https://refero.design",
   "privacyPolicyUrl": "https://doc.refero.design/legal/privacy-policy",
-  "termsUrl": "https://doc.refero.design/legal/terms-of-use",
-  "skills": []
+  "termsUrl": "https://doc.refero.design/legal/terms-of-use"
 }

@@ -6,6 +6,7 @@
   "category": "research",
   "creatorName": "SuperMe",
   "iconUrl": "https://www.superme.ai/apple-touch-icon.png",
+  "composioSlug": null,
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-pricing-advice", "text": "Ask people who have run B2B startups how they set their first prices." },
@@ -34,6 +35,5 @@
   ],
   "websiteUrl": "https://www.superme.ai",
   "privacyPolicyUrl": "https://www.superme.ai/privacy",
-  "termsUrl": "https://www.superme.ai/terms",
-  "skills": []
+  "termsUrl": "https://www.superme.ai/terms"
 }

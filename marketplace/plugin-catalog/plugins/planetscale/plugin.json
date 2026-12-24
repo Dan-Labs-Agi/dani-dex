@@ -6,6 +6,7 @@
   "category": "coding",
   "creatorName": "PlanetScale",
   "iconUrl": "https://planetscale.com/apple-touch-icon.png",
+  "composioSlug": "planetscale",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-databases", "text": "List my databases and their branches." },

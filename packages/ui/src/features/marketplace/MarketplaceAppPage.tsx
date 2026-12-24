@@ -42,7 +42,7 @@ import { DangerZone, IntegrationPage, StatusPill, WizardDialog } from "../settin
 import type { MarketplacePluginApp } from "../settings/marketplace-plugins";
 import { AppAccessSections } from "./MarketplaceAppAccess";
 import { AppAction } from "./MarketplaceCards";
-import { AppMark, TryCard } from "./MarketplaceParts";
+import { AppLogo, AppMark, TryCard } from "./MarketplaceParts";
 import { MarketplaceXAppPage } from "./MarketplaceXAppPage";
 import { appCategoryLabel, CATEGORY_LABELS } from "./marketplace-listing";
 import {
@@ -253,7 +253,7 @@ function PluginAppPage(props: { scope: MarketplaceScope; app: PluginApp }) {
               {(skill) => (
                 <Item class="settings-modal-row">
                   <ItemMedia>
-                    <PluginIcon iconUrl={null} fallback="skill" />
+                    <PluginIcon iconUrl={null} />
                   </ItemMedia>
                   <ItemContent>
                     <ItemTitle>{skill.slug}</ItemTitle>
@@ -289,7 +289,7 @@ function AccountRow(props: {
   return (
     <Item class="settings-modal-row">
       <ItemMedia>
-        <PluginIcon iconUrl={props.entry.iconUrl} />
+        <AppLogo app={props.app} />
       </ItemMedia>
       <ItemContent>
         <Show when={renaming()} fallback={<ItemTitle>{props.account.name}</ItemTitle>}>
@@ -429,7 +429,7 @@ function ConnectionRow(props: { scope: MarketplaceScope; app: PluginApp; entry: 
   return (
     <Item class="settings-modal-row">
       <ItemMedia>
-        <PluginIcon iconUrl={props.entry.iconUrl} />
+        <AppLogo app={props.app} />
       </ItemMedia>
       <ItemContent>
         <ItemTitle>{props.entry.name}</ItemTitle>

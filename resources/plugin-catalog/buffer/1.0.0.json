@@ -6,6 +6,7 @@
   "category": "automation",
   "creatorName": "Buffer",
   "iconUrl": "https://buffer.com/icons/apple-touch-icon.png",
+  "composioSlug": "buffer",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-queue", "text": "What is in my Buffer queue for this week?" },
@@ -28,6 +29,5 @@
   ],
   "websiteUrl": "https://buffer.com",
   "privacyPolicyUrl": "https://buffer.com/legal#privacy-policy",
-  "termsUrl": "https://buffer.com/legal#terms",
-  "skills": []
+  "termsUrl": "https://buffer.com/legal#terms"
 }

@@ -6,6 +6,7 @@
   "category": "coding",
   "creatorName": "SonarSource",
   "iconUrl": "https://www.sonarsource.com/app-icon.png",
+  "composioSlug": "sonarcloud",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-quality-gate", "text": "Did the quality gate pass on the main branch of my project?" },
@@ -28,6 +29,5 @@
   ],
   "websiteUrl": "https://www.sonarsource.com/products/sonarqube/cloud/",
   "privacyPolicyUrl": "https://www.sonarsource.com/company/privacy/",
-  "termsUrl": "https://www.sonarsource.com/legal/sonarcloud/terms-of-service/",
-  "skills": []
+  "termsUrl": "https://www.sonarsource.com/legal/sonarcloud/terms-of-service/"
 }

@@ -6,6 +6,7 @@
   "category": "data-analytics",
   "creatorName": "Ryze AI",
   "iconUrl": "https://www.get-ryze.ai/favicon.ico",
+  "composioSlug": null,
   "version": "1.0.0",
   "prompts": [
     {
@@ -31,6 +32,5 @@
   ],
   "websiteUrl": "https://www.get-ryze.ai",
   "privacyPolicyUrl": "https://www.get-ryze.ai/privacy",
-  "termsUrl": "https://www.get-ryze.ai/terms-of-use",
-  "skills": []
+  "termsUrl": "https://www.get-ryze.ai/terms-of-use"
 }

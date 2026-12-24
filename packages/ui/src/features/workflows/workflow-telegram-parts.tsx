@@ -13,13 +13,13 @@ import { AtSign, CirclePlus, Megaphone, MessageSquare, MessageSquareReply, Zap }
 import type { JSX } from "@solidjs/web";
 import { Show } from "solid-js";
 import { useText } from "../../text";
-import { TelegramMark } from "../settings/brand-marks";
+import { ConnectorLogo } from "../connectors/connector-catalog";
 import { useBoard } from "./workflow-board";
 import { asString, type Choice, oneOf, useField, useTextField } from "./workflow-node-parts";
 import { InputRow, SettingRow, StaticRow } from "./workflow-setting-rows";
 
 export function TelegramIcon() {
-  return <TelegramMark class="wfn-github-mark" />;
+  return <ConnectorLogo id="telegram" class="wfn-app-logo" />;
 }
 
 const EVENT_LABEL = {

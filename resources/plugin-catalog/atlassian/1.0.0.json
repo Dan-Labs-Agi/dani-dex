@@ -6,6 +6,7 @@
   "category": "productivity",
   "creatorName": "Atlassian",
   "iconUrl": "https://www.atlassian.com/favicon.ico",
+  "composioSlug": "atlassian_mcp",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-assigned", "text": "Which open Jira work items are assigned to me?" },
@@ -28,6 +29,5 @@
   ],
   "websiteUrl": "https://www.atlassian.com",
   "privacyPolicyUrl": "https://www.atlassian.com/legal/privacy-policy",
-  "termsUrl": "https://www.atlassian.com/legal/atlassian-customer-agreement",
-  "skills": []
+  "termsUrl": "https://www.atlassian.com/legal/atlassian-customer-agreement"
 }

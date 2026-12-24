@@ -13,14 +13,14 @@ import { AtSign, CirclePlus, Hash, Megaphone, MessageSquare, MessageSquareReply,
 import type { JSX } from "@solidjs/web";
 import { Show } from "solid-js";
 import { useText } from "../../text";
-import { DiscordMark } from "../settings/brand-marks";
+import { ConnectorLogo } from "../connectors/connector-catalog";
 import { useBoard } from "./workflow-board";
 import type { WorkflowDiscordServer } from "./workflow-model";
 import { asString, type Choice, oneOf, useField, useTextField } from "./workflow-node-parts";
 import { InputRow, SettingListRow, SettingRow, StaticRow, useListField } from "./workflow-setting-rows";
 
 export function DiscordIcon() {
-  return <DiscordMark class="wfn-github-mark" />;
+  return <ConnectorLogo id="discord" class="wfn-app-logo" />;
 }
 
 const EVENT_LABEL = {

@@ -6,6 +6,7 @@
   "category": "productivity",
   "creatorName": "Read AI",
   "iconUrl": "https://cdn.prod.website-files.com/614e5e239ea0f25fe5b6a797/615f71de842b191ea061fda6_ReadLogomark_256x256.png",
+  "composioSlug": "read_ai_mcp",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-yesterday", "text": "Summarize my meetings from yesterday." },
@@ -28,6 +29,5 @@
   ],
   "websiteUrl": "https://www.read.ai",
   "privacyPolicyUrl": "https://www.read.ai/privacy-policy",
-  "termsUrl": "https://www.read.ai/termsofservice",
-  "skills": []
+  "termsUrl": "https://www.read.ai/termsofservice"
 }

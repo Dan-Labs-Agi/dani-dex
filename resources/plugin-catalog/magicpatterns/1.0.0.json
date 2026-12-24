@@ -6,6 +6,7 @@
   "category": "design",
   "creatorName": "Magic Patterns",
   "iconUrl": "https://www.magicpatterns.com/apple-icon.png",
+  "composioSlug": "magic_patterns_mcp",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-dashboard", "text": "Design a settings page for a project management app." },
@@ -28,6 +29,5 @@
   ],
   "websiteUrl": "https://www.magicpatterns.com",
   "privacyPolicyUrl": "https://www.magicpatterns.com/docs/documentation/legal/privacy",
-  "termsUrl": "https://www.magicpatterns.com/docs/documentation/legal/terms",
-  "skills": []
+  "termsUrl": "https://www.magicpatterns.com/docs/documentation/legal/terms"
 }

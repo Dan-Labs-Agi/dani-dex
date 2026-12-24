@@ -6,6 +6,7 @@
   "category": "design",
   "creatorName": "Excalidraw",
   "iconUrl": "https://excalidraw.com/apple-touch-icon.png",
+  "composioSlug": "excalidraw_mcp",
   "version": "1.0.0",
   "prompts": [
     {
@@ -26,6 +27,5 @@
   ],
   "websiteUrl": "https://excalidraw.com",
   "privacyPolicyUrl": "https://plus.excalidraw.com/privacy-policy",
-  "termsUrl": "https://plus.excalidraw.com/terms-of-service",
-  "skills": []
+  "termsUrl": "https://plus.excalidraw.com/terms-of-service"
 }

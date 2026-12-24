@@ -6,6 +6,7 @@
   "category": "research",
   "creatorName": "Search Atlas",
   "iconUrl": "https://searchatlas.com/favicon.ico",
+  "composioSlug": "searchatlas_mcp",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-lost-rank", "text": "Which keywords for my site lost rank this week?" },
@@ -28,6 +29,5 @@
   ],
   "websiteUrl": "https://searchatlas.com",
   "privacyPolicyUrl": "https://searchatlas.com/privacy-policy/",
-  "termsUrl": "https://searchatlas.com/terms-of-use/",
-  "skills": []
+  "termsUrl": "https://searchatlas.com/terms-of-use/"
 }

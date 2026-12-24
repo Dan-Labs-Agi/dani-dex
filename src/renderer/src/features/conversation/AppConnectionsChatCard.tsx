@@ -1,8 +1,6 @@
-import { composioLogoUrl } from "@dani-dex/contracts/composio-apps";
 import { LOCAL_SERVER_ID } from "@dani-dex/contracts/ipc";
 import type { AgentMessage } from "@dani-dex/ui/data";
 import { AppConnectionsCard } from "@dani-dex/ui/features/conversation/AppConnectionsCard";
-import { darkLogos } from "@dani-dex/ui/features/marketplace/marketplace-view";
 import { useText } from "@dani-dex/ui/text";
 import { onSettled } from "solid-js";
 import { appConnectionsCard, connectApps, openSignInAgain, readAppConnections, skipApp } from "./app-connections-flow";
@@ -33,7 +31,6 @@ export function AppConnectionsChatCard(props: AppConnectionsChatCardProps) {
       rows={props.slugs.map((slug) => ({
         slug,
         name: nameOf(slug),
-        iconUrl: composioLogoUrl(slug, darkLogos()),
         state: available() ? (card()?.states[slug] ?? "checking") : "idle",
       }))}
       signedIn={card()?.signedIn ?? true}

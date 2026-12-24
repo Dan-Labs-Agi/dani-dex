@@ -6,6 +6,7 @@
   "category": "productivity",
   "creatorName": "Automattic",
   "iconUrl": "https://spacefast.com/apple-touch-icon.png;sf-icon",
+  "composioSlug": null,
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-publish-report", "text": "Publish this report as a Space." },
@@ -28,6 +29,5 @@
   ],
   "websiteUrl": "https://spacefast.com",
   "privacyPolicyUrl": "https://automattic.com/privacy/",
-  "termsUrl": "https://automattic.com/tos/",
-  "skills": []
+  "termsUrl": "https://automattic.com/tos/"
 }

@@ -6,6 +6,7 @@
   "category": "data-analytics",
   "creatorName": "CoinMarketCap",
   "iconUrl": "https://coinmarketcap.com/apple-touch-icon.png",
+  "composioSlug": "coinmarketcap",
   "version": "1.0.0",
   "prompts": [
     {

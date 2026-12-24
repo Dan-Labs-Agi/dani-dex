@@ -6,6 +6,7 @@
   "category": "coding",
   "creatorName": "Hostinger",
   "iconUrl": "https://avatars.githubusercontent.com/u/2630767?s=256&v=4",
+  "composioSlug": "hostinger",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-domains", "text": "List my domains and show which ones expire in the next 60 days." },
@@ -28,6 +29,5 @@
   ],
   "websiteUrl": "https://www.hostinger.com",
   "privacyPolicyUrl": "https://www.hostinger.com/legal/privacy-policy",
-  "termsUrl": "https://www.hostinger.com/legal/universal-terms-of-service-agreement",
-  "skills": []
+  "termsUrl": "https://www.hostinger.com/legal/universal-terms-of-service-agreement"
 }

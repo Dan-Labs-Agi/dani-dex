@@ -13,13 +13,13 @@ import { AtSign, CirclePlus, Hash, Megaphone, MessageSquare, MessageSquareReply,
 import type { JSX } from "@solidjs/web";
 import { Show } from "solid-js";
 import { useText } from "../../text";
-import { SlackMark } from "../settings/brand-marks";
+import { ConnectorLogo } from "../connectors/connector-catalog";
 import { useBoard } from "./workflow-board";
 import { asString, type Choice, oneOf, useField, useTextField } from "./workflow-node-parts";
 import { InputRow, SettingRow, StaticRow } from "./workflow-setting-rows";
 
 export function SlackIcon() {
-  return <SlackMark class="wfn-github-mark" />;
+  return <ConnectorLogo id="slack" class="wfn-app-logo" />;
 }
 
 const EVENT_LABEL = {

@@ -6,6 +6,7 @@
   "category": "coding",
   "creatorName": "Sanity",
   "iconUrl": "https://www.sanity.io/favicon.ico",
+  "composioSlug": "sanity",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-recent-posts", "text": "List the blog posts published this month in my production dataset." },

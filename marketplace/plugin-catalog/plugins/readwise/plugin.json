@@ -6,6 +6,7 @@
   "category": "research",
   "creatorName": "Readwise",
   "iconUrl": "https://readwise.io/favicon.ico",
+  "composioSlug": "readwise_reader",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-topic-highlights", "text": "Find my highlights about habit formation." },

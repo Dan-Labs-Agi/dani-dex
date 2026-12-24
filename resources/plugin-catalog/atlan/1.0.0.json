@@ -6,6 +6,7 @@
   "category": "data-analytics",
   "creatorName": "Atlan",
   "iconUrl": "https://atlan.com/favicon-96x96.png",
+  "composioSlug": null,
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-find-table", "text": "Which table holds the certified revenue numbers?" },
@@ -28,6 +29,5 @@
   ],
   "websiteUrl": "https://atlan.com",
   "privacyPolicyUrl": "https://atlan.com/privacy-policy/",
-  "termsUrl": "https://atlan.com/terms/",
-  "skills": []
+  "termsUrl": "https://atlan.com/terms/"
 }

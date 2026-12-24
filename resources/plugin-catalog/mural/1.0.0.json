@@ -6,6 +6,7 @@
   "category": "design",
   "creatorName": "Mural",
   "iconUrl": "https://cdn.prod.website-files.com/62e11362da2667ac3d0e6ed5/638f8a64c53eead78bc582a7_Favicon_256x.png",
+  "composioSlug": "mural",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-summarize", "text": "Summarize the ideas on my brainstorming mural." },
@@ -28,6 +29,5 @@
   ],
   "websiteUrl": "https://www.mural.co",
   "privacyPolicyUrl": "https://www.mural.co/terms/privacy-statement",
-  "termsUrl": "https://www.mural.co/terms/terms-of-service",
-  "skills": []
+  "termsUrl": "https://www.mural.co/terms/terms-of-service"
 }

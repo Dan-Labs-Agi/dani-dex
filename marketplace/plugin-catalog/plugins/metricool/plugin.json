@@ -6,6 +6,7 @@
   "category": "data-analytics",
   "creatorName": "Metricool",
   "iconUrl": "https://metricool.com/wp-content/uploads/cropped-web-app-manifest-512x512-1-192x192.png",
+  "composioSlug": "metricool_mcp",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-best-posts", "text": "Which of my Instagram posts had the most engagement last month?" },

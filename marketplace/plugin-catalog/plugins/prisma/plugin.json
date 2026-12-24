@@ -6,6 +6,7 @@
   "category": "coding",
   "creatorName": "Prisma",
   "iconUrl": "https://www.prisma.io/apple-icon.png",
+  "composioSlug": "prisma",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-databases", "text": "Which databases are in my Prisma workspace?" },

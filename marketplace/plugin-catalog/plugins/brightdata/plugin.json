@@ -6,6 +6,7 @@
   "category": "research",
   "creatorName": "Bright Data",
   "iconUrl": "https://brightdata.com/wp-content/themes/brightdata/assets/images/favicon.png",
+  "composioSlug": "brightdata",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-search", "text": "Search the web for recent reviews of this product and summarize them." },

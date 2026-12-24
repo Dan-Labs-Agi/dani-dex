@@ -6,6 +6,7 @@
   "category": "productivity",
   "creatorName": "Circleback",
   "iconUrl": "https://circleback.ai/apple-touch-icon.png",
+  "composioSlug": "circleback_mcp",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-last-meeting", "text": "Summarize my last meeting with Acme and its action items." },

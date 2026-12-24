@@ -6,6 +6,7 @@
   "category": "productivity",
   "creatorName": "Workable",
   "iconUrl": "https://www.workable.com/static/apple-touch-icon.png",
+  "composioSlug": "workable",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-open-jobs", "text": "List our open jobs and how many candidates are in each stage." },

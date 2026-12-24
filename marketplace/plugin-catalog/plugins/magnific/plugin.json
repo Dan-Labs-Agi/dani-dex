@@ -6,6 +6,7 @@
   "category": "design",
   "creatorName": "Magnific",
   "iconUrl": "https://media.magnific.com/magnific-favicons/apple-touch-icon.png?w=180&v=2",
+  "composioSlug": "magnific",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-hero-image", "text": "Generate a hero image of a calm workspace at sunrise." },

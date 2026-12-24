@@ -6,6 +6,7 @@
   "category": "research",
   "creatorName": "Apify",
   "iconUrl": "https://apify.com/apple-icon.png?apple-icon.1qabm0kj8blk6.png?dpl=a834cddc87",
+  "composioSlug": "apify",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-find-actor", "text": "Find an Actor that extracts reviews from Google Maps." },

@@ -6,6 +6,7 @@
   "category": "productivity",
   "creatorName": "HubSpot",
   "iconUrl": "https://www.hubspot.com/hubfs/HubSpot_Logos/HubSpot-Inversed-Favicon.png",
+  "composioSlug": "hubspot",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-deals", "text": "Summarize my open deals by stage and amount." },

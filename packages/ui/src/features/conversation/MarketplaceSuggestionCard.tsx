@@ -1,7 +1,7 @@
 import { Button, Check, Lock, Spinner } from "@dani-dex/ui";
-import type { JSX } from "@solidjs/web";
 import { createSignal, createStore, createUniqueId, onCleanup, onSettled, Show } from "solid-js";
 import { useText } from "../../text";
+import { type AppLogoSource, ComposioLogoTile } from "../connectors/ComposioLogo";
 import { PluginIcon } from "../marketplace/PluginIcon";
 import { UiBlockCard } from "./ui-blocks/UiBlockCard";
 
@@ -18,8 +18,8 @@ export interface MarketplaceSuggestionCardProps {
   fullDescription?: boolean;
   skillAction?: MarketplaceSuggestionSkillAction;
   saving?: boolean;
-  iconUrl: string | null;
-  mark?: JSX.Element | undefined;
+  iconUrl?: string | null | undefined;
+  logo?: AppLogoSource | undefined;
   state: MarketplaceSuggestionState;
   unavailableText?: string;
   dismissed?: boolean;
@@ -79,16 +79,10 @@ export function MarketplaceSuggestionCard(props: MarketplaceSuggestionCardProps)
         subtitle={subtitle()}
         icon={
           <Show
-            when={props.mark}
-            fallback={
-              <PluginIcon
-                iconUrl={props.iconUrl}
-                fallback={props.kind === "skill" ? "skill" : "plugin"}
-                class="ui-block-icon marketplace-suggestion-icon"
-              />
-            }
+            when={props.kind === "app"}
+            fallback={<PluginIcon iconUrl={props.iconUrl ?? null} class="ui-block-icon marketplace-suggestion-icon" />}
           >
-            {(mark) => <span class="ui-block-icon skills-marketplace-icon marketplace-suggestion-icon">{mark()}</span>}
+            <ComposioLogoTile app={props.logo} class="ui-block-icon" />
           </Show>
         }
         actions={

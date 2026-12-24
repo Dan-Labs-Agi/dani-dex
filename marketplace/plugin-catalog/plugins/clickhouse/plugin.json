@@ -6,6 +6,7 @@
   "category": "data-analytics",
   "creatorName": "ClickHouse",
   "iconUrl": "https://clickhouse.com/favicon.ico",
+  "composioSlug": "clickhouse",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-tables", "text": "Which tables are in the analytics database of my production service?" },

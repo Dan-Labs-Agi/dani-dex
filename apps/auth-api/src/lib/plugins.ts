@@ -8,6 +8,7 @@ import { DANI_DEX_SITE_URL, type PageSocialImage } from "./site-metadata";
 export interface SitePlugin extends PluginCatalogDetail {
   featured: boolean;
   shareUrl: string;
+  skills: unknown[];
 }
 
 export interface SitePluginSkill {
@@ -27,7 +28,9 @@ export const PLUGIN_PAGE_SOCIAL_IMAGE: PageSocialImage = {
 
 export const SITE_PLUGINS: readonly SitePlugin[] = PLUGIN_CATALOG_INDEX.plugins.flatMap((entry) => {
   const detail = PLUGIN_CATALOG_DETAILS[entry.slug];
-  return detail ? [{ ...detail, featured: entry.featured, shareUrl: createPluginShareUrl(entry.slug) }] : [];
+  return detail
+    ? [{ ...detail, featured: entry.featured, shareUrl: createPluginShareUrl(entry.slug), skills: [] }]
+    : [];
 });
 
 export const PLUGINS_UPDATED_AT = PLUGIN_CATALOG_INDEX.updatedAt;

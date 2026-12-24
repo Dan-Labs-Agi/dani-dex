@@ -6,6 +6,7 @@
   "category": "data-analytics",
   "creatorName": "Interactive Brokers",
   "iconUrl": "https://www.interactivebrokers.com/images/web/favicons/home-screen-icon-192x192.png",
+  "composioSlug": null,
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-positions", "text": "Summarize my current positions and their unrealized profit and loss." },
@@ -28,6 +29,5 @@
   ],
   "websiteUrl": "https://www.interactivebrokers.com",
   "privacyPolicyUrl": "https://www.interactivebrokers.com/en/accounts/legalDocuments/privacy.php",
-  "termsUrl": "https://www.interactivebrokers.com/en/accounts/forms-and-disclosures-client-agreements.php",
-  "skills": []
+  "termsUrl": "https://www.interactivebrokers.com/en/accounts/forms-and-disclosures-client-agreements.php"
 }

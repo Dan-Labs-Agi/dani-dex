@@ -43,6 +43,25 @@ export const Apps: Story = {};
 
 export const Narrow: Story = { parameters: { viewport: { defaultViewport: "marketplaceNarrow" } } };
 
+export const AppsWithOwnIcon: Story = {
+  args: {
+    catalog: [
+      "ifttt",
+      "zapier",
+      "obsidian",
+      "public",
+      "svelte",
+      "blotato",
+      "floot",
+      "guru",
+      "sunsama",
+      "stripe",
+      "hubspot",
+      "canva",
+    ],
+  },
+};
+
 export const Agents = at(tab("agents"));
 
 export const PluginApp = at((nav) => {

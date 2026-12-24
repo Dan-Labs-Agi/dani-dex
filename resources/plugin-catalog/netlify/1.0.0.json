@@ -6,6 +6,7 @@
   "category": "coding",
   "creatorName": "Netlify",
   "iconUrl": "https://www.netlify.com/favicon/apple-touch-icon.png",
+  "composioSlug": "netlify_mcp",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-latest-deploy", "text": "What is the status of the latest deploy of each of my Netlify projects?" },
@@ -28,6 +29,5 @@
   ],
   "websiteUrl": "https://www.netlify.com",
   "privacyPolicyUrl": "https://www.netlify.com/privacy/",
-  "termsUrl": "https://www.netlify.com/pdf/self-serve-subscription-agreement.pdf",
-  "skills": []
+  "termsUrl": "https://www.netlify.com/pdf/self-serve-subscription-agreement.pdf"
 }

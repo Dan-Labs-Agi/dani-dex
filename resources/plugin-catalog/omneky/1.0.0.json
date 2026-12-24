@@ -6,6 +6,7 @@
   "category": "design",
   "creatorName": "Omneky",
   "iconUrl": "https://www.omneky.com/apple-icon.png",
+  "composioSlug": null,
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-brand", "text": "Summarize the brand guidelines saved in my Omneky account." },
@@ -28,6 +29,5 @@
   ],
   "websiteUrl": "https://www.omneky.com",
   "privacyPolicyUrl": "https://www.omneky.com/privacy-policy",
-  "termsUrl": "https://www.omneky.com/terms",
-  "skills": []
+  "termsUrl": "https://www.omneky.com/terms"
 }

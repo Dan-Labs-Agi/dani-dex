@@ -6,6 +6,7 @@
   "category": "data-analytics",
   "creatorName": "moomoo",
   "iconUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/97/e3/1b/97e31b3b-f16c-238b-0c73-f70da6f0a3da/AppIcon-MooMoo-0-0-1x_U007epad-0-1-sRGB-85-220.png/512x512bb.jpg",
+  "composioSlug": null,
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-quote", "text": "What is the latest quote for AAPL and how did it move today?" },
@@ -28,6 +29,5 @@
   ],
   "websiteUrl": "https://www.moomoo.com",
   "privacyPolicyUrl": "https://www.moomoo.com/privacy",
-  "termsUrl": "https://www.moomoo.com/terms",
-  "skills": []
+  "termsUrl": "https://www.moomoo.com/terms"
 }

@@ -6,6 +6,7 @@
   "category": "data-analytics",
   "creatorName": "PostHog",
   "iconUrl": "https://app.posthog.com/static/icons/apple-touch-icon.png",
+  "composioSlug": "posthog",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-funnel", "text": "How does the signup funnel look for the last 14 days?" },

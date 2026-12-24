@@ -6,6 +6,7 @@
   "category": "coding",
   "creatorName": "Cloud 66",
   "iconUrl": "https://app.cloud66.com/favicon.ico",
+  "composioSlug": "cloud_66",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-applications", "text": "Which applications are in my Cloud 66 accounts?" },
@@ -28,6 +29,5 @@
   ],
   "websiteUrl": "https://www.cloud66.com",
   "privacyPolicyUrl": "https://www.cloud66.com/privacy",
-  "termsUrl": "https://www.cloud66.com/terms",
-  "skills": []
+  "termsUrl": "https://www.cloud66.com/terms"
 }

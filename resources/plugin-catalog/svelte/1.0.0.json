@@ -6,6 +6,7 @@
   "category": "coding",
   "creatorName": "Svelte",
   "iconUrl": "https://svelte.dev/favicon.png",
+  "composioSlug": null,
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-runes", "text": "How do I migrate this component from stores to runes?" },
@@ -23,6 +24,5 @@
   ],
   "websiteUrl": "https://svelte.dev",
   "privacyPolicyUrl": null,
-  "termsUrl": null,
-  "skills": []
+  "termsUrl": null
 }
