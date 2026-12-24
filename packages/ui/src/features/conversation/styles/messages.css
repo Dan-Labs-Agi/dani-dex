@@ -1102,10 +1102,6 @@
   color: var(--dani-accent);
 }
 
-.chat-action-group-list .chat-action-work-icon {
-  display: none;
-}
-
 .chat-action-marker-no-answer .chat-action-marker-label {
   min-width: 0;
   flex: 0 1 auto;
