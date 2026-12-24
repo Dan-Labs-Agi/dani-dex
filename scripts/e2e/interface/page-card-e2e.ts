@@ -51,16 +51,15 @@ const pages = [
   },
 ] as const;
 
+async function clickVeil(): Promise<void> {
+  const box = await veil.boundingBox();
+  assert.ok(box);
+  await veil.click({ position: { x: box.width / 2, y: box.height - 3 } });
+}
+
 const closers: readonly { name: string; close: () => Promise<void> }[] = [
   { name: "Escape", close: () => page.keyboard.press("Escape") },
-  {
-    name: "a click outside",
-    close: async () => {
-      const box = await veil.boundingBox();
-      assert.ok(box);
-      await veil.click({ position: { x: box.width / 2, y: box.height - 3 } });
-    },
-  },
+  { name: "a click outside", close: clickVeil },
   {
     name: "the close button",
     close: () =>
@@ -117,7 +116,7 @@ try {
     }
   }
 
-  const [settings, usage] = pages;
+  const [settings, usage, marketplace] = pages;
   await rail.getByRole("button", { name: settings.button }).first().click();
   const search = page.getByRole("searchbox", { name: t("app.settingsPage.search") });
   await search.fill("theme");
@@ -141,6 +140,17 @@ try {
   await card.waitFor({ state: "detached" });
   results.push("Escape closes an open list first and closes usage after that.");
 
+  await rail.getByRole("button", { name: usage.button }).first().click();
+  await period.click();
+  await list.waitFor();
+  await clickVeil();
+  await list.waitFor({ state: "detached" });
+  assert.equal(await card.isVisible(), true, "A click outside closes the list and the card together.");
+  await holdsFocus(card);
+  await clickVeil();
+  await card.waitFor({ state: "detached" });
+  results.push("A click outside closes an open list first and closes usage after that.");
+
   await rail.getByRole("button", { name: settings.button }).first().click();
   await settings.heading.waitFor();
   await rail.getByRole("button", { name: usage.button }).first().click();
@@ -150,6 +160,25 @@ try {
   await card.waitFor({ state: "detached" });
   assert.equal((await field.innerText()).trim(), DRAFT);
   results.push("The rail changes the page in the card, and a click on a chat closes the card.");
+
+  await page.setViewportSize({ width: 960, height: 640 });
+  await rail.getByRole("button", { name: marketplace.button }).first().click();
+  await marketplace.heading.waitFor();
+  const title = card.getByRole("heading", { level: 2, name: t("marketplace.title"), exact: true });
+  const kinds = card.getByRole("navigation", { name: t("marketplace.kinds"), exact: true });
+  const [cardBox, titleBox, kindsBox] = [
+    await card.boundingBox(),
+    await title.boundingBox(),
+    await kinds.boundingBox(),
+  ];
+  assert.ok(cardBox && titleBox && kindsBox);
+  assert.ok(cardBox.width <= 720, "The card is not narrow at the smallest window.");
+  assert.ok(titleBox.width > 40 && titleBox.height > 10, "The narrow card hides the marketplace title.");
+  assert.ok(titleBox.y >= cardBox.y && titleBox.y + titleBox.height <= kindsBox.y, "The title is not in the top row.");
+  await page.screenshot({ path: resolve(OUT, "marketplace-narrow.png") });
+  await page.keyboard.press("Escape");
+  await card.waitFor({ state: "detached" });
+  results.push("The smallest window shows the marketplace title above the kinds.");
   passed = true;
 } finally {
   await composer?.fill("").catch((error) => logger.warn("the message box was not cleared", error));
