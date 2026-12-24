@@ -4,6 +4,7 @@ import type { AvatarColor, CentralAuthUser } from "@dani-dex/contracts/ipc";
 import type { AppTextKey } from "@dani-dex/i18n";
 import {
   Button,
+  ChartArea,
   CreditCard,
   Gift,
   Item,
@@ -38,7 +39,8 @@ import { SoundChoiceSelect } from "@dani-dex/ui/features/settings/SoundChoiceSel
 import { createSettingsProfileStore } from "@dani-dex/ui/features/settings/stores/profile-store";
 import { TalkKeyRecorder } from "@dani-dex/ui/features/settings/TalkKeyRecorder";
 import { useText } from "@dani-dex/ui/text";
-import { createEffect, createSignal, onCleanup, Show } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { createEffect, createSignal, Loading, onCleanup, Show } from "solid-js";
 import { readActionSoundChoice, setActionSoundChoice } from "../../action-sounds";
 import { setShowAgentSteps, useShowAgentSteps } from "../../agent-steps-preference";
 import { setChatBubbleStyle, useChatBubbleStyle } from "../../chat-bubble-style-preference";
@@ -58,14 +60,19 @@ import { setWebChatBackground, useWebChatBackground } from "./web-chat-backgroun
 import { setWebLiveVoice, useWebLiveVoice } from "./web-live-voice";
 import type { WebNotificationSettings } from "./web-notification-settings";
 
-const TABS = ["profile", "preferences", "keyboard", "referral"] as const;
-type WebAccountSettingsTab = (typeof TABS)[number];
+const TABS = ["profile", "usage", "preferences", "keyboard", "referral"] as const;
+export type WebAccountSettingsTab = (typeof TABS)[number];
 
 const TAB_ITEMS = {
   profile: {
     titleKey: "settings.tab.profile.title",
     descriptionKey: "settings.tab.profile.description",
     icon: UserRound,
+  },
+  usage: {
+    titleKey: "usage.panel.title",
+    descriptionKey: "settings.tab.usage.description",
+    icon: ChartArea,
   },
   preferences: {
     titleKey: "webClient.settings.preferences.title",
@@ -104,6 +111,10 @@ interface WebAccountSettingsProps {
   notifications: WebNotificationSettings;
   notificationFocusRequest?: { serverId: string; nonce: number } | null | undefined;
   keyboardFocusRequest?: number | null | undefined;
+  tab: WebAccountSettingsTab;
+  onTabChange: (tab: WebAccountSettingsTab) => void;
+  usageAvailable: boolean;
+  usage: JSX.Element;
 }
 
 export default function WebAccountSettings(props: WebAccountSettingsProps) {
@@ -113,7 +124,8 @@ export default function WebAccountSettings(props: WebAccountSettingsProps) {
     void props.calls
       .setChatColor(color)
       .catch((error: unknown) => toast.error(errorMessage(error, t("settings.preferences.saveFailed")), { error }));
-  const [activeTab, setActiveTab] = createSignal<WebAccountSettingsTab>("profile");
+  const activeTab = () => props.tab;
+  const setActiveTab = (tab: WebAccountSettingsTab) => props.onTabChange(tab);
   const [taskSound, setTaskSoundChoice] = createSignal(readTaskSound());
   const sendShortcutMode = useSendShortcutMode();
   const layout = useLayout();
@@ -191,14 +203,16 @@ export default function WebAccountSettings(props: WebAccountSettingsProps) {
                 const item = TAB_ITEMS[tab];
                 const NavIcon = item.icon;
                 return (
-                  <Tabs.Trigger
-                    class="settings-modal-nav-item"
-                    value={tab}
-                    aria-current={activeTab() === tab ? "page" : undefined}
-                  >
-                    <NavIcon aria-hidden="true" />
-                    <span>{t(item.titleKey)}</span>
-                  </Tabs.Trigger>
+                  <Show when={tab !== "usage" || props.usageAvailable}>
+                    <Tabs.Trigger
+                      class="settings-modal-nav-item"
+                      value={tab}
+                      aria-current={activeTab() === tab ? "page" : undefined}
+                    >
+                      <NavIcon aria-hidden="true" />
+                      <span>{t(item.titleKey)}</span>
+                    </Tabs.Trigger>
+                  </Show>
                 );
               })}
             </Tabs.List>
@@ -227,6 +241,10 @@ export default function WebAccountSettings(props: WebAccountSettingsProps) {
             canRevokeSession
             onSignOut={props.onSignOut}
           />
+        </Tabs.Content>
+
+        <Tabs.Content value="usage" class="settings-modal-tab-panel" data-tab="usage">
+          <Loading>{props.usage}</Loading>
         </Tabs.Content>
 
         <Tabs.Content value="keyboard" class="settings-modal-tab-panel" data-tab="keyboard">

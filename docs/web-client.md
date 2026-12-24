@@ -364,8 +364,9 @@ older hosts keep a read-only default layout. Late responses from a previous host
 layout revisions after a newer event, cannot replace the current layout. Pins and collapsed
 sections use the desktop's `createSidebarPreferences`, scoped to the account and host.
 
-The page rail shows the usage rings and the Usage page in the web client. Usage comes from the existing host Team API, with the same contract validation, refresh
-controls, and visual components as desktop. Switching hosts clears usage and rejects stale UI
+The page rail shows the usage rings in the web client. Usage is an entry of the account settings,
+and the page rail opens the settings at this entry. Usage comes from the existing host Team API,
+with the same contract validation, refresh controls, and visual components as desktop. Switching hosts clears usage and rejects stale UI
 updates. The web preview uses the desktop mock for usage and sidebar layout too.
 
 Local checks covered provider usage display/refresh, drag-to-pin/unpin, creating a section and
