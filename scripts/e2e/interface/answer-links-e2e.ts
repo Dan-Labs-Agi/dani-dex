@@ -28,7 +28,9 @@ const WAIT_MS = 60_000;
 const MAP = "https://one.example/map?day=1";
 const NOTES = "https://two.example/notes";
 const QUESTION = `Compare ${MAP} and ${NOTES} for me.`;
-const ONE_LINK = `Only [the first page](${MAP}) has all steps.`;
+const FILE = "steps.txt";
+const COMMANDS = [`echo all > ${FILE}`, `cat ${FILE}`];
+const ONE_LINK = `Only [the first page](${MAP}) has all steps. Run ${COMMANDS.map((line) => `\`${line}\``).join(" and ")} to keep them in \`${FILE}\`.`;
 const UPDATE = `I read [both pages](${MAP}) now, also ${NOTES} here.`;
 const ANSWER = `Start with [the harbour map](${MAP}). The notes are at ${NOTES}, and [the same page](${MAP}) shows the way back.
 
@@ -153,6 +155,11 @@ async function checkAnswer(page: Page): Promise<Locator> {
   await ask(page, "Which page has all steps?", [{ say: ONE_LINK, startPhase: "final_answer", phase: "final_answer" }]);
   const oneLink = await messageWith(page, ONE_LINK);
   await until("the end of the first answer", async () => ((await working(page)) ? null : true));
+  assert.deepEqual(await oneLink.locator("code").allTextContents(), COMMANDS, "A command line is a link.");
+  await oneLink
+    .getByRole("button", { name: english("chat.file.openWorkspace", { name: FILE }), exact: true })
+    .waitFor({ timeout: WAIT_MS });
+  pass("A file name that stands alone is a file link. A command line with a file name is not.");
 
   await ask(page, QUESTION, [
     { say: UPDATE, startPhase: "final_answer", phase: "commentary" },

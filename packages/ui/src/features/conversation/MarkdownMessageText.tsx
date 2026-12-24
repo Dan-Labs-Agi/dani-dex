@@ -1,4 +1,4 @@
-import { fileReferenceName, isFileReference } from "@dani-dex/brand/file-reference";
+import { fileReferenceName, isCommandLine, isFileReference } from "@dani-dex/brand/file-reference";
 import { attachmentReferenceAt } from "@dani-dex/contracts/attachment-references";
 import {
   blockChatMath,
@@ -1209,7 +1209,7 @@ function mentionedFileTarget(
   directory: FileDirectoryContext | null,
 ): (FileDirectoryContext & { asWritten?: string }) | null {
   const path = value.trim();
-  if (!isFileReference(path) && !absoluteFilePath(path)) return null;
+  if (isCommandLine(path) || (!isFileReference(path) && !absoluteFilePath(path))) return null;
   const shared = sharedFileTarget(path);
   if (shared) return { path: shared, kind: "shared" };
   if (ABSOLUTE_PATH.test(path)) {

@@ -86,3 +86,10 @@ export function isFileReference(value: string): boolean {
     name,
   );
 }
+
+const COMMAND_LINE =
+  /[<>|]|\s&&?\s|;\s|\s--?\p{L}|^(?:\S*[/\\]s?bin[/\\]\S+|\.{1,2}[/\\]\S+|[a-z][\w.]*|(?:Get|Set|Add|New|Copy|Move|Remove)-[A-Z]\w+)\s/u;
+
+export function isCommandLine(value: string): boolean {
+  return COMMAND_LINE.test(value);
+}
