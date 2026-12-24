@@ -1468,6 +1468,12 @@ Network traffic can also occur when:
   page in a web view, so the server gets the network address of the phone. On iPhone and iPad the
   web view keeps cookies and storage in memory only; on Android it has no page storage and no
   cookies for the files that the page loads. The page cannot call the app or read its files;
+- the Marketplace, a card that asks to connect apps, or the **Connect apps** button at the start of a chat
+  in the desktop app shows apps of Composio. dani-dex reads the public app list from
+  `docs.composio.dev`, at most once an hour, and loads the logos of the shown apps from
+  `logos.composio.dev`. The address of a logo holds the name of the app, so that server can see which
+  apps are shown: at the start of a chat, up to three of the connected apps, or the first three
+  apps of the list when no app is connected. The requests carry no account and no conversation text;
 - a user opens an explicitly labeled external support or setup link;
 - a Slack workspace is connected. See [Slack connections](#slack-connections);
 - a Discord server is connected. See [Discord connections](#discord-connections);
