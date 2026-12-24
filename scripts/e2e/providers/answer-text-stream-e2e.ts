@@ -38,6 +38,9 @@ const { naturalThreadRows }: { naturalThreadRows: (messages: Row[], provider: "c
   await rendererModule("features/conversation/narration-rows.ts");
 const { createTurnStreamHold }: { createTurnStreamHold: (activeTurnId: () => string | null) => Hold } =
   await rendererModule("features/conversation/turn-stream-hold.ts");
+const uiModule = (path: string) => import(resolve(import.meta.dirname, "../../../packages/ui/src", path));
+const { messageContentBlocks }: { messageContentBlocks: (body: string, streaming: boolean) => ContentBlock[] } =
+  await uiModule("features/conversation/DataTable.tsx");
 const { createScrollStore }: { createScrollStore: (deps: MainChat) => { shownMessages: () => Row[] } } =
   await rendererModule("features/conversation/stores/scroll-store.ts");
 
@@ -54,6 +57,14 @@ interface Row {
   exchange?: { direction: "incoming"; replyToMessageId: string | null };
 }
 
+interface ContentBlock {
+  type: string;
+  text?: string;
+  code?: string;
+  language?: string;
+  headers?: string[];
+  rows?: string[][];
+}
 interface MainChat {
   props: {
     messages: Row[];
@@ -153,12 +164,25 @@ const openHtml = (text: string) =>
     .replace(/(?:\s*<\/[^>]+>\s*)+$/u, "")
     .trimEnd();
 
+const bubbleHtml = (text: string) => {
+  const blocks = messageContentBlocks(text, true);
+  return blocks
+    .map((block, index) => {
+      if (block.type === "code") return `<pre>${block.language}:${block.code}`;
+      if (block.type !== "text") return [block.headers, ...(block.rows ?? [])].map((row) => `<tr>${row}`).join("");
+      const body = block.text ?? "";
+      return openHtml(index === blocks.length - 1 ? closeOpenMarks(body).text : body);
+    })
+    .join("\n");
+};
+
 function checkEveryCut(): void {
   const started = performance.now();
   clearTextLength(`${"#".repeat(28)} Build `);
   assert.ok(performance.now() - started < 500, "A line of many signs does not stop the window.");
   let shown = 0;
   let html = "";
+  let bubble = "";
   for (let end = 1; end <= ANSWER.length; end += 1) {
     const written = ANSWER.slice(0, end);
     if (/\n *(?:`{3}|~{3})$/u.test(written))
@@ -176,6 +200,12 @@ function checkEveryCut(): void {
       next.startsWith(html),
       `Cut ${end} changes text that stands: ${JSON.stringify([html.slice(-80), next.slice(-80)])}`,
     );
+    const nextBubble = bubbleHtml(ANSWER.slice(0, clear));
+    assert.ok(
+      nextBubble.startsWith(bubble),
+      `Cut ${end} changes a part that stands in the bubble: ${JSON.stringify([bubble.slice(-80), nextBubble.slice(-80)])}`,
+    );
+    bubble = nextBubble;
     const prose = next.replace(/<pre>[\s\S]*/u, "").replace(/<[^>]*>/gu, "");
     assert.doesNotMatch(prose, /\*\*|~~|\]\(|\| /u, `Cut ${end} shows a raw mark.`);
     html = next;
