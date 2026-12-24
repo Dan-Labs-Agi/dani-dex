@@ -269,7 +269,7 @@ export function createActivityStore(deps: ActivityStoreDeps) {
     const parts: unknown[] = [
       turnId,
       deps.props.activityDetail,
-      deps.props.turnStepLines?.[turnId]?.at(-1)?.id,
+      deps.props.turnStepLines?.[turnId]?.lines.at(-1)?.id,
       compactionRunning(),
     ];
     for (let index = deps.props.messages.length - 1; index >= 0; index -= 1) {

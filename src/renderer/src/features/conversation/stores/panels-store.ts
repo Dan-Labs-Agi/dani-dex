@@ -753,7 +753,7 @@ export function createPanelsStore(deps: PanelsStoreDeps) {
     if (!filePreviewOpen()) return undefined;
     const turnId = deps.props.activeTurnId;
     if (!turnId) return null;
-    return [turnId, deps.props.activityDetail, deps.props.turnStepLines?.[turnId]?.at(-1)?.id].join("\u0000");
+    return [turnId, deps.props.activityDetail, deps.props.turnStepLines?.[turnId]?.lines.at(-1)?.id].join("\u0000");
   });
   let refreshTimer: ReturnType<typeof setTimeout> | undefined;
   createEffect(turnStep, (step, previous) => {

@@ -25,7 +25,7 @@ import {
 import { useAgents } from "./features/agents/agents-context";
 import { agentConversationKey, promptRequestKey } from "./features/conversation/conversation-keys";
 import type { PromptAnswerOptions } from "./features/conversation/conversation-types";
-import type { TurnStepLines } from "./features/conversation/turn-step-lines";
+import type { TurnProgress, TurnStepLines } from "./features/conversation/turn-step-lines";
 import { useDynamicIsland } from "./features/dynamic-island/dynamic-island-context";
 import { useServers } from "./features/servers/servers-context";
 import { cancelQueueEdit, type QueueEdit, queueWithEdit, reorderQueueEdit, steerQueueEdit } from "./queue-optimistic";
@@ -51,9 +51,9 @@ const Turns = createSimpleContext({
     const scopeServerId = untrack(activeServerId);
     const seed = dynamicIslandCoordinator.serverState(scopeServerId);
     const [activeTurns, setActiveTurns] = createSignal<Record<string, string | null>>(seed?.activeTurns ?? {});
-    const [turnProgressStore, setTurnProgress] = createStore<
-      Record<string, { turnId: string; detail: string; running?: boolean; activity?: string } | undefined>
-    >({ ...seed?.turnProgress });
+    const [turnProgressStore, setTurnProgress] = createStore<Record<string, TurnProgress | undefined>>({
+      ...seed?.turnProgress,
+    });
     const turnProgress = () => turnProgressStore;
     const [turnStepLines, setTurnStepLines] = createSignal<TurnStepLines>({});
     const [failedTurns, setFailedTurns] = createSignal<Record<string, string | undefined>>(seed?.failedTurns ?? {});
