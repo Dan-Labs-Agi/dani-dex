@@ -27,6 +27,7 @@ export function createWebRunningNow(input: {
   workspace: Pick<WebWorkspace, "state" | "stepLines" | "answer" | "approve">;
   threads: () => ReturnType<typeof createWebAgentThreads> | undefined;
   channels: () => readonly ChannelSummary[];
+  pausedAgentIds: () => ReadonlySet<string>;
   autopilotRequests: () => readonly WorkRequest[];
   activeTurns: () => Readonly<Record<string, string | null>>;
   activities: () => Readonly<Record<string, ActivityIconKind>>;
@@ -36,12 +37,13 @@ export function createWebRunningNow(input: {
 }): () => SidebarRunningNow | undefined {
   const { state, stepLines } = input.workspace;
   const tasksOf = (agentId: string) => input.threads()?.tasks.snapshot(agentId)?.tasks ?? [];
+  const agents = createMemo(() => state.agents.filter((agent) => !input.pausedAgentIds().has(agent.id)));
   const work = createMemo(
     () =>
       runningWork({
-        agents: state.agents,
+        agents: agents(),
         channels: input.channels(),
-        tasks: state.agents.flatMap((agent) => tasksOf(agent.id)),
+        tasks: agents().flatMap((agent) => tasksOf(agent.id)),
         prompts: state.prompts,
         takeovers: state.takeovers,
         approvals: state.approvals,

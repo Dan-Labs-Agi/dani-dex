@@ -2742,6 +2742,7 @@ function WebWorkspaceFrame(props: WebWorkspaceProps) {
     workspace,
     threads: agentThreads,
     channels: () => (channelsListed() ? channels.state.channels : []),
+    pausedAgentIds,
     autopilotRequests,
     activeTurns: () => sidebarActivity().activeTurns,
     activities: workKinds,

@@ -32,7 +32,7 @@ export function createRunningNow(input: {
   autopilotRequests: () => readonly WorkRequest[];
   activities: () => Readonly<Record<string, ActivityIconKind>>;
 }): () => SidebarRunningNow {
-  const { agentList } = useAgents();
+  const { agentList, userPausedAgentIds } = useAgents();
   const { activeServer } = useServers();
   const { conversations } = useConversation();
   const { selectAgent } = useNavigation();
@@ -50,6 +50,7 @@ export function createRunningNow(input: {
   const windowPage = useWindowPage();
   const workflowRequests = createWorkflowRequests(activeServer);
 
+  const workingAgents = createMemo(() => agentList().filter((agent) => !userPausedAgentIds().has(agent.id)));
   const [listsDue, setListsDue] = createSignal(false);
   onSettled(() => {
     const timer = window.setTimeout(() => setListsDue(true), LOAD_LISTS_MS);
@@ -57,7 +58,7 @@ export function createRunningNow(input: {
   });
   createEffect(
     () => ({
-      agentIds: listsDue() && agentTasks.available() ? agentList().map((agent) => agent.id) : [],
+      agentIds: listsDue() && agentTasks.available() ? workingAgents().map((agent) => agent.id) : [],
       generation: agentTasks.listGeneration(),
     }),
     ({ agentIds }) => {
@@ -69,9 +70,9 @@ export function createRunningNow(input: {
     () => {
       const { prompts, takeovers, approvals } = input.waits();
       return runningWork({
-        agents: agentList(),
+        agents: workingAgents(),
         channels: input.channels(),
-        tasks: agentList().flatMap((agent) => agentTasks.snapshot(agent.id)?.tasks ?? []),
+        tasks: workingAgents().flatMap((agent) => agentTasks.snapshot(agent.id)?.tasks ?? []),
         prompts,
         takeovers,
         approvals,
