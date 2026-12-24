@@ -17,6 +17,12 @@
   min-width: 0;
   margin: 0;
   overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+
+.approval-result > .ui-button {
+  font-size: var(--dani-text-md);
+  text-rendering: inherit;
 }
 
 .approval-result strong {
@@ -28,5 +34,6 @@
   width: var(--dani-icon-md);
   height: var(--dani-icon-md);
   flex: none;
+  margin-inline: calc((var(--dani-icon-lg) - var(--dani-icon-md)) / 2);
   color: var(--dani-text-primary);
 }

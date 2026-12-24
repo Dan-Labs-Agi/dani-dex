@@ -346,6 +346,7 @@ export function MessageLink(props: {
   const wordsWithChip = () => (
     <>
       <MessageLinkLookContext value={() => "words"}>{props.children}</MessageLinkLookContext>
+      <span class="message-link-gap" aria-hidden="true" />
       <span class="message-citation-mark message-link-chip" data-host={linkHost(props.url)}>
         {icon()}
       </span>

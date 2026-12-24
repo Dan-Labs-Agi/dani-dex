@@ -87,6 +87,7 @@
 
 .work-line-main .work-line-toggle {
   position: static;
+  width: var(--dani-icon-xs);
   flex: 0 0 auto;
 }
 
@@ -122,6 +123,11 @@
   flex: 0 0 auto;
   color: var(--dani-text-muted);
   font-size: var(--dani-text-sm);
+}
+
+.work-line .agent-steps-panel > .agent-steps-viewport {
+  margin-inline-start: calc(var(--dani-icon-lg) / 2);
+  padding-inline-start: calc(var(--dani-icon-lg) / 2 + var(--dani-space-2) - 1px);
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -334,9 +334,9 @@
 }
 
 .provider-model-chevron {
-  width: 13px;
-  height: 13px;
-  flex: 0 0 13px;
+  width: var(--dani-icon-sm);
+  height: var(--dani-icon-sm);
+  flex: 0 0 var(--dani-icon-sm);
   fill: none;
   stroke: var(--dani-text-muted);
   stroke-linecap: round;

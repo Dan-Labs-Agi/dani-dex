@@ -157,7 +157,7 @@ export function ApprovalCard(props: {
               status="pending"
               who={who()}
               title={t(approvalTitle(props.approval))}
-              subtitle={props.approval.reason ? sourceText(props.approval.reason) : undefined}
+              subtitle={props.approval.reason ? <bdi>{sourceText(props.approval.reason)}</bdi> : undefined}
               busy={submitting()}
               waiting
               footerStart={
@@ -209,7 +209,7 @@ export function ApprovalCard(props: {
             >
               <Show when={props.approval.command}>
                 {(command) => (
-                  <div class="approval-command-block">
+                  <div class="approval-command-block" dir="ltr">
                     <Show when={props.approval.cwd}>
                       <div class="approval-cwd">{props.approval.cwd}</div>
                     </Show>
@@ -220,7 +220,11 @@ export function ApprovalCard(props: {
               <Show when={props.approval.kind === "file-change"}>
                 <div class="approval-detail-row">
                   <span class="approval-detail-label">{t("prompt.approval.files")}</span>
-                  <strong>{props.approval.grantRoot ?? t("prompt.approval.agentWorkspace")}</strong>
+                  <strong>
+                    <Show when={props.approval.grantRoot} fallback={t("prompt.approval.agentWorkspace")}>
+                      {(root) => <bdi dir="ltr">{root()}</bdi>}
+                    </Show>
+                  </strong>
                 </div>
               </Show>
               <Show when={props.approval.kind === "permissions"}>
@@ -570,20 +574,27 @@ function approvalTitle(approval: AgentApproval | undefined) {
   return "prompt.approval.title.permissions";
 }
 
+const PATH_MARKER = "\u0000";
+
 function PermissionDetails(props: { permissions: AgentApproval["permissions"] }) {
   const { t } = useText();
-  const details = createMemo(() => {
-    const permissions = props.permissions;
-    if (!permissions) return [];
-    return [
-      ...(permissions.network ? [t("prompt.approval.network")] : []),
-      ...permissions.fileSystem.read.map((path) => t("prompt.approval.read", { path })),
-      ...permissions.fileSystem.write.map((path) => t("prompt.approval.write", { path })),
-    ];
-  });
+  const withPath = (key: "prompt.approval.read" | "prompt.approval.write", path: string) => {
+    const [before = "", after = ""] = t(key, { path: PATH_MARKER }).split(PATH_MARKER);
+    return (
+      <span>
+        {before}
+        <bdi dir="ltr">{path}</bdi>
+        {after}
+      </span>
+    );
+  };
   return (
     <section class="approval-permissions" aria-label={t("prompt.approval.permissions")}>
-      <For each={details()}>{(detail) => <span>{detail}</span>}</For>
+      <Show when={props.permissions?.network}>
+        <span>{t("prompt.approval.network")}</span>
+      </Show>
+      <For each={props.permissions?.fileSystem.read}>{(path) => withPath("prompt.approval.read", path)}</For>
+      <For each={props.permissions?.fileSystem.write}>{(path) => withPath("prompt.approval.write", path)}</For>
     </section>
   );
 }

@@ -205,6 +205,10 @@
   flex: none;
 }
 
+.approval-agent-avatar:is([data-avatar="character"], .agent-avatar-king) {
+  margin-inline: calc(-1 * var(--dani-space-1));
+}
+
 .approval-agent > strong {
   min-width: 0;
   overflow: hidden;
@@ -246,6 +250,7 @@
   border: 1px solid var(--dani-border);
   border-radius: var(--dani-radius-lg);
   background: var(--dani-bg-surface-raised);
+  line-height: var(--dani-leading-md);
 }
 
 .approval-command-block code {
@@ -255,7 +260,6 @@
   color: var(--dani-text-secondary);
   font-family: var(--dani-font-mono);
   font-size: var(--dani-text-sm);
-  line-height: var(--dani-leading-md);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
