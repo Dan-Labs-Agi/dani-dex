@@ -1,7 +1,7 @@
 import { Button, Check, Lock, Spinner } from "@dani-dex/ui";
 import { createSignal, createStore, createUniqueId, onCleanup, onSettled, Show } from "solid-js";
 import { useText } from "../../text";
-import { ComposioLogoTile } from "../connectors/ComposioLogo";
+import { type AppLogoSource, ComposioLogoTile } from "../connectors/ComposioLogo";
 import { PluginIcon } from "../marketplace/PluginIcon";
 import { UiBlockCard } from "./ui-blocks/UiBlockCard";
 
@@ -19,7 +19,7 @@ export interface MarketplaceSuggestionCardProps {
   skillAction?: MarketplaceSuggestionSkillAction;
   saving?: boolean;
   iconUrl?: string | null | undefined;
-  composioSlug?: string | null | undefined;
+  logo?: AppLogoSource | undefined;
   state: MarketplaceSuggestionState;
   unavailableText?: string;
   dismissed?: boolean;
@@ -82,7 +82,7 @@ export function MarketplaceSuggestionCard(props: MarketplaceSuggestionCardProps)
             when={props.kind === "app"}
             fallback={<PluginIcon iconUrl={props.iconUrl ?? null} class="ui-block-icon marketplace-suggestion-icon" />}
           >
-            <ComposioLogoTile slug={props.composioSlug} class="ui-block-icon" />
+            <ComposioLogoTile app={props.logo} class="ui-block-icon" />
           </Show>
         }
         actions={

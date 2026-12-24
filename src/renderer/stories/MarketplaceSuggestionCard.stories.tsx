@@ -34,7 +34,7 @@ const meta = {
     kind: "app",
     name: "1Password",
     description: "Share a dedicated 1Password vault with your agent through a service account.",
-    composioSlug: "1password",
+    logo: { composioSlug: "1password" },
     state: "available",
     onConnect: fn(),
     onOpenDetails: fn(),
@@ -62,7 +62,7 @@ export const NeedsAttention: Story = {
     kind: "app",
     name: "Linear",
     description: "Issues, cycles and project status",
-    composioSlug: "linear",
+    logo: { composioSlug: "linear" },
     state: "attention",
   },
 };
@@ -121,7 +121,7 @@ export const NarrowNoIcon: Story = {
   args: {
     name: "Company password manager for the finance team",
     description: "Share one dedicated vault of the finance team with your agent through a service account.",
-    composioSlug: null,
+    logo: undefined,
   },
   render: (args) => (
     <main style={{ width: "320px", padding: "var(--dani-space-4)" }}>

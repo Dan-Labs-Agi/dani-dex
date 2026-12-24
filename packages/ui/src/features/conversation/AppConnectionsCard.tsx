@@ -64,7 +64,7 @@ export function AppConnectionsCard(props: AppConnectionsCardProps) {
         <For each={props.rows} keyed={(row) => row.slug}>
           {(row) => (
             <li class="app-connections-row" data-state={row().state}>
-              <ComposioLogoTile slug={row().slug} size="sm" />
+              <ComposioLogoTile app={{ composioSlug: row().slug }} size="sm" />
               <span class="app-connections-text">
                 <span class="app-connections-name">{row().name}</span>
                 <Show when={row().state !== "connected"}>

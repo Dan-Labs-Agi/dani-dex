@@ -4,7 +4,7 @@ import { McpSignInCard, type McpSignInCardState } from "@dani-dex/ui/features/co
 import { isPluginAppConfig } from "@dani-dex/ui/features/settings/marketplace-plugins";
 import { useText } from "@dani-dex/ui/text";
 import { createMemo, createSignal, Show } from "solid-js";
-import { composioSlugOfServer, marketplacePlugins } from "../settings/marketplace-plugin-source";
+import { appLogoOfServer, marketplacePlugins } from "../settings/marketplace-plugin-source";
 import { conversationRuntime } from "./conversation-runtime";
 import { useConversationViewScope } from "./conversation-scope";
 
@@ -84,7 +84,7 @@ export function McpSignInChatCard(props: McpSignInChatCardProps) {
     <McpSignInCard
       name={props.config.name}
       address={address()}
-      composioSlug={composioSlugOfServer(props.config)}
+      logo={appLogoOfServer(props.config)}
       state={state()}
       unavailableText={t("chat.mcpSignIn.unavailable", { name: props.config.name })}
       notNeededText={t("chat.mcpSignIn.notNeeded", { name: props.config.name })}

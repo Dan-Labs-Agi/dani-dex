@@ -89,7 +89,7 @@ import type { McpServerSignIn, McpServerTools } from "../servers/mcp-server-tool
 import { mcpSignInRecord } from "../servers/mcp-servers";
 import { desktopMarketplaceCalls, type MarketplaceCalls, type MarketplaceSignInRelay } from "./marketplace-calls";
 import { createPluginAppConfig } from "./marketplace-plugin-catalog";
-import { composioSlugOfServer } from "./marketplace-plugin-source";
+import { appLogoOfServer } from "./marketplace-plugin-source";
 import { localizedPlugin } from "./marketplace-plugin-text";
 import { agentHomeCache, marketplaceErrorMessage, skillHomeCache } from "./marketplace-shared";
 import {
@@ -929,7 +929,7 @@ export function createMarketplaceController(
   ): Promise<boolean> {
     return new Promise((resolve) => {
       setConnecting({
-        subject: { name: app.name, composioSlug: app.slug, config },
+        subject: { name: app.name, logo: { composioSlug: app.slug }, config },
         flows: [{ kind: "link", id: "link", label: "" }],
         signIn: async () => {
           const connected = (await composio.connect(app.slug)) === "connected" || (await composio.wait(app.slug));
@@ -1146,7 +1146,7 @@ export function createMarketplaceController(
       setConnecting({
         subject: {
           name: app.name,
-          composioSlug: composioSlugOfServer(config),
+          logo: appLogoOfServer(config),
           config,
           next: connectingNext,
         },

@@ -224,6 +224,16 @@ async function main(): Promise<void> {
       },
     );
 
+    await check("each app of the catalog has a Composio logo or an icon of its own, before and after a load", () => {
+      const loaded = new Map(marketplacePlugins().map((plugin) => [plugin.slug, plugin.iconUrl]));
+      const own = MARKETPLACE_PLUGINS.filter((plugin) => plugin.composioSlug === null);
+      for (const plugin of own) {
+        assert.ok(plugin.iconUrl, `${plugin.slug} has no logo`);
+        assert.equal(loaded.get(plugin.slug), plugin.iconUrl);
+      }
+      return { composio: MARKETPLACE_PLUGINS.length - own.length, own: own.length };
+    });
+
     await check("a request with the current ETag, strong or weak, gets 304", async () => {
       const response = await fetch(`${base}${PLUGIN_CATALOG_PATH}`, { headers: { "If-None-Match": etag } });
       assert.equal(response.status, 304);

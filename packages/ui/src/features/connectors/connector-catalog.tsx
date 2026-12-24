@@ -1,13 +1,13 @@
 import type { SkillCategory } from "@dani-dex/contracts/ipc";
 import type { AppTextKey } from "@dani-dex/i18n";
-import { ComposioLogo } from "./ComposioLogo";
+import { PROTON_PASS_MARK } from "../settings/brand-marks";
+import { type AppLogoSource, ComposioLogo } from "./ComposioLogo";
 import type { ConnectorId } from "./connectors";
 
-export interface ConnectorListing {
+export interface ConnectorListing extends AppLogoSource {
   title: AppTextKey;
   tagline: AppTextKey;
   category: SkillCategory;
-  composioSlug: string | null;
 }
 
 export const CONNECTOR_LISTINGS: Readonly<Record<ConnectorId, ConnectorListing>> = {
@@ -58,9 +58,10 @@ export const CONNECTOR_LISTINGS: Readonly<Record<ConnectorId, ConnectorListing>>
     tagline: "marketplace.app.protonPassTagline",
     category: "productivity",
     composioSlug: null,
+    bundledMark: PROTON_PASS_MARK,
   },
 };
 
 export function ConnectorLogo(props: { id: ConnectorId; class?: string | undefined }) {
-  return <ComposioLogo slug={CONNECTOR_LISTINGS[props.id].composioSlug} class={props.class} />;
+  return <ComposioLogo app={CONNECTOR_LISTINGS[props.id]} class={props.class} />;
 }

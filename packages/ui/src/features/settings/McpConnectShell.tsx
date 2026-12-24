@@ -3,12 +3,12 @@ import { Alert, AlertContent, AlertDescription, AlertIcon, AlertTitle, Button, O
 import type { JSX } from "@solidjs/web";
 import { createStore, onCleanup, Show } from "solid-js";
 import { useText } from "../../text";
-import { ComposioLogo } from "../connectors/ComposioLogo";
+import { type AppLogoSource, ComposioLogo } from "../connectors/ComposioLogo";
 import { WizardDialog } from "./IntegrationLayout";
 
 export interface McpConnectSubject {
   name: string;
-  composioSlug: string | null;
+  logo: AppLogoSource | undefined;
   config: McpServerConfig;
   next?: string | undefined;
 }
@@ -106,7 +106,7 @@ export function McpConnectShell(props: McpConnectShellProps) {
       closeDisabled={stuck()}
       dismissible={!props.busy()}
       onClose={close}
-      logo={<ComposioLogo slug={props.subject.composioSlug} />}
+      logo={<ComposioLogo app={props.subject.logo} />}
       link={props.state.phase === "failed" ? "broken" : "connecting"}
       title={t("mcp.connect.title", { name: props.subject.name })}
       description={props.description}

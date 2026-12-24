@@ -625,7 +625,7 @@ function constName(slug: string): string {
 
 function renderRendererModule(plugins: PluginDetail[]): string {
   const blocks = plugins.map((plugin) => {
-    const { featured: _featured, updatedAt: _updatedAt, iconUrl: _iconUrl, ...detail } = plugin;
+    const { featured: _featured, updatedAt: _updatedAt, ...detail } = plugin;
     return `const ${constName(plugin.slug)}: MarketplacePluginDetail = ${tsLiteral({
       id: `plugin-${plugin.slug}`,
       ...detail,

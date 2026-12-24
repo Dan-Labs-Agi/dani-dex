@@ -7,7 +7,7 @@ import { holdFlag } from "@dani-dex/ui/utils";
 import type { JSX } from "@solidjs/web";
 import { createSignal, onCleanup, Show } from "solid-js";
 import { createPluginAppConfig } from "../src/features/settings/marketplace-plugin-catalog";
-import { composioSlugOfServer } from "../src/features/settings/marketplace-plugin-source";
+import { appLogoOfServer } from "../src/features/settings/marketplace-plugin-source";
 import { STORY_MARKETPLACE_PLUGINS } from "../src/preview/fixtures";
 
 function app(slug: string): MarketplacePluginApp {
@@ -23,7 +23,7 @@ export const AAVE = app("aave");
 
 export function subjectFor(entry: MarketplacePluginApp): McpConnectSubject {
   const config = createPluginAppConfig(entry);
-  return { name: entry.name, composioSlug: composioSlugOfServer(config), config };
+  return { name: entry.name, logo: appLogoOfServer(config), config };
 }
 
 export function keyFlowFor(entry: MarketplacePluginApp): McpKeyFlow {

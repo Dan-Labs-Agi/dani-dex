@@ -2,7 +2,7 @@ import { Button, CircleCheck, Lock } from "@dani-dex/ui";
 import type { JSX } from "@solidjs/web";
 import { Match, Show, Switch } from "solid-js";
 import { useText } from "../../text";
-import { ComposioLogoTile } from "../connectors/ComposioLogo";
+import { type AppLogoSource, ComposioLogoTile } from "../connectors/ComposioLogo";
 import { UiBlockCard } from "./ui-blocks/UiBlockCard";
 
 export type McpSignInCardState =
@@ -17,7 +17,7 @@ export type McpSignInCardState =
 export interface McpSignInCardProps {
   name: string;
   address: string;
-  composioSlug?: string | null | undefined;
+  logo?: AppLogoSource | undefined;
   state: McpSignInCardState;
   unavailableText?: string;
   notNeededText?: string;
@@ -78,7 +78,7 @@ export function McpSignInCard(props: McpSignInCardProps) {
       inlineActions
       title={props.name}
       subtitle={props.address}
-      icon={<ComposioLogoTile slug={props.composioSlug} class="ui-block-icon" />}
+      icon={<ComposioLogoTile app={props.logo} class="ui-block-icon" />}
       actions={actionButtons()}
     >
       <Show when={props.state === "unavailable" && props.unavailableText}>

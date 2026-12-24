@@ -86,6 +86,7 @@ export interface MarketplacePluginSummary {
   creatorName: string;
   creatorAvatarUrl?: string | null;
   composioSlug: string | null;
+  iconUrl?: string | null;
   version: string;
   installs: number;
   featured: boolean;

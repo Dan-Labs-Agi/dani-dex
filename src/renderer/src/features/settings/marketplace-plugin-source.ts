@@ -27,9 +27,8 @@ export function marketplacePlugins(): readonly MarketplacePluginDetail[] {
   return loadedPlugins() ?? MARKETPLACE_PLUGINS;
 }
 
-export function composioSlugOfServer(config: McpServerConfig): string | null {
-  const plugin = marketplacePlugins().find((entry) => entry.apps.some((app) => isPluginAppConfig(config, app)));
-  return plugin?.composioSlug ?? null;
+export function appLogoOfServer(config: McpServerConfig): MarketplacePluginDetail | undefined {
+  return marketplacePlugins().find((entry) => entry.apps.some((app) => isPluginAppConfig(config, app)));
 }
 
 export function marketplacePluginsForServer(server: ServerSummary | undefined): MarketplacePluginDetail[] {
@@ -63,6 +62,7 @@ function marketplacePluginDetail(plugin: CatalogPlugin): MarketplacePluginDetail
     category: plugin.category,
     creatorName: plugin.creatorName,
     composioSlug: plugin.composioSlug === undefined ? (COMPOSIO_SLUGS.get(plugin.slug) ?? null) : plugin.composioSlug,
+    iconUrl: plugin.iconUrl,
     version: plugin.version,
     prompts: plugin.prompts,
     apps: plugin.apps,

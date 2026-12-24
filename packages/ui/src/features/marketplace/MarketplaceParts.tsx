@@ -17,11 +17,11 @@ import { SkillGradient } from "@dani-dex/ui/skill-gradient";
 import { useText } from "@dani-dex/ui/text";
 import type { JSX } from "@solidjs/web";
 import { createSignal, For, Match, Show, Switch } from "solid-js";
-import { ComposioLogo } from "../connectors/ComposioLogo";
+import { type AppLogoSource, ComposioLogo } from "../connectors/ComposioLogo";
 import { CONNECTOR_LISTINGS } from "../connectors/connector-catalog";
 import { LogoTile } from "../settings/IntegrationLayout";
 import type { MarketplaceListing } from "./marketplace-listing";
-import { type MarketplaceApp, type MarketplaceModel, X_COMPOSIO_SLUG } from "./marketplace-model";
+import { type MarketplaceApp, type MarketplaceModel, X_LOGO } from "./marketplace-model";
 
 export function DetailState(props: {
   status: "loading" | "loaded" | "failed";
@@ -122,23 +122,23 @@ export function SkillIcon(props: { url: string | null | undefined; onError?: (ur
   );
 }
 
-function composioSlugOf(app: Exclude<MarketplaceApp, { kind: "custom" }>): string | null {
+function logoSourceOf(app: Exclude<MarketplaceApp, { kind: "custom" }>): AppLogoSource {
   switch (app.kind) {
     case "plugin":
-      return app.plugin.composioSlug;
+      return app.plugin;
     case "connector":
-      return CONNECTOR_LISTINGS[app.connector].composioSlug;
+      return CONNECTOR_LISTINGS[app.connector];
     case "composio":
-      return app.slug;
+      return { composioSlug: app.slug };
     case "x":
-      return X_COMPOSIO_SLUG;
+      return X_LOGO;
   }
 }
 
 export function AppMark(props: { app: MarketplaceApp }) {
   return (
     <Show when={props.app.kind === "custom" ? null : props.app} fallback={<Plug aria-hidden="true" />}>
-      {(app) => <ComposioLogo slug={composioSlugOf(app())} />}
+      {(app) => <ComposioLogo app={logoSourceOf(app())} />}
     </Show>
   );
 }

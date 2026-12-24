@@ -2,7 +2,7 @@ import { Alert, AlertDescription, Button, CopyButton, Field, Input, ShieldCheck,
 import { createSignal, Show } from "solid-js";
 import { useText } from "../../text";
 import BrowserLiveView, { type BrowserViewRuntime } from "../browser/BrowserLiveView";
-import { ComposioLogo } from "../connectors/ComposioLogo";
+import { type AppLogoSource, ComposioLogo } from "../connectors/ComposioLogo";
 import { WizardDialog } from "./IntegrationLayout";
 
 export interface McpSignInPageSource {
@@ -40,7 +40,7 @@ export function McpSignInPageNote(props: { hostName: string }) {
 
 export interface McpSignInPageDialogProps {
   name: string;
-  composioSlug?: string | null | undefined;
+  logo?: AppLogoSource | undefined;
   hostName: string;
   page: McpSignInPageSource;
   onCancel: () => void;
@@ -61,7 +61,7 @@ export function McpSignInPageDialog(props: McpSignInPageDialogProps) {
       wide
       closeLabel={t("mcp.panel.cancelSignIn")}
       onClose={cancel}
-      logo={<ComposioLogo slug={props.composioSlug} />}
+      logo={<ComposioLogo app={props.logo} />}
       title={t("mcp.panel.signInTo", { name: props.name })}
       description={t("mcp.signIn.pageDescription", { host: props.hostName })}
       footer={<CancelSignIn cancelling={cancelling()} onCancel={cancel} />}
@@ -95,7 +95,7 @@ export interface McpSignInRelayActions {
 
 export interface McpSignInRelayDialogProps extends McpSignInRelayActions {
   name: string;
-  composioSlug?: string | null | undefined;
+  logo?: AppLogoSource | undefined;
   hostName: string;
   page: McpSignInRelaySource;
   onCancel: () => void;
@@ -205,7 +205,7 @@ export function McpSignInRelayDialog(props: McpSignInRelayDialogProps) {
       nested
       closeLabel={t("mcp.panel.cancelSignIn")}
       onClose={cancel}
-      logo={<ComposioLogo slug={props.composioSlug} />}
+      logo={<ComposioLogo app={props.logo} />}
       title={t("mcp.panel.signInTo", { name: props.name })}
       description={t(relayDescriptionKey(props.page), { page: props.page.authorizeHost, host: props.hostName })}
       footer={<CancelSignIn cancelling={cancelling()} onCancel={cancel} />}

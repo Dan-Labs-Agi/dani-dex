@@ -22,7 +22,7 @@ import { SettledArgs } from "./settled-args";
 const POSTGRES = {
   subject: {
     name: "Postgres",
-    composioSlug: null,
+    logo: undefined,
     config: {
       id: "",
       name: "postgres",

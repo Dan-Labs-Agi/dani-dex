@@ -12,7 +12,7 @@ import {
   Input,
   RefreshCw,
 } from "@dani-dex/ui";
-import { ComposioLogoTile } from "@dani-dex/ui/features/connectors/ComposioLogo";
+import { type AppLogoSource, ComposioLogoTile } from "@dani-dex/ui/features/connectors/ComposioLogo";
 import { FileSearch } from "@dani-dex/ui/features/files/FileList";
 import { useText } from "@dani-dex/ui/text";
 import type { JSX } from "@solidjs/web";
@@ -20,7 +20,7 @@ import { createSignal, For, Show } from "solid-js";
 import { SOURCE_ERROR_KEY, SOURCE_KEY, timeAgo } from "./crm-model";
 import type { CrmViewModel } from "./crm-state";
 
-const SOURCE_COMPOSIO_SLUG = { stripe: "stripe" } as const satisfies Record<CrmSourceKind, string>;
+const SOURCE_LOGO = { stripe: { composioSlug: "stripe" } } as const satisfies Record<CrmSourceKind, AppLogoSource>;
 
 const KEY_FORM = /^rk_(live|test)_[A-Za-z0-9]+$/u;
 const KEY_MAX = 255;
@@ -78,7 +78,7 @@ function ConnectorList(props: { crm: CrmViewModel; onOpen: (kind: CrmSourceKind)
             return (
               <li>
                 <Button type="button" variant="ghost" class="crm-connector" onClick={() => props.onOpen(kind)}>
-                  <ComposioLogoTile slug={SOURCE_COMPOSIO_SLUG[kind]} size="sm" />
+                  <ComposioLogoTile app={SOURCE_LOGO[kind]} size="sm" />
                   <span class="crm-connector-name">{t(SOURCE_KEY[kind])}</span>
                   <Show when={source()}>
                     {(connected) => (

@@ -1628,6 +1628,7 @@ const STORY_MARKETPLACE_PLUGIN_AAVE: MarketplacePluginDetail = {
   creatorName: "Avara",
   creatorAvatarUrl: null,
   composioSlug: null,
+  iconUrl: skillPreviewIcon("👻", "#6b5ce7"),
   version: "1.0.0",
   installs: 2_410,
   featured: true,
