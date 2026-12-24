@@ -997,11 +997,6 @@ svg.credit-target-logo {
   font-variant-numeric: tabular-nums;
 }
 
-.credit-rail-icon .credit-icon {
-  width: 20px;
-  height: 20px;
-}
-
 .credits-section-balance {
   color: var(--dani-text-primary);
   font-weight: var(--dani-weight-semibold);
