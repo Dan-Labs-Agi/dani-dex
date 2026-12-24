@@ -8,6 +8,7 @@ import { isDynamicRecord } from "@dani-dex/contracts/runtime-values";
 import { createDaniDexLogger } from "@dani-dex/logging";
 import { FuseV1Options, getCurrentFuseWire } from "@electron/fuses";
 import { isMissingFileError } from "../../src/backend/files/file-errors";
+import { verifyOperatorBroker } from "./verify-operator-broker";
 
 const logger = createDaniDexLogger("verify-macos-package");
 
@@ -52,6 +53,7 @@ const databaseHostPath = resolve(resourcesPath, "app.asar.unpacked/out/main/agen
 const voiceHostPath = resolve(resourcesPath, "app.asar.unpacked/out/main/voice-transcription-host.js");
 const speechHostPath = resolve(resourcesPath, "app.asar.unpacked/out/main/voice-speech-host.js");
 
+verifyOperatorBroker(resourcesPath);
 await Promise.all([
   access(executablePath),
   access(resolve(resourcesPath, "app.asar.unpacked/node_modules/effect/package.json")),

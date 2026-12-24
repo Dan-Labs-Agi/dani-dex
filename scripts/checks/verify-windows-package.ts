@@ -9,6 +9,7 @@ import { createDaniDexLogger, toLogValue } from "@dani-dex/logging";
 import { FuseV1Options, getCurrentFuseWire } from "@electron/fuses";
 import { parse as parseYaml } from "yaml";
 import { isMissingFileError } from "../../src/backend/files/file-errors";
+import { verifyOperatorBroker } from "./verify-operator-broker";
 
 const logger = createDaniDexLogger("verify-windows-package");
 
@@ -40,6 +41,7 @@ const voiceHostPath = resolve(resourcesPath, "app.asar.unpacked/out/main/voice-t
 const speechHostPath = resolve(resourcesPath, "app.asar.unpacked/out/main/voice-speech-host.js");
 const processLauncherHostPath = resolve(resourcesPath, "app.asar.unpacked/out/main/process-launcher-host.js");
 
+verifyOperatorBroker(resourcesPath);
 await Promise.all([
   access(executablePath),
   access(resolve(resourcesPath, "app.asar.unpacked/node_modules/effect/package.json")),
