@@ -15,15 +15,14 @@ import {
   Marker,
   MarkerContent,
   MarkerIcon,
-  MessageCircle,
   Play,
-  Puzzle,
   TriangleAlert,
   X,
 } from "@dani-dex/ui";
 import type { JSX } from "@solidjs/web";
 import { Dynamic } from "@solidjs/web";
-import { createSignal, createUniqueId, For, Show, untrack } from "solid-js";
+import { createMemo, createSignal, createUniqueId, For, Show, untrack } from "solid-js";
+import { ActivityIcon, type ActivityIconKind } from "../../activity-icon";
 import { avatarHeadColor } from "../../bloub-avatar";
 import type {
   AgentMessageMarkerModel,
@@ -403,14 +402,16 @@ function RoutineRunGroupMarker(props: {
       onToggle={props.group.expanded === undefined ? undefined : props.onToggle}
       summary={(control) => (
         <>
-          <RoutineTarget
-            routineId={props.group.routineId}
-            routineName={props.group.routineName}
-            icon={CircleCheck}
-            status="completed"
-            available={props.routineAvailable !== false}
-            {...(props.onOpenRoutine ? { onOpenRoutine: props.onOpenRoutine } : {})}
-          />
+          <span class="chat-action-run-group-target">
+            <ActivityIcon kind="schedule" state="rest" />
+            <RoutineTarget
+              routineId={props.group.routineId}
+              routineName={props.group.routineName}
+              status="completed"
+              available={props.routineAvailable !== false}
+              {...(props.onOpenRoutine ? { onOpenRoutine: props.onOpenRoutine } : {})}
+            />
+          </span>
           <span class="chat-action-run-group-details">
             <span class="chat-action-marker-label chat-action-run-group-count">
               {t("chat.marker.runGroup.count", { count: count() })}
@@ -450,6 +451,12 @@ function SingleChatActionMarker(
 ) {
   const { t, format, sourceText } = useText();
   const label = () => markerLabel(props.marker, t, sourceText);
+  const running = () => props.marker.kind === "routine-run" && props.marker.status === "running";
+  const hasRun = createMemo<boolean>((seen) => seen === true || running());
+  const workState = () => {
+    if (running()) return "run";
+    return props.announce && !hasRun() ? "once" : "rest";
+  };
   const [historyExpanded, setHistoryExpanded] = createSignal(false);
   const [historyMounted, setHistoryMounted] = createSignal(false);
   const toggleHistory = (): void => {
@@ -494,6 +501,9 @@ function SingleChatActionMarker(
     >
       <div class="chat-action-marker-summary">
         <MarkerContent class="chat-action-marker-content">
+          <Show when={markerWork(props.marker)}>
+            {(kind) => <ActivityIcon kind={kind()} state={workState()} class="chat-action-work-icon" />}
+          </Show>
           <span class="chat-action-marker-label">{label()}</span>
           <Show when={props.marker.kind === "agent-message" && props.marker}>
             {(marker) => <AgentTarget marker={marker()} agents={props.agents} onSelectAgent={props.onSelectAgent} />}
@@ -513,7 +523,6 @@ function SingleChatActionMarker(
               <RoutineTarget
                 routineId={marker().routineId}
                 routineName={marker().routineName}
-                icon={statusIcon(routineMarkerStatus(marker().status))}
                 status={routineMarkerStatus(marker().status)}
                 available={props.routineAvailable !== false}
                 onOpenRoutine={props.onOpenRoutine}
@@ -539,7 +548,6 @@ function SingleChatActionMarker(
                 available={Boolean(props.onOpenSkill)}
                 actionLabel={t("chat.marker.openSkill", { name: marker().skillName })}
                 name={marker().skillName}
-                icon={Puzzle}
                 onOpen={props.onOpenSkill ? () => props.onOpenSkill?.({ skillId: marker().skillId }) : undefined}
               />
             )}
@@ -961,7 +969,6 @@ function RoutineThreadLink(props: { routineName: string; open: (() => void) | un
 function RoutineTarget(props: {
   routineId: string;
   routineName: string;
-  icon?: ReturnType<typeof statusIcon>;
   status?: ChatActionMarkerStatus;
   available: boolean;
   onOpenRoutine?: ((routine: { routineId: string; name: string }) => void) | undefined;
@@ -970,7 +977,7 @@ function RoutineTarget(props: {
   return (
     <ActionTarget
       name={props.routineName}
-      icon={props.icon ?? CalendarClock}
+      icon={routineIcon(props.status)}
       status={props.status}
       available={props.available}
       actionLabel={t("chat.marker.openRoutine", { name: props.routineName })}
@@ -985,7 +992,7 @@ function RoutineTarget(props: {
 
 function ActionTarget(props: {
   name: string;
-  icon: ReturnType<typeof statusIcon>;
+  icon?: ReturnType<typeof routineIcon>;
   status?: ChatActionMarkerStatus | undefined;
   available: boolean;
   actionLabel: string;
@@ -995,9 +1002,11 @@ function ActionTarget(props: {
   const interactive = () => props.available && Boolean(props.onOpen);
   const content = (
     <>
-      <MarkerIcon>
-        <Dynamic component={props.icon} aria-hidden="true" />
-      </MarkerIcon>
+      <Show when={props.icon}>
+        <MarkerIcon>
+          <Dynamic component={props.icon} aria-hidden="true" />
+        </MarkerIcon>
+      </Show>
       <span class="chat-action-target-name">{props.name}</span>
     </>
   );
@@ -1032,6 +1041,11 @@ const SKILL_ACTION_LABELS = {
   installed: "chat.marker.skill.installed",
   routed: "chat.marker.skill.routed",
 } as const satisfies Record<Extract<ChatActionMarkerModel, { kind: "skill-lifecycle" }>["action"], AppTextKey>;
+
+function markerWork(marker: SingleChatActionMarkerModel): ActivityIconKind | undefined {
+  if (marker.kind === "routine-run") return "schedule";
+  return marker.kind === "skill-lifecycle" ? "skill" : undefined;
+}
 
 function skillInstallCount(marker: SingleChatActionMarkerModel): number | undefined {
   if (marker.kind !== "skill-lifecycle") return undefined;
@@ -1234,14 +1248,12 @@ function deliveryStatusLabel(status: QueueDeliveryStatus, t: AppTranslate): stri
   return t(STATUS_LABELS[status]);
 }
 
-function statusIcon(status: ChatActionMarkerStatus) {
+function routineIcon(status: ChatActionMarkerStatus | undefined) {
+  if (status === undefined) return CalendarClock;
+  if (status === "queued" || status === "in-progress") return undefined;
   if (status === "completed") return CircleCheck;
   if (status === "failed") return X;
-  if (status === "cancelled" || status === "interrupted") return CirclePause;
-  if (status === "partial" || status === "needs-attention" || status === "unavailable") return TriangleAlert;
-  if (status === "in-progress") return LoaderCircle;
-  if (status === "queued") return Clock3;
-  return MessageCircle;
+  return status === "cancelled" || status === "interrupted" ? CirclePause : TriangleAlert;
 }
 
 function formatMarkerTime(value: string, t: AppTranslate, format: AppFormat): string {

@@ -1095,6 +1095,14 @@
   font-size: var(--dani-text-sm);
 }
 
+.chat-action-work-icon[data-state="run"] {
+  color: var(--dani-accent);
+}
+
+.chat-action-group-list .chat-action-work-icon {
+  display: none;
+}
+
 .chat-action-marker-no-answer .chat-action-marker-label {
   min-width: 0;
   flex: 0 1 auto;
@@ -1289,6 +1297,13 @@ button.chat-action-target:active,
 .chat-action-marker-routine-run-group > .chat-action-marker-summary > .chat-action-marker-content {
   flex-wrap: wrap;
   justify-content: center;
+}
+
+.chat-action-run-group-target {
+  display: inline-flex;
+  min-width: 0;
+  max-width: 100%;
+  align-items: center;
 }
 
 .chat-action-run-group-details {
