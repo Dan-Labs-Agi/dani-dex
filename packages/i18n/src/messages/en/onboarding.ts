@@ -83,6 +83,8 @@ export const messages = defineMessages("onboarding", {
   "onboarding.choice.launchOrgTeam": "Launch {org} team",
   "onboarding.choice.launchTeam": "Launch {team}",
   "onboarding.choice.launchNote": "Starts on free models with no extra setup. Switch models anytime.",
+  "onboarding.choice.launchNoteConnected":
+    "Starts on your {provider} account, not on free models. Switch models anytime.",
   "onboarding.team.label": "Starter agent team",
   "onboarding.intent.question": "What do you want help with?",
   "onboarding.intent.business": "My business",
@@ -100,6 +102,7 @@ export const messages = defineMessages("onboarding", {
   "onboarding.choice.subscription": "Use my AI subscription",
   "onboarding.choice.subscriptionDetail": "ChatGPT, Claude, or Grok",
   "onboarding.choice.startFreeInstead": "Use free models instead",
+  "onboarding.choice.startConnected": "Start on your {provider} account",
   "onboarding.existing.title": "Welcome back.",
   "onboarding.existing.description": "Your account already has Dani Dex. Open a server to continue here.",
   "onboarding.existing.open": "Open {name}",

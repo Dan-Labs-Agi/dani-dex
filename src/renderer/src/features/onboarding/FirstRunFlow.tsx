@@ -4,8 +4,10 @@ import type {
   AgentProviderId,
   AppSetupState,
   CentralAuthUser,
+  ClientAgentModelOption,
   DesktopPlatform,
 } from "@dani-dex/contracts/ipc";
+import { agentProviderDescriptor, PICKER_PROVIDERS } from "@dani-dex/contracts/ipc";
 import { DEFAULT_STARTER_TEAM_ID } from "@dani-dex/contracts/team-templates";
 import { Button, ErrorReference } from "@dani-dex/ui";
 import { useText } from "@dani-dex/ui/text";
@@ -28,6 +30,7 @@ import { createSetupNext } from "./setup-next";
 
 export interface FirstRunFlowProps extends SetupProviderProps {
   state: AppSetupState;
+  modelOptions: readonly ClientAgentModelOption[];
   platform: DesktopPlatform;
   account?: CentralAuthUser | null;
   onUpdateAccountName?: (name: string) => Promise<void>;
@@ -109,6 +112,16 @@ export function FirstRunFlow(props: FirstRunFlowProps) {
   const lastStep = () => stepNumber() === steps().length;
   const option = (provider: AgentProviderId | null) =>
     providers.options().find((candidate) => candidate.id === provider);
+  const providerAvailable = (provider: AgentProviderId) =>
+    props.agentStatus.providers?.some((status) => status.id === provider && status.state === "available") ?? false;
+  const connectedProvider = () => {
+    const starting = PICKER_PROVIDERS.find(
+      (provider) =>
+        (provider === "dani" || providerAvailable(provider)) &&
+        props.modelOptions.some((model) => model.provider === provider),
+    );
+    return starting && starting !== "dani" ? agentProviderDescriptor(starting).displayName : undefined;
+  };
 
   createEffect(
     () => state.step === "plan",
@@ -376,6 +389,10 @@ export function FirstRunFlow(props: FirstRunFlowProps) {
   const logoVariant = () => props.logoVariant ?? "production";
   const freeDownloading = () => freeStatus()?.phase === "downloading";
   const freeProgress = () => freeStatus()?.progress ?? null;
+  const startWithoutPlanLabel = () => {
+    const provider = connectedProvider();
+    return provider ? t("onboarding.choice.startConnected", { provider }) : t("onboarding.choice.startFreeInstead");
+  };
   const mainLabel = () => {
     if (lastStep()) return t("onboarding.action.open");
     if (state.step === "plan" && !providers.selectedProviderConnected()) {
@@ -438,6 +455,7 @@ export function FirstRunFlow(props: FirstRunFlowProps) {
                         team={team}
                         account={props.account}
                         onUpdateAccountName={props.onUpdateAccountName}
+                        connectedProvider={connectedProvider()}
                         selectedTeamId={state.selectedTeamId}
                         onSelectTeam={(teamId) =>
                           setState((current) => {
@@ -526,7 +544,7 @@ export function FirstRunFlow(props: FirstRunFlowProps) {
               </Show>
               <Show when={state.step === "plan"}>
                 <Button type="button" variant="ghost" disabled={busy()} onClick={startFree}>
-                  {t("onboarding.choice.startFreeInstead")}
+                  {startWithoutPlanLabel()}
                 </Button>
               </Show>
             </div>

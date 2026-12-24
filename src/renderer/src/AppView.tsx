@@ -5,6 +5,7 @@ import { useText } from "@dani-dex/ui/text";
 import { createEffect, createMemo, createSignal, Loading, Show } from "solid-js";
 import { appPort } from "./app-port";
 import { useAuth } from "./features/account/account-context";
+import { useAgents } from "./features/agents/agents-context";
 import { useProviderDetection } from "./features/custom-providers/provider-detection-context";
 import { createLanguageStep } from "./features/onboarding/language-step";
 import { useSetup } from "./features/onboarding/onboarding-context";
@@ -43,6 +44,7 @@ export function AppAccessGate() {
   const setup = useSetup();
   const scope = useServerScope();
   const setupProviders = useSetupProviderProps();
+  const { modelOptions } = useAgents();
   const detection = useProviderDetection();
   const settings = useSettings();
   const { joinRemoteDuringSetup, openServerDuringSetup } = useServerSelection();
@@ -150,6 +152,7 @@ export function AppAccessGate() {
                         <Loading fallback={<LoadingScreen />}>
                           <FirstRunFlow
                             {...setupProviders}
+                            modelOptions={modelOptions()}
                             state={
                               setup.setupState() ?? { completed: false, preferredProvider: null, preferredModel: null }
                             }

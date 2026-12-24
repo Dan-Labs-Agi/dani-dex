@@ -14,6 +14,7 @@ interface FirstRunChoiceProps {
   team: readonly OnboardingAvatarVariant[];
   account?: CentralAuthUser | null | undefined;
   onUpdateAccountName?: ((name: string) => Promise<void>) | undefined;
+  connectedProvider?: string | undefined;
   selectedTeamId: string;
   onSelectTeam: (teamId: string) => void;
   importMemory: boolean;
@@ -140,7 +141,9 @@ export function FirstRunChoice(props: FirstRunChoiceProps) {
             </Show>
           </Button>
           <p class="first-run-launch-note" id={freeDetailId}>
-            {t("onboarding.choice.launchNote")}
+            {props.connectedProvider
+              ? t("onboarding.choice.launchNoteConnected", { provider: props.connectedProvider })
+              : t("onboarding.choice.launchNote")}
           </p>
         </div>
       </section>
