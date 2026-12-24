@@ -837,7 +837,8 @@
   top: 4px;
 }
 
-.composer .composer-editor-surface:has(.composer-mention-token) {
+.composer[data-compact] .composer-editor-surface:has(.composer-mention-token),
+.composer:not([data-compact]) .composer-editor-surface:has(.composer-mention-token) {
   padding-block: 2px;
   line-height: 24px;
 }

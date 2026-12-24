@@ -45,11 +45,12 @@ import {
 import { ContentExitMotion } from "@dani-dex/ui/menu-motion";
 import { cx } from "@dani-dex/ui/utils";
 import type { JSX } from "@solidjs/web";
-import { createEffect, createMemo, createSignal, For, omit, onSettled, Show, untrack } from "solid-js";
+import { createEffect, createMemo, createSignal, For, onSettled, Show, untrack } from "solid-js";
 import { formatUsageReset, usageWindowLabel } from "../features/account/account-usage-view";
 import { endpointNeedsApiKey } from "../features/provider-updates/provider-update";
 import { currentText, useText } from "../text";
 import { createScrollFades } from "./createScrollFades";
+import { ProviderPickerPanel } from "./ProviderPickerPanel";
 import { findModelOption, isApiKeyAccount, providerAccountName } from "./provider-accounts";
 import {
   friendlyModelId,
@@ -568,7 +569,7 @@ export function ProviderModelPicker(props: ProviderModelPickerProps) {
           <ChevronDownIcon />
         </Popover.Trigger>
 
-        <PickerPanel
+        <ProviderPickerPanel
           portaled={props.placement === "top-end"}
           ref={(element) => (popover = element)}
           class="provider-model-popover"
@@ -1358,22 +1359,9 @@ export function ProviderModelPicker(props: ProviderModelPickerProps) {
               }}
             </For>
           </Tabs.Root>
-        </PickerPanel>
+        </ProviderPickerPanel>
       </Popover.Root>
     </div>
-  );
-}
-
-type PickerPanelProps = Parameters<typeof Popover.Content<"div">>[0] & { portaled: boolean };
-
-function PickerPanel(props: PickerPanelProps) {
-  const content = omit(props, "portaled");
-  return (
-    <Show when={props.portaled} fallback={<Popover.Content {...content} />}>
-      <Popover.Portal>
-        <Popover.Content {...content} />
-      </Popover.Portal>
-    </Show>
   );
 }
 

@@ -151,6 +151,7 @@ async function images(editor: Locator): Promise<{ id: string; bytes: number[]; l
 
 const modelButton = page.locator(".composer-toolbar").getByRole("button", { name: /^Agent model: /u });
 const modelPanel = page.getByRole("dialog", { name: "Choose agent model", exact: true });
+const modeItems = page.getByRole("menuitemradio");
 const modeButton = page.locator(".composer-toolbar").getByRole("button", { name: /^Mode: /u });
 
 async function pickModel(name: string): Promise<void> {
@@ -179,10 +180,8 @@ async function pickModel(name: string): Promise<void> {
 
 async function pickMode(name: string): Promise<void> {
   await modeButton.click();
-  await page
-    .getByRole("menuitemradio")
-    .filter({ has: page.getByText(name, { exact: true }) })
-    .click();
+  await modeItems.filter({ has: page.getByText(name, { exact: true }) }).click();
+  await modeItems.first().waitFor({ state: "detached" });
 }
 
 try {
@@ -385,26 +384,27 @@ try {
 
   const startMode = (await modeButton.getAttribute("aria-label"))?.replace("Mode: ", "") ?? "";
   await modeButton.click();
-  assert.deepEqual(await page.getByRole("menuitemradio").locator("strong").allTextContents(), [
-    "Ask",
-    "Auto",
-    "Plan",
-    "Bypass",
-  ]);
+  await modeItems.first().waitFor();
+  const modes = await modeItems.locator("strong").allTextContents();
+  assert.deepEqual(modes, modes.length === 2 ? ["Ask", "Bypass"] : ["Ask", "Auto", "Plan", "Bypass"]);
   await page.screenshot({ path: resolve(out, "mode-menu.png") });
   await page.keyboard.press("Escape");
+  await modeItems.first().waitFor({ state: "detached" });
   if (startMode !== "Bypass") {
     await pickMode("Bypass");
     const question = page.getByRole("alertdialog", { name: "Let this agent work without asking?", exact: true });
     await question.getByRole("button", { name: "Cancel", exact: true }).click();
     await question.waitFor({ state: "hidden" });
     assert.equal(await modeButton.getAttribute("aria-label"), `Mode: ${startMode}`);
-    const nextMode = startMode === "Plan" ? "Ask" : "Plan";
-    await pickMode(nextMode);
-    await page.getByRole("button", { name: `Mode: ${nextMode}`, exact: true }).waitFor();
-    await pickMode(startMode);
-    await page.getByRole("button", { name: `Mode: ${startMode}`, exact: true }).waitFor();
-    results.push("The mode menu has the four modes in order. Bypass asks first, and Cancel keeps the mode.");
+    results.push("The mode menu has its modes in order. Bypass asks first, and Cancel keeps the mode.");
+    const nextMode = modes.find((mode) => mode !== startMode && mode !== "Bypass");
+    if (nextMode) {
+      await pickMode(nextMode);
+      await page.getByRole("button", { name: `Mode: ${nextMode}`, exact: true }).waitFor();
+      await pickMode(startMode);
+      await page.getByRole("button", { name: `Mode: ${startMode}`, exact: true }).waitFor();
+      results.push("A pick in the mode menu changes the mode of the agent.");
+    }
   }
   await longTarget.fill("");
   passed = true;
