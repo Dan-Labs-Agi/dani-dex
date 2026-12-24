@@ -18,6 +18,11 @@
 - Settings, Providers shows Claude and ChatGPT, so you can add an API key there before you connect
   an account.
 - After you launch a starter crew, the app opens the channel of the crew.
+- A new agent starts in Ask mode, so it asks before it changes files or runs commands. A copy of an agent keeps the mode of the agent that you copied.
+- The message box stays open while Dani starts. A message that you send then goes out when Dani is ready.
+- When Autopilot is not set up, its answer is a card with a Set up Autopilot button that opens the settings place you need.
+- A short request that an agent answers in a few steps no longer gets a second, hidden check. The answer ends sooner.
+- Agents have one way to connect apps: the connect card.
 
 ### Fixed
 
@@ -46,3 +51,7 @@
 - Plan, Ask and Auto check each call when an agent sends many calls together.
 - Autopilot finds Dani immediately after the first setup.
 - The chat shows rows that have a | between the cells as a table, also when the agent did not write a full Markdown table.
+- The Allow and Deny buttons of an approval stay in view when the chat is long or you read older messages.
+- An approval no longer shows the text `mcp_unknown {}`. A call that names no tool goes back to the agent.
+- A crew channel no longer asks who must answer when your message starts with the names, as in "Sales and Growth:".
+- A picture that does not load no longer stops Dani from starting.

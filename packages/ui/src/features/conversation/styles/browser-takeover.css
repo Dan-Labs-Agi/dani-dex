@@ -171,6 +171,18 @@
   animation: approval-card-in var(--dani-duration-slow) var(--dani-ease-out) both;
 }
 
+.conversation-scroll > .conversation-live:has(> .approval-card) {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  background: var(--dani-bg-canvas);
+}
+
+.conversation-live > .approval-card > .ui-block-content > .ui-block-body {
+  max-height: 40vh;
+  overflow-y: auto;
+}
+
 .approval-button {
   border-radius: var(--dani-radius-pill);
   font-size: var(--dani-text-lg);
