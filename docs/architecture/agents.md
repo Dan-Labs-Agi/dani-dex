@@ -1197,6 +1197,18 @@ done. `scripts/e2e/providers/claude-steer-now-e2e.ts` checks the turn with a sta
 `--held=takeover` it checks that a sign-in card stays open, `scripts/e2e/integration/question-steer-order-e2e.ts` checks the order during a question, and
 `scripts/benchmarks/steer-framing-bench.ts` measures the real CLIs.
 
+Claude text goes to the window while the model writes it. `ClaudeTurnOutput` keeps the text and
+thinking of one turn. The first text item of a turn has the ID `<turnId>:assistant`, and the next items
+have `<turnId>:assistant:1`, `:2` and so on. A tool call or a new thought completes the open item as
+commentary, so the text that a person saw becomes a short update with the same ID. The last item is the
+answer. When Claude Code starts a cut message again, the new text continues in the same item. The window
+keeps the old text until the new text is longer, and different new text replaces it. After a stop or an error,
+the text that the window showed stays. A part of the no-update marker does not show. Channels wait for the
+complete answer (`provisionalAnswers`). The history import finds the answer by the last item ID of the turn.
+`ConversationRuntime` sends the text that waits in `DeltaBuffer` before it sends a snapshot, because the
+snapshot already has that text. `scripts/e2e/providers/claude-live-answer-e2e.ts` checks this with a
+stand-in CLI.
+
 A message from another agent follows the recipient's busy-message mode, as a message from the person
 does: a request, an answer, a requested result, or a notice. When the mode is "steer", the provider
 steers natively and the recipient runs a chat turn, `send_message` and the result relay take the

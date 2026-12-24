@@ -890,6 +890,7 @@ jobs:
             .dani-build/claude-turn-context-e2e/
             .dani-build/claude-late-steer-e2e/
             .dani-build/claude-steer-now-e2e/
+            .dani-build/claude-live-answer-e2e/
             .dani-build/question-steer-order-e2e/
             .dani-build/provider-session-reuse-e2e/
             .dani-build/backup-model-failover-e2e/
