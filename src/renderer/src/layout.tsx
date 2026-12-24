@@ -49,6 +49,7 @@ function shouldAutoCompactSidebar(
 }
 
 const RAIL_PINNED_BY_DEFAULT: ReadonlySet<PageRailPinnablePage> = new Set(["tasks", "usage"]);
+const RAIL_HIDDEN_BY_DEFAULT: ReadonlySet<PageRailHideableItem> = new Set(["credits"]);
 
 const railPinChoicesSchema = z.record(z.string(), z.boolean().optional().catch(undefined));
 
@@ -118,7 +119,7 @@ const Layout = createSimpleContext({
     const [railHiddenChoices, setRailHiddenChoices] = createSignal<RailPinChoices>(readRailHiddenChoices());
     const railHidden = createMemo(() => {
       const choices = railHiddenChoices();
-      return PAGE_RAIL_HIDEABLE_ITEMS.filter((item) => choices[item] === true);
+      return PAGE_RAIL_HIDEABLE_ITEMS.filter((item) => choices[item] ?? RAIL_HIDDEN_BY_DEFAULT.has(item));
     });
     const [railNames, setRailNamesSignal] = createSignal(readRailNames());
     const [leftPanelAutoCompact, setLeftPanelAutoCompact] = createSignal(false);
