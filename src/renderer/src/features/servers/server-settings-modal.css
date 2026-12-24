@@ -22,7 +22,6 @@
 
 .server-settings-panel {
   width: 100%;
-  gap: var(--dani-space-6);
   animation: none;
 }
 

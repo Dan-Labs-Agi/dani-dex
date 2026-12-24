@@ -14,8 +14,9 @@
 .agent-import-heading {
   margin: 0;
   color: var(--dani-text-primary);
-  font-size: var(--dani-text-xl);
-  font-weight: var(--dani-weight-semibold);
+  font-size: var(--dani-text-2xl);
+  font-weight: var(--dani-weight-bold);
+  line-height: var(--dani-leading-2xl);
   letter-spacing: -0.01em;
 }
 

@@ -338,7 +338,7 @@
 }
 
 :is(.app-settings-modal-shell, .server-settings-modal-shell) .settings-modal-tab-panel {
-  gap: var(--dani-space-6);
+  gap: var(--dani-space-8);
   animation: none;
   will-change: auto;
 }
@@ -717,12 +717,8 @@
     grid-template-rows: auto minmax(0, 1fr);
   }
 
-  :is(.app-settings-modal-shell, .server-settings-modal-shell) .settings-modal-content,
-  :is(.app-settings-modal-shell, .server-settings-modal-shell) .settings-modal-tab-panel {
-    gap: var(--dani-space-6);
-  }
-
   :is(.app-settings-modal-shell, .server-settings-modal-shell) .settings-modal-content {
+    gap: var(--dani-space-6);
     padding: 0 var(--dani-space-4) var(--dani-space-4);
   }
 
@@ -834,7 +830,23 @@
   padding-top: var(--dani-space-6);
 }
 
-.settings-page-heading {
+.settings-modal-page
+  :is(
+    .provider-settings-stack,
+    .vault-panel,
+    .near-wallet-page,
+    .referral-panel,
+    .browser-profiles-panel:has(> .ui-settings-section)
+  ) {
+  gap: var(--dani-space-8);
+}
+
+.settings-modal-page .billing-panel > .ui-settings-section {
+  margin-block-end: var(--dani-space-4);
+}
+
+.settings-page-heading,
+.settings-modal-page .integration-detail-name {
   margin: 0;
   color: var(--dani-text-primary);
   font-size: var(--dani-text-3xl);
@@ -844,9 +856,9 @@
 
 .settings-modal-page .ui-settings-section-heading {
   color: var(--dani-text-primary);
-  font-size: var(--dani-text-lg);
-  font-weight: var(--dani-weight-semibold);
-  line-height: var(--dani-leading-lg);
+  font-size: var(--dani-text-2xl);
+  font-weight: var(--dani-weight-bold);
+  line-height: var(--dani-leading-2xl);
 }
 
 .settings-modal-page .settings-modal-card:is(.ui-card, .ui-item-group) {
@@ -862,17 +874,22 @@
 
 .settings-modal-page :where(.ui-item-title, .ui-switch-label),
 .settings-modal-page .settings-modal-row-title {
-  font-size: var(--dani-text-lg);
+  font-size: var(--dani-text-md);
   font-weight: var(--dani-weight-regular);
-  line-height: var(--dani-leading-lg);
+  line-height: var(--dani-leading-md);
 }
 
 .settings-modal-page :where(.ui-item-description, .ui-switch-description) {
   color: var(--dani-text-muted);
-  font-size: var(--dani-text-md);
-  line-height: var(--dani-leading-md);
 }
 
+.settings-modal-page :where(.ui-item-description, .ui-switch-description),
+.settings-modal-page :where(.ui-text)[data-variant="caption"] {
+  font-size: var(--dani-text-sm);
+  line-height: var(--dani-leading-sm);
+}
+
+.settings-modal-page :where(.ui-text)[data-variant="body"],
 .settings-modal-page :where(.ui-button, .ui-input, .ui-textarea, .ui-native-select) {
   font-size: var(--dani-text-md);
   line-height: var(--dani-leading-md);

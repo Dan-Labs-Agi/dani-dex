@@ -1,7 +1,6 @@
 .profile-panel {
   display: flex;
   flex-direction: column;
-  gap: var(--dani-space-6);
 }
 
 .profile-hero {
@@ -42,8 +41,9 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: var(--dani-text-xl);
-  font-weight: var(--dani-weight-semibold);
+  font-size: var(--dani-text-2xl);
+  font-weight: var(--dani-weight-bold);
+  line-height: var(--dani-leading-2xl);
   color: var(--dani-text-primary);
 }
 
