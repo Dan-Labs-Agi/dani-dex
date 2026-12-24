@@ -450,9 +450,13 @@ export function PageRail(props: PageRailProps) {
     ...(props.onMarketplace ? [{ id: "marketplace" as const, label: t("app.rail.marketplace") }] : []),
     { id: "help" as const, label: t("app.help.label") },
   ];
+  const pinnedPages = () => {
+    const pinned = pages().filter((page) => props.pinned.includes(page.id));
+    return ownPlaces ? pinned.sort((a, b) => Number(b.id === "tasks") - Number(a.id === "tasks")) : pinned;
+  };
   const pageButtons = () => (
     <>
-      <For each={pages().filter((page) => props.pinned.includes(page.id))} keyed={(page) => page.id}>
+      <For each={pinnedPages()} keyed={(page) => page.id}>
         {(page) => (
           <RailButton
             label={page().label}
