@@ -6,7 +6,7 @@ import { useText } from "../../text";
 import { AgentAvatar } from "../agents/AgentAvatar";
 import { agentAccessLockLabel } from "../agents/agent-access";
 import { SidebarAgentContextMenu } from "./SidebarAgentContextMenu";
-import { SidebarAgentIndicator, SidebarWaitChip, SidebarWaitTooltip } from "./SidebarAgentIndicator";
+import { SidebarAgentIndicator, SidebarWaitChip, SidebarWaitFacts, SidebarWaitTooltip } from "./SidebarAgentIndicator";
 import { loadThreadsOnScreen, SidebarAgentThreads } from "./SidebarAgentThreads";
 import { SidebarNameTooltip, SidebarRowFacts } from "./SidebarNameTooltip";
 import { sidebarAgentStateLabel, sidebarMessageTime, sidebarUsageResetTime } from "./sidebar-filtering";
@@ -58,6 +58,8 @@ export function SidebarAgentRow(rowProps: {
   const [menuOpen, setMenuOpen] = createSignal(false);
   const [rowElement, setRowElement] = createSignal<HTMLElement>();
   const [threadCardOpen, setThreadCardOpen] = createSignal(false);
+  const [threadCardReady, setThreadCardReady] = createSignal(false);
+  const factsInCard = () => oneSidebar() && threadCardReady();
   const coverOpen = () => menuOpen() || threadCardOpen();
   let dragFromThreads = false;
   const threads = () => (props.compact || paused() ? undefined : props.agentThreads);
@@ -79,14 +81,27 @@ export function SidebarAgentRow(rowProps: {
   const routineLabel = () => (state()?.kind === "routine" || limit() ? stateLabel() : "");
   const nameLabel = () =>
     rowProps.pinned ? t("sidebar.pinned.agent", { name: rowProps.agent.name }) : rowProps.agent.name;
+  const waitingRowFacts = () => <SidebarRowFacts name={rowProps.agent.name} title={title()} time={time()} />;
   const facts = () => (
-    <SidebarRowFacts
-      name={rowProps.agent.name}
-      title={title()}
-      preview={wait() ? undefined : detail()}
-      state={state()}
-      time={paused() ? undefined : time()}
-    />
+    <Show
+      when={wait()}
+      fallback={
+        <SidebarRowFacts
+          name={rowProps.agent.name}
+          title={title()}
+          preview={detail()}
+          state={state()}
+          time={paused() ? undefined : time()}
+        />
+      }
+    >
+      {(current) => (
+        <>
+          {waitingRowFacts()}
+          <SidebarWaitFacts wait={current()} />
+        </>
+      )}
+    </Show>
   );
   const row = (): JSX.Element => (
     <ContextMenu.Root modal={false} onOpenChange={setMenuOpen}>
@@ -209,6 +224,7 @@ export function SidebarAgentRow(rowProps: {
             detail={routineLabel()}
             state={state()}
             time={paused() ? undefined : time()}
+            focusOnly={factsInCard()}
             menuOpen={coverOpen()}
           >
             {row()}
@@ -218,11 +234,10 @@ export function SidebarAgentRow(rowProps: {
         {(current) => (
           <SidebarWaitTooltip
             wait={current()}
+            focusOnly={factsInCard()}
             menuOpen={coverOpen()}
             name={props.compact ? rowProps.agent.name : undefined}
-            facts={
-              oneSidebar() ? <SidebarRowFacts name={rowProps.agent.name} title={title()} time={time()} /> : undefined
-            }
+            facts={oneSidebar() ? waitingRowFacts() : undefined}
           >
             {row()}
           </SidebarWaitTooltip>
@@ -238,6 +253,7 @@ export function SidebarAgentRow(rowProps: {
             menuOpen={menuOpen()}
             facts={oneSidebar() ? facts() : undefined}
             onCardChange={setThreadCardOpen}
+            onCardReadyChange={setThreadCardReady}
           />
         )}
       </Show>

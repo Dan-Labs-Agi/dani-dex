@@ -148,10 +148,11 @@ export function SidebarPinnedGroup() {
                   onDragEnd={stopSidebarDragging}
                   onKeyDown={(event) => {
                     if (!event.altKey || inThreads(event.target)) return;
-                    if (event.key === "ArrowLeft" || (oneSidebar() && event.key === "ArrowUp")) {
+                    const upOrDown = oneSidebar() && !event.shiftKey;
+                    if (event.key === "ArrowLeft" || (upOrDown && event.key === "ArrowUp")) {
                       event.preventDefault();
                       movePinnedItem(key(), -1);
-                    } else if (event.key === "ArrowRight" || (oneSidebar() && event.key === "ArrowDown")) {
+                    } else if (event.key === "ArrowRight" || (upOrDown && event.key === "ArrowDown")) {
                       event.preventDefault();
                       movePinnedItem(key(), 1);
                     }

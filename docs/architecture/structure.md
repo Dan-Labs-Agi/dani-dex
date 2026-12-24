@@ -243,8 +243,10 @@ always shows `rail`, so the web client and its phone layout keep the icon rail. 
   lock and one mark at the end (waits, works, unread, failed or a limit). The role, the last message, its
   time and the state are in the tooltip of the row (`SidebarNameTooltip.tsx`). The pinned chats are rows in
   their own section. Only the chosen agent shows its threads under its row; the other agents show them in
-  the hover card. The tabs do not show: the filter menu has Unread, Working and the folders. The styles are
-  in `one-sidebar.css` and `one-sidebar-rows.css`.
+  the hover card. That card has the facts of the row at its top, so such a row shows no tooltip to the
+  pointer. The tabs do not show: the filter menu has Unread, Working and the folders. The number of unread
+  chats of a folder is on its closed header; the number in the filter menu counts the chats that agree with
+  the filter. The styles are in `one-sidebar.css` and `one-sidebar-rows.css`.
 - `rail`: the icon rail with the list beside it, the tabs above the list, and rows of 62 px with the role,
   the time and the last message.
 

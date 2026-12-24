@@ -130,6 +130,7 @@ export interface SidebarDragWorld {
   canPinDraggedItem: () => boolean;
   geometry: SidebarDragGeometry;
   personSlots: Map<string, PersonDragSlot>;
+  pinnedRows: boolean;
   pinnedSlots: DragSlot[];
   sectionAcceptsChat: (sectionId: string) => boolean;
   sectionScrollDelta: number;
@@ -270,14 +271,8 @@ function pinnedTargetAtPoint(world: SidebarDragWorld, point: SidebarDragPoint): 
     return world.canPinDraggedItem() ? { kind: "pinned", key: null } : null;
   }
   if (world.pinnedSlots.length === 0) return { kind: "pinned", key: null };
-  const under = world.pinnedSlots.find(
-    (slot) =>
-      point.clientX >= slot.left &&
-      point.clientX <= slot.right &&
-      point.clientY >= slot.top - scrollDelta &&
-      point.clientY <= slot.bottom - scrollDelta,
-  );
-  if (under) return { kind: "pinned", key: under.key };
+  const row = world.pinnedRows ? closestVerticalSlot(world.pinnedSlots, point.clientY, scrollDelta) : null;
+  if (row) return { kind: "pinned", key: row.key };
   const target = world.pinnedSlots.reduce((closest, slot) =>
     Math.hypot(slot.centerX - point.clientX, slot.centerY - scrollDelta - point.clientY) <
     Math.hypot(closest.centerX - point.clientX, closest.centerY - scrollDelta - point.clientY)

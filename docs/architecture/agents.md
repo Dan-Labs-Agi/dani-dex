@@ -833,7 +833,7 @@ the route for a joined server); the phone marks it while the thread screen is in
 dot on the agent's name for an open thread with unread agent messages. The desktop reads the marks
 with `listTaskReads` (`agent:tasks:reads` over IPC, or the `reads` route for a joined server). It shows
 a dot on the tab and the menu row of an idle thread with unread agent messages. The number on the
-agent's sidebar row counts only the agent's chat. In the one sidebar the row shows a dot, and the number is in its tooltip. When only its open side threads have unread agent
+agent's sidebar row counts only the agent's chat. In the one sidebar the row shows a dot, and the number is in its tooltip or in its thread card. When only its open side threads have unread agent
 messages, the row shows the same badge with no number (`unread` with count 0 from
 `computeSidebarAgentStates`; the phone does the same with `useAgentListUnreadThreads`). Earlier the
 number added the thread messages, so a routine that runs often raised a number that opening the chat

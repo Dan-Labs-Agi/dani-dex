@@ -300,16 +300,31 @@ export function SidebarWaitChip(props: { reason: SidebarWaitReason }) {
   );
 }
 
+export function SidebarWaitFacts(props: { wait: SidebarChannelWait }) {
+  const { t } = useText();
+  return (
+    <>
+      <span class="sidebar-wait-tooltip-title">
+        <SidebarWaitIcon reason={props.wait.reason} />
+        {t(SIDEBAR_WAIT_TITLE[props.wait.reason])}
+      </span>
+      <Show when={props.wait.detail}>{(detail) => <span class="sidebar-wait-tooltip-detail">{detail()}</span>}</Show>
+      <span class="sidebar-wait-tooltip-hint">{t(SIDEBAR_WAIT_HINT[props.wait.reason])}</span>
+    </>
+  );
+}
+
 export function SidebarWaitTooltip(props: {
   wait: SidebarChannelWait;
+  focusOnly?: boolean | undefined;
   menuOpen: boolean;
   name?: string | undefined;
   facts?: JSX.Element;
   children: JSX.Element;
 }) {
-  const { t } = useText();
   return (
     <SidebarRowTooltip
+      focusOnly={props.focusOnly}
       openDelay={SIDEBAR_WAIT_TOOLTIP_OPEN_DELAY}
       menuOpen={props.menuOpen}
       class="sidebar-wait-tooltip"
@@ -323,14 +338,7 @@ export function SidebarWaitTooltip(props: {
             )}
           </Show>
           {props.facts}
-          <span class="sidebar-wait-tooltip-title">
-            <SidebarWaitIcon reason={props.wait.reason} />
-            {t(SIDEBAR_WAIT_TITLE[props.wait.reason])}
-          </span>
-          <Show when={props.wait.detail}>
-            {(detail) => <span class="sidebar-wait-tooltip-detail">{detail()}</span>}
-          </Show>
-          <span class="sidebar-wait-tooltip-hint">{t(SIDEBAR_WAIT_HINT[props.wait.reason])}</span>
+          <SidebarWaitFacts wait={props.wait} />
         </>
       }
     >

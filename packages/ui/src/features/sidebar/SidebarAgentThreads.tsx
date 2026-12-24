@@ -22,6 +22,7 @@ import { ThreadStatusText, ThreadTabIcon } from "../conversation/threads/ThreadS
 import { ThreadTitle } from "../conversation/threads/ThreadTitle";
 import { DRAFT_THREAD_ID, type ThreadItem, threadBusy } from "../conversation/threads/thread-types";
 import { SidebarWaitChip } from "./SidebarAgentIndicator";
+import { ONE_SIDEBAR_NAME_TOOLTIP_OPEN_DELAY } from "./SidebarNameTooltip";
 import { sidebarMessageTime } from "./sidebar-filtering";
 import { useSidebarScope } from "./sidebar-scope";
 import { type SidebarAgentThreads as SidebarAgentThreadsModel, sidebarAgentThreadsId } from "./sidebar-types";
@@ -489,6 +490,7 @@ export function SidebarAgentThreads(threadProps: {
   menuOpen: boolean;
   facts?: JSX.Element;
   onCardChange?: ((open: boolean) => void) | undefined;
+  onCardReadyChange?: ((ready: boolean) => void) | undefined;
 }) {
   const { t } = useText();
   const { oneSidebar, props, sectionIsCollapsed } = useSidebarScope();
@@ -497,6 +499,7 @@ export function SidebarAgentThreads(threadProps: {
   const openHere = () => !oneSidebar() || props.activeAgentId === threadProps.agentId;
   const expanded = () => openHere() && !sectionIsCollapsed(foldId());
   const empty = () => threads().length === 0 && !threadProps.model.hasDraft(threadProps.agentId);
+  const cardReady = () => !expanded() && !empty();
   const startsHere = () => oneSidebar() && openHere() && threadProps.model.onNew !== undefined;
   const [card, setCard] = createSignal(false);
   let openTimer: ReturnType<typeof setTimeout> | undefined;
@@ -513,9 +516,12 @@ export function SidebarAgentThreads(threadProps: {
     clear();
     threadProps.model.load(threadProps.agentId);
     if (expanded()) return;
-    openTimer = setTimeout(() => {
-      if (!expanded() && !threadProps.menuOpen && !empty()) setCard(true);
-    }, CARD_OPEN_DELAY);
+    openTimer = setTimeout(
+      () => {
+        if (cardReady() && !threadProps.menuOpen) setCard(true);
+      },
+      oneSidebar() ? ONE_SIDEBAR_NAME_TOOLTIP_OPEN_DELAY : CARD_OPEN_DELAY,
+    );
   };
   const leave = () => {
     clear();
@@ -525,12 +531,16 @@ export function SidebarAgentThreads(threadProps: {
   createEffect(card, (open) => {
     threadProps.onCardChange?.(open);
   });
+  createEffect(cardReady, (ready) => {
+    threadProps.onCardReadyChange?.(ready);
+  });
   createEffect(empty, (isEmpty) => {
     if (isEmpty) close();
   });
   onCleanup(() => {
     clear();
     threadProps.onCardChange?.(false);
+    threadProps.onCardReadyChange?.(false);
   });
   createEffect(
     () => threadProps.menuOpen,
