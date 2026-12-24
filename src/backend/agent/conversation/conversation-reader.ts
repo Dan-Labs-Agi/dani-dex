@@ -44,6 +44,7 @@ export class ConversationReader {
   readonly read = Effect.fn("ConversationReader.read")(function* (this: ConversationReader, agentId: string) {
     const agent = yield* this.#store.existing(agentId).pipe(toConversationReadFailed);
     return yield* readerStep(() => {
+      this.#conversation.flushStreamedText(agent.threadId);
       const persisted = this.#store.database.readConversation(agentId, agent.threadId);
       const live = this.#conversation.snapshot(agentId);
       const snapshot = live?.activeTurnId ? mergeConversationSnapshots(persisted, live) : persisted;
