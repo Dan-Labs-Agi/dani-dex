@@ -156,7 +156,8 @@ async function firstRun(page: Page): Promise<{ agent: SidebarAgent; other: Sideb
   await runThread(page, agent, FAILED, "failed");
   for (const title of THREADS) await runThread(page, agent, title);
   await threadList(page, other).waitFor({ timeout: WAIT_MS });
-  assert.equal(await threadList(page, agent).count(), 0, "An agent that is not chosen shows its threads.");
+  const fold = sidebar(page).getByRole("button", { name: threadsName(agent), exact: true });
+  assert.equal(await fold.count(), 0, "An agent that is not chosen shows its threads.");
   pass("Only the chosen agent shows its threads.");
 
   await agentButton(page, agent).click();
