@@ -98,22 +98,8 @@
     --sidebar-running-now-width: calc(2 * var(--dani-control-sm) + var(--dani-space-1));
   }
 
-  .app-window
-    > .window-rail:not([hidden])
-    ~ .app-frame-edge
-    > .sidebar.sidebar-compact
-    .sidebar-running-now
-    .sidebar-running-now-part {
-    display: inline-flex;
-  }
-
-  .app-window
-    > .window-rail:not([hidden])
-    ~ .app-frame-edge
-    > .sidebar.sidebar-compact
-    .sidebar-running-now
-    .sidebar-running-now-icon {
-    display: inline-grid;
+  .app-window > .window-rail:not([hidden]) ~ .app-frame-edge > .sidebar .sidebar-running-now {
+    order: 1;
   }
 
   .app-window > .window-rail:not([hidden]) ~ .app-frame-edge > .sidebar .sidebar-topbar-actions > .sidebar-icon-button {
@@ -168,6 +154,23 @@
   .app-window > .window-rail:not([hidden]) ~ .app-frame-edge > .sidebar:not(.sidebar-compact) .sidebar-toggle-button {
     order: 1;
     margin-inline-start: auto;
+  }
+
+  @container (max-width: 176px) {
+    .app-window > .window-rail:not([hidden]) ~ .app-frame-edge > .sidebar:not(.sidebar-compact) .sidebar-topbar {
+      gap: 0;
+      padding-inline-end: var(--dani-space-1);
+    }
+
+    .app-window
+      > .window-rail:not([hidden])
+      ~ .app-frame-edge
+      > .sidebar:not(.sidebar-compact)
+      .sidebar-topbar-actions
+      > .sidebar-icon-button {
+      min-width: 0;
+      flex-shrink: 1;
+    }
   }
 
   .app-window > .window-rail:not([hidden]) ~ .app-frame-edge > .sidebar:not(.sidebar-compact) .dev-worktree-label {

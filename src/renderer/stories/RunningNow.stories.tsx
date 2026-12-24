@@ -86,4 +86,6 @@ export const OnlyRunning: Story = { args: { requests: [] } };
 
 export const OnlyWaiting: Story = { args: { jobs: [], more: true } };
 
-export const Narrow: Story = { args: { width: 60 } };
+export const Narrow: Story = { args: { width: 60, more: true } };
+
+export const OneNumber: Story = { args: { width: 28 } };

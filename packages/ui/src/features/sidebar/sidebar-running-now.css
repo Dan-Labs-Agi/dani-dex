@@ -1,14 +1,15 @@
 .sidebar-running-now {
   display: flex;
   width: var(--sidebar-running-now-width, calc(2 * var(--dani-control-sm) + var(--dani-space-1)));
-  min-width: 0;
-  flex: 0 0 auto;
+  min-width: var(--dani-control-sm);
+  flex: 0 1 auto;
   container: sidebar-running-now / inline-size;
 }
 
 .sidebar-running-now-pill {
   display: inline-flex;
-  width: 100%;
+  min-width: var(--dani-control-sm);
+  max-width: 100%;
   height: var(--dani-control-xs);
   align-items: center;
   justify-content: center;
@@ -66,6 +67,23 @@
   color: var(--dani-warning-text);
 }
 
+@container sidebar-running-now (max-width: 79px) {
+  .sidebar-running-now[data-both] .sidebar-running-now-icon {
+    display: none;
+  }
+}
+
+@container sidebar-running-now (max-width: 59px) {
+  .sidebar-running-now-pill {
+    padding-inline: 0;
+  }
+
+  .sidebar-running-now[data-both] .sidebar-running-now-part:not([data-waiting]),
+  .sidebar-running-now .sidebar-running-now-icon {
+    display: none;
+  }
+}
+
 @container sidebar-running-now (min-width: 100px) {
   .sidebar-running-now:not([data-both]) .sidebar-running-now-words {
     display: block;
@@ -88,11 +106,6 @@
 
 .sidebar-compact .sidebar-running-now {
   --sidebar-running-now-width: var(--dani-control-sm);
-}
-
-.sidebar-compact .sidebar-running-now[data-both] .sidebar-running-now-part:not([data-waiting]),
-.sidebar-compact .sidebar-running-now .sidebar-running-now-icon {
-  display: none;
 }
 
 .sidebar-running-now-panel {
