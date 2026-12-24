@@ -44,8 +44,15 @@ const { messageContentBlocks }: { messageContentBlocks: (body: string, streaming
 const { messageLinks }: { messageLinks: (blocks: ContentBlock[]) => AnswerLink[] } = await uiModule(
   "features/conversation/MarkdownMessageText.tsx",
 );
-const { linkHost, writtenAddress }: { linkHost: (url: string) => string; writtenAddress: WrittenAddress } =
+const {
+  isAnswer,
+  linkHost,
+  writtenAddress,
+}: { isAnswer: (message: Row) => boolean; linkHost: (url: string) => string; writtenAddress: WrittenAddress } =
   await uiModule("features/conversation/answer-links.ts");
+const { teammateMessageRow }: { teammateMessageRow: (message: Row) => Row } = await uiModule(
+  "features/conversation/MessageRendering.tsx",
+);
 const { createScrollStore }: { createScrollStore: (deps: MainChat) => { shownMessages: () => Row[] } } =
   await rendererModule("features/conversation/stores/scroll-store.ts");
 
@@ -269,6 +276,20 @@ function checkLinks(): void {
   }
 }
 
+function checkAnswerRule(): void {
+  const row = (parts: Partial<Row>): Row => ({ id: "row", author: "agent", kind: "text", body: ANSWER, ...parts });
+  assert.ok(isAnswer(row({})), "A text of the agent is an answer.");
+  assert.ok(isAnswer(row({ streaming: true })), "A text is an answer while the agent writes it.");
+  const incoming = row({ kind: "action-marker", exchange: { direction: "incoming", replyToMessageId: null } });
+  for (const [name, message] of Object.entries({
+    "The message of a person": row({ author: "you" }),
+    "An error": row({ kind: "error" }),
+    "A short update": row({ itemType: "commentary" }),
+    "The message of a teammate": teammateMessageRow(incoming),
+  }))
+    assert.ok(!isAnswer(message), `${name} is not an answer.`);
+}
+
 const unused = () => Effect.die(new Error("Not used by this check."));
 const browser: AgentBrowserHost = {
   listTabs: () => [],
@@ -359,6 +380,7 @@ function mainChatRows(messages: Row[], agentId: string, activeTurnId: string | n
 
 checkEveryCut();
 checkLinks();
+checkAnswerRule();
 writeFileSync(stepsFile, JSON.stringify(STEPS));
 await installFakeAgent(executable, "codex-stream", {
   FAKE_STEPS_FILE: stepsFile,
@@ -427,7 +449,14 @@ try {
     const answer = rows.find((row) => ANSWER.startsWith(row.text) && row.text.startsWith("Here"));
     if (activeTurnId && answer && report.answerLengths.at(-1) !== answer.text.length)
       report.answerLengths.push(answer.text.length);
-    if (!activeTurnId && answer?.text === ANSWER) break;
+    if (!activeTurnId && answer?.text === ANSWER) {
+      assert.deepEqual(
+        threadRows.filter((row) => row.kind === "text" && isAnswer(row)).map((row) => row.body),
+        [ANSWER],
+        "A text that starts as an answer and ends as a short update is not an answer.",
+      );
+      break;
+    }
     if (Date.now() > deadline) throw new Error("Timed out waiting for the end of the answer.");
     await new Promise((done) => setTimeout(done, 15));
   }
