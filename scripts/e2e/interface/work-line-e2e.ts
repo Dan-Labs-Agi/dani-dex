@@ -182,14 +182,23 @@ async function run(): Promise<void> {
       () => results.count(),
       (count) => count === resultsBefore + 1,
     );
+    const modeButton = (mode: "ask" | "bypass") =>
+      page
+        .getByRole("button", {
+          name: english("composer.mode.label", { mode: english(`composer.mode.${mode}`) }),
+          exact: true,
+        })
+        .first();
     const undo = results.last().getByRole("button", { name: english("menu.undo"), exact: true });
     await undo.waitFor();
     assert.equal(agentPermissionLevel(await permissionLevel()), "full");
-    passed("Always allow asks first, gives the agent full access and shows Undo.");
+    await modeButton("bypass").waitFor({ timeout: WAIT_MS });
+    passed("Always allow asks first, gives the agent full access, sets the mode to YOLO and shows Undo.");
     await undo.click();
     await undo.waitFor({ state: "detached" });
     assert.equal(agentPermissionLevel(await permissionLevel()), "ask");
-    passed("Undo sets the agent back to Ask.");
+    await modeButton("ask").waitFor({ timeout: WAIT_MS });
+    passed("Undo sets the agent back to Ask, and the message box shows it.");
 
     logger.info(writeReport(NAME, { generatedAt: new Date().toISOString(), agentId, checks }));
   } finally {
