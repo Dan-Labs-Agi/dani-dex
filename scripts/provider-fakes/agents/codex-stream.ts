@@ -29,7 +29,7 @@ interface CodexRequest {
   id?: number | string;
   method?: string;
   params?: { threadId?: string; turnId?: string };
-  result?: { decision?: string };
+  result?: { decision?: string; action?: string };
 }
 
 const PIECE_MS = 12;
@@ -82,7 +82,7 @@ async function runTurn(threadId: string | undefined, turnId: string): Promise<vo
     await pause(step.ms ?? PIECE_MS);
     const answer = step.ask && (await ask(step.ask.method, { threadId, turnId, itemId, ...step.ask.params }));
     if (step.item) {
-      const end = answer?.decision === "decline" ? step.denied : step.end;
+      const end = (answer?.decision ?? answer?.action) === "decline" ? step.denied : step.end;
       notify("item/completed", { item: { ...step.item, id: itemId, status: "completed", ...end } });
     }
     if (step.fail) {

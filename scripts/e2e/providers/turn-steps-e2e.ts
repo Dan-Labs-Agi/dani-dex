@@ -70,7 +70,26 @@ const CODEX_STEPS = [
     ask: { method: "item/commandExecution/requestApproval", params: { command: "rm -rf build" } },
     denied: { status: "declined" },
   },
+  {
+    item: appTool("linear", "delete_issue"),
+    ask: {
+      method: "mcpServer/elicitation/request",
+      params: {
+        itemId: null,
+        serverName: "linear",
+        mode: "form",
+        message: "Allow linear to delete an issue?",
+        requestedSchema: { type: "object", properties: {} },
+        _meta: { codex_approval_kind: "mcp_tool_call" },
+      },
+    },
+    denied: appFailed("The user rejected the call."),
+  },
   { item: appTool("computer_use", "click") },
+  {
+    item: { type: "imageGeneration" },
+    end: { status: "failed", failure: { message: "The picture service is busy." } },
+  },
   { item: { type: "imageGeneration" }, end: { result: PICTURE } },
   { item: ownTool("search_memories") },
   { item: ownTool("read_local_skill") },
@@ -113,11 +132,18 @@ interface TurnReport {
   events: readonly Progress[];
 }
 
+const STOPPED_STEPS: HermesStep[] = [
+  { say: "I start the work." },
+  { call: "read: notes.md", kind: "read", status: "completed" },
+  { gate: "never" },
+];
+
 const report: {
   passed: boolean;
   codex?: TurnReport;
   dani?: TurnReport;
   failedTurn?: ConversationTurnTrace;
+  stoppedTurn?: ConversationTurnTrace;
   thread?: readonly AgentTaskWork[];
   answerError?: string;
   error?: string;
@@ -156,7 +182,7 @@ async function waitFor<T>(label: string, read: () => T | null | undefined | fals
 }
 
 writeFileSync(stepsFile, JSON.stringify([ANSWER]));
-writeFileSync(scriptsFile, JSON.stringify({ work: DANI_STEPS }));
+writeFileSync(scriptsFile, JSON.stringify({ work: DANI_STEPS, stop: STOPPED_STEPS }));
 await installFakeAgent(fakeCodex, "codex-stream", {
   FAKE_STEPS_FILE: stepsFile,
   FAKE_MODEL: defaultProviderModel("codex"),
@@ -188,10 +214,13 @@ agents.on("event", (event) => {
     }
   if (event.type === "approval")
     runCauseEffect(agents.respondToApproval({ requestId: event.approval.requestId, decision: "decline" })).catch(fail);
-  if (event.type === "prompt")
+  if (event.type === "prompt") {
+    const [question] = event.questions;
+    const answer = question?.options?.at(-1)?.label ?? "Blue";
     runCauseEffect(
-      agents.respondToPrompt({ requestId: event.requestId, answers: { [event.questions[0]?.id ?? ""]: ["Blue"] } }),
+      agents.respondToPrompt({ requestId: event.requestId, answers: { [question?.id ?? ""]: [answer] } }),
     ).catch(fail);
+  }
 });
 function fail(error: unknown): void {
   report.answerError = String(error);
@@ -308,7 +337,9 @@ try {
     "app:linear",
     "running failed",
     "running failed declined",
+    "app:linear failed declined",
     "computer",
+    "media failed retried",
     "media",
     "memory",
     "skill",
@@ -321,7 +352,9 @@ try {
     "worked",
     "worked",
     "declined",
+    "declined",
     "worked",
+    "failed",
     "worked",
     "worked",
     "worked",
@@ -376,6 +409,15 @@ try {
     "reading failed failedForGood",
     "running failed declined",
   ]);
+
+  progress.length = 0;
+  await runCauseEffect(agents.sendMessage({ agentId: dani.id, text: "Please run:stop" }));
+  const lastEvent = await waitFor("the step before the stop", () => progress.find((event) => event.ended));
+  await runCauseEffect(agents.interrupt(dani.id, lastEvent.turnId));
+  await idle(dani.id);
+  report.stoppedTurn = savedTrace(dani.id, lastEvent.turnId);
+  assert.equal(report.stoppedTurn.result, "interrupted", "The chat keeps that a person stopped the turn.");
+  assert.deepEqual(facts(report.stoppedTurn), ["reading"]);
   assert.equal(report.answerError, undefined);
   report.passed = true;
 } catch (error) {
