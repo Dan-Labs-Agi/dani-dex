@@ -5,6 +5,7 @@ import { useText } from "../../text";
 import { ThreadStatusText, ThreadTabIcon } from "../conversation/threads/ThreadStatusMark";
 import { ThreadTitle } from "../conversation/threads/ThreadTitle";
 import { type ThreadItem, threadBusy } from "../conversation/threads/thread-types";
+import { SidebarWaitChip } from "./SidebarAgentIndicator";
 import { sidebarMessageTime } from "./sidebar-filtering";
 import { useSidebarScope } from "./sidebar-scope";
 import type { SidebarAgentThreads as SidebarAgentThreadsModel } from "./sidebar-types";
@@ -95,6 +96,7 @@ function ThreadRow(props: {
   onOpen: () => void;
 }) {
   const { format } = useText();
+  const waitReason = () => (props.thread.status.kind === "waiting" ? props.thread.status.reason : undefined);
   return (
     <ThreadRowItem
       model={props.model}
@@ -114,7 +116,12 @@ function ThreadRow(props: {
         </span>
         <ThreadTitle class="sidebar-thread-title" title={props.thread.title} />
         <ThreadStatusText status={props.thread.status} unread={props.thread.unread} />
-        <span class="sidebar-thread-time">{sidebarMessageTime(props.thread.updatedAt, format)}</span>
+        <Show
+          when={waitReason()}
+          fallback={<span class="sidebar-thread-time">{sidebarMessageTime(props.thread.updatedAt, format)}</span>}
+        >
+          {(reason) => <SidebarWaitChip reason={reason()} />}
+        </Show>
       </Button>
     </ThreadRowItem>
   );
