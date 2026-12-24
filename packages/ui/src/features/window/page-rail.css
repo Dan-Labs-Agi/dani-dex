@@ -368,7 +368,7 @@
   color: var(--dani-text-primary);
 }
 
-@media (min-width: 1100px) {
+@media (min-width: 1060px) {
   .window-rail[data-names] {
     width: auto;
     min-width: 52px;

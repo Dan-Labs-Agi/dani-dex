@@ -64,7 +64,7 @@ mock. The separate web preview implements the browser runtime with that same moc
   and Help. More lists Routines and Tasks (when the host supports them), Schedule, and Usage, and
   each row has a pin that adds the page to the rail. Usage starts pinned. This browser keeps the
   pins (`openbot:rail-pins`). Each icon has the name of its page below it. A window that is narrower
-  than 1100 px, or too low for all the names, shows only the icons. The names can also be turned off
+  than 1060 px, or too low for all the names, shows only the icons. The names can also be turned off
   in Preferences, and on the desktop in Settings > Appearance (`openbot:rail-names`). The usage rings
   have no name. Settings opens a page with the desktop Profile tab
   (with Sign out), Preferences (the interface language and the completion sound), and a Billing
