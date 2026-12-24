@@ -13,6 +13,7 @@ export function createAway(input: {
   loaded: () => boolean;
   facts: () => AwayFacts;
   running: () => Pick<SidebarRunningNow, "work" | "onOpen"> | undefined;
+  loadLists?: () => void;
 }): () => SidebarAway | undefined {
   const serverId = createMemo(() => input.serverId());
   const [absence, setAbsence] = createSignal<Absence | undefined>(undefined, { equals: sameData });
@@ -58,6 +59,7 @@ export function createAway(input: {
   });
   createEffect(collecting, (until) => {
     if (until === undefined) return;
+    input.loadLists?.();
     const timer = window.setTimeout(collect, COLLECT_MS);
     return () => window.clearTimeout(timer);
   });

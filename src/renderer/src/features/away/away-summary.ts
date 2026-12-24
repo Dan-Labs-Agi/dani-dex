@@ -1,30 +1,32 @@
 import type { AgentTask } from "@dani-dex/contracts/ipc";
 import { markdownPreviewText } from "@dani-dex/contracts/markdown-preview-text";
 import { type WorkPlace, type WorkRequest, workPlaceKey } from "@dani-dex/team-client/running-work";
+import type { AgentMessage } from "@dani-dex/ui/data";
 import type { SidebarAwayRow } from "@dani-dex/ui/features/sidebar/sidebar-types";
+import { isIncomingAgentMessage } from "../conversation/conversation-read-state";
 import type { Absence } from "./away-time";
-
-export interface AwayAnswer {
-  text: string;
-  createdAt: string;
-  turnId?: string | undefined;
-  failed: boolean;
-}
 
 export interface AwayFacts {
   agentIds: readonly string[];
   requests: readonly WorkRequest[];
   failedTurns: Readonly<Record<string, string | undefined>>;
   tasks: readonly Pick<AgentTask, "id" | "agentId" | "title" | "state" | "outcome" | "error" | "updatedAt">[];
-  lastAnswer: (
-    agentId: string,
-    ended: (answer: { createdAt?: string | undefined; turnId?: string | undefined }) => boolean,
-  ) => AwayAnswer | undefined;
+  messages: (agentId: string) => readonly AgentMessage[] | undefined;
   activeTurns: Readonly<Record<string, string | null>>;
 }
 
 const ANSWER_START = 600;
 const OUTCOME_ORDER: readonly SidebarAwayRow["outcome"][] = ["waiting", "failed", "finished"];
+
+function isAnswer(message: AgentMessage): boolean {
+  return (
+    isIncomingAgentMessage(message) &&
+    (message.kind === undefined || message.kind === "text") &&
+    !message.senderAgentId &&
+    !message.streaming &&
+    message.status !== "Stopped"
+  );
+}
 
 function failureKey(agentId: string, turnId: string): string {
   return `failed:${agentId}:${turnId}`;
@@ -67,16 +69,16 @@ export function awayRows(absence: Absence, facts: AwayFacts): SidebarAwayRow[] {
       continue;
     }
     const activeTurn = facts.activeTurns[agentId];
-    const answer = facts.lastAnswer(
-      agentId,
-      ({ createdAt, turnId }) => inAbsence(createdAt) && (turnId ? turnId !== activeTurn : !activeTurn),
-    );
+    const answer = facts.messages(agentId)?.findLast((message) => {
+      const ended = message.turnId ? message.turnId !== activeTurn : !activeTurn;
+      return ended && inAbsence(message.createdAt) && isAnswer(message);
+    });
     if (!answer) continue;
-    const endedAt = Date.parse(answer.createdAt);
-    if (answer.failed)
+    const endedAt = Date.parse(answer.createdAt ?? "");
+    if (answer.status === "Failed")
       add({ key: failureKey(agentId, answer.turnId ?? ""), outcome: "failed", place, detail: null }, endedAt);
     else {
-      const detail = markdownPreviewText(answer.text.slice(0, ANSWER_START)).trim() || null;
+      const detail = markdownPreviewText(answer.body.slice(0, ANSWER_START)).trim() || null;
       add({ key: workPlaceKey(place), outcome: "finished", place, detail }, endedAt);
     }
   }
