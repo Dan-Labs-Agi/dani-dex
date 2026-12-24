@@ -907,7 +907,8 @@ rules in `@dani-dex/team-client/agent-tasks`.
 The "Running now" pill in the top bar of the sidebar shows how many jobs run and how many requests wait
 for the user. `runningWork` (`@dani-dex/team-client/running-work`) makes both lists from the state that
 the client holds, so the pill and the count of "Needs you" are the same number. A job that waits is a
-request and not a job that runs. The desktop loads the thread lists of all agents a few seconds after the
+request and not a job that runs. A channel has one row in the panel, and the pill counts each of its tasks
+that runs. The desktop loads the thread lists of all agents a few seconds after the
 start, three at a time; the web client counts only the lists that it loaded. An Autopilot card counts
 while it is in the newest 50 messages of a loaded chat. On the desktop, a workflow counts while its last
 run waits for an approval. The panel answers a command approval, or one question with at most four

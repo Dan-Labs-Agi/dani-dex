@@ -133,7 +133,7 @@ export function RunningNow(props: { running: SidebarRunningNow; agents: readonly
     () => props.running.work.requests,
     (request, answer) => props.running.onAnswer(request, answer),
   );
-  const jobCount = () => work().jobs.length;
+  const jobCount = () => work().jobs.reduce((count, job) => count + job.tasks, 0);
   const requestCount = () => work().requests.length;
   const runningWords = () => t("sidebar.runningNow.running", { count: jobCount() });
   const waitingWords = () =>
