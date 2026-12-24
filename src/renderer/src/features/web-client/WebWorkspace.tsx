@@ -3532,7 +3532,7 @@ function WebWorkspaceFrame(props: WebWorkspaceProps) {
                       onSelectAgent={(id) => {
                         const tabs = agentThreads()?.tabs;
                         const shown = id === sidebarActiveAgentId() && !pageCovered();
-                        const tab = tabs && agentTabToOpen(tabs, id, sidebarAgentStates()[id], shown);
+                        const tab = tabs && agentTabToOpen(tabs, controller, id, sidebarAgentStates()[id], shown);
                         if (tab !== undefined) tabs?.open(id, tab);
                         setMobilePane("conversation");
                         void select(id);

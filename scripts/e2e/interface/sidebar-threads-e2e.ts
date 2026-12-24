@@ -110,6 +110,10 @@ const threadButton = (list: Locator, title: string) =>
   list.getByRole("button", { name: new RegExp(`^${literal(title)}`, "u") });
 const openTab = (page: Page, title: string) =>
   page.getByRole("tab", { name: new RegExp(`^${literal(title)}`, "u"), selected: true });
+const sideTab = (page: Page, title: string) =>
+  page
+    .getByRole("tablist", { name: english("conversation.sidePanel.label"), exact: true })
+    .getByRole("tab", { name: new RegExp(`^${literal(title)}`, "u") });
 
 async function sidebarAgents(page: Page): Promise<SidebarAgent[]> {
   const ids = await sidebar(page)
@@ -192,10 +196,7 @@ async function firstRun(page: Page): Promise<{ agent: SidebarAgent; other: Sideb
 
   await threadButton(list, "Renamed thread").click({ button: "right" });
   await page.getByRole("menuitem", { name: english("conversation.threads.toSide"), exact: true }).click();
-  await page
-    .getByRole("tablist", { name: english("conversation.sidePanel.label"), exact: true })
-    .getByRole("tab", { name: /^Renamed thread/u })
-    .waitFor({ timeout: WAIT_MS });
+  await sideTab(page, "Renamed thread").waitFor({ timeout: WAIT_MS });
   pass("Open beside shows the thread in the side panel.");
 
   await foldButton(page, agent, true).click();
@@ -217,6 +218,22 @@ async function secondRun(page: Page, agent: SidebarAgent, other: SidebarAgent): 
   await marked.click();
   await openTab(page, waiting).waitFor({ timeout: WAIT_MS });
   pass("A click on the agent opens the thread that waits.");
+
+  await threadButton(threadList(page, other), waiting).click({ button: "right" });
+  await page.getByRole("menuitem", { name: english("conversation.threads.toSide"), exact: true }).click();
+  const besideTab = sideTab(page, waiting);
+  await besideTab.waitFor({ timeout: WAIT_MS });
+  await marked.click();
+  await pause();
+  assert.equal(await besideTab.count(), 1, "A click on the agent moved a thread that was in view beside the chat.");
+  await page
+    .getByRole("button", { name: english("conversation.sidePanel.close"), exact: true })
+    .first()
+    .click();
+  await besideTab.waitFor({ state: "hidden", timeout: WAIT_MS });
+  await marked.click();
+  await openTab(page, waiting).waitFor({ timeout: WAIT_MS });
+  pass("A click on the agent opens a thread that waits in the closed side panel.");
 }
 
 async function main(): Promise<void> {

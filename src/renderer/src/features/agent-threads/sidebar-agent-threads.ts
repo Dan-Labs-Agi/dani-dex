@@ -4,6 +4,7 @@ import { sidebarThreadWaits } from "@dani-dex/ui/features/sidebar/sidebar-agent-
 import type { SidebarAgentState, SidebarAgentThreads } from "@dani-dex/ui/features/sidebar/sidebar-types";
 import { createEffect, createMemo } from "solid-js";
 import type { AgentTasks } from "../agent-tasks/agent-tasks-state";
+import type { useConversationController } from "../conversation/conversation-controller-context";
 import type { AgentThreadTabsState } from "./agent-thread-tabs";
 import { type ThreadWaits, taskWaitsFor } from "./conversation-threads";
 
@@ -66,12 +67,14 @@ export function createSideThreadWaits(tasks: AgentTasks, waits: () => ThreadWait
 
 export function agentTabToOpen(
   tabs: AgentThreadTabsState,
+  panels: Pick<ReturnType<typeof useConversationController>, "rightPanels" | "sidePanels">,
   agentId: string,
   state: SidebarAgentState | undefined,
   shown: boolean,
 ): string | undefined {
   const waiting = state?.kind === "waiting" ? (state.threadId ?? MAIN_THREAD_ID) : undefined;
-  const onScreen = shown ? [tabs.activeId(agentId), ...tabs.sideIds(agentId)] : [];
+  const beside = panels.rightPanels()[agentId] === "thread" ? panels.sidePanels.threads[agentId] : undefined;
+  const onScreen = shown ? [tabs.activeId(agentId), ...tabs.sideIds(agentId).filter((id) => id === beside)] : [];
   if (waiting !== undefined && !onScreen.includes(waiting)) return waiting;
   return shown ? MAIN_THREAD_ID : undefined;
 }

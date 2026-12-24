@@ -26,6 +26,7 @@ import { createAgentActivity } from "../agents/agent-activity";
 import { useAgents } from "../agents/agents-context";
 import { useChannels } from "../channels/channels-context";
 import { useConversation } from "../conversation/conversation-context";
+import { useConversationController } from "../conversation/conversation-controller-context";
 import { useDirectMessages } from "../conversation/direct-messages-context";
 import { useServerActions } from "../servers/server-actions";
 import { serverRoleCanAdminister } from "../servers/server-capabilities";
@@ -100,6 +101,7 @@ export function WorkspaceSidebar(props: { peopleEnabled: boolean }) {
   const { selectAgent, selectDirectMember, setGlobalSearchVisibility, chatHistory } = useNavigation();
   const agentTasks = useAgentTasks();
   const agentThreads = useAgentThreads();
+  const conversationPanels = useConversationController();
   const unreadAgentIds = createMemo(
     () => new Set(agentList().flatMap((agent) => ((agentUnreadReplies()[agent.id] ?? 0) > 0 ? [agent.id] : []))),
   );
@@ -318,7 +320,13 @@ export function WorkspaceSidebar(props: { peopleEnabled: boolean }) {
         onSelectAgent={(agentId) =>
           selectAgent(
             agentId,
-            agentTabToOpen(agentThreads, agentId, sidebarAgentStates()[agentId], agentChatShown(agentId)),
+            agentTabToOpen(
+              agentThreads,
+              conversationPanels,
+              agentId,
+              sidebarAgentStates()[agentId],
+              agentChatShown(agentId),
+            ),
           )
         }
         onSelectPerson={(memberId) => void selectDirectMember(memberId)}
