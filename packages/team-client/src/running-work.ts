@@ -5,6 +5,7 @@ import {
   type AgentRuntimeApproval,
   type AgentTask,
   type ChannelSummary,
+  MCP_ELICITATION_DECISION_QUESTION_ID,
 } from "@dani-dex/contracts/ipc";
 import { UI_CONFIRM_ACTION_QUESTION_ID } from "@dani-dex/contracts/ui-blocks";
 import { approvalIsCut } from "./runtime-attention";
@@ -68,6 +69,10 @@ export interface RunningWorkInput {
 }
 
 const PANEL_OPTIONS_LIMIT = 4;
+const CHAT_ONLY_QUESTION_IDS: ReadonlySet<string> = new Set([
+  UI_CONFIRM_ACTION_QUESTION_ID,
+  MCP_ELICITATION_DECISION_QUESTION_ID,
+]);
 
 export function workPlaceKey(place: WorkPlace): string {
   switch (place.kind) {
@@ -111,8 +116,7 @@ function placesByThread(input: RunningWorkInput): Map<string, WorkPlace> {
 function questionChoice(questions: readonly AgentPromptQuestion[]): WorkChoice | undefined {
   const [question, another] = questions;
   if (!question || another || question.isSecret || question.multiSelect || question.detail) return undefined;
-  if (question.id === UI_CONFIRM_ACTION_QUESTION_ID || question.question.length >= AGENT_RUNTIME_TEXT_LIMIT)
-    return undefined;
+  if (CHAT_ONLY_QUESTION_IDS.has(question.id) || question.question.length >= AGENT_RUNTIME_TEXT_LIMIT) return undefined;
   const labels = question.options?.map((option) => option.label) ?? [];
   if (labels.length === 0 || labels.length > PANEL_OPTIONS_LIMIT) return undefined;
   return { kind: "options", questionId: question.id, labels };

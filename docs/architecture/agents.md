@@ -911,7 +911,8 @@ request and not a job that runs. The desktop loads the thread lists of all agent
 start, three at a time; the web client counts only the lists that it loaded. An Autopilot card counts
 while it is in the newest 50 messages of a loaded chat. On the desktop, a workflow counts while its last
 run waits for an approval. The panel answers a command approval, or one question with at most four
-options, after 3 seconds, so "Undo" can stop the answer. All other requests open their chat.
+options, after 3 seconds, so "Undo" can stop the answer. All other requests open their chat, and so does
+the MCP consent question, because its "Always allow" is a lasting grant.
 On the phone, the server drawer opens the Tasks screen (`apps/mobile/src/app/(app)/server-tasks.tsx`) when
 the host serves the capability. A task opens as a full screen (`apps/mobile/src/app/(app)/task/[taskId].tsx`)
 with the message list and header of the agent's chat, the task actions in place of the browser
