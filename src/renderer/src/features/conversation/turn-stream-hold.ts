@@ -1,7 +1,9 @@
 import type { AgentMessage } from "@dani-dex/ui/data";
+import { clearTextLength } from "@dani-dex/ui/features/conversation/streaming-text";
 import { createEffect, createSignal, onCleanup, untrack } from "solid-js";
 
 const STALE_STREAM_MS = 3_000;
+const READABLE_TEXT = /[\p{L}\p{N}][^\p{L}\p{N}]*[\p{L}\p{N}]/u;
 
 export function heldWhileWritten(message: AgentMessage): boolean {
   return (
@@ -35,6 +37,7 @@ export function createTurnStreamHold(
   });
   return (message) =>
     heldWhileWritten(message) &&
+    !READABLE_TEXT.test(message.body.slice(0, clearTextLength(message.body))) &&
     (message.turnId === undefined
       ? Boolean(activeTurnId()) || endingTurnIds().size > 0
       : message.turnId === activeTurnId() || endingTurnIds().has(message.turnId));
