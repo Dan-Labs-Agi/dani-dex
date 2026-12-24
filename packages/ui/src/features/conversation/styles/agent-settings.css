@@ -1043,12 +1043,6 @@
   color: var(--dani-text-muted);
 }
 
-.agent-memories-empty-word {
-  line-height: 1;
-  clip-path: inset(-0.4em calc(100% + 0.2em) -0.4em -0.2em);
-  animation: agent-memories-empty-write 640ms linear 400ms forwards;
-}
-
 .agent-memories-empty-lines {
   display: grid;
   margin: 0;
@@ -1062,20 +1056,13 @@
 }
 
 .agent-memories-empty[data-still]
-  :is(
-    .agent-memories-empty-item,
-    .agent-memories-empty-fold,
-    .agent-memories-empty-line,
-    .agent-memories-empty-meta,
-    .agent-memories-empty-word
-  ) {
+  :is(.agent-memories-empty-item, .agent-memories-empty-fold, .agent-memories-empty-line, .agent-memories-empty-meta) {
   animation: none;
   transition: none;
   clip-path: none;
 }
 
-.agent-memories-empty[data-still]
-  :is(.agent-memories-empty-line, .agent-memories-empty-meta, .agent-memories-empty-word) {
+.agent-memories-empty[data-still] :is(.agent-memories-empty-line, .agent-memories-empty-meta) {
   opacity: 1;
 }
 

@@ -59,12 +59,6 @@ export function AgentMemoriesEmpty(props: AgentMemoriesEmptyProps) {
       .reverse();
   });
 
-  const title = () => {
-    const marker = "\u0000";
-    const [before = "", after = ""] = t("memory.emptyTitle", { remember: marker }).split(marker);
-    return { before, after };
-  };
-
   return (
     <div class="agent-memories-empty" data-still={still() ? "" : undefined}>
       <ul
@@ -83,11 +77,7 @@ export function AgentMemoriesEmpty(props: AgentMemoriesEmptyProps) {
       <div class="agent-memories-empty-pitch">
         <h3 class="agent-memories-empty-title">
           <span class="agent-memories-empty-lead">{t("memory.emptyLead")}</span>
-          <span>
-            {title().before}
-            <span class="agent-memories-hand agent-memories-empty-word">{t("memory.emptyRemember")}</span>
-            {title().after}
-          </span>
+          <span>{t("memory.emptyTitle")}</span>
         </h3>
         <p class="agent-memories-empty-lines">
           <span>{t(LEARNS_TEXT[props.ownerNoun], { name: props.ownerLabel })}</span>
