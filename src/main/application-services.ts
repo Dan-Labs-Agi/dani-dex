@@ -102,6 +102,7 @@ import type { MessagingService } from "../backend/messaging/messaging-service";
 import type { OperatorNotice } from "../backend/operator/operator-chat";
 import { perfTime } from "../backend/perf-probe-hooks";
 import { resolveHermesCli } from "../backend/process/cli";
+import { prepareHermesBeforeFirstUse } from "../backend/process/hermes-preparation";
 import { sweepProviderTemp } from "../backend/providers/provider-temp";
 import { routineFlowRoutines } from "../backend/routine-flows/routine-flow-routines";
 import { RoutineFlowStore } from "../backend/routine-flows/routine-flow-store";
@@ -1505,6 +1506,7 @@ export async function createApplicationServices({
     refreshProvider: () => service.refreshProvider("dani"),
     resourcesPath: app.isPackaged ? process.resourcesPath : resolve("resources"),
   });
+  prepareHermesBeforeFirstUse(() => hermesInstaller.prepareInstalledHarness());
   const providerRuntimes = new ProviderRuntimeManager({
     isProviderOn: (provider) => !providerUse.off().includes(provider),
     root: providerRuntimesRoot,

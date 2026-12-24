@@ -1514,6 +1514,18 @@ Docker); the server packages include `libatomic1`, which the Node.js of the Herm
 `scripts/e2e/providers/hermes-server-e2e.ts` installs Hermes in the release image with `HermesInstaller` and runs a
 turn on a mock model.
 
+The app carries one reviewed patch for the pinned release in `resources/hermes-patches`. The install
+applies it after the `repository` stage. An install from an app version without the patch, or with an
+earlier form of it (`earlier/`), gets it at the first use of Hermes after the app starts.
+`resolveHermesCli` waits for `HermesInstaller.prepareInstalledHarness` one time, so no Hermes process
+of that app starts from a half-patched checkout. A repair does the same before `hermes pm repair`. The app
+changes the checkout only when it made the install (its installer script is in the download folder), no
+`OPENBOT_HERMES_PATH` is set, and the checkout is at the pinned commit. The patch must apply fully. If not, the app
+changes nothing, writes one warning with the reason, and starts Hermes as it is. The gateway of Hermes can
+live after the app closes. The app asks an idle gateway of its own home to stop first, and waits up to
+20 seconds more for its process to end. It does not kill the process. While a gateway still works, the app
+leaves the checkout as it is and tries again at its next start.
+
 Sign in runs `hermes auth add nous --type oauth`, the Nous Portal device-code login. Its first
 question imports shared Nous credentials, and EOF answers yes, so the code sign-in closes the CLI's
 input (`closeInput`). `parseCliCodePrompt` takes the `Open:` URL, not the `Portal:` URL that Hermes
