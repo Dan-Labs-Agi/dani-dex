@@ -1,0 +1,194 @@
+import assert from "node:assert/strict";
+import { mkdirSync, writeFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { translateFor } from "@dani-dex/i18n";
+import { createDaniDexLogger } from "@dani-dex/logging";
+import type { Page } from "playwright-core";
+import { assertMutationAllowed, connectToDevApp } from "../../dev-automation/cdp-client";
+import { readDevInstanceRecords } from "../../dev-automation/instance-registry";
+
+const OUT = resolve(import.meta.dirname, "../../../.dani-build/settings-rows-e2e");
+const SETTINGS_TABS_URL = "/src/features/settings/settings-tabs.ts";
+const t = translateFor("en");
+
+const STATE_ROWS: ReadonlySet<string> = new Set([
+  "computerUse.permissions.title",
+  "settings.chatColor.title",
+  "settings.keepAwake.title",
+  "settings.keepAwakeOnBattery.title",
+  "settings.keepRunning.title",
+  "settings.launchAtLogin.title",
+  "settings.mobileConnect.link.title",
+  "settings.mobileConnect.phones.add",
+  "settings.mobileConnect.phones.title",
+  "settings.mobileConnect.route.title",
+  "settings.notch.servers.title",
+  "settings.profile.email.title",
+  "settings.profile.sessions.title",
+  "settings.quitGuard.title",
+  "settings.testNotification.title",
+  "settings.updates.allowRemote.title",
+  "settings.updates.autoDownload.title",
+  "settings.updates.autoInstall.title",
+  "settings.updates.idleRestart.title",
+  "settings.updates.managed.title",
+  "settings.updates.track.title",
+  "settings.voice.speech.codexLive.title",
+]);
+
+const SEARCHES: readonly { query: string; row: string }[] = [
+  { query: "wallpaper", row: "settings.chatBackdrop.title" },
+  { query: "bigger text", row: "settings.interfaceSize.title" },
+  { query: "mute", row: "settings.notifications.whatYouHear" },
+  { query: "microphone", row: "settings.voice.dictation.section" },
+  { query: "langauge", row: "settings.language.title" },
+];
+
+const REFUSED_COMMANDS = ["bypass", "sign out", "delete server"];
+const THEME = "settings.appearance.theme.title";
+const THEME_SETTING = `appearance:${THEME}`;
+
+interface TabRows {
+  tab: string;
+  rows: string[];
+}
+
+const instances = readDevInstanceRecords().filter(
+  (record) => record.service === "app" && resolve(record.projectRoot) === resolve(process.cwd()),
+);
+assert.equal(instances.length, 1, "Start one dev app for this worktree first.");
+const instance = instances[0];
+assert.ok(instance);
+assertMutationAllowed({
+  command: "settings-rows-e2e",
+  allowMutations: process.argv.includes("--allow-mutations"),
+  instanceNamed: true,
+  target: instance.instanceId,
+});
+const logger = createDaniDexLogger("settings-rows-e2e");
+const session = await connectToDevApp(instance.remoteDebuggingPort, logger, {
+  expectedRendererPort: instance.rendererPort,
+  ownerPid: instance.pid,
+});
+
+function searchField(page: Page) {
+  return page.getByRole("searchbox", { name: t("app.settingsPage.search") });
+}
+
+function row(page: Page, anchor: string) {
+  return page.locator(`.settings-page-content [data-settings-row="${anchor}"]`);
+}
+
+async function openSettings(page: Page) {
+  const title = page.getByRole("heading", { level: 1, name: t("app.settingsPage.title"), exact: true });
+  if (await title.isVisible()) {
+    await title.focus();
+    await page.keyboard.press("Escape");
+    if (await title.isVisible()) await page.keyboard.press("Escape");
+    await title.waitFor({ state: "hidden" });
+  }
+  await page
+    .getByRole("navigation", { name: t("app.rail.label") })
+    .getByRole("button", { name: t("app.rail.settings"), exact: true })
+    .click();
+  await title.waitFor();
+  await page.getByRole("list", { name: t("settings.home.tasks") }).waitFor();
+}
+
+async function changedSettings(page: Page): Promise<string[]> {
+  return page
+    .locator("[data-changed-setting]")
+    .evaluateAll((items) => items.map((item) => item.getAttribute("data-changed-setting") ?? "").sort());
+}
+
+async function declaredRows(page: Page): Promise<TabRows[]> {
+  return page.evaluate<TabRows[]>(
+    `import(${JSON.stringify(SETTINGS_TABS_URL)}).then((tabs) => tabs.navItems.map((item) => ({
+      tab: item.value,
+      rows: item.rows
+        .filter((entry) => tabs.settingsRowShown(entry, ${JSON.stringify(process.platform)}))
+        .map((entry) => entry.anchor ?? entry.titleKey),
+    })))`,
+  );
+}
+
+async function appears(page: Page, anchor: string): Promise<boolean> {
+  return row(page, anchor)
+    .first()
+    .waitFor({ state: "visible", timeout: 5_000 })
+    .then(
+      () => true,
+      () => false,
+    );
+}
+
+async function openAllSettings(page: Page) {
+  await openSettings(page);
+  await page.getByRole("button", { name: t("settings.home.all"), exact: true }).click();
+}
+
+mkdirSync(OUT, { recursive: true });
+const page = session.page;
+page.setDefaultTimeout(15_000);
+const failures: string[] = [];
+const absent: string[] = [];
+let shown = 0;
+try {
+  assert.equal(await page.evaluate(() => document.documentElement.lang), "en", "Set the app language to English.");
+  await openSettings(page);
+  if (!(await searchField(page).evaluate((field) => field === document.activeElement)))
+    failures.push("The search field does not have the focus when the settings open.");
+  const before = await changedSettings(page);
+  assert.ok(!before.includes(THEME_SETTING), "Set the theme to its default value first.");
+
+  for (const { tab, rows } of await declaredRows(page)) {
+    await openAllSettings(page);
+    const trigger = page.locator(`.settings-page-sections [role="tab"][data-key="${tab}"]`);
+    if ((await trigger.count()) === 0) {
+      absent.push(tab);
+      continue;
+    }
+    await trigger.click();
+    for (const anchor of rows) {
+      if (await appears(page, anchor)) shown += 1;
+      else if (STATE_ROWS.has(anchor)) absent.push(anchor);
+      else failures.push(`The row ${anchor} is not on the page ${tab}.`);
+    }
+  }
+
+  for (const { query, row: anchor } of SEARCHES) {
+    await openSettings(page);
+    await searchField(page).fill(query);
+    if (!(await appears(page, anchor))) failures.push(`The search for "${query}" does not show ${anchor}.`);
+  }
+
+  for (const query of REFUSED_COMMANDS) {
+    await openSettings(page);
+    await searchField(page).fill(query);
+    await page.locator(".settings-page-content .settings-page-intro").waitFor();
+    if ((await page.locator("button.settings-page-offer").count()) > 0)
+      failures.push(`The search offers to set a value for "${query}".`);
+  }
+
+  await openSettings(page);
+  await searchField(page).fill("light");
+  await page.locator("button.settings-page-offer").waitFor();
+  await searchField(page).press("Enter");
+  await page.getByRole("button", { name: t("settings.home.undo"), exact: true }).waitFor();
+  await openSettings(page);
+  const themeRow = page.locator(`[data-changed-setting="${THEME_SETTING}"]`);
+  await themeRow.waitFor();
+  await themeRow.getByRole("button", { name: t("settings.home.reset") }).click();
+  await themeRow.waitFor({ state: "detached" });
+  const after = await changedSettings(page);
+  if (after.join() !== before.join()) failures.push(`Reset left other changes: ${after.join(", ")}.`);
+} finally {
+  await session.close();
+}
+
+writeFileSync(resolve(OUT, "report.json"), `${JSON.stringify({ shown, absent, failures }, null, 2)}\n`);
+logger.info(`${shown} rows shown, ${absent.length} not present in this state`);
+if (failures.length > 0) {
+  logger.error("the settings rows are not complete", failures);
+  process.exitCode = 1;
+}
